@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.10.1] - 2026-11-28
+
+A patch release with Nogat's release set candidate-17: it changes only the Obserwator it installs.
+
+### Changed
+
+- **The extras `pmaxtp`, `gui` and `all` install Obserwator 3.3.1** (Nogat release set candidate-17, REL-5.1, REL-6.4): `[tool.uv.sources]` pins the tag `v3.3.1` instead of `v3.3.0`; the range `obserwator>=3.1.0,<4` is unchanged and admits it. Obserwator 3.3.1 (source classes `nmhs` renamed `state`, PIG-PIB a state service, the bounds of its night build) changes nothing Hydrolog uses (`fetch_pmaxtp` and its errors). `uv.lock` updated.
+
 ## [0.10.0] - 2026-11-25
 
 Interval estimates beside the point estimates (Nogat ECO-091, plan `2026-11-24-interval-estimation`, step H1) and five hydrological signatures with CAMELS-PL 2.1.0 as reference cases (Nogat plan `2026-11-22-camels-pl`, step 5), released with Nogat's release set candidate-16.
