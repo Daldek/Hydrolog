@@ -1879,7 +1879,7 @@ read and delete once its reports are handled.
 
 **The admin panel** (Nogat DEV-15.13, ECO-067). `admin/` under the GUI's address
 (`http://127.0.0.1:8070/admin/`; `admin` without the slash answers `308` to it) is Nogat's kit
-panel `<nogat-admin>` (kit 1.1.0) with Hydrolog's `admin.js` only: no footer, regulamin link or
+panel `<nogat-admin>` (kit 1.4.0) with Hydrolog's `admin.js` only: no footer, regulamin link or
 menu „Aplikacje”, and `noindex`. It asks for the key and keeps it in the browser tab only
 (`sessionStorage`, `hydrolog/admin-key/1`, until „Wyloguj”), then shows three sections:
 
@@ -2052,7 +2052,7 @@ request_window = 60
 ```
 
 - **The regulamin.** The server fills the regulamin of Nogat's GUI kit (`web/nogat/nogat-terms.html`,
-  kit 1.1.0, regulamin 1.0) with these values and the blocks of Hydrolog's sources (PMAXTP,
+  kit 1.4.0, regulamin 1.1) with these values and the blocks of Hydrolog's sources (PMAXTP,
   IMGW-PIB, ČHMÚ), serves it at `regulamin.html` beside the page and links it without a footer
   ([ADR-0039](decisions/0039-the-regulamin-in-the-rail-and-the-welcome-no-footer.md)): the small
   link „Regulamin” at the bottom of the rail of the sections (not in a phone's bottom bar), the
@@ -2061,8 +2061,10 @@ request_window = 60
   it as „Regulamin serwisu” too; every such link opens a new tab. A key missing
   or empty (only `processor_transfer`, `processor_cookie` and `mail_transfer` may be empty)
   leaves no page and no link, with the warning `No regulamin: missing values: …` on standard
-  error, before the record `start` ([Logs](#logs)). A change needs a restart. A new version of
-  the regulamin is published with its own `terms_effective`; the kit corrects 1.0 in place.
+  error, before the record `start` ([Logs](#logs)). A change needs a restart. The kit publishes a
+  corrected or new text of the regulamin (1.1 since kit 1.4.0: the base map among the settings the
+  browser keeps, the API and the programs that use it, such as the QGIS plugin Goniec, among the
+  ways to use the service); the operator sets a new `terms_effective` only when the author asks.
 - **The request limit.** At most `request_limit` requests of one client address in
   `request_window` seconds; the address stays in the server's memory for its window only. Static
   files and the catalog documents (`api/commands…`, `api/schemas/…`) are not counted, a page load
@@ -2093,8 +2095,9 @@ request_window = 60
   of the last two (`POST api/stats/station`, `POST api/stats/download`, no body). The admin
   panel's „Statystyki” shows them and says what each counts.
 - **The admin panel is the operator's.** Put it behind a sign-in, for example a Cloudflare Access
-  application on exactly the paths `/admin`, `/admin/*` and `/api/admin/*` of the GUI's hostname
-  (Nogat DEV-15.13); the rest stays public. The admin key still guards the API, and the panel's
+  application on exactly the paths `/admin`, `/admin/*` and `/api*/admin/*` of the GUI's
+  hostname (Nogat DEV-15.13, ECO-098: the third pattern covers `/api/admin/` and the admin API
+  of every later version); the rest stays public. The admin key still guards the API, and the panel's
   requests stay under the request limit.
 
 Check a public GUI after a start (the service above, whose user `hydrolog` keeps the files):
