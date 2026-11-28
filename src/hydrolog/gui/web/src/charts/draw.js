@@ -3,9 +3,16 @@
  * component can wrap it as `Chart` does (plan D9, D12).
  *
  * `drawChart(container, spec)` builds the SVG, the legend and the readout and
- * returns a handle: `update(spec)` redraws in place (the readout keeps its
- * position), `readout.show(index)` and `readout.hide()` move it, `destroy()`
- * empties the container. The theme switch needs no redraw: colours are classes.
+ * returns a handle: `update(spec)` redraws in place (the readout keeps its x),
+ * `readout.show(index)` and `readout.hide()` move it, `destroy()` empties the
+ * container. The theme switch needs no redraw: colours are classes.
+ *
+ * The readout steps over the x values of every series it reads (each but a rug and one
+ * with `readout: false`), or over those of `readout.series` alone, as the kit's does
+ * (Nogat `design/kit/nogat-chart.js` 1.4.0, ECO-099): at an x a series shows its point
+ * there, else its value as drawn, and nothing beyond its first and last point or in a
+ * gap. An index of the readout counts its stops along x: the points of the one series it
+ * steps over, else the distinct x values of the series it reads.
  */
 
 import { chartLayout, drawAxes, drawGrid } from "./axes.js";
@@ -43,20 +50,17 @@ function headingText(layout, x, spec) {
 }
 
 /**
- * The lines of the readout at an index of the master series; a band reads as its two ends
- * („przedział ufności 95 %: 356–498 m³/s”), as the kit's readout does.
+ * The lines of the readout at a stop: the heading of its x, then each series read there;
+ * a band reads as its two ends („przedział ufności 95 %: 356–498 m³/s”), as the kit's
+ * readout does.
  *
  * @param {object} spec the chart spec
  * @param {ReturnType<typeof chartLayout>} layout
  * @param {object[]} geometries from `seriesGeometry`
- * @param {object} master the geometry the readout steps over
- * @param {number} index an index of the master's points
+ * @param {object} stop a stop of `readoutStops`
  * @returns {{heading: string, at: number, rows: {id: string, cls: string, text: string, py: number | null}[]}}
  */
-function readoutAt(spec, layout, geometries, master, index) {
-  const at = master.kind === "bars" ? (master.spans[index][0] + master.spans[index][1]) / 2 : master.px[index];
-  const where = master.kind === "bars" ? master.spans[index][0] : at;
-  const x = master.xs[index];
+function readoutAt(spec, layout, geometries, stop) {
   const rows = [];
   for (const geometry of geometries) {
     if (geometry.series.readout === false) continue;
@@ -67,15 +71,16 @@ function readoutAt(spec, layout, geometries, master, index) {
     const unit = geometry.series.unit ?? axisSpec.unit;
     const label = geometry.series.label ?? geometry.series.id;
     const suffix = unit ? `\u00a0${unit}` : "";
+    // The series' point at the stop, else its value as drawn there
+    const own = pointAt(stop, geometry);
     if (geometry.kind === "band") {
-      const own = geometry === master;
-      const high = own ? geometry.values[index] : valueAt(geometry, where);
-      const low = own ? geometry.lows[index] : valueAt({ ...geometry, values: geometry.lows }, where);
+      const high = own >= 0 ? geometry.values[own] : valueAt(geometry, stop.where);
+      const low = own >= 0 ? geometry.lows[own] : valueAt({ ...geometry, values: geometry.lows }, stop.where);
       if (!Number.isFinite(low) || !Number.isFinite(high)) continue;
       rows.push({ id: geometry.series.id, cls: geometry.cls, kind: "band", text: `${label}: ${text(low)}–${text(high)}${suffix}`, py: null });
       continue;
     }
-    const value = geometry === master ? master.values[index] : valueAt(geometry, where);
+    const value = own >= 0 ? geometry.values[own] : valueAt(geometry, stop.where);
     if (value === null || !Number.isFinite(value)) continue;
     rows.push({
       id: geometry.series.id,
@@ -85,20 +90,76 @@ function readoutAt(spec, layout, geometries, master, index) {
       py: geometry.kind === "bars" ? null : axisSpec.scale(value),
     });
   }
-  return { heading: headingText(layout, x, spec), at, rows };
+  return { heading: headingText(layout, stop.x, spec), at: stop.at, rows };
 }
 
-/** The series the readout steps over: `readout.series`, else the first line, else a band. */
-function pickMaster(spec, geometries) {
+/**
+ * The series the readout steps over: `readout.series`, else every series it reads, each but
+ * a rug, horizontal bars, an empty one and one with `readout: false`.
+ *
+ * @param {object} spec the chart spec
+ * @param {object[]} geometries from `seriesGeometry`
+ * @returns {object[]} their geometries
+ */
+function readGeometries(spec, geometries) {
+  const usable = geometries.filter((geometry) => geometry.px.length && geometry.kind !== "hbars" && geometry.kind !== "rug");
   const wanted = spec.readout?.series;
-  const usable = geometries.filter((geometry) => geometry.px.length && geometry.kind !== "hbars");
-  if (wanted) return usable.find((geometry) => geometry.series.id === wanted) ?? null;
-  return (
-    usable.find((geometry) => geometry.kind !== "bars" && geometry.kind !== "band") ??
-    usable.find((geometry) => geometry.kind === "band") ??
-    usable[0] ??
-    null
-  );
+  if (wanted) return usable.filter((geometry) => geometry.series.id === wanted).slice(0, 1);
+  return usable.filter((geometry) => geometry.series.readout !== false);
+}
+
+/** A hair at two values, 1e-9 of the larger and at least 1e-9: values closer are one. */
+function hair(a, b = a) {
+  return 1e-9 * Math.max(1, Math.abs(a), Math.abs(b));
+}
+
+/**
+ * The stops of the readout: the points of the series it steps over in their order along x,
+ * the points of different series at one x (a hair apart) one stop, two points of one series
+ * two stops. A stop has its x, its points ([geometry, index]), where its line stands (`at`)
+ * and where a series without a point there is read (`where`): both at its point, or on a
+ * stop of bars alone at the bar's middle and at its left edge.
+ *
+ * @param {object[]} geometries the geometries the readout steps over
+ * @returns {{x: number, points: [object, number][], at: number, where: number}[]}
+ */
+function readoutStops(geometries) {
+  const entries = [];
+  for (const geometry of geometries) {
+    geometry.px.forEach((px, at) => entries.push({ geometry, at, px }));
+  }
+  entries.sort((a, b) => a.px - b.px);
+  const stops = [];
+  // The first stop of the x being gathered
+  let group = 0;
+  for (const { geometry, at } of entries) {
+    const x = geometry.xs[at];
+    const near = group < stops.length && Math.abs(stops[group].x - x) <= hair(stops[group].x, x);
+    if (!near) group = stops.length;
+    let into = group;
+    while (into < stops.length && pointAt(stops[into], geometry) >= 0) into += 1;
+    if (into === stops.length) stops.push({ x, points: [], at: 0, where: 0 });
+    stops[into].points.push([geometry, at]);
+  }
+  for (const stop of stops) {
+    const point = stop.points.find(([geometry]) => geometry.kind !== "bars");
+    if (point) {
+      stop.at = point[0].px[point[1]];
+      stop.where = stop.at;
+    } else {
+      const [geometry, at] = stop.points[0];
+      const [left, right] = geometry.spans[at];
+      stop.at = (left + right) / 2;
+      stop.where = left;
+    }
+  }
+  return stops;
+}
+
+/** The index of a series' point at a stop of the readout, or -1. */
+function pointAt(stop, geometry) {
+  for (const [own, at] of stop.points) if (own === geometry) return at;
+  return -1;
 }
 
 function legendItems(spec, geometries) {
@@ -157,19 +218,18 @@ function framed(id, plot, nodes) {
 }
 
 /**
- * The first and the last index of the master's points within the frame's width (its points
- * are in the order of x), null when none is: the readout steps over these only.
+ * The first and the last stop of the readout within the frame's width, null when none is:
+ * the readout steps over these only.
  *
- * @param {object} master the geometry the readout steps over
+ * @param {{at: number}[]} stops from `readoutStops`
  * @param {{left: number, right: number}} plot the frame
  * @returns {{first: number, last: number} | null}
  */
-function withinFrame(master, plot) {
+function withinFrame(stops, plot) {
   let first = -1;
   let last = -1;
-  master.px.forEach((x, at) => {
-    const middle = master.kind === "bars" ? (master.spans[at][0] + master.spans[at][1]) / 2 : x;
-    if (middle < plot.left - 0.5 || middle > plot.right + 0.5) return;
+  stops.forEach((stop, at) => {
+    if (stop.at < plot.left - 0.5 || stop.at > plot.right + 0.5) return;
     if (first < 0) first = at;
     last = at;
   });
@@ -198,7 +258,7 @@ export function drawChart(container, spec) {
   let current = spec;
   let layout;
   let geometries;
-  let master = null;
+  let stops = null;
   let shown = null;
   let index = null;
   let layer = null;
@@ -222,9 +282,9 @@ export function drawChart(container, spec) {
   }
 
   function show(next) {
-    if (!master || !layer) return;
+    if (!stops || !layer) return;
     index = Math.max(shown.first, Math.min(shown.last, next));
-    const reading = readoutAt(current, layout, geometries, master, index);
+    const reading = readoutAt(current, layout, geometries, stops[index]);
     const { plot } = layout;
     const top = layout.upper ? layout.upper.top : layout.main.top;
     layer.replaceChildren();
@@ -239,9 +299,10 @@ export function drawChart(container, spec) {
     const lineHeight = size + 4;
     const width = Math.max(...lines.map((line) => line.length)) * size * 0.56 + 16;
     const height = lines.length * lineHeight + 8;
-    // Right of the cursor when it fits, else left of it, never past the chart's left edge
-    const right = reading.at + 10 + width <= plot.right;
-    const left = right ? reading.at + 10 : Math.max(0, reading.at - 10 - width);
+    // Right of the cursor when it fits, else left of it, never past the chart's left edge:
+    // by the estimated width, then again by the measured one, which may be wider
+    const leftOf = (wide) => (reading.at + 10 + wide <= plot.right ? reading.at + 10 : Math.max(0, reading.at - 10 - wide));
+    const left = leftOf(width);
     const boxTop = top + 4;
     layer.append(svgEl("rect", { class: "readout-box", x: left, y: boxTop, width, height, rx: 4 }));
     lines.forEach((line, row) => {
@@ -253,7 +314,7 @@ export function drawChart(container, spec) {
         const measured = Math.max(...texts.map((text) => text.getComputedTextLength())) + 16;
         if (measured > 16) {
           const box = layer.querySelector(".readout-box");
-          const fitLeft = right ? reading.at + 10 : Math.max(0, reading.at - 10 - measured);
+          const fitLeft = leftOf(measured);
           box.setAttribute("width", String(c1(measured)));
           box.setAttribute("x", String(c1(fitLeft)));
           for (const text of texts) text.setAttribute("x", String(c1(fitLeft + 8)));
@@ -266,13 +327,14 @@ export function drawChart(container, spec) {
   }
 
   function render(nextSpec) {
+    const kept = stops && index !== null ? stops[index].x : null;
     current = nextSpec;
     if (current.fit && !width) width = Math.floor(container.clientWidth);
     layout = chartLayout(sized(current));
     geometries = seriesGeometry(current, layout);
-    master = current.readout && !layout.band ? pickMaster(current, geometries) : null;
-    shown = master ? withinFrame(master, layout.plot) : null;
-    if (!shown) master = null;
+    stops = current.readout && !layout.band ? readoutStops(readGeometries(current, geometries)) : null;
+    shown = stops ? withinFrame(stops, layout.plot) : null;
+    if (!shown) stops = null;
     container.classList.toggle("wide", !layout.small);
     container.classList.toggle("fit", Boolean(current.fit));
     svg.setAttribute("viewBox", `0 0 ${layout.width} ${layout.height}`);
@@ -280,14 +342,14 @@ export function drawChart(container, spec) {
     else svg.removeAttribute("aria-label");
     if (current.labelledBy) svg.setAttribute("aria-labelledby", current.labelledBy);
     else svg.removeAttribute("aria-labelledby");
-    if (master) {
+    if (stops) {
       svg.setAttribute("tabindex", "0");
       svg.setAttribute("aria-description", CHART_TEXT.keysHint);
     } else {
       svg.removeAttribute("tabindex");
       svg.removeAttribute("aria-description");
     }
-    layer = master ? svgEl("g", { class: "readout", visibility: "hidden" }) : null;
+    layer = stops ? svgEl("g", { class: "readout", visibility: "hidden" }) : null;
     svg.replaceChildren(
       ...drawGrid(layout),
       ...(layout.band ? drawSeries(geometries, layout) : framed(clipId, layout.plot, drawSeries(geometries, layout))),
@@ -297,11 +359,18 @@ export function drawChart(container, spec) {
     );
     fitBoxes(svg, layout.plot);
     legendSlot.replaceChildren(...(current.legend ? [drawLegend(current, geometries)] : []));
-    if (master && index !== null && document.activeElement === svg) show(index);
-    else {
-      if (!master || index === null || index < shown.first || index > shown.last) index = null;
-      live.textContent = "";
+    index = stops && kept !== null ? indexOfX(kept) : null;
+    if (index !== null && document.activeElement === svg) show(index);
+    else live.textContent = "";
+  }
+
+  /** The stop of the readout within the frame nearest to an x value. */
+  function indexOfX(value) {
+    let best = shown.first;
+    for (let at = shown.first; at <= shown.last; at += 1) {
+      if (Math.abs(stops[at].x - value) < Math.abs(stops[best].x - value)) best = at;
     }
+    return best;
   }
 
   function nearest(clientX, clientY) {
@@ -310,15 +379,13 @@ export function drawChart(container, spec) {
     const point = new DOMPoint(clientX, clientY).matrixTransform(matrix.inverse());
     let best = shown.first;
     for (let at = shown.first; at <= shown.last; at += 1) {
-      const middle = master.kind === "bars" ? (master.spans[at][0] + master.spans[at][1]) / 2 : master.px[at];
-      const bestMiddle = master.kind === "bars" ? (master.spans[best][0] + master.spans[best][1]) / 2 : master.px[best];
-      if (Math.abs(middle - point.x) < Math.abs(bestMiddle - point.x)) best = at;
+      if (Math.abs(stops[at].at - point.x) < Math.abs(stops[best].at - point.x)) best = at;
     }
     return { index: best, x: point.x };
   }
 
   function onPointerMove(event) {
-    if (!master) return;
+    if (!stops) return;
     const found = nearest(event.clientX, event.clientY);
     if (!found || found.x < layout.plot.left - 8 || found.x > layout.plot.right + 8) {
       hide();
@@ -332,7 +399,7 @@ export function drawChart(container, spec) {
   }
 
   function onKeyDown(event) {
-    if (!master) return;
+    if (!stops) return;
     const { first, last } = shown;
     const step = event.shiftKey || event.key === "PageUp" || event.key === "PageDown" ? 10 : 1;
     const from = index ?? first;
@@ -351,7 +418,7 @@ export function drawChart(container, spec) {
   }
 
   function onFocus() {
-    if (master && index !== null) show(index);
+    if (stops && index !== null) show(index);
   }
 
   function onBlur() {

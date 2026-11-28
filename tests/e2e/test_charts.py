@@ -645,6 +645,84 @@ def test_a_readout_too_wide_for_either_side_stays_within_the_chart(page: Any) ->
     assert left >= 0 and left + width <= 360
 
 
+# A junction of Sieć whose inflows end at different times: A's hydrograph at 2 h, B's
+# and the sum's at 4 h, every 10 min (the network's step).
+JUNCTION = """
+const {nodeChartSpec} = await import('./src/sections/siec/charts.js');
+const times = (end) => Array.from({length: end / 10 + 1}, (_, i) => i * 10);
+const a = times(120);
+const b = times(240);
+const result = {nodes: [
+  {id: "A", type: "subcatchment", times_min: a, discharge_m3s: a.map((t) => 1 + t/60)},
+  {id: "B", type: "subcatchment", times_min: b, discharge_m3s: b.map((t) => 2 + t/60)},
+  {id: "J", type: "junction", from: ["A", "B"], times_min: b, time_to_peak_min: 120,
+   peak_m3s: 7, discharge_m3s: b.map((t) => (t <= 120 ? 3 + t / 30 : 2 + t / 60))},
+]};
+const spec = nodeChartSpec(result, "J");
+"""
+
+
+def test_the_readout_steps_over_the_x_values_of_every_series(page: Any) -> None:
+    """Without ``readout.series`` the readout reaches the points of every series it
+    reads (Nogat kit 1.4.0, ECO-099): the sum after A's last point is read."""
+    draw(page, JUNCTION)
+    svg = page.locator("#host svg")
+    live = page.locator("#host .chart-sr")
+    svg.focus()
+    page.keyboard.press("Home")
+    text = live.text_content() or ""
+    assert text.startswith("t = 0:00 · ")
+    assert all(name in text for name in ("Dopływ A: ", "Dopływ B: ", "Suma J: "))
+    page.keyboard.press("End")
+    text = live.text_content() or ""
+    assert text.startswith("t = 4:00 · ")
+    assert f"Suma J: 6,00{NBSP}m³/s" in text and "Dopływ B: " in text
+    assert "Dopływ A" not in text  # beyond its last point
+    assert page.locator("#host .readout-dot").count() == 2
+    page.keyboard.press("Shift+ArrowLeft")
+    assert (live.text_content() or "").startswith("t = 2:20 · ")
+    # The pointer at the plot's right edge reads the last hour too
+    page.keyboard.press("Escape")
+    frame = page.locator("#host clipPath rect")
+    right = float(frame.get_attribute("x") or "nan") + float(
+        frame.get_attribute("width") or "nan"
+    )
+    box = svg.bounding_box()
+    scale = box["width"] / 360
+    page.mouse.move(box["x"] + (right - 6) * scale, box["y"] + 80 * scale)
+    assert page.locator("#host .readout-head").text_content() == "t = 4:00"
+
+
+def test_the_readout_box_takes_its_side_by_its_measured_width(page: Any) -> None:
+    """A box whose texts measure wider than their estimate (wide letters) moves left of
+    the cursor where it would run past the plot's right edge (ECO-099)."""
+    wide = """
+    const spec = {size: "small", x: {label: "Q"}, y: {label: "f"}, readout: true,
+      series: [{id: "a", kind: "line", label: "WWWWWWWWWWWWWW",
+                data: Array.from({length: 61}, (_, i) => [i, 20 + i / 10])}]};
+    """
+    draw(page, wide)
+    frame = page.locator("#host clipPath rect")
+    right = (
+        float(frame.get_attribute("x") or "nan")
+        + float(frame.get_attribute("width") or "nan")
+        - 4
+    )
+    page.locator("#host svg").focus()
+    page.keyboard.press("Home")
+    past = []
+    for step in range(61):
+        at = float(page.locator("#host .readout-line").get_attribute("x1") or "nan")
+        box = page.locator("#host .readout-box")
+        left = float(box.get_attribute("x") or "nan")
+        width = float(box.get_attribute("width") or "nan")
+        assert left >= 0
+        if left > at and left + width > right + 0.5:
+            past.append(step)
+        page.keyboard.press("ArrowRight")
+    assert past == []
+
+
 # --- PNG ---------------------------------------------------------------------
 
 
