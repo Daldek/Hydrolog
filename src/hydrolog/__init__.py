@@ -34,7 +34,7 @@ from hydrolog.exceptions import (
 if TYPE_CHECKING:
     from hydrolog.catalog import CommandResult, Document, ParsedCommand
 
-__version__ = "0.10.1"
+__version__ = "0.10.2"
 __author__ = "Piotr de Bever"
 
 __all__ = [
