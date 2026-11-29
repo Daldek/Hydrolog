@@ -257,8 +257,9 @@ function needed(field) {
  * @param {Map<string, object>} [docs] catalog documents of HELP_COMMANDS by name
  * @returns {object} the forms: `network`, `methods` (by method), `reservoir`, `given` (a
  *   subcatchment's own discharges and its column of the inflows file), each a map of
- *   fields by name with the schema's order, `run`, the options of `route network` the
- *   section sets (`inflows_file`, `time_column`), and `inflow`, the inflow rules
+ *   fields by name with the schema's order, `timeColumn`, the column of the times of the
+ *   inflows file (`time_column` of `route network`, whose file the browser reads), and
+ *   `inflow`, the inflow rules
  */
 export function buildForms(schema, docs = new Map()) {
   const read = readSchema(schema);
@@ -282,20 +283,13 @@ export function buildForms(schema, docs = new Map()) {
   }
   const reservoirBranch = read.branches.find((branch) => branch.type === "reservoir");
   const givenBranch = read.branches.find((branch) => branch.type === "subcatchment" && branch.variant === "given");
-  const runHelp = (name) => helpOf(docs, ["route network"], "run", name).description;
-  const run = fieldModel({
-    name: "siec",
-    options: [
-      { name: "inflows_file", type: "string", path_role: "input", i18n: { pl: { description: runHelp("inflows_file") } } },
-      { name: "time_column", type: "string", i18n: { pl: { description: runHelp("time_column") } } },
-    ],
-  }).fields;
+  const timeColumn = fieldOf("time_column", { type: "string" }, false, helpOf(docs, ["route network"], "run", "time_column"), null);
   return {
     network: group(read.network, "network", [], structural.concat(["rainfall"])),
     methods,
     reservoir: reservoirBranch ? group(reservoirBranch, "reach", ["route level-pool"], structural) : new Map(),
     given: givenBranch ? group(givenBranch, "given", ["route lag"], structural) : new Map(),
-    run: new Map(run.map((field) => [field.name, field])),
+    timeColumn,
     inflow: inflowRules(schema),
   };
 }

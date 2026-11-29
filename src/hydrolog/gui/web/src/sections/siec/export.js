@@ -1,14 +1,18 @@
-// The exports of Sieć (plan D14): written in the browser, the hydrograph of the chosen node
-// as `time_min,discharge_m3s` (what every `route` command reads) and every node's as
-// columns of one table (an `inflows_file` of another network), the network's document
-// and the envelope of the last run as JSON, the schematic as drawn as PNG; Hydrolog's
-// own schematic, the SVG `route network` wrote with `schematic` (a session file, fetched
-// with the session's header, api.downloadFile); and the print view. The
-// CSVs carry the run's providers' lines in their two trailing columns, the document and
-// the PNG the network's (Nogat DEV-20.5). The files are named by Nogat DEV-19.21:
+// The exports of Sieć (plan D14), every file written in the browser: the hydrograph of the
+// chosen node as Hydrolog's own table `hydrolog_node-hydrograph_<id>.csv` (what `route
+// network --output-dir` writes: `time_min,discharge_m3s`, every number as Python's repr
+// writes it, command-line.js floatRepr, so every `route` command and a hydraulic model
+// read it back) and every node's as columns of one table (an `inflows_file` of another
+// network), the network's document and the envelope of the last run as JSON, the
+// schematic as drawn as PNG, Hydrolog's own schematic, the SVG of the run
+// (`include_schematic`: the drawing `--schematic` writes, its footer and lines included),
+// and the print view. The CSVs carry the run's providers' lines in their two trailing
+// columns as Hydrolog writes them (csv_with_attribution), the document and the PNG the
+// network's (Nogat DEV-20.5). The files are named by Nogat DEV-19.21:
 // `hydrolog_<content>_<network>[_<node id>]` (namePart, ui/export-panel.js fileName).
 
 import { csvWithLines, footerLines, linesFields, linesOf } from "../../attribution.js";
+import { floatRepr } from "../../command-line.js";
 import { t } from "../../labels/common.js";
 import { exportLabels } from "../../labels/exports.js";
 import { siec as texts } from "../../labels/siec.js";
@@ -16,20 +20,22 @@ import { fileName } from "../../ui/export-panel.js";
 import { namePart } from "./state.js";
 
 /**
- * A node's hydrograph as CSV: comma separated, decimal dot, UTF-8.
+ * A node's hydrograph as Hydrolog's table (Hydrograph.to_table): `time_min,discharge_m3s`,
+ * a row per ordinate, comma separated, LF line ends, UTF-8.
  *
  * @param {{times_min: number[], discharge_m3s: number[]}} node a node of the result
  * @returns {string} the CSV text
  */
 function nodeCsv(node) {
   const lines = ["time_min,discharge_m3s"];
-  node.times_min.forEach((time, index) => lines.push(`${time},${node.discharge_m3s[index]}`));
+  node.times_min.forEach((time, index) => lines.push(`${floatRepr(time)},${floatRepr(node.discharge_m3s[index])}`));
   return `${lines.join("\n")}\n`;
 }
 
 /**
  * Every node's hydrograph as a column of one table on the union of their times (a node
- * whose hydrograph ended earlier has empty cells there).
+ * whose hydrograph ended earlier has empty cells there), the numbers as in Hydrolog's
+ * tables.
  *
  * @param {object} result hydrolog-route-network/1 with the hydrographs
  * @returns {string} the CSV text: time_min and one column per node, in the order of the
@@ -53,7 +59,7 @@ function networkCsv(result) {
   const quote = (id) => (/[",\n\r]/.test(id) ? `"${id.replace(/"/g, '""')}"` : id);
   const lines = [["time_min", ...order.map(quote)].join(",")];
   for (const at of sorted) {
-    lines.push([times.get(at), ...columns.map((values) => (values.has(at) ? values.get(at) : ""))].join(","));
+    lines.push([floatRepr(times.get(at)), ...columns.map((values) => (values.has(at) ? floatRepr(values.get(at)) : ""))].join(","));
   }
   return `${lines.join("\n")}\n`;
 }
@@ -67,14 +73,13 @@ function networkCsv(result) {
  *   chosen node, the drawn schematic and the providers' lines of the network (siecLines)
  * @returns {Array<{id: string, format: string, label: string, title: string,
  *   disabled?: string, text?: () => string, type?: string, name?: string,
- *   svg?: () => SVGSVGElement|null, footer?: string[], file?: string, print?: boolean}>}
- *   the exports (`file`: a session file, "out/<name>")
+ *   svg?: () => SVGSVGElement|null, footer?: string[], print?: boolean}>} the exports
  */
 export function exportItems({ state, document, valid, run, selected, schematicSvg, lines = null }) {
   const part = namePart(state);
   const result = run && run.envelope.status === "ok" ? run.envelope.result : null;
   const node = result && selected ? (result.nodes || []).find((item) => item.id === selected) : null;
-  const svgFile = result && Array.isArray(result.files) ? result.files.find((file) => /\.svg$/i.test(String(file.path))) : null;
+  const drawing = result && typeof result.schematic_svg === "string" ? result.schematic_svg : null;
   const noRun = texts.exports.afterRun;
   const ran = run ? linesOf(run.envelope) : null;
   return [
@@ -133,8 +138,9 @@ export function exportItems({ state, document, valid, run, selected, schematicSv
       format: "SVG",
       label: texts.exports.svg,
       title: texts.exports.svgTitle,
-      disabled: svgFile ? null : noRun,
-      file: svgFile ? svgFile.path : null,
+      disabled: drawing ? null : noRun,
+      text: () => drawing,
+      type: "image/svg+xml",
       name: fileName("network-schematic", [part], "svg"),
     },
     {

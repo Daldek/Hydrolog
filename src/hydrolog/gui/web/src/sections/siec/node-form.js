@@ -4,24 +4,22 @@
 // „Odpływa do”, with „Wstaw złącze” where the node below takes one inflow; „Usuń węzeł”
 // and „Usuń i połącz”), then a form per node type and reach method generated from
 // hydrolog-network-1.schema.json (node-model.js) with the controls of the catalog forms,
-// the alternatives as segmented choices, a storage table (or a rating file of the
-// session) for a reservoir and a level-pool reach. A subcatchment chooses here how it
+// the alternatives as segmented choices, a storage table (or a rating file read in the
+// browser) for a reservoir and a level-pool reach. A subcatchment chooses here how it
 // brings its hydrograph: given as a table („Podany”), its column of the inflows file („Z
 // pliku”), or from rainfall, whose data are Hydrogram zlewni's three steps in the
 // subcatchment's own panel beside „Dane” („Dane zlewni →”; plan 2026-11-10-network-wizard,
 // D1, D2).
 
 import { ChoiceField, CheckField } from "../../controls/choice-field.js";
-import { inputFiles, uploadFile, useSession } from "../../controls/file-field.js";
 import { NumberField } from "../../controls/number-field.js";
 import { readTable, SeriesField } from "../../controls/series-field.js";
 import { TextField } from "../../controls/text-field.js";
 import { splitReason } from "../../controls/field.js";
-import { bytes, inputText, parseNumber } from "../../format.js";
+import { inputText, parseNumber } from "../../format.js";
 import { withReason } from "../../forms/model.js";
 import { html, useMemo, useRef, useState } from "../../html.js";
 import { common, t } from "../../labels/common.js";
-import { describeError } from "../../labels/errors.js";
 import { siec as texts } from "../../labels/siec.js";
 import { InfoButton } from "../../ui/info-button.js";
 import { Seg } from "../../ui/seg.js";
@@ -64,54 +62,57 @@ function Problem({ message, id }) {
 }
 
 /**
- * The session's input files to choose a rating file from, or a new upload.
+ * A file the network reads (a rating file, the inflows file), read in the browser: one of
+ * the files read for the network, or a new one from the disk, which the section keeps by
+ * its name; nothing goes to the server.
  *
- * @param {{slot: object, id: string, value?: string, error?: string, onInput: (name: string)
- *   => void}} props the slot, the control's id, the file name, the message and the handler
+ * @param {{id: string, label: string, name: string, hint: string, value?: string, names:
+ *   string[], matched?: string|null, error?: string, problem?: string|null, required?:
+ *   boolean, onInput: (name: string) => void, onRead: (file: File) => Promise<string>}}
+ *   props the control's id, its label, the option it stands for, its help, the chosen
+ *   name, the names of the files read, the file read the chosen name stands for, the
+ *   message of its check and the problem of its file (files.js), whether it is needed,
+ *   the handler of a choice and the reading of a new file (it gives the name kept)
  * @returns {object} the field
  */
-function RatingFile({ slot, id, value, error, onInput }) {
-  const session = useSession();
+export function BrowserFile({ id, label, name, hint, value, names, matched = null, error, problem, required = false, onInput, onRead }) {
   const picker = useRef(null);
   const [state, setState] = useState(null);
-  const names = inputFiles(session).map((file) => ({ name: file.path.slice(3), size: file.size_bytes }));
   const current = typeof value === "string" ? value : "";
-  const known = names.some((file) => file.name === current);
+  const listed = current && !names.includes(current);
   const onFile = async (event) => {
     const file = event.currentTarget.files && event.currentTarget.files[0];
     event.currentTarget.value = "";
     if (!file) return;
-    setState({ text: t(texts.files.uploading, { name: file.name }) });
+    setState({ text: t(texts.files.reading, { name: file.name }) });
     try {
-      const stored = await uploadFile(file);
-      setState({ text: t(texts.files.uploaded, { name: stored.name }) });
-      onInput(stored.name);
+      const kept = await onRead(file);
+      setState({ text: t(texts.files.read, { name: kept }) });
+      onInput(kept);
     } catch (failure) {
-      const text = failure && failure.doc ? describeError(failure.doc).text : String((failure && failure.message) || failure);
-      setState({ error: true, text: t(texts.files.uploadFailed, { message: text }) });
+      setState({ error: true, text: t(texts.files.readFailed, { name: file.name, message: String((failure && failure.message) || failure) }) });
     }
   };
-  const field = slot.field;
+  const message = error || problem || null;
   return html`
-    <div class=${`opt opt-file${error ? " invalid" : ""}`} data-option=${field.name}>
+    <div class=${`opt opt-file${message ? " invalid" : ""}`} data-option=${name}>
       <label for=${id}>
-        ${field.label ? html`<span class="lbl-text">${field.label}</span>` : null}
-        <code>${field.name}</code>
-        <span class="req">${common.required}</span>
+        ${label ? html`<span class="lbl-text">${label}</span>` : null}
+        <code>${name}</code>
+        ${required ? html`<span class="req">${common.required}</span>` : null}
       </label>
       <div class="file-row">
-        <select id=${id} value=${current} aria-invalid=${error ? "true" : "false"} onChange=${(event) => onInput(event.currentTarget.value)}>
+        <select id=${id} value=${current} aria-invalid=${message ? "true" : "false"} onChange=${(event) => onInput(event.currentTarget.value)}>
           <option value="">${texts.files.choose}</option>
-          ${current && !known ? html`<option value=${current}>${t(texts.files.missingOption, { name: current })}</option>` : null}
-          ${names.map((file) => html`<option value=${file.name}>${file.name} (${bytes(file.size)})</option>`)}
+          ${listed ? html`<option value=${current}>${matched ? current : t(texts.files.missingOption, { name: current })}</option>` : null}
+          ${names.map((file) => html`<option value=${file}>${file}</option>`)}
         </select>
-        <button class="btn sm" type="button" onClick=${() => picker.current.click()}>${common.actions.upload}</button>
+        <button class="btn sm" type="button" title=${texts.files.loadTitle} onClick=${() => picker.current.click()}>${texts.files.load}</button>
         <input ref=${picker} type="file" hidden onChange=${onFile} />
       </div>
       ${state ? html`<span class=${state.error ? "err" : "file-state"} role=${state.error ? "alert" : "status"}>${state.text}</span>` : null}
-      ${current && !known ? html`<span class="err">${t(texts.files.missing, { name: current })}</span>` : null}
-      <span class="hint">${field.description}</span>
-      <${Problem} message=${error} id=${`${id}-err`} />
+      <span class="hint">${hint}</span>
+      <${Problem} message=${message} id=${`${id}-err`} />
     </div>
   `;
 }
@@ -120,15 +121,30 @@ function RatingFile({ slot, id, value, error, onInput }) {
  * One field of a form of Sieć, by its slot (a field and the key of its value).
  *
  * @param {{slot: object, values: object, problems: object, prefix: string, onValue:
- *   (key: string, value: unknown) => void}} props the slot, the values and problems of
- *   the form, the prefix of ids and the change handler
+ *   (key: string, value: unknown) => void, file?: object|null}} props the slot, the values
+ *   and problems of the form, the prefix of ids, the change handler and, for a rating
+ *   file, the files read (`names`, the file its name stands for as `matched`, the
+ *   `problem` of its file and `onRead`)
  * @returns {object} the field
  */
-export function FieldSlot({ slot, values, problems, prefix, onValue }) {
+export function FieldSlot({ slot, values, problems, prefix, onValue, file = null }) {
   const id = controlId(prefix, slot.key);
-  if (slot.field.name === "rating_file") {
+  if (slot.field.name === "rating_file" && file) {
     return html`<div class="slot" data-key=${slot.key}>
-      <${RatingFile} slot=${slot} id=${id} value=${values[slot.key]} error=${problems[slot.key]} onInput=${(value) => onValue(slot.key, value)} />
+      <${BrowserFile}
+        id=${id}
+        label=${slot.field.label}
+        name=${slot.field.name}
+        hint=${slot.field.description}
+        value=${values[slot.key]}
+        names=${file.names}
+        matched=${file.matched}
+        error=${problems[slot.key]}
+        problem=${file.problem}
+        required=${true}
+        onInput=${(value) => onValue(slot.key, value)}
+        onRead=${file.onRead}
+      />
     </div>`;
   }
   const Control = CONTROLS[slot.field.kind] || TextField;
@@ -519,19 +535,36 @@ function MethodField({ id, value, values, onInput }) {
  * The settings of one node.
  *
  * @param {{forms: object, node: object, to: string|null, skeleton: object[], values:
- *   object, problems: object, inflowsFile: string, offer: object|null, actions: object,
- *   onPanel: () => void, onIdDone: (id: string) => void, onChange: (values: object) =>
- *   void}} props the forms, the node's structure, its downstream node, the whole
- *   structure, its values and problems, the inflows file, a junction offered for it, the
+ *   object, problems: object, files: {names: string[], use: object, onRead: (file: File)
+ *   => Promise<string>}, offer: object|null, actions: object, onPanel: () => void,
+ *   onIdDone: (id: string) => void, onChange: (values: object) => void}} props the forms,
+ *   the node's structure, its downstream node, the whole structure, its values and
+ *   problems, the files read in the browser (their names, what the network takes from
+ *   them: files.js fileUse, and how a new one is read), a junction offered for it, the
  *   section's edits, what shows the panel of a subcatchment made from rainfall, the
  *   handler of Enter or Esc in the id and the change handler
  * @returns {object} the form
  */
-export function NodeForm({ forms, node, to, skeleton, values, problems, inflowsFile, offer, actions, onPanel, onIdDone, onChange }) {
+export function NodeForm({ forms, node, to, skeleton, values, problems, files, offer, actions, onPanel, onIdDone, onChange }) {
   const prefix = `nf-${String(node.id).replace(/[^\w-]+/g, "-")}`;
   const layout = nodeLayout(forms, node, values);
   const set = (key, value) => onChange({ ...values, [key]: value });
-  const render = (slot) => html`<${FieldSlot} key=${slot.key} slot=${slot} values=${values} problems=${problems} prefix=${prefix} onValue=${set} />`;
+  // A file's problem on its own field: the file not read, or why its table is refused
+  const fileProblem = (file, reason) => (reason ? t(texts.files.fileProblem, { name: file, message: reason }) : null);
+  const rating = files.use.ratings.find((item) => item.node === node.id) || null;
+  let ratingProblem = null;
+  if (rating) ratingProblem = rating.file ? fileProblem(rating.file, rating.reason) : t(texts.files.notRead, { name: rating.name });
+  const ratingFile = { names: files.names, matched: rating ? rating.file : null, problem: ratingProblem, onRead: files.onRead };
+  const render = (slot) =>
+    html`<${FieldSlot}
+      key=${slot.key}
+      slot=${slot}
+      values=${values}
+      problems=${problems}
+      prefix=${prefix}
+      onValue=${set}
+      file=${slot.field.name === "rating_file" ? ratingFile : null}
+    />`;
   const parts = [
     html`<${NodeHead} node=${node} to=${to} />`,
     html`<${NodeStructure}
@@ -567,10 +600,13 @@ export function NodeForm({ forms, node, to, skeleton, values, problems, inflowsF
       parts.push(html`<${Problem} message=${problems.rain_source} id=${`${prefix}-rainfall-err`} />`);
     } else if (layout.variant === "file") {
       parts.push(layout.file.map(render));
+      const inflows = files.use.inflows;
+      const column = inflows.columns[node.id] || null;
+      const fault = inflows.file ? fileProblem(inflows.file, (column && column.reason) || inflows.reason) : null;
       parts.push(
-        inflowsFile
-          ? html`<p class="note" data-note="inflows">${t(texts.form.fromFile, { file: inflowsFile.replace(/^in\//, ""), column: String(values.value_column || node.id) })}</p>`
-          : html`<div class="form-errors" role="alert" data-note="inflows">${texts.form.noInflowsFile}</div>`,
+        inflows.file && !fault
+          ? html`<p class="note" data-note="inflows">${t(texts.form.fromFile, { file: inflows.file, column: column ? column.column : String(values.value_column || node.id) })}</p>`
+          : html`<div class="form-errors" role="alert" data-note="inflows">${fault || texts.form.noInflowsFile}</div>`,
       );
     } else {
       parts.push(html`<h4 class="sub-title">${texts.form.hydrograph}</h4>`);

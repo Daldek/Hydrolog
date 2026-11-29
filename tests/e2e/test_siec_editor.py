@@ -7,7 +7,7 @@ onto the nodes below, the node menu of a right click), by the keyboard alone (no
 ``page.mouse`` call: Enter on the palette, ``D`` and its menu, ``P`` and the arrows, F2)
 and without any drag (a palette item and a cell, „Węzeł…” and „Połącz z…” with a click).
 Built by the keyboard without any value, its structure is tidied by „Uporządkuj” at the
-cells of ``structure_schematic``, laid out on the channel ``siec-layout`` with
+cells of ``structure_schematic``, laid out by ``route schematic`` with
 ``structure_only`` (ADR-0025) and never computed.
 Each refusal says its reason: a cycle, an inflow into a subcatchment, a link out of the
 outlet, a second inflow into a reach (which offers „Wstaw złącze”), a node that takes no
@@ -29,13 +29,14 @@ from typing import Any
 from playwright.sync_api import Page, expect
 
 from hydrolog.catalog import run_command
+from hydrolog.catalog.inputs import read_table, table_hydrograph
 from hydrolog.routing import structure_schematic
 from hydrolog.testing import example_network_document
 from tests.e2e.conftest import Tab, input_text, load_network
-from tests.e2e.test_session import session_text
 from tests.e2e.test_siec import (
     BADGE,
     NODE,
+    ROUTE,
     SAID,
     SIDEWAYS,
     canvas_cells,
@@ -307,7 +308,7 @@ def type_guide(page: Page, ids: dict[str, str], how: str) -> None:
 def computes_the_guides_values(page: Page, how: str) -> None:
     """Run „Oblicz sieć” and expect the outlet values of the guide's file."""
     button = page.get_by_role("button", name="Oblicz sieć")
-    with page.expect_response(lambda answer: "/api/run/route/network" in answer.url):
+    with page.expect_response(lambda answer: ROUTE in answer.url):
         press(page, button, how)
     expect(page.locator(BADGE)).to_have_attribute("data-state", "ok")
     outlet = routed({"network": guide()})["OUT"]
@@ -457,7 +458,7 @@ def test_uporzadkuj_lays_out_a_structure_without_any_parameter(tab: Tab) -> None
         "request",
         lambda request: (
             sent.append((request.url, request.post_data_json))
-            if "/api/run/" in request.url
+            if "/api/v1/" in request.url
             else None
         ),
     )
@@ -476,15 +477,11 @@ def test_uporzadkuj_lays_out_a_structure_without_any_parameter(tab: Tab) -> None
     press(page, tidy, "keys")
     said(page, "Uporządkowano schemat: węzły stoją tak, jak układa je Hydrolog.")
     assert canvas_cells(page) == structure_cells(page)
-    # Laid out by the structure alone, on its own channel; nothing was computed
-    laid = [
-        options
-        for url, options in sent
-        if "/api/run/route/schematic?channel=siec-layout" in url
-    ]
+    # Laid out by the structure alone; nothing was computed
+    laid = [options for url, options in sent if "/api/v1/route/schematic" in url]
     assert laid
     assert all(options["structure_only"] is True for options in laid)
-    assert not any("/api/run/route/network" in url for url, _ in sent)
+    assert not any(ROUTE in url for url, _ in sent)
 
 
 def test_the_same_network_built_without_any_drag(tab: Tab) -> None:
@@ -844,7 +841,7 @@ def test_a_rename_updates_from_and_keeps_the_inflows_column(tab: Tab) -> None:
     ).to_have_value("A")
     expect(page).to_have_url(re.compile(r"#siec/Gorna$"))
 
-    with page.expect_response(lambda answer: "/api/run/route/network" in answer.url):
+    with page.expect_response(lambda answer: ROUTE in answer.url) as answered:
         page.get_by_role("button", name="Oblicz sieć").click()
     expect(page.locator(BADGE)).to_have_attribute("data-state", "ok")
     expected = routed(
@@ -857,9 +854,12 @@ def test_a_rename_updates_from_and_keeps_the_inflows_column(tab: Tab) -> None:
     expect(page.locator('[data-tile="peak"] .v')).to_have_text(
         f"{polish(expected['OUT']['peak_m3s'], 1)} m³/s"
     )
-    sent = json.loads(session_text(page, "in/network_flood.json"))
+    # Gorna still reads the column A of the inflows file, sent inline in its node
+    sent = answered.value.request.post_data_json["network"]
     nodes = {node["id"]: node for node in sent["nodes"]}
-    assert nodes["Gorna"]["value_column"] == "A"
+    column = table_hydrograph(read_table(FIXTURES / "network_inflows.csv"), None, "A")
+    assert "value_column" not in nodes["Gorna"]
+    assert nodes["Gorna"]["discharge_m3s"] == column.discharge_m3s.tolist()
     assert nodes["R1"]["from"] == ["Gorna"]
 
 
@@ -958,7 +958,7 @@ def test_descriptions_are_shown_saved_and_never_stale(tab: Tab, tmp_path: Path) 
     page = tab.page
     load_network(page)
     expect(page.locator("svg.schem g.node")).to_have_count(8)
-    with page.expect_response(lambda answer: "/api/run/route/network" in answer.url):
+    with page.expect_response(lambda answer: ROUTE in answer.url):
         page.get_by_role("button", name="Oblicz sieć").click()
     expect(page.locator(BADGE)).to_have_attribute("data-state", "ok")
     page.locator(NODE.format("C")).click()

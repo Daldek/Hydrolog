@@ -3002,3 +3002,181 @@ def test_node_origins_are_read_shown_and_written_as_nogat_orders(page: Any) -> N
         "NMT 128,6 → 123,8 m n.p.m.",
     ]
     assert got["checked"]["details"][-1] == "długość kontrolna 0,36 km (BDOT10k)"
+
+
+# --- Sieć's files read in the browser: sections/siec/files.js ------------------
+
+
+SIEC_FILES: list[tuple[str, str, tuple[str, str] | None]] = [
+    ("pond.csv", "storage_m3,outflow_m3s\n0,0\n100,1.5\n250,4\n", None),
+    ("semi.csv", "storage_m3;outflow_m3s;stage_m\n0;0,0;100\n100;1,5;100,5\n", None),
+    ("bom.csv", "\ufeffstorage_m3,outflow_m3s\r\n0,0\r\n10,1\r\n", None),
+    ("cr.csv", "storage_m3,outflow_m3s\r0,0\r10,1\r", None),
+    ("units.csv", "storage_m3 [m3],outflow_m3s [m3/s]\n0,0\n10,1\n", None),
+    ("quoted.csv", '"storage_m3","outflow_m3s"\n"0","0"\n"10","1"\n', None),
+    ("blank.csv", "\n\nstorage_m3,outflow_m3s\n\n0,0\n   \n10,1  \n\n", None),
+    ("unnamed.csv", "storage_m3,,outflow_m3s\n0,x,0\n10,y,1\n", None),
+    ("trailing.csv", "storage_m3,outflow_m3s\n0,0,,\n10,1, \n", None),
+    ("ragged.csv", "storage_m3,outflow_m3s\n0,0,5\n10,1\n", None),
+    ("short.csv", "storage_m3,outflow_m3s\n0\n10,1\n", None),
+    ("twice.csv", "storage_m3,storage_m3,outflow_m3s\n0,0,0\n", None),
+    ("missing.csv", "storage_m3,outflow_m3s\n0,0\nNA,1\n20,2\n", None),
+    ("text.csv", "storage_m3,outflow_m3s\n0,0\nabc,1\n", None),
+    ("falling.csv", "storage_m3,outflow_m3s\n0,0\n10,1\n5,2\n", None),
+    ("repeated.csv", "storage_m3,outflow_m3s\n0,0\n10,1\n10,1\n20,3\n", None),
+    ("negative.csv", "storage_m3,outflow_m3s\n0,0\n10,-1\n", None),
+    ("stage.csv", "storage_m3,outflow_m3s,stage_m\n0,0,101\n10,1,100\n", None),
+    ("one.csv", "storage_m3,outflow_m3s\n0,0\n", None),
+    ("empty.csv", "", None),
+    ("blanks.csv", "   \n \t \n", None),
+    ("tie.csv", "a;b,c\n1;2,3\n", None),
+    ("columns.json", '{"storage_m3": [0, 10], "outflow_m3s": [0, "1,5"]}', None),
+    ("list.json", "[]", None),
+    ("nested.json", '{"a": {"b": 1}}', None),
+    ("uneven.json", '{"storage_m3": [0, 10], "outflow_m3s": [0]}', None),
+    ("mixed.json", '[1, {"a": 2}]', None),
+    ("flags.json", '{"storage_m3": [0, true], "outflow_m3s": [0, 1]}', None),
+    ("broken.json", '{"storage_m3": [0, 10], "outflow_m3s": [0, 1]', None),
+    ("nan.json", '{"storage_m3": [0, NaN], "outflow_m3s": [0, 1]}', None),
+    (
+        "payload.json",
+        '{"schema": "nogat-handoff/1", "payload": {"schema": "x/1"}}',
+        None,
+    ),
+    ("inflows.csv", "time_min,A,tributary_B\n0,1.2,0.8\n10,2.48,3.98\n", ("", "B")),
+    ("spaced.csv", "time_min, A, B\n0, 1, 2\n10, 3, 4\n", ("time_min", "B")),
+    ("same.csv", "time_min,Q [m3/s],Q [l/s]\n0,1,2\n10,2,3\n", ("time_min", "Q")),
+    (
+        "lines.csv",
+        "time_min,A,attribution,terms_notice\n0,1,Źródło: IMGW-PIB,\n"
+        "10,2,,\n20,3,Inna linia,Regulamin X: https://x.pl\n",
+        ("", "A"),
+    ),
+    ("records.json", '[{"time_min": 0, "A": 1}, {"time_min": 10}]', ("", "A")),
+    (
+        "fields.json",
+        '{"time_min": [0, 10, 20], "A": [1, "2,5", 3], "attribution": ["Dane: X"]}',
+        ("", "A"),
+    ),
+    (
+        "series.json",
+        '{"schema": "hydrolog-series/1", "name": "x", "variable": "discharge_m3s", '
+        '"unit": "m3/s", "step": "day", "dates": ["2020-01-01"], "values": [1]}',
+        ("", "discharge_m3s"),
+    ),
+    ("braces.txt", '{"time_min": [0, 10], "A": [1, 2]}', ("", "A")),
+    ("forms.csv", 'time_min,A\n0,1e3\n10,.5\n20,5.\n30,+1\n40,"1,5e2"\n', ("", "A")),
+    ("huge.csv", "time_min,A\n0,1e400\n10,1\n", ("", "A")),
+    ("quote.csv", 'time_min,A\n0,1"\n10,2\n', ("", "A")),
+    ("open.csv", 'time_min,A\n0,1\n10,"2', ("", "A")),
+    ("back.csv", "time_min,A\n0,1\n10,2\n10,3\n", ("", "A")),
+    ("irregular.csv", "time_min,A\n0,1\n10,2\n25,3\n", ("", "A")),
+    ("tolerated.csv", "time_min,A\n0,1\n10.000001,2\n20,3\n", ("", "A")),
+    ("below.csv", "time_min,A\n0,1\n10,-2\n", ("", "A")),
+    ("absent.csv", "time_min,A\n0,1\n10,2\n", ("", "B")),
+    ("named.csv", "t,A\n0,1\n10,2\n", ("t", "A")),
+    ("unnamed_time.csv", "t,A\n0,1\n10,2\n", ("", "A")),
+    ("single.csv", "time_min,A\n0,1\n", ("", "A")),
+    ("token.csv", "time_min,A\n0,nan\n10,1\n", ("", "A")),
+]
+"""Rating and inflows files as a person may have them (`,` or `;`, a decimal comma, a
+BOM, CRLF or CR, `[unit]`s, quoting, blank lines and rows, the attribution columns or
+fields, JSON records, columns or numbers, a series) and the files Hydrolog refuses, one
+reason each; the pair names the columns a subcatchment reads (`time_column`, "" for
+time_min, and its value column)."""
+
+
+def test_siec_reads_its_files_as_hydrolog_reads_them(page: Any, tmp_path: Any) -> None:
+    """files.js reads a rating file and an inflows file as Hydrolog's read_table,
+    load_rating and table_hydrograph read them: the same columns, numbers and providers'
+    lines, and the same refusal (``details.reason``, the row, the column) of every file
+    they refuse, so a network computes in the page as from its files."""
+    from hydrolog._attribution import Attribution
+    from hydrolog.catalog.inputs import load_rating, read_table, table_hydrograph
+    from hydrolog.exceptions import HydrologError
+
+    def refusal(error: HydrologError) -> dict[str, Any]:
+        details = error.details
+        column = None if details["reason"] == "invalid_json" else details.get("column")
+        return {
+            "reason": details["reason"],
+            "row": details.get("row"),
+            "column": column,
+        }
+
+    expected = []
+    for name, text, columns in SIEC_FILES:
+        path = tmp_path / name
+        path.write_text(text, encoding="utf-8", newline="")
+        item: dict[str, Any] = {}
+        try:
+            table = read_table(path)
+            lines = table.attribution
+            item["table"] = [list(table.columns), [*lines.lines], [*lines.terms_notice]]
+        except HydrologError as error:
+            item["table"] = refusal(error)
+        try:
+            rating = load_rating(rating_file=path)._asdict()
+            item["rating"] = {
+                key: value.tolist()
+                for key, value in rating.items()
+                if value is not None
+            }
+        except HydrologError as error:
+            item["rating"] = refusal(error)
+        if columns is not None and isinstance(item["table"], list):
+            try:
+                hydrograph = table_hydrograph(read_table(path), *columns)
+                item["hydrograph"] = {
+                    "times_min": hydrograph.times_min.tolist(),
+                    "discharge_m3s": hydrograph.discharge_m3s.tolist(),
+                }
+            except HydrologError as error:
+                item["hydrograph"] = refusal(error)
+        expected.append(item)
+    (tmp_path / "latin2.csv").write_bytes("storage_m3\nzbiornik ł\n".encode("cp1250"))
+    with pytest.raises(HydrologError) as encoding:
+        read_table(tmp_path / "latin2.csv")
+
+    got = page.evaluate(
+        """async (corpus) => {
+          const files = await import('./src/sections/siec/files.js');
+          const attempt = (read) => {
+            try {
+              return read();
+            } catch (error) {
+              if (!(error instanceof files.FileProblem)) throw error;
+              const {row = null, column = null} = error.details;
+              const named = error.reason === 'invalid_json' ? null : column;
+              return {reason: error.reason, row, column: named};
+            }
+          };
+          const items = corpus.map(([name, text, columns]) => {
+            const table = attempt(() => files.readTable(text, name));
+            if (table.reason) return {table, rating: table};
+            const item = {
+              table: [table.columns, table.lines.attribution, table.lines.terms_notice],
+              rating: attempt(() => files.ratingOf(table)),
+            };
+            if (columns) {
+              item.hydrograph = attempt(() => files.hydrographOf(table, ...columns));
+            }
+            return item;
+          });
+          const bytes = new Blob([new Uint8Array([0x73, 0x0a, 0x7a, 0xb3, 0x0a])]);
+          const encoding = await files.readText(bytes).then(
+            () => null, (error) => error.reason);
+          return {items, encoding};
+        }""",
+        SIEC_FILES,
+    )
+    assert got["encoding"] == encoding.value.details["reason"] == "encoding"
+    items = got["items"]
+    for (name, _, _), want, found in zip(SIEC_FILES, expected, items, strict=True):
+        for part, value in want.items():
+            seen = found[part]
+            if part == "table" and isinstance(value, list):
+                # the page keeps a file's lines as given; the server recognises them
+                recognised = Attribution.from_lines(seen[1], seen[2])
+                seen = [seen[0], [*recognised.lines], [*recognised.terms_notice]]
+            assert (name, part, seen) == (name, part, value)

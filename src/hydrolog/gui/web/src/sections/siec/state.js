@@ -5,12 +5,13 @@
 // canvas and its description: plan 2026-11-10-network-editor, D3, D10; and `origin`, the
 // record of the hand-off a node came in with the origins of its inputs and the node as it
 // came, which no document carries: plan 2026-11-10-network-wizard, D9), the values of the
-// network and of each node, the session files it reads (the inflows file and its time
-// column), whether its layout is provisional (rows until Hydrolog lays it out), the key of
-// the inputs as they were opened or last saved (whether discarding them needs a question)
-// and the chosen node and view. A first visit has no network: „Nowa sieć” starts an empty
-// one, or it opens from a file or a hand-off (the guide's worked example, instrukcja/#siec,
-// is a file to load).
+// network and of each node, the files it reads (the rating tables and the inflows file,
+// read in the browser and kept as their text by name: files.js; the inflows file among
+// them and its time column), whether its layout is provisional (rows until Hydrolog lays
+// it out), the key of the inputs as they were opened or last saved (whether discarding
+// them needs a question) and the chosen node and view. A first visit has no network:
+// „Nowa sieć” starts an empty one, or it opens from a file or a hand-off (the guide's
+// worked example, instrukcja/#siec, is a file to load).
 //
 // The network's values are its name, description and time step and its rainfall as the
 // inputs of Hydrogram's step 2 (plan 2026-11-10-network-wizard, D4: `rain_source` "none",
@@ -30,14 +31,13 @@
 //
 // The providers' lines of the network's data (siecLines; attribution.js, Nogat DEV-20):
 // those its document or hand-off came with (kept in `source`), those of the hand-off a node
-// came in (its `origin`), and those of every PMAXTP depth in use (the network's rainfall's
-// and a subcatchment's own). „Oblicz sieć” passes them as the option `attribution`, and the
-// network's document saved or exported carries them as its `attribution` and
-// `terms_notice`.
+// came in (its `origin`), those of every PMAXTP depth in use (the network's rainfall's
+// and a subcatchment's own) and those of the files it reads. „Oblicz sieć” passes them as
+// the option `attribution`, and the network's document saved or exported carries them as
+// its `attribution` and `terms_notice`.
 
 import { api } from "../../api.js";
 import { linesFields, linesOf, mergeLines, orderLines } from "../../attribution.js";
-import { sessionFileName } from "../../controls/file-field.js";
 import { nameSlug } from "../../../nogat/nogat-handoff.js";
 import { withReason } from "../../forms/model.js";
 import { cameRainfallKey, networkInputs, networkRainfallKey, rainfallOf, siecInputs, siecNodes, siecSubcatchment } from "../../handoff/mapping.js";
@@ -61,6 +61,7 @@ import {
   usesLutz,
 } from "../hydrogram/state.js";
 import { cellOf, isArea, placeMissing, provisionalRows } from "./editor/geometry.js";
+import { baseName } from "./files.js";
 import {
   buildForms,
   descriptionProblem,
@@ -101,6 +102,7 @@ export function initialState() {
     network: {},
     skeleton: [],
     nodes: {},
+    files: {},
     inflowsFile: "",
     timeColumn: "",
     selected: null,
@@ -202,27 +204,6 @@ export function documentProblems(doc) {
 }
 
 /**
- * The rating files of a document under the names the session stores them by: a bare,
- * safe file name ("tabele/Zbiornik ś.csv" gives "Zbiornik s.csv"), since a session has
- * no directories (plan D7).
- *
- * @param {object} doc hydrolog-network/1
- * @returns {{doc: object, renamed: Array<{node: string, from: string, to: string}>}} the
- *   document with the names changed, and what was changed
- */
-export function withSessionNames(doc) {
-  const renamed = [];
-  const nodes = doc.nodes.map((node) => {
-    if (typeof node.rating_file !== "string") return node;
-    const name = sessionFileName(node.rating_file);
-    if (name === node.rating_file) return node;
-    renamed.push({ node: String(node.id), from: node.rating_file, to: name });
-    return { ...node, rating_file: name };
-  });
-  return { doc: { ...doc, nodes }, renamed };
-}
-
-/**
  * A structure with a cell for every node (plan 2026-11-10-network-editor, D10): as it is
  * when every node has a cell of its own; in rows by the longest distance from a headwater,
  * and provisional, when no node has one (Hydrolog's layout of the structure replaces them
@@ -258,7 +239,8 @@ export function placeSkeleton(skeleton) {
  * @param {{name: string, kind: "file"|"handoff", handoff?: object}} source where it came
  *   from (a hand-off's record, whose provenance gives the PMAXTP origin of the rainfall and
  *   whose node_provenance the origins of the nodes)
- * @param {object} [keep] inputs kept from before (the inflows file and its column)
+ * @param {{files?: Object<string, string>, inflowsFile?: string}} [keep] the files read
+ *   with it (their text by name) and which of them is the inflows file
  * @returns {object} the state
  */
 export function stateOf(doc, source, keep = {}) {
@@ -277,8 +259,8 @@ export function stateOf(doc, source, keep = {}) {
     network,
     skeleton: placed.skeleton.map((node) => (origins[node.id] ? { ...node, origin: origins[node.id] } : node)),
     nodes,
+    files: keep.files || {},
     inflowsFile: keep.inflowsFile || "",
-    timeColumn: keep.timeColumn || "",
     selected: outlet ? outlet.id : placed.skeleton.length ? placed.skeleton[0].id : null,
     provisional: placed.provisional,
   };
@@ -287,18 +269,20 @@ export function stateOf(doc, source, keep = {}) {
 
 /**
  * The providers' lines of the network's data: its document's and its hand-off's (`source`),
- * those of the hand-off each node came in, and those of every PMAXTP depth in use (the
- * network's rainfall's and each subcatchment's own: pmaxtpLines), in the order of the
- * providers' sets of GET api/session.
+ * those of the hand-off each node came in, those of every PMAXTP depth in use (the
+ * network's rainfall's and each subcatchment's own: pmaxtpLines) and those of the files it
+ * reads, in the order of the providers' sets of the page's document (session.js).
  *
  * @param {object} state the section's state
- * @param {object|null} session hydrolog-gui-session/1, null while it has not arrived
+ * @param {object|null} session the page's document, null while it has not arrived
+ * @param {{attribution: string[], terms_notice: string[]}} [files] the lines of the files
+ *   the network reads (files.js fileUse)
  * @returns {{attribution: string[], terms_notice: string[]}|null} the lines, null while
  *   a depth kept without its lines waits for the session
  */
-export function siecLines(state, session) {
+export function siecLines(state, session, files = undefined) {
   const source = isObject(state.source) ? state.source : {};
-  const sets = [linesOf(source), linesOf(source.handoff), pmaxtpLines(state.network || {}, session)];
+  const sets = [linesOf(source), linesOf(source.handoff), pmaxtpLines(state.network || {}, session), files];
   for (const node of state.skeleton) {
     sets.push(linesOf(node.origin));
     const values = state.nodes[node.id] || {};
@@ -460,26 +444,14 @@ export function structureDocument(skeleton, areas) {
 }
 
 /**
- * The name of the network's document in the session's "in/", where „Oblicz sieć” writes
- * it (rating files are read next to it).
+ * The base of the name of the network's file: its source's name without a directory and
+ * without ".json".
  *
  * @param {object} state the section's state
- * @returns {string} e.g. "siec.json"
- */
-export function documentName(state) {
-  const name = sessionFileName((state.source && state.source.name) || DOCUMENT_NAME);
-  return /\.json$/i.test(name) ? name : `${name}.json`;
-}
-
-/**
- * The base of the names of the session files the section writes: the network's document in
- * "in/" and its schematic in "out/".
- *
- * @param {object} state the section's state
- * @returns {string} e.g. "siec"
+ * @returns {string} e.g. "siec", "Kamiennik Dopływ"
  */
 export function fileStem(state) {
-  return documentName(state).replace(/\.json$/i, "");
+  return baseName((state.source && state.source.name) || DOCUMENT_NAME).replace(/\.json$/i, "");
 }
 
 /**
@@ -494,30 +466,6 @@ export function fileStem(state) {
 export function namePart(state) {
   const stem = fileStem(state).replace(/^hydrolog_network(?:_|$)/i, "");
   return stem === DOCUMENT_NAME.replace(/\.json$/, "") ? "" : nameSlug(stem);
-}
-
-/**
- * The session files the network reads: the rating file of every node with a table in a
- * file, and whether a subcatchment takes its discharges from the inflows file.
- *
- * @param {object} state the section's state
- * @returns {{ratings: Array<{node: string, name: string}>, inflows: string[]}} the rating
- *   files by node, and the subcatchments that read the inflows file
- */
-export function neededFiles(state) {
-  const ratings = [];
-  const inflows = [];
-  for (const node of state.skeleton) {
-    const values = state.nodes[node.id] || {};
-    if (node.type === "subcatchment" && values["#variant"] === "file") inflows.push(node.id);
-    if (node.type === "reservoir" || (node.type === "reach" && values["#method"] === "level-pool")) {
-      const name = values["level-pool.rating_file"];
-      if (values["level-pool.#table"] === 1 && typeof name === "string" && name.trim()) {
-        ratings.push({ node: node.id, name: name.trim() });
-      }
-    }
-  }
-  return { ratings, inflows };
 }
 
 /** The fields of a routing method whose bounds in the network's schema are its range of applicability. */
