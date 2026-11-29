@@ -1,7 +1,8 @@
 # Hydrolog usage guide
 
-Task-oriented guide to Hydrolog for the command line, Python and MCP clients, and for people who
-use its web GUI ([8. The web GUI](#8-the-web-gui)). Options, units, ranges and allowed values are
+Task-oriented guide to Hydrolog for the command line, Python, MCP and HTTP clients
+([9. The REST server](#9-the-rest-server-hydrolog-server)), and for people who use its web GUI
+([8. The web GUI](#8-the-web-gui)). Options, units, ranges and allowed values are
 not repeated here: they come from the command catalog, the single source of truth of every
 interface (see [Finding options](#finding-options)). Installation and MCP client configuration are
 in the [README](../README.md); scope is in [SCOPE.md](SCOPE.md); which time-of-concentration method
@@ -1982,8 +1983,8 @@ WantedBy=multi-user.target
 
 `systemctl stop` sends SIGTERM, which stops the server and its worker processes.
 `curl -sI http://127.0.0.1:8070/` answers `200` with the `Content-Security-Policy` header when the
-server runs. Hosting the GUI inside another application (Nogat's GUI platform) is in
-[INTEGRATION.md](INTEGRATION.md#web-gui-a-module-of-nogats-gui-platform).
+server runs. Mounting the GUI's app inside another application is in
+[INTEGRATION.md](INTEGRATION.md#web-gui-the-page-and-its-app).
 
 A deployment that runs the GUI from a checkout of this repository (its own `.venv`, `uv sync
 --locked --no-editable`) must reinstall Hydrolog after pulling a new commit: uv decides by the
@@ -2126,3 +2127,112 @@ journalctl -u hydrolog-gui -o cat -n 3                          # the record sta
 tail -n 3 /home/hydrolog/.local/state/nogat/hydrolog/logs/access-$(date -u +%F).jsonl  # no address
 tail -n 2 /home/hydrolog/.local/share/nogat/hydrolog/stats.jsonl
 ```
+
+## 9. The REST server (`hydrolog server`)
+
+`hydrolog server` (extra `server`: Starlette and uvicorn; Nogat AGI §6,
+[ADR-0075](decisions/0075-hydrolog-server-rest-from-the-catalog-jobs-and-nogat-server.md)) serves
+the catalog over HTTP: every command with a route answers at `/api/v1/<group>/<verb>` what
+`hydrolog <group> <verb> --json` prints, the `hydrolog-result/1` envelope. It is the interface of
+Latarnik, of Obserwator's analyses on request and of other programs; agents may use it, the CLI,
+MCP or Python alike.
+
+```sh
+pip install "hydrolog[server]"
+hydrolog server                     # http://127.0.0.1:8070/, until Ctrl+C or SIGTERM
+hydrolog server --port 8071         # another port; --host 0.0.0.0 listens on every address
+```
+
+It listens on `127.0.0.1:8070` by default, the port of `hydrolog gui serve`, so run one of the
+two on a port. Like `gui serve` it writes its record `start` with the address on stderr once it
+listens and keeps its logs in `<state_dir>/hydrolog/logs` ([Logs](#logs)); a port in use is a
+`conflict` (`port_in_use`) and a missing extra `missing_dependency`. It has no `--lang`: its
+documents are English and only the titles of its errors follow `Accept-Language`.
+
+**The routes** come from the catalog's `rest` (`{method, path, key}`), which `hydrolog commands
+list --json` gives for every command:
+
+| Route | Answer |
+|---|---|
+| `GET /api/v1/<group>/<verb>?<option>=<value>&...` | a command whose options are all scalars, such as the `tc` methods (not `tc watershed`), `uh scs`, `cn lookup`, `precip pmaxtp`, `soil texture`, `config show` and `commands list`; `true`/`false` or `1`/`0` for a switch, each option once |
+| `POST /api/v1/<group>/<verb>` | every other command, its options a JSON object in the body (at most 20 MiB); `?check=true` plans a command that has `--check` |
+| `GET /api/v1/server` | `nogat-server/1`: the tool, its version, `api` `{"1": "/api/v1"}`, its capabilities (the served groups and `jobs`) and PMAXTP's lines |
+| `GET /api/v1/openapi.json` | OpenAPI 3.1 of every route, from the catalog |
+| `POST /api/v1/jobs` | a job of a long command, below |
+| `GET /api/v1/jobs/<id>`, `GET /api/v1/jobs/<id>/result`, `POST /api/v1/jobs/<id>/cancel` | the job, its result, its cancellation |
+
+```sh
+curl -s "http://127.0.0.1:8070/api/v1/tc/kirpich?length_km=8.2&slope_m_per_m=0.023"
+curl -s -X POST http://127.0.0.1:8070/api/v1/cn/weighted \
+  -H 'Content-Type: application/json' -d '{"cn_values": [72, 85], "areas": [1.2, 0.8]}'
+```
+
+The first answers the envelope of `tc kirpich` (`"tc_min": 85.85676702638006`, with the notices
+`outside_applicability`), the second that of `cn weighted` (`"cn": 77.19999999999999`). An
+envelope comes with `200` whatever its `status` (`partial`, `failed`, `cancelled`), as the CLI
+prints it; a run longer than 30 s ends `cancelled` with the notice `timeout` (two worker
+processes serve the requests).
+
+**No file on the server.** The server takes no path and writes no file. An option that names a
+file (`input_file`, `network_file`, `output`, `schematic`...) is `403 forbidden`, reason
+`local_option`; for an input its `details.inline` names the options that carry the same data in
+the request, where it has them: `values` and `dates` or `half_years` for a series, `network` for
+a network, `watershed` or `area_km2` and `cn` for a watershed, `calls` of `commands batch`. An
+output option is left out, so the writing commands are read-only here: `report generate` without
+`output` answers the report's text in `markdown`, `commands batch` with `calls` its envelopes in
+`results`. Three commands are not served, their path answering `403 forbidden`, reason
+`not_served`: `gui serve` (it starts a server) and `soil hsg`, `soil hsg-stats` (their inputs are
+rasters, which have no inline form).
+
+**The key.** A command whose `rest.key` is true, `commands batch` and `config show`, needs the
+server's key in the header `X-API-Key`: the value of `HYDROLOG_API_KEY`, or the text of the file
+that `HYDROLOG_API_KEY_FILE` names, read at every request and never from `nogat.toml`. Without it
+the answer is `401 unauthorized` with the reason `api_key_missing`, `api_key_invalid` or, when the
+server has no key, `api_key_not_configured`. Every other route is open.
+
+**Jobs** (`nogat-job/1`). The long commands, `commands batch` and `route network`, also run as
+jobs on worker processes of their own (one, at most 600 s a job), so they never hold the
+requests' workers:
+
+```sh
+curl -si -X POST http://127.0.0.1:8070/api/v1/jobs -H "X-API-Key: $HYDROLOG_API_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{"command": "commands batch", "options": {"calls": [{"command": "tc kirpich", "options": {"length_km": 8.2, "slope_m_per_m": 0.023}}]}}'
+# 202, Location: jobs/<id>, {"schema": "nogat-job/1", "id": "<id>", "state": "queued", ...}
+curl -s http://127.0.0.1:8070/api/v1/jobs/<id>          # "state": "succeeded", "progress": {"done": 1, "total": 1}
+curl -s http://127.0.0.1:8070/api/v1/jobs/<id>/result   # the envelope of commands batch
+```
+
+A job checks its access and options as the route would. Its `state` is `queued`, `running`,
+`succeeded`, `partial`, `failed`, `cancelled` or `interrupted` (a stop of the server ended it;
+the ids of active jobs are kept in `<state_dir>/hydrolog/jobs.json` for the next start);
+`commands batch` reports its `progress`. Before the end `…/result` is `409 conflict`
+(`job_running`), and for an interrupted job `job_interrupted`; `…/cancel` answers `202` and a
+cancelled job's result is the `cancelled` envelope with the notice `job_cancelled`. An ended job
+is kept an hour, then `404 not_found` (`job_expired`; an id never given: `no_job`). One client
+address has at most two active jobs (`429 rate_limited`, `job_limit`, `Retry-After: 10`), and a
+command that is not long is `400 validation_error` (`not_a_job`). Options and results stay in
+memory only.
+
+**Caching.** A `GET` answer of a read-only command that uses no network, with status `ok`, is
+`Cache-Control: public, max-age=3600` with an `ETag` (`304` to `If-None-Match`). `precip pmaxtp`
+answers from the server's cache of a day per its options (at most 4096, the least recently used
+going first): concurrent clients of one point share one request to IMGW-PIB, and the answer is
+`public` for the cache's remaining life, with `Age`; an error is never kept. Every other answer
+is `no-store`.
+
+**Errors** are `application/problem+json` documents that are also `hydrolog-error/1`: `type`
+(the entry of Nogat's error registry), `title` (in the language of `Accept-Language`), `status`
+(the registry's HTTP status of the code), `detail`, `instance`, and `code`, `message`, `hint`,
+`details`, `exit_code`, `command` as in the CLI; an invalid option adds `errors[]` with a JSON
+Pointer, `/query/<option>` or `/body/<option>`. A path under `/api/v1` that is no route is
+`404 not_found` (`unknown_route`), another method `405 method_not_allowed` with `Allow`, a body
+that is no JSON object or larger than 20 MiB `400 validation_error`.
+
+**Behind a proxy.** Keep the server on `127.0.0.1` and let the proxy in front of it publish it.
+It takes the client's address from `X-Forwarded-For` (the right-most address that is no trusted
+proxy) and the scheme from `X-Forwarded-Proto` only when they come from a trusted proxy:
+`FORWARDED_ALLOW_IPS` (uvicorn's variable: addresses or networks, comma-separated, `*` for any),
+`127.0.0.1` without it. The client's address is the one whose active jobs are counted.
+Links and `Location` are relative, so the proxy may publish the server under a path prefix
+(Latarnik's `/hydrolog/v1/`).

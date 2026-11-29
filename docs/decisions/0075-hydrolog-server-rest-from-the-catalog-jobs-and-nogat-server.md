@@ -131,3 +131,11 @@ The Latarnik plan's G4 makes the web GUI a client of `hydrolog server` and ends 
 
 The deviation „AGI section 6” of `CLAUDE.md` narrows to the page's own routes, which serve that page only; the
 browser tests answer `precip pmaxtp` at `GET api/v1/precip/pmaxtp` and fail on any request to a removed route.
+
+## Amendment (2026-11-29): the entry point `nogat.gui` removed (G8)
+
+The entry point group `nogat.gui` (`hydrolog = "hydrolog.gui:gui_module"`), `gui_module()`, `GuiModule` and
+`hydrolog.gui.SECTIONS` are removed, the Latarnik plan's G8 (Nogat ECO-095: stage 2's hosting of the GUIs in one
+process is retired, Latarnik reaches each tool's own server over HTTP). This ends [ADR-0014](0014-web-gui-enters-the-scope.md)'s
+„Hosting by the entry point group `nogat.gui` (D4)”; an application may still mount the app of
+`hydrolog.gui.create_app` at a prefix of its origin, and `?nogat=1` stays for frames, a later level of Latarnik.

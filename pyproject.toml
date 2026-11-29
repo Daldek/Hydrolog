@@ -97,10 +97,6 @@ all = [
 hydrolog = "hydrolog.cli.main:main"
 hydrolog-mcp = "hydrolog.mcp.server:main"
 
-# The GUI as a hosted module of Nogat's GUI platform (plan 2026-11-02, D4).
-[project.entry-points."nogat.gui"]
-hydrolog = "hydrolog.gui:gui_module"
-
 [project.urls]
 Homepage = "https://github.com/Daldek/Hydrolog"
 Source = "https://github.com/Daldek/Hydrolog.git"
