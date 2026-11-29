@@ -305,14 +305,40 @@ def test_every_structure_reason_has_polish_text() -> None:
     assert sorted(set(reasons) - worded) == []
 
 
+GUI_LEFT_OUT = frozenset(
+    {"gui serve", "config show", "commands guide", "commands batch"}
+)
+"""Commands „Wszystkie polecenia” leaves out (``api.js`` ``EXCLUDED``), besides those
+the server does not serve (no ``rest``) and the views of the group ``view``."""
+
+
+def offered_options(entry: dict[str, Any]) -> set[str]:
+    """Return the options a form of the GUI offers of a command's catalog entry: no
+    path (the server refuses it), no member of a ``one_of`` group holding a path (the
+    file's columns) unless it is also in a group without one, a ``*_column`` (a column
+    of a file) only in such an offered group, and no ``force`` or ``check`` of the files
+    a command writes (a run of the GUI writes none)."""
+    options = entry.get("options", [])
+    paths = {option["name"] for option in options if option.get("path_role")}
+    writes = any(option.get("path_role") == "output" for option in options)
+    groups = entry.get("one_of") or []
+    kept = {name for group in groups if not paths & set(group) for name in group}
+    dropped = {name for group in groups if paths & set(group) for name in group}
+    return {
+        name
+        for name in (option["name"] for option in options)
+        if name not in paths
+        and not (writes and name in ("force", "check"))
+        and (name in kept or (name not in dropped and not name.endswith("_column")))
+    }
+
+
 def test_every_option_and_one_of_group_of_the_gui_has_a_polish_label() -> None:
-    """Every option of every command of „Wszystkie polecenia” has a Polish label, shared
+    """Every option the forms of „Wszystkie polecenia” offer has a Polish label, shared
     (``options``) or the command's own (``commandOptions``), and every ``one_of`` choice
-    of two or more groups names each of its groups (``oneOf``), so no form shows a bare
-    option name (``labels/options.js``)."""
-    pytest.importorskip("starlette")
+    of two or more offered groups names each of its groups (``oneOf``), so no form shows
+    a bare option name (``labels/options.js``)."""
     from hydrolog import command_schema, list_commands
-    from hydrolog.gui._app import EXCLUDED
 
     source = OPTION_LABELS.read_text(encoding="utf-8")
     key = re.compile(r"\b([a-z][a-z0-9_]*):")
@@ -339,17 +365,17 @@ def test_every_option_and_one_of_group_of_the_gui_has_a_polish_label() -> None:
     unnamed: list[str] = []
     for item in list_commands().to_dict()["commands"]:
         name = item["name"]
-        if name in EXCLUDED:
+        if not item.get("rest") or name in GUI_LEFT_OUT or name.startswith("view "):
             continue
         entry = command_schema(name).to_dict()["commands"][0]
         labelled = shared | own.get(name, set())
-        unlabelled += [
-            f"{name}: {option['name']}"
-            for option in entry.get("options", [])
-            if option["name"] not in labelled
-        ]
+        offered = offered_options(entry)
+        unlabelled += [f"{name}: {option}" for option in sorted(offered - labelled)]
+        # The names go by the catalog's groups (the form looks them up by index); a
+        # choice is shown when two or more of them are offered
         groups = entry.get("one_of") or []
-        if len(groups) >= 2 and len(named.get(name, [])) != len(groups):
+        shown = [group for group in groups if set(group) <= offered]
+        if len(shown) >= 2 and len(named.get(name, [])) != len(groups):
             unnamed.append(name)
 
     assert unlabelled == []

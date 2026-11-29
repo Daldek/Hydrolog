@@ -7,7 +7,7 @@
 // lives in its memory only, and leaving the page would end it.
 
 import "../../nogat/nogat-app-menu.js";
-import { useSession } from "../controls/file-field.js";
+import { useSession } from "../session.js";
 import { useTheme } from "../host.js";
 import { html, useEffect, useRef } from "../html.js";
 import { t } from "../labels/common.js";

@@ -4,7 +4,7 @@
 
 import { useEffect, useState } from "./html.js";
 
-/** The sections in the order of the rail (GuiModule.sections, plan D4). */
+/** The sections in the order of the rail. */
 export const SECTION_ORDER = Object.freeze([
   "hydrogram",
   "siec",

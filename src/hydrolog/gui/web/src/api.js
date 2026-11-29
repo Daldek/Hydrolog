@@ -1,27 +1,37 @@
-// Client of the GUI's private API (plan D5). Every URL is relative to the page
-// (document.baseURI), so the GUI works at "/" and under any prefix a host mounts it at.
-// The routes are generic over a commands-1 catalog: a command "uh nash" is the path
-// "uh/nash".
+// Client of `hydrolog server` (ADR-0075, the Latarnik plan's G4): every computation is a
+// call of the catalog's route `api/v1/<group>/<verb>` (a GET with the options in the
+// query, or a POST with them as a JSON object, as the command's `rest` says), answered
+// with the hydrolog-result/1 envelope; an error is a problem document that is also
+// hydrolog-error/1, its title in Polish (Accept-Language). Every URL is relative to the
+// page (document.baseURI), so the GUI works at "/" and under any prefix a host mounts it
+// at. Beside the API the page reads its own routes: api/terms (the regulamin, the
+// operator's address, the deployment's GUIs), api/feedback, api/stats and schemas/.
 //
-// The session (the work directory of the tab's files) is named by the header
-// X-Hydrolog-Session, never by a cookie (Nogat DEV-15.10: a public GUI sets no cookie of
-// its own). The id lives in this module's memory only, so a reload or a second tab starts
-// a new session, and leaving the page ends it (pagehide). Files of the session are fetched
-// with the header and saved through a Blob, since a plain link could not carry it.
+// Nothing of the person's is kept on the server: no session, no uploaded file, no
+// output written there. The page reads a file in the browser and sends its data inline;
+// what it saves it builds itself (downloadBlob).
 
+import { commandLine } from "./command-line.js";
 import { errorTitleForStatus } from "./labels/errors.js";
 
-/** The request and response header with the session id. */
-const SESSION_HEADER = "X-Hydrolog-Session";
+/** The base of the API's routes, relative to the page. */
+const API = "api/v1/";
 
-/** The session id of this tab, null until a response names one. */
-let sessionId = null;
+/** The schema of a command's answer. */
+const RESULT_SCHEMA = "hydrolog-result/1";
 
-/** The GET api/session in flight while no id is known, shared by every caller. */
-let opening = null;
+/** Commands the GUI does not offer: a server in the server, server settings, the guides
+ * and the batch, whose calls would reach the commands left out here. */
+const EXCLUDED = new Set(["gui serve", "config show", "commands guide", "commands batch"]);
 
-/** Whether the pagehide listener that ends the session is installed. */
-let watching = false;
+/** Groups the GUI does not offer: the views it reads for itself. */
+const EXCLUDED_GROUPS = new Set(["view"]);
+
+/** The notice of a run that a newer run of its channel replaced. */
+const SUPERSEDED = Object.freeze({ level: "info", code: "superseded", message: "A newer run of the same channel replaced this one." });
+
+/** The run in flight of each channel: what replaces it. */
+const channels = new Map();
 
 /**
  * A failed request: the HTTP status (0 when the server was not reached) and the
@@ -41,9 +51,9 @@ export class ApiError extends Error {
 }
 
 /**
- * Resolve an API path against the page.
+ * Resolve a path against the page.
  *
- * @param {string} path relative path, e.g. "api/session"
+ * @param {string} path relative path, e.g. "api/v1/server"
  * @returns {string} the absolute URL
  */
 function resolve(path) {
@@ -63,22 +73,6 @@ function commandPath(name) {
 }
 
 /**
- * The URL path of a session file: "in/opad 1.csv" gives "in/opad%201.csv"; outputs may be
- * nested ("out/siec/A.csv", the files of an output directory).
- *
- * @param {string} path "in/<name>" or "out/<name>[/<name>…]"
- * @returns {string} the encoded path
- */
-function filePath(path) {
-  const [area, ...rest] = String(path).split("/");
-  const nested = area === "out" ? rest.length >= 1 : rest.length === 1;
-  if ((area !== "in" && area !== "out") || !nested || rest.some((part) => !part || part === "." || part === "..")) {
-    throw new TypeError(`Not a session file: ${path}`);
-  }
-  return [area, ...rest.map(encodeURIComponent)].join("/");
-}
-
-/**
  * Read a JSON body, or null when the answer is not JSON.
  *
  * @param {Response} response the answer
@@ -95,72 +89,18 @@ async function readJson(response) {
 }
 
 /**
- * Take the session id a response names (the server started a session for the request);
- * the first id installs the pagehide listener, so a page that never holds a session
- * never ends one.
- *
- * @param {Response} response any answer, ok or not
- */
-function adopt(response) {
-  const id = response.headers.get(SESSION_HEADER);
-  if (!id) return;
-  sessionId = id;
-  if (watching) return;
-  watching = true;
-  // A page kept in the back-forward cache (persisted) may come back and still needs its
-  // files; any other pagehide is the end of the tab's visit.
-  window.addEventListener("pagehide", (event) => {
-    if (!event.persisted) api.endSession();
-  });
-}
-
-/**
- * Wait until the tab has a session: the first caller without an id opens it with GET
- * api/session and every concurrent one awaits that same request, so parallel first calls
- * end up in one session. A failed opening is left to the request itself (the server then
- * starts the session and names it in its answer).
- *
- * @returns {Promise<void>}
- */
-async function established() {
-  if (sessionId) return;
-  try {
-    await openSession();
-  } catch {
-    // the request that follows reports the failure
-  }
-}
-
-/**
- * GET api/session while no id is known, one request for every concurrent caller.
- *
- * @returns {Promise<object>} hydrolog-gui-session/1
- */
-function openSession() {
-  if (!opening) {
-    opening = getJson("api/session").finally(() => {
-      opening = null;
-    });
-  }
-  return opening;
-}
-
-/**
- * Send a request with the session's header; a non-2xx answer throws ApiError, an aborted
- * one the AbortError. The session id of any answer is adopted.
+ * Send a request; a non-2xx answer throws ApiError, an aborted one the AbortError.
  *
  * @param {string} method HTTP method
- * @param {string} path relative API path
- * @param {{body?: BodyInit, json?: unknown, signal?: AbortSignal, session?: boolean,
- *   keepalive?: boolean}} [init] body, signal, whether the request needs a session (it waits
- *   for the tab's first one) and whether it may outlive the page
+ * @param {string} path relative path
+ * @param {{json?: unknown, signal?: AbortSignal, keepalive?: boolean, stored?: boolean}}
+ *   [init] the JSON body, a signal, whether it may outlive the page, and whether the
+ *   browser may answer it from its cache (a GET of the API, which says how long)
  * @returns {Promise<Response>} the successful answer
  */
 async function request(method, path, init = {}) {
-  if (init.session) await established();
-  const headers = {};
-  if (sessionId) headers[SESSION_HEADER] = sessionId;
-  let body = init.body;
+  const headers = { "Accept-Language": "pl" };
+  let body;
   if (init.json !== undefined) {
     headers["Content-Type"] = "application/json";
     body = JSON.stringify(init.json);
@@ -173,7 +113,7 @@ async function request(method, path, init = {}) {
       headers,
       signal: init.signal,
       keepalive: Boolean(init.keepalive),
-      cache: "no-store",
+      cache: init.stored ? "default" : "no-store",
     });
   } catch (error) {
     if (error && error.name === "AbortError") throw error;
@@ -183,7 +123,6 @@ async function request(method, path, init = {}) {
       message: String((error && error.message) || error),
     });
   }
-  adopt(response);
   if (!response.ok) {
     const doc = await readJson(response);
     throw new ApiError(
@@ -197,13 +136,13 @@ async function request(method, path, init = {}) {
 }
 
 /**
- * GET a JSON document.
+ * GET a JSON document the browser may keep as long as the server says.
  *
- * @param {string} path relative API path
+ * @param {string} path relative path
  * @returns {Promise<any>} the document
  */
 async function getJson(path) {
-  return (await request("GET", path)).json();
+  return (await request("GET", path, { stored: true })).json();
 }
 
 /**
@@ -232,60 +171,122 @@ const cache = new Map();
 /**
  * Fetch a document once; a failed fetch is not kept, so the next call tries again.
  *
- * @param {string} path relative API path
+ * @param {string} key the document's key
+ * @param {() => Promise<any>} fetcher what fetches it
  * @returns {Promise<any>} the document
  */
-function cached(path) {
-  let found = cache.get(path);
+function cached(key, fetcher) {
+  let found = cache.get(key);
   if (!found) {
-    found = getJson(path);
-    cache.set(path, found);
-    found.catch(() => cache.delete(path));
+    found = fetcher();
+    cache.set(key, found);
+    found.catch(() => cache.delete(key));
   }
   return found;
 }
 
-/** The API of the GUI (plan D5), every call relative to the page. */
+/**
+ * The whole command list of the server (hydrolog-command-list/1 of `commands list`,
+ * every page of it), each entry with its `rest` (null: not served).
+ *
+ * @returns {Promise<{schema: string, commands: object[]}>} the list
+ */
+function catalog() {
+  return cached("commands list", async () => {
+    let envelope = await getJson(`${API}commands/list`);
+    const list = { ...envelope.result, commands: [...envelope.result.commands] };
+    while (envelope.page && envelope.page.next_cursor) {
+      envelope = await getJson(`${API}commands/list?cursor=${encodeURIComponent(envelope.page.next_cursor)}`);
+      list.commands.push(...envelope.result.commands);
+    }
+    return list;
+  });
+}
+
+/**
+ * The route of a command: its `rest` in the command list.
+ *
+ * @param {string} name "<group> <verb>"
+ * @returns {Promise<{method: string, path: string, key: boolean}|null>} the route, null
+ *   for a command the server does not serve
+ */
+async function routeOf(name) {
+  const entry = (await catalog()).commands.find((command) => command.name === name);
+  if (!entry) {
+    throw new ApiError(404, { code: "not_found", title: errorTitleForStatus(404), message: `No command '${name}'`, details: { command: name } });
+  }
+  return entry.rest || null;
+}
+
+/**
+ * The query of a GET: each given option as text (a boolean "true" or "false").
+ *
+ * @param {object} options the options
+ * @returns {string} "?name=value&…", or "" without options
+ */
+function queryOf(options) {
+  const query = new URLSearchParams();
+  for (const [name, value] of Object.entries(options || {})) {
+    if (value === null || value === undefined) continue;
+    query.set(name, String(value));
+  }
+  const text = query.toString();
+  return text ? `?${text}` : "";
+}
+
+/**
+ * The cancelled envelope of a run a newer run of its channel replaced (AGI-4.2).
+ *
+ * @param {string} name the command
+ * @param {boolean} check whether it was a plan
+ * @returns {object} the hydrolog-result/1 envelope with the notice `superseded`
+ */
+function superseded(name, check) {
+  return { schema: RESULT_SCHEMA, tool: "hydrolog", command: name, check, status: "cancelled", result: null, notices: [{ ...SUPERSEDED }] };
+}
+
+/** The API of the GUI, every call relative to the page. */
 export const api = {
   /**
-   * The session: version, limits, the session's files, its id and the address of the
-   * regulamin; the tab's first call opens the session (one request for concurrent callers).
+   * The server's description (nogat-server/1 of GET api/v1/server): its version, its
+   * GUI, its regulamin.
    *
-   * @returns {Promise<{schema: string, version: string, id: string, terms: string|null,
-   *   operator_email: string|null, limits: object, files: Array<{path: string, size_bytes:
-   *   number, sha256: string}>}>} hydrolog-gui-session/1
+   * @returns {Promise<{schema: string, services: object[]}>} the document
    */
-  session() {
-    return sessionId ? getJson("api/session") : openSession();
+  server() {
+    return cached("server", () => getJson(`${API}server`));
   },
 
   /**
-   * End the tab's session: the server deletes its files. Sent with keepalive, so it
-   * reaches the server while the page goes away; a failure is ignored (the server ends an
-   * idle session by itself).
+   * The providers' complete lines and the lines Nogat retired (`view attribution`).
    *
-   * @returns {Promise<void>}
+   * @returns {Promise<{providers: object, retired_lines: object}>} the result
    */
-  async endSession() {
-    if (!sessionId) return;
-    // request() reads the id before its first await, so the DELETE still carries it; the
-    // next request that needs a session then opens a new one.
-    const ending = request("DELETE", "api/session", { keepalive: true });
-    sessionId = null;
-    try {
-      await ending;
-    } catch {
-      // nothing to tell: the page is leaving
-    }
+  attribution() {
+    return cached("view attribution", async () => (await api.run("view attribution", {})).result);
   },
 
   /**
-   * The command list (hydrolog-command-list/1) without the commands the GUI leaves out.
+   * The deployment of the page: the address of the regulamin (null on a GUI that is not
+   * public), the operator's e-mail address and the table of the deployment's GUIs.
+   *
+   * @returns {Promise<{terms: string|null, operator_email: string|null, gui: object|null}>}
+   *   the answer of GET api/terms
+   */
+  async terms() {
+    return (await request("GET", "api/terms")).json();
+  },
+
+  /**
+   * The command list without the commands the GUI leaves out (not served, or not
+   * offered: EXCLUDED, EXCLUDED_GROUPS).
    *
    * @returns {Promise<{commands: Array<{name: string, operation_id: string, summary: string, families: string[], read_only: boolean}>}>}
    */
-  commands() {
-    return cached("api/commands");
+  async commands() {
+    const list = await catalog();
+    const offered = (command) => command.rest && !EXCLUDED.has(command.name) && !EXCLUDED_GROUPS.has(command.name.split(" ")[0]);
+    return { ...list, commands: list.commands.filter(offered) };
   },
 
   /**
@@ -295,44 +296,75 @@ export const api = {
    * @returns {Promise<{schema: string, commands: object[]}>} the document
    */
   command(name) {
-    return cached(`api/commands/${commandPath(name)}`);
+    return cached(`commands schema ${name}`, async () => (await api.run("commands schema", { command: name })).result);
   },
 
   /**
-   * A JSON Schema of Hydrolog, e.g. "hydrolog-network-1.schema.json".
+   * A JSON Schema of Hydrolog, e.g. "hydrolog-network-1.schema.json" (a file of the page).
    *
    * @param {string} file the schema's file name
    * @returns {Promise<object>} the schema
    */
   schema(file) {
-    return cached(`api/schemas/${encodeURIComponent(file)}`);
+    return cached(`schema ${file}`, () => getJson(`schemas/${encodeURIComponent(file)}`));
   },
 
   /**
-   * Run a command; a newer run of the same channel supersedes an older one.
+   * Run a command at its route; a newer run of the same channel replaces an older one,
+   * whose request is dropped and which then ends with the cancelled envelope.
    *
    * @param {string} name "<group> <verb>"
-   * @param {object} options the options; paths are "in/<name>" or "out/<name>"
+   * @param {object} options the options, never a path (the server refuses it)
    * @param {{channel?: string, check?: boolean, signal?: AbortSignal}} [run] the channel
    *   ("polecenia", "hydrogram", …), plan mode and an abort signal
    * @returns {Promise<object>} the hydrolog-result/1 envelope (status "ok" or "cancelled")
-   * @throws {ApiError} with the status and the hydrolog-error/1 document
+   * @throws {ApiError} with the status and the problem document
    */
   async run(name, options, run = {}) {
-    const query = new URLSearchParams();
-    if (run.channel) query.set("channel", run.channel);
-    if (run.check) query.set("check", "true");
-    const suffix = query.toString() ? `?${query}` : "";
-    const response = await request("POST", `api/run/${commandPath(name)}${suffix}`, {
-      json: options || {},
-      signal: run.signal,
-      session: true,
-    });
-    return response.json();
+    const check = Boolean(run.check);
+    const controller = new AbortController();
+    const mine = { replaced: false, replace: () => {} };
+    mine.replace = () => {
+      mine.replaced = true;
+      controller.abort();
+    };
+    if (run.channel) {
+      const older = channels.get(run.channel);
+      if (older) older.replace();
+      channels.set(run.channel, mine);
+    }
+    if (run.signal) {
+      if (run.signal.aborted) controller.abort();
+      else run.signal.addEventListener("abort", () => controller.abort(), { once: true });
+    }
+    try {
+      const route = await routeOf(name);
+      if (mine.replaced) return superseded(name, check);
+      if (run.signal && run.signal.aborted) throw new DOMException("The run was aborted", "AbortError");
+      if (!route) {
+        throw new ApiError(403, {
+          code: "forbidden",
+          title: errorTitleForStatus(403),
+          message: `The server does not serve '${name}'`,
+          details: { reason: "not_served", command: name },
+        });
+      }
+      const path = `${API}${commandPath(name)}`;
+      const response =
+        route.method === "GET"
+          ? await request("GET", `${path}${queryOf(options)}`, { signal: controller.signal, stored: true })
+          : await request("POST", `${path}${check ? "?check=true" : ""}`, { json: options || {}, signal: controller.signal });
+      return await response.json();
+    } catch (error) {
+      if (mine.replaced && error && error.name === "AbortError") return superseded(name, check);
+      throw error;
+    } finally {
+      if (run.channel && channels.get(run.channel) === mine) channels.delete(run.channel);
+    }
   },
 
   /**
-   * The command line of a call (format_command on the server).
+   * The command line of a call, written in the page (command-line.js).
    *
    * @param {string} name "<group> <verb>"
    * @param {object} options the options as given
@@ -340,68 +372,9 @@ export const api = {
    * @returns {Promise<string>} the line, "hydrolog <group> <verb> --option value …"
    */
   async format(name, options, init = {}) {
-    const response = await request("POST", `api/format/${commandPath(name)}`, {
-      json: options || {},
-      signal: init.signal,
-    });
-    return (await response.json()).line;
-  },
-
-  /**
-   * Upload a file into the session's "in/".
-   *
-   * @param {Blob} file the file's bytes
-   * @param {string} name the file name, [A-Za-z0-9][A-Za-z0-9._ -]{0,127}
-   * @returns {Promise<{path: string, size_bytes: number, sha256: string}>} hydrolog-gui-file/1
-   */
-  async upload(file, name) {
-    const response = await request("PUT", `api/files/${filePath(`in/${name}`)}`, { body: file, session: true });
-    return response.json();
-  },
-
-  /**
-   * The bytes of a session file, fetched with the session's header.
-   *
-   * @param {string} path "in/<name>" or "out/<name>"
-   * @returns {Promise<Blob>} the content
-   * @throws {ApiError} with the status and the hydrolog-error/1 document
-   */
-  async fileBlob(path) {
-    return (await request("GET", `api/files/${filePath(path)}`)).blob();
-  },
-
-  /**
-   * The text of a session file, fetched with the session's header.
-   *
-   * @param {string} path "in/<name>" or "out/<name>"
-   * @returns {Promise<string>} the content as UTF-8 text
-   * @throws {ApiError} with the status and the hydrolog-error/1 document
-   */
-  async fileText(path) {
-    return (await request("GET", `api/files/${filePath(path)}`)).text();
-  },
-
-  /**
-   * Save a session file on the person's disk (fetched with the session's header, saved
-   * through a Blob and counted, downloadBlob).
-   *
-   * @param {string} path "in/<name>" or "out/<name>"
-   * @param {string} [name] the file name, the path's last part by default
-   * @returns {Promise<void>}
-   * @throws {ApiError} with the status and the hydrolog-error/1 document
-   */
-  async downloadFile(path, name = String(path).split("/").pop()) {
-    downloadBlob(await api.fileBlob(path), name);
-  },
-
-  /**
-   * Remove a session file.
-   *
-   * @param {string} path "in/<name>" or "out/<name>"
-   * @returns {Promise<void>}
-   */
-  async remove(path) {
-    await request("DELETE", `api/files/${filePath(path)}`);
+    const doc = await api.command(name);
+    if (init.signal && init.signal.aborted) throw new DOMException("The line was aborted", "AbortError");
+    return commandLine(doc.commands[0], options || {});
   },
 
   /**

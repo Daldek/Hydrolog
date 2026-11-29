@@ -10,13 +10,15 @@ regulamin, the footer, the operator's address in „Zgłoś uwagę”, the daily
 one per test, is public with 3 counted requests in 60 s.
 ``new_tab(width=1440, height=900, theme="light", prefixed=False, welcome=False,
 server="default")`` opens a page of ``gui_server`` (``server="public"``:
-``public_server``, ``"limited"``: ``limited_server``) in a fresh Chromium context (a
-new session: the page keeps it in its memory; Polish locale, Warsaw time,
-``prefers-color-scheme`` of ``theme`` with the stored theme left on Auto) that records
-console errors, page errors and CSP violations (``securitypolicyviolation``): any of
-them fails the test when the tab closes. The welcome dialog of a visit covers the page,
-so a tab starts as a visitor who ticked „Nie pokazuj ponownie” unless ``welcome=True``.
-``tab`` is ``new_tab()``.
+``public_server``, ``"limited"``: ``limited_server``) in a fresh Chromium context
+(Polish locale, Warsaw time, ``prefers-color-scheme`` of ``theme`` with the stored theme
+left on Auto) that records
+console errors, page errors, CSP violations (``securitypolicyviolation``) and every
+request to a route of the retired private API (``REMOVED_ROUTE``: ``api/run``,
+``api/format``, ``api/files``, ``api/session``, ``api/commands``, ``api/schemas``): any
+of them fails the test when the tab closes. The welcome dialog of a visit covers the
+page, so a tab starts as a visitor who ticked „Nie pokazuj ponownie” unless
+``welcome=True``. ``tab`` is ``new_tab()``.
 
 Every section starts empty. ``seed_hydrogram(tab)`` stores the inputs of the guide's
 worked example of Hydrogram zlewni, Kamiennik at Świerzawa
@@ -28,9 +30,10 @@ sieci…”. ``sources_shown(page, section)`` gives the lines a view's strip of 
 providers' lines shows, ``sources_listed(page, section)`` those its dialog lists.
 
 ``precip pmaxtp`` is the one command that goes to IMGW-PIB (ADR-0018): every tab
-answers the page's runs of it in this process (``pmaxtp_route()``), Obserwator reading
-the PMAXTP table recorded at Kamiennik's outlet, so the tests stay offline; a test
-routes ``PMAXTP_RUN`` on its page to answer otherwise.
+answers the page's calls of its route (``GET api/v1/precip/pmaxtp?…``) in this process
+(``pmaxtp_route()``), Obserwator reading the PMAXTP table recorded at Kamiennik's
+outlet, so the tests stay offline; a test routes ``PMAXTP_RUN`` on its page to answer
+otherwise.
 
 Pure JavaScript modules are tested in a tab, without Node::
 
@@ -44,9 +47,11 @@ import contextlib
 import datetime
 import json
 import os
+import re
 import socket
 import threading
 import time
+import urllib.parse
 from collections.abc import AsyncIterator, Callable, Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -115,8 +120,13 @@ NASH_TYPED = {"area_km2": "45,3", "n": "3", "k_min": "30"}
 PMAXTP_TABLE = FIXTURES / "pmaxtp_kamiennik_pot.json"
 """IMGW-PIB's PMAXTP answer at Kamiennik's outlet (51.01544, 15.88984, POT), recorded
 on 2026-11-04 as Obserwator returns it: 12 h at 1 % is 101.82 mm."""
-PMAXTP_RUN = "**/api/run/precip/pmaxtp*"
-"""The page's runs of ``precip pmaxtp``."""
+PMAXTP_RUN = "**/api/v1/precip/pmaxtp*"
+"""The page's calls of ``precip pmaxtp`` (a ``GET`` with the options in the query)."""
+REMOVED_ROUTE = re.compile(
+    r"/api/(?:run|format|files|session|commands|schemas)(?:[/?]|$)"
+)
+"""The routes of the private API the GUI had before it became a client of ``hydrolog
+server`` (the Latarnik plan's G4): no request of the page may reach them."""
 KAMIENNIK_POINT = {"latitude": 51.01544, "longitude": 15.88984}
 """Kamiennik's outlet at Świerzawa in Hydrograf (WGS84): the guide's PMAXTP point."""
 
@@ -132,16 +142,17 @@ def pmaxtp_curve(probability: str = "1") -> dict[str, float]:
 def pmaxtp_answer(
     options: dict[str, Any], fetch: Callable[..., Any] | None = None
 ) -> tuple[int, dict[str, Any]]:
-    """Return the GUI server's answer to ``precip pmaxtp`` with ``options``, made here.
+    """Return the server's answer to ``precip pmaxtp`` with ``options``, made here.
 
     The worker's own code runs in this process with Obserwator answering from
     :data:`PMAXTP_TABLE`, or from ``fetch`` (a stand-in of ``obserwator.fetch_pmaxtp``):
-    the HTTP status and the ``hydrolog-result/1`` envelope or the ``hydrolog-error/1``
-    document the page receives, without the network.
+    the HTTP status and the ``hydrolog-result/1`` envelope or the problem document
+    (also ``hydrolog-error/1``, its title in Polish) the page receives, without the
+    network.
     """
     import obserwator
 
-    from hydrolog.gui._app import _http_status
+    from hydrolog.server._problems import from_document
     from hydrolog.server._worker import handle
 
     request = {"command": "precip pmaxtp", "options": options, "root": str(FIXTURES)}
@@ -150,15 +161,37 @@ def pmaxtp_answer(
     ):
         reply = handle(request)
     document: dict[str, Any] = reply["document"]
-    return (_http_status(document["code"]) if reply["error"] else 200), document
+    if not reply["error"]:
+        return 200, document
+    problem = from_document(
+        document, instance="/api/v1/precip/pmaxtp", lang="pl", location="query"
+    )
+    return int(problem["status"]), problem
+
+
+def pmaxtp_options(url: str) -> dict[str, Any]:
+    """Return the options of a call of ``precip pmaxtp`` at ``url``, as the server
+    reads its query."""
+    from hydrolog.server._routes import query_options, served_commands
+
+    served = next(
+        item for item in served_commands() if item.command.name == "precip pmaxtp"
+    )
+    items = urllib.parse.parse_qsl(urllib.parse.urlsplit(url).query)
+    return query_options(served, items)
 
 
 def pmaxtp_route(fetch: Callable[..., Any] | None = None) -> Callable[[Route], None]:
     """Return a route handler that answers the page's ``precip pmaxtp`` here."""
 
     def answer(route: Route) -> None:
-        status, document = pmaxtp_answer(route.request.post_data_json or {}, fetch)
-        route.fulfill(status=status, json=document)
+        status, document = pmaxtp_answer(pmaxtp_options(route.request.url), fetch)
+        content_type = (
+            "application/json" if status == 200 else "application/problem+json"
+        )
+        route.fulfill(
+            status=status, body=json.dumps(document), content_type=content_type
+        )
 
     return answer
 
@@ -304,7 +337,7 @@ class Served:
         return self.base + PREFIX.lstrip("/") + "/"
 
     def url(self, path: str = "") -> str:
-        """Return ``base`` + ``path`` (``"api/session"``, ``"#siec"``)."""
+        """Return ``base`` + ``path`` (``"api/terms"``, ``"#siec"``)."""
         return self.base + path
 
 
@@ -317,6 +350,7 @@ class Tab:
     console_errors: list[str] = field(default_factory=list)
     page_errors: list[str] = field(default_factory=list)
     violations: list[dict[str, Any]] = field(default_factory=list)
+    removed: list[str] = field(default_factory=list)
 
     def watch(self) -> None:
         """Start recording; called once, before the first navigation."""
@@ -326,6 +360,7 @@ class Tab:
         self.page.add_init_script(CSP_WATCH)
         self.page.on("pageerror", lambda error: self.page_errors.append(str(error)))
         self.page.on("console", self._console)
+        self.page.on("request", self._request)
 
     def open(self, path: str = "") -> None:
         """Open ``base`` + ``path`` (``""``, ``"#hydrogram"``, ``"?nogat=1"``)."""
@@ -336,14 +371,20 @@ class Tab:
         return list(self.violations)
 
     def assert_clean(self) -> None:
-        """Check that no CSP violation, page error or console error happened."""
+        """Check that no CSP violation, page error, console error or request to a
+        retired route happened."""
         assert self.violations == [], self.violations
         assert self.page_errors == [], self.page_errors
         assert self.console_errors == [], self.console_errors
+        assert self.removed == [], self.removed
 
     def _console(self, message: ConsoleMessage) -> None:
         if message.type == "error" and not message.text.startswith(FAILED_RESOURCE):
             self.console_errors.append(message.text)
+
+    def _request(self, request: Any) -> None:
+        if REMOVED_ROUTE.search(urllib.parse.urlsplit(request.url).path):
+            self.removed.append(f"{request.method} {request.url}")
 
 
 def seed_hydrogram(tab: Tab, inputs: dict[str, Any] | None = None) -> None:
@@ -425,7 +466,6 @@ def serving(
     settings["NOGAT_CONFIG"] = str(data_dir / "absent.toml")
     with mock.patch.dict(os.environ, settings, clear=True):
         gui = create_app(
-            work_root=tmp_path_factory.mktemp("gui-work"),
             data_dir=data_dir,
             workers=workers,
             config=None if public is None else public_config(base, **public),

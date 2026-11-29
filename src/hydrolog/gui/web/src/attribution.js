@@ -4,7 +4,7 @@
 // itself: they come from the
 // server, in the `attribution` and `terms_notice` of a result (hydrolog-result/1), of a
 // hand-off (nogat-handoff/1), of a fetched PMAXTP depth, and, for the provider an older
-// hand-off names without them, of GET api/session (`attribution`, every provider's set).
+// hand-off names without them, of the page's document (session.js `attribution`, every provider's set).
 // A section keeps the lines of its sources and passes them as the command option
 // `attribution` of every run made from those data, so the server answers the canonical
 // lines; the views and exports then take the run's. On screen a view shows them in its one
@@ -13,7 +13,7 @@
 // columns of DEV-20.5 to a CSV, footerLines gives the rows drawn under a PNG
 // (charts/png.js), linesFields the fields of a JSON document or hand-off.
 
-import { useSession } from "./controls/file-field.js";
+import { useSession } from "./session.js";
 import { fold } from "./format.js";
 import { html } from "./html.js";
 import { attributionLabels as texts } from "./labels/attribution.js";
@@ -82,7 +82,7 @@ export function hasLines(lines) {
 
 /**
  * The lines of several sources: the union of each part, in their first order, each line
- * once; unknown (null) while a source's lines are not known yet (GET api/session pending).
+ * once; unknown (null) while a source's lines are not known yet (the page's document pending).
  *
  * @param {...({attribution: string[], terms_notice: string[]}|null|undefined)} sets the
  *   lines of each source (undefined: none)
@@ -96,7 +96,7 @@ export function mergeLines(...sets) {
 }
 
 /**
- * Lines in the order the providers' sets of GET api/session give (DEV-20.4: S, P, PS, PP,
+ * Lines in the order the providers' sets of the page's document give (DEV-20.4: S, P, PS, PP,
  * M, C, CP; DEV-20.7: RD, RH, RK), a line the sets do not hold after them in its
  * first order: the order of lines merged in the page without a run of the server. A line
  * Nogat retired (ECO-065: H, N, „Regulamin: <address>”), kept with a depth or carried by
@@ -105,7 +105,7 @@ export function mergeLines(...sets) {
  * is the canonical CP, once (ECO-071, the kit's `lines`).
  *
  * @param {{attribution: string[], terms_notice: string[]}} lines the lines
- * @param {object|null} session hydrolog-gui-session/1
+ * @param {object|null} session the page's document (session.js)
  * @returns {{attribution: string[], terms_notice: string[]}} the lines in order
  */
 export function orderLines(lines, session) {
@@ -158,9 +158,9 @@ export function linesFields(lines) {
 }
 
 /**
- * The lines of a provider's data as GET api/session gives them.
+ * The lines of a provider's data as the page's document gives them.
  *
- * @param {object|null} session hydrolog-gui-session/1, null while it has not arrived
+ * @param {object|null} session the page's document (session.js), null while it has not arrived
  * @param {string} provider "imgw", "imgw_hydro", "pmaxtp" or "chmu"
  * @returns {{attribution: string[], terms_notice: string[]}|null} the lines, null while
  *   the session is not known
@@ -195,10 +195,10 @@ function providerOf(provenance) {
 /**
  * The lines of a received hand-off (its record or the document): its own, else, for an
  * older hand-off without them, the set of the provider its series names (providerOf) from
- * GET api/session.
+ * the page's document (session.js).
  *
  * @param {object} record the hand-off or what a section keeps of it (receivedOf)
- * @param {object|null} session hydrolog-gui-session/1, null while it has not arrived
+ * @param {object|null} session the page's document (session.js), null while it has not arrived
  * @returns {{attribution: string[], terms_notice: string[]}|null} the lines (none when it
  *   names no provider), null while the session they need is not known
  */

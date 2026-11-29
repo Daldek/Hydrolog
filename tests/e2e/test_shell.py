@@ -143,7 +143,7 @@ def test_page_brand_rail_route_and_relative_api(
     expect(page.locator('section.section[data-section="polecenia"]')).to_be_visible()
 
     # Breadcrumbs and title follow the section (a first visit chooses no command); the
-    # catalog came from the API next to the page
+    # catalog came from the server's API next to the page
     expect(topbar.locator(".crumb-section")).to_have_text(SECTION_TITLE)
     expect(topbar.locator(".crumb-context")).to_have_text(
         re.compile(r"^\d+ polece(nia|ń) w \d+ grupach$")
@@ -154,7 +154,7 @@ def test_page_brand_rail_route_and_relative_api(
     expect(page.locator(f"{POL} .view-panel.left .panel-head .sub")).to_have_text(
         re.compile(r"^katalog: \d+ polece")
     )
-    assert any(url.startswith(base + "api/commands") for url in requests), requests
+    assert any(url.startswith(base + "api/v1/commands/") for url in requests), requests
     assert all(url.startswith(base + "api/") for url in requests), requests
 
     brand.click()
@@ -177,10 +177,8 @@ def test_the_app_menu_lists_the_guis_of_nogat_toml(
     page = tab.page
     menu = page.locator("header.topbar nogat-app-menu")
     # Without the table of nogat.toml (the tests' NOGAT_CONFIG names no file) the
-    # session gives none and the menu is not drawn
-    with page.expect_response(
-        lambda answer: answer.url.endswith("/api/session")
-    ) as got:
+    # deployment (api/terms) gives none and the menu is not drawn
+    with page.expect_response(lambda answer: answer.url.endswith("/api/terms")) as got:
         tab.open()
     assert got.value.json()["gui"] is None
     expect(menu).to_be_hidden()
