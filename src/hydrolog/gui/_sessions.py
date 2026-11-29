@@ -149,45 +149,6 @@ def _forbidden(option: str, value: object, reason: str, message: str) -> NoRetur
     )
 
 
-def relative_paths(value: Any, directory: str) -> Any:
-    """Rewrite the paths inside a session directory relative to it (plan D5).
-
-    Parameters
-    ----------
-    value : object
-        A JSON-compatible document (an envelope, an error document).
-    directory : str
-        The session directory, absolute and resolved.
-
-    Returns
-    -------
-    object
-        A copy in which a text that is a path inside ``directory`` becomes relative
-        with ``/`` (``in/x.csv``), the directory itself becomes ``.``, and paths
-        inside longer texts (messages) lose the directory, so no server path reaches
-        the browser.
-    """
-    base = directory.rstrip(os.sep)
-    prefix = base + os.sep
-
-    def rewrite(item: Any) -> Any:
-        if isinstance(item, str):
-            if base not in item:
-                return item
-            if item == base:
-                return "."
-            if item.startswith(prefix):
-                return item[len(prefix) :].replace(os.sep, "/").replace(base, ".")
-            return item.replace(prefix, "").replace(base, ".")
-        if isinstance(item, dict):
-            return {key: rewrite(child) for key, child in item.items()}
-        if isinstance(item, list):
-            return [rewrite(child) for child in item]
-        return item
-
-    return rewrite(value)
-
-
 @dataclass(eq=False)
 class Session:
     """One browser session and its work directory.

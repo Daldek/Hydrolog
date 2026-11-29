@@ -99,6 +99,34 @@ _TEXTS: Final[dict[str, tuple[str, str]]] = {
         "uruchom serwer MCP (stdio) dla agentów",
         "start the MCP server (stdio) for agents",
     ),
+    "server_group_line": (
+        "uruchom serwer REST /api/v1 katalogu komend",
+        "start the REST server /api/v1 of the command catalog",
+    ),
+    "server_description": (
+        "Uruchamia serwer REST katalogu komend (Nogat AGI §6): każda komenda z "
+        "trasą pod /api/v1/<grupa>/<komenda>, długie także jako zadania "
+        "(POST /api/v1/jobs), opis serwera pod /api/v1/server i dokument OpenAPI "
+        "pod /api/v1/openapi.json. Serwer nie przyjmuje ścieżek plików: dane "
+        "podaje się w treści żądania. Komendy z rest.key (commands batch, config "
+        "show) wymagają klucza HYDROLOG_API_KEY w nagłówku X-API-Key. Wymaga "
+        "dodatku hydrolog[server]; działa do Ctrl+C.",
+        "Starts the REST server of the command catalog (Nogat AGI §6): every "
+        "command with a route at /api/v1/<group>/<verb>, the long ones also as "
+        "jobs (POST /api/v1/jobs), the server's description at /api/v1/server and "
+        "the OpenAPI document at /api/v1/openapi.json. The server takes no file "
+        "path: the data come in the request. The commands with rest.key (commands "
+        "batch, config show) need the key HYDROLOG_API_KEY in the X-API-Key header. "
+        "Needs the hydrolog[server] extra; runs until Ctrl+C.",
+    ),
+    "server_host": (
+        "Adres nasłuchu; domyślnie 127.0.0.1 (tylko ten komputer).",
+        "Address to listen on; 127.0.0.1 (this computer only) by default.",
+    ),
+    "server_port": (
+        "Port TCP, od 0 (dowolny wolny) do 65535; domyślnie 8070.",
+        "TCP port, 0 (any free one) to 65535; 8070 by default.",
+    ),
     "root_footer": (
         "Opcje komendy: hydrolog <grupa> <komenda> --help; "
         "lista komend: hydrolog commands list.",

@@ -30,7 +30,7 @@ from hydrolog.gui.server import serve
 if TYPE_CHECKING:
     from starlette.applications import Starlette
 
-    from hydrolog.gui.nogat_logging import ServerLog
+    from hydrolog.server.nogat_logging import ServerLog
 
 __all__ = ["SECTIONS", "WEB_DIR", "GuiModule", "create_app", "gui_module", "serve"]
 

@@ -1331,6 +1331,7 @@ COMMANDS: tuple[Command, ...] = (
     Command(
         name="route network",
         operation_id="hydrolog_route_network",
+        long=True,
         summary_pl=(
             "Przeprowadź hydrogramy przez sieć rzeczną: zlewnie, odcinki, zbiorniki, "
             "złącza."

@@ -90,6 +90,16 @@ MCP_DESCRIPTION_MAX_CHARS: Final = 600
 """Maximum length of summary, description and rules together (DOC-1.7, AGI-5.3)."""
 TOOL_NAME_MAX_CHARS: Final = 48
 """Maximum length of an ``operation_id``, the MCP tool name (AGI-5.2)."""
+API_BASE: Final = "/api/v1"
+"""The base of the routes of ``hydrolog server``, major 1 of its API (AGI-6.1)."""
+SCALAR_TYPES: Final[tuple[str, ...]] = (
+    "number",
+    "integer",
+    "string",
+    "boolean",
+    "choice",
+)
+"""Option types a URL query carries: a command with no other option is a ``GET``."""
 ERROR_CODE_NAMES: Final[tuple[str, ...]] = (
     "validation_error",
     "not_found",
@@ -750,6 +760,30 @@ class RangeCheck:
 
 
 @dataclass(frozen=True)
+class RestRoute:
+    """The route of a command on ``hydrolog server`` (``rest`` of commands-1, AGI-6.1).
+
+    Attributes
+    ----------
+    method : {"GET", "POST"}
+        ``GET`` when every option the server takes is a scalar a URL query carries,
+        ``POST`` (a JSON object of the options) otherwise; both are read-only.
+    path : str
+        ``/api/v1/<group>/<verb>``.
+    key : bool
+        A run needs the server's key ``X-API-Key`` (AGI-6.8).
+    """
+
+    method: Literal["GET", "POST"]
+    path: str
+    key: bool
+
+    def to_dict(self) -> dict[str, Any]:
+        """Return ``{"method", "path", "key"}``."""
+        return {"method": self.method, "path": self.path, "key": self.key}
+
+
+@dataclass(frozen=True)
 class Command:
     """One catalog command: a function of :mod:`hydrolog.operations`.
 
@@ -796,6 +830,18 @@ class Command:
         The command uses the network (``precip pmaxtp`` fetches from IMGW-PIB); every
         other command runs offline. It is ``effects.network`` and the
         ``openWorldHint`` of its MCP tool.
+    long : bool, optional
+        A run can outlast a request (``long`` of commands-1, AGI-6.10): ``hydrolog
+        server`` also serves it as a job, ``nogat-job/1``.
+    rest_key : bool or None, optional
+        Whether a run on ``hydrolog server`` needs its key ``X-API-Key`` (``rest.key``,
+        AGI-6.8): true for a command the server keeps for its operator. ``None``
+        (default) is false: every write of a Hydrolog command goes to an option with
+        ``path_role``, which the server refuses, so it serves the command read-only.
+    served : bool, optional
+        ``hydrolog server`` serves the command (default); ``False`` gives ``rest``
+        ``null``, for a command whose inputs are files with no inline form or that
+        starts a server itself.
     example_results : tuple of Mapping, optional
         Excerpt of the result of each example, in the order of ``examples``.
     examples : tuple of Mapping, optional
@@ -827,6 +873,9 @@ class Command:
     example_results: tuple[Mapping[str, object], ...] = ()
     typical_ranges: tuple[RangeCheck, ...] = ()
     network: bool = False
+    long: bool = False
+    rest_key: bool | None = None
+    served: bool = True
 
     def __post_init__(self) -> None:
         """Validate the field values."""
@@ -890,6 +939,13 @@ class Command:
             raise bad(f"errors must be unique registry codes, got {list(self.errors)}")
         if self.core and not self.agent_tool:
             raise bad("a command of the core family must be an agent tool")
+        for flag in ("long", "served"):
+            if not isinstance(getattr(self, flag), bool):
+                raise bad(f"{flag} must be a boolean")
+        if self.rest_key is not None and not isinstance(self.rest_key, bool):
+            raise bad("rest_key must be a boolean or None")
+        if not self.served and (self.long or self.rest_key is not None):
+            raise bad("a command the server does not serve has no long or rest_key")
         budget = len(self.summary) + len(self.description) + len(" ".join(self.rules))
         if budget > MCP_DESCRIPTION_MAX_CHARS:
             raise bad(
@@ -979,6 +1035,28 @@ class Command:
         serve on.
         """
         return self.name if any(o.name == "check" for o in self.options) else None
+
+    @property
+    def rest(self) -> RestRoute | None:
+        """Return the route of the command on ``hydrolog server``, or None.
+
+        ``None`` for a command the server does not serve (:attr:`served`). The server
+        refuses every option with ``path_role`` (AGI-6.1), so the method looks at the
+        other options only: ``GET`` when each is a scalar (:data:`SCALAR_TYPES`),
+        ``POST`` when one is a list or an object, which a URL cannot carry.
+        """
+        if not self.served:
+            return None
+        scalar = all(
+            option.type in SCALAR_TYPES
+            for option in self.options
+            if option.path_role is None
+        )
+        return RestRoute(
+            method="GET" if scalar else "POST",
+            path=f"{API_BASE}/{self.group}/{self.subcommand}",
+            key=bool(self.rest_key),
+        )
 
     @property
     def families(self) -> tuple[str, ...]:

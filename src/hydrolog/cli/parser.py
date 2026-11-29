@@ -49,6 +49,7 @@ __all__ = [
     "build_group_parser",
     "build_mcp_parser",
     "build_root_parser",
+    "build_server_parser",
     "join_negative_values",
     "parse_command_line",
 ]
@@ -717,7 +718,8 @@ def build_root_parser(commands: Sequence[Command], lang: Lang = "pl") -> Catalog
     Parameters
     ----------
     commands : sequence of Command
-        The catalog; the groups are listed in its order, followed by ``mcp``.
+        The catalog; the groups are listed in its order, followed by ``mcp`` and
+        ``server``.
     lang : {"pl", "en"}, optional
         Language of the help.
 
@@ -729,7 +731,8 @@ def build_root_parser(commands: Sequence[Command], lang: Lang = "pl") -> Catalog
     lead = " " * len(text("usage_prefix", lang))
     usage = (
         f"hydrolog {text('root_usage_suffix', lang)}\n{lead}"
-        "hydrolog mcp [--allow-dir DIR]... [--allow-writes] [--tools FAMILIES]"
+        "hydrolog mcp [--allow-dir DIR]... [--allow-writes] [--tools FAMILIES]\n"
+        f"{lead}hydrolog server [--host HOST] [--port PORT]"
     )
     epilog = "\n\n".join(
         block
@@ -744,6 +747,9 @@ def build_root_parser(commands: Sequence[Command], lang: Lang = "pl") -> Catalog
         names = ", ".join(member.subcommand for member in members)
         groups.add_argument(group, metavar=group, help=_escape(names))
     groups.add_argument("mcp", metavar="mcp", help=text("mcp_group_line", lang))
+    groups.add_argument(
+        "server", metavar="server", help=text("server_group_line", lang)
+    )
     general = parser.add_argument_group(text("general_options", lang))
     _add_general_arguments(general, lang)
     return parser
@@ -822,5 +828,49 @@ def build_mcp_parser(lang: Lang = "pl") -> CatalogParser:
             "allow_writes": text("mcp_allow_writes", lang),
             "tools": text("mcp_tools", lang),
         },
+    )
+    return parser
+
+
+def _port(value: str) -> int:
+    """Return a TCP port of ``--port``: a whole number from 0 to 65535."""
+    if not value.isdigit() or int(value) > 65535:
+        raise argparse.ArgumentTypeError(
+            f"invalid port {value!r}: a whole number from 0 to 65535"
+        )
+    return int(value)
+
+
+def build_server_parser(lang: Lang = "pl") -> CatalogParser:
+    """Build the parser of ``hydrolog server``.
+
+    Parameters
+    ----------
+    lang : {"pl", "en"}, optional
+        Language of the help.
+
+    Returns
+    -------
+    CatalogParser
+        Parser of ``--host`` (``127.0.0.1``), ``--port`` (8070) and ``-h``. Like
+        ``hydrolog mcp`` it has no ``--lang``: the server's documents are English
+        and its problem titles follow ``Accept-Language``, so the option is refused
+        when the server starts (:mod:`hydrolog.cli.main`); it still selects the
+        language of this help.
+    """
+    from hydrolog.server import DEFAULT_HOST, DEFAULT_PORT
+
+    parser = _help_parser(
+        "hydrolog server",
+        "hydrolog server [--host HOST] [--port PORT]",
+        text("server_description", lang),
+        "",
+        lang,
+    )
+    group = parser.add_argument_group(text("options", lang))
+    group.add_argument("-h", "--help", action="help", help=text("help_help", lang))
+    group.add_argument("--host", default=DEFAULT_HOST, help=text("server_host", lang))
+    group.add_argument(
+        "--port", type=_port, default=DEFAULT_PORT, help=text("server_port", lang)
     )
     return parser

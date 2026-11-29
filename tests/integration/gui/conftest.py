@@ -102,7 +102,7 @@ def slow_app(web, monkeypatch, tmp_path):
 
     monkeypatch.setenv("PYTHONPATH", str(ROOT))
     monkeypatch.setattr(
-        "hydrolog.gui._runner.WORKER_MODULE", "tests.integration.gui._slow_worker"
+        "hydrolog.server._runner.WORKER_MODULE", "tests.integration.gui._slow_worker"
     )
     made = []
 

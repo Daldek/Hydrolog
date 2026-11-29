@@ -2706,6 +2706,23 @@ class TestReportGenerate:
         assert headings[0] == "1. Parametry Zlewni"
         assert headings[-1] == "8. Bilans Wodny"
 
+    def test_without_output_the_result_carries_the_text_of_the_file(self, tmp_path):
+        options = {**_CATCHMENT, **_DESIGN, "attribution": ["Dane: dostawca testowy"]}
+        written, text = _report(tmp_path, **options)
+        inline = run("report generate", **options)
+
+        assert inline.result.markdown == text
+        assert text.endswith("- Dane: dostawca testowy\n")
+        assert inline.result.output_path is None and written.result.markdown is None
+        assert inline.result.size_bytes == written.result.size_bytes
+        assert written.result.size_bytes == (tmp_path / "raport.md").stat().st_size
+        assert inline.to_dict()["result"].get("files", []) == []
+        assert [path.name for path in tmp_path.iterdir()] == ["raport.md"]
+
+    def test_check_without_output_plans_nothing(self):
+        plan = run("report generate", **_CATCHMENT, **_DESIGN, check=True)
+        assert plan.to_dict()["result"] == {"schema": "hydrolog-plan/1", "targets": []}
+
     def test_without_a_watershed_there_is_no_watershed_section(self, tmp_path):
         result, text = _report(tmp_path, **_CATCHMENT, **_DESIGN)
         assert "Parametry Zlewni" not in text

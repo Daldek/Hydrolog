@@ -15,8 +15,9 @@ DEV-18.1: ``hydrolog gui serve`` writes its logs to ``<state_dir>/hydrolog/logs`
 Nogat DEV-12.6), and ``request_limit`` and ``request_window`` (the requests a public
 web GUI answers per client address in a window of that many seconds, Nogat
 DEV-15.9). It has no store and no cache, so ``cache_dir`` of the
-shared section is not used. Its one credential, the key of the web GUI's admin page,
-comes from the environment only (DEV-18.4): :func:`admin_api_key`. The web GUI's app
+shared section is not used. Its two credentials, the key of the web GUI's admin page
+and the key of ``hydrolog server`` (``X-API-Key``), come from the environment only
+(DEV-18.4): :func:`admin_api_key`, :func:`api_key`. The web GUI's app
 menu lists the deployment's GUIs from the shared table ``gui`` of ``[nogat]``
 (DEV-15.4): :func:`gui_addresses`; the table ``operator`` of ``[nogat]`` makes it a
 public GUI with its regulamin (DEV-15.7): :func:`operator_table`.
@@ -37,11 +38,14 @@ import platformdirs
 __all__ = [
     "ADMIN_API_KEY",
     "ADMIN_API_KEY_FILE",
+    "API_KEY",
+    "API_KEY_FILE",
     "CREDENTIALS",
     "DEFAULTS",
     "KEYS",
     "Setting",
     "admin_api_key",
+    "api_key",
     "config_path",
     "credentials",
     "default_data_dir",
@@ -81,7 +85,11 @@ ADMIN_API_KEY: Final = "HYDROLOG_ADMIN_API_KEY"
 """The variable that holds the key of the web GUI's admin page (DEV-18.4)."""
 ADMIN_API_KEY_FILE: Final = "HYDROLOG_ADMIN_API_KEY_FILE"
 """The variable that names a file holding that key (a secret file of a service)."""
-CREDENTIALS: Final = (ADMIN_API_KEY, ADMIN_API_KEY_FILE)
+API_KEY: Final = "HYDROLOG_API_KEY"
+"""The variable that holds the key of ``hydrolog server`` (``X-API-Key``, AGI-6.8)."""
+API_KEY_FILE: Final = "HYDROLOG_API_KEY_FILE"
+"""The variable that names a file holding the server's key."""
+CREDENTIALS: Final = (ADMIN_API_KEY, ADMIN_API_KEY_FILE, API_KEY, API_KEY_FILE)
 """The credential variables Hydrolog reads, in the order ``config show`` lists them."""
 
 SettingSource = Literal["option", "environment", "file", "default"]
@@ -302,11 +310,37 @@ def admin_api_key(environ: Mapping[str, str] | None = None) -> str | None:
         The key; ``None`` when both variables are unset or blank, or the file is
         missing, unreadable, not UTF-8 or blank.
     """
+    return _key(environ, ADMIN_API_KEY, ADMIN_API_KEY_FILE)
+
+
+def api_key(environ: Mapping[str, str] | None = None) -> str | None:
+    """Return the key of ``hydrolog server``, or ``None`` when none is set.
+
+    The key is ``HYDROLOG_API_KEY``; without it, the text of the file that
+    ``HYDROLOG_API_KEY_FILE`` names. A run of a command whose ``rest.key`` is true
+    (``commands batch``, ``config show``) needs it in ``X-API-Key`` (AGI-6.8); never
+    read from ``nogat.toml`` (DEV-18.4).
+
+    Parameters
+    ----------
+    environ : Mapping, optional
+        Environment to read; defaults to ``os.environ``.
+
+    Returns
+    -------
+    str or None
+        The key, as :func:`admin_api_key` reads its own.
+    """
+    return _key(environ, API_KEY, API_KEY_FILE)
+
+
+def _key(environ: Mapping[str, str] | None, name: str, file_name: str) -> str | None:
+    """Return the key of variable ``name``, else of the file ``file_name`` names."""
     source = os.environ if environ is None else environ
-    key = source.get(ADMIN_API_KEY, "").strip()
+    key = source.get(name, "").strip()
     if key:
         return key
-    path = source.get(ADMIN_API_KEY_FILE, "").strip()
+    path = source.get(file_name, "").strip()
     if not path:
         return None
     try:

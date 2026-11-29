@@ -107,11 +107,11 @@ One line per command: name, `operation_id`, summary. Options, units, bounds and 
 - `soil hsg-stats` (`hydrolog_soil_hsg_stats`): Compute areas and shares of the HSG groups A-D from an HSG raster.
 - `soil texture` (`hydrolog_soil_texture`): Compute the USDA soil texture class and Hydrologic Soil Group A-D of one soil sample.
 ### [report: Calculation report][paths]
-- `report generate` (`hydrolog_report_generate`): Write a Markdown calculation report of a design hydrograph.
+- `report generate` (`hydrolog_report_generate`): Make a Markdown calculation report of a design hydrograph.
 ### [config: Effective settings][paths]
 - `config show` (`hydrolog_config_show`): Show the effective settings of Hydrolog and the source of each.
 ### [commands: The command catalog and this guide][paths]
-- `commands batch` (`hydrolog_commands_batch`): Run the catalog calls of a JSON Lines file in one process, a result each.
+- `commands batch` (`hydrolog_commands_batch`): Run catalog calls (a JSON Lines file or inline) in one process.
 - `commands guide` (`hydrolog_commands_guide`): Render the agent guide (AGENTS.md, llms.txt, block) from the catalog.
 - `commands list` (`hydrolog_commands_list`): List the catalog commands: name, operation id and summary.
 - `commands schema` (`hydrolog_commands_schema`): Return options, result and rules of one command or a catalog page.

@@ -23,12 +23,13 @@ The summary is *generic*: it walks the JSON form of the envelope
   ``terms_notice`` of the envelope, Nogat DEV-20.5) come before the notices, verbatim
   in every language.
 
-Five documents have a layout of their own: the plan of ``--check``
+Six documents have a layout of their own: the plan of ``--check``
 (``hydrolog-plan/1``: each target with its action, and a line that nothing was
 written), ``commands list`` (a table of names and summaries and the page),
 ``commands schema`` (each command with its options, rules and examples), ``commands
-guide`` (the text of the guide, or the written file) and ``config show`` (a table of
-the settings with their source, the settings file, credentials and store).
+guide`` (the text of the guide, or the written file), ``report generate`` without
+``output`` (the text of the report) and ``config show`` (a table of the settings with
+their source, the settings file, credentials and store).
 
 Tables are fitted to the terminal width by shortening their text columns; numbers and
 headers are never cut. The full data is always available with ``--json``.
@@ -78,6 +79,7 @@ _PLAN_SCHEMA: Final = "hydrolog-plan/1"
 """``schema`` of the plan of ``--check`` (``hydrolog.operations.PLAN_SCHEMA``)."""
 _CONFIG_SCHEMA: Final = "hydrolog-config/1"
 _GUIDE_SCHEMA: Final = "hydrolog-guide/1"
+_REPORT_SCHEMA: Final = "hydrolog-report-generate/1"
 _SCHEMATIC_SCHEMA: Final = "hydrolog-network-schematic/1"
 _ENVELOPE_KEYS: Final = ("schema", "files")
 """Keys of a result that the summary shows as sections, not as fields."""
@@ -788,10 +790,10 @@ def render_result(
     str
         The summary without a trailing newline. A generic result is a title line, the
         inputs with their units and the result (without its ``schema`` and ``files``);
-        the plan of ``--check``, ``commands list`` and ``schema``, ``commands guide``
-        and ``config show`` have their own layout (see the module docstring). The
-        providers' lines, the notices and the written files (``result.files``) come
-        last.
+        the plan of ``--check``, ``commands list`` and ``schema``, ``commands guide``,
+        a report without a file and ``config show`` have their own layout (see the
+        module docstring). The providers' lines, the notices and the written files
+        (``result.files``) come last.
     """
     renderer = _Renderer(lang, width)
     result = data.get("result")
@@ -812,6 +814,12 @@ def render_result(
             body = []
         else:
             head, body = [], str(result.get("text", "")).rstrip("\n").splitlines()
+    elif (
+        schema == _REPORT_SCHEMA
+        and isinstance(result, Mapping)
+        and isinstance(result.get("markdown"), str)
+    ):
+        head, body = [], str(result["markdown"]).rstrip("\n").splitlines()
     else:
         body = _generic_lines(renderer, command, data)
     return "\n".join([*head, *body, *_tail(renderer, data)])

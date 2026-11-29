@@ -35,7 +35,7 @@ from __future__ import annotations
 
 import math
 import os
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, fields
 from typing import Any, Literal
 
@@ -555,24 +555,28 @@ _PARAMETERS: tuple[str, ...] = ("Q", "H", "T")
 
 
 def _half_years_of_period(
-    half_year_file: str | os.PathLike[str],
+    half_year_file: str | os.PathLike[str] | None,
+    half_years: Sequence[Mapping[str, Any]] | None,
     parameter: str,
     first_year: int | None,
     last_year: int | None,
     **daily: object,
 ) -> HalfYearValues:
-    """IMGW-PIB's half-year values of the period, read from ``half_year_file``.
+    """IMGW-PIB's half-year values of the period, of ``half_year_file`` or inline.
 
-    ``daily`` holds the options of a daily series, which ``half_year_file`` excludes.
+    ``half_years`` are the records of a JSON ``half_year_file``, read the same way
+    (:func:`hydrolog.catalog.inputs.load_half_years`). ``daily`` holds the options of
+    a daily series, which the half-years exclude.
     """
+    option = "half_year_file" if half_year_file is not None else "half_years"
     given = [name for name, value in daily.items() if value is not None]
     if given:
         raise InvalidParameterError(
-            "Give either a daily series or 'half_year_file', not both",
-            details={"option": "half_year_file", "reason": "conflict", "given": given},
-            hint="Remove the options of the daily series or half_year_file.",
+            f"Give either a daily series or {option!r}, not both",
+            details={"option": option, "reason": "conflict", "given": given},
+            hint=f"Remove the options of the daily series or {option}.",
         )
-    whole = load_half_years(half_year_file, parameter)
+    whole = load_half_years(half_year_file, parameter, records=half_years)
     half = whole.select(first_year, last_year)
 
     def known(values: HalfYearValues) -> NDArray[np.bool_]:
@@ -586,8 +590,8 @@ def _half_years_of_period(
     if not known(half).any():
         present = whole.years[known(whole)]
         raise CalculationError(
-            f"The half-year file has no value of {parameter} in the hydrological years "
-            f"{first_year} to {last_year}",
+            f"The half-years ({option}) have no value of {parameter} in the "
+            f"hydrological years {first_year} to {last_year}",
             details={
                 "reason": "no_values_in_period",
                 "first_year": first_year,
@@ -596,7 +600,7 @@ def _half_years_of_period(
                     [int(present.min()), int(present.max())] if present.size else None
                 ),
             },
-            hint="Choose another parameter or years that the file covers.",
+            hint="Choose another parameter or years that the half-years cover.",
         )
     return half
 
@@ -606,7 +610,8 @@ _FREQUENCY_PARAMETERS: tuple[str, ...] = ("Q", "H")
 
 
 def _half_year_extremes(
-    half_year_file: str | os.PathLike[str],
+    half_year_file: str | os.PathLike[str] | None,
+    half_years: Sequence[Mapping[str, Any]] | None,
     parameter: str,
     first_year: int | None,
     last_year: int | None,
@@ -615,10 +620,10 @@ def _half_year_extremes(
 ) -> HalfYearExtremes:
     """Annual extremes of the years of the period with both half-year values.
 
-    ``daily`` holds the options of a daily series, which ``half_year_file`` excludes.
+    ``daily`` holds the options of a daily series, which the half-years exclude.
     """
     half = _half_years_of_period(
-        half_year_file, parameter, first_year, last_year, **daily
+        half_year_file, half_years, parameter, first_year, last_year, **daily
     )
     return annual_extremes_from_half_years(half, kind)
 
@@ -653,6 +658,7 @@ def stats_characteristic(
     value_column: str | None = None,
     date_column: str | None = None,
     half_year_file: str | os.PathLike[str] | None = None,
+    half_years: Sequence[Mapping[str, Any]] | None = None,
     parameter: Literal["Q", "H", "T"] = "Q",
     first_year: int | None = None,
     last_year: int | None = None,
@@ -689,10 +695,12 @@ def stats_characteristic(
         Obserwator's export of IMGW-PIB's half-year characteristics
         (``pl.imgw.hydro_semiannual``), instead of a daily series
         (:func:`hydrolog.catalog.inputs.load_half_years`).
+    half_years : sequence of Mapping, optional
+        The records of a JSON ``half_year_file`` inline, instead of it.
     parameter : {"Q", "H", "T"}, optional
         The variable: discharge ``"Q"``, stage ``"H"`` or water temperature ``"T"``,
         by default ``"Q"``. It names the labels and the columns of
-        ``half_year_file``.
+        ``half_year_file`` or ``half_years``.
     first_year, last_year : int, optional
         First and last hydrological year of the period, by default those of the
         record.
@@ -712,8 +720,8 @@ def stats_characteristic(
     ------
     InvalidParameterError
         If the series options are inconsistent (a daily series with
-        ``half_year_file``), ``parameter`` is not allowed or ``first_year`` is after
-        ``last_year``.
+        ``half_year_file`` or ``half_years``), ``parameter`` is not allowed or
+        ``first_year`` is after ``last_year``.
     NotFoundError, InputDataError
         If the file does not exist or cannot be read.
     CalculationError
@@ -724,9 +732,10 @@ def stats_characteristic(
     check_years(first_year, last_year)
     notices: list[Notice]
     result: CharacteristicValues
-    if half_year_file is not None:
+    if half_year_file is not None or half_years is not None:
         half = _half_years_of_period(
             half_year_file,
+            half_years,
             parameter,
             first_year,
             last_year,
@@ -943,6 +952,7 @@ def stats_flood_frequency(
     value_column: str | None = None,
     date_column: str | None = None,
     half_year_file: str | os.PathLike[str] | None = None,
+    half_years: Sequence[Mapping[str, Any]] | None = None,
     parameter: Literal["Q", "H"] = "Q",
     distribution: Distribution = "all",
     return_periods: Sequence[float] = DEFAULT_RETURN_PERIODS,
@@ -979,8 +989,10 @@ def stats_flood_frequency(
     half_year_file : str or os.PathLike, optional
         Obserwator's export of IMGW-PIB's half-year characteristics
         (``pl.imgw.hydro_semiannual``), instead of the other series options.
+    half_years : sequence of Mapping, optional
+        The records of a JSON ``half_year_file`` inline, instead of it.
     parameter : {"Q", "H"}, optional
-        The variable of ``half_year_file`` (its columns), by default ``"Q"``.
+        The variable of the half-years (their columns), by default ``"Q"``.
     distribution : {"all", "log_normal", "gev", "pearson3", "weibull"}, optional
         Distribution to fit; ``"all"`` fits the four, by default ``"all"``. The fits
         are sorted by AIC.
@@ -1046,9 +1058,10 @@ def stats_flood_frequency(
     hydrological_years: list[int] | None = None
     incomplete_years: list[int] | None = None
     source = "values"
-    if half_year_file is not None:
+    if half_year_file is not None or half_years is not None:
         half = _half_year_extremes(
             half_year_file,
+            half_years,
             parameter,
             first_year,
             last_year,
@@ -1104,8 +1117,8 @@ def stats_flood_frequency(
             maxima,
             periods,
             confidence_level=levels,
-            # a stage (H of the half-year file) may be below 0, a discharge may not
-            discharge=not (half_year_file is not None and parameter == "H"),
+            # a stage (H of the half-years) may be below 0, a discharge may not
+            discharge=not (source == "half_years" and parameter == "H"),
         )
         fitted: list[FrequencyAnalysisResult] = list(
             _fit(
@@ -1143,6 +1156,7 @@ def stats_low_flow(
     value_column: str | None = None,
     date_column: str | None = None,
     half_year_file: str | os.PathLike[str] | None = None,
+    half_years: Sequence[Mapping[str, Any]] | None = None,
     parameter: Literal["Q", "H"] = "Q",
     return_periods: Sequence[float] = DEFAULT_RETURN_PERIODS,
     first_year: int | None = None,
@@ -1182,8 +1196,10 @@ def stats_low_flow(
     half_year_file : str or os.PathLike, optional
         Obserwator's export of IMGW-PIB's half-year characteristics
         (``pl.imgw.hydro_semiannual``), instead of a daily series.
+    half_years : sequence of Mapping, optional
+        The records of a JSON ``half_year_file`` inline, instead of it.
     parameter : {"Q", "H"}, optional
-        The variable of ``half_year_file`` (its columns), by default ``"Q"``; a daily
+        The variable of the half-years (their columns), by default ``"Q"``; a daily
         series is taken as discharges.
     return_periods : sequence of float, optional
         Return periods [years], each greater than 1, by default
@@ -1231,9 +1247,10 @@ def stats_low_flow(
     check_years(first_year, last_year)
     periods = _return_periods(return_periods)
     levels = confidence_levels(confidence_level)
-    if half_year_file is not None:
+    if half_year_file is not None or half_years is not None:
         half = _half_year_extremes(
             half_year_file,
+            half_years,
             parameter,
             first_year,
             last_year,
@@ -2110,6 +2127,7 @@ def stats_seasonality(
     value_column: str | None = None,
     date_column: str | None = None,
     half_year_file: str | os.PathLike[str] | None = None,
+    half_years: Sequence[Mapping[str, Any]] | None = None,
     parameter: Literal["Q", "H", "T"] = "Q",
     statistic: Literal["max", "min"] = "max",
     first_year: int | None = None,
@@ -2142,8 +2160,10 @@ def stats_seasonality(
     half_year_file : str or os.PathLike, optional
         Obserwator's export of IMGW-PIB's half-year characteristics
         (``pl.imgw.hydro_semiannual``), instead of a daily series.
+    half_years : sequence of Mapping, optional
+        The records of a JSON ``half_year_file`` inline, instead of it.
     parameter : {"Q", "H", "T"}, optional
-        The variable, by default ``"Q"``; it picks the columns of ``half_year_file``.
+        The variable, by default ``"Q"``; it picks the columns of the half-years.
     statistic : {"max", "min"}, optional
         The annual maxima (default) or minima.
     first_year, last_year : int, optional
@@ -2165,8 +2185,8 @@ def stats_seasonality(
     ------
     InvalidParameterError
         If the series options are inconsistent (a daily series with
-        ``half_year_file``), an option is not allowed or ``first_year`` is after
-        ``last_year``.
+        ``half_year_file`` or ``half_years``), an option is not allowed or
+        ``first_year`` is after ``last_year``.
     NotFoundError, InputDataError
         If a file does not exist or cannot be read.
     CalculationError
@@ -2179,9 +2199,10 @@ def stats_seasonality(
     check_years(first_year, last_year)
     notices: list[Notice]
     extremes: list[DatedExtreme]
-    if half_year_file is not None:
+    if half_year_file is not None or half_years is not None:
         half = _half_years_of_period(
             half_year_file,
+            half_years,
             parameter,
             first_year,
             last_year,
@@ -2199,7 +2220,7 @@ def stats_seasonality(
             )
         if not extremes:
             raise CalculationError(
-                f"The half-year file has no dated annual {statistic}imum of "
+                f"The half-years have no dated annual {statistic}imum of "
                 f"{parameter} in the period",
                 details={
                     "reason": "no_dated_extremes",
@@ -2602,6 +2623,7 @@ def stats_homogeneity(
     date_column: str | None = None,
     year_column: str | None = None,
     half_year_file: str | os.PathLike[str] | None = None,
+    half_years: Sequence[Mapping[str, Any]] | None = None,
     parameter: Literal["Q", "H"] = "Q",
     split_year: int | None = None,
     alpha: float = 0.05,
@@ -2643,11 +2665,13 @@ def stats_homogeneity(
     half_year_file : str or os.PathLike, optional
         Obserwator's export of IMGW-PIB's half-year characteristics
         (``pl.imgw.hydro_semiannual``), instead of the other series options.
+    half_years : sequence of Mapping, optional
+        The records of a JSON ``half_year_file`` inline, instead of it.
     parameter : {"Q", "H"}, optional
-        The variable of ``half_year_file`` (its columns), by default ``"Q"``.
+        The variable of the half-years (their columns), by default ``"Q"``.
     split_year : int, optional
         First year of the second part; needs years (``years``, ``year_column``, the
-        dates of a daily series or ``half_year_file``). By default the first half of
+        dates of a daily series or the half-years). By default the first half of
         the values, ``n // 2``, is the first part.
     alpha : float, optional
         Significance level of the tests, in (0, 1), by default 0.05.
@@ -2687,9 +2711,10 @@ def stats_homogeneity(
     labels: NDArray[np.integer] | None
     hydrological_years: list[int] | None = None
     source = "values"
-    if half_year_file is not None:
+    if half_year_file is not None or half_years is not None:
         half = _half_year_extremes(
             half_year_file,
+            half_years,
             parameter,
             first_year,
             last_year,

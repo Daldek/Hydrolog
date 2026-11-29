@@ -49,14 +49,14 @@ _SOURCES_TITLE = "Źródła danych"
 
 @dataclass
 class ReportResult(JsonResultMixin):
-    """The written report and the key numbers it documents.
+    """The report and the key numbers it documents.
 
     Attributes
     ----------
-    output_path : str
-        Absolute path of the Markdown file.
+    output_path : str or None
+        Absolute path of the Markdown file; ``None`` when no ``output`` was given.
     size_bytes : int
-        Size of the file [bytes].
+        Size of the report, its UTF-8 text [bytes].
     sections : list of str
         Titles of the sections of the report, in order.
     watershed_name : str
@@ -75,9 +75,12 @@ class ReportResult(JsonResultMixin):
         Effective over total precipitation [-].
     cn_used : float
         Curve Number used in the computation (after the AMC adjustment).
+    markdown : str or None
+        Without ``output``: the whole report, the text the file would hold; ``None``
+        when it is written to ``output``.
     """
 
-    output_path: str
+    output_path: str | None
     size_bytes: int
     sections: list[str]
     watershed_name: str
@@ -88,6 +91,7 @@ class ReportResult(JsonResultMixin):
     total_effective_mm: float
     runoff_coefficient: float
     cn_used: float
+    markdown: str | None = None
 
 
 # --- inputs of the report generator ---------------------------------------------------
@@ -228,7 +232,7 @@ def _write(content: str, output: Path) -> None:
 
 def report_generate(
     *,
-    output: str | os.PathLike[str],
+    output: str | os.PathLike[str] | None = None,
     watershed_name: str | None = None,
     watershed: dict[str, Any] | None = None,
     watershed_file: str | None = None,
@@ -272,7 +276,8 @@ def report_generate(
     Computes the design hydrograph exactly as ``hydrograph generate`` does (the
     parameters from ``watershed`` to ``attribution`` are those of
     :func:`hydrolog.operations.hydrograph.hydrograph_generate`) and writes the
-    calculation report (:class:`hydrolog.reports.HydrologyReportGenerator`): header,
+    calculation report to ``output``, or returns its text without it
+    (:class:`hydrolog.reports.HydrologyReportGenerator`): header,
     watershed parameters (when a watershed is given), time of concentration,
     hyetograph, SCS-CN effective precipitation, unit hydrograph, convolution, result
     characteristics and water balance, with LaTeX formulas and time series tables.
@@ -287,9 +292,10 @@ def report_generate(
 
     Parameters
     ----------
-    output : str or os.PathLike
+    output : str or os.PathLike, optional
         Markdown file to write; missing directories are created. An existing file is
-        replaced only with ``force``. It must not be one of the input files.
+        replaced only with ``force``. It must not be one of the input files. Without
+        it nothing is written and the result carries the report as ``markdown``.
     watershed_name : str, optional
         Name in the report header; default: ``name`` of the watershed, else
         ``"Zlewnia"``.
@@ -346,14 +352,15 @@ def report_generate(
         Replace an existing ``output`` file, by default ``False``.
     check : bool, optional
         Plan without effects: return the ``hydrolog-plan/1`` document of the target
-        (``write``, ``replace`` or ``conflict``) and write nothing.
+        (``write``, ``replace`` or ``conflict``; none without ``output``) and write
+        nothing.
 
     Returns
     -------
     OperationOutput
-        ``result`` is a :class:`ReportResult`; ``files`` lists the report; the
-        notices are those of the hydrograph computation. With ``check`` the result
-        is the plan.
+        ``result`` is a :class:`ReportResult`; ``files`` lists the report (none
+        without ``output``); the notices are those of the hydrograph computation.
+        With ``check`` the result is the plan.
 
     Raises
     ------
@@ -378,16 +385,17 @@ def report_generate(
                 "value": str(max_table_rows),
             },
         )
-    target = Path(os.fspath(output))
-    refuse_input_as_output(
-        target,
-        {
-            "watershed_file": watershed_file,
-            "input_file": input_file,
-            "depth_duration_file": depth_duration_file,
-        },
-        hint="Give another file name for the report.",
-    )
+    target = None if output is None else Path(os.fspath(output))
+    if target is not None:
+        refuse_input_as_output(
+            target,
+            {
+                "watershed_file": watershed_file,
+                "input_file": input_file,
+                "depth_duration_file": depth_duration_file,
+            },
+            hint="Give another file name for the report.",
+        )
     plan = plan_outputs({"output": target}, force=force)
     if check:
         return plan_output(plan)
@@ -464,11 +472,12 @@ def report_generate(
         if not (series_given and notice.code == UnknownHietogramType.code())
     ]
     content = _with_sources(content, current())
-    _write(content, target)
+    if target is not None:
+        _write(content, target)
     result = run.result
     summary = ReportResult(
-        output_path=os.path.abspath(target),
-        size_bytes=target.stat().st_size,
+        output_path=None if target is None else os.path.abspath(target),
+        size_bytes=len(content.encode("utf-8")),
         sections=[
             line[len(_SECTION_PREFIX) :].strip()
             for line in content.splitlines()
@@ -482,7 +491,11 @@ def report_generate(
         total_effective_mm=result.total_effective_mm,
         runoff_coefficient=result.runoff_coefficient,
         cn_used=result.cn_used,
+        markdown=content if target is None else None,
     )
     return OperationOutput(
-        summary, [*run.notices, *kept], files=(target,), replaced=plan.replaced
+        summary,
+        [*run.notices, *kept],
+        files=() if target is None else (target,),
+        replaced=plan.replaced,
     )

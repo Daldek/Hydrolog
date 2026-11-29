@@ -158,10 +158,10 @@ through its Python API); Hydrograf and Retman use Hydrolog.
 - AGI-4.4: `to_dict()` of a library result does not carry `schema`; the envelope adds it
   to `result` (ADR 0002).
 - AGI-5.9: no MCP resources or prompts, tools only.
-- AGI section 6: the HTTP routes of the GUI (`api/...` relative to the page,
-  `hydrolog.gui`) are a private API of that page, not a REST interface of Hydrolog: no
-  `/api/v1`, no OpenAPI, no stability promise; agents use the CLI, MCP and Python (plan
-  2026-11-02, D5).
+- AGI section 6 (in part, until the GUI moves to `hydrolog server`, the Latarnik plan's G4):
+  the GUI's routes `api/...` relative to the page (`hydrolog.gui`: its runs, uploads and
+  session files) are a private API of that page; `hydrolog server` (ADR-0075) is
+  Hydrolog's REST interface at `/api/v1`, and agents use it, the CLI, MCP or Python.
 - DOC-4.2: the groups `route`, `stats`, `hydrometrics`, `meteo` and `tc` have one line each
   in the command index of `AGENTS.md` instead of one per command, to keep the guide within
   16 KiB (ADR-0009, ADR-0022, ADR-0032); `commands list` and `commands schema` still give

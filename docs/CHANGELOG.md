@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`hydrolog server`, the REST interface of the catalog** (extra `server`; Nogat AGI §6, the Latarnik plan's step H1, [ADR-0075](decisions/0075-hydrolog-server-rest-from-the-catalog-jobs-and-nogat-server.md)): every command with a route at `/api/v1/<group>/<verb>` (`GET` for scalar options, `POST` with a JSON object otherwise), answering the `hydrolog-result/1` envelope as `--json` prints it; errors as `application/problem+json` with the fields of `hydrolog-error/1`, titles in the language of `Accept-Language`; `GET /api/v1/server` (`nogat-server/1`) and `GET /api/v1/openapi.json` (OpenAPI 3.1); `127.0.0.1:8070` by default, the client's address from a trusted proxy's `X-Forwarded-For` (`FORWARDED_ALLOW_IPS`). The server takes no file path (`403 forbidden`, `local_option`, naming the inline form) and writes no file; `gui serve`, `soil hsg` and `soil hsg-stats` are not served (`not_served`).
+- **Jobs, `nogat-job/1`**: `commands batch` and `route network` (now `long` in the catalog) also run as jobs at `POST /api/v1/jobs`, on worker processes of their own; `GET`, `…/result` (`409 job_running` before the end) and `POST …/cancel`; an ended job is kept an hour (`404 job_expired`), two active jobs per client (`429 job_limit`); `commands batch` reports its progress; the notice `job_cancelled`.
+- **The key of the server**: `HYDROLOG_API_KEY` or `HYDROLOG_API_KEY_FILE`, needed in `X-API-Key` by `commands batch` and `config show` (`rest.key`); `401 unauthorized` without it. `config show` lists the two variables.
+- **`rest` in the catalog** (`hydrolog-commands/1`, with `long`) and `effects`, `check` and `rest` in every entry of `commands list` (AGI-6.7), the route each command has on the server.
+- **`precip pmaxtp` on the server answers from a cache of a day** per options, one provider request per key (AGI-6.8).
+- **Inline forms**: `commands batch --calls` (the calls inline; `input_file` and `output` optional, the results in `results` without `output`), `report generate` without `--output` (the report's text in `markdown`, printed by the CLI), and `half_years` beside `half_year_file` in `stats characteristic`, `flood-frequency`, `homogeneity`, `low-flow` and `seasonality`.
+
+### Changed
+
+- **`hydrolog gui serve` starts through `hydrolog server`'s serving** (one bind, logs and uvicorn); Nogat's `nogat_logging.py`, the worker processes and uvicorn's setup moved, unchanged in what they do, from `hydrolog.gui` to `hydrolog.server`. The GUI's page and its private API are unchanged for now (the plan's G4 follows).
+- **Copies of Nogat's `command-list-1`, `server-1` and `job-1` schemas** in `schemas/nogat/` (standard 1.4, Nogat `920603b`), and the OpenAPI 3.1 meta-schema in `tests/fixtures/openapi/`, for the server's contract tests.
+
 ## [0.10.2] - 2026-11-29
 
 A patch release with Nogat's round of 2026-11-29: Nogat's GUI kit 1.4.0 and the readout of its charts over every series (ECO-099), the CI templates with Windows reported and not blocking (ECO-097), the admin paths of every API version (ECO-098) and the copies of standard 1.4.

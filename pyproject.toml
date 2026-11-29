@@ -62,14 +62,21 @@ viz = [
 # The PMAXTP depths of IMGW-PIB (`precip pmaxtp`, ADR-0018), fetched through Obserwator:
 # the only command that uses the network. Obserwator is a Git tag, not on PyPI, so
 # `[tool.uv.sources]` pins its tag (REL-5.1), or the commit of Nogat's release set
-# before its release (the release commit replaces it with a tag). The "gui" and "all"
-# extras repeat it.
+# before its release (the release commit replaces it with a tag). The "server", "gui"
+# and "all" extras repeat it.
 pmaxtp = [
     "obserwator>=3.1.0,<4",
 ]
-# The web GUI (`hydrolog gui serve`, the `nogat.gui` module): Starlette's routing,
-# StaticFiles and TestClient, served by uvicorn, and Obserwator for the PMAXTP depth of
-# „Hydrogram zlewni”. The "all" extra repeats it.
+# `hydrolog server`, the REST interface of the catalog (ADR-0075): Starlette's routing
+# and TestClient, served by uvicorn, and Obserwator for `precip pmaxtp`. The "gui" and
+# "all" extras repeat it.
+server = [
+    "starlette>=1.10,<2",
+    "uvicorn>=0.54,<1",
+    "obserwator>=3.1.0,<4",
+]
+# The web GUI (`hydrolog gui serve`): the server of the "server" extra with the page
+# (its StaticFiles), and Obserwator for the PMAXTP depth of „Hydrogram zlewni”.
 gui = [
     "starlette>=1.10,<2",
     "uvicorn>=0.54,<1",

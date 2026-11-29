@@ -13,9 +13,9 @@ from hydrolog.gui._sessions import (
     Limits,
     Sessions,
     check_name,
-    relative_paths,
     split_path,
 )
+from hydrolog.server._worker import relative_paths
 
 posix_modes = pytest.mark.skipif(
     sys.platform == "win32", reason="Windows has no POSIX file modes"

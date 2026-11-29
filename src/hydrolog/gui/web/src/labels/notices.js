@@ -33,6 +33,7 @@ export const notices = {
     // Runs of the GUI's server
     superseded: "Nowsze obliczenie tego samego kanału zastąpiło to obliczenie.",
     timeout: { text: "Obliczenie przerwano po {timeout_s} s: trwało za długo.", plain: "Obliczenie przerwano: trwało za długo." },
+    job_cancelled: "Zadanie anulowano na prośbę klienta.",
     // Third-party warnings without a code of their own: the English text follows
     user_warning: "Ostrzeżenie biblioteki: {message}",
     runtime_warning: "Ostrzeżenie obliczeń numerycznych: {message}",

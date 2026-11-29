@@ -142,7 +142,7 @@ def pmaxtp_answer(
     import obserwator
 
     from hydrolog.gui._app import _http_status
-    from hydrolog.gui._worker import handle
+    from hydrolog.server._worker import handle
 
     request = {"command": "precip pmaxtp", "options": options, "root": str(FIXTURES)}
     with mock.patch.object(

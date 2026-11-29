@@ -70,6 +70,7 @@ from starlette.responses import (
 from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
+from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
 import hydrolog
 from hydrolog._attribution import provider_lines, retired_lines
@@ -116,17 +117,17 @@ from hydrolog.gui._public import (
     route_path,
     stats_report,
 )
-from hydrolog.gui._runner import Job, Outcome, Runner
 from hydrolog.gui._sessions import (
     NAME_PATTERN,
     Limits,
     Session,
     Sessions,
     check_name,
-    relative_paths,
     split_path,
 )
-from hydrolog.gui.nogat_logging import AccessLog, ServerLog
+from hydrolog.server._runner import Job, Outcome, Runner
+from hydrolog.server._worker import relative_paths
+from hydrolog.server.nogat_logging import AccessLog, ServerLog
 
 # The page's own types, whatever the host's registry says: on Windows it may map
 # ``.js`` to ``text/plain``, and a browser refuses a module script of that type.
@@ -1182,6 +1183,8 @@ def build_app(
     if log is not None:
         nameless = cast(ServerLog, _NamelessLog(log))
         middleware.insert(0, Middleware(AccessLog, log=nameless, quiet=QUIET))
+    trusted = os.environ.get("FORWARDED_ALLOW_IPS", "127.0.0.1")
+    middleware.insert(0, Middleware(ProxyHeadersMiddleware, trusted_hosts=trusted))
     app = Starlette(
         routes=[
             Route(f"/{TERMS_PAGE}", regulamin, methods=["GET"]),
@@ -1193,6 +1196,7 @@ def build_app(
         lifespan=lifespan,
     )
     app.state.gui = gui
+    app.state.public = gui.public is not None
     return app
 
 

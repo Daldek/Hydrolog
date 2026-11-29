@@ -26,6 +26,12 @@
     },
     "failed": {
       "type": "array"
+    },
+    "results": {
+      "type": [
+        "null",
+        "array"
+      ]
     }
   }
 }

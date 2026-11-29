@@ -21,7 +21,7 @@ import pytest
 pytest.importorskip("starlette")
 
 from hydrolog.gui import create_app
-from hydrolog.gui.nogat_logging import ServerLog
+from hydrolog.server.nogat_logging import ServerLog
 from tests.contract._nogat import validator
 
 FLOOD = (
