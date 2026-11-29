@@ -386,19 +386,18 @@ The web GUI (`hydrolog gui serve`, extra `gui`; [USAGE.md](USAGE.md#8-the-web-gu
 
 ```python
 import contextlib
-from pathlib import Path
 
 from starlette.applications import Starlette
 from starlette.routing import Mount
 
 from hydrolog.gui import create_app
 
-gui = create_app(work_root=Path("/var/lib/hydrolog-gui"))
+gui = create_app()
 
 
 @contextlib.asynccontextmanager
 async def lifespan(app):
-    async with gui.router.lifespan_context(gui):  # the workers and the sessions
+    async with gui.router.lifespan_context(gui):  # the worker processes
         yield
 
 

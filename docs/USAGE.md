@@ -2137,8 +2137,8 @@ list --json` gives for every command:
 
 | Route | Answer |
 |---|---|
-| `GET /api/v1/<group>/<verb>?<option>=<value>&...` | a command whose options are all scalars (19: the six `tc` methods, not `tc watershed`; `uh clark`, `nash`, `scs`, `snyder`; `cn list`, `lookup`, `range`; `precip pmaxtp`, `soil texture`, `config show` and `commands guide`, `list`, `schema`); `true`/`false` or `1`/`0` for a switch, each option once |
-| `POST /api/v1/<group>/<verb>` | every other command (40), its options a JSON object in the body (at most 20 MiB); `?check=true` plans a command that has `--check` |
+| `GET /api/v1/<group>/<verb>?<option>=<value>&...` | a command whose options are all scalars, such as the `tc` methods (not `tc watershed`), `uh scs`, `cn lookup`, `precip pmaxtp`, `soil texture`, `config show` and `commands list`; `true`/`false` or `1`/`0` for a switch, each option once |
+| `POST /api/v1/<group>/<verb>` | every other command, its options a JSON object in the body (at most 20 MiB); `?check=true` plans a command that has `--check` |
 | `GET /api/v1/server` | `nogat-server/1`: the tool, its version, `api` `{"1": "/api/v1"}`, its capabilities (the served groups and `jobs`) and PMAXTP's lines |
 | `GET /api/v1/openapi.json` | OpenAPI 3.1 of every route, from the catalog |
 | `POST /api/v1/jobs` | a job of a long command, below |
