@@ -514,12 +514,6 @@ export const formTexts = {
   stationDates: "{dates} z kolumny {column} pliku {file}",
   stationFile: "z pliku {file}",
   stationMissing: "pominięto {rows} bez wartości",
-  noFile: "— wybierz plik —",
-  uploading: "Wysyłanie {name}…",
-  uploaded: "Wczytano {name}",
-  uploadFailed: "Nie udało się wczytać pliku: {message}",
-  tooLarge: "za duży ({size}, najwięcej {limit})",
-  outPrefix: "out/",
   effects: {
     offline: "bez sieci",
     network: "korzysta z sieci",

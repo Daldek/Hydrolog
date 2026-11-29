@@ -182,15 +182,12 @@ select.sel-sm { height: var(--control-sm); font-size: var(--text-sm); padding: 0
   text-align: right; font-variant-numeric: tabular-nums;
 }
 .ibox input[readonly] { background: var(--surface-2); }
-.ibox .unit, .ibox .prefix {
+.ibox .unit {
   flex: none; min-width: 34px; max-width: 96px; padding: 0 6px; height: 100%;
   display: inline-flex; align-items: center; justify-content: center;
-  background: var(--surface-2);
+  background: var(--surface-2); border-left: 1px solid var(--line);
   color: var(--text-3); font-size: var(--text-xs); white-space: nowrap;
 }
-.ibox .unit { border-left: 1px solid var(--line); }
-.ibox .prefix { border-right: 1px solid var(--line); font-family: var(--font-mono); }
-.ibox.file-out input { text-align: left; font-family: var(--font-mono); }
 .aux { grid-column: 2; justify-self: end; font-size: var(--text-xs); color: var(--text-3); font-variant-numeric: tabular-nums; }
 .chg {
   grid-column: 1 / -1;
@@ -740,9 +737,6 @@ pre.code {
 pre.code.json { max-height: 70vh; overflow: auto; white-space: pre; overflow-wrap: normal; }
 pre.code .k { color: color-mix(in srgb, var(--info) 55%, var(--code-text)); }
 pre.code .fold { color: color-mix(in srgb, var(--code-text) 55%, var(--code-bg)); font-style: italic; }
-.file-list { display: grid; gap: var(--space-2); margin: 0 0 var(--space-3); padding: 0; list-style: none; }
-.file-list li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-.file-list .btn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 
 /* Data tables */
 .table-wrap { overflow: auto; max-width: 100%; border: 1px solid var(--line); border-radius: var(--radius-md); margin: 0 0 var(--space-2); }
