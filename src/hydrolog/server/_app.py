@@ -38,8 +38,9 @@ client's address is the connection's, or the right-most address of
 ``X-Forwarded-Proto``. Links and ``Location`` are relative.
 
 A :class:`Page` (``hydrolog gui serve``) adds a GUI: its routes after the API's, its
-middleware, its address and regulamin in ``nogat-server/1`` and a callback of each
-computation answered (its daily totals).
+middleware, its address and regulamin in ``nogat-server/1``, the quiet paths of the
+access log and a callback of each computation answered with the command's name (its
+daily totals).
 """
 
 from __future__ import annotations
@@ -147,27 +148,34 @@ class Page:
     middleware : sequence of Middleware
         Its middleware, inside the trusted proxies' and the access log.
     gui : str
-        Its address, ``gui`` of ``nogat-server/1``.
+        Its address relative to ``/api/v1/server`` (``../../``, the app's root),
+        ``gui`` of ``nogat-server/1``.
     terms : Mapping of str to str, optional
-        ``{url, version}`` of its regulamin, ``terms`` of ``nogat-server/1``.
+        ``{url, version}`` of its regulamin, ``terms`` of ``nogat-server/1``, the
+        address relative to ``/api/v1/server`` too.
     computed : callable, optional
-        Called once per computation answered ``ok`` (not a plan): a daily total.
+        Called with the command's name once per computation answered ``ok`` (not a
+        plan): a daily total.
     lifespan : callable, optional
         ``() -> async context manager`` entered with the server's lifespan.
     public : bool
         The GUI is public (``[nogat.operator]``); the start record says so.
     state : object, optional
         The GUI's own state, ``app.state.gui``.
+    quiet : str, optional
+        A regular expression of the paths whose answers below 400 the access log
+        leaves out (Nogat DEV-12.5): its static content.
     """
 
     routes: Sequence[BaseRoute]
     middleware: Sequence[Middleware] = ()
-    gui: str = "./"
+    gui: str = "../../"
     terms: Mapping[str, str] | None = None
-    computed: Callable[[], None] | None = None
+    computed: Callable[[str], None] | None = None
     lifespan: Callable[[], AbstractAsyncContextManager[None]] | None = None
     public: bool = False
     state: Any = None
+    quiet: str | None = None
 
 
 @dataclass
@@ -481,7 +489,7 @@ class _Server:
                 return Response(status_code=400)
             ok = not outcome.error and outcome.document.get("status") == "ok"
             if ok and not outcome.document.get("check"):
-                self.computed()
+                self.computed(command.name)
             control = f"public, max-age={MAX_AGE_S}" if cacheable and ok else _NO_STORE
             return _outcome_response(
                 outcome, request, location=location, cache_control=control
@@ -506,7 +514,7 @@ class _Server:
         outcome, age = await cache.get(cache_key(command.name, normalized), run)
         ok = not outcome.error and outcome.document.get("status") == "ok"
         if ok:
-            self.computed()
+            self.computed(command.name)
             control = f"public, max-age={cache.remaining_s(age)}"
             extra = {"Age": str(int(age))}
         else:
@@ -515,10 +523,11 @@ class _Server:
             outcome, request, location="query", cache_control=control, extra=extra
         )
 
-    def computed(self) -> None:
+    def computed(self, command: str) -> None:
+        """Tell the page of a computation of ``command`` answered ``ok``."""
         page = self.state.page
         if page is not None and page.computed is not None:
-            page.computed()
+            page.computed(command)
 
     def not_served_endpoint(
         self, command: Command
@@ -618,7 +627,7 @@ class _Server:
             jobs.finished(job, outcome)
             ok = not outcome.error and outcome.document.get("status") == "ok"
             if ok:
-                self.computed()
+                self.computed(command.name)
 
         future.add_done_callback(ended)
 
@@ -848,7 +857,8 @@ def build_app(
 
     middleware: list[Middleware] = [*(page.middleware if page is not None else ())]
     if log is not None:
-        middleware.insert(0, Middleware(AccessLog, log=log))
+        quiet = None if page is None else page.quiet
+        middleware.insert(0, Middleware(AccessLog, log=log, quiet=quiet))
     middleware.insert(
         0, Middleware(ProxyHeadersMiddleware, trusted_hosts=_trusted(trusted_proxies))
     )

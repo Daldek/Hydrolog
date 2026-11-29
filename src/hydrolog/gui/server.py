@@ -68,7 +68,7 @@ def serve(
     from hydrolog.server import serve as serve_server
 
     def make_app(log: ServerLog, state_dir: Path) -> Starlette:
-        return create_app(log=log)
+        return create_app(log=log, state_dir=state_dir)
 
     return serve_server(
         host=host,

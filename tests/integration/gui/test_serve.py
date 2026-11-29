@@ -1,6 +1,6 @@
-"""The standalone server (plan D3, D8): it answers, stops on a signal with exit 0,
-keeps Nogat's logs (DEV-12.4 to DEV-12.9), and refuses a port in use, an unknown host
-and a missing extra."""
+"""The standalone server (plan D3, D8; ADR-0075): ``hydrolog server`` with the page,
+it answers, stops on a signal with exit 0, keeps Nogat's logs (DEV-12.4 to DEV-12.9),
+and refuses a port in use, an unknown host and a missing extra."""
 
 import contextlib
 import json
@@ -125,19 +125,21 @@ def test_the_server_answers_and_a_signal_stops_it_with_exit_0(
     server = Started([sys.executable, "-c", SERVE], tmp_path, state_dir)
     process, url = server.process, server.url
     try:
-        status, headers, body = get(url + "api/session")
+        status, headers, body = get(url + "api/v1/server")
+        page, _, _ = get(url)
     finally:
         out = server.stop(stop)
 
-    assert status == 200
-    assert json.loads(body)["schema"] == "hydrolog-gui-session/1"
+    assert (status, page) == (200, 200)
+    (service,) = json.loads(body)["services"]
+    assert (service["tool"], service["gui"]) == ("hydrolog", "../../")
     assert headers["Content-Security-Policy"].startswith("default-src 'self';")
     assert process.returncode == 0
     times = json.loads(out)
     assert times["url"] == url
     assert TIMESTAMP.match(times["started_at"])
     assert TIMESTAMP.match(times["stopped_at"])
-    assert list(tmp_path.iterdir()) == []  # the work root went with the server
+    assert list(tmp_path.iterdir()) == []  # the server's directory went with it
 
 
 @posix_signals
@@ -152,13 +154,14 @@ def test_hydrolog_gui_serve_logs_to_files_and_prints_only_its_lifecycle(
     server = Started([*argv, "--port", str(port), "--json"], tmp_path, state_dir)
     process, url = server.process, server.url
     try:
-        status, headers, _ = get(url + "api/session?email=jan@example.pl&x=1")
+        status, headers, _ = get(url + "api/terms?email=jan@example.pl&x=1")
         static, _, _ = get(url + "css/app.css")
+        listed, _, _ = get(url + "api/v1/commands/list")
     finally:
         out = server.stop(signal.SIGTERM)
 
     assert url == f"http://127.0.0.1:{port}/"
-    assert (status, static) == (200, 200)
+    assert (status, static, listed) == (200, 200, 200)
     assert "x-request-id" not in {name.lower() for name in headers}
     assert process.returncode == 0
     envelope = json.loads(out)
@@ -171,12 +174,12 @@ def test_hydrolog_gui_serve_logs_to_files_and_prints_only_its_lifecycle(
     ]
     assert printed[0]["settings"] == {"url": url, "public": False}
     assert log_records(state_dir, "lifecycle") == printed
-    [access] = log_records(state_dir, "access")  # the page's file is not logged
+    [access] = log_records(state_dir, "access")  # no page's file, no catalog read
     for record in [*printed, access]:
         RECORD.validate(record)
     assert (access["method"], access["path"], access["status"]) == (
         "GET",
-        "/api/session?email=&x=1",
+        "/api/terms?email=&x=1",
         200,
     )
     assert access["agent"] == "script"
@@ -198,7 +201,7 @@ def test_warnings_before_the_log_starts_go_to_the_app_log_not_to_stderr(
 
     server = Started(argv, tmp_path, state_dir, NOGAT_CONFIG=str(config))
     try:  # an answer: uvicorn serves and stops on the signal
-        status, _, _ = get(f"http://127.0.0.1:{port}/api/session")
+        status, _, _ = get(f"http://127.0.0.1:{port}/api/terms")
     finally:
         out = server.stop(signal.SIGTERM)
 

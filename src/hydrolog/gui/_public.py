@@ -5,14 +5,16 @@ the app then wraps every request in :class:`PublicGuard`:
 
 * **Request limit** (DEV-15.9): :class:`RateLimiter` counts the requests of each
   client address, ``request_limit`` in ``request_window`` seconds (300 in 60 by
-  default). Static files are not counted, nor the catalog documents
-  (``api/commands…``, ``api/schemas/…``), which are as static as the files: the same
-  for everyone while the server runs, and about fifty of them per page load. Over the
-  limit a request gets ``429`` with ``Retry-After``: an API route the
-  ``hydrolog-error/1`` of ``rate_limited``, a page „Zbyt wiele żądań. Spróbuj ponownie
-  za <n> s.”. An address stays in memory for its window only and is never written.
+  default). Static files are not counted (the page's files, its ``schemas/…``), nor
+  the reads of the catalog (:data:`CATALOG_READS`: ``api/v1/commands/list``,
+  ``api/v1/commands/schema``, ``api/v1/view/…``, ``api/v1/server``,
+  ``api/v1/openapi.json``), which are as static as the files: the same for everyone
+  while the server runs, and many of them per page load. Over the limit a request
+  gets ``429`` with ``Retry-After``: an API route the problem document of
+  ``rate_limited``, a page „Zbyt wiele żądań. Spróbuj ponownie za <n> s.”. An address
+  stays in memory for its window only and is never written.
 * **Access log**: not this module's. ``hydrolog gui serve`` writes it in every run,
-  public or not, with :class:`hydrolog.gui.nogat_logging.AccessLog` outside this
+  public or not, with :class:`hydrolog.server.nogat_logging.AccessLog` outside this
   guard (Nogat DEV-12.4 to DEV-12.9).
 * **Daily totals** (DEV-15.11): :class:`DailyStats` keeps the day's distinct visitors
   as HMAC-SHA-256 of the address and the ``User-Agent`` under a 32-byte salt drawn at
@@ -59,9 +61,11 @@ from hydrolog._settings import (
     operator_table,
     resolve_setting,
 )
+from hydrolog.catalog.spec import API_BASE
 from hydrolog.gui._terms import Terms, TermsError, load_terms
 
 __all__ = [
+    "CATALOG_READS",
     "STATS_FILE",
     "STATS_KEYS",
     "DailyStats",
@@ -90,11 +94,18 @@ STATS_KEYS: Final[tuple[str, ...]] = (
 """The totals of a day, in the order of DEV-15.11."""
 FLUSH_S: Final = 300.0
 """How often the day's line is rewritten while it changes [s] (DEV-15.11: <= 600)."""
+CATALOG_READS: Final = (
+    rf"^{API_BASE}/(commands/(list|schema)|server|openapi\.json)$|^{API_BASE}/view/"
+)
+"""The reads of the catalog, a regular expression of the path below the app's prefix:
+the command list and documents, the page's views, ``nogat-server/1`` and OpenAPI."""
 
 _LOG = logging.getLogger(__name__)
-_CATALOG = ("/api/commands", "/api/schemas/")
+_CATALOG = re.compile(CATALOG_READS)
 _READS = frozenset({"GET", "HEAD"})
 _DAY = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
+_TERMS_VERSION = re.compile(rb"<p>Wersja ([0-9]+\.[0-9]+),")
+"""The regulamin's version, the first paragraph of the kit's template."""
 
 
 @dataclass(frozen=True)
@@ -108,6 +119,8 @@ class Public:
     terms : bytes or None
         The filled ``regulamin.html``; ``None`` when it cannot be filled (the GUI then
         serves no page and no link, DEV-15.7).
+    terms_version : str or None
+        The regulamin's version (``1.1``, its „Wersja 1.1”), ``None`` without a page.
     request_limit : int
         Requests of one address in a window.
     request_window_s : int
@@ -116,12 +129,13 @@ class Public:
 
     operator_email: str | None
     terms: bytes | None
+    terms_version: str | None
     request_limit: int
     request_window_s: int
 
 
 def route_path(scope: Scope) -> str:
-    """Return the path below the app's prefix (``/api/run/...``, ``/index.html``)."""
+    """Return the path below the app's prefix (``/api/v1/server``, ``/index.html``)."""
     path = str(scope["path"])
     root = str(scope.get("root_path", ""))
     return path[len(root) :] if root and path.startswith(root) else path
@@ -130,12 +144,12 @@ def route_path(scope: Scope) -> str:
 def is_counted(method: str, route: str) -> bool:
     """Tell whether the request limit counts a request (DEV-15.9).
 
-    Every request but static files and the catalog documents: a path under ``/api/``
-    other than a read of ``/api/commands…`` or ``/api/schemas/…``, and a page, a path
-    that ends with ``/`` or ``.html`` or whose last name has no extension.
+    Every request but static files and the reads of the catalog: a path under
+    ``/api/`` other than a read of :data:`CATALOG_READS`, and a page, a path that ends
+    with ``/`` or ``.html`` or whose last name has no extension.
     """
     if route.startswith("/api/"):
-        return not (method in _READS and route.startswith(_CATALOG))
+        return not (method in _READS and _CATALOG.search(route))
     name = route.rsplit("/", 1)[-1]
     return "." not in name or name.endswith(".html")
 
@@ -473,7 +487,7 @@ class Upkeep:
 class PublicGuard:
     """The request limit and the visitors of a public GUI.
 
-    The access log is not its own: :class:`hydrolog.gui.nogat_logging.AccessLog`,
+    The access log is not its own: :class:`hydrolog.server.nogat_logging.AccessLog`,
     outside it, records its answers too (Nogat DEV-12.8).
 
     Parameters
@@ -483,7 +497,8 @@ class PublicGuard:
     upkeep : Upkeep
         The limit and the totals.
     refusal : callable
-        Makes the ``429`` of an API route from the seconds to wait.
+        Makes the ``429`` of an API route from the request's scope and the seconds to
+        wait.
     secure : callable
         Adds the app's security headers to a response this guard answers itself.
     """
@@ -493,7 +508,7 @@ class PublicGuard:
         app: ASGIApp,
         *,
         upkeep: Upkeep,
-        refusal: Callable[[int], Response],
+        refusal: Callable[[Scope, int], Response],
         secure: Callable[[MutableHeaders, Scope], None],
     ) -> None:
         self.app = app
@@ -532,9 +547,11 @@ class PublicGuard:
     async def _refuse(
         self, scope: Scope, receive: Receive, send: Send, route: str, wait: int
     ) -> None:
-        """Answer ``429``: the error document of an API route, else the Polish page."""
+        """Answer ``429``: an API route's problem document, else the Polish page."""
         response = (
-            self._refusal(wait) if route.startswith("/api/") else _retry_page(wait)
+            self._refusal(scope, wait)
+            if route.startswith("/api/")
+            else _retry_page(wait)
         )
         response.headers["retry-after"] = str(wait)
         self._secure(response.headers, scope)
@@ -554,9 +571,9 @@ def load_public(file_data: Mapping[str, Any] | None) -> Public | None:
     -------
     Public or None
         ``None`` without ``[nogat.operator]``; else the operator's address, the filled
-        regulamin (``None``, with a warning in the log, when a field is missing) and the
-        request limit (``request_limit``, ``request_window``: environment,
-        ``[hydrolog]``, ``[nogat]``, default 300 in 60 s).
+        regulamin and its version (``None``, with a warning in the log, when a field is
+        missing) and the request limit (``request_limit``, ``request_window``:
+        environment, ``[hydrolog]``, ``[nogat]``, default 300 in 60 s).
     """
     data = load_file(config_path()) if file_data is None else file_data
     operator = operator_table(file_data=data)
@@ -569,12 +586,17 @@ def load_public(file_data: Mapping[str, Any] | None) -> Public | None:
     except TermsError as exc:
         _LOG.warning("No regulamin: %s ([nogat.operator], [nogat] gui.hydrolog)", exc)
         terms = None
+    page = None if terms is None else terms.page
+    version = None if page is None else _TERMS_VERSION.search(page)
+    if page is not None and version is None:
+        _LOG.warning("The regulamin names no version: nogat-server/1 leaves it out")
     email = operator.get("email")
     return Public(
         operator_email=email.strip()
         if isinstance(email, str) and email.strip()
         else None,
-        terms=None if terms is None else terms.page,
+        terms=page,
+        terms_version=None if version is None else version.group(1).decode("ascii"),
         request_limit=int(resolve_setting("request_limit", file_data=data).value),
         request_window_s=int(resolve_setting("request_window", file_data=data).value),
     )
