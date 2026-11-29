@@ -18,6 +18,8 @@ from hydrolog.catalog.groups._series import (
     DATED_OPTIONS,
     DATES,
     HALF_YEAR_FILE,
+    HALF_YEAR_ONE_OF,
+    HALF_YEARS,
     INPUT_FILE,
     PERIOD_OPTIONS,
     SERIES_DOCUMENT,
@@ -86,12 +88,12 @@ _HALF_YEAR_PARAMETER = Option(
     name="parameter",
     type="choice",
     description_pl=(
-        "Zmienna pliku `half_year_file`: wskazuje jego kolumny; szeregu dobowego ani "
-        "wartości nie zmienia."
+        "Zmienna półroczy (`half_year_file` albo `half_years`): wskazuje ich kolumny; "
+        "szeregu dobowego ani wartości nie zmienia."
     ),
     description=(
-        "The variable of `half_year_file`: it picks its columns; it does not change a "
-        "daily series or values."
+        "The variable of the half-years (`half_year_file` or `half_years`): it picks "
+        "their columns; it does not change a daily series or values."
     ),
     choices=("Q", "H"),
     meanings={
@@ -105,7 +107,7 @@ _HALF_YEAR_PARAMETER = Option(
     default="Q",
 )
 # The annual extremes of a frequency command: values, a daily series or the half-years.
-_ANNUAL_ONE_OF = (("values",), ("input_file", "value_column"), ("half_year_file",))
+_ANNUAL_ONE_OF = (("values",), ("input_file", "value_column"), *HALF_YEAR_ONE_OF)
 
 # Series whose values are not dated: annual maxima or a series ordered in time.
 _UNDATED_ONE_OF = (("values",), ("input_file", "value_column"))
@@ -244,16 +246,17 @@ COMMANDS: tuple[Command, ...] = (
         options=(
             *DATED_OPTIONS,
             HALF_YEAR_FILE,
+            HALF_YEARS,
             Option(
                 name="parameter",
                 type="choice",
                 description_pl=(
                     "Zmienna szeregu: nazywa wartości (`labels`) i wskazuje kolumny "
-                    "`half_year_file`."
+                    "`half_year_file` albo `half_years`."
                 ),
                 description=(
                     "The variable of the series: it names the values (`labels`) and "
-                    "picks the columns of `half_year_file`."
+                    "picks the columns of `half_year_file` or `half_years`."
                 ),
                 choices=("Q", "H", "T"),
                 meanings={
@@ -271,7 +274,7 @@ COMMANDS: tuple[Command, ...] = (
             *PERIOD_OPTIONS,
             ATTRIBUTION,
         ),
-        one_of=(*DATED_ONE_OF, ("half_year_file",)),
+        one_of=(*DATED_ONE_OF, *HALF_YEAR_ONE_OF),
         examples=(
             {
                 "input_file": _OBSERWATOR_EXPORT,
@@ -830,13 +833,17 @@ COMMANDS: tuple[Command, ...] = (
         options=(
             *DATED_OPTIONS,
             HALF_YEAR_FILE,
+            HALF_YEARS,
             Option(
                 name="parameter",
                 type="choice",
-                description_pl=("Zmienna szeregu; wskazuje kolumny `half_year_file`."),
+                description_pl=(
+                    "Zmienna szeregu; wskazuje kolumny `half_year_file` albo "
+                    "`half_years`."
+                ),
                 description=(
                     "The variable of the series; it picks the columns of "
-                    "`half_year_file`."
+                    "`half_year_file` or `half_years`."
                 ),
                 choices=("Q", "H", "T"),
                 meanings={
@@ -870,7 +877,7 @@ COMMANDS: tuple[Command, ...] = (
             *PERIOD_OPTIONS,
             ATTRIBUTION,
         ),
-        one_of=(*DATED_ONE_OF, ("half_year_file",)),
+        one_of=(*DATED_ONE_OF, *HALF_YEAR_ONE_OF),
         examples=(
             {
                 "input_file": _STATION_DAILY,
@@ -1332,6 +1339,7 @@ COMMANDS: tuple[Command, ...] = (
             VALUE_COLUMN,
             _ANNUAL_DATE_COLUMN,
             HALF_YEAR_FILE,
+            HALF_YEARS,
             _HALF_YEAR_PARAMETER,
             Option(
                 name="distribution",
@@ -1480,13 +1488,14 @@ COMMANDS: tuple[Command, ...] = (
         options=(
             *DATED_OPTIONS,
             HALF_YEAR_FILE,
+            HALF_YEARS,
             _HALF_YEAR_PARAMETER,
             _RETURN_PERIODS,
             *PERIOD_OPTIONS,
             _CONFIDENCE_LEVEL,
             ATTRIBUTION,
         ),
-        one_of=(*DATED_ONE_OF, ("half_year_file",)),
+        one_of=(*DATED_ONE_OF, *HALF_YEAR_ONE_OF),
         examples=(
             {
                 "input_file": _DAILY_FLOWS_15Y,
@@ -1986,6 +1995,7 @@ COMMANDS: tuple[Command, ...] = (
                 ),
             ),
             HALF_YEAR_FILE,
+            HALF_YEARS,
             _HALF_YEAR_PARAMETER,
             Option(
                 name="split_year",

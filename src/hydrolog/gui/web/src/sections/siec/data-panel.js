@@ -4,9 +4,9 @@
 // hand-off added to it („Dodaj zlewnię z Hydrografa”), or saved as a network or a draft;
 // its name and description, then its time step and its rainfall, Hydrogram zlewni's step 2
 // bound to the network (plan 2026-11-10-network-wizard, D4: „Brak”, PMAXTP, a design
-// hyetograph or a series at the network's step); the session files it reads), 2 its nodes
-// (a list that chooses a node, with each node's peak after „Oblicz sieć”, and „Dodaj
-// węzeł”) and 3 the chosen node: where it came from when it came in a hand-off (plan
+// hyetograph or a series at the network's step); the files it reads, read in the browser),
+// 2 its nodes (a list that chooses a node, with each node's peak after „Oblicz sieć”, and
+// „Dodaj węzeł”) and 3 the chosen node: where it came from when it came in a hand-off (plan
 // 2026-11-10-network-wizard, D9: its own origin in Hydrograf's words of its element, else
 // the hand-off's record, the network's origin), its id, description and downstream link,
 // and its settings; a subcatchment made from rainfall has its data in its own panel beside
@@ -14,7 +14,6 @@
 // network, what to load, and the guide's worked example. A field that commits (`change`)
 // closes its step of the history.
 
-import { FileField } from "../../controls/file-field.js";
 import { num, plural } from "../../format.js";
 import { nodeOriginCard } from "../../handoff/mapping.js";
 import { HandoffAdd, HandoffImport, HandoffOrigin, OriginCard } from "../../handoff/handoff-panel.js";
@@ -29,7 +28,7 @@ import { RainStep, rainWords } from "../hydrogram/rain-step.js";
 import { Row } from "../hydrogram/rows.js";
 import { checkedValues, hasOwnRainfall, rainRequirements } from "../hydrogram/state.js";
 import { descriptionProblem, KINDS, networkLayout } from "./node-model.js";
-import { controlId, DescriptionField, FieldSlot, NodeForm } from "./node-form.js";
+import { BrowserFile, controlId, DescriptionField, FieldSlot, NodeForm } from "./node-form.js";
 
 /** The prefix of the ids of step 1's controls. */
 const NETWORK_PREFIX = "siec-net";
@@ -144,7 +143,7 @@ function NewButton({ onNew }) {
  * @param {object} props see DataPanel
  * @returns {object} the step
  */
-function NetworkStep({ state, forms, problems, summary, needed, note, actions, pmaxtp, onNetwork, onRun, onLoad, onCompanions, onSave, onNew, canSave, complete }) {
+function NetworkStep({ state, forms, problems, summary, files, note, actions, pmaxtp, onNetwork, onRun, onLoad, onCompanions, onSave, onNew, canSave, complete }) {
   const fileInput = useRef(null);
   const companions = useRef(null);
   const layout = networkLayout(forms);
@@ -155,9 +154,9 @@ function NetworkStep({ state, forms, problems, summary, needed, note, actions, p
   const values = checkedValues(network);
   const valuesField = forms.rain.options.fields.find((field) => field.name === "values") || null;
   const name = (state.source && state.source.name) || "";
-  const inflows = forms.run.get("inflows_file");
-  const timeColumn = forms.run.get("time_column");
-  const needsInflows = needed.inflows.length > 0;
+  const { ratings, inflows } = files.use;
+  const needsInflows = inflows.nodes.length > 0;
+  const showInflows = needsInflows || Boolean(state.inflowsFile);
   return html`
     <div class="handoff network-file" data-network-file=${name}>
       <svg class="file-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h7l3 3v11H5z" /><path d="M12 3v3h3" /></svg>
@@ -228,43 +227,46 @@ function NetworkStep({ state, forms, problems, summary, needed, note, actions, p
       valuesField=${valuesField}
     />
     <h4 class="sub-title">${texts.files.title}</h4>
-    ${inflows && (needsInflows || state.inflowsFile)
+    ${showInflows
       ? html`
           <div class="slot" data-key="inflows_file">
-            <${FileField}
-              field=${inflows}
+            <${BrowserFile}
               id=${controlId(prefix, "inflows_file")}
+              label=${texts.files.inflows}
+              name="inflows_file"
+              hint=${texts.files.inflowsHint}
               value=${state.inflowsFile}
-              error=${needsInflows && !state.inflowsFile ? texts.files.inflowsMissing : undefined}
+              names=${files.names}
+              problem=${needsInflows ? inflows.problem : null}
               required=${needsInflows}
               onInput=${(value) => onRun({ inflowsFile: value })}
+              onRead=${files.onRead}
             />
           </div>
-          ${timeColumn
-            ? html`<div class="slot" data-key="time_column">
-                <${FieldSlot}
-                  slot=${{ key: "time_column", field: timeColumn }}
-                  values=${{ time_column: state.timeColumn }}
-                  problems=${{}}
-                  prefix=${prefix}
-                  onValue=${(_, value) => onRun({ timeColumn: value })}
-                />
-              </div>`
-            : null}
-          ${needsInflows ? html`<p class="note">${t(texts.files.inflowsFor, { nodes: needed.inflows.join(", ") })}</p>` : null}
+          <div class="slot" data-key="time_column">
+            <${FieldSlot}
+              slot=${{ key: "time_column", field: forms.timeColumn }}
+              values=${{ time_column: state.timeColumn }}
+              problems=${{}}
+              prefix=${prefix}
+              onValue=${(_, value) => onRun({ timeColumn: value })}
+            />
+          </div>
+          ${needsInflows ? html`<p class="note">${t(texts.files.inflowsFor, { nodes: inflows.nodes.join(", ") })}</p>` : null}
         `
       : null}
-    ${needed.ratings.length
+    ${ratings.length
       ? html`<ul class="file-status" data-files="ratings">
-          ${needed.ratings.map(
-            (item) => html`<li data-rating=${item.name} class=${item.present ? "ok" : "missing"}>
+          ${ratings.map((item) => {
+            const look = !item.file ? "missing" : item.reason ? "bad" : "ok";
+            return html`<li data-rating=${item.name} class=${look}>
               <code>${item.node}</code> ${texts.files.rating} <code>${item.name}</code>:
-              <span class=${item.present ? "ok-mark" : "bad-mark"}>${item.present ? texts.files.present : texts.files.absent}</span>
-            </li>`,
-          )}
+              <span class=${look === "ok" ? "ok-mark" : "bad-mark"}>${look === "missing" ? texts.files.absent : item.reason || texts.files.present}</span>
+            </li>`;
+          })}
         </ul>`
       : null}
-    ${!needed.ratings.length && !(inflows && (needsInflows || state.inflowsFile)) ? html`<p class="note">${texts.files.none}</p>` : null}
+    <p class="note">${ratings.length || showInflows ? texts.files.browser : texts.files.none}</p>
   `;
 }
 
@@ -344,7 +346,9 @@ function NodeList({ skeleton, words, values, wrong, selected, onSelect, onAdd })
  * @param {object} props the section's state and handlers: `state`, `forms`, `words`,
  *   `values` (each node's result), `origins` (where each node's inputs came from:
  *   handoff/mapping.js siecOrigins), `problems` (by node, and `network`), `summary`,
- *   `needed` (the session files), `note` (of the last load), `pmaxtp` (the depth of the
+ *   `files` (the files read in the browser: their `names`, what the network takes from
+ *   them as `use`, files.js fileUse, and `onRead`, which reads one more and gives the name
+ *   it is kept by), `note` (of the last load), `pmaxtp` (the depth of the
  *   network's PMAXTP, whether it is being fetched and how to fetch it again: usePmaxtp),
  *   `canSave` (whether there is a node to save), `complete` (whether it is a network or a
  *   draft), `offer` (a junction offered in „Odpływa do”), `actions` (the section's edits
@@ -354,7 +358,7 @@ function NodeList({ skeleton, words, values, wrong, selected, onSelect, onAdd })
  * @returns {object} the panel's body
  */
 export function DataPanel(props) {
-  const { state, forms, words, values, origins, problems, onSelect, onNode, onCommit, onPanel, actions, offer, onIdDone } = props;
+  const { state, forms, words, values, origins, problems, files, onSelect, onNode, onCommit, onPanel, actions, offer, onIdDone } = props;
   const node = state.skeleton.find((item) => item.id === state.selected) || null;
   const to = node ? (state.skeleton.find((item) => item.from && item.from.includes(node.id)) || {}).id || null : null;
   const wrong = new Set(Object.keys(problems.nodes).filter((id) => Object.keys(problems.nodes[id]).length));
@@ -399,7 +403,7 @@ export function DataPanel(props) {
               values=${state.nodes[node.id] || {}}
               problems=${problems.nodes[node.id] || {}}
               onPanel=${onPanel}
-              inflowsFile=${state.inflowsFile}
+              files=${files}
               offer=${offer && offer.from === node.id ? offer : null}
               actions=${actions}
               onIdDone=${onIdDone}

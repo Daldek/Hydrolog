@@ -1,32 +1,41 @@
 """„Wszystkie polecenia” (plan D5, D7, D11, D14, D16, D17, slice S2) in Chromium.
 
-Against the real server of ``gui_server`` (its catalog, workers and session files):
-a first visit chooses no command and sends no run, a hint says what to do and links the
-guide's worked example; the list offers every command the server does (the catalog
-less ``gui serve``, ``config show``, ``commands guide`` and ``commands batch``), by
-group under Polish titles, with the catalog's Polish summaries; its search folds case
-and diacritics, and a command is chosen in the list or by the hash. A form opens
-empty. The forms of ``uh nash`` and ``scs effective`` check the catalog's bounds and
-the members of the chosen ``one_of`` group before a run, send only that group, and
-show the meanings of the allowed values; a library error without an option stands
-above the form under the server's Polish title. Files uploaded through a path option
-feed a run whose output downloads; a result exports CSV, JSON, a PNG twice the chart's
-size and its call (CLI, Python, MCP); the inputs, not the results, survive a reload
-until „Wyczyść”, which returns to the first visit (no command, the bare hash, the
+Against the real server of ``gui_server`` (its catalog and workers, the routes
+``api/v1/<group>/<verb>`` of ``hydrolog server``): a first visit chooses no command and
+sends no run, a hint says what to do and links the guide's worked example; the list
+offers every command the server serves less those the GUI leaves out (``config show``,
+``commands guide``, ``commands batch`` and the group ``view``), by group under Polish
+titles, with the catalog's Polish summaries; its search folds case and diacritics, and a
+command is chosen in the list or by the hash. A form opens empty. The forms of ``uh
+nash`` and ``scs effective`` check the catalog's bounds and the members of the chosen
+``one_of`` group before a run and send only that group (``uh nash`` in the query of a
+``GET``, ``scs effective`` as the JSON of a ``POST``), and show the meanings of the
+allowed values; the line shown is the CLI's line of the options sent; a library error of
+a relation, a problem document of the server, stands on the field it names in Polish.
+No form offers an option naming a file, nor ``force`` and ``check`` of the files a
+command writes: a series read from a CSV file in the browser feeds ``route lag`` as
+Hydrolog reading the file does, and the guide's station file read for ``stats regime``
+(„Z pliku CSV…” of its values) fills the values and the dates and gives the result of
+``hydrolog stats regime`` on the file. A result exports CSV, JSON, a PNG twice the
+chart's size and its call (CLI, Python, MCP); the inputs, not the results, survive a
+reload until „Wyczyść”, which returns to the first visit (no command, the bare hash, the
 hint); a phone in the dark theme runs a command through the sheets without scrolling
 sideways.
 """
 
-import hashlib
+import contextlib
+import csv
+import io
 import json
 import math
 import re
 import struct
+import urllib.parse
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from playwright.sync_api import Locator, Page, Response, expect
+from playwright.sync_api import Locator, Page, Request, Response, expect
 
 from hydrolog.catalog import (
     command_schema,
@@ -34,15 +43,46 @@ from hydrolog.catalog import (
     get_command,
     list_commands,
     parse_command,
+    run_command,
 )
+from hydrolog.cli.main import main
+from hydrolog.server._problems import from_document
+from hydrolog.server._routes import query_options, served_commands
 from tests.e2e.conftest import NASH_TYPED, Tab, type_nash
-from tests.e2e.test_session import page_session
 
 NASH = "uh nash"
 """The command of the guide's worked example (instrukcja/#przyklad-polecenia)."""
-EXCLUDED = frozenset({"gui serve", "config show", "commands guide", "commands batch"})
-"""Commands the server does not offer (plan D5)."""
-FLOOD_INFLOW = Path(__file__).resolve().parents[1] / "fixtures" / "flood_inflow.csv"
+LEFT_OUT = frozenset(
+    {
+        "gui serve",
+        "soil hsg",
+        "soil hsg-stats",
+        "config show",
+        "commands guide",
+        "commands batch",
+        "view attribution",
+    }
+)
+"""The catalog's commands the list leaves out: those the server does not serve (no
+``rest``: ``gui serve``, and ``soil hsg`` and ``soil hsg-stats``, whose rasters have no
+inline form), those the GUI does not offer (plan D5: ``config show``, ``commands
+guide``, ``commands batch``) and the views it reads for itself (the group ``view``)."""
+RUN = re.compile(r"/api/v1/(?!commands/|view/)[a-z]+/[a-z-]+$")
+"""The path of a run: a command's route, not the page's reads of the catalog
+(``commands list``, ``commands schema``) or of the providers' lines (``view``)."""
+FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
+FLOOD_INFLOW = FIXTURES / "flood_inflow.csv"
+STATION = (
+    Path(__file__).resolve().parents[2]
+    / "src"
+    / "hydrolog"
+    / "gui"
+    / "web"
+    / "instrukcja"
+    / "przyklady"
+    / "stacja.csv"
+)
+"""The guide's station file (Obserwator's export of daily H, Q and T, five years)."""
 POL = 'section[data-section="polecenia"]'
 """The section: other sections use the same classes (lists, forms, panels)."""
 HEAD = f"{POL} .cmd-form .cmd-head code"
@@ -73,9 +113,32 @@ def entry(command: str) -> dict[str, Any]:
 
 
 def offered(tab: Tab) -> list[str]:
-    """Return the names of the commands the server offers (``GET api/commands``)."""
-    document = tab.page.request.get(tab.base + "api/commands").json()
-    return [item["name"] for item in document["commands"]]
+    """Return the names of the commands the list offers: those ``GET
+    api/v1/commands/list`` gives a route (``rest``), less ``LEFT_OUT``."""
+    envelope = tab.page.request.get(tab.base + "api/v1/commands/list").json()
+    return [
+        item["name"]
+        for item in envelope["result"]["commands"]
+        if item["rest"] and item["name"] not in LEFT_OUT
+    ]
+
+
+def is_run(url: str) -> bool:
+    """Return whether ``url`` is a run of a command (``RUN``)."""
+    return RUN.search(urllib.parse.urlsplit(url).path) is not None
+
+
+def options_sent(request: Request) -> dict[str, Any]:
+    """Return the options a call of a command's route sent: the JSON body of a
+    ``POST``, or the query of a ``GET`` read as the server reads it."""
+    if request.method == "POST":
+        options = request.post_data_json
+        assert isinstance(options, dict)
+        return options
+    parts = urllib.parse.urlsplit(request.url)
+    name = " ".join(parts.path.split("/")[-2:])
+    served = next(item for item in served_commands() if item.command.name == name)
+    return query_options(served, urllib.parse.parse_qsl(parts.query))
 
 
 def open_section(tab: Tab, command: str | None = None) -> Page:
@@ -112,21 +175,15 @@ def pane_options(page: Page) -> list[str]:
 
 
 def run(page: Page) -> Response:
-    """Press „Uruchom” and return the server's answer to this section's run."""
-    with page.expect_response(
-        lambda response: (
-            "/api/run/" in response.url and "channel=polecenia" in response.url
-        )
-    ) as answer:
+    """Press „Uruchom” and return the server's answer to the run it sends."""
+    with page.expect_response(lambda response: is_run(response.url)) as answer:
         page.get_by_role("button", name="Uruchom").click()
     return answer.value
 
 
 def sent(response: Response) -> dict[str, Any]:
-    """Return the options a run sent (its JSON body)."""
-    options = response.request.post_data_json
-    assert isinstance(options, dict)
-    return options
+    """Return the options a run sent (``options_sent``)."""
+    return options_sent(response.request)
 
 
 def call(panel: Locator, view: str) -> str:
@@ -145,9 +202,16 @@ def one_line(shown: str) -> str:
     return shown.replace(" \\\n  ", " ")
 
 
-def session_files(tab: Tab) -> dict[str, dict[str, Any]]:
-    """Return the files of the tab's session by path (the page's api/session)."""
-    return {item["path"]: item for item in page_session(tab.page)["files"]}
+def shown_options(page: Page) -> set[str]:
+    """Return the options the form shows, „Opcje dodatkowe” opened."""
+    more = page.locator(f"{POL} .cmd-form details.more")
+    if more.count() and more.get_attribute("open") is None:
+        more.locator("summary").click()
+        expect(more).to_have_attribute("open", "")
+    shown: list[str] = page.locator(f"{POL} .cmd-form [data-option]").evaluate_all(
+        "fields => fields.map((field) => field.dataset.option)"
+    )
+    return set(shown)
 
 
 def download(page: Page, trigger: Locator) -> tuple[str, bytes]:
@@ -164,9 +228,7 @@ def test_a_first_visit_chooses_no_command_and_runs_nothing(tab: Tab) -> None:
     runs: list[str] = []
     tab.page.on(
         "request",
-        lambda request: (
-            runs.append(request.url) if "/api/run/" in request.url else None
-        ),
+        lambda request: runs.append(request.url) if is_run(request.url) else None,
     )
     page = open_section(tab)
     hint = page.locator(f'{POL} [data-empty="polecenia"]')
@@ -187,8 +249,8 @@ def test_the_list_offers_the_servers_commands_under_polish_titles(tab: Tab) -> N
     page = open_section(tab)
     names = offered(tab)
     catalog = [item["name"] for item in list_commands().to_dict()["commands"]]
-    assert names == [name for name in catalog if name not in EXCLUDED]
-    assert len(names) == 58  # 62 commands less the four the GUI leaves out
+    assert names == [name for name in catalog if name not in LEFT_OUT]
+    assert len(names) == 56  # the catalog's 63 commands less the seven left out
 
     items = page.locator(f"{POL} .cmd-list .cmd-item")
     expect(items).to_have_count(len(names))
@@ -278,18 +340,24 @@ def test_a_command_chosen_in_the_list_is_in_the_hash_and_a_hash_opens_it(
 
 
 def test_a_command_whose_entry_fails_to_load_says_so_until_a_reload(tab: Tab) -> None:
-    entry_url = "**/api/commands/route/lag"
-    failure = {
-        "schema": "hydrolog-error/1",
-        "code": "internal_error",
-        "title": "Internal error",
-        "message": "boom",
-        "exit_code": 1,
-    }
+    def lag_entry(url: str) -> bool:
+        # The entry of `route lag`: GET api/v1/commands/schema?command=route+lag
+        parts = urllib.parse.urlsplit(url)
+        return parts.path.endswith("/api/v1/commands/schema") and (
+            urllib.parse.parse_qs(parts.query) == {"command": ["route lag"]}
+        )
+
+    failure = from_document(
+        {"code": "internal_error", "message": "boom"},
+        instance="/api/v1/commands/schema",
+        lang="pl",
+    )
     tab.page.route(
-        entry_url,
+        lag_entry,
         lambda route: route.fulfill(
-            status=500, content_type="application/json", body=json.dumps(failure)
+            status=failure["status"],
+            content_type="application/problem+json",
+            body=json.dumps(failure),
         ),
     )
     tab.open("#polecenia/route/lag")
@@ -303,7 +371,7 @@ def test_a_command_whose_entry_fails_to_load_says_so_until_a_reload(tab: Tab) ->
     expect(page.get_by_role("button", name="Uruchom")).to_be_disabled()
 
     # A reload asks the server again
-    page.unroute(entry_url)
+    page.unroute(lag_entry)
     page.reload()
     expect(page.locator(HEAD)).to_have_text("route lag")
     expect(page.locator(f'{POL} .view-panel.left [role="alert"]')).to_have_count(0)
@@ -348,6 +416,9 @@ def test_uh_nash_checks_its_bounds_and_runs_through_the_server(tab: Tab) -> None
 
     response = run(page)
     assert response.ok
+    # Its options are scalars: a GET of its route with them in the query
+    assert response.request.method == "GET"
+    assert urllib.parse.urlsplit(response.url).path == "/api/v1/uh/nash"
     assert sent(response) == {"area_km2": 45.3, "n": 3, "k_min": 30}
     result = response.json()["result"]
     expect(badge).to_have_attribute("data-state", "ok")
@@ -394,9 +465,16 @@ def test_a_library_relation_error_stands_on_the_field_it_names(tab: Tab) -> None
 
     response = run(page)
     error = response.json()
+    # A problem document that is also hydrolog-error/1, its title in Polish
     assert response.status == 400
-    # The library names the field of the relation (Lc of Lutz)
+    assert response.headers["content-type"] == "application/problem+json"
+    assert (error["code"], error["title"]) == (
+        "validation_error",
+        "Nieprawidłowe dane wejściowe",
+    )
+    # The library names the field of the relation (Lc of Lutz) and the relation
     assert error["details"]["option"] == "lutz_centroid_length_km"
+    assert error["details"]["constraint"] == "centroid_within_length"
     # Only the chosen group is sent: neither n nor k_min typed in the other one
     assert set(sent(response)) == {"area_km2", *lutz}
 
@@ -404,7 +482,13 @@ def test_a_library_relation_error_stands_on_the_field_it_names(tab: Tab) -> None
     expect(number(page, "lutz_centroid_length_km")).to_have_attribute(
         "aria-invalid", "true"
     )
-    expect(centroid.locator(".err")).not_to_have_text("")
+    # The relation in Polish, the reason of the library beside it
+    expect(centroid.locator(".err")).to_have_text(
+        "Długość do środka ciężkości Lc nie może być większa od długości cieku L: "
+        "obie biegną wzdłuż cieku głównego od przekroju zamykającego, Lc do punktu "
+        "najbliższego środka ciężkości zlewni, L do działu wodnego"
+        " · outside_physical_range"
+    )
     box = page.locator(f"{POL} .cmd-form .form-errors")
     expect(box).to_have_count(0)  # nothing left for the box above the form
     badge = page.locator(BADGE)
@@ -429,16 +513,24 @@ def test_scs_effective_under_a_prefix_sends_only_the_chosen_pane(
     tab = new_tab(prefixed=True)
     page = open_section(tab, "scs effective")
     scs = entry("scs effective")
-    groups: list[list[str]] = scs["one_of"]
-    members = {name for group in groups for name in group}
+    paths = {item["name"] for item in scs["options"] if item.get("path_role")}
+    # The pane of the file is not offered, the panes of its total and its hyetograph
+    # are, each by its index in the catalog
+    groups = [
+        (index, group)
+        for index, group in enumerate(scs["one_of"])
+        if not paths.intersection(group)
+    ]
+    assert groups == [(0, ["precipitation_mm"]), (1, ["values"])]
+    members = {name for _, group in groups for name in group}
     expect(panes(page)).to_have_count(len(groups))
-    for index, group in enumerate(groups):
-        panes(page).nth(index).click()
+    for shown, (index, group) in enumerate(groups):
+        panes(page).nth(shown).click()
         expect(page.locator(f"{POL} .cmd-form .one-of .pane")).to_have_attribute(
             "data-pane", str(index)
         )
         assert set(group) <= set(pane_options(page))
-        for name in members - set(group):
+        for name in members - set(group) | paths | {"value_column"}:
             expect(option(page, name)).to_have_count(0)
 
     # AMC: its allowed values with their meanings, the chosen one's below (the default)
@@ -470,12 +562,16 @@ def test_scs_effective_under_a_prefix_sends_only_the_chosen_pane(
 
     # The hyetograph pane: values with decimal commas; a total typed in another pane is
     # not sent
-    panes(page).nth(groups.index(["precipitation_mm"])).click()
+    panes(page).nth(0).click()
     number(page, "precipitation_mm").fill("50")
-    panes(page).nth(groups.index(["values"])).click()
+    panes(page).nth(1).click()
     option(page, "values").locator("textarea").fill(HYETOGRAPH)
     response = run(page)
-    assert response.url.startswith(tab.base + "api/run/scs/effective")
+    # Under the prefix: the page's route, the options as the JSON of a POST
+    assert (response.request.method, response.url) == (
+        "POST",
+        tab.base + "api/v1/scs/effective",
+    )
     assert sent(response) == {
         "cn": 72,
         "values": [2.5, 5, 12.5, 15, 8, 4, 3],
@@ -490,54 +586,97 @@ def test_scs_effective_under_a_prefix_sends_only_the_chosen_pane(
 # --- files ---------------------------------------------------------------------
 
 
-def test_uploaded_files_feed_a_run_whose_output_downloads(tab: Tab) -> None:
+def test_no_file_is_offered_and_a_series_read_in_the_browser_runs_inline(
+    tab: Tab,
+) -> None:
     page = open_section(tab, "route lag")
-    panes(page).nth(1).click()  # the inflow from a file
-    source = option(page, "input_file")
-    picker = source.locator('input[type="file"]')
-    picker.set_input_files(FLOOD_INFLOW)
-    expect(source.locator("select")).to_have_value("in/flood_inflow.csv")
-    content = FLOOD_INFLOW.read_bytes()
-    digest = hashlib.sha256(content).hexdigest()
-    assert session_files(tab)["in/flood_inflow.csv"] == {
-        "path": "in/flood_inflow.csv",
-        "size_bytes": len(content),
-        "sha256": digest,
+    lag = entry("route lag")
+    files = {item["name"] for item in lag["options"] if item.get("path_role")}
+    assert files == {"input_file", "output"}
+    # `route lag` reads a table and writes one: neither file is offered, nor the
+    # columns of the table read, nor `force` and `check` of the file written
+    assert shown_options(page) == {
+        item["name"]
+        for item in lag["options"]
+        if item["name"] not in files | {"force", "check"}
+        and not item["name"].endswith("_column")
     }
+    # Of its two groups the inline one is left: no choice, its series required
+    expect(panes(page)).to_have_count(0)
+    for name in ("times_min", "discharge_m3s"):
+        expect(option(page, name).locator("textarea")).to_have_attribute(
+            "aria-required", "true"
+        )
 
-    # A Polish file name: folded to what the server takes, its case kept
-    picker.set_input_files(
-        {"name": "Dopływ Kamiennika.csv", "mimeType": "text/csv", "buffer": content}
-    )
-    expect(source.locator("select")).to_have_value("in/Doplyw Kamiennika.csv")
-    expect(source.locator("select option")).to_have_count(3)  # none, and both files
-    assert session_files(tab)["in/Doplyw Kamiennika.csv"]["sha256"] == digest
-    # The form is empty: the lag and the output's name are typed
-    expect(number(page, "lag_min")).to_have_value("")
-    expect(number(page, "output")).to_have_value("")
-    expect(number(page, "output")).to_have_attribute("placeholder", "outflow.csv")
+    # The inflow read from its CSV file in the browser, a column for each series
+    for name, column in (("times_min", "time_min"), ("discharge_m3s", "discharge_m3s")):
+        series = option(page, name)
+        series.locator('input[type="file"]').set_input_files(FLOOD_INFLOW)
+        series.get_by_label("Kolumna pliku").select_option(label=column)
     number(page, "lag_min").fill("30")
-    number(page, "output").fill("outflow.csv")
-
+    with FLOOD_INFLOW.open(encoding="utf-8", newline="") as file:
+        table = list(csv.DictReader(file))
     response = run(page)
+    assert response.ok
     assert sent(response) == {
         "lag_min": 30,
-        "input_file": "in/Doplyw Kamiennika.csv",
-        "output": "out/outflow.csv",
+        "times_min": [float(row["time_min"]) for row in table],
+        "discharge_m3s": [float(row["discharge_m3s"]) for row in table],
     }
+    # The result of Hydrolog reading the file itself
+    read = run_command("route lag", {"input_file": str(FLOOD_INFLOW), "lag_min": 30})
+    assert response.json()["result"] == read.to_dict()["result"]
+    expect(page.locator(BADGE)).to_have_attribute("data-state", "ok")
     right = page.locator(RIGHT)
-    link = right.locator(".file-list button")
-    expect(link).to_have_count(1)
-    name, data = download(page, link)
-    assert name == "outflow.csv"
-    assert data.decode().splitlines()[0] == "time_min,discharge_m3s"
-    written = session_files(tab)["out/outflow.csv"]
-    assert hashlib.sha256(data).hexdigest() == written["sha256"]
-    # The call names the files as the person gave them
-    assert one_line(call(right, "cli")) == format_command(
-        "route lag",
-        {"lag_min": 30, "input_file": "Doplyw Kamiennika.csv", "output": "outflow.csv"},
+    assert one_line(call(right, "cli")) == format_command("route lag", sent(response))
+
+
+def test_a_station_file_read_in_the_browser_gives_the_regime_of_the_cli(
+    tab: Tab,
+) -> None:
+    page = open_section(tab, "stats regime")
+    # The group of the file (input_file, value_column, date_column) is not offered:
+    # the values and their dates are, required, without a choice
+    expect(panes(page)).to_have_count(0)
+    shown = shown_options(page)
+    assert {"values", "dates"} <= shown
+    assert not shown & {"input_file", "value_column", "date_column"}
+
+    # „Z pliku CSV…” of the values reads the file; its discharge chosen, the dates come
+    # from its date column and the days without a discharge are left out with theirs
+    values = option(page, "values")
+    values.locator('input[type="file"]').set_input_files(STATION)
+    values.get_by_label("Kolumna pliku").select_option("Q [m3/s]")
+    expect(values.locator(".file-state")).to_have_text(
+        "1811 dat z kolumny date pliku stacja.csv · pominięto 10 wierszy bez wartości"
     )
+    with STATION.open(encoding="utf-8", newline="") as file:
+        days = [row for row in csv.DictReader(file) if row["Q [m3/s]"]]
+    response = run(page)
+    assert response.ok
+    assert sent(response) == {
+        "values": [float(row["Q [m3/s]"]) for row in days],
+        "dates": [row["date"] for row in days],
+    }
+    # `hydrolog stats regime` reading the file gives the same result
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        code = main(
+            [
+                "stats",
+                "regime",
+                "--input-file",
+                str(STATION),
+                "--value-column",
+                "Q [m3/s]",
+                "--date-column",
+                "date",
+                "--json",
+            ]
+        )
+    assert code == 0
+    assert response.json()["result"] == json.loads(out.getvalue())["result"]
+    expect(page.locator(BADGE)).to_have_attribute("data-state", "ok")
 
 
 # --- exports -------------------------------------------------------------------

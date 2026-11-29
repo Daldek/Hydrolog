@@ -24,8 +24,9 @@
 - Determining hydrologic soil groups (HSG) from soil texture rasters
 - Flow statistics, hydrometry and the meteorological statistics of a weather station's series
 - Lumped hydrologic flood routing: lag, Muskingum, Muskingum-Cunge, cascade of linear reservoirs, level-pool reservoir, river network (ADR-0007)
-- A single command catalog as the source of truth for the library, the CLI, the MCP server, the web GUI and the agent guides
-- A browser GUI in Polish, standalone and as a module of Nogat's GUI platform, that computes through the catalog (ADR-0014)
+- A single command catalog as the source of truth for the library, the CLI, the MCP server, the REST server, the web GUI and the agent guides
+- A REST server of the catalog, `hydrolog server` at `/api/v1`, for Latarnik and other services (Nogat AGI §6, ADR-0075)
+- A browser GUI in Polish, its own process, that computes through the catalog (ADR-0014)
 
 ### 1.3 Analogy
 
@@ -176,7 +177,7 @@ Their equations, ranges and sources are those of the specs (`docs/FORMULAS.md`).
 
 #### 2.1.6 Module `cli` - CLI (v0.4.0, rebuilt in v0.8.0) ✅
 
-Since v0.8.0 the CLI is generated from the command catalog (`hydrolog.catalog`): 62 commands in 17 groups (list: `hydrolog commands list`). Syntax: `hydrolog <group> <command> --option value`; global flags `--json`, `--schema`, `--lang pl|en`, `-v`, `-q`, `-V`. The former CLI syntax (v0.4.0-v0.7.0) was removed without aliases.
+Since v0.8.0 the CLI is generated from the command catalog (`hydrolog.catalog`): 63 commands in 18 groups (list: `hydrolog commands list`). Syntax: `hydrolog <group> <command> --option value`; global flags `--json`, `--schema`, `--lang pl|en`, `-v`, `-q`, `-V`. The former CLI syntax (v0.4.0-v0.7.0) was removed without aliases.
 
 
 ```bash
@@ -208,7 +209,7 @@ hydrolog uh snyder --area-km2 100 --length-km 15 --centroid-length-km 8 --timest
 hydrolog uh scs --area-km2 45 --tc-min 90 --json
 ```
 
-Other groups: `precip`, `hydrograph`, `route`, `morphometry`, `network`, `stats`, `hydrometrics`, `meteo`, `soil`, `report`, `config`, `gui`, `commands`.
+Other groups: `precip`, `hydrograph`, `route`, `morphometry`, `network`, `stats`, `hydrometrics`, `meteo`, `soil`, `report`, `view`, `config`, `gui`, `commands`.
 
 
 ---
@@ -360,8 +361,8 @@ inundation, backwater and structures stay with Hydraulik, HEC-RAS and IMGW HD.
 
 A browser GUI in Polish and in Nogat's visual identity for people who compute with Hydrolog,
 started with `hydrolog gui serve` (extra `hydrolog[gui]`: Starlette, uvicorn and Obserwator;
-127.0.0.1:8070 by default) and hosted as a module of Nogat's GUI platform through the entry point
-group `nogat.gui`.
+127.0.0.1:8070 by default). The entry point group `nogat.gui`, through which Nogat's GUI platform
+was to host it, is removed (the Latarnik plan's G8): Latarnik reaches each tool's own server.
 
 - Five sections: Hydrogram zlewni (one watershed, recomputed after every change), Sieć i trasowanie
   (an editor of the network after HEC-HMS's basin model editor: elements placed on a canvas,
@@ -370,19 +371,22 @@ group `nogat.gui`.
   the data; a network handed over by Hydrograf opens laid out, with the origin of each node; the
   network document keeps the positions and descriptions; `route network`), Statystyka
   przepływów, Kalkulatory and Wszystkie polecenia (a form generated from the catalog for every
-  command but `gui serve`, `config show`, `commands guide` and `commands batch`)
-- Every value comes from the catalog (`run_command` in warm worker processes); the browser formats,
-  sums series for display, draws, and checks the structure of a network while it is edited with
-  the library's rules and reasons (Hydrolog confirms every complete network), and computes nothing
-  else
+  command but `gui serve`, `config show`, `commands guide`, `commands batch`, `view attribution`,
+  `soil hsg` and `soil hsg-stats`)
+- Every value comes from the catalog through `hydrolog server`, whose routes `api/v1/<group>/<verb>`
+  the page calls (`run_command` in warm worker processes; ADR-0075); the browser reads a person's
+  files, formats, sums series for display, draws, and checks the structure of a network while it
+  is edited with the library's rules and reasons (Hydrolog confirms every complete network), and
+  computes nothing else
 - Exports: CSV, JSON, the Markdown report (`report generate`), a print view (PDF from the browser),
-  PNG and the CLI line (`format_command`); the hand-off with Hydrograf as `nogat-handoff/1`
+  PNG and the CLI line (written in the browser); the hand-off with Hydrograf as `nogat-handoff/1`
   carrying `hydrolog-network/1`
-- A private server API relative to the page, generic over any `commands-1` catalog; it is not a
-  REST interface of Hydrolog (no `/api/v1`, OpenAPI or stability promise)
-- One work directory per open page with limits (named by the header `X-Hydrolog-Session`, no
-  cookie; deleted when the page is closed or reloaded, at the latest after an hour idle); no
-  arbitrary paths, no sign-in to the page: beyond loopback the server is shared behind an authenticating
+- `hydrolog gui serve` is `hydrolog server` with the page (ADR-0075); beside `/api/v1` the page
+  has a few routes of its own (`api/terms`, `api/feedback`, `api/stats/{event}`, `api/admin/...`,
+  `regulamin.html`, `schemas/`), which serve it only and have no stability promise
+- No session, no cookie and no upload: the page reads a person's files in the browser and sends
+  their data inline, and the server keeps nothing of theirs; no sign-in to the page: beyond
+  loopback the server is shared behind an authenticating
   proxy, or opened to everyone as a public GUI (`[nogat.operator]` in `nogat.toml`, ADR-0034:
   the regulamin at `regulamin.html`, a request limit per client address, daily totals in
   `<data_dir>/hydrolog/stats.jsonl`)
@@ -424,7 +428,7 @@ group `nogat.gui`.
 - ❌ Downloading land cover (→ Kartograf)
 - ❌ Downloading soil rasters (→ Kartograf `download_soil`); computing HSG from already downloaded texture rasters is in scope (module `soil`, since v0.8.0)
 - ❌ Downloading IMGW data (→ Obserwator); Hydrolog reads a ready-made CSV/JSON file from the export. The one exception is the PMAXTP depth of a point, which `precip pmaxtp` fetches through Obserwator (ADR-0018)
-- ❌ A public REST API (interfaces: Python library, CLI, MCP server and the web GUI; the GUI's private server routes serve its page only and are not a REST interface, ADR-0014)
+- ❌ Writing or reading files on a server: `hydrolog server` takes the data inline and writes nothing (ADR-0075)
 - ❌ Database operations (the GUI's own file of „Zgłoś uwagę” aside)
 
 **Visualizations and reports:**
@@ -513,7 +517,8 @@ hydrolog/
 │   └── groups/              # One module per command group (COMMANDS)
 ├── operations/              # One public function per catalog command (v0.8.0)
 ├── mcp/                     # MCP server (v0.8.0, [mcp] extra)
-├── gui/                     # Web GUI server and gui_module() (v0.8.0, [gui] extra, ADR-0014)
+├── server/                  # `hydrolog server`: REST at /api/v1 from the catalog, jobs, nogat-server/1, OpenAPI ([server] extra, ADR-0075)
+├── gui/                     # Web GUI server (v0.8.0, [gui] extra, ADR-0014)
 │   └── web/                 # Static files of the page (Preact and htm without a build), Nogat's GUI kit (nogat/), the admin panel (admin/)
 ├── soil/                    # HSG from soil texture (v0.8.0)
 │   ├── texture.py           # USDA texture triangle, texture → HSG (NumPy only)

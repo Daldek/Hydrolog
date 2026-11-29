@@ -1,8 +1,8 @@
-"""The runner of the GUI server: its queue, the newest run of a channel, timeouts.
+"""The runner of the server: its queue, the newest run of a channel, timeouts, cancels.
 
-The workers here are ``tests.unit.gui._fake_worker`` processes, which speak the
-protocol of ``hydrolog.gui._worker`` and start in milliseconds; the tests of the app
-(``tests/integration/gui``) run the real worker.
+The workers here are ``tests.unit.server._fake_worker`` processes, which speak the
+protocol of ``hydrolog.server._worker`` and start in milliseconds; the tests of the
+app (``tests/integration/server``, ``tests/integration/gui``) run the real worker.
 """
 
 import json
@@ -13,10 +13,10 @@ from pathlib import Path
 
 import pytest
 
-from hydrolog.gui._runner import Job, Runner
+from hydrolog.server._runner import Job, Runner
 
 ROOT = Path(__file__).resolve().parents[3]
-FAKE = "tests.unit.gui._fake_worker"
+FAKE = "tests.unit.server._fake_worker"
 WAIT_S = 30.0
 
 

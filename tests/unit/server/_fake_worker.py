@@ -1,6 +1,6 @@
-"""A stand-in for the GUI worker: its protocol, without Hydrolog's libraries.
+"""A stand-in for the server's worker: its protocol, without Hydrolog's libraries.
 
-The runner's tests start it instead of ``hydrolog.gui._worker`` (it starts in
+The runner's tests start it instead of ``hydrolog.server._worker`` (it starts in
 milliseconds). Commands:
 
 * ``echo`` -- answers an ``ok`` envelope whose result holds the worker's ``pid``, the

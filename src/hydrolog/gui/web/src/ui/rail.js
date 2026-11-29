@@ -3,7 +3,7 @@
 // DEV-15.7, terms.js); a 58 px bottom bar on phones, without the link (the app menu and
 // the welcome dialog give it there).
 
-import { useSession } from "../controls/file-field.js";
+import { useSession } from "../session.js";
 import { html } from "../html.js";
 import { shell } from "../labels/shell.js";
 import { routeHash } from "../router.js";

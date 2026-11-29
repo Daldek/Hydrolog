@@ -61,6 +61,13 @@ def dialog(page: Page) -> Any:
     return page.get_by_role("dialog", name="Zgłoś uwagę")
 
 
+def server_version(page: Page, served: Served) -> str:
+    """Return the version the server describes itself with (nogat-server/1)."""
+    document = page.request.get(served.url("api/v1/server")).json()
+    version: str = document["services"][0]["version"]
+    return version
+
+
 def open_dialog(page: Page) -> Any:
     page.locator("header.topbar").get_by_role("button", name="Zgłoś uwagę").click()
     found = dialog(page)
@@ -88,7 +95,7 @@ def test_a_report_goes_as_its_text_and_the_context_of_the_view(
     tab.open("#hydrogram")
     page = tab.page
     expect(page.locator(READY)).to_contain_text("57,90")
-    version = page.request.get(gui_server.url("api/session")).json()["version"]
+    version = server_version(page, gui_server)
 
     found = open_dialog(page)
     assert found.evaluate("(d) => d.open && d.matches(':modal')")
@@ -195,7 +202,7 @@ def test_the_admin_panel_lists_marks_and_deletes_reports_and_shows_stats_and_sta
     expect(page).to_have_url(re.compile(r"/m/hydrolog/admin/$"))
     remove_all(page, gui_server)
     # The server writes its own version into every report's context
-    version = page.request.get(gui_server.url("api/session")).json()["version"]
+    version = server_version(page, gui_server)
     markup = "<b>Pogrubione?</b> <img src=x> " + "długi opis " * 10
     context = {
         "view": "statystyka",

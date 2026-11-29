@@ -339,6 +339,25 @@ SCHEMATIC = Option(
         "an input file."
     ),
 )
+INCLUDE_SCHEMATIC = Option(
+    name="include_schematic",
+    type="boolean",
+    description_pl=(
+        "Zwróć schemat sieci w wyniku: `schematic` z dokumentem "
+        "`hydrolog-network-schematic/1` i `schematic_svg` z rysunkiem SVG, tym samym, "
+        "który zapisuje `schematic` (z wierszami dostawców pod nim), czy plik jest "
+        "zapisywany, czy nie. Sama niczego nie zapisuje, więc działa też na serwerze, "
+        "który nie przyjmuje ścieżek."
+    ),
+    description=(
+        "Return the schematic of the network in the result: `schematic` holds the "
+        "document `hydrolog-network-schematic/1` and `schematic_svg` the SVG drawing, "
+        "the one `schematic` writes (with the providers' lines under it), whether or "
+        "not a file is written. It writes nothing itself, so a server, which takes no "
+        "path, serves it too."
+    ),
+    default=False,
+)
 MAIN_STEM = Option(
     name="main_stem",
     type="string_list",
@@ -347,14 +366,14 @@ MAIN_STEM = Option(
         "rzeki albo punkty wzdłuż niej); muszą leżeć na jednej ścieżce do wylotu. "
         "Domyślnie linia główna idzie od wylotu przez gałąź o największej "
         "odwadnianej powierzchni (bez powierzchni: o największej liczbie węzłów). "
-        "Tylko z `schematic`."
+        "Tylko z `schematic` albo `include_schematic`."
     ),
     description=(
         "Ids of the nodes that the main stem of the schematic must pass (the head of "
         "the main river, or points along it); they must lie on one path to the "
         "outlet. By default the stem follows, from the outlet, the branch that "
         "drains the larger area (without areas: that has more nodes). Only with "
-        "`schematic`."
+        "`schematic` or `include_schematic`."
     ),
 )
 NETWORK_FORCE = Option(
@@ -1331,6 +1350,7 @@ COMMANDS: tuple[Command, ...] = (
     Command(
         name="route network",
         operation_id="hydrolog_route_network",
+        long=True,
         summary_pl=(
             "Przeprowadź hydrogramy przez sieć rzeczną: zlewnie, odcinki, zbiorniki, "
             "złącza."
@@ -1362,6 +1382,7 @@ COMMANDS: tuple[Command, ...] = (
             NODES,
             OUTPUT_DIR,
             SCHEMATIC,
+            INCLUDE_SCHEMATIC,
             MAIN_STEM,
             NETWORK_FORCE,
             NETWORK_CHECK,
@@ -1448,6 +1469,12 @@ COMMANDS: tuple[Command, ...] = (
                 "network": _TWO_SOURCES,
                 "schematic": "network.svg",
                 "main_stem": ["A"],
+            },
+            {
+                "network": _TWO_SOURCES,
+                "nodes": ["OUT"],
+                "include_schematic": True,
+                "main_stem": ["B"],
             },
         ),
         result_schema="hydrolog-route-network/1",
@@ -1589,6 +1616,22 @@ COMMANDS: tuple[Command, ...] = (
                             "index": 1,
                             "role": "tributary",
                             "nodes": ["B"],
+                            "joins": "J1",
+                        },
+                    ],
+                },
+            },
+            {
+                "outlet": "OUT",
+                "schematic": {
+                    "schema": "hydrolog-network-schematic/1",
+                    "has_result": True,
+                    "lines": [
+                        {"index": 0, "role": "main", "nodes": ["B", "J1", "OUT"]},
+                        {
+                            "index": 1,
+                            "role": "tributary",
+                            "nodes": ["A", "R1"],
                             "joins": "J1",
                         },
                     ],

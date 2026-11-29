@@ -1,7 +1,7 @@
 /**
  * Texts of the export panel (plan D14) and of the call shown under a result: CSV and JSON
- * written in the browser, PNG of the chart shown, the command line, Python and MCP, and the
- * files a command wrote.
+ * written in the browser, PNG of the chart shown, the Markdown report, the command line,
+ * Python and MCP.
  */
 
 export const exportLabels = {
@@ -23,19 +23,5 @@ export const exportLabels = {
     pending: "Wywołanie pojawi się dla poprawnego formularza",
     failed: "Nie udało się ułożyć wywołania: {message}",
     tool: "narzędzie: {tool}",
-  },
-  files: {
-    title: "Pliki wyniku",
-    written: "zapisany",
-    replaced: "zastąpiony",
-    download: "Pobierz {name}",
-  },
-  plan: {
-    title: "Plan zapisu",
-    sub: "Tryb planu: Hydrolog niczego nie zapisał",
-    option: "Opcja",
-    path: "Plik",
-    action: "Akcja",
-    actions: { write: "zapisze", replace: "zastąpi", conflict: "konflikt: plik istnieje" },
   },
 };

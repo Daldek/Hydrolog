@@ -24,10 +24,20 @@ from hydrolog.cli.parser import UsageError
 from hydrolog.cli.texts import env_lang
 from hydrolog.exceptions import InvalidParameterError
 
-__all__ = ["MCP_WORD", "Flags", "Invocation", "peek", "resolve_lang", "split_arguments"]
+__all__ = [
+    "MCP_WORD",
+    "SERVER_WORD",
+    "Flags",
+    "Invocation",
+    "peek",
+    "resolve_lang",
+    "split_arguments",
+]
 
 MCP_WORD = "mcp"
-"""First word of the one subcommand that is not a catalog command."""
+"""First word of ``hydrolog mcp``, a subcommand that is not a catalog command."""
+SERVER_WORD = "server"
+"""First word of ``hydrolog server``, not a catalog command (AGI-6.1 reserves it)."""
 
 _SWITCHES = {
     "--json": "json",
@@ -126,7 +136,7 @@ def split_arguments(arguments: Sequence[str]) -> Invocation:
             )
         else:
             invocation.words.append(word)
-            if len(invocation.words) == 2 or word == MCP_WORD:
+            if len(invocation.words) == 2 or word in (MCP_WORD, SERVER_WORD):
                 index += 1
                 break
         index += 1

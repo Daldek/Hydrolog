@@ -2,15 +2,14 @@
 // groups and the search, and the inputs kept in the browser under
 // "hydrolog-gui/polecenia/1": the chosen command, the group and the search, and the
 // values of each command's form (no results). A first visit chooses no command; a command
-// opened for the first time has an empty form (outputDefaults: only the default names of
-// its required output files).
+// opened for the first time has an empty form.
 
 import { api } from "../../api.js";
 import { fold } from "../../format.js";
 import { useEffect, useState } from "../../html.js";
 import { describeError } from "../../labels/errors.js";
 import { groupTitle } from "../../labels/groups.js";
-import { commandEntry } from "../../forms/model.js";
+import { commandEntry, fieldModel } from "../../forms/model.js";
 
 /** The key of the section's inputs. */
 export const SECTION = "polecenia";
@@ -54,26 +53,32 @@ export function groupsOf(commands) {
   return groups;
 }
 
+/** The searched text of each command's document, made once. */
+const searched = new WeakMap();
+
 /**
  * What a search finds a command by: its name, operation id, Polish summary and
- * description, its options' names and their allowed values.
+ * description, the names of the options its form offers and their allowed values.
  *
  * @param {{name: string, operation_id?: string, summary?: string}} item the list's entry
  * @param {object|null} doc the command's catalog document, when it arrived
  * @returns {string} the folded text
  */
 export function searchText(item, doc) {
+  if (doc && searched.has(doc)) return searched.get(doc);
   const parts = [item.name, item.operation_id || "", item.summary || ""];
   const entry = doc ? commandEntry(doc) : null;
   if (entry) {
     const polish = (entry.i18n && entry.i18n.pl) || {};
     parts.push(polish.summary || "", polish.description || "");
-    for (const option of entry.options || []) {
-      parts.push(option.name);
-      for (const choice of option.enum || []) parts.push(choice.value);
+    for (const field of fieldModel(entry).fields) {
+      parts.push(field.name);
+      for (const choice of field.choices) parts.push(choice.value);
     }
   }
-  return fold(parts.join(" ").replace(/[_-]/g, " "));
+  const text = fold(parts.join(" ").replace(/[_-]/g, " "));
+  if (doc) searched.set(doc, text);
+  return text;
 }
 
 /**

@@ -96,6 +96,7 @@ _GROUP_TITLES: Final[Mapping[str, str]] = {
     "meteo": "Meteorological statistics",
     "soil": "Texture and HSG",
     "report": "Calculation report",
+    "view": "Read-only views",
     "config": "Effective settings",
     "commands": "The command catalog and this guide",
 }

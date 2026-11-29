@@ -15,6 +15,7 @@ import pytest
 from playwright.sync_api import Locator, Page, expect
 
 from tests.e2e.conftest import Tab, type_nash
+from tests.e2e.test_polecenia import is_run
 
 BADGE = ".topbar .badge.status"
 SPACES = re.compile(r"[\s\u00a0\u202f]+")
@@ -24,7 +25,8 @@ SIDEWAYS = """() => [document.documentElement,
   ...document.querySelectorAll('.view-panel.open .view-panel-body')]
   .filter((element) => element.scrollWidth > element.clientWidth)
   .map((element) => element.className || element.tagName)"""
-RUN = "/api/run/"
+ROUTE = "/api/v1/route/network"
+"""The runs of Sieć's network (``route network``)."""
 # What a first visit of each section shows once it is in place: every section empty.
 READY: dict[str, Callable[[Page], None]] = {
     "hydrogram": lambda page: expect(
@@ -76,7 +78,7 @@ def test_every_section_and_the_guide_open_cleanly(
     runs: list[str] = []
     tab.page.on(
         "request",
-        lambda request: runs.append(request.url) if RUN in request.url else None,
+        lambda request: runs.append(request.url) if is_run(request.url) else None,
     )
     tab.open()
     registered = tab.page.evaluate(REGISTERED)
@@ -224,9 +226,7 @@ def test_the_guides_examples_typed_give_the_guides_numbers(tab: Tab) -> None:
     tiles = page.locator('[data-tiles="network"]')
 
     def compute() -> None:
-        with page.expect_response(
-            lambda answer: "/api/run/route/network" in answer.url
-        ):
+        with page.expect_response(lambda answer: ROUTE in answer.url):
             page.get_by_role("button", name="Oblicz sieć").click()
         expect(page.locator(BADGE)).to_have_attribute("data-state", "ok")
 
@@ -313,20 +313,17 @@ def test_the_guides_examples_typed_give_the_guides_numbers(tab: Tab) -> None:
     ):
         read(key, kpis.nth(index))
 
-    # Analiza szeregów stacji: stats regime of the guide's station file, Q by date
+    # Analiza szeregów stacji: stats regime of the guide's station file, its discharge
+    # read in the browser with the dates of its days
     page = reopen(tab, "#polecenia")
     commands = page.locator('section[data-section="polecenia"]')
     commands.locator('.cmd-item[data-command="stats regime"] button').click()
-    form = commands.locator(".cmd-form")
-    form.get_by_role("radio", name="Plik", exact=True).click()
-    form.locator('[data-option="input_file"] input[type="file"]').set_input_files(
+    values = commands.locator('.cmd-form [data-option="values"]')
+    values.locator('input[type="file"]').set_input_files(
         {"name": "stacja.csv", "mimeType": "text/csv", "buffer": station_file}
     )
-    expect(form.locator('[data-option="input_file"] select')).to_have_value(
-        "in/stacja.csv"
-    )
-    form.locator('[data-option="value_column"] input').fill("Q")
-    form.locator('[data-option="date_column"] input').fill("date")
+    values.get_by_label("Kolumna pliku").select_option("Q [m3/s]")
+    expect(values.locator(".file-state")).to_contain_text("pliku stacja.csv")
     page.get_by_role("button", name="Uruchom").click()
     expect(page.locator(BADGE)).to_have_attribute("data-state", "ok")
     right = commands.locator(".view-panel.right")

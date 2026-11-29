@@ -1,13 +1,12 @@
 // The generic view of a hydrolog-result/1 envelope (plan D11): notices in Polish, scalars
-// with units from their name suffixes, series as a chart and a table, tables of records,
-// the targets of a plan and the JSON. The pure part (analyzeResult and the helpers) reads
-// the envelope; the components show it, and each section's results panel puts them together.
+// with units from their name suffixes, series as a chart and a table, tables of records
+// and the JSON. The pure part (analyzeResult and the helpers) reads the envelope; the
+// components show it, and each section's results panel puts them together.
 
 import { Chart } from "../charts/chart.js";
 import { auto, decimalsFor, exact, hmm, num, plural } from "../format.js";
 import { html, useMemo } from "../html.js";
 import { common, t } from "../labels/common.js";
-import { exportLabels } from "../labels/exports.js";
 import { describeNotice, notices as noticeTexts } from "../labels/notices.js";
 import { commandOptions, commandResultFields, resultFields, options as optionLabels } from "../labels/options.js";
 import { results as texts } from "../labels/results.js";
@@ -184,12 +183,11 @@ function intervalArrays(value) {
  *
  * @param {object|null} envelope a hydrolog-result/1 envelope
  * @returns {{schema: string|null, status: string|null, notices: object[], scalars: object[],
- *   objects: object[], series: object[], records: object[], files: object[],
- *   targets: object[]|null}} its parts: top-level scalars, nested objects of scalars, groups
- *   of numeric arrays of one length, a missing value null (each with its x axis when it has
- *   one: a time, months, days or another array of the result, see groupAxis; lists of years
- *   are neither; the ends of an `intervals` list join their estimates: intervalArrays),
- *   arrays of records, written files and the targets of a plan
+ *   objects: object[], series: object[], records: object[]}} its parts: top-level scalars,
+ *   nested objects of scalars, groups of numeric arrays of one length, a missing value null
+ *   (each with its x axis when it has one: a time, months, days or another array of the
+ *   result, see groupAxis; lists of years are neither; the ends of an `intervals` list join
+ *   their estimates: intervalArrays), and arrays of records
  */
 export function analyzeResult(envelope) {
   const empty = {
@@ -200,16 +198,12 @@ export function analyzeResult(envelope) {
     objects: [],
     series: [],
     records: [],
-    files: [],
-    targets: null,
   };
   const result = envelope && envelope.result;
   if (!result || typeof result !== "object" || Array.isArray(result)) return empty;
   const command = envelope.command || null;
   const parameter = typeof result.parameter === "string" ? result.parameter : null;
   const found = { ...empty, schema: result.schema || null };
-  if (Array.isArray(result.targets)) found.targets = result.targets;
-  if (Array.isArray(result.files)) found.files = result.files;
   const arrays = [];
   const collect = (key, value, owner) => {
     const keyOf = (name) => (owner ? `${owner}.${name}` : name);
@@ -221,7 +215,7 @@ export function analyzeResult(envelope) {
     return false;
   };
   for (const [key, value] of Object.entries(result)) {
-    if (key === "schema" || key === "files" || key === "targets" || value === null) continue;
+    if (key === "schema" || value === null) continue;
     if (isScalar(value)) {
       found.scalars.push(row(key, value, command, parameter));
     } else if (collect(key, value, null)) {
@@ -625,35 +619,6 @@ export function ResultRecords({ records }) {
       </div>
     `;
   });
-}
-
-/**
- * The targets of a plan (`check`): each file and what the command would do.
- *
- * @param {{targets: Array<{option?: string, path: string, action: string}>}} props the targets
- * @returns {object} the card
- */
-export function PlanTargets({ targets }) {
-  const plan = exportLabels.plan;
-  return html`
-    <div class="card plan-targets">
-      <div class="card-head">
-        <h3 class="card-title">${plan.title}</h3>
-        <span class="card-sub">${plan.sub}</span>
-      </div>
-      <${DataTable}
-        tall=${false}
-        label=${plan.title}
-        columns=${[
-          { key: "option", label: plan.option, format: (value) => value || "–" },
-          { key: "path", label: plan.path, format: (value) => String(value).replace(/^(in|out)\//, "") },
-          { key: "action", label: plan.action, format: (value) => plan.actions[value] || value },
-        ]}
-        rows=${targets}
-        rowClass=${(item) => (item.action === "conflict" ? "conflict" : null)}
-      />
-    </div>
-  `;
 }
 
 /**

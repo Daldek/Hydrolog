@@ -4,8 +4,9 @@
 the ``hydrolog-commands/1`` description of one command or a page of the whole
 catalog, and ``commands guide`` the guide for AI agents generated from the catalog
 (:mod:`hydrolog.agent_guide`; with ``output`` it also writes the file, which is how
-the repository ``AGENTS.md`` and ``llms.txt`` are made). ``commands batch`` runs the
-catalog calls of a JSON Lines file in one process (plan 2026-11-13, D10).
+the repository ``AGENTS.md`` and ``llms.txt`` are made). ``commands batch`` runs
+catalog calls, of a JSON Lines file or given inline, in one process (plan 2026-11-13,
+D10).
 """
 
 from __future__ import annotations
@@ -24,24 +25,25 @@ COMMANDS: tuple[Command, ...] = (
     Command(
         name="commands batch",
         operation_id="hydrolog_commands_batch",
-        summary=(
-            "Run the catalog calls of a JSON Lines file in one process, a result each."
-        ),
+        long=True,
+        rest_key=True,
+        summary=("Run catalog calls (a JSON Lines file or inline) in one process."),
         summary_pl=(
-            "Uruchom wywołania katalogu z pliku JSON Lines w jednym procesie, wynik "
-            "każdego."
+            "Uruchom wywołania katalogu (plik JSON Lines albo podane wprost) w jednym "
+            "procesie."
         ),
         description=(
-            'Runs each line of `input_file`, {"command": ..., "options": {...}}, in '
-            "one process; line i of `output` is the envelope of call i or its error "
-            "document, as `--json` prints them. A failed call does not stop the rest. "
-            "Use for many calls, e.g. a station's analyses."
+            'Runs each call, {"command": ..., "options": {...}}, of `input_file` or '
+            "`calls` in one process; result i is the envelope of call i or its error "
+            "document, as `--json` prints them: line i of `output`, or item i of "
+            "`results` without `output`. A failed call does not stop the rest."
         ),
         description_pl=(
-            'Uruchamia każdy wiersz `input_file`, {"command": ..., "options": {...}}, '
-            "w jednym procesie; wiersz i `output` to koperta wywołania i albo "
-            "dokument jego błędu, tak jak drukuje je `--json`. Nieudane wywołanie nie "
-            "zatrzymuje pozostałych. Do wielu wywołań, np. analiz stacji."
+            'Uruchamia każde wywołanie, {"command": ..., "options": {...}}, z '
+            "`input_file` albo `calls` w jednym procesie; wynik i to koperta "
+            "wywołania i albo dokument jego błędu, tak jak drukuje je `--json`: "
+            "wiersz i `output` albo, bez `output`, element i `results`. Nieudane "
+            "wywołanie nie zatrzymuje pozostałych."
         ),
         function="hydrolog.operations.commands_batch",
         options=(
@@ -58,8 +60,23 @@ COMMANDS: tuple[Command, ...] = (
                     'albo operation_id>", "options": {...}} w wierszu, bez pustych '
                     "wierszy. Ścieżki względne w opcjach liczą się od jego katalogu."
                 ),
-                required=True,
                 path_role="input",
+            ),
+            Option(
+                name="calls",
+                type="object_list",
+                description=(
+                    "The calls inline instead of `input_file`: a list of what its "
+                    'lines hold, {"command": "<name or operation_id>", "options": '
+                    "{...}}. Relative paths in the options are taken from the "
+                    "working directory."
+                ),
+                description_pl=(
+                    "Wywołania podane wprost zamiast `input_file`: lista tego, co "
+                    'zawierają jego wiersze, {"command": "<nazwa albo operation_id>", '
+                    '"options": {...}}. Ścieżki względne w opcjach liczą się od '
+                    "katalogu roboczego."
+                ),
             ),
             Option(
                 name="output",
@@ -67,33 +84,48 @@ COMMANDS: tuple[Command, ...] = (
                 description=(
                     "JSON Lines file of the results, line i for call i, written when "
                     "the last call is done; missing directories are created. An "
-                    "existing file is replaced only with `force`."
+                    "existing file is replaced only with `force`. Without it nothing "
+                    "is written and the result carries `results`."
                 ),
                 description_pl=(
                     "Plik JSON Lines z wynikami, wiersz i dla wywołania i, zapisywany "
                     "po ostatnim wywołaniu; brakujące katalogi są tworzone. Istniejący "
-                    "plik jest zastępowany tylko z `force`."
+                    "plik jest zastępowany tylko z `force`. Bez niego nic nie jest "
+                    "zapisywane, a wynik zawiera `results`."
                 ),
-                required=True,
                 path_role="output",
             ),
             FORCE,
             CHECK,
         ),
-        examples=({"input_file": _BATCH_FILE, "output": "results.jsonl"},),
+        one_of=(("input_file",), ("calls",)),
+        examples=(
+            {"input_file": _BATCH_FILE, "output": "results.jsonl"},
+            {
+                "calls": [
+                    {
+                        "command": "tc kirpich",
+                        "options": {"length_km": 1.0, "slope_m_per_m": 0.05},
+                    },
+                    {
+                        "command": "hydrolog_scs_effective",
+                        "options": {"precipitation_mm": 50.0, "cn": 75},
+                    },
+                ]
+            },
+        ),
         result_schema="hydrolog-commands-batch/1",
         cardinality="bounded",
         rules=(
-            "Read `status`: `partial` or `failed` lists the failed lines in `items`.",
-            "Paths of a call are relative to `input_file`; the path policy applies.",
+            "Read `status`: `partial` or `failed` lists the failed calls in `items`.",
+            "Paths of a line are relative to `input_file`; the path policy applies.",
             "A call that writes a file or goes online is refused (`not_in_batch`).",
             "Run with `check` before writing a file.",
         ),
         rules_pl=(
-            "Czytaj `status`: `partial` albo `failed` wskazuje nieudane wiersze w "
+            "Czytaj `status`: `partial` albo `failed` wskazuje nieudane wywołania w "
             "`items`.",
-            "Ścieżki wywołania są względne do `input_file`; obowiązuje polityka "
-            "ścieżek.",
+            "Ścieżki wiersza są względne do `input_file`; obowiązuje polityka ścieżek.",
             "Wywołanie, które zapisuje plik albo korzysta z sieci, jest odrzucane "
             "(`not_in_batch`).",
             "Przed zapisem pliku uruchom z `check`.",
@@ -106,7 +138,19 @@ COMMANDS: tuple[Command, ...] = (
             "io_error",
             "conflict",
         ),
-        example_results=({"n_calls": 4, "n_ok": 4, "n_failed": 0, "failed": []},),
+        example_results=(
+            {"n_calls": 4, "n_ok": 4, "n_failed": 0, "failed": []},
+            {
+                "n_calls": 2,
+                "n_ok": 2,
+                "n_failed": 0,
+                "failed": [],
+                "results": [
+                    {"status": "ok", "result": {"tc_min": 12.5979}},
+                    {"status": "ok", "result": {"total_effective_mm": 9.28713}},
+                ],
+            },
+        ),
     ),
     Command(
         name="commands list",

@@ -151,6 +151,9 @@ def test_human_summary_of_every_example(command, index, lang, capsys, tmp_path):
     elif schema == "hydrolog-guide/1" and "text" in result:
         # The guide is the text itself, ready to be redirected into a file.
         assert out == result["text"].rstrip("\n") + "\n"
+    elif schema == "hydrolog-report-generate/1" and result.get("markdown"):
+        # A report without a file is the text itself (the notices may follow it).
+        assert out.startswith(result["markdown"].rstrip("\n") + "\n")
     else:
         assert lines[0] == f"{command.name}: {command.summarize(lang)}"
     if schema is None:

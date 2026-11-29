@@ -12,7 +12,7 @@ import { api } from "../../api.js";
 import { linesOf } from "../../attribution.js";
 import { plural } from "../../format.js";
 import { FORM_ERROR } from "../../forms/command-form.js";
-import { commandEntry, fieldModel, isActive, ONE_OF_KEY, outputDefaults, toOptions, validate, withReason } from "../../forms/model.js";
+import { commandEntry, fieldModel, isActive, ONE_OF_KEY, toOptions, validate, withReason } from "../../forms/model.js";
 import { analyzeResult } from "../../forms/result-view.js";
 import { html, useEffect, useMemo, useRef, useState } from "../../html.js";
 import { common, t } from "../../labels/common.js";
@@ -174,7 +174,7 @@ export default function Kalkulatory({ active, path = [] }) {
   useEffect(() => {
     if (!isCommand || !doc) return;
     if (!state.values[current]) {
-      const first = outputDefaults(fieldModel(doc));
+      const first = {};
       setState((old) => (old.values[current] ? old : { ...old, values: { ...old.values, [current]: first } }));
       if (fillable && watershed) fill(current, first);
       else if (fillable) unfilled.current.add(current);

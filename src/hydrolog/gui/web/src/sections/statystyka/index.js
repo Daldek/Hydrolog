@@ -1,13 +1,17 @@
 // „Statystyka przepływów”: the flood frequency analysis of annual maxima (`stats
-// flood-frequency`, plan S5). The series is a file of the session, its columns read from the
-// header, or pasted values; a first visit has neither (the guide, instrukcja/#statystyka,
-// has a worked example). The form's fields are the catalog's. The result follows every change
+// flood-frequency`, plan S5). The series is a file read in the browser, as Hydrolog reads
+// `input_file` (series-file.js: a CSV or JSON of the person's, its columns chosen from its
+// header), or pasted values; a first visit has neither (the guide, instrukcja/#statystyka,
+// has a worked example). Every run sends its series inline: the values (a file's missing
+// values left out, which the results' notices say as Hydrolog said them), with the dates of
+// a daily series, never a file: the page is a client of `hydrolog server` (/api/v1). The
+// pasted values and the periods are the catalog's fields. The result follows every change
 // of the inputs sent (plan 2026-11-06, D9; no „Oblicz”): 250 ms after the last change of
 // valid inputs (recompute.js, as in Hydrogram zlewni: the newest run wins) the command runs
 // with every distribution by every fit method, a second run of the same series on a dense
 // grid of return periods gives the curves of the probability plot, the density and the
-// distribution function, and a third, `stats homogeneity` of the same series (with the year
-// column of a file of annual maxima), gives the panel „Jednorodność ciągu” and its notice.
+// distribution function, and a third, `stats homogeneity` of the same series (with the years
+// of a file's annual maxima), gives the panel „Jednorodność ciągu” and its notice.
 // „Rozkłady” and „Metody estymacji” choose the combinations shown without a new run (plan
 // 2026-11-06, D7). The result shows the active combination (the best one shown, the lowest
 // AIC, until a click on another's row of the distributions table) in the tiles and on the
@@ -17,34 +21,38 @@
 // and an active one no longer shown gives way to the best one. „Do porównania” hands the
 // active combination's stressed quantile to Hydrogram zlewni (store "reference"); it is off
 // while „Wyróżniony w wynikach” is „brak” (the first visit). Invalid inputs run nothing and
-// keep the last result („Dane niepełne”); an empty required field says so once touched.
-// „Zakres osi” under each chart sets its axis ranges without a new run, stored with the
-// inputs; „Auto” restores the ranges of the result (plan 2026-11-06, D8).
+// keep the last result („Dane niepełne”); an empty required field says so once touched, a
+// file Hydrolog could not read says why at once. „Zakres osi” under each chart sets its axis
+// ranges without a new run, stored with the inputs; „Auto” restores the ranges of the result
+// (plan 2026-11-06, D8).
 // A station's series handed off by Archiwista (ADR-0020, „Wczytaj z Archiwisty”) arrives
-// through useHandoffInbox as the source and values it opens with, and the data panel names
-// where it came from until the series is changed, with the providers' lines of the series
-// (its hand-off's, or for an older one the set GET api/session gives for the provider its
-// provenance names: attribution.js receivedLines), which every run of it carries as its
-// option `attribution` (the flood quantiles, the curves and the homogeneity tests; a run
-// waits for the session the lines need). A file brings its own lines, which the server
-// reads. The views and exports show and carry the lines of the run's envelope.
+// through useHandoffInbox as the section's file, its hand-off's text, which is read as
+// Hydrolog reads a hand-off (the columns `date` or `year` and its variable), and the data
+// panel names where it came from until the series is changed, with the providers' lines of
+// the series (its hand-off's, or for an older one the set the page's document gives for the
+// provider its provenance names: attribution.js receivedLines). Every run carries as its
+// option `attribution` the lines of the series: the hand-off's and those its file brings
+// (its columns of lines, the fields of a JSON document), as the server took them from a file
+// it read (the flood quantiles, the curves and the homogeneity tests; a run waits for the
+// page's document the lines need). The views and exports show and carry the lines of the
+// run's envelope.
 
 import { api } from "../../api.js";
 import { NO_LINES, linesOf, mergeLines, receivedLines, withAttribution } from "../../attribution.js";
 import { extent } from "../../charts/scale.js";
-import { useSession } from "../../controls/file-field.js";
 import { useHandoffInbox } from "../../handoff/handoff-panel.js";
 import { inputText, num, plural } from "../../format.js";
 import { FORM_ERROR } from "../../forms/command-form.js";
 import { fieldModel, isActive, toOptions, validate, withReason } from "../../forms/model.js";
 import { html, useEffect, useMemo, useRef, useState } from "../../html.js";
 import { common, t } from "../../labels/common.js";
-import { describeError, errors as errorTexts } from "../../labels/errors.js";
+import { describeError, errors as errorTexts, reasonText } from "../../labels/errors.js";
 import { statsInfo } from "../../labels/info/stats.js";
 import { shell } from "../../labels/shell.js";
 import { statystyka as texts } from "../../labels/statystyka.js";
-import { usePersistentState } from "../../persist.js";
 import { createChannel } from "../../recompute.js";
+import { readFileText, SeriesFileError } from "../../series-file.js";
+import { useSession } from "../../session.js";
 import { useStore } from "../../store.js";
 import { registerInfo, registerServed } from "../../ui/info.js";
 import { Seg } from "../../ui/seg.js";
@@ -56,33 +64,36 @@ import { exportSpec } from "./export.js";
 import { CenterBody, fitName, ResultsPanel } from "./results-panel.js";
 import {
   bestFit,
-  columnOption,
+  callOptions,
+  catalogField,
   COMMAND,
   CURVE_PERIODS,
   CURVES_CHANNEL,
   DISTRIBUTIONS,
+  FILE_FIELD,
+  fileSeries,
   FIT_METHODS,
   fitKey,
   formValues,
-  guessDateColumn,
-  guessValueColumn,
+  guessedColumns,
   HOMOGENEITY,
   HOMOGENEITY_CHANNEL,
   homogeneityOptions,
-  initialState,
+  keptFile,
   maximaYears,
   percentAt,
   periodsOf,
   quantileAt,
   rankedMaxima,
-  resolveColumn,
+  readFile,
   SECTION,
+  seriesOptions,
   shortNumber,
   shownFits,
   stressedPeriod,
   toggled,
   useCommandDoc,
-  useFileTable,
+  useSectionState,
 } from "./state.js";
 
 registerInfo(statsInfo);
@@ -90,17 +101,11 @@ registerInfo(statsInfo);
 const FORM_ID = "st-form";
 /** The axis limits of a store from before „Zakres osi”: every axis automatic. */
 const NO_AXES = Object.freeze({});
-
-/**
- * The key of a run's inputs: its options and the content of its file.
- *
- * @param {object|null} options the options
- * @param {object|null} file the session's entry of the input file
- * @returns {string} the key
- */
-function runKey(options, file) {
-  return JSON.stringify([options, file ? file.sha256 : null]);
-}
+/** The catalog's options the form leaves out with a file: its series is the file's. */
+const FILE_HIDES = Object.freeze(["values"]);
+const NO_HIDES = Object.freeze([]);
+/** The message of a required field not given. */
+const REQUIRED = withReason(reasonText("required"), "required");
 
 /**
  * The message of a failed request, in Polish.
@@ -114,6 +119,22 @@ function messageOf(error) {
 }
 
 /**
+ * The problems of the file of the series by field: none chosen (or one the page no longer
+ * has), one Hydrolog could not read, a column or cell of the series it would refuse.
+ *
+ * @param {object|null} file what the section keeps of the file (state.js keptFile)
+ * @param {{table: object|null, message?: string}|null} reading its reading (readFile)
+ * @param {object|null} read its series or the problem of one of its fields (fileSeries)
+ * @returns {Object<string, string>} the messages by field
+ */
+function fileProblems(file, reading, read) {
+  if (file && file.why === "unreadable") return { [FILE_FIELD]: file.message };
+  if (!reading) return { [FILE_FIELD]: REQUIRED };
+  if (!reading.table) return { [FILE_FIELD]: reading.message };
+  return read.problem ? { [read.problem.option]: read.problem.message } : {};
+}
+
+/**
  * The section „Statystyka przepływów”.
  *
  * @returns {object} the section
@@ -121,13 +142,20 @@ function messageOf(error) {
 export default function Statystyka() {
   const { doc, error: docError } = useCommandDoc(COMMAND);
   const session = useSession();
-  const [state, setState, reset] = usePersistentState(SECTION, initialState);
+  const [state, setState, reset] = useSectionState();
+  // A file read (the person's or a hand-off's series): its columns guessed from its header
+  const openFile = (file, received = null) =>
+    setState((old) => {
+      const reading = readFile(file);
+      const columns = reading && reading.table ? guessedColumns(reading.table) : { value_column: "", date_column: "" };
+      return { ...old, source: "file", file, values: { ...old.values, ...columns }, received };
+    });
   // A hand-off: its series replaces the section's, the distributions and periods stay.
-  useHandoffInbox(SECTION, ({ source, values: given, received }) => {
+  useHandoffInbox(SECTION, ({ file, received }) => {
     setTouched({});
     setFailure(null);
     setRun(null);
-    setState((old) => ({ ...old, source, values: { ...old.values, ...given }, received }));
+    openFile(keptFile({ ...file, kind: "handoff" }), received);
   });
   const [, setStatus] = useStore("status");
   const [, setContext] = useStore("context");
@@ -150,23 +178,43 @@ export default function Statystyka() {
   useEffect(() => {
     if (doc) registerServed(doc, (range) => (range.method === "flood_frequency" ? "stats-flood-frequency" : null));
   }, [doc]);
-  const values = useMemo(() => formValues(state, base), [state, base]);
-  const model = useMemo(() => (doc ? fieldModel(doc, { values }) : null), [doc, values]);
-  const problems = useMemo(() => (model ? validate(model, values) : {}), [model, values]);
-  const valid = Boolean(model) && !Object.keys(problems).length;
-  // The providers' lines of a received series (null while the session they need has not
-  // arrived: nothing runs before)
-  const lines = state.received ? receivedLines(state.received, session) : NO_LINES;
-  const linesKey = JSON.stringify(lines);
-  const options = useMemo(
-    () => (valid && lines !== null ? withAttribution(toOptions(model, values), lines) : null),
-    [valid, model, values, linesKey],
+  const fields = useMemo(
+    () =>
+      doc
+        ? {
+            file: catalogField(doc, FILE_FIELD, texts.inputFile),
+            value: catalogField(doc, "value_column", texts.valueColumn),
+            date: catalogField(doc, "date_column", texts.dateColumn),
+          }
+        : null,
+    [doc],
   );
-
-  const files = (session && session.files) || [];
-  const path = state.source === "file" ? state.values.input_file || "" : "";
-  const file = files.find((item) => item.path === path) || null;
-  const preview = useFileTable(file ? path : null, file ? file.sha256 : null);
+  const values = useMemo(() => formValues(state, base), [state, base]);
+  const fromFile = state.source === "file";
+  const hide = fromFile ? FILE_HIDES : NO_HIDES;
+  const model = useMemo(() => (doc ? fieldModel(doc, { values, hide }) : null), [doc, values, hide]);
+  // The file and its series as Hydrolog reads them (read once per file)
+  const file = fromFile ? state.file || null : null;
+  const reading = readFile(file);
+  const table = reading ? reading.table : null;
+  const read = useMemo(() => (table ? fileSeries(table, state.values) : null), [table, state.values.value_column, state.values.date_column]);
+  const formProblems = useMemo(() => (model ? validate(model, values) : {}), [model, values]);
+  const problems = useMemo(
+    () => (fromFile ? { ...fileProblems(file, reading, read), ...formProblems } : formProblems),
+    [fromFile, file, reading, read, formProblems],
+  );
+  const valid = Boolean(model) && !Object.keys(problems).length;
+  // The providers' lines of a received series (null while the page's document they need has
+  // not arrived: nothing runs before) and those the file brings
+  const lines = state.received ? receivedLines(state.received, session) : NO_LINES;
+  const sentLines = mergeLines(lines, table ? table.lines : NO_LINES);
+  const linesKey = JSON.stringify(sentLines);
+  const options = useMemo(() => {
+    if (!valid || sentLines === null) return null;
+    const sent = toOptions(model, values);
+    return withAttribution(fromFile ? { ...sent, ...seriesOptions(read.series) } : sent, sentLines);
+  }, [valid, model, values, fromFile, read, linesKey]);
+  const tested = useMemo(() => (options ? homogeneityOptions(options, fromFile ? read.series : null) : null), [options]);
 
   // A first visit: the catalog's default return periods
   useEffect(() => {
@@ -177,40 +225,24 @@ export default function Statystyka() {
     setState((old) => (old.values.return_periods !== undefined ? old : { ...old, values: { ...old.values, return_periods: text } }));
   }, [base, state.values.return_periods]);
 
-  // The columns of a new file: the last column of numbers, a column of dates
-  useEffect(() => {
-    if (preview.state !== "ok") return;
-    const { columns } = preview.table;
-    setState((old) => {
-      const next = { ...old.values };
-      let changed = false;
-      if (!next.value_column || !resolveColumn(next.value_column, columns)) {
-        const guess = guessValueColumn(preview.table);
-        if (guess && columnOption(guess, columns) !== next.value_column) {
-          next.value_column = columnOption(guess, columns);
-          changed = true;
-        }
-      }
-      if (next.date_column === undefined) {
-        const guess = guessDateColumn(preview.table);
-        next.date_column = guess ? columnOption(guess, columns) : "";
-        changed = true;
-      }
-      return changed ? { ...old, values: next } : old;
-    });
-  }, [preview]);
-
   const onValue = (name, value) => {
     setTouched((old) => ({ ...old, [name]: true }));
-    setState((old) => {
-      const next = { ...old.values, [name]: value };
-      if (name === "input_file" && value !== old.values.input_file) {
-        next.value_column = undefined;
-        next.date_column = undefined;
-      }
-      const series = name === "input_file" || name === "values";
-      return { ...old, values: next, received: series ? null : old.received };
-    });
+    setState((old) => ({ ...old, values: { ...old.values, [name]: value }, received: name === "values" ? null : old.received }));
+  };
+
+  // A file of the person's: read in the browser, nothing is sent; another series than a
+  // received one, whose origin goes
+  const onFile = async (chosen) => {
+    setTouched((old) => ({ ...old, [FILE_FIELD]: true }));
+    let text;
+    try {
+      text = await readFileText(chosen);
+    } catch (error) {
+      const message = error instanceof SeriesFileError ? error.message : t(texts.file.browser, { message: messageOf(error) });
+      setState((old) => ({ ...old, source: "file", file: { name: chosen.name, text: null, bytes: chosen.size, why: "unreadable", message }, received: null }));
+      return;
+    }
+    openFile(keptFile({ name: chosen.name, text, bytes: chosen.size }));
   };
 
   const onSource = (source) => {
@@ -233,10 +265,10 @@ export default function Statystyka() {
       return { ...old, axes };
     });
 
-  // Live recompute (plan 2026-11-06, D9; recompute.js as in Hydrogram zlewni): valid inputs,
-  // their file's columns read, run the tables, the curves and the homogeneity tests 250 ms
-  // after the last change; only the newest run's outcome is applied
-  const key = options && !(file && preview.state === "loading") ? runKey(options, file) : null;
+  // Live recompute (plan 2026-11-06, D9; recompute.js as in Hydrogram zlewni): valid inputs
+  // run the tables, the curves and the homogeneity tests 250 ms after the last change; only
+  // the newest run's outcome is applied
+  const key = useMemo(() => (options ? JSON.stringify([options, tested]) : null), [options, tested]);
   const latestKey = useRef(key);
   latestKey.current = key;
 
@@ -254,13 +286,13 @@ export default function Statystyka() {
       });
       return;
     }
-    const { sent, table, envelope, drawn, homogeneity } = value;
+    const { sent, series, envelope, drawn, homogeneity } = value;
     const result = envelope.status === "ok" ? envelope.result : null;
-    const column = table && sent.value_column ? resolveColumn(sent.value_column, table.columns) : null;
-    const years = result ? maximaYears(result, table, column) : null;
+    const years = result ? maximaYears(result, series.years) : null;
     setFailure(null);
     setRun({
       options: sent,
+      ...series,
       envelope,
       key: value.key,
       curves: drawn.envelope ? drawn.envelope.result : null,
@@ -278,7 +310,17 @@ export default function Statystyka() {
       return;
     }
     const sent = options;
-    const table = preview.state === "ok" ? preview.table : null;
+    const asked = tested;
+    // What the run names and shows besides its result: the call, the series' name (its
+    // file's, the hand-off's subject; none pasted), the missing values left out and the
+    // years of a file's maxima
+    const series = {
+      call: callOptions(sent, file, state.values),
+      name: file ? file.name : null,
+      handoff: Boolean(file && file.kind === "handoff"),
+      missing: read ? read.series.missing : null,
+      years: read ? read.years : null,
+    };
     channel.request(async (signal) => {
       // The curves and the homogeneity tests are not the result: their failure leaves it shown
       const beside = (promise) =>
@@ -290,9 +332,9 @@ export default function Statystyka() {
           });
       try {
         const curves = beside(api.run(COMMAND, { ...sent, return_periods: [...CURVE_PERIODS] }, { channel: CURVES_CHANNEL, signal }));
-        const tested = beside(api.run(HOMOGENEITY, homogeneityOptions(sent, table), { channel: HOMOGENEITY_CHANNEL, signal }));
-        const [envelope, drawn, homogeneity] = await Promise.all([api.run(COMMAND, sent, { channel: SECTION, signal }), curves, tested]);
-        return { key, sent, table, envelope, drawn, homogeneity };
+        const testedRun = beside(api.run(HOMOGENEITY, asked, { channel: HOMOGENEITY_CHANNEL, signal }));
+        const [envelope, drawn, homogeneity] = await Promise.all([api.run(COMMAND, sent, { channel: SECTION, signal }), curves, testedRun]);
+        return { key, sent, series, envelope, drawn, homogeneity };
       } catch (error) {
         if (error && error.name === "AbortError") throw error;
         return { key, error: error && error.doc ? error.doc : { code: "internal_error", message: messageOf(error) } };
@@ -339,7 +381,7 @@ export default function Statystyka() {
   const runStressed = stressedPeriod(runPeriods, state.chosen);
   const periods = periodsOf(state.values.return_periods);
   const stressed = stressedPeriod(periods, state.chosen);
-  const runFile = run ? (typeof run.options.input_file === "string" ? run.options.input_file.replace(/^in\//, "") : texts.pasted) : null;
+  const runFile = run ? run.name || texts.pasted : null;
 
   // The badge and the state under the panel Dane, as in Hydrogram zlewni: the form's problems
   // (no run, the last result kept), an error of the server, busy, ok
@@ -351,9 +393,9 @@ export default function Statystyka() {
   } else if (current) {
     badge = status("error", undefined, current.text);
     calc = { kind: "bad", text: texts.calc.error };
-  } else if (busy || (file && preview.state === "loading")) {
+  } else if (busy) {
     badge = status("busy");
-    calc = { kind: "busy", text: busy ? texts.calc.busy : texts.file.loading };
+    calc = { kind: "busy", text: texts.calc.busy };
   } else if (key && run && run.key === key) {
     if (result) badge = status("ok");
     calc = { kind: "ok", text: texts.calc.ok };
@@ -377,9 +419,8 @@ export default function Statystyka() {
     context = known
       ? t(texts.contextRange, { file: runFile, years, first: known[0], last: known[1] })
       : t(texts.context, { file: runFile, years });
-  } else if (state.source === "file" && path) {
-    const name = path.replace(/^in\//, "");
-    context = preview.state === "ok" ? t(texts.context, { file: name, years: plural(preview.table.rows, texts.rowForms) }) : name;
+  } else if (file) {
+    context = table ? t(texts.context, { file: file.name, years: plural(table.rows, texts.rowForms) }) : file.name;
   } else if (state.source === "paste") {
     context = texts.pasted;
   }
@@ -408,9 +449,7 @@ export default function Statystyka() {
     referenceState = { pressed: false, toggle: null };
   }
 
-  const spec = result
-    ? exportSpec({ options: run.options, envelope: run.envelope, ticked, chartSvg: tab === "chart" ? chartSvg : null })
-    : null;
+  const spec = result ? exportSpec({ run, ticked, chartSvg: tab === "chart" ? chartSvg : null }) : null;
 
   let leftBody;
   if (docError) leftBody = html`<p class="err" role="alert">${docError}</p>`;
@@ -420,13 +459,15 @@ export default function Statystyka() {
       model=${model}
       values=${values}
       source=${state.source}
+      file=${file}
+      reading=${reading}
+      fields=${fields}
       received=${state.received || null}
       lines=${lines}
       errors=${shownErrors}
       onValue=${onValue}
       onSource=${onSource}
-      session=${session}
-      preview=${preview}
+      onFile=${onFile}
       shown=${state.shown}
       onShown=${onShown}
       periods=${periods}

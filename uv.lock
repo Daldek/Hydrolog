@@ -733,6 +733,11 @@ raster = [
     { name = "pyproj" },
     { name = "rasterio" },
 ]
+server = [
+    { name = "obserwator" },
+    { name = "starlette" },
+    { name = "uvicorn" },
+]
 viz = [
     { name = "matplotlib" },
     { name = "seaborn" },
@@ -762,6 +767,7 @@ requires-dist = [
     { name = "obserwator", marker = "extra == 'all'", git = "https://github.com/Daldek/Obserwator.git?tag=v3.3.2" },
     { name = "obserwator", marker = "extra == 'gui'", git = "https://github.com/Daldek/Obserwator.git?tag=v3.3.2" },
     { name = "obserwator", marker = "extra == 'pmaxtp'", git = "https://github.com/Daldek/Obserwator.git?tag=v3.3.2" },
+    { name = "obserwator", marker = "extra == 'server'", git = "https://github.com/Daldek/Obserwator.git?tag=v3.3.2" },
     { name = "platformdirs", specifier = ">=4.0" },
     { name = "pyproj", marker = "extra == 'all'", specifier = ">=3.6" },
     { name = "pyproj", marker = "extra == 'raster'", specifier = ">=3.6" },
@@ -772,10 +778,12 @@ requires-dist = [
     { name = "seaborn", marker = "extra == 'viz'", specifier = ">=0.12" },
     { name = "starlette", marker = "extra == 'all'", specifier = ">=1.10,<2" },
     { name = "starlette", marker = "extra == 'gui'", specifier = ">=1.10,<2" },
+    { name = "starlette", marker = "extra == 'server'", specifier = ">=1.10,<2" },
     { name = "uvicorn", marker = "extra == 'all'", specifier = ">=0.54,<1" },
     { name = "uvicorn", marker = "extra == 'gui'", specifier = ">=0.54,<1" },
+    { name = "uvicorn", marker = "extra == 'server'", specifier = ">=0.54,<1" },
 ]
-provides-extras = ["raster", "mcp", "viz", "pmaxtp", "gui", "all"]
+provides-extras = ["raster", "mcp", "viz", "pmaxtp", "server", "gui", "all"]
 
 [package.metadata.requires-dev]
 dev = [

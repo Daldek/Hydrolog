@@ -59,15 +59,17 @@ from tests.e2e.conftest import (
     kamiennik_inputs,
     open_part,
     pmaxtp_curve,
+    pmaxtp_options,
     pmaxtp_route,
     seed_hydrogram,
     sources_listed,
     sources_shown,
 )
+from tests.e2e.test_polecenia import options_sent
 
-RUN = "/api/run/hydrograph/generate"
-LUTZ = "/api/run/uh/nash"
-PMAXTP = "/api/run/precip/pmaxtp"
+RUN = "/api/v1/hydrograph/generate"
+LUTZ = "/api/v1/uh/nash"
+PMAXTP = "/api/v1/precip/pmaxtp"
 FETCHED = {
     **KAMIENNIK_POINT,
     "duration_min": 720,
@@ -121,7 +123,7 @@ PMAXTP_LINES = {
     ]
 }
 """The option `attribution` of a run with the example's PMAXTP depth: its lines (a depth
-kept before them takes PMAXTP's set of GET api/session)."""
+kept before them takes PMAXTP's set of the page's document, ``view attribution``)."""
 LUTZ_OPTIONS = {
     "area_km2": 37.22,
     "lutz_length_km": 15.88,
@@ -237,8 +239,8 @@ def open_hydrogram(tab: Tab, path: str = "#hydrogram") -> Page:
 
 
 class Runs:
-    """The options of every ``hydrograph generate``, ``uh nash`` and ``precip pmaxtp``
-    a page sends."""
+    """The options of every ``hydrograph generate`` (the JSON of a ``POST``), ``uh
+    nash`` and ``precip pmaxtp`` (the query of a ``GET``) a page sends."""
 
     def __init__(self, page: Page) -> None:
         self.generate: list[dict[str, Any]] = []
@@ -247,15 +249,12 @@ class Runs:
         page.on("request", self._record)
 
     def _record(self, request: Request) -> None:
-        body = request.post_data_json if request.method == "POST" else None
-        if not isinstance(body, dict):
-            return
         if RUN in request.url:
-            self.generate.append(body)
+            self.generate.append(options_sent(request))
         elif LUTZ in request.url:
-            self.lutz.append(body)
+            self.lutz.append(options_sent(request))
         elif PMAXTP in request.url:
-            self.pmaxtp.append(body)
+            self.pmaxtp.append(pmaxtp_options(request.url))
 
 
 def field(page: Page, name: str) -> Locator:
@@ -1005,7 +1004,7 @@ def test_a_result_that_fails_to_draw_is_an_error_not_the_last_result(
         envelope["result"]["discharge_m3s"] = None  # the table cannot read it
         route.fulfill(response=answer, json=envelope)
 
-    page.route(f"**{RUN}?*", broken)
+    page.route(f"**{RUN}", broken)
     with page.expect_response(lambda answer: RUN in answer.url):
         field(page, "cn").fill("70")
     center = page.locator(f'{CENTER} [data-render-error="center"]')
@@ -1017,11 +1016,11 @@ def test_a_result_that_fails_to_draw_is_an_error_not_the_last_result(
     )
 
     # A result that draws is current again; „Wyczyść” drops a failed one
-    page.unroute(f"**{RUN}?*")
+    page.unroute(f"**{RUN}")
     field(page, "cn").fill("65")
     shows(page, "57,90", "6:40", "1 046 738")
     expect(center).to_have_count(0)
-    page.route(f"**{RUN}?*", broken)
+    page.route(f"**{RUN}", broken)
     field(page, "cn").fill("70")
     expect(center).to_be_visible()
     page.locator(LEFT).get_by_role("button", name="Wyczyść").click()
@@ -1271,7 +1270,7 @@ def test_the_cli_line_run_by_the_cli_gives_the_same_peak(tab: Tab) -> None:
         envelope = answered.value.json()
         options = answered.value.request.post_data_json
         line = format_command("hydrograph generate", options)
-        # The line shown, unwrapped, is the options sent, formatted by the server
+        # The line shown, unwrapped, is the options sent as the CLI writes them
         page.wait_for_function(
             r"""(line) => {
               const shown = document.querySelector('.view-panel.right .cli pre');
@@ -1600,7 +1599,7 @@ def test_the_explanations_show_exactly_the_ranges_hydrolog_serves(tab: Tab) -> N
         for command in ["hydrograph generate", "tc watershed", "stats flood-frequency"]
     }
     every = [found for ranges in documents.values() for found in ranges]
-    schema = page.request.get(tab.base + "api/schemas/hydrolog-network-1.schema.json")
+    schema = page.request.get(tab.base + "schemas/hydrolog-network-1.schema.json")
     muskingum = next(
         branch["properties"]["x"]
         for branch in schema.json()["$defs"]["node"]["oneOf"]
@@ -1870,11 +1869,12 @@ def test_the_state_gives_the_options_of_the_mockups_calls(tab: Tab) -> None:
     got = tab.page.evaluate(
         """async ([example, stored]) => {
           const s = await import('./src/sections/hydrogram/state.js');
-          const doc = await (await fetch('api/commands/hydrograph/generate')).json();
-          const schema = await (
-            await fetch('api/schemas/hydrolog-network-1.schema.json')
-          ).json();
-          const pmaxtpDoc = await (await fetch('api/commands/precip/pmaxtp')).json();
+          const { api } = await import('./src/api.js');
+          const [doc, schema, pmaxtpDoc] = await Promise.all([
+            api.command('hydrograph generate'),
+            api.schema('hydrolog-network-1.schema.json'),
+            api.command('precip pmaxtp'),
+          ]);
           const models = s.inputModels(doc, schema, pmaxtpDoc);
           const read = s.readWatershed(example);
           const base = s.normalize({...stored, watershed: read.texts});
@@ -2034,7 +2034,7 @@ def test_pmaxtp_fetches_the_depth_of_the_point_once_and_keeps_it(tab: Tab) -> No
     with tab.page.expect_response(lambda answer: PMAXTP in answer.url) as answered:
         tab.open("#hydrogram")
     page = tab.page
-    assert answered.value.request.post_data_json == FETCHED
+    assert pmaxtp_options(answered.value.url) == FETCHED
     envelope = answered.value.json()
     result = envelope["result"]
     assert result["depth_mm"] == 101.82
@@ -2081,12 +2081,12 @@ def test_pmaxtp_fetches_the_depth_of_the_point_once_and_keeps_it(tab: Tab) -> No
     table = recorded_pmaxtp(PMAXTP_TABLE)["data"]["ks"]
     with page.expect_response(lambda answer: PMAXTP in answer.url) as again:
         field(page, "pmaxtp_probability_pct").select_option("0.5")
-    assert again.value.request.post_data_json == {**FETCHED, "probability_percent": 0.5}
+    assert pmaxtp_options(again.value.url) == {**FETCHED, "probability_percent": 0.5}
     expect(depth).to_have_value(input_text(table["720"]["0.5"]))
     shows_peak(page, {**KAMIENNIK, "total_mm": table["720"]["0.5"]})
     with page.expect_response(lambda answer: PMAXTP in answer.url) as amp:
         field(page, "pmaxtp_method").select_option("AMP")
-    assert (amp.value.request.post_data_json or {}).get("method") == "AMP"
+    assert pmaxtp_options(amp.value.url)["method"] == "AMP"
     expect(source).to_have_text("PMAXTP IMGW-PIB, metoda AMP")
 
 
@@ -2171,7 +2171,7 @@ def test_euler_ii_is_built_from_the_pmaxtp_depths_of_its_probability(tab: Tab) -
     ):
         choose(page, "hg-shape-label", "Euler II")
     curve = pmaxtp_curve("1")
-    assert answered.value.request.post_data_json == hour
+    assert pmaxtp_options(answered.value.url) == hour
     assert answered.value.json()["result"]["depth_duration_mm"] == curve
     # The run sends the PMAXTP depth of D and the depths of every duration, no peak
     # position: the step has none, its note says how the storm is built

@@ -4,9 +4,9 @@
 ``hydrolog-commands/1`` description of one command or a page of the whole catalog,
 ``commands guide`` the English guide for AI agents generated from the catalog
 (and, with ``output`` or ``inject``, writes it to a file) and ``commands batch`` runs
-the catalog calls of a JSON Lines file in one process. The functions are re-exported
-by :mod:`hydrolog.operations`; the conventions of the operation layer are described
-there.
+catalog calls, of a JSON Lines file or given inline, in one process. The functions
+are re-exported by :mod:`hydrolog.operations`; the conventions of the operation layer
+are described there.
 """
 
 from __future__ import annotations
@@ -14,10 +14,12 @@ from __future__ import annotations
 import json
 import logging
 import os
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Final, NoReturn
 
+from hydrolog import _progress
 from hydrolog._atomic import atomic_output
 from hydrolog._serialization import JsonResultMixin
 from hydrolog.agent_guide import GUIDE_FORMATS, GuideFormat, agent_guide, inject_block
@@ -299,8 +301,9 @@ class BatchFailure(JsonResultMixin):
     Attributes
     ----------
     line : int
-        Line of the call in the input file, from 1; also the line of its error
-        document in the output file.
+        Number of the call from 1: its line in the input file or its item of
+        ``calls``; also the line of its error document in the output file and its
+        item of ``results``.
     command : str or None
         The command of the call: its catalog name, the text of the line when no
         command has it, ``None`` when the line names none.
@@ -320,40 +323,58 @@ class BatchResult(JsonResultMixin):
     Attributes
     ----------
     n_calls : int
-        Calls (lines) of the input file.
+        Calls (lines of the input file or items of ``calls``).
     n_ok : int
-        Calls whose line in the output file is a ``hydrolog-result/1`` envelope.
+        Calls whose result is a ``hydrolog-result/1`` envelope.
     n_failed : int
-        Calls whose line is a ``hydrolog-error/1`` document.
+        Calls whose result is a ``hydrolog-error/1`` document.
     failed : list of BatchFailure
-        The failed calls, in the order of the file.
+        The failed calls, in the order of the calls.
+    results : list of dict or None
+        Without ``output``: the result of each call, in order, item i exactly the
+        JSON value that line i of the output file would hold (the envelope or the
+        error document); ``None`` when the results are written to ``output``.
     """
 
     n_calls: int
     n_ok: int
     n_failed: int
     failed: list[BatchFailure] = field(default_factory=list)
+    results: list[dict[str, Any]] | None = None
 
 
-def _bad_line(number: int, problem: str) -> InvalidParameterError:
-    """Return the ``validation_error`` of a line that is not a call."""
+@dataclass(frozen=True)
+class _Origin:
+    """Where the calls of a batch come from: the option and how a call is named."""
+
+    option: str
+    label: str
+    base: Path | None
+    """Directory that a relative path of a call is taken from; ``None`` keeps it."""
+
+    def call(self, number: int) -> str:
+        """Return how a message names call ``number``."""
+        return f"{self.label} {number} of the batch"
+
+
+def _bad_line(origin: _Origin, number: int, problem: str) -> InvalidParameterError:
+    """Return the ``validation_error`` of a line or item that is not a call."""
     return InvalidParameterError(
-        f"Line {number} of the batch is not a call: {problem}",
-        details={"option": "input_file", "reason": "invalid_call", "line": number},
-        hint=(
-            'Write each call on one line as {"command": "<group> <verb>", '
-            '"options": {...}}.'
-        ),
+        f"{origin.call(number)} is not a call: {problem}",
+        details={"option": origin.option, "reason": "invalid_call", "line": number},
+        hint=('Write each call as {"command": "<group> <verb>", "options": {...}}.'),
     )
 
 
-def _call_of(item: object, number: int) -> tuple[Command, dict[str, Any]]:
-    """Return the command and the options of the parsed line ``number``.
+def _call_of(
+    item: object, number: int, origin: _Origin
+) -> tuple[Command, dict[str, Any]]:
+    """Return the command and the options of the parsed call ``number``.
 
     Raises
     ------
     InvalidParameterError
-        If the line is not ``{"command": str, "options": object}`` (``reason``
+        If the call is not ``{"command": str, "options": object}`` (``reason``
         ``invalid_call``) or is a call that a batch does not run (``not_in_batch``):
         ``commands batch``, ``gui serve``, a command that uses the network, a call
         that gives an output option.
@@ -361,21 +382,29 @@ def _call_of(item: object, number: int) -> tuple[Command, dict[str, Any]]:
         If no command has the name.
     """
     if isinstance(item, ValueError):
-        raise _bad_line(number, f"not JSON ({item})")
+        raise _bad_line(origin, number, f"not JSON ({item})")
     if not isinstance(item, dict) or set(item) != {"command", "options"}:
         raise _bad_line(
-            number, "not a JSON object with exactly the keys command and options"
+            origin,
+            number,
+            "not a JSON object with exactly the keys command and options",
         )
     name, options = item["command"], item["options"]
     if not isinstance(name, str) or not isinstance(options, dict):
-        raise _bad_line(number, "command must be a string and options a JSON object")
+        raise _bad_line(
+            origin, number, "command must be a string and options a JSON object"
+        )
     command = get_command(name)
     refusal = _refusal(command, options)
     if refusal is not None:
         raise InvalidParameterError(
-            f"Line {number} of the batch calls {command.name!r}, which a batch does "
+            f"{origin.call(number)} calls {command.name!r}, which a batch does "
             f"not run: {refusal}",
-            details={"option": "input_file", "reason": "not_in_batch", "line": number},
+            details={
+                "option": origin.option,
+                "reason": "not_in_batch",
+                "line": number,
+            },
             hint="Run it on its own.",
         )
     return command, options
@@ -388,8 +417,12 @@ def _named(item: object) -> str | None:
     return None
 
 
-def _against(command: Command, options: dict[str, Any], base: Path) -> dict[str, Any]:
+def _against(
+    command: Command, options: dict[str, Any], base: Path | None
+) -> dict[str, Any]:
     """Return the options with each relative path option taken under ``base``."""
+    if base is None:
+        return options
     resolved = dict(options)
     for option in command.options:
         value = resolved.get(option.name)
@@ -409,22 +442,22 @@ def _line_text(document: dict[str, Any]) -> str:
 
 
 def _run_line(
-    item: object, number: int, base: Path, allowed: tuple[str, ...] | None
-) -> tuple[str, BatchFailure | None, Item]:
-    """Run the call of one line: its output line, its failure and its item."""
+    item: object, number: int, origin: _Origin, allowed: tuple[str, ...] | None
+) -> tuple[dict[str, Any], str, BatchFailure | None, Item]:
+    """Run one call: its document, the document's line, its failure and its item."""
     command: Command | None = None
     try:
-        command, options = _call_of(item, number)
+        command, options = _call_of(item, number, origin)
         envelope = run_command(
-            command, _against(command, options, base), allowed_dirs=allowed
+            command, _against(command, options, origin.base), allowed_dirs=allowed
         ).to_dict()
-        return _line_text(envelope), None, Item(number, "ok")
+        return envelope, _line_text(envelope), None, Item(number, "ok")
     except Exception as exc:
         name = None if command is None else command.name
         document = error_document(exc, name)
         if document["code"] == "internal_error":
             _LOG.error(
-                "Line %d of the batch failed with an internal error",
+                "Call %d of the batch failed with an internal error",
                 number,
                 exc_info=exc,
             )
@@ -438,60 +471,90 @@ def _run_line(
             reason=reason if isinstance(reason, str) else None,
             message=document["message"],
         )
-        return _line_text(document), failure, outcome
+        return document, _line_text(document), failure, outcome
+
+
+def _inline_calls(calls: object) -> list[object]:
+    """Return the calls of the option ``calls``: a non-empty list.
+
+    An item that is not a call is not refused here: like a bad line of a file, it gets
+    its own error document.
+    """
+    if isinstance(calls, str | bytes | Mapping) or not isinstance(calls, Sequence):
+        raise InvalidParameterError(
+            "Option 'calls': must be a list of calls",
+            details={"option": "calls", "reason": "type"},
+            hint='Give [{"command": "<group> <verb>", "options": {...}}, ...].',
+        )
+    if not calls:
+        raise InvalidParameterError(
+            "Option 'calls': must not be an empty list",
+            details={"option": "calls", "reason": "empty"},
+        )
+    return list(calls)
 
 
 def commands_batch(
     *,
-    input_file: str | os.PathLike[str],
-    output: str | os.PathLike[str],
+    input_file: str | os.PathLike[str] | None = None,
+    calls: Sequence[Mapping[str, Any]] | None = None,
+    output: str | os.PathLike[str] | None = None,
     force: bool = False,
     check: bool = False,
 ) -> OperationOutput:
-    r"""Run the catalog calls of a JSON Lines file in one process (``commands batch``).
+    r"""Run catalog calls in one process (``commands batch``).
 
-    Each line of ``input_file`` is one call, ``{"command": "<name or operation id>",
-    "options": {...}}``; line i of ``output`` is the result of call i: the
-    ``hydrolog-result/1`` envelope of :func:`hydrolog.catalog.run_command`, or the
-    ``hydrolog-error/1`` document of its error
-    (:func:`hydrolog.exceptions.error_document`), as compact UTF-8 JSON, the very line
-    that the command line prints with ``--json`` for the call alone (the envelope on
-    stdout, the error document as the last line of stderr). A failing call does not
-    stop the batch. A relative path in the options of a call is taken from the
-    directory of ``input_file``, and the call runs under the path policy of the batch
-    itself (the ``allowed_dirs`` of its own call, MCP's ``--allow-dir``). A line that
-    is not such a call gets a ``validation_error`` document, and so does a call that a
-    batch does not run (``not_in_batch``): ``commands batch``, ``gui serve``, a
-    command that uses the network (``precip pmaxtp``) and a call that gives an output
-    option (``output``, ``output_dir``, ``schematic``): a batch runs offline and writes
-    only its ``output``, so its plan and its effects are those of its catalog entry.
+    The calls are the lines of ``input_file`` or the items of ``calls``, each
+    ``{"command": "<name or operation id>", "options": {...}}``. The result of call i
+    is the ``hydrolog-result/1`` envelope of :func:`hydrolog.catalog.run_command`, or
+    the ``hydrolog-error/1`` document of its error
+    (:func:`hydrolog.exceptions.error_document`): with ``output`` it is line i of that
+    file, as compact UTF-8 JSON, the very line that the command line prints with
+    ``--json`` for the call alone (the envelope on stdout, the error document as the
+    last line of stderr); without ``output`` it is item i of the result's ``results``,
+    the JSON value of that line, and nothing is written. A failing call does not stop
+    the batch. A relative path in the options of a call of ``input_file`` is taken from
+    the directory of that file; one of ``calls`` stays as it is, relative to the
+    working directory, as in a call of its own. Every call runs under the path policy
+    of the batch itself (the ``allowed_dirs`` of its own call, MCP's ``--allow-dir``).
+    A line or item that is not such a call gets a ``validation_error`` document, and so
+    does a call that a batch does not run (``not_in_batch``): ``commands batch``,
+    ``gui serve``, a command that uses the network (``precip pmaxtp``) and a call that
+    gives an output option (``output``, ``output_dir``, ``schematic``): a batch runs
+    offline and writes at most its ``output``, so its plan and its effects are those of
+    its catalog entry. The progress (:func:`hydrolog._progress.report`) is the number
+    of calls done out of all.
 
     Parameters
     ----------
-    input_file : str or os.PathLike
+    input_file : str or os.PathLike, optional
         The calls: a UTF-8 JSON Lines file, one call per line (no blank lines).
-    output : str or os.PathLike
+    calls : sequence of Mapping, optional
+        The calls inline, instead of ``input_file``: each what one line of it holds.
+    output : str or os.PathLike, optional
         The JSON Lines file of the results, written atomically when the last call is
         done (missing directories are created); an existing file is replaced only with
-        ``force``.
+        ``force``. Without it the results are returned in ``results``.
     force : bool, optional
         Replace an existing ``output`` file, by default ``False``.
     check : bool, optional
-        Plan without effects: return the ``hydrolog-plan/1`` document of ``output``,
-        run nothing and write nothing.
+        Plan without effects: return the ``hydrolog-plan/1`` document of ``output``
+        (no target without it), run nothing and write nothing.
 
     Returns
     -------
     OperationOutput
-        ``result`` is a :class:`BatchResult` (counts and the failed calls) with the
-        written file; ``items`` holds the outcome of each line (``id`` the line), so the
-        envelope's ``status`` is ``partial`` when some calls failed and ``failed`` when
-        all did. With ``check`` the result is the plan.
+        ``result`` is a :class:`BatchResult` (counts, the failed calls and, without
+        ``output``, the results) with the written file; ``items`` holds the outcome of
+        each call (``id`` its number), so the envelope's ``status`` is ``partial`` when
+        some calls failed and ``failed`` when all did. With ``check`` the result is the
+        plan.
 
     Raises
     ------
     InvalidParameterError
-        If ``output`` is ``input_file``.
+        If neither or both of ``input_file`` and ``calls`` are given, ``calls`` is not
+        a non-empty list, or ``output`` is ``input_file``.
     ConflictError
         If ``output`` exists and ``force`` is not given.
     NotFoundError, InputDataError
@@ -499,38 +562,68 @@ def commands_batch(
     OutputError
         If ``output`` cannot be written.
     """
-    refuse_input_as_output(output, {"input_file": input_file})
+    if (input_file is None) == (calls is None):
+        raise InvalidParameterError(
+            "Give exactly one of 'input_file' or 'calls'",
+            details={
+                "option": "calls" if calls is not None else "input_file",
+                "reason": "one_of",
+                "groups": [["input_file"], ["calls"]],
+            },
+        )
+    if output is not None:
+        refuse_input_as_output(output, {"input_file": input_file})
     plan = plan_outputs({"output": output}, force=force)
     if check:
         return plan_output(plan)
     if (error := conflict_error(plan)) is not None:
         raise error
-    calls = read_json_lines(input_file)
-    base = Path(input_file).parent
+    listed: list[object]
+    if input_file is not None:
+        listed = read_json_lines(input_file)
+        origin = _Origin("input_file", "Line", Path(input_file).parent)
+    else:
+        listed = _inline_calls(calls)
+        origin = _Origin("calls", "Call", None)
     allowed = call_allowed_dirs()
-    target = Path(plan.targets[0].path)
+    total = len(listed)
     failed: list[BatchFailure] = []
     items: list[Item] = []
-    try:
-        with (
-            atomic_output(target) as temporary,
-            temporary.open("w", encoding="utf-8", newline="\n") as stream,
-        ):
-            for number, item in enumerate(calls, start=1):
-                line, failure, outcome = _run_line(item, number, base, allowed)
-                stream.write(line + "\n")
-                items.append(outcome)
-                if failure is not None:
-                    failed.append(failure)
-    except OSError as exc:
-        raise OutputError(
-            f"Cannot write the results of the batch {target}: {exc}",
-            details={"path": str(target), "reason": "output_unwritable"},
-        ) from exc
+
+    def run_all() -> Iterator[tuple[dict[str, Any], str]]:
+        _progress.report(0, total)
+        for number, item in enumerate(listed, start=1):
+            document, line, failure, outcome = _run_line(item, number, origin, allowed)
+            items.append(outcome)
+            if failure is not None:
+                failed.append(failure)
+            yield document, line
+            _progress.report(number, total)
+
+    results: list[dict[str, Any]] | None = None
+    files: tuple[Path, ...] = ()
+    if plan.targets:
+        target = Path(plan.targets[0].path)
+        try:
+            with (
+                atomic_output(target) as temporary,
+                temporary.open("w", encoding="utf-8", newline="\n") as stream,
+            ):
+                for _, line in run_all():
+                    stream.write(line + "\n")
+        except OSError as exc:
+            raise OutputError(
+                f"Cannot write the results of the batch {target}: {exc}",
+                details={"path": str(target), "reason": "output_unwritable"},
+            ) from exc
+        files = (target,)
+    else:
+        results = [document for document, _ in run_all()]
     result = BatchResult(
-        n_calls=len(calls),
-        n_ok=len(calls) - len(failed),
+        n_calls=total,
+        n_ok=total - len(failed),
         n_failed=len(failed),
         failed=failed,
+        results=results,
     )
-    return OperationOutput(result, files=(target,), replaced=plan.replaced, items=items)
+    return OperationOutput(result, files=files, replaced=plan.replaced, items=items)

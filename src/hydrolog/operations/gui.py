@@ -47,7 +47,7 @@ class GuiServeResult(JsonResultMixin):
     stopped_at: str
 
 
-def _loopback(host: str) -> bool:
+def loopback(host: str) -> bool:
     """Whether ``host`` is reachable from this computer only."""
     if host.lower() == "localhost":
         return True
@@ -139,7 +139,7 @@ def gui_serve(
     require_gui_extra()
     url = url_of(host, port)
     notices: list[Notice] = []
-    if not _loopback(host):
+    if not loopback(host):
         notices.append(notice("exposed_without_auth", host=host, url=url))
     if check:
         plan: dict[str, Any] = {

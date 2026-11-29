@@ -13,6 +13,7 @@ COMMANDS: tuple[Command, ...] = (
     Command(
         name="config show",
         operation_id="hydrolog_config_show",
+        rest_key=True,
         summary="Show the effective settings of Hydrolog and the source of each.",
         summary_pl="Pokaż obowiązujące ustawienia Hydrologa i źródło każdego.",
         description=(

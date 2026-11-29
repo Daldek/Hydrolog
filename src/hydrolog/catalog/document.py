@@ -231,6 +231,24 @@ def _range_entry(check: RangeCheck) -> dict[str, Any]:
     return entry
 
 
+def _effects(command: Command) -> dict[str, Any]:
+    """Return the ``effects`` of a command as commands-1 writes them (AGI-2.2)."""
+    effects = command.effects
+    return {
+        "read_only": effects.read_only,
+        "writes": effects.writes,
+        "idempotent": effects.idempotent,
+        "network": effects.network,
+        "destructive": effects.destructive,
+    }
+
+
+def _rest(command: Command) -> dict[str, Any] | None:
+    """Return the ``rest`` of a command: its route on ``hydrolog server`` or None."""
+    route = command.rest
+    return None if route is None else route.to_dict()
+
+
 def command_entry(command: Command, *, typical_ranges: bool = False) -> dict[str, Any]:
     """Return the catalog entry of one command (Nogat ``commands-1`` ``command``).
 
@@ -263,7 +281,6 @@ def command_entry(command: Command, *, typical_ranges: bool = False) -> dict[str
     from hydrolog.catalog.lines import format_command
 
     alternatives = _alternative_options(command)
-    effects = command.effects
     entry: dict[str, Any] = {
         "name": command.name,
         "operation_id": command.operation_id,
@@ -275,14 +292,9 @@ def command_entry(command: Command, *, typical_ranges: bool = False) -> dict[str
             "schema": command.result_schema,
             "cardinality": command.cardinality,
         },
-        "effects": {
-            "read_only": effects.read_only,
-            "writes": effects.writes,
-            "idempotent": effects.idempotent,
-            "network": effects.network,
-            "destructive": effects.destructive,
-        },
+        "effects": _effects(command),
         "check": command.check,
+        "rest": _rest(command),
         "families": list(command.families),
         "rules": list(command.rules),
         "examples": [
@@ -301,6 +313,8 @@ def command_entry(command: Command, *, typical_ranges: bool = False) -> dict[str
             }
         },
     }
+    if command.long:
+        entry["long"] = True
     if command.one_of:
         entry["one_of"] = [list(group) for group in command.one_of]
     if typical_ranges and command.typical_ranges:
@@ -359,7 +373,11 @@ def command_list(commands: Iterable[Command], lang: Lang = "en") -> dict[str, An
     -------
     dict
         ``{"schema", "tool", "version", "commands"}`` with, per command, ``name``,
-        ``operation_id``, ``summary``, ``families`` and ``read_only``.
+        ``operation_id``, ``summary``, ``families``, ``read_only``, ``check`` and
+        ``rest``, its route on ``hydrolog server``, which answers this list at
+        ``/api/v1/commands/list`` (AGI-6.7, AGI-6.8). ``effects``, which a list MAY
+        carry, stays in ``commands schema``: the whole list keeps within the page of
+        DOC-1.7.
     """
     import hydrolog
 
@@ -374,6 +392,8 @@ def command_list(commands: Iterable[Command], lang: Lang = "en") -> dict[str, An
                 "summary": command.summarize(lang),
                 "families": list(command.families),
                 "read_only": command.effects.read_only,
+                "check": command.check,
+                "rest": _rest(command),
             }
             for command in commands
         ],

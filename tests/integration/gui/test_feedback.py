@@ -3,9 +3,9 @@ through Starlette's TestClient.
 
 ``POST api/feedback`` stores a report, its text and the context the page adds (view,
 station, parameters and the server's version), in
-``<data_dir>/hydrolog/feedback.sqlite3``, with no session and nothing else: a contact,
-the page's address, diagnostics or any other field are refused and the request's
-``User-Agent`` is not kept; a deleted report leaves no text in the file.
+``<data_dir>/hydrolog/feedback.sqlite3``, and nothing else: a contact, the page's
+address, diagnostics or any other field are refused and the request's ``User-Agent``
+is not kept; a deleted report leaves no text in the file.
 ``api/admin/feedback`` lists, marks and deletes the reports, and every other admin route
 answers, only for the key of ``HYDROLOG_ADMIN_API_KEY`` or
 ``HYDROLOG_ADMIN_API_KEY_FILE`` in ``X-Admin-Key``; without a key on the server they
@@ -26,7 +26,6 @@ pytest.importorskip("starlette")
 from starlette.testclient import TestClient
 
 import hydrolog
-from hydrolog.gui import create_app
 from tests.contract._nogat import validator
 
 KEY = "klucz-administratora-0123"
@@ -57,11 +56,9 @@ def data_dir(tmp_path):
 
 
 @pytest.fixture
-def app(tmp_path, data_dir):
+def app(make_app, data_dir):
     """An app of its own per test, so each test starts without reports."""
-    created = create_app(work_root=tmp_path / "work", data_dir=data_dir)
-    yield created
-    created.state.gui.close()
+    return make_app(data_dir=data_dir)
 
 
 @pytest.fixture
@@ -90,9 +87,10 @@ def file_bytes(data_dir):
 
 
 def error(response, status, code, reason):
-    """Check an error answer; return its document."""
+    """Check a problem document of the server; return it."""
     document = response.json()
     assert response.status_code == status, document
+    assert response.headers["content-type"] == "application/problem+json"
     ERROR.validate(document)
     assert document["code"] == code
     assert document["details"]["reason"] == reason, document
@@ -133,8 +131,7 @@ def test_a_report_is_stored_by_the_first_report_and_answered_with_its_id(
 
     assert response.status_code == 200
     assert response.json() == {"id": 1, "status": "ok"}
-    # a report needs no session: none is started, no cookie is set
-    assert "X-Hydrolog-Session" not in response.headers
+    # a report needs no session and sets no cookie
     assert "set-cookie" not in response.headers
     assert database(data_dir).is_file()
     [item] = listing(client, admin)["items"]
@@ -356,13 +353,10 @@ def test_a_deleted_report_leaves_no_text_in_the_file(client, admin, data_dir):
     assert b"zostaje" in content
 
 
-def test_reports_go_to_the_data_dir_of_the_settings(tmp_path, monkeypatch):
+def test_reports_go_to_the_data_dir_of_the_settings(make_app, tmp_path, monkeypatch):
     monkeypatch.setenv("HYDROLOG_DATA_DIR", str(tmp_path / "shared"))
-    created = create_app(work_root=tmp_path / "work")
-    try:
-        response = report(TestClient(created), body())
-    finally:
-        created.state.gui.close()
+
+    response = report(TestClient(make_app(data_dir=None)), body())
 
     assert response.status_code == 200
     assert database(tmp_path / "shared").is_file()
@@ -418,7 +412,7 @@ def test_without_a_key_on_the_server_the_admin_routes_refuse_everything(
     report(client, body())
 
     document = error(
-        send(client, request_, headers=headers),
+        send(client, request_, headers={**headers, "Accept-Language": "pl"}),
         401,
         "unauthorized",
         "admin_key_not_configured",

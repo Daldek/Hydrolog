@@ -1,25 +1,25 @@
 // Exports of a result (plan D14):
 //   html`<${ExportPanel} spec=${{content, subject, csv: () => text, json: () => obj,
 //                               chart: () => svg, cli: {command, options},
-//                               report: {command, options}, print, files, lines}} />`
+//                               report: {command, options}, print, lines}} />`
 // The files are named by Nogat DEV-19.21 (fileName): `hydrolog_<content>_<subject>`, the
 // content an English word of the section ("hydrograph", "quantiles", the command
 // "tc-kirpich"), the subject a person's text reduced by the kit's nameSlug, none when
 // empty; the JSON is `<content>-result`, the report `hydrolog_report_<subject>.md`.
-// CSV and JSON are written in the browser, PNG is the chart shown (charts/png.js), the
-// command line comes from the server's format_command (debounced) with the paths as the
-// person gave them ("in/x.csv" shown as "x.csv"), wrapped at " --" for display and copied
-// as shown; Python and MCP show the same options. The Markdown report runs
-// `report generate` into out/<its name> and downloads it; `print: true` adds „Raport do
-// druku”, the print view of css/print.css (print.js); files are the result's own. `lines`,
-// the providers' lines of the result (attribution.js, Nogat DEV-20.5), go into the CSV as
-// its two trailing columns and under the PNG's chart; the JSON has them already, and the
-// report gets them from the option `attribution` of the result's options.
+// Every file is made in the browser and saved with downloadBlob: CSV and JSON from the
+// result, PNG from the chart shown (charts/png.js), the Markdown report from `report
+// generate` run with the result's options and no `output` (the server writes no file: the
+// report comes back as the result's `markdown`). The command line is the canonical one of
+// the options (api.format, debounced), wrapped at " --" for display and copied as shown;
+// Python and MCP show the same options. `print: true` adds „Raport do druku”, the print
+// view of css/print.css (print.js). `lines`, the providers' lines of the result
+// (attribution.js, Nogat DEV-20.5), go into the CSV as its two trailing columns and under
+// the PNG's chart; the JSON has them already, and the report gets them from the option
+// `attribution` of the result's options.
 
 import { api, downloadBlob } from "../api.js";
 import { csvWithLines, footerLines } from "../attribution.js";
 import { toPng } from "../charts/png.js";
-import { bytes } from "../format.js";
 import { nameSlug } from "../../nogat/nogat-handoff.js";
 import { html, useEffect, useState } from "../html.js";
 import { common, t } from "../labels/common.js";
@@ -47,7 +47,7 @@ export function fileName(content, qualifiers, extension) {
 }
 
 /**
- * The base of a session file named after a subject (a received hand-off's data in "in/"):
+ * The base of the name of a file named after a subject (a received hand-off's network):
  * characters a file system refuses replaced by "-".
  *
  * @param {string} subject e.g. "Kamiennik — Świerzawa"
@@ -86,20 +86,6 @@ export function copyText(text) {
     if (done) resolve();
     else reject(new Error("copy"));
   });
-}
-
-/**
- * The options as the person gave them: session paths without "in/" and "out/".
- *
- * @param {object} options the options sent to the server
- * @returns {object} the options to show
- */
-function shownOptions(options) {
-  const shown = {};
-  for (const [name, value] of Object.entries(options || {})) {
-    shown[name] = typeof value === "string" ? value.replace(/^(in|out)\//, "") : value;
-  }
-  return shown;
 }
 
 /**
@@ -209,7 +195,6 @@ export function CommandLine({ command, options, title = true }) {
   const [view, setView] = useState("cli");
   const [line, setLine] = useState(null);
   const [problem, setProblem] = useState(null);
-  const shown = shownOptions(options);
   const key = JSON.stringify([command, options]);
   useEffect(() => {
     if (!command) return undefined;
@@ -233,8 +218,8 @@ export function CommandLine({ command, options, title = true }) {
   }, [key]);
   let text = "";
   if (view === "cli") text = line ? wrapLine(line) : "";
-  else if (view === "py") text = pythonCall(command, shown);
-  else text = mcpCall(command, shown);
+  else if (view === "py") text = pythonCall(command, options);
+  else text = mcpCall(command, options);
   const copy = () =>
     copyText(text).then(
       () => toast(common.copied),
@@ -265,45 +250,6 @@ export function CommandLine({ command, options, title = true }) {
 }
 
 /**
- * The files of a result, each to download: fetched with the session's header and saved
- * through a Blob (api.downloadFile), since a link could not carry the header.
- *
- * @param {{files: Array<{path: string, size_bytes?: number, status?: string}>}} props the
- *   files ("out/<name>")
- * @returns {object|null} the list
- */
-export function FileList({ files }) {
-  if (!files || !files.length) return null;
-  const save = async (path, name) => {
-    try {
-      await api.downloadFile(path, name);
-    } catch (error) {
-      toast(error.doc ? describeError(error.doc).text : String(error), "bad");
-    }
-  };
-  return html`
-    <h3 class="group-title">${texts.files.title}</h3>
-    <ul class="file-list">
-      ${files.map((file) => {
-        const name = String(file.path).split("/").pop();
-        const sessionPath = /^(in\/[^/]+|out\/.+)$/.test(String(file.path)) ? file.path : null;
-        return html`<li>
-          ${sessionPath
-            ? html`<button class="btn sm" type="button" data-file=${sessionPath} title=${t(texts.files.download, { name })} onClick=${() => save(sessionPath, name)}>
-                <span class="fmt">${(name.split(".").pop() || "").toUpperCase()}</span>${name}
-              </button>`
-            : html`<code>${file.path}</code>`}
-          <span class="muted small">
-            ${typeof file.size_bytes === "number" ? bytes(file.size_bytes) : ""}
-            ${file.status ? ` · ${texts.files[file.status] || file.status}` : ""}
-          </span>
-        </li>`;
-      })}
-    </ul>
-  `;
-}
-
-/**
  * The export buttons: CSV, JSON, PNG, the Markdown report and the print view; the CSV and
  * the PNG carry the spec's `lines`. The files are `hydrolog_<content>_<subject>.csv` and
  * `.png`, `hydrolog_<content>-result_<subject>.json` and `hydrolog_report_<subject>.md`.
@@ -314,7 +260,6 @@ export function FileList({ files }) {
 export function ExportButtons({ spec }) {
   const part = nameSlug(spec.subject);
   const [busy, setBusy] = useState(false);
-  const [report, setReport] = useState(null);
   const saveCsv = () => {
     const name = fileName(spec.content, [part], "csv");
     downloadBlob(new Blob([csvWithLines(spec.csv(), spec.lines || null)], { type: "text/csv;charset=utf-8" }), name);
@@ -341,14 +286,9 @@ export function ExportButtons({ spec }) {
     const name = fileName("report", [part], "md");
     setBusy(true);
     try {
-      const envelope = await api.run(
-        spec.report.command,
-        { ...spec.report.options, output: `out/${name}`, force: true },
-        { channel: "report" },
-      );
+      const envelope = await api.run(spec.report.command, spec.report.options, { channel: "report" });
       if (envelope.status === "ok") {
-        setReport(`out/${name}`);
-        await api.downloadFile(`out/${name}`, name);
+        downloadBlob(new Blob([envelope.result.markdown], { type: "text/markdown;charset=utf-8" }), name);
         toast(t(texts.saved, { name }));
       }
     } catch (error) {
@@ -375,7 +315,6 @@ export function ExportButtons({ spec }) {
         ? html`<button class="btn" type="button" title=${texts.print.title} onClick=${printView}><span class="fmt">${texts.print.format}</span>${texts.print.label}</button>`
         : null}
     </div>
-    ${report ? html`<${FileList} files=${[{ path: report }]} />` : null}
   `;
 }
 
@@ -384,7 +323,7 @@ export function ExportButtons({ spec }) {
  *
  * @param {{spec: {content: string, subject?: string, csv?: () => string, json?: () => object,
  *   chart?: () => SVGSVGElement|null, cli?: {command: string, options: object},
- *   report?: {command: string, options: object}, print?: boolean, files?: object[],
+ *   report?: {command: string, options: object}, print?: boolean,
  *   lines?: {attribution: string[], terms_notice: string[]}}}} props the export spec
  * @returns {object} the panel
  */
@@ -393,7 +332,6 @@ export function ExportPanel({ spec }) {
     <div class="export-panel">
       ${spec.cli ? html`<${CommandLine} command=${spec.cli.command} options=${spec.cli.options} />` : null}
       <${ExportButtons} spec=${spec} />
-      <${FileList} files=${spec.files} />
     </div>
   `;
 }

@@ -2,10 +2,11 @@
 
 No Node toolchain (D17): each test opens the page of the real server and imports
 the modules there. ``format.js`` writes Polish numbers (D9); ``forms/model.js``
-turns REAL catalog documents (fetched from ``api/commands``) into fields, checks
-and the options of a run, and honours ``requires``, ``excludes``, ``section`` and
-``format`` (D11) on a fixture command, as Hydrolog's catalog has none; catalog
-examples go through the form to ``api/run`` and run. ``router.js``,
+turns REAL catalog documents (fetched through ``api.js`` from the server's
+``api/v1/commands/schema``) into fields, checks and the options of a run, and honours
+``requires``, ``excludes``, ``section`` and ``format`` (D11) on a fixture command, as
+Hydrolog's catalog has none; catalog examples go through the form to the command's
+route ``api/v1/<group>/<verb>`` and run. ``router.js``,
 ``persist.js``, ``labels/errors.js`` and ``labels/notices.js`` (on errors of the
 real server), ``ui/info.js``, Polecenia's ``state.js`` and
 ``forms/result-view.js`` (on real envelopes) follow; ``context.js`` builds the context
@@ -60,7 +61,8 @@ MINUS = "\u2212"
 EN = " (EN)"
 INVALID = "Nieprawidłowe dane wejściowe"
 # Imported before every body; `doc(name)` fetches a command's catalog document,
-# `run(name, options)` posts a run and gives {status, body}.
+# `run(name, options)` calls its route through api.js and gives {status, body} (the
+# envelope, or the problem document of an error).
 PRELUDE = """
 const f = await import('./src/format.js');
 const m = await import('./src/forms/model.js');
@@ -71,15 +73,15 @@ const notices = await import('./src/labels/notices.js');
 const info = await import('./src/ui/info.js');
 const state = await import('./src/sections/polecenia/state.js');
 const rv = await import('./src/forms/result-view.js');
-const path = (name) => name.replaceAll(' ', '/');
-const doc = async (name) => (await fetch(`api/commands/${path(name)}`)).json();
+const client = (await import('./src/api.js')).api;
+const doc = (name) => client.command(name);
 const run = async (name, options) => {
-  const response = await fetch(`api/run/${path(name)}`, {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify(options),
-  });
-  return {status: response.status, body: await response.json()};
+  try {
+    return {status: 200, body: await client.run(name, options)};
+  } catch (failure) {
+    if (!failure.doc) throw failure;
+    return {status: failure.status, body: failure.doc};
+  }
 };
 const nan = (value) => (Number.isNaN(value) ? 'NaN' : value);
 """
@@ -234,8 +236,10 @@ def test_fields_and_panes_of_real_commands(page: Any) -> None:
             min: x.min, max: x.max, above: x.exclusiveMinimum, groups: x.groups,
             member: x.member, defaultText: x.defaultText, choices: x.choices}]));
         const panes = (model) => model.groups.map((g) => [g.id, g.title, g.names]);
-        const one = (model) => ({title: model.oneOf.title, chosen: model.oneOf.chosen,
-          groups: model.oneOf.groups.map((g) => [g.label, g.names])});
+        const one = (model) => model.oneOf && ({title: model.oneOf.title,
+          chosen: model.oneOf.chosen,
+          groups: model.oneOf.groups.map((g) => [g.index, g.label, g.names])});
+        const names = (model) => model.fields.map((x) => x.name);
         const nash = m.fieldModel(await doc('uh nash'));
         const scs = m.fieldModel(await doc('scs effective'));
         const lag = m.fieldModel(await doc('route lag'));
@@ -243,17 +247,24 @@ def test_fields_and_panes_of_real_commands(page: Any) -> None:
         const musk = m.fieldModel(await doc('route muskingum'));
         const floodDoc = await doc('stats flood-frequency');
         const flood = m.fieldModel(floodDoc);
+        const regime = m.fieldModel(await doc('stats regime'));
         const label = (model, name) => model.fields.find((x) => x.name === name).label;
         return {
           nash: [pick(nash, 'area_km2', 'lutz_urban_pct', 'urban_fraction',
                       'timestep_min'), panes(nash), one(nash)],
-          scs: [pick(scs, 'values', 'input_file', 'value_column', 'amc',
-                     'ia_coefficient'), panes(scs), one(scs)],
-          lag: [pick(lag, 'output', 'force'), panes(lag), one(lag)],
-          net: [pick(net, 'network', 'nodes', 'output_dir'), panes(net)],
+          scs: [pick(scs, 'values', 'amc', 'ia_coefficient'), panes(scs), one(scs),
+                names(scs)],
+          lag: [pick(lag, 'times_min', 'discharge_m3s'), panes(lag), one(lag),
+                names(lag)],
+          net: [pick(net, 'network', 'nodes'), panes(net), names(net)],
           musk: pick(musk, 'subreaches'),
-          flood: [pick(flood, 'distribution', 'dates', 'return_periods',
-                       'date_column'), one(flood)],
+          flood: [pick(flood, 'distribution', 'dates', 'return_periods'), one(flood),
+                  names(flood)],
+          regime: [pick(regime, 'values', 'dates'), panes(regime), one(regime)],
+          // The chosen group is its index in the catalog; a group not offered (the
+          // file's, 1) falls back to the first one offered
+          chosen: [m.fieldModel(floodDoc, {values: {'#one_of': 3}}).oneOf.chosen,
+                   m.fieldModel(floodDoc, {values: {'#one_of': 1}}).oneOf.chosen],
           // A command's own label before the shared one, the caller's before both
           parameter: [label(flood, 'parameter'),
             label(m.fieldModel(floodDoc, {labels: {parameter: 'Q albo H'}}),
@@ -285,27 +296,24 @@ def test_fields_and_panes_of_real_commands(page: Any) -> None:
     )
     assert fields["timestep_min"]["defaultText"] == "5"
     assert one_of["title"] == "Grupa parametrów" and one_of["chosen"] == 0
-    assert [label for label, _ in one_of["groups"]] == [
+    assert [label for _, label, _ in one_of["groups"]] == [
         "n i K",
         "Lutz",
         "Regresja miejska",
     ]
-    assert one_of["groups"][1][1][-2:] == ["lutz_urban_pct", "lutz_forest_pct"]
+    assert one_of["groups"][1][2][-2:] == ["lutz_urban_pct", "lutz_forest_pct"]
     # Optional options without a default go into „Opcje dodatkowe”.
     assert panes == [
         ["main", None, ["area_km2", "#one_of", "timestep_min"]],
         ["more", "Opcje dodatkowe", ["rainfall_duration_min", "total_duration_min"]],
     ]
 
-    fields, panes, one_of = got["scs"]
+    # No option naming a file: neither the file's group (input_file with its
+    # value_column) nor its pane in the choice; the groups keep their catalog index.
+    fields, panes, one_of, offered = got["scs"]
     assert (fields["values"]["kind"], fields["values"]["unit"]) == ("series", "mm")
     assert fields["values"]["min"] == 0
-    assert fields["input_file"]["kind"] == "file-in"
-    # A file's column goes with the group holding input_file.
-    assert (fields["value_column"]["groups"], fields["value_column"]["member"]) == (
-        [2],
-        False,
-    )
+    assert not {"input_file", "value_column"} & set(offered)
     amc = fields["amc"]
     assert (amc["kind"], amc["defaultText"]) == ("choice", "II")
     assert amc["choices"] == [
@@ -319,61 +327,85 @@ def test_fields_and_panes_of_real_commands(page: Any) -> None:
         ["main", None, ["cn", "#one_of", "amc", "ia_coefficient"]],
         ["more", "Opcje dodatkowe", ["attribution"]],
     ]
-    assert one_of["title"] == "Opad"
-    assert one_of["groups"] == [
-        ["Suma", ["precipitation_mm"]],
-        ["Hietogram", ["values"]],
-        ["Plik", ["input_file", "value_column"]],
-    ]
+    assert one_of == {
+        "title": "Opad",
+        "chosen": 0,
+        "groups": [[0, "Suma", ["precipitation_mm"]], [1, "Hietogram", ["values"]]],
+    }
 
-    fields, panes, one_of = got["lag"]
-    assert fields["output"]["kind"] == "file-out"
-    assert fields["force"]["kind"] == "boolean"
+    # The one group a choice keeps is no choice: its members are required; nor are the
+    # file's columns, the output and its switches (force, check) offered.
+    fields, panes, one_of, offered = got["lag"]
+    assert one_of is None
+    assert fields["times_min"]["required"] and fields["discharge_m3s"]["required"]
+    assert fields["times_min"]["groups"] == []
     assert panes == [
-        ["main", None, ["lag_min", "#one_of", "output", "force", "check"]],
+        ["main", None, ["lag_min", "times_min", "discharge_m3s"]],
         [
             "more",
             "Opcje dodatkowe",
             ["initial_outflow_m3s", "extend_min", "attribution"],
         ],
     ]
-    assert one_of["groups"] == [
-        ["Szereg", ["times_min", "discharge_m3s"]],
-        ["Plik", ["input_file", "time_column", "value_column"]],
-    ]
+    assert not {
+        "input_file",
+        "time_column",
+        "value_column",
+        "output",
+        "force",
+        "check",
+    } & set(offered)
 
-    fields, panes = got["net"]
-    assert [fields[name]["kind"] for name in ("network", "nodes", "output_dir")] == [
-        "json",
-        "chips",
-        "file-out",
-    ]
-    assert panes[1] == [
-        "more",
-        "Opcje dodatkowe",
-        ["inflows_file", "time_column", "nodes", "main_stem", "attribution"],
-    ]
+    fields, panes, offered = got["net"]
+    assert [fields[name]["kind"] for name in ("network", "nodes")] == ["json", "chips"]
+    assert fields["network"]["required"]
+    assert panes[0][2][0] == "network"
+    assert not {
+        "network_file",
+        "inflows_file",
+        "time_column",
+        "output_dir",
+        "schematic",
+        "force",
+        "check",
+    } & set(offered)
 
     subreaches = got["musk"]["subreaches"]
     assert (subreaches["kind"], subreaches["min"]) == ("integer", 1)
 
-    fields, one_of = got["flood"]
+    fields, one_of, offered = got["flood"]
     distribution = fields["distribution"]
     assert distribution["kind"] == "choice" and len(distribution["choices"]) == 5
     assert distribution["choices"][2] == {
         "value": "gev",
         "meaning": "Uogólniony rozkład wartości ekstremalnych (GEV).",
     }
-    assert fields["dates"]["kind"] == "chips"
+    assert fields["dates"]["kind"] == "dates"
     periods = fields["return_periods"]
     assert (periods["kind"], periods["above"]) == ("series", 1)
     assert periods["defaultText"] == "2; 5; 10; 20; 50; 100; 500; 1000"
-    assert fields["date_column"]["groups"] == [1]
-    assert one_of["groups"] == [
-        ["Wartości", ["values"]],
-        ["Plik", ["input_file", "value_column", "date_column"]],
-        ["Plik półroczny IMGW-PIB", ["half_year_file"]],
+    assert one_of == {
+        "title": "Szereg",
+        "chosen": 0,
+        "groups": [
+            [0, "Wartości", ["values"]],
+            [3, "Tabela półroczna IMGW-PIB", ["half_years"]],
+        ],
+    }
+    assert not {"input_file", "value_column", "date_column", "half_year_file"} & set(
+        offered
+    )
+    assert got["chosen"] == [3, 0]
+
+    fields, panes, one_of = got["regime"]
+    assert one_of is None
+    assert [
+        (fields[name]["kind"], fields[name]["required"]) for name in ("values", "dates")
+    ] == [
+        ("series", True),
+        ("dates", True),
     ]
+    assert panes[0] == ["main", None, ["values", "dates"]]
     assert got["parameter"] == [
         "Wielkość pliku półrocznego",
         "Q albo H",
@@ -392,8 +424,8 @@ def test_validation_of_real_commands(page: Any) -> None:
         const musk = m.fieldModel(await doc('route muskingum'));
         const lag = m.fieldModel(await doc('route lag'));
         const net = m.fieldModel(await doc('route network'));
-        const rain = m.fieldModel(await doc('meteo precipitation'),
-          {values: {'#one_of': 1}});
+        const rain = m.fieldModel(await doc('meteo precipitation'));
+        const regime = m.fieldModel(await doc('stats regime'));
         const lutzValues = {area_km2: '45,3', lutz_length_km: '8,2',
           lutz_centroid_length_km: '4,5', lutz_slope_m_per_m: '0,023',
           lutz_manning_n: '0,035'};
@@ -414,13 +446,22 @@ def test_validation_of_real_commands(page: Any) -> None:
             times_min: '0; 10', discharge_m3s: '1; 2'}),
           musk2: m.validate(musk, {k_min: '40', x: '0,5', subreaches: '0',
             times_min: '0; 10', discharge_m3s: '1; 2'}),
-          lag: m.validate(lag, {lag_min: '30', times_min: '0; 10',
-            discharge_m3s: '1; 2', output: '../x.csv'}),
+          lag: m.validate(lag, {lag_min: '30', input_file: 'in/x.csv',
+            output: '../x.csv'}),
           net: [m.validate(net, {network: '[1]'}).network,
                 m.validate(net, {network: '{'}).network],
           percentiles: [
             m.validate(rain, {index: 'heavy', percentiles: '50; 100'}).percentiles,
             m.validate(rain, {index: 'heavy', percentiles: '0,5; 99,9'}).percentiles,
+          ],
+          dates: [
+            m.validate(regime, {values: '1; 2',
+              dates: '2024-01-01; 2024-02-30'}).dates,
+            m.validate(regime, {values: '1; 2',
+              dates: '2024-01-01\\n2024-01-02'}).dates,
+            m.validate(regime, {values: '1; 2',
+              dates: ['2024-01-01', '2024-01-02']}).dates,
+            m.validate(regime, {values: '1', dates: ' ; '}).dates,
           ],
         };""",
     )
@@ -454,9 +495,11 @@ def test_validation_of_real_commands(page: Any) -> None:
         "subreaches": "Podaj liczbę całkowitą · type",
     }
     assert got["musk2"] == {"subreaches": "Najmniej 1 (podano 0) · minimum"}
+    # The members of the one group left of a choice are required; a value of an option
+    # the form does not offer (a file) is never checked
     assert got["lag"] == {
-        "output": "Nazwa pliku: litery, cyfry, kropka, myślnik, podkreślenie lub "
-        "spacja, do 128 znaków · invalid_path"
+        "times_min": "Podaj wartość: opcja wymagana · required",
+        "discharge_m3s": "Podaj wartość: opcja wymagana · required",
     }
     wrong_kind, broken = got["net"]
     assert wrong_kind == "Oczekiwano obiektu JSON · type"
@@ -466,6 +509,13 @@ def test_validation_of_real_commands(page: Any) -> None:
         "Wartość 2: Musi być mniejsza od 100 (podano 100) · exclusive_maximum",
         None,
     ]
+    # Dates typed, pasted (one per line) or kept as a list by an earlier form
+    assert got["dates"] == [
+        "Wartość 2: Podaj datę w formacie RRRR-MM-DD · format",
+        None,
+        None,
+        "Podaj wartość: opcja wymagana · required",
+    ]
 
 
 def test_options_sent_by_a_form(page: Any) -> None:
@@ -473,54 +523,66 @@ def test_options_sent_by_a_form(page: Any) -> None:
         page,
         """const scsDoc = await doc('scs effective');
         const scs = m.fieldModel(scsDoc, {values: {'#one_of': 1}});
-        const lag = m.fieldModel(await doc('route lag'), {values: {'#one_of': 1}});
+        const lag = m.fieldModel(await doc('route lag'));
         const net = m.fieldModel(await doc('route network'));
+        const regime = m.fieldModel(await doc('stats regime'));
         return [
           m.toOptions(scs, {cn: '72', precipitation_mm: '50',
             values: '2,5; 5\\t12,5\\n3', input_file: 'in/a.csv', amc: 'III',
             ia_coefficient: ''}),
-          m.toOptions(lag, {lag_min: '30', times_min: '0;10',
+          m.toOptions(lag, {lag_min: '30', times_min: '0;10', discharge_m3s: '1; 2',
             input_file: 'in/flood.csv', time_column: ' t ', output: ' out.csv ',
-            force: true, check: false, extend_min: ''}),
+            force: true, check: true, extend_min: ''}),
           m.toOptions(net, {network: '{"schema": "hydrolog-network/1", "nodes": []}',
             nodes: ['OUT', 'J1'], main_stem: [], force: false}),
+          m.toOptions(regime, {values: '1; 2,5', dates: '2024-01-01\\n2024-01-02',
+            input_file: 'in/stacja.csv', value_column: 'Q', date_column: 'date'}),
+          m.toOptions(regime, {values: '1', dates: ['2024-01-01']}),
         ];""",
     )
-    # Typed text becomes numbers, only the chosen group is sent, empty optionals
-    # and booleans at their default are left out, output files go under out/.
+    # Typed text becomes numbers and dates, only the chosen group is sent, empty
+    # optionals and booleans at their default are left out; a value kept of an option
+    # the form does not offer (a file, its column, an output and its switches) never is.
     assert got == [
         {"cn": 72, "values": [2.5, 5, 12.5, 3], "amc": "III"},
-        {
-            "lag_min": 30,
-            "input_file": "in/flood.csv",
-            "time_column": "t",
-            "output": "out/out.csv",
-            "force": True,
-        },
+        {"lag_min": 30, "times_min": [0, 10], "discharge_m3s": [1, 2]},
         {
             "network": {"schema": "hydrolog-network/1", "nodes": []},
             "nodes": ["OUT", "J1"],
         },
+        {"values": [1, 2.5], "dates": ["2024-01-01", "2024-01-02"]},
+        {"values": [1], "dates": ["2024-01-01"]},
     ]
 
 
-def test_a_new_form_holds_only_the_names_of_required_outputs(page: Any) -> None:
+def test_no_form_offers_an_option_of_files(page: Any) -> None:
     got = js(
         page,
-        """const outputs = m.fieldModel(await doc('route network')).fields
-          .filter((x) => x.kind === 'file-out').map(m.defaultOutputName);
-        return {
-          outputs,
-          fallback: m.defaultOutputName({name: 'report', examples: []}),
-          defaults: [m.outputDefaults(m.fieldModel(await doc('route lag'))),
-                     m.outputDefaults(m.fieldModel(await doc('uh nash'))),
-                     m.outputDefaults(m.fieldModel(await doc('soil hsg')))],
-        };""",
+        """const list = (await client.commands()).commands;
+        const found = [];
+        for (const item of list) {
+          const entry = m.commandEntry(await doc(item.name));
+          const byName = new Map(entry.options.map((option) => [option.name, option]));
+          const writes = entry.options.some((option) => option.path_role === 'output');
+          const model = m.fieldModel(entry);
+          const names = model.fields.map((field) => field.name);
+          const groups = model.oneOf
+            ? model.oneOf.groups.flatMap((g) => g.members) : [];
+          for (const name of [...names, ...groups]) {
+            const option = byName.get(name);
+            const column = name.endsWith('_column');
+            const switches = writes && ['force', 'check'].includes(name);
+            if (option.path_role || column || switches) {
+              found.push(`${item.name}: ${name}`);
+            }
+          }
+        }
+        return {count: list.length, found};""",
     )
-    assert got["outputs"] == ["network_out", "network.svg"]
-    assert got["fallback"] == "report"
-    # No example value: an optional output stays empty, a required one gets its name
-    assert got["defaults"] == [{}, {}, {"output": "hsg.tif"}]
+    # Over every command the page offers: no option naming a file (the server refuses
+    # it, 403 local_option), no column of a file and no switch of an output.
+    assert got["count"] > 50
+    assert got["found"] == []
 
 
 def test_requires_excludes_sections_and_dates_of_a_fixture_command(page: Any) -> None:
@@ -751,6 +813,7 @@ def test_errors_of_the_server_in_polish(page: Any) -> None:
             lutz_manning_n: 0.035}),
           await run('scs effective', {cn: 72}),
           await run('scs effective', {cn: 72, input_file: '../x.csv'}),
+          await run('soil hsg', {}),
         ];
         return {
           statuses: answers.map((a) => a.status),
@@ -769,8 +832,8 @@ def test_errors_of_the_server_in_polish(page: Any) -> None:
           bare: [errors.describeError({message: 'Boom'}), errors.describeError(null)],
         };""",
     )
-    assert got["statuses"] == [400, 400, 400, 400, 403]
-    bound, choice, library, group, outside = got["described"]
+    assert got["statuses"] == [400, 400, 400, 400, 403, 403]
+    bound, choice, library, group, local, unserved = got["described"]
     assert bound == {
         "option": "area_km2",
         "reason": "exclusive_minimum",
@@ -800,8 +863,19 @@ def test_errors_of_the_server_in_polish(page: Any) -> None:
         "Podaj dokładnie jedną kompletną grupę: precipitation_mm albo values albo "
         "input_file; brakuje: precipitation_mm"
     )
-    assert (outside["option"], outside["english"]) == ("input_file", False)
-    assert outside["text"] == "Plik musi leżeć w katalogu sesji (in/… albo out/…)"
+    # A file named in an option: the server reads none (the page never sends one)
+    assert (local["option"], local["reason"], local["english"]) == (
+        "input_file",
+        "local_option",
+        False,
+    )
+    assert local["text"] == "Serwer nie czyta plików z dysku: podaj dane w formularzu"
+    # A command the server does not serve (soil hsg reads rasters): no option of it
+    assert (unserved["option"], unserved["reason"], unserved["text"]) == (
+        None,
+        "not_served",
+        "Tego polecenia serwer nie wykonuje",
+    )
     assert got["reasons"] == [
         "Podano kilka grup naraz; zostaw jedną: a + b albo c",
         "Podaj dokładnie jedną kompletną grupę: a + b albo c",
@@ -818,28 +892,6 @@ def test_errors_of_the_server_in_polish(page: Any) -> None:
         True,
     )
     assert (nothing["option"], nothing["text"]) == (None, "")
-
-
-def test_a_file_over_the_session_limit_is_refused_before_it_is_sent(page: Any) -> None:
-    got = js(
-        page,
-        """const files = await import('./src/controls/file-field.js');
-        const before = await files.refreshSession();
-        const size = before.limits.file_bytes + 1024 * 1024;
-        const big = new File([new Uint8Array(size)], 'Dopływ.csv');
-        let message = null;
-        try {
-          await files.uploadFile(big);
-        } catch (failure) {
-          message = failure.message;
-        }
-        const after = await files.refreshSession();
-        return {limit: before.limits.file_bytes, message,
-          stored: [before.files.length, after.files.length]};""",
-    )
-    assert got["limit"] == 20 * 1024 * 1024
-    assert got["message"] == "za duży (21,0 MB, najwięcej 20,0 MB)"
-    assert got["stored"] == [0, 0]
 
 
 def test_notices_in_polish(page: Any) -> None:
@@ -1013,7 +1065,7 @@ def test_ranges_of_applicability(page: Any) -> None:
 def test_command_list_groups_and_search(page: Any) -> None:
     got = js(
         page,
-        """const list = (await (await fetch('api/commands')).json()).commands;
+        """const list = (await client.commands()).commands;
         const docs = new Map();
         await Promise.all(list.map(async (item) => {
           docs.set(item.name, await doc(item.name));
@@ -1461,8 +1513,8 @@ def test_free_cells_provisional_rows_and_the_cells_of_an_opened_network(
           {{id: 'J', from: ['A', 'B'], position: {{x: 1, y: 0}}}},
           {{id: 'OUT', from: ['J']}},
         ]);
-        const answer = await fetch('api/schemas/hydrolog-network-1.schema.json');
-        const schema = await answer.json();
+        const schema = await (await import('./src/api.js')).api.schema(
+          'hydrolog-network-1.schema.json');
         return {{
           free: [
             g.freeCell(taken(), [2, 3], 'up'),
@@ -1566,7 +1618,8 @@ def test_moves_share_the_nodes_they_do_not_change(page: Any) -> None:
 
 # The structure module with the inflow rules of the real schema the page loads.
 GRAPH = """const gr = await import('./src/sections/siec/editor/graph.js');
-const schema = await (await fetch('api/schemas/hydrolog-network-1.schema.json')).json();
+const schema = await (await import('./src/api.js')).api.schema(
+  'hydrolog-network-1.schema.json');
 const rules = gr.inflowRules(schema);
 """
 # Structure nodes by type: `s('C', 'A')` is a subcatchment C that lists A in `from`;
@@ -3001,3 +3054,244 @@ def test_node_origins_are_read_shown_and_written_as_nogat_orders(page: Any) -> N
         "NMT 128,6 → 123,8 m n.p.m.",
     ]
     assert got["checked"]["details"][-1] == "długość kontrolna 0,36 km (BDOT10k)"
+
+
+# --- The command line written in the page: command-line.js ---------------------
+
+
+LINE_CASES: list[tuple[str, dict[str, Any]]] = [
+    ("tc kirpich", {"length_km": 1e-05, "slope_m_per_m": 12345678901234567.0}),
+    ("tc kirpich", {"length_km": 0.1 + 0.2, "slope_m_per_m": 0.0001}),
+    ("tc kirpich", {"length_km": 1e16, "slope_m_per_m": 123456789012345.6}),
+    ("route lag", {"lag_min": -5, "times_min": [0, 10.5], "discharge_m3s": [-1, 2]}),
+    ("stats flood-frequency", {"values": [1, 2.5], "confidence_level": [0.95]}),
+    ("stats flood-frequency", {"values": [3], "confidence_level": [0.9, 0.99]}),
+    (
+        "report generate",
+        {
+            "watershed_name": 'Kamiennik — Świerzawa\'s "dolny" $odcinek',
+            "watershed": {"area_km2": 45.3, "cn": 72, "name": "Ś", "x": 1e-07},
+            "include_formulas": False,
+            "attribution": ["Źródło: IMGW-PIB, 2024", "Dane: OSM"],
+            "max_table_rows": 7,
+        },
+    ),
+    ("hydrograph generate", {"area_km2": 2, "cn": 70.0, "attribution": ["x", "y"]}),
+    ("hydrograph generate", {"attribution": ["[x]"], "tc_method": "nrcs"}),
+    ("precip pmaxtp", {"latitude": 51.01544, "longitude": 15.88984, "method": "AMP"}),
+]
+"""Calls beyond the catalog's examples: the number forms of Python's repr (an exponent
+below 1e-4 and from 1e16), a negative value joined by "=", a one-item list of an option
+that takes a number or a list, quoting, JSON lists and objects."""
+
+
+def test_the_command_line_is_the_one_format_command_writes(page: Any) -> None:
+    from hydrolog.catalog import (
+        command_schema,
+        format_command,
+        get_command,
+        list_commands,
+    )
+
+    names = [entry["name"] for entry in list_commands().to_dict()["commands"]]
+    calls = [
+        (name, dict(example))
+        for name in names
+        for example in get_command(name).examples
+    ] + LINE_CASES
+    docs = {
+        name: command_schema(get_command(name)).to_dict()["commands"][0]
+        for name in {name for name, _ in calls}
+    }
+    got = page.evaluate(
+        """async ([calls, docs]) => {
+          const cl = await import('./src/command-line.js');
+          const lines = calls.map(
+            ([name, options]) => cl.commandLine(docs[name], options));
+          return {lines, sent: JSON.stringify(calls)};
+        }""",
+        [calls, docs],
+    )
+    # The server reads the call the page sends as JSON, where a whole float (150.0)
+    # is a whole number: the line is format_command's of that call
+    sent = json.loads(got["sent"])
+    assert got["lines"] == [format_command(name, options) for name, options in sent]
+    assert len(calls) > 100  # every example call of the catalog
+
+
+# --- Sieć's files read in the browser: sections/siec/files.js ------------------
+
+
+SIEC_FILES: list[tuple[str, str, tuple[str, str] | None]] = [
+    ("pond.csv", "storage_m3,outflow_m3s\n0,0\n100,1.5\n250,4\n", None),
+    ("semi.csv", "storage_m3;outflow_m3s;stage_m\n0;0,0;100\n100;1,5;100,5\n", None),
+    ("bom.csv", "\ufeffstorage_m3,outflow_m3s\r\n0,0\r\n10,1\r\n", None),
+    ("cr.csv", "storage_m3,outflow_m3s\r0,0\r10,1\r", None),
+    ("units.csv", "storage_m3 [m3],outflow_m3s [m3/s]\n0,0\n10,1\n", None),
+    ("quoted.csv", '"storage_m3","outflow_m3s"\n"0","0"\n"10","1"\n', None),
+    ("blank.csv", "\n\nstorage_m3,outflow_m3s\n\n0,0\n   \n10,1  \n\n", None),
+    ("unnamed.csv", "storage_m3,,outflow_m3s\n0,x,0\n10,y,1\n", None),
+    ("trailing.csv", "storage_m3,outflow_m3s\n0,0,,\n10,1, \n", None),
+    ("ragged.csv", "storage_m3,outflow_m3s\n0,0,5\n10,1\n", None),
+    ("short.csv", "storage_m3,outflow_m3s\n0\n10,1\n", None),
+    ("twice.csv", "storage_m3,storage_m3,outflow_m3s\n0,0,0\n", None),
+    ("missing.csv", "storage_m3,outflow_m3s\n0,0\nNA,1\n20,2\n", None),
+    ("text.csv", "storage_m3,outflow_m3s\n0,0\nabc,1\n", None),
+    ("falling.csv", "storage_m3,outflow_m3s\n0,0\n10,1\n5,2\n", None),
+    ("repeated.csv", "storage_m3,outflow_m3s\n0,0\n10,1\n10,1\n20,3\n", None),
+    ("negative.csv", "storage_m3,outflow_m3s\n0,0\n10,-1\n", None),
+    ("stage.csv", "storage_m3,outflow_m3s,stage_m\n0,0,101\n10,1,100\n", None),
+    ("one.csv", "storage_m3,outflow_m3s\n0,0\n", None),
+    ("empty.csv", "", None),
+    ("blanks.csv", "   \n \t \n", None),
+    ("tie.csv", "a;b,c\n1;2,3\n", None),
+    ("columns.json", '{"storage_m3": [0, 10], "outflow_m3s": [0, "1,5"]}', None),
+    ("list.json", "[]", None),
+    ("nested.json", '{"a": {"b": 1}}', None),
+    ("uneven.json", '{"storage_m3": [0, 10], "outflow_m3s": [0]}', None),
+    ("mixed.json", '[1, {"a": 2}]', None),
+    ("flags.json", '{"storage_m3": [0, true], "outflow_m3s": [0, 1]}', None),
+    ("broken.json", '{"storage_m3": [0, 10], "outflow_m3s": [0, 1]', None),
+    ("nan.json", '{"storage_m3": [0, NaN], "outflow_m3s": [0, 1]}', None),
+    (
+        "payload.json",
+        '{"schema": "nogat-handoff/1", "payload": {"schema": "x/1"}}',
+        None,
+    ),
+    ("inflows.csv", "time_min,A,tributary_B\n0,1.2,0.8\n10,2.48,3.98\n", ("", "B")),
+    ("spaced.csv", "time_min, A, B\n0, 1, 2\n10, 3, 4\n", ("time_min", "B")),
+    ("same.csv", "time_min,Q [m3/s],Q [l/s]\n0,1,2\n10,2,3\n", ("time_min", "Q")),
+    (
+        "lines.csv",
+        "time_min,A,attribution,terms_notice\n0,1,Źródło: IMGW-PIB,\n"
+        "10,2,,\n20,3,Inna linia,Regulamin X: https://x.pl\n",
+        ("", "A"),
+    ),
+    ("records.json", '[{"time_min": 0, "A": 1}, {"time_min": 10}]', ("", "A")),
+    (
+        "fields.json",
+        '{"time_min": [0, 10, 20], "A": [1, "2,5", 3], "attribution": ["Dane: X"]}',
+        ("", "A"),
+    ),
+    (
+        "series.json",
+        '{"schema": "hydrolog-series/1", "name": "x", "variable": "discharge_m3s", '
+        '"unit": "m3/s", "step": "day", "dates": ["2020-01-01"], "values": [1]}',
+        ("", "discharge_m3s"),
+    ),
+    ("braces.txt", '{"time_min": [0, 10], "A": [1, 2]}', ("", "A")),
+    ("forms.csv", 'time_min,A\n0,1e3\n10,.5\n20,5.\n30,+1\n40,"1,5e2"\n', ("", "A")),
+    ("huge.csv", "time_min,A\n0,1e400\n10,1\n", ("", "A")),
+    ("quote.csv", 'time_min,A\n0,1"\n10,2\n', ("", "A")),
+    ("open.csv", 'time_min,A\n0,1\n10,"2', ("", "A")),
+    ("back.csv", "time_min,A\n0,1\n10,2\n10,3\n", ("", "A")),
+    ("irregular.csv", "time_min,A\n0,1\n10,2\n25,3\n", ("", "A")),
+    ("tolerated.csv", "time_min,A\n0,1\n10.000001,2\n20,3\n", ("", "A")),
+    ("below.csv", "time_min,A\n0,1\n10,-2\n", ("", "A")),
+    ("absent.csv", "time_min,A\n0,1\n10,2\n", ("", "B")),
+    ("named.csv", "t,A\n0,1\n10,2\n", ("t", "A")),
+    ("unnamed_time.csv", "t,A\n0,1\n10,2\n", ("", "A")),
+    ("single.csv", "time_min,A\n0,1\n", ("", "A")),
+    ("token.csv", "time_min,A\n0,nan\n10,1\n", ("", "A")),
+]
+"""Rating and inflows files as a person may have them (`,` or `;`, a decimal comma, a
+BOM, CRLF or CR, `[unit]`s, quoting, blank lines and rows, the attribution columns or
+fields, JSON records, columns or numbers, a series) and the files Hydrolog refuses, one
+reason each; the pair names the columns a subcatchment reads (`time_column`, "" for
+time_min, and its value column)."""
+
+
+def test_siec_reads_its_files_as_hydrolog_reads_them(page: Any, tmp_path: Any) -> None:
+    """files.js reads a rating file and an inflows file as Hydrolog's read_table,
+    load_rating and table_hydrograph read them: the same columns, numbers and providers'
+    lines, and the same refusal (``details.reason``, the row, the column) of every file
+    they refuse, so a network computes in the page as from its files."""
+    from hydrolog._attribution import Attribution
+    from hydrolog.catalog.inputs import load_rating, read_table, table_hydrograph
+    from hydrolog.exceptions import HydrologError
+
+    def refusal(error: HydrologError) -> dict[str, Any]:
+        details = error.details
+        column = None if details["reason"] == "invalid_json" else details.get("column")
+        return {
+            "reason": details["reason"],
+            "row": details.get("row"),
+            "column": column,
+        }
+
+    expected = []
+    for name, text, columns in SIEC_FILES:
+        path = tmp_path / name
+        path.write_text(text, encoding="utf-8", newline="")
+        item: dict[str, Any] = {}
+        try:
+            table = read_table(path)
+            lines = table.attribution
+            item["table"] = [list(table.columns), [*lines.lines], [*lines.terms_notice]]
+        except HydrologError as error:
+            item["table"] = refusal(error)
+        try:
+            rating = load_rating(rating_file=path)._asdict()
+            item["rating"] = {
+                key: value.tolist()
+                for key, value in rating.items()
+                if value is not None
+            }
+        except HydrologError as error:
+            item["rating"] = refusal(error)
+        if columns is not None and isinstance(item["table"], list):
+            try:
+                hydrograph = table_hydrograph(read_table(path), *columns)
+                item["hydrograph"] = {
+                    "times_min": hydrograph.times_min.tolist(),
+                    "discharge_m3s": hydrograph.discharge_m3s.tolist(),
+                }
+            except HydrologError as error:
+                item["hydrograph"] = refusal(error)
+        expected.append(item)
+    (tmp_path / "latin2.csv").write_bytes("storage_m3\nzbiornik ł\n".encode("cp1250"))
+    with pytest.raises(HydrologError) as encoding:
+        read_table(tmp_path / "latin2.csv")
+
+    got = page.evaluate(
+        """async (corpus) => {
+          const files = await import('./src/sections/siec/files.js');
+          const attempt = (read) => {
+            try {
+              return read();
+            } catch (error) {
+              if (!(error instanceof files.FileProblem)) throw error;
+              const {row = null, column = null} = error.details;
+              const named = error.reason === 'invalid_json' ? null : column;
+              return {reason: error.reason, row, column: named};
+            }
+          };
+          const items = corpus.map(([name, text, columns]) => {
+            const table = attempt(() => files.readTable(text, name));
+            if (table.reason) return {table, rating: table};
+            const item = {
+              table: [table.columns, table.lines.attribution, table.lines.terms_notice],
+              rating: attempt(() => files.ratingOf(table)),
+            };
+            if (columns) {
+              item.hydrograph = attempt(() => files.hydrographOf(table, ...columns));
+            }
+            return item;
+          });
+          const bytes = new Blob([new Uint8Array([0x73, 0x0a, 0x7a, 0xb3, 0x0a])]);
+          const encoding = await files.readText(bytes).then(
+            () => null, (error) => error.reason);
+          return {items, encoding};
+        }""",
+        SIEC_FILES,
+    )
+    assert got["encoding"] == encoding.value.details["reason"] == "encoding"
+    items = got["items"]
+    for (name, _, _), want, found in zip(SIEC_FILES, expected, items, strict=True):
+        for part, value in want.items():
+            seen = found[part]
+            if part == "table" and isinstance(value, list):
+                # the page keeps a file's lines as given; the server recognises them
+                recognised = Attribution.from_lines(seen[1], seen[2])
+                seen = [seen[0], [*recognised.lines], [*recognised.terms_notice]]
+            assert (name, part, seen) == (name, part, value)

@@ -740,6 +740,8 @@ class TestLanguage:
         assert [item["present"] for item in document["result"]["credentials"]] == [
             False,
             False,
+            False,
+            False,
         ]
         assert document["result"]["store"] is None
 
@@ -750,10 +752,12 @@ class TestLanguage:
         assert lines[1].split() == ["setting", "value", "source"]
         assert any(line.startswith("lang") and "default" in line for line in lines)
         assert f"Settings file: {tmp_path / 'absent.toml'} (no such file)" in lines
-        assert lines[-4:] == [
+        assert lines[-6:] == [
             "Credentials:",
             "  HYDROLOG_ADMIN_API_KEY: missing",
             "  HYDROLOG_ADMIN_API_KEY_FILE: missing",
+            "  HYDROLOG_API_KEY: missing",
+            "  HYDROLOG_API_KEY_FILE: missing",
             "Data store: n/a",
         ]
 

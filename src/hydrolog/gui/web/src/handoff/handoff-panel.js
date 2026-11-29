@@ -11,12 +11,12 @@
 // przekazania”, „Kopiuj do Hydrologa”) with the providers' lines of its data and shows a
 // received producer's result beside Hydrolog's own, with the versions that computed them.
 // A station's series keeps the lines of its hand-off, or, of an older one without them,
-// the set GET api/session gives for the provider its provenance names (attribution.js
-// receivedLines); its daily values go into the session as a CSV with the lines in their
-// two columns. The file, the clipboard and the download are Nogat's kit
-// (nogat-handoff.js, DEV-15.5, ADR-0027): the file is named after the subject, and a copy
-// the browser refuses goes selected into a field for Ctrl+C. Nothing here runs or writes
-// at mount.
+// the set the page's document gives for the provider its provenance names (attribution.js
+// receivedLines); it goes to Statystyka przepływów as the section's file, the hand-off's
+// text, which the section reads as Hydrolog reads a hand-off. The file, the clipboard and
+// the download are Nogat's kit (nogat-handoff.js, DEV-15.5, ADR-0027): the file is named
+// after the subject, and a copy the browser refuses goes selected into a field for Ctrl+C.
+// Nothing here runs or writes at mount.
 
 import { copyHandoff, downloadHandoff, readClipboard, readFile } from "../../nogat/nogat-handoff.js";
 import { api } from "../api.js";
@@ -30,11 +30,11 @@ import { siec as siecTexts } from "../labels/siec.js";
 import { navigate } from "../router.js";
 import { fieldLabel, handoffMissing } from "../sections/hydrogram/state.js";
 import { withoutPicture } from "../sections/siec/node-model.js";
-import { fileStem, openNetwork, withSessionNames } from "../sections/siec/state.js";
+import { fileStem, openNetwork } from "../sections/siec/state.js";
 import { fileBase } from "../ui/export-panel.js";
 import { MenuButton } from "../ui/menu.js";
 import { toast } from "../ui/toast.js";
-import { refreshSession, uploadFile } from "../controls/file-field.js";
+import { refreshSession } from "../session.js";
 import {
   MARKS,
   NETWORK_SCHEMA_FILE,
@@ -44,7 +44,6 @@ import {
   momentText,
   readHandoff,
   receivedOf,
-  statystykaInputs,
   toolName,
 } from "./handoff.js";
 import {
@@ -153,10 +152,10 @@ async function payloadSchemas(refused) {
  * hydrolog-network-1.schema.json or hydrolog-series-1.schema.json) and hand it to the
  * section it belongs to, or to Sieć for every network when Sieć reads it (`into`). A
  * station's series takes its providers' lines (its own, or the set of the provider an
- * older hand-off names, from GET api/session), and its values (daily or annual) are first
- * written into the session's files with them, which Statystyka przepływów reads like a file
- * of the person's. A network takes the origins of its nodes (node_provenance) to Sieć, and a key
- * that names no node is said in the load's note.
+ * older hand-off names, from the page's document) and goes to Statystyka przepływów as its
+ * file: the hand-off's text, which the section reads as Hydrolog reads a hand-off (its
+ * values daily or annual, with their dates or years). A network takes the origins of its
+ * nodes (node_provenance) to Sieć, and a key that names no node is said in the load's note.
  *
  * @param {string} text the hand-off as text
  * @param {{into?: "siec"|null}} [options] the section that reads it (readHandoff)
@@ -175,28 +174,19 @@ async function openHandoff(text, { into = null } = {}) {
     toast(t(texts.load.opened, { subject: doc.subject, producer }));
   } else if (read.target === "statystyka") {
     const lines = receivedLines(doc, null) ?? receivedLines(doc, await refreshSession()) ?? NO_LINES;
-    const inputs = statystykaInputs(doc.payload, lines);
-    const values = { input_file: "", value_column: undefined, date_column: undefined, values: "" };
-    try {
-      const file = new File([inputs.csv], `${fileBase(doc.subject)}.csv`, { type: "text/csv" });
-      values.input_file = (await uploadFile(file)).path;
-    } catch (error) {
-      return { title: texts.load.refused, lines: [t(texts.load.uploadFailed, { message: errorText(error) })] };
-    }
-    deliver("statystyka", { source: inputs.source, values, received: { ...receivedOf(doc), ...linesFields(lines) } });
+    deliver("statystyka", { file: { name: doc.subject, text: JSON.stringify(doc) }, received: { ...receivedOf(doc), ...linesFields(lines) } });
     // A station's series opened is one of the anonymous daily totals (DEV-15.11).
     api.count("station");
     const count = doc.payload.values.filter((value) => typeof value === "number").length;
     toast(t(texts.load.openedStatystyka, { subject: doc.subject, producer, values: plural(count, texts.valueForms) }));
   } else {
-    const named = withSessionNames(doc.payload);
-    openNetwork(named.doc, {
+    openNetwork(doc.payload, {
       name: `${fileBase(doc.subject)}.json`,
       kind: "handoff",
-      handoff: siecReceived(doc, named.doc),
+      handoff: siecReceived(doc, doc.payload),
       notes: unknownOriginsNote(doc),
     });
-    toast(t(texts.load.openedSiec, { subject: doc.subject, producer, nodes: plural(named.doc.nodes.length, siecTexts.nodeForms) }));
+    toast(t(texts.load.openedSiec, { subject: doc.subject, producer, nodes: plural(doc.payload.nodes.length, siecTexts.nodeForms) }));
   }
   return null;
 }

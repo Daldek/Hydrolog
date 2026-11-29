@@ -1,11 +1,11 @@
 """A public GUI (Nogat DEV-15.7 to DEV-15.11), through Starlette's TestClient.
 
 A deployment whose ``nogat.toml`` has ``[nogat.operator]`` opens the GUI to anyone:
-the app serves the filled regulamin, limits the requests of each client address and
-counts its use in daily totals; given a ``ServerLog``, public or not, it logs every
-request but static content without the address (Nogat DEV-12.4 to DEV-12.9). The
-clients come from the documentation address ``203.0.113.7`` (RFC 5737), which must
-never be written anywhere.
+the app serves the filled regulamin and names it in ``nogat-server/1``, limits the
+requests of each client address and counts its use in daily totals; given a
+``ServerLog``, public or not, it logs every request but static content without the
+address (Nogat DEV-12.4 to DEV-12.9). The clients come from the documentation address
+``203.0.113.7`` (RFC 5737), which must never be written anywhere.
 """
 
 import json
@@ -13,20 +13,18 @@ import logging
 import re
 import time
 import tomllib
+import urllib.parse
 from datetime import UTC, datetime
-from pathlib import Path
 
 import pytest
 
 pytest.importorskip("starlette")
 
-from hydrolog.gui import create_app
-from hydrolog.gui.nogat_logging import ServerLog
+from starlette.testclient import TestClient
+
+from hydrolog.server.nogat_logging import ServerLog
 from tests.contract._nogat import validator
 
-FLOOD = (
-    Path(__file__).resolve().parents[2] / "fixtures" / "flood_inflow.csv"
-).read_bytes()
 ADDRESS = "203.0.113.7"
 OTHER_ADDRESS = "198.51.100.2"
 SERVICE_URL = "https://hydrolog.example/"
@@ -48,13 +46,31 @@ OPERATOR = tomllib.loads(SETTINGS)["nogat"]["operator"]
 ERROR = validator("error-1")
 RECORD = validator("record-1")
 KIRPICH = {"length_km": 8.2, "slope_m_per_m": 0.023}
-FLOOD_OPTIONS = {"input_file": "in/flood.csv", "lag_min": 20, "output": "out/o.csv"}
+SCS = {"cn": 72, "precipitation_mm": 50.0}
+REPORT = {
+    "area_km2": 10.0,
+    "cn": 75,
+    "tc_min": 30.0,
+    "hietogram_type": "block",
+    "total_mm": 50.0,
+    "duration_min": 60.0,
+}
+"""A report of ``report generate``, whose ``check`` is a plan without a path."""
 CATALOG = [
-    "/api/commands",
-    "/api/commands/uh/nash",
-    "/api/schemas/hydrolog-network-1.schema.json",
+    "/api/v1/commands/list",
+    "/api/v1/commands/schema?command=uh%20nash",
+    "/api/v1/view/attribution",
+    "/api/v1/server",
+    "/api/v1/openapi.json",
 ]
-STATIC = ["/nogat/tokens.css", "/src/main.js"]
+"""The reads of the catalog, the same for everyone while the server runs."""
+STATIC = [
+    "/nogat/tokens.css",
+    "/src/main.js",
+    "/schemas/hydrolog-network-1.schema.json",
+]
+TERMS = {"url": "../../regulamin.html", "version": "1.1"}
+"""``terms`` of ``nogat-server/1``: the regulamin of Nogat's kit, version 1.1."""
 
 
 def settings(*, operator=OPERATOR, service_url=SERVICE_URL, limit=300, window=60):
@@ -69,33 +85,11 @@ def settings(*, operator=OPERATOR, service_url=SERVICE_URL, limit=300, window=60
 
 
 @pytest.fixture
-def make_app(web, tmp_path):
-    """Yield ``make_app(config, data_dir=..., log=None)``: apps of one worker, closed
-    at the end; their daily totals go to ``tmp_path / "data"`` by default."""
-    made = []
-
-    def make(config, *, data_dir=None, log=None):
-        created = create_app(
-            work_root=tmp_path / f"work{len(made)}",
-            workers=1,
-            data_dir=tmp_path / "data" if data_dir is None else data_dir,
-            config=config,
-            log=log,
-        )
-        made.append(created)
-        return created
-
-    yield make
-    for created in made:
-        created.state.gui.close()
-
-
-@pytest.fixture
-def visitor(page_client):
+def visitor():
     """Return ``visitor(app, address=ADDRESS, user_agent=...)``: a page's client."""
 
     def make(app, address=ADDRESS, user_agent="Browser/1.0"):
-        return page_client(
+        return TestClient(
             app, client=(address, 50000), headers={"user-agent": user_agent}
         )
 
@@ -124,13 +118,21 @@ def stats_lines(data_dir):
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
 
 
+def service_of(client):
+    """Return the one service of ``nogat-server/1`` of the app."""
+    document = client.get("/api/v1/server").json()
+    validator("server-1").validate(document)
+    (service,) = document["services"]
+    return service
+
+
 # --- the regulamin (DEV-15.7) ---------------------------------------------------------
 
 
 def test_the_regulamin_is_the_kits_template_filled_for_the_deployment(
     make_app, visitor
 ):
-    response = visitor(make_app(settings())).get("/regulamin.html")
+    response = visitor(make_app(config=settings())).get("/regulamin.html")
 
     assert response.status_code == 200
     assert response.headers["content-type"] == "text/html; charset=utf-8"
@@ -176,34 +178,45 @@ def test_the_regulamin_is_the_kits_template_filled_for_the_deployment(
 def test_the_values_of_the_regulamin_are_html_escaped(make_app, visitor):
     operator = {**OPERATOR, "name": "Firma <b>& Syn</b>"}
 
-    page = visitor(make_app(settings(operator=operator))).get("/regulamin.html").text
+    page = (
+        visitor(make_app(config=settings(operator=operator)))
+        .get("/regulamin.html")
+        .text
+    )
 
     assert "Firma &lt;b&gt;&amp; Syn&lt;/b&gt;" in page
     assert "<b>" not in page
 
 
 def test_a_public_deployment_names_its_regulamin_and_operator(make_app, visitor):
-    client = visitor(make_app(settings()))
-    expected = {
+    client = visitor(make_app(config=settings()))
+
+    terms = client.get("/api/terms")
+    service = service_of(client)
+
+    assert terms.status_code == 200
+    assert terms.json() == {
         "terms": "regulamin.html",
         "operator_email": "operator@hydrolog.example",
+        "gui": {"hydrolog": SERVICE_URL},
     }
-
-    session = client.get("/api/session").json()
-    terms = client.get("/api/terms")
-
-    assert {key: session[key] for key in expected} == expected
-    assert terms.status_code == 200
-    assert terms.json() == expected
+    assert service["terms"] == TERMS
+    regulamin = urllib.parse.urljoin("http://testserver/api/v1/server", TERMS["url"])
+    assert client.get(regulamin).text.startswith("<!doctype html>")
+    page = client.get("/regulamin.html").text
+    assert f"<p>Wersja {TERMS['version']}, obowiązuje od 2026-11-20</p>" in page
 
 
 def test_a_gui_that_is_not_public_has_no_regulamin(make_app, visitor):
-    client = visitor(make_app(settings(operator=None)))
+    client = visitor(make_app(config=settings(operator=None)))
 
     assert client.get("/regulamin.html").status_code == 404
-    assert client.get("/api/terms").json() == {"terms": None, "operator_email": None}
-    session = client.get("/api/session").json()
-    assert (session["terms"], session["operator_email"]) == (None, None)
+    assert client.get("/api/terms").json() == {
+        "terms": None,
+        "operator_email": None,
+        "gui": {"hydrolog": SERVICE_URL},
+    }
+    assert "terms" not in service_of(client)
 
 
 @pytest.mark.parametrize(
@@ -228,22 +241,22 @@ def test_an_incomplete_operator_gives_no_regulamin_and_no_link(
 ):
     """DEV-15.7: with a field missing the GUI serves no page and no link; the
     operator's address still goes to „Zgłoś uwagę”."""
-    client = visitor(make_app(settings(**deployment)))
+    client = visitor(make_app(config=settings(**deployment)))
 
     assert client.get("/regulamin.html").status_code == 404
-    expected = {"terms": None, "operator_email": "operator@hydrolog.example"}
-    assert client.get("/api/terms").json() == expected
-    session = client.get("/api/session").json()
-    assert (session["terms"], session["operator_email"]) == (
+    terms = client.get("/api/terms").json()
+    assert (terms["terms"], terms["operator_email"]) == (
         None,
         "operator@hydrolog.example",
     )
+    assert "terms" not in service_of(client)
 
 
 def test_an_operator_email_that_is_not_text_is_not_named(make_app, visitor):
-    client = visitor(make_app(settings(operator={**OPERATOR, "email": 5})))
+    client = visitor(make_app(config=settings(operator={**OPERATOR, "email": 5})))
 
-    assert client.get("/api/terms").json() == {"terms": None, "operator_email": None}
+    terms = client.get("/api/terms").json()
+    assert (terms["terms"], terms["operator_email"]) == (None, None)
     assert client.get("/regulamin.html").status_code == 404
 
 
@@ -251,13 +264,15 @@ def test_an_operator_email_that_is_not_text_is_not_named(make_app, visitor):
 
 
 def test_requests_over_the_limit_get_429_with_retry_after(make_app, visitor):
-    client = visitor(make_app(settings(limit=3, window=60)))
+    client = visitor(make_app(config=settings(limit=3, window=60)))
     assert [client.get("/api/terms").status_code for _ in range(3)] == [200] * 3
 
-    api = client.get("/api/terms")
+    api = client.get("/api/terms", headers={"accept-language": "pl"})
+    computed = client.get("/api/v1/tc/kirpich", params=KIRPICH)
     page = client.get("/")
 
     assert api.status_code == 429
+    assert api.headers["content-type"] == "application/problem+json"
     document = api.json()
     ERROR.validate(document)
     assert document["code"] == "rate_limited"
@@ -266,17 +281,20 @@ def test_requests_over_the_limit_get_429_with_retry_after(make_app, visitor):
     assert 1 <= wait <= 60
     assert document["details"] == {"reason": "rate_limited", "retry_after_s": wait}
     assert api.headers["cache-control"] == "no-store"
+    assert computed.status_code == 429
+    assert computed.json()["title"] == "Too many requests"
+    assert computed.headers["cache-control"] == "no-store"
     assert page.status_code == 429
     assert page.headers["content-type"] == "text/html; charset=utf-8"
     seconds = int(page.headers["retry-after"])
     assert 1 <= seconds <= 60
     assert f"Zbyt wiele żądań. Spróbuj ponownie za {seconds} s." in page.text
-    for refused in (api, page):
+    for refused in (api, computed, page):
         assert_secure(refused)
 
 
 def test_a_refused_post_does_not_reach_the_app(make_app, visitor):
-    app = make_app(settings(limit=1, window=60))
+    app = make_app(config=settings(limit=1, window=60))
     client = visitor(app)
     client.get("/api/terms")
 
@@ -288,8 +306,8 @@ def test_a_refused_post_does_not_reach_the_app(make_app, visitor):
     assert app.state.gui.reports.listing(limit=10, offset=0)["total"] == 0
 
 
-def test_static_files_and_the_catalog_are_not_counted(make_app, visitor):
-    client = visitor(make_app(settings(limit=3, window=60)))
+def test_static_files_and_the_reads_of_the_catalog_are_not_counted(make_app, visitor):
+    client = visitor(make_app(config=settings(limit=3, window=60)))
 
     for _ in range(5):
         for path in STATIC + CATALOG:
@@ -297,12 +315,13 @@ def test_static_files_and_the_catalog_are_not_counted(make_app, visitor):
 
     assert [client.get("/api/terms").status_code for _ in range(3)] == [200] * 3
     assert client.get("/api/terms").status_code == 429
+    assert client.get("/api/v1/tc/kirpich", params=KIRPICH).status_code == 429
     for path in STATIC + CATALOG:  # still answered over the limit
         assert client.get(path).status_code == 200, path
 
 
 def test_each_address_has_a_limit_of_its_own(make_app, visitor):
-    app = make_app(settings(limit=2, window=60))
+    app = make_app(config=settings(limit=2, window=60))
     first, second = visitor(app), visitor(app, address=OTHER_ADDRESS)
     first.get("/api/terms")
     first.get("/api/terms")
@@ -313,7 +332,7 @@ def test_each_address_has_a_limit_of_its_own(make_app, visitor):
 
 
 def test_requests_pass_again_after_the_window(make_app, visitor):
-    client = visitor(make_app(settings(limit=2, window=1)))
+    client = visitor(make_app(config=settings(limit=2, window=1)))
     client.get("/api/terms")
     client.get("/api/terms")
     refused = client.get("/api/terms")
@@ -334,26 +353,38 @@ def test_every_request_but_static_content_gives_one_record_without_the_address(
 ):
     caplog.set_level(logging.DEBUG)
     logs = tmp_path / "logs"
-    app = make_app(settings(limit=6, window=60), log=ServerLog("hydrolog", "1", logs))
+    app = make_app(
+        config=settings(limit=6, window=60), log=ServerLog("hydrolog", "1", logs)
+    )
     client = visitor(app, user_agent="Testowa/2.0")
     requests = [
         ("GET", "/?widok=siec&x=1", None),
         ("GET", "/src/main.js", None),  # a file of the page: not logged
-        ("GET", "/api/commands", None),  # a catalog document: not logged
+        ("GET", "/schemas/hydrolog-network-1.schema.json", None),  # a file too
+        ("GET", "/api/v1/commands/list", None),  # a read of the catalog: not logged
+        ("GET", "/api/v1/view/attribution", None),  # a view: not logged
         ("GET", "/src/missing.js", None),  # not found: logged
-        ("GET", "/api/session", None),
-        ("POST", "/api/run/tc/kirpich?channel=kalkulatory&q=Kamienna", KIRPICH),
-        ("POST", "/api/run/tc/nope", {}),
+        ("GET", "/api/terms?q=Kamienna", None),
+        ("POST", "/api/v1/scs/effective", SCS),
+        ("GET", "/api/v1/tc/nope", None),
         ("GET", "/regulamin.html", None),
         ("GET", "/missing.html", None),
         ("GET", "/api/terms", None),  # the 7th counted: over the limit, logged too
     ]
+    quiet = {
+        "/src/main.js",
+        "/schemas/hydrolog-network-1.schema.json",
+        "/api/v1/commands/list",
+        "/api/v1/view/attribution",
+    }
 
     responses = [
         client.request(method, path, json=body) for method, path, body in requests
     ]
 
     assert [r.status_code for r in responses] == [
+        200,
+        200,
         200,
         200,
         200,
@@ -368,7 +399,7 @@ def test_every_request_but_static_content_gives_one_record_without_the_address(
     logged = [
         (request, response)
         for request, response in zip(requests, responses, strict=True)
-        if request[1] not in ("/src/main.js", "/api/commands")
+        if request[1] not in quiet
     ]
     records = log_records(logs)
     assert len(records) == len(logged)
@@ -391,30 +422,6 @@ def test_every_request_but_static_content_gives_one_record_without_the_address(
         assert ADDRESS not in repr(vars(record)), record.name
 
 
-def test_the_access_log_names_no_file(make_app, visitor, tmp_path):
-    logs = tmp_path / "logs"
-    app = make_app(settings(operator=None), log=ServerLog("hydrolog", "1", logs))
-    client = visitor(app)
-
-    responses = [
-        client.put("/api/files/in/Kowalski opad.csv", content=b"1"),
-        client.get("/api/files/in/Kowalski opad.csv?x=1"),
-        client.delete("/api/files/in/Kowalski opad.csv"),
-        client.get("/api/files/out/Kowalski/wynik.csv"),
-    ]
-    app.state.gui.close()
-
-    assert [r.status_code for r in responses] == [201, 200, 204, 404]
-    assert [(r["method"], r["path"]) for r in log_records(logs)] == [
-        ("PUT", "/api/files/in/[file]"),
-        ("GET", "/api/files/in/[file]?x=1"),
-        ("DELETE", "/api/files/in/[file]"),
-        ("GET", "/api/files/out/[file]"),
-    ]
-    text = "".join(p.read_text(encoding="utf-8") for p in logs.glob("*.jsonl"))
-    assert "Kowalski" not in text
-
-
 # --- the daily totals (DEV-15.11) -----------------------------------------------------
 
 
@@ -422,7 +429,7 @@ def test_the_daily_totals_count_visitors_pages_stations_runs_and_downloads(
     make_app, visitor, tmp_path
 ):
     data_dir = tmp_path / "data"
-    app = make_app(settings())
+    app = make_app(config=settings())
     first = visitor(app, user_agent="Browser A")
     second = visitor(app, address=OTHER_ADDRESS, user_agent="Browser B")
     same_address = visitor(app, user_agent="Browser B")
@@ -437,11 +444,7 @@ def test_the_daily_totals_count_visitors_pages_stations_runs_and_downloads(
     assert first.get("/regulamin.html").status_code == 200  # page view 3
     assert first.get("/admin/").status_code == 200  # not a public page
     assert first.get("/missing.html").status_code == 404  # not served
-    first.put("/api/files/in/flood.csv", content=FLOOD)
-    assert first.post("/api/run/tc/kirpich", json=KIRPICH).json()["status"] == "ok"
-    checked = first.post("/api/run/route/lag?check=true", json=FLOOD_OPTIONS)
-    assert checked.json()["status"] == "ok" and checked.json()["check"] is True
-    assert first.post("/api/run/tc/kirpich", json={"length_km": -1}).status_code == 400
+    assert first.get("/api/v1/tc/kirpich", params=KIRPICH).json()["status"] == "ok"
     assert second.get("/").status_code == 200  # page view 4
     assert second.post("/api/stats/station").status_code == 204
     assert second.post("/api/stats/download").status_code == 204
@@ -467,15 +470,39 @@ def test_the_daily_totals_count_visitors_pages_stations_runs_and_downloads(
     assert ADDRESS not in text and OTHER_ADDRESS not in text
     assert "Browser" not in text
 
-    restarted = make_app(settings())
+    restarted = make_app(config=settings())
     visitor(restarted, user_agent="Browser A").get("/")
     restarted.state.gui.close()
 
     assert stats_lines(data_dir) == [{**expected, "visitors": 4, "page_views": 6}]
 
 
+def test_analyses_run_counts_computations_but_no_plan_catalog_or_view(
+    make_app, visitor
+):
+    """Every computation answered ``ok`` but a plan and the groups ``commands`` and
+    ``view``: the page's own reads of the catalog and its views are no analyses."""
+    app = make_app(config=settings())
+    client = visitor(app)
+
+    answers = [
+        client.get("/api/v1/tc/kirpich", params=KIRPICH),
+        client.post("/api/v1/scs/effective", json=SCS),
+        client.post("/api/v1/report/generate?check=true", json=REPORT),
+        client.get("/api/v1/tc/kirpich", params={**KIRPICH, "length_km": -1}),
+        client.get("/api/v1/commands/list"),
+        client.get("/api/v1/commands/schema", params={"command": "uh nash"}),
+        client.get("/api/v1/view/attribution"),
+    ]
+
+    assert [a.status_code for a in answers] == [200, 200, 200, 400, 200, 200, 200]
+    assert answers[2].json()["check"] is True
+    assert [a.json()["status"] for a in answers if a.status_code == 200] == ["ok"] * 6
+    assert app.state.gui.stats.snapshot()["analyses_run"] == 2
+
+
 def test_an_unknown_event_is_not_a_total(make_app, visitor):
-    response = visitor(make_app(settings())).post("/api/stats/visit")
+    response = visitor(make_app(config=settings())).post("/api/stats/visit")
 
     document = response.json()
     assert response.status_code == 404
@@ -491,7 +518,7 @@ def test_the_admin_panel_is_no_visitor_but_stays_under_the_limit(
     """DEV-15.11 and DEV-15.13: the operator's requests count in no total, and the
     request limit holds for them too (DEV-15.9)."""
     monkeypatch.setenv("HYDROLOG_ADMIN_API_KEY", "klucz")
-    app = make_app(settings(limit=4, window=60))
+    app = make_app(config=settings(limit=4, window=60))
     operator = visitor(app, address=OTHER_ADDRESS)
     key = {"X-Admin-Key": "klucz"}
 
@@ -533,7 +560,7 @@ def test_the_admin_stats_give_the_current_day_as_counted_so_far(
         "".join(json.dumps(line) + "\n" for line in (earlier, stored)),
         encoding="utf-8",
     )
-    app = make_app(settings())
+    app = make_app(config=settings())
     assert visitor(app).get("/").status_code == 200  # not yet written to the file
 
     document = (
@@ -563,7 +590,7 @@ def test_a_gui_that_is_not_public_counts_and_limits_nothing_but_logs_its_request
 ):
     logs = tmp_path / "logs"
     app = make_app(
-        settings(operator=None, limit=1, window=60),
+        config=settings(operator=None, limit=1, window=60),
         log=ServerLog("hydrolog", "1", logs),
     )
     client = visitor(app)
@@ -573,7 +600,7 @@ def test_a_gui_that_is_not_public_counts_and_limits_nothing_but_logs_its_request
         client.post("/api/stats/download"),
         client.get("/"),
         client.get("/api/terms"),
-        client.get("/api/terms"),
+        client.get("/api/v1/tc/kirpich", params=KIRPICH),
     ]
     app.state.gui.close()
 
@@ -584,13 +611,14 @@ def test_a_gui_that_is_not_public_counts_and_limits_nothing_but_logs_its_request
         ("POST", "/api/stats/download", 204),
         ("GET", "/", 200),
         ("GET", "/api/terms", 200),
-        ("GET", "/api/terms", 200),
+        ("GET", "/api/v1/tc/kirpich?length_km=8.2&slope_m_per_m=0.023", 200),
     ]
+    assert app.state.gui.stats is None
     assert not (tmp_path / "data" / "hydrolog" / "stats.jsonl").exists()
 
 
 def test_without_a_server_log_the_app_logs_no_request(make_app, visitor, tmp_path):
-    client = visitor(make_app(settings()))
+    client = visitor(make_app(config=settings()))
 
     assert client.get("/").status_code == 200
     assert not any(tmp_path.rglob("access-*.jsonl"))

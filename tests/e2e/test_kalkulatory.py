@@ -13,15 +13,19 @@ import io
 import json
 import re
 import shlex
+from collections.abc import Callable
 
 from playwright.sync_api import Page, Response, expect
 
 from hydrolog.catalog import format_command, run_command
 from hydrolog.cli.main import main
 from tests.e2e.conftest import KAMIENNIK, Tab, seed_hydrogram
+from tests.e2e.test_polecenia import options_sent
 
 SECTION = 'section[data-section="kalkulatory"]'
 RIGHT = f"{SECTION} .view-panel.right"
+TC = "/api/v1/tc/watershed"
+"""The comparison's runs of ``tc watershed``, one per method (a ``POST``)."""
 METHODS = ["kirpich", "nrcs", "giandotti", "faa", "kerby", "kerby_kirpich"]
 WORDS = {
     "kirpich": "poza zakresem",
@@ -64,14 +68,20 @@ def compute(page: Page) -> None:
     page.locator(f"{SECTION} .panel-foot .btn.primary").click()
 
 
+def compares(method: str) -> Callable[[Response], bool]:
+    """Return whether an answer is the comparison's run of ``method``."""
+    return lambda response: (
+        TC in response.url
+        and (response.request.post_data_json or {}).get("method") == method
+    )
+
+
 def test_the_tc_comparison_lists_six_methods_with_their_range_words(tab: Tab) -> None:
     page = open_section(tab)
     expect(page.locator(".crumb-context")).to_have_text(
         f"Porównanie metod tc · {KAMIENNIK['name']}"
     )
-    with page.expect_response(
-        lambda response: "channel=kalkulatory-tc-giandotti" in response.url
-    ) as answer:
+    with page.expect_response(compares("giandotti")) as answer:
         compute(page)
     assert answer.value.request.post_data_json == {
         "watershed": KAMIENNIK,
@@ -170,9 +180,7 @@ def test_a_method_left_out_and_an_overland_field_changed_make_the_result_stale(
     )
     expect(page.locator(f"{SECTION} .panel-foot .btn.primary")).to_be_disabled()
     page.locator(f"{SECTION} #kc-retardance").fill("0,6")
-    with page.expect_response(
-        lambda response: "channel=kalkulatory-tc-kerby_kirpich" in response.url
-    ) as answer:
+    with page.expect_response(compares("kerby_kirpich")) as answer:
         compute(page)
     body = answer.value.request.post_data_json
     assert isinstance(body, dict)
@@ -217,12 +225,13 @@ def test_a_calculators_call_and_result_are_the_clis(tab: Tab) -> None:
         "105,9"
     )
     with page.expect_response(
-        lambda response: "/api/run/tc/giandotti" in response.url
+        lambda response: "/api/v1/tc/giandotti" in response.url
     ) as answer:
         compute(page)
     response: Response = answer.value
-    options = response.request.post_data_json
-    assert isinstance(options, dict)
+    # Its options are scalars: a GET with them in the query
+    assert response.request.method == "GET"
+    options = options_sent(response.request)
     assert options == {"area_km2": 37.22, "length_km": 14.78, "elevation_diff_m": 105.9}
     shown = page.locator(f"{RIGHT} .cli pre")
     expect(shown).to_have_text(re.compile(r"^hydrolog tc giandotti"))

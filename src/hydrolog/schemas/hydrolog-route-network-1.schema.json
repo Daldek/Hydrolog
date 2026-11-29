@@ -40,6 +40,12 @@
         "null",
         "object"
       ]
+    },
+    "schematic_svg": {
+      "type": [
+        "null",
+        "string"
+      ]
     }
   }
 }

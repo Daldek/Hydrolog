@@ -10,7 +10,9 @@ import numpy as np
 import pytest
 
 from hydrolog import run_command as run
+from hydrolog._progress import reporting
 from hydrolog.catalog import get_command, run_command
+from hydrolog.catalog.inputs import read_table
 from hydrolog.catalog.lines import option_arguments
 from hydrolog.cli.main import main
 from hydrolog.exceptions import (
@@ -271,6 +273,84 @@ class TestBatch:
             batch(path)
         assert batch(path, force=True)[0]["result"]["files"][0]["status"] == "replaced"
 
+    def test_inline_calls_return_the_lines_that_a_file_run_writes(self, station):
+        calls = [
+            call("tc kirpich", length_km=1.0, slope_m_per_m=0.05),
+            call("stats low-flow", half_year_file=str(station / HALF_YEARS_15Y)),
+            call("tc nothing"),
+            call("tc kirpich", length_km=-1, slope_m_per_m=0.05),
+        ]
+        written, lines = batch(write_calls(station, *calls))
+        progress: list[tuple[int, int | None]] = []
+        with reporting(lambda done, total: progress.append((done, total))):
+            inline = run_command("commands batch", {"calls": calls}).to_dict()
+
+        assert inline["result"]["results"] == lines
+        assert written["result"]["results"] is None
+        assert inline["result"].get("files", []) == []
+        assert sorted(path.name for path in station.iterdir()) == sorted(
+            [DAILY, HALF_YEARS, HALF_YEARS_15Y, "calls.jsonl", "results.jsonl"]
+        )
+        for key in ("n_calls", "n_ok", "n_failed", "failed"):
+            assert inline["result"][key] == written["result"][key]
+        assert inline["status"] == "partial" and inline["items"] == written["items"]
+        assert progress == [(0, 4), (1, 4), (2, 4), (3, 4), (4, 4)]
+
+    def test_an_inline_call_is_refused_as_a_line_and_names_calls(self):
+        envelope = run_command(
+            "commands batch",
+            {
+                "calls": [
+                    call("route lag", lag_min=10, output="routed.csv"),
+                    {"command": "tc kirpich"},
+                ]
+            },
+        ).to_dict()
+
+        assert envelope["status"] == "failed"
+        assert [d["details"] for d in envelope["result"]["results"]] == [
+            {"option": "calls", "reason": "not_in_batch", "line": 1},
+            {"option": "calls", "reason": "invalid_call", "line": 2},
+        ]
+
+    def test_inline_relative_paths_are_taken_from_the_working_directory(
+        self, station, monkeypatch
+    ):
+        monkeypatch.chdir(station)
+        envelope = run_command(
+            "commands batch",
+            {"calls": [call("stats low-flow", half_year_file=HALF_YEARS_15Y)]},
+        ).to_dict()
+
+        assert envelope["status"] == "ok"
+        assert envelope["result"]["results"][0]["result"]["source"] == "half_years"
+
+    def test_check_without_output_plans_nothing_and_runs_nothing(self):
+        progress: list[tuple[int, int | None]] = []
+        with reporting(lambda done, total: progress.append((done, total))):
+            envelope = run_command(
+                "commands batch",
+                {
+                    "calls": [call("tc kirpich", length_km=1, slope_m_per_m=0.05)],
+                    "check": True,
+                },
+            ).to_dict()
+
+        assert envelope["result"] == {"schema": "hydrolog-plan/1", "targets": []}
+        assert progress == []
+
+    def test_inline_calls_and_a_file_exclude_each_other(self, station):
+        path = write_calls(station, call("tc kirpich", length_km=1, slope_m_per_m=0.05))
+        with pytest.raises(InvalidParameterError) as both:
+            run_command(
+                "commands batch",
+                {"input_file": str(path), "calls": [call("tc kirpich")]},
+            )
+        assert both.value.details["reason"] == "one_of"
+        with pytest.raises(InvalidParameterError) as neither:
+            run_command("commands batch", {"output": str(station / "r.jsonl")})
+        assert neither.value.details["reason"] == "one_of"
+
 
 class TestHalfYearsInTheFrequencyCommands:
     def test_flood_frequency_fits_the_larger_half_year_maxima(self, station):
@@ -384,3 +464,43 @@ class TestHalfYearsInTheFrequencyCommands:
                 first_year=2030,
             )
         assert empty.value.details["reason"] == "no_values_in_period"
+
+    @pytest.mark.parametrize(
+        ("command", "name"),
+        [
+            ("stats characteristic", HALF_YEARS),
+            ("stats seasonality", HALF_YEARS),
+            ("stats flood-frequency", HALF_YEARS),
+            ("stats homogeneity", HALF_YEARS),
+            ("stats low-flow", HALF_YEARS_15Y),
+        ],
+    )
+    def test_inline_half_years_give_the_result_of_a_json_half_year_file(
+        self, station, command, name
+    ):
+        records = read_table(station / name).records()
+        path = station / "half_years.json"
+        path.write_text(json.dumps(records), encoding="utf-8")
+
+        from_file = run_command(command, {"half_year_file": str(path)}).to_dict()
+        inline = run_command(command, {"half_years": records}).to_dict()
+
+        assert from_file["status"] == "ok"
+        assert from_file["inputs"]["half_year_file"] == str(path)
+        assert inline["inputs"]["half_years"] == records
+        del from_file["inputs"], inline["inputs"]
+        assert inline == from_file
+
+    def test_a_flaw_of_inline_half_years_is_their_validation_error(self):
+        with pytest.raises(InvalidParameterError) as caught:
+            run_command(
+                "stats characteristic",
+                {"half_years": [{"year": 2020, "period": "spring", "Q_min": 1}]},
+            )
+        assert caught.value.details == {
+            "reason": "missing_column",
+            "column": "Q_mean",
+            "available": ["year", "period", "Q_min"],
+            "option": "half_years",
+        }
+        assert str(caught.value) == "Option 'half_years': no column 'Q_mean'"
