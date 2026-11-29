@@ -407,7 +407,7 @@ def test_a_network_file_with_its_files_opens_every_node_type(tab: Tab) -> None:
     )
     # The network went inline with the files' tables in its nodes, as Hydrolog reads
     # them: D's storage-outflow table, each subcatchment's column of the inflows file
-    sent = answer.request.post_data_json
+    sent = answer.request.post_data_json or {}
     assert sorted(sent) == ["include_schematic", "network"]
     assert sent["include_schematic"] is True
     nodes = {node["id"]: node for node in sent["network"]["nodes"]}
@@ -415,6 +415,7 @@ def test_a_network_file_with_its_files_opens_every_node_type(tab: Tab) -> None:
     assert "rating_file" not in nodes["D"]
     assert nodes["D"]["storage_m3"] == rating.storage_m3.tolist()
     assert nodes["D"]["outflow_m3s"] == rating.outflow_m3s.tolist()
+    assert rating.stage_m is not None
     assert nodes["D"]["stage_m"] == rating.stage_m.tolist()
     inflows = read_table(FIXTURES / "network_inflows.csv")
     for node, column in (("A", "A"), ("B", "tributary_B")):
@@ -448,7 +449,7 @@ def test_keys_choose_nodes_and_a_new_method_marks_the_result_stale(tab: Tab) -> 
     expect(page.locator(BADGE)).to_have_attribute("data-state", "stale")
     expect(page.locator('[data-stale="true"]')).to_be_visible()
 
-    sent = compute(page).request.post_data_json["network"]
+    sent = (compute(page).request.post_data_json or {})["network"]
     expect(page.locator('[data-stale="true"]')).to_have_count(0)
     reach = next(node for node in sent["nodes"] if node["id"] == "R_A")
     x, y = library(example_network_document())[0]["R_A"]
@@ -498,7 +499,7 @@ def test_a_nodes_csv_is_the_table_route_network_writes(
     page = tab.page
     load_network(page, path)
     expect(page.locator("svg.schem g.node")).to_have_count(8)
-    sent = compute(page).request.post_data_json
+    sent = compute(page).request.post_data_json or {}
     assert set(lines["attribution"]) <= set(sent["attribution"])
     written = tmp_path / "out"
     options = {key: value for key, value in sent.items() if key != "include_schematic"}
@@ -926,7 +927,7 @@ def test_a_reach_refused_at_its_step_takes_a_typed_lag_or_a_storage(tab: Tab) ->
     with page.expect_response(lambda answer: ROUTE in answer.url) as answered:
         lag.click()
     expect(page.locator(BADGE)).to_have_attribute("data-state", "ok")
-    sent = answered.value.request.post_data_json["network"]
+    sent = (answered.value.request.post_data_json or {})["network"]
     reach = next(node for node in sent["nodes"] if node["id"] == "R_A")
     assert (reach["method"], reach["lag_min"]) == ("lag", 12.5)
 

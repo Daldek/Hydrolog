@@ -179,7 +179,7 @@ def test_pmaxtps_euler_ii_writes_its_curve_and_opens_again_with_it(
         "duration_min": 60,
         "depth_duration_mm": pmaxtp_curve("1"),
     }
-    sent = compute(page).request.post_data_json["network"]
+    sent = (compute(page).request.post_data_json or {})["network"]
     assert sent["rainfall"] == storm
     peak = page.locator('[data-tiles="network"] [data-tile="peak"] .v').inner_text()
 
@@ -203,7 +203,7 @@ def test_pmaxtps_euler_ii_writes_its_curve_and_opens_again_with_it(
     expect(rain.locator('[data-euler="curve"]')).to_contain_text(
         "16 czasów trwania, od 5 min do 72 h"
     )
-    sent = compute(page).request.post_data_json["network"]
+    sent = (compute(page).request.post_data_json or {})["network"]
     assert sent["rainfall"] == storm
     expect(page.locator('[data-tiles="network"] [data-tile="peak"] .v')).to_have_text(
         peak

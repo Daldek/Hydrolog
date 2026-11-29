@@ -855,7 +855,7 @@ def test_a_rename_updates_from_and_keeps_the_inflows_column(tab: Tab) -> None:
         f"{polish(expected['OUT']['peak_m3s'], 1)} m³/s"
     )
     # Gorna still reads the column A of the inflows file, sent inline in its node
-    sent = answered.value.request.post_data_json["network"]
+    sent = (answered.value.request.post_data_json or {})["network"]
     nodes = {node["id"]: node for node in sent["nodes"]}
     column = table_hydrograph(read_table(FIXTURES / "network_inflows.csv"), None, "A")
     assert "value_column" not in nodes["Gorna"]
