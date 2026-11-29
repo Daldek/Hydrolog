@@ -13,7 +13,7 @@
 // `attribution` and `terms_notice`), so a reload shows it without fetching again; the depth
 // is the `total_mm` of a run while the options are the same (pmaxtpDepth), and its lines go
 // with the run (pmaxtpLines: a depth kept before the lines came, or handed off without them,
-// takes PMAXTP's set of GET api/session).
+// takes PMAXTP's set of the page's document, session.js).
 //
 // Euler II (the Euler type II storm of ATV-DVWK-A 118) is built from the depth-duration
 // curve of one probability, sent as `depth_duration_mm` (rainCurve): under PMAXTP the
@@ -180,19 +180,11 @@ const TEXT_OPTIONS = new Set(["tc_method", "amc", "hietogram_type", "uh_model", 
 const CURVE = "depth_duration_mm";
 
 /**
- * Options of `hydrograph generate` the section gives in another way (or not at all): the
- * curve of Euler II comes with PMAXTP's depth or with a document, never from a file.
+ * Options of `hydrograph generate` the section gives in another way: the watershed, and
+ * the curve of Euler II, which comes with PMAXTP's depth or with a document (the form
+ * offers no option naming a file: forms/model.js).
  */
-const HIDDEN_OPTIONS = Object.freeze([
-  "watershed",
-  "watershed_file",
-  "area_km2",
-  "cn",
-  "input_file",
-  "value_column",
-  CURVE,
-  "depth_duration_file",
-]);
+const HIDDEN_OPTIONS = Object.freeze(["watershed", "area_km2", "cn", CURVE]);
 
 /** Units of the fields, as shown. */
 export const UNITS = Object.freeze({
@@ -653,13 +645,14 @@ export function pmaxtpRecord(options, answer, lines = NO_LINES) {
 
 /**
  * The providers' lines of the PMAXTP depth the inputs use (Nogat DEV-20.2): the lines
- * kept with it, else PMAXTP's set of GET api/session (a depth kept before the lines came,
- * or handed off).
+ * kept with it, else PMAXTP's set of the page's document (a depth kept before the lines
+ * came, or handed off).
  *
  * @param {object} inputs the inputs
- * @param {object|null} session hydrolog-gui-session/1, null while it has not arrived
+ * @param {object|null} session the page's document (session.js), null while it has not
+ *   arrived
  * @returns {{attribution: string[], terms_notice: string[]}|null} the lines, none when the
- *   rainfall uses no PMAXTP depth, null while the session they need is not known
+ *   rainfall uses no PMAXTP depth, null while the document they need is not known
  */
 export function pmaxtpLines(inputs, session) {
   if (pmaxtpDepth(inputs) === null) return NO_LINES;

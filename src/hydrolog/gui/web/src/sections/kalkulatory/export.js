@@ -63,7 +63,6 @@ export function exportSpec({ command, options, envelope, analysis, chartSvg }) {
     json: () => envelope,
     chart: analysis.series.length ? () => chartSvg.current : undefined,
     cli: { command, options },
-    files: analysis.files,
     lines: linesOf(envelope),
   };
 }

@@ -1,12 +1,15 @@
 // Lists of a generated form (plan D11): an `array` of numbers is a series pasted from a
 // spreadsheet or text, or read from a CSV file in the browser, with the count, the range
-// and the catalog's bounds of each value; an `array` of strings is a row of chips.
+// and the catalog's bounds of each value; the catalog's `dates` are a series of dates; any
+// other `array` of strings is a row of chips. A series of a form with `dates` takes its
+// file through the form (`source`: forms/station.js): a column of the file, the dates
+// beside it.
 
 import { auto, inputText, parseNumber, plural } from "../format.js";
 import { html, useRef, useState } from "../html.js";
 import { t } from "../labels/common.js";
 import { formTexts } from "../labels/options.js";
-import { parseSeries } from "../forms/model.js";
+import { dateTokens, parseSeries } from "../forms/model.js";
 import { describedBy, FieldLabel, FieldNotes } from "./field.js";
 
 /**
@@ -89,15 +92,20 @@ function eachBound(field) {
 }
 
 /**
- * A series of numbers.
+ * A series of numbers. Without `source` a CSV file's column of numbers fills it; with it the
+ * form reads the file (a station's series, forms/station.js) and the field chooses one of
+ * the file's columns.
  *
  * @param {{field: object, id: string, value?: string, error?: string, required: boolean,
- *   disabled?: boolean, onInput: (text: string) => void}} props the field, the control's
- *   id, the series as text, the message of a check, whether a value is required now, and
- *   the change handler
+ *   disabled?: boolean, onInput: (text: string) => void, source?: {columns: string[],
+ *   column: string, note: string|null, read: (file: File) => Promise<void>, choose:
+ *   (column: string) => void}|null}} props the field, the control's id, the series as text,
+ *   the message of a check, whether a value is required now, the change handler, and the
+ *   form's file: the columns a series can take, the one this field takes ("" none), what
+ *   the form says of the file, and what reads a file and takes a column for this field
  * @returns {object} the field
  */
-export function SeriesField({ field, id, value, error, required, disabled, onInput }) {
+export function SeriesField({ field, id, value, error, required, disabled, onInput, source = null }) {
   const fileInput = useRef(null);
   const [table, setTable] = useState(null);
   const [column, setColumn] = useState(null);
@@ -123,6 +131,11 @@ export function SeriesField({ field, id, value, error, required, disabled, onInp
     event.currentTarget.value = "";
     if (!file) return;
     try {
+      if (source) {
+        await source.read(file);
+        setProblem(null);
+        return;
+      }
       const read = readTable(await file.text());
       const columns = numericColumns(read);
       if (!columns.length) {
@@ -134,6 +147,14 @@ export function SeriesField({ field, id, value, error, required, disabled, onInp
       setTable(columns.length > 1 ? read : null);
       setColumn(chosen);
       onInput(columnText(read, chosen));
+    } catch (failure) {
+      setProblem(t(formTexts.readFailed, { message: failure.message }));
+    }
+  };
+  const onSourceColumn = (event) => {
+    try {
+      source.choose(event.currentTarget.value);
+      setProblem(null);
     } catch (failure) {
       setProblem(t(formTexts.readFailed, { message: failure.message }));
     }
@@ -157,8 +178,20 @@ export function SeriesField({ field, id, value, error, required, disabled, onInp
         <button class="btn sm" type="button" disabled=${disabled} onClick=${() => fileInput.current.click()}>
           ${formTexts.fromCsv}
         </button>
-        <input ref=${fileInput} type="file" accept=".csv,.txt,.tsv,text/csv,text/plain" hidden onChange=${onFile} />
-        ${table
+        <input
+          ref=${fileInput}
+          type="file"
+          accept=${source ? ".csv,.json,.txt,text/csv,application/json,text/plain" : ".csv,.txt,.tsv,text/csv,text/plain"}
+          hidden
+          onChange=${onFile}
+        />
+        ${source && source.columns.length
+          ? html`<select class="sel-sm" aria-label=${formTexts.column} value=${source.column} disabled=${disabled} onChange=${onSourceColumn}>
+              <option value="">${formTexts.noColumn}</option>
+              ${source.columns.map((name) => html`<option value=${name}>${name}</option>`)}
+            </select>`
+          : null}
+        ${table && !source
           ? html`<select
               class="sel-sm"
               aria-label=${formTexts.column}
@@ -175,6 +208,44 @@ export function SeriesField({ field, id, value, error, required, disabled, onInp
         <span class="series-sum">${summary.join(" · ")}</span>
       </div>
       ${problem ? html`<span class="err" role="alert">${problem}</span>` : null}
+      ${source && source.column && source.note ? html`<span class="file-state" role="status">${source.note}</span>` : null}
+      <${FieldNotes} field=${field} id=${id} error=${error} />
+    </div>
+  `;
+}
+
+/**
+ * A series of dates (the catalog's `dates`): ISO dates typed or pasted, separated by new
+ * lines, semicolons, commas or spaces, with their count and range; a form with a station's
+ * file fills it from the file's date column.
+ *
+ * @param {{field: object, id: string, value?: string|string[], error?: string, required:
+ *   boolean, disabled?: boolean, onInput: (text: string) => void}} props the field, the
+ *   control's id, the dates as text (a list kept by an earlier form too), the message of a
+ *   check, whether a value is required now, and the change handler
+ * @returns {object} the field
+ */
+export function DatesField({ field, id, value, error, required, disabled, onInput }) {
+  const dates = dateTokens(value);
+  const text = Array.isArray(value) ? value.join("; ") : (value ?? "");
+  const summary = dates.length
+    ? [plural(dates.length, formTexts.dateForms), t(formTexts.seriesRange, { min: dates[0], max: dates[dates.length - 1] })]
+    : [];
+  return html`
+    <div class=${`opt opt-series${error ? " invalid" : ""}`} data-option=${field.name}>
+      <${FieldLabel} field=${field} id=${id} required=${required} />
+      <textarea
+        id=${id}
+        rows="3"
+        spellcheck=${false}
+        disabled=${disabled}
+        value=${text}
+        aria-invalid=${error ? "true" : "false"}
+        aria-required=${required ? "true" : "false"}
+        aria-describedby=${describedBy(field, id, error)}
+        onInput=${(event) => onInput(event.currentTarget.value)}
+      ></textarea>
+      ${summary.length ? html`<div class="series-tools"><span class="series-sum">${summary.join(" · ")}</span></div>` : null}
       <${FieldNotes} field=${field} id=${id} error=${error} />
     </div>
   `;

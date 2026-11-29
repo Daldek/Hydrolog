@@ -10,7 +10,7 @@
 import { linesOf } from "../../attribution.js";
 import { COMMAND } from "./state.js";
 
-/** The command of the Markdown report: the options of `hydrograph generate` and `output`. */
+/** The command of the Markdown report: the options of `hydrograph generate`, its result's `markdown`. */
 const REPORT_COMMAND = "report generate";
 
 /** The columns of the hydrograph's CSV (hydrolog-hydrograph-csv). */

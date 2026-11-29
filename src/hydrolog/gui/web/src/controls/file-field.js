@@ -8,8 +8,21 @@ import { html, useEffect, useRef, useState } from "../html.js";
 import { common, t } from "../labels/common.js";
 import { describeError } from "../labels/errors.js";
 import { formTexts } from "../labels/options.js";
-import { defaultOutputName, FILE_NAME } from "../forms/model.js";
 import { describedBy, FieldLabel, FieldNotes } from "./field.js";
+
+/** File names of the session's files (plan D7). */
+const FILE_NAME = /^[A-Za-z0-9][A-Za-z0-9._ -]{0,127}$/;
+
+/**
+ * The default name of an output file: the basename of the first catalog example's value.
+ *
+ * @param {object} field a field with `name` and `examples`
+ * @returns {string} the name
+ */
+function defaultOutputName(field) {
+  const first = (field.examples || []).find((value) => typeof value === "string");
+  return first ? first.split(/[\\/]/).pop() : field.name;
+}
 
 let session = null;
 let pending = null;

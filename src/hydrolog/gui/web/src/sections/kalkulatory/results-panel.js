@@ -11,21 +11,14 @@ import { Attribution, linesOf } from "../../attribution.js";
 import { Chart } from "../../charts/chart.js";
 import { richText } from "../../controls/field.js";
 import { num } from "../../format.js";
-import {
-  Notices,
-  PlanTargets,
-  ResultJson,
-  ResultRecords,
-  ResultSeries,
-  ResultSummary,
-} from "../../forms/result-view.js";
+import { Notices, ResultJson, ResultRecords, ResultSeries, ResultSummary } from "../../forms/result-view.js";
 import { html, useEffect, useMemo, useState } from "../../html.js";
 import { common, t } from "../../labels/common.js";
 import { describeError } from "../../labels/errors.js";
 import { exportLabels } from "../../labels/exports.js";
 import { kalkulatory as texts } from "../../labels/kalkulatory.js";
 import { results as resultTexts } from "../../labels/results.js";
-import { CommandLine, copyText, ExportButtons, FileList, fileName, LINE_DELAY_MS } from "../../ui/export-panel.js";
+import { CommandLine, copyText, ExportButtons, fileName, LINE_DELAY_MS } from "../../ui/export-panel.js";
 import { InfoButton } from "../../ui/info-button.js";
 import { DataTable } from "../../ui/table.js";
 import { toast } from "../../ui/toast.js";
@@ -216,9 +209,8 @@ export function CommandCenter({ run, tab }) {
   if (!run) return html`<p class="empty-note">${texts.noResultCommand}</p>`;
   if (tab === "json") return html`<${ResultJson} envelope=${run.envelope} />`;
   const { analysis } = run;
-  const tables = analysis.series.length + analysis.records.length + (analysis.targets ? 1 : 0);
+  const tables = analysis.series.length + analysis.records.length;
   return html`
-    ${analysis.targets ? html`<${PlanTargets} targets=${analysis.targets} />` : null}
     ${analysis.series.map((group) => html`<${ResultSeries} key=${group.length} group=${group} chart=${false} />`)}
     <${ResultRecords} records=${analysis.records} />
     ${tables
@@ -255,7 +247,6 @@ export function CommandResults({ run, chartSvg }) {
     <h3 class="group-title">${resultTexts.notices}</h3>
     <${Notices} notices=${analysis.notices} />
     <${ExportButtons} spec=${spec} />
-    <${FileList} files=${analysis.files} />
     <${Attribution} lines=${linesOf(envelope)} />
   `;
 }

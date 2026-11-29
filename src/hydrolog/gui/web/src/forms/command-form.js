@@ -1,21 +1,25 @@
 // The form of one catalog command, generated from its commands-1 entry (plan D11):
 //   html`<${CommandForm} command=${doc} values=${values} onChange=${set} errors=${errors} hide=${[]} />`
 // A message of `errors` stands under its field; one without a shown field (key "#form",
-// an option the form does not show) stands above the form.
+// an option the form does not show) stands above the form. In a form with `dates`, a series
+// field reads a person's series file in the browser (forms/station.js): its column fills
+// the field, the file's date column the dates, its providers' lines `attribution`.
 
+import { plural } from "../format.js";
 import { html, useMemo, useState } from "../html.js";
 import { ChoiceField, CheckField } from "../controls/choice-field.js";
-import { FileField } from "../controls/file-field.js";
 import { JsonField } from "../controls/json-field.js";
 import { NumberField } from "../controls/number-field.js";
-import { ChipsField, SeriesField } from "../controls/series-field.js";
+import { ChipsField, DatesField, SeriesField } from "../controls/series-field.js";
 import { TextField } from "../controls/text-field.js";
 import { richText, splitReason } from "../controls/field.js";
 import { t } from "../labels/common.js";
 import { errors as errorTexts } from "../labels/errors.js";
 import { formTexts } from "../labels/options.js";
+import { readFileText, readSeriesFile } from "../series-file.js";
 import { Seg } from "../ui/seg.js";
 import { fieldModel, isActive, isRequired, ONE_OF_KEY, oneOfKeyText } from "./model.js";
+import { openStation, seriesColumns, stationValues } from "./station.js";
 
 /** The key of `errors` for a message that belongs to no field. */
 export const FORM_ERROR = "#form";
@@ -26,16 +30,34 @@ const CONTROLS = {
   choice: ChoiceField,
   boolean: CheckField,
   series: SeriesField,
+  dates: DatesField,
   chips: ChipsField,
   json: JsonField,
   objects: JsonField,
-  "file-in": FileField,
-  "file-out": FileField,
   text: TextField,
 };
 
 /**
- * The head of a command's form: its name, Polish summary and effects.
+ * What the form says of a station's file under the series taken from it: the dates read
+ * from its date column, or its name, and the rows left out for a missing value.
+ *
+ * @param {{name: string, dateColumn: string|null}} station the station (forms/station.js)
+ * @param {{dates: string|null, rows: number, missing: number}} read what it gave the form
+ * @returns {string} the note
+ */
+function stationNote(station, read) {
+  const parts = [
+    read.dates === null
+      ? t(formTexts.stationFile, { file: station.name })
+      : t(formTexts.stationDates, { dates: plural(read.rows, formTexts.dateForms), column: station.dateColumn, file: station.name }),
+  ];
+  if (read.missing) parts.push(t(formTexts.stationMissing, { rows: plural(read.missing, formTexts.rowForms) }));
+  return parts.join(" · ");
+}
+
+/**
+ * The head of a command's form: its name, Polish summary and effects (whether it uses the
+ * network; a run from the page writes no file, so whether the command can is not shown).
  *
  * @param {{entry: object}} props the command entry
  * @returns {object} the head
@@ -48,7 +70,6 @@ function CommandHead({ entry }) {
       <h3><code>${entry.name}</code></h3>
       <p>${richText(polish.summary || entry.summary)}</p>
       <div class="chips">
-        <span class="chip">${effects.read_only === false ? formTexts.effects.writes : formTexts.effects.readOnly}</span>
         <span class="chip">${effects.network ? formTexts.effects.network : formTexts.effects.offline}</span>
         <span class="chip">${t(formTexts.effects.mcp, { id: entry.operation_id })}</span>
       </div>
@@ -106,6 +127,7 @@ export function CommandForm({
   const entry = model.command;
   const prefix = idPrefix || `cf-${entry.operation_id || entry.name.replace(/\W+/g, "-")}`;
   const [moreOpen, setMoreOpen] = useState(null);
+  const [station, setStation] = useState(null);
   const byName = new Map(model.fields.map((field) => [field.name, field]));
   const shown = new Set(model.fields.filter((field) => isActive(model, field)).map((field) => field.name));
   const loose = Object.entries(errors)
@@ -113,6 +135,48 @@ export function CommandForm({
     .map(([, message]) => message);
 
   const set = (name, value) => onChange({ ...values, [name]: value });
+  // A form with `dates` takes a person's series file for its series (forms/station.js)
+  const datesField = model.fields.find((field) => field.kind === "dates" && isActive(model, field)) || null;
+  const takeStation = (next) => {
+    const read = stationValues(next);
+    const updates = { ...values, ...read.values };
+    if (read.dates !== null) updates[datesField.name] = read.dates;
+    const lines = [...read.lines.attribution, ...read.lines.terms_notice];
+    const attribution = byName.get("attribution");
+    if (lines.length && attribution && isActive(model, attribution)) {
+      updates.attribution = [...new Set([...(Array.isArray(values.attribution) ? values.attribution : []), ...lines])];
+    }
+    setStation({ ...next, note: stationNote(next, read), candidates: seriesColumns(next.table) });
+    onChange(updates);
+  };
+  const sourceOf = (field) => {
+    if (!datesField || field.kind !== "series") return null;
+    return {
+      columns: station ? station.candidates : [],
+      column: (station && station.columns[field.name]) || "",
+      note: station ? station.note : null,
+      read: async (file) => {
+        const table = readSeriesFile(await readFileText(file), { name: file.name });
+        const next = openStation(file.name, table, field.name, station);
+        if (!next.columns[field.name]) throw new Error(formTexts.noNumbers);
+        takeStation(next);
+      },
+      choose: (column) => {
+        const columns = { ...station.columns };
+        if (column) columns[field.name] = column;
+        else delete columns[field.name];
+        takeStation({ ...station, columns });
+      },
+    };
+  };
+  const typed = (field, value) => {
+    if (station && station.columns[field.name]) {
+      const columns = { ...station.columns };
+      delete columns[field.name];
+      setStation({ ...station, columns });
+    }
+    set(field.name, value);
+  };
   const renderField = (field) => {
     const Control = CONTROLS[field.kind] || TextField;
     return html`<${Control}
@@ -123,7 +187,8 @@ export function CommandForm({
       error=${typeof errors[field.name] === "object" ? errors[field.name].text : errors[field.name]}
       required=${isRequired(model, field, values)}
       disabled=${Boolean(field.disabledBy)}
-      onInput=${(value) => set(field.name, value)}
+      onInput=${(value) => typed(field, value)}
+      source=${sourceOf(field)}
     />`;
   };
   const renderName = (name) => {
@@ -133,7 +198,7 @@ export function CommandForm({
   };
   const renderOneOf = () => {
     const choice = model.oneOf;
-    const group = choice.groups[choice.chosen];
+    const group = choice.groups.find((item) => item.index === choice.chosen);
     const legendId = `${prefix}-one-of`;
     return html`
       <fieldset class="one-of" key=${ONE_OF_KEY}>

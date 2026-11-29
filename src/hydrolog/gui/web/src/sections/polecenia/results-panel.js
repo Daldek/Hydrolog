@@ -7,15 +7,8 @@ import { Attribution, linesOf } from "../../attribution.js";
 import { html } from "../../html.js";
 import { polecenia as texts } from "../../labels/polecenia.js";
 import { results as resultTexts } from "../../labels/results.js";
-import {
-  Notices,
-  PlanTargets,
-  ResultJson,
-  ResultRecords,
-  ResultSeries,
-  ResultSummary,
-} from "../../forms/result-view.js";
-import { CommandLine, ExportButtons, FileList } from "../../ui/export-panel.js";
+import { Notices, ResultJson, ResultRecords, ResultSeries, ResultSummary } from "../../forms/result-view.js";
+import { CommandLine, ExportButtons } from "../../ui/export-panel.js";
 import { exportSpec, shownGroup } from "./export.js";
 
 /**
@@ -98,9 +91,8 @@ export function CenterBody({ run, tab }) {
   if (!run) return html`<p class="empty-note">${texts.noResult}</p>`;
   if (tab === "json") return html`<${ResultJson} envelope=${run.envelope} />`;
   const { analysis } = run;
-  const tables = analysis.series.length + analysis.records.length + (analysis.targets ? 1 : 0);
+  const tables = analysis.series.length + analysis.records.length;
   return html`
-    ${analysis.targets ? html`<${PlanTargets} targets=${analysis.targets} />` : null}
     ${analysis.series.map((group) => html`<${ResultSeries} key=${group.length} group=${group} chart=${false} />`)}
     <${ResultRecords} records=${analysis.records} />
     ${tables
@@ -138,7 +130,6 @@ export function ResultsPanel({ run, chartSvg }) {
     <h3 class="group-title">${resultTexts.notices}</h3>
     <${Notices} notices=${analysis.notices} />
     <${ExportButtons} spec=${spec} />
-    <${FileList} files=${analysis.files} />
     <${Attribution} lines=${linesOf(envelope)} />
   `;
 }
