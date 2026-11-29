@@ -279,10 +279,13 @@ class TestCredentials:
         environ = {
             "HYDROLOG_ADMIN_API_KEY": "sekret",
             "HYDROLOG_ADMIN_API_KEY_FILE": " ",
+            "HYDROLOG_API_KEY_FILE": "/run/secrets/key",
         }
         assert credentials(environ) == [
             {"name": "HYDROLOG_ADMIN_API_KEY", "present": True},
             {"name": "HYDROLOG_ADMIN_API_KEY_FILE", "present": False},
+            {"name": "HYDROLOG_API_KEY", "present": False},
+            {"name": "HYDROLOG_API_KEY_FILE", "present": True},
         ]
 
     def test_the_variable_gives_the_key_without_its_whitespace(self):

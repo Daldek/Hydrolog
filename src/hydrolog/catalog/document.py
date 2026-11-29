@@ -373,9 +373,11 @@ def command_list(commands: Iterable[Command], lang: Lang = "en") -> dict[str, An
     -------
     dict
         ``{"schema", "tool", "version", "commands"}`` with, per command, ``name``,
-        ``operation_id``, ``summary``, ``families``, ``read_only``, ``effects``,
-        ``check`` and ``rest``, its route on ``hydrolog server``, which answers this
-        list at ``/api/v1/commands/list`` (AGI-6.7, AGI-6.8).
+        ``operation_id``, ``summary``, ``families``, ``read_only``, ``check`` and
+        ``rest``, its route on ``hydrolog server``, which answers this list at
+        ``/api/v1/commands/list`` (AGI-6.7, AGI-6.8). ``effects``, which a list MAY
+        carry, stays in ``commands schema``: the whole list keeps within the page of
+        DOC-1.7.
     """
     import hydrolog
 
@@ -390,7 +392,6 @@ def command_list(commands: Iterable[Command], lang: Lang = "en") -> dict[str, An
                 "summary": command.summarize(lang),
                 "families": list(command.families),
                 "read_only": command.effects.read_only,
-                "effects": _effects(command),
                 "check": command.check,
                 "rest": _rest(command),
             }

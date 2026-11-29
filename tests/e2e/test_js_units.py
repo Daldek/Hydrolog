@@ -373,6 +373,7 @@ def test_fields_and_panes_of_real_commands(page: Any) -> None:
         ["Wartości", ["values"]],
         ["Plik", ["input_file", "value_column", "date_column"]],
         ["Plik półroczny IMGW-PIB", ["half_year_file"]],
+        ["Tabela półroczna IMGW-PIB", ["half_years"]],
     ]
     assert got["parameter"] == [
         "Wielkość pliku półrocznego",

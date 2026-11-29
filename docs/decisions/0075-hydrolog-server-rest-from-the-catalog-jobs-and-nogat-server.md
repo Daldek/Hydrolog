@@ -25,7 +25,8 @@ OpenAPI” as a deviation from AGI §6.
    the problem documents, the jobs, the provider's cache, OpenAPI and `nogat-server/1`, and the warm worker processes,
    uvicorn with Nogat's logs and `nogat_logging.py`, which move there from `hydrolog.gui` unchanged.
 2. **The routes are the catalog's** (AGI-6.1): `Command.rest` gives `{method, path, key}` or `null`, in
-   `hydrolog-commands/1` (with `long`) and in every entry of `commands list` (with `effects` and `check`, AGI-6.7).
+   `hydrolog-commands/1` (with `long`) and in every entry of `commands list` (with `check`, AGI-6.7; `effects`, which a
+   list MAY carry, stays in `commands schema`, so the whole list keeps within the page of DOC-1.7).
    `GET` when every option the server takes is a scalar (number, whole number, text, choice, switch), `POST` with a
    JSON object otherwise; both read-only. Not served (`rest: null`, the path answers `403 forbidden`, reason
    `not_served`): `gui serve` (it starts a server) and `soil hsg`, `soil hsg-stats` (their inputs are rasters, which
@@ -73,7 +74,7 @@ OpenAPI” as a deviation from AGI §6.
 
 - Hydrolog meets AGI-6.1 to AGI-6.10; the deviation „AGI section 6” of `CLAUDE.md` is gone. Nogat's registry can give
   Hydrolog's `interfaces.rest` (N2).
-- `commands list` grows by `effects`, `check` and `rest` per entry (additive, AGI-4.1); `hydrolog-commands/1` by
+- `commands list` grows by `check` and `rest` per entry (additive, AGI-4.1); `hydrolog-commands/1` by
   `rest` and `long`. `config show` lists the two new credential variables.
 - `commands batch` and `report generate` no longer require `output`, and `commands batch` no longer requires
   `input_file`: a call that gave them is unchanged (additive). Their result schemas gain `results` and `markdown`
