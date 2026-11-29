@@ -82,7 +82,7 @@ export const SECTION = "siec";
 /** The name of the network's document when its source gives none. */
 const DOCUMENT_NAME = "siec.json";
 
-/** The schema of a network (GET api/schemas/…). */
+/** The schema of a network (GET schemas/… beside the page). */
 const SCHEMA_FILE = "hydrolog-network-1.schema.json";
 
 /** The key of a node's problem „Brak opadu” (buildDocument): its choice of the rainfall. */

@@ -33,10 +33,10 @@ export const PAYLOAD_SCHEMA = "hydrolog-network/1";
 /** The payload of a station's series, taken into Statystyka przepływów (ADR-0020). */
 const SERIES_SCHEMA = "hydrolog-series/1";
 
-/** The schema of the network payload, GET api/schemas/… */
+/** The schema of the network payload, GET schemas/… beside the page. */
 export const NETWORK_SCHEMA_FILE = "hydrolog-network-1.schema.json";
 
-/** The schema of the series payload, GET api/schemas/… */
+/** The schema of the series payload, GET schemas/… beside the page. */
 export const SERIES_SCHEMA_FILE = "hydrolog-series-1.schema.json";
 
 /** The producer of the hand-offs this GUI writes. */
