@@ -7,11 +7,15 @@ is not tagged yet, so replace the copies by the tag when it is. Nogat's `scripts
 drift` reports each copy as current, behind or modified.
 
 - `error_registry.json` (Nogat `standards/error_registry.json`, copied again from Nogat
-  `975136e` of 2026-11-18, the standard 1.1, whose registry changes only its
-  `standard_version`): error codes, exit codes and HTTP statuses. `src/hydrolog/_errors.py`
-  is generated from it with `uv run scripts/generate_errors.py`.
+  `920603b` of 2026-11-29, the standard 1.4, whose registry keeps every code, exit code and
+  HTTP status and widens the meanings of `not_found`, `conflict` and `forbidden` with the
+  reasons of a server's jobs and of a provider's credentials): error codes, exit codes and HTTP
+  statuses. `src/hydrolog/_errors.py` is generated from it with `uv run scripts/generate_errors.py`.
 - `result-1.schema.json`, `error-1.schema.json`, `commands-1.schema.json` (Nogat
-  `schemas/agent/`): the schemas of the result envelope, the error document and the
+  `schemas/agent/`; `commands-1.schema.json` copied again from Nogat `920603b`, with the
+  optional `rest`, `long`, `one_of`, `section`, `requires`, `excludes`, `applies_to`,
+  `required_when`, `items`, `format` and `i18n` and the groups `server` and `jobs` reserved,
+  AGI-6.1): the schemas of the result envelope, the error document and the
   command catalog. `tests/contract/` validates Hydrolog's documents against them.
 - `handoff-1.schema.json` (Nogat `schemas/exchange/handoff-1.schema.json` at `b29eada` of Nogat's
   `develop`, whose ECO-065 made `terms_notice` the links to the providers' terms only, RD, RH

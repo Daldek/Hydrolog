@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.10.2] - 2026-11-29
+
+A patch release with Nogat's round of 2026-11-29: Nogat's GUI kit 1.4.0 and the readout of its charts over every series (ECO-099), the CI templates with Windows reported and not blocking (ECO-097), the admin paths of every API version (ECO-098) and the copies of standard 1.4.
+
+### Fixed
+
+- **The readout of a chart steps over the x values of every series it reads** (Nogat ECO-099, the kit 1.4.0's `nogat-chart.js` ported to `web/src/charts/draw.js`): without `readout.series` the pointer, the arrows, Home and End reach the points of every series but a rug and one with `readout: false`, not those of the first line alone; at an x each series shows its point there, else its value as drawn, and nothing beyond its first or last point or in a gap. In Sieć a node's chart read only its first inflow's times: the readout stopped at that inflow's end, and the sum of a junction or the outflow of a reach after it could not be read. With `readout.series` (Hydrogram zlewni, Statystyka przepływów) it steps over that series alone, as before; `readout.show(index)` counts the distinct x values of the series read.
+- **The readout's box takes its side of the cursor by its texts' measured width** (ECO-099): it stood right of the cursor whenever the estimated width fitted there, and a box whose texts measured wider (wide letters) ran past the plot's right edge; now it moves left of the cursor when the measured width does not fit, never past the chart's left edge.
+
+### Changed
+
+- **Nogat's GUI kit 1.4.0** (`web/nogat/`, copied byte for byte from Nogat `3d68439`, whose readout shows no value of a line, area or band between a point and a gap, DEV-15.6; was 1.1.0): `nogat-kit.json`, `nogat-sources.js` (the PIG-PIB lines W, WK and WP and the attribute `screen-lines`, ECO-087, which Hydrolog does not use: its strip is unchanged), the regulamin 1.1 (`nogat-terms.md`, `nogat-terms.html`: the base map among the settings the browser keeps, the API and the programs that use it, such as the QGIS plugin Goniec, among the ways to use the service; the blocks `camels-pl`, `e-obs` and `pig`, which Hydrolog leaves out) and its operator's draft, and the kit's new files, which the page does not load: the chart module, the base maps and the command builder (`nogat-chart.*`, `nogat-basemaps.*`, `nogat-command-form.*`, with the K1 fix of the latter). A deployment's regulamin keeps its `terms_effective` until the author asks for a new one.
+- **`tokens.css`** copied again from Nogat `920603b` (the colours of Goniec and Latarnik added; `nogat.json` names the commit).
+- **Copies of standard 1.4** (`schemas/nogat/`, from Nogat `920603b`): `error_registry.json` names the standard 1.4 and widens the meanings of `not_found`, `conflict` and `forbidden` (`_errors.py` regenerated, `STANDARD_VERSION` `"1.4"`; codes, exit codes and HTTP statuses unchanged); `commands-1.schema.json` gains the optional `rest`, `long`, `one_of`, `section`, `requires`, `excludes`, `applies_to`, `required_when`, `items`, `format` and `i18n` and reserves the groups `server` and `jobs` (AGI-6.1); Hydrolog's catalog validates against it unchanged.
+- **CI from Nogat's templates** (`.github/workflows/ci.yml`; new `live.yml`): Windows 3.12 runs in the matrix and is reported, never blocking (Nogat ECO-097, the author's decision of 2026-11-28; the deviation DEV-7.7 is gone); `setup-uv` v10.4.0; the audit leaves out Latarnik too; the weekly `live` workflow runs `pytest -m live` (the PMAXTP fetch against IMGW-PIB). Hydrolog keeps its Chromium step and the nightly interval coverage.
+- **The admin paths a deployment protects** are `/admin`, `/admin/*` and `/api*/admin/*` (Nogat ECO-098), in USAGE, the guide and ADR-0038; Hydrolog's admin routes are unchanged.
+- **The extras `pmaxtp`, `gui` and `all` install Obserwator 3.3.2** (Nogat release set candidate-18, REL-5.1, REL-6.4): `[tool.uv.sources]` pins the tag `v3.3.2` instead of `v3.3.1`; the range `obserwator>=3.1.0,<4` is unchanged and admits it. Obserwator 3.3.2 changes nothing Hydrolog uses (`fetch_pmaxtp` and its errors). `uv.lock` updated.
+
 ## [0.10.1] - 2026-11-28
 
 A patch release with Nogat's release set candidate-17: it changes only the Obserwator it installs.

@@ -759,9 +759,9 @@ requires-dist = [
     { name = "mcp", marker = "extra == 'all'", specifier = ">=2.3,<3" },
     { name = "mcp", marker = "extra == 'mcp'", specifier = ">=2.3,<3" },
     { name = "numpy", specifier = ">=1.24" },
-    { name = "obserwator", marker = "extra == 'all'", git = "https://github.com/Daldek/Obserwator.git?tag=v3.3.1" },
-    { name = "obserwator", marker = "extra == 'gui'", git = "https://github.com/Daldek/Obserwator.git?tag=v3.3.1" },
-    { name = "obserwator", marker = "extra == 'pmaxtp'", git = "https://github.com/Daldek/Obserwator.git?tag=v3.3.1" },
+    { name = "obserwator", marker = "extra == 'all'", git = "https://github.com/Daldek/Obserwator.git?tag=v3.3.2" },
+    { name = "obserwator", marker = "extra == 'gui'", git = "https://github.com/Daldek/Obserwator.git?tag=v3.3.2" },
+    { name = "obserwator", marker = "extra == 'pmaxtp'", git = "https://github.com/Daldek/Obserwator.git?tag=v3.3.2" },
     { name = "platformdirs", specifier = ">=4.0" },
     { name = "pyproj", marker = "extra == 'all'", specifier = ">=3.6" },
     { name = "pyproj", marker = "extra == 'raster'", specifier = ">=3.6" },
@@ -1492,8 +1492,8 @@ wheels = [
 
 [[package]]
 name = "obserwator"
-version = "3.3.1"
-source = { git = "https://github.com/Daldek/Obserwator.git?tag=v3.3.1#78a065309f222a8107d02c1a68c7792e7cd884bd" }
+version = "3.3.2"
+source = { git = "https://github.com/Daldek/Obserwator.git?tag=v3.3.2#e4fb74d9bccb7733c02836bd3ece219d28015029" }
 dependencies = [
     { name = "httpx" },
     { name = "platformdirs" },
