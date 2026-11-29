@@ -218,7 +218,7 @@ print(f"Qmax: {result.peak_discharge_m3s:.2f} m³/s")
 
 ## Hydrolog 0.8.0: operations layer, command catalog and files
 
-Since v0.8.0 Hydrolog has a single command catalog (`hydrolog.catalog`, 62 commands in 17 groups, list: `hydrolog commands list`) from which the following are generated: the Python operations layer (`hydrolog.operations`), the `hydrolog` CLI, the MCP server (`hydrolog mcp`) and the agent guides (`AGENTS.md`, `llms.txt`). The library classes (`HydrographGenerator`, `WatershedParameters`, ...) work as before; the sections below describe the new ways of integrating.
+Since v0.8.0 Hydrolog has a single command catalog (`hydrolog.catalog`, 63 commands in 18 groups, list: `hydrolog commands list`) from which the following are generated: the Python operations layer (`hydrolog.operations`), the `hydrolog` CLI, the MCP server (`hydrolog mcp`) and the agent guides (`AGENTS.md`, `llms.txt`). The library classes (`HydrographGenerator`, `WatershedParameters`, ...) work as before; the sections below describe the new ways of integrating.
 
 ### Flood routing over a network: Hydrograf and Hydraulik
 
@@ -561,7 +561,7 @@ cn = calculate_weighted_cn(parts)
 | HydrographGenerator | ✅ | SCS bug fixed in v0.5.1 (constant 0.208) |
 | Unit tests | ✅ | 88 tests (`tests/unit/test_watershed_params.py`) |
 | Integration tests | ✅ | 16 tests (`tests/integration/test_hydrograf_integration.py`) |
-| Operations layer, command catalog, CLI, MCP (v0.8.0) | ✅ | 62 commands in 17 groups; `hydrolog.operations`, `hydrolog mcp` |
+| Operations layer, command catalog, CLI, MCP (v0.8.0) | ✅ | 63 commands in 18 groups; `hydrolog.operations`, `hydrolog mcp` |
 | `routing` module (v0.8.0, ADR-0007) | ✅ | `Hydrograph`, `Reach`, `LagReach`, `MuskingumReach`, `MuskingumCungeReach`, `CascadeReach`, `LevelPoolReach`, `RoutingNetwork`, `ControlPointNetwork`, `route lag`, `route muskingum`, `route muskingum-cunge`, `route cascade`, `route level-pool`, `route network`, `route schematic` |
 | `soil` module (HSG, v0.8.0) | ✅ | `hsg_from_rasters`, `hsg_statistics`, `soil *` commands |
 | Result serialization (v0.8.0) | ✅ | `to_dict()`/`to_json()` in all result classes |

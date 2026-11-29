@@ -176,7 +176,7 @@ Their equations, ranges and sources are those of the specs (`docs/FORMULAS.md`).
 
 #### 2.1.6 Module `cli` - CLI (v0.4.0, rebuilt in v0.8.0) ✅
 
-Since v0.8.0 the CLI is generated from the command catalog (`hydrolog.catalog`): 62 commands in 17 groups (list: `hydrolog commands list`). Syntax: `hydrolog <group> <command> --option value`; global flags `--json`, `--schema`, `--lang pl|en`, `-v`, `-q`, `-V`. The former CLI syntax (v0.4.0-v0.7.0) was removed without aliases.
+Since v0.8.0 the CLI is generated from the command catalog (`hydrolog.catalog`): 63 commands in 18 groups (list: `hydrolog commands list`). Syntax: `hydrolog <group> <command> --option value`; global flags `--json`, `--schema`, `--lang pl|en`, `-v`, `-q`, `-V`. The former CLI syntax (v0.4.0-v0.7.0) was removed without aliases.
 
 
 ```bash
@@ -208,7 +208,7 @@ hydrolog uh snyder --area-km2 100 --length-km 15 --centroid-length-km 8 --timest
 hydrolog uh scs --area-km2 45 --tc-min 90 --json
 ```
 
-Other groups: `precip`, `hydrograph`, `route`, `morphometry`, `network`, `stats`, `hydrometrics`, `meteo`, `soil`, `report`, `config`, `gui`, `commands`.
+Other groups: `precip`, `hydrograph`, `route`, `morphometry`, `network`, `stats`, `hydrometrics`, `meteo`, `soil`, `report`, `view`, `config`, `gui`, `commands`.
 
 
 ---

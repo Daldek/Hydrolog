@@ -21,7 +21,7 @@ Python >= 3.12: `pip install "hydrolog @ git+https://github.com/Daldek/Hydrolog.
 - Python: `hydrolog.run_command("tc kirpich", length_km=8.2, slope_m_per_m=0.023)` (keyword arguments are the options). Also `check_command`, `validate_command`, `list_commands`, `command_schema` of `hydrolog`. `run_command` returns the envelope (`to_dict()`, `to_json()`); errors raise `HydrologError` subclasses (`code`, `hint`, `details`).
 - CLI: `hydrolog <group> <verb> --option value --json`, e.g. `hydrolog tc kirpich --length-km 8.2 --slope-m-per-m 0.023 --json`. A flag is `--` and the option name with `-` for `_`; lists are comma-separated (`--return-periods 10,50,100`), objects JSON text, booleans `--flag` or `--no-flag`. `--json` prints the envelope on one line of stdout; `--lang pl|en` only changes human output.
 - MCP: `hydrolog mcp --allow-dir DIR [--allow-writes] [--tools FAMILIES]` (console script `hydrolog-mcp`). `--allow-dir` can be repeated; `--tools` selects families (a command group or `core`). A tool is named like the `operation_id`, its arguments are the options; writing needs `--allow-writes`; the path rule is below.
-- Settings: `hydrolog config show` prints each setting (`lang`, `log_level`, `data_dir`, `state_dir`, the web GUI's `request_limit`, `request_window`) with its source.
+- Settings: `hydrolog config show` prints each setting with its source.
 
 ## Workflow rules
 
@@ -68,7 +68,7 @@ Errors are `hydrolog-error/1` documents (`schema`, `code`, `title`, `message`, `
 
 ## Command index
 
-One line per command: name, `operation_id`, summary. Options, units, bounds and examples: `hydrolog commands schema --command "<name>"`.
+One line per command: name, `operation_id`, summary.
 
 ### [tc: Time of concentration][paths]
 - `tc faa`, `tc giandotti`, `tc kerby`, `tc kerby-kirpich`, `tc kirpich`, `tc nrcs`, `tc watershed` (tools `hydrolog_tc_<verb>`, `-` as `_`): time of concentration or overland flow time by the FAA, Giandotti, Kerby, Kerby-Kirpich, Kirpich or NRCS lag formula, or by a chosen one from a watershed; summaries: `commands list`.
@@ -108,6 +108,8 @@ One line per command: name, `operation_id`, summary. Options, units, bounds and 
 - `soil texture` (`hydrolog_soil_texture`): Compute the USDA soil texture class and Hydrologic Soil Group A-D of one soil sample.
 ### [report: Calculation report][paths]
 - `report generate` (`hydrolog_report_generate`): Make a Markdown calculation report of a design hydrograph.
+### [view: Read-only views][paths]
+- `view attribution` (`hydrolog_view_attribution`): List the lines each data provider's terms require, and the retired lines.
 ### [config: Effective settings][paths]
 - `config show` (`hydrolog_config_show`): Show the effective settings of Hydrolog and the source of each.
 ### [commands: The command catalog and this guide][paths]

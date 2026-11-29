@@ -265,6 +265,11 @@ _TEXTS: Final[dict[str, tuple[str, str]]] = {
     "source_environment": ("zmienna środowiskowa", "environment variable"),
     "source_file": ("plik ustawień", "settings file"),
     "source_default": ("wartość domyślna", "default"),
+    # --- view attribution ----------------------------------------------------------
+    "view_providers": ("Dostawcy danych", "Data providers"),
+    "view_retired": ("Wiersze wycofane", "Retired lines"),
+    "view_dropped": ("usunięty", "dropped"),
+    "view_replaced": ("obecnie: {line}", "now: {line}"),
     # --- errors --------------------------------------------------------------------
     "error": ("Błąd", "Error"),
     "hint": ("Podpowiedź", "Hint"),

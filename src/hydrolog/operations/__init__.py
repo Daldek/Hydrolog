@@ -138,6 +138,7 @@ from hydrolog.operations.tc import (
     tc_watershed,
 )
 from hydrolog.operations.uh import UhResult, uh_clark, uh_nash, uh_scs, uh_snyder
+from hydrolog.operations.view import ViewAttribution, view_attribution
 
 __all__ = [
     # tc
@@ -241,6 +242,9 @@ __all__ = [
     # report
     "ReportResult",
     "report_generate",
+    # view
+    "ViewAttribution",
+    "view_attribution",
     # config
     "ConfigShow",
     "config_show",

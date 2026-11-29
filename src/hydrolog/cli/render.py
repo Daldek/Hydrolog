@@ -23,13 +23,15 @@ The summary is *generic*: it walks the JSON form of the envelope
   ``terms_notice`` of the envelope, Nogat DEV-20.5) come before the notices, verbatim
   in every language.
 
-Six documents have a layout of their own: the plan of ``--check``
+Seven documents have a layout of their own: the plan of ``--check``
 (``hydrolog-plan/1``: each target with its action, and a line that nothing was
 written), ``commands list`` (a table of names and summaries and the page),
 ``commands schema`` (each command with its options, rules and examples), ``commands
 guide`` (the text of the guide, or the written file), ``report generate`` without
-``output`` (the text of the report) and ``config show`` (a table of the settings with
-their source, the settings file, credentials and store).
+``output`` (the text of the report), ``config show`` (a table of the settings with
+their source, the settings file, credentials and store) and ``view attribution`` (the
+lines of each provider, verbatim, then each retired line with the line that replaces
+it).
 
 Tables are fitted to the terminal width by shortening their text columns; numbers and
 headers are never cut. The full data is always available with ``--json``.
@@ -78,6 +80,7 @@ _SLACK: Final = 2
 _PLAN_SCHEMA: Final = "hydrolog-plan/1"
 """``schema`` of the plan of ``--check`` (``hydrolog.operations.PLAN_SCHEMA``)."""
 _CONFIG_SCHEMA: Final = "hydrolog-config/1"
+_VIEW_ATTRIBUTION_SCHEMA: Final = "hydrolog-view-attribution/1"
 _GUIDE_SCHEMA: Final = "hydrolog-guide/1"
 _REPORT_SCHEMA: Final = "hydrolog-report-generate/1"
 _SCHEMATIC_SCHEMA: Final = "hydrolog-network-schematic/1"
@@ -728,6 +731,31 @@ def _config_lines(renderer: _Renderer, result: Mapping[str, Any]) -> list[str]:
     return lines
 
 
+def _view_attribution_lines(
+    renderer: _Renderer, result: Mapping[str, Any]
+) -> list[str]:
+    """Render the ``hydrolog-view-attribution/1`` document of ``view attribution``.
+
+    The lines are the providers' own words, so they are shown whole and verbatim in
+    every language, like the providers' lines of any result.
+    """
+    lines = [f"{renderer.label('view_providers')}:"]
+    for provider, entry in (result.get("providers") or {}).items():
+        lines.append(f"  {provider}:")
+        given = [*(entry.get("attribution") or []), *(entry.get("terms_notice") or [])]
+        lines.extend(f"    {line}" for line in given)
+    lines.append(f"{renderer.label('view_retired')}:")
+    for retired, current in (result.get("retired_lines") or {}).items():
+        lines.append(f"  {retired}")
+        shown = (
+            renderer.label("view_dropped")
+            if current is None
+            else renderer.label("view_replaced", line=current)
+        )
+        lines.append(f"    {shown}")
+    return lines
+
+
 def _summarized(renderer: _Renderer, result: Mapping[str, Any]) -> dict[str, Any]:
     """Return the result without its envelope keys; a schematic is one line.
 
@@ -791,9 +819,9 @@ def render_result(
         The summary without a trailing newline. A generic result is a title line, the
         inputs with their units and the result (without its ``schema`` and ``files``);
         the plan of ``--check``, ``commands list`` and ``schema``, ``commands guide``,
-        a report without a file and ``config show`` have their own layout (see the
-        module docstring). The providers' lines, the notices and the written files
-        (``result.files``) come last.
+        a report without a file, ``config show`` and ``view attribution`` have their
+        own layout (see the module docstring). The providers' lines, the notices and
+        the written files (``result.files``) come last.
     """
     renderer = _Renderer(lang, width)
     result = data.get("result")
@@ -809,6 +837,8 @@ def render_result(
         head, body = [], _catalog_lines(renderer, result, page)
     elif schema == _CONFIG_SCHEMA and isinstance(result, Mapping):
         body = _config_lines(renderer, result)
+    elif schema == _VIEW_ATTRIBUTION_SCHEMA and isinstance(result, Mapping):
+        body = _view_attribution_lines(renderer, result)
     elif schema == _GUIDE_SCHEMA and isinstance(result, Mapping):
         if result.get("files"):
             body = []

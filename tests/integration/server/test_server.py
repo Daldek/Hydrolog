@@ -121,7 +121,7 @@ def test_every_command_has_its_route_and_its_answer_matches_its_schema(client):
         assert envelope["command"] == command.name
         _result_validator(command.result_schema).validate(envelope["result"])
         answered += 1
-    assert answered >= 39  # the commands with an inline example, all of them
+    assert answered >= 40  # the commands with an inline example, all of them
 
 
 def test_the_openapi_document_is_openapi_3_1_and_agrees_with_the_catalog(client):
@@ -165,6 +165,11 @@ def test_the_command_list_gives_each_route_as_served(client):
     assert entries["route lag"]["rest"] == {
         "method": "POST",
         "path": "/api/v1/route/lag",
+        "key": False,
+    }
+    assert entries["view attribution"]["rest"] == {
+        "method": "GET",
+        "path": "/api/v1/view/attribution",
         "key": False,
     }
 
