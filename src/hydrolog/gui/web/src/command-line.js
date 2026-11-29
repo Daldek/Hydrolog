@@ -109,14 +109,30 @@ export function pythonJson(value, item = ", ", key = ": ") {
 }
 
 /**
+ * The catalog's type of an option from its hydrolog-commands/1 entry, which gives one
+ * JSON type per option: "array" with its `items` is a list of numbers, strings or
+ * objects, and "number" is a number or a list of numbers (number_or_list) when the
+ * value is a list.
+ *
+ * @param {{type: string, items?: string}} option the option of the catalog document
+ * @param {unknown} value its value
+ * @returns {string} "number", "integer", "number_list", "number_or_list",
+ *   "string_list", "object_list", "object", "boolean" or "string"
+ */
+export function kindOf(option, value) {
+  if (option.type === "array") return { number: "number_list", string: "string_list", object: "object_list" }[option.items] || "string_list";
+  if (option.type === "number" && Array.isArray(value)) return "number_or_list";
+  return option.type;
+}
+
+/**
  * The command-line text of an option's value.
  *
- * @param {{type: string}} option the option of the catalog document
+ * @param {string} kind the option's catalog type (kindOf)
  * @param {unknown} value its value
  * @returns {string} the text
  */
-function valueText(option, value) {
-  const kind = option.type;
+function valueText(kind, value) {
   if (kind === "number") return numberText(value);
   if (kind === "integer") return integerText(Number(value));
   if (kind === "number_list") return [].concat(value).map(numberText).join(",");
@@ -137,8 +153,8 @@ function valueText(option, value) {
 /**
  * The canonical line of a call (format_command without run flags).
  *
- * @param {{name: string, options: Array<{name: string, type: string}>}} command the
- *   command's entry of its hydrolog-commands/1 document
+ * @param {{name: string, options: Array<{name: string, type: string, items?: string}>}}
+ *   command the command's entry of its hydrolog-commands/1 document
  * @param {object} [options] the option values by name; null and undefined are not given
  * @returns {string} the line, e.g. "hydrolog tc kirpich --length-km 8.2 --slope-m-per-m 0.023"
  * @throws {Error} an option the command does not have, or a number that is not finite
@@ -157,10 +173,11 @@ export function commandLine(command, options = {}) {
       words.push(value ? flag : `--no-${flag.slice(2)}`);
       continue;
     }
-    if (NUMERIC.has(option.type) && [].concat(value).some((entry) => typeof entry !== "number")) {
+    const kind = kindOf(option, value);
+    if (NUMERIC.has(kind) && [].concat(value).some((entry) => typeof entry !== "number")) {
       throw new Error(`Option '${option.name}' must be a number`);
     }
-    const rendered = valueText(option, value);
+    const rendered = valueText(kind, value);
     if (rendered.startsWith("-")) words.push(`${flag}=${rendered}`);
     else words.push(flag, rendered);
   }
