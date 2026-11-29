@@ -146,10 +146,11 @@ const OUTPUT_SWITCHES = new Set(["force", "check"]);
 /**
  * What a form offers of a command. An option with a `path_role` is never offered (the
  * server refuses it), nor a `one_of` group holding one, with every option that belongs to
- * it unless it also belongs to a group offered; an option naming a column of a file
- * (`*_column`) is offered only as a member of a group offered, any other option outside
- * every group is. In a command with an output file, `force` and `check` concern only the
- * files it writes, and a run of the page writes none: they are not offered either.
+ * it unless it also belongs to a group offered; in a command with file options, an option
+ * naming a column of a file (`*_column`) is offered only as a member of a group offered,
+ * any other option outside every group is. In a command with an output file, `force` and
+ * `check` concern only the files it writes, and a run of the page writes none: they are
+ * not offered either.
  *
  * @param {object} entry the command entry
  * @returns {{options: object[], groups: Array<{index: number, members: string[]}>,
@@ -177,7 +178,7 @@ function offeredParts(entry) {
   const offered = (option) => {
     if (paths.has(option.name) || (writes && OUTPUT_SWITCHES.has(option.name))) return false;
     const pane = membership.get(option.name);
-    if (option.name.endsWith("_column")) return Boolean(pane && pane.member);
+    if (paths.size && option.name.endsWith("_column")) return Boolean(pane && pane.member);
     return !panes.has(option.name) || Boolean(pane);
   };
   return { options: all.filter(offered), groups: catalogGroups.filter((group) => !dropped.has(group.index)), membership };
