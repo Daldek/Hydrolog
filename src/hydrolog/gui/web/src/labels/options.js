@@ -80,6 +80,7 @@ export const options = {
   ia_coefficient: "Współczynnik strat początkowych λ",
   ice_tmax_c: "Próg Tmax dnia mroźnego i przymrozkowego",
   include_formulas: "Dołącz wzory",
+  include_schematic: "Schemat w wyniku",
   include_tables: "Dołącz tabele",
   index: "Wskaźnik",
   inflows_file: "Plik dopływów",

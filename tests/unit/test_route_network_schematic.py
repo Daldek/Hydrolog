@@ -3,7 +3,9 @@
 The file follows the rules of every file that a command writes: planned before anything
 is computed, never over an input file or another output, replaced only with ``force``,
 written through a temporary file. The result carries the document that the drawing is
-made of, with the values of the run, and a main stem can be declared.
+made of, with the values of the run, and a main stem can be declared. With
+``include_schematic`` the result also carries the drawing, the text the file would hold,
+and nothing is written.
 """
 
 import json
@@ -14,6 +16,7 @@ from pathlib import Path
 
 import pytest
 
+from hydrolog._attribution import IMGW_SOURCE, TERMS_DANEPUBLICZNE
 from hydrolog._warnings import PositionsIgnored
 from hydrolog.catalog import check_command, run_command
 from hydrolog.cli.main import main
@@ -54,6 +57,7 @@ class TestTheFileAndTheDocument:
         assert [Path(item) for item in output.files] == [target]
         assert drawn["schema"] == "hydrolog-network-schematic/1"
         assert drawn["has_result"] is True
+        assert output.result.schematic_svg is None  # type: ignore[union-attr]
 
     def test_the_values_of_the_document_are_those_of_the_summary(self, tmp_path):
         output = route_network(network=confluence(), schematic=tmp_path / "net.svg")
@@ -79,6 +83,7 @@ class TestTheFileAndTheDocument:
         output = route_network(network=confluence())
 
         assert output.result.schematic is None  # type: ignore[union-attr]
+        assert output.result.schematic_svg is None  # type: ignore[union-attr]
         assert output.files == ()
 
     def test_the_schematic_shows_every_node_whatever_nodes_says(self, tmp_path):
@@ -132,6 +137,78 @@ class TestTheFileAndTheDocument:
         size = len(output.result.to_json())  # type: ignore[union-attr]
         assert size > 20_000, "the schematic makes the result longer than a page"
         assert not [n for n in output.notices if n.code == "large_result"]
+
+
+class TestTheSchematicInTheResult:
+    """``include_schematic``: the document and its drawing in the result, no file."""
+
+    LINES = [IMGW_SOURCE]
+    """A provider's line of the network's data: the drawing has its footer."""
+
+    def test_the_drawing_is_the_file_that_schematic_writes(self, tmp_path):
+        target = tmp_path / "net.svg"
+        filed = run_command(
+            "route network",
+            {
+                "network": confluence(),
+                "schematic": str(target),
+                "attribution": self.LINES,
+            },
+        ).to_dict()
+        before = sorted(os.listdir(tmp_path))
+
+        inline = run_command(
+            "route network",
+            {
+                "network": confluence(),
+                "include_schematic": True,
+                "attribution": self.LINES,
+            },
+        ).to_dict()
+
+        drawing = inline["result"]["schematic_svg"]
+        assert drawing == target.read_text(encoding="utf-8")
+        assert TERMS_DANEPUBLICZNE in drawing, "the footer carries the providers' lines"
+        assert inline["result"]["schematic"] == filed["result"]["schematic"]
+        assert "files" not in inline["result"]
+        assert sorted(os.listdir(tmp_path)) == before
+
+    def test_with_a_file_too_the_result_holds_the_drawing_that_is_written(
+        self, tmp_path
+    ):
+        target = tmp_path / "net.svg"
+
+        output = route_network(
+            network=confluence(), schematic=target, include_schematic=True
+        )
+
+        assert output.result.schematic_svg == target.read_text(encoding="utf-8")  # type: ignore[union-attr]
+        assert [Path(item) for item in output.files] == [target]
+
+    def test_a_main_stem_applies_to_it(self):
+        output = route_network(
+            network=confluence(), include_schematic=True, main_stem=["B"]
+        )
+
+        drawn = output.result.schematic  # type: ignore[union-attr]
+        assert drawn["lines"][0]["nodes"] == ["B", "J", "OUT"]
+        assert output.result.schematic_svg == schematic_svg(drawn)  # type: ignore[union-attr]
+        assert output.files == ()
+
+    def test_a_main_stem_that_is_not_a_path_is_refused(self):
+        with pytest.raises(InvalidParameterError) as caught:
+            route_network(
+                network=confluence(), include_schematic=True, main_stem=["nothing"]
+            )
+
+        assert caught.value.details["option"] == "main_stem"
+        assert caught.value.details["reason"] == "unknown_node"
+
+    def test_a_check_without_a_file_to_write_returns_it_as_usual(self):
+        output = route_network(network=confluence(), include_schematic=True, check=True)
+
+        assert output.check is False
+        assert output.result.schematic_svg.startswith("<svg")  # type: ignore[union-attr]
 
 
 class TestTheMainStem:
@@ -451,6 +528,33 @@ class TestTheEnvelopeAndTheCommandLine:
 
         assert code == 2
         assert "'main_stem'" in capsys.readouterr().err
+
+    @pytest.mark.parametrize(
+        ("lang", "summary"),
+        [
+            ("en", "SVG, {size} B (drawing: --json)"),
+            ("pl", "SVG, {size} B (rysunek: --json)"),
+        ],
+    )
+    def test_the_flag_returns_the_drawing_of_the_file_and_the_summary_its_size(
+        self, capsys, tmp_path, lang, summary
+    ):
+        target = tmp_path / "net.svg"
+        main([*self.BASE, "--schematic", str(target), "--nodes", "OUT", "--json"])
+        capsys.readouterr()
+
+        code = main([*self.BASE, "--include-schematic", "--nodes", "OUT", "--json"])
+
+        drawing = json.loads(capsys.readouterr().out)["result"]["schematic_svg"]
+        assert code == 0
+        assert drawing == target.read_text(encoding="utf-8")
+        code = main(
+            [*self.BASE, "--include-schematic", "--nodes", "OUT", "--lang", lang]
+        )
+        text = capsys.readouterr().out
+        assert code == 0
+        assert summary.format(size=len(drawing.encode("utf-8"))) in text
+        assert "<svg" not in text, "the drawing is not dumped"
 
 
 class TestThePositionsOfTheNodes:

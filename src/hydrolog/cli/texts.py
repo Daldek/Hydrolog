@@ -188,6 +188,10 @@ _TEXTS: Final[dict[str, tuple[str, str]]] = {
         "węzły: {nodes}, linie: {lines}, siatka {width} × {height} (dokument: --json)",
         "nodes: {nodes}, lines: {lines}, grid {width} x {height} (document: --json)",
     ),
+    "schematic_svg_summary": (
+        "SVG, {size} B (rysunek: --json)",
+        "SVG, {size} B (drawing: --json)",
+    ),
     # --- plan (--check) ------------------------------------------------------------
     "plan_title": (
         "Plan (--check): nic nie zostało zapisane.",

@@ -685,7 +685,9 @@ hydrolog route network --network-file tests/fixtures/network_flood.json \
 ```
 
 `--schematic FILE` follows the rules of section 3 (`--check` plans it, an existing file is replaced only with
-`--force`); `--main-stem ID,...` declares the stem. An application that draws the document itself:
+`--force`); `--include-schematic` returns the same document and drawing in the result instead (`schematic` and
+`schematic_svg`, the text that `--schematic` writes) and writes nothing, as `hydrolog server` serves it;
+`--main-stem ID,...` declares the stem with either. An application that draws the document itself:
 [INTEGRATION.md](INTEGRATION.md).
 
 **Positions and descriptions.** A node keeps an optional `description` (`str`) and `position` (`Position(x, y)`,

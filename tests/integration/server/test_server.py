@@ -174,6 +174,22 @@ def test_the_command_list_gives_each_route_as_served(client):
     }
 
 
+def test_route_network_answers_its_schematic_inline_as_the_file_of_the_cli(
+    client, tmp_path
+):
+    (command,) = [c for c in data_commands() if c.name == "route network"]
+    example = next(dict(e) for e in command.examples if e.get("include_schematic"))
+    target = tmp_path / "net.svg"
+    run_command(command, {**example, "include_schematic": False, "schematic": target})
+
+    answer = client.post(command.rest.path, json=example)
+
+    assert answer.status_code == 200, answer.text[:300]
+    result = answer.json()["result"]
+    _result_validator(command.result_schema).validate(result)
+    assert result["schematic_svg"] == target.read_text(encoding="utf-8")
+
+
 def test_cli_python_and_rest_give_one_envelope_per_group(client):
     seen = set()
     for command in data_commands():

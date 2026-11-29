@@ -761,7 +761,8 @@ def _summarized(renderer: _Renderer, result: Mapping[str, Any]) -> dict[str, Any
 
     The document of a schematic is for a program that draws it (``--json``), and a
     page of coordinates tells a person nothing: the summary names its size and the file
-    that holds the drawing is listed with the written files.
+    that holds the drawing is listed with the written files. The drawing returned in
+    the result (``schematic_svg``) is named by its size too.
     """
     shown = {key: value for key, value in result.items() if key not in _ENVELOPE_KEYS}
     document = shown.get("schematic")
@@ -772,6 +773,11 @@ def _summarized(renderer: _Renderer, result: Mapping[str, Any]) -> dict[str, Any
             lines=len(document.get("lines", ())),
             width=document.get("grid", {}).get("width", 0),
             height=document.get("grid", {}).get("height", 0),
+        )
+    drawing = shown.get("schematic_svg")
+    if isinstance(drawing, str):
+        shown["schematic_svg"] = renderer.label(
+            "schematic_svg_summary", size=len(drawing.encode("utf-8"))
         )
     return shown
 

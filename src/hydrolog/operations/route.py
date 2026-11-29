@@ -21,7 +21,9 @@ each node is in the result or, with ``output_dir``, in its own table
 through a staging directory (DEV-19.7, ADR-0010) and carry the providers' lines like the
 table of ``output``. With ``schematic``
 it also draws the network as an SVG map (ADR-0013), the providers' lines under it, and
-returns the document that the drawing is made of. :func:`route_schematic` reads a
+returns the document that the drawing is made of; ``include_schematic`` returns that
+document and the drawing itself (``schematic_svg``) in the result, writing nothing, for
+a client that takes no file (``hydrolog server``). :func:`route_schematic` reads a
 network the same way and returns
 that document without values (:class:`RouteSchematicResult`), routing nothing and
 writing nothing; with ``structure_only`` it reads the structure alone, a draft whose
@@ -222,7 +224,12 @@ class NetworkRouteResult(JsonResultMixin):
     schematic : dict or None
         The schematic of the network, the document ``hydrolog-network-schematic/1``
         (:meth:`~hydrolog.routing.RoutingNetwork.schematic`) with the values of this
-        run, when ``schematic`` named a file; ``None`` otherwise.
+        run, when ``schematic`` named a file or ``include_schematic`` was given;
+        ``None`` otherwise.
+    schematic_svg : str or None
+        The SVG drawing of :attr:`schematic`, exactly the text that ``schematic``
+        writes for the same network (the providers' lines of the run under it), when
+        ``include_schematic`` was given; ``None`` otherwise.
     """
 
     name: str | None
@@ -231,6 +238,7 @@ class NetworkRouteResult(JsonResultMixin):
     order: list[str]
     nodes: list[dict[str, Any]]
     schematic: dict[str, Any] | None = None
+    schematic_svg: str | None = None
 
 
 class RouteSchematicResult(dict[str, Any], JsonResultMixin):
@@ -1149,6 +1157,7 @@ def route_network(
     nodes: Sequence[str] | None = None,
     output_dir: str | os.PathLike[str] | None = None,
     schematic: str | os.PathLike[str] | None = None,
+    include_schematic: bool = False,
     main_stem: Sequence[str] | None = None,
     force: bool = False,
     check: bool = False,
@@ -1203,10 +1212,16 @@ def route_network(
         ``hydrolog-network-schematic/1`` as ``schematic``. It shows every node, whatever
         ``nodes`` says. An existing file is replaced only with ``force``; it must not be
         an input file.
+    include_schematic : bool, optional
+        Return the schematic in the result whether or not a file is written: the
+        document as ``schematic`` and its drawing as ``schematic_svg``, the text that
+        ``schematic`` writes for the same network, the providers' lines under it. It
+        writes nothing, so a client that takes no file (``hydrolog server``) has the
+        picture; by default ``False``.
     main_stem : sequence of str, optional
         Ids of nodes that the main stem of the schematic must pass (the head of the main
         river, or points along it); they must lie on one path to the outlet. Only with
-        ``schematic``.
+        ``schematic`` or ``include_schematic``.
     force : bool, optional
         Replace existing tables in ``output_dir`` and an existing ``schematic`` file, by
         default ``False``.
@@ -1230,9 +1245,9 @@ def route_network(
         ``check`` and a file to write the result is the plan. Without ``output_dir`` a
         result of more than :data:`PAGE_CHARS` characters (all the hydrographs of a
         large network) carries the warning ``large_result``, which suggests ``nodes``
-        and ``output_dir``; the schematic is not counted, it is asked for. A schematic
-        of a network whose positions cannot be drawn carries the warning
-        ``positions_ignored`` (``reason``, ``node_id``) and the computed layout.
+        and ``output_dir``; the schematic and its drawing are not counted, they are
+        asked for. A schematic of a network whose positions cannot be drawn carries the
+        warning ``positions_ignored`` (``reason``, ``node_id``) and the computed layout.
 
     Raises
     ------
@@ -1246,9 +1261,9 @@ def route_network(
         ``details.node_id``), ``nodes`` names a node the network does not have
         (``unknown_node``), a table or the schematic would overwrite an input file
         (``details.option`` ``output_dir`` or ``schematic``), ``main_stem`` is given
-        without ``schematic`` (``conflict``) or names nodes that are not on one path
-        to the outlet (``unknown_node``, ``main_stem_not_a_path``; ``details.option``
-        ``main_stem``).
+        without ``schematic`` or ``include_schematic`` (``conflict``) or names nodes
+        that are not on one path to the outlet (``unknown_node``,
+        ``main_stem_not_a_path``; ``details.option`` ``main_stem``).
     NotFoundError
         If a file does not exist.
     InputDataError
@@ -1267,11 +1282,13 @@ def route_network(
     OutputError
         If the tables or the schematic cannot be written.
     """
-    if main_stem is not None and schematic is None:
+    drawn = schematic is not None or include_schematic
+    if main_stem is not None and not drawn:
         raise InvalidParameterError(
-            "Option 'main_stem' applies to 'schematic', which is not given",
+            "Option 'main_stem' applies to 'schematic' or 'include_schematic', "
+            "neither of which is given",
             details={"option": "main_stem", "reason": "conflict"},
-            hint="Give schematic, or leave out main_stem.",
+            hint="Give schematic or include_schematic, or leave out main_stem.",
         )
     loaded = load_network(
         network=network,
@@ -1281,7 +1298,7 @@ def route_network(
     )
     graph = loaded.network
     selected = _selection(graph, nodes)
-    if schematic is not None:
+    if drawn:
         _schematic_of(graph, main_stem)  # refuse a bad main stem before any effect
     directory = None if output_dir is None else Path(os.fspath(output_dir))
     target = None if schematic is None else Path(os.fspath(schematic))
@@ -1359,10 +1376,12 @@ def route_network(
                 notice("large_result", size_chars=size, page_chars=PAGE_CHARS)
             )
     drawing = None
-    if target is not None:
+    if drawn:
         result.schematic, laid_out = _schematic_of(graph, main_stem, run)
         notices.extend(laid_out)
         drawing = schematic_svg(result.schematic, footer=_footer())
+        if include_schematic:
+            result.schematic_svg = drawing
     files: list[Path] = []
     replaced: list[str | os.PathLike[str]] = [] if plan is None else [*plan.replaced]
     if directory is not None:
