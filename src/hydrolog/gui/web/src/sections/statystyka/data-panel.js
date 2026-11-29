@@ -1,26 +1,27 @@
-// The panel Dane of „Statystyka przepływów”: the series (a file of the session with its
-// columns read from the header, or pasted annual maxima; before either, a hint and the
+// The panel Dane of „Statystyka przepływów”: the series (a file read in the browser, its
+// columns chosen from its header, or pasted annual maxima; before either, a hint and the
 // guide's worked example), the combinations of distribution and fit method shown (filters of
-// the one run of all of them) and the return periods. The fields are the catalog's
-// (forms/model.js, the generated controls), laid out as the mockup's steps.
+// the one run of all of them) and the return periods. The pasted values and the periods are
+// the catalog's fields (forms/model.js, the generated controls); the file and its columns
+// are the page's, with the catalog's meanings of `input_file`, `value_column` and
+// `date_column`; laid out as the mockup's steps.
 
 import { describedBy, FieldLabel, FieldNotes, richText } from "../../controls/field.js";
-import { FileField } from "../../controls/file-field.js";
 import { HandoffImport, HandoffOrigin } from "../../handoff/handoff-panel.js";
 import { SeriesField } from "../../controls/series-field.js";
-import { TextField } from "../../controls/text-field.js";
 import { bytes, plural } from "../../format.js";
 import { isRequired } from "../../forms/model.js";
-import { html } from "../../html.js";
-import { t } from "../../labels/common.js";
+import { html, useRef } from "../../html.js";
+import { common, t } from "../../labels/common.js";
 import { errors as errorTexts } from "../../labels/errors.js";
 import { statystyka as texts } from "../../labels/statystyka.js";
 import { routeHash } from "../../router.js";
+import { columnOption, resolveColumn } from "../../series-file.js";
 import { Seg } from "../../ui/seg.js";
 import { EmptyHint } from "../../ui/empty-hint.js";
 import { InfoButton } from "../../ui/info-button.js";
 import { legendName, methodLegend } from "./charts.js";
-import { columnOption, DISTRIBUTION_CLASS, DISTRIBUTIONS, FIT_METHODS, METHOD_CLASS, resolveColumn, shortNumber } from "./state.js";
+import { DISTRIBUTION_CLASS, DISTRIBUTIONS, FILE_FIELD, FIT_METHODS, METHOD_CLASS, shortNumber } from "./state.js";
 import { Stroke } from "./swatch.js";
 
 const ID = "st";
@@ -47,18 +48,17 @@ function Step({ num: number, title, meta, children }) {
 }
 
 /**
- * A column of the file: a choice among the columns of its header, or a typed name while the
- * header is not known.
+ * A column of the file: a choice among the columns of its header, each as the name that
+ * finds it (without its unit when that is enough).
  *
  * @param {{field: object, value: string|undefined, error?: string, required: boolean,
- *   columns: string[]|null, none?: string, onInput: (value: string) => void}} props the
- *   catalog's field, the value, its message, whether it is required, the file's columns
- *   (null when unknown) and the text of „no column” (for an optional column)
+ *   columns: string[], none?: string, onInput: (value: string) => void}} props the field,
+ *   the value, its message, whether it is required, the file's columns and the text of „no
+ *   column” (for an optional column)
  * @returns {object} the field
  */
 function ColumnField({ field, value, error, required, columns, none, onInput }) {
   const id = `${ID}-${field.name}`;
-  if (!columns) return html`<${TextField} field=${field} id=${id} value=${value} error=${error} required=${required} onInput=${onInput} />`;
   const current = value || "";
   const known = !current || resolveColumn(current, columns) !== null;
   return html`
@@ -82,37 +82,73 @@ function ColumnField({ field, value, error, required, columns, none, onInput }) 
 }
 
 /**
- * The box naming the chosen file: its rows and columns, or what went wrong while reading it.
+ * The box naming the file: its rows and columns, what keeps Hydrolog from reading it, or,
+ * for a file the page no longer has, that it is to be read again.
  *
- * @param {{path: string, file: object|null, preview: object}} props the file's path, its
- *   entry in the session (null when it is not there) and the columns read
+ * @param {{file: object, reading: {table: object|null, message?: string}|null}} props what
+ *   the section keeps of the file (state.js keptFile) and its reading (state.js readFile:
+ *   null without a text)
  * @returns {object} the box
  */
-function FileBox({ path, file, preview }) {
-  const name = path.replace(/^in\//, "");
+function FileBox({ file, reading }) {
+  const name = file.name;
   let line;
   let sub = null;
-  if (!file) {
-    line = t(texts.file.missing, { name });
-  } else if (preview.state === "ok") {
+  if (file.why === "unreadable") {
+    line = t(texts.file.unreadable, { name, message: file.message });
+  } else if (!reading) {
+    line = t(file.why === "size" ? texts.file.tooLong : texts.file.session, { name });
+  } else if (!reading.table) {
+    line = t(texts.file.unreadable, { name, message: reading.message });
+  } else {
     line = t(texts.file.summary, {
       name,
-      rows: plural(preview.table.rows, texts.rowForms),
-      columns: preview.table.columns.map((column) => `\`${column}\``).join(", "),
+      rows: plural(reading.table.rows, texts.rowForms),
+      columns: reading.table.columns.map((column) => `\`${column}\``).join(", "),
     });
-    sub = t(texts.file.session, { size: bytes(file.size_bytes) });
-  } else if (preview.state === "error") {
-    line = t(texts.file.unreadable, { message: preview.message });
-  } else {
-    line = texts.file.loading;
+    if (file.kind !== "handoff" && typeof file.bytes === "number") sub = t(texts.file.read, { size: bytes(file.bytes) });
   }
   return html`
-    <div class="handoff" data-file=${path}>
+    <div class="handoff" data-file=${name}>
       <svg class="file-ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h7l3 3v11H5z" /><path d="M12 3v3h3" /></svg>
       <div>
         <span role="status">${richText(line)}</span>
         ${sub ? html`<span class="muted">${sub}</span>` : null}
       </div>
+    </div>
+  `;
+}
+
+/**
+ * The file of the series: a button that opens the person's file chooser; the file is read
+ * in the browser, nothing is sent.
+ *
+ * @param {{field: object, id: string, error?: string, onFile: (file: File) => void}} props
+ *   the field, the button's id, the message of the file and the handler of the file chosen
+ * @returns {object} the field
+ */
+function FilePicker({ field, id, error, onFile }) {
+  const picker = useRef(null);
+  const chosen = (event) => {
+    const file = event.currentTarget.files && event.currentTarget.files[0];
+    event.currentTarget.value = "";
+    if (file) onFile(file);
+  };
+  return html`
+    <div class=${`opt opt-file${error ? " invalid" : ""}`} data-option=${field.name}>
+      <${FieldLabel} field=${field} id=${id} required=${true} />
+      <div class="file-row">
+        <button
+          id=${id}
+          class="btn sm"
+          type="button"
+          aria-invalid=${error ? "true" : "false"}
+          aria-describedby=${describedBy(field, id, error)}
+          onClick=${() => picker.current.click()}
+        >${common.actions.upload}</button>
+        <input ref=${picker} type="file" hidden onChange=${chosen} />
+      </div>
+      <${FieldNotes} field=${field} id=${id} error=${error} />
     </div>
   `;
 }
@@ -152,30 +188,33 @@ function ShownChoice({ name, label, items, ticked, onToggle }) {
 
 /** The options the panel shows, by the source of the series. */
 const SHOWN = {
-  file: ["input_file", "value_column", "date_column", "return_periods"],
+  file: [FILE_FIELD, "value_column", "date_column", "return_periods"],
   paste: ["values", "return_periods"],
 };
 
 /**
  * The panel Dane.
  *
- * @param {{model: object, values: object, source: "file"|"paste", received: object|null,
- *   lines: {attribution: string[], terms_notice: string[]}|null, errors: object,
- *   onValue: (name: string, value: any) => void, onSource: (source: string) => void,
- *   session: object|null, preview: object, shown: {distributions: string[],
+ * @param {{model: object, values: object, source: "file"|"paste", file: object|null,
+ *   reading: object|null, fields: {file: object, value: object, date: object},
+ *   received: object|null, lines: {attribution: string[], terms_notice: string[]}|null,
+ *   errors: object, onValue: (name: string, value: any) => void, onSource: (source: string)
+ *   => void, onFile: (file: File) => void, shown: {distributions: string[],
  *   methods: string[]}, onShown: (filter: "distributions"|"methods", value: string,
  *   on: boolean) => void, periods: number[], stressed: number|null,
  *   onChosen: (period: number|null) => void, seriesMeta: string|null, formId: string}}
- *   props the catalog's model and the form's values, the source, the record of a received
- *   hand-off and the providers' lines of its series (shown in its card), the messages by
- *   option, the change handlers, the session, the columns of the chosen file, the
- *   combinations shown and the change of a filter, the return periods with the stressed
- *   one (null for „brak”), the length of the series computed and the form's id (the result
- *   follows every change: no submit)
+ *   props the catalog's model and the form's values, the source, what the section keeps of
+ *   the file and its reading (state.js keptFile, readFile), the fields of the file and its
+ *   columns, the record of a received hand-off and the providers' lines of its series
+ *   (shown in its card), the messages by option, the change handlers (a file chosen is read
+ *   by the section), the combinations shown and the change of a filter, the return periods
+ *   with the stressed one (null for „brak”), the length of the series computed and the
+ *   form's id (the result follows every change: no submit)
  * @returns {object} the panel's body
  */
 export function DataPanel(props) {
-  const { model, values, source, received, lines, errors, onValue, onSource, session, preview, shown, onShown, periods, stressed, onChosen, seriesMeta, formId } = props;
+  const { model, values, source, file, reading, fields, received, lines, errors, onValue, onSource, onFile, shown, onShown, periods, stressed, onChosen, seriesMeta, formId } =
+    props;
   const field = (name) => model.fields.find((item) => item.name === name);
   // The catalog's Polish meaning of a value of `distribution` or `fit_method`: a chip's title
   const meaning = (name, value) => {
@@ -184,15 +223,13 @@ export function DataPanel(props) {
   };
   const required = (item) => isRequired(model, item, values);
   const error = (name) => (typeof errors[name] === "object" ? errors[name].text : errors[name]);
-  const path = values.input_file || "";
-  const file = ((session && session.files) || []).find((item) => item.path === path) || null;
-  const columns = preview.state === "ok" ? preview.table.columns : null;
+  const table = reading && reading.table;
   const loose = Object.entries(errors)
     .filter(([name, message]) => message && !SHOWN[source].includes(name))
     .map(([, message]) => message);
   const titled = loose.find((message) => typeof message === "object" && message.title);
   const fits = shown.distributions.length * shown.methods.length;
-  const rows = preview.state === "ok" && source === "file" ? plural(preview.table.rows, texts.rowForms) : null;
+  const rows = table && source === "file" ? plural(table.rows, texts.rowForms) : null;
   return html`
     <form id=${formId} class="st-form" novalidate onSubmit=${(event) => event.preventDefault()}>
       ${loose.length
@@ -220,34 +257,31 @@ export function DataPanel(props) {
           </div>
           ${source === "file"
             ? html`
-                ${path
-                  ? html`<${FileBox} path=${path} file=${file} preview=${preview} />`
+                ${file
+                  ? html`<${FileBox} file=${file} reading=${reading} />`
                   : html`<${EmptyHint} text=${texts.file.empty} anchor="przyklad-statystyka" name="statystyka" />`}
-                <${FileField}
-                  field=${field("input_file")}
-                  id=${`${ID}-input_file`}
-                  value=${path}
-                  error=${error("input_file")}
-                  required=${required(field("input_file"))}
-                  onInput=${(value) => onValue("input_file", value)}
-                />
-                <${ColumnField}
-                  field=${field("value_column")}
-                  value=${values.value_column}
-                  error=${error("value_column")}
-                  required=${required(field("value_column"))}
-                  columns=${columns}
-                  onInput=${(value) => onValue("value_column", value)}
-                />
-                <${ColumnField}
-                  field=${field("date_column")}
-                  value=${values.date_column}
-                  error=${error("date_column")}
-                  required=${false}
-                  columns=${columns}
-                  none=${texts.noDates}
-                  onInput=${(value) => onValue("date_column", value)}
-                />
+                <${FilePicker} field=${fields.file} id=${`${ID}-${FILE_FIELD}`} error=${error(FILE_FIELD)} onFile=${onFile} />
+                ${table
+                  ? html`
+                      <${ColumnField}
+                        field=${fields.value}
+                        value=${values.value_column}
+                        error=${error("value_column")}
+                        required=${true}
+                        columns=${table.columns}
+                        onInput=${(value) => onValue("value_column", value)}
+                      />
+                      <${ColumnField}
+                        field=${fields.date}
+                        value=${values.date_column}
+                        error=${error("date_column")}
+                        required=${false}
+                        columns=${table.columns}
+                        none=${texts.noDates}
+                        onInput=${(value) => onValue("date_column", value)}
+                      />
+                    `
+                  : null}
                 <p class="note">${richText(texts.dailyNote)}</p>
               `
             : html`

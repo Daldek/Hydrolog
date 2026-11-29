@@ -979,7 +979,7 @@ function siecPayload(payload) {
  * (`node_provenance` of the nodes it has, plan 2026-11-10-network-wizard, D9).
  *
  * @param {object} doc the hand-off
- * @param {object} payload its network as Sieć opens it (session names of its files)
+ * @param {object} payload its network as Sieć opens it
  * @returns {object} the record
  */
 export function siecReceived(doc, payload) {

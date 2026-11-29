@@ -1,43 +1,53 @@
 """„Statystyka przepływów” (plan S5, D13, D14, D16; 2026-11-06, D3–D5, D7–D9), Chromium.
 
-Against the real server of ``gui_server``: a first visit (inputs stored by version 2 are
-not read) has no series, shows every distribution by L-moments and sends nothing, a hint
-names what to load and links the guide's worked example; „Wyczyść” returns there. With
-the annual maxima of 1998 to 2023 (``tests/fixtures/maksima_roczne.csv``, those years of
-``annual_maxima.csv``) uploaded and T = 100 highlighted, the section runs ``stats
-flood-frequency`` by itself (no „Oblicz”: every change of the inputs sent runs again 250
-ms later, a display-only choice does not) with every distribution by every fit method,
-giving the GEV „Q 1% 324,9 m³/s” (L-moments, shown at first), the KZGW notice in Polish,
-the probability plot, the density and distribution-function charts (one curve per
-combination shown, a rug and the empirical points of the maxima) and the ranked maxima
-with their years; the call shown is the options sent. „Rozkłady” and „Metody estymacji”
-only choose the combinations shown, stored and without a request: a method added draws
-its curves in its line style (maximum likelihood dashed) and the best shown, the lowest
-AIC, becomes the active one; a distribution taken away hides its curves. A notice of a
-fit outside its support names its combination and shows only while that is shown. The
+Against the real server of ``gui_server``, the page a client of ``hydrolog server``:
+a first visit (inputs stored by version 2 are not read) has no series, shows every
+distribution by L-moments and sends nothing, a hint names what to load and links the
+guide's worked example; „Wyczyść” returns there. A file is read in the browser as
+Hydrolog reads ``input_file`` and every run sends its series inline (``values``, the
+``dates`` of a daily series, the file's lines as ``attribution``), never a file: with
+the annual maxima of 1998 to 2023 (``tests/fixtures/maksima_roczne.csv``, those years
+of ``annual_maxima.csv``) read and T = 100 highlighted, the section runs ``stats
+flood-frequency`` on ``/api/v1`` by itself (no „Oblicz”: every change of the inputs
+sent runs again 250 ms later, a display-only choice does not) with every distribution
+by every fit method, giving what Hydrolog gives for that file: the GEV „Q 1% 324,9
+m³/s” (L-moments, shown at first), the KZGW notice in Polish, the probability plot,
+the density and distribution-function charts (one curve per combination shown, a rug
+and the empirical points of the maxima) and the ranked maxima with their years; the
+call shown names the file with its column, as the person runs it. The file stays in
+the browser over a reload; a store of before, which named a file of the server's
+session, asks for it again. „Rozkłady” and „Metody estymacji” only choose the
+combinations shown, stored and without a request: a method added draws its curves in
+its line style (maximum likelihood dashed) and the best shown, the lowest AIC, becomes
+the active one; a distribution taken away hides its curves. A notice of a fit outside
+its support names its combination and shows only while that is shown. The
 distributions table has a row per combination shown with its method. A combination
 ticked „W tabeli kwantyli” adds its column of quantiles to the quantile table and the
 CSV; every row can leave it, the best one too, leaving a note and a CSV of the periods
-and probabilities; a new result ticks the best one alone again. A click on a row of the
-distributions table (or Enter on it) makes that combination the active one: the tiles,
-the full curve of the three charts and „Do porównania” follow it, the other curves
-dimmed, until a new result. The axis ranges follow the result alone: neither the active
-combination nor the filters move them, and the density's frame ignores the spikes at a
-distribution's bound (a Weibull's of shape 0.40 on twelve maxima by least squares,
-clipped at it; the GEV by maximum likelihood stays inside the frame).
+and probabilities; a new result ticks the best one alone again. A click on a row of
+the distributions table (or Enter on it) makes that combination the active one: the
+tiles, the full curve of the three charts and „Do porównania” follow it, the other
+curves dimmed, until a new result. The axis ranges follow the result alone: neither
+the active combination nor the filters move them, and the density's frame ignores the
+spikes at a distribution's bound (a Weibull's of shape 0.40 on twelve maxima by least
+squares, clipped at it; the GEV by maximum likelihood stays inside the frame).
 No period is highlighted at first („brak”): no highlighted tile or row, no marked
 quantile on the charts and „Do porównania” off until one is chosen, the choice stored.
-A daily series takes its date column from its header; pasted maxima run
-as ``values``; „Do porównania” hands the stressed quantile to the store. „Jednorodność
-ciągu” runs ``stats homogeneity`` on the same series: the guide's pasted maxima pass
-the three tests, split by their positions; a file with a step after 2010 fails them,
-with the split and Pettitt's change point in years and the notice in Polish. A
-station's series handed off by Archiwista (``hydrolog-series/1``, ADR-0020) opens here
-with „Wczytaj z Archiwisty”: annual maxima as a file of the session with their years
-(the missing ones left out), so the run shows its range and the homogeneity tests split
-by year, daily values as a file of the session with its columns (read with the session's
-header, also under the host's prefix) and one ``POST api/stats/station``; annual minima
-are refused.
+A daily series takes its date column from its header and sends its dates; the guide's
+station file (``stacja.csv``, Q with missing days) and a file with its providers'
+lines give the result, the notices and the lines Hydrolog gives reading them; a file
+read gives the result of the same values pasted; a file Hydrolog would refuse says why
+and runs nothing; pasted maxima run as ``values``; „Do porównania” hands the stressed
+quantile to the store. „Jednorodność ciągu” runs ``stats homogeneity`` on the same
+series: the guide's pasted maxima pass the three tests, split by their positions; a
+file with a step after 2010 fails them, with the split and Pettitt's change point in
+years (its year column sent as ``years``) and the notice in Polish. A station's series
+handed off by Archiwista (``hydrolog-series/1``, ADR-0020) opens here with „Wczytaj z
+Archiwisty” as the section's file, its hand-off read as Hydrolog reads it: annual
+maxima with their years, so the run shows its range and the homogeneity tests split by
+year, daily values with their dates (also under the host's prefix) and one ``POST
+api/stats/station``; annual minima are refused. No request of the section goes
+elsewhere than ``/api/v1``, ``api/terms`` and the daily totals.
 """
 
 import json
@@ -46,10 +56,12 @@ import re
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 import pytest
 from playwright.sync_api import Locator, Page, Request, Response, expect
 
+from hydrolog._attribution import Attribution, csv_with_attribution
 from hydrolog.catalog import format_command, parse_command, run_command
 from tests.e2e.conftest import Tab, open_part
 
@@ -59,6 +71,11 @@ GUIDE = (
     Path(__file__).resolve().parents[2] / "src/hydrolog/gui/web/instrukcja/index.html"
 )
 MAXIMA = FIXTURES / "maksima_roczne.csv"
+STATION = (
+    Path(__file__).resolve().parents[2]
+    / "src/hydrolog/gui/web/instrukcja/przyklady/stacja.csv"
+)
+"""The guide's station file: five years of daily H, Q and T, Q with gaps."""
 SECTION = 'section[data-section="statystyka"]'
 RIGHT = f"{SECTION} .view-panel.right"
 BADGE = ".topbar .badge.status"
@@ -79,6 +96,8 @@ NAMES = {
 NBSP = "\u00a0"
 ENDS = ("_m3s", "_ci95_lower_m3s", "_ci95_upper_m3s")
 """The CSV columns of a combination: its quantiles and the ends of its 95 % interval."""
+CURVES_FIRST = 100 / 99.5
+"""The first return period of the curves' run (p 99,5 %): it tells that run apart."""
 
 
 def bracket(fit: dict[str, Any], period: float) -> str:
@@ -114,6 +133,21 @@ def key(fit: dict[str, Any]) -> str:
     return f"{fit['distribution_name']}/{fit['fit_method']}"
 
 
+def channel_of(request: Request) -> str | None:
+    """Return the run channel of a request of the section: ``statystyka`` the tables,
+    ``statystyka-krzywe`` the curves (the dense grid of periods),
+    ``statystyka-jednorodnosc`` the homogeneity tests; None for any other request."""
+    if request.method != "POST":
+        return None
+    path = urlsplit(request.url).path
+    if path.endswith("/api/v1/stats/homogeneity"):
+        return "statystyka-jednorodnosc"
+    if not path.endswith("/api/v1/stats/flood-frequency"):
+        return None
+    periods = (request.post_data_json or {}).get("return_periods") or []
+    return "statystyka-krzywe" if periods[:1] == [CURVES_FIRST] else "statystyka"
+
+
 # The newest request of each run channel of the section, by page (``visit``)
 RUNS: dict[Page, dict[str, Request]] = {}
 
@@ -123,8 +157,9 @@ def visit(tab: Tab) -> Page:
     newest: dict[str, Request] = {}
 
     def keep(request: Request) -> None:
-        if "/api/run/" in request.url and "channel=" in request.url:
-            newest[request.url.rsplit("channel=", 1)[1]] = request
+        channel = channel_of(request)
+        if channel:
+            newest[channel] = request
 
     tab.page.on("request", keep)
     RUNS[tab.page] = newest
@@ -133,17 +168,17 @@ def visit(tab: Tab) -> Page:
 
 
 def open_section(tab: Tab) -> Page:
-    """Open the section, upload the maxima of 1998–2023 and wait for their columns."""
+    """Open the section, read the maxima of 1998–2023 and wait for their columns."""
     page = visit(tab)
     upload(page, MAXIMA)
     expect(
-        page.locator(f'{SECTION} .handoff[data-file="in/maksima_roczne.csv"]')
+        page.locator(f'{SECTION} .handoff[data-file="maksima_roczne.csv"]')
     ).to_contain_text("26 wierszy")
     return page
 
 
 def upload(page: Page, path: Path) -> None:
-    """Upload ``path`` with the file field of the series."""
+    """Choose ``path`` with the file field of the series (it is read in the page)."""
     page.locator(
         f'{SECTION} [data-option="input_file"] input[type="file"]'
     ).set_input_files(path)
@@ -167,9 +202,7 @@ def compute_tested(page: Page) -> Response:
 def rerun(page: Page, change: Callable[[], None]) -> Response:
     """Make ``change`` of the inputs sent while a result is shown; wait for the run it
     starts and return its answer of the tables."""
-    with page.expect_request(
-        lambda request: request.url.endswith("channel=statystyka")
-    ):
+    with page.expect_request(lambda request: channel_of(request) == "statystyka"):
         change()
     return compute(page)
 
@@ -231,9 +264,10 @@ def test_a_first_visit_is_empty_and_clearing_returns_there(tab: Tab) -> None:
     expect(hint.get_by_role("link")).to_have_attribute(
         "href", "instrukcja/#przyklad-statystyka"
     )
-    expect(page.locator(f"{SECTION} #st-input_file")).to_have_value("")
-    expect(page.locator(f"{SECTION} #st-value_column")).to_have_value("")
+    # No file: no box naming one, no columns to choose, the file's button alone
     expect(page.locator(f"{SECTION} .handoff[data-file]")).to_have_count(0)
+    expect(page.locator(f"{SECTION} #st-value_column")).to_have_count(0)
+    expect(page.locator(f"{SECTION} #st-input_file")).to_have_text("Wczytaj plik…")
     # Every distribution shown, by L-moments only; the last method shown stays
     for label in ["GEV", "Log-normalny", "Pearson III", "Weibull"]:
         expect(chip(page, "distributions", label)).to_have_attribute(
@@ -246,7 +280,7 @@ def test_a_first_visit_is_empty_and_clearing_returns_there(tab: Tab) -> None:
     page.locator(f"{SECTION} .step").first.get_by_role("radio", name="Wklej").click()
     expect(page.locator(f"{SECTION} #st-values")).to_have_value("")
     expect(hint).to_contain_text("Wklej co najmniej kilka maksimów")
-    assert posted == []  # no upload, no run
+    assert posted == []  # nothing sent, no run
 
     # No „Oblicz” and nothing to run: the series typed and emptied says it is required,
     # and nothing is sent
@@ -263,10 +297,11 @@ def test_a_first_visit_is_empty_and_clearing_returns_there(tab: Tab) -> None:
     upload(page, MAXIMA)
     expect(page.locator(f"{SECTION} #st-value_column")).to_have_value("Qmax")
     page.locator(f"{SECTION} .panel-foot").get_by_role("button", name="Wyczyść").click()
-    expect(page.locator(f"{SECTION} #st-input_file")).to_have_value("")
+    expect(page.locator(f"{SECTION} .handoff[data-file]")).to_have_count(0)
     expect(hint).to_be_visible()
     page.reload()
-    expect(page.locator(f"{SECTION} #st-input_file")).to_have_value("")
+    expect(hint).to_be_visible()
+    expect(page.locator(f"{SECTION} .handoff[data-file]")).to_have_count(0)
 
 
 def test_the_maxima_give_the_mockups_gev_quantile_and_the_kzgw_notice(
@@ -284,16 +319,25 @@ def test_the_maxima_give_the_mockups_gev_quantile_and_the_kzgw_notice(
 
     response = compute(page)
     options = sent(response)
+    # The file's values inline, in the file's order; never the file
     assert options == {
-        "input_file": "in/maksima_roczne.csv",
+        "values": [float(line.split(",")[1]) for line in lines[1:]],
+        "distribution": "all",
+        "fit_method": "all",
+        "return_periods": DEFAULT_PERIODS,
+    }
+    # What Hydrolog gives reading the file itself
+    call = {
+        "input_file": "maksima_roczne.csv",
         "value_column": "Qmax",
         "distribution": "all",
         "fit_method": "all",
         "return_periods": DEFAULT_PERIODS,
     }
     envelope = response.json()
-    expected = run_command(COMMAND, {**options, "input_file": str(MAXIMA)}).to_dict()
-    assert envelope["result"]["distributions"] == expected["result"]["distributions"]
+    expected = run_command(COMMAND, {**call, "input_file": str(MAXIMA)}).to_dict()
+    assert envelope["result"] == expected["result"]
+    assert envelope["notices"] == expected["notices"]
 
     right = page.locator(RIGHT)
     expect(right.locator('.kpi[data-key="distribution"] .v')).to_have_text("GEV")
@@ -341,13 +385,11 @@ def test_the_maxima_give_the_mockups_gev_quantile_and_the_kzgw_notice(
     expect(distribution.locator("path.ser.dim")).to_have_count(3)
     expect(distribution.locator(".emp circle")).to_have_count(26)
 
-    # The call is the options sent, the file as the person named it
+    # The call names the file with its column, as the person runs it with that file
     shown = right.locator(".cli pre")
     expect(shown).to_have_text(re.compile(r"^hydrolog stats flood-frequency"))
     line = (shown.text_content() or "").replace(" \\\n  ", " ")
-    assert line == format_command(
-        COMMAND, {**options, "input_file": "maksima_roczne.csv"}
-    )
+    assert line == format_command(COMMAND, call)
     assert parse_command(line).options["value_column"] == "Qmax"
 
     # A change of the inputs sent runs again by itself
@@ -365,9 +407,7 @@ def test_one_run_fits_every_combination_and_the_filters_only_show_them(
     runs: list[str] = []
     page.on(
         "request",
-        lambda request: (
-            runs.append(request.url) if "/api/run/" in request.url else None
-        ),
+        lambda request: runs.append(request.url) if channel_of(request) else None,
     )
     highlight(page, "100")
     response = compute(page)
@@ -544,11 +584,12 @@ def test_no_period_is_highlighted_until_one_is_chosen(tab: Tab) -> None:
     expect(chips.filter(has_text=re.compile(r"^100$"))).to_have_attribute(
         "aria-pressed", "true"
     )
-    # The reload began a new session without the file: it is uploaded again
-    upload(page, MAXIMA)
+    # The file stays in the browser over the reload: read once, it runs again by itself
     expect(
-        page.locator(f'{SECTION} .handoff[data-file="in/maksima_roczne.csv"]')
+        page.locator(f'{SECTION} .handoff[data-file="maksima_roczne.csv"]')
     ).to_contain_text("26 wierszy")
+    expect(page.locator(f"{SECTION} #st-value_column")).to_have_value("Qmax")
+    expect(right.locator('.kpi[data-key="q-100"] .v')).to_have_text("324,9 m³/s")
 
     # „brak” again turns it all off
     highlight(page, "brak")
@@ -787,16 +828,23 @@ def test_the_active_combinations_interval_is_a_band_and_brackets_its_tiles(
 
 def test_a_daily_series_takes_its_date_column(tab: Tab) -> None:
     page = open_section(tab)
-    page.locator(
-        f'{SECTION} [data-option="input_file"] input[type="file"]'
-    ).set_input_files(FIXTURES / "daily_flows_3y.csv")
-    expect(page.locator(f"{SECTION} #st-input_file")).to_have_value(
-        "in/daily_flows_3y.csv"
-    )
+    upload(page, FIXTURES / "daily_flows_3y.csv")
+    expect(
+        page.locator(f'{SECTION} .handoff[data-file="daily_flows_3y.csv"]')
+    ).to_contain_text("1096 wierszy, kolumny date, Q [m3/s]")
     expect(page.locator(f"{SECTION} #st-value_column")).to_have_value("Q")
     expect(page.locator(f"{SECTION} #st-date_column")).to_have_value("date")
     response = compute(page)
-    assert sent(response)["date_column"] == "date"
+    # The daily values with their dates, as the file holds them
+    rows = [
+        line.split(",")
+        for line in (FIXTURES / "daily_flows_3y.csv")
+        .read_text("utf-8")
+        .splitlines()[1:]
+    ]
+    options = sent(response)
+    assert options["dates"] == [day for day, _ in rows]
+    assert options["values"] == [float(value) for _, value in rows]
     result = response.json()["result"]
     assert result["hydrological_years"] == [2022, 2023, 2024]
     page.locator(f"{SECTION} .view-bar").get_by_role(
@@ -805,6 +853,213 @@ def test_a_daily_series_takes_its_date_column(tab: Tab) -> None:
     years = page.locator(f"{SECTION} .view-center .dtable tbody td.t")
     expect(years).to_have_text(["2024", "2022", "2023"])
     expect(page.locator(f'{RIGHT} .notes li[data-code="small_sample"]')).to_be_visible()
+
+
+def test_the_guides_station_file_gives_what_hydrolog_reads_through_api_v1(
+    tab: Tab,
+) -> None:
+    """The acceptance of G4: the guide's station file read from disk, Q chosen, gives
+    the flood quantiles, the curves and the homogeneity tests Hydrolog gives reading
+    that file (its missing days left out with the same notice), and the page asks
+    nothing but ``/api/v1``, ``api/terms`` and the daily totals."""
+    asked: list[str] = []
+    tab.page.on(
+        "request",
+        lambda request: (
+            asked.append(urlsplit(request.url).path) if "/api/" in request.url else None
+        ),
+    )
+    page = visit(tab)
+    upload(page, STATION)
+    expect(page.locator(f'{SECTION} .handoff[data-file="stacja.csv"]')).to_contain_text(
+        "1821 wierszy"
+    )
+    page.locator(f"{SECTION} #st-value_column").select_option("Q")
+    tables = compute(page)
+    curves = compute(page, "statystyka-krzywe")
+    tested = compute_tested(page)
+    columns = {"input_file": str(STATION), "value_column": "Q", "date_column": "date"}
+    # Every run: the values without the missing days, with their dates; no file
+    for answer in (tables, curves, tested):
+        options = sent(answer)
+        assert not {"input_file", "value_column", "date_column"} & set(options)
+        assert len(options["values"]) == len(options["dates"]) == 1821 - 10
+    for answer, command in ((tables, COMMAND), (curves, COMMAND)):
+        options = sent(answer)
+        series = {key: options[key] for key in ("distribution", "fit_method")}
+        given = {**columns, **series, "return_periods": options["return_periods"]}
+        expected = run_command(command, given).to_dict()
+        assert answer.json()["result"] == expected["result"]
+    expected = run_command("stats homogeneity", columns).to_dict()
+    assert tested.json()["result"] == expected["result"]
+    # The notices: Hydrolog's for the file, the page's of the missing days it left out
+    envelope = tables.json()
+    read = run_command(
+        COMMAND, {**columns, "distribution": "all", "fit_method": "all"}
+    ).to_dict()
+    (removed,) = [
+        item for item in read["notices"] if item["code"] == "missing_values_removed"
+    ]
+    assert removed["details"] == {
+        "missing": 10,
+        "total": 1821,
+        "first_date": "2021-03-10",
+    }
+    assert envelope["notices"] == [item for item in read["notices"] if item != removed]
+    expect(
+        page.locator(f'{RIGHT} .notes li[data-code="missing_values_removed"]')
+    ).to_contain_text("Usunięto 10 z 1821 wartości bez danych (pierwsza: 2021-03-10).")
+    expect(page.locator(".crumb-context")).to_have_text(
+        "stacja.csv · 3 lata (2019–2023)"
+    )
+    # Nothing but the API of hydrolog server, the deployment and the daily totals
+    assert asked
+    assert [
+        path
+        for path in asked
+        if not re.search(r"/api/(v1/|terms$|stats/[a-z]+$)", path)
+    ] == []
+
+
+def test_a_file_read_gives_the_result_of_its_values_pasted(tab: Tab) -> None:
+    page = open_section(tab)
+    highlight(page, "100")
+    from_file = compute(page).json()
+    values = [line.split(",")[1] for line in MAXIMA.read_text("utf-8").splitlines()[1:]]
+    page.locator(f"{SECTION} .step").first.get_by_role("radio", name="Wklej").click()
+    pasted = rerun(
+        page, lambda: page.locator(f"{SECTION} #st-values").fill("; ".join(values))
+    )
+    assert sent(pasted)["values"] == [float(value) for value in values]
+    assert pasted.json()["result"] == from_file["result"]
+    expect(page.locator(f'{RIGHT} .kpi[data-key="q-100"] .v')).to_have_text(
+        "324,9 m³/s"
+    )
+
+
+def test_a_file_brings_its_providers_lines_to_every_run(
+    tab: Tab, tmp_path: Path
+) -> None:
+    lines = Attribution.of("imgw")
+    text = (FIXTURES / "daily_flows_3y.csv").read_text("utf-8")
+    path = tmp_path / "raba_dobowe.csv"
+    path.write_text(csv_with_attribution(text, lines), encoding="utf-8")
+    page = visit(tab)
+    upload(page, path)
+    # The columns of lines are not data
+    expect(
+        page.locator(f'{SECTION} .handoff[data-file="raba_dobowe.csv"]')
+    ).to_contain_text("kolumny date, Q [m3/s]")
+    tables = compute(page)
+    given = [*lines.lines, *lines.terms_notice]
+    for answer in (tables, compute(page, "statystyka-krzywe"), compute_tested(page)):
+        assert sent(answer)["attribution"] == given
+    # The envelope carries the lines Hydrolog gives for the file it reads
+    expected = run_command(
+        COMMAND,
+        {
+            "input_file": str(path),
+            "value_column": "Q",
+            "date_column": "date",
+            "distribution": "all",
+            "fit_method": "all",
+        },
+    ).to_dict()
+    envelope = tables.json()
+    assert envelope["attribution"] == expected["attribution"] == list(lines.lines)
+    assert envelope["terms_notice"] == expected["terms_notice"]
+    assert envelope["result"] == expected["result"]
+
+
+def test_a_file_hydrolog_refuses_says_why_and_runs_nothing(
+    tab: Tab, tmp_path: Path
+) -> None:
+    runs: list[str] = []
+    tab.page.on(
+        "request",
+        lambda request: runs.append(request.url) if channel_of(request) else None,
+    )
+    page = visit(tab)
+    # A cell of the one column that is no number: said at the value column, with its row
+    bad = tmp_path / "zle.csv"
+    bad.write_text("Qmax\n120.5\nabc\n130\n", encoding="utf-8")
+    upload(page, bad)
+    column = page.locator(f'{SECTION} [data-option="value_column"]')
+    expect(column.locator(".err")).to_have_text(
+        "Wiersz danych 2, kolumna „Qmax”: „abc” nie jest liczbą."
+    )
+    expect(page.locator(CALC)).to_have_attribute("data-calc", "warn")
+    expect(page.locator(BADGE)).to_have_attribute("data-state", "invalid")
+    # Bytes that are not UTF-8 (a file saved in Windows-1250): said at the file
+    legacy = tmp_path / "przeplywy.csv"
+    legacy.write_bytes("rok;Przepływ\n2001;120\n".encode("cp1250"))
+    upload(page, legacy)
+    box = page.locator(f'{SECTION} .handoff[data-file="przeplywy.csv"]')
+    expect(box).to_contain_text(
+        "Nie udało się odczytać pliku przeplywy.csv: Plik nie jest tekstem UTF-8"
+    )
+    expect(page.locator(f'{SECTION} [data-option="input_file"] .err')).to_contain_text(
+        "zapisz go jako UTF-8"
+    )
+    expect(page.locator(f"{SECTION} #st-value_column")).to_have_count(0)
+    page.wait_for_timeout(400)  # past the 250 ms of a run that would start
+    assert runs == []
+
+
+def test_a_store_naming_a_session_file_asks_for_it_again(tab: Tab) -> None:
+    """A store of before the page read files itself names a file of the server's
+    session, which is gone: no file is chosen, a note names it, nothing runs."""
+    runs: list[str] = []
+    tab.page.on(
+        "request",
+        lambda request: runs.append(request.url) if channel_of(request) else None,
+    )
+    stored = {
+        "source": "file",
+        "values": {
+            "input_file": "in/maksima_roczne.csv",
+            "value_column": "Qmax",
+            "date_column": "",
+            "values": "",
+            "return_periods": "10; 100",
+        },
+        "chosen": 100,
+        "shown": {"distributions": ["gev"], "methods": ["l_moments"]},
+        "axes": {},
+    }
+    seed = json.dumps(json.dumps(stored))
+    tab.page.add_init_script(
+        f"localStorage.setItem('hydrolog-gui/statystyka/1', {seed});"
+    )
+    page = visit(tab)
+    expect(
+        page.locator(f'{SECTION} .handoff[data-file="maksima_roczne.csv"]')
+    ).to_have_text(
+        "Plik maksima_roczne.csv był w sesji serwera, której już nie ma: strona czyta "
+        "teraz pliki w przeglądarce. Wczytaj go ponownie z dysku."
+    )
+    expect(page.locator(f"{SECTION} #st-value_column")).to_have_count(0)
+    expect(page.locator(CALC)).to_have_attribute("data-calc", "idle")
+    upgraded = page.evaluate(STORED)
+    assert "input_file" not in upgraded["values"]
+    assert upgraded["file"] == {
+        "name": "maksima_roczne.csv",
+        "text": None,
+        "why": "session",
+    }
+    assert (upgraded["values"]["return_periods"], upgraded["chosen"]) == (
+        "10; 100",
+        100,
+    )
+    page.wait_for_timeout(400)
+    assert runs == []
+    # The file read again runs with the periods and the filters kept
+    upload(page, MAXIMA)
+    options = sent(compute(page))
+    assert options["return_periods"] == [10.0, 100.0]
+    expect(page.locator(f'{RIGHT} .kpi[data-key="q-100"] .v')).to_have_text(
+        "324,9 m³/s"
+    )
 
 
 def test_the_axis_ranges_follow_the_result_alone(tab: Tab) -> None:
@@ -967,12 +1222,18 @@ def test_a_step_in_the_series_fails_the_tests_at_its_year(
     expect(page.locator(f"{SECTION} #st-value_column")).to_have_value("Qmax")
 
     response = compute_tested(page)
-    # The file's year column goes with it: the split and the change point have years
+    # The file's year column goes with its values, as Hydrolog's `year_column`: the
+    # split and the change point have years
     assert sent(response) == {
-        "input_file": "in/skok.csv",
-        "value_column": "Qmax",
-        "year_column": "year",
+        "values": [float(50 + index) for index in range(10)]
+        + [float(100 + index) for index in range(10)],
+        "years": list(range(2001, 2021)),
     }
+    expected = run_command(
+        "stats homogeneity",
+        {"input_file": str(path), "value_column": "Qmax", "year_column": "year"},
+    ).to_dict()
+    assert response.json()["result"] == expected["result"]
     panel = page.locator(HOMOGENEITY)
     rows_shown = panel.get_by_role("region", name="Jednorodność ciągu")
     expect(rows_shown.locator("tbody tr td:last-child")).to_have_text(["✗ nie"] * 3)
@@ -1045,12 +1306,13 @@ def open_handoff(page: Page, doc: dict[str, Any], tmp_path: Path) -> None:
     chooser.value.set_files(str(path))
 
 
-def test_annual_maxima_from_archiwista_keep_their_years_in_a_session_file(
+def test_annual_maxima_from_archiwista_keep_their_years(
     tab: Tab, tmp_path: Path
 ) -> None:
     """G03-1: the hand-off's years reach the series' range and the homogeneity tests."""
     rows = [line.split(",") for line in MAXIMA.read_text("utf-8").splitlines()[1:]]
     maxima = [float(value) for _, value in rows]
+    years = [int(year) for year, _ in rows]
     payload = {
         "schema": "hydrolog-series/1",
         "name": "Raba — Q max",
@@ -1059,7 +1321,7 @@ def test_annual_maxima_from_archiwista_keep_their_years_in_a_session_file(
         "step": "year",
         "statistic": "max",
         "year_type": "hydrological",
-        "years": [1997] + [int(year) for year, _ in rows],
+        "years": [1997, *years],
         "values": [None, *maxima],
     }
     page = visit(tab)
@@ -1072,23 +1334,29 @@ def test_annual_maxima_from_archiwista_keep_their_years_in_a_session_file(
     expect(
         page.locator(f"{SECTION} .step").first.get_by_role("radio", name="Plik CSV")
     ).to_be_checked()
-    # The years with a maximum and the variable: the missing year 1997 is left out
-    expect(page.locator(f"{SECTION} #st-input_file")).to_have_value(
-        re.compile(r"^in/Raba.*maksima roczne\.csv$")
-    )
+    # The series is the section's file, read as Hydrolog reads a hand-off: the years and
+    # the variable, the year 1997 without a value
+    expect(
+        page.locator(f'{SECTION} .handoff[data-file="Raba — maksima roczne"]')
+    ).to_contain_text("27 wierszy, kolumny year, Q")
     expect(page.locator(f"{SECTION} #st-value_column")).to_have_value("Q")
     expect(page.locator(f"{SECTION} #st-date_column")).to_have_value("")
     highlight(page, "100")
     options = sent(compute(page))
-    assert (options["value_column"], "values" in options) == ("Q", False)
+    # The maxima inline, the missing year left out (and said so); no file
+    assert options["values"] == maxima
+    assert not {"input_file", "value_column"} & set(options)
     expect(page.locator(f'{RIGHT} .kpi[data-key="q-100"] .v')).to_have_text(
         "324,9 m³/s"
     )
+    expect(
+        page.locator(f'{RIGHT} .notes li[data-code="missing_values_removed"]')
+    ).to_contain_text("Usunięto z szeregu wartości bez danych.")
     expect(page.locator(".crumb-context")).to_have_text(
-        re.compile(r"maksima roczne\.csv · 26 lat \(1998–2023\)$")
+        "Raba — maksima roczne · 26 lat (1998–2023)"
     )
     # The homogeneity tests split by the years, not by the positions of the values
-    assert sent(compute_tested(page))["year_column"] == "year"
+    assert sent(compute_tested(page))["years"] == years
     expect(page.locator(f"{HOMOGENEITY} .note")).to_contain_text("Podział od roku 2011")
     # Another series is the person's: the origin goes
     upload(page, MAXIMA)
@@ -1096,7 +1364,7 @@ def test_annual_maxima_from_archiwista_keep_their_years_in_a_session_file(
 
 
 @pytest.mark.parametrize("prefixed", [False, True], ids=["root", "prefixed"])
-def test_a_daily_series_from_archiwista_becomes_a_session_file_with_its_columns(
+def test_a_daily_series_from_archiwista_opens_with_its_dates(
     new_tab: Callable[..., Tab], tmp_path: Path, prefixed: bool
 ) -> None:
     lines = (FIXTURES / "daily_flows_3y.csv").read_text("utf-8").splitlines()[1:]
@@ -1122,16 +1390,20 @@ def test_a_daily_series_from_archiwista_becomes_a_session_file_with_its_columns(
     with page.expect_response(lambda answer: "/api/stats/station" in answer.url):
         open_handoff(page, handoff(payload, "Raba — Q dobowe"), tmp_path)
 
-    # The columns are read from the session file (fetched with the session's header)
-    expect(page.locator(f"{SECTION} #st-input_file")).to_have_value(
-        re.compile(r"^in/Raba.*Q dobowe\.csv$")
-    )
+    # The columns of the series: its dates and its variable
+    expect(
+        page.locator(f'{SECTION} .handoff[data-file="Raba — Q dobowe"]')
+    ).to_contain_text("1096 wierszy, kolumny date, Q")
     expect(page.locator(f"{SECTION} #st-value_column")).to_have_value("Q")
     expect(page.locator(f"{SECTION} #st-date_column")).to_have_value("date")
     response = compute(page)
-    assert sent(response)["date_column"] == "date"
+    options = sent(response)
+    assert (options["dates"], options["values"]) == (
+        payload["dates"],
+        payload["values"],
+    )
     assert response.json()["result"]["hydrological_years"] == [2022, 2023, 2024]
-    # The station's series opened is counted once, the session file is no download
+    # The station's series opened is counted once, nothing is written on the server
     assert [(request.method, request.url.split("/api/")[1]) for request in counted] == [
         ("POST", "stats/station")
     ]
