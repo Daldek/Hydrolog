@@ -431,10 +431,10 @@ print(f"tc = {tc:.1f} min")
 **So that** I can run any calculation in the browser, also a command added after the GUI
 
 **Acceptance criteria:**
-- [ ] Section „Wszystkie polecenia” lists the 58 commands of the GUI (all but `gui serve`, `config show`, `commands guide` and `commands batch`) under Polish group titles, with search
+- [ ] Section „Wszystkie polecenia” lists the 56 commands of the GUI (the served commands but `config show`, `commands guide`, `commands batch` and the group `view`) under Polish group titles, with search
 - [ ] Fields from `commands-1`: units, bounds, allowed values with their meanings, `one_of` groups, series, files; the `scs effective` and `uh nash` forms reproduce the mockup's validation and run
 - [ ] Errors placed on their field by `details.option` and worded in Polish from `code` and `reason`; an error without an option stands above the form
-- [ ] Input files upload into the session and outputs download
+- [ ] No file option and no file on the server: a series is read from the person's file in the browser and sent inline; results download as exports built in the page
 
 #### US-G06: Exports and the hand-off with Hydrograf
 **As** a hydrologist who works with Hydrograf
@@ -455,7 +455,7 @@ print(f"tc = {tc:.1f} min")
 - [ ] `hydrolog gui serve` (extra `hydrolog[gui]`) answers on 127.0.0.1:8070, `--no-browser` does not open a browser, and Ctrl+C or SIGTERM stops it with exit 0; without the extra it ends with `missing_dependency` and the hint `pip install "hydrolog[gui]"`
 - [x] `hydrolog gui serve --check` returns the plan (`hydrolog-plan/1` with `targets: []`, `url`, `port_free`) without serving; a host other than loopback adds the notice `exposed_without_auth`
 - [ ] The entry point `nogat.gui` loads `gui_module()`; the app mounted at `/m/hydrolog/` serves the page and the API
-- [ ] Every response carries the CSP and security headers of ADR-0014; cross-site writes are refused; files stay in the session's work directory within its limits
+- [ ] Every response carries the CSP and security headers of ADR-0014; cross-site writes are refused; the page keeps no session and the server keeps no file of the person's (ADR-0075, G4)
 - [ ] Both themes and the phone layout (390 px) work without console errors or CSP violations
 
 #### US-G08: The catalog behind the GUI
