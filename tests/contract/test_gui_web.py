@@ -23,7 +23,7 @@ import pytest
 from hydrolog.catalog import NOTICES
 
 WEB = Path(__file__).resolve().parents[2] / "src" / "hydrolog" / "gui" / "web"
-NOGAT_COMMIT = "7786271caba188a4b3bf8a1af7bb5dc944f3b50b"
+NOGAT_COMMIT = "920603bc44fb5096515389a290311506213ccfca"
 GUIS = ("archiwista", "hydrograf", "hydrolog", "obserwator")
 """The GUIs of Nogat's app menu (``GUIS`` of ``nogat-app-menu.js``): each has a mark."""
 # XML namespaces are names, not resources the page loads.
@@ -129,17 +129,31 @@ def test_the_page_loads_nothing_remote() -> None:
     # regulamin's template (nogat-terms.html) links the providers' sites and UODO for a
     # reader to follow; what it loads, its two stylesheets, is local (below). The kit's
     # nogat-sources.js holds the providers' lines and links them (DEV-20.4); it loads
-    # nothing.
+    # nothing. The kit's catalogue of base maps (nogat-basemaps.json) holds their tile
+    # addresses for a GUI that draws a map; Hydrolog draws none and never reads it.
+    copies = (
+        "nogat.json",
+        "nogat-terms.html",
+        "nogat-sources.js",
+        "nogat-basemaps.json",
+    )
     found = [
         f"{path.relative_to(WEB)}: {match.group(0)}"
         for path in own_files(".html", ".css", ".js", ".json", ".svg")
-        if path.name not in ("nogat.json", "nogat-terms.html", "nogat-sources.js")
+        if path.name not in copies
         for match in REMOTE.finditer(
             NAMESPACE.sub("", path.read_text(encoding="utf-8"))
         )
     ]
+    readers = [
+        path.relative_to(WEB).as_posix()
+        for path in own_files(".html", ".js")
+        if "nogat-basemaps" in path.read_text(encoding="utf-8")
+        and not path.name.startswith("nogat-basemaps")
+    ]
 
     assert found == []
+    assert readers == []
 
 
 def test_the_regulamin_loads_only_its_local_stylesheets() -> None:

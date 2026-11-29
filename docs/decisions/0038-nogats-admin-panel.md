@@ -8,6 +8,8 @@
   [ADR-0034](0034-a-public-gui-regulamin-limit-logs-totals.md) (the daily totals leave out the admin panel)
 - Amended by [ADR-0072](0072-the-admin-panel-says-what-each-daily-total-counts.md) (2026-11-21): the page loads
   `admin.js`, which says under „Statystyki” what each daily total counts
+- Nogat ECO-098 (2026-11-28) widens the third protected pattern to `/api*/admin/*`, which covers
+  `/api/admin/*` and the admin API of every later version; Hydrolog's admin paths are unchanged
 
 ## Context
 

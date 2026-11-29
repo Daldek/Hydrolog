@@ -32,7 +32,9 @@
  *   `"stroke"` a line styled as the curves are: its classes' colour and dashes, `"band"` a
  *   band's filled box, `"break"` the start of a new line of the legend).
  * - `readout`: `true` or `{series, x: (x) => text, value: (value, series) => text}`: a cursor
- *   by pointer and by keys (arrows, Shift or Page for ten steps, Home, End, Esc).
+ *   by pointer and by keys (arrows, Shift or Page for ten steps, Home, End, Esc) over the x
+ *   values of every series it reads (each but a rug and one with `readout: false`), or of
+ *   `series` alone (the kit's readout, Nogat kit 1.4.0, ECO-099).
  * - `size`: "wide" (760 × 432, the default), "small" (360 × 178) or `{width, height}`;
  *   `fit: {ratio, minHeight}` draws the chart at its container's width instead (so its text
  *   keeps its CSS size; below 500 px the small layout), `ratio` times it high, at least
