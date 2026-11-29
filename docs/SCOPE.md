@@ -24,8 +24,9 @@
 - Determining hydrologic soil groups (HSG) from soil texture rasters
 - Flow statistics, hydrometry and the meteorological statistics of a weather station's series
 - Lumped hydrologic flood routing: lag, Muskingum, Muskingum-Cunge, cascade of linear reservoirs, level-pool reservoir, river network (ADR-0007)
-- A single command catalog as the source of truth for the library, the CLI, the MCP server, the web GUI and the agent guides
-- A browser GUI in Polish, standalone and as a module of Nogat's GUI platform, that computes through the catalog (ADR-0014)
+- A single command catalog as the source of truth for the library, the CLI, the MCP server, the REST server, the web GUI and the agent guides
+- A REST server of the catalog, `hydrolog server` at `/api/v1`, for Latarnik and other services (Nogat AGI §6, ADR-0075)
+- A browser GUI in Polish, its own process, that computes through the catalog (ADR-0014)
 
 ### 1.3 Analogy
 
@@ -360,8 +361,8 @@ inundation, backwater and structures stay with Hydraulik, HEC-RAS and IMGW HD.
 
 A browser GUI in Polish and in Nogat's visual identity for people who compute with Hydrolog,
 started with `hydrolog gui serve` (extra `hydrolog[gui]`: Starlette, uvicorn and Obserwator;
-127.0.0.1:8070 by default) and hosted as a module of Nogat's GUI platform through the entry point
-group `nogat.gui`.
+127.0.0.1:8070 by default). The entry point group `nogat.gui`, through which Nogat's GUI platform
+was to host it, is removed (the Latarnik plan's G8): Latarnik reaches each tool's own server.
 
 - Five sections: Hydrogram zlewni (one watershed, recomputed after every change), Sieć i trasowanie
   (an editor of the network after HEC-HMS's basin model editor: elements placed on a canvas,
@@ -378,8 +379,8 @@ group `nogat.gui`.
 - Exports: CSV, JSON, the Markdown report (`report generate`), a print view (PDF from the browser),
   PNG and the CLI line (`format_command`); the hand-off with Hydrograf as `nogat-handoff/1`
   carrying `hydrolog-network/1`
-- A private server API relative to the page, generic over any `commands-1` catalog; it is not a
-  REST interface of Hydrolog (no `/api/v1`, OpenAPI or stability promise)
+- A private server API relative to the page, generic over any `commands-1` catalog; it is not
+  Hydrolog's REST interface, which is `hydrolog server` (ADR-0075), and has no stability promise
 - One work directory per open page with limits (named by the header `X-Hydrolog-Session`, no
   cookie; deleted when the page is closed or reloaded, at the latest after an hour idle); no
   arbitrary paths, no sign-in to the page: beyond loopback the server is shared behind an authenticating
@@ -424,7 +425,7 @@ group `nogat.gui`.
 - ❌ Downloading land cover (→ Kartograf)
 - ❌ Downloading soil rasters (→ Kartograf `download_soil`); computing HSG from already downloaded texture rasters is in scope (module `soil`, since v0.8.0)
 - ❌ Downloading IMGW data (→ Obserwator); Hydrolog reads a ready-made CSV/JSON file from the export. The one exception is the PMAXTP depth of a point, which `precip pmaxtp` fetches through Obserwator (ADR-0018)
-- ❌ A public REST API (interfaces: Python library, CLI, MCP server and the web GUI; the GUI's private server routes serve its page only and are not a REST interface, ADR-0014)
+- ❌ Writing or reading files on a server: `hydrolog server` takes the data inline and writes nothing (ADR-0075)
 - ❌ Database operations (the GUI's own file of „Zgłoś uwagę” aside)
 
 **Visualizations and reports:**
@@ -513,7 +514,8 @@ hydrolog/
 │   └── groups/              # One module per command group (COMMANDS)
 ├── operations/              # One public function per catalog command (v0.8.0)
 ├── mcp/                     # MCP server (v0.8.0, [mcp] extra)
-├── gui/                     # Web GUI server and gui_module() (v0.8.0, [gui] extra, ADR-0014)
+├── server/                  # `hydrolog server`: REST at /api/v1 from the catalog, jobs, nogat-server/1, OpenAPI ([server] extra, ADR-0075)
+├── gui/                     # Web GUI server (v0.8.0, [gui] extra, ADR-0014)
 │   └── web/                 # Static files of the page (Preact and htm without a build), Nogat's GUI kit (nogat/), the admin panel (admin/)
 ├── soil/                    # HSG from soil texture (v0.8.0)
 │   ├── texture.py           # USDA texture triangle, texture → HSG (NumPy only)

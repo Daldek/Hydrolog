@@ -46,6 +46,7 @@ scripts/gate.sh                    # ruff format, ruff check, mypy, pytest + cov
 uv run pytest tests/unit -q        # a part of the tests
 uv run hydrolog --help             # the CLI
 uv run hydrolog mcp --allow-dir .  # the MCP server (stdio)
+HYDROLOG_API_KEY=k uv run hydrolog server --port 18071   # the REST server /api/v1 (extra [server])
 uv run hydrolog gui serve --no-browser   # the web GUI on 127.0.0.1:8070 (extra [gui])
 HYDROLOG_ADMIN_API_KEY=k HYDROLOG_DATA_DIR=/tmp/d uv run hydrolog gui serve --no-browser  # + admin/
 uv run --no-sync playwright install chromium   # once: Chromium for the browser tests
@@ -75,7 +76,7 @@ The browser tests of the GUI (`tests/e2e`, Playwright) run in the gate and need 
   `create_app(data_dir=tmp, config={...})`, `create_app(log=ServerLog(..., tmp))` or
   `HYDROLOG_STATE_DIR`. A public GUI (`[nogat.operator]`, ADR-0034) is served by the e2e
   fixtures `public_server` and `limited_server`.
-- Never edit Nogat's copied files (`gui/nogat_logging.py`, ADR-0037; `gui/web/nogat/`,
+- Never edit Nogat's copied files (`server/nogat_logging.py`, ADR-0037; `gui/web/nogat/`,
   ADR-0027): copy them again from Nogat.
 - Keep the page without cookies: its session is the header `X-Hydrolog-Session` (ADR-0034).
 - „Zgłoś uwagę” and the admin panel (`gui/_feedback.py`, `gui/_admin.py`), a public GUI
@@ -92,9 +93,12 @@ src/hydrolog/
 ├── operations/   # one public function per catalog command (+ _outputs.py: plan/force/check)
 ├── cli/          # CLI generated from the catalog; render.py (human text), texts.py (PL/EN)
 ├── mcp/          # MCP server (extra [mcp]): tools, instructions, calls
+├── server/       # `hydrolog server` (extra [server], ADR-0075): _routes.py (routes from the catalog's rest),
+│                 # _problems.py (problem+json), _jobs.py (nogat-job/1), _cache.py (precip pmaxtp, a day),
+│                 # _openapi.py (OpenAPI 3.1, nogat-server/1), _app.py (Starlette app), _serving.py (uvicorn,
+│                 # the logs' start and stop), _runner.py, _worker.py (warm worker processes),
+│                 # nogat_logging.py (Nogat's logs, copied byte for byte, ADR-0037)
 ├── gui/          # web GUI (extra [gui]): server.py (serve), _app.py (Starlette app, private API),
-│                 # _serving.py (uvicorn, the logs' start and stop), nogat_logging.py (Nogat's logs,
-│                 # copied byte for byte, ADR-0037), _runner.py, _worker.py (warm worker processes),
 │                 # _sessions.py (work directories), _feedback.py (reports of „Zgłoś uwagę”, SQLite),
 │                 # _admin.py (the admin panel's status and checks), _public.py (a public GUI: request
 │                 # limit, daily totals), _terms.py (the regulamin), _extra.py (the extra's check);
@@ -104,7 +108,7 @@ src/hydrolog/
 ├── agent_guide.py, _data/agents/   # generator and templates of AGENTS.md, llms.txt, block
 ├── exceptions.py, _errors.py       # HydrologError classes; registry generated from schemas/nogat
 ├── _settings.py                    # lang/log_level/data_dir/state_dir/request_limit/request_window:
-│                                   # option > env > nogat.toml > default; the admin key (env only)
+│                                   # option > env > nogat.toml > default; the admin and server keys (env only)
 ├── _attribution.py                 # the providers' lines (Nogat DEV §20), one source for every product
 ├── _atomic.py                      # atomic writes, the staging directory, is_same_file
 ├── routing/      # reaches (lag, muskingum, cunge, cascade, level_pool); network.py (nodes, RoutingNetwork),

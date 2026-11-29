@@ -84,3 +84,11 @@ OpenAPI” as a deviation from AGI §6.
   Python = REST for a command of each group, and a cancelled, an expired and a long job.
 - Not in this decision: the GUI as a client of the server and the end of its private API (the plan's G4), and the
   end of the entry point `nogat.gui` (G8); they follow on this server.
+
+## Amendment (2026-11-29): the entry point `nogat.gui` removed (G8)
+
+The entry point group `nogat.gui` (`hydrolog = "hydrolog.gui:gui_module"`), `gui_module()`, `GuiModule` and
+`hydrolog.gui.SECTIONS` are removed, the Latarnik plan's G8 (Nogat ECO-095: stage 2's hosting of the GUIs in one
+process is retired, Latarnik reaches each tool's own server over HTTP). This ends [ADR-0014](0014-web-gui-enters-the-scope.md)'s
+„Hosting by the entry point group `nogat.gui` (D4)”; an application may still mount the app of
+`hydrolog.gui.create_app` at a prefix of its origin, and `?nogat=1` stays for frames, a later level of Latarnik.
