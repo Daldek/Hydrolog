@@ -446,15 +446,15 @@ print(f"tc = {tc:.1f} min")
 - [ ] A hand-off from „Hydrogram zlewni” is `nogat-handoff/1` carrying `hydrolog-network/1`, validates against Nogat's schema and reopens with the same values; its payload through `route network` gives the same outlet peak
 - [ ] A hand-off with two subcatchments opens in „Sieć i trasowanie”; the producer's version and result are shown beside Hydrolog's
 
-#### US-G07: Running the GUI standalone and as a Nogat module
-**As** the user of one computer, or the operator of Nogat's GUI platform
-**I want** to start the GUI with one command, or have the platform host it
-**So that** I get the same GUI on my own machine and inside Nogat
+#### US-G07: Running the GUI standalone
+**As** the user of one computer, or the operator of a deployment
+**I want** to start the GUI with one command, or mount its app in another application
+**So that** I get the same GUI on my own machine and in a deployment
 
 **Acceptance criteria:**
 - [ ] `hydrolog gui serve` (extra `hydrolog[gui]`) answers on 127.0.0.1:8070, `--no-browser` does not open a browser, and Ctrl+C or SIGTERM stops it with exit 0; without the extra it ends with `missing_dependency` and the hint `pip install "hydrolog[gui]"`
 - [x] `hydrolog gui serve --check` returns the plan (`hydrolog-plan/1` with `targets: []`, `url`, `port_free`) without serving; a host other than loopback adds the notice `exposed_without_auth`
-- [ ] The entry point `nogat.gui` loads `gui_module()`; the app mounted at `/m/hydrolog/` serves the page and the API
+- [ ] The app of `hydrolog.gui.create_app` mounted at `/m/hydrolog/` serves the page and the API (the entry point `nogat.gui` and `gui_module()` were removed with the Latarnik plan's G8)
 - [ ] Every response carries the CSP and security headers of ADR-0014; cross-site writes are refused; files stay in the session's work directory within its limits
 - [ ] Both themes and the phone layout (390 px) work without console errors or CSP violations
 

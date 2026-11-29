@@ -20,6 +20,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **`hydrolog gui serve` starts through `hydrolog server`'s serving** (one bind, logs and uvicorn); Nogat's `nogat_logging.py`, the worker processes and uvicorn's setup moved, unchanged in what they do, from `hydrolog.gui` to `hydrolog.server`. The GUI's page and its private API are unchanged for now (the plan's G4 follows).
 - **Copies of Nogat's `command-list-1`, `server-1` and `job-1` schemas** in `schemas/nogat/` (standard 1.4, Nogat `920603b`), and the OpenAPI 3.1 meta-schema in `tests/fixtures/openapi/`, for the server's contract tests.
+- **Documentation of the server**: „9. The REST server” in `docs/USAGE.md` (starting it, the routes, no file on the server, the key, jobs, caching, errors, a proxy in front of it) and „REST: `hydrolog server`” in `docs/INTEGRATION.md`; `docs/SCOPE.md` names the REST server among the goals instead of excluding a REST API.
+
+### Removed
+
+- **The entry point `nogat.gui`, `hydrolog.gui.gui_module()`, `GuiModule` and `hydrolog.gui.SECTIONS`** (the Latarnik plan's G8, Nogat ECO-095): Nogat's GUI platform, which was to host the GUI in its own process, is retired; Latarnik reaches each tool's own server over HTTP. An application that mounted the GUI calls `hydrolog.gui.create_app` itself.
 
 ## [0.10.2] - 2026-11-29
 

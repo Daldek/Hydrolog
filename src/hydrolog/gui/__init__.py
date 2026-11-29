@@ -1,4 +1,4 @@
-"""Hydrolog's web GUI: a page and its server, alone or hosted by Nogat (extra ``gui``).
+"""Hydrolog's web GUI: a page and its server (extra ``gui``).
 
 Plan 2026-11-02 (``docs/plans/2026-11-02-hydrolog-gui.md``). The page (``web/``, Preact
 modules without a build) computes nothing: every hydrological value comes from the
@@ -9,8 +9,6 @@ browser session.
 * :func:`serve` -- the standalone server (``hydrolog gui serve``, ``127.0.0.1:8070``
   by default); it blocks until Ctrl+C or ``SIGTERM``.
 * :func:`create_app` -- the ASGI app; a host mounts it at a prefix of its origin.
-* :func:`gui_module` -- the description of the module that Nogat's GUI platform finds
-  through the entry point group ``nogat.gui``.
 
 Importing this package does not import Starlette or uvicorn; :func:`create_app` and
 :func:`serve` raise :class:`~hydrolog.exceptions.MissingDependencyError`
@@ -19,8 +17,7 @@ Importing this package does not import Starlette or uvicorn; :func:`create_app` 
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from collections.abc import Mapping
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Final
 
@@ -32,48 +29,10 @@ if TYPE_CHECKING:
 
     from hydrolog.server.nogat_logging import ServerLog
 
-__all__ = ["SECTIONS", "WEB_DIR", "GuiModule", "create_app", "gui_module", "serve"]
+__all__ = ["WEB_DIR", "create_app", "serve"]
 
 WEB_DIR: Final = Path(__file__).resolve().parent / "web"
 """The page's directory (package data ``gui/web/**``)."""
-SECTIONS: Final[tuple[tuple[str, str], ...]] = (
-    ("hydrogram", "Hydrogram zlewni"),
-    ("siec", "Sieć i trasowanie"),
-    ("statystyka", "Statystyka przepływów"),
-    ("kalkulatory", "Kalkulatory"),
-    ("polecenia", "Wszystkie polecenia"),
-)
-"""The sections of the page: the id of its address (``#hydrogram``) and its title."""
-
-
-@dataclass(frozen=True)
-class GuiModule:
-    """A GUI module as Nogat's GUI platform hosts it (plan D4; a proposal to Nogat).
-
-    Attributes
-    ----------
-    name : str
-        Id of the module (``"hydrolog"``).
-    title : str
-        Title shown by the host.
-    web : Path
-        Directory of the page's static files.
-    index : str
-        The page, relative to ``web``.
-    sections : tuple of (str, str)
-        The sections: the fragment of the address and the Polish title.
-    app : callable
-        :func:`create_app`: ``app(work_root=...)`` returns the ASGI app that serves
-        ``web`` and answers ``api/...`` relative to the page, at any prefix
-        (``data_dir=`` places the reports of „Zgłoś uwagę”).
-    """
-
-    name: str
-    title: str
-    web: Path
-    index: str
-    sections: tuple[tuple[str, str], ...]
-    app: Callable[..., Starlette]
 
 
 def create_app(
@@ -166,23 +125,4 @@ def create_app(
         data_dir=Path(data_dir),
         config=config,
         log=log,
-    )
-
-
-def gui_module() -> GuiModule:
-    """Describe the GUI for Nogat's GUI platform (entry point ``nogat.gui``).
-
-    Returns
-    -------
-    GuiModule
-        ``name="hydrolog"``, ``title="Hydrolog"``, the page's directory and
-        ``index.html``, the five sections and :func:`create_app`.
-    """
-    return GuiModule(
-        name="hydrolog",
-        title="Hydrolog",
-        web=WEB_DIR,
-        index="index.html",
-        sections=SECTIONS,
-        app=create_app,
     )
