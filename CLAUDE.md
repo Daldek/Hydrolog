@@ -56,7 +56,8 @@ uv run hydrolog commands guide --format llms --output llms.txt --force
 
 Python 3.12 or newer. The tests are offline: an autouse fixture of `tests/conftest.py`
 answers Obserwator's PMAXTP fetch from a recorded table, and the browser tests answer
-`api/run/precip/pmaxtp` with an envelope computed from another one. The one `live` test
+`precip pmaxtp` at its route `GET api/v1/precip/pmaxtp` with an envelope computed from another
+one and fail on any request to a route the page no longer has. The one `live` test
 (`precip pmaxtp` against IMGW-PIB) is deselected by default and by the gate;
 `uv run pytest -m live` runs it. The tests marked `nightly`, the simulated coverage of the
 intervals (Nogat CMP-6.11, ADR-0074), are deselected by default and by the gate too; CI runs
@@ -77,7 +78,8 @@ The browser tests of the GUI (`tests/e2e`, Playwright) run in the gate and need 
   fixtures `public_server` and `limited_server`.
 - Never edit Nogat's copied files (`gui/nogat_logging.py`, ADR-0037; `gui/web/nogat/`,
   ADR-0027): copy them again from Nogat.
-- Keep the page without cookies: its session is the header `X-Hydrolog-Session` (ADR-0034).
+- Keep the page without a session and without cookies: nothing of a person's stays on the
+  server; the page reads their files in the browser and sends the data inline (ADR-0075).
 - „Zgłoś uwagę” and the admin panel (`gui/_feedback.py`, `gui/_admin.py`), a public GUI
   (`gui/_public.py`, `gui/_terms.py`) and the logs of `gui serve` are described in
   [docs/USAGE.md](docs/USAGE.md#8-the-web-gui); the admin routes answer only with
@@ -92,10 +94,8 @@ src/hydrolog/
 ├── operations/   # one public function per catalog command (+ _outputs.py: plan/force/check)
 ├── cli/          # CLI generated from the catalog; render.py (human text), texts.py (PL/EN)
 ├── mcp/          # MCP server (extra [mcp]): tools, instructions, calls
-├── gui/          # web GUI (extra [gui]): server.py (serve), _app.py (Starlette app, private API),
-│                 # _serving.py (uvicorn, the logs' start and stop), nogat_logging.py (Nogat's logs,
-│                 # copied byte for byte, ADR-0037), _runner.py, _worker.py (warm worker processes),
-│                 # _sessions.py (work directories), _feedback.py (reports of „Zgłoś uwagę”, SQLite),
+├── gui/          # web GUI (extra [gui]): server.py (serve), _app.py (the page of `hydrolog server`, its own routes),
+│                 # _feedback.py (reports of „Zgłoś uwagę”, SQLite),
 │                 # _admin.py (the admin panel's status and checks), _public.py (a public GUI: request
 │                 # limit, daily totals), _terms.py (the regulamin), _extra.py (the extra's check);
 │                 # web/ (the page: Preact modules without a build; instrukcja/: the user guide;
@@ -158,10 +158,11 @@ through its Python API); Hydrograf and Retman use Hydrolog.
 - AGI-4.4: `to_dict()` of a library result does not carry `schema`; the envelope adds it
   to `result` (ADR 0002).
 - AGI-5.9: no MCP resources or prompts, tools only.
-- AGI section 6 (in part, until the GUI moves to `hydrolog server`, the Latarnik plan's G4):
-  the GUI's routes `api/...` relative to the page (`hydrolog.gui`: its runs, uploads and
-  session files) are a private API of that page; `hydrolog server` (ADR-0075) is
-  Hydrolog's REST interface at `/api/v1`, and agents use it, the CLI, MCP or Python.
+- AGI section 6 (in part): the GUI's own routes relative to the page (`hydrolog.gui`:
+  `api/terms`, `api/feedback`, `api/stats/{event}`, `api/admin/...`, `regulamin.html`,
+  `schemas/`) serve that page only, without a version or OpenAPI; its computations call
+  `hydrolog server`'s `/api/v1` (ADR-0075), Hydrolog's REST interface, which agents use
+  like the CLI, MCP or Python.
 - DOC-4.2: the groups `route`, `stats`, `hydrometrics`, `meteo` and `tc` have one line each
   in the command index of `AGENTS.md` instead of one per command, to keep the guide within
   16 KiB (ADR-0009, ADR-0022, ADR-0032); `commands list` and `commands schema` still give

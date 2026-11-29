@@ -84,3 +84,50 @@ OpenAPI” as a deviation from AGI §6.
   Python = REST for a command of each group, and a cancelled, an expired and a long job.
 - Not in this decision: the GUI as a client of the server and the end of its private API (the plan's G4), and the
   end of the entry point `nogat.gui` (G8); they follow on this server.
+
+## Amendment (2026-11-29): the GUI as a client of the server (G4)
+
+The Latarnik plan's G4 makes the web GUI a client of `hydrolog server` and ends its private API. This amends
+[ADR-0014](0014-web-gui-enters-the-scope.md) (the private server API) and [ADR-0034](0034-a-public-gui-regulamin-limit-logs-totals.md)
+(the session of the header `X-Hydrolog-Session`).
+
+1. **The GUI is a page of the server.** `hydrolog.gui.create_app` builds the server's app (`build_app`) with the
+   page: one process, `/api/v1` relative to the page beside it, the server's two workers and 30 s per run. Its
+   parameters are `workers`, `run_timeout_s`, `data_dir`, `config`, `log`, `state_dir` (the jobs' `jobs.json`) and
+   `trusted_proxies`; `work_root` is gone with the work directories. `nogat-server/1` of the GUI names `gui`
+   `"../../"` and, for a public GUI, `terms` `{"url": "../../regulamin.html", "version"}`, both relative to the
+   document, so a host may mount the app at any prefix.
+2. **The computations call the catalog's routes.** The page calls `api/v1/<group>/<verb>` as the command's `rest`
+   says (`GET` with the options in the query, `POST` with a JSON object); an error is the problem document that is
+   also `hydrolog-error/1`. The page keeps no session and no cookie, and nothing of a person's stays on the server:
+   it reads their files in the browser, sends the data inline and builds what it saves. Removed: `GET` and `DELETE
+   api/session`, `POST api/run/{group}/{verb}`, `POST api/format/{group}/{verb}`, `api/files/...`,
+   `api/commands[/{group}/{verb}]`, `api/schemas/{file}`, the header `X-Hydrolog-Session`, the work directories of
+   each open page (`gui/_sessions.py`) and the uploads with their limits (20 MiB a file, 100 MiB and 200 files a
+   session). The CLI line is written in the browser (`command-line.js`).
+3. **The session document becomes three answers.** At its start the page reads `GET api/v1/server` (the version),
+   the catalog's `view attribution` (`GET api/v1/view/attribution`: the providers' complete lines and the lines Nogat
+   retired) and `GET api/terms` (`terms`, `operator_email`, and `gui`, the deployment's table `gui` of `[nogat]`).
+   `gui` stays in the GUI's process: it is read from `nogat.toml` at every request and belongs to the deployment,
+   not a view of the catalog that a client may cache.
+4. **Sieć's schematic and node tables.** `route network --include-schematic` puts the drawing that `--schematic`
+   writes into the result (`schematic_svg`), which the page saves as Hydrolog's SVG; this was chosen over drawing
+   that SVG again in the page, so there is one drawing. The node CSVs are built in the page with the columns and the
+   attribution columns of `hydrolog_node-hydrograph_<id>.csv`; a level pool's rating table and the inflows file
+   are read in the browser and sent as `storage_m3` and `outflow_m3s`, and as each subcatchment's `times_min` and
+   `discharge_m3s`. Statystyka przepływów sends a series file's `values`, `dates` (or the maxima's `years`) and
+   lines. Hydrogram zlewni's report export saves the `markdown` of `report generate`.
+5. **„Wszystkie polecenia” offers what the server takes.** A generic form offers no option with a `path_role`,
+   in a command with such options no column of a file outside a group it offers, and no `force` or `check` of
+   written files (a series or JSON field still reads a file in the browser); `soil hsg` and `soil hsg-stats`
+   (`rest: null`) and the group `view` leave the section.
+6. **A channel's newer run supersedes in the browser.** A newer run of the same channel aborts the older run's
+   request, which ends with the `cancelled` envelope and the notice `superseded`.
+7. **The page's own routes** (the plan's G1) are `GET api/terms`, `POST api/feedback`, `POST api/stats/{event}`,
+   `api/admin/feedback[/{id}]`, `api/admin/stats`, `api/admin/status`, `regulamin.html`, `admin/` and
+   `schemas/<file>`, the package's JSON Schemas served as files of the page; their errors are problem documents
+   too. A public GUI's `analyses_run` counts the computations answered `ok` but those of the groups `commands` and
+   `view`.
+
+The deviation „AGI section 6” of `CLAUDE.md` narrows to the page's own routes, which serve that page only; the
+browser tests answer `precip pmaxtp` at `GET api/v1/precip/pmaxtp` and fail on any request to a removed route.

@@ -370,19 +370,22 @@ group `nogat.gui`.
   the data; a network handed over by Hydrograf opens laid out, with the origin of each node; the
   network document keeps the positions and descriptions; `route network`), Statystyka
   przepływów, Kalkulatory and Wszystkie polecenia (a form generated from the catalog for every
-  command but `gui serve`, `config show`, `commands guide` and `commands batch`)
-- Every value comes from the catalog (`run_command` in warm worker processes); the browser formats,
-  sums series for display, draws, and checks the structure of a network while it is edited with
-  the library's rules and reasons (Hydrolog confirms every complete network), and computes nothing
-  else
+  command but `gui serve`, `config show`, `commands guide`, `commands batch`, `view attribution`,
+  `soil hsg` and `soil hsg-stats`)
+- Every value comes from the catalog through `hydrolog server`, whose routes `api/v1/<group>/<verb>`
+  the page calls (`run_command` in warm worker processes; ADR-0075); the browser reads a person's
+  files, formats, sums series for display, draws, and checks the structure of a network while it
+  is edited with the library's rules and reasons (Hydrolog confirms every complete network), and
+  computes nothing else
 - Exports: CSV, JSON, the Markdown report (`report generate`), a print view (PDF from the browser),
-  PNG and the CLI line (`format_command`); the hand-off with Hydrograf as `nogat-handoff/1`
+  PNG and the CLI line (written in the browser); the hand-off with Hydrograf as `nogat-handoff/1`
   carrying `hydrolog-network/1`
-- A private server API relative to the page, generic over any `commands-1` catalog; it is not a
-  REST interface of Hydrolog (no `/api/v1`, OpenAPI or stability promise)
-- One work directory per open page with limits (named by the header `X-Hydrolog-Session`, no
-  cookie; deleted when the page is closed or reloaded, at the latest after an hour idle); no
-  arbitrary paths, no sign-in to the page: beyond loopback the server is shared behind an authenticating
+- `hydrolog gui serve` is `hydrolog server` with the page (ADR-0075); beside `/api/v1` the page
+  has a few routes of its own (`api/terms`, `api/feedback`, `api/stats/{event}`, `api/admin/...`,
+  `regulamin.html`, `schemas/`), which serve it only and have no stability promise
+- No session, no cookie and no upload: the page reads a person's files in the browser and sends
+  their data inline, and the server keeps nothing of theirs; no sign-in to the page: beyond
+  loopback the server is shared behind an authenticating
   proxy, or opened to everyone as a public GUI (`[nogat.operator]` in `nogat.toml`, ADR-0034:
   the regulamin at `regulamin.html`, a request limit per client address, daily totals in
   `<data_dir>/hydrolog/stats.jsonl`)
