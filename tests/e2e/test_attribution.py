@@ -237,7 +237,7 @@ def test_hydrogram_with_pmaxtp_shows_and_carries_pmaxtps_lines(
     assert {row[4] for row in rows[4:]} == {""}
 
     # PNG: the chart with the lines drawn below, so taller than the chart alone
-    svg = page.locator(f"{HG} .view-center .chart.wide svg").first
+    svg = page.locator(f'{HG} .view-center [data-chart="main"] svg').first
     drawn = svg.evaluate("(svg) => Math.round(svg.getBoundingClientRect().height)")
     _, image = download(
         page, page.locator(f"{right} .export-row button", has_text="PNG")

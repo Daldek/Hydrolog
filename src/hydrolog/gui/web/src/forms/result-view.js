@@ -360,12 +360,14 @@ const LINE_CLASSES = ["s1", "s2", "s3", "s4", "s5", "s6"];
 const ESTIMATES = ["quantiles", "annual_median_values"];
 
 /**
- * A group of series as a Chart spec (charts/chart.js): lines against the time axis (in
- * minutes when short, else in hours), the months (one step each, named, in the group's
- * order: November first in a hydrological year), another axis of the group or the step;
- * the two ends of an interval (intervalArrays) a band filled between them under the
+ * A group of series as a Chart spec (charts/chart.js, the kit's spec): lines against the time
+ * axis (in minutes when short, else in hours), the months (one step each, named, in the
+ * group's order: November first in a hydrological year), another axis of the group or the
+ * step; the two ends of an interval (intervalArrays) a band filled between them under the
  * lines, in the colour of their estimate (ESTIMATES of the same object), else of the line
- * before them.
+ * before them. A chart of time, values or steps shows a range of its x (the kit's zoom, and
+ * drawn at its container's width on a phone); a chart of the months never zooms (Nogat
+ * DEV-15.16: a range of a year's months means nothing).
  *
  * @param {object} group a group of analyzeResult's `series`
  * @param {{size?: string}} [how] the chart's size ("wide", the default, or "small")
@@ -388,7 +390,7 @@ export function seriesChartSpec(group, how = {}) {
       scale: "linear",
       min: 0.5,
       max: group.length + 0.5,
-      labels: months.map((month, index) => ({ value: index + 1, label: texts.months[month - 1] })),
+      tickList: months.map((month, index) => ({ value: index + 1, label: texts.months[month - 1] })),
     };
   }
   const lines = group.ys.filter((array) => !array.interval).slice(0, LINE_CLASSES.length);
@@ -418,6 +420,7 @@ export function seriesChartSpec(group, how = {}) {
     series,
     legend: group.ys.length > 1,
     readout: months ? { x: (at) => texts.monthNames[months[Math.round(at) - 1] - 1] } : true,
+    zoom: !months,
     size: how.size || "wide",
     title: group.ys.map(name).join(", "),
   };

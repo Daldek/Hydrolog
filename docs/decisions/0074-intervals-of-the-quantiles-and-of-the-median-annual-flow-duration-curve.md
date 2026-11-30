@@ -4,6 +4,8 @@
 - Date: 2026-11-25
 - Amends: [ADR-0048](0048-anderson-darling-critical-values-by-a-parametric-bootstrap.md) (its refits also give the
   interval of the quantiles of an L-moments fit)
+- Amended by [ADR-0076](0076-the-charts-are-nogats-kit-chart-module.md) (2026-11-30): decision 8's `band` series is
+  drawn by Nogat's kit chart module itself
 - Builds on: Nogat plan `2026-11-24-interval-estimation`, step H1 (approved by the author on 2026-11-24: „Przedziały
   ufności: 1. liczymy oba; 2, 3, 4, 5, 6 – ok.”), Nogat ECO-091 (intervals beside point estimates, computed by Hydrolog,
   shown by Obserwator), CMP-2.3 and CMP-6.11 of Nogat's computation standard, ECO-090 (one chart module in the kit),

@@ -81,9 +81,9 @@ RIGHT = f"{SECTION} .view-panel.right"
 BADGE = ".topbar .badge.status"
 CALC = f"{SECTION} .panel-foot [data-calc]"
 HOMOGENEITY = f'{RIGHT} [data-part="homogeneity"]'
-PROBABILITY = f"{SECTION} .view-center .st-chart svg.chart-svg"
-DENSITY = f'{SECTION} .view-center [data-chart="density"] svg.chart-svg'
-DISTRIBUTION = f'{SECTION} .view-center [data-chart="distribution"] svg.chart-svg'
+PROBABILITY = f"{SECTION} .view-center .st-chart svg.nogat-chart-svg"
+DENSITY = f'{SECTION} .view-center [data-chart="density"] svg.nogat-chart-svg'
+DISTRIBUTION = f'{SECTION} .view-center [data-chart="distribution"] svg.nogat-chart-svg'
 CHARTS = [PROBABILITY, DENSITY, DISTRIBUTION]
 STORED = "() => JSON.parse(localStorage.getItem('hydrolog-gui/statystyka/1'))"
 DEFAULT_PERIODS = [2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 500.0, 1000.0]
@@ -423,7 +423,7 @@ def test_one_run_fits_every_combination_and_the_filters_only_show_them(
     asked = len(runs)
     right = page.locator(RIGHT)
     subtitle = page.locator(f"{SECTION} .st-chart .card-sub")
-    legend = page.locator(f"{SECTION} .st-chart .chart-legend")
+    legend = page.locator(f"{SECTION} .st-chart .nogat-chart-legend")
 
     # At first every distribution by L-moments: four solid curves a chart, a key of the
     # colours and one of the line styles
@@ -791,7 +791,7 @@ def test_the_active_combinations_interval_is_a_band_and_brackets_its_tiles(
     page.keyboard.press("End")
     for _ in range(6):  # the dense grid's 0,1 % back to 1 %
         page.keyboard.press("ArrowLeft")
-    live = page.locator(f"{SECTION} .st-chart .chart-sr")
+    live = page.locator(f"{SECTION} .st-chart .nogat-chart-sr")
     expect(live).to_contain_text("T = 100 lat")
     expect(live).to_contain_text(
         f"przedział ufności 95{NBSP}%: {bracket(best, 100.0)[1:-1]}{NBSP}m³/s"

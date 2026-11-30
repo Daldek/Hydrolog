@@ -89,7 +89,7 @@ export const DISTRIBUTION_CLASS = Object.freeze({ gev: "s1", log_normal: "s2", p
 export const FIT_METHODS = Object.freeze(["l_moments", "mle", "moments", "least_squares"]);
 
 /**
- * The line-style classes of the fit methods (css/charts.css): L-moments solid, maximum
+ * The line-style classes of the fit methods (the kit's nogat-chart.css and css/charts.css): L-moments solid, maximum
  * likelihood dashed, moments dotted, least squares dash-dot; the colour is the
  * distribution's.
  */

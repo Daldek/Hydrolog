@@ -342,8 +342,8 @@ def test_the_example_is_drawn_first_and_computes_the_librarys_values(tab: Tab) -
     # A row chooses its node: its chart (inflow and outflow) and numbers in Wyniki
     page.locator('.node-table tr[data-node-row="R_J1"] button').click()
     result = page.locator('[data-node-res="R_J1"]')
-    expect(result.locator(".chart-legend")).to_contain_text("Dopływ J1")
-    expect(result.locator(".chart-legend")).to_contain_text("Odpływ R_J1")
+    expect(result.locator(".nogat-chart-legend")).to_contain_text("Dopływ J1")
+    expect(result.locator(".nogat-chart-legend")).to_contain_text("Odpływ R_J1")
     expect(result.locator('[data-param="peak_attenuation_pct"] td').first).to_have_text(
         polish(expected["R_J1"]["peak_attenuation_pct"], 1)
     )
@@ -846,7 +846,7 @@ def test_the_png_leaves_out_the_marks_of_editing(tab: Tab) -> None:
     expect(page.locator(NODE.format("OUT"))).to_have_attribute("aria-pressed", "true")
     copied = page.evaluate(
         """async () => {
-          const { svgText } = await import('./src/charts/png.js');
+          const { svgText } = await import('./nogat/nogat-chart.js');
           const svg = document.querySelector('svg.schem');
           const fill = (selector) => getComputedStyle(svg.querySelector(selector)).fill;
           return {
@@ -873,7 +873,7 @@ def test_the_png_leaves_out_the_marks_of_editing(tab: Tab) -> None:
     assert halos["OUT"] == copied["other"]
     assert set(halos.values()) == {copied["other"]}
     assert style_of(marker)["display"] == "none"
-    assert "exporting" not in copied["classes"]
+    assert "nogat-chart-exporting" not in copied["classes"]
 
 
 def test_a_phone_in_the_dark_theme_shows_the_schematic(new_tab: Any) -> None:

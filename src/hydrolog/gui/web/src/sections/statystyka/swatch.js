@@ -1,7 +1,7 @@
 // The line swatch of „Statystyka przepływów” outside the charts (the filters of Dane, the
 // distributions table): a short line drawn as the curves are, in the colour of its series
-// class and the line style of its fit method's class (css/charts.css, `.sw-stroke`), the
-// swatch of the charts' legends too (charts/draw.js, legend items of kind "stroke").
+// class and the line style of its fit method's class (css/charts.css, `.sw-stroke`), as the
+// kit's chart module draws the swatch of its legends (legend items of kind "stroke").
 
 import { html } from "../../html.js";
 

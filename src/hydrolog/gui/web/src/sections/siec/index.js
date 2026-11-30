@@ -1217,7 +1217,7 @@ export default function Siec({ active, path = [] }) {
               <span class="card-sub">${texts.schematic.sub}</span>
             </div>
             ${canvas()}
-            <div class="chart-legend">
+            <div class="schem-legend">
               ${["subcatchment", "reach", "junction", "reservoir", "outlet"].map(
                 (kind) => html`<span><i class=${`ng t-${kind}`} aria-hidden="true"></i>${texts.kinds[kind].noun}</span>`,
               )}

@@ -7,7 +7,8 @@
 // "tc-kirpich"), the subject a person's text reduced by the kit's nameSlug, none when
 // empty; the JSON is `<content>-result`, the report `hydrolog_report_<subject>.md`.
 // Every file is made in the browser and saved with downloadBlob: CSV and JSON from the
-// result, PNG from the chart shown (charts/png.js), the Markdown report from `report
+// result, PNG from the chart as shown (the kit's `toPng`, nogat-chart.js: the range shown,
+// without the readout), the Markdown report from `report
 // generate` run with the result's options and no `output` (the server writes no file: the
 // report comes back as the result's `markdown`). The command line is the canonical one of
 // the options (api.format, debounced), wrapped at " --" for display and copied as shown;
@@ -19,8 +20,8 @@
 
 import { api, downloadBlob } from "../api.js";
 import { csvWithLines, footerLines } from "../attribution.js";
-import { toPng } from "../charts/png.js";
 import { nameSlug } from "../../nogat/nogat-handoff.js";
+import { toPng } from "../../nogat/nogat-chart.js";
 import { html, useEffect, useState } from "../html.js";
 import { common, t } from "../labels/common.js";
 import { describeError } from "../labels/errors.js";

@@ -1,18 +1,24 @@
-"""The chart module of the GUI (plan D12, slice S2b) in Chromium.
+"""The kit's chart module (Nogat ``design/kit/nogat-chart.js``, DEV-15.16, ADR-0076)
+in the GUI's page, in Chromium.
 
-The pure modules (``scale.js``: numbers, ticks, the log, time and Gumbel
-scales; ``axes.js``: the layout) are tested through
-``page.evaluate(import(…))``, without a Node toolchain (D17). ``draw.js``
-draws a hydrograph with its hyetograph and peak, a unit hydrograph, a
-probability plot, the tc comparison and a legend of keys (line swatches styled
-as the curves, a line of their own) into the GUI's page (its policy, its
-tokens); the readout follows the keys and the pointer and stays within the
-chart, and ``toPng`` gives a PNG twice the drawn size without breaking the
-policy. A band (the kit's series kind ``band``, ``[x, lo, hi]``: an interval,
-ECO-090, ECO-091) fills between its ends under the lines, breaks where an end is
-missing, is keyed in the legend, read as its two ends and drawn into the PNG.
-``Chart`` (Preact) draws them in both themes, and a theme switch recolours them
-without a redraw.
+The scales the GUI's time and probability axes rest on are the module's pure
+functions, called through ``page.evaluate(import("./nogat/nogat-chart.js"))``,
+without a Node toolchain (D17): a short time axis in minutes, a long one in whole
+hours, Gumbel paper. The module draws a hydrograph with its hyetograph and peak, a
+unit hydrograph, a probability plot, a band, the tc comparison and a legend of keys
+into the GUI's page (its policy, its tokens); the readout follows the keys and the
+pointer, over every series, and stays within the chart; ``toPng`` gives a PNG twice
+the drawn size with the providers' lines under it. ``Chart`` (Preact) draws in both
+themes and a theme switch recolours without a redraw.
+
+The views: Hydrogram zlewni's main chart zooms by a drag, Ctrl with the wheel, the
+keys and the bar, the wheel alone scrolling the page, and its PNG is the chart as
+shown with its lines; on a phone it is drawn at the page's width, a finger along it
+reads the values and two fingers zoom it; Sieć's chart of a node zooms; Statystyka's
+density zooms and keeps its range when another combination becomes active, while its
+probability plot, Kalkulatory's comparison and a chart of the months never zoom.
+``Tab`` fails a test on any console error, page error or Content-Security-Policy
+violation.
 """
 
 import math
@@ -21,11 +27,19 @@ import struct
 from collections.abc import Callable
 from itertools import pairwise
 from typing import Any
+from xml.etree import ElementTree
 
 import pytest
-from playwright.sync_api import expect
+from playwright.sync_api import CDPSession, Locator, Page, expect
 
-from tests.e2e.conftest import Tab
+from tests.e2e.conftest import Tab, open_part, seed_hydrogram
+from tests.e2e.test_hydrogram import MOCKUP, shows
+from tests.e2e.test_kalkulatory import compute as compute_comparison
+from tests.e2e.test_kalkulatory import open_section as open_kalkulatory
+from tests.e2e.test_siec import compute as compute_network
+from tests.e2e.test_siec import open_section as open_siec
+from tests.e2e.test_statystyka import compute as compute_statistics
+from tests.e2e.test_statystyka import open_section as open_statystyka
 
 NBSP = "\u00a0"
 # Hosts of the charts over the shell, at fixed places (set through the CSSOM).
@@ -41,9 +55,11 @@ HOSTS = """
   }
 }
 """
-# Nogat's tokens of both themes (tokens.css, Nogat 7786271): --info, --surface.
+# Nogat's tokens of both themes (tokens.css): --info, --surface.
 INFO = {"light": "rgb(29, 78, 216)", "dark": "rgb(88, 166, 255)"}
 SURFACE = {"light": "rgb(255, 255, 255)", "dark": "rgb(22, 27, 34)"}
+KIT = "./nogat/nogat-chart.js"
+"""The kit's chart module, relative to the page."""
 
 # Kamiennik-like data: 10 min steps, rain over 12 h, a flood wave over 24 h.
 HYDROGRAPH = """
@@ -154,71 +170,36 @@ def page(tab: Tab) -> Any:
     return open_page(tab)
 
 
-def scale_js(page: Any, body: str) -> Any:
-    """Evaluate ``body`` (an expression of ``s``, the module ``scale.js``)."""
+def kit_js(page: Any, body: str) -> Any:
+    """Evaluate ``body`` (an expression of ``k``, the kit's chart module)."""
     return page.evaluate(
-        f"async () => {{ const s = await import('./src/charts/scale.js'); "
-        f"return {body}; }}"
+        f"async () => {{ const k = await import('{KIT}'); return {body}; }}"
     )
 
 
 def draw(page: Any, data: str, host: str = "host") -> None:
-    """Draw ``spec`` (defined by the script ``data``) into ``#<host>``."""
+    """Draw ``spec`` (defined by the script ``data``) into ``#<host>`` with the kit."""
     page.evaluate(
-        "async () => { const {drawChart} = await import('./src/charts/draw.js');"
+        f"async () => {{ const {{drawChart}} = await import('{KIT}');"
         f"{data} window.__chart = drawChart("
         f"document.getElementById('{host}'), spec); }}"
     )
 
 
-# --- pure functions ----------------------------------------------------------
-
-
-def test_polish_numbers(page: Any) -> None:
-    got = scale_js(
-        page,
-        "[s.formatNumber(1046213.2), s.formatNumber(1000), s.formatNumber(0.25, 2),"
-        " s.formatNumber(-3), s.formatNumber(-0.001, 1), s.formatNumber(60.2148, 2),"
-        " s.formatTime(380), s.formatTime(5)]",
+def plot_frame(page: Any, host: str = "host") -> dict[str, float]:
+    """The plot's frame in the viewBox: the ends of the x axis's line, the top and
+    bottom of the dashed lines at the x ticks (across the panel above too)."""
+    found: dict[str, float] = page.evaluate(
+        """(id) => {
+          const at = (line, name) => Number(line.getAttribute(name));
+          const across = document.querySelector(`#${id} line.axis`);
+          const up = document.querySelector(`#${id} .grid.v line`);
+          return {left: at(across, "x1"), right: at(across, "x2"),
+                  top: at(up, "y1"), bottom: at(up, "y2")};
+        }""",
+        host,
     )
-    assert got == [
-        f"1{NBSP}046{NBSP}213",
-        "1000",
-        "0,25",
-        "\u22123",
-        "0,0",
-        "60,21",
-        "6:20",
-        "0:05",
-    ]
-
-
-def test_nice_steps_and_domains(page: Any) -> None:
-    got = scale_js(
-        page,
-        "[s.niceStep(65, 7), s.niceStep(3.3, 4), s.niceStep(0.9, 4),"
-        " s.niceDomain([0, 60.2148], {count: 7}),"
-        " s.niceDomain([2.4, 3.1], {zero: false, pad: 0}),"
-        " s.niceDomain([0, 1.2], {count: 6}).ticks.map((t) => t.label),"
-        " s.niceDomain([0, 0])]",
-    )
-    step65, step33, step09, flood, narrow, labels, empty = got
-    assert (step65, step33, step09) == (10, 1, 0.25)
-    assert (flood["min"], flood["max"], flood["step"]) == (0, 70, 10)
-    assert [tick["label"] for tick in flood["ticks"]] == [
-        "0",
-        "10",
-        "20",
-        "30",
-        "40",
-        "50",
-        "60",
-        "70",
-    ]
-    assert (narrow["min"], narrow["max"], narrow["step"]) == (2.4, 3.2, 0.2)
-    # one number of decimals per axis, so the labels align
-    assert labels == ["0,00", "0,25", "0,50", "0,75", "1,00", "1,25", "1,50"]
-    assert (empty["min"], empty["max"]) == (0, 1.2)  # all zero: 0 to 1 with headroom
+    return found
 
 
 def tick_labels(axis: dict[str, Any]) -> list[str]:
@@ -226,22 +207,28 @@ def tick_labels(axis: dict[str, Any]) -> list[str]:
     return [tick["label"] for tick in axis["ticks"]]
 
 
-def test_log_and_time_ticks(page: Any) -> None:
-    decades, close, day, short, hour, small, edge, hours, rain, domain = scale_js(
+def ticks(svg: Locator, anchor: str) -> list[str]:
+    """The labels of a chart's x ticks (anchor "middle") or of its y ticks ("end")."""
+    return [
+        str(label)
+        for label in svg.locator(
+            f'text.tick[text-anchor="{anchor}"]'
+        ).all_text_contents()
+    ]
+
+
+# --- the scales of the GUI's axes -----------------------------------------------------
+
+
+def test_a_short_time_axis_is_in_minutes_and_a_long_one_in_whole_hours(
+    page: Any,
+) -> None:
+    day, short, hour, small, edge, hours, rain, domain = kit_js(
         page,
-        "[s.logTicks(1, 1000).map((t) => t.label),"
-        " s.logTicks(0.1, 10).map((t) => t.label),"
-        " s.timeTicks(0, 1440),"
-        " s.timeTicks(0, 90, 8),"
-        " s.timeTicks(0, 60),"
-        " s.timeTicks(0, 60, 8),"
-        " s.timeTicks(0, 210, 8),"
-        " s.timeTicks(0, 240, 8),"
-        " s.timeDomain([0, 15], {count: 8}),"
-        " s.timeDomain([0, 10, 1430])]",
+        "[k.timeTicks(0, 1440), k.timeTicks(0, 90, 8), k.timeTicks(0, 60),"
+        " k.timeTicks(0, 60, 8), k.timeTicks(0, 210, 8), k.timeTicks(0, 240, 8),"
+        " k.timeDomain([0, 15], {count: 8}), k.timeDomain([0, 10, 1430])]",
     )
-    assert decades == ["1", "10", "100", "1000"]
-    assert close == ["0,1", "0,2", "0,5", "1", "2", "5", "10"]
     # A long axis in whole hours
     assert (day["step"], day["unit"]) == (120, "h")
     assert tick_labels(day) == [str(h) for h in range(0, 25, 2)]
@@ -266,11 +253,11 @@ def test_log_and_time_ticks(page: Any) -> None:
 def test_a_time_label_reads_its_tick_in_the_axis_unit(page: Any) -> None:
     # Every span from 1 min to 3 days on both sizes of chart: a whole number of the
     # unit (minutes under an hour's step, hours from it on), never a fraction of an hour
-    wrong = scale_js(
+    wrong = kit_js(
         page,
         "(() => { const wrong = [];"
         " for (const count of [8, 13]) for (let span = 1; span <= 4320; span += 1) {"
-        "  const {step, unit, ticks} = s.timeTicks(0, span, count);"
+        "  const {step, unit, ticks} = k.timeTicks(0, span, count);"
         "  const minutes = unit === 'h' ? 60 : 1;"
         "  const read = (t) => /^\\d+$/.test(t.label)"
         "   && Number(t.label) * minutes === t.value;"
@@ -281,39 +268,14 @@ def test_a_time_label_reads_its_tick_in_the_axis_unit(page: Any) -> None:
     assert wrong == []
 
 
-def test_a_series_of_years_keeps_its_ticks_and_its_peak(page: Any) -> None:
-    # 150 001 steps of 10 min (a Nash unit hydrograph with n = 200, K = 1500 min)
-    got = page.evaluate(
-        "async () => { const s = await import('./src/charts/scale.js');"
-        " const {thinPoints} = await import('./src/charts/series.js');"
-        " const values = Array.from({length: 150001}, (_, i) => i === 29851 ? 5"
-        "  : i === 70000 ? NaN : Math.exp(-(((i - 29851) / 3000) ** 2)));"
-        " const points = values.map((y, i) => ({x: i * 10, y}));"
-        " const kept = thinPoints(points, (x) => x / 2000, 680);"
-        " return {extent: s.extent(values), ticks: s.timeTicks(0, 1500010),"
-        "  kept: kept.length, peak: kept.some((p) => p.y === 5),"
-        "  gap: kept.some((p) => Number.isNaN(p.y)),"
-        "  ends: [kept[0].x, kept.at(-1).x],"
-        "  ordered: kept.every((p, i) => i === 0 || p.x > kept[i - 1].x),"
-        "  short: thinPoints(points.slice(0, 100), (x) => x, 680).length}; }"
-    )
-    assert got["extent"] == [0, 5]  # no spread into Math.max: no stack overflow
-    ticks = got["ticks"]
-    assert ticks["step"] % 10080 == 0 and len(ticks["ticks"]) <= 13
-    assert 680 < got["kept"] <= 4 * 680  # the columns' extremes, not every step
-    assert got["peak"] and got["gap"] and got["ordered"]
-    assert got["ends"] == [0, 1500000]
-    assert got["short"] == 100  # a short series is drawn whole
-
-
 def test_the_gumbel_axis_is_linear_in_the_reduced_variate(page: Any) -> None:
-    got = scale_js(
+    got = kit_js(
         page,
-        "(() => { const g = s.gumbelScale([99.3, 0.09], [64, 744]);"
-        " return {u1: s.reducedVariate(1), back: s.exceedanceFromVariate("
-        "s.reducedVariate(0.5)), at: [90, 1, 0.1].map(g), inv: g.invert(g(2)),"
-        " ticks: s.gumbelTicks(g), pos: s.gumbelTicks(g).map((t) => g(t.value)),"
-        " domain: s.gumbelDomain([50, 1])}; })()",
+        "(() => { const g = k.gumbelScale([99.3, 0.09], [64, 744]);"
+        " return {u1: k.reducedVariate(1), back: k.exceedanceFromVariate("
+        "k.reducedVariate(0.5)), at: [90, 1, 0.1].map(g), inv: g.invert(g(2)),"
+        " ticks: k.gumbelTicks(g), pos: k.gumbelTicks(g).map((t) => g(t.value)),"
+        " domain: k.gumbelDomain([50, 1])}; })()",
     )
     assert got["u1"] == pytest.approx(4.60015, abs=1e-5)
     assert got["back"] == pytest.approx(0.5)
@@ -321,13 +283,13 @@ def test_the_gumbel_axis_is_linear_in_the_reduced_variate(page: Any) -> None:
     # The mockup's probability paper: 90 % at 124.6, 1 % at 554.2, 0.1 % at 736.7.
     x90, x1, x01 = got["at"]
     assert (x1 - x90) / (x01 - x90) == pytest.approx(429.6 / 612.1, abs=2e-3)
-    ticks = {tick["label"]: tick["sub"] for tick in got["ticks"]}
-    assert ticks["50"] == "2"
-    assert ticks["1"] == "100"
-    assert ticks["0,1"] == "1000"
-    assert ticks["90"] == "1,11"
-    assert "95" not in ticks  # too near 90 on this axis
-    assert "99" not in ticks  # beside the row labels "p [%]" and "T [lata]"
+    labels = {tick["label"]: tick["sub"] for tick in got["ticks"]}
+    assert labels["50"] == "2"
+    assert labels["1"] == "100"
+    assert labels["0,1"] == "1000"
+    assert labels["90"] == "1,11"
+    assert "95" not in labels  # too near 90 on this axis
+    assert "99" not in labels  # beside the row labels "p [%]" and "T [lata]"
     positions = got["pos"]
     assert positions == sorted(positions)
     assert min(b - a for a, b in pairwise(positions)) >= 30
@@ -336,69 +298,48 @@ def test_the_gumbel_axis_is_linear_in_the_reduced_variate(page: Any) -> None:
     assert right < 1
 
 
-def test_the_hyetograph_panel_hangs_above_the_hydrograph(page: Any) -> None:
-    got = page.evaluate(
-        "async () => { const {chartLayout} = await import('./src/charts/axes.js');"
-        f"{HYDROGRAPH} const l = chartLayout(spec);"
-        " return {upper: l.upper, main: l.main, zero2: l.y2.scale(0),"
-        " zero: l.y.scale(0), x0: l.x.scale(0), x1: l.x.scale(1440),"
-        " plot: l.plot, ymax: l.y.max, y2max: l.y2.max}; }"
-    )
-    assert got["upper"]["bottom"] < got["main"]["top"]
-    assert got["zero2"] == pytest.approx(got["upper"]["top"])
-    assert got["zero"] == pytest.approx(got["main"]["bottom"])
-    assert got["x0"] == got["plot"]["left"]
-    assert got["x1"] == got["plot"]["right"]
-    assert got["ymax"] == 70
-    assert got["y2max"] >= 3.3
-
-
-# --- drawing -----------------------------------------------------------------
+# --- drawing --------------------------------------------------------------------------
 
 
 def test_a_hydrograph_with_its_hyetograph_and_peak(page: Any) -> None:
     draw(page, HYDROGRAPH)
-    svg = page.locator("#host svg.chart-svg")
+    host = page.locator("#host")
+    svg = host.locator("svg.nogat-chart-svg")
     assert svg.get_attribute("viewBox") == "0 0 760 432"
     assert svg.get_attribute("aria-label") == "Hietogram i hydrogram"
-    assert page.locator("#host").get_attribute("class") == "chart wide"
-    top = page.evaluate("window.__chart.svg.querySelector('.axis:nth-of-type(2)')")
-    assert top is not None
-    bars = page.locator("#host .bars.bar-p rect")
+    expect(host).to_have_class(re.compile(r"\bnogat-chart-wide\b"))
+    bars = host.locator(".bars.bar-p rect")
     assert bars.count() == 72
-    hanging = {bars.nth(i).get_attribute("y") for i in range(72)}
-    assert hanging == {"26"}  # every bar hangs from the top of the upper panel
-    assert page.locator("#host .bars.bar-pe rect").count() == 52
-    assert page.locator("#host path.q-area.s1").get_attribute("d").endswith("Z")
-    line = page.locator("#host path.ser.s1").get_attribute("d")
-    assert line.startswith("M56,394L")
-    dot = page.locator("#host .peak-dot")
+    frame = plot_frame(page)
+    hanging = {float(bars.nth(i).get_attribute("y") or "nan") for i in range(72)}
+    assert hanging == {frame["top"]}  # every bar hangs from the top of the upper panel
+    assert host.locator(".bars.bar-pe rect").count() == 52
+    assert (host.locator("path.q-area.s1").get_attribute("d") or "").endswith("Z")
     peak = page.evaluate(
         "(() => { const c = document.querySelector('#host .peak-dot');"
-        " return [Number(c.getAttribute('cx')), Number(c.getAttribute('cy'))]; })()"
+        " return Number(c.getAttribute('cx')); })()"
     )
-    assert dot.count() == 1
-    assert peak[0] == pytest.approx(56 + 688 * 380 / 1440, abs=0.1)
-    label = page.locator("#host .peak-label")
-    assert label.text_content() == "Qmax 60,2 m³/s · 6:20 h"
+    assert host.locator(".peak-dot").count() == 1
+    width = frame["right"] - frame["left"]
+    assert peak == pytest.approx(frame["left"] + width * 380 / 1440, abs=0.1)
+    assert host.locator(".peak-label").text_content() == "Qmax 60,2 m³/s · 6:20 h"
     box = page.evaluate(
         "(() => { const b = document.querySelector('#host .peak-box').getBBox();"
         " const t = document.querySelector('#host .peak-label').getBBox();"
         " return [b.x, b.width, t.x, t.width]; })()"
     )
     assert box[0] < box[2] and box[2] + box[3] < box[0] + box[1]
-    ticks = page.locator("#host text.tick[text-anchor=middle]").all_text_contents()
-    assert ticks == [str(h) for h in range(0, 25, 2)]
-    assert "czas [h]" in page.locator("#host text.axis-label").all_text_contents()
-    assert page.locator("#host .mark.vline .note").text_content() == "Pe > 0 od 3:20"
-    legend = page.locator("#host .chart-legend > span")
+    assert ticks(svg, "middle") == [str(h) for h in range(0, 25, 2)]
+    assert "czas [h]" in host.locator("text.axis-label").all_text_contents()
+    assert host.locator(".mark.vline .note").text_content() == "Pe > 0 od 3:20"
+    legend = host.locator(".nogat-chart-legend > span")
     assert legend.all_text_contents() == [
         "Opad całkowity P",
         "Opad efektywny Pe",
         "Przepływ Q",
     ]
-    assert page.locator("#host .chart-legend i.sw.bar-p").count() == 1
-    assert page.locator("#host .chart-legend i.sw-line.s1").count() == 1
+    assert host.locator(".nogat-chart-legend i.sw.bar-p").count() == 1
+    assert host.locator(".nogat-chart-legend i.sw-line.s1").count() == 1
 
 
 def test_a_small_unit_hydrograph(page: Any) -> None:
@@ -411,16 +352,17 @@ def test_a_small_unit_hydrograph(page: Any) -> None:
       readout: true};
     """
     draw(page, uh)
-    assert page.locator("#host svg").get_attribute("viewBox") == "0 0 360 178"
-    assert page.locator("#host").get_attribute("class") == "chart"
-    assert page.locator("#host .peak-tag").text_content() == "qp 1,20 · tp 1:30"
-    assert page.locator("#host .peak-box").count() == 0
-    labels = page.locator("#host text.tick[text-anchor=end]").all_text_contents()
+    host = page.locator("#host")
+    svg = host.locator("svg")
+    assert svg.get_attribute("viewBox") == "0 0 360 178"
+    expect(host).not_to_have_class(re.compile(r"\bnogat-chart-wide\b"))
+    assert host.locator(".peak-tag").text_content() == "qp 1,20 · tp 1:30"
+    assert host.locator(".peak-box").count() == 0
+    labels = ticks(svg, "end")
     assert labels[0] == "0,0" and "1,5" in labels
-    assert page.locator("#host .chart-legend").count() == 0
-    ticks = page.locator("#host text.tick[text-anchor=middle]").all_text_contents()
-    assert ticks == ["0", "1", "2", "3", "4", "5"]
-    assert "czas [h]" in page.locator("#host text.axis-label").all_text_contents()
+    assert host.locator(".nogat-chart-legend").count() == 0
+    assert ticks(svg, "middle") == ["0", "1", "2", "3", "4", "5"]
+    assert "czas [h]" in host.locator("text.axis-label").all_text_contents()
 
 
 def test_a_short_time_axis_is_labelled_in_minutes(page: Any) -> None:
@@ -431,21 +373,38 @@ def test_a_short_time_axis_is_labelled_in_minutes(page: Any) -> None:
       y: {label: "suma [mm]"}, series: [{id: "p", kind: "line", data: p}]};
     """
     draw(page, rain)
-    ticks = page.locator("#host text.tick[text-anchor=middle]").all_text_contents()
-    assert ticks == ["0", "10", "20", "30", "40", "50", "60"]
+    svg = page.locator("#host svg")
+    assert ticks(svg, "middle") == ["0", "10", "20", "30", "40", "50", "60"]
     assert "czas [min]" in page.locator("#host text.axis-label").all_text_contents()
 
 
-def test_a_probability_plot_on_gumbel_paper(page: Any) -> None:
+def test_a_probability_plot_on_gumbel_paper_never_zooms(page: Any) -> None:
     draw(page, PROBABILITY)
-    assert page.locator("#host .emp circle").count() == 26
-    assert page.locator("#host path.ser.s1.best").count() == 1
-    subs = page.locator("#host text.tick.sub").all_text_contents()
+    host = page.locator("#host")
+    assert host.locator(".emp > *").count() == 26
+    assert host.locator("path.ser.s1.best").count() == 1
+    subs = host.locator("text.tick.sub").all_text_contents()
     assert "100" in subs and "1000" in subs and "1,11" in subs
-    labels = page.locator("#host text.axis-label").all_text_contents()
+    labels = host.locator("text.axis-label").all_text_contents()
     assert labels[:2] == ["p [%]", "T [lata]"]
-    assert page.locator("#host .peak-line").count() == 2  # guides to both axes
-    assert page.locator("#host .chart-legend i.sw-dot").count() == 1
+    assert host.locator(".peak-line").count() == 2  # guides to both axes
+    assert host.locator(".nogat-chart-legend i.sw-dot").count() == 1
+    # A probability axis keeps its ticks: no bar, a drag and „+” leave it whole (C9)
+    expect(host).not_to_have_class(re.compile(r"nogat-chart-zoomable"))
+    expect(host.locator(".nogat-chart-zoom")).to_be_hidden()
+    before = ticks(host.locator("svg"), "middle")
+    box = host.locator("svg").bounding_box()
+    assert box is not None
+    page.mouse.move(box["x"] + box["width"] * 0.3, box["y"] + box["height"] * 0.5)
+    page.mouse.down()
+    page.mouse.move(
+        box["x"] + box["width"] * 0.6, box["y"] + box["height"] * 0.5, steps=6
+    )
+    page.mouse.up()
+    host.locator("svg").focus()
+    page.keyboard.press("+")
+    assert ticks(host.locator("svg"), "middle") == before
+    assert page.evaluate("window.__chart.zoom.range()") is None
 
 
 def test_a_band_fills_between_its_ends_under_its_line_and_breaks_at_a_gap(
@@ -458,18 +417,19 @@ def test_a_band_fills_between_its_ends_under_its_line_and_breaks_at_a_gap(
     # Two runs where both ends are known: 99–90 % and 10–0,1 %
     assert shape.count("M") == 2 and shape.count("Z") == 2
     drawn = page.evaluate(
-        "() => [...document.querySelectorAll('#host g.framed > path')]"
+        "() => [...document.querySelector('#host path.band').parentElement.children]"
+        ".filter((element) => element.tagName === 'path')"
         ".map((path) => path.getAttribute('class'))"
     )
     assert drawn == ["band s1", "ser s1"]  # under the line
-    key = page.locator("#host .chart-legend span").filter(
+    key = page.locator("#host .nogat-chart-legend span").filter(
         has=page.locator("i.sw.band.s1")
     )
     assert key.text_content() == "przedział ufności 95 %"
 
     def reading(index: int) -> str:
         page.evaluate(f"window.__chart.readout.show({index})")
-        return page.locator("#host .chart-sr").text_content() or ""
+        return page.locator("#host .nogat-chart-sr").text_content() or ""
 
     def ends(low: float, high: float) -> str:
         return f"przedział ufności 95 %: {tenths(low)}–{tenths(high)}{NBSP}m³/s"
@@ -488,33 +448,7 @@ def test_a_band_fills_between_its_ends_under_its_line_and_breaks_at_a_gap(
         assert "GEV: " in text and "przedział ufności" not in text
 
 
-def test_to_png_draws_the_band_and_leaves_its_gap_empty(page: Any) -> None:
-    got = page.evaluate(
-        "async () => { const {drawChart} = await import('./src/charts/draw.js');"
-        " const {chartLayout} = await import('./src/charts/axes.js');"
-        " const {toPng} = await import('./src/charts/png.js');"
-        f"{BAND} const chart = drawChart(document.getElementById('host'), spec);"
-        " const layout = chartLayout(spec);"
-        " const box = chart.svg.getBoundingClientRect();"
-        " const matrix = chart.svg.getScreenCTM();"
-        " const at = (p, y) => { const point = new DOMPoint(layout.x.scale(p),"
-        "  layout.y.scale(y)).matrixTransform(matrix);"
-        "  return [Math.round((point.x - box.left) * 2),"
-        "   Math.round((point.y - box.top) * 2)]; };"
-        " const bitmap = await createImageBitmap(await toPng(chart.svg));"
-        " const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);"
-        " const context = canvas.getContext('2d'); context.drawImage(bitmap, 0, 0);"
-        " const pixel = ([x, y]) => Array.from(context.getImageData(x, y, 1, 1).data);"
-        " return {inside: pixel(at(3, 330)), gap: pixel(at(70, 135))}; }"
-    )
-    # Within the band (3 %, between the curve and the upper end): the theme's --info
-    # (rgb(29, 78, 216)) at 18 % over the surface; within its gap, the surface alone
-    red, green, blue, _ = got["inside"]
-    assert blue > red + 15 and blue > green and red < 245
-    assert got["gap"] == [255, 255, 255, 255]
-
-
-def test_horizontal_bars_on_a_band_axis(page: Any) -> None:
+def test_horizontal_bars_on_a_band_axis_never_zoom(page: Any) -> None:
     tc = """
     const spec = {x: {label: "tc [min]"}, y: {scale: "band"},
       series: [{id: "tc", data: [
@@ -524,17 +458,20 @@ def test_horizontal_bars_on_a_band_axis(page: Any) -> None:
       legend: [{kind: "box", cls: "ok", label: "w zakresie"}]};
     """
     draw(page, tc)
-    bars = page.locator("#host rect.hbar")
+    host = page.locator("#host")
+    bars = host.locator("rect.hbar")
     assert bars.count() == 3
     assert bars.nth(0).get_attribute("class") == "hbar warn used"
-    assert bars.nth(0).get_attribute("x") == "160"
-    names = page.locator("#host .bar-name").all_text_contents()
+    names = host.locator(".bar-name").all_text_contents()
     assert names == ["Kirpich", "NRCS (NEH 630)", "FAA"]
-    assert page.locator("#host .bar-val").nth(1).text_content() == "377,5 min"
-    widths = [float(bars.nth(i).get_attribute("width")) for i in range(3)]
+    assert host.locator(".bar-val").nth(1).text_content() == "377,5 min"
+    widths = [float(bars.nth(i).get_attribute("width") or "nan") for i in range(3)]
     assert widths[1] > widths[0] > widths[2]
-    assert page.locator("#host svg").get_attribute("tabindex") is None
-    assert page.locator("#host .chart-legend i.sw.ok").count() == 1
+    # Named bars: no readout, no zoom (C9)
+    assert host.locator("svg").get_attribute("tabindex") is None
+    expect(host).not_to_have_class(re.compile(r"nogat-chart-zoomable"))
+    expect(host.locator(".nogat-chart-zoom")).to_be_hidden()
+    assert host.locator(".nogat-chart-legend i.sw.ok").count() == 1
 
 
 def test_a_legend_keys_line_styles_on_a_line_of_its_own(page: Any) -> None:
@@ -555,34 +492,34 @@ def test_a_legend_keys_line_styles_on_a_line_of_its_own(page: Any) -> None:
     # A swatch draws its line as the curves are: the method's dashes, else solid
     assert dashes[0] != "none" and dashes[2] == dashes[0] and dashes[1] == "none"
     tops = page.evaluate(
-        "() => [...document.querySelectorAll('#host .chart-legend > span.muted')]"
+        "() => [...document.querySelectorAll('#host .nogat-chart-legend > span.muted')]"
         ".map((span) => span.getBoundingClientRect().top)"
     )
     assert tops[1] > tops[0]  # „Metody:” starts a line of its own
 
 
-# --- readout -----------------------------------------------------------------
+# --- readout --------------------------------------------------------------------------
 
 
 def test_the_readout_follows_the_keys(page: Any) -> None:
     draw(page, HYDROGRAPH)
     svg = page.locator("#host svg")
     assert svg.get_attribute("tabindex") == "0"
-    live = page.locator("#host .chart-sr")
+    live = page.locator("#host .nogat-chart-sr")
     svg.focus()
     page.keyboard.press("Home")
-    assert live.text_content().startswith("t = 0:00 · ")
+    assert (live.text_content() or "").startswith("t = 0:00 · ")
     for _ in range(38):
         page.keyboard.press("ArrowRight")
-    text = live.text_content()
+    text = live.text_content() or ""
     assert text.startswith("t = 6:20 · ")
     assert f"Przepływ Q: 60,21{NBSP}m³/s" in text
     assert "Opad całkowity P: " in text and f"{NBSP}mm" in text
     page.keyboard.press("Shift+ArrowLeft")
-    assert live.text_content().startswith("t = 4:40 · ")
+    assert (live.text_content() or "").startswith("t = 4:40 · ")
     page.keyboard.press("End")
-    assert live.text_content().startswith("t = 24:00 · ")
-    assert "Opad całkowity P" not in live.text_content()  # no rain after 12 h
+    assert (live.text_content() or "").startswith("t = 24:00 · ")
+    assert "Opad całkowity P" not in (live.text_content() or "")  # no rain after 12 h
     readout = page.locator("#host g.readout")
     assert readout.get_attribute("visibility") is None
     assert page.locator("#host .readout-line").count() == 1
@@ -595,13 +532,14 @@ def test_the_readout_follows_the_keys(page: Any) -> None:
 def test_the_readout_follows_the_pointer_and_survives_an_update(page: Any) -> None:
     draw(page, HYDROGRAPH)
     box = page.locator("#host svg").bounding_box()
+    assert box is not None
     scale = box["width"] / 760
-    x = box["x"] + (56 + 688 * 380 / 1440) * scale
-    page.mouse.move(x, box["y"] + 300 * scale)
+    frame = plot_frame(page)
+    at = frame["left"] + (frame["right"] - frame["left"]) * 380 / 1440
+    page.mouse.move(box["x"] + at * scale, box["y"] + 300 * scale)
     head = page.locator("#host .readout-head")
     assert head.text_content() == "t = 6:20"
-    dots = page.locator("#host .readout-dot.s1")
-    assert dots.count() == 1
+    assert page.locator("#host .readout-dot.s1").count() == 1
     page.mouse.move(box["x"] + 5, box["y"] + 5)
     assert page.locator("#host g.readout").get_attribute("visibility") == "hidden"
     page.locator("#host svg").focus()
@@ -610,9 +548,9 @@ def test_the_readout_follows_the_pointer_and_survives_an_update(page: Any) -> No
         f"() => {{ {HYDROGRAPH} spec.series[2].data = spec.series[2].data.map("
         "([t, v]) => [t, v * 2]); window.__chart.update(spec); }"
     )
-    text = page.locator("#host .chart-sr").text_content()
+    text = page.locator("#host .nogat-chart-sr").text_content() or ""
     assert text.startswith("t = 24:00")
-    labels = page.locator("#host text.tick[text-anchor=end]").all_text_contents()
+    labels = ticks(page.locator("#host svg"), "end")
     assert "140" in labels and "70" not in labels
 
 
@@ -622,7 +560,7 @@ def test_a_probability_readout_names_the_return_period(page: Any) -> None:
     page.keyboard.press("Home")
     for _ in range(9):
         page.keyboard.press("ArrowRight")
-    text = page.locator("#host .chart-sr").text_content()
+    text = page.locator("#host .nogat-chart-sr").text_content() or ""
     assert text.startswith("p = 1,0 % · T = 100 lat · GEV: ")
 
 
@@ -667,7 +605,7 @@ def test_the_readout_steps_over_the_x_values_of_every_series(page: Any) -> None:
     reads (Nogat kit 1.4.0, ECO-099): the sum after A's last point is read."""
     draw(page, JUNCTION)
     svg = page.locator("#host svg")
-    live = page.locator("#host .chart-sr")
+    live = page.locator("#host .nogat-chart-sr")
     svg.focus()
     page.keyboard.press("Home")
     text = live.text_content() or ""
@@ -683,11 +621,9 @@ def test_the_readout_steps_over_the_x_values_of_every_series(page: Any) -> None:
     assert (live.text_content() or "").startswith("t = 2:20 · ")
     # The pointer at the plot's right edge reads the last hour too
     page.keyboard.press("Escape")
-    frame = page.locator("#host clipPath rect")
-    right = float(frame.get_attribute("x") or "nan") + float(
-        frame.get_attribute("width") or "nan"
-    )
+    right = plot_frame(page)["right"]
     box = svg.bounding_box()
+    assert box is not None
     scale = box["width"] / 360
     page.mouse.move(box["x"] + (right - 6) * scale, box["y"] + 80 * scale)
     assert page.locator("#host .readout-head").text_content() == "t = 4:00"
@@ -702,12 +638,7 @@ def test_the_readout_box_takes_its_side_by_its_measured_width(page: Any) -> None
                 data: Array.from({length: 61}, (_, i) => [i, 20 + i / 10])}]};
     """
     draw(page, wide)
-    frame = page.locator("#host clipPath rect")
-    right = (
-        float(frame.get_attribute("x") or "nan")
-        + float(frame.get_attribute("width") or "nan")
-        - 4
-    )
+    right = plot_frame(page)["right"]
     page.locator("#host svg").focus()
     page.keyboard.press("Home")
     past = []
@@ -723,34 +654,45 @@ def test_the_readout_box_takes_its_side_by_its_measured_width(page: Any) -> None
     assert past == []
 
 
-# --- PNG ---------------------------------------------------------------------
+# --- PNG ------------------------------------------------------------------------------
 
 
-def test_to_png_is_twice_the_drawn_size(page: Any) -> None:
+def png_size(data: bytes) -> tuple[int, int]:
+    """The width and height of a PNG from its header."""
+    assert data[:8] == b"\x89PNG\r\n\x1a\n"
+    width, height = struct.unpack(">II", data[16:24])
+    return width, height
+
+
+def test_to_png_is_twice_the_drawn_size_with_the_lines_under_it(page: Any) -> None:
     draw(page, HYDROGRAPH)
     got = page.evaluate(
-        "async () => { const {toPng} = await import('./src/charts/png.js');"
+        f"async () => {{ const {{toPng}} = await import('{KIT}');"
         " const svg = window.__chart.svg; const r = svg.getBoundingClientRect();"
-        " const blob = await toPng(svg);"
-        " const bytes = Array.from(new Uint8Array(await blob.arrayBuffer()));"
-        " return {type: blob.type, w: Math.round(r.width), h: Math.round(r.height),"
-        " bytes: bytes.slice(0, 24), size: bytes.length}; }"
+        " const bytes = async (blob) =>"
+        "  Array.from(new Uint8Array(await blob.arrayBuffer()));"
+        " const bare = await toPng(svg);"
+        " const lined = await toPng(svg, {footer: ['Źródło danych: IMGW-PIB',"
+        "  'Dane IMGW-PIB zostały przetworzone']});"
+        " return {type: bare.type, w: Math.round(r.width), h: Math.round(r.height),"
+        "  bare: (await bytes(bare)).slice(0, 24),"
+        "  lined: (await bytes(lined)).slice(0, 24), size: bare.size}; }"
     )
-    head = bytes(got["bytes"])
     assert got["type"] == "image/png"
-    assert head[:8] == b"\x89PNG\r\n\x1a\n"
-    width, height = struct.unpack(">II", head[16:24])
-    assert (width, height) == (2 * got["w"], 2 * got["h"])
+    assert png_size(bytes(got["bare"])) == (2 * got["w"], 2 * got["h"])
     assert got["size"] > 5_000  # drawn, not blank
+    width, height = png_size(bytes(got["lined"]))
+    # The providers' lines under the chart (DEV-20.5): as wide, taller by two rows
+    assert width == 2 * got["w"] and height > 2 * got["h"] + 2 * 2 * 11
 
 
 def test_to_png_inlines_the_styles_and_leaves_the_readout_out(page: Any) -> None:
-    draw(page, HYDROGRAPH)
+    draw(page, BAND)
     page.locator("#host svg").focus()
     page.keyboard.press("Home")
     assert page.locator("#host .readout-box").count() == 1
     got = page.evaluate(
-        "async () => { const {svgText} = await import('./src/charts/png.js');"
+        f"async () => {{ const {{svgText}} = await import('{KIT}');"
         " const {text, width} = svgText(window.__chart.svg);"
         " return {text, width}; }"
     )
@@ -760,9 +702,18 @@ def test_to_png_inlines_the_styles_and_leaves_the_readout_out(page: Any) -> None
     assert f'width="{got["width"]}"' in text
     assert "stroke-dasharray" in text and "tabindex" not in text
     assert "readout" not in text
+    # The band keeps its colour in the picture: its fill written into the copy
+    copy = ElementTree.fromstring(text)
+    band = next(
+        element
+        for element in copy.iter("{http://www.w3.org/2000/svg}path")
+        if "band" in (element.get("class") or "")
+    )
+    fill = re.search(r"fill:\s*([^;]+)", band.get("style") or "")
+    assert fill is not None and fill.group(1).strip() not in ("none", "rgb(0, 0, 0)")
 
 
-# --- Chart (Preact) and the themes --------------------------------------------
+# --- Chart (Preact) and the themes ----------------------------------------------------
 
 CHART_RENDER = """
 async () => {
@@ -802,7 +753,7 @@ def render_all(page: Any) -> None:
 
 def colours(page: Any) -> dict[str, str]:
     """Return the computed colours of the drawn charts."""
-    return page.evaluate(
+    found: dict[str, str] = page.evaluate(
         """() => {
           const style = (selector, name) =>
             getComputedStyle(document.querySelector(selector)).getPropertyValue(name);
@@ -813,12 +764,12 @@ def colours(page: Any) -> dict[str, str]:
             rainEff: style("#host .bars.bar-pe rect", "fill"),
             peakBox: style("#host .peak-box", "fill"),
             uh: style("#host2 .ser.s1", "stroke"),
-            points: style("#host3 .emp circle", "fill"),
             gev: style("#host3 .ser.s1", "stroke"),
             tick: style("#host .tick", "fill"),
           };
         }"""
     )
+    return found
 
 
 @pytest.mark.parametrize("theme", ["light", "dark"])
@@ -832,12 +783,11 @@ def test_the_charts_render_in_both_themes(
         "Qmax 60,2 m³/s · 6:20 h"
     )
     assert page.locator("#host2 svg").get_attribute("viewBox") == "0 0 360 178"
-    assert page.locator("#host3 .emp circle").count() == 26
+    assert page.locator("#host3 .emp > *").count() == 26
     got = colours(page)
     assert got["q"] == INFO[theme]
     assert got["uh"] == INFO[theme]
     assert got["gev"] == INFO[theme]
-    assert got["points"] == SURFACE[theme]
     assert got["peakBox"] == SURFACE[theme]
     assert got["rain"] != got["rainEff"]
     assert "none" not in (got["area"], got["rain"], got["tick"])
@@ -857,19 +807,412 @@ def test_a_theme_switch_recolours_without_a_redraw(
     assert page.evaluate("document.querySelector('#host .ser.s1') === window.__q")
     assert (before["q"], after["q"]) == (INFO["light"], INFO["dark"])
     assert before["rain"] != after["rain"]
-    assert after["points"] == SURFACE["dark"]
+    assert after["peakBox"] == SURFACE["dark"]
 
 
-def test_chart_redraws_its_svg_in_place_and_unmounts(page: Any) -> None:
+def test_chart_redraws_its_svg_in_place_keeps_a_range_of_the_same_data_and_unmounts(
+    page: Any,
+) -> None:
     render_all(page)
+    svg = page.locator("#host2 svg")
     page.evaluate("window.__svg = window.__ref_host2.current")
+    # A range shown (the keys) outlives a redraw of the same data and goes with new data
+    page.evaluate(
+        f"() => {{ {UH} window.__data = spec.series[0].data;"
+        " window.__render('host2', spec, window.__ref_host2); }"
+    )
+    svg.focus()
+    page.keyboard.press("+")
+    expect(page.locator("#host2 .chart")).to_have_class(
+        re.compile(r"nogat-chart-zoomed")
+    )
+    zoomed = ticks(svg, "middle")
+    page.evaluate(
+        f"() => {{ {UH} spec.series[0].data = window.__data; spec.title = 'u';"
+        " window.__render('host2', spec, window.__ref_host2); }"
+    )
+    expect(svg).to_have_attribute("aria-label", "u")
+    expect(page.locator("#host2 .chart")).to_have_class(
+        re.compile(r"nogat-chart-zoomed")
+    )
+    assert ticks(svg, "middle") == zoomed
     page.evaluate(
         f"() => {{ {UH} spec.series[0].data = spec.series[0].data.map(([t, v]) =>"
         " [t, v * 3]); window.__render('host2', spec, window.__ref_host2); }"
     )
     assert page.evaluate("window.__ref_host2.current === window.__svg")
-    ticks = page.locator("#host2 text.tick[text-anchor=end]")
-    expect(ticks.filter(has_text=re.compile(r"^4$"))).to_have_count(1)
+    expect(page.locator("#host2 .chart")).not_to_have_class(
+        re.compile(r"nogat-chart-zoomed")
+    )
+    expect(
+        svg.locator("text.tick[text-anchor=end]").filter(has_text=re.compile(r"^4$"))
+    ).to_have_count(1)
     page.evaluate("window.__unmount('host2')")
     assert page.locator("#host2 svg").count() == 0
     assert page.evaluate("window.__ref_host2.current") is None
+
+
+# --- the charts of the views ----------------------------------------------------------
+
+HG = 'section.section[data-section="hydrogram"]'
+MAIN = f'{HG} .view-center [data-chart="main"] .chart'
+"""Hydrogram zlewni's main chart: the hyetograph above the hydrograph."""
+
+
+def open_hydrogram(tab: Tab) -> Page:
+    """Open Hydrogram zlewni with the worked example; wait for its result and chart."""
+    seed_hydrogram(tab)
+    tab.open("#hydrogram")
+    shows(tab.page, *MOCKUP[("scs", "kirpich", "II")])
+    expect(tab.page.locator(f"{MAIN} svg.nogat-chart-svg")).to_be_visible()
+    return tab.page
+
+
+def drag(
+    page: Page, svg: Locator, start: tuple[float, float], end: tuple[float, float]
+) -> None:
+    """A mouse drag over a chart between two points, as shares of its SVG's box."""
+    svg.scroll_into_view_if_needed()
+    box = svg.bounding_box()
+    assert box is not None
+    x0 = box["x"] + box["width"] * start[0]
+    y0 = box["y"] + box["height"] * start[1]
+    x1 = box["x"] + box["width"] * end[0]
+    y1 = box["y"] + box["height"] * end[1]
+    page.mouse.move(x0, y0)
+    page.mouse.down()
+    page.mouse.move((x0 + x1) / 2, (y0 + y1) / 2, steps=4)
+    page.mouse.move(x1, y1, steps=4)
+    page.mouse.up()
+
+
+def flow_ticks(svg: Locator) -> list[float]:
+    """The values of the ticks of Q, the main panel's y axis (the SVG's lower half)."""
+    found: list[str] = svg.evaluate(
+        """(svg) => { const middle = svg.viewBox.baseVal.height / 2;
+          return [...svg.querySelectorAll('text.tick[text-anchor="end"]')]
+            .filter((tick) => Number(tick.getAttribute('y')) > middle)
+            .map((tick) => tick.textContent); }"""
+    )
+    return [float(label.replace(",", ".").replace("\u2212", "-")) for label in found]
+
+
+TIME_RANGE = re.compile(r"^\d+:\d{2} – \d+:\d{2}$")
+"""The range a time chart's bar shows: „h:mm – h:mm”."""
+
+
+@pytest.mark.parametrize("width", [1440, 390])
+def test_hydrograms_chart_zooms_by_a_drag_and_shows_its_full_range_again(
+    new_tab: Callable[..., Tab], width: int
+) -> None:
+    page = open_hydrogram(new_tab(width=width, height=900 if width > 860 else 844))
+    chart = page.locator(MAIN)
+    svg = chart.locator("svg.nogat-chart-svg")
+    zoom_in = chart.locator(".nogat-chart-zoom-in")
+    reset = chart.locator(".nogat-chart-zoom-reset")
+    shown = chart.locator(".nogat-chart-zoom-range")
+    whole = ticks(svg, "middle")
+    peak = max(flow_ticks(svg))
+    # Before a zoom the bar under the chart is a lone „+”
+    expect(zoom_in).to_be_visible()
+    expect(zoom_in).to_have_attribute("aria-label", "Przybliż")
+    expect(reset).to_be_hidden()
+
+    # A drag over the end of the recession shows that part, its Q axis fitted to it
+    drag(page, svg, (0.78, 0.8), (0.97, 0.8))
+    expect(shown).to_have_text(TIME_RANGE)
+    assert ticks(svg, "middle") != whole
+    assert max(flow_ticks(svg)) < peak
+    expect(reset).to_have_text("Cały zakres")
+    expect(chart).to_have_class(re.compile(r"nogat-chart-zoomed"))
+    # One line under the chart, its buttons at least 24 px (WCAG 2.2 SC 2.5.8)
+    bar = chart.locator(".nogat-chart-zoom")
+    heights = bar.locator("button:visible").evaluate_all(
+        "(buttons) => buttons.map((button) => button.getBoundingClientRect().height)"
+    )
+    assert min(heights) >= 24
+    bar_box = bar.bounding_box()
+    assert bar_box is not None and bar_box["height"] < 2 * min(heights)
+
+    reset.click()
+    expect(shown).to_be_hidden()
+    expect(reset).to_be_hidden()
+    expect(zoom_in).to_be_visible()
+    assert ticks(svg, "middle") == whole
+    # Nothing of the page scrolls sideways, on a phone neither
+    assert page.evaluate("document.documentElement.scrollWidth") <= width
+    assert svg.evaluate(
+        "(svg) => svg.parentElement.scrollWidth <= svg.parentElement.clientWidth"
+    )
+
+
+def test_hydrograms_chart_zooms_by_ctrl_and_the_wheel_by_keys_and_by_its_bar(
+    tab: Tab,
+) -> None:
+    page = open_hydrogram(tab)
+    chart = page.locator(MAIN)
+    svg = chart.locator("svg.nogat-chart-svg")
+    shown = chart.locator(".nogat-chart-zoom-range")
+    whole = ticks(svg, "middle")
+    svg.scroll_into_view_if_needed()
+    box = svg.bounding_box()
+    assert box is not None
+    point = (box["x"] + box["width"] * 0.5, box["y"] + box["height"] * 0.8)
+    scroller = page.locator(f"{HG} .view-center .view-body")
+    # The wheel alone scrolls the page and leaves the chart as it was
+    page.mouse.move(*point)
+    before = scroller.evaluate("(body) => body.scrollTop")
+    page.mouse.wheel(0, 200)
+    page.wait_for_function(
+        "([selector, before]) => document.querySelector(selector).scrollTop !== before",
+        arg=[f"{HG} .view-center .view-body", before],
+    )
+    assert ticks(svg, "middle") == whole
+    expect(shown).to_be_hidden()
+
+    # Ctrl with the wheel zooms around the cursor; the range settles in the bar
+    svg.scroll_into_view_if_needed()
+    box = svg.bounding_box()
+    assert box is not None
+    page.mouse.move(box["x"] + box["width"] * 0.5, box["y"] + box["height"] * 0.8)
+    page.keyboard.down("Control")
+    for _ in range(4):
+        page.mouse.wheel(0, -100)
+    page.keyboard.up("Control")
+    expect(shown).to_have_text(TIME_RANGE)
+    assert ticks(svg, "middle") != whole
+
+    # A double click shows the whole again; „+” of the bar zooms, „−” and 0 go back
+    page.mouse.dblclick(box["x"] + box["width"] * 0.5, box["y"] + box["height"] * 0.8)
+    expect(shown).to_be_hidden()
+    chart.locator(".nogat-chart-zoom-in").click()
+    expect(shown).to_have_text(TIME_RANGE)
+    chart.locator(".nogat-chart-zoom-out").click()
+    expect(shown).to_be_hidden()
+    svg.focus()
+    page.keyboard.press("End")
+    live = chart.locator(".nogat-chart-sr")
+    last = live.text_content() or ""
+    assert last.startswith("t = ")
+    page.keyboard.press("+")
+    expect(shown).to_have_text(TIME_RANGE)
+    # „+” zoomed around the readout, which stays at its time; the live region says so
+    expect(live).to_have_text(f"{last} · {shown.text_content()}")
+    page.keyboard.press("0")
+    expect(shown).to_be_hidden()
+    assert ticks(svg, "middle") == whole
+
+
+def test_the_png_of_a_zoomed_hydrograph_is_the_range_shown_with_its_lines(
+    tab: Tab,
+) -> None:
+    page = open_hydrogram(tab)
+    chart = page.locator(MAIN)
+    svg = chart.locator("svg.nogat-chart-svg")
+    drag(page, svg, (0.3, 0.8), (0.6, 0.8))
+    expect(chart.locator(".nogat-chart-zoom-range")).to_have_text(TIME_RANGE)
+    svg.focus()
+    page.keyboard.press("Home")  # a readout shown: never in the picture
+    shown = ticks(svg, "middle")
+    # The picture's source: the ticks of the range shown, no readout, no selection
+    copied = page.evaluate(
+        f"async (selector) => {{ const {{svgText}} = await import('{KIT}');"
+        " return svgText(document.querySelector(selector)).text; }",
+        f"{MAIN} svg.nogat-chart-svg",
+    )
+    copy = ElementTree.fromstring(copied)
+    labels = [
+        text.text
+        for text in copy.iter("{http://www.w3.org/2000/svg}text")
+        if "tick" in (text.get("class") or "").split()
+        and text.get("text-anchor") == "middle"
+    ]
+    assert labels == shown
+    assert "readout" not in copied and "zoom-selection" not in copied
+    # The export panel's PNG: twice the chart as drawn, taller by its providers' lines
+    open_part(page, HG, "exports")
+    with page.expect_download() as started:
+        page.locator(
+            f"{HG} .view-panel.right .export-row button", has_text="PNG"
+        ).click()
+    with open(started.value.path(), "rb") as file:
+        data = file.read()
+    assert (
+        started.value.suggested_filename
+        == "hydrolog_hydrograph_kamiennik-swierzawa.png"
+    )
+    box = svg.bounding_box()
+    assert box is not None
+    width, height = png_size(data)
+    assert width == 2 * math.floor(box["width"] + 0.5)
+    assert height > 2 * math.floor(box["height"] + 0.5)
+    # The chart stays zoomed after its picture
+    expect(chart.locator(".nogat-chart-zoom-range")).to_have_text(TIME_RANGE)
+
+
+class Fingers:
+    """Touch points of DevTools on a page with a touch screen."""
+
+    def __init__(self, page: Page) -> None:
+        self.cdp: CDPSession = page.context.new_cdp_session(page)
+
+    def send(self, kind: str, points: list[tuple[float, float]]) -> None:
+        touches = [{"x": x, "y": y, "id": n} for n, (x, y) in enumerate(points)]
+        self.cdp.send(
+            "Input.dispatchTouchEvent", {"type": kind, "touchPoints": touches}
+        )
+
+    def slide(
+        self,
+        start: list[tuple[float, float]],
+        end: list[tuple[float, float]],
+        steps: int = 8,
+    ) -> None:
+        """Put the fingers down at ``start`` and move them to ``end``, still down."""
+        self.send("touchStart", start)
+        for step in range(1, steps + 1):
+            share = step / steps
+            self.send(
+                "touchMove",
+                [
+                    (x0 + (x1 - x0) * share, y0 + (y1 - y0) * share)
+                    for (x0, y0), (x1, y1) in zip(start, end, strict=True)
+                ],
+            )
+
+    def lift(self) -> None:
+        self.send("touchEnd", [])
+
+
+def test_on_a_phone_the_hydrograph_spans_the_page_and_fingers_read_and_zoom_it(
+    new_tab: Callable[..., Tab],
+) -> None:
+    page = open_hydrogram(new_tab(width=390, height=844, theme="dark", touch=True))
+    chart = page.locator(MAIN)
+    svg = chart.locator("svg.nogat-chart-svg")
+    # Drawn at its container's width (C6), not at 560 px scrolled sideways
+    expect(chart).to_have_class(re.compile(r"nogat-chart-fit"))
+    drawn = svg.evaluate(
+        "(svg) => [svg.viewBox.baseVal.width, svg.getBoundingClientRect().width,"
+        " svg.parentElement.clientWidth]"
+    )
+    assert drawn[0] == pytest.approx(drawn[2], abs=1) and drawn[1] <= drawn[2] + 0.5
+    assert drawn[2] < 390
+    assert page.evaluate("document.documentElement.scrollWidth") <= 390
+    svg.evaluate("(svg) => svg.scrollIntoView({block: 'center'})")
+    box = svg.bounding_box()
+    assert box is not None
+    y = box["y"] + box["height"] * 0.7
+    fingers = Fingers(page)
+    # One finger along the plot reads the values and never selects a range
+    fingers.slide(
+        [(box["x"] + box["width"] * 0.3, y)], [(box["x"] + box["width"] * 0.6, y)]
+    )
+    expect(chart.locator(".nogat-chart-sr")).to_have_text(
+        re.compile(r"^t = \d+:\d{2} · ")
+    )
+    fingers.lift()
+    expect(chart.locator(".nogat-chart-zoom-range")).to_be_hidden()
+    # Two fingers apart pinch it larger
+    middle = box["x"] + box["width"] * 0.5
+    fingers.slide(
+        [(middle - 20, y), (middle + 20, y)],
+        [(middle - 80, y), (middle + 80, y)],
+    )
+    fingers.lift()
+    expect(chart.locator(".nogat-chart-zoom-range")).to_have_text(TIME_RANGE)
+    chart.locator(".nogat-chart-zoom-reset").click()
+    expect(chart.locator(".nogat-chart-zoom-range")).to_be_hidden()
+
+
+def test_a_nodes_chart_in_siec_zooms(tab: Tab) -> None:
+    page = open_siec(tab)
+    compute_network(page)
+    chart = page.locator('[data-node-res="OUT"] .chart')
+    svg = chart.locator("svg.nogat-chart-svg")
+    expect(svg).to_be_visible()
+    expect(chart).to_have_class(re.compile(r"nogat-chart-zoomable"))
+    whole = ticks(svg, "middle")
+    drag(page, svg, (0.35, 0.5), (0.7, 0.5))
+    expect(chart.locator(".nogat-chart-zoom-range")).to_have_text(TIME_RANGE)
+    assert ticks(svg, "middle") != whole
+
+
+ST = 'section[data-section="statystyka"]'
+
+
+def test_statystykas_density_zooms_and_keeps_its_range_its_probability_plot_never(
+    tab: Tab,
+) -> None:
+    page = open_statystyka(tab)
+    compute_statistics(page)
+    plot = page.locator(f"{ST} .view-center .st-chart .chart")
+    density = page.locator(f'{ST} .view-center [data-chart="density"] .chart')
+    expect(plot.locator("svg.nogat-chart-svg")).to_be_visible()
+    # The probability plot: no bar, no range
+    expect(plot).not_to_have_class(re.compile(r"nogat-chart-zoomable"))
+    expect(plot.locator(".nogat-chart-zoom")).to_be_hidden()
+    plot_svg = plot.locator("svg.nogat-chart-svg")
+    plot_ticks = ticks(plot_svg, "middle")
+    drag(page, plot_svg, (0.3, 0.5), (0.6, 0.5))
+    assert ticks(plot_svg, "middle") == plot_ticks
+
+    # The density: a drag shows a range of Q
+    svg = density.locator("svg.nogat-chart-svg")
+    whole = ticks(svg, "middle")
+    drag(page, svg, (0.2, 0.5), (0.5, 0.5))
+    shown = density.locator(".nogat-chart-zoom-range")
+    expect(shown).to_have_text(re.compile(r"^\S+ – \S+$"))
+    zoomed = ticks(svg, "middle")
+    assert zoomed != whole
+    # Another combination made active (a row of the table) keeps the range shown
+    rows = page.locator(f"{ST} .view-panel.right").get_by_role(
+        "region", name="Rozkłady"
+    )
+    rows.locator("tbody tr").nth(1).locator("th").click()
+    expect(
+        svg.locator('path.ser.active[data-series="log_normal/l_moments"]')
+    ).to_have_count(1)
+    expect(shown).to_be_visible()
+    assert ticks(svg, "middle") == zoomed
+    density.locator(".nogat-chart-zoom-reset").click()
+    assert ticks(svg, "middle") == whole
+
+
+def test_kalkulatorys_comparison_of_named_bars_never_zooms(tab: Tab) -> None:
+    page = open_kalkulatory(tab)
+    compute_comparison(page)
+    chart = page.locator('section[data-section="kalkulatory"] .view-center .chart')
+    expect(chart.locator("rect.hbar")).to_have_count(6)
+    expect(chart).not_to_have_class(re.compile(r"nogat-chart-zoomable"))
+    expect(chart.locator(".nogat-chart-zoom")).to_be_hidden()
+
+
+# A result of `stats regime` reduced to one array of its months, as Wszystkie polecenia
+# and Kalkulatory draw a result's first group of series.
+MONTHS = """
+const {analyzeResult, seriesChartSpec} = await import('./src/forms/result-view.js');
+const envelope = {status: "ok", command: "stats regime", notices: [], result: {
+  schema: "hydrolog-stats-regime/1", months: [11, 12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+  pardes_coefficients: [0.8, 0.9, 1.0, 1.1, 1.6, 1.5, 1.0, 0.9, 0.8, 0.8, 0.8, 0.8]}};
+const spec = seriesChartSpec(analyzeResult(envelope).series[0], {size: "small"});
+"""
+
+
+def test_a_chart_of_the_months_never_zooms_and_reads_the_months(page: Any) -> None:
+    draw(page, MONTHS)
+    host = page.locator("#host")
+    svg = host.locator("svg")
+    months = ticks(svg, "middle")
+    assert months[:3] == ["lis", "gru", "sty"] and len(months) == 12
+    expect(host).not_to_have_class(re.compile(r"nogat-chart-zoomable"))
+    expect(host.locator(".nogat-chart-zoom")).to_be_hidden()
+    drag(page, svg, (0.3, 0.5), (0.7, 0.5))
+    svg.focus()
+    page.keyboard.press("+")
+    assert ticks(svg, "middle") == months
+    live = host.locator(".nogat-chart-sr")
+    page.keyboard.press("Home")
+    expect(live).to_have_text(re.compile(r"^listopad · "))
+    page.keyboard.press("End")
+    expect(live).to_have_text(re.compile(r"^październik · "))
