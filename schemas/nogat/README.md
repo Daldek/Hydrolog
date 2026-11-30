@@ -7,9 +7,11 @@ is not tagged yet, so replace the copies by the tag when it is. Nogat's `scripts
 drift` reports each copy as current, behind or modified.
 
 - `error_registry.json` (Nogat `standards/error_registry.json`, copied again from Nogat
-  `920603b` of 2026-11-29, the standard 1.4, whose registry keeps every code, exit code and
-  HTTP status and widens the meanings of `not_found`, `conflict` and `forbidden` with the
-  reasons of a server's jobs and of a provider's credentials): error codes, exit codes and HTTP
+  `1fc158e` of `develop`, 2026-11-30, whose `standard_version` is 1.5; Nogat's release-set
+  commit sets the version of the standard it publishes, and the copy follows at the
+  candidate; codes, exit codes and HTTP statuses as in the standard 1.4 of `920603b`, which
+  widened the meanings of `not_found`, `conflict` and `forbidden` with the reasons of a
+  server's jobs and of a provider's credentials): error codes, exit codes and HTTP
   statuses. `src/hydrolog/_errors.py` is generated from it with `uv run scripts/generate_errors.py`.
 - `result-1.schema.json`, `error-1.schema.json`, `commands-1.schema.json` (Nogat
   `schemas/agent/`; `commands-1.schema.json` copied again from Nogat `920603b`, with the
