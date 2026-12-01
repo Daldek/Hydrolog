@@ -208,6 +208,10 @@ def shown_options(page: Page) -> set[str]:
     if more.count() and more.get_attribute("open") is None:
         more.locator("summary").click()
         expect(more).to_have_attribute("open", "")
+        # The fields come with the toggle event, a task after `open` (macOS CI)
+        expect(more.locator("[data-option]")).to_have_count(
+            int(more.locator("summary .meta").inner_text())
+        )
     shown: list[str] = page.locator(f"{POL} .cmd-form [data-option]").evaluate_all(
         "fields => fields.map((field) => field.dataset.option)"
     )

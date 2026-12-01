@@ -731,6 +731,10 @@ def test_the_context_of_a_report_names_the_view_station_inputs_and_version(
         """const c = await import('./src/context.js');
         const store = await import('./src/store.js');
         const before = store.getActiveSection();
+        // The inputs the test stores are partial: put the sections' own back before a
+        // section the page still loads reads them (macOS CI, 2026-12-01)
+        const kept = Object.fromEntries(['polecenia', 'statystyka', 'hydrogram',
+          'kalkulatory'].map((section) => [section, persist.loadState(section)]));
         // The active section, its address (no hashchange: the shell stays), its inputs
         const at = (section, hash, stored, version = '1.2.3') => {
           history.replaceState(null, '', hash);
@@ -759,6 +763,10 @@ def test_the_context_of_a_report_names_the_view_station_inputs_and_version(
           href: location.href,
         };
         store.setActiveSection(before);
+        for (const [section, stored] of Object.entries(kept)) {
+          if (stored === undefined) persist.clearState(section);
+          else persist.saveState(section, stored);
+        }
         return result;""",
     )
 
