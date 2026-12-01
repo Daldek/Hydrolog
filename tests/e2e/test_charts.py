@@ -817,10 +817,13 @@ def test_chart_redraws_its_svg_in_place_keeps_a_range_of_the_same_data_and_unmou
     svg = page.locator("#host2 svg")
     page.evaluate("window.__svg = window.__ref_host2.current")
     # A range shown (the keys) outlives a redraw of the same data and goes with new data
+    # Chart draws in an effect, after the render: the key waits for the new spec's draw,
+    # or that draw, of new data, drops the range the key showed (macOS CI, 2026-12-01)
     page.evaluate(
-        f"() => {{ {UH} window.__data = spec.series[0].data;"
+        f"() => {{ {UH} window.__data = spec.series[0].data; spec.title = 'uh';"
         " window.__render('host2', spec, window.__ref_host2); }"
     )
+    expect(svg).to_have_attribute("aria-label", "uh")
     svg.focus()
     page.keyboard.press("+")
     expect(page.locator("#host2 .chart")).to_have_class(
