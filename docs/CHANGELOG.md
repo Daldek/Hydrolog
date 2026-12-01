@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **The browser test of a chart's range over a redraw waits for the new spec's draw** (tests only): `test_chart_redraws_its_svg_in_place_keeps_a_range_of_the_same_data_and_unmounts` pressed „+” right after a render whose `Chart` draws in an effect, after the render; where the effect came later (macOS 3.12 on CI, run 46691093385 of `aeaa669`), the draw of the new spec's data dropped the range the key had shown and the test failed. The render now titles the chart and the test waits for that title before the key. No GUI code changed.
+
 ## [0.11.0] - 2026-12-01
 
 `hydrolog server`, the REST interface of the catalog with its jobs, and the web GUI as its client (Nogat's Latarnik plan, steps H1, G4 and G8; ADR-0075), and the GUI's charts drawn by Nogat's kit chart module with zoom and pan (Nogat plan `2026-11-24-unified-charts`, step 3; ADR-0076), with Nogat's kit 1.4.1, the error registry of standard 1.5 and Obserwator 3.5.0, released with Nogat's release set candidate-19 (`v0.7.0`, approved by the author on 2026-12-01). Upgrade notes: an application that mounted the GUI through the entry point `nogat.gui` calls `hydrolog.gui.create_app` itself, and the GUI's private API (`api/session`, `api/run`, `api/files`, …) is gone (see „Removed”).
