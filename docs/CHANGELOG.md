@@ -5,7 +5,9 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.11.0] - 2026-12-01
+
+`hydrolog server`, the REST interface of the catalog with its jobs, and the web GUI as its client (Nogat's Latarnik plan, steps H1, G4 and G8; ADR-0075), and the GUI's charts drawn by Nogat's kit chart module with zoom and pan (Nogat plan `2026-11-24-unified-charts`, step 3; ADR-0076), with Nogat's kit 1.4.1, the error registry of standard 1.5 and Obserwator 3.5.0, released with Nogat's release set candidate-19 (`v0.7.0`, approved by the author on 2026-12-01). Upgrade notes: an application that mounted the GUI through the entry point `nogat.gui` calls `hydrolog.gui.create_app` itself, and the GUI's private API (`api/session`, `api/run`, `api/files`, …) is gone (see „Removed”).
 
 ### Added
 
@@ -28,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The GUI's charts are Nogat's kit chart module** (`web/nogat/nogat-chart.js` and `nogat-chart.css`, kit 1.4.1, byte for byte, DEV-15.6; ADR-0076): the component `Chart` draws the kit's spec in the kit's Polish words (`CHART_TEXTS`); the named months of a result are the kit's `tickList`. Up to 860 px a chart that zooms is drawn at the page's width, among them Hydrogram zlewni's main chart and the chart of a result, which were 560 px wide and scrolled sideways on a phone. The PNG of the export panel and Sieć's PNG of its schematic are the kit's `toPng`: a chart as shown (a zoomed one in its range, without the readout), with the providers' lines under it; the CSV still holds the whole series and the file names are unchanged. While the PNG of Sieć's schematic is made, the schematic carries the kit's class `nogat-chart-exporting` (was `exporting`), under which the marks of editing hide. The print view prints a chart as shown, without its readout and its bar.
 - **Nogat's GUI kit 1.4.1** (`web/nogat/`, copied byte for byte from Nogat `develop` `1fc158e`; was 1.4.0): `nogat-basemaps.js` keeps a base map whose first tile fails while its others load, and `nogat-kit.json` names 1.4.1. The page draws no map: nothing else changes.
 - **The error registry copied again from Nogat `develop` `1fc158e`** (`schemas/nogat/error_registry.json`, `standard_version` 1.5; `_errors.py` regenerated, `STANDARD_VERSION` `"1.5"`): codes, exit codes and HTTP statuses unchanged.
+- **The extras `pmaxtp`, `server`, `gui` and `all` install Obserwator 3.5.0** (Nogat release set candidate-19, `v0.7.0`, REL-5.1): `[tool.uv.sources]` pins the tag `v3.5.0` instead of `v3.3.2`; the range `obserwator>=3.1.0,<4` is unchanged and admits it. Obserwator 3.4.0 to 3.5.0 change nothing Hydrolog uses (`fetch_pmaxtp` and its errors, and the columns of `export_series`' CSV, `attribution` and `terms_notice` among them; a CAMELS-PL line, now its full citation, is carried verbatim as before). `uv.lock` updated.
 
 ### Removed
 
@@ -1641,3 +1644,4 @@ Requires optional dependencies: `pip install hydrolog[visualization]`
 | **0.9.0** | 2026-11-22 | Formulas declared by specs with `formula_versions` (Nogat's computation standard), gross formula defects fixed (Euler II, Kirpich, NRCS, maximum likelihood, least squares), notice `outside_applicability`, file names `hydrolog_<content>_<qualifiers>.<ext>`, ČHMÚ as `chmu`, Nogat standard 1.1 |
 | **0.9.1** | 2026-11-24 | Obserwator 3.2.1 in the extras `pmaxtp`, `gui` and `all` (Nogat release set candidate-13) |
 | **0.10.0** | 2026-11-25 | Interval estimates of the flood, precipitation and low-flow quantiles and of the median annual duration curve (`confidence_level`, notice `interval_not_computed`, bands in the GUI), five CAMELS signatures with CAMELS-PL 2.1.0 as reference cases, Obserwator 3.3.0 in the extras (Nogat release set candidate-16) |
+| **0.11.0** | 2026-12-01 | `hydrolog server` (REST from the catalog, jobs `nogat-job/1`, `nogat-server/1`, OpenAPI 3.1) with the web GUI as its client, `view attribution`, the GUI's charts by Nogat's kit chart module with zoom and pan, Nogat's kit 1.4.1, Obserwator 3.5.0 in the extras (Nogat release set candidate-19, `v0.7.0`) |
