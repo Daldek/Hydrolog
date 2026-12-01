@@ -1206,7 +1206,7 @@ def test_result_view_draws_months_and_years_as_the_x_axis(page: Any) -> None:
         return {
           x: [group.x.name, group.x.kind, group.x.values],
           ys: group.ys.map((y) => [y.key, y.unit]),
-          ticks: spec.x.labels.map((tick) => [tick.value, tick.label]),
+          ticks: spec.x.tickList.map((tick) => [tick.value, tick.label]),
           first: spec.series[0].data[0],
           readout: spec.readout.x(4),
           tiles: rv.headline(a, regime.body.inputs,

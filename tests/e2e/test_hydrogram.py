@@ -1478,7 +1478,7 @@ def test_the_hydrograph_exports_csv_json_and_png(tab: Tab, tmp_path: Path) -> No
     name, data = download(page, buttons.filter(has_text="PNG"))
     assert name == "hydrolog_hydrograph_kamiennik-swierzawa.png"
     assert data[:8] == b"\x89PNG\r\n\x1a\n"
-    box = page.locator(f"{CENTER} .chart.wide svg").bounding_box()
+    box = page.locator(f'{CENTER} [data-chart="main"] svg').bounding_box()
     assert box is not None
     drawn = (math.floor(box["width"] + 0.5), math.floor(box["height"] + 0.5))
     # Twice the drawn chart, taller by the footer of its lines
@@ -1568,9 +1568,9 @@ def test_a_reference_of_statystyka_is_drawn_on_the_hydrograph(tab: Tab) -> None:
         """async () => (await import('./src/store.js')).setStore('reference',
           {label: 'Q1%', peak_m3s: 80.5, source: 'GEV'})"""
     )
-    chart = page.locator(f"{CENTER} .chart.wide")
+    chart = page.locator(f'{CENTER} [data-chart="main"] .chart')
     expect(chart.locator(".mark.hline .peak-tag")).to_have_text("Q1%: 80,5 m³/s")
-    expect(chart.locator(".chart-legend")).to_contain_text("Q1%: 80,5 m³/s (GEV)")
+    expect(chart.locator(".nogat-chart-legend")).to_contain_text("Q1%: 80,5 m³/s (GEV)")
     page.locator(CENTER).get_by_role("button", name="Usuń odniesienie").click()
     expect(chart.locator(".mark.hline")).to_have_count(0)
     assert (

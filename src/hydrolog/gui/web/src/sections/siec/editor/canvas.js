@@ -1191,7 +1191,7 @@ export function NetworkCanvas({
   const tidyBlocked = tidy.blocked;
   const marks = problems.marks;
   const empty = !picture.nodes.length;
-  const classes = ["chart-svg", "schem", zoom === null ? "fit" : "", moving || placing ? "moving" : "", linking ? "linking" : ""].filter(Boolean).join(" ");
+  const classes = ["schem", zoom === null ? "fit" : "", moving || placing ? "moving" : "", linking ? "linking" : ""].filter(Boolean).join(" ");
   const chosen = selected && byId.has(selected) ? selected : null;
   const paletteButton = (type) => html`<button
     class="btn sm palette-item"

@@ -555,9 +555,11 @@ def new_tab(
     chromium: Browser, request: pytest.FixtureRequest
 ) -> Iterator[Callable[..., Tab]]:
     """Yield ``new_tab(width=1440, height=900, theme="light", prefixed=False,
-    welcome=False, server="default")``; ``server`` is ``"default"`` (``gui_server``,
-    a local run), ``"public"`` (``public_server``) or ``"limited"``
-    (``limited_server``)."""
+    welcome=False, server="default", touch=False)``; ``server`` is ``"default"``
+    (``gui_server``, a local run), ``"public"`` (``public_server``) or ``"limited"``
+    (``limited_server``); ``touch`` gives the context a touch screen (DevTools'
+    ``Input.dispatchTouchEvent`` then moves fingers, the page's touch-action deciding
+    what scrolls)."""
     opened: list[tuple[BrowserContext, Tab]] = []
     servers = {
         "default": "gui_server",
@@ -573,6 +575,7 @@ def new_tab(
         prefixed: bool = False,
         welcome: bool = False,
         server: str = "default",
+        touch: bool = False,
     ) -> Tab:
         served: Served = request.getfixturevalue(servers[server])
         context = chromium.new_context(
@@ -580,6 +583,7 @@ def new_tab(
             locale="pl-PL",
             timezone_id="Europe/Warsaw",
             color_scheme="dark" if theme == "dark" else "light",
+            has_touch=touch,
         )
         base = served.prefixed if prefixed else served.base
         tab = Tab(context.new_page(), base)

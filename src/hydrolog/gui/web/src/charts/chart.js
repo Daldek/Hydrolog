@@ -1,54 +1,30 @@
 /**
- * `Chart`: the Preact component of a chart (plan, "Interfaces fixed by this plan").
+ * `Chart`: a chart of Nogat's kit (`nogat/nogat-chart.js`, Nogat DEV-15.16, ADR-0076) as a
+ * Preact component.
  *
  * ```js
- * html`<${Chart} spec=${{x: {label, scale}, y: {label}, y2, series: [{id, kind, data, axis, cls, label}],
- *                        marks, legend, readout}} svgRef=${ref} />`
+ * html`<${Chart} spec=${{x: {label, scale}, y: {label, unit}, y2, series: [{id, kind, data, axis, cls, label}],
+ *                        marks, legend, readout, zoom, fit, size, title}} svgRef=${ref} />`
  * ```
  *
- * The spec:
- * - `x`: `{label, scale: "linear" | "log" | "time" | "gumbel", min, max, domain, digits, short, labels}`;
- *   `time` takes minutes and labels them in minutes on a short axis (ticks under an hour
- *   apart), else in whole hours, and fills `{unit}` of its `label` with that unit (min or h);
- *   `gumbel` takes the exceedance probability [%] (`domain: [99, 0.1]` fixes its ends) and
- *   labels p and T = 100 / p; `labels` (`[{value, label}]`, linear only) are the ticks, named
- *   (the months of a year), and span the axis from the first to the last unless `min` or
- *   `max` fixes an end.
- * - `y`: `{label, unit, scale: "linear" | "log" | "band", min, max, zero, pad, ticks, digits}`;
- *   `band` draws one horizontal bar per point (`{x: value, y: name, sub, cls, text}`).
- * - `y2`: the same as `y` for a panel above the main one, sharing the x axis, whose bars
- *   hang from its top (the hyetograph above the hydrograph); `share` is its part of the height.
- * - `series`: `{id, kind: "line" | "step" | "area" | "band" | "bars" | "points" | "rug", data:
- *   [[x, y], …] (a `band` takes `[x, lo, hi]`: filled between its ends, under the lines, broken
- *   where an end is missing, read as „label: lo–hi unit”; or `{x, y, cls}`; a `rug` takes x
- *   values only: short ticks on the x axis), axis: "y" | "y2",
- *   cls: "s1"…"s6" | "bar-p" | "bar-pe" | …, label, unit, digits, width, align, readout, legend}`.
- *   The `band` kind is the kit's (Nogat `design/kit/nogat-chart.js`, ECO-090), its interface
- *   and look unchanged, so the kit's module can replace this one.
- * - `marks`: `{kind: "peak", x, y, label, cls, guides: "x" | "xy"}`, `{kind: "hline", y, label}`,
- *   `{kind: "vline", x, from, to, extend, label}`, `{kind: "note", x, y, label, dx, dy, anchor}`;
- *   `axis: "y2"` puts a mark on the upper panel.
- * - `legend`: `true` (the labelled series) or items `{label, kind, cls}` (`kind: "text"` a note,
- *   `"stroke"` a line styled as the curves are: its classes' colour and dashes, `"band"` a
- *   band's filled box, `"break"` the start of a new line of the legend).
- * - `readout`: `true` or `{series, x: (x) => text, value: (value, series) => text}`: a cursor
- *   by pointer and by keys (arrows, Shift or Page for ten steps, Home, End, Esc) over the x
- *   values of every series it reads (each but a rug and one with `readout: false`), or of
- *   `series` alone (the kit's readout, Nogat kit 1.4.0, ECO-099).
- * - `size`: "wide" (760 × 432, the default), "small" (360 × 178) or `{width, height}`;
- *   `fit: {ratio, minHeight}` draws the chart at its container's width instead (so its text
- *   keeps its CSS size; below 500 px the small layout), `ratio` times it high, at least
- *   `minHeight`, again when the width changes; `size` stays the fallback without a width.
- *   `title` (the aria-label) or `labelledBy` (an element's id).
+ * The spec is the kit's (Nogat `design/README.md`, Kit, Charts, and the head of
+ * `nogat-chart.js`): its scales (`time` in minutes, labelled in minutes on a short axis and
+ * in hours on a long one; `gumbel` for the exceedance probability), series (`band` for an
+ * interval), marks, legend, readout and zoom. The page is Polish only, so the module draws
+ * in its own words (`CHART_TEXTS`) and language (`pl-PL`). A chart whose x is a time or a
+ * value shows a range of it (a drag over the plot, Ctrl with the wheel, Shift with a drag,
+ * two fingers, the keys and the bar under it); a chart of a year's months says
+ * `zoom: false`, and a probability plot and a chart of named bars (a `band` y) never zoom.
  *
- * The drawing itself is `drawChart` (DOM only); this component mounts it and
- * redraws when `spec` changes. `svgRef.current` is the SVG (for `toPng`).
+ * This component draws the spec on mount, draws it again in place when the spec changes
+ * (the range shown is kept while the data are the same) and empties its element when it
+ * goes. `svgRef.current` is the chart's SVG while it is mounted, for the kit's `toPng`.
  */
 
 import htm from "../../vendor/htm/htm.mjs";
 import { h } from "../../vendor/preact/preact.mjs";
 import { useEffect, useRef } from "../../vendor/preact/hooks.mjs";
-import { drawChart } from "./draw.js";
+import { drawChart } from "../../nogat/nogat-chart.js";
 
 const html = htm.bind(h);
 
@@ -63,18 +39,22 @@ export function Chart({ spec, svgRef, class: extra }) {
   const handle = useRef(null);
 
   useEffect(() => {
+    if (handle.current) {
+      handle.current.update(spec);
+      return;
+    }
     handle.current = drawChart(host.current, spec);
     if (svgRef) svgRef.current = handle.current.svg;
-    return () => {
+  }, [spec]);
+
+  useEffect(
+    () => () => {
       handle.current.destroy();
       handle.current = null;
       if (svgRef) svgRef.current = null;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (handle.current) handle.current.update(spec);
-  }, [spec]);
+    },
+    [],
+  );
 
   return html`<div class=${extra ? `chart ${extra}` : "chart"} ref=${host}></div>`;
 }

@@ -39,7 +39,7 @@
 
 import { api } from "../../api.js";
 import { NO_LINES, linesOf, mergeLines, receivedLines, withAttribution } from "../../attribution.js";
-import { extent } from "../../charts/scale.js";
+import { extent } from "../../../nogat/nogat-chart.js";
 import { useHandoffInbox } from "../../handoff/handoff-panel.js";
 import { inputText, num, plural } from "../../format.js";
 import { FORM_ERROR } from "../../forms/command-form.js";

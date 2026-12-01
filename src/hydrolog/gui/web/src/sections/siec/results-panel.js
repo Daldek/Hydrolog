@@ -10,7 +10,7 @@
 
 import { downloadBlob } from "../../api.js";
 import { Attribution, linesOf } from "../../attribution.js";
-import { toPng } from "../../charts/png.js";
+import { toPng } from "../../../nogat/nogat-chart.js";
 import { Chart } from "../../charts/chart.js";
 import { auto, hmm, num, parseNumber } from "../../format.js";
 import { Notices } from "../../forms/result-view.js";

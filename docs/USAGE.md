@@ -1678,6 +1678,24 @@ uwagę” in the top bar sends a report on a problem or an idea to whoever runs 
 reads it on the admin page `admin/` ([below](#reports-of-users-zgłoś-uwagę)), and „Aplikacje”
 leads to the other GUIs of the deployment ([below](#the-other-guis-aplikacje)).
 
+**Charts.** Every chart is drawn by Nogat's kit chart module (`nogat/nogat-chart.js` and
+`.css`, Nogat DEV-15.16, [ADR-0076](decisions/0076-the-charts-are-nogats-kit-chart-module.md)),
+in its Polish words. Pointing at a chart, or the arrows (Shift or Page Up and Page Down for ten
+steps, Home and End) once it has focus, read the values of its lines at one x; Esc hides the
+readout. A chart whose x is a time or a value (Hydrogram zlewni's hydrograph, a node's
+hydrograph in Sieć, Statystyka przepływów' density and distribution function, the chart of a
+result over time or steps) shows a range of x: a drag over the plot selects it, Ctrl with the
+wheel or a trackpad's pinch zooms around the cursor while the wheel alone scrolls the page,
+Shift with a drag or a drag with the middle button pans, and a double click, the key `0` or
+„Cały zakres” (full range) show the whole again. Under a chart not yet zoomed a lone „+”
+(„Przybliż”, zoom in) zooms around the readout or the middle; under a zoomed one „−”
+(„Oddal”, zoom out), „+”, „Cały zakres” and the range shown, the y axis fitted to the values
+shown unless „Zakres osi” fixes it. On a touch screen two fingers pinch and pan, one finger
+scrolls the page and reads the values, and up to 860 px such a chart is drawn at the page's
+width. The probability plot on Gumbel paper, a chart of the months of a year and the
+comparison of the times of concentration do not zoom. A PNG is the chart as shown, with the
+providers' lines under it; a CSV holds the whole series.
+
 The page names the files it saves by Nogat DEV-19.21, `hydrolog_<content>_<qualifiers>.<ext>`:
 the content in English, a name the person gave (the watershed's, the series file's, the
 network file's) in lower-case ASCII with `-` (the kit's `nameSlug`), a node id as it is.

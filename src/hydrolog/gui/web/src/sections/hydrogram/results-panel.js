@@ -162,7 +162,7 @@ export function CenterBody({ run, tab, reference, chartSvg, onClearReference, st
   return html`
     <${StaleNote} stale=${stale} />
     <div class="tab-pane" data-tab-pane="chart" hidden=${tab !== "chart"}>
-      <div class="card">
+      <div class="card" data-chart="main">
         <div class="card-head">
           <h3 class="card-title">${texts.center.mainTitle}</h3>
           <span class="card-sub" data-chart-sub="">${sub}</span>
@@ -172,7 +172,7 @@ export function CenterBody({ run, tab, reference, chartSvg, onClearReference, st
               </button>`
             : null}
         </div>
-        <${Chart} spec=${main} svgRef=${chartSvg} class="wide" />
+        <${Chart} spec=${main} svgRef=${chartSvg} />
       </div>
       <div class="card">
         <div class="card-head">

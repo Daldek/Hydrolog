@@ -1028,7 +1028,7 @@ def test_the_print_view_is_linked_and_fits_a4(new_tab: Any) -> None:
         expect(page.locator(hidden).first).to_be_hidden()
     for shown in (
         ".crumbs",
-        f"{HG} .view-center .chart.wide svg",
+        f'{HG} .view-center [data-chart="main"] svg',
         f'{right} [data-kpi="q"]',
         f"{right} pre.code",
         f"{HG} .view-panel.left #hg-area_km2",
