@@ -5,7 +5,9 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.11.0] - 2026-12-01
+
+`hydrolog server`, the REST interface of the catalog with its jobs, and the web GUI as its client (Nogat's Latarnik plan, steps H1, G4 and G8; ADR-0075), and the GUI's charts drawn by Nogat's kit chart module with zoom and pan (Nogat plan `2026-11-24-unified-charts`, step 3; ADR-0076), with Nogat's kit 1.4.1, the error registry of standard 1.5 and Obserwator 3.5.0, released with Nogat's release set candidate-19 (`v0.7.0`, approved by the author on 2026-12-01). Upgrade notes: an application that mounted the GUI through the entry point `nogat.gui` calls `hydrolog.gui.create_app` itself, and the GUI's private API (`api/session`, `api/run`, `api/files`, …) is gone (see „Removed”).
 
 ### Added
 
@@ -1642,3 +1644,4 @@ Requires optional dependencies: `pip install hydrolog[visualization]`
 | **0.9.0** | 2026-11-22 | Formulas declared by specs with `formula_versions` (Nogat's computation standard), gross formula defects fixed (Euler II, Kirpich, NRCS, maximum likelihood, least squares), notice `outside_applicability`, file names `hydrolog_<content>_<qualifiers>.<ext>`, ČHMÚ as `chmu`, Nogat standard 1.1 |
 | **0.9.1** | 2026-11-24 | Obserwator 3.2.1 in the extras `pmaxtp`, `gui` and `all` (Nogat release set candidate-13) |
 | **0.10.0** | 2026-11-25 | Interval estimates of the flood, precipitation and low-flow quantiles and of the median annual duration curve (`confidence_level`, notice `interval_not_computed`, bands in the GUI), five CAMELS signatures with CAMELS-PL 2.1.0 as reference cases, Obserwator 3.3.0 in the extras (Nogat release set candidate-16) |
+| **0.11.0** | 2026-12-01 | `hydrolog server` (REST from the catalog, jobs `nogat-job/1`, `nogat-server/1`, OpenAPI 3.1) with the web GUI as its client, `view attribution`, the GUI's charts by Nogat's kit chart module with zoom and pan, Nogat's kit 1.4.1, Obserwator 3.5.0 in the extras (Nogat release set candidate-19, `v0.7.0`) |
