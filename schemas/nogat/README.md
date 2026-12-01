@@ -7,9 +7,11 @@ is not tagged yet, so replace the copies by the tag when it is. Nogat's `scripts
 drift` reports each copy as current, behind or modified.
 
 - `error_registry.json` (Nogat `standards/error_registry.json`, copied again from Nogat
-  `920603b` of 2026-11-29, the standard 1.4, whose registry keeps every code, exit code and
-  HTTP status and widens the meanings of `not_found`, `conflict` and `forbidden` with the
-  reasons of a server's jobs and of a provider's credentials): error codes, exit codes and HTTP
+  `1fc158e` of `develop`, 2026-11-30, whose `standard_version` is 1.5; Nogat's release-set
+  commit sets the version of the standard it publishes, and the copy follows at the
+  candidate; codes, exit codes and HTTP statuses as in the standard 1.4 of `920603b`, which
+  widened the meanings of `not_found`, `conflict` and `forbidden` with the reasons of a
+  server's jobs and of a provider's credentials): error codes, exit codes and HTTP
   statuses. `src/hydrolog/_errors.py` is generated from it with `uv run scripts/generate_errors.py`.
 - `result-1.schema.json`, `error-1.schema.json`, `commands-1.schema.json` (Nogat
   `schemas/agent/`; `commands-1.schema.json` copied again from Nogat `920603b`, with the
@@ -17,6 +19,12 @@ drift` reports each copy as current, behind or modified.
   `required_when`, `items`, `format` and `i18n` and the groups `server` and `jobs` reserved,
   AGI-6.1): the schemas of the result envelope, the error document and the
   command catalog. `tests/contract/` validates Hydrolog's documents against them.
+- `command-list-1.schema.json` (Nogat `schemas/agent/`), `server-1.schema.json` and
+  `job-1.schema.json` (Nogat `schemas/exchange/`), copied from Nogat `920603b` (the standard
+  1.4; SHA-256 `a2e27b6c…`, `b9a2b2c2…`, `a1d515a7…`): the command list with its `rest`,
+  `nogat-server/1` of `GET /api/v1/server` and `nogat-job/1` of the jobs of `hydrolog server`
+  (ADR-0075). `tests/integration/server/test_server.py` validates the server's documents
+  against them.
 - `handoff-1.schema.json` (Nogat `schemas/exchange/handoff-1.schema.json` at `b29eada` of Nogat's
   `develop`, whose ECO-065 made `terms_notice` the links to the providers' terms only, RD, RH
   and RK, in its description and examples; `edd559b` had added the optional `attribution` and

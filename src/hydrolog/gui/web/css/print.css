@@ -180,7 +180,8 @@ dialog,
 .dtable tr {
   break-inside: avoid;
 }
-.chart.wide svg {
+/* A wide chart on the page's width, never the phone's 560 px of the kit (nogat-chart.css) */
+.nogat-chart .nogat-chart-svg {
   min-width: 0 !important;
 }
 /* The providers' lines (Nogat DEV-20.5) on paper in full, at the end of the results and
@@ -209,12 +210,11 @@ dialog,
 .schem .edit-mark {
   display: none !important;
 }
-.chart .readout-line,
-.chart .readout-dot,
-.chart .readout-box,
-.chart .readout-head,
-.chart .readout-text {
-  display: none;
+/* The chart as shown, without its readout, a selection or the bar of its zoom */
+.nogat-chart .readout,
+.nogat-chart .zoom-selection,
+.nogat-chart .nogat-chart-zoom {
+  display: none !important;
 }
 /* A chart of the panel Wyniki at about its drawn size, not stretched to the page; the
    ordinates of a node stay in its CSV */

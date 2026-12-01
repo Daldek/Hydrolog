@@ -1,12 +1,16 @@
 // State of „Statystyka przepływów”: the inputs of `stats flood-frequency` kept in the browser
-// under "hydrolog-gui/statystyka/1" (the form's values, the source, the return period
-// highlighted in the results, null for „brak”, the combinations shown and the axis ranges the
-// person set, as typed; no results); the columns of the chosen file, read in the browser from
-// its header; the ranking of the annual maxima for display; the combinations of distribution
-// and fit method shown, and the best of them; and the options of `stats homogeneity` for the
-// same series. A first visit starts empty: no file, no values, no highlighted period, every
+// under "hydrolog-gui/statystyka/1" (the source; the file read in the browser, its name and
+// text, or a station's series handed off, its hand-off's text; the columns chosen, the pasted
+// values and the return periods; the return period highlighted in the results, null for
+// „brak”; the combinations shown and the axis ranges the person set, as typed; no results);
+// the series of the file as Hydrolog reads it (series-file.js), with the years of its maxima;
+// the ranking of the annual maxima for display; the combinations of distribution and fit
+// method shown, and the best of them; and the options of `stats homogeneity` for the same
+// series. A first visit starts empty: no file, no values, no highlighted period, every
 // distribution by L-moments only, every axis automatic. The axis ranges came later within
-// version 3: a store without them has every axis automatic.
+// version 3: a store without them has every axis automatic. A store from before the page
+// read files itself names a file of the server's session (`values.input_file` "in/<name>"),
+// which is gone: the section opens without a file and names the one to read again.
 //
 // Both runs fit every distribution by every method (`distribution` and `fit_method` `all`,
 // plan 2026-11-06, D7); „Rozkłady” and „Metody estymacji” only choose the combinations shown
@@ -16,12 +20,22 @@
 // first visit, whatever series, periods, distribution and method it held.
 
 import { api } from "../../api.js";
-import { LINE_COLUMNS } from "../../attribution.js";
 import { exact, num, parseNumber } from "../../format.js";
 import { useEffect, useState } from "../../html.js";
-import { readTable } from "../../controls/series-field.js";
 import { describeError } from "../../labels/errors.js";
-import { ONE_OF_KEY, parseSeries } from "../../forms/model.js";
+import { commandEntry, ONE_OF_KEY, parseSeries } from "../../forms/model.js";
+import { loadState, saveState, usePersistentState } from "../../persist.js";
+import {
+  columnOption,
+  guessDateColumn,
+  guessValueColumn,
+  readSeriesFile,
+  resolveColumn,
+  SeriesFileError,
+  seriesOf,
+  yearColumn,
+  yearsOfColumn,
+} from "../../series-file.js";
 
 /** The key of the section's inputs and its run channel. */
 export const SECTION = "statystyka";
@@ -56,11 +70,8 @@ export const HOMOGENEITY = "stats homogeneity";
 /** The run channel of the homogeneity tests (its own: it must not supersede the run). */
 export const HOMOGENEITY_CHANNEL = "statystyka-jednorodnosc";
 
-/**
- * The options of the series that `stats homogeneity` shares with the section's command,
- * the providers' lines of the series (`attribution`) among them.
- */
-const SERIES_OPTIONS = ["values", "input_file", "value_column", "date_column", "attribution"];
+/** The field of the file in the panel Dane, which its reading problems belong to. */
+export const FILE_FIELD = "input_file";
 
 /** The period stressed when the chosen one is not among the periods: T = 100 years, p 1%. */
 const FALLBACK_PERIOD = 100;
@@ -78,7 +89,7 @@ export const DISTRIBUTION_CLASS = Object.freeze({ gev: "s1", log_normal: "s2", p
 export const FIT_METHODS = Object.freeze(["l_moments", "mle", "moments", "least_squares"]);
 
 /**
- * The line-style classes of the fit methods (css/charts.css): L-moments solid, maximum
+ * The line-style classes of the fit methods (the kit's nogat-chart.css and css/charts.css): L-moments solid, maximum
  * likelihood dashed, moments dotted, least squares dash-dot; the colour is the
  * distribution's.
  */
@@ -89,14 +100,14 @@ export const METHOD_CLASS = Object.freeze({ l_moments: "fm-lmom", mle: "fm-mle",
  * distribution shown by L-moments only, every axis automatic; the return periods are the
  * catalog's default, set when the command's entry arrives.
  *
- * @returns {{source: "file"|"paste", values: object, chosen: number|null,
+ * @returns {{source: "file"|"paste", file: object|null, values: object, chosen: number|null,
  *   shown: {distributions: string[], methods: string[]}, axes: object}} the state
  */
 export function initialState() {
   return {
     source: "file",
+    file: null,
     values: {
-      input_file: "",
       value_column: "",
       date_column: "",
       values: "",
@@ -105,6 +116,45 @@ export function initialState() {
     shown: { distributions: [...DISTRIBUTIONS], methods: ["l_moments"] },
     axes: {},
   };
+}
+
+/**
+ * Stored inputs made current: a store from before the page read files itself names a file
+ * of the server's session (`values.input_file`, "in/<name>"), which is gone, so the section
+ * opens without a file, naming it (`why` "session"), and without the columns and the
+ * hand-off that came with it.
+ *
+ * @param {unknown} stored the stored inputs
+ * @returns {unknown} the inputs (the same object when already current)
+ */
+export function upgraded(stored) {
+  const values = stored && typeof stored === "object" ? stored.values : null;
+  if (!values || typeof values !== "object" || typeof values.input_file !== "string") return stored;
+  const { input_file: path, ...rest } = values;
+  const name = path.replace(/^in\//, "");
+  return {
+    ...stored,
+    file: name ? { name, text: null, why: "session" } : null,
+    values: { ...rest, value_column: "", date_column: "" },
+    received: name ? null : stored.received,
+  };
+}
+
+/**
+ * The section's inputs, stored after every change (persist.js), a store from before the
+ * page read files itself made current first (upgraded).
+ *
+ * @returns {[object, Function, () => void, boolean]} as usePersistentState
+ */
+export function useSectionState() {
+  // Before usePersistentState reads the store: the initializers of hooks run in order
+  useState(() => {
+    const stored = loadState(SECTION);
+    const current = upgraded(stored);
+    if (current !== stored) saveState(SECTION, current);
+    return null;
+  });
+  return usePersistentState(SECTION, initialState);
 }
 
 /**
@@ -218,224 +268,200 @@ export function secondPeriod(periods, stressed) {
 }
 
 /**
- * The index of the catalog's `one_of` group that reads a file.
+ * The catalog index of the `one_of` group of the inline series (`values`): every run sends
+ * its series inline, that of a file read in the browser too.
  *
  * @param {object} model the result of fieldModel
- * @returns {number} the index (the file group: the one holding `input_file`)
+ * @returns {number} the index of the group holding `values`
  */
-export function fileGroup(model) {
-  const found = model && model.oneOf ? model.oneOf.groups.findIndex((group) => group.members.includes("input_file")) : -1;
-  return found < 0 ? 0 : found;
+export function seriesGroup(model) {
+  const found = model && model.oneOf ? model.oneOf.groups.find((group) => group.members.includes("values")) : null;
+  return found ? found.index : 0;
 }
 
 /**
  * The values of the form for the catalog's model: the inputs, every distribution by every
- * fit method (the filters choose what is shown) and the chosen `one_of` group.
+ * fit method (the filters choose what is shown) and the group of the inline series.
  *
- * @param {{source: string, values: object}} state the section's inputs
+ * @param {{values: object}} state the section's inputs
  * @param {object|null} model the result of fieldModel (null before the entry arrives)
  * @returns {object} the values
  */
 export function formValues(state, model) {
   const values = { ...state.values, ...EVERY_COMBINATION };
-  if (!model || !model.oneOf) return values;
-  const file = fileGroup(model);
-  const paste = model.oneOf.groups.findIndex((group) => group.index !== file);
-  return { ...values, [ONE_OF_KEY]: state.source === "paste" ? paste : file };
+  return model && model.oneOf ? { ...values, [ONE_OF_KEY]: seriesGroup(model) } : values;
 }
 
 /**
- * A column name without its unit in square brackets: "Qmax [m3/s]" gives "Qmax".
+ * A field of the panel Dane for an option the form does not take (the file and its
+ * columns, read in the page): its label and the catalog's Polish meaning.
  *
- * @param {string} name the column's name
- * @returns {string} the name without the unit
+ * @param {object} doc the command's catalog document
+ * @param {string} name the option, e.g. "value_column"
+ * @param {string} label the field's label
+ * @returns {{name: string, label: string, description: string, defaultText: null}} the field
  */
-function stripUnit(name) {
-  return String(name).replace(/\s*\[[^\]]*\]\s*$/, "").trim();
+export function catalogField(doc, name, label) {
+  const option = ((commandEntry(doc) || {}).options || []).find((item) => item.name === name) || {};
+  const polish = (option.i18n && option.i18n.pl) || {};
+  return { name, label, description: polish.description || option.description || "", defaultText: null };
+}
+
+/** The longest text of a file kept between visits [characters]: the browser keeps a few MB for the whole page. */
+const KEPT_CHARS = 1_000_000;
+
+/** The texts of the files too long to keep, by name: they stay until the page closes. */
+const held = new Map();
+
+/**
+ * What the section keeps of a file read in the browser: its name, text and size, and the
+ * kind "handoff" of a station's series handed off (its hand-off's text, read as JSON). A
+ * text longer than KEPT_CHARS stays in the page and is not stored (`why` "size").
+ *
+ * @param {{name: string, text: string, bytes?: number|null, kind?: string|null}} file the
+ *   file's name, its text, the size of its bytes and its kind
+ * @returns {{name: string, text: string|null, bytes: number|null, kind?: string,
+ *   why?: string}} what the section keeps
+ */
+export function keptFile({ name, text, bytes = null, kind = null }) {
+  const kept = { name, bytes, ...(kind ? { kind } : {}) };
+  if (text.length <= KEPT_CHARS) return { ...kept, text };
+  held.set(name, text);
+  return { ...kept, text: null, why: "size" };
 }
 
 /**
- * The option value naming a column: its name without the unit when that is unique among
- * the columns (as Hydrolog resolves it), else the full name.
+ * The text of a kept file.
  *
- * @param {string} name the column's name
- * @param {string[]} columns every column of the file
- * @returns {string} the value of `value_column` or `date_column`
+ * @param {object|null} file what the section keeps of the file
+ * @returns {string|null} its text, null when the page no longer has it (a file of a former
+ *   server's session, a long one after the page closed)
  */
-export function columnOption(name, columns) {
-  const short = stripUnit(name);
-  if (!short || short === name) return name;
-  const matches = columns.filter((column) => column === short || stripUnit(column) === short);
-  return matches.length === 1 ? short : name;
+export function fileText(file) {
+  if (!file) return null;
+  if (typeof file.text === "string") return file.text;
+  return file.why === "size" ? (held.get(file.name) ?? null) : null;
 }
 
-/**
- * The column an option value names, as Hydrolog resolves it: the exact name, else the one
- * column whose name without the unit matches.
- *
- * @param {string} value the option's value
- * @param {string[]} columns every column of the file
- * @returns {string|null} the column, null when none or several match
- */
-export function resolveColumn(value, columns) {
-  if (!value) return null;
-  if (columns.includes(value)) return value;
-  const matches = columns.filter((column) => stripUnit(column) === value.trim());
-  return matches.length === 1 ? matches[0] : null;
-}
+const readings = new WeakMap();
 
 /**
- * Read the columns of a series file in the browser: a CSV with a header (comma, semicolon
- * or tab) or a JSON document (records, columns or a list of numbers), as Hydrolog reads it:
- * the columns of the providers' lines (attribution.js LINE_COLUMNS: DEV-20.5's and the two
- * more of Obserwator 3.0.x) are not data and are left out.
+ * The table of a kept file, as Hydrolog reads it (series-file.js), read once per file.
  *
- * @param {string} text the file's text
- * @returns {{columns: string[], rows: number, cells: (column: string) => unknown[]}} the
- *   column names, the count of data rows and the cells of a column
- * @throws {Error} when the file has no header or is not valid JSON
+ * @param {object|null} file what the section keeps of the file
+ * @returns {{table: object|null, message?: string}|null} the table, or the Polish problem
+ *   that keeps Hydrolog from reading it; null without a text
  */
-function readColumns(text) {
-  const source = String(text || "").replace(/^\ufeff/, "");
-  const start = source.trimStart()[0];
-  const data = (name) => !LINE_COLUMNS.includes(name);
-  if (start === "[" || start === "{") {
-    const doc = JSON.parse(source);
-    if (Array.isArray(doc) && doc.every((item) => typeof item === "number" || item === null)) {
-      return { columns: ["values"], rows: doc.length, cells: () => doc };
+export function readFile(file) {
+  const text = fileText(file);
+  if (text === null) return null;
+  let reading = readings.get(file);
+  if (!reading) {
+    try {
+      reading = { table: readSeriesFile(text, { name: file.name, json: file.kind === "handoff" }) };
+    } catch (error) {
+      if (!(error instanceof SeriesFileError)) throw error;
+      reading = { table: null, message: error.message };
     }
-    if (Array.isArray(doc)) {
-      const columns = [];
-      for (const record of doc) {
-        if (record && typeof record === "object") for (const key of Object.keys(record)) if (data(key) && !columns.includes(key)) columns.push(key);
+    readings.set(file, reading);
+  }
+  return reading;
+}
+
+/**
+ * The columns of a new file: the last column of numbers (the variable of a station's
+ * series) and the column of dates of a daily series, as the names that find them.
+ *
+ * @param {object} table the file's table
+ * @returns {{value_column: string, date_column: string}} the columns, "" for none
+ */
+export function guessedColumns(table) {
+  const value = guessValueColumn(table);
+  const date = guessDateColumn(table);
+  return { value_column: value ? columnOption(value, table.columns) : "", date_column: date ? columnOption(date, table.columns) : "" };
+}
+
+/**
+ * The series of a file for the runs, as Hydrolog reads the file with its column options
+ * (series-file.js seriesOf): the values with the dates of the date column, or, without one,
+ * the years of the file's year column (Hydrolog's `year_column` of the homogeneity tests);
+ * the years of the maxima for display also from a column of years in any order (maxima
+ * ranked by value).
+ *
+ * @param {object} table the file's table
+ * @param {{value_column?: string, date_column?: string}} values the columns chosen
+ * @returns {{series: object, years: number[]|null}|{problem: {option: string, message:
+ *   string}}} the series (seriesOf) and the years of its maxima, or the problem of the
+ *   option it belongs to (FILE_FIELD for the file)
+ */
+export function fileSeries(table, values) {
+  const valueColumn = values.value_column || null;
+  const dateColumn = values.date_column || null;
+  try {
+    const years = dateColumn ? null : yearColumn(table, valueColumn ? resolveColumn(valueColumn, table.columns) : null);
+    const series = seriesOf(table, { valueColumn, dateColumn, yearColumn: years });
+    let shown = series.years;
+    if (!shown && !series.dates) {
+      const other = table.columns.find((column) => column !== series.column && yearsOfColumn(table, column));
+      if (other) {
+        const all = yearsOfColumn(table, other);
+        shown = series.rows.map((row) => all[row]);
       }
-      return { columns, rows: doc.length, cells: (column) => doc.map((record) => (record ? record[column] : null)) };
     }
-    if (doc && typeof doc === "object") {
-      const columns = Object.keys(doc).filter((key) => data(key) && Array.isArray(doc[key]));
-      const rows = columns.length ? doc[columns[0]].length : 0;
-      return { columns, rows, cells: (column) => doc[column] || [] };
-    }
-    throw new Error("JSON");
+    return { series, years: shown };
+  } catch (error) {
+    if (!(error instanceof SeriesFileError)) throw error;
+    return { problem: { option: error.option || FILE_FIELD, message: error.message } };
   }
-  const table = readTable(source);
-  if (!table.header) throw new Error("CSV");
-  const names = table.header.map((name) => name.trim());
-  return {
-    columns: names.filter(data),
-    rows: table.rows.length,
-    cells: (column) => {
-      const index = names.indexOf(column);
-      return table.rows.map((row) => (index >= 0 ? row[index] : undefined));
-    },
-  };
 }
 
 /**
- * Whether a cell is a number or a missing value (empty, NaN, NA).
+ * The options of a file's series in a run of the section: its values, with the dates of a
+ * daily series.
  *
- * @param {unknown} cell the cell
- * @returns {"number"|"missing"|"other"} the kind
+ * @param {{values: number[], dates: string[]|null}} series the series (fileSeries)
+ * @returns {{values: number[], dates?: string[]}} the options
  */
-function cellKind(cell) {
-  if (cell === null || cell === undefined) return "missing";
-  if (typeof cell === "number") return Number.isFinite(cell) ? "number" : "missing";
-  const text = String(cell).trim();
-  if (!text || /^(nan|na|n\/a|null|none)$/i.test(text)) return "missing";
-  const value = parseNumber(text);
-  return value === null || Number.isNaN(value) ? "other" : "number";
+export function seriesOptions(series) {
+  return series.dates ? { values: series.values, dates: series.dates } : { values: series.values };
 }
 
 /**
- * A guess of the value column of a file: the last column of numbers.
- *
- * @param {{columns: string[], cells: Function}} table the columns of readColumns
- * @returns {string|null} the column
- */
-export function guessValueColumn(table) {
-  const numeric = table.columns.filter((column) => {
-    const kinds = table.cells(column).map(cellKind);
-    return kinds.includes("number") && !kinds.includes("other");
-  });
-  return numeric.length ? numeric[numeric.length - 1] : null;
-}
-
-/**
- * A guess of the date column of a file: the first column of ISO dates (a daily series).
- *
- * @param {{columns: string[], cells: Function}} table the columns of readColumns
- * @returns {string|null} the column, null for annual maxima
- */
-export function guessDateColumn(table) {
-  const iso = /^\d{4}-\d{2}-\d{2}([T ]00:00(:00(\.0+)?)?)?$/;
-  return (
-    table.columns.find((column) => {
-      const cells = table.cells(column).filter((cell) => cell !== null && cell !== undefined && String(cell).trim() !== "");
-      return cells.length > 0 && cells.every((cell) => iso.test(String(cell).trim()));
-    }) || null
-  );
-}
-
-/**
- * The cells of a column as years, when every one is a whole year (1000 to 2999).
- *
- * @param {{cells: Function}} table the file's columns
- * @param {string} column the column
- * @returns {number[]|null} the years in file order, null when a cell is not a year
- */
-function columnYears(table, column) {
-  const years = table.cells(column).map((cell) => parseNumber(cell === null || cell === undefined ? "" : String(cell)));
-  return years.every((year) => Number.isInteger(year) && year >= 1000 && year <= 2999) ? years : null;
-}
-
-/**
- * The years of the annual maxima of a file without dates: the column other than the
- * values whose every cell is a whole year (1000 to 2999), one per maximum.
- *
- * @param {{columns: string[], rows: number, cells: Function}} table the file's columns
- * @param {string} valueColumn the value column (as resolved)
- * @param {number} count the count of maxima the result holds
- * @returns {number[]|null} the years in file order, null when there is no such column
- */
-function fileYears(table, valueColumn, count) {
-  if (!table || table.rows !== count) return null;
-  for (const column of table.columns) {
-    if (column === valueColumn) continue;
-    const years = columnYears(table, column);
-    if (years) return years;
-  }
-  return null;
-}
-
-/**
- * The year column of a file of annual maxima, which Hydrolog takes as `year_column`: the
- * first column other than the values whose cells are whole years, strictly increasing.
- *
- * @param {{columns: string[], cells: Function}} table the file's columns
- * @param {string|null} valueColumn the value column (as resolved)
- * @returns {string|null} the column, null when the file has none
- */
-function yearColumn(table, valueColumn) {
-  const increasing = (years) => Boolean(years) && years.every((year, index) => index === 0 || year > years[index - 1]);
-  return table.columns.find((column) => column !== valueColumn && increasing(columnYears(table, column))) || null;
-}
-
-/**
- * The options of `stats homogeneity` for the series of a run of the section: the pasted
- * values, or the file with its value and date columns; the annual maxima of a file without
- * dates also take its year column, so the split and the change point have their years.
+ * The options of `stats homogeneity` for the series of a run of the section: its values
+ * with the dates of a daily series, or with the years of a file's annual maxima (so the
+ * split and the change point have their years), and the providers' lines.
  *
  * @param {object} sent the options of the run of `stats flood-frequency`
- * @param {{columns: string[], cells: Function}|null} table the file's columns, if read
+ * @param {{years: number[]|null}|null} series the file's series (fileSeries), null for
+ *   pasted values
  * @returns {object} the options
  */
-export function homogeneityOptions(sent, table) {
-  const options = {};
-  for (const name of SERIES_OPTIONS) if (sent[name] !== undefined) options[name] = sent[name];
-  if (options.input_file === undefined || options.date_column !== undefined || !table) return options;
-  const valueColumn = options.value_column ? resolveColumn(options.value_column, table.columns) : table.columns[0];
-  const column = yearColumn(table, valueColumn);
-  return column ? { ...options, year_column: column } : options;
+export function homogeneityOptions(sent, series) {
+  const options = { values: sent.values };
+  if (sent.dates) options.dates = sent.dates;
+  else if (series && series.years) options.years = series.years;
+  if (sent.attribution) options.attribution = sent.attribution;
+  return options;
+}
+
+/**
+ * The call shown with a result: the options sent, for a file read from the person's disk
+ * the file with its columns instead of its series (the call the person runs with that
+ * file, which brings its own lines).
+ *
+ * @param {object} sent the options of the run
+ * @param {object|null} file what the section keeps of the file, null for pasted values
+ * @param {{value_column?: string, date_column?: string}} values the columns chosen
+ * @returns {object} the options of the call
+ */
+export function callOptions(sent, file, values) {
+  if (!file || file.kind === "handoff") return sent;
+  const call = { input_file: file.name, value_column: values.value_column };
+  if (values.date_column) call.date_column = values.date_column;
+  for (const [name, value] of Object.entries(sent)) {
+    if (!["values", "dates", "attribution"].includes(name)) call[name] = value;
+  }
+  return call;
 }
 
 /**
@@ -464,16 +490,15 @@ export function rankedMaxima(result, years) {
 
 /**
  * The years of a result's maxima: the hydrological years of a daily series, else those of
- * the file.
+ * the file, one per maximum.
  *
  * @param {object} result the result
- * @param {{columns: string[], rows: number, cells: Function}|null} table the file's columns
- * @param {string|null} valueColumn the value column as resolved
+ * @param {number[]|null} years the years of the file's maxima (fileSeries)
  * @returns {number[]|null} the years
  */
-export function maximaYears(result, table, valueColumn) {
+export function maximaYears(result, years) {
   if (Array.isArray(result.hydrological_years)) return result.hydrological_years;
-  return table && valueColumn ? fileYears(table, valueColumn, result.n_years) : null;
+  return years && years.length === result.n_years ? years : null;
 }
 
 /**
@@ -637,44 +662,3 @@ export function useCommandDoc(name) {
   return state;
 }
 
-const tables = new Map();
-
-/**
- * The columns of a session file, read in the browser from its bytes (fetched once per
- * content, with the session's header): the header and, for the table of annual maxima, the
- * cells.
- *
- * @param {string|null} path "in/<name>", null for none
- * @param {string|null} sha256 the file's digest in the session (null when it is not there)
- * @returns {{state: "none"|"loading"|"ok"|"error", table?: object, message?: string}} the columns
- */
-export function useFileTable(path, sha256) {
-  const key = path && sha256 ? `${path}|${sha256}` : null;
-  const [found, setFound] = useState(() => (key && tables.has(key) ? { state: "ok", table: tables.get(key) } : { state: key ? "loading" : "none" }));
-  useEffect(() => {
-    if (!key) {
-      setFound({ state: "none" });
-      return undefined;
-    }
-    if (tables.has(key)) {
-      setFound({ state: "ok", table: tables.get(key) });
-      return undefined;
-    }
-    let alive = true;
-    setFound({ state: "loading" });
-    api
-      .fileText(path)
-      .then((text) => {
-        const table = readColumns(text);
-        tables.set(key, table);
-        if (alive) setFound({ state: "ok", table });
-      })
-      .catch((error) => {
-        if (alive) setFound({ state: "error", message: String((error && error.message) || error) });
-      });
-    return () => {
-      alive = false;
-    };
-  }, [key]);
-  return found;
-}

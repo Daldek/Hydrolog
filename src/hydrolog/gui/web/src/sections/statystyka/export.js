@@ -2,8 +2,9 @@
 // ticked „W tabeli kwantyli” with the ends of their confidence intervals as CSV (comma
 // separator, decimal dot, UTF-8), the envelope as JSON, the probability plot as PNG and the
 // call of the run; the CSV and the PNG carry the providers' lines of the run's envelope
-// (Nogat DEV-20.5). The files are `hydrolog_quantiles_<series file>` (ExportButtons), a
-// pasted series's without its part.
+// (Nogat DEV-20.5). The files are `hydrolog_quantiles_<series>` (ExportButtons): the file
+// read without its extension, the subject of a station's series handed off; a pasted
+// series's without its part.
 
 import { linesOf } from "../../attribution.js";
 import { COMMAND, tickedFits } from "./state.js";
@@ -52,33 +53,37 @@ function quantilesCsv(result, ticked) {
 }
 
 /**
- * The subject of the file names of an export: the series' file without its extension, ""
- * for a pasted series.
+ * The subject of the file names of an export: the series' file without its extension, the
+ * subject of a hand-off, "" for a pasted series.
  *
- * @param {object} options the options of the run
+ * @param {{name: string|null, handoff: boolean}} run the run's series: its name, and
+ *   whether it was handed off
  * @returns {string} e.g. "maksima_roczne"
  */
-function subjectOf(options) {
-  return typeof options.input_file === "string" ? options.input_file.replace(/^in\//, "").replace(/\.[^.]+$/, "") : "";
+function subjectOf(run) {
+  if (!run.name) return "";
+  return run.handoff ? run.name : run.name.replace(/\.[^.]+$/, "");
 }
 
 /**
  * The export spec of a run.
  *
- * @param {{options: object, envelope: object, ticked: string[],
- *   chartSvg: {current: SVGSVGElement|null}|null}} run the options sent, the envelope, the
- *   keys of the combinations ticked for the quantile table and the ref of the chart when it
- *   is shown (PNG exports the chart on the screen)
+ * @param {{run: {name: string|null, handoff: boolean, call: object, envelope: object},
+ *   ticked: string[], chartSvg: {current: SVGSVGElement|null}|null}} spec the run (the
+ *   name of its series, its call and envelope), the keys of the combinations ticked for the
+ *   quantile table and the ref of the chart when it is shown (PNG exports the chart on the
+ *   screen)
  * @returns {object} the spec of ExportButtons
  */
-export function exportSpec({ options, envelope, ticked, chartSvg }) {
+export function exportSpec({ run, ticked, chartSvg }) {
+  const { envelope } = run;
   return {
     content: "quantiles",
-    subject: subjectOf(options),
+    subject: subjectOf(run),
     csv: () => quantilesCsv(envelope.result, ticked),
     json: () => envelope,
     chart: chartSvg ? () => chartSvg.current : undefined,
-    cli: { command: COMMAND, options },
+    cli: { command: COMMAND, options: run.call },
     lines: linesOf(envelope),
   };
 }

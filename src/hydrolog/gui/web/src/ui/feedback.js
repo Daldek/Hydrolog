@@ -1,7 +1,7 @@
 // „Zgłoś uwagę” (Nogat DEV-15.12, the dialog of Nogat's mockup): the button of the top bar
 // opens a native <dialog> (modal: Escape or a click beside it closes it) with one text
 // field and its counter (at most 5000 characters), the hint under it not to write personal
-// data (with the operator's address for an answer, `operator_email` of GET api/session,
+// data (with the operator's address for an answer, `operator_email` of the page's document,
 // when the deployment names one), the note of what the report carries besides the text,
 // Anuluj and Wyślij, and a status line; it closes 2 s after the report is stored. There is
 // no contact field: a report goes as {message, context}, the context built by the page
@@ -10,7 +10,7 @@
 
 import { api } from "../api.js";
 import { feedbackContext } from "../context.js";
-import { useSession } from "../controls/file-field.js";
+import { useSession } from "../session.js";
 import { html, useEffect, useId, useRef, useState } from "../html.js";
 import { t } from "../labels/common.js";
 import { describeError } from "../labels/errors.js";
@@ -70,7 +70,7 @@ function failure(error) {
 /**
  * The hint under the text field: no personal data, and where to write for an answer.
  *
- * @param {object|null} session hydrolog-gui-session/1, null until it arrives
+ * @param {object|null} session the page's document (session.js), null until it arrives
  * @returns {string} the hint
  */
 function feedbackHint(session) {

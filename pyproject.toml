@@ -62,14 +62,21 @@ viz = [
 # The PMAXTP depths of IMGW-PIB (`precip pmaxtp`, ADR-0018), fetched through Obserwator:
 # the only command that uses the network. Obserwator is a Git tag, not on PyPI, so
 # `[tool.uv.sources]` pins its tag (REL-5.1), or the commit of Nogat's release set
-# before its release (the release commit replaces it with a tag). The "gui" and "all"
-# extras repeat it.
+# before its release (the release commit replaces it with a tag). The "server", "gui"
+# and "all" extras repeat it.
 pmaxtp = [
     "obserwator>=3.1.0,<4",
 ]
-# The web GUI (`hydrolog gui serve`, the `nogat.gui` module): Starlette's routing,
-# StaticFiles and TestClient, served by uvicorn, and Obserwator for the PMAXTP depth of
-# „Hydrogram zlewni”. The "all" extra repeats it.
+# `hydrolog server`, the REST interface of the catalog (ADR-0075): Starlette's routing
+# and TestClient, served by uvicorn, and Obserwator for `precip pmaxtp`. The "gui" and
+# "all" extras repeat it.
+server = [
+    "starlette>=1.10,<2",
+    "uvicorn>=0.54,<1",
+    "obserwator>=3.1.0,<4",
+]
+# The web GUI (`hydrolog gui serve`): the server of the "server" extra with the page
+# (its StaticFiles), and Obserwator for the PMAXTP depth of „Hydrogram zlewni”.
 gui = [
     "starlette>=1.10,<2",
     "uvicorn>=0.54,<1",
@@ -90,10 +97,6 @@ all = [
 hydrolog = "hydrolog.cli.main:main"
 hydrolog-mcp = "hydrolog.mcp.server:main"
 
-# The GUI as a hosted module of Nogat's GUI platform (plan 2026-11-02, D4).
-[project.entry-points."nogat.gui"]
-hydrolog = "hydrolog.gui:gui_module"
-
 [project.urls]
 Homepage = "https://github.com/Daldek/Hydrolog"
 Source = "https://github.com/Daldek/Hydrolog.git"
@@ -112,9 +115,9 @@ hydrolog = ["py.typed", "_data/agents/*.md", "_data/tables/*.csv", "schemas/*.js
 version = {attr = "hydrolog.__version__"}
 
 [tool.uv.sources]
-# Obserwator 3.3.2, the tag of Nogat's release set candidate-18 (REL-5.1); its
-# version is within the declared range >=3.1.0,<4.
-obserwator = { git = "https://github.com/Daldek/Obserwator.git", tag = "v3.3.2" }
+# Obserwator 3.5.0, the tag of Nogat's release set candidate-19 (v0.7.0, REL-5.1);
+# its version is within the declared range >=3.1.0,<4.
+obserwator = { git = "https://github.com/Daldek/Obserwator.git", tag = "v3.5.0" }
 
 [dependency-groups]
 dev = [

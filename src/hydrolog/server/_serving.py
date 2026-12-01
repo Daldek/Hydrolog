@@ -1,19 +1,20 @@
-"""uvicorn for :func:`hydrolog.gui.server.serve` (imported with the ``gui`` extra).
+"""uvicorn for :func:`hydrolog.server.serve` (imported with the ``server`` extra).
 
 The server keeps Nogat's logs (DEV-12.4 to DEV-12.9) through
-:class:`~hydrolog.gui.nogat_logging.ServerLog`: the access log of the app's
-:class:`~hydrolog.gui.nogat_logging.AccessLog`, the application log and the lifecycle
-records in ``<state_dir>/hydrolog/logs/<kind>-YYYY-MM-DD.jsonl``, deleted after 14 days
-by the server itself; standard error gets only the lifecycle records and the errors
-reduced to their type. uvicorn runs with ``log_config=None`` and ``access_log=False``
-(its access line names the client), and while the server runs the CLI's own handler
-of the ``hydrolog`` logger is set aside, so the log reaches standard error only as
-those records. What is logged before the log starts (the warnings of ``gui serve``
-and of building the app) is held and written as app records once it has started
-(DEV-12.7). Behind a proxy uvicorn takes the client's address from
-``X-Forwarded-For`` only when the connection comes from ``FORWARDED_ALLOW_IPS``
-(``127.0.0.1`` by default: a proxy on the same machine, such as ``cloudflared``); no
-log holds it.
+:class:`~hydrolog.server.nogat_logging.ServerLog`: the access log of the app's
+:class:`~hydrolog.server.nogat_logging.AccessLog`, the application log and the
+lifecycle records in ``<state_dir>/hydrolog/logs/<kind>-YYYY-MM-DD.jsonl``, deleted
+after 14 days by the server itself; standard error gets only the lifecycle records and
+the errors reduced to their type. uvicorn runs with ``log_config=None`` and
+``access_log=False`` (its access line names the client), and while the server runs the
+CLI's own handler of the ``hydrolog`` logger is set aside, so the log reaches standard
+error only as those records. What is logged before the log starts (the warnings of
+``gui serve`` and of building the app) is held and written as app records once it has
+started (DEV-12.7). Behind a proxy the app itself takes the client's address from
+``X-Forwarded-For`` only when the connection comes from a trusted proxy
+(``FORWARDED_ALLOW_IPS``, ``127.0.0.1`` by default: a proxy on the same machine, such as
+``cloudflared``; :mod:`hydrolog.server._app`), so uvicorn's own proxy headers are off;
+no log holds the address.
 """
 
 from __future__ import annotations
@@ -30,7 +31,7 @@ from collections.abc import Callable, Iterator, Sequence
 import uvicorn
 from starlette.applications import Starlette
 
-from hydrolog.gui.nogat_logging import ServerLog
+from hydrolog.server.nogat_logging import ServerLog
 
 _GRACE_S = 5
 """How long open requests may take to end at a stop [s]."""
@@ -157,12 +158,11 @@ def run(
         app,
         log_config=None,
         access_log=False,
-        proxy_headers=True,
+        proxy_headers=False,
         lifespan="on",
         timeout_graceful_shutdown=_GRACE_S,
     )
-    gui = getattr(app.state, "gui", None)
-    public = getattr(gui, "public", None) is not None
+    public = bool(getattr(app.state, "public", False))
     with _without_cli_handlers():
         log.start({"url": url, "public": public})
         try:

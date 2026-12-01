@@ -42,7 +42,7 @@ from tests.e2e.conftest import (
     kamiennik_inputs,
     seed_hydrogram,
 )
-from tests.e2e.test_siec import BADGE, NODE, SIDEWAYS, canvas_cells
+from tests.e2e.test_siec import BADGE, NODE, ROUTE, SIDEWAYS, canvas_cells
 from tests.e2e.test_siec_editor import (
     PANEL,
     SECTION,
@@ -338,7 +338,7 @@ def test_kamiennik_alone_and_as_a_networks_subcatchment_gives_one_peak(
     chooser.value.set_files(str(FIXTURES / "kamiennik.json"))
     expect(panel.locator("#sn-area_km2")).to_have_value("37,22")
     choose(page, "sn-uh-label", "SCS")
-    with page.expect_response(lambda answer: "/api/run/route/network" in answer.url):
+    with page.expect_response(lambda answer: ROUTE in answer.url):
         page.get_by_role("button", name="Oblicz sieć").click()
     expect(page.locator(BADGE)).to_have_attribute("data-state", "ok")
     page.get_by_role("radio", name="Tabela węzłów").click()

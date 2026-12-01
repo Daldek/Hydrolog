@@ -14,13 +14,16 @@ nodes miss values opens at the layout of its structure (``route schematic
 --structure-only``, ADR-0025), also from its first picture on; a structural problem
 stands in provisional rows until it is mended, and inputs stored before the canvas are
 laid out like a file without positions. The PNG leaves out the marks of editing. „Oblicz
-sieć” writes the document, positions included, to the session and runs ``route
-network``; the outlet's and every node's values are those of the library. A network
-loaded from a file with its referenced files (an inflows file and a rating table)
-computes too, and every node type opens its form. A node is chosen by a click, Enter
-or Space on the canvas and in the node table; a changed reach method shows its fields
-and marks the result stale. The SVG of Hydrolog and the network's document export, the
-document with the positions shown.
+sieć” sends the document inline, positions included, to ``route network`` (with
+``include_schematic``) and nothing to the old private API (``api/files``, ``api/run``,
+``api/session``); the outlet's and every node's values are those of the library. A
+network loaded from a file with its referenced files (an inflows file and a rating
+table) reads them in the browser, sends their tables in its nodes, and computes as the
+library computes the files; every node type opens its form. A node is chosen by a click,
+Enter or Space on the canvas and in the node table; a changed reach method shows its
+fields and marks the result stale. The SVG export is the run's ``schematic_svg``, a
+node's CSV is the table ``route network --output-dir`` writes for the network sent, and
+the network's document exports with the positions shown.
 A phone in the dark theme shows the canvas without scrolling sideways. A reach refused
 at the network's step says where the step is set and changes in one click to a typed
 lag, which computes, or to a level-pool storage, which waits for its table.
@@ -32,18 +35,23 @@ from pathlib import Path
 from typing import Any
 from xml.etree import ElementTree
 
-from playwright.sync_api import Page, expect
+from playwright.sync_api import Page, Response, expect
 
+from hydrolog._attribution import provider_lines
 from hydrolog.catalog import run_command
+from hydrolog.catalog.inputs import load_rating, read_table, table_hydrograph
 from hydrolog.routing import RoutingNetwork
 from hydrolog.testing import example_network_document, placed
 from tests.e2e.conftest import Tab, load_network, open_part
-from tests.e2e.test_session import session_text
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 BADGE = ".topbar .badge.status"
 NODE = 'svg.schem g.node[data-node="{}"]'
 SAID = '[data-canvas="said"]'
+ROUTE = "/api/v1/route/network"
+"""The page's runs of ``route network``."""
+PRIVATE = ("/api/files", "/api/run/", "/api/session")
+"""The routes of the GUI's former private API, which the page no longer calls."""
 COLUMN = 110
 """Pixels across the canvas per grid unit at a zoom of 1 (``editor/geometry.js``)."""
 ROW = 74
@@ -190,11 +198,25 @@ def open_section(tab: Tab) -> Page:
     return tab.page
 
 
-def compute(page: Page) -> None:
-    """Press „Oblicz sieć” and wait for the current result."""
-    with page.expect_response(lambda answer: "/api/run/route/network" in answer.url):
+def compute(page: Page) -> Response:
+    """Press „Oblicz sieć”, wait for the current result and return Hydrolog's answer
+    (its request holds the options sent)."""
+    with page.expect_response(lambda answer: ROUTE in answer.url) as answered:
         page.get_by_role("button", name="Oblicz sieć").click()
     expect(page.locator(BADGE)).to_have_attribute("data-state", "ok")
+    return answered.value
+
+
+def watch_requests(page: Page) -> list[str]:
+    """Return the list the URLs of the page's requests are appended to from now on."""
+    urls: list[str] = []
+    page.on("request", lambda request: urls.append(request.url))
+    return urls
+
+
+def private_calls(urls: list[str]) -> list[str]:
+    """Return the requests to the former private API (PRIVATE) among ``urls``."""
+    return [url for url in urls if any(route in url for route in PRIVATE)]
 
 
 def centre(page: Page, node: str) -> float:
@@ -227,13 +249,7 @@ def drag(page: Page, node: str, steps: Cell) -> None:
 
 
 def test_a_first_visit_is_empty_and_clearing_returns_there(tab: Tab) -> None:
-    sent: list[str] = []
-    tab.page.on(
-        "request",
-        lambda request: (
-            sent.append(request.url) if "/api/run/" in request.url else None
-        ),
-    )
+    sent = watch_requests(tab.page)
     tab.open("#siec")
     page = tab.page
     section = page.locator('section[data-section="siec"]')
@@ -255,24 +271,19 @@ def test_a_first_visit_is_empty_and_clearing_returns_there(tab: Tab) -> None:
     expect(page.locator("svg.schem")).to_have_count(0)
     page.reload()
     expect(hint).to_be_visible()
-    assert not any("/api/run/route/network" in url for url in sent)
+    assert not any(ROUTE in url for url in sent)
+    assert private_calls(sent) == []
 
 
 def test_the_example_is_drawn_first_and_computes_the_librarys_values(tab: Tab) -> None:
-    runs: list[str] = []
-    tab.page.on(
-        "request",
-        lambda request: (
-            runs.append(request.url) if "/api/run/" in request.url else None
-        ),
-    )
+    runs = watch_requests(tab.page)
     page = open_section(tab)
 
     # At the cells of Hydrolog's layout from the first picture on, never in provisional
     # rows first; every edge by rule D as the library draws it; turned: the sources on
     # top, the outlet at the bottom
-    assert any("/api/run/route/schematic" in url for url in runs)
-    assert not any("/api/run/route/network" in url for url in runs)
+    assert any("/api/v1/route/schematic" in url for url in runs)
+    assert not any(ROUTE in url for url in runs)
     hydrolog_cells, hydrolog_routes = library(example_network_document())
     assert first_drawn(page) == hydrolog_cells
     assert canvas_cells(page) == hydrolog_cells
@@ -331,8 +342,8 @@ def test_the_example_is_drawn_first_and_computes_the_librarys_values(tab: Tab) -
     # A row chooses its node: its chart (inflow and outflow) and numbers in Wyniki
     page.locator('.node-table tr[data-node-row="R_J1"] button').click()
     result = page.locator('[data-node-res="R_J1"]')
-    expect(result.locator(".chart-legend")).to_contain_text("Dopływ J1")
-    expect(result.locator(".chart-legend")).to_contain_text("Odpływ R_J1")
+    expect(result.locator(".nogat-chart-legend")).to_contain_text("Dopływ J1")
+    expect(result.locator(".nogat-chart-legend")).to_contain_text("Odpływ R_J1")
     expect(result.locator('[data-param="peak_attenuation_pct"] td').first).to_have_text(
         polish(expected["R_J1"]["peak_attenuation_pct"], 1)
     )
@@ -340,6 +351,7 @@ def test_the_example_is_drawn_first_and_computes_the_librarys_values(tab: Tab) -
 
 
 def test_a_network_file_with_its_files_opens_every_node_type(tab: Tab) -> None:
+    urls = watch_requests(tab.page)
     tab.open("#siec")
     page = tab.page
     load_network(
@@ -349,7 +361,11 @@ def test_a_network_file_with_its_files_opens_every_node_type(tab: Tab) -> None:
         FIXTURES / "pond_rating.csv",
     )
     expect(page.locator('[data-network-file="network_flood.json"]')).to_be_visible()
+    # Both files are read in the browser: the rating table of D and the inflows file
     expect(page.locator('[data-rating="pond_rating.csv"]')).to_have_class("ok")
+    expect(
+        page.locator('[data-step="network"] [data-key="inflows_file"] select')
+    ).to_have_value("network_inflows.csv")
     expect(page.locator("svg.schem g.node")).to_have_count(6)
 
     kinds = {
@@ -378,7 +394,7 @@ def test_a_network_file_with_its_files_opens_every_node_type(tab: Tab) -> None:
         channel.locator('[data-key="muskingum-cunge.manning_n"] input')
     ).to_have_value("0,035")
 
-    compute(page)
+    answer = compute(page)
     expected = routed(
         {
             "network_file": str(FIXTURES / "network_flood.json"),
@@ -389,6 +405,25 @@ def test_a_network_file_with_its_files_opens_every_node_type(tab: Tab) -> None:
     expect(page.locator('[data-tile="peak"] .v')).to_have_text(
         f"{polish(expected['OUT']['peak_m3s'], 1)} m³/s"
     )
+    # The network went inline with the files' tables in its nodes, as Hydrolog reads
+    # them: D's storage-outflow table, each subcatchment's column of the inflows file
+    sent = answer.request.post_data_json or {}
+    assert sorted(sent) == ["include_schematic", "network"]
+    assert sent["include_schematic"] is True
+    nodes = {node["id"]: node for node in sent["network"]["nodes"]}
+    rating = load_rating(rating_file=FIXTURES / "pond_rating.csv")
+    assert "rating_file" not in nodes["D"]
+    assert nodes["D"]["storage_m3"] == rating.storage_m3.tolist()
+    assert nodes["D"]["outflow_m3s"] == rating.outflow_m3s.tolist()
+    assert rating.stage_m is not None
+    assert nodes["D"]["stage_m"] == rating.stage_m.tolist()
+    inflows = read_table(FIXTURES / "network_inflows.csv")
+    for node, column in (("A", "A"), ("B", "tributary_B")):
+        hydrograph = table_hydrograph(inflows, None, column)
+        assert "value_column" not in nodes[node]
+        assert nodes[node]["times_min"] == hydrograph.times_min.tolist()
+        assert nodes[node]["discharge_m3s"] == hydrograph.discharge_m3s.tolist()
+    assert private_calls(urls) == []
 
 
 def test_keys_choose_nodes_and_a_new_method_marks_the_result_stale(tab: Tab) -> None:
@@ -414,9 +449,8 @@ def test_keys_choose_nodes_and_a_new_method_marks_the_result_stale(tab: Tab) -> 
     expect(page.locator(BADGE)).to_have_attribute("data-state", "stale")
     expect(page.locator('[data-stale="true"]')).to_be_visible()
 
-    compute(page)
+    sent = (compute(page).request.post_data_json or {})["network"]
     expect(page.locator('[data-stale="true"]')).to_have_count(0)
-    sent = json.loads(session_text(page, "in/siec.json"))
     reach = next(node for node in sent["nodes"] if node["id"] == "R_A")
     x, y = library(example_network_document())[0]["R_A"]
     assert reach == {
@@ -440,12 +474,47 @@ def test_the_svg_and_the_network_document_export(tab: Tab) -> None:
     example = example_network_document()
     assert document == as_written(with_cells(example, library(example)[0]))
 
-    compute(page)
+    answer = compute(page)
     with page.expect_download() as drawing:
         page.locator('[data-export="svg"]').click()
     svg = Path(drawing.value.path()).read_text(encoding="utf-8")
     assert svg.lstrip().startswith("<svg")
+    assert svg == answer.json()["result"]["schematic_svg"]
     assert drawing.value.suggested_filename == "hydrolog_network-schematic.svg"
+
+
+def test_a_nodes_csv_is_the_table_route_network_writes(
+    tab: Tab, tmp_path: Path
+) -> None:
+    """The CSV of a node, written in the page, is the table that ``route network
+    --output-dir`` writes for the network sent (csv_with_attribution: the columns, the
+    numbers in Python's shortest exact form, the providers' lines in the two trailing
+    columns), so it stays a hand-off to a hydraulic model and to the ``route``
+    commands."""
+    lines = provider_lines()["imgw"]
+    path = tmp_path / "siec.json"
+    document = {**example_network_document(), **lines}
+    path.write_text(json.dumps(document), encoding="utf-8")
+    tab.open("#siec")
+    page = tab.page
+    load_network(page, path)
+    expect(page.locator("svg.schem g.node")).to_have_count(8)
+    sent = compute(page).request.post_data_json or {}
+    assert set(lines["attribution"]) <= set(sent["attribution"])
+    written = tmp_path / "out"
+    options = {key: value for key, value in sent.items() if key != "include_schematic"}
+    options["output_dir"] = str(written)
+    run_command("route network", options)
+    open_part(page, 'section[data-section="siec"]', "exports")
+    for node in ("C", "R_J1", "OUT"):
+        page.locator(NODE.format(node)).click()
+        with page.expect_download() as saved:
+            page.locator('[data-export="csv-node"]').click()
+        name = f"hydrolog_node-hydrograph_{node}.csv"
+        assert saved.value.suggested_filename == name
+        table = Path(saved.value.path()).read_text(encoding="utf-8")
+        assert table == (written / name).read_text(encoding="utf-8")
+    assert table.splitlines()[0] == "time_min,discharge_m3s,attribution,terms_notice"
 
 
 def test_the_files_are_named_after_the_network_file(tab: Tab, tmp_path: Path) -> None:
@@ -777,7 +846,7 @@ def test_the_png_leaves_out_the_marks_of_editing(tab: Tab) -> None:
     expect(page.locator(NODE.format("OUT"))).to_have_attribute("aria-pressed", "true")
     copied = page.evaluate(
         """async () => {
-          const { svgText } = await import('./src/charts/png.js');
+          const { svgText } = await import('./nogat/nogat-chart.js');
           const svg = document.querySelector('svg.schem');
           const fill = (selector) => getComputedStyle(svg.querySelector(selector)).fill;
           return {
@@ -804,7 +873,7 @@ def test_the_png_leaves_out_the_marks_of_editing(tab: Tab) -> None:
     assert halos["OUT"] == copied["other"]
     assert set(halos.values()) == {copied["other"]}
     assert style_of(marker)["display"] == "none"
-    assert "exporting" not in copied["classes"]
+    assert "nogat-chart-exporting" not in copied["classes"]
 
 
 def test_a_phone_in_the_dark_theme_shows_the_schematic(new_tab: Any) -> None:
@@ -855,10 +924,10 @@ def test_a_reach_refused_at_its_step_takes_a_typed_lag_or_a_storage(tab: Tab) ->
     error.locator('[data-fix-field="lag_min"]').fill("0")
     expect(lag).to_be_disabled()
     error.locator('[data-fix-field="lag_min"]').fill("12,5")
-    with page.expect_response(lambda answer: "/api/run/route/network" in answer.url):
+    with page.expect_response(lambda answer: ROUTE in answer.url) as answered:
         lag.click()
     expect(page.locator(BADGE)).to_have_attribute("data-state", "ok")
-    sent = json.loads(session_text(page, "in/siec.json"))
+    sent = (answered.value.request.post_data_json or {})["network"]
     reach = next(node for node in sent["nodes"] if node["id"] == "R_A")
     assert (reach["method"], reach["lag_min"]) == ("lag", 12.5)
 

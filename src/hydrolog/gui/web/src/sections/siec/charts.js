@@ -7,7 +7,7 @@ import { hmm, num } from "../../format.js";
 import { t } from "../../labels/common.js";
 import { siec as texts } from "../../labels/siec.js";
 
-/** Classes of the inflow lines, dashed and dotted (charts.css). */
+/** Classes of the inflow lines, dashed and dotted (the kit's nogat-chart.css). */
 const INFLOW_CLASSES = ["s4", "s5", "s6", "s2", "s3"];
 
 /**

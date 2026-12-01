@@ -16,6 +16,7 @@ COMMANDS: tuple[Command, ...] = (
     Command(
         name="gui serve",
         operation_id="hydrolog_gui_serve",
+        served=False,
         summary="Serve the web GUI of Hydrolog on this computer until it is stopped.",
         summary_pl="Uruchom przeglądarkowy interfejs Hydrologa na tym komputerze.",
         description=(

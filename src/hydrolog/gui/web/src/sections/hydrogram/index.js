@@ -27,8 +27,8 @@
 //
 // The providers' lines (attribution.js, Nogat DEV-20): those of the PMAXTP depth in use
 // and of a received hand-off go to every run as its option `attribution` (a run waits
-// until GET api/session gives the lines of a depth kept without them), and the views and
-// exports show and carry the lines of the run's envelope.
+// until the page's document, session.js, gives the lines of a depth kept without them), and
+// the views and exports show and carry the lines of the run's envelope.
 //
 // The section sets the store's "watershed" (the `watershed` of hydrolog-network/1, for
 // Kalkulatory), its "status" and "context", and draws the store's "reference" (a quantile
@@ -235,7 +235,7 @@ export default function Hydrogram({ path = [] }) {
   const pmaxtpBusy = pmaxtp.busy;
 
   // The providers' lines of the data: the PMAXTP depth's and a received hand-off's (null
-  // while GET api/session, which gives a kept depth's, has not arrived: the run waits)
+  // while the page's document, which gives a kept depth's, has not arrived: the run waits)
   const lines = mergeLines(pmaxtp.lines, linesOf(inputs.handoff));
   const rainReady = inputs.rain_source !== "pmaxtp" || depth !== null;
   const valid = checked !== null && inputs.uh_model !== null && Object.keys(checked.errors).length === 0 && rainReady && lines !== null;

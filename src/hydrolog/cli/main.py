@@ -6,6 +6,7 @@ The command line is generated from the catalog
     hydrolog <group> <command> --option VALUE ... [--json] [--schema] [--lang pl|en]
                                                   [-v | -q]
     hydrolog mcp [--allow-dir DIR]... [--allow-writes] [--tools FAMILIES]
+    hydrolog server [--host HOST] [--port PORT]
     hydrolog [--version]
 
 ``main`` returns the exit status instead of exiting: ``0`` on success, the exit code of
@@ -58,7 +59,14 @@ from hydrolog._errors import OUTCOMES
 from hydrolog._settings import resolve_setting
 from hydrolog.catalog import catalog_document, data_commands, run_command
 from hydrolog.catalog.spec import Command, Lang
-from hydrolog.cli.args import MCP_WORD, Invocation, peek, resolve_lang, split_arguments
+from hydrolog.cli.args import (
+    MCP_WORD,
+    SERVER_WORD,
+    Invocation,
+    peek,
+    resolve_lang,
+    split_arguments,
+)
 from hydrolog.cli.parser import (
     CatalogParser,
     UsageError,
@@ -66,6 +74,7 @@ from hydrolog.cli.parser import (
     build_group_parser,
     build_mcp_parser,
     build_root_parser,
+    build_server_parser,
     by_group,
     parse_command_line,
 )
@@ -222,7 +231,7 @@ def _unknown_group(word: str, commands: Sequence[Command]) -> NotFoundError:
     if word in by_operation:
         suggestions.append(by_operation[word])
     else:
-        groups = [*by_group(commands), MCP_WORD]
+        groups = [*by_group(commands), MCP_WORD, SERVER_WORD]
         suggestions += difflib.get_close_matches(word, groups, n=3, cutoff=0.6)
         close = difflib.get_close_matches(word, list(by_operation), n=3, cutoff=0.6)
         suggestions += [by_operation[item] for item in close]
@@ -324,6 +333,42 @@ def _run_mcp(
     return 0
 
 
+def _run_server(
+    invocation: Invocation, reporting: _Reporting, lang_text: str | None
+) -> int:
+    """Run ``hydrolog server`` until Ctrl+C or ``SIGTERM``; 0 after the stop."""
+    parser = build_server_parser(reporting.lang)
+    if invocation.flags.help:
+        return _print_help(parser)
+    namespace, extras = parser.parse_known_args(invocation.rest)
+    if lang_text is not None:
+        # The documents are English (AGI-9.2) and a problem's title follows
+        # Accept-Language; an option that changes nothing is refused, not ignored.
+        raise UsageError(
+            "The option --lang has no effect on the server: its documents are "
+            "English and its error titles follow Accept-Language",
+            prog=parser.prog,
+            details={"reason": "ineffective_option", "option": "--lang"},
+            hint="Remove --lang; it only selects the language of "
+            "'hydrolog server --help'.",
+        )
+    if extras:
+        raise UsageError(
+            f"Unrecognized arguments: {' '.join(extras)}", prog=parser.prog
+        )
+    from hydrolog.catalog.notices import notice
+    from hydrolog.operations.gui import loopback
+    from hydrolog.server import serve, url_of
+
+    host, port = str(namespace.host), int(namespace.port)
+    warnings: list[tuple[str, str]] = []
+    if not loopback(host):
+        exposed = notice("exposed_without_auth", host=host, url=url_of(host, port))
+        warnings.append((exposed.code, exposed.message))
+    serve(host=host, port=port, warnings=warnings)
+    return 0
+
+
 def _execute(
     arguments: Sequence[str], reporting: _Reporting, lang_text: str | None
 ) -> int:
@@ -343,6 +388,10 @@ def _execute(
             return _print_schema(catalog_document(commands))
         return _print_help(build_root_parser(commands, lang))
     group = words[0]
+    if group == SERVER_WORD:
+        if not flags.help:
+            _start_logging(reporting, flags.verbose, flags.quiet)
+        return _run_server(invocation, reporting, lang_text)
     if group == MCP_WORD:
         if not flags.help:
             _start_logging(reporting, flags.verbose, flags.quiet)

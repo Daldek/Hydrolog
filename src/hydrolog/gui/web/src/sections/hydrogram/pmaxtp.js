@@ -14,7 +14,7 @@
 
 import { api } from "../../api.js";
 import { linesOf } from "../../attribution.js";
-import { useSession } from "../../controls/file-field.js";
+import { useSession } from "../../session.js";
 import { withReason } from "../../forms/model.js";
 import { useEffect, useMemo, useRef, useState } from "../../html.js";
 import { describeError } from "../../labels/errors.js";
@@ -49,8 +49,8 @@ function wordPmaxtpError(doc) {
  *   string[]}|null, busy: boolean, failed: {key: string, fields: Object<string, string>,
  *   text: string}|null, onRetry: (() => void)|null, reset: () => void}} the depth [mm]
  *   (null while it is to be fetched or the rainfall is not PMAXTP), the providers' lines of
- *   the depth (pmaxtpLines: none without one, null while GET api/session they need has not
- *   arrived), whether it is being fetched, the failure of the fetch of these options with
+ *   the depth (pmaxtpLines: none without one, null while the page's document they need has
+ *   not arrived), whether it is being fetched, the failure of the fetch of these options with
  *   its messages by field, „Pobierz ponownie” after a failure of the source, and what drops
  *   a fetch and its failure („Wyczyść”)
  */

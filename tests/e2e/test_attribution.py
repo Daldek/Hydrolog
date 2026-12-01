@@ -198,11 +198,11 @@ def test_hydrogram_with_pmaxtp_shows_and_carries_pmaxtps_lines(
 ) -> None:
     expected = [*PMAXTP["attribution"], *PMAXTP["terms_notice"]]
     tab = new_tab()
-    seed_hydrogram(
-        tab
-    )  # the depth kept before the lines came: GET api/session gives them
+    # The depth kept before the lines came: the page's document (view attribution)
+    # gives them
+    seed_hydrogram(tab)
     with tab.page.expect_request(
-        lambda request: "/api/run/hydrograph/generate" in request.url
+        lambda request: "/api/v1/hydrograph/generate" in request.url
     ) as sent:
         tab.open("#hydrogram")
     page = tab.page
@@ -237,7 +237,7 @@ def test_hydrogram_with_pmaxtp_shows_and_carries_pmaxtps_lines(
     assert {row[4] for row in rows[4:]} == {""}
 
     # PNG: the chart with the lines drawn below, so taller than the chart alone
-    svg = page.locator(f"{HG} .view-center .chart.wide svg").first
+    svg = page.locator(f'{HG} .view-center [data-chart="main"] svg').first
     drawn = svg.evaluate("(svg) => Math.round(svg.getBoundingClientRect().height)")
     _, image = download(
         page, page.locator(f"{right} .export-row button", has_text="PNG")

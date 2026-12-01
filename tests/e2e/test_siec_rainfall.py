@@ -3,10 +3,11 @@
 Stage W3: „Nowa sieć” opens step 1 with the name, the description, the network's time
 step and „Opad sieci” (Hydrogram zlewni's step 2, PMAXTP at first), and the empty canvas
 says to give that rainfall first. The network's PMAXTP depth is fetched once at its
-point, p and duration on the channel ``siec-pmaxtp``, kept with the stored inputs
-(``hydrolog-gui/siec/1``) and not fetched again after a reload. PMAXTP's Euler II is
-written with the depths of every duration of its p (``depth_duration_mm``), computes,
-and opens again from the saved file as „Hietogram” with that curve; without the curve
+point, p and duration (``precip pmaxtp``, its options in the query), kept with the
+stored inputs (``hydrolog-gui/siec/1``) and not fetched again after a reload. PMAXTP's
+Euler II is written with the depths of every duration of its p
+(``depth_duration_mm``), computes, and opens again from the saved file as „Hietogram”
+with that curve; without the curve
 Hydrolog's refusal says why. A subcatchment made from rainfall in a network without a
 rainfall („Brak”) is the problem „Brak opadu” of its node, and „Oblicz sieć” sends
 nothing until the network has a rainfall. Every section mounted with Sieć's network
@@ -17,6 +18,7 @@ unique.
 import json
 import re
 from pathlib import Path
+from urllib.parse import parse_qsl, urlsplit
 
 from playwright.sync_api import Page, Request, expect
 
@@ -30,8 +32,7 @@ from tests.e2e.conftest import (
     sources_listed,
     sources_shown,
 )
-from tests.e2e.test_session import session_text
-from tests.e2e.test_siec import BADGE, NODE, compute, open_section
+from tests.e2e.test_siec import BADGE, NODE, ROUTE, compute, open_section
 from tests.e2e.test_siec_editor import (
     PANEL,
     SECTION,
@@ -45,8 +46,7 @@ from tests.e2e.test_siec_editor import (
 STEP = f'{SECTION} [data-step="network"]'
 RAIN = f'{STEP} [data-rain-part="siec-net"]'
 STORED = "hydrolog-gui/siec/1"
-PMAXTP = "/api/run/precip/pmaxtp"
-ROUTE = "/api/run/route/network"
+PMAXTP = "/api/v1/precip/pmaxtp"
 # The parts of step 1 in the order of the page: the name, the description, the time step
 # and the network's rainfall
 ORDER = """() => {
@@ -123,10 +123,9 @@ def test_the_networks_pmaxtp_depth_is_fetched_once_and_kept(tab: Tab) -> None:
         "probability_percent": 1,
         "method": "POT",
     }
-    assert [request.url.rsplit("?", 1)[1] for request in fetches] == [
-        "channel=siec-pmaxtp"
+    assert [dict(parse_qsl(urlsplit(request.url).query)) for request in fetches] == [
+        {name: str(value) for name, value in options.items()}
     ]
-    assert fetches[0].post_data_json == options
     # The section keeps its state by an effect after the next frame, later on a slower
     # runner: wait for the fetched depth to be kept
     fetched = "(key) => JSON.parse(localStorage.getItem(key))?.network?.pmaxtp_fetched"
@@ -180,8 +179,7 @@ def test_pmaxtps_euler_ii_writes_its_curve_and_opens_again_with_it(
         "duration_min": 60,
         "depth_duration_mm": pmaxtp_curve("1"),
     }
-    compute(page)
-    sent = json.loads(session_text(page, "in/siec.json"))
+    sent = (compute(page).request.post_data_json or {})["network"]
     assert sent["rainfall"] == storm
     peak = page.locator('[data-tiles="network"] [data-tile="peak"] .v').inner_text()
 
@@ -205,8 +203,8 @@ def test_pmaxtps_euler_ii_writes_its_curve_and_opens_again_with_it(
     expect(rain.locator('[data-euler="curve"]')).to_contain_text(
         "16 czasów trwania, od 5 min do 72 h"
     )
-    compute(page)
-    assert json.loads(session_text(page, "in/siec.json"))["rainfall"] == storm
+    sent = (compute(page).request.post_data_json or {})["network"]
+    assert sent["rainfall"] == storm
     expect(page.locator('[data-tiles="network"] [data-tile="peak"] .v')).to_have_text(
         peak
     )

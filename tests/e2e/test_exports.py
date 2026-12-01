@@ -16,7 +16,8 @@ and the model left to choose. A network of two subcatchments from Hydrograf open
 Sieć and, computed, shows the producer's version and result beside Hydrolog's; a refused
 hand-off lists why. Writing and reading go through Nogat's kit (ADR-0027): the file is
 named after the subject, and a copy the browser refuses goes selected into a field. The
-report downloads as Markdown from ``report generate``; „Raport do druku” prints on A4
+report downloads as exactly the Markdown ``report generate`` returns for the result's
+options (the server writes no file); „Raport do druku” prints on A4
 through ``css/print.css`` in the light theme with every part open. The browser's check
 of a hand-off (the kit's for the envelope, Hydrolog's for the payload) judges documents
 as jsonschema does, the mapping of Hydrogram's options to the node computes as
@@ -62,11 +63,11 @@ from tests.e2e.conftest import (
     load_network,
     open_part,
     pmaxtp_curve,
+    pmaxtp_options,
     pmaxtp_route,
     seed_hydrogram,
 )
 from tests.e2e.conftest import KAMIENNIK as EXAMPLE
-from tests.e2e.test_session import session_text
 from tests.e2e.test_siec import (
     NODE,
     SIDEWAYS,
@@ -118,9 +119,9 @@ SENT = {
     ]
 }
 """The example's watershed as SCS with Kirpich sends it: the fields of step 1."""
-RUN = "/api/run/hydrograph/generate"
-REPORT = "/api/run/report/generate"
-PMAXTP = "/api/run/precip/pmaxtp"
+RUN = "/api/v1/hydrograph/generate"
+REPORT = "/api/v1/report/generate"
+PMAXTP = "/api/v1/precip/pmaxtp"
 BADGE = ".topbar .badge.status"
 HG = 'section.section[data-section="hydrogram"]'
 SIEC = 'section.section[data-section="siec"]'
@@ -485,7 +486,7 @@ def test_nogats_example_opens_from_the_clipboard_and_matches_its_result(
     point = {
         key: D15["provenance"]["watershed"][key] for key in ("latitude", "longitude")
     }
-    assert asked.value.post_data_json == {
+    assert pmaxtp_options(asked.value.url) == {
         **point,
         "duration_min": 720,
         "probability_percent": 1,
@@ -706,7 +707,7 @@ def test_hydrografs_watershed_alone_opens_with_pmaxtp_at_its_outlet(
     page.locator("#hg-pmaxtp_probability_pct").select_option("1")
     with page.expect_request(lambda request: PMAXTP in request.url) as asked:
         page.locator("#hg-pmaxtp_duration_min").select_option("720")
-    assert asked.value.post_data_json == {
+    assert pmaxtp_options(asked.value.url) == {
         "latitude": point["latitude"],
         "longitude": point["longitude"],
         "duration_min": 720,
@@ -787,8 +788,8 @@ def test_a_network_of_two_subcatchments_opens_in_siec_beside_hydrografs_result(
     path = tmp_path / "dwie.handoff.json"
     path.write_text(json.dumps(handed, ensure_ascii=False), encoding="utf-8")
     # The network's rainfall is PMAXTP at the watershed's point (the record names none
-    # of its own): the depth is fetched there once, on Sieć's channel, where IMGW-PIB is
-    # made to answer the payload's 105 mm for 12 h at 1 %
+    # of its own): the depth is fetched there once, where IMGW-PIB is made to answer
+    # the payload's 105 mm for 12 h at 1 %
     table = copy.deepcopy(recorded_pmaxtp(PMAXTP_TABLE))
     table["data"]["ks"]["720"]["1"] = TWO["rainfall"]["total_mm"]
     answers = tmp_path / "two_pot.json"
@@ -824,20 +825,18 @@ def test_a_network_of_two_subcatchments_opens_in_siec_beside_hydrografs_result(
     expect(received).to_be_visible()  # „Przekazanie” opens itself for a hand-off
     depth = page.locator("#siec-net-pmaxtp_depth")
     expect(depth).to_have_value("105")
-    assert [request.url.rsplit("?", 1)[1] for request in fetches] == [
-        "channel=siec-pmaxtp"
+    # Fetched once, its options in the query of a GET
+    assert [pmaxtp_options(request.url) for request in fetches] == [
+        {
+            "latitude": 51.0154,
+            "longitude": 15.89,
+            "duration_min": 720,
+            "probability_percent": 1,
+            "method": "POT",
+        }
     ]
-    assert fetches[0].post_data_json == {
-        "latitude": 51.0154,
-        "longitude": 15.89,
-        "duration_min": 720,
-        "probability_percent": 1,
-        "method": "POT",
-    }
 
-    with page.expect_response(lambda answer: "/api/run/route/network" in answer.url):
-        page.get_by_role("button", name="Oblicz sieć").click()
-    expect(page.locator(BADGE)).to_have_attribute("data-state", "ok")
+    compute(page)
     expect(received).to_have_attribute("data-handoff-received", "same")
     peak = f"{expected['peak_m3s']:.2f}".replace(".", ",")
     assert compared(page, SIEC) == {
@@ -937,6 +936,14 @@ def test_a_refused_handoff_says_why_and_changes_nothing(tab: Tab) -> None:
 # --- the Markdown report and the print view ----------------------------------------
 
 
+def report_markdown(options: dict[str, Any]) -> str:
+    """Return the Markdown of ``report generate`` with ``options``, in this process."""
+    markdown: str = run_command("report generate", options).to_dict()["result"][
+        "markdown"
+    ]
+    return markdown
+
+
 def test_the_markdown_report_downloads_from_report_generate(tab: Tab) -> None:
     with tab.page.expect_request(lambda request: RUN in request.url) as first:
         page = open_hydrogram(tab)
@@ -944,24 +951,20 @@ def test_the_markdown_report_downloads_from_report_generate(tab: Tab) -> None:
     open_part(page, HG, "exports")
     button = page.locator(f"{HG} .view-panel.right .export-row button", has_text="MD")
     expect(button).to_have_text("MDRaport")
+    # `report generate` with the run's options alone, no output and no force (the
+    # server writes no file): the page saves the result's `markdown`. The report is
+    # dated, so it is made here before and after, in case the day turned in between
+    before = report_markdown(options)
     with page.expect_request(lambda request: REPORT in request.url) as asked:
         name, data = download(page, button)
-    assert asked.value.post_data_json == {
-        **options,
-        "output": "out/hydrolog_report_kamiennik-swierzawa.md",
-        "force": True,
-    }
+    after = report_markdown(options)
+    assert asked.value.post_data_json == options
     assert name == "hydrolog_report_kamiennik-swierzawa.md"
     report = data.decode("utf-8")
+    assert report in (before, after)
     assert report.startswith("# Raport Hydrologiczny: Kamiennik — Świerzawa\n")
     assert f"Hydrolog v{hydrolog.__version__}" in report
     assert "57.90" in report
-    # The report stays listed: fetched again with the session's header, the same file
-    listed = page.locator(f"{HG} .view-panel.right .file-list button")
-    expect(listed).to_have_attribute(
-        "data-file", "out/hydrolog_report_kamiennik-swierzawa.md"
-    )
-    assert download(page, listed) == (name, data)
 
 
 def test_the_print_view_is_linked_and_fits_a4(new_tab: Any) -> None:
@@ -1025,7 +1028,7 @@ def test_the_print_view_is_linked_and_fits_a4(new_tab: Any) -> None:
         expect(page.locator(hidden).first).to_be_hidden()
     for shown in (
         ".crumbs",
-        f"{HG} .view-center .chart.wide svg",
+        f'{HG} .view-center [data-chart="main"] svg',
         f'{right} [data-kpi="q"]',
         f"{right} pre.code",
         f"{HG} .view-panel.left #hg-area_km2",
@@ -1563,8 +1566,8 @@ def test_snyders_lengths_of_a_handoff_go_to_the_watersheds_fields(tab: Tab) -> N
 ADDITION = """async ([d15, two]) => {
   const h = await import('./src/handoff/handoff.js');
   const { rainfallInputs, siecAddition } = await import('./src/handoff/mapping.js');
-  const url = 'api/schemas/hydrolog-network-1.schema.json';
-  const schema = await (await fetch(url)).json();
+  const { api } = await import('./src/api.js');
+  const schema = await api.schema('hydrolog-network-1.schema.json');
   const text = JSON.stringify(d15);
   const read = (into) =>
     h.readHandoff(text, { networkSchema: schema, into }).target;
@@ -1969,7 +1972,7 @@ no rainfall, reaches without their section."""
 
 
 def test_a_lowland_reach_without_a_grid_computes_as_a_reservoir_and_says_so(
-    tab: Tab, tmp_path: Path
+    tab: Tab,
 ) -> None:
     hydrograf = json.loads(HYDROGRAF_LOWLAND.read_text(encoding="utf-8"))
     nodes = hydrograf["payload"]["nodes"]
@@ -1990,19 +1993,13 @@ def test_a_lowland_reach_without_a_grid_computes_as_a_reservoir_and_says_so(
         form = page.locator(f'[data-node-form="{reach}"]')
         form.locator('[data-key="muskingum-cunge.manning_n"] input').fill("0,05")
         form.locator('[data-key="muskingum-cunge.bottom_width_m"] input').fill("5")
-    with page.expect_request(lambda sent: "/api/run/route/network" in sent.url) as run:
-        page.get_by_role("button", name="Oblicz sieć").click()
-    expect(page.locator(BADGE)).to_have_attribute("data-state", "ok")
+    answer = compute(page)
     expect(page.locator(f'{SIEC} [data-error="run"]')).to_have_count(0)
 
-    # The library routes the network the page sent: R2, whose diffusion length is long
-    # against the 5 min step, is one linear reservoir of L / c
-    name = (run.value.post_data_json or {})["network_file"]
-    sent = json.loads(session_text(page, name))
-    (tmp_path / "siec.json").write_text(json.dumps(sent), encoding="utf-8")
-    envelope = run_command(
-        "route network", {"network_file": str(tmp_path / "siec.json")}
-    ).to_dict()
+    # The library routes the network the page sent inline: R2, whose diffusion length
+    # is long against the 5 min step, is one linear reservoir of L / c
+    sent = (answer.request.post_data_json or {})["network"]
+    envelope = run_command("route network", {"network": sent}).to_dict()
     r2 = next(node for node in envelope["result"]["nodes"] if node["id"] == "R2")
     parameters = r2["parameters"]
     assert (parameters["scheme"], parameters["n"]) == ("linear_reservoir", 1)

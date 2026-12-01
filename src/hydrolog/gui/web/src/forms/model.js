@@ -3,9 +3,14 @@
 // against the catalog's types and bounds, and builds the options a run sends.
 //
 // Values of a form are what a person typed: numbers and series as text, choices as text,
-// booleans as booleans, chips as lists of text, JSON as text, an input file as
-// "in/<name>", an output file as a bare name (sent as "out/<name>"). The chosen group of a
-// command-level `one_of` is the value under ONE_OF_KEY.
+// booleans as booleans, chips as lists of text, JSON as text. The chosen group of a
+// command-level `one_of` is the value under ONE_OF_KEY: the index of the group in the
+// catalog.
+//
+// An option with a `path_role` names a file on the computer that runs the command:
+// `hydrolog server` refuses it (403, reason local_option), so a form never offers one, nor
+// what only serves such a file (offeredParts). A person's file is read in the browser and
+// its data go inline (series-field.js, json-field.js).
 
 import { inputText, parseNumber } from "../format.js";
 import { t } from "../labels/common.js";
@@ -19,11 +24,8 @@ import {
 } from "../labels/options.js";
 import { unitLabel } from "../labels/units.js";
 
-/** The key of `values` holding the index of the chosen `one_of` group. */
+/** The key of `values` holding the catalog index of the chosen `one_of` group. */
 export const ONE_OF_KEY = "#one_of";
-
-/** File names of the session's files (plan D7). */
-export const FILE_NAME = /^[A-Za-z0-9][A-Za-z0-9._ -]{0,127}$/;
 
 const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const DATE_TIME = /^(\d{4}-\d{2}-\d{2})[T ](\d{2}):(\d{2})(:(\d{2})(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?$/;
@@ -66,15 +68,14 @@ export function commandEntry(doc) {
 }
 
 /**
- * The control kind of an option.
+ * The control kind of an option. The catalog's `dates` (a list of ISO dates, one per value
+ * of a series) is a series of dates, typed or pasted like the values beside it.
  *
- * @param {object} option an option of commands-1
- * @returns {string} number | integer | choice | boolean | series | chips | json | objects |
- *   file-in | file-out | text
+ * @param {object} option an option of commands-1 (never one with a `path_role`)
+ * @returns {string} number | integer | choice | boolean | series | dates | chips | json |
+ *   objects | text
  */
 function kindOf(option) {
-  if (option.path_role === "input") return "file-in";
-  if (option.path_role === "output") return "file-out";
   switch (option.type) {
     case "number":
       return "number";
@@ -86,7 +87,7 @@ function kindOf(option) {
       return "json";
     case "array":
       if (option.items === "number" || option.items === "integer") return "series";
-      if (option.items === "string") return "chips";
+      if (option.items === "string") return option.name === "dates" ? "dates" : "chips";
       return "objects";
     default:
       return Array.isArray(option.enum) && option.enum.length ? "choice" : "text";
@@ -108,11 +109,11 @@ function prefixOf(name) {
  * The `one_of` groups each option belongs to: its own groups, and for an option outside
  * every group, the group it describes. An option sharing the first word of every member of
  * exactly one group of two or more members belongs to it (uh nash: lutz_forest_pct joins
- * the Lutz group); a column of a file (`*_column`) belongs to the group holding
- * `input_file`.
+ * the Lutz group).
  *
  * @param {object} entry the command entry
- * @returns {Map<string, {groups: number[], member: boolean}>} by option name
+ * @returns {Map<string, {groups: number[], member: boolean}>} by option name, the groups
+ *   by their index in the catalog
  */
 function paneMembership(entry) {
   const groups = Array.isArray(entry.one_of) ? entry.one_of : [];
@@ -129,19 +130,58 @@ function paneMembership(entry) {
     const first = prefixOf(members[0]);
     return members.every((name) => prefixOf(name) === first) ? first : null;
   });
-  const fileGroup = groups.findIndex((members) => members.includes("input_file"));
   for (const option of entry.options || []) {
     if (found.has(option.name) || option.required) continue;
     const matching = prefixes
       .map((prefix, index) => (prefix && option.name.includes("_") && prefixOf(option.name) === prefix ? index : -1))
       .filter((index) => index >= 0);
-    if (matching.length === 1) {
-      found.set(option.name, { groups: matching, member: false });
-    } else if (option.name.endsWith("_column") && fileGroup >= 0) {
-      found.set(option.name, { groups: [fileGroup], member: false });
-    }
+    if (matching.length === 1) found.set(option.name, { groups: matching, member: false });
   }
   return found;
+}
+
+/** The options of a command that writes files which concern only those files. */
+const OUTPUT_SWITCHES = new Set(["force", "check"]);
+
+/**
+ * What a form offers of a command. An option with a `path_role` is never offered (the
+ * server refuses it), nor a `one_of` group holding one, with every option that belongs to
+ * it unless it also belongs to a group offered; in a command with file options, an option
+ * naming a column of a file (`*_column`) is offered only as a member of a group offered,
+ * any other option outside every group is. In a command with an output file, `force` and
+ * `check` concern only the files it writes, and a run of the page writes none: they are
+ * not offered either.
+ *
+ * @param {object} entry the command entry
+ * @returns {{options: object[], groups: Array<{index: number, members: string[]}>,
+ *   membership: Map<string, {groups: number[], member: boolean}>}} the options offered in
+ *   catalog order, the groups offered with their index in the catalog, and the groups
+ *   offered each option belongs to
+ */
+function offeredParts(entry) {
+  const all = entry.options || [];
+  const paths = new Set(all.filter((option) => option.path_role).map((option) => option.name));
+  const writes = all.some((option) => option.path_role === "output");
+  const catalogGroups = (Array.isArray(entry.one_of) ? entry.one_of : []).map((members, index) => ({
+    index,
+    members: [...members],
+  }));
+  const dropped = new Set(
+    catalogGroups.filter((group) => group.members.some((name) => paths.has(name))).map((group) => group.index),
+  );
+  const panes = paneMembership(entry);
+  const membership = new Map();
+  for (const [name, pane] of panes) {
+    const groups = pane.groups.filter((index) => !dropped.has(index));
+    if (groups.length) membership.set(name, { groups, member: pane.member });
+  }
+  const offered = (option) => {
+    if (paths.has(option.name) || (writes && OUTPUT_SWITCHES.has(option.name))) return false;
+    const pane = membership.get(option.name);
+    if (paths.size && option.name.endsWith("_column")) return Boolean(pane && pane.member);
+    return !panes.has(option.name) || Boolean(pane);
+  };
+  return { options: all.filter(offered), groups: catalogGroups.filter((group) => !dropped.has(group.index)), membership };
 }
 
 /**
@@ -167,10 +207,12 @@ function shownValue(value) {
  *   ones), options the caller supplies itself (not shown, not checked, not sent), and
  *   the current values (the chosen group, `excludes`)
  * @returns {{command: object, fields: object[], groups: object[], oneOf: object|null}}
- *   the entry; the fields in catalog order; the sections of the form (`main`, sections
- *   named by the catalog, `more` „Opcje dodatkowe”), each listing field names and, in
- *   `main`, ONE_OF_KEY where the `one_of` choice stands; the `one_of` choice with its
- *   title, the chosen group and each group's label, members and fields
+ *   the entry; the fields of the options offered (offeredParts) in catalog order; the
+ *   sections of the form (`main`, sections named by the catalog, `more` „Opcje
+ *   dodatkowe”), each listing field names and, in `main`, ONE_OF_KEY where the `one_of`
+ *   choice stands; the `one_of` choice of two groups or more offered, with its title, the
+ *   chosen group's catalog index and each group's catalog index, label, members and fields
+ *   (null with one group offered: its members are required fields)
  */
 export function fieldModel(commandDoc, settings = {}) {
   const entry = commandEntry(commandDoc);
@@ -178,7 +220,10 @@ export function fieldModel(commandDoc, settings = {}) {
   const values = settings.values || {};
   const own = Object.hasOwn(commandOptions, entry.name) ? commandOptions[entry.name] : {};
   const labels = { ...optionLabels, ...own, ...(settings.labels || {}) };
-  const membership = paneMembership(entry);
+  const parts = offeredParts(entry);
+  // The one group a choice keeps is no choice: its members are required, the options
+  // that go with it ordinary ones
+  const alone = parts.groups.length === 1;
   const examplesByName = new Map();
   for (const option of entry.options || []) {
     if (Array.isArray(option.examples) && option.examples.length) {
@@ -186,10 +231,10 @@ export function fieldModel(commandDoc, settings = {}) {
     }
   }
   const fields = [];
-  for (const option of entry.options || []) {
+  for (const option of parts.options) {
     if (hide.has(option.name)) continue;
     const kind = kindOf(option);
-    const pane = membership.get(option.name) || null;
+    const pane = parts.membership.get(option.name) || null;
     const hasDefault = Object.hasOwn(option, "default") && option.default !== null;
     const polish = (option.i18n && option.i18n.pl) || {};
     const meanings = polish.enum || {};
@@ -202,7 +247,7 @@ export function fieldModel(commandDoc, settings = {}) {
       description: polish.description || option.description || "",
       unit: option.unit || null,
       unitLabel: option.unit ? unitLabel(option.unit) : null,
-      required: Boolean(option.required),
+      required: Boolean(option.required) || (alone && Boolean(pane && pane.member)),
       default: hasDefault ? option.default : null,
       defaultText: hasDefault ? shownValue(option.default) : null,
       min: typeof option.min === "number" ? option.min : null,
@@ -215,10 +260,9 @@ export function fieldModel(commandDoc, settings = {}) {
         value: item.value,
         meaning: Object.hasOwn(meanings, item.value) ? meanings[item.value] : item.meaning || "",
       })),
-      pathRole: option.path_role || null,
       examples: examplesByName.get(option.name) || [],
-      groups: pane ? pane.groups : [],
-      member: pane ? pane.member : false,
+      groups: pane && !alone ? pane.groups : [],
+      member: pane && !alone ? pane.member : false,
       section: typeof option.section === "string" && option.section ? option.section : null,
       format: typeof option.format === "string" ? option.format : null,
       requires: Array.isArray(option.requires) ? option.requires : [],
@@ -236,17 +280,16 @@ export function fieldModel(commandDoc, settings = {}) {
   }
 
   let oneOf = null;
-  const groups = Array.isArray(entry.one_of) ? entry.one_of : [];
-  if (groups.length) {
+  if (parts.groups.length > 1) {
     const named = Object.hasOwn(oneOfLabels, entry.name) ? oneOfLabels[entry.name] : null;
-    let chosen = Number(values[ONE_OF_KEY]);
-    if (!Number.isInteger(chosen) || chosen < 0 || chosen >= groups.length) chosen = 0;
+    const asked = Number(values[ONE_OF_KEY]);
+    const chosen = parts.groups.some((group) => group.index === asked) ? asked : parts.groups[0].index;
     oneOf = {
       key: ONE_OF_KEY,
       title: named ? named.title : ONE_OF_TITLE,
-      count: groups.length,
+      count: parts.groups.length,
       chosen,
-      groups: groups.map((members, index) => ({
+      groups: parts.groups.map(({ index, members }) => ({
         index,
         label:
           (named && named.groups[index]) ||
@@ -270,12 +313,7 @@ export function fieldModel(commandDoc, settings = {}) {
         sections.set(field.section, { id: field.section, title: field.section, names: [], open: true });
       }
       sections.get(field.section).names.push(field.name);
-    } else if (
-      field.required ||
-      field.default !== null ||
-      field.kind === "boolean" ||
-      field.kind === "file-out"
-    ) {
+    } else if (field.required || field.default !== null || field.kind === "boolean") {
       main.names.push(field.name);
     } else {
       more.names.push(field.name);
@@ -391,6 +429,21 @@ export function parseSeries(text) {
 }
 
 /**
+ * Split a series of dates typed or pasted by a person into its dates: semicolons, commas,
+ * tabs, new lines and spaces separate them; a list (kept by an earlier form) is taken as it
+ * is.
+ *
+ * @param {string|string[]} value the dates as text, or a list of them
+ * @returns {string[]} the dates as given
+ */
+export function dateTokens(value) {
+  if (Array.isArray(value)) return value.map((item) => String(item).trim()).filter(Boolean);
+  return String(value || "")
+    .split(/[\s;,]+/)
+    .filter(Boolean);
+}
+
+/**
  * Check a number against a field's bounds.
  *
  * @param {object} field a field of fieldModel
@@ -456,6 +509,12 @@ function checkField(field, value, required) {
       }
       return null;
     }
+    case "dates": {
+      const dates = dateTokens(value);
+      if (!dates.length) return required ? withReason(reasonText("required"), "required") : null;
+      const bad = dates.findIndex((date) => !isDate(date));
+      return bad < 0 ? null : withReason(t(errorTexts.reasons.item, { index: bad + 1, message: errorTexts.reasons.date }), "format");
+    }
     case "choice":
       if (!field.choices.some((choice) => choice.value === value)) {
         return withReason(
@@ -479,8 +538,6 @@ function checkField(field, value, required) {
       }
       return null;
     }
-    case "file-out":
-      return FILE_NAME.test(String(value)) ? null : withReason(errorTexts.reasons.file_name, "invalid_path");
     case "text":
       if (field.format === "date" && !isDate(String(value).trim())) {
         return withReason(errorTexts.reasons.date, "format");
@@ -496,8 +553,8 @@ function checkField(field, value, required) {
 
 /**
  * Check a form's values against the catalog: required options (and every member of the
- * chosen `one_of` group), types, bounds, choices, JSON, file names, `format`, `requires`
- * and `excludes`.
+ * chosen `one_of` group), types, bounds, choices, JSON, `format`, `requires` and
+ * `excludes`.
  *
  * @param {object} model the result of fieldModel
  * @param {object} values the form's values
@@ -534,7 +591,7 @@ export function validate(model, values) {
 /**
  * The options a run sends: the values converted to the catalog's types, only the chosen
  * `one_of` group's fields, nothing for an empty field (the command's default applies), a
- * boolean only when it differs from its default, an output file under "out/".
+ * boolean only when it differs from its default; never an option the form does not offer.
  *
  * @param {object} model the result of fieldModel
  * @param {object} values the form's values (checked with validate)
@@ -554,6 +611,11 @@ export function toOptions(model, values) {
       case "series":
         options[field.name] = parseSeries(value).values;
         break;
+      case "dates": {
+        const dates = dateTokens(value);
+        if (dates.length) options[field.name] = dates;
+        break;
+      }
       case "boolean":
         if (value !== (field.default === null ? false : Boolean(field.default))) {
           options[field.name] = value;
@@ -566,41 +628,11 @@ export function toOptions(model, values) {
       case "objects":
         options[field.name] = JSON.parse(value);
         break;
-      case "file-out":
-        options[field.name] = `out/${String(value).trim()}`;
-        break;
       default:
         options[field.name] = String(value).trim();
     }
   }
   return options;
-}
-
-/**
- * The default name of an output file: the basename of the first catalog example's value
- * (plan D11), else the option's name.
- *
- * @param {object} field a field of fieldModel with kind "file-out"
- * @returns {string} the name
- */
-export function defaultOutputName(field) {
-  const first = field.examples.find((value) => typeof value === "string");
-  return first ? first.split(/[\\/]/).pop() : field.name;
-}
-
-/**
- * The values of a form opened for the first time: empty, but for the default name of
- * every required output file (where the result is written, not data of the calculation).
- *
- * @param {object} model the result of fieldModel
- * @returns {object} the values
- */
-export function outputDefaults(model) {
-  const values = {};
-  for (const field of model.fields) {
-    if (field.kind === "file-out" && field.required) values[field.name] = defaultOutputName(field);
-  }
-  return values;
 }
 
 /**

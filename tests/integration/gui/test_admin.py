@@ -17,7 +17,6 @@ pytest.importorskip("starlette")
 from starlette.testclient import TestClient
 
 import hydrolog
-from hydrolog.gui import create_app
 from tests.contract._nogat import validator
 
 KEY = "klucz-administratora-0123"
@@ -33,25 +32,10 @@ def data_dir(tmp_path):
 
 
 @pytest.fixture
-def make_app(web, tmp_path):
-    """Yield ``make_app(data_dir)``: apps that are not public, closed at the end."""
-    made = []
-
-    def make(data_dir):
-        created = create_app(work_root=tmp_path / f"work{len(made)}", data_dir=data_dir)
-        made.append(created)
-        return created
-
-    yield make
-    for created in made:
-        created.state.gui.close()
-
-
-@pytest.fixture
 def client(make_app, data_dir, monkeypatch):
-    """A client of an app with the admin key, which it sends."""
+    """A client of an app that is not public, with the admin key, which it sends."""
     monkeypatch.setenv("HYDROLOG_ADMIN_API_KEY", KEY)
-    return TestClient(make_app(data_dir), headers={"X-Admin-Key": KEY})
+    return TestClient(make_app(data_dir=data_dir), headers={"X-Admin-Key": KEY})
 
 
 def day(offset):
@@ -90,7 +74,7 @@ def error(response, status, code, reason):
 def test_the_admin_path_without_its_slash_answers_308_to_the_page(
     make_app, data_dir, path, target
 ):
-    client = TestClient(make_app(data_dir), follow_redirects=False)
+    client = TestClient(make_app(data_dir=data_dir), follow_redirects=False)
 
     response = client.get(path)
 
@@ -102,7 +86,7 @@ def test_under_a_hosts_prefix_the_308_leads_to_the_page_under_it(make_app, data_
     from starlette.applications import Starlette
     from starlette.routing import Mount
 
-    host = Starlette(routes=[Mount("/hydrolog", app=make_app(data_dir))])
+    host = Starlette(routes=[Mount("/hydrolog", app=make_app(data_dir=data_dir))])
 
     response = TestClient(host).get("/hydrolog/admin")
 
@@ -249,7 +233,9 @@ def test_a_data_dir_that_cannot_be_written_and_a_broken_file_fail(
     monkeypatch.setenv("HYDROLOG_ADMIN_API_KEY", KEY)
     blocked = tmp_path / "plik"
     blocked.write_text("not a directory", encoding="utf-8")
-    client = TestClient(make_app(blocked / "data"), headers={"X-Admin-Key": KEY})
+    client = TestClient(
+        make_app(data_dir=blocked / "data"), headers={"X-Admin-Key": KEY}
+    )
 
     checks = client.get(STATUS).json()["checks"]
 
@@ -261,7 +247,7 @@ def test_a_data_dir_that_cannot_be_written_and_a_broken_file_fail(
     data_dir = tmp_path / "data"
     (data_dir / "hydrolog").mkdir(parents=True)
     (data_dir / "hydrolog" / "feedback.sqlite3").write_bytes(b"not a database" * 100)
-    client = TestClient(make_app(data_dir), headers={"X-Admin-Key": KEY})
+    client = TestClient(make_app(data_dir=data_dir), headers={"X-Admin-Key": KEY})
 
     checks = client.get(STATUS).json()["checks"]
 

@@ -1,28 +1,31 @@
-"""Fixtures of the GUI server's tests: a page directory, apps and clients.
+"""Fixtures of the GUI's tests: a page directory, apps and their end.
 
 The page of the package (``src/hydrolog/gui/web``) belongs to the frontend; these
 tests serve a small page of their own (with a stylesheet of the kit and an admin
-page), so they test the server alone. Clients do not run the lifespan: the workers
-start with the first run, as in a host that mounts the app without running its
-lifespan, and the fixtures stop them. A client keeps its session as the page does:
-it sends back the ``X-Hydrolog-Session`` that an answer gives.
+page), so they test the server alone. Clients do not run the lifespan unless a test
+says so: the workers start with the first run, as in a host that mounts the app
+without running its lifespan, and the fixtures stop them and write a public GUI's
+totals (:func:`close`).
 
 Starlette is imported inside the fixtures: without the ``gui`` extra the test modules
 skip themselves (``pytest.importorskip``).
 """
 
 import os
-from pathlib import Path
 from unittest import mock
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[3]
 PAGE = "<!doctype html><title>Hydrolog</title><script type=module src=src/main.js>"
 MAIN_JS = 'import "./app.js";\n'
 ADMIN = "<!doctype html><title>Zgłoszenia</title>"
 TOKENS = ":root { --nogat-space: 4px; }\n"
-SESSION_HEADER = "X-Hydrolog-Session"
+
+
+def close(app):
+    """End an app that ran no lifespan: its workers, then its day's totals."""
+    app.state.server.close()
+    app.state.gui.close()
 
 
 @pytest.fixture(scope="package")
@@ -61,60 +64,35 @@ def app(web, tmp_path_factory):
     }
     settings["NOGAT_CONFIG"] = str(data_dir / "absent.toml")
     with mock.patch.dict(os.environ, settings, clear=True):
-        created = create_app(
-            work_root=tmp_path_factory.mktemp("work"), data_dir=data_dir
-        )
+        created = create_app(data_dir=data_dir)
     yield created
-    created.state.gui.close()
+    close(created)
 
 
 @pytest.fixture
-def page_client():
-    """Return ``page_client(app, **options)``: a TestClient that keeps its session as
-    the page does, sending back the ``X-Hydrolog-Session`` an answer gives."""
+def client(app):
+    """Return a client of the package's app."""
     from starlette.testclient import TestClient
 
-    def make(app, **options):
-        made = TestClient(app, **options)
-
-        def adopt(response):
-            session = response.headers.get(SESSION_HEADER)
-            if session:
-                made.headers[SESSION_HEADER] = session
-
-        made.event_hooks["response"].append(adopt)
-        return made
-
-    return make
+    return TestClient(app)
 
 
 @pytest.fixture
-def client(app, page_client):
-    """Return a client of ``app`` that has no session yet and keeps the one it gets."""
-    return page_client(app)
-
-
-@pytest.fixture
-def slow_app(web, monkeypatch, tmp_path):
-    """Yield ``slow_app(workers=1, run_timeout_s=30)``: apps whose ``tc kirpich``
-    sleeps ``length_km`` seconds (``tests.integration.gui._slow_worker``)."""
+def make_app(web, tmp_path):
+    """Yield ``make_app(**options)``: apps of ``create_app`` with one worker and their
+    data in ``tmp_path / "data"`` unless the options say otherwise, closed at the
+    end."""
     from hydrolog.gui import create_app
 
-    monkeypatch.setenv("PYTHONPATH", str(ROOT))
-    monkeypatch.setattr(
-        "hydrolog.gui._runner.WORKER_MODULE", "tests.integration.gui._slow_worker"
-    )
     made = []
 
-    def make(*, workers=1, run_timeout_s=30.0):
-        created = create_app(
-            work_root=tmp_path / f"work{len(made)}",
-            workers=workers,
-            run_timeout_s=run_timeout_s,
-        )
+    def make(**options):
+        options.setdefault("workers", 1)
+        options.setdefault("data_dir", tmp_path / "data")
+        created = create_app(**options)
         made.append(created)
         return created
 
     yield make
     for created in made:
-        created.state.gui.close()
+        close(created)

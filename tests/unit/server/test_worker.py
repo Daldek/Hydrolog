@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from hydrolog.gui import _worker
+from hydrolog.server import _worker
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures"
 KIRPICH = {"length_km": 8.2, "slope_m_per_m": 0.023}
@@ -106,7 +106,7 @@ def test_a_check_run_plans_without_writing(session):
 
 def test_the_worker_process_speaks_its_protocol(session):
     process = subprocess.Popen(
-        [sys.executable, "-m", "hydrolog.gui._worker"],
+        [sys.executable, "-m", "hydrolog.server._worker"],
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
     )
@@ -138,7 +138,7 @@ def test_the_worker_process_speaks_its_protocol(session):
 def test_a_worker_caps_its_address_space():
     script = (
         "import resource\n"
-        "from hydrolog.gui._worker import _limit_memory\n"
+        "from hydrolog.server._worker import _limit_memory\n"
         "_limit_memory()\n"
         "print(resource.getrlimit(resource.RLIMIT_AS)[0])\n"
     )

@@ -3,7 +3,7 @@
 // initial abstraction, and the unit hydrograph the run convolved. Every value comes from
 // the result of `hydrograph generate`; the browser only sums the series for display.
 
-import { extent } from "../../charts/scale.js";
+import { extent } from "../../../nogat/nogat-chart.js";
 import { hmm, inputText, num } from "../../format.js";
 import { t } from "../../labels/common.js";
 import { hydrogram as texts } from "../../labels/hydrogram.js";

@@ -46,6 +46,7 @@ scripts/gate.sh                    # ruff format, ruff check, mypy, pytest + cov
 uv run pytest tests/unit -q        # a part of the tests
 uv run hydrolog --help             # the CLI
 uv run hydrolog mcp --allow-dir .  # the MCP server (stdio)
+HYDROLOG_API_KEY=k uv run hydrolog server --port 18071   # the REST server /api/v1 (extra [server])
 uv run hydrolog gui serve --no-browser   # the web GUI on 127.0.0.1:8070 (extra [gui])
 HYDROLOG_ADMIN_API_KEY=k HYDROLOG_DATA_DIR=/tmp/d uv run hydrolog gui serve --no-browser  # + admin/
 uv run --no-sync playwright install chromium   # once: Chromium for the browser tests
@@ -56,7 +57,8 @@ uv run hydrolog commands guide --format llms --output llms.txt --force
 
 Python 3.12 or newer. The tests are offline: an autouse fixture of `tests/conftest.py`
 answers Obserwator's PMAXTP fetch from a recorded table, and the browser tests answer
-`api/run/precip/pmaxtp` with an envelope computed from another one. The one `live` test
+`precip pmaxtp` at its route `GET api/v1/precip/pmaxtp` with an envelope computed from another
+one and fail on any request to a route the page no longer has. The one `live` test
 (`precip pmaxtp` against IMGW-PIB) is deselected by default and by the gate;
 `uv run pytest -m live` runs it. The tests marked `nightly`, the simulated coverage of the
 intervals (Nogat CMP-6.11, ADR-0074), are deselected by default and by the gate too; CI runs
@@ -75,9 +77,10 @@ The browser tests of the GUI (`tests/e2e`, Playwright) run in the gate and need 
   `create_app(data_dir=tmp, config={...})`, `create_app(log=ServerLog(..., tmp))` or
   `HYDROLOG_STATE_DIR`. A public GUI (`[nogat.operator]`, ADR-0034) is served by the e2e
   fixtures `public_server` and `limited_server`.
-- Never edit Nogat's copied files (`gui/nogat_logging.py`, ADR-0037; `gui/web/nogat/`,
+- Never edit Nogat's copied files (`server/nogat_logging.py`, ADR-0037; `gui/web/nogat/`,
   ADR-0027): copy them again from Nogat.
-- Keep the page without cookies: its session is the header `X-Hydrolog-Session` (ADR-0034).
+- Keep the page without a session and without cookies: nothing of a person's stays on the
+  server; the page reads their files in the browser and sends the data inline (ADR-0075).
 - „Zgłoś uwagę” and the admin panel (`gui/_feedback.py`, `gui/_admin.py`), a public GUI
   (`gui/_public.py`, `gui/_terms.py`) and the logs of `gui serve` are described in
   [docs/USAGE.md](docs/USAGE.md#8-the-web-gui); the admin routes answer only with
@@ -92,10 +95,13 @@ src/hydrolog/
 ├── operations/   # one public function per catalog command (+ _outputs.py: plan/force/check)
 ├── cli/          # CLI generated from the catalog; render.py (human text), texts.py (PL/EN)
 ├── mcp/          # MCP server (extra [mcp]): tools, instructions, calls
-├── gui/          # web GUI (extra [gui]): server.py (serve), _app.py (Starlette app, private API),
-│                 # _serving.py (uvicorn, the logs' start and stop), nogat_logging.py (Nogat's logs,
-│                 # copied byte for byte, ADR-0037), _runner.py, _worker.py (warm worker processes),
-│                 # _sessions.py (work directories), _feedback.py (reports of „Zgłoś uwagę”, SQLite),
+├── server/       # `hydrolog server` (extra [server], ADR-0075): _routes.py (routes from the catalog's rest),
+│                 # _problems.py (problem+json), _jobs.py (nogat-job/1), _cache.py (precip pmaxtp, a day),
+│                 # _openapi.py (OpenAPI 3.1, nogat-server/1), _app.py (Starlette app), _serving.py (uvicorn,
+│                 # the logs' start and stop), _runner.py, _worker.py (warm worker processes),
+│                 # nogat_logging.py (Nogat's logs, copied byte for byte, ADR-0037)
+├── gui/          # web GUI (extra [gui]): server.py (serve), _app.py (the page of `hydrolog server`, its own routes),
+│                 # _feedback.py (reports of „Zgłoś uwagę”, SQLite),
 │                 # _admin.py (the admin panel's status and checks), _public.py (a public GUI: request
 │                 # limit, daily totals), _terms.py (the regulamin), _extra.py (the extra's check);
 │                 # web/ (the page: Preact modules without a build; instrukcja/: the user guide;
@@ -104,7 +110,7 @@ src/hydrolog/
 ├── agent_guide.py, _data/agents/   # generator and templates of AGENTS.md, llms.txt, block
 ├── exceptions.py, _errors.py       # HydrologError classes; registry generated from schemas/nogat
 ├── _settings.py                    # lang/log_level/data_dir/state_dir/request_limit/request_window:
-│                                   # option > env > nogat.toml > default; the admin key (env only)
+│                                   # option > env > nogat.toml > default; the admin and server keys (env only)
 ├── _attribution.py                 # the providers' lines (Nogat DEV §20), one source for every product
 ├── _atomic.py                      # atomic writes, the staging directory, is_same_file
 ├── routing/      # reaches (lag, muskingum, cunge, cascade, level_pool); network.py (nodes, RoutingNetwork),
@@ -158,10 +164,11 @@ through its Python API); Hydrograf and Retman use Hydrolog.
 - AGI-4.4: `to_dict()` of a library result does not carry `schema`; the envelope adds it
   to `result` (ADR 0002).
 - AGI-5.9: no MCP resources or prompts, tools only.
-- AGI section 6: the HTTP routes of the GUI (`api/...` relative to the page,
-  `hydrolog.gui`) are a private API of that page, not a REST interface of Hydrolog: no
-  `/api/v1`, no OpenAPI, no stability promise; agents use the CLI, MCP and Python (plan
-  2026-11-02, D5).
+- AGI section 6 (in part): the GUI's own routes relative to the page (`hydrolog.gui`:
+  `api/terms`, `api/feedback`, `api/stats/{event}`, `api/admin/...`, `regulamin.html`,
+  `schemas/`) serve that page only, without a version or OpenAPI; its computations call
+  `hydrolog server`'s `/api/v1` (ADR-0075), Hydrolog's REST interface, which agents use
+  like the CLI, MCP or Python.
 - DOC-4.2: the groups `route`, `stats`, `hydrometrics`, `meteo` and `tc` have one line each
   in the command index of `AGENTS.md` instead of one per command, to keep the guide within
   16 KiB (ADR-0009, ADR-0022, ADR-0032); `commands list` and `commands schema` still give

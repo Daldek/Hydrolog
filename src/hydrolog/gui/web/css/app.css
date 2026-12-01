@@ -4,7 +4,7 @@
  * welcome dialog and the dialog of „Zgłoś uwagę”. Ported from the approved mockup (Nogat
  * design/mockups/hydrolog/mockup.css, ed3473c; the dialog of „Zgłoś uwagę” from Hydrograf).
  * Every colour comes from ../nogat/tokens.css; derived shades use color-mix() on tokens.
- * The charts' colours and rules live in charts.css.
+ * The charts are the kit's (nogat/nogat-chart.css); Hydrolog's rules beside them live in charts.css.
  */
 
 :root {
@@ -182,15 +182,12 @@ select.sel-sm { height: var(--control-sm); font-size: var(--text-sm); padding: 0
   text-align: right; font-variant-numeric: tabular-nums;
 }
 .ibox input[readonly] { background: var(--surface-2); }
-.ibox .unit, .ibox .prefix {
+.ibox .unit {
   flex: none; min-width: 34px; max-width: 96px; padding: 0 6px; height: 100%;
   display: inline-flex; align-items: center; justify-content: center;
-  background: var(--surface-2);
+  background: var(--surface-2); border-left: 1px solid var(--line);
   color: var(--text-3); font-size: var(--text-xs); white-space: nowrap;
 }
-.ibox .unit { border-left: 1px solid var(--line); }
-.ibox .prefix { border-right: 1px solid var(--line); font-family: var(--font-mono); }
-.ibox.file-out input { text-align: left; font-family: var(--font-mono); }
 .aux { grid-column: 2; justify-self: end; font-size: var(--text-xs); color: var(--text-3); font-variant-numeric: tabular-nums; }
 .chg {
   grid-column: 1 / -1;
@@ -351,7 +348,7 @@ html[data-host="nogat"] .main { grid-row: 1; grid-column: 1; }
 .view-panel.left { grid-column: 1; border-right: 1px solid var(--line); }
 .view-panel.detail { grid-column: 2; border-right: 1px solid var(--line); }
 .view-panel.right { grid-column: 4; border-left: 1px solid var(--line); }
-/* position: relative keeps absolutely positioned nodes (.sr-only, .chart-sr) inside the scroller */
+/* position: relative keeps absolutely positioned nodes (.sr-only, .nogat-chart-sr) inside the scroller */
 .view-panel-body { position: relative; flex: 1; min-height: 0; overflow-y: auto; padding: var(--space-3) 14px var(--space-6); }
 .panel-foot {
   flex: none; display: flex; align-items: center; gap: var(--space-3);
@@ -459,7 +456,7 @@ body.resizing .view-center, body.resizing .view-panel { pointer-events: none; }
 .view-bar .end { margin-left: auto; display: flex; gap: var(--space-2); }
 .view-body { position: relative; flex: 1; min-height: 0; overflow: auto; padding: var(--space-3); display: block; }
 /* A scroll bar coming or going does not change the width a fitted chart is drawn for */
-.view-body:has(.chart.fit) { scrollbar-gutter: stable; }
+.view-body:has(.nogat-chart-fit) { scrollbar-gutter: stable; }
 .view-body > .result-area { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
 /* The view's one strip of the providers' lines (ui/sources.js, Nogat DEV-20.5, ECO-064):
    under the centre, the kit's <nogat-sources> styles its content (nogat-sources.css) */
@@ -490,7 +487,8 @@ body.resizing .view-center, body.resizing .view-panel { pointer-events: none; }
 
 /* Network schematic, the canvas of Sieć: metro-map style, drawn vertically (sources at the
    top); the picture scrolls in its card, a dragged node follows the pointer by its
-   transform attribute, and the marks of editing hide while the PNG is copied (.exporting) */
+   transform attribute, and the marks of editing hide while the kit's toPng copies the
+   picture (.nogat-chart-exporting, nogat-chart.js); its legend of kinds and lines under it */
 .canvas-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); margin: 0 0 var(--space-2); }
 .canvas-bar .btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
 .canvas-zoom { display: inline-flex; align-items: center; gap: 2px; }
@@ -522,21 +520,25 @@ body.resizing .view-center, body.resizing .view-panel { pointer-events: none; }
 .schem .halo { fill: transparent; stroke: none; }
 .schem .node:hover .glyph, .schem .node:focus-visible .glyph { stroke: var(--accent); }
 .schem .node:focus-visible .halo { stroke: var(--focus); stroke-width: 2; stroke-dasharray: 4 3; }
-.schem:not(.exporting) .node.sel .halo { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
-.schem:not(.exporting) .node.sel .glyph { stroke: var(--accent); stroke-width: 3.5; }
-.schem:not(.exporting) .node.sel.t-subcatchment .glyph { stroke: var(--accent); stroke-width: 2.5; }
+.schem:not(.nogat-chart-exporting) .node.sel .halo { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+.schem:not(.nogat-chart-exporting) .node.sel .glyph { stroke: var(--accent); stroke-width: 3.5; }
+.schem:not(.nogat-chart-exporting) .node.sel.t-subcatchment .glyph { stroke: var(--accent); stroke-width: 2.5; }
 .schem .node[data-drag] .halo { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 4 3; }
 .schem .lbl-id { fill: var(--text); font: var(--weight-bold) var(--text-sm) var(--font-sans); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
 .schem .lbl-m { fill: var(--text-2); font: var(--text-xs) var(--font-sans); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
 .schem .lbl-v { fill: var(--text); font: var(--weight-medium) var(--text-xs) var(--font-sans); font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
-.schem:not(.exporting) .node.sel .lbl-id, .schem:not(.exporting) .node.sel .lbl-v { fill: var(--accent); }
+.schem:not(.nogat-chart-exporting) .node.sel .lbl-id, .schem:not(.nogat-chart-exporting) .node.sel .lbl-v { fill: var(--accent); }
 .schem .drop-cell { pointer-events: none; }
 .schem .drop-cell rect { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 6 4; }
 .schem .drop-cell[data-state="off"] { display: none; }
 .schem .drop-cell[data-state="taken"] rect { stroke: var(--bad-ink); }
 .schem .drop-cell .drop-no { display: none; fill: var(--bad-ink); font: var(--weight-bold) 16px var(--font-sans); }
 .schem .drop-cell[data-state="taken"] .drop-no { display: inline; }
-.schem.exporting .edit-mark { display: none; }
+.schem.nogat-chart-exporting .edit-mark { display: none; }
+.schem-legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); margin-top: var(--space-2); font-size: var(--text-xs); color: var(--text-2); }
+.schem-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.schem-legend .muted { color: var(--text-3); }
+.schem-legend .sw-line { display: inline-block; width: 22px; height: 0; flex: none; vertical-align: middle; }
 /* The editing of the canvas (plan 2026-11-10-network-editor, E3): the palette (a menu
    „Dodaj element” on a phone), the handles, the links, the problems („!” in the error
    colour, never alone: the name and the list say it), the verdict of a link being made,
@@ -740,9 +742,6 @@ pre.code {
 pre.code.json { max-height: 70vh; overflow: auto; white-space: pre; overflow-wrap: normal; }
 pre.code .k { color: color-mix(in srgb, var(--info) 55%, var(--code-text)); }
 pre.code .fold { color: color-mix(in srgb, var(--code-text) 55%, var(--code-bg)); font-style: italic; }
-.file-list { display: grid; gap: var(--space-2); margin: 0 0 var(--space-3); padding: 0; list-style: none; }
-.file-list li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-.file-list .btn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 
 /* Data tables */
 .table-wrap { overflow: auto; max-width: 100%; border: 1px solid var(--line); border-radius: var(--radius-md); margin: 0 0 var(--space-2); }

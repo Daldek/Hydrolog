@@ -2,8 +2,8 @@
 // of concentration and fifteen catalog commands), their entries in the catalog, and the
 // inputs kept under "hydrolog-gui/kalkulatory/1": the chosen calculator, the group and the
 // search, the methods and the overland fields of the comparison, and each command's form
-// (no results). A form opened for the first time is empty (outputDefaults), then filled
-// with the fields of the watershed of Hydrogram zlewni when there is one.
+// (no results). A form opened for the first time is empty, then filled with the fields of
+// the watershed of Hydrogram zlewni when there is one.
 
 import { api } from "../../api.js";
 import { fold, inputText, parseNumber } from "../../format.js";

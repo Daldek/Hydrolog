@@ -23,7 +23,10 @@
       "const": "hydrolog-report-generate/1"
     },
     "output_path": {
-      "type": "string"
+      "type": [
+        "null",
+        "string"
+      ]
     },
     "size_bytes": {
       "type": "integer"
@@ -54,6 +57,12 @@
     },
     "cn_used": {
       "type": "number"
+    },
+    "markdown": {
+      "type": [
+        "null",
+        "string"
+      ]
     }
   }
 }

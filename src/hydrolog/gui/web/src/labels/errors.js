@@ -61,13 +61,10 @@ export const errors = {
     excludes: "Nie łącz z: {names}",
     date: "Podaj datę w formacie RRRR-MM-DD",
     "date-time": "Podaj datę i godzinę w formacie RRRR-MM-DDTgg:mm",
-    file_name: "Nazwa pliku: litery, cyfry, kropka, myślnik, podkreślenie lub spacja, do 128 znaków",
-    forbidden_path: "Plik musi leżeć w katalogu sesji (in/… albo out/…)",
-    outside_session: "Plik musi leżeć w katalogu sesji (in/… albo out/…)",
-    output_area: "Plik wynikowy zapisuje się tylko w out/",
+    local_option: "Serwer nie czyta plików z dysku: podaj dane w formularzu",
+    not_served: "Tego polecenia serwer nie wykonuje",
     cross_site: "Żądanie z innej strony zostało odrzucone",
     too_large: "Za duże: najwięcej {limit}",
-    session_full: "Sesja jest pełna: usuń niepotrzebne pliki",
     content_type: "Serwer przyjmuje tylko dane JSON",
     invalid_json: "Nieprawidłowy JSON żądania",
     too_long: "Za długie: najwięcej {max_length} znaków",
@@ -220,10 +217,9 @@ export function reasonText(reason, details = {}) {
     case "invalid_path":
     case "unknown_option":
     case "no_check":
-    case "outside_session":
-    case "output_area":
+    case "local_option":
+    case "not_served":
     case "cross_site":
-    case "session_full":
     case "content_type":
     case "invalid_json":
     case "feedback_store_failed":
@@ -385,7 +381,6 @@ export function describeError(doc) {
   const reason = typeof details.reason === "string" ? details.reason : null;
   let text = null;
   if (reason) text = isCurveError(details) ? curveText(reason, details) : reasonText(reason, details);
-  if (!text && doc && doc.code === "forbidden" && option) text = errors.reasons.forbidden_path;
   const english = !text;
   if (!text) text = (doc && (doc.message || doc.title)) || "";
   return {

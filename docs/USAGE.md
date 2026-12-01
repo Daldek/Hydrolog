@@ -1,7 +1,8 @@
 # Hydrolog usage guide
 
-Task-oriented guide to Hydrolog for the command line, Python and MCP clients, and for people who
-use its web GUI ([8. The web GUI](#8-the-web-gui)). Options, units, ranges and allowed values are
+Task-oriented guide to Hydrolog for the command line, Python, MCP and HTTP clients
+([9. The REST server](#9-the-rest-server-hydrolog-server)), and for people who use its web GUI
+([8. The web GUI](#8-the-web-gui)). Options, units, ranges and allowed values are
 not repeated here: they come from the command catalog, the single source of truth of every
 interface (see [Finding options](#finding-options)). Installation and MCP client configuration are
 in the [README](../README.md); scope is in [SCOPE.md](SCOPE.md); which time-of-concentration method
@@ -685,7 +686,9 @@ hydrolog route network --network-file tests/fixtures/network_flood.json \
 ```
 
 `--schematic FILE` follows the rules of section 3 (`--check` plans it, an existing file is replaced only with
-`--force`); `--main-stem ID,...` declares the stem. An application that draws the document itself:
+`--force`); `--include-schematic` returns the same document and drawing in the result instead (`schematic` and
+`schematic_svg`, the text that `--schematic` writes) and writes nothing, as `hydrolog server` serves it;
+`--main-stem ID,...` declares the stem with either. An application that draws the document itself:
 [INTEGRATION.md](INTEGRATION.md).
 
 **Positions and descriptions.** A node keeps an optional `description` (`str`) and `position` (`Position(x, y)`,
@@ -1648,11 +1651,12 @@ In plain words: the GUI is a web page, in Polish, on which a person computes wit
 a command line. Each of its five sections starts empty: enter or load the data in the panel
 „Dane” (data) on the left and read the result in „Wyniki” (results) on the right, with the charts
 between them; the guide has a worked example for each section. The page itself computes nothing.
-Every value is a run of a catalog command on the server, the same as `hydrolog <group> <command>`,
-and every result shows that call for the CLI, Python and MCP. The results are estimates of
-simplified methods, not a forecast and not an official flood hazard map. The guide for users, in
-Polish and also starting in plain words, is part of the page: „Instrukcja” in the top bar opens a
-short welcome that links it (`instrukcja/` under the GUI's address).
+Every value is a run of a catalog command at its route of `hydrolog server` (`api/v1/<group>/<verb>`),
+the same as `hydrolog <group> <command>`, and every result shows that call for the CLI, Python and
+MCP. The results are estimates of simplified methods, not a forecast and not an official flood
+hazard map. The guide for users, in Polish and also starting in plain words, is part of the page:
+„Instrukcja” in the top bar opens a short welcome that links it (`instrukcja/` under the GUI's
+address).
 
 | Section | What it does | Commands |
 |---|---|---|
@@ -1660,7 +1664,7 @@ short welcome that links it (`instrukcja/` under the GUI's address).
 | Sieć i trasowanie | a network of subcatchments, reaches, reservoirs, junctions and an outlet, built on a canvas as in HEC-HMS's basin model editor or opened from a file or a hand-off: the network's rainfall first, then the elements, then each subcatchment in Hydrogram zlewni's three steps; checked as it is edited and routed by „Oblicz sieć” ([below](#building-a-network-in-sieć)); the guide's worked example is `hydrolog.testing.example_network_document()` | `route schematic` (the layout of the structure and Hydrolog's check), `route network`, `precip pmaxtp` for a PMAXTP depth |
 | Statystyka przepływów | flood frequency of annual maxima or of a daily series (the example: 26 annual maxima, 1998 to 2023), with the 95 % confidence interval of the quantiles as „[dolna–górna]” in the tiles and a band under the active curve, and the homogeneity of the series | `stats flood-frequency`, `stats homogeneity` |
 | Kalkulatory | the time of concentration by six methods for the watershed of Hydrogram zlewni, and fifteen single calculators | `tc watershed` and fifteen others |
-| Wszystkie polecenia | a form for every command of the catalog | all but `gui serve`, `config show`, `commands guide` and `commands batch` |
+| Wszystkie polecenia | a form for every command of the catalog | all but `gui serve`, `config show`, `commands guide`, `commands batch`, `view attribution`, and `soil hsg` and `soil hsg-stats`, whose rasters the server does not take |
 
 A result leaves the page as CSV, JSON or PNG; from Hydrogram zlewni also as a Markdown report
 (`report generate`), and from Hydrogram zlewni and Sieć through a print view on A4 (a PDF by the
@@ -1673,6 +1677,24 @@ handed over by Archiwista
 uwagę” in the top bar sends a report on a problem or an idea to whoever runs the server, who
 reads it on the admin page `admin/` ([below](#reports-of-users-zgłoś-uwagę)), and „Aplikacje”
 leads to the other GUIs of the deployment ([below](#the-other-guis-aplikacje)).
+
+**Charts.** Every chart is drawn by Nogat's kit chart module (`nogat/nogat-chart.js` and
+`.css`, Nogat DEV-15.16, [ADR-0076](decisions/0076-the-charts-are-nogats-kit-chart-module.md)),
+in its Polish words. Pointing at a chart, or the arrows (Shift or Page Up and Page Down for ten
+steps, Home and End) once it has focus, read the values of its lines at one x; Esc hides the
+readout. A chart whose x is a time or a value (Hydrogram zlewni's hydrograph, a node's
+hydrograph in Sieć, Statystyka przepływów' density and distribution function, the chart of a
+result over time or steps) shows a range of x: a drag over the plot selects it, Ctrl with the
+wheel or a trackpad's pinch zooms around the cursor while the wheel alone scrolls the page,
+Shift with a drag or a drag with the middle button pans, and a double click, the key `0` or
+„Cały zakres” (full range) show the whole again. Under a chart not yet zoomed a lone „+”
+(„Przybliż”, zoom in) zooms around the readout or the middle; under a zoomed one „−”
+(„Oddal”, zoom out), „+”, „Cały zakres” and the range shown, the y axis fitted to the values
+shown unless „Zakres osi” fixes it. On a touch screen two fingers pinch and pan, one finger
+scrolls the page and reads the values, and up to 860 px such a chart is drawn at the page's
+width. The probability plot on Gumbel paper, a chart of the months of a year and the
+comparison of the times of concentration do not zoom. A PNG is the chart as shown, with the
+providers' lines under it; a CSV holds the whole series.
 
 The page names the files it saves by Nogat DEV-19.21, `hydrolog_<content>_<qualifiers>.<ext>`:
 the content in English, a name the person gave (the watershed's, the series file's, the
@@ -1795,6 +1817,11 @@ hydrolog gui serve --check --json
 {"command": "gui serve", "check": true, "result": {"schema": "hydrolog-plan/1", "targets": [], "url": "http://127.0.0.1:8070/", "port_free": "..."}}
 ```
 
+`hydrolog gui serve` is `hydrolog server` with the page
+([ADR-0075](decisions/0075-hydrolog-server-rest-from-the-catalog-jobs-and-nogat-server.md)): one
+process answers the page and, under `api/v1/` relative to it, the catalog's routes, which the page
+calls and scripts may call as well (`api/v1/server`, `api/v1/openapi.json` and the jobs included).
+
 ### The other GUIs („Aplikacje”)
 
 „Aplikacje” in the top bar, left of the theme switch, is Nogat's app menu (DEV-15.4): it lists the
@@ -1822,19 +1849,21 @@ gui = { hydrolog = "http://127.0.0.1:8070/", hydrograf = "http://127.0.0.1:8080/
   „Cofnij” stays in the page's memory). The widths of the panels are `hydrolog-gui/layout/1`,
   the choice „Nie pokazuj ponownie” of the welcome dialog `hydrolog-gui/welcome/1` and the theme
   `nogat-theme`, which Nogat's other pages on the same address share.
-- **Files go to the server, only while the page is open.** Each open page has a session with a
-  work directory of its own: `in/` holds the uploads and the documents the page writes (the
-  network of Sieć, for example), `out/` the files that commands write. The page keeps the
-  session's id in its memory and sends it in the header `X-Hydrolog-Session`; there is no cookie,
-  so a second tab has a session of its own and a reload starts a new one (give the files again).
-  The page ends its session when it is closed or reloaded, a session idle for an hour is removed,
-  and so are all of them when the server stops: the server uses the files only for the
-  computations. A path option takes only `in/<name>` or `out/<name>`; nothing else on the server
-  is reachable. Limits: 20 MiB per file, 100 MiB and 200 files per session, 5 MiB of JSON per
-  request and 64 sessions, the least recently used idle one removed first. `hydrolog gui serve`
-  keeps them in a new directory of the system's temporary directory (`TMPDIR`).
-- **Runs go to two worker processes.** A newer run of the same kind replaces a queued older one,
-  and a run longer than 30 seconds is stopped (the notice `timeout`).
+- **Files stay on the computer.** The page reads a file a person gives (a series, a network, its
+  rating tables and inflows, a hand-off) in the browser and sends its data inline with the run:
+  Statystyka przepływów a series' values with their dates (or the years of annual maxima) and
+  providers' lines, Sieć the network with each rating table as `storage_m3` and `outflow_m3s` and
+  each subcatchment's column of the inflows file as `times_min` and `discharge_m3s`. Nothing of a
+  person's is kept on the server: there is no session, no cookie and no upload, and a run writes
+  no file there. What the page saves it builds itself: the CSVs (Sieć's node tables with the
+  columns and providers' lines of `hydrolog_node-hydrograph_<id>.csv`), the JSON, the schematic SVG
+  that `route network --include-schematic` returns, the report that `report generate` returns as
+  `markdown`, and the CLI line. „Wszystkie polecenia” therefore offers no option that names a file
+  and no `force` or `check` of written files; a series or JSON field still reads a file in the
+  browser. A request's JSON is at most 20 MiB.
+- **Runs go to two worker processes.** The server's two workers run the page's requests, and a run
+  longer than 30 seconds is stopped (the notice `timeout`). A newer run of the same kind aborts
+  the older one's request, which ends `cancelled` with the notice `superseded`.
 - **Only PMAXTP goes out, from the server.** Under PMAXTP, Hydrogram zlewni and Sieć (the
   network's rainfall, or a subcatchment's own) run `precip pmaxtp` on the server once the
   point, the probability and the duration are given (Wszystkie polecenia runs it on its
@@ -1842,7 +1871,8 @@ gui = { hydrolog = "http://127.0.0.1:8070/", hydrograf = "http://127.0.0.1:8080/
   extra `gui` installs. Nothing else leaves the server, and the page itself calls only its
   server.
 - **The page loads nothing from other sites.** The server sends a Content-Security-Policy of
-  `'self'` without inline scripts or styles, `X-Frame-Options: DENY` and `no-store` for its API.
+  `'self'` without inline scripts or styles, `X-Frame-Options: DENY` and `no-store` for the page's
+  own routes (the routes of `api/v1` say how long their answer may be kept).
 - **A report goes to whoever runs the server, and only when it is sent** (below).
 
 ### Reports of users („Zgłoś uwagę”)
@@ -1904,8 +1934,10 @@ either, every admin route refuses everyone (`401 unauthorized`, `details.reason`
 for example `openssl rand -hex 32 > admin.key`. No answer of the panel, its page or its API, is
 stored by the browser (`Cache-Control: no-store`).
 
-The page's private API, for scripts as well (paths relative to the GUI's address); the routes
-under `api/admin/` are Nogat's core admin API, the same in every GUI:
+The page's own routes, for scripts as well (paths relative to the GUI's address), beside the
+catalog's routes under `api/v1/` and `GET api/terms` (`{"terms", "operator_email", "gui"}`: the
+regulamin, the operator's address and the table `gui` of `[nogat]`, read at every request); the
+routes under `api/admin/` are Nogat's core admin API, the same in every GUI:
 
 | Route | Request | Answer |
 |---|---|---|
@@ -1916,9 +1948,10 @@ under `api/admin/` are Nogat's core admin API, the same in every GUI:
 | `GET api/admin/stats?from=2026-11-01&to=2026-11-30` | `X-Admin-Key`; UTC days, both included; by default the last 30 days up to today | `{"days": [...], "totals": {...}}`: the lines of `stats.jsonl` in the period, today's as counted so far, with the keys of the file (a missing total is 0); `totals` sums every key but `visitors` |
 | `GET api/admin/status` | `X-Admin-Key` | `{"app": "Hydrolog", "version", "started_at", "uptime_s", "data_dir", "disk": {"free_bytes", "total_bytes"}, "checks": [{"name", "status", "detail"}]}` |
 
-An error is a `hydrolog-error/1` document: `validation_error` (400; `details.parameter` and
-`details.reason`, for example `unknown_field` for a field outside the form, `too_long` with
-`max_length`, `too_large` for a context over 100,000 bytes, `format` for a day that is not
+An error is a problem document (`application/problem+json`) that is also `hydrolog-error/1`:
+`validation_error` (400; `details.parameter` and `details.reason`, for example `unknown_field`
+for a field outside the form, `too_long` with `max_length`, `too_large` for a context over
+100,000 bytes, `format` for a day that is not
 `YYYY-MM-DD`, or `maximum` for `from` after `to`), `unauthorized` (401; `admin_key_missing`,
 `admin_key_invalid` or `admin_key_not_configured`), `not_found` (404; `feedback_not_found`) or
 `io_error` (500; the file could not be used, `feedback_store_failed` and the like, without its
@@ -1940,8 +1973,8 @@ sqlite3 ~/.local/share/nogat/hydrolog/feedback.sqlite3 ".backup feedback-$(date 
 
 ### Running it as a service behind a proxy
 
-The GUI has no accounts and no sign-in: anyone who reaches it can compute and upload files within
-the limits above. Keep it on `127.0.0.1` and let an authenticating reverse proxy publish it, for
+The GUI has no accounts and no sign-in: anyone who reaches it can compute within the limits above.
+Keep it on `127.0.0.1` and let an authenticating reverse proxy publish it, for
 example a Cloudflare Tunnel whose public hostname points at `http://127.0.0.1:8070` together with a
 Cloudflare Access application on that hostname, or a web server that asks for a sign-in. Another
 address (`--host 0.0.0.0`) exposes the GUI without a sign-in; the command warns with
@@ -1966,10 +1999,10 @@ Restart=on-failure
 WantedBy=multi-user.target
 ```
 
-`systemctl stop` sends SIGTERM, which stops the server and removes the session directories.
+`systemctl stop` sends SIGTERM, which stops the server and its worker processes.
 `curl -sI http://127.0.0.1:8070/` answers `200` with the `Content-Security-Policy` header when the
-server runs. Hosting the GUI inside another application (Nogat's GUI platform) is in
-[INTEGRATION.md](INTEGRATION.md#web-gui-a-module-of-nogats-gui-platform).
+server runs. Mounting the GUI's app inside another application is in
+[INTEGRATION.md](INTEGRATION.md#web-gui-the-page-and-its-app).
 
 A deployment that runs the GUI from a checkout of this repository (its own `.venv`, `uv sync
 --locked --no-editable`) must reinstall Hydrolog after pulling a new commit: uv decides by the
@@ -1990,17 +2023,17 @@ version (E7-13).
 
 `hydrolog gui serve` keeps Nogat's three logs (DEV-12.4 to DEV-12.9,
 [ADR-0037](decisions/0037-nogats-logs-in-gui-serve.md)) in every run, public or not, through
-Nogat's reference module, copied unchanged into `src/hydrolog/gui/nogat_logging.py`. Each record
+Nogat's reference module, copied unchanged into `src/hydrolog/server/nogat_logging.py`. Each record
 is one line of JSON valid against `nogat-log/1` (`schemas/nogat/record-1.schema.json`) in
 `<state_dir>/hydrolog/logs/<kind>-YYYY-MM-DD.jsonl`, by the UTC date of its `time`:
 
 - `access`: one record per request (`method`, `path` with its query, `status`, `bytes`,
   `duration_ms`, `agent`, a random `request_id`), the answers of the request limit included. The
-  page's files (`css/`, `src/`, `vendor/`, `nogat/`, `theme-init.js`) and the catalog documents
-  (`api/commands…`, `api/schemas/…`) are logged only when answered with 400 or more. A query
-  parameter that may hold personal data or a secret (`q`, `name`, `email`, `key`, `token`…)
-  keeps its name only: `?q=&lat=51.2`. A file's name is written `[file]`:
-  `PUT /api/files/in/[file]`.
+  page's files (`css/`, `src/`, `vendor/`, `nogat/`, `schemas/`, `theme-init.js`) and the reads of
+  the catalog (`api/v1/commands/list`, `api/v1/commands/schema`, `api/v1/view/…`, `api/v1/server`,
+  `api/v1/openapi.json`) are logged only when answered with 400 or more. A query parameter that may
+  hold personal data or a secret (`q`, `name`, `email`, `key`, `token`…) keeps its name only:
+  `?q=&lat=51.2`.
 - `app`: warnings, errors and exceptions of the server, the exception's type, message and stack
   with every IP address written `[ip]`.
 - `lifecycle`: `start` with the settings `url` and `public`, `stop`, and `prune` when old files
@@ -2067,9 +2100,11 @@ request_window = 60
   ways to use the service); the operator sets a new `terms_effective` only when the author asks.
 - **The request limit.** At most `request_limit` requests of one client address in
   `request_window` seconds; the address stays in the server's memory for its window only. Static
-  files and the catalog documents (`api/commands…`, `api/schemas/…`) are not counted, a page load
-  costs about three requests and a computation one. Over it: `429` with `Retry-After`, for an API
-  route the error `rate_limited`, for a page „Zbyt wiele żądań. Spróbuj ponownie za <n> s.”. Behind a
+  files and the reads of the catalog (`api/v1/commands/list`, `api/v1/commands/schema`,
+  `api/v1/view/…`, `api/v1/server`, `api/v1/openapi.json`) are not counted; a page load costs
+  about two requests (the page and `api/terms`) and a computation one. Over it: `429` with
+  `Retry-After`, for an API route the error `rate_limited`, for a page „Zbyt wiele żądań.
+  Spróbuj ponownie za <n> s.”. Behind a
   proxy, the client's address is the last one the proxy adds to `X-Forwarded-For`, trusted only
   from the addresses in uvicorn's `FORWARDED_ALLOW_IPS` (default `127.0.0.1`: `cloudflared` on the
   same machine); a proxy on another machine needs its address there.
@@ -2089,11 +2124,12 @@ request_window = 60
   section opened inside the page and not a page the browser shows from its own cache (a tab it
   restores), so a visitor may have computations and no page view; `stations_opened`: stations'
   series from a hand-off opened in Statystyka przepływów; `analyses_run`: computations the server
-  ran and answered (`api/run`, not the plans of `check`), about six at each page load, since
+  answered `ok` (the routes of `api/v1` and their jobs, not the plans of `check`, the catalog's
+  documents of the group `commands` or the views of `view`), about six at each page load, since
   every section computes its stored inputs; `downloads`: files the page saved on the person's
-  disk (exports, the report, hand-off files, outputs of the server). The page tells the server
-  of the last two (`POST api/stats/station`, `POST api/stats/download`, no body). The admin
-  panel's „Statystyki” shows them and says what each counts.
+  disk (exports, the report, hand-off files). The page tells the server of the last two
+  (`POST api/stats/station`, `POST api/stats/download`, no body). The admin panel's
+  „Statystyki” shows them and says what each counts.
 - **The admin panel is the operator's.** Put it behind a sign-in, for example a Cloudflare Access
   application on exactly the paths `/admin`, `/admin/*` and `/api*/admin/*` of the GUI's
   hostname (Nogat DEV-15.13, ECO-098: the third pattern covers `/api/admin/` and the admin API
@@ -2109,3 +2145,112 @@ journalctl -u hydrolog-gui -o cat -n 3                          # the record sta
 tail -n 3 /home/hydrolog/.local/state/nogat/hydrolog/logs/access-$(date -u +%F).jsonl  # no address
 tail -n 2 /home/hydrolog/.local/share/nogat/hydrolog/stats.jsonl
 ```
+
+## 9. The REST server (`hydrolog server`)
+
+`hydrolog server` (extra `server`: Starlette and uvicorn; Nogat AGI §6,
+[ADR-0075](decisions/0075-hydrolog-server-rest-from-the-catalog-jobs-and-nogat-server.md)) serves
+the catalog over HTTP: every command with a route answers at `/api/v1/<group>/<verb>` what
+`hydrolog <group> <verb> --json` prints, the `hydrolog-result/1` envelope. It is the interface of
+Latarnik, of Obserwator's analyses on request and of other programs; agents may use it, the CLI,
+MCP or Python alike.
+
+```sh
+pip install "hydrolog[server]"
+hydrolog server                     # http://127.0.0.1:8070/, until Ctrl+C or SIGTERM
+hydrolog server --port 8071         # another port; --host 0.0.0.0 listens on every address
+```
+
+It listens on `127.0.0.1:8070` by default, the port of `hydrolog gui serve`, so run one of the
+two on a port. Like `gui serve` it writes its record `start` with the address on stderr once it
+listens and keeps its logs in `<state_dir>/hydrolog/logs` ([Logs](#logs)); a port in use is a
+`conflict` (`port_in_use`) and a missing extra `missing_dependency`. It has no `--lang`: its
+documents are English and only the titles of its errors follow `Accept-Language`.
+
+**The routes** come from the catalog's `rest` (`{method, path, key}`), which `hydrolog commands
+list --json` gives for every command:
+
+| Route | Answer |
+|---|---|
+| `GET /api/v1/<group>/<verb>?<option>=<value>&...` | a command whose options are all scalars, such as the `tc` methods (not `tc watershed`), `uh scs`, `cn lookup`, `precip pmaxtp`, `soil texture`, `config show` and `commands list`; `true`/`false` or `1`/`0` for a switch, each option once |
+| `POST /api/v1/<group>/<verb>` | every other command, its options a JSON object in the body (at most 20 MiB); `?check=true` plans a command that has `--check` |
+| `GET /api/v1/server` | `nogat-server/1`: the tool, its version, `api` `{"1": "/api/v1"}`, its capabilities (the served groups and `jobs`) and PMAXTP's lines |
+| `GET /api/v1/openapi.json` | OpenAPI 3.1 of every route, from the catalog |
+| `POST /api/v1/jobs` | a job of a long command, below |
+| `GET /api/v1/jobs/<id>`, `GET /api/v1/jobs/<id>/result`, `POST /api/v1/jobs/<id>/cancel` | the job, its result, its cancellation |
+
+```sh
+curl -s "http://127.0.0.1:8070/api/v1/tc/kirpich?length_km=8.2&slope_m_per_m=0.023"
+curl -s -X POST http://127.0.0.1:8070/api/v1/cn/weighted \
+  -H 'Content-Type: application/json' -d '{"cn_values": [72, 85], "areas": [1.2, 0.8]}'
+```
+
+The first answers the envelope of `tc kirpich` (`"tc_min": 85.85676702638006`, with the notices
+`outside_applicability`), the second that of `cn weighted` (`"cn": 77.19999999999999`). An
+envelope comes with `200` whatever its `status` (`partial`, `failed`, `cancelled`), as the CLI
+prints it; a run longer than 30 s ends `cancelled` with the notice `timeout` (two worker
+processes serve the requests).
+
+**No file on the server.** The server takes no path and writes no file. An option that names a
+file (`input_file`, `network_file`, `output`, `schematic`...) is `403 forbidden`, reason
+`local_option`; for an input its `details.inline` names the options that carry the same data in
+the request, where it has them: `values` and `dates` or `half_years` for a series, `network` for
+a network, `watershed` or `area_km2` and `cn` for a watershed, `calls` of `commands batch`. An
+output option is left out, so the writing commands are read-only here: `report generate` without
+`output` answers the report's text in `markdown`, `commands batch` with `calls` its envelopes in
+`results`. Three commands are not served, their path answering `403 forbidden`, reason
+`not_served`: `gui serve` (it starts a server) and `soil hsg`, `soil hsg-stats` (their inputs are
+rasters, which have no inline form).
+
+**The key.** A command whose `rest.key` is true, `commands batch` and `config show`, needs the
+server's key in the header `X-API-Key`: the value of `HYDROLOG_API_KEY`, or the text of the file
+that `HYDROLOG_API_KEY_FILE` names, read at every request and never from `nogat.toml`. Without it
+the answer is `401 unauthorized` with the reason `api_key_missing`, `api_key_invalid` or, when the
+server has no key, `api_key_not_configured`. Every other route is open.
+
+**Jobs** (`nogat-job/1`). The long commands, `commands batch` and `route network`, also run as
+jobs on worker processes of their own (one, at most 600 s a job), so they never hold the
+requests' workers:
+
+```sh
+curl -si -X POST http://127.0.0.1:8070/api/v1/jobs -H "X-API-Key: $HYDROLOG_API_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{"command": "commands batch", "options": {"calls": [{"command": "tc kirpich", "options": {"length_km": 8.2, "slope_m_per_m": 0.023}}]}}'
+# 202, Location: jobs/<id>, {"schema": "nogat-job/1", "id": "<id>", "state": "queued", ...}
+curl -s http://127.0.0.1:8070/api/v1/jobs/<id>          # "state": "succeeded", "progress": {"done": 1, "total": 1}
+curl -s http://127.0.0.1:8070/api/v1/jobs/<id>/result   # the envelope of commands batch
+```
+
+A job checks its access and options as the route would. Its `state` is `queued`, `running`,
+`succeeded`, `partial`, `failed`, `cancelled` or `interrupted` (a stop of the server ended it;
+the ids of active jobs are kept in `<state_dir>/hydrolog/jobs.json` for the next start);
+`commands batch` reports its `progress`. Before the end `…/result` is `409 conflict`
+(`job_running`), and for an interrupted job `job_interrupted`; `…/cancel` answers `202` and a
+cancelled job's result is the `cancelled` envelope with the notice `job_cancelled`. An ended job
+is kept an hour, then `404 not_found` (`job_expired`; an id never given: `no_job`). One client
+address has at most two active jobs (`429 rate_limited`, `job_limit`, `Retry-After: 10`), and a
+command that is not long is `400 validation_error` (`not_a_job`). Options and results stay in
+memory only.
+
+**Caching.** A `GET` answer of a read-only command that uses no network, with status `ok`, is
+`Cache-Control: public, max-age=3600` with an `ETag` (`304` to `If-None-Match`). `precip pmaxtp`
+answers from the server's cache of a day per its options (at most 4096, the least recently used
+going first): concurrent clients of one point share one request to IMGW-PIB, and the answer is
+`public` for the cache's remaining life, with `Age`; an error is never kept. Every other answer
+is `no-store`.
+
+**Errors** are `application/problem+json` documents that are also `hydrolog-error/1`: `type`
+(the entry of Nogat's error registry), `title` (in the language of `Accept-Language`), `status`
+(the registry's HTTP status of the code), `detail`, `instance`, and `code`, `message`, `hint`,
+`details`, `exit_code`, `command` as in the CLI; an invalid option adds `errors[]` with a JSON
+Pointer, `/query/<option>` or `/body/<option>`. A path under `/api/v1` that is no route is
+`404 not_found` (`unknown_route`), another method `405 method_not_allowed` with `Allow`, a body
+that is no JSON object or larger than 20 MiB `400 validation_error`.
+
+**Behind a proxy.** Keep the server on `127.0.0.1` and let the proxy in front of it publish it.
+It takes the client's address from `X-Forwarded-For` (the right-most address that is no trusted
+proxy) and the scheme from `X-Forwarded-Proto` only when they come from a trusted proxy:
+`FORWARDED_ALLOW_IPS` (uvicorn's variable: addresses or networks, comma-separated, `*` for any),
+`127.0.0.1` without it. The client's address is the one whose active jobs are counted.
+Links and `Location` are relative, so the proxy may publish the server under a path prefix
+(Latarnik's `/hydrolog/v1/`).

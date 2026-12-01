@@ -30,11 +30,12 @@
 // it to the panel's first step, and ✕ closes the panel while the node stays chosen.
 // A node that came in a hand-off shows where its inputs came from (D9: handoff/mapping.js
 // siecOrigins): a subcatchment in its panel's steps, any other node in „Dane”'s step 3.
-// The network is computed on „Oblicz sieć” only: the document, positions and descriptions
-// included, is written to the session's `in/` and `route network` routes it (with the
-// inflows file and the rating files it reads); a change of the structure or the values
-// afterwards marks the result stale („Dane zmienione: oblicz ponownie”, plan D13), a move
-// or a description never does (D11). „Zapisz sieć” saves a complete network, „Zapisz
+// The network is computed on „Oblicz sieć” only: `route network` routes its document,
+// sent inline with its positions and descriptions and with the tables of the files it
+// reads in its nodes (read in the browser: files.js), and draws Hydrolog's schematic
+// (`include_schematic`); nothing is kept on the server. A change of the structure or the
+// values afterwards marks the result stale („Dane zmienione: oblicz ponownie”, plan D13),
+// a move or a description never does (D11). „Zapisz sieć” saves a complete network, „Zapisz
 // szkic” an incomplete one; „Wyczyść” and „Nowa sieć” ask first when the network changed
 // since it was opened or saved (D10). The providers' lines of the network's data (state.js
 // siecLines) go to `route network` as its option `attribution` and into the saved
@@ -43,7 +44,6 @@
 import { api, downloadBlob } from "../../api.js";
 import { linesFields, linesOf, mergeLines, withAttribution } from "../../attribution.js";
 import { splitReason } from "../../controls/field.js";
-import { inputFiles, uploadFile, useSession } from "../../controls/file-field.js";
 import { inputText, plural } from "../../format.js";
 import { withReason } from "../../forms/model.js";
 import { panelOrigins, siecAddition, siecFill, siecInputs, siecOrigins } from "../../handoff/mapping.js";
@@ -58,6 +58,7 @@ import { siec as texts } from "../../labels/siec.js";
 import { shell } from "../../labels/shell.js";
 import { usePersistentState } from "../../persist.js";
 import { navigate } from "../../router.js";
+import { useSession } from "../../session.js";
 import { useStore } from "../../store.js";
 import { ConfirmDialog } from "../../ui/confirm.js";
 import { fileName } from "../../ui/export-panel.js";
@@ -85,17 +86,15 @@ import { NetworkCanvas } from "./editor/canvas.js";
 import { addNode, canBridge, cellBeside, connect, describeNode, disconnect, insertJunction, placeAll, removeNode, renameNode } from "./editor/edits.js";
 import { graphProblems, linkVerdict, problemNodes, receiversOf, structureKey } from "./editor/graph.js";
 import { createHistory } from "./editor/history.js";
+import { baseName, fileUse, inlineDocument, neededFiles, readFiles, readText } from "./files.js";
 import { nodeWords, variantOf, withoutPicture } from "./node-model.js";
 import { NodeTable, ResultsPanel } from "./results-panel.js";
 import {
   buildDocument,
   changedSinceSaved,
-  documentName,
   documentProblems,
-  fileStem,
   initialState,
   inputsKey,
-  neededFiles,
   newState,
   NO_RAINFALL_KEY,
   nodeComputed,
@@ -108,7 +107,6 @@ import {
   structureDocument,
   useForms,
   useOpened,
-  withSessionNames,
 } from "./state.js";
 import { kindNoun, problemText, refusalText, tooManyOrdinates } from "./words.js";
 
@@ -322,8 +320,8 @@ export default function Siec({ active, path = [] }) {
     setLaidOut(NO_LAYOUT);
     setOffer(null);
   };
-  const open = (doc, source, lines) => {
-    const opened = stateOf(doc, source);
+  const open = (doc, source, lines, keep = {}) => {
+    const opened = stateOf(doc, source, keep);
     begin(opened);
     setNote({ error: false, lines: [...lines, ...placementNotes(doc, opened)] });
   };
@@ -337,6 +335,14 @@ export default function Siec({ active, path = [] }) {
     update(clean ? { ...placed, savedKey: inputsKey(placed) } : placed);
     history.current.reset(stepOf(placed));
   }, [state.skeleton]);
+  // Inputs stored when the network's files were the session's named them "in/…": such a
+  // name is dropped, and the file is missing as a file not read
+  useEffect(() => {
+    const base = latest.current;
+    const files = base.files && typeof base.files === "object" && !Array.isArray(base.files) ? base.files : {};
+    const inflowsFile = Object.hasOwn(files, base.inflowsFile || "") ? base.inflowsFile : "";
+    if (files !== base.files || inflowsFile !== base.inflowsFile) update({ ...base, files, inflowsFile });
+  }, []);
   useOpened(({ doc, meta }) => {
     const { notes = [], ...source } = meta;
     const problems = documentProblems(doc);
@@ -344,26 +350,39 @@ export default function Siec({ active, path = [] }) {
       setNote({ error: true, title: t(texts.file.refused, { name: source.name }), lines: problems });
       return;
     }
-    const named = withSessionNames(doc);
-    open(named.doc, source, [t(texts.file.loaded, { name: source.name, nodes: plural(doc.nodes.length, texts.nodeForms) }), ...notes]);
+    open(doc, source, [t(texts.file.loaded, { name: source.name, nodes: plural(doc.nodes.length, texts.nodeForms) }), ...notes]);
   });
 
-  // Uploads the companions of a network (rating files, the inflows file) into "in/"
-  const uploadCompanions = async (files, ratings, needsInflows) => {
+  // Reads the files of a network in the browser (rating files, the inflows file): a file a
+  // node's rating names is its table, the first other one the inflows file when a
+  // subcatchment reads one and none is chosen
+  const readCompanions = async (chosen, base) => {
+    const needed = neededFiles(base);
+    const ratings = new Set(needed.ratings.map((item) => baseName(item.name)));
+    const needsInflows = needed.inflows.length > 0 && !Object.hasOwn(base.files || {}, base.inflowsFile || "");
+    const files = {};
     const lines = [];
     let inflows = null;
-    for (const file of files) {
+    for (const file of chosen) {
       try {
-        const stored = await uploadFile(file);
-        const rating = ratings.includes(stored.name);
-        if (!rating && needsInflows && !inflows) inflows = stored.path;
-        lines.push(t(rating ? texts.files.uploadedRating : stored.path === inflows ? texts.files.uploadedInflows : texts.files.uploaded, { name: stored.name }));
+        files[file.name] = await readText(file);
       } catch (error) {
-        const text = error && error.doc ? describeError(error.doc).text : String((error && error.message) || error);
-        lines.push(t(texts.files.uploadFailed, { message: `${file.name}: ${text}` }));
+        lines.push(t(texts.files.readFailed, { name: file.name, message: String((error && error.message) || error) }));
+        continue;
       }
+      const rating = ratings.has(file.name);
+      if (!rating && needsInflows && !inflows) inflows = file.name;
+      lines.push(t(rating ? texts.files.readRating : file.name === inflows ? texts.files.readInflows : texts.files.read, { name: file.name }));
     }
-    return { lines, inflows };
+    return { files, lines, inflows };
+  };
+  // One file of the network read in the browser (a rating file, the inflows file), kept by
+  // its name: a file of the same name is replaced
+  const readFile = async (file) => {
+    const text = await readText(file);
+    const base = latest.current;
+    update({ ...base, files: { ...(base.files || {}), [file.name]: text } });
+    return file.name;
   };
 
   const onLoad = async (event) => {
@@ -381,7 +400,7 @@ export default function Siec({ active, path = [] }) {
             continue;
           }
         } catch {
-          // not a network: a companion
+          // not a network: a file it reads
         }
       }
       others.push(file);
@@ -402,24 +421,20 @@ export default function Siec({ active, path = [] }) {
       setNote({ error: true, title: t(texts.file.refused, { name: found.file.name }), lines: problems });
       return;
     }
-    const named = withSessionNames(found.doc);
-    const lines = [t(texts.file.loaded, { name: found.file.name, nodes: plural(found.doc.nodes.length, texts.nodeForms) })];
-    for (const item of named.renamed) lines.push(t(texts.file.renamed, item));
-    const loaded = stateOf(named.doc, { name: found.file.name, kind: "file" });
-    const ratings = neededFiles(loaded).ratings.map((item) => item.name);
-    const companions = await uploadCompanions(others, ratings, neededFiles(loaded).inflows.length > 0);
-    open(named.doc, { name: found.file.name, kind: "file" }, [...lines, ...companions.lines]);
-    if (companions.inflows) update({ ...latest.current, inflowsFile: companions.inflows });
+    const source = { name: found.file.name, kind: "file" };
+    const companions = await readCompanions(others, stateOf(found.doc, source));
+    const lines = [t(texts.file.loaded, { name: found.file.name, nodes: plural(found.doc.nodes.length, texts.nodeForms) }), ...companions.lines];
+    open(found.doc, source, lines, { files: companions.files, inflowsFile: companions.inflows || "" });
   };
 
   const onCompanions = async (event) => {
     const chosen = [...(event.currentTarget.files || [])];
     event.currentTarget.value = "";
     if (!chosen.length) return;
-    const needed = neededFiles(state);
-    const companions = await uploadCompanions(chosen, needed.ratings.map((item) => item.name), needed.inflows.length > 0 && !state.inflowsFile);
+    const companions = await readCompanions(chosen, latest.current);
     setNote({ error: false, lines: companions.lines });
-    if (companions.inflows) update({ ...latest.current, inflowsFile: companions.inflows });
+    const base = latest.current;
+    update({ ...base, files: { ...(base.files || {}), ...companions.files }, ...(companions.inflows ? { inflowsFile: companions.inflows } : {}) });
   };
 
   // --- the network and its checks -----------------------------------------------------
@@ -562,36 +577,25 @@ export default function Siec({ active, path = [] }) {
       toast(t(rainTexts.watershed.fileFailed, { file: file.name, message: error.message || String(error) }), "bad");
     }
   };
-  const sessionNames = new Set(inputFiles(session).map((file) => file.path.slice(3)));
-  const needed = neededFiles(state);
-  needed.ratings = needed.ratings.map((item) => ({ ...item, present: sessionNames.has(item.name) }));
-  const missing = [
-    ...needed.ratings.filter((item) => !item.present).map((item) => t(texts.files.ratingMissing, { node: item.node, name: item.name })),
-    ...(needed.inflows.length && !state.inflowsFile ? [texts.files.inflowsMissing] : []),
-    ...(state.inflowsFile && session && !sessionNames.has(state.inflowsFile.replace(/^in\//, ""))
-      ? [t(texts.files.inflowsGone, { name: state.inflowsFile.replace(/^in\//, "") })]
-      : []),
-  ];
-  // The providers' lines of the network's data (null while a kept PMAXTP depth waits for
-  // GET api/session: nothing is computed before)
-  const lines = useMemo(() => siecLines(state, session), [state.source, state.network, state.skeleton, state.nodes, session]);
+  // The files the network reads, read in the browser (files.js): what it takes from them,
+  // the problems that keep „Oblicz sieć” waiting, and their providers' lines
+  const read = useMemo(() => readFiles(state.files), [state.files]);
+  const use = useMemo(() => fileUse(state, read), [state.skeleton, state.nodes, state.files, state.inflowsFile, state.timeColumn, read]);
+  const missing = use.problems;
+  const browserFiles = { names: Object.keys(state.files || {}), use, onRead: readFile };
+  // The providers' lines of the network's data and of its files (null while a kept PMAXTP
+  // depth waits for the page's document: nothing is computed before)
+  const lines = useMemo(() => siecLines(state, session, use.lines), [state.source, state.network, state.skeleton, state.nodes, session, use]);
   const valid = Boolean(built) && built.problems.length === 0 && structure.length === 0 && !depthMissing;
   const ready = valid && missing.length === 0 && lines !== null;
-  const runOptions = (stem, name) => {
-    const options = { network_file: `in/${name}` };
-    if (needed.inflows.length && state.inflowsFile) options.inflows_file = state.inflowsFile;
-    if (options.inflows_file && String(state.timeColumn || "").trim()) options.time_column = String(state.timeColumn).trim();
-    options.schematic = `out/${stem}.svg`;
-    options.force = true;
-    return withAttribution(options, lines);
-  };
-  const name = documentName(state);
-  const stem = fileStem(state);
+  // The document a run sends, inline: the tables of the files in its nodes
+  const inline = useMemo(() => (built ? inlineDocument(built.document, use) : null), [built, use]);
+  const runOptions = () => withAttribution({ network: inline, include_schematic: true }, lines);
   // Neither a move nor a description marks the result stale: the key leaves them out (D11)
-  const currentKey = built ? JSON.stringify([withoutPicture(built.document), runOptions(stem, name)]) : null;
+  const currentKey = useMemo(() => (inline ? JSON.stringify([withoutPicture(inline), lines]) : null), [inline, lines]);
   // Hydrolog checks the complete network after every change of what it computes (D8,
   // point 3), so its verdict is never older than the values
-  const checkKey = ready ? JSON.stringify([currentKey, needed.ratings]) : null;
+  const checkKey = ready ? currentKey : null;
   // Hydrolog lays out the structure as soon as the browser's checks find no problem in
   // it, whatever values the nodes still miss (plan 2026-11-10-network-wizard, D8); a move,
   // a description or a value other than a subcatchment's area changes nothing of it
@@ -609,20 +613,9 @@ export default function Siec({ active, path = [] }) {
     const timer = setTimeout(async () => {
       checked.current += 1;
       const mine = checked.current;
-      // Inline, so the session holds no file until „Oblicz sieć”; a network that reads
-      // rating files needs its document in "in/" beside them
-      const plain = withoutPicture(built.document);
-      const options = { ...runOptions(stem, name) };
-      delete options.schematic;
-      delete options.force;
-      delete options.attribution;
+      // Inline, the tables of the files in its nodes: nothing is kept on the server
+      const options = { network: withoutPicture(inline) };
       try {
-        if (needed.ratings.length) {
-          await api.upload(new Blob([`${JSON.stringify(plain, null, 2)}\n`], { type: "application/json" }), name);
-        } else {
-          delete options.network_file;
-          options.network = plain;
-        }
         const envelope = await api.run("route schematic", options, { channel: SCHEMATIC_CHANNEL, signal: controller.signal });
         if (mine !== checked.current || envelope.status !== "ok") return;
         setCheck({ key: checkKey, error: null });
@@ -990,14 +983,13 @@ export default function Siec({ active, path = [] }) {
     if (running.current) running.current.abort();
     const controller = new AbortController();
     running.current = controller;
-    const options = runOptions(stem, name);
+    const options = runOptions();
     const key = currentKey;
     // What the panel compares and reads the run with: its document and the nodes' inputs
     const sent = built.document;
     const nodes = state.nodes;
     setBusy(true);
     try {
-      await api.upload(new Blob([`${JSON.stringify(built.document, null, 2)}\n`], { type: "application/json" }), name);
       const envelope = await api.run("route network", options, { channel: SECTION, signal: controller.signal });
       if (mine !== sequence.current) return;
       setRun({ envelope, options, key, at: new Date(), document: sent, nodes });
@@ -1126,7 +1118,7 @@ export default function Siec({ active, path = [] }) {
             origins=${origins}
             problems=${problems}
             summary=${networkSummary(state.skeleton, words)}
-            needed=${needed}
+            files=${browserFiles}
             note=${note}
             onPanel=${showPanel}
             pmaxtp=${{ depth: pmaxtp.depth, lines: pmaxtp.lines, busy: pmaxtp.busy, onRetry: pmaxtp.onRetry }}
@@ -1225,7 +1217,7 @@ export default function Siec({ active, path = [] }) {
               <span class="card-sub">${texts.schematic.sub}</span>
             </div>
             ${canvas()}
-            <div class="chart-legend">
+            <div class="schem-legend">
               ${["subcatchment", "reach", "junction", "reservoir", "outlet"].map(
                 (kind) => html`<span><i class=${`ng t-${kind}`} aria-hidden="true"></i>${texts.kinds[kind].noun}</span>`,
               )}

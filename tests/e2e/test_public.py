@@ -1,7 +1,7 @@
 """A public GUI (Nogat DEV-15.7 to DEV-15.9) in Chromium.
 
 A server whose ``nogat.toml`` names the operator (``[nogat.operator]``) is public: the
-regulamin is linked, in a new tab (the page's session lives in its memory only), at the
+regulamin is linked, in a new tab (the app's tab stays as it is), at the
 bottom of the rail of the sections, in the welcome dialog, at the end of the app menu
 „Aplikacje” and at the end of the guide's contents; there is no footer. A server that is
 not public has no such link and no ``regulamin.html``, and Nogat's shell (``?nogat=1``)
@@ -31,8 +31,9 @@ BLOCKS = [
 
 
 def open_app(tab: Tab, path: str = "") -> None:
-    """Open the app and wait for its session, which says whether it is public."""
-    with tab.page.expect_response(lambda answer: answer.url.endswith("/api/session")):
+    """Open the app and wait for its deployment (api/terms), which says whether it is
+    public."""
+    with tab.page.expect_response(lambda answer: answer.url.endswith("/api/terms")):
         tab.open(path)
 
 

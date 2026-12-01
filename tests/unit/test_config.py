@@ -113,6 +113,8 @@ class TestConfigShow:
         assert _show()["credentials"] == [
             {"name": "HYDROLOG_ADMIN_API_KEY", "present": False},
             {"name": "HYDROLOG_ADMIN_API_KEY_FILE", "present": False},
+            {"name": "HYDROLOG_API_KEY", "present": False},
+            {"name": "HYDROLOG_API_KEY_FILE", "present": False},
         ]
         monkeypatch.setenv("HYDROLOG_ADMIN_API_KEY", "sekretny-klucz")
         document = json.loads(run_command("config show").to_json())

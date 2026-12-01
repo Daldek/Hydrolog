@@ -1,14 +1,15 @@
-// „Wszystkie polecenia”: every command of the catalog (those the GUI's server runs) as a
-// form generated from its commands-1 entry, run on its button, with the generic result
-// view (plan D11). A first visit chooses no command and a form starts empty; the guide
-// (instrukcja/#polecenia) has a worked example. The result is marked stale after a change
-// („Dane zmienione: oblicz ponownie”, plan D13).
+// „Wszystkie polecenia”: every command the GUI's server runs, as a form generated from its
+// commands-1 entry (no option naming a file: the server reads none, a person's file is
+// read in the browser), run on its button, with the generic result view (plan D11). A
+// first visit chooses no command and a form starts empty; the guide (instrukcja/#polecenia)
+// has a worked example. The result is marked stale after a change („Dane zmienione: oblicz
+// ponownie”, plan D13).
 
 import { api } from "../../api.js";
 import { linesOf } from "../../attribution.js";
 import { plural } from "../../format.js";
 import { CommandForm, FORM_ERROR } from "../../forms/command-form.js";
-import { fieldModel, isActive, outputDefaults, toOptions, validate, withReason } from "../../forms/model.js";
+import { fieldModel, isActive, toOptions, validate, withReason } from "../../forms/model.js";
 import { analyzeResult } from "../../forms/result-view.js";
 import { html, useEffect, useMemo, useRef, useState } from "../../html.js";
 import { common, t } from "../../labels/common.js";
@@ -28,6 +29,9 @@ import { CenterBody, ResultsPanel } from "./results-panel.js";
 import { SECTION, groupsOf, initialState, useCatalog } from "./state.js";
 
 const FORM_ID = "pc-form";
+
+/** The values of a form not typed in yet (one object, so its model is computed once). */
+const NO_VALUES = Object.freeze({});
 
 /**
  * The names of the options whose values differ between two forms.
@@ -75,14 +79,10 @@ export default function Polecenia({ active, path = [] }) {
   const doc = command ? catalog.docs.get(command) || null : null;
 
   useEffect(() => {
-    if (!command || !doc || state.values[command]) return;
-    setState((old) => (old.values[command] ? old : { ...old, values: { ...old.values, [command]: outputDefaults(fieldModel(doc)) } }));
-  }, [command, doc, state.values]);
-  useEffect(() => {
     if (command && command !== state.command) setState((old) => ({ ...old, command }));
   }, [command]);
 
-  const values = (command && state.values[command]) || {};
+  const values = (command && state.values[command]) || NO_VALUES;
   const model = useMemo(() => (doc ? fieldModel(doc, { values }) : null), [doc, values]);
   const problems = useMemo(() => (model ? validate(model, values) : {}), [model, values]);
   const valid = Boolean(model) && !Object.keys(problems).length;

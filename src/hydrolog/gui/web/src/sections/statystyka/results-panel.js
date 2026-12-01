@@ -431,6 +431,27 @@ function homogeneityNotices(run) {
 }
 
 /**
+ * The notice of the missing values the page left out of a file's series before the runs
+ * (the catalog's `values` holds numbers only), worded as Hydrolog's notice of those it
+ * leaves out of a file it reads.
+ *
+ * @param {object} run the last run (its `missing`: count, total and the first one's date)
+ * @returns {object[]} the notice, none when no value was missing
+ */
+function missingNotices(run) {
+  const missing = run.missing;
+  if (!missing || !missing.count) return [];
+  return [
+    {
+      level: "warning",
+      code: "missing_values_removed",
+      message: `${missing.count} of ${missing.total} values are missing (NaN) and were removed before the analysis`,
+      details: { missing: missing.count, total: missing.total, first_date: missing.firstDate },
+    },
+  ];
+}
+
+/**
  * „Jednorodność ciągu”: each test's statistic, p-value and verdict, the split and Pettitt's
  * most probable change point, or why the tests gave nothing.
  *
@@ -526,7 +547,7 @@ export function ResultsPanel({ run, shown, fits, best, periods, stressed, ticked
   return html`
     <${Tiles} result=${result} fit=${fit} best=${best} stressed=${stressed} second=${second} />
     <h3 class="group-title">${texts.results.notices} <${InfoButton} id="stats-flood-frequency" values=${{ n_years: result.n_years }} /></h3>
-    <${Notices} notices=${[...shownNotices(envelope.notices || [], shown), ...homogeneityNotices(run)]} />
+    <${Notices} notices=${[...missingNotices(run), ...shownNotices(envelope.notices || [], shown), ...homogeneityNotices(run)]} />
     <h3 class="group-title">${texts.results.distributions} <${InfoButton} id="stats-fit" /></h3>
     ${fits.length
       ? html`<${Distributions}
@@ -562,7 +583,7 @@ export function ResultsPanel({ run, shown, fits, best, periods, stressed, ticked
                 >${reference.pressed ? `✓ ${texts.results.referenceOn}` : texts.results.reference}</button>
               </div>`
             : null}
-          <${CommandLine} command=${COMMAND} options=${run.options} title=${false} />
+          <${CommandLine} command=${COMMAND} options=${run.call} title=${false} />
         </div>
       </details>
     </div>

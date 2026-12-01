@@ -8,15 +8,14 @@
 // lines of the run's envelope, on paper only (attribution.js, Nogat DEV-20.5; on screen
 // the view's strip, ui/sources.js), none without them.
 
-import { api, downloadBlob } from "../../api.js";
+import { downloadBlob } from "../../api.js";
 import { Attribution, linesOf } from "../../attribution.js";
-import { toPng } from "../../charts/png.js";
+import { toPng } from "../../../nogat/nogat-chart.js";
 import { Chart } from "../../charts/chart.js";
 import { auto, hmm, num, parseNumber } from "../../format.js";
 import { Notices } from "../../forms/result-view.js";
 import { html, useMemo, useState } from "../../html.js";
 import { common, t } from "../../labels/common.js";
-import { describeError } from "../../labels/errors.js";
 import { exportLabels } from "../../labels/exports.js";
 import { handoffLabels } from "../../labels/handoff.js";
 import { resultFields, options as optionLabels } from "../../labels/options.js";
@@ -258,15 +257,6 @@ function ExportRow({ items }) {
   const save = async (item) => {
     if (item.print) {
       printView();
-      return;
-    }
-    if (item.file) {
-      try {
-        await api.downloadFile(item.file, item.name);
-        toast(t(exportLabels.saved, { name: item.name }));
-      } catch (error) {
-        toast(error.doc ? describeError(error.doc).text : String(error), "bad");
-      }
       return;
     }
     if (item.svg) {

@@ -4,7 +4,7 @@
 // and „Źródła i warunki”, which opens the kit's dialog with every line, the links to the
 // providers' terms and, on a public GUI, „Regulamin serwisu”; without lines it is not drawn.
 // A view gives the union of the lines of the data it shows (its inputs' and its last
-// run's, attribution.js mergeLines); the strip orders them as GET api/session's sets do
+// run's, attribution.js mergeLines); the strip orders them as the page's document's sets do
 // and keeps them as the section's "sources" in the store, from which the welcome dialog
 // lists the lines of the data on the page (WelcomeSources, the kit's fillSources, whose
 // „Regulamin serwisu” is the welcome's link to the regulamin; without lines the welcome
@@ -12,7 +12,7 @@
 // lines (attribution.js).
 
 import { hasLines, mergeLines, orderLines } from "../attribution.js";
-import { useSession } from "../controls/file-field.js";
+import { useSession } from "../session.js";
 import { html, useEffect, useLayoutEffect, useRef, useState } from "../html.js";
 import { shell } from "../labels/shell.js";
 import { sectionValues, subscribe, useStore } from "../store.js";
@@ -23,7 +23,7 @@ import { fillSources } from "../../nogat/nogat-sources.js";
  * The lines in the order of the providers' sets, none while they are not known.
  *
  * @param {{attribution: string[], terms_notice: string[]}|null|undefined} lines the lines
- * @param {object|null} session hydrolog-gui-session/1
+ * @param {object|null} session the page's document (session.js)
  * @returns {{attribution: string[], terms_notice: string[]}|null} the ordered lines, null
  *   without any
  */
@@ -57,7 +57,7 @@ export function Sources({ lines }) {
 /**
  * The lines of the data every section shows, in the order of the providers' sets.
  *
- * @param {object|null} session hydrolog-gui-session/1
+ * @param {object|null} session the page's document (session.js)
  * @returns {{attribution: string[], terms_notice: string[]}|null} the lines, null without
  *   any
  */

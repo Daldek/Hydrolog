@@ -13,9 +13,12 @@
 // its two ends. The axis ranges depend on the run alone (`axisRanges`), never on the
 // combinations shown, ticked or active, nor on the band; a curve or a band leaving a frame is
 // clipped at it. Probabilities are drawn in per cent there; F = 1 − p is the only arithmetic
-// of the browser.
+// of the browser. The probability plot never zooms (Nogat DEV-15.16: a probability axis keeps
+// its own ticks, and the readout reads every annual maximum); the density and the
+// distribution function show a range of Q (the kit's zoom) within their y frames, and keep it
+// when another combination becomes active, since each curve keeps its points (`drawnOnce`).
 
-import { extent, gumbelDomain, niceDomain } from "../../charts/scale.js";
+import { extent, gumbelDomain, niceDomain } from "../../../nogat/nogat-chart.js";
 import { num } from "../../format.js";
 import { t } from "../../labels/common.js";
 import { statystyka as texts } from "../../labels/statystyka.js";
@@ -112,6 +115,30 @@ const SHAPE_FIT = { ratio: SHAPE_SIZE.height / SHAPE_SIZE.width, minHeight: 200 
 /** The ticks of the axes, whatever a chart's width: the ranges are rounded to them. */
 const X_TICKS = 10;
 const Y_TICKS = 7;
+
+/** The points drawn of a part of the run, by its object and a key (`drawnOnce`). */
+const DRAWN = new WeakMap();
+
+/**
+ * The points a chart draws of a part of the run (a combination's curve, the annual maxima),
+ * made once per object and key: they stay the same array while the run and the ranges are,
+ * so the kit keeps a zoomed range when the chart is drawn again with another combination
+ * active (it keeps a range while each series' data are the same).
+ *
+ * @param {object} owner the part of the run the points come from
+ * @param {string} key what else they depend on (the ranges)
+ * @param {() => number[][]} make the points
+ * @returns {number[][]} the points
+ */
+function drawnOnce(owner, key, make) {
+  let byKey = DRAWN.get(owner);
+  if (!byKey) {
+    byKey = new Map();
+    DRAWN.set(owner, byKey);
+  }
+  if (!byKey.has(key)) byKey.set(key, make());
+  return byKey.get(key);
+}
 
 /**
  * The median of the finite values.
@@ -298,6 +325,7 @@ export function probabilitySpec({ result, curves, shown, chosen, active, ranges 
       ...(band ? [{ kind: "band", cls: band.cls, label: band.label }] : []),
     ]),
     readout: { series: active },
+    zoom: false,
   };
 }
 
@@ -404,7 +432,9 @@ export function densitySpec({ result, curves, shown, active, ranges }) {
   const [left, right] = ranges.density.q;
   const [low, top] = ranges.density.f;
   const series = fits.map((fit) =>
-    smallCurve(fit, active, named, { data: clipped(againstQ(fit, (index) => (fit.densities || [])[index]), low, top) }),
+    smallCurve(fit, active, named, {
+      data: drawnOnce(fit, `density ${low} ${top}`, () => clipped(againstQ(fit, (index) => (fit.densities || [])[index]), low, top)),
+    }),
   );
   series.push({ id: "maxima", kind: "rug", label: texts.chart.points, data: result.annual_maxima });
   return {
@@ -432,7 +462,7 @@ export function distributionSpec({ result, curves, shown, active, ranges }) {
   const named = namesMethods(fits);
   const [left, right] = ranges.distribution.q;
   const series = fits.map((fit) =>
-    smallCurve(fit, active, named, { digits: 3, data: againstQ(fit, (index) => 1 - fit.exceedance_probabilities[index]) }),
+    smallCurve(fit, active, named, { digits: 3, data: drawnOnce(fit, "distribution", () => againstQ(fit, (index) => 1 - fit.exceedance_probabilities[index])) }),
   );
   const { values_sorted: values, exceedance_prob: exceedance } = result.empirical;
   series.push({
@@ -440,7 +470,7 @@ export function distributionSpec({ result, curves, shown, active, ranges }) {
     kind: "points",
     label: texts.chart.points,
     digits: 3,
-    data: values.map((q, index) => [q, 1 - exceedance[index]]),
+    data: drawnOnce(result.empirical, "distribution", () => values.map((q, index) => [q, 1 - exceedance[index]])),
   });
   return {
     size: SHAPE_SIZE,

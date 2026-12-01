@@ -31,7 +31,6 @@ export const handoffLabels = {
     opened: "Wczytano przekazanie „{subject}” ({producer})",
     openedSiec: "Wczytano przekazanie „{subject}” ({producer}) w Sieci i trasowaniu: {nodes}",
     openedStatystyka: "Wczytano przekazanie „{subject}” ({producer}) w Statystyce przepływów: {values}",
-    uploadFailed: "Nie udało się zapisać szeregu w plikach sesji: {message}",
     unknownNodes: "Pominięto pochodzenie węzłów, których nie ma w sieci przekazania (node_provenance): {nodes}.",
   },
   /** „Wczytaj z Archiwisty” in Statystyka przepływów: the same reading, a station's series. */

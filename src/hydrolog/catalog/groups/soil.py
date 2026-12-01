@@ -89,6 +89,7 @@ COMMANDS: tuple[Command, ...] = (
     Command(
         name="soil hsg",
         operation_id="hydrolog_soil_hsg",
+        served=False,
         summary_pl=(
             "Zapisz GeoTIFF z grupami HSG sklasyfikowanymi z rastrów iłu, piasku i "
             "pyłu."
@@ -202,6 +203,7 @@ COMMANDS: tuple[Command, ...] = (
     Command(
         name="soil hsg-stats",
         operation_id="hydrolog_soil_hsg_stats",
+        served=False,
         summary_pl=(
             "Oblicz powierzchnie i udziały grup HSG A-D z rastra HSG, opcjonalnie w "
             "prostokącie bbox."

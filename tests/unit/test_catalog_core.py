@@ -854,10 +854,12 @@ class TestListCommands:
         assert "page" not in data
         first = data["commands"][0]
         assert sorted(first) == [
+            "check",
             "families",
             "name",
             "operation_id",
             "read_only",
+            "rest",
             "summary",
         ]
 

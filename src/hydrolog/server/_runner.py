@@ -1,17 +1,20 @@
-"""Warm worker processes of the GUI server: one queue, the newest run wins (plan D6).
+"""Warm worker processes of ``hydrolog server``: one queue of runs (plan D6, ADR-0075).
 
-A :class:`Runner` keeps ``workers`` processes of :mod:`hydrolog.gui._worker`, each
+A :class:`Runner` keeps ``workers`` processes of :mod:`hydrolog.server._worker`, each
 driven by a thread of its own, and one first-in, first-out queue of runs. A run may
-name a channel (the app passes the session and the page's channel): a newer run of the
-same channel ends an older one that is still queued with the ``cancelled`` envelope
-and the notice ``superseded``; one that already runs finishes (milliseconds), and the
-page ignores it. A run longer than ``timeout_s`` kills its worker, which is replaced;
-the run ends ``cancelled`` with the notice ``timeout``. A worker that dies during a
-run is replaced too, and the run ends with ``internal_error``.
+name a channel: a newer run of the same channel ends an older one that is still queued
+with the ``cancelled`` envelope and the notice ``superseded``; one that already runs
+finishes. A run longer than its time limit (the job's own, else ``timeout_s``) kills
+its worker, which is replaced; the run ends ``cancelled`` with the notice ``timeout``.
+:meth:`Runner.cancel` ends a queued run at once and kills the worker of a running one;
+either ends ``cancelled`` with the notice ``job_cancelled``. A worker that dies during
+a run is replaced too, and the run ends with ``internal_error``. A worker may report
+the progress of a run (``commands batch``), which reaches the run's ``progress``
+callback.
 
 Threads, not processes, wait for the workers, so a :class:`~concurrent.futures.Future`
 carries each outcome to any event loop (``asyncio.wrap_future``); cancelling the
-future of a queued run (the browser went away) drops the run.
+future of a queued run (the client went away) drops the run.
 """
 
 from __future__ import annotations
@@ -24,8 +27,9 @@ import queue
 import subprocess
 import sys
 import threading
+import time
 from collections import deque
-from collections.abc import Hashable, Mapping
+from collections.abc import Callable, Hashable, Mapping
 from concurrent.futures import Future, InvalidStateError
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -36,24 +40,29 @@ from hydrolog.catalog.envelope import RESULT_SCHEMA, TOOL
 from hydrolog.catalog.notices import notice
 from hydrolog.exceptions import HydrologError, error_document
 
-WORKER_MODULE: Final = "hydrolog.gui._worker"
+WORKER_MODULE: Final = "hydrolog.server._worker"
 """The module a worker process runs (``python -m``)."""
 THREAD_VARIABLES: Final[tuple[str, ...]] = (
     "OPENBLAS_NUM_THREADS",
     "OMP_NUM_THREADS",
     "MKL_NUM_THREADS",
 )
-"""Set to 1 for the workers: two processes, one thread of numerical code each."""
+"""Set to 1 for the workers: one thread of numerical code each."""
 START_TIMEOUT_S: Final = 120.0
 """How long a new worker may take to import its libraries [s]."""
+POLL_S: Final = 0.1
+"""How often a thread waiting for its worker looks for a cancellation [s]."""
 
 _LOG = logging.getLogger(__name__)
 _STOP_TIMEOUT_S = 10.0
 
+Progress = Callable[[int, int | None], None]
+"""A callback of the progress of a run: ``(done, total)``."""
+
 
 @dataclass(frozen=True)
 class Job:
-    """One run of a catalog command for a session.
+    """One run of a catalog command.
 
     Attributes
     ----------
@@ -62,15 +71,18 @@ class Job:
     options : Mapping
         The options, paths already absolute inside ``root``.
     root : str
-        The session directory: the one allowed directory of the run.
+        The one allowed directory of the run.
     check : bool
         Plan the command instead of running it.
+    timeout_s : float or None
+        The run's own time limit [s]; ``None`` takes the runner's.
     """
 
     command: str
     options: Mapping[str, Any]
     root: str
     check: bool = False
+    timeout_s: float | None = None
 
 
 @dataclass(frozen=True)
@@ -89,6 +101,11 @@ def superseded_notice() -> dict[str, Any]:
 def timeout_notice(timeout_s: float) -> dict[str, Any]:
     """Return the notice of a run stopped after ``timeout_s`` seconds."""
     return notice("timeout", timeout_s=timeout_s).to_dict()
+
+
+def cancelled_notice() -> dict[str, Any]:
+    """Return the notice of a run its client cancelled."""
+    return notice("job_cancelled").to_dict()
 
 
 def cancelled(job: Job, notice: Mapping[str, Any]) -> Outcome:
@@ -114,7 +131,7 @@ def _failed(job: Job, exc: HydrologError) -> Outcome:
 def _stopped(job: Job) -> Outcome:
     return _failed(
         job,
-        HydrologError("The GUI server stopped before the run ended", code="terminated"),
+        HydrologError("The server stopped before the run ended", code="terminated"),
     )
 
 
@@ -140,6 +157,10 @@ class _Crashed(Exception):
     def __init__(self, exit_code: int | None) -> None:
         super().__init__(f"exit code {exit_code}")
         self.exit_code = exit_code
+
+
+class _Cancelled(Exception):
+    """The run was cancelled while it ran."""
 
 
 class _Worker:
@@ -172,7 +193,7 @@ class _Worker:
         self._lines: queue.Queue[bytes | None] = queue.Queue()
         self._reader = threading.Thread(
             target=self._read,
-            name=f"hydrolog-gui-reader-{self.process.pid}",
+            name=f"hydrolog-server-reader-{self.process.pid}",
             daemon=True,
         )
         self._reader.start()
@@ -222,13 +243,25 @@ class _Worker:
         if json.loads(line).get("ready") is not True:
             raise _Crashed(None)
 
-    def call(self, job: Job, timeout_s: float) -> Outcome | None:
+    def call(
+        self,
+        job: Job,
+        timeout_s: float,
+        *,
+        progress: Progress | None = None,
+        stop: threading.Event | None = None,
+    ) -> Outcome | None:
         """Run ``job``; return ``None`` if it takes longer than ``timeout_s``.
+
+        Lines ``{"progress": {"done", "total"}}`` before the answer go to
+        ``progress``.
 
         Raises
         ------
         _Crashed
             If the process ends or its pipe breaks during the run.
+        _Cancelled
+            If ``stop`` is set while the run waits.
         """
         request = {
             "command": job.command,
@@ -244,14 +277,28 @@ class _Worker:
             stdin.flush()
         except (OSError, ValueError) as exc:
             raise _Crashed(self._exit_code()) from exc
-        try:
-            reply = self._lines.get(timeout=timeout_s)
-        except queue.Empty:
-            return None
-        if reply is None:
-            raise _Crashed(self._exit_code())
-        message = json.loads(reply)
-        return Outcome(message["document"], error=bool(message["error"]))
+        deadline = time.monotonic() + timeout_s
+        while True:
+            if stop is not None and stop.is_set():
+                raise _Cancelled
+            left = deadline - time.monotonic()
+            if left <= 0:
+                return None
+            try:
+                reply = self._lines.get(timeout=min(left, POLL_S))
+            except queue.Empty:
+                continue
+            if reply is None:
+                raise _Crashed(self._exit_code())
+            message = json.loads(reply)
+            if "progress" in message:
+                if progress is not None:
+                    done = message["progress"].get("done", 0)
+                    total = message["progress"].get("total")
+                    with contextlib.suppress(Exception):
+                        progress(int(done), None if total is None else int(total))
+                continue
+            return Outcome(message["document"], error=bool(message["error"]))
 
     def stop(self) -> None:
         """Kill the process and close its pipes."""
@@ -269,20 +316,24 @@ class _Worker:
 class _Item:
     job: Job
     channel: Hashable | None
+    progress: Progress | None = None
     future: Future[Outcome] = field(default_factory=Future)
+    stop: threading.Event = field(default_factory=threading.Event)
+    started: Callable[[], None] | None = None
 
 
 class Runner:
-    """Worker processes and the queue of runs of one GUI app.
+    """Worker processes and the queue of runs of one server.
 
     Parameters
     ----------
     workers : int, optional
         Number of worker processes (at least 1).
     timeout_s : float, optional
-        Longest run [s]; a longer one kills its worker.
+        Longest run [s] of a job without a limit of its own; a longer one kills its
+        worker.
     cwd : Path, optional
-        Working directory of the workers (the work root of the sessions).
+        Working directory of the workers.
     worker_module : str, optional
         The module the workers run; :data:`WORKER_MODULE` by default.
     """
@@ -302,6 +353,7 @@ class Runner:
         self._lock = threading.Condition()
         self._queue: deque[_Item] = deque()
         self._pending: dict[Hashable, _Item] = {}
+        self._items: dict[Future[Outcome], _Item] = {}
         self._threads: list[threading.Thread] = []
         self._live: set[_Worker] = set()
         self._started = False
@@ -318,12 +370,19 @@ class Runner:
         self._started = True
         for slot in range(self.workers):
             thread = threading.Thread(
-                target=self._drive, name=f"hydrolog-gui-worker-{slot}", daemon=True
+                target=self._drive, name=f"hydrolog-server-worker-{slot}", daemon=True
             )
             thread.start()
             self._threads.append(thread)
 
-    def submit(self, job: Job, *, channel: Hashable | None = None) -> Future[Outcome]:
+    def submit(
+        self,
+        job: Job,
+        *,
+        channel: Hashable | None = None,
+        progress: Progress | None = None,
+        started: Callable[[], None] | None = None,
+    ) -> Future[Outcome]:
         """Queue a run; the newest run of a channel replaces its queued older one.
 
         Parameters
@@ -332,13 +391,18 @@ class Runner:
             The run.
         channel : hashable, optional
             Key of the run's channel; ``None`` is a run that no other replaces.
+        progress : callable, optional
+            Called from a thread of the runner with ``(done, total)`` when the worker
+            reports progress.
+        started : callable, optional
+            Called from a thread of the runner when a worker takes the run.
 
         Returns
         -------
         concurrent.futures.Future
             Its :class:`Outcome`; cancel it to drop the run while it is queued.
         """
-        item = _Item(job, channel)
+        item = _Item(job, channel, progress, started=started)
         replaced: _Item | None = None
         with self._lock:
             if self._closed:
@@ -349,12 +413,43 @@ class Runner:
                 replaced = self._pending.pop(channel, None)
                 if replaced is not None:
                     self._queue.remove(replaced)
+                    self._items.pop(replaced.future, None)
                 self._pending[channel] = item
             self._queue.append(item)
+            self._items[item.future] = item
+            item.future.add_done_callback(self._forget)
             self._lock.notify()
         if replaced is not None:
             _resolve(replaced.future, cancelled(replaced.job, superseded_notice()))
         return item.future
+
+    def _forget(self, future: Future[Outcome]) -> None:
+        with self._lock:
+            self._items.pop(future, None)
+
+    def cancel(self, future: Future[Outcome]) -> bool:
+        """Cancel a run: a queued one ends at once, a running one kills its worker.
+
+        Both end ``cancelled`` with the notice ``job_cancelled``.
+
+        Returns
+        -------
+        bool
+            False when the run has already ended.
+        """
+        with self._lock:
+            item = self._items.get(future)
+            if item is None or future.done():
+                return False
+            queued = item in self._queue
+            if queued:
+                self._queue.remove(item)
+                if item.channel is not None and self._pending.get(item.channel) is item:
+                    del self._pending[item.channel]
+            item.stop.set()
+        if queued:
+            _resolve(future, cancelled(item.job, cancelled_notice()))
+        return True
 
     def close(self) -> None:
         """Stop the workers; queued runs end with ``terminated``."""
@@ -398,16 +493,14 @@ class Runner:
             try:
                 worker = _Worker(self._module, self._cwd)
             except OSError:
-                _LOG.exception("The worker process of the GUI server cannot start")
+                _LOG.exception("The worker process of the server cannot start")
                 return None
             self._live.add(worker)
         try:
             worker.wait_ready(START_TIMEOUT_S)
         except (_Crashed, TimeoutError, ValueError) as exc:
             if not self._closed:  # close() kills the workers that are starting
-                _LOG.error(
-                    "The worker process of the GUI server did not start: %s", exc
-                )
+                _LOG.error("The worker process of the server did not start: %s", exc)
             self._retire(worker)
             return None
         return worker
@@ -427,18 +520,28 @@ class Runner:
                         self._retire(worker)
                     worker = self._spawn()
                 if worker is None:
-                    message = "The worker process of the GUI server did not start"
+                    message = "The worker process of the server did not start"
                     _resolve(item.future, _failed(item.job, HydrologError(message)))
                     continue
-                outcome = self._call(worker, item.job)
+                if item.stop.is_set():  # cancelled while the worker started
+                    _resolve(item.future, cancelled(item.job, cancelled_notice()))
+                    continue
+                if item.started is not None:
+                    try:
+                        item.started()
+                    except Exception:  # the run goes on; the caller's defect is logged
+                        _LOG.exception("The start callback of a run failed")
+                outcome = self._call(worker, item)
                 if outcome is None:
                     self._retire(worker)
                     worker = None
-                    outcome = (
-                        _stopped(item.job)
-                        if self._closed
-                        else cancelled(item.job, timeout_notice(self.timeout_s))
-                    )
+                    if self._closed:
+                        outcome = _stopped(item.job)
+                    elif item.stop.is_set():
+                        outcome = cancelled(item.job, cancelled_notice())
+                    else:
+                        limit = item.job.timeout_s or self.timeout_s
+                        outcome = cancelled(item.job, timeout_notice(limit))
                 _resolve(item.future, outcome)
                 if worker is None or not worker.alive():
                     if worker is not None:
@@ -448,21 +551,29 @@ class Runner:
             if worker is not None:
                 self._retire(worker)
 
-    def _call(self, worker: _Worker, job: Job) -> Outcome | None:
-        """Run ``job`` on ``worker``; ``None`` for a timeout or a stop."""
+    def _call(self, worker: _Worker, item: _Item) -> Outcome | None:
+        """Run an item on ``worker``; ``None`` for a timeout, a stop or a cancel."""
+        job = item.job
         try:
-            return worker.call(job, self.timeout_s)
+            return worker.call(
+                job,
+                job.timeout_s or self.timeout_s,
+                progress=item.progress,
+                stop=item.stop,
+            )
+        except _Cancelled:
+            return None
         except _Crashed as crash:
             if self._closed:
                 return None
             _LOG.error(
-                "The worker process of the GUI server ended during %r (%s)",
+                "The worker process of the server ended during %r (%s)",
                 job.command,
                 crash,
             )
             worker.stop()
             message = (
-                "The worker process of the GUI server ended during the run "
+                "The worker process of the server ended during the run "
                 f"(exit code {crash.exit_code})"
             )
             details = {"exit_code": crash.exit_code}
