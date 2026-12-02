@@ -7,10 +7,56 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+English identifiers in the GUI's addresses and in the public names (Nogat plan `2026-12-02-english-identifiers`, step H1; Nogat ECO-101 and DEV-2.6 of standard 1.7; [ADR-0077](decisions/0077-english-identifiers-in-the-guis-addresses-and-the-public-names.md)), with Nogat's kit 1.4.2, and the fixes of three browser tests' races on macOS already on `develop` (`2451af8` and `bf7d76e`, merged in `2fd721b` and `1f386a3`). Every old address keeps working for good, and every old public name keeps working through 0.11.x with a notice `deprecated` or a `DeprecationWarning`; Hydrolog 0.12.0 removes the old public names.
+
+Upgrade notes:
+
+- **Deploy this Hydrolog before Hydrograf 0.8.1.** A network document written with `hyetograph_type` (this version's GUI, `DesignStorm.to_document`, `hydrolog.testing`, Hydrograf 0.8.1's hand-off) is refused by Hydrolog 0.11.0 and older (`unknown_field`). This version reads both `hyetograph_type` and `hietogram_type`.
+- **Move a caller to the new names before 0.12.0**: `precip hyetograph` (MCP `hydrolog_precip_hyetograph`, `POST /api/v1/precip/hyetograph`), `hyetograph_type` (`--hyetograph-type`), `hydrolog.precipitation.hyetograph` and the names of „Deprecated”. Run your tests with `-W error::DeprecationWarning` to find them; a type checker also flags an old class or function imported from its package, an old keyword or an old attribute, since those aliases exist at run time only.
+- **A reader of `precip hyetograph`'s result** gets `hietogram_type` beside `hyetograph_type` through 0.11.x; a reader of `hydrograph generate`'s or `report generate`'s result, of a Python result or of the notice code `unknown_hietogram_type` reads the new name now (see „Changed”).
+- **The old addresses of the GUI** answer as before and the address bar shows the new one: no link needs to change, though a new link should name the new address. Old addresses:
+  - the sections `#hydrogram`, `#siec`, `#statystyka`, `#kalkulatory`, `#polecenia`, with any path after them (`#siec/<node>`, `#hydrogram/tc_method/<method>`, `#statystyka` from Obserwator's hand-off);
+  - `#kalkulatory/porownanie-tc` (`#calculators/tc-comparison`);
+  - `#polecenia/precip/hietogram`, `#commands/precip/hietogram` and `#kalkulatory/precip/hietogram` (`…/precip/hyetograph`);
+  - `instrukcja` and every path under `instrukcja/` (`308` to `guide/…`), with the guide's 87 Polish anchors (`guide/#…`, e.g. `#budowanie-sieci` → `#network-building`);
+  - `instrukcja/przyklady/siec.json` and `instrukcja/przyklady/stacja.csv` (`308` to `guide/examples/hydrolog_network_example.json` and `hydrolog_station-series_example.csv`);
+  - `regulamin.html` (`308` to `terms.html`);
+  - the inputs a browser kept under `hydrolog-gui/{hydrogram,siec,statystyka,kalkulatory,polecenia}/1`, moved once to `hydrolog-gui/{hydrograph,network,statistics,calculators,commands}/1`.
+
+### Added
+
+- **The notice `deprecated`** (`{"level": "warning", "code": "deprecated"}`, `details`: `name`, `replacement`, `removed_in`): an old command, MCP tool, route or option answers as its replacement and says so in the envelope; the Python class `hydrolog._warnings.Deprecated`, a `DeprecationWarning`, for an old module, class, function, keyword or attribute.
+- **The new names of the hyetograph** (`hietogram` → `hyetograph`, ADR-0077): the command `precip hyetograph` with its MCP tool `hydrolog_precip_hyetograph` and route `/api/v1/precip/hyetograph`; the option `hyetograph_type` of `precip hyetograph`, `hydrograph generate` and `report generate`; the modules `hydrolog.precipitation.hyetograph`, `hydrolog.visualization.hyetograph` and `hydrolog.reports.sections.hyetograph`; `Hyetograph`, `HyetographResult`, `BlockHyetograph`, `TriangularHyetograph`, `BetaHyetograph`, `EulerIIHyetograph`, `precip_hyetograph`, `PrecipHyetographResult`, `HYETOGRAPHS`, `plot_hyetograph`, `plot_hyetograph_comparison`, `generate_hyetograph_section`, `hydrolog.testing.hyetograph_envelope` and `write_hyetograph_envelope`, `UnknownHyetographType`, the keyword `hyetograph` (`DesignStorm`, `plot_rainfall_runoff`, `HydrologyReportGenerator.generate`), the attributes `HydrographRun.hyetograph`, `DesignStorm.shape` and `hyetograph_type` of `ReportConfig`, `HydrographRun` and `HydrographGenerateResult`.
+- **`hyetograph_type` in a design rainfall of `hydrolog-network/1`** (the schema stays `/1`: an `anyOf` over the two names).
+
+### Changed
+
+- **The GUI's addresses are English** (Nogat DEV-2.6): the sections `#hydrograph`, `#network`, `#statistics`, `#calculators` and `#commands`; `#calculators/tc-comparison`; `#commands/precip/hyetograph`. The old ones are permanent aliases (upgrade notes).
+- **The guide is at `guide/`** (DEV-15.14) with English anchors (`theme`, `toc-title` and `terms` kept), English picture names under `guide/img/`, `guide.js` and `guide.css`, and its examples `guide/examples/hydrolog_network_example.json` and `hydrolog_station-series_example.csv` (DEV-19.21), downloaded under those names.
+- **The regulamin is at `terms.html`** (DEV-15.7); `api/terms` and `nogat-server/1`'s `terms.url` name it. Its title and text stay „Regulamin”.
+- **The GUI's stored inputs are under English keys** (`hydrolog-gui/<section>/1`), moved once at their first read with `hietogram_type` and `precip hietogram` inside them renamed; a stored network with a design rainfall asks once before „Wyczyść” or „Nowa sieć”. A new network is named `network.json`.
+- **The result `hydrolog-precip-hietogram/1` is `hydrolog-precip-hyetograph/1`** (its schema file too), answered by the old and the new command; its result carries `hyetograph_type` and, through 0.11.x, `hietogram_type` with the same value.
+- **The results of `hydrograph generate` and `report generate`, `HydrographRun`, `HydrographGenerateResult` and `ReportConfig` carry `hyetograph_type` only**, and `DesignStorm.to_document`, the GUI's saved network and `hydrolog.testing` write `hyetograph_type` only.
+- **The notice code `unknown_hietogram_type` is `unknown_hyetograph_type`**, with the details key `hyetograph_type` and the `details.reason` of a network's rainfall; only Hydrolog's GUI read it, so it has no alias.
+- **`commands list`, MCP's `tools/list`, OpenAPI, `--help`, `AGENTS.md`, the docs, the handbook and the notebooks name only the new names**; `02_hietogramy.ipynb` is `02_hyetographs.ipynb`.
+- **Nogat's kit 1.4.2 and `server-1.schema.json` of standard 1.7**, copied byte for byte (DEV-15.6): the class `nogat-sources-terms` and the comments naming `terms.html`.
+
+### Deprecated
+
+Each old name answers as its replacement through 0.11.x, with the notice `deprecated` (catalog) or a `DeprecationWarning` (Python), and **Hydrolog 0.12.0 removes it**. Given beside its new name, an old option, keyword or field must name the same value, else `conflict`.
+
+- The command `precip hietogram`, its MCP tool `hydrolog_precip_hietogram` and its route `/api/v1/precip/hietogram`.
+- The option `hietogram_type` (`--hietogram-type`) of `precip hyetograph`, `hydrograph generate` and `report generate`, and the keyword `hietogram_type` of `hydrolog.operations` (`precip_hyetograph`, `compute_hydrograph`, `hydrograph_generate`, `report_generate`) and of `hydrolog.testing` (`design_storm`, `hyetograph_envelope`, `write_hyetograph_envelope`); the attribute `hietogram_type` of `ReportConfig`, `HydrographRun` and `HydrographGenerateResult`.
+- The field `hietogram_type` of `precip hyetograph`'s result (`hydrolog-precip-hyetograph/1`).
+- The modules `hydrolog.precipitation.hietogram`, `hydrolog.visualization.hietogram` and `hydrolog.reports.sections.hietogram`.
+- `Hietogram`, `HietogramResult`, `BlockHietogram`, `TriangularHietogram`, `BetaHietogram`, `EulerIIHietogram`, `precip_hietogram`, `PrecipHietogramResult`, `HIETOGRAMS`, `plot_hietogram`, `plot_hietogram_comparison`, `generate_hietogram_section`, `hydrolog.testing.hietogram_envelope` and `write_hietogram_envelope`, `UnknownHietogramType`.
+- The keyword `hietogram` (`DesignStorm`, `plot_rainfall_runoff`, `HydrologyReportGenerator.generate`) and the attributes `DesignStorm.hietogram` (now `shape`) and `HydrographRun.hietogram`.
+- **Without a removal version:** `hietogram_type` in a design rainfall of `hydrolog-network/1`, read with the notice `deprecated`, since people keep their network documents; whether `/1` keeps reading it or `hydrolog-network/2` comes is the author's decision (ADR-0077, „Open questions”).
+
 ### Fixed
 
 - **The browser test of a chart's range over a redraw waits for the new spec's draw** (tests only): `test_chart_redraws_its_svg_in_place_keeps_a_range_of_the_same_data_and_unmounts` pressed „+” right after a render whose `Chart` draws in an effect, after the render; where the effect came later (macOS 3.12 on CI, run 46691093385 of `aeaa669`), the draw of the new spec's data dropped the range the key had shown and the test failed. The render now titles the chart and the test waits for that title before the key. No GUI code changed.
-- **Two more browser tests wait for what the page does a task later** (tests only, macOS 3.12 and 3.15 on CI, runs 46702584083 of `fd52b37` and 46708343358 of `2fd721b`): `shown_options` of `test_polecenia.py` read the form's fields right after „Opcje dodatkowe” was opened, while the form shows them on the `toggle` event that follows, so `test_no_file_is_offered_and_a_series_read_in_the_browser_runs_inline` missed `attribution`, `extend_min` and `initial_outflow_m3s`; it now waits for as many fields as the summary counts. `test_the_context_of_a_report_names_the_view_station_inputs_and_version` stored partial inputs of four sections and left them, so a Statystyka still loading read inputs without `values` (a page error, „Cannot read properties of undefined (reading 'value_column')”); it now puts the sections' own inputs back. No GUI code changed.
+- **Two more browser tests wait for what the page does a task later** (tests only, macOS 3.12 and 3.15 on CI, runs 46702584083 of `fd52b37` and 46708343358 of `2fd721b`): `shown_options` of `test_polecenia.py` (`test_commands.py` since this release) read the form's fields right after „Opcje dodatkowe” was opened, while the form shows them on the `toggle` event that follows, so `test_no_file_is_offered_and_a_series_read_in_the_browser_runs_inline` missed `attribution`, `extend_min` and `initial_outflow_m3s`; it now waits for as many fields as the summary counts. `test_the_context_of_a_report_names_the_view_station_inputs_and_version` stored partial inputs of four sections and left them, so a Statystyka still loading read inputs without `values` (a page error, „Cannot read properties of undefined (reading 'value_column')”); it now puts the sections' own inputs back. No GUI code changed.
 
 ## [0.11.0] - 2026-12-01
 

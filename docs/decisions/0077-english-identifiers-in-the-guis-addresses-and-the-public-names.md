@@ -81,10 +81,12 @@ plan's question 10). An address a release served, and a name a caller uses, must
 - **`DesignStorm.shape`, not `DesignStorm.hyetograph`.** The plan renames the attribute `hietogram` to `hyetograph`,
   but `DesignStorm.hyetograph()` is a method already (the storm's hyetograph at a step). The attribute is `shape`; the
   keyword of `DesignStorm(…)` is `hyetograph`, and `DesignStorm.hietogram` resolves to `shape` with the warning.
-- **The module `__getattr__`s work at run time only.** They are defined under `if not TYPE_CHECKING`, so mypy and other
-  type checkers do not see the old names: a caller's code type-checked against 0.11.1 is told of each old name as an
-  error, while it still runs. A `from hydrolog.precipitation import BetaHietogram` warns twice, since the import machinery
-  looks the name up twice; the default filters show it once per line.
+- **The module `__getattr__`s work at run time only.** The packages' `__getattr__`s are defined under
+  `if not TYPE_CHECKING`, so mypy and other type checkers do not see the old class and function names: code
+  type-checked against 0.11.1 is told of each such name as an error, while it still runs. (An old keyword or attribute
+  is flagged too; an old module's own `__getattr__` is visible, so names imported from it are `Any`.) A
+  `from hydrolog.precipitation import BetaHietogram` warns twice, since the import machinery looks the name up twice;
+  a filter with the action `default` shows it once per line.
 - **The calculators take `precip/hietogram` too.** E4 lists the alias for the commands section only; the calculators'
   paths follow the catalog's words as well, so `#kalkulatory/precip/hietogram` opens `#calculators/precip/hyetograph`.
 - **The network field's notice names no removal version.** R10 leaves the removal of `hietogram_type` from
