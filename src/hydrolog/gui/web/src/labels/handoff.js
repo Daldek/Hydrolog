@@ -29,8 +29,8 @@ export const handoffLabels = {
     readFailed: "Nie udało się odczytać {name}: {message}",
     empty: "Schowek jest pusty.",
     opened: "Wczytano przekazanie „{subject}” ({producer})",
-    openedSiec: "Wczytano przekazanie „{subject}” ({producer}) w Sieci i trasowaniu: {nodes}",
-    openedStatystyka: "Wczytano przekazanie „{subject}” ({producer}) w Statystyce przepływów: {values}",
+    openedNetwork: "Wczytano przekazanie „{subject}” ({producer}) w Sieci i trasowaniu: {nodes}",
+    openedStatistics: "Wczytano przekazanie „{subject}” ({producer}) w Statystyce przepływów: {values}",
     unknownNodes: "Pominięto pochodzenie węzłów, których nie ma w sieci przekazania (node_provenance): {nodes}.",
   },
   /** „Wczytaj z Archiwisty” in Statystyka przepływów: the same reading, a station's series. */
@@ -44,7 +44,7 @@ export const handoffLabels = {
     pasteHint: `${KIT.pasteByHand} Przekazanie kopiuje przycisk „${KIT.copyTo("hydrolog")}” na karcie stacji w Archiwiście; nada się też treść jego „Pliku przekazania”.`,
   },
   /** „Wczytaj z Hydrografa” in Sieć i trasowanie: every network opens there (plan 2026-11-10-network-editor, D10). */
-  loadSiec: {
+  loadNetwork: {
     title: "Wczytaj przekazanie nogat-handoff/1: sieć otworzy się tutaj, także jedna zlewnia z wylotem",
   },
   /** „Dodaj zlewnię z Hydrografa” in Sieć i trasowanie: a hand-off's subcatchments added to the open network (D10). */
@@ -156,10 +156,10 @@ export const handoffLabels = {
     copyLabel: "Przekazanie nogat-handoff/1 (JSON) do skopiowania",
     saved: KIT.saved,
     standalone: `Samodzielnie: przez plik albo schowek; wczytasz go z powrotem w Hydrologu przyciskiem „${KIT.loadFrom("hydrograf")}”, np. w innej przeglądarce.`,
-    hydrogram: "Zawiera zlewnię ({fields}{changed}), opad ({rain}), straty, model i wynik (Qmax, czas do szczytu, objętość) do porównania.",
+    hydrograph: "Zawiera zlewnię ({fields}{changed}), opad ({rain}), straty, model i wynik (Qmax, czas do szczytu, objętość) do porównania.",
     changed: ", zmienione: {count}",
-    siec: "Zawiera sieć ({nodes}) i wynik wylotu (Qmax, czas do szczytu, objętość) do porównania.",
-    siecNoResult: "Zawiera sieć ({nodes}), bez wyniku: „Oblicz sieć” dołączy wynik wylotu do porównania.",
+    network: "Zawiera sieć ({nodes}) i wynik wylotu (Qmax, czas do szczytu, objętość) do porównania.",
+    networkNoResult: "Zawiera sieć ({nodes}), bez wyniku: „Oblicz sieć” dołączy wynik wylotu do porównania.",
     invalid: "Dostępne, gdy dane sieci są kompletne",
     incomplete: "Przekazanie niesie pełną zlewnię: uzupełnij w kroku 1 pola {fields}.",
     failed: "Nie udało się przygotować przekazania: {message}",

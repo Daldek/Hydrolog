@@ -69,7 +69,7 @@ STATIC = [
     "/src/main.js",
     "/schemas/hydrolog-network-1.schema.json",
 ]
-TERMS = {"url": "../../regulamin.html", "version": "1.1"}
+TERMS = {"url": "../../terms.html", "version": "1.1"}
 """``terms`` of ``nogat-server/1``: the regulamin of Nogat's kit, version 1.1."""
 
 
@@ -132,7 +132,7 @@ def service_of(client):
 def test_the_regulamin_is_the_kits_template_filled_for_the_deployment(
     make_app, visitor
 ):
-    response = visitor(make_app(config=settings())).get("/regulamin.html")
+    response = visitor(make_app(config=settings())).get("/terms.html")
 
     assert response.status_code == 200
     assert response.headers["content-type"] == "text/html; charset=utf-8"
@@ -178,11 +178,7 @@ def test_the_regulamin_is_the_kits_template_filled_for_the_deployment(
 def test_the_values_of_the_regulamin_are_html_escaped(make_app, visitor):
     operator = {**OPERATOR, "name": "Firma <b>& Syn</b>"}
 
-    page = (
-        visitor(make_app(config=settings(operator=operator)))
-        .get("/regulamin.html")
-        .text
-    )
+    page = visitor(make_app(config=settings(operator=operator))).get("/terms.html").text
 
     assert "Firma &lt;b&gt;&amp; Syn&lt;/b&gt;" in page
     assert "<b>" not in page
@@ -196,21 +192,21 @@ def test_a_public_deployment_names_its_regulamin_and_operator(make_app, visitor)
 
     assert terms.status_code == 200
     assert terms.json() == {
-        "terms": "regulamin.html",
+        "terms": "terms.html",
         "operator_email": "operator@hydrolog.example",
         "gui": {"hydrolog": SERVICE_URL},
     }
     assert service["terms"] == TERMS
     regulamin = urllib.parse.urljoin("http://testserver/api/v1/server", TERMS["url"])
     assert client.get(regulamin).text.startswith("<!doctype html>")
-    page = client.get("/regulamin.html").text
+    page = client.get("/terms.html").text
     assert f"<p>Wersja {TERMS['version']}, obowiązuje od 2026-11-20</p>" in page
 
 
 def test_a_gui_that_is_not_public_has_no_regulamin(make_app, visitor):
     client = visitor(make_app(config=settings(operator=None)))
 
-    assert client.get("/regulamin.html").status_code == 404
+    assert client.get("/terms.html").status_code == 404
     assert client.get("/api/terms").json() == {
         "terms": None,
         "operator_email": None,
@@ -243,7 +239,7 @@ def test_an_incomplete_operator_gives_no_regulamin_and_no_link(
     operator's address still goes to „Zgłoś uwagę”."""
     client = visitor(make_app(config=settings(**deployment)))
 
-    assert client.get("/regulamin.html").status_code == 404
+    assert client.get("/terms.html").status_code == 404
     terms = client.get("/api/terms").json()
     assert (terms["terms"], terms["operator_email"]) == (
         None,
@@ -257,7 +253,7 @@ def test_an_operator_email_that_is_not_text_is_not_named(make_app, visitor):
 
     terms = client.get("/api/terms").json()
     assert (terms["terms"], terms["operator_email"]) == (None, None)
-    assert client.get("/regulamin.html").status_code == 404
+    assert client.get("/terms.html").status_code == 404
 
 
 # --- the request limit (DEV-15.9) -----------------------------------------------------
@@ -367,7 +363,7 @@ def test_every_request_but_static_content_gives_one_record_without_the_address(
         ("GET", "/api/terms?q=Kamienna", None),
         ("POST", "/api/v1/scs/effective", SCS),
         ("GET", "/api/v1/tc/nope", None),
-        ("GET", "/regulamin.html", None),
+        ("GET", "/terms.html", None),
         ("GET", "/missing.html", None),
         ("GET", "/api/terms", None),  # the 7th counted: over the limit, logged too
     ]
@@ -441,7 +437,7 @@ def test_the_daily_totals_count_visitors_pages_stations_runs_and_downloads(
     ).status_code == (
         304  # page view 2: a revalidated page is served too
     )
-    assert first.get("/regulamin.html").status_code == 200  # page view 3
+    assert first.get("/terms.html").status_code == 200  # page view 3
     assert first.get("/admin/").status_code == 200  # not a public page
     assert first.get("/missing.html").status_code == 404  # not served
     assert first.get("/api/v1/tc/kirpich", params=KIRPICH).json()["status"] == "ok"

@@ -30,7 +30,7 @@ goes to Hydrogram's inputs and back (``subcatchmentInputs``, ``subcatchmentNode`
 the inputs of each model choice, the guide's subcatchments and a hand-off's. The origin
 of each node (D9) follows Nogat's precedence (``nodeOrigins``, a key of no node left
 out and said) and is written again by Sieć under the current ids with the changes
-marked (``siecNodeProvenance``), renamed, edited, drawn and added nodes included.
+marked (``networkNodeProvenance``), renamed, edited, drawn and added nodes included.
 """
 
 import json
@@ -51,8 +51,8 @@ from hydrolog.routing import (
 from hydrolog.routing._layout import edge_route, layout
 from hydrolog.testing import example_network_document
 from tests.e2e.conftest import FIXTURES, Tab, kamiennik_inputs
-from tests.e2e.test_siec import as_written
-from tests.e2e.test_siec_subcatchment import CHOICES, RUNOFF_VALUES
+from tests.e2e.test_network import as_written
+from tests.e2e.test_network_subcatchment import CHOICES, RUNOFF_VALUES
 from tests.unit._network_documents import STRUCTURE_CORPUS
 from tests.unit._schematic_checks import random_tree
 
@@ -71,7 +71,7 @@ const persist = await import('./src/persist.js');
 const errors = await import('./src/labels/errors.js');
 const notices = await import('./src/labels/notices.js');
 const info = await import('./src/ui/info.js');
-const state = await import('./src/sections/polecenia/state.js');
+const state = await import('./src/sections/commands/state.js');
 const rv = await import('./src/forms/result-view.js');
 const client = (await import('./src/api.js')).api;
 const doc = (name) => client.command(name);
@@ -663,64 +663,144 @@ def test_routes_and_stored_inputs(page: Any) -> None:
         localStorage.setItem('hydrolog-gui/broken/1', '{bad');
         const broken = persist.loadState('broken', 'first');
         localStorage.removeItem('hydrolog-gui/broken/1');
+        const keys = (...names) => Object.keys(localStorage)
+          .filter((key) =>
+            names.some((name) => key.startsWith(`hydrolog-gui/${name}/`)))
+          .sort();
+        // Each case starts without the key the mounted section has stored
         const moved = () => {
-          const keys = (name) => Object.keys(localStorage)
-            .filter((key) => key.startsWith(`hydrolog-gui/${name}/`)).sort();
-          // Before REL-1.4: Sieć's current shape under 3, older ones under 2 and 1
+          // Before REL-1.4, under Sieć's id of then: the current shape under 3, older
+          // ones under 2 and 1
+          persist.clearState('network');
           localStorage.setItem('hydrolog-gui/siec/1', '"five steps"');
           localStorage.setItem('hydrolog-gui/siec/2', '"older"');
           localStorage.setItem('hydrolog-gui/siec/3', '"current"');
-          const siec = [persist.loadState('siec', 'first'), keys('siec')];
-          persist.clearState('siec');
+          const network =
+            [persist.loadState('network', 'first'), keys('siec', 'network')];
+          persist.clearState('network');
           // Statystyka's older shapes alone: nothing is read
+          persist.clearState('statistics');
           localStorage.setItem('hydrolog-gui/statystyka/1', '"oldest"');
           localStorage.setItem('hydrolog-gui/statystyka/2', '"older"');
-          const statystyka =
-            [persist.loadState('statystyka', 'first'), keys('statystyka')];
+          const statistics = [persist.loadState('statistics', 'first'),
+            keys('statystyka', 'statistics')];
           // „Wyczyść” removes an earlier key too, so a reload does not bring it back
           localStorage.setItem('hydrolog-gui/polecenia/2', '"current"');
-          persist.clearState('polecenia');
-          const polecenia =
-            [persist.loadState('polecenia', 'first'), keys('polecenia')];
-          return {siec, statystyka, polecenia};
+          persist.clearState('commands');
+          const commands =
+            [persist.loadState('commands', 'first'), keys('polecenia', 'commands')];
+          return {network, statistics, commands};
+        };
+        const renamed = () => {
+          // The key of a section's id before 0.11.1 moves to its own, with the names
+          // the section reads since
+          localStorage.setItem('hydrolog-gui/polecenia/1', JSON.stringify({
+            command: 'precip hietogram',
+            values: {'precip hietogram': {hietogram_type: 'beta', total_mm: '30'},
+                     'uh nash': {n: '3'}},
+            both: {hietogram_type: 'block', hyetograph_type: 'beta'},
+            texts: ['{"hietogram_type":"beta","of":"precip hietogram"}',
+                    'hietogram_type in words'],
+          }));
+          const commands =
+            [persist.loadState('commands'), keys('polecenia', 'commands')];
+          persist.clearState('commands');
+          // With both keys the section's own wins, and the old one goes
+          localStorage.setItem('hydrolog-gui/siec/1', '{"name": "old"}');
+          localStorage.setItem('hydrolog-gui/network/1', '{"name": "new"}');
+          const both = [persist.loadState('network'), keys('siec', 'network')];
+          // „Wyczyść” removes the section's key, and an old one beside it
+          localStorage.setItem('hydrolog-gui/siec/1', '{"name": "old"}');
+          persist.clearState('network');
+          const cleared =
+            [persist.loadState('network', 'first'), keys('siec', 'network')];
+          // An unreadable value moves as it is and reads as a first visit
+          persist.clearState('calculators');
+          localStorage.setItem('hydrolog-gui/kalkulatory/1', '{bad');
+          const unreadable = [persist.loadState('calculators', 'first'),
+            keys('kalkulatory', 'calculators')];
+          persist.clearState('calculators');
+          return {commands, both, cleared, unreadable};
         };
         return {
-          parse: ['#polecenia/uh/nash', '', '#', '#nowhere//a/',
-                  '#polecenia/a%20b/%E2%9C%93', '#x/%E0%A4%A'].map(router.parseHash),
-          hash: [router.routeHash('polecenia', ['uh', 'nash']),
-                 router.routeHash('polecenia'), router.routeHash('polecenia', odd)],
-          back: router.parseHash(router.routeHash('polecenia', odd)),
-          keys: [persist.storageKey('polecenia'), persist.storageKey('layout')],
+          parse: ['#commands/uh/nash', '', '#', '#nowhere//a/',
+                  '#commands/a%20b/%E2%9C%93', '#x/%E0%A4%A', '#siec/W3',
+                  '#kalkulatory/porownanie-tc'].map(router.parseHash),
+          aliased: ['#siec/W3', '#polecenia/a%20b', '#hydrogram/tc_method/kirpich',
+                    '#statystyka', '#network/W3', '#nowhere', '']
+            .map(router.aliasTarget),
+          aliases: Object.entries(router.SECTION_ALIASES),
+          order: router.SECTION_ORDER,
+          hash: [router.routeHash('commands', ['uh', 'nash']),
+                 router.routeHash('commands'), router.routeHash('commands', odd)],
+          back: router.parseHash(router.routeHash('commands', odd)),
+          keys: [persist.storageKey('commands'), persist.storageKey('layout')],
           stored: stored(),
           broken,
           moved: moved(),
+          renamed: renamed(),
         };""",
     )
     assert got["parse"] == [
-        {"section": "polecenia", "path": ["uh", "nash"]},
+        {"section": "commands", "path": ["uh", "nash"]},
         {"section": "", "path": []},
         {"section": "", "path": []},
         {"section": "nowhere", "path": ["a"]},  # unknown sections are the shell's call
-        {"section": "polecenia", "path": ["a b", "✓"]},
+        {"section": "commands", "path": ["a b", "✓"]},
         {"section": "x", "path": ["%E0%A4%A"]},  # a broken escape stays as it is
+        # A section's id before 0.11.1 is its section; the path is the section's call
+        {"section": "network", "path": ["W3"]},
+        {"section": "calculators", "path": ["porownanie-tc"]},
     ]
+    # The address of an old id takes the current one, its path as written
+    assert got["aliased"] == [
+        "#network/W3",
+        "#commands/a%20b",
+        "#hydrograph/tc_method/kirpich",
+        "#statistics",
+        None,
+        None,
+        None,
+    ]
+    # Every alias leads to a section of the rail, and none is one
+    assert {target for _, target in got["aliases"]} == set(got["order"])
+    assert not {old for old, _ in got["aliases"]} & set(got["order"])
     assert got["hash"] == [
-        "#polecenia/uh/nash",
-        "#polecenia",
-        "#polecenia/a%20b%2Fc/%C5%82%23%3F/100%25",
+        "#commands/uh/nash",
+        "#commands",
+        "#commands/a%20b%2Fc/%C5%82%23%3F/100%25",
     ]
-    assert got["back"] == {"section": "polecenia", "path": ["a b/c", "ł#?", "100%"]}
-    assert got["keys"] == ["hydrolog-gui/polecenia/1", "hydrolog-gui/layout/1"]
+    assert got["back"] == {"section": "commands", "path": ["a b/c", "ł#?", "100%"]}
+    assert got["keys"] == ["hydrolog-gui/commands/1", "hydrolog-gui/layout/1"]
     raw, back, cleared = got["stored"]
     assert raw == '{"command":"uh nash","values":{"n":"3"}}'
     assert back == {"command": "uh nash", "values": {"n": "3"}}
     assert cleared == "first"  # „Wyczyść”: a first visit again
     assert got["broken"] == "first"
     assert got["moved"] == {
-        "siec": ["current", ["hydrolog-gui/siec/1"]],
-        "statystyka": ["first", []],
-        "polecenia": ["first", []],
+        "network": ["current", ["hydrolog-gui/network/1"]],
+        "statistics": ["first", []],
+        "commands": ["first", []],
     }
+    renamed = got["renamed"]
+    assert renamed["commands"] == [
+        {
+            "command": "precip hyetograph",
+            "values": {
+                "precip hyetograph": {"hyetograph_type": "beta", "total_mm": "30"},
+                "uh nash": {"n": "3"},
+            },
+            "both": {"hyetograph_type": "beta"},
+            "texts": [
+                '{"hyetograph_type":"beta","of":"precip hyetograph"}',
+                "hietogram_type in words",
+            ],
+        },
+        ["hydrolog-gui/commands/1"],
+    ]
+    assert renamed["both"] == [{"name": "new"}, ["hydrolog-gui/network/1"]]
+    assert renamed["cleared"] == ["first", []]
+    assert renamed["unreadable"] == ["first", ["hydrolog-gui/calculators/1"]]
 
 
 def test_the_context_of_a_report_names_the_view_station_inputs_and_version(
@@ -733,8 +813,8 @@ def test_the_context_of_a_report_names_the_view_station_inputs_and_version(
         const before = store.getActiveSection();
         // The inputs the test stores are partial: put the sections' own back before a
         // section the page still loads reads them (macOS CI, 2026-12-01)
-        const kept = Object.fromEntries(['polecenia', 'statystyka', 'hydrogram',
-          'kalkulatory'].map((section) => [section, persist.loadState(section)]));
+        const kept = Object.fromEntries(['commands', 'statistics', 'hydrograph',
+          'calculators'].map((section) => [section, persist.loadState(section)]));
         // The active section, its address (no hashchange: the shell stays), its inputs
         const at = (section, hash, stored, version = '1.2.3') => {
           history.replaceState(null, '', hash);
@@ -748,12 +828,12 @@ def test_the_context_of_a_report_names_the_view_station_inputs_and_version(
         const huge = Object.fromEntries(Array.from({length: 50}, (_, i) =>
           [`f${i}`, Array.from({length: 50}, () => 'x'.repeat(200))]));
         const result = {
-          route: at('polecenia', '#polecenia/uh/nash',
+          route: at('commands', '#commands/uh/nash',
                     {command: 'uh nash', values: {n: '3', series: '1\\n2'}}),
-          station: at('statystyka', '#hydrogram', {source: 'file', received}),
-          noStation: at('hydrogram', '#hydrogram', {received}, null),
-          long: at('kalkulatory', '#kalkulatory', {v: 1}, 'v'.repeat(80)),
-          huge: at('kalkulatory', '#kalkulatory', huge),
+          station: at('statistics', '#hydrograph', {source: 'file', received}),
+          noStation: at('hydrograph', '#hydrograph', {received}, null),
+          long: at('calculators', '#calculators', {v: 1}, 'v'.repeat(80)),
+          huge: at('calculators', '#calculators', huge),
           inputs: c.summarize({
             total_mm: '105', method: 'beta', ok: true, n: 2.5,
             pasted: '12.5\\n13.1', long: 'q'.repeat(201),
@@ -771,7 +851,7 @@ def test_the_context_of_a_report_names_the_view_station_inputs_and_version(
     )
 
     assert got["route"]["context"] == {
-        "view": "polecenia/uh/nash",
+        "view": "commands/uh/nash",
         "station": None,
         "parameters": {
             "command": "uh nash",
@@ -783,7 +863,7 @@ def test_the_context_of_a_report_names_the_view_station_inputs_and_version(
     # own when the address is of another one
     station = got["station"]["context"]
     assert (station["view"], station["station"]) == (
-        "statystyka",
+        "statistics",
         "Kłodzko (Nysa Kłodzka)",
     )
     no_station = got["noStation"]["context"]
@@ -1355,7 +1435,7 @@ def test_intervals_are_bracketed_worded_and_drawn_beside_their_estimates(
 # --- Sieć's canvas: editor/geometry.js, editor/edits.js -----------------------
 
 
-GEOMETRY = "const g = await import('./src/sections/siec/editor/geometry.js');"
+GEOMETRY = "const g = await import('./src/sections/network/editor/geometry.js');"
 # The guide's network at the cells of the library's layout (the ids of its nodes, their
 # inflows and cells: x downstream, y sideways).
 GUIDE_CELLS = """const guide = [
@@ -1452,7 +1532,7 @@ def test_the_structure_sent_to_hydrolog_ranks_the_lines_as_the_canvas(
         cases.append({"skeleton": skeleton, "areas": areas})
     got = page.evaluate(
         f"""async (cases) => {{ {GEOMETRY}
-          const s = await import('./src/sections/siec/state.js');
+          const s = await import('./src/sections/network/state.js');
           return cases.map(({{skeleton, areas}}) => {{
             const known = new Map(Object.entries(areas));
             return {{
@@ -1586,7 +1666,7 @@ def test_the_arrow_keys_go_to_the_nearest_node_that_way(page: Any) -> None:
 def test_moves_share_the_nodes_they_do_not_change(page: Any) -> None:
     got = js(
         page,
-        """const e = await import('./src/sections/siec/editor/edits.js');
+        """const e = await import('./src/sections/network/editor/edits.js');
         const inputs = {network: {name: 'x'}, nodes: {A: {}}, selected: 'A',
           skeleton: [
             {id: 'A', type: 'subcatchment', from: null, position: {x: 0, y: 0}},
@@ -1625,7 +1705,7 @@ def test_moves_share_the_nodes_they_do_not_change(page: Any) -> None:
 
 
 # The structure module with the inflow rules of the real schema the page loads.
-GRAPH = """const gr = await import('./src/sections/siec/editor/graph.js');
+GRAPH = """const gr = await import('./src/sections/network/editor/graph.js');
 const schema = await (await import('./src/api.js')).api.schema(
   'hydrolog-network-1.schema.json');
 const rules = gr.inflowRules(schema);
@@ -1643,9 +1723,10 @@ const at = (made, x, y) => ({...made, position: {x, y}});
 const froms = (inputs) =>
   Object.fromEntries(inputs.skeleton.map((n) => [n.id, n.from]));
 """
-EDITS = "const e = await import('./src/sections/siec/editor/edits.js');\n"
+EDITS = "const e = await import('./src/sections/network/editor/edits.js');\n"
 HISTORY = (
-    "const {createHistory} = await import('./src/sections/siec/editor/history.js');\n"
+    "const {createHistory} = "
+    "await import('./src/sections/network/editor/history.js');\n"
 )
 
 
@@ -1847,7 +1928,7 @@ def test_the_canvas_finds_the_problem_the_library_raises(page: Any) -> None:
     got = page.evaluate(
         "async (docs) => { "
         + GRAPH
-        + """const nm = await import('./src/sections/siec/node-model.js');
+        + """const nm = await import('./src/sections/network/node-model.js');
         return {
           reasons: gr.REASONS,
           found: docs.map((doc) => gr.graphProblems(nm.skeletonOf(doc), rules)
@@ -2361,7 +2442,7 @@ def test_every_reason_and_refusal_is_worded(page: Any) -> None:
         page,
         GRAPH
         + NODES
-        + """const w = await import('./src/sections/siec/words.js');
+        + """const w = await import('./src/sections/network/words.js');
         const details = {node_id: 'X', other_id: 'Y', upstream_id: 'U',
                          nodes: ['A', 'B'],
                          downstream: ['D'], type: 'reach', found: 2};
@@ -2425,7 +2506,7 @@ def test_a_refusal_at_the_time_step_says_why_and_which_steps_fit(page: Any) -> N
     }
     got = js(
         page,
-        """const w = await import('./src/sections/siec/words.js');
+        """const w = await import('./src/sections/network/words.js');
         const cases = arguments_;
         return Object.fromEntries(Object.entries(cases).map(([name, details]) =>
           [name, {text: w.problemText(details), short: w.stepTooShort(details),
@@ -2499,7 +2580,7 @@ def test_a_reach_routed_as_reservoirs_says_why_by_its_diffusion_length(
     ]
     got = js(
         page,
-        """const w = await import('./src/sections/siec/words.js');
+        """const w = await import('./src/sections/network/words.js');
         const cases = arguments_;
         return Object.fromEntries(Object.entries(cases).map(
           ([name, [parameters, step]]) =>
@@ -2603,7 +2684,7 @@ def test_the_work_kept_per_structure_equals_the_plain_one(page: Any) -> None:
 # The rainfall of step 2 and of Sieć's network (plan 2026-11-10-network-wizard, D4):
 # `rainfall` of hydrolog-network/1 to the inputs of the step and back.
 RAINFALL = """const mp = await import('./src/handoff/mapping.js');
-const hs = await import('./src/sections/hydrogram/state.js');
+const hs = await import('./src/sections/hydrograph/state.js');
 const of = (patch) => ({...hs.initialRain(), ...patch});
 const design = {kind: 'design', hyetograph_type: 'block', total_mm: 30,
                 duration_min: 60};
@@ -2718,7 +2799,7 @@ def test_a_rainfall_goes_to_the_steps_inputs_and_back(page: Any) -> None:
 # PMAXTP's fetch keeps it, a run and a document carry it, and „Hietogram” has only the
 # curve a document came with.
 EULER = """const mp = await import('./src/handoff/mapping.js');
-const hs = await import('./src/sections/hydrogram/state.js');
+const hs = await import('./src/sections/hydrograph/state.js');
 const curve = {'5': 21.02, '10': 26.19, '15': 29.8, '30': 37.13, '45': 42.24,
                '60': 46.28};
 const options = {latitude: 51.0154, longitude: 15.89, duration_min: 60,
@@ -2805,9 +2886,9 @@ def test_euler_ii_takes_the_curve_of_its_pmaxtp_depth_or_of_its_document(
 
 # RainStep for a subcatchment in Sieć: „Jak w sieci” with the network's rainfall in
 # words and its link, and the network's time step shown read-only.
-RAIN_STEP = """const hs = await import('./src/sections/hydrogram/state.js');
+RAIN_STEP = """const hs = await import('./src/sections/hydrograph/state.js');
 const { html, render } = await import('./src/html.js');
-const { RainStep } = await import('./src/sections/hydrogram/rain-step.js');
+const { RainStep } = await import('./src/sections/hydrograph/rain-step.js');
 const host = document.createElement('div');
 document.body.append(host);
 let opened = 0;
@@ -2869,7 +2950,7 @@ def test_the_rain_step_of_a_subcatchment_shows_the_networks_rainfall(
 # record and written.
 SUBCATCHMENT = """async ([stored, choices, runoff, guide, handoff]) => {
   const mp = await import('./src/handoff/mapping.js');
-  const hs = await import('./src/sections/hydrogram/state.js');
+  const hs = await import('./src/sections/hydrograph/state.js');
   const f = await import('./src/format.js');
   const typed = Object.fromEntries(
     Object.entries(runoff).map(([name, value]) => [name, f.inputText(value)]));
@@ -2904,7 +2985,7 @@ SUBCATCHMENT = """async ([stored, choices, runoff, guide, handoff]) => {
 }"""
 
 
-def test_a_subcatchment_goes_to_hydrograms_inputs_and_back(page: Any) -> None:
+def test_a_subcatchment_goes_to_hydrographs_inputs_and_back(page: Any) -> None:
     handoff = json.loads((FIXTURES / "handoff_hydrograf.json").read_text("utf-8"))
     guide = example_network_document()
     got = page.evaluate(
@@ -2933,12 +3014,12 @@ def test_a_subcatchment_goes_to_hydrograms_inputs_and_back(page: Any) -> None:
 # again by Sieć's state as opening, editing, renaming and adding change it.
 ORIGINS = """async ([nogat, hydrograf]) => {
   const mp = await import('./src/handoff/mapping.js');
-  const st = await import('./src/sections/siec/state.js');
-  const ed = await import('./src/sections/siec/editor/edits.js');
+  const st = await import('./src/sections/network/state.js');
+  const ed = await import('./src/sections/network/editor/edits.js');
   const unknown = {...nogat, node_provenance: {...nogat.node_provenance,
     X9: {node: {source: 'hydrograf'}}}};
   const open = (doc) => st.stateOf(doc.payload,
-    {name: 'x.json', kind: 'handoff', handoff: mp.siecReceived(doc, doc.payload)});
+    {name: 'x.json', kind: 'handoff', handoff: mp.networkReceived(doc, doc.payload)});
   const opened = open(nogat);
   const plain = (nodes) => ({schema: 'hydrolog-network/1', nodes});
   const handed = plain(nogat.payload.nodes);
@@ -2958,20 +3039,20 @@ ORIGINS = """async ([nogat, hydrograf]) => {
   const sectioned = plain(nogat.payload.nodes.map((node) => (node.id === 'R1'
     ? {...node, manning_n: 0.035, bottom_width_m: 8} : node)));
   const designed = {...state, network: {...state.network, rain_source: 'design'}};
-  const joined = mp.siecAddition(opened, hydrograf);
+  const joined = mp.networkAddition(opened, hydrograf);
   return {
     origins: mp.nodeOrigins(unknown),
     unknown: mp.unknownOrigins(unknown),
     note: mp.unknownOriginsNote(unknown),
-    kept: mp.siecReceived(unknown, unknown.payload).node_provenance,
-    same: {provenance: mp.siecProvenance(opened),
-           nodes: mp.siecNodeProvenance(opened, handed)},
-    edited: {provenance: mp.siecProvenance(state),
-             nodes: mp.siecNodeProvenance(state, sectioned)},
-    designed: {provenance: mp.siecProvenance(designed),
-               nodes: mp.siecNodeProvenance(designed, sectioned)},
+    kept: mp.networkReceived(unknown, unknown.payload).node_provenance,
+    same: {provenance: mp.networkProvenance(opened),
+           nodes: mp.networkNodeProvenance(opened, handed)},
+    edited: {provenance: mp.networkProvenance(state),
+             nodes: mp.networkNodeProvenance(state, sectioned)},
+    designed: {provenance: mp.networkProvenance(designed),
+               nodes: mp.networkNodeProvenance(designed, sectioned)},
     joined: {added: joined.added, lines: joined.lines,
-             nodes: mp.siecNodeProvenance(joined.inputs, handed)},
+             nodes: mp.networkNodeProvenance(joined.inputs, handed)},
     words: ['Z1', 'Z2', 'Z3', 'J1', 'R1', 'J2', 'J5'].map((id) => {
       const entry = hydrograf.node_provenance[id];
       return mp.originWords(entry.watershed || entry.node);
@@ -3127,7 +3208,7 @@ def test_the_command_line_is_the_one_format_command_writes(page: Any) -> None:
     assert len(calls) > 100  # every example call of the catalog
 
 
-# --- Sieć's files read in the browser: sections/siec/files.js ------------------
+# --- Sieć's files read in the browser: sections/network/files.js ------------------
 
 
 SIEC_FILES: list[tuple[str, str, tuple[str, str] | None]] = [
@@ -3209,7 +3290,9 @@ reason each; the pair names the columns a subcatchment reads (`time_column`, "" 
 time_min, and its value column)."""
 
 
-def test_siec_reads_its_files_as_hydrolog_reads_them(page: Any, tmp_path: Any) -> None:
+def test_network_reads_its_files_as_hydrolog_reads_them(
+    page: Any, tmp_path: Any
+) -> None:
     """files.js reads a rating file and an inflows file as Hydrolog's read_table,
     load_rating and table_hydrograph read them: the same columns, numbers and providers'
     lines, and the same refusal (``details.reason``, the row, the column) of every file
@@ -3263,7 +3346,7 @@ def test_siec_reads_its_files_as_hydrolog_reads_them(page: Any, tmp_path: Any) -
 
     got = page.evaluate(
         """async (corpus) => {
-          const files = await import('./src/sections/siec/files.js');
+          const files = await import('./src/sections/network/files.js');
           const attempt = (read) => {
             try {
               return read();

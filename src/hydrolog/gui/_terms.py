@@ -1,7 +1,7 @@
 """The regulamin of a public GUI (Nogat DEV-15.7, ECO-061 to ECO-063).
 
 A deployment that sets ``[nogat.operator]`` in ``nogat.toml`` opens the GUI to anyone,
-and the GUI then serves its terms at ``regulamin.html`` beside its page: the template
+and the GUI then serves its terms at ``terms.html`` beside its page: the template
 of Nogat's GUI kit (``web/nogat/nogat-terms.html``, a byte-for-byte copy) filled as
 Nogat's ``design/README.md`` says, in two steps (reference: ``fill`` of Nogat's
 ``scripts/terms.py``):
@@ -48,7 +48,7 @@ __all__ = [
 
 TEMPLATE: Final = WEB_DIR / "nogat" / "nogat-terms.html"
 """The kit's template of the regulamin (Nogat kit 1.4.0, regulamin 1.1)."""
-PAGE: Final = "regulamin.html"
+PAGE: Final = "terms.html"
 """The address of the filled regulamin, relative to the GUI's page."""
 BLOCKS: Final[tuple[str, ...]] = ("imgw", "pmaxtp", "chmu")
 """The blocks of Hydrolog's data sources (Nogat ``design/README.md``)."""
@@ -74,7 +74,7 @@ PROJECT: Final[Mapping[str, str]] = {
 }
 """The fields Hydrolog gives itself: its registry name, the ``license`` of
 ``pyproject.toml``, the ``repo`` of its entry in Nogat's ``ecosystem.yaml`` and its
-copies of ``tokens.css`` and the kit, relative to ``regulamin.html``."""
+copies of ``tokens.css`` and the kit, relative to ``terms.html``."""
 
 _PLACEHOLDER = re.compile(r"\{\{([a-z][a-z0-9_]*)\}\}")
 _BLOCK = re.compile(
@@ -94,7 +94,7 @@ class Terms:
     Attributes
     ----------
     page : bytes
-        ``regulamin.html`` in UTF-8, ready to serve.
+        ``terms.html`` in UTF-8, ready to serve.
     operator_email : str
         The operator's address (``[nogat.operator] email``), also the one „Zgłoś
         uwagę” names.

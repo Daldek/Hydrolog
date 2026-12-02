@@ -49,7 +49,7 @@ export const routing = {
     note:
       "<p>Średnie opóźnienie fali to <i>K</i>. <i>X</i> = 0 to zbiornik liniowy, który spłaszcza falę najbardziej, " +
       "<i>X</i> = 0,5 przenosi ją bez spłaszczenia, a podział odcinka na więcej pododcinków spłaszcza ją mniej.</p>",
-    guide: "metoda-routing-muskingum",
+    guide: "method-routing-muskingum",
     sources:
       "McCarthy 1938; Chow i in. 1988 (Applied Hydrology, rozdz. 8); " +
       "USACE 2024 (HEC-HMS Technical Reference Manual, model Muskingum)",
@@ -73,7 +73,7 @@ export const routing = {
     note:
       "<p>Mały spadek dna i duży przepływ na metr szerokości zwierciadła spłaszczają falę silniej (<i>X</i> maleje, także " +
       "poniżej 0), a wolniejsza fala bardziej ją opóźnia.</p>",
-    guide: "metoda-routing-muskingum-cunge",
+    guide: "method-routing-muskingum-cunge",
     sources:
       "Cunge 1969; USDA-NRCS 2014 (NEH 630, rozdz. 17); " +
       "USACE 2024 (HEC-HMS Technical Reference Manual, model Muskingum-Cunge)",
@@ -96,7 +96,7 @@ export const routing = {
     note:
       "<p>Przy tym samym opóźnieniu <i>n K</i> im mniejsze <i>n</i>, tym silniej kaskada spłaszcza falę, a duże <i>n</i> prawie tylko ją " +
       "przesuwa. Odpływ jest liczony dokładnie przy każdym kroku czasowym, bez dzielenia kroku.</p>",
-    guide: "metoda-routing-cascade",
+    guide: "method-routing-cascade",
     sources:
       "Nash 1957; Kalinin i Milyukov 1957 (za Szilagyi i in. 2005); " +
       "Ponce 1980 (Linear reservoirs and numerical diffusion)",
@@ -118,7 +118,7 @@ export const routing = {
     note:
       "<p>Im większa pojemność przy danym odpływie, tym niższy i późniejszy szczyt; w pojedynczym zbiorniku przypada on, " +
       "gdy odpływ zrówna się z dopływem. Fala ponad ostatni wiersz tabeli przerywa obliczenie.</p>",
-    guide: "metoda-routing-level-pool",
+    guide: "method-routing-level-pool",
     sources:
       "USDA-NRCS 2014 (NEH 630, rozdz. 17); " +
       "USACE 2024 (HEC-HMS Technical Reference Manual, model Modified Puls)",

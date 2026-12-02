@@ -50,7 +50,7 @@ export const rainInfo = {
     note:
       "<p>Hydrogramowi przypisuje się p opadu, choć opad o danym p nie zawsze wywołuje wezbranie o tym " +
       "samym p. Własna seria daje hydrogram jednego zdarzenia, bez prawdopodobieństwa.</p>",
-    guide: "metoda-rain-source",
+    guide: "method-rain-source",
     sources:
       "IMGW-PIB 2022 (PMAXTP, red. B. Ozga-Zieliński, s. 23); DVWK 1984 (za KZGW 2017); KZGW 2017; USGS 2018",
   },
@@ -252,7 +252,7 @@ export const rainInfo = {
       "szczycie, kolejne co do wielkości przed nim (rosnąco), a reszta po nim (malejąco). Każde m bloków " +
       "wokół szczytu ma wysokość h(m·Δt): np. 15 min wokół szczytu ma wysokość PMAXTP dla 15 min, a cały " +
       "deszcz h(D), wysokość PMAXTP dla D. Położenia maksimum się nie podaje.</p>",
-    guide: "metoda-rain-euler-ii",
+    guide: "method-rain-euler-ii",
     sources:
       "ATV-DVWK-A 118 (2001), kap. 5.2.2.1, za Thewes 2005 (praca dyplomowa, FH Trier, s. 10); Malitz 2009 " +
       "(DWD, Stark- und Extremniederschlag im Kurzzeitbereich, slajdy 17–19); Kaźmierczak i Kotowski 2012 " +
@@ -311,7 +311,7 @@ export const rainInfo = {
       "<p>Krótszy krok lepiej oddaje szczyt; krok dłuższy niż część czasu do szczytu t<sub>p</sub> " +
       "hydrogramu jednostkowego (zakres wyżej) go spłaszcza. Czas do szczytu odczytuje się z dokładnością " +
       "do kroku.</p>",
-    guide: "metoda-rain-timestep",
+    guide: "method-rain-timestep",
     sources: "USDA-NRCS 2007 (NEH 630-16); Chow i in. 1988",
   },
 };

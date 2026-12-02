@@ -18,7 +18,12 @@ After the API the page answers its own routes:
   ``HYDROLOG_ADMIN_API_KEY_FILE`` in ``X-Admin-Key`` and refuses everything (``401
   unauthorized``) when neither is set;
 * ``GET schemas/{file}``: a JSON Schema of the package, a file of the page;
-* ``GET regulamin.html``: the filled regulamin of a public deployment.
+* ``GET terms.html``: the filled regulamin of a public deployment;
+* the paths of releases before 0.11.1 (plan 2026-12-02-english-identifiers, E5, E6):
+  ``regulamin.html`` answers ``308`` to ``terms.html``, and ``instrukcja`` and
+  ``instrukcja/…`` answer ``308`` to the guide, ``guide/…``, the two examples by their
+  old names to their new ones (:data:`MOVED_EXAMPLES`). Each ``Location`` is relative,
+  so a host's prefix stays and the browser keeps the fragment.
 
 An error of these routes is the server's problem document (``application/problem+json``
 that is also ``hydrolog-error/1``, its ``title`` in the language of
@@ -29,7 +34,7 @@ headers of plan D8, and a write from another site is refused (``403 forbidden``,
 the page's other ``api/`` routes and the admin panel, ``no-cache`` for the page's files.
 
 A deployment with ``[nogat.operator]`` in ``nogat.toml`` is public (Nogat DEV-15.7 to
-DEV-15.11, :mod:`hydrolog.gui._public`): the app serves ``regulamin.html`` and names it
+DEV-15.11, :mod:`hydrolog.gui._public`): the app serves ``terms.html`` and names it
 in ``nogat-server/1``, limits the requests of each address and counts its use in daily
 totals, ``analyses_run`` for every computation answered ``ok`` but those of
 :data:`UNCOUNTED_GROUPS`. Given a :class:`~hydrolog.server.nogat_logging.ServerLog`,
@@ -119,8 +124,19 @@ for _suffix, _type in (
 ):
     mimetypes.add_type(_type, _suffix)
 
-TERMS_PAGE: Final = "regulamin.html"
+TERMS_PAGE: Final = "terms.html"
 """The address of the regulamin beside the page (Nogat DEV-15.7)."""
+MOVED_TERMS: Final = "regulamin.html"
+"""The regulamin's address before 0.11.1: ``308`` to :data:`TERMS_PAGE`."""
+GUIDE: Final = "guide/"
+"""The guide's address beside the page (Nogat DEV-15.14)."""
+MOVED_GUIDE: Final = "instrukcja"
+"""The guide's folder before 0.11.1: it and each path below answer ``308``."""
+MOVED_EXAMPLES: Final[Mapping[str, str]] = {
+    "przyklady/siec.json": "examples/hydrolog_network_example.json",
+    "przyklady/stacja.csv": "examples/hydrolog_station-series_example.csv",
+}
+"""The guide's examples before 0.11.1 (path below the guide: path now)."""
 GUI_ADDRESS: Final = "../../"
 """The page's address relative to ``/api/v1/server``, ``gui`` of ``nogat-server/1``."""
 STATS_EVENTS: Final[Mapping[str, str]] = {
@@ -489,6 +505,34 @@ def _rate_limited(scope: Scope, wait: int) -> Response:
     )
 
 
+def _moved(target: str, request: Request) -> Response:
+    """Return ``308`` to ``target``, relative to the request's folder, with its query.
+
+    A relative address holds under a host's prefix, and the browser keeps the fragment
+    of the old address (RFC 9110, section 10.2.2).
+    """
+    query = request.url.query
+    return RedirectResponse(target + (f"?{query}" if query else ""), status_code=308)
+
+
+async def _moved_terms(request: Request) -> Response:
+    """``GET regulamin.html``: ``308`` to ``terms.html`` (plan 2026-12-02, E6)."""
+    return _moved(TERMS_PAGE, request)
+
+
+async def _moved_guide(request: Request) -> Response:
+    """``GET instrukcja`` and ``instrukcja/…``: ``308`` to ``guide/…`` (plan E5).
+
+    The path below the guide stays, but the two examples take their new names
+    (:data:`MOVED_EXAMPLES`); a renamed picture or stylesheet is not followed.
+    """
+    rest = request.path_params.get("rest")
+    if rest is None:  # "instrukcja" without its slash: the guide is beside it
+        return _moved(GUIDE, request)
+    up = "../" * (rest.count("/") + 1)
+    return _moved(up + GUIDE + MOVED_EXAMPLES.get(rest, rest), request)
+
+
 async def _admin_page(request: Request) -> Response:
     """``GET admin``: ``308`` to ``admin/``, the panel (Nogat DEV-15.13).
 
@@ -568,8 +612,8 @@ class _Gui:
 
     # --- the deployment ---------------------------------------------------------------
 
-    async def regulamin(self, request: Request) -> Response:
-        """``GET regulamin.html``: a public deployment's filled regulamin, else 404."""
+    async def terms_page(self, request: Request) -> Response:
+        """``GET terms.html``: a public deployment's filled regulamin, else 404."""
         page = None if self.public is None else self.public.terms
         if page is None:
             return PlainTextResponse("Not Found", status_code=404)
@@ -756,7 +800,10 @@ def build_app(
         ),
     ]
     routes: list[BaseRoute] = [
-        Route(f"/{TERMS_PAGE}", gui.regulamin, methods=["GET"]),
+        Route(f"/{TERMS_PAGE}", gui.terms_page, methods=["GET"]),
+        Route(f"/{MOVED_TERMS}", _moved_terms, methods=["GET"]),
+        Route(f"/{MOVED_GUIDE}", _moved_guide, methods=["GET"]),
+        Route(f"/{MOVED_GUIDE}/{{rest:path}}", _moved_guide, methods=["GET"]),
         Route(ADMIN_PAGE, _admin_page, methods=["GET"]),
         *api,
         Route(f"{_API}{{rest:path}}", _unknown_route(api), methods=list(_ALL_METHODS)),

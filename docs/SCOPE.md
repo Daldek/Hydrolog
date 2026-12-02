@@ -383,12 +383,12 @@ was to host it, is removed (the Latarnik plan's G8): Latarnik reaches each tool'
   carrying `hydrolog-network/1`
 - `hydrolog gui serve` is `hydrolog server` with the page (ADR-0075); beside `/api/v1` the page
   has a few routes of its own (`api/terms`, `api/feedback`, `api/stats/{event}`, `api/admin/...`,
-  `regulamin.html`, `schemas/`), which serve it only and have no stability promise
+  `terms.html`, `schemas/`), which serve it only and have no stability promise
 - No session, no cookie and no upload: the page reads a person's files in the browser and sends
   their data inline, and the server keeps nothing of theirs; no sign-in to the page: beyond
   loopback the server is shared behind an authenticating
   proxy, or opened to everyone as a public GUI (`[nogat.operator]` in `nogat.toml`, ADR-0034:
-  the regulamin at `regulamin.html`, a request limit per client address, daily totals in
+  the regulamin at `terms.html`, a request limit per client address, daily totals in
   `<data_dir>/hydrolog/stats.jsonl`)
 - „Zgłoś uwagę”: a text and the context the page adds, no contact field, kept in SQLite
   `<data_dir>/hydrolog/feedback.sqlite3`; the operator's admin panel `admin/` is Nogat's kit

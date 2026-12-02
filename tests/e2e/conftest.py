@@ -20,14 +20,14 @@ of them fails the test when the tab closes. The welcome dialog of a visit covers
 page, so a tab starts as a visitor who ticked „Nie pokazuj ponownie” unless
 ``welcome=True``. ``tab`` is ``new_tab()``.
 
-Every section starts empty. ``seed_hydrogram(tab)`` stores the inputs of the guide's
+Every section starts empty. ``seed_hydrograph(tab)`` stores the inputs of the guide's
 worked example of Hydrogram zlewni, Kamiennik at Świerzawa
 (``tests/fixtures/kamiennik.json`` read with „Plik zlewni…”, the mockup's storm, SCS
 with Kirpich: ``kamiennik_inputs()``), before the tab's first page runs, as a browser
 that typed them would have them; ``load_network(page)`` loads the guide's worked
-example of Sieć (``web/instrukcja/przyklady/siec.json``, eight nodes) with „Plik
-sieci…”. ``sources_shown(page, section)`` gives the lines a view's strip of the
-providers' lines shows, ``sources_listed(page, section)`` those its dialog lists.
+example of Sieć (``web/guide/examples/hydrolog_network_example.json``, eight nodes)
+with „Plik sieci…”. ``sources_shown(page, section)`` gives the lines a view's strip of
+the providers' lines shows, ``sources_listed(page, section)`` those its dialog lists.
 
 ``precip pmaxtp`` is the one command that goes to IMGW-PIB (ADR-0018): every tab
 answers the page's calls of its route (``GET api/v1/precip/pmaxtp?…``) in this process
@@ -102,7 +102,7 @@ KAMIENNIK: dict[str, Any] = json.loads(
 )
 """The watershed of the guide's worked example, Kamiennik at Świerzawa (a
 WatershedParameters JSON, as ``--watershed-file`` reads it)."""
-HYDROGRAM_KEY = "hydrolog-gui/hydrogram/1"
+HYDROGRAPH_KEY = "hydrolog-gui/hydrograph/1"
 """Where Hydrogram zlewni keeps its inputs (``persist.js``)."""
 GUIDE_NETWORK = (
     Path(__file__).resolve().parents[2]
@@ -110,9 +110,9 @@ GUIDE_NETWORK = (
     / "hydrolog"
     / "gui"
     / "web"
-    / "instrukcja"
-    / "przyklady"
-    / "siec.json"
+    / "guide"
+    / "examples"
+    / "hydrolog_network_example.json"
 )
 """The guide's worked example of Sieć (``example_network_document()``)."""
 NASH_TYPED = {"area_km2": "45,3", "n": "3", "k_min": "30"}
@@ -201,15 +201,15 @@ def load_network(page: Page, *files: Path) -> None:
 
     Sieć must be shown; the input is the empty section's or the open network's.
     """
-    page.locator('section[data-section="siec"] [data-input="network"]').set_input_files(
-        list(files) or [GUIDE_NETWORK]
-    )
+    page.locator(
+        'section[data-section="network"] [data-input="network"]'
+    ).set_input_files(list(files) or [GUIDE_NETWORK])
 
 
 def open_part(page: Page, section: str, part: str) -> None:
     """Open the collapsed card ``part`` (``exports``, ``handoff``) of the panel Wyniki.
 
-    ``section`` is the section's selector, e.g. ``section[data-section="siec"]``.
+    ``section`` is the section's selector, e.g. ``section[data-section="network"]``.
     """
     card = page.locator(f'{section} .view-panel.right details[data-part="{part}"]')
     if card.get_attribute("open") is None:
@@ -247,7 +247,7 @@ def sources_listed(page: Page, section: str) -> list[str]:
 
 def type_nash(page: Page) -> None:
     """Type the guide's example (``NASH_TYPED``) into the shown form of ``uh nash``."""
-    form = page.locator('section[data-section="polecenia"] .cmd-form')
+    form = page.locator('section[data-section="commands"] .cmd-form')
     for name, text in NASH_TYPED.items():
         form.locator(f'[data-option="{name}"] input').fill(text)
 
@@ -337,7 +337,7 @@ class Served:
         return self.base + PREFIX.lstrip("/") + "/"
 
     def url(self, path: str = "") -> str:
-        """Return ``base`` + ``path`` (``"api/terms"``, ``"#siec"``)."""
+        """Return ``base`` + ``path`` (``"api/terms"``, ``"#network"``)."""
         return self.base + path
 
 
@@ -363,7 +363,7 @@ class Tab:
         self.page.on("request", self._request)
 
     def open(self, path: str = "") -> None:
-        """Open ``base`` + ``path`` (``""``, ``"#hydrogram"``, ``"?nogat=1"``)."""
+        """Open ``base`` + ``path`` (``""``, ``"#hydrograph"``, ``"?nogat=1"``)."""
         self.page.goto(self.base + path)
 
     def csp_violations(self) -> list[dict[str, Any]]:
@@ -387,7 +387,7 @@ class Tab:
             self.removed.append(f"{request.method} {request.url}")
 
 
-def seed_hydrogram(tab: Tab, inputs: dict[str, Any] | None = None) -> None:
+def seed_hydrograph(tab: Tab, inputs: dict[str, Any] | None = None) -> None:
     """Store Hydrogram zlewni's inputs (default ``kamiennik_inputs()``) for the tab.
 
     The script runs before the scripts of the tab's first page of the app and stores
@@ -400,7 +400,7 @@ def seed_hydrogram(tab: Tab, inputs: dict[str, Any] | None = None) -> None:
     tab.page.add_init_script(
         "try {"
         " if (!sessionStorage.getItem('hydrolog-test/seeded')) {"
-        f"  localStorage.setItem({json.dumps(HYDROGRAM_KEY)}, {stored});"
+        f"  localStorage.setItem({json.dumps(HYDROGRAPH_KEY)}, {stored});"
         "  sessionStorage.setItem('hydrolog-test/seeded', '1');"
         " }"
         "} catch (error) {}"

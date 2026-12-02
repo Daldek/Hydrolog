@@ -37,7 +37,7 @@ export const tcInfo = {
     note:
       "<p>Dłuższa i łagodniejsza droga spływu daje dłuższy t<sub>c</sub>, a szczyt hydrogramu niższy i " +
       "późniejszy. Wzór ujmuje głównie przepływ korytem; spływ po stoku dodaje metoda Kerby–Kirpich.</p>",
-    guide: "metoda-tc-kirpich",
+    guide: "method-tc-kirpich",
     sources:
       "Kirpich 1940 (za Mota i Kobiyama 2015); Fang i in. 2005 (TxDOT 0-4696-1, wzór 3.14); Roussel i in. " +
       "2005; USDA-NRCS 2010 (NEH 630, rozdz. 15)",
@@ -94,7 +94,7 @@ export const tcInfo = {
       "<p>Większy CN i większy spadek terenu skracają t<sub>c</sub>, dłuższa droga spływu go wydłuża. Wynik " +
       "to t<sub>c</sub>, nie t<sub>lag</sub>; dla CN spoza zakresu metody równania się nie stosuje, a wynik " +
       "ma wtedy uwagę.</p>",
-    guide: "metoda-tc-nrcs",
+    guide: "method-tc-nrcs",
     sources:
       "Mockus 1961 (za USDA-NRCS 2010); USDA-NRCS 2010 (NEH 630, rozdz. 15, wzór 15-4b); Fang i in. 2005 " +
       "(TxDOT 0-4696-1)",
@@ -128,7 +128,7 @@ export const tcInfo = {
     note:
       "<p>Większa powierzchnia i dłuższy ciek wydłużają t<sub>c</sub>, większe wyniesienie go skraca. " +
       "Zlewnia mniejsza od zlewni włoskich, z których pochodzi wzór, daje wynik z uwagą.</p>",
-    guide: "metoda-tc-giandotti",
+    guide: "method-tc-giandotti",
     sources: "Giandotti 1934 (za Grimaldi i in. 2012)",
   },
 
@@ -162,7 +162,7 @@ export const tcInfo = {
     note:
       "<p>Dla zlewni z korytem wynik nie jest jej czasem koncentracji: ten daje Kerby–Kirpich albo Kirpich. " +
       "Większy współczynnik C, czyli powierzchnia mniej przepuszczalna, skraca czas spływu.</p>",
-    guide: "metoda-tc-faa",
+    guide: "method-tc-faa",
     sources: "FAA 1970 (AC 150/5320-5B, rys. 7 i tabela I); Fang i in. 2005 (TxDOT 0-4696-1)",
   },
 
@@ -207,7 +207,7 @@ export const tcInfo = {
       "5,35&nbsp;% (1,25<sup>0,2335</sup>), a stok o spadku 0,002 daje czas dłuższy niż stok nieco łagodniejszy. " +
       "Hydrolog decyduje o poprawce według spadku stoku; Cleveland i in. (2012) decydują według spadku " +
       "cieku głównego, a przy spadku od 0,002 do 0,003 zostawiają decyzję projektantowi.</p>",
-    guide: "metoda-tc-kerby",
+    guide: "method-tc-kerby",
     sources:
       "Kerby 1959 (za Roussel i in. 2005); Fang i in. 2005 (TxDOT 0-4696-1); Cleveland i in. 2012 (TxDOT " +
       "0-6382-P1); TxDOT 2019 (Hydraulic Design Manual, rozdz. 4)",
@@ -292,7 +292,7 @@ export const tcInfo = {
       "decyduje o poprawce osobno dla stoku i dla drogi spływu, każdej według jej spadku; Cleveland i in. (2012) " +
       "decydują o obu odcinkach według spadku cieku głównego, a przy spadku od 0,002 do 0,003 zostawiają " +
       "decyzję projektantowi.</p>",
-    guide: "metoda-tc-kerby-kirpich",
+    guide: "method-tc-kerby-kirpich",
     sources:
       "Roussel i in. 2005 (TxDOT 0-4696-2, suplement); Cleveland i in. 2012 (TxDOT 0-6382-P1); Kerby 1959; " +
       "Kirpich 1940; TxDOT 2019 (Hydraulic Design Manual, rozdz. 4)",

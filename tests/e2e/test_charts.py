@@ -32,14 +32,14 @@ from xml.etree import ElementTree
 import pytest
 from playwright.sync_api import CDPSession, Locator, Page, expect
 
-from tests.e2e.conftest import Tab, open_part, seed_hydrogram
-from tests.e2e.test_hydrogram import MOCKUP, shows
-from tests.e2e.test_kalkulatory import compute as compute_comparison
-from tests.e2e.test_kalkulatory import open_section as open_kalkulatory
-from tests.e2e.test_siec import compute as compute_network
-from tests.e2e.test_siec import open_section as open_siec
-from tests.e2e.test_statystyka import compute as compute_statistics
-from tests.e2e.test_statystyka import open_section as open_statystyka
+from tests.e2e.conftest import Tab, open_part, seed_hydrograph
+from tests.e2e.test_calculators import compute as compute_comparison
+from tests.e2e.test_calculators import open_section as open_calculators
+from tests.e2e.test_hydrograph import MOCKUP, shows
+from tests.e2e.test_network import compute as compute_network
+from tests.e2e.test_network import open_section as open_network
+from tests.e2e.test_statistics import compute as compute_statistics
+from tests.e2e.test_statistics import open_section as open_statistics
 
 NBSP = "\u00a0"
 # Hosts of the charts over the shell, at fixed places (set through the CSSOM).
@@ -586,7 +586,7 @@ def test_a_readout_too_wide_for_either_side_stays_within_the_chart(page: Any) ->
 # A junction of Sieć whose inflows end at different times: A's hydrograph at 2 h, B's
 # and the sum's at 4 h, every 10 min (the network's step).
 JUNCTION = """
-const {nodeChartSpec} = await import('./src/sections/siec/charts.js');
+const {nodeChartSpec} = await import('./src/sections/network/charts.js');
 const times = (end) => Array.from({length: end / 10 + 1}, (_, i) => i * 10);
 const a = times(120);
 const b = times(240);
@@ -857,15 +857,15 @@ def test_chart_redraws_its_svg_in_place_keeps_a_range_of_the_same_data_and_unmou
 
 # --- the charts of the views ----------------------------------------------------------
 
-HG = 'section.section[data-section="hydrogram"]'
+HG = 'section.section[data-section="hydrograph"]'
 MAIN = f'{HG} .view-center [data-chart="main"] .chart'
 """Hydrogram zlewni's main chart: the hyetograph above the hydrograph."""
 
 
-def open_hydrogram(tab: Tab) -> Page:
+def open_hydrograph(tab: Tab) -> Page:
     """Open Hydrogram zlewni with the worked example; wait for its result and chart."""
-    seed_hydrogram(tab)
-    tab.open("#hydrogram")
+    seed_hydrograph(tab)
+    tab.open("#hydrograph")
     shows(tab.page, *MOCKUP[("scs", "kirpich", "II")])
     expect(tab.page.locator(f"{MAIN} svg.nogat-chart-svg")).to_be_visible()
     return tab.page
@@ -905,10 +905,10 @@ TIME_RANGE = re.compile(r"^\d+:\d{2} – \d+:\d{2}$")
 
 
 @pytest.mark.parametrize("width", [1440, 390])
-def test_hydrograms_chart_zooms_by_a_drag_and_shows_its_full_range_again(
+def test_hydrographs_chart_zooms_by_a_drag_and_shows_its_full_range_again(
     new_tab: Callable[..., Tab], width: int
 ) -> None:
-    page = open_hydrogram(new_tab(width=width, height=900 if width > 860 else 844))
+    page = open_hydrograph(new_tab(width=width, height=900 if width > 860 else 844))
     chart = page.locator(MAIN)
     svg = chart.locator("svg.nogat-chart-svg")
     zoom_in = chart.locator(".nogat-chart-zoom-in")
@@ -949,10 +949,10 @@ def test_hydrograms_chart_zooms_by_a_drag_and_shows_its_full_range_again(
     )
 
 
-def test_hydrograms_chart_zooms_by_ctrl_and_the_wheel_by_keys_and_by_its_bar(
+def test_hydrographs_chart_zooms_by_ctrl_and_the_wheel_by_keys_and_by_its_bar(
     tab: Tab,
 ) -> None:
-    page = open_hydrogram(tab)
+    page = open_hydrograph(tab)
     chart = page.locator(MAIN)
     svg = chart.locator("svg.nogat-chart-svg")
     shown = chart.locator(".nogat-chart-zoom-range")
@@ -1009,7 +1009,7 @@ def test_hydrograms_chart_zooms_by_ctrl_and_the_wheel_by_keys_and_by_its_bar(
 def test_the_png_of_a_zoomed_hydrograph_is_the_range_shown_with_its_lines(
     tab: Tab,
 ) -> None:
-    page = open_hydrogram(tab)
+    page = open_hydrograph(tab)
     chart = page.locator(MAIN)
     svg = chart.locator("svg.nogat-chart-svg")
     drag(page, svg, (0.3, 0.8), (0.6, 0.8))
@@ -1090,7 +1090,7 @@ class Fingers:
 def test_on_a_phone_the_hydrograph_spans_the_page_and_fingers_read_and_zoom_it(
     new_tab: Callable[..., Tab],
 ) -> None:
-    page = open_hydrogram(new_tab(width=390, height=844, theme="dark", touch=True))
+    page = open_hydrograph(new_tab(width=390, height=844, theme="dark", touch=True))
     chart = page.locator(MAIN)
     svg = chart.locator("svg.nogat-chart-svg")
     # Drawn at its container's width (C6), not at 560 px scrolled sideways
@@ -1128,8 +1128,8 @@ def test_on_a_phone_the_hydrograph_spans_the_page_and_fingers_read_and_zoom_it(
     expect(chart.locator(".nogat-chart-zoom-range")).to_be_hidden()
 
 
-def test_a_nodes_chart_in_siec_zooms(tab: Tab) -> None:
-    page = open_siec(tab)
+def test_a_nodes_chart_in_network_zooms(tab: Tab) -> None:
+    page = open_network(tab)
     compute_network(page)
     chart = page.locator('[data-node-res="OUT"] .chart')
     svg = chart.locator("svg.nogat-chart-svg")
@@ -1141,13 +1141,13 @@ def test_a_nodes_chart_in_siec_zooms(tab: Tab) -> None:
     assert ticks(svg, "middle") != whole
 
 
-ST = 'section[data-section="statystyka"]'
+ST = 'section[data-section="statistics"]'
 
 
-def test_statystykas_density_zooms_and_keeps_its_range_its_probability_plot_never(
+def test_statistics_density_zooms_and_keeps_its_range_its_probability_plot_never(
     tab: Tab,
 ) -> None:
-    page = open_statystyka(tab)
+    page = open_statistics(tab)
     compute_statistics(page)
     plot = page.locator(f"{ST} .view-center .st-chart .chart")
     density = page.locator(f'{ST} .view-center [data-chart="density"] .chart')
@@ -1182,10 +1182,10 @@ def test_statystykas_density_zooms_and_keeps_its_range_its_probability_plot_neve
     assert ticks(svg, "middle") == whole
 
 
-def test_kalkulatorys_comparison_of_named_bars_never_zooms(tab: Tab) -> None:
-    page = open_kalkulatory(tab)
+def test_calculators_comparison_of_named_bars_never_zooms(tab: Tab) -> None:
+    page = open_calculators(tab)
     compute_comparison(page)
-    chart = page.locator('section[data-section="kalkulatory"] .view-center .chart')
+    chart = page.locator('section[data-section="calculators"] .view-center .chart')
     expect(chart.locator("rect.hbar")).to_have_count(6)
     expect(chart).not_to_have_class(re.compile(r"nogat-chart-zoomable"))
     expect(chart.locator(".nogat-chart-zoom")).to_be_hidden()

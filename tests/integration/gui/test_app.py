@@ -357,6 +357,47 @@ def test_a_host_serves_the_page_and_the_api_under_its_prefix(make_app, web):
     assert "content-security-policy" not in own.headers
 
 
+@pytest.mark.parametrize(
+    ("old", "location", "new"),
+    [
+        ("instrukcja", "guide/", "guide/"),
+        ("instrukcja/", "../guide/", "guide/"),
+        ("instrukcja/index.html", "../guide/index.html", "guide/index.html"),
+        (
+            "instrukcja/przyklady/siec.json",
+            "../../guide/examples/hydrolog_network_example.json",
+            "guide/examples/hydrolog_network_example.json",
+        ),
+        (
+            "instrukcja/przyklady/stacja.csv",
+            "../../guide/examples/hydrolog_station-series_example.csv",
+            "guide/examples/hydrolog_station-series_example.csv",
+        ),
+        (
+            "instrukcja/img/ekran.png",
+            "../../guide/img/ekran.png",
+            "guide/img/ekran.png",
+        ),
+        ("regulamin.html", "terms.html", "terms.html"),
+        ("regulamin.html?v=1", "terms.html?v=1", "terms.html?v=1"),
+    ],
+)
+def test_the_paths_before_0_11_1_answer_308_to_the_new_ones_under_any_prefix(
+    make_app, old, location, new
+):
+    """Plan 2026-12-02-english-identifiers, E5 and E6: the ``Location`` is relative,
+    so it leads to the new path at the root and under a host's prefix alike."""
+    gui = make_app()
+    host = Starlette(routes=[Mount("/m/hydrolog", app=gui)])
+    for base, client in (("/", TestClient(gui)), ("/m/hydrolog/", TestClient(host))):
+        answer = client.get(base + old, follow_redirects=False)
+
+        assert answer.status_code == 308
+        assert answer.headers["location"] == location
+        address = urllib.parse.urljoin(f"http://testserver{base}{old}", location)
+        assert address == f"http://testserver{base}{new}"
+
+
 def test_the_lifespan_writes_a_public_guis_totals_at_its_end(make_app, tmp_path):
     operator = {"email": "operator@hydrolog.example"}  # public, without a regulamin
     app = make_app(config={"nogat": {"operator": operator}})

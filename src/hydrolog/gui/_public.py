@@ -117,7 +117,7 @@ class Public:
     operator_email : str or None
         ``[nogat.operator] email``: „Zgłoś uwagę” names it; ``None`` when not a string.
     terms : bytes or None
-        The filled ``regulamin.html``; ``None`` when it cannot be filled (the GUI then
+        The filled ``terms.html``; ``None`` when it cannot be filled (the GUI then
         serves no page and no link, DEV-15.7).
     terms_version : str or None
         The regulamin's version (``1.1``, its „Wersja 1.1”), ``None`` without a page.
