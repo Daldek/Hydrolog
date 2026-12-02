@@ -2,7 +2,7 @@
 // „Nie pokazuj ponownie” is ticked (stored as "hydrolog-gui/welcome/1") and again from
 // „Instrukcja” in the top bar. A native <dialog> opened with showModal(): the page behind
 // it is inert, Escape or a click beside it closes it, and every way out keeps the choice of
-// the checkbox. „Otwórz instrukcję” opens the guide (instrukcja/) in a new tab. Below the
+// the checkbox. „Otwórz instrukcję” opens the guide (guide/) in a new tab. Below the
 // sentences stand the providers' lines of the data the page shows (sources.js
 // WelcomeSources: the content of the strips' „Źródła i warunki”, which ends with
 // „Regulamin serwisu” on a public GUI), only while it shows some; a first visit, with every
@@ -112,7 +112,7 @@ export function Welcome() {
         </label>
       </div>
       <div class="modal-foot">
-        <a class="btn" href="instrukcja/" target="_blank" rel="noopener" onClick=${close}>${texts.guide}</a>
+        <a class="btn" href="guide/" target="_blank" rel="noopener" onClick=${close}>${texts.guide}</a>
         <button class="btn primary" type="button" ref=${start} onClick=${close}>${texts.app}</button>
       </div>
     </dialog>

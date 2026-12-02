@@ -18,7 +18,7 @@ import { common } from "../labels/common.js";
 export function EmptyHint({ text, anchor, name }) {
   return html`
     <p class="note empty-hint" data-empty=${name}>
-      ${text ? html`${richText(text)}${" "}` : null}<a href=${`instrukcja/#${anchor}`} target="_blank" rel="noopener" title=${common.guide.exampleTitle}>${common.guide.example}</a>
+      ${text ? html`${richText(text)}${" "}` : null}<a href=${`guide/#${anchor}`} target="_blank" rel="noopener" title=${common.guide.exampleTitle}>${common.guide.example}</a>
     </p>
   `;
 }

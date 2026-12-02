@@ -372,7 +372,7 @@ def test_a_first_visit_shows_three_empty_steps_and_runs_nothing(tab: Tab) -> Non
     expect(page.locator(RIGHT)).to_contain_text("Wynik pojawi się po pierwszym")
     hint = page.locator(f'{LEFT} [data-empty="hydrograph"]')
     expect(hint.get_by_role("link")).to_have_attribute(
-        "href", "instrukcja/#example-hydrograph"
+        "href", "guide/#example-hydrograph"
     )
 
     # A value that is not a number is an error at once, model or not; nothing runs

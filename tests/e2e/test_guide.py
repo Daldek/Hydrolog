@@ -1,6 +1,6 @@
 """The guide, „Instrukcja” and the welcome dialog (plan S7, D10, D18) in Chromium.
 
-The guide (``instrukcja/``) is a page of its own under the app's top bar: it starts with
+The guide (``guide/``) is a page of its own under the app's top bar: it starts with
 the plain-words part „Na start”, its contents lead to every chapter, every section of
 the rail has a chapter, its links lead back into the app under a host's prefix too, and
 its theme switch is the app's (``nogat-theme``). The welcome dialog, a modal <dialog>,
@@ -53,7 +53,7 @@ def test_the_guide_starts_in_plain_words_and_has_a_chapter_per_section(
 ) -> None:
     tab.open()
     registered = tab.page.evaluate(REGISTERED)
-    tab.open("instrukcja/")
+    tab.open("guide/")
     page = tab.page
     expect(page).to_have_title("Hydrolog: instrukcja")
 
@@ -76,7 +76,7 @@ def test_the_guide_starts_in_plain_words_and_has_a_chapter_per_section(
     assert set(registered) <= set(targets)
 
     contents.get_by_role("link", name=re.compile("Słowniczek")).click()
-    expect(page).to_have_url(re.compile(r"instrukcja/#glossary$"))
+    expect(page).to_have_url(re.compile(r"guide/#glossary$"))
     expect(page.locator("#glossary")).to_be_in_viewport()
 
 
@@ -84,7 +84,7 @@ def test_the_guides_links_and_theme_are_the_apps_under_a_prefix(
     new_tab: Callable[..., Tab],
 ) -> None:
     tab = new_tab(prefixed=True)
-    tab.open("instrukcja/")
+    tab.open("guide/")
     page = tab.page
     page.get_by_role("group", name="Motyw").get_by_role(
         "button", name="Ciemny", exact=True
@@ -103,7 +103,7 @@ def test_the_guides_links_and_theme_are_the_apps_under_a_prefix(
     ).to_have_attribute("aria-pressed", "true")
 
     page.go_back()
-    expect(page).to_have_url(tab.base + "instrukcja/")
+    expect(page).to_have_url(tab.base + "guide/")
     page.locator("header.topbar").get_by_role(
         "link", name="Wróć do aplikacji", exact=True
     ).click()
@@ -174,7 +174,7 @@ def test_the_welcome_dialog_opens_the_guide_in_a_new_tab_under_a_prefix(
     with page.context.expect_page() as opened:
         dialog.get_by_role("link", name="Otwórz instrukcję").click()
     guide = opened.value
-    expect(guide).to_have_url(tab.base + "instrukcja/")
+    expect(guide).to_have_url(tab.base + "guide/")
     expect(guide.get_by_role("heading", level=1)).to_be_visible()
     expect(dialog).to_be_hidden()
 
@@ -183,7 +183,7 @@ def test_the_welcome_dialog_opens_the_guide_in_a_new_tab_under_a_prefix(
         page.locator("header.topbar").get_by_role(
             "link", name="Instrukcja", exact=True
         ).click(modifiers=["ControlOrMeta"])
-    expect(followed.value).to_have_url(tab.base + "instrukcja/")
+    expect(followed.value).to_have_url(tab.base + "guide/")
     expect(dialog).to_be_hidden()
 
 

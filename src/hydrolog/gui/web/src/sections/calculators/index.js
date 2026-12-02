@@ -5,7 +5,7 @@
 // The fifteen others are catalog forms (plan D11), empty when first opened and filled with
 // the fields of the watershed of Hydrogram zlewni when there is one (the tc commands with
 // what `tc watershed` derives from it). Every calculator computes on its button and marks
-// its result stale after a change (plan D13). The guide (instrukcja/#calculators) has a
+// its result stale after a change (plan D13). The guide (guide/#calculators) has a
 // worked example.
 
 import { api } from "../../api.js";

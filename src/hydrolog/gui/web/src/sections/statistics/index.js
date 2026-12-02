@@ -1,7 +1,7 @@
 // „Statystyka przepływów”: the flood frequency analysis of annual maxima (`stats
 // flood-frequency`, plan S5). The series is a file read in the browser, as Hydrolog reads
 // `input_file` (series-file.js: a CSV or JSON of the person's, its columns chosen from its
-// header), or pasted values; a first visit has neither (the guide, instrukcja/#statistics,
+// header), or pasted values; a first visit has neither (the guide, guide/#statistics,
 // has a worked example). Every run sends its series inline: the values (a file's missing
 // values left out, which the results' notices say as Hydrolog said them), with the dates of
 // a daily series, never a file: the page is a client of `hydrolog server` (/api/v1). The

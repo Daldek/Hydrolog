@@ -1,7 +1,7 @@
 // „Sieć i trasowanie” (plan S4; the approved mockup with the author's revisions; plan
 // 2026-11-10-network-editor): a river network of hydrolog-network/1, built here on the
 // canvas of „Schemat sieci” („Nowa sieć”), opened from a file or a hand-off (the guide,
-// instrukcja/#network, has a worked example to load), and drawn vertically from the
+// guide/#network, has a worked example to load), and drawn vertically from the
 // section's own inputs (D1, D6: the sources at the top, the outlet at the bottom, every
 // node on the cell of its position). The person adds elements, connects, disconnects,
 // removes, renames and describes them on the canvas or in „Dane” (D7), adds the

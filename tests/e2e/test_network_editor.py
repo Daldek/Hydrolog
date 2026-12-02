@@ -879,7 +879,7 @@ def test_a_draft_is_saved_and_reopened(tab: Tab, tmp_path: Path) -> None:
     assert problems
     save = page.locator(f'{SECTION} [data-action="save"]')
     expect(save).to_have_text("Zapisz szkic")
-    draft = save_document(page, tmp_path / "siec.json")
+    draft = save_document(page, tmp_path / "network.json")
     expect(page.locator(".toast")).to_contain_text(
         "Zapisano szkic hydrolog_network.json: route network go nie przyjmie,"
         " dopóki nie poprawisz problemów"
@@ -894,14 +894,14 @@ def test_a_draft_is_saved_and_reopened(tab: Tab, tmp_path: Path) -> None:
     cells = canvas_cells(page)
     # route network refuses it; the GUI reopens it as it was saved, without a question
     try:
-        run_command("route network", {"network_file": str(tmp_path / "siec.json")})
+        run_command("route network", {"network_file": str(tmp_path / "network.json")})
     except Exception as error:  # noqa: BLE001 - any refusal of the library
         assert getattr(error, "code", None) == "data_error"
     else:
         raise AssertionError("route network computed a draft")
     page.locator(SECTION).get_by_role("button", name="Wyczyść").click()
     expect(page.locator("svg.schem")).to_have_count(0)
-    load_network(page, tmp_path / "siec.json")
+    load_network(page, tmp_path / "network.json")
     expect(page.locator("svg.schem g.node")).to_have_count(5)
     assert canvas_cells(page) == cells
     assert structure(page) == shape
@@ -942,7 +942,7 @@ def test_wyczysc_and_nowa_siec_ask_when_the_network_changed(
     load_network(page)
     page.locator(NODE.format("C")).focus()
     page.keyboard.press("Shift+ArrowRight")
-    save_document(page, tmp_path / "siec.json")
+    save_document(page, tmp_path / "network.json")
     clear.click()
     expect(page.locator("svg.schem")).to_have_count(0)
     load_network(page)
@@ -985,7 +985,7 @@ def test_descriptions_are_shown_saved_and_never_stale(tab: Tab, tmp_path: Path) 
     )
     expect(row.locator('[data-column="to"]')).to_have_text("J2")
     page.get_by_role("radio", name="Schemat").click()
-    document = save_document(page, tmp_path / "siec.json")
+    document = save_document(page, tmp_path / "network.json")
     assert document["description"] == "Przykład z instrukcji"
     node = next(item for item in document["nodes"] if item["id"] == "C")
     assert list(node)[-2:] == ["description", "position"]

@@ -179,12 +179,12 @@ def test_pmaxtps_euler_ii_writes_its_curve_and_opens_again_with_it(
     # computes the same network
     with page.expect_download() as saved:
         page.get_by_role("button", name="Zapisz sieć").click()
-    saved.value.save_as(tmp_path / "siec.json")
-    document = json.loads((tmp_path / "siec.json").read_text(encoding="utf-8"))
+    saved.value.save_as(tmp_path / "network.json")
+    document = json.loads((tmp_path / "network.json").read_text(encoding="utf-8"))
     assert document["rainfall"] == storm
     page.locator(SECTION).get_by_role("button", name="Wyczyść").click()
     expect(page.locator("svg.schem")).to_have_count(0)
-    load_network(page, tmp_path / "siec.json")
+    load_network(page, tmp_path / "network.json")
     expect(page.locator("svg.schem g.node")).to_have_count(8)
     expect(rain.get_by_role("radio", name="Hietogram", exact=True)).to_have_attribute(
         "aria-checked", "true"

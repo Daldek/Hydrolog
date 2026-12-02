@@ -25,9 +25,9 @@ worked example of Hydrogram zlewni, Kamiennik at Świerzawa
 (``tests/fixtures/kamiennik.json`` read with „Plik zlewni…”, the mockup's storm, SCS
 with Kirpich: ``kamiennik_inputs()``), before the tab's first page runs, as a browser
 that typed them would have them; ``load_network(page)`` loads the guide's worked
-example of Sieć (``web/instrukcja/przyklady/siec.json``, eight nodes) with „Plik
-sieci…”. ``sources_shown(page, section)`` gives the lines a view's strip of the
-providers' lines shows, ``sources_listed(page, section)`` those its dialog lists.
+example of Sieć (``web/guide/examples/hydrolog_network_example.json``, eight nodes)
+with „Plik sieci…”. ``sources_shown(page, section)`` gives the lines a view's strip of
+the providers' lines shows, ``sources_listed(page, section)`` those its dialog lists.
 
 ``precip pmaxtp`` is the one command that goes to IMGW-PIB (ADR-0018): every tab
 answers the page's calls of its route (``GET api/v1/precip/pmaxtp?…``) in this process
@@ -110,9 +110,9 @@ GUIDE_NETWORK = (
     / "hydrolog"
     / "gui"
     / "web"
-    / "instrukcja"
-    / "przyklady"
-    / "siec.json"
+    / "guide"
+    / "examples"
+    / "hydrolog_network_example.json"
 )
 """The guide's worked example of Sieć (``example_network_document()``)."""
 NASH_TYPED = {"area_km2": "45,3", "n": "3", "k_min": "30"}

@@ -51,7 +51,7 @@ from hydrolog.server._routes import query_options, served_commands
 from tests.e2e.conftest import NASH_TYPED, Tab, type_nash
 
 NASH = "uh nash"
-"""The command of the guide's worked example (instrukcja/#example-commands)."""
+"""The command of the guide's worked example (guide/#example-commands)."""
 LEFT_OUT = frozenset(
     {
         "gui serve",
@@ -78,9 +78,9 @@ STATION = (
     / "hydrolog"
     / "gui"
     / "web"
-    / "instrukcja"
-    / "przyklady"
-    / "stacja.csv"
+    / "guide"
+    / "examples"
+    / "hydrolog_station-series_example.csv"
 )
 """The guide's station file (Obserwator's export of daily H, Q and T, five years)."""
 POL = 'section[data-section="commands"]'
@@ -238,7 +238,7 @@ def test_a_first_visit_chooses_no_command_and_runs_nothing(tab: Tab) -> None:
     hint = page.locator(f'{POL} [data-empty="commands"]')
     expect(hint).to_contain_text("Wybierz polecenie z listy")
     expect(hint.get_by_role("link")).to_have_attribute(
-        "href", "instrukcja/#example-commands"
+        "href", "guide/#example-commands"
     )
     expect(page.locator(f"{POL} .cmd-form")).to_have_count(0)
     expect(page.locator(f"{POL} .cmd-item button[aria-current]")).to_have_count(0)
@@ -652,7 +652,8 @@ def test_a_station_file_read_in_the_browser_gives_the_regime_of_the_cli(
     values.locator('input[type="file"]').set_input_files(STATION)
     values.get_by_label("Kolumna pliku").select_option("Q [m3/s]")
     expect(values.locator(".file-state")).to_have_text(
-        "1811 dat z kolumny date pliku stacja.csv · pominięto 10 wierszy bez wartości"
+        "1811 dat z kolumny date pliku hydrolog_station-series_example.csv · "
+        "pominięto 10 wierszy bez wartości"
     )
     with STATION.open(encoding="utf-8", newline="") as file:
         days = [row for row in csv.DictReader(file) if row["Q [m3/s]"]]

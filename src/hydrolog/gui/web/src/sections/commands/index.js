@@ -1,7 +1,7 @@
 // „Wszystkie polecenia”: every command the GUI's server runs, as a form generated from its
 // commands-1 entry (no option naming a file: the server reads none, a person's file is
 // read in the browser), run on its button, with the generic result view (plan D11). A
-// first visit chooses no command and a form starts empty; the guide (instrukcja/#commands)
+// first visit chooses no command and a form starts empty; the guide (guide/#commands)
 // has a worked example. The result is marked stale after a change („Dane zmienione: oblicz
 // ponownie”, plan D13).
 

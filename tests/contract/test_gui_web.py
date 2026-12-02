@@ -2,7 +2,7 @@
 
 The copies of Nogat's identity and kit and the vendored Preact and htm are
 byte-identical to the SHA-256 their manifests record, and every file of ``web/nogat/``
-is recorded in one of them; the pages (the app, its guide ``instrukcja/`` and the admin
+is recorded in one of them; the pages (the app, its guide ``guide/`` and the admin
 page ``admin/``, the kit's shell alone) load nothing remote, have no inline script,
 style or event handler (CSP ``'self'``, D8) and link only files of ``web/``; the (i)
 texts hold no scripts, inline styles, event attributes or remote URLs, and their links
@@ -29,7 +29,7 @@ GUIS = ("archiwista", "hydrograf", "hydrolog", "obserwator")
 # XML namespaces are names, not resources the page loads.
 NAMESPACE = re.compile(r"https?://www\.w3\.org/(2000/svg|1999/xlink|1998/Math/MathML)")
 REMOTE = re.compile(r"(?:https?:)?//[A-Za-z0-9.-]+\.[A-Za-z]{2,}[/\"'\s)]")
-PAGES = ["index.html", "instrukcja/index.html", "admin/index.html"]
+PAGES = ["index.html", "guide/index.html", "admin/index.html"]
 """The HTML pages of the GUI: the app, its guide and the admin page."""
 OPTION_LABELS = WEB / "src" / "labels" / "options.js"
 """The Polish labels of the generated forms: options, a command's own, ``one_of``."""
@@ -259,7 +259,7 @@ def test_info_texts_hold_only_trusted_markup(pattern: str) -> None:
 def test_the_info_texts_link_parts_of_the_guide() -> None:
     """The `guide` of an (i) text, its link „Więcej w instrukcji” to the longer
     explanation (Nogat DEV-15.14), is the id of a part of the guide."""
-    guide = (WEB / "instrukcja" / "index.html").read_text(encoding="utf-8")
+    guide = (WEB / "guide" / "index.html").read_text(encoding="utf-8")
     ids = set(re.findall(r'\sid="([^"]+)"', guide))
     linked = [
         (path.name, target)

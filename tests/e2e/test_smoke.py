@@ -4,7 +4,7 @@ Every registered section opens as a new document at 1440 and at 390 px, in the l
 and in the dark theme, with its first visit in place (a section's example, Hydrogram
 zlewni's empty steps), nothing scrolling sideways and no console error, page error or
 CSP violation (the tab's checks); so does the guide. The numbers the guide quotes (the
-elements with ``data-example`` in ``instrukcja/index.html``) are the ones the page shows
+elements with ``data-example`` in ``guide/index.html``) are the ones the page shows
 for the shipped examples and for the guide's worked example typed as the guide says.
 """
 
@@ -96,7 +96,7 @@ def test_every_section_and_the_guide_open_cleanly(
         assert page.evaluate(SIDEWAYS) == [], section
     assert runs == []  # every section starts empty: nothing to compute
 
-    page = reopen(tab, "instrukcja/")
+    page = reopen(tab, "guide/")
     expect(page.get_by_role("heading", level=1)).to_be_visible()
     page.locator("img").evaluate_all(
         "images => images.forEach((image) => { image.loading = 'eager'; })"
@@ -121,7 +121,7 @@ def tc_row(page: Page, method: str) -> Locator:
 
 
 def test_the_guides_examples_typed_give_the_guides_numbers(tab: Tab) -> None:
-    page = reopen(tab, "instrukcja/")
+    page = reopen(tab, "guide/")
     quoted = page.locator("[data-example]").evaluate_all(
         "items => items.map((item) => [item.dataset.example, item.textContent])"
     )
@@ -129,10 +129,10 @@ def test_the_guides_examples_typed_give_the_guides_numbers(tab: Tab) -> None:
     pasted = page.locator('[data-paste="statistics-values"]').text_content() or ""
     network = page.locator("#network a[download]").get_attribute("href")
     assert network
-    network_file = page.request.get(tab.base + "instrukcja/" + network).body()
+    network_file = page.request.get(tab.base + "guide/" + network).body()
     station = page.locator("#station-analyses a[download]").get_attribute("href")
     assert station
-    station_file = page.request.get(tab.base + "instrukcja/" + station).body()
+    station_file = page.request.get(tab.base + "guide/" + station).body()
     shown: dict[str, str] = {}
 
     def read(key: str, locator: Locator) -> None:
@@ -222,7 +222,11 @@ def test_the_guides_examples_typed_give_the_guides_numbers(tab: Tab) -> None:
     page.locator(
         'section[data-section="network"] [data-input="network"]'
     ).set_input_files(
-        {"name": "siec.json", "mimeType": "application/json", "buffer": network_file}
+        {
+            "name": "hydrolog_network_example.json",
+            "mimeType": "application/json",
+            "buffer": network_file,
+        }
     )
     expect(page.locator("svg.schem g.node")).to_have_count(8)
     tiles = page.locator('[data-tiles="network"]')
@@ -322,10 +326,16 @@ def test_the_guides_examples_typed_give_the_guides_numbers(tab: Tab) -> None:
     commands.locator('.cmd-item[data-command="stats regime"] button').click()
     values = commands.locator('.cmd-form [data-option="values"]')
     values.locator('input[type="file"]').set_input_files(
-        {"name": "stacja.csv", "mimeType": "text/csv", "buffer": station_file}
+        {
+            "name": "hydrolog_station-series_example.csv",
+            "mimeType": "text/csv",
+            "buffer": station_file,
+        }
     )
     values.get_by_label("Kolumna pliku").select_option("Q [m3/s]")
-    expect(values.locator(".file-state")).to_contain_text("pliku stacja.csv")
+    expect(values.locator(".file-state")).to_contain_text(
+        "pliku hydrolog_station-series_example.csv"
+    )
     page.get_by_role("button", name="Uruchom").click()
     expect(page.locator(BADGE)).to_have_attribute("data-state", "ok")
     right = commands.locator(".view-panel.right")

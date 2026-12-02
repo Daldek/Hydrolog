@@ -140,7 +140,7 @@ def test_the_guides_contents_end_with_the_regulamin(
 ) -> None:
     tab = new_tab(server="public")
     page = tab.page
-    tab.open("instrukcja/")
+    tab.open("guide/")
 
     link = page.locator("nav.guide-toc").get_by_role(
         "link", name="Regulamin", exact=True
@@ -167,7 +167,7 @@ def test_a_gui_that_is_not_public_links_no_regulamin(
     assert page.request.get(gui_server.url("regulamin.html")).status == 404
 
     with page.expect_response(lambda answer: answer.url.endswith("/api/terms")) as got:
-        tab.open("instrukcja/")
+        tab.open("guide/")
     assert got.value.json()["terms"] is None
     expect(page.get_by_role("heading", level=1)).to_be_visible()
     expect(page.get_by_role("link", name="Regulamin", exact=True)).to_have_count(0)

@@ -330,7 +330,7 @@ export function infoBody(entry, values = {}, found = []) {
   }
   if (entry.note) parts.push(`<div class="note">${entry.note}</div>`);
   if (entry.guide) {
-    const href = `instrukcja/#${encodeURIComponent(entry.guide)}`;
+    const href = `guide/#${encodeURIComponent(entry.guide)}`;
     parts.push(`<p class="guide-link"><a href="${href}" target="_blank" rel="noopener">${shell.info.guide}</a></p>`);
   }
   if (entry.sources) parts.push(`<p class="sources">${shell.info.sources}: ${entry.sources}</p>`);

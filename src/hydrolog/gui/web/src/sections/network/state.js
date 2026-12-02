@@ -11,7 +11,7 @@
 // it out), the key of the inputs as they were opened or last saved (whether discarding
 // them needs a question) and the chosen node and view. A first visit has no network:
 // „Nowa sieć” starts an empty one, or it opens from a file or a hand-off (the guide's
-// worked example, instrukcja/#network, is a file to load).
+// worked example, guide/#network, is a file to load).
 //
 // The network's values are its name, description and time step and its rainfall as the
 // inputs of Hydrogram's step 2 (plan 2026-11-10-network-wizard, D4: `rain_source` "none",
@@ -80,7 +80,7 @@ import {
 export const SECTION = "network";
 
 /** The name of the network's document when its source gives none. */
-const DOCUMENT_NAME = "siec.json";
+const DOCUMENT_NAME = "network.json";
 
 /** The schema of a network (GET schemas/… beside the page). */
 const SCHEMA_FILE = "hydrolog-network-1.schema.json";
@@ -448,7 +448,7 @@ export function structureDocument(skeleton, areas) {
  * without ".json".
  *
  * @param {object} state the section's state
- * @returns {string} e.g. "siec", "Kamiennik Dopływ"
+ * @returns {string} e.g. "network", "Kamiennik Dopływ"
  */
 export function fileStem(state) {
   return baseName((state.source && state.source.name) || DOCUMENT_NAME).replace(/\.json$/i, "");
@@ -461,7 +461,7 @@ export function fileStem(state) {
  * repeat it), and none for the default document.
  *
  * @param {object} state the section's state
- * @returns {string} e.g. "kamiennik", "" for "siec.json" or "hydrolog_network.json"
+ * @returns {string} e.g. "kamiennik", "" for "network.json" or "hydrolog_network.json"
  */
 export function namePart(state) {
   const stem = fileStem(state).replace(/^hydrolog_network(?:_|$)/i, "");

@@ -34,11 +34,12 @@ squares, clipped at it; the GEV by maximum likelihood stays inside the frame).
 No period is highlighted at first („brak”): no highlighted tile or row, no marked
 quantile on the charts and „Do porównania” off until one is chosen, the choice stored.
 A daily series takes its date column from its header and sends its dates; the guide's
-station file (``stacja.csv``, Q with missing days) and a file with its providers'
-lines give the result, the notices and the lines Hydrolog gives reading them; a file
-read gives the result of the same values pasted; a file Hydrolog would refuse says why
-and runs nothing; pasted maxima run as ``values``; „Do porównania” hands the stressed
-quantile to the store. „Jednorodność ciągu” runs ``stats homogeneity`` on the same
+station file (``hydrolog_station-series_example.csv``, Q with missing days) and a file
+with its providers' lines give the result, the notices and the lines Hydrolog gives
+reading them; a file read gives the result of the same values pasted; a file Hydrolog
+would refuse says why and runs nothing; pasted maxima run as ``values``; „Do
+porównania” hands the stressed quantile to the store. „Jednorodność ciągu” runs
+``stats homogeneity`` on the same
 series: the guide's pasted maxima pass the three tests, split by their positions; a
 file with a step after 2010 fails them, with the split and Pettitt's change point in
 years (its year column sent as ``years``) and the notice in Polish. A station's series
@@ -67,13 +68,11 @@ from tests.e2e.conftest import Tab, open_part
 
 COMMAND = "stats flood-frequency"
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
-GUIDE = (
-    Path(__file__).resolve().parents[2] / "src/hydrolog/gui/web/instrukcja/index.html"
-)
+GUIDE = Path(__file__).resolve().parents[2] / "src/hydrolog/gui/web/guide/index.html"
 MAXIMA = FIXTURES / "maksima_roczne.csv"
 STATION = (
     Path(__file__).resolve().parents[2]
-    / "src/hydrolog/gui/web/instrukcja/przyklady/stacja.csv"
+    / "src/hydrolog/gui/web/guide/examples/hydrolog_station-series_example.csv"
 )
 """The guide's station file: five years of daily H, Q and T, Q with gaps."""
 SECTION = 'section[data-section="statistics"]'
@@ -263,7 +262,7 @@ def test_a_first_visit_is_empty_and_clearing_returns_there(tab: Tab) -> None:
     hint = page.locator(f'{SECTION} [data-empty="statistics"]')
     expect(hint).to_contain_text("Wczytaj plik CSV")
     expect(hint.get_by_role("link")).to_have_attribute(
-        "href", "instrukcja/#example-statistics"
+        "href", "guide/#example-statistics"
     )
     # No file: no box naming one, no columns to choose, the file's button alone
     expect(page.locator(f"{SECTION} .handoff[data-file]")).to_have_count(0)
@@ -872,9 +871,8 @@ def test_the_guides_station_file_gives_what_hydrolog_reads_through_api_v1(
     )
     page = visit(tab)
     upload(page, STATION)
-    expect(page.locator(f'{SECTION} .handoff[data-file="stacja.csv"]')).to_contain_text(
-        "1821 wierszy"
-    )
+    station = page.locator(f'{SECTION} .handoff[data-file="{STATION.name}"]')
+    expect(station).to_contain_text("1821 wierszy")
     page.locator(f"{SECTION} #st-value_column").select_option("Q")
     tables = compute(page)
     curves = compute(page, "statistics-curves")
@@ -911,7 +909,7 @@ def test_the_guides_station_file_gives_what_hydrolog_reads_through_api_v1(
         page.locator(f'{RIGHT} .notes li[data-code="missing_values_removed"]')
     ).to_contain_text("Usunięto 10 z 1821 wartości bez danych (pierwsza: 2021-03-10).")
     expect(page.locator(".crumb-context")).to_have_text(
-        "stacja.csv · 3 lata (2019–2023)"
+        "hydrolog_station-series_example.csv · 3 lata (2019–2023)"
     )
     # Nothing but the API of hydrolog server, the deployment and the daily totals
     assert asked

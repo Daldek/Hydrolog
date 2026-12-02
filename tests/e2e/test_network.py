@@ -255,9 +255,7 @@ def test_a_first_visit_is_empty_and_clearing_returns_there(tab: Tab) -> None:
     section = page.locator('section[data-section="network"]')
     hint = section.locator('[data-empty="network"]')
     expect(hint).to_contain_text("Plik sieci…")
-    expect(hint.get_by_role("link")).to_have_attribute(
-        "href", "instrukcja/#example-network"
-    )
+    expect(hint.get_by_role("link")).to_have_attribute("href", "guide/#example-network")
     expect(section.locator('[data-schematic="empty"]')).to_be_visible()
     expect(section.locator("[data-network-file]")).to_have_count(0)
     expect(page.get_by_role("button", name="Oblicz sieć")).to_be_disabled()
@@ -469,7 +467,7 @@ def test_the_svg_and_the_network_document_export(tab: Tab) -> None:
     open_part(page, 'section[data-section="network"]', "exports")
     with page.expect_download() as saved:
         page.locator('[data-export="json-network"]').click()
-    assert saved.value.suggested_filename == "hydrolog_network.json"
+    assert saved.value.suggested_filename == "hydrolog_network_example.json"
     document = json.loads(Path(saved.value.path()).read_text(encoding="utf-8"))
     example = example_network_document()
     assert document == as_written(with_cells(example, library(example)[0]))
@@ -480,7 +478,7 @@ def test_the_svg_and_the_network_document_export(tab: Tab) -> None:
     svg = Path(drawing.value.path()).read_text(encoding="utf-8")
     assert svg.lstrip().startswith("<svg")
     assert svg == answer.json()["result"]["schematic_svg"]
-    assert drawing.value.suggested_filename == "hydrolog_network-schematic.svg"
+    assert drawing.value.suggested_filename == "hydrolog_network-schematic_example.svg"
 
 
 def test_a_nodes_csv_is_the_table_route_network_writes(
@@ -492,7 +490,7 @@ def test_a_nodes_csv_is_the_table_route_network_writes(
     columns), so it stays a hand-off to a hydraulic model and to the ``route``
     commands."""
     lines = provider_lines()["imgw"]
-    path = tmp_path / "siec.json"
+    path = tmp_path / "network.json"
     document = {**example_network_document(), **lines}
     path.write_text(json.dumps(document), encoding="utf-8")
     tab.open("#network")
@@ -598,14 +596,14 @@ def test_a_dragged_node_keeps_its_cell_after_a_reload_and_in_a_saved_file(
 
     with page.expect_download() as saved:
         page.get_by_role("button", name="Zapisz sieć").click()
-    saved.value.save_as(tmp_path / "siec.json")
-    document = json.loads((tmp_path / "siec.json").read_text(encoding="utf-8"))
+    saved.value.save_as(tmp_path / "network.json")
+    document = json.loads((tmp_path / "network.json").read_text(encoding="utf-8"))
     assert document == as_written(with_cells(example_network_document(), moved))
     page.locator('section[data-section="network"]').get_by_role(
         "button", name="Wyczyść"
     ).click()
     expect(page.locator("svg.schem")).to_have_count(0)
-    load_network(page, tmp_path / "siec.json")
+    load_network(page, tmp_path / "network.json")
     expect(page.locator("svg.schem g.node")).to_have_count(8)
     assert canvas_cells(page) == moved
     expect(page.locator('[data-canvas="provisional"]')).to_have_count(0)
@@ -749,11 +747,11 @@ def test_a_network_with_incomplete_nodes_opens_at_hydrologs_layout(
             for node in example["nodes"]
         ],
     }
-    (tmp_path / "siec.json").write_text(json.dumps(incomplete), encoding="utf-8")
+    (tmp_path / "network.json").write_text(json.dumps(incomplete), encoding="utf-8")
     tab.open("#network")
     page = tab.page
     watch_drawn(page)
-    load_network(page, tmp_path / "siec.json")
+    load_network(page, tmp_path / "network.json")
     expect(page.locator("svg.schem g.node")).to_have_count(8)
     # The layout of the structure alone, R_A's missing lag notwithstanding, from the
     # first picture on: no provisional rows before it
@@ -780,10 +778,10 @@ def test_a_structural_problem_stands_in_provisional_rows_until_mended(
             for node in example["nodes"]
         ],
     }
-    (tmp_path / "siec.json").write_text(json.dumps(broken), encoding="utf-8")
+    (tmp_path / "network.json").write_text(json.dumps(broken), encoding="utf-8")
     tab.open("#network")
     page = tab.page
-    load_network(page, tmp_path / "siec.json")
+    load_network(page, tmp_path / "network.json")
     expect(page.locator('[data-canvas="provisional"]')).to_be_visible()
     expect(
         page.locator('[data-list="problems"] li[data-problem="disconnected_node"]')

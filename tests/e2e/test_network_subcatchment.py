@@ -231,7 +231,7 @@ def test_each_model_choice_saves_and_needs_what_the_library_reads(
             page.locator(f"#sn-{name}").fill(typed(VALUES[name]))
         # Every field the choice shows given: the network is complete, not a draft
         expect(save).to_have_attribute("data-draft", "false")
-        document = save_document(page, tmp_path / "siec.json")
+        document = save_document(page, tmp_path / "network.json")
         for name in names:
             page.locator(f"#sn-{name}").fill("")
         needed = set(page.evaluate(NEEDED, "sn"))
