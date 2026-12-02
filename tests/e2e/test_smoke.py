@@ -15,7 +15,7 @@ import pytest
 from playwright.sync_api import Locator, Page, expect
 
 from tests.e2e.conftest import Tab, type_nash
-from tests.e2e.test_polecenia import is_run
+from tests.e2e.test_commands import is_run
 
 BADGE = ".topbar .badge.status"
 SPACES = re.compile(r"[\s\u00a0\u202f]+")
@@ -29,20 +29,20 @@ ROUTE = "/api/v1/route/network"
 """The runs of Sieć's network (``route network``)."""
 # What a first visit of each section shows once it is in place: every section empty.
 READY: dict[str, Callable[[Page], None]] = {
-    "hydrogram": lambda page: expect(
-        page.locator('section[data-section="hydrogram"] .step > summary .title')
+    "hydrograph": lambda page: expect(
+        page.locator('section[data-section="hydrograph"] .step > summary .title')
     ).to_have_text(["Zlewnia", "Hietogram", "Hydrogram"]),
-    "siec": lambda page: expect(
-        page.locator('section[data-section="siec"] [data-empty="siec"]')
+    "network": lambda page: expect(
+        page.locator('section[data-section="network"] [data-empty="network"]')
     ).to_be_attached(),
-    "statystyka": lambda page: expect(
-        page.locator('section[data-section="statystyka"] [data-empty="statystyka"]')
+    "statistics": lambda page: expect(
+        page.locator('section[data-section="statistics"] [data-empty="statistics"]')
     ).to_be_attached(),
-    "kalkulatory": lambda page: expect(
-        page.locator('section[data-section="kalkulatory"] .cmd-list .cmd-item')
+    "calculators": lambda page: expect(
+        page.locator('section[data-section="calculators"] .cmd-list .cmd-item')
     ).to_have_count(16),
-    "polecenia": lambda page: expect(
-        page.locator('section[data-section="polecenia"] [data-empty="polecenia"]')
+    "commands": lambda page: expect(
+        page.locator('section[data-section="commands"] [data-empty="commands"]')
     ).to_be_attached(),
 }
 TC_METHODS = ["kirpich", "nrcs", "giandotti", "faa", "kerby", "kerby_kirpich"]
@@ -115,7 +115,7 @@ def test_every_section_and_the_guide_open_cleanly(
 def tc_row(page: Page, method: str) -> Locator:
     """Return the row of ``method`` in Kalkulatory's tc comparison."""
     rows = page.locator(
-        'section[data-section="kalkulatory"] .view-panel.right .dtable tbody tr'
+        'section[data-section="calculators"] .view-panel.right .dtable tbody tr'
     )
     return rows.nth(TC_METHODS.index(method))
 
@@ -126,11 +126,11 @@ def test_the_guides_examples_typed_give_the_guides_numbers(tab: Tab) -> None:
         "items => items.map((item) => [item.dataset.example, item.textContent])"
     )
     assert quoted
-    pasted = page.locator('[data-paste="statystyka-values"]').text_content() or ""
-    network = page.locator("#siec a[download]").get_attribute("href")
+    pasted = page.locator('[data-paste="statistics-values"]').text_content() or ""
+    network = page.locator("#network a[download]").get_attribute("href")
     assert network
     network_file = page.request.get(tab.base + "instrukcja/" + network).body()
-    station = page.locator("#analizy-stacji a[download]").get_attribute("href")
+    station = page.locator("#station-analyses a[download]").get_attribute("href")
     assert station
     station_file = page.request.get(tab.base + "instrukcja/" + station).body()
     shown: dict[str, str] = {}
@@ -140,9 +140,9 @@ def test_the_guides_examples_typed_give_the_guides_numbers(tab: Tab) -> None:
         shown[key] = flat(locator.text_content())
 
     # Hydrogram zlewni: step 1 of chapter 02 in full, the storm, SCS; then AMC III
-    page = reopen(tab, "#hydrogram")
-    left = page.locator('section[data-section="hydrogram"] .view-panel.left')
-    right = page.locator('section[data-section="hydrogram"] .view-panel.right')
+    page = reopen(tab, "#hydrograph")
+    left = page.locator('section[data-section="hydrograph"] .view-panel.left')
+    right = page.locator('section[data-section="hydrograph"] .view-panel.right')
     typed = {
         "name": "Kamiennik — Świerzawa",
         "area_km2": "37,22",
@@ -169,17 +169,17 @@ def test_the_guides_examples_typed_give_the_guides_numbers(tab: Tab) -> None:
         "radio", name="SCS", exact=True
     ).click()
     expect(right.locator('[data-kpi="q"] .v')).to_contain_text("54,23")
-    shown["hydrogram-depth"] = flat(
+    shown["hydrograph-depth"] = flat(
         left.locator("#hg-pmaxtp_depth").input_value() + " mm"
     )
     expect(page.locator(BADGE)).to_have_attribute("data-state", "ok")
     for name in ["q", "tp", "volume", "c"]:
-        read(f"hydrogram-{name}", right.locator(f'[data-kpi="{name}"] .v'))
+        read(f"hydrograph-{name}", right.locator(f'[data-kpi="{name}"] .v'))
     # The example's longest flow path is longer and flatter than Kirpich's data:
     # Hydrolog's warnings on its length and slope; the guide quotes the slope's
     outside = left.locator('[data-field="flow_path_slope_m_per_m"] .warn')
     expect(outside).to_contain_text("outside_applicability")
-    shown["hydrogram-outside"] = flat(
+    shown["hydrograph-outside"] = flat(
         outside.evaluate("node => node.firstChild.textContent")
     )
     page.locator('[aria-labelledby="hg-amc-label"]').get_by_role(
@@ -187,7 +187,7 @@ def test_the_guides_examples_typed_give_the_guides_numbers(tab: Tab) -> None:
     ).click()
     expect(right.locator('[data-kpi="q"] .v')).not_to_contain_text("54,23")
     expect(page.locator(BADGE)).to_have_attribute("data-state", "ok")
-    read("hydrogram-q-amc3", right.locator('[data-kpi="q"] .v'))
+    read("hydrograph-q-amc3", right.locator('[data-kpi="q"] .v'))
     # Nash by Lutz at AMC II: n and K estimated from the watershed in the same run,
     # shown read-only, and the slower peak they give. Lc and Manning's n are needed,
     # the shares of forest and urban areas are not: typed last, Lc starts the one run
@@ -210,16 +210,18 @@ def test_the_guides_examples_typed_give_the_guides_numbers(tab: Tab) -> None:
         left.locator(f"#hg-{name}").fill(value)
     expect(left.locator("#hg-nash_n")).not_to_have_value("")
     expect(page.locator(BADGE)).to_have_attribute("data-state", "ok")
-    shown["hydrogram-lutz-n"] = flat(left.locator("#hg-nash_n").input_value())
-    shown["hydrogram-lutz-k"] = flat(
+    shown["hydrograph-lutz-n"] = flat(left.locator("#hg-nash_n").input_value())
+    shown["hydrograph-lutz-k"] = flat(
         left.locator("#hg-nash_k_min").input_value() + " min"
     )
-    read("hydrogram-lutz-q", right.locator('[data-kpi="q"] .v'))
-    read("hydrogram-lutz-tp", right.locator('[data-kpi="tp"] .v'))
+    read("hydrograph-lutz-q", right.locator('[data-kpi="q"] .v'))
+    read("hydrograph-lutz-tp", right.locator('[data-kpi="tp"] .v'))
 
     # Sieć i trasowanie: the guide's file, then its reach R_A by Muskingum
-    page = reopen(tab, "#siec")
-    page.locator('section[data-section="siec"] [data-input="network"]').set_input_files(
+    page = reopen(tab, "#network")
+    page.locator(
+        'section[data-section="network"] [data-input="network"]'
+    ).set_input_files(
         {"name": "siec.json", "mimeType": "application/json", "buffer": network_file}
     )
     expect(page.locator("svg.schem g.node")).to_have_count(8)
@@ -231,8 +233,8 @@ def test_the_guides_examples_typed_give_the_guides_numbers(tab: Tab) -> None:
         expect(page.locator(BADGE)).to_have_attribute("data-state", "ok")
 
     compute()
-    read("siec-q", tiles.locator('[data-tile="peak"] .v'))
-    read("siec-tp", tiles.locator('[data-tile="time"] .v'))
+    read("network-q", tiles.locator('[data-tile="peak"] .v'))
+    read("network-tp", tiles.locator('[data-tile="time"] .v'))
     page.locator('svg.schem g.node[data-node="R_A"]').click()
     form = page.locator('[data-node-form="R_A"]')
     form.locator('[data-key="#method"] select').select_option("muskingum")
@@ -240,13 +242,13 @@ def test_the_guides_examples_typed_give_the_guides_numbers(tab: Tab) -> None:
     form.locator('[data-key="muskingum.x"] input').fill("0,2")
     expect(page.locator(BADGE)).to_have_attribute("data-state", "stale")
     compute()
-    expect(tiles.locator('[data-tile="peak"] .v')).not_to_have_text(shown["siec-q"])
-    read("siec-q-muskingum", tiles.locator('[data-tile="peak"] .v'))
-    read("siec-tp-muskingum", tiles.locator('[data-tile="time"] .v'))
+    expect(tiles.locator('[data-tile="peak"] .v')).not_to_have_text(shown["network-q"])
+    read("network-q-muskingum", tiles.locator('[data-tile="peak"] .v'))
+    read("network-tp-muskingum", tiles.locator('[data-tile="time"] .v'))
 
     # Statystyka przepływów: the guide's maxima pasted, T = 100 highlighted; no „Oblicz”
-    page = reopen(tab, "#statystyka")
-    section = page.locator('section[data-section="statystyka"]')
+    page = reopen(tab, "#statistics")
+    section = page.locator('section[data-section="statistics"]')
     section.locator(".step").first.get_by_role("radio", name="Wklej").click()
     section.locator("#st-values").fill(pasted)
     section.locator(".st-chosen").get_by_role("button", name="100", exact=True).click()
@@ -256,20 +258,20 @@ def test_the_guides_examples_typed_give_the_guides_numbers(tab: Tab) -> None:
     expect(page.locator(BADGE)).to_have_attribute("data-state", "ok")
     tiles = section.locator(".view-panel.right .summary")
     for key, tile in [
-        ("statystyka-best", "distribution"),
-        ("statystyka-q1", "q-100"),
-        ("statystyka-q10", "q-10"),
-        ("statystyka-years", "n_years"),
+        ("statistics-best", "distribution"),
+        ("statistics-q1", "q-100"),
+        ("statistics-q10", "q-10"),
+        ("statistics-years", "n_years"),
     ]:
         read(key, tiles.locator(f'.kpi[data-key="{tile}"] .v'))
     # The confidence intervals of the two quantiles, in brackets under them
-    for key, tile in [("statystyka-q1-ci", "q-100"), ("statystyka-q10-ci", "q-10")]:
+    for key, tile in [("statistics-q1-ci", "q-100"), ("statistics-q10-ci", "q-10")]:
         read(key, tiles.locator(f'.kpi[data-key="{tile}"] .ci'))
 
     # Kalkulatory: the six tc methods for Hydrogram's watershed and the overland fields
-    page = reopen(tab, "#kalkulatory")
-    calculators = page.locator('section[data-section="kalkulatory"]')
-    READY["kalkulatory"](page)
+    page = reopen(tab, "#calculators")
+    calculators = page.locator('section[data-section="calculators"]')
+    READY["calculators"](page)
     expect(calculators.locator(".kc-watershed").first).to_have_attribute(
         "data-watershed", "Kamiennik — Świerzawa"
     )
@@ -301,8 +303,8 @@ def test_the_guides_examples_typed_give_the_guides_numbers(tab: Tab) -> None:
     read("cn-lookup", calculators.locator('.view-panel.right .kpi[data-key="cn"] .v'))
 
     # Wszystkie polecenia: uh nash by n and K
-    page = reopen(tab, "#polecenia")
-    commands = page.locator('section[data-section="polecenia"]')
+    page = reopen(tab, "#commands")
+    commands = page.locator('section[data-section="commands"]')
     commands.locator('.cmd-item[data-command="uh nash"] button').click()
     type_nash(page)
     page.get_by_role("button", name="Uruchom").click()
@@ -315,8 +317,8 @@ def test_the_guides_examples_typed_give_the_guides_numbers(tab: Tab) -> None:
 
     # Analiza szeregów stacji: stats regime of the guide's station file, its discharge
     # read in the browser with the dates of its days
-    page = reopen(tab, "#polecenia")
-    commands = page.locator('section[data-section="polecenia"]')
+    page = reopen(tab, "#commands")
+    commands = page.locator('section[data-section="commands"]')
     commands.locator('.cmd-item[data-command="stats regime"] button').click()
     values = commands.locator('.cmd-form [data-option="values"]')
     values.locator('input[type="file"]').set_input_files(
@@ -328,11 +330,11 @@ def test_the_guides_examples_typed_give_the_guides_numbers(tab: Tab) -> None:
     expect(page.locator(BADGE)).to_have_attribute("data-state", "ok")
     right = commands.locator(".view-panel.right")
     for key, field in [
-        ("stacja-first", "first_year"),
-        ("stacja-last", "last_year"),
-        ("stacja-mean", "annual_mean"),
-        ("stacja-spring", "spring_share"),
-        ("stacja-si", "seasonality_index"),
+        ("station-first", "first_year"),
+        ("station-last", "last_year"),
+        ("station-mean", "annual_mean"),
+        ("station-spring", "spring_share"),
+        ("station-si", "seasonality_index"),
     ]:
         read(
             key,
@@ -340,7 +342,7 @@ def test_the_guides_examples_typed_give_the_guides_numbers(tab: Tab) -> None:
                 f'table.params[data-object="result"] tr[data-key="{field}"] td'
             ).first,
         )
-    read("stacja-type", right.locator('tr[data-key="code"] td').first)
+    read("station-type", right.locator('tr[data-key="code"] td').first)
 
     assert {key for key, _ in quoted} == set(shown)
     assert [(key, flat(text)) for key, text in quoted] == [

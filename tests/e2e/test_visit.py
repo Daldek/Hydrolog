@@ -17,17 +17,17 @@ import pytest
 from playwright.sync_api import Locator, Page, Request, expect
 
 from hydrolog.catalog import get_command
-from tests.e2e.conftest import Tab, open_part, seed_hydrogram
+from tests.e2e.conftest import Tab, open_part, seed_hydrograph
 
-HG = 'section[data-section="hydrogram"]'
+HG = 'section[data-section="hydrograph"]'
 RIGHT = f"{HG} .view-panel.right"
 STATS_DOWNLOAD = "/api/stats/download"
 
 
-def open_hydrogram(tab: Tab) -> Page:
+def open_hydrograph(tab: Tab) -> Page:
     """Open Hydrogram zlewni with the guide's worked example; wait for its result."""
-    seed_hydrogram(tab)
-    tab.open("#hydrogram")
+    seed_hydrograph(tab)
+    tab.open("#hydrograph")
     page = tab.page
     expect(page.locator(f'{RIGHT} [data-kpi="q"] .v')).to_have_text("57,90\u00a0m³/s")
     return page
@@ -53,7 +53,7 @@ def test_a_visit_keeps_nothing_on_the_server_and_no_cookie(
     tab = new_tab(prefixed=prefixed)
     requests: list[Request] = []
     tab.page.on("request", lambda request: requests.append(request))
-    page = open_hydrogram(tab)
+    page = open_hydrograph(tab)
     name, data = download(page, csv_export(page))
     assert name.endswith(".csv")
     assert data.decode("utf-8-sig").splitlines()[0].startswith("time_min")
@@ -93,7 +93,7 @@ def test_a_saved_file_is_counted_once(tab: Tab) -> None:
             counted.append(request) if "/api/stats/" in request.url else None
         ),
     )
-    page = open_hydrogram(tab)
+    page = open_hydrograph(tab)
     assert counted == []  # a computation is no download
 
     with page.expect_response(lambda answer: STATS_DOWNLOAD in answer.url) as sent:

@@ -15,15 +15,15 @@
 
 import { auto } from "../format.js";
 import { common, t } from "./common.js";
-import { statystyka } from "./statystyka.js";
+import { statistics } from "./statistics.js";
 
 /**
  * The distributions and fit methods of flood frequency named as Statystyka names them:
  * „Rozkład log-normalny dopasowany metodą L-momentów”.
  */
 const FREQUENCY_NAMES = {
-  distribution: Object.fromEntries(Object.entries(statystyka.distributions).map(([code, item]) => [code, item.name])),
-  fit_method: Object.fromEntries(Object.entries(statystyka.fitMethods).map(([code, item]) => [code, item.by])),
+  distribution: Object.fromEntries(Object.entries(statistics.distributions).map(([code, item]) => [code, item.name])),
+  fit_method: Object.fromEntries(Object.entries(statistics.fitMethods).map(([code, item]) => [code, item.by])),
 };
 
 export const notices = {

@@ -21,10 +21,10 @@ from typing import Any
 import pytest
 from playwright.sync_api import Page, expect
 
-from tests.e2e.conftest import Served, Tab, seed_hydrogram
+from tests.e2e.conftest import Served, Tab, seed_hydrograph
 
 KEY = "klucz-testowy-0123"
-READY = 'section[data-section="hydrogram"] [data-kpi="q"] .v'
+READY = 'section[data-section="hydrograph"] [data-kpi="q"] .v'
 """Hydrogram zlewni's peak: the app is mounted and has computed."""
 THANKS = "Dziękujemy! Zgłoszenie zostało zapisane."
 HINT = "Nie wpisuj danych osobowych."
@@ -91,8 +91,8 @@ def send(page: Page, found: Any) -> dict[str, Any]:
 def test_a_report_goes_as_its_text_and_the_context_of_the_view(
     tab: Tab, gui_server: Served, admin_key: str
 ) -> None:
-    seed_hydrogram(tab)
-    tab.open("#hydrogram")
+    seed_hydrograph(tab)
+    tab.open("#hydrograph")
     page = tab.page
     expect(page.locator(READY)).to_contain_text("57,90")
     version = server_version(page, gui_server)
@@ -124,7 +124,7 @@ def test_a_report_goes_as_its_text_and_the_context_of_the_view(
     assert set(body) == {"message", "context"}
     context = body["context"]
     assert set(context) == CONTEXT_KEYS
-    assert context["view"] == "hydrogram"
+    assert context["view"] == "hydrograph"
     assert context["station"] is None
     assert context["parameters"]["tc_method"] == "kirpich"
     assert context["app_version"] == version
@@ -145,7 +145,7 @@ def test_a_report_goes_as_its_text_and_the_context_of_the_view(
 def test_an_empty_report_is_not_sent_and_the_view_names_its_route(
     tab: Tab, gui_server: Served, admin_key: str
 ) -> None:
-    tab.open("#polecenia/uh/nash")
+    tab.open("#commands/uh/nash")
     page = tab.page
     before = len(reports(page, gui_server))
     found = open_dialog(page)
@@ -163,11 +163,11 @@ def test_an_empty_report_is_not_sent_and_the_view_names_its_route(
     expect(found).to_be_hidden()
 
     assert body["message"] == "Brak jednostki"
-    assert body["context"]["view"] == "polecenia/uh/nash"
+    assert body["context"]["view"] == "commands/uh/nash"
     newest = reports(page, gui_server)[0]
     assert (newest["message"], newest["context"]["view"]) == (
         "Brak jednostki",
-        "polecenia/uh/nash",
+        "commands/uh/nash",
     )
 
     # Escape and „Anuluj” close it; the next opening asks afresh
@@ -182,7 +182,7 @@ def test_a_public_gui_gives_the_operators_address_for_an_answer(
     new_tab: Callable[..., Tab],
 ) -> None:
     tab = new_tab(server="public")
-    tab.open("#kalkulatory")
+    tab.open("#calculators")
     page = tab.page
 
     message = open_dialog(page).get_by_label("Wiadomość")
@@ -205,13 +205,13 @@ def test_the_admin_panel_lists_marks_and_deletes_reports_and_shows_stats_and_sta
     version = server_version(page, gui_server)
     markup = "<b>Pogrubione?</b> <img src=x> " + "długi opis " * 10
     context = {
-        "view": "statystyka",
+        "view": "statistics",
         "station": "Kłodzko (Nysa Kłodzka)",
         "parameters": {"source": "file", "values": {"return_periods": "2; 10; 100"}},
         "app_version": "9.9.9",
     }
     for body in (
-        {"message": "Pierwsze zgłoszenie", "context": {"view": "siec"}},
+        {"message": "Pierwsze zgłoszenie", "context": {"view": "network"}},
         {"message": markup, "context": context},
     ):
         response = page.request.post(gui_server.url("api/feedback"), data=body)

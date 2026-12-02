@@ -35,7 +35,7 @@ LAYOUT_KEY = "hydrolog-gui/layout/1"
 HEIGHT = 640
 # The page without its app: theme-init.js alone decides what the first paint shows.
 NO_APP = "**/src/main.js"
-POL = 'section[data-section="polecenia"]'
+POL = 'section[data-section="commands"]'
 """Polecenia's section: every section's layout has panels of the same classes."""
 # The registered sections in the order of the rail (app.js), and a section's title.
 REGISTERED = "async () => (await import('./src/app.js')).ORDERED.map((item) => item.id)"
@@ -134,13 +134,13 @@ def test_page_brand_rail_route_and_relative_api(
     first = page.locator(f'section.section[data-section="{registered[0]}"]')
     expect(first).to_be_visible()
     assert page.evaluate("() => location.hash") == ""
-    item = page.locator('nav.rail .rail-item[data-section="polecenia"]')
+    item = page.locator('nav.rail .rail-item[data-section="commands"]')
     expect(item).to_have_attribute("title", SECTION_TITLE)
-    expect(item).to_have_attribute("href", "#polecenia")
+    expect(item).to_have_attribute("href", "#commands")
     assert (item.text_content() or "").replace("\u00ad", "").strip() == "Polecenia"
     item.click()
     expect(item).to_have_attribute("aria-current", "page")
-    expect(page.locator('section.section[data-section="polecenia"]')).to_be_visible()
+    expect(page.locator('section.section[data-section="commands"]')).to_be_visible()
 
     # Breadcrumbs and title follow the section (a first visit chooses no command); the
     # catalog came from the server's API next to the page
@@ -305,7 +305,7 @@ def test_desktop_rail_panels_and_page_fits(
 ) -> None:
     # A laptop's height: the result's chart ends below the fold of its panel
     tab = new_tab(width=width, height=HEIGHT, theme=theme)
-    tab.open("#polecenia/uh/nash")
+    tab.open("#commands/uh/nash")
     page = tab.page
     assert body_bg(page) == BG[theme]
 
@@ -350,10 +350,10 @@ def test_desktop_rail_panels_and_page_fits(
 @pytest.mark.parametrize("theme", ["light", "dark"])
 def test_phone_bottom_bar_and_sheets(new_tab: Callable[..., Tab], theme: str) -> None:
     tab = new_tab(width=390, height=844, theme=theme)
-    tab.open("#polecenia/uh/nash")
+    tab.open("#commands/uh/nash")
     page = tab.page
     assert body_bg(page) == BG[theme]
-    expect(page.locator('section.section[data-section="polecenia"]')).to_be_visible()
+    expect(page.locator('section.section[data-section="commands"]')).to_be_visible()
 
     bar = box(page.locator("nav.rail"))
     assert (bar["x"], bar["width"], bar["height"]) == (0, 390, 58)
@@ -404,7 +404,7 @@ def test_nogat_flag_hides_bar_and_rail_before_the_app(
     tab = new_tab()
     page = tab.page
     hold_app(page)
-    tab.open("?nogat=1#polecenia/uh/nash")
+    tab.open("?nogat=1#commands/uh/nash")
     assert page.evaluate("() => document.documentElement.dataset.host") == "nogat"
     page.unroute(NO_APP)
 
@@ -427,7 +427,7 @@ def test_panels_resize_by_keys_within_bounds_and_keep_widths(
     new_tab: Callable[..., Tab],
 ) -> None:
     tab = new_tab(width=1920, height=1000)
-    tab.open("#polecenia/uh/nash")
+    tab.open("#commands/uh/nash")
     page = tab.page
     left = page.locator(f"{POL} .view-panel.left")
     right = page.locator(f"{POL} .view-panel.right")
@@ -474,19 +474,19 @@ def test_panels_resize_by_keys_within_bounds_and_keep_widths(
 
 
 def test_hash_routes_back_forward_and_unknown_section(tab: Tab) -> None:
-    tab.open("#polecenia/uh/nash")
+    tab.open("#commands/uh/nash")
     page = tab.page
     crumb = page.locator(".crumb-context")
     expect(crumb).to_have_text(re.compile(r"^uh nash · "))
 
-    page.evaluate("() => { location.hash = '#polecenia/scs/effective'; }")
+    page.evaluate("() => { location.hash = '#commands/scs/effective'; }")
     expect(crumb).to_have_text(re.compile(r"^scs effective · "))
     expect(page).to_have_title(re.compile(r"— scs effective · "))
     page.go_back()
-    expect(page).to_have_url(re.compile(r"#polecenia/uh/nash$"))
+    expect(page).to_have_url(re.compile(r"#commands/uh/nash$"))
     expect(crumb).to_have_text(re.compile(r"^uh nash · "))
     page.go_forward()
-    expect(page).to_have_url(re.compile(r"#polecenia/scs/effective$"))
+    expect(page).to_have_url(re.compile(r"#commands/scs/effective$"))
     expect(crumb).to_have_text(re.compile(r"^scs effective · "))
 
     # An unknown section shows the first registered one, without a route of its own
@@ -500,8 +500,8 @@ def test_hash_routes_back_forward_and_unknown_section(tab: Tab) -> None:
         page.locator(f'.rail-item[data-section="{registered[0]}"]')
     ).to_have_attribute("aria-current", "page")
     page.go_back()
-    expect(page).to_have_url(re.compile(r"#polecenia/scs/effective$"))
-    expect(page.locator('section.section[data-section="polecenia"]')).to_be_visible()
+    expect(page).to_have_url(re.compile(r"#commands/scs/effective$"))
+    expect(page.locator('section.section[data-section="commands"]')).to_be_visible()
     expect(crumb).to_have_text(re.compile(r"^scs effective · "))
 
     tab.open("#nieznana")

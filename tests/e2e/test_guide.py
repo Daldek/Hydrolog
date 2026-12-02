@@ -22,7 +22,7 @@ from tests.e2e.conftest import Tab
 
 WELCOME_KEY = "hydrolog-gui/welcome/1"
 REGISTERED = "async () => (await import('./src/app.js')).ORDERED.map((item) => item.id)"
-READY = 'section[data-section="hydrogram"] .step > summary .title'
+READY = 'section[data-section="hydrograph"] .step > summary .title'
 """The titles of Hydrogram zlewni's steps: the app is mounted (a first visit runs
 nothing until a model is chosen)."""
 # Nogat's --bg and --surface of the dark theme (tokens.css, Nogat 7786271).
@@ -59,9 +59,11 @@ def test_the_guide_starts_in_plain_words_and_has_a_chapter_per_section(
 
     # The plain-words part comes first, and the contents name it first
     parts = page.locator(".guide-text > section.part")
-    assert parts.evaluate_all("parts => parts.map((part) => part.id)")[0] == "na-start"
+    assert parts.evaluate_all("parts => parts.map((part) => part.id)")[0] == (
+        "getting-started"
+    )
     contents = page.get_by_role("navigation", name="Spis treści")
-    expect(contents.locator("a").first).to_have_attribute("href", "#na-start")
+    expect(contents.locator("a").first).to_have_attribute("href", "#getting-started")
 
     # Every link of the contents leads to a chapter, and every section has one
     targets = contents.locator("a").evaluate_all(
@@ -74,8 +76,8 @@ def test_the_guide_starts_in_plain_words_and_has_a_chapter_per_section(
     assert set(registered) <= set(targets)
 
     contents.get_by_role("link", name=re.compile("Słowniczek")).click()
-    expect(page).to_have_url(re.compile(r"instrukcja/#slowniczek$"))
-    expect(page.locator("#slowniczek")).to_be_in_viewport()
+    expect(page).to_have_url(re.compile(r"instrukcja/#glossary$"))
+    expect(page.locator("#glossary")).to_be_in_viewport()
 
 
 def test_the_guides_links_and_theme_are_the_apps_under_a_prefix(
@@ -91,7 +93,7 @@ def test_the_guides_links_and_theme_are_the_apps_under_a_prefix(
     assert page.evaluate("() => localStorage.getItem('nogat-theme')") == "dark"
 
     page.get_by_role("link", name="Otwórz Hydrogram zlewni").click()
-    expect(page).to_have_url(tab.base + "#hydrogram")
+    expect(page).to_have_url(tab.base + "#hydrograph")
     expect(page.locator(READY)).to_have_count(3)
     expect(page.locator("body")).to_have_css("background-color", DARK_BG)
     expect(
@@ -106,7 +108,7 @@ def test_the_guides_links_and_theme_are_the_apps_under_a_prefix(
         "link", name="Wróć do aplikacji", exact=True
     ).click()
     expect(page).to_have_url(tab.base)
-    expect(page.locator('section.section[data-section="hydrogram"]')).to_be_visible()
+    expect(page.locator('section.section[data-section="hydrograph"]')).to_be_visible()
 
 
 def test_the_welcome_dialog_opens_until_it_is_hidden(
@@ -209,7 +211,7 @@ def test_the_welcome_dialog_fits_a_phone_in_the_dark(
 
     # Over an open sheet, Escape closes the dialog and leaves the sheet open
     page.get_by_role("button", name="Dane", exact=True).click()
-    sheet = page.locator('section[data-section="hydrogram"] .view-panel.left')
+    sheet = page.locator('section[data-section="hydrograph"] .view-panel.left')
     expect(sheet).to_have_css("transform", "none")
     page.locator("header.topbar").get_by_role(
         "link", name="Instrukcja", exact=True

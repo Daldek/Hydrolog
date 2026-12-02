@@ -65,10 +65,10 @@ from tests.e2e.conftest import (
     pmaxtp_curve,
     pmaxtp_options,
     pmaxtp_route,
-    seed_hydrogram,
+    seed_hydrograph,
 )
 from tests.e2e.conftest import KAMIENNIK as EXAMPLE
-from tests.e2e.test_siec import (
+from tests.e2e.test_network import (
     NODE,
     SIDEWAYS,
     as_written,
@@ -78,8 +78,8 @@ from tests.e2e.test_siec import (
     polish,
     watch_drawn,
 )
-from tests.e2e.test_siec_editor import drag_link, said
-from tests.e2e.test_siec_rainfall import requests_to
+from tests.e2e.test_network_editor import drag_link, said
+from tests.e2e.test_network_rainfall import requests_to
 
 ROOT = Path(__file__).resolve().parents[2]
 HANDOFF: dict[str, Any] = json.loads(
@@ -123,8 +123,8 @@ RUN = "/api/v1/hydrograph/generate"
 REPORT = "/api/v1/report/generate"
 PMAXTP = "/api/v1/precip/pmaxtp"
 BADGE = ".topbar .badge.status"
-HG = 'section.section[data-section="hydrogram"]'
-SIEC = 'section.section[data-section="siec"]'
+HG = 'section.section[data-section="hydrograph"]'
+NET = 'section.section[data-section="network"]'
 SPACES = re.compile(r"[\s\u00a0\u202f]+")
 # Annotations of a JSON Schema: the browser's copy of the envelope leaves them out.
 ANNOTATIONS = {"$schema", "$id", "title", "description", "examples"}
@@ -216,10 +216,10 @@ def shows(page: Page, q: str, tp: str, volume: str) -> None:
     expect(page.locator(BADGE)).to_have_text("Wynik aktualny")
 
 
-def open_hydrogram(tab: Tab) -> Page:
+def open_hydrograph(tab: Tab) -> Page:
     """Open Hydrogram zlewni with the guide's worked example; wait for its result."""
-    seed_hydrogram(tab)
-    tab.open("#hydrogram")
+    seed_hydrograph(tab)
+    tab.open("#hydrograph")
     shows(tab.page, "57,90", "6:40", "1 046 738")
     return tab.page
 
@@ -297,8 +297,8 @@ def stored_options(page: Page) -> dict[str, Any]:
     """Return the options Hydrogram's stored inputs send to ``hydrograph generate``."""
     options: dict[str, Any] = page.evaluate(
         """async () => {
-          const s = await import('./src/sections/hydrogram/state.js');
-          const stored = localStorage.getItem('hydrolog-gui/hydrogram/1');
+          const s = await import('./src/sections/hydrograph/state.js');
+          const stored = localStorage.getItem('hydrolog-gui/hydrograph/1');
           return s.toOptions(s.normalize(JSON.parse(stored)));
         }"""
     )
@@ -323,12 +323,12 @@ def annotations_out(schema: Any, keyword_level: bool = True) -> Any:
 # --- Hydrogram zlewni: write, read, write again -------------------------------------
 
 
-def test_a_handoff_of_hydrogram_validates_reopens_and_round_trips(
+def test_a_handoff_of_hydrograph_validates_reopens_and_round_trips(
     new_tab: Any, tmp_path: Path
 ) -> None:
     tab = new_tab()
     with tab.page.expect_response(lambda answer: RUN in answer.url) as answered:
-        page = open_hydrogram(tab)
+        page = open_hydrograph(tab)
     envelope = answered.value.json()
     result = envelope["result"]
 
@@ -340,7 +340,7 @@ def test_a_handoff_of_hydrogram_validates_reopens_and_round_trips(
     assert doc["producer"] == {
         "tool": "hydrolog",
         "version": hydrolog.__version__,
-        "page": "#hydrogram",
+        "page": "#hydrograph",
     }
     assert doc["subject"] == "Kamiennik — Świerzawa"
     # A copy the browser refuses goes selected into a field for Ctrl+C (Nogat's kit)
@@ -420,7 +420,7 @@ def test_a_handoff_of_hydrogram_validates_reopens_and_round_trips(
         "request",
         lambda request: fetched.append(request.url) if PMAXTP in request.url else None,
     )
-    page = open_hydrogram(other)
+    page = open_hydrograph(other)
     load_file(page, HG, saved)
     left = f"{HG} .view-panel.left"
     expect(page.locator(f"{left} .handoff[data-origin]")).to_have_attribute(
@@ -469,7 +469,7 @@ def test_nogats_example_opens_from_the_clipboard_and_matches_its_result(
     tab: Tab, tmp_path: Path
 ) -> None:
     tab.page.context.grant_permissions(["clipboard-read", "clipboard-write"])
-    page = open_hydrogram(tab)
+    page = open_hydrograph(tab)
     node = D15["payload"]["nodes"][0]
     # The example names no point of its rainfall: the depth is fetched at Hydrograf's
     # outlet, where IMGW-PIB is made to answer the example's 105 mm for 12 h at 1 %
@@ -522,7 +522,7 @@ def test_nogats_example_opens_from_the_clipboard_and_matches_its_result(
         "uh_model": "scs",
     }
     kept = page.evaluate(
-        "() => JSON.parse(localStorage.getItem('hydrolog-gui/hydrogram/1')).watershed"
+        "() => JSON.parse(localStorage.getItem('hydrolog-gui/hydrograph/1')).watershed"
     )
     assert kept["channel_slope_m_per_m"] == input_text(
         node["watershed"]["channel_slope_m_per_m"]
@@ -603,7 +603,7 @@ def test_hydrografs_handoff_opens_from_the_clipboard_with_its_exact_values(
     tab: Tab,
 ) -> None:
     tab.page.context.grant_permissions(["clipboard-read", "clipboard-write"])
-    page = open_hydrogram(tab)
+    page = open_hydrograph(tab)
     doc = json.loads(HYDROGRAF.read_text(encoding="utf-8"))
     valid(doc)
     node = doc["payload"]["nodes"][0]
@@ -661,7 +661,7 @@ def test_hydrografs_watershed_alone_opens_with_pmaxtp_at_its_outlet(
     tab: Tab,
 ) -> None:
     tab.page.context.grant_permissions(["clipboard-read", "clipboard-write"])
-    page = open_hydrogram(tab)
+    page = open_hydrograph(tab)
     doc = json.loads(HYDROGRAF_WATERSHED.read_text(encoding="utf-8"))
     valid(doc)
     assert "rainfall" not in doc["payload"]["nodes"][0]
@@ -754,7 +754,7 @@ def test_hydrografs_watershed_alone_opens_with_pmaxtp_at_its_outlet(
         expect(page.locator(f"#hg-{name}")).to_have_value("")
 
 
-def test_a_network_of_two_subcatchments_opens_in_siec_beside_hydrografs_result(
+def test_a_network_of_two_subcatchments_opens_in_network_beside_hydrografs_result(
     tab: Tab, tmp_path: Path
 ) -> None:
     expected = outlet(TWO)
@@ -794,18 +794,18 @@ def test_a_network_of_two_subcatchments_opens_in_siec_beside_hydrografs_result(
     table["data"]["ks"]["720"]["1"] = TWO["rainfall"]["total_mm"]
     answers = tmp_path / "two_pot.json"
     answers.write_text(json.dumps(table), encoding="utf-8")
-    page = open_hydrogram(tab)
+    page = open_hydrograph(tab)
     page.route(PMAXTP_RUN, pmaxtp_route(recorded_fetch(answers)))
     fetches = requests_to(page, PMAXTP)
     load_file(page, HG, path)
 
-    expect(page).to_have_url(re.compile(r"#siec$"))
+    expect(page).to_have_url(re.compile(r"#network$"))
     expect(page.locator("svg.schem g.node")).to_have_count(5)
     expect(page.locator(".toast")).to_have_text(
         "Wczytano przekazanie „Kamiennik — dwie zlewnie” (Hydrograf 1.4.0) "
         "w Sieci i trasowaniu: 5 węzłów"
     )
-    left = f"{SIEC} .view-panel.left"
+    left = f"{NET} .view-panel.left"
     expect(page.locator(f"{left} [data-network-file]")).to_have_attribute(
         "data-network-file", "Kamiennik — dwie zlewnie.json"
     )
@@ -820,10 +820,10 @@ def test_a_network_of_two_subcatchments_opens_in_siec_beside_hydrografs_result(
             f'{left} [data-step="node"] [data-handoff-source="hydrograf"] strong'
         )
     ).to_have_text("Z Hydrografa: Kamiennik — dwie zlewnie")
-    received = page.locator(f"{SIEC} [data-handoff-received]")
+    received = page.locator(f"{NET} [data-handoff-received]")
     expect(received).to_have_attribute("data-handoff-received", "none")
     expect(received).to_be_visible()  # „Przekazanie” opens itself for a hand-off
-    depth = page.locator("#siec-net-pmaxtp_depth")
+    depth = page.locator("#net-pmaxtp_depth")
     expect(depth).to_have_value("105")
     # Fetched once, its options in the query of a GET
     assert [pmaxtp_options(request.url) for request in fetches] == [
@@ -839,7 +839,7 @@ def test_a_network_of_two_subcatchments_opens_in_siec_beside_hydrografs_result(
     compute(page)
     expect(received).to_have_attribute("data-handoff-received", "same")
     peak = f"{expected['peak_m3s']:.2f}".replace(".", ",")
-    assert compared(page, SIEC) == {
+    assert compared(page, NET) == {
         "version": ["Hydrolog 0.6.3", f"Hydrolog {hydrolog.__version__}"],
         "q": [
             f"{handed['result']['peak_discharge_m3s']:.2f}".replace(".", ",") + " m³/s",
@@ -848,16 +848,16 @@ def test_a_network_of_two_subcatchments_opens_in_siec_beside_hydrografs_result(
         "tp": ["5:50 h", "5:50 h"],
         "volume": ["1 051 991 m³", "1 051 991 m³"],
     }
-    rows = page.locator(f'{SIEC} [data-table="handoff-compare"] tbody tr')
+    rows = page.locator(f'{NET} [data-table="handoff-compare"] tbody tr')
     expect(rows.locator("xpath=self::*[@class='conflict']")).to_have_count(2)
-    expect(page.locator(f"{SIEC} [data-handoff-verdict] li")).to_have_text(
+    expect(page.locator(f"{NET} [data-handoff-verdict] li")).to_have_text(
         "Wyniki się różnią: producent liczył wersją Hydrolog 0.6.3, "
         f"ten wynik to Hydrolog {hydrolog.__version__}."
     )
 
     # Written again from Sieć: the same network at the cells of Hydrolog's layout (the
     # canvas opened it there), its provenance and Hydrolog's outlet
-    name, data = download(page, handoff_button(page, SIEC, "file"))
+    name, data = download(page, handoff_button(page, NET, "file"))
     assert name == "hydrolog_handoff_kamiennik-dwie-zlewnie.json"
     doc = json.loads(data)
     valid(doc)
@@ -870,7 +870,7 @@ def test_a_network_of_two_subcatchments_opens_in_siec_beside_hydrografs_result(
     assert doc["producer"] == {
         "tool": "hydrolog",
         "version": hydrolog.__version__,
-        "page": "#siec",
+        "page": "#network",
     }
     assert doc["result"]["command"] == "route network"
     assert math.isclose(
@@ -880,7 +880,7 @@ def test_a_network_of_two_subcatchments_opens_in_siec_beside_hydrografs_result(
 
 
 def test_a_refused_handoff_says_why_and_changes_nothing(tab: Tab) -> None:
-    page = open_hydrogram(tab)
+    page = open_hydrograph(tab)
     runs: list[str] = []
     page.on(
         "request",
@@ -946,7 +946,7 @@ def report_markdown(options: dict[str, Any]) -> str:
 
 def test_the_markdown_report_downloads_from_report_generate(tab: Tab) -> None:
     with tab.page.expect_request(lambda request: RUN in request.url) as first:
-        page = open_hydrogram(tab)
+        page = open_hydrograph(tab)
     options: dict[str, Any] = first.value.post_data_json or {}
     open_part(page, HG, "exports")
     button = page.locator(f"{HG} .view-panel.right .export-row button", has_text="MD")
@@ -969,7 +969,7 @@ def test_the_markdown_report_downloads_from_report_generate(tab: Tab) -> None:
 
 def test_the_print_view_is_linked_and_fits_a4(new_tab: Any) -> None:
     tab = new_tab(theme="dark")
-    page = open_hydrogram(tab)
+    page = open_hydrograph(tab)
     link = page.locator('head link[rel="stylesheet"][href="css/print.css"]')
     expect(link).to_have_attribute("media", "print")
     answer = page.request.get(tab.base + "css/print.css")
@@ -1001,10 +1001,10 @@ def test_the_print_view_is_linked_and_fits_a4(new_tab: Any) -> None:
     expect(
         page.locator(f'{right} details[data-part="parameters"]')
     ).not_to_have_attribute("open", "")
-    page.goto(tab.base + "#siec")
+    page.goto(tab.base + "#network")
     load_network(page)
     expect(page.locator("svg.schem g.node")).to_have_count(8)
-    open_part(page, SIEC, "exports")
+    open_part(page, NET, "exports")
     page.locator('[data-export="print"]').click()
     # The same document (only the hash changed): Sieć's „Raport do druku” printed too
     assert (
@@ -1012,7 +1012,7 @@ def test_the_print_view_is_linked_and_fits_a4(new_tab: Any) -> None:
         == [{"theme": "light", "printing": "true", "closed": 0}] * 2
     )
     # On paper (A4 less the margins, 703 px): the section in one column, no controls
-    page.goto(tab.base + "#hydrogram")
+    page.goto(tab.base + "#hydrograph")
     shows(page, "57,90", "6:40", "1 046 738")
     page.emulate_media(media="print")
     page.set_viewport_size({"width": 703, "height": 1000})
@@ -1022,8 +1022,8 @@ def test_the_print_view_is_linked_and_fits_a4(new_tab: Any) -> None:
         ".topbar .top-actions",
         f"{right} .export-row",
         f"{HG} .view-bar",
-        f'{right} [data-handoff-export="hydrogram"]',
-        SIEC,
+        f'{right} [data-handoff-export="hydrograph"]',
+        NET,
     ):
         expect(page.locator(hidden).first).to_be_hidden()
     for shown in (
@@ -1051,7 +1051,7 @@ def test_the_print_view_is_linked_and_fits_a4(new_tab: Any) -> None:
 
 
 def test_the_browsers_check_judges_handoffs_as_jsonschema_does(tab: Tab) -> None:
-    tab.open("#hydrogram")
+    tab.open("#hydrograph")
     page = tab.page
     copy_of = page.evaluate(
         "async () => (await import('./src/handoff/envelope.js')).ENVELOPE_SCHEMA"
@@ -1225,7 +1225,7 @@ def test_the_browsers_check_judges_handoffs_as_jsonschema_does(tab: Tab) -> None
 def test_the_mapping_computes_as_hydrograph_generate_for_every_setting(
     tab: Tab,
 ) -> None:
-    tab.open("#hydrogram")
+    tab.open("#hydrograph")
     page = tab.page
     settings: list[dict[str, Any]] = [
         {},
@@ -1277,7 +1277,7 @@ def test_the_mapping_computes_as_hydrograph_generate_for_every_setting(
     ]
     mapped = page.evaluate(
         """async ([example, settings, stored]) => {
-          const state = await import('./src/sections/hydrogram/state.js');
+          const state = await import('./src/sections/hydrograph/state.js');
           const mapping = await import('./src/handoff/mapping.js');
           const { buildHandoff } = await import('./src/handoff/handoff.js');
           const watershed = state.readWatershed(example).texts;
@@ -1285,12 +1285,12 @@ def test_the_mapping_computes_as_hydrograph_generate_for_every_setting(
             const start = { ...stored, watershed, ...setting };
             const inputs = state.normalize(start);
             const options = state.toOptions(inputs);
-            const payload = mapping.hydrogramPayload(inputs, 'Kamiennik');
-            const provenance = mapping.hydrogramProvenance(inputs);
+            const payload = mapping.hydrographPayload(inputs, 'Kamiennik');
+            const provenance = mapping.hydrographProvenance(inputs);
             const doc = buildHandoff({
               subject: 'Kamiennik', provenance, payload, version: 'test',
             });
-            const opened = state.normalize(mapping.hydrogramInputs(doc));
+            const opened = state.normalize(mapping.hydrographInputs(doc));
             return { options, payload, back: state.toOptions(opened) };
           });
         }""",
@@ -1315,7 +1315,7 @@ def test_the_mapping_computes_as_hydrograph_generate_for_every_setting(
     # A hand-off whose PMAXTP rainfall names no point opens as „Hietogram” of its depth
     pointless = page.evaluate(
         """async ([example, stored]) => {
-          const state = await import('./src/sections/hydrogram/state.js');
+          const state = await import('./src/sections/hydrograph/state.js');
           const mapping = await import('./src/handoff/mapping.js');
           const { buildHandoff } = await import('./src/handoff/handoff.js');
           const watershed = state.readWatershed(example).texts;
@@ -1327,9 +1327,9 @@ def test_the_mapping_computes_as_hydrograph_generate_for_every_setting(
           };
           const doc = buildHandoff({
             subject: 'Kamiennik', provenance, version: 'test',
-            payload: mapping.hydrogramPayload(inputs, 'Kamiennik'),
+            payload: mapping.hydrographPayload(inputs, 'Kamiennik'),
           });
-          const opened = state.normalize(mapping.hydrogramInputs(doc));
+          const opened = state.normalize(mapping.hydrographInputs(doc));
           return { source: opened.rain_source, options, back: state.toOptions(opened) };
         }""",
         [EXAMPLE, kamiennik_inputs()],
@@ -1346,13 +1346,13 @@ def test_the_mapping_computes_as_hydrograph_generate_for_every_setting(
     runoff.update(nash_n=3.2, nash_k_min=41.5)
     from_tc = page.evaluate(
         """async ([payload, provenance]) => {
-          const state = await import('./src/sections/hydrogram/state.js');
+          const state = await import('./src/sections/hydrograph/state.js');
           const mapping = await import('./src/handoff/mapping.js');
           const { buildHandoff } = await import('./src/handoff/handoff.js');
           const doc = buildHandoff({
             subject: 'Kamiennik', provenance, payload, version: 'test',
           });
-          const inputs = mapping.hydrogramInputs(doc);
+          const inputs = mapping.hydrographInputs(doc);
           const back = state.toOptions(state.normalize(inputs));
           return { source: inputs.nash_source, back };
         }""",
@@ -1377,9 +1377,9 @@ def test_the_mapping_computes_as_hydrograph_generate_for_every_setting(
 def test_a_handoff_of_nash_by_lutz_carries_the_estimation_not_n_and_k(
     tab: Tab, tmp_path: Path
 ) -> None:
-    seed_hydrogram(tab, kamiennik_inputs(uh_model="nash"))
+    seed_hydrograph(tab, kamiennik_inputs(uh_model="nash"))
     with tab.page.expect_response(lambda answer: RUN in answer.url) as answered:
-        tab.open("#hydrogram")
+        tab.open("#hydrograph")
     page = tab.page
     sent: dict[str, Any] = answered.value.request.post_data_json or {}
     result = answered.value.json()["result"]
@@ -1499,10 +1499,10 @@ def test_a_handoff_of_nash_by_lutz_carries_the_estimation_not_n_and_k(
 
 
 def test_snyders_lengths_of_a_handoff_go_to_the_watersheds_fields(tab: Tab) -> None:
-    page = open_hydrogram(tab)
+    page = open_hydrograph(tab)
     got = page.evaluate(
         """async ([example, stored]) => {
-          const state = await import('./src/sections/hydrogram/state.js');
+          const state = await import('./src/sections/hydrograph/state.js');
           const mapping = await import('./src/handoff/mapping.js');
           const { buildHandoff } = await import('./src/handoff/handoff.js');
           const opened = (watershed, runoff) => {
@@ -1511,13 +1511,13 @@ def test_snyders_lengths_of_a_handoff_go_to_the_watersheds_fields(tab: Tab) -> N
               uh_model: 'snyder',
               watershed: state.readWatershed(watershed).texts,
             });
-            const payload = mapping.hydrogramPayload(given, 'Kamiennik');
+            const payload = mapping.hydrographPayload(given, 'Kamiennik');
             Object.assign(payload.nodes[0].runoff, runoff);
             const doc = buildHandoff({
               subject: 'Kamiennik', provenance: { watershed: { source: 'user' } },
               version: 'test', payload,
             });
-            const inputs = mapping.hydrogramInputs(doc);
+            const inputs = mapping.hydrographInputs(doc);
             return {
               watershed: inputs.watershed, detail: inputs.origin.detail,
               sent: state.toOptions(state.normalize(inputs)),
@@ -1561,11 +1561,11 @@ def test_snyders_lengths_of_a_handoff_go_to_the_watersheds_fields(tab: Tab) -> N
 
 
 # The pure part of „Dodaj zlewnię z Hydrografa”: readHandoff's target in Sieć and
-# siecAddition on a network of Z1, Dolna and OUT (or an empty one), the structure added
-# by each case returned with its notes, rainfall choices and the network's step.
+# networkAddition on a network of Z1, Dolna and OUT (or an empty one), the structure
+# added by each case returned with its notes, rainfall choices and the network's step.
 ADDITION = """async ([d15, two]) => {
   const h = await import('./src/handoff/handoff.js');
-  const { rainfallInputs, siecAddition } = await import('./src/handoff/mapping.js');
+  const { rainfallInputs, networkAddition } = await import('./src/handoff/mapping.js');
   const { api } = await import('./src/api.js');
   const schema = await api.schema('hydrolog-network-1.schema.json');
   const text = JSON.stringify(d15);
@@ -1585,7 +1585,7 @@ ADDITION = """async ([d15, two]) => {
   const handed = (payload, subject = 'Dwie zlewnie') =>
     ({ ...two, subject, payload });
   const add = (inputs, payload, subject) =>
-    siecAddition(inputs, handed(payload, subject));
+    networkAddition(inputs, handed(payload, subject));
   const rain = rainfallInputs(two.payload.rainfall);
   const same = add(network({ timestep_min: '10', ...rain }), two.payload);
   const other = add(network({ timestep_min: '5' }), two.payload);
@@ -1611,7 +1611,7 @@ ADDITION = """async ([d15, two]) => {
     step: found.inputs.network.timestep_min ?? null,
   });
   return {
-    targets: [read(null), read('siec')],
+    targets: [read(null), read('network')],
     same: pick(same),
     other: pick(other),
     fresh: pick(fresh),
@@ -1624,7 +1624,7 @@ ADDITION = """async ([d15, two]) => {
 
 def add_file(page: Page, path: Path) -> None:
     """Add a hand-off's subcatchments with „Dodaj zlewnię z Hydrografa” in Sieć."""
-    page.locator(f"{SIEC} .view-panel.left").get_by_role(
+    page.locator(f"{NET} .view-panel.left").get_by_role(
         "button", name="Dodaj zlewnię z Hydrografa"
     ).click()
     with page.expect_file_chooser() as chooser:
@@ -1632,18 +1632,18 @@ def add_file(page: Page, path: Path) -> None:
     chooser.value.set_files(str(path))
 
 
-def test_handoffs_open_and_join_in_siec_and_the_written_one_reopens(
+def test_handoffs_open_and_join_in_network_and_the_written_one_reopens(
     tab: Tab, tmp_path: Path
 ) -> None:
     hydrograf = json.loads(HYDROGRAF.read_text(encoding="utf-8"))
     d15 = tmp_path / "d15.handoff.json"
     d15.write_text(json.dumps(D15, ensure_ascii=False), encoding="utf-8")
-    tab.open("#siec")
+    tab.open("#network")
     page = tab.page
     # Nogat's example, one subcatchment and its outlet, opens in Sieć when Sieć reads it
-    load_file(page, SIEC, d15)
+    load_file(page, NET, d15)
     expect(page.locator("svg.schem g.node")).to_have_count(2)
-    expect(page).to_have_url(re.compile(r"#siec"))
+    expect(page).to_have_url(re.compile(r"#network"))
     expect(page.locator(".toast")).to_have_text(
         "Wczytano przekazanie „Kamiennik — Świerzawa” (Hydrolog 1.0.0.dev0) "
         "w Sieci i trasowaniu: 2 węzły"
@@ -1651,7 +1651,7 @@ def test_handoffs_open_and_join_in_siec_and_the_written_one_reopens(
     # Hydrograf's hand-off adds its Z1 as Z2, without its outlet, in the top row
     add_file(page, HYDROGRAF)
     expect(page.locator("svg.schem g.node")).to_have_count(3)
-    expect(page.locator(f'{SIEC} [data-note="load"] li')).to_have_text(
+    expect(page.locator(f'{NET} [data-note="load"] li')).to_have_text(
         [
             f"Dodano 1 zlewnię z przekazania „{hydrograf['subject']}” "
             "(Hydrograf 0.5.0.dev0): Z2.",
@@ -1660,9 +1660,7 @@ def test_handoffs_open_and_join_in_siec_and_the_written_one_reopens(
         ]
     )
     expect(page.locator(NODE.format("Z2"))).to_have_attribute("aria-pressed", "true")
-    origin = page.locator(
-        f'{SIEC} [data-step="node"] [data-handoff-source="hydrograf"]'
-    )
+    origin = page.locator(f'{NET} [data-step="node"] [data-handoff-source="hydrograf"]')
     expect(origin.locator("strong")).to_have_text(
         f"Z Hydrografa: {hydrograf['subject']}"
     )
@@ -1678,7 +1676,7 @@ def test_handoffs_open_and_join_in_siec_and_the_written_one_reopens(
     # The hand-off written from Sieć: both subcatchments as handed, placed and
     # described, each without the watershed's fields no step shows for its choice
     # (Hydrograf's Lc under SCS)
-    name, data = download(page, handoff_button(page, SIEC, "file"))
+    name, data = download(page, handoff_button(page, NET, "file"))
     assert name == "hydrolog_handoff_kamiennik-swierzawa.json"
     doc = json.loads(data)
     valid(doc)
@@ -1711,7 +1709,7 @@ def test_handoffs_open_and_join_in_siec_and_the_written_one_reopens(
     # and reopened from Sieć at its positions
     written = tmp_path / name
     written.write_bytes(data)
-    load_file(page, SIEC, written)
+    load_file(page, NET, written)
     expect(page.locator(".toast")).to_contain_text("w Sieci i trasowaniu: 4 węzły")
     expect(page.locator(NODE.format("J1"))).to_be_attached()
     assert canvas_cells(page) == cells
@@ -1721,11 +1719,11 @@ def test_handoffs_open_and_join_in_siec_and_the_written_one_reopens(
 
 
 def test_a_handoff_adds_its_subcatchments_as_the_plan_says(tab: Tab) -> None:
-    tab.open("#siec")
+    tab.open("#network")
     page = tab.page
     got = page.evaluate(ADDITION, [D15, {**D15, "payload": TWO}])
     # Elsewhere one subcatchment goes to Hydrogram zlewni; Sieć opens it itself
-    assert got["targets"] == ["hydrogram", "siec"]
+    assert got["targets"] == ["hydrograph", "network"]
     subject = "Dwie zlewnie"
     producer = f"Hydrolog {D15['producer']['version']}"
     # The network's rainfall equals the hand-off's: the nodes take the network's
@@ -1797,7 +1795,7 @@ def choose(page: Page, node: str) -> None:
 def node_card(page: Page, node: str) -> Locator:
     """Choose ``node``; return the card of its origin in „Dane”."""
     choose(page, node)
-    return page.locator(f'{SIEC} .view-panel.left [data-step="node"] .handoff')
+    return page.locator(f'{NET} .view-panel.left [data-step="node"] .handoff')
 
 
 def place(origin: dict[str, Any]) -> str:
@@ -1818,10 +1816,10 @@ def test_hydrografs_network_opens_with_the_origin_of_each_node_and_hands_it_on(
     valid(handed)
     path = tmp_path / "siec.handoff.json"
     path.write_text(json.dumps(handed, ensure_ascii=False), encoding="utf-8")
-    tab.open("#siec")
+    tab.open("#network")
     page = tab.page
     watch_drawn(page)
-    load_file(page, SIEC, path)
+    load_file(page, NET, path)
 
     # Laid out by the structure from the first picture on, the reaches' missing sections
     # notwithstanding; a key of no node is said and left out
@@ -1831,13 +1829,13 @@ def test_hydrografs_network_opens_with_the_origin_of_each_node_and_hands_it_on(
     assert first_drawn(page) == cells
     assert canvas_cells(page) == cells
     expect(page.locator('[data-canvas="provisional"]')).to_have_count(0)
-    expect(page.locator(f'{SIEC} [data-note="load"] li').nth(1)).to_have_text(
+    expect(page.locator(f'{NET} [data-note="load"] li').nth(1)).to_have_text(
         "Pominięto pochodzenie węzłów, których nie ma w sieci przekazania "
         "(node_provenance): X9."
     )
     # Each node shows its own origin; OUT, which has none, the network's
     received = "Hydrograf 0.5.0.dev0 · 11 lis 2026, 00:06 · nogat-handoff/1"
-    card = page.locator(f'{SIEC} .view-panel.left [data-step="node"] .handoff')
+    card = page.locator(f'{NET} .view-panel.left [data-step="node"] .handoff')
     expect(card.locator("strong")).to_have_text(f"Z Hydrografa: {hydrograf['subject']}")
     expect(card).not_to_have_attribute("data-origin-input", "node")
     titles = {
@@ -1857,7 +1855,7 @@ def test_hydrografs_network_opens_with_the_origin_of_each_node_and_hands_it_on(
         expect(card.locator(".muted")).to_have_text(f"{detail} · {received}")
     # A subcatchment's panel names its watershed's element in step 1; the hand-off
     # names no rainfall or runoff of its own
-    panel = f"{SIEC} .view-panel.detail"
+    panel = f"{NET} .view-panel.detail"
     expect(page.locator(f"{panel} .handoff[data-origin] strong")).to_have_text(
         "Z Hydrografa: przyrzecze odcinka R1"
     )
@@ -1865,11 +1863,11 @@ def test_hydrografs_network_opens_with_the_origin_of_each_node_and_hands_it_on(
 
     # With the network's rainfall only the reaches lack values: „Oblicz sieć” marks
     # them until their sections are given, then the network computes
-    rain = page.locator(f'{SIEC} [data-rain-part="siec-net"]')
+    rain = page.locator(f'{NET} [data-rain-part="net"]')
     rain.get_by_role("radio", name="Hietogram", exact=True).click()
     rain.get_by_role("radio", name="Blokowy", exact=True).click()
-    page.locator("#siec-net-total_mm").fill("30")
-    page.locator("#siec-net-duration_min").fill("60")
+    page.locator("#net-total_mm").fill("30")
+    page.locator("#net-duration_min").fill("60")
     page.get_by_role("button", name="Oblicz sieć").click()
     expect(page.locator(BADGE)).to_have_attribute("data-state", "invalid")
     wrong = page.locator("svg.schem g.node.wrong")
@@ -1890,10 +1888,10 @@ def test_hydrografs_network_opens_with_the_origin_of_each_node_and_hands_it_on(
     choose(page, "Z1")
     page.locator(f"{panel} #sn-cn").fill("70")
     add_file(page, HYDROGRAF)
-    expect(page.locator(f'{SIEC} [data-note="load"] li').nth(1)).to_have_text(
+    expect(page.locator(f'{NET} [data-note="load"] li').nth(1)).to_have_text(
         "Zlewnia Z1 z przekazania ma w sieci id Z9."
     )
-    to = page.locator(f'{SIEC} [data-structure="Z9"] [data-field="to"] select')
+    to = page.locator(f'{NET} [data-structure="Z9"] [data-field="to"] select')
     to.select_option("J2")
     said(page, "Połączono Z9 → J2.")
     compute(page)
@@ -1901,7 +1899,7 @@ def test_hydrografs_network_opens_with_the_origin_of_each_node_and_hands_it_on(
     # The hand-off written from Sieć: the received origins under the current ids, the
     # changed fields named, the added node with its hand-off's provenance, the
     # network's rainfall the person's; it validates and reopens with the same origins
-    name, data = download(page, handoff_button(page, SIEC, "file"))
+    name, data = download(page, handoff_button(page, NET, "file"))
     doc = json.loads(data)
     valid(doc)
     assert doc["provenance"] == {
@@ -1922,14 +1920,14 @@ def test_hydrografs_network_opens_with_the_origin_of_each_node_and_hands_it_on(
     }
     written = tmp_path / name
     written.write_bytes(data)
-    load_file(page, SIEC, written)
+    load_file(page, NET, written)
     expect(page.locator("svg.schem g.node")).to_have_count(len(nodes) + 1)
     card = node_card(page, "R1")
     expect(card.locator("strong")).to_have_text("Z Hydrologa: odcinek")
     expect(card.locator(".muted")).to_contain_text(
         "zmienione: manning_n, bottom_width_m"
     )
-    _, again = download(page, handoff_button(page, SIEC, "file"))
+    _, again = download(page, handoff_button(page, NET, "file"))
     reopened = json.loads(again)
     assert reopened["provenance"] == doc["provenance"]
     assert reopened["node_provenance"] == doc["node_provenance"]
@@ -1938,12 +1936,12 @@ def test_hydrografs_network_opens_with_the_origin_of_each_node_and_hands_it_on(
 def test_a_phone_in_the_dark_shows_the_origin_of_each_node(new_tab: Any) -> None:
     hydrograf = json.loads(HYDROGRAF_NETWORK.read_text(encoding="utf-8"))
     tab = new_tab(width=390, height=844, theme="dark")
-    tab.open("#siec")
+    tab.open("#network")
     page = tab.page
-    left = f"{SIEC} .view-panel.left"
-    panel = f"{SIEC} .view-panel.detail"
+    left = f"{NET} .view-panel.left"
+    panel = f"{NET} .view-panel.detail"
     page.get_by_role("button", name="Dane").click()
-    load_file(page, SIEC, HYDROGRAF_NETWORK)
+    load_file(page, NET, HYDROGRAF_NETWORK)
     expect(page.locator("svg.schem g.node")).to_have_count(
         len(hydrograf["payload"]["nodes"])
     )
@@ -1978,23 +1976,23 @@ def test_a_lowland_reach_without_a_grid_computes_as_a_reservoir_and_says_so(
     nodes = hydrograf["payload"]["nodes"]
     reaches = [node["id"] for node in nodes if node["type"] == "reach"]
     assert "timestep_min" not in hydrograf["payload"]
-    tab.open("#siec")
+    tab.open("#network")
     page = tab.page
-    load_file(page, SIEC, HYDROGRAF_LOWLAND)
+    load_file(page, NET, HYDROGRAF_LOWLAND)
     expect(page.locator("svg.schem g.node")).to_have_count(len(nodes))
 
-    rain = page.locator(f'{SIEC} [data-rain-part="siec-net"]')
+    rain = page.locator(f'{NET} [data-rain-part="net"]')
     rain.get_by_role("radio", name="Hietogram", exact=True).click()
     rain.get_by_role("radio", name="Blokowy", exact=True).click()
-    page.locator("#siec-net-total_mm").fill("60")
-    page.locator("#siec-net-duration_min").fill("120")
+    page.locator("#net-total_mm").fill("60")
+    page.locator("#net-duration_min").fill("120")
     for reach in reaches:
         choose(page, reach)
         form = page.locator(f'[data-node-form="{reach}"]')
         form.locator('[data-key="muskingum-cunge.manning_n"] input').fill("0,05")
         form.locator('[data-key="muskingum-cunge.bottom_width_m"] input').fill("5")
     answer = compute(page)
-    expect(page.locator(f'{SIEC} [data-error="run"]')).to_have_count(0)
+    expect(page.locator(f'{NET} [data-error="run"]')).to_have_count(0)
 
     # The library routes the network the page sent inline: R2, whose diffusion length
     # is long against the 5 min step, is one linear reservoir of L / c
@@ -2018,7 +2016,7 @@ def test_a_lowland_reach_without_a_grid_computes_as_a_reservoir_and_says_so(
     # Wyniki: R2 chosen says why it is a reservoir, its scheme is in its parameters and
     # the notices name it
     choose(page, "R2")
-    note = page.locator(f'{SIEC} [data-reservoirs="R2"]')
+    note = page.locator(f'{NET} [data-reservoirs="R2"]')
     expect(note).to_contain_text(
         "Odcinek R2 trasowano jako zbiornik liniowy o K = "
         f"{polish(parameters['k_min'], 2)} min, bo przy kroku 5 min metoda "
@@ -2027,10 +2025,10 @@ def test_a_lowland_reach_without_a_grid_computes_as_a_reservoir_and_says_so(
         f"{polish(parameters['diffusion_length_m'], 0)} m, prędkość fali "
         f"{polish(parameters['celerity_m_per_s'], 2)} m/s). Wynik jest przybliżony."
     )
-    scheme = page.locator(f'{SIEC} [data-params="R2"] [data-param="scheme"] td')
+    scheme = page.locator(f'{NET} [data-params="R2"] [data-param="scheme"] td')
     expect(scheme.first).to_have_text("zbiorniki liniowe")
     expect(
         page.locator(
-            f"{SIEC} .notes li", has_text="Węzeł R2: Metoda Muskingum-Cunge nie daje"
+            f"{NET} .notes li", has_text="Węzeł R2: Metoda Muskingum-Cunge nie daje"
         )
     ).to_have_count(1)

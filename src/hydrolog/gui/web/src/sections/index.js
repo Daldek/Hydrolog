@@ -4,9 +4,9 @@
 
 /** @type {Array<{id: string, load: () => Promise<{default: Function}>}>} */
 export const SECTIONS = [
-  { id: "hydrogram", load: () => import("./hydrogram/index.js") },
-  { id: "siec", load: () => import("./siec/index.js") },
-  { id: "statystyka", load: () => import("./statystyka/index.js") },
-  { id: "kalkulatory", load: () => import("./kalkulatory/index.js") },
-  { id: "polecenia", load: () => import("./polecenia/index.js") },
+  { id: "hydrograph", load: () => import("./hydrograph/index.js") },
+  { id: "network", load: () => import("./network/index.js") },
+  { id: "statistics", load: () => import("./statistics/index.js") },
+  { id: "calculators", load: () => import("./calculators/index.js") },
+  { id: "commands", load: () => import("./commands/index.js") },
 ];

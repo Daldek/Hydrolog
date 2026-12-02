@@ -12,7 +12,7 @@ import { common } from "../labels/common.js";
  *
  * @param {{text?: string, anchor: string, name: string}} props what to enter (rich text;
  *   none when the place says it already), the id of the example in the guide
- *   ("przyklad-siec") and the name of the hint for tests
+ *   ("example-network") and the name of the hint for tests
  * @returns {object} the hint
  */
 export function EmptyHint({ text, anchor, name }) {

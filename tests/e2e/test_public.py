@@ -17,7 +17,7 @@ from playwright.sync_api import Page, expect
 from tests.e2e.conftest import Served, Tab
 from tests.e2e.test_shell import assert_page_fits, box
 
-SECTIONS = ["hydrogram", "siec", "statystyka", "kalkulatory", "polecenia"]
+SECTIONS = ["hydrograph", "network", "statistics", "calculators", "commands"]
 RAIL_TERMS = "nav.rail a.rail-terms"
 # The statement of the footer that is gone: the regulamin's § 3 alone holds it
 STATEMENT = "Serwis jest niekomercyjny i bezpłatny"
@@ -52,7 +52,7 @@ def test_the_rail_ends_with_the_regulamin_in_a_new_tab(
 ) -> None:
     tab = new_tab(server="public")
     page = tab.page
-    open_app(tab, "#hydrogram")
+    open_app(tab, "#hydrograph")
     rail = page.locator("nav.rail")
     link = page.locator(RAIL_TERMS)
 
@@ -77,7 +77,7 @@ def test_the_rail_ends_with_the_regulamin_in_a_new_tab(
     with page.context.expect_page() as opened:
         link.click()
     check_regulamin(opened.value)
-    expect(page).to_have_url(tab.base + "#polecenia")  # the app stays in its tab
+    expect(page).to_have_url(tab.base + "#commands")  # the app stays in its tab
 
 
 def test_the_welcome_links_the_regulamin_in_a_new_tab(
@@ -121,8 +121,8 @@ def test_a_phones_bottom_bar_leaves_the_regulamin_out(
 ) -> None:
     tab = new_tab(server="public", width=390, height=844)
     page = tab.page
-    open_app(tab, "#statystyka")
-    section = page.locator('section[data-section="statystyka"]')
+    open_app(tab, "#statistics")
+    section = page.locator('section[data-section="statistics"]')
     expect(section.locator(".view-layout")).to_be_visible()
 
     rail = box(page.locator("nav.rail"))
@@ -158,10 +158,10 @@ def test_a_gui_that_is_not_public_links_no_regulamin(
 ) -> None:
     tab = new_tab(welcome=True)
     page = tab.page
-    open_app(tab, "#hydrogram")
+    open_app(tab, "#hydrograph")
 
     expect(page.get_by_role("dialog", name=WELCOME)).to_be_visible()
-    expect(page.locator("section[data-section='hydrogram']")).to_be_attached()
+    expect(page.locator("section[data-section='hydrograph']")).to_be_attached()
     expect(page.get_by_role("link", name=re.compile("^Regulamin"))).to_have_count(0)
     expect(page.locator(".nogat-app-menu-terms")).to_have_count(0)
     assert page.request.get(gui_server.url("regulamin.html")).status == 404
@@ -178,9 +178,9 @@ def test_nogats_shell_draws_its_own_chrome_without_the_regulamin(
 ) -> None:
     tab = new_tab(server="public")
     page = tab.page
-    open_app(tab, "?nogat=1#kalkulatory")
+    open_app(tab, "?nogat=1#calculators")
 
-    expect(page.locator('section[data-section="kalkulatory"]')).to_be_visible()
+    expect(page.locator('section[data-section="calculators"]')).to_be_visible()
     expect(page.get_by_role("link", name=re.compile("^Regulamin"))).to_have_count(0)
 
 

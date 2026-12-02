@@ -14,7 +14,7 @@
 //     vars: [{symbol: "<math>…</math>", text: "czas koncentracji", unit: "min"}],
 //     symbols: {area_km2: "A", slope_m_per_m: "S"},  the symbol of a range's parameter
 //     note: "<p>…</p>",                       HTML, optional: how to read the value
-//     guide: "metoda-tc-kirpich",             optional: the id of its part of the guide
+//     guide: "method-tc-kirpich",             optional: the id of its part of the guide
 //     sources: "Kirpich 1940 (za Mota i Kobiyama 2015); Fang i in. 2005",
 //   }
 // The fragments are trusted repository files (a contract test refuses scripts, inline

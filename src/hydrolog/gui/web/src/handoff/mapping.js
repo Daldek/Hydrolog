@@ -11,18 +11,18 @@
 // changed since), the providers' lines of its run and its result; back, a payload's
 // subcatchment becomes the section's inputs, its source the watershed's origin and the
 // hand-off's record (`handoff`, with its lines) what the results compare with. „Sieć i
-// trasowanie” keeps the same inputs as the values of each such subcatchment (siecValues,
-// siecSubcatchment), so a node of Sieć and Hydrogram's hand-off cannot differ. A rainfall
+// trasowanie” keeps the same inputs as the values of each such subcatchment (networkNodeValues,
+// networkSubcatchment), so a node of Sieć and Hydrogram's hand-off cannot differ. A rainfall
 // of the document and the inputs of step 2 map both ways too
 // (rainfallOf, rainfallInputs; D4), which Hydrogram zlewni and Sieć's network share. Sieć
 // writes its whole network with the outlet's result, adds a hand-off's subcatchments to its
 // open network („Dodaj zlewnię z Hydrografa”, plan 2026-11-10-network-editor, D10) and
-// fills its chosen subcatchment from a hand-off of one watershed (siecFill; plan
+// fills its chosen subcatchment from a hand-off of one watershed (networkFill; plan
 // 2026-11-10-network-wizard, D10). Each node of Sieć that came in a hand-off keeps where its
 // inputs came from (D9): Nogat's `node_provenance` with its precedence over `provenance`
 // (nodeOrigins), shown in the node's panel in Hydrograf's words of its elements
 // (originWords) and written again under the node's current id with the inputs changed since
-// marked (siecNodeProvenance); the record a node keeps of its hand-off holds the hand-off's
+// marked (networkNodeProvenance); the record a node keeps of its hand-off holds the hand-off's
 // lines, which Sieć carries on. Field names are Hydrolog's (channel_length_km; slopes in
 // m/m); mapping Hydrograf's names is Hydrograf's side.
 
@@ -30,7 +30,7 @@ import { linesOf } from "../attribution.js";
 import { inputText, parseNumber, plural } from "../format.js";
 import { t } from "../labels/common.js";
 import { handoffLabels as texts } from "../labels/handoff.js";
-import { hydrogram as hydrogramTexts } from "../labels/hydrogram.js";
+import { hydrograph as hydrographTexts } from "../labels/hydrograph.js";
 import {
   PMAXTP_DURATIONS,
   PMAXTP_METHODS,
@@ -53,9 +53,9 @@ import {
   sentWatershed,
   toOptions,
   usedTexts,
-} from "../sections/hydrogram/state.js";
-import { cellBeside, freeId } from "../sections/siec/editor/edits.js";
-import { MAX_DESCRIPTION_CHARS, nodeValues, withoutPicture } from "../sections/siec/node-model.js";
+} from "../sections/hydrograph/state.js";
+import { cellBeside, freeId } from "../sections/network/editor/edits.js";
+import { MAX_DESCRIPTION_CHARS, nodeValues, withoutPicture } from "../sections/network/node-model.js";
 import { MARKS, PAYLOAD_SCHEMA, buildHandoff, momentText, receivedOf, toolName } from "./handoff.js";
 import { canonical, isObject } from "./validate.js";
 
@@ -104,7 +104,7 @@ const RAIN_TEXTS = Object.freeze(["values", ...DESIGN_OPTIONS, "timestep_min"]);
  * @param {string} [name] the network's name (the subject)
  * @returns {object} the payload
  */
-export function hydrogramPayload(inputs, name) {
+export function hydrographPayload(inputs, name) {
   const options = toOptions(inputs);
   const payload = { schema: PAYLOAD_SCHEMA };
   if (name) payload.name = name;
@@ -200,7 +200,7 @@ function handedOrigin(record, values, notes) {
     label: toolName(tool),
     title: t(texts.origin.title, { producer: toolName(tool, true), subject: (words && words.what) || point || record.subject }),
     detail:
-      [...details, t(texts.origin.detail, { time: momentText(record.created_at), fields: plural(Object.keys(values).length, hydrogramTexts.watershed.fieldForms) })].join(" · ") +
+      [...details, t(texts.origin.detail, { time: momentText(record.created_at), fields: plural(Object.keys(values).length, hydrographTexts.watershed.fieldForms) })].join(" · ") +
       notes.map((text) => ` · ${text}`).join(""),
     mark: MARKS.includes(tool) ? tool : null,
     values,
@@ -413,7 +413,7 @@ function watershedOrigin(inputs) {
  * @param {object} inputs the inputs of the run
  * @returns {object} the provenance
  */
-export function hydrogramProvenance(inputs) {
+export function hydrographProvenance(inputs) {
   const received = isObject(inputs.handoff) ? inputs.handoff : null;
   const provenance = {};
   if (received && received.key === dataKey(inputs) && isObject(received.provenance)) Object.assign(provenance, received.provenance);
@@ -428,7 +428,7 @@ export function hydrogramProvenance(inputs) {
  * @param {object} result the result of hydrograph generate
  * @returns {object} the hand-off's `result`
  */
-export function hydrogramResult(result) {
+export function hydrographResult(result) {
   return {
     command: "hydrograph generate",
     peak_discharge_m3s: result.peak_discharge_m3s,
@@ -446,14 +446,14 @@ export function hydrogramResult(result) {
  *   carries (the run's own unless given), the subject and the moment (now)
  * @returns {object} nogat-handoff/1
  */
-export function hydrogramHandoff({ run, inputs = run.inputs, subject, createdAt }) {
+export function hydrographHandoff({ run, inputs = run.inputs, subject, createdAt }) {
   return buildHandoff({
     subject,
-    provenance: hydrogramProvenance(inputs),
+    provenance: hydrographProvenance(inputs),
     lines: linesOf(run.envelope),
-    payload: hydrogramPayload(run.inputs, subject),
-    result: hydrogramResult(run.envelope.result),
-    page: "#hydrogram",
+    payload: hydrographPayload(run.inputs, subject),
+    result: hydrographResult(run.envelope.result),
+    page: "#hydrograph",
     version: run.envelope.version,
     createdAt,
   });
@@ -505,7 +505,7 @@ function handedInputs(doc, node, networkRainfall = null, origins = null) {
 
 /**
  * The inputs of Hydrogram zlewni from a hand-off of one subcatchment (readHandoff gave
- * the target "hydrogram"): its subcatchment as Hydrogram reads a hand-off's (handedInputs,
+ * the target "hydrograph"): its subcatchment as Hydrogram reads a hand-off's (handedInputs,
  * subcatchmentInputs), named after the payload or the subject when its watershed has no
  * name; every other input as on a first visit. A hand-off without rainfall (the watershed
  * only) leaves the probability, the duration and the model to choose, PMAXTP at the
@@ -516,7 +516,7 @@ function handedInputs(doc, node, networkRainfall = null, origins = null) {
  * @param {object} doc the hand-off
  * @returns {object} the inputs, a patch of the whole state
  */
-export function hydrogramInputs(doc) {
+export function hydrographInputs(doc) {
   const payload = doc.payload;
   const sub = payload.nodes.find((node) => node.type === "subcatchment");
   const watershed = isObject(sub.watershed) ? sub.watershed : {};
@@ -617,12 +617,12 @@ export function rainfallInputs(rainfall, origin = null) {
  * @param {string} rain the rainfall in words (results-panel's rainLabel)
  * @returns {string} the note
  */
-export function hydrogramContents(inputs, rain) {
+export function hydrographContents(inputs, rain) {
   const fields = Object.keys(sentWatershed(inputs));
   const origin = isObject(inputs.origin) ? inputs.origin : null;
   const changed = origin && isObject(origin.values) ? sentFields(inputs).filter((name) => changedFrom(origin, name, (inputs.watershed || {})[name])).length : 0;
-  return t(texts.export.hydrogram, {
-    fields: plural(fields.length, hydrogramTexts.watershed.fieldForms),
+  return t(texts.export.hydrograph, {
+    fields: plural(fields.length, hydrographTexts.watershed.fieldForms),
     changed: changed ? t(texts.export.changed, { count: changed }) : "",
     rain,
   });
@@ -661,7 +661,7 @@ export function networkRainfallKey(network) {
  * The key of a rainfall as it came (D9), with the depth (and the depth-duration curve) the
  * document gives a PMAXTP rainfall whose depth the page fetches again for the point its
  * record names: the same depth keeps the received record, as in Hydrogram zlewni
- * (hydrogramInputs).
+ * (hydrographInputs).
  *
  * @param {object} inputs the inputs of the rainfall as they came
  * @param {object|null} rainfall the `rainfall` it came as
@@ -696,7 +696,7 @@ function networkRainfallKept(state) {
  *   string}|null, network: object}} state Sieć's inputs
  * @returns {object} the provenance
  */
-export function siecProvenance(state) {
+export function networkProvenance(state) {
   const source = state.source;
   const network = state.network || {};
   let provenance = {};
@@ -753,7 +753,7 @@ function ownFields(node) {
  * (Hydrogram's origin of the inputs keeps it) with the fields sent that changed since,
  * else a file or the person (watershedOrigin).
  *
- * @param {object} inputs the subcatchment's inputs (siecInputs)
+ * @param {object} inputs the subcatchment's inputs (networkSubcatchmentInputs)
  * @param {object} entries the node's own received entries
  * @returns {{origin: object, received: boolean, own: boolean}} the origin
  */
@@ -788,7 +788,7 @@ function watershedNow(inputs, entries) {
  * @returns {Object<string, Object<string, {origin: object|undefined, received: boolean,
  *   own: boolean}>>} the origins by node id and input
  */
-export function siecOrigins(state, document = null) {
+export function networkOrigins(state, document = null) {
   const written = new Map((document && Array.isArray(document.nodes) ? document.nodes : []).map((node) => [String(node.id), node]));
   const networkKept = networkRainfallKept(state);
   const found = {};
@@ -805,7 +805,7 @@ export function siecOrigins(state, document = null) {
     for (const input of Object.keys(entries)) items[input] = received(input);
     const values = state.nodes[node.id] || {};
     if (node.type === "subcatchment" && values[VARIANT] === "rain") {
-      const inputs = siecInputs(values);
+      const inputs = networkSubcatchmentInputs(values);
       items.watershed = watershedNow(inputs, entries);
       const runoff = subcatchmentNode(inputs, { id: node.id }).runoff ?? null;
       items.runoff = came && canonical(came.runoff) === canonical(runoff) ? received("runoff") : { origin: runoff ? { source: "user" } : undefined, received: false, own: false };
@@ -827,7 +827,7 @@ export function siecOrigins(state, document = null) {
 
 /**
  * `node_provenance` of Sieć's hand-off (D9; Nogat's plan 2026-11-10-node-provenance-in-handoff,
- * D8): under each node's current id, the origins that `provenance` (siecProvenance) would not
+ * D8): under each node's current id, the origins that `provenance` (networkProvenance) would not
  * give it by Nogat's precedence: the node's own received entries while their inputs are as
  * they came, an input changed since (a watershed or a node's fields with `changed`, a runoff
  * or an own rainfall the person's or PMAXTP's record), and the origins of a node added or
@@ -835,13 +835,13 @@ export function siecOrigins(state, document = null) {
  * would otherwise claim its input. A node without such an origin has none.
  *
  * @param {object} state Sieć's inputs
- * @param {object|null} [document] the network's document (siecOrigins)
+ * @param {object|null} [document] the network's document (networkOrigins)
  * @returns {Object<string, Object<string, object>>} node_provenance; empty when no node
  *   has an entry
  */
-export function siecNodeProvenance(state, document = null) {
-  const provenance = siecProvenance(state);
-  const origins = siecOrigins(state, document);
+export function networkNodeProvenance(state, document = null) {
+  const provenance = networkProvenance(state);
+  const origins = networkOrigins(state, document);
   const found = {};
   for (const node of state.skeleton) {
     const came = isObject(node.origin);
@@ -859,25 +859,25 @@ export function siecNodeProvenance(state, document = null) {
 
 /**
  * The hand-off of Sieć's network (D9), with the outlet's result when the last run is of
- * this very document: its provenance (siecProvenance), the origins of its nodes
- * (siecNodeProvenance) and the providers' lines of its data.
+ * this very document: its provenance (networkProvenance), the origins of its nodes
+ * (networkNodeProvenance) and the providers' lines of its data.
  *
  * @param {{subject: string, state: object, document: object, result?: object|null,
  *   lines?: {attribution: string[], terms_notice: string[]}|null, version: string,
  *   createdAt?: string}} parts the subject, Sieć's inputs, the network's document, the
  *   result of its run (route network), the lines (the run's with its result, else the
- *   section's: siec/state.js siecLines) and Hydrolog's version
+ *   section's: network/state.js networkLines) and Hydrolog's version
  * @returns {object} nogat-handoff/1
  */
-export function siecHandoff({ subject, state, document, result = null, lines = null, version, createdAt }) {
+export function networkHandoff({ subject, state, document, result = null, lines = null, version, createdAt }) {
   return buildHandoff({
     subject,
-    provenance: siecProvenance(state),
-    nodeProvenance: siecNodeProvenance(state, document),
+    provenance: networkProvenance(state),
+    nodeProvenance: networkNodeProvenance(state, document),
     lines,
     payload: document,
     result: result ? outletResult(result) : null,
-    page: "#siec",
+    page: "#network",
     version,
     createdAt,
   });
@@ -907,7 +907,7 @@ function fromRainfall(node) {
  *   subcatchmentInputs
  * @returns {object} the node's values
  */
-export function siecValues(node, options = {}) {
+export function networkNodeValues(node, options = {}) {
   return fromRainfall(node) ? { [VARIANT]: "rain", ...subcatchmentInputs(node, options) } : nodeValues(node);
 }
 
@@ -919,7 +919,7 @@ export function siecValues(node, options = {}) {
  * @param {object} values the subcatchment's values
  * @returns {object} the inputs
  */
-export function siecInputs(values) {
+export function networkSubcatchmentInputs(values) {
   return normalize({ rain_source: "network", ...values });
 }
 
@@ -934,8 +934,8 @@ export function siecInputs(values) {
  * @param {object} place the node's id, inflows, description and position (subcatchmentNode)
  * @returns {object} the node of hydrolog-network/1
  */
-export function siecSubcatchment(values, network, place) {
-  const inputs = siecInputs(values);
+export function networkSubcatchment(values, network, place) {
+  const inputs = networkSubcatchmentInputs(values);
   return subcatchmentNode(isEmpty(inputs.timestep_min) ? { ...inputs, timestep_min: network.timestep_min ?? "" } : inputs, place);
 }
 
@@ -961,29 +961,29 @@ export function networkInputs(doc, provenance = null) {
 
 /**
  * A network as Sieć writes it once it has opened it: each subcatchment made from rainfall
- * through its inputs (siecValues, siecSubcatchment), the other nodes as they come.
+ * through its inputs (networkNodeValues, networkSubcatchment), the other nodes as they come.
  *
  * @param {object} payload hydrolog-network/1
  * @returns {object} the network
  */
-function siecPayload(payload) {
+function networkPayload(payload) {
   const network = networkInputs(payload);
-  return { ...payload, nodes: payload.nodes.map((node) => (fromRainfall(node) ? siecSubcatchment(siecValues(node), network, node) : node)) };
+  return { ...payload, nodes: payload.nodes.map((node) => (fromRainfall(node) ? networkSubcatchment(networkNodeValues(node), network, node) : node)) };
 }
 
 /**
  * What Sieć keeps of a hand-off it opens: the record, its document as Sieć writes it (each
  * subcatchment through Hydrogram's inputs, D3) as one text, to tell whether the network
  * was changed since (the text leaves out the nodes' positions and descriptions, which
- * change no computation: siec/node-model.js withoutPicture), and the nodes' own origins
+ * change no computation: network/node-model.js withoutPicture), and the nodes' own origins
  * (`node_provenance` of the nodes it has, plan 2026-11-10-network-wizard, D9).
  *
  * @param {object} doc the hand-off
  * @param {object} payload its network as Sieć opens it
  * @returns {object} the record
  */
-export function siecReceived(doc, payload) {
-  const received = { ...receivedOf(doc), key: canonical(withoutPicture(siecPayload(payload))) };
+export function networkReceived(doc, payload) {
+  const received = { ...receivedOf(doc), key: canonical(withoutPicture(networkPayload(payload))) };
   const own = ownOrigins(doc);
   if (Object.keys(own).length) received.node_provenance = own;
   return received;
@@ -1104,7 +1104,7 @@ export function originWords(entry) {
   } else if (entry.source === "pmaxtp" && typeof entry.probability_percent === "number" && typeof entry.duration_min === "number") {
     found.what = t(words.pmaxtp, { p: inputText(entry.probability_percent), duration: hoursText(entry.duration_min) });
   } else if (typeof entry.tc_method === "string") {
-    found.what = t(words.tc, { method: named(hydrogramTexts.tc.names, entry.tc_method) });
+    found.what = t(words.tc, { method: named(hydrographTexts.tc.names, entry.tc_method) });
   } else if (entry.source === "user") {
     found.what = words.user;
   } else if (entry.source === "file" && typeof entry.file === "string") {
@@ -1159,7 +1159,7 @@ export function originCard(record, entry) {
  * record shows, the network's origin.
  *
  * @param {{type: string, origin?: object}} node the node of the structure
- * @param {Object<string, {origin: object|undefined}>} items its origins (siecOrigins)
+ * @param {Object<string, {origin: object|undefined}>} items its origins (networkOrigins)
  * @returns {{label: string, title: string, detail: string, mark: string|null}|null} the card
  */
 export function nodeOriginCard(node, items) {
@@ -1176,7 +1176,7 @@ export function nodeOriginCard(node, items) {
  *
  * @param {{origin?: object}} node the node of the structure
  * @param {Object<string, {origin: object|undefined, received: boolean}>} items its origins
- *   (siecOrigins)
+ *   (networkOrigins)
  * @returns {{rainfall: object|null, runoff: object|null}} the cards
  */
 export function panelOrigins(node, items) {
@@ -1228,7 +1228,7 @@ function addedOrigin(doc) {
  */
 function cameOf(node, values, rainfall) {
   if (values[VARIANT] !== "rain") return { node: ownFields(node) };
-  const inputs = siecInputs(values);
+  const inputs = networkSubcatchmentInputs(values);
   return { runoff: subcatchmentNode(inputs, { id: String(node.id) }).runoff ?? null, rainfall: cameRainfallKey(inputs, rainfall) };
 }
 
@@ -1243,7 +1243,7 @@ function cameOf(node, values, rainfall) {
  * @param {object} came the node as it came
  * @returns {object} the origin
  */
-function siecOrigin(doc, entries, came) {
+function networkOrigin(doc, entries, came) {
   const origin = addedOrigin(doc);
   if (isObject(entries) && Object.keys(entries).length) origin.entries = { ...entries };
   origin.came = came;
@@ -1251,18 +1251,18 @@ function siecOrigin(doc, entries, came) {
 }
 
 /**
- * The nodes of a network as Sieć opens it (D3, D9): the values of each node (siecValues; a
+ * The nodes of a network as Sieć opens it (D3, D9): the values of each node (networkNodeValues; a
  * subcatchment made from rainfall read with its own origins by Nogat's precedence, so that
  * its watershed names where it came from; its own rainfall is read as the document gives
  * it, without a fetch, and its origin stays among the node's) and, for a network that came
- * in a hand-off, the origin of each node (siecOrigin), kept beside its structure.
+ * in a hand-off, the origin of each node (networkOrigin), kept beside its structure.
  *
  * @param {object} payload hydrolog-network/1
- * @param {object|null} [received] the hand-off's record as Sieć keeps it (siecReceived)
+ * @param {object|null} [received] the hand-off's record as Sieć keeps it (networkReceived)
  * @returns {{values: Object<string, object>, origins: Object<string, object>}} the values
  *   and the origins by node id
  */
-export function siecNodes(payload, received = null) {
+export function networkNodes(payload, received = null) {
   const doc = isObject(received) ? { ...received, payload } : null;
   const origins = doc ? nodeOrigins(doc) : {};
   const own = doc ? ownOrigins(doc) : {};
@@ -1271,8 +1271,8 @@ export function siecNodes(payload, received = null) {
   for (const node of payload.nodes) {
     const id = String(node.id);
     const { rainfall: _rainfall, ...read } = origins[id] || {};
-    values[id] = siecValues(node, doc ? { origin: { ...addedOrigin(doc), provenance: read } } : {});
-    if (doc) kept[id] = siecOrigin(doc, own[id], cameOf(node, values[id], isObject(node.rainfall) ? node.rainfall : null));
+    values[id] = networkNodeValues(node, doc ? { origin: { ...addedOrigin(doc), provenance: read } } : {});
+    if (doc) kept[id] = networkOrigin(doc, own[id], cameOf(node, values[id], isObject(node.rainfall) ? node.rainfall : null));
   }
   return { values, origins: kept };
 }
@@ -1310,7 +1310,7 @@ function handedStep(network, payload, empty) {
  * keeps its values (a subcatchment made from rainfall as Hydrogram zlewni reads a
  * hand-off's, handedInputs, with its own origins by Nogat's precedence) and, as `origin`
  * beside its structure, the hand-off's record with those origins under its id in the
- * network (siecOrigin; plan 2026-11-10-network-wizard, D9; keys of node_provenance that
+ * network (networkOrigin; plan 2026-11-10-network-wizard, D9; keys of node_provenance that
  * name no node are said). The hand-off's outlet and its other nodes stay out. The network
  * keeps its time step (one without a step and without nodes takes the hand-off's). A
  * rainfall of the hand-off (a subcatchment's own, else the top one) becomes the node's own
@@ -1326,7 +1326,7 @@ function handedStep(network, payload, empty) {
  *   when nothing was added), the ids added and what the addition did, in Polish: the
  *   first line says what was added, or why nothing was
  */
-export function siecAddition(inputs, doc) {
+export function networkAddition(inputs, doc) {
   const words = texts.add;
   const payload = doc.payload;
   const nodes = (Array.isArray(payload.nodes) ? payload.nodes : []).filter(isObject);
@@ -1353,7 +1353,7 @@ export function siecAddition(inputs, doc) {
     const made = { id, type: "subcatchment", from: null, position: { x: cell[0], y: cell[1] } };
     const text = typeof node.description === "string" && node.description.trim() ? node.description : description;
     if (text) made.description = text;
-    made.origin = siecOrigin(doc, origins[own], cameOf(node, nodeVals, isObject(node.rainfall) ? node.rainfall : top));
+    made.origin = networkOrigin(doc, origins[own], cameOf(node, nodeVals, isObject(node.rainfall) ? node.rainfall : top));
     skeleton = [...skeleton, made];
     values[id] = nodeVals;
     added.push(id);
@@ -1375,11 +1375,11 @@ export function siecAddition(inputs, doc) {
 /**
  * „Wczytaj z Hydrografa” in a subcatchment's panel of Sieć (plan
  * 2026-11-10-network-wizard, D10): Sieć's inputs with the subcatchment `id` filled from a
- * hand-off of one watershed (readHandoff gave the target "hydrogram"): its watershed,
+ * hand-off of one watershed (readHandoff gave the target "hydrograph"): its watershed,
  * runoff and rainfall as Hydrogram zlewni reads them (handedInputs), the rainfall „Jak w
  * sieci” when it equals the network's, else the node's own. The node keeps its id, links,
  * position and description, and the hand-off's record with its origins becomes its origin
- * beside its structure (siecOrigin, D9). The network keeps its time step, and a different
+ * beside its structure (networkOrigin, D9). The network keeps its time step, and a different
  * one is said.
  *
  * @param {{network: object, skeleton: object[], nodes: Object<string, object>}} inputs
@@ -1389,13 +1389,13 @@ export function siecAddition(inputs, doc) {
  * @returns {{inputs: object, lines: string[]}} the new inputs and what the fill did, in
  *   Polish: the first line says what was read
  */
-export function siecFill(inputs, id, doc) {
+export function networkFill(inputs, id, doc) {
   const payload = doc.payload;
   const sub = payload.nodes.find((node) => isObject(node) && node.type === "subcatchment");
   const origins = nodeOrigins(doc)[String(sub.id)];
   const values = { [VARIANT]: "rain", ...handedInputs(doc, sub, rainfallOf(inputs.network), origins) };
   const top = isObject(payload.rainfall) ? payload.rainfall : null;
-  const origin = siecOrigin(doc, origins, cameOf(sub, values, isObject(sub.rainfall) ? sub.rainfall : top));
+  const origin = networkOrigin(doc, origins, cameOf(sub, values, isObject(sub.rainfall) ? sub.rainfall : top));
   const skeleton = inputs.skeleton.map((node) => (node.id === id ? { ...node, origin } : node));
   const producer = `${toolName(doc.producer.tool)} ${doc.producer.version}`;
   const lines = [t(texts.fill.filled, { id, subject: doc.subject, producer }), ...handedStep(inputs.network, payload, false).notes];
