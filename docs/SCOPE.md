@@ -78,7 +78,7 @@ Hydrolog is analogous to **Kartograf** (spatial data download) and **Obserwator*
 - Beta distribution (configurable α, β; default α=2, β=5)
 - Block distribution (constant intensity)
 - Triangular distribution
-- Euler type II design storm of ATV-DVWK-A 118 (`EulerIIHietogram`), built from the depth-duration curve of one probability (PMAXTP, KOSTRA-DWD or a local formula): the increments of the curve, the peak interval from 0.3 of the duration; until 0.8.1 a fixed `r^-0.7` approximation that took only the total ([ADR-0042](decisions/0042-the-euler-type-ii-storm-from-a-depth-duration-curve.md))
+- Euler type II design storm of ATV-DVWK-A 118 (`EulerIIHyetograph`), built from the depth-duration curve of one probability (PMAXTP, KOSTRA-DWD or a local formula): the increments of the curve, the peak interval from 0.3 of the duration; until 0.8.1 a fixed `r^-0.7` approximation that took only the total ([ADR-0042](decisions/0042-the-euler-type-ii-storm-from-a-depth-duration-curve.md))
 
 **Interpolation (v0.3.0):**
 - IDW (Inverse Distance Weighting)
@@ -89,7 +89,7 @@ Hydrolog is analogous to **Kartograf** (spatial data download) and **Obserwator*
 
 **PMAXTP design depth (ADR-0018):** ✅
 - `precip pmaxtp` fetches the PMAXTP depth (IMGW-PIB's atlas of maximum precipitation) of a point in Poland, for one of its 16 durations (5 min to 72 h) and 27 probabilities (0.01 % to 99.9 %), by POT or AMP, from IMGW-PIB through Obserwator (extra `pmaxtp`), with the depths of all 16 durations at the probability (`depth_duration_mm`); the only command that uses the network
-- The depth is the `total_mm` of `precip hietogram` and `hydrograph generate`, and the depths are the curve of their Euler II storm (`depth_duration_mm`, ADR-0042); those commands do not fetch them, and a depth or a curve from elsewhere is still given as `total_mm` or `depth_duration_mm`
+- The depth is the `total_mm` of `precip hyetograph` and `hydrograph generate`, and the depths are the curve of their Euler II storm (`depth_duration_mm`, ADR-0042); those commands do not fetch them, and a depth or a curve from elsewhere is still given as `total_mm` or `depth_duration_mm`
 
 ---
 
@@ -255,8 +255,8 @@ Other groups: `precip`, `hydrograph`, `route`, `morphometry`, `network`, `stats`
 The module requires the extra `viz`: `pip install "hydrolog[viz] @ git+https://github.com/Daldek/Hydrolog.git@v0.9.0"`
 
 **Hyetographs:**
-- `plot_hietogram()` - rainfall intensity plot with an optional cumulative line
-- `plot_hietogram_comparison()` - comparison of total and effective precipitation
+- `plot_hyetograph()` - rainfall intensity plot with an optional cumulative line
+- `plot_hyetograph_comparison()` - comparison of total and effective precipitation
 
 **Hydrographs:**
 - `plot_hydrograph()` - runoff hydrograph Q(t) with a peak annotation
@@ -482,7 +482,7 @@ hydrolog/
 │   └── watershed_params.py # WatershedParameters (GIS integration)
 ├── precipitation/           # Precipitation
 │   ├── __init__.py
-│   ├── hietogram.py        # Temporal distributions
+│   ├── hyetograph.py        # Temporal distributions
 │   └── interpolation.py    # IDW, Thiessen, isohyet, arithmetic mean
 ├── network/                 # River network
 │   ├── __init__.py
@@ -539,7 +539,7 @@ hydrolog/
 │       ├── __init__.py
 │       ├── watershed.py     # Catchment parameters
 │       ├── concentration.py # Time of concentration
-│       ├── hietogram.py     # Hietogram
+│       ├── hyetograph.py     # Hyetograph
 │       ├── scs_cn.py        # SCS-CN effective precipitation
 │       ├── unit_hydrograph.py # Unit hydrograph
 │       ├── convolution.py   # Discrete convolution
@@ -562,7 +562,7 @@ hydrolog/
 └── visualization/           # Plots (v0.5.0, requires matplotlib)
     ├── __init__.py
     ├── styles.py            # Styles, colors, PL labels
-    ├── hietogram.py         # Hyetograph plots
+    ├── hyetograph.py         # Hyetograph plots
     ├── hydrograph.py        # Hydrograph plots
     ├── combined.py          # Rainfall-runoff plots
     ├── unit_hydrograph.py   # UH comparison
@@ -598,15 +598,15 @@ Hydrolog does not depend on Kartograf, and on Obserwator only through the extras
 ```python
 # Usage example
 from hydrolog.runoff import HydrographGenerator
-from hydrolog.precipitation import BetaHietogram
+from hydrolog.precipitation import BetaHyetograph
 from hydrolog.time import ConcentrationTime
 
 # Time of concentration
 tc = ConcentrationTime.kirpich(length_km=8.2, slope_m_per_m=0.023)
 
 # Hyetograph
-hietogram = BetaHietogram(alpha=2.0, beta=5.0)
-precip = hietogram.generate(
+hyetograph = BetaHyetograph(alpha=2.0, beta=5.0)
+precip = hyetograph.generate(
     total_mm=38.5,
     duration_min=60,
     timestep_min=5
@@ -630,7 +630,7 @@ print(f"Time to peak: {result.time_to_peak_min} min")
 
 | Version | Scope | Modules | Status |
 |--------|--------|--------|--------|
-| **v0.1.0** | SCS-CN hydrograph | `runoff`, `precipitation.hietogram`, `time` | ✅ Released |
+| **v0.1.0** | SCS-CN hydrograph | `runoff`, `precipitation.hyetograph`, `time` | ✅ Released |
 | **v0.2.0** | Morphometric parameters | `morphometry` | ✅ Released |
 | **v0.3.0** | Interpolation + network | `precipitation.interpolation`, `network` | ✅ Released |
 | **v0.4.0** | CLI + Clark + Snyder + CN Lookup | `cli`, `runoff.clark_iuh`, `runoff.snyder_uh`, `runoff.cn_lookup` | ✅ Released |

@@ -93,7 +93,7 @@ hydrolog tc kirpich --length-km 8.2 --slope-m-per-m 0.023 --json
 `result` is the document of the command (its own `schema`; units are in the field names), `notices` holds non-fatal warnings (here: a flow path of 8.2 km and a slope of 2.3 %, outside the 350–4000 ft, 0.107–1.22 km, and 2.5–10 % of the data Kirpich's formula comes from, Mota and Kobiyama 2015, p. 58; `hydrolog tc kirpich --schema` lists the typical ranges a command checks, with their sources) and `inputs` the options after normalization. A second call computes the design hydrograph of a 45.3 km2 watershed (CN 72, time of concentration 86 min, 38.5 mm of Beta-distributed rain in 60 min):
 
 ```bash
-hydrolog hydrograph generate --area-km2 45.3 --cn 72 --tc-min 86 --hietogram-type beta --total-mm 38.5 --duration-min 60 --json
+hydrolog hydrograph generate --area-km2 45.3 --cn 72 --tc-min 86 --hyetograph-type beta --total-mm 38.5 --duration-min 60 --json
 ```
 
 ```json output
@@ -178,7 +178,7 @@ hydrolog gui serve --no-browser --port 8071
 | | Area-weighted curve number of a watershed | `cn weighted` | `hydrolog_cn_weighted` | `cn_weighted` |
 | Effective rainfall | Effective precipitation by SCS-CN | `scs effective` | `hydrolog_scs_effective` | `scs_effective` |
 | Precipitation | Areal precipitation (arithmetic, Thiessen, IDW, isohyets) | `precip areal` | `hydrolog_precip_areal` | `precip_areal` |
-| | Design hyetograph (block, triangular, Beta, Euler II) | `precip hietogram` | `hydrolog_precip_hietogram` | `precip_hietogram` |
+| | Design hyetograph (block, triangular, Beta, Euler II) | `precip hyetograph` | `hydrolog_precip_hyetograph` | `precip_hyetograph` |
 | | PMAXTP design rainfall depth of IMGW-PIB at a point, fetched through Obserwator | `precip pmaxtp` | `hydrolog_precip_pmaxtp` | `precip_pmaxtp` |
 | Unit hydrographs | Clark unit hydrograph | `uh clark` | `hydrolog_uh_clark` | `uh_clark` |
 | | Nash cascade unit hydrograph (n and K, Lutz, urban regression) | `uh nash` | `hydrolog_uh_nash` | `uh_nash` |

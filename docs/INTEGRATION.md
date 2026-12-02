@@ -192,7 +192,7 @@ morph_json = data["watershed"]["morphometry"]
 # === In any application using Hydrolog ===
 from hydrolog.morphometry import WatershedParameters
 from hydrolog.runoff import HydrographGenerator
-from hydrolog.precipitation import BetaHietogram
+from hydrolog.precipitation import BetaHyetograph
 
 # 3. Import the parameters into Hydrolog
 params = WatershedParameters.from_dict(morph_json)
@@ -207,9 +207,9 @@ generator = HydrographGenerator(
     cn=params.cn,
     tc_min=tc,
 )
-hietogram_gen = BetaHietogram()
-hietogram = hietogram_gen.generate(total_mm=50, duration_min=60, timestep_min=5)
-result = generator.generate(hietogram)
+hyetograph_gen = BetaHyetograph()
+hyetograph = hyetograph_gen.generate(total_mm=50, duration_min=60, timestep_min=5)
+result = generator.generate(hyetograph)
 
 print(f"Qmax: {result.peak_discharge_m3s:.2f} m³/s")
 ```
@@ -229,7 +229,7 @@ Since v0.8.0 Hydrolog has a single command catalog (`hydrolog.catalog`, 63 comma
 - A `rating_file` named by the document lies beside `network_file`; an inline network (MCP) cannot name files. The document must carry `"schema": "hydrolog-network/1"`, and an `id` must not be a Windows device name (`con`, `nul`, `aux`, `prn`, `com1` to `com9`, `lpt1` to `lpt9`), because it names the file `hydrolog_node-hydrograph_<id>.csv`.
 - **Positions and descriptions** ([ADR-0023](decisions/0023-positions-and-descriptions-in-the-network.md)): every node may have `description` (plain text for people, 1 to 500 characters, not blank, no control character but the line feed, never read as HTML or Markdown) and `position` (`{"x": ..., "y": ...}`, whole numbers from −1000 to 1000, the cell of the node in the grid of the schematic: `x` grows downstream, `y` sideways), and the document a `description` at its top. Both are optional, change no computation and keep the version `/1`; the canonical form writes them after the fields of the node's kind, `description` then `position`, and a document without them is written as before. The reader stays strict, so a Hydrolog from before these fields refuses a document that has them (`unknown_field`); every older document reads as before. Hydrograf's `/1` documents without them are unaffected; Retman recognises the file by its exact `schema`, which does not change. `hydrolog.testing.placed(node, description=..., position=(x, y))` and `network_document(..., description=...)` build them.
 - **Nash's n and K from the watershed** ([ADR-0024](decisions/0024-nash-by-lutz-from-the-watershed.md), [ADR-0053](decisions/0053-lutz-jg-is-the-equal-area-slope.md)): the `curve-number` runoff of a subcatchment may say `"uh_model": "nash", "nash_estimation": "lutz"` instead of `nash_n` and `nash_k_min`; Hydrolog then estimates them by Lutz from the node's `watershed`: `flow_path_length_km` (Lutz's L, the main stream from the divide: Hydrograf's `hydraulic_length_km`, not the channel), `flow_path_equal_area_slope_m_per_m` (Lutz's Jg: the equal-area slope of that path's longitudinal profile, S = 2A/L² with A the profile's area above the outlet elevation, by trapezoids from the outlet upstream; `hydrolog.morphometry.equal_area_slope(distance_m, elevation_m)` computes it; not `flow_path_slope_m_per_m`, the slope between the path's ends, which Kirpich takes), `Lc_km`, `manning_n`, and `urban_pct` and `forest_pct` (0 when missing). A node without one of the four first fields is `missing_field` with `details.method` `lutz` and its `node_id`, also when it has only the end-point slope. The field is optional and keeps `/1`, but a Hydrolog from before it refuses it (`unknown_field`): a producer may write it only for a consumer that pins a Hydrolog that has it. `hydrograph generate --nash-estimation lutz` gives the node's hydrograph for the same watershed and rainfall.
-- **Tests of a consumer:** `hydrolog.testing` builds the network documents (also of subcatchments that make their hydrograph: `watershed`, `curve_number_runoff`, `design_storm`, `rainfall_series`), the tables of `--output-dir`, a complete case (`build_network_fixture`), a network of three subcatchments (`example_network_document`, `example_network`) and the envelope of `precip hietogram` offline, with the real code ([ADR-0011](decisions/0011-public-testing-module.md), [ADR-0012](decisions/0012-network-objects-rainfall-and-runoff.md)); test against it at the Hydrolog version you pin, not against hand-written copies of the formats (DEV-10.6).
+- **Tests of a consumer:** `hydrolog.testing` builds the network documents (also of subcatchments that make their hydrograph: `watershed`, `curve_number_runoff`, `design_storm`, `rainfall_series`), the tables of `--output-dir`, a complete case (`build_network_fixture`), a network of three subcatchments (`example_network_document`, `example_network`) and the envelope of `precip hyetograph` offline, with the real code ([ADR-0011](decisions/0011-public-testing-module.md), [ADR-0012](decisions/0012-network-objects-rainfall-and-runoff.md)); test against it at the Hydrolog version you pin, not against hand-written copies of the formats (DEV-10.6).
 - Hydrograf hands a delineated network to Hydrolog's GUI (`nogat-handoff/1`, below); a reader of the tables in Hydraulik is a `request` issue in its repository (DEV-17.5).
 
 ### Flood routing from Python: the control points of Hydrograf
@@ -247,14 +247,14 @@ When Hydrograf calls Hydrolog as a library there is no file: it builds the netwo
 | the discharge at a pick | `route().hydrographs[id]` |
 
 - **Residual areas are Hydrograf's job.** A pick closes its contributing area minus the areas of the picks above it: when a pick is added, Hydrograf gives the pick below it the smaller area (`update_subcatchment`); when one is removed, it gives the area back. Hydrolog does not know areas and checks none, and it makes up no channel: Hydrograf chooses the `Reach` of every stream (the options of `route <method>`: `lag_min`; `k_min` and `x`; a section or a celerity from the length and the slope of the stream segment) and, at a confluence, both parts of the channel that is split. Hydrolog checks the topology (one outlet, no bifurcation, no cycle), the ids and the time axis.
-- **The rainfall belongs to each subcatchment.** Hydrograf makes one `Subcatchment(id, watershed=WatershedParameters.from_dict(...), runoff=CurveNumberRunoff(...), rainfall=<source>)` per pick, with the watershed that its morphometry produces. Two picks of one network can have rain from different sources: a design storm (`DesignStorm`: a depth, a duration and a hietogram shape), a record (`RainfallSeries`) or, later, any class that implements `RainfallSource` (areal rainfall from Obserwator, radar, PMAXTP) and is registered in `RAINFALL_KINDS` to be named in a document. An Euler II storm is made from the depth-duration curve of one probability, `EulerIIHietogram(depth_duration_mm)` (the PMAXTP depths of the pick's point at p: the `depth_duration_mm` of `precip pmaxtp`), and its depth is the curve's depth at the duration (`depth_mm(duration_min)`): since [ADR-0042](decisions/0042-the-euler-type-ii-storm-from-a-depth-duration-curve.md) the class needs the curve, and another total is refused (`total_mismatch`). `ControlPointNetwork(..., rainfall=)` is only a default for the subcatchments that have none. The network has one time step (`timestep_min=`, else that of the records, else 5 min); a record of another step is refused (`timestep_mismatch`), nothing is resampled.
+- **The rainfall belongs to each subcatchment.** Hydrograf makes one `Subcatchment(id, watershed=WatershedParameters.from_dict(...), runoff=CurveNumberRunoff(...), rainfall=<source>)` per pick, with the watershed that its morphometry produces. Two picks of one network can have rain from different sources: a design storm (`DesignStorm`: a depth, a duration and a hyetograph shape), a record (`RainfallSeries`) or, later, any class that implements `RainfallSource` (areal rainfall from Obserwator, radar, PMAXTP) and is registered in `RAINFALL_KINDS` to be named in a document. An Euler II storm is made from the depth-duration curve of one probability, `EulerIIHyetograph(depth_duration_mm)` (the PMAXTP depths of the pick's point at p: the `depth_duration_mm` of `precip pmaxtp`), and its depth is the curve's depth at the duration (`depth_mm(duration_min)`): since [ADR-0042](decisions/0042-the-euler-type-ii-storm-from-a-depth-duration-curve.md) the class needs the curve, and another total is refused (`total_mismatch`). `ControlPointNetwork(..., rainfall=)` is only a default for the subcatchments that have none. The network has one time step (`timestep_min=`, else that of the records, else 5 min); a record of another step is refused (`timestep_mismatch`), nothing is resampled.
 - **An edit that is refused changes nothing.** It raises `InvalidParameterError` with `details.reason` (`unknown_point`, `duplicate_node`, `no_inflow`, `not_upstream`, `outlet_removal`, `timestep_mismatch`, `missing_field`...) and the id in `details`: Hydrograf shows the message and keeps its own state.
 - **Ids.** The ids of the picks, the confluences, the subcatchments and the channels are node ids: letters, digits, `_`, `.` and `-`, at most 64 characters, unique without regard to case. A bare `Reach` is wrapped in a channel named `<id>_channel` after the pick it leaves.
 - **What comes back.** `hydrographs[id]` of the result is the discharge at the pick (`times_min`, `discharge_m3s`, peak, time to peak, volume); `nodes[id]` has for every pick, confluence, subcatchment and channel the peak, the time to peak, the volume, the `parameters` that the calculation used (`name`, `value`, `unit`, `source`: `given`, `computed` or `default`) and the `notices`; `rainfall[subcatchment_id]` the rain that was used; `runs[channel_id]` the run of a channel. `kind(id)`, `downstream(id)`, `upstream(id)`, `channels(id)` and `subcatchment(id)` give the structure for a schematic of the network. The state of the picks is Hydrograf's; `points.network().to_document()` is the `hydrolog-network/1` document of the state if a file is wanted (`route network` and `RoutingNetwork.from_document` read it).
 
 ```python
 from hydrolog.morphometry import WatershedParameters
-from hydrolog.precipitation import EulerIIHietogram
+from hydrolog.precipitation import EulerIIHyetograph
 from hydrolog.routing import (
     ControlPoint, ControlPointNetwork, CurveNumberRunoff, DesignStorm,
     MuskingumReach, OutletPoint, RainfallSeries, Subcatchment,
@@ -273,7 +273,7 @@ def residual(point_id, watershed, rain):
 
 # Euler II from the PMAXTP depths of one probability at the pick (depth_duration_mm of `precip pmaxtp`;
 # here Warsaw, POT, p = 1 %): its depth is the curve's depth at the duration
-euler = EulerIIHietogram({5: 21.82, 10: 25.68, 15: 28.22, 30: 33.23, 45: 36.58, 60: 39.16})
+euler = EulerIIHyetograph({5: 21.82, 10: 25.68, 15: 28.22, 30: 33.23, 45: 36.58, 60: 39.16})
 design = DesignStorm(euler.depth_mm(60.0), 60.0, euler)
 record = RainfallSeries([0.0, 2.0, 5.0, 10.0, 12.0, 6.0, 3.0], timestep_min=5.0)
 whole = {"area_km2": 30.0, "perimeter_km": 25.0, "length_km": 8.0,
@@ -331,7 +331,7 @@ result = run_command(
     {
         "watershed_file": "/data/watersheds/stream_x.json",
         "tc_method": "kirpich",
-        "hietogram_type": "beta",
+        "hyetograph_type": "beta",
         "total_mm": 50,
         "duration_min": 60,
     },
@@ -455,14 +455,14 @@ The one thing Hydrolog fetches is the PMAXTP depth of IMGW-PIB ([ADR-0018](decis
 hydrolog precip pmaxtp --latitude 51.01544 --longitude 15.88984 --duration-min 720 \
     --probability-percent 1 --method POT --json
 hydrolog hydrograph generate --watershed-file kamiennik.json --tc-method kirpich \
-    --hietogram-type beta --total-mm 101.82 --duration-min 720 --timestep-min 10
+    --hyetograph-type beta --total-mm 101.82 --duration-min 720 --timestep-min 10
 # the output of precip pmaxtp saved as pmaxtp.json: its depth_duration_mm is the curve of an Euler II storm
 hydrolog hydrograph generate --watershed-file kamiennik.json --tc-method kirpich \
-    --hietogram-type euler_ii --depth-duration-file pmaxtp.json --duration-min 120 --timestep-min 5
+    --hyetograph-type euler_ii --depth-duration-file pmaxtp.json --duration-min 120 --timestep-min 5
 ```
 
 - A duration (5 min to 72 h, 16 values) or a probability (0.01 % to 99.9 %, 27 values) that the atlas lacks is a `validation_error` before anything is sent; a point outside Poland's box (latitude 49-55, longitude 14-24.5) too. A point inside the box but outside the atlas is `validation_error` on `latitude` with `details.reason` `outside_pmaxtp`; IMGW-PIB unreachable or too slow is `source_unavailable` (exit 5); an unreadable answer is `data_error`; without the extra, `missing_dependency`.
-- The envelope's `attribution` (PMAXTP's PS, PP and monograph M) and `terms_notice` (RK, „Regulamin danych PMAXTP: https://klimat.imgw.pl/opady-maksymalne”) are the lines the terms of PMAXTP require on every product of the depth ([ADR-0028](decisions/0028-the-providers-lines-in-every-product.md), [ADR-0036](decisions/0036-link-the-providers-terms-instead-of-restating-them.md), Nogat DEV §20); `result.attribution` is the source line and the notice `pmaxtp_attribution` points to them. Pass them on with the depth or the curve as `--attribution '[...]'` of `precip hietogram`, `hydrograph generate`, `report generate` or `route network`, whose results and files then carry them; the output of `precip pmaxtp --json` given as `--depth-duration-file` carries them itself, and an Obserwator export's attribution columns and a hand-off's `attribution` and `terms_notice` travel the same way. A line Hydrolog does not know (e.g. G, SG or Z of another tool's input) is carried verbatim after the known ones. Lines written before Nogat ECO-065 are read as what they stood for: H names its provider, an old „Regulamin: <address>” of a known terms becomes its current line, and N and any other „Regulamin: …” line are dropped.
+- The envelope's `attribution` (PMAXTP's PS, PP and monograph M) and `terms_notice` (RK, „Regulamin danych PMAXTP: https://klimat.imgw.pl/opady-maksymalne”) are the lines the terms of PMAXTP require on every product of the depth ([ADR-0028](decisions/0028-the-providers-lines-in-every-product.md), [ADR-0036](decisions/0036-link-the-providers-terms-instead-of-restating-them.md), Nogat DEV §20); `result.attribution` is the source line and the notice `pmaxtp_attribution` points to them. Pass them on with the depth or the curve as `--attribution '[...]'` of `precip hyetograph`, `hydrograph generate`, `report generate` or `route network`, whose results and files then carry them; the output of `precip pmaxtp --json` given as `--depth-duration-file` carries them itself, and an Obserwator export's attribution columns and a hand-off's `attribution` and `terms_notice` travel the same way. A line Hydrolog does not know (e.g. G, SG or Z of another tool's input) is carried verbatim after the known ones. Lines written before Nogat ECO-065 are read as what they stood for: H names its provider, an old „Regulamin: <address>” of a known terms becomes its current line, and N and any other „Regulamin: …” line are dropped.
 - IMGW-PIB may update the atlas, so a depth fetched later can differ; a hand-off records the point, probability, duration and method, not a date.
 - Obserwator's own `pmaxtp` commands give the whole table of a point; a depth taken from there, or from anywhere else, is still passed as `--total-mm`, and the depths of one probability (a column of that table) as the curve of an Euler II storm, `--depth-duration-mm` or a CSV `duration_min,depth_mm` as `--depth-duration-file`.
 

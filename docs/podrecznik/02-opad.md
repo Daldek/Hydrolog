@@ -534,14 +534,14 @@ PMAXTP: https://klimat.imgw.pl/opady-maksymalne.
 ### Zasady wspólne
 
 Hietogram projektowy dzieli wysokość opadu (np. z PMAXTP) na kroki. W Hydrologu (polecenie
-`precip hietogram`, a w obliczeniu hydrogramu opcje `hydrograph generate`) każdy hietogram składa się z
+`precip hyetograph`, a w obliczeniu hydrogramu opcje `hydrograph generate`) każdy hietogram składa się z
 **całych kroków**: czas trwania musi być całkowitą wielokrotnością kroku, deszcz trwa cały czas trwania i
 zawiera całą sumę
 ([ADR-0046](../decisions/0046-design-hyetographs-of-whole-steps-and-exact-blocks.md)). Czas trwania 45 min z
 krokiem 10 min zostanie odrzucony:
 
 ```sh
-hydrolog precip hietogram --hietogram-type block --total-mm 36.58 --duration-min 45 --timestep-min 10
+hydrolog precip hyetograph --hyetograph-type block --total-mm 36.58 --duration-min 45 --timestep-min 10
 ```
 
 kończy się błędem `validation_error` z powodem `not_multiple`. Do wersji 0.8.1 Hydrolog mieścił wtedy całą
@@ -612,14 +612,14 @@ zwykle niższe kulminacje niż deszcze ze szczytem.
 > 5. The steps of the design storms of the sources: 5 min (DWD, Malitz 2009, slide 17; the shortest duration of the PMAXTP tables) to 1 h (KZGW 2017, example 6.1, p. 92), Malitz 2009 slide 17; KZGW 2017 p. 92
 > 6. Hydrolog, ADR-0067: the precipitation formulas by specs, docs/decisions/0067-the-precipitation-formulas-by-specs.md, point 3
 >
-> Funkcja `hydrolog.precipitation.hietogram.block_hyetograph`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
+> Funkcja `hydrolog.precipitation.hyetograph.block_hyetograph`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
 <!-- /spec:block_hyetograph -->
 
 **Przykład.** Deszcz projektowy Kamiennika (101,82 mm, 720 min) z krokiem 10 min:
 
 ```sh
-hydrolog precip hietogram --hietogram-type block --total-mm 101.82 --duration-min 720 --timestep-min 10
+hydrolog precip hyetograph --hyetograph-type block --total-mm 101.82 --duration-min 720 --timestep-min 10
 ```
 
 daje 72 kroki po 1,4142 mm, czyli 8,485 mm/h.
@@ -691,7 +691,7 @@ zawsze 1/2, 1 i 1/2, niezależnie od $r$.
 > 7. Chow, V.T., Maidment, D.R. and Mays, L.W. (1988). Applied Hydrology. McGraw-Hill, New York, sec. 14.4, p. 466: a design hyetograph gives the depth of n successive intervals of duration dt over the total duration Td = n dt <https://ponce.sdsu.edu/Applied_Hydrology_Chow_1988.pdf>
 > 8. Hydrolog, ADR-0067: the precipitation formulas by specs, docs/decisions/0067-the-precipitation-formulas-by-specs.md, point 3
 >
-> Funkcja `hydrolog.precipitation.hietogram.triangular_hyetograph`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
+> Funkcja `hydrolog.precipitation.hyetograph.triangular_hyetograph`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
 <!-- /spec:triangular_hyetograph -->
 
@@ -699,7 +699,7 @@ zawsze 1/2, 1 i 1/2, niezależnie od $r$.
 powtarzalności 5 lat, 1,07 in = 27,178 mm, $r$ = 0,38, krok 5 min:
 
 ```sh
-hydrolog precip hietogram --hietogram-type triangular --total-mm 27.178 --duration-min 15 --timestep-min 5 --peak-position 0.38
+hydrolog precip hyetograph --hyetograph-type triangular --total-mm 27.178 --duration-min 15 --timestep-min 5 --peak-position 0.38
 ```
 
 Kroki zawierają 7,95; 14,36 i 4,87 mm. Największe natężenie średnie w kroku wynosi 172,33 mm/h — mniej niż
@@ -780,14 +780,14 @@ nie ma źródła.
 > 7. Chow, V.T., Maidment, D.R. and Mays, L.W. (1988). Applied Hydrology. McGraw-Hill, New York, sec. 14.4, p. 466: a design hyetograph gives the depth of n successive intervals of duration dt over the total duration Td = n dt <https://ponce.sdsu.edu/Applied_Hydrology_Chow_1988.pdf>
 > 8. Hydrolog, ADR-0067: the precipitation formulas by specs, docs/decisions/0067-the-precipitation-formulas-by-specs.md, point 3
 >
-> Funkcja `hydrolog.precipitation.hietogram.beta_hyetograph`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
+> Funkcja `hydrolog.precipitation.hyetograph.beta_hyetograph`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
 <!-- /spec:beta_hyetograph -->
 
 **Przykład.** Deszcz projektowy Kamiennika:
 
 ```sh
-hydrolog precip hietogram --hietogram-type beta --total-mm 101.82 --duration-min 720 --timestep-min 10 --alpha 2 --beta 5
+hydrolog precip hyetograph --hyetograph-type beta --total-mm 101.82 --duration-min 720 --timestep-min 10 --alpha 2 --beta 5
 ```
 
 Największy krok (140–150 min) zawiera 3,47 mm, czyli 20,85 mm/h; po 12 godzinach ostatnie kroki są
@@ -885,7 +885,7 @@ polskiej normy rozstrzygającej ten wybór nie znaleziono. Sposób interpolacji 
 > 7. Chow, V.T., Maidment, D.R. and Mays, L.W. (1988). Applied Hydrology. McGraw-Hill, New York, sec. 14.4, p. 466: a design hyetograph gives the depth of n successive intervals of duration dt over the total duration Td = n dt <https://ponce.sdsu.edu/Applied_Hydrology_Chow_1988.pdf>
 > 8. Hydrolog, ADR-0067: the precipitation formulas by specs, docs/decisions/0067-the-precipitation-formulas-by-specs.md, point 3
 >
-> Funkcja `hydrolog.precipitation.hietogram.euler_ii_hyetograph`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
+> Funkcja `hydrolog.precipitation.hyetograph.euler_ii_hyetograph`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
 <!-- /spec:euler_ii_hyetograph -->
 
@@ -903,7 +903,7 @@ polskiej normy rozstrzygającej ten wybór nie znaleziono. Sposób interpolacji 
 >
 > 1. itwh KOSTRA-DWD 2010R 3.2.3, model rains of Göllheim (T = 5 a), Anhang III of a planning procedure of Rhineland-Palatinate, pp. 2-5 (storms of 15 to 90 min) against p. 6 (depths hN) <https://upload.open.rlp.de/dataset/2420cfcf-294f-400f-8b82-93f2537feef6/resource/f7ac269a-d9c3-40ce-b926-ee7cafa9a4ab/download/merged-anhang-iii.pdf>
 >
-> Funkcja `hydrolog.precipitation.hietogram.EulerIIHietogram.depth_mm`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
+> Funkcja `hydrolog.precipitation.hyetograph.EulerIIHyetograph.depth_mm`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
 <!-- /spec:depth_duration_interpolation -->
 
@@ -927,7 +927,7 @@ modelu probabilistycznego dla Wrocławia przy częstości $C$ = 3 lata co 5 min 
 typu II o czasie trwania 75–180 min, z blokiem szczytowym 101,71 mm/h. Deszcz 60-minutowy z tej samej krzywej:
 
 ```sh
-hydrolog precip hietogram --hietogram-type euler_ii --duration-min 60 --timestep-min 5 --depth-duration-mm '{"5":8.48,"10":12.16,"15":14.49,"20":16.23,"25":17.64,"30":18.82,"35":19.85,"40":20.76,"45":21.58,"50":22.33,"55":23.02,"60":23.66}'
+hydrolog precip hyetograph --hyetograph-type euler_ii --duration-min 60 --timestep-min 5 --depth-duration-mm '{"5":8.48,"10":12.16,"15":14.49,"20":16.23,"25":17.64,"30":18.82,"35":19.85,"40":20.76,"45":21.58,"50":22.33,"55":23.02,"60":23.66}'
 ```
 
 Bloki [mm]: 1,74; 2,33; 3,68; **8,48**; 1,41; 1,18; 1,03; 0,91; 0,82; 0,75; 0,69; 0,64. Blok szczytowy
@@ -937,7 +937,7 @@ podaje 101,71 mm/h. Przyrosty krzywej (kolumna Δh tabeli 4.6) są te same.
 **Przykład 2.5. Kamiennik, 60 min, $p$ = 1 %.** Krzywa z PMAXTP (przykład 2.3) do 60 min:
 
 ```sh
-hydrolog precip hietogram --hietogram-type euler_ii --duration-min 60 --timestep-min 5 --depth-duration-mm '{"5":21.02,"10":26.19,"15":29.8,"30":37.13,"45":42.24,"60":46.28}'
+hydrolog precip hyetograph --hyetograph-type euler_ii --duration-min 60 --timestep-min 5 --depth-duration-mm '{"5":21.02,"10":26.19,"15":29.8,"30":37.13,"45":42.24,"60":46.28}'
 ```
 
 | Krok [min] | 0–5 | 5–10 | 10–15 | **15–20** | 20–25 | 25–30 | 30–35 | 35–40 | 40–45 | 45–50 | 50–55 | 55–60 |
@@ -966,10 +966,10 @@ Ten sam deszcz (101,82 mm, 720 min, krok 10 min), czas koncentracji metodą Kerb
 rozdz. 4), straty SCS-CN dla CN 65 (rozdz. 3) i hydrogram jednostkowy SCS (rozdz. 5):
 
 ```sh
-hydrolog hydrograph generate --watershed-file tests/fixtures/kamiennik.json --tc-method kerby_kirpich --hietogram-type beta --total-mm 101.82 --duration-min 720 --alpha 2 --beta 5 --timestep-min 10
-hydrolog hydrograph generate --watershed-file tests/fixtures/kamiennik.json --tc-method kerby_kirpich --hietogram-type block --total-mm 101.82 --duration-min 720 --timestep-min 10
-hydrolog hydrograph generate --watershed-file tests/fixtures/kamiennik.json --tc-method kerby_kirpich --hietogram-type triangular --total-mm 101.82 --duration-min 720 --peak-position 0.5 --timestep-min 10
-hydrolog hydrograph generate --watershed-file tests/fixtures/kamiennik.json --tc-method kerby_kirpich --hietogram-type euler_ii --duration-min 720 --depth-duration-mm '{"5":21.02,"10":26.19,"15":29.8,"30":37.13,"45":42.24,"60":46.28,"90":52.64,"120":57.68,"180":65.58,"360":81.5,"720":101.82}' --timestep-min 10
+hydrolog hydrograph generate --watershed-file tests/fixtures/kamiennik.json --tc-method kerby_kirpich --hyetograph-type beta --total-mm 101.82 --duration-min 720 --alpha 2 --beta 5 --timestep-min 10
+hydrolog hydrograph generate --watershed-file tests/fixtures/kamiennik.json --tc-method kerby_kirpich --hyetograph-type block --total-mm 101.82 --duration-min 720 --timestep-min 10
+hydrolog hydrograph generate --watershed-file tests/fixtures/kamiennik.json --tc-method kerby_kirpich --hyetograph-type triangular --total-mm 101.82 --duration-min 720 --peak-position 0.5 --timestep-min 10
+hydrolog hydrograph generate --watershed-file tests/fixtures/kamiennik.json --tc-method kerby_kirpich --hyetograph-type euler_ii --duration-min 720 --depth-duration-mm '{"5":21.02,"10":26.19,"15":29.8,"30":37.13,"45":42.24,"60":46.28,"90":52.64,"120":57.68,"180":65.58,"360":81.5,"720":101.82}' --timestep-min 10
 ```
 
 | Hietogram | $Q_{max}$ [m³/s] | Czas do kulminacji [h:min] |
@@ -996,7 +996,7 @@ sprawdzić obliczeniem: hydrogram dla kolejnych czasów trwania PMAXTP przy $p$ 
 z tym samym kształtem Beta (2; 5) i krokiem 10 min, np.
 
 ```sh
-hydrolog hydrograph generate --watershed-file tests/fixtures/kamiennik.json --tc-method kerby_kirpich --hietogram-type beta --total-mm 81.5 --duration-min 360 --alpha 2 --beta 5 --timestep-min 10
+hydrolog hydrograph generate --watershed-file tests/fixtures/kamiennik.json --tc-method kerby_kirpich --hyetograph-type beta --total-mm 81.5 --duration-min 360 --alpha 2 --beta 5 --timestep-min 10
 ```
 
 (z `--total-mm` i `--duration-min` z kolejnych wierszy tabeli):

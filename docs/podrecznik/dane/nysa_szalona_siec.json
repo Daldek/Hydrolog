@@ -5,7 +5,7 @@
  "timestep_min": 10.0,
  "rainfall": {
   "kind": "design",
-  "hietogram_type": "beta",
+  "hyetograph_type": "beta",
   "total_mm": 101.82,
   "duration_min": 720.0
  },

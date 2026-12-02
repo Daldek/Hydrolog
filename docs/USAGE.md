@@ -177,7 +177,7 @@ print(cn, round(hydrolog.run_command("cn weighted", parts=parts).result.cn, 1))
 selects the antecedent moisture condition (I, II, III; default II) and `--ia-coefficient` the
 initial abstraction ratio (default 0.2).
 
-`precip hietogram` builds a design rainfall of a duration and a step; types are `block`,
+`precip hyetograph` builds a design rainfall of a duration and a step; types are `block`,
 `triangular`, `beta` and `euler_ii`. The first three spread a total (`--total-mm`). `euler_ii` is
 the Euler type II storm of ATV-DVWK-A 118, built from the depth-duration curve of one probability:
 `--depth-duration-mm` (a JSON object of duration [min] to depth [mm]) or `--depth-duration-file`
@@ -204,11 +204,11 @@ hydrolog scs effective --cn 72 --precipitation-mm 50 --amc III --json
 ```
 
 ```bash
-hydrolog precip hietogram --hietogram-type beta --total-mm 50 --duration-min 30 --timestep-min 10 --json
+hydrolog precip hyetograph --hyetograph-type beta --total-mm 50 --duration-min 30 --timestep-min 10 --json
 ```
 
 ```json output
-{"result": {"schema": "hydrolog-precip-hietogram/1", "hietogram_type": "beta", "n_steps": 3, "times_min": [10.0, 20.0, 30.0], "parameters": {"alpha": 2.0, "beta": 5.0}}}
+{"result": {"schema": "hydrolog-precip-hyetograph/1", "hyetograph_type": "beta", "n_steps": 3, "times_min": [10.0, 20.0, 30.0], "parameters": {"alpha": 2.0, "beta": 5.0}}}
 ```
 
 The Euler II storm of the depths of Wrocław for a 3-year return period (Kaźmierczak and Kotowski,
@@ -216,12 +216,12 @@ The Euler II storm of the depths of Wrocław for a 3-year return period (Kaźmie
 15 to 20.
 
 ```bash
-hydrolog precip hietogram --hietogram-type euler_ii --duration-min 60 --timestep-min 5 \
+hydrolog precip hyetograph --hyetograph-type euler_ii --duration-min 60 --timestep-min 5 \
   --depth-duration-mm '{"5": 8.48, "10": 12.16, "15": 14.49, "30": 18.82, "45": 21.58, "60": 23.66}' --json
 ```
 
 ```json output
-{"result": {"schema": "hydrolog-precip-hietogram/1", "hietogram_type": "euler_ii", "total_mm": 23.66, "n_steps": 12, "parameters": {"peak_start_min": 15.0}, "peak_intensity_mm_per_h": 101.76}}
+{"result": {"schema": "hydrolog-precip-hyetograph/1", "hyetograph_type": "euler_ii", "total_mm": 23.66, "n_steps": 12, "parameters": {"peak_start_min": 15.0}, "peak_intensity_mm_per_h": 101.76}}
 ```
 
 `precip pmaxtp` fetches the PMAXTP design depth of IMGW-PIB for a point in Poland (`--latitude`,
@@ -230,7 +230,7 @@ and probabilities of exceedance (`--probability-percent`, 0.01 to 99.9; the opti
 list the allowed values) and `--method` `POT` (the default) or `AMP`. It is the only command that
 uses the network: Obserwator (extra `pmaxtp`) asks IMGW-PIB for the table of the point
 ([ADR-0018](decisions/0018-pmaxtp-through-obserwator.md)). Pass `result.depth_mm` as `--total-mm`
-of `precip hietogram` or `hydrograph generate`; for an Euler II storm pass
+of `precip hyetograph` or `hydrograph generate`; for an Euler II storm pass
 `result.depth_duration_mm`, the depths of all 16 durations at the probability, as
 `--depth-duration-mm`, or the whole output as `--depth-duration-file`, which carries its lines
 itself. With a depth or a curve given by value, pass the envelope's `attribution` and `terms_notice`
@@ -268,12 +268,12 @@ watershed comes from `--watershed-file`, `--watershed` (JSON) or `--area-km2` wi
 `--tc-min` the time of concentration is computed by `--tc-method` (default `kirpich`);
 `--uh-model` selects `scs` (default), `nash`, `clark` or `snyder` with their own parameters
 (`--nash-n`, `--nash-k-min`, `--clark-r-tc-ratio`, `--snyder-length-km`...). The design rainfall
-takes the options of `precip hietogram` (for `euler_ii` the curve, `--depth-duration-mm` or
+takes the options of `precip hyetograph` (for `euler_ii` the curve, `--depth-duration-mm` or
 `--depth-duration-file`, whose depth at `--duration-min` is the total). Measured rainfall
 (`--values`, `--input-file`) replaces the design rainfall.
 
 ```bash
-hydrolog hydrograph generate --watershed-file tests/fixtures/watershed_example.json --tc-method kirpich --hietogram-type beta --total-mm 50 --duration-min 60 --json
+hydrolog hydrograph generate --watershed-file tests/fixtures/watershed_example.json --tc-method kirpich --hyetograph-type beta --total-mm 50 --duration-min 60 --json
 ```
 
 ```json output
@@ -287,7 +287,7 @@ result = hydrolog.run_command(
     "hydrograph generate",
     watershed_file="tests/fixtures/watershed_example.json",
     tc_method="kirpich",
-    hietogram_type="beta",
+    hyetograph_type="beta",
     total_mm=50,
     duration_min=60,
 ).result
@@ -311,7 +311,7 @@ given n and K (a watershed above Lutz's 236 km2 gives `outside_applicability`). 
 the steps of the estimation.
 
 ```bash
-hydrolog hydrograph generate --watershed-file tests/fixtures/kamiennik.json --uh-model nash --nash-estimation lutz --hietogram-type beta --total-mm 101.82 --duration-min 720 --timestep-min 10 --json
+hydrolog hydrograph generate --watershed-file tests/fixtures/kamiennik.json --uh-model nash --nash-estimation lutz --hyetograph-type beta --total-mm 101.82 --duration-min 720 --timestep-min 10 --json
 ```
 
 ```json output
@@ -566,7 +566,7 @@ holding the nodes that flow into it, and `RoutingNetwork(outlet)` is the network
 `to_document()` writes it, and a network read from what was written routes to the last ordinate as the first did.
 A `Subcatchment` is given its hydrograph or **makes it** from a `WatershedParameters`, a runoff model
 (`CurveNumberRunoff`, which is `HydrographGenerator` with the options of `hydrograph generate`) and **its own
-rainfall**: a `DesignStorm` (a depth over a duration in the shape of a hietogram) or a `RainfallSeries` (a record,
+rainfall**: a `DesignStorm` (a depth over a duration in the shape of a hyetograph) or a `RainfallSeries` (a record,
 never resampled). The rain belongs to the subcatchment, so two of them can take it from different sources;
 `RoutingNetwork(rainfall=...)` is only a default for those that have none, and a subcatchment that has no rain at
 all is refused (`missing_field`). The network has one time step: `timestep_min=`, else that of the given
@@ -576,7 +576,7 @@ node, the peak, the time to peak, the volume, the values that the calculation us
 
 ```python
 from hydrolog.morphometry import WatershedParameters
-from hydrolog.precipitation import BlockHietogram, EulerIIHietogram
+from hydrolog.precipitation import BlockHyetograph, EulerIIHyetograph
 from hydrolog.routing import (
     Channel,
     CurveNumberRunoff,
@@ -606,7 +606,7 @@ model = CurveNumberRunoff(tc_method="kirpich")   # the options of hydrograph gen
 # Kotowski 2012; PMAXTP's depth_duration_mm of `precip pmaxtp` is another), and its depth is the curve's at 60 min
 curve = {5: 13.11, 10: 20.48, 15: 24.99, 30: 33.1, 45: 38.09, 60: 41.77}
 a = Subcatchment("A", watershed=upper, runoff=model,
-                 rainfall=DesignStorm(41.77, 60.0, EulerIIHietogram(curve)))
+                 rainfall=DesignStorm(41.77, 60.0, EulerIIHyetograph(curve)))
 b = Subcatchment("B", watershed=lower, runoff=model,
                  rainfall=RainfallSeries([0.0, 2.0, 5.0, 10.0, 12.0, 6.0, 3.0], timestep_min=5.0))
 c = Subcatchment("C", watershed=lower, runoff=model)   # no rain of its own: the network's
@@ -614,7 +614,7 @@ c = Subcatchment("C", watershed=lower, runoff=model)   # no rain of its own: the
 j1 = Junction("J1", inflows=[Channel("R_A", LagReach(lag_min=25.0), inflow=a), b])
 j2 = Junction("J2", inflows=[Channel("R_J1", MuskingumReach(k_min=40.0, x=0.2), inflow=j1), c])
 network = RoutingNetwork(
-    Outlet("OUT", inflow=j2), rainfall=DesignStorm(30.0, 60.0, BlockHietogram())
+    Outlet("OUT", inflow=j2), rainfall=DesignStorm(30.0, 60.0, BlockHyetograph())
 )
 
 result = network.route()
@@ -647,7 +647,7 @@ says `"nash_estimation": "lutz"` instead of `nash_n` and `nash_k_min`, and `desc
 
 ```python
 from hydrolog.morphometry import WatershedParameters
-from hydrolog.precipitation import BetaHietogram
+from hydrolog.precipitation import BetaHyetograph
 from hydrolog.routing import CurveNumberRunoff
 
 kamiennik = WatershedParameters(
@@ -656,7 +656,7 @@ kamiennik = WatershedParameters(
 )
 model = CurveNumberRunoff(uh_model="nash", nash_estimation="lutz")
 print(model.to_document())   # {'model': 'curve-number', 'uh_model': 'nash', 'nash_estimation': 'lutz'}
-rain = BetaHietogram().generate(total_mm=101.82, duration_min=720.0, timestep_min=10.0)
+rain = BetaHyetograph().generate(total_mm=101.82, duration_min=720.0, timestep_min=10.0)
 flood = model.hydrograph(rain, kamiennik, timestep_min=10.0)
 print(round(flood.peak_discharge_m3s, 2))   # 32.17 m3/s, as hydrograph generate --nash-estimation lutz
 estimate = {p.name: p.value for p in model.describe(kamiennik) if p.source == "computed"}
@@ -772,8 +772,8 @@ hydrolog route schematic --network-file tests/fixtures/network_flood.json --stru
 ```
 
 A new kind of node, rainfall, runoff model, shape of a storm or reach method is a class that implements the
-protocol (`Node`, `RainfallSource`, `RunoffModel`, `Hietogram`, `Reach`) and an entry in a registry (`NODE_TYPES`,
-`RAINFALL_KINDS`, `RUNOFF_MODELS`, `HIETOGRAMS`, `REACH_METHODS`); nothing else lists them, and a document names
+protocol (`Node`, `RainfallSource`, `RunoffModel`, `Hyetograph`, `Reach`) and an entry in a registry (`NODE_TYPES`,
+`RAINFALL_KINDS`, `RUNOFF_MODELS`, `HYETOGRAPHS`, `REACH_METHODS`); nothing else lists them, and a document names
 them by the same names. A new node type carries `description` and `position` without code of its own: the base class
 reads them (`Node.read_entry` returns a `NodeEntry(upstream, arguments, description, position)` and `Node.build`
 takes it) and writes them after `document_fields()`, and the kind's `read_document()` must not take fields of those
@@ -790,7 +790,7 @@ joins it at a confluence, and the tributary taken away again.
 
 ```python
 from hydrolog.morphometry import WatershedParameters
-from hydrolog.precipitation import EulerIIHietogram
+from hydrolog.precipitation import EulerIIHyetograph
 from hydrolog.routing import (
     ControlPoint,
     ControlPointNetwork,
@@ -804,7 +804,7 @@ from hydrolog.routing import (
 )
 
 curve = {5: 13.11, 10: 20.48, 15: 24.99, 30: 33.1, 45: 38.09, 60: 41.77}   # depth [mm] by duration [min]
-storm = DesignStorm(41.77, 60.0, EulerIIHietogram(curve))                    # Euler II: its depth is h(60 min)
+storm = DesignStorm(41.77, 60.0, EulerIIHyetograph(curve))                    # Euler II: its depth is h(60 min)
 record = RainfallSeries([0.0, 2.0, 5.0, 10.0, 12.0, 6.0, 3.0], timestep_min=5.0)
 
 
@@ -1219,7 +1219,7 @@ Markdown report with formulas, tables and the water balance. The report text is 
 exactly one file, so it requires `--output`; `--max-table-rows` shortens long tables.
 
 ```bash
-hydrolog report generate --output report.md --watershed-file tests/fixtures/watershed_example.json --tc-method kirpich --hietogram-type beta --total-mm 50 --duration-min 60 --json
+hydrolog report generate --output report.md --watershed-file tests/fixtures/watershed_example.json --tc-method kirpich --hyetograph-type beta --total-mm 50 --duration-min 60 --json
 ```
 
 ```json output
@@ -1257,9 +1257,9 @@ After a real run `result.files[]` lists each file as `{path, size_bytes, sha256,
 plan reports the conflict:
 
 ```bash
-hydrolog report generate --output report.md --area-km2 45.3 --cn 72 --tc-min 90 --hietogram-type beta --total-mm 50 --duration-min 60 --check --json
-hydrolog report generate --output report.md --area-km2 45.3 --cn 72 --tc-min 90 --hietogram-type beta --total-mm 50 --duration-min 60 --json
-hydrolog report generate --output report.md --area-km2 45.3 --cn 72 --tc-min 90 --hietogram-type beta --total-mm 50 --duration-min 60 --check --json
+hydrolog report generate --output report.md --area-km2 45.3 --cn 72 --tc-min 90 --hyetograph-type beta --total-mm 50 --duration-min 60 --check --json
+hydrolog report generate --output report.md --area-km2 45.3 --cn 72 --tc-min 90 --hyetograph-type beta --total-mm 50 --duration-min 60 --json
+hydrolog report generate --output report.md --area-km2 45.3 --cn 72 --tc-min 90 --hyetograph-type beta --total-mm 50 --duration-min 60 --check --json
 ```
 
 ```json output
@@ -1277,8 +1277,8 @@ $ hydrolog soil hsg --clay-path clay.tif --sand-path sand.tif --silt-path silt.t
 Resolve it by giving another `--output` or by adding `--force`:
 
 ```bash
-hydrolog report generate --output report.md --area-km2 45.3 --cn 72 --tc-min 90 --hietogram-type beta --total-mm 50 --duration-min 60 --json
-hydrolog report generate --output report.md --area-km2 45.3 --cn 72 --tc-min 90 --hietogram-type beta --total-mm 50 --duration-min 60 --force --json
+hydrolog report generate --output report.md --area-km2 45.3 --cn 72 --tc-min 90 --hyetograph-type beta --total-mm 50 --duration-min 60 --json
+hydrolog report generate --output report.md --area-km2 45.3 --cn 72 --tc-min 90 --hyetograph-type beta --total-mm 50 --duration-min 60 --force --json
 ```
 
 ```json output
@@ -1360,7 +1360,7 @@ Time of concentration, curve number, hyetograph, hydrograph and unit hydrograph 
 `SnyderUH`, `SCSUnitHydrograph`):
 
 ```python
-from hydrolog.precipitation import BetaHietogram
+from hydrolog.precipitation import BetaHyetograph
 from hydrolog.runoff import AMC, SCSCN, HydrographGenerator, NashIUH, get_cn
 from hydrolog.time import ConcentrationTime
 
@@ -1368,7 +1368,7 @@ tc = ConcentrationTime.kirpich(length_km=8.2, slope_m_per_m=0.023)   # min
 print(tc, ConcentrationTime.nrcs(length_km=8.2, slope_m_per_m=0.023, cn=72))
 print(get_cn("B", "forest", "good"), SCSCN(cn=72).effective_precipitation(50.0).total_effective_mm)
 
-precip = BetaHietogram(alpha=2.0, beta=5.0).generate(
+precip = BetaHyetograph(alpha=2.0, beta=5.0).generate(
     total_mm=38.5, duration_min=60.0, timestep_min=5.0
 )
 generator = HydrographGenerator(area_km2=45.3, cn=72, tc_min=tc)
@@ -1473,7 +1473,7 @@ Also in the library: `WatershedGeometry` and `TerrainAnalysis` (shape and relief
 
 Plots are in `hydrolog.visualization`. They need the `viz` extra (matplotlib and seaborn; without
 it a plot function raises `MissingDependencyError`) and are not part of the command catalog. The
-functions include `plot_hietogram`, `plot_hydrograph`, `plot_rainfall_runoff`,
+functions include `plot_hyetograph`, `plot_hydrograph`, `plot_rainfall_runoff`,
 `plot_uh_comparison` and `plot_hypsometric_curve`.
 
 ```sh
@@ -1485,16 +1485,16 @@ import matplotlib
 
 matplotlib.use("Agg")  # no display needed
 
-from hydrolog.precipitation import BetaHietogram
+from hydrolog.precipitation import BetaHyetograph
 from hydrolog.runoff import HydrographGenerator
-from hydrolog.visualization import plot_hietogram, plot_hydrograph, setup_hydrolog_style
+from hydrolog.visualization import plot_hyetograph, plot_hydrograph, setup_hydrolog_style
 
 setup_hydrolog_style()
-precip = BetaHietogram(alpha=2.0, beta=5.0).generate(
+precip = BetaHyetograph(alpha=2.0, beta=5.0).generate(
     total_mm=50.0, duration_min=120.0, timestep_min=10.0
 )
 result = HydrographGenerator(area_km2=45.0, cn=72, tc_min=90.0).generate(precip)
-plot_hietogram(precip, show_cumulative=True).savefig("hietogram.png", dpi=150)
+plot_hyetograph(precip, show_cumulative=True).savefig("hyetograph.png", dpi=150)
 plot_hydrograph(result.hydrograph, show_peak=True).savefig("hydrograph.png", dpi=150)
 ```
 
