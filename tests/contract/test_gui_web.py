@@ -24,6 +24,8 @@ from hydrolog.catalog import NOTICES
 
 WEB = Path(__file__).resolve().parents[2] / "src" / "hydrolog" / "gui" / "web"
 NOGAT_COMMIT = "920603bc44fb5096515389a290311506213ccfca"
+OG_IMAGE_COMMIT = "843f8dcc5e74eb94e6d00fdfc3363e14ce09438a"
+"""The Nogat commit of ``og-image.png``, the merge of ``feat/og-images``."""
 GUIS = ("archiwista", "hydrograf", "hydrolog", "obserwator")
 """The GUIs of Nogat's app menu (``GUIS`` of ``nogat-app-menu.js``): each has a mark."""
 # XML namespaces are names, not resources the page loads.
@@ -72,7 +74,12 @@ def test_nogat_copies_match_their_manifest() -> None:
         "tokens.css",
         "marks/nogat.svg",
         *(f"marks/{name}.svg" for name in GUIS),
+        "og-image.png",
     }
+    # The social preview image (DEV-15.18) is Hydrolog's own, from a later commit.
+    image = manifest["files"]["og-image.png"]
+    assert image["from"] == "design/social/hydrolog/og-image.png"
+    assert image["commit"] == OG_IMAGE_COMMIT
 
 
 def test_the_kit_matches_its_own_manifest() -> None:
