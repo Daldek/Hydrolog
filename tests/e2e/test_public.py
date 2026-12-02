@@ -4,7 +4,7 @@ A server whose ``nogat.toml`` names the operator (``[nogat.operator]``) is publi
 regulamin is linked, in a new tab (the app's tab stays as it is), at the
 bottom of the rail of the sections, in the welcome dialog, at the end of the app menu
 „Aplikacje” and at the end of the guide's contents; there is no footer. A server that is
-not public has no such link and no ``regulamin.html``, and Nogat's shell (``?nogat=1``)
+not public has no such link and no ``terms.html``, and Nogat's shell (``?nogat=1``)
 has its own chrome. Over the request limit a page answers 429 with ``Retry-After`` and
 says when to try again.
 """
@@ -62,7 +62,7 @@ def test_the_rail_ends_with_the_regulamin_in_a_new_tab(
         expect(shown).to_be_visible()
         expect(shown.locator(".section-note")).to_have_count(0)  # loaded
         expect(link).to_have_text("Regulamin")
-        expect(link).to_have_attribute("href", "regulamin.html")
+        expect(link).to_have_attribute("href", "terms.html")
         expect(link).to_have_attribute("target", "_blank")
         # The rail's last child, at its bottom, below the last section's item; no footer
         # and no statement
@@ -90,7 +90,7 @@ def test_the_welcome_links_the_regulamin_in_a_new_tab(
     # A first visit shows no provider data: the link stands alone, once
     link = welcome.get_by_role("link", name=re.compile("^Regulamin"))
     expect(link).to_have_count(1)
-    expect(link).to_have_attribute("href", "regulamin.html")
+    expect(link).to_have_attribute("href", "terms.html")
     expect(link).to_have_attribute("target", "_blank")
 
     with page.context.expect_page() as opened:
@@ -145,7 +145,7 @@ def test_the_guides_contents_end_with_the_regulamin(
     link = page.locator("nav.guide-toc").get_by_role(
         "link", name="Regulamin", exact=True
     )
-    expect(link).to_have_attribute("href", public_server.url("regulamin.html"))
+    expect(link).to_have_attribute("href", public_server.url("terms.html"))
     expect(link).to_have_attribute("target", "_blank")
     expect(page.get_by_text(STATEMENT)).to_have_count(0)
     with page.context.expect_page() as opened:
@@ -164,7 +164,7 @@ def test_a_gui_that_is_not_public_links_no_regulamin(
     expect(page.locator("section[data-section='hydrograph']")).to_be_attached()
     expect(page.get_by_role("link", name=re.compile("^Regulamin"))).to_have_count(0)
     expect(page.locator(".nogat-app-menu-terms")).to_have_count(0)
-    assert page.request.get(gui_server.url("regulamin.html")).status == 404
+    assert page.request.get(gui_server.url("terms.html")).status == 404
 
     with page.expect_response(lambda answer: answer.url.endswith("/api/terms")) as got:
         tab.open("guide/")
@@ -188,7 +188,7 @@ def test_over_the_limit_a_page_says_when_to_try_again(
     new_tab: Callable[..., Tab], limited_server: Served
 ) -> None:
     page = new_tab(server="limited").page
-    address = limited_server.url("regulamin.html")
+    address = limited_server.url("terms.html")
     for _ in range(3):
         answer = page.goto(address)
         assert answer is not None and answer.status == 200

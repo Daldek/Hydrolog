@@ -1,5 +1,5 @@
 // The link to the regulamin of a public GUI (Nogat DEV-15.7): the regulamin the server
-// fills (regulamin.html beside the page), linked as a small quiet link at the bottom of
+// fills (terms.html beside the page), linked as a small quiet link at the bottom of
 // the rail (Rail), in the welcome dialog (sources.js WelcomeSources) and at the bottom of
 // the guide's contents (guide.js, from GET ../api/terms); the kit's app menu
 // „Aplikacje” ends with it too. Only a public GUI has it: the session's `terms` is null on

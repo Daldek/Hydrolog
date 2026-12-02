@@ -50,7 +50,7 @@ def create_app(
     The app is the server's (:func:`hydrolog.server.create_app`), its API at
     ``api/v1`` relative to the page: the catalog's routes, ``nogat-server/1`` with the
     page's address and regulamin, OpenAPI and the jobs. Beside it the page has its
-    files at the root, ``schemas/<file>``, ``regulamin.html``, ``admin/`` and its routes
+    files at the root, ``schemas/<file>``, ``terms.html``, ``admin/`` and its routes
     ``api/terms``, ``api/stats/{event}``, ``api/feedback`` and ``api/admin/...``
     (:mod:`hydrolog.gui._app`). Nothing of a visitor's is kept on the server: no
     session, no file. The worker processes start with the app's lifespan, or with the
