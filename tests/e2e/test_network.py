@@ -142,7 +142,9 @@ def as_written(
     2026-11-10-network-wizard, D3), which write out the choices a runoff leaves to the
     library's defaults: the model (SCS), AMC II and, for SCS and Clark without a given
     tc, the method of tc (Kirpich); its watershed leaves out ``unshown``, the fields no
-    step shows for its choice (the channel's slope, which no step shows).
+    step shows for its choice (the channel's slope, which no step shows). A design
+    rainfall's ``hietogram_type`` (a document before Hydrolog 0.11.1) is written as
+    ``hyetograph_type`` (ADR-0077).
     """
     nodes = []
     for node in document["nodes"]:
@@ -159,6 +161,11 @@ def as_written(
                     for name, value in node["watershed"].items()
                     if name not in unshown
                 }
+        rainfall = node.get("rainfall")
+        if isinstance(rainfall, dict) and "hietogram_type" in rainfall:
+            renamed = {k: v for k, v in rainfall.items() if k != "hietogram_type"}
+            renamed.setdefault("hyetograph_type", rainfall["hietogram_type"])
+            node = {**node, "rainfall": renamed}
         nodes.append(node)
     return {**document, "nodes": nodes}
 

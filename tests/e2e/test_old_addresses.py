@@ -149,7 +149,7 @@ def test_inputs_kept_under_an_old_key_open_under_the_new_one_until_cleared(
 
     section = page.locator(SECTION.format("network"))
     hint = section.locator('[data-empty="network"]')
-    question = page.locator('dialog[data-confirm="clear"]')
+    question = page.locator('dialog[data-confirm="clear"][open]')
     section.get_by_role("button", name="Wyczyść").click()
     expect(hint.or_(question)).to_be_visible()
     if question.is_visible():  # the network's layout moved since it was stored

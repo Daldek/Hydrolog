@@ -596,7 +596,11 @@ def test_nogats_example_opens_from_the_clipboard_and_matches_its_result(
         "flow_path_slope_m_per_m": 0.012,
     }
     assert copied["payload"]["nodes"][0]["runoff"] == node["runoff"]
-    assert copied["payload"]["nodes"][0]["rainfall"] == node["rainfall"]
+    # The GUI writes the example's hietogram_type as hyetograph_type (ADR-0077)
+    assert (
+        copied["payload"]["nodes"][0]["rainfall"]
+        == as_written(D15["payload"])["nodes"][0]["rainfall"]
+    )
 
 
 def test_hydrografs_handoff_opens_from_the_clipboard_with_its_exact_values(
