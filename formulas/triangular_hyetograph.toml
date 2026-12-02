@@ -1,7 +1,7 @@
 schema = "nogat-formula-card/1"
 name = "triangular_hyetograph"
 title = "Triangular design hyetograph of Yen and Chow: block integrals of a triangle"
-function = "hydrolog.precipitation.hietogram.triangular_hyetograph"
+function = "hydrolog.precipitation.hyetograph.triangular_hyetograph"
 family = "scheme"
 formula_version = 1
 status = "referenced"
