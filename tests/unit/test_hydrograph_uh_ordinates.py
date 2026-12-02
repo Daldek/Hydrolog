@@ -10,7 +10,7 @@ from hydrolog.catalog import run_command
 RAIN = {
     "area_km2": 37.2,
     "cn": 72,
-    "hietogram_type": "beta",
+    "hyetograph_type": "beta",
     "total_mm": 60.0,
     "duration_min": 140.0,
     "alpha": 2.0,

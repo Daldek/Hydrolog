@@ -43,7 +43,7 @@ Time is in minutes and discharge in m3/s.
 A new kind of node, a new method of a reach, a new kind of rainfall, a new runoff model
 and a new shape of a design storm are classes that are registered in
 :data:`NODE_TYPES`, :data:`REACH_METHODS`, :data:`RAINFALL_KINDS`, :data:`RUNOFF_MODELS`
-and :data:`HIETOGRAMS`, which is how a document names them (ADR-0012). The recurrences
+and :data:`HYETOGRAPHS`, which is how a document names them (ADR-0012). The recurrences
 shared with the Clark unit hydrograph are in ``hydrolog.routing._kernels``.
 
 Examples
@@ -56,6 +56,9 @@ Examples
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
+from hydrolog._deprecation import renamed_attributes
 from hydrolog.routing.cascade import CascadeReach, cascade_weights
 from hydrolog.routing.cunge import MuskingumCungeReach
 from hydrolog.routing.hydrograph import Hydrograph
@@ -83,7 +86,7 @@ from hydrolog.routing.network import (
 from hydrolog.routing.parameters import Parameter
 from hydrolog.routing.points import ControlPoint, ControlPointNetwork, OutletPoint
 from hydrolog.routing.rainfall import (
-    HIETOGRAMS,
+    HYETOGRAPHS,
     RAINFALL_KINDS,
     DesignStorm,
     RainfallSeries,
@@ -105,7 +108,7 @@ from hydrolog.routing.schematic import structure_schematic
 from hydrolog.routing.sections import FlowState, TrapezoidalSection
 
 __all__ = [
-    "HIETOGRAMS",
+    "HYETOGRAPHS",
     "MAX_DESCRIPTION_CHARS",
     "MAX_POSITION",
     "NASH_ESTIMATIONS",
@@ -150,3 +153,7 @@ __all__ = [
     "structure_schematic",
     "timestep_limit_min",
 ]
+
+if not TYPE_CHECKING:
+    # the old names of Hydrolog 0.11.0, with a warning (ADR-0077)
+    __getattr__ = renamed_attributes(__name__, globals())

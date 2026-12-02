@@ -67,7 +67,7 @@ def collect_commands(
     ValueError
         If a module does not export a non-empty tuple of commands, holds commands of
         more than one group, shares its group with another module, or two commands
-        have the same name or ``operation_id``.
+        have the same name or ``operation_id``, a current or a deprecated one.
     ModuleNotFoundError
         If a named module does not exist.
     """
@@ -102,9 +102,11 @@ def collect_commands(
             )
         groups[group] = label
         for command in sorted(commands, key=lambda item: item.name):
-            if command.name in names or command.operation_id in operation_ids:
+            own = {command.name, *command.deprecated_names}
+            ids = {command.operation_id, *command.deprecated_operation_ids}
+            if own & names or ids & operation_ids:
                 raise ValueError(f"{label}: duplicate command {command.name!r}")
-            names.add(command.name)
-            operation_ids.add(command.operation_id)
+            names.update(own)
+            operation_ids.update(ids)
             collected.append(command)
     return tuple(collected)

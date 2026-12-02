@@ -71,7 +71,7 @@ export function rainLabel(inputs, result) {
     const steps = (result.precipitation_mm || []).length;
     return t(texts.center.rainSeries, { steps: `${steps} × ${inputText(result.timestep_min)} min` });
   }
-  const type = inputs.hietogram_type;
+  const type = inputs.hyetograph_type;
   let shape = texts.rain.shapes[type] || type;
   if (type === "beta") {
     shape = t(texts.center.shapeBeta, {

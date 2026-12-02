@@ -1,13 +1,16 @@
-"""Precipitation module for hyetograms and interpolation."""
+"""Precipitation module for hyetographs and interpolation."""
 
-from hydrolog.precipitation.hietogram import (
-    BetaHietogram,
-    BlockHietogram,
-    EulerIIHietogram,
+from typing import TYPE_CHECKING
+
+from hydrolog._deprecation import renamed_attributes
+from hydrolog.precipitation.hyetograph import (
+    BetaHyetograph,
+    BlockHyetograph,
+    EulerIIHyetograph,
     EulerIIStorm,
-    Hietogram,
-    HietogramResult,
-    TriangularHietogram,
+    Hyetograph,
+    HyetographResult,
+    TriangularHyetograph,
     TriangularStorm,
     beta_hyetograph,
     block_hyetograph,
@@ -33,14 +36,14 @@ from hydrolog.precipitation.interpolation import (
 )
 
 __all__ = [
-    # Hietograms
-    "HietogramResult",
-    "Hietogram",
-    "BlockHietogram",
-    "TriangularHietogram",
-    "BetaHietogram",
-    "EulerIIHietogram",
-    # Hietograms by their specs
+    # Hyetographs
+    "HyetographResult",
+    "Hyetograph",
+    "BlockHyetograph",
+    "TriangularHyetograph",
+    "BetaHyetograph",
+    "EulerIIHyetograph",
+    # Hyetographs by their specs
     "TriangularStorm",
     "EulerIIStorm",
     "block_hyetograph",
@@ -65,3 +68,7 @@ __all__ = [
     "idw_precipitation",
     "isohyet_precipitation",
 ]
+
+if not TYPE_CHECKING:
+    # the old names of Hydrolog 0.11.0, with a warning (ADR-0077)
+    __getattr__ = renamed_attributes(__name__, globals())

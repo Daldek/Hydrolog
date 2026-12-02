@@ -411,6 +411,29 @@ class TestCalls:
         assert document == run_command("cn lookup", arguments).to_dict()
         assert document["result"]["cn"] == 60
 
+    def test_the_old_tool_of_precip_hyetograph_answers_with_the_notice_unlisted(self):
+        """Hydrolog 0.11.1 renamed ``precip hietogram`` (ADR-0077): its old tool and
+        option answer through the 0.11.x line, and ``tools/list`` names the new one."""
+        storm = {"total_mm": 30.0, "duration_min": 60.0, "timestep_min": 10.0}
+        new = envelope_of(
+            call("hydrolog_precip_hyetograph", {"hyetograph_type": "beta", **storm})
+        )
+
+        old = envelope_of(
+            call("hydrolog_precip_hietogram", {"hietogram_type": "beta", **storm})
+        )
+
+        assert old["result"] == new["result"]
+        assert [(n["code"], n["details"]["name"]) for n in old["notices"]] == [
+            ("deprecated", "hydrolog_precip_hietogram"),
+            ("deprecated", "hietogram_type"),
+        ]
+        listed = tools_by_name()
+        assert "hydrolog_precip_hyetograph" in listed
+        assert not [name for name in listed if "hietogram" in name]
+        schema = listed["hydrolog_precip_hyetograph"].input_schema
+        assert "hietogram_type" not in schema["properties"]
+
     def test_the_default_pages_of_the_discovery_tools_fit_the_result_budget(self):
         """DOC-1.7: a default page is at most 20,000 characters, a whole response at
         most 50,000. The pages carry no ``typical_ranges``; the document of one

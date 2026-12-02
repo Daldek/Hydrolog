@@ -1,7 +1,7 @@
 """Visualization module for Hydrolog.
 
 This module provides plotting functions for hydrological data visualization,
-including hietograms, hydrographs, unit hydrographs, and combined plots.
+including hyetographs, hydrographs, unit hydrographs, and combined plots.
 
 Requirements
 ------------
@@ -12,10 +12,13 @@ Examples
 --------
 >>> from hydrolog.visualization import plot_rainfall_runoff, setup_hydrolog_style
 >>> setup_hydrolog_style()
->>> fig = plot_rainfall_runoff(hietogram, hydrograph)
+>>> fig = plot_rainfall_runoff(hyetograph, hydrograph)
 >>> fig.savefig('output.png')
 """
 
+from typing import TYPE_CHECKING
+
+from hydrolog._deprecation import renamed_attributes
 from hydrolog.exceptions import MissingDependencyError
 
 # Check for required dependencies
@@ -46,13 +49,13 @@ def _check_visualization_deps() -> None:
 # Only import submodules if matplotlib is available
 if HAS_MATPLOTLIB:
     from hydrolog.visualization.combined import plot_rainfall_runoff
-    from hydrolog.visualization.hietogram import (
-        plot_hietogram,
-        plot_hietogram_comparison,
-    )
     from hydrolog.visualization.hydrograph import (
         plot_hydrograph,
         plot_unit_hydrograph,
+    )
+    from hydrolog.visualization.hyetograph import (
+        plot_hyetograph,
+        plot_hyetograph_comparison,
     )
     from hydrolog.visualization.interpolation import (
         plot_stations_map,
@@ -109,9 +112,9 @@ if HAS_MATPLOTLIB:
         "add_peak_annotation",
         "add_stats_box",
         "format_time_axis",
-        # Hietogram
-        "plot_hietogram",
-        "plot_hietogram_comparison",
+        # Hyetograph
+        "plot_hyetograph",
+        "plot_hyetograph_comparison",
         # Hydrograph
         "plot_hydrograph",
         "plot_unit_hydrograph",
@@ -142,6 +145,10 @@ if HAS_MATPLOTLIB:
         "plot_rating_curve",
         "plot_water_level_frequency",
     ]
+
+    if not TYPE_CHECKING:
+        # the old names of Hydrolog 0.11.0, with a warning (ADR-0077)
+        __getattr__ = renamed_attributes(__name__, globals())
 else:
     __all__ = []
 

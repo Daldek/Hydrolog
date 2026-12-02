@@ -91,7 +91,7 @@ const RUNOFF_OPTIONS = Object.freeze([
 ]);
 
 /** The options of a design storm, the `rainfall` of kind design (Euler II's with its curve). */
-const DESIGN_OPTIONS = Object.freeze(["hietogram_type", "total_mm", "duration_min", "alpha", "beta", "peak_position", "depth_duration_mm"]);
+const DESIGN_OPTIONS = Object.freeze(["hyetograph_type", "total_mm", "duration_min", "alpha", "beta", "peak_position", "depth_duration_mm"]);
 
 /** The typed values that make the rainfall, for telling whether it changed. */
 const RAIN_TEXTS = Object.freeze(["values", ...DESIGN_OPTIONS, "timestep_min"]);
@@ -601,7 +601,8 @@ export function rainfallInputs(rainfall, origin = null) {
   }
   inputs.total_mm = inputText(rainfall.total_mm);
   inputs.duration_min = inputText(rainfall.duration_min);
-  inputs.hietogram_type = rainfall.hietogram_type;
+  // a document written before Hydrolog 0.11.1 names the shape hietogram_type, still read
+  inputs.hyetograph_type = rainfall.hyetograph_type ?? rainfall.hietogram_type;
   inputs.alpha = inputText(rainfall.alpha);
   inputs.beta = inputText(rainfall.beta);
   inputs.peak_position = inputText(rainfall.peak_position);

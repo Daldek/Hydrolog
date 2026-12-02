@@ -70,7 +70,7 @@ __all__ = [
 ]
 
 FORMULA_MODULES: Final[tuple[str, ...]] = (
-    "hydrolog.precipitation.hietogram",
+    "hydrolog.precipitation.hyetograph",
     "hydrolog.precipitation.interpolation",
     "hydrolog.runoff.scs_cn",
     "hydrolog.runoff.cn_lookup",

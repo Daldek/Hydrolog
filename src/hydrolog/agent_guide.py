@@ -203,7 +203,7 @@ _SERIES: Final = "/data/hydrolog/q_daily.csv"
 _REPORT: Final = "/data/hydrolog/report.md"
 _HSG: Final = "/data/hydrolog/hsg.tif"
 _SOILGRIDS: Final = "/data/kartograf/soil/{}.tif"
-_DESIGN_STORM: Final = {"hietogram_type": "beta", "total_mm": 50, "duration_min": 60}
+_DESIGN_STORM: Final = {"hyetograph_type": "beta", "total_mm": 50, "duration_min": 60}
 _HYDROGRAPH: Final = {
     "watershed_file": _WATERSHED,
     "tc_method": "kirpich",

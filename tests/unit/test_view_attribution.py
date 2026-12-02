@@ -38,9 +38,9 @@ def _view() -> dict:
 def _lines_of_a_run(lines: list[str]) -> dict[str, list[str]]:
     """The providers' lines of a run whose input carries ``lines``."""
     envelope = run_command(
-        "precip hietogram",
+        "precip hyetograph",
         {
-            "hietogram_type": "block",
+            "hyetograph_type": "block",
             "total_mm": 30,
             "duration_min": 60,
             "attribution": lines,

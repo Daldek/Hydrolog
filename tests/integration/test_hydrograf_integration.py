@@ -13,7 +13,7 @@ import pytest
 
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.morphometry import TerrainAnalysis, WatershedGeometry, WatershedParameters
-from hydrolog.precipitation import BetaHietogram
+from hydrolog.precipitation import BetaHyetograph
 from hydrolog.runoff import SCSCN, HydrographGenerator
 
 
@@ -86,11 +86,11 @@ class TestHydrografIntegration:
             cn=params.cn,
             tc_min=tc_min,
         )
-        hietogram_gen = BetaHietogram()
-        hietogram = hietogram_gen.generate(
+        hyetograph_gen = BetaHyetograph()
+        hyetograph = hyetograph_gen.generate(
             total_mm=50.0, duration_min=60, timestep_min=5
         )
-        result = generator.generate(hietogram)
+        result = generator.generate(hyetograph)
 
         # 6. Verify result
         assert result.peak_discharge_m3s > 0
@@ -271,8 +271,8 @@ class TestHydrografIntegration:
         ]
 
         results = []
-        hietogram_gen = BetaHietogram()
-        hietogram = hietogram_gen.generate(
+        hyetograph_gen = BetaHyetograph()
+        hyetograph = hyetograph_gen.generate(
             total_mm=50.0, duration_min=60, timestep_min=5
         )
 
@@ -285,7 +285,7 @@ class TestHydrografIntegration:
                 cn=params.cn,
                 tc_min=tc,
             )
-            result = generator.generate(hietogram)
+            result = generator.generate(hyetograph)
             results.append(
                 {
                     "name": params.name,

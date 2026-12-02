@@ -32,7 +32,7 @@ MODULES = (
     "hydrolog.morphometry.watershed_params",
     "hydrolog.network.stream_order",
     "hydrolog.operations.meta",
-    "hydrolog.precipitation.hietogram",
+    "hydrolog.precipitation.hyetograph",
     "hydrolog.precipitation.interpolation",
     "hydrolog.reports.formatters",
     "hydrolog.routing",

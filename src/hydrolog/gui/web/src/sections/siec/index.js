@@ -131,7 +131,7 @@ const NODE_PMAXTP_CHANNEL = "siec-node-pmaxtp";
 const PANEL_PREFIX = "sn";
 
 /** The choices of the network's rainfall: each a step of the history of its own (D9). */
-const RAIN_CHOICES = new Set(["rain_source", "hietogram_type"]);
+const RAIN_CHOICES = new Set(["rain_source", "hyetograph_type"]);
 
 /** The choices of a subcatchment's steps: each a step of the history of its own (D9). */
 const STEP_CHOICES = new Set([
@@ -142,7 +142,7 @@ const STEP_CHOICES = new Set([
   "clark_kind",
   "amc",
   "rain_source",
-  "hietogram_type",
+  "hyetograph_type",
   "pmaxtp_probability_pct",
   "pmaxtp_duration_min",
   "pmaxtp_method",

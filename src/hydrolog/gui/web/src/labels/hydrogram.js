@@ -98,7 +98,7 @@ export const hydrogram = {
     clark: "modelu Clarka",
     snyder: "modelu Snydera",
     losses: "strat SCS-CN",
-    hietogram: "hietogramu",
+    hyetograph: "hietogramu",
     pmaxtp: "opadu PMAXTP",
     series: "własnej serii opadu",
     tc_min: "tc podanego ręcznie",
@@ -196,7 +196,7 @@ export const hydrogram = {
     retry: "Pobierz ponownie",
     retryTitle: "Pobierz wysokość opadu z IMGW-PIB jeszcze raz",
     designNote:
-      "Hietogram projektowy z wysokości i czasu podanych ręcznie (`precip hietogram`). Euler II buduje się z wysokości PMAXTP kolejnych czasów trwania: daje go źródło PMAXTP.",
+      "Hietogram projektowy z wysokości i czasu podanych ręcznie (`precip hyetograph`). Euler II buduje się z wysokości PMAXTP kolejnych czasów trwania: daje go źródło PMAXTP.",
     seriesNote:
       "Wysokości opadu w kolejnych krokach `timestep_min` [mm]: wklej je z arkusza albo wczytaj kolumnę pliku CSV.",
     shape: "Rozkład w czasie",

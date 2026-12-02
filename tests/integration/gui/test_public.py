@@ -51,7 +51,7 @@ REPORT = {
     "area_km2": 10.0,
     "cn": 75,
     "tc_min": 30.0,
-    "hietogram_type": "block",
+    "hyetograph_type": "block",
     "total_mm": 50.0,
     "duration_min": 60.0,
 }

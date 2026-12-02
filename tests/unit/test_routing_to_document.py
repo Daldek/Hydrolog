@@ -16,7 +16,7 @@ import pytest
 
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.morphometry import WatershedParameters
-from hydrolog.precipitation import BlockHietogram, EulerIIHietogram
+from hydrolog.precipitation import BlockHyetograph, EulerIIHyetograph
 from hydrolog.routing import (
     Channel,
     CurveNumberRunoff,
@@ -63,7 +63,7 @@ LOWER: dict[str, Any] = {
 }
 BLOCK = {
     "kind": "design",
-    "hietogram_type": "block",
+    "hyetograph_type": "block",
     "total_mm": 30.0,
     "duration_min": 60.0,
 }
@@ -71,7 +71,7 @@ BLOCK = {
 CURVE = {"5": 15.0, "10": 22.0, "20": 30.0, "30": 35.0, "60": 45.0}
 EULER = {
     **BLOCK,
-    "hietogram_type": "euler_ii",
+    "hyetograph_type": "euler_ii",
     "total_mm": 45.0,
     "depth_duration_mm": CURVE,
 }
@@ -384,8 +384,8 @@ RUNOFFS = {
 RAINS = {
     "block": BLOCK,
     "euler": EULER,
-    "triangular": {**BLOCK, "hietogram_type": "triangular", "peak_position": 0.3},
-    "beta": {**BLOCK, "hietogram_type": "beta", "alpha": 3.0, "beta": 4.0},
+    "triangular": {**BLOCK, "hyetograph_type": "triangular", "peak_position": 0.3},
+    "beta": {**BLOCK, "hyetograph_type": "beta", "alpha": 3.0, "beta": 4.0},
     "a record": {
         "kind": "series",
         "depths_mm": [0.0, 2.0, 8.0, 12.0, 6.0, 2.0, 0.0],
@@ -453,7 +453,7 @@ class TestObjectsThatWereNeverADocument:
             "A",
             watershed=WatershedParameters(**UPPER),
             runoff=CurveNumberRunoff(tc_method="kirpich"),
-            rainfall=DesignStorm(45.0, 60.0, EulerIIHietogram(CURVE)),
+            rainfall=DesignStorm(45.0, 60.0, EulerIIHyetograph(CURVE)),
         )
         b = Subcatchment(
             "B",
@@ -471,7 +471,7 @@ class TestObjectsThatWereNeverADocument:
         network = RoutingNetwork(
             Outlet("OUT", inflow=j2),
             name="Three subcatchments",
-            rainfall=DesignStorm(30.0, 60.0, BlockHietogram()),
+            rainfall=DesignStorm(30.0, 60.0, BlockHyetograph()),
         )
 
         read = RoutingNetwork.from_document(network.to_document())
@@ -554,7 +554,7 @@ def _unlisted_rainfall():
 
 def _unlisted_runoff():
     return _network(
-        _made(runoff=Share(0.5), rainfall=DesignStorm(30.0, 60.0, BlockHietogram()))
+        _made(runoff=Share(0.5), rainfall=DesignStorm(30.0, 60.0, BlockHyetograph()))
     )
 
 

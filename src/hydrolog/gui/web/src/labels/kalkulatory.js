@@ -34,7 +34,7 @@ export const kalkulatory = {
     "cn lookup": "tr-55 hsg pokrycie",
     "cn weighted": "średnia ważona",
     "scs effective": "scs-cn amc straty",
-    "precip hietogram": "beta euler blokowy trójkątny",
+    "precip hyetograph": "beta euler blokowy trójkątny",
     "uh scs": "scs nrcs",
     "uh nash": "nash lutz kaskada",
     "uh snyder": "snyder",

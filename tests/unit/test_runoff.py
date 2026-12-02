@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 
 from hydrolog.exceptions import InvalidParameterError
-from hydrolog.precipitation import BetaHietogram, BlockHietogram
+from hydrolog.precipitation import BetaHyetograph, BlockHyetograph
 from hydrolog.runoff import (
     AMC,
     HydrographGenerator,
@@ -22,10 +22,10 @@ from hydrolog.runoff import (
 class TestHydrographGenerator:
     """Tests for HydrographGenerator."""
 
-    def test_generator_with_hietogram(self):
-        """Test generator with HietogramResult input."""
-        hietogram = BlockHietogram()
-        precip = hietogram.generate(total_mm=50.0, duration_min=60.0, timestep_min=5.0)
+    def test_generator_with_hyetograph(self):
+        """Test generator with HyetographResult input."""
+        hyetograph = BlockHyetograph()
+        precip = hyetograph.generate(total_mm=50.0, duration_min=60.0, timestep_min=5.0)
 
         generator = HydrographGenerator(area_km2=45.0, cn=72, tc_min=90.0)
         result = generator.generate(precip)
@@ -46,8 +46,8 @@ class TestHydrographGenerator:
 
     def test_generator_runoff_coefficient(self):
         """Test that runoff coefficient is calculated correctly."""
-        hietogram = BlockHietogram()
-        precip = hietogram.generate(total_mm=50.0, duration_min=60.0, timestep_min=5.0)
+        hyetograph = BlockHyetograph()
+        precip = hyetograph.generate(total_mm=50.0, duration_min=60.0, timestep_min=5.0)
 
         generator = HydrographGenerator(area_km2=45.0, cn=72, tc_min=90.0)
         result = generator.generate(precip)
@@ -61,8 +61,8 @@ class TestHydrographGenerator:
 
     def test_generator_with_amc(self):
         """Test generator with different AMC conditions."""
-        hietogram = BlockHietogram()
-        precip = hietogram.generate(total_mm=50.0, duration_min=60.0, timestep_min=5.0)
+        hyetograph = BlockHyetograph()
+        precip = hyetograph.generate(total_mm=50.0, duration_min=60.0, timestep_min=5.0)
 
         generator = HydrographGenerator(area_km2=45.0, cn=72, tc_min=90.0)
 
@@ -85,8 +85,10 @@ class TestHydrographGenerator:
 
     def test_generator_water_balance(self):
         """Test water balance (effective <= total)."""
-        hietogram = BetaHietogram(alpha=2.0, beta=5.0)
-        precip = hietogram.generate(total_mm=80.0, duration_min=120.0, timestep_min=5.0)
+        hyetograph = BetaHyetograph(alpha=2.0, beta=5.0)
+        precip = hyetograph.generate(
+            total_mm=80.0, duration_min=120.0, timestep_min=5.0
+        )
 
         generator = HydrographGenerator(area_km2=45.0, cn=75, tc_min=60.0)
         result = generator.generate(precip)
@@ -122,8 +124,8 @@ class TestHydrographGenerator:
 
     def test_generator_unit_hydrograph_result_populated(self):
         """Test that unit_hydrograph_result is populated after generate()."""
-        hietogram = BlockHietogram()
-        precip = hietogram.generate(total_mm=50.0, duration_min=60.0, timestep_min=5.0)
+        hyetograph = BlockHyetograph()
+        precip = hyetograph.generate(total_mm=50.0, duration_min=60.0, timestep_min=5.0)
 
         generator = HydrographGenerator(area_km2=45.0, cn=72, tc_min=90.0)
         result = generator.generate(precip)
@@ -378,7 +380,7 @@ class TestHydrographGeneratorSnyderDuration:
     @pytest.fixture
     def storm(self):
         """A beta storm of 50 mm in 120 min in 5-minute steps."""
-        return BetaHietogram().generate(
+        return BetaHyetograph().generate(
             total_mm=50.0, duration_min=120.0, timestep_min=5.0
         )
 

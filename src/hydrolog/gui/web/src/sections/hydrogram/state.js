@@ -174,7 +174,7 @@ export const SLOPE_FIELDS = new Set([
 ]);
 
 /** Options sent as texts; every other option is a number (the curve, an object, as it is). */
-const TEXT_OPTIONS = new Set(["tc_method", "amc", "hietogram_type", "uh_model", "nash_estimation"]);
+const TEXT_OPTIONS = new Set(["tc_method", "amc", "hyetograph_type", "uh_model", "nash_estimation"]);
 
 /** The option of the depth-duration curve Euler II is built from: depth [mm] by duration [min]. */
 const CURVE = "depth_duration_mm";
@@ -233,7 +233,7 @@ export const TC_METHODS = Object.freeze(["kirpich", "nrcs", "giandotti", "faa", 
 /** The unit hydrograph models (`uh_model`). */
 export const UH_MODELS = Object.freeze(["scs", "nash", "clark", "snyder"]);
 
-/** The hyetograph types (`hietogram_type`). */
+/** The hyetograph types (`hyetograph_type`). */
 export const SHAPES = Object.freeze(["block", "triangular", "beta", "euler_ii"]);
 
 /** The antecedent moisture conditions (`amc`). */
@@ -332,7 +332,7 @@ const RAIN_FIELDS = new Set([
 ]);
 
 /** The parts of the inputs a warning of a run belongs to: it stands while they are the run's. */
-const SETTING = Object.freeze(["uh_model", "tc_manual", "tc_method", "nash_source", "clark_kind", "rain_source", "hietogram_type"]);
+const SETTING = Object.freeze(["uh_model", "tc_manual", "tc_method", "nash_source", "clark_kind", "rain_source", "hyetograph_type"]);
 
 /**
  * Snyder's L and Lc: the options `hydrograph generate` takes them as, by the watershed's field
@@ -388,7 +388,7 @@ export function initialRain() {
     pmaxtp_fetched: null,
     total_mm: "",
     duration_min: "",
-    hietogram_type: "beta",
+    hyetograph_type: "beta",
     alpha: "",
     beta: "",
     peak_position: "",
@@ -578,7 +578,7 @@ export function pmaxtpKey(options) {
 function pmaxtpFetched(inputs) {
   const fetched = inputs.pmaxtp_fetched;
   if (!isPlainObject(fetched) || typeof fetched.depth_mm !== "number" || !Number.isFinite(fetched.depth_mm)) return null;
-  if (inputs.hietogram_type === "euler_ii" && !isCurve(fetched[CURVE])) return null;
+  if (inputs.hyetograph_type === "euler_ii" && !isCurve(fetched[CURVE])) return null;
   const key = pmaxtpKey(pmaxtpOptions(inputs));
   return key !== null && pmaxtpKey(fetched) === key ? fetched : null;
 }
@@ -761,8 +761,8 @@ export function panelFields(inputs) {
     if (inputs.rain_source === "pmaxtp") {
       names.push("pmaxtp_latitude", "pmaxtp_longitude", "pmaxtp_probability_pct", "pmaxtp_duration_min", "pmaxtp_method", "pmaxtp_depth");
     } else names.push("total_mm", "duration_min");
-    if (inputs.hietogram_type === "beta") names.push("alpha", "beta");
-    else if (Object.hasOwn(PEAK_DEFAULTS, inputs.hietogram_type)) names.push("peak_position");
+    if (inputs.hyetograph_type === "beta") names.push("alpha", "beta");
+    else if (Object.hasOwn(PEAK_DEFAULTS, inputs.hyetograph_type)) names.push("peak_position");
   }
   names.push("timestep_min");
   const model = inputs.uh_model;
@@ -873,7 +873,7 @@ export function rainRequirements(inputs) {
   const needs = (names, purpose) => Object.fromEntries(names.map((name) => [name, { purpose }]));
   if (source === "series") return needs(["values"], "series");
   if (source === "pmaxtp") return needs(["pmaxtp_latitude", "pmaxtp_longitude", "pmaxtp_probability_pct", "pmaxtp_duration_min"], "pmaxtp");
-  if (source === "design") return needs(["total_mm", "duration_min"], "hietogram");
+  if (source === "design") return needs(["total_mm", "duration_min"], "hyetograph");
   return {};
 }
 
@@ -1023,15 +1023,15 @@ export function rainTexts(inputs) {
   if (inputs.rain_source === "series") {
     used.values = inputs.values;
   } else if (inputs.rain_source === "pmaxtp" || inputs.rain_source === "design") {
-    used.hietogram_type = inputs.hietogram_type;
+    used.hyetograph_type = inputs.hyetograph_type;
     // PMAXTP's depth is the fetched one, never typed
     used.total_mm = inputs.rain_source === "pmaxtp" ? inputText(pmaxtpDepth(inputs)) : inputs.total_mm;
     used.duration_min = rainDuration(inputs);
-    const curve = inputs.hietogram_type === "euler_ii" ? rainCurve(inputs) : null;
-    if (inputs.hietogram_type === "beta") {
+    const curve = inputs.hyetograph_type === "euler_ii" ? rainCurve(inputs) : null;
+    if (inputs.hyetograph_type === "beta") {
       used.alpha = inputs.alpha;
       used.beta = inputs.beta;
-    } else if (Object.hasOwn(PEAK_DEFAULTS, inputs.hietogram_type)) {
+    } else if (Object.hasOwn(PEAK_DEFAULTS, inputs.hyetograph_type)) {
       used.peak_position = inputs.peak_position;
     } else if (curve) {
       used[CURVE] = curve;

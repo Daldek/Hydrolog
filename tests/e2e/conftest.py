@@ -300,7 +300,7 @@ def kamiennik_inputs(**changes: Any) -> dict[str, Any]:
         },
         "total_mm": "105",
         "duration_min": "",
-        "hietogram_type": "beta",
+        "hyetograph_type": "beta",
         "alpha": "2",
         "beta": "5",
         "peak_position": "",

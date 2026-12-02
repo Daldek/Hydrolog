@@ -7,11 +7,11 @@ Example
 -------
 >>> from hydrolog.reports import HydrologyReportGenerator
 >>> from hydrolog.runoff import HydrographGenerator
->>> from hydrolog.precipitation import BetaHietogram
+>>> from hydrolog.precipitation import BetaHyetograph
 >>>
 >>> # Generate hydrograph
->>> hietogram = BetaHietogram(alpha=2, beta=5)
->>> precip = hietogram.generate(total_mm=50, duration_min=120, timestep_min=10)
+>>> hyetograph = BetaHyetograph(alpha=2, beta=5)
+>>> precip = hyetograph.generate(total_mm=50, duration_min=120, timestep_min=10)
 >>> generator = HydrographGenerator(area_km2=45, cn=72, tc_min=90)
 >>> result = generator.generate(precip)
 >>>
@@ -19,7 +19,7 @@ Example
 >>> report = HydrologyReportGenerator()
 >>> report.generate(
 ...     result=result,
-...     hietogram=precip,
+...     hyetograph=precip,
 ...     watershed_name="Zlewnia Testowa",
 ...     output_path="raport.md"
 ... )

@@ -95,7 +95,7 @@ from hydrolog._warnings import HydrologWarning
 from hydrolog.exceptions import CalculationError, InvalidParameterError
 from hydrolog.morphometry.watershed_params import WatershedParameters
 from hydrolog.nogat_formulas import FormulaSpec, Source, TierBSpec
-from hydrolog.precipitation.hietogram import HietogramResult
+from hydrolog.precipitation.hyetograph import HyetographResult
 from hydrolog.routing._checks import in_range, positive, shown
 from hydrolog.routing._order import ordered
 from hydrolog.routing._reading import constructor_arguments, within, without_defaults
@@ -619,7 +619,7 @@ class NodeOutput:
         The hydrograph that leaves the node.
     run : RoutingResult or None
         The run of the routing element of a ``Channel`` or a ``Reservoir``.
-    rainfall : HietogramResult or None
+    rainfall : HyetographResult or None
         The rain that a ``Subcatchment`` that makes its own hydrograph took, at the
         time step of the network.
     source : RainfallSource or None
@@ -632,7 +632,7 @@ class NodeOutput:
 
     hydrograph: Hydrograph
     run: RoutingResult | None = None
-    rainfall: HietogramResult | None = None
+    rainfall: HyetographResult | None = None
     source: RainfallSource | None = None
     notices: tuple[RoutingNotice, ...] = ()
 
@@ -1723,7 +1723,7 @@ class NetworkResult(JsonResultMixin):
     runs : dict of str to RoutingResult
         The result of each ``Channel`` and ``Reservoir``: parameters, storage at both
         ends, volume balance and notices.
-    rainfall : dict of str to HietogramResult
+    rainfall : dict of str to HyetographResult
         The rain of each ``Subcatchment`` that made its own hydrograph, at the time
         step of the network.
     nodes : dict of str to NodeSummary
@@ -1737,7 +1737,7 @@ class NetworkResult(JsonResultMixin):
     timestep_min: float
     hydrographs: dict[str, Hydrograph]
     runs: dict[str, RoutingResult]
-    rainfall: dict[str, HietogramResult]
+    rainfall: dict[str, HyetographResult]
     nodes: dict[str, NodeSummary]
 
 
@@ -2347,7 +2347,7 @@ class RoutingNetwork:
         context = Context(self.timestep_min, self.rainfall)
         hydrographs: dict[str, Hydrograph] = {}
         runs: dict[str, RoutingResult] = {}
-        rainfall: dict[str, HietogramResult] = {}
+        rainfall: dict[str, HyetographResult] = {}
         summaries: dict[str, NodeSummary] = {}
         for node in self._nodes.values():
             inflows = [hydrographs[up.id] for up in node.inflows]

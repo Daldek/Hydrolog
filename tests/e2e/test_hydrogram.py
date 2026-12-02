@@ -108,7 +108,7 @@ KAMIENNIK = {
     "watershed": SENT,
     "tc_method": "kirpich",
     "amc": "II",
-    "hietogram_type": "beta",
+    "hyetograph_type": "beta",
     "total_mm": 105,
     "duration_min": 720,
     "alpha": 2,
@@ -1070,7 +1070,7 @@ def test_requirements_follow_the_model_and_the_tc_method(tab: Tab) -> None:
             fieldsScs: fields({uh_model: 'scs'}),
             fieldsFaa: fields({uh_model: 'clark', tc_method: 'faa'}),
             fieldsSnyder: fields({uh_model: 'snyder', rain_source: 'design',
-              hietogram_type: 'triangular'}),
+              hyetograph_type: 'triangular'}),
             sentScs: s.sentFields({...base, uh_model: 'scs'}),
             sentLutz: s.sentFields({...base, uh_model: 'nash'}),
           };
@@ -1125,8 +1125,8 @@ def test_requirements_follow_the_model_and_the_tc_method(tab: Tab) -> None:
     assert got["lutz"] == {
         "area_km2": "nash",
         "cn": "losses",
-        "total_mm": "hietogram",
-        "duration_min": "hietogram",
+        "total_mm": "hyetograph",
+        "duration_min": "hyetograph",
         "flow_path_length_km": "lutz",
         "Lc_km": "lutz",
         "flow_path_equal_area_slope_m_per_m": "lutz",
@@ -1904,7 +1904,7 @@ def test_the_state_gives_the_options_of_the_mockups_calls(tab: Tab) -> None:
               rain_source: 'series', values: '20; 40,5; 1',
             })),
             triangle: s.toOptions(variant({
-              rain_source: 'design', hietogram_type: 'triangular', duration_min: '360',
+              rain_source: 'design', hyetograph_type: 'triangular', duration_min: '360',
             })),
             ok: check({}),
             cn: check({watershed: {...read.texts, cn: '150'}}),
@@ -1958,10 +1958,10 @@ def test_the_state_gives_the_options_of_the_mockups_calls(tab: Tab) -> None:
     assert got["clark"]["clark_r_min"] == 90 and "clark_r_tc_ratio" not in got["clark"]
     assert got["manual"]["tc_min"] == 120 and "tc_method" not in got["manual"]
     assert got["series"]["values"] == [20, 40.5, 1]
-    assert not {"hietogram_type", "total_mm", "duration_min", "alpha"} & set(
+    assert not {"hyetograph_type", "total_mm", "duration_min", "alpha"} & set(
         got["series"]
     )
-    assert got["triangle"]["hietogram_type"] == "triangular"
+    assert got["triangle"]["hyetograph_type"] == "triangular"
     assert got["triangle"]["duration_min"] == 360
     assert not {"alpha", "beta", "peak_position"} & set(got["triangle"])
     # Every call the state gives runs
@@ -2166,7 +2166,7 @@ def test_euler_ii_is_built_from_the_pmaxtp_depths_of_its_probability(tab: Tab) -
     )
     assert runs.pmaxtp == []
     with (
-        run_of(page, hietogram_type="euler_ii") as ran,
+        run_of(page, hyetograph_type="euler_ii") as ran,
         page.expect_response(lambda answer: PMAXTP in answer.url) as answered,
     ):
         choose(page, "hg-shape-label", "Euler II")
@@ -2209,7 +2209,7 @@ def test_euler_ii_is_built_from_the_pmaxtp_depths_of_its_probability(tab: Tab) -
     )  # the last result, marked
 
 
-def test_hietogram_offers_no_euler_ii_and_a_kept_one_says_why(tab: Tab) -> None:
+def test_hyetograph_offers_no_euler_ii_and_a_kept_one_says_why(tab: Tab) -> None:
     # Inputs kept before Euler II needed its curve: „Hietogram” Euler II, a typed total
     seed_hydrogram(
         tab,
@@ -2217,7 +2217,7 @@ def test_hietogram_offers_no_euler_ii_and_a_kept_one_says_why(tab: Tab) -> None:
             rain_source="design",
             total_mm="40",
             duration_min="60",
-            hietogram_type="euler_ii",
+            hyetograph_type="euler_ii",
             peak_position="0,33",
             timestep_min="5",
         ),
@@ -2234,7 +2234,7 @@ def test_hietogram_offers_no_euler_ii_and_a_kept_one_says_why(tab: Tab) -> None:
     # Sent as it is, never as another storm: Hydrolog refuses it and the panel says why
     assert refused.value.status == 400
     assert [
-        (run["hietogram_type"], "depth_duration_mm" in run, "peak_position" in run)
+        (run["hyetograph_type"], "depth_duration_mm" in run, "peak_position" in run)
         for run in runs.generate
     ] == [("euler_ii", False, False)]
     expect(page.locator(f"{LEFT} [data-form-error]")).to_contain_text(
@@ -2246,7 +2246,7 @@ def test_hietogram_offers_no_euler_ii_and_a_kept_one_says_why(tab: Tab) -> None:
     # One click moves it to PMAXTP: the depths of every duration are fetched (the kept
     # depth has none) and Euler II runs with them
     with (
-        run_of(page, hietogram_type="euler_ii") as ran,
+        run_of(page, hyetograph_type="euler_ii") as ran,
         page.expect_response(lambda answer: PMAXTP in answer.url),
     ):
         note.get_by_role("button", name="Przełącz na PMAXTP").click()

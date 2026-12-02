@@ -14,7 +14,7 @@ import pytest
 
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.morphometry import WatershedParameters
-from hydrolog.precipitation import BlockHietogram
+from hydrolog.precipitation import BlockHyetograph
 from hydrolog.routing import (
     Channel,
     ControlPoint,
@@ -130,7 +130,7 @@ class TestTheOutletAlone:
             "OUT_area",
             watershed=CATCHMENT,
             runoff=CurveNumberRunoff(tc_min=90.0),
-            rainfall=DesignStorm(45.0, 60.0, BlockHietogram()),
+            rainfall=DesignStorm(45.0, 60.0, BlockHyetograph()),
         )
 
         points = ControlPointNetwork(OutletPoint("OUT", made))
@@ -436,7 +436,7 @@ class TestWhatAnEditChanges:
     def test_the_default_rain_of_the_network_is_for_the_subcatchments_that_have_none(
         self,
     ):
-        storm = DesignStorm(30.0, 60.0, BlockHietogram())
+        storm = DesignStorm(30.0, 60.0, BlockHyetograph())
         dry = Subcatchment(
             "P1_area", watershed=CATCHMENT, runoff=CurveNumberRunoff(tc_min=60.0)
         )

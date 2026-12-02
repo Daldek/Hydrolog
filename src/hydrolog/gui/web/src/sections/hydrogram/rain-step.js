@@ -174,18 +174,18 @@ function EulerNote({ inputs, set }) {
  * @returns {object} the fields
  */
 function ShapeFields({ prefix, inputs, set, infoValues, row }) {
-  const shape = inputs.hietogram_type;
+  const shape = inputs.hyetograph_type;
   const peakDefault = Object.hasOwn(PEAK_DEFAULTS, shape) ? inputText(PEAK_DEFAULTS[shape]) : "";
   return html`
     <div class="field">
       <span class="label-row">
-        <span class="label" id=${`${prefix}-shape-label`}>${texts.rain.shape}<span class="key">hietogram_type</span></span>
+        <span class="label" id=${`${prefix}-shape-label`}>${texts.rain.shape}<span class="key">hyetograph_type</span></span>
         <${InfoButton} id=${`rain-${shape}`} values=${infoValues} />
       </span>
       <${Seg}
         items=${offeredShapes(inputs).map((value) => ({ value, label: texts.rain.shapes[value] }))}
         value=${shape}
-        onChange=${(value) => set({ hietogram_type: value })}
+        onChange=${(value) => set({ hyetograph_type: value })}
         labelledBy=${`${prefix}-shape-label`}
         full=${true}
       />

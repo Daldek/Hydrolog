@@ -21,7 +21,7 @@ kind           the rainfall
 ``design``     :class:`DesignStorm`: a depth over a duration, in the shape of one of
                the hyetographs of :mod:`hydrolog.precipitation` (``block``,
                ``triangular``, ``beta``, ``euler_ii``, or a class that is added to
-               :data:`HIETOGRAMS`)
+               :data:`HYETOGRAPHS`)
 ``series``     :class:`RainfallSeries`: the depth of every time step, measured or
                made by the caller
 =============  =====================================================================
@@ -31,10 +31,10 @@ step refuses it. A design storm can be cut at any step.
 
 Examples
 --------
->>> from hydrolog.precipitation import EulerIIHietogram
+>>> from hydrolog.precipitation import EulerIIHyetograph
 >>> from hydrolog.routing import DesignStorm
->>> curve = EulerIIHietogram({10: 14.0, 20: 20.0, 30: 24.0, 60: 31.0})
->>> storm = DesignStorm(31.0, duration_min=60.0, hietogram=curve)
+>>> curve = EulerIIHyetograph({10: 14.0, 20: 20.0, 30: 24.0, 60: 31.0})
+>>> storm = DesignStorm(31.0, duration_min=60.0, hyetograph=curve)
 >>> storm.hyetograph(timestep_min=10.0).intensities_mm.round(2).tolist()
 [6.0, 14.0, 4.0, 2.91, 2.25, 1.84]
 """
@@ -43,19 +43,28 @@ from __future__ import annotations
 
 import math
 from collections.abc import Mapping
-from typing import Any, ClassVar, Protocol, Self, runtime_checkable
+from typing import (
+    TYPE_CHECKING,
+    Any,
+    ClassVar,
+    Final,
+    Protocol,
+    Self,
+    runtime_checkable,
+)
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
+from hydrolog._deprecation import renamed_attributes, renamed_keywords, warn
 from hydrolog.exceptions import InvalidParameterError
-from hydrolog.precipitation.hietogram import (
-    BetaHietogram,
-    BlockHietogram,
-    EulerIIHietogram,
-    Hietogram,
-    HietogramResult,
-    TriangularHietogram,
+from hydrolog.precipitation.hyetograph import (
+    BetaHyetograph,
+    BlockHyetograph,
+    EulerIIHyetograph,
+    Hyetograph,
+    HyetographResult,
+    TriangularHyetograph,
 )
 from hydrolog.routing._checks import as_array, positive
 from hydrolog.routing._reading import (
@@ -72,7 +81,7 @@ from hydrolog.routing.hydrograph import STEP_TOLERANCE
 from hydrolog.routing.parameters import Parameter, ParameterSource, parameter
 
 __all__ = [
-    "HIETOGRAMS",
+    "HYETOGRAPHS",
     "RAINFALL_KINDS",
     "DesignStorm",
     "RainfallSeries",
@@ -82,6 +91,10 @@ __all__ = [
 ]
 
 _DURATION_TOLERANCE = 1e-9
+
+_FORMER_TYPE: Final = "hietogram_type"
+"""The name of a design rainfall's ``hyetograph_type`` before Hydrolog 0.11.1, still
+read (ADR-0077)."""
 
 
 @runtime_checkable
@@ -107,7 +120,7 @@ class RainfallSource(Protocol):
 
     def hyetograph(
         self, timestep_min: float, duration_min: float | None = None
-    ) -> HietogramResult:
+    ) -> HyetographResult:
         """Return the rainfall of the event at a time step.
 
         Parameters
@@ -123,17 +136,17 @@ class RainfallSource(Protocol):
 
         Returns
         -------
-        HietogramResult
+        HyetographResult
             The depth of every step of the event [mm], from time 0.
         """
         ...
 
-    def describe(self, hyetograph: HietogramResult | None = None) -> list[Parameter]:
+    def describe(self, hyetograph: HyetographResult | None = None) -> list[Parameter]:
         """List the values that the rainfall uses.
 
         Parameters
         ----------
-        hyetograph : HietogramResult, optional
+        hyetograph : HyetographResult, optional
             What :meth:`hyetograph` returned; with it the list holds the values that
             the calculation derived from the source as well.
 
@@ -163,19 +176,19 @@ RAINFALL_KINDS: Registry[RainfallSource] = Registry(
 """The rainfall sources by their ``kind``, the ``kind`` of a ``rainfall`` in a document:
 a new source is a class that is registered here (``@RAINFALL_KINDS.register``)."""
 
-HIETOGRAMS: Registry[Hietogram] = Registry(
-    "hietogram type", key="hietogram_type", reason="unknown_hietogram_type"
+HYETOGRAPHS: Registry[Hyetograph] = Registry(
+    "hyetograph type", key="hyetograph_type", reason="unknown_hyetograph_type"
 )
-"""The shapes of a design storm by name, the ``hietogram_type`` of a ``design``
+"""The shapes of a design storm by name, the ``hyetograph_type`` of a ``design``
 rainfall. The arguments of the constructor of a class are the fields of its shape in a
 document and must be kept as attributes of the same name; a new shape is a
-:class:`~hydrolog.precipitation.Hietogram` that is added here
-(``HIETOGRAMS.add("name", cls)``)."""
+:class:`~hydrolog.precipitation.Hyetograph` that is added here
+(``HYETOGRAPHS.add("name", cls)``)."""
 
-HIETOGRAMS.add("block", BlockHietogram)
-HIETOGRAMS.add("triangular", TriangularHietogram)
-HIETOGRAMS.add("beta", BetaHietogram)
-HIETOGRAMS.add("euler_ii", EulerIIHietogram)
+HYETOGRAPHS.add("block", BlockHyetograph)
+HYETOGRAPHS.add("triangular", TriangularHyetograph)
+HYETOGRAPHS.add("beta", BetaHyetograph)
+HYETOGRAPHS.add("euler_ii", EulerIIHyetograph)
 
 
 def _key_text(key: object) -> str:
@@ -207,6 +220,34 @@ def _same_duration(own: float, asked: float | None, what: str) -> None:
             },
             hint="A rainfall that has a duration of its own is not stretched or cut.",
         )
+
+
+def _renamed_type(subject: str, document: Mapping[str, Any]) -> Mapping[str, Any]:
+    """Return a design rainfall with its ``hietogram_type`` as ``hyetograph_type``.
+
+    The former name warns (``deprecated``, no version named). Given beside
+    ``hyetograph_type`` it must name the same shape: else ``details.reason``
+    ``conflict``, with ``details.field`` the former name. ``None`` is not given.
+    """
+    if _FORMER_TYPE not in document:
+        return document
+    renamed = {key: value for key, value in document.items() if key != _FORMER_TYPE}
+    value = document[_FORMER_TYPE]
+    if value is None:
+        return renamed
+    current = renamed.get("hyetograph_type")
+    if current is not None and current != value:
+        fail(
+            f"{subject} names two shapes: 'hyetograph_type' {current!r} and "
+            f"{_FORMER_TYPE!r} {value!r}, its deprecated name",
+            reason="conflict",
+            hint="Give only 'hyetograph_type'.",
+            field=_FORMER_TYPE,
+            replacement="hyetograph_type",
+        )
+    warn(_FORMER_TYPE, "hyetograph_type", removed_in=None)
+    renamed["hyetograph_type"] = value
+    return renamed
 
 
 def rainfall_from_document(document: object) -> RainfallSource:
@@ -268,7 +309,7 @@ def rainfall_to_document(source: RainfallSource) -> dict[str, Any]:
 class DesignStorm:
     """A design storm: a depth over a duration, in the shape of a hyetograph.
 
-    The depth is spread over the duration by the ``hietogram`` (the generators of
+    The depth is spread over the duration by the ``hyetograph`` (the generators of
     :mod:`hydrolog.precipitation`), cut at the time step of the network. The duration
     is the duration of the storm, not of the network, and must be a whole number of
     steps: the storm then lasts its duration and holds its depth, and another step is
@@ -279,45 +320,46 @@ class DesignStorm:
     ----------
     total_mm : float
         Depth of the storm [mm], > 0; for an Euler II storm the depth of its curve at
-        the duration (:meth:`EulerIIHietogram.depth_mm
-        <hydrolog.precipitation.EulerIIHietogram.depth_mm>`).
+        the duration (:meth:`EulerIIHyetograph.depth_mm
+        <hydrolog.precipitation.EulerIIHyetograph.depth_mm>`).
     duration_min : float
         Duration of the storm [min], > 0.
-    hietogram : Hietogram
-        The shape: ``BlockHietogram()``, ``TriangularHietogram(peak_position=0.4)``,
-        ``BetaHietogram(alpha=2, beta=5)``, ``EulerIIHietogram(depth_duration_mm)``
-        or any class added to :data:`HIETOGRAMS`.
+    hyetograph : Hyetograph
+        The shape: ``BlockHyetograph()``, ``TriangularHyetograph(peak_position=0.4)``,
+        ``BetaHyetograph(alpha=2, beta=5)``, ``EulerIIHyetograph(depth_duration_mm)``
+        or any class added to :data:`HYETOGRAPHS`.
 
     Raises
     ------
     InvalidParameterError
         If ``total_mm`` or ``duration_min`` is not a finite number above zero, or
-        ``hietogram`` is not a :class:`~hydrolog.precipitation.Hietogram`.
+        ``hyetograph`` is not a :class:`~hydrolog.precipitation.Hyetograph`.
 
     Examples
     --------
-    >>> from hydrolog.precipitation import BlockHietogram
+    >>> from hydrolog.precipitation import BlockHyetograph
     >>> from hydrolog.routing import DesignStorm
-    >>> storm = DesignStorm(30.0, 60.0, BlockHietogram())
+    >>> storm = DesignStorm(30.0, 60.0, BlockHyetograph())
     >>> storm.hyetograph(20.0).intensities_mm.tolist()
     [10.0, 10.0, 10.0]
     """
 
     kind: ClassVar[str] = "design"
 
+    @renamed_keywords(hietogram="hyetograph")
     def __init__(
-        self, total_mm: float, duration_min: float, hietogram: Hietogram
+        self, total_mm: float, duration_min: float, hyetograph: Hyetograph
     ) -> None:
         """Create the rainfall."""
         self._total_mm = positive(total_mm, "total_mm")
         self._duration_min = positive(duration_min, "duration_min")
-        if not isinstance(hietogram, Hietogram):
+        if not isinstance(hyetograph, Hyetograph):
             raise InvalidParameterError(
-                "The shape of a design storm must be a Hietogram, not "
-                f"{type(hietogram).__name__}",
-                details={"option": "hietogram", "reason": "type"},
+                "The shape of a design storm must be a Hyetograph, not "
+                f"{type(hyetograph).__name__}",
+                details={"option": "hyetograph", "reason": "type"},
             )
-        self._hietogram = hietogram
+        self._hyetograph = hyetograph
 
     @property
     def total_mm(self) -> float:
@@ -330,9 +372,18 @@ class DesignStorm:
         return self._duration_min
 
     @property
-    def hietogram(self) -> Hietogram:
-        """Hietogram: the shape of the storm."""
-        return self._hietogram
+    def shape(self) -> Hyetograph:
+        """Hyetograph: the shape of the storm (``hietogram`` before Hydrolog 0.11.1).
+
+        Not ``hyetograph``: that is the method that cuts the storm at a time step.
+        """
+        return self._hyetograph
+
+    @property
+    def hietogram(self) -> Hyetograph:
+        """Deprecated name of :attr:`shape`; Hydrolog 0.12.0 removes it."""
+        warn("DesignStorm.hietogram", "DesignStorm.shape", stacklevel=2)
+        return self._hyetograph
 
     @property
     def timestep_min(self) -> float | None:
@@ -341,7 +392,7 @@ class DesignStorm:
 
     def hyetograph(
         self, timestep_min: float, duration_min: float | None = None
-    ) -> HietogramResult:
+    ) -> HyetographResult:
         """Return the storm cut at ``timestep_min``.
 
         Parameters
@@ -354,7 +405,7 @@ class DesignStorm:
 
         Returns
         -------
-        HietogramResult
+        HyetographResult
             The depth of every step [mm].
 
         Raises
@@ -366,7 +417,7 @@ class DesignStorm:
         """
         step = positive(timestep_min, "timestep_min")
         _same_duration(self._duration_min, duration_min, "The design storm")
-        return self._hietogram.generate(
+        return self._hyetograph.generate(
             total_mm=self._total_mm,
             duration_min=self._duration_min,
             timestep_min=step,
@@ -378,21 +429,21 @@ class DesignStorm:
         A mapping (the depth-duration curve of Euler II) is written as a JSON object:
         its keys are numbers, which become their shortest text (``60.0`` -> ``"60"``).
         """
-        names, _ = constructor_arguments(type(self._hietogram))
+        names, _ = constructor_arguments(type(self._hyetograph))
         return {
-            name: _native(getattr(self._hietogram, name))
+            name: _native(getattr(self._hyetograph, name))
             for name in names
-            if hasattr(self._hietogram, name)
+            if hasattr(self._hyetograph, name)
         }
 
     def _shape_name(self) -> str:
-        """Return the name of the shape in :data:`HIETOGRAMS`, else its class name."""
+        """Return the name of the shape in :data:`HYETOGRAPHS`, else its class name."""
         try:
-            return HIETOGRAMS.name_of(self._hietogram)
+            return HYETOGRAPHS.name_of(self._hyetograph)
         except InvalidParameterError:
-            return type(self._hietogram).__name__
+            return type(self._hyetograph).__name__
 
-    def describe(self, hyetograph: HietogramResult | None = None) -> list[Parameter]:
+    def describe(self, hyetograph: HyetographResult | None = None) -> list[Parameter]:
         """List the depth, the duration, the shape and, with a run, the time step.
 
         The arguments of the shape are ``"default"`` when they are the defaults of its
@@ -402,9 +453,9 @@ class DesignStorm:
         listed = [
             parameter("total_mm", self._total_mm, "given"),
             parameter("duration_min", self._duration_min, "given"),
-            parameter("hietogram_type", self._shape_name(), "given"),
+            parameter("hyetograph_type", self._shape_name(), "given"),
         ]
-        defaults = constructor_defaults(type(self._hietogram))
+        defaults = constructor_defaults(type(self._hyetograph))
         for name, value in self._shape().items():
             if isinstance(value, Mapping):
                 continue
@@ -421,47 +472,51 @@ class DesignStorm:
     def to_document(self) -> dict[str, Any]:
         """Return the document of the storm, with its ``kind``.
 
-        The fields are ``hietogram_type``, ``total_mm``, ``duration_min`` and the
+        The fields are ``hyetograph_type``, ``total_mm``, ``duration_min`` and the
         arguments of the shape that are not the defaults of its class.
 
         Raises
         ------
         InvalidParameterError
             With ``details.reason`` ``unregistered`` if the shape is not in
-            :data:`HIETOGRAMS`: a document cannot name it.
+            :data:`HYETOGRAPHS`: a document cannot name it.
         """
-        name = HIETOGRAMS.name_of(self._hietogram)
+        name = HYETOGRAPHS.name_of(self._hyetograph)
         return {
             "kind": self.kind,
-            "hietogram_type": name,
+            "hyetograph_type": name,
             "total_mm": self._total_mm,
             "duration_min": self._duration_min,
-            **without_defaults(type(self._hietogram), self._shape()),
+            **without_defaults(type(self._hyetograph), self._shape()),
         }
 
     @classmethod
     def from_document(cls, document: Mapping[str, Any]) -> Self:
         """Read the object of a document.
 
-        The fields are ``hietogram_type``, ``total_mm``, ``duration_min`` and the
+        The fields are ``hyetograph_type``, ``total_mm``, ``duration_min`` and the
         arguments of that shape (``alpha`` and ``beta``; ``peak_position``;
-        ``depth_duration_mm``).
+        ``depth_duration_mm``). The name of ``hyetograph_type`` before Hydrolog 0.11.1,
+        ``hietogram_type``, is read with the warning ``deprecated``, which names no
+        version that removes it: people keep their documents (ADR-0077).
 
         Raises
         ------
         InvalidParameterError
-            With ``details.reason`` ``missing_field``, ``unknown_hietogram_type``,
-            ``unknown_field`` (a field that the shape does not take) or the reason of
+            With ``details.reason`` ``missing_field``, ``unknown_hyetograph_type``,
+            ``unknown_field`` (a field that the shape does not take), ``conflict``
+            (``hietogram_type`` beside another ``hyetograph_type``) or the reason of
             the value, and ``details.field``.
         """
         subject = "A design rainfall"
-        type_name = required(subject, document, "hietogram_type")
-        shape_cls = HIETOGRAMS.resolve(type_name, subject, field="hietogram_type")
+        document = _renamed_type(subject, document)
+        type_name = required(subject, document, "hyetograph_type")
+        shape_cls = HYETOGRAPHS.resolve(type_name, subject, field="hyetograph_type")
         names, needed = constructor_arguments(shape_cls)
         check_fields(
             subject,
             document,
-            ("kind", "hietogram_type", "total_mm", "duration_min", *names),
+            ("kind", "hyetograph_type", "total_mm", "duration_min", *names),
         )
         total = required(subject, document, "total_mm")
         duration = required(subject, document, "duration_min")
@@ -476,7 +531,7 @@ class DesignStorm:
             name: document[name] for name in names if document.get(name) is not None
         }
         try:
-            hietogram = shape_cls(**shape)
+            hyetograph = shape_cls(**shape)
         except InvalidParameterError as exc:
             option = exc.details.get("option")
             if option in names:
@@ -491,9 +546,9 @@ class DesignStorm:
             fail(
                 str(exc),
                 reason="invalid_value",
-                field=argument if argument in names else "hietogram_type",
+                field=argument if argument in names else "hyetograph_type",
             )
-        return cls(total, duration, hietogram)
+        return cls(total, duration, hyetograph)
 
     def __eq__(self, other: object) -> bool:
         """Compare the documents of two storms."""
@@ -507,7 +562,7 @@ class DesignStorm:
         """Return the depth, the duration and the shape."""
         return (
             f"DesignStorm(total_mm={self._total_mm:g}, "
-            f"duration_min={self._duration_min:g}, hietogram={self._shape_name()!r})"
+            f"duration_min={self._duration_min:g}, hyetograph={self._shape_name()!r})"
         )
 
 
@@ -586,7 +641,7 @@ class RainfallSeries:
 
     def hyetograph(
         self, timestep_min: float, duration_min: float | None = None
-    ) -> HietogramResult:
+    ) -> HyetographResult:
         """Return the series as a hyetograph, at its own time step.
 
         Parameters
@@ -598,7 +653,7 @@ class RainfallSeries:
 
         Returns
         -------
-        HietogramResult
+        HyetographResult
             The depth of every step [mm], the times being the ends of the steps.
 
         Raises
@@ -622,7 +677,7 @@ class RainfallSeries:
             )
         _same_duration(self.duration_min, duration_min, "The rainfall series")
         count = len(self._depths_mm)
-        return HietogramResult(
+        return HyetographResult(
             times_min=np.arange(1, count + 1, dtype=np.float64) * self._timestep_min,
             intensities_mm=self._depths_mm.copy(),
             total_mm=float(self._depths_mm.sum()),
@@ -630,7 +685,7 @@ class RainfallSeries:
             timestep_min=self._timestep_min,
         )
 
-    def describe(self, hyetograph: HietogramResult | None = None) -> list[Parameter]:
+    def describe(self, hyetograph: HyetographResult | None = None) -> list[Parameter]:
         """List the time step (given), the depth and the duration (computed)."""
         return [
             parameter("timestep_min", self._timestep_min, "given"),
@@ -679,3 +734,8 @@ class RainfallSeries:
             f"RainfallSeries({len(self._depths_mm)} steps of "
             f"{self._timestep_min:g} min, total_mm={self._depths_mm.sum():g})"
         )
+
+
+if not TYPE_CHECKING:
+    # the old names of Hydrolog 0.11.0, with a warning (ADR-0077)
+    __getattr__ = renamed_attributes(__name__, globals())

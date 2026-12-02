@@ -9,7 +9,7 @@ protocol only.
 
 import numpy as np
 
-from hydrolog.precipitation import Hietogram, HietogramResult
+from hydrolog.precipitation import Hyetograph, HyetographResult
 from hydrolog.routing import Hydrograph
 
 
@@ -27,7 +27,7 @@ class Constant:
         return None
 
     def hyetograph(self, timestep_min, duration_min=None):
-        return HietogramResult(
+        return HyetographResult(
             times_min=np.arange(1, self.steps + 1) * timestep_min,
             intensities_mm=np.full(self.steps, float(self.depth_mm)),
             total_mm=float(self.depth_mm * self.steps),
@@ -48,7 +48,7 @@ class Constant:
         return cls(document["depth_mm"], document["steps"])
 
 
-class Growing(Hietogram):
+class Growing(Hyetograph):
     """A shape of a design storm: the rain grows as a power of the step."""
 
     def __init__(self, growth=1.0):
@@ -57,7 +57,7 @@ class Growing(Hietogram):
     def generate(self, total_mm, duration_min, timestep_min=5.0):
         count = self._validate_params(total_mm, duration_min, timestep_min)
         weights = np.arange(1, count + 1) ** self.growth
-        return HietogramResult(
+        return HyetographResult(
             times_min=np.arange(1, count + 1) * timestep_min,
             intensities_mm=total_mm * weights / weights.sum(),
             total_mm=total_mm,

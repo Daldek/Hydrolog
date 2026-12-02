@@ -2605,11 +2605,11 @@ def test_the_work_kept_per_structure_equals_the_plain_one(page: Any) -> None:
 RAINFALL = """const mp = await import('./src/handoff/mapping.js');
 const hs = await import('./src/sections/hydrogram/state.js');
 const of = (patch) => ({...hs.initialRain(), ...patch});
-const design = {kind: 'design', hietogram_type: 'block', total_mm: 30,
+const design = {kind: 'design', hyetograph_type: 'block', total_mm: 30,
                 duration_min: 60};
 const series = {kind: 'series', depths_mm: [1.5, 2, 0.5], timestep_min: 10};
-const storm = {kind: 'design', hietogram_type: 'beta', total_mm: 105, duration_min: 720,
-               alpha: 2, beta: 5};
+const storm = {kind: 'design', hyetograph_type: 'beta', total_mm: 105,
+               duration_min: 720, alpha: 2, beta: 5};
 const own = {rainfall: {source: 'pmaxtp', latitude: 51.0154, longitude: 15.89,
                         probability_percent: 1, duration_min: 720, method: 'AMP'}};
 const shed = {rainfall: {source: 'pmaxtp', probability_percent: 1, duration_min: 720},
@@ -2629,7 +2629,7 @@ return {
 
 def test_a_rainfall_goes_to_the_steps_inputs_and_back(page: Any) -> None:
     got = js(page, RAINFALL)
-    shape = {"hietogram_type": "block", "alpha": "", "beta": "", "peak_position": ""}
+    shape = {"hyetograph_type": "block", "alpha": "", "beta": "", "peak_position": ""}
     assert got["design"] == {
         "rain_source": "design",
         "total_mm": "30",
@@ -2658,7 +2658,7 @@ def test_a_rainfall_goes_to_the_steps_inputs_and_back(page: Any) -> None:
         "pmaxtp_duration_min": "720",
         "total_mm": "105",
         "duration_min": "720",
-        "hietogram_type": "beta",
+        "hyetograph_type": "beta",
         "alpha": "2",
         "beta": "5",
         "peak_position": "",
@@ -2681,13 +2681,13 @@ def test_a_rainfall_goes_to_the_steps_inputs_and_back(page: Any) -> None:
     assert got["otherDuration"] == "design"
     assert got["noPoint"] == "design"
     # Back to the document: the same rainfall, PMAXTP's depth as its total
-    design = {"kind": "design", "hietogram_type": "block"}
+    design = {"kind": "design", "hyetograph_type": "block"}
     assert got["round"] == [
         {**design, "total_mm": 30, "duration_min": 60},
         {"kind": "series", "depths_mm": [1.5, 2, 0.5], "timestep_min": 10},
         {
             "kind": "design",
-            "hietogram_type": "beta",
+            "hyetograph_type": "beta",
             "total_mm": 105,
             "duration_min": 720,
             "alpha": 2,
@@ -2695,7 +2695,7 @@ def test_a_rainfall_goes_to_the_steps_inputs_and_back(page: Any) -> None:
         },
         {
             "kind": "design",
-            "hietogram_type": "beta",
+            "hyetograph_type": "beta",
             "total_mm": 105,
             "duration_min": 720,
             "alpha": 2,
@@ -2705,7 +2705,7 @@ def test_a_rainfall_goes_to_the_steps_inputs_and_back(page: Any) -> None:
     # PMAXTP before its fetch has no depth yet
     assert got["unfetched"] == {
         "kind": "design",
-        "hietogram_type": "beta",
+        "hyetograph_type": "beta",
         "duration_min": 720,
         "alpha": 2,
         "beta": 5,
@@ -2725,22 +2725,22 @@ const options = {latitude: 51.0154, longitude: 15.89, duration_min: 60,
                  probability_percent: 1, method: 'POT'};
 const atlas = {...hs.initialRain(), rain_source: 'pmaxtp', pmaxtp_latitude: '51,0154',
   pmaxtp_longitude: '15,89', pmaxtp_probability_pct: '1', pmaxtp_duration_min: '60',
-  hietogram_type: 'euler_ii', peak_position: '0,4'};
+  hyetograph_type: 'euler_ii', peak_position: '0,4'};
 const fetched = hs.pmaxtpRecord(options, {depth_mm: 46.28, depth_duration_mm: curve});
 const old = hs.pmaxtpRecord(options, {depth_mm: 46.28});
-const storm = {kind: 'design', hietogram_type: 'euler_ii', total_mm: 46.28,
+const storm = {kind: 'design', hyetograph_type: 'euler_ii', total_mm: 46.28,
                duration_min: 60, depth_duration_mm: curve};
 const own = {rainfall: {source: 'pmaxtp', latitude: 51.0154, longitude: 15.89,
                         probability_percent: 1, duration_min: 60, method: 'POT'}};
 const design = {...hs.initialRain(), ...mp.rainfallInputs(storm)};
-const bare = {...hs.initialRain(), rain_source: 'design', hietogram_type: 'euler_ii',
+const bare = {...hs.initialRain(), rain_source: 'design', hyetograph_type: 'euler_ii',
               total_mm: '40', duration_min: '60'};
 return {
   sent: hs.rainOptions({...atlas, pmaxtp_fetched: fetched}),
-  triangle: hs.rainOptions({...atlas, hietogram_type: 'triangular',
+  triangle: hs.rainOptions({...atlas, hyetograph_type: 'triangular',
                             pmaxtp_fetched: fetched}),
   depthWithoutCurve: [hs.pmaxtpDepth({...atlas, pmaxtp_fetched: old}),
-    hs.pmaxtpDepth({...atlas, hietogram_type: 'beta', pmaxtp_fetched: old})],
+    hs.pmaxtpDepth({...atlas, hyetograph_type: 'beta', pmaxtp_fetched: old})],
   written: mp.rainfallOf({...atlas, pmaxtp_fetched: fetched}),
   design: [design.rain_source, mp.rainfallOf(design)],
   ownPoint: mp.rainfallInputs(storm, own).pmaxtp_fetched,
@@ -2763,7 +2763,7 @@ def test_euler_ii_takes_the_curve_of_its_pmaxtp_depth_or_of_its_document(
     curve = {"5": 21.02, "10": 26.19, "15": 29.8, "30": 37.13, "45": 42.24, "60": 46.28}
     storm = {
         "kind": "design",
-        "hietogram_type": "euler_ii",
+        "hyetograph_type": "euler_ii",
         "total_mm": 46.28,
         "duration_min": 60,
         "depth_duration_mm": curve,
@@ -2792,7 +2792,7 @@ def test_euler_ii_takes_the_curve_of_its_pmaxtp_depth_or_of_its_document(
     # which Hydrolog refuses rather than computing another storm
     assert got["bare"] == {
         "kind": "design",
-        "hietogram_type": "euler_ii",
+        "hyetograph_type": "euler_ii",
         "total_mm": 40,
         "duration_min": 60,
     }

@@ -174,7 +174,7 @@ def test_pmaxtps_euler_ii_writes_its_curve_and_opens_again_with_it(
     # The document's rainfall: the PMAXTP depth of D and the depths of every duration
     storm = {
         "kind": "design",
-        "hietogram_type": "euler_ii",
+        "hyetograph_type": "euler_ii",
         "total_mm": 46.28,
         "duration_min": 60,
         "depth_duration_mm": pmaxtp_curve("1"),

@@ -12,14 +12,14 @@ import pytest
 
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.precipitation import (
-    BetaHietogram,
-    BlockHietogram,
-    EulerIIHietogram,
-    HietogramResult,
-    TriangularHietogram,
+    BetaHyetograph,
+    BlockHyetograph,
+    EulerIIHyetograph,
+    HyetographResult,
+    TriangularHyetograph,
 )
 from hydrolog.routing import (
-    HIETOGRAMS,
+    HYETOGRAPHS,
     RAINFALL_KINDS,
     DesignStorm,
     RainfallSeries,
@@ -33,10 +33,10 @@ from ._routing_extensions import Constant, Growing
 CURVE = {5.0: 15.0, 10.0: 22.0, 20.0: 30.0, 30.0: 35.0, 60.0: 45.0}
 
 SHAPES = {
-    "block": BlockHietogram(),
-    "triangular": TriangularHietogram(peak_position=0.4),
-    "beta": BetaHietogram(alpha=3.0, beta=4.0),
-    "euler_ii": EulerIIHietogram(CURVE),
+    "block": BlockHyetograph(),
+    "triangular": TriangularHyetograph(peak_position=0.4),
+    "beta": BetaHyetograph(alpha=3.0, beta=4.0),
+    "euler_ii": EulerIIHyetograph(CURVE),
 }
 
 
@@ -61,14 +61,14 @@ class TestADesignStorm:
         assert (cut.total_mm, cut.duration_min, cut.timestep_min) == (45.0, 60.0, step)
 
     def test_it_takes_any_step_and_a_source_with_the_protocol_is_what_it_is(self):
-        storm = DesignStorm(45.0, 60.0, BlockHietogram())
+        storm = DesignStorm(45.0, 60.0, BlockHyetograph())
 
         assert storm.timestep_min is None
         assert isinstance(storm, RainfallSource)
         assert not isinstance(object(), RainfallSource)
 
     def test_it_lasts_what_it_lasts_and_is_not_stretched(self):
-        storm = DesignStorm(45.0, 60.0, BlockHietogram())
+        storm = DesignStorm(45.0, 60.0, BlockHyetograph())
 
         assert storm.hyetograph(10.0, duration_min=60.0).n_steps == 6
         error = refused(lambda: storm.hyetograph(10.0, duration_min=120.0))
@@ -76,7 +76,7 @@ class TestADesignStorm:
         assert error.details["expected"] == 60.0 and error.details["value"] == 120.0
 
     def test_a_step_longer_than_the_storm_is_the_error_of_the_generator(self):
-        storm = DesignStorm(45.0, 30.0, BlockHietogram())
+        storm = DesignStorm(45.0, 30.0, BlockHyetograph())
 
         error = refused(lambda: storm.hyetograph(60.0))
         assert "cannot exceed" in str(error)
@@ -84,13 +84,13 @@ class TestADesignStorm:
     @pytest.mark.parametrize(
         ("total", "duration", "shape", "option", "reason"),
         [
-            (0.0, 60.0, BlockHietogram(), "total_mm", "exclusive_minimum"),
-            (-3.0, 60.0, BlockHietogram(), "total_mm", "exclusive_minimum"),
-            (45.0, 0.0, BlockHietogram(), "duration_min", "exclusive_minimum"),
-            ("45", 60.0, BlockHietogram(), "total_mm", "type"),
-            (float("inf"), 60.0, BlockHietogram(), "total_mm", "not_finite"),
-            (45.0, 60.0, "euler_ii", "hietogram", "type"),
-            (45.0, 60.0, EulerIIHietogram, "hietogram", "type"),
+            (0.0, 60.0, BlockHyetograph(), "total_mm", "exclusive_minimum"),
+            (-3.0, 60.0, BlockHyetograph(), "total_mm", "exclusive_minimum"),
+            (45.0, 0.0, BlockHyetograph(), "duration_min", "exclusive_minimum"),
+            ("45", 60.0, BlockHyetograph(), "total_mm", "type"),
+            (float("inf"), 60.0, BlockHyetograph(), "total_mm", "not_finite"),
+            (45.0, 60.0, "euler_ii", "hyetograph", "type"),
+            (45.0, 60.0, EulerIIHyetograph, "hyetograph", "type"),
         ],
     )
     def test_a_value_that_is_not_valid_is_refused_by_its_option(
@@ -102,14 +102,14 @@ class TestADesignStorm:
         assert error.details["reason"] == reason
 
     def test_it_says_what_it_uses_and_where_each_value_came_from(self):
-        storm = DesignStorm(45.0, 60.0, TriangularHietogram())
+        storm = DesignStorm(45.0, 60.0, TriangularHyetograph())
         listed = {p.name: p for p in storm.describe()}
         run = {p.name: p for p in storm.describe(storm.hyetograph(10.0))}
 
         assert [(p.name, p.value, p.unit, p.source) for p in listed.values()] == [
             ("total_mm", 45.0, "mm", "given"),
             ("duration_min", 60.0, "min", "given"),
-            ("hietogram_type", "triangular", None, "given"),
+            ("hyetograph_type", "triangular", None, "given"),
             ("peak_position", 0.5, None, "default"),
         ]
         assert run["timestep_min"].value == 10.0
@@ -117,7 +117,7 @@ class TestADesignStorm:
             "min",
             "computed",
         )
-        shaped = DesignStorm(45.0, 60.0, TriangularHietogram(peak_position=0.4))
+        shaped = DesignStorm(45.0, 60.0, TriangularHyetograph(peak_position=0.4))
         assert {p.name: p.source for p in shaped.describe()}["peak_position"] == "given"
 
 
@@ -127,7 +127,7 @@ class TestASeries:
 
         cut = record.hyetograph(10.0)
 
-        assert isinstance(cut, HietogramResult)
+        assert isinstance(cut, HyetographResult)
         np.testing.assert_array_equal(cut.intensities_mm, [0.0, 4.0, 11.0, 6.0, 1.0])
         np.testing.assert_array_equal(cut.times_min, [10.0, 20.0, 30.0, 40.0, 50.0])
         assert (cut.total_mm, cut.duration_min, cut.timestep_min) == (22.0, 50.0, 10.0)
@@ -192,14 +192,14 @@ class TestASeries:
 
 DESIGN = {
     "kind": "design",
-    "hietogram_type": "euler_ii",
+    "hyetograph_type": "euler_ii",
     "total_mm": 45.0,
     "duration_min": 60.0,
     "depth_duration_mm": {"5": 15.0, "10": 22.0, "20": 30.0, "30": 35.0, "60": 45.0},
 }
 TRIANGLE = {
     "kind": "design",
-    "hietogram_type": "triangular",
+    "hyetograph_type": "triangular",
     "total_mm": 45.0,
     "duration_min": 60.0,
 }
@@ -225,8 +225,8 @@ class TestTheDocument:
         )
 
     def test_a_default_is_left_out_of_the_document_and_a_given_value_is_not(self):
-        plain = DesignStorm(45.0, 60.0, TriangularHietogram())
-        peaked = DesignStorm(45.0, 60.0, TriangularHietogram(peak_position=0.4))
+        plain = DesignStorm(45.0, 60.0, TriangularHyetograph())
+        peaked = DesignStorm(45.0, 60.0, TriangularHyetograph(peak_position=0.4))
 
         assert "peak_position" not in plain.to_document()
         assert peaked.to_document()["peak_position"] == 0.4
@@ -234,7 +234,7 @@ class TestTheDocument:
         assert plain != peaked
 
     def test_the_curve_of_euler_ii_is_written_as_an_object_of_durations(self):
-        storm = DesignStorm(45.0, 60.0, EulerIIHietogram(CURVE))
+        storm = DesignStorm(45.0, 60.0, EulerIIHyetograph(CURVE))
 
         assert storm.to_document() == DESIGN
         assert "depth_duration_mm" not in {p.name for p in storm.describe()}
@@ -255,14 +255,14 @@ class TestTheDocument:
                 {"field": "kind", "value": "radar", "allowed": ["design", "series"]},
             ),
             (
-                {**DESIGN, "hietogram_type": None},
+                {**DESIGN, "hyetograph_type": None},
                 "missing_field",
-                {"field": "hietogram_type"},
+                {"field": "hyetograph_type"},
             ),
             (
-                {**DESIGN, "hietogram_type": "gauss"},
-                "unknown_hietogram_type",
-                {"field": "hietogram_type", "value": "gauss"},
+                {**DESIGN, "hyetograph_type": "gauss"},
+                "unknown_hyetograph_type",
+                {"field": "hyetograph_type", "value": "gauss"},
             ),
             (
                 {**DESIGN, "alpha": 2.0},
@@ -285,7 +285,7 @@ class TestTheDocument:
                 {"option": "depth_duration_mm", "durations_min": [5.0, 10.0]},
             ),
             (
-                {**TRIANGLE, "hietogram_type": "beta", "peak_position": 0.3},
+                {**TRIANGLE, "hyetograph_type": "beta", "peak_position": 0.3},
                 "unknown_field",
                 {"field": "peak_position"},
             ),
@@ -296,7 +296,7 @@ class TestTheDocument:
             ),
             ({**DESIGN, "total_mm": -1}, "exclusive_minimum", {"option": "total_mm"}),
             (
-                {**TRIANGLE, "hietogram_type": "beta", "alpha": -1},
+                {**TRIANGLE, "hyetograph_type": "beta", "alpha": -1},
                 "exclusive_minimum",
                 {"field": "alpha", "option": "alpha"},
             ),
@@ -324,10 +324,10 @@ class TestTheDocument:
 
     def test_the_kinds_and_the_shapes_are_what_the_package_has(self):
         assert RAINFALL_KINDS.names == ("design", "series")
-        assert HIETOGRAMS.names == ("block", "triangular", "beta", "euler_ii")
+        assert HYETOGRAPHS.names == ("block", "triangular", "beta", "euler_ii")
         assert RAINFALL_KINDS["series"] is RainfallSeries
-        assert HIETOGRAMS["euler_ii"] is EulerIIHietogram
-        assert HIETOGRAMS.name_of(EulerIIHietogram(CURVE)) == "euler_ii"
+        assert HYETOGRAPHS["euler_ii"] is EulerIIHyetograph
+        assert HYETOGRAPHS.name_of(EulerIIHyetograph(CURVE)) == "euler_ii"
 
 
 class TestExtending:
@@ -353,10 +353,10 @@ class TestExtending:
         assert "unreadable" not in RAINFALL_KINDS
 
     def test_a_new_shape_is_named_by_its_type_and_its_arguments(self, monkeypatch):
-        monkeypatch.setitem(HIETOGRAMS._classes, "late", Growing)
+        monkeypatch.setitem(HYETOGRAPHS._classes, "late", Growing)
 
         storm = rainfall_from_document(
-            {**TRIANGLE, "hietogram_type": "late", "growth": 2.0}
+            {**TRIANGLE, "hyetograph_type": "late", "growth": 2.0}
         )
 
         assert isinstance(storm, DesignStorm)
@@ -367,12 +367,12 @@ class TestExtending:
         assert storm.to_document()["growth"] == 2.0
         assert "growth" not in DesignStorm(45.0, 60.0, Growing()).to_document()
         names = {p.name: p.value for p in storm.describe()}
-        assert names["hietogram_type"] == "late" and names["growth"] == 2.0
+        assert names["hyetograph_type"] == "late" and names["growth"] == 2.0
 
     def test_a_shape_that_is_not_registered_is_described_but_not_written(self):
         storm = DesignStorm(45.0, 60.0, Growing())
 
-        assert {p.name: p.value for p in storm.describe()}["hietogram_type"] == (
+        assert {p.name: p.value for p in storm.describe()}["hyetograph_type"] == (
             "Growing"
         )
         error = refused(storm.to_document)

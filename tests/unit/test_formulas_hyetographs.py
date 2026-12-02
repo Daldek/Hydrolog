@@ -38,12 +38,12 @@ from hydrolog.nogat_formulas import (
     type_cases,
 )
 from hydrolog.precipitation import (
-    BetaHietogram,
-    BlockHietogram,
-    EulerIIHietogram,
-    TriangularHietogram,
+    BetaHyetograph,
+    BlockHyetograph,
+    EulerIIHyetograph,
+    TriangularHyetograph,
 )
-from hydrolog.precipitation.hietogram import (
+from hydrolog.precipitation.hyetograph import (
     BETA,
     BLOCK,
     EULER_II,
@@ -232,10 +232,10 @@ def test_the_delegated_incomplete_beta_is_the_closed_form():
 def test_the_generators_compute_through_the_specs_and_record_their_versions():
     curve = {5: 21.82, 10: 25.68, 15: 28.22, 30: 33.23, 45: 36.58, 60: 39.16}
     with recording() as used:
-        BlockHietogram().generate(30.0, 60.0)
-        TriangularHietogram(0.4).generate(30.0, 60.0)
-        BetaHietogram(2.0, 5.0).generate(30.0, 60.0)
-        EulerIIHietogram(curve).generate(39.16, 60.0)
+        BlockHyetograph().generate(30.0, 60.0)
+        TriangularHyetograph(0.4).generate(30.0, 60.0)
+        BetaHyetograph(2.0, 5.0).generate(30.0, 60.0)
+        EulerIIHyetograph(curve).generate(39.16, 60.0)
 
     assert used == {
         spec.name: spec.formula_version for spec in (BLOCK, TRIANGULAR, BETA, EULER_II)
@@ -244,7 +244,7 @@ def test_the_generators_compute_through_the_specs_and_record_their_versions():
 
 def test_the_euler_ii_generator_gives_the_storm_of_the_spec():
     curve = {5: 9.513, 10: 13.95, 15: 16.947, 20: 19.176, 30: 22.392, 60: 27.9}
-    storm = EulerIIHietogram(curve).generate(27.9, 60.0, 5.0)
+    storm = EulerIIHyetograph(curve).generate(27.9, 60.0, 5.0)
     spec = euler_ii_hyetograph(list(curve), list(curve.values()), 60.0, 5.0)
 
     assert storm.intensities_mm.tolist() == spec.intensities_mm.tolist()

@@ -55,7 +55,7 @@ const CALCULATORS = Object.freeze([
   { id: "cn lookup", group: "cn" },
   { id: "cn weighted", group: "cn" },
   { id: "scs effective", group: "cn" },
-  { id: "precip hietogram", group: "precip" },
+  { id: "precip hyetograph", group: "precip" },
   { id: "uh scs", group: "uh" },
   { id: "uh nash", group: "uh" },
   { id: "uh snyder", group: "uh" },

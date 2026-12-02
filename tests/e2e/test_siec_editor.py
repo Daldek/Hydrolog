@@ -234,7 +234,7 @@ def type_network(page: Page, how: str) -> None:
     fill(page, step, "name", guide()["name"], how)
     rain = step.locator('[data-rain-part="siec-net"]')
     rainfall = guide()["rainfall"]
-    assert rainfall["hietogram_type"] == "block"
+    assert rainfall["hyetograph_type"] == "block"
     press(page, rain.get_by_role("radio", name="Hietogram", exact=True), how)
     press(page, rain.get_by_role("radio", name="Blokowy", exact=True), how)
     for name in ("total_mm", "duration_min"):
@@ -262,7 +262,7 @@ def type_subcatchment(page: Page, source: dict[str, Any], node: str, how: str) -
         else:
             press(page, sources.get_by_role("radio", name="Hietogram", exact=True), how)
             shapes = panel.locator('[aria-labelledby="sn-shape-label"]')
-            shape = SHAPES[rainfall["hietogram_type"]]
+            shape = SHAPES[rainfall["hyetograph_type"]]
             press(page, shapes.get_by_role("radio", name=shape, exact=True), how)
             for name in ("total_mm", "duration_min"):
                 panel.locator(f"#sn-{name}").fill(typed(rainfall[name]))
