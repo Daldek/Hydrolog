@@ -1,8 +1,9 @@
 """The addresses of releases before 0.11.1 in Chromium (plan
-2026-12-02-english-identifiers, Tests 4 to 7).
+2026-12-02-english-identifiers, Tests 4 to 7, and 15's address of the command).
 
 An old section id of the hash opens its section and the address then shows the new id,
 without a history entry for the old one; Back and Forward go between the new ones. The
+old path of a command, ``precip/hietogram``, opens ``precip hyetograph``. The
 inputs a person kept under a section's old storage key open under the new key, which
 „Wyczyść” removes. Every old id of the guide scrolls to its part and the address shows
 the new id, also through the old folder ``instrukcja/``, which answers ``308`` and keeps
@@ -53,6 +54,14 @@ GUIDE_ALIASES = """async () => {
         ("#polecenia/uh/nash", "#commands/uh/nash", "commands"),
         ("#kalkulatory/porownanie-tc", "#calculators/tc-comparison", "calculators"),
         ("#statistics", "#statistics", "statistics"),  # Obserwator's link
+        # the command's old name (Test 15), under the section's new and old ids
+        ("#commands/precip/hietogram", "#commands/precip/hyetograph", "commands"),
+        ("#polecenia/precip/hietogram", "#commands/precip/hyetograph", "commands"),
+        (
+            "#kalkulatory/precip/hietogram",
+            "#calculators/precip/hyetograph",
+            "calculators",
+        ),
     ],
 )
 def test_an_old_hash_opens_its_section_and_the_address_shows_the_new_one(
@@ -68,6 +77,10 @@ def test_an_old_hash_opens_its_section_and_the_address_shows_the_new_one(
         ).to_be_visible()
     if new == "#calculators/tc-comparison":
         expect(page.locator("nav.crumbs strong")).to_have_text("Porównanie metod tc")
+    if new.endswith("/precip/hyetograph"):
+        expect(
+            page.locator(f'{SECTION.format(section)} [data-option="hyetograph_type"]')
+        ).to_be_visible()
     # No history entry holds the old address: Back leaves the page
     page.go_back()
     assert old not in page.url or old == new

@@ -26,7 +26,7 @@ import { EmptyHint } from "../../ui/empty-hint.js";
 import { ViewLayout } from "../../ui/view-layout.js";
 import { CommandList } from "./data-panel.js";
 import { CenterBody, ResultsPanel } from "./results-panel.js";
-import { SECTION, groupsOf, initialState, useCatalog } from "./state.js";
+import { SECTION, aliasedPath, groupsOf, initialState, useCatalog } from "./state.js";
 
 const FORM_ID = "pc-form";
 
@@ -68,7 +68,8 @@ export default function Commands({ active, path = [] }) {
   const chartSvg = useRef(null);
 
   const names = catalog.commands ? catalog.commands.map((item) => item.name) : [];
-  const routed = path.length === 2 ? `${path[0]} ${path[1]}` : null;
+  const current = aliasedPath(path) || path;
+  const routed = current.length === 2 ? `${current[0]} ${current[1]}` : null;
   let command = null;
   for (const candidate of [routed, state.command]) {
     if (candidate && names.includes(candidate)) {
@@ -81,6 +82,11 @@ export default function Commands({ active, path = [] }) {
   useEffect(() => {
     if (command && command !== state.command) setState((old) => ({ ...old, command }));
   }, [command]);
+  // An old path (PATH_ALIASES) opens its command, and the address takes the current one
+  useEffect(() => {
+    const aliased = aliasedPath(path);
+    if (aliased) navigate(SECTION, aliased, { replace: true });
+  }, [path.join("/")]);
 
   const values = (command && state.values[command]) || NO_VALUES;
   const model = useMemo(() => (doc ? fieldModel(doc, { values }) : null), [doc, values]);

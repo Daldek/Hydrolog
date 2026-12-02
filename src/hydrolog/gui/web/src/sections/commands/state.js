@@ -15,6 +15,24 @@ import { commandEntry, fieldModel } from "../../forms/model.js";
 export const SECTION = "commands";
 
 /**
+ * The paths of commands before 0.11.1 (old: current, the words joined by "/"), which
+ * published addresses still name: a permanent alias (plan 2026-12-02-english-identifiers,
+ * E4, E16), read as the command and replaced in the address, never written or offered.
+ */
+export const PATH_ALIASES = Object.freeze({ "precip/hietogram": "precip/hyetograph" });
+
+/**
+ * The current path of a route path that names a command by its old path (PATH_ALIASES).
+ *
+ * @param {string[]} path the route's path
+ * @returns {string[]|null} the current path; null when the path is not an old one
+ */
+export function aliasedPath(path) {
+  const joined = path.join("/");
+  return Object.hasOwn(PATH_ALIASES, joined) ? PATH_ALIASES[joined].split("/") : null;
+}
+
+/**
  * The inputs of a first visit: no command chosen.
  *
  * @returns {{command: string|null, group: string, query: string, values: object}} the state

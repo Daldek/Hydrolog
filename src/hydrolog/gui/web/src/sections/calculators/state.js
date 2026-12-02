@@ -25,7 +25,10 @@ export const COMPARE = "tc-comparison";
  * published addresses still name: a permanent alias (plan 2026-12-02-english-identifiers,
  * E4), read as the calculator and replaced in the address, never written or offered.
  */
-export const PATH_ALIASES = Object.freeze({ "porownanie-tc": COMPARE });
+export const PATH_ALIASES = Object.freeze({
+  "porownanie-tc": COMPARE,
+  "precip/hietogram": "precip/hyetograph",
+});
 
 /** The command the comparison runs once per method. */
 export const TC_COMMAND = "tc watershed";
