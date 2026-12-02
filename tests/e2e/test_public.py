@@ -39,7 +39,7 @@ def open_app(tab: Tab, path: str = "") -> None:
 
 def check_regulamin(page: Page) -> None:
     """Check the filled regulamin of the public test server."""
-    expect(page).to_have_url(re.compile(r"/regulamin\.html$"))
+    expect(page).to_have_url(re.compile(r"/terms\.html$"))
     expect(page.get_by_role("heading", level=1)).to_have_text(
         "Regulamin serwisu Hydrolog"
     )

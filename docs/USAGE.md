@@ -1655,8 +1655,9 @@ Every value is a run of a catalog command at its route of `hydrolog server` (`ap
 the same as `hydrolog <group> <command>`, and every result shows that call for the CLI, Python and
 MCP. The results are estimates of simplified methods, not a forecast and not an official flood
 hazard map. The guide for users, in Polish and also starting in plain words, is part of the page:
-„Instrukcja” in the top bar opens a short welcome that links it (`instrukcja/` under the GUI's
-address).
+„Instrukcja” in the top bar opens a short welcome that links it (`guide/` under the GUI's
+address; `instrukcja/` of releases before 0.11.1 answers `308` to it, and the guide's
+Polish ids of then still lead to their parts).
 
 | Section | What it does | Commands |
 |---|---|---|
@@ -1707,7 +1708,7 @@ polecenia `hydrolog_<command>.csv` (`hydrolog_tc-kirpich.csv`, `hydrolog_tc-kirp
 and the tc comparison `hydrolog_tc-comparison.csv`; Sieć `hydrolog_network_<network>.json`,
 `hydrolog_network-result_<network>.json`, `hydrolog_network-nodes_<network>.csv`,
 `hydrolog_node-hydrograph_<network>_<node id>.csv` and `hydrolog_network-schematic_<network>.png`
-and `.svg`, without `_<network>` for the default `siec.json`, and a document it saved
+and `.svg`, without `_<network>` for the default `network.json`, and a document it saved
 (`hydrolog_network_kamiennik.json`) keeps that name when saved again; the hand-off is
 `hydrolog_handoff_<subject>.json` and the admin page's statistics
 `hydrolog_stats_<first>_<last>.csv` (Nogat's kit).
@@ -1843,7 +1844,8 @@ gui = { hydrolog = "http://127.0.0.1:8070/", hydrograf = "http://127.0.0.1:8080/
   browser's `localStorage` under `hydrolog-gui/<section>/1` until „Wyczyść” (every stored shape
   is version 1 until the first release, Nogat REL-1.4: inputs kept under an earlier id, e.g.
   Sieć's `hydrolog-gui/siec/3`, move to version 1 when the section opens, and an older shape is
-  dropped); with them Hydrogram zlewni and Sieć keep the PMAXTP depths they fetched
+  dropped; those kept under a section's id before 0.11.1, e.g. `hydrolog-gui/siec/1`, move
+  to its id since, `hydrolog-gui/network/1`, the newer key winning when both are there); with them Hydrogram zlewni and Sieć keep the PMAXTP depths they fetched
   (`pmaxtp_fetched`), so a reload does not fetch them again, and Sieć the positions,
   descriptions and origins of its nodes (its history of
   „Cofnij” stays in the page's memory). The widths of the panels are `hydrolog-gui/layout/1`,
@@ -2086,7 +2088,7 @@ request_window = 60
 
 - **The regulamin.** The server fills the regulamin of Nogat's GUI kit (`web/nogat/nogat-terms.html`,
   kit 1.4.0, regulamin 1.1) with these values and the blocks of Hydrolog's sources (PMAXTP,
-  IMGW-PIB, ČHMÚ), serves it at `regulamin.html` beside the page and links it without a footer
+  IMGW-PIB, ČHMÚ), serves it at `terms.html` beside the page (`regulamin.html` answers `308` to it) and links it without a footer
   ([ADR-0039](decisions/0039-the-regulamin-in-the-rail-and-the-welcome-no-footer.md)): the small
   link „Regulamin” at the bottom of the rail of the sections (not in a phone's bottom bar), the
   welcome dialog's „Regulamin serwisu”, the last entry of the menu „Aplikacje” and the end of the
@@ -2120,7 +2122,7 @@ request_window = 60
   `visitors`: distinct HMAC-SHA-256 of the client address and the `User-Agent` of the counted
   requests but the admin panel's, under a 32-byte salt drawn at the start and at every midnight
   UTC, kept in memory only (after a restart a visitor counts again); `page_views`: the app (`/`),
-  its guide (`instrukcja/`) and the regulamin served (200 or 304), not the admin panel, not a
+  its guide (`guide/`) and the regulamin served (200 or 304), not the admin panel, not a
   section opened inside the page and not a page the browser shows from its own cache (a tab it
   restores), so a visitor may have computations and no page view; `stations_opened`: stations'
   series from a hand-off opened in Statystyka przepływów; `analyses_run`: computations the server
@@ -2139,8 +2141,8 @@ request_window = 60
 Check a public GUI after a start (the service above, whose user `hydrolog` keeps the files):
 
 ```sh
-curl -s https://hydrolog.example.org/api/terms                 # {"terms": "regulamin.html", ...}
-curl -sI https://hydrolog.example.org/regulamin.html | head -1  # 200
+curl -s https://hydrolog.example.org/api/terms                 # {"terms": "terms.html", ...}
+curl -sI https://hydrolog.example.org/terms.html | head -1      # 200
 journalctl -u hydrolog-gui -o cat -n 3                          # the record start, no request
 tail -n 3 /home/hydrolog/.local/state/nogat/hydrolog/logs/access-$(date -u +%F).jsonl  # no address
 tail -n 2 /home/hydrolog/.local/share/nogat/hydrolog/stats.jsonl

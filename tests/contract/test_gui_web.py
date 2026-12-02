@@ -275,6 +275,38 @@ def test_the_info_texts_link_parts_of_the_guide() -> None:
     assert [(name, target) for name, target in linked if target not in ids] == []
 
 
+def test_the_guides_old_ids_lead_to_its_parts_and_every_link_names_one() -> None:
+    """The guide's alias table (``guide.js``, plan 2026-12-02-english-identifiers, E4):
+    every old id leads to an id of the page and none is one; every ``href="#…"`` of the
+    guide and every link of the app into it (an (i) text's ``guide``, a hint's
+    ``anchor``) names an id of the page."""
+    guide = (WEB / "guide" / "index.html").read_text(encoding="utf-8")
+    ids = set(re.findall(r'\sid="([^"]+)"', guide))
+    table = re.search(
+        r"export const ANCHOR_ALIASES = Object\.freeze\(\{\n(.*?)\n\}\);",
+        (WEB / "guide" / "guide.js").read_text(encoding="utf-8"),
+        flags=re.DOTALL,
+    )
+    assert table
+    aliases = dict(re.findall(r'^  "?([a-z-]+)"?: "([a-z-]+)",$', table.group(1), re.M))
+    hrefs = set(re.findall(r'href="#([^"]+)"', guide))
+    linked = {
+        target
+        for path in sorted((WEB / "src").rglob("*.js"))
+        for target in re.findall(
+            r'(?:\bguide: |\bEmptyHint\}[^>]*?\banchor=|\{\{ anchor: )"([a-z0-9-]+)"',
+            path.read_text(encoding="utf-8"),
+        )
+    }
+
+    assert len(aliases) == 87  # an alias is never removed
+    assert sorted(set(aliases.values()) - ids) == []
+    assert sorted(set(aliases) & ids) == []
+    assert hrefs and sorted(hrefs - ids) == []
+    assert {"example-hydrograph", "example-network", "method-tc-kirpich"} <= linked
+    assert sorted(linked - ids) == []
+
+
 def test_every_notice_code_has_polish_text() -> None:
     """Every code of the NOTICES registry is worded in labels/notices.js (D16)."""
     source = (WEB / "src" / "labels" / "notices.js").read_text(encoding="utf-8")
