@@ -18,6 +18,10 @@ After the API the page answers its own routes:
   ``HYDROLOG_ADMIN_API_KEY_FILE`` in ``X-Admin-Key`` and refuses everything (``401
   unauthorized``) when neither is set;
 * ``GET schemas/{file}``: a JSON Schema of the package, a file of the page;
+* ``GET /`` and ``GET index.html``: the start page, answered from memory with its Open
+  Graph tags that name an address (``og:url``, ``og:image`` and its sub-properties)
+  filled from Hydrolog's own entry of ``[nogat] gui`` (Nogat DEV-15.18,
+  :func:`preview_tags`), read at every request; never from the request's ``Host``;
 * ``GET terms.html``: the filled regulamin of a public deployment;
 * the paths of releases before 0.11.1 (plan 2026-12-02-english-identifiers, E5, E6):
   ``regulamin.html`` answers ``308`` to ``terms.html``, and ``instrukcja`` and
@@ -47,6 +51,8 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import functools
+import hashlib
+import html
 import json
 import logging
 import mimetypes
@@ -174,6 +180,17 @@ QUIET: Final = rf"^/(css|src|vendor|nogat|schemas)/|^/theme-init\.js$|{CATALOG_R
 """The static content of the access log (Nogat DEV-12.5): the page's files, the
 package's schemas and the reads of the catalog, the same for every client, are logged
 only when answered with 400 or more."""
+PREVIEW_MARKER: Final = "<!-- og:address -->"
+"""The line of the start page that the server replaces with :func:`preview_tags`."""
+PREVIEW_IMAGE: Final = "nogat/og-image.png"
+"""The social preview image beside the page, Nogat's ``design/social/hydrolog/``."""
+PREVIEW_TAGLINE: Final = "Hydrologic calculations: tc, SCS-CN, hydrographs, routing"
+"""The image's tagline, which the start page's description repeats (DEV-15.18)."""
+START_PAGES: Final[tuple[tuple[str, str], ...]] = (
+    ("/", ""),
+    ("/index.html", "index.html"),
+)
+"""The start page's routes and each one's own path below the GUI's address."""
 
 _API = "/api/"
 _UNSAFE = frozenset({"POST", "PUT", "PATCH", "DELETE"})
@@ -543,6 +560,66 @@ async def _admin_page(request: Request) -> Response:
     return RedirectResponse(target, status_code=308)
 
 
+def preview_tags(address: str | None, page: str, query: str) -> str:
+    """Return the start page's Open Graph tags that name its address (DEV-15.18).
+
+    Parameters
+    ----------
+    address : str or None
+        Hydrolog's entry of ``[nogat] gui`` (:func:`~hydrolog._settings.gui_addresses`,
+        stripped and not blank); ``None`` gives ``""``, so the page never names an
+        address the deployment did not give.
+    page : str
+        The page's own path below that address (``""`` for the start, ``index.html``),
+        not the request's, so a host's mount prefix never doubles.
+    query : str
+        The request's query, kept in ``og:url`` after ``?`` when there is one.
+
+    Returns
+    -------
+    str
+        ``og:url``, ``og:image`` (:data:`PREVIEW_IMAGE` under the address),
+        ``og:image:type``, ``og:image:width``, ``og:image:height`` and
+        ``og:image:alt``, one ``<meta>`` a line, each value HTML-escaped.
+    """
+    if not address:
+        return ""
+    base = address if address.endswith("/") else f"{address}/"
+    url = f"{base}{page}?{query}" if query else f"{base}{page}"
+    tags = (
+        ("og:url", url),
+        ("og:image", f"{base}{PREVIEW_IMAGE}"),
+        ("og:image:type", "image/png"),
+        ("og:image:width", "1200"),
+        ("og:image:height", "630"),
+        ("og:image:alt", f"Hydrolog, Nogat ecosystem: {PREVIEW_TAGLINE}"),
+    )
+    return "\n".join(
+        f'<meta property="{name}" content="{html.escape(value)}">'
+        for name, value in tags
+    )
+
+
+def _start_page(gui: _Gui, start: str, page: str) -> _Handler:
+    """Return the endpoint of the start page at ``page``, its address tags filled.
+
+    The answer is ``text/html`` with an ``ETag`` of the filled page, so a browser
+    revalidates it (``304``) as it did the file, and a changed address is a new page.
+    """
+
+    async def endpoint(request: Request) -> Response:
+        table = await anyio.to_thread.run_sync(gui.gui_table)
+        tags = preview_tags((table or {}).get(TOOL), page, request.url.query)
+        body = start.replace(PREVIEW_MARKER, tags, 1).encode("utf-8")
+        etag = f'"{hashlib.sha256(body).hexdigest()[:32]}"'
+        asked = request.headers.get("if-none-match", "")
+        if etag in (tag.strip(" W/") for tag in asked.split(",")):
+            return Response(status_code=304, headers={"etag": etag})
+        return HTMLResponse(body, headers={"etag": etag})
+
+    return endpoint
+
+
 class _Gui:
     """The page's state and the handlers of its routes.
 
@@ -808,6 +885,7 @@ def build_app(
         *api,
         Route(f"{_API}{{rest:path}}", _unknown_route(api), methods=list(_ALL_METHODS)),
         Mount("/schemas", app=StaticFiles(directory=SCHEMAS_DIR)),
+        *_start_routes(gui),
         Mount("/", app=StaticFiles(directory=WEB_DIR, html=True, check_dir=False)),
     ]
     middleware = [Middleware(_Guard)]
@@ -837,6 +915,18 @@ def build_app(
         page=page,
         log=log,
     )
+
+
+def _start_routes(gui: _Gui) -> list[BaseRoute]:
+    """Return the routes of the start page (:data:`START_PAGES`); none without it."""
+    index = WEB_DIR / "index.html"
+    if not index.is_file():
+        return []
+    start = index.read_text(encoding="utf-8")
+    return [
+        Route(path, _start_page(gui, start, page), methods=["GET"])
+        for path, page in START_PAGES
+    ]
 
 
 async def _tend(upkeep: Upkeep) -> None:

@@ -1589,9 +1589,9 @@ applies to that call only and is not reported. A setting comes from the first of
 `nogat.toml` is the settings file the Nogat tools share. Its path is `NOGAT_CONFIG`, else
 `nogat.toml` in the user configuration directory of `nogat` (`config show` prints it). A missing,
 broken or non-UTF-8 file is ignored, so it never stops a calculation. Besides the settings, the web
-GUI reads its table `gui` of `[nogat]`, the addresses of the deployment's GUIs for „Aplikacje”
-([section 8](#the-other-guis-aplikacje)); it is no setting of Hydrolog, so `config show` leaves it
-out.
+GUI reads its table `gui` of `[nogat]`, the addresses of the deployment's GUIs for „Aplikacje”, and
+Hydrolog's own entry for the start page's link preview ([section 8](#the-other-guis-aplikacje)); it
+is no setting of Hydrolog, so `config show` leaves it out.
 
 ```toml
 [nogat]
@@ -1836,6 +1836,20 @@ The server reads the file at every page load, so a changed address needs no rest
 ```toml
 [nogat]
 gui = { hydrolog = "http://127.0.0.1:8070/", hydrograf = "http://127.0.0.1:8080/", archiwista = "http://127.0.0.1:8090/" }
+```
+
+Hydrolog's own entry is also the address the page publishes to link previews (Nogat DEV-15.18,
+[ADR-0078](decisions/0078-the-start-pages-open-graph-tags-from-nogat-gui.md)). The start page (`/`,
+`index.html`) always carries a `description`, `og:type`, `og:site_name`, `og:title`,
+`og:description` and `twitter:card`; with the entry `hydrolog` the server adds `og:url` (the
+address with the page's path and the request's query) and `og:image` (`nogat/og-image.png` under
+the address, `image/png`, 1200 × 630, with `og:image:type`, `og:image:width`, `og:image:height`
+and `og:image:alt`), so a link to the page on LinkedIn shows Hydrolog's card. Without the entry
+both are left out; the request's `Host` is never used. Check it as a crawler does:
+
+```sh
+curl -s -A 'LinkedInBot/1.0' https://hydrolog.example.org/ | grep -E 'og:|twitter:'
+curl -sI https://hydrolog.example.org/nogat/og-image.png | grep -i content-type   # image/png
 ```
 
 ### Your data in the GUI

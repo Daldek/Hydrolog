@@ -8,6 +8,8 @@
 - Amends: [ADR-0014](0014-web-gui-enters-the-scope.md) and the deviation „AGI section 6” of `CLAUDE.md` (Hydrolog had
   no `/api/v1`); [ADR-0037](0037-nogats-logs-in-gui-serve.md) (Nogat's `nogat_logging.py` moves, unchanged, to
   `hydrolog/server/`)
+- Amended by [ADR-0078](0078-the-start-pages-open-graph-tags-from-nogat-gui.md) (2026-12-02): the page's start
+  (`/`, `index.html`) is a route of its own, its Open Graph address tags filled from `[nogat] gui`
 
 ## Context
 
