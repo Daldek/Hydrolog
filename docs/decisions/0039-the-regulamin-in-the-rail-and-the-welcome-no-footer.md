@@ -6,6 +6,8 @@
   goes away; the statement stays as the opening of § 3 of the regulamin 1.0, unchanged)
 - Amends: [ADR-0034](0034-a-public-gui-regulamin-limit-logs-totals.md) (where the regulamin is linked) and
   [ADR-0035](0035-one-strip-of-the-providers-lines-per-gui-view.md) (point 4: the footer's link)
+- Amended by [ADR-0077](0077-english-identifiers-in-the-guis-addresses-and-the-public-names.md) (2026-12-02): the
+  three links name `terms.html`, and the guide's contents are at `guide/`
 
 ## Context
 

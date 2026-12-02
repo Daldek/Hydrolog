@@ -5,6 +5,10 @@
 - Amended by [ADR-0042](0042-the-euler-type-ii-storm-from-a-depth-duration-curve.md) (2026-11-18): the default
   shape of `design_storm`, `hietogram_envelope` and `write_hietogram_envelope` is `beta`, since an Euler II storm
   needs a depth-duration curve (`depth_duration_mm`), and `example_network_document()` gives node A a Beta storm.
+- Amended by [ADR-0077](0077-english-identifiers-in-the-guis-addresses-and-the-public-names.md) (2026-12-02):
+  `hietogram_envelope`, `write_hietogram_envelope` and the keyword `hietogram_type` are `hyetograph_envelope`,
+  `write_hyetograph_envelope` and `hyetograph_type`; the old names are deprecated aliases through 0.11.x, and the
+  builders write `hyetograph_type` only.
 
 ## Context
 
