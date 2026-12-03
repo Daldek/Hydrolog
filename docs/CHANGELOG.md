@@ -41,6 +41,7 @@ Upgrade notes:
 - **The notice code `unknown_hietogram_type` is `unknown_hyetograph_type`**, with the details key `hyetograph_type` and the `details.reason` of a network's rainfall; only Hydrolog's GUI read it, so it has no alias.
 - **`commands list`, MCP's `tools/list`, OpenAPI, `--help`, `AGENTS.md`, the docs, the handbook and the notebooks name only the new names**; `02_hietogramy.ipynb` is `02_hyetographs.ipynb`.
 - **Nogat's kit 1.4.2 and `server-1.schema.json` of standard 1.7**, copied byte for byte (DEV-15.6): the class `nogat-sources-terms` and the comments naming `terms.html`.
+- **The extras `pmaxtp`, `server`, `gui` and `all` install Obserwator 3.5.1** (Nogat release set candidate-20, `v0.7.1`, REL-5.1): `[tool.uv.sources]` pins the tag `v3.5.1` instead of `v3.5.0`; the range `obserwator>=3.1.0,<4` is unchanged and admits it. Obserwator 3.5.1 changes only its GUI and the GUI's texts (English addresses, the social preview tags), nothing Hydrolog uses (`fetch_pmaxtp` and its errors, `export_series` and its CSV columns are unchanged). `uv.lock` updated.
 
 ### Deprecated
 
