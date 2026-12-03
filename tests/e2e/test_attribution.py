@@ -26,13 +26,13 @@ from tests.e2e.conftest import (
     Tab,
     kamiennik_inputs,
     open_part,
-    seed_hydrogram,
+    seed_hydrograph,
     sources_listed,
     sources_shown,
 )
 from tests.e2e.test_exports import download, handoff_button
-from tests.e2e.test_hydrogram import MOCKUP, shows
-from tests.e2e.test_statystyka import (
+from tests.e2e.test_hydrograph import MOCKUP, shows
+from tests.e2e.test_statistics import (
     MAXIMA,
     RIGHT,
     SECTION,
@@ -42,7 +42,7 @@ from tests.e2e.test_statystyka import (
     visit,
 )
 
-HG = 'section.section[data-section="hydrogram"]'
+HG = 'section.section[data-section="hydrograph"]'
 SETS = provider_lines()
 IMGW = SETS["imgw"]
 PMAXTP = SETS["pmaxtp"]
@@ -86,7 +86,7 @@ def archiwista(lines: bool) -> dict[str, Any]:
     return doc
 
 
-def test_statystyka_from_archiwista_shows_imgws_lines_with_the_result(
+def test_statistics_from_archiwista_shows_imgws_lines_with_the_result(
     new_tab: Any, tmp_path: Path
 ) -> None:
     expected = [*IMGW["attribution"], *IMGW["terms_notice"]]
@@ -114,7 +114,7 @@ def test_statystyka_from_archiwista_shows_imgws_lines_with_the_result(
         expect(card).to_have_text(expected)
         expect(card.first).to_be_hidden()
         # The quantiles' CSV carries them in its two trailing columns
-        open_part_statystyka(page)
+        open_part_statistics(page)
         _, data = download(
             page, page.locator(f"{RIGHT} .export-row button", has_text="CSV")
         )
@@ -180,7 +180,7 @@ def test_a_handoff_without_lines_names_its_provider_by_new_or_older_names(
     assert got == [*[IMGW["attribution"]] * 4, *[chmu] * 5, []]
 
 
-def open_part_statystyka(page: Page) -> None:
+def open_part_statistics(page: Page) -> None:
     """Open Statystyka's part „Eksport” of the panel Wyniki."""
     part = page.locator(f'{RIGHT} details[data-part="exports"]')
     if part.get_attribute("open") is None:
@@ -193,18 +193,18 @@ def png_height(data: bytes) -> int:
     return int(struct.unpack(">I", data[20:24])[0])
 
 
-def test_hydrogram_with_pmaxtp_shows_and_carries_pmaxtps_lines(
+def test_hydrograph_with_pmaxtp_shows_and_carries_pmaxtps_lines(
     new_tab: Any, tmp_path: Path
 ) -> None:
     expected = [*PMAXTP["attribution"], *PMAXTP["terms_notice"]]
     tab = new_tab()
     # The depth kept before the lines came: the page's document (view attribution)
     # gives them
-    seed_hydrogram(tab)
+    seed_hydrograph(tab)
     with tab.page.expect_request(
         lambda request: "/api/v1/hydrograph/generate" in request.url
     ) as sent:
-        tab.open("#hydrogram")
+        tab.open("#hydrograph")
     page = tab.page
     shows(page, *MOCKUP[("scs", "kirpich", "II")])
     assert (sent.value.post_data_json or {})["attribution"] == expected
@@ -283,8 +283,8 @@ def test_a_depth_kept_with_retired_lines_shows_the_current_ones(new_tab: Any) ->
         ],
     }
     tab = new_tab()
-    seed_hydrogram(tab, kamiennik_inputs(pmaxtp_fetched=kept))
-    tab.open("#hydrogram")
+    seed_hydrograph(tab, kamiennik_inputs(pmaxtp_fetched=kept))
+    tab.open("#hydrograph")
     page = tab.page
     shows(page, *MOCKUP[("scs", "kirpich", "II")])
 
@@ -317,7 +317,7 @@ def test_a_result_without_provider_data_has_no_footer_and_no_columns(tab: Tab) -
     assert "attribution" not in response.json()
     expect(page.locator(f"{SECTION} footer.attribution")).to_have_count(0)
     expect(page.locator(f"{SECTION} nogat-sources")).to_be_hidden()
-    open_part_statystyka(page)
+    open_part_statistics(page)
     _, data = download(
         page, page.locator(f"{RIGHT} .export-row button", has_text="CSV")
     )

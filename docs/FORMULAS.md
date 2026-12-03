@@ -6,10 +6,10 @@
 
 | Formula | Function | Status | Version | Mutation score |
 |---|---|---|---|---|
-| [Block (uniform) design hyetograph](#block_hyetograph) | `hydrolog.precipitation.hietogram.block_hyetograph` | oracle only | 1 | not measured |
-| [Triangular design hyetograph of Yen and Chow: block integrals of a triangle](#triangular_hyetograph) | `hydrolog.precipitation.hietogram.triangular_hyetograph` | referenced | 1 | not measured |
-| [Beta design hyetograph: block integrals of the Beta density](#beta_hyetograph) | `hydrolog.precipitation.hietogram.beta_hyetograph` | oracle only | 1 | not measured |
-| [Euler type II design storm of ATV-DVWK-A 118 from a depth-duration curve](#euler_ii_hyetograph) | `hydrolog.precipitation.hietogram.euler_ii_hyetograph` | referenced | 1 | not measured |
+| [Block (uniform) design hyetograph](#block_hyetograph) | `hydrolog.precipitation.hyetograph.block_hyetograph` | oracle only | 1 | not measured |
+| [Triangular design hyetograph of Yen and Chow: block integrals of a triangle](#triangular_hyetograph) | `hydrolog.precipitation.hyetograph.triangular_hyetograph` | referenced | 1 | not measured |
+| [Beta design hyetograph: block integrals of the Beta density](#beta_hyetograph) | `hydrolog.precipitation.hyetograph.beta_hyetograph` | oracle only | 1 | not measured |
+| [Euler type II design storm of ATV-DVWK-A 118 from a depth-duration curve](#euler_ii_hyetograph) | `hydrolog.precipitation.hyetograph.euler_ii_hyetograph` | referenced | 1 | not measured |
 | [Areal precipitation by the arithmetic mean of the gauges](#areal_mean_precipitation) | `hydrolog.precipitation.interpolation.areal_mean_precipitation` | referenced | 1 | not measured |
 | [Areal precipitation by the Thiessen polygons of the gauges](#thiessen_precipitation) | `hydrolog.precipitation.interpolation.thiessen_precipitation` | referenced | 1 | not measured |
 | [Precipitation at a point by inverse distance weighting of the gauges](#idw_precipitation) | `hydrolog.precipitation.interpolation.idw_precipitation` | referenced | 1 | not measured |
@@ -121,7 +121,7 @@
 <a id="block_hyetograph"></a>
 ### Block (uniform) design hyetograph
 
-`hydrolog.precipitation.hietogram.block_hyetograph` · family `scheme` · formula_version 1 · status **oracle only** · mutation score not measured
+`hydrolog.precipitation.hyetograph.block_hyetograph` · family `scheme` · formula_version 1 · status **oracle only** · mutation score not measured
 
 $$
 P_j = \frac{P}{n},\quad n = \frac{T_d}{\Delta t},\quad t_j = j\,\Delta t
@@ -196,7 +196,7 @@ None.
 <a id="triangular_hyetograph"></a>
 ### Triangular design hyetograph of Yen and Chow: block integrals of a triangle
 
-`hydrolog.precipitation.hietogram.triangular_hyetograph` · family `scheme` · formula_version 1 · status **referenced** · mutation score not measured
+`hydrolog.precipitation.hyetograph.triangular_hyetograph` · family `scheme` · formula_version 1 · status **referenced** · mutation score not measured
 
 $$
 h = \frac{2P}{T_d},\quad t_a = r\,T_d,\quad F(u) = \begin{cases} u^2/r & u \le r \\ 1 - (1-u)^2/(1-r) & u > r \end{cases},\quad P_j = P\left[F\left(\tfrac{j}{n}\right) - F\left(\tfrac{j-1}{n}\right)\right]
@@ -278,7 +278,7 @@ None stated.
 <a id="beta_hyetograph"></a>
 ### Beta design hyetograph: block integrals of the Beta density
 
-`hydrolog.precipitation.hietogram.beta_hyetograph` · family `scheme` · formula_version 1 · status **oracle only** · mutation score not measured
+`hydrolog.precipitation.hyetograph.beta_hyetograph` · family `scheme` · formula_version 1 · status **oracle only** · mutation score not measured
 
 $$
 P_j = P\left[I_{j/n}(\alpha, \beta) - I_{(j-1)/n}(\alpha, \beta)\right],\quad I_u(\alpha, \beta) = \frac{1}{B(\alpha, \beta)}\int_0^u s^{\alpha - 1}(1 - s)^{\beta - 1}\,ds
@@ -358,7 +358,7 @@ None.
 <a id="euler_ii_hyetograph"></a>
 ### Euler type II design storm of ATV-DVWK-A 118 from a depth-duration curve
 
-`hydrolog.precipitation.hietogram.euler_ii_hyetograph` · family `scheme` · formula_version 1 · status **referenced** · mutation score not measured
+`hydrolog.precipitation.hyetograph.euler_ii_hyetograph` · family `scheme` · formula_version 1 · status **referenced** · mutation score not measured
 
 $$
 \Delta h_j = h(j\,\Delta t) - h((j-1)\,\Delta t),\quad k = \lfloor 0.3\,n \rfloor,\quad P_{k-i} = \Delta h_{i+1}\ (i = 0..k),\quad P_{i-1} = \Delta h_i\ (i = k+2..n)
@@ -9054,7 +9054,7 @@ None.
 
 | Formula | Function | Definition | Constants | Convention | Source |
 |---|---|---|---|---|---|
-| `depth_duration_interpolation` | `hydrolog.precipitation.hietogram.EulerIIHietogram.depth_mm` | the depth of a depth-duration curve at a duration between two of its points D_i <= D <= D_(i+1): h = h_i + (h_(i+1) - h_i) ln(D / D_i) / ln(D_(i+1) / D_i); a duration within 1e-9 of a point takes its depth; none outside the curve | – | linear in ln D (ADR-0042): it reproduces the itwh KOSTRA-DWD 2010R printouts of Göllheim to 0.07 mm from their depths printed to 0.1 mm, where linear in D misses by 0.16 mm; the DWA MDMS tool interpolates linearly in D and HEC-HMS in log-log; nothing is extrapolated | itwh KOSTRA-DWD 2010R 3.2.3, model rains of Göllheim (T = 5 a), Anhang III of a planning procedure of Rhineland-Palatinate, pp. 2-5 (storms of 15 to 90 min) against p. 6 (depths hN) |
+| `depth_duration_interpolation` | `hydrolog.precipitation.hyetograph.EulerIIHyetograph.depth_mm` | the depth of a depth-duration curve at a duration between two of its points D_i <= D <= D_(i+1): h = h_i + (h_(i+1) - h_i) ln(D / D_i) / ln(D_(i+1) / D_i); a duration within 1e-9 of a point takes its depth; none outside the curve | – | linear in ln D (ADR-0042): it reproduces the itwh KOSTRA-DWD 2010R printouts of Göllheim to 0.07 mm from their depths printed to 0.1 mm, where linear in D misses by 0.16 mm; the DWA MDMS tool interpolates linearly in D and HEC-HMS in log-log; nothing is extrapolated | itwh KOSTRA-DWD 2010R 3.2.3, model rains of Göllheim (T = 5 a), Anhang III of a planning procedure of Rhineland-Palatinate, pp. 2-5 (storms of 15 to 90 min) against p. 6 (depths hN) |
 | `pmaxtp_depth` | `hydrolog._pmaxtp.fetch_depth` | the depth of the PMAXTP table of IMGW-PIB for a point, a duration and a probability of exceedance of the tables, by POT or AMP, with the depths of the 16 durations at that probability: the depth-duration curve of euler_ii_hyetograph; nothing is computed or interpolated | – | p is a probability of exceedance in per cent (practice reads T = 100 / p years; IMGW-PIB documents no conversion of POT to annual probabilities); the depth is returned as IMGW-PIB gives it (0.01 mm); only the durations and probabilities of the tables; POT by default, which IMGW-PIB recommends for p >= 50 % and treats as equivalent to AMP below (p. 23). The row is declared here: hydrolog._pmaxtp imports no numerical library | Ozga-Zieliński, B. (ed.) (2022). Modele probabilistyczne opadów maksymalnych o określonym czasie trwania i prawdopodobieństwie przewyższenia - projekt PMAXTP. IMGW-PIB, Warszawa, p. 10 (16 durations of 5 min to 72 h, 27 probabilities of 0.01 to 99.9 %), p. 23 (POT and AMP) |
 | `idw_grid_mean` | `hydrolog.precipitation.interpolation.areal_precipitation_idw` | the areal precipitation of a watershed as the arithmetic mean of the IDW estimates (idw_precipitation) at the points of a grid | – | the mean of the points is the mean over the watershed only for a regular grid of points inside it; every gauge is used at every point | Chow, V.T., Maidment, D.R. and Mays, L.W. (1988). Applied Hydrology. McGraw-Hill, New York, sec. 3.4, p. 79: an areal mean from values interpolated at grid points by the reciprocal-distance-squared method |
 | `weighted_cn` | `hydrolog.runoff.cn_lookup.calculate_weighted_cn` | CN_w = sum(A_j CN_j) / sum(A_j), the area-weighted mean CN of the parts | – | areas or shares in any one unit; a part of zero area counts nothing | USDA-NRCS (2004). National Engineering Handbook, Part 630 Hydrology, Chapter 10, example 10-4, p. 10-12 (also KZGW 2017 eq. 6.3) |

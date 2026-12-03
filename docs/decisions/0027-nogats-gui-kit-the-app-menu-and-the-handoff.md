@@ -6,6 +6,8 @@
   of the GUI platform; this is its step 4), DEV-15.4 to DEV-15.6 and DEV-18.1 of the Nogat standard
 - Amends: [ADR-0014](0014-web-gui-enters-the-scope.md) (the private API's `GET api/session` gains `gui`)
 - Amended by [ADR-0034](0034-a-public-gui-regulamin-limit-logs-totals.md) (2026-11-13): kit 0.4.0
+- Amended by [ADR-0078](0078-the-start-pages-open-graph-tags-from-nogat-gui.md) (2026-12-02): the copy holds the
+  social preview image `og-image.png`, listed in `nogat.json` with its own commit
 
 ## Context
 

@@ -2,7 +2,7 @@
 
 Every builder is compared with the real command run as a program: the tables with the
 files of ``route network --output-dir`` and ``route lag --output``, the envelope with
-the line that ``precip hietogram --json`` prints, and the documents with the shipped
+the line that ``precip hyetograph --json`` prints, and the documents with the shipped
 JSON Schema and the command that reads them. A consumer that tests against the builders
 then breaks when a format changes, at Hydrolog's release and not at its users.
 """
@@ -135,9 +135,9 @@ def test_a_table_that_is_not_a_hydrograph_is_refused() -> None:
         testing.hydrograph_table([0, 5, 11], [0, 1, 0])
 
 
-def test_the_envelope_is_the_line_that_precip_hietogram_prints(tmp_path: Path) -> None:
+def test_the_envelope_is_the_line_that_precip_hyetograph_prints(tmp_path: Path) -> None:
     options: dict[str, Any] = {
-        "hietogram_type": "beta",
+        "hyetograph_type": "beta",
         "total_mm": 25.5,
         "duration_min": 90.0,
         "timestep_min": 15.0,
@@ -146,32 +146,32 @@ def test_the_envelope_is_the_line_that_precip_hietogram_prints(tmp_path: Path) -
 
     printed = program(
         "precip",
-        "hietogram",
+        "hyetograph",
         *(f"--{name.replace('_', '-')}={value}" for name, value in options.items()),
         "--json",
     ).stdout
 
-    file = testing.write_hietogram_envelope(tmp_path / "rain" / "h.json", **options)
+    file = testing.write_hyetograph_envelope(tmp_path / "rain" / "h.json", **options)
     assert file.read_text("utf-8") == printed
-    assert testing.hietogram_envelope(**options) == json.loads(printed)
+    assert testing.hyetograph_envelope(**options) == json.loads(printed)
     assert printed.count("\n") == 1
 
 
 def test_the_default_envelope_is_the_beta_design_of_40_mm_in_an_hour() -> None:
-    envelope = testing.hietogram_envelope()
+    envelope = testing.hyetograph_envelope()
 
     assert envelope["schema"] == "hydrolog-result/1"
-    assert envelope["command"] == "precip hietogram"
+    assert envelope["command"] == "precip hyetograph"
     assert envelope["version"] == hydrolog.__version__
     result = envelope["result"]
-    assert result["schema"] == "hydrolog-precip-hietogram/1"
-    assert (result["hietogram_type"], result["n_steps"]) == ("beta", 6)
+    assert result["schema"] == "hydrolog-precip-hyetograph/1"
+    assert (result["hyetograph_type"], result["n_steps"]) == ("beta", 6)
     assert sum(result["depths_mm"]) == pytest.approx(40.0)
 
 
 def test_an_option_that_does_not_apply_to_the_type_is_refused() -> None:
     with pytest.raises(InvalidParameterError):
-        testing.hietogram_envelope(hietogram_type="block", alpha=2.0)
+        testing.hyetograph_envelope(hyetograph_type="block", alpha=2.0)
 
 
 def test_the_documents_validate_against_the_shipped_schema_and_the_command_reads_them(
@@ -268,7 +268,7 @@ def test_two_builds_are_the_same_bytes(tmp_path: Path) -> None:
     assert tables(first.output_dir) == tables(second.output_dir)
     assert first.network_file.read_bytes() == second.network_file.read_bytes()
     assert first.inflows_file.read_bytes() == second.inflows_file.read_bytes()
-    assert testing.hietogram_envelope() == testing.hietogram_envelope()
+    assert testing.hyetograph_envelope() == testing.hyetograph_envelope()
     assert testing.network_tables(lag_network()) == testing.network_tables(
         lag_network()
     )
@@ -349,8 +349,8 @@ def test_a_network_document_takes_the_time_step_and_the_rainfall_of_the_network(
         lambda: testing.watershed(area_km2=-1.0),
         lambda: testing.curve_number_runoff(uh_model="nash"),
         lambda: testing.curve_number_runoff(tc_min=60.0, tc_method="kirpich"),
-        lambda: testing.design_storm(hietogram_type="block", alpha=2.0),
-        lambda: testing.design_storm(hietogram_type="no-such-shape"),
+        lambda: testing.design_storm(hyetograph_type="block", alpha=2.0),
+        lambda: testing.design_storm(hyetograph_type="no-such-shape"),
         lambda: testing.rainfall_series([1.0], 0.0),
     ],
 )

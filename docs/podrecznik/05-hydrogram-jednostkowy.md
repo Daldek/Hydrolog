@@ -1305,7 +1305,7 @@ Państwowego Instytutu Badawczego zostały przetworzone”.
 Polecenie dla modelu SCS (pozostałe różnią się opcjami modelu podanymi w tabeli):
 
 ```sh
-hydrolog hydrograph generate --watershed-file tests/fixtures/kamiennik.json --tc-method kerby_kirpich --hietogram-type beta --total-mm 101.82 --duration-min 720 --timestep-min 10 --uh-model scs
+hydrolog hydrograph generate --watershed-file tests/fixtures/kamiennik.json --tc-method kerby_kirpich --hyetograph-type beta --total-mm 101.82 --duration-min 720 --timestep-min 10 --uh-model scs
 ```
 
 | Model hydrogramu jednostkowego | Opcje modelu | Kulminacja [m³/s] | Czas kulminacji od początku opadu | Objętość [m³] |

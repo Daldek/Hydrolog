@@ -14,7 +14,7 @@ Qp 15.8 m3/s at 80 min
 V 67 634 m3
 total_mm = 41.77 mm (given)
 duration_min = 60 min (given)
-hietogram_type = euler_ii (given)
+hyetograph_type = euler_ii (given)
 timestep_min = 5 min (computed)
 area_km2 = 12 km2 (given)
 cn = 75 (given)
@@ -61,7 +61,7 @@ Qp 1.19 m3/s at 80 min
 V 2 889 m3
 total_mm = 30 mm (given)
 duration_min = 60 min (given)
-hietogram_type = block (given)
+hyetograph_type = block (given)
 timestep_min = 5 min (computed)
 area_km2 = 5 km2 (given)
 cn = 70 (given)

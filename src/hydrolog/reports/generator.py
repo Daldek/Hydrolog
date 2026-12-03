@@ -11,14 +11,15 @@ from pathlib import Path
 from typing import Any
 
 import hydrolog
-from hydrolog._warnings import UhModelMismatch, UnknownHietogramType
+from hydrolog._deprecation import renamed_fields, renamed_keywords
+from hydrolog._warnings import UhModelMismatch, UnknownHyetographType
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.nogat_formulas import convert
-from hydrolog.precipitation.hietogram import HietogramResult
+from hydrolog.precipitation.hyetograph import HyetographResult
 from hydrolog.reports.formatters import TableGenerator
 from hydrolog.reports.sections.concentration import generate_tc_section
 from hydrolog.reports.sections.convolution import generate_convolution_section
-from hydrolog.reports.sections.hietogram import generate_hietogram_section
+from hydrolog.reports.sections.hyetograph import generate_hyetograph_section
 from hydrolog.reports.sections.scs_cn import generate_scs_cn_section
 from hydrolog.reports.sections.unit_hydrograph import generate_uh_section
 from hydrolog.reports.sections.water_balance import generate_water_balance_section
@@ -44,6 +45,7 @@ _TC_ONLY_PARAMS = frozenset(
 )
 
 
+@renamed_fields(hietogram_type="hyetograph_type")
 @dataclass
 class ReportConfig:
     """
@@ -58,8 +60,8 @@ class ReportConfig:
         Unit hydrograph model ("scs", "nash", "clark", "snyder"),
         by default "scs". The report documents the model of the unit
         hydrograph of the result; a warning is issued when that is another one.
-    hietogram_type : str, optional
-        Hietogram distribution type ("beta", "block", "triangular", "euler_ii"),
+    hyetograph_type : str, optional
+        Hyetograph distribution type ("beta", "block", "triangular", "euler_ii"),
         by default "beta".
     include_formulas : bool, optional
         Include detailed formulas in the report, by default True.
@@ -73,7 +75,7 @@ class ReportConfig:
 
     tc_method: str = "kirpich"
     uh_model: str = "scs"
-    hietogram_type: str = "beta"
+    hyetograph_type: str = "beta"
     include_formulas: bool = True
     include_tables: bool = True
     max_table_rows: int = 50
@@ -97,11 +99,11 @@ class HydrologyReportGenerator:
     --------
     >>> from hydrolog.reports import HydrologyReportGenerator
     >>> from hydrolog.runoff import HydrographGenerator
-    >>> from hydrolog.precipitation import BetaHietogram
+    >>> from hydrolog.precipitation import BetaHyetograph
     >>>
     >>> # Generate hydrograph
-    >>> hietogram = BetaHietogram(alpha=2, beta=5)
-    >>> precip = hietogram.generate(total_mm=50, duration_min=120, timestep_min=10)
+    >>> hyetograph = BetaHyetograph(alpha=2, beta=5)
+    >>> precip = hyetograph.generate(total_mm=50, duration_min=120, timestep_min=10)
     >>> generator = HydrographGenerator(area_km2=45, cn=72, tc_min=90)
     >>> result = generator.generate(precip)
     >>>
@@ -109,7 +111,7 @@ class HydrologyReportGenerator:
     >>> report = HydrologyReportGenerator()
     >>> content = report.generate(
     ...     result=result,
-    ...     hietogram=precip,
+    ...     hyetograph=precip,
     ...     watershed_name="Zlewnia Testowa",
     ...     output_path="raport.md"
     ... )
@@ -126,10 +128,11 @@ class HydrologyReportGenerator:
         """
         self.config = config or ReportConfig()
 
+    @renamed_keywords(hietogram="hyetograph")
     def generate(
         self,
         result: HydrographGeneratorResult,
-        hietogram: HietogramResult,
+        hyetograph: HyetographResult,
         watershed_name: str = "Zlewnia",
         output_path: str | Path | None = None,
         area_km2: float | None = None,
@@ -157,8 +160,8 @@ class HydrologyReportGenerator:
         ----------
         result : HydrographGeneratorResult
             Result from HydrographGenerator.generate().
-        hietogram : HietogramResult
-            Precipitation hietogram.
+        hyetograph : HyetographResult
+            Precipitation hyetograph.
         watershed_name : str, optional
             Name of the watershed, by default "Zlewnia".
         output_path : str or Path, optional
@@ -222,7 +225,7 @@ class HydrologyReportGenerator:
         Warns
         -----
         UserWarning
-            If ``ReportConfig.hietogram_type`` is not a known type or
+            If ``ReportConfig.hyetograph_type`` is not a known type or
             ``ReportConfig.uh_model`` is not the model of the unit hydrograph
             of ``result``.
         """
@@ -248,13 +251,13 @@ class HydrologyReportGenerator:
         if tc_method is None:
             tc_method = self.config.tc_method
 
-        # Validate hietogram_type against known types
-        _VALID_HIETOGRAM_TYPES = {"block", "triangular", "beta", "euler_ii"}
-        if self.config.hietogram_type not in _VALID_HIETOGRAM_TYPES:
+        # Validate hyetograph_type against known types
+        _VALID_HYETOGRAPH_TYPES = {"block", "triangular", "beta", "euler_ii"}
+        if self.config.hyetograph_type not in _VALID_HYETOGRAPH_TYPES:
             warnings.warn(
-                UnknownHietogramType(
-                    hietogram_type=self.config.hietogram_type,
-                    allowed=sorted(_VALID_HIETOGRAM_TYPES),
+                UnknownHyetographType(
+                    hyetograph_type=self.config.hyetograph_type,
+                    allowed=sorted(_VALID_HYETOGRAPH_TYPES),
                 ),
                 stacklevel=2,
             )
@@ -303,14 +306,14 @@ class HydrologyReportGenerator:
                 )
             )
 
-        # 3. Hietogram
-        sections.append(self._build_hietogram_section(hietogram))
+        # 3. Hyetograph
+        sections.append(self._build_hyetograph_section(hyetograph))
 
         # 4. SCS-CN Effective Precipitation
         sections.append(
             self._build_scs_cn_section(
                 result=result,
-                hietogram=hietogram,
+                hyetograph=hyetograph,
                 cn_ii=cn_ii,
                 amc=amc,
                 ia_coefficient=self._initial_abstraction_coefficient(
@@ -334,7 +337,7 @@ class HydrologyReportGenerator:
         # 6. Convolution
         sections.append(
             self._build_convolution_section(
-                result, hietogram, n_uh_steps=len(unit.ordinates_m3s)
+                result, hyetograph, n_uh_steps=len(unit.ordinates_m3s)
             )
         )
 
@@ -390,15 +393,15 @@ class HydrologyReportGenerator:
             **kwargs,
         )
 
-    def _build_hietogram_section(self, hietogram: HietogramResult) -> str:
-        """Build hietogram section."""
-        return generate_hietogram_section(
-            total_mm=hietogram.total_mm,
-            duration_min=hietogram.duration_min,
-            timestep_min=hietogram.timestep_min,
-            times_min=hietogram.times_min,
-            intensities_mm=hietogram.intensities_mm,
-            distribution=self.config.hietogram_type,
+    def _build_hyetograph_section(self, hyetograph: HyetographResult) -> str:
+        """Build hyetograph section."""
+        return generate_hyetograph_section(
+            total_mm=hyetograph.total_mm,
+            duration_min=hyetograph.duration_min,
+            timestep_min=hyetograph.timestep_min,
+            times_min=hyetograph.times_min,
+            intensities_mm=hyetograph.intensities_mm,
+            distribution=self.config.hyetograph_type,
             include_table=self.config.include_tables,
             max_table_rows=self.config.max_table_rows,
         )
@@ -406,7 +409,7 @@ class HydrologyReportGenerator:
     def _build_scs_cn_section(
         self,
         result: HydrographGeneratorResult,
-        hietogram: HietogramResult,
+        hyetograph: HyetographResult,
         cn_ii: float,
         amc: str,
         ia_coefficient: float,
@@ -421,8 +424,8 @@ class HydrologyReportGenerator:
             initial_abstraction_mm=result.initial_abstraction_mm,
             total_effective_mm=result.total_effective_mm,
             ia_coefficient=ia_coefficient,
-            times_min=hietogram.times_min,
-            precip_mm=hietogram.intensities_mm,
+            times_min=hyetograph.times_min,
+            precip_mm=hyetograph.intensities_mm,
             effective_mm=result.effective_precip_mm,
             include_formulas=self.config.include_formulas,
             include_table=self.config.include_tables,
@@ -572,7 +575,7 @@ class HydrologyReportGenerator:
     def _build_convolution_section(
         self,
         result: HydrographGeneratorResult,
-        hietogram: HietogramResult,
+        hyetograph: HyetographResult,
         n_uh_steps: int,
     ) -> str:
         """Build convolution section."""
@@ -583,7 +586,7 @@ class HydrologyReportGenerator:
             n_precip_steps=n_precip,
             n_uh_steps=n_uh_steps,
             n_result_steps=n_result,
-            timestep_min=hietogram.timestep_min,
+            timestep_min=hyetograph.timestep_min,
             include_formulas=self.config.include_formulas,
         )
 

@@ -19,7 +19,7 @@ from hydrolog.catalog.groups._typical import (
     WATERSHED_TC_RANGES,
     typically,
 )
-from hydrolog.catalog.groups.precip import HIETOGRAM_OPTIONS
+from hydrolog.catalog.groups.precip import HYETOGRAPH_OPTIONS
 from hydrolog.catalog.spec import Command, Option, RangeCheck
 
 _UH_MODELS = ("scs", "nash", "clark", "snyder")
@@ -27,7 +27,7 @@ _UH_MODELS = ("scs", "nash", "clark", "snyder")
 NASH_ESTIMATIONS = ("lutz",)
 """The values of ``nash_estimation``: how Nash's n and K are estimated."""
 
-_SHAPE = {option.name: option for option in HIETOGRAM_OPTIONS}
+_SHAPE = {option.name: option for option in HYETOGRAPH_OPTIONS}
 
 
 def _optional(option: Option) -> Option:
@@ -185,7 +185,7 @@ GENERATE_OPTIONS: tuple[Option, ...] = (
         },
         default="II",
     ),
-    _optional(_SHAPE["hietogram_type"]),
+    _optional(_SHAPE["hyetograph_type"]),
     _optional(_SHAPE["total_mm"]),
     _optional(_SHAPE["duration_min"]),
     _SHAPE["alpha"],
@@ -552,7 +552,7 @@ COMMANDS: tuple[Command, ...] = (
             {
                 "watershed": _WATERSHED_EXAMPLE,
                 "tc_method": "kirpich",
-                "hietogram_type": "beta",
+                "hyetograph_type": "beta",
                 "total_mm": 50.0,
                 "duration_min": 60.0,
                 "timestep_min": 5.0,
@@ -562,7 +562,7 @@ COMMANDS: tuple[Command, ...] = (
                 "area_km2": 45.3,
                 "cn": 72,
                 "tc_min": 90.0,
-                "hietogram_type": "euler_ii",
+                "hyetograph_type": "euler_ii",
                 "duration_min": 120.0,
                 "depth_duration_mm": {
                     "5": 8.48,
@@ -589,7 +589,7 @@ COMMANDS: tuple[Command, ...] = (
                 "area_km2": 45.3,
                 "cn": 72,
                 "tc_min": 120.0,
-                "hietogram_type": "beta",
+                "hyetograph_type": "beta",
                 "total_mm": 50.0,
                 "duration_min": 60.0,
                 "timestep_min": 10.0,
@@ -599,7 +599,7 @@ COMMANDS: tuple[Command, ...] = (
             {
                 "area_km2": 100.0,
                 "cn": 72,
-                "hietogram_type": "beta",
+                "hyetograph_type": "beta",
                 "total_mm": 50.0,
                 "duration_min": 60.0,
                 "timestep_min": 10.0,
@@ -615,7 +615,7 @@ COMMANDS: tuple[Command, ...] = (
                     "manning_n": 0.035,
                     "forest_pct": 40.0,
                 },
-                "hietogram_type": "beta",
+                "hyetograph_type": "beta",
                 "total_mm": 50.0,
                 "duration_min": 60.0,
                 "timestep_min": 10.0,

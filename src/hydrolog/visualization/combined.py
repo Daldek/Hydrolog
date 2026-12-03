@@ -1,6 +1,6 @@
 """Combined rainfall-runoff visualization functions.
 
-This module provides the classic combined plot with hietogram on top
+This module provides the classic combined plot with hyetograph on top
 (bars pointing down) and hydrograph on bottom.
 """
 
@@ -9,7 +9,8 @@ import numpy as np
 from matplotlib.figure import Figure
 from numpy.typing import NDArray
 
-from hydrolog.precipitation.hietogram import HietogramResult
+from hydrolog._deprecation import renamed_keywords
+from hydrolog.precipitation.hyetograph import HyetographResult
 from hydrolog.runoff.convolution import HydrographResult
 from hydrolog.visualization.styles import (
     add_stats_box,
@@ -19,8 +20,9 @@ from hydrolog.visualization.styles import (
 )
 
 
+@renamed_keywords(hietogram="hyetograph")
 def plot_rainfall_runoff(
-    hietogram: HietogramResult,
+    hyetograph: HyetographResult,
     hydrograph: HydrographResult,
     effective_precip: NDArray[np.float64] | list[float] | None = None,
     title: str | None = None,
@@ -28,14 +30,14 @@ def plot_rainfall_runoff(
     height_ratios: tuple[float, float] = (1, 2),
 ) -> Figure:
     """
-    Create classic rainfall-runoff plot with hietogram above and hydrograph below.
+    Create classic rainfall-runoff plot with hyetograph above and hydrograph below.
 
-    The hietogram bars point downward (inverted Y-axis) following hydrological
+    The hyetograph bars point downward (inverted Y-axis) following hydrological
     convention. The hydrograph is shown below with normal orientation.
 
     Layout:
     ┌─────────────────────────┐
-    │  Hietogram (bars ↓)     │  <- top, inverted Y-axis
+    │  Hyetograph (bars ↓)     │  <- top, inverted Y-axis
     │  P [mm]                 │
     ├─────────────────────────┤
     │  Hydrograph             │  <- bottom
@@ -44,18 +46,18 @@ def plot_rainfall_runoff(
 
     Parameters
     ----------
-    hietogram : HietogramResult
-        Precipitation hietogram result.
+    hyetograph : HyetographResult
+        Precipitation hyetograph result.
     hydrograph : HydrographResult
         Discharge hydrograph result.
     effective_precip : NDArray or list, optional
-        Effective precipitation values [mm] to overlay on hietogram.
+        Effective precipitation values [mm] to overlay on hyetograph.
     title : str, optional
         Overall figure title.
     figsize : tuple[float, float], optional
         Figure size (width, height), by default (12, 8).
     height_ratios : tuple[float, float], optional
-        Height ratio between panels (hietogram, hydrograph), by default (1, 2).
+        Height ratio between panels (hyetograph, hydrograph), by default (1, 2).
 
     Returns
     -------
@@ -65,11 +67,11 @@ def plot_rainfall_runoff(
     Examples
     --------
     >>> from hydrolog.runoff import HydrographGenerator
-    >>> from hydrolog.precipitation import BetaHietogram
+    >>> from hydrolog.precipitation import BetaHyetograph
     >>> from hydrolog.visualization import plot_rainfall_runoff
     >>>
-    >>> hietogram = BetaHietogram(alpha=2, beta=5)
-    >>> precip = hietogram.generate(total_mm=50, duration_min=120, timestep_min=10)
+    >>> hyetograph = BetaHyetograph(alpha=2, beta=5)
+    >>> precip = hyetograph.generate(total_mm=50, duration_min=120, timestep_min=10)
     >>>
     >>> generator = HydrographGenerator(area_km2=45, cn=72, tc_min=90)
     >>> result = generator.generate(precip)
@@ -92,23 +94,23 @@ def plot_rainfall_runoff(
     )
 
     # =========================================================================
-    # Top panel: Hietogram (inverted)
+    # Top panel: Hyetograph (inverted)
     # =========================================================================
-    times = hietogram.times_min
-    timestep = hietogram.timestep_min
+    times = hyetograph.times_min
+    timestep = hyetograph.timestep_min
     bar_positions = times - timestep / 2
     bar_width = timestep * 0.9
 
     # Total precipitation bars
     ax_precip.bar(
         bar_positions,
-        hietogram.intensities_mm,
+        hyetograph.intensities_mm,
         width=bar_width,
         color=get_color("precipitation"),
         edgecolor="white",
         linewidth=0.5,
         alpha=0.6,
-        label=f"Opad P = {hietogram.total_mm:.1f} mm",
+        label=f"Opad P = {hyetograph.total_mm:.1f} mm",
     )
 
     # Effective precipitation overlay
@@ -187,7 +189,7 @@ def plot_rainfall_runoff(
     ax_discharge.spines["top"].set_visible(False)
 
     # Format time axis
-    max_time = max(hietogram.duration_min, hydrograph.duration_min)
+    max_time = max(hyetograph.duration_min, hydrograph.duration_min)
     ax_discharge.set_xlim(0, max_time)
     ax_discharge.set_ylim(0, peak_q * 1.2)
     format_time_axis(ax_discharge, "min", max_time)

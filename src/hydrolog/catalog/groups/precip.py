@@ -14,7 +14,7 @@ from hydrolog._pmaxtp import (
 from hydrolog.catalog.groups._attribution import ATTRIBUTION
 from hydrolog.catalog.spec import Command, Option
 
-_HIETOGRAM_TYPES = ("block", "triangular", "beta", "euler_ii")
+_HYETOGRAPH_TYPES = ("block", "triangular", "beta", "euler_ii")
 _AREAL_METHODS = ("arithmetic", "thiessen", "idw", "isohyet")
 
 _TYPE_PL = (
@@ -59,16 +59,18 @@ _TYPE_MEANINGS_PL = {
     ),
 }
 
-HIETOGRAM_OPTIONS: tuple[Option, ...] = (
+HYETOGRAPH_OPTIONS: tuple[Option, ...] = (
     Option(
-        name="hietogram_type",
+        name="hyetograph_type",
         type="choice",
         description_pl=_TYPE_PL,
         description=_TYPE_EN,
         required=True,
-        choices=_HIETOGRAM_TYPES,
+        choices=_HYETOGRAPH_TYPES,
         meanings=_TYPE_MEANINGS,
         meanings_pl=_TYPE_MEANINGS_PL,
+        # Hydrolog 0.11.0's name of the option (Nogat ECO-101); 0.12.0 removes it
+        deprecated_names=("hietogram_type",),
     ),
     Option(
         name="total_mm",
@@ -288,8 +290,8 @@ PMAXTP_OPTIONS: tuple[Option, ...] = (
 
 COMMANDS: tuple[Command, ...] = (
     Command(
-        name="precip hietogram",
-        operation_id="hydrolog_precip_hietogram",
+        name="precip hyetograph",
+        operation_id="hydrolog_precip_hyetograph",
         summary_pl=(
             "Oblicz hietogram opadu projektowego: blokowy, trójkątny, beta lub Euler "
             "II."
@@ -312,10 +314,15 @@ COMMANDS: tuple[Command, ...] = (
             "`precip pmaxtp`). Design rainfall for `scs effective` or `hydrograph "
             "generate`. Parameters of another type are rejected."
         ),
-        function="hydrolog.operations.precip_hietogram",
-        options=(*HIETOGRAM_OPTIONS, ATTRIBUTION),
-        result_schema="hydrolog-precip-hietogram/1",
+        function="hydrolog.operations.precip_hyetograph",
+        options=(*HYETOGRAPH_OPTIONS, ATTRIBUTION),
+        result_schema="hydrolog-precip-hyetograph/1",
         cardinality="bounded",
+        # Hydrolog 0.11.0's name of the command (Nogat ECO-101); the result keeps
+        # hietogram_type beside hyetograph_type for its readers (Retman, Hydraulik).
+        # Hydrolog 0.12.0 removes both.
+        deprecated_names=("precip hietogram",),
+        deprecated_result_fields=(("hietogram_type", "hyetograph_type"),),
         rules=(
             "Pass duration_min as a whole multiple of timestep_min.",
             (
@@ -335,13 +342,13 @@ COMMANDS: tuple[Command, ...] = (
         errors=("validation_error", "not_found", "data_error"),
         example_results=(
             {
-                "hietogram_type": "beta",
+                "hyetograph_type": "beta",
                 "n_steps": 12,
                 "peak_intensity_mm_per_h": 121.704,
                 "parameters": {"alpha": 2.0, "beta": 5.0},
             },
             {
-                "hietogram_type": "euler_ii",
+                "hyetograph_type": "euler_ii",
                 "total_mm": 23.66,
                 "n_steps": 12,
                 "peak_intensity_mm_per_h": 101.76,
@@ -350,7 +357,7 @@ COMMANDS: tuple[Command, ...] = (
         ),
         examples=(
             {
-                "hietogram_type": "beta",
+                "hyetograph_type": "beta",
                 "total_mm": 50.0,
                 "duration_min": 60.0,
                 "timestep_min": 5.0,
@@ -358,7 +365,7 @@ COMMANDS: tuple[Command, ...] = (
                 "beta": 5.0,
             },
             {
-                "hietogram_type": "euler_ii",
+                "hyetograph_type": "euler_ii",
                 "duration_min": 60.0,
                 "depth_duration_mm": {
                     "5": 8.48,
@@ -445,13 +452,13 @@ COMMANDS: tuple[Command, ...] = (
             "Opad obszarowy [mm] z posterunków punktowych wg `method`: arithmetic, "
             "thiessen (wymaga powierzchni wieloboków), idw (punkt lub siatka) lub "
             "isohyet. Nie do pobierania danych z posterunków (Obserwator) ani opadu "
-            "projektowego (`precip hietogram`)."
+            "projektowego (`precip hyetograph`)."
         ),
         description=(
             "Areal precipitation [mm] from point gauges by `method`: arithmetic, "
             "thiessen (needs polygon areas), idw (point or grid) or isohyet. Not for "
             "downloading gauge data (Obserwator) or design rainfall (`precip "
-            "hietogram`)."
+            "hyetograph`)."
         ),
         function="hydrolog.operations.precip_areal",
         options=(

@@ -15,7 +15,7 @@ import pytest
 from hydrolog.exceptions import InputDataError, InvalidParameterError
 from hydrolog.operations import route_network
 from hydrolog.operations._network_input import load_network
-from hydrolog.precipitation import EulerIIHietogram
+from hydrolog.precipitation import EulerIIHyetograph
 from hydrolog.routing import Hydrograph
 from hydrolog.runoff import HydrographGenerator
 
@@ -35,14 +35,14 @@ WATERSHED = {
 CURVE = {"5": 15.0, "10": 22.0, "20": 30.0, "30": 35.0, "60": 45.0}
 RAIN = {
     "kind": "design",
-    "hietogram_type": "euler_ii",
+    "hyetograph_type": "euler_ii",
     "total_mm": 45,
     "duration_min": 60,
     "depth_duration_mm": CURVE,
 }
 BLOCK = {
     "kind": "design",
-    "hietogram_type": "block",
+    "hyetograph_type": "block",
     "total_mm": 45,
     "duration_min": 60,
 }
@@ -68,7 +68,7 @@ def stream(**fields):
 
 def reference(step=5.0):
     """The hydrograph of the generator for the rain and the watershed above."""
-    rain = EulerIIHietogram(CURVE).generate(
+    rain = EulerIIHyetograph(CURVE).generate(
         total_mm=45.0, duration_min=60.0, timestep_min=step
     )
     return HydrographGenerator(area_km2=12.0, cn=75, tc_min=90.0).generate(rain)

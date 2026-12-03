@@ -22,7 +22,6 @@
     "watershed_name",
     "tc_min",
     "tc_method",
-    "hietogram_type",
     "uh_model",
     "uh_parameters",
     "uh_time_to_peak_min",
@@ -95,7 +94,7 @@
         "string"
       ]
     },
-    "hietogram_type": {
+    "hyetograph_type": {
       "type": [
         "null",
         "string"

@@ -73,7 +73,7 @@ export function stamp(date = new Date()) {
  *   when empty), the providers' lines of the data (`attribution` and `terms_notice`, each
  *   left out when empty), the hydrolog-network/1 document, Hydrolog's result of it
  *   (peak_discharge_m3s, time_to_peak_min, total_volume_m3, command), the page to return
- *   to ("#hydrogram"), Hydrolog's version and the moment (now)
+ *   to ("#hydrograph"), Hydrolog's version and the moment (now)
  * @returns {object} the document
  */
 export function buildHandoff({ subject, provenance = {}, nodeProvenance = null, lines = null, payload, result = null, page, version, createdAt }) {
@@ -98,15 +98,15 @@ export function buildHandoff({ subject, provenance = {}, nodeProvenance = null, 
  * runoff) and the outlet it flows to open in Hydrogram zlewni, anything else in Sieć.
  *
  * @param {object} payload hydrolog-network/1
- * @returns {"hydrogram"|"siec"} the section
+ * @returns {"hydrograph"|"network"} the section
  */
 function targetOf(payload) {
   const nodes = isObject(payload) && Array.isArray(payload.nodes) ? payload.nodes : [];
-  if (nodes.length !== 2) return "siec";
+  if (nodes.length !== 2) return "network";
   const sub = nodes.find((node) => isObject(node) && node.type === "subcatchment" && isObject(node.watershed) && isObject(node.runoff));
   const outlet = nodes.find((node) => isObject(node) && node.type === "outlet");
-  if (!sub || !outlet) return "siec";
-  return Array.isArray(outlet.from) && outlet.from.length === 1 && outlet.from[0] === sub.id ? "hydrogram" : "siec";
+  if (!sub || !outlet) return "network";
+  return Array.isArray(outlet.from) && outlet.from.length === 1 && outlet.from[0] === sub.id ? "hydrograph" : "network";
 }
 
 /**
@@ -196,7 +196,7 @@ function elsewhere(text) {
  * @param {object} payload a valid hydrolog-network/1 of one subcatchment and its outlet
  * @returns {string[]} the problems in Polish
  */
-function hydrogramProblems(payload) {
+function hydrographProblems(payload) {
   const sub = payload.nodes.find((node) => node.type === "subcatchment");
   const rainfall = sub.rainfall || payload.rainfall;
   const step = payload.timestep_min;
@@ -233,12 +233,12 @@ function seriesProblems(payload) {
  * hand-off says where Hydrolog opens it, when it knows.
  *
  * @param {string} text the hand-off as text (a file's or the clipboard's)
- * @param {{networkSchema?: object|null, seriesSchema?: object|null, into?: "siec"|null}}
+ * @param {{networkSchema?: object|null, seriesSchema?: object|null, into?: "network"|null}}
  *   [options] hydrolog-network-1.schema.json and hydrolog-series-1.schema.json (a
  *   payload is not checked against its schema without it), and the section that reads
- *   it: "siec" opens a network there even when it holds one subcatchment (plan
+ *   it: "network" opens a network there even when it holds one subcatchment (plan
  *   2026-11-10-network-editor, D10); a series still goes to Statystyka przepływów
- * @returns {{doc: object|null, target: "hydrogram"|"siec"|"statystyka"|null, problems:
+ * @returns {{doc: object|null, target: "hydrograph"|"network"|"statistics"|null, problems:
  *   string[]}} the hand-off (null when the text is none), the section that opens it (null
  *   when it cannot open) and the problems in Polish; none when it opens
  */
@@ -261,10 +261,10 @@ export function readHandoff(text, { networkSchema = null, seriesSchema = null, i
   if (problems.length) return { doc, target: null, problems };
   if (kind === SERIES_SCHEMA) {
     const needs = seriesProblems(payload);
-    return { doc, target: needs.length ? null : "statystyka", problems: needs };
+    return { doc, target: needs.length ? null : "statistics", problems: needs };
   }
-  const target = into === "siec" ? "siec" : targetOf(payload);
-  const needs = target === "hydrogram" ? hydrogramProblems(payload) : [];
+  const target = into === "network" ? "network" : targetOf(payload);
+  const needs = target === "hydrograph" ? hydrographProblems(payload) : [];
   return { doc, target: needs.length ? null : target, problems: needs };
 }
 

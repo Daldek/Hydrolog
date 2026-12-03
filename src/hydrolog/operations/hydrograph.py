@@ -17,6 +17,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from hydrolog._attribution import cite
+from hydrolog._deprecation import renamed_fields, renamed_keywords
 from hydrolog._serialization import JsonResultMixin
 from hydrolog.catalog.envelope import Notice, OperationOutput, capture_warnings
 from hydrolog.catalog.inputs import load_watershed
@@ -30,7 +31,7 @@ from hydrolog.operations._common import (
     require_option,
     select_group,
 )
-from hydrolog.operations.precip import HietogramType, build_hietogram
+from hydrolog.operations.precip import HyetographType, build_hyetograph
 from hydrolog.operations.scs import (
     Amc,
     ia_coefficient_notices,
@@ -38,7 +39,7 @@ from hydrolog.operations.scs import (
     to_amc,
 )
 from hydrolog.operations.tc import TC_METHODS, TcMethod, watershed_concentration_time
-from hydrolog.precipitation import HietogramResult
+from hydrolog.precipitation import HyetographResult
 from hydrolog.runoff import (
     HydrographGenerator,
     HydrographGeneratorResult,
@@ -88,6 +89,7 @@ def _model_options(model: str, clark_r_tc_ratio: float | None) -> dict[str, str]
     return _MODEL_OPTIONS.get(model, {})
 
 
+@renamed_fields(hietogram="hyetograph", hietogram_type="hyetograph_type")
 @dataclass
 class HydrographRun:
     """Everything a hydrograph computation was made of and produced.
@@ -99,7 +101,7 @@ class HydrographRun:
     ----------
     result : HydrographGeneratorResult
         Result of :meth:`HydrographGenerator.generate`.
-    hietogram : HietogramResult
+    hyetograph : HyetographResult
         The precipitation used. For a precipitation series it is built from the
         series (``times_min`` = end of each step, ``intensities_mm`` = the depths).
     notices : list of Notice
@@ -129,7 +131,7 @@ class HydrographRun:
         ``uh_params`` passed to :class:`HydrographGenerator`: Nash ``n``, ``k``,
         ``k_unit`` (``"min"``) and, for an estimate, ``estimated``; Clark ``r``,
         Snyder ``L_km``, ``Lc_km``, ``ct``, ``cp``; empty for SCS.
-    hietogram_type : str or None
+    hyetograph_type : str or None
         ``"block"``, ``"triangular"``, ``"beta"`` or ``"euler_ii"`` when the
         hyetograph was generated, ``None`` for a precipitation series.
     watershed : WatershedParameters or None
@@ -144,7 +146,7 @@ class HydrographRun:
     """
 
     result: HydrographGeneratorResult
-    hietogram: HietogramResult
+    hyetograph: HyetographResult
     notices: list[Notice]
     area_km2: float
     cn: float
@@ -154,13 +156,14 @@ class HydrographRun:
     tc_method: str | None
     uh_model: str
     uh_params: dict[str, Any]
-    hietogram_type: str | None
+    hyetograph_type: str | None
     watershed: WatershedParameters | None
     tc_parameters: dict[str, float] | None = None
     nash_estimation: str | None = None
     lutz: LutzCalculationResult | None = None
 
 
+@renamed_fields(hietogram_type="hyetograph_type")
 @dataclass
 class HydrographGenerateResult(JsonResultMixin):
     """Summary and series of a design hydrograph.
@@ -199,7 +202,7 @@ class HydrographGenerateResult(JsonResultMixin):
         Time of concentration [min] (``None`` when not needed and not given).
     tc_method : str or None
         Method that computed ``tc_min`` from the watershed.
-    hietogram_type : str or None
+    hyetograph_type : str or None
         Type of the generated hyetograph; ``None`` for a precipitation series.
     uh_model : str
         Unit hydrograph model.
@@ -260,7 +263,7 @@ class HydrographGenerateResult(JsonResultMixin):
     watershed_name: str | None
     tc_min: float | None
     tc_method: str | None
-    hietogram_type: str | None
+    hyetograph_type: str | None
     uh_model: str
     nash_estimation: str | None
     uh_parameters: dict[str, float]
@@ -384,6 +387,7 @@ def _public_uh_parameters(
     return {"tc_min": tc_min}
 
 
+@renamed_keywords(hietogram_type="hyetograph_type")
 def compute_hydrograph(
     *,
     watershed: dict[str, Any] | None = None,
@@ -394,7 +398,7 @@ def compute_hydrograph(
     tc_method: TcMethod | None = None,
     ia_coefficient: float = 0.2,
     amc: Amc = "II",
-    hietogram_type: HietogramType | None = None,
+    hyetograph_type: HyetographType | None = None,
     total_mm: float | None = None,
     duration_min: float | None = None,
     alpha: float | None = None,
@@ -536,7 +540,7 @@ def compute_hydrograph(
 
     chosen = select_group(
         {
-            "hietogram_type": hietogram_type,
+            "hyetograph_type": hyetograph_type,
             "total_mm": total_mm,
             "duration_min": duration_min,
             "alpha": alpha,
@@ -549,7 +553,7 @@ def compute_hydrograph(
             "value_column": value_column,
         },
         {
-            "design": ("hietogram_type", "duration_min"),
+            "design": ("hyetograph_type", "duration_min"),
             "values": ("values",),
             "file": ("input_file",),
         },
@@ -596,9 +600,9 @@ def compute_hydrograph(
             snyder_cp=snyder_cp,
         )
         if chosen == "design":
-            assert hietogram_type is not None and duration_min is not None
-            hietogram, _ = build_hietogram(
-                hietogram_type,
+            assert hyetograph_type is not None and duration_min is not None
+            hyetograph, _ = build_hyetograph(
+                hyetograph_type,
                 total_mm,
                 duration_min,
                 timestep_min,
@@ -608,13 +612,13 @@ def compute_hydrograph(
                 depth_duration_mm=depth_duration_mm,
                 depth_duration_file=depth_duration_file,
             )
-            generated: str | None = hietogram_type
+            generated: str | None = hyetograph_type
         else:
             depths = load_precipitation_depths(
                 values=values, input_file=input_file, value_column=value_column
             )
             steps = len(depths)
-            hietogram = HietogramResult(
+            hyetograph = HyetographResult(
                 times_min=np.arange(1, steps + 1, dtype=np.float64) * timestep_min,
                 intensities_mm=depths,
                 total_mm=float(np.sum(depths)),
@@ -631,11 +635,11 @@ def compute_hydrograph(
                 uh_model=model,
                 uh_params=uh_params,
             )
-            result = generator.generate(hietogram, amc=moisture)
+            result = generator.generate(hyetograph, amc=moisture)
     notices.extend(ia_coefficient_notices(ia_coefficient))
     return HydrographRun(
         result=result,
-        hietogram=hietogram,
+        hyetograph=hyetograph,
         notices=[*warned, *notices],
         area_km2=area,
         cn=float(curve_number),
@@ -645,7 +649,7 @@ def compute_hydrograph(
         tc_method=method_used,
         uh_model=model,
         uh_params=uh_params,
-        hietogram_type=generated,
+        hyetograph_type=generated,
         watershed=catchment,
         tc_parameters=tc_parameters,
         nash_estimation=nash_estimation,
@@ -653,6 +657,7 @@ def compute_hydrograph(
     )
 
 
+@renamed_keywords(hietogram_type="hyetograph_type")
 def hydrograph_generate(
     *,
     watershed: dict[str, Any] | None = None,
@@ -663,7 +668,7 @@ def hydrograph_generate(
     tc_method: TcMethod | None = None,
     ia_coefficient: float = 0.2,
     amc: Amc = "II",
-    hietogram_type: HietogramType | None = None,
+    hyetograph_type: HyetographType | None = None,
     total_mm: float | None = None,
     duration_min: float | None = None,
     alpha: float | None = None,
@@ -691,7 +696,7 @@ def hydrograph_generate(
 
     Exactly one catchment source is required: ``watershed``, ``watershed_file`` or
     ``area_km2`` with ``cn``; and exactly one precipitation source: a design
-    hyetograph (``hietogram_type``, ``duration_min`` with ``total_mm``, or for
+    hyetograph (``hyetograph_type``, ``duration_min`` with ``total_mm``, or for
     ``euler_ii`` its depth-duration curve) or a series (``values`` or
     ``input_file``).
 
@@ -721,8 +726,8 @@ def hydrograph_generate(
         Initial abstraction ratio, 0 < ratio <= 1, by default 0.2.
     amc : {"I", "II", "III"}, optional
         Antecedent moisture condition, by default ``"II"``.
-    hietogram_type : {"block", "triangular", "beta", "euler_ii"}, optional
-        Design hyetograph type (see :func:`~hydrolog.operations.precip_hietogram`).
+    hyetograph_type : {"block", "triangular", "beta", "euler_ii"}, optional
+        Design hyetograph type (see :func:`~hydrolog.operations.precip_hyetograph`).
     total_mm : float, optional
         Total precipitation [mm], > 0; required by every type but ``euler_ii``, whose
         total is the depth of its curve at ``duration_min``.
@@ -820,7 +825,7 @@ def hydrograph_generate(
         tc_method=tc_method,
         ia_coefficient=ia_coefficient,
         amc=amc,
-        hietogram_type=hietogram_type,
+        hyetograph_type=hyetograph_type,
         total_mm=total_mm,
         duration_min=duration_min,
         alpha=alpha,
@@ -865,7 +870,7 @@ def hydrograph_generate(
         watershed_name=None if run.watershed is None else run.watershed.name,
         tc_min=run.tc_min,
         tc_method=run.tc_method,
-        hietogram_type=run.hietogram_type,
+        hyetograph_type=run.hyetograph_type,
         uh_model=run.uh_model,
         nash_estimation=run.nash_estimation,
         uh_parameters=_public_uh_parameters(run.uh_model, run.uh_params, run.tc_min),
@@ -875,7 +880,7 @@ def hydrograph_generate(
         duration_min=hydrograph.duration_min,
         times_min=hydrograph.times_min,
         discharge_m3s=hydrograph.discharge_m3s,
-        precipitation_mm=run.hietogram.intensities_mm,
+        precipitation_mm=run.hyetograph.intensities_mm,
         effective_precipitation_mm=generated.effective_precip_mm,
         uh_times_min=np.asarray(unit.times_min, dtype=np.float64),
         uh_discharge_m3s_per_mm=np.asarray(unit.ordinates_m3s, dtype=np.float64),

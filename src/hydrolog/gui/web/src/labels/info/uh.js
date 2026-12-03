@@ -63,7 +63,7 @@ export const uhInfo = {
       "<p>Rzędne to przepływ na 1&nbsp;mm opadu efektywnego: q<sub>p</sub> = 5&nbsp;m³/s na 1&nbsp;mm daje " +
       "50&nbsp;m³/s z 10&nbsp;mm w jednym kroku. Dłuższy t<sub>c</sub> opóźnia i obniża szczyt, bo objętość " +
       "zostaje ta sama.</p>",
-    guide: "metoda-uh-scs",
+    guide: "method-uh-scs",
     sources: "Mockus 1957 (za NEH 630-16); USDA-NRCS 2007 (NEH 630-16); USACE-HEC 2000 (HEC-HMS)",
   },
 
@@ -161,7 +161,7 @@ export const uhInfo = {
     note:
       "<p>Dłuższe t<sub>lag</sub> = n·K daje szczyt niższy i późniejszy, a większe n przy tym samym " +
       "t<sub>lag</sub> skupia hydrogram wokół szczytu. Czas koncentracji nie wpływa na wynik.</p>",
-    guide: "metoda-uh-nash",
+    guide: "method-uh-nash",
     sources: "Nash 1957; Lutz 1984 (za KZGW 2017); KZGW 2017 (zał. 2); Chow i in. 1988",
   },
 
@@ -228,7 +228,7 @@ export const uhInfo = {
       "<p>Większe R/t<sub>c</sub> daje szczyt niższy i późniejszy. Zakres R/t<sub>c</sub> od 0,2 do 1,5, " +
       "poza którym Hydrolog ostrzega, nie ma opublikowanego źródła (do weryfikacji): podręcznik HEC-HMS " +
       "nie podaje R/t<sub>c</sub>, a kalibracje Stobnicy dały 1,7–2,3 (Wałęga i Cupak 2013).</p>",
-    guide: "metoda-uh-clark",
+    guide: "method-uh-clark",
     sources: "Clark 1945; USACE, HEC-HMS Technical Reference Manual",
   },
 
@@ -304,7 +304,7 @@ export const uhInfo = {
     note:
       "<p>Większy C<sub>t</sub> opóźnia i obniża szczyt, większy C<sub>p</sub> go podnosi; objętość " +
       "hydrogramu zostaje równa 1&nbsp;mm. Model nie używa czasu koncentracji t<sub>c</sub>.</p>",
-    guide: "metoda-uh-snyder",
+    guide: "method-uh-snyder",
     sources:
       "Snyder 1938 (za Chow i in. 1988); Chow i in. 1988; USACE 2000 (HEC-HMS); Asquith i Roussel 2007 " +
       "(USGS SIR 2007-5243)",

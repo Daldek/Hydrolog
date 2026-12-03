@@ -8,7 +8,7 @@ import pytest
 
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.morphometry import WatershedParameters
-from hydrolog.precipitation import BetaHietogram
+from hydrolog.precipitation import BetaHyetograph
 from hydrolog.reports import (
     FormulaRenderer,
     HydrologyReportGenerator,
@@ -17,7 +17,7 @@ from hydrolog.reports import (
 )
 from hydrolog.reports.sections.concentration import generate_tc_section
 from hydrolog.reports.sections.convolution import generate_convolution_section
-from hydrolog.reports.sections.hietogram import generate_hietogram_section
+from hydrolog.reports.sections.hyetograph import generate_hyetograph_section
 from hydrolog.reports.sections.scs_cn import generate_scs_cn_section
 from hydrolog.reports.sections.unit_hydrograph import generate_uh_section
 from hydrolog.reports.sections.water_balance import generate_water_balance_section
@@ -477,12 +477,12 @@ class TestSectionGenerators:
         assert "brak danych" in result
         assert "15.8" in result
 
-    def test_generate_hietogram_section(self):
-        """Test hietogram section generation."""
+    def test_generate_hyetograph_section(self):
+        """Test hyetograph section generation."""
         times = np.array([10.0, 20.0, 30.0, 40.0, 50.0, 60.0])
         intensities = np.array([5.0, 10.0, 15.0, 10.0, 5.0, 5.0])
 
-        result = generate_hietogram_section(
+        result = generate_hyetograph_section(
             total_mm=50.0,
             duration_min=60.0,
             timestep_min=10.0,
@@ -635,7 +635,7 @@ class TestReportConfig:
 
         assert config.tc_method == "kirpich"
         assert config.uh_model == "scs"
-        assert config.hietogram_type == "beta"
+        assert config.hyetograph_type == "beta"
         assert config.include_formulas is True
         assert config.include_tables is True
         assert config.max_table_rows == 50
@@ -655,29 +655,31 @@ class TestReportConfig:
         assert config.include_formulas is False
         assert config.max_table_rows == 30
 
-    def test_invalid_hietogram_type_warns(self):
-        """Test that invalid hietogram_type emits a warning."""
+    def test_invalid_hyetograph_type_warns(self):
+        """Test that invalid hyetograph_type emits a warning."""
         import warnings
 
-        hietogram = BetaHietogram(alpha=2, beta=5)
-        precip = hietogram.generate(total_mm=50.0, duration_min=60.0, timestep_min=10.0)
+        hyetograph = BetaHyetograph(alpha=2, beta=5)
+        precip = hyetograph.generate(
+            total_mm=50.0, duration_min=60.0, timestep_min=10.0
+        )
 
         generator = HydrographGenerator(area_km2=45.0, cn=72, tc_min=90.0)
         result = generator.generate(precip)
 
-        config = ReportConfig(hietogram_type="invalid_type")
+        config = ReportConfig(hyetograph_type="invalid_type")
         report = HydrologyReportGenerator(config)
 
         with warnings.catch_warnings(record=True) as w:
             warnings.simplefilter("always")
             report.generate(
                 result=result,
-                hietogram=precip,
+                hyetograph=precip,
                 watershed_name="Test",
             )
-            hietogram_warnings = [x for x in w if "hietogram_type" in str(x.message)]
-            assert len(hietogram_warnings) == 1
-            assert "invalid_type" in str(hietogram_warnings[0].message)
+            hyetograph_warnings = [x for x in w if "hyetograph_type" in str(x.message)]
+            assert len(hyetograph_warnings) == 1
+            assert "invalid_type" in str(hyetograph_warnings[0].message)
 
 
 # =============================================================================
@@ -691,8 +693,10 @@ class TestHydrologyReportGenerator:
     @pytest.fixture
     def sample_result(self):
         """Create sample HydrographGeneratorResult."""
-        hietogram = BetaHietogram(alpha=2, beta=5)
-        precip = hietogram.generate(total_mm=50.0, duration_min=60.0, timestep_min=10.0)
+        hyetograph = BetaHyetograph(alpha=2, beta=5)
+        precip = hyetograph.generate(
+            total_mm=50.0, duration_min=60.0, timestep_min=10.0
+        )
 
         generator = HydrographGenerator(area_km2=45.0, cn=72, tc_min=90.0)
         result = generator.generate(precip)
@@ -706,7 +710,7 @@ class TestHydrologyReportGenerator:
         report = HydrologyReportGenerator()
         content = report.generate(
             result=result,
-            hietogram=precip,
+            hyetograph=precip,
             watershed_name="Zlewnia Testowa",
         )
 
@@ -729,7 +733,7 @@ class TestHydrologyReportGenerator:
         report = HydrologyReportGenerator()
         content = report.generate(
             result=result,
-            hietogram=precip,
+            hyetograph=precip,
             watershed_name="Test",
             tc_min=90.0,
             tc_method="kirpich",
@@ -755,7 +759,7 @@ class TestHydrologyReportGenerator:
         report = HydrologyReportGenerator()
         content = report.generate(
             result=result,
-            hietogram=precip,
+            hyetograph=precip,
             watershed_name="Zlewnia z parametrami",
             watershed_params=watershed_params,
             tc_min=90.0,
@@ -778,7 +782,7 @@ class TestHydrologyReportGenerator:
         report = HydrologyReportGenerator(config)
         content = report.generate(
             result=result,
-            hietogram=precip,
+            hyetograph=precip,
             watershed_name="Test",
         )
 
@@ -796,7 +800,7 @@ class TestHydrologyReportGenerator:
         report = HydrologyReportGenerator()
         content = report.generate(
             result=result,
-            hietogram=precip,
+            hyetograph=precip,
             watershed_name="Test",
             output_path=output_path,
         )
@@ -818,8 +822,8 @@ class TestReportIntegration:
     def test_full_workflow_scs_model(self):
         """Test full report workflow with SCS model."""
         # Generate precipitation
-        hietogram = BetaHietogram(alpha=2, beta=5)
-        precip = hietogram.generate(
+        hyetograph = BetaHyetograph(alpha=2, beta=5)
+        precip = hyetograph.generate(
             total_mm=50.0, duration_min=120.0, timestep_min=10.0
         )
 
@@ -835,7 +839,7 @@ class TestReportIntegration:
         config = ReportConfig(
             tc_method="kirpich",
             uh_model="scs",
-            hietogram_type="beta",
+            hyetograph_type="beta",
         )
         report = HydrologyReportGenerator(config)
 
@@ -848,7 +852,7 @@ class TestReportIntegration:
 
         content = report.generate(
             result=result,
-            hietogram=precip,
+            hyetograph=precip,
             watershed_name="Zlewnia Potoku",
             tc_min=90.0,
             tc_method="kirpich",
@@ -873,8 +877,8 @@ class TestReportIntegration:
     def test_full_workflow_nash_model(self):
         """Test full report workflow with Nash model."""
         # Generate precipitation
-        hietogram = BetaHietogram(alpha=2, beta=5)
-        precip = hietogram.generate(
+        hyetograph = BetaHyetograph(alpha=2, beta=5)
+        precip = hyetograph.generate(
             total_mm=50.0, duration_min=120.0, timestep_min=10.0
         )
 
@@ -893,7 +897,7 @@ class TestReportIntegration:
 
         content = report.generate(
             result=result,
-            hietogram=precip,
+            hyetograph=precip,
             watershed_name="Zlewnia Nash",
             uh_params={"n": 3.0, "k_min": 48.0},
         )
@@ -943,7 +947,7 @@ _CATCHMENT = {
 
 
 def _precipitation():
-    return BetaHietogram(alpha=2, beta=5).generate(
+    return BetaHyetograph(alpha=2, beta=5).generate(
         total_mm=50.0, duration_min=60.0, timestep_min=10.0
     )
 
@@ -990,7 +994,7 @@ class TestReportShowsTheUnitHydrographThatWasUsed:
             ReportConfig(uh_model=model, max_table_rows=10_000)
         ).generate(
             result=result,
-            hietogram=precip,
+            hyetograph=precip,
             area_km2=45.0,
             tc_min=_UH_MODELS[model].get("tc_min"),
             uh_params=_UH_MODELS[model].get("uh_params") if model == "snyder" else None,
@@ -1008,7 +1012,7 @@ class TestReportShowsTheUnitHydrographThatWasUsed:
 
         content = HydrologyReportGenerator(ReportConfig(uh_model=model)).generate(
             result=result,
-            hietogram=precip,
+            hyetograph=precip,
             area_km2=45.0,
             tc_min=_UH_MODELS[model].get("tc_min"),
         )
@@ -1026,7 +1030,7 @@ class TestReportShowsTheUnitHydrographThatWasUsed:
         result, precip = _computation("nash")
 
         content = HydrologyReportGenerator(ReportConfig(uh_model="nash")).generate(
-            result=result, hietogram=precip, area_km2=45.0
+            result=result, hyetograph=precip, area_km2=45.0
         )
 
         n_ordinates = len(result.unit_hydrograph_result.ordinates_m3s)
@@ -1040,7 +1044,7 @@ class TestReportShowsTheUnitHydrographThatWasUsed:
         result, precip = _computation("nash")
 
         content = HydrologyReportGenerator(ReportConfig(uh_model="nash")).generate(
-            result=result, hietogram=precip, area_km2=45.0
+            result=result, hyetograph=precip, area_km2=45.0
         )
 
         assert "n = 2.50" in content
@@ -1051,7 +1055,7 @@ class TestReportShowsTheUnitHydrographThatWasUsed:
         result, precip = _computation("clark")
 
         content = HydrologyReportGenerator(ReportConfig(uh_model="clark")).generate(
-            result=result, hietogram=precip, area_km2=45.0
+            result=result, hyetograph=precip, area_km2=45.0
         )
 
         assert "Tc = 90.0 min" in content
@@ -1064,7 +1068,7 @@ class TestReportShowsTheUnitHydrographThatWasUsed:
 
         content = HydrologyReportGenerator(ReportConfig(uh_model="snyder")).generate(
             result=result,
-            hietogram=precip,
+            hyetograph=precip,
             area_km2=45.0,
             uh_params={"L_km": 15.0, "Lc_km": 7.5},
         )
@@ -1081,7 +1085,7 @@ class TestReportShowsTheUnitHydrographThatWasUsed:
         unit = result.unit_hydrograph_result
 
         content = HydrologyReportGenerator(ReportConfig(uh_model="snyder")).generate(
-            result=result, hietogram=precip, area_km2=45.0
+            result=result, hyetograph=precip, area_km2=45.0
         )
 
         section = _section(content, 5)
@@ -1099,7 +1103,7 @@ class TestReportShowsTheUnitHydrographThatWasUsed:
         uh_params = {"L_km": 15.0, "Lc_km": 7.5}
 
         HydrologyReportGenerator(ReportConfig(uh_model="snyder")).generate(
-            result=result, hietogram=precip, area_km2=45.0, uh_params=uh_params
+            result=result, hyetograph=precip, area_km2=45.0, uh_params=uh_params
         )
 
         assert uh_params == {"L_km": 15.0, "Lc_km": 7.5}
@@ -1110,7 +1114,7 @@ class TestReportShowsTheUnitHydrographThatWasUsed:
 
         with pytest.raises(InvalidParameterError) as caught:
             HydrologyReportGenerator().generate(
-                result=bare, hietogram=precip, area_km2=45.0
+                result=bare, hyetograph=precip, area_km2=45.0
             )
 
         assert caught.value.details["reason"] == "no_unit_hydrograph"
@@ -1120,7 +1124,7 @@ class TestReportShowsTheUnitHydrographThatWasUsed:
 
         with pytest.warns(UserWarning, match="uh_model='scs'.*'nash'"):
             content = HydrologyReportGenerator(ReportConfig(uh_model="scs")).generate(
-                result=result, hietogram=precip, area_km2=45.0
+                result=result, hyetograph=precip, area_km2=45.0
             )
 
         assert "Model kaskady zbiorników Nasha" in content
@@ -1132,7 +1136,7 @@ class TestReportShowsTheUnitHydrographThatWasUsed:
         with warnings.catch_warnings():
             warnings.simplefilter("error")
             HydrologyReportGenerator(ReportConfig(uh_model="clark")).generate(
-                result=result, hietogram=precip, area_km2=45.0
+                result=result, hyetograph=precip, area_km2=45.0
             )
 
 
@@ -1144,7 +1148,7 @@ class TestReportShowsTheInitialAbstractionCoefficient:
         result, precip = _computation("scs", ia_coefficient=coefficient)
 
         content = HydrologyReportGenerator().generate(
-            result=result, hietogram=precip, area_km2=45.0
+            result=result, hyetograph=precip, area_km2=45.0
         )
 
         assert (
@@ -1157,10 +1161,10 @@ class TestReportShowsTheInitialAbstractionCoefficient:
         result, precip = _computation("scs", cn=100, ia_coefficient=0.3)
 
         read_back = HydrologyReportGenerator().generate(
-            result=result, hietogram=precip, area_km2=45.0
+            result=result, hyetograph=precip, area_km2=45.0
         )
         given = HydrologyReportGenerator().generate(
-            result=result, hietogram=precip, area_km2=45.0, ia_coefficient=0.3
+            result=result, hyetograph=precip, area_km2=45.0, ia_coefficient=0.3
         )
 
         assert "\\lambda \\cdot S = 0.2 \\cdot 0.00" in read_back
@@ -1192,7 +1196,7 @@ class TestReportShowsTheInputsOfTheTimeOfConcentration:
         result, precip = _computation("scs")
         content = HydrologyReportGenerator(ReportConfig(tc_method=method)).generate(
             result=result,
-            hietogram=precip,
+            hyetograph=precip,
             area_km2=45.0,
             cn_ii=72,
             tc_min=self._tc(method),
@@ -1259,7 +1263,7 @@ class TestReportShowsTheInputsOfTheTimeOfConcentration:
 
         content = HydrologyReportGenerator().generate(
             result=result,
-            hietogram=precip,
+            hyetograph=precip,
             area_km2=45.0,
             tc_min=90.0,
             tc_method="faa",
@@ -1278,7 +1282,7 @@ class TestReportShowsTheInputsOfTheTimeOfConcentration:
 
         content = HydrologyReportGenerator(ReportConfig(tc_method="kerby")).generate(
             result=result,
-            hietogram=precip,
+            hyetograph=precip,
             area_km2=45.0,
             tc_min=self._tc("kerby"),
             tc_method="kerby",
@@ -1299,7 +1303,7 @@ class TestReportShowsTheInputsOfTheTimeOfConcentration:
 
         content = HydrologyReportGenerator().generate(
             result=result,
-            hietogram=precip,
+            hyetograph=precip,
             area_km2=45.0,
             tc_min=90.0,
             tc_method="kirpich",

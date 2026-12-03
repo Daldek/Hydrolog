@@ -1,16 +1,16 @@
 """Operations of the group ``precip``: design hyetographs, PMAXTP, areal precipitation.
 
-Wrappers over the hyetograph generators of :mod:`hydrolog.precipitation.hietogram`, the
+Wrappers over the hyetograph generators of :mod:`hydrolog.precipitation.hyetograph`, the
 PMAXTP depths of IMGW-PIB fetched through Obserwator (:mod:`hydrolog._pmaxtp`) and the
 interpolation functions of :mod:`hydrolog.precipitation.interpolation`.
-:func:`build_hietogram` is shared with ``hydrograph generate``.
+:func:`build_hyetograph` is shared with ``hydrograph generate``.
 """
 
 from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Any, Literal, get_args
+from typing import TYPE_CHECKING, Any, Literal, get_args
 
 import numpy as np
 from numpy.typing import NDArray
@@ -20,6 +20,11 @@ from hydrolog._attribution import (
     PMAXTP_TERMS_URL,
     Attribution,
     cite,
+)
+from hydrolog._deprecation import (
+    renamed_attributes,
+    renamed_fields,
+    renamed_keywords,
 )
 from hydrolog._pmaxtp import PmaxtpMethod, fetch_depth
 from hydrolog._serialization import JsonResultMixin
@@ -36,11 +41,11 @@ from hydrolog.operations._common import (
     select_group,
 )
 from hydrolog.precipitation import (
-    BetaHietogram,
-    BlockHietogram,
-    EulerIIHietogram,
-    HietogramResult,
-    TriangularHietogram,
+    BetaHyetograph,
+    BlockHyetograph,
+    EulerIIHyetograph,
+    HyetographResult,
+    TriangularHyetograph,
     areal_precipitation_idw,
     arithmetic_mean,
     inverse_distance_weighting,
@@ -50,31 +55,32 @@ from hydrolog.precipitation import (
 
 __all__ = [
     "AREAL_METHODS",
-    "HIETOGRAM_TYPES",
+    "HYETOGRAPH_TYPES",
     "ArealMethod",
     "ArealPrecipitationResult",
-    "HietogramType",
-    "PrecipHietogramResult",
+    "HyetographType",
+    "PrecipHyetographResult",
     "PrecipPmaxtpResult",
-    "build_hietogram",
+    "build_hyetograph",
     "precip_areal",
-    "precip_hietogram",
+    "precip_hyetograph",
     "precip_pmaxtp",
 ]
 
-HietogramType = Literal["block", "triangular", "beta", "euler_ii"]
+HyetographType = Literal["block", "triangular", "beta", "euler_ii"]
 ArealMethod = Literal["arithmetic", "thiessen", "idw", "isohyet"]
-HIETOGRAM_TYPES: tuple[str, ...] = get_args(HietogramType)
+HYETOGRAPH_TYPES: tuple[str, ...] = get_args(HyetographType)
 AREAL_METHODS: tuple[str, ...] = get_args(ArealMethod)
 
 
+@renamed_fields(hietogram_type="hyetograph_type")
 @dataclass
-class PrecipHietogramResult(JsonResultMixin):
+class PrecipHyetographResult(JsonResultMixin):
     """Design hyetograph.
 
     Attributes
     ----------
-    hietogram_type : str
+    hyetograph_type : str
         ``"block"``, ``"triangular"``, ``"beta"`` or ``"euler_ii"``.
     total_mm : float
         Total precipitation depth [mm]; for ``euler_ii`` the depth of the curve at the
@@ -95,12 +101,12 @@ class PrecipHietogramResult(JsonResultMixin):
     times_min : numpy.ndarray
         End of each step [min].
     depths_mm : numpy.ndarray
-        Precipitation depth of each step [mm] (``HietogramResult.intensities_mm``).
+        Precipitation depth of each step [mm] (``HyetographResult.intensities_mm``).
     intensities_mm_per_h : numpy.ndarray
         Intensity of each step [mm/h].
     """
 
-    hietogram_type: str
+    hyetograph_type: str
     total_mm: float
     duration_min: float
     timestep_min: float
@@ -133,7 +139,7 @@ class PrecipPmaxtpResult(JsonResultMixin):
         the envelope's ``attribution`` and ``terms_notice`` have every line.
     depth_duration_mm : dict of int to float
         The depth [mm] of every PMAXTP duration [min] at the probability: the
-        depth-duration curve of the point, which ``precip hietogram`` and
+        depth-duration curve of the point, which ``precip hyetograph`` and
         ``hydrograph generate`` take as ``depth_duration_mm`` for an Euler II storm
         (in JSON the durations are the keys, ``"5"`` ... ``"4320"``).
     """
@@ -185,8 +191,8 @@ class ArealPrecipitationResult(JsonResultMixin):
     area_fractions: NDArray[np.float64] | None = None
 
 
-def build_hietogram(
-    hietogram_type: str,
+def build_hyetograph(
+    hyetograph_type: str,
     total_mm: float | None,
     duration_min: float,
     timestep_min: float = 5.0,
@@ -196,17 +202,17 @@ def build_hietogram(
     peak_position: float | None = None,
     depth_duration_mm: Mapping[str, Any] | None = None,
     depth_duration_file: str | None = None,
-) -> tuple[HietogramResult, dict[str, float]]:
+) -> tuple[HyetographResult, dict[str, float]]:
     """Generate a hyetograph with the generator of the chosen type.
 
     Parameters
     ----------
-    hietogram_type : {"block", "triangular", "beta", "euler_ii"}
+    hyetograph_type : {"block", "triangular", "beta", "euler_ii"}
         Distribution.
     total_mm : float or None
         Total depth [mm], > 0; required except for ``euler_ii``, whose total is the
         depth of its curve at ``duration_min`` (a total given must equal it to
-        :attr:`~hydrolog.precipitation.EulerIIHietogram.TOTAL_TOLERANCE_MM`).
+        :attr:`~hydrolog.precipitation.EulerIIHyetograph.TOTAL_TOLERANCE_MM`).
     duration_min : float
         Duration [min], > 0, a whole number of steps (``details.reason``
         ``not_multiple`` otherwise).
@@ -224,7 +230,7 @@ def build_hietogram(
 
     Returns
     -------
-    HietogramResult
+    HyetographResult
         The hyetograph.
     dict of str to float
         The shape parameters actually used (``peak_start_min`` for ``euler_ii``).
@@ -234,18 +240,18 @@ def build_hietogram(
     InvalidParameterError
         If the type is unknown, a parameter of another type is given, ``total_mm``
         or the curve is missing, or a value is out of range (for ``euler_ii`` see
-        :class:`~hydrolog.precipitation.EulerIIHietogram`; an error of a curve read
+        :class:`~hydrolog.precipitation.EulerIIHyetograph`; an error of a curve read
         from a file names ``depth_duration_file``).
     NotFoundError
         If ``depth_duration_file`` does not exist.
     InputDataError
         If ``depth_duration_file`` cannot be read as a curve.
     """
-    kind = check_choice("hietogram_type", hietogram_type, HIETOGRAM_TYPES)
+    kind = check_choice("hyetograph_type", hyetograph_type, HYETOGRAPH_TYPES)
     if kind == "euler_ii":
         forbid_options(
             {"alpha": alpha, "beta": beta, "peak_position": peak_position},
-            context="hietogram_type is 'euler_ii'",
+            context="hyetograph_type is 'euler_ii'",
             hint=(
                 "An Euler II storm is shaped by its depth-duration curve "
                 "(depth_duration_mm or depth_duration_file); its peak starts at 0.3 "
@@ -258,48 +264,48 @@ def build_hietogram(
         )
         from_file = {"depth_duration_mm": "depth_duration_file"}
         with option_names(from_file if depth_duration_file is not None else {}):
-            euler = EulerIIHietogram(curve)
+            euler = EulerIIHyetograph(curve)
             total = euler.depth_mm(duration_min) if total_mm is None else total_mm
             result = euler.generate(
                 total_mm=total, duration_min=duration_min, timestep_min=timestep_min
             )
-        start = EulerIIHietogram.peak_block(result.n_steps) * result.timestep_min
+        start = EulerIIHyetograph.peak_block(result.n_steps) * result.timestep_min
         return result, {"peak_start_min": start}
     forbid_options(
         {
             "depth_duration_mm": depth_duration_mm,
             "depth_duration_file": depth_duration_file,
         },
-        context=f"hietogram_type is {kind!r}",
+        context=f"hyetograph_type is {kind!r}",
         hint="Only the euler_ii hyetograph is built from a depth-duration curve.",
     )
-    total = require_option("total_mm", total_mm, when=f"hietogram_type is {kind!r}")
+    total = require_option("total_mm", total_mm, when=f"hyetograph_type is {kind!r}")
     parameters: dict[str, float] = {}
     if kind == "block":
         forbid_options(
             {"alpha": alpha, "beta": beta, "peak_position": peak_position},
-            context="hietogram_type is 'block'",
+            context="hyetograph_type is 'block'",
             hint="The block hyetograph has no shape parameters.",
         )
-        generator: Any = BlockHietogram()
+        generator: Any = BlockHyetograph()
     elif kind == "beta":
         forbid_options(
             {"peak_position": peak_position},
-            context="hietogram_type is 'beta'",
+            context="hyetograph_type is 'beta'",
             hint="Use alpha and beta to shape the Beta hyetograph.",
         )
         shape = {"alpha": alpha, "beta": beta}
-        generator = BetaHietogram(
+        generator = BetaHyetograph(
             **{name: value for name, value in shape.items() if value is not None}
         )
         parameters = {"alpha": generator.alpha, "beta": generator.beta}
     else:
         forbid_options(
             {"alpha": alpha, "beta": beta},
-            context="hietogram_type is 'triangular'",
+            context="hyetograph_type is 'triangular'",
             hint="Use peak_position to shape the triangular hyetograph.",
         )
-        generator = TriangularHietogram(
+        generator = TriangularHyetograph(
             **({} if peak_position is None else {"peak_position": peak_position})
         )
         parameters = {"peak_position": generator.peak_position}
@@ -309,9 +315,10 @@ def build_hietogram(
     return result, parameters
 
 
-def precip_hietogram(
+@renamed_keywords(hietogram_type="hyetograph_type")
+def precip_hyetograph(
     *,
-    hietogram_type: HietogramType,
+    hyetograph_type: HyetographType,
     total_mm: float | None = None,
     duration_min: float,
     timestep_min: float = 5.0,
@@ -322,14 +329,14 @@ def precip_hietogram(
     depth_duration_file: str | None = None,
     attribution: list[str] | None = None,
 ) -> OperationOutput:
-    """Design hyetograph (``precip hietogram``).
+    """Design hyetograph (``precip hyetograph``).
 
     Parameters
     ----------
-    hietogram_type : {"block", "triangular", "beta", "euler_ii"}
+    hyetograph_type : {"block", "triangular", "beta", "euler_ii"}
         Temporal distribution; ``euler_ii`` is the Euler type II storm of ATV-DVWK-A
         118 built from a depth-duration curve
-        (:class:`~hydrolog.precipitation.EulerIIHietogram`).
+        (:class:`~hydrolog.precipitation.EulerIIHyetograph`).
     total_mm : float, optional
         Total precipitation depth [mm], > 0; required except for ``euler_ii``,
         whose total is the depth of the curve at ``duration_min`` (a total given
@@ -360,7 +367,7 @@ def precip_hietogram(
     Returns
     -------
     OperationOutput
-        :class:`PrecipHietogramResult`.
+        :class:`PrecipHyetographResult`.
 
     Raises
     ------
@@ -373,8 +380,8 @@ def precip_hietogram(
         If ``depth_duration_file`` cannot be read as a curve.
     """
     cite(attribution)
-    hietogram, parameters = build_hietogram(
-        hietogram_type,
+    hyetograph, parameters = build_hyetograph(
+        hyetograph_type,
         total_mm,
         duration_min,
         timestep_min,
@@ -384,17 +391,17 @@ def precip_hietogram(
         depth_duration_mm=depth_duration_mm,
         depth_duration_file=depth_duration_file,
     )
-    rates = hietogram.intensity_mm_per_h
-    result = PrecipHietogramResult(
-        hietogram_type=hietogram_type,
-        total_mm=hietogram.total_mm,
-        duration_min=hietogram.duration_min,
-        timestep_min=hietogram.timestep_min,
-        n_steps=hietogram.n_steps,
+    rates = hyetograph.intensity_mm_per_h
+    result = PrecipHyetographResult(
+        hyetograph_type=hyetograph_type,
+        total_mm=hyetograph.total_mm,
+        duration_min=hyetograph.duration_min,
+        timestep_min=hyetograph.timestep_min,
+        n_steps=hyetograph.n_steps,
         parameters=parameters,
         peak_intensity_mm_per_h=float(np.max(rates)),
-        times_min=hietogram.times_min,
-        depths_mm=hietogram.intensities_mm,
+        times_min=hyetograph.times_min,
+        depths_mm=hyetograph.intensities_mm,
         intensities_mm_per_h=rates,
     )
     return OperationOutput(result)
@@ -412,7 +419,7 @@ def precip_pmaxtp(
 
     Obserwator (extra ``pmaxtp``) fetches the PMAXTP table of the point from IMGW-PIB;
     the depth is its cell of ``duration_min`` and ``probability_percent``. It is the
-    ``total_mm`` of a design hyetograph of that duration (``precip hietogram``,
+    ``total_mm`` of a design hyetograph of that duration (``precip hyetograph``,
     ``hydrograph generate``); the depths of every duration at the probability
     (``depth_duration_mm``) are the curve of an Euler II storm.
 
@@ -688,3 +695,8 @@ def precip_areal(
             power=interpolated.power,
         )
     )
+
+
+if not TYPE_CHECKING:
+    # the old names of Hydrolog 0.11.0, with a warning (ADR-0077)
+    __getattr__ = renamed_attributes(__name__, globals())

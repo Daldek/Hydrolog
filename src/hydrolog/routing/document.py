@@ -44,7 +44,7 @@ A subcatchment makes its own hydrograph when it has a ``watershed`` (the object 
      "watershed": {"area_km2": 12.0, "perimeter_km": 18.0, "length_km": 6.0,
                    "elevation_min_m": 210.0, "elevation_max_m": 330.0, "cn": 75},
      "runoff": {"model": "curve-number", "tc_min": 90.0},
-     "rainfall": {"kind": "design", "hietogram_type": "euler_ii",
+     "rainfall": {"kind": "design", "hyetograph_type": "euler_ii",
                   "total_mm": 41.77, "duration_min": 60.0,
                   "depth_duration_mm": {"5": 13.11, "10": 20.48, "15": 24.99,
                                         "30": 33.1, "45": 38.09, "60": 41.77}}}
@@ -54,7 +54,7 @@ its top, which the subcatchments that have none of their own take, and ``timeste
 to fix the step of the network (see :class:`~hydrolog.routing.RoutingNetwork`). The
 names of the kinds, models and shapes are those of the registries
 (:data:`~hydrolog.routing.RAINFALL_KINDS`, :data:`~hydrolog.routing.RUNOFF_MODELS`,
-:data:`~hydrolog.routing.HIETOGRAMS`).
+:data:`~hydrolog.routing.HYETOGRAPHS`).
 
 A document whose values hold data of IMGW-PIB or ČHMÚ (a PMAXTP depth of a rainfall)
 may carry at its top the lines the providers' terms require, ``attribution`` and
@@ -84,7 +84,7 @@ What is wrong with the document is an
 :class:`~hydrolog.exceptions.InvalidParameterError`. ``details.reason`` says what:
 ``shape``, ``unknown_schema``, ``unknown_field``, ``missing_field``, ``type``,
 ``unknown_type``, ``unknown_method``, ``unknown_kind``, ``unknown_model``,
-``unknown_hietogram_type``, ``conflict``, the reasons of the nodes and of the reaches
+``unknown_hyetograph_type``, ``conflict``, the reasons of the nodes and of the reaches
 (``invalid_id``, ``reserved_name``, ``upstream_count``, ``duplicate_upstream``,
 ``reservoir_model``...), those of a description (``empty``, ``too_long``,
 ``control_character``) and of a position (``minimum``, ``maximum``), and the structure

@@ -64,7 +64,11 @@ def _answer(
 
 
 def execute(
-    tool: CatalogTool, arguments: Mapping[str, Any], *, allowed_dirs: Sequence[str]
+    tool: CatalogTool,
+    arguments: Mapping[str, Any],
+    *,
+    allowed_dirs: Sequence[str],
+    former: str | None = None,
 ) -> types.CallToolResult:
     """Run the command of a tool and describe the outcome as a tool result.
 
@@ -78,6 +82,9 @@ def execute(
         ignores ``force``.
     allowed_dirs : sequence of str
         Directories every path option must lie in; empty refuses every path.
+    former : str, optional
+        The former name of the tool that the call gave (``deprecated_operation_ids``):
+        the envelope then carries the notice ``deprecated``.
 
     Returns
     -------
@@ -90,7 +97,9 @@ def execute(
         options.pop("force", None)
         options["check"] = True
     try:
-        outcome = run_command(tool.command, options, allowed_dirs=allowed_dirs)
+        outcome = run_command(
+            former or tool.command, options, allowed_dirs=allowed_dirs
+        )
         return _answer(outcome.to_dict())
     except Exception as exc:
         document = error_document(exc, tool.command.name)
@@ -104,9 +113,15 @@ def execute(
 
 
 async def call_tool(
-    tool: CatalogTool, arguments: Mapping[str, Any], *, allowed_dirs: Sequence[str]
+    tool: CatalogTool,
+    arguments: Mapping[str, Any],
+    *,
+    allowed_dirs: Sequence[str],
+    former: str | None = None,
 ) -> types.CallToolResult:
     """Run :func:`execute` in a worker thread (parameters and result as there)."""
     return await anyio.to_thread.run_sync(
-        functools.partial(execute, tool, arguments, allowed_dirs=allowed_dirs)
+        functools.partial(
+            execute, tool, arguments, allowed_dirs=allowed_dirs, former=former
+        )
     )

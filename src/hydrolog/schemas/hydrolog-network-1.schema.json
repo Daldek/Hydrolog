@@ -981,13 +981,34 @@
           "type": "object",
           "required": [
             "kind",
-            "hietogram_type",
             "total_mm",
             "duration_min"
+          ],
+          "anyOf": [
+            {
+              "required": [
+                "hyetograph_type"
+              ]
+            },
+            {
+              "required": [
+                "hietogram_type"
+              ]
+            }
           ],
           "properties": {
             "kind": {
               "const": "design"
+            },
+            "hyetograph_type": {
+              "type": "string",
+              "enum": [
+                "block",
+                "triangular",
+                "beta",
+                "euler_ii"
+              ],
+              "description": "Temporal distribution of the rainfall; `alpha`, `beta` apply to beta, `peak_position` to triangular, `depth_duration_mm` to euler_ii."
             },
             "hietogram_type": {
               "type": "string",
@@ -997,7 +1018,8 @@
                 "beta",
                 "euler_ii"
               ],
-              "description": "Temporal distribution of the rainfall; `alpha`, `beta` apply to beta, `peak_position` to triangular, `depth_duration_mm` to euler_ii."
+              "description": "Deprecated name of `hyetograph_type` (Hydrolog 0.11.0 and older), read with the notice `deprecated`; given beside it, both must be the same.",
+              "deprecated": true
             },
             "total_mm": {
               "type": "number",

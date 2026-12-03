@@ -44,7 +44,7 @@ Hydrolog is a Python library, a CLI, an MCP server and a web GUI that provide a 
 
 **Acceptance criteria:**
 - [ ] Accepts: catchment area [km²], CN, time of concentration [min]
-- [ ] Accepts: a hyetograph (precipitation depths per time step [mm]) or a `HietogramResult`
+- [ ] Accepts: a hyetograph (precipitation depths per time step [mm]) or a `HyetographResult`
 - [ ] Returns: a `HydrographGeneratorResult` object with Qmax, time to peak and volume
 - [ ] Returns: a time series (time, discharge) as numpy arrays
 - [ ] Supports AMC-I, AMC-II and AMC-III conditions
@@ -53,13 +53,13 @@ Hydrolog is a Python library, a CLI, an MCP server and a web GUI that provide a 
 **Usage example:**
 ```python
 from hydrolog.runoff import HydrographGenerator
-from hydrolog.precipitation import BetaHietogram
+from hydrolog.precipitation import BetaHyetograph
 
-hietogram = BetaHietogram(alpha=2.0, beta=5.0).generate(
+hyetograph = BetaHyetograph(alpha=2.0, beta=5.0).generate(
     total_mm=38.5, duration_min=60, timestep_min=5
 )
 generator = HydrographGenerator(area_km2=45.3, cn=72, tc_min=68.5)
-result = generator.generate(hietogram)
+result = generator.generate(hyetograph)
 
 print(f"Qmax: {result.peak_discharge_m3s:.2f} m³/s")
 print(f"Time to peak: {result.time_to_peak_min} min")
@@ -104,10 +104,10 @@ print(f"Effective precipitation: {result.total_effective_mm:.2f} mm")
 
 **Example:**
 ```python
-from hydrolog.precipitation import BetaHietogram
+from hydrolog.precipitation import BetaHyetograph
 
-hietogram = BetaHietogram(alpha=2.0, beta=5.0)
-result = hietogram.generate(total_mm=38.5, duration_min=60, timestep_min=5)
+hyetograph = BetaHyetograph(alpha=2.0, beta=5.0)
+result = hyetograph.generate(total_mm=38.5, duration_min=60, timestep_min=5)
 
 print(f"Intensities: {result.intensities_mm}")
 print(f"Times: {result.times_min}")
@@ -211,7 +211,7 @@ print(f"tc = {tc:.1f} min")
 
 **Acceptance criteria:**
 - [x] Command: `hydrolog hydrograph generate`
-- [x] Parameters: `--area-km2`, `--cn`, `--tc-min`, `--hietogram-type`, `--total-mm`, `--duration-min` or `--watershed-file` (WatershedParameters JSON)
+- [x] Parameters: `--area-km2`, `--cn`, `--tc-min`, `--hyetograph-type`, `--total-mm`, `--duration-min` or `--watershed-file` (WatershedParameters JSON)
 - [x] Output: a text summary or, with `--json`, the `hydrolog-result/1` envelope
 - [x] Markdown report: `hydrolog report generate --output raport.md ...`
 
@@ -573,7 +573,7 @@ print(f"tc = {tc:.1f} min")
 - [x] `runoff.scs_cn` - SCS-CN calculations (`SCSCN` class)
 - [x] `runoff.unit_hydrograph` - SCS UH
 - [x] `runoff.convolution` - convolution
-- [x] `precipitation.hietogram` - Beta, block, triangular
+- [x] `precipitation.hyetograph` - Beta, block, triangular
 - [x] `time.concentration` - Kirpich, NRCS (formerly SCS Lag), Giandotti
 - [x] Tests: > 80% coverage (103 tests)
 - [x] Documentation: README, docstrings
@@ -605,7 +605,7 @@ print(f"tc = {tc:.1f} min")
   - [x] Water balance, CN curve, hypsometric curve
   - [x] River network statistics, rain gauge station map
   - [x] Dashboard with full calculation results
-- [x] `precipitation.hietogram` - Euler Type II (DVWK) (until 0.8.1 an approximation with fixed `r^-0.7` weights that took only the total; since the hotfix of 2026-11-18 the storm of ATV-DVWK-A 118 from a depth-duration curve, ADR-0042)
+- [x] `precipitation.hyetograph` - Euler Type II (DVWK) (until 0.8.1 an approximation with fixed `r^-0.7` weights that took only the total; since the hotfix of 2026-11-18 the storm of ATV-DVWK-A 118 from a depth-duration curve, ADR-0042)
 - [x] `runoff.nash_iuh` - Lutz method (estimating n, K from catchment characteristics)
 - [x] Tests and documentation (538 tests)
 

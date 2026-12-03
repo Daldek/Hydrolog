@@ -24,7 +24,7 @@
 .chart-title span { font-weight: var(--weight-regular); color: var(--text-3); font-size: var(--text-xs); }
 
 /*
- * A line swatch outside a chart (statystyka/swatch.js), drawn as the kit draws the curves:
+ * A line swatch outside a chart (statistics/swatch.js), drawn as the kit draws the curves:
  * its series class's colour and its fit method's line style. L-moments solid, maximum
  * likelihood dashed, moments dotted, least squares dash-dot.
  */

@@ -2573,7 +2573,7 @@ class TestSoilHsg:
 # --- report ---------------------------------------------------------------------------
 
 _DESIGN = {
-    "hietogram_type": "beta",
+    "hyetograph_type": "beta",
     "total_mm": 50.0,
     "duration_min": 60.0,
     "timestep_min": 5.0,
@@ -2839,7 +2839,7 @@ class TestReportGenerate:
         result, text = _report(tmp_path, **_CATCHMENT, **_SERIES)
         assert "**Typ rozkładu:** opad zadany szeregiem" in text
         assert result.result.total_precipitation_mm == pytest.approx(48.0)
-        assert not any("hietogram_type" in notice.message for notice in result.notices)
+        assert not any("hyetograph_type" in notice.message for notice in result.notices)
 
     def test_a_designed_hyetograph_is_labelled_with_its_distribution(self, tmp_path):
         _, text = _report(tmp_path, **_CATCHMENT, **_DESIGN)
@@ -2941,7 +2941,7 @@ class TestReportGenerate:
             tmp_path,
             watershed_file=str(WATERSHED_FILE),
             tc_method="kirpich",
-            hietogram_type="beta",
+            hyetograph_type="beta",
             total_mm=50.0,
             duration_min=60.0,
             timestep_min=5.0,

@@ -81,7 +81,7 @@ One line per command: name, `operation_id`, summary.
 - `scs effective` (`hydrolog_scs_effective`): Compute effective precipitation by the SCS-CN method from a total or a hyetograph.
 ### [precip: Hyetographs, PMAXTP and areal precipitation][paths]
 - `precip areal` (`hydrolog_precip_areal`): Compute areal precipitation from gauges: arithmetic mean, Thiessen, IDW or isohyets.
-- `precip hietogram` (`hydrolog_precip_hietogram`): Compute a design hyetograph: block, triangular, Beta or Euler type II.
+- `precip hyetograph` (`hydrolog_precip_hyetograph`): Compute a design hyetograph: block, triangular, Beta or Euler type II.
 - `precip pmaxtp` (`hydrolog_precip_pmaxtp`): Fetch the PMAXTP depth of IMGW-PIB for a point, a duration and a probability.
 ### [uh: Unit hydrographs][paths]
 - `uh clark` (`hydrolog_uh_clark`): Compute the Clark unit hydrograph from tc and the storage constant R or the ratio R/tc.
@@ -128,8 +128,8 @@ CLI lines; in MCP call the tool `operation_id` with the same options as argument
 The watershed file has the `WatershedParameters` format: only `area_km2` is required; the shape needs `perimeter_km`, `length_km`, Kirpich `flow_path_length_km`, `flow_path_slope_m_per_m`, the runoff `cn`.
 1. `hydrolog morphometry watershed --watershed-file /data/hydrolog/watershed.json` - geometric, shape and relief indicators; a bad file is a `data_error` with `details.path`.
 2. `hydrolog tc watershed --watershed-file /data/hydrolog/watershed.json --method kirpich` - time of concentration (`result.tc_min`); a field the method needs and the file lacks is a `validation_error`.
-3. `hydrolog hydrograph generate --watershed-file /data/hydrolog/watershed.json --tc-method kirpich --hietogram-type beta --total-mm 50 --duration-min 60` - direct runoff (Beta hyetograph, SCS-CN with `cn` from the file, SCS unit hydrograph): `peak_discharge_m3s`, `time_to_peak_min`, `total_volume_m3`.
-4. `hydrolog report generate --output /data/hydrolog/report.md --watershed-file /data/hydrolog/watershed.json --tc-method kirpich --hietogram-type beta --total-mm 50 --duration-min 60 --check` - plan of the Markdown report (`write`, `replace` or `conflict`); run it without `check` to write it (`result.files`).
+3. `hydrolog hydrograph generate --watershed-file /data/hydrolog/watershed.json --tc-method kirpich --hyetograph-type beta --total-mm 50 --duration-min 60` - direct runoff (Beta hyetograph, SCS-CN with `cn` from the file, SCS unit hydrograph): `peak_discharge_m3s`, `time_to_peak_min`, `total_volume_m3`.
+4. `hydrolog report generate --output /data/hydrolog/report.md --watershed-file /data/hydrolog/watershed.json --tc-method kirpich --hyetograph-type beta --total-mm 50 --duration-min 60 --check` - plan of the Markdown report (`write`, `replace` or `conflict`); run it without `check` to write it (`result.files`).
 ### 2. Flood frequency from an Obserwator CSV export
 Obserwator's daily discharge CSV (`Q [m3/s]`, `date`) loads as it is.
 1. `obserwator series export --dataset pl.imgw.hydro_daily --station CODE --variables Q --format csv --output /data/hydrolog/q_daily.csv` - Obserwator: export one station (`CODE` from `obserwator stations find`).

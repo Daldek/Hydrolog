@@ -25,13 +25,13 @@ The watershed of a document is the object of ``WatershedParameters.to_dict()``; 
 Examples
 --------
 >>> from hydrolog.morphometry import WatershedParameters
->>> from hydrolog.precipitation import BlockHietogram
+>>> from hydrolog.precipitation import BlockHyetograph
 >>> from hydrolog.routing import CurveNumberRunoff
 >>> area = WatershedParameters(
 ...     area_km2=12.0, perimeter_km=18.0, length_km=6.0,
 ...     elevation_min_m=210.0, elevation_max_m=330.0, cn=75,
 ... )
->>> storm = BlockHietogram()
+>>> storm = BlockHyetograph()
 >>> rain = storm.generate(total_mm=40.0, duration_min=60.0, timestep_min=10.0)
 >>> flood = CurveNumberRunoff(tc_min=90.0).hydrograph(rain, area, timestep_min=10.0)
 >>> round(flood.peak_discharge_m3s, 2)
@@ -62,7 +62,7 @@ from hydrolog.morphometry.watershed_params import (
     TC_METHODS,
     WatershedParameters,
 )
-from hydrolog.precipitation.hietogram import HietogramResult
+from hydrolog.precipitation.hyetograph import HyetographResult
 from hydrolog.routing._checks import in_range, one_complete_group, positive, shown
 from hydrolog.routing._reading import (
     as_object,
@@ -142,7 +142,7 @@ class RunoffModel(Protocol):
 
     def hydrograph(
         self,
-        rainfall: HietogramResult,
+        rainfall: HyetographResult,
         watershed: WatershedParameters,
         timestep_min: float,
     ) -> Hydrograph:
@@ -150,7 +150,7 @@ class RunoffModel(Protocol):
 
         Parameters
         ----------
-        rainfall : HietogramResult
+        rainfall : HyetographResult
             The depth of every step [mm], from time 0, at ``timestep_min``.
         watershed : WatershedParameters
             The area.
@@ -167,7 +167,7 @@ class RunoffModel(Protocol):
     def describe(
         self,
         watershed: WatershedParameters | None = None,
-        rainfall: HietogramResult | None = None,
+        rainfall: HyetographResult | None = None,
     ) -> list[Parameter]:
         """List the values that the model uses.
 
@@ -176,7 +176,7 @@ class RunoffModel(Protocol):
         watershed : WatershedParameters, optional
             With it the list holds the values that come from the area (its CN, the
             time of concentration that a formula gave).
-        rainfall : HietogramResult, optional
+        rainfall : HyetographResult, optional
             With it, with the watershed, the list holds the values that the rain
             gave too (the effective depth, the runoff coefficient).
 
@@ -697,7 +697,7 @@ class CurveNumberRunoff:
 
     def hydrograph(
         self,
-        rainfall: HietogramResult,
+        rainfall: HyetographResult,
         watershed: WatershedParameters,
         timestep_min: float,
     ) -> Hydrograph:
@@ -708,7 +708,7 @@ class CurveNumberRunoff:
 
         Parameters
         ----------
-        rainfall : HietogramResult
+        rainfall : HyetographResult
             The rain, at ``timestep_min``.
         watershed : WatershedParameters
             The area: its ``area_km2``, ``cn`` and the data of the formula of the time
@@ -764,7 +764,7 @@ class CurveNumberRunoff:
     def describe(
         self,
         watershed: WatershedParameters | None = None,
-        rainfall: HietogramResult | None = None,
+        rainfall: HyetographResult | None = None,
     ) -> list[Parameter]:
         """List the options, what the watershed gives and what the rain gave.
 

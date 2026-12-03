@@ -51,7 +51,7 @@ class Served:
     rest : RestRoute
         Its route: ``method``, ``path`` and ``key``.
     types : Mapping
-        The type of each option.
+        The type of each option, also under each of its former names.
     paths : frozenset of str
         The options with a ``path_role`` (refused).
     """
@@ -74,7 +74,11 @@ def served_commands() -> tuple[Served, ...]:
             Served(
                 command=command,
                 rest=rest,
-                types={option.name: option.type for option in command.options},
+                types={
+                    name: option.type
+                    for option in command.options
+                    for name in (option.name, *option.deprecated_names)
+                },
                 paths=frozenset(
                     option.name
                     for option in command.options

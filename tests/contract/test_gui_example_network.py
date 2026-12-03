@@ -1,7 +1,7 @@
 """The guide's worked example of „Sieć i trasowanie” is Hydrolog's own (plan D17, S4).
 
-``web/instrukcja/przyklady/siec.json``, which the guide offers to load into the section
-(the section itself starts empty), is the network of
+``web/guide/examples/hydrolog_network_example.json``, which the guide offers to load
+into the section (the section itself starts empty), is the network of
 ``hydrolog.testing.example_network_document()`` and a valid ``hydrolog-network/1``
 document, so the guide shows what the library tests.
 """
@@ -14,7 +14,7 @@ from jsonschema import Draft202012Validator
 from hydrolog.testing import example_network_document
 
 ROOT = Path(__file__).resolve().parents[2] / "src" / "hydrolog"
-EXAMPLE = ROOT / "gui" / "web" / "instrukcja" / "przyklady" / "siec.json"
+EXAMPLE = ROOT / "gui" / "web" / "guide" / "examples" / "hydrolog_network_example.json"
 SCHEMA = ROOT / "schemas" / "hydrolog-network-1.schema.json"
 
 
