@@ -5,9 +5,9 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.11.1] - 2026-12-03
 
-English identifiers in the GUI's addresses and in the public names (Nogat plan `2026-12-02-english-identifiers`, step H1; Nogat ECO-101 and DEV-2.6 of standard 1.7; [ADR-0077](decisions/0077-english-identifiers-in-the-guis-addresses-and-the-public-names.md)), with Nogat's kit 1.4.2, and the fixes of three browser tests' races on macOS already on `develop` (`2451af8` and `bf7d76e`, merged in `2fd721b` and `1f386a3`). Every old address keeps working for good, and every old public name keeps working through 0.11.x with a notice `deprecated` or a `DeprecationWarning`; Hydrolog 0.12.0 removes the old public names.
+English identifiers in the GUI's addresses and in the public names (Nogat plan `2026-12-02-english-identifiers`, step H1; Nogat ECO-101 and DEV-2.6 of standard 1.7; [ADR-0077](decisions/0077-english-identifiers-in-the-guis-addresses-and-the-public-names.md)), with Nogat's kit 1.4.2, and the fixes of three browser tests' races on macOS already on `develop` (`2451af8` and `bf7d76e`, merged in `2fd721b` and `1f386a3`). Every old address keeps working for good, and every old public name keeps working through 0.11.x with a notice `deprecated` or a `DeprecationWarning`; Hydrolog 0.12.0 removes the old public names. A patch release (REL-2.4) from `hotfix/english-identifiers` off `v0.11.0`, with Obserwator 3.5.1, released with Nogat's release set candidate-20 (`v0.7.1`, approved by the author on 2026-12-03).
 
 Upgrade notes:
 
@@ -1700,3 +1700,4 @@ Requires optional dependencies: `pip install hydrolog[visualization]`
 | **0.9.1** | 2026-11-24 | Obserwator 3.2.1 in the extras `pmaxtp`, `gui` and `all` (Nogat release set candidate-13) |
 | **0.10.0** | 2026-11-25 | Interval estimates of the flood, precipitation and low-flow quantiles and of the median annual duration curve (`confidence_level`, notice `interval_not_computed`, bands in the GUI), five CAMELS signatures with CAMELS-PL 2.1.0 as reference cases, Obserwator 3.3.0 in the extras (Nogat release set candidate-16) |
 | **0.11.0** | 2026-12-01 | `hydrolog server` (REST from the catalog, jobs `nogat-job/1`, `nogat-server/1`, OpenAPI 3.1) with the web GUI as its client, `view attribution`, the GUI's charts by Nogat's kit chart module with zoom and pan, Nogat's kit 1.4.1, Obserwator 3.5.0 in the extras (Nogat release set candidate-19, `v0.7.0`) |
+| **0.11.1** | 2026-12-03 | English identifiers in the GUI's addresses (old ones kept as aliases) and in the public names (`hietogram` → `hyetograph`, the old names deprecated until 0.12.0, notice `deprecated`), the start page's social preview tags, Nogat's kit 1.4.2, Obserwator 3.5.1 in the extras (Nogat release set candidate-20, `v0.7.1`) |
