@@ -1,7 +1,7 @@
 schema = "nogat-formula-card/1"
 name = "block_hyetograph"
 title = "Block (uniform) design hyetograph"
-function = "hydrolog.precipitation.hietogram.block_hyetograph"
+function = "hydrolog.precipitation.hyetograph.block_hyetograph"
 family = "scheme"
 formula_version = 1
 status = "oracle only"

@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 
 from hydrolog.morphometry import WatershedParameters
-from hydrolog.precipitation import BlockHietogram
+from hydrolog.precipitation import BlockHyetograph
 from hydrolog.routing import (
     Channel,
     CurveNumberRunoff,
@@ -44,7 +44,7 @@ def headwater(node_id: str, area_km2: float | None = None) -> Subcatchment:
         node_id,
         watershed=watershed(area_km2),
         runoff=CurveNumberRunoff(tc_min=60.0),
-        rainfall=DesignStorm(30.0, 60.0, BlockHietogram()),
+        rainfall=DesignStorm(30.0, 60.0, BlockHyetograph()),
     )
 
 

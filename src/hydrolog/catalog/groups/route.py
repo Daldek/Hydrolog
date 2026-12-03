@@ -212,7 +212,7 @@ NETWORK = Option(
         "albo sama liczy hydrogram: `watershed` (WatershedParameters jak w "
         "`hydrograph generate`), `runoff` (`model` curve-number i opcje `hydrograph "
         "generate`: `tc_min` albo `tc_method`, `uh_model`, `ia_coefficient`, `amc`...) "
-        "i `rainfall` (`kind` design: `hietogram_type`, `total_mm`, `duration_min` i "
+        "i `rainfall` (`kind` design: `hyetograph_type`, `total_mm`, `duration_min` i "
         "kształt; albo series: `depths_mm`, `timestep_min`); odcinek (reach) ma "
         "`method` (lag, muskingum, muskingum-cunge, cascade, level-pool) i opcje "
         "`route <method>`, zbiornik (reservoir) opcje `route level-pool`, oba także "
@@ -232,7 +232,7 @@ NETWORK = Option(
         "hydrograph: `watershed` (WatershedParameters as in `hydrograph generate`), "
         "`runoff` (`model` curve-number with the options of `hydrograph generate`: "
         "`tc_min` or `tc_method`, `uh_model`, `ia_coefficient`, `amc`...) and "
-        "`rainfall` (`kind` design: `hietogram_type`, `total_mm`, `duration_min` and "
+        "`rainfall` (`kind` design: `hyetograph_type`, `total_mm`, `duration_min` and "
         "the shape; or series: `depths_mm`, `timestep_min`); a reach has `method` "
         "(lag, muskingum, muskingum-cunge, cascade, level-pool) and the options of "
         "`route <method>`, a reservoir those of `route level-pool`, both also "
@@ -1405,7 +1405,7 @@ COMMANDS: tuple[Command, ...] = (
                     "name": "Two subcatchments",
                     "rainfall": {
                         "kind": "design",
-                        "hietogram_type": "euler_ii",
+                        "hyetograph_type": "euler_ii",
                         "total_mm": 41.77,
                         "duration_min": 60,
                         "depth_duration_mm": {
@@ -1447,7 +1447,7 @@ COMMANDS: tuple[Command, ...] = (
                             "runoff": {"model": "curve-number", "tc_method": "kirpich"},
                             "rainfall": {
                                 "kind": "design",
-                                "hietogram_type": "block",
+                                "hyetograph_type": "block",
                                 "total_mm": 30,
                                 "duration_min": 60,
                             },

@@ -9,7 +9,7 @@ from numpy.typing import NDArray
 from hydrolog._ranges import warn_if_outside
 from hydrolog._serialization import JsonResultMixin
 from hydrolog.exceptions import InvalidParameterError
-from hydrolog.precipitation.hietogram import HietogramResult
+from hydrolog.precipitation.hyetograph import HyetographResult
 from hydrolog.runoff.clark_iuh import ClarkIUH
 from hydrolog.runoff.convolution import HydrographResult, convolve_discrete
 from hydrolog.runoff.nash_iuh import NashIUH
@@ -144,11 +144,11 @@ class HydrographGenerator:
     Examples
     --------
     >>> from hydrolog.runoff import HydrographGenerator
-    >>> from hydrolog.precipitation import BetaHietogram
+    >>> from hydrolog.precipitation import BetaHyetograph
     >>>
     >>> # Create hyetograph
-    >>> hietogram = BetaHietogram(alpha=2.0, beta=5.0)
-    >>> precip = hietogram.generate(total_mm=50.0, duration_min=60.0, timestep_min=5.0)
+    >>> hyetograph = BetaHyetograph(alpha=2.0, beta=5.0)
+    >>> precip = hyetograph.generate(total_mm=50.0, duration_min=60.0, timestep_min=5.0)
     >>>
     >>> # SCS model (default)
     >>> generator = HydrographGenerator(area_km2=45.0, cn=72, tc_min=90.0)
@@ -303,7 +303,7 @@ class HydrographGenerator:
 
     def generate(
         self,
-        precipitation: HietogramResult | NDArray[np.float64] | list[float],
+        precipitation: HyetographResult | NDArray[np.float64] | list[float],
         timestep_min: float = 5.0,
         amc: AMC = AMC.II,
     ) -> HydrographGeneratorResult:
@@ -312,13 +312,13 @@ class HydrographGenerator:
 
         Parameters
         ----------
-        precipitation : HietogramResult | NDArray[np.float64] | list
+        precipitation : HyetographResult | NDArray[np.float64] | list
             Precipitation input. Can be:
-            - HietogramResult: from hyetograph generation
+            - HyetographResult: from hyetograph generation
             - Array: precipitation depths for each time step [mm]
         timestep_min : float, optional
             Time step [min], by default 5.0.
-            Ignored if precipitation is HietogramResult (uses its timestep).
+            Ignored if precipitation is HyetographResult (uses its timestep).
         amc : AMC, optional
             Antecedent Moisture Condition, by default AMC.II.
 
@@ -354,7 +354,7 @@ class HydrographGenerator:
         Qmax = 56.16 m³/s
         """
         # Extract precipitation array and timestep
-        if isinstance(precipitation, HietogramResult):
+        if isinstance(precipitation, HyetographResult):
             precip_mm = precipitation.intensities_mm
             dt = precipitation.timestep_min
             total_precip = precipitation.total_mm

@@ -23,8 +23,9 @@ drift` reports each copy as current, behind or modified.
   `job-1.schema.json` (Nogat `schemas/exchange/`), copied from Nogat `920603b` (the standard
   1.4; SHA-256 `a2e27b6c…`, `b9a2b2c2…`, `a1d515a7…`): the command list with its `rest`,
   `nogat-server/1` of `GET /api/v1/server` and `nogat-job/1` of the jobs of `hydrolog server`
-  (ADR-0075). `tests/integration/server/test_server.py` validates the server's documents
-  against them.
+  (ADR-0075). `server-1.schema.json` copied again from Nogat `18a9f81` of `develop` (the
+  standard 1.7, 2026-12-02; SHA-256 `6ff125d7…`), whose examples name the terms `terms.html`.
+  `tests/integration/server/test_server.py` validates the server's documents against them.
 - `handoff-1.schema.json` (Nogat `schemas/exchange/handoff-1.schema.json` at `b29eada` of Nogat's
   `develop`, whose ECO-065 made `terms_notice` the links to the providers' terms only, RD, RH
   and RK, in its description and examples; `edd559b` had added the optional `attribution` and

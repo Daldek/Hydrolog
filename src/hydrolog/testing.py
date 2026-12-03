@@ -1,7 +1,7 @@
 """Offline builders of the documents and files that other projects read from Hydrolog.
 
 Projects that read Hydrolog's files (Hydraulik reads the hydrograph tables of ``route
-network --output-dir`` and the envelope of ``precip hietogram``; Hydrograf writes
+network --output-dir`` and the envelope of ``precip hyetograph``; Hydrograf writes
 ``hydrolog-network/1`` documents) test their readers and writers against instances
 built here instead of hand-written copies of the formats (DEV-10.6). Everything is
 produced by the REAL code of the library: a table is written by
@@ -45,9 +45,9 @@ document, its inflows and the tables the command makes of them) for a test that 
 
 Envelopes
 ---------
-:func:`hietogram_envelope` is the ``hydrolog-result/1`` envelope of ``precip hietogram``
-(what ``hydrolog precip hietogram --json`` prints) and :func:`write_hietogram_envelope`
-writes it as a file.
+:func:`hyetograph_envelope` is the ``hydrolog-result/1`` envelope of ``precip
+hyetograph`` (what ``hydrolog precip hyetograph --json`` prints) and
+:func:`write_hyetograph_envelope` writes it as a file.
 
 Examples
 --------
@@ -66,8 +66,9 @@ import os
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Final
+from typing import TYPE_CHECKING, Any, Final
 
+from hydrolog._deprecation import renamed_attributes, renamed_keywords
 from hydrolog.operations._network_input import load_network
 from hydrolog.routing import Hydrograph, RoutingNetwork
 from hydrolog.routing.document import SCHEMA as NETWORK_SCHEMA
@@ -90,7 +91,7 @@ __all__ = [
     "design_storm",
     "example_network",
     "example_network_document",
-    "hietogram_envelope",
+    "hyetograph_envelope",
     "hydrograph_table",
     "junction",
     "network_document",
@@ -101,7 +102,7 @@ __all__ = [
     "reach",
     "subcatchment",
     "watershed",
-    "write_hietogram_envelope",
+    "write_hyetograph_envelope",
     "write_network_document",
     "write_network_tables",
 ]
@@ -360,9 +361,10 @@ def curve_number_runoff(**options: Any) -> dict[str, Any]:
     return document
 
 
+@renamed_keywords(hietogram_type="hyetograph_type")
 def design_storm(
     *,
-    hietogram_type: str = "beta",
+    hyetograph_type: str = "beta",
     total_mm: float = 40.0,
     duration_min: float = 60.0,
     **shape: Any,
@@ -371,7 +373,7 @@ def design_storm(
 
     Parameters
     ----------
-    hietogram_type : {"block", "triangular", "beta", "euler_ii"}, optional
+    hyetograph_type : {"block", "triangular", "beta", "euler_ii"}, optional
         The shape of the storm, by default ``beta`` (with its defaults 2 and 5).
     total_mm : float, optional
         Total depth [mm], by default 40; for ``euler_ii`` the depth of its curve at
@@ -395,7 +397,7 @@ def design_storm(
     """
     document: dict[str, Any] = {
         "kind": "design",
-        "hietogram_type": hietogram_type,
+        "hyetograph_type": hyetograph_type,
         "total_mm": total_mm,
         "duration_min": duration_min,
         **shape,
@@ -597,7 +599,7 @@ def example_network_document() -> dict[str, Any]:
         junction("J2", "R_J1", "C"),
         outlet("J2"),
         name="Three subcatchments",
-        rainfall=design_storm(hietogram_type="block", total_mm=30.0),
+        rainfall=design_storm(hyetograph_type="block", total_mm=30.0),
     )
 
 
@@ -768,19 +770,20 @@ def build_network_fixture(directory: str | os.PathLike[str]) -> NetworkFixture:
 # --- result envelopes ---------------------------------------------------------------
 
 
-def hietogram_envelope(
+@renamed_keywords(hietogram_type="hyetograph_type")
+def hyetograph_envelope(
     *,
-    hietogram_type: str = "beta",
+    hyetograph_type: str = "beta",
     total_mm: float | None = 40.0,
     duration_min: float = 60.0,
     timestep_min: float = 10.0,
     **options: Any,
 ) -> dict[str, Any]:
-    """Return the envelope of ``precip hietogram``, as ``--json`` prints it.
+    """Return the envelope of ``precip hyetograph``, as ``--json`` prints it.
 
     Parameters
     ----------
-    hietogram_type : {"block", "triangular", "beta", "euler_ii"}, optional
+    hyetograph_type : {"block", "triangular", "beta", "euler_ii"}, optional
         Temporal distribution, by default ``beta`` (with its defaults 2 and 5).
     total_mm : float or None, optional
         Total depth [mm], by default 40; ``None`` for ``euler_ii``, whose total is
@@ -798,7 +801,7 @@ def hietogram_envelope(
     -------
     dict
         The ``hydrolog-result/1`` envelope (``result.schema`` is
-        ``hydrolog-precip-hietogram/1``), JSON-native. Its ``version`` is that of the
+        ``hydrolog-precip-hyetograph/1``), JSON-native. Its ``version`` is that of the
         installed Hydrolog.
 
     Raises
@@ -807,8 +810,8 @@ def hietogram_envelope(
         If an option is out of range or does not apply to the type.
     """
     envelope: dict[str, Any] = json.loads(
-        _hietogram_text(
-            hietogram_type=hietogram_type,
+        _hyetograph_text(
+            hyetograph_type=hyetograph_type,
             total_mm=total_mm,
             duration_min=duration_min,
             timestep_min=timestep_min,
@@ -818,31 +821,32 @@ def hietogram_envelope(
     return envelope
 
 
-def _hietogram_text(**options: Any) -> str:
+def _hyetograph_text(**options: Any) -> str:
     from hydrolog import run_command
 
     given = {name: value for name, value in options.items() if value is not None}
-    return run_command("precip hietogram", **given).to_json()
+    return run_command("precip hyetograph", **given).to_json()
 
 
-def write_hietogram_envelope(
+@renamed_keywords(hietogram_type="hyetograph_type")
+def write_hyetograph_envelope(
     path: str | os.PathLike[str],
     *,
-    hietogram_type: str = "beta",
+    hyetograph_type: str = "beta",
     total_mm: float | None = 40.0,
     duration_min: float = 60.0,
     timestep_min: float = 10.0,
     **options: Any,
 ) -> Path:
-    """Write :func:`hietogram_envelope` to ``path`` and return the path.
+    """Write :func:`hyetograph_envelope` to ``path`` and return the path.
 
-    The file is the text that ``hydrolog precip hietogram --json`` prints (one line,
+    The file is the text that ``hydrolog precip hyetograph --json`` prints (one line,
     UTF-8), which a consumer such as ``hydraulik rainfall build --hietogram`` reads.
     """
     target = Path(os.fspath(path))
     target.parent.mkdir(parents=True, exist_ok=True)
-    text = _hietogram_text(
-        hietogram_type=hietogram_type,
+    text = _hyetograph_text(
+        hyetograph_type=hyetograph_type,
         total_mm=total_mm,
         duration_min=duration_min,
         timestep_min=timestep_min,
@@ -850,3 +854,8 @@ def write_hietogram_envelope(
     )
     target.write_text(text + "\n", encoding="utf-8", newline="\n")
     return target
+
+
+if not TYPE_CHECKING:
+    # the old names of Hydrolog 0.11.0, with a warning (ADR-0077)
+    __getattr__ = renamed_attributes(__name__, globals())

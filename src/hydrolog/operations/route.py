@@ -54,6 +54,7 @@ from hydrolog._attribution import (
     current,
 )
 from hydrolog._serialization import JsonResultMixin, to_jsonable
+from hydrolog._warnings import Deprecated
 from hydrolog.catalog.envelope import Notice, OperationOutput, capture_warnings
 from hydrolog.catalog.inputs import load_hydrograph, load_rating
 from hydrolog.catalog.notices import NOTICES, notice
@@ -1290,12 +1291,13 @@ def route_network(
             details={"option": "main_stem", "reason": "conflict"},
             hint="Give schematic or include_schematic, or leave out main_stem.",
         )
-    loaded = load_network(
-        network=network,
-        network_file=network_file,
-        inflows_file=inflows_file,
-        time_column=time_column,
-    )
+    with capture_warnings((Deprecated,)) as renamed:  # a former field (ADR-0077)
+        loaded = load_network(
+            network=network,
+            network_file=network_file,
+            inflows_file=inflows_file,
+            time_column=time_column,
+        )
     graph = loaded.network
     selected = _selection(graph, nodes)
     if drawn:
@@ -1328,7 +1330,7 @@ def route_network(
         run = graph.route()
     returned = set(selected) if directory is None else set()
     summaries: list[dict[str, Any]] = []
-    notices: list[Notice] = []
+    notices: list[Notice] = [*renamed]
     for node in graph.nodes:
         hydrograph = run.hydrographs[node.id]
         entry: dict[str, Any] = {
@@ -1498,11 +1500,12 @@ def route_schematic(
         except InvalidParameterError as exc:
             raise _of_main_stem(exc) from exc
         return OperationOutput(RouteSchematicResult(drawn), [])
-    loaded = load_network(
-        network=network,
-        network_file=network_file,
-        inflows_file=inflows_file,
-        time_column=time_column,
-    )
+    with capture_warnings((Deprecated,)) as renamed:  # a former field (ADR-0077)
+        loaded = load_network(
+            network=network,
+            network_file=network_file,
+            inflows_file=inflows_file,
+            time_column=time_column,
+        )
     document, notices = _schematic_of(loaded.network, main_stem)
-    return OperationOutput(RouteSchematicResult(document), notices)
+    return OperationOutput(RouteSchematicResult(document), [*renamed, *notices])

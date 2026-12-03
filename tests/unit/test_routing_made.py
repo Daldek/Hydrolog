@@ -16,9 +16,9 @@ import pytest
 
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.morphometry import WatershedParameters
-from hydrolog.precipitation import BlockHietogram, EulerIIHietogram
+from hydrolog.precipitation import BlockHyetograph, EulerIIHyetograph
 from hydrolog.routing import (
-    HIETOGRAMS,
+    HYETOGRAPHS,
     NODE_TYPES,
     RAINFALL_KINDS,
     RUNOFF_MODELS,
@@ -61,8 +61,8 @@ LOWER = WatershedParameters(
     flow_path_slope_m_per_m=0.0229,
 )
 CURVE = {5.0: 15.0, 10.0: 22.0, 20.0: 30.0, 30.0: 35.0, 60.0: 45.0}
-STORM = DesignStorm(45.0, 60.0, EulerIIHietogram(CURVE))
-BLOCK = DesignStorm(30.0, 60.0, BlockHietogram())
+STORM = DesignStorm(45.0, 60.0, EulerIIHyetograph(CURVE))
+BLOCK = DesignStorm(30.0, 60.0, BlockHyetograph())
 MODEL = CurveNumberRunoff(tc_min=90.0)
 FLOOD = Hydrograph.from_step([0.0, 10.0, 40.0, 90.0, 60.0, 30.0, 10.0, 0.0], 10.0)
 
@@ -373,7 +373,7 @@ class TestTheTimeStep:
 
     def test_a_step_longer_than_the_storm_is_the_error_of_the_node_when_routing(self):
         network = self.network(
-            made("A", rainfall=DesignStorm(30.0, 20.0, BlockHietogram())),
+            made("A", rainfall=DesignStorm(30.0, 20.0, BlockHyetograph())),
             timestep_min=60.0,
         )
 
@@ -387,7 +387,7 @@ class TestWhatTheRunObserves:
         self,
     ):
         """62 min in steps of 5 min used to be 30 mm in 60 min and a notice."""
-        short = DesignStorm(30.0, 62.0, BlockHietogram())
+        short = DesignStorm(30.0, 62.0, BlockHyetograph())
         network = RoutingNetwork(Outlet("OUT", inflow=made("A", rainfall=short)))
 
         with pytest.raises(InvalidParameterError) as caught:
@@ -570,7 +570,7 @@ def made_node(node_id, watershed=UPPER, **fields):
 class TestTheDocument:
     RAIN = {
         "kind": "design",
-        "hietogram_type": "euler_ii",
+        "hyetograph_type": "euler_ii",
         "total_mm": 45.0,
         "duration_min": 60.0,
         "depth_duration_mm": {
@@ -630,7 +630,7 @@ class TestTheDocument:
     def test_the_rainfall_of_a_node_beats_the_one_of_the_document(self):
         own = {
             "kind": "design",
-            "hietogram_type": "block",
+            "hyetograph_type": "block",
             "total_mm": 20.0,
             "duration_min": 60.0,
         }
@@ -770,7 +770,7 @@ class TestExtending:
         self, monkeypatch
     ):
         monkeypatch.setitem(RAINFALL_KINDS._classes, "constant", Constant)
-        monkeypatch.setitem(HIETOGRAMS._classes, "growing", Growing)
+        monkeypatch.setitem(HYETOGRAPHS._classes, "growing", Growing)
         monkeypatch.setitem(RUNOFF_MODELS._classes, "share-of-rain", Share)
         nodes = [
             made_node(
@@ -783,7 +783,7 @@ class TestExtending:
                 LOWER,
                 rainfall={
                     "kind": "design",
-                    "hietogram_type": "growing",
+                    "hyetograph_type": "growing",
                     "growth": 2.0,
                     "total_mm": 45.0,
                     "duration_min": 60.0,
@@ -808,7 +808,7 @@ class TestExtending:
             "steps": 4,
         }
         assert written["nodes"][0]["runoff"] == {"model": "share-of-rain", "share": 0.5}
-        assert written["nodes"][1]["rainfall"]["hietogram_type"] == "growing"
+        assert written["nodes"][1]["rainfall"]["hyetograph_type"] == "growing"
         assert written["nodes"][1]["rainfall"]["growth"] == 2.0
         again = RoutingNetwork.from_document(written).route()
         np.testing.assert_array_equal(

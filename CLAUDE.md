@@ -69,9 +69,9 @@ The browser tests of the GUI (`tests/e2e`, Playwright) run in the gate and need 
 (installed as above).
 
 - A change of an example, a result, a label or the layout of the GUI page updates its user
-  guide (`src/hydrolog/gui/web/instrukcja/`, Polish): the numbers of the shipped examples
+  guide (`src/hydrolog/gui/web/guide/`, Polish): the numbers of the shipped examples
   (`data-example`, compared with the computed page by `tests/e2e/test_smoke.py`) and the
-  pictures (`instrukcja/img/`: 1440 x 900 in the light theme, a 390 px phone in the dark one,
+  pictures (`guide/img/`: 1440 x 900 in the light theme, a 390 px phone in the dark one,
   PNG of 256 colours).
 - Tests never use the developer's data directory, state directory or `nogat.toml`: give
   `create_app(data_dir=tmp, config={...})`, `create_app(log=ServerLog(..., tmp))` or
@@ -104,7 +104,7 @@ src/hydrolog/
 │                 # _feedback.py (reports of „Zgłoś uwagę”, SQLite),
 │                 # _admin.py (the admin panel's status and checks), _public.py (a public GUI: request
 │                 # limit, daily totals), _terms.py (the regulamin), _extra.py (the extra's check);
-│                 # web/ (the page: Preact modules without a build; instrukcja/: the user guide;
+│                 # web/ (the page: Preact modules without a build; guide/: the user guide;
 │                 # admin/: Nogat's admin panel, the kit shell and admin.js; nogat/: Nogat's tokens,
 │                 # marks and GUI kit, copied byte for byte, ADR-0027)
 ├── agent_guide.py, _data/agents/   # generator and templates of AGENTS.md, llms.txt, block
@@ -165,7 +165,7 @@ through its Python API); Hydrograf and Retman use Hydrolog.
   to `result` (ADR 0002).
 - AGI-5.9: no MCP resources or prompts, tools only.
 - AGI section 6 (in part): the GUI's own routes relative to the page (`hydrolog.gui`:
-  `api/terms`, `api/feedback`, `api/stats/{event}`, `api/admin/...`, `regulamin.html`,
+  `api/terms`, `api/feedback`, `api/stats/{event}`, `api/admin/...`, `terms.html`,
   `schemas/`) serve that page only, without a version or OpenAPI; its computations call
   `hydrolog server`'s `/api/v1` (ADR-0075), Hydrolog's REST interface, which agents use
   like the CLI, MCP or Python.

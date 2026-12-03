@@ -316,7 +316,7 @@ export const api = {
    * @param {string} name "<group> <verb>"
    * @param {object} options the options, never a path (the server refuses it)
    * @param {{channel?: string, check?: boolean, signal?: AbortSignal}} [run] the channel
-   *   ("polecenia", "hydrogram", …), plan mode and an abort signal
+   *   ("commands", "hydrograph", …), plan mode and an abort signal
    * @returns {Promise<object>} the hydrolog-result/1 envelope (status "ok" or "cancelled")
    * @throws {ApiError} with the status and the problem document
    */

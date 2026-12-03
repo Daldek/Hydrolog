@@ -14,6 +14,9 @@
 - Amended by [ADR-0038](0038-nogats-admin-panel.md) (2026-11-14): the daily totals leave out the admin panel
 - Amended by [ADR-0039](0039-the-regulamin-in-the-rail-and-the-welcome-no-footer.md) (2026-11-14): no footer; the
   regulamin is linked at the bottom of the rail, in the welcome dialog and at the end of the guide's contents
+- Amended by [ADR-0077](0077-english-identifiers-in-the-guis-addresses-and-the-public-names.md) (2026-12-02): the
+  regulamin is at `terms.html` (`regulamin.html` answers `308` to it), and the guide at `guide/` (`instrukcja/`
+  answers `308`)
 
 ## Context
 

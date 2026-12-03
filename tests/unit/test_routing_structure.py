@@ -48,7 +48,7 @@ NOGAT_EXAMPLE: dict[str, Any] = {
     "timestep_min": 10,
     "rainfall": {
         "kind": "design",
-        "hietogram_type": "beta",
+        "hyetograph_type": "beta",
         "total_mm": 105.0,
         "duration_min": 720.0,
         "alpha": 2.0,

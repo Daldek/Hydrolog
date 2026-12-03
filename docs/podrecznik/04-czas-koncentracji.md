@@ -342,7 +342,7 @@ dla przeciętnych warunków wilgotnościowych AMC II (rozdz. 3); ułamkowe CN, n
 koncentracji nadal z CN 65:
 
 ```sh
-hydrolog hydrograph generate --watershed-file tests/fixtures/kamiennik.json --tc-method nrcs --amc III --hietogram-type beta --total-mm 101.82 --duration-min 720 --timestep-min 10
+hydrolog hydrograph generate --watershed-file tests/fixtures/kamiennik.json --tc-method nrcs --amc III --hyetograph-type beta --total-mm 101.82 --duration-min 720 --timestep-min 10
 ```
 
 W wyniku `tc_min` = 399,39 min, tyle samo co przy AMC II, a `cn_adjusted` = 81: wilgotność zmienia opad
@@ -887,7 +887,7 @@ same straty SCS-CN (CN 65, AMC II, rozdz. 3) dają z hydrogramem jednostkowym SC
 zależnie od tego, którą metodą policzono $t_c$:
 
 ```sh
-hydrolog hydrograph generate --watershed-file tests/fixtures/kamiennik.json --tc-method kerby_kirpich --hietogram-type beta --total-mm 101.82 --duration-min 720 --timestep-min 10
+hydrolog hydrograph generate --watershed-file tests/fixtures/kamiennik.json --tc-method kerby_kirpich --hyetograph-type beta --total-mm 101.82 --duration-min 720 --timestep-min 10
 ```
 
 (z `--tc-method kirpich`, `giandotti` i `nrcs` dla pozostałych wierszy):

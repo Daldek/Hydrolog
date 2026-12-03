@@ -15,6 +15,9 @@
 - Amended by [ADR-0046](0046-design-hyetographs-of-whole-steps-and-exact-blocks.md) (2026-11-18): a design storm
   whose duration is not a whole number of the network's steps is refused with its node (`not_multiple`); the notice
   `duration_not_covered` is gone.
+- Amended by [ADR-0077](0077-english-identifiers-in-the-guis-addresses-and-the-public-names.md) (2026-12-02): a design
+  rainfall's `hietogram_type` is `hyetograph_type`, the old field read with the notice `deprecated` and never written;
+  `DesignStorm.hietogram` is `DesignStorm.shape`; the registry `HIETOGRAMS` is `HYETOGRAPHS`.
 
 ## Context
 

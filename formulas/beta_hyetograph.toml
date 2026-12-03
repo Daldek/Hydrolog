@@ -1,7 +1,7 @@
 schema = "nogat-formula-card/1"
 name = "beta_hyetograph"
 title = "Beta design hyetograph: block integrals of the Beta density"
-function = "hydrolog.precipitation.hietogram.beta_hyetograph"
+function = "hydrolog.precipitation.hyetograph.beta_hyetograph"
 family = "scheme"
 formula_version = 1
 status = "oracle only"

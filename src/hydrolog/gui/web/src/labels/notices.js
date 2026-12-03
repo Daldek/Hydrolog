@@ -15,15 +15,15 @@
 
 import { auto } from "../format.js";
 import { common, t } from "./common.js";
-import { statystyka } from "./statystyka.js";
+import { statistics } from "./statistics.js";
 
 /**
  * The distributions and fit methods of flood frequency named as Statystyka names them:
  * „Rozkład log-normalny dopasowany metodą L-momentów”.
  */
 const FREQUENCY_NAMES = {
-  distribution: Object.fromEntries(Object.entries(statystyka.distributions).map(([code, item]) => [code, item.name])),
-  fit_method: Object.fromEntries(Object.entries(statystyka.fitMethods).map(([code, item]) => [code, item.by])),
+  distribution: Object.fromEntries(Object.entries(statistics.distributions).map(([code, item]) => [code, item.name])),
+  fit_method: Object.fromEntries(Object.entries(statistics.fitMethods).map(([code, item]) => [code, item.by])),
 };
 
 export const notices = {
@@ -244,8 +244,8 @@ export const notices = {
       text: "{count} ekstremów rocznych nie ma daty w pliku półroczy i pominięto je: {years}.",
       plain: "Ekstrema roczne bez daty pominięto.",
     },
-    unknown_hietogram_type: {
-      text: "Nieznany typ hietogramu {hietogram_type}; dozwolone: {allowed}.",
+    unknown_hyetograph_type: {
+      text: "Nieznany typ hietogramu {hyetograph_type}; dozwolone: {allowed}.",
       plain: "Nieznany typ hietogramu.",
     },
     uh_model_mismatch: {
@@ -269,6 +269,10 @@ export const notices = {
           shared_cell: "zajmuje tę samą komórkę siatki co inny węzeł",
         },
       },
+    },
+    deprecated: {
+      text: "{name} to nazwa przestarzała: użyj {replacement}; Hydrolog {removed_in} jej nie przyjmie.",
+      plain: "Użyto przestarzałej nazwy, którą następna wersja Hydrologa usunie.",
     },
     exposed_without_auth: {
       text: "Serwer słucha na {host} bez logowania: udostępniaj {url} tylko za bramką z uwierzytelnianiem.",

@@ -24,7 +24,12 @@ from hydrolog._atomic import atomic_output
 from hydrolog._serialization import JsonResultMixin
 from hydrolog.agent_guide import GUIDE_FORMATS, GuideFormat, agent_guide, inject_block
 from hydrolog.catalog import data_commands
-from hydrolog.catalog.dispatch import call_allowed_dirs, get_command, run_command
+from hydrolog.catalog.dispatch import (
+    call_allowed_dirs,
+    get_command,
+    resolve_command,
+    run_command,
+)
 from hydrolog.catalog.document import (
     catalog_document,
     command_list,
@@ -128,7 +133,8 @@ def commands_schema(
     OperationOutput
         ``result`` is the ``hydrolog-commands/1`` document; that of one command also
         carries the typical ranges it checks (``typical_ranges``), a page of the
-        catalog does not (ADR-0017); ``page`` is set for the whole catalog.
+        catalog does not (ADR-0017); ``page`` is set for the whole catalog. A former
+        name of a command describes the command, with the notice ``deprecated``.
 
     Raises
     ------
@@ -138,8 +144,10 @@ def commands_schema(
         If ``cursor`` is not a cursor of this collection.
     """
     if command is not None:
+        found, renamed = resolve_command(command)
         return OperationOutput(
-            catalog_document((get_command(command),), typical_ranges=True)
+            catalog_document((found,), typical_ranges=True),
+            notices=[] if renamed is None else [renamed],
         )
     selected, page = paginate(data_commands(), limit, cursor)
     return OperationOutput(catalog_document(selected), page=page)
@@ -449,7 +457,10 @@ def _run_line(
     try:
         command, options = _call_of(item, number, origin)
         envelope = run_command(
-            command, _against(command, options, origin.base), allowed_dirs=allowed
+            # by the name the call gave: a former one gives the notice deprecated
+            _named(item) or command,
+            _against(command, options, origin.base),
+            allowed_dirs=allowed,
         ).to_dict()
         return envelope, _line_text(envelope), None, Item(number, "ok")
     except Exception as exc:

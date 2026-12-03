@@ -16,8 +16,9 @@ from typing import Any
 
 from hydrolog._atomic import atomic_output
 from hydrolog._attribution import Attribution, current
+from hydrolog._deprecation import renamed_keywords
 from hydrolog._serialization import JsonResultMixin
-from hydrolog._warnings import UnknownHietogramType
+from hydrolog._warnings import UnknownHyetographType
 from hydrolog.catalog.envelope import Notice, OperationOutput, capture_warnings
 from hydrolog.exceptions import InvalidParameterError, OutputError
 from hydrolog.morphometry.watershed_params import WatershedParameters
@@ -33,7 +34,7 @@ from hydrolog.operations.hydrograph import (
     UhModel,
     compute_hydrograph,
 )
-from hydrolog.operations.precip import HietogramType
+from hydrolog.operations.precip import HyetographType
 from hydrolog.operations.scs import Amc
 from hydrolog.operations.tc import TcMethod
 from hydrolog.reports import HydrologyReportGenerator, ReportConfig
@@ -230,6 +231,7 @@ def _write(content: str, output: Path) -> None:
 # --- operation ------------------------------------------------------------------------
 
 
+@renamed_keywords(hietogram_type="hyetograph_type")
 def report_generate(
     *,
     output: str | os.PathLike[str] | None = None,
@@ -242,7 +244,7 @@ def report_generate(
     tc_method: TcMethod | None = None,
     ia_coefficient: float = 0.2,
     amc: Amc = "II",
-    hietogram_type: HietogramType | None = None,
+    hyetograph_type: HyetographType | None = None,
     total_mm: float | None = None,
     duration_min: float | None = None,
     alpha: float | None = None,
@@ -315,7 +317,7 @@ def report_generate(
         Initial abstraction coefficient λ (Ia = λ·S), by default 0.2.
     amc : {"I", "II", "III"}, optional
         Antecedent moisture condition, by default ``"II"``.
-    hietogram_type, total_mm, duration_min, alpha, beta, peak_position : optional
+    hyetograph_type, total_mm, duration_min, alpha, beta, peak_position : optional
         A design hyetograph: its type, total depth [mm], duration [min] and the shape
         parameters of the type.
     depth_duration_mm, depth_duration_file : optional
@@ -412,7 +414,7 @@ def report_generate(
         tc_method=tc_method,
         ia_coefficient=ia_coefficient,
         amc=amc,
-        hietogram_type=hietogram_type,
+        hyetograph_type=hyetograph_type,
         total_mm=total_mm,
         duration_min=duration_min,
         alpha=alpha,
@@ -439,12 +441,12 @@ def report_generate(
     catchment = run.watershed
     title = watershed_name or (catchment.name if catchment else None) or "Zlewnia"
     method_label = run.tc_method or _TC_GIVEN_LABEL
-    series_given = run.hietogram_type is None
+    series_given = run.hyetograph_type is None
     generator = HydrologyReportGenerator(
         ReportConfig(
             tc_method=method_label,
             uh_model=run.uh_model,
-            hietogram_type=run.hietogram_type or _SERIES_LABEL,
+            hyetograph_type=run.hyetograph_type or _SERIES_LABEL,
             include_formulas=include_formulas,
             include_tables=include_tables,
             max_table_rows=max_table_rows,
@@ -453,7 +455,7 @@ def report_generate(
     with capture_warnings() as warned:
         content = generator.generate(
             result=run.result,
-            hietogram=run.hietogram,
+            hyetograph=run.hyetograph,
             watershed_name=title,
             area_km2=run.area_km2,
             cn_ii=_curve_number(run.cn),
@@ -469,7 +471,7 @@ def report_generate(
     kept: list[Notice] = [
         notice
         for notice in warned
-        if not (series_given and notice.code == UnknownHietogramType.code())
+        if not (series_given and notice.code == UnknownHyetographType.code())
     ]
     content = _with_sources(content, current())
     if target is not None:

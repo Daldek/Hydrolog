@@ -28,7 +28,7 @@ FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 KAMIENNIK: dict[str, Any] = json.loads(
     (FIXTURES / "kamiennik.json").read_text(encoding="utf-8")
 )
-STORM = {"hietogram_type": "beta", "total_mm": 101.82, "duration_min": 720.0}
+STORM = {"hyetograph_type": "beta", "total_mm": 101.82, "duration_min": 720.0}
 LUTZ = {"uh_model": "nash", "nash_estimation": "lutz"}
 RUNOFF = {"model": "curve-number", **LUTZ}
 # Lutz's inputs that the watershed lacks, in the order they are reported

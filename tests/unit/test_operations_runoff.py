@@ -34,16 +34,16 @@ from hydrolog.operations.hydrograph import (
     UH_MODELS,
     compute_hydrograph,
 )
-from hydrolog.operations.precip import AREAL_METHODS, HIETOGRAM_TYPES
+from hydrolog.operations.precip import AREAL_METHODS, HYETOGRAPH_TYPES
 from hydrolog.operations.scs import AMC_CLASSES
 from hydrolog.operations.tc import TC_METHODS, watershed_concentration_time
 from hydrolog.precipitation import (
-    BetaHietogram,
-    BlockHietogram,
-    EulerIIHietogram,
-    HietogramResult,
+    BetaHyetograph,
+    BlockHyetograph,
+    EulerIIHyetograph,
+    HyetographResult,
     Station,
-    TriangularHietogram,
+    TriangularHyetograph,
     areal_precipitation_idw,
     arithmetic_mean,
     inverse_distance_weighting,
@@ -830,18 +830,18 @@ class TestScsEffective:
         )
 
 
-# --- precip hietogram -----------------------------------------------------------------
+# --- precip hyetograph ----------------------------------------------------------------
 
 
-class TestHietogram:
-    """``precip hietogram``."""
+class TestHyetograph:
+    """``precip hyetograph``."""
 
     @pytest.mark.parametrize(
         "kind, generator",
         [
-            ("block", BlockHietogram()),
-            ("triangular", TriangularHietogram()),
-            ("beta", BetaHietogram()),
+            ("block", BlockHyetograph()),
+            ("triangular", TriangularHyetograph()),
+            ("beta", BetaHyetograph()),
         ],
     )
     def test_matches_the_generator(self, kind, generator):
@@ -850,11 +850,11 @@ class TestHietogram:
             total_mm=42.0, duration_min=90.0, timestep_min=5.0
         )
         result, notices = unwrap(
-            ops.precip_hietogram(
-                hietogram_type=kind, total_mm=42.0, duration_min=90.0, timestep_min=5.0
+            ops.precip_hyetograph(
+                hyetograph_type=kind, total_mm=42.0, duration_min=90.0, timestep_min=5.0
             )
         )
-        assert result.hietogram_type == kind
+        assert result.hyetograph_type == kind
         assert result.n_steps == expected.n_steps == 18
         assert_arrays(result.depths_mm, expected.intensities_mm)
         assert_arrays(result.times_min, expected.times_min)
@@ -873,27 +873,27 @@ class TestHietogram:
     @pytest.mark.parametrize(
         "kind, given, generator, reported",
         [
-            ("beta", {}, BetaHietogram(), {"alpha": 2.0, "beta": 5.0}),
+            ("beta", {}, BetaHyetograph(), {"alpha": 2.0, "beta": 5.0}),
             (
                 "beta",
                 {"alpha": 3.0, "beta": 3.0},
-                BetaHietogram(3.0, 3.0),
+                BetaHyetograph(3.0, 3.0),
                 {"alpha": 3.0, "beta": 3.0},
             ),
             (
                 "beta",
                 {"alpha": 4.0},
-                BetaHietogram(alpha=4.0),
+                BetaHyetograph(alpha=4.0),
                 {"alpha": 4.0, "beta": 5.0},
             ),
-            ("triangular", {}, TriangularHietogram(), {"peak_position": 0.5}),
+            ("triangular", {}, TriangularHyetograph(), {"peak_position": 0.5}),
             (
                 "triangular",
                 {"peak_position": 0.4},
-                TriangularHietogram(0.4),
+                TriangularHyetograph(0.4),
                 {"peak_position": 0.4},
             ),
-            ("block", {}, BlockHietogram(), {}),
+            ("block", {}, BlockHyetograph(), {}),
         ],
     )
     def test_shape_parameters_and_their_defaults(
@@ -904,8 +904,8 @@ class TestHietogram:
             total_mm=30.0, duration_min=60.0, timestep_min=10.0
         )
         result, _ = unwrap(
-            ops.precip_hietogram(
-                hietogram_type=kind,
+            ops.precip_hyetograph(
+                hyetograph_type=kind,
                 total_mm=30.0,
                 duration_min=60.0,
                 timestep_min=10.0,
@@ -918,11 +918,11 @@ class TestHietogram:
     def test_euler_ii_is_the_storm_of_its_curve(self):
         """The total is h(D) of the curve; the peak block starts at 0.3 * D."""
         result, notices = unwrap(
-            ops.precip_hietogram(
-                hietogram_type="euler_ii", duration_min=60.0, depth_duration_mm=CURVE
+            ops.precip_hyetograph(
+                hyetograph_type="euler_ii", duration_min=60.0, depth_duration_mm=CURVE
             )
         )
-        expected = EulerIIHietogram(CURVE).generate(39.16, 60.0, 5.0)
+        expected = EulerIIHyetograph(CURVE).generate(39.16, 60.0, 5.0)
         assert_arrays(result.depths_mm, expected.intensities_mm)
         assert result.total_mm == 39.16
         assert result.parameters == {"peak_start_min": 15.0}
@@ -932,8 +932,8 @@ class TestHietogram:
     def test_euler_ii_takes_a_total_equal_to_the_depth_of_its_duration(self):
         """A given total must be h(D): the storm of another total is refused."""
         given, _ = unwrap(
-            ops.precip_hietogram(
-                hietogram_type="euler_ii",
+            ops.precip_hyetograph(
+                hyetograph_type="euler_ii",
                 total_mm=39.16,
                 duration_min=60.0,
                 depth_duration_mm=CURVE,
@@ -941,8 +941,8 @@ class TestHietogram:
         )
         assert given.total_mm == 39.16
         with pytest.raises(InvalidParameterError) as caught:
-            ops.precip_hietogram(
-                hietogram_type="euler_ii",
+            ops.precip_hyetograph(
+                hyetograph_type="euler_ii",
                 total_mm=50.0,
                 duration_min=60.0,
                 depth_duration_mm=CURVE,
@@ -957,15 +957,15 @@ class TestHietogram:
         path = tmp_path / "curve.csv"
         path.write_text("duration_min;depth_mm\n" + rows, encoding="utf-8")
         from_file, _ = unwrap(
-            ops.precip_hietogram(
-                hietogram_type="euler_ii",
+            ops.precip_hyetograph(
+                hyetograph_type="euler_ii",
                 duration_min=60.0,
                 depth_duration_file=str(path),
             )
         )
         inline, _ = unwrap(
-            ops.precip_hietogram(
-                hietogram_type="euler_ii", duration_min=60.0, depth_duration_mm=CURVE
+            ops.precip_hyetograph(
+                hyetograph_type="euler_ii", duration_min=60.0, depth_duration_mm=CURVE
             )
         )
         assert_arrays(from_file.depths_mm, inline.depths_mm)
@@ -985,9 +985,9 @@ class TestHietogram:
         path.write_text(pmaxtp.to_json(), encoding="utf-8")
         envelope = json.loads(
             run_command(
-                "precip hietogram",
+                "precip hyetograph",
                 {
-                    "hietogram_type": "euler_ii",
+                    "hyetograph_type": "euler_ii",
                     "duration_min": 120.0,
                     "depth_duration_file": str(path),
                 },
@@ -1005,8 +1005,8 @@ class TestHietogram:
         path = tmp_path / "curve.json"
         path.write_text(json.dumps({"5": 10.0, "10": 9.0}), encoding="utf-8")
         with pytest.raises(InvalidParameterError) as caught:
-            ops.precip_hietogram(
-                hietogram_type="euler_ii",
+            ops.precip_hyetograph(
+                hyetograph_type="euler_ii",
                 duration_min=10.0,
                 depth_duration_file=str(path),
             )
@@ -1027,14 +1027,16 @@ class TestHietogram:
     def test_euler_ii_needs_one_curve(self, given, option, reason):
         """Without a curve there is no Euler II storm; two curves are a conflict."""
         with pytest.raises(InvalidParameterError) as caught:
-            ops.precip_hietogram(hietogram_type="euler_ii", duration_min=60.0, **given)
+            ops.precip_hyetograph(
+                hyetograph_type="euler_ii", duration_min=60.0, **given
+            )
         assert caught.value.details["option"] == option
         assert caught.value.details["reason"] == reason
 
     def test_the_other_types_need_a_total(self):
         """Only Euler II takes its total from a curve."""
         with pytest.raises(InvalidParameterError) as caught:
-            ops.precip_hietogram(hietogram_type="beta", duration_min=60.0)
+            ops.precip_hyetograph(hyetograph_type="beta", duration_min=60.0)
         assert caught.value.details == {"option": "total_mm", "reason": "required"}
 
     @pytest.mark.parametrize(
@@ -1054,8 +1056,8 @@ class TestHietogram:
     def test_parameter_of_another_type_is_rejected(self, kind, given):
         """A parameter that the chosen type does not have is not ignored."""
         with pytest.raises(InvalidParameterError) as caught:
-            ops.precip_hietogram(
-                hietogram_type=kind, total_mm=30.0, duration_min=60.0, **given
+            ops.precip_hyetograph(
+                hyetograph_type=kind, total_mm=30.0, duration_min=60.0, **given
             )
         assert caught.value.details == {
             "option": next(iter(given)),
@@ -1063,14 +1065,14 @@ class TestHietogram:
         }
         assert caught.value.hint
 
-    @pytest.mark.parametrize("hietogram_type", ["block", "triangular", "beta"])
+    @pytest.mark.parametrize("hyetograph_type", ["block", "triangular", "beta"])
     def test_a_duration_that_is_not_a_whole_number_of_steps_is_refused(
-        self, hietogram_type
+        self, hyetograph_type
     ):
         """D 45 / Δt 10 used to put the total into 40 min (+12.5 % mean intensity)."""
         with pytest.raises(InvalidParameterError) as caught:
-            ops.precip_hietogram(
-                hietogram_type=hietogram_type,
+            ops.precip_hyetograph(
+                hyetograph_type=hyetograph_type,
                 total_mm=36.58,
                 duration_min=45.0,
                 timestep_min=10.0,
@@ -1081,12 +1083,12 @@ class TestHietogram:
             "timestep_min": 10.0,
         }
 
-    @pytest.mark.parametrize("hietogram_type", ["block", "triangular", "beta"])
-    def test_the_storm_lasts_its_duration_and_holds_its_total(self, hietogram_type):
+    @pytest.mark.parametrize("hyetograph_type", ["block", "triangular", "beta"])
+    def test_the_storm_lasts_its_duration_and_holds_its_total(self, hyetograph_type):
         """A binary-inexact ratio (0.3 / 0.1) still gives every step: n = 3."""
         result, notices = unwrap(
-            ops.precip_hietogram(
-                hietogram_type=hietogram_type,
+            ops.precip_hyetograph(
+                hyetograph_type=hyetograph_type,
                 total_mm=36.58,
                 duration_min=0.3,
                 timestep_min=0.1,
@@ -1111,21 +1113,21 @@ class TestHietogram:
     def test_a_value_that_is_not_finite_is_refused(self, option, value):
         """CMP-3: NaN and inf through the Python API, as the CLI refuses them."""
         options = {
-            "hietogram_type": "beta",
+            "hyetograph_type": "beta",
             "total_mm": 30.0,
             "duration_min": 60.0,
             "timestep_min": 5.0,
             option: value,
         }
         with pytest.raises(InvalidParameterError) as caught:
-            ops.precip_hietogram(**options)
+            ops.precip_hyetograph(**options)
         assert caught.value.details["option"] == option
         assert caught.value.details["reason"] == "not_finite"
 
     def test_a_peak_position_that_is_not_finite_is_refused(self):
         with pytest.raises(InvalidParameterError) as caught:
-            ops.precip_hietogram(
-                hietogram_type="triangular",
+            ops.precip_hyetograph(
+                hyetograph_type="triangular",
                 total_mm=30.0,
                 duration_min=60.0,
                 peak_position=math.nan,
@@ -1136,15 +1138,15 @@ class TestHietogram:
     def test_values_outside_the_library_ranges_are_validation_errors(self):
         """Step longer than the duration and a peak outside (0, 1)."""
         with pytest.raises(InvalidParameterError):
-            ops.precip_hietogram(
-                hietogram_type="block",
+            ops.precip_hyetograph(
+                hyetograph_type="block",
                 total_mm=30.0,
                 duration_min=10.0,
                 timestep_min=30.0,
             )
         with pytest.raises(InvalidParameterError):
-            ops.precip_hietogram(
-                hietogram_type="triangular",
+            ops.precip_hyetograph(
+                hyetograph_type="triangular",
                 total_mm=30.0,
                 duration_min=60.0,
                 peak_position=1.0,
@@ -1153,18 +1155,18 @@ class TestHietogram:
     def test_unknown_type_is_a_choice_error(self):
         """A type outside the four is a validation error with the allowed list."""
         with pytest.raises(InvalidParameterError) as caught:
-            ops.precip_hietogram(
-                hietogram_type="gauss", total_mm=30.0, duration_min=60.0
+            ops.precip_hyetograph(
+                hyetograph_type="gauss", total_mm=30.0, duration_min=60.0
             )
         assert caught.value.details["reason"] == "choice"
-        assert caught.value.details["allowed"] == list(HIETOGRAM_TYPES)
+        assert caught.value.details["allowed"] == list(HYETOGRAPH_TYPES)
 
     def test_run_command_strict_json(self):
         """The catalog example runs and every array is plain JSON numbers."""
-        example = get_command("precip hietogram").examples[0]
-        document = json.loads(run_command("precip hietogram", example).to_json())
+        example = get_command("precip hyetograph").examples[0]
+        document = json.loads(run_command("precip hyetograph", example).to_json())
         result = document["result"]
-        assert result["hietogram_type"] == "beta"
+        assert result["hyetograph_type"] == "beta"
         assert sum(result["depths_mm"]) == pytest.approx(50.0)
         assert len(result["times_min"]) == result["n_steps"] == 12
 
@@ -1869,7 +1871,7 @@ WATERSHED = without(
     "overland_slope_m_per_m",
 )
 STORM = {
-    "hietogram_type": "beta",
+    "hyetograph_type": "beta",
     "total_mm": 50.0,
     "duration_min": 60.0,
     "timestep_min": 5.0,
@@ -1888,7 +1890,7 @@ OVERRIDE_WATERSHED = {
     "flow_path_length_km": 12.0,
     "flow_path_slope_m_per_m": 0.03,
 }
-OVERRIDE_STORM = {"hietogram_type": "beta", "total_mm": 50.0, "duration_min": 120.0}
+OVERRIDE_STORM = {"hyetograph_type": "beta", "total_mm": 50.0, "duration_min": 120.0}
 
 
 def library_run(
@@ -1912,7 +1914,7 @@ def library_run(
         uh_params=params,
     )
     if rain is None:
-        rain = BetaHietogram().generate(
+        rain = BetaHyetograph().generate(
             total_mm=50.0, duration_min=60.0, timestep_min=5.0
         )
     return generator.generate(rain, amc=amc)
@@ -2023,9 +2025,9 @@ class TestHydrographGenerate:
     def test_other_hyetograph_types(self, kind, rain):
         """The hyetograph comes from the generator of the chosen type."""
         generated = {
-            "block": BlockHietogram(),
-            "triangular": TriangularHietogram(),
-            "euler_ii": EulerIIHietogram(CURVE),
+            "block": BlockHyetograph(),
+            "triangular": TriangularHyetograph(),
+            "euler_ii": EulerIIHyetograph(CURVE),
         }[kind].generate(
             total_mm=rain.get("total_mm", 39.16), duration_min=60.0, timestep_min=5.0
         )
@@ -2034,7 +2036,7 @@ class TestHydrographGenerate:
                 area_km2=45.3,
                 cn=72,
                 tc_min=90.0,
-                hietogram_type=kind,
+                hyetograph_type=kind,
                 duration_min=60.0,
                 **rain,
             )
@@ -2042,7 +2044,7 @@ class TestHydrographGenerate:
         expected = library_run(rain=generated)
         assert_arrays(result.precipitation_mm, generated.intensities_mm)
         assert result.peak_discharge_m3s == pytest.approx(expected.peak_discharge_m3s)
-        assert result.hietogram_type == kind
+        assert result.hyetograph_type == kind
         assert result.total_precipitation_mm == pytest.approx(generated.total_mm)
 
     def test_hyetograph_parameters_are_forwarded(self):
@@ -2057,20 +2059,20 @@ class TestHydrographGenerate:
                 beta=2.0,
             )
         )
-        expected = BetaHietogram(alpha=5.0, beta=2.0).generate(50.0, 60.0, 5.0)
+        expected = BetaHyetograph(alpha=5.0, beta=2.0).generate(50.0, 60.0, 5.0)
         assert_arrays(beta.precipitation_mm, expected.intensities_mm)
         triangle, _ = unwrap(
             ops.hydrograph_generate(
                 area_km2=45.3,
                 cn=72,
                 tc_min=90.0,
-                hietogram_type="triangular",
+                hyetograph_type="triangular",
                 total_mm=50.0,
                 duration_min=60.0,
                 peak_position=0.25,
             )
         )
-        expected = TriangularHietogram(0.25).generate(50.0, 60.0, 5.0)
+        expected = TriangularHyetograph(0.25).generate(50.0, 60.0, 5.0)
         assert_arrays(triangle.precipitation_mm, expected.intensities_mm)
 
     def test_precipitation_series_matches_the_generator(self):
@@ -2089,7 +2091,7 @@ class TestHydrographGenerate:
         expected = HydrographGenerator(
             area_km2=45.0, cn=72, uh_model="nash", uh_params={"n": 3.0, "k": 0.8}
         ).generate(SERIES, timestep_min=10.0)
-        assert result.hietogram_type is None
+        assert result.hyetograph_type is None
         assert result.total_precipitation_mm == pytest.approx(sum(SERIES))
         assert_arrays(result.precipitation_mm, SERIES)
         assert_arrays(result.discharge_m3s, expected.hydrograph.discharge_m3s)
@@ -2271,7 +2273,7 @@ class TestHydrographGenerate:
             ops.hydrograph_generate(
                 area_km2=45.0,
                 cn=72,
-                hietogram_type="beta",
+                hyetograph_type="beta",
                 total_mm=50.0,
                 duration_min=120.0,
                 timestep_min=5.0,
@@ -2323,13 +2325,13 @@ class TestHydrographGenerate:
         assert "kirpich: slope_m_per_m=0.0005" in notices[2].message
 
     def test_a_duration_that_is_not_a_whole_number_of_steps_is_refused(self):
-        """As ``precip hietogram``: no storm packed into 90 of its 100 min."""
+        """As ``precip hyetograph``: no storm packed into 90 of its 100 min."""
         with pytest.raises(InvalidParameterError) as caught:
             ops.hydrograph_generate(
                 area_km2=45.3,
                 cn=72,
                 tc_min=90.0,
-                hietogram_type="block",
+                hyetograph_type="block",
                 total_mm=30.0,
                 duration_min=100.0,
                 timestep_min=15.0,
@@ -2524,7 +2526,7 @@ class TestHydrographGenerate:
                 "choice",
             ),
             # precipitation source
-            ({"area_km2": 45.3, "cn": 72, "tc_min": 90.0}, "hietogram_type", "one_of"),
+            ({"area_km2": 45.3, "cn": 72, "tc_min": 90.0}, "hyetograph_type", "one_of"),
             (
                 {"area_km2": 45.3, "cn": 72, "tc_min": 90.0, "total_mm": 50.0},
                 "total_mm",
@@ -2532,7 +2534,7 @@ class TestHydrographGenerate:
             ),
             (
                 {"area_km2": 45.3, "cn": 72, "tc_min": 90.0, "values": SERIES, **STORM},
-                "hietogram_type",
+                "hyetograph_type",
                 "one_of",
             ),
             (
@@ -2718,10 +2720,10 @@ class TestHydrographGenerate:
             0.2,
         )
         assert run.uh_model == "scs" and run.uh_params == {}
-        assert run.hietogram_type == "beta"
+        assert run.hyetograph_type == "beta"
         assert run.watershed.name == "Potok Młynówka"
-        assert isinstance(run.hietogram, HietogramResult)
-        assert run.hietogram.total_mm == 50.0
+        assert isinstance(run.hyetograph, HyetographResult)
+        assert run.hyetograph.total_mm == 50.0
         expected = library_run(area=45.3, cn=72, tc=tc, amc=AMC.III)
         assert run.result.peak_discharge_m3s == pytest.approx(
             expected.peak_discharge_m3s
@@ -2732,8 +2734,8 @@ class TestHydrographGenerate:
             for n in run.notices
         ] == [("outside_applicability", "nrcs", "area_km2", "area_km2")]
 
-    def test_compute_hydrograph_builds_a_hietogram_from_a_series(self):
-        """For a series the run carries an equivalent ``HietogramResult``."""
+    def test_compute_hydrograph_builds_a_hyetograph_from_a_series(self):
+        """For a series the run carries an equivalent ``HyetographResult``."""
         run = compute_hydrograph(
             area_km2=45.0,
             cn=72,
@@ -2744,14 +2746,17 @@ class TestHydrographGenerate:
             nash_k_min=48.0,
         )
         assert (
-            run.hietogram_type is None and run.tc_min is None and run.watershed is None
+            run.hyetograph_type is None and run.tc_min is None and run.watershed is None
         )
         assert run.tc_parameters is None
         assert run.uh_params == {"n": 3.0, "k": 48.0, "k_unit": "min"}
-        assert_arrays(run.hietogram.intensities_mm, SERIES)
-        assert_arrays(run.hietogram.times_min, [10.0, 20.0, 30.0, 40.0, 50.0, 60.0])
-        assert (run.hietogram.timestep_min, run.hietogram.duration_min) == (10.0, 60.0)
-        assert run.hietogram.total_mm == pytest.approx(sum(SERIES))
+        assert_arrays(run.hyetograph.intensities_mm, SERIES)
+        assert_arrays(run.hyetograph.times_min, [10.0, 20.0, 30.0, 40.0, 50.0, 60.0])
+        assert (run.hyetograph.timestep_min, run.hyetograph.duration_min) == (
+            10.0,
+            60.0,
+        )
+        assert run.hyetograph.total_mm == pytest.approx(sum(SERIES))
 
     def test_run_command_envelope(self):
         """End to end: strict JSON with the series and the catalog defaults."""
@@ -2990,7 +2995,7 @@ class TestDeclarations:
             "cn range",
             "cn weighted",
             "scs effective",
-            "precip hietogram",
+            "precip hyetograph",
             "precip areal",
             "precip pmaxtp",
             "uh scs",
@@ -3042,7 +3047,7 @@ class TestDeclarations:
         assert generate.option("tc_method").choices == TC_METHODS
         assert generate.option("nash_estimation").choices == NASH_ESTIMATIONS
         assert NASH_ESTIMATIONS == LIBRARY_NASH_ESTIMATIONS == ROUTING_NASH_ESTIMATIONS
-        assert generate.option("hietogram_type").choices == HIETOGRAM_TYPES
+        assert generate.option("hyetograph_type").choices == HYETOGRAPH_TYPES
         assert get_command("tc watershed").option("method").choices == TC_METHODS
         assert get_command("precip areal").option("method").choices == AREAL_METHODS
 

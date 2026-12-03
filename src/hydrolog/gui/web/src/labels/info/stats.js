@@ -31,7 +31,7 @@ export const statsInfo = {
       "95&nbsp;% kwantyla, w kafelkach „[dolna–górna]” i pasmo na wykresie, obejmowałby prawdziwy kwantyl w około 95&nbsp;% " +
       "powtórzeń obserwacji tej samej długości: dla L-momentów z bootstrapu parametrycznego, dla największej wiarygodności " +
       "metodą delta; metody momentów i najmniejszych kwadratów go nie dają.</p>",
-    guide: "metoda-stats-flood-frequency",
+    guide: "method-stats-flood-frequency",
     sources:
       "KZGW 2017 (Aktualizacja metodyki obliczania przepływów i opadów maksymalnych); " +
       "Coles 2001 (An Introduction to Statistical Modeling of Extreme Values); " +
@@ -54,7 +54,7 @@ export const statsInfo = {
     note:
       "<p>Przy <i>ξ</i> &gt; 0 kwantyle rosną z <i>T</i> szybciej niż w rozkładzie Gumbela (ciężki ogon), a przy " +
       "<i>ξ</i> &lt; 0 przepływ ma górną granicę. Rozkłady o podobnym AIC mogą dać różne kwantyle dla długich <i>T</i>.</p>",
-    guide: "metoda-stats-distributions",
+    guide: "method-stats-distributions",
     sources:
       "Coles 2001 (An Introduction to Statistical Modeling of Extreme Values, rozdz. 3); " +
       "Hosking i Wallis 1997 (Regional Frequency Analysis)",
@@ -76,7 +76,7 @@ export const statsInfo = {
       "wiarygodność, a najmniejsze kwadraty idą za największymi maksimami. Dla rzadkich wezbrań metody mogą dać różne " +
       "kwantyle. Największa wiarygodność nie daje parametrów, gdy wiarygodność rośnie bez końca (nieskończona gęstość " +
       "na granicy rozkładu, która wypada na skrajnym maksimum): taka kombinacja jest pominięta z uwagą.</p>",
-    guide: "metoda-stats-fit-method",
+    guide: "method-stats-fit-method",
     sources:
       "Hosking i Wallis 1997 (Regional Frequency Analysis); " +
       "Smith 1985 (Maximum likelihood estimation in a class of nonregular cases)",
@@ -100,7 +100,7 @@ export const statsInfo = {
       "któregoś maksimum. ✓ to A² poniżej wartości krytycznej dla 5&nbsp;% tego dopasowania, z bootstrapu " +
       "parametrycznego: 999 prób z dopasowanego rozkładu, każda dopasowana znów L-momentami; przy innych metodach " +
       "A² nie ma wartości krytycznej. KS p jest tylko orientacyjne: parametry oszacowano z tej samej próby.</p>",
-    guide: "metoda-stats-fit",
+    guide: "method-stats-fit",
     sources:
       "Akaike 1974; Burnham i Anderson 2002 (Model Selection and Multimodel Inference); Anderson i Darling 1954; " +
       "Stephens 1974; Stute, González Manteiga i Presedo Quindimil 1993 (Bootstrap based goodness-of-fit tests)",
@@ -123,7 +123,7 @@ export const statsInfo = {
     note:
       "<p>Rozkład Gumbela jest tu prostą, a linia wygięta ku górze ma cięższy ogon. Dobrze dopasowana linia biegnie blisko " +
       "punktów, zwłaszcza największych; największe z <i>n</i> maksimów stoi przy <i>T</i> = <i>n</i> + 1 lat.</p>",
-    guide: "metoda-stats-plot",
+    guide: "method-stats-plot",
     sources: "Weibull 1939; Gumbel 1958 (Statistics of Extremes)",
   },
   "stats-homogeneity": {
@@ -143,7 +143,7 @@ export const statsInfo = {
     note:
       "<p>Test odrzuca jednorodność, gdy <i>p</i> &lt; 0,05; przyczyną bywa zbiornik, regulacja koryta albo przeniesiony " +
       "wodowskaz. „Jednorodny” znaczy, że test nie znalazł różnicy: krótki szereg rzadko daje odrzucenie.</p>",
-    guide: "metoda-stats-homogeneity",
+    guide: "method-stats-homogeneity",
     sources:
       "Mann i Whitney 1947; Smirnov 1939; " +
       "Pettitt 1979 (A non-parametric approach to the change-point problem)",

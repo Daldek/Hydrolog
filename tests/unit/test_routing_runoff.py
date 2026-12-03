@@ -14,7 +14,7 @@ import pytest
 
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.morphometry import WatershedParameters
-from hydrolog.precipitation import BetaHietogram, HietogramResult
+from hydrolog.precipitation import BetaHyetograph, HyetographResult
 from hydrolog.routing import RUNOFF_MODELS, CurveNumberRunoff, Hydrograph, RunoffModel
 from hydrolog.routing.runoff import runoff_from_document, watershed_from_document
 from hydrolog.runoff import AMC, HydrographGenerator
@@ -34,7 +34,7 @@ WATERSHED = WatershedParameters(
     flow_path_length_km=6.0,
     flow_path_slope_m_per_m=0.02,
 )
-RAIN = BetaHietogram().generate(total_mm=50.0, duration_min=60.0, timestep_min=5.0)
+RAIN = BetaHyetograph().generate(total_mm=50.0, duration_min=60.0, timestep_min=5.0)
 KIRPICH = WATERSHED.calculate_tc("kirpich")
 
 
@@ -366,7 +366,7 @@ class TestWhatItUses:
         assert listed["runoff_coefficient"].unit is None
 
     def test_a_dry_spell_has_no_runoff_coefficient_to_divide(self):
-        none = HietogramResult(
+        none = HyetographResult(
             times_min=np.array([5.0, 10.0]),
             intensities_mm=np.zeros(2),
             total_mm=0.0,

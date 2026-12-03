@@ -12,7 +12,7 @@ method descriptions, and literature references used in report generation.
 SECTION_HEADERS: dict[str, str] = {
     "watershed": "## 1. Parametry Zlewni",
     "concentration": "## 2. Czas Koncentracji",
-    "hietogram": "## 3. Hietogram Opadu",
+    "hyetograph": "## 3. Hietogram Opadu",
     "scs_cn": "## 4. Opad Efektywny (SCS-CN)",
     "unit_hydrograph": "## 5. Hydrogram Jednostkowy",
     "convolution": "## 6. Splot Dyskretny (Konwolucja)",
@@ -41,14 +41,14 @@ UH_MODELS: dict[str, str] = {
     "snyder": "Syntetyczny hydrogram Snydera",
 }
 
-HIETOGRAM_TYPES: dict[str, str] = {
+HYETOGRAPH_TYPES: dict[str, str] = {
     "block": "Rozkład blokowy (równomierny)",
     "triangular": "Rozkład trójkątny",
     "beta": "Rozkład Beta",
     "euler_ii": "Deszcz Eulera typu II (ATV-DVWK-A 118)",
 }
 
-HIETOGRAM_NOTES: dict[str, str] = {
+HYETOGRAPH_NOTES: dict[str, str] = {
     "euler_ii": (
         "Bloki deszczu Eulera typu II to przyrosty krzywej wysokość–czas trwania "
         "jednego prawdopodobieństwa, "
@@ -94,7 +94,7 @@ Czas koncentracji ($t_c$) to czas potrzebny, aby woda z najdalszego punktu zlewn
 dotarła do przekroju zamykającego. Jest kluczowym parametrem określającym
 odpowiedź hydrologiczną zlewni.
 """,
-    "hietogram": """
+    "hyetograph": """
 Hietogram przedstawia rozkład czasowy opadu. Poniżej zamieszczono parametry
 opadu oraz jego rozkład w kolejnych krokach czasowych.
 """,
@@ -135,7 +135,7 @@ SUBSECTION_HEADERS: dict[str, dict[str, str]] = {
         "method": "### 2.1 Metoda obliczeniowa",
         "calculation": "### 2.2 Obliczenia",
     },
-    "hietogram": {
+    "hyetograph": {
         "params": "### 3.1 Parametry opadu",
         "distribution": "### 3.2 Rozkład czasowy",
     },

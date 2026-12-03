@@ -21,8 +21,8 @@ from hydrolog.morphometry import (
 )
 from hydrolog.network import OrderingMethod, StreamNetwork, StreamSegment
 from hydrolog.precipitation import (
-    BlockHietogram,
-    HietogramResult,
+    BlockHyetograph,
+    HyetographResult,
     Station,
     arithmetic_mean,
     inverse_distance_weighting,
@@ -235,7 +235,7 @@ _STATIONS = [
 
 
 def _generator_result():
-    hyeto = BlockHietogram().generate(
+    hyeto = BlockHyetograph().generate(
         total_mm=40.0, duration_min=60.0, timestep_min=10.0
     )
     return HydrographGenerator(area_km2=25.0, cn=75, tc_min=90.0).generate(
@@ -337,8 +337,8 @@ CASES = [
         {"hsg": "B", "land_cover": LandCover.FOREST.value, "cn": 55},
     ),
     (
-        "HietogramResult",
-        lambda: BlockHietogram().generate(
+        "HyetographResult",
+        lambda: BlockHyetograph().generate(
             total_mm=30.0, duration_min=30.0, timestep_min=10.0
         ),
         {"intensities_mm": [10.0, 10.0, 10.0], "total_mm": 30.0},
@@ -601,7 +601,7 @@ class TestSpecialCases:
         assert payload["condition"] == "good"
 
     def test_nan_in_result_array_becomes_null(self):
-        result = HietogramResult(
+        result = HyetographResult(
             times_min=np.array([10.0, 20.0]),
             intensities_mm=np.array([5.0, np.nan]),
             total_mm=float("inf"),

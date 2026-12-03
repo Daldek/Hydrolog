@@ -33,7 +33,7 @@ const MAX_ITEMS = 50;
 const MAX_DEPTH = 6;
 
 /** The section whose hand-off may carry a station's series (ADR-0020). */
-const STATION_SECTION = "statystyka";
+const STATION_SECTION = "statistics";
 
 /**
  * The inputs of a form as they may be sent: numbers, choices and short texts as they are;
@@ -74,7 +74,7 @@ export function jsonBytes(value) {
 
 /**
  * The view: the section and, when the address is of that section, its route
- * ("polecenia/uh/nash"); a first visit without a route is the section alone.
+ * ("commands/uh/nash"); a first visit without a route is the section alone.
  *
  * @param {string} section the active section's id
  * @returns {string} the view

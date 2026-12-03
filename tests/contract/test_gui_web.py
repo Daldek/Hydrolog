@@ -2,7 +2,7 @@
 
 The copies of Nogat's identity and kit and the vendored Preact and htm are
 byte-identical to the SHA-256 their manifests record, and every file of ``web/nogat/``
-is recorded in one of them; the pages (the app, its guide ``instrukcja/`` and the admin
+is recorded in one of them; the pages (the app, its guide ``guide/`` and the admin
 page ``admin/``, the kit's shell alone) load nothing remote, have no inline script,
 style or event handler (CSP ``'self'``, D8) and link only files of ``web/``; the (i)
 texts hold no scripts, inline styles, event attributes or remote URLs, and their links
@@ -24,12 +24,14 @@ from hydrolog.catalog import NOTICES
 
 WEB = Path(__file__).resolve().parents[2] / "src" / "hydrolog" / "gui" / "web"
 NOGAT_COMMIT = "920603bc44fb5096515389a290311506213ccfca"
+OG_IMAGE_COMMIT = "843f8dcc5e74eb94e6d00fdfc3363e14ce09438a"
+"""The Nogat commit of ``og-image.png``, the merge of ``feat/og-images``."""
 GUIS = ("archiwista", "hydrograf", "hydrolog", "obserwator")
 """The GUIs of Nogat's app menu (``GUIS`` of ``nogat-app-menu.js``): each has a mark."""
 # XML namespaces are names, not resources the page loads.
 NAMESPACE = re.compile(r"https?://www\.w3\.org/(2000/svg|1999/xlink|1998/Math/MathML)")
 REMOTE = re.compile(r"(?:https?:)?//[A-Za-z0-9.-]+\.[A-Za-z]{2,}[/\"'\s)]")
-PAGES = ["index.html", "instrukcja/index.html", "admin/index.html"]
+PAGES = ["index.html", "guide/index.html", "admin/index.html"]
 """The HTML pages of the GUI: the app, its guide and the admin page."""
 OPTION_LABELS = WEB / "src" / "labels" / "options.js"
 """The Polish labels of the generated forms: options, a command's own, ``one_of``."""
@@ -72,7 +74,12 @@ def test_nogat_copies_match_their_manifest() -> None:
         "tokens.css",
         "marks/nogat.svg",
         *(f"marks/{name}.svg" for name in GUIS),
+        "og-image.png",
     }
+    # The social preview image (DEV-15.18) is Hydrolog's own, from a later commit.
+    image = manifest["files"]["og-image.png"]
+    assert image["from"] == "design/social/hydrolog/og-image.png"
+    assert image["commit"] == OG_IMAGE_COMMIT
 
 
 def test_the_kit_matches_its_own_manifest() -> None:
@@ -259,7 +266,7 @@ def test_info_texts_hold_only_trusted_markup(pattern: str) -> None:
 def test_the_info_texts_link_parts_of_the_guide() -> None:
     """The `guide` of an (i) text, its link „Więcej w instrukcji” to the longer
     explanation (Nogat DEV-15.14), is the id of a part of the guide."""
-    guide = (WEB / "instrukcja" / "index.html").read_text(encoding="utf-8")
+    guide = (WEB / "guide" / "index.html").read_text(encoding="utf-8")
     ids = set(re.findall(r'\sid="([^"]+)"', guide))
     linked = [
         (path.name, target)
@@ -275,6 +282,38 @@ def test_the_info_texts_link_parts_of_the_guide() -> None:
     assert [(name, target) for name, target in linked if target not in ids] == []
 
 
+def test_the_guides_old_ids_lead_to_its_parts_and_every_link_names_one() -> None:
+    """The guide's alias table (``guide.js``, plan 2026-12-02-english-identifiers, E4):
+    every old id leads to an id of the page and none is one; every ``href="#…"`` of the
+    guide and every link of the app into it (an (i) text's ``guide``, a hint's
+    ``anchor``) names an id of the page."""
+    guide = (WEB / "guide" / "index.html").read_text(encoding="utf-8")
+    ids = set(re.findall(r'\sid="([^"]+)"', guide))
+    table = re.search(
+        r"export const ANCHOR_ALIASES = Object\.freeze\(\{\n(.*?)\n\}\);",
+        (WEB / "guide" / "guide.js").read_text(encoding="utf-8"),
+        flags=re.DOTALL,
+    )
+    assert table
+    aliases = dict(re.findall(r'^  "?([a-z-]+)"?: "([a-z-]+)",$', table.group(1), re.M))
+    hrefs = set(re.findall(r'href="#([^"]+)"', guide))
+    linked = {
+        target
+        for path in sorted((WEB / "src").rglob("*.js"))
+        for target in re.findall(
+            r'(?:\bguide: |\bEmptyHint\}[^>]*?\banchor=|\{\{ anchor: )"([a-z0-9-]+)"',
+            path.read_text(encoding="utf-8"),
+        )
+    }
+
+    assert len(aliases) == 87  # an alias is never removed
+    assert sorted(set(aliases.values()) - ids) == []
+    assert sorted(set(aliases) & ids) == []
+    assert hrefs and sorted(hrefs - ids) == []
+    assert {"example-hydrograph", "example-network", "method-tc-kirpich"} <= linked
+    assert sorted(linked - ids) == []
+
+
 def test_every_notice_code_has_polish_text() -> None:
     """Every code of the NOTICES registry is worded in labels/notices.js (D16)."""
     source = (WEB / "src" / "labels" / "notices.js").read_text(encoding="utf-8")
@@ -284,14 +323,14 @@ def test_every_notice_code_has_polish_text() -> None:
 
 
 def test_every_structure_reason_has_polish_text() -> None:
-    """Every structure reason of Sieć's editor is worded in labels/siec.js (D8)."""
-    graph = WEB / "src" / "sections" / "siec" / "editor" / "graph.js"
+    """Every structure reason of Sieć's editor is worded in labels/network.js (D8)."""
+    graph = WEB / "src" / "sections" / "network" / "editor" / "graph.js"
     listed = re.search(
         r"export const REASONS = Object\.freeze\(\[(.*?)\]\);",
         graph.read_text(encoding="utf-8"),
         flags=re.DOTALL,
     )
-    labels = (WEB / "src" / "labels" / "siec.js").read_text(encoding="utf-8")
+    labels = (WEB / "src" / "labels" / "network.js").read_text(encoding="utf-8")
     block = re.search(
         r"^  reasons: \{\n(.*?)^  \},", labels, flags=re.DOTALL | re.MULTILINE
     )

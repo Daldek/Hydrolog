@@ -64,7 +64,7 @@ export const lossesInfo = {
     note:
       "<p>Im wyższy CN, tym większa część opadu odpływa: przy CN = 80 z opadu 50&nbsp;mm odpływa około " +
       "14&nbsp;mm. Sucha gleba (AMC I) obniża CN, mokra (AMC III) go podwyższa.</p>",
-    guide: "metoda-losses-scs-cn",
+    guide: "method-losses-scs-cn",
     sources:
       "USDA-SCS 1986 (TR-55); USDA-NRCS 2004 (NEH 630, rozdz. 10); Hawkins i in. 1985 (za Ponce i Hawkins " +
       "1996)",

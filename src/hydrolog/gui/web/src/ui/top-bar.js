@@ -124,7 +124,7 @@ export function TopBar({ section, home }) {
       <${StatusBadge} />
       <div class="top-actions">
         <${FeedbackButton} />
-        <a class="btn ghost" href="instrukcja/" target="_blank" rel="noopener" aria-label=${shell.guide.label} title=${shell.guide.title} aria-haspopup="dialog" onClick=${onGuide}>
+        <a class="btn ghost" href="guide/" target="_blank" rel="noopener" aria-label=${shell.guide.label} title=${shell.guide.title} aria-haspopup="dialog" onClick=${onGuide}>
           ${GUIDE_ICON()}<span class="label">${shell.guide.label}</span>
         </a>
         <${AppMenu} />

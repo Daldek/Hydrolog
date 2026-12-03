@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 
 from hydrolog.morphometry import HypsometricCurve
 from hydrolog.network import StreamNetwork, StreamSegment
-from hydrolog.precipitation import BetaHietogram, Station
+from hydrolog.precipitation import BetaHyetograph, Station
 from hydrolog.runoff import (
     ClarkIUH,
     HydrographGenerator,
@@ -31,11 +31,11 @@ from hydrolog.visualization import (
     # Water balance
     plot_cn_curve,
     plot_elevation_histogram,
-    # Hietogram
-    plot_hietogram,
-    plot_hietogram_comparison,
     # Hydrograph
     plot_hydrograph,
+    # Hyetograph
+    plot_hyetograph,
+    plot_hyetograph_comparison,
     # Morphometry
     plot_hypsometric_curve,
     # Combined
@@ -132,51 +132,51 @@ class TestStyles:
         assert len(ax.texts) > 0
 
 
-class TestHietogram:
-    """Tests for hietogram visualization."""
+class TestHyetograph:
+    """Tests for hyetograph visualization."""
 
     @pytest.fixture
-    def hietogram_result(self):
-        """Create sample hietogram result."""
-        hietogram = BetaHietogram(alpha=2, beta=5)
-        return hietogram.generate(total_mm=50, duration_min=120, timestep_min=10)
+    def hyetograph_result(self):
+        """Create sample hyetograph result."""
+        hyetograph = BetaHyetograph(alpha=2, beta=5)
+        return hyetograph.generate(total_mm=50, duration_min=120, timestep_min=10)
 
-    def test_plot_hietogram_returns_figure(self, hietogram_result):
-        """Test plot_hietogram returns a Figure."""
-        fig = plot_hietogram(hietogram_result)
+    def test_plot_hyetograph_returns_figure(self, hyetograph_result):
+        """Test plot_hyetograph returns a Figure."""
+        fig = plot_hyetograph(hyetograph_result)
         assert isinstance(fig, plt.Figure)
 
-    def test_plot_hietogram_with_cumulative(self, hietogram_result):
-        """Test plot_hietogram with cumulative line."""
-        fig = plot_hietogram(hietogram_result, show_cumulative=True)
+    def test_plot_hyetograph_with_cumulative(self, hyetograph_result):
+        """Test plot_hyetograph with cumulative line."""
+        fig = plot_hyetograph(hyetograph_result, show_cumulative=True)
         assert isinstance(fig, plt.Figure)
 
-    def test_plot_hietogram_without_cumulative(self, hietogram_result):
-        """Test plot_hietogram without cumulative line."""
-        fig = plot_hietogram(hietogram_result, show_cumulative=False)
+    def test_plot_hyetograph_without_cumulative(self, hyetograph_result):
+        """Test plot_hyetograph without cumulative line."""
+        fig = plot_hyetograph(hyetograph_result, show_cumulative=False)
         assert isinstance(fig, plt.Figure)
 
-    def test_plot_hietogram_custom_title(self, hietogram_result):
-        """Test plot_hietogram with custom title."""
-        fig = plot_hietogram(hietogram_result, title="Test Title")
+    def test_plot_hyetograph_custom_title(self, hyetograph_result):
+        """Test plot_hyetograph with custom title."""
+        fig = plot_hyetograph(hyetograph_result, title="Test Title")
         assert isinstance(fig, plt.Figure)
 
-    def test_plot_hietogram_existing_axes(self, hietogram_result):
-        """Test plot_hietogram with existing axes."""
+    def test_plot_hyetograph_existing_axes(self, hyetograph_result):
+        """Test plot_hyetograph with existing axes."""
         fig, ax = plt.subplots()
-        result_fig = plot_hietogram(hietogram_result, ax=ax)
+        result_fig = plot_hyetograph(hyetograph_result, ax=ax)
         assert result_fig is fig
 
-    def test_plot_hietogram_comparison_returns_figure(self, hietogram_result):
-        """Test plot_hietogram_comparison returns a Figure."""
-        effective = hietogram_result.intensities_mm * 0.5  # Mock effective precip
-        fig = plot_hietogram_comparison(hietogram_result, effective)
+    def test_plot_hyetograph_comparison_returns_figure(self, hyetograph_result):
+        """Test plot_hyetograph_comparison returns a Figure."""
+        effective = hyetograph_result.intensities_mm * 0.5  # Mock effective precip
+        fig = plot_hyetograph_comparison(hyetograph_result, effective)
         assert isinstance(fig, plt.Figure)
 
-    def test_plot_hietogram_comparison_with_list(self, hietogram_result):
-        """Test plot_hietogram_comparison with list input."""
-        effective = list(hietogram_result.intensities_mm * 0.5)
-        fig = plot_hietogram_comparison(hietogram_result, effective)
+    def test_plot_hyetograph_comparison_with_list(self, hyetograph_result):
+        """Test plot_hyetograph_comparison with list input."""
+        effective = list(hyetograph_result.intensities_mm * 0.5)
+        fig = plot_hyetograph_comparison(hyetograph_result, effective)
         assert isinstance(fig, plt.Figure)
 
 
@@ -186,8 +186,8 @@ class TestHydrograph:
     @pytest.fixture
     def hydrograph_result(self):
         """Create sample hydrograph result."""
-        hietogram = BetaHietogram(alpha=2, beta=5)
-        precip = hietogram.generate(total_mm=50, duration_min=120, timestep_min=10)
+        hyetograph = BetaHyetograph(alpha=2, beta=5)
+        precip = hyetograph.generate(total_mm=50, duration_min=120, timestep_min=10)
         generator = HydrographGenerator(area_km2=45, cn=72, tc_min=90)
         return generator.generate(precip)
 
@@ -247,8 +247,8 @@ class TestCombined:
     @pytest.fixture
     def combined_data(self):
         """Create sample combined data."""
-        hietogram = BetaHietogram(alpha=2, beta=5)
-        precip = hietogram.generate(total_mm=50, duration_min=120, timestep_min=10)
+        hyetograph = BetaHyetograph(alpha=2, beta=5)
+        precip = hyetograph.generate(total_mm=50, duration_min=120, timestep_min=10)
         generator = HydrographGenerator(area_km2=45, cn=72, tc_min=90)
         result = generator.generate(precip)
         return precip, result
@@ -452,11 +452,11 @@ class TestModuleImport:
     def test_import_all_functions(self):
         """Test that all public functions can be imported."""
         from hydrolog.visualization import (
-            plot_hietogram,
+            plot_hyetograph,
             plot_rainfall_runoff,
             setup_hydrolog_style,
         )
 
         assert setup_hydrolog_style is not None
-        assert plot_hietogram is not None
+        assert plot_hyetograph is not None
         assert plot_rainfall_runoff is not None

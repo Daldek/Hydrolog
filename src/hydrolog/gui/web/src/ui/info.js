@@ -14,7 +14,7 @@
 //     vars: [{symbol: "<math>…</math>", text: "czas koncentracji", unit: "min"}],
 //     symbols: {area_km2: "A", slope_m_per_m: "S"},  the symbol of a range's parameter
 //     note: "<p>…</p>",                       HTML, optional: how to read the value
-//     guide: "metoda-tc-kirpich",             optional: the id of its part of the guide
+//     guide: "method-tc-kirpich",             optional: the id of its part of the guide
 //     sources: "Kirpich 1940 (za Mota i Kobiyama 2015); Fang i in. 2005",
 //   }
 // The fragments are trusted repository files (a contract test refuses scripts, inline
@@ -330,7 +330,7 @@ export function infoBody(entry, values = {}, found = []) {
   }
   if (entry.note) parts.push(`<div class="note">${entry.note}</div>`);
   if (entry.guide) {
-    const href = `instrukcja/#${encodeURIComponent(entry.guide)}`;
+    const href = `guide/#${encodeURIComponent(entry.guide)}`;
     parts.push(`<p class="guide-link"><a href="${href}" target="_blank" rel="noopener">${shell.info.guide}</a></p>`);
   }
   if (entry.sources) parts.push(`<p class="sources">${shell.info.sources}: ${entry.sources}</p>`);

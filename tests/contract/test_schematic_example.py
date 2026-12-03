@@ -10,7 +10,7 @@ below.
 from pathlib import Path
 
 from hydrolog.morphometry import WatershedParameters
-from hydrolog.precipitation import BlockHietogram, EulerIIHietogram
+from hydrolog.precipitation import BlockHyetograph, EulerIIHyetograph
 from hydrolog.routing import (
     Channel,
     CurveNumberRunoff,
@@ -54,7 +54,7 @@ def usage_network() -> RoutingNetwork:
     )
     model = CurveNumberRunoff(tc_method="kirpich")
     curve = {5: 13.11, 10: 20.48, 15: 24.99, 30: 33.1, 45: 38.09, 60: 41.77}
-    storm = DesignStorm(41.77, 60.0, EulerIIHietogram(curve))
+    storm = DesignStorm(41.77, 60.0, EulerIIHyetograph(curve))
     record = RainfallSeries([0.0, 2.0, 5.0, 10.0, 12.0, 6.0, 3.0], timestep_min=5.0)
     a = Subcatchment("A", watershed=upper, runoff=model, rainfall=storm)
     b = Subcatchment("B", watershed=lower, runoff=model, rainfall=record)
@@ -63,7 +63,7 @@ def usage_network() -> RoutingNetwork:
     reach = Channel("R_J1", MuskingumReach(k_min=40.0, x=0.2), inflow=j1)
     j2 = Junction("J2", inflows=[reach, c])
     return RoutingNetwork(
-        Outlet("OUT", inflow=j2), rainfall=DesignStorm(30.0, 60.0, BlockHietogram())
+        Outlet("OUT", inflow=j2), rainfall=DesignStorm(30.0, 60.0, BlockHyetograph())
     )
 
 

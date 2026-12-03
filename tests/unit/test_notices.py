@@ -20,6 +20,7 @@ import pytest
 from hydrolog._formulas import checked_inputs, constraint_range, constraint_ranges
 from hydrolog._warnings import (
     LIBRARY_WARNINGS,
+    Deprecated,
     DistributionLeftOut,
     HydrologWarning,
     IncompleteYears,
@@ -35,7 +36,7 @@ from hydrolog._warnings import (
     SmallSample,
     UhModelMismatch,
     UhSubsteps,
-    UnknownHietogramType,
+    UnknownHyetographType,
     UnreferencedFormula,
     render,
     warn_outside_applicability,
@@ -114,8 +115,8 @@ SAMPLES = {
         "days_with_data": [304, 61],
         "days_in_year": [365, 365],
     },
-    UnknownHietogramType: {
-        "hietogram_type": "gamma",
+    UnknownHyetographType: {
+        "hyetograph_type": "gamma",
         "allowed": ["beta", "block", "euler_ii", "triangular"],
     },
     UhModelMismatch: {"uh_model": "scs", "result_uh_model": "nash"},
@@ -131,6 +132,11 @@ SAMPLES = {
         "formula": "rybczynski_zones",
         "title": "Rybczyński's zones",
         "formula_version": 1,
+    },
+    Deprecated: {
+        "name": "hietogram_type",
+        "replacement": "hyetograph_type",
+        "removed_in": "0.12.0",
     },
 }
 
@@ -176,12 +182,13 @@ class TestLibraryWarnings:
             "negative_quantiles",
             "interval_not_computed",
             "incomplete_years",
-            "unknown_hietogram_type",
+            "unknown_hyetograph_type",
             "uh_model_mismatch",
             "uh_substeps",
             "iuh_peak_undefined",
             "positions_ignored",
             "unreferenced_formula",
+            "deprecated",
         ]
 
     def test_every_subclass_is_listed(self):
@@ -458,7 +465,7 @@ class TestRouting:
             "runoff": {"model": _Noisy.model, "share": 0.5},
             "rainfall": {
                 "kind": "design",
-                "hietogram_type": "block",
+                "hyetograph_type": "block",
                 "total_mm": 45,
                 "duration_min": 60,
             },

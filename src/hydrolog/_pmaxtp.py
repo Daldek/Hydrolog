@@ -280,7 +280,7 @@ def fetch_depth(
             details={"source": _SOURCE, **dict(exc.details)},
             hint=(
                 "Check the network and try again later, or give the depth yourself "
-                "(`precip hietogram --total-mm`)."
+                "(`precip hyetograph --total-mm`)."
             ),
         ) from exc
     except obserwator.ObserwatorError as exc:

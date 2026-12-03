@@ -7,7 +7,7 @@
 // subcatchments to the open network (plan 2026-11-10-network-editor, D10). Given a caller
 // (`onOpen`), it hands the checked hand-off of one watershed to it instead: Sieć's
 // subcatchment panel fills its node (plan 2026-11-10-network-wizard, D10). The part
-// „Przekazanie” of the panel Wyniki (HydrogramHandoff, SiecHandoff) writes one („Plik
+// „Przekazanie” of the panel Wyniki (HydrographHandoff, NetworkHandoff) writes one („Plik
 // przekazania”, „Kopiuj do Hydrologa”) with the providers' lines of its data and shows a
 // received producer's result beside Hydrolog's own, with the versions that computed them.
 // A station's series keeps the lines of its hand-off, or, of an older one without them,
@@ -26,11 +26,11 @@ import { html, useEffect, useRef, useState } from "../html.js";
 import { common, t } from "../labels/common.js";
 import { describeError } from "../labels/errors.js";
 import { handoffLabels as texts } from "../labels/handoff.js";
-import { siec as siecTexts } from "../labels/siec.js";
+import { network as networkTexts } from "../labels/network.js";
 import { navigate } from "../router.js";
-import { fieldLabel, handoffMissing } from "../sections/hydrogram/state.js";
-import { withoutPicture } from "../sections/siec/node-model.js";
-import { fileStem, openNetwork } from "../sections/siec/state.js";
+import { fieldLabel, handoffMissing } from "../sections/hydrograph/state.js";
+import { withoutPicture } from "../sections/network/node-model.js";
+import { fileStem, openNetwork } from "../sections/network/state.js";
 import { fileBase } from "../ui/export-panel.js";
 import { MenuButton } from "../ui/menu.js";
 import { toast } from "../ui/toast.js";
@@ -48,13 +48,13 @@ import {
 } from "./handoff.js";
 import {
   dataKey,
-  hydrogramContents,
-  hydrogramHandoff,
-  hydrogramInputs,
-  hydrogramResult,
+  hydrographContents,
+  hydrographHandoff,
+  hydrographInputs,
+  hydrographResult,
   outletResult,
-  siecHandoff,
-  siecReceived,
+  networkHandoff,
+  networkReceived,
   unknownOriginsNote,
 } from "./mapping.js";
 import { canonical, isObject } from "./validate.js";
@@ -82,7 +82,7 @@ const receivers = new Map();
  * Hand a value to a section and show it: its useHandoffInbox takes it now, or when it
  * mounts.
  *
- * @param {string} target the section's id ("hydrogram")
+ * @param {string} target the section's id ("hydrograph")
  * @param {unknown} value what the section takes (Hydrogram: a patch of its inputs)
  */
 function deliver(target, value) {
@@ -158,7 +158,7 @@ async function payloadSchemas(refused) {
  * nodes (node_provenance) to Sieć, and a key that names no node is said in the load's note.
  *
  * @param {string} text the hand-off as text
- * @param {{into?: "siec"|null}} [options] the section that reads it (readHandoff)
+ * @param {{into?: "network"|null}} [options] the section that reads it (readHandoff)
  * @returns {Promise<{title: string, lines: string[]}|null>} why it was refused, null when
  *   it opened
  */
@@ -169,24 +169,24 @@ async function openHandoff(text, { into = null } = {}) {
   if (read.problems.length) return { title: texts.load.refused, lines: read.problems };
   const doc = read.doc;
   const producer = `${toolName(doc.producer.tool)} ${doc.producer.version}`;
-  if (read.target === "hydrogram") {
-    deliver("hydrogram", hydrogramInputs(doc));
+  if (read.target === "hydrograph") {
+    deliver("hydrograph", hydrographInputs(doc));
     toast(t(texts.load.opened, { subject: doc.subject, producer }));
-  } else if (read.target === "statystyka") {
+  } else if (read.target === "statistics") {
     const lines = receivedLines(doc, null) ?? receivedLines(doc, await refreshSession()) ?? NO_LINES;
-    deliver("statystyka", { file: { name: doc.subject, text: JSON.stringify(doc) }, received: { ...receivedOf(doc), ...linesFields(lines) } });
+    deliver("statistics", { file: { name: doc.subject, text: JSON.stringify(doc) }, received: { ...receivedOf(doc), ...linesFields(lines) } });
     // A station's series opened is one of the anonymous daily totals (DEV-15.11).
     api.count("station");
     const count = doc.payload.values.filter((value) => typeof value === "number").length;
-    toast(t(texts.load.openedStatystyka, { subject: doc.subject, producer, values: plural(count, texts.valueForms) }));
+    toast(t(texts.load.openedStatistics, { subject: doc.subject, producer, values: plural(count, texts.valueForms) }));
   } else {
     openNetwork(doc.payload, {
       name: `${fileBase(doc.subject)}.json`,
       kind: "handoff",
-      handoff: siecReceived(doc, doc.payload),
+      handoff: networkReceived(doc, doc.payload),
       notes: unknownOriginsNote(doc),
     });
-    toast(t(texts.load.openedSiec, { subject: doc.subject, producer, nodes: plural(doc.payload.nodes.length, siecTexts.nodeForms) }));
+    toast(t(texts.load.openedNetwork, { subject: doc.subject, producer, nodes: plural(doc.payload.nodes.length, networkTexts.nodeForms) }));
   }
   return null;
 }
@@ -205,9 +205,9 @@ async function openHandoff(text, { into = null } = {}) {
 export async function addHandoff(text, onAdd) {
   const found = await payloadSchemas(texts.add.refused);
   if (found.refusal) return found.refusal;
-  const read = readHandoff(text, { ...found.schemas, into: "siec" });
+  const read = readHandoff(text, { ...found.schemas, into: "network" });
   if (read.problems.length) return { title: texts.add.refused, lines: read.problems };
-  if (read.target !== "siec") return { title: texts.add.refused, lines: [texts.add.series] };
+  if (read.target !== "network") return { title: texts.add.refused, lines: [texts.add.series] };
   return onAdd(read.doc);
 }
 
@@ -228,10 +228,10 @@ async function handoffFor(text, onOpen) {
   if (found.refusal) return found.refusal;
   const read = readHandoff(text, found.schemas);
   if (read.problems.length) return { title: texts.fill.refused, lines: read.problems };
-  if (read.target === "statystyka") return { title: texts.fill.refused, lines: [texts.fill.series] };
-  if (read.target !== "hydrogram") {
+  if (read.target === "statistics") return { title: texts.fill.refused, lines: [texts.fill.series] };
+  if (read.target !== "hydrograph") {
     const nodes = Array.isArray(read.doc.payload.nodes) ? read.doc.payload.nodes.length : 0;
-    return { title: texts.fill.refused, lines: [t(texts.fill.network, { nodes: plural(nodes, siecTexts.nodeForms) })] };
+    return { title: texts.fill.refused, lines: [t(texts.fill.network, { nodes: plural(nodes, networkTexts.nodeForms) })] };
   }
   return onOpen(read.doc);
 }
@@ -362,7 +362,7 @@ function HandoffReader({ name, words, icon, read }) {
  * opens every network itself (`into`, plan 2026-11-10-network-editor, D10); a caller that
  * takes one watershed gets it (`onOpen`, handoffFor; plan 2026-11-10-network-wizard, D10).
  *
- * @param {{series?: boolean, into?: "siec"|null, onOpen?: ((doc: object) => ({title:
+ * @param {{series?: boolean, into?: "network"|null, onOpen?: ((doc: object) => ({title:
  *   string, lines: string[]}|null))|null}} [props] the texts of a station's series
  *   (Archiwista), the section that reads it, and the caller of one watershed
  * @returns {object} the button, its menu and what it says
@@ -373,7 +373,7 @@ export function HandoffImport({ series = false, into = null, onOpen = null } = {
   }
   let words = texts.load;
   if (series) words = { ...texts.load, ...texts.loadSeries };
-  else if (into === "siec") words = { ...texts.load, ...texts.loadSiec };
+  else if (into === "network") words = { ...texts.load, ...texts.loadNetwork };
   return html`<${HandoffReader} name="load" words=${words} icon=${ICONS.load} read=${(text) => openHandoff(text, { into })} />`;
 }
 
@@ -584,7 +584,7 @@ function ExportHandoff({ make, section, disabled }) {
  *   rainfall in words
  * @returns {object} the part's body
  */
-export function HydrogramHandoff({ run, current, subject, rain }) {
+export function HydrographHandoff({ run, current, subject, rain }) {
   const runKey = dataKey(run.inputs);
   const inputs = current && dataKey(current) === runKey ? current : run.inputs;
   const received = current && isObject(current.handoff) ? current.handoff : null;
@@ -596,19 +596,19 @@ export function HydrogramHandoff({ run, current, subject, rain }) {
     ${received
       ? html`<${ReceivedResult}
           received=${received}
-          own=${hydrogramResult(run.envelope.result)}
+          own=${hydrographResult(run.envelope.result)}
           ownVersion=${run.envelope.version}
           state=${received.key === runKey ? "same" : "changed"}
         />`
       : null}
     <${ExportHandoff}
-      make=${() => hydrogramHandoff({ run, inputs, subject })}
-      section="hydrogram"
+      make=${() => hydrographHandoff({ run, inputs, subject })}
+      section="hydrograph"
       disabled=${incomplete || undefined}
     />
     ${incomplete ? html`<p class="note warn-note" data-handoff-incomplete="">${incomplete}</p>` : null}
     <p class="note">${texts.export.standalone}</p>
-    <p class="note" data-handoff-contents="">${hydrogramContents(inputs, rain)}</p>
+    <p class="note" data-handoff-contents="">${hydrographContents(inputs, rain)}</p>
   `;
 }
 
@@ -642,11 +642,11 @@ function useCatalogVersion(command) {
  * @param {{state: object, document: object|null, valid: boolean, run: object|null,
  *   stale: boolean, lines: {attribution: string[], terms_notice: string[]}|null}} props
  *   the section's state, the network's document and whether it is complete, the last run
- *   and whether the data changed since, and the lines of the network's data (siecLines;
+ *   and whether the data changed since, and the lines of the network's data (networkLines;
  *   null while they are not known)
  * @returns {object} the part
  */
-export function SiecHandoff({ state, document, valid, run, stale, lines }) {
+export function NetworkHandoff({ state, document, valid, run, stale, lines }) {
   const catalogVersion = useCatalogVersion("route network");
   const result = run && run.envelope.status === "ok" ? run.envelope.result : null;
   const fresh = Boolean(result) && !stale;
@@ -658,20 +658,20 @@ export function SiecHandoff({ state, document, valid, run, stale, lines }) {
   else if (!result) compared = "none";
   else if (stale) compared = "stale";
   const ready = Boolean(document) && valid && Boolean(version) && lines !== null;
-  const nodes = document && Array.isArray(document.nodes) ? plural(document.nodes.length, siecTexts.nodeForms) : "";
+  const nodes = document && Array.isArray(document.nodes) ? plural(document.nodes.length, networkTexts.nodeForms) : "";
   const handed = fresh ? linesOf(run.envelope) : lines;
   return html`
-    <div class="handoff-part" data-handoff-part="siec">
+    <div class="handoff-part" data-handoff-part="network">
       ${received
         ? html`<${ReceivedResult} received=${received} own=${fresh ? outletResult(result) : null} ownVersion=${version} state=${compared} />`
         : null}
       <${ExportHandoff}
-        make=${ready ? () => siecHandoff({ subject, state, document, result: fresh ? result : null, lines: handed, version }) : null}
-        section="siec"
+        make=${ready ? () => networkHandoff({ subject, state, document, result: fresh ? result : null, lines: handed, version }) : null}
+        section="network"
         disabled=${ready ? undefined : texts.export.invalid}
       />
       <p class="note">${texts.export.standalone}</p>
-      ${document ? html`<p class="note" data-handoff-contents="">${t(fresh ? texts.export.siec : texts.export.siecNoResult, { nodes })}</p>` : null}
+      ${document ? html`<p class="note" data-handoff-contents="">${t(fresh ? texts.export.network : texts.export.networkNoResult, { nodes })}</p>` : null}
     </div>
   `;
 }

@@ -1,4 +1,4 @@
-"""The Euler type II design storm of ATV-DVWK-A 118 (``EulerIIHietogram``).
+"""The Euler type II design storm of ATV-DVWK-A 118 (``EulerIIHyetograph``).
 
 Each reference case is a published storm or an oracle of the Nogat audit of
 2026-11-18 (research ``hyetographs.md`` section 2.3, cases ``euler2-...``). The
@@ -15,7 +15,7 @@ import numpy as np
 import pytest
 
 from hydrolog.exceptions import InvalidParameterError
-from hydrolog.precipitation import EulerIIHietogram
+from hydrolog.precipitation import EulerIIHyetograph
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 
@@ -132,7 +132,7 @@ def test_dwd_storms_of_malitz_2009(printed: list[float]) -> None:
     depths = np.cumsum(sorted(printed, reverse=True))
     curve = {5.0 * (index + 1): float(depth) for index, depth in enumerate(depths)}
 
-    storm = EulerIIHietogram(curve).generate(curve[60.0], 60.0, 5.0)
+    storm = EulerIIHyetograph(curve).generate(curve[60.0], 60.0, 5.0)
 
     np.testing.assert_allclose(storm.intensities_mm, printed, atol=MALITZ_TOLERANCE_MM)
     assert int(np.argmax(storm.intensities_mm)) == 3
@@ -142,9 +142,9 @@ def test_dwd_storms_of_malitz_2009(printed: list[float]) -> None:
 def test_itwh_storms_of_goellheim(duration_min: int) -> None:
     """itwh's printouts from KOSTRA depths interpolated linearly in ln D."""
     printed = GOELLHEIM_STORMS_MM[duration_min]
-    hietogram = EulerIIHietogram(GOELLHEIM_KOSTRA_MM)
+    hyetograph = EulerIIHyetograph(GOELLHEIM_KOSTRA_MM)
 
-    storm = hietogram.generate(
+    storm = hyetograph.generate(
         GOELLHEIM_KOSTRA_MM[duration_min], float(duration_min), 5.0
     )
 
@@ -158,9 +158,9 @@ def test_itwh_storms_of_goellheim(duration_min: int) -> None:
 def test_itwh_storm_of_aurich_peaks_in_interval_33(period: str) -> None:
     """9 h: the peak interval starts at 0.3 * 540 = 162 min rounded down, 160 min."""
     peak_mm, total_mm = AURICH[period]
-    hietogram = EulerIIHietogram({5: peak_mm, 540: total_mm})
+    hyetograph = EulerIIHyetograph({5: peak_mm, 540: total_mm})
 
-    storm = hietogram.generate(total_mm, 540.0, 5.0)
+    storm = hyetograph.generate(total_mm, 540.0, 5.0)
 
     peak = int(np.argmax(storm.intensities_mm))
     assert (storm.times_min[peak] - 5.0, storm.times_min[peak]) == (160.0, 165.0)
@@ -182,9 +182,9 @@ def test_wroclaw_storms_of_kazmierczak_and_kotowski_2012(
 ) -> None:
     """The peak intensity of the Wrocław formula, C = 3 years."""
     curve = {float(t): wroclaw_depth_mm(t) for t in range(5, duration_min + 1, 5)}
-    hietogram = EulerIIHietogram(curve)
+    hyetograph = EulerIIHyetograph(curve)
 
-    storm = hietogram.generate(curve[float(duration_min)], float(duration_min), 5.0)
+    storm = hyetograph.generate(curve[float(duration_min)], float(duration_min), 5.0)
 
     peak = int(np.argmax(storm.intensities_mm))
     assert storm.intensity_mm_per_h[peak] == pytest.approx(
@@ -195,7 +195,7 @@ def test_wroclaw_storms_of_kazmierczak_and_kotowski_2012(
 
 def test_pmaxtp_storm_of_wroclaw_in_atmosphere_2025() -> None:
     """60 min, C = 5 years: the peak between the 15th and the 20th minute."""
-    storm = EulerIIHietogram(ATMOSPHERE_PMAXTP_MM).generate(24.2, 60.0, 5.0)
+    storm = EulerIIHyetograph(ATMOSPHERE_PMAXTP_MM).generate(24.2, 60.0, 5.0)
 
     peak = int(np.argmax(storm.intensities_mm))
     assert (storm.times_min[peak] - 5.0, storm.times_min[peak]) == (15.0, 20.0)
@@ -212,7 +212,7 @@ def test_pmaxtp_storms_hold_the_depths_of_the_atlas(
     """The 5, 15 and 30 min around the peak hold PMAXTP's h(5), h(15), h(30)."""
     curve = pmaxtp_curve(site, probability, 60.0)
 
-    storm = EulerIIHietogram(curve).generate(curve[60.0], 60.0, 5.0)
+    storm = EulerIIHyetograph(curve).generate(curve[60.0], 60.0, 5.0)
 
     blocks = storm.intensities_mm
     assert int(np.argmax(blocks)) == 3
@@ -229,7 +229,7 @@ def test_peak_share_of_a_power_law_curve(duration_min: float, share: float) -> N
     """h = D^0.3 (an IDF i ~ D^-0.7): the peak holds h(5) / h(D), 4 decimals."""
     curve = {float(t): t**0.3 for t in range(5, int(duration_min) + 1, 5)}
 
-    storm = EulerIIHietogram(curve).generate(curve[duration_min], duration_min, 5.0)
+    storm = EulerIIHyetograph(curve).generate(curve[duration_min], duration_min, 5.0)
 
     assert storm.intensities_mm.max() / storm.total_mm == pytest.approx(
         share, abs=0.00005
@@ -255,26 +255,26 @@ def test_every_window_around_the_peak_holds_the_depth_of_its_duration(
     there): sorted increments would put 15.14 mm into the 30 min around the peak, not
     h(30) = 15.01 mm.
     """
-    hietogram = EulerIIHietogram(pmaxtp_curve(site, probability, 4320.0))
+    hyetograph = EulerIIHyetograph(pmaxtp_curve(site, probability, 4320.0))
 
-    storm = hietogram.generate(
-        hietogram.depth_mm(duration_min), duration_min, timestep_min
+    storm = hyetograph.generate(
+        hyetograph.depth_mm(duration_min), duration_min, timestep_min
     )
 
-    peak = EulerIIHietogram.peak_block(storm.n_steps)
+    peak = EulerIIHyetograph.peak_block(storm.n_steps)
     for size in range(1, storm.n_steps + 1):
         assert window_mm(storm.intensities_mm, peak, size) == pytest.approx(
-            hietogram.depth_mm(size * timestep_min), rel=1e-12
+            hyetograph.depth_mm(size * timestep_min), rel=1e-12
         )
 
 
 def test_the_storm_holds_the_depth_of_its_duration() -> None:
     """The total is h(D) of the curve, interpolated or not."""
-    hietogram = EulerIIHietogram(GOELLHEIM_KOSTRA_MM)
+    hyetograph = EulerIIHyetograph(GOELLHEIM_KOSTRA_MM)
 
     for duration in (5.0, 25.0, 50.0, 75.0, 90.0):
-        total = hietogram.depth_mm(duration)
-        storm = hietogram.generate(total, duration, 5.0)
+        total = hyetograph.depth_mm(duration)
+        storm = hyetograph.generate(total, duration, 5.0)
 
         assert storm.total_mm == total
         assert storm.intensities_mm.sum() == pytest.approx(total, rel=1e-12)
@@ -286,7 +286,7 @@ def test_the_peak_interval_starts_at_three_tenths_of_the_duration(n_steps: int) 
     curve = {5.0 * j: (5.0 * j) ** 0.3 for j in range(1, n_steps + 1)}
     duration = 5.0 * n_steps
 
-    storm = EulerIIHietogram(curve).generate(curve[duration], duration, 5.0)
+    storm = EulerIIHyetograph(curve).generate(curve[duration], duration, 5.0)
 
     start = storm.times_min[int(np.argmax(storm.intensities_mm))] - 5.0
     assert start == 5.0 * math.floor(round(0.3 * duration / 5.0, 9))
@@ -296,7 +296,7 @@ def test_the_peak_rule_rounds_down_to_the_step_not_to_five_minutes() -> None:
     """Steps of 10 min: 0.3 * 60 = 18 min rounds down to 10 min, the second block."""
     curve = {10.0 * j: (10.0 * j) ** 0.3 for j in range(1, 7)}
 
-    storm = EulerIIHietogram(curve).generate(curve[60.0], 60.0, 10.0)
+    storm = EulerIIHyetograph(curve).generate(curve[60.0], 60.0, 10.0)
 
     assert int(np.argmax(storm.intensities_mm)) == 1
 
@@ -307,17 +307,17 @@ def test_increments_keep_the_order_of_their_durations() -> None:
     Δh = 10, 2, 4, 1 mm: Δh_1 in the peak block 2, Δh_2 before it, Δh_3 and Δh_4 after
     it, as the itwh printout of Aurich places its increments (see ``AURICH``).
     """
-    hietogram = EulerIIHietogram({5: 10.0, 10: 12.0, 15: 16.0, 20: 17.0})
+    hyetograph = EulerIIHyetograph({5: 10.0, 10: 12.0, 15: 16.0, 20: 17.0})
 
-    storm = hietogram.generate(17.0, 20.0, 5.0)
+    storm = hyetograph.generate(17.0, 20.0, 5.0)
 
     np.testing.assert_allclose(storm.intensities_mm, [2.0, 10.0, 4.0, 1.0])
 
 
 def test_keys_of_a_json_object_are_durations() -> None:
     """``{"5": ...}`` is the curve ``{5: ...}`` (a network document holds it so)."""
-    from_text = EulerIIHietogram({str(k): v for k, v in GOELLHEIM_KOSTRA_MM.items()})
-    from_numbers = EulerIIHietogram(GOELLHEIM_KOSTRA_MM)
+    from_text = EulerIIHyetograph({str(k): v for k, v in GOELLHEIM_KOSTRA_MM.items()})
+    from_numbers = EulerIIHyetograph(GOELLHEIM_KOSTRA_MM)
 
     np.testing.assert_array_equal(
         from_text.generate(27.9, 60.0).intensities_mm,
@@ -328,7 +328,7 @@ def test_keys_of_a_json_object_are_durations() -> None:
 
 def test_whole_steps_are_counted_without_the_float_trap() -> None:
     """0.3 / 0.1 is 2.9999999999999996: the storm still has three blocks."""
-    storm = EulerIIHietogram({0.1: 1.0, 0.3: 2.0}).generate(2.0, 0.3, 0.1)
+    storm = EulerIIHyetograph({0.1: 1.0, 0.3: 2.0}).generate(2.0, 0.3, 0.1)
 
     assert storm.n_steps == 3
 
@@ -339,7 +339,7 @@ def test_whole_steps_are_counted_without_the_float_trap() -> None:
 def test_a_decreasing_curve_is_refused_naming_its_durations() -> None:
     """A depth-duration curve never decreases."""
     with pytest.raises(InvalidParameterError) as caught:
-        EulerIIHietogram({5: 10.0, 10: 14.0, 15: 13.5, 30: 18.0})
+        EulerIIHyetograph({5: 10.0, 10: 14.0, 15: 13.5, 30: 18.0})
 
     assert details(caught) == {
         "option": "depth_duration_mm",
@@ -356,10 +356,10 @@ def test_a_curve_must_reach_from_the_step_to_the_duration(
     duration_min: float, timestep_min: float, uncovered: float
 ) -> None:
     """Nothing is extrapolated: the curve of 5 to 60 min serves neither 90 nor 2.5."""
-    hietogram = EulerIIHietogram(pmaxtp_curve("warszawa", "1", 60.0))
+    hyetograph = EulerIIHyetograph(pmaxtp_curve("warszawa", "1", 60.0))
 
     with pytest.raises(InvalidParameterError) as caught:
-        hietogram.generate(39.16, duration_min, timestep_min)
+        hyetograph.generate(39.16, duration_min, timestep_min)
 
     assert details(caught)["reason"] == "not_covered"
     assert details(caught)["option"] == "depth_duration_mm"
@@ -369,7 +369,7 @@ def test_a_curve_must_reach_from_the_step_to_the_duration(
 def test_the_depth_outside_the_curve_is_refused() -> None:
     """``depth_mm`` does not extrapolate either."""
     with pytest.raises(InvalidParameterError) as caught:
-        EulerIIHietogram({5: 9.5, 60: 27.9}).depth_mm(90.0)
+        EulerIIHyetograph({5: 9.5, 60: 27.9}).depth_mm(90.0)
 
     assert details(caught)["reason"] == "not_covered"
 
@@ -377,7 +377,7 @@ def test_the_depth_outside_the_curve_is_refused() -> None:
 def test_a_duration_that_is_not_a_whole_number_of_steps_is_refused() -> None:
     """50 min in steps of 15 min would leave 5 min of the storm out."""
     with pytest.raises(InvalidParameterError) as caught:
-        EulerIIHietogram(GOELLHEIM_KOSTRA_MM).generate(26.4, 50.0, 15.0)
+        EulerIIHyetograph(GOELLHEIM_KOSTRA_MM).generate(26.4, 50.0, 15.0)
 
     assert details(caught) == {
         "option": "duration_min",
@@ -389,7 +389,7 @@ def test_a_duration_that_is_not_a_whole_number_of_steps_is_refused() -> None:
 def test_the_step_may_not_exceed_the_duration() -> None:
     """A step longer than the storm is refused with the bound."""
     with pytest.raises(InvalidParameterError) as caught:
-        EulerIIHietogram(GOELLHEIM_KOSTRA_MM).generate(9.5, 5.0, 10.0)
+        EulerIIHyetograph(GOELLHEIM_KOSTRA_MM).generate(9.5, 5.0, 10.0)
 
     assert details(caught) == {
         "option": "timestep_min",
@@ -406,7 +406,7 @@ def test_the_step_may_not_exceed_the_duration() -> None:
 def test_depths_must_be_finite_and_not_negative(depth: float, reason: str) -> None:
     """NaN, infinity and a negative depth are not a curve."""
     with pytest.raises(InvalidParameterError) as caught:
-        EulerIIHietogram({5: depth, 10: 14.0})
+        EulerIIHyetograph({5: depth, 10: 14.0})
 
     assert details(caught)["reason"] == reason
     assert details(caught)["duration_min"] == 5.0
@@ -416,7 +416,7 @@ def test_depths_must_be_finite_and_not_negative(depth: float, reason: str) -> No
 def test_durations_must_be_numbers_of_minutes_above_zero(key: object) -> None:
     """A key that is not a duration is refused."""
     with pytest.raises(InvalidParameterError) as caught:
-        EulerIIHietogram({key: 1.0, 10: 14.0})  # type: ignore[arg-type]
+        EulerIIHyetograph({key: 1.0, 10: 14.0})  # type: ignore[arg-type]
 
     assert details(caught)["reason"] == "invalid_duration"
 
@@ -424,7 +424,7 @@ def test_durations_must_be_numbers_of_minutes_above_zero(key: object) -> None:
 def test_a_duration_given_twice_is_refused() -> None:
     """``5`` and ``"5"`` are one duration."""
     with pytest.raises(InvalidParameterError) as caught:
-        EulerIIHietogram({5: 9.5, "5": 9.5})  # type: ignore[arg-type]
+        EulerIIHyetograph({5: 9.5, "5": 9.5})  # type: ignore[arg-type]
 
     assert details(caught)["reason"] == "duplicate_duration"
 
@@ -433,17 +433,17 @@ def test_a_duration_given_twice_is_refused() -> None:
 def test_a_curve_is_a_mapping_with_points(curve: object, reason: str) -> None:
     """An empty mapping or a list of pairs is not a curve."""
     with pytest.raises(InvalidParameterError) as caught:
-        EulerIIHietogram(curve)  # type: ignore[arg-type]
+        EulerIIHyetograph(curve)  # type: ignore[arg-type]
 
     assert details(caught)["reason"] == reason
 
 
 def test_a_total_other_than_the_depth_of_the_duration_is_refused() -> None:
     """The total of the storm is h(D): 0.006 mm off is another storm."""
-    hietogram = EulerIIHietogram(GOELLHEIM_KOSTRA_MM)
+    hyetograph = EulerIIHyetograph(GOELLHEIM_KOSTRA_MM)
 
     with pytest.raises(InvalidParameterError) as caught:
-        hietogram.generate(27.906, 60.0, 5.0)
+        hyetograph.generate(27.906, 60.0, 5.0)
 
     assert details(caught) == {
         "option": "total_mm",
@@ -455,10 +455,10 @@ def test_a_total_other_than_the_depth_of_the_duration_is_refused() -> None:
 
 def test_a_total_within_the_rounding_gives_the_depth_of_the_curve() -> None:
     """A total rounded to 0.01 mm is accepted; the storm holds h(D) itself."""
-    hietogram = EulerIIHietogram(GOELLHEIM_KOSTRA_MM)
-    depth = hietogram.depth_mm(50.0)
+    hyetograph = EulerIIHyetograph(GOELLHEIM_KOSTRA_MM)
+    depth = hyetograph.depth_mm(50.0)
 
-    storm = hietogram.generate(round(depth, 2), 50.0, 5.0)
+    storm = hyetograph.generate(round(depth, 2), 50.0, 5.0)
 
     assert storm.total_mm == depth
 
@@ -467,6 +467,6 @@ def test_a_total_within_the_rounding_gives_the_depth_of_the_curve() -> None:
 def test_the_total_must_be_a_finite_number_above_zero(total: float) -> None:
     """A NaN total does not slip through the comparison with h(D)."""
     with pytest.raises(InvalidParameterError) as caught:
-        EulerIIHietogram(GOELLHEIM_KOSTRA_MM).generate(total, 60.0, 5.0)
+        EulerIIHyetograph(GOELLHEIM_KOSTRA_MM).generate(total, 60.0, 5.0)
 
     assert details(caught)["option"] == "total_mm"

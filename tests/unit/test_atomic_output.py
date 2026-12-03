@@ -215,7 +215,7 @@ class TestConcurrentWriters:
                 "area_km2": 45.0,
                 "cn": 72,
                 "tc_min": 90.0,
-                "hietogram_type": "beta",
+                "hyetograph_type": "beta",
                 "total_mm": 50.0,
                 "duration_min": 60.0,
             }
