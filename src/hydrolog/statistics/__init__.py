@@ -83,6 +83,7 @@ from hydrolog.statistics.high_flows import (
     FrequencyAnalysisResult,
 )
 from hydrolog.statistics.homogeneity import (
+    HomogeneityPart,
     HomogeneityResult,
     PettittResult,
     TwoSampleTestResult,
@@ -361,6 +362,7 @@ __all__ = [
     "sen_slope",
     # Homogeneity
     "homogeneity_tests",
+    "HomogeneityPart",
     "HomogeneityResult",
     "TwoSampleTestResult",
     "PettittResult",

@@ -3509,6 +3509,12 @@ title = "Podział szeregu na dwie części w testach jednorodności"
 definition = "pierwsza część to pierwsze n // 2 wartości albo wartości z lat przed `split_year`; druga część to pozostałe"
 convention = "`split_year` oraz `change_point_year` testu Pettitta wskazują rok pierwszej wartości drugiej części (ADR-0022)"
 
+[rules.homogeneity_parts]
+en_sha256 = "2ffda4997433ac0d28bf3ce2ee80e040be6a5dadb69d8af672f1af5edddb7b54"
+title = "Części szeregu w testach jednorodności"
+definition = "każda część podziału, `before` i `after`, ma lata swojej pierwszej i ostatniej wartości, liczbę wartości n, ich średnią arytmetyczną i medianę"
+convention = "mediana parzystej liczby wartości to średnia dwóch środkowych (mediana numpy); bez lat pola lat mają wartość null"
+
 [rules.homogeneity_decision]
 en_sha256 = "e359772d2089693ba4cef317eb36f843bedafda2ad0ed30f325629113f241d17"
 title = "Decyzja o jednorodności szeregu"

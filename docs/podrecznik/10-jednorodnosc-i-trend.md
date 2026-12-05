@@ -430,6 +430,27 @@ obejrzeniem danych (Helsel i in. 2020, rozdz. 12.6.1). Bez takiego roku Hydrolog
 
 <!-- /spec:homogeneity_split -->
 
+Wynik opisuje też obie części: `before` (sprzed roku podziału) i `after` (od niego) podają lata pierwszej i ostatniej
+wartości, liczbę wartości, średnią i medianę każdej z nich, by było widać, czym części się różnią.
+
+<!-- spec:homogeneity_parts -->
+
+<a id="spec-homogeneity_parts"></a>
+
+> **Części szeregu w testach jednorodności** · wzór grupy B `homogeneity_parts` (Tier B, CMP-2.2)
+>
+> **Definicja:** każda część podziału, `before` i `after`, ma lata swojej pierwszej i ostatniej wartości, liczbę wartości n, ich średnią arytmetyczną i medianę (źr. 1)
+>
+> **Konwencja:** mediana parzystej liczby wartości to średnia dwóch środkowych (mediana numpy); bez lat pola lat mają wartość null
+>
+> **Źródła** (opisy w brzmieniu specyfikacji)
+>
+> 1. Hydrolog, ADR-0079 (2026-12-05): the parts of the homogeneity tests and the short months of a winter, decision 1 <docs/decisions/0079-the-parts-of-the-homogeneity-tests-and-the-short-months-of-a-winter.md>
+>
+> Funkcja `hydrolog.statistics.homogeneity.homogeneity_tests`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
+
+<!-- /spec:homogeneity_parts -->
+
 **Nie wybieraj roku podziału z tych samych danych.** Analityk, który widzi „skok” w szeregu i dzieli szereg w tym
 miejscu, zawsze dostanie zaniżone $p$, bo wybrał podział najbardziej różnicujący części (Helsel i in. 2020,
 rozdz. 12.6.3). Do szukania punktu zmiany służy test Pettitta, którego $p$ uwzględnia to przeszukiwanie (przykład 3

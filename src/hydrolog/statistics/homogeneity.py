@@ -35,6 +35,8 @@ Examples
 >>> result = homogeneity_tests(maxima, np.arange(2001, 2011))
 >>> result.split_year, result.pettitt.change_point_year
 (2006, 2006)
+>>> result.before.n, result.before.mean, result.before.median, result.after.median
+(5, 50.4, 50.0, 84.0)
 >>> result.mann_whitney.homogeneous, result.pettitt.homogeneous
 (False, True)
 >>> pettitt(maxima).k, pettitt(maxima).change_point_index
@@ -88,6 +90,7 @@ __all__ = [
     "PETTITT",
     "SPECS",
     "TIER_B",
+    "HomogeneityPart",
     "HomogeneityResult",
     "KolmogorovSmirnov",
     "Pettitt",
@@ -776,6 +779,22 @@ TIER_B: Final[tuple[TierBSpec, ...]] = (
         ),
     ),
     TierBSpec(
+        name="homogeneity_parts",
+        function="hydrolog.statistics.homogeneity.homogeneity_tests",
+        definition="each part of the split, before and after, has the years of its "
+        "first and last value, its number of values n, their arithmetic mean and "
+        "their median",
+        convention="the median of an even number of values is the mean of the two "
+        "middle ones (numpy's median); the years are null without years",
+        source=Source(
+            citation="Hydrolog, ADR-0079 (2026-12-05): the parts of the homogeneity "
+            "tests and the short months of a winter",
+            locator="decision 1",
+            url="docs/decisions/"
+            "0079-the-parts-of-the-homogeneity-tests-and-the-short-months-of-a-winter.md",
+        ),
+    ),
+    TierBSpec(
         name="homogeneity_decision",
         function="hydrolog.statistics.homogeneity.homogeneity_tests",
         definition="a test is homogeneous when its p-value is at least alpha; "
@@ -846,6 +865,29 @@ class PettittResult(JsonResultMixin):
 
 
 @dataclass
+class HomogeneityPart(JsonResultMixin):
+    """One of the two parts of a split series (Tier B ``homogeneity_parts``).
+
+    Attributes
+    ----------
+    first_year, last_year : int or None
+        Years of the first and the last value of the part; ``None`` without years.
+    n : int
+        Number of values of the part.
+    mean : float
+        Arithmetic mean of its values, in the unit of the series.
+    median : float
+        Median of its values (of an even number, the mean of the two middle ones).
+    """
+
+    first_year: int | None
+    last_year: int | None
+    n: int
+    mean: float
+    median: float
+
+
+@dataclass
 class HomogeneityResult(JsonResultMixin):
     """Result of the homogeneity tests of a series.
 
@@ -858,6 +900,10 @@ class HomogeneityResult(JsonResultMixin):
         value of the second part.
     split_year : int or None
         Year of the first value of the second part; ``None`` without years.
+    before : HomogeneityPart
+        The first part, the values before ``split_year`` (``split_index`` values).
+    after : HomogeneityPart
+        The second part, the values from ``split_year`` on.
     mann_whitney : TwoSampleTestResult
         Mann-Whitney U test of the two parts; the statistic is U of the first
         part (about ``n1·n2/2`` under homogeneity, 0 when every value of the
@@ -874,6 +920,8 @@ class HomogeneityResult(JsonResultMixin):
     n_years: int
     split_index: int
     split_year: int | None
+    before: HomogeneityPart
+    after: HomogeneityPart
     mann_whitney: TwoSampleTestResult
     kolmogorov_smirnov: TwoSampleTestResult
     pettitt: PettittResult
@@ -914,7 +962,8 @@ def homogeneity_tests(
     Returns
     -------
     HomogeneityResult
-        The split and the statistic, p-value and decision of each test.
+        The split, the years, count, mean and median of its two parts, and the
+        statistic, p-value and decision of each test.
 
     Raises
     ------
@@ -977,6 +1026,8 @@ def homogeneity_tests(
         n_years=n,
         split_index=split,
         split_year=None if labels is None else int(labels[split]),
+        before=_part(first, None if labels is None else labels[:split]),
+        after=_part(second, None if labels is None else labels[split:]),
         mann_whitney=_decided(
             float(mann_whitney.statistic), float(mann_whitney.pvalue), alpha
         ),
@@ -991,6 +1042,19 @@ def homogeneity_tests(
             ),
         ),
         significance_level=alpha,
+    )
+
+
+def _part(
+    values: NDArray[np.floating], years: NDArray[np.integer] | None
+) -> HomogeneityPart:
+    """Return the years, count, mean and median of one part (``homogeneity_parts``)."""
+    return HomogeneityPart(
+        first_year=None if years is None else int(years[0]),
+        last_year=None if years is None else int(years[-1]),
+        n=int(values.size),
+        mean=float(np.mean(values)),
+        median=float(np.median(values)),
     )
 
 

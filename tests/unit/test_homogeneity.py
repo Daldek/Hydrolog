@@ -199,6 +199,51 @@ class TestSplit:
         assert caught.value.details == {"option": "years", "reason": "required"}
 
 
+class TestParts:
+    """``before`` and ``after``: the two samples the two-sample tests compare."""
+
+    def test_years_count_mean_and_median_of_each_part_by_hand(self):
+        series = np.array([3.0, 1.0, 4.0, 1.5, 5.0, 9.0, 2.0])
+        years = np.array([2001, 2002, 2003, 2005, 2006, 2007, 2008])
+
+        result = homogeneity_tests(series, years, split_year=2004)
+
+        # 3, 1, 4 before 2004; 1.5, 5, 9, 2 from it on (2004 is not a year of the
+        # series): the median of the even part is (2 + 5) / 2.
+        assert result.before.to_dict() == {
+            "first_year": 2001,
+            "last_year": 2003,
+            "n": 3,
+            "mean": pytest.approx(8.0 / 3.0),
+            "median": 3.0,
+        }
+        assert result.after.to_dict() == {
+            "first_year": 2005,
+            "last_year": 2008,
+            "n": 4,
+            "mean": 4.375,
+            "median": 3.5,
+        }
+
+    def test_the_halves_of_a_series_without_years_have_no_years(self):
+        result = homogeneity_tests(np.array([3.0, 1.0, 4.0, 1.5, 5.0]))
+
+        assert result.to_dict()["before"] == {
+            "first_year": None,
+            "last_year": None,
+            "n": 2,
+            "mean": 2.0,
+            "median": 2.0,
+        }
+        assert result.to_dict()["after"] == {
+            "first_year": None,
+            "last_year": None,
+            "n": 3,
+            "mean": 3.5,
+            "median": 4.0,
+        }
+
+
 class TestErrors:
     def test_fewer_than_three_values_are_a_calculation_error(self):
         with pytest.raises(CalculationError) as caught:
