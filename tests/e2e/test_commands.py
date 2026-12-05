@@ -684,6 +684,30 @@ def test_a_station_file_read_in_the_browser_gives_the_regime_of_the_cli(
     expect(page.locator(BADGE)).to_have_attribute("data-state", "ok")
 
 
+def test_the_tiles_of_stats_homogeneity_are_the_series_not_its_parts(tab: Tab) -> None:
+    page = open_section(tab, "stats homogeneity")
+    option(page, "values").locator("textarea").fill(
+        "52; 48; 55; 50; 47; 81; 86; 79; 90; 84"
+    )
+    response = run(page)
+    assert response.ok
+    assert response.json()["result"]["before"]["n"] == 5
+    expect(page.locator(BADGE)).to_have_attribute("data-state", "ok")
+    # The generic choice without the parts (before, after): their n is not the
+    # series' count, so the fourth tile stays Mann-Whitney's U, as before 0.12.0
+    tiles = page.locator(f"{RIGHT} .summary .kpi")
+    expect(tiles).to_have_count(4)
+    assert tiles.evaluate_all("items => items.map((item) => item.dataset.key)") == [
+        "n_years",
+        "split_index",
+        "significance_level",
+        "mann_whitney.statistic",
+    ]
+    # The parts are still in the table of the result
+    for part in ("before", "after"):
+        expect(page.locator(f'{RIGHT} table[data-object="{part}"]')).to_be_visible()
+
+
 # --- exports -------------------------------------------------------------------
 
 

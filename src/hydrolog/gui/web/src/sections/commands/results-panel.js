@@ -7,7 +7,7 @@ import { Attribution, linesOf } from "../../attribution.js";
 import { html } from "../../html.js";
 import { commands as texts } from "../../labels/commands.js";
 import { results as resultTexts } from "../../labels/results.js";
-import { Notices, ResultJson, ResultRecords, ResultSeries, ResultSummary } from "../../forms/result-view.js";
+import { Notices, ResultJson, ResultRecords, ResultSeries, ResultSummary, headline } from "../../forms/result-view.js";
 import { CommandLine, ExportButtons } from "../../ui/export-panel.js";
 import { exportSpec, shownGroup } from "./export.js";
 
@@ -57,15 +57,31 @@ const CHARTED = {
 };
 
 /**
- * The tiles of a run's result: its command's, by its `index` when it has one.
+ * Objects of a command's result that never give a generic tile: the two parts of `stats
+ * homogeneity` (`before`, `after`) describe the split, and their `n` would read as the
+ * series' count.
+ */
+const UNTILED = {
+  "stats homogeneity": ["before", "after"],
+};
+
+/**
+ * The tiles of a run's result: its command's, by its `index` when it has one; else the
+ * generic choice, without the objects of UNTILED.
  *
  * @param {string} command the command
  * @param {object} envelope the run's envelope
+ * @param {object} analysis the run's analyzeResult
  * @returns {string[]|null} the fields of the tiles, null for the generic choice
  */
-function tilesOf(command, envelope) {
+function tilesOf(command, envelope, analysis) {
   const index = envelope.result && envelope.result.index;
-  return (typeof index === "string" && TILES[`${command} ${index}`]) || TILES[command] || null;
+  const keys = (typeof index === "string" && TILES[`${command} ${index}`]) || TILES[command];
+  if (keys) return keys;
+  const untiled = UNTILED[command];
+  if (!untiled) return null;
+  const objects = analysis.objects.filter((object) => !untiled.includes(object.key));
+  return headline({ ...analysis, objects }, envelope.inputs).map((tile) => tile.path);
 }
 
 /**
@@ -124,7 +140,7 @@ export function ResultsPanel({ run, chartSvg }) {
   const shown = shownGroup(command, analysis);
   const first = shown ? charted(command, shown) : null;
   return html`
-    <${ResultSummary} analysis=${analysis} inputs=${envelope.inputs} keys=${tilesOf(command, envelope)} />
+    <${ResultSummary} analysis=${analysis} inputs=${envelope.inputs} keys=${tilesOf(command, envelope, analysis)} />
     ${first ? html`<${ResultSeries} group=${first} table=${false} svgRef=${chartSvg} size="small" bare=${true} />` : null}
     <${CommandLine} command=${command} options=${options} />
     <h3 class="group-title">${resultTexts.notices}</h3>
