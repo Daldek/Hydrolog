@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`stats homogeneity` describes its two parts** (Nogat plan `2026-12-05-obserwator-feedback`, step H1; [ADR-0079](decisions/0079-the-parts-of-the-homogeneity-tests-and-the-short-months-of-a-winter.md)): the result `hydrolog-stats-homogeneity/1` gains `before` and `after`, each `{first_year, last_year, n, mean, median}` of the values the two-sample tests compare (before `split_year` and from it on; the years `null` when the series has none), and the library `HomogeneityResult` the fields `before` and `after` of the new class `hydrolog.statistics.HomogeneityPart` (Tier B `homogeneity_parts` in `docs/FORMULAS.md` and the handbook's chapter 10). Optional fields: the schema stays `/1`, and results of earlier versions lack them.
+- **`meteo snow` names the short months of a winter** (ADR-0079): each row of `years` (`SnowYear`) gains `short_months`, the months from October to May, in the winter's order, without enough days by the completeness rule of WMO-No. 1203 (more than 10 days missing, or 5 or more in a row); `[]` for a complete winter. `hydrolog-meteo-snow/1` stays `/1`.
+- **„Wszystkie polecenia” labels the parts of `stats homogeneity`** in Polish („Część przed rokiem podziału”, „Część od roku podziału”, „Liczba wartości”).
+
 ## [0.11.1] - 2026-12-03
 
 English identifiers in the GUI's addresses and in the public names (Nogat plan `2026-12-02-english-identifiers`, step H1; Nogat ECO-101 and DEV-2.6 of standard 1.7; [ADR-0077](decisions/0077-english-identifiers-in-the-guis-addresses-and-the-public-names.md)), with Nogat's kit 1.4.2, and the fixes of three browser tests' races on macOS already on `develop` (`2451af8` and `bf7d76e`, merged in `2fd721b` and `1f386a3`). Every old address keeps working for good, and every old public name keeps working through 0.11.x with a notice `deprecated` or a `DeprecationWarning`; Hydrolog 0.12.0 removes the old public names. A patch release (REL-2.4) from `hotfix/english-identifiers` off `v0.11.0`, with Obserwator 3.5.1, released with Nogat's release set candidate-20 (`v0.7.1`, approved by the author on 2026-12-03).
