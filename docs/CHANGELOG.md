@@ -5,7 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.12.0] - 2026-12-06
+
+`stats homogeneity`'s two parts and `meteo snow`'s short months of a winter (Nogat plan `2026-12-05-obserwator-feedback`, step H1; [ADR-0079](decisions/0079-the-parts-of-the-homogeneity-tests-and-the-short-months-of-a-winter.md)), additions within version 1 of their documents (Nogat ECO-085: `hydrolog-stats-homogeneity/1` and `hydrolog-meteo-snow/1` keep their ids, REL-1.3), and the deprecated names of the 0.11.x line removed, since Nogat ECO-101's exception for them expires with this minor (see „Removed”). An individual release by Nogat REL-2.1, from `chore/release-0.12.0` off `develop`, not from a release set's candidate: Nogat's next release set collects it. Obserwator 3.5.1 in the extras and Nogat's kit 1.4.2 are those of 0.11.1. Approved by the author's delegation to Fable on 2026-12-06 („Wszystkie pytania rozwiaz wg rekomendacji Fable.”), decisions `fable-pending-2026-12-06.md`.
+
+Upgrade notes:
+
+- **A caller of an old name of the hyetograph** (`precip hietogram`, `hietogram_type`, `BetaHietogram`, …) moves to its new name before it takes this version: „Removed” lists each one with its migration. A network document that names `hietogram_type` is still read.
+- **A reader of `stats homogeneity`'s or `meteo snow`'s result** finds the optional `before`, `after` and `short_months`; results of earlier versions lack them.
 
 ### Added
 
@@ -1715,3 +1722,4 @@ Requires optional dependencies: `pip install hydrolog[visualization]`
 | **0.10.0** | 2026-11-25 | Interval estimates of the flood, precipitation and low-flow quantiles and of the median annual duration curve (`confidence_level`, notice `interval_not_computed`, bands in the GUI), five CAMELS signatures with CAMELS-PL 2.1.0 as reference cases, Obserwator 3.3.0 in the extras (Nogat release set candidate-16) |
 | **0.11.0** | 2026-12-01 | `hydrolog server` (REST from the catalog, jobs `nogat-job/1`, `nogat-server/1`, OpenAPI 3.1) with the web GUI as its client, `view attribution`, the GUI's charts by Nogat's kit chart module with zoom and pan, Nogat's kit 1.4.1, Obserwator 3.5.0 in the extras (Nogat release set candidate-19, `v0.7.0`) |
 | **0.11.1** | 2026-12-03 | English identifiers in the GUI's addresses (old ones kept as aliases) and in the public names (`hietogram` → `hyetograph`, the old names deprecated until 0.12.0, notice `deprecated`), the start page's social preview tags, Nogat's kit 1.4.2, Obserwator 3.5.1 in the extras (Nogat release set candidate-20, `v0.7.1`) |
+| **0.12.0** | 2026-12-06 | The two parts of `stats homogeneity` (`before`, `after`) and the short months of a winter of `meteo snow` (`short_months`), additions within `/1`; the deprecated `hietogram` names of 0.11.x removed (Nogat ECO-101); an individual release (REL-2.1) |
