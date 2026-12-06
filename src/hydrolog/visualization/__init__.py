@@ -16,9 +16,6 @@ Examples
 >>> fig.savefig('output.png')
 """
 
-from typing import TYPE_CHECKING
-
-from hydrolog._deprecation import renamed_attributes
 from hydrolog.exceptions import MissingDependencyError
 
 # Check for required dependencies
@@ -145,10 +142,6 @@ if HAS_MATPLOTLIB:
         "plot_rating_curve",
         "plot_water_level_frequency",
     ]
-
-    if not TYPE_CHECKING:
-        # the old names of Hydrolog 0.11.0, with a warning (ADR-0077)
-        __getattr__ = renamed_attributes(__name__, globals())
 else:
     __all__ = []
 

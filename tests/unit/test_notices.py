@@ -136,7 +136,7 @@ SAMPLES = {
     Deprecated: {
         "name": "hietogram_type",
         "replacement": "hyetograph_type",
-        "removed_in": "0.12.0",
+        "removed_in": None,
     },
 }
 

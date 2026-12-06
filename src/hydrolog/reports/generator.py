@@ -11,7 +11,6 @@ from pathlib import Path
 from typing import Any
 
 import hydrolog
-from hydrolog._deprecation import renamed_fields, renamed_keywords
 from hydrolog._warnings import UhModelMismatch, UnknownHyetographType
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.nogat_formulas import convert
@@ -45,7 +44,6 @@ _TC_ONLY_PARAMS = frozenset(
 )
 
 
-@renamed_fields(hietogram_type="hyetograph_type")
 @dataclass
 class ReportConfig:
     """
@@ -128,7 +126,6 @@ class HydrologyReportGenerator:
         """
         self.config = config or ReportConfig()
 
-    @renamed_keywords(hietogram="hyetograph")
     def generate(
         self,
         result: HydrographGeneratorResult,

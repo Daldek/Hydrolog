@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any, Literal, get_args
+from typing import Any, Literal, get_args
 
 import numpy as np
 from numpy.typing import NDArray
@@ -20,11 +20,6 @@ from hydrolog._attribution import (
     PMAXTP_TERMS_URL,
     Attribution,
     cite,
-)
-from hydrolog._deprecation import (
-    renamed_attributes,
-    renamed_fields,
-    renamed_keywords,
 )
 from hydrolog._pmaxtp import PmaxtpMethod, fetch_depth
 from hydrolog._serialization import JsonResultMixin
@@ -73,7 +68,6 @@ HYETOGRAPH_TYPES: tuple[str, ...] = get_args(HyetographType)
 AREAL_METHODS: tuple[str, ...] = get_args(ArealMethod)
 
 
-@renamed_fields(hietogram_type="hyetograph_type")
 @dataclass
 class PrecipHyetographResult(JsonResultMixin):
     """Design hyetograph.
@@ -315,7 +309,6 @@ def build_hyetograph(
     return result, parameters
 
 
-@renamed_keywords(hietogram_type="hyetograph_type")
 def precip_hyetograph(
     *,
     hyetograph_type: HyetographType,
@@ -695,8 +688,3 @@ def precip_areal(
             power=interpolated.power,
         )
     )
-
-
-if not TYPE_CHECKING:
-    # the old names of Hydrolog 0.11.0, with a warning (ADR-0077)
-    __getattr__ = renamed_attributes(__name__, globals())

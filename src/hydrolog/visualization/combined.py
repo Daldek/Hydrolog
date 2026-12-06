@@ -9,7 +9,6 @@ import numpy as np
 from matplotlib.figure import Figure
 from numpy.typing import NDArray
 
-from hydrolog._deprecation import renamed_keywords
 from hydrolog.precipitation.hyetograph import HyetographResult
 from hydrolog.runoff.convolution import HydrographResult
 from hydrolog.visualization.styles import (
@@ -20,7 +19,6 @@ from hydrolog.visualization.styles import (
 )
 
 
-@renamed_keywords(hietogram="hyetograph")
 def plot_rainfall_runoff(
     hyetograph: HyetographResult,
     hydrograph: HydrographResult,

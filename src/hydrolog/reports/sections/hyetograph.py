@@ -3,12 +3,9 @@
 Generates the section documenting precipitation temporal distribution.
 """
 
-from typing import TYPE_CHECKING
-
 import numpy as np
 from numpy.typing import NDArray
 
-from hydrolog._deprecation import renamed_attributes
 from hydrolog.reports.formatters import TableGenerator
 from hydrolog.reports.templates import (
     HYETOGRAPH_NOTES,
@@ -166,8 +163,3 @@ def generate_hyetograph_section(
             lines.append("\n".join(table_lines))
 
     return "\n".join(lines)
-
-
-if not TYPE_CHECKING:
-    # the old names of Hydrolog 0.11.0, with a warning (ADR-0077)
-    __getattr__ = renamed_attributes(__name__, globals())

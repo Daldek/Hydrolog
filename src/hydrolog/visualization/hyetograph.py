@@ -4,15 +4,12 @@ This module provides functions for plotting precipitation data,
 including intensity bars and cumulative curves.
 """
 
-from typing import TYPE_CHECKING
-
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 from numpy.typing import NDArray
 
-from hydrolog._deprecation import renamed_attributes
 from hydrolog.precipitation.hyetograph import HyetographResult
 from hydrolog.visualization.styles import (
     format_time_axis,
@@ -244,8 +241,3 @@ def plot_hyetograph_comparison(
 
     fig.tight_layout()
     return fig
-
-
-if not TYPE_CHECKING:
-    # the old names of Hydrolog 0.11.0, with a warning (ADR-0077)
-    __getattr__ = renamed_attributes(__name__, globals())

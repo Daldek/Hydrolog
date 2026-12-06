@@ -30,9 +30,6 @@ its names below, in the order of ``hydrolog.catalog.groups.GROUP_MODULES``; the
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
-
-from hydrolog._deprecation import renamed_attributes
 from hydrolog.operations.cn import (
     CnBounds,
     CnEntry,
@@ -263,7 +260,3 @@ __all__ = [
     "commands_list",
     "commands_schema",
 ]
-
-if not TYPE_CHECKING:
-    # the old names of Hydrolog 0.11.0, with a warning (ADR-0077)
-    __getattr__ = renamed_attributes(__name__, globals())

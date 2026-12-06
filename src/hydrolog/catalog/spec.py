@@ -44,15 +44,6 @@ are needed for inline dates and for inline lists of stations or network segments
 confidence levels of an interval estimate): the form given is kept, so a number stays
 a number. Its JSON Schema says the items are distinct (``uniqueItems``); the operation
 enforces that, with the reason of its own domain.
-
-Deprecated names
-----------------
-A command and an option may keep the names they had before a rename
-(:attr:`Command.deprecated_names`, :attr:`Option.deprecated_names`; Nogat ECO-101,
-ADR-0077): a call by an old name runs the command, or takes the option, as the new one,
-and the envelope carries the notice ``deprecated``. The catalog documents, the help, the
-MCP tools and OpenAPI name only the current names, and Hydrolog 0.12.0 removes the old
-ones.
 """
 
 from __future__ import annotations
@@ -151,11 +142,6 @@ _ITEM_EXPECTED: Final[Mapping[str, str]] = {
 
 
 # --- validation helpers ---------------------------------------------------------------
-
-
-def _operation_id(name: str) -> str:
-    """Return the ``operation_id`` of a command name: ``hydrolog_tc_kirpich``."""
-    return f"{TOOL}_" + name.replace(" ", "_").replace("-", "_")
 
 
 def _shown(value: object) -> object:
@@ -501,12 +487,6 @@ class Option:
     meanings, meanings_pl : Mapping of str to str, optional
         One-line meaning of every allowed value of a ``choice`` option (English,
         Polish); the keys are exactly ``choices``.
-    deprecated_names : tuple of str, optional
-        Former names of the option (Nogat ECO-101, ADR-0077): a call that gives one is
-        taken as giving this option, with the notice ``deprecated``; given beside the
-        option it must have the same value (``validation_error``, reason
-        ``conflict``). Never listed: the catalog documents, the help, MCP and OpenAPI
-        name only :attr:`name`. A path option has none.
 
     Raises
     ------
@@ -529,7 +509,6 @@ class Option:
     path_role: PathRole | None = None
     meanings: Mapping[str, str] = field(default_factory=dict)
     meanings_pl: Mapping[str, str] = field(default_factory=dict)
-    deprecated_names: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         """Validate the field values."""
@@ -617,28 +596,11 @@ class Option:
             raise bad("path_role is allowed only for type 'path'")
         if self.unit is not None and (not isinstance(self.unit, str) or not self.unit):
             raise bad("unit must be a non-empty string")
-        old = self.deprecated_names
-        if not isinstance(old, tuple) or not all(
-            isinstance(item, str)
-            and _OPTION_NAME.fullmatch(item)
-            and not keyword.iskeyword(item)
-            for item in old
-        ):
-            raise bad("deprecated_names must be a tuple of snake_case names")
-        if name in old or len(set(old)) != len(old):
-            raise bad("deprecated_names must be unique and other than the name")
-        if old and self.type == "path":
-            raise bad("a path option has no deprecated names")
 
     @property
     def flag(self) -> str:
         """str: command-line flag, ``--kebab-case`` of :attr:`name`."""
         return "--" + self.name.replace("_", "-")
-
-    @property
-    def deprecated_flags(self) -> tuple[str, ...]:
-        """Tuple of str: the command-line flags of :attr:`deprecated_names`."""
-        return tuple("--" + old.replace("_", "-") for old in self.deprecated_names)
 
     @property
     def short_flag(self) -> str | None:
@@ -884,15 +846,6 @@ class Command:
         Excerpt of the result of each example, in the order of ``examples``.
     examples : tuple of Mapping, optional
         Example option sets (valid inputs of the command).
-    deprecated_names : tuple of str, optional
-        Former names of the command in its group (Nogat ECO-101, ADR-0077): each still
-        runs it, with the notice ``deprecated``, on the command line, as an MCP tool
-        (its former ``operation_id``, :attr:`deprecated_operation_ids`) and at its
-        former route (:attr:`deprecated_routes`). ``commands list``, the MCP tool list,
-        OpenAPI and the agent guides name only :attr:`name`.
-    deprecated_result_fields : tuple of (str, str), optional
-        Pairs ``(old, new)``: the result document also carries the field ``old``, right
-        after ``new`` and with its value, for the readers of a former name.
 
     Raises
     ------
@@ -923,8 +876,6 @@ class Command:
     long: bool = False
     rest_key: bool | None = None
     served: bool = True
-    deprecated_names: tuple[str, ...] = ()
-    deprecated_result_fields: tuple[tuple[str, str], ...] = ()
 
     def __post_init__(self) -> None:
         """Validate the field values."""
@@ -937,7 +888,7 @@ class Command:
                 "name must be '<group> <command>' in lowercase "
                 "(letters, digits, hyphens inside the command)"
             )
-        expected_id = _operation_id(self.name)
+        expected_id = f"{TOOL}_" + self.name.replace(" ", "_").replace("-", "_")
         if self.operation_id != expected_id:
             raise bad(
                 f"operation_id must be {expected_id!r}, got {self.operation_id!r}"
@@ -1006,12 +957,6 @@ class Command:
         names = [option.name for option in self.options]
         if len(set(names)) != len(names):
             raise bad("option names must be unique")
-        every = names + [
-            old for option in self.options for old in option.deprecated_names
-        ]
-        if len(set(every)) != len(every):
-            raise bad("the deprecated names of the options must be unique names")
-        self._check_deprecated(bad)
         self._check_one_of(names, bad)
         check = next((o for o in self.options if o.name == "check"), None)
         if check is not None and check.type != "boolean":
@@ -1025,28 +970,6 @@ class Command:
             if unknown:
                 raise bad(f"example #{number} uses unknown options: {unknown}")
         self._check_typical_ranges(names, bad)
-
-    def _check_deprecated(self, bad: Callable[[str], ValueError]) -> None:
-        old = self.deprecated_names
-        if not isinstance(old, tuple) or not all(
-            isinstance(item, str) and _COMMAND_NAME.fullmatch(item) for item in old
-        ):
-            raise bad("deprecated_names must be a tuple of command names")
-        if self.name in old or len(set(old)) != len(old):
-            raise bad("deprecated_names must be unique and other than the name")
-        if any(item.split(" ", 1)[0] != self.group for item in old):
-            raise bad("a deprecated name must be in the group of the command")
-        if any(len(_operation_id(item)) > TOOL_NAME_MAX_CHARS for item in old):
-            raise bad(f"a deprecated operation_id exceeds {TOOL_NAME_MAX_CHARS} chars")
-        fields = self.deprecated_result_fields
-        if not isinstance(fields, tuple) or not all(
-            isinstance(pair, tuple)
-            and len(pair) == 2
-            and all(isinstance(item, str) and item for item in pair)
-            and pair[0] != pair[1]
-            for pair in fields
-        ):
-            raise bad("deprecated_result_fields must be a tuple of (old, new) names")
 
     def _check_typical_ranges(
         self, names: list[str], bad: Callable[[str], ValueError]
@@ -1133,30 +1056,6 @@ class Command:
             method="GET" if scalar else "POST",
             path=f"{API_BASE}/{self.group}/{self.subcommand}",
             key=bool(self.rest_key),
-        )
-
-    @property
-    def deprecated_operation_ids(self) -> tuple[str, ...]:
-        """Tuple of str: the former MCP tool names, of :attr:`deprecated_names`."""
-        return tuple(_operation_id(old) for old in self.deprecated_names)
-
-    @property
-    def deprecated_routes(self) -> tuple[RestRoute, ...]:
-        """Tuple of RestRoute: the former routes, of :attr:`deprecated_names`.
-
-        Each has the method and key of :attr:`rest`; none for a command the server does
-        not serve.
-        """
-        route = self.rest
-        if route is None:
-            return ()
-        return tuple(
-            RestRoute(
-                method=route.method,
-                path=f"{API_BASE}/{old.replace(' ', '/')}",
-                key=route.key,
-            )
-            for old in self.deprecated_names
         )
 
     @property

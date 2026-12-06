@@ -16,7 +16,6 @@ from typing import Any
 
 from hydrolog._atomic import atomic_output
 from hydrolog._attribution import Attribution, current
-from hydrolog._deprecation import renamed_keywords
 from hydrolog._serialization import JsonResultMixin
 from hydrolog._warnings import UnknownHyetographType
 from hydrolog.catalog.envelope import Notice, OperationOutput, capture_warnings
@@ -231,7 +230,6 @@ def _write(content: str, output: Path) -> None:
 # --- operation ------------------------------------------------------------------------
 
 
-@renamed_keywords(hietogram_type="hyetograph_type")
 def report_generate(
     *,
     output: str | os.PathLike[str] | None = None,

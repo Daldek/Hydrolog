@@ -69,8 +69,6 @@ HYETOGRAPH_OPTIONS: tuple[Option, ...] = (
         choices=_HYETOGRAPH_TYPES,
         meanings=_TYPE_MEANINGS,
         meanings_pl=_TYPE_MEANINGS_PL,
-        # Hydrolog 0.11.0's name of the option (Nogat ECO-101); 0.12.0 removes it
-        deprecated_names=("hietogram_type",),
     ),
     Option(
         name="total_mm",
@@ -318,11 +316,6 @@ COMMANDS: tuple[Command, ...] = (
         options=(*HYETOGRAPH_OPTIONS, ATTRIBUTION),
         result_schema="hydrolog-precip-hyetograph/1",
         cardinality="bounded",
-        # Hydrolog 0.11.0's name of the command (Nogat ECO-101); the result keeps
-        # hietogram_type beside hyetograph_type for its readers (Retman, Hydraulik).
-        # Hydrolog 0.12.0 removes both.
-        deprecated_names=("precip hietogram",),
-        deprecated_result_fields=(("hietogram_type", "hyetograph_type"),),
         rules=(
             "Pass duration_min as a whole multiple of timestep_min.",
             (
