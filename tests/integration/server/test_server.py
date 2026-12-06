@@ -144,39 +144,6 @@ def test_the_openapi_document_is_openapi_3_1_and_agrees_with_the_catalog(client)
         assert method == command.rest.method.lower()
 
 
-def test_the_old_route_of_precip_hyetograph_answers_with_the_notice_unlisted(client):
-    """Hydrolog 0.11.1 renamed ``precip hietogram`` (ADR-0077): its old route and option
-    answer through the 0.11.x line, and OpenAPI names only the new route."""
-    command = next(c for c in data_commands() if c.name == "precip hyetograph")
-    storm = {"total_mm": 30.0, "duration_min": 60.0, "timestep_min": 10.0}
-    new = _call(client, command, {"hyetograph_type": "beta", **storm})
-
-    (route,) = command.deprecated_routes
-    old = client.request(
-        route.method,
-        route.path,
-        **(
-            {"params": {"hietogram_type": "beta", **storm}}
-            if route.method == "GET"
-            else {"json": {"hietogram_type": "beta", **storm}}
-        ),
-    )
-
-    assert route.path == "/api/v1/precip/hietogram"
-    assert (old.status_code, new.status_code) == (200, 200)
-    assert old.json()["result"] == new.json()["result"]
-    assert [(n["code"], n["details"]["name"]) for n in old.json()["notices"]] == [
-        ("deprecated", "precip hietogram"),
-        ("deprecated", "hietogram_type"),
-    ]
-    paths = client.get("/api/v1/openapi.json").json()["paths"]
-    assert "/precip/hyetograph" in paths
-    assert not [path for path in paths if "hietogram" in path]
-    (operation,) = paths["/precip/hyetograph"].values()
-    assert "hietogram" not in json.dumps(operation.get("parameters", []))
-    assert "hietogram_type" not in json.dumps(operation.get("requestBody", {}))
-
-
 def test_the_server_document_is_nogat_server_1(client):
     document = client.get("/api/v1/server").json()
     validator("server-1").validate(document)

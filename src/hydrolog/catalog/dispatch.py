@@ -32,18 +32,10 @@ reason                 meaning (extra ``details`` keys)
 ``choice``             value not among the choices (``allowed``, ``value``)
 ``empty``              empty string, path or list
 ``invalid_path``       path that cannot be used (NUL character, unresolvable)
-``conflict``           a deprecated name of an option given beside the option, with
-                       another value (``replacement``: the option)
 =====================  ============================================================
 
 A command that does not exist is a :class:`~hydrolog.exceptions.NotFoundError`; a path
 outside ``allowed_dirs`` is a :class:`~hydrolog.exceptions.ForbiddenPathError`.
-
-A former name of a command or of an option (``Command.deprecated_names``,
-``Option.deprecated_names``; Nogat ECO-101, ADR-0077) is taken as the current one:
-:func:`get_command` finds the command by it, :func:`validate_command` takes the option
-under its current name, and :func:`run_command` adds the notice ``deprecated`` to the
-envelope for each former name of the call.
 
 While an operation runs, :func:`call_allowed_dirs` gives the ``allowed_dirs`` of its
 call, so that ``commands batch`` applies the same path policy to the calls it runs.
@@ -51,7 +43,6 @@ call, so that ``commands batch`` applies the same path policy to the calls it ru
 
 from __future__ import annotations
 
-import dataclasses
 import difflib
 import importlib
 import itertools
@@ -69,9 +60,8 @@ from hydrolog.catalog.document import (
     command_list,
     paginate,
 )
-from hydrolog.catalog.envelope import CommandResult, Notice
+from hydrolog.catalog.envelope import CommandResult
 from hydrolog.catalog.groups import collect_commands
-from hydrolog.catalog.notices import deprecated_notice
 from hydrolog.catalog.spec import Command
 from hydrolog.exceptions import (
     ForbiddenPathError,
@@ -106,9 +96,8 @@ def get_command(name_or_operation_id: str) -> Command:
     Parameters
     ----------
     name_or_operation_id : str
-        ``"tc kirpich"`` or ``"hydrolog_tc_kirpich"``, or a former name or
-        ``operation_id`` of the command (``Command.deprecated_names``); surrounding and
-        repeated whitespace is ignored.
+        ``"tc kirpich"`` or ``"tc_kirpich"``; surrounding and repeated whitespace is
+        ignored.
 
     Returns
     -------
@@ -122,24 +111,6 @@ def get_command(name_or_operation_id: str) -> Command:
     InvalidParameterError
         If the argument is not a string.
     """
-    return resolve_command(name_or_operation_id)[0]
-
-
-def resolve_command(name_or_operation_id: str) -> tuple[Command, Notice | None]:
-    """Find a command as :func:`get_command` does; tell a former name by a notice.
-
-    Returns
-    -------
-    tuple of (Command, Notice or None)
-        The declaration, and the notice ``deprecated`` when the argument is a former
-        name of the command or a former ``operation_id``, which it names beside the
-        current one of the same kind.
-
-    Raises
-    ------
-    NotFoundError, InvalidParameterError
-        As :func:`get_command`.
-    """
     if not isinstance(name_or_operation_id, str):
         raise InvalidParameterError(
             f"Command name must be a string, got {type(name_or_operation_id).__name__}",
@@ -149,11 +120,7 @@ def resolve_command(name_or_operation_id: str) -> tuple[Command, Notice | None]:
     commands = data_commands()
     for command in commands:
         if key in (command.name, command.operation_id):
-            return command, None
-        if key in command.deprecated_names:
-            return command, deprecated_notice(key, command.name)
-        if key in command.deprecated_operation_ids:
-            return command, deprecated_notice(key, command.operation_id)
+            return command
     candidates = {
         label: command.name
         for command in commands
@@ -226,9 +193,7 @@ def validate_command(
     Values must be JSON-native (numbers, strings, booleans, lists, objects); text
     such as ``"12.5"`` is not converted to a number -- the CLI does that before
     calling. ``None`` counts as "not given". Defaults are applied for the options
-    that are not given; paths are kept as given (``run_command`` resolves them). A
-    value given under a former name of an option (``Option.deprecated_names``) is
-    taken under its current name.
+    that are not given; paths are kept as given (``run_command`` resolves them).
 
     Parameters
     ----------
@@ -240,8 +205,7 @@ def validate_command(
     Returns
     -------
     dict
-        Normalized options in catalog order, including defaults, under their current
-        names.
+        Normalized options in catalog order, including defaults.
 
     Raises
     ------
@@ -250,49 +214,9 @@ def validate_command(
     InvalidParameterError
         If ``options`` is not a mapping, an option is unknown, required but
         missing, of the wrong type or outside its bounds/choices, or the ``one_of``
-        groups are not satisfied, or a former name of an option is given beside it
-        with another value (``conflict``); see the module docstring for ``details``.
+        groups are not satisfied; see the module docstring for ``details``.
     """
-    return _validated(_resolve(name), options)[0]
-
-
-def _renamed_options(
-    command: Command, given_options: Mapping[str, object]
-) -> tuple[dict[str, object], list[Notice]]:
-    """Return the options under their current names, with a notice per former name."""
-    renamed = dict(given_options)
-    notices: list[Notice] = []
-    for option in command.options:
-        for old in option.deprecated_names:
-            if old not in renamed:
-                continue
-            value = renamed.pop(old)
-            if value is None:
-                continue
-            current = renamed.get(option.name)
-            if current is not None and option.normalize(current) != option.normalize(
-                value
-            ):
-                raise InvalidParameterError(
-                    f"Options {old!r} and {option.name!r} of command "
-                    f"{command.name!r} give different values; {old!r} is the "
-                    f"deprecated name of {option.name!r}",
-                    details={
-                        "option": old,
-                        "reason": "conflict",
-                        "replacement": option.name,
-                    },
-                    hint=f"Give only {option.name!r}.",
-                )
-            renamed[option.name] = value
-            notices.append(deprecated_notice(old, option.name))
-    return renamed, notices
-
-
-def _validated(
-    command: Command, options: Mapping[str, object] | None
-) -> tuple[dict[str, Any], list[Notice]]:
-    """Return the normalized options and the notices of the former names they use."""
+    command = _resolve(name)
     given_options: Mapping[str, object] = {} if options is None else options
     if not isinstance(given_options, Mapping):
         raise InvalidParameterError(
@@ -300,7 +224,6 @@ def _validated(
             f"got {type(given_options).__name__}",
             details={"option": "options", "reason": "type", "expected": "object"},
         )
-    given_options, notices = _renamed_options(command, given_options)
     known = [option.name for option in command.options]
     for key in given_options:
         if key not in known:
@@ -342,7 +265,7 @@ def _validated(
             result[option.name] = normalized[option.name]
         elif option.default is not None:
             result[option.name] = option.normalize(option.default)
-    return result, notices
+    return result
 
 
 # --- catalog documents ----------------------------------------------------------------
@@ -519,7 +442,7 @@ def check_command(
             hint="Run it directly; only commands that write files have a plan.",
         )
     return run_command(
-        name, {**(options or {}), "check": True}, allowed_dirs=allowed_dirs
+        command, {**(options or {}), "check": True}, allowed_dirs=allowed_dirs
     )
 
 
@@ -543,9 +466,7 @@ def run_command(
     value in a :class:`~hydrolog.catalog.envelope.CommandResult` (see
     :mod:`hydrolog.catalog.envelope` for the return protocol: notices, written
     files with SHA-256, the lines ``attribution`` and ``terms_notice`` and the
-    ``formula_versions``). A former name of the command or of an option gives the
-    notice ``deprecated``, first among the notices, and the result document carries
-    the command's ``deprecated_result_fields``.
+    ``formula_versions``).
 
     Parameters
     ----------
@@ -577,13 +498,8 @@ def run_command(
         Any error of the operation itself is propagated unchanged; an operation
         that cannot be imported is an ``internal_error``.
     """
-    if isinstance(name, Command):
-        command, renamed = name, None
-    else:
-        command, renamed = resolve_command(name)
-    normalized, deprecations = _validated(command, options)
-    if renamed is not None:
-        deprecations.insert(0, renamed)
+    command = _resolve(name)
+    normalized = validate_command(command, options)
     resolved = _apply_path_policy(command, normalized, allowed_dirs)
     function = _load_function(command.function)
     if isinstance(allowed_dirs, str | os.PathLike):
@@ -598,20 +514,13 @@ def run_command(
             output = function(**resolved)
     finally:
         _ALLOWED_DIRS.reset(token)
-    result = CommandResult.from_output(
+    return CommandResult.from_output(
         command.name,
         resolved,
         output,
         command.result_schema,
         cited.value,
         formula_versions=formulas,
-    )
-    if not deprecations and not command.deprecated_result_fields:
-        return result
-    return dataclasses.replace(
-        result,
-        notices=(*deprecations, *result.notices),
-        deprecated_fields=command.deprecated_result_fields,
     )
 
 

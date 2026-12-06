@@ -24,11 +24,6 @@
     "hyetograph_type": {
       "type": "string"
     },
-    "hietogram_type": {
-      "type": "string",
-      "deprecated": true,
-      "description": "Deprecated name of `hyetograph_type`, with its value; Hydrolog 0.12.0 removes it."
-    },
     "total_mm": {
       "type": "number"
     },

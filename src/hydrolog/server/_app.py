@@ -449,16 +449,10 @@ class _Server:
     # --- the routes of the catalog ----------------------------------------------
 
     def command_endpoint(
-        self, served: Served, former: str | None = None
+        self, served: Served
     ) -> Callable[[Request], Awaitable[Response]]:
-        """Return the endpoint of the route of a served command.
-
-        ``former`` is a former name of the command whose route this is: the run is
-        the command's, under that name, so its envelope carries the notice
-        ``deprecated`` (ADR-0077).
-        """
+        """Return the endpoint of the route of a served command."""
         command = served.command
-        called = former or command.name
         location: Location = "query" if served.rest.method == "GET" else "body"
         cacheable = (
             served.rest.method == "GET"
@@ -489,7 +483,7 @@ class _Server:
             if command.network:
                 return await self.cached(request, command, options, normalized)
             outcome = await _waited(
-                request, self.state.runner.submit(self.job(called, options))
+                request, self.state.runner.submit(self.job(command.name, options))
             )
             if outcome is None:  # the client went away; nobody reads this
                 return Response(status_code=400)
@@ -829,21 +823,6 @@ def build_app(
                 methods=[served.rest.method],
             )
             for served in served_commands()
-        ),
-        # the former routes of renamed commands answer as the new ones, with the
-        # notice deprecated; OpenAPI does not list them (ADR-0077)
-        *(
-            Route(
-                former.path,
-                server.command_endpoint(served, former=name),
-                methods=[former.method],
-            )
-            for served in served_commands()
-            for name, former in zip(
-                served.command.deprecated_names,
-                served.command.deprecated_routes,
-                strict=True,
-            )
         ),
         *(
             Route(

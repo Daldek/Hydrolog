@@ -17,7 +17,6 @@ import numpy as np
 from numpy.typing import NDArray
 
 from hydrolog._attribution import cite
-from hydrolog._deprecation import renamed_fields, renamed_keywords
 from hydrolog._serialization import JsonResultMixin
 from hydrolog.catalog.envelope import Notice, OperationOutput, capture_warnings
 from hydrolog.catalog.inputs import load_watershed
@@ -89,7 +88,6 @@ def _model_options(model: str, clark_r_tc_ratio: float | None) -> dict[str, str]
     return _MODEL_OPTIONS.get(model, {})
 
 
-@renamed_fields(hietogram="hyetograph", hietogram_type="hyetograph_type")
 @dataclass
 class HydrographRun:
     """Everything a hydrograph computation was made of and produced.
@@ -163,7 +161,6 @@ class HydrographRun:
     lutz: LutzCalculationResult | None = None
 
 
-@renamed_fields(hietogram_type="hyetograph_type")
 @dataclass
 class HydrographGenerateResult(JsonResultMixin):
     """Summary and series of a design hydrograph.
@@ -387,7 +384,6 @@ def _public_uh_parameters(
     return {"tc_min": tc_min}
 
 
-@renamed_keywords(hietogram_type="hyetograph_type")
 def compute_hydrograph(
     *,
     watershed: dict[str, Any] | None = None,
@@ -657,7 +653,6 @@ def compute_hydrograph(
     )
 
 
-@renamed_keywords(hietogram_type="hyetograph_type")
 def hydrograph_generate(
     *,
     watershed: dict[str, Any] | None = None,

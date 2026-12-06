@@ -396,20 +396,6 @@ def _file_records(
     return tuple(records.values())
 
 
-def _beside(document: dict[str, Any], old: str, new: str) -> dict[str, Any]:
-    """Return ``document`` with ``old`` right after ``new``, with its value."""
-    if new not in document:
-        return document
-    written: dict[str, Any] = {}
-    for key, value in document.items():
-        if key == old:
-            continue
-        written[key] = value
-        if key == new:
-            written[old] = value
-    return written
-
-
 @dataclass(frozen=True)
 class CommandResult:
     """Envelope of a successful command run (``hydrolog-result/1``).
@@ -446,10 +432,6 @@ class CommandResult:
         The ``formula_version`` of each Tier A formula with a spec that gave the
         result, by the name of its spec (``formula_versions`` of the envelope, absent
         when none ran; Nogat CMP-2.8, :mod:`hydrolog._formula_versions`).
-    deprecated_fields : tuple of (str, str), optional
-        Pairs ``(old, new)`` of the command (``Command.deprecated_result_fields``):
-        :meth:`to_dict` writes the field ``old`` of the result right after ``new``,
-        with its value, for the readers of a former name (ADR-0077).
     """
 
     command: str
@@ -464,7 +446,6 @@ class CommandResult:
     attribution: tuple[str, ...] = ()
     terms_notice: tuple[str, ...] = ()
     formula_versions: Mapping[str, int] = field(default_factory=dict)
-    deprecated_fields: tuple[tuple[str, str], ...] = ()
 
     @property
     def status(self) -> Literal["ok", "partial", "failed"]:
@@ -584,8 +565,6 @@ class CommandResult:
                 f"got {type(document).__name__}"
             )
         domain = {"schema": self.result_schema, **document}
-        for old, new in self.deprecated_fields:
-            domain = _beside(domain, old, new)
         if self.files:
             domain["files"] = [record.to_dict() for record in self.files]
         envelope: dict[str, Any] = {

@@ -42,9 +42,9 @@ Examples
 from __future__ import annotations
 
 import math
+import warnings
 from collections.abc import Mapping
 from typing import (
-    TYPE_CHECKING,
     Any,
     ClassVar,
     Final,
@@ -56,7 +56,7 @@ from typing import (
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
-from hydrolog._deprecation import renamed_attributes, renamed_keywords, warn
+from hydrolog._warnings import Deprecated
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.precipitation.hyetograph import (
     BetaHyetograph,
@@ -245,7 +245,10 @@ def _renamed_type(subject: str, document: Mapping[str, Any]) -> Mapping[str, Any
             field=_FORMER_TYPE,
             replacement="hyetograph_type",
         )
-    warn(_FORMER_TYPE, "hyetograph_type", removed_in=None)
+    warnings.warn(
+        Deprecated(name=_FORMER_TYPE, replacement="hyetograph_type", removed_in=None),
+        stacklevel=2,
+    )
     renamed["hyetograph_type"] = value
     return renamed
 
@@ -346,7 +349,6 @@ class DesignStorm:
 
     kind: ClassVar[str] = "design"
 
-    @renamed_keywords(hietogram="hyetograph")
     def __init__(
         self, total_mm: float, duration_min: float, hyetograph: Hyetograph
     ) -> None:
@@ -373,16 +375,10 @@ class DesignStorm:
 
     @property
     def shape(self) -> Hyetograph:
-        """Hyetograph: the shape of the storm (``hietogram`` before Hydrolog 0.11.1).
+        """Hyetograph: the shape of the storm.
 
         Not ``hyetograph``: that is the method that cuts the storm at a time step.
         """
-        return self._hyetograph
-
-    @property
-    def hietogram(self) -> Hyetograph:
-        """Deprecated name of :attr:`shape`; Hydrolog 0.12.0 removes it."""
-        warn("DesignStorm.hietogram", "DesignStorm.shape", stacklevel=2)
         return self._hyetograph
 
     @property
@@ -734,8 +730,3 @@ class RainfallSeries:
             f"RainfallSeries({len(self._depths_mm)} steps of "
             f"{self._timestep_min:g} min, total_mm={self._depths_mm.sum():g})"
         )
-
-
-if not TYPE_CHECKING:
-    # the old names of Hydrolog 0.11.0, with a warning (ADR-0077)
-    __getattr__ = renamed_attributes(__name__, globals())

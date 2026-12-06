@@ -33,6 +33,9 @@ SCHEMA: dict[str, Any] = json.loads(COPY.read_text(encoding="utf-8"))
 EXAMPLES: list[dict[str, Any]] = SCHEMA["examples"]
 # The options of `hydrograph generate` a subcatchment's `runoff` and `rainfall` hold.
 NOT_OPTIONS = {"model", "kind"}
+# A network written before Hydrolog 0.11.1 names the shape `hietogram_type`, which the
+# GUI reads as the option `hyetograph_type` (`web/src/handoff/mapping.js`, ADR-0077).
+FORMER_OPTIONS = {"hietogram_type": "hyetograph_type"}
 
 
 def _errors(schema: dict[str, Any], document: Any) -> list[str]:
@@ -109,7 +112,11 @@ def test_one_subcatchment_computes_as_hydrograph_generate() -> None:
     options: dict[str, Any] = {"watershed": node["watershed"]}
     for part in (node["runoff"], node.get("rainfall", payload.get("rainfall", {}))):
         options.update(
-            {key: value for key, value in part.items() if key not in NOT_OPTIONS}
+            {
+                FORMER_OPTIONS.get(key, key): value
+                for key, value in part.items()
+                if key not in NOT_OPTIONS
+            }
         )
     if "timestep_min" in payload:
         options["timestep_min"] = payload["timestep_min"]

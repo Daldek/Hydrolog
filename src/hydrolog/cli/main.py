@@ -246,16 +246,11 @@ def _unknown_group(word: str, commands: Sequence[Command]) -> NotFoundError:
     )
 
 
-def _find_command(
-    group: str, word: str, members: Sequence[Command]
-) -> tuple[Command, str | None]:
-    """Return the command of the group named ``word``, and its former name if used."""
-    name = f"{group} {word}"
+def _find_command(group: str, word: str, members: Sequence[Command]) -> Command:
     for command in members:
         if command.subcommand == word:
-            return command, None
-        if name in command.deprecated_names:
-            return command, name
+            return command
+    name = f"{group} {word}"
     close = difflib.get_close_matches(
         name, [command.name for command in members], n=3, cutoff=0.6
     )
@@ -284,10 +279,7 @@ def _group_schema(group: str) -> dict[str, Any]:
 
 
 def _run_command(
-    command: Command,
-    invocation: Invocation,
-    reporting: _Reporting,
-    former: str | None = None,
+    command: Command, invocation: Invocation, reporting: _Reporting
 ) -> int:
     flags = invocation.flags
     lang = reporting.lang
@@ -300,8 +292,7 @@ def _run_command(
     _start_logging(reporting, flags.verbose or line.verbose, flags.quiet or line.quiet)
     options = dict(line.options)
     LOG.debug("Running %s; options: %s", command.name, ", ".join(options) or "none")
-    # a former name runs as the command, with the notice deprecated (ADR-0077)
-    data = run_command(former or command, options).to_dict()
+    data = run_command(command, options).to_dict()
     LOG.debug("Finished %s", command.name)
     _harden_stdout()
     if reporting.json:
@@ -412,9 +403,9 @@ def _execute(
         if flags.schema:
             return _print_schema(_group_schema(group))
         return _print_help(build_group_parser(group, groups[group], lang))
-    command, former = _find_command(group, words[1], groups[group])
+    command = _find_command(group, words[1], groups[group])
     reporting.command = command.name
-    return _run_command(command, invocation, reporting, former)
+    return _run_command(command, invocation, reporting)
 
 
 # --- failures -------------------------------------------------------------------------

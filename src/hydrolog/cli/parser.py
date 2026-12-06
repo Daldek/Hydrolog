@@ -345,11 +345,6 @@ def _option_dest(option: Option) -> str:
     return f"option:{option.name}"
 
 
-def _deprecated_dest(name: str) -> str:
-    """Namespace attribute of a former name of an option (hidden from the help)."""
-    return f"deprecated:{name}"
-
-
 def _metavar(option: Option) -> str:
     if option.type == "choice":
         return "{" + ",".join(option.choices) + "}"
@@ -452,8 +447,7 @@ def build_command_parser(command: Command, lang: Lang = "pl") -> CatalogParser:
     ----------
     command : Command
         The command; each option becomes a flag (``--length-km``), a ``boolean``
-        option the pair ``--flag``/``--no-flag``. A former name of an option
-        (``Option.deprecated_names``) is a flag too, left out of the help.
+        option the pair ``--flag``/``--no-flag``.
     lang : {"pl", "en"}, optional
         Language of the help.
 
@@ -515,26 +509,6 @@ def build_command_parser(command: Command, lang: Lang = "pl") -> CatalogParser:
                 default=argparse.SUPPRESS,
                 help=_option_help(option, lang),
             )
-        for old, flag in zip(
-            option.deprecated_names, option.deprecated_flags, strict=True
-        ):
-            if flag in taken:
-                raise ValueError(
-                    f"The former name {old!r} of option {option.name!r} of command "
-                    f"{command.name!r} collides with the flag {flag}"
-                )
-            taken.add(flag)
-            target.add_argument(
-                flag,
-                dest=_deprecated_dest(old),
-                **(
-                    {"action": _BooleanAction}
-                    if option.type == "boolean"
-                    else {"metavar": _metavar(option)}
-                ),
-                default=argparse.SUPPRESS,
-                help=argparse.SUPPRESS,
-            )
     general = parser.add_argument_group(text("general_options", lang))
     _add_general_arguments(general, lang)
     return parser
@@ -590,10 +564,7 @@ def join_negative_values(arguments: Sequence[str], command: Command) -> list[str
         The words with each such pair joined by ``=``.
     """
     value_flags = {"--lang"} | {
-        flag
-        for option in command.options
-        if option.type != "boolean"
-        for flag in (option.flag, *option.deprecated_flags)
+        option.flag for option in command.options if option.type != "boolean"
     }
     joined: list[str] = []
     index = 0
@@ -659,9 +630,7 @@ def parse_command_line(
     Returns
     -------
     CommandLine
-        Option values converted to JSON-native types, and the general flags; a
-        former name of an option keeps its name (the catalog takes it as the
-        option's, with the notice ``deprecated``).
+        Option values converted to JSON-native types, and the general flags.
 
     Raises
     ------
@@ -685,10 +654,6 @@ def parse_command_line(
         key = _option_dest(option)
         if key in given:
             options[option.name] = parse_option_value(option, given[key])
-        for old in option.deprecated_names:
-            key = _deprecated_dest(old)
-            if key in given:
-                options[old] = parse_option_value(option, given[key])
     return CommandLine(
         options=options,
         json=bool(given.get(DEST_JSON, False)),
