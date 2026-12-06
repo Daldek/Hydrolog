@@ -974,7 +974,7 @@ hydrolog stats homogeneity --input-file tests/fixtures/annual_maxima.csv --value
 ```
 
 ```json output
-{"result": {"schema": "hydrolog-stats-homogeneity/1", "n_years": 35, "split_index": 11, "split_year": 2000, "mann_whitney": {"homogeneous": true}, "pettitt": {"change_point_year": 2020, "homogeneous": true}}}
+{"result": {"schema": "hydrolog-stats-homogeneity/1", "n_years": 35, "split_index": 11, "split_year": 2000, "before": {"last_year": 1999, "n": 11}, "after": {"first_year": 2000, "n": 24}, "mann_whitney": {"homogeneous": true}, "pettitt": {"change_point_year": 2020, "homogeneous": true}}}
 ```
 
 ```bash
@@ -1122,7 +1122,9 @@ year whole in the year it ends (as ETCCDI's software and ECA&D) and lists every 
 every spell), which keeps the result of a long record small. `meteo temperature --index days`
 gives both FD (`frost_days`, Tmin < 0 °C) and IMGW-PIB's „dni przymrozkowe”
 (`freeze_thaw_days`, Tmin < 0 °C < Tmax), and `meteo hydrothermal` takes its season from the
-days of April-September above 10 °C.
+days of April-September above 10 °C. A winter of `meteo snow` counts only when every month from
+October to May has enough days; its `short_months` lists those that have not (more than 10 days
+missing, or 5 or more in a row), in the winter's order, and is `[]` for a complete winter.
 The export's attribution columns (`attribution`, `terms_notice`, and `attribution_source`,
 `attribution_processed` in a file of Obserwator 3.0.x or older) are not data: Hydrolog carries
 their lines into the envelope's `attribution` and `terms_notice` (ADR-0028); show them when you
@@ -1419,6 +1421,7 @@ print([(key, fit.aic) for key, fit in every_fit.items()])  # "gev/l_moments", ..
 years = np.loadtxt("tests/fixtures/annual_maxima.csv", delimiter=",", skiprows=1, usecols=0)
 tested = homogeneity_tests(maxima, years.astype(int), split_year=2000)  # parts before / from 2000
 print(tested.mann_whitney.p_value, tested.pettitt.change_point_year, tested.pettitt.homogeneous)
+print(tested.before.n, tested.before.median, tested.after.n, tested.after.median)  # each part
 
 pairs = np.loadtxt("tests/fixtures/rating_curve_pairs.csv", delimiter=",", skiprows=1)
 fit = RatingCurve(pairs[:, 0], pairs[:, 1]).fit(h0_initial=40.0)

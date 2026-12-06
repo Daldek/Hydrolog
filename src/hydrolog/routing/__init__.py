@@ -56,9 +56,6 @@ Examples
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
-
-from hydrolog._deprecation import renamed_attributes
 from hydrolog.routing.cascade import CascadeReach, cascade_weights
 from hydrolog.routing.cunge import MuskingumCungeReach
 from hydrolog.routing.hydrograph import Hydrograph
@@ -153,7 +150,3 @@ __all__ = [
     "structure_schematic",
     "timestep_limit_min",
 ]
-
-if not TYPE_CHECKING:
-    # the old names of Hydrolog 0.11.0, with a warning (ADR-0077)
-    __getattr__ = renamed_attributes(__name__, globals())

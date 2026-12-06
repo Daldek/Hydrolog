@@ -1,8 +1,5 @@
 """Precipitation module for hyetographs and interpolation."""
 
-from typing import TYPE_CHECKING
-
-from hydrolog._deprecation import renamed_attributes
 from hydrolog.precipitation.hyetograph import (
     BetaHyetograph,
     BlockHyetograph,
@@ -68,7 +65,3 @@ __all__ = [
     "idw_precipitation",
     "isohyet_precipitation",
 ]
-
-if not TYPE_CHECKING:
-    # the old names of Hydrolog 0.11.0, with a warning (ADR-0077)
-    __getattr__ = renamed_attributes(__name__, globals())

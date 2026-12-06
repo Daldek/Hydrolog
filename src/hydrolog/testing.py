@@ -66,9 +66,8 @@ import os
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Final
+from typing import Any, Final
 
-from hydrolog._deprecation import renamed_attributes, renamed_keywords
 from hydrolog.operations._network_input import load_network
 from hydrolog.routing import Hydrograph, RoutingNetwork
 from hydrolog.routing.document import SCHEMA as NETWORK_SCHEMA
@@ -361,7 +360,6 @@ def curve_number_runoff(**options: Any) -> dict[str, Any]:
     return document
 
 
-@renamed_keywords(hietogram_type="hyetograph_type")
 def design_storm(
     *,
     hyetograph_type: str = "beta",
@@ -770,7 +768,6 @@ def build_network_fixture(directory: str | os.PathLike[str]) -> NetworkFixture:
 # --- result envelopes ---------------------------------------------------------------
 
 
-@renamed_keywords(hietogram_type="hyetograph_type")
 def hyetograph_envelope(
     *,
     hyetograph_type: str = "beta",
@@ -828,7 +825,6 @@ def _hyetograph_text(**options: Any) -> str:
     return run_command("precip hyetograph", **given).to_json()
 
 
-@renamed_keywords(hietogram_type="hyetograph_type")
 def write_hyetograph_envelope(
     path: str | os.PathLike[str],
     *,
@@ -854,8 +850,3 @@ def write_hyetograph_envelope(
     )
     target.write_text(text + "\n", encoding="utf-8", newline="\n")
     return target
-
-
-if not TYPE_CHECKING:
-    # the old names of Hydrolog 0.11.0, with a warning (ADR-0077)
-    __getattr__ = renamed_attributes(__name__, globals())

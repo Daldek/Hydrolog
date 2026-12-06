@@ -30,6 +30,12 @@
         "integer"
       ]
     },
+    "before": {
+      "type": "object"
+    },
+    "after": {
+      "type": "object"
+    },
     "mann_whitney": {
       "type": "object"
     },

@@ -38,13 +38,12 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from decimal import Decimal, localcontext
 from fractions import Fraction
-from typing import TYPE_CHECKING, ClassVar, Final
+from typing import ClassVar, Final
 
 import numpy as np
 from numpy.typing import NDArray
 from scipy.special import betainc
 
-from hydrolog._deprecation import renamed_attributes
 from hydrolog._formulas import checked_inputs, checked_outputs
 from hydrolog._serialization import JsonResultMixin
 from hydrolog.exceptions import InvalidParameterError
@@ -2325,8 +2324,3 @@ class EulerIIHyetograph(Hyetograph):
             duration_min=storm.duration_min,
             timestep_min=storm.timestep_min,
         )
-
-
-if not TYPE_CHECKING:
-    # the old names of Hydrolog 0.11.0, with a warning (ADR-0077)
-    __getattr__ = renamed_attributes(__name__, globals())

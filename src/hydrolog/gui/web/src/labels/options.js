@@ -252,6 +252,7 @@ export const commandResultFields = {
   "stats baseflow": { k: "Stała recesji k", n_segments: "Odcinki recesji", n_values: "Dni z odpływem podstawowym" },
   "stats duration-curve": { days: "Dni w klasie", values: "Wartości przekroczone" },
   "stats harmonics": { mean: "Średnia cyklu A₀", period: "Średni cykl roczny wielolecia" },
+  "stats homogeneity": { after: "Część od roku podziału", before: "Część przed rokiem podziału", n: "Liczba wartości" },
   "stats low-flow-sequences": { max_duration_days: "Najdłuższa niżówka", n_events: "Liczba niżówek" },
   "stats regime": { code: "Typ reżimu (kod)" },
   "meteo hydrothermal": { n_years: "Lata ze współczynnikiem" },

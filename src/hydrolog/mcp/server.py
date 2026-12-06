@@ -211,9 +211,7 @@ def create_server(
         ``operation_id``, in catalog order. A call answers with the
         ``hydrolog-result/1`` envelope as ``structuredContent`` and as JSON text, or
         with ``isError`` and the ``hydrolog-error/1`` document; a tool the server does
-        not have is a protocol error (``INVALID_PARAMS``). A former name of a tool
-        (``Command.deprecated_operation_ids``) is not listed, and a call by it runs
-        the tool with the notice ``deprecated`` (ADR-0077).
+        not have is a protocol error (``INVALID_PARAMS``).
 
     Raises
     ------
@@ -239,11 +237,6 @@ def create_server(
 
     tools = catalog_tools(selected, allow_writes=allow_writes)
     definitions = [tool.definition for tool in tools.values()]
-    former = {
-        old: tool
-        for tool in tools.values()
-        for old in tool.command.deprecated_operation_ids
-    }
 
     async def list_tools(
         ctx: ServerRequestContext[Any], params: types.PaginatedRequestParams | None
@@ -254,14 +247,9 @@ def create_server(
         ctx: ServerRequestContext[Any], params: types.CallToolRequestParams
     ) -> types.CallToolResult:
         tool = tools.get(params.name)
-        renamed = None
-        if tool is None and params.name in former:
-            tool, renamed = former[params.name], params.name
         if tool is None:
             raise MCPError(types.INVALID_PARAMS, _unknown_tool(params.name, tools))
-        return await call_tool(
-            tool, params.arguments or {}, allowed_dirs=directories, former=renamed
-        )
+        return await call_tool(tool, params.arguments or {}, allowed_dirs=directories)
 
     return Server(
         SERVER_NAME,
