@@ -624,5 +624,6 @@ COMMANDS: tuple[Command, ...] = (
                 "nash_estimation": "lutz",
             },
         ),
+        computation_version=1,
     ),
 )

@@ -371,6 +371,7 @@ COMMANDS: tuple[Command, ...] = (
                 },
             },
         ),
+        computation_version=1,
     ),
     Command(
         name="precip pmaxtp",
@@ -430,6 +431,7 @@ COMMANDS: tuple[Command, ...] = (
                 "probability_percent": 1.0,
             },
         ),
+        computation_version=1,
     ),
     Command(
         name="precip areal",
@@ -752,5 +754,6 @@ COMMANDS: tuple[Command, ...] = (
                 "area_fractions": [0.3, 0.5, 0.2],
             },
         ),
+        computation_version=1,
     ),
 )

@@ -85,6 +85,7 @@ COMMANDS: tuple[Command, ...] = (
             {"texture_class": "loam", "texture_code": 4, "hsg": "B", "hsg_code": 2},
             {"texture_class": "clay", "texture_code": 12, "hsg": "D", "hsg_code": 4},
         ),
+        computation_version=1,
     ),
     Command(
         name="soil hsg",
@@ -199,6 +200,7 @@ COMMANDS: tuple[Command, ...] = (
                 "counts": {"A": 12, "B": 12, "C": 12, "D": 11, "nodata": 1},
             },
         ),
+        computation_version=1,
     ),
     Command(
         name="soil hsg-stats",
@@ -307,5 +309,6 @@ COMMANDS: tuple[Command, ...] = (
                 "valid_area_m2": 1250000.0,
             },
         ),
+        computation_version=1,
     ),
 )

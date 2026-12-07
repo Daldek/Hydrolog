@@ -101,5 +101,6 @@ COMMANDS: tuple[Command, ...] = (
         errors=("validation_error", "conflict", "missing_dependency"),
         agent_tool=False,
         example_results=({"targets": [], "url": "http://127.0.0.1:8070/"},),
+        computation_version=1,
     ),
 )

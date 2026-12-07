@@ -77,5 +77,6 @@ COMMANDS: tuple[Command, ...] = (
                 },
             },
         ),
+        computation_version=1,
     ),
 )

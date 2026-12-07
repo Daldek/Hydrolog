@@ -54,17 +54,23 @@ How to add a command
                           exclusive_minimum=0, unit="km"),
                ),
                examples=({"length_km": 8.2, "slope_m_per_m": 0.023},),
+               computation_version=1,
            ),
        )
 
    Declarations are checked when the module is imported (unique names, choices only
    for ``choice``, ``operation_id`` = snake_case of ``name``, function path
-   format...).
+   format...). ``computation_version`` starts at 1 and is raised whenever the
+   command's result or error for the same input and options can change (Nogat
+   CMP-2.9).
 3. **Registration.** Add the module to ``GROUP_MODULES`` in
    ``src/hydrolog/catalog/groups/__init__.py`` (its position is the group order in the
    CLI help and the agent guide; the framework's group ``commands`` stays last).
 4. **Tests.** Every command needs at least one ``examples`` entry; the catalog tests
    run each example and check that every option is a parameter of the operation.
+   Record its reference corpus (``tests/reference/``, Nogat CMP-2.9) with
+   ``uv run python -m tests.contract.test_reference_corpus "<group> <verb>"`` (it
+   records with the recorded PMAXTP answer and a fixed report date).
 """
 
 from hydrolog.catalog.notices import NOTICES, notice

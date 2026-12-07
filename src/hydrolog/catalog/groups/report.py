@@ -183,5 +183,6 @@ COMMANDS: tuple[Command, ...] = (
                 "cn_used": 75.0,
             },
         ),
+        computation_version=1,
     ),
 )

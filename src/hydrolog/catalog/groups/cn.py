@@ -243,6 +243,7 @@ COMMANDS: tuple[Command, ...] = (
             },
             {"cn": 98, "hsg": "C", "land_cover": "paved", "condition_applied": None},
         ),
+        computation_version=1,
     ),
     Command(
         name="cn list",
@@ -276,6 +277,7 @@ COMMANDS: tuple[Command, ...] = (
         ),
         errors=("validation_error",),
         example_results=({"hsg": ["A", "B", "C", "D"]},),
+        computation_version=1,
     ),
     Command(
         name="cn range",
@@ -320,6 +322,7 @@ COMMANDS: tuple[Command, ...] = (
                 },
             },
         ),
+        computation_version=1,
     ),
     Command(
         name="cn weighted",
@@ -439,5 +442,6 @@ COMMANDS: tuple[Command, ...] = (
                 "shares": [0.273731, 0.554084, 0.172185],
             },
         ),
+        computation_version=1,
     ),
 )

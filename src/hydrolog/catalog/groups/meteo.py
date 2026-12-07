@@ -474,6 +474,7 @@ COMMANDS: tuple[Command, ...] = (
                 "reference_last_year": 2021,
             },
         ),
+        computation_version=1,
     ),
     Command(
         name="meteo spells",
@@ -573,6 +574,7 @@ COMMANDS: tuple[Command, ...] = (
             {"input_file": _METEO_DAILY, "kind": "wet", "threshold_mm": 0.1},
             {"input_file": _METEO_DAILY, "min_duration_days": 10},
         ),
+        computation_version=1,
     ),
     Command(
         name="meteo spi",
@@ -664,6 +666,7 @@ COMMANDS: tuple[Command, ...] = (
                 "reference_last_year": 2021,
             },
         ),
+        computation_version=1,
     ),
     Command(
         name="meteo temperature",
@@ -827,6 +830,7 @@ COMMANDS: tuple[Command, ...] = (
                 "reference_last_year": 2021,
             },
         ),
+        computation_version=1,
     ),
     Command(
         name="meteo snow",
@@ -918,6 +922,7 @@ COMMANDS: tuple[Command, ...] = (
         ),
         one_of=(("dates", "snow_cover_cm"), ("input_file",)),
         examples=({"input_file": _METEO_DAILY},),
+        computation_version=1,
     ),
     Command(
         name="meteo hydrothermal",
@@ -967,5 +972,6 @@ COMMANDS: tuple[Command, ...] = (
         ),
         one_of=(("dates", "precipitation_mm", "tmean_c"), ("input_file",)),
         examples=({"input_file": _METEO_DAILY},),
+        computation_version=1,
     ),
 )

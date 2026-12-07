@@ -176,5 +176,6 @@ COMMANDS: tuple[Command, ...] = (
             {"cn": 80, "precipitation_mm": 75.0, "amc": "III"},
             {"cn": 72, "values": [2.5, 5.0, 12.5, 15.0, 8.0, 4.0, 3.0]},
         ),
+        computation_version=1,
     ),
 )
