@@ -464,7 +464,7 @@ print(f"tc = {tc:.1f} min")
 **So that** I show and word everything from the catalog and compute nothing myself (ADR-0015)
 
 **Acceptance criteria:**
-- [x] `format_command` and `parse_command` (in `hydrolog` and `hydrolog.catalog`): every catalog example survives `format_command(parse_command(call))` and runs
+- [x] `format_command` and `parse_command` (in `hydrolog`; Szkarpawa's since 0.13.0, ADR-0080): every catalog example survives `format_command(parse_command(call))` and runs
 - [x] Every notice code in the registry `NOTICES` with its level, English template and `details` keys; no notice of any catalog example is `user_warning`
 - [x] `route schematic` returns `hydrolog-network-schematic/1` without values, equal to `RoutingNetwork.schematic()`
 - [x] `hydrograph generate` returns `uh_times_min` and `uh_discharge_m3s_per_mm`; the UH ordinates convolved with Pe give Q
@@ -642,7 +642,7 @@ print(f"tc = {tc:.1f} min")
 - [x] `catalog`, `operations` - a catalog of 62 commands in 17 groups and the operations layer
 - [x] `cli` - CLI generated from the catalog (breaking change: the former syntax was removed)
 - [x] `mcp` - MCP server (`hydrolog mcp`, extra `[mcp]`)
-- [x] `agent_guide` - `AGENTS.md` and `llms.txt` generated from the catalog
+- [x] `agent_guide` - `AGENTS.md` and `llms.txt` generated from the catalog (since 0.13.0 by Szkarpawa from the guide of `hydrolog.tool.TOOL`, ADR-0080)
 - [x] `soil` - HSG from texture rasters (extra `[raster]`), removal of the Kartograf dependency
 - [x] Result serialization (`JsonResultMixin`), `ERROR_CODES` error registry
 - [x] Calculation fixes: Fisher-Tippett for minima, Clark UH for D that is not a multiple of the step, calculation report, StreamNetwork, RatingCurve (details: CHANGELOG)

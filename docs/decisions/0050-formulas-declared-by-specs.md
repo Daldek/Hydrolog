@@ -3,6 +3,8 @@
 - Status: accepted
 - Date: 2026-11-18
 - Amended by [ADR-0070](0070-the-notice-outside-applicability.md) (2026-11-21): point 3, the notice's code is `outside_applicability`
+- Amended by [ADR-0080](0080-hydrolog-on-szkarpawa.md) (2026-12-07): `nogat_formulas.py`, the card schema and the
+  recording of `formula_versions` are Szkarpawa's; `hydrolog.nogat_formulas` re-exports the module
 - Builds on: Nogat's computation standard (standard 1.1, `standards/COMPUTATIONS.md`, CMP §1–§9, ECO-078) and its
   plan `docs/plans/2026-11-18-computation-standard.md` (step 5: Hydrolog, the SCS-CN and time of concentration
   families first)

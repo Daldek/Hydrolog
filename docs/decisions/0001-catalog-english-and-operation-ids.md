@@ -3,6 +3,8 @@
 - Status: accepted
 - Date: 2026-10-24
 - Amended by [ADR-0015](0015-catalog-additions-for-the-gui.md) (2026-11-02): the derivation of `check` and `families`
+- Amended by [ADR-0080](0080-hydrolog-on-szkarpawa.md) (2026-12-07): the `Command` and `Option` model is
+  Szkarpawa's; every command declares `computation_version`
 
 ## Context
 

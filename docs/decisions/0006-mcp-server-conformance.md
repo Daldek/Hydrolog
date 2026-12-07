@@ -3,6 +3,8 @@
 - Status: accepted
 - Date: 2026-10-24
 - Amended by [ADR-0015](0015-catalog-additions-for-the-gui.md) (2026-11-02): a catalog command that is not an MCP tool
+- Amended by [ADR-0080](0080-hydrolog-on-szkarpawa.md) (2026-12-07): the MCP server is Szkarpawa's, made from
+  `hydrolog.tool.TOOL`
 
 ## Decision
 

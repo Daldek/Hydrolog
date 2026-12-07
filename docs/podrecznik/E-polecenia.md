@@ -80,7 +80,7 @@ katalogu oraz rozdziały, których przykłady je uruchamiają. Kreska oznacza po
 | `hydrolog soil texture` | Oblicz klasę uziarnienia USDA i grupę hydrologiczną gleby A-D dla jednej próbki gleby. | [3](03-opad-efektywny.md) |
 | `hydrolog report generate` | Utwórz raport obliczeniowy hydrogramu projektowego w Markdown. | – |
 | `hydrolog view attribution` | Podaj wiersze, których wymagają regulaminy dostawców danych, i wiersze wycofane. | – |
-| `hydrolog config show` | Pokaż obowiązujące ustawienia Hydrologa i źródło każdego. | – |
+| `hydrolog config show` | Pokaż obowiązujące ustawienia narzędzia i źródło każdego. | – |
 | `hydrolog gui serve` | Uruchom przeglądarkowy interfejs Hydrologa na tym komputerze. | – |
 | `hydrolog commands batch` | Uruchom wywołania katalogu (plik JSON Lines albo podane wprost) w jednym procesie. | – |
 | `hydrolog commands guide` | Wygeneruj z katalogu przewodnik (AGENTS.md, llms.txt, blok) dla agentów. | – |

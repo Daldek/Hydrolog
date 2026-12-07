@@ -17,7 +17,7 @@ hydrolog tc kirpich --help --lang en
 ```
 
 - `hydrolog commands list` lists every command with its summary; with `--json` each entry also
-  has the `operation_id` (the MCP tool name).
+  has the `operation_id` (the MCP tool name) and the `computation_version`.
 - `hydrolog commands schema --command "<name>"` returns the `hydrolog-commands/1` document of
   one command (the name or the `operation_id`): options with type, unit, bounds and examples,
   the result schema, the effects (does it write a file?), rules and the errors it can raise. The
@@ -54,6 +54,7 @@ hydrolog tc kirpich --length-km 8.2 --slope-m-per-m 0.023 --json
 ```
 
 The envelope keys are `schema`, `tool`, `version`, `command`, `check`, `status`, `result`,
+`computation_version` (the version of the command's computation, see below),
 `formula_versions` (the `formula_version` of each formula with a spec that gave the result, by the
 name of its spec; `docs/FORMULAS.md`, ADR-0050), `items` (the calls of `commands batch`),
 `attribution` and `terms_notice` (the lines that the terms of the data's providers require, only
@@ -67,6 +68,14 @@ of 2.3 %, outside the 0.107–1.22 km and 2.5–10 % of Kirpich's data, Mota and
 p. 58): read it next to the result.
 `--schema` of a command lists the typical ranges it checks, each with its source, in
 `typical_ranges`.
+
+**Computation versions.** Every command has `computation_version`, an integer from 1 (Nogat
+CMP-2.9, ADR-0080), in `commands list`, `commands schema` and every envelope. It is raised whenever
+the command's result or error for the same input and options can change (a formula, a default,
+input handling, a dependency's numerics, a new output field), and only then: a result you stored
+stays what Hydrolog computes while the command's version holds, whatever Hydrolog's own `version`.
+Key stored results by `(tool, command, computation_version)` to recompute only what changed. A
+reference corpus of the results of every command that computes (`tests/reference/`) holds Hydrolog to it.
 
 **Errors.** A failing command prints nothing to stdout and leaves nothing half done. The last line
 of stderr is the `hydrolog-error/1` document (English): `code`, `title`, `message`, `hint`,
@@ -1328,16 +1337,21 @@ print(hydrolog.command_schema("tc kirpich").to_dict()["commands"][0]["operation_
 ```
 
 The envelope has `command`, `inputs`, `result`, `notices`, `files`, `check`, `status`, `page`,
-`items`, `attribution` and `terms_notice`; `to_dict()` and `to_json()` give the document of
-`--json`. The function behind a command is named in the
-`function` field of `commands schema` (`hydrolog.operations.hydrograph_generate`).
+`items`, `attribution`, `terms_notice`, `computation_version` and `formula_versions`; `to_dict()`
+and `to_json()` give the document of `--json`. The function behind a command is named in the
+`function` field of `commands schema` (`hydrolog.operations.hydrograph_generate`; for `config show`
+and the `commands` group a function of Szkarpawa, `szkarpawa.catalog.meta.commands_list`).
+These functions are those of `hydrolog.tool.TOOL`, Hydrolog's declaration to Szkarpawa, the
+framework that makes every interface from the catalog (ADR-0080); the envelope class is
+`szkarpawa.CommandResult`.
 
 **Errors are exceptions.** Every failure is a subclass of `hydrolog.HydrologError` with `code`
 (the codes of the table in section 1), `details` (a dict), `hint` (a string or `None`),
 `exit_code` and the English message as `str(exc)`. The classes are `InvalidParameterError`
 (`validation_error`; also a `ValueError`), `NotFoundError`, `ConflictError`,
 `MissingDependencyError`, `InputDataError` (`data_error`), `OutputError` (`io_error`),
-`ForbiddenPathError` and `CalculationError`.
+`ForbiddenPathError` and `CalculationError`; they are Szkarpawa's classes under these names, and
+`HydrologError` is `szkarpawa.SzkarpawaError`.
 
 ```python
 import hydrolog
@@ -1505,7 +1519,9 @@ plot_hydrograph(result.hydrograph, show_peak=True).savefig("hydrograph.png", dpi
 
 The server (extra `mcp`) exposes every catalog command but `gui serve` as a tool over standard
 input and output. The console script `hydrolog-mcp` and the command `hydrolog mcp` start the same
-server.
+server, Szkarpawa's MCP server made from Hydrolog's declaration `hydrolog.tool.TOOL`; in Python,
+`szkarpawa.mcp.server.create_server(TOOL, allowed_dirs=[...], allow_writes=False, families=None)`
+returns it (`run_stdio` with the same arguments serves it).
 
 ```sh
 hydrolog mcp --allow-dir ~/hydrolog-data
@@ -1542,7 +1558,9 @@ A tool is named `hydrolog_<group>_<command>` with dashes turned into underscores
 `tools/list` returns the description, input schema, output schema and annotations (read-only,
 destructive, idempotent, open-world) of each tool; `hydrolog_commands_list` and
 `hydrolog_commands_schema` are the discovery tools. The server instructions (at most 4,096
-characters) state the working order: discover, check, run, read.
+characters) open with Szkarpawa's sentence on what the tools are, with Hydrolog's summary, state
+the working order (discover, check, run, read) and its rules, say where Hydrolog's inputs come
+from and how to pass the providers' lines on, and end with the server's directories and writes.
 
 - **Success:** `structuredContent` is the `hydrolog-result/1` envelope; the text content is the
   same document as compact JSON.
@@ -2042,8 +2060,8 @@ version (E7-13).
 
 `hydrolog gui serve` keeps Nogat's three logs (DEV-12.4 to DEV-12.9,
 [ADR-0037](decisions/0037-nogats-logs-in-gui-serve.md)) in every run, public or not, through
-Nogat's reference module, copied unchanged into `src/hydrolog/server/nogat_logging.py`. Each record
-is one line of JSON valid against `nogat-log/1` (`schemas/nogat/record-1.schema.json`) in
+Nogat's reference module, which Szkarpawa copies unchanged (`szkarpawa.nogat_logging`). Each record
+is one line of JSON valid against `nogat-log/1` (Nogat's `schemas/log/record-1.schema.json`) in
 `<state_dir>/hydrolog/logs/<kind>-YYYY-MM-DD.jsonl`, by the UTC date of its `time`:
 
 - `access`: one record per request (`method`, `path` with its query, `status`, `bytes`,
@@ -2243,7 +2261,7 @@ curl -s http://127.0.0.1:8070/api/v1/jobs/<id>/result   # the envelope of comman
 A job checks its access and options as the route would. Its `state` is `queued`, `running`,
 `succeeded`, `partial`, `failed`, `cancelled` or `interrupted` (a stop of the server ended it;
 the ids of active jobs are kept in `<state_dir>/hydrolog/jobs.json` for the next start);
-`commands batch` reports its `progress`. Before the end `…/result` is `409 conflict`
+`commands batch` reports its `progress`, the calls done of the calls given. Before the end `…/result` is `409 conflict`
 (`job_running`), and for an interrupted job `job_interrupted`; `…/cancel` answers `202` and a
 cancelled job's result is the `cancelled` envelope with the notice `job_cancelled`. An ended job
 is kept an hour, then `404 not_found` (`job_expired`; an id never given: `no_job`). One client
