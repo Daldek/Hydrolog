@@ -89,12 +89,11 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, ClassVar, Final, NamedTuple, NoReturn, Self
 
 import numpy as np
+from szkarpawa import JsonResultMixin, SzkarpawaWarning
+from szkarpawa.nogat_formulas import FormulaSpec, Source, TierBSpec
 
-from hydrolog._serialization import JsonResultMixin
-from hydrolog._warnings import HydrologWarning
 from hydrolog.exceptions import CalculationError, InvalidParameterError
 from hydrolog.morphometry.watershed_params import WatershedParameters
-from hydrolog.nogat_formulas import FormulaSpec, Source, TierBSpec
 from hydrolog.precipitation.hyetograph import HyetographResult
 from hydrolog.routing._checks import in_range, positive, shown
 from hydrolog.routing._order import ordered
@@ -546,9 +545,10 @@ def _observed() -> Iterator[list[RoutingNotice]]:
 
     A ``UserWarning`` (a value outside the usual range of a formula) becomes a notice
     whose code is its class's name in snake_case (``outside_applicability`` for
-    :class:`~hydrolog._warnings.OutsideApplicability`, ``user_warning`` for a plain
+    :class:`szkarpawa.OutsideApplicability`, ``user_warning`` for a plain
     ``UserWarning``), once for the same text, of the level of a
-    :class:`~hydrolog._warnings.HydrologWarning` (``uh_substeps`` is ``"info"``), else
+    :class:`~szkarpawa.SzkarpawaWarning`, Hydrolog's own included (``uh_substeps`` is
+    ``"info"``), else
     ``"warning"``; a warning of another category is issued again when the block ends.
     The list is filled then.
     """
@@ -565,7 +565,7 @@ def _observed() -> Iterator[list[RoutingNotice]]:
                 code = re.sub(r"(?<!^)(?=[A-Z])", "_", item.category.__name__).lower()
                 level = (
                     item.category.level
-                    if issubclass(item.category, HydrologWarning)
+                    if issubclass(item.category, SzkarpawaWarning)
                     else "warning"
                 )
                 notices.append(RoutingNotice(code, text, level))

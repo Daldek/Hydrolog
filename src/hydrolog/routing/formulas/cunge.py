@@ -59,9 +59,8 @@ from typing import Final
 
 import numpy as np
 from numpy.typing import NDArray
-
-from hydrolog._formulas import checked_inputs, checked_outputs
-from hydrolog.nogat_formulas import (
+from szkarpawa import checked_inputs, checked_outputs
+from szkarpawa.nogat_formulas import (
     Conservation,
     Constant,
     Constraint,
@@ -79,6 +78,7 @@ from hydrolog.nogat_formulas import (
     assert_within,
     convert,
 )
+
 from hydrolog.routing._kernels import route_muskingum_cascade
 from hydrolog.routing.formulas._shared import (
     ROUTING_TESTS,

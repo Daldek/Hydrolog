@@ -13,8 +13,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Literal, cast, get_args
 
-from hydrolog._serialization import JsonResultMixin
-from hydrolog.catalog.envelope import OperationOutput, capture_warnings
+from szkarpawa import JsonResultMixin, OperationOutput, capture_warnings
+
 from hydrolog.catalog.inputs import load_watershed
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.morphometry.watershed_params import WatershedParameters

@@ -10,9 +10,10 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from szkarpawa import Command, Option
+
 from hydrolog.catalog.groups._attribution import ATTRIBUTION
 from hydrolog.catalog.groups._series import DATES, FIRST_YEAR, INPUT_FILE, LAST_YEAR
-from hydrolog.catalog.spec import Command, Option
 
 _METEO_DAILY = "tests/fixtures/meteo_daily.csv"
 

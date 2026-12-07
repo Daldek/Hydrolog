@@ -38,10 +38,13 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Hydrology",
     "Typing :: Typed",
 ]
+# The framework of the computation tools (Nogat ECO-106): a Git tag, not on PyPI, pinned
+# by tag (REL-5.1); the release set pins one version for every tool (REL-6.6).
 dependencies = [
     "numpy>=1.24",
     "scipy>=1.10",
     "platformdirs>=4.0",
+    "szkarpawa @ git+https://github.com/Daldek/Szkarpawa@v0.3.0",
 ]
 
 [project.optional-dependencies]
@@ -94,8 +97,8 @@ all = [
 ]
 
 [project.scripts]
-hydrolog = "hydrolog.cli.main:main"
-hydrolog-mcp = "hydrolog.mcp.server:main"
+hydrolog = "hydrolog.cli:main"
+hydrolog-mcp = "hydrolog.mcp:main"
 
 [project.urls]
 Homepage = "https://github.com/Daldek/Hydrolog"

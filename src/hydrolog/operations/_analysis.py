@@ -23,8 +23,8 @@ from typing import Any
 
 import numpy as np
 from numpy.typing import NDArray
+from szkarpawa import Notice
 
-from hydrolog.catalog.envelope import Notice
 from hydrolog.catalog.inputs import Series, load_series
 from hydrolog.catalog.notices import notice
 from hydrolog.exceptions import CalculationError, InvalidParameterError

@@ -69,7 +69,7 @@ CLI lines; in MCP call the tool `operation_id` with the same options as argument
 Gate: `scripts/gate.sh`. To add a command (details in `src/hydrolog/catalog/__init__.py`):
 
 1. Write the operation in `src/hydrolog/operations/<group>.py` and export it in `src/hydrolog/operations/__init__.py`.
-2. Declare `Command` and `Option` in `src/hydrolog/catalog/groups/<group>.py`; a new group goes into `GROUP_MODULES` in `src/hydrolog/catalog/groups/__init__.py` and its title into `_GROUP_TITLES` in `src/hydrolog/agent_guide.py`.
+2. Declare `Command` and `Option` in `src/hydrolog/catalog/groups/<group>.py`; a new group goes into `GROUP_MODULES` in `src/hydrolog/catalog/groups/__init__.py` and its title into `_GROUP_TITLES` in `src/hydrolog/_guide.py`.
 3. Regenerate the guides (the CLI and MCP server follow from the catalog): `hydrolog commands guide --format agents --output AGENTS.md --force` and `hydrolog commands guide --format llms --output llms.txt --force`.
 
 Developing this repository? Read CLAUDE.md.

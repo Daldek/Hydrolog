@@ -36,9 +36,8 @@ from numpy.typing import NDArray
 from scipy.optimize import brentq, minimize
 from scipy.special import erfinv, gamma, gammaln, zeta
 from scipy.stats import genextreme, lognorm, pearson3, weibull_min
-
-from hydrolog._formulas import ERRORS, checked_inputs, checked_outputs
-from hydrolog.nogat_formulas import (
+from szkarpawa import CalculationError, checked_inputs, checked_outputs
+from szkarpawa.nogat_formulas import (
     Constant,
     Constraint,
     FormulaSpec,
@@ -2089,10 +2088,10 @@ def _settled(spec: FormulaSpec, search: _Search) -> tuple[float, float, float]:
     """
     if search.parameters is None:
         runs = _SEARCH_RUNS + 1
-        raise ERRORS.calculation(
+        raise CalculationError(
             f"{spec.name}: the search for the parameters did not settle in {runs} "
             "runs of Nelder-Mead",
-            {"reason": "not_converged", "formula": spec.name, "runs": runs},
+            details={"reason": "not_converged", "formula": spec.name, "runs": runs},
         )
     return search.parameters
 

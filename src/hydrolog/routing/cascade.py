@@ -26,8 +26,8 @@ from typing import Any, Final, cast
 
 import numpy as np
 from numpy.typing import NDArray
+from szkarpawa.nogat_formulas import FormulaSpec, TierBSpec, convert
 
-from hydrolog.nogat_formulas import FormulaSpec, TierBSpec, convert
 from hydrolog.routing._checks import one_complete_group, positive, whole_number
 from hydrolog.routing.formulas._shared import SECONDS_PER_MINUTE, ponce
 from hydrolog.routing.formulas.cascade import cascade_route, hat_weights

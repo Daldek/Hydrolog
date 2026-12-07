@@ -1,7 +1,7 @@
 """Helpers shared by the operations of the groups ``cn`` ... ``hydrograph``.
 
 They raise :class:`~hydrolog.exceptions.InvalidParameterError` with the same
-``details`` vocabulary as :func:`hydrolog.catalog.validate_command` (``option`` and
+``details`` vocabulary as :func:`hydrolog.validate_command` (``option`` and
 ``reason``), so an error raised by an operation looks like one raised by the
 catalog.
 """
@@ -14,7 +14,8 @@ from collections.abc import Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from typing import Any
 
-from hydrolog._warnings import typical_range_fields
+from szkarpawa import typical_range_fields
+
 from hydrolog.exceptions import InvalidParameterError
 
 

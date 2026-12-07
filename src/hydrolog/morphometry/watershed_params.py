@@ -6,8 +6,9 @@ import json
 from dataclasses import asdict, dataclass
 from typing import TYPE_CHECKING, Any, cast
 
+from szkarpawa import typical_range_fields
+
 from hydrolog._ranges import NASH_INPUTS, TC_INPUTS, typical_ranges, warn_if_outside
-from hydrolog._warnings import typical_range_fields
 from hydrolog.exceptions import InvalidParameterError
 
 if TYPE_CHECKING:

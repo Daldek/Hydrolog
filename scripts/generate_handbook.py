@@ -52,8 +52,6 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
-from hydrolog._formulas import specs, tier_b
-from hydrolog.catalog import data_commands
 from hydrolog.nogat_formulas import (
     Constant,
     FormulaSpec,
@@ -63,6 +61,7 @@ from hydrolog.nogat_formulas import (
     TierBSpec,
     Variable,
 )
+from hydrolog.tool import TOOL
 
 ROOT = Path(__file__).resolve().parent.parent
 HANDBOOK = ROOT / "docs" / "podrecznik"
@@ -1074,9 +1073,9 @@ def handbook(root: Path = ROOT) -> Handbook:
     return Handbook(
         files=files,
         polish=polish,
-        formulas={spec.name: spec for spec in specs()},
-        rules={rule.name: rule for rule in tier_b()},
-        commands=[(c.name, c.summary_pl) for c in data_commands()],
+        formulas={spec.name: spec for spec in TOOL.formula_specs()},
+        rules={rule.name: rule for rule in TOOL.tier_b()},
+        commands=[(c.name, c.summary_pl) for c in TOOL.commands()],
         root=root,
     )
 
@@ -1105,8 +1104,10 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
     if args.template:
-        known: dict[str, FormulaSpec | TierBSpec] = {s.name: s for s in specs()}
-        known |= {rule.name: rule for rule in tier_b()}
+        known: dict[str, FormulaSpec | TierBSpec] = {
+            s.name: s for s in TOOL.formula_specs()
+        }
+        known |= {rule.name: rule for rule in TOOL.tier_b()}
         unknown = [name for name in args.template if name not in known]
         if unknown:
             print(f"no formula {', '.join(unknown)}", file=sys.stderr)

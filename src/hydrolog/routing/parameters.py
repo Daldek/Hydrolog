@@ -28,7 +28,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Final, Literal
 
-from hydrolog._serialization import JsonResultMixin
+from szkarpawa import JsonResultMixin
 
 __all__ = ["Parameter", "ParameterSource", "ParameterValue", "parameter", "unit_of"]
 

@@ -6,8 +6,8 @@ extra ``hydrolog[raster]``.
 
 from __future__ import annotations
 
-from hydrolog.catalog.groups._output import CHECK, FORCE
-from hydrolog.catalog.spec import Command, Option
+from szkarpawa import Command, Option
+from szkarpawa.catalog.options import CHECK, FORCE
 
 _FIXTURES = "tests/fixtures"
 

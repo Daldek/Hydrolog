@@ -30,10 +30,10 @@ from typing import Final
 
 import numpy as np
 from numpy.typing import NDArray
+from szkarpawa import JsonResultMixin
+from szkarpawa.nogat_formulas import Constant, FormulaSpec, Source, TierBSpec
 
-from hydrolog._serialization import JsonResultMixin
 from hydrolog.exceptions import InvalidParameterError
-from hydrolog.nogat_formulas import Constant, FormulaSpec, Source, TierBSpec
 from hydrolog.statistics._climate import (
     SNOW_SEASON,
     as_days,

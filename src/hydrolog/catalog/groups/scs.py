@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+from szkarpawa import Command, Option, RangeCheck
+
 from hydrolog.catalog.groups._attribution import ATTRIBUTION
-from hydrolog.catalog.spec import Command, Option, RangeCheck
 
 COMMANDS: tuple[Command, ...] = (
     Command(

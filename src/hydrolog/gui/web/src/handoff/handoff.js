@@ -1,5 +1,5 @@
 // The hand-off between the GUIs of the ecosystem (plan D15): `nogat-handoff/1` exactly as
-// Nogat publishes it (schemas/nogat/handoff-1.schema.json, copied unchanged), carrying
+// Nogat publishes it (handoff-1.schema.json, whose copy Szkarpawa ships), carrying
 // `hydrolog-network/1` or `hydrolog-series/1` (ADR-0020). buildHandoff writes the envelope
 // around a network, with the origin of each node where `provenance` does not give it
 // (`node_provenance`, plan 2026-11-10-network-wizard, D9) and the providers' lines of its

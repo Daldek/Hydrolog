@@ -12,8 +12,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
-from hydrolog._serialization import JsonResultMixin
-from hydrolog.catalog.envelope import Notice, OperationOutput
+from szkarpawa import JsonResultMixin, Notice, OperationOutput
+
 from hydrolog.catalog.inputs import load_watershed
 from hydrolog.catalog.notices import notice
 from hydrolog.exceptions import CalculationError

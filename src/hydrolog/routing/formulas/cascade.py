@@ -60,9 +60,8 @@ from numpy.typing import NDArray
 from scipy.linalg import expm
 from scipy.signal import oaconvolve
 from scipy.special import gammainc, gammaincc
-
-from hydrolog._formulas import checked_inputs, checked_outputs
-from hydrolog.nogat_formulas import (
+from szkarpawa import checked_inputs, checked_outputs
+from szkarpawa.nogat_formulas import (
     Conservation,
     Constraint,
     FormulaSpec,
@@ -77,6 +76,7 @@ from hydrolog.nogat_formulas import (
     Variable,
     assert_within,
 )
+
 from hydrolog.routing.formulas._shared import (
     ROUTING_TESTS,
     SECONDS_PER_MINUTE,

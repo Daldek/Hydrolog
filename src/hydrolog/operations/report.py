@@ -14,19 +14,23 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from hydrolog._atomic import atomic_output
-from hydrolog._attribution import Attribution, current
-from hydrolog._serialization import JsonResultMixin
-from hydrolog._warnings import UnknownHyetographType
-from hydrolog.catalog.envelope import Notice, OperationOutput, capture_warnings
-from hydrolog.exceptions import InvalidParameterError, OutputError
-from hydrolog.morphometry.watershed_params import WatershedParameters
-from hydrolog.operations._outputs import (
+from szkarpawa import (
+    AttributionLike,
+    JsonResultMixin,
+    Notice,
+    OperationOutput,
+    atomic_output,
+    capture_warnings,
     conflict_error,
+    current_attribution,
     plan_output,
     plan_outputs,
     refuse_input_as_output,
 )
+
+from hydrolog._warnings import UnknownHyetographType
+from hydrolog.exceptions import InvalidParameterError, OutputError
+from hydrolog.morphometry.watershed_params import WatershedParameters
 from hydrolog.operations.hydrograph import (
     HydrographRun,
     NashEstimation,
@@ -199,7 +203,7 @@ def _curve_number(cn: float) -> Any:
     return int(cn) if float(cn).is_integer() else cn
 
 
-def _with_sources(content: str, attribution: Attribution) -> str:
+def _with_sources(content: str, attribution: AttributionLike) -> str:
     """Return the report with the closing section of the providers' lines.
 
     Each attribution line, then each line of the terms notice, verbatim as an item of
@@ -398,7 +402,7 @@ def report_generate(
         )
     plan = plan_outputs({"output": target}, force=force)
     if check:
-        return plan_output(plan)
+        return plan_output(plan, tool="hydrolog")
     if (error := conflict_error(plan)) is not None:
         raise error
 
@@ -471,7 +475,7 @@ def report_generate(
         for notice in warned
         if not (series_given and notice.code == UnknownHyetographType.code())
     ]
-    content = _with_sources(content, current())
+    content = _with_sources(content, current_attribution())
     if target is not None:
         _write(content, target)
     result = run.result

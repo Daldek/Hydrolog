@@ -7,7 +7,7 @@ averages the CN of the parts of a watershed.
 
 from __future__ import annotations
 
-from hydrolog.catalog.spec import Command, Option
+from szkarpawa import Command, Option
 
 # Values of ``hydrolog.runoff.LandCover`` (kept literal so that importing the catalog
 # does not import SciPy; a test checks them against the enum).

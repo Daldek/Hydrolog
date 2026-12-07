@@ -7,7 +7,9 @@ registry, the five functions that drive any command of the catalog (AGI-2.1) --
 command lines, :func:`format_command` and :func:`parse_command`. The calculation
 classes live in the subpackages (``hydrolog.runoff``, ``hydrolog.time``,
 ``hydrolog.precipitation``...) and the operation of each command in
-:mod:`hydrolog.operations`.
+:mod:`hydrolog.operations`. The functions are those of Hydrolog's
+:class:`~szkarpawa.Tool` (:data:`hydrolog.tool.TOOL`), the declaration from which
+Szkarpawa, the framework of the Nogat computation tools, makes every interface.
 
 Importing the package reads no files, uses no network and imports no numerical
 library: the functions import the catalog when they are first called.
@@ -32,9 +34,9 @@ from hydrolog.exceptions import (
 )
 
 if TYPE_CHECKING:
-    from hydrolog.catalog import CommandResult, Document, ParsedCommand
+    from szkarpawa import CommandResult, Document, ParsedCommand
 
-__version__ = "0.12.0"
+__version__ = "0.13.0.dev0"
 __author__ = "Piotr de Bever"
 
 __all__ = [
@@ -85,9 +87,9 @@ def list_commands(*, limit: int | None = None, cursor: str | None = None) -> Doc
     >>> hydrolog.list_commands().to_dict()["schema"]
     'hydrolog-command-list/1'
     """
-    from hydrolog.catalog import list_commands as _list_commands
+    from hydrolog.tool import TOOL
 
-    return _list_commands(limit=limit, cursor=cursor)
+    return TOOL.list_commands(limit=limit, cursor=cursor)
 
 
 def command_schema(command: str, /) -> Document:
@@ -114,9 +116,9 @@ def command_schema(command: str, /) -> Document:
     >>> hydrolog.command_schema("tc kirpich").to_dict()["commands"][0]["name"]
     'tc kirpich'
     """
-    from hydrolog.catalog import command_schema as _command_schema
+    from hydrolog.tool import TOOL
 
-    return _command_schema(command)
+    return TOOL.command_schema(command)
 
 
 def validate_command(command: str, /, **options: Any) -> dict[str, Any]:
@@ -148,9 +150,9 @@ def validate_command(command: str, /, **options: Any) -> dict[str, Any]:
     >>> hydrolog.validate_command("cn lookup", hsg="B", land_cover="forest")["hsg"]
     'B'
     """
-    from hydrolog.catalog import validate_command as _validate_command
+    from hydrolog.tool import TOOL
 
-    return _validate_command(command, options)
+    return TOOL.validate_command(command, options)
 
 
 def check_command(command: str, /, **options: Any) -> CommandResult:
@@ -174,9 +176,9 @@ def check_command(command: str, /, **options: Any) -> CommandResult:
     InvalidParameterError
         If the command is read-only (it has no plan) or the options are invalid.
     """
-    from hydrolog.catalog import check_command as _check_command
+    from hydrolog.tool import TOOL
 
-    return _check_command(command, options)
+    return TOOL.check_command(command, options)
 
 
 def run_command(command: str, /, **options: Any) -> CommandResult:
@@ -206,9 +208,9 @@ def run_command(command: str, /, **options: Any) -> CommandResult:
     >>> envelope.to_dict()["status"]
     'ok'
     """
-    from hydrolog.catalog import run_command as _run_command
+    from hydrolog.tool import TOOL
 
-    return _run_command(command, options)
+    return TOOL.run_command(command, options)
 
 
 def format_command(
@@ -249,9 +251,9 @@ def format_command(
     >>> hydrolog.format_command("cn lookup", {"hsg": "B", "land_cover": "forest"})
     'hydrolog cn lookup --hsg B --land-cover forest'
     """
-    from hydrolog.catalog import format_command as _format_command
+    from hydrolog.tool import TOOL
 
-    return _format_command(command, options, run)
+    return TOOL.format_command(command, options, run=run)
 
 
 def parse_command(line: str | Sequence[str]) -> ParsedCommand:
@@ -282,6 +284,8 @@ def parse_command(line: str | Sequence[str]) -> ParsedCommand:
     >>> hydrolog.parse_command("hydrolog cn lookup --hsg B --land-cover forest").options
     {'hsg': 'B', 'land_cover': 'forest'}
     """
-    from hydrolog.catalog import parse_command as _parse_command
+    from szkarpawa.catalog.lines import parse_command as _parse_command
 
-    return _parse_command(line)
+    from hydrolog.tool import TOOL
+
+    return _parse_command(TOOL, line)

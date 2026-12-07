@@ -1,4 +1,4 @@
-"""The GUI's page as a :class:`~hydrolog.server._app.Page` of ``hydrolog server``.
+"""The GUI's page as a :class:`~szkarpawa.server._app.Page` of ``hydrolog server``.
 
 ``hydrolog gui serve`` is ``hydrolog server`` with this page (ADR-0075, the Latarnik
 plan's G4). The page, ``web/`` at the app's root, computes nothing: it calls the
@@ -41,7 +41,7 @@ A deployment with ``[nogat.operator]`` in ``nogat.toml`` is public (Nogat DEV-15
 DEV-15.11, :mod:`hydrolog.gui._public`): the app serves ``terms.html`` and names it
 in ``nogat-server/1``, limits the requests of each address and counts its use in daily
 totals, ``analyses_run`` for every computation answered ``ok`` but those of
-:data:`UNCOUNTED_GROUPS`. Given a :class:`~hydrolog.server.nogat_logging.ServerLog`,
+:data:`UNCOUNTED_GROUPS`. Given a :class:`~szkarpawa.nogat_logging.ServerLog`,
 public or not, the server writes the access log of Nogat DEV-12.4 without the static
 content of :data:`QUIET` (DEV-12.5).
 """
@@ -80,16 +80,13 @@ from starlette.responses import (
 from starlette.routing import BaseRoute, Match, Mount, Route
 from starlette.staticfiles import StaticFiles
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
+from szkarpawa import API_BASE, gui_addresses, secret
+from szkarpawa.nogat_logging import ServerLog
+from szkarpawa.server._app import Page, _error_response, _problem_response
+from szkarpawa.server._app import build_app as build_server
+from szkarpawa.server._problems import language_of, problem, rest_problem
 
 import hydrolog
-from hydrolog._settings import (
-    ADMIN_API_KEY,
-    ADMIN_API_KEY_FILE,
-    TOOL,
-    admin_api_key,
-    gui_addresses,
-)
-from hydrolog.catalog.spec import API_BASE
 from hydrolog.exceptions import HydrologError, InvalidParameterError, NotFoundError
 from hydrolog.gui import WEB_DIR
 from hydrolog.gui._admin import status_document
@@ -116,10 +113,7 @@ from hydrolog.gui._public import (
     route_path,
     stats_report,
 )
-from hydrolog.server._app import Page, _error_response, _problem_response
-from hydrolog.server._app import build_app as build_server
-from hydrolog.server._problems import language_of, problem, rest_problem
-from hydrolog.server.nogat_logging import ServerLog
+from hydrolog.tool import ADMIN_API_KEY, ADMIN_API_KEY_FILE, TOOL
 
 # The page's own types, whatever the host's registry says: on Windows it may map
 # ``.js`` to ``text/plain``, and a browser refuses a module script of that type.
@@ -214,7 +208,13 @@ def _refusal(
     """Return the problem document of a refusal of the page's own (no exception)."""
     lang = language_of(request.headers.get("accept-language"))
     body = rest_problem(
-        code, message, details, instance=request.url.path, lang=lang, hint=hint
+        code,
+        message,
+        details,
+        tool=TOOL.name,
+        instance=request.url.path,
+        lang=lang,
+        hint=hint,
     )
     return _problem_response(body, lang, headers)
 
@@ -226,7 +226,7 @@ def _admin_refusal(request: Request) -> Response | None:
     compared in constant time with the bytes of ``X-Admin-Key``; without a key on the
     server the admin routes refuse every request.
     """
-    expected = admin_api_key()
+    expected = secret(ADMIN_API_KEY, ADMIN_API_KEY_FILE)
     supplied = request.headers.get("x-admin-key")
     if expected is None:
         reason = "admin_key_not_configured"
@@ -377,7 +377,7 @@ def _endpoint(handler: _Handler) -> _Handler:
         try:
             return await handler(request)
         except (HydrologError, OSError) as error:
-            return _error_response(error, request)
+            return _error_response(error, request, tool=TOOL.name)
         except ClientDisconnect:  # nobody reads the answer
             return Response(status_code=400)
 
@@ -424,7 +424,7 @@ def _unknown_route(routes: Sequence[BaseRoute]) -> _Handler:
         missing = NotFoundError(
             f"No route {path!r}", details={"reason": "unknown_route", "route": path}
         )
-        return _error_response(missing, request)
+        return _error_response(missing, request, tool=TOOL.name)
 
     return endpoint
 
@@ -467,7 +467,8 @@ def _failure(scope: Scope, error: Exception) -> Response:
         return PlainTextResponse("Internal Server Error", status_code=500)
     request = Request(scope)
     lang = language_of(request.headers.get("accept-language"))
-    return _problem_response(problem(error, instance=request.url.path, lang=lang), lang)
+    body = problem(error, tool=TOOL.name, instance=request.url.path, lang=lang)
+    return _problem_response(body, lang)
 
 
 class _Guard:
@@ -500,7 +501,7 @@ class _Guard:
                 code="forbidden",
                 details={"reason": "cross_site", "sec_fetch_site": site},
             )
-            refusal = _error_response(refused, Request(scope))
+            refusal = _error_response(refused, Request(scope), tool=TOOL.name)
             await refusal(scope, receive, guarded)
             return
         try:
@@ -566,7 +567,7 @@ def preview_tags(address: str | None, page: str, query: str) -> str:
     Parameters
     ----------
     address : str or None
-        Hydrolog's entry of ``[nogat] gui`` (:func:`~hydrolog._settings.gui_addresses`,
+        Hydrolog's entry of ``[nogat] gui`` (:func:`szkarpawa.gui_addresses`,
         stripped and not blank); ``None`` gives ``""``, so the page never names an
         address the deployment did not give.
     page : str
@@ -609,7 +610,7 @@ def _start_page(gui: _Gui, start: str, page: str) -> _Handler:
 
     async def endpoint(request: Request) -> Response:
         table = await anyio.to_thread.run_sync(gui.gui_table)
-        tags = preview_tags((table or {}).get(TOOL), page, request.url.query)
+        tags = preview_tags((table or {}).get(TOOL.name), page, request.url.query)
         body = start.replace(PREVIEW_MARKER, tags, 1).encode("utf-8")
         etag = f'"{hashlib.sha256(body).hexdigest()[:32]}"'
         asked = request.headers.get("if-none-match", "")
@@ -629,7 +630,7 @@ class _Gui:
     def __init__(self, *, data_dir: Path, config: Mapping[str, Any] | None) -> None:
         self.started_at = datetime.now(UTC)
         self.started = time.monotonic()
-        self.data_dir = data_dir / TOOL
+        self.data_dir = data_dir / TOOL.name
         """``<data_dir>/hydrolog``: the reports and the daily totals."""
         self.reports = FeedbackStore(self.data_dir / FILE_NAME)
         self.config = config
@@ -908,6 +909,7 @@ def build_app(
         quiet=QUIET,
     )
     return build_server(
+        TOOL,
         workers=workers,
         run_timeout_s=run_timeout_s,
         jobs_file=jobs_file,

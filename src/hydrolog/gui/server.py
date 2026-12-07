@@ -1,13 +1,13 @@
 """The standalone GUI server: ``hydrolog gui serve`` (plan D3, D8; ADR-0075).
 
-:func:`serve` is :func:`hydrolog.server.serve` with the GUI's app
-(:func:`hydrolog.gui.create_app`): the same server, its ``/api/v1`` and the page. It
-binds the address and blocks until Ctrl+C or ``SIGTERM``, which stop it gracefully: it
-returns, so the command ends with exit code 0. It keeps Nogat's logs (DEV-12.4 to
-DEV-12.9) in ``<state_dir>/hydrolog/logs``; its record ``start`` on standard error
-names the address once it listens. It has no sign-in: anyone who reaches the address
-can use it, so beyond loopback it belongs behind an authenticating proxy
-(``docs/USAGE.md``).
+:func:`serve` is Szkarpawa's :func:`szkarpawa.server.serve` of Hydrolog's tool with the
+GUI's app (:func:`hydrolog.gui.create_app`): the same server, its ``/api/v1`` and the
+page. It binds the address and blocks until Ctrl+C or ``SIGTERM``, which stop it
+gracefully: it returns, so the command ends with exit code 0. It keeps Nogat's logs
+(DEV-12.4 to DEV-12.9) in ``<state_dir>/hydrolog/logs``; its record ``start`` on
+standard error names the address once it listens. It has no sign-in: anyone who reaches
+the address can use it, so beyond loopback it belongs behind an authenticating proxy
+(``docs/USAGE.md``). :func:`url_of` and :func:`loopback` are the server's.
 
 Importing this module imports neither Starlette nor uvicorn.
 """
@@ -18,14 +18,13 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from hydrolog.server import url_of
+from szkarpawa.server import loopback, url_of
 
 if TYPE_CHECKING:
     from starlette.applications import Starlette
+    from szkarpawa.nogat_logging import ServerLog
 
-    from hydrolog.server.nogat_logging import ServerLog
-
-__all__ = ["serve", "url_of"]
+__all__ = ["loopback", "serve", "url_of"]
 
 
 def serve(
@@ -63,14 +62,17 @@ def serve(
     InvalidParameterError
         If ``host`` cannot be resolved (``details.reason`` ``invalid_host``).
     """
+    from szkarpawa.server import serve as serve_server
+
     from hydrolog.gui import create_app
     from hydrolog.gui._extra import INSTALL_HINT
-    from hydrolog.server import serve as serve_server
+    from hydrolog.tool import TOOL
 
     def make_app(log: ServerLog, state_dir: Path) -> Starlette:
         return create_app(log=log, state_dir=state_dir)
 
     return serve_server(
+        TOOL,
         host=host,
         port=port,
         open_browser=open_browser,

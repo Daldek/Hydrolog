@@ -23,8 +23,9 @@ import math
 from dataclasses import dataclass
 from typing import Any, Final
 
+from szkarpawa.nogat_formulas import FormulaSpec, TierBSpec
+
 from hydrolog.exceptions import InvalidParameterError
-from hydrolog.nogat_formulas import FormulaSpec, TierBSpec
 from hydrolog.routing._checks import in_range, positive, whole_number
 from hydrolog.routing.formulas._shared import hec_hms
 from hydrolog.routing.formulas.muskingum import WINDOW_ROUNDING, muskingum_route

@@ -9,8 +9,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Literal, cast, get_args
 
-from hydrolog._serialization import JsonResultMixin
-from hydrolog.catalog.envelope import Notice, OperationOutput
+from szkarpawa import JsonResultMixin, Notice, OperationOutput
+
 from hydrolog.catalog.notices import notice
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.operations._common import (

@@ -10,10 +10,11 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
+from szkarpawa.nogat_formulas import convert
+
 import hydrolog
 from hydrolog._warnings import UhModelMismatch, UnknownHyetographType
 from hydrolog.exceptions import InvalidParameterError
-from hydrolog.nogat_formulas import convert
 from hydrolog.precipitation.hyetograph import HyetographResult
 from hydrolog.reports.formatters import TableGenerator
 from hydrolog.reports.sections.concentration import generate_tc_section

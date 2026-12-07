@@ -10,13 +10,14 @@ minutes and hours. Each command serves the typical ranges it checks
 
 from __future__ import annotations
 
+from szkarpawa import Command, Option
+
 from hydrolog.catalog.groups._typical import (
     TC_METHODS,
     WATERSHED_TC_RANGES,
     formula_ranges,
     typically,
 )
-from hydrolog.catalog.spec import Command, Option
 
 _KERBY_TABLE_PL = (
     "Typowe wartości N: 0,02 gładka nawierzchnia nieprzepuszczalna; 0,10 gładka "

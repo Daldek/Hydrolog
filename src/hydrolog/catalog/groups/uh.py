@@ -8,8 +8,9 @@ option, the group that is given selects the method).
 
 from __future__ import annotations
 
+from szkarpawa import Command, Option, RangeCheck
+
 from hydrolog.catalog.groups._typical import formula_ranges, typically
-from hydrolog.catalog.spec import Command, Option, RangeCheck
 
 _AREA = Option(
     name="area_km2",

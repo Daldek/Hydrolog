@@ -16,10 +16,10 @@ from typing import Any, Final
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
+from szkarpawa import JsonResultMixin
+from szkarpawa.nogat_formulas import FormulaSpec, Source, TierBSpec, convert
 
-from hydrolog._serialization import JsonResultMixin
 from hydrolog.exceptions import InvalidParameterError
-from hydrolog.nogat_formulas import FormulaSpec, Source, TierBSpec, convert
 from hydrolog.routing._checks import as_array
 
 __all__ = [

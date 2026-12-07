@@ -51,9 +51,9 @@ from typing import Any, Final, cast
 
 import numpy as np
 from numpy.typing import NDArray
+from szkarpawa.nogat_formulas import FormulaSpec, Source, TierBSpec, convert
 
 from hydrolog.exceptions import InvalidParameterError
-from hydrolog.nogat_formulas import FormulaSpec, Source, TierBSpec, convert
 from hydrolog.routing._checks import one_complete_group, positive
 from hydrolog.routing.cascade import CascadeReach
 from hydrolog.routing.formulas._shared import neh630_17
