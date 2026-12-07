@@ -18,8 +18,10 @@ form stays unflagged. A flagged case writes no file: the bytes of a file, its
 ``sha256`` and ``size_bytes``, would carry the optimizer's last digits, so the writing
 of each command is covered by a case without an optimizer.
 
-The cases run as they were recorded (:func:`recorded_conditions`):
+The cases run as they were recorded (:func:`recorded_conditions`, and :mod:`tests` for
+the first):
 
+* on x86-64, OpenBLAS runs its Haswell kernels on one thread, whatever the processor;
 * ``precip pmaxtp``, the only command that uses the network, gets the PMAXTP answer
   recorded in ``tests/fixtures`` (:func:`tests.conftest.recorded_fetch`);
 * the header of ``report generate``, which names the day and the version of Hydrolog,
