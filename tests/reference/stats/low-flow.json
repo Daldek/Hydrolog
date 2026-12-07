@@ -1,0 +1,898 @@
+{
+  "command": "stats low-flow",
+  "computation_version": 1,
+  "cases": [
+    {
+      "name": "example-1",
+      "options": {
+        "input_file": "tests/fixtures/daily_flows_15y.csv",
+        "value_column": "Q",
+        "date_column": "date",
+        "return_periods": [
+          2,
+          10,
+          50
+        ]
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-stats-low-flow/1",
+          "n_years": 15,
+          "hydrological_years": [
+            2009,
+            2010,
+            2011,
+            2012,
+            2013,
+            2014,
+            2015,
+            2016,
+            2017,
+            2018,
+            2019,
+            2020,
+            2021,
+            2022,
+            2023
+          ],
+          "annual_minima": [
+            0.94,
+            0.77,
+            1.03,
+            1.35,
+            1.36,
+            0.67,
+            1.12,
+            2.01,
+            1.29,
+            1.22,
+            1.02,
+            1.11,
+            1.6,
+            1.26,
+            1.65
+          ],
+          "fisher_tippett": {
+            "distribution_name": "fisher_tippett",
+            "parameters": {
+              "shape": 0.49019511463961796,
+              "loc": 1.3098795059131987,
+              "scale": 0.3625261835913999
+            },
+            "return_periods": [
+              2.0,
+              10.0,
+              50.0
+            ],
+            "quantiles": [
+              1.1882610951697292,
+              0.8157344225981673,
+              0.6795416897114321
+            ],
+            "non_exceedance_probabilities": [
+              0.5,
+              0.1,
+              0.02
+            ],
+            "ks_statistic": 0.11881955699525332,
+            "ks_p_value": 0.9670659814865172,
+            "ks_valid": false,
+            "intervals": [
+              {
+                "confidence_level": 0.95,
+                "ci_method": "delta",
+                "ci_lower": [
+                  0.9963234421741304,
+                  0.6731745839011873,
+                  0.5187870299818598
+                ],
+                "ci_upper": [
+                  1.380198748165328,
+                  0.9582942612951473,
+                  0.8402963494410045
+                ],
+                "ci_samples": null
+              }
+            ]
+          },
+          "empirical": {
+            "values_ascending": [
+              0.67,
+              0.77,
+              0.94,
+              1.02,
+              1.03,
+              1.11,
+              1.12,
+              1.22,
+              1.26,
+              1.29,
+              1.35,
+              1.36,
+              1.6,
+              1.65,
+              2.01
+            ],
+            "non_exceedance_probabilities": [
+              0.0625,
+              0.125,
+              0.1875,
+              0.25,
+              0.3125,
+              0.375,
+              0.4375,
+              0.5,
+              0.5625,
+              0.625,
+              0.6875,
+              0.75,
+              0.8125,
+              0.875,
+              0.9375
+            ],
+            "return_periods": [
+              16.0,
+              8.0,
+              5.333333333333333,
+              4.0,
+              3.2,
+              2.6666666666666665,
+              2.2857142857142856,
+              2.0,
+              1.7777777777777777,
+              1.6,
+              1.4545454545454546,
+              1.3333333333333333,
+              1.2307692307692308,
+              1.1428571428571428,
+              1.0666666666666667
+            ]
+          },
+          "incomplete_years": [],
+          "source": "daily"
+        },
+        "notices": []
+      },
+      "sha256": "507f8ed0d88f0cd80486dea4ee8e0d8869fb506d06f95a61d05f54402a0e40cd",
+      "iterative": "scipy.optimize.minimize (Nelder-Mead, xatol 1e-10, fatol 1e-12, run again until a run gains at most 1e-9): the maximum likelihood of the GEV of the negated annual minima (statistics.low_flows.fisher_tippett_minima), from an L-moments start whose shape scipy.optimize.brentq solves"
+    },
+    {
+      "name": "example-2",
+      "options": {
+        "half_year_file": "tests/fixtures/station_half_years_15y.csv",
+        "return_periods": [
+          2,
+          10
+        ],
+        "confidence_level": [
+          0.95,
+          0.68
+        ]
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-stats-low-flow/1",
+          "n_years": 15,
+          "hydrological_years": [
+            2009,
+            2010,
+            2011,
+            2012,
+            2013,
+            2014,
+            2015,
+            2016,
+            2017,
+            2018,
+            2019,
+            2020,
+            2021,
+            2022,
+            2023
+          ],
+          "annual_minima": [
+            0.94,
+            0.77,
+            1.03,
+            1.35,
+            1.36,
+            0.67,
+            1.12,
+            2.01,
+            1.29,
+            1.22,
+            1.02,
+            1.11,
+            1.6,
+            1.26,
+            1.65
+          ],
+          "fisher_tippett": {
+            "distribution_name": "fisher_tippett",
+            "parameters": {
+              "shape": 0.49019511463961796,
+              "loc": 1.3098795059131987,
+              "scale": 0.3625261835913999
+            },
+            "return_periods": [
+              2.0,
+              10.0
+            ],
+            "quantiles": [
+              1.1882610951697292,
+              0.8157344225981673
+            ],
+            "non_exceedance_probabilities": [
+              0.5,
+              0.1
+            ],
+            "ks_statistic": 0.11881955699525332,
+            "ks_p_value": 0.9670659814865172,
+            "ks_valid": false,
+            "intervals": [
+              {
+                "confidence_level": 0.95,
+                "ci_method": "delta",
+                "ci_lower": [
+                  0.9963234421741304,
+                  0.6731745839011873
+                ],
+                "ci_upper": [
+                  1.380198748165328,
+                  0.9582942612951473
+                ],
+                "ci_samples": null
+              },
+              {
+                "confidence_level": 0.68,
+                "ci_method": "delta",
+                "ci_lower": [
+                  1.0908746566372662,
+                  0.7434015855972916
+                ],
+                "ci_upper": [
+                  1.2856475337021922,
+                  0.888067259599043
+                ],
+                "ci_samples": null
+              }
+            ]
+          },
+          "empirical": {
+            "values_ascending": [
+              0.67,
+              0.77,
+              0.94,
+              1.02,
+              1.03,
+              1.11,
+              1.12,
+              1.22,
+              1.26,
+              1.29,
+              1.35,
+              1.36,
+              1.6,
+              1.65,
+              2.01
+            ],
+            "non_exceedance_probabilities": [
+              0.0625,
+              0.125,
+              0.1875,
+              0.25,
+              0.3125,
+              0.375,
+              0.4375,
+              0.5,
+              0.5625,
+              0.625,
+              0.6875,
+              0.75,
+              0.8125,
+              0.875,
+              0.9375
+            ],
+            "return_periods": [
+              16.0,
+              8.0,
+              5.333333333333333,
+              4.0,
+              3.2,
+              2.6666666666666665,
+              2.2857142857142856,
+              2.0,
+              1.7777777777777777,
+              1.6,
+              1.4545454545454546,
+              1.3333333333333333,
+              1.2307692307692308,
+              1.1428571428571428,
+              1.0666666666666667
+            ]
+          },
+          "incomplete_years": [],
+          "source": "half_years"
+        },
+        "notices": []
+      },
+      "sha256": "832926b8ae36ae2946b0623749008621834bbd33983ffb52fd0095645f9430d3",
+      "iterative": "scipy.optimize.minimize (Nelder-Mead, xatol 1e-10, fatol 1e-12, run again until a run gains at most 1e-9): the maximum likelihood of the GEV of the negated annual minima (statistics.low_flows.fisher_tippett_minima), from an L-moments start whose shape scipy.optimize.brentq solves"
+    },
+    {
+      "name": "half-years-parameter-h",
+      "options": {
+        "half_year_file": "half_years_stage.csv",
+        "parameter": "H",
+        "return_periods": [
+          2,
+          10
+        ]
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-stats-low-flow/1",
+          "n_years": 15,
+          "hydrological_years": [
+            2009,
+            2010,
+            2011,
+            2012,
+            2013,
+            2014,
+            2015,
+            2016,
+            2017,
+            2018,
+            2019,
+            2020,
+            2021,
+            2022,
+            2023
+          ],
+          "annual_minima": [
+            59.0,
+            55.0,
+            61.0,
+            67.0,
+            67.0,
+            53.0,
+            62.0,
+            80.0,
+            66.0,
+            64.0,
+            60.0,
+            62.0,
+            72.0,
+            65.0,
+            73.0
+          ],
+          "fisher_tippett": {
+            "distribution_name": "fisher_tippett",
+            "parameters": {
+              "shape": 0.47252098865849057,
+              "loc": 66.13919890758432,
+              "scale": 7.276045699833682
+            },
+            "return_periods": [
+              2.0,
+              10.0
+            ],
+            "quantiles": [
+              63.690583041980446,
+              56.05787430072149
+            ],
+            "non_exceedance_probabilities": [
+              0.5,
+              0.1
+            ],
+            "ks_statistic": 0.12562610829103882,
+            "ks_p_value": 0.9480897276260006,
+            "ks_valid": false,
+            "intervals": [
+              {
+                "confidence_level": 0.95,
+                "ci_method": "delta",
+                "ci_lower": [
+                  59.81474566581113,
+                  53.07517132588167
+                ],
+                "ci_upper": [
+                  67.56642041814976,
+                  59.040577275561304
+                ],
+                "ci_samples": null
+              }
+            ]
+          },
+          "empirical": {
+            "values_ascending": [
+              53.0,
+              55.0,
+              59.0,
+              60.0,
+              61.0,
+              62.0,
+              62.0,
+              64.0,
+              65.0,
+              66.0,
+              67.0,
+              67.0,
+              72.0,
+              73.0,
+              80.0
+            ],
+            "non_exceedance_probabilities": [
+              0.0625,
+              0.125,
+              0.1875,
+              0.25,
+              0.3125,
+              0.375,
+              0.4375,
+              0.5,
+              0.5625,
+              0.625,
+              0.6875,
+              0.75,
+              0.8125,
+              0.875,
+              0.9375
+            ],
+            "return_periods": [
+              16.0,
+              8.0,
+              5.333333333333333,
+              4.0,
+              3.2,
+              2.6666666666666665,
+              2.2857142857142856,
+              2.0,
+              1.7777777777777777,
+              1.6,
+              1.4545454545454546,
+              1.3333333333333333,
+              1.2307692307692308,
+              1.1428571428571428,
+              1.0666666666666667
+            ]
+          },
+          "incomplete_years": [],
+          "source": "half_years"
+        },
+        "notices": []
+      },
+      "sha256": "775615060bd02b17db4ca92302ef178e98df008d06cb7c8dd3bd960a934a45a8",
+      "iterative": "scipy.optimize.minimize (Nelder-Mead, xatol 1e-10, fatol 1e-12, run again until a run gains at most 1e-9): the maximum likelihood of the GEV of the negated annual minima (statistics.low_flows.fisher_tippett_minima), from an L-moments start whose shape scipy.optimize.brentq solves"
+    },
+    {
+      "name": "error-half-years-without-column",
+      "options": {
+        "half_year_file": "tests/fixtures/station_half_years_15y.csv",
+        "parameter": "H"
+      },
+      "canonical": {
+        "error": {
+          "code": "data_error",
+          "details": {
+            "path": "$CASE/tests/fixtures/station_half_years_15y.csv",
+            "reason": "missing_column",
+            "column": "H_min",
+            "available": [
+              "year",
+              "period",
+              "Q_min [m3/s]",
+              "Q_min_start",
+              "Q_mean [m3/s]",
+              "Q_max [m3/s]",
+              "Q_max_start"
+            ],
+            "option": "half_year_file"
+          }
+        }
+      },
+      "sha256": "b6e2e515cbc1807a2240d7c4d987542fd3a7ab19f75e1a9bb4263daf3c981ee7"
+    },
+    {
+      "name": "error-minima-without-likelihood-maximum",
+      "options": {
+        "half_years": [
+          {
+            "year": 2019,
+            "period": "winter",
+            "Q_min": 1.71,
+            "Q_min_start": "2018-11-02",
+            "Q_mean": 6.41,
+            "Q_max": 48.19,
+            "Q_max_start": "2019-03-14"
+          },
+          {
+            "year": 2019,
+            "period": "summer",
+            "Q_min": 0.54,
+            "Q_min_start": "2019-09-21",
+            "Q_mean": 4.62,
+            "Q_max": 72.18,
+            "Q_max_start": "2019-05-22"
+          },
+          {
+            "year": 2020,
+            "period": "winter",
+            "Q_min": 1.59,
+            "Q_min_start": "2019-11-03",
+            "Q_mean": 6.09,
+            "Q_max": 35.12,
+            "Q_max_start": "2020-02-03"
+          },
+          {
+            "year": 2020,
+            "period": "summer",
+            "Q_min": 0.71,
+            "Q_min_start": "2020-08-30",
+            "Q_mean": 5.03,
+            "Q_max": 51.4,
+            "Q_max_start": "2020-06-24"
+          },
+          {
+            "year": 2021,
+            "period": "winter",
+            "Q_min": 1.33,
+            "Q_min_start": "2021-01-28",
+            "Q_mean": 5.77,
+            "Q_max": 41.85,
+            "Q_max_start": "2021-02-04"
+          },
+          {
+            "year": 2021,
+            "period": "summer",
+            "Q_min": 0.62,
+            "Q_min_start": "2021-09-14",
+            "Q_mean": 3.98,
+            "Q_max": 29.73,
+            "Q_max_start": "2021-07-18"
+          },
+          {
+            "year": 2022,
+            "period": "winter",
+            "Q_min": 1.48,
+            "Q_min_start": "2022-01-05",
+            "Q_mean": 5.21,
+            "Q_max": 38.66,
+            "Q_max_start": "2022-02-21"
+          },
+          {
+            "year": 2022,
+            "period": "summer",
+            "Q_min": 0.49,
+            "Q_min_start": "2022-08-17",
+            "Q_mean": 3.12,
+            "Q_max": 22.05,
+            "Q_max_start": "2022-06-09"
+          }
+        ],
+        "return_periods": [
+          2,
+          10
+        ]
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "reason": "precondition_failed",
+            "formula": "fisher_tippett_minima",
+            "constraint": "likelihood_has_a_maximum",
+            "class": "precondition",
+            "text": "the GEV likelihood of the negated minima has a maximum the search settles on (precondition likelihood_has_a_maximum of fit_maximum_likelihood)",
+            "source": "Smith, R.L. (1985). Maximum likelihood estimation in a class of nonregular cases. Biometrika 72(1), 67-90, the bound placed at the closest value makes the likelihood grow without limit"
+          }
+        }
+      },
+      "sha256": "f47675de9ceaa18ca7ce6c94a86fd1a0e36a40560e0ca7e75cf8e044be492a8a",
+      "iterative": "scipy.optimize.minimize (Nelder-Mead, xatol 1e-10, fatol 1e-12, run again until a run gains at most 1e-9): the search for the maximum likelihood of the GEV of the negated annual minima, which finds none (precondition likelihood_has_a_maximum of statistics.low_flows.fisher_tippett_minima)"
+    },
+    {
+      "name": "daily-period-level",
+      "options": {
+        "input_file": "tests/fixtures/daily_flows_15y.csv",
+        "value_column": "Q",
+        "date_column": "date",
+        "first_year": 2012,
+        "last_year": 2020,
+        "return_periods": [
+          2,
+          10
+        ],
+        "confidence_level": 0.9
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-stats-low-flow/1",
+          "n_years": 9,
+          "hydrological_years": [
+            2012,
+            2013,
+            2014,
+            2015,
+            2016,
+            2017,
+            2018,
+            2019,
+            2020
+          ],
+          "annual_minima": [
+            1.35,
+            1.36,
+            0.67,
+            1.12,
+            2.01,
+            1.29,
+            1.22,
+            1.02,
+            1.11
+          ],
+          "fisher_tippett": {
+            "distribution_name": "fisher_tippett",
+            "parameters": {
+              "shape": 0.4631552031807399,
+              "loc": 1.3273506514978484,
+              "scale": 0.3667872763882612
+            },
+            "return_periods": [
+              2.0,
+              10.0
+            ],
+            "quantiles": [
+              1.2037093384514461,
+              0.8146964397811344
+            ],
+            "non_exceedance_probabilities": [
+              0.5,
+              0.1
+            ],
+            "ks_statistic": 0.22472034279773162,
+            "ks_p_value": 0.6747970341632692,
+            "ks_valid": false,
+            "intervals": [
+              {
+                "confidence_level": 0.9,
+                "ci_method": "delta",
+                "ci_lower": [
+                  0.995301714739471,
+                  0.6503366764272068
+                ],
+                "ci_upper": [
+                  1.412116962163421,
+                  0.9790562031350619
+                ],
+                "ci_samples": null
+              }
+            ]
+          },
+          "empirical": {
+            "values_ascending": [
+              0.67,
+              1.02,
+              1.11,
+              1.12,
+              1.22,
+              1.29,
+              1.35,
+              1.36,
+              2.01
+            ],
+            "non_exceedance_probabilities": [
+              0.1,
+              0.2,
+              0.3,
+              0.4,
+              0.5,
+              0.6,
+              0.7,
+              0.8,
+              0.9
+            ],
+            "return_periods": [
+              10.0,
+              5.0,
+              3.3333333333333335,
+              2.5,
+              2.0,
+              1.6666666666666667,
+              1.4285714285714286,
+              1.25,
+              1.1111111111111112
+            ]
+          },
+          "incomplete_years": [],
+          "source": "daily"
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "small_sample",
+            "details": {
+              "years": 9,
+              "minimum": 10
+            }
+          }
+        ]
+      },
+      "sha256": "4e3f8ad5a63527203b2bcfbe5339bc4fd15797d56b6bea1574c0aa9c3597aa65",
+      "iterative": "scipy.optimize.minimize (Nelder-Mead, xatol 1e-10, fatol 1e-12, run again until a run gains at most 1e-9): the maximum likelihood of the GEV of the negated annual minima (statistics.low_flows.fisher_tippett_minima), from an L-moments start whose shape scipy.optimize.brentq solves"
+    },
+    {
+      "name": "error-return-period-not-above-1",
+      "options": {
+        "input_file": "tests/fixtures/daily_flows_15y.csv",
+        "value_column": "Q",
+        "date_column": "date",
+        "return_periods": [
+          0.5
+        ]
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "return_periods",
+            "reason": "exclusive_minimum",
+            "index": 0,
+            "exclusive_minimum": 1,
+            "value": 0.5
+          }
+        }
+      },
+      "sha256": "093320c0d55b5d227711ec67ab6235f27fb0e43ea99de19e462d0ed9625187be"
+    },
+    {
+      "name": "error-too-few-minima",
+      "options": {
+        "values": [
+          0.94,
+          1.05,
+          1.16,
+          0.95,
+          1.06,
+          1.17,
+          0.95,
+          1.06,
+          1.18,
+          0.96,
+          1.07,
+          0.86,
+          0.97,
+          1.08,
+          0.87,
+          0.98,
+          1.1,
+          0.88,
+          1.0,
+          1.12,
+          0.9,
+          1.02,
+          0.81,
+          0.93,
+          1.04,
+          0.83,
+          0.95,
+          1.07,
+          0.86,
+          0.98,
+          1.1,
+          0.89,
+          1.01,
+          0.8,
+          0.92,
+          1.05,
+          0.84,
+          0.96,
+          1.09,
+          0.88,
+          1.0,
+          1.13,
+          0.92,
+          1.05,
+          0.84,
+          0.97,
+          1.09,
+          0.89,
+          1.02,
+          1.14,
+          0.94,
+          1.07,
+          1.19,
+          0.99,
+          1.12,
+          0.92,
+          1.05,
+          1.18,
+          0.98,
+          1.11,
+          1.24
+        ],
+        "dates": [
+          "2022-11-01",
+          "2022-11-02",
+          "2022-11-03",
+          "2022-11-04",
+          "2022-11-05",
+          "2022-11-06",
+          "2022-11-07",
+          "2022-11-08",
+          "2022-11-09",
+          "2022-11-10",
+          "2022-11-11",
+          "2022-11-12",
+          "2022-11-13",
+          "2022-11-14",
+          "2022-11-15",
+          "2022-11-16",
+          "2022-11-17",
+          "2022-11-18",
+          "2022-11-19",
+          "2022-11-20",
+          "2022-11-21",
+          "2022-11-22",
+          "2022-11-23",
+          "2022-11-24",
+          "2022-11-25",
+          "2022-11-26",
+          "2022-11-27",
+          "2022-11-28",
+          "2022-11-29",
+          "2022-11-30",
+          "2022-12-01",
+          "2022-12-02",
+          "2022-12-03",
+          "2022-12-04",
+          "2022-12-05",
+          "2022-12-06",
+          "2022-12-07",
+          "2022-12-08",
+          "2022-12-09",
+          "2022-12-10",
+          "2022-12-11",
+          "2022-12-12",
+          "2022-12-13",
+          "2022-12-14",
+          "2022-12-15",
+          "2022-12-16",
+          "2022-12-17",
+          "2022-12-18",
+          "2022-12-19",
+          "2022-12-20",
+          "2022-12-21",
+          "2022-12-22",
+          "2022-12-23",
+          "2022-12-24",
+          "2022-12-25",
+          "2022-12-26",
+          "2022-12-27",
+          "2022-12-28",
+          "2022-12-29",
+          "2022-12-30",
+          "2022-12-31"
+        ]
+      },
+      "canonical": {
+        "error": {
+          "code": "calculation_error",
+          "details": {
+            "count": 0,
+            "minimum": 4,
+            "incomplete_years": [
+              2023
+            ]
+          }
+        }
+      },
+      "sha256": "9f897caff60395bc062844d28e883d60f08dd986f552f97afc5cbc9eecc458d6"
+    }
+  ]
+}

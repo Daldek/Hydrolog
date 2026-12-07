@@ -1,0 +1,92 @@
+{
+  "command": "tc giandotti",
+  "computation_version": 1,
+  "cases": [
+    {
+      "name": "example-1",
+      "options": {
+        "area_km2": 145.0,
+        "length_km": 21.5,
+        "elevation_diff_m": 320.0
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-tc-giandotti/1",
+          "method": "giandotti",
+          "tc_min": 337.1559157819843,
+          "tc_h": 5.619265263033071,
+          "parameters": {
+            "area_km2": 145.0,
+            "length_km": 21.5,
+            "elevation_diff_m": 320.0
+          },
+          "watershed_name": null
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "outside_applicability",
+            "details": {
+              "method": "giandotti",
+              "parameter": "area_km2",
+              "field": "area_km2",
+              "value": 145.0,
+              "minimum": 170.0,
+              "maximum": 70000.0,
+              "constraint": null,
+              "condition": null,
+              "source": null
+            }
+          }
+        ]
+      },
+      "sha256": "8e1b83f53a4239eb335153a792b4d725df7f1906607f960981dc1d11b2850710"
+    },
+    {
+      "name": "within-applicability",
+      "options": {
+        "area_km2": 600.0,
+        "length_km": 50.0,
+        "elevation_diff_m": 800.0
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-tc-giandotti/1",
+          "method": "giandotti",
+          "tc_min": 458.6814033440481,
+          "tc_h": 7.644690055734134,
+          "parameters": {
+            "area_km2": 600.0,
+            "length_km": 50.0,
+            "elevation_diff_m": 800.0
+          },
+          "watershed_name": null
+        },
+        "notices": []
+      },
+      "sha256": "f0ee589d147c724d72081e83a2f631657406d08c894632a7240b84317fbd2d27"
+    },
+    {
+      "name": "error-zero-elevation-difference",
+      "options": {
+        "area_km2": 145.0,
+        "length_km": 21.5,
+        "elevation_diff_m": 0.0
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "elevation_diff_m",
+            "reason": "exclusive_minimum",
+            "exclusive_minimum": 0,
+            "value": 0.0
+          }
+        }
+      },
+      "sha256": "9ff65d27a33897e3e9ae05c7ce11ede0c69d6e4a926d6f3bf4a54221677ada7f"
+    }
+  ]
+}

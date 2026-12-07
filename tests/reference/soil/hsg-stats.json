@@ -1,0 +1,185 @@
+{
+  "command": "soil hsg-stats",
+  "computation_version": 1,
+  "cases": [
+    {
+      "name": "example-1",
+      "options": {
+        "hsg_path": "tests/fixtures/hsg_result.tif"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-soil-hsg-stats/1",
+          "groups": {
+            "A": {
+              "count": 12,
+              "area_m2": 750000.0,
+              "area_ha": 75.0,
+              "percent": 25.53191489361702
+            },
+            "B": {
+              "count": 12,
+              "area_m2": 750000.0,
+              "area_ha": 75.0,
+              "percent": 25.53191489361702
+            },
+            "C": {
+              "count": 12,
+              "area_m2": 750000.0,
+              "area_ha": 75.0,
+              "percent": 25.53191489361702
+            },
+            "D": {
+              "count": 11,
+              "area_m2": 687500.0,
+              "area_ha": 68.75,
+              "percent": 23.404255319148938
+            }
+          },
+          "nodata": {
+            "count": 1,
+            "area_m2": 62500.0,
+            "area_ha": 6.25,
+            "percent": 2.083333333333333
+          },
+          "total_area_m2": 3000000.0,
+          "valid_area_m2": 2937500.0
+        },
+        "notices": []
+      },
+      "sha256": "1275212c8865679f854a3983af00f1e4ccc3a4e99d81d0b06792aeabf6c1fce3"
+    },
+    {
+      "name": "example-2",
+      "options": {
+        "hsg_path": "tests/fixtures/hsg_result.tif",
+        "bbox": [
+          500250.0,
+          598750.0,
+          501250.0,
+          600000.0
+        ],
+        "bbox_crs": "EPSG:2180"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-soil-hsg-stats/1",
+          "groups": {
+            "A": {
+              "count": 5,
+              "area_m2": 312500.0,
+              "area_ha": 31.25,
+              "percent": 25.0
+            },
+            "B": {
+              "count": 10,
+              "area_m2": 625000.0,
+              "area_ha": 62.5,
+              "percent": 50.0
+            },
+            "C": {
+              "count": 5,
+              "area_m2": 312500.0,
+              "area_ha": 31.25,
+              "percent": 25.0
+            },
+            "D": {
+              "count": 0,
+              "area_m2": 0.0,
+              "area_ha": 0.0,
+              "percent": 0.0
+            }
+          },
+          "nodata": {
+            "count": 0,
+            "area_m2": 0.0,
+            "area_ha": 0.0,
+            "percent": 0.0
+          },
+          "total_area_m2": 1250000.0,
+          "valid_area_m2": 1250000.0
+        },
+        "notices": []
+      },
+      "sha256": "1b64d1d34df76ae842b7a040f8305329efffb4a461a29b39f39ca7fa2160e62f"
+    },
+    {
+      "name": "bbox-outside-raster",
+      "options": {
+        "hsg_path": "tests/fixtures/hsg_result.tif",
+        "bbox": [
+          0.0,
+          0.0,
+          10.0,
+          10.0
+        ],
+        "bbox_crs": "EPSG:2180"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-soil-hsg-stats/1",
+          "groups": {
+            "A": {
+              "count": 0,
+              "area_m2": 0.0,
+              "area_ha": 0.0,
+              "percent": 0.0
+            },
+            "B": {
+              "count": 0,
+              "area_m2": 0.0,
+              "area_ha": 0.0,
+              "percent": 0.0
+            },
+            "C": {
+              "count": 0,
+              "area_m2": 0.0,
+              "area_ha": 0.0,
+              "percent": 0.0
+            },
+            "D": {
+              "count": 0,
+              "area_m2": 0.0,
+              "area_ha": 0.0,
+              "percent": 0.0
+            }
+          },
+          "nodata": {
+            "count": 0,
+            "area_m2": 0.0,
+            "area_ha": 0.0,
+            "percent": 0.0
+          },
+          "total_area_m2": 0.0,
+          "valid_area_m2": 0.0
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "empty_area"
+          }
+        ]
+      },
+      "sha256": "13c9fb0f02f02278c0fae1ca16011de1c1feab89968f6dfaf1ec98947ccd6942"
+    },
+    {
+      "name": "error-bbox-crs-without-bbox",
+      "options": {
+        "hsg_path": "tests/fixtures/hsg_result.tif",
+        "bbox_crs": "EPSG:2180"
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "bbox_crs"
+          }
+        }
+      },
+      "sha256": "8a6e75c8047491bcae323f5371f0881daa4d4ffb499bc4de9d68d5a5a2b69b58"
+    }
+  ]
+}

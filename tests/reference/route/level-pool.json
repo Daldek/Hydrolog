@@ -1,0 +1,584 @@
+{
+  "command": "route level-pool",
+  "computation_version": 1,
+  "cases": [
+    {
+      "name": "example-1",
+      "options": {
+        "rating_file": "tests/fixtures/pond_rating.csv",
+        "input_file": "tests/fixtures/flood_inflow.csv",
+        "output": "outflow.csv"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-route-level-pool/1",
+          "model": "level-pool",
+          "parameters": {
+            "subreaches": 1,
+            "substeps": 1,
+            "timestep_limit_min": 175.8620689655172,
+            "storage_peak_m3": 211556.62767419496,
+            "storage_peak_time_min": 120.0,
+            "stage_peak_m": 102.64507048753427,
+            "stage_peak_time_min": 120.0
+          },
+          "timestep_min": 10.0,
+          "extension_min": 770.0,
+          "inflow_peak_m3s": 40.0,
+          "inflow_time_to_peak_min": 60.0,
+          "outflow_peak_m3s": 18.935635310795124,
+          "outflow_time_to_peak_min": 120.0,
+          "peak_attenuation_pct": 52.66091172301219,
+          "peak_delay_min": 60.0,
+          "inflow_volume_m3": 239517.0,
+          "outflow_volume_m3": 332800.3163474147,
+          "storage_start_m3": 98711.02362204723,
+          "storage_end_m3": 99213.70727463247,
+          "balance_error_m3": 7.275957614183426e-11,
+          "times_min": null,
+          "outflow_m3s": null,
+          "files": [
+            {
+              "path": "$CASE/outflow.csv",
+              "size_bytes": 2646,
+              "sha256": "beacd11e52d16b87431a4de170e60b5c461cdbeec294efe83b2328231bc377db",
+              "status": "written"
+            }
+          ]
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "tail_extended"
+          }
+        ]
+      },
+      "sha256": "ba62d7f2442e369f10d4d3323fbb0c88454610792382e6a5c2ed0704a4c8e25a"
+    },
+    {
+      "name": "example-2",
+      "options": {
+        "storage_m3": [
+          0,
+          30000,
+          90000,
+          180000
+        ],
+        "outflow_m3s": [
+          0,
+          10,
+          40,
+          100
+        ],
+        "stage_m": [
+          0,
+          0.8,
+          1.9,
+          3.4
+        ],
+        "times_min": [
+          0,
+          10,
+          20,
+          30,
+          40,
+          50,
+          60,
+          70
+        ],
+        "discharge_m3s": [
+          0,
+          10,
+          40,
+          90,
+          60,
+          30,
+          10,
+          0
+        ]
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-route-level-pool/1",
+          "model": "level-pool",
+          "parameters": {
+            "subreaches": 1,
+            "substeps": 1,
+            "timestep_limit_min": 50.0,
+            "storage_peak_m3": 82961.62835796867,
+            "storage_peak_time_min": 50.0,
+            "stage_peak_m": 1.7709631865627589,
+            "stage_peak_time_min": 50.0
+          },
+          "timestep_min": 10.0,
+          "extension_min": 300.0,
+          "inflow_peak_m3s": 90.0,
+          "inflow_time_to_peak_min": 30.0,
+          "outflow_peak_m3s": 36.48081417898433,
+          "outflow_time_to_peak_min": 50.0,
+          "peak_attenuation_pct": 59.46576202335074,
+          "peak_delay_min": 20.0,
+          "inflow_volume_m3": 144000.0,
+          "outflow_volume_m3": 143865.83215888584,
+          "storage_start_m3": 0.0,
+          "storage_end_m3": 134.1678411141423,
+          "balance_error_m3": 1.9696244635269977e-11,
+          "times_min": [
+            0.0,
+            10.0,
+            20.0,
+            30.0,
+            40.0,
+            50.0,
+            60.0,
+            70.0,
+            80.0,
+            90.0,
+            100.0,
+            110.0,
+            120.0,
+            130.0,
+            140.0,
+            150.0,
+            160.0,
+            170.0,
+            180.0,
+            190.0,
+            200.0,
+            210.0,
+            220.0,
+            230.0,
+            240.0,
+            250.0,
+            260.0,
+            270.0,
+            280.0,
+            290.0,
+            300.0,
+            310.0,
+            320.0,
+            330.0,
+            340.0,
+            350.0,
+            360.0,
+            370.0
+          ],
+          "outflow_m3s": [
+            0.0,
+            0.9090909090909092,
+            5.289256198347108,
+            18.817822493711823,
+            33.474042712743525,
+            36.48081417898433,
+            32.181471349684074,
+            25.090652736723012,
+            18.54526506627353,
+            13.707369831593478,
+            10.131534223351702,
+            8.249578236272088,
+            6.749654920586254,
+            5.522444935025118,
+            4.5183640377478245,
+            3.696843303611855,
+            3.024689975682427,
+            2.4747463437401676,
+            2.024792463060137,
+            1.6566483788673847,
+            1.3554395827096783,
+            1.1089960222170094,
+            0.9073603818139169,
+            0.7423857669386592,
+            0.6074065365861757,
+            0.4969689844795983,
+            0.40661098730148953,
+            0.33268171688303694,
+            0.272194131995212,
+            0.22270428981426438,
+            0.1822126007571254,
+            0.1490830369831026,
+            0.12197703025890211,
+            0.09979938839364719,
+            0.0816540450493477,
+            0.0668078550403754,
+            0.05466097230576168,
+            0.0447226137047141
+          ]
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "tail_extended"
+          }
+        ]
+      },
+      "sha256": "93053ce0fef8ae65c8e1c44f37fec9e32e8b22f9c24d732cd094c67f13a023cb"
+    },
+    {
+      "name": "subreaches",
+      "options": {
+        "storage_m3": [
+          0,
+          30000,
+          90000,
+          180000
+        ],
+        "outflow_m3s": [
+          0,
+          10,
+          40,
+          100
+        ],
+        "times_min": [
+          0,
+          10,
+          20,
+          30,
+          40,
+          50,
+          60,
+          70
+        ],
+        "discharge_m3s": [
+          0,
+          10,
+          40,
+          90,
+          60,
+          30,
+          10,
+          0
+        ],
+        "subreaches": 2
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-route-level-pool/1",
+          "model": "level-pool",
+          "parameters": {
+            "subreaches": 2,
+            "substeps": 1,
+            "timestep_limit_min": 25.0,
+            "storage_peak_m3": 95698.8726811212,
+            "storage_peak_time_min": 50.0
+          },
+          "timestep_min": 10.0,
+          "extension_min": 190.0,
+          "inflow_peak_m3s": 90.0,
+          "inflow_time_to_peak_min": 30.0,
+          "outflow_peak_m3s": 40.01226620556009,
+          "outflow_time_to_peak_min": 60.0,
+          "peak_attenuation_pct": 55.541926438266565,
+          "peak_delay_min": 30.0,
+          "inflow_volume_m3": 144000.0,
+          "outflow_volume_m3": 143890.75371850823,
+          "storage_start_m3": 0.0,
+          "storage_end_m3": 109.24628149174598,
+          "balance_error_m3": 2.1174173525650986e-11,
+          "times_min": [
+            0.0,
+            10.0,
+            20.0,
+            30.0,
+            40.0,
+            50.0,
+            60.0,
+            70.0,
+            80.0,
+            90.0,
+            100.0,
+            110.0,
+            120.0,
+            130.0,
+            140.0,
+            150.0,
+            160.0,
+            170.0,
+            180.0,
+            190.0,
+            200.0,
+            210.0,
+            220.0,
+            230.0,
+            240.0,
+            250.0,
+            260.0
+          ],
+          "outflow_m3s": [
+            0.0,
+            0.2777777777777778,
+            2.0370370370370368,
+            8.74406457739791,
+            25.329826868288407,
+            38.22634520859373,
+            40.01226620556009,
+            34.22368608986724,
+            25.78890226556625,
+            18.105506603269824,
+            12.487297862708408,
+            8.952331612991067,
+            6.847142704767391,
+            5.150709556138269,
+            3.8244382060655187,
+            2.8100466942481273,
+            2.0469786118572726,
+            1.4803951739216403,
+            1.0640919599589547,
+            0.7608358693134329,
+            0.5415180657694862,
+            0.3838748124422337,
+            0.2711583873587621,
+            0.19093348872624563,
+            0.13406314614221101,
+            0.09389153320017218,
+            0.06560509042591357
+          ]
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "tail_extended"
+          }
+        ]
+      },
+      "sha256": "1a1481d8a6e46461aabcb01566bf4a7e24f5b5b70e77af52729b9cdf4e68b2fc"
+    },
+    {
+      "name": "without-stage",
+      "options": {
+        "storage_m3": [
+          0,
+          30000,
+          90000,
+          180000
+        ],
+        "outflow_m3s": [
+          0,
+          10,
+          40,
+          100
+        ],
+        "times_min": [
+          0,
+          10,
+          20,
+          30,
+          40,
+          50,
+          60,
+          70
+        ],
+        "discharge_m3s": [
+          0,
+          10,
+          40,
+          90,
+          60,
+          30,
+          10,
+          0
+        ]
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-route-level-pool/1",
+          "model": "level-pool",
+          "parameters": {
+            "subreaches": 1,
+            "substeps": 1,
+            "timestep_limit_min": 50.0,
+            "storage_peak_m3": 82961.62835796867,
+            "storage_peak_time_min": 50.0
+          },
+          "timestep_min": 10.0,
+          "extension_min": 300.0,
+          "inflow_peak_m3s": 90.0,
+          "inflow_time_to_peak_min": 30.0,
+          "outflow_peak_m3s": 36.48081417898433,
+          "outflow_time_to_peak_min": 50.0,
+          "peak_attenuation_pct": 59.46576202335074,
+          "peak_delay_min": 20.0,
+          "inflow_volume_m3": 144000.0,
+          "outflow_volume_m3": 143865.83215888584,
+          "storage_start_m3": 0.0,
+          "storage_end_m3": 134.1678411141423,
+          "balance_error_m3": 1.9696244635269977e-11,
+          "times_min": [
+            0.0,
+            10.0,
+            20.0,
+            30.0,
+            40.0,
+            50.0,
+            60.0,
+            70.0,
+            80.0,
+            90.0,
+            100.0,
+            110.0,
+            120.0,
+            130.0,
+            140.0,
+            150.0,
+            160.0,
+            170.0,
+            180.0,
+            190.0,
+            200.0,
+            210.0,
+            220.0,
+            230.0,
+            240.0,
+            250.0,
+            260.0,
+            270.0,
+            280.0,
+            290.0,
+            300.0,
+            310.0,
+            320.0,
+            330.0,
+            340.0,
+            350.0,
+            360.0,
+            370.0
+          ],
+          "outflow_m3s": [
+            0.0,
+            0.9090909090909092,
+            5.289256198347108,
+            18.817822493711823,
+            33.474042712743525,
+            36.48081417898433,
+            32.181471349684074,
+            25.090652736723012,
+            18.54526506627353,
+            13.707369831593478,
+            10.131534223351702,
+            8.249578236272088,
+            6.749654920586254,
+            5.522444935025118,
+            4.5183640377478245,
+            3.696843303611855,
+            3.024689975682427,
+            2.4747463437401676,
+            2.024792463060137,
+            1.6566483788673847,
+            1.3554395827096783,
+            1.1089960222170094,
+            0.9073603818139169,
+            0.7423857669386592,
+            0.6074065365861757,
+            0.4969689844795983,
+            0.40661098730148953,
+            0.33268171688303694,
+            0.272194131995212,
+            0.22270428981426438,
+            0.1822126007571254,
+            0.1490830369831026,
+            0.12197703025890211,
+            0.09979938839364719,
+            0.0816540450493477,
+            0.0668078550403754,
+            0.05466097230576168,
+            0.0447226137047141
+          ]
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "tail_extended"
+          }
+        ]
+      },
+      "sha256": "9d8f5ca93f22d669b82eb83685bdd55ce2a4e526df0dc55b096c9c5791a8b5e6"
+    },
+    {
+      "name": "error-decreasing-storage-file",
+      "options": {
+        "rating_file": "rating_decreasing.csv",
+        "times_min": [
+          0,
+          10,
+          20,
+          30,
+          40,
+          50,
+          60,
+          70
+        ],
+        "discharge_m3s": [
+          0,
+          10,
+          40,
+          90,
+          60,
+          30,
+          10,
+          0
+        ]
+      },
+      "canonical": {
+        "error": {
+          "code": "data_error",
+          "details": {
+            "path": "$CASE/rating_decreasing.csv",
+            "reason": "decreasing",
+            "column": "storage_m3",
+            "row": 3
+          }
+        }
+      },
+      "sha256": "edecf3056c2dcacb0a41151207a917e30caf49cf1872dc91a09959b548e1e82a"
+    },
+    {
+      "name": "error-rating-length-mismatch",
+      "options": {
+        "storage_m3": [
+          0,
+          30000,
+          90000
+        ],
+        "outflow_m3s": [
+          0,
+          10
+        ],
+        "times_min": [
+          0,
+          10,
+          20,
+          30,
+          40,
+          50,
+          60,
+          70
+        ],
+        "discharge_m3s": [
+          0,
+          10,
+          40,
+          90,
+          60,
+          30,
+          10,
+          0
+        ]
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "outflow_m3s",
+            "reason": "length_mismatch",
+            "rows": 3,
+            "values": 2
+          }
+        }
+      },
+      "sha256": "48fd55837431e6b47a1c3716b9a48c403622a462ee810c29185936368156a69d"
+    }
+  ]
+}

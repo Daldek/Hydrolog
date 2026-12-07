@@ -1,0 +1,322 @@
+{
+  "command": "route lag",
+  "computation_version": 1,
+  "cases": [
+    {
+      "name": "example-1",
+      "options": {
+        "lag_min": 30.0,
+        "input_file": "tests/fixtures/flood_inflow.csv",
+        "output": "outflow.csv"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-route-lag/1",
+          "model": "lag",
+          "parameters": {
+            "lag_min": 30.0,
+            "lag_steps": 3.0
+          },
+          "timestep_min": 10.0,
+          "extension_min": 10.0,
+          "inflow_peak_m3s": 40.0,
+          "inflow_time_to_peak_min": 60.0,
+          "outflow_peak_m3s": 40.0,
+          "outflow_time_to_peak_min": 90.0,
+          "peak_attenuation_pct": 0.0,
+          "peak_delay_min": 30.0,
+          "inflow_volume_m3": 239517.0,
+          "outflow_volume_m3": 240665.99999999997,
+          "storage_start_m3": 3600.0,
+          "storage_end_m3": 3669.0,
+          "balance_error_m3": 0.0,
+          "times_min": null,
+          "outflow_m3s": null,
+          "files": [
+            {
+              "path": "$CASE/outflow.csv",
+              "size_bytes": 366,
+              "sha256": "e6333ec55caeaf68ff7f1950629a69ace995b8796a18b6f1c5d426090965b362",
+              "status": "written"
+            }
+          ]
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "tail_extended"
+          }
+        ]
+      },
+      "sha256": "4ef6d95bf743ed7c29afb3c6362fabf6df072d99f0f97e2205cb5cb45449d101"
+    },
+    {
+      "name": "example-2",
+      "options": {
+        "lag_min": 25.0,
+        "times_min": [
+          0,
+          10,
+          20,
+          30,
+          40,
+          50,
+          60,
+          70
+        ],
+        "discharge_m3s": [
+          0,
+          10,
+          40,
+          90,
+          60,
+          30,
+          10,
+          0
+        ]
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-route-lag/1",
+          "model": "lag",
+          "parameters": {
+            "lag_min": 25.0,
+            "lag_steps": 2.5
+          },
+          "timestep_min": 10.0,
+          "extension_min": 30.0,
+          "inflow_peak_m3s": 90.0,
+          "inflow_time_to_peak_min": 30.0,
+          "outflow_peak_m3s": 75.0,
+          "outflow_time_to_peak_min": 60.0,
+          "peak_attenuation_pct": 16.666666666666664,
+          "peak_delay_min": 30.0,
+          "inflow_volume_m3": 144000.0,
+          "outflow_volume_m3": 144000.0,
+          "storage_start_m3": 0.0,
+          "storage_end_m3": 0.0,
+          "balance_error_m3": 0.0,
+          "times_min": [
+            0.0,
+            10.0,
+            20.0,
+            30.0,
+            40.0,
+            50.0,
+            60.0,
+            70.0,
+            80.0,
+            90.0,
+            100.0
+          ],
+          "outflow_m3s": [
+            0.0,
+            0.0,
+            0.0,
+            5.0,
+            25.0,
+            65.0,
+            75.0,
+            45.0,
+            20.0,
+            5.0,
+            0.0
+          ]
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "lag_interpolated"
+          },
+          {
+            "level": "info",
+            "code": "tail_extended"
+          }
+        ]
+      },
+      "sha256": "96db08bb0a891c71c8ef7aac54fe01e3ea6ed331a843e998f3321a8bf92a3071"
+    },
+    {
+      "name": "check",
+      "options": {
+        "lag_min": 30.0,
+        "times_min": [
+          0,
+          10,
+          20,
+          30,
+          40,
+          50,
+          60,
+          70
+        ],
+        "discharge_m3s": [
+          0,
+          10,
+          40,
+          90,
+          60,
+          30,
+          10,
+          0
+        ],
+        "output": "outflow.csv",
+        "check": true
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-plan/1",
+          "targets": [
+            {
+              "option": "output",
+              "path": "$CASE/outflow.csv",
+              "action": "write"
+            }
+          ]
+        },
+        "notices": []
+      },
+      "sha256": "502b99b01a4a6684bfd3e8c5b3b2eb578e4e14b7df63584cb9ee4240adcfd9cc"
+    },
+    {
+      "name": "no-extension",
+      "options": {
+        "lag_min": 20.0,
+        "times_min": [
+          0,
+          10,
+          20,
+          30,
+          40,
+          50,
+          60,
+          70
+        ],
+        "discharge_m3s": [
+          0,
+          10,
+          40,
+          90,
+          60,
+          30,
+          10,
+          0
+        ],
+        "extend_min": 0,
+        "initial_outflow_m3s": 5.0
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-route-lag/1",
+          "model": "lag",
+          "parameters": {
+            "lag_min": 20.0,
+            "lag_steps": 2.0
+          },
+          "timestep_min": 10.0,
+          "extension_min": 0.0,
+          "inflow_peak_m3s": 90.0,
+          "inflow_time_to_peak_min": 30.0,
+          "outflow_peak_m3s": 90.0,
+          "outflow_time_to_peak_min": 50.0,
+          "peak_attenuation_pct": 0.0,
+          "peak_delay_min": 20.0,
+          "inflow_volume_m3": 144000.0,
+          "outflow_volume_m3": 133500.0,
+          "storage_start_m3": 6000.0,
+          "storage_end_m3": 15000.0,
+          "balance_error_m3": 1500.0,
+          "times_min": [
+            0.0,
+            10.0,
+            20.0,
+            30.0,
+            40.0,
+            50.0,
+            60.0,
+            70.0
+          ],
+          "outflow_m3s": [
+            5.0,
+            5.0,
+            0.0,
+            10.0,
+            40.0,
+            90.0,
+            60.0,
+            30.0
+          ]
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "tail_truncated"
+          }
+        ]
+      },
+      "sha256": "3cf3b7dded4c0ec8fabb3b89f6fb82a76111db24a9c96d196acdc9ab2fffb1e3"
+    },
+    {
+      "name": "error-negative-lag",
+      "options": {
+        "lag_min": -5.0,
+        "times_min": [
+          0,
+          10,
+          20,
+          30,
+          40,
+          50,
+          60,
+          70
+        ],
+        "discharge_m3s": [
+          0,
+          10,
+          40,
+          90,
+          60,
+          30,
+          10,
+          0
+        ]
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "lag_min",
+            "reason": "exclusive_minimum",
+            "exclusive_minimum": 0,
+            "value": -5.0
+          }
+        }
+      },
+      "sha256": "6297cff39c36ecdbf9faed09bd4266bc905b02eb6c4a7b7e877b48f16c2d5818"
+    },
+    {
+      "name": "error-malformed-file",
+      "options": {
+        "lag_min": 30.0,
+        "input_file": "inflow_malformed.csv"
+      },
+      "canonical": {
+        "error": {
+          "code": "data_error",
+          "details": {
+            "path": "$CASE/inflow_malformed.csv",
+            "reason": "bad_number",
+            "column": "discharge_m3s",
+            "row": 2,
+            "value": "x"
+          }
+        }
+      },
+      "sha256": "710615991dc3f3967b4ced431049ab86c343f4e789c499c0ecafefce8485010b"
+    }
+  ]
+}

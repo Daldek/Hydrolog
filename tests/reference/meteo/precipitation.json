@@ -1,0 +1,4453 @@
+{
+  "command": "meteo precipitation",
+  "computation_version": 1,
+  "cases": [
+    {
+      "name": "example-1",
+      "options": {
+        "index": "sums",
+        "input_file": "tests/fixtures/meteo_daily.csv"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-meteo-precipitation/1",
+          "index": "sums",
+          "year_type": "calendar",
+          "first_year": 2019,
+          "last_year": 2023,
+          "period_years": 5,
+          "reference_first_year": 2019,
+          "reference_last_year": 2023,
+          "reference_period_years": 5,
+          "years": [
+            {
+              "year": 2019,
+              "total_mm": 655.3,
+              "percent_of_normal": 93.17701927383635,
+              "winter_mm": null,
+              "summer_mm": 373.6,
+              "djf_mm": null,
+              "mam_mm": 138.1,
+              "jja_mm": 214.1,
+              "son_mm": 175.4,
+              "months": [
+                {
+                  "month": 1,
+                  "total_mm": 44.0,
+                  "percent_of_normal": 114.76264997391758
+                },
+                {
+                  "month": 2,
+                  "total_mm": 22.1,
+                  "percent_of_normal": 102.12569316081328
+                },
+                {
+                  "month": 3,
+                  "total_mm": 58.8,
+                  "percent_of_normal": 111.68091168091168
+                },
+                {
+                  "month": 4,
+                  "total_mm": 54.1,
+                  "percent_of_normal": 80.86696562032884
+                },
+                {
+                  "month": 5,
+                  "total_mm": 25.2,
+                  "percent_of_normal": 38.733476790654784
+                },
+                {
+                  "month": 6,
+                  "total_mm": 96.6,
+                  "percent_of_normal": 114.07652338214456
+                },
+                {
+                  "month": 7,
+                  "total_mm": 42.5,
+                  "percent_of_normal": 47.38015607580825
+                },
+                {
+                  "month": 8,
+                  "total_mm": 75.0,
+                  "percent_of_normal": 111.81513231457323
+                },
+                {
+                  "month": 9,
+                  "total_mm": 68.6,
+                  "percent_of_normal": 103.75075620084695
+                },
+                {
+                  "month": 10,
+                  "total_mm": 65.7,
+                  "percent_of_normal": 135.2965403624382
+                },
+                {
+                  "month": 11,
+                  "total_mm": 41.1,
+                  "percent_of_normal": 69.47261663286004
+                },
+                {
+                  "month": 12,
+                  "total_mm": 61.6,
+                  "percent_of_normal": 141.93548387096774
+                }
+              ]
+            },
+            {
+              "year": 2020,
+              "total_mm": 736.7,
+              "percent_of_normal": 104.75127437667518,
+              "winter_mm": 302.1,
+              "summer_mm": 432.0,
+              "djf_mm": 125.2,
+              "mam_mm": 195.9,
+              "jja_mm": 224.2,
+              "son_mm": 215.6,
+              "months": [
+                {
+                  "month": 1,
+                  "total_mm": 59.3,
+                  "percent_of_normal": 154.66875326030254
+                },
+                {
+                  "month": 2,
+                  "total_mm": 4.3,
+                  "percent_of_normal": 19.87060998151571
+                },
+                {
+                  "month": 3,
+                  "total_mm": 35.3,
+                  "percent_of_normal": 67.04653371320038
+                },
+                {
+                  "month": 4,
+                  "total_mm": 100.5,
+                  "percent_of_normal": 150.22421524663676
+                },
+                {
+                  "month": 5,
+                  "total_mm": 60.1,
+                  "percent_of_normal": 92.37626806025209
+                },
+                {
+                  "month": 6,
+                  "total_mm": 88.4,
+                  "percent_of_normal": 104.39300897496459
+                },
+                {
+                  "month": 7,
+                  "total_mm": 63.5,
+                  "percent_of_normal": 70.79152731326644
+                },
+                {
+                  "month": 8,
+                  "total_mm": 72.3,
+                  "percent_of_normal": 107.7897875512486
+                },
+                {
+                  "month": 9,
+                  "total_mm": 99.7,
+                  "percent_of_normal": 150.78644888082277
+                },
+                {
+                  "month": 10,
+                  "total_mm": 48.0,
+                  "percent_of_normal": 98.84678747940691
+                },
+                {
+                  "month": 11,
+                  "total_mm": 67.9,
+                  "percent_of_normal": 114.77349560513862
+                },
+                {
+                  "month": 12,
+                  "total_mm": 37.4,
+                  "percent_of_normal": 86.17511520737328
+                }
+              ]
+            },
+            {
+              "year": 2021,
+              "total_mm": 805.4,
+              "percent_of_normal": 114.51971817968534,
+              "winter_mm": 338.6,
+              "summer_mm": 472.6,
+              "djf_mm": 128.0,
+              "mam_mm": 255.2,
+              "jja_mm": 284.2,
+              "son_mm": 117.8,
+              "months": [
+                {
+                  "month": 1,
+                  "total_mm": 52.1,
+                  "percent_of_normal": 135.88941053729786
+                },
+                {
+                  "month": 2,
+                  "total_mm": 38.5,
+                  "percent_of_normal": 177.91127541589645
+                },
+                {
+                  "month": 3,
+                  "total_mm": 51.5,
+                  "percent_of_normal": 97.81576448243115
+                },
+                {
+                  "month": 4,
+                  "total_mm": 91.2,
+                  "percent_of_normal": 136.32286995515693
+                },
+                {
+                  "month": 5,
+                  "total_mm": 112.5,
+                  "percent_of_normal": 172.91730710113745
+                },
+                {
+                  "month": 6,
+                  "total_mm": 54.3,
+                  "percent_of_normal": 64.12376003778932
+                },
+                {
+                  "month": 7,
+                  "total_mm": 147.4,
+                  "percent_of_normal": 164.32552954292083
+                },
+                {
+                  "month": 8,
+                  "total_mm": 82.5,
+                  "percent_of_normal": 122.99664554603056
+                },
+                {
+                  "month": 9,
+                  "total_mm": 43.1,
+                  "percent_of_normal": 65.18451300665458
+                },
+                {
+                  "month": 10,
+                  "total_mm": 32.8,
+                  "percent_of_normal": 67.54530477759472
+                },
+                {
+                  "month": 11,
+                  "total_mm": 41.9,
+                  "percent_of_normal": 70.82488167680864
+                },
+                {
+                  "month": 12,
+                  "total_mm": 57.6,
+                  "percent_of_normal": 132.7188940092166
+                }
+              ]
+            },
+            {
+              "year": 2022,
+              "total_mm": null,
+              "percent_of_normal": null,
+              "winter_mm": null,
+              "summer_mm": null,
+              "djf_mm": 88.5,
+              "mam_mm": null,
+              "jja_mm": null,
+              "son_mm": 224.8,
+              "months": [
+                {
+                  "month": 1,
+                  "total_mm": 10.5,
+                  "percent_of_normal": 27.38654147104851
+                },
+                {
+                  "month": 2,
+                  "total_mm": 20.4,
+                  "percent_of_normal": 94.26987060998148
+                },
+                {
+                  "month": 3,
+                  "total_mm": null,
+                  "percent_of_normal": null
+                },
+                {
+                  "month": 4,
+                  "total_mm": 56.5,
+                  "percent_of_normal": 84.45440956651719
+                },
+                {
+                  "month": 5,
+                  "total_mm": 122.6,
+                  "percent_of_normal": 188.44143867199512
+                },
+                {
+                  "month": 6,
+                  "total_mm": 94.2,
+                  "percent_of_normal": 111.24232404345773
+                },
+                {
+                  "month": 7,
+                  "total_mm": null,
+                  "percent_of_normal": null
+                },
+                {
+                  "month": 8,
+                  "total_mm": null,
+                  "percent_of_normal": null
+                },
+                {
+                  "month": 9,
+                  "total_mm": 89.0,
+                  "percent_of_normal": 134.60375075620087
+                },
+                {
+                  "month": 10,
+                  "total_mm": 57.3,
+                  "percent_of_normal": 117.998352553542
+                },
+                {
+                  "month": 11,
+                  "total_mm": 78.5,
+                  "percent_of_normal": 132.69100743745773
+                },
+                {
+                  "month": 12,
+                  "total_mm": 44.6,
+                  "percent_of_normal": 102.76497695852535
+                }
+              ]
+            },
+            {
+              "year": 2023,
+              "total_mm": 536.0,
+              "percent_of_normal": 76.2137682447372,
+              "winter_mm": 269.0,
+              "summer_mm": 307.9,
+              "djf_mm": 93.3,
+              "mam_mm": 102.1,
+              "jja_mm": 233.8,
+              "son_mm": 135.6,
+              "months": [
+                {
+                  "month": 1,
+                  "total_mm": 25.8,
+                  "percent_of_normal": 67.29264475743348
+                },
+                {
+                  "month": 2,
+                  "total_mm": 22.9,
+                  "percent_of_normal": 105.82255083179295
+                },
+                {
+                  "month": 3,
+                  "total_mm": 65.0,
+                  "percent_of_normal": 123.4567901234568
+                },
+                {
+                  "month": 4,
+                  "total_mm": 32.2,
+                  "percent_of_normal": 48.13153961136024
+                },
+                {
+                  "month": 5,
+                  "total_mm": 4.9,
+                  "percent_of_normal": 7.531509375960654
+                },
+                {
+                  "month": 6,
+                  "total_mm": 89.9,
+                  "percent_of_normal": 106.16438356164385
+                },
+                {
+                  "month": 7,
+                  "total_mm": 105.4,
+                  "percent_of_normal": 117.50278706800445
+                },
+                {
+                  "month": 8,
+                  "total_mm": 38.5,
+                  "percent_of_normal": 57.398434588147595
+                },
+                {
+                  "month": 9,
+                  "total_mm": 30.2,
+                  "percent_of_normal": 45.6745311554749
+                },
+                {
+                  "month": 10,
+                  "total_mm": 39.0,
+                  "percent_of_normal": 80.31301482701812
+                },
+                {
+                  "month": 11,
+                  "total_mm": 66.4,
+                  "percent_of_normal": 112.23799864773497
+                },
+                {
+                  "month": 12,
+                  "total_mm": 15.8,
+                  "percent_of_normal": 36.40552995391705
+                }
+              ]
+            }
+          ],
+          "period": {
+            "normal_mm": 703.285,
+            "normal_years": 4,
+            "winter_normal_mm": 282.09000000000003,
+            "summer_normal_mm": 421.195,
+            "djf_normal_mm": 103.38000000000001,
+            "mam_normal_mm": 184.60999999999999,
+            "jja_normal_mm": 241.45499999999998,
+            "son_normal_mm": 173.84,
+            "mean_mm": 683.35,
+            "std_mm": 115.81774475442008,
+            "cv": 0.1694852487808884,
+            "min_mm": 536.0,
+            "min_year": 2023,
+            "max_mm": 805.4,
+            "max_year": 2021,
+            "months": [
+              {
+                "month": 1,
+                "normal_mm": 38.34,
+                "n_years": 5,
+                "mean_mm": 38.34,
+                "min_mm": 10.5,
+                "min_year": 2022,
+                "max_mm": 59.3,
+                "max_year": 2020
+              },
+              {
+                "month": 2,
+                "normal_mm": 21.640000000000004,
+                "n_years": 5,
+                "mean_mm": 21.640000000000004,
+                "min_mm": 4.3,
+                "min_year": 2020,
+                "max_mm": 38.5,
+                "max_year": 2021
+              },
+              {
+                "month": 3,
+                "normal_mm": 52.65,
+                "n_years": 4,
+                "mean_mm": 52.65,
+                "min_mm": 35.3,
+                "min_year": 2020,
+                "max_mm": 65.0,
+                "max_year": 2023
+              },
+              {
+                "month": 4,
+                "normal_mm": 66.9,
+                "n_years": 5,
+                "mean_mm": 66.9,
+                "min_mm": 32.2,
+                "min_year": 2023,
+                "max_mm": 100.5,
+                "max_year": 2020
+              },
+              {
+                "month": 5,
+                "normal_mm": 65.05999999999999,
+                "n_years": 5,
+                "mean_mm": 65.05999999999999,
+                "min_mm": 4.9,
+                "min_year": 2023,
+                "max_mm": 122.6,
+                "max_year": 2022
+              },
+              {
+                "month": 6,
+                "normal_mm": 84.67999999999999,
+                "n_years": 5,
+                "mean_mm": 84.67999999999999,
+                "min_mm": 54.3,
+                "min_year": 2021,
+                "max_mm": 96.6,
+                "max_year": 2019
+              },
+              {
+                "month": 7,
+                "normal_mm": 89.7,
+                "n_years": 4,
+                "mean_mm": 89.7,
+                "min_mm": 42.5,
+                "min_year": 2019,
+                "max_mm": 147.4,
+                "max_year": 2021
+              },
+              {
+                "month": 8,
+                "normal_mm": 67.075,
+                "n_years": 4,
+                "mean_mm": 67.075,
+                "min_mm": 38.5,
+                "min_year": 2023,
+                "max_mm": 82.5,
+                "max_year": 2021
+              },
+              {
+                "month": 9,
+                "normal_mm": 66.11999999999999,
+                "n_years": 5,
+                "mean_mm": 66.11999999999999,
+                "min_mm": 30.2,
+                "min_year": 2023,
+                "max_mm": 99.7,
+                "max_year": 2020
+              },
+              {
+                "month": 10,
+                "normal_mm": 48.56,
+                "n_years": 5,
+                "mean_mm": 48.56,
+                "min_mm": 32.8,
+                "min_year": 2021,
+                "max_mm": 65.7,
+                "max_year": 2019
+              },
+              {
+                "month": 11,
+                "normal_mm": 59.160000000000004,
+                "n_years": 5,
+                "mean_mm": 59.160000000000004,
+                "min_mm": 41.1,
+                "min_year": 2019,
+                "max_mm": 78.5,
+                "max_year": 2022
+              },
+              {
+                "month": 12,
+                "normal_mm": 43.4,
+                "n_years": 5,
+                "mean_mm": 43.4,
+                "min_mm": 15.8,
+                "min_year": 2023,
+                "max_mm": 61.6,
+                "max_year": 2019
+              }
+            ]
+          }
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "accumulated_totals",
+            "details": {
+              "count": 2,
+              "column": "P_flag"
+            }
+          },
+          {
+            "level": "info",
+            "code": "short_reference_period",
+            "details": {
+              "years": 5,
+              "first_year": 2019,
+              "last_year": 2023,
+              "minimum": 30
+            }
+          }
+        ]
+      },
+      "sha256": "38b7b9e3833c1ead64c66121c43d9b0f33d2d8a3a73435b3f103841e39346803"
+    },
+    {
+      "name": "example-2",
+      "options": {
+        "index": "maxima",
+        "input_file": "tests/fixtures/meteo_daily.csv",
+        "durations_days": [
+          2,
+          5
+        ]
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-meteo-precipitation/1",
+          "index": "maxima",
+          "year_type": "calendar",
+          "first_year": 2019,
+          "last_year": 2023,
+          "period_years": 5,
+          "durations_days": [
+            1,
+            2,
+            5
+          ],
+          "years": [
+            {
+              "year": 2019,
+              "complete": false,
+              "durations": [
+                {
+                  "days": 1,
+                  "sum_mm": null,
+                  "start_date": null,
+                  "end_date": null
+                },
+                {
+                  "days": 2,
+                  "sum_mm": null,
+                  "start_date": null,
+                  "end_date": null
+                },
+                {
+                  "days": 5,
+                  "sum_mm": null,
+                  "start_date": null,
+                  "end_date": null
+                }
+              ],
+              "months": [
+                {
+                  "month": 1,
+                  "max_mm": 9.8,
+                  "date": "2019-01-24"
+                },
+                {
+                  "month": 2,
+                  "max_mm": 6.9,
+                  "date": "2019-02-01"
+                },
+                {
+                  "month": 3,
+                  "max_mm": 18.0,
+                  "date": "2019-03-30"
+                },
+                {
+                  "month": 4,
+                  "max_mm": 22.3,
+                  "date": "2019-04-18"
+                },
+                {
+                  "month": 5,
+                  "max_mm": 14.1,
+                  "date": "2019-05-02"
+                },
+                {
+                  "month": 6,
+                  "max_mm": 31.4,
+                  "date": "2019-06-03"
+                },
+                {
+                  "month": 7,
+                  "max_mm": 10.9,
+                  "date": "2019-07-15"
+                },
+                {
+                  "month": 8,
+                  "max_mm": 17.6,
+                  "date": "2019-08-07"
+                },
+                {
+                  "month": 9,
+                  "max_mm": 16.2,
+                  "date": "2019-09-22"
+                },
+                {
+                  "month": 10,
+                  "max_mm": 11.1,
+                  "date": "2019-10-10"
+                },
+                {
+                  "month": 11,
+                  "max_mm": 8.7,
+                  "date": "2019-11-30"
+                },
+                {
+                  "month": 12,
+                  "max_mm": 12.7,
+                  "date": "2019-12-21"
+                }
+              ]
+            },
+            {
+              "year": 2020,
+              "complete": true,
+              "durations": [
+                {
+                  "days": 1,
+                  "sum_mm": 47.2,
+                  "start_date": "2020-05-17",
+                  "end_date": "2020-05-17"
+                },
+                {
+                  "days": 2,
+                  "sum_mm": 47.2,
+                  "start_date": "2020-05-16",
+                  "end_date": "2020-05-17"
+                },
+                {
+                  "days": 5,
+                  "sum_mm": 56.5,
+                  "start_date": "2020-04-12",
+                  "end_date": "2020-04-16"
+                }
+              ],
+              "months": [
+                {
+                  "month": 1,
+                  "max_mm": 19.0,
+                  "date": "2020-01-12"
+                },
+                {
+                  "month": 2,
+                  "max_mm": 1.9,
+                  "date": "2020-02-24"
+                },
+                {
+                  "month": 3,
+                  "max_mm": 7.0,
+                  "date": "2020-03-30"
+                },
+                {
+                  "month": 4,
+                  "max_mm": 36.6,
+                  "date": "2020-04-12"
+                },
+                {
+                  "month": 5,
+                  "max_mm": 47.2,
+                  "date": "2020-05-17"
+                },
+                {
+                  "month": 6,
+                  "max_mm": 9.6,
+                  "date": "2020-06-07"
+                },
+                {
+                  "month": 7,
+                  "max_mm": 18.3,
+                  "date": "2020-07-03"
+                },
+                {
+                  "month": 8,
+                  "max_mm": 26.8,
+                  "date": "2020-08-01"
+                },
+                {
+                  "month": 9,
+                  "max_mm": 25.9,
+                  "date": "2020-09-15"
+                },
+                {
+                  "month": 10,
+                  "max_mm": 9.4,
+                  "date": "2020-10-24"
+                },
+                {
+                  "month": 11,
+                  "max_mm": 10.9,
+                  "date": "2020-11-01"
+                },
+                {
+                  "month": 12,
+                  "max_mm": 9.2,
+                  "date": "2020-12-06"
+                }
+              ]
+            },
+            {
+              "year": 2021,
+              "complete": true,
+              "durations": [
+                {
+                  "days": 1,
+                  "sum_mm": 58.6,
+                  "start_date": "2021-07-21",
+                  "end_date": "2021-07-21"
+                },
+                {
+                  "days": 2,
+                  "sum_mm": 71.1,
+                  "start_date": "2021-07-21",
+                  "end_date": "2021-07-22"
+                },
+                {
+                  "days": 5,
+                  "sum_mm": 85.3,
+                  "start_date": "2021-07-21",
+                  "end_date": "2021-07-25"
+                }
+              ],
+              "months": [
+                {
+                  "month": 1,
+                  "max_mm": 18.4,
+                  "date": "2021-01-02"
+                },
+                {
+                  "month": 2,
+                  "max_mm": 10.3,
+                  "date": "2021-02-10"
+                },
+                {
+                  "month": 3,
+                  "max_mm": 16.0,
+                  "date": "2021-03-04"
+                },
+                {
+                  "month": 4,
+                  "max_mm": 16.4,
+                  "date": "2021-04-12"
+                },
+                {
+                  "month": 5,
+                  "max_mm": 16.3,
+                  "date": "2021-05-16"
+                },
+                {
+                  "month": 6,
+                  "max_mm": 17.7,
+                  "date": "2021-06-05"
+                },
+                {
+                  "month": 7,
+                  "max_mm": 58.6,
+                  "date": "2021-07-21"
+                },
+                {
+                  "month": 8,
+                  "max_mm": 24.3,
+                  "date": "2021-08-09"
+                },
+                {
+                  "month": 9,
+                  "max_mm": 14.5,
+                  "date": "2021-09-16"
+                },
+                {
+                  "month": 10,
+                  "max_mm": 15.9,
+                  "date": "2021-10-27"
+                },
+                {
+                  "month": 11,
+                  "max_mm": 9.7,
+                  "date": "2021-11-12"
+                },
+                {
+                  "month": 12,
+                  "max_mm": 11.7,
+                  "date": "2021-12-16"
+                }
+              ]
+            },
+            {
+              "year": 2022,
+              "complete": false,
+              "durations": [
+                {
+                  "days": 1,
+                  "sum_mm": null,
+                  "start_date": null,
+                  "end_date": null
+                },
+                {
+                  "days": 2,
+                  "sum_mm": null,
+                  "start_date": null,
+                  "end_date": null
+                },
+                {
+                  "days": 5,
+                  "sum_mm": null,
+                  "start_date": null,
+                  "end_date": null
+                }
+              ],
+              "months": [
+                {
+                  "month": 1,
+                  "max_mm": 3.2,
+                  "date": "2022-01-16"
+                },
+                {
+                  "month": 2,
+                  "max_mm": 8.7,
+                  "date": "2022-02-11"
+                },
+                {
+                  "month": 3,
+                  "max_mm": 8.6,
+                  "date": "2022-03-10"
+                },
+                {
+                  "month": 4,
+                  "max_mm": 17.6,
+                  "date": "2022-04-11"
+                },
+                {
+                  "month": 5,
+                  "max_mm": 18.7,
+                  "date": "2022-05-07"
+                },
+                {
+                  "month": 6,
+                  "max_mm": 22.8,
+                  "date": "2022-06-15"
+                },
+                {
+                  "month": 7,
+                  "max_mm": 26.4,
+                  "date": "2022-07-21"
+                },
+                {
+                  "month": 8,
+                  "max_mm": 7.3,
+                  "date": "2022-08-11"
+                },
+                {
+                  "month": 9,
+                  "max_mm": 36.9,
+                  "date": "2022-09-14"
+                },
+                {
+                  "month": 10,
+                  "max_mm": 11.6,
+                  "date": "2022-10-20"
+                },
+                {
+                  "month": 11,
+                  "max_mm": 12.3,
+                  "date": "2022-11-05"
+                },
+                {
+                  "month": 12,
+                  "max_mm": 11.4,
+                  "date": "2022-12-28"
+                }
+              ]
+            },
+            {
+              "year": 2023,
+              "complete": true,
+              "durations": [
+                {
+                  "days": 1,
+                  "sum_mm": 39.8,
+                  "start_date": "2023-06-19",
+                  "end_date": "2023-06-19"
+                },
+                {
+                  "days": 2,
+                  "sum_mm": 41.0,
+                  "start_date": "2023-06-18",
+                  "end_date": "2023-06-19"
+                },
+                {
+                  "days": 5,
+                  "sum_mm": 59.6,
+                  "start_date": "2023-07-02",
+                  "end_date": "2023-07-06"
+                }
+              ],
+              "months": [
+                {
+                  "month": 1,
+                  "max_mm": 6.3,
+                  "date": "2023-01-22"
+                },
+                {
+                  "month": 2,
+                  "max_mm": 9.1,
+                  "date": "2023-02-11"
+                },
+                {
+                  "month": 3,
+                  "max_mm": 10.3,
+                  "date": "2023-03-26"
+                },
+                {
+                  "month": 4,
+                  "max_mm": 10.3,
+                  "date": "2023-04-11"
+                },
+                {
+                  "month": 5,
+                  "max_mm": 1.5,
+                  "date": "2023-05-24"
+                },
+                {
+                  "month": 6,
+                  "max_mm": 39.8,
+                  "date": "2023-06-19"
+                },
+                {
+                  "month": 7,
+                  "max_mm": 28.1,
+                  "date": "2023-07-02"
+                },
+                {
+                  "month": 8,
+                  "max_mm": 6.8,
+                  "date": "2023-08-31"
+                },
+                {
+                  "month": 9,
+                  "max_mm": 6.4,
+                  "date": "2023-09-21"
+                },
+                {
+                  "month": 10,
+                  "max_mm": 10.5,
+                  "date": "2023-10-06"
+                },
+                {
+                  "month": 11,
+                  "max_mm": 19.4,
+                  "date": "2023-11-05"
+                },
+                {
+                  "month": 12,
+                  "max_mm": 2.8,
+                  "date": "2023-12-03"
+                }
+              ]
+            }
+          ],
+          "period": {
+            "n_years": 3,
+            "incomplete_years": [
+              2019,
+              2022
+            ],
+            "durations": [
+              {
+                "days": 1,
+                "n_years": 3,
+                "mean_mm": 48.53333333333334,
+                "median_mm": 47.2,
+                "min_mm": 39.8,
+                "max_mm": 58.6,
+                "max_start_date": "2021-07-21",
+                "max_end_date": "2021-07-21"
+              },
+              {
+                "days": 2,
+                "n_years": 3,
+                "mean_mm": 53.1,
+                "median_mm": 47.2,
+                "min_mm": 41.0,
+                "max_mm": 71.1,
+                "max_start_date": "2021-07-21",
+                "max_end_date": "2021-07-22"
+              },
+              {
+                "days": 5,
+                "n_years": 3,
+                "mean_mm": 67.13333333333334,
+                "median_mm": 59.6,
+                "min_mm": 56.5,
+                "max_mm": 85.3,
+                "max_start_date": "2021-07-21",
+                "max_end_date": "2021-07-25"
+              }
+            ],
+            "months": [
+              {
+                "month": 1,
+                "max_mm": 19.0,
+                "date": "2020-01-12",
+                "mean_max_mm": 11.34,
+                "n_months": 5,
+                "annual_maxima": 0
+              },
+              {
+                "month": 2,
+                "max_mm": 10.3,
+                "date": "2021-02-10",
+                "mean_max_mm": 7.38,
+                "n_months": 5,
+                "annual_maxima": 0
+              },
+              {
+                "month": 3,
+                "max_mm": 18.0,
+                "date": "2019-03-30",
+                "mean_max_mm": 12.825,
+                "n_months": 4,
+                "annual_maxima": 0
+              },
+              {
+                "month": 4,
+                "max_mm": 36.6,
+                "date": "2020-04-12",
+                "mean_max_mm": 20.64,
+                "n_months": 5,
+                "annual_maxima": 0
+              },
+              {
+                "month": 5,
+                "max_mm": 47.2,
+                "date": "2020-05-17",
+                "mean_max_mm": 19.560000000000002,
+                "n_months": 5,
+                "annual_maxima": 1
+              },
+              {
+                "month": 6,
+                "max_mm": 39.8,
+                "date": "2023-06-19",
+                "mean_max_mm": 24.259999999999998,
+                "n_months": 5,
+                "annual_maxima": 1
+              },
+              {
+                "month": 7,
+                "max_mm": 58.6,
+                "date": "2021-07-21",
+                "mean_max_mm": 28.975,
+                "n_months": 4,
+                "annual_maxima": 1
+              },
+              {
+                "month": 8,
+                "max_mm": 26.8,
+                "date": "2020-08-01",
+                "mean_max_mm": 16.56,
+                "n_months": 5,
+                "annual_maxima": 0
+              },
+              {
+                "month": 9,
+                "max_mm": 36.9,
+                "date": "2022-09-14",
+                "mean_max_mm": 19.98,
+                "n_months": 5,
+                "annual_maxima": 0
+              },
+              {
+                "month": 10,
+                "max_mm": 15.9,
+                "date": "2021-10-27",
+                "mean_max_mm": 11.7,
+                "n_months": 5,
+                "annual_maxima": 0
+              },
+              {
+                "month": 11,
+                "max_mm": 19.4,
+                "date": "2023-11-05",
+                "mean_max_mm": 12.2,
+                "n_months": 5,
+                "annual_maxima": 0
+              },
+              {
+                "month": 12,
+                "max_mm": 12.7,
+                "date": "2019-12-21",
+                "mean_max_mm": 9.559999999999999,
+                "n_months": 5,
+                "annual_maxima": 0
+              }
+            ]
+          }
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "accumulated_totals",
+            "details": {
+              "count": 2,
+              "column": "P_flag"
+            }
+          },
+          {
+            "level": "info",
+            "code": "short_reference_period",
+            "details": {
+              "years": 5,
+              "first_year": 2019,
+              "last_year": 2023,
+              "minimum": 30
+            }
+          }
+        ]
+      },
+      "sha256": "bec748402a0c0ebecf68b2068d18082120db2ee170cc895a9dcdb1f2579d1254"
+    },
+    {
+      "name": "example-3",
+      "options": {
+        "index": "days",
+        "input_file": "tests/fixtures/meteo_daily.csv"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-meteo-precipitation/1",
+          "index": "days",
+          "year_type": "calendar",
+          "first_year": 2019,
+          "last_year": 2023,
+          "period_years": 5,
+          "thresholds_mm": [
+            0.1,
+            1.0,
+            10.0,
+            20.0
+          ],
+          "years": [
+            {
+              "year": 2019,
+              "days": [
+                161.0,
+                117.83333333333334,
+                17.0,
+                2.0
+              ],
+              "months": [
+                {
+                  "month": 1,
+                  "days": [
+                    15.0,
+                    11.0,
+                    0.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 2,
+                  "days": [
+                    7.0,
+                    5.833333333333334,
+                    0.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 3,
+                  "days": [
+                    15.0,
+                    10.0,
+                    2.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 4,
+                  "days": [
+                    15.0,
+                    10.0,
+                    1.0,
+                    1.0
+                  ]
+                },
+                {
+                  "month": 5,
+                  "days": [
+                    7.0,
+                    5.0,
+                    1.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 6,
+                  "days": [
+                    14.0,
+                    12.0,
+                    3.0,
+                    1.0
+                  ]
+                },
+                {
+                  "month": 7,
+                  "days": [
+                    12.0,
+                    11.0,
+                    1.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 8,
+                  "days": [
+                    12.0,
+                    10.0,
+                    4.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 9,
+                  "days": [
+                    14.0,
+                    9.0,
+                    3.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 10,
+                  "days": [
+                    19.0,
+                    14.0,
+                    1.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 11,
+                  "days": [
+                    11.0,
+                    8.0,
+                    0.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 12,
+                  "days": [
+                    20.0,
+                    12.0,
+                    1.0,
+                    0.0
+                  ]
+                }
+              ]
+            },
+            {
+              "year": 2020,
+              "days": [
+                162.0,
+                117.0,
+                14.0,
+                4.0
+              ],
+              "months": [
+                {
+                  "month": 1,
+                  "days": [
+                    14.0,
+                    11.0,
+                    1.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 2,
+                  "days": [
+                    6.0,
+                    2.0,
+                    0.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 3,
+                  "days": [
+                    12.0,
+                    9.0,
+                    0.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 4,
+                  "days": [
+                    17.0,
+                    12.0,
+                    2.0,
+                    1.0
+                  ]
+                },
+                {
+                  "month": 5,
+                  "days": [
+                    4.0,
+                    3.0,
+                    1.0,
+                    1.0
+                  ]
+                },
+                {
+                  "month": 6,
+                  "days": [
+                    18.0,
+                    17.0,
+                    0.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 7,
+                  "days": [
+                    17.0,
+                    11.0,
+                    2.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 8,
+                  "days": [
+                    15.0,
+                    11.0,
+                    1.0,
+                    1.0
+                  ]
+                },
+                {
+                  "month": 9,
+                  "days": [
+                    14.0,
+                    14.0,
+                    4.0,
+                    1.0
+                  ]
+                },
+                {
+                  "month": 10,
+                  "days": [
+                    14.0,
+                    8.0,
+                    0.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 11,
+                  "days": [
+                    16.0,
+                    11.0,
+                    3.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 12,
+                  "days": [
+                    15.0,
+                    8.0,
+                    0.0,
+                    0.0
+                  ]
+                }
+              ]
+            },
+            {
+              "year": 2021,
+              "days": [
+                168.0,
+                131.0,
+                27.0,
+                2.0
+              ],
+              "months": [
+                {
+                  "month": 1,
+                  "days": [
+                    15.0,
+                    13.0,
+                    1.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 2,
+                  "days": [
+                    13.0,
+                    10.0,
+                    1.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 3,
+                  "days": [
+                    15.0,
+                    8.0,
+                    2.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 4,
+                  "days": [
+                    17.0,
+                    14.0,
+                    4.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 5,
+                  "days": [
+                    18.0,
+                    17.0,
+                    5.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 6,
+                  "days": [
+                    9.0,
+                    8.0,
+                    2.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 7,
+                  "days": [
+                    15.0,
+                    13.0,
+                    5.0,
+                    1.0
+                  ]
+                },
+                {
+                  "month": 8,
+                  "days": [
+                    12.0,
+                    11.0,
+                    3.0,
+                    1.0
+                  ]
+                },
+                {
+                  "month": 9,
+                  "days": [
+                    11.0,
+                    7.0,
+                    2.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 10,
+                  "days": [
+                    11.0,
+                    7.0,
+                    1.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 11,
+                  "days": [
+                    17.0,
+                    11.0,
+                    0.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 12,
+                  "days": [
+                    15.0,
+                    12.0,
+                    1.0,
+                    0.0
+                  ]
+                }
+              ]
+            },
+            {
+              "year": 2022,
+              "days": [
+                null,
+                null,
+                null,
+                null
+              ],
+              "months": [
+                {
+                  "month": 1,
+                  "days": [
+                    7.0,
+                    4.0,
+                    0.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 2,
+                  "days": [
+                    11.0,
+                    6.0,
+                    0.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 3,
+                  "days": [
+                    null,
+                    null,
+                    null,
+                    null
+                  ]
+                },
+                {
+                  "month": 4,
+                  "days": [
+                    10.0,
+                    10.0,
+                    2.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 5,
+                  "days": [
+                    25.0,
+                    21.0,
+                    3.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 6,
+                  "days": [
+                    15.0,
+                    12.0,
+                    4.0,
+                    1.0
+                  ]
+                },
+                {
+                  "month": 7,
+                  "days": [
+                    null,
+                    null,
+                    null,
+                    null
+                  ]
+                },
+                {
+                  "month": 8,
+                  "days": [
+                    13.285714285714285,
+                    8.857142857142856,
+                    0.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 9,
+                  "days": [
+                    17.0,
+                    11.0,
+                    3.0,
+                    1.0
+                  ]
+                },
+                {
+                  "month": 10,
+                  "days": [
+                    16.0,
+                    13.0,
+                    1.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 11,
+                  "days": [
+                    17.0,
+                    14.0,
+                    2.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 12,
+                  "days": [
+                    17.0,
+                    8.0,
+                    1.0,
+                    0.0
+                  ]
+                }
+              ]
+            },
+            {
+              "year": 2023,
+              "days": [
+                147.0,
+                105.0,
+                13.0,
+                3.0
+              ],
+              "months": [
+                {
+                  "month": 1,
+                  "days": [
+                    11.0,
+                    7.0,
+                    0.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 2,
+                  "days": [
+                    11.0,
+                    6.0,
+                    0.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 3,
+                  "days": [
+                    16.0,
+                    10.0,
+                    1.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 4,
+                  "days": [
+                    10.0,
+                    8.0,
+                    1.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 5,
+                  "days": [
+                    6.0,
+                    2.0,
+                    0.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 6,
+                  "days": [
+                    14.0,
+                    11.0,
+                    3.0,
+                    1.0
+                  ]
+                },
+                {
+                  "month": 7,
+                  "days": [
+                    16.0,
+                    12.0,
+                    5.0,
+                    2.0
+                  ]
+                },
+                {
+                  "month": 8,
+                  "days": [
+                    11.0,
+                    10.0,
+                    0.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 9,
+                  "days": [
+                    11.0,
+                    8.0,
+                    0.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 10,
+                  "days": [
+                    14.0,
+                    10.0,
+                    1.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 11,
+                  "days": [
+                    15.0,
+                    13.0,
+                    2.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 12,
+                  "days": [
+                    12.0,
+                    8.0,
+                    0.0,
+                    0.0
+                  ]
+                }
+              ]
+            }
+          ],
+          "period": {
+            "n_years": 4,
+            "days": [
+              159.5,
+              117.70833333333334,
+              17.75,
+              2.75
+            ],
+            "months": [
+              {
+                "month": 1,
+                "days": [
+                  12.4,
+                  9.2,
+                  0.4,
+                  0.0
+                ]
+              },
+              {
+                "month": 2,
+                "days": [
+                  9.6,
+                  5.966666666666667,
+                  0.2,
+                  0.0
+                ]
+              },
+              {
+                "month": 3,
+                "days": [
+                  14.5,
+                  9.25,
+                  1.25,
+                  0.0
+                ]
+              },
+              {
+                "month": 4,
+                "days": [
+                  13.8,
+                  10.8,
+                  2.0,
+                  0.4
+                ]
+              },
+              {
+                "month": 5,
+                "days": [
+                  12.0,
+                  9.6,
+                  2.0,
+                  0.2
+                ]
+              },
+              {
+                "month": 6,
+                "days": [
+                  14.0,
+                  12.0,
+                  2.4,
+                  0.6
+                ]
+              },
+              {
+                "month": 7,
+                "days": [
+                  15.0,
+                  11.75,
+                  3.25,
+                  0.75
+                ]
+              },
+              {
+                "month": 8,
+                "days": [
+                  12.657142857142857,
+                  10.17142857142857,
+                  1.6,
+                  0.4
+                ]
+              },
+              {
+                "month": 9,
+                "days": [
+                  13.4,
+                  9.8,
+                  2.4,
+                  0.4
+                ]
+              },
+              {
+                "month": 10,
+                "days": [
+                  14.8,
+                  10.4,
+                  0.8,
+                  0.0
+                ]
+              },
+              {
+                "month": 11,
+                "days": [
+                  15.2,
+                  11.4,
+                  1.4,
+                  0.0
+                ]
+              },
+              {
+                "month": 12,
+                "days": [
+                  15.8,
+                  9.6,
+                  0.6,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "accumulated_totals",
+            "details": {
+              "count": 2,
+              "column": "P_flag"
+            }
+          },
+          {
+            "level": "info",
+            "code": "short_reference_period",
+            "details": {
+              "years": 5,
+              "first_year": 2019,
+              "last_year": 2023,
+              "minimum": 30
+            }
+          }
+        ]
+      },
+      "sha256": "fbe3459367c41e392b361dd6344df7c71724cf4c5e23b5a5cc2c010337214030"
+    },
+    {
+      "name": "example-4",
+      "options": {
+        "index": "intensity",
+        "input_file": "tests/fixtures/meteo_daily.csv",
+        "year_type": "hydrological",
+        "first_year": 2020,
+        "last_year": 2023
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-meteo-precipitation/1",
+          "index": "intensity",
+          "year_type": "hydrological",
+          "first_year": 2020,
+          "last_year": 2023,
+          "period_years": 4,
+          "wet_day_mm": 1.0,
+          "years": [
+            {
+              "year": 2020,
+              "total_mm": 734.1,
+              "wet_days": 118,
+              "wet_day_total_mm": 713.3,
+              "sdii_mm": 6.044915254237287,
+              "months": [
+                {
+                  "month": 11,
+                  "wet_days": 8,
+                  "wet_day_total_mm": 39.0,
+                  "sdii_mm": 4.875
+                },
+                {
+                  "month": 12,
+                  "wet_days": 12,
+                  "wet_day_total_mm": 58.1,
+                  "sdii_mm": 4.841666666666666
+                },
+                {
+                  "month": 1,
+                  "wet_days": 11,
+                  "wet_day_total_mm": 58.1,
+                  "sdii_mm": 5.281818181818182
+                },
+                {
+                  "month": 2,
+                  "wet_days": 2,
+                  "wet_day_total_mm": 3.3,
+                  "sdii_mm": 1.65
+                },
+                {
+                  "month": 3,
+                  "wet_days": 9,
+                  "wet_day_total_mm": 34.2,
+                  "sdii_mm": 3.8000000000000003
+                },
+                {
+                  "month": 4,
+                  "wet_days": 12,
+                  "wet_day_total_mm": 96.9,
+                  "sdii_mm": 8.075000000000001
+                },
+                {
+                  "month": 5,
+                  "wet_days": 3,
+                  "wet_day_total_mm": 59.6,
+                  "sdii_mm": 19.866666666666667
+                },
+                {
+                  "month": 6,
+                  "wet_days": 17,
+                  "wet_day_total_mm": 88.0,
+                  "sdii_mm": 5.176470588235294
+                },
+                {
+                  "month": 7,
+                  "wet_days": 11,
+                  "wet_day_total_mm": 61.3,
+                  "sdii_mm": 5.572727272727272
+                },
+                {
+                  "month": 8,
+                  "wet_days": 11,
+                  "wet_day_total_mm": 69.9,
+                  "sdii_mm": 6.354545454545454
+                },
+                {
+                  "month": 9,
+                  "wet_days": 14,
+                  "wet_day_total_mm": 99.7,
+                  "sdii_mm": 7.121428571428571
+                },
+                {
+                  "month": 10,
+                  "wet_days": 8,
+                  "wet_day_total_mm": 45.2,
+                  "sdii_mm": 5.65
+                }
+              ]
+            },
+            {
+              "year": 2021,
+              "total_mm": 811.2,
+              "wet_days": 127,
+              "wet_day_total_mm": 793.7,
+              "sdii_mm": 6.249606299212598,
+              "months": [
+                {
+                  "month": 11,
+                  "wet_days": 11,
+                  "wet_day_total_mm": 65.6,
+                  "sdii_mm": 5.963636363636363
+                },
+                {
+                  "month": 12,
+                  "wet_days": 8,
+                  "wet_day_total_mm": 34.1,
+                  "sdii_mm": 4.2625
+                },
+                {
+                  "month": 1,
+                  "wet_days": 13,
+                  "wet_day_total_mm": 51.6,
+                  "sdii_mm": 3.96923076923077
+                },
+                {
+                  "month": 2,
+                  "wet_days": 10,
+                  "wet_day_total_mm": 37.6,
+                  "sdii_mm": 3.7600000000000002
+                },
+                {
+                  "month": 3,
+                  "wet_days": 8,
+                  "wet_day_total_mm": 48.8,
+                  "sdii_mm": 6.1
+                },
+                {
+                  "month": 4,
+                  "wet_days": 14,
+                  "wet_day_total_mm": 89.4,
+                  "sdii_mm": 6.385714285714285
+                },
+                {
+                  "month": 5,
+                  "wet_days": 17,
+                  "wet_day_total_mm": 112.2,
+                  "sdii_mm": 6.6000000000000005
+                },
+                {
+                  "month": 6,
+                  "wet_days": 8,
+                  "wet_day_total_mm": 53.6,
+                  "sdii_mm": 6.7
+                },
+                {
+                  "month": 7,
+                  "wet_days": 13,
+                  "wet_day_total_mm": 146.9,
+                  "sdii_mm": 11.299999999999999
+                },
+                {
+                  "month": 8,
+                  "wet_days": 11,
+                  "wet_day_total_mm": 82.3,
+                  "sdii_mm": 7.481818181818181
+                },
+                {
+                  "month": 9,
+                  "wet_days": 7,
+                  "wet_day_total_mm": 40.6,
+                  "sdii_mm": 5.8
+                },
+                {
+                  "month": 10,
+                  "wet_days": 7,
+                  "wet_day_total_mm": 31.0,
+                  "sdii_mm": 4.428571428571429
+                }
+              ]
+            },
+            {
+              "year": 2022,
+              "total_mm": null,
+              "wet_days": null,
+              "wet_day_total_mm": null,
+              "sdii_mm": null,
+              "months": [
+                {
+                  "month": 11,
+                  "wet_days": 11,
+                  "wet_day_total_mm": 39.5,
+                  "sdii_mm": 3.590909090909091
+                },
+                {
+                  "month": 12,
+                  "wet_days": 12,
+                  "wet_day_total_mm": 55.3,
+                  "sdii_mm": 4.608333333333333
+                },
+                {
+                  "month": 1,
+                  "wet_days": 4,
+                  "wet_day_total_mm": 10.0,
+                  "sdii_mm": 2.5
+                },
+                {
+                  "month": 2,
+                  "wet_days": 6,
+                  "wet_day_total_mm": 18.0,
+                  "sdii_mm": 2.9999999999999996
+                },
+                {
+                  "month": 3,
+                  "wet_days": null,
+                  "wet_day_total_mm": null,
+                  "sdii_mm": null
+                },
+                {
+                  "month": 4,
+                  "wet_days": 10,
+                  "wet_day_total_mm": 56.5,
+                  "sdii_mm": 5.65
+                },
+                {
+                  "month": 5,
+                  "wet_days": 21,
+                  "wet_day_total_mm": 119.9,
+                  "sdii_mm": 5.709523809523809
+                },
+                {
+                  "month": 6,
+                  "wet_days": 12,
+                  "wet_day_total_mm": 92.0,
+                  "sdii_mm": 7.666666666666668
+                },
+                {
+                  "month": 7,
+                  "wet_days": null,
+                  "wet_day_total_mm": null,
+                  "sdii_mm": null
+                },
+                {
+                  "month": 8,
+                  "wet_days": null,
+                  "wet_day_total_mm": null,
+                  "sdii_mm": null
+                },
+                {
+                  "month": 9,
+                  "wet_days": 11,
+                  "wet_day_total_mm": 85.7,
+                  "sdii_mm": 7.790909090909091
+                },
+                {
+                  "month": 10,
+                  "wet_days": 13,
+                  "wet_day_total_mm": 56.2,
+                  "sdii_mm": 4.323076923076923
+                }
+              ]
+            },
+            {
+              "year": 2023,
+              "total_mm": 576.9,
+              "wet_days": 106,
+              "wet_day_total_mm": 555.9,
+              "sdii_mm": 5.244339622641509,
+              "months": [
+                {
+                  "month": 11,
+                  "wet_days": 14,
+                  "wet_day_total_mm": 76.8,
+                  "sdii_mm": 5.485714285714287
+                },
+                {
+                  "month": 12,
+                  "wet_days": 8,
+                  "wet_day_total_mm": 41.2,
+                  "sdii_mm": 5.15
+                },
+                {
+                  "month": 1,
+                  "wet_days": 7,
+                  "wet_day_total_mm": 23.5,
+                  "sdii_mm": 3.3571428571428568
+                },
+                {
+                  "month": 2,
+                  "wet_days": 6,
+                  "wet_day_total_mm": 20.8,
+                  "sdii_mm": 3.4666666666666663
+                },
+                {
+                  "month": 3,
+                  "wet_days": 10,
+                  "wet_day_total_mm": 62.4,
+                  "sdii_mm": 6.24
+                },
+                {
+                  "month": 4,
+                  "wet_days": 8,
+                  "wet_day_total_mm": 31.0,
+                  "sdii_mm": 3.8749999999999996
+                },
+                {
+                  "month": 5,
+                  "wet_days": 2,
+                  "wet_day_total_mm": 2.7,
+                  "sdii_mm": 1.35
+                },
+                {
+                  "month": 6,
+                  "wet_days": 11,
+                  "wet_day_total_mm": 88.3,
+                  "sdii_mm": 8.027272727272727
+                },
+                {
+                  "month": 7,
+                  "wet_days": 12,
+                  "wet_day_total_mm": 103.9,
+                  "sdii_mm": 8.658333333333333
+                },
+                {
+                  "month": 8,
+                  "wet_days": 10,
+                  "wet_day_total_mm": 37.6,
+                  "sdii_mm": 3.7600000000000002
+                },
+                {
+                  "month": 9,
+                  "wet_days": 8,
+                  "wet_day_total_mm": 29.4,
+                  "sdii_mm": 3.6750000000000007
+                },
+                {
+                  "month": 10,
+                  "wet_days": 10,
+                  "wet_day_total_mm": 38.3,
+                  "sdii_mm": 3.8299999999999996
+                }
+              ]
+            }
+          ],
+          "period": {
+            "mean_total_mm": 707.4000000000001,
+            "n_years": 3,
+            "mean_sdii_mm": 5.846287058697132,
+            "sdii_years": 3,
+            "months": [
+              {
+                "month": 11,
+                "wet_days": 44,
+                "wet_day_total_mm": 220.9,
+                "sdii_mm": 5.020454545454545
+              },
+              {
+                "month": 12,
+                "wet_days": 40,
+                "wet_day_total_mm": 188.7,
+                "sdii_mm": 4.717499999999999
+              },
+              {
+                "month": 1,
+                "wet_days": 35,
+                "wet_day_total_mm": 143.2,
+                "sdii_mm": 4.091428571428572
+              },
+              {
+                "month": 2,
+                "wet_days": 24,
+                "wet_day_total_mm": 79.7,
+                "sdii_mm": 3.3208333333333333
+              },
+              {
+                "month": 3,
+                "wet_days": 27,
+                "wet_day_total_mm": 145.4,
+                "sdii_mm": 5.385185185185185
+              },
+              {
+                "month": 4,
+                "wet_days": 44,
+                "wet_day_total_mm": 273.8,
+                "sdii_mm": 6.222727272727273
+              },
+              {
+                "month": 5,
+                "wet_days": 43,
+                "wet_day_total_mm": 294.4,
+                "sdii_mm": 6.846511627906977
+              },
+              {
+                "month": 6,
+                "wet_days": 48,
+                "wet_day_total_mm": 321.9,
+                "sdii_mm": 6.70625
+              },
+              {
+                "month": 7,
+                "wet_days": 36,
+                "wet_day_total_mm": 312.1,
+                "sdii_mm": 8.669444444444444
+              },
+              {
+                "month": 8,
+                "wet_days": 32,
+                "wet_day_total_mm": 189.8,
+                "sdii_mm": 5.93125
+              },
+              {
+                "month": 9,
+                "wet_days": 40,
+                "wet_day_total_mm": 255.4,
+                "sdii_mm": 6.385
+              },
+              {
+                "month": 10,
+                "wet_days": 38,
+                "wet_day_total_mm": 170.7,
+                "sdii_mm": 4.492105263157894
+              }
+            ]
+          }
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "accumulated_totals",
+            "details": {
+              "count": 1,
+              "column": "P_flag"
+            }
+          },
+          {
+            "level": "info",
+            "code": "short_reference_period",
+            "details": {
+              "years": 4,
+              "first_year": 2020,
+              "last_year": 2023,
+              "minimum": 30
+            }
+          }
+        ]
+      },
+      "sha256": "5c95efd5872207c0afb808b226d8d64a6fa0ca5d1fe6184e563b199290d8e9e0"
+    },
+    {
+      "name": "example-5",
+      "options": {
+        "index": "heavy",
+        "input_file": "tests/fixtures/meteo_daily.csv"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-meteo-precipitation/1",
+          "index": "heavy",
+          "year_type": "calendar",
+          "first_year": 2019,
+          "last_year": 2023,
+          "period_years": 5,
+          "reference_first_year": 2019,
+          "reference_last_year": 2023,
+          "reference_period_years": 5,
+          "wet_day_mm": 1.0,
+          "percentiles": [
+            95.0,
+            99.0
+          ],
+          "years": [
+            {
+              "year": 2019,
+              "complete": false,
+              "wet_day_total_mm": null,
+              "sums_mm": [
+                null,
+                null
+              ],
+              "shares_percent": [
+                null,
+                null
+              ],
+              "days": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2020,
+              "complete": true,
+              "wet_day_total_mm": 715.9,
+              "sums_mm": [
+                193.1,
+                83.8
+              ],
+              "shares_percent": [
+                26.973040927503842,
+                11.70554546724403
+              ],
+              "days": [
+                7,
+                2
+              ]
+            },
+            {
+              "year": 2021,
+              "complete": true,
+              "wet_day_total_mm": 788.8,
+              "sums_mm": [
+                167.8,
+                58.6
+              ],
+              "shares_percent": [
+                21.272819472616636,
+                7.4290060851926984
+              ],
+              "days": [
+                7,
+                1
+              ]
+            },
+            {
+              "year": 2022,
+              "complete": false,
+              "wet_day_total_mm": null,
+              "sums_mm": [
+                null,
+                null
+              ],
+              "shares_percent": [
+                null,
+                null
+              ],
+              "days": [
+                null,
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "complete": true,
+              "wet_day_total_mm": 518.0,
+              "sums_mm": [
+                109.2,
+                39.8
+              ],
+              "shares_percent": [
+                21.081081081081088,
+                7.6833976833976845
+              ],
+              "days": [
+                4,
+                1
+              ]
+            }
+          ],
+          "period": {
+            "wet_days": 601,
+            "thresholds_mm": [
+              16.05999999999999,
+              30.255999999999915
+            ],
+            "n_years": 3,
+            "mean_shares_percent": [
+              23.108980493733856,
+              8.939316411944803
+            ]
+          }
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "accumulated_totals",
+            "details": {
+              "count": 2,
+              "column": "P_flag"
+            }
+          },
+          {
+            "level": "info",
+            "code": "short_reference_period",
+            "details": {
+              "years": 5,
+              "first_year": 2019,
+              "last_year": 2023,
+              "minimum": 30
+            }
+          }
+        ]
+      },
+      "sha256": "03f03d10190a660c8d727992e1bc78245c7a031fd3be87c8b2bf77bdb0fd9733"
+    },
+    {
+      "name": "example-6",
+      "options": {
+        "index": "seasonality",
+        "input_file": "tests/fixtures/meteo_daily.csv"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-meteo-precipitation/1",
+          "index": "seasonality",
+          "year_type": "calendar",
+          "first_year": 2019,
+          "last_year": 2023,
+          "period_years": 5,
+          "reference_first_year": 2019,
+          "reference_last_year": 2023,
+          "reference_period_years": 5,
+          "years": [
+            {
+              "year": 2019,
+              "pci": 9.480907057269057,
+              "pci_class": "uniform",
+              "si": 0.3010834732183732,
+              "si_class": "equable_wetter_season"
+            },
+            {
+              "year": 2020,
+              "pci": 9.916717043447026,
+              "pci_class": "uniform",
+              "si": 0.33650061083208904,
+              "si_class": "equable_wetter_season"
+            },
+            {
+              "year": 2021,
+              "pci": 10.376772035840274,
+              "pci_class": "moderate",
+              "si": 0.4100653919377535,
+              "si_class": "rather_seasonal"
+            },
+            {
+              "year": 2022,
+              "pci": null,
+              "pci_class": null,
+              "si": null,
+              "si_class": null
+            },
+            {
+              "year": 2023,
+              "pci": 11.918355981287593,
+              "pci_class": "moderate",
+              "si": 0.5523631840796019,
+              "si_class": "rather_seasonal"
+            }
+          ],
+          "period": {
+            "months": [
+              {
+                "month": 1,
+                "normal_mm": 38.34,
+                "share_percent": 5.451559467356763,
+                "coefficient": 0.6541871360828115
+              },
+              {
+                "month": 2,
+                "normal_mm": 21.640000000000004,
+                "share_percent": 3.076988703015137,
+                "coefficient": 0.3692386443618164
+              },
+              {
+                "month": 3,
+                "normal_mm": 52.65,
+                "share_percent": 7.486296451651891,
+                "coefficient": 0.898355574198227
+              },
+              {
+                "month": 4,
+                "normal_mm": 66.9,
+                "share_percent": 9.512502043979328,
+                "coefficient": 1.1415002452775194
+              },
+              {
+                "month": 5,
+                "normal_mm": 65.05999999999999,
+                "share_percent": 9.25087269030336,
+                "coefficient": 1.1101047228364034
+              },
+              {
+                "month": 6,
+                "normal_mm": 84.67999999999999,
+                "share_percent": 12.040637863739452,
+                "coefficient": 1.444876543648734
+              },
+              {
+                "month": 7,
+                "normal_mm": 89.7,
+                "share_percent": 12.754430991703222,
+                "coefficient": 1.5305317190043868
+              },
+              {
+                "month": 8,
+                "normal_mm": 67.075,
+                "share_percent": 9.537385270551768,
+                "coefficient": 1.1444862324662122
+              },
+              {
+                "month": 9,
+                "normal_mm": 66.11999999999999,
+                "share_percent": 9.401593948399297,
+                "coefficient": 1.1281912738079156
+              },
+              {
+                "month": 10,
+                "normal_mm": 48.56,
+                "share_percent": 6.904739899187385,
+                "coefficient": 0.8285687879024863
+              },
+              {
+                "month": 11,
+                "normal_mm": 59.160000000000004,
+                "share_percent": 8.41195248014674,
+                "coefficient": 1.009434297617609
+              },
+              {
+                "month": 12,
+                "normal_mm": 43.4,
+                "share_percent": 6.1710401899656615,
+                "coefficient": 0.7405248227958794
+              }
+            ],
+            "pci": 9.148206066227377,
+            "pci_class": "uniform",
+            "si": 0.2515208391097967,
+            "si_class": "equable_wetter_season",
+            "mean_pci": 10.423188029460988,
+            "mean_pci_class": "moderate",
+            "mean_si": 0.40000316501695443,
+            "mean_si_class": "rather_seasonal",
+            "n_years": 4
+          }
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "accumulated_totals",
+            "details": {
+              "count": 2,
+              "column": "P_flag"
+            }
+          },
+          {
+            "level": "info",
+            "code": "short_reference_period",
+            "details": {
+              "years": 5,
+              "first_year": 2019,
+              "last_year": 2023,
+              "minimum": 30
+            }
+          }
+        ]
+      },
+      "sha256": "b9e912203f0ba4f7b73d562c5793bf4a4ce082376df9e590e8c530f29fe3b6c7"
+    },
+    {
+      "name": "example-7",
+      "options": {
+        "index": "sums",
+        "input_file": "tests/fixtures/meteo_daily.csv",
+        "first_year": 2022,
+        "last_year": 2023,
+        "reference_first_year": 2019,
+        "reference_last_year": 2021
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-meteo-precipitation/1",
+          "index": "sums",
+          "year_type": "calendar",
+          "first_year": 2022,
+          "last_year": 2023,
+          "period_years": 2,
+          "reference_first_year": 2019,
+          "reference_last_year": 2021,
+          "reference_period_years": 3,
+          "years": [
+            {
+              "year": 2022,
+              "total_mm": null,
+              "percent_of_normal": null,
+              "winter_mm": null,
+              "summer_mm": null,
+              "djf_mm": null,
+              "mam_mm": null,
+              "jja_mm": null,
+              "son_mm": 224.8,
+              "months": [
+                {
+                  "month": 1,
+                  "total_mm": 10.5,
+                  "percent_of_normal": 20.27027027027027
+                },
+                {
+                  "month": 2,
+                  "total_mm": 20.4,
+                  "percent_of_normal": 94.29892141756547
+                },
+                {
+                  "month": 3,
+                  "total_mm": null,
+                  "percent_of_normal": null
+                },
+                {
+                  "month": 4,
+                  "total_mm": 56.5,
+                  "percent_of_normal": 68.95850284784377
+                },
+                {
+                  "month": 5,
+                  "total_mm": 122.6,
+                  "percent_of_normal": 185.94539939332657
+                },
+                {
+                  "month": 6,
+                  "total_mm": 94.2,
+                  "percent_of_normal": 118.09444212285834
+                },
+                {
+                  "month": 7,
+                  "total_mm": null,
+                  "percent_of_normal": null
+                },
+                {
+                  "month": 8,
+                  "total_mm": null,
+                  "percent_of_normal": null
+                },
+                {
+                  "month": 9,
+                  "total_mm": 89.0,
+                  "percent_of_normal": 126.30085146641437
+                },
+                {
+                  "month": 10,
+                  "total_mm": 57.3,
+                  "percent_of_normal": 117.33788395904436
+                },
+                {
+                  "month": 11,
+                  "total_mm": 78.5,
+                  "percent_of_normal": 156.06361829025843
+                },
+                {
+                  "month": 12,
+                  "total_mm": 44.6,
+                  "percent_of_normal": 85.44061302681993
+                }
+              ]
+            },
+            {
+              "year": 2023,
+              "total_mm": 536.0,
+              "percent_of_normal": 73.17739146263766,
+              "winter_mm": 269.0,
+              "summer_mm": 307.9,
+              "djf_mm": 93.3,
+              "mam_mm": 102.1,
+              "jja_mm": 233.8,
+              "son_mm": 135.6,
+              "months": [
+                {
+                  "month": 1,
+                  "total_mm": 25.8,
+                  "percent_of_normal": 49.8069498069498
+                },
+                {
+                  "month": 2,
+                  "total_mm": 22.9,
+                  "percent_of_normal": 105.85516178736516
+                },
+                {
+                  "month": 3,
+                  "total_mm": 65.0,
+                  "percent_of_normal": 133.92857142857144
+                },
+                {
+                  "month": 4,
+                  "total_mm": 32.2,
+                  "percent_of_normal": 39.30024410089504
+                },
+                {
+                  "month": 5,
+                  "total_mm": 4.9,
+                  "percent_of_normal": 7.431749241658241
+                },
+                {
+                  "month": 6,
+                  "total_mm": 89.9,
+                  "percent_of_normal": 112.70371918094442
+                },
+                {
+                  "month": 7,
+                  "total_mm": 105.4,
+                  "percent_of_normal": 124.78295185477505
+                },
+                {
+                  "month": 8,
+                  "total_mm": 38.5,
+                  "percent_of_normal": 50.26109660574412
+                },
+                {
+                  "month": 9,
+                  "total_mm": 30.2,
+                  "percent_of_normal": 42.857142857142854
+                },
+                {
+                  "month": 10,
+                  "total_mm": 39.0,
+                  "percent_of_normal": 79.86348122866893
+                },
+                {
+                  "month": 11,
+                  "total_mm": 66.4,
+                  "percent_of_normal": 132.00795228628232
+                },
+                {
+                  "month": 12,
+                  "total_mm": 15.8,
+                  "percent_of_normal": 30.268199233716476
+                }
+              ]
+            }
+          ],
+          "period": {
+            "normal_mm": 732.4666666666667,
+            "normal_years": 3,
+            "winter_normal_mm": 306.40000000000003,
+            "summer_normal_mm": 426.06666666666666,
+            "djf_normal_mm": 125.63333333333334,
+            "mam_normal_mm": 196.4,
+            "jja_normal_mm": 240.83333333333334,
+            "son_normal_mm": 169.60000000000002,
+            "mean_mm": 536.0,
+            "std_mm": null,
+            "cv": null,
+            "min_mm": 536.0,
+            "min_year": 2023,
+            "max_mm": 536.0,
+            "max_year": 2023,
+            "months": [
+              {
+                "month": 1,
+                "normal_mm": 51.800000000000004,
+                "n_years": 2,
+                "mean_mm": 18.15,
+                "min_mm": 10.5,
+                "min_year": 2022,
+                "max_mm": 25.8,
+                "max_year": 2023
+              },
+              {
+                "month": 2,
+                "normal_mm": 21.633333333333336,
+                "n_years": 2,
+                "mean_mm": 21.65,
+                "min_mm": 20.4,
+                "min_year": 2022,
+                "max_mm": 22.9,
+                "max_year": 2023
+              },
+              {
+                "month": 3,
+                "normal_mm": 48.53333333333333,
+                "n_years": 1,
+                "mean_mm": 65.0,
+                "min_mm": 65.0,
+                "min_year": 2023,
+                "max_mm": 65.0,
+                "max_year": 2023
+              },
+              {
+                "month": 4,
+                "normal_mm": 81.93333333333334,
+                "n_years": 2,
+                "mean_mm": 44.35,
+                "min_mm": 32.2,
+                "min_year": 2023,
+                "max_mm": 56.5,
+                "max_year": 2022
+              },
+              {
+                "month": 5,
+                "normal_mm": 65.93333333333334,
+                "n_years": 2,
+                "mean_mm": 63.75,
+                "min_mm": 4.9,
+                "min_year": 2023,
+                "max_mm": 122.6,
+                "max_year": 2022
+              },
+              {
+                "month": 6,
+                "normal_mm": 79.76666666666667,
+                "n_years": 2,
+                "mean_mm": 92.05000000000001,
+                "min_mm": 89.9,
+                "min_year": 2023,
+                "max_mm": 94.2,
+                "max_year": 2022
+              },
+              {
+                "month": 7,
+                "normal_mm": 84.46666666666667,
+                "n_years": 1,
+                "mean_mm": 105.4,
+                "min_mm": 105.4,
+                "min_year": 2023,
+                "max_mm": 105.4,
+                "max_year": 2023
+              },
+              {
+                "month": 8,
+                "normal_mm": 76.60000000000001,
+                "n_years": 1,
+                "mean_mm": 38.5,
+                "min_mm": 38.5,
+                "min_year": 2023,
+                "max_mm": 38.5,
+                "max_year": 2023
+              },
+              {
+                "month": 9,
+                "normal_mm": 70.46666666666667,
+                "n_years": 2,
+                "mean_mm": 59.6,
+                "min_mm": 30.2,
+                "min_year": 2023,
+                "max_mm": 89.0,
+                "max_year": 2022
+              },
+              {
+                "month": 10,
+                "normal_mm": 48.833333333333336,
+                "n_years": 2,
+                "mean_mm": 48.15,
+                "min_mm": 39.0,
+                "min_year": 2023,
+                "max_mm": 57.3,
+                "max_year": 2022
+              },
+              {
+                "month": 11,
+                "normal_mm": 50.300000000000004,
+                "n_years": 2,
+                "mean_mm": 72.45,
+                "min_mm": 66.4,
+                "min_year": 2023,
+                "max_mm": 78.5,
+                "max_year": 2022
+              },
+              {
+                "month": 12,
+                "normal_mm": 52.199999999999996,
+                "n_years": 2,
+                "mean_mm": 30.200000000000003,
+                "min_mm": 15.8,
+                "min_year": 2023,
+                "max_mm": 44.6,
+                "max_year": 2022
+              }
+            ]
+          }
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "accumulated_totals",
+            "details": {
+              "count": 2,
+              "column": "P_flag"
+            }
+          },
+          {
+            "level": "info",
+            "code": "short_reference_period",
+            "details": {
+              "years": 2,
+              "first_year": 2022,
+              "last_year": 2023,
+              "minimum": 30
+            }
+          },
+          {
+            "level": "info",
+            "code": "short_reference_period",
+            "details": {
+              "years": 3,
+              "first_year": 2019,
+              "last_year": 2021,
+              "minimum": 30
+            }
+          }
+        ]
+      },
+      "sha256": "ed4d912d2770857771e3b428803c3fd47324ef884c3ed5691419d8d875440dde"
+    },
+    {
+      "name": "inline-sums",
+      "options": {
+        "index": "sums",
+        "dates": [
+          "2023-01-01",
+          "2023-01-02",
+          "2023-01-03",
+          "2023-01-04",
+          "2023-01-05",
+          "2023-01-06",
+          "2023-01-07",
+          "2023-01-08",
+          "2023-01-09",
+          "2023-01-10",
+          "2023-01-11",
+          "2023-01-12",
+          "2023-01-13",
+          "2023-01-14",
+          "2023-01-15",
+          "2023-01-16",
+          "2023-01-17",
+          "2023-01-18",
+          "2023-01-19",
+          "2023-01-20",
+          "2023-01-21",
+          "2023-01-22",
+          "2023-01-23",
+          "2023-01-24",
+          "2023-01-25",
+          "2023-01-26",
+          "2023-01-27",
+          "2023-01-28",
+          "2023-01-29",
+          "2023-01-30",
+          "2023-01-31",
+          "2023-02-01",
+          "2023-02-02",
+          "2023-02-03",
+          "2023-02-04",
+          "2023-02-05",
+          "2023-02-06",
+          "2023-02-07",
+          "2023-02-08",
+          "2023-02-09",
+          "2023-02-10",
+          "2023-02-11",
+          "2023-02-12",
+          "2023-02-13",
+          "2023-02-14",
+          "2023-02-15",
+          "2023-02-16",
+          "2023-02-17",
+          "2023-02-18",
+          "2023-02-19",
+          "2023-02-20",
+          "2023-02-21",
+          "2023-02-22",
+          "2023-02-23",
+          "2023-02-24",
+          "2023-02-25",
+          "2023-02-26",
+          "2023-02-27",
+          "2023-02-28"
+        ],
+        "precipitation_mm": [
+          0.0,
+          0.0,
+          1.0,
+          25.3,
+          0.0,
+          5.2,
+          0.3,
+          0.0,
+          3.1,
+          0.2,
+          0.0,
+          0.0,
+          0.1,
+          12.0,
+          0.0,
+          2.4,
+          0.3,
+          0.0,
+          0.3,
+          0.2,
+          0.0,
+          4.5,
+          0.1,
+          0.0,
+          0.0,
+          5.9,
+          12.0,
+          0.0,
+          3.8,
+          0.2,
+          0.0,
+          1.7,
+          0.1,
+          0.0,
+          0.0,
+          0.0,
+          23.4,
+          0.0,
+          1.0,
+          0.2,
+          0.0,
+          5.2,
+          0.1,
+          0.0,
+          3.1,
+          0.0,
+          0.0,
+          0.0,
+          4.5,
+          23.4,
+          0.0,
+          2.4,
+          0.1,
+          0.0,
+          0.3,
+          0.0,
+          0.0,
+          0.0,
+          0.4
+        ]
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-meteo-precipitation/1",
+          "index": "sums",
+          "year_type": "calendar",
+          "first_year": 2023,
+          "last_year": 2023,
+          "period_years": 1,
+          "reference_first_year": 2023,
+          "reference_last_year": 2023,
+          "reference_period_years": 1,
+          "years": [
+            {
+              "year": 2023,
+              "total_mm": null,
+              "percent_of_normal": null,
+              "winter_mm": null,
+              "summer_mm": null,
+              "djf_mm": null,
+              "mam_mm": null,
+              "jja_mm": null,
+              "son_mm": null,
+              "months": [
+                {
+                  "month": 1,
+                  "total_mm": 76.9,
+                  "percent_of_normal": 100.0
+                },
+                {
+                  "month": 2,
+                  "total_mm": 65.9,
+                  "percent_of_normal": 100.0
+                },
+                {
+                  "month": 3,
+                  "total_mm": null,
+                  "percent_of_normal": null
+                },
+                {
+                  "month": 4,
+                  "total_mm": null,
+                  "percent_of_normal": null
+                },
+                {
+                  "month": 5,
+                  "total_mm": null,
+                  "percent_of_normal": null
+                },
+                {
+                  "month": 6,
+                  "total_mm": null,
+                  "percent_of_normal": null
+                },
+                {
+                  "month": 7,
+                  "total_mm": null,
+                  "percent_of_normal": null
+                },
+                {
+                  "month": 8,
+                  "total_mm": null,
+                  "percent_of_normal": null
+                },
+                {
+                  "month": 9,
+                  "total_mm": null,
+                  "percent_of_normal": null
+                },
+                {
+                  "month": 10,
+                  "total_mm": null,
+                  "percent_of_normal": null
+                },
+                {
+                  "month": 11,
+                  "total_mm": null,
+                  "percent_of_normal": null
+                },
+                {
+                  "month": 12,
+                  "total_mm": null,
+                  "percent_of_normal": null
+                }
+              ]
+            }
+          ],
+          "period": {
+            "normal_mm": null,
+            "normal_years": 0,
+            "winter_normal_mm": null,
+            "summer_normal_mm": null,
+            "djf_normal_mm": null,
+            "mam_normal_mm": null,
+            "jja_normal_mm": null,
+            "son_normal_mm": null,
+            "mean_mm": null,
+            "std_mm": null,
+            "cv": null,
+            "min_mm": null,
+            "min_year": null,
+            "max_mm": null,
+            "max_year": null,
+            "months": [
+              {
+                "month": 1,
+                "normal_mm": 76.9,
+                "n_years": 1,
+                "mean_mm": 76.9,
+                "min_mm": 76.9,
+                "min_year": 2023,
+                "max_mm": 76.9,
+                "max_year": 2023
+              },
+              {
+                "month": 2,
+                "normal_mm": 65.9,
+                "n_years": 1,
+                "mean_mm": 65.9,
+                "min_mm": 65.9,
+                "min_year": 2023,
+                "max_mm": 65.9,
+                "max_year": 2023
+              },
+              {
+                "month": 3,
+                "normal_mm": null,
+                "n_years": 0,
+                "mean_mm": null,
+                "min_mm": null,
+                "min_year": null,
+                "max_mm": null,
+                "max_year": null
+              },
+              {
+                "month": 4,
+                "normal_mm": null,
+                "n_years": 0,
+                "mean_mm": null,
+                "min_mm": null,
+                "min_year": null,
+                "max_mm": null,
+                "max_year": null
+              },
+              {
+                "month": 5,
+                "normal_mm": null,
+                "n_years": 0,
+                "mean_mm": null,
+                "min_mm": null,
+                "min_year": null,
+                "max_mm": null,
+                "max_year": null
+              },
+              {
+                "month": 6,
+                "normal_mm": null,
+                "n_years": 0,
+                "mean_mm": null,
+                "min_mm": null,
+                "min_year": null,
+                "max_mm": null,
+                "max_year": null
+              },
+              {
+                "month": 7,
+                "normal_mm": null,
+                "n_years": 0,
+                "mean_mm": null,
+                "min_mm": null,
+                "min_year": null,
+                "max_mm": null,
+                "max_year": null
+              },
+              {
+                "month": 8,
+                "normal_mm": null,
+                "n_years": 0,
+                "mean_mm": null,
+                "min_mm": null,
+                "min_year": null,
+                "max_mm": null,
+                "max_year": null
+              },
+              {
+                "month": 9,
+                "normal_mm": null,
+                "n_years": 0,
+                "mean_mm": null,
+                "min_mm": null,
+                "min_year": null,
+                "max_mm": null,
+                "max_year": null
+              },
+              {
+                "month": 10,
+                "normal_mm": null,
+                "n_years": 0,
+                "mean_mm": null,
+                "min_mm": null,
+                "min_year": null,
+                "max_mm": null,
+                "max_year": null
+              },
+              {
+                "month": 11,
+                "normal_mm": null,
+                "n_years": 0,
+                "mean_mm": null,
+                "min_mm": null,
+                "min_year": null,
+                "max_mm": null,
+                "max_year": null
+              },
+              {
+                "month": 12,
+                "normal_mm": null,
+                "n_years": 0,
+                "mean_mm": null,
+                "min_mm": null,
+                "min_year": null,
+                "max_mm": null,
+                "max_year": null
+              }
+            ]
+          }
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "normal_not_computed",
+            "details": {
+              "years": 0,
+              "required": 1,
+              "first_year": 2023,
+              "last_year": 2023
+            }
+          },
+          {
+            "level": "info",
+            "code": "short_reference_period",
+            "details": {
+              "years": 1,
+              "first_year": 2023,
+              "last_year": 2023,
+              "minimum": 30
+            }
+          }
+        ]
+      },
+      "sha256": "f928344bfcf84724135be51d71064e6af501ba2502df00f9e5ed39544ec370de"
+    },
+    {
+      "name": "days-thresholds",
+      "options": {
+        "index": "days",
+        "input_file": "tests/fixtures/meteo_daily.csv",
+        "thresholds_mm": [
+          0.5,
+          5.0,
+          30.0
+        ]
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-meteo-precipitation/1",
+          "index": "days",
+          "year_type": "calendar",
+          "first_year": 2019,
+          "last_year": 2023,
+          "period_years": 5,
+          "thresholds_mm": [
+            0.5,
+            5.0,
+            30.0
+          ],
+          "years": [
+            {
+              "year": 2019,
+              "days": [
+                134.83333333333334,
+                46.166666666666664,
+                1.0
+              ],
+              "months": [
+                {
+                  "month": 1,
+                  "days": [
+                    14.0,
+                    2.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 2,
+                  "days": [
+                    5.833333333333334,
+                    1.1666666666666665,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 3,
+                  "days": [
+                    11.0,
+                    4.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 4,
+                  "days": [
+                    13.0,
+                    4.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 5,
+                  "days": [
+                    6.0,
+                    1.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 6,
+                  "days": [
+                    13.0,
+                    7.0,
+                    1.0
+                  ]
+                },
+                {
+                  "month": 7,
+                  "days": [
+                    11.0,
+                    2.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 8,
+                  "days": [
+                    10.0,
+                    5.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 9,
+                  "days": [
+                    11.0,
+                    5.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 10,
+                  "days": [
+                    15.0,
+                    5.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 11,
+                  "days": [
+                    10.0,
+                    4.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 12,
+                  "days": [
+                    15.0,
+                    6.0,
+                    0.0
+                  ]
+                }
+              ]
+            },
+            {
+              "year": 2020,
+              "days": [
+                138.0,
+                49.0,
+                2.0
+              ],
+              "months": [
+                {
+                  "month": 1,
+                  "days": [
+                    12.0,
+                    4.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 2,
+                  "days": [
+                    3.0,
+                    0.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 3,
+                  "days": [
+                    10.0,
+                    3.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 4,
+                  "days": [
+                    16.0,
+                    6.0,
+                    1.0
+                  ]
+                },
+                {
+                  "month": 5,
+                  "days": [
+                    4.0,
+                    3.0,
+                    1.0
+                  ]
+                },
+                {
+                  "month": 6,
+                  "days": [
+                    17.0,
+                    8.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 7,
+                  "days": [
+                    13.0,
+                    4.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 8,
+                  "days": [
+                    13.0,
+                    5.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 9,
+                  "days": [
+                    14.0,
+                    4.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 10,
+                  "days": [
+                    11.0,
+                    4.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 11,
+                  "days": [
+                    13.0,
+                    5.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 12,
+                  "days": [
+                    12.0,
+                    3.0,
+                    0.0
+                  ]
+                }
+              ]
+            },
+            {
+              "year": 2021,
+              "days": [
+                146.0,
+                54.0,
+                1.0
+              ],
+              "months": [
+                {
+                  "month": 1,
+                  "days": [
+                    13.0,
+                    4.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 2,
+                  "days": [
+                    11.0,
+                    3.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 3,
+                  "days": [
+                    10.0,
+                    4.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 4,
+                  "days": [
+                    16.0,
+                    6.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 5,
+                  "days": [
+                    17.0,
+                    8.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 6,
+                  "days": [
+                    9.0,
+                    4.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 7,
+                  "days": [
+                    13.0,
+                    9.0,
+                    1.0
+                  ]
+                },
+                {
+                  "month": 8,
+                  "days": [
+                    11.0,
+                    5.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 9,
+                  "days": [
+                    10.0,
+                    2.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 10,
+                  "days": [
+                    8.0,
+                    2.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 11,
+                  "days": [
+                    13.0,
+                    2.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 12,
+                  "days": [
+                    15.0,
+                    5.0,
+                    0.0
+                  ]
+                }
+              ]
+            },
+            {
+              "year": 2022,
+              "days": [
+                null,
+                null,
+                null
+              ],
+              "months": [
+                {
+                  "month": 1,
+                  "days": [
+                    4.0,
+                    0.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 2,
+                  "days": [
+                    9.0,
+                    1.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 3,
+                  "days": [
+                    null,
+                    null,
+                    null
+                  ]
+                },
+                {
+                  "month": 4,
+                  "days": [
+                    10.0,
+                    3.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 5,
+                  "days": [
+                    24.0,
+                    11.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 6,
+                  "days": [
+                    15.0,
+                    5.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 7,
+                  "days": [
+                    null,
+                    null,
+                    null
+                  ]
+                },
+                {
+                  "month": 8,
+                  "days": [
+                    11.071428571428571,
+                    3.321428571428571,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 9,
+                  "days": [
+                    13.0,
+                    5.0,
+                    1.0
+                  ]
+                },
+                {
+                  "month": 10,
+                  "days": [
+                    14.0,
+                    5.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 11,
+                  "days": [
+                    16.0,
+                    7.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 12,
+                  "days": [
+                    11.0,
+                    4.0,
+                    0.0
+                  ]
+                }
+              ]
+            },
+            {
+              "year": 2023,
+              "days": [
+                122.0,
+                32.0,
+                1.0
+              ],
+              "months": [
+                {
+                  "month": 1,
+                  "days": [
+                    10.0,
+                    2.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 2,
+                  "days": [
+                    8.0,
+                    1.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 3,
+                  "days": [
+                    13.0,
+                    7.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 4,
+                  "days": [
+                    10.0,
+                    3.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 5,
+                  "days": [
+                    4.0,
+                    0.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 6,
+                  "days": [
+                    12.0,
+                    5.0,
+                    1.0
+                  ]
+                },
+                {
+                  "month": 7,
+                  "days": [
+                    14.0,
+                    5.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 8,
+                  "days": [
+                    11.0,
+                    2.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 9,
+                  "days": [
+                    8.0,
+                    1.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 10,
+                  "days": [
+                    10.0,
+                    2.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 11,
+                  "days": [
+                    13.0,
+                    4.0,
+                    0.0
+                  ]
+                },
+                {
+                  "month": 12,
+                  "days": [
+                    9.0,
+                    0.0,
+                    0.0
+                  ]
+                }
+              ]
+            }
+          ],
+          "period": {
+            "n_years": 4,
+            "days": [
+              135.20833333333334,
+              45.291666666666664,
+              1.25
+            ],
+            "months": [
+              {
+                "month": 1,
+                "days": [
+                  10.6,
+                  2.4,
+                  0.0
+                ]
+              },
+              {
+                "month": 2,
+                "days": [
+                  7.366666666666667,
+                  1.2333333333333332,
+                  0.0
+                ]
+              },
+              {
+                "month": 3,
+                "days": [
+                  11.0,
+                  4.5,
+                  0.0
+                ]
+              },
+              {
+                "month": 4,
+                "days": [
+                  13.0,
+                  4.4,
+                  0.2
+                ]
+              },
+              {
+                "month": 5,
+                "days": [
+                  11.0,
+                  4.6,
+                  0.2
+                ]
+              },
+              {
+                "month": 6,
+                "days": [
+                  13.2,
+                  5.8,
+                  0.4
+                ]
+              },
+              {
+                "month": 7,
+                "days": [
+                  12.75,
+                  5.0,
+                  0.25
+                ]
+              },
+              {
+                "month": 8,
+                "days": [
+                  11.214285714285714,
+                  4.064285714285714,
+                  0.0
+                ]
+              },
+              {
+                "month": 9,
+                "days": [
+                  11.2,
+                  3.4,
+                  0.2
+                ]
+              },
+              {
+                "month": 10,
+                "days": [
+                  11.6,
+                  3.6,
+                  0.0
+                ]
+              },
+              {
+                "month": 11,
+                "days": [
+                  13.0,
+                  4.4,
+                  0.0
+                ]
+              },
+              {
+                "month": 12,
+                "days": [
+                  12.4,
+                  3.6,
+                  0.0
+                ]
+              }
+            ]
+          }
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "accumulated_totals",
+            "details": {
+              "count": 2,
+              "column": "P_flag"
+            }
+          },
+          {
+            "level": "info",
+            "code": "short_reference_period",
+            "details": {
+              "years": 5,
+              "first_year": 2019,
+              "last_year": 2023,
+              "minimum": 30
+            }
+          }
+        ]
+      },
+      "sha256": "a8efa0734b86911f5b418878bb8bed3a6fa3d4a4ff96519729abc7f4af69e757"
+    },
+    {
+      "name": "heavy-wet-day-percentiles",
+      "options": {
+        "index": "heavy",
+        "input_file": "tests/fixtures/meteo_daily.csv",
+        "wet_day_mm": 0.5,
+        "percentiles": [
+          90.0
+        ]
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-meteo-precipitation/1",
+          "index": "heavy",
+          "year_type": "calendar",
+          "first_year": 2019,
+          "last_year": 2023,
+          "period_years": 5,
+          "reference_first_year": 2019,
+          "reference_last_year": 2023,
+          "reference_period_years": 5,
+          "wet_day_mm": 0.5,
+          "percentiles": [
+            90.0
+          ],
+          "years": [
+            {
+              "year": 2019,
+              "complete": false,
+              "wet_day_total_mm": null,
+              "sums_mm": [
+                null
+              ],
+              "shares_percent": [
+                null
+              ],
+              "days": [
+                null
+              ]
+            },
+            {
+              "year": 2020,
+              "complete": true,
+              "wet_day_total_mm": 730.8,
+              "sums_mm": [
+                237.5
+              ],
+              "shares_percent": [
+                32.49863163656268
+              ],
+              "days": [
+                10
+              ]
+            },
+            {
+              "year": 2021,
+              "complete": true,
+              "wet_day_total_mm": 799.7,
+              "sums_mm": [
+                353.6
+              ],
+              "shares_percent": [
+                44.21658121795674
+              ],
+              "days": [
+                21
+              ]
+            },
+            {
+              "year": 2022,
+              "complete": false,
+              "wet_day_total_mm": null,
+              "sums_mm": [
+                null
+              ],
+              "shares_percent": [
+                null
+              ],
+              "days": [
+                null
+              ]
+            },
+            {
+              "year": 2023,
+              "complete": true,
+              "wet_day_total_mm": 530.0,
+              "sums_mm": [
+                163.3
+              ],
+              "shares_percent": [
+                30.81132075471699
+              ],
+              "days": [
+                8
+              ]
+            }
+          ],
+          "period": {
+            "wet_days": 691,
+            "thresholds_mm": [
+              11.4
+            ],
+            "n_years": 3,
+            "mean_shares_percent": [
+              35.84217786974547
+            ]
+          }
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "accumulated_totals",
+            "details": {
+              "count": 2,
+              "column": "P_flag"
+            }
+          },
+          {
+            "level": "info",
+            "code": "short_reference_period",
+            "details": {
+              "years": 5,
+              "first_year": 2019,
+              "last_year": 2023,
+              "minimum": 30
+            }
+          }
+        ]
+      },
+      "sha256": "783621d1aded14cf9fd88e363c9c163efd16f56a160145b470a4f6036bb3dc07"
+    },
+    {
+      "name": "seasonality-hydrological",
+      "options": {
+        "index": "seasonality",
+        "input_file": "tests/fixtures/meteo_daily.csv",
+        "year_type": "hydrological"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-meteo-precipitation/1",
+          "index": "seasonality",
+          "year_type": "hydrological",
+          "first_year": 2019,
+          "last_year": 2024,
+          "period_years": 6,
+          "reference_first_year": 2019,
+          "reference_last_year": 2024,
+          "reference_period_years": 6,
+          "years": [
+            {
+              "year": 2019,
+              "pci": null,
+              "pci_class": null,
+              "si": null,
+              "si_class": null
+            },
+            {
+              "year": 2020,
+              "pci": 9.889592151133893,
+              "pci_class": "uniform",
+              "si": 0.3240702901512056,
+              "si_class": "equable_wetter_season"
+            },
+            {
+              "year": 2021,
+              "pci": 10.371125738672395,
+              "pci_class": "moderate",
+              "si": 0.4031065088757397,
+              "si_class": "rather_seasonal"
+            },
+            {
+              "year": 2022,
+              "pci": null,
+              "pci_class": null,
+              "si": null,
+              "si_class": null
+            },
+            {
+              "year": 2023,
+              "pci": 11.337808570989626,
+              "pci_class": "moderate",
+              "si": 0.5078869821459525,
+              "si_class": "rather_seasonal"
+            },
+            {
+              "year": 2024,
+              "pci": null,
+              "pci_class": null,
+              "si": null,
+              "si_class": null
+            }
+          ],
+          "period": {
+            "months": [
+              {
+                "month": 11,
+                "normal_mm": 59.160000000000004,
+                "share_percent": null,
+                "coefficient": null
+              },
+              {
+                "month": 12,
+                "normal_mm": 43.4,
+                "share_percent": null,
+                "coefficient": null
+              },
+              {
+                "month": 1,
+                "normal_mm": 38.34,
+                "share_percent": null,
+                "coefficient": null
+              },
+              {
+                "month": 2,
+                "normal_mm": 21.640000000000004,
+                "share_percent": null,
+                "coefficient": null
+              },
+              {
+                "month": 3,
+                "normal_mm": null,
+                "share_percent": null,
+                "coefficient": null
+              },
+              {
+                "month": 4,
+                "normal_mm": 66.9,
+                "share_percent": null,
+                "coefficient": null
+              },
+              {
+                "month": 5,
+                "normal_mm": 65.05999999999999,
+                "share_percent": null,
+                "coefficient": null
+              },
+              {
+                "month": 6,
+                "normal_mm": 84.67999999999999,
+                "share_percent": null,
+                "coefficient": null
+              },
+              {
+                "month": 7,
+                "normal_mm": null,
+                "share_percent": null,
+                "coefficient": null
+              },
+              {
+                "month": 8,
+                "normal_mm": null,
+                "share_percent": null,
+                "coefficient": null
+              },
+              {
+                "month": 9,
+                "normal_mm": 66.11999999999999,
+                "share_percent": null,
+                "coefficient": null
+              },
+              {
+                "month": 10,
+                "normal_mm": 48.56,
+                "share_percent": null,
+                "coefficient": null
+              }
+            ],
+            "pci": null,
+            "pci_class": null,
+            "si": null,
+            "si_class": null,
+            "mean_pci": 10.532842153598638,
+            "mean_pci_class": "moderate",
+            "mean_si": 0.4116879270576326,
+            "mean_si_class": "rather_seasonal",
+            "n_years": 3
+          }
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "accumulated_totals",
+            "details": {
+              "count": 2,
+              "column": "P_flag"
+            }
+          },
+          {
+            "level": "info",
+            "code": "short_reference_period",
+            "details": {
+              "years": 6,
+              "first_year": 2019,
+              "last_year": 2024,
+              "minimum": 30
+            }
+          }
+        ]
+      },
+      "sha256": "140eb662d9ca3bc16a8e064e98bc5a0543d67905d742b0fcd2198fc01d541a8b"
+    },
+    {
+      "name": "error-option-of-other-index",
+      "options": {
+        "index": "sums",
+        "input_file": "tests/fixtures/meteo_daily.csv",
+        "durations_days": [
+          2
+        ]
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "durations_days",
+            "reason": "not_applicable"
+          }
+        }
+      },
+      "sha256": "ce0419d1ee2e22d7665ca8dcc7c055c7835c358e5165c945c30c8ead49dac7fd"
+    },
+    {
+      "name": "error-negative-precipitation",
+      "options": {
+        "index": "sums",
+        "dates": [
+          "2023-01-01",
+          "2023-01-02",
+          "2023-01-03"
+        ],
+        "precipitation_mm": [
+          0.0,
+          -1.0,
+          2.0
+        ]
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "precipitation_mm",
+            "reason": "minimum",
+            "index": 1,
+            "minimum": 0,
+            "value": -1.0
+          }
+        }
+      },
+      "sha256": "74c4379f7c8d0bfc5280b774694ceb23d80c92bb7c38d75beebac9eece0f9cc4"
+    }
+  ]
+}

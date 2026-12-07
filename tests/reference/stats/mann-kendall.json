@@ -1,0 +1,236 @@
+{
+  "command": "stats mann-kendall",
+  "computation_version": 1,
+  "cases": [
+    {
+      "name": "example-1",
+      "options": {
+        "input_file": "tests/fixtures/annual_maxima.csv",
+        "value_column": "Qmax",
+        "alpha": 0.05
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-stats-mann-kendall/1",
+          "s_statistic": -6.0,
+          "var_s": 4957.333333333333,
+          "z_score": -0.07101432171884581,
+          "p_value": 0.9433863571853836,
+          "p_value_method": "normal",
+          "trend_detected": false,
+          "trend_direction": "none",
+          "significance_level": 0.05,
+          "sen_slope": -0.08000000000000114,
+          "sen_intercept": 131.36,
+          "sen_slope_lower": -1.362490819076076,
+          "sen_slope_upper": 1.3105451429556476
+        },
+        "notices": []
+      },
+      "sha256": "1a3e1d77154e1d1a98f492ca25281fcb01452c82bcce9fdce8df76742b1f9bb1"
+    },
+    {
+      "name": "example-2",
+      "options": {
+        "values": [
+          312.0,
+          287.5,
+          401.2,
+          355.9,
+          298.4,
+          420.7,
+          389.1,
+          450.3,
+          433.8,
+          470.2
+        ]
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-stats-mann-kendall/1",
+          "s_statistic": 29.0,
+          "var_s": 125.0,
+          "z_score": 2.5043961347997645,
+          "p_value": 0.012266061386212971,
+          "p_value_method": "normal",
+          "trend_detected": true,
+          "trend_direction": "increasing",
+          "significance_level": 0.05,
+          "sen_slope": 17.577777777777776,
+          "sen_intercept": 316.04999999999995,
+          "sen_slope_lower": 6.013032792312248,
+          "sen_slope_upper": 32.81087858148655
+        },
+        "notices": []
+      },
+      "sha256": "5fab6c1fb097be12928c65145b28a5b6317e90522aeb25cc6091b8512a288c8a"
+    },
+    {
+      "name": "example-3",
+      "options": {
+        "input_file": "tests/fixtures/annual_maxima.csv",
+        "value_column": "Qmax",
+        "year_column": "year"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-stats-mann-kendall/1",
+          "s_statistic": -6.0,
+          "var_s": 4957.333333333333,
+          "z_score": -0.07101432171884581,
+          "p_value": 0.9433863571853836,
+          "p_value_method": "normal",
+          "trend_detected": false,
+          "trend_direction": "none",
+          "significance_level": 0.05,
+          "sen_slope": -0.08000000000000114,
+          "sen_intercept": 290.4800000000023,
+          "sen_slope_lower": -1.362490819076076,
+          "sen_slope_upper": 1.3105451429556476
+        },
+        "notices": []
+      },
+      "sha256": "f971ec99db1c0a1048efdd0bd3cc5a57d3f817bc3d21dcfc681ad934ac94e7e2"
+    },
+    {
+      "name": "example-4",
+      "options": {
+        "values": [
+          3.0,
+          4.5,
+          4.0,
+          6.2
+        ],
+        "years": [
+          2021,
+          2022,
+          2023,
+          2024
+        ]
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-stats-mann-kendall/1",
+          "s_statistic": 4.0,
+          "var_s": 8.666666666666666,
+          "z_score": 1.0190493307301363,
+          "p_value": 0.3333333333333333,
+          "p_value_method": "exact",
+          "trend_detected": false,
+          "trend_direction": "none",
+          "significance_level": 0.05,
+          "sen_slope": 0.9583333333333334,
+          "sen_intercept": -1933.9791666666667,
+          "sen_slope_lower": null,
+          "sen_slope_upper": null
+        },
+        "notices": []
+      },
+      "sha256": "f31370b6444389236cc5c903aa194a9429307b0985d5f2e4a31f2c7eff04a625"
+    },
+    {
+      "name": "no-trend-alpha",
+      "options": {
+        "values": [
+          5.1,
+          4.8,
+          5.3,
+          4.9,
+          5.2,
+          5.0,
+          4.7,
+          5.4,
+          4.9,
+          5.1
+        ],
+        "alpha": 0.1
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-stats-mann-kendall/1",
+          "s_statistic": 1.0,
+          "var_s": 123.0,
+          "z_score": 0.0,
+          "p_value": 1.0,
+          "p_value_method": "normal",
+          "trend_detected": false,
+          "trend_direction": "none",
+          "significance_level": 0.1,
+          "sen_slope": 0.0,
+          "sen_intercept": 5.05,
+          "sen_slope_lower": -0.06666666666666653,
+          "sen_slope_upper": 0.05000000000000018
+        },
+        "notices": []
+      },
+      "sha256": "692e6c2131bef6ce07f946d4a57b347c6cadcff76b0f21a2b66f8814c3e9a37f"
+    },
+    {
+      "name": "decreasing-years",
+      "options": {
+        "values": [
+          9.0,
+          8.1,
+          8.4,
+          7.2,
+          6.9,
+          6.1,
+          5.8
+        ],
+        "years": [
+          2010,
+          2011,
+          2013,
+          2014,
+          2016,
+          2017,
+          2019
+        ]
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-stats-mann-kendall/1",
+          "s_statistic": -19.0,
+          "var_s": 44.333333333333336,
+          "z_score": -2.7033813413374976,
+          "p_value": 0.002777777777777778,
+          "p_value_method": "exact",
+          "trend_detected": true,
+          "trend_direction": "decreasing",
+          "significance_level": 0.05,
+          "sen_slope": -0.35555555555555557,
+          "sen_intercept": 723.288888888889,
+          "sen_slope_lower": null,
+          "sen_slope_upper": null
+        },
+        "notices": []
+      },
+      "sha256": "143c5551ebe51f60f2352ea8b264cc9ef1055f575906f8e4e063c73e7fa619af"
+    },
+    {
+      "name": "error-too-few-values",
+      "options": {
+        "values": [
+          3.0,
+          4.0
+        ]
+      },
+      "canonical": {
+        "error": {
+          "code": "calculation_error",
+          "details": {
+            "count": 2,
+            "minimum": 3
+          }
+        }
+      },
+      "sha256": "dd858db9e7154849a658d4a9008cd14e611b566b57469fcfbf7de823a990cc10"
+    }
+  ]
+}

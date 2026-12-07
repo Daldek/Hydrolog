@@ -1,0 +1,237 @@
+{
+  "command": "morphometry watershed",
+  "computation_version": 1,
+  "cases": [
+    {
+      "name": "example-1",
+      "options": {
+        "watershed": {
+          "name": "Zlewnia testowa",
+          "area_km2": 45.3,
+          "perimeter_km": 32.1,
+          "length_km": 12.5,
+          "elevation_min_m": 150.0,
+          "elevation_max_m": 520.0,
+          "elevation_mean_m": 310.0,
+          "channel_length_km": 14.2
+        }
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-morphometry-watershed/1",
+          "name": "Zlewnia testowa",
+          "geometry": {
+            "area_km2": 45.3,
+            "perimeter_km": 32.1,
+            "length_km": 12.5,
+            "width_km": 3.6239999999999997
+          },
+          "shape_indicators": {
+            "form_factor": 0.28991999999999996,
+            "compactness_coefficient": 1.3453986866177468,
+            "circularity_ratio": 0.5524563900102585,
+            "elongation_ratio": 0.6075669582931732,
+            "lemniscate_ratio": 2.7090168439481523
+          },
+          "elevation": {
+            "elevation_min_m": 150.0,
+            "elevation_max_m": 520.0,
+            "elevation_mean_m": 310.0,
+            "relief_m": 370.0,
+            "relief_ratio": 0.0296
+          },
+          "slopes": {
+            "watershed_slope_percent": 2.96,
+            "watershed_slope_m_per_m": 0.0296,
+            "channel_slope_percent": 2.6056338028169015,
+            "channel_slope_m_per_m": 0.026056338028169014
+          }
+        },
+        "notices": []
+      },
+      "sha256": "ddf13f18da7e42f5c15cf2b5aef004bc734e03e8014e69c117e27e1c599188f2"
+    },
+    {
+      "name": "example-2",
+      "options": {
+        "watershed_file": "tests/fixtures/watershed_example.json"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-morphometry-watershed/1",
+          "name": "Zlewnia Przykładowa",
+          "geometry": {
+            "area_km2": 45.3,
+            "perimeter_km": 32.1,
+            "length_km": 12.5,
+            "width_km": 3.6239999999999997
+          },
+          "shape_indicators": {
+            "form_factor": 0.28991999999999996,
+            "compactness_coefficient": 1.3453986866177468,
+            "circularity_ratio": 0.5524563900102585,
+            "elongation_ratio": 0.6075669582931732,
+            "lemniscate_ratio": 2.7090168439481523
+          },
+          "elevation": {
+            "elevation_min_m": 150.0,
+            "elevation_max_m": 520.0,
+            "elevation_mean_m": 310.0,
+            "relief_m": 370.0,
+            "relief_ratio": 0.0296
+          },
+          "slopes": {
+            "watershed_slope_percent": 2.96,
+            "watershed_slope_m_per_m": 0.0296,
+            "channel_slope_percent": 2.6056338028169015,
+            "channel_slope_m_per_m": 0.026056338028169014
+          }
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "slopes_from_relief",
+            "details": {
+              "option": "mean_slope_m_per_m",
+              "given_m_per_m": 0.045,
+              "computed_m_per_m": 0.0296
+            }
+          },
+          {
+            "level": "info",
+            "code": "slopes_from_relief",
+            "details": {
+              "option": "channel_slope_m_per_m",
+              "given_m_per_m": 0.021,
+              "computed_m_per_m": 0.026056338028169014
+            }
+          }
+        ]
+      },
+      "sha256": "db7029eb4908269beb7d88dfad4e805fbd0b6764006523159f8377166a4dd807"
+    },
+    {
+      "name": "defaults-approximated",
+      "options": {
+        "watershed": {
+          "name": "Zlewnia testowa",
+          "area_km2": 45.3,
+          "perimeter_km": 32.1,
+          "length_km": 12.5,
+          "elevation_min_m": 150.0,
+          "elevation_max_m": 520.0
+        }
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-morphometry-watershed/1",
+          "name": "Zlewnia testowa",
+          "geometry": {
+            "area_km2": 45.3,
+            "perimeter_km": 32.1,
+            "length_km": 12.5,
+            "width_km": 3.6239999999999997
+          },
+          "shape_indicators": {
+            "form_factor": 0.28991999999999996,
+            "compactness_coefficient": 1.3453986866177468,
+            "circularity_ratio": 0.5524563900102585,
+            "elongation_ratio": 0.6075669582931732,
+            "lemniscate_ratio": 2.7090168439481523
+          },
+          "elevation": {
+            "elevation_min_m": 150.0,
+            "elevation_max_m": 520.0,
+            "elevation_mean_m": 335.0,
+            "relief_m": 370.0,
+            "relief_ratio": 0.0296
+          },
+          "slopes": {
+            "watershed_slope_percent": 2.96,
+            "watershed_slope_m_per_m": 0.0296,
+            "channel_slope_percent": 2.96,
+            "channel_slope_m_per_m": 0.0296
+          }
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "mean_elevation_approximated"
+          },
+          {
+            "level": "info",
+            "code": "channel_length_defaulted"
+          }
+        ]
+      },
+      "sha256": "d44adf7b75b644cd549b29fe567a3f642626dd9542d4f9129e56ec08d2fb7b3d"
+    },
+    {
+      "name": "error-mean-outside-range",
+      "options": {
+        "watershed": {
+          "name": "Zlewnia testowa",
+          "area_km2": 45.3,
+          "perimeter_km": 32.1,
+          "length_km": 12.5,
+          "elevation_min_m": 150.0,
+          "elevation_max_m": 520.0,
+          "elevation_mean_m": 600.0
+        }
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {}
+        }
+      },
+      "sha256": "3018972c6bee1b5a8d99fb746f304605480a1549e2d2f0e2b7cb1b2b1d3100fa"
+    },
+    {
+      "name": "error-overflow",
+      "options": {
+        "watershed": {
+          "name": "Zlewnia testowa",
+          "area_km2": 1e-300,
+          "perimeter_km": 1e+300,
+          "length_km": 12.5,
+          "elevation_min_m": 150.0,
+          "elevation_max_m": 520.0
+        }
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "reason": "precondition_failed",
+            "formula": "compactness_coefficient",
+            "constraint": "within_float64",
+            "class": "precondition",
+            "text": "P / (2 sqrt(pi A)) lies within float64: no watershed has a divide 10^150 times its width",
+            "source": "Bendjoudi, H. & Hubert, P. (2002). Le coefficient de compacité de Gravelius : analyse critique d'un indice de forme des bassins versants. Hydrological Sciences Journal 47(6): 921-930, pp. 921-922: the perimeter of any basin exceeds that of the circle of the same area, so K = P / (2 sqrt(pi A)) is at least 1, 1 for a circle"
+          }
+        }
+      },
+      "sha256": "0ea1abbd4f793bf34d7424d6205cdfd2ec732afe7cbd95884900cf4829a2299d"
+    },
+    {
+      "name": "error-malformed-file",
+      "options": {
+        "watershed_file": "watershed_malformed.json"
+      },
+      "canonical": {
+        "error": {
+          "code": "data_error",
+          "details": {
+            "path": "$CASE/watershed_malformed.json",
+            "reason": "shape"
+          }
+        }
+      },
+      "sha256": "5889d02360e5772009916c7e3e6f3143a6385337fd4ce4259c0a9d1e049e8a2e"
+    }
+  ]
+}

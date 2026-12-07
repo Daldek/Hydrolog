@@ -1,0 +1,236 @@
+{
+  "command": "cn weighted",
+  "computation_version": 1,
+  "cases": [
+    {
+      "name": "example-1",
+      "options": {
+        "parts": [
+          {
+            "cn": 55,
+            "area": 27.2
+          },
+          {
+            "cn": 69,
+            "area": 13.6
+          },
+          {
+            "cn": 65,
+            "area": 4.5
+          }
+        ]
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-weighted/1",
+          "cn": 60.19646799116998,
+          "n_parts": 3,
+          "total_area": 45.3,
+          "shares": [
+            0.6004415011037528,
+            0.3002207505518764,
+            0.09933774834437087
+          ]
+        },
+        "notices": []
+      },
+      "sha256": "30a6ea5b3503813ea4e39709d5c837e58c20b98fd3519d5bc447c32259287a9d"
+    },
+    {
+      "name": "example-2",
+      "options": {
+        "cn_values": [
+          55,
+          79,
+          98
+        ],
+        "fractions": [
+          0.6,
+          0.3,
+          0.1
+        ]
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-weighted/1",
+          "cn": 66.50000000000001,
+          "n_parts": 3,
+          "total_area": null,
+          "shares": [
+            0.6,
+            0.3,
+            0.1
+          ]
+        },
+        "notices": []
+      },
+      "sha256": "d0b4f44a6750eaa0b0fb5fa139702c8559133de816be3df28d4b7fe719142460"
+    },
+    {
+      "name": "example-3",
+      "options": {
+        "cn_values": [
+          58,
+          71,
+          78
+        ],
+        "areas": [
+          12.4,
+          25.1,
+          7.8
+        ]
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-weighted/1",
+          "cn": 68.6467991169978,
+          "n_parts": 3,
+          "total_area": 45.300000000000004,
+          "shares": [
+            0.27373068432671077,
+            0.554083885209713,
+            0.17218543046357615
+          ]
+        },
+        "notices": []
+      },
+      "sha256": "16d3f034b4c591fa376c14c83c8ea464924f8b79feaa140011c47d5afa1639d6"
+    },
+    {
+      "name": "parts-fractions",
+      "options": {
+        "parts": [
+          {
+            "cn": 55,
+            "fraction": 0.6
+          },
+          {
+            "cn": 79,
+            "fraction": 0.3
+          },
+          {
+            "cn": 98,
+            "fraction": 0.1
+          }
+        ]
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-weighted/1",
+          "cn": 66.50000000000001,
+          "n_parts": 3,
+          "total_area": null,
+          "shares": [
+            0.6,
+            0.3,
+            0.1
+          ]
+        },
+        "notices": []
+      },
+      "sha256": "d0b4f44a6750eaa0b0fb5fa139702c8559133de816be3df28d4b7fe719142460"
+    },
+    {
+      "name": "error-fractions-sum",
+      "options": {
+        "cn_values": [
+          55,
+          79
+        ],
+        "fractions": [
+          0.5,
+          0.3
+        ]
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "fractions",
+            "reason": "fraction_sum",
+            "sum": 0.8
+          }
+        }
+      },
+      "sha256": "7fb45fdd51b4b87524571a21dd50aa74881ade8d261d3cd392ece913bd0f3d89"
+    },
+    {
+      "name": "error-length-mismatch",
+      "options": {
+        "cn_values": [
+          55,
+          79,
+          98
+        ],
+        "areas": [
+          12.4,
+          25.1
+        ]
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "areas",
+            "reason": "length_mismatch",
+            "cn_values": 3,
+            "areas": 2
+          }
+        }
+      },
+      "sha256": "980fb12c3fda33306ff9d077df9a97f81492f4496088d686d4277af58b0eaed4"
+    },
+    {
+      "name": "error-mixed-weights",
+      "options": {
+        "parts": [
+          {
+            "cn": 55,
+            "area": 27.2
+          },
+          {
+            "cn": 69,
+            "fraction": 0.4
+          }
+        ]
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "parts",
+            "reason": "conflict"
+          }
+        }
+      },
+      "sha256": "20484c4d3180ca80453f714b59e234843984b8696a6319cfd9dbf54297be1a00"
+    },
+    {
+      "name": "error-zero-total-area",
+      "options": {
+        "cn_values": [
+          55,
+          79
+        ],
+        "areas": [
+          0.0,
+          0.0
+        ]
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "areas",
+            "reason": "zero_total"
+          }
+        }
+      },
+      "sha256": "e4a670723fbd88305da62f23300bfd37682f3aaca08822c80c5bb074d2c1e9cf"
+    }
+  ]
+}
