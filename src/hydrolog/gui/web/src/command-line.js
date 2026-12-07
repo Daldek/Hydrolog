@@ -1,5 +1,5 @@
 // The canonical command line of a call, written in the page as
-// hydrolog.catalog.lines.format_command writes it (AGI-2.1): "hydrolog", the group and
+// hydrolog.format_command (Szkarpawa's) writes it (AGI-2.1): "hydrolog", the group and
 // the command, then the given options in catalog order, each as its flag and value
 // (a number in Python's shortest form, "8.2", "1e-05"; a list comma-separated, as JSON
 // text when an item holds a comma or is blank; an object as compact JSON; a boolean as

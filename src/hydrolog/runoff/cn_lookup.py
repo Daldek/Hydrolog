@@ -18,10 +18,8 @@ from enum import Enum
 from pathlib import Path
 from typing import Final
 
-from hydrolog._formulas import checked_inputs, checked_outputs
-from hydrolog._serialization import JsonResultMixin
-from hydrolog.exceptions import InvalidParameterError
-from hydrolog.nogat_formulas import (
+from szkarpawa import JsonResultMixin, checked_inputs, checked_outputs
+from szkarpawa.nogat_formulas import (
     Constraint,
     FormulaSpec,
     Limit,
@@ -34,6 +32,8 @@ from hydrolog.nogat_formulas import (
     Values,
     Variable,
 )
+
+from hydrolog.exceptions import InvalidParameterError
 
 
 class HydrologicCondition(Enum):

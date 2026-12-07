@@ -3,8 +3,8 @@
 import warnings
 
 import pytest
+from szkarpawa import OutsideApplicability
 
-from hydrolog._warnings import OutsideApplicability
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.morphometry import (
     TerrainAnalysis,

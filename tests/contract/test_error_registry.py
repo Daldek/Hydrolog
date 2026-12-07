@@ -1,20 +1,22 @@
-"""The error module is generated from the vendored Nogat registry (ERR-3)."""
+"""Hydrolog's error codes and documents are those of Nogat's registry (ERR-3).
 
-import importlib.util
-import json
-import os
-import subprocess
-import sys
-from types import ModuleType
+Hydrolog's errors are Szkarpawa's (:mod:`hydrolog.exceptions`); Hydrolog's own are the
+registry codes it can end a call with (:data:`hydrolog.ERROR_CODES`, ERR-1: none of
+its own) and its ``hydrolog-error/1`` documents, which validate against Nogat's
+``error-1`` (the copy that Szkarpawa ships) for every error class, in both languages.
+The registry, its copies and the error module generated from it are tested in
+Szkarpawa.
+"""
 
 import pytest
-from jsonschema import Draft202012Validator
+from szkarpawa.schemas import validator
 
-from hydrolog import _errors
 from hydrolog.exceptions import (
     ERROR_CODES,
+    ERROR_SCHEMA,
     CalculationError,
     ConflictError,
+    ErrorSpec,
     ForbiddenPathError,
     InputDataError,
     InvalidParameterError,
@@ -24,85 +26,62 @@ from hydrolog.exceptions import (
     error_document,
 )
 
-from . import _nogat
+EXIT_CODES = {
+    "internal_error": 1,
+    "validation_error": 2,
+    "not_found": 3,
+    "conflict": 4,
+    "source_unavailable": 5,
+    "missing_dependency": 6,
+    "data_error": 7,
+    "io_error": 9,
+    "forbidden": 12,
+    "calculation_error": 13,
+    "cancelled": 130,
+    "terminated": 143,
+}
+"""The codes Hydrolog ends a call with and their exit codes (ERR-3)."""
 
-REGISTRY = _nogat.SCHEMAS / "error_registry.json"
+
+def test_the_codes_are_those_hydrolog_uses_with_their_exit_codes():
+    assert {code: spec.exit_code for code, spec in ERROR_CODES.items()} == EXIT_CODES
 
 
-def _generator() -> ModuleType:
-    spec = importlib.util.spec_from_file_location(
-        "generate_errors", _nogat.ROOT / "scripts" / "generate_errors.py"
+def test_the_codes_are_read_only():
+    with pytest.raises(TypeError):
+        ERROR_CODES["new"] = ErrorSpec("internal_error", "a", "b", 1)  # type: ignore[index]
+
+
+def test_the_document_carries_every_key_of_the_exception():
+    exc = InvalidParameterError(
+        "Option 'cn': must be <= 100, got 120",
+        details={"option": "cn", "reason": "maximum", "maximum": 100, "value": 120},
+        hint="Use 0-100.",
     )
-    assert spec is not None and spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
 
+    document = error_document(exc, command="cn lookup", lang="en")
 
-def test_error_module_equals_the_generator_output():
-    registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
-
-    generated = _generator().render(registry)
-
-    module = _nogat.ROOT / "src" / "hydrolog" / "_errors.py"
-    assert module.read_text(encoding="utf-8") == generated
-
-
-def test_the_generator_gives_ruff_utf8_whatever_the_locale():
-    """The module has non-ASCII text (§); ruff gets it as UTF-8 under any locale.
-
-    Windows' locale encoding (cp1252) gave ruff bytes that are not UTF-8 and it failed.
-    Python's UTF-8 mode off, with the ASCII locale ``C`` outside Windows, gives a locale
-    encoding other than UTF-8 on every platform.
-    """
-    environ = {
-        **os.environ,
-        "LC_ALL": "C",
-        "PYTHONCOERCECLOCALE": "0",
-        "PYTHONUTF8": "0",
+    assert list(document) == [
+        "schema",
+        "code",
+        "title",
+        "message",
+        "hint",
+        "details",
+        "exit_code",
+        "command",
+    ]
+    assert document == {
+        "schema": ERROR_SCHEMA,
+        "code": "validation_error",
+        "title": "Invalid input",
+        "message": "Option 'cn': must be <= 100, got 120",
+        "hint": "Use 0-100.",
+        "details": {"option": "cn", "reason": "maximum", "maximum": 100, "value": 120},
+        "exit_code": 2,
+        "command": "cn lookup",
     }
-    script = _nogat.ROOT / "scripts" / "generate_errors.py"
-
-    done = subprocess.run(
-        [sys.executable, str(script), "--check"],
-        capture_output=True,
-        encoding="utf-8",
-        errors="replace",
-        env=environ,
-        check=False,
-    )
-
-    assert done.returncode == 0, done.stdout + done.stderr
-
-
-def test_error_module_carries_every_code_and_outcome_of_the_registry():
-    registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
-
-    assert [c.code for c in _errors.CODES] == [e["code"] for e in registry["errors"]]
-    assert {
-        o["status"]: o["exit_code"] for o in registry["outcomes"]
-    } == _errors.OUTCOMES
-
-
-def test_codes_of_hydrolog_have_the_exit_codes_and_titles_of_the_registry():
-    for code, spec in ERROR_CODES.items():
-        entry = _errors.BY_CODE[code]
-
-        assert spec.exit_code == entry.exit_code
-        assert spec.title_en == entry.title
-        assert spec.title == entry.title_pl
-
-
-@pytest.mark.parametrize("name", _nogat.NAMES)
-def test_vendored_schema_is_a_valid_json_schema(name):
-    Draft202012Validator.check_schema(_nogat.load(name))
-
-
-def test_vendored_error_schema_lists_the_registry_codes():
-    registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
-    schema = _nogat.load("error-1")
-
-    assert schema["$defs"]["code"]["enum"] == [e["code"] for e in registry["errors"]]
+    assert ERROR_SCHEMA == "hydrolog-error/1"
 
 
 @pytest.mark.parametrize(
@@ -125,5 +104,6 @@ def test_vendored_error_schema_lists_the_registry_codes():
 def test_error_documents_validate_against_the_error_schema(exc, lang):
     document = error_document(exc, command="tc kirpich", lang=lang)
 
-    _nogat.validator("error-1").validate(document)
-    assert document["exit_code"] == _errors.BY_CODE[document["code"]].exit_code
+    validator("error-1").validate(document)
+    assert document["schema"] == "hydrolog-error/1"
+    assert document["exit_code"] == ERROR_CODES[document["code"]].exit_code

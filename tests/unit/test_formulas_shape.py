@@ -11,9 +11,9 @@ import math
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
+from szkarpawa import recording_formulas
+from szkarpawa.testing.formulas import ERRORS
 
-from hydrolog._formula_versions import recording
-from hydrolog._formulas import ERRORS
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.morphometry import WatershedGeometry
 from hydrolog.morphometry.geometric import (
@@ -136,7 +136,7 @@ def test_a_circle_is_the_reference_of_the_indicators():
 
 
 def test_the_formulas_record_their_versions():
-    with recording() as used:
+    with recording_formulas() as used:
         WatershedGeometry(45.0, 32.0, 12.0).get_shape_indicators()
 
     assert used == {spec.name: spec.formula_version for spec in SPECS}

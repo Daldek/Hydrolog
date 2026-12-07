@@ -29,10 +29,8 @@ from typing import Final
 
 import numpy as np
 from numpy.typing import NDArray
-
-from hydrolog._serialization import JsonResultMixin
-from hydrolog.exceptions import InvalidParameterError
-from hydrolog.nogat_formulas import (
+from szkarpawa import JsonResultMixin
+from szkarpawa.nogat_formulas import (
     UNITS,
     Constant,
     FormulaSpec,
@@ -40,6 +38,8 @@ from hydrolog.nogat_formulas import (
     TierBSpec,
     convert,
 )
+
+from hydrolog.exceptions import InvalidParameterError
 from hydrolog.statistics._hydrological_year import (
     hydrological_year,
     hydrological_year_start,

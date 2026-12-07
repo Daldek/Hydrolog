@@ -10,9 +10,10 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from szkarpawa import Command, Option
+
 from hydrolog.catalog.groups._attribution import ATTRIBUTION
 from hydrolog.catalog.groups._series import DATES, FIRST_YEAR, INPUT_FILE, LAST_YEAR
-from hydrolog.catalog.spec import Command, Option
 
 _METEO_DAILY = "tests/fixtures/meteo_daily.csv"
 
@@ -473,6 +474,7 @@ COMMANDS: tuple[Command, ...] = (
                 "reference_last_year": 2021,
             },
         ),
+        computation_version=1,
     ),
     Command(
         name="meteo spells",
@@ -572,6 +574,7 @@ COMMANDS: tuple[Command, ...] = (
             {"input_file": _METEO_DAILY, "kind": "wet", "threshold_mm": 0.1},
             {"input_file": _METEO_DAILY, "min_duration_days": 10},
         ),
+        computation_version=1,
     ),
     Command(
         name="meteo spi",
@@ -663,6 +666,7 @@ COMMANDS: tuple[Command, ...] = (
                 "reference_last_year": 2021,
             },
         ),
+        computation_version=1,
     ),
     Command(
         name="meteo temperature",
@@ -826,6 +830,7 @@ COMMANDS: tuple[Command, ...] = (
                 "reference_last_year": 2021,
             },
         ),
+        computation_version=1,
     ),
     Command(
         name="meteo snow",
@@ -917,6 +922,7 @@ COMMANDS: tuple[Command, ...] = (
         ),
         one_of=(("dates", "snow_cover_cm"), ("input_file",)),
         examples=({"input_file": _METEO_DAILY},),
+        computation_version=1,
     ),
     Command(
         name="meteo hydrothermal",
@@ -966,5 +972,6 @@ COMMANDS: tuple[Command, ...] = (
         ),
         one_of=(("dates", "precipitation_mm", "tmean_c"), ("input_file",)),
         examples=({"input_file": _METEO_DAILY},),
+        computation_version=1,
     ),
 )

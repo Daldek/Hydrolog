@@ -7,6 +7,8 @@
   `attribution` and `terms_notice`, the providers' lines
 - Amended by [ADR-0050](0050-formulas-declared-by-specs.md) (2026-11-18): the envelope gains
   `formula_versions`, the `formula_version` of each formula with a spec behind the result
+- Amended by [ADR-0080](0080-hydrolog-on-szkarpawa.md) (2026-12-07): the envelope is Szkarpawa's and gains
+  `computation_version`, the command's computation version
 
 ## Context
 

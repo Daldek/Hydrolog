@@ -1,0 +1,198 @@
+{
+  "command": "precip pmaxtp",
+  "computation_version": 1,
+  "cases": [
+    {
+      "name": "example-1",
+      "options": {
+        "latitude": 52.23,
+        "longitude": 21.01,
+        "duration_min": 60.0,
+        "probability_percent": 1.0
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-precip-pmaxtp/1",
+          "depth_mm": 39.16,
+          "latitude": 52.23,
+          "longitude": 21.01,
+          "method": "POT",
+          "duration_min": 60.0,
+          "probability_percent": 1.0,
+          "attribution": "Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy, dane pochodzą ze strony https://klimat.imgw.pl/opady-maksymalne",
+          "depth_duration_mm": {
+            "5": 21.82,
+            "10": 25.68,
+            "15": 28.22,
+            "30": 33.23,
+            "45": 36.58,
+            "60": 39.16,
+            "90": 43.29,
+            "120": 46.5,
+            "180": 51.5,
+            "360": 62.03,
+            "720": 73.76,
+            "1080": 81.64,
+            "1440": 87.75,
+            "2160": 97.04,
+            "2880": 104.15,
+            "4320": 114.97
+          }
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "pmaxtp_attribution",
+            "details": {
+              "attribution": "Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy, dane pochodzą ze strony https://klimat.imgw.pl/opady-maksymalne",
+              "terms_url": "https://klimat.imgw.pl/opady-maksymalne"
+            }
+          }
+        ]
+      },
+      "sha256": "4edf4146f575aeb3501994d43030c77ed9ee99080cfaddc0d0f460b95581e837"
+    },
+    {
+      "name": "method-amp",
+      "options": {
+        "latitude": 52.23,
+        "longitude": 21.01,
+        "duration_min": 60.0,
+        "probability_percent": 1.0,
+        "method": "AMP"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-precip-pmaxtp/1",
+          "depth_mm": 39.16,
+          "latitude": 52.23,
+          "longitude": 21.01,
+          "method": "AMP",
+          "duration_min": 60.0,
+          "probability_percent": 1.0,
+          "attribution": "Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy, dane pochodzą ze strony https://klimat.imgw.pl/opady-maksymalne",
+          "depth_duration_mm": {
+            "5": 21.82,
+            "10": 25.68,
+            "15": 28.22,
+            "30": 33.23,
+            "45": 36.58,
+            "60": 39.16,
+            "90": 43.29,
+            "120": 46.5,
+            "180": 51.5,
+            "360": 62.03,
+            "720": 73.76,
+            "1080": 81.64,
+            "1440": 87.75,
+            "2160": 97.04,
+            "2880": 104.15,
+            "4320": 114.97
+          }
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "pmaxtp_attribution",
+            "details": {
+              "attribution": "Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy, dane pochodzą ze strony https://klimat.imgw.pl/opady-maksymalne",
+              "terms_url": "https://klimat.imgw.pl/opady-maksymalne"
+            }
+          }
+        ]
+      },
+      "sha256": "59709557810c578c786a9921e56d43e3e308517d462df1d8e6922cae5e89a6a5"
+    },
+    {
+      "name": "other-cell",
+      "options": {
+        "latitude": 50.3,
+        "longitude": 16.6,
+        "duration_min": 1440.0,
+        "probability_percent": 50.0
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-precip-pmaxtp/1",
+          "depth_mm": 39.7,
+          "latitude": 50.3,
+          "longitude": 16.6,
+          "method": "POT",
+          "duration_min": 1440.0,
+          "probability_percent": 50.0,
+          "attribution": "Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy, dane pochodzą ze strony https://klimat.imgw.pl/opady-maksymalne",
+          "depth_duration_mm": {
+            "5": 9.99,
+            "10": 12.12,
+            "15": 13.34,
+            "30": 15.33,
+            "45": 16.81,
+            "60": 18.1,
+            "90": 19.99,
+            "120": 21.49,
+            "180": 23.69,
+            "360": 28.13,
+            "720": 33.44,
+            "1080": 36.97,
+            "1440": 39.7,
+            "2160": 43.88,
+            "2880": 47.11,
+            "4320": 52.07
+          }
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "pmaxtp_attribution",
+            "details": {
+              "attribution": "Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy, dane pochodzą ze strony https://klimat.imgw.pl/opady-maksymalne",
+              "terms_url": "https://klimat.imgw.pl/opady-maksymalne"
+            }
+          }
+        ]
+      },
+      "sha256": "bd30e9f711d75a1fcc3697fad5b8777b663d9b910c0d011676a604c35ddd4427"
+    },
+    {
+      "name": "error-duration-not-in-table",
+      "options": {
+        "latitude": 52.23,
+        "longitude": 21.01,
+        "duration_min": 25.0,
+        "probability_percent": 1.0
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "duration_min",
+            "reason": "choice",
+            "value": 25.0,
+            "allowed": [
+              5,
+              10,
+              15,
+              30,
+              45,
+              60,
+              90,
+              120,
+              180,
+              360,
+              720,
+              1080,
+              1440,
+              2160,
+              2880,
+              4320
+            ]
+          }
+        }
+      },
+      "sha256": "aff498f0fecbddb1e4868f01b5500708a2e428b465b75b328c5fd7d4ca5cd7bf"
+    }
+  ]
+}

@@ -33,7 +33,7 @@ Rules:
 
 ## Result envelope
 
-A command returns `hydrolog-result/1`: `schema`, `tool` (`hydrolog`), `version`, `command`, `check` (true for a `--check` plan: `result.targets[]` with `option`, `path`, `action`), `status` (`ok`; `partial` or `failed`, with `items`, for a batch with failed calls; a failing command raises an error and leaves nothing half done), `result`, `notices`, `inputs`, `page` (paged lists), `attribution` and `terms_notice` (providers' lines to pass on), `formula_versions`.
+A command returns `hydrolog-result/1`: `schema`, `tool` (`hydrolog`), `version`, `command`, `check` (true for a `--check` plan: `result.targets[]` with `option`, `path`, `action`), `status` (`ok`; `partial` or `failed`, with `items`, for a batch with failed calls; a failing command raises an error and leaves nothing half done), `result`, `notices`, `inputs`, `page` (paged lists), `attribution` and `terms_notice` (providers' lines to pass on), `formula_versions`, `computation_version` (CMP-2.9).
 
 - `result`: the values of the command with its own `schema`; units follow from field names (`tc_min`); `NaN` and infinities are `null`.
 - `result.files`: files the command wrote, each `{path, size_bytes, sha256, status}` with `status` `written` or `replaced`.
@@ -69,7 +69,7 @@ CLI lines; in MCP call the tool `operation_id` with the same options as argument
 Gate: `scripts/gate.sh`. To add a command (details in `src/hydrolog/catalog/__init__.py`):
 
 1. Write the operation in `src/hydrolog/operations/<group>.py` and export it in `src/hydrolog/operations/__init__.py`.
-2. Declare `Command` and `Option` in `src/hydrolog/catalog/groups/<group>.py`; a new group goes into `GROUP_MODULES` in `src/hydrolog/catalog/groups/__init__.py` and its title into `_GROUP_TITLES` in `src/hydrolog/agent_guide.py`.
+2. Declare `Command` and `Option` in `src/hydrolog/catalog/groups/<group>.py`; a new group goes into `GROUP_MODULES` in `src/hydrolog/catalog/groups/__init__.py` and its title into `_GROUP_TITLES` in `src/hydrolog/_guide.py`.
 3. Regenerate the guides (the CLI and MCP server follow from the catalog): `hydrolog commands guide --format agents --output AGENTS.md --force` and `hydrolog commands guide --format llms --output llms.txt --force`.
 
 Developing this repository? Read CLAUDE.md.

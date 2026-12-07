@@ -10,21 +10,22 @@ of the library class it composes, run through ``run_command`` where the envelope
 from __future__ import annotations
 
 import dataclasses
+import hashlib
 import importlib
 import inspect
 import json
+import re
 import sys
 from pathlib import Path
 
 import numpy as np
 import pytest
+from szkarpawa import Command
 
 from hydrolog._attribution import CHMU_PROCESSED, CHMU_SOURCE, SOILGRIDS_SOURCE
-from hydrolog.catalog import Command, get_command, run_command
-from hydrolog.catalog.envelope import sha256_file
-from hydrolog.catalog.groups import collect_commands
 from hydrolog.catalog.groups.hydrograph import GENERATE_ONE_OF, GENERATE_OPTIONS
 from hydrolog.catalog.inputs import load_series, read_table
+from hydrolog.cli import main
 from hydrolog.exceptions import (
     CalculationError,
     ConflictError,
@@ -64,6 +65,7 @@ from hydrolog.statistics import (
     mann_kendall_test,
 )
 from hydrolog.time import ConcentrationTime
+from hydrolog.tool import TOOL
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = REPO_ROOT / "tests" / "fixtures"
@@ -85,12 +87,12 @@ GROUPS = ("morphometry", "network", "stats", "hydrometrics", "soil", "report")
 
 def _declared(name: str) -> Command:
     """Declaration of a command of the catalog."""
-    return get_command(name)
+    return TOOL.get_command(name)
 
 
 def run(name: str, **options):
     """Run a catalog command by name and return its ``CommandResult``."""
-    return run_command(_declared(name), options)
+    return TOOL.run_command(_declared(name), options)
 
 
 def _daily(path: Path = DAILY_FLOWS):
@@ -160,7 +162,7 @@ def _calendar_year_series(first_year: int = 1991, last_year: int = 2020):
 
 
 def _commands_of_groups() -> tuple[Command, ...]:
-    return collect_commands(list(GROUPS))
+    return tuple(c for c in TOOL.commands() if c.group in GROUPS)
 
 
 def _function(command: Command):
@@ -1563,6 +1565,49 @@ class TestConfidenceLevels:
             for bounds in (entry["ci_lower"], entry["ci_upper"]):
                 assert bounds is None or len(bounds) == len(percents)
 
+    def test_the_command_line_shows_the_first_levels_bounds_beside_the_quantiles(
+        self, capsys
+    ):
+        """Hydrolog's layout: the bounds of the first level beside each quantile, the
+        levels in one line (``interval_estimates`` of its tool)."""
+        argv = ["stats", "flood-frequency", "--input-file", str(ANNUAL_MAXIMA)]
+        argv += ["--value-column", "Qmax", "--distribution", "gev"]
+        argv += ["--return-periods", "10,100", "--confidence-level", "0.68,0.95"]
+        assert main([*argv, "--lang", "en"]) == 0
+        lines = capsys.readouterr().out.splitlines()
+        bounded = r"\d[\d.]* \[\d[\d.]*–\d[\d.]*\]"
+        assert any(
+            re.fullmatch(rf" +quantiles: +\[{bounded}, {bounded}\]", line)
+            for line in lines
+        )
+        assert any(
+            re.fullmatch(
+                r" +intervals: +0\.68 parametric_bootstrap, 0\.95 parametric_bootstrap",
+                line,
+            )
+            for line in lines
+        )
+
+    def test_the_command_line_gives_the_annual_medians_columns_of_their_bounds(
+        self, capsys
+    ):
+        """Hydrolog's layout: a long curve of annual medians is a table with the
+        bounds of the first level as columns."""
+        argv = ["stats", "duration-curve", "--input-file", str(DAILY_FLOWS_15Y)]
+        argv += ["--value-column", "Q", "--date-column", "date"]
+        assert main([*argv, "--confidence-level", "0.9", "--lang", "en"]) == 0
+        lines = capsys.readouterr().out.splitlines()
+        assert [
+            "curve_exceedance_percents",
+            "curve_values",
+            "annual_median_values",
+            "ci_lower",
+            "ci_upper",
+        ] in [line.split() for line in lines]
+        assert any(
+            re.fullmatch(r" +intervals: +0\.9 order_statistics", line) for line in lines
+        )
+
     @pytest.mark.parametrize(
         "name", ["stats flood-frequency", "stats low-flow", "stats duration-curve"]
     )
@@ -2351,7 +2396,7 @@ class TestSoilHsg:
         assert result.result.shape == (2, 3)
         assert result.result.crs == "EPSG:2180"
         assert [record.path for record in result.files] == [str(output)]
-        assert result.files[0].sha256 == sha256_file(output)
+        assert result.files[0].sha256 == hashlib.sha256(output.read_bytes()).hexdigest()
         assert result.files[0].status == "written"
         with rasterio.open(output) as raster:
             assert raster.read(1).tolist() == [[1, 2, 3], [4, 0, 0]]
@@ -2948,7 +2993,7 @@ class TestReportGenerate:
         )
         output = tmp_path / "raport.md"
         assert [record.path for record in result.files] == [str(output)]
-        assert result.files[0].sha256 == sha256_file(output)
+        assert result.files[0].sha256 == hashlib.sha256(output.read_bytes()).hexdigest()
         # Kirpich on 45.3 km2 with a flow path of 14.2 km at 0.021: outside his data
         # in the area, then in the length and the slope (Mota and Kobiyama 2015,
         # ADR-0052), in the order of the checks

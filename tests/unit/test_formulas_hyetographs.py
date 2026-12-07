@@ -18,9 +18,9 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 from scipy.special import betainc
+from szkarpawa import recording_formulas
+from szkarpawa.testing.formulas import ERRORS, as_standard
 
-from hydrolog._formula_versions import recording
-from hydrolog._formulas import ERRORS
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.nogat_formulas import (
     Case,
@@ -53,8 +53,6 @@ from hydrolog.precipitation.hyetograph import (
     euler_ii_hyetograph,
     triangular_hyetograph,
 )
-
-from ._formula_checks import as_standard
 
 pytestmark = pytest.mark.formula
 
@@ -231,7 +229,7 @@ def test_the_delegated_incomplete_beta_is_the_closed_form():
 
 def test_the_generators_compute_through_the_specs_and_record_their_versions():
     curve = {5: 21.82, 10: 25.68, 15: 28.22, 30: 33.23, 45: 36.58, 60: 39.16}
-    with recording() as used:
+    with recording_formulas() as used:
         BlockHyetograph().generate(30.0, 60.0)
         TriangularHyetograph(0.4).generate(30.0, 60.0)
         BetaHyetograph(2.0, 5.0).generate(30.0, 60.0)

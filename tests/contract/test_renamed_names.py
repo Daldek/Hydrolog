@@ -17,10 +17,10 @@ from typing import Any
 import pytest
 
 from hydrolog import testing
-from hydrolog.catalog import run_command
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.precipitation import BlockHyetograph
 from hydrolog.routing import DesignStorm, RoutingNetwork
+from hydrolog.tool import TOOL
 
 ROOT = Path(__file__).resolve().parents[2]
 HANDOFF = ROOT / "tests" / "fixtures" / "handoff_hydrograf.json"
@@ -62,9 +62,9 @@ def _with_new_names(value: Any) -> Any:
 
 
 def test_a_network_with_the_old_field_runs_as_with_the_new_one():
-    new = run_command("route network", {"network": _with_new_names(_payload())})
+    new = TOOL.run_command("route network", {"network": _with_new_names(_payload())})
 
-    old = run_command("route network", {"network": _payload()}).to_dict()
+    old = TOOL.run_command("route network", {"network": _payload()}).to_dict()
 
     assert old["result"] == new.to_dict()["result"]
     assert old["notices"][0] == DEPRECATED
@@ -77,12 +77,12 @@ def test_a_network_that_names_two_shapes_is_refused():
     rainfall["hyetograph_type"] = "block"
 
     with pytest.raises(InvalidParameterError) as caught:
-        run_command("route network", {"network": document})
+        TOOL.run_command("route network", {"network": document})
 
     assert caught.value.details["reason"] == "conflict"
     assert caught.value.details["field"] == "rainfall.hietogram_type"
     rainfall["hyetograph_type"] = rainfall["hietogram_type"]
-    assert run_command("route network", {"network": document}).status == "ok"
+    assert TOOL.run_command("route network", {"network": document}).status == "ok"
 
 
 def test_what_hydrolog_writes_names_only_hyetograph_type():

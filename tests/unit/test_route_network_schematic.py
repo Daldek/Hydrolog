@@ -18,8 +18,7 @@ import pytest
 
 from hydrolog._attribution import IMGW_SOURCE, TERMS_DANEPUBLICZNE
 from hydrolog._warnings import PositionsIgnored
-from hydrolog.catalog import check_command, run_command
-from hydrolog.cli.main import main
+from hydrolog.cli import main
 from hydrolog.exceptions import (
     CalculationError,
     ConflictError,
@@ -29,6 +28,7 @@ from hydrolog.exceptions import (
 from hydrolog.operations import route_network
 from hydrolog.routing import RoutingNetwork
 from hydrolog.routing.schematic import schematic_svg
+from hydrolog.tool import TOOL
 
 from ._network_documents import confluence, document, outlet, source, written
 from ._schematic_checks import random_tree
@@ -147,7 +147,7 @@ class TestTheSchematicInTheResult:
 
     def test_the_drawing_is_the_file_that_schematic_writes(self, tmp_path):
         target = tmp_path / "net.svg"
-        filed = run_command(
+        filed = TOOL.run_command(
             "route network",
             {
                 "network": confluence(),
@@ -157,7 +157,7 @@ class TestTheSchematicInTheResult:
         ).to_dict()
         before = sorted(os.listdir(tmp_path))
 
-        inline = run_command(
+        inline = TOOL.run_command(
             "route network",
             {
                 "network": confluence(),
@@ -430,7 +430,7 @@ class TestTheEnvelopeAndTheCommandLine:
     def test_the_envelope_lists_the_file_and_carries_the_document(self, tmp_path):
         target = tmp_path / "net.svg"
 
-        envelope = run_command(
+        envelope = TOOL.run_command(
             "route network",
             {
                 "network_file": str(FIXTURE_NETWORK),
@@ -446,7 +446,7 @@ class TestTheEnvelopeAndTheCommandLine:
         assert envelope["inputs"]["schematic"] == str(target)
 
     def test_check_command_plans_the_file(self, tmp_path):
-        plan = check_command(
+        plan = TOOL.check_command(
             "route network",
             {
                 "network_file": str(FIXTURE_NETWORK),
@@ -625,7 +625,7 @@ class TestThePositionsOfTheNodes:
 
         with warnings.catch_warnings(record=True) as seen:
             warnings.simplefilter("always")
-            envelope = run_command(
+            envelope = TOOL.run_command(
                 "route schematic", {"network_file": str(source_file)}
             ).to_dict()
 

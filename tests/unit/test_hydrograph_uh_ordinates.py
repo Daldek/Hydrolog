@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from hydrolog.catalog import run_command
+from hydrolog.tool import TOOL
 
 RAIN = {
     "area_km2": 37.2,
@@ -29,9 +29,9 @@ ANALYTIC_PEAK = {"scs", "snyder"}
 def _generate(model: str, timestep_min: float) -> dict[str, object]:
     options = {**RAIN, **MODELS[model], "uh_model": model}
     options["timestep_min"] = timestep_min
-    result: dict[str, object] = run_command("hydrograph generate", options).to_dict()[
-        "result"
-    ]
+    result: dict[str, object] = TOOL.run_command(
+        "hydrograph generate", options
+    ).to_dict()["result"]
     return result
 
 

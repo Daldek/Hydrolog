@@ -31,9 +31,9 @@ import numpy as np
 import pytest
 from hypothesis import given
 from numpy.typing import NDArray
+from szkarpawa import recording_formulas
+from szkarpawa.testing.formulas import ERRORS
 
-from hydrolog._formula_versions import recording
-from hydrolog._formulas import ERRORS
 from hydrolog.nogat_formulas import (
     Case,
     FormulaSpec,
@@ -348,7 +348,7 @@ def test_a_tie_is_decided_exactly():
 
 
 def test_the_slope_records_the_curve_it_reads():
-    with recording() as used:
+    with recording_formulas() as used:
         fdc_slope(np.linspace(1.0, 50.0, 40))
 
     assert used == {"fdc_slope": 1, "exceedance_values": 1}

@@ -17,9 +17,8 @@ from dataclasses import dataclass, field
 
 import numpy as np
 from numpy.typing import NDArray
+from szkarpawa import JsonResultMixin, OperationOutput, capture_warnings
 
-from hydrolog._serialization import JsonResultMixin
-from hydrolog.catalog.envelope import OperationOutput, capture_warnings
 from hydrolog.operations._common import option_names, select_group
 from hydrolog.runoff import (
     ClarkIUH,

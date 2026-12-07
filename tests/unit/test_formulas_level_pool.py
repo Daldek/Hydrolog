@@ -21,9 +21,9 @@ import pytest
 from hypothesis import example, given
 from hypothesis.extra.numpy import arrays
 from scipy.integrate import solve_ivp
+from szkarpawa import recording_formulas
+from szkarpawa.testing.formulas import ERRORS, as_standard
 
-from hydrolog._formula_versions import recording
-from hydrolog._formulas import ERRORS
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.nogat_formulas import (
     Case,
@@ -48,8 +48,6 @@ from hydrolog.routing.formulas.level_pool import (
     step_limit_s,
     table_exit,
 )
-
-from ._formula_checks import as_standard
 
 pytestmark = pytest.mark.formula
 
@@ -354,7 +352,7 @@ def test_the_scheme_converges_to_the_integrated_equation():
 
 
 def test_the_formula_records_its_version():
-    with recording() as used:
+    with recording_formulas() as used:
         level_pool_route([0.0, 1.0, 0.0], 10.0, [0.0, 3.0e4], [0.0, 10.0], 1, 0.0)
 
     assert used == {"level_pool": LEVEL_POOL.formula_version}
@@ -366,7 +364,7 @@ def test_the_reach_routes_through_the_formula():
         BASE["table_storage_m3"], BASE["table_outflow_m3s"], subreaches=2
     )
 
-    with recording() as used:
+    with recording_formulas() as used:
         result = reach.route(inflow, extend_min=0.0)
     run = level_pool_route(
         inflow.discharge_m3s,

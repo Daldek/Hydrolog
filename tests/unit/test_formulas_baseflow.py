@@ -29,10 +29,10 @@ import pytest
 from hypothesis import given
 from hypothesis.extra.numpy import arrays
 from scipy.signal import lfilter
+from szkarpawa import OutsideApplicability, recording_formulas
+from szkarpawa.testing.formulas import ERRORS, as_standard
 
-from hydrolog._formula_versions import recording
-from hydrolog._formulas import DELEGATED, ERRORS
-from hydrolog._warnings import OutsideApplicability
+from hydrolog._formulas import DELEGATED
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.nogat_formulas import (
     Case,
@@ -61,8 +61,6 @@ from hydrolog.statistics.baseflow import (
     recession_constant,
     recession_ratio,
 )
-
-from ._formula_checks import as_standard
 
 pytestmark = pytest.mark.formula
 
@@ -673,7 +671,7 @@ def test_the_separation_records_the_versions_of_its_formulas():
     days = _days("2020-11-01", 120)
     flows = 5.0 + np.cos(np.arange(days.size) / 5.0)
 
-    with recording() as used:
+    with recording_formulas() as used:
         baseflow_separation(flows, days)
 
     assert used == {

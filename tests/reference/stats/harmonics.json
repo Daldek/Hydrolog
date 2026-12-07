@@ -1,0 +1,579 @@
+{
+  "command": "stats harmonics",
+  "computation_version": 1,
+  "cases": [
+    {
+      "name": "example-1",
+      "options": {
+        "input_file": "tests/fixtures/station_daily.csv",
+        "value_column": "T",
+        "date_column": "date",
+        "harmonics": 2
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-stats-harmonics/1",
+          "n_harmonics": 2,
+          "period_days": 365.25,
+          "first_year": 2019,
+          "last_year": 2023,
+          "period_years": 5,
+          "period": {
+            "mean": 9.61454100813581,
+            "harmonics": [
+              {
+                "amplitude": 8.899208127314688,
+                "phase_day": 268.62034240265035,
+                "explained_variance": 0.9911452687935609
+              },
+              {
+                "amplitude": 0.026357014542166646,
+                "phase_day": 10.678965418842782,
+                "explained_variance": 8.719360148012889e-06
+              }
+            ],
+            "r_squared": 0.9911539881537089,
+            "n_values": 1811
+          },
+          "years": [
+            {
+              "year": 2019,
+              "mean": 9.556939607766216,
+              "harmonics": [
+                {
+                  "amplitude": 8.956144193509212,
+                  "phase_day": 268.75249951356056,
+                  "explained_variance": 0.9922852832496516
+                },
+                {
+                  "amplitude": 0.02938157595364665,
+                  "phase_day": 59.19096239712708,
+                  "explained_variance": 1.0676678442012033e-05
+                }
+              ],
+              "r_squared": 0.9922959599280936,
+              "n_values": 365
+            },
+            {
+              "year": 2020,
+              "mean": 9.650438673263334,
+              "harmonics": [
+                {
+                  "amplitude": 8.868637247745996,
+                  "phase_day": 268.61770719595637,
+                  "explained_variance": 0.9913975032994651
+                },
+                {
+                  "amplitude": 0.0648423355290193,
+                  "phase_day": 8.597499263386151,
+                  "explained_variance": 5.319627732169874e-05
+                }
+              ],
+              "r_squared": 0.9914506995767868,
+              "n_values": 366
+            },
+            {
+              "year": 2021,
+              "mean": 9.669000772556572,
+              "harmonics": [
+                {
+                  "amplitude": 8.92350355348173,
+                  "phase_day": 268.44961968195736,
+                  "explained_variance": 0.990738072936429
+                },
+                {
+                  "amplitude": 0.059839823127231406,
+                  "phase_day": 153.13431553415444,
+                  "explained_variance": 4.392965464838916e-05
+                }
+              ],
+              "r_squared": 0.9907820025910774,
+              "n_values": 355
+            },
+            {
+              "year": 2022,
+              "mean": 9.614516558998478,
+              "harmonics": [
+                {
+                  "amplitude": 8.872339138541967,
+                  "phase_day": 268.6466408510194,
+                  "explained_variance": 0.9903007186912736
+                },
+                {
+                  "amplitude": 0.04684692642522697,
+                  "phase_day": 132.84925221433838,
+                  "explained_variance": 2.8347463011613172e-05
+                }
+              ],
+              "r_squared": 0.9903290661542852,
+              "n_values": 360
+            },
+            {
+              "year": 2023,
+              "mean": 9.584917128694348,
+              "harmonics": [
+                {
+                  "amplitude": 8.871481493034471,
+                  "phase_day": 268.6014070545488,
+                  "explained_variance": 0.9912419496360118
+                },
+                {
+                  "amplitude": 0.1046601543616424,
+                  "phase_day": 31.809834621416492,
+                  "explained_variance": 0.0001379188385901564
+                }
+              ],
+              "r_squared": 0.9913798684746019,
+              "n_values": 365
+            }
+          ]
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "missing_values_removed",
+            "details": {
+              "missing": 10,
+              "total": 1821,
+              "first_date": "2021-03-10"
+            }
+          },
+          {
+            "level": "info",
+            "code": "short_reference_period",
+            "details": {
+              "years": 5,
+              "first_year": 2019,
+              "last_year": 2023,
+              "minimum": 30
+            }
+          }
+        ]
+      },
+      "sha256": "fa4baf3c1b1231a7f9746e72a9fef5d02b5fc169f6f2a758e6c7da9e6fa47910"
+    },
+    {
+      "name": "harmonics-1",
+      "options": {
+        "input_file": "tests/fixtures/station_daily.csv",
+        "value_column": "T",
+        "date_column": "date",
+        "harmonics": 1
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-stats-harmonics/1",
+          "n_harmonics": 1,
+          "period_days": 365.25,
+          "first_year": 2019,
+          "last_year": 2023,
+          "period_years": 5,
+          "period": {
+            "mean": 9.614670718762687,
+            "harmonics": [
+              {
+                "amplitude": 8.899259940462015,
+                "phase_day": 268.61980468642435,
+                "explained_variance": 0.9911452687935609
+              }
+            ],
+            "r_squared": 0.9911452687935609,
+            "n_values": 1811
+          },
+          "years": [
+            {
+              "year": 2019,
+              "mean": 9.556948423598485,
+              "harmonics": [
+                {
+                  "amplitude": 8.956142508022998,
+                  "phase_day": 268.7526134320538,
+                  "explained_variance": 0.9922852832496516
+                }
+              ],
+              "r_squared": 0.9922852832496516,
+              "n_values": 365
+            },
+            {
+              "year": 2020,
+              "mean": 9.650566363961378,
+              "harmonics": [
+                {
+                  "amplitude": 8.868610089381686,
+                  "phase_day": 268.6193716661451,
+                  "explained_variance": 0.9913975032994651
+                }
+              ],
+              "r_squared": 0.9913975032994651,
+              "n_values": 366
+            },
+            {
+              "year": 2021,
+              "mean": 9.667556786753524,
+              "harmonics": [
+                {
+                  "amplitude": 8.925403989591114,
+                  "phase_day": 268.4631446604549,
+                  "explained_variance": 0.990738072936429
+                }
+              ],
+              "r_squared": 0.990738072936429,
+              "n_values": 355
+            },
+            {
+              "year": 2022,
+              "mean": 9.614380477412379,
+              "harmonics": [
+                {
+                  "amplitude": 8.872058865629427,
+                  "phase_day": 268.64646149888966,
+                  "explained_variance": 0.9903007186912736
+                }
+              ],
+              "r_squared": 0.9903007186912736,
+              "n_values": 360
+            },
+            {
+              "year": 2023,
+              "mean": 9.584883389275255,
+              "harmonics": [
+                {
+                  "amplitude": 8.871488106320383,
+                  "phase_day": 268.6009670158001,
+                  "explained_variance": 0.9912419496360118
+                }
+              ],
+              "r_squared": 0.9912419496360118,
+              "n_values": 365
+            }
+          ]
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "missing_values_removed",
+            "details": {
+              "missing": 10,
+              "total": 1821,
+              "first_date": "2021-03-10"
+            }
+          },
+          {
+            "level": "info",
+            "code": "short_reference_period",
+            "details": {
+              "years": 5,
+              "first_year": 2019,
+              "last_year": 2023,
+              "minimum": 30
+            }
+          }
+        ]
+      },
+      "sha256": "4543b7c0fcf2a17796fc0180331235f142a1b3f7b18d4ef82c6b8455037556d4"
+    },
+    {
+      "name": "harmonics-4-period",
+      "options": {
+        "input_file": "tests/fixtures/station_daily.csv",
+        "value_column": "Q",
+        "date_column": "date",
+        "harmonics": 4,
+        "first_year": 2020,
+        "last_year": 2022
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-stats-harmonics/1",
+          "n_harmonics": 4,
+          "period_days": 365.25,
+          "first_year": 2020,
+          "last_year": 2022,
+          "period_years": 3,
+          "period": {
+            "mean": 5.667116460747852,
+            "harmonics": [
+              {
+                "amplitude": 3.797726411790398,
+                "phase_day": 164.05859112562356,
+                "explained_variance": 0.11089802818705663
+              },
+              {
+                "amplitude": 1.801148452660005,
+                "phase_day": 81.67831889071205,
+                "explained_variance": 0.025005103279685637
+              },
+              {
+                "amplitude": 1.6162661629810127,
+                "phase_day": 119.14646204315251,
+                "explained_variance": 0.020415593759121387
+              },
+              {
+                "amplitude": 1.1583982004171158,
+                "phase_day": 76.77798455039917,
+                "explained_variance": 0.010325460859453628
+              }
+            ],
+            "r_squared": 0.16664418608531728,
+            "n_values": 1081
+          },
+          "years": [
+            {
+              "year": 2020,
+              "mean": 6.135667239223914,
+              "harmonics": [
+                {
+                  "amplitude": 4.041837811630133,
+                  "phase_day": 182.13503466480597,
+                  "explained_variance": 0.08442062751448853
+                },
+                {
+                  "amplitude": 3.0181704429478775,
+                  "phase_day": 68.63527013079947,
+                  "explained_variance": 0.04679050430093312
+                },
+                {
+                  "amplitude": 3.5051491587993877,
+                  "phase_day": 112.9375196544398,
+                  "explained_variance": 0.06327888732086229
+                },
+                {
+                  "amplitude": 1.583908670542469,
+                  "phase_day": 58.44680161851991,
+                  "explained_variance": 0.012933589843041937
+                }
+              ],
+              "r_squared": 0.20742360897932588,
+              "n_values": 366
+            },
+            {
+              "year": 2021,
+              "mean": 6.280375780495867,
+              "harmonics": [
+                {
+                  "amplitude": 3.333810417666116,
+                  "phase_day": 155.8350407449622,
+                  "explained_variance": 0.07409531598393004
+                },
+                {
+                  "amplitude": 3.8182014549072596,
+                  "phase_day": 89.30890417486867,
+                  "explained_variance": 0.09667628697540964
+                },
+                {
+                  "amplitude": 1.7888312913678968,
+                  "phase_day": 117.74356096203987,
+                  "explained_variance": 0.02359403927218806
+                },
+                {
+                  "amplitude": 3.051746098957829,
+                  "phase_day": 88.58038292482958,
+                  "explained_variance": 0.05751157742422908
+                }
+              ],
+              "r_squared": 0.2518772196557568,
+              "n_values": 355
+            },
+            {
+              "year": 2022,
+              "mean": 4.497074674403965,
+              "harmonics": [
+                {
+                  "amplitude": 4.299188801647721,
+                  "phase_day": 152.68309474960986,
+                  "explained_variance": 0.49996345291515376
+                },
+                {
+                  "amplitude": 1.1060568748470005,
+                  "phase_day": 167.50889596373187,
+                  "explained_variance": 0.03389228519586285
+                },
+                {
+                  "amplitude": 1.1123564678903957,
+                  "phase_day": 32.77361682544037,
+                  "explained_variance": 0.03333568770717188
+                },
+                {
+                  "amplitude": 1.1644620078675916,
+                  "phase_day": 66.65218790093517,
+                  "explained_variance": 0.03692713837806638
+                }
+              ],
+              "r_squared": 0.6041185641962549,
+              "n_values": 360
+            }
+          ]
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "missing_values_removed",
+            "details": {
+              "missing": 10,
+              "total": 1821,
+              "first_date": "2021-03-10"
+            }
+          },
+          {
+            "level": "info",
+            "code": "short_reference_period",
+            "details": {
+              "years": 3,
+              "first_year": 2020,
+              "last_year": 2022,
+              "minimum": 30
+            }
+          }
+        ]
+      },
+      "sha256": "b3a498c9b0eff5de17470373264bf1dc6d03698a511fdffdb63218f3ae2d5442"
+    },
+    {
+      "name": "inline-sparse",
+      "options": {
+        "values": [
+          2.8,
+          0.6,
+          -1.1,
+          -2.1,
+          -2.5,
+          -2.1,
+          -1.1,
+          0.6,
+          2.8,
+          5.3,
+          8.0,
+          10.7,
+          13.2,
+          15.4,
+          17.1,
+          18.1,
+          18.5,
+          18.1,
+          17.1,
+          15.4,
+          13.2,
+          10.7,
+          8.0,
+          5.3
+        ],
+        "dates": [
+          "2022-11-01",
+          "2022-11-15",
+          "2022-12-01",
+          "2022-12-15",
+          "2023-01-01",
+          "2023-01-15",
+          "2023-02-01",
+          "2023-02-15",
+          "2023-03-01",
+          "2023-03-15",
+          "2023-04-01",
+          "2023-04-15",
+          "2023-05-01",
+          "2023-05-15",
+          "2023-06-01",
+          "2023-06-15",
+          "2023-07-01",
+          "2023-07-15",
+          "2023-08-01",
+          "2023-08-15",
+          "2023-09-01",
+          "2023-09-15",
+          "2023-10-01",
+          "2023-10-15"
+        ],
+        "harmonics": 3
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-stats-harmonics/1",
+          "n_harmonics": 3,
+          "period_days": 365.25,
+          "first_year": 2023,
+          "last_year": 2023,
+          "period_years": 1,
+          "period": {
+            "mean": 8.029073694482925,
+            "harmonics": [
+              {
+                "amplitude": 10.487127509439915,
+                "phase_day": 243.04265085822374,
+                "explained_variance": 0.999759152220894
+              },
+              {
+                "amplitude": 0.07289355236990015,
+                "phase_day": 173.384199696556,
+                "explained_variance": 4.80918202330205e-05
+              },
+              {
+                "amplitude": 0.04084124147949162,
+                "phase_day": 23.369176246325452,
+                "explained_variance": 1.507268958200747e-05
+              }
+            ],
+            "r_squared": 0.999822316730709,
+            "n_values": 24
+          },
+          "years": []
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "short_years_left_out",
+            "details": {
+              "count": 1,
+              "minimum": 300,
+              "years": [
+                2023
+              ]
+            }
+          },
+          {
+            "level": "info",
+            "code": "short_reference_period",
+            "details": {
+              "years": 1,
+              "first_year": 2023,
+              "last_year": 2023,
+              "minimum": 30
+            }
+          }
+        ]
+      },
+      "sha256": "28e96f36dbd54e279d11d402ea1cde029a11128f5c44f41c1e1520062308f9f2"
+    },
+    {
+      "name": "error-too-few-values",
+      "options": {
+        "values": [
+          1.0,
+          2.0,
+          3.0,
+          2.0
+        ],
+        "dates": [
+          "2022-11-01",
+          "2022-11-02",
+          "2022-11-03",
+          "2022-11-04"
+        ]
+      },
+      "canonical": {
+        "error": {
+          "code": "calculation_error",
+          "details": {
+            "reason": "too_few_values",
+            "count": 4,
+            "minimum": 10
+          }
+        }
+      },
+      "sha256": "864348c67edfe7cc1d9bc6be971fde8db663a0222f2dd2a5dcb7e8ab83d26df1"
+    }
+  ]
+}

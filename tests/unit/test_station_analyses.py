@@ -7,7 +7,6 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from hydrolog.catalog import get_command, run_command
 from hydrolog.exceptions import CalculationError, InputDataError, InvalidParameterError
 from hydrolog.operations import stats_low_flow_sequences
 from hydrolog.statistics import (
@@ -17,6 +16,7 @@ from hydrolog.statistics import (
     threshold_events,
     threshold_runs,
 )
+from hydrolog.tool import TOOL
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 
@@ -106,7 +106,7 @@ class TestCharacteristicValues:
             "2021,annual,,5.5,,\n",
             encoding="utf-8",
         )
-        result = run_command(
+        result = TOOL.run_command(
             "stats characteristic", {"half_year_file": str(path)}
         ).to_dict()["result"]
         years = result["years"]
@@ -130,11 +130,11 @@ class TestCharacteristicValues:
             "year,period,Q_min,Q_mean,Q_max\n2020,spring,1,2,3\n", encoding="utf-8"
         )
         with pytest.raises(InputDataError) as caught:
-            run_command("stats characteristic", {"half_year_file": str(path)})
+            TOOL.run_command("stats characteristic", {"half_year_file": str(path)})
         assert caught.value.details["reason"] == "bad_period"
 
     def test_the_period_selects_years_and_notes_a_short_one(self):
-        envelope = run_command(
+        envelope = TOOL.run_command(
             "stats characteristic",
             {
                 "input_file": str(FIXTURES / "station_daily.csv"),
@@ -148,7 +148,7 @@ class TestCharacteristicValues:
         codes = [item["code"] for item in envelope["notices"]]
         assert "short_reference_period" in codes
         with pytest.raises(CalculationError) as caught:
-            run_command(
+            TOOL.run_command(
                 "stats characteristic",
                 {
                     "input_file": str(FIXTURES / "station_daily.csv"),
@@ -190,7 +190,7 @@ class TestDurationCurve:
     )
     def test_an_option_of_the_other_bin_method_is_refused(self, options, option):
         with pytest.raises(InvalidParameterError) as caught:
-            run_command(
+            TOOL.run_command(
                 "stats duration-curve",
                 {
                     "input_file": str(FIXTURES / "station_daily.csv"),
@@ -248,7 +248,7 @@ class TestLowFlowSequencesWithGaps:
     )
     def test_an_option_of_another_threshold_method_is_refused(self, options, option):
         with pytest.raises(InvalidParameterError) as caught:
-            run_command(
+            TOOL.run_command(
                 "stats low-flow-sequences",
                 {
                     "input_file": str(FIXTURES / "station_daily.csv"),
@@ -284,7 +284,7 @@ def test_an_exceedance_percentage_of_100_is_refused_by_the_catalog(
     declared an inclusive maximum of 100, which the commands refuse (research
     flood-frequency §4.1); it refuses 100 before the command runs."""
     with pytest.raises(InvalidParameterError) as caught:
-        run_command(
+        TOOL.run_command(
             command,
             {
                 "input_file": str(FIXTURES / "station_daily.csv"),
@@ -300,7 +300,7 @@ def test_an_exceedance_percentage_of_100_is_refused_by_the_catalog(
         100,
     )
     assert details.get("index") == index
-    schema = get_command(command).option(option).json_schema()
+    schema = TOOL.get_command(command).option(option).json_schema(tool=TOOL.name)
     bound = schema if index is None else schema["items"]
     assert (bound["exclusiveMaximum"], "maximum" in bound) == (100, False)
 
@@ -364,7 +364,7 @@ class TestLowFlowThresholdFromTheSeries:
 
 class TestRatingCurvePeriods:
     def test_periods_without_enough_pairs_have_no_curve(self):
-        result = run_command(
+        result = TOOL.run_command(
             "hydrometrics rating-curve",
             {
                 "input_file": str(FIXTURES / "station_daily.csv"),
@@ -386,7 +386,7 @@ class TestRatingCurvePeriods:
         (Q / a) ** (1 / b) overflowed into an internal error (IMGW 150189997, 1991)."""
         rising = np.linspace(50.0, 150.0, 40)
         falling = np.linspace(40.0, 90.0, 40)
-        envelope = run_command(
+        envelope = TOOL.run_command(
             "hydrometrics rating-curve",
             {
                 "water_levels": [*rising, *falling],
@@ -431,7 +431,7 @@ class TestRatingCurvePeriods:
             levels += [*stages]
             discharges += [*(0.01 * (stages - zero) ** 1.6)]
             dates += [str(day) for day in days(f"{year}-01-01", 40)]
-        envelope = run_command(
+        envelope = TOOL.run_command(
             "hydrometrics rating-curve",
             {
                 "water_levels": [*levels, *before[:10]],
@@ -467,7 +467,7 @@ class TestRatingCurvePeriods:
         }
 
     def test_a_curve_of_one_relation_is_plausible_without_a_notice(self):
-        envelope = run_command(
+        envelope = TOOL.run_command(
             "hydrometrics rating-curve",
             {
                 "input_file": str(FIXTURES / "station_daily.csv"),
@@ -502,7 +502,7 @@ class TestRatingCurvePeriods:
                 )
             ]
             dates += [str(day) for day in days(f"{year}-01-01", 40)]
-        result = run_command(
+        result = TOOL.run_command(
             "hydrometrics rating-curve",
             {
                 "water_levels": levels,
@@ -524,7 +524,7 @@ class TestRatingCurvePeriods:
 
     def test_years_need_dates(self):
         with pytest.raises(InvalidParameterError) as caught:
-            run_command(
+            TOOL.run_command(
                 "hydrometrics rating-curve",
                 {
                     "water_levels": [60, 80, 100, 120],

@@ -36,7 +36,7 @@ uvx --from "hydrolog[mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.9.0" h
 uv tool install "hydrolog[gui] @ git+https://github.com/Daldek/Hydrolog.git@v0.9.0"           # CLI with the web GUI
 ```
 
-Optional dependencies are extras; add them in brackets, for example `"hydrolog[raster,mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.9.0"`. Without extras, the library, the CLI and every command except the two raster commands, `precip pmaxtp` and `gui serve` run on NumPy, SciPy and platformdirs.
+Optional dependencies are extras; add them in brackets, for example `"hydrolog[raster,mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.9.0"`. Without extras, the library, the CLI and every command except the two raster commands, `precip pmaxtp` and `gui serve` run on NumPy, SciPy, platformdirs and [Szkarpawa](https://github.com/Daldek/Szkarpawa) (`szkarpawa`, the framework of the Nogat computation tools that makes Hydrolog's CLI, MCP and REST interfaces from its catalog, installed from its Git tag).
 
 | Extra | Brings | Needed for |
 |---|---|---|
@@ -86,11 +86,12 @@ hydrolog tc kirpich --length-km 8.2 --slope-m-per-m 0.023 --json
       "details": {"method": "kirpich", "parameter": "slope_m_per_m", "field": "slope_m_per_m", "value": 0.023, "minimum": 0.025, "maximum": 0.1}
     }
   ],
+  "computation_version": 1,
   "inputs": {"length_km": 8.2, "slope_m_per_m": 0.023}
 }
 ```
 
-`result` is the document of the command (its own `schema`; units are in the field names), `notices` holds non-fatal warnings (here: a flow path of 8.2 km and a slope of 2.3 %, outside the 350–4000 ft, 0.107–1.22 km, and 2.5–10 % of the data Kirpich's formula comes from, Mota and Kobiyama 2015, p. 58; `hydrolog tc kirpich --schema` lists the typical ranges a command checks, with their sources) and `inputs` the options after normalization. A second call computes the design hydrograph of a 45.3 km2 watershed (CN 72, time of concentration 86 min, 38.5 mm of Beta-distributed rain in 60 min):
+`result` is the document of the command (its own `schema`; units are in the field names), `notices` holds non-fatal warnings (here: a flow path of 8.2 km and a slope of 2.3 %, outside the 350–4000 ft, 0.107–1.22 km, and 2.5–10 % of the data Kirpich's formula comes from, Mota and Kobiyama 2015, p. 58; `hydrolog tc kirpich --schema` lists the typical ranges a command checks, with their sources), `computation_version` the version of the command's computation, raised whenever its result for the same input can change (a stored result stays valid while it holds), and `inputs` the options after normalization. A second call computes the design hydrograph of a 45.3 km2 watershed (CN 72, time of concentration 86 min, 38.5 mm of Beta-distributed rain in 60 min):
 
 ```bash
 hydrolog hydrograph generate --area-km2 45.3 --cn 72 --tc-min 86 --hyetograph-type beta --total-mm 38.5 --duration-min 60 --json
@@ -125,19 +126,20 @@ print(envelope.to_json())
 
 `list_commands`, `command_schema`, `validate_command` and `check_command` complete the catalog API. The typed function of each command is in `hydrolog.operations`; the calculation classes (`SCSCN`, `HydrographGenerator`, `NashIUH`, `ConcentrationTime` and others) are described in [docs/USAGE.md](https://github.com/Daldek/Hydrolog/blob/main/docs/USAGE.md).
 
-**MCP.** A client calls the tool named like the `operation_id` with the options as arguments and receives the same envelope as `structuredContent`. This call runs the server in memory with the MCP SDK (extra `mcp`); the MCP server section below configures real clients.
+**MCP.** A client calls the tool named like the `operation_id` with the options as arguments and receives the same envelope as `structuredContent`. This call runs the server in memory with the MCP SDK (extra `mcp`): Szkarpawa makes it from Hydrolog's declaration, `hydrolog.tool.TOOL`. The MCP server section below configures real clients.
 
 ```python
 import json
 
 import anyio
 from mcp import Client
+from szkarpawa.mcp.server import create_server
 
-from hydrolog.mcp import create_server
+from hydrolog.tool import TOOL
 
 
 async def call_tool() -> None:
-    async with Client(create_server()) as client:
+    async with Client(create_server(TOOL)) as client:
         arguments = {"length_km": 8.2, "slope_m_per_m": 0.023}
         result = await client.call_tool("hydrolog_tc_kirpich", arguments)
         print(json.dumps(result.structured_content))
@@ -163,7 +165,7 @@ hydrolog gui serve --no-browser --port 8071
 
 63 commands in 18 groups, all computed offline except `precip pmaxtp`, the only one that opens a network connection: it fetches the PMAXTP depth of IMGW-PIB through Obserwator (extra `pmaxtp`). The MCP tool is `hydrolog_` plus the command name with `_`; every command is also available as `hydrolog.run_command("<command>", **options)`.
 
-| Group | Task | CLI command | MCP tool | Python (`hydrolog.operations`) |
+| Group | Task | CLI command | MCP tool | Python (`hydrolog.operations`, else the module named) |
 |---|---|---|---|---|
 | Time of concentration | Overland flow time (FAA) | `tc faa` | `hydrolog_tc_faa` | `tc_faa` |
 | | Time of concentration (Giandotti) | `tc giandotti` | `hydrolog_tc_giandotti` | `tc_giandotti` |
@@ -222,17 +224,17 @@ hydrolog gui serve --no-browser --port 8071
 | | USDA texture class and HSG of one sample | `soil texture` | `hydrolog_soil_texture` | `soil_texture` |
 | Report | Markdown calculation report (writes a file) | `report generate` | `hydrolog_report_generate` | `report_generate` |
 | Views | The lines each data provider's terms require, and the retired lines, for a client that shows the data without a run | `view attribution` | `hydrolog_view_attribution` | `view_attribution` |
-| Settings | Effective settings and their sources | `config show` | `hydrolog_config_show` | `config_show` |
+| Settings | Effective settings and their sources | `config show` | `hydrolog_config_show` | `szkarpawa.catalog.config.config_show` |
 | Web GUI | The web GUI, served on this computer until it is stopped (for a person, so no MCP tool) | `gui serve` | none (`hydrolog_gui_serve` is not a tool) | `gui_serve` |
-| Catalog and guides | Run the catalog calls of a JSON Lines file in one process (writes a file) | `commands batch` | `hydrolog_commands_batch` | `commands_batch` |
-| | Render AGENTS.md, llms.txt or a block (writes a file) | `commands guide` | `hydrolog_commands_guide` | `commands_guide` |
-| | List the commands | `commands list` | `hydrolog_commands_list` | `commands_list` |
-| | Options, units, rules and examples of a command | `commands schema` | `hydrolog_commands_schema` | `commands_schema` |
+| Catalog and guides | Run the catalog calls of a JSON Lines file in one process (writes a file) | `commands batch` | `hydrolog_commands_batch` | `szkarpawa.catalog.meta.commands_batch` |
+| | Render AGENTS.md, llms.txt or a block (writes a file) | `commands guide` | `hydrolog_commands_guide` | `szkarpawa.catalog.meta.commands_guide` |
+| | List the commands | `commands list` | `hydrolog_commands_list` | `szkarpawa.catalog.meta.commands_list` |
+| | Options, units, rules and examples of a command | `commands schema` | `hydrolog_commands_schema` | `szkarpawa.catalog.meta.commands_schema` |
 
 ## For AI agents
 
 - [llms.txt](https://github.com/Daldek/Hydrolog/blob/main/llms.txt) and [AGENTS.md](https://github.com/Daldek/Hydrolog/blob/main/AGENTS.md) state the scope, the workflow, the error codes and typical flows (design hydrograph of a watershed file, flood frequency from an Obserwator export, HSG from SoilGrids rasters); both are generated from the command catalog. `hydrolog commands guide --format agents` (or `llms`) prints them; `--format agents-md-block --inject AGENTS.md` puts a compact block into another repository's AGENTS.md.
-- The catalog is served by the tool: `hydrolog commands list` (names, operation ids, summaries) and `hydrolog commands schema --command "tc kirpich"` (options with units, bounds and allowed values, result schema, rules, examples, errors, and the typical ranges the command checks with their sources, `typical_ranges`, which only the document of one command carries). In MCP these are the tools `hydrolog_commands_list` and `hydrolog_commands_schema`; `--schema` after any command prints its description instead of running it.
+- The catalog is served by the tool: `hydrolog commands list` (names, operation ids, summaries, computation versions) and `hydrolog commands schema --command "tc kirpich"` (options with units, bounds and allowed values, result schema, rules, examples, errors, the `computation_version`, and the typical ranges the command checks with their sources, `typical_ranges`, which only the document of one command carries). In MCP these are the tools `hydrolog_commands_list` and `hydrolog_commands_schema`; `--schema` after any command prints its description instead of running it.
 - Work in four steps: discover, check, run, read. A result is a `hydrolog-result/1` envelope (`status` is `ok`; a failing command ends with an error instead, and `commands batch` with failed calls is `partial` or `failed` with an `items` entry per call, exit 10 or 11), an error a `hydrolog-error/1` document.
 - Calculations are read-only. Four commands write one file (`report generate`, `soil hsg`, `commands guide`, `commands batch`), and so does every `route` command that is given `--output`; they take `--output`, `--check` and `--force`: `--check` writes nothing and returns the plan, `result.targets[]` with `option`, `path` and `action` (`write`, `replace` or `conflict`); an existing file is replaced only with `--force`. `route network` writes one table per node into the directory of `--output-dir` (`-o`), and its schematic into the SVG file of `--schematic`, the same way: its plan lists every file, and a directory that is, or lies in, the store of another Nogat tool is refused (`conflict`, `details.reason` `output_in_store`). `--include-schematic` puts the schematic in the result instead, the document as `schematic` and its SVG as `schematic_svg`, and writes nothing (the way `hydrolog server` gives it). A `route` command without `--output`, and `route network` without `--output-dir` or `--schematic`, has no file to plan: it returns the routed hydrographs, also with `--check`.
 
@@ -368,10 +370,10 @@ hydrolog config show --json
       {"key": "request_window", "value": "60", "source": "default"}
     ],
     "credentials": [
-      {"name": "HYDROLOG_ADMIN_API_KEY", "present": false},
-      {"name": "HYDROLOG_ADMIN_API_KEY_FILE", "present": false},
       {"name": "HYDROLOG_API_KEY", "present": false},
-      {"name": "HYDROLOG_API_KEY_FILE", "present": false}
+      {"name": "HYDROLOG_API_KEY_FILE", "present": false},
+      {"name": "HYDROLOG_ADMIN_API_KEY", "present": false},
+      {"name": "HYDROLOG_ADMIN_API_KEY_FILE", "present": false}
     ],
     "store": null
   }
@@ -389,7 +391,7 @@ hydrolog config show --json
 
 ## Development
 
-[CLAUDE.md](https://github.com/Daldek/Hydrolog/blob/main/CLAUDE.md) holds the instructions for working on the repository (rules, code map, documentation map); set up with `uv sync --locked --all-extras` and run `scripts/gate.sh` before every commit: ruff format and check, mypy, the tests with coverage and the commit checks. See also [CONTRIBUTING.md](https://github.com/Daldek/Hydrolog/blob/main/CONTRIBUTING.md) and [SECURITY.md](https://github.com/Daldek/Hydrolog/blob/main/SECURITY.md).
+[CLAUDE.md](https://github.com/Daldek/Hydrolog/blob/main/CLAUDE.md) holds the instructions for working on the repository (rules, code map, documentation map); set up with `uv sync --locked --all-extras` and run `scripts/gate.sh` before every commit: ruff format and check, mypy, the tests with coverage, the reference corpus of the computation versions (`tests/reference/`) and the commit checks. The framework (catalog model, CLI, MCP and REST servers) is [Szkarpawa](https://github.com/Daldek/Szkarpawa)'s; Hydrolog declares itself to it in `src/hydrolog/tool.py` ([ADR-0080](https://github.com/Daldek/Hydrolog/blob/main/docs/decisions/0080-hydrolog-on-szkarpawa.md)). See also [CONTRIBUTING.md](https://github.com/Daldek/Hydrolog/blob/main/CONTRIBUTING.md) and [SECURITY.md](https://github.com/Daldek/Hydrolog/blob/main/SECURITY.md).
 
 ## Status, licence, author
 

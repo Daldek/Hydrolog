@@ -4,8 +4,9 @@ import warnings
 
 import numpy as np
 import pytest
+from szkarpawa import OutsideUnverifiedRange
 
-from hydrolog._warnings import IuhPeakUndefined, OutsideUnverifiedRange
+from hydrolog._warnings import IuhPeakUndefined
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.runoff import IUHResult, NashIUH, NashUHResult
 

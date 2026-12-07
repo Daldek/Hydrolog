@@ -1,0 +1,265 @@
+{
+  "command": "hydrometrics water-level-zones",
+  "computation_version": 1,
+  "cases": [
+    {
+      "name": "example-1",
+      "options": {
+        "input_file": "tests/fixtures/obserwator_series_export.csv",
+        "value_column": "H",
+        "bin_width": 10
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-hydrometrics-water-level-zones/1",
+          "n_observations": 12,
+          "bin_width": 10.0,
+          "zones": {
+            "ntw_upper": 155.0,
+            "stw_upper": 175.0,
+            "ntw_range": [
+              150.0,
+              155.0
+            ],
+            "stw_range": [
+              155.0,
+              175.0
+            ],
+            "wtw_range": [
+              175.0,
+              210.0
+            ]
+          },
+          "frequency": {
+            "bin_edges": [
+              150.0,
+              160.0,
+              170.0,
+              180.0,
+              190.0,
+              200.0,
+              210.0
+            ],
+            "bin_centers": [
+              155.0,
+              165.0,
+              175.0,
+              185.0,
+              195.0,
+              205.0
+            ],
+            "counts": [
+              4.0,
+              3.0,
+              2.0,
+              2.0,
+              0.0,
+              1.0
+            ],
+            "frequency_pct": [
+              33.33333333333333,
+              25.0,
+              16.666666666666664,
+              16.666666666666664,
+              0.0,
+              8.333333333333332
+            ],
+            "cumulative_frequency_pct": [
+              33.33333333333333,
+              58.33333333333333,
+              75.0,
+              91.66666666666666,
+              91.66666666666666,
+              99.99999999999999
+            ],
+            "duration_pct": [
+              100.0,
+              66.66666666666667,
+              41.66666666666667,
+              25.0,
+              8.333333333333343,
+              8.333333333333343
+            ]
+          }
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "missing_values_removed",
+            "details": {
+              "missing": 2,
+              "total": 14,
+              "first_date": null
+            }
+          },
+          {
+            "level": "info",
+            "code": "unreferenced_formula",
+            "details": {
+              "formula": "rybczynski_zones",
+              "title": "Rybczyński's zones of low, medium and high background water levels (NTW, STW, WTW)",
+              "formula_version": 1
+            }
+          }
+        ]
+      },
+      "sha256": "5bc5b2d188a92d76adfb95f52dd5afad0fb872ca984b568c285f162dd7e3f7ff"
+    },
+    {
+      "name": "inline-values",
+      "options": {
+        "values": [
+          150,
+          152,
+          155,
+          161,
+          170,
+          168,
+          160,
+          158,
+          154,
+          151,
+          149,
+          148,
+          150,
+          175,
+          190,
+          182,
+          171,
+          163
+        ],
+        "bin_width": 5
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-hydrometrics-water-level-zones/1",
+          "n_observations": 18,
+          "bin_width": 5.0,
+          "zones": {
+            "ntw_upper": 150.5,
+            "stw_upper": 165.5,
+            "ntw_range": [
+              148.0,
+              150.5
+            ],
+            "stw_range": [
+              150.5,
+              165.5
+            ],
+            "wtw_range": [
+              165.5,
+              193.0
+            ]
+          },
+          "frequency": {
+            "bin_edges": [
+              148.0,
+              153.0,
+              158.0,
+              163.0,
+              168.0,
+              173.0,
+              178.0,
+              183.0,
+              188.0,
+              193.0
+            ],
+            "bin_centers": [
+              150.5,
+              155.5,
+              160.5,
+              165.5,
+              170.5,
+              175.5,
+              180.5,
+              185.5,
+              190.5
+            ],
+            "counts": [
+              6.0,
+              2.0,
+              3.0,
+              1.0,
+              3.0,
+              1.0,
+              1.0,
+              0.0,
+              1.0
+            ],
+            "frequency_pct": [
+              33.33333333333333,
+              11.11111111111111,
+              16.666666666666664,
+              5.555555555555555,
+              16.666666666666664,
+              5.555555555555555,
+              5.555555555555555,
+              0.0,
+              5.555555555555555
+            ],
+            "cumulative_frequency_pct": [
+              33.33333333333333,
+              44.44444444444444,
+              61.11111111111111,
+              66.66666666666666,
+              83.33333333333331,
+              88.88888888888887,
+              94.44444444444443,
+              94.44444444444443,
+              99.99999999999999
+            ],
+            "duration_pct": [
+              100.0,
+              66.66666666666667,
+              55.55555555555556,
+              38.88888888888889,
+              33.33333333333334,
+              16.666666666666686,
+              11.111111111111128,
+              5.555555555555571,
+              5.555555555555571
+            ]
+          }
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "unreferenced_formula",
+            "details": {
+              "formula": "rybczynski_zones",
+              "title": "Rybczyński's zones of low, medium and high background water levels (NTW, STW, WTW)",
+              "formula_version": 1
+            }
+          }
+        ]
+      },
+      "sha256": "6b5f1617adf975bc232088fc29d4d9c7c67261f85b286583dcac322b278d6291"
+    },
+    {
+      "name": "error-zero-bin-width",
+      "options": {
+        "values": [
+          150,
+          152,
+          155,
+          161
+        ],
+        "bin_width": 0
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "bin_width",
+            "reason": "exclusive_minimum",
+            "exclusive_minimum": 0,
+            "value": 0.0
+          }
+        }
+      },
+      "sha256": "f9002df9a5d16b233c7071b885446e8f6e8f39e824e71686d442b6c3f19c0894"
+    }
+  ]
+}

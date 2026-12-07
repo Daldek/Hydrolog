@@ -29,9 +29,9 @@ from scipy.stats import (
     weibull_min,
 )
 from scipy.stats.mstats import plotting_positions
+from szkarpawa import recording_formulas
+from szkarpawa.testing.formulas import ERRORS, as_standard
 
-from hydrolog._formula_versions import recording
-from hydrolog._formulas import ERRORS
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.nogat_formulas import (
     Case,
@@ -82,8 +82,6 @@ from hydrolog.statistics.frequency import (
     sample_moments,
     weibull_quantiles,
 )
-
-from ._formula_checks import as_standard
 
 pytestmark = pytest.mark.formula
 
@@ -318,7 +316,7 @@ def test_long_samples_keep_their_moments():
 
 
 def test_the_formulas_record_their_versions():
-    with recording() as used:
+    with recording_formulas() as used:
         sample_moments([1.0, 2.0, 4.0])
         sample_l_moments([1.0, 2.0, 4.0])
         gev_quantiles(0.1, 10.0, 2.0, [100.0])

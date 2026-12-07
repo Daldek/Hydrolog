@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from typing import Final
 
-from hydrolog.nogat_formulas import Range, Source
+from szkarpawa.nogat_formulas import Range, Source
 
 __all__ = [
     "AREA",

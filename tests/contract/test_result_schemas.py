@@ -16,16 +16,16 @@ from typing import Any
 
 import pytest
 from jsonschema import Draft202012Validator
+from szkarpawa import Command
 
-from hydrolog.catalog import check_command, data_commands, run_command
-from hydrolog.catalog.document import COMMANDS_SCHEMA
-from hydrolog.catalog.spec import Command
 from hydrolog.exceptions import HydrologError, MissingDependencyError
 from hydrolog.operations._network_input import load_network
+from hydrolog.tool import TOOL
 
 ROOT = Path(__file__).resolve().parents[2]
 SHIPPED = resources.files("hydrolog") / "schemas"
-COMMANDS = data_commands()
+COMMANDS = TOOL.commands()
+COMMANDS_SCHEMA = TOOL.schema("commands")
 PLAN = "hydrolog-plan/1"
 NETWORK_DOCUMENT = "hydrolog-network/1"
 SCHEMATIC_DOCUMENT = "hydrolog-network-schematic/1"
@@ -112,7 +112,7 @@ def test_the_shipped_schemas_are_what_the_generator_writes():
 def test_the_result_of_every_example_obeys_its_schema(command, index, tmp_path):
     example = _scratch_example(command, index, tmp_path)
     try:
-        result = run_command(command, example).to_dict()["result"]
+        result = TOOL.run_command(command, example).to_dict()["result"]
     except MissingDependencyError as exc:
         pytest.skip(f"optional extra not installed: {exc}")
 
@@ -139,7 +139,7 @@ def test_the_plan_of_a_check_run_obeys_its_schema(command, tmp_path):
         example = _scratch_example(command, 0, tmp_path)
         example["output"] = str(tmp_path / target)
         example.pop("inject", None)
-        plan = check_command(command, example).to_dict()["result"]
+        plan = TOOL.check_command(command, example).to_dict()["result"]
 
         assert _violations(PLAN, plan) == []
         assert [item["action"] for item in plan["targets"]] == [action]
@@ -153,7 +153,7 @@ def test_the_plan_of_a_directory_obeys_its_schema(command, tmp_path):
     directory = Path(example["output_dir"])
 
     def planned(**extra: Any) -> list[dict[str, Any]]:
-        plan = check_command(command, {**example, **extra}).to_dict()["result"]
+        plan = TOOL.check_command(command, {**example, **extra}).to_dict()["result"]
         assert _violations(PLAN, plan) == []
         assert {item["option"] for item in plan["targets"]} == {"output_dir"}
         return list(plan["targets"])
@@ -162,7 +162,7 @@ def test_the_plan_of_a_directory_obeys_its_schema(command, tmp_path):
     assert fresh and {item["action"] for item in fresh} == {"write"}
     assert not directory.exists(), "a plan creates nothing"
 
-    run_command(command, example)
+    TOOL.run_command(command, example)
     taken = planned()
     assert {(item["action"], item["reason"]) for item in taken} == {
         ("conflict", "output_exists")
@@ -186,12 +186,12 @@ def test_the_plan_schema_accepts_every_action_and_rejects_an_unknown_one():
 
 
 def test_the_command_list_obeys_its_schema():
-    result = run_command("commands list", {}).to_dict()["result"]
+    result = TOOL.run_command("commands list", {}).to_dict()["result"]
     assert _violations("hydrolog-command-list/1", result) == []
 
 
 def test_a_schema_is_not_vacuous():
-    result = run_command("tc kirpich", {"length_km": 8.2, "slope_m_per_m": 0.023})
+    result = TOOL.run_command("tc kirpich", {"length_km": 8.2, "slope_m_per_m": 0.023})
     document = result.to_dict()["result"]
     schema_id = "hydrolog-tc-kirpich/1"
     assert _violations(schema_id, document) == []

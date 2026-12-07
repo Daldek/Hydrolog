@@ -17,8 +17,8 @@ from collections.abc import Callable
 
 from playwright.sync_api import Page, Response, expect
 
-from hydrolog.catalog import format_command, run_command
-from hydrolog.cli.main import main
+from hydrolog.cli import main
+from hydrolog.tool import TOOL
 from tests.e2e.conftest import KAMIENNIK, Tab, seed_hydrograph
 from tests.e2e.test_commands import options_sent
 
@@ -91,7 +91,7 @@ def test_the_tc_comparison_lists_six_methods_with_their_range_words(tab: Tab) ->
     rows = page.locator(f"{RIGHT} .dtable tbody tr")
     expect(rows).to_have_count(6)
     for index, method in enumerate(METHODS):
-        expected = run_command(
+        expected = TOOL.run_command(
             "tc watershed", {"watershed": KAMIENNIK, "method": method}
         ).to_dict()
         row = rows.nth(index)
@@ -236,7 +236,7 @@ def test_a_calculators_call_and_result_are_the_clis(tab: Tab) -> None:
     shown = page.locator(f"{RIGHT} .cli pre")
     expect(shown).to_have_text(re.compile(r"^hydrolog tc giandotti"))
     line = (shown.text_content() or "").replace(" \\\n  ", " ")
-    assert line == format_command("tc giandotti", options)
+    assert line == TOOL.format_command("tc giandotti", options)
 
     out = io.StringIO()
     with contextlib.redirect_stdout(out):

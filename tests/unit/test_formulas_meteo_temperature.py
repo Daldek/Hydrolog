@@ -10,9 +10,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 from hypothesis import example, given
+from szkarpawa.testing.formulas import ERRORS, as_standard
 
-from hydrolog._formulas import ERRORS
-from hydrolog.catalog import run_command
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.nogat_formulas import (
     Case,
@@ -35,8 +34,8 @@ from hydrolog.statistics.meteo_temperature import (
     daily_degree_days,
     threshold_days,
 )
+from hydrolog.tool import TOOL
 
-from ._formula_checks import as_standard
 from ._warszawa import DATES, TMAX, TMEAN, TMIN
 
 pytestmark = pytest.mark.formula
@@ -130,7 +129,7 @@ def test_a_heating_threshold_above_the_reference_temperature_is_refused():
 
 
 def test_the_series_records_the_version_of_its_formula():
-    envelope = run_command(
+    envelope = TOOL.run_command(
         "meteo temperature",
         {
             "index": "degree_days",
@@ -143,7 +142,7 @@ def test_the_series_records_the_version_of_its_formula():
 
 
 def test_the_days_record_the_version_of_their_formula():
-    envelope = run_command(
+    envelope = TOOL.run_command(
         "meteo temperature",
         {
             "index": "days",

@@ -8,8 +8,9 @@ option, the group that is given selects the method).
 
 from __future__ import annotations
 
+from szkarpawa import Command, Option, RangeCheck
+
 from hydrolog.catalog.groups._typical import formula_ranges, typically
-from hydrolog.catalog.spec import Command, Option, RangeCheck
 
 _AREA = Option(
     name="area_km2",
@@ -136,6 +137,7 @@ COMMANDS: tuple[Command, ...] = (
             },
         ),
         examples=({"area_km2": 45.3, "tc_min": 90.0, "timestep_min": 5.0},),
+        computation_version=1,
     ),
     Command(
         name="uh nash",
@@ -408,6 +410,7 @@ COMMANDS: tuple[Command, ...] = (
                 "timestep_min": 2.0,
             },
         ),
+        computation_version=1,
     ),
     Command(
         name="uh clark",
@@ -515,6 +518,7 @@ COMMANDS: tuple[Command, ...] = (
             {"area_km2": 45.3, "tc_min": 120.0, "r_min": 60.0, "timestep_min": 10.0},
             {"area_km2": 45.3, "tc_min": 120.0, "r_tc_ratio": 0.5},
         ),
+        computation_version=1,
     ),
     Command(
         name="uh snyder",
@@ -655,5 +659,6 @@ COMMANDS: tuple[Command, ...] = (
                 "timestep_min": 10.0,
             },
         ),
+        computation_version=1,
     ),
 )

@@ -8,9 +8,8 @@ Every operation loads its series from inline values or from a file
 (:func:`hydrolog.catalog.inputs.load_series`), drops missing values with a notice or
 keeps them as gaps in the record, and composes the classes of
 :mod:`hydrolog.statistics`; the library's own warnings (short series, ...) become the
-notices of the returned
-:class:`~hydrolog.catalog.envelope.OperationOutput`. The functions are re-exported by
-:mod:`hydrolog.operations`.
+notices of the returned :class:`~szkarpawa.OperationOutput`. The functions are
+re-exported by :mod:`hydrolog.operations`.
 
 Years are the Polish hydrological years (1 November - 31 October, named after the
 calendar year in which they end), the same convention as
@@ -41,10 +40,14 @@ from typing import Any, Literal
 
 import numpy as np
 from numpy.typing import NDArray
+from szkarpawa import (
+    JsonResultMixin,
+    Notice,
+    OperationOutput,
+    capture_warnings,
+    cite,
+)
 
-from hydrolog._attribution import cite
-from hydrolog._serialization import JsonResultMixin
-from hydrolog.catalog.envelope import Notice, OperationOutput, capture_warnings
 from hydrolog.catalog.inputs import Series, load_half_years, load_series
 from hydrolog.catalog.notices import notice
 from hydrolog.exceptions import CalculationError, HydrologError, InvalidParameterError

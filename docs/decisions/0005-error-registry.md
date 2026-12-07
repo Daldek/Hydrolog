@@ -4,6 +4,9 @@
 - Date: 2026-10-24
 - Amended by [ADR-0018](0018-pmaxtp-through-obserwator.md) (2026-11-04): `ERROR_CODES` gains the registry code
   `source_unavailable`
+- Amended by [ADR-0080](0080-hydrolog-on-szkarpawa.md) (2026-12-07): the registry and the error module are
+  Szkarpawa's copies (`schemas/nogat/` and `scripts/generate_errors.py` removed); `ERROR_CODES` keeps the 12 codes
+  Hydrolog ends a call with
 
 ## Context
 

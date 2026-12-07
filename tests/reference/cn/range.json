@@ -1,0 +1,825 @@
+{
+  "command": "cn range",
+  "computation_version": 1,
+  "cases": [
+    {
+      "name": "example-1",
+      "options": {
+        "land_cover": "forest"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-range/1",
+          "land_cover": "forest",
+          "conditions": [
+            "poor",
+            "fair",
+            "good"
+          ],
+          "by_hsg": {
+            "A": {
+              "minimum": 30,
+              "maximum": 45
+            },
+            "B": {
+              "minimum": 55,
+              "maximum": 66
+            },
+            "C": {
+              "minimum": 70,
+              "maximum": 77
+            },
+            "D": {
+              "minimum": 77,
+              "maximum": 83
+            }
+          }
+        },
+        "notices": []
+      },
+      "sha256": "5ff2e1ba4801d1e259a2706a81fc2668715d39d474585bdc18e09e26eb4f496f"
+    },
+    {
+      "name": "land-cover-fallow",
+      "options": {
+        "land_cover": "fallow"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-range/1",
+          "land_cover": "fallow",
+          "conditions": [],
+          "by_hsg": {
+            "A": {
+              "minimum": 77,
+              "maximum": 77
+            },
+            "B": {
+              "minimum": 86,
+              "maximum": 86
+            },
+            "C": {
+              "minimum": 91,
+              "maximum": 91
+            },
+            "D": {
+              "minimum": 94,
+              "maximum": 94
+            }
+          }
+        },
+        "notices": []
+      },
+      "sha256": "0be99edd08efb41180513fd023385c6b26c92a97d04751cf9256013905fd54a3"
+    },
+    {
+      "name": "land-cover-row-crops",
+      "options": {
+        "land_cover": "row_crops"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-range/1",
+          "land_cover": "row_crops",
+          "conditions": [
+            "poor",
+            "good"
+          ],
+          "by_hsg": {
+            "A": {
+              "minimum": 67,
+              "maximum": 72
+            },
+            "B": {
+              "minimum": 78,
+              "maximum": 81
+            },
+            "C": {
+              "minimum": 85,
+              "maximum": 88
+            },
+            "D": {
+              "minimum": 89,
+              "maximum": 91
+            }
+          }
+        },
+        "notices": []
+      },
+      "sha256": "455261f76574bb263da5f2fd54376be50cc01b37f0ec9240ae5feb802e018ed8"
+    },
+    {
+      "name": "land-cover-small-grain",
+      "options": {
+        "land_cover": "small_grain"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-range/1",
+          "land_cover": "small_grain",
+          "conditions": [
+            "poor",
+            "good"
+          ],
+          "by_hsg": {
+            "A": {
+              "minimum": 63,
+              "maximum": 65
+            },
+            "B": {
+              "minimum": 75,
+              "maximum": 76
+            },
+            "C": {
+              "minimum": 83,
+              "maximum": 84
+            },
+            "D": {
+              "minimum": 87,
+              "maximum": 88
+            }
+          }
+        },
+        "notices": []
+      },
+      "sha256": "2d0260044adc30a074ae74ffc0f413a9b8ebe78b96a9b7ebb696041c082c3d56"
+    },
+    {
+      "name": "land-cover-pasture",
+      "options": {
+        "land_cover": "pasture"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-range/1",
+          "land_cover": "pasture",
+          "conditions": [
+            "poor",
+            "fair",
+            "good"
+          ],
+          "by_hsg": {
+            "A": {
+              "minimum": 39,
+              "maximum": 68
+            },
+            "B": {
+              "minimum": 61,
+              "maximum": 79
+            },
+            "C": {
+              "minimum": 74,
+              "maximum": 86
+            },
+            "D": {
+              "minimum": 80,
+              "maximum": 89
+            }
+          }
+        },
+        "notices": []
+      },
+      "sha256": "ec6ef0f2f3f351ccebbcfeb6a1b9327680dd81d48ed04d88ecd197c181b7336c"
+    },
+    {
+      "name": "land-cover-meadow",
+      "options": {
+        "land_cover": "meadow"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-range/1",
+          "land_cover": "meadow",
+          "conditions": [],
+          "by_hsg": {
+            "A": {
+              "minimum": 30,
+              "maximum": 30
+            },
+            "B": {
+              "minimum": 58,
+              "maximum": 58
+            },
+            "C": {
+              "minimum": 71,
+              "maximum": 71
+            },
+            "D": {
+              "minimum": 78,
+              "maximum": 78
+            }
+          }
+        },
+        "notices": []
+      },
+      "sha256": "20b11d8f190a0195d29b0480239289fae8c71bc6073f9d7038c1472b8b4e7508"
+    },
+    {
+      "name": "land-cover-brush",
+      "options": {
+        "land_cover": "brush"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-range/1",
+          "land_cover": "brush",
+          "conditions": [
+            "poor",
+            "fair",
+            "good"
+          ],
+          "by_hsg": {
+            "A": {
+              "minimum": 30,
+              "maximum": 48
+            },
+            "B": {
+              "minimum": 48,
+              "maximum": 67
+            },
+            "C": {
+              "minimum": 65,
+              "maximum": 77
+            },
+            "D": {
+              "minimum": 73,
+              "maximum": 83
+            }
+          }
+        },
+        "notices": []
+      },
+      "sha256": "140e5d1809a8280cd7fc8321ed1abe2d3d09f95591232bf4ced358da61511a76"
+    },
+    {
+      "name": "land-cover-herbaceous",
+      "options": {
+        "land_cover": "herbaceous"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-range/1",
+          "land_cover": "herbaceous",
+          "conditions": [
+            "poor",
+            "fair",
+            "good"
+          ],
+          "by_hsg": {
+            "A": {
+              "minimum": 39,
+              "maximum": 68
+            },
+            "B": {
+              "minimum": 61,
+              "maximum": 79
+            },
+            "C": {
+              "minimum": 74,
+              "maximum": 86
+            },
+            "D": {
+              "minimum": 80,
+              "maximum": 89
+            }
+          }
+        },
+        "notices": []
+      },
+      "sha256": "1fade9fda296518cefc44d45e8dbd8bcd6b7f523c7cdf45e0a4016c62f328ebd"
+    },
+    {
+      "name": "land-cover-woods-grass",
+      "options": {
+        "land_cover": "woods_grass"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-range/1",
+          "land_cover": "woods_grass",
+          "conditions": [
+            "poor",
+            "fair",
+            "good"
+          ],
+          "by_hsg": {
+            "A": {
+              "minimum": 32,
+              "maximum": 57
+            },
+            "B": {
+              "minimum": 58,
+              "maximum": 73
+            },
+            "C": {
+              "minimum": 72,
+              "maximum": 82
+            },
+            "D": {
+              "minimum": 79,
+              "maximum": 86
+            }
+          }
+        },
+        "notices": []
+      },
+      "sha256": "46a51fa4129d7e6b265b8ecbf04f75ecc85a54032ea5e5fe7c8d81a6b549bdf9"
+    },
+    {
+      "name": "land-cover-farmstead",
+      "options": {
+        "land_cover": "farmstead"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-range/1",
+          "land_cover": "farmstead",
+          "conditions": [],
+          "by_hsg": {
+            "A": {
+              "minimum": 59,
+              "maximum": 59
+            },
+            "B": {
+              "minimum": 74,
+              "maximum": 74
+            },
+            "C": {
+              "minimum": 82,
+              "maximum": 82
+            },
+            "D": {
+              "minimum": 86,
+              "maximum": 86
+            }
+          }
+        },
+        "notices": []
+      },
+      "sha256": "4c2a750ae3900fde9d291ad19b7bbf5f03a68476e15ecebbdd2a7813c15b2e1f"
+    },
+    {
+      "name": "land-cover-residential-low",
+      "options": {
+        "land_cover": "residential_low"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-range/1",
+          "land_cover": "residential_low",
+          "conditions": [],
+          "by_hsg": {
+            "A": {
+              "minimum": 46,
+              "maximum": 46
+            },
+            "B": {
+              "minimum": 65,
+              "maximum": 65
+            },
+            "C": {
+              "minimum": 77,
+              "maximum": 77
+            },
+            "D": {
+              "minimum": 82,
+              "maximum": 82
+            }
+          }
+        },
+        "notices": []
+      },
+      "sha256": "6a8e8207b64bf33da07a3e7a052d6ba89825a50a2a4aa75ce504d492592a0743"
+    },
+    {
+      "name": "land-cover-residential-medium",
+      "options": {
+        "land_cover": "residential_medium"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-range/1",
+          "land_cover": "residential_medium",
+          "conditions": [],
+          "by_hsg": {
+            "A": {
+              "minimum": 57,
+              "maximum": 57
+            },
+            "B": {
+              "minimum": 72,
+              "maximum": 72
+            },
+            "C": {
+              "minimum": 81,
+              "maximum": 81
+            },
+            "D": {
+              "minimum": 86,
+              "maximum": 86
+            }
+          }
+        },
+        "notices": []
+      },
+      "sha256": "c6497d9f836f297cf4e4917f287007919093dab331a8169c29f49d07cf743edc"
+    },
+    {
+      "name": "land-cover-residential-quarter-acre",
+      "options": {
+        "land_cover": "residential_quarter_acre"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-range/1",
+          "land_cover": "residential_quarter_acre",
+          "conditions": [],
+          "by_hsg": {
+            "A": {
+              "minimum": 61,
+              "maximum": 61
+            },
+            "B": {
+              "minimum": 75,
+              "maximum": 75
+            },
+            "C": {
+              "minimum": 83,
+              "maximum": 83
+            },
+            "D": {
+              "minimum": 87,
+              "maximum": 87
+            }
+          }
+        },
+        "notices": []
+      },
+      "sha256": "7b044c6067591f9d6ee1b10754f62fe2666102c9d1e61cdad5e263ead1fb5547"
+    },
+    {
+      "name": "land-cover-residential-high",
+      "options": {
+        "land_cover": "residential_high"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-range/1",
+          "land_cover": "residential_high",
+          "conditions": [],
+          "by_hsg": {
+            "A": {
+              "minimum": 77,
+              "maximum": 77
+            },
+            "B": {
+              "minimum": 85,
+              "maximum": 85
+            },
+            "C": {
+              "minimum": 90,
+              "maximum": 90
+            },
+            "D": {
+              "minimum": 92,
+              "maximum": 92
+            }
+          }
+        },
+        "notices": []
+      },
+      "sha256": "6a30e98b772fdee4d6f1e4fbbdd32f4cf7c036f15fb9e579e11ba38199f4b8be"
+    },
+    {
+      "name": "land-cover-commercial",
+      "options": {
+        "land_cover": "commercial"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-range/1",
+          "land_cover": "commercial",
+          "conditions": [],
+          "by_hsg": {
+            "A": {
+              "minimum": 89,
+              "maximum": 89
+            },
+            "B": {
+              "minimum": 92,
+              "maximum": 92
+            },
+            "C": {
+              "minimum": 94,
+              "maximum": 94
+            },
+            "D": {
+              "minimum": 95,
+              "maximum": 95
+            }
+          }
+        },
+        "notices": []
+      },
+      "sha256": "85a77f0d48d323e68d71a9b2ebccafa72400203c359e6b46f2c4a480b47cd1da"
+    },
+    {
+      "name": "land-cover-industrial",
+      "options": {
+        "land_cover": "industrial"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-range/1",
+          "land_cover": "industrial",
+          "conditions": [],
+          "by_hsg": {
+            "A": {
+              "minimum": 81,
+              "maximum": 81
+            },
+            "B": {
+              "minimum": 88,
+              "maximum": 88
+            },
+            "C": {
+              "minimum": 91,
+              "maximum": 91
+            },
+            "D": {
+              "minimum": 93,
+              "maximum": 93
+            }
+          }
+        },
+        "notices": []
+      },
+      "sha256": "553ed4095afbae3b532984066285a549ad11067d610a9b878ae97f8306d153d4"
+    },
+    {
+      "name": "land-cover-open-space",
+      "options": {
+        "land_cover": "open_space"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-range/1",
+          "land_cover": "open_space",
+          "conditions": [
+            "poor",
+            "fair",
+            "good"
+          ],
+          "by_hsg": {
+            "A": {
+              "minimum": 39,
+              "maximum": 68
+            },
+            "B": {
+              "minimum": 61,
+              "maximum": 79
+            },
+            "C": {
+              "minimum": 74,
+              "maximum": 86
+            },
+            "D": {
+              "minimum": 80,
+              "maximum": 89
+            }
+          }
+        },
+        "notices": []
+      },
+      "sha256": "5a271124f10f60eec41d2c0703a009389dc0c6a6e2513d2a22d3097573b7ae5f"
+    },
+    {
+      "name": "land-cover-paved",
+      "options": {
+        "land_cover": "paved"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-range/1",
+          "land_cover": "paved",
+          "conditions": [],
+          "by_hsg": {
+            "A": {
+              "minimum": 98,
+              "maximum": 98
+            },
+            "B": {
+              "minimum": 98,
+              "maximum": 98
+            },
+            "C": {
+              "minimum": 98,
+              "maximum": 98
+            },
+            "D": {
+              "minimum": 98,
+              "maximum": 98
+            }
+          }
+        },
+        "notices": []
+      },
+      "sha256": "c508239590237a14de2ae3d767369d2a4dc092e1c2b07a25c9e24f39b3d25d07"
+    },
+    {
+      "name": "land-cover-paved-road-open-ditches",
+      "options": {
+        "land_cover": "paved_road_open_ditches"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-range/1",
+          "land_cover": "paved_road_open_ditches",
+          "conditions": [],
+          "by_hsg": {
+            "A": {
+              "minimum": 83,
+              "maximum": 83
+            },
+            "B": {
+              "minimum": 89,
+              "maximum": 89
+            },
+            "C": {
+              "minimum": 92,
+              "maximum": 92
+            },
+            "D": {
+              "minimum": 93,
+              "maximum": 93
+            }
+          }
+        },
+        "notices": []
+      },
+      "sha256": "0546ded59c8fd4e48b8299ca81c10d8602a22053d6594b507d5142ba4aecad90"
+    },
+    {
+      "name": "land-cover-gravel",
+      "options": {
+        "land_cover": "gravel"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-range/1",
+          "land_cover": "gravel",
+          "conditions": [],
+          "by_hsg": {
+            "A": {
+              "minimum": 76,
+              "maximum": 76
+            },
+            "B": {
+              "minimum": 85,
+              "maximum": 85
+            },
+            "C": {
+              "minimum": 89,
+              "maximum": 89
+            },
+            "D": {
+              "minimum": 91,
+              "maximum": 91
+            }
+          }
+        },
+        "notices": []
+      },
+      "sha256": "250f3c69eada1802306c68ce15d1d7c5ef7ce071de7f8c5777c0c5766f101d59"
+    },
+    {
+      "name": "land-cover-dirt",
+      "options": {
+        "land_cover": "dirt"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-range/1",
+          "land_cover": "dirt",
+          "conditions": [],
+          "by_hsg": {
+            "A": {
+              "minimum": 72,
+              "maximum": 72
+            },
+            "B": {
+              "minimum": 82,
+              "maximum": 82
+            },
+            "C": {
+              "minimum": 87,
+              "maximum": 87
+            },
+            "D": {
+              "minimum": 89,
+              "maximum": 89
+            }
+          }
+        },
+        "notices": []
+      },
+      "sha256": "397f1f83ff731059015ce5e0c2ac911d78fede1bbe0d36a8b2ec0a0e6d4abbd4"
+    },
+    {
+      "name": "land-cover-water",
+      "options": {
+        "land_cover": "water"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-range/1",
+          "land_cover": "water",
+          "conditions": [],
+          "by_hsg": {
+            "A": {
+              "minimum": 98,
+              "maximum": 98
+            },
+            "B": {
+              "minimum": 98,
+              "maximum": 98
+            },
+            "C": {
+              "minimum": 98,
+              "maximum": 98
+            },
+            "D": {
+              "minimum": 98,
+              "maximum": 98
+            }
+          }
+        },
+        "notices": []
+      },
+      "sha256": "07e467eb3148d5d4baf449d0468e0805612378722692af2779e20ff7d472e39b"
+    },
+    {
+      "name": "error-unknown-land-cover",
+      "options": {
+        "land_cover": "glacier"
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "land_cover",
+            "reason": "choice",
+            "allowed": [
+              "fallow",
+              "row_crops",
+              "small_grain",
+              "pasture",
+              "meadow",
+              "brush",
+              "forest",
+              "herbaceous",
+              "woods_grass",
+              "farmstead",
+              "residential_low",
+              "residential_medium",
+              "residential_quarter_acre",
+              "residential_high",
+              "commercial",
+              "industrial",
+              "open_space",
+              "paved",
+              "paved_road_open_ditches",
+              "gravel",
+              "dirt",
+              "water"
+            ],
+            "value": "glacier"
+          }
+        }
+      },
+      "sha256": "f6215db789b8a4b56b946461e83d58320f59fbb561189323ca97194eef137e5c"
+    }
+  ]
+}

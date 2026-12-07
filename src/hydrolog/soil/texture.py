@@ -70,11 +70,8 @@ from typing import Final
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
-
-from hydrolog._formula_versions import record
-from hydrolog._formulas import checked_inputs, checked_outputs
-from hydrolog.exceptions import CalculationError, InvalidParameterError
-from hydrolog.nogat_formulas import (
+from szkarpawa import checked_inputs, checked_outputs, record_formula
+from szkarpawa.nogat_formulas import (
     Constraint,
     FormulaSpec,
     Limit,
@@ -90,6 +87,8 @@ from hydrolog.nogat_formulas import (
     Values,
     Variable,
 )
+
+from hydrolog.exceptions import CalculationError, InvalidParameterError
 
 __all__ = [
     "TEXTURE_CLASSES",
@@ -785,7 +784,7 @@ def classify_usda_texture_array(
             "of the triangle",
             details={"formula": USDA_TEXTURE.name, "index": [int(i) for i in where]},
         )
-    record(USDA_TEXTURE.name, USDA_TEXTURE.formula_version)
+    record_formula(USDA_TEXTURE.name, USDA_TEXTURE.formula_version)
     return np.where(data, codes, _LOAM).astype(np.uint8)
 
 
@@ -830,7 +829,7 @@ def texture_to_hsg_array(texture: ArrayLike) -> NDArray[np.uint8]:
             f"{int(codes.min())} to {int(codes.max())}",
             details={"option": "texture"},
         )
-    record(TEXTURE_HSG.name, TEXTURE_HSG.formula_version)
+    record_formula(TEXTURE_HSG.name, TEXTURE_HSG.formula_version)
     return np.asarray(_HSG_OF_TEXTURE[codes])
 
 

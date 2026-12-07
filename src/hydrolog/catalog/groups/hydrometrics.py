@@ -7,6 +7,8 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from szkarpawa import Command, Option
+
 from hydrolog.catalog.groups._attribution import ATTRIBUTION
 from hydrolog.catalog.groups._series import (
     DATE_COLUMN,
@@ -17,7 +19,6 @@ from hydrolog.catalog.groups._series import (
     VALUE_COLUMN,
     VALUES,
 )
-from hydrolog.catalog.spec import Command, Option
 
 _FIXTURES = "tests/fixtures"
 
@@ -282,6 +283,7 @@ COMMANDS: tuple[Command, ...] = (
                 "years_per_period": 2,
             },
         ),
+        computation_version=1,
     ),
     Command(
         name="hydrometrics water-level-zones",
@@ -395,5 +397,6 @@ COMMANDS: tuple[Command, ...] = (
                 "bin_width": 10,
             },
         ),
+        computation_version=1,
     ),
 )

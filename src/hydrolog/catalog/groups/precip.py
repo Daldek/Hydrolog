@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
+from szkarpawa import Command, Option
+
 from hydrolog._pmaxtp import (
     DURATIONS_MIN,
     LATITUDE_RANGE,
@@ -12,7 +14,6 @@ from hydrolog._pmaxtp import (
     PROBABILITIES_PERCENT,
 )
 from hydrolog.catalog.groups._attribution import ATTRIBUTION
-from hydrolog.catalog.spec import Command, Option
 
 _HYETOGRAPH_TYPES = ("block", "triangular", "beta", "euler_ii")
 _AREAL_METHODS = ("arithmetic", "thiessen", "idw", "isohyet")
@@ -370,6 +371,7 @@ COMMANDS: tuple[Command, ...] = (
                 },
             },
         ),
+        computation_version=1,
     ),
     Command(
         name="precip pmaxtp",
@@ -429,6 +431,7 @@ COMMANDS: tuple[Command, ...] = (
                 "probability_percent": 1.0,
             },
         ),
+        computation_version=1,
     ),
     Command(
         name="precip areal",
@@ -751,5 +754,6 @@ COMMANDS: tuple[Command, ...] = (
                 "area_fractions": [0.3, 0.5, 0.2],
             },
         ),
+        computation_version=1,
     ),
 )

@@ -25,10 +25,9 @@ import numpy as np
 import pytest
 from hypothesis import example, given
 from scipy import stats as scipy_stats
+from szkarpawa import recording_formulas
+from szkarpawa.testing.formulas import ERRORS
 
-from hydrolog._formula_versions import recording
-from hydrolog._formulas import ERRORS
-from hydrolog.catalog import run_command
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.nogat_formulas import (
     Case,
@@ -68,6 +67,7 @@ from hydrolog.statistics.seasonality import (
     circular_mean,
     circular_mean_date,
 )
+from hydrolog.tool import TOOL
 
 pytestmark = pytest.mark.formula
 
@@ -688,7 +688,7 @@ def test_a_year_the_fit_refuses_is_named():
     values = 8.0 + 6.0 * np.cos(2 * np.pi * (t - 200) / PERIOD)
     kept = np.ones(days.size, dtype=bool)
     kept[366 + 30 : 366 + 30 + 62] = False  # 62 days of 2021 missing: a gap of 63
-    result = run_command(
+    result = TOOL.run_command(
         "stats harmonics",
         {
             "values": values[kept].tolist(),
@@ -711,7 +711,7 @@ def test_a_year_the_fit_refuses_is_named():
 def test_the_formulas_record_their_versions():
     month = [float(m) for m in HYDROLOGICAL_MONTHS for _ in range(2)]
     day, t = _year()
-    with recording() as used:
+    with recording_formulas() as used:
         parde_coefficients([3.0] * 24, month)
         spring_share([10.0] * 12)
         dynowska_regime_type([1.0] * 12)

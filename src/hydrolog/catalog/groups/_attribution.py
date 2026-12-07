@@ -12,7 +12,7 @@ This module is not a command group: it is not listed in
 
 from __future__ import annotations
 
-from hydrolog.catalog.spec import Option
+from szkarpawa import Option
 
 ATTRIBUTION = Option(
     name="attribution",

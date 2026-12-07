@@ -1,0 +1,809 @@
+{
+  "command": "report generate",
+  "computation_version": 1,
+  "cases": [
+    {
+      "name": "example-1",
+      "options": {
+        "output": "raport.md",
+        "watershed_file": "tests/fixtures/watershed_example.json",
+        "tc_method": "kirpich",
+        "hyetograph_type": "beta",
+        "total_mm": 50.0,
+        "duration_min": 60.0,
+        "timestep_min": 5.0,
+        "uh_model": "scs"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-report-generate/1",
+          "output_path": "$CASE/raport.md",
+          "size_bytes": 10558,
+          "sections": [
+            "1. Parametry Zlewni",
+            "2. Czas Koncentracji",
+            "3. Hietogram Opadu",
+            "4. Opad Efektywny (SCS-CN)",
+            "5. Hydrogram Jednostkowy",
+            "6. Splot Dyskretny (Konwolucja)",
+            "7. Wyniki - Hydrogram Odpływu",
+            "8. Bilans Wodny"
+          ],
+          "watershed_name": "Zlewnia Przykładowa",
+          "peak_discharge_m3s": 47.08555689545291,
+          "time_to_peak_min": 110.0,
+          "total_volume_m3": 321262.25104058126,
+          "total_precipitation_mm": 50.0,
+          "total_effective_mm": 7.089681172733192,
+          "runoff_coefficient": 0.14179362345466384,
+          "cn_used": 72,
+          "markdown": null,
+          "files": [
+            {
+              "path": "$CASE/raport.md",
+              "size_bytes": 10558,
+              "sha256": "9aa5018db18a021e4c4c884207077689c8863c20374dd120ed2588b6ba093830",
+              "status": "written"
+            }
+          ]
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "outside_applicability",
+            "details": {
+              "method": "kirpich",
+              "parameter": "area_km2",
+              "field": "area_km2",
+              "value": 45.3,
+              "minimum": 0.005,
+              "maximum": 0.45,
+              "constraint": null,
+              "condition": null,
+              "source": null
+            }
+          },
+          {
+            "level": "warning",
+            "code": "outside_applicability",
+            "details": {
+              "method": "kirpich",
+              "parameter": "length_km",
+              "field": "flow_path_length_km",
+              "value": 14.2,
+              "minimum": 0.10668,
+              "maximum": 1.2192,
+              "constraint": null,
+              "condition": null,
+              "source": null
+            }
+          },
+          {
+            "level": "warning",
+            "code": "outside_applicability",
+            "details": {
+              "method": "kirpich",
+              "parameter": "slope_m_per_m",
+              "field": "flow_path_slope_m_per_m",
+              "value": 0.021,
+              "minimum": 0.025,
+              "maximum": 0.1,
+              "constraint": null,
+              "condition": null,
+              "source": null
+            }
+          }
+        ]
+      },
+      "sha256": "6eae55c62a3237ec09cc6938e93b442b7b44f15fb31b3ead3c165c6c0278a87b"
+    },
+    {
+      "name": "example-2",
+      "options": {
+        "output": "raport.md",
+        "watershed_name": "Zlewnia testowa",
+        "area_km2": 45.0,
+        "cn": 72,
+        "values": [
+          5.0,
+          10.0,
+          15.0,
+          10.0,
+          5.0,
+          3.0
+        ],
+        "timestep_min": 10.0,
+        "uh_model": "nash",
+        "nash_n": 3.0,
+        "nash_k_min": 48.0,
+        "max_table_rows": 20
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-report-generate/1",
+          "output_path": "$CASE/raport.md",
+          "size_bytes": 7180,
+          "sections": [
+            "3. Hietogram Opadu",
+            "4. Opad Efektywny (SCS-CN)",
+            "5. Hydrogram Jednostkowy",
+            "6. Splot Dyskretny (Konwolucja)",
+            "7. Wyniki - Hydrogram Odpływu",
+            "8. Bilans Wodny"
+          ],
+          "watershed_name": "Zlewnia testowa",
+          "peak_discharge_m3s": 26.245021639849405,
+          "time_to_peak_min": 140.0,
+          "total_volume_m3": 282608.13427309814,
+          "total_precipitation_mm": 48.0,
+          "total_effective_mm": 6.280386439623666,
+          "runoff_coefficient": 0.13084138415882637,
+          "cn_used": 72.0,
+          "markdown": null,
+          "files": [
+            {
+              "path": "$CASE/raport.md",
+              "size_bytes": 7180,
+              "sha256": "04c389e5694d69b009b03172f9717c33f17c14af5ba2627a914f32be5a15f279",
+              "status": "written"
+            }
+          ]
+        },
+        "notices": []
+      },
+      "sha256": "8c58e89e6379bbb5085fb11b5f93ddcabad31a7cf9cc82a5def80c381aea0ef6"
+    },
+    {
+      "name": "example-3",
+      "options": {
+        "area_km2": 10.0,
+        "cn": 75,
+        "tc_min": 30.0,
+        "hyetograph_type": "block",
+        "total_mm": 50.0,
+        "duration_min": 60.0
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-report-generate/1",
+          "output_path": null,
+          "size_bytes": 8189,
+          "sections": [
+            "2. Czas Koncentracji",
+            "3. Hietogram Opadu",
+            "4. Opad Efektywny (SCS-CN)",
+            "5. Hydrogram Jednostkowy",
+            "6. Splot Dyskretny (Konwolucja)",
+            "7. Wyniki - Hydrogram Odpływu",
+            "8. Bilans Wodny"
+          ],
+          "watershed_name": "Zlewnia",
+          "peak_discharge_m3s": 40.932595164823596,
+          "time_to_peak_min": 70.0,
+          "total_volume_m3": 92668.34629381335,
+          "total_precipitation_mm": 50.0,
+          "total_effective_mm": 9.287127217818037,
+          "runoff_coefficient": 0.18574254435636076,
+          "cn_used": 75.0,
+          "markdown": "# Raport Hydrologiczny: Zlewnia\n\n**Data wygenerowania:** 2026-12-07\n**Wygenerowano przez:** Hydrolog v0.13.0\n\n---\n\n\n## 2. Czas Koncentracji\n\nCzas koncentracji ($t_c$) to czas potrzebny, aby woda z najdalszego punktu zlewni\ndotarła do przekroju zamykającego. Jest kluczowym parametrem określającym\nodpowiedź hydrologiczną zlewni.\n\n\n### 2.1 Metoda obliczeniowa\n\n**wartość zadana**\n\n### 2.2 Obliczenia\n\nMetoda: wartość zadana\n\n**Wynik:** $t_c$ = 30.0 min\n\n---\n\n**Przyjęty czas koncentracji:** $t_c$ = **30.0 min** = 0.50 h\n\n## 3. Hietogram Opadu\n\nHietogram przedstawia rozkład czasowy opadu. Poniżej zamieszczono parametry\nopadu oraz jego rozkład w kolejnych krokach czasowych.\n\n\n### 3.1 Parametry opadu\n\n| Parametr | Wartość | Jednostka |\n|:---------|--------:|:---------:|\n| Opad całkowity P | 50.00 | mm |\n| Czas trwania | 60.0 | min |\n| Krok czasowy | 5.0 | min |\n| Liczba kroków | 12 | - |\n| Średnia intensywność | 50.00 | mm/h |\n| Intensywność szczytowa | 50.00 | mm/h |\n| Czas szczytu | 5.0 | min |\n\n**Typ rozkładu:** Rozkład blokowy (równomierny)\n\n### 3.2 Rozkład czasowy\n\n| Czas [min] | P [mm] | P kum. [mm] | Intensywność [mm/h] |\n|--------:|------:|------:|------:|\n| 5.0 | 4.17 | 4.17 | 50.00 |\n| 10.0 | 4.17 | 8.33 | 50.00 |\n| 15.0 | 4.17 | 12.50 | 50.00 |\n| 20.0 | 4.17 | 16.67 | 50.00 |\n| 25.0 | 4.17 | 20.83 | 50.00 |\n| 30.0 | 4.17 | 25.00 | 50.00 |\n| 35.0 | 4.17 | 29.17 | 50.00 |\n| 40.0 | 4.17 | 33.33 | 50.00 |\n| 45.0 | 4.17 | 37.50 | 50.00 |\n| 50.0 | 4.17 | 41.67 | 50.00 |\n| 55.0 | 4.17 | 45.83 | 50.00 |\n| 60.0 | 4.17 | 50.00 | 50.00 |\n\n## 4. Opad Efektywny (SCS-CN)\n\nMetoda SCS-CN (Soil Conservation Service - Curve Number) służy do obliczania\nopadu efektywnego na podstawie charakterystyki zlewni wyrażonej liczbą CN.\nOpad efektywny to ta część opadu, która bezpośrednio zasila odpływ powierzchniowy.\n\n\n### 4.1 Parametry metody\n\n- Curve Number dla AMC-II: **CN = 75**\n- Warunki wilgotnościowe: **AMC-II** (warunki normalne/przeciętne)\n- CN używany w obliczeniach: **CN = 75.0**\n\n### 4.2 Retencja maksymalna\n\nRetencja maksymalna S określa zdolność retencyjną zlewni:\n\n$$S = \\frac{25400}{CN} - 254 = \\frac{25400}{75.0} - 254 = 84.67 \\text{ mm}$$\n\n### 4.3 Abstrakcja początkowa\n\nAbstrakcja początkowa obejmuje intercepcję, zwilżenie powierzchni i retencję w zagłębieniach terenu:\n\n$$I_a = \\lambda \\cdot S = 0.2 \\cdot 84.67 = 16.93 \\text{ mm}$$\n\n### 4.4 Opad efektywny\n\nDla opadu całkowitego P = 50.00 mm:\n\n$$P_e = \\frac{(P - I_a)^2}{P - I_a + S} = \\frac{(50.00 - 16.93)^2}{50.00 - 16.93 + 84.67} = \\frac{33.07^2}{117.73} = 9.29 \\text{ mm}$$\n\n### 4.5 Rozkład opadu efektywnego w czasie\n\n| Czas [min] | P [mm] | P kum. [mm] | Pe [mm] | Pe kum. [mm] |\n|--------:|------:|------:|------:|------:|\n| 5.0 | 4.17 | 4.17 | 0.00 | 0.00 |\n| 10.0 | 4.17 | 8.33 | 0.00 | 0.00 |\n| 15.0 | 4.17 | 12.50 | 0.00 | 0.00 |\n| 20.0 | 4.17 | 16.67 | 0.00 | 0.00 |\n| 25.0 | 4.17 | 20.83 | 0.17 | 0.17 |\n| 30.0 | 4.17 | 25.00 | 0.53 | 0.70 |\n| 35.0 | 4.17 | 29.17 | 0.84 | 1.54 |\n| 40.0 | 4.17 | 33.33 | 1.12 | 2.66 |\n| 45.0 | 4.17 | 37.50 | 1.36 | 4.02 |\n| 50.0 | 4.17 | 41.67 | 1.57 | 5.59 |\n| 55.0 | 4.17 | 45.83 | 1.76 | 7.35 |\n| 60.0 | 4.17 | 50.00 | 1.93 | 9.29 |\n\n**Podsumowanie:**\n\n| Parametr | Wartość |\n|:---------|--------:|\n| Opad całkowity P | 50.00 mm |\n| Retencja maksymalna S | 84.67 mm |\n| Abstrakcja początkowa Ia | 16.93 mm |\n| **Opad efektywny Pe** | **9.29 mm** |\n\n## 5. Hydrogram Jednostkowy\n\nHydrogram jednostkowy przedstawia odpowiedź zlewni na jednostkowy opad efektywny\n(1 mm) o określonym czasie trwania. Służy do transformacji opadu efektywnego\nw hydrogram odpływu metodą splotu (konwolucji).\n\n\n### 5.1 Model\n\n**Hydrogram jednostkowy SCS (NRCS)**\n\n### 5.2 Parametry modelu\n\n- Powierzchnia zlewni: A = 10.00 km²\n- Czas koncentracji: tc = 30.0 min\n- Czas trwania opadu: D = 5.0 min\n\n### 5.3 Wzory obliczeniowe\n\n**Czas opóźnienia (lag time):**\n\n$$t_{lag} = 0.6 \\cdot t_c = 0.6 \\cdot 30.0 = 18.0 \\text{ min}$$\n\n**Czas do szczytu:**\n\n$$t_p = \\frac{D}{2} + t_{lag} = \\frac{5.0}{2} + 18.0 = 20.5 \\text{ min}$$\n\n**Przepływ szczytowy jednostkowy:**\n\n$$q_p = \\frac{0.208 \\cdot A}{t_p} = \\frac{0.208 \\cdot 10.00}{0.342} = 6.088 \\text{ m³/s/mm}$$\n\n**Czas bazowy:**\n\n$$t_b = 5 \\cdot t_p = 5 \\cdot 20.5 = 102.5 \\text{ min}$$\n\n### 5.4 Rzędne hydrogramu jednostkowego\n\n| Czas [min] | q [m³/s/mm] |\n|--------:|--------:|\n| 0.0 | 0.0000 |\n| 5.0 | 0.8493 |\n| 10.0 | 2.7425 |\n| 15.0 | 5.2043 |\n| 20.0 | 6.0730 |\n| 25.0 | 5.5785 |\n| 30.0 | 4.3624 |\n| 35.0 | 2.7692 |\n| 40.0 | 1.8531 |\n| 45.0 | 1.2710 |\n| 50.0 | 0.8474 |\n| 55.0 | 0.5757 |\n| 60.0 | 0.3838 |\n| 65.0 | 0.2569 |\n| 70.0 | 0.1730 |\n| 75.0 | 0.1172 |\n| 80.0 | 0.0788 |\n| 85.0 | 0.0563 |\n| 90.0 | 0.0385 |\n| 95.0 | 0.0223 |\n| 100.0 | 0.0074 |\n| 105.0 | 0.0000 |\n\n**Charakterystyki hydrogramu jednostkowego:**\n\n| Parametr | Wartość |\n|:---------|--------:|\n| Czas do szczytu tp | 20.5 min |\n| Przepływ szczytowy qp | 6.0878 m³/s/mm |\n| Powierzchnia zlewni A | 10.00 km² |\n\n## 6. Splot Dyskretny (Konwolucja)\n\nHydrogram odpływu bezpośredniego obliczany jest jako splot dyskretny (konwolucja)\nopadu efektywnego z hydrogramem jednostkowym.\n\n\n### 6.1 Wzór\n\n**Splot dyskretny (konwolucja):**\n\n$$Q(n) = \\sum_{m=1}^{\\min(n,M)} P_e(m) \\cdot UH(n - m + 1)$$\n\ngdzie:\n- $Q(n)$ - przepływ w kroku czasowym n [m³/s]\n- $P_e(m)$ - opad efektywny w kroku m [mm]\n- $UH(k)$ - rzędna hydrogramu jednostkowego [m³/s/mm]\n- $M$ - liczba kroków opadu\n\n### 6.2 Opis procedury\n\nProcedura splotu dyskretnego:\n\n1. Opad efektywny Pe(t) dzielony jest na przyrosty w kolejnych krokach czasowych\n2. Każdy przyrost opadu generuje odpływ proporcjonalny do hydrogramu jednostkowego\n3. Odpływy cząstkowe są sumowane (superpozycja) dając wynikowy hydrogram\n\n**Parametry procedury:**\n\n| Parametr | Wartość |\n|:---------|--------:|\n| Liczba kroków opadu efektywnego (M) | 12 |\n| Liczba rzędnych hydrogramu jednostkowego (N) | 22 |\n| Liczba kroków wynikowego hydrogramu | 33 |\n| Krok czasowy Δt | 5.0 min |\n| Całkowity czas trwania hydrogramu | 165.0 min |\n\n**Uwaga:** Długość wynikowego hydrogramu = M + N - 1 kroków czasowych.\n\n## 7. Wyniki - Hydrogram Odpływu\n\nPoniżej przedstawiono charakterystyki obliczonego hydrogramu odpływu bezpośredniego.\n\n### 7.1 Charakterystyki\n\n| Charakterystyka | Wartość | Jednostka |\n|:----------------|--------:|:---------:|\n| Przepływ szczytowy Qmax | 40.93 | m³/s |\n| Czas do szczytu tp | 70.0 | min |\n| Objętość odpływu V | 92,668 | m³ |\n\n### 7.2 Szereg czasowy\n\n| Czas [min] | Q [m³/s] |\n|--------:|--------:|\n| 0.0 | 0.000 |\n| 5.0 | 0.000 |\n| 10.0 | 0.000 |\n| 15.0 | 0.000 |\n| 20.0 | 0.000 |\n| 25.0 | 0.146 |\n| 30.0 | 0.921 |\n| 35.0 | 3.063 |\n| 40.0 | 7.061 |\n| 45.0 | 12.779 |\n| 50.0 | 19.696 |\n| 55.0 | 27.149 |\n| 60.0 | 34.599 |\n| 65.0 | 40.005 |\n| 70.0 | 40.933 |\n| 75.0 | 35.879 |\n| 80.0 | 27.847 |\n| 85.0 | 19.631 |\n| 90.0 | 12.900 |\n| 95.0 | 8.693 |\n| 100.0 | 5.885 |\n| 105.0 | 3.948 |\n| 110.0 | 2.662 |\n| 115.0 | 1.785 |\n| 120.0 | 1.201 |\n| 125.0 | 0.807 |\n| 130.0 | 0.537 |\n| 135.0 | 0.351 |\n| 140.0 | 0.222 |\n| 145.0 | 0.125 |\n| 150.0 | 0.056 |\n| 155.0 | 0.014 |\n| 160.0 | 0.000 |\n\n## 8. Bilans Wodny\n\nBilans wodny przedstawia podział opadu całkowitego na poszczególne składniki:\nabstrakcję początkową, infiltrację oraz opad efektywny (odpływ).\n\n\n### 8.1 Podsumowanie bilansu\n\n| Składnik bilansu | Wartość [mm] | Udział [%] |\n|:-----------------|-------------:|-----------:|\n| Opad całkowity P | 50.00 | 100.0 |\n| Abstrakcja początkowa Ia | 16.93 | 33.9 |\n| Infiltracja F | 23.78 | 47.6 |\n| **Opad efektywny Pe** | **9.29** | **18.6** |\n\n### 8.2 Współczynnik odpływu\n\n$$C = \\frac{P_e}{P} = \\frac{9.29}{50.00} = 0.186$$\n\n**Weryfikacja objętościowa:**\n\n- Objętość opadu efektywnego: $V_{Pe}$ = Pe × A = 9.29 mm × 10.00 km² = 92,871 m³\n- Objętość z hydrogramu: $V_Q$ = 92,668 m³\n- Bilans: ✓ zgodność (0.22% różnicy)\n\n---\n\n**Podsumowanie bilansu wodnego:**\n\n| | Wartość |\n|:--|--------:|\n| Opad całkowity P | 50.00 mm |\n| Opad efektywny Pe | 9.29 mm |\n| Straty (Ia + F) | 40.71 mm |\n| Współczynnik odpływu C | 0.186 (18.6%) |\n| Objętość odpływu V | 92,668 m³ |"
+        },
+        "notices": []
+      },
+      "sha256": "f8b475496f31b7c32eef025350a296d8b57b7ab63d41582f3bf263839bf94bb1"
+    },
+    {
+      "name": "check",
+      "options": {
+        "output": "raport.md",
+        "area_km2": 10.0,
+        "cn": 75,
+        "tc_min": 30.0,
+        "hyetograph_type": "block",
+        "total_mm": 50.0,
+        "duration_min": 60.0,
+        "check": true
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-plan/1",
+          "targets": [
+            {
+              "option": "output",
+              "path": "$CASE/raport.md",
+              "action": "write"
+            }
+          ]
+        },
+        "notices": []
+      },
+      "sha256": "0398f1f446b8fec36afdd8185387c5fe99f20600912dd834241f05e57114dac8"
+    },
+    {
+      "name": "without-formulas-and-tables",
+      "options": {
+        "area_km2": 10.0,
+        "cn": 75,
+        "tc_min": 30.0,
+        "hyetograph_type": "block",
+        "total_mm": 50.0,
+        "duration_min": 60.0,
+        "include_formulas": false,
+        "include_tables": false
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-report-generate/1",
+          "output_path": null,
+          "size_bytes": 4595,
+          "sections": [
+            "2. Czas Koncentracji",
+            "3. Hietogram Opadu",
+            "4. Opad Efektywny (SCS-CN)",
+            "5. Hydrogram Jednostkowy",
+            "6. Splot Dyskretny (Konwolucja)",
+            "7. Wyniki - Hydrogram Odpływu",
+            "8. Bilans Wodny"
+          ],
+          "watershed_name": "Zlewnia",
+          "peak_discharge_m3s": 40.932595164823596,
+          "time_to_peak_min": 70.0,
+          "total_volume_m3": 92668.34629381335,
+          "total_precipitation_mm": 50.0,
+          "total_effective_mm": 9.287127217818037,
+          "runoff_coefficient": 0.18574254435636076,
+          "cn_used": 75.0,
+          "markdown": "# Raport Hydrologiczny: Zlewnia\n\n**Data wygenerowania:** 2026-12-07\n**Wygenerowano przez:** Hydrolog v0.13.0\n\n---\n\n\n## 2. Czas Koncentracji\n\nCzas koncentracji ($t_c$) to czas potrzebny, aby woda z najdalszego punktu zlewni\ndotarła do przekroju zamykającego. Jest kluczowym parametrem określającym\nodpowiedź hydrologiczną zlewni.\n\n\n### 2.1 Metoda obliczeniowa\n\n**wartość zadana**\n\nObliczony czas koncentracji: **tc = 30.0 min** (0.50 h)\n\n---\n\n**Przyjęty czas koncentracji:** $t_c$ = **30.0 min** = 0.50 h\n\n## 3. Hietogram Opadu\n\nHietogram przedstawia rozkład czasowy opadu. Poniżej zamieszczono parametry\nopadu oraz jego rozkład w kolejnych krokach czasowych.\n\n\n### 3.1 Parametry opadu\n\n| Parametr | Wartość | Jednostka |\n|:---------|--------:|:---------:|\n| Opad całkowity P | 50.00 | mm |\n| Czas trwania | 60.0 | min |\n| Krok czasowy | 5.0 | min |\n| Liczba kroków | 12 | - |\n| Średnia intensywność | 50.00 | mm/h |\n| Intensywność szczytowa | 50.00 | mm/h |\n| Czas szczytu | 5.0 | min |\n\n**Typ rozkładu:** Rozkład blokowy (równomierny)\n\n## 4. Opad Efektywny (SCS-CN)\n\nMetoda SCS-CN (Soil Conservation Service - Curve Number) służy do obliczania\nopadu efektywnego na podstawie charakterystyki zlewni wyrażonej liczbą CN.\nOpad efektywny to ta część opadu, która bezpośrednio zasila odpływ powierzchniowy.\n\n\n### 4.1 Parametry metody\n\n- Curve Number dla AMC-II: **CN = 75**\n- Warunki wilgotnościowe: **AMC-II** (warunki normalne/przeciętne)\n- CN używany w obliczeniach: **CN = 75.0**\n**Podsumowanie:**\n\n| Parametr | Wartość |\n|:---------|--------:|\n| Opad całkowity P | 50.00 mm |\n| Retencja maksymalna S | 84.67 mm |\n| Abstrakcja początkowa Ia | 16.93 mm |\n| **Opad efektywny Pe** | **9.29 mm** |\n\n## 5. Hydrogram Jednostkowy\n\nHydrogram jednostkowy przedstawia odpowiedź zlewni na jednostkowy opad efektywny\n(1 mm) o określonym czasie trwania. Służy do transformacji opadu efektywnego\nw hydrogram odpływu metodą splotu (konwolucji).\n\n\n### 5.1 Model\n\n**Hydrogram jednostkowy SCS (NRCS)**\n\n### 5.2 Parametry modelu\n\n- Powierzchnia zlewni: A = 10.00 km²\n- Czas koncentracji: tc = 30.0 min\n- Czas trwania opadu: D = 5.0 min\n**Charakterystyki hydrogramu jednostkowego:**\n\n| Parametr | Wartość |\n|:---------|--------:|\n| Czas do szczytu tp | 20.5 min |\n| Przepływ szczytowy qp | 6.0878 m³/s/mm |\n| Powierzchnia zlewni A | 10.00 km² |\n\n## 6. Splot Dyskretny (Konwolucja)\n\nHydrogram odpływu bezpośredniego obliczany jest jako splot dyskretny (konwolucja)\nopadu efektywnego z hydrogramem jednostkowym.\n\n\n### 6.2 Opis procedury\n\nProcedura splotu dyskretnego:\n\n1. Opad efektywny Pe(t) dzielony jest na przyrosty w kolejnych krokach czasowych\n2. Każdy przyrost opadu generuje odpływ proporcjonalny do hydrogramu jednostkowego\n3. Odpływy cząstkowe są sumowane (superpozycja) dając wynikowy hydrogram\n\n**Parametry procedury:**\n\n| Parametr | Wartość |\n|:---------|--------:|\n| Liczba kroków opadu efektywnego (M) | 12 |\n| Liczba rzędnych hydrogramu jednostkowego (N) | 22 |\n| Liczba kroków wynikowego hydrogramu | 33 |\n| Krok czasowy Δt | 5.0 min |\n| Całkowity czas trwania hydrogramu | 165.0 min |\n\n**Uwaga:** Długość wynikowego hydrogramu = M + N - 1 kroków czasowych.\n\n## 7. Wyniki - Hydrogram Odpływu\n\nPoniżej przedstawiono charakterystyki obliczonego hydrogramu odpływu bezpośredniego.\n\n### 7.1 Charakterystyki\n\n| Charakterystyka | Wartość | Jednostka |\n|:----------------|--------:|:---------:|\n| Przepływ szczytowy Qmax | 40.93 | m³/s |\n| Czas do szczytu tp | 70.0 | min |\n| Objętość odpływu V | 92,668 | m³ |\n\n## 8. Bilans Wodny\n\nBilans wodny przedstawia podział opadu całkowitego na poszczególne składniki:\nabstrakcję początkową, infiltrację oraz opad efektywny (odpływ).\n\n\n### 8.1 Podsumowanie bilansu\n\n| Składnik bilansu | Wartość [mm] | Udział [%] |\n|:-----------------|-------------:|-----------:|\n| Opad całkowity P | 50.00 | 100.0 |\n| Abstrakcja początkowa Ia | 16.93 | 33.9 |\n| Infiltracja F | 23.78 | 47.6 |\n| **Opad efektywny Pe** | **9.29** | **18.6** |\n\n### 8.2 Współczynnik odpływu\n\n**Współczynnik odpływu:** C = 0.186\n\n**Weryfikacja objętościowa:**\n\n- Objętość opadu efektywnego: $V_{Pe}$ = Pe × A = 9.29 mm × 10.00 km² = 92,871 m³\n- Objętość z hydrogramu: $V_Q$ = 92,668 m³\n- Bilans: ✓ zgodność (0.22% różnicy)\n\n---\n\n**Podsumowanie bilansu wodnego:**\n\n| | Wartość |\n|:--|--------:|\n| Opad całkowity P | 50.00 mm |\n| Opad efektywny Pe | 9.29 mm |\n| Straty (Ia + F) | 40.71 mm |\n| Współczynnik odpływu C | 0.186 (18.6%) |\n| Objętość odpływu V | 92,668 m³ |"
+        },
+        "notices": []
+      },
+      "sha256": "5b0b492e5a49a452a7644d568b483be25a25292e064c17eeb21f6b4d4eb0cec1"
+    },
+    {
+      "name": "clark-euler-ii",
+      "options": {
+        "watershed": {
+          "name": "Potok Młynówka",
+          "area_km2": 45.3,
+          "perimeter_km": 32.1,
+          "length_km": 12.5,
+          "elevation_min_m": 150.0,
+          "elevation_max_m": 520.0,
+          "elevation_mean_m": 310.0,
+          "mean_slope_m_per_m": 0.025,
+          "channel_length_km": 14.2,
+          "channel_slope_m_per_m": 0.021,
+          "cn": 72,
+          "runoff_coeff": 0.6,
+          "retardance": 0.4,
+          "overland_length_km": 0.25,
+          "overland_slope_m_per_m": 0.008,
+          "flow_path_length_km": 12.5,
+          "flow_path_slope_m_per_m": 0.025
+        },
+        "tc_method": "nrcs",
+        "uh_model": "clark",
+        "clark_r_tc_ratio": 0.5,
+        "hyetograph_type": "euler_ii",
+        "duration_min": 60.0,
+        "depth_duration_mm": {
+          "5": 8.48,
+          "10": 12.16,
+          "15": 14.49,
+          "30": 18.82,
+          "45": 21.58,
+          "60": 23.66
+        },
+        "timestep_min": 10.0
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-report-generate/1",
+          "output_path": null,
+          "size_bytes": 11804,
+          "sections": [
+            "1. Parametry Zlewni",
+            "2. Czas Koncentracji",
+            "3. Hietogram Opadu",
+            "4. Opad Efektywny (SCS-CN)",
+            "5. Hydrogram Jednostkowy",
+            "6. Splot Dyskretny (Konwolucja)",
+            "7. Wyniki - Hydrogram Odpływu",
+            "8. Bilans Wodny"
+          ],
+          "watershed_name": "Potok Młynówka",
+          "peak_discharge_m3s": 0.21077544088468206,
+          "time_to_peak_min": 450.0,
+          "total_volume_m3": 6725.451396253078,
+          "total_precipitation_mm": 23.66,
+          "total_effective_mm": 0.14846471073406353,
+          "runoff_coefficient": 0.006274924375911392,
+          "cn_used": 72,
+          "markdown": "# Raport Hydrologiczny: Potok Młynówka\n\n**Data wygenerowania:** 2026-12-07\n**Wygenerowano przez:** Hydrolog v0.13.0\n\n---\n\n\n## 1. Parametry Zlewni\n\nPoniżej przedstawiono parametry fizjograficzne analizowanej zlewni.\n\n\n### 1.1 Dane wejściowe\n\n| Parametr | Wartość | Jednostka |\n|:---------|--------:|:---------:|\n| Powierzchnia zlewni | 45.30 | km² |\n| Obwód zlewni | 32.10 | km |\n| Długość zlewni | 12.50 | km |\n| Szerokość zlewni | 3.62 | km |\n| Wysokość minimalna | 150.0 | m n.p.m. |\n| Wysokość maksymalna | 520.0 | m n.p.m. |\n| Wysokość średnia | 310.0 | m n.p.m. |\n| Deniwelacja | 370.0 | m |\n| Średni spadek zlewni | 2.50 | % |\n| Długość cieku głównego | 14.20 | km |\n| Spadek cieku głównego | 0.0210 | m/m |\n| Długość najdłuższej drogi spływu | 12.50 | km |\n| Spadek najdłuższej drogi spływu | 0.0250 | m/m |\n| Curve Number (CN) | 72 | - |\n\n### 1.2 Wskaźniki kształtu\n\nWskaźniki kształtu charakteryzują geometrię zlewni i wpływają na jej odpowiedź hydrologiczną:\n\n| Wskaźnik | Symbol | Wartość | Interpretacja |\n|:---------|:------:|--------:|:--------------|\n| Wskaźnik formy Hortona | Cf | 0.290 | wydłużona |\n| Wsp. zwartości Graveliusa | Cz | 1.345 | umiarkowana |\n| Wsp. kolistości Millera | Ck | 0.552 | - |\n| Wsp. wydłużenia Schumma | Ce | 0.608 | - |\n\n## 2. Czas Koncentracji\n\nCzas koncentracji ($t_c$) to czas potrzebny, aby woda z najdalszego punktu zlewni\ndotarła do przekroju zamykającego. Jest kluczowym parametrem określającym\nodpowiedź hydrologiczną zlewni.\n\n\n### 2.1 Metoda obliczeniowa\n\n**Równanie opóźnienia NRCS (USDA-NRCS 2010, NEH 630, rozdz. 15)**\n\n### 2.2 Obliczenia\n\n**Wzór ogólny:**\n\n$$t_c = 0.014147 \\cdot L^{0.8} \\cdot (S + 25.4)^{0.7} \\cdot Y^{-0.5} \\text{ [min]}$$\n\ngdzie:\n- $L$ - długość najdłuższej drogi spływu [m]\n- $S$ - retencja maksymalna [mm]\n- $Y$ - średni spadek terenu zlewni [%]\n\n**Podstawienie wartości:**\n\n- L = 12500 m\n- S = 98.78 mm (dla CN = 72)\n- Y = 2.50 %\n\n$$t_c = 495.5 \\text{ min}$$\n\n---\n\n**Przyjęty czas koncentracji:** $t_c$ = **495.5 min** = 8.26 h\n\n## 3. Hietogram Opadu\n\nHietogram przedstawia rozkład czasowy opadu. Poniżej zamieszczono parametry\nopadu oraz jego rozkład w kolejnych krokach czasowych.\n\n\n### 3.1 Parametry opadu\n\n| Parametr | Wartość | Jednostka |\n|:---------|--------:|:---------:|\n| Opad całkowity P | 23.66 | mm |\n| Czas trwania | 60.0 | min |\n| Krok czasowy | 10.0 | min |\n| Liczba kroków | 6 | - |\n| Średnia intensywność | 23.66 | mm/h |\n| Intensywność szczytowa | 72.96 | mm/h |\n| Czas szczytu | 20.0 | min |\n\n**Typ rozkładu:** Deszcz Eulera typu II (ATV-DVWK-A 118)\n\nBloki deszczu Eulera typu II to przyrosty krzywej wysokość–czas trwania jednego prawdopodobieństwa, $\\Delta h_j = h(j\\Delta t) - h((j-1)\\Delta t)$; czasy trwania między punktami krzywej interpolowano liniowo względem $\\ln D$. Przedział szczytu zaczyna się po 0,3 czasu trwania, zaokrąglonym w dół do wielokrotności kroku, i ma $\\Delta h_1$; $\\Delta h_2, \\Delta h_3, \\ldots$ leżą przed nim aż do $t = 0$, pozostałe po nim. Każde $m$ kroków wokół szczytu ma więc wysokość $h(m\\Delta t)$, a cały opad $h(D)$ (ATV-DVWK-A 118, rozdz. 5.2.2.1; Malitz 2009, DWD).\n\n### 3.2 Rozkład czasowy\n\n| Czas [min] | P [mm] | P kum. [mm] | Intensywność [mm/h] |\n|--------:|------:|------:|------:|\n| 10.0 | 4.13 | 4.13 | 24.76 |\n| 20.0 | 12.16 | 16.29 | 72.96 |\n| 30.0 | 2.53 | 18.82 | 15.20 |\n| 40.0 | 1.96 | 20.78 | 11.75 |\n| 50.0 | 1.56 | 22.34 | 9.38 |\n| 60.0 | 1.32 | 23.66 | 7.91 |\n\n## 4. Opad Efektywny (SCS-CN)\n\nMetoda SCS-CN (Soil Conservation Service - Curve Number) służy do obliczania\nopadu efektywnego na podstawie charakterystyki zlewni wyrażonej liczbą CN.\nOpad efektywny to ta część opadu, która bezpośrednio zasila odpływ powierzchniowy.\n\n\n### 4.1 Parametry metody\n\n- Curve Number dla AMC-II: **CN = 72**\n- Warunki wilgotnościowe: **AMC-II** (warunki normalne/przeciętne)\n- CN używany w obliczeniach: **CN = 72**\n\n### 4.2 Retencja maksymalna\n\nRetencja maksymalna S określa zdolność retencyjną zlewni:\n\n$$S = \\frac{25400}{CN} - 254 = \\frac{25400}{72} - 254 = 98.78 \\text{ mm}$$\n\n### 4.3 Abstrakcja początkowa\n\nAbstrakcja początkowa obejmuje intercepcję, zwilżenie powierzchni i retencję w zagłębieniach terenu:\n\n$$I_a = \\lambda \\cdot S = 0.2 \\cdot 98.78 = 19.76 \\text{ mm}$$\n\n### 4.4 Opad efektywny\n\nDla opadu całkowitego P = 23.66 mm:\n\n$$P_e = \\frac{(P - I_a)^2}{P - I_a + S} = \\frac{(23.66 - 19.76)^2}{23.66 - 19.76 + 98.78} = \\frac{3.90^2}{102.68} = 0.15 \\text{ mm}$$\n\n### 4.5 Rozkład opadu efektywnego w czasie\n\n| Czas [min] | P [mm] | P kum. [mm] | Pe [mm] | Pe kum. [mm] |\n|--------:|------:|------:|------:|------:|\n| 10.0 | 4.13 | 4.13 | 0.00 | 0.00 |\n| 20.0 | 12.16 | 16.29 | 0.00 | 0.00 |\n| 30.0 | 2.53 | 18.82 | 0.00 | 0.00 |\n| 40.0 | 1.96 | 20.78 | 0.01 | 0.01 |\n| 50.0 | 1.56 | 22.34 | 0.06 | 0.07 |\n| 60.0 | 1.32 | 23.66 | 0.08 | 0.15 |\n\n**Podsumowanie:**\n\n| Parametr | Wartość |\n|:---------|--------:|\n| Opad całkowity P | 23.66 mm |\n| Retencja maksymalna S | 98.78 mm |\n| Abstrakcja początkowa Ia | 19.76 mm |\n| **Opad efektywny Pe** | **0.15 mm** |\n\n## 5. Hydrogram Jednostkowy\n\nHydrogram jednostkowy przedstawia odpowiedź zlewni na jednostkowy opad efektywny\n(1 mm) o określonym czasie trwania. Służy do transformacji opadu efektywnego\nw hydrogram odpływu metodą splotu (konwolucji).\n\n\n### 5.1 Model\n\n**Model Clarka (IUH)**\n\n### 5.2 Parametry modelu\n\n- Powierzchnia zlewni: A = 45.30 km²\n- Czas koncentracji: Tc = 495.5 min\n- Stała zbiornika: R = 247.7 min\n- Tc + R = 743.2 min\n- Czas opóźnienia (przybliżony): Tc/2 + R = 495.5 min\n- Krok czasowy obliczeń: Δt = 10.0 min\n- Współczynnik routingu: C1 = 0.0198\n\n### 5.3 Wzory obliczeniowe\n\n**Model Clarka:**\n\nTranslacja (histogram czas-powierzchnia) + routing przez zbiornik liniowy\n\n**Parametry modelu:**\n\n- $T_c$ = 495.5 min (czas koncentracji)\n- $R$ = 247.7 min (stała zbiornika)\n- $T_c + R$ = 743.2 min\n\n**Skumulowany histogram czas-powierzchnia (zlewnia eliptyczna, standard HEC-HMS):**\n\n$$A_{cum}(t) = \\begin{cases}\n1.414 \\cdot \\left(\\frac{t}{T_c}\\right)^{1.5} & 0 \\leq t \\leq T_c/2 \\\\\n1 - 1.414 \\cdot \\left(1 - \\frac{t}{T_c}\\right)^{1.5} & T_c/2 < t \\leq T_c\n\\end{cases}$$\n\n**Podstawienie wartości** ($T_c$ = 495.5 min):\n\n$$A_{cum}(t) = \\begin{cases}\n1.414 \\cdot \\left(\\dfrac{t}{495.5}\\right)^{1.5} & 0 \\leq t \\leq 247.7 \\text{ min} \\\\\n1 - 1.414 \\cdot \\left(1 - \\dfrac{t}{495.5}\\right)^{1.5} & 247.7 \\text{ min} < t \\leq 495.5 \\text{ min}\n\\end{cases}$$\n\n**Routing przez zbiornik liniowy (równanie Muskingum):**\n\n$$O_t = O_{t-1} + C_1 \\cdot (I_t + I_{t-1} - 2 \\cdot O_{t-1})$$\n\n**Współczynnik routingu C1:**\n\n$$C_1 = \\frac{\\Delta t}{2R + \\Delta t}$$\n\n**Podstawienie wartości:**\n\n$$C_1 = \\frac{10.0}{2 \\cdot 247.7 + 10.0} = \\frac{10.0}{505.5} = 0.0198$$\n\n**Przybliżony czas opóźnienia:**\n\n$$t_{lag} \\approx \\frac{T_c}{2} + R = \\frac{495.5}{2} + 247.7 = 495.5 \\text{ min}$$\n\n### 5.4 Rzędne hydrogramu jednostkowego\n\n| Czas [min] | q [m³/s/mm] |\n|--------:|--------:|\n| 0.0 | 0.0000 |\n| 10.0 | 0.0061 |\n| 20.0 | 0.0230 |\n| 30.0 | 0.0476 |\n| 40.0 | 0.0771 |\n| 50.0 | 0.1104 |\n| 60.0 | 0.1466 |\n| 70.0 | 0.1854 |\n| 80.0 | 0.2262 |\n| 90.0 | 0.2687 |\n| 100.0 | 0.3127 |\n| 110.0 | 0.3579 |\n| 120.0 | 0.4041 |\n| 130.0 | 0.4512 |\n| 140.0 | 0.4990 |\n| 150.0 | 0.5474 |\n| 160.0 | 0.5963 |\n| 170.0 | 0.6455 |\n| 180.0 | 0.6951 |\n| 190.0 | 0.7448 |\n| 200.0 | 0.7947 |\n| 210.0 | 0.8447 |\n| 220.0 | 0.8948 |\n| 230.0 | 0.9448 |\n| 240.0 | 0.9947 |\n| ... | ... |\n| 1520.0 | 0.0205 |\n| 1530.0 | 0.0197 |\n| 1540.0 | 0.0189 |\n| 1550.0 | 0.0182 |\n| 1560.0 | 0.0175 |\n| 1570.0 | 0.0168 |\n| 1580.0 | 0.0161 |\n| 1590.0 | 0.0155 |\n| 1600.0 | 0.0149 |\n| 1610.0 | 0.0143 |\n| 1620.0 | 0.0137 |\n| 1630.0 | 0.0132 |\n| 1640.0 | 0.0126 |\n| 1650.0 | 0.0121 |\n| 1660.0 | 0.0117 |\n| 1670.0 | 0.0112 |\n| 1680.0 | 0.0108 |\n| 1690.0 | 0.0103 |\n| 1700.0 | 0.0099 |\n| 1710.0 | 0.0095 |\n| 1720.0 | 0.0092 |\n| 1730.0 | 0.0088 |\n| 1740.0 | 0.0084 |\n| 1750.0 | 0.0081 |\n\n*Tabela skrócona (176 wierszy)*\n\n**Charakterystyki hydrogramu jednostkowego:**\n\n| Parametr | Wartość |\n|:---------|--------:|\n| Czas do szczytu tp | 410.0 min |\n| Przepływ szczytowy qp | 1.4200 m³/s/mm |\n| Powierzchnia zlewni A | 45.30 km² |\n\n## 6. Splot Dyskretny (Konwolucja)\n\nHydrogram odpływu bezpośredniego obliczany jest jako splot dyskretny (konwolucja)\nopadu efektywnego z hydrogramem jednostkowym.\n\n\n### 6.1 Wzór\n\n**Splot dyskretny (konwolucja):**\n\n$$Q(n) = \\sum_{m=1}^{\\min(n,M)} P_e(m) \\cdot UH(n - m + 1)$$\n\ngdzie:\n- $Q(n)$ - przepływ w kroku czasowym n [m³/s]\n- $P_e(m)$ - opad efektywny w kroku m [mm]\n- $UH(k)$ - rzędna hydrogramu jednostkowego [m³/s/mm]\n- $M$ - liczba kroków opadu\n\n### 6.2 Opis procedury\n\nProcedura splotu dyskretnego:\n\n1. Opad efektywny Pe(t) dzielony jest na przyrosty w kolejnych krokach czasowych\n2. Każdy przyrost opadu generuje odpływ proporcjonalny do hydrogramu jednostkowego\n3. Odpływy cząstkowe są sumowane (superpozycja) dając wynikowy hydrogram\n\n**Parametry procedury:**\n\n| Parametr | Wartość |\n|:---------|--------:|\n| Liczba kroków opadu efektywnego (M) | 6 |\n| Liczba rzędnych hydrogramu jednostkowego (N) | 176 |\n| Liczba kroków wynikowego hydrogramu | 181 |\n| Krok czasowy Δt | 10.0 min |\n| Całkowity czas trwania hydrogramu | 1810.0 min |\n\n**Uwaga:** Długość wynikowego hydrogramu = M + N - 1 kroków czasowych.\n\n## 7. Wyniki - Hydrogram Odpływu\n\nPoniżej przedstawiono charakterystyki obliczonego hydrogramu odpływu bezpośredniego.\n\n### 7.1 Charakterystyki\n\n| Charakterystyka | Wartość | Jednostka |\n|:----------------|--------:|:---------:|\n| Przepływ szczytowy Qmax | 0.21 | m³/s |\n| Czas do szczytu tp | 450.0 | min |\n| Objętość odpływu V | 6,725 | m³ |\n\n### 7.2 Szereg czasowy\n\n| Czas [min] | Q [m³/s] |\n|--------:|--------:|\n| 0.0 | 0.000 |\n| 10.0 | 0.000 |\n| 20.0 | 0.000 |\n| 30.0 | 0.000 |\n| 40.0 | 0.000 |\n| 50.0 | 0.001 |\n| 60.0 | 0.002 |\n| 70.0 | 0.005 |\n| 80.0 | 0.009 |\n| 90.0 | 0.014 |\n| 100.0 | 0.019 |\n| 110.0 | 0.025 |\n| 120.0 | 0.031 |\n| 130.0 | 0.037 |\n| 140.0 | 0.043 |\n| 150.0 | 0.050 |\n| 160.0 | 0.057 |\n| 170.0 | 0.064 |\n| 180.0 | 0.071 |\n| 190.0 | 0.078 |\n| 200.0 | 0.085 |\n| 210.0 | 0.092 |\n| 220.0 | 0.100 |\n| 230.0 | 0.107 |\n| 240.0 | 0.114 |\n| ... | ... |\n| 1570.0 | 0.003 |\n| 1580.0 | 0.003 |\n| 1590.0 | 0.003 |\n| 1600.0 | 0.003 |\n| 1610.0 | 0.003 |\n| 1620.0 | 0.002 |\n| 1630.0 | 0.002 |\n| 1640.0 | 0.002 |\n| 1650.0 | 0.002 |\n| 1660.0 | 0.002 |\n| 1670.0 | 0.002 |\n| 1680.0 | 0.002 |\n| 1690.0 | 0.002 |\n| 1700.0 | 0.002 |\n| 1710.0 | 0.002 |\n| 1720.0 | 0.002 |\n| 1730.0 | 0.002 |\n| 1740.0 | 0.002 |\n| 1750.0 | 0.001 |\n| 1760.0 | 0.001 |\n| 1770.0 | 0.001 |\n| 1780.0 | 0.001 |\n| 1790.0 | 0.001 |\n| 1800.0 | 0.001 |\n\n*Tabela skrócona (181 wierszy)*\n\n## 8. Bilans Wodny\n\nBilans wodny przedstawia podział opadu całkowitego na poszczególne składniki:\nabstrakcję początkową, infiltrację oraz opad efektywny (odpływ).\n\n\n### 8.1 Podsumowanie bilansu\n\n| Składnik bilansu | Wartość [mm] | Udział [%] |\n|:-----------------|-------------:|-----------:|\n| Opad całkowity P | 23.66 | 100.0 |\n| Abstrakcja początkowa Ia | 19.76 | 83.5 |\n| Infiltracja F | 3.76 | 15.9 |\n| **Opad efektywny Pe** | **0.15** | **0.6** |\n\n### 8.2 Współczynnik odpływu\n\n$$C = \\frac{P_e}{P} = \\frac{0.15}{23.66} = 0.006$$\n\n**Weryfikacja objętościowa:**\n\n- Objętość opadu efektywnego: $V_{Pe}$ = Pe × A = 0.15 mm × 45.30 km² = 6,725 m³\n- Objętość z hydrogramu: $V_Q$ = 6,725 m³\n- Bilans: ✓ zgodność (0.00% różnicy)\n\n---\n\n**Podsumowanie bilansu wodnego:**\n\n| | Wartość |\n|:--|--------:|\n| Opad całkowity P | 23.66 mm |\n| Opad efektywny Pe | 0.15 mm |\n| Straty (Ia + F) | 23.51 mm |\n| Współczynnik odpływu C | 0.006 (0.6%) |\n| Objętość odpływu V | 6,725 m³ |"
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "outside_applicability",
+            "details": {
+              "method": "nrcs",
+              "parameter": "area_km2",
+              "field": "area_km2",
+              "value": 45.3,
+              "minimum": 0.005,
+              "maximum": 24.0,
+              "constraint": null,
+              "condition": null,
+              "source": null
+            }
+          }
+        ]
+      },
+      "sha256": "2b1016f09d90a18948eb521c30ae5b645ad1d4a5f6ab058f1499758a6119a24c"
+    },
+    {
+      "name": "snyder",
+      "options": {
+        "area_km2": 100.0,
+        "cn": 72,
+        "uh_model": "snyder",
+        "snyder_length_km": 15.0,
+        "snyder_centroid_length_km": 8.0,
+        "hyetograph_type": "beta",
+        "total_mm": 50.0,
+        "duration_min": 60.0,
+        "timestep_min": 10.0,
+        "max_table_rows": 10
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-report-generate/1",
+          "output_path": null,
+          "size_bytes": 8573,
+          "sections": [
+            "3. Hietogram Opadu",
+            "4. Opad Efektywny (SCS-CN)",
+            "5. Hydrogram Jednostkowy",
+            "6. Splot Dyskretny (Konwolucja)",
+            "7. Wyniki - Hydrogram Odpływu",
+            "8. Bilans Wodny"
+          ],
+          "watershed_name": "Zlewnia",
+          "peak_discharge_m3s": 19.286789147153318,
+          "time_to_peak_min": 390.0,
+          "total_volume_m3": 708968.1172733183,
+          "total_precipitation_mm": 50.0,
+          "total_effective_mm": 7.089681172733185,
+          "runoff_coefficient": 0.1417936234546637,
+          "cn_used": 72.0,
+          "markdown": "# Raport Hydrologiczny: Zlewnia\n\n**Data wygenerowania:** 2026-12-07\n**Wygenerowano przez:** Hydrolog v0.13.0\n\n---\n\n\n## 3. Hietogram Opadu\n\nHietogram przedstawia rozkład czasowy opadu. Poniżej zamieszczono parametry\nopadu oraz jego rozkład w kolejnych krokach czasowych.\n\n\n### 3.1 Parametry opadu\n\n| Parametr | Wartość | Jednostka |\n|:---------|--------:|:---------:|\n| Opad całkowity P | 50.00 | mm |\n| Czas trwania | 60.0 | min |\n| Krok czasowy | 10.0 | min |\n| Liczba kroków | 6 | - |\n| Średnia intensywność | 50.00 | mm/h |\n| Intensywność szczytowa | 115.68 | mm/h |\n| Czas szczytu | 20.0 | min |\n\n**Typ rozkładu:** Rozkład Beta\n\n### 3.2 Rozkład czasowy\n\n| Czas [min] | P [mm] | P kum. [mm] | Intensywność [mm/h] |\n|--------:|------:|------:|------:|\n| 10.0 | 13.16 | 13.16 | 78.97 |\n| 20.0 | 19.28 | 32.44 | 115.68 |\n| 30.0 | 12.09 | 44.53 | 72.54 |\n| 40.0 | 4.58 | 49.11 | 27.46 |\n| 50.0 | 0.86 | 49.97 | 5.15 |\n| 60.0 | 0.03 | 50.00 | 0.20 |\n\n## 4. Opad Efektywny (SCS-CN)\n\nMetoda SCS-CN (Soil Conservation Service - Curve Number) służy do obliczania\nopadu efektywnego na podstawie charakterystyki zlewni wyrażonej liczbą CN.\nOpad efektywny to ta część opadu, która bezpośrednio zasila odpływ powierzchniowy.\n\n\n### 4.1 Parametry metody\n\n- Curve Number dla AMC-II: **CN = 72**\n- Warunki wilgotnościowe: **AMC-II** (warunki normalne/przeciętne)\n- CN używany w obliczeniach: **CN = 72.0**\n\n### 4.2 Retencja maksymalna\n\nRetencja maksymalna S określa zdolność retencyjną zlewni:\n\n$$S = \\frac{25400}{CN} - 254 = \\frac{25400}{72.0} - 254 = 98.78 \\text{ mm}$$\n\n### 4.3 Abstrakcja początkowa\n\nAbstrakcja początkowa obejmuje intercepcję, zwilżenie powierzchni i retencję w zagłębieniach terenu:\n\n$$I_a = \\lambda \\cdot S = 0.2 \\cdot 98.78 = 19.76 \\text{ mm}$$\n\n### 4.4 Opad efektywny\n\nDla opadu całkowitego P = 50.00 mm:\n\n$$P_e = \\frac{(P - I_a)^2}{P - I_a + S} = \\frac{(50.00 - 19.76)^2}{50.00 - 19.76 + 98.78} = \\frac{30.24^2}{129.02} = 7.09 \\text{ mm}$$\n\n### 4.5 Rozkład opadu efektywnego w czasie\n\n| Czas [min] | P [mm] | P kum. [mm] | Pe [mm] | Pe kum. [mm] |\n|--------:|------:|------:|------:|------:|\n| 10.0 | 13.16 | 13.16 | 0.00 | 0.00 |\n| 20.0 | 19.28 | 32.44 | 1.44 | 1.44 |\n| 30.0 | 12.09 | 44.53 | 3.52 | 4.97 |\n| 40.0 | 4.58 | 49.11 | 1.76 | 6.72 |\n| 50.0 | 0.86 | 49.97 | 0.35 | 7.08 |\n| 60.0 | 0.03 | 50.00 | 0.01 | 7.09 |\n\n**Podsumowanie:**\n\n| Parametr | Wartość |\n|:---------|--------:|\n| Opad całkowity P | 50.00 mm |\n| Retencja maksymalna S | 98.78 mm |\n| Abstrakcja początkowa Ia | 19.76 mm |\n| **Opad efektywny Pe** | **7.09 mm** |\n\n## 5. Hydrogram Jednostkowy\n\nHydrogram jednostkowy przedstawia odpowiedź zlewni na jednostkowy opad efektywny\n(1 mm) o określonym czasie trwania. Służy do transformacji opadu efektywnego\nw hydrogram odpływu metodą splotu (konwolucji).\n\n\n### 5.1 Model\n\n**Syntetyczny hydrogram Snydera**\n\n### 5.2 Parametry modelu\n\n- Powierzchnia zlewni: A = 100.00 km²\n- Długość cieku: L = 15.00 km\n- Odległość do centroidu: Lc = 8.00 km\n- Współczynnik czasowy: Ct = 1.50\n- Współczynnik szczytowy: Cp = 0.60\n- Czas opóźnienia zlewni: tL = 378.4 min\n- Standardowy czas trwania: tD = 68.8 min\n- Użyty czas trwania opadu: Δt = 10.0 min\n- Czas do szczytu: tp = 412.8 min\n- Przepływ szczytowy (standardowy): qp = 2.6160 m³/s/mm\n- Czas bazowy: tb = 1275.2 min\n- Szerokość W50 = 9.122 h, W75 = 5.212 h\n\n### 5.3 Wzory obliczeniowe\n\n**Wzory Snydera:**\n\n$$t_L = C_t \\cdot (L \\cdot L_c)^{0.3} \\text{ [h]}$$\n\n$$t_D = \\frac{t_L}{5{,}5} \\text{ [h]}$$\n\n$$t_p = t_L + \\frac{t_D}{2} \\text{ [h]}$$\n\n$$q_p = \\frac{0{,}275 \\cdot C_p \\cdot A}{t_L} \\text{ [m³/s/mm]}$$\n\n$$t_b = \\frac{0{,}556 \\cdot A}{q_p} \\text{ [h]}$$\n\n$$W_{50} = \\frac{0{,}1783}{(q_p/A)^{1{,}08}} \\text{ [h]}, \\quad W_{75} = \\frac{0{,}1019}{(q_p/A)^{1{,}08}} \\text{ [h]}$$\n\n**Parametry wejściowe:**\n\n- $L$ = 15.00 km (długość cieku)\n- $L_c$ = 8.00 km (odległość do centroidu)\n- $C_t$ = 1.50 (współczynnik czasowy)\n- $C_p$ = 0.60 (współczynnik szczytowy)\n- $A$ = 100.00 km²\n\n**Obliczenia (standardowy czas trwania):**\n\n$$t_L = 1.50 \\cdot (15.00 \\cdot 8.00)^{0.3} = 6.307 \\text{ h} = 378.4 \\text{ min}$$\n\n$$t_D = \\frac{6.307}{5{,}5} = 1.147 \\text{ h} = 68.8 \\text{ min}$$\n\n$$t_p = 6.307 + \\frac{1.147}{2} = 6.881 \\text{ h} = 412.8 \\text{ min}$$\n\n$$q_p = \\frac{0{,}275 \\cdot 0.60 \\cdot 100.00}{6.307} = 2.6160 \\text{ m³/s/mm}$$\n\n$$t_b = \\frac{0{,}556 \\cdot 100.00}{2.6160} = 21.254 \\text{ h} = 1275.2 \\text{ min}$$\n\n$$W_{50} = \\frac{0{,}1783}{0.02616^{1{,}08}} = 9.122 \\text{ h}, \\quad W_{75} = \\frac{0{,}1019}{0.02616^{1{,}08}} = 5.212 \\text{ h}$$\n\n**Korekta dla niestandardowego czasu trwania ($\\Delta t$ = 10.0 min $\\neq$ $t_D$ = 68.8 min):**\n\n$$t_{LR} = t_L + 0{,}25 \\cdot (\\Delta t - t_D) \\text{ [h]}$$\n\n$$t_{pR} = t_{LR} + \\frac{\\Delta t}{2} \\text{ [h]}$$\n\n$$q_{pR} = \\frac{0{,}275 \\cdot C_p \\cdot A}{t_{LR}} \\text{ [m³/s/mm]}$$\n\n**Obliczenia (niestandardowy czas trwania):**\n\n$$t_{LR} = 6.307 + 0{,}25 \\cdot (0.167 - 1.147) = 6.307 + 0{,}25 \\cdot (-0.980) = 6.062 \\text{ h} = 363.7 \\text{ min}$$\n\n$$t_{pR} = 6.062 + \\frac{0.167}{2} = 6.146 \\text{ h} = 368.7 \\text{ min}$$\n\n$$q_{pR} = \\frac{0{,}275 \\cdot 0.60 \\cdot 100.00}{6.062} = 2.7217 \\text{ m³/s/mm}$$\n\n### 5.4 Rzędne hydrogramu jednostkowego\n\n| Czas [min] | q [m³/s/mm] |\n|--------:|--------:|\n| 0.0 | 0.0000 |\n| 10.0 | 0.0044 |\n| 20.0 | 0.0224 |\n| 30.0 | 0.0563 |\n| 40.0 | 0.1063 |\n| ... | ... |\n| 2220.0 | 0.0010 |\n| 2230.0 | 0.0010 |\n| 2240.0 | 0.0009 |\n| 2250.0 | 0.0009 |\n\n*Tabela skrócona (226 wierszy)*\n\n**Charakterystyki hydrogramu jednostkowego:**\n\n| Parametr | Wartość |\n|:---------|--------:|\n| Czas do szczytu tp | 412.8 min |\n| Przepływ szczytowy qp | 2.6160 m³/s/mm |\n| Powierzchnia zlewni A | 100.00 km² |\n\n## 6. Splot Dyskretny (Konwolucja)\n\nHydrogram odpływu bezpośredniego obliczany jest jako splot dyskretny (konwolucja)\nopadu efektywnego z hydrogramem jednostkowym.\n\n\n### 6.1 Wzór\n\n**Splot dyskretny (konwolucja):**\n\n$$Q(n) = \\sum_{m=1}^{\\min(n,M)} P_e(m) \\cdot UH(n - m + 1)$$\n\ngdzie:\n- $Q(n)$ - przepływ w kroku czasowym n [m³/s]\n- $P_e(m)$ - opad efektywny w kroku m [mm]\n- $UH(k)$ - rzędna hydrogramu jednostkowego [m³/s/mm]\n- $M$ - liczba kroków opadu\n\n### 6.2 Opis procedury\n\nProcedura splotu dyskretnego:\n\n1. Opad efektywny Pe(t) dzielony jest na przyrosty w kolejnych krokach czasowych\n2. Każdy przyrost opadu generuje odpływ proporcjonalny do hydrogramu jednostkowego\n3. Odpływy cząstkowe są sumowane (superpozycja) dając wynikowy hydrogram\n\n**Parametry procedury:**\n\n| Parametr | Wartość |\n|:---------|--------:|\n| Liczba kroków opadu efektywnego (M) | 6 |\n| Liczba rzędnych hydrogramu jednostkowego (N) | 226 |\n| Liczba kroków wynikowego hydrogramu | 231 |\n| Krok czasowy Δt | 10.0 min |\n| Całkowity czas trwania hydrogramu | 2310.0 min |\n\n**Uwaga:** Długość wynikowego hydrogramu = M + N - 1 kroków czasowych.\n\n## 7. Wyniki - Hydrogram Odpływu\n\nPoniżej przedstawiono charakterystyki obliczonego hydrogramu odpływu bezpośredniego.\n\n### 7.1 Charakterystyki\n\n| Charakterystyka | Wartość | Jednostka |\n|:----------------|--------:|:---------:|\n| Przepływ szczytowy Qmax | 19.29 | m³/s |\n| Czas do szczytu tp | 390.0 | min |\n| Objętość odpływu V | 708,968 | m³ |\n\n### 7.2 Szereg czasowy\n\n| Czas [min] | Q [m³/s] |\n|--------:|--------:|\n| 0.0 | 0.000 |\n| 10.0 | 0.000 |\n| 20.0 | 0.006 |\n| 30.0 | 0.048 |\n| 40.0 | 0.168 |\n| ... | ... |\n| 2270.0 | 0.005 |\n| 2280.0 | 0.002 |\n| 2290.0 | 0.000 |\n| 2300.0 | 0.000 |\n\n*Tabela skrócona (231 wierszy)*\n\n## 8. Bilans Wodny\n\nBilans wodny przedstawia podział opadu całkowitego na poszczególne składniki:\nabstrakcję początkową, infiltrację oraz opad efektywny (odpływ).\n\n\n### 8.1 Podsumowanie bilansu\n\n| Składnik bilansu | Wartość [mm] | Udział [%] |\n|:-----------------|-------------:|-----------:|\n| Opad całkowity P | 50.00 | 100.0 |\n| Abstrakcja początkowa Ia | 19.76 | 39.5 |\n| Infiltracja F | 23.15 | 46.3 |\n| **Opad efektywny Pe** | **7.09** | **14.2** |\n\n### 8.2 Współczynnik odpływu\n\n$$C = \\frac{P_e}{P} = \\frac{7.09}{50.00} = 0.142$$\n\n**Weryfikacja objętościowa:**\n\n- Objętość opadu efektywnego: $V_{Pe}$ = Pe × A = 7.09 mm × 100.00 km² = 708,968 m³\n- Objętość z hydrogramu: $V_Q$ = 708,968 m³\n- Bilans: ✓ zgodność (0.00% różnicy)\n\n---\n\n**Podsumowanie bilansu wodnego:**\n\n| | Wartość |\n|:--|--------:|\n| Opad całkowity P | 50.00 mm |\n| Opad efektywny Pe | 7.09 mm |\n| Straty (Ia + F) | 42.91 mm |\n| Współczynnik odpływu C | 0.142 (14.2%) |\n| Objętość odpływu V | 708,968 m³ |"
+        },
+        "notices": []
+      },
+      "sha256": "2363ed80093f803ea8b25cd682569c5db0239d4bf6ff1643d225484d6e77970e",
+      "iterative": "scipy.optimize.brentq (xtol 1e-12 on ln K): the exponent K of the Snyder unit hydrograph's curve that holds 1 mm (runoff.snyder_uh._exponent)"
+    },
+    {
+      "name": "triangular-amc-iii-tc-giandotti",
+      "options": {
+        "watershed": {
+          "name": "Potok Młynówka",
+          "area_km2": 45.3,
+          "perimeter_km": 32.1,
+          "length_km": 12.5,
+          "elevation_min_m": 150.0,
+          "elevation_max_m": 520.0,
+          "elevation_mean_m": 310.0,
+          "mean_slope_m_per_m": 0.025,
+          "channel_length_km": 14.2,
+          "channel_slope_m_per_m": 0.021,
+          "cn": 72,
+          "runoff_coeff": 0.6,
+          "retardance": 0.4,
+          "overland_length_km": 0.25,
+          "overland_slope_m_per_m": 0.008,
+          "flow_path_length_km": 12.5,
+          "flow_path_slope_m_per_m": 0.025
+        },
+        "tc_method": "giandotti",
+        "hyetograph_type": "triangular",
+        "total_mm": 40.0,
+        "duration_min": 60.0,
+        "timestep_min": 10.0,
+        "amc": "III"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-report-generate/1",
+          "output_path": null,
+          "size_bytes": 10401,
+          "sections": [
+            "1. Parametry Zlewni",
+            "2. Czas Koncentracji",
+            "3. Hietogram Opadu",
+            "4. Opad Efektywny (SCS-CN)",
+            "5. Hydrogram Jednostkowy",
+            "6. Splot Dyskretny (Konwolucja)",
+            "7. Wyniki - Hydrogram Odpływu",
+            "8. Bilans Wodny"
+          ],
+          "watershed_name": "Potok Młynówka",
+          "peak_discharge_m3s": 43.92284570281779,
+          "time_to_peak_min": 210.0,
+          "total_volume_m3": 624212.0158670959,
+          "total_precipitation_mm": 40.0,
+          "total_effective_mm": 13.776963245393837,
+          "runoff_coefficient": 0.3444240811348459,
+          "cn_used": 86,
+          "markdown": "# Raport Hydrologiczny: Potok Młynówka\n\n**Data wygenerowania:** 2026-12-07\n**Wygenerowano przez:** Hydrolog v0.13.0\n\n---\n\n\n## 1. Parametry Zlewni\n\nPoniżej przedstawiono parametry fizjograficzne analizowanej zlewni.\n\n\n### 1.1 Dane wejściowe\n\n| Parametr | Wartość | Jednostka |\n|:---------|--------:|:---------:|\n| Powierzchnia zlewni | 45.30 | km² |\n| Obwód zlewni | 32.10 | km |\n| Długość zlewni | 12.50 | km |\n| Szerokość zlewni | 3.62 | km |\n| Wysokość minimalna | 150.0 | m n.p.m. |\n| Wysokość maksymalna | 520.0 | m n.p.m. |\n| Wysokość średnia | 310.0 | m n.p.m. |\n| Deniwelacja | 370.0 | m |\n| Średni spadek zlewni | 2.50 | % |\n| Długość cieku głównego | 14.20 | km |\n| Spadek cieku głównego | 0.0210 | m/m |\n| Długość najdłuższej drogi spływu | 12.50 | km |\n| Spadek najdłuższej drogi spływu | 0.0250 | m/m |\n| Curve Number (CN) | 72 | - |\n\n### 1.2 Wskaźniki kształtu\n\nWskaźniki kształtu charakteryzują geometrię zlewni i wpływają na jej odpowiedź hydrologiczną:\n\n| Wskaźnik | Symbol | Wartość | Interpretacja |\n|:---------|:------:|--------:|:--------------|\n| Wskaźnik formy Hortona | Cf | 0.290 | wydłużona |\n| Wsp. zwartości Graveliusa | Cz | 1.345 | umiarkowana |\n| Wsp. kolistości Millera | Ck | 0.552 | - |\n| Wsp. wydłużenia Schumma | Ce | 0.608 | - |\n\n## 2. Czas Koncentracji\n\nCzas koncentracji ($t_c$) to czas potrzebny, aby woda z najdalszego punktu zlewni\ndotarła do przekroju zamykającego. Jest kluczowym parametrem określającym\nodpowiedź hydrologiczną zlewni.\n\n\n### 2.1 Metoda obliczeniowa\n\n**Wzór Giandottiego (1934)**\n\n### 2.2 Obliczenia\n\n**Wzór ogólny:**\n\n$$t_c = \\frac{4\\sqrt{A} + 1.5L}{0.8\\sqrt{H}} \\text{ [h]}$$\n\ngdzie:\n- $A$ - powierzchnia zlewni [km²]\n- $L$ - długość cieku głównego [km]\n- $H$ - średnia wysokość zlewni minus wysokość przekroju zamykającego [m]\n\n**Podstawienie wartości:**\n\n$$t_c = \\frac{4\\sqrt{45.30} + 1.5 \\cdot 14.20}{0.8\\sqrt{160.0}} = 4.765 \\text{ h} = 285.9 \\text{ min}$$\n\n---\n\n**Przyjęty czas koncentracji:** $t_c$ = **285.9 min** = 4.77 h\n\n## 3. Hietogram Opadu\n\nHietogram przedstawia rozkład czasowy opadu. Poniżej zamieszczono parametry\nopadu oraz jego rozkład w kolejnych krokach czasowych.\n\n\n### 3.1 Parametry opadu\n\n| Parametr | Wartość | Jednostka |\n|:---------|--------:|:---------:|\n| Opad całkowity P | 40.00 | mm |\n| Czas trwania | 60.0 | min |\n| Krok czasowy | 10.0 | min |\n| Liczba kroków | 6 | - |\n| Średnia intensywność | 40.00 | mm/h |\n| Intensywność szczytowa | 66.67 | mm/h |\n| Czas szczytu | 30.0 | min |\n\n**Typ rozkładu:** Rozkład trójkątny\n\n### 3.2 Rozkład czasowy\n\n| Czas [min] | P [mm] | P kum. [mm] | Intensywność [mm/h] |\n|--------:|------:|------:|------:|\n| 10.0 | 2.22 | 2.22 | 13.33 |\n| 20.0 | 6.67 | 8.89 | 40.00 |\n| 30.0 | 11.11 | 20.00 | 66.67 |\n| 40.0 | 11.11 | 31.11 | 66.67 |\n| 50.0 | 6.67 | 37.78 | 40.00 |\n| 60.0 | 2.22 | 40.00 | 13.33 |\n\n## 4. Opad Efektywny (SCS-CN)\n\nMetoda SCS-CN (Soil Conservation Service - Curve Number) służy do obliczania\nopadu efektywnego na podstawie charakterystyki zlewni wyrażonej liczbą CN.\nOpad efektywny to ta część opadu, która bezpośrednio zasila odpływ powierzchniowy.\n\n\n### 4.1 Parametry metody\n\n- Curve Number dla AMC-II: **CN = 72**\n- Warunki wilgotnościowe: **AMC-III** (warunki mokre - najwyższy potencjał odpływu)\n\n**Korekta CN dla warunków wilgotnościowych:**\n\n$$CN_{III} = \\frac{CN_{II}}{0.427 + 0.00573 \\cdot CN_{II}} = \\frac{72}{0.427 + 0.00573 \\cdot 72} = 86$$\n\n- CN skorygowany: **CN = 86**\n\n### 4.2 Retencja maksymalna\n\nRetencja maksymalna S określa zdolność retencyjną zlewni:\n\n$$S = \\frac{25400}{CN} - 254 = \\frac{25400}{86} - 254 = 41.35 \\text{ mm}$$\n\n### 4.3 Abstrakcja początkowa\n\nAbstrakcja początkowa obejmuje intercepcję, zwilżenie powierzchni i retencję w zagłębieniach terenu:\n\n$$I_a = \\lambda \\cdot S = 0.2 \\cdot 41.35 = 8.27 \\text{ mm}$$\n\n### 4.4 Opad efektywny\n\nDla opadu całkowitego P = 40.00 mm:\n\n$$P_e = \\frac{(P - I_a)^2}{P - I_a + S} = \\frac{(40.00 - 8.27)^2}{40.00 - 8.27 + 41.35} = \\frac{31.73^2}{73.08} = 13.78 \\text{ mm}$$\n\n### 4.5 Rozkład opadu efektywnego w czasie\n\n| Czas [min] | P [mm] | P kum. [mm] | Pe [mm] | Pe kum. [mm] |\n|--------:|------:|------:|------:|------:|\n| 10.0 | 2.22 | 2.22 | 0.00 | 0.00 |\n| 20.0 | 6.67 | 8.89 | 0.01 | 0.01 |\n| 30.0 | 11.11 | 20.00 | 2.58 | 2.59 |\n| 40.0 | 11.11 | 31.11 | 5.54 | 8.13 |\n| 50.0 | 6.67 | 37.78 | 4.16 | 12.29 |\n| 60.0 | 2.22 | 40.00 | 1.49 | 13.78 |\n\n**Podsumowanie:**\n\n| Parametr | Wartość |\n|:---------|--------:|\n| Opad całkowity P | 40.00 mm |\n| Retencja maksymalna S | 41.35 mm |\n| Abstrakcja początkowa Ia | 8.27 mm |\n| **Opad efektywny Pe** | **13.78 mm** |\n\n## 5. Hydrogram Jednostkowy\n\nHydrogram jednostkowy przedstawia odpowiedź zlewni na jednostkowy opad efektywny\n(1 mm) o określonym czasie trwania. Służy do transformacji opadu efektywnego\nw hydrogram odpływu metodą splotu (konwolucji).\n\n\n### 5.1 Model\n\n**Hydrogram jednostkowy SCS (NRCS)**\n\n### 5.2 Parametry modelu\n\n- Powierzchnia zlewni: A = 45.30 km²\n- Czas koncentracji: tc = 285.9 min\n- Czas trwania opadu: D = 10.0 min\n\n### 5.3 Wzory obliczeniowe\n\n**Czas opóźnienia (lag time):**\n\n$$t_{lag} = 0.6 \\cdot t_c = 0.6 \\cdot 285.9 = 171.6 \\text{ min}$$\n\n**Czas do szczytu:**\n\n$$t_p = \\frac{D}{2} + t_{lag} = \\frac{10.0}{2} + 171.6 = 176.6 \\text{ min}$$\n\n**Przepływ szczytowy jednostkowy:**\n\n$$q_p = \\frac{0.208 \\cdot A}{t_p} = \\frac{0.208 \\cdot 45.30}{2.943} = 3.202 \\text{ m³/s/mm}$$\n\n**Czas bazowy:**\n\n$$t_b = 5 \\cdot t_p = 5 \\cdot 176.6 = 882.8 \\text{ min}$$\n\n### 5.4 Rzędne hydrogramu jednostkowego\n\n| Czas [min] | q [m³/s/mm] |\n|--------:|--------:|\n| 0.0 | 0.0000 |\n| 10.0 | 0.0544 |\n| 20.0 | 0.1258 |\n| 30.0 | 0.2528 |\n| 40.0 | 0.3968 |\n| 50.0 | 0.5600 |\n| 60.0 | 0.7615 |\n| 70.0 | 0.9791 |\n| 80.0 | 1.2648 |\n| 90.0 | 1.5644 |\n| 100.0 | 1.9090 |\n| 110.0 | 2.2314 |\n| 120.0 | 2.5216 |\n| 130.0 | 2.7537 |\n| 140.0 | 2.9532 |\n| 150.0 | 3.0733 |\n| 160.0 | 3.1721 |\n| 170.0 | 3.1902 |\n| 180.0 | 3.1959 |\n| 190.0 | 3.1777 |\n| 200.0 | 3.1071 |\n| 210.0 | 2.9983 |\n| 220.0 | 2.8747 |\n| 230.0 | 2.7468 |\n| 240.0 | 2.6017 |\n| ... | ... |\n| 660.0 | 0.0540 |\n| 670.0 | 0.0485 |\n| 680.0 | 0.0447 |\n| 690.0 | 0.0411 |\n| 700.0 | 0.0375 |\n| 710.0 | 0.0344 |\n| 720.0 | 0.0322 |\n| 730.0 | 0.0300 |\n| 740.0 | 0.0279 |\n| 750.0 | 0.0257 |\n| 760.0 | 0.0235 |\n| 770.0 | 0.0213 |\n| 780.0 | 0.0192 |\n| 790.0 | 0.0170 |\n| 800.0 | 0.0150 |\n| 810.0 | 0.0132 |\n| 820.0 | 0.0114 |\n| 830.0 | 0.0096 |\n| 840.0 | 0.0078 |\n| 850.0 | 0.0059 |\n| 860.0 | 0.0041 |\n| 870.0 | 0.0023 |\n| 880.0 | 0.0005 |\n| 890.0 | 0.0000 |\n\n*Tabela skrócona (90 wierszy)*\n\n**Charakterystyki hydrogramu jednostkowego:**\n\n| Parametr | Wartość |\n|:---------|--------:|\n| Czas do szczytu tp | 176.6 min |\n| Przepływ szczytowy qp | 3.2021 m³/s/mm |\n| Powierzchnia zlewni A | 45.30 km² |\n\n## 6. Splot Dyskretny (Konwolucja)\n\nHydrogram odpływu bezpośredniego obliczany jest jako splot dyskretny (konwolucja)\nopadu efektywnego z hydrogramem jednostkowym.\n\n\n### 6.1 Wzór\n\n**Splot dyskretny (konwolucja):**\n\n$$Q(n) = \\sum_{m=1}^{\\min(n,M)} P_e(m) \\cdot UH(n - m + 1)$$\n\ngdzie:\n- $Q(n)$ - przepływ w kroku czasowym n [m³/s]\n- $P_e(m)$ - opad efektywny w kroku m [mm]\n- $UH(k)$ - rzędna hydrogramu jednostkowego [m³/s/mm]\n- $M$ - liczba kroków opadu\n\n### 6.2 Opis procedury\n\nProcedura splotu dyskretnego:\n\n1. Opad efektywny Pe(t) dzielony jest na przyrosty w kolejnych krokach czasowych\n2. Każdy przyrost opadu generuje odpływ proporcjonalny do hydrogramu jednostkowego\n3. Odpływy cząstkowe są sumowane (superpozycja) dając wynikowy hydrogram\n\n**Parametry procedury:**\n\n| Parametr | Wartość |\n|:---------|--------:|\n| Liczba kroków opadu efektywnego (M) | 6 |\n| Liczba rzędnych hydrogramu jednostkowego (N) | 90 |\n| Liczba kroków wynikowego hydrogramu | 95 |\n| Krok czasowy Δt | 10.0 min |\n| Całkowity czas trwania hydrogramu | 950.0 min |\n\n**Uwaga:** Długość wynikowego hydrogramu = M + N - 1 kroków czasowych.\n\n## 7. Wyniki - Hydrogram Odpływu\n\nPoniżej przedstawiono charakterystyki obliczonego hydrogramu odpływu bezpośredniego.\n\n### 7.1 Charakterystyki\n\n| Charakterystyka | Wartość | Jednostka |\n|:----------------|--------:|:---------:|\n| Przepływ szczytowy Qmax | 43.92 | m³/s |\n| Czas do szczytu tp | 210.0 | min |\n| Objętość odpływu V | 624,212 | m³ |\n\n### 7.2 Szereg czasowy\n\n| Czas [min] | Q [m³/s] |\n|--------:|--------:|\n| 0.0 | 0.000 |\n| 10.0 | 0.000 |\n| 20.0 | 0.000 |\n| 30.0 | 0.142 |\n| 40.0 | 0.629 |\n| 50.0 | 1.580 |\n| 60.0 | 3.034 |\n| 70.0 | 4.889 |\n| 80.0 | 7.103 |\n| 90.0 | 9.677 |\n| 100.0 | 12.703 |\n| 110.0 | 16.267 |\n| 120.0 | 20.331 |\n| 130.0 | 24.746 |\n| 140.0 | 29.162 |\n| 150.0 | 33.225 |\n| 160.0 | 36.713 |\n| 170.0 | 39.526 |\n| 180.0 | 41.621 |\n| 190.0 | 43.012 |\n| 200.0 | 43.717 |\n| 210.0 | 43.923 |\n| 220.0 | 43.689 |\n| 230.0 | 42.949 |\n| 240.0 | 41.705 |\n| ... | ... |\n| 710.0 | 0.636 |\n| 720.0 | 0.583 |\n| 730.0 | 0.534 |\n| 740.0 | 0.491 |\n| 750.0 | 0.455 |\n| 760.0 | 0.424 |\n| 770.0 | 0.394 |\n| 780.0 | 0.364 |\n| 790.0 | 0.334 |\n| 800.0 | 0.304 |\n| 810.0 | 0.274 |\n| 820.0 | 0.244 |\n| 830.0 | 0.216 |\n| 840.0 | 0.190 |\n| 850.0 | 0.165 |\n| 860.0 | 0.140 |\n| 870.0 | 0.115 |\n| 880.0 | 0.090 |\n| 890.0 | 0.065 |\n| 900.0 | 0.040 |\n| 910.0 | 0.019 |\n| 920.0 | 0.006 |\n| 930.0 | 0.001 |\n| 940.0 | 0.000 |\n\n*Tabela skrócona (95 wierszy)*\n\n## 8. Bilans Wodny\n\nBilans wodny przedstawia podział opadu całkowitego na poszczególne składniki:\nabstrakcję początkową, infiltrację oraz opad efektywny (odpływ).\n\n\n### 8.1 Podsumowanie bilansu\n\n| Składnik bilansu | Wartość [mm] | Udział [%] |\n|:-----------------|-------------:|-----------:|\n| Opad całkowity P | 40.00 | 100.0 |\n| Abstrakcja początkowa Ia | 8.27 | 20.7 |\n| Infiltracja F | 17.95 | 44.9 |\n| **Opad efektywny Pe** | **13.78** | **34.4** |\n\n### 8.2 Współczynnik odpływu\n\n$$C = \\frac{P_e}{P} = \\frac{13.78}{40.00} = 0.344$$\n\n**Weryfikacja objętościowa:**\n\n- Objętość opadu efektywnego: $V_{Pe}$ = Pe × A = 13.78 mm × 45.30 km² = 624,096 m³\n- Objętość z hydrogramu: $V_Q$ = 624,212 m³\n- Bilans: ✓ zgodność (0.02% różnicy)\n\n---\n\n**Podsumowanie bilansu wodnego:**\n\n| | Wartość |\n|:--|--------:|\n| Opad całkowity P | 40.00 mm |\n| Opad efektywny Pe | 13.78 mm |\n| Straty (Ia + F) | 26.22 mm |\n| Współczynnik odpływu C | 0.344 (34.4%) |\n| Objętość odpływu V | 624,212 m³ |"
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "outside_applicability",
+            "details": {
+              "method": "giandotti",
+              "parameter": "area_km2",
+              "field": "area_km2",
+              "value": 45.3,
+              "minimum": 170.0,
+              "maximum": 70000.0,
+              "constraint": null,
+              "condition": null,
+              "source": null
+            }
+          }
+        ]
+      },
+      "sha256": "c8c0bac16625af362c8aeb6a221e647b3e63c63ec8be3ff7a0e7624a8bbf2765"
+    },
+    {
+      "name": "block-amc-i-tc-kerby-kirpich",
+      "options": {
+        "watershed": {
+          "name": "Potok Młynówka",
+          "area_km2": 45.3,
+          "perimeter_km": 32.1,
+          "length_km": 12.5,
+          "elevation_min_m": 150.0,
+          "elevation_max_m": 520.0,
+          "elevation_mean_m": 310.0,
+          "mean_slope_m_per_m": 0.025,
+          "channel_length_km": 14.2,
+          "channel_slope_m_per_m": 0.021,
+          "cn": 72,
+          "runoff_coeff": 0.6,
+          "retardance": 0.4,
+          "overland_length_km": 0.25,
+          "overland_slope_m_per_m": 0.008,
+          "flow_path_length_km": 12.5,
+          "flow_path_slope_m_per_m": 0.025
+        },
+        "tc_method": "kerby_kirpich",
+        "hyetograph_type": "block",
+        "total_mm": 40.0,
+        "duration_min": 60.0,
+        "timestep_min": 10.0,
+        "amc": "I"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-report-generate/1",
+          "output_path": null,
+          "size_bytes": 10691,
+          "sections": [
+            "1. Parametry Zlewni",
+            "2. Czas Koncentracji",
+            "3. Hietogram Opadu",
+            "4. Opad Efektywny (SCS-CN)",
+            "5. Hydrogram Jednostkowy",
+            "6. Splot Dyskretny (Konwolucja)",
+            "7. Wyniki - Hydrogram Odpływu",
+            "8. Bilans Wodny"
+          ],
+          "watershed_name": "Potok Młynówka",
+          "peak_discharge_m3s": 0.0,
+          "time_to_peak_min": 0.0,
+          "total_volume_m3": 0.0,
+          "total_precipitation_mm": 40.0,
+          "total_effective_mm": 0.0,
+          "runoff_coefficient": 0.0,
+          "cn_used": 53,
+          "markdown": "# Raport Hydrologiczny: Potok Młynówka\n\n**Data wygenerowania:** 2026-12-07\n**Wygenerowano przez:** Hydrolog v0.13.0\n\n---\n\n\n## 1. Parametry Zlewni\n\nPoniżej przedstawiono parametry fizjograficzne analizowanej zlewni.\n\n\n### 1.1 Dane wejściowe\n\n| Parametr | Wartość | Jednostka |\n|:---------|--------:|:---------:|\n| Powierzchnia zlewni | 45.30 | km² |\n| Obwód zlewni | 32.10 | km |\n| Długość zlewni | 12.50 | km |\n| Szerokość zlewni | 3.62 | km |\n| Wysokość minimalna | 150.0 | m n.p.m. |\n| Wysokość maksymalna | 520.0 | m n.p.m. |\n| Wysokość średnia | 310.0 | m n.p.m. |\n| Deniwelacja | 370.0 | m |\n| Średni spadek zlewni | 2.50 | % |\n| Długość cieku głównego | 14.20 | km |\n| Spadek cieku głównego | 0.0210 | m/m |\n| Długość najdłuższej drogi spływu | 12.50 | km |\n| Spadek najdłuższej drogi spływu | 0.0250 | m/m |\n| Curve Number (CN) | 72 | - |\n\n### 1.2 Wskaźniki kształtu\n\nWskaźniki kształtu charakteryzują geometrię zlewni i wpływają na jej odpowiedź hydrologiczną:\n\n| Wskaźnik | Symbol | Wartość | Interpretacja |\n|:---------|:------:|--------:|:--------------|\n| Wskaźnik formy Hortona | Cf | 0.290 | wydłużona |\n| Wsp. zwartości Graveliusa | Cz | 1.345 | umiarkowana |\n| Wsp. kolistości Millera | Ck | 0.552 | - |\n| Wsp. wydłużenia Schumma | Ce | 0.608 | - |\n\n## 2. Czas Koncentracji\n\nCzas koncentracji ($t_c$) to czas potrzebny, aby woda z najdalszego punktu zlewni\ndotarła do przekroju zamykającego. Jest kluczowym parametrem określającym\nodpowiedź hydrologiczną zlewni.\n\n\n### 2.1 Metoda obliczeniowa\n\n**Metoda złożona Kerby-Kirpich**\n\n### 2.2 Obliczenia\n\n**Metoda złożona Kerby-Kirpich:**\n\n$$t_c = t_{ov} + t_{ch}$$\n\n**Składnik spływu powierzchniowego (Kerby):**\n\n$$t_{ov} = 36.37 \\cdot (L_{ov} \\cdot N)^{0.467} \\cdot S_{ov}^{-0.2335} \\text{ [min]}$$\n\n$$t_{ov} = 36.37 \\cdot (0.250 \\cdot 0.40)^{0.467} \\cdot 0.0080^{-0.2335} = 38.3 \\text{ min}$$\n\n**Składnik przepływu korytowego (Kirpich):**\n\nKoryto to najdłuższa droga spływu bez odcinka spływu powierzchniowego, $L_{ch} = L - L_{ov} = 12.50 - 0.250 = 12.25$ km, ze spadkiem całej drogi od punktu najdalszego hydraulicznie do przekroju zamykającego, $S$ = 0.0250 m/m.\n\n$$t_{ch} = 0.0663 \\cdot L_{ch}^{0.77} \\cdot S^{-0.385} \\text{ [h]}$$\n\n$$t_{ch} = 0.0663 \\cdot 12.25^{0.77} \\cdot 0.0250^{-0.385} = 1.888 \\text{ h} = 113.3 \\text{ min}$$\n\n**Wynik:**\n\n$$t_c = 38.3 + 113.3 = 151.6 \\text{ min}$$\n\n---\n\n**Przyjęty czas koncentracji:** $t_c$ = **151.6 min** = 2.53 h\n\n## 3. Hietogram Opadu\n\nHietogram przedstawia rozkład czasowy opadu. Poniżej zamieszczono parametry\nopadu oraz jego rozkład w kolejnych krokach czasowych.\n\n\n### 3.1 Parametry opadu\n\n| Parametr | Wartość | Jednostka |\n|:---------|--------:|:---------:|\n| Opad całkowity P | 40.00 | mm |\n| Czas trwania | 60.0 | min |\n| Krok czasowy | 10.0 | min |\n| Liczba kroków | 6 | - |\n| Średnia intensywność | 40.00 | mm/h |\n| Intensywność szczytowa | 40.00 | mm/h |\n| Czas szczytu | 10.0 | min |\n\n**Typ rozkładu:** Rozkład blokowy (równomierny)\n\n### 3.2 Rozkład czasowy\n\n| Czas [min] | P [mm] | P kum. [mm] | Intensywność [mm/h] |\n|--------:|------:|------:|------:|\n| 10.0 | 6.67 | 6.67 | 40.00 |\n| 20.0 | 6.67 | 13.33 | 40.00 |\n| 30.0 | 6.67 | 20.00 | 40.00 |\n| 40.0 | 6.67 | 26.67 | 40.00 |\n| 50.0 | 6.67 | 33.33 | 40.00 |\n| 60.0 | 6.67 | 40.00 | 40.00 |\n\n## 4. Opad Efektywny (SCS-CN)\n\nMetoda SCS-CN (Soil Conservation Service - Curve Number) służy do obliczania\nopadu efektywnego na podstawie charakterystyki zlewni wyrażonej liczbą CN.\nOpad efektywny to ta część opadu, która bezpośrednio zasila odpływ powierzchniowy.\n\n\n### 4.1 Parametry metody\n\n- Curve Number dla AMC-II: **CN = 72**\n- Warunki wilgotnościowe: **AMC-I** (warunki suche - najniższy potencjał odpływu)\n\n**Korekta CN dla warunków wilgotnościowych:**\n\n$$CN_I = \\frac{CN_{II}}{2.281 - 0.01281 \\cdot CN_{II}} = \\frac{72}{2.281 - 0.01281 \\cdot 72} = 53$$\n\n- CN skorygowany: **CN = 53**\n\n### 4.2 Retencja maksymalna\n\nRetencja maksymalna S określa zdolność retencyjną zlewni:\n\n$$S = \\frac{25400}{CN} - 254 = \\frac{25400}{53} - 254 = 225.25 \\text{ mm}$$\n\n### 4.3 Abstrakcja początkowa\n\nAbstrakcja początkowa obejmuje intercepcję, zwilżenie powierzchni i retencję w zagłębieniach terenu:\n\n$$I_a = \\lambda \\cdot S = 0.2 \\cdot 225.25 = 45.05 \\text{ mm}$$\n\n### 4.4 Opad efektywny\n\nDla opadu całkowitego P = 40.00 mm:\n\n$$P \\leq I_a \\Rightarrow P_e = 0 \\text{ mm}$$\n\n(Opad całkowity P = 40.00 mm nie przekracza abstrakcji początkowej Ia = 45.05 mm)\n\n### 4.5 Rozkład opadu efektywnego w czasie\n\n| Czas [min] | P [mm] | P kum. [mm] | Pe [mm] | Pe kum. [mm] |\n|--------:|------:|------:|------:|------:|\n| 10.0 | 6.67 | 6.67 | 0.00 | 0.00 |\n| 20.0 | 6.67 | 13.33 | 0.00 | 0.00 |\n| 30.0 | 6.67 | 20.00 | 0.00 | 0.00 |\n| 40.0 | 6.67 | 26.67 | 0.00 | 0.00 |\n| 50.0 | 6.67 | 33.33 | 0.00 | 0.00 |\n| 60.0 | 6.67 | 40.00 | 0.00 | 0.00 |\n\n**Podsumowanie:**\n\n| Parametr | Wartość |\n|:---------|--------:|\n| Opad całkowity P | 40.00 mm |\n| Retencja maksymalna S | 225.25 mm |\n| Abstrakcja początkowa Ia | 45.05 mm |\n| **Opad efektywny Pe** | **0.00 mm** |\n\n## 5. Hydrogram Jednostkowy\n\nHydrogram jednostkowy przedstawia odpowiedź zlewni na jednostkowy opad efektywny\n(1 mm) o określonym czasie trwania. Służy do transformacji opadu efektywnego\nw hydrogram odpływu metodą splotu (konwolucji).\n\n\n### 5.1 Model\n\n**Hydrogram jednostkowy SCS (NRCS)**\n\n### 5.2 Parametry modelu\n\n- Powierzchnia zlewni: A = 45.30 km²\n- Czas koncentracji: tc = 151.6 min\n- Czas trwania opadu: D = 10.0 min\n\n### 5.3 Wzory obliczeniowe\n\n**Czas opóźnienia (lag time):**\n\n$$t_{lag} = 0.6 \\cdot t_c = 0.6 \\cdot 151.6 = 90.9 \\text{ min}$$\n\n**Czas do szczytu:**\n\n$$t_p = \\frac{D}{2} + t_{lag} = \\frac{10.0}{2} + 90.9 = 95.9 \\text{ min}$$\n\n**Przepływ szczytowy jednostkowy:**\n\n$$q_p = \\frac{0.208 \\cdot A}{t_p} = \\frac{0.208 \\cdot 45.30}{1.599} = 5.893 \\text{ m³/s/mm}$$\n\n**Czas bazowy:**\n\n$$t_b = 5 \\cdot t_p = 5 \\cdot 95.9 = 479.7 \\text{ min}$$\n\n### 5.4 Rzędne hydrogramu jednostkowego\n\n| Czas [min] | q [m³/s/mm] |\n|--------:|--------:|\n| 0.0 | 0.0000 |\n| 10.0 | 0.1942 |\n| 20.0 | 0.6341 |\n| 30.0 | 1.2093 |\n| 40.0 | 1.9862 |\n| 50.0 | 3.0062 |\n| 60.0 | 4.1283 |\n| 70.0 | 5.0237 |\n| 80.0 | 5.5997 |\n| 90.0 | 5.8560 |\n| 100.0 | 5.8676 |\n| 110.0 | 5.6691 |\n| 120.0 | 5.2707 |\n| 130.0 | 4.8084 |\n| 140.0 | 4.2473 |\n| 150.0 | 3.5584 |\n| 160.0 | 2.9011 |\n| 170.0 | 2.4140 |\n| 180.0 | 2.0290 |\n| 190.0 | 1.7078 |\n| 200.0 | 1.4680 |\n| 210.0 | 1.2438 |\n| 220.0 | 1.0553 |\n| 230.0 | 0.8710 |\n| 240.0 | 0.7466 |\n| 250.0 | 0.6254 |\n| 260.0 | 0.5333 |\n| 270.0 | 0.4445 |\n| 280.0 | 0.3770 |\n| 290.0 | 0.3141 |\n| 300.0 | 0.2680 |\n| 310.0 | 0.2256 |\n| 320.0 | 0.1918 |\n| 330.0 | 0.1616 |\n| 340.0 | 0.1370 |\n| 350.0 | 0.1153 |\n| 360.0 | 0.0968 |\n| 370.0 | 0.0817 |\n| 380.0 | 0.0694 |\n| 390.0 | 0.0602 |\n| 400.0 | 0.0529 |\n| 410.0 | 0.0455 |\n| 420.0 | 0.0381 |\n| 430.0 | 0.0307 |\n| 440.0 | 0.0244 |\n| 450.0 | 0.0182 |\n| 460.0 | 0.0121 |\n| 470.0 | 0.0060 |\n| 480.0 | 0.0000 |\n\n**Charakterystyki hydrogramu jednostkowego:**\n\n| Parametr | Wartość |\n|:---------|--------:|\n| Czas do szczytu tp | 95.9 min |\n| Przepływ szczytowy qp | 5.8925 m³/s/mm |\n| Powierzchnia zlewni A | 45.30 km² |\n\n## 6. Splot Dyskretny (Konwolucja)\n\nHydrogram odpływu bezpośredniego obliczany jest jako splot dyskretny (konwolucja)\nopadu efektywnego z hydrogramem jednostkowym.\n\n\n### 6.1 Wzór\n\n**Splot dyskretny (konwolucja):**\n\n$$Q(n) = \\sum_{m=1}^{\\min(n,M)} P_e(m) \\cdot UH(n - m + 1)$$\n\ngdzie:\n- $Q(n)$ - przepływ w kroku czasowym n [m³/s]\n- $P_e(m)$ - opad efektywny w kroku m [mm]\n- $UH(k)$ - rzędna hydrogramu jednostkowego [m³/s/mm]\n- $M$ - liczba kroków opadu\n\n### 6.2 Opis procedury\n\nProcedura splotu dyskretnego:\n\n1. Opad efektywny Pe(t) dzielony jest na przyrosty w kolejnych krokach czasowych\n2. Każdy przyrost opadu generuje odpływ proporcjonalny do hydrogramu jednostkowego\n3. Odpływy cząstkowe są sumowane (superpozycja) dając wynikowy hydrogram\n\n**Parametry procedury:**\n\n| Parametr | Wartość |\n|:---------|--------:|\n| Liczba kroków opadu efektywnego (M) | 6 |\n| Liczba rzędnych hydrogramu jednostkowego (N) | 49 |\n| Liczba kroków wynikowego hydrogramu | 54 |\n| Krok czasowy Δt | 10.0 min |\n| Całkowity czas trwania hydrogramu | 540.0 min |\n\n**Uwaga:** Długość wynikowego hydrogramu = M + N - 1 kroków czasowych.\n\n## 7. Wyniki - Hydrogram Odpływu\n\nPoniżej przedstawiono charakterystyki obliczonego hydrogramu odpływu bezpośredniego.\n\n### 7.1 Charakterystyki\n\n| Charakterystyka | Wartość | Jednostka |\n|:----------------|--------:|:---------:|\n| Przepływ szczytowy Qmax | 0.00 | m³/s |\n| Czas do szczytu tp | 0.0 | min |\n| Objętość odpływu V | 0 | m³ |\n\n### 7.2 Szereg czasowy\n\n| Czas [min] | Q [m³/s] |\n|--------:|--------:|\n| 0.0 | 0.000 |\n| 10.0 | 0.000 |\n| 20.0 | 0.000 |\n| 30.0 | 0.000 |\n| 40.0 | 0.000 |\n| 50.0 | 0.000 |\n| 60.0 | 0.000 |\n| 70.0 | 0.000 |\n| 80.0 | 0.000 |\n| 90.0 | 0.000 |\n| 100.0 | 0.000 |\n| 110.0 | 0.000 |\n| 120.0 | 0.000 |\n| 130.0 | 0.000 |\n| 140.0 | 0.000 |\n| 150.0 | 0.000 |\n| 160.0 | 0.000 |\n| 170.0 | 0.000 |\n| 180.0 | 0.000 |\n| 190.0 | 0.000 |\n| 200.0 | 0.000 |\n| 210.0 | 0.000 |\n| 220.0 | 0.000 |\n| 230.0 | 0.000 |\n| 240.0 | 0.000 |\n| ... | ... |\n| 300.0 | 0.000 |\n| 310.0 | 0.000 |\n| 320.0 | 0.000 |\n| 330.0 | 0.000 |\n| 340.0 | 0.000 |\n| 350.0 | 0.000 |\n| 360.0 | 0.000 |\n| 370.0 | 0.000 |\n| 380.0 | 0.000 |\n| 390.0 | 0.000 |\n| 400.0 | 0.000 |\n| 410.0 | 0.000 |\n| 420.0 | 0.000 |\n| 430.0 | 0.000 |\n| 440.0 | 0.000 |\n| 450.0 | 0.000 |\n| 460.0 | 0.000 |\n| 470.0 | 0.000 |\n| 480.0 | 0.000 |\n| 490.0 | 0.000 |\n| 500.0 | 0.000 |\n| 510.0 | 0.000 |\n| 520.0 | 0.000 |\n| 530.0 | 0.000 |\n\n*Tabela skrócona (54 wierszy)*\n\n## 8. Bilans Wodny\n\nBilans wodny przedstawia podział opadu całkowitego na poszczególne składniki:\nabstrakcję początkową, infiltrację oraz opad efektywny (odpływ).\n\n\n### 8.1 Podsumowanie bilansu\n\n| Składnik bilansu | Wartość [mm] | Udział [%] |\n|:-----------------|-------------:|-----------:|\n| Opad całkowity P | 40.00 | 100.0 |\n| Abstrakcja początkowa Ia | 45.05 | 112.6 |\n| Infiltracja F | 0.00 | 0.0 |\n| **Opad efektywny Pe** | **0.00** | **0.0** |\n\n### 8.2 Współczynnik odpływu\n\n$$C = \\frac{P_e}{P} = \\frac{0.00}{40.00} = 0.000$$\n\n**Weryfikacja objętościowa:**\n\n- Objętość opadu efektywnego: $V_{Pe}$ = Pe × A = 0.00 mm × 45.30 km² = 0 m³\n- Objętość z hydrogramu: $V_Q$ = 0 m³\n\n---\n\n**Podsumowanie bilansu wodnego:**\n\n| | Wartość |\n|:--|--------:|\n| Opad całkowity P | 40.00 mm |\n| Opad efektywny Pe | 0.00 mm |\n| Straty (Ia + F) | 40.00 mm |\n| Współczynnik odpływu C | 0.000 (0.0%) |\n| Objętość odpływu V | 0 m³ |"
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "outside_applicability",
+            "details": {
+              "method": "kerby_kirpich",
+              "parameter": "flow_path_slope_m_per_m",
+              "field": "flow_path_slope_m_per_m",
+              "value": 0.025,
+              "minimum": 0.002,
+              "maximum": 0.02,
+              "constraint": null,
+              "condition": null,
+              "source": null
+            }
+          }
+        ]
+      },
+      "sha256": "f4889140c6b8eefdb88928686ad0005876aa8eeb9694a25c154b7f05a29ca8c4"
+    },
+    {
+      "name": "tc-faa",
+      "options": {
+        "watershed": {
+          "name": "Potok Młynówka",
+          "area_km2": 45.3,
+          "perimeter_km": 32.1,
+          "length_km": 12.5,
+          "elevation_min_m": 150.0,
+          "elevation_max_m": 520.0,
+          "elevation_mean_m": 310.0,
+          "mean_slope_m_per_m": 0.025,
+          "channel_length_km": 14.2,
+          "channel_slope_m_per_m": 0.021,
+          "cn": 72,
+          "runoff_coeff": 0.6,
+          "retardance": 0.4,
+          "overland_length_km": 0.25,
+          "overland_slope_m_per_m": 0.008,
+          "flow_path_length_km": 12.5,
+          "flow_path_slope_m_per_m": 0.025
+        },
+        "tc_method": "faa",
+        "hyetograph_type": "beta",
+        "total_mm": 50.0,
+        "duration_min": 60.0,
+        "timestep_min": 10.0
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-report-generate/1",
+          "output_path": null,
+          "size_bytes": 8880,
+          "sections": [
+            "1. Parametry Zlewni",
+            "2. Czas Koncentracji",
+            "3. Hietogram Opadu",
+            "4. Opad Efektywny (SCS-CN)",
+            "5. Hydrogram Jednostkowy",
+            "6. Splot Dyskretny (Konwolucja)",
+            "7. Wyniki - Hydrogram Odpływu",
+            "8. Bilans Wodny"
+          ],
+          "watershed_name": "Potok Młynówka",
+          "peak_discharge_m3s": 150.65706052458674,
+          "time_to_peak_min": 40.0,
+          "total_volume_m3": 321451.70205422223,
+          "total_precipitation_mm": 50.0,
+          "total_effective_mm": 7.089681172733185,
+          "runoff_coefficient": 0.1417936234546637,
+          "cn_used": 72,
+          "markdown": "# Raport Hydrologiczny: Potok Młynówka\n\n**Data wygenerowania:** 2026-12-07\n**Wygenerowano przez:** Hydrolog v0.13.0\n\n---\n\n\n## 1. Parametry Zlewni\n\nPoniżej przedstawiono parametry fizjograficzne analizowanej zlewni.\n\n\n### 1.1 Dane wejściowe\n\n| Parametr | Wartość | Jednostka |\n|:---------|--------:|:---------:|\n| Powierzchnia zlewni | 45.30 | km² |\n| Obwód zlewni | 32.10 | km |\n| Długość zlewni | 12.50 | km |\n| Szerokość zlewni | 3.62 | km |\n| Wysokość minimalna | 150.0 | m n.p.m. |\n| Wysokość maksymalna | 520.0 | m n.p.m. |\n| Wysokość średnia | 310.0 | m n.p.m. |\n| Deniwelacja | 370.0 | m |\n| Średni spadek zlewni | 2.50 | % |\n| Długość cieku głównego | 14.20 | km |\n| Spadek cieku głównego | 0.0210 | m/m |\n| Długość najdłuższej drogi spływu | 12.50 | km |\n| Spadek najdłuższej drogi spływu | 0.0250 | m/m |\n| Curve Number (CN) | 72 | - |\n\n### 1.2 Wskaźniki kształtu\n\nWskaźniki kształtu charakteryzują geometrię zlewni i wpływają na jej odpowiedź hydrologiczną:\n\n| Wskaźnik | Symbol | Wartość | Interpretacja |\n|:---------|:------:|--------:|:--------------|\n| Wskaźnik formy Hortona | Cf | 0.290 | wydłużona |\n| Wsp. zwartości Graveliusa | Cz | 1.345 | umiarkowana |\n| Wsp. kolistości Millera | Ck | 0.552 | - |\n| Wsp. wydłużenia Schumma | Ce | 0.608 | - |\n\n## 2. Czas Koncentracji\n\nCzas koncentracji ($t_c$) to czas potrzebny, aby woda z najdalszego punktu zlewni\ndotarła do przekroju zamykającego. Jest kluczowym parametrem określającym\nodpowiedź hydrologiczną zlewni.\n\n\n### 2.1 Metoda obliczeniowa\n\n**Metoda FAA (Federal Aviation Administration 1970, AC 150/5320-5B)**\n\n### 2.2 Obliczenia\n\n**Wzór ogólny:**\n\n$$t_c = 22.213 \\cdot (1.1 - C) \\cdot L^{0.5} \\cdot S^{-1/3} \\text{ [min]}$$\n\ngdzie:\n- $C$ - współczynnik spływu (metoda racjonalna) [-]\n- $L$ - długość spływu powierzchniowego [km]\n- $S$ - spadek powierzchni [m/m]\n\n**Podstawienie wartości:**\n\n$$t_c = 22.213 \\cdot (1.1 - 0.60) \\cdot 0.250^{0.5} \\cdot 0.0080^{-1/3} = 27.8 \\text{ min}$$\n\n---\n\n**Przyjęty czas koncentracji:** $t_c$ = **27.8 min** = 0.46 h\n\n## 3. Hietogram Opadu\n\nHietogram przedstawia rozkład czasowy opadu. Poniżej zamieszczono parametry\nopadu oraz jego rozkład w kolejnych krokach czasowych.\n\n\n### 3.1 Parametry opadu\n\n| Parametr | Wartość | Jednostka |\n|:---------|--------:|:---------:|\n| Opad całkowity P | 50.00 | mm |\n| Czas trwania | 60.0 | min |\n| Krok czasowy | 10.0 | min |\n| Liczba kroków | 6 | - |\n| Średnia intensywność | 50.00 | mm/h |\n| Intensywność szczytowa | 115.68 | mm/h |\n| Czas szczytu | 20.0 | min |\n\n**Typ rozkładu:** Rozkład Beta\n\n### 3.2 Rozkład czasowy\n\n| Czas [min] | P [mm] | P kum. [mm] | Intensywność [mm/h] |\n|--------:|------:|------:|------:|\n| 10.0 | 13.16 | 13.16 | 78.97 |\n| 20.0 | 19.28 | 32.44 | 115.68 |\n| 30.0 | 12.09 | 44.53 | 72.54 |\n| 40.0 | 4.58 | 49.11 | 27.46 |\n| 50.0 | 0.86 | 49.97 | 5.15 |\n| 60.0 | 0.03 | 50.00 | 0.20 |\n\n## 4. Opad Efektywny (SCS-CN)\n\nMetoda SCS-CN (Soil Conservation Service - Curve Number) służy do obliczania\nopadu efektywnego na podstawie charakterystyki zlewni wyrażonej liczbą CN.\nOpad efektywny to ta część opadu, która bezpośrednio zasila odpływ powierzchniowy.\n\n\n### 4.1 Parametry metody\n\n- Curve Number dla AMC-II: **CN = 72**\n- Warunki wilgotnościowe: **AMC-II** (warunki normalne/przeciętne)\n- CN używany w obliczeniach: **CN = 72**\n\n### 4.2 Retencja maksymalna\n\nRetencja maksymalna S określa zdolność retencyjną zlewni:\n\n$$S = \\frac{25400}{CN} - 254 = \\frac{25400}{72} - 254 = 98.78 \\text{ mm}$$\n\n### 4.3 Abstrakcja początkowa\n\nAbstrakcja początkowa obejmuje intercepcję, zwilżenie powierzchni i retencję w zagłębieniach terenu:\n\n$$I_a = \\lambda \\cdot S = 0.2 \\cdot 98.78 = 19.76 \\text{ mm}$$\n\n### 4.4 Opad efektywny\n\nDla opadu całkowitego P = 50.00 mm:\n\n$$P_e = \\frac{(P - I_a)^2}{P - I_a + S} = \\frac{(50.00 - 19.76)^2}{50.00 - 19.76 + 98.78} = \\frac{30.24^2}{129.02} = 7.09 \\text{ mm}$$\n\n### 4.5 Rozkład opadu efektywnego w czasie\n\n| Czas [min] | P [mm] | P kum. [mm] | Pe [mm] | Pe kum. [mm] |\n|--------:|------:|------:|------:|------:|\n| 10.0 | 13.16 | 13.16 | 0.00 | 0.00 |\n| 20.0 | 19.28 | 32.44 | 1.44 | 1.44 |\n| 30.0 | 12.09 | 44.53 | 3.52 | 4.97 |\n| 40.0 | 4.58 | 49.11 | 1.76 | 6.72 |\n| 50.0 | 0.86 | 49.97 | 0.35 | 7.08 |\n| 60.0 | 0.03 | 50.00 | 0.01 | 7.09 |\n\n**Podsumowanie:**\n\n| Parametr | Wartość |\n|:---------|--------:|\n| Opad całkowity P | 50.00 mm |\n| Retencja maksymalna S | 98.78 mm |\n| Abstrakcja początkowa Ia | 19.76 mm |\n| **Opad efektywny Pe** | **7.09 mm** |\n\n## 5. Hydrogram Jednostkowy\n\nHydrogram jednostkowy przedstawia odpowiedź zlewni na jednostkowy opad efektywny\n(1 mm) o określonym czasie trwania. Służy do transformacji opadu efektywnego\nw hydrogram odpływu metodą splotu (konwolucji).\n\n\n### 5.1 Model\n\n**Hydrogram jednostkowy SCS (NRCS)**\n\n### 5.2 Parametry modelu\n\n- Powierzchnia zlewni: A = 45.30 km²\n- Czas koncentracji: tc = 27.8 min\n- Czas trwania opadu: D = 10.0 min\n\n### 5.3 Wzory obliczeniowe\n\n**Czas opóźnienia (lag time):**\n\n$$t_{lag} = 0.6 \\cdot t_c = 0.6 \\cdot 27.8 = 16.7 \\text{ min}$$\n\n**Czas do szczytu:**\n\n$$t_p = \\frac{D}{2} + t_{lag} = \\frac{10.0}{2} + 16.7 = 21.7 \\text{ min}$$\n\n**Przepływ szczytowy jednostkowy:**\n\n$$q_p = \\frac{0.208 \\cdot A}{t_p} = \\frac{0.208 \\cdot 45.30}{0.361} = 26.102 \\text{ m³/s/mm}$$\n\n**Czas bazowy:**\n\n$$t_b = 5 \\cdot t_p = 5 \\cdot 21.7 = 108.3 \\text{ min}$$\n\n### 5.4 Rzędne hydrogramu jednostkowego\n\n| Czas [min] | q [m³/s/mm] |\n|--------:|--------:|\n| 0.0 | 0.0000 |\n| 10.0 | 9.3641 |\n| 20.0 | 29.1229 |\n| 30.0 | 21.8680 |\n| 40.0 | 8.9636 |\n| 50.0 | 3.7336 |\n| 60.0 | 1.5311 |\n| 70.0 | 0.6297 |\n| 80.0 | 0.2714 |\n| 90.0 | 0.0836 |\n| 100.0 | 0.0000 |\n| 110.0 | 0.0000 |\n\n**Charakterystyki hydrogramu jednostkowego:**\n\n| Parametr | Wartość |\n|:---------|--------:|\n| Czas do szczytu tp | 21.7 min |\n| Przepływ szczytowy qp | 26.1015 m³/s/mm |\n| Powierzchnia zlewni A | 45.30 km² |\n\n## 6. Splot Dyskretny (Konwolucja)\n\nHydrogram odpływu bezpośredniego obliczany jest jako splot dyskretny (konwolucja)\nopadu efektywnego z hydrogramem jednostkowym.\n\n\n### 6.1 Wzór\n\n**Splot dyskretny (konwolucja):**\n\n$$Q(n) = \\sum_{m=1}^{\\min(n,M)} P_e(m) \\cdot UH(n - m + 1)$$\n\ngdzie:\n- $Q(n)$ - przepływ w kroku czasowym n [m³/s]\n- $P_e(m)$ - opad efektywny w kroku m [mm]\n- $UH(k)$ - rzędna hydrogramu jednostkowego [m³/s/mm]\n- $M$ - liczba kroków opadu\n\n### 6.2 Opis procedury\n\nProcedura splotu dyskretnego:\n\n1. Opad efektywny Pe(t) dzielony jest na przyrosty w kolejnych krokach czasowych\n2. Każdy przyrost opadu generuje odpływ proporcjonalny do hydrogramu jednostkowego\n3. Odpływy cząstkowe są sumowane (superpozycja) dając wynikowy hydrogram\n\n**Parametry procedury:**\n\n| Parametr | Wartość |\n|:---------|--------:|\n| Liczba kroków opadu efektywnego (M) | 6 |\n| Liczba rzędnych hydrogramu jednostkowego (N) | 12 |\n| Liczba kroków wynikowego hydrogramu | 17 |\n| Krok czasowy Δt | 10.0 min |\n| Całkowity czas trwania hydrogramu | 170.0 min |\n\n**Uwaga:** Długość wynikowego hydrogramu = M + N - 1 kroków czasowych.\n\n## 7. Wyniki - Hydrogram Odpływu\n\nPoniżej przedstawiono charakterystyki obliczonego hydrogramu odpływu bezpośredniego.\n\n### 7.1 Charakterystyki\n\n| Charakterystyka | Wartość | Jednostka |\n|:----------------|--------:|:---------:|\n| Przepływ szczytowy Qmax | 150.66 | m³/s |\n| Czas do szczytu tp | 40.0 | min |\n| Objętość odpływu V | 321,452 | m³ |\n\n### 7.2 Szereg czasowy\n\n| Czas [min] | Q [m³/s] |\n|--------:|--------:|\n| 0.0 | 0.000 |\n| 10.0 | 0.000 |\n| 20.0 | 13.520 |\n| 30.0 | 75.051 |\n| 40.0 | 150.657 |\n| 50.0 | 144.448 |\n| 60.0 | 85.754 |\n| 70.0 | 39.200 |\n| 80.0 | 16.314 |\n| 90.0 | 6.736 |\n| 100.0 | 2.773 |\n| 110.0 | 1.014 |\n| 120.0 | 0.251 |\n| 130.0 | 0.033 |\n| 140.0 | 0.001 |\n| 150.0 | 0.000 |\n| 160.0 | 0.000 |\n\n## 8. Bilans Wodny\n\nBilans wodny przedstawia podział opadu całkowitego na poszczególne składniki:\nabstrakcję początkową, infiltrację oraz opad efektywny (odpływ).\n\n\n### 8.1 Podsumowanie bilansu\n\n| Składnik bilansu | Wartość [mm] | Udział [%] |\n|:-----------------|-------------:|-----------:|\n| Opad całkowity P | 50.00 | 100.0 |\n| Abstrakcja początkowa Ia | 19.76 | 39.5 |\n| Infiltracja F | 23.15 | 46.3 |\n| **Opad efektywny Pe** | **7.09** | **14.2** |\n\n### 8.2 Współczynnik odpływu\n\n$$C = \\frac{P_e}{P} = \\frac{7.09}{50.00} = 0.142$$\n\n**Weryfikacja objętościowa:**\n\n- Objętość opadu efektywnego: $V_{Pe}$ = Pe × A = 7.09 mm × 45.30 km² = 321,163 m³\n- Objętość z hydrogramu: $V_Q$ = 321,452 m³\n- Bilans: ✓ zgodność (0.09% różnicy)\n\n---\n\n**Podsumowanie bilansu wodnego:**\n\n| | Wartość |\n|:--|--------:|\n| Opad całkowity P | 50.00 mm |\n| Opad efektywny Pe | 7.09 mm |\n| Straty (Ia + F) | 42.91 mm |\n| Współczynnik odpływu C | 0.142 (14.2%) |\n| Objętość odpływu V | 321,452 m³ |"
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "uh_substeps",
+            "details": {
+              "timestep_min": 10.0,
+              "maximum_min": 5.414852537140483,
+              "substeps": 3,
+              "substep_min": 3.3333333333333335
+            }
+          },
+          {
+            "level": "warning",
+            "code": "outside_applicability",
+            "details": {
+              "method": "scs",
+              "parameter": "timestep_min",
+              "field": "timestep_min",
+              "value": 10.0,
+              "minimum": 0.0,
+              "maximum": 5.414852537140483,
+              "constraint": null,
+              "condition": null,
+              "source": null
+            }
+          }
+        ]
+      },
+      "sha256": "b66833c97bedccb39223bfa233222cf7daf71603ecff35864686e0eff63a1f00"
+    },
+    {
+      "name": "tc-kerby",
+      "options": {
+        "watershed": {
+          "name": "Potok Młynówka",
+          "area_km2": 45.3,
+          "perimeter_km": 32.1,
+          "length_km": 12.5,
+          "elevation_min_m": 150.0,
+          "elevation_max_m": 520.0,
+          "elevation_mean_m": 310.0,
+          "mean_slope_m_per_m": 0.025,
+          "channel_length_km": 14.2,
+          "channel_slope_m_per_m": 0.021,
+          "cn": 72,
+          "runoff_coeff": 0.6,
+          "retardance": 0.4,
+          "overland_length_km": 0.25,
+          "overland_slope_m_per_m": 0.008,
+          "flow_path_length_km": 12.5,
+          "flow_path_slope_m_per_m": 0.025
+        },
+        "tc_method": "kerby",
+        "hyetograph_type": "beta",
+        "total_mm": 50.0,
+        "duration_min": 60.0,
+        "timestep_min": 10.0
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-report-generate/1",
+          "output_path": null,
+          "size_bytes": 8941,
+          "sections": [
+            "1. Parametry Zlewni",
+            "2. Czas Koncentracji",
+            "3. Hietogram Opadu",
+            "4. Opad Efektywny (SCS-CN)",
+            "5. Hydrogram Jednostkowy",
+            "6. Splot Dyskretny (Konwolucja)",
+            "7. Wyniki - Hydrogram Odpływu",
+            "8. Bilans Wodny"
+          ],
+          "watershed_name": "Potok Młynówka",
+          "peak_discharge_m3s": 130.0515365722097,
+          "time_to_peak_min": 50.0,
+          "total_volume_m3": 321057.30316434754,
+          "total_precipitation_mm": 50.0,
+          "total_effective_mm": 7.089681172733185,
+          "runoff_coefficient": 0.1417936234546637,
+          "cn_used": 72,
+          "markdown": "# Raport Hydrologiczny: Potok Młynówka\n\n**Data wygenerowania:** 2026-12-07\n**Wygenerowano przez:** Hydrolog v0.13.0\n\n---\n\n\n## 1. Parametry Zlewni\n\nPoniżej przedstawiono parametry fizjograficzne analizowanej zlewni.\n\n\n### 1.1 Dane wejściowe\n\n| Parametr | Wartość | Jednostka |\n|:---------|--------:|:---------:|\n| Powierzchnia zlewni | 45.30 | km² |\n| Obwód zlewni | 32.10 | km |\n| Długość zlewni | 12.50 | km |\n| Szerokość zlewni | 3.62 | km |\n| Wysokość minimalna | 150.0 | m n.p.m. |\n| Wysokość maksymalna | 520.0 | m n.p.m. |\n| Wysokość średnia | 310.0 | m n.p.m. |\n| Deniwelacja | 370.0 | m |\n| Średni spadek zlewni | 2.50 | % |\n| Długość cieku głównego | 14.20 | km |\n| Spadek cieku głównego | 0.0210 | m/m |\n| Długość najdłuższej drogi spływu | 12.50 | km |\n| Spadek najdłuższej drogi spływu | 0.0250 | m/m |\n| Curve Number (CN) | 72 | - |\n\n### 1.2 Wskaźniki kształtu\n\nWskaźniki kształtu charakteryzują geometrię zlewni i wpływają na jej odpowiedź hydrologiczną:\n\n| Wskaźnik | Symbol | Wartość | Interpretacja |\n|:---------|:------:|--------:|:--------------|\n| Wskaźnik formy Hortona | Cf | 0.290 | wydłużona |\n| Wsp. zwartości Graveliusa | Cz | 1.345 | umiarkowana |\n| Wsp. kolistości Millera | Ck | 0.552 | - |\n| Wsp. wydłużenia Schumma | Ce | 0.608 | - |\n\n## 2. Czas Koncentracji\n\nCzas koncentracji ($t_c$) to czas potrzebny, aby woda z najdalszego punktu zlewni\ndotarła do przekroju zamykającego. Jest kluczowym parametrem określającym\nodpowiedź hydrologiczną zlewni.\n\n\n### 2.1 Metoda obliczeniowa\n\n**Wzór Kerby'ego (1959)**\n\n### 2.2 Obliczenia\n\n**Wzór ogólny:**\n\n$$t_c = 36.37 \\cdot (L \\cdot N)^{0.467} \\cdot S^{-0.2335} \\text{ [min]}$$\n\ngdzie:\n- $L$ - długość spływu powierzchniowego [km]\n- $N$ - współczynnik opóźnienia Kerby'ego [-]\n- $S$ - spadek powierzchni [m/m]\n\n**Podstawienie wartości:**\n\n$$t_c = 36.37 \\cdot (0.250 \\cdot 0.40)^{0.467} \\cdot 0.0080^{-0.2335} = 38.3 \\text{ min}$$\n\n---\n\n**Przyjęty czas koncentracji:** $t_c$ = **38.3 min** = 0.64 h\n\n## 3. Hietogram Opadu\n\nHietogram przedstawia rozkład czasowy opadu. Poniżej zamieszczono parametry\nopadu oraz jego rozkład w kolejnych krokach czasowych.\n\n\n### 3.1 Parametry opadu\n\n| Parametr | Wartość | Jednostka |\n|:---------|--------:|:---------:|\n| Opad całkowity P | 50.00 | mm |\n| Czas trwania | 60.0 | min |\n| Krok czasowy | 10.0 | min |\n| Liczba kroków | 6 | - |\n| Średnia intensywność | 50.00 | mm/h |\n| Intensywność szczytowa | 115.68 | mm/h |\n| Czas szczytu | 20.0 | min |\n\n**Typ rozkładu:** Rozkład Beta\n\n### 3.2 Rozkład czasowy\n\n| Czas [min] | P [mm] | P kum. [mm] | Intensywność [mm/h] |\n|--------:|------:|------:|------:|\n| 10.0 | 13.16 | 13.16 | 78.97 |\n| 20.0 | 19.28 | 32.44 | 115.68 |\n| 30.0 | 12.09 | 44.53 | 72.54 |\n| 40.0 | 4.58 | 49.11 | 27.46 |\n| 50.0 | 0.86 | 49.97 | 5.15 |\n| 60.0 | 0.03 | 50.00 | 0.20 |\n\n## 4. Opad Efektywny (SCS-CN)\n\nMetoda SCS-CN (Soil Conservation Service - Curve Number) służy do obliczania\nopadu efektywnego na podstawie charakterystyki zlewni wyrażonej liczbą CN.\nOpad efektywny to ta część opadu, która bezpośrednio zasila odpływ powierzchniowy.\n\n\n### 4.1 Parametry metody\n\n- Curve Number dla AMC-II: **CN = 72**\n- Warunki wilgotnościowe: **AMC-II** (warunki normalne/przeciętne)\n- CN używany w obliczeniach: **CN = 72**\n\n### 4.2 Retencja maksymalna\n\nRetencja maksymalna S określa zdolność retencyjną zlewni:\n\n$$S = \\frac{25400}{CN} - 254 = \\frac{25400}{72} - 254 = 98.78 \\text{ mm}$$\n\n### 4.3 Abstrakcja początkowa\n\nAbstrakcja początkowa obejmuje intercepcję, zwilżenie powierzchni i retencję w zagłębieniach terenu:\n\n$$I_a = \\lambda \\cdot S = 0.2 \\cdot 98.78 = 19.76 \\text{ mm}$$\n\n### 4.4 Opad efektywny\n\nDla opadu całkowitego P = 50.00 mm:\n\n$$P_e = \\frac{(P - I_a)^2}{P - I_a + S} = \\frac{(50.00 - 19.76)^2}{50.00 - 19.76 + 98.78} = \\frac{30.24^2}{129.02} = 7.09 \\text{ mm}$$\n\n### 4.5 Rozkład opadu efektywnego w czasie\n\n| Czas [min] | P [mm] | P kum. [mm] | Pe [mm] | Pe kum. [mm] |\n|--------:|------:|------:|------:|------:|\n| 10.0 | 13.16 | 13.16 | 0.00 | 0.00 |\n| 20.0 | 19.28 | 32.44 | 1.44 | 1.44 |\n| 30.0 | 12.09 | 44.53 | 3.52 | 4.97 |\n| 40.0 | 4.58 | 49.11 | 1.76 | 6.72 |\n| 50.0 | 0.86 | 49.97 | 0.35 | 7.08 |\n| 60.0 | 0.03 | 50.00 | 0.01 | 7.09 |\n\n**Podsumowanie:**\n\n| Parametr | Wartość |\n|:---------|--------:|\n| Opad całkowity P | 50.00 mm |\n| Retencja maksymalna S | 98.78 mm |\n| Abstrakcja początkowa Ia | 19.76 mm |\n| **Opad efektywny Pe** | **7.09 mm** |\n\n## 5. Hydrogram Jednostkowy\n\nHydrogram jednostkowy przedstawia odpowiedź zlewni na jednostkowy opad efektywny\n(1 mm) o określonym czasie trwania. Służy do transformacji opadu efektywnego\nw hydrogram odpływu metodą splotu (konwolucji).\n\n\n### 5.1 Model\n\n**Hydrogram jednostkowy SCS (NRCS)**\n\n### 5.2 Parametry modelu\n\n- Powierzchnia zlewni: A = 45.30 km²\n- Czas koncentracji: tc = 38.3 min\n- Czas trwania opadu: D = 10.0 min\n\n### 5.3 Wzory obliczeniowe\n\n**Czas opóźnienia (lag time):**\n\n$$t_{lag} = 0.6 \\cdot t_c = 0.6 \\cdot 38.3 = 23.0 \\text{ min}$$\n\n**Czas do szczytu:**\n\n$$t_p = \\frac{D}{2} + t_{lag} = \\frac{10.0}{2} + 23.0 = 28.0 \\text{ min}$$\n\n**Przepływ szczytowy jednostkowy:**\n\n$$q_p = \\frac{0.208 \\cdot A}{t_p} = \\frac{0.208 \\cdot 45.30}{0.466} = 20.199 \\text{ m³/s/mm}$$\n\n**Czas bazowy:**\n\n$$t_b = 5 \\cdot t_p = 5 \\cdot 28.0 = 139.9 \\text{ min}$$\n\n### 5.4 Rzędne hydrogramu jednostkowego\n\n| Czas [min] | q [m³/s/mm] |\n|--------:|--------:|\n| 0.0 | 0.0000 |\n| 10.0 | 4.4149 |\n| 20.0 | 17.2031 |\n| 30.0 | 21.5355 |\n| 40.0 | 15.5074 |\n| 50.0 | 7.9112 |\n| 60.0 | 4.2499 |\n| 70.0 | 2.2406 |\n| 80.0 | 1.1748 |\n| 90.0 | 0.6249 |\n| 100.0 | 0.3296 |\n| 110.0 | 0.1861 |\n| 120.0 | 0.0865 |\n| 130.0 | 0.0106 |\n| 140.0 | 0.0000 |\n\n**Charakterystyki hydrogramu jednostkowego:**\n\n| Parametr | Wartość |\n|:---------|--------:|\n| Czas do szczytu tp | 28.0 min |\n| Przepływ szczytowy qp | 20.1987 m³/s/mm |\n| Powierzchnia zlewni A | 45.30 km² |\n\n## 6. Splot Dyskretny (Konwolucja)\n\nHydrogram odpływu bezpośredniego obliczany jest jako splot dyskretny (konwolucja)\nopadu efektywnego z hydrogramem jednostkowym.\n\n\n### 6.1 Wzór\n\n**Splot dyskretny (konwolucja):**\n\n$$Q(n) = \\sum_{m=1}^{\\min(n,M)} P_e(m) \\cdot UH(n - m + 1)$$\n\ngdzie:\n- $Q(n)$ - przepływ w kroku czasowym n [m³/s]\n- $P_e(m)$ - opad efektywny w kroku m [mm]\n- $UH(k)$ - rzędna hydrogramu jednostkowego [m³/s/mm]\n- $M$ - liczba kroków opadu\n\n### 6.2 Opis procedury\n\nProcedura splotu dyskretnego:\n\n1. Opad efektywny Pe(t) dzielony jest na przyrosty w kolejnych krokach czasowych\n2. Każdy przyrost opadu generuje odpływ proporcjonalny do hydrogramu jednostkowego\n3. Odpływy cząstkowe są sumowane (superpozycja) dając wynikowy hydrogram\n\n**Parametry procedury:**\n\n| Parametr | Wartość |\n|:---------|--------:|\n| Liczba kroków opadu efektywnego (M) | 6 |\n| Liczba rzędnych hydrogramu jednostkowego (N) | 15 |\n| Liczba kroków wynikowego hydrogramu | 20 |\n| Krok czasowy Δt | 10.0 min |\n| Całkowity czas trwania hydrogramu | 200.0 min |\n\n**Uwaga:** Długość wynikowego hydrogramu = M + N - 1 kroków czasowych.\n\n## 7. Wyniki - Hydrogram Odpływu\n\nPoniżej przedstawiono charakterystyki obliczonego hydrogramu odpływu bezpośredniego.\n\n### 7.1 Charakterystyki\n\n| Charakterystyka | Wartość | Jednostka |\n|:----------------|--------:|:---------:|\n| Przepływ szczytowy Qmax | 130.05 | m³/s |\n| Czas do szczytu tp | 50.0 | min |\n| Objętość odpływu V | 321,057 | m³ |\n\n### 7.2 Szereg czasowy\n\n| Czas [min] | Q [m³/s] |\n|--------:|--------:|\n| 0.0 | 0.000 |\n| 10.0 | 0.000 |\n| 20.0 | 6.375 |\n| 30.0 | 40.399 |\n| 40.0 | 99.477 |\n| 50.0 | 130.052 |\n| 60.0 | 110.004 |\n| 70.0 | 69.060 |\n| 80.0 | 37.855 |\n| 90.0 | 20.051 |\n| 100.0 | 10.581 |\n| 110.0 | 5.588 |\n| 120.0 | 2.972 |\n| 130.0 | 1.596 |\n| 140.0 | 0.772 |\n| 150.0 | 0.259 |\n| 160.0 | 0.052 |\n| 170.0 | 0.005 |\n| 180.0 | 0.000 |\n| 190.0 | 0.000 |\n\n## 8. Bilans Wodny\n\nBilans wodny przedstawia podział opadu całkowitego na poszczególne składniki:\nabstrakcję początkową, infiltrację oraz opad efektywny (odpływ).\n\n\n### 8.1 Podsumowanie bilansu\n\n| Składnik bilansu | Wartość [mm] | Udział [%] |\n|:-----------------|-------------:|-----------:|\n| Opad całkowity P | 50.00 | 100.0 |\n| Abstrakcja początkowa Ia | 19.76 | 39.5 |\n| Infiltracja F | 23.15 | 46.3 |\n| **Opad efektywny Pe** | **7.09** | **14.2** |\n\n### 8.2 Współczynnik odpływu\n\n$$C = \\frac{P_e}{P} = \\frac{7.09}{50.00} = 0.142$$\n\n**Weryfikacja objętościowa:**\n\n- Objętość opadu efektywnego: $V_{Pe}$ = Pe × A = 7.09 mm × 45.30 km² = 321,163 m³\n- Objętość z hydrogramu: $V_Q$ = 321,057 m³\n- Bilans: ✓ zgodność (0.03% różnicy)\n\n---\n\n**Podsumowanie bilansu wodnego:**\n\n| | Wartość |\n|:--|--------:|\n| Opad całkowity P | 50.00 mm |\n| Opad efektywny Pe | 7.09 mm |\n| Straty (Ia + F) | 42.91 mm |\n| Współczynnik odpływu C | 0.142 (14.2%) |\n| Objętość odpływu V | 321,057 m³ |"
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "outside_applicability",
+            "details": {
+              "method": "kerby",
+              "parameter": "area_km2",
+              "field": "area_km2",
+              "value": 45.3,
+              "minimum": 0.0,
+              "maximum": 0.04,
+              "constraint": null,
+              "condition": null,
+              "source": null
+            }
+          },
+          {
+            "level": "info",
+            "code": "uh_substeps",
+            "details": {
+              "timestep_min": 10.0,
+              "maximum_min": 6.997271219216786,
+              "substeps": 2,
+              "substep_min": 5.0
+            }
+          },
+          {
+            "level": "warning",
+            "code": "outside_applicability",
+            "details": {
+              "method": "scs",
+              "parameter": "timestep_min",
+              "field": "timestep_min",
+              "value": 10.0,
+              "minimum": 0.0,
+              "maximum": 6.997271219216786,
+              "constraint": null,
+              "condition": null,
+              "source": null
+            }
+          }
+        ]
+      },
+      "sha256": "6c89ec0c960af3e0c7822f17d0623dcc30ef576f48700966cbe0b08c5023f59d"
+    },
+    {
+      "name": "nash-lutz",
+      "options": {
+        "watershed": {
+          "name": "Potok Młynówka",
+          "area_km2": 45.3,
+          "perimeter_km": 32.1,
+          "length_km": 12.5,
+          "elevation_min_m": 150.0,
+          "elevation_max_m": 520.0,
+          "elevation_mean_m": 310.0,
+          "mean_slope_m_per_m": 0.025,
+          "channel_length_km": 14.2,
+          "channel_slope_m_per_m": 0.021,
+          "cn": 72,
+          "runoff_coeff": 0.6,
+          "retardance": 0.4,
+          "overland_length_km": 0.25,
+          "overland_slope_m_per_m": 0.008,
+          "flow_path_length_km": 12.5,
+          "flow_path_slope_m_per_m": 0.025,
+          "flow_path_equal_area_slope_m_per_m": 0.0185,
+          "Lc_km": 6.0,
+          "manning_n": 0.035,
+          "forest_pct": 40.0
+        },
+        "uh_model": "nash",
+        "nash_estimation": "lutz",
+        "hyetograph_type": "beta",
+        "total_mm": 50.0,
+        "duration_min": 60.0,
+        "timestep_min": 10.0
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-report-generate/1",
+          "output_path": null,
+          "size_bytes": 11697,
+          "sections": [
+            "1. Parametry Zlewni",
+            "3. Hietogram Opadu",
+            "4. Opad Efektywny (SCS-CN)",
+            "5. Hydrogram Jednostkowy",
+            "6. Splot Dyskretny (Konwolucja)",
+            "7. Wyniki - Hydrogram Odpływu",
+            "8. Bilans Wodny"
+          ],
+          "watershed_name": "Potok Młynówka",
+          "peak_discharge_m3s": 19.637668509749776,
+          "time_to_peak_min": 200.0,
+          "total_volume_m3": 321160.78051247634,
+          "total_precipitation_mm": 50.0,
+          "total_effective_mm": 7.089681172733185,
+          "runoff_coefficient": 0.1417936234546637,
+          "cn_used": 72,
+          "markdown": "# Raport Hydrologiczny: Potok Młynówka\n\n**Data wygenerowania:** 2026-12-07\n**Wygenerowano przez:** Hydrolog v0.13.0\n\n---\n\n\n## 1. Parametry Zlewni\n\nPoniżej przedstawiono parametry fizjograficzne analizowanej zlewni.\n\n\n### 1.1 Dane wejściowe\n\n| Parametr | Wartość | Jednostka |\n|:---------|--------:|:---------:|\n| Powierzchnia zlewni | 45.30 | km² |\n| Obwód zlewni | 32.10 | km |\n| Długość zlewni | 12.50 | km |\n| Szerokość zlewni | 3.62 | km |\n| Wysokość minimalna | 150.0 | m n.p.m. |\n| Wysokość maksymalna | 520.0 | m n.p.m. |\n| Wysokość średnia | 310.0 | m n.p.m. |\n| Deniwelacja | 370.0 | m |\n| Średni spadek zlewni | 2.50 | % |\n| Długość cieku głównego | 14.20 | km |\n| Spadek cieku głównego | 0.0210 | m/m |\n| Długość najdłuższej drogi spływu | 12.50 | km |\n| Spadek najdłuższej drogi spływu | 0.0250 | m/m |\n| Spadek wyrównany profilu najdłuższej drogi spływu (Jg) | 0.01850 | m/m |\n| Curve Number (CN) | 72 | - |\n\n### 1.2 Wskaźniki kształtu\n\nWskaźniki kształtu charakteryzują geometrię zlewni i wpływają na jej odpowiedź hydrologiczną:\n\n| Wskaźnik | Symbol | Wartość | Interpretacja |\n|:---------|:------:|--------:|:--------------|\n| Wskaźnik formy Hortona | Cf | 0.290 | wydłużona |\n| Wsp. zwartości Graveliusa | Cz | 1.345 | umiarkowana |\n| Wsp. kolistości Millera | Ck | 0.552 | - |\n| Wsp. wydłużenia Schumma | Ce | 0.608 | - |\n\n## 3. Hietogram Opadu\n\nHietogram przedstawia rozkład czasowy opadu. Poniżej zamieszczono parametry\nopadu oraz jego rozkład w kolejnych krokach czasowych.\n\n\n### 3.1 Parametry opadu\n\n| Parametr | Wartość | Jednostka |\n|:---------|--------:|:---------:|\n| Opad całkowity P | 50.00 | mm |\n| Czas trwania | 60.0 | min |\n| Krok czasowy | 10.0 | min |\n| Liczba kroków | 6 | - |\n| Średnia intensywność | 50.00 | mm/h |\n| Intensywność szczytowa | 115.68 | mm/h |\n| Czas szczytu | 20.0 | min |\n\n**Typ rozkładu:** Rozkład Beta\n\n### 3.2 Rozkład czasowy\n\n| Czas [min] | P [mm] | P kum. [mm] | Intensywność [mm/h] |\n|--------:|------:|------:|------:|\n| 10.0 | 13.16 | 13.16 | 78.97 |\n| 20.0 | 19.28 | 32.44 | 115.68 |\n| 30.0 | 12.09 | 44.53 | 72.54 |\n| 40.0 | 4.58 | 49.11 | 27.46 |\n| 50.0 | 0.86 | 49.97 | 5.15 |\n| 60.0 | 0.03 | 50.00 | 0.20 |\n\n## 4. Opad Efektywny (SCS-CN)\n\nMetoda SCS-CN (Soil Conservation Service - Curve Number) służy do obliczania\nopadu efektywnego na podstawie charakterystyki zlewni wyrażonej liczbą CN.\nOpad efektywny to ta część opadu, która bezpośrednio zasila odpływ powierzchniowy.\n\n\n### 4.1 Parametry metody\n\n- Curve Number dla AMC-II: **CN = 72**\n- Warunki wilgotnościowe: **AMC-II** (warunki normalne/przeciętne)\n- CN używany w obliczeniach: **CN = 72**\n\n### 4.2 Retencja maksymalna\n\nRetencja maksymalna S określa zdolność retencyjną zlewni:\n\n$$S = \\frac{25400}{CN} - 254 = \\frac{25400}{72} - 254 = 98.78 \\text{ mm}$$\n\n### 4.3 Abstrakcja początkowa\n\nAbstrakcja początkowa obejmuje intercepcję, zwilżenie powierzchni i retencję w zagłębieniach terenu:\n\n$$I_a = \\lambda \\cdot S = 0.2 \\cdot 98.78 = 19.76 \\text{ mm}$$\n\n### 4.4 Opad efektywny\n\nDla opadu całkowitego P = 50.00 mm:\n\n$$P_e = \\frac{(P - I_a)^2}{P - I_a + S} = \\frac{(50.00 - 19.76)^2}{50.00 - 19.76 + 98.78} = \\frac{30.24^2}{129.02} = 7.09 \\text{ mm}$$\n\n### 4.5 Rozkład opadu efektywnego w czasie\n\n| Czas [min] | P [mm] | P kum. [mm] | Pe [mm] | Pe kum. [mm] |\n|--------:|------:|------:|------:|------:|\n| 10.0 | 13.16 | 13.16 | 0.00 | 0.00 |\n| 20.0 | 19.28 | 32.44 | 1.44 | 1.44 |\n| 30.0 | 12.09 | 44.53 | 3.52 | 4.97 |\n| 40.0 | 4.58 | 49.11 | 1.76 | 6.72 |\n| 50.0 | 0.86 | 49.97 | 0.35 | 7.08 |\n| 60.0 | 0.03 | 50.00 | 0.01 | 7.09 |\n\n**Podsumowanie:**\n\n| Parametr | Wartość |\n|:---------|--------:|\n| Opad całkowity P | 50.00 mm |\n| Retencja maksymalna S | 98.78 mm |\n| Abstrakcja początkowa Ia | 19.76 mm |\n| **Opad efektywny Pe** | **7.09 mm** |\n\n## 5. Hydrogram Jednostkowy\n\nHydrogram jednostkowy przedstawia odpowiedź zlewni na jednostkowy opad efektywny\n(1 mm) o określonym czasie trwania. Służy do transformacji opadu efektywnego\nw hydrogram odpływu metodą splotu (konwolucji).\n\n\n### 5.1 Model\n\n**Model kaskady zbiorników Nasha (IUH)**\n\n### 5.2 Parametry modelu\n\n- Powierzchnia zlewni: A = 45.30 km²\n- Liczba zbiorników: n = 3.68\n- Stała zbiornika: K = 64.2 min = 1.070 h\n- Czas opóźnienia: tlag = n × K = 236.1 min\n\n**Dane wejściowe metody Lutza:**\n\n- Długość cieku głównego od działu wodnego (najdłuższej drogi spływu) L = 12.500 km\n- Odległość do centroidu Lc = 6.000 km\n- Spadek wyrównany profilu cieku głównego (najdłuższej drogi spływu) Jg = 0.01850\n- Współczynnik Manninga n = 0.035\n- Tereny zurbanizowane U = 0.0%\n- Tereny leśne W = 40.0%\n\n**Chwilowy hydrogram jednostkowy (IUH):**\n\n**Metoda Lutza — wyznaczanie parametrów n i K:**\n\n**Krok 1: Współczynnik P1**\n\n$$P_1 = 3{,}989 \\cdot n_{Man} + 0{,}028$$\n\n$$P_1 = 3{,}989 \\cdot 0.035 + 0{,}028 = 0.1676$$\n\n**Krok 2: Czas do szczytu tp**\n\n$$t_p = P_1 \\cdot \\left(\\frac{L \\cdot L_c}{J_g^{1{,}5}}\\right)^{0{,}26} \\cdot e^{-0{,}016 U} \\cdot e^{0{,}004 W} \\quad [\\text{h}]$$\n\ngdzie:\n- $L$ = 12.500 km (długość cieku głównego od działu wodnego)\n- $L_c$ = 6.000 km (odległość do centroidu zlewni)\n- $J_g$ = 0.01850 (spadek wyrównany profilu cieku głównego, 1.850%)\n- $U$ = 0.0% (tereny zurbanizowane)\n- $W$ = 40.0% (tereny leśne)\n\n$$t_p = 0.1676 \\cdot \\left(\\frac{12.500 \\cdot 6.000}{0.0185^{1{,}5}}\\right)^{0{,}26} \\cdot e^{-0{,}016 \\cdot 0.0} \\cdot e^{0{,}004 \\cdot 40.0} = 2.8650 \\text{ h} = 171.9 \\text{ min}$$\n\n**Krok 3: Szczytowa rzędna IUH**\n\n$$u_p = \\frac{0{,}66}{t_p^{1{,}04}} \\quad [\\text{h}^{-1}]$$\n\nZależność Lutza dla $\\Delta t \\to 0$ (KZGW 2017, wzór 6.19): szczyt chwilowego hydrogramu jednostkowego, który hydrogram jednostkowy uśrednia dokładnie w kroku $\\Delta t$.\n\n$$u_p = \\frac{0{,}66}{2.8650^{1{,}04}} = 0.2209 \\text{ h}^{-1}$$\n\n**Krok 4: Funkcja kształtu f(N)**\n\n$$f(N) = t_p \\cdot u_p$$\n\n$$f(N) = 2.8650 \\cdot 0.2209 = 0.6328$$\n\n**Krok 5: Wyznaczenie parametru n**\n\nRozwiązanie równania:\n\n$$f(N) = \\frac{(N-1)^N \\cdot e^{-(N-1)}}{\\Gamma(N)}$$\n\nDla $f(N) = 0.6328$ otrzymano: $n = 3.677$\n\n**Krok 6: Stała zbiornika K**\n\n$$K = \\frac{t_p}{n - 1} \\quad [\\text{h}]$$\n\n$$K = \\frac{2.8650}{3.677 - 1} = 1.0703 \\text{ h} = 64.2 \\text{ min}$$\n\n*Źródło: Lutz, W. (1984). Berechnung von Hochwasserabflüssen unter Anwendung von Gebietskenngrößen. Universität Karlsruhe.*\n\n**Wzór IUH Nasha (wyznaczone parametry):**\n\n**Wzór IUH Nasha:**\n\n$$u(t) = \\frac{1}{K \\cdot \\Gamma(n)} \\cdot \\left(\\frac{t}{K}\\right)^{n-1} \\cdot e^{-t/K}$$\n\n**Parametry modelu:**\n\n- $n$ = 3.68 (liczba zbiorników)\n- $K$ = 64.2 min = 1.070 h (stała zbiornika)\n- $t_{lag}$ = n × K = 236.1 min\n\n**Czas do szczytu IUH:**\n\n$$t_p = (n - 1) \\cdot K = (3.68 - 1) \\cdot 64.2 = 171.9 \\text{ min}$$\n\n### 5.4 Rzędne hydrogramu jednostkowego\n\n| Czas [min] | q [m³/s/mm] |\n|--------:|--------:|\n| 0.0 | 0.0000 |\n| 10.0 | 0.0048 |\n| 20.0 | 0.0496 |\n| 30.0 | 0.1597 |\n| 40.0 | 0.3329 |\n| 50.0 | 0.5561 |\n| 60.0 | 0.8130 |\n| 70.0 | 1.0873 |\n| 80.0 | 1.3643 |\n| 90.0 | 1.6319 |\n| 100.0 | 1.8808 |\n| 110.0 | 2.1040 |\n| 120.0 | 2.2971 |\n| 130.0 | 2.4575 |\n| 140.0 | 2.5843 |\n| 150.0 | 2.6780 |\n| 160.0 | 2.7398 |\n| 170.0 | 2.7720 |\n| 180.0 | 2.7771 |\n| 190.0 | 2.7579 |\n| 200.0 | 2.7175 |\n| 210.0 | 2.6589 |\n| 220.0 | 2.5850 |\n| 230.0 | 2.4986 |\n| 240.0 | 2.4023 |\n| ... | ... |\n| 970.0 | 0.0012 |\n| 980.0 | 0.0011 |\n| 990.0 | 0.0009 |\n| 1000.0 | 0.0008 |\n| 1010.0 | 0.0007 |\n| 1020.0 | 0.0006 |\n| 1030.0 | 0.0006 |\n| 1040.0 | 0.0005 |\n| 1050.0 | 0.0004 |\n| 1060.0 | 0.0004 |\n| 1070.0 | 0.0003 |\n| 1080.0 | 0.0003 |\n| 1090.0 | 0.0003 |\n| 1100.0 | 0.0002 |\n| 1110.0 | 0.0002 |\n| 1120.0 | 0.0002 |\n| 1130.0 | 0.0002 |\n| 1140.0 | 0.0001 |\n| 1150.0 | 0.0001 |\n| 1160.0 | 0.0001 |\n| 1170.0 | 0.0001 |\n| 1180.0 | 0.0001 |\n| 1190.0 | 0.0001 |\n| 1200.0 | 0.0001 |\n\n*Tabela skrócona (121 wierszy)*\n\n**Charakterystyki hydrogramu jednostkowego:**\n\n| Parametr | Wartość |\n|:---------|--------:|\n| Czas do szczytu tp | 180.0 min |\n| Przepływ szczytowy qp | 2.7771 m³/s/mm |\n| Powierzchnia zlewni A | 45.30 km² |\n\n## 6. Splot Dyskretny (Konwolucja)\n\nHydrogram odpływu bezpośredniego obliczany jest jako splot dyskretny (konwolucja)\nopadu efektywnego z hydrogramem jednostkowym.\n\n\n### 6.1 Wzór\n\n**Splot dyskretny (konwolucja):**\n\n$$Q(n) = \\sum_{m=1}^{\\min(n,M)} P_e(m) \\cdot UH(n - m + 1)$$\n\ngdzie:\n- $Q(n)$ - przepływ w kroku czasowym n [m³/s]\n- $P_e(m)$ - opad efektywny w kroku m [mm]\n- $UH(k)$ - rzędna hydrogramu jednostkowego [m³/s/mm]\n- $M$ - liczba kroków opadu\n\n### 6.2 Opis procedury\n\nProcedura splotu dyskretnego:\n\n1. Opad efektywny Pe(t) dzielony jest na przyrosty w kolejnych krokach czasowych\n2. Każdy przyrost opadu generuje odpływ proporcjonalny do hydrogramu jednostkowego\n3. Odpływy cząstkowe są sumowane (superpozycja) dając wynikowy hydrogram\n\n**Parametry procedury:**\n\n| Parametr | Wartość |\n|:---------|--------:|\n| Liczba kroków opadu efektywnego (M) | 6 |\n| Liczba rzędnych hydrogramu jednostkowego (N) | 121 |\n| Liczba kroków wynikowego hydrogramu | 126 |\n| Krok czasowy Δt | 10.0 min |\n| Całkowity czas trwania hydrogramu | 1260.0 min |\n\n**Uwaga:** Długość wynikowego hydrogramu = M + N - 1 kroków czasowych.\n\n## 7. Wyniki - Hydrogram Odpływu\n\nPoniżej przedstawiono charakterystyki obliczonego hydrogramu odpływu bezpośredniego.\n\n### 7.1 Charakterystyki\n\n| Charakterystyka | Wartość | Jednostka |\n|:----------------|--------:|:---------:|\n| Przepływ szczytowy Qmax | 19.64 | m³/s |\n| Czas do szczytu tp | 200.0 | min |\n| Objętość odpływu V | 321,161 | m³ |\n\n### 7.2 Szereg czasowy\n\n| Czas [min] | Q [m³/s] |\n|--------:|--------:|\n| 0.0 | 0.000 |\n| 10.0 | 0.000 |\n| 20.0 | 0.007 |\n| 30.0 | 0.089 |\n| 40.0 | 0.414 |\n| 50.0 | 1.132 |\n| 60.0 | 2.274 |\n| 70.0 | 3.775 |\n| 80.0 | 5.531 |\n| 90.0 | 7.430 |\n| 100.0 | 9.367 |\n| 110.0 | 11.256 |\n| 120.0 | 13.027 |\n| 130.0 | 14.627 |\n| 140.0 | 16.022 |\n| 150.0 | 17.192 |\n| 160.0 | 18.127 |\n| 170.0 | 18.828 |\n| 180.0 | 19.304 |\n| 190.0 | 19.568 |\n| 200.0 | 19.638 |\n| 210.0 | 19.533 |\n| 220.0 | 19.274 |\n| 230.0 | 18.883 |\n| 240.0 | 18.381 |\n| ... | ... |\n| 1020.0 | 0.006 |\n| 1030.0 | 0.005 |\n| 1040.0 | 0.005 |\n| 1050.0 | 0.004 |\n| 1060.0 | 0.004 |\n| 1070.0 | 0.003 |\n| 1080.0 | 0.003 |\n| 1090.0 | 0.002 |\n| 1100.0 | 0.002 |\n| 1110.0 | 0.002 |\n| 1120.0 | 0.002 |\n| 1130.0 | 0.001 |\n| 1140.0 | 0.001 |\n| 1150.0 | 0.001 |\n| 1160.0 | 0.001 |\n| 1170.0 | 0.001 |\n| 1180.0 | 0.001 |\n| 1190.0 | 0.001 |\n| 1200.0 | 0.001 |\n| 1210.0 | 0.000 |\n| 1220.0 | 0.000 |\n| 1230.0 | 0.000 |\n| 1240.0 | 0.000 |\n| 1250.0 | 0.000 |\n\n*Tabela skrócona (126 wierszy)*\n\n## 8. Bilans Wodny\n\nBilans wodny przedstawia podział opadu całkowitego na poszczególne składniki:\nabstrakcję początkową, infiltrację oraz opad efektywny (odpływ).\n\n\n### 8.1 Podsumowanie bilansu\n\n| Składnik bilansu | Wartość [mm] | Udział [%] |\n|:-----------------|-------------:|-----------:|\n| Opad całkowity P | 50.00 | 100.0 |\n| Abstrakcja początkowa Ia | 19.76 | 39.5 |\n| Infiltracja F | 23.15 | 46.3 |\n| **Opad efektywny Pe** | **7.09** | **14.2** |\n\n### 8.2 Współczynnik odpływu\n\n$$C = \\frac{P_e}{P} = \\frac{7.09}{50.00} = 0.142$$\n\n**Weryfikacja objętościowa:**\n\n- Objętość opadu efektywnego: $V_{Pe}$ = Pe × A = 7.09 mm × 45.30 km² = 321,163 m³\n- Objętość z hydrogramu: $V_Q$ = 321,161 m³\n- Bilans: ✓ zgodność (0.00% różnicy)\n\n---\n\n**Podsumowanie bilansu wodnego:**\n\n| | Wartość |\n|:--|--------:|\n| Opad całkowity P | 50.00 mm |\n| Opad efektywny Pe | 7.09 mm |\n| Straty (Ia + F) | 42.91 mm |\n| Współczynnik odpływu C | 0.142 (14.2%) |\n| Objętość odpływu V | 321,161 m³ |"
+        },
+        "notices": []
+      },
+      "sha256": "5383cc5038f89ad64522f5487fee41d7db96c8b13ed2fa175b7f18dbbc5b1599",
+      "iterative": "scipy.optimize.brentq (xtol 1e-6 on N): the Nash shape N of the Lutz method (runoff.nash_iuh.lutz_parameters)"
+    },
+    {
+      "name": "error-tc-min-required",
+      "options": {
+        "area_km2": 10.0,
+        "cn": 75,
+        "hyetograph_type": "block",
+        "total_mm": 50.0,
+        "duration_min": 60.0
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "tc_min",
+            "reason": "required"
+          }
+        }
+      },
+      "sha256": "f730a2642720f737ccba7e102b44d942af77071e89c8213206021a33116742c8"
+    }
+  ]
+}

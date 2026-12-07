@@ -1,4 +1,12 @@
-"""Contract tests of the public Python API (AGI-7.1, AGI-7.3)."""
+"""Contract tests of the public Python API (AGI-7.1, AGI-7.3) and its kept paths.
+
+``hydrolog.__all__`` is the public API: the error classes, the registry and the
+functions of AGI-2.1 on Hydrolog's tool (:data:`hydrolog.tool.TOOL`); importing the
+package loads no numerical library and no catalog, and a consumer of the functions
+type-checks under ``mypy --strict``. Hydrograf and Hydraulik import Hydrolog's modules
+by their names, which Hydrolog 0.13.0 keeps (Nogat plan 2026-12-06, F2): every module
+they import and every name they take from it is tested below, as they import it.
+"""
 
 from __future__ import annotations
 
@@ -7,8 +15,11 @@ import subprocess
 import sys
 import textwrap
 from pathlib import Path
+from typing import Any
 
 import pytest
+import szkarpawa
+import szkarpawa.nogat_formulas
 
 import hydrolog
 from hydrolog.exceptions import InvalidParameterError
@@ -31,6 +42,124 @@ reveal_type(schema)
 reveal_type(line)
 reveal_type(call.options)
 """
+
+KEPT_PATHS: dict[str, tuple[str, ...]] = {
+    "hydrolog": (
+        "HydrologError",
+        "InvalidParameterError",
+        "__version__",
+        "run_command",
+        "testing",
+    ),
+    "hydrolog.exceptions": ("HydrologError", "InvalidParameterError"),
+    "hydrolog.operations": (
+        "hydrograph_generate",
+        "route_network",
+        "route_schematic",
+        "uh_nash",
+    ),
+    "hydrolog.nogat_formulas": ("FormulaSpec",),
+    "hydrolog.catalog": ("NOTICES",),
+    "hydrolog.runoff": (
+        "AMC",
+        "HydrographGenerator",
+        "HydrologicCondition",
+        "LandCover",
+        "NashIUH",
+        "SCSCN",
+        "SCSUnitHydrograph",
+        "calculate_weighted_cn",
+        "cn_lookup",
+        "convolution",
+        "get_cn",
+        "nash_iuh",
+        "scs_cn",
+        "snyder_uh",
+        "unit_hydrograph",
+    ),
+    "hydrolog.runoff.cn_lookup": ("TR55_CN",),
+    "hydrolog.runoff.convolution": ("CONVOLUTION",),
+    "hydrolog.runoff.nash_iuh": ("LUTZ", "NASH_IUH", "URBAN"),
+    "hydrolog.runoff.scs_cn": ("AMC_CONVERSION", "RETENTION", "RUNOFF"),
+    "hydrolog.runoff.snyder_uh": ("SNYDER", "SNYDER_SHAPE"),
+    "hydrolog.runoff.unit_hydrograph": ("SCS",),
+    "hydrolog.morphometry": ("WatershedParameters", "equal_area_slope"),
+    "hydrolog.morphometry.profile": ("EQUAL_AREA_SLOPE",),
+    "hydrolog.precipitation": (
+        "BetaHyetograph",
+        "BlockHyetograph",
+        "EulerIIHyetograph",
+        "Hyetograph",
+        "HyetographResult",
+        "Station",
+        "TriangularHyetograph",
+        "hyetograph",
+        "interpolation",
+        "inverse_distance_weighting",
+        "thiessen_polygons",
+    ),
+    "hydrolog.precipitation.hyetograph": ("BETA", "BLOCK", "EULER_II"),
+    "hydrolog.precipitation.interpolation": ("IDW", "THIESSEN"),
+    "hydrolog.routing.document": ("read_network",),
+    "hydrolog.time": ("concentration",),
+    "hydrolog.time.concentration": (
+        "FAA",
+        "GIANDOTTI",
+        "KERBY",
+        "KERBY_KIRPICH",
+        "KIRPICH",
+        "NRCS",
+    ),
+    "hydrolog.testing": (
+        "build_network_fixture",
+        "hyetograph_envelope",
+        "network_document",
+        "network_tables",
+        "outlet",
+        "reach",
+        "subcatchment",
+        "write_hyetograph_envelope",
+        "write_network_tables",
+    ),
+}
+"""The modules Hydrograf and Hydraulik import and the names they take from each
+(``from <module> import <name>``; the specs of the formulas their results record)."""
+
+FORMULA_SPECS = (
+    ("hydrolog.runoff.cn_lookup", "TR55_CN"),
+    ("hydrolog.runoff.convolution", "CONVOLUTION"),
+    ("hydrolog.runoff.nash_iuh", "LUTZ"),
+    ("hydrolog.runoff.nash_iuh", "NASH_IUH"),
+    ("hydrolog.runoff.nash_iuh", "URBAN"),
+    ("hydrolog.runoff.scs_cn", "AMC_CONVERSION"),
+    ("hydrolog.runoff.scs_cn", "RETENTION"),
+    ("hydrolog.runoff.scs_cn", "RUNOFF"),
+    ("hydrolog.runoff.snyder_uh", "SNYDER"),
+    ("hydrolog.runoff.snyder_uh", "SNYDER_SHAPE"),
+    ("hydrolog.runoff.unit_hydrograph", "SCS"),
+    ("hydrolog.morphometry.profile", "EQUAL_AREA_SLOPE"),
+    ("hydrolog.precipitation.hyetograph", "BETA"),
+    ("hydrolog.precipitation.hyetograph", "BLOCK"),
+    ("hydrolog.precipitation.hyetograph", "EULER_II"),
+    ("hydrolog.precipitation.interpolation", "IDW"),
+    ("hydrolog.precipitation.interpolation", "THIESSEN"),
+    ("hydrolog.time.concentration", "FAA"),
+    ("hydrolog.time.concentration", "GIANDOTTI"),
+    ("hydrolog.time.concentration", "KERBY"),
+    ("hydrolog.time.concentration", "KERBY_KIRPICH"),
+    ("hydrolog.time.concentration", "KIRPICH"),
+    ("hydrolog.time.concentration", "NRCS"),
+)
+"""The specs whose ``name`` and ``formula_version`` Hydrograf's results record."""
+
+
+def _imported(module: str, name: str) -> Any:
+    """What ``from <module> import <name>`` gives: an attribute or a submodule."""
+    found = importlib.import_module(module)
+    try:
+        return getattr(found, name)
+    except AttributeError:
+        return importlib.import_module(f"{module}.{name}")
 
 
 class TestAll:
@@ -56,6 +185,58 @@ class TestAll:
 
     def test_there_are_no_duplicates(self):
         assert len(set(hydrolog.__all__)) == len(hydrolog.__all__)
+
+
+class TestKeptPaths:
+    """The modules and names Hydrograf and Hydraulik import stay where they were."""
+
+    @pytest.mark.parametrize(
+        ("module", "names"),
+        [
+            pytest.param(module, names, id=module)
+            for module, names in KEPT_PATHS.items()
+        ],
+    )
+    def test_every_name_a_consumer_takes_is_importable(self, module, names):
+        missing = []
+        for name in names:
+            try:
+                _imported(module, name)
+            except ImportError:
+                missing.append(name)
+        assert missing == []
+
+    def test_the_errors_are_the_frameworks_under_hydrologs_names(self):
+        assert hydrolog.HydrologError is szkarpawa.SzkarpawaError
+        assert hydrolog.InvalidParameterError is szkarpawa.InvalidParameterError
+        assert issubclass(hydrolog.InvalidParameterError, hydrolog.HydrologError)
+        assert issubclass(hydrolog.InvalidParameterError, ValueError)
+
+    def test_nogat_formulas_are_the_frameworks_objects(self):
+        import hydrolog.nogat_formulas as own
+
+        shared = szkarpawa.nogat_formulas.__all__
+        assert "FormulaSpec" in shared
+        for name in shared:
+            assert getattr(own, name) is getattr(szkarpawa.nogat_formulas, name), name
+
+    @pytest.mark.parametrize(
+        ("module", "name"),
+        [pytest.param(*spec, id=".".join(spec)) for spec in FORMULA_SPECS],
+    )
+    def test_a_recorded_spec_has_its_name_and_version(self, module, name):
+        from hydrolog.nogat_formulas import FormulaSpec
+
+        spec = _imported(module, name)
+        assert isinstance(spec, FormulaSpec)
+        assert isinstance(spec.name, str) and spec.name
+        assert isinstance(spec.formula_version, int) and spec.formula_version >= 1
+
+    def test_the_notices_give_the_level_of_a_code(self):
+        from hydrolog.catalog import NOTICES
+
+        assert NOTICES["outside_applicability"].level == "warning"
+        assert all(NOTICES[code].level in ("info", "warning") for code in NOTICES)
 
 
 class TestImport:
@@ -152,7 +333,7 @@ class TestTypes:
 
 
 class TestBehaviour:
-    """The five functions at work."""
+    """The functions at work on Hydrolog's catalog."""
 
     def test_run_command_takes_the_options_as_keywords(self):
         document = hydrolog.run_command("cn lookup", hsg="B", land_cover="forest")
@@ -188,3 +369,14 @@ class TestBehaviour:
             hydrolog.check_command("cn lookup", hsg="B", land_cover="forest")
         assert caught.value.code == "validation_error"
         assert caught.value.details["reason"] == "no_check"
+
+    def test_a_line_is_written_and_read_back_as_its_call(self):
+        options = {"hsg": "B", "land_cover": "forest"}
+        line = hydrolog.format_command("cn lookup", options, run={"json": True})
+        assert line == "hydrolog cn lookup --hsg B --land-cover forest --json"
+        call = hydrolog.parse_command(line)
+        assert (call.command, call.options, call.run) == (
+            "cn lookup",
+            options,
+            {"json": True},
+        )

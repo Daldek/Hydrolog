@@ -22,6 +22,7 @@ from hydrolog.exceptions import InputDataError, InvalidParameterError, NotFoundE
 from hydrolog.morphometry.watershed_params import WatershedParameters
 from hydrolog.precipitation.interpolation import Station
 from hydrolog.routing import Hydrograph
+from hydrolog.tool import TOOL
 
 FIXTURES = Path(__file__).parents[1] / "fixtures"
 OBSERWATOR_EXPORT = FIXTURES / "obserwator_series_export.csv"
@@ -978,6 +979,43 @@ class TestSeriesDocuments:
             "invalid_value",
             "year_type",
         )
+
+    def test_a_stations_series_from_archiwista_is_an_input_file(self, tmp_path):
+        """E3-07: ``input_file`` reads ``hydrolog-series/1``, in a hand-off too."""
+        rows = (FIXTURES / "daily_flows_3y.csv").read_text("utf-8").splitlines()[1:]
+        daily = {
+            "schema": "hydrolog-series/1",
+            "name": "Raba — Q",
+            "variable": "Q",
+            "unit": "m3/s",
+            "step": "day",
+            "dates": [row.split(",")[0] for row in rows],
+            "values": [float(row.split(",")[1]) for row in rows],
+        }
+        line = "Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki"
+        handoff = {
+            "schema": "nogat-handoff/1",
+            "created_at": "2026-11-21T10:00:00Z",
+            "producer": {"tool": "archiwista", "version": "0.3.2"},
+            "subject": "Raba",
+            "provenance": {},
+            "attribution": [f"{line} Wodnej – Państwowy Instytut Badawczy"],
+            "payload": daily,
+        }
+        path = tmp_path / "raba.handoff.json"
+        path.write_text(json.dumps(handoff, ensure_ascii=False), encoding="utf-8")
+        options = {"input_file": str(path), "value_column": "Q"}
+        document = TOOL.run_command("stats flood-frequency", options).to_dict()
+        # The days keep their dates: the maxima of three hydrological years
+        assert document["result"]["hydrological_years"] == [2022, 2023, 2024]
+        assert document["attribution"][0].startswith(line)
+        years = {**daily, "step": "year", "statistic": "max"}
+        years |= {"year_type": "hydrological", "years": [2001, 2002, 2004]}
+        del years["dates"]
+        path.write_text(json.dumps(years | {"values": [3.0, 5.0, 4.0]}), "utf-8")
+        document = TOOL.run_command("stats mann-kendall", options).to_dict()
+        # The years of annual values: Sen's slope per year over the gap of 2003
+        assert document["result"]["sen_slope"] == pytest.approx(1 / 3)
 
 
 # --- watershed ------------------------------------------------------------------------

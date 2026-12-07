@@ -11,6 +11,8 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from szkarpawa import Command, Option, RangeCheck
+
 from hydrolog.catalog.groups._attribution import ATTRIBUTION
 from hydrolog.catalog.groups._series import (
     DATE_COLUMN,
@@ -27,7 +29,6 @@ from hydrolog.catalog.groups._series import (
     VALUE_COLUMN,
     VALUES,
 )
-from hydrolog.catalog.spec import Command, Option, RangeCheck
 
 _FIXTURES = "tests/fixtures"
 _OBSERWATOR_EXPORT = f"{_FIXTURES}/obserwator_series_export.csv"
@@ -297,6 +298,7 @@ COMMANDS: tuple[Command, ...] = (
             },
             {"half_year_file": _STATION_HALF_YEARS, "parameter": "Q"},
         ),
+        computation_version=1,
     ),
     Command(
         name="stats threshold-events",
@@ -434,6 +436,7 @@ COMMANDS: tuple[Command, ...] = (
                 "last_year": 2022,
             },
         ),
+        computation_version=1,
     ),
     Command(
         name="stats duration-curve",
@@ -624,6 +627,7 @@ COMMANDS: tuple[Command, ...] = (
                 "confidence_level": [0.95, 0.68],
             },
         ),
+        computation_version=1,
     ),
     Command(
         name="stats runoff-volume",
@@ -702,6 +706,7 @@ COMMANDS: tuple[Command, ...] = (
                 "cumulative_year": 2022,
             },
         ),
+        computation_version=1,
     ),
     Command(
         name="stats regime",
@@ -772,6 +777,7 @@ COMMANDS: tuple[Command, ...] = (
                 "date_column": "date",
             },
         ),
+        computation_version=1,
     ),
     Command(
         name="stats seasonality",
@@ -890,6 +896,7 @@ COMMANDS: tuple[Command, ...] = (
                 "statistic": "min",
             },
         ),
+        computation_version=1,
     ),
     Command(
         name="stats harmonics",
@@ -980,6 +987,7 @@ COMMANDS: tuple[Command, ...] = (
                 "harmonics": 2,
             },
         ),
+        computation_version=1,
     ),
     Command(
         name="stats baseflow",
@@ -1088,6 +1096,7 @@ COMMANDS: tuple[Command, ...] = (
                 "date_column": "date",
             },
         ),
+        computation_version=1,
     ),
     Command(
         name="stats daily",
@@ -1147,6 +1156,7 @@ COMMANDS: tuple[Command, ...] = (
                 "date_column": "date",
             },
         ),
+        computation_version=1,
     ),
     Command(
         name="stats monthly",
@@ -1239,6 +1249,7 @@ COMMANDS: tuple[Command, ...] = (
                 "confidence_level": 0.9,
             },
         ),
+        computation_version=1,
     ),
     Command(
         name="stats flood-frequency",
@@ -1412,6 +1423,7 @@ COMMANDS: tuple[Command, ...] = (
                 "confidence_level": [0.95, 0.68],
             },
         ),
+        computation_version=1,
     ),
     Command(
         name="stats low-flow",
@@ -1509,6 +1521,7 @@ COMMANDS: tuple[Command, ...] = (
                 "confidence_level": [0.95, 0.68],
             },
         ),
+        computation_version=1,
     ),
     Command(
         name="stats low-flow-sequences",
@@ -1688,6 +1701,7 @@ COMMANDS: tuple[Command, ...] = (
                 "threshold_method": "mean_annual_minimum",
             },
         ),
+        computation_version=1,
     ),
     Command(
         name="stats mann-kendall",
@@ -1862,6 +1876,7 @@ COMMANDS: tuple[Command, ...] = (
             },
             {"values": [3.0, 4.5, 4.0, 6.2], "years": [2021, 2022, 2023, 2024]},
         ),
+        computation_version=1,
     ),
     Command(
         name="stats homogeneity",
@@ -2051,5 +2066,6 @@ COMMANDS: tuple[Command, ...] = (
             },
             {"half_year_file": _STATION_HALF_YEARS, "parameter": "H"},
         ),
+        computation_version=1,
     ),
 )

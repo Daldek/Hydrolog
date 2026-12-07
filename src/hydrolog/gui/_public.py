@@ -14,7 +14,7 @@ the app then wraps every request in :class:`PublicGuard`:
   ``rate_limited``, a page „Zbyt wiele żądań. Spróbuj ponownie za <n> s.”. An address
   stays in memory for its window only and is never written.
 * **Access log**: not this module's. ``hydrolog gui serve`` writes it in every run,
-  public or not, with :class:`hydrolog.server.nogat_logging.AccessLog` outside this
+  public or not, with :class:`szkarpawa.nogat_logging.AccessLog` outside this
   guard (Nogat DEV-12.4 to DEV-12.9).
 * **Daily totals** (DEV-15.11): :class:`DailyStats` keeps the day's distinct visitors
   as HMAC-SHA-256 of the address and the ``User-Agent`` under a 32-byte salt drawn at
@@ -53,15 +53,15 @@ import anyio
 from starlette.datastructures import Headers, MutableHeaders
 from starlette.responses import HTMLResponse, Response
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
-
-from hydrolog._settings import (
+from szkarpawa import (
+    API_BASE,
     config_path,
     gui_addresses,
-    load_file,
     operator_table,
     resolve_setting,
 )
-from hydrolog.catalog.spec import API_BASE
+from szkarpawa._settings import load_file
+
 from hydrolog.gui._terms import Terms, TermsError, load_terms
 
 __all__ = [
@@ -487,7 +487,7 @@ class Upkeep:
 class PublicGuard:
     """The request limit and the visitors of a public GUI.
 
-    The access log is not its own: :class:`hydrolog.server.nogat_logging.AccessLog`,
+    The access log is not its own: :class:`szkarpawa.nogat_logging.AccessLog`,
     outside it, records its answers too (Nogat DEV-12.8).
 
     Parameters
@@ -597,6 +597,10 @@ def load_public(file_data: Mapping[str, Any] | None) -> Public | None:
         else None,
         terms=page,
         terms_version=None if version is None else version.group(1).decode("ascii"),
-        request_limit=int(resolve_setting("request_limit", file_data=data).value),
-        request_window_s=int(resolve_setting("request_window", file_data=data).value),
+        request_limit=int(
+            resolve_setting("request_limit", tool="hydrolog", file_data=data).value
+        ),
+        request_window_s=int(
+            resolve_setting("request_window", tool="hydrolog", file_data=data).value
+        ),
     )

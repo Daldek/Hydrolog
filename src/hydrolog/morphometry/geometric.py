@@ -27,21 +27,8 @@ from dataclasses import dataclass
 from decimal import Decimal, localcontext
 from typing import Any, Final
 
-from hydrolog._formulas import checked_inputs, checked_outputs
-from hydrolog._serialization import JsonResultMixin
-from hydrolog.morphometry._sources import (
-    AREA,
-    BASCIK,
-    BASCIK_URL,
-    BENDJOUDI_HUBERT,
-    BENDJOUDI_HUBERT_URL,
-    LENGTH,
-    PERIMETER,
-    WARTALSKA,
-    WARTALSKA_URL,
-    decimal_pi,
-)
-from hydrolog.nogat_formulas import (
+from szkarpawa import JsonResultMixin, checked_inputs, checked_outputs
+from szkarpawa.nogat_formulas import (
     Constraint,
     FormulaSpec,
     Limit,
@@ -55,6 +42,19 @@ from hydrolog.nogat_formulas import (
     Tolerance,
     Values,
     assert_within,
+)
+
+from hydrolog.morphometry._sources import (
+    AREA,
+    BASCIK,
+    BASCIK_URL,
+    BENDJOUDI_HUBERT,
+    BENDJOUDI_HUBERT_URL,
+    LENGTH,
+    PERIMETER,
+    WARTALSKA,
+    WARTALSKA_URL,
+    decimal_pi,
 )
 
 __all__ = [

@@ -27,7 +27,7 @@ from hydrolog._attribution import (
     provider_lines,
 )
 from hydrolog.catalog.inputs import read_table
-from hydrolog.cli.main import main
+from hydrolog.cli import main
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.testing import example_network_document
 

@@ -13,7 +13,7 @@ from __future__ import annotations
 from decimal import Decimal, localcontext
 from typing import Final
 
-from hydrolog.nogat_formulas import Range, Source, Variable
+from szkarpawa.nogat_formulas import Range, Source, Variable
 
 __all__ = [
     "AREA",

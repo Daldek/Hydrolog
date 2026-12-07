@@ -41,8 +41,8 @@ from collections.abc import Callable
 from decimal import Decimal, localcontext
 from typing import Final
 
-from hydrolog._formulas import checked_inputs, checked_outputs
-from hydrolog.nogat_formulas import (
+from szkarpawa import checked_inputs, checked_outputs
+from szkarpawa.nogat_formulas import (
     Constant,
     Constraint,
     FormulaSpec,

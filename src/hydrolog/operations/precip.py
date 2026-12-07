@@ -14,16 +14,14 @@ from typing import Any, Literal, get_args
 
 import numpy as np
 from numpy.typing import NDArray
+from szkarpawa import JsonResultMixin, Notice, OperationOutput, cite
 
 from hydrolog._attribution import (
     PMAXTP_SOURCE,
     PMAXTP_TERMS_URL,
     Attribution,
-    cite,
 )
 from hydrolog._pmaxtp import PmaxtpMethod, fetch_depth
-from hydrolog._serialization import JsonResultMixin
-from hydrolog.catalog.envelope import Notice, OperationOutput
 from hydrolog.catalog.inputs import load_depth_duration, load_stations
 from hydrolog.catalog.notices import notice
 from hydrolog.operations._common import (

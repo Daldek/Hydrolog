@@ -1,0 +1,440 @@
+{
+  "command": "hydrometrics rating-curve",
+  "computation_version": 1,
+  "cases": [
+    {
+      "name": "example-1",
+      "options": {
+        "input_file": "tests/fixtures/rating_curve_pairs.csv",
+        "level_column": "H",
+        "discharge_column": "Q",
+        "h0_initial": 40.0,
+        "remove_outliers": true
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-hydrometrics-rating-curve/1",
+          "a": 0.009320829694344807,
+          "b": 1.5127595126781153,
+          "h0": 39.11080947445628,
+          "r_squared": 0.9990930392371956,
+          "std_residuals": 0.3411813140594594,
+          "n_points": 14,
+          "n_outliers_removed": 1,
+          "first_year": null,
+          "last_year": null,
+          "periods": null,
+          "reference_level": null,
+          "reference_discharge_m3s": null,
+          "plausible": true,
+          "implausibility_reasons": []
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "unreferenced_formula",
+            "details": {
+              "formula": "rating_curve_plausibility",
+              "title": "Plausibility of a rating curve as the curve of one stage-discharge relation (Hydrolog's rule of ADR-0041)",
+              "formula_version": 1
+            }
+          }
+        ]
+      },
+      "sha256": "4ee14bb82217df914f2183c1f7d0e3ce7edbfada012759859cdb17a32cbccf4e",
+      "iterative": "scipy.optimize.minimize_scalar (Brent's bounded method, xatol 1e-12) over b and ln(depth of H0), then scipy.optimize.curve_fit (least_squares, trust region reflective, ftol/xtol/gtol 1e-12): the rating curve fit (hydrometrics.rating_curve.fit_rating_curve)"
+    },
+    {
+      "name": "example-2",
+      "options": {
+        "water_levels": [
+          62,
+          88,
+          115,
+          142,
+          170,
+          200,
+          235,
+          270
+        ],
+        "discharges": [
+          1.05,
+          3.4,
+          6.32,
+          10.48,
+          15.7,
+          20.5,
+          26.63,
+          34.92
+        ],
+        "h0_initial": 40.0
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-hydrometrics-rating-curve/1",
+          "a": 0.015292868963213947,
+          "b": 1.4249838223863842,
+          "h0": 43.79886189336053,
+          "r_squared": 0.9989862513968457,
+          "std_residuals": 0.3781844774298407,
+          "n_points": 8,
+          "n_outliers_removed": 0,
+          "first_year": null,
+          "last_year": null,
+          "periods": null,
+          "reference_level": null,
+          "reference_discharge_m3s": null,
+          "plausible": true,
+          "implausibility_reasons": []
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "outside_applicability",
+            "details": {
+              "method": "rating_curve_fit",
+              "parameter": "gaugings",
+              "field": "gaugings",
+              "value": 8,
+              "minimum": 12,
+              "maximum": null,
+              "constraint": "enough_gaugings",
+              "condition": "n >= 12: at least 12 to 15 gaugings of the period of analysis",
+              "source": "WMO (2010). Manual on Stream Gauging, Volume II: Computation of Discharge, WMO-No. 1044, Geneva, sect. 1.5.1, p. II.1-3: at a minimum the list of discharge measurements should include at least 12 to 15 measurements, all made during the period of analysis"
+            }
+          },
+          {
+            "level": "info",
+            "code": "unreferenced_formula",
+            "details": {
+              "formula": "rating_curve_plausibility",
+              "title": "Plausibility of a rating curve as the curve of one stage-discharge relation (Hydrolog's rule of ADR-0041)",
+              "formula_version": 1
+            }
+          }
+        ]
+      },
+      "sha256": "acdecb36542dcdfe3b9c795a889019fa8da80471e8379a454e4d34c9371b40e9",
+      "iterative": "scipy.optimize.minimize_scalar (Brent's bounded method, xatol 1e-12) over b and ln(depth of H0), then scipy.optimize.curve_fit (least_squares, trust region reflective, ftol/xtol/gtol 1e-12): the rating curve fit (hydrometrics.rating_curve.fit_rating_curve)"
+    },
+    {
+      "name": "example-3",
+      "options": {
+        "water_levels": [
+          -10,
+          5,
+          20,
+          40,
+          80,
+          120
+        ],
+        "discharges": [
+          0.5,
+          1.2,
+          2.5,
+          4.8,
+          10.1,
+          17.3
+        ]
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-hydrometrics-rating-curve/1",
+          "a": 0.004917326763345789,
+          "b": 1.6401391524830706,
+          "h0": -25.169831445527727,
+          "r_squared": 0.9997539969957553,
+          "std_residuals": 0.10198987205266626,
+          "n_points": 6,
+          "n_outliers_removed": 0,
+          "first_year": null,
+          "last_year": null,
+          "periods": null,
+          "reference_level": null,
+          "reference_discharge_m3s": null,
+          "plausible": true,
+          "implausibility_reasons": []
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "outside_applicability",
+            "details": {
+              "method": "rating_curve_fit",
+              "parameter": "gaugings",
+              "field": "gaugings",
+              "value": 6,
+              "minimum": 12,
+              "maximum": null,
+              "constraint": "enough_gaugings",
+              "condition": "n >= 12: at least 12 to 15 gaugings of the period of analysis",
+              "source": "WMO (2010). Manual on Stream Gauging, Volume II: Computation of Discharge, WMO-No. 1044, Geneva, sect. 1.5.1, p. II.1-3: at a minimum the list of discharge measurements should include at least 12 to 15 measurements, all made during the period of analysis"
+            }
+          },
+          {
+            "level": "info",
+            "code": "unreferenced_formula",
+            "details": {
+              "formula": "rating_curve_plausibility",
+              "title": "Plausibility of a rating curve as the curve of one stage-discharge relation (Hydrolog's rule of ADR-0041)",
+              "formula_version": 1
+            }
+          }
+        ]
+      },
+      "sha256": "6541b48f998b128afde8e3d87b1404cda01d10f53c8a59de3ae7e413027a29f4",
+      "iterative": "scipy.optimize.minimize_scalar (Brent's bounded method, xatol 1e-12) over b and ln(depth of H0), then scipy.optimize.curve_fit (least_squares, trust region reflective, ftol/xtol/gtol 1e-12): the rating curve fit (hydrometrics.rating_curve.fit_rating_curve)"
+    },
+    {
+      "name": "example-4",
+      "options": {
+        "input_file": "tests/fixtures/station_daily.csv",
+        "level_column": "H",
+        "discharge_column": "Q",
+        "date_column": "date",
+        "first_year": 2020,
+        "years_per_period": 2
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-hydrometrics-rating-curve/1",
+          "a": 0.012159830138179131,
+          "b": 1.625122464453568,
+          "h0": 37.816787529700186,
+          "r_squared": 0.9984375375059804,
+          "std_residuals": 0.3117605738246933,
+          "n_points": 1446,
+          "n_outliers_removed": 0,
+          "first_year": 2020,
+          "last_year": 2023,
+          "periods": [
+            {
+              "first_year": 2020,
+              "last_year": 2020,
+              "n_pairs": 366,
+              "a": 0.012433641453402052,
+              "b": 1.620970072578866,
+              "h0": 37.959690849068956,
+              "r_squared": 0.9990114693023914,
+              "std_residuals": 0.31001113432077476,
+              "n_points": 366,
+              "n_outliers_removed": 0,
+              "discharge_at_reference_m3s": 4.338832896716478,
+              "level_at_reference_discharge": 75.03247055610859,
+              "reason": null,
+              "plausible": true,
+              "implausibility_reasons": []
+            },
+            {
+              "first_year": 2021,
+              "last_year": 2022,
+              "n_pairs": 715,
+              "a": 0.011709570749235046,
+              "b": 1.6317527618258836,
+              "h0": 37.498432518190306,
+              "r_squared": 0.9982077940970722,
+              "std_residuals": 0.2956790849353141,
+              "n_points": 715,
+              "n_outliers_removed": 0,
+              "discharge_at_reference_m3s": 4.3351134188922185,
+              "level_at_reference_discharge": 75.0523900921005,
+              "reason": null,
+              "plausible": true,
+              "implausibility_reasons": []
+            },
+            {
+              "first_year": 2023,
+              "last_year": 2023,
+              "n_pairs": 365,
+              "a": 0.01176788446757827,
+              "b": 1.6320419545924292,
+              "h0": 37.67712450378525,
+              "r_squared": 0.9978199939397099,
+              "std_residuals": 0.34116894060902647,
+              "n_points": 365,
+              "n_outliers_removed": 0,
+              "discharge_at_reference_m3s": 4.327406612397213,
+              "level_at_reference_discharge": 75.09290180613425,
+              "reason": null,
+              "plausible": true,
+              "implausibility_reasons": []
+            }
+          ],
+          "reference_level": 75.0,
+          "reference_discharge_m3s": 4.345,
+          "plausible": true,
+          "implausibility_reasons": []
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "missing_pairs_removed",
+            "details": {
+              "missing": 10,
+              "total": 1821
+            }
+          },
+          {
+            "level": "info",
+            "code": "unreferenced_formula",
+            "details": {
+              "formula": "rating_curve_plausibility",
+              "title": "Plausibility of a rating curve as the curve of one stage-discharge relation (Hydrolog's rule of ADR-0041)",
+              "formula_version": 1
+            }
+          }
+        ]
+      },
+      "sha256": "df3ffd0611d7b77d9b5cc23468c5bfb34dae4ba6a9f0a86b6eadd5a983702856",
+      "iterative": "scipy.optimize.minimize_scalar (Brent's bounded method, xatol 1e-12) over b and ln(depth of H0), then scipy.optimize.curve_fit (least_squares, trust region reflective, ftol/xtol/gtol 1e-12): the rating curve fit (hydrometrics.rating_curve.fit_rating_curve)"
+    },
+    {
+      "name": "remove-outliers-inline",
+      "options": {
+        "water_levels": [
+          62,
+          75,
+          88,
+          101,
+          115,
+          142,
+          170,
+          200,
+          235,
+          270
+        ],
+        "discharges": [
+          1.05,
+          2.14,
+          3.4,
+          9.5,
+          6.32,
+          10.48,
+          15.7,
+          20.5,
+          26.63,
+          34.92
+        ],
+        "h0_initial": 40.0,
+        "remove_outliers": true,
+        "outlier_std": 1.5
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-hydrometrics-rating-curve/1",
+          "a": 0.014787578830409067,
+          "b": 1.4305166565908218,
+          "h0": 43.2094455116124,
+          "r_squared": 0.9991113925827089,
+          "std_residuals": 0.3545563867307338,
+          "n_points": 9,
+          "n_outliers_removed": 1,
+          "first_year": null,
+          "last_year": null,
+          "periods": null,
+          "reference_level": null,
+          "reference_discharge_m3s": null,
+          "plausible": true,
+          "implausibility_reasons": []
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "outside_applicability",
+            "details": {
+              "method": "rating_curve_fit",
+              "parameter": "gaugings",
+              "field": "gaugings",
+              "value": 10,
+              "minimum": 12,
+              "maximum": null,
+              "constraint": "enough_gaugings",
+              "condition": "n >= 12: at least 12 to 15 gaugings of the period of analysis",
+              "source": "WMO (2010). Manual on Stream Gauging, Volume II: Computation of Discharge, WMO-No. 1044, Geneva, sect. 1.5.1, p. II.1-3: at a minimum the list of discharge measurements should include at least 12 to 15 measurements, all made during the period of analysis"
+            }
+          },
+          {
+            "level": "warning",
+            "code": "outside_applicability",
+            "details": {
+              "method": "rating_curve_fit",
+              "parameter": "gaugings",
+              "field": "gaugings",
+              "value": 9,
+              "minimum": 12,
+              "maximum": null,
+              "constraint": "enough_gaugings",
+              "condition": "n >= 12: at least 12 to 15 gaugings of the period of analysis",
+              "source": "WMO (2010). Manual on Stream Gauging, Volume II: Computation of Discharge, WMO-No. 1044, Geneva, sect. 1.5.1, p. II.1-3: at a minimum the list of discharge measurements should include at least 12 to 15 measurements, all made during the period of analysis"
+            }
+          },
+          {
+            "level": "info",
+            "code": "unreferenced_formula",
+            "details": {
+              "formula": "rating_curve_plausibility",
+              "title": "Plausibility of a rating curve as the curve of one stage-discharge relation (Hydrolog's rule of ADR-0041)",
+              "formula_version": 1
+            }
+          }
+        ]
+      },
+      "sha256": "ebbebc2aff7094424ebf9968074f1896510f99d3c42545e3b3613297e9961ecb",
+      "iterative": "scipy.optimize.minimize_scalar (Brent's bounded method, xatol 1e-12) over b and ln(depth of H0), then scipy.optimize.curve_fit (least_squares, trust region reflective, ftol/xtol/gtol 1e-12): the rating curve fit (hydrometrics.rating_curve.fit_rating_curve)"
+    },
+    {
+      "name": "error-length-mismatch",
+      "options": {
+        "water_levels": [
+          62,
+          88,
+          115
+        ],
+        "discharges": [
+          1.05,
+          3.4
+        ]
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "discharges",
+            "reason": "length_mismatch",
+            "water_levels": 3,
+            "discharges": 2
+          }
+        }
+      },
+      "sha256": "8085519c31665620be5e949b1dfeb63ed87d2ad03bea453e2100167c372734dc"
+    },
+    {
+      "name": "error-too-few-pairs",
+      "options": {
+        "water_levels": [
+          62,
+          88
+        ],
+        "discharges": [
+          1.05,
+          3.4
+        ]
+      },
+      "canonical": {
+        "error": {
+          "code": "calculation_error",
+          "details": {
+            "count": 2,
+            "minimum": 3
+          }
+        }
+      },
+      "sha256": "dd858db9e7154849a658d4a9008cd14e611b566b57469fcfbf7de823a990cc10"
+    }
+  ]
+}

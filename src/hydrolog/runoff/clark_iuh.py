@@ -22,11 +22,13 @@ from typing import Final, cast
 
 import numpy as np
 from numpy.typing import NDArray
-
-from hydrolog._formulas import checked_inputs, checked_outputs
-from hydrolog._ranges import warn_if_outside
-from hydrolog._serialization import JsonResultMixin
-from hydrolog.nogat_formulas import (
+from szkarpawa import (
+    JsonResultMixin,
+    checked_inputs,
+    checked_outputs,
+    constraint_option,
+)
+from szkarpawa.nogat_formulas import (
     Constant,
     Constraint,
     FormulaSpec,
@@ -43,6 +45,8 @@ from hydrolog.nogat_formulas import (
     assert_within,
     convert,
 )
+
+from hydrolog._ranges import warn_if_outside
 from hydrolog.routing._kernels import route_linear_reservoir
 from hydrolog.runoff._uh_specs import (
     AREA,
@@ -951,6 +955,9 @@ def clark_lag_time(tc_min: float, r_min: float) -> float:
 
 SPECS: Final = (CLARK, CLARK_LAG)
 """The Tier A formulas of the module."""
+
+# The refusal of the precondition names the option it is about (``details.option``)
+constraint_option(CLARK, "step_stable", "timestep_min")
 
 
 # --- the interface of earlier versions ------------------------------------------------

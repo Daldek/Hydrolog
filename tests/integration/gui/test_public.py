@@ -21,9 +21,8 @@ import pytest
 pytest.importorskip("starlette")
 
 from starlette.testclient import TestClient
-
-from hydrolog.server.nogat_logging import ServerLog
-from tests.contract._nogat import validator
+from szkarpawa.nogat_logging import ServerLog
+from szkarpawa.schemas import validator
 
 ADDRESS = "203.0.113.7"
 OTHER_ADDRESS = "198.51.100.2"

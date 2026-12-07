@@ -10,13 +10,14 @@ minutes and hours. Each command serves the typical ranges it checks
 
 from __future__ import annotations
 
+from szkarpawa import Command, Option
+
 from hydrolog.catalog.groups._typical import (
     TC_METHODS,
     WATERSHED_TC_RANGES,
     formula_ranges,
     typically,
 )
-from hydrolog.catalog.spec import Command, Option
 
 _KERBY_TABLE_PL = (
     "Typowe wartości N: 0,02 gładka nawierzchnia nieprzepuszczalna; 0,10 gładka "
@@ -146,6 +147,7 @@ COMMANDS: tuple[Command, ...] = (
                 "parameters": {"length_km": 8.2, "slope_m_per_m": 0.023},
             },
         ),
+        computation_version=1,
     ),
     Command(
         name="tc nrcs",
@@ -225,6 +227,7 @@ COMMANDS: tuple[Command, ...] = (
                 "parameters": {"length_km": 8.2, "slope_m_per_m": 0.023, "cn": 72.0},
             },
         ),
+        computation_version=1,
     ),
     Command(
         name="tc giandotti",
@@ -313,6 +316,7 @@ COMMANDS: tuple[Command, ...] = (
                 },
             },
         ),
+        computation_version=1,
     ),
     Command(
         name="tc faa",
@@ -406,6 +410,7 @@ COMMANDS: tuple[Command, ...] = (
                 },
             },
         ),
+        computation_version=1,
     ),
     Command(
         name="tc kerby",
@@ -487,6 +492,7 @@ COMMANDS: tuple[Command, ...] = (
                 },
             },
         ),
+        computation_version=1,
     ),
     Command(
         name="tc kerby-kirpich",
@@ -626,6 +632,7 @@ COMMANDS: tuple[Command, ...] = (
                 },
             },
         ),
+        computation_version=1,
     ),
     Command(
         name="tc watershed",
@@ -794,5 +801,6 @@ COMMANDS: tuple[Command, ...] = (
                 "parameters": {"length_km": 12.5, "slope_m_per_m": 0.025, "cn": 72.0},
             },
         ),
+        computation_version=1,
     ),
 )

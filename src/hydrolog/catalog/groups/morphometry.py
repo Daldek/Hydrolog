@@ -5,7 +5,7 @@ The operation is in :mod:`hydrolog.operations.morphometry`.
 
 from __future__ import annotations
 
-from hydrolog.catalog.spec import Command, Option
+from szkarpawa import Command, Option
 
 COMMANDS: tuple[Command, ...] = (
     Command(
@@ -131,5 +131,6 @@ COMMANDS: tuple[Command, ...] = (
                 },
             },
         ),
+        computation_version=1,
     ),
 )

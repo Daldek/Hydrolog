@@ -11,9 +11,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from hydrolog.catalog import run_command
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.statistics import precipitation_spells
+from hydrolog.tool import TOOL
 
 FIXTURE = Path(__file__).resolve().parents[1] / "fixtures" / "meteo_daily.csv"
 
@@ -24,7 +24,7 @@ def _days(first: str, count: int) -> list[str]:
 
 
 def _result(command: str, **options) -> dict:
-    return run_command(command, options).to_dict()["result"]
+    return TOOL.run_command(command, options).to_dict()["result"]
 
 
 def _without_list(result: dict) -> str:
@@ -69,7 +69,7 @@ class TestMinDurationDays:
     @pytest.mark.parametrize("value", [0, -3])
     def test_below_one_is_a_validation_error(self, value):
         with pytest.raises(InvalidParameterError) as caught:
-            run_command(
+            TOOL.run_command(
                 "meteo spells", {"input_file": str(FIXTURE), "min_duration_days": value}
             )
         assert caught.value.code == "validation_error"

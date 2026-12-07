@@ -12,9 +12,9 @@ from pathlib import Path
 import pytest
 from hypothesis import given
 from scipy.optimize import brentq
+from szkarpawa import recording_formulas
+from szkarpawa.testing.formulas import ERRORS, as_standard
 
-from hydrolog._formula_versions import recording
-from hydrolog._formulas import ERRORS
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.nogat_formulas import (
     Case,
@@ -38,8 +38,6 @@ from hydrolog.runoff.nash_iuh import (
     lutz_parameters,
     urban_regression_parameters,
 )
-
-from ._formula_checks import as_standard
 
 pytestmark = pytest.mark.formula
 
@@ -169,7 +167,7 @@ def test_a_centroid_beyond_the_main_stream_is_refused_on_lc():
 
 
 def test_from_lutz_gives_the_estimate_of_the_spec():
-    with recording() as versions:
+    with recording_formulas() as versions:
         cascade = NashIUH.from_lutz(**EXAMPLE)
     estimate = lutz_parameters(
         length_km=4.3,
@@ -204,7 +202,7 @@ def test_urban_properties(inputs):
 
 
 def test_from_urban_regression_gives_the_estimate_of_the_spec():
-    with recording() as used:
+    with recording_formulas() as used:
         cascade = NashIUH.from_urban_regression(
             area_km2=26.9, effective_precip_mm=10.0, duration_h=1.0, urban_fraction=0.32
         )

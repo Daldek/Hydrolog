@@ -1,18 +1,18 @@
-"""Operation layer: one public function per catalog command (spec section 6.3).
+"""Operation layer: one public function per catalog command of Hydrolog.
 
-Every command of :mod:`hydrolog.catalog` calls exactly one function of this package
-(``Command.function`` = ``"hydrolog.operations.<name>"``). The functions are the
-Python surface for Retman handlers and for ``retman-scaffold`` (signature and
-docstring parsing), so each one is
+Every command of Hydrolog's catalog (:mod:`hydrolog.catalog.groups`) calls exactly one
+function of this package (``Command.function`` = ``"hydrolog.operations.<name>"``);
+the framework's commands (``config show``, ``commands list|schema|guide|batch``) are
+Szkarpawa's. The functions are the Python surface for Retman handlers and for
+``retman-scaffold`` (signature and docstring parsing), so each one is
 
 * public and documented (NumPy docstring, English),
 * fully type-hinted, keyword-only, with ``Literal`` for choices,
 * taking JSON-friendly inputs (numbers, strings, lists, paths as ``str``) whose names
   equal the catalog options,
-* returning a :class:`~hydrolog._serialization.JsonResultMixin` result (or a small
-  result dataclass defined next to it), or a
-  :class:`~hydrolog.catalog.envelope.OperationOutput` when it has notices or writes
-  files (return protocol: :mod:`hydrolog.catalog.envelope`).
+* returning a :class:`~szkarpawa.JsonResultMixin` result (or a small result dataclass
+  defined next to it), or a :class:`~szkarpawa.OperationOutput` when it has notices or
+  writes files (the return protocol of :mod:`szkarpawa.catalog.envelope`).
 
 Operations compose the existing classes and functions; they contain no new
 hydrology. Series, stations and watershed parameters are loaded with
@@ -24,8 +24,7 @@ Layout: one module per command group, named like the group module of
 (``tc_kirpich``); they are re-exported here, so
 ``function="hydrolog.operations.<name>"``
 resolves to this package, and listed in ``__all__``. A new group adds its import and
-its names below, in the order of ``hydrolog.catalog.groups.GROUP_MODULES``; the
-``commands`` group (``meta``) stays last.
+its names below, in the order of ``hydrolog.catalog.groups.GROUP_MODULES``.
 """
 
 from __future__ import annotations
@@ -42,7 +41,6 @@ from hydrolog.operations.cn import (
     cn_range,
     cn_weighted,
 )
-from hydrolog.operations.config import ConfigShow, config_show
 from hydrolog.operations.gui import GuiServeResult, gui_serve
 from hydrolog.operations.hydrograph import (
     HydrographGenerateResult,
@@ -56,15 +54,6 @@ from hydrolog.operations.hydrometrics import (
     WaterLevelAnalysis,
     hydrometrics_rating_curve,
     hydrometrics_water_level_zones,
-)
-from hydrolog.operations.meta import (
-    BatchFailure,
-    BatchResult,
-    GuideDocument,
-    commands_batch,
-    commands_guide,
-    commands_list,
-    commands_schema,
 )
 from hydrolog.operations.meteo import (
     meteo_hydrothermal,
@@ -245,18 +234,7 @@ __all__ = [
     # view
     "ViewAttribution",
     "view_attribution",
-    # config
-    "ConfigShow",
-    "config_show",
     # gui
     "GuiServeResult",
     "gui_serve",
-    # commands
-    "BatchFailure",
-    "BatchResult",
-    "GuideDocument",
-    "commands_batch",
-    "commands_guide",
-    "commands_list",
-    "commands_schema",
 ]

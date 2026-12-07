@@ -20,9 +20,9 @@ import pytest
 from hypothesis import example, given
 from hypothesis.extra.numpy import arrays
 from scipy.optimize import brentq
+from szkarpawa import recording_formulas
+from szkarpawa.testing.formulas import ERRORS, as_standard
 
-from hydrolog._formula_versions import recording
-from hydrolog._formulas import ERRORS
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.nogat_formulas import (
     Case,
@@ -47,8 +47,6 @@ from hydrolog.routing.formulas.cunge import (
     muskingum_cunge_route,
 )
 from hydrolog.routing.formulas.manning import MANNING_NORMAL_FLOW, normal_flow
-
-from ._formula_checks import as_standard
 
 pytestmark = pytest.mark.formula
 
@@ -308,7 +306,7 @@ def test_the_delegated_root_finder_finds_a_known_root():
 
 
 def test_the_formulas_record_their_versions():
-    with recording() as used:
+    with recording_formulas() as used:
         muskingum_cunge_route([0.0, 1.0, 0.0], 6.0, 2.6, 0.001, 1.0, 20.0, 20.0, 2, 0.0)
         normal_flow(10.0, 0.001, 4.0, 2.0, 0.035)
 
@@ -333,7 +331,7 @@ def test_a_trickle_or_a_hairline_section_gets_a_flow_or_a_refusal():
 
 
 def test_the_section_flows_through_the_formula():
-    with recording() as used:
+    with recording_formulas() as used:
         state = TrapezoidalSection(4.0, 2.0, 0.035).flow(10.0, 0.001)
     flow = normal_flow(10.0, 0.001, 4.0, 2.0, 0.035)
 
@@ -355,7 +353,7 @@ def test_the_reach_routes_through_the_formulas():
         side_slope_m_per_m=2.0,
     )
 
-    with recording() as used:
+    with recording_formulas() as used:
         result = reach.route(inflow, extend_min=0.0)
     parameters = result.parameters
     step = inflow.timestep_min / parameters["substeps"]

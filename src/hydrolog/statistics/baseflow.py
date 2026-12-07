@@ -76,11 +76,8 @@ from typing import Final
 import numpy as np
 from numpy.typing import NDArray
 from scipy.signal import lfilter
-
-from hydrolog._formulas import checked_inputs, checked_outputs
-from hydrolog._serialization import JsonResultMixin
-from hydrolog.exceptions import InvalidParameterError
-from hydrolog.nogat_formulas import (
+from szkarpawa import JsonResultMixin, checked_inputs, checked_outputs
+from szkarpawa.nogat_formulas import (
     Conservation,
     Constant,
     Constraint,
@@ -97,6 +94,8 @@ from hydrolog.nogat_formulas import (
     Values,
     Variable,
 )
+
+from hydrolog.exceptions import InvalidParameterError
 from hydrolog.statistics._hydrological_year import (
     days_in_hydrological_year,
     hydrological_year,

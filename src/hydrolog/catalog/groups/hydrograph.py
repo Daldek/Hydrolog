@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import dataclasses
 
+from szkarpawa import Command, Option, RangeCheck
+
 from hydrolog._ranges import NASH_INPUTS
 from hydrolog.catalog.groups._attribution import ATTRIBUTION
 from hydrolog.catalog.groups._typical import (
@@ -20,7 +22,6 @@ from hydrolog.catalog.groups._typical import (
     typically,
 )
 from hydrolog.catalog.groups.precip import HYETOGRAPH_OPTIONS
-from hydrolog.catalog.spec import Command, Option, RangeCheck
 
 _UH_MODELS = ("scs", "nash", "clark", "snyder")
 
@@ -623,5 +624,6 @@ COMMANDS: tuple[Command, ...] = (
                 "nash_estimation": "lutz",
             },
         ),
+        computation_version=1,
     ),
 )

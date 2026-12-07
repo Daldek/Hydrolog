@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+from szkarpawa import Command, Option, RangeCheck
+
 from hydrolog.catalog.groups._attribution import ATTRIBUTION
-from hydrolog.catalog.spec import Command, Option, RangeCheck
 
 COMMANDS: tuple[Command, ...] = (
     Command(
@@ -175,5 +176,6 @@ COMMANDS: tuple[Command, ...] = (
             {"cn": 80, "precipitation_mm": 75.0, "amc": "III"},
             {"cn": 72, "values": [2.5, 5.0, 12.5, 15.0, 8.0, 4.0, 3.0]},
         ),
+        computation_version=1,
     ),
 )

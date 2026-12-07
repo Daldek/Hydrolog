@@ -27,9 +27,9 @@ from typing import Final, Literal, cast, get_args
 import numpy as np
 from numpy.typing import NDArray
 from scipy.stats import kstest
+from szkarpawa import JsonResultMixin
 
 from hydrolog._ranges import typical_range
-from hydrolog._serialization import JsonResultMixin
 from hydrolog._warnings import (
     DistributionLeftOut,
     IntervalNotComputed,

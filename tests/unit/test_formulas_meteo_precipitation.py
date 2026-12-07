@@ -11,9 +11,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 from hypothesis import example, given
+from szkarpawa.testing.formulas import ERRORS, as_standard
 
-from hydrolog._formulas import ERRORS
-from hydrolog.catalog import run_command
 from hydrolog.nogat_formulas import (
     Case,
     FormulaSpec,
@@ -43,8 +42,8 @@ from hydrolog.statistics.meteo_precipitation import (
     wet_day_percentile,
 )
 from hydrolog.statistics.regime import SEASONALITY_INDEX, seasonality_index
+from hydrolog.tool import TOOL
 
-from ._formula_checks import as_standard
 from ._warszawa import DATES, P
 
 pytestmark = pytest.mark.formula
@@ -152,7 +151,9 @@ def test_si_class_properties(inputs):
     ],
 )
 def test_the_series_record_the_versions_of_their_formulas(index, specs):
-    envelope = run_command("meteo precipitation", {**DECADE, "index": index}).to_dict()
+    envelope = TOOL.run_command(
+        "meteo precipitation", {**DECADE, "index": index}
+    ).to_dict()
 
     assert envelope["formula_versions"] == {
         spec.name: spec.formula_version

@@ -23,10 +23,9 @@ import hypothesis.strategies as st
 import numpy as np
 import pytest
 from hypothesis import given
+from szkarpawa import OutsideApplicability, UnreferencedFormula, recording_formulas
+from szkarpawa.testing.formulas import ERRORS, as_standard
 
-from hydrolog._formula_versions import recording
-from hydrolog._formulas import ERRORS
-from hydrolog._warnings import OutsideApplicability, UnreferencedFormula
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.hydrometrics import rating_curve
 from hydrolog.hydrometrics.rating_curve import (
@@ -57,8 +56,6 @@ from hydrolog.nogat_formulas import (
     strategies,
     type_cases,
 )
-
-from ._formula_checks import as_standard
 
 pytestmark = pytest.mark.formula
 
@@ -557,7 +554,7 @@ def test_the_zones_of_the_class_are_those_of_its_histogram():
 
 
 def test_the_formulas_record_their_versions():
-    with recording() as used, warnings.catch_warnings():
+    with recording_formulas() as used, warnings.catch_warnings():
         warnings.simplefilter("ignore")
         RatingCurve(PAIRS_H, PAIRS_Q).fit(h0_initial=41.2, remove_outliers=True)
         rating_curve_plausibility(PAIRS_H, 1.62, 32.0)

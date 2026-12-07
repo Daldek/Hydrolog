@@ -92,7 +92,8 @@ import warnings
 from collections.abc import Mapping, Sequence
 from typing import TYPE_CHECKING, Any, Final
 
-from hydrolog._serialization import to_jsonable
+from szkarpawa import to_jsonable
+
 from hydrolog._warnings import PositionsIgnored
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.routing._layout import Layout, Point, given_layout, layout

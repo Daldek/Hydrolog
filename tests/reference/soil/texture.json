@@ -1,0 +1,288 @@
+{
+  "command": "soil texture",
+  "computation_version": 1,
+  "cases": [
+    {
+      "name": "example-1",
+      "options": {
+        "clay": 200,
+        "sand": 400,
+        "silt": 400
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-soil-texture/1",
+          "texture_class": "loam",
+          "texture_code": 4,
+          "hsg": "B",
+          "hsg_code": 2
+        },
+        "notices": []
+      },
+      "sha256": "fd321dac06ac4b4585dc6acb0f7cf2472452a15952ffb790abc3ee35bee6b3df"
+    },
+    {
+      "name": "example-2",
+      "options": {
+        "clay": 45,
+        "sand": 20,
+        "silt": 35
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-soil-texture/1",
+          "texture_class": "clay",
+          "texture_code": 12,
+          "hsg": "D",
+          "hsg_code": 4
+        },
+        "notices": []
+      },
+      "sha256": "9c2f08bba9579e131b19b39582bdbef750764bcae3203b55690e6810652f0a06"
+    },
+    {
+      "name": "sand",
+      "options": {
+        "clay": 5,
+        "sand": 92,
+        "silt": 3
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-soil-texture/1",
+          "texture_class": "sand",
+          "texture_code": 1,
+          "hsg": "A",
+          "hsg_code": 1
+        },
+        "notices": []
+      },
+      "sha256": "54e3d33ebb738b6037e6c0c650f49066e234fea54fe610f2032736f02aad6600"
+    },
+    {
+      "name": "loamy-sand",
+      "options": {
+        "clay": 5,
+        "sand": 82,
+        "silt": 13
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-soil-texture/1",
+          "texture_class": "loamy_sand",
+          "texture_code": 2,
+          "hsg": "A",
+          "hsg_code": 1
+        },
+        "notices": []
+      },
+      "sha256": "d5f9c6b9a396cc944321296d398e41180f7211566d8f82d26e5e950273457571"
+    },
+    {
+      "name": "sandy-loam",
+      "options": {
+        "clay": 10,
+        "sand": 65,
+        "silt": 25
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-soil-texture/1",
+          "texture_class": "sandy_loam",
+          "texture_code": 3,
+          "hsg": "B",
+          "hsg_code": 2
+        },
+        "notices": []
+      },
+      "sha256": "e33a927790fb15c81c330972ee54912bbe5b333642ef8cfbf40ddc7f8cf9621e"
+    },
+    {
+      "name": "silt-loam",
+      "options": {
+        "clay": 15,
+        "sand": 20,
+        "silt": 65
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-soil-texture/1",
+          "texture_class": "silt_loam",
+          "texture_code": 5,
+          "hsg": "B",
+          "hsg_code": 2
+        },
+        "notices": []
+      },
+      "sha256": "30a42fec3beb47ac328d521a35ad6d47f022c0551299292c0f064fa8f1c438f4"
+    },
+    {
+      "name": "silt",
+      "options": {
+        "clay": 5,
+        "sand": 5,
+        "silt": 90
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-soil-texture/1",
+          "texture_class": "silt",
+          "texture_code": 6,
+          "hsg": "B",
+          "hsg_code": 2
+        },
+        "notices": []
+      },
+      "sha256": "4b1654ae63d6cf9e8245359a28ff3dde37ce1b080f08b8bb94793d30d946fdc4"
+    },
+    {
+      "name": "sandy-clay-loam",
+      "options": {
+        "clay": 25,
+        "sand": 65,
+        "silt": 10
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-soil-texture/1",
+          "texture_class": "sandy_clay_loam",
+          "texture_code": 7,
+          "hsg": "C",
+          "hsg_code": 3
+        },
+        "notices": []
+      },
+      "sha256": "2a879a11ceccf8a4f4f2e8609c16925755e64280fe38d3b6ff18b6af1eb2c02a"
+    },
+    {
+      "name": "clay-loam",
+      "options": {
+        "clay": 33,
+        "sand": 33,
+        "silt": 34
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-soil-texture/1",
+          "texture_class": "clay_loam",
+          "texture_code": 8,
+          "hsg": "C",
+          "hsg_code": 3
+        },
+        "notices": []
+      },
+      "sha256": "1599b66bfd8216dd322ae9c057d838200d81f45ac615e0ad07d4df53ae22a429"
+    },
+    {
+      "name": "silty-clay-loam",
+      "options": {
+        "clay": 33,
+        "sand": 10,
+        "silt": 57
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-soil-texture/1",
+          "texture_class": "silty_clay_loam",
+          "texture_code": 9,
+          "hsg": "C",
+          "hsg_code": 3
+        },
+        "notices": []
+      },
+      "sha256": "7edecfe01d2052bbeeca4cba89a441c7ffc24ee80097283ca83cc2d80a8aa143"
+    },
+    {
+      "name": "sandy-clay",
+      "options": {
+        "clay": 40,
+        "sand": 52,
+        "silt": 8
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-soil-texture/1",
+          "texture_class": "sandy_clay",
+          "texture_code": 10,
+          "hsg": "D",
+          "hsg_code": 4
+        },
+        "notices": []
+      },
+      "sha256": "946c5038a83e0bbdd99a2e1c94cb7a11a24b4c1168a806a3a77ce10ae8e3120c"
+    },
+    {
+      "name": "silty-clay",
+      "options": {
+        "clay": 45,
+        "sand": 5,
+        "silt": 50
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-soil-texture/1",
+          "texture_class": "silty_clay",
+          "texture_code": 11,
+          "hsg": "D",
+          "hsg_code": 4
+        },
+        "notices": []
+      },
+      "sha256": "c87b106fa007143a8bef045a5070f04bda4778c8b240824895ef472b2a2977e5"
+    },
+    {
+      "name": "error-zero-total",
+      "options": {
+        "clay": 0,
+        "sand": 0,
+        "silt": 0
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "reason": "precondition_failed",
+            "formula": "usda_texture",
+            "constraint": "positive_total",
+            "class": "precondition",
+            "text": "clay + sand + silt > 0",
+            "source": "Soil Science Division Staff (2017). Soil Survey Manual. USDA Agriculture Handbook No. 18 (minor amendments February 2018). USDA-NRCS, Washington, DC, ch. 3, 'Definitions of Soil Texture Classes and Subclasses', pp. 122-124 (sands and loamy sands p. 122, sandy loams p. 123, loam to clay p. 124); the textural triangle, Fig. 3-7, p. 125"
+          }
+        }
+      },
+      "sha256": "e61cb5c7e6cb4e7485343f7afe0cf05981bbce516f5f74c9292f4ea22d2f801d"
+    },
+    {
+      "name": "error-negative",
+      "options": {
+        "clay": -5,
+        "sand": 60,
+        "silt": 45
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "clay",
+            "reason": "minimum",
+            "minimum": 0,
+            "value": -5.0
+          }
+        }
+      },
+      "sha256": "f7fd123638fe1a47edd11025f1197a718b332028161c823fbbd6835121115b87"
+    }
+  ]
+}

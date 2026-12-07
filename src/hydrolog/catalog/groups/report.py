@@ -8,13 +8,14 @@ operation is in :mod:`hydrolog.operations.report`.
 
 from __future__ import annotations
 
-from hydrolog.catalog.groups._output import CHECK, FORCE
+from szkarpawa import Command, Option
+from szkarpawa.catalog.options import CHECK, FORCE
+
 from hydrolog.catalog.groups.hydrograph import (
     GENERATE_ONE_OF,
     GENERATE_OPTIONS,
     GENERATE_RANGES,
 )
-from hydrolog.catalog.spec import Command, Option
 
 _FIXTURES = "tests/fixtures"
 
@@ -182,5 +183,6 @@ COMMANDS: tuple[Command, ...] = (
                 "cn_used": 75.0,
             },
         ),
+        computation_version=1,
     ),
 )

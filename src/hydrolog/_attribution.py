@@ -39,31 +39,34 @@ known terms becomes its new line, and IMGW-PIB's summary of its terms (N) and an
 zostały przetworzone (…)”, whatever the words in parentheses: Obserwator's, Hydrolog's
 own) is the CP of today (ECO-071, DEV-20.4), so it is written once.
 
-A command collects the lines of its run: :func:`~hydrolog.catalog.run_command` opens
-:func:`collecting`, the readers of input files :func:`cite` the lines a file carries
-(the CSV columns ``attribution`` and ``terms_notice``, the ``attribution_source`` and
-``attribution_processed`` of a file of Obserwator 3.0.x or older, the fields
-``attribution`` and ``terms_notice`` of a JSON document, a Kartograf raster's sidecar
-``<file>.meta.json`` or its SoilGrids name, :func:`lines_of_kartograf`), an operation
-cites its option ``attribution`` and the lines of its own source, a writing operation
-puts :func:`current` into its files, and the envelope gets the fields ``attribution``
-and ``terms_notice``.
+A command collects the lines of its run with Szkarpawa's machinery
+(:func:`szkarpawa.cite`, :func:`szkarpawa.current_attribution`): the framework opens a
+collector around each operation whose type is Hydrolog's :class:`Attribution` (the
+``attribution`` of Hydrolog's :class:`~szkarpawa.Tool` is
+:meth:`Attribution.from_lines`), the readers of input files cite the lines a file
+carries (the CSV columns ``attribution`` and ``terms_notice``, the
+``attribution_source`` and ``attribution_processed`` of a file of Obserwator 3.0.x or
+older, the fields ``attribution`` and ``terms_notice`` of a JSON document, a Kartograf
+raster's sidecar ``<file>.meta.json`` or its SoilGrids name,
+:func:`lines_of_kartograf`), an operation cites its option ``attribution`` and the
+lines of its own source, a writing operation puts the lines collected so far into its
+files, and the envelope gets the fields ``attribution`` and ``terms_notice``.
 
-The module is a leaf (standard library only), so the catalog, the readers and the
-operations import it without cycles.
+The module is a leaf (standard library and Szkarpawa's protocol only), so the catalog,
+the readers and the operations import it without cycles.
 """
 
 from __future__ import annotations
 
-import contextlib
-import contextvars
 import json
 import os
 import re
 from collections.abc import Iterable, Iterator, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Final, Literal, get_args
+
+from szkarpawa import AttributionLike
 
 __all__ = [
     "ATTRIBUTION_FILE",
@@ -85,13 +88,9 @@ __all__ = [
     "TERMS_HYDRO",
     "TERMS_PMAXTP",
     "Attribution",
-    "Collector",
     "Provider",
     "attribution_text",
-    "cite",
-    "collecting",
     "csv_with_attribution",
-    "current",
     "lines_of_columns",
     "lines_of_document",
     "lines_of_kartograf",
@@ -378,8 +377,14 @@ class Attribution:
             other_terms=_union(other_terms),
         )
 
-    def __or__(self, other: Attribution) -> Attribution:
-        """Return the lines of both products, each once."""
+    def __or__(self, other: AttributionLike, /) -> Attribution:
+        """Return the lines of both products, each once.
+
+        Lines of another type (any :class:`~szkarpawa.AttributionLike`) are recognised
+        as the lines of an input are (:meth:`from_lines`).
+        """
+        if not isinstance(other, Attribution):
+            other = Attribution.from_lines(other.lines, other.terms_notice)
         return Attribution(
             providers=self.providers | other.providers,
             other_lines=_union(self.other_lines, other.other_lines),
@@ -478,7 +483,7 @@ def _column(lines: Sequence[str], rows: int) -> list[str]:
     return cells + [""] * (rows - len(cells))
 
 
-def attribution_text(attribution: Attribution, existing: str = "") -> str:
+def attribution_text(attribution: AttributionLike, existing: str = "") -> str:
     """Return the text of :data:`ATTRIBUTION_FILE` (DEV-20.5).
 
     One line per line, the attribution lines first, then the terms notice; the lines of
@@ -486,7 +491,7 @@ def attribution_text(attribution: Attribution, existing: str = "") -> str:
 
     Parameters
     ----------
-    attribution : Attribution
+    attribution : AttributionLike
         The lines of the data written.
     existing : str, optional
         The text of the file already there.
@@ -500,7 +505,7 @@ def attribution_text(attribution: Attribution, existing: str = "") -> str:
     return "".join(f"{line}\n" for line in (*merged.lines, *merged.terms_notice))
 
 
-def csv_with_attribution(text: str, attribution: Attribution) -> str:
+def csv_with_attribution(text: str, attribution: AttributionLike) -> str:
     """Append the columns ``attribution`` and ``terms_notice`` to a CSV table.
 
     The form of DEV-20.5: two trailing columns, one line per cell from the first data
@@ -512,7 +517,7 @@ def csv_with_attribution(text: str, attribution: Attribution) -> str:
     text : str
         The table: a header and at least one data row, comma separated, LF line ends
         (Hydrolog's tables, ``Hydrograph.to_table``).
-    attribution : Attribution
+    attribution : AttributionLike
         The lines of the table's data.
 
     Returns
@@ -620,76 +625,3 @@ def lines_of_kartograf(path: str | os.PathLike[str]) -> Attribution:
     if isinstance(document, Mapping) and document.get("dataset") == _SOILGRIDS_DATASET:
         found = found | Attribution.of("soilgrids")
     return found
-
-
-@dataclass
-class Collector:
-    """The lines a run has met so far (see :func:`collecting`).
-
-    Attributes
-    ----------
-    value : Attribution
-        Their union.
-    """
-
-    value: Attribution = field(default_factory=Attribution)
-
-    def add(self, attribution: Attribution) -> None:
-        """Merge ``attribution`` into :attr:`value`."""
-        self.value = self.value | attribution
-
-
-_ACTIVE: contextvars.ContextVar[Collector | None] = contextvars.ContextVar(
-    "hydrolog_attribution", default=None
-)
-
-
-@contextlib.contextmanager
-def collecting() -> Iterator[Collector]:
-    """Collect the lines that :func:`cite` meets inside the block.
-
-    A block inside another hands its lines to the outer one when it ends.
-
-    Yields
-    ------
-    Collector
-        The lines met, complete when the block ends.
-    """
-    outer = _ACTIVE.get()
-    collector = Collector()
-    token = _ACTIVE.set(collector)
-    try:
-        yield collector
-    finally:
-        _ACTIVE.reset(token)
-        if outer is not None:
-            outer.add(collector.value)
-
-
-def cite(attribution: Attribution | Iterable[str] | None) -> None:
-    """Record lines of the data a run uses (nothing outside :func:`collecting`).
-
-    Parameters
-    ----------
-    attribution : Attribution, iterable of str or None
-        The lines, or lines to recognise (:meth:`Attribution.from_lines`, attribution
-        and terms lines mixed, as the option ``attribution`` gives them).
-    """
-    collector = _ACTIVE.get()
-    if collector is None or attribution is None:
-        return
-    if not isinstance(attribution, Attribution):
-        attribution = Attribution.from_lines(attribution)
-    collector.add(attribution)
-
-
-def current() -> Attribution:
-    """Return the lines the run has met so far (empty outside :func:`collecting`).
-
-    Returns
-    -------
-    Attribution
-        What a writing operation puts into its files.
-    """
-    collector = _ACTIVE.get()
-    return Attribution() if collector is None else collector.value

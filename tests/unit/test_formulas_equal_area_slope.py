@@ -17,9 +17,9 @@ import hypothesis.strategies as st
 import numpy as np
 import pytest
 from hypothesis import given
+from szkarpawa import recording_formulas
+from szkarpawa.testing.formulas import ERRORS
 
-from hydrolog._formula_versions import recording
-from hydrolog._formulas import ERRORS
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.morphometry import WatershedParameters, equal_area_slope
 from hydrolog.morphometry.profile import EQUAL_AREA_SLOPE, _equal_areas_slope
@@ -175,7 +175,7 @@ def test_a_profile_of_many_points_matches_its_exact_sum():
 
 
 def test_the_formula_records_its_version():
-    with recording() as used:
+    with recording_formulas() as used:
         equal_area_slope([0.0, 1000.0], [200.0, 210.0])
 
     assert used == {"equal_area_slope": EQUAL_AREA_SLOPE.formula_version}

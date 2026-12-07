@@ -10,7 +10,7 @@ contract tests. The operation is in :mod:`hydrolog.operations.gui`.
 
 from __future__ import annotations
 
-from hydrolog.catalog.spec import Command, Option
+from szkarpawa import Command, Option
 
 COMMANDS: tuple[Command, ...] = (
     Command(
@@ -101,5 +101,6 @@ COMMANDS: tuple[Command, ...] = (
         errors=("validation_error", "conflict", "missing_dependency"),
         agent_tool=False,
         example_results=({"targets": [], "url": "http://127.0.0.1:8070/"},),
+        computation_version=1,
     ),
 )

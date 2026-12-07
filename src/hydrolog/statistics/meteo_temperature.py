@@ -78,11 +78,8 @@ from typing import Final, NamedTuple
 
 import numpy as np
 from numpy.typing import NDArray
-
-from hydrolog._formulas import checked_inputs, checked_outputs
-from hydrolog._serialization import JsonResultMixin
-from hydrolog.exceptions import InvalidParameterError
-from hydrolog.nogat_formulas import (
+from szkarpawa import JsonResultMixin, checked_inputs, checked_outputs
+from szkarpawa.nogat_formulas import (
     Conservation,
     Constraint,
     FormulaSpec,
@@ -99,6 +96,8 @@ from hydrolog.nogat_formulas import (
     Variable,
     assert_within,
 )
+
+from hydrolog.exceptions import InvalidParameterError
 from hydrolog.statistics._climate import (
     DailyGrid,
     as_days,

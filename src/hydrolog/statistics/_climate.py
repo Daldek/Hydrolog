@@ -59,9 +59,9 @@ from typing import Final, Literal, NamedTuple
 
 import numpy as np
 from numpy.typing import NDArray
+from szkarpawa.nogat_formulas import Constant, FormulaSpec, Source, TierBSpec
 
 from hydrolog.exceptions import CalculationError, InvalidParameterError
-from hydrolog.nogat_formulas import Constant, FormulaSpec, Source, TierBSpec
 
 YearType = Literal["calendar", "hydrological"]
 YEAR_TYPES: tuple[str, ...] = ("calendar", "hydrological")

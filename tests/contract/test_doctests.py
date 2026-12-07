@@ -4,8 +4,8 @@
 ``src/``; this test runs the examples of the modules listed below. A module joins
 the list once its examples pass; those of the visualisation modules and of
 ``reports.generator`` write files and stay out. Not listed, because some of their
-examples fail (2026-11-18): ``operations.config``, ``reports`` and the
-``visualization`` modules.
+examples fail (2026-11-18): ``reports`` and the ``visualization`` modules. The
+examples of the framework's modules run in Szkarpawa.
 """
 
 import doctest
@@ -15,15 +15,8 @@ import pytest
 
 MODULES = (
     "hydrolog",
-    "hydrolog._atomic",
-    "hydrolog._formula_versions",
-    "hydrolog._serialization",
     "hydrolog._warnings",
-    "hydrolog.agent_guide",
-    "hydrolog.catalog.envelope",
-    "hydrolog.catalog.lines",
     "hydrolog.catalog.notices",
-    "hydrolog.cli.values",
     "hydrolog.exceptions",
     "hydrolog.hydrometrics.rating_curve",
     "hydrolog.morphometry.geometric",
@@ -31,7 +24,6 @@ MODULES = (
     "hydrolog.morphometry.terrain",
     "hydrolog.morphometry.watershed_params",
     "hydrolog.network.stream_order",
-    "hydrolog.operations.meta",
     "hydrolog.precipitation.hyetograph",
     "hydrolog.precipitation.interpolation",
     "hydrolog.reports.formatters",

@@ -44,9 +44,8 @@ from typing import Final
 
 import numpy as np
 from scipy.optimize import brentq
-
-from hydrolog._formulas import checked_inputs, checked_outputs
-from hydrolog.nogat_formulas import (
+from szkarpawa import checked_inputs, checked_outputs
+from szkarpawa.nogat_formulas import (
     Constant,
     Constraint,
     FormulaSpec,
@@ -62,6 +61,7 @@ from hydrolog.nogat_formulas import (
     Variable,
     assert_within,
 )
+
 from hydrolog.routing.formulas._shared import ROUTING_TESTS, hec_hms, neh630_17
 
 __all__ = [
