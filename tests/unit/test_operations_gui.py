@@ -7,9 +7,9 @@ import types
 import pytest
 
 import hydrolog
-from hydrolog.catalog import run_command
 from hydrolog.exceptions import InvalidParameterError, MissingDependencyError
 from hydrolog.gui.server import url_of
+from hydrolog.tool import TOOL
 
 
 def _free_port() -> int:
@@ -33,19 +33,21 @@ class TestCheck:
 
     def test_a_free_port_and_a_taken_one(self):
         port = _free_port()
-        free = run_command("gui serve", {"port": port, "check": True}).to_dict()
+        free = TOOL.run_command("gui serve", {"port": port, "check": True}).to_dict()
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as server:
             server.bind(("127.0.0.1", 0))
             server.listen()
             taken = server.getsockname()[1]
-            busy = run_command("gui serve", {"port": taken, "check": True}).to_dict()
+            busy = TOOL.run_command(
+                "gui serve", {"port": taken, "check": True}
+            ).to_dict()
 
         assert free["result"]["port_free"] is True
         assert busy["result"]["port_free"] is False
 
     def test_an_address_beyond_this_computer_warns_that_there_is_no_sign_in(self):
         port = _free_port()
-        envelope = run_command(
+        envelope = TOOL.run_command(
             "gui serve", {"host": "0.0.0.0", "port": port, "check": True}
         ).to_dict()
 
@@ -60,7 +62,7 @@ class TestCheck:
         if host == "::1" and not socket.has_ipv6:
             pytest.skip("no IPv6 on this computer")
         try:
-            envelope = run_command(
+            envelope = TOOL.run_command(
                 "gui serve", {"host": host, "port": _free_port(), "check": True}
             ).to_dict()
         except InvalidParameterError:
@@ -69,7 +71,9 @@ class TestCheck:
 
     def test_an_unresolvable_host_is_refused_by_its_reason(self):
         with pytest.raises(InvalidParameterError) as caught:
-            run_command("gui serve", {"host": "no-such-host.invalid", "check": True})
+            TOOL.run_command(
+                "gui serve", {"host": "no-such-host.invalid", "check": True}
+            )
         assert caught.value.details == {
             "option": "host",
             "reason": "invalid_host",
@@ -79,7 +83,7 @@ class TestCheck:
     @pytest.mark.parametrize("port", [0, 65536])
     def test_the_port_is_bounded(self, port):
         with pytest.raises(InvalidParameterError) as caught:
-            run_command("gui serve", {"port": port, "check": True})
+            TOOL.run_command("gui serve", {"port": port, "check": True})
         assert caught.value.details["option"] == "port"
 
 
@@ -87,7 +91,7 @@ def test_without_the_extra_it_is_a_missing_dependency(monkeypatch):
     monkeypatch.setitem(sys.modules, "uvicorn", None)
 
     with pytest.raises(MissingDependencyError) as caught:
-        run_command("gui serve", {"check": True})
+        TOOL.run_command("gui serve", {"check": True})
 
     assert caught.value.details == {"extra": "gui", "module": "uvicorn"}
     assert caught.value.hint == 'pip install "hydrolog[gui]"'
@@ -110,7 +114,7 @@ def test_serving_returns_where_and_when_it_served(monkeypatch):
     server.url_of = url_of  # type: ignore[attr-defined]
     monkeypatch.setitem(sys.modules, "hydrolog.gui.server", server)
 
-    envelope = run_command(
+    envelope = TOOL.run_command(
         "gui serve", {"host": "0.0.0.0", "port": 8099, "no_browser": True}
     ).to_dict()
 

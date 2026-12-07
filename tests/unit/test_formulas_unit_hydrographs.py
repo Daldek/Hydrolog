@@ -18,11 +18,10 @@ import pytest
 from hypothesis import example, given
 from scipy.special import gammainc, gammaincc
 from scipy.stats import gamma
+from szkarpawa import OutsideUnverifiedRange, recording_formulas
+from szkarpawa.testing.formulas import ERRORS, as_standard
 
-from hydrolog._formula_versions import recording
-from hydrolog._formulas import ERRORS
-from hydrolog._warnings import OutsideUnverifiedRange, UhSubsteps
-from hydrolog.catalog import run_command
+from hydrolog._warnings import UhSubsteps
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.nogat_formulas import (
     Case,
@@ -70,8 +69,7 @@ from hydrolog.runoff.unit_hydrograph import (
     SCS_DIMENSIONLESS_UH,
     scs_unit_hydrograph,
 )
-
-from ._formula_checks import as_standard
+from hydrolog.tool import TOOL
 
 pytestmark = pytest.mark.formula
 
@@ -276,7 +274,7 @@ def test_the_scs_wrapper_computes_through_the_spec():
     assert result.time_to_peak_min == unit.time_to_peak(10.0)
     assert result.time_base_min == unit.time_base(10.0)
     assert result.lag_time_min == unit.lag_time_min
-    with recording() as used:
+    with recording_formulas() as used:
         unit.generate(10.0)
     assert used == {"scs": SCS.formula_version}
 
@@ -325,7 +323,7 @@ def test_snyder_shape_a_million_ordinates_hold_their_volume():
 def test_the_snyder_wrapper_computes_through_the_specs():
     """SnyderUH fills the standard duration and the end at 99.99 % of the volume."""
     unit = SnyderUH(area_km2=100.0, L_km=15.0, Lc_km=8.0)
-    with recording() as used:
+    with recording_formulas() as used:
         result = unit.generate(timestep_min=30.0)
     found = snyder_parameters(100.0, 15.0, 8.0, 1.5, 0.6, unit.standard_duration_min)
     shape = snyder_shape(
@@ -409,7 +407,7 @@ def test_clark_a_million_ordinates_hold_their_volume():
 def test_the_clark_wrapper_computes_through_the_spec():
     """ClarkIUH fills the length tc + 5 R + D and warns of R/tc outside its range."""
     clark = ClarkIUH(tc_min=60.0, r_min=30.0)
-    with recording() as used:
+    with recording_formulas() as used:
         result = clark.to_unit_hydrograph(area_km2=45.0, duration_min=30.0)
     found = clark_unit_hydrograph(60.0, 30.0, 45.0, 5.0, 30.0, 60.0 + 150.0 + 30.0)
 
@@ -522,7 +520,7 @@ def test_the_nash_wrapper_computes_through_the_spec():
     """NashIUH fills the length 5 n K + D, and max(5 n K, 10 K) for its IUH, and
     takes the IUH's peak from the spec nash_iuh_peak."""
     cascade = NashIUH(n=3.0, k_min=30.0)
-    with recording() as used:
+    with recording_formulas() as used:
         result = cascade.to_unit_hydrograph(area_km2=45.0, duration_min=30.0)
         iuh = cascade.generate_iuh(timestep_min=5.0)
     found = nash_unit_hydrograph(3.0, 30.0, 45.0, 5.0, 30.0, 450.0 + 30.0)
@@ -543,7 +541,7 @@ def test_the_nash_wrapper_computes_through_the_spec():
 
 
 def test_uh_nash_records_the_version_of_its_formula():
-    envelope = run_command(
+    envelope = TOOL.run_command(
         "uh nash", {"area_km2": 45.0, "n": 3.0, "k_min": 30.0}
     ).to_dict()
 
@@ -562,7 +560,7 @@ def test_clark_lag_properties(inputs):
 
 
 def test_uh_clark_records_the_versions_of_its_formulas():
-    envelope = run_command(
+    envelope = TOOL.run_command(
         "uh clark", {"area_km2": 45.0, "tc_min": 120.0, "r_min": 60.0}
     ).to_dict()
 

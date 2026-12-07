@@ -1,10 +1,16 @@
-"""Guide for AI agents (AGI section 8): AGENTS.md, llms.txt and the block.
+"""Hydrolog's guides for AI agents (AGI section 8): AGENTS.md, llms.txt and the block.
 
-``AGENTS.md`` and ``llms.txt`` in the repository root are derived files: the drift
-tests compare their bytes with the generator. The rest checks the size budgets
-(DOC-1.7), the structure rules of the files (DOC-4.2, DOC-5.1), that the guide says
-what the catalog says (commands, errors, envelope), that its flows really run, and
-that nothing in it points at a file, a command or an option that does not exist.
+Szkarpawa generates the guides (:func:`szkarpawa.guide.agent_guide`) from Hydrolog's
+templates (``src/hydrolog/_data/agents``) and :data:`hydrolog._guide.GUIDE`; how the
+generator renders, checks and injects them (markers, blocks, placeholders, a stale flow
+stopping it, ``inject_block``, ``commands guide``) is tested in Szkarpawa
+(``tests/contract/test_agent_guide.py``). ``AGENTS.md`` and ``llms.txt`` in the
+repository root are derived files: the drift tests compare their bytes with the
+generator. The rest checks what is Hydrolog's: the size budgets (DOC-1.7), the
+structure rules of the files (DOC-4.2, DOC-5.1), that the guide says what the catalog
+says (group titles, commands, errors, envelope, schemas), that its principles name what
+exists, that its flows really run, and that nothing in it points at a file, a command
+or an option that does not exist.
 """
 
 import re
@@ -13,50 +19,26 @@ import tomllib
 from fnmatch import fnmatch
 from importlib.util import find_spec
 from pathlib import Path
-from typing import get_args
 
 import pytest
+from szkarpawa import FileRecord, Notice
+from szkarpawa.guide import GUIDE_FORMATS, agent_guide, block_markers, principles
 
-from hydrolog import agent_guide as guide_module
-from hydrolog.agent_guide import (
-    _COMPACT_GROUPS,
-    _ERROR_ADVICE,
-    _FLOWS,
-    _GROUP_TITLES,
-    _PRINCIPLES,
-    BLOCK_BEGIN,
-    BLOCK_END,
-    GUIDE_FORMATS,
-    GuideFormat,
-    _checked,
-    _Flow,
-    _render,
-    _Step,
-    agent_guide,
-    inject_block,
-    principles,
-)
-from hydrolog.catalog import (
-    data_commands,
-    get_command,
-    run_command,
-    validate_command,
-)
-from hydrolog.catalog.envelope import FileRecord, Notice
-from hydrolog.cli.parser import parse_command_line
+from hydrolog._guide import GUIDE
 from hydrolog.exceptions import (
     ERROR_CODES,
-    InvalidParameterError,
     MissingDependencyError,
     NotFoundError,
     error_document,
 )
+from hydrolog.tool import TOOL
 
 REPOSITORY = Path(__file__).resolve().parents[2]
 FIXTURES = REPOSITORY / "tests" / "fixtures"
 RAW = "https://raw.githubusercontent.com/Daldek/Hydrolog/main/"
 GUIDES = {"AGENTS.md": "agents", "llms.txt": "llms"}
-COMMANDS = data_commands()
+BLOCK_BEGIN, BLOCK_END = block_markers(TOOL.name)
+COMMANDS = TOOL.commands()
 # The guides describe the agent tools; ``gui serve`` (a person starts it) is not one.
 TOOLS = [command for command in COMMANDS if command.agent_tool]
 GROUPS = list(dict.fromkeys(command.group for command in TOOLS))
@@ -90,7 +72,7 @@ def llms_link_lines(markdown: str) -> list[int]:
 
 @pytest.mark.parametrize(("name", "format"), GUIDES.items())
 def test_repository_guides_are_the_bytes_of_the_generator(name, format):
-    expected = agent_guide(format).encode("utf-8")
+    expected = agent_guide(TOOL, format).encode("utf-8")
 
     assert (REPOSITORY / name).read_bytes() == expected, (
         f"{name} differs from the generator; regenerate it: hydrolog commands guide "
@@ -98,22 +80,12 @@ def test_repository_guides_are_the_bytes_of_the_generator(name, format):
     )
 
 
-@pytest.mark.parametrize(("name", "format"), GUIDES.items())
-def test_the_documented_command_regenerates_the_repository_file(name, format, tmp_path):
-    """``commands guide --format F --output FILE`` (the command in the guide)."""
-    target = tmp_path / name
-
-    run_command("commands guide", {"format": format, "output": str(target)})
-
-    assert target.read_bytes() == (REPOSITORY / name).read_bytes()
-
-
 @pytest.mark.parametrize("format", GUIDE_FORMATS)
 def test_guide_is_plain_deterministic_english_text(format, tmp_path, monkeypatch):
-    first = agent_guide(format)
+    first = agent_guide(TOOL, format)
     monkeypatch.chdir(tmp_path)
 
-    again = agent_guide(format)
+    again = agent_guide(TOOL, format)
 
     assert again == first
     assert first.endswith("\n") and not first.endswith("\n\n")
@@ -132,31 +104,31 @@ def test_guide_is_plain_deterministic_english_text(format, tmp_path, monkeypatch
 
 
 def test_agents_md_stays_within_its_budget():
-    guide = agent_guide("agents")
+    guide = agent_guide(TOOL, "agents")
 
     assert len(guide.splitlines()) <= 200
     assert len(guide.encode("utf-8")) <= 16 * 1024
 
 
 def test_agents_md_ends_with_the_pointer_to_the_development_guide():
-    assert agent_guide("agents").splitlines()[-1] == (
+    assert agent_guide(TOOL, "agents").splitlines()[-1] == (
         "Developing this repository? Read CLAUDE.md."
     )
 
 
 def test_llms_txt_text_before_the_first_link_list_stays_within_its_budget():
-    guide = agent_guide("llms")
+    guide = agent_guide(TOOL, "llms")
     first = llms_link_lines(guide)[0]
 
     assert len("\n".join(guide.splitlines()[:first])) <= 8000
 
 
 def test_the_block_stays_within_its_budget():
-    assert len(agent_guide("agents-md-block").splitlines()) <= 60
+    assert len(agent_guide(TOOL, "agents-md-block").splitlines()) <= 60
 
 
 def test_llms_txt_has_the_llms_txt_structure():
-    lines = agent_guide("llms").splitlines()
+    lines = agent_guide(TOOL, "llms").splitlines()
     headings = [n for n, line in enumerate(lines) if line.startswith("#")]
 
     assert lines[0] == "# Hydrolog"
@@ -174,7 +146,7 @@ def test_llms_txt_has_the_llms_txt_structure():
 
 
 def test_llms_txt_links_point_at_files_of_the_repository():
-    links = re.findall(r"\]\((https://[^)\s]+)\)", agent_guide("llms"))
+    links = re.findall(r"\]\((https://[^)\s]+)\)", agent_guide(TOOL, "llms"))
 
     assert links
     for link in links:
@@ -184,7 +156,7 @@ def test_llms_txt_links_point_at_files_of_the_repository():
 
 
 def test_the_block_is_delimited_by_its_markers():
-    block = agent_guide("agents-md-block")
+    block = agent_guide(TOOL, "agents-md-block")
 
     assert block.startswith(BLOCK_BEGIN + "\n")
     assert block.endswith("\n" + BLOCK_END + "\n")
@@ -196,7 +168,7 @@ def test_the_block_is_delimited_by_its_markers():
 
 
 def test_every_command_line_of_the_block_is_accepted_by_the_cli():
-    block = agent_guide("agents-md-block")
+    block = agent_guide(TOOL, "agents-md-block")
     fence = re.search(r"```bash\n(.*?)\n```", block, re.DOTALL)
     assert fence is not None
 
@@ -205,8 +177,7 @@ def test_every_command_line_of_the_block_is_accepted_by_the_cli():
     for line in lines:
         words = shlex.split(line)
         assert words[0] == "hydrolog" and words[-1] == "--json"
-        command = get_command(" ".join(words[1:3]))
-        parse_command_line(command, [w for w in words[3:] if w != "--json"])
+        assert TOOL.parse_command(line).command == " ".join(words[1:3])
 
 
 # --- the catalog in the guide
@@ -214,10 +185,10 @@ def test_every_command_line_of_the_block_is_accepted_by_the_cli():
 
 
 def test_every_group_has_a_title_and_an_index_heading_linking_the_paths():
-    index = section(agent_guide("agents"), "Command index")
+    index = section(agent_guide(TOOL, "agents"), "Command index")
     headings = re.findall(r"^### (.+)$", index, re.MULTILINE)
 
-    assert set(_GROUP_TITLES) == set(GROUPS), "every group needs its title"
+    assert set(GUIDE.group_titles) == set(GROUPS), "every group needs its title"
     assert len(headings) == len(GROUPS)
     reference = re.search(r"^\[(\w+)\]: (\S+)$", index, re.MULTILINE)
     assert reference is not None
@@ -227,108 +198,36 @@ def test_every_group_has_a_title_and_an_index_heading_linking_the_paths():
         assert heading.endswith(f"[{reference[1]}]")
 
 
-def index_lines(index: str) -> dict[str, list[str]]:
-    """The ``- `` lines of the command index under the heading of each group."""
-    lines: dict[str, list[str]] = {}
-    group = ""
-    for line in index.splitlines():
-        heading = re.match(r"### \[(\w+):", line)
-        if heading:
-            group = heading[1]
-            lines[group] = []
-        elif line.startswith("- "):
-            lines[group].append(line)
-    return lines
-
-
-def test_the_index_names_every_command_once_in_catalog_order():
-    """A line per command; a compact group has one line that names all of them."""
-    index = section(agent_guide("agents"), "Command index")
-    by_group = index_lines(index)
-
-    assert list(by_group) == GROUPS
-    for group in GROUPS:
-        commands = [c for c in TOOLS if c.group == group]
-        if group in _COMPACT_GROUPS:
-            assert len(by_group[group]) == 1, group
-            names = re.findall(
-                r"`(\w+ [\w-]+)`", by_group[group][0].split(" (tools")[0]
-            )
-            assert names == [c.name for c in commands], group
-        else:
-            lines = [
-                re.fullmatch(r"- `([^`]+)` \(`([^`]+)`\): (.+)", line)
-                for line in by_group[group]
-            ]
-            assert all(lines), group
-            assert [m.groups() for m in lines if m] == [
-                (c.name, c.operation_id, c.summary) for c in commands
-            ]
-
-
 def test_a_command_that_is_no_agent_tool_is_not_in_the_guides():
     """``gui serve`` is for a person: no index line and no group (ADR-0015)."""
     hidden = [command for command in COMMANDS if not command.agent_tool]
     assert hidden
     for format in GUIDE_FORMATS:
-        guide = agent_guide(format)
+        guide = agent_guide(TOOL, format)
         for command in hidden:
             assert command.name not in guide, (format, command.name)
             assert command.operation_id not in guide, (format, command.name)
-    assert "`gui`" not in agent_guide("llms")
+    assert "`gui`" not in agent_guide(TOOL, "llms")
 
 
 def test_every_compact_group_is_a_group_of_the_catalog():
-    """A typo in ``_COMPACT_GROUPS`` would silently keep a group at one line each."""
-    assert set(_COMPACT_GROUPS) <= set(GROUPS)
-    for group, purpose in _COMPACT_GROUPS.items():
+    """A typo in ``compact_groups`` would silently keep a group at one line each."""
+    assert set(GUIDE.compact_groups) <= set(GROUPS)
+    for group, purpose in GUIDE.compact_groups.items():
         assert purpose and "\n" not in purpose, group
 
 
-def test_an_operation_id_is_the_tool_prefix_of_its_group_and_the_verb():
-    """What the line of a compact group promises: ``hydrolog_<group>_<verb>``."""
-    for command in COMMANDS:
-        verb = command.subcommand.replace("-", "_")
-        assert command.operation_id == f"hydrolog_{command.group}_{verb}"
-
-
-def test_a_compact_group_has_one_index_line_for_all_its_commands(monkeypatch):
-    plain = agent_guide("agents")
-    normal = index_lines(section(plain, "Command index"))
-    monkeypatch.setattr(
-        guide_module,
-        "_COMPACT_GROUPS",
-        {**_COMPACT_GROUPS, "tc": "compute a time of concentration"},
-    )
-
-    guide = agent_guide("agents")
-    by_group = index_lines(section(guide, "Command index"))
-
-    tc = [c for c in COMMANDS if c.group == "tc"]
-    assert len(tc) > 1 and len(by_group["tc"]) == 1
-    line = by_group["tc"][0]
-    assert re.findall(r"`(tc [\w-]+)`", line.split(" (tools")[0]) == [
-        c.name for c in tc
-    ]
-    assert "`hydrolog_tc_<verb>`" in line and "`commands list`" in line
-    assert line.endswith(
-        ": compute a time of concentration; summaries: `commands list`."
-    )
-    assert {k: v for k, v in by_group.items() if k != "tc"} == {
-        k: v for k, v in normal.items() if k != "tc"
-    }
-    assert len(guide.encode("utf-8")) < len(plain.encode("utf-8"))
-
-
 def test_error_table_is_the_registry():
-    guide = agent_guide("agents")
+    """The table describes exactly the codes Hydrolog can end with, in the order of
+    the registry, and links the registry."""
+    guide = agent_guide(TOOL, "agents")
     table = [
         re.split(r"(?<!\\) \| ", line[2:-2])
         for line in guide.splitlines()
         if line.startswith("| `")
     ]
 
-    assert set(_ERROR_ADVICE) == set(ERROR_CODES)
+    assert set(GUIDE.error_advice) == set(ERROR_CODES)
     assert [(cells[0], cells[1]) for cells in table] == [
         (f"`{code}`", str(spec.exit_code)) for code, spec in ERROR_CODES.items()
     ]
@@ -337,13 +236,13 @@ def test_error_table_is_the_registry():
         guide
     )
     for spec in ERROR_CODES.values():
-        assert f"`{spec.code}` ({spec.exit_code})" in agent_guide("llms")
+        assert f"`{spec.code}` ({spec.exit_code})" in agent_guide(TOOL, "llms")
 
 
 def test_envelope_and_error_document_fields_are_all_documented():
     """A field added to the envelope or the error document must be in the guide."""
-    guide = agent_guide("agents")
-    envelope = run_command("commands list").to_dict()
+    guide = agent_guide(TOOL, "agents")
+    envelope = TOOL.run_command("commands list").to_dict()
     record = FileRecord("/x", 1, "00").to_dict()
     notice = Notice("info", "code", "text").to_dict()
     error = error_document(NotFoundError("x", hint="h"), "tc kirpich")
@@ -356,19 +255,17 @@ def test_envelope_and_error_document_fields_are_all_documented():
 
 
 def test_schema_names_are_the_current_ones():
-    from hydrolog.catalog.document import COMMANDS_SCHEMA
-    from hydrolog.catalog.envelope import RESULT_SCHEMA
-    from hydrolog.exceptions import ERROR_SCHEMA
-
-    allowed = {RESULT_SCHEMA, ERROR_SCHEMA, COMMANDS_SCHEMA}
+    allowed = {TOOL.schema(kind) for kind in ("result", "error", "commands")}
 
     for format in GUIDE_FORMATS:
         mentioned = set(
-            re.findall(r"hydrolog-(?:result|error|commands)/\d+", agent_guide(format))
+            re.findall(
+                r"hydrolog-(?:result|error|commands)/\d+", agent_guide(TOOL, format)
+            )
         )
         assert mentioned <= allowed
-    assert {RESULT_SCHEMA, ERROR_SCHEMA} <= set(
-        re.findall(r"hydrolog-(?:result|error)/\d+", agent_guide("agents"))
+    assert {TOOL.schema("result"), TOOL.schema("error")} <= set(
+        re.findall(r"hydrolog-(?:result|error)/\d+", agent_guide(TOOL, "agents"))
     )
 
 
@@ -377,23 +274,17 @@ def test_schema_names_are_the_current_ones():
 
 
 def test_agents_md_carries_every_rule_in_order():
-    rules = principles()
+    rules = principles(TOOL)
     expected = "\n".join(f"{n}. {rule}" for n, rule in enumerate(rules, start=1))
 
-    assert len(rules) == len(_PRINCIPLES)
-    assert f"\n{expected}\n" in agent_guide("agents")
+    assert len(rules) == len(GUIDE.principles)
+    assert f"\n{expected}\n" in agent_guide(TOOL, "agents")
 
 
 def test_the_rules_name_options_and_commands_of_the_catalog():
-    """``{opt:...}`` and ``{cmd:...}`` are replaced by names that exist."""
-    assert _checked("`{opt:input_file}` `{cmd:tc kirpich}`", COMMANDS) == (
-        "`input_file` `tc kirpich`"
-    )
-    with pytest.raises(ValueError, match="option 'no_such_option'"):
-        _checked("{opt:no_such_option}", COMMANDS)
-    with pytest.raises(ValueError, match="command 'tc nope'"):
-        _checked("{cmd:tc nope}", COMMANDS)
-    for rule in principles():
+    """``{opt:...}`` and ``{cmd:...}`` are replaced by names that exist (an unknown
+    name stops :func:`~szkarpawa.guide.principles`)."""
+    for rule in principles(TOOL):
         assert "{" not in rule
 
 
@@ -408,7 +299,7 @@ COMMAND_STEPS = [
     pytest.param(
         flow_index, step_index, id=f"flow{flow_index + 1}-step{step_index + 1}"
     )
-    for flow_index, flow in enumerate(_FLOWS)
+    for flow_index, flow in enumerate(GUIDE.flows)
     for step_index, step in enumerate(flow.steps)
     if step.command is not None
 ]
@@ -441,41 +332,36 @@ def flow_lines(guide: str) -> list[list[str]]:
     ]
 
 
-def test_every_flow_step_is_listed_with_its_line():
-    lines = flow_lines(agent_guide("agents"))
-
-    assert [len(flow) for flow in lines] == [len(flow.steps) for flow in _FLOWS]
-
-
 @pytest.mark.parametrize(("flow_index", "step_index"), COMMAND_STEPS)
 def test_the_cli_accepts_the_line_of_a_flow_step_and_means_the_same_options(
     flow_index, step_index
 ):
-    step = _FLOWS[flow_index].steps[step_index]
-    command = get_command(step.command)
-    line = flow_lines(agent_guide("agents"))[flow_index][step_index]
+    step = GUIDE.flows[flow_index].steps[step_index]
+    command = TOOL.get_command(step.command)
+    line = flow_lines(agent_guide(TOOL, "agents"))[flow_index][step_index]
     words = shlex.split(line)
 
     assert words[: 1 + len(command.name.split())] == ["hydrolog", *command.name.split()]
-    parsed = parse_command_line(command, words[1 + len(command.name.split()) :])
+    parsed = TOOL.parse_command(line)
 
-    assert validate_command(command, parsed.options) == validate_command(
+    assert parsed.command == command.name
+    assert TOOL.validate_command(command, parsed.options) == TOOL.validate_command(
         command, step.options
     )
 
 
-@pytest.mark.parametrize("number", range(1, len(_FLOWS) + 1))
+@pytest.mark.parametrize("number", range(1, len(GUIDE.flows) + 1))
 def test_every_flow_runs_on_fixtures(number, tmp_path):
     """The commands of a flow, in order, with the example files replaced by fixtures."""
     results = {}
-    for step in _FLOWS[number - 1].steps:
+    for step in GUIDE.flows[number - 1].steps:
         if step.command is None:
             continue
         options = real_paths(step.options, tmp_path)
         if step.options.get("check"):
             options["check"] = False  # the flow says: then run it for real
         try:
-            results[step.command] = run_command(step.command, options).to_dict()
+            results[step.command] = TOOL.run_command(step.command, options).to_dict()
         except MissingDependencyError as exc:
             pytest.skip(f"optional extra not installed: {exc}")
 
@@ -493,9 +379,11 @@ def test_every_flow_runs_on_fixtures(number, tmp_path):
 
 
 def test_the_check_step_of_a_flow_plans_and_writes_nothing(tmp_path):
-    step = next(s for f in _FLOWS for s in f.steps if s.options.get("check"))
+    step = next(s for f in GUIDE.flows for s in f.steps if s.options.get("check"))
 
-    envelope = run_command(step.command, real_paths(step.options, tmp_path)).to_dict()
+    envelope = TOOL.run_command(
+        step.command, real_paths(step.options, tmp_path)
+    ).to_dict()
 
     assert envelope["check"] is True
     assert not (tmp_path / "report.md").exists()
@@ -518,14 +406,17 @@ def test_the_check_step_of_a_flow_plans_and_writes_nothing(tmp_path):
 def test_result_fields_named_in_the_flows_exist(command, fields, tmp_path):
     """The notes of the flows name fields of the result; they are really there."""
     notes = " ".join(
-        step.note for flow in _FLOWS for step in flow.steps if step.command == command
+        step.note
+        for flow in GUIDE.flows
+        for step in flow.steps
+        if step.command == command
     )
-    step = next(s for f in _FLOWS for s in f.steps if s.command == command)
+    step = next(s for f in GUIDE.flows for s in f.steps if s.command == command)
     (tmp_path / "hsg.tif").write_bytes((FIXTURES / "hsg_result.tif").read_bytes())
     try:
-        result = run_command(command, real_paths(step.options, tmp_path)).to_dict()[
-            "result"
-        ]
+        result = TOOL.run_command(
+            command, real_paths(step.options, tmp_path)
+        ).to_dict()["result"]
     except MissingDependencyError as exc:
         pytest.skip(f"optional extra not installed: {exc}")
     document = str(result)
@@ -536,7 +427,7 @@ def test_result_fields_named_in_the_flows_exist(command, fields, tmp_path):
 
 
 def test_external_steps_are_lines_of_the_other_tools_with_the_documented_options():
-    external = [s for f in _FLOWS for s in f.steps if s.external is not None]
+    external = [s for f in GUIDE.flows for s in f.steps if s.external is not None]
 
     tools = [shlex.split(step.external)[:3] for step in external]
     assert tools == [
@@ -552,50 +443,11 @@ def test_external_steps_are_lines_of_the_other_tools_with_the_documented_options
 
 def test_the_series_of_the_obserwator_flow_is_what_the_next_step_reads():
     """The exported file is the ``input_file`` of the Hydrolog step that follows."""
-    flow = _FLOWS[1]
+    flow = GUIDE.flows[1]
     exported = shlex.split(flow.steps[0].external)
     path = exported[exported.index("--output") + 1]
 
     assert [s.options["input_file"] for s in flow.steps[1:]] == [path]
-
-
-def test_a_step_is_a_command_or_a_line_of_another_tool():
-    with pytest.raises(ValueError, match="exactly one"):
-        _Step("a")
-    with pytest.raises(ValueError, match="exactly one"):
-        _Step("a", command="tc kirpich", external="obserwator x")
-
-
-def test_a_stale_flow_stops_the_generator(monkeypatch):
-    """A renamed option or command is an error at generation, not a stale example."""
-    wrong_option = _Flow(
-        "t", "i", (_Step("n", "tc kirpich", {"length_km": 1, "slope": 1}),)
-    )
-    wrong_command = _Flow("t", "i", (_Step("n", "tc nope", {}),))
-    wrong_tool = _Flow("t", "i", (_Step("n", external="curl x"),))
-
-    for flow, error in (
-        (wrong_option, InvalidParameterError),
-        (wrong_command, NotFoundError),
-        (wrong_tool, ValueError),
-    ):
-        monkeypatch.setattr(guide_module, "_FLOWS", (flow,))
-        with pytest.raises(error):
-            agent_guide("agents")
-
-
-def test_an_error_code_without_a_description_stops_the_generator(monkeypatch):
-    monkeypatch.setattr(guide_module, "_ERROR_ADVICE", {})
-
-    with pytest.raises(ValueError, match="internal_error"):
-        agent_guide("agents")
-
-
-def test_a_group_without_a_title_is_shown_by_its_name(monkeypatch):
-    """A new group must not break the guide; the test above requires its title."""
-    monkeypatch.setattr(guide_module, "_GROUP_TITLES", {})
-
-    assert "\n### [tc: tc]" in agent_guide("agents")
 
 
 # --- links and names in the guide
@@ -606,7 +458,7 @@ def test_a_group_without_a_title_is_shown_by_its_name(monkeypatch):
 def test_commands_named_in_the_guide_exist(format):
     names = {command.name for command in COMMANDS}
     mentioned = set()
-    for span in code_spans(agent_guide(format)):
+    for span in code_spans(agent_guide(TOOL, format)):
         words = span.split()
         if words[:1] == ["hydrolog"] and len(words) > 2 and words[1] in GROUPS:
             mentioned.add(f"{words[1]} {words[2]}")
@@ -617,7 +469,7 @@ def test_commands_named_in_the_guide_exist(format):
 
 
 def test_paths_and_modules_named_in_the_guide_exist():
-    guide = agent_guide("agents")
+    guide = agent_guide(TOOL, "agents")
     paths = {
         span
         for span in code_spans(guide)
@@ -631,7 +483,7 @@ def test_paths_and_modules_named_in_the_guide_exist():
         if re.fullmatch(r"hydrolog(?:\.[a-z_]+)+", span)
     }
 
-    assert {"scripts/gate.sh", "src/hydrolog/agent_guide.py"} <= paths
+    assert {"scripts/gate.sh", "src/hydrolog/_guide.py"} <= paths
     for path in paths:
         assert (REPOSITORY / path).exists(), path
     assert not {
@@ -641,101 +493,22 @@ def test_paths_and_modules_named_in_the_guide_exist():
         assert find_spec(module.rsplit(".", 1)[0]) is not None, module
 
 
-# --- templates and the engine
-# -------------------------------------------------------------
-
-
-def test_render_replaces_markers_and_rejects_unknown_or_repeated_blocks():
-    blocks = {"one": lambda: "1.0", "many": lambda: "a\nb"}
-
-    assert _render("v<!-- hydrolog:one -->\n<!-- hydrolog:many -->\nend\n", blocks) == [
-        "v1.0\n",
-        "a\n",
-        "b\n",
-        "end\n",
-    ]
-    for template in (
-        "<!-- hydrolog:nothing -->\n",
-        "<!-- hydrolog:one -->\n<!-- hydrolog:one -->\n",
-        "x <!-- hydrolog:many -->\n",
-    ):
-        with pytest.raises(ValueError):
-            _render(template, blocks)
+# --- the templates
+# --------------------------------------------------------------------------
 
 
 def test_templates_ship_as_package_data():
-    """Every template file is matched by the ``package-data`` patterns."""
+    """Every format has its template, and the ``package-data`` patterns match it."""
     pyproject = tomllib.loads(
         (REPOSITORY / "pyproject.toml").read_text(encoding="utf-8")
     )
-    patterns = pyproject["tool"]["setuptools"]["package-data"]["hydrolog"]
+    package, *parts = GUIDE.templates
+    patterns = pyproject["tool"]["setuptools"]["package-data"][package]
+    root = REPOSITORY / "src" / package
     templates = sorted(
-        path.relative_to(REPOSITORY / "src" / "hydrolog").as_posix()
-        for path in (REPOSITORY / "src" / "hydrolog" / "_data" / "agents").iterdir()
+        path.relative_to(root).as_posix() for path in root.joinpath(*parts).iterdir()
     )
 
-    assert templates == sorted(f"_data/agents/{f}.md" for f in GUIDE_FORMATS)
+    assert templates == sorted(f"{'/'.join(parts)}/{f}.md" for f in GUIDE_FORMATS)
     for template in templates:
         assert any(fnmatch(template, pattern) for pattern in patterns), template
-
-
-# --- the guide API
-# -------------------------------------------------------------------------
-
-
-def test_unknown_format_is_a_validation_error():
-    with pytest.raises(InvalidParameterError) as caught:
-        agent_guide("html")  # type: ignore[arg-type]
-
-    assert caught.value.details["option"] == "format"
-    assert caught.value.details["reason"] == "choice"
-
-
-def test_declared_formats_are_the_guide_formats():
-    format_option = get_command("commands guide").option("format")
-
-    assert (
-        set(format_option.choices) == set(get_args(GuideFormat)) == set(GUIDE_FORMATS)
-    )
-
-
-# --- inject_block (AGI-8.2)
-# ---------------------------------------------------------------------
-
-
-BLOCK = agent_guide("agents-md-block")
-
-
-def test_a_block_is_appended_to_a_file_without_it():
-    existing = "# Project\n\nOwn rules.\n"
-
-    injected = inject_block(existing, BLOCK)
-
-    assert injected.startswith(existing + "\n")
-    assert injected.endswith(BLOCK)
-
-
-def test_a_block_goes_into_an_empty_file_as_it_is():
-    assert inject_block("", BLOCK) == BLOCK
-
-
-def test_an_existing_block_is_replaced_and_the_text_around_it_stays():
-    old = f"{BLOCK_BEGIN}\nstale\n{BLOCK_END}"
-    existing = f"# Project\n\n{old}\n\n## Other\n\nText.\n"
-
-    injected = inject_block(existing, BLOCK)
-
-    assert "stale" not in injected
-    assert injected == f"# Project\n\n{BLOCK.rstrip()}\n\n## Other\n\nText.\n"
-
-
-@pytest.mark.parametrize(
-    "existing",
-    ["", "# Project\n", f"# P\n\n{BLOCK_BEGIN}\nold\n{BLOCK_END}\n\nTail\n"],
-    ids=["empty", "without block", "with block"],
-)
-def test_injecting_twice_changes_nothing(existing):
-    once = inject_block(existing, BLOCK)
-
-    assert inject_block(once, BLOCK) == once
-    assert once.count(BLOCK_BEGIN) == once.count(BLOCK_END) == 1

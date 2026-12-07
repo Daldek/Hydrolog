@@ -21,9 +21,9 @@ import numpy as np
 import pytest
 from hypothesis import example, given
 from hypothesis import strategies as st
+from szkarpawa import recording_formulas
+from szkarpawa.testing.formulas import ERRORS, as_standard
 
-from hydrolog._formula_versions import recording
-from hydrolog._formulas import ERRORS
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.nogat_formulas import (
     Case,
@@ -47,8 +47,6 @@ from hydrolog.soil.texture import (
     classify_usda_texture,
     classify_usda_texture_array,
 )
-
-from ._formula_checks import as_standard
 
 pytestmark = pytest.mark.formula
 
@@ -350,11 +348,11 @@ def test_huge_amounts_are_classified_without_overflow():
 
 
 def test_the_formulas_record_their_versions():
-    with recording() as scalar:
+    with recording_formulas() as scalar:
         classify_usda_texture(clay=20, sand=40, silt=40)
-    with recording() as array:
+    with recording_formulas() as array:
         classify_usda_texture_array([20], [40], [40])
-    with recording() as groups:
+    with recording_formulas() as groups:
         classify_hsg([20], [40], [40])
 
     assert scalar == array == {"usda_texture": 1}

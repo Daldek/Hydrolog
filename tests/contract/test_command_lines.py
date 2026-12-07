@@ -9,18 +9,18 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from szkarpawa import Command
+from szkarpawa.catalog.document import catalog_document
 
 from hydrolog import format_command, parse_command
-from hydrolog.catalog import catalog_document, data_commands, run_command
-from hydrolog.catalog.spec import Command
 from hydrolog.exceptions import MissingDependencyError
+from hydrolog.tool import TOOL
 
-from . import _nogat
-
-COMMANDS = data_commands()
+ROOT = Path(__file__).resolve().parents[2]
+COMMANDS = TOOL.commands()
 CALLS = {
     entry["name"]: [example["call"] for example in entry["examples"]]
-    for entry in catalog_document(COMMANDS)["commands"]
+    for entry in catalog_document(TOOL, COMMANDS)["commands"]
 }
 
 
@@ -55,11 +55,11 @@ def test_the_example_call_is_the_canonical_line_of_its_options(command, number):
 
 @pytest.mark.parametrize(("command", "number"), _examples())
 def test_the_call_read_from_the_line_runs(command, number, tmp_path, monkeypatch):
-    monkeypatch.chdir(_nogat.ROOT)  # examples name their inputs from the repository
+    monkeypatch.chdir(ROOT)  # examples name their inputs from the repository
     parsed = parse_command(CALLS[command.name][number])
 
     try:
-        envelope = run_command(
+        envelope = TOOL.run_command(
             parsed.command, _outputs_into(command, parsed.options, tmp_path)
         ).to_dict()
     except MissingDependencyError:

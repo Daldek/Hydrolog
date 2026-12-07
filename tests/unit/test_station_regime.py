@@ -25,7 +25,6 @@ import numpy as np
 import pytest
 
 from hydrolog import operations
-from hydrolog.catalog import run_command
 from hydrolog.exceptions import CalculationError, InvalidParameterError
 from hydrolog.statistics import (
     annual_cycle,
@@ -37,6 +36,7 @@ from hydrolog.statistics import (
     seasonality_index,
     sen_slope,
 )
+from hydrolog.tool import TOOL
 
 # Ladson et al. (2013): 67 daily flows of the Bass River at Loch [ML/d].
 BASS_RIVER = [
@@ -62,7 +62,7 @@ def days(first: str, count: int) -> list[str]:
 
 
 def envelope(command: str, **options: Any) -> dict[str, Any]:
-    return run_command(command, options).to_dict()
+    return TOOL.run_command(command, options).to_dict()
 
 
 def direct(name: str, **options: Any) -> tuple[dict[str, Any], list[str]]:
@@ -138,7 +138,7 @@ class TestSenSlope:
 
     def test_years_must_increase(self):
         with pytest.raises(InvalidParameterError) as caught:
-            run_command(
+            TOOL.run_command(
                 "stats mann-kendall",
                 {"values": [1.0, 2.0, 3.0], "years": [2001, 2001, 2002]},
             )
@@ -184,7 +184,9 @@ class TestRegime:
     def test_a_month_without_a_value_is_a_calculation_error(self):
         dates = [day for day in days("2020-11-01", 365) if day[5:7] != "07"]
         with pytest.raises(CalculationError) as caught:
-            run_command("stats regime", {"values": [1.0] * len(dates), "dates": dates})
+            TOOL.run_command(
+                "stats regime", {"values": [1.0] * len(dates), "dates": dates}
+            )
         assert caught.value.details == {"reason": "missing_months", "months": [7]}
 
     def test_the_period_and_its_notice(self):
@@ -230,7 +232,7 @@ class TestSeasonality:
 
     def test_no_complete_year_is_a_calculation_error(self):
         with pytest.raises(CalculationError) as caught:
-            run_command(
+            TOOL.run_command(
                 "stats seasonality",
                 {"values": [1.0] * 100, "dates": days("2019-11-01", 100)},
             )
@@ -305,7 +307,7 @@ class TestHarmonics:
 
     def test_too_few_values_and_too_many_harmonics(self):
         with pytest.raises(CalculationError) as caught:
-            run_command(
+            TOOL.run_command(
                 "stats harmonics",
                 {"values": [1.0] * 9, "dates": days("2020-01-01", 9), "harmonics": 2},
             )
@@ -315,7 +317,7 @@ class TestHarmonics:
             "minimum": 10,
         }
         with pytest.raises(InvalidParameterError):
-            run_command(
+            TOOL.run_command(
                 "stats harmonics",
                 {"values": [1.0] * 30, "dates": days("2020-01-01", 30), "harmonics": 5},
             )
@@ -387,13 +389,13 @@ class TestBaseflow:
             "dates": days("2020-01-01", 67),
         }
         with pytest.raises(InvalidParameterError) as caught:
-            run_command("stats baseflow", {**options, "passes": 4})
+            TOOL.run_command("stats baseflow", {**options, "passes": 4})
         assert caught.value.details["reason"] == "odd"
         with pytest.raises(InvalidParameterError) as caught:
-            run_command("stats baseflow", {**options, "series_year": 2019})
+            TOOL.run_command("stats baseflow", {**options, "series_year": 2019})
         assert caught.value.details["option"] == "series_year"
         with pytest.raises(CalculationError) as caught:
-            run_command(
+            TOOL.run_command(
                 "stats baseflow",
                 {"values": BASS_RIVER[:59], "dates": days("2020-01-01", 59)},
             )
@@ -416,10 +418,10 @@ class TestBaseflow:
         # both were computed before: the index NaN (null) and a negative day as flow
         dated = days("2020-11-01", 90)
         with pytest.raises(InvalidParameterError) as caught:
-            run_command("stats baseflow", {"values": [0.0] * 90, "dates": dated})
+            TOOL.run_command("stats baseflow", {"values": [0.0] * 90, "dates": dated})
         assert caught.value.details["constraint"] == "positive_flow_volume"
         with pytest.raises(InvalidParameterError) as caught:
-            run_command(
+            TOOL.run_command(
                 "stats baseflow", {"values": [-1.0] + [2.0] * 89, "dates": dated}
             )
         assert caught.value.details["reason"] == "outside_physical_range"

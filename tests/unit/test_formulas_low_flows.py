@@ -9,9 +9,9 @@ the maximum-likelihood GEV of the negated minima; R's evd and extRemes are compa
 import numpy as np
 import pytest
 from hypothesis import given
+from szkarpawa import recording_formulas
+from szkarpawa.testing.formulas import ERRORS, as_standard
 
-from hydrolog._formula_versions import recording
-from hydrolog._formulas import ERRORS
 from hydrolog._warnings import NegativeQuantiles
 from hydrolog.nogat_formulas import (
     Case,
@@ -24,8 +24,6 @@ from hydrolog.nogat_formulas import (
     type_cases,
 )
 from hydrolog.statistics.low_flows import FISHER_TIPPETT, fisher_tippett_minima
-
-from ._formula_checks import as_standard
 
 pytestmark = pytest.mark.formula
 
@@ -69,7 +67,7 @@ def test_negative_discharges_are_gaps_and_negative_stages_are_kept():
 
 
 def test_the_formula_records_its_version():
-    with recording() as used:
+    with recording_formulas() as used:
         fisher_tippett_minima([27.3, 38.0, 72.9, 53.6, 45.7, 6.0], [10.0], "stage")
 
     assert used["fisher_tippett_minima"] == FISHER_TIPPETT.formula_version

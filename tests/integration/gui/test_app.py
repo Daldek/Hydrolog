@@ -20,10 +20,10 @@ from starlette.applications import Starlette
 from starlette.responses import PlainTextResponse
 from starlette.routing import Mount, Route
 from starlette.testclient import TestClient
+from szkarpawa.schemas import validator
 
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.gui import create_app
-from tests.contract._nogat import validator
 
 KIRPICH = {"length_km": 8.2, "slope_m_per_m": 0.023}
 SCS = {"cn": 72, "precipitation_mm": 50.0}

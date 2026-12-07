@@ -10,9 +10,8 @@ from pathlib import Path
 
 import pytest
 from hypothesis import example, given
+from szkarpawa.testing.formulas import ERRORS, as_standard
 
-from hydrolog._formulas import ERRORS
-from hydrolog.catalog import run_command
 from hydrolog.nogat_formulas import (
     Case,
     FormulaSpec,
@@ -33,8 +32,8 @@ from hydrolog.statistics.meteo_hydrothermal import (
     sielianinov_class,
     sielianinov_coefficient,
 )
+from hydrolog.tool import TOOL
 
-from ._formula_checks import as_standard
 from ._warszawa import DATES, TMEAN, P
 
 pytestmark = pytest.mark.formula
@@ -96,7 +95,7 @@ def test_class_properties(inputs):
 
 
 def test_the_series_records_the_versions_of_its_formulas():
-    envelope = run_command(
+    envelope = TOOL.run_command(
         "meteo hydrothermal",
         {
             "dates": [str(day) for day in DATES[:731]],

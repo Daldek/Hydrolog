@@ -11,8 +11,8 @@ import csv
 from pathlib import Path
 
 import pytest
+from szkarpawa.testing.formulas import ERRORS, as_standard
 
-from hydrolog._formulas import ERRORS
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.nogat_formulas import (
     Case,
@@ -31,8 +31,6 @@ from hydrolog.soil.texture import (
     TEXTURE_TO_HSG,
     texture_to_hsg,
 )
-
-from ._formula_checks import as_standard
 
 pytestmark = pytest.mark.formula
 

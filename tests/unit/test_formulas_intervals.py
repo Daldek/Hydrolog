@@ -19,8 +19,8 @@ import numpy as np
 import pytest
 from hypothesis import given
 from scipy.stats import genextreme, weibull_min
+from szkarpawa.testing.formulas import ERRORS, as_standard
 
-from hydrolog._formulas import ERRORS
 from hydrolog._warnings import IntervalNotComputed
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.nogat_formulas import (
@@ -58,8 +58,6 @@ from hydrolog.statistics.intervals import (
     quantile_interval_delta,
 )
 from hydrolog.statistics.low_flows import _STATION_223207
-
-from ._formula_checks import as_standard
 
 pytestmark = pytest.mark.formula
 

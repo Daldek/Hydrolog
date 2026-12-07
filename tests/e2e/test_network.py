@@ -38,10 +38,10 @@ from xml.etree import ElementTree
 from playwright.sync_api import Page, Response, expect
 
 from hydrolog._attribution import provider_lines
-from hydrolog.catalog import run_command
 from hydrolog.catalog.inputs import load_rating, read_table, table_hydrograph
 from hydrolog.routing import RoutingNetwork
 from hydrolog.testing import example_network_document, placed
+from hydrolog.tool import TOOL
 from tests.e2e.conftest import Tab, load_network, open_part
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
@@ -111,7 +111,9 @@ def hmm(minutes: float) -> str:
 
 def routed(options: dict[str, Any], allowed: list[str] | None = None) -> dict[str, Any]:
     """Return the nodes of ``route network`` by id."""
-    envelope = run_command("route network", options, allowed_dirs=allowed).to_dict()
+    envelope = TOOL.run_command(
+        "route network", options, allowed_dirs=allowed
+    ).to_dict()
     return {node["id"]: node for node in envelope["result"]["nodes"]}
 
 
@@ -509,7 +511,7 @@ def test_a_nodes_csv_is_the_table_route_network_writes(
     written = tmp_path / "out"
     options = {key: value for key, value in sent.items() if key != "include_schematic"}
     options["output_dir"] = str(written)
-    run_command("route network", options)
+    TOOL.run_command("route network", options)
     open_part(page, 'section[data-section="network"]', "exports")
     for node in ("C", "R_J1", "OUT"):
         page.locator(NODE.format(node)).click()

@@ -14,9 +14,9 @@ import math
 import numpy as np
 import pytest
 from hypothesis import example, given
+from szkarpawa import recording_formulas
+from szkarpawa.testing.formulas import ERRORS, as_standard
 
-from hydrolog._formula_versions import recording
-from hydrolog._formulas import ERRORS
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.nogat_formulas import (
     Case,
@@ -31,8 +31,6 @@ from hydrolog.nogat_formulas import (
 )
 from hydrolog.routing import Hydrograph, LagReach
 from hydrolog.routing.formulas.lag import LAG, lag_route
-
-from ._formula_checks import as_standard
 
 pytestmark = pytest.mark.formula
 
@@ -97,7 +95,7 @@ def test_a_long_transit_volume_sums_exactly():
 
 
 def test_the_formula_records_its_version():
-    with recording() as used:
+    with recording_formulas() as used:
         lag_route([0.0, 1.0, 0.0], 10.0, 25.0, 0.0)
 
     assert used == {"lag": LAG.formula_version}
@@ -106,7 +104,7 @@ def test_the_formula_records_its_version():
 def test_the_reach_routes_through_the_formula():
     inflow = Hydrograph.from_step([0.0, 10.0, 40.0, 90.0, 60.0, 30.0, 10.0, 0.0], 10.0)
 
-    with recording() as used:
+    with recording_formulas() as used:
         result = LagReach(lag_min=25.0).route(inflow, extend_min=0.0)
     run = lag_route(inflow.discharge_m3s, 10.0, 25.0, 0.0)
 

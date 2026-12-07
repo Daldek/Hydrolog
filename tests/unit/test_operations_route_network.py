@@ -14,11 +14,10 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from szkarpawa import Notice, OperationOutput
 
-from hydrolog.catalog import check_command, run_command
-from hydrolog.catalog.envelope import Notice, OperationOutput
 from hydrolog.catalog.inputs import load_hydrograph
-from hydrolog.cli.main import main
+from hydrolog.cli import main
 from hydrolog.exceptions import (
     CalculationError,
     ConflictError,
@@ -42,6 +41,7 @@ from hydrolog.routing import (
     MuskingumReach,
     RoutingNetwork,
 )
+from hydrolog.tool import TOOL
 
 from ._network_documents import (
     FLOOD,
@@ -609,7 +609,7 @@ class TestExistingTables:
             "force": True,
         }
 
-        files = run_command("route network", options).to_dict()["result"]["files"]
+        files = TOOL.run_command("route network", options).to_dict()["result"]["files"]
 
         assert {Path(f["path"]).name: f["status"] for f in files} == {
             "hydrolog_node-hydrograph_A.csv": "written",
@@ -878,7 +878,7 @@ class TestTheCommand:
     def test_the_envelope_lists_the_files_and_echoes_the_options(self, tmp_path):
         out = tmp_path / "out"
 
-        envelope = run_command(
+        envelope = TOOL.run_command(
             "route network",
             {
                 "network_file": str(FIXTURE_NETWORK),
@@ -896,7 +896,7 @@ class TestTheCommand:
         assert envelope["notices"][0]["message"].startswith("R1: ")
 
     def test_check_command_gives_the_plan_of_the_directory(self, tmp_path):
-        envelope = check_command(
+        envelope = TOOL.check_command(
             "route network",
             {"network": stream(), "output_dir": str(tmp_path / "out")},
         ).to_dict()
@@ -908,7 +908,7 @@ class TestTheCommand:
     def test_both_sources_or_none_are_refused_by_the_catalog(self):
         for options in ({}, {"network": stream(), "network_file": "x.json"}):
             with pytest.raises(InvalidParameterError) as caught:
-                run_command("route network", options)
+                TOOL.run_command("route network", options)
             assert caught.value.details["reason"] == "one_of"
 
 

@@ -1,6 +1,8 @@
-"""The standalone server (plan D3, D8; ADR-0075): ``hydrolog server`` with the page,
-it answers, stops on a signal with exit 0, keeps Nogat's logs (DEV-12.4 to DEV-12.9),
-and refuses a port in use, an unknown host and a missing extra."""
+"""The standalone GUI server (plan D3, D8; ADR-0075): ``hydrolog gui serve``, the
+server with the page, answers, stops on a signal with exit 0, keeps Nogat's logs
+(DEV-12.4 to DEV-12.9) with the GUI's warnings, and without its extra says how to
+install it. How the server binds, refuses a port in use or an unknown host and names
+its address is Szkarpawa's (``tests/integration/server/test_serve.py``)."""
 
 import contextlib
 import json
@@ -18,14 +20,11 @@ import pytest
 
 pytest.importorskip("uvicorn")
 
-from hydrolog.exceptions import (
-    ConflictError,
-    InvalidParameterError,
-    MissingDependencyError,
-)
+from szkarpawa.schemas import validator
+
+from hydrolog.exceptions import MissingDependencyError
 from hydrolog.gui import create_app
-from hydrolog.gui.server import serve, url_of
-from tests.contract._nogat import validator
+from hydrolog.gui.server import serve
 
 SERVE = (
     "import json\n"
@@ -226,30 +225,6 @@ def test_warnings_before_the_log_starts_go_to_the_app_log_not_to_stderr(
     assert [n["code"] for n in notices] == ["exposed_without_auth"]
 
 
-def test_a_port_in_use_is_a_conflict():
-    with socket.socket() as taken:
-        taken.bind(("127.0.0.1", 0))
-        taken.listen()
-        port = taken.getsockname()[1]
-
-        with pytest.raises(ConflictError) as raised:
-            serve(host="127.0.0.1", port=port, open_browser=False)
-
-    assert raised.value.details == {
-        "reason": "port_in_use",
-        "host": "127.0.0.1",
-        "port": port,
-    }
-
-
-def test_a_host_that_does_not_resolve_is_a_validation_error():
-    with pytest.raises(InvalidParameterError) as raised:
-        serve(host="no-such-host.invalid", port=0, open_browser=False)
-
-    assert raised.value.details["option"] == "host"
-    assert raised.value.details["reason"] == "invalid_host"
-
-
 @pytest.mark.parametrize("module", ["starlette", "uvicorn"])
 def test_without_the_extra_the_gui_says_how_to_install_it(monkeypatch, module):
     monkeypatch.setitem(sys.modules, module, None)
@@ -262,15 +237,3 @@ def test_without_the_extra_the_gui_says_how_to_install_it(monkeypatch, module):
             start()
         assert raised.value.hint == 'pip install "hydrolog[gui]"'
         assert raised.value.details == {"extra": "gui", "module": module}
-
-
-@pytest.mark.parametrize(
-    ("host", "url"),
-    [
-        ("127.0.0.1", "http://127.0.0.1:8070/"),
-        ("localhost", "http://localhost:8070/"),
-        ("::1", "http://[::1]:8070/"),
-    ],
-)
-def test_the_address_of_the_page(host, url):
-    assert url_of(host, 8070) == url

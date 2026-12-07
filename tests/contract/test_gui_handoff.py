@@ -1,10 +1,10 @@
 """The hand-off envelope ``nogat-handoff/1`` the GUI writes and reads (plan D15, S6).
 
-``schemas/nogat/handoff-1.schema.json`` is Nogat's schema copied unchanged (its SHA-256
-is the one ``schemas/nogat/README.md`` records); Hydrolog never defines the envelope.
-Its examples validate, and so do their payloads against ``hydrolog-network/1``, which
-the envelope leaves to its owner. The first, the complete form of D15, gives the result
-it records, and its one subcatchment computes as ``hydrograph generate`` computes the
+``handoff-1`` is Nogat's schema, which Szkarpawa ships unchanged
+(:mod:`szkarpawa.schemas`); Hydrolog never defines the envelope. Its examples
+validate, and so do their payloads against ``hydrolog-network/1``, which the envelope
+leaves to its owner. The first, the complete form of D15, gives the result it
+records, and its one subcatchment computes as ``hydrograph generate`` computes the
 options it maps to: the equivalence by which Hydrogram zlewni writes and reads a
 hand-off. The second, a network of Hydrograf with the origin of each node
 (``node_provenance``, plan 2026-11-10-network-wizard, D9), names only nodes of its
@@ -12,24 +12,21 @@ payload, and its payload lacks only the section of its reach, which Hydrograf le
 the person in Sieć (Manning's n and the bottom width).
 """
 
-import hashlib
 import json
 import math
-import re
 from pathlib import Path
 from typing import Any
 
 import pytest
 from jsonschema import Draft202012Validator
+from szkarpawa.schemas import load
 
-from hydrolog.catalog import run_command
 from hydrolog.exceptions import InvalidParameterError
+from hydrolog.tool import TOOL
 
 ROOT = Path(__file__).resolve().parents[2]
-COPY = ROOT / "schemas" / "nogat" / "handoff-1.schema.json"
-README = ROOT / "schemas" / "nogat" / "README.md"
 NETWORK = ROOT / "src" / "hydrolog" / "schemas" / "hydrolog-network-1.schema.json"
-SCHEMA: dict[str, Any] = json.loads(COPY.read_text(encoding="utf-8"))
+SCHEMA: dict[str, Any] = load("handoff-1")
 EXAMPLES: list[dict[str, Any]] = SCHEMA["examples"]
 # The options of `hydrograph generate` a subcatchment's `runoff` and `rainfall` hold.
 NOT_OPTIONS = {"model", "kind"}
@@ -45,23 +42,11 @@ def _errors(schema: dict[str, Any], document: Any) -> list[str]:
 
 
 def _outlet(payload: dict[str, Any]) -> dict[str, Any]:
-    result = run_command("route network", {"network": payload}).to_dict()["result"]
+    result = TOOL.run_command("route network", {"network": payload}).to_dict()["result"]
     found: dict[str, Any] = next(
         node for node in result["nodes"] if node["id"] == result["outlet"]
     )
     return found
-
-
-def test_the_copy_is_nogats_schema_unchanged() -> None:
-    recorded = re.search(
-        r"SHA-256\s*`([0-9a-f]{64})`", README.read_text(encoding="utf-8")
-    )
-
-    assert recorded is not None
-    assert hashlib.sha256(COPY.read_bytes()).hexdigest() == recorded.group(1)
-    Draft202012Validator.check_schema(SCHEMA)
-    assert SCHEMA["title"] == "nogat-handoff/1"
-    assert SCHEMA["properties"]["schema"] == {"const": "nogat-handoff/1"}
 
 
 @pytest.mark.parametrize("index", range(len(EXAMPLES)))
@@ -120,7 +105,7 @@ def test_one_subcatchment_computes_as_hydrograph_generate() -> None:
         )
     if "timestep_min" in payload:
         options["timestep_min"] = payload["timestep_min"]
-    generated = run_command("hydrograph generate", options).to_dict()["result"]
+    generated = TOOL.run_command("hydrograph generate", options).to_dict()["result"]
     outlet = _outlet(payload)
 
     assert math.isclose(

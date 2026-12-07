@@ -13,9 +13,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 from hypothesis import example, given
+from szkarpawa.testing.formulas import ERRORS, as_standard
 
-from hydrolog._formulas import ERRORS
-from hydrolog.catalog import run_command
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.nogat_formulas import (
     Case,
@@ -44,8 +43,8 @@ from hydrolog.statistics.meteo_spi import (
     spi_values,
     year_precipitation_class,
 )
+from hydrolog.tool import TOOL
 
-from ._formula_checks import as_standard
 from ._warszawa import DATES, P
 
 pytestmark = pytest.mark.formula
@@ -202,7 +201,7 @@ def test_a_half_percent_counts_in_the_class_above():
 
 
 def test_the_formulas_record_their_versions():
-    envelope = run_command(
+    envelope = TOOL.run_command(
         "meteo spi",
         {"dates": [str(day) for day in DATES], "precipitation_mm": P.tolist()},
     ).to_dict()

@@ -26,9 +26,10 @@ from hypothesis import example, given
 from numpy.typing import NDArray
 from scipy.stats import skew, variation
 from scipy.stats import t as t_dist
+from szkarpawa import recording_formulas
+from szkarpawa.testing.formulas import ERRORS
 
-from hydrolog._formula_versions import recording
-from hydrolog._formulas import DELEGATED, ERRORS
+from hydrolog._formulas import DELEGATED
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.nogat_formulas import (
     Case,
@@ -278,7 +279,7 @@ def test_a_level_next_to_one_has_a_finite_half_width():
 
 
 def test_the_formulas_record_their_versions():
-    with recording() as used:
+    with recording_formulas() as used:
         sample_standard_deviation([1.0, 2.0])
         coefficient_of_variation([1.0, 2.0])
         fisher_pearson_skewness([1.0, 2.0, 4.0])

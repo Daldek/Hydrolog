@@ -11,22 +11,22 @@ import importlib.util
 import math
 import tomllib
 from fractions import Fraction
+from pathlib import Path
 from types import ModuleType
 from typing import Any
 
 import pytest
 
-from hydrolog._formulas import specs, tier_b
 from hydrolog.nogat_formulas import Range
+from hydrolog.tool import TOOL
 
-from . import _nogat
-
-HANDBOOK = _nogat.ROOT / "docs" / "podrecznik"
+ROOT = Path(__file__).resolve().parents[2]
+HANDBOOK = ROOT / "docs" / "podrecznik"
 
 
 def _generator() -> ModuleType:
     found = importlib.util.spec_from_file_location(
-        "generate_handbook", _nogat.ROOT / "scripts" / "generate_handbook.py"
+        "generate_handbook", ROOT / "scripts" / "generate_handbook.py"
     )
     assert found is not None and found.loader is not None
     module = importlib.util.module_from_spec(found)
@@ -46,8 +46,8 @@ def _book(text: str, polish: dict[str, Any] | None = None) -> Any:
     return GENERATOR.Handbook(
         files={HANDBOOK / "01-proba.md": text},
         polish=_polish() if polish is None else polish,
-        formulas={spec.name: spec for spec in specs()},
-        rules={rule.name: rule for rule in tier_b()},
+        formulas={spec.name: spec for spec in TOOL.formula_specs()},
+        rules={rule.name: rule for rule in TOOL.tier_b()},
         commands=[],
     )
 
@@ -93,7 +93,7 @@ def test_the_polish_texts_are_complete_and_translate_the_specs_as_they_are():
 
 def test_every_number_a_frame_prints_reads_back_as_the_specs_value():
     values: list[float | Fraction] = []
-    for spec in specs():
+    for spec in TOOL.formula_specs():
         for holder in (*spec.variables, *spec.outputs):
             for rng in (holder.physical, getattr(holder, "applicability", None)):
                 if isinstance(rng, Range):
@@ -102,7 +102,7 @@ def test_every_number_a_frame_prints_reads_back_as_the_specs_value():
             if typical is not None:
                 values += [typical.low, typical.high]
         values += [constant.value for constant in spec.constants]
-    values += [c.value for rule in tier_b() for c in rule.constants]
+    values += [c.value for rule in TOOL.tier_b() for c in rule.constants]
 
     wrong = [v for v in values if _read_back(GENERATOR.number(v)) != v]
 
@@ -181,9 +181,9 @@ def test_every_unit_a_frame_prints_reads_back_as_the_specs_unit():
     words = {u for u, entry in _polish()["units"].items() if "symbol" in entry}
     units = {
         item.unit
-        for spec in specs()
+        for spec in TOOL.formula_specs()
         for item in (*spec.variables, *spec.outputs, *spec.constants)
-    } | {c.unit for rule in tier_b() for c in rule.constants}
+    } | {c.unit for rule in TOOL.tier_b() for c in rule.constants}
 
     wrong = [
         unit

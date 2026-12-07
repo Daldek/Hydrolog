@@ -17,7 +17,6 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from hydrolog.catalog import get_command, run_command
 from hydrolog.exceptions import CalculationError, InvalidParameterError
 from hydrolog.statistics import (
     fit_gamma,
@@ -25,6 +24,7 @@ from hydrolog.statistics import (
     spi_values,
     standardized_precipitation_index,
 )
+from hydrolog.tool import TOOL
 
 FIXTURE = Path(__file__).resolve().parents[1] / "fixtures" / "meteo_daily.csv"
 FILE = str(FIXTURE)
@@ -39,7 +39,7 @@ def _days(first: str, count: int) -> list[str]:
 
 
 def _result(command: str, **options) -> dict:
-    return run_command(command, options).to_dict()["result"]
+    return TOOL.run_command(command, options).to_dict()["result"]
 
 
 def _values(column: str, year: int, month: int | None = None) -> list[float]:
@@ -78,7 +78,7 @@ def _default_examples() -> list:
     return [
         pytest.param(name, number, id=f"{name}#{number}")
         for name in ("meteo precipitation", "meteo spi", "meteo temperature")
-        for number, example in enumerate(get_command(name).examples)
+        for number, example in enumerate(TOOL.get_command(name).examples)
         if _applies(name, example) and "reference_first_year" not in example
     ]
 
@@ -88,8 +88,8 @@ class TestTheDefaultReference:
 
     @pytest.mark.parametrize(("name", "number"), _default_examples())
     def test_a_catalog_example_gives_its_reference_as_its_period(self, name, number):
-        example = dict(get_command(name).examples[number])
-        default = run_command(name, example).to_dict()
+        example = dict(TOOL.get_command(name).examples[number])
+        default = TOOL.run_command(name, example).to_dict()
         result = default["result"]
         keys = list(result)
         after = keys[keys.index("period_years") + 1 :][:3]
@@ -103,7 +103,7 @@ class TestTheDefaultReference:
             result["last_year"],
             result["period_years"],
         ]
-        given = run_command(
+        given = TOOL.run_command(
             name,
             {
                 **example,
@@ -241,7 +241,7 @@ class TestBaselinesOfTheReferencePeriod:
         values = [5.0 if n % 2 and n >= 365 else 0.0 for n in range(len(dates))]
         values[10:40] = [5.0] * 30  # 30 wet days in 2001
         with pytest.raises(CalculationError) as caught:
-            run_command(
+            TOOL.run_command(
                 "meteo precipitation",
                 {
                     "index": "heavy",
@@ -341,13 +341,13 @@ class TestTheReferencePeriodOfARecord:
     def test_a_normal_needs_eighty_percent_of_the_years_of_the_reference(self):
         dates = _days("2001-01-01", 1826)  # 2001-2005, 2004 a leap year
         options = {"index": "sums", "dates": dates, "precipitation_mm": [1.0] * 1826}
-        four_of_five = run_command(
+        four_of_five = TOOL.run_command(
             "meteo precipitation",
             {**options, "reference_first_year": 2000, "reference_last_year": 2004},
         )
         assert four_of_five.result.period.normal_mm == pytest.approx(365.25)
         assert four_of_five.result.reference_period_years == 4
-        four_of_six = run_command(
+        four_of_six = TOOL.run_command(
             "meteo precipitation",
             {**options, "reference_first_year": 1999, "reference_last_year": 2004},
         )
@@ -368,7 +368,7 @@ class TestTheReferencePeriodOfARecord:
             "meteo spi", reference_first_year=2000, reference_last_year=2004, **options
         )
         assert all(fit["alpha"] for fit in fitted["period"]["scales"][0]["fits"])
-        output = run_command(
+        output = TOOL.run_command(
             "meteo spi",
             {**options, "reference_first_year": 1999, "reference_last_year": 2004},
         )
@@ -394,8 +394,8 @@ class TestTheReferencePeriodOfARecord:
 
     def test_a_reference_period_has_its_own_short_period_notice(self):
         options = {"index": "means", "input_file": FILE}
-        own = run_command("meteo temperature", options)
-        other = run_command(
+        own = TOOL.run_command("meteo temperature", options)
+        other = TOOL.run_command(
             "meteo temperature",
             {**options, "reference_first_year": 2019, "reference_last_year": 2021},
         )
@@ -418,7 +418,7 @@ class TestErrorsOfTheReferencePeriod:
 
     def test_a_reference_period_that_ends_before_it_begins(self):
         with pytest.raises(InvalidParameterError) as caught:
-            run_command(
+            TOOL.run_command(
                 "meteo spi",
                 {
                     "input_file": FILE,
@@ -433,7 +433,7 @@ class TestErrorsOfTheReferencePeriod:
             "last_year": 2020,
         }
         with pytest.raises(InvalidParameterError) as caught:
-            run_command(
+            TOOL.run_command(
                 "meteo temperature",
                 {"index": "means", "input_file": FILE, "reference_last_year": 2010},
             )
@@ -448,7 +448,7 @@ class TestErrorsOfTheReferencePeriod:
 
     def test_a_reference_period_without_a_value(self):
         with pytest.raises(CalculationError) as caught:
-            run_command(
+            TOOL.run_command(
                 "meteo precipitation",
                 {
                     "index": "sums",
@@ -485,7 +485,9 @@ class TestErrorsOfTheReferencePeriod:
         self, command, index, option, value
     ):
         with pytest.raises(InvalidParameterError) as caught:
-            run_command(command, {"index": index, "input_file": FILE, option: value})
+            TOOL.run_command(
+                command, {"index": index, "input_file": FILE, option: value}
+            )
         assert caught.value.details == {"option": option, "reason": "not_applicable"}
 
     def test_the_operation_fills_the_documented_default_of_its_index(self):

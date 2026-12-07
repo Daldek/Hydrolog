@@ -12,9 +12,9 @@ import numpy as np
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
+from szkarpawa import recording_formulas
+from szkarpawa.testing.formulas import ERRORS, as_standard
 
-from hydrolog._formula_versions import recording
-from hydrolog._formulas import ERRORS
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.nogat_formulas import (
     Case,
@@ -48,8 +48,6 @@ from hydrolog.precipitation.interpolation import (
     isohyet_precipitation,
     thiessen_precipitation,
 )
-
-from ._formula_checks import as_standard
 
 pytestmark = pytest.mark.formula
 
@@ -216,7 +214,7 @@ def test_isohyet_fractions_that_miss_one_are_weighted_by_their_sum():
 
 def test_the_functions_compute_through_the_specs_and_record_their_versions():
     gauges = [Station("A", 0.0, 0.0, 25.0), Station("B", 10.0, 0.0, 35.0)]
-    with recording() as used:
+    with recording_formulas() as used:
         arithmetic_mean(gauges)
         thiessen_polygons(gauges, {"A": 1.0, "B": 3.0})
         inverse_distance_weighting(gauges, 3.0, 0.0)

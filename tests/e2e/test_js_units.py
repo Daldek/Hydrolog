@@ -39,6 +39,7 @@ import random
 from typing import Any
 
 import pytest
+from szkarpawa.schemas import load
 
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.routing import (
@@ -3065,11 +3066,7 @@ ORIGINS = """async ([nogat, hydrograf]) => {
 
 
 def test_node_origins_are_read_shown_and_written_as_nogat_orders(page: Any) -> None:
-    nogat = json.loads(
-        (FIXTURES.parents[1] / "schemas" / "nogat" / "handoff-1.schema.json").read_text(
-            "utf-8"
-        )
-    )["examples"][1]
+    nogat = load("handoff-1")["examples"][1]
     hydrograf = json.loads(
         (FIXTURES / "handoff_hydrograf_network.json").read_text("utf-8")
     )
@@ -3175,21 +3172,16 @@ that takes a number or a list, quoting, JSON lists and objects."""
 
 
 def test_the_command_line_is_the_one_format_command_writes(page: Any) -> None:
-    from hydrolog.catalog import (
-        command_schema,
-        format_command,
-        get_command,
-        list_commands,
-    )
+    from hydrolog.tool import TOOL
 
-    names = [entry["name"] for entry in list_commands().to_dict()["commands"]]
+    names = [entry["name"] for entry in TOOL.list_commands().to_dict()["commands"]]
     calls = [
         (name, dict(example))
         for name in names
-        for example in get_command(name).examples
+        for example in TOOL.get_command(name).examples
     ] + LINE_CASES
     docs = {
-        name: command_schema(get_command(name)).to_dict()["commands"][0]
+        name: TOOL.command_schema(name).to_dict()["commands"][0]
         for name in {name for name, _ in calls}
     }
     got = page.evaluate(
@@ -3204,7 +3196,9 @@ def test_the_command_line_is_the_one_format_command_writes(page: Any) -> None:
     # The server reads the call the page sends as JSON, where a whole float (150.0)
     # is a whole number: the line is format_command's of that call
     sent = json.loads(got["sent"])
-    assert got["lines"] == [format_command(name, options) for name, options in sent]
+    assert got["lines"] == [
+        TOOL.format_command(name, options) for name, options in sent
+    ]
     assert len(calls) > 100  # every example call of the catalog
 
 

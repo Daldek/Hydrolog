@@ -10,7 +10,7 @@ The info string, the text after the opening backticks, selects what happens:
 
 ``bash``
     Executed. A line that starts with ``hydrolog `` runs in-process as
-    ``hydrolog.cli.main.main(shlex.split(line)[1:])`` and must exit with 0. Empty and
+    ``hydrolog.cli.main(shlex.split(line)[1:])`` and must exit with 0. Empty and
     comment lines are skipped, a trailing ``\\`` continues the line on the next one and
     a trailing ``# comment`` is dropped. There are no pipes, redirections, variables or
     other shell syntax. Lines that do not start with ``hydrolog `` (``pip install ...``)
@@ -45,9 +45,10 @@ import of a module of an extra) is skipped.
 
 Three more checks keep the documentation in step with the code. The README Capabilities
 table lists every catalog command with its CLI name, MCP tool and Python function
-(AGI-1.1), the README MCP section names every tool family, and ``.env.example`` and the
-README list every environment variable that the settings and the credentials read
-(DEV-18.3, DEV-18.4).
+(AGI-1.1; a function of ``hydrolog.operations`` by its name, the framework's by its
+full dotted path), the README MCP section names every tool family, and ``.env.example``
+and the README list every environment variable that the settings and the credentials
+read for Hydrolog (DEV-18.3, DEV-18.4).
 """
 
 from __future__ import annotations
@@ -64,11 +65,11 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from szkarpawa import _settings
 
-from hydrolog import _settings
-from hydrolog.catalog import data_commands
-from hydrolog.cli.main import main
+from hydrolog.cli import main
 from hydrolog.exceptions import MissingDependencyError
+from hydrolog.tool import TOOL
 
 REPOSITORY = Path(__file__).resolve().parents[2]
 FIXTURES = REPOSITORY / "tests" / "fixtures"
@@ -401,10 +402,10 @@ def test_readme_capabilities_table_lists_the_catalog() -> None:
     lines = [line for line in table.splitlines() if line.startswith("|")]
     rows = [re.findall(r"`([^`]+)`", line) for line in lines]
     listed = [
-        (cli, tool, f"hydrolog.operations.{function}")
+        (cli, tool, function if "." in function else f"hydrolog.operations.{function}")
         for cli, tool, function in (row for row in rows if len(row) == 3)
     ]
-    commands = data_commands()
+    commands = TOOL.commands()
     assert listed == [(c.name, c.operation_id, c.function) for c in commands]
     assert (
         f"{len(commands)} commands in {len({c.group for c in commands})} groups"
@@ -415,7 +416,7 @@ def test_readme_capabilities_table_lists_the_catalog() -> None:
 def test_readme_mcp_section_names_the_tool_families() -> None:
     readme = (REPOSITORY / "README.md").read_text(encoding="utf-8")
     mcp = section(readme, "MCP server")
-    commands = data_commands()
+    commands = TOOL.commands()
     groups = {family for c in commands for family in c.families if family != "core"}
     families = groups | {c.name for c in commands if c.core}
     assert not {name for name in families if f"`{name}`" not in mcp}
@@ -441,10 +442,12 @@ class ReadVariables(Mapping[str, str]):
 def test_env_example_and_readme_list_every_variable_the_settings_read() -> None:
     environment = ReadVariables()
     for key in _settings.KEYS:
-        _settings.resolve_setting(key, environ=environment, file_data={})
+        _settings.resolve_setting(
+            key, tool=TOOL.name, environ=environment, file_data={}
+        )
     _settings.config_path(environment)
-    _settings.credentials(environment)
-    _settings.admin_api_key(environment)
+    _settings.api_key(TOOL.name, environment)
+    _settings.credentials(TOOL.credentials, environment)
     example = (REPOSITORY / ".env.example").read_text(encoding="utf-8")
     declared = set(re.findall(r"^([A-Z][A-Z0-9_]*)=", example, re.MULTILINE))
     assert declared == environment.read

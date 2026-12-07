@@ -28,10 +28,10 @@ from typing import Any
 
 from playwright.sync_api import Page, expect
 
-from hydrolog.catalog import run_command
 from hydrolog.catalog.inputs import read_table, table_hydrograph
 from hydrolog.routing import structure_schematic
 from hydrolog.testing import example_network_document
+from hydrolog.tool import TOOL
 from tests.e2e.conftest import Tab, input_text, load_network
 from tests.e2e.test_network import (
     BADGE,
@@ -894,7 +894,9 @@ def test_a_draft_is_saved_and_reopened(tab: Tab, tmp_path: Path) -> None:
     cells = canvas_cells(page)
     # route network refuses it; the GUI reopens it as it was saved, without a question
     try:
-        run_command("route network", {"network_file": str(tmp_path / "network.json")})
+        TOOL.run_command(
+            "route network", {"network_file": str(tmp_path / "network.json")}
+        )
     except Exception as error:  # noqa: BLE001 - any refusal of the library
         assert getattr(error, "code", None) == "data_error"
     else:

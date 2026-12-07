@@ -484,8 +484,10 @@ def test_every_result_field_of_a_station_command_has_a_polish_label(
     example results has a Polish label (``resultFields``, the command's own
     ``commandResultFields`` or ``commandOptions``, or an option's), so no tile or row
     shows a bare field name (``labels/options.js``)."""
+    from szkarpawa.catalog.document import catalog_document
+
     from hydrolog import parse_command
-    from hydrolog.catalog import catalog_document, data_commands, run_command
+    from hydrolog.tool import TOOL
 
     source = OPTION_LABELS.read_text(encoding="utf-8")
     shared = {
@@ -506,14 +508,14 @@ def test_every_result_field_of_a_station_command_has_a_polish_label(
                 own |= set(re.findall(r"\b([a-z][a-z0-9_]*):", body))
     (entry,) = [
         item
-        for item in catalog_document(data_commands())["commands"]
+        for item in catalog_document(TOOL, TOOL.commands())["commands"]
         if item["name"] == command
     ]
     monkeypatch.chdir(WEB.parents[3])  # examples name their inputs from the repository
     fields: set[str] = set()
     for example in entry["examples"]:
         options = parse_command(example["call"]).options
-        fields |= shown_fields(run_command(command, options).to_dict()["result"])
+        fields |= shown_fields(TOOL.run_command(command, options).to_dict()["result"])
 
     assert fields, command
     assert sorted(fields - shared - own) == []

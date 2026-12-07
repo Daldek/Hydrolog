@@ -1,15 +1,15 @@
 """The formulas keep the computation standard (Nogat CMP): specs, documents, tests.
 
-Every Tier A formula is declared by a spec (``hydrolog._formulas.specs()``); its
-function, docstring, evidence and reference cases keep the standard
-(``spec_problems``, CMP-2.6, CMP-2.7, CMP-5.1, CMP-6.5); the documents generated from
-the specs are fresh (CMP-2.6, DEV-10.4) and the cards follow Nogat's schema; the
-tests of the formulas compare numbers with explicit tolerances (CMP-6.8).
+Every Tier A formula is declared by a spec (``TOOL.formula_specs()``, the ``SPECS`` of
+Hydrolog's formula modules); its function, docstring, evidence and reference cases
+keep the standard (``spec_problems``, CMP-2.6, CMP-2.7, CMP-5.1, CMP-6.5); the
+documents generated from the specs are fresh (CMP-2.6, DEV-10.4) and the cards follow
+Nogat's schema (the copy that Szkarpawa ships); the tests of the formulas compare
+numbers with explicit tolerances (CMP-6.8).
 """
 
 import importlib
 import importlib.util
-import json
 import tomllib
 from collections.abc import Callable
 from pathlib import Path
@@ -17,21 +17,22 @@ from types import ModuleType
 from typing import Any
 
 import pytest
-from jsonschema import Draft202012Validator
+from szkarpawa._formulas import constraint_ranges
+from szkarpawa.schemas import validator
 
-from hydrolog._formulas import constraint_ranges, specs
 from hydrolog.nogat_formulas import FormulaSpec, card, spec_problems, tolerance_problems
+from hydrolog.tool import TOOL
 
-from . import _nogat
-
-FORMULA_TESTS = sorted((_nogat.ROOT / "tests").rglob("test_formulas_*.py"))
+ROOT = Path(__file__).resolve().parents[2]
+SPECS = TOOL.formula_specs()
+FORMULA_TESTS = sorted((ROOT / "tests").rglob("test_formulas_*.py"))
 """The test files of the formulas: the generated and reference-case tests of each
 family (``tests/unit/test_formulas_<family>.py``)."""
 
 
 def _generator() -> ModuleType:
     found = importlib.util.spec_from_file_location(
-        "generate_formulas", _nogat.ROOT / "scripts" / "generate_formulas.py"
+        "generate_formulas", ROOT / "scripts" / "generate_formulas.py"
     )
     assert found is not None and found.loader is not None
     module = importlib.util.module_from_spec(found)
@@ -57,36 +58,33 @@ def test_the_generated_documents_are_fresh():
     assert _generator()._stale() == []
 
 
-@pytest.mark.parametrize("spec", specs(), ids=lambda spec: spec.name)
+@pytest.mark.parametrize("spec", SPECS, ids=lambda spec: spec.name)
 def test_the_spec_and_its_function_keep_the_standard(spec: FormulaSpec):
-    assert spec_problems(spec, _function(spec), root=_nogat.ROOT) == []
+    assert spec_problems(spec, _function(spec), root=ROOT) == []
 
 
-@pytest.mark.parametrize("spec", specs(), ids=lambda spec: spec.name)
+@pytest.mark.parametrize("spec", SPECS, ids=lambda spec: spec.name)
 def test_the_card_follows_nogats_schema(spec: FormulaSpec):
-    schema = json.loads(
-        (_nogat.SCHEMAS / "card-1.schema.json").read_text(encoding="utf-8")
-    )
     data = card(spec)
-    committed = _nogat.ROOT / "formulas" / f"{spec.name}.toml"
+    committed = ROOT / "formulas" / f"{spec.name}.toml"
 
-    Draft202012Validator(schema).validate(data)
+    validator("card-1").validate(data)
     assert tomllib.loads(committed.read_text(encoding="utf-8")) == data
 
 
 def test_spec_names_are_unique():
-    names = [spec.name for spec in specs()]
+    names = [spec.name for spec in SPECS]
 
     assert len(names) == len(set(names))
 
 
 def test_every_applicability_constraint_names_the_range_its_notice_gives():
     """A violated applicability constraint is issued as ``outside_applicability`` of
-    the quantity it bounds, declared by ``hydrolog._formulas.constraint_range``."""
+    the quantity it bounds, declared by ``szkarpawa.constraint_range``."""
     declared = constraint_ranges()
     undeclared = [
         f"{spec.name}.{constraint.name}"
-        for spec in specs()
+        for spec in SPECS
         for constraint in spec.constraints
         if constraint.cls == "applicability"
         and (spec.name, constraint.name) not in declared
@@ -96,7 +94,7 @@ def test_every_applicability_constraint_names_the_range_its_notice_gives():
 
 
 @pytest.mark.parametrize(
-    "path", FORMULA_TESTS, ids=lambda path: str(path.relative_to(_nogat.ROOT))
+    "path", FORMULA_TESTS, ids=lambda path: str(path.relative_to(ROOT))
 )
 def test_the_tests_of_a_formula_state_their_tolerances(path: Path):
     assert tolerance_problems(path.read_text(encoding="utf-8"), str(path)) == []

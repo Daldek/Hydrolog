@@ -16,7 +16,7 @@ from pathlib import Path
 import pytest
 from playwright.sync_api import Locator, Page, Request, expect
 
-from hydrolog.catalog import get_command
+from hydrolog.tool import TOOL
 from tests.e2e.conftest import Tab, open_part, seed_hydrograph
 
 HG = 'section[data-section="hydrograph"]'
@@ -66,7 +66,7 @@ def test_a_visit_keeps_nothing_on_the_server_and_no_cookie(
     }
     paths = {
         option.name
-        for option in get_command("hydrograph generate").options
+        for option in TOOL.get_command("hydrograph generate").options
         if option.path_role
     }
     for run in runs:

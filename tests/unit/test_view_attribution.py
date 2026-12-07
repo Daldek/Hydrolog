@@ -14,8 +14,8 @@ from hydrolog._attribution import (
     PROVIDERS,
     SOILGRIDS_SOURCE,
 )
-from hydrolog.catalog import run_command
-from hydrolog.cli.main import main
+from hydrolog.cli import main
+from hydrolog.tool import TOOL
 
 RETIRED_HYDRO = "Dane pochodzą z serwisu hydrologicznego IMGW-PIB https://hydro.imgw.pl"
 """H, the retired line of hydro.imgw.pl: it names its provider, ``imgw_hydro``."""
@@ -30,14 +30,14 @@ A_LINE_OF = {
 
 
 def _view() -> dict:
-    envelope = run_command("view attribution").to_dict()
+    envelope = TOOL.run_command("view attribution").to_dict()
     assert envelope["status"] == "ok"
     return envelope["result"]
 
 
 def _lines_of_a_run(lines: list[str]) -> dict[str, list[str]]:
     """The providers' lines of a run whose input carries ``lines``."""
-    envelope = run_command(
+    envelope = TOOL.run_command(
         "precip hyetograph",
         {
             "hyetograph_type": "block",
