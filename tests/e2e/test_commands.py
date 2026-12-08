@@ -36,18 +36,11 @@ from pathlib import Path
 from typing import Any
 
 from playwright.sync_api import Locator, Page, Request, Response, expect
+from szkarpawa.server._problems import from_document
+from szkarpawa.server._routes import query_options, served_commands
 
-from hydrolog.catalog import (
-    command_schema,
-    format_command,
-    get_command,
-    list_commands,
-    parse_command,
-    run_command,
-)
-from hydrolog.cli.main import main
-from hydrolog.server._problems import from_document
-from hydrolog.server._routes import query_options, served_commands
+from hydrolog.cli import main
+from hydrolog.tool import TOOL
 from tests.e2e.conftest import NASH_TYPED, Tab, type_nash
 
 NASH = "uh nash"
@@ -108,7 +101,7 @@ SIDEWAYS = """() => [document.documentElement,
 
 def entry(command: str) -> dict[str, Any]:
     """Return the catalog entry (commands-1) of ``command``."""
-    document: dict[str, Any] = command_schema(get_command(command)).to_dict()
+    document: dict[str, Any] = TOOL.command_schema(command).to_dict()
     return dict(document["commands"][0])
 
 
@@ -137,7 +130,7 @@ def options_sent(request: Request) -> dict[str, Any]:
         return options
     parts = urllib.parse.urlsplit(request.url)
     name = " ".join(parts.path.split("/")[-2:])
-    served = next(item for item in served_commands() if item.command.name == name)
+    served = next(item for item in served_commands(TOOL) if item.command.name == name)
     return query_options(served, urllib.parse.parse_qsl(parts.query))
 
 
@@ -252,7 +245,7 @@ def test_a_first_visit_chooses_no_command_and_runs_nothing(tab: Tab) -> None:
 def test_the_list_offers_the_servers_commands_under_polish_titles(tab: Tab) -> None:
     page = open_section(tab)
     names = offered(tab)
-    catalog = [item["name"] for item in list_commands().to_dict()["commands"]]
+    catalog = [item["name"] for item in TOOL.list_commands().to_dict()["commands"]]
     assert names == [name for name in catalog if name not in LEFT_OUT]
     assert len(names) == 56  # the catalog's 63 commands less the seven left out
 
@@ -353,6 +346,7 @@ def test_a_command_whose_entry_fails_to_load_says_so_until_a_reload(tab: Tab) ->
 
     failure = from_document(
         {"code": "internal_error", "message": "boom"},
+        tool=TOOL.name,
         instance="/api/v1/commands/schema",
         lang="pl",
     )
@@ -436,7 +430,7 @@ def test_uh_nash_checks_its_bounds_and_runs_through_the_server(tab: Tab) -> None
         len(result["times_min"])
     )
     expect(right.locator(".chart svg")).to_be_visible()
-    assert one_line(call(right, "cli")) == format_command(NASH, sent(response))
+    assert one_line(call(right, "cli")) == TOOL.format_command(NASH, sent(response))
 
     # A change makes the result stale; the inputs of the result make it current again
     number(page, "timestep_min").fill("10")
@@ -628,11 +622,15 @@ def test_no_file_is_offered_and_a_series_read_in_the_browser_runs_inline(
         "discharge_m3s": [float(row["discharge_m3s"]) for row in table],
     }
     # The result of Hydrolog reading the file itself
-    read = run_command("route lag", {"input_file": str(FLOOD_INFLOW), "lag_min": 30})
+    read = TOOL.run_command(
+        "route lag", {"input_file": str(FLOOD_INFLOW), "lag_min": 30}
+    )
     assert response.json()["result"] == read.to_dict()["result"]
     expect(page.locator(BADGE)).to_have_attribute("data-state", "ok")
     right = page.locator(RIGHT)
-    assert one_line(call(right, "cli")) == format_command("route lag", sent(response))
+    assert one_line(call(right, "cli")) == TOOL.format_command(
+        "route lag", sent(response)
+    )
 
 
 def test_a_station_file_read_in_the_browser_gives_the_regime_of_the_cli(
@@ -745,8 +743,8 @@ def test_a_result_exports_csv_json_png_and_its_call(tab: Tab) -> None:
 
     # The command line as shown is copied; it is the options sent, formatted
     shown = call(right, "cli")
-    assert one_line(shown) == format_command(NASH, options)
-    assert parse_command(one_line(shown)).options == options
+    assert one_line(shown) == TOOL.format_command(NASH, options)
+    assert TOOL.parse_command(one_line(shown)).options == options
     right.get_by_role("button", name="Kopiuj wywołanie").click()
     expect(page.locator(".toast")).to_have_text("Skopiowano do schowka")
     assert page.evaluate("() => navigator.clipboard.readText()") == shown

@@ -177,7 +177,7 @@ Their equations, ranges and sources are those of the specs (`docs/FORMULAS.md`).
 
 #### 2.1.6 Module `cli` - CLI (v0.4.0, rebuilt in v0.8.0) ✅
 
-Since v0.8.0 the CLI is generated from the command catalog (`hydrolog.catalog`): 63 commands in 18 groups (list: `hydrolog commands list`). Syntax: `hydrolog <group> <command> --option value`; global flags `--json`, `--schema`, `--lang pl|en`, `-v`, `-q`, `-V`. The former CLI syntax (v0.4.0-v0.7.0) was removed without aliases.
+Since v0.8.0 the CLI is generated from the command catalog (`hydrolog.catalog.groups`): 63 commands in 18 groups (list: `hydrolog commands list`), since v0.13.0 by Szkarpawa (`szkarpawa`, the framework of the Nogat computation tools) from Hydrolog's declaration `hydrolog.tool.TOOL` (ADR-0080). Syntax: `hydrolog <group> <command> --option value`; global flags `--json`, `--schema`, `--lang pl|en`, `-v`, `-q`, `-V`. The former CLI syntax (v0.4.0-v0.7.0) was removed without aliases.
 
 
 ```bash
@@ -216,7 +216,8 @@ Other groups: `precip`, `hydrograph`, `route`, `morphometry`, `network`, `stats`
 
 #### 2.1.6a Operations Layer, Command Catalog and Agent Interfaces (v0.8.0)
 
-- **Command catalog** (`hydrolog.catalog`) - a single source of truth: `Command` and `Option` declarations (English texts with Polish translations, units, ranges, `one_of` groups, examples), `data_commands()`, `command_schema()`, `validate_command()`, `run_command()`, `format_command()`/`parse_command()` (a call as the canonical CLI line and back) and the registry of notice codes `NOTICES` (ADR-0015)
+- **Command catalog** (`hydrolog.catalog.groups`) - a single source of truth: `Command` and `Option` declarations (English texts with Polish translations, units, ranges, `one_of` groups, examples, `computation_version`), and the registry of notice codes `NOTICES` (ADR-0015); the model, `command_schema()`, `validate_command()`, `run_command()` and `format_command()`/`parse_command()` (a call as the canonical CLI line and back) are Szkarpawa's since v0.13.0, called through `hydrolog` and `hydrolog.tool.TOOL` (ADR-0080)
+- **Computation versions** (v0.13.0, Nogat CMP-2.9) - every command's `computation_version`, raised whenever its result for the same input and options can change, in `commands list`, `commands schema` and every envelope; the reference corpus `tests/reference/` fails the gate on a changed result under an unchanged version
 - **Operations layer** (`hydrolog.operations`) - one public, typed function per command; it composes existing classes and contains no new hydrology
 - **Result envelope** `hydrolog-result/1` and error document `hydrolog-error/1` with a closed `ERROR_CODES` registry (CLI exit codes: 1, 2, 3, 4, 5, 6, 7, 9, 12, 13, and 130 after Ctrl-C, 143 after SIGTERM; a batch with failed calls ends with 10 or 11)
 - **Serialization** - all result classes have `to_dict()` and `to_json()` (`JsonResultMixin`)
@@ -501,35 +502,26 @@ hydrolog/
 │   ├── cascade.py          # CascadeReach (exact gamma kernel), cascade_weights
 │   ├── level_pool.py       # LevelPoolReach (storage indication), timestep_limit_min
 │   └── _kernels.py         # Three-point recurrences, shared with ClarkIUH
-├── _serialization.py        # to_jsonable(), JsonResultMixin (to_dict/to_json) (v0.8.0)
+├── tool.py                  # TOOL: Hydrolog declared to Szkarpawa, which makes the CLI, MCP, REST and guides (v0.13.0, ADR-0080)
+├── cli.py, mcp.py           # Console scripts `hydrolog` and `hydrolog-mcp` over TOOL (v0.13.0)
 ├── _warnings.py             # HydrologWarning: library warnings with stable codes and details (ADR-0015)
 ├── _pmaxtp.py               # PMAXTP of IMGW-PIB through Obserwator, imported lazily ([pmaxtp] extra, ADR-0018)
 ├── _attribution.py          # The providers' lines of every product (Nogat DEV §20, ADR-0028)
-├── agent_guide.py           # AGENTS.md / llms.txt generator from the catalog (v0.8.0)
+├── _guide.py                # The agent guide of TOOL: templates and flows of AGENTS.md / llms.txt (v0.13.0)
 ├── _data/agents/            # Agent guide templates (English)
-├── catalog/                 # Command catalog (v0.8.0)
-│   ├── spec.py              # Command, Option
-│   ├── envelope.py          # hydrolog-result/1 envelope, Notice
+├── catalog/                 # Command catalog (v0.8.0; the model, dispatch and envelope are Szkarpawa's since v0.13.0)
 │   ├── inputs.py            # Series, hydrographs, stations, catchments from JSON or CSV/JSON files
-│   ├── dispatch.py          # validate_command, run_command, path policy
-│   ├── lines.py             # format_command, parse_command (canonical CLI line, ADR-0015)
-│   ├── notices.py           # NOTICES registry, NoticeSpec, notice() (ADR-0015)
-│   └── groups/              # One module per command group (COMMANDS)
-├── operations/              # One public function per catalog command (v0.8.0)
-├── mcp/                     # MCP server (v0.8.0, [mcp] extra)
-├── server/                  # `hydrolog server`: REST at /api/v1 from the catalog, jobs, nogat-server/1, OpenAPI ([server] extra, ADR-0075)
+│   ├── notices.py           # NOTICES: Szkarpawa's notice codes and Hydrolog's own, notice() (ADR-0015)
+│   └── groups/              # One module per command group (COMMANDS), GROUP_MODULES
+├── operations/              # One public function per Hydrolog command (v0.8.0)
+├── (server, MCP)            # `hydrolog server` and `hydrolog mcp` are Szkarpawa's (szkarpawa.server, szkarpawa.mcp; ADR-0075, ADR-0080)
 ├── gui/                     # Web GUI server (v0.8.0, [gui] extra, ADR-0014)
 │   └── web/                 # Static files of the page (Preact and htm without a build), Nogat's GUI kit (nogat/), the admin panel (admin/)
 ├── soil/                    # HSG from soil texture (v0.8.0)
 │   ├── texture.py           # USDA texture triangle, texture → HSG (NumPy only)
 │   ├── hsg.py               # classify_hsg(), hsg_statistics_array()
 │   └── raster.py            # GeoTIFF input/output ([raster] extra)
-├── cli/                     # CLI generated from the catalog (v0.8.0)
-│   ├── main.py              # Entry point (hydrolog.cli.main:main)
-│   ├── parser.py            # argparse parser from catalog declarations
-│   ├── args.py, values.py   # Handling of command-line options and values
-│   ├── render.py, texts.py  # Text summary and PL/EN messages
-│   └── __main__.py          # python -m hydrolog.cli
+├── (cli)                    # The CLI is Szkarpawa's (szkarpawa.cli), with Hydrolog's renderers in TOOL (v0.13.0)
 ├── reports/                 # Report generation (v0.6.0)
 │   ├── __init__.py
 │   ├── generator.py        # HydrologyReportGenerator
@@ -643,11 +635,12 @@ print(f"Time to peak: {result.time_to_peak_min} min")
 | **v0.6.3** | FAA + Kerby + Kerby-Kirpich tc, API audit, WatershedParameters extension | `time.concentration`, `morphometry.watershed_params`, `reports` | ✅ Released |
 | **v0.6.4** | WatershedParams extension + UH ordinates + docs audit | `morphometry.watershed_params`, `runoff.generator`, `reports`, `docs` | ✅ Released |
 | **v0.7.0** | Hydrological statistics + Hydrometry | `statistics`, `hydrometrics`, `visualization.statistics` | ✅ Released |
-| **v0.8.0** | Command catalog, catalog-based CLI, MCP server, HSG, result serialization, calculation fixes, station analyses | `catalog`, `operations`, `mcp`, `soil`, `cli`, `agent_guide`, `statistics`, `hydrometrics` | ✅ Released |
+| **v0.8.0** | Command catalog, catalog-based CLI, MCP server, HSG, result serialization, calculation fixes, station analyses | `catalog`, `operations`, `mcp`, `soil`, `cli`, `agent_guide` (since v0.13.0 Szkarpawa's), `statistics`, `hydrometrics` | ✅ Released |
 | **v0.8.0** | Flood routing | `routing` | ✅ Released (ADR-0007) |
 | **v0.8.0** | Web GUI, standalone and as a Nogat module | `gui`, `catalog` | ✅ Released (ADR-0014, ADR-0015) |
 | **v0.8.1** | Defect fixes: rating curves, low-flow thresholds, the SCS unit hydrograph of a long step, warnings, GUI time axis | `hydrometrics`, `statistics`, `runoff`, `gui` | ✅ Released |
 | **v0.9.0** | Formulas declared by specs with `formula_versions` (Nogat's computation standard), gross formula defects fixed, notice `outside_applicability`, file names of Nogat DEV-19.21, ČHMÚ as `chmu`, Nogat standard 1.1 | `nogat_formulas`, every computing module, `catalog`, `gui` | ✅ Released |
+| **v0.13.0** | Hydrolog on Szkarpawa: the framework a dependency, `computation_version` and the reference corpus (Nogat plan `2026-12-06-computation-tools`, F2) | `tool`, `catalog`, `operations`, every group module | ✅ Released (ADR-0080) |
 
 ---
 
@@ -673,11 +666,12 @@ print(f"Time to peak: {result.time_to_peak_min} min")
 | Library | Purpose | Required |
 |------------|-----|----------|
 | NumPy | Numerical computation | Yes |
+| szkarpawa | The framework of the Nogat computation tools: catalog model, envelope, error registry, CLI, MCP and REST servers (Nogat ECO-106, ADR-0080); a git dependency pinned by tag | Yes (since v0.13.0; its extras `mcp` and `server` follow Hydrolog's) |
 | SciPy | Gamma function (Nash IUH), statistical distributions (`statistics`) | Yes (since v0.7.0) |
 | Obserwator | IMGW data: measurement series (Hydrolog reads its CSV export) and the PMAXTP depth of `precip pmaxtp` | No (extra `[pmaxtp]`, repeated in `[gui]`) |
 | rasterio, pyproj | GeoTIFF rasters for HSG | No (extra `[raster]`) |
-| mcp | MCP server | No (extra `[mcp]`) |
-| starlette, uvicorn | Web GUI server | No (extra `[gui]`, which also brings Obserwator) |
+| mcp | MCP server (Szkarpawa's) | No (extra `[mcp]`) |
+| starlette, uvicorn | `hydrolog server` and the web GUI server (Szkarpawa's server) | No (extras `[server]` and `[gui]`, the latter also bringing Obserwator) |
 
 **Hydrolog contains one data download function, `precip pmaxtp` (the PMAXTP depth of a point, through Obserwator, ADR-0018); everything else comes as files:**
 - Measurement series → Obserwator (`series export` to CSV)

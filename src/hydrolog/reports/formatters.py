@@ -6,8 +6,8 @@ with substituted values and generating formatted Markdown tables.
 
 import numpy as np
 from numpy.typing import NDArray
+from szkarpawa.nogat_formulas import convert
 
-from hydrolog.nogat_formulas import convert
 from hydrolog.runoff.nash_iuh import LUTZ
 from hydrolog.time.concentration import FAA, GIANDOTTI, KERBY, KIRPICH, NRCS
 

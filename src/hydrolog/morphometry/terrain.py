@@ -21,19 +21,8 @@ from dataclasses import dataclass
 from fractions import Fraction
 from typing import Any, Final
 
-from hydrolog._formulas import checked_inputs, checked_outputs
-from hydrolog._serialization import JsonResultMixin
-from hydrolog.exceptions import InvalidParameterError
-from hydrolog.morphometry._sources import (
-    BASCIK,
-    BASCIK_URL,
-    ELEVATION_REASON,
-    LENGTH,
-    WARTALSKA,
-    WARTALSKA_URL,
-    from_handoffs,
-)
-from hydrolog.nogat_formulas import (
+from szkarpawa import JsonResultMixin, checked_inputs, checked_outputs
+from szkarpawa.nogat_formulas import (
     Constant,
     Constraint,
     FormulaSpec,
@@ -50,6 +39,17 @@ from hydrolog.nogat_formulas import (
     Variable,
     assert_within,
     convert,
+)
+
+from hydrolog.exceptions import InvalidParameterError
+from hydrolog.morphometry._sources import (
+    BASCIK,
+    BASCIK_URL,
+    ELEVATION_REASON,
+    LENGTH,
+    WARTALSKA,
+    WARTALSKA_URL,
+    from_handoffs,
 )
 
 __all__ = [

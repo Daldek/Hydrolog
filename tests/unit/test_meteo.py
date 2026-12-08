@@ -12,10 +12,10 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from hydrolog.catalog import get_command, run_command, validate_command
 from hydrolog.exceptions import CalculationError, InputDataError, InvalidParameterError
 from hydrolog.statistics import precipitation_spells, precipitation_sums
 from hydrolog.statistics.meteo_snow import snow_cover
+from hydrolog.tool import TOOL
 
 FIXTURE = Path(__file__).resolve().parents[1] / "fixtures" / "meteo_daily.csv"
 
@@ -26,7 +26,7 @@ def _days(first: str, count: int) -> list[str]:
 
 
 def _result(command: str, **options) -> dict:
-    return run_command(command, options).to_dict()["result"]
+    return TOOL.run_command(command, options).to_dict()["result"]
 
 
 def _rows(year: int) -> list[dict[str, str]]:
@@ -80,7 +80,7 @@ class TestMonthlyRulesOfWmo1203:
         assert result["years"][0]["months"][3]["days"][0] == pytest.approx(14 / 27 * 30)
         many = wet.copy()
         many[0:11] = [math.nan] * 11
-        days = run_command(
+        days = TOOL.run_command(
             "meteo precipitation",
             {"index": "days", "dates": dates[11:], "precipitation_mm": many[11:]},
         ).to_dict()["result"]
@@ -103,7 +103,7 @@ class TestPrecipitationIndices:
         assert result["period"]["normal_years"] == 4
         # 2002-02-05 and 2003-02-05 absent: February has sums in 3 of 5 years
         dates = [day for n, day in enumerate(every) if n not in (400, 765)]
-        output = run_command(
+        output = TOOL.run_command(
             "meteo precipitation",
             {"index": "sums", "dates": dates, "precipitation_mm": [1.0] * len(dates)},
         )
@@ -122,7 +122,7 @@ class TestPrecipitationIndices:
         """
         every = _days("2001-01-01", 1826)
         dates = [day for n, day in enumerate(every) if n not in (400, 800)]
-        output = run_command(
+        output = TOOL.run_command(
             "meteo precipitation",
             {"index": "sums", "dates": dates, "precipitation_mm": [1.0] * len(dates)},
         )
@@ -429,14 +429,14 @@ class TestErrors:
             "date,P [mm]\n2001-01-01,1.0\n2001-01-02,-2.0\n", encoding="utf-8"
         )
         with pytest.raises(InputDataError) as caught:
-            run_command(
+            TOOL.run_command(
                 "meteo precipitation", {"index": "sums", "input_file": str(path)}
             )
         assert caught.value.details["reason"] == "negative_value"
 
     def test_too_few_wet_days_for_percentiles(self):
         with pytest.raises(CalculationError) as caught:
-            run_command(
+            TOOL.run_command(
                 "meteo precipitation",
                 {
                     "index": "heavy",
@@ -451,7 +451,7 @@ class TestErrors:
         """The declared range is the code's open interval (0, 100): the catalog
         refuses 100 before the operation runs (research meteo-indices §26)."""
         with pytest.raises(InvalidParameterError) as caught:
-            run_command(
+            TOOL.run_command(
                 "meteo precipitation",
                 {
                     "index": "heavy",
@@ -468,19 +468,19 @@ class TestErrors:
         assert caught.value.details["index"] == len(percentiles) - 1
 
     def test_a_percentile_below_100_passes_the_catalog(self):
-        command = get_command("meteo precipitation")
-        options = validate_command(
+        command = TOOL.get_command("meteo precipitation")
+        options = TOOL.validate_command(
             command,
             {"index": "heavy", "input_file": str(FIXTURE), "percentiles": [99.9]},
         )
         assert options["percentiles"] == [99.9]
-        schema = command.option("percentiles").json_schema()
+        schema = command.option("percentiles").json_schema(tool=TOOL.name)
         assert schema["items"]["exclusiveMaximum"] == 100
         assert "maximum" not in schema["items"]
 
     def test_a_period_without_values(self):
         with pytest.raises(CalculationError) as caught:
-            run_command(
+            TOOL.run_command(
                 "meteo spells",
                 {"input_file": str(FIXTURE), "first_year": 1990, "last_year": 1991},
             )
@@ -488,7 +488,7 @@ class TestErrors:
 
     def test_range_needs_both_extremes(self):
         with pytest.raises(InvalidParameterError) as caught:
-            run_command(
+            TOOL.run_command(
                 "meteo temperature",
                 {"index": "range", "dates": ["2001-01-01"], "tmax_c": [3.0]},
             )

@@ -1,23 +1,24 @@
-"""The registry of notice codes, :data:`NOTICES` (plan D16).
+"""The registry of Hydrolog's notice codes, :data:`NOTICES` (plan D16).
 
 Every notice that Hydrolog puts in a ``hydrolog-result/1`` envelope has a code listed
 here with its level, its English template and the keys of its ``details``, so that a
 client can word each notice by its code (the GUI in Polish) and fall back to the
-English ``message``, which is :meth:`NoticeSpec.message` of the details:
+English ``message``, which is :meth:`~szkarpawa.NoticeSpec.message` of the details.
+:data:`NOTICES` is the framework's registry (:data:`szkarpawa.FRAMEWORK_NOTICES`: the
+warnings of Nogat's computation standard, ``deprecated``, the notices of the REST
+server and the warnings of other libraries) extended with Hydrolog's own codes, and it
+is the ``notices`` of Hydrolog's :class:`~szkarpawa.Tool`:
 
 * an operation builds its notices with :func:`notice`: the message is the template
-  filled with the details (:func:`hydrolog._warnings.render`), and the details are
-  next to it in the envelope;
+  filled with the details (:func:`szkarpawa.render`), and the details are next to it
+  in the envelope;
 * a warning of the library (a :class:`hydrolog._warnings.HydrologWarning`, class
-  ``OutsideApplicability`` for ``outside_applicability``) caught by
-  :func:`~hydrolog.catalog.capture_warnings` becomes a notice with the code, message
-  and details of its class; the specs of those codes are made from the classes and
-  word the details as the class does (``HydrologWarning.message_of``: the template
-  filled, or a form of the class's own, such as a range with one end);
+  ``SmallSample`` for ``small_sample``) caught by :func:`szkarpawa.capture_warnings`
+  becomes a notice with the code, message and details of its class; the specs of
+  those codes are made from the classes and word the details as the class does;
 * an ``own_text`` code carries the English text of its emitter and no details: the
   notices of the routing models (``tail_extended``...; the routing code is not changed,
-  plan D1) and the warnings of other libraries (``user_warning``,
-  ``runtime_warning``). Their template only says what such a notice means.
+  plan D1). Their template only says what such a notice means.
 
 ``route network`` starts the message of a node's notice with ``"<node id>: "`` and
 gives it ``details.node_id``. A routing model or a library warning has no other
@@ -26,111 +27,34 @@ details there.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
-from dataclasses import dataclass
-from types import MappingProxyType
 from typing import Any, Final
 
+from szkarpawa import (
+    FRAMEWORK_NOTICES,
+    Notice,
+    NoticeRegistry,
+    NoticeSpec,
+    own_text_spec,
+    warning_spec,
+)
+
 from hydrolog._warnings import (
-    Deprecated,
     DistributionLeftOut,
-    HydrologWarning,
     IncompleteYears,
     IntervalNotComputed,
     IuhPeakUndefined,
     KsTestApproximate,
     NegativeQuantiles,
-    OutsideApplicability,
     OutsideSupport,
-    OutsideUnverifiedRange,
     PositionsIgnored,
     ShortRecord,
     SmallSample,
     UhModelMismatch,
     UhSubsteps,
     UnknownHyetographType,
-    UnreferencedFormula,
-    render,
 )
-from hydrolog.catalog.envelope import Notice, NoticeLevel
 
-__all__ = ["NOTICES", "NoticeSpec", "notice"]
-
-
-@dataclass(frozen=True)
-class NoticeSpec:
-    """One code of the registry :data:`NOTICES`.
-
-    Parameters
-    ----------
-    code : str
-        Stable ``snake_case`` identifier of the notice.
-    level : {"info", "warning"}
-        Level of every notice of the code.
-    template : str
-        English message whose ``{name}`` fields are keys of ``details`` (a list is
-        written as its items, at most 10); for an ``own_text`` code, a sentence of what
-        such a notice means.
-    details : tuple of str, optional
-        Keys of the ``details`` that every notice of the code carries (a value may be
-        null), by default none.
-    own_text : bool, optional
-        The notice carries the English text of its emitter and no details, by
-        default ``False``.
-    warning : type of HydrologWarning or None, optional
-        The library warning whose notices these are, which words them
-        (:meth:`message`); ``None`` for a code of an operation, by default.
-    """
-
-    code: str
-    level: NoticeLevel
-    template: str
-    details: tuple[str, ...] = ()
-    own_text: bool = False
-    warning: type[HydrologWarning] | None = None
-
-    def message(self, details: Mapping[str, Any]) -> str:
-        """Return the English message of a notice of the code with these details.
-
-        Parameters
-        ----------
-        details : Mapping
-            The values of the detail keys of the code.
-
-        Returns
-        -------
-        str
-            The template filled with the details (:func:`hydrolog._warnings.render`),
-            or for a library warning the wording of its class
-            (``HydrologWarning.message_of``), which words a range with one end of
-            ``outside_applicability`` by that end.
-
-        Examples
-        --------
-        >>> NOTICES["small_sample"].message({"years": 6, "minimum": 10})[:44]
-        'Only 6 year(s) in the sample, fewer than 10:'
-        >>> range_details = dict.fromkeys(NOTICES["outside_applicability"].details)
-        >>> range_details |= {"method": "m", "parameter": "n", "field": "n"}
-        >>> range_details |= {"value": 6, "minimum": 12}
-        >>> NOTICES["outside_applicability"].message(range_details)
-        'm: n=6 is below its applicability range, from 12. Results may be unreliable.'
-        """
-        if self.warning is not None:
-            return self.warning.message_of(details)
-        return render(self.template, details)
-
-
-def _library(warning: type[HydrologWarning]) -> NoticeSpec:
-    """Return the spec of a library warning class: its code, level, template, keys."""
-    return NoticeSpec(
-        warning.code(), warning.level, warning.template, warning.keys, warning=warning
-    )
-
-
-def _own_text(code: str, level: NoticeLevel, meaning: str) -> NoticeSpec:
-    """Return the spec of a code whose notices carry their emitter's text."""
-    return NoticeSpec(code, level, meaning, own_text=True)
-
+__all__ = ["NOTICES", "notice"]
 
 _SPECS: Final[tuple[NoticeSpec, ...]] = (
     NoticeSpec(
@@ -227,7 +151,7 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         "warning",
         "bbox does not overlap the raster: all counts and areas are zero",
     ),
-    _library(IncompleteYears),
+    warning_spec(IncompleteYears),
     NoticeSpec(
         "single_value_month",
         "warning",
@@ -324,100 +248,62 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         "`output_dir` to write one table per node",
         ("size_chars", "page_chars"),
     ),
-    _library(OutsideApplicability),
-    _library(OutsideUnverifiedRange),
-    _library(SmallSample),
-    _library(ShortRecord),
-    _library(KsTestApproximate),
-    _library(DistributionLeftOut),
-    _library(OutsideSupport),
-    _library(NegativeQuantiles),
-    _library(IntervalNotComputed),
-    _library(UnknownHyetographType),
-    _library(UhModelMismatch),
-    _library(UhSubsteps),
-    _library(IuhPeakUndefined),
-    _library(PositionsIgnored),
-    _library(UnreferencedFormula),
-    _library(Deprecated),
-    NoticeSpec(
-        "exposed_without_auth",
-        "warning",
-        "The server listens on {host}, beyond this computer, and has no sign-in: "
-        "anyone who reaches {url} can use it. Expose it only behind an "
-        "authenticating proxy.",
-        ("host", "url"),
-    ),
-    NoticeSpec(
-        "superseded",
-        "info",
-        "A newer run of the same channel replaced this one.",
-    ),
-    NoticeSpec(
-        "timeout",
-        "warning",
-        "The run took longer than {timeout_s:g} s and was stopped.",
-        ("timeout_s",),
-    ),
-    NoticeSpec(
-        "job_cancelled",
-        "info",
-        "The job was cancelled at its client's request.",
-    ),
-    _own_text(
-        "user_warning",
-        "warning",
-        "A warning of another library, in its own words.",
-    ),
-    _own_text(
-        "runtime_warning",
-        "warning",
-        "A numerical warning (NumPy, SciPy), in its own words.",
-    ),
-    _own_text(
+    warning_spec(SmallSample),
+    warning_spec(ShortRecord),
+    warning_spec(KsTestApproximate),
+    warning_spec(DistributionLeftOut),
+    warning_spec(OutsideSupport),
+    warning_spec(NegativeQuantiles),
+    warning_spec(IntervalNotComputed),
+    warning_spec(UnknownHyetographType),
+    warning_spec(UhModelMismatch),
+    warning_spec(UhSubsteps),
+    warning_spec(IuhPeakUndefined),
+    warning_spec(PositionsIgnored),
+    own_text_spec(
         "tail_extended",
         "info",
         "The time axis was extended after the last inflow ordinate for the outflow "
         "to settle.",
     ),
-    _own_text(
+    own_text_spec(
         "lag_interpolated",
         "info",
         "The lag is not a whole number of time steps: the shifted ordinates are "
         "interpolated linearly, which flattens sharp peaks.",
     ),
-    _own_text(
+    own_text_spec(
         "timestep_refined",
         "info",
         "Each time step was divided into sub-steps that the routing method needs; "
         "the volume balance has a sampling error.",
     ),
-    _own_text(
+    own_text_spec(
         "substeps_added",
         "info",
         "No number of sub-reaches keeps the routing weights non-negative on this "
         "time step: each step was divided into sub-steps.",
     ),
-    _own_text(
+    own_text_spec(
         "subreaches_adjusted",
         "info",
         "The number of distance steps of the NRCS rule was changed to keep the "
         "routing weights non-negative.",
     ),
-    _own_text(
+    own_text_spec(
         "accuracy_limit",
         "info",
         "The grid of the NRCS rule is beyond the accuracy limit of NEH-630: the reach "
         "was routed on a grid inside the limit.",
     ),
-    _own_text(
+    own_text_spec(
         "diffusion_dominated",
         "warning",
         "No Muskingum-Cunge grid keeps the weights non-negative on this time step: the "
         "reach was routed as linear reservoirs that keep the travel time and the "
         "spread of the diffusion wave, so its attenuation is approximate.",
     ),
-    _own_text(
+    own_text_spec(
         "tail_truncated",
         "warning",
         "The outflow had not settled to within 0.1 % of the inflow peak at the end of "
@@ -425,13 +311,11 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
     ),
 )
 
-NOTICES: Final[Mapping[str, NoticeSpec]] = MappingProxyType(
-    {spec.code: spec for spec in _SPECS}
-)
-"""Every notice code of Hydrolog and its :class:`NoticeSpec` (read-only).
+NOTICES: Final[NoticeRegistry] = FRAMEWORK_NOTICES.extended(_SPECS)
+"""Every notice code of Hydrolog and its :class:`~szkarpawa.NoticeSpec` (read-only).
 
-The codes of operations come first, then those of the library warnings, the GUI
-server, other libraries and the routing models.
+The framework's codes come first (:data:`szkarpawa.FRAMEWORK_NOTICES`), then those of
+Hydrolog's operations, its library warnings and the routing models.
 """
 
 
@@ -449,9 +333,8 @@ def notice(code: str, /, **details: Any) -> Notice:
     Returns
     -------
     Notice
-        The level of the code, its message (:meth:`NoticeSpec.message`, the template
-        filled with the details) and the details in the order of the registry
-        (``None`` when the code has none).
+        The level of the code, its message (the template filled with the details) and
+        the details in the order of the registry (``None`` when the code has none).
 
     Raises
     ------
@@ -467,17 +350,4 @@ def notice(code: str, /, **details: Any) -> Notice:
     >>> item.to_dict()["details"]
     {'tc_min': 90.0, 'uh_model': 'nash'}
     """
-    spec = NOTICES.get(code)
-    if spec is None:
-        raise ValueError(f"Unknown notice code {code!r}: it is not in NOTICES")
-    if spec.own_text:
-        raise ValueError(
-            f"Notice {code!r} carries the text of its emitter: build a Notice directly"
-        )
-    if set(details) != set(spec.details):
-        raise ValueError(
-            f"Notice {code!r} takes the details {', '.join(spec.details) or '(none)'}; "
-            f"got {', '.join(details) or '(none)'}"
-        )
-    ordered = {key: details[key] for key in spec.details}
-    return Notice(spec.level, code, spec.message(ordered), ordered or None)
+    return NOTICES.notice(code, **details)

@@ -12,9 +12,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 from hypothesis import given
+from szkarpawa import recording_formulas
+from szkarpawa.testing.formulas import ERRORS, as_standard
 
-from hydrolog._formula_versions import recording
-from hydrolog._formulas import ERRORS
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.nogat_formulas import (
     Case,
@@ -40,8 +40,6 @@ from hydrolog.runoff.scs_cn import (
     potential_retention,
     runoff_depths,
 )
-
-from ._formula_checks import as_standard
 
 pytestmark = pytest.mark.formula
 
@@ -184,7 +182,7 @@ def test_amc_ii_keeps_the_cn_and_i_and_iii_convert_it():
 
 
 def test_the_formulas_record_their_versions():
-    with recording() as used:
+    with recording_formulas() as used:
         SCSCN(cn=80).effective_precipitation(50.0, amc=AMC.III)
 
     assert used == {

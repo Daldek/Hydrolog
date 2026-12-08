@@ -1,0 +1,6 @@
+{"schema": "hydrolog-network/1", "nodes": [
+  {"id": "A", "type": "subcatchment", "times_min": [0, 10, 20], "discharge_m3s": [0, 5, 0]},
+  {"id": "R1", "type": "reach", "from": ["A", "R2"], "method": "lag", "lag_min": 10},
+  {"id": "R2", "type": "reach", "from": ["R1"], "method": "lag", "lag_min": 10},
+  {"id": "OUT", "type": "outlet", "from": ["R2"]}
+]}

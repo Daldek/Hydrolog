@@ -2,7 +2,8 @@
 
 Hydrolog is a Python library, CLI (`hydrolog`) and MCP server for hydrological
 calculations (time of concentration, SCS-CN, unit hydrographs, flow statistics,
-hydrologic soil groups). Profile `tool` (DEV-1.1). It has no data store and downloads
+hydrologic soil groups), built on Szkarpawa (`szkarpawa`), the framework of the Nogat
+computation tools (ECO-106, ADR-0080). Profile `tool` (DEV-1.1). It has no data store and downloads
 nothing, except `precip pmaxtp`, the one command that uses the network: it fetches the
 PMAXTP depth of IMGW-PIB through Obserwator (extra `pmaxtp`, ADR-0018). Otherwise
 Kartograf and Obserwator supply the input files. User documentation:
@@ -29,12 +30,33 @@ Kartograf and Obserwator supply the input files. User documentation:
   `--template NAME` prints the entry of a new formula.
 - The catalog (`src/hydrolog/catalog/groups/`) is the single source of truth for the
   library API, CLI, MCP tools and guides (AGI-1.1). Add a command there, not in the CLI.
+  `src/hydrolog/tool.py` declares Hydrolog (`TOOL`) to Szkarpawa, which makes every
+  interface from it; the framework (catalog model, dispatch, envelope, CLI, MCP,
+  `hydrolog server`, `config show`, `commands *`) is Szkarpawa's: a change there is a
+  `request` issue in Szkarpawa's repository, never a copy here (ADR-0080).
+- Every command declares `computation_version` (Nogat CMP-2.9): raise it whenever the
+  command's result or error for the same input and options can change (a formula, a
+  default, input handling, a dependency's numerics, a new output field; not a new option
+  whose default keeps the result), and re-record its reference corpus in the same commit:
+  `uv run python -m tests.contract.test_reference_corpus "<group> <verb>"` (no name: every
+  command; it records under the recorded PMAXTP answer and a fixed report date, which the
+  bare `python -m szkarpawa.testing.corpus record` would not). A new command records its
+  corpus the same way. The gate fails, naming the command, on a changed result under an
+  unchanged version (`tests/contract/test_reference_corpus.py`). The corpus is recorded and
+  checked on Linux only (ECO-097): the test is skipped elsewhere and the recorder refuses
+  to run there. The corpus compares each case value by value: values that are not floats
+  must be identical, floats within 1e-12 · max(1, |a|, |b|), or within 1e-6 for a case
+  whose record carries `"iterative": "<the optimizer and what it solves>"`. Put the flag
+  only on a case whose own run enters an iterative SciPy optimizer, never on its
+  closed-form siblings; such a case writes no file. Input files under `tests/reference/`
+  keep their bytes (`.gitattributes`: `-text`).
 - Code, comments, docstrings, commit messages and docs are English (DEV-2.1); human
   output is Polish by default and English with `--lang en`; machine output is English.
 - Option names carry the unit (`area_km2`, `tc_min`, `slope_m_per_m`; DEV-8.2) and
   docstrings state units in brackets (`[km2]`; DEV-9.2).
 - Errors use the registry codes only (ERR-1); finer precision goes to
-  `details.reason`. `src/hydrolog/_errors.py` is generated: `uv run scripts/generate_errors.py`.
+  `details.reason`. The registry and Nogat's schemas are Szkarpawa's copies
+  (`szkarpawa.schemas`); `hydrolog.exceptions.ERROR_CODES` lists the codes Hydrolog uses.
 - A change to a command, option, result schema or error code is a public-interface
   change: start with a plan in `docs/plans/` (DEV-17.4) and record decisions as ADRs.
 
@@ -74,11 +96,13 @@ The browser tests of the GUI (`tests/e2e`, Playwright) run in the gate and need 
   pictures (`guide/img/`: 1440 x 900 in the light theme, a 390 px phone in the dark one,
   PNG of 256 colours).
 - Tests never use the developer's data directory, state directory or `nogat.toml`: give
-  `create_app(data_dir=tmp, config={...})`, `create_app(log=ServerLog(..., tmp))` or
-  `HYDROLOG_STATE_DIR`. A public GUI (`[nogat.operator]`, ADR-0034) is served by the e2e
-  fixtures `public_server` and `limited_server`.
-- Never edit Nogat's copied files (`server/nogat_logging.py`, ADR-0037; `gui/web/nogat/`,
-  ADR-0027): copy them again from Nogat.
+  `create_app(data_dir=tmp, config={...})`, `create_app(log=ServerLog(..., tmp))`
+  (`szkarpawa.nogat_logging.ServerLog`) or `HYDROLOG_STATE_DIR`. A public GUI
+  (`[nogat.operator]`, ADR-0034) is served by the e2e fixtures `public_server` and
+  `limited_server`.
+- Never edit Nogat's copied files (`gui/web/nogat/`, ADR-0027): copy them again from
+  Nogat. Nogat's schemas, error registry, `nogat_formulas.py` and `nogat_logging.py` are
+  Szkarpawa's copies, taken through it; Hydrolog keeps none (ECO-106).
 - Keep the page without a session and without cookies: nothing of a person's stays on the
   server; the page reads their files in the browser and sends the data inline (ADR-0075).
 - „Zgłoś uwagę” and the admin panel (`gui/_feedback.py`, `gui/_admin.py`), a public GUI
@@ -91,15 +115,11 @@ The browser tests of the GUI (`tests/e2e`, Playwright) run in the gate and need 
 
 ```
 src/hydrolog/
-├── catalog/      # Command/Option model, groups/<group>.py declarations, dispatch, envelope, documents
-├── operations/   # one public function per catalog command (+ _outputs.py: plan/force/check)
-├── cli/          # CLI generated from the catalog; render.py (human text), texts.py (PL/EN)
-├── mcp/          # MCP server (extra [mcp]): tools, instructions, calls
-├── server/       # `hydrolog server` (extra [server], ADR-0075): _routes.py (routes from the catalog's rest),
-│                 # _problems.py (problem+json), _jobs.py (nogat-job/1), _cache.py (precip pmaxtp, a day),
-│                 # _openapi.py (OpenAPI 3.1, nogat-server/1), _app.py (Starlette app), _serving.py (uvicorn,
-│                 # the logs' start and stop), _runner.py, _worker.py (warm worker processes),
-│                 # nogat_logging.py (Nogat's logs, copied byte for byte, ADR-0037)
+├── tool.py       # TOOL: Hydrolog declared to Szkarpawa (groups, notices, ranges, formulas, lines, guide, renderers)
+├── catalog/      # groups/<group>.py declarations (+ GROUP_MODULES), notices.py (NOTICES), inputs.py (series, stations)
+├── operations/   # one public function per Hydrolog command (the framework's commands are Szkarpawa's)
+├── cli.py, mcp.py                  # the console scripts `hydrolog` and `hydrolog-mcp`: main() over TOOL
+├── _render.py                      # the CLI's own layouts: view attribution, report generate, a schematic in one line
 ├── gui/          # web GUI (extra [gui]): server.py (serve), _app.py (the page of `hydrolog server`, its own routes),
 │                 # _feedback.py (reports of „Zgłoś uwagę”, SQLite),
 │                 # _admin.py (the admin panel's status and checks), _public.py (a public GUI: request
@@ -107,20 +127,23 @@ src/hydrolog/
 │                 # web/ (the page: Preact modules without a build; guide/: the user guide;
 │                 # admin/: Nogat's admin panel, the kit shell and admin.js; nogat/: Nogat's tokens,
 │                 # marks and GUI kit, copied byte for byte, ADR-0027)
-├── agent_guide.py, _data/agents/   # generator and templates of AGENTS.md, llms.txt, block
-├── exceptions.py, _errors.py       # HydrologError classes; registry generated from schemas/nogat
-├── _settings.py                    # lang/log_level/data_dir/state_dir/request_limit/request_window:
-│                                   # option > env > nogat.toml > default; the admin and server keys (env only)
+├── _guide.py, _data/agents/        # the agent guide (templates, flows) of AGENTS.md, llms.txt, block
+├── exceptions.py                   # Szkarpawa's error classes under Hydrolog's names, ERROR_CODES
+├── _warnings.py                    # Hydrolog's own warnings (HydrologWarning(SzkarpawaWarning))
 ├── _attribution.py                 # the providers' lines (Nogat DEV §20), one source for every product
-├── _atomic.py                      # atomic writes, the staging directory, is_same_file
+├── _formulas.py, _ranges.py, nogat_formulas.py   # formula modules, typical ranges, Szkarpawa's reference module
 ├── routing/      # reaches (lag, muskingum, cunge, cascade, level_pool); network.py (nodes, RoutingNetwork),
 │                 # points.py (ControlPointNetwork), rainfall.py, runoff.py, document.py (hydrolog-network/1),
 │                 # schematic.py, _layout.py, _svg.py (the metro-style map, hydrolog-network-schematic/1)
 ├── testing.py    # public builders of the files other projects read (DEV-10.6, ADR-0011, ADR-0012)
 ├── runoff/ time/ precipitation/ morphometry/ network/ statistics/ hydrometrics/ soil/
 ├── reports/ visualization/         # Markdown reports, plots (extra [viz])
-tests/{unit,integration,contract,e2e,fixtures}   schemas/nogat/ (copies of the standard)
+tests/{unit,integration,contract,e2e,fixtures,reference}   # reference/: the corpus of CMP-2.9
 ```
+
+The framework (`szkarpawa`: `catalog/`, `cli/`, `mcp/`, `server/`, `_settings.py`,
+`testing/corpus.py`) lives in its own repository,
+[Szkarpawa](https://github.com/Daldek/Szkarpawa), a git dependency pinned by tag.
 
 ## Documentation map
 
@@ -148,7 +171,10 @@ Registry entry:
 [ecosystem.yaml](https://github.com/Daldek/Nogat/blob/main/ecosystem.yaml) (Hydrolog).
 Inputs come from Kartograf (soil rasters, `files[].path` of `--output-dir` downloads) and
 Obserwator (series CSV from `series export --output`; the PMAXTP depth of `precip pmaxtp`
-through its Python API); Hydrograf and Retman use Hydrolog.
+through its Python API); Hydrograf, Hydraulik and Retman use Hydrolog. Hydrolog depends on
+Szkarpawa (ECO-106): Hydrograf and Hydraulik import `hydrolog.exceptions`,
+`hydrolog.operations`, `hydrolog.nogat_formulas`, `hydrolog.catalog.NOTICES`,
+`hydrolog.testing` and the library packages, which keep their names.
 
 ## Deviations
 

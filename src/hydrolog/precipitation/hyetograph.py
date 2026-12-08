@@ -43,11 +43,8 @@ from typing import ClassVar, Final
 import numpy as np
 from numpy.typing import NDArray
 from scipy.special import betainc
-
-from hydrolog._formulas import checked_inputs, checked_outputs
-from hydrolog._serialization import JsonResultMixin
-from hydrolog.exceptions import InvalidParameterError
-from hydrolog.nogat_formulas import (
+from szkarpawa import JsonResultMixin, checked_inputs, checked_outputs
+from szkarpawa.nogat_formulas import (
     Conservation,
     Constant,
     Constraint,
@@ -67,6 +64,8 @@ from hydrolog.nogat_formulas import (
     assert_within,
     convert,
 )
+
+from hydrolog.exceptions import InvalidParameterError
 
 _SAME_DURATION = 1e-9
 """Relative difference under which two durations are one (``5 * 12`` and ``60.0``)."""

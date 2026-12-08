@@ -55,8 +55,8 @@ from typing import (
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
+from szkarpawa import Deprecated
 
-from hydrolog._warnings import Deprecated
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.precipitation.hyetograph import (
     BetaHyetograph,

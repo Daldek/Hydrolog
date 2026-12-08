@@ -2,9 +2,10 @@
 
 Plan 2026-11-02 (``docs/plans/2026-11-02-hydrolog-gui.md``). The page (``web/``, Preact
 modules without a build) computes nothing: every hydrological value comes from the
-catalog through ``hydrolog server`` (:mod:`hydrolog.server`, ADR-0075), whose routes
-``api/v1/<group>/<verb>`` the page calls; they run :func:`~hydrolog.catalog.run_command`
-in warm worker processes, and nothing of a visitor's is kept on the server.
+catalog through ``hydrolog server`` (Szkarpawa's :mod:`szkarpawa.server` with
+Hydrolog's :data:`~hydrolog.tool.TOOL`, ADR-0075), whose routes
+``api/v1/<group>/<verb>`` the page calls; they run the catalog's commands in warm
+worker processes, and nothing of a visitor's is kept on the server.
 
 * :func:`serve` -- the standalone server (``hydrolog gui serve``, ``127.0.0.1:8070``
   by default); it blocks until Ctrl+C or ``SIGTERM``.
@@ -26,8 +27,7 @@ from hydrolog.gui.server import serve
 
 if TYPE_CHECKING:
     from starlette.applications import Starlette
-
-    from hydrolog.server.nogat_logging import ServerLog
+    from szkarpawa.nogat_logging import ServerLog
 
 __all__ = ["WEB_DIR", "create_app", "serve"]
 
@@ -47,15 +47,15 @@ def create_app(
 ) -> Starlette:
     """Create the ASGI app of the GUI: ``hydrolog server`` with the page.
 
-    The app is the server's (:func:`hydrolog.server.create_app`), its API at
-    ``api/v1`` relative to the page: the catalog's routes, ``nogat-server/1`` with the
-    page's address and regulamin, OpenAPI and the jobs. Beside it the page has its
-    files at the root, ``schemas/<file>``, ``terms.html``, ``admin/`` and its routes
-    ``api/terms``, ``api/stats/{event}``, ``api/feedback`` and ``api/admin/...``
-    (:mod:`hydrolog.gui._app`). Nothing of a visitor's is kept on the server: no
-    session, no file. The worker processes start with the app's lifespan, or with the
-    first run when a host does not run the lifespan of a mounted app; they end with
-    the lifespan, or when the interpreter exits.
+    The app is the server's (:func:`szkarpawa.server.create_app` of Hydrolog's tool),
+    its API at ``api/v1`` relative to the page: the catalog's routes,
+    ``nogat-server/1`` with the page's address and regulamin, OpenAPI and the jobs.
+    Beside it the page has its files at the root, ``schemas/<file>``, ``terms.html``,
+    ``admin/`` and its routes ``api/terms``, ``api/stats/{event}``, ``api/feedback``
+    and ``api/admin/...`` (:mod:`hydrolog.gui._app`). Nothing of a visitor's is kept
+    on the server: no session, no file. The worker processes start with the app's
+    lifespan, or with the first run when a host does not run the lifespan of a mounted
+    app; they end with the lifespan, or when the interpreter exits.
 
     Parameters
     ----------
@@ -124,17 +124,23 @@ def create_app(
             },
         )
     require_gui_extra()
-    from hydrolog._settings import TOOL, resolve_setting
+    from szkarpawa import resolve_setting
+
     from hydrolog.gui._app import build_app
+    from hydrolog.tool import TOOL
 
     if data_dir is None:
-        data_dir = Path(resolve_setting("data_dir", file_data=config).value)
+        data_dir = Path(
+            resolve_setting("data_dir", tool=TOOL.name, file_data=config).value
+        )
     return build_app(
         workers=workers,
         run_timeout_s=run_timeout_s,
         data_dir=Path(data_dir),
         config=config,
         log=log,
-        jobs_file=None if state_dir is None else Path(state_dir) / TOOL / "jobs.json",
+        jobs_file=(
+            None if state_dir is None else Path(state_dir) / TOOL.name / "jobs.json"
+        ),
         trusted_proxies=trusted_proxies,
     )

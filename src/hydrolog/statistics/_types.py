@@ -33,10 +33,8 @@ from typing import Final
 
 import numpy as np
 from numpy.typing import NDArray
-
-from hydrolog._formulas import checked_inputs, checked_outputs
-from hydrolog._serialization import JsonResultMixin
-from hydrolog.nogat_formulas import (
+from szkarpawa import JsonResultMixin, checked_inputs, checked_outputs
+from szkarpawa.nogat_formulas import (
     Constant,
     FormulaSpec,
     Limit,
@@ -52,6 +50,7 @@ from hydrolog.nogat_formulas import (
     Variable,
     assert_within,
 )
+
 from hydrolog.statistics.frequency import (
     _ANY_VALUE,
     _KZGW,

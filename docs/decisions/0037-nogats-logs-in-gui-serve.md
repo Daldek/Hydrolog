@@ -6,6 +6,10 @@
   `docs/plans/2026-11-13-unified-logging.md` (step 3) and plan `docs/plans/2026-11-13-terms-fix.md` (step 4)
 - Amends: [ADR-0004](0004-settings-and-config-show.md) (one setting) and
   [ADR-0034](0034-a-public-gui-regulamin-limit-logs-totals.md) (the access log)
+- Amended by [ADR-0075](0075-hydrolog-server-rest-from-the-catalog-jobs-and-nogat-server.md) (2026-11-29):
+  `nogat_logging.py` moves to `hydrolog/server/`
+- Amended by [ADR-0080](0080-hydrolog-on-szkarpawa.md) (2026-12-07): `nogat_logging.py` and `record-1.schema.json`
+  are Szkarpawa's copies (`szkarpawa.nogat_logging`)
 
 ## Context
 

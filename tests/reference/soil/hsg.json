@@ -1,0 +1,88 @@
+{
+  "command": "soil hsg",
+  "computation_version": 1,
+  "cases": [
+    {
+      "name": "example-1",
+      "options": {
+        "clay_path": "tests/fixtures/hsg_clay.tif",
+        "sand_path": "tests/fixtures/hsg_sand.tif",
+        "silt_path": "tests/fixtures/hsg_silt.tif",
+        "output": "hsg.tif"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-soil-hsg/1",
+          "output_path": "$CASE/hsg.tif",
+          "shape": [
+            6,
+            8
+          ],
+          "crs": "EPSG:2180",
+          "counts": {
+            "A": 12,
+            "B": 12,
+            "C": 12,
+            "D": 11,
+            "nodata": 1
+          },
+          "files": [
+            {
+              "path": "$CASE/hsg.tif",
+              "size_bytes": 986,
+              "sha256": "7e4e9889c504632bbd7ffeefe2824c8d95465ce140af13f367b3952f6085b51c",
+              "status": "written"
+            }
+          ]
+        },
+        "notices": []
+      },
+      "sha256": "e4fec383380795a1b7844c2799a3564fba57db74f8efbf6dd4d33a4d07ee859f"
+    },
+    {
+      "name": "check",
+      "options": {
+        "clay_path": "tests/fixtures/hsg_clay.tif",
+        "sand_path": "tests/fixtures/hsg_sand.tif",
+        "silt_path": "tests/fixtures/hsg_silt.tif",
+        "output": "hsg.tif",
+        "check": true
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-plan/1",
+          "targets": [
+            {
+              "option": "output",
+              "path": "$CASE/hsg.tif",
+              "action": "write"
+            }
+          ]
+        },
+        "notices": []
+      },
+      "sha256": "4ae3f212b7854e5eccc319950c04bd61d8eabf00198c6db0e22ba427d44ec848"
+    },
+    {
+      "name": "error-output-is-input",
+      "options": {
+        "clay_path": "tests/fixtures/hsg_clay.tif",
+        "sand_path": "tests/fixtures/hsg_sand.tif",
+        "silt_path": "tests/fixtures/hsg_silt.tif",
+        "output": "tests/fixtures/hsg_clay.tif",
+        "force": true
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "output_path"
+          }
+        }
+      },
+      "sha256": "7ad8d0b8fa1f3a7ab57566c3080e0c27d5df4fe00d03ca22a75baab89db65eb9"
+    }
+  ]
+}

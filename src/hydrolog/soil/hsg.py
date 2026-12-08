@@ -25,10 +25,10 @@ from typing import Final
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
+from szkarpawa import JsonResultMixin
+from szkarpawa.nogat_formulas import FormulaSpec, Source, TierBSpec
 
-from hydrolog._serialization import JsonResultMixin
 from hydrolog.exceptions import InvalidParameterError
-from hydrolog.nogat_formulas import FormulaSpec, Source, TierBSpec
 from hydrolog.soil.texture import (
     HSG_CODES,
     _amounts,

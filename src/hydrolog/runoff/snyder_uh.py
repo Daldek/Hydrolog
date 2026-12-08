@@ -28,11 +28,13 @@ from numpy.typing import NDArray
 from scipy.optimize import brentq
 from scipy.special import gammaincinv, gammaln
 from scipy.stats import gamma
-
-from hydrolog._formulas import checked_inputs, checked_outputs
-from hydrolog._serialization import JsonResultMixin
-from hydrolog.exceptions import InvalidParameterError
-from hydrolog.nogat_formulas import (
+from szkarpawa import (
+    JsonResultMixin,
+    checked_inputs,
+    checked_outputs,
+    constraint_option,
+)
+from szkarpawa.nogat_formulas import (
     Conservation,
     Constant,
     Constraint,
@@ -50,6 +52,8 @@ from hydrolog.nogat_formulas import (
     assert_within,
     convert,
 )
+
+from hydrolog.exceptions import InvalidParameterError
 from hydrolog.runoff._uh_specs import (
     AREA,
     AREA_TYPICAL,
@@ -1390,6 +1394,9 @@ def snyder_shape(
 
 SPECS: Final = (SNYDER, SNYDER_SHAPE)
 """The Tier A formulas of the module."""
+
+# The refusal of the precondition names the option it is about (``details.option``)
+constraint_option(SNYDER_SHAPE, "root_bracketed", "peak_discharge_m3s")
 
 
 # --- the interface of earlier versions ------------------------------------------------

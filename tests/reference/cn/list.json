@@ -1,0 +1,386 @@
+{
+  "command": "cn list",
+  "computation_version": 1,
+  "cases": [
+    {
+      "name": "example-1",
+      "options": {},
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-list/1",
+          "hsg": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "entries": [
+            {
+              "land_cover": "fallow",
+              "condition": null,
+              "cn": {
+                "A": 77,
+                "B": 86,
+                "C": 91,
+                "D": 94
+              }
+            },
+            {
+              "land_cover": "row_crops",
+              "condition": "poor",
+              "cn": {
+                "A": 72,
+                "B": 81,
+                "C": 88,
+                "D": 91
+              }
+            },
+            {
+              "land_cover": "row_crops",
+              "condition": "good",
+              "cn": {
+                "A": 67,
+                "B": 78,
+                "C": 85,
+                "D": 89
+              }
+            },
+            {
+              "land_cover": "small_grain",
+              "condition": "poor",
+              "cn": {
+                "A": 65,
+                "B": 76,
+                "C": 84,
+                "D": 88
+              }
+            },
+            {
+              "land_cover": "small_grain",
+              "condition": "good",
+              "cn": {
+                "A": 63,
+                "B": 75,
+                "C": 83,
+                "D": 87
+              }
+            },
+            {
+              "land_cover": "pasture",
+              "condition": "poor",
+              "cn": {
+                "A": 68,
+                "B": 79,
+                "C": 86,
+                "D": 89
+              }
+            },
+            {
+              "land_cover": "pasture",
+              "condition": "fair",
+              "cn": {
+                "A": 49,
+                "B": 69,
+                "C": 79,
+                "D": 84
+              }
+            },
+            {
+              "land_cover": "pasture",
+              "condition": "good",
+              "cn": {
+                "A": 39,
+                "B": 61,
+                "C": 74,
+                "D": 80
+              }
+            },
+            {
+              "land_cover": "meadow",
+              "condition": null,
+              "cn": {
+                "A": 30,
+                "B": 58,
+                "C": 71,
+                "D": 78
+              }
+            },
+            {
+              "land_cover": "brush",
+              "condition": "poor",
+              "cn": {
+                "A": 48,
+                "B": 67,
+                "C": 77,
+                "D": 83
+              }
+            },
+            {
+              "land_cover": "brush",
+              "condition": "fair",
+              "cn": {
+                "A": 35,
+                "B": 56,
+                "C": 70,
+                "D": 77
+              }
+            },
+            {
+              "land_cover": "brush",
+              "condition": "good",
+              "cn": {
+                "A": 30,
+                "B": 48,
+                "C": 65,
+                "D": 73
+              }
+            },
+            {
+              "land_cover": "forest",
+              "condition": "poor",
+              "cn": {
+                "A": 45,
+                "B": 66,
+                "C": 77,
+                "D": 83
+              }
+            },
+            {
+              "land_cover": "forest",
+              "condition": "fair",
+              "cn": {
+                "A": 36,
+                "B": 60,
+                "C": 73,
+                "D": 79
+              }
+            },
+            {
+              "land_cover": "forest",
+              "condition": "good",
+              "cn": {
+                "A": 30,
+                "B": 55,
+                "C": 70,
+                "D": 77
+              }
+            },
+            {
+              "land_cover": "herbaceous",
+              "condition": "poor",
+              "cn": {
+                "A": 68,
+                "B": 79,
+                "C": 86,
+                "D": 89
+              }
+            },
+            {
+              "land_cover": "herbaceous",
+              "condition": "fair",
+              "cn": {
+                "A": 49,
+                "B": 69,
+                "C": 79,
+                "D": 84
+              }
+            },
+            {
+              "land_cover": "herbaceous",
+              "condition": "good",
+              "cn": {
+                "A": 39,
+                "B": 61,
+                "C": 74,
+                "D": 80
+              }
+            },
+            {
+              "land_cover": "woods_grass",
+              "condition": "poor",
+              "cn": {
+                "A": 57,
+                "B": 73,
+                "C": 82,
+                "D": 86
+              }
+            },
+            {
+              "land_cover": "woods_grass",
+              "condition": "fair",
+              "cn": {
+                "A": 43,
+                "B": 65,
+                "C": 76,
+                "D": 82
+              }
+            },
+            {
+              "land_cover": "woods_grass",
+              "condition": "good",
+              "cn": {
+                "A": 32,
+                "B": 58,
+                "C": 72,
+                "D": 79
+              }
+            },
+            {
+              "land_cover": "farmstead",
+              "condition": null,
+              "cn": {
+                "A": 59,
+                "B": 74,
+                "C": 82,
+                "D": 86
+              }
+            },
+            {
+              "land_cover": "residential_low",
+              "condition": null,
+              "cn": {
+                "A": 46,
+                "B": 65,
+                "C": 77,
+                "D": 82
+              }
+            },
+            {
+              "land_cover": "residential_medium",
+              "condition": null,
+              "cn": {
+                "A": 57,
+                "B": 72,
+                "C": 81,
+                "D": 86
+              }
+            },
+            {
+              "land_cover": "residential_quarter_acre",
+              "condition": null,
+              "cn": {
+                "A": 61,
+                "B": 75,
+                "C": 83,
+                "D": 87
+              }
+            },
+            {
+              "land_cover": "residential_high",
+              "condition": null,
+              "cn": {
+                "A": 77,
+                "B": 85,
+                "C": 90,
+                "D": 92
+              }
+            },
+            {
+              "land_cover": "commercial",
+              "condition": null,
+              "cn": {
+                "A": 89,
+                "B": 92,
+                "C": 94,
+                "D": 95
+              }
+            },
+            {
+              "land_cover": "industrial",
+              "condition": null,
+              "cn": {
+                "A": 81,
+                "B": 88,
+                "C": 91,
+                "D": 93
+              }
+            },
+            {
+              "land_cover": "open_space",
+              "condition": "poor",
+              "cn": {
+                "A": 68,
+                "B": 79,
+                "C": 86,
+                "D": 89
+              }
+            },
+            {
+              "land_cover": "open_space",
+              "condition": "fair",
+              "cn": {
+                "A": 49,
+                "B": 69,
+                "C": 79,
+                "D": 84
+              }
+            },
+            {
+              "land_cover": "open_space",
+              "condition": "good",
+              "cn": {
+                "A": 39,
+                "B": 61,
+                "C": 74,
+                "D": 80
+              }
+            },
+            {
+              "land_cover": "paved",
+              "condition": null,
+              "cn": {
+                "A": 98,
+                "B": 98,
+                "C": 98,
+                "D": 98
+              }
+            },
+            {
+              "land_cover": "paved_road_open_ditches",
+              "condition": null,
+              "cn": {
+                "A": 83,
+                "B": 89,
+                "C": 92,
+                "D": 93
+              }
+            },
+            {
+              "land_cover": "gravel",
+              "condition": null,
+              "cn": {
+                "A": 76,
+                "B": 85,
+                "C": 89,
+                "D": 91
+              }
+            },
+            {
+              "land_cover": "dirt",
+              "condition": null,
+              "cn": {
+                "A": 72,
+                "B": 82,
+                "C": 87,
+                "D": 89
+              }
+            },
+            {
+              "land_cover": "water",
+              "condition": null,
+              "cn": {
+                "A": 98,
+                "B": 98,
+                "C": 98,
+                "D": 98
+              }
+            }
+          ]
+        },
+        "notices": []
+      },
+      "sha256": "3bb47fa00765815a8bfdf6e8ba017bb356041928dbc0e38b3a66f52505e702c7"
+    }
+  ]
+}

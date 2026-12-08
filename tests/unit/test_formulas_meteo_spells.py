@@ -8,9 +8,8 @@ assertions through :func:`as_standard` (ADR-0050, point 3).
 import numpy as np
 import pytest
 from hypothesis import given
+from szkarpawa.testing.formulas import ERRORS, as_standard
 
-from hydrolog._formulas import ERRORS
-from hydrolog.catalog import run_command
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.nogat_formulas import (
     Case,
@@ -25,8 +24,8 @@ from hydrolog.nogat_formulas import (
 )
 from hydrolog.statistics import precipitation_spells
 from hydrolog.statistics.meteo_spells import SPELL_LENGTHS, spell_lengths
+from hydrolog.tool import TOOL
 
-from ._formula_checks import as_standard
 from ._warszawa import DATES, P
 
 pytestmark = pytest.mark.formula
@@ -95,7 +94,7 @@ def test_the_spells_of_warszawa_hold_its_dry_days():
 
 
 def test_the_series_records_the_version_of_its_formula():
-    envelope = run_command(
+    envelope = TOOL.run_command(
         "meteo spells",
         {
             "dates": [str(day) for day in DATES[:366]],

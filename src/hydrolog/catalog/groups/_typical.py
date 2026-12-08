@@ -11,8 +11,10 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
+from szkarpawa import RangeCheck
+from szkarpawa.catalog.spec import Lang
+
 from hydrolog._ranges import TC_INPUTS, typical_range, typical_ranges
-from hydrolog.catalog.spec import Lang, RangeCheck
 
 TC_METHODS = ("kirpich", "nrcs", "giandotti", "faa", "kerby", "kerby_kirpich")
 """The methods of ``tc watershed`` and of ``tc_method`` of ``hydrograph generate``."""

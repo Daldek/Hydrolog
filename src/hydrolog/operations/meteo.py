@@ -41,9 +41,8 @@ from typing import Any, Literal, NamedTuple
 
 import numpy as np
 from numpy.typing import NDArray
+from szkarpawa import Notice, OperationOutput, cite
 
-from hydrolog._attribution import cite
-from hydrolog.catalog.envelope import Notice, OperationOutput
 from hydrolog.catalog.inputs import Table, parse_dates, read_table
 from hydrolog.catalog.notices import notice
 from hydrolog.exceptions import CalculationError, InputDataError, InvalidParameterError

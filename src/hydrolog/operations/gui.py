@@ -14,17 +14,17 @@ result comes only when it stops). The function is re-exported by
 from __future__ import annotations
 
 import errno
-import ipaddress
 import os
 import socket
 from dataclasses import dataclass
 from typing import Any
 
-from hydrolog._serialization import JsonResultMixin
-from hydrolog.catalog.envelope import Notice, OperationOutput
+from szkarpawa import JsonResultMixin, Notice, OperationOutput
+from szkarpawa.server import loopback
+
 from hydrolog.catalog.notices import notice
 from hydrolog.exceptions import InvalidParameterError
-from hydrolog.operations._outputs import PLAN_SCHEMA
+from hydrolog.tool import TOOL
 
 __all__ = ["GuiServeResult", "gui_serve"]
 
@@ -45,16 +45,6 @@ class GuiServeResult(JsonResultMixin):
     url: str
     started_at: str
     stopped_at: str
-
-
-def loopback(host: str) -> bool:
-    """Whether ``host`` is reachable from this computer only."""
-    if host.lower() == "localhost":
-        return True
-    try:
-        return ipaddress.ip_address(host).is_loopback
-    except ValueError:
-        return False
 
 
 def _invalid_host(host: str, reason: object) -> InvalidParameterError:
@@ -143,7 +133,7 @@ def gui_serve(
         notices.append(notice("exposed_without_auth", host=host, url=url))
     if check:
         plan: dict[str, Any] = {
-            "schema": PLAN_SCHEMA,
+            "schema": TOOL.schema("plan"),
             "targets": [],
             "url": url,
             "port_free": _port_free(host, port),

@@ -4,7 +4,8 @@
 stored. ``api/admin/stats`` gives the days of ``stats.jsonl`` in a period of UTC days
 (by default the last 30) and their totals; ``api/admin/status`` gives the server, its
 disk and the checks ``data_dir`` and ``feedback_db``. The refusals of a missing, wrong
-or unconfigured key are in ``test_feedback.py``, for every admin route.
+or unconfigured key are in ``test_feedback.py``, for every admin route; ``config show``
+reports the panel's key as present, never its value (DEV-18.6).
 """
 
 import json
@@ -15,9 +16,10 @@ import pytest
 pytest.importorskip("starlette")
 
 from starlette.testclient import TestClient
+from szkarpawa.schemas import validator
 
 import hydrolog
-from tests.contract._nogat import validator
+from hydrolog.tool import TOOL
 
 KEY = "klucz-administratora-0123"
 ERROR = validator("error-1")
@@ -256,3 +258,25 @@ def test_a_data_dir_that_cannot_be_written_and_a_broken_file_fail(
         ("feedback_db", "failed"),
     ]
     assert str(data_dir) not in json.dumps(checks)
+
+
+# --- the key in config show -----------------------------------------------------------
+
+
+def test_config_show_reports_the_admin_key_present_never_shown(monkeypatch):
+    def credentials():
+        return json.loads(TOOL.run_command("config show").to_json())
+
+    assert credentials()["result"]["credentials"] == [
+        {"name": "HYDROLOG_API_KEY", "present": False},
+        {"name": "HYDROLOG_API_KEY_FILE", "present": False},
+        {"name": "HYDROLOG_ADMIN_API_KEY", "present": False},
+        {"name": "HYDROLOG_ADMIN_API_KEY_FILE", "present": False},
+    ]
+    monkeypatch.setenv("HYDROLOG_ADMIN_API_KEY", KEY)
+    document = credentials()
+    assert document["result"]["credentials"][2] == {
+        "name": "HYDROLOG_ADMIN_API_KEY",
+        "present": True,
+    }
+    assert KEY not in json.dumps(document)

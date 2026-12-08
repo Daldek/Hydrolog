@@ -1,11 +1,11 @@
 // The envelope nogat-handoff/1 as the browser checks it: the validation keywords of
-// Nogat's schema, schemas/nogat/handoff-1.schema.json (with its optional `attribution`
-// and `terms_notice`; copied unchanged; Hydrolog never defines the envelope, plan D15),
-// without its annotations ($schema, $id, title, description, examples). The page cannot
-// load the copy itself (it lies outside the package and names remote identifiers), so
-// tests/e2e/test_exports.py checks that these keywords are the copy's, and that
-// handoff/validate.js judges documents as jsonschema judges them against the copy. Copy
-// the schema again, then these keywords.
+// Nogat's schema handoff-1.schema.json (with its optional `attribution` and
+// `terms_notice`; Szkarpawa ships the copy unchanged, szkarpawa/schemas/nogat/; Hydrolog
+// never defines the envelope, plan D15), without its annotations ($schema, $id, title,
+// description, examples). The page cannot load the copy itself (it lies outside the
+// package and names remote identifiers), so tests/e2e/test_exports.py checks that these
+// keywords are the copy's, and that handoff/validate.js judges documents as jsonschema
+// judges them against the copy. When the copy changes, copy these keywords again.
 
 /**
  * Freeze an object and everything in it.

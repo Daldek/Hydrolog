@@ -1,7 +1,7 @@
 """The hand-off, the Markdown report and the print view (GUI plan D14, D15, slice S6).
 
 Against the real server of ``gui_server``: „Plik przekazania” of Hydrogram zlewni writes
-``nogat-handoff/1`` (Nogat's schema, ``schemas/nogat/handoff-1.schema.json``) carrying a
+``nogat-handoff/1`` (Nogat's schema, Szkarpawa's copy ``szkarpawa.schemas``) carrying a
 valid ``hydrolog-network/1``, whose outlet through ``route network`` peaks as the run of
 ``hydrograph generate``; opened again with „Wczytaj z Hydrografa” it gives the same
 inputs and result without fetching the PMAXTP depth it names the point of, and written
@@ -46,11 +46,12 @@ from typing import Any
 import pytest
 from jsonschema import Draft202012Validator
 from playwright.sync_api import Locator, Page, expect
+from szkarpawa.schemas import load
 
 import hydrolog
-from hydrolog.catalog import run_command
 from hydrolog.routing import RoutingNetwork, structure_schematic
 from hydrolog.testing import example_network_document, placed
+from hydrolog.tool import TOOL
 from tests.conftest import recorded_fetch, recorded_pmaxtp
 from tests.e2e.conftest import (
     FIXTURES,
@@ -82,9 +83,7 @@ from tests.e2e.test_network_editor import drag_link, said
 from tests.e2e.test_network_rainfall import requests_to
 
 ROOT = Path(__file__).resolve().parents[2]
-HANDOFF: dict[str, Any] = json.loads(
-    (ROOT / "schemas" / "nogat" / "handoff-1.schema.json").read_text(encoding="utf-8")
-)
+HANDOFF: dict[str, Any] = load("handoff-1")
 NETWORK: dict[str, Any] = json.loads(
     (
         ROOT / "src" / "hydrolog" / "schemas" / "hydrolog-network-1.schema.json"
@@ -263,7 +262,7 @@ def valid(doc: dict[str, Any]) -> None:
 
 def outlet(payload: dict[str, Any]) -> dict[str, Any]:
     """Return the outlet of ``route network`` on ``payload``."""
-    result = run_command("route network", {"network": payload}).to_dict()["result"]
+    result = TOOL.run_command("route network", {"network": payload}).to_dict()["result"]
     found: dict[str, Any] = next(
         node for node in result["nodes"] if node["id"] == result["outlet"]
     )
@@ -942,7 +941,7 @@ def test_a_refused_handoff_says_why_and_changes_nothing(tab: Tab) -> None:
 
 def report_markdown(options: dict[str, Any]) -> str:
     """Return the Markdown of ``report generate`` with ``options``, in this process."""
-    markdown: str = run_command("report generate", options).to_dict()["result"][
+    markdown: str = TOOL.run_command("report generate", options).to_dict()["result"][
         "markdown"
     ]
     return markdown
@@ -1305,7 +1304,7 @@ def test_the_mapping_computes_as_hydrograph_generate_for_every_setting(
         assert [error.message for error in NETWORK_CHECK.iter_errors(payload)] == [], (
             setting
         )
-        generated = run_command("hydrograph generate", options).to_dict()["result"]
+        generated = TOOL.run_command("hydrograph generate", options).to_dict()["result"]
         routed = outlet(payload)
         assert math.isclose(
             routed["peak_m3s"], generated["peak_discharge_m3s"], rel_tol=1e-9
@@ -1409,7 +1408,7 @@ def test_a_handoff_of_nash_by_lutz_carries_the_estimation_not_n_and_k(
     # A hand-off written before `nash_estimation` carries the n and K that `uh nash`
     # estimated by Lutz (from the main channel then), named in its provenance: they open
     # as given, the same numbers
-    parameters = run_command(
+    parameters = TOOL.run_command(
         "uh nash",
         {
             "area_km2": EXAMPLE["area_km2"],
@@ -1424,7 +1423,7 @@ def test_a_handoff_of_nash_by_lutz_carries_the_estimation_not_n_and_k(
     ).to_dict()["result"]["parameters"]
     given = {key: value for key, value in sent.items() if key != "nash_estimation"}
     given.update(nash_n=parameters["n"], nash_k_min=parameters["k_min"])
-    before = run_command("hydrograph generate", given).to_dict()["result"]
+    before = TOOL.run_command("hydrograph generate", given).to_dict()["result"]
     old = copy.deepcopy(doc)
     runoff = old["payload"]["nodes"][0]["runoff"]
     del runoff["nash_estimation"]
@@ -2001,7 +2000,7 @@ def test_a_lowland_reach_without_a_grid_computes_as_a_reservoir_and_says_so(
     # The library routes the network the page sent inline: R2, whose diffusion length
     # is long against the 5 min step, is one linear reservoir of L / c
     sent = (answer.request.post_data_json or {})["network"]
-    envelope = run_command("route network", {"network": sent}).to_dict()
+    envelope = TOOL.run_command("route network", {"network": sent}).to_dict()
     r2 = next(node for node in envelope["result"]["nodes"] if node["id"] == "R2")
     parameters = r2["parameters"]
     assert (parameters["scheme"], parameters["n"]) == ("linear_reservoir", 1)

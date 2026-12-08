@@ -5,9 +5,9 @@ from typing import Any
 
 import numpy as np
 from numpy.typing import NDArray
+from szkarpawa import JsonResultMixin
 
 from hydrolog._ranges import warn_if_outside
-from hydrolog._serialization import JsonResultMixin
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.precipitation.hyetograph import HyetographResult
 from hydrolog.runoff.clark_iuh import ClarkIUH

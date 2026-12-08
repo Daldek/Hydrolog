@@ -23,9 +23,8 @@ from typing import Any
 
 import numpy as np
 from numpy.typing import NDArray
+from szkarpawa import JsonResultMixin, atomic_output, is_same_file
 
-from hydrolog._atomic import atomic_output, is_same_file
-from hydrolog._serialization import JsonResultMixin
 from hydrolog.exceptions import (
     InputDataError,
     InvalidParameterError,

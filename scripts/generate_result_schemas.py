@@ -11,14 +11,16 @@ the top-level properties with their types, the properties that every example has
 whatever the examples hold: the documents of earlier releases lack it and keep the
 version, so they must still validate. :data:`_ADDED_FIELDS` lists those fields by
 document id; a new field of an existing document goes there. The plan document
-``hydrolog-plan/1`` and the command list are written by hand below, and so are the
-network ``hydrolog-network/1`` that ``route network`` reads (its fields come from the
-options of the catalog), the schematic of a network ``hydrolog-network-schematic/1``,
-which ``route network`` returns in its result and draws as SVG and ``route schematic``
-returns as its result, ``hydrolog-gui-serve/1``, whose only example is a plan (the
-server blocks until it is stopped), and ``hydrolog-precip-pmaxtp/1``, whose example
-fetches from IMGW-PIB (the script runs offline); ``hydrolog-commands/1`` is the Nogat
-``commands-1`` schema (``schemas/nogat/``).
+``hydrolog-plan/1`` is the framework's (``szkarpawa.plan_json_schema``, as Szkarpawa
+writes the plan) with the fields of the plan of ``gui serve``; the command list is
+written by hand below, and so are the network ``hydrolog-network/1`` that ``route
+network`` reads (its fields come from the options of the catalog), the schematic of a
+network ``hydrolog-network-schematic/1``, which ``route network`` returns in its result
+and draws as SVG and ``route schematic`` returns as its result,
+``hydrolog-gui-serve/1``, whose only example is a plan (the server blocks until it is
+stopped), and ``hydrolog-precip-pmaxtp/1``, whose example fetches from IMGW-PIB (the
+script runs offline); ``hydrolog-commands/1`` is the Nogat ``commands-1`` schema (its
+copy is Szkarpawa's, ``szkarpawa.schemas``).
 
 Usage::
 
@@ -36,7 +38,8 @@ import typing
 from pathlib import Path
 from typing import Any
 
-from hydrolog.catalog import data_commands, run_command
+from szkarpawa import Command, Option, plan_json_schema
+
 from hydrolog.catalog.groups.hydrograph import GENERATE_OPTIONS
 from hydrolog.catalog.groups.precip import HYETOGRAPH_OPTIONS
 from hydrolog.catalog.groups.route import (
@@ -48,13 +51,13 @@ from hydrolog.catalog.groups.route import (
     VALUE_COLUMN,
     model_options,
 )
-from hydrolog.catalog.spec import Command, Option
 from hydrolog.morphometry.watershed_params import WatershedParameters
 from hydrolog.routing import HYETOGRAPHS, RAINFALL_KINDS, RUNOFF_MODELS
 from hydrolog.routing._layout import LABEL_SIDES
 from hydrolog.routing.network import MAX_DESCRIPTION_CHARS, MAX_ID_CHARS, MAX_POSITION
 from hydrolog.routing.rainfall import _FORMER_TYPE
 from hydrolog.routing.schematic import SCHEMA as SCHEMATIC_SCHEMA
+from hydrolog.tool import TOOL
 
 ROOT = Path(__file__).resolve().parent.parent
 TARGET = ROOT / "src" / "hydrolog" / "schemas"
@@ -126,6 +129,11 @@ _ADDED_FIELDS: dict[str, tuple[str, ...]] = {
     "hydrolog-route-network/1": ("schematic_svg",),
 }
 """Fields added to a document after its first version, by id: never ``required``."""
+_NULLABLE_FIELDS: dict[str, tuple[str, ...]] = {
+    # results go to `output` (null in the result); Szkarpawa's example of that is a plan
+    "hydrolog-commands-batch/1": ("results",),
+}
+"""Fields null in a case the examples do not run, by id: ``null`` is always allowed."""
 
 
 def _json_type(value: Any) -> str:
@@ -157,6 +165,8 @@ def infer(schema_id: str, documents: list[dict[str, Any]]) -> dict[str, Any]:
     for document in documents:
         for key, value in document.items():
             types.setdefault(key, set()).add(_json_type(value))
+    for key in _NULLABLE_FIELDS.get(schema_id, ()):
+        types.setdefault(key, set()).add("null")
     added = _ADDED_FIELDS.get(schema_id, ())
     required = [
         key
@@ -190,7 +200,7 @@ def infer(schema_id: str, documents: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def _example_options(command: Command, number: int, scratch: Path) -> dict[str, Any]:
-    options = dict(command.examples[number])
+    options: dict[str, Any] = dict(command.examples[number])
     for option in command.options:
         if option.path_role == "output" and option.name in options:
             name = f"{command.name.replace(' ', '_')}-{number}-"
@@ -206,7 +216,7 @@ def _documents(command: Command, scratch: Path) -> list[dict[str, Any]]:
         options = _example_options(command, number, scratch)
         if options.get("check"):
             continue
-        document = run_command(command, options).to_dict()["result"]
+        document = TOOL.run_command(command, options).to_dict()["result"]
         document.pop("files", None)
         documents.append(document)
     return documents
@@ -216,7 +226,7 @@ def _node_fields(options: tuple[Option, ...]) -> dict[str, Any]:
     """Return the options of the catalog as the properties of a node of a network."""
     properties: dict[str, Any] = {}
     for option in options:
-        schema = option.json_schema("en")
+        schema = option.json_schema("en", tool=TOOL.name)
         if option.type == "path":
             # the path rules of a server see the options of a call, not the files that
             # a document names, so a file of the document stays beside the document
@@ -874,6 +884,38 @@ def _series_document(schema_id: str) -> dict[str, Any]:
     }
 
 
+def _plan_document(schema_id: str) -> dict[str, Any]:
+    """Return the schema of the plan of a ``check`` run: Szkarpawa's, with gui serve.
+
+    Szkarpawa writes the plan, so its schema is the framework's
+    (:func:`szkarpawa.plan_json_schema`); the plan of ``gui serve`` adds the address it
+    would serve on (``url``) and whether its port is free (``port_free``).
+    """
+    framework = plan_json_schema(TOOL.name)
+    if framework["title"] != schema_id:
+        raise SystemExit(f"Szkarpawa's plan is {framework['title']}, not {schema_id}")
+    properties = dict(framework["properties"])
+    targets = properties.pop("targets")
+    return {
+        "$schema": framework["$schema"],
+        "$id": f"{BASE}/{schema_id.replace('/', '-')}.schema.json",
+        "title": schema_id,
+        "description": (
+            f"{framework['description']} The plan of `gui serve` has no targets and "
+            "gives the address it would serve on (`url`) and whether its port is free "
+            "(`port_free`)."
+        ),
+        "type": framework["type"],
+        "required": framework["required"],
+        "properties": {
+            **properties,
+            "url": {"type": "string"},
+            "port_free": {"type": "boolean"},
+            "targets": targets,
+        },
+    }
+
+
 def _hand_written() -> dict[str, dict[str, Any]]:
     plan_id = "hydrolog-plan/1"
     list_id = "hydrolog-command-list/1"
@@ -940,42 +982,7 @@ def _hand_written() -> dict[str, dict[str, Any]]:
                 "depth_duration_mm": {"type": "object"},
             },
         },
-        plan_id: {
-            "$schema": "https://json-schema.org/draft/2020-12/schema",
-            "$id": f"{BASE}/hydrolog-plan-1.schema.json",
-            "title": plan_id,
-            "description": (
-                "Plan of a `check` run: each output file with its action (DEV-19.10). "
-                "The plan of `gui serve` has no targets and gives the address it would "
-                "serve on (`url`) and whether its port is free (`port_free`)."
-            ),
-            "type": "object",
-            "required": ["schema", "targets"],
-            "properties": {
-                "schema": {"const": plan_id},
-                "url": {"type": "string"},
-                "port_free": {"type": "boolean"},
-                "targets": {
-                    "type": "array",
-                    "items": {
-                        "type": "object",
-                        "required": ["option", "path", "action"],
-                        "properties": {
-                            "option": {"type": "string"},
-                            "path": {"type": "string"},
-                            "action": {"enum": ["write", "replace", "conflict"]},
-                            "reason": {
-                                "enum": [
-                                    "output_exists",
-                                    "duplicate_output_name",
-                                    "output_in_store",
-                                ]
-                            },
-                        },
-                    },
-                },
-            },
-        },
+        plan_id: _plan_document(plan_id),
         list_id: {
             "$schema": "https://json-schema.org/draft/2020-12/schema",
             "$id": f"{BASE}/hydrolog-command-list-1.schema.json",
@@ -1020,7 +1027,7 @@ def build() -> dict[str, dict[str, Any]]:
         previous = Path.cwd()
         os.chdir(ROOT)  # the examples use paths relative to the repository root
         try:
-            for command in data_commands():
+            for command in TOOL.commands():
                 schema_id = command.result_schema
                 if schema_id in schemas or schema_id == NOGAT_COMMANDS:
                     continue

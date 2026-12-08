@@ -13,11 +13,18 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from hydrolog._attribution import cite, lines_of_kartograf
-from hydrolog._serialization import JsonResultMixin
-from hydrolog.catalog.envelope import Notice, OperationOutput
+from szkarpawa import (
+    JsonResultMixin,
+    Notice,
+    OperationOutput,
+    cite,
+    conflict_error,
+    plan_output,
+    plan_outputs,
+)
+
+from hydrolog._attribution import lines_of_kartograf
 from hydrolog.catalog.notices import notice
-from hydrolog.operations._outputs import conflict_error, plan_output, plan_outputs
 from hydrolog.soil import (
     HSG_CODES,
     TEXTURE_CLASSES,
@@ -155,7 +162,7 @@ def soil_hsg(
     """
     plan = plan_outputs({"output": output}, force=force)
     if check:
-        return plan_output(plan)
+        return plan_output(plan, tool="hydrolog")
     if (error := conflict_error(plan)) is not None:
         raise error
     result: HsgRasterResult = hsg_from_rasters(

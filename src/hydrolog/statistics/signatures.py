@@ -80,10 +80,8 @@ from typing import Final
 
 import numpy as np
 from numpy.typing import NDArray
-
-from hydrolog._formulas import checked_inputs, checked_outputs
-from hydrolog._serialization import JsonResultMixin
-from hydrolog.nogat_formulas import (
+from szkarpawa import JsonResultMixin, checked_inputs, checked_outputs
+from szkarpawa.nogat_formulas import (
     Constant,
     Constraint,
     FormulaSpec,
@@ -98,6 +96,7 @@ from hydrolog.nogat_formulas import (
     Values,
     Variable,
 )
+
 from hydrolog.statistics.duration import _exceedance, _normalised, exceedance_values
 
 __all__ = [

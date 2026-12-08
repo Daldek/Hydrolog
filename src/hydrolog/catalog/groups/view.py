@@ -11,12 +11,13 @@ shows a provider's data without a run. The operation is in
 
 from __future__ import annotations
 
+from szkarpawa import Command
+
 from hydrolog._attribution import (
     IMGW_PROCESSED,
     IMGW_SOURCE,
     TERMS_DANEPUBLICZNE,
 )
-from hydrolog.catalog.spec import Command
 
 COMMANDS: tuple[Command, ...] = (
     Command(
@@ -76,5 +77,6 @@ COMMANDS: tuple[Command, ...] = (
                 },
             },
         ),
+        computation_version=1,
     ),
 )

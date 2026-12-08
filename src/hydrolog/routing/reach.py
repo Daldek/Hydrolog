@@ -24,10 +24,10 @@ from typing import Any, ClassVar, Final, Literal
 
 import numpy as np
 from numpy.typing import NDArray
+from szkarpawa import JsonResultMixin
+from szkarpawa.nogat_formulas import Constant, FormulaSpec, Source, TierBSpec
 
-from hydrolog._serialization import JsonResultMixin
 from hydrolog.exceptions import CalculationError, InvalidParameterError
-from hydrolog.nogat_formulas import Constant, FormulaSpec, Source, TierBSpec
 from hydrolog.routing._reading import constructor_defaults
 from hydrolog.routing._registry import Registry
 from hydrolog.routing.hydrograph import Hydrograph

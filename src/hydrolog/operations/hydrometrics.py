@@ -18,10 +18,14 @@ from typing import Any
 
 import numpy as np
 from numpy.typing import NDArray
+from szkarpawa import (
+    JsonResultMixin,
+    Notice,
+    OperationOutput,
+    capture_warnings,
+    cite,
+)
 
-from hydrolog._attribution import cite
-from hydrolog._serialization import JsonResultMixin
-from hydrolog.catalog.envelope import Notice, OperationOutput, capture_warnings
 from hydrolog.catalog.inputs import parse_dates, read_table
 from hydrolog.catalog.notices import notice
 from hydrolog.exceptions import CalculationError, InvalidParameterError

@@ -12,9 +12,9 @@ one.
 import numpy as np
 import pytest
 from hypothesis import example, given
+from szkarpawa import recording_formulas
+from szkarpawa.testing.formulas import ERRORS, as_standard
 
-from hydrolog._formula_versions import recording
-from hydrolog._formulas import ERRORS
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.nogat_formulas import (
     Case,
@@ -29,8 +29,6 @@ from hydrolog.nogat_formulas import (
 )
 from hydrolog.routing import CascadeReach, Hydrograph
 from hydrolog.routing.formulas.cascade import LINEAR_RESERVOIR_CASCADE, cascade_route
-
-from ._formula_checks import as_standard
 
 pytestmark = pytest.mark.formula
 
@@ -213,7 +211,7 @@ def test_a_long_steady_inflow_stays_steady():
 
 
 def test_the_formula_records_its_version():
-    with recording() as used:
+    with recording_formulas() as used:
         cascade_route([0.0, 1.0, 0.0], 10.0, 2.0, 20.0, 0.0)
 
     assert used == {"linear_reservoir_cascade": SPEC.formula_version}
@@ -222,7 +220,7 @@ def test_the_formula_records_its_version():
 def test_the_reach_routes_through_the_formula():
     inflow = Hydrograph.from_step([5.0, 20.0, 60.0, 35.0, 12.0, 5.0], 60.0)
 
-    with recording() as used:
+    with recording_formulas() as used:
         result = CascadeReach(2.5, length_km=18.0, celerity_m_per_s=1.5).route(
             inflow, extend_min=0.0
         )

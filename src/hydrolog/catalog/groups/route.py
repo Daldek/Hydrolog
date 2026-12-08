@@ -18,9 +18,10 @@ declares its model parameters and adds them.
 
 from __future__ import annotations
 
+from szkarpawa import Command, Option
+from szkarpawa.catalog.options import FORCE
+
 from hydrolog.catalog.groups._attribution import ATTRIBUTION
-from hydrolog.catalog.groups._output import FORCE
-from hydrolog.catalog.spec import Command, Option
 
 _FIXTURES = "tests/fixtures"
 _TWO_SOURCES: dict[str, object] = {
@@ -560,6 +561,7 @@ COMMANDS: tuple[Command, ...] = (
                 "outflow_m3s": [0.0, 0.0, 0.0, 5.0, 25.0, 65.0, 75.0, 45.0, 20.0],
             },
         ),
+        computation_version=1,
     ),
     Command(
         name="route muskingum",
@@ -717,6 +719,7 @@ COMMANDS: tuple[Command, ...] = (
                 ],
             },
         ),
+        computation_version=1,
     ),
     Command(
         name="route muskingum-cunge",
@@ -985,6 +988,7 @@ COMMANDS: tuple[Command, ...] = (
                 ],
             },
         ),
+        computation_version=1,
     ),
     Command(
         name="route cascade",
@@ -1148,6 +1152,7 @@ COMMANDS: tuple[Command, ...] = (
                 ],
             },
         ),
+        computation_version=1,
     ),
     Command(
         name="route level-pool",
@@ -1346,6 +1351,7 @@ COMMANDS: tuple[Command, ...] = (
                 ],
             },
         ),
+        computation_version=1,
     ),
     Command(
         name="route network",
@@ -1638,6 +1644,7 @@ COMMANDS: tuple[Command, ...] = (
                 },
             },
         ),
+        computation_version=1,
     ),
     Command(
         name="route schematic",
@@ -1785,6 +1792,7 @@ COMMANDS: tuple[Command, ...] = (
                 ],
             },
         ),
+        computation_version=1,
     ),
 )
 

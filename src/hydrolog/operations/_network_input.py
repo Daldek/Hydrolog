@@ -79,7 +79,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Final, NoReturn
 
-from hydrolog._attribution import cite, lines_of_document
+from szkarpawa import Option, cite
+
+from hydrolog._attribution import lines_of_document
 from hydrolog.catalog.groups.route import (
     DISCHARGE_M3S,
     EXTEND_MIN,
@@ -97,7 +99,6 @@ from hydrolog.catalog.inputs import (
     read_table,
     table_hydrograph,
 )
-from hydrolog.catalog.spec import Option
 from hydrolog.exceptions import InputDataError, InvalidParameterError, NotFoundError
 from hydrolog.routing import RoutingNetwork
 from hydrolog.routing._checks import shown

@@ -151,20 +151,25 @@ def pmaxtp_answer(
     network.
     """
     import obserwator
+    from szkarpawa.server._problems import from_document
+    from szkarpawa.server._worker import handle
 
-    from hydrolog.server._problems import from_document
-    from hydrolog.server._worker import handle
+    from hydrolog.tool import TOOL
 
     request = {"command": "precip pmaxtp", "options": options, "root": str(FIXTURES)}
     with mock.patch.object(
         obserwator, "fetch_pmaxtp", fetch or recorded_fetch(PMAXTP_TABLE)
     ):
-        reply = handle(request)
+        reply = handle(TOOL, request)
     document: dict[str, Any] = reply["document"]
     if not reply["error"]:
         return 200, document
     problem = from_document(
-        document, instance="/api/v1/precip/pmaxtp", lang="pl", location="query"
+        document,
+        tool=TOOL.name,
+        instance="/api/v1/precip/pmaxtp",
+        lang="pl",
+        location="query",
     )
     return int(problem["status"]), problem
 
@@ -172,10 +177,12 @@ def pmaxtp_answer(
 def pmaxtp_options(url: str) -> dict[str, Any]:
     """Return the options of a call of ``precip pmaxtp`` at ``url``, as the server
     reads its query."""
-    from hydrolog.server._routes import query_options, served_commands
+    from szkarpawa.server._routes import query_options, served_commands
+
+    from hydrolog.tool import TOOL
 
     served = next(
-        item for item in served_commands() if item.command.name == "precip pmaxtp"
+        item for item in served_commands(TOOL) if item.command.name == "precip pmaxtp"
     )
     items = urllib.parse.parse_qsl(urllib.parse.urlsplit(url).query)
     return query_options(served, items)

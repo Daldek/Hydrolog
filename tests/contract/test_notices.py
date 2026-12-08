@@ -1,15 +1,15 @@
 """Contract tests of the notice codes of the catalog examples (plan D16).
 
 Every example of every command runs offline from the repository root, as in
-``test_catalog.py``, and each notice of its envelope has a code of ``NOTICES`` with
-the level of the registry, never the catch-all code of a warning of another library,
-and the details and message that the registry promises: exactly the detail keys of
-the code, and the registry's wording of them as the message (``NoticeSpec.message``:
-the template filled, or for a library warning its class's wording, which words a
-range with one end by that end). ``route network`` adds
-``details.node_id`` to the notice of a node and starts its message with the id; a
-routing model, and a library warning that the network caught, give no other details
-there (their notice keeps the text of its emitter).
+``test_catalog.py``, and each notice of its envelope has a code of ``NOTICES`` (the
+framework's codes and Hydrolog's own) with the level of the registry, never the
+catch-all code of a warning of another library, and the details and message that the
+registry promises: exactly the detail keys of the code, and the registry's wording of
+them as the message (``NoticeSpec.message``: the template filled, or for a library
+warning its class's wording, which words a range with one end by that end). ``route
+network`` adds ``details.node_id`` to the notice of a node and starts its message with
+the id; a routing model, and a library warning that the network caught, give no other
+details there (their notice keeps the text of its emitter).
 """
 
 from __future__ import annotations
@@ -18,14 +18,14 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from szkarpawa import Command
 
-from hydrolog.catalog import Command, data_commands, run_command
-from hydrolog.catalog.notices import NOTICES
+from hydrolog.catalog import NOTICES
 from hydrolog.exceptions import MissingDependencyError
+from hydrolog.tool import TOOL
 
-from . import _nogat
-
-COMMANDS = data_commands()
+ROOT = Path(__file__).resolve().parents[2]
+COMMANDS = TOOL.commands()
 CATCH_ALL = frozenset({"user_warning", "runtime_warning"})
 
 
@@ -44,7 +44,7 @@ def _notices(command: Command, number: int, tmp_path: Path) -> list[dict[str, An
         if command.option(name).path_role == "output":
             options[name] = str(tmp_path / Path(str(value)).name)
     try:
-        envelope = run_command(command, options).to_dict()
+        envelope = TOOL.run_command(command, options).to_dict()
     except MissingDependencyError:
         pytest.skip("an optional extra is not installed")
     notices: list[dict[str, Any]] = envelope["notices"]
@@ -85,7 +85,7 @@ def _problems(command: str, notice: dict[str, Any]) -> list[str]:
 @pytest.fixture
 def repository_root(monkeypatch):
     """Run from the repository root: examples name their input files relative to it."""
-    monkeypatch.chdir(_nogat.ROOT)
+    monkeypatch.chdir(ROOT)
 
 
 @pytest.mark.usefixtures("repository_root")

@@ -1,18 +1,19 @@
-"""The typical ranges of the formulas and models, each with its source (one table).
+"""The typical ranges of Hydrolog's formulas and models, each with its source.
 
 A typical range is the range of the data a formula was derived from, or the range its
 literature recommends: the applicability range of Nogat's computation standard. Outside
 it the formula still computes and the library warns
-(:class:`~hydrolog._warnings.OutsideApplicability`, notice ``outside_applicability``)
-with the bounds of :data:`TYPICAL_RANGES`; the record length of a flood frequency
-analysis has the notice ``short_record`` instead. The catalog serves the table in the
+(:class:`~szkarpawa.OutsideApplicability`, notice ``outside_applicability``) with the
+bounds of :data:`TYPICAL_RANGES`; the record length of a flood frequency analysis has
+the notice ``short_record`` instead. The table is the ``ranges`` of Hydrolog's
+:class:`~szkarpawa.Tool` (:mod:`hydrolog.tool`): the catalog serves it in the
 ``typical_ranges`` of the commands that check it, in the document of one command
 (``commands schema --command``, ADR-0017), so a client, the GUI or an agent, shows the
 same numbers and sources instead of keeping its own.
 A range without a published source is not kept (the author's decision of 2026-11-04,
 plan 2026-11-02), except the given parameters of the Nash cascade: they are kept as
 to be verified (``verified`` false), and a value outside them gives the notice
-``outside_unverified_range`` (:class:`~hydrolog._warnings.OutsideUnverifiedRange`).
+``outside_unverified_range`` (:class:`~szkarpawa.OutsideUnverifiedRange`).
 
 The ranges of a formula with a spec (Nogat CMP-2.1, ADR-0050) are its spec's: the rows
 of :data:`hydrolog._applicability.APPLICABILITY`, generated from the specs, with the
@@ -27,7 +28,7 @@ formula is taken from, the one its source defines, with no substitute:
 a range checked on a watershed. :data:`NASH_INPUTS` does the same for the estimation of
 Nash's n and K from a watershed (Lutz).
 
-The module is a leaf: it imports only :mod:`hydrolog._warnings` and the generated
+The module imports only Szkarpawa's ranges and the generated
 :mod:`hydrolog._applicability`, so the catalog can read it without the numerical
 libraries.
 """
@@ -35,123 +36,22 @@ libraries.
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass
 from typing import Final
 
+from szkarpawa import RangeTable, TypicalRange
+
 from hydrolog._applicability import APPLICABILITY
-from hydrolog._warnings import warn_outside_applicability
 
 __all__ = [
     "NASH_INPUTS",
+    "RANGES",
     "TC_INPUTS",
     "TYPICAL_RANGES",
     "UH_MODELS",
-    "TypicalRange",
     "typical_range",
     "typical_ranges",
     "warn_if_outside",
 ]
-
-
-@dataclass(frozen=True)
-class TypicalRange:
-    """The typical range of one parameter of a formula or a model.
-
-    Attributes
-    ----------
-    method : str
-        The formula or the model, as ``details.method`` of its notices names it: a
-        time of concentration method, ``scs_cn_amc``, a unit hydrograph model,
-        ``lutz`` (Nash's parameters by the Lutz method), ``flood_frequency``.
-    parameter : str
-        The argument of the formula, as ``details.parameter`` names it.
-    minimum, maximum : float or None
-        The bounds, included, in the unit of the parameter; ``None`` is no bound.
-        With ``relative_to`` they are shares of that quantity.
-    unit : str
-        Unit of the parameter: ``km2``, ``km``, ``m/m``, ``min``, ``years`` or ``-``.
-    source : str
-        Where the range comes from (English).
-    source_pl : str
-        The same in Polish.
-    relative_to : str or None
-        The result field the bounds are shares of (``uh_time_to_peak_min`` for the
-        time step), else ``None``.
-    notice : str
-        Code of the notice a value outside the range gives:
-        ``outside_applicability``, ``outside_unverified_range`` for a range to be
-        verified, or ``short_record``.
-    verified : bool
-        Whether the range has a published source; one without is kept only to be
-        verified, and its notice is ``outside_unverified_range``.
-    """
-
-    method: str
-    parameter: str
-    minimum: float | None
-    maximum: float | None
-    unit: str
-    source: str
-    source_pl: str
-    relative_to: str | None = None
-    notice: str = "outside_applicability"
-    verified: bool = True
-
-    def __post_init__(self) -> None:
-        """Refuse a range whose notice does not say whether it is verified.
-
-        Raises
-        ------
-        ValueError
-            If a range to be verified has another notice than
-            ``outside_unverified_range``, or a verified one has that notice.
-        """
-        if self.verified == (self.notice == "outside_unverified_range"):
-            raise ValueError(
-                f"{self.method}.{self.parameter}: a range is outside_unverified_range "
-                "if and only if it is not verified"
-            )
-
-    def check(self, value: float, *, scale: float = 1.0, stacklevel: int = 2) -> None:
-        """Warn (:class:`~hydrolog._warnings.OutsideApplicability`) outside the range.
-
-        A range to be verified warns with the subclass
-        :class:`~hydrolog._warnings.OutsideUnverifiedRange`.
-
-        Parameters
-        ----------
-        value : float
-            The value of the parameter.
-        scale : float, optional
-            The quantity ``relative_to`` names: the bounds are multiplied by it.
-        stacklevel : int, optional
-            As in ``warnings.warn``, counted from the caller of this method.
-
-        Raises
-        ------
-        TypeError
-            If the range lacks a bound, or its notice is neither
-            ``outside_applicability`` nor ``outside_unverified_range``.
-        """
-        if (
-            self.notice not in _RANGE_NOTICES
-            or self.minimum is None
-            or self.maximum is None
-        ):
-            raise TypeError(f"{self.method}.{self.parameter} is not a two-sided range")
-        warn_outside_applicability(
-            self.method,
-            self.parameter,
-            value,
-            self.minimum * scale,
-            self.maximum * scale,
-            verified=self.verified,
-            stacklevel=stacklevel + 1,
-        )
-
-
-_RANGE_NOTICES: Final = ("outside_applicability", "outside_unverified_range")
-"""The notices of a value outside a two-sided range."""
 
 
 UH_MODELS: Final = ("scs", "nash", "clark", "snyder")
@@ -427,9 +327,8 @@ TYPICAL_RANGES: Final[tuple[TypicalRange, ...]] = (
 )
 """Every typical range, one per method and parameter."""
 
-_BY_KEY: Final[Mapping[tuple[str, str], TypicalRange]] = {
-    (entry.method, entry.parameter): entry for entry in TYPICAL_RANGES
-}
+RANGES: Final = RangeTable(TYPICAL_RANGES)
+""":data:`TYPICAL_RANGES` read by ``(method, parameter)``: the tool's ``ranges``."""
 
 _KERBY_KIRPICH = (
     "area_km2",
@@ -528,7 +427,7 @@ def typical_range(method: str, parameter: str) -> TypicalRange:
     KeyError
         If the method has no range for the parameter.
     """
-    return _BY_KEY[(method, parameter)]
+    return RANGES[method, parameter]
 
 
 def typical_ranges(method: str) -> tuple[TypicalRange, ...]:
@@ -544,7 +443,7 @@ def typical_ranges(method: str) -> tuple[TypicalRange, ...]:
     tuple of TypicalRange
         The ranges; empty for a method without any.
     """
-    return tuple(entry for entry in TYPICAL_RANGES if entry.method == method)
+    return RANGES.of(method)
 
 
 def warn_if_outside(
@@ -568,6 +467,6 @@ def warn_if_outside(
     stacklevel : int, optional
         As in ``warnings.warn``, counted from the caller of this function.
     """
-    typical_range(method, parameter).check(
-        value, scale=scale, stacklevel=stacklevel + 1
+    RANGES.warn_if_outside(
+        method, parameter, value, scale=scale, stacklevel=stacklevel + 1
     )

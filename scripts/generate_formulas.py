@@ -1,13 +1,15 @@
 """Generate the documents of the formulas from their specs (Nogat CMP-2.6).
 
 Every Tier A formula of Hydrolog is declared once by its ``FormulaSpec``
-(``hydrolog._formulas.specs()``); from the specs this script writes
+(``hydrolog.tool.TOOL.formula_specs()``, the ``SPECS`` of its formula modules); from the
+specs this script writes
 
 * ``docs/FORMULAS.md``: the catalogue of the formulas (``formulas_markdown``), with the
   simulated coverage of the intervals of the last nightly run under their formulas
   (Nogat CMP-6.11; ``tests/fixtures/formulas/interval-coverage.json``);
 * ``formulas/<name>.toml``: the card of each formula (``card``, Nogat
-  ``schemas/formula/card-1.schema.json``, copied to ``schemas/nogat/``);
+  ``schemas/formula/card-1.schema.json``, whose copy Szkarpawa ships in
+  ``szkarpawa.schemas``);
 * ``src/hydrolog/_applicability.py``: the applicability ranges of the specs as plain
   data, which ``hydrolog._ranges`` serves to the catalog without importing NumPy.
 
@@ -27,7 +29,7 @@ import sys
 import textwrap
 from pathlib import Path
 
-from hydrolog._formulas import DELEGATED, specs, tier_b
+from hydrolog._formulas import DELEGATED
 from hydrolog.nogat_formulas import (
     Coverage,
     FormulaSpec,
@@ -36,6 +38,7 @@ from hydrolog.nogat_formulas import (
     formulas_markdown,
     to_toml,
 )
+from hydrolog.tool import TOOL
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCUMENT = ROOT / "docs" / "FORMULAS.md"
@@ -57,13 +60,17 @@ def coverage() -> list[Coverage]:
 def document() -> str:
     """Return the text of ``docs/FORMULAS.md``."""
     return formulas_markdown(
-        specs(), tier_b(), delegated=DELEGATED, title=TITLE, coverage=coverage()
+        TOOL.formula_specs(),
+        TOOL.tier_b(),
+        delegated=DELEGATED,
+        title=TITLE,
+        coverage=coverage(),
     )
 
 
 def cards() -> dict[str, str]:
     """Return the text of each card by its file name."""
-    return {f"{spec.name}.toml": to_toml(card(spec)) for spec in specs()}
+    return {f"{spec.name}.toml": to_toml(card(spec)) for spec in TOOL.formula_specs()}
 
 
 def _literal(text: str, indent: int) -> list[str]:
@@ -134,7 +141,7 @@ def module() -> str:
         "",
         "APPLICABILITY: Final[tuple[Applicability, ...]] = (",
     ]
-    for spec in specs():
+    for spec in TOOL.formula_specs():
         lines += _rows(spec)
     lines += [")", ""]
     return _formatted("\n".join(lines))

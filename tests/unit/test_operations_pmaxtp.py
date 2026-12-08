@@ -12,14 +12,14 @@ import obserwator
 import pytest
 
 from hydrolog import _attribution, _pmaxtp
-from hydrolog.catalog import get_command, run_command
-from hydrolog.cli.main import main
+from hydrolog.cli import main
 from hydrolog.exceptions import (
     HydrologError,
     InputDataError,
     InvalidParameterError,
     MissingDependencyError,
 )
+from hydrolog.tool import TOOL
 from tests.conftest import recorded_pmaxtp
 
 WARSAW = {"latitude": 52.23, "longitude": 21.01}
@@ -55,7 +55,7 @@ def _failing(monkeypatch: pytest.MonkeyPatch, error: Exception) -> None:
 
 
 def _run(**options: Any) -> dict[str, Any]:
-    envelope: dict[str, Any] = run_command(
+    envelope: dict[str, Any] = TOOL.run_command(
         "precip pmaxtp", {**WARSAW, **options}
     ).to_dict()
     return envelope
@@ -86,7 +86,14 @@ class TestDepth:
         assert envelope["terms_notice"] == [
             "Regulamin danych PMAXTP: https://klimat.imgw.pl/opady-maksymalne"
         ]
-        assert list(envelope)[6:9] == ["result", "attribution", "terms_notice"]
+        # The envelope carries the command's computation_version after the result
+        # (Nogat CMP-2.9, Hydrolog 0.13.0)
+        assert list(envelope)[6:10] == [
+            "result",
+            "computation_version",
+            "attribution",
+            "terms_notice",
+        ]
 
     @pytest.mark.parametrize(
         ("duration", "probability", "key"),
@@ -126,7 +133,7 @@ class TestDepth:
         }
 
     def test_the_command_is_the_one_that_uses_the_network(self):
-        effects = get_command("precip pmaxtp").effects
+        effects = TOOL.get_command("precip pmaxtp").effects
 
         assert effects.network is True
         assert (effects.read_only, effects.destructive) == (True, False)
@@ -298,7 +305,7 @@ class TestCommandLine:
 @pytest.mark.live
 def test_imgw_pib_answers_with_a_depth_for_warsaw():
     """The real PMAXTP of IMGW-PIB (``pytest -m live``); the atlas may change values."""
-    result = run_command(
+    result = TOOL.run_command(
         "precip pmaxtp", {**WARSAW, "duration_min": 60, "probability_percent": 1}
     ).to_dict()["result"]
 

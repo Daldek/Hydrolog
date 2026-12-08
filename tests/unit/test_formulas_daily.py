@@ -26,9 +26,9 @@ import hypothesis.strategies as st
 import numpy as np
 import pytest
 from hypothesis import given
+from szkarpawa import recording_formulas
+from szkarpawa.testing.formulas import ERRORS
 
-from hydrolog._formula_versions import recording
-from hydrolog._formulas import ERRORS
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.nogat_formulas import (
     UNITS,
@@ -170,7 +170,7 @@ def test_values_near_the_largest_float_do_not_overflow():
 
 
 def test_the_formula_records_its_version():
-    with recording() as used:
+    with recording_formulas() as used:
         exceedance_values([1.0, 2.0, 3.0], [50.0])
 
     assert used == {"exceedance_values": EXCEEDANCE_VALUES.formula_version}

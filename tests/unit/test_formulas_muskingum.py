@@ -15,9 +15,9 @@ import numpy as np
 import pytest
 from hypothesis import example, given
 from hypothesis.extra.numpy import arrays
+from szkarpawa import recording_formulas
+from szkarpawa.testing.formulas import ERRORS, as_standard
 
-from hydrolog._formula_versions import recording
-from hydrolog._formulas import ERRORS
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.nogat_formulas import (
     Case,
@@ -35,8 +35,6 @@ from hydrolog.nogat_formulas import (
 )
 from hydrolog.routing import Hydrograph, MuskingumReach
 from hydrolog.routing.formulas.muskingum import MUSKINGUM, muskingum_route
-
-from ._formula_checks import as_standard
 
 pytestmark = pytest.mark.formula
 
@@ -166,7 +164,7 @@ def test_a_long_steady_inflow_stays_steady():
 
 
 def test_the_formula_records_its_version():
-    with recording() as used:
+    with recording_formulas() as used:
         muskingum_route([0.0, 1.0, 0.0], 10.0, 20.0, 0.2, 2, 0.0)
 
     assert used == {"muskingum": MUSKINGUM.formula_version}
@@ -175,7 +173,7 @@ def test_the_formula_records_its_version():
 def test_the_reach_routes_through_the_formula():
     inflow = Hydrograph.from_step([100.0, 300.0, 680.0, 500.0], 720.0)
 
-    with recording() as used:
+    with recording_formulas() as used:
         result = MuskingumReach(k_min=1200.0, x=0.25, subreaches=1).route(
             inflow, extend_min=0.0
         )

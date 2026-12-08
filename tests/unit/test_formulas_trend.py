@@ -23,10 +23,9 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 from scipy.stats import kendalltau, ks_2samp, mannwhitneyu, theilslopes
+from szkarpawa import recording_formulas
+from szkarpawa.testing.formulas import ERRORS, as_standard
 
-from hydrolog._formula_versions import recording
-from hydrolog._formulas import ERRORS
-from hydrolog.catalog import run_command
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.nogat_formulas import (
     Case,
@@ -62,8 +61,7 @@ from hydrolog.statistics.stationarity import (
     sen_line,
     sen_slope,
 )
-
-from ._formula_checks import as_standard
+from hydrolog.tool import TOOL
 
 pytestmark = pytest.mark.formula
 
@@ -723,7 +721,7 @@ def test_a_series_longer_than_sens_memory_bound_is_refused():
 def test_alpha_of_one_is_refused_by_the_catalog(command):
     """Finding 10: the catalog's bound is the open interval its description states."""
     with pytest.raises(InvalidParameterError) as caught:
-        run_command(command, {"values": [1.0, 3.0, 2.0, 5.0, 4.0], "alpha": 1})
+        TOOL.run_command(command, {"values": [1.0, 3.0, 2.0, 5.0, 4.0], "alpha": 1})
 
     assert caught.value.details["option"] == "alpha"
     assert caught.value.details["reason"] == "exclusive_maximum"
@@ -830,7 +828,7 @@ def test_the_composites_give_the_specs_numbers():
 
 def test_the_formulas_record_their_versions():
     values = list(homogeneity._BOBR)
-    with recording() as used:
+    with recording_formulas() as used:
         mann_kendall(values)
         sen_line(values, list(range(len(values))))
         sen_interval(values, list(range(len(values))), 7920.0, 0.05)

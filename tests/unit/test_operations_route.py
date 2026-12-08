@@ -6,9 +6,8 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from szkarpawa import Notice, OperationOutput
 
-from hydrolog.catalog import run_command
-from hydrolog.catalog.envelope import Notice, OperationOutput
 from hydrolog.catalog.inputs import load_hydrograph
 from hydrolog.exceptions import (
     CalculationError,
@@ -33,6 +32,7 @@ from hydrolog.routing import (
     MuskingumCungeReach,
     MuskingumReach,
 )
+from hydrolog.tool import TOOL
 
 from ._routing_reference import (
     CFS_M3S,
@@ -273,7 +273,7 @@ class TestCheck:
 
 class TestThroughTheCatalog:
     def test_an_example_option_set_gives_a_valid_envelope(self, tmp_path):
-        envelope = run_command(
+        envelope = TOOL.run_command(
             "route lag",
             {
                 "lag_min": 30.0,
@@ -290,7 +290,7 @@ class TestThroughTheCatalog:
 
     def test_the_inline_and_the_file_alternative_exclude_each_other(self):
         with pytest.raises(InvalidParameterError) as caught:
-            run_command("route lag", inline(input_file=str(FLOOD_INFLOW)))
+            TOOL.run_command("route lag", inline(input_file=str(FLOOD_INFLOW)))
 
         assert caught.value.details["reason"] == "one_of"
 
@@ -398,7 +398,7 @@ class TestRouteMuskingum:
         options = {"k_min": 60.0, "x": 0.2, **{name: value}}
 
         with pytest.raises(InvalidParameterError) as via_command:
-            run_command(
+            TOOL.run_command(
                 "route muskingum",
                 {**options, "times_min": TIMES, "discharge_m3s": FLOOD},
             )
@@ -409,7 +409,7 @@ class TestRouteMuskingum:
             assert via_class.value.details[key] == via_command.value.details[key]
 
     def test_an_example_option_set_gives_a_valid_envelope(self, tmp_path):
-        envelope = run_command(
+        envelope = TOOL.run_command(
             "route muskingum",
             {
                 "k_min": 40.0,
@@ -516,7 +516,7 @@ class TestRouteMuskingumCunge:
     )
     def test_exactly_one_group_of_hydraulics_is_needed(self, options, given):
         with pytest.raises(InvalidParameterError) as caught:
-            run_command(
+            TOOL.run_command(
                 "route muskingum-cunge",
                 {**options, "times_min": TIMES, "discharge_m3s": FLOOD},
             )
@@ -549,7 +549,7 @@ class TestRouteMuskingumCunge:
         options = {**base, name: value}
 
         with pytest.raises(InvalidParameterError) as via_command:
-            run_command(
+            TOOL.run_command(
                 "route muskingum-cunge",
                 {**options, "times_min": TIMES, "discharge_m3s": FLOOD},
             )
@@ -561,7 +561,7 @@ class TestRouteMuskingumCunge:
 
     def test_a_short_flat_reach_is_routed_as_a_reservoir_with_a_warning(self):
         # D = 200 / (60 * 0.0002 * 1) = 16,667 m against a 100 m reach: no grid
-        envelope = run_command(
+        envelope = TOOL.run_command(
             "route muskingum-cunge",
             {
                 "length_km": 0.1,
@@ -583,7 +583,7 @@ class TestRouteMuskingumCunge:
         assert min(envelope["result"]["outflow_m3s"]) >= 0.0
 
     def test_an_example_option_set_gives_a_valid_envelope(self, tmp_path):
-        envelope = run_command(
+        envelope = TOOL.run_command(
             "route muskingum-cunge",
             {
                 **self.SECTION,
@@ -687,7 +687,7 @@ class TestRouteCascade:
     )
     def test_exactly_one_time_scale_is_needed(self, options, given):
         with pytest.raises(InvalidParameterError) as caught:
-            run_command(
+            TOOL.run_command(
                 "route cascade",
                 {**options, "times_min": TIMES, "discharge_m3s": FLOOD},
             )
@@ -714,7 +714,7 @@ class TestRouteCascade:
         options = {"n": 3.0, **base, name: value}
 
         with pytest.raises(InvalidParameterError) as via_command:
-            run_command(
+            TOOL.run_command(
                 "route cascade",
                 {**options, "times_min": TIMES, "discharge_m3s": FLOOD},
             )
@@ -725,7 +725,7 @@ class TestRouteCascade:
             assert via_class.value.details[key] == via_command.value.details[key]
 
     def test_an_example_option_set_gives_a_valid_envelope(self, tmp_path):
-        envelope = run_command(
+        envelope = TOOL.run_command(
             "route cascade",
             {
                 "n": 3.0,
@@ -864,7 +864,7 @@ class TestRouteLevelPool:
     )
     def test_exactly_one_source_of_the_table_is_needed(self, options, given, missing):
         with pytest.raises(InvalidParameterError) as caught:
-            run_command(
+            TOOL.run_command(
                 "route level-pool",
                 {**options, "times_min": TIMES, "discharge_m3s": FLOOD},
             )
@@ -906,7 +906,7 @@ class TestRouteLevelPool:
     )
     def test_the_command_and_the_class_refuse_a_table_in_the_same_words(self, table):
         with pytest.raises(InvalidParameterError) as via_command:
-            run_command(
+            TOOL.run_command(
                 "route level-pool",
                 {**table, "times_min": TIMES, "discharge_m3s": FLOOD},
             )
@@ -977,7 +977,7 @@ class TestRouteLevelPool:
         assert not target.parent.exists()
 
     def test_an_example_option_set_gives_a_valid_envelope(self, tmp_path):
-        envelope = run_command(
+        envelope = TOOL.run_command(
             "route level-pool",
             {
                 "rating_file": str(POND_RATING),

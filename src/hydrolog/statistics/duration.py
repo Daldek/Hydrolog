@@ -68,12 +68,8 @@ from typing import Final, Literal, NamedTuple
 
 import numpy as np
 from numpy.typing import NDArray
-
-from hydrolog._formulas import checked_inputs, checked_outputs
-from hydrolog._serialization import JsonResultMixin
-from hydrolog._warnings import IntervalNotComputed
-from hydrolog.exceptions import InvalidParameterError
-from hydrolog.nogat_formulas import (
+from szkarpawa import JsonResultMixin, checked_inputs, checked_outputs
+from szkarpawa.nogat_formulas import (
     Constraint,
     FormulaSpec,
     Limit,
@@ -90,6 +86,9 @@ from hydrolog.nogat_formulas import (
     Variable,
     assert_within,
 )
+
+from hydrolog._warnings import IntervalNotComputed
+from hydrolog.exceptions import InvalidParameterError
 from hydrolog.statistics._hydrological_year import (
     FIRST_MONTH,
     days_in_hydrological_year,

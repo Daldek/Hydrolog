@@ -12,7 +12,6 @@ import json
 import pytest
 
 from hydrolog import testing
-from hydrolog.catalog import run_command
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.routing import (
     MAX_DESCRIPTION_CHARS,
@@ -28,6 +27,7 @@ from hydrolog.routing import (
     RoutingNetwork,
     Subcatchment,
 )
+from hydrolog.tool import TOOL
 
 from ._network_documents import FLOOD, TIMES, document, outlet, source
 
@@ -182,7 +182,7 @@ class TestNothingThatIsComputedChanges:
     def test_the_command_gives_the_same_result_and_the_same_tables(self, tmp_path):
         outputs = {}
         for name, doc in (("bare", every_kind()), ("placed", placed(every_kind()))):
-            envelope = run_command(
+            envelope = TOOL.run_command(
                 "route network", {"network": doc, "output_dir": str(tmp_path / name)}
             ).to_dict()
             tables = {

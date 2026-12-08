@@ -15,8 +15,8 @@ from typing import Final
 
 import numpy as np
 from numpy.typing import NDArray
+from szkarpawa.nogat_formulas import Output, Range, Source, Variable, convert
 
-from hydrolog.nogat_formulas import Output, Range, Source, Variable, convert
 from hydrolog.routing.reach import MAX_ORDINATES
 
 __all__ = [

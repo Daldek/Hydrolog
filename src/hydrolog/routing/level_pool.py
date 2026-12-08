@@ -71,9 +71,9 @@ from typing import Any, Final
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
+from szkarpawa.nogat_formulas import FormulaSpec, TierBSpec
 
 from hydrolog.exceptions import CalculationError, InvalidParameterError
-from hydrolog.nogat_formulas import FormulaSpec, TierBSpec
 from hydrolog.routing._checks import as_array, whole_number
 from hydrolog.routing.formulas._shared import SECONDS_PER_MINUTE, hec_hms, neh630_17
 from hydrolog.routing.formulas.level_pool import (

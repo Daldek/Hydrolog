@@ -24,9 +24,9 @@ import pytest
 pytest.importorskip("starlette")
 
 from starlette.testclient import TestClient
+from szkarpawa.schemas import validator
 
 import hydrolog
-from tests.contract._nogat import validator
 
 KEY = "klucz-administratora-0123"
 ERROR = validator("error-1")

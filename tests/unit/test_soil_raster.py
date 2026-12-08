@@ -6,6 +6,7 @@ tests are skipped when ``rasterio`` or ``pyproj`` is not installed.
 
 import json
 import math
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -27,6 +28,10 @@ from hydrolog.soil.raster import (  # noqa: E402
     hsg_from_rasters,
     hsg_statistics,
 )
+
+from ._race import race  # noqa: E402
+
+FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 
 _WGS84_A = 6378137.0
 _WGS84_E2 = (1 / 298.257223563) * (2 - 1 / 298.257223563)
@@ -766,3 +771,28 @@ class TestHsgStatisticsBbox:
             hsg_statistics(path, bbox=(1, 2, 3, 4), bbox_crs="not-a-crs")
 
         assert e.value.details["option"] == "bbox_crs"
+
+
+class TestConcurrentWriters:
+    """Four threads replace the same raster at once (``force``), as MCP calls do."""
+
+    def test_soil_hsg(self, tmp_path):
+        def options(target):
+            return {
+                "clay_path": str(FIXTURES / "hsg_clay.tif"),
+                "sand_path": str(FIXTURES / "hsg_sand.tif"),
+                "silt_path": str(FIXTURES / "hsg_silt.tif"),
+                "output": str(target.with_suffix(".tif")),
+                "force": True,
+            }
+
+        errors, outputs = race("soil hsg", options, tmp_path)
+
+        assert errors == []
+        with rasterio.open(FIXTURES / "hsg_result.tif") as reference:
+            expected = reference.read(1)
+        for output in outputs:
+            raster = output.with_suffix(".tif")
+            with rasterio.open(raster) as written:
+                np.testing.assert_array_equal(written.read(1), expected)
+            assert [path.name for path in raster.parent.iterdir()] == [raster.name]

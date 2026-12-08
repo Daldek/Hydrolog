@@ -3,7 +3,7 @@
 Every operation is compared with the library class it wraps (same inputs, same
 numbers); the error cases check the machine-readable ``details`` of the
 ``InvalidParameterError`` / ``InputDataError`` they raise; a few commands run end to
-end through :func:`hydrolog.catalog.run_command`.
+end through :meth:`hydrolog.tool.TOOL.run_command`.
 """
 
 import inspect
@@ -14,9 +14,9 @@ from typing import Any
 
 import numpy as np
 import pytest
+from szkarpawa import OperationOutput
 
 from hydrolog import operations as ops
-from hydrolog.catalog import OperationOutput, data_commands, get_command, run_command
 from hydrolog.catalog.groups.hydrograph import GENERATE_ONE_OF, GENERATE_OPTIONS
 from hydrolog.exceptions import InputDataError, InvalidParameterError, NotFoundError
 from hydrolog.morphometry import WatershedParameters
@@ -69,6 +69,7 @@ from hydrolog.runoff import (
 from hydrolog.runoff import cn_lookup as cn_tables
 from hydrolog.time import ConcentrationTime
 from hydrolog.time.concentration import KIRPICH
+from hydrolog.tool import TOOL
 
 RUNOFF_GROUPS = ("tc", "cn", "scs", "precip", "uh", "hydrograph")
 _NO_CONDITION = {"constraint": None, "condition": None, "source": None}
@@ -410,12 +411,14 @@ class TestTimeOfConcentration:
     def test_catalog_validates_before_the_formula(self):
         """A non-positive length never reaches the library."""
         with pytest.raises(InvalidParameterError) as caught:
-            run_command("tc kirpich", {"length_km": -1, "slope_m_per_m": 0.01})
+            TOOL.run_command("tc kirpich", {"length_km": -1, "slope_m_per_m": 0.01})
         assert caught.value.details["reason"] == "exclusive_minimum"
 
     def test_run_command_envelope(self):
         """End to end: inputs, result, notices and strict JSON."""
-        envelope = run_command("tc kirpich", {"length_km": 8.2, "slope_m_per_m": 0.023})
+        envelope = TOOL.run_command(
+            "tc kirpich", {"length_km": 8.2, "slope_m_per_m": 0.023}
+        )
         document = json.loads(envelope.to_json())
         assert document["command"] == "tc kirpich"
         assert document["inputs"] == {"length_km": 8.2, "slope_m_per_m": 0.023}
@@ -435,7 +438,9 @@ class TestTimeOfConcentration:
         """Range warnings reach the envelope as notices with a stable code: 8.2 km is
         longer and 0.023 flatter than the paths of Kirpich's data (Mota and Kobiyama
         2015: 350-4,000 ft, 0.025-0.1)."""
-        envelope = run_command("tc kirpich", {"length_km": 8.2, "slope_m_per_m": 0.023})
+        envelope = TOOL.run_command(
+            "tc kirpich", {"length_km": 8.2, "slope_m_per_m": 0.023}
+        )
         length, slope = envelope.notices
         assert (slope.level, slope.code) == ("warning", "outside_applicability")
         assert length.details == {
@@ -646,7 +651,7 @@ class TestWeightedCurveNumber:
 
     def test_run_command_documented_example(self):
         """The catalog example: three parts of a 45.3 km2 catchment."""
-        envelope = run_command(
+        envelope = TOOL.run_command(
             "cn weighted",
             {"parts": [{"cn": 55, "area": 27.2}, {"cn": 69, "area": 13.6}]},
         )
@@ -657,7 +662,7 @@ class TestWeightedCurveNumber:
     def test_run_command_rejects_two_complete_groups(self):
         """The catalog ``one_of`` refuses areas and fractions together."""
         with pytest.raises(InvalidParameterError) as caught:
-            run_command(
+            TOOL.run_command(
                 "cn weighted",
                 {"cn_values": [60], "areas": [1], "fractions": [1]},
             )
@@ -820,7 +825,7 @@ class TestScsEffective:
 
     def test_run_command_series(self):
         """End to end with the catalog defaults recorded in the inputs."""
-        envelope = run_command("scs effective", {"cn": 72, "values": HYETOGRAPH})
+        envelope = TOOL.run_command("scs effective", {"cn": 72, "values": HYETOGRAPH})
         assert envelope.inputs["amc"] == "II"
         assert envelope.inputs["ia_coefficient"] == 0.2
         document = json.loads(envelope.to_json())
@@ -972,7 +977,7 @@ class TestHyetograph:
 
     def test_euler_ii_reads_the_curve_of_precip_pmaxtp(self, tmp_path):
         """What ``precip pmaxtp --json`` prints is a curve, and its lines go along."""
-        pmaxtp = run_command(
+        pmaxtp = TOOL.run_command(
             "precip pmaxtp",
             {
                 "latitude": 52.23,
@@ -984,7 +989,7 @@ class TestHyetograph:
         path = tmp_path / "pmaxtp.json"
         path.write_text(pmaxtp.to_json(), encoding="utf-8")
         envelope = json.loads(
-            run_command(
+            TOOL.run_command(
                 "precip hyetograph",
                 {
                     "hyetograph_type": "euler_ii",
@@ -1163,8 +1168,8 @@ class TestHyetograph:
 
     def test_run_command_strict_json(self):
         """The catalog example runs and every array is plain JSON numbers."""
-        example = get_command("precip hyetograph").examples[0]
-        document = json.loads(run_command("precip hyetograph", example).to_json())
+        example = TOOL.get_command("precip hyetograph").examples[0]
+        document = json.loads(TOOL.run_command("precip hyetograph", example).to_json())
         result = document["result"]
         assert result["hyetograph_type"] == "beta"
         assert sum(result["depths_mm"]) == pytest.approx(50.0)
@@ -1447,8 +1452,8 @@ class TestArealPrecipitation:
 
     def test_run_command_idw_example(self):
         """End to end through the catalog; JSON keeps the station weights."""
-        example = get_command("precip areal").examples[2]
-        document = json.loads(run_command("precip areal", example).to_json())
+        example = TOOL.get_command("precip areal").examples[2]
+        document = json.loads(TOOL.run_command("precip areal", example).to_json())
         assert document["result"]["method"] == "idw"
         assert sum(document["result"]["station_weights"].values()) == pytest.approx(1.0)
 
@@ -1852,8 +1857,8 @@ class TestUnitHydrographs:
 
     def test_run_command_nash_lutz_envelope(self):
         """The Lutz example end to end: intermediate results survive the JSON."""
-        example = get_command("uh nash").examples[1]
-        document = json.loads(run_command("uh nash", example).to_json())
+        example = TOOL.get_command("uh nash").examples[1]
+        document = json.loads(TOOL.run_command("uh nash", example).to_json())
         result = document["result"]
         assert result["estimation"] == "lutz"
         assert result["lutz"]["P1"] == pytest.approx(3.989 * 0.035 + 0.028)
@@ -2760,8 +2765,8 @@ class TestHydrographGenerate:
 
     def test_run_command_envelope(self):
         """End to end: strict JSON with the series and the catalog defaults."""
-        example = get_command("hydrograph generate").examples[0]
-        envelope = run_command("hydrograph generate", example)
+        example = TOOL.get_command("hydrograph generate").examples[0]
+        envelope = TOOL.run_command("hydrograph generate", example)
         document = json.loads(envelope.to_json())
         result = document["result"]
         assert document["inputs"]["amc"] == "II"
@@ -2785,7 +2790,7 @@ class TestHydrographGenerate:
     def test_run_command_rejects_a_watershed_and_area_together(self):
         """The catalog ``one_of`` refuses two complete catchment sources."""
         with pytest.raises(InvalidParameterError) as caught:
-            run_command(
+            TOOL.run_command(
                 "hydrograph generate",
                 {
                     "watershed": WATERSHED,
@@ -2974,7 +2979,7 @@ class TestTypicalRangesOfTheModels:
 
 
 def _my_commands():
-    return [c for c in data_commands() if c.group in RUNOFF_GROUPS]
+    return [c for c in TOOL.commands() if c.group in RUNOFF_GROUPS]
 
 
 class TestDeclarations:
@@ -3009,7 +3014,7 @@ class TestDeclarations:
     def test_every_example_runs_and_serializes(self, command):
         """Examples are not just valid: they run and give strict JSON."""
         for example in command.examples:
-            envelope = run_command(command, example)
+            envelope = TOOL.run_command(command, example)
             document = json.loads(envelope.to_json())
             assert document["status"] == "ok"
             assert document["command"] == command.name
@@ -3035,21 +3040,23 @@ class TestDeclarations:
         assert HSG_GROUPS == ("A", "B", "C", "D")
         assert tuple(a.name for a in AMC) == AMC_CLASSES
         assert set(UH_MODELS) == set(HydrographGenerator.SUPPORTED_MODELS)
-        lookup = get_command("cn lookup")
+        lookup = TOOL.get_command("cn lookup")
         assert lookup.option("land_cover").choices == LAND_COVERS
         assert lookup.option("condition").choices == CONDITIONS
         assert lookup.option("hsg").choices == HSG_GROUPS
-        assert get_command("cn range").option("land_cover").choices == LAND_COVERS
-        assert get_command("scs effective").option("amc").choices == AMC_CLASSES
-        generate = get_command("hydrograph generate")
+        assert TOOL.get_command("cn range").option("land_cover").choices == LAND_COVERS
+        assert TOOL.get_command("scs effective").option("amc").choices == AMC_CLASSES
+        generate = TOOL.get_command("hydrograph generate")
         assert generate.option("amc").choices == AMC_CLASSES
         assert generate.option("uh_model").choices == UH_MODELS
         assert generate.option("tc_method").choices == TC_METHODS
         assert generate.option("nash_estimation").choices == NASH_ESTIMATIONS
         assert NASH_ESTIMATIONS == LIBRARY_NASH_ESTIMATIONS == ROUTING_NASH_ESTIMATIONS
         assert generate.option("hyetograph_type").choices == HYETOGRAPH_TYPES
-        assert get_command("tc watershed").option("method").choices == TC_METHODS
-        assert get_command("precip areal").option("method").choices == AREAL_METHODS
+        assert TOOL.get_command("tc watershed").option("method").choices == TC_METHODS
+        assert (
+            TOOL.get_command("precip areal").option("method").choices == AREAL_METHODS
+        )
 
     def test_every_tc_method_is_accepted_by_the_library(self):
         """The choice list is exactly what ``calculate_tc`` supports."""
@@ -3064,7 +3071,7 @@ class TestDeclarations:
         names = [option.name for option in GENERATE_OPTIONS]
         assert list(inspect.signature(ops.hydrograph_generate).parameters) == names
         assert list(inspect.signature(compute_hydrograph).parameters) == names
-        command = get_command("hydrograph generate")
+        command = TOOL.get_command("hydrograph generate")
         assert command.options == GENERATE_OPTIONS
         assert command.one_of == GENERATE_ONE_OF
         assert not command.writes

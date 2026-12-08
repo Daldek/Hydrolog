@@ -16,10 +16,9 @@ from pathlib import Path
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
+from szkarpawa import recording_formulas
+from szkarpawa.testing.formulas import ERRORS
 
-from hydrolog._formula_versions import recording
-from hydrolog._formulas import ERRORS
-from hydrolog.catalog import run_command
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.network import OrderingMethod, StreamNetwork, StreamSegment
 from hydrolog.network.stream_order import (
@@ -48,6 +47,7 @@ from hydrolog.nogat_formulas import (
     strategies,
     type_cases,
 )
+from hydrolog.tool import TOOL
 
 pytestmark = pytest.mark.formula
 
@@ -276,7 +276,7 @@ def test_the_statistics_record_the_formulas_they_use():
         ],
         area_km2=12.0,
     )
-    with recording() as used:
+    with recording_formulas() as used:
         network.classify(OrderingMethod.STRAHLER)
         network.get_statistics()
 
@@ -288,7 +288,7 @@ def test_the_statistics_record_the_formulas_they_use():
 
 
 def test_network_stats_by_shreve_records_the_magnitude():
-    envelope = run_command(
+    envelope = TOOL.run_command(
         "network stats",
         {
             "segments_file": "tests/fixtures/network_segments.csv",

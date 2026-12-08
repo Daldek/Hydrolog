@@ -10,15 +10,13 @@ roundings and its conventions. The function is given to the assertion through
 from pathlib import Path
 
 import pytest
+from szkarpawa.testing.formulas import ERRORS, as_standard
 
-from hydrolog._formulas import ERRORS
 from hydrolog.nogat_formulas import ReferenceCase, assert_case, load_cases
 from hydrolog.statistics.intervals import (
     QUANTILE_INTERVAL_DELTA,
     quantile_interval_delta,
 )
-
-from ._formula_checks import as_standard
 
 pytestmark = pytest.mark.formula
 

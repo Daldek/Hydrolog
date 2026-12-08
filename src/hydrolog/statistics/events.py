@@ -56,10 +56,10 @@ from typing import Final, Literal
 
 import numpy as np
 from numpy.typing import NDArray
+from szkarpawa import JsonResultMixin
+from szkarpawa.nogat_formulas import UNITS, Constant, FormulaSpec, Source, TierBSpec
 
-from hydrolog._serialization import JsonResultMixin
 from hydrolog.exceptions import InvalidParameterError
-from hydrolog.nogat_formulas import UNITS, Constant, FormulaSpec, Source, TierBSpec
 from hydrolog.statistics._hydrological_year import (
     days_in_hydrological_year,
     hydrological_year,

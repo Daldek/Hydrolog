@@ -36,8 +36,7 @@ from typing import Any, Final, Literal, NamedTuple
 
 import numpy as np
 from numpy.typing import NDArray
-
-from hydrolog.nogat_formulas import Constant, FormulaSpec, Source, TierBSpec
+from szkarpawa.nogat_formulas import Constant, FormulaSpec, Source, TierBSpec
 
 _MAX_LISTED_YEARS = 10
 

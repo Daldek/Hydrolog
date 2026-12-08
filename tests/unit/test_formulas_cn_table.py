@@ -10,8 +10,8 @@ import csv
 from pathlib import Path
 
 import pytest
+from szkarpawa.testing.formulas import ERRORS, as_standard
 
-from hydrolog._formulas import ERRORS
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.nogat_formulas import (
     Case,
@@ -25,8 +25,6 @@ from hydrolog.nogat_formulas import (
 )
 from hydrolog.runoff import get_cn
 from hydrolog.runoff.cn_lookup import TR55_CN, table_curve_number
-
-from ._formula_checks import as_standard
 
 pytestmark = pytest.mark.formula
 

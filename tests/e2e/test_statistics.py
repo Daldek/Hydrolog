@@ -63,7 +63,7 @@ import pytest
 from playwright.sync_api import Locator, Page, Request, Response, expect
 
 from hydrolog._attribution import Attribution, csv_with_attribution
-from hydrolog.catalog import format_command, parse_command, run_command
+from hydrolog.tool import TOOL
 from tests.e2e.conftest import Tab, open_part
 
 COMMAND = "stats flood-frequency"
@@ -335,7 +335,7 @@ def test_the_maxima_give_the_mockups_gev_quantile_and_the_kzgw_notice(
         "return_periods": DEFAULT_PERIODS,
     }
     envelope = response.json()
-    expected = run_command(COMMAND, {**call, "input_file": str(MAXIMA)}).to_dict()
+    expected = TOOL.run_command(COMMAND, {**call, "input_file": str(MAXIMA)}).to_dict()
     assert envelope["result"] == expected["result"]
     assert envelope["notices"] == expected["notices"]
 
@@ -389,8 +389,8 @@ def test_the_maxima_give_the_mockups_gev_quantile_and_the_kzgw_notice(
     shown = right.locator(".cli pre")
     expect(shown).to_have_text(re.compile(r"^hydrolog stats flood-frequency"))
     line = (shown.text_content() or "").replace(" \\\n  ", " ")
-    assert line == format_command(COMMAND, call)
-    assert parse_command(line).options["value_column"] == "Qmax"
+    assert line == TOOL.format_command(COMMAND, call)
+    assert TOOL.parse_command(line).options["value_column"] == "Qmax"
 
     # A change of the inputs sent runs again by itself
     response = rerun(
@@ -887,13 +887,13 @@ def test_the_guides_station_file_gives_what_hydrolog_reads_through_api_v1(
         options = sent(answer)
         series = {key: options[key] for key in ("distribution", "fit_method")}
         given = {**columns, **series, "return_periods": options["return_periods"]}
-        expected = run_command(command, given).to_dict()
+        expected = TOOL.run_command(command, given).to_dict()
         assert answer.json()["result"] == expected["result"]
-    expected = run_command("stats homogeneity", columns).to_dict()
+    expected = TOOL.run_command("stats homogeneity", columns).to_dict()
     assert tested.json()["result"] == expected["result"]
     # The notices: Hydrolog's for the file, the page's of the missing days it left out
     envelope = tables.json()
-    read = run_command(
+    read = TOOL.run_command(
         COMMAND, {**columns, "distribution": "all", "fit_method": "all"}
     ).to_dict()
     (removed,) = [
@@ -954,7 +954,7 @@ def test_a_file_brings_its_providers_lines_to_every_run(
     for answer in (tables, compute(page, "statistics-curves"), compute_tested(page)):
         assert sent(answer)["attribution"] == given
     # The envelope carries the lines Hydrolog gives for the file it reads
-    expected = run_command(
+    expected = TOOL.run_command(
         COMMAND,
         {
             "input_file": str(path),
@@ -1176,7 +1176,7 @@ def test_the_guides_series_passes_the_three_homogeneity_tests(tab: Tab) -> None:
     response = compute_tested(page)
     options = sent(response)
     assert set(options) == {"values"} and len(options["values"]) == 26
-    expected = run_command("stats homogeneity", options).to_dict()["result"]
+    expected = TOOL.run_command("stats homogeneity", options).to_dict()["result"]
     assert response.json()["result"] == expected
     panel = page.locator(HOMOGENEITY)
     table = panel.get_by_role("region", name="Jednorodność ciągu")
@@ -1228,7 +1228,7 @@ def test_a_step_in_the_series_fails_the_tests_at_its_year(
         + [float(100 + index) for index in range(10)],
         "years": list(range(2001, 2021)),
     }
-    expected = run_command(
+    expected = TOOL.run_command(
         "stats homogeneity",
         {"input_file": str(path), "value_column": "Qmax", "year_column": "year"},
     ).to_dict()

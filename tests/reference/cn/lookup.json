@@ -1,0 +1,575 @@
+{
+  "command": "cn lookup",
+  "computation_version": 1,
+  "cases": [
+    {
+      "name": "example-1",
+      "options": {
+        "hsg": "B",
+        "land_cover": "forest",
+        "condition": "good"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-lookup/1",
+          "cn": 55,
+          "hsg": "B",
+          "land_cover": "forest",
+          "condition": "good",
+          "condition_applied": "good"
+        },
+        "notices": []
+      },
+      "sha256": "256511c00431e39658a8cb0d7a91967bc7a942af8e407366f0fc98ab1ca85f5b"
+    },
+    {
+      "name": "example-2",
+      "options": {
+        "hsg": "C",
+        "land_cover": "paved"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-lookup/1",
+          "cn": 98,
+          "hsg": "C",
+          "land_cover": "paved",
+          "condition": null,
+          "condition_applied": null
+        },
+        "notices": []
+      },
+      "sha256": "355871335cc26f621d3355fa06d02e5801dc0fd8a7a6fd1ade228070f02d3c2a"
+    },
+    {
+      "name": "fallow-a",
+      "options": {
+        "hsg": "A",
+        "land_cover": "fallow"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-lookup/1",
+          "cn": 77,
+          "hsg": "A",
+          "land_cover": "fallow",
+          "condition": null,
+          "condition_applied": null
+        },
+        "notices": []
+      },
+      "sha256": "ffc692bbcd9610c7fd4488e76ae3ca87828d90b5ff3392684820b96740c4f316"
+    },
+    {
+      "name": "row-crops-b-poor",
+      "options": {
+        "hsg": "B",
+        "land_cover": "row_crops",
+        "condition": "poor"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-lookup/1",
+          "cn": 81,
+          "hsg": "B",
+          "land_cover": "row_crops",
+          "condition": "poor",
+          "condition_applied": "poor"
+        },
+        "notices": []
+      },
+      "sha256": "d9dc348e227a91deb80953a0100e051a10d685723d66ee824fcffb6314407d85"
+    },
+    {
+      "name": "small-grain-c-good",
+      "options": {
+        "hsg": "C",
+        "land_cover": "small_grain",
+        "condition": "good"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-lookup/1",
+          "cn": 83,
+          "hsg": "C",
+          "land_cover": "small_grain",
+          "condition": "good",
+          "condition_applied": "good"
+        },
+        "notices": []
+      },
+      "sha256": "bc4882030fd32d39bdfe9af8199003522bf520a487d81b544473c104d4345409"
+    },
+    {
+      "name": "pasture-d-good",
+      "options": {
+        "hsg": "D",
+        "land_cover": "pasture",
+        "condition": "good"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-lookup/1",
+          "cn": 80,
+          "hsg": "D",
+          "land_cover": "pasture",
+          "condition": "good",
+          "condition_applied": "good"
+        },
+        "notices": []
+      },
+      "sha256": "10b04f6b857f95f95d30abf67dd63c94098cf8aaae6d6e83ff635db6605d7885"
+    },
+    {
+      "name": "meadow-a",
+      "options": {
+        "hsg": "A",
+        "land_cover": "meadow"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-lookup/1",
+          "cn": 30,
+          "hsg": "A",
+          "land_cover": "meadow",
+          "condition": null,
+          "condition_applied": null
+        },
+        "notices": []
+      },
+      "sha256": "b6be417368b40bc5895e79a6e64f6ad2f9996e42ae190b06c4618ecf493b8296"
+    },
+    {
+      "name": "brush-b-poor",
+      "options": {
+        "hsg": "B",
+        "land_cover": "brush",
+        "condition": "poor"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-lookup/1",
+          "cn": 67,
+          "hsg": "B",
+          "land_cover": "brush",
+          "condition": "poor",
+          "condition_applied": "poor"
+        },
+        "notices": []
+      },
+      "sha256": "4783468db32ad760193577c2f8b4b95647808625e9e40b82dc6b37de60dfa688"
+    },
+    {
+      "name": "forest-c-fair",
+      "options": {
+        "hsg": "C",
+        "land_cover": "forest",
+        "condition": "fair"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-lookup/1",
+          "cn": 73,
+          "hsg": "C",
+          "land_cover": "forest",
+          "condition": "fair",
+          "condition_applied": "fair"
+        },
+        "notices": []
+      },
+      "sha256": "b5cbff455600f38015d708eaf34309d52dc0d276bb77f0a89579798c74a682b8"
+    },
+    {
+      "name": "herbaceous-d-good",
+      "options": {
+        "hsg": "D",
+        "land_cover": "herbaceous",
+        "condition": "good"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-lookup/1",
+          "cn": 80,
+          "hsg": "D",
+          "land_cover": "herbaceous",
+          "condition": "good",
+          "condition_applied": "good"
+        },
+        "notices": []
+      },
+      "sha256": "7eed27a89f6e90f2cee2a22ae9d29680456f8bd280ec2764b7c1888852fa36fa"
+    },
+    {
+      "name": "woods-grass-a-poor",
+      "options": {
+        "hsg": "A",
+        "land_cover": "woods_grass",
+        "condition": "poor"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-lookup/1",
+          "cn": 57,
+          "hsg": "A",
+          "land_cover": "woods_grass",
+          "condition": "poor",
+          "condition_applied": "poor"
+        },
+        "notices": []
+      },
+      "sha256": "8100c01841f01d3741dd7240bc2ace462be55a07ae6e1bd99f19baba6450c716"
+    },
+    {
+      "name": "farmstead-b",
+      "options": {
+        "hsg": "B",
+        "land_cover": "farmstead"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-lookup/1",
+          "cn": 74,
+          "hsg": "B",
+          "land_cover": "farmstead",
+          "condition": null,
+          "condition_applied": null
+        },
+        "notices": []
+      },
+      "sha256": "95a1d45a6c0a1c10abf36dccfb8a07fff78557c95f777378af2ad47997e88b10"
+    },
+    {
+      "name": "residential-low-c",
+      "options": {
+        "hsg": "C",
+        "land_cover": "residential_low"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-lookup/1",
+          "cn": 77,
+          "hsg": "C",
+          "land_cover": "residential_low",
+          "condition": null,
+          "condition_applied": null
+        },
+        "notices": []
+      },
+      "sha256": "8068670a5ea001296e83b437f522acc53222b2b7a5f4a1bee0205fe4f4b23f71"
+    },
+    {
+      "name": "residential-medium-d",
+      "options": {
+        "hsg": "D",
+        "land_cover": "residential_medium"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-lookup/1",
+          "cn": 86,
+          "hsg": "D",
+          "land_cover": "residential_medium",
+          "condition": null,
+          "condition_applied": null
+        },
+        "notices": []
+      },
+      "sha256": "21310e56908c40a865ebe59b828a324f864e8279827dd93e095c2e1ba2083ca6"
+    },
+    {
+      "name": "residential-quarter-acre-a",
+      "options": {
+        "hsg": "A",
+        "land_cover": "residential_quarter_acre"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-lookup/1",
+          "cn": 61,
+          "hsg": "A",
+          "land_cover": "residential_quarter_acre",
+          "condition": null,
+          "condition_applied": null
+        },
+        "notices": []
+      },
+      "sha256": "8877e5c0b096551c26994a97a0c6e82a2fd7b9285c76dae2497b1297288080f6"
+    },
+    {
+      "name": "residential-high-b",
+      "options": {
+        "hsg": "B",
+        "land_cover": "residential_high"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-lookup/1",
+          "cn": 85,
+          "hsg": "B",
+          "land_cover": "residential_high",
+          "condition": null,
+          "condition_applied": null
+        },
+        "notices": []
+      },
+      "sha256": "7f9e2f3e05e43493d8888b16c27f1cfa334f3166c1eed2adf582c42799020eec"
+    },
+    {
+      "name": "commercial-c",
+      "options": {
+        "hsg": "C",
+        "land_cover": "commercial"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-lookup/1",
+          "cn": 94,
+          "hsg": "C",
+          "land_cover": "commercial",
+          "condition": null,
+          "condition_applied": null
+        },
+        "notices": []
+      },
+      "sha256": "01cef57002a35c9116afa7076205eee1cd7c776983fbf35d6471fe0fc93e9409"
+    },
+    {
+      "name": "industrial-d",
+      "options": {
+        "hsg": "D",
+        "land_cover": "industrial"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-lookup/1",
+          "cn": 93,
+          "hsg": "D",
+          "land_cover": "industrial",
+          "condition": null,
+          "condition_applied": null
+        },
+        "notices": []
+      },
+      "sha256": "9b1f389a5fd59e2a6f1257d7401578476f9b4e3ba17212d1d78db94880a9031b"
+    },
+    {
+      "name": "open-space-a-fair",
+      "options": {
+        "hsg": "A",
+        "land_cover": "open_space",
+        "condition": "fair"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-lookup/1",
+          "cn": 49,
+          "hsg": "A",
+          "land_cover": "open_space",
+          "condition": "fair",
+          "condition_applied": "fair"
+        },
+        "notices": []
+      },
+      "sha256": "efbb75da67a99b7aefa51ab86bd693086da6f2d7145a8866d0881fa659eb6786"
+    },
+    {
+      "name": "paved-b",
+      "options": {
+        "hsg": "B",
+        "land_cover": "paved"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-lookup/1",
+          "cn": 98,
+          "hsg": "B",
+          "land_cover": "paved",
+          "condition": null,
+          "condition_applied": null
+        },
+        "notices": []
+      },
+      "sha256": "f170b7f1e5d56704f47bfeaeebf8e7e59b117c54e4ceabb914762ff64e560a82"
+    },
+    {
+      "name": "paved-road-open-ditches-c",
+      "options": {
+        "hsg": "C",
+        "land_cover": "paved_road_open_ditches"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-lookup/1",
+          "cn": 92,
+          "hsg": "C",
+          "land_cover": "paved_road_open_ditches",
+          "condition": null,
+          "condition_applied": null
+        },
+        "notices": []
+      },
+      "sha256": "4512e93b593213e110c6e79e343157e9757c2113905c73e440cffe60d5f451d5"
+    },
+    {
+      "name": "gravel-d",
+      "options": {
+        "hsg": "D",
+        "land_cover": "gravel"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-lookup/1",
+          "cn": 91,
+          "hsg": "D",
+          "land_cover": "gravel",
+          "condition": null,
+          "condition_applied": null
+        },
+        "notices": []
+      },
+      "sha256": "7b8c3dbff1f1b7abb38c218e5a1b20ef53c133da754ec4a633b7638f4c4e3ed4"
+    },
+    {
+      "name": "dirt-a",
+      "options": {
+        "hsg": "A",
+        "land_cover": "dirt"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-lookup/1",
+          "cn": 72,
+          "hsg": "A",
+          "land_cover": "dirt",
+          "condition": null,
+          "condition_applied": null
+        },
+        "notices": []
+      },
+      "sha256": "4853ca425d3f159619a53faa5e1ec57a984e2618d2b4c7fbf0ddec324462ea92"
+    },
+    {
+      "name": "water-b",
+      "options": {
+        "hsg": "B",
+        "land_cover": "water"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-lookup/1",
+          "cn": 98,
+          "hsg": "B",
+          "land_cover": "water",
+          "condition": null,
+          "condition_applied": null
+        },
+        "notices": []
+      },
+      "sha256": "abcc8d1b71f4c8beec29d90b77b202e2dd698ec4f6926395032f87b25c179f4c"
+    },
+    {
+      "name": "condition-defaulted",
+      "options": {
+        "hsg": "B",
+        "land_cover": "forest"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-lookup/1",
+          "cn": 60,
+          "hsg": "B",
+          "land_cover": "forest",
+          "condition": null,
+          "condition_applied": "fair"
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "condition_defaulted",
+            "details": {
+              "land_cover": "forest"
+            }
+          }
+        ]
+      },
+      "sha256": "cfdadbfb1ee862d92c43c0f991ae3b94c80586d66896316d55a32b0d8c17157c"
+    },
+    {
+      "name": "condition-ignored",
+      "options": {
+        "hsg": "C",
+        "land_cover": "paved",
+        "condition": "good"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-cn-lookup/1",
+          "cn": 98,
+          "hsg": "C",
+          "land_cover": "paved",
+          "condition": "good",
+          "condition_applied": null
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "condition_ignored",
+            "details": {
+              "land_cover": "paved",
+              "condition": "good"
+            }
+          }
+        ]
+      },
+      "sha256": "81b132cca7fc7c116aba0b731115d6296c13e0347fb0c904b3a40418bd010bad"
+    },
+    {
+      "name": "error-condition-not-in-table",
+      "options": {
+        "hsg": "A",
+        "land_cover": "row_crops",
+        "condition": "fair"
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "condition",
+            "reason": "choice",
+            "allowed": [
+              "poor",
+              "good"
+            ]
+          }
+        }
+      },
+      "sha256": "b04f1cb7640c0cceb7962c69bbf2753e273247d50b4c30ac1539107e37190544"
+    }
+  ]
+}

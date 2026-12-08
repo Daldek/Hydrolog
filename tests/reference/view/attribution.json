@@ -1,0 +1,68 @@
+{
+  "command": "view attribution",
+  "computation_version": 1,
+  "cases": [
+    {
+      "name": "example-1",
+      "options": {},
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-view-attribution/1",
+          "providers": {
+            "imgw": {
+              "attribution": [
+                "Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy",
+                "Dane Instytutu Meteorologii i Gospodarki Wodnej – Państwowego Instytutu Badawczego zostały przetworzone"
+              ],
+              "terms_notice": [
+                "Regulamin danych IMGW-PIB: https://danepubliczne.imgw.pl/regulations"
+              ]
+            },
+            "imgw_hydro": {
+              "attribution": [
+                "Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy",
+                "Dane Instytutu Meteorologii i Gospodarki Wodnej – Państwowego Instytutu Badawczego zostały przetworzone"
+              ],
+              "terms_notice": [
+                "Regulamin serwisu hydrologicznego IMGW-PIB: https://hydro.imgw.pl/#/regulamin"
+              ]
+            },
+            "pmaxtp": {
+              "attribution": [
+                "Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy, dane pochodzą ze strony https://klimat.imgw.pl/opady-maksymalne",
+                "Dane Instytutu Meteorologii i Gospodarki Wodnej – Państwowego Instytutu Badawczego pochodzące ze strony https://klimat.imgw.pl/opady-maksymalne zostały przetworzone",
+                "„Modele probabilistyczne opadów maksymalnych o określonym czasie trwania i prawdopodobieństwie przewyższenia – Projekt PMAXTP”, red. Bogdan Ozga-Zieliński, Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy, Warszawa 2022"
+              ],
+              "terms_notice": [
+                "Regulamin danych PMAXTP: https://klimat.imgw.pl/opady-maksymalne"
+              ]
+            },
+            "chmu": {
+              "attribution": [
+                "Źródło danych: Český hydrometeorologický ústav (ČHMÚ), https://opendata.chmi.cz, licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)",
+                "Dane ČHMÚ zostały przetworzone"
+              ],
+              "terms_notice": []
+            },
+            "soilgrids": {
+              "attribution": [
+                "Źródło: ISRIC – World Soil Information, SoilGrids, licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); dane przetworzone"
+              ],
+              "terms_notice": []
+            }
+          },
+          "retired_lines": {
+            "Dane pochodzą z serwisu hydrologicznego IMGW-PIB https://hydro.imgw.pl": null,
+            "Dane IMGW-PIB można wykorzystywać nieodpłatnie do celów prywatnych (niezarobkowych). Wykorzystanie w działalności gospodarczej, na stronach z reklamami lub do celów wymienionych w regulaminie (m.in. planowanie w gospodarowaniu wodami, art. 317 Prawa wodnego) wymaga umowy z IMGW-PIB.": null,
+            "Regulamin: https://danepubliczne.imgw.pl/regulations": "Regulamin danych IMGW-PIB: https://danepubliczne.imgw.pl/regulations",
+            "Regulamin: https://hydro.imgw.pl/#/regulamin": "Regulamin serwisu hydrologicznego IMGW-PIB: https://hydro.imgw.pl/#/regulamin",
+            "Regulamin: https://klimat.imgw.pl/opady-maksymalne": "Regulamin danych PMAXTP: https://klimat.imgw.pl/opady-maksymalne"
+          }
+        },
+        "notices": []
+      },
+      "sha256": "cf8d0cadbd26d277fbcfe2c86aed1ca5d3ae48f98dd3b082ed1ec7d0a61b02e6"
+    }
+  ]
+}

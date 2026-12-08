@@ -1,0 +1,402 @@
+{
+  "command": "precip hyetograph",
+  "computation_version": 1,
+  "cases": [
+    {
+      "name": "example-1",
+      "options": {
+        "hyetograph_type": "beta",
+        "total_mm": 50.0,
+        "duration_min": 60.0,
+        "timestep_min": 5.0,
+        "alpha": 2.0,
+        "beta": 5.0
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-precip-hyetograph/1",
+          "hyetograph_type": "beta",
+          "total_mm": 50.0,
+          "duration_min": 60.0,
+          "timestep_min": 5.0,
+          "n_steps": 12,
+          "parameters": {
+            "alpha": 2.0,
+            "beta": 5.0
+          },
+          "peak_intensity_mm_per_h": 121.70400109310702,
+          "times_min": [
+            5.0,
+            10.0,
+            15.0,
+            20.0,
+            25.0,
+            30.0,
+            35.0,
+            40.0,
+            45.0,
+            50.0,
+            55.0,
+            60.0
+          ],
+          "depths_mm": [
+            4.15469406400034,
+            9.006528501157408,
+            10.142000091092251,
+            9.138478303969466,
+            7.145332995756193,
+            4.944216044024341,
+            3.0093429837534327,
+            1.5677746431327133,
+            0.6596987793638542,
+            0.1987117144633066,
+            0.03209997106481399,
+            0.0011219082218794085
+          ],
+          "intensities_mm_per_h": [
+            49.85632876800408,
+            108.0783420138889,
+            121.70400109310702,
+            109.6617396476336,
+            85.74399594907432,
+            59.33059252829209,
+            36.11211580504119,
+            18.81329571759256,
+            7.916385352366251,
+            2.384540573559679,
+            0.3851996527777679,
+            0.013462898662552902
+          ]
+        },
+        "notices": []
+      },
+      "sha256": "ae9ff1d73c7f229523031a828050c2c757e40e2a8a27b20023a6ff05e3ecef68"
+    },
+    {
+      "name": "example-2",
+      "options": {
+        "hyetograph_type": "euler_ii",
+        "duration_min": 60.0,
+        "depth_duration_mm": {
+          "5": 8.48,
+          "10": 12.16,
+          "15": 14.49,
+          "30": 18.82,
+          "45": 21.58,
+          "60": 23.66
+        }
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-precip-hyetograph/1",
+          "hyetograph_type": "euler_ii",
+          "total_mm": 23.66,
+          "duration_min": 60.0,
+          "timestep_min": 5.0,
+          "n_steps": 12,
+          "parameters": {
+            "peak_start_min": 15.0
+          },
+          "peak_intensity_mm_per_h": 101.76,
+          "times_min": [
+            5.0,
+            10.0,
+            15.0,
+            20.0,
+            25.0,
+            30.0,
+            35.0,
+            40.0,
+            45.0,
+            50.0,
+            55.0,
+            60.0
+          ],
+          "depths_mm": [
+            1.7971123718773914,
+            2.33,
+            3.6799999999999997,
+            8.48,
+            1.3939486508622778,
+            1.1389389772603309,
+            1.0493033008643877,
+            0.9089478632656274,
+            0.8017488358699829,
+            0.7617779957595765,
+            0.6891120197495972,
+            0.6291099844908281
+          ],
+          "intensities_mm_per_h": [
+            21.565348462528696,
+            27.96,
+            44.16,
+            101.76,
+            16.727383810347334,
+            13.66726772712397,
+            12.591639610372653,
+            10.907374359187529,
+            9.620986030439795,
+            9.141335949114918,
+            8.269344236995167,
+            7.549319813889937
+          ]
+        },
+        "notices": []
+      },
+      "sha256": "0699dfc553c59859a6ee3445585dfeb37ee7767cd6b75433c0af7c3d1a9a36f2"
+    },
+    {
+      "name": "type-block",
+      "options": {
+        "hyetograph_type": "block",
+        "total_mm": 30.0,
+        "duration_min": 60.0
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-precip-hyetograph/1",
+          "hyetograph_type": "block",
+          "total_mm": 30.0,
+          "duration_min": 60.0,
+          "timestep_min": 5.0,
+          "n_steps": 12,
+          "parameters": {},
+          "peak_intensity_mm_per_h": 30.0,
+          "times_min": [
+            5.0,
+            10.0,
+            15.0,
+            20.0,
+            25.0,
+            30.0,
+            35.0,
+            40.0,
+            45.0,
+            50.0,
+            55.0,
+            60.0
+          ],
+          "depths_mm": [
+            2.5,
+            2.5,
+            2.5,
+            2.5,
+            2.5,
+            2.5,
+            2.5,
+            2.5,
+            2.5,
+            2.5,
+            2.5,
+            2.5
+          ],
+          "intensities_mm_per_h": [
+            30.0,
+            30.0,
+            30.0,
+            30.0,
+            30.0,
+            30.0,
+            30.0,
+            30.0,
+            30.0,
+            30.0,
+            30.0,
+            30.0
+          ]
+        },
+        "notices": []
+      },
+      "sha256": "f47c74ef966994187524819b07d3faef1fa9e2bb8a1afebc54a700fc9b001470"
+    },
+    {
+      "name": "type-triangular",
+      "options": {
+        "hyetograph_type": "triangular",
+        "total_mm": 40.0,
+        "duration_min": 90.0,
+        "timestep_min": 10.0,
+        "peak_position": 0.3
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-precip-hyetograph/1",
+          "hyetograph_type": "triangular",
+          "total_mm": 40.0,
+          "duration_min": 90.0,
+          "timestep_min": 10.0,
+          "n_steps": 9,
+          "parameters": {
+            "peak_position": 0.3
+          },
+          "peak_intensity_mm_per_h": 48.1128747795414,
+          "times_min": [
+            10.0,
+            20.0,
+            30.0,
+            40.0,
+            50.0,
+            60.0,
+            70.0,
+            80.0,
+            90.0
+          ],
+          "depths_mm": [
+            1.646090534979424,
+            4.938271604938271,
+            8.0188124632569,
+            7.760141093474431,
+            6.349206349206353,
+            4.938271604938267,
+            3.5273368606701982,
+            2.1164021164021163,
+            0.7054673721340388
+          ],
+          "intensities_mm_per_h": [
+            9.876543209876544,
+            29.629629629629626,
+            48.1128747795414,
+            46.560846560846585,
+            38.095238095238116,
+            29.6296296296296,
+            21.16402116402119,
+            12.698412698412698,
+            4.232804232804233
+          ]
+        },
+        "notices": []
+      },
+      "sha256": "b42a8c47dc4c27d60a584332d9b00c2aa733af05edff032f2af942713b4bf063"
+    },
+    {
+      "name": "euler-ii-file",
+      "options": {
+        "hyetograph_type": "euler_ii",
+        "duration_min": 60.0,
+        "depth_duration_file": "depth_duration.csv"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-precip-hyetograph/1",
+          "hyetograph_type": "euler_ii",
+          "total_mm": 23.66,
+          "duration_min": 60.0,
+          "timestep_min": 5.0,
+          "n_steps": 12,
+          "parameters": {
+            "peak_start_min": 15.0
+          },
+          "peak_intensity_mm_per_h": 101.76,
+          "times_min": [
+            5.0,
+            10.0,
+            15.0,
+            20.0,
+            25.0,
+            30.0,
+            35.0,
+            40.0,
+            45.0,
+            50.0,
+            55.0,
+            60.0
+          ],
+          "depths_mm": [
+            1.7971123718773914,
+            2.33,
+            3.6799999999999997,
+            8.48,
+            1.3939486508622778,
+            1.1389389772603309,
+            1.0493033008643877,
+            0.9089478632656274,
+            0.8017488358699829,
+            0.7617779957595765,
+            0.6891120197495972,
+            0.6291099844908281
+          ],
+          "intensities_mm_per_h": [
+            21.565348462528696,
+            27.96,
+            44.16,
+            101.76,
+            16.727383810347334,
+            13.66726772712397,
+            12.591639610372653,
+            10.907374359187529,
+            9.620986030439795,
+            9.141335949114918,
+            8.269344236995167,
+            7.549319813889937
+          ]
+        },
+        "notices": []
+      },
+      "sha256": "0699dfc553c59859a6ee3445585dfeb37ee7767cd6b75433c0af7c3d1a9a36f2"
+    },
+    {
+      "name": "error-not-multiple",
+      "options": {
+        "hyetograph_type": "block",
+        "total_mm": 30.0,
+        "duration_min": 62.0
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "duration_min",
+            "reason": "not_multiple",
+            "timestep_min": 5.0
+          }
+        }
+      },
+      "sha256": "47a72b5a2a1759af91d86d5e056825081f7a2e31aaf2fae47c968105bbb208ca"
+    },
+    {
+      "name": "error-shape-of-other-type",
+      "options": {
+        "hyetograph_type": "block",
+        "total_mm": 30.0,
+        "duration_min": 60.0,
+        "alpha": 2.0
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "alpha",
+            "reason": "not_applicable"
+          }
+        }
+      },
+      "sha256": "0677c47dfc1851afd6627290e054aa8cda3614e1ae54b464b535dfae264dbd10"
+    },
+    {
+      "name": "error-malformed-curve-file",
+      "options": {
+        "hyetograph_type": "euler_ii",
+        "duration_min": 60.0,
+        "depth_duration_file": "depth_duration_malformed.csv"
+      },
+      "canonical": {
+        "error": {
+          "code": "data_error",
+          "details": {
+            "path": "$CASE/depth_duration_malformed.csv",
+            "reason": "bad_number",
+            "column": "depth_mm",
+            "row": 1,
+            "value": "eight"
+          }
+        }
+      },
+      "sha256": "6f10ed0c8b1cfd314906a2770f58c4b197b888128569eb2556a9ace2c67cf7e4"
+    }
+  ]
+}

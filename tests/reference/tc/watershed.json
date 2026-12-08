@@ -1,0 +1,568 @@
+{
+  "command": "tc watershed",
+  "computation_version": 1,
+  "cases": [
+    {
+      "name": "example-1",
+      "options": {
+        "watershed": {
+          "name": "Potok Młynówka",
+          "area_km2": 45.3,
+          "perimeter_km": 32.1,
+          "length_km": 12.5,
+          "elevation_min_m": 150.0,
+          "elevation_max_m": 520.0,
+          "mean_slope_m_per_m": 0.025,
+          "cn": 72,
+          "flow_path_length_km": 12.5,
+          "flow_path_slope_m_per_m": 0.025
+        },
+        "method": "nrcs"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-tc-watershed/1",
+          "method": "nrcs",
+          "tc_min": 495.49531432734636,
+          "tc_h": 8.258255238789106,
+          "parameters": {
+            "length_km": 12.5,
+            "slope_m_per_m": 0.025,
+            "cn": 72.0
+          },
+          "watershed_name": "Potok Młynówka"
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "outside_applicability",
+            "details": {
+              "method": "nrcs",
+              "parameter": "area_km2",
+              "field": "area_km2",
+              "value": 45.3,
+              "minimum": 0.005,
+              "maximum": 24.0,
+              "constraint": null,
+              "condition": null,
+              "source": null
+            }
+          }
+        ]
+      },
+      "sha256": "b1c1295f62e866c02601963a9630d95b4d19a09cfa672597194b1e23a9e304cb"
+    },
+    {
+      "name": "method-kirpich",
+      "options": {
+        "watershed": {
+          "name": "Potok Młynówka",
+          "area_km2": 45.3,
+          "perimeter_km": 32.1,
+          "length_km": 12.5,
+          "elevation_min_m": 150.0,
+          "elevation_max_m": 520.0,
+          "elevation_mean_m": 310.0,
+          "mean_slope_m_per_m": 0.025,
+          "channel_length_km": 14.2,
+          "channel_slope_m_per_m": 0.021,
+          "cn": 72,
+          "runoff_coeff": 0.6,
+          "retardance": 0.4,
+          "overland_length_km": 0.25,
+          "overland_slope_m_per_m": 0.008,
+          "flow_path_length_km": 12.5,
+          "flow_path_slope_m_per_m": 0.025
+        },
+        "method": "kirpich"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-tc-watershed/1",
+          "method": "kirpich",
+          "tc_min": 115.03152784477032,
+          "tc_h": 1.9171921307461721,
+          "parameters": {
+            "length_km": 12.5,
+            "slope_m_per_m": 0.025
+          },
+          "watershed_name": "Potok Młynówka"
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "outside_applicability",
+            "details": {
+              "method": "kirpich",
+              "parameter": "area_km2",
+              "field": "area_km2",
+              "value": 45.3,
+              "minimum": 0.005,
+              "maximum": 0.45,
+              "constraint": null,
+              "condition": null,
+              "source": null
+            }
+          },
+          {
+            "level": "warning",
+            "code": "outside_applicability",
+            "details": {
+              "method": "kirpich",
+              "parameter": "length_km",
+              "field": "flow_path_length_km",
+              "value": 12.5,
+              "minimum": 0.10668,
+              "maximum": 1.2192,
+              "constraint": null,
+              "condition": null,
+              "source": null
+            }
+          }
+        ]
+      },
+      "sha256": "4005a170b088cec7a5369a98a47af7aecfff3358b9cd1f85ba574cc1d8d8e438"
+    },
+    {
+      "name": "method-nrcs",
+      "options": {
+        "watershed": {
+          "name": "Potok Młynówka",
+          "area_km2": 45.3,
+          "perimeter_km": 32.1,
+          "length_km": 12.5,
+          "elevation_min_m": 150.0,
+          "elevation_max_m": 520.0,
+          "elevation_mean_m": 310.0,
+          "mean_slope_m_per_m": 0.025,
+          "channel_length_km": 14.2,
+          "channel_slope_m_per_m": 0.021,
+          "cn": 72,
+          "runoff_coeff": 0.6,
+          "retardance": 0.4,
+          "overland_length_km": 0.25,
+          "overland_slope_m_per_m": 0.008,
+          "flow_path_length_km": 12.5,
+          "flow_path_slope_m_per_m": 0.025
+        },
+        "method": "nrcs"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-tc-watershed/1",
+          "method": "nrcs",
+          "tc_min": 495.49531432734636,
+          "tc_h": 8.258255238789106,
+          "parameters": {
+            "length_km": 12.5,
+            "slope_m_per_m": 0.025,
+            "cn": 72.0
+          },
+          "watershed_name": "Potok Młynówka"
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "outside_applicability",
+            "details": {
+              "method": "nrcs",
+              "parameter": "area_km2",
+              "field": "area_km2",
+              "value": 45.3,
+              "minimum": 0.005,
+              "maximum": 24.0,
+              "constraint": null,
+              "condition": null,
+              "source": null
+            }
+          }
+        ]
+      },
+      "sha256": "b1c1295f62e866c02601963a9630d95b4d19a09cfa672597194b1e23a9e304cb"
+    },
+    {
+      "name": "method-giandotti",
+      "options": {
+        "watershed": {
+          "name": "Potok Młynówka",
+          "area_km2": 45.3,
+          "perimeter_km": 32.1,
+          "length_km": 12.5,
+          "elevation_min_m": 150.0,
+          "elevation_max_m": 520.0,
+          "elevation_mean_m": 310.0,
+          "mean_slope_m_per_m": 0.025,
+          "channel_length_km": 14.2,
+          "channel_slope_m_per_m": 0.021,
+          "cn": 72,
+          "runoff_coeff": 0.6,
+          "retardance": 0.4,
+          "overland_length_km": 0.25,
+          "overland_slope_m_per_m": 0.008,
+          "flow_path_length_km": 12.5,
+          "flow_path_slope_m_per_m": 0.025
+        },
+        "method": "giandotti"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-tc-watershed/1",
+          "method": "giandotti",
+          "tc_min": 285.92193895642026,
+          "tc_h": 4.765365649273671,
+          "parameters": {
+            "area_km2": 45.3,
+            "length_km": 14.2,
+            "elevation_diff_m": 160.0
+          },
+          "watershed_name": "Potok Młynówka"
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "outside_applicability",
+            "details": {
+              "method": "giandotti",
+              "parameter": "area_km2",
+              "field": "area_km2",
+              "value": 45.3,
+              "minimum": 170.0,
+              "maximum": 70000.0,
+              "constraint": null,
+              "condition": null,
+              "source": null
+            }
+          }
+        ]
+      },
+      "sha256": "dfcd497f028781b3a962c06ecd95fe898198d2d4637df27e00ac1131332baf32"
+    },
+    {
+      "name": "method-faa",
+      "options": {
+        "watershed": {
+          "name": "Potok Młynówka",
+          "area_km2": 45.3,
+          "perimeter_km": 32.1,
+          "length_km": 12.5,
+          "elevation_min_m": 150.0,
+          "elevation_max_m": 520.0,
+          "elevation_mean_m": 310.0,
+          "mean_slope_m_per_m": 0.025,
+          "channel_length_km": 14.2,
+          "channel_slope_m_per_m": 0.021,
+          "cn": 72,
+          "runoff_coeff": 0.6,
+          "retardance": 0.4,
+          "overland_length_km": 0.25,
+          "overland_slope_m_per_m": 0.008,
+          "flow_path_length_km": 12.5,
+          "flow_path_slope_m_per_m": 0.025
+        },
+        "method": "faa"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-tc-watershed/1",
+          "method": "faa",
+          "tc_min": 27.765683580936557,
+          "tc_h": 0.46276139301560926,
+          "parameters": {
+            "length_km": 0.25,
+            "slope_m_per_m": 0.008,
+            "runoff_coeff": 0.6
+          },
+          "watershed_name": "Potok Młynówka"
+        },
+        "notices": []
+      },
+      "sha256": "9bfb8f7f388fb57ae3b481a6b34bcc20ff267a4625b92476ee5646362c9de6f4"
+    },
+    {
+      "name": "method-kerby",
+      "options": {
+        "watershed": {
+          "name": "Potok Młynówka",
+          "area_km2": 45.3,
+          "perimeter_km": 32.1,
+          "length_km": 12.5,
+          "elevation_min_m": 150.0,
+          "elevation_max_m": 520.0,
+          "elevation_mean_m": 310.0,
+          "mean_slope_m_per_m": 0.025,
+          "channel_length_km": 14.2,
+          "channel_slope_m_per_m": 0.021,
+          "cn": 72,
+          "runoff_coeff": 0.6,
+          "retardance": 0.4,
+          "overland_length_km": 0.25,
+          "overland_slope_m_per_m": 0.008,
+          "flow_path_length_km": 12.5,
+          "flow_path_slope_m_per_m": 0.025
+        },
+        "method": "kerby"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-tc-watershed/1",
+          "method": "kerby",
+          "tc_min": 38.315141461445236,
+          "tc_h": 0.6385856910240872,
+          "parameters": {
+            "length_km": 0.25,
+            "slope_m_per_m": 0.008,
+            "retardance": 0.4
+          },
+          "watershed_name": "Potok Młynówka"
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "outside_applicability",
+            "details": {
+              "method": "kerby",
+              "parameter": "area_km2",
+              "field": "area_km2",
+              "value": 45.3,
+              "minimum": 0.0,
+              "maximum": 0.04,
+              "constraint": null,
+              "condition": null,
+              "source": null
+            }
+          }
+        ]
+      },
+      "sha256": "e235a9bda9fd65876e722122fd59786946ca9b5019efd0ad41997d537e8517fb"
+    },
+    {
+      "name": "method-kerby-kirpich",
+      "options": {
+        "watershed": {
+          "name": "Potok Młynówka",
+          "area_km2": 45.3,
+          "perimeter_km": 32.1,
+          "length_km": 12.5,
+          "elevation_min_m": 150.0,
+          "elevation_max_m": 520.0,
+          "elevation_mean_m": 310.0,
+          "mean_slope_m_per_m": 0.025,
+          "channel_length_km": 14.2,
+          "channel_slope_m_per_m": 0.021,
+          "cn": 72,
+          "runoff_coeff": 0.6,
+          "retardance": 0.4,
+          "overland_length_km": 0.25,
+          "overland_slope_m_per_m": 0.008,
+          "flow_path_length_km": 12.5,
+          "flow_path_slope_m_per_m": 0.025
+        },
+        "method": "kerby_kirpich"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-tc-watershed/1",
+          "method": "kerby_kirpich",
+          "tc_min": 151.57107557306693,
+          "tc_h": 2.526184592884449,
+          "parameters": {
+            "retardance": 0.4,
+            "overland_length_km": 0.25,
+            "overland_slope_m_per_m": 0.008,
+            "flow_path_length_km": 12.5,
+            "flow_path_slope_m_per_m": 0.025
+          },
+          "watershed_name": "Potok Młynówka"
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "outside_applicability",
+            "details": {
+              "method": "kerby_kirpich",
+              "parameter": "flow_path_slope_m_per_m",
+              "field": "flow_path_slope_m_per_m",
+              "value": 0.025,
+              "minimum": 0.002,
+              "maximum": 0.02,
+              "constraint": null,
+              "condition": null,
+              "source": null
+            }
+          }
+        ]
+      },
+      "sha256": "40c294e8857942be0fae42d401c5cdd74d0be5f81683db95a7997a0fb8a13c3b"
+    },
+    {
+      "name": "default-method",
+      "options": {
+        "watershed": {
+          "area_km2": 45.3,
+          "flow_path_length_km": 12.5,
+          "flow_path_slope_m_per_m": 0.025
+        }
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-tc-watershed/1",
+          "method": "kirpich",
+          "tc_min": 115.03152784477032,
+          "tc_h": 1.9171921307461721,
+          "parameters": {
+            "length_km": 12.5,
+            "slope_m_per_m": 0.025
+          },
+          "watershed_name": null
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "outside_applicability",
+            "details": {
+              "method": "kirpich",
+              "parameter": "area_km2",
+              "field": "area_km2",
+              "value": 45.3,
+              "minimum": 0.005,
+              "maximum": 0.45,
+              "constraint": null,
+              "condition": null,
+              "source": null
+            }
+          },
+          {
+            "level": "warning",
+            "code": "outside_applicability",
+            "details": {
+              "method": "kirpich",
+              "parameter": "length_km",
+              "field": "flow_path_length_km",
+              "value": 12.5,
+              "minimum": 0.10668,
+              "maximum": 1.2192,
+              "constraint": null,
+              "condition": null,
+              "source": null
+            }
+          }
+        ]
+      },
+      "sha256": "6c77ad92ca8653f82572f447b9e6d84924aad1eb27a0334f754464e128f9b4d9"
+    },
+    {
+      "name": "watershed-file",
+      "options": {
+        "watershed_file": "tests/fixtures/watershed_example.json",
+        "method": "giandotti"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-tc-watershed/1",
+          "method": "giandotti",
+          "tc_min": 285.92193895642026,
+          "tc_h": 4.765365649273671,
+          "parameters": {
+            "area_km2": 45.3,
+            "length_km": 14.2,
+            "elevation_diff_m": 160.0
+          },
+          "watershed_name": "Zlewnia Przykładowa"
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "outside_applicability",
+            "details": {
+              "method": "giandotti",
+              "parameter": "area_km2",
+              "field": "area_km2",
+              "value": 45.3,
+              "minimum": 170.0,
+              "maximum": 70000.0,
+              "constraint": null,
+              "condition": null,
+              "source": null
+            }
+          }
+        ]
+      },
+      "sha256": "6a65a27e766d00daf31391c5fb1a3e9460c5a35ca47cb6062b2fe9b0af190aec"
+    },
+    {
+      "name": "error-missing-field",
+      "options": {
+        "watershed": {
+          "area_km2": 45.3,
+          "flow_path_length_km": 12.5,
+          "flow_path_slope_m_per_m": 0.025
+        },
+        "method": "faa"
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "runoff_coeff",
+            "reason": "missing_field",
+            "method": "faa",
+            "missing": [
+              "runoff_coeff",
+              "overland_length_km",
+              "overland_slope_m_per_m"
+            ]
+          }
+        }
+      },
+      "sha256": "28860ef4f7eead09a7386229291654b192e9f3a6d904f9540077646b4a894cec"
+    },
+    {
+      "name": "error-invalid-watershed",
+      "options": {
+        "watershed": {
+          "area_km2": -45.3
+        }
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "area_km2",
+            "reason": "exclusive_minimum",
+            "exclusive_minimum": 0,
+            "value": -45.3,
+            "field": "area_km2"
+          }
+        }
+      },
+      "sha256": "b42630907ff9bee3103d3ca1e3b9b9e8b36f217707930ffc1eb82214c4f85c73"
+    },
+    {
+      "name": "error-malformed-file",
+      "options": {
+        "watershed_file": "watershed_malformed.json"
+      },
+      "canonical": {
+        "error": {
+          "code": "data_error",
+          "details": {
+            "path": "$CASE/watershed_malformed.json",
+            "reason": "invalid_json",
+            "line": 2,
+            "column": 1
+          }
+        }
+      },
+      "sha256": "5ee081b92d5e50147d82aba3dd7f10a4182005935d17ad728d7b395176e8bb75"
+    }
+  ]
+}

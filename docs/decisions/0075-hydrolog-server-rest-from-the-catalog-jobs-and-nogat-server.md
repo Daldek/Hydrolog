@@ -10,6 +10,8 @@
   `hydrolog/server/`)
 - Amended by [ADR-0078](0078-the-start-pages-open-graph-tags-from-nogat-gui.md) (2026-12-02): the page's start
   (`/`, `index.html`) is a route of its own, its Open Graph address tags filled from `[nogat] gui`
+- Amended by [ADR-0080](0080-hydrolog-on-szkarpawa.md) (2026-12-07): the server is Szkarpawa's
+  (`szkarpawa.server`, made from `hydrolog.tool.TOOL`), with `nogat_logging.py` and Nogat's schemas
 
 ## Context
 

@@ -26,6 +26,8 @@ from hydrolog.reports.templates import SUBSECTION_HEADERS
 from hydrolog.runoff import HydrographGenerator
 from hydrolog.time import ConcentrationTime
 
+from ._race import race
+
 # =============================================================================
 # FormulaRenderer Tests
 # =============================================================================
@@ -1313,3 +1315,28 @@ class TestReportShowsTheInputsOfTheTimeOfConcentration:
         section = _section(content, 2)
         assert "brak danych" in section
         assert "^{0.77}" not in section
+
+
+class TestConcurrentWriters:
+    """Four threads replace the same report at once (``force``), as MCP calls do."""
+
+    def test_report_generate(self, tmp_path):
+        def options(target):
+            return {
+                "output": str(target.with_suffix(".md")),
+                "force": True,
+                "area_km2": 45.0,
+                "cn": 72,
+                "tc_min": 90.0,
+                "hyetograph_type": "beta",
+                "total_mm": 50.0,
+                "duration_min": 60.0,
+            }
+
+        errors, outputs = race("report generate", options, tmp_path)
+
+        assert errors == []
+        for output in outputs:
+            report = output.with_suffix(".md")
+            assert report.read_text(encoding="utf-8").startswith("# Raport")
+            assert [path.name for path in report.parent.iterdir()] == [report.name]

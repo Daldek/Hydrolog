@@ -47,7 +47,7 @@ from playwright.sync_api import Locator, Page, Request, Route, expect
 
 from hydrolog import _pmaxtp
 from hydrolog._attribution import provider_lines
-from hydrolog.catalog import format_command, run_command
+from hydrolog.tool import TOOL
 from tests.conftest import recorded_pmaxtp
 from tests.e2e.conftest import KAMIENNIK as EXAMPLE
 from tests.e2e.conftest import (
@@ -281,7 +281,7 @@ def choose(page: Page, group: str, label: str) -> None:
 
 def expected(options: dict[str, Any]) -> dict[str, Any]:
     """Return the result of ``hydrograph generate`` for ``options``, in this process."""
-    result: dict[str, Any] = run_command("hydrograph generate", options).to_dict()[
+    result: dict[str, Any] = TOOL.run_command("hydrograph generate", options).to_dict()[
         "result"
     ]
     return result
@@ -289,9 +289,9 @@ def expected(options: dict[str, Any]) -> dict[str, Any]:
 
 def served(command: str) -> list[dict[str, Any]]:
     """Return the typical ranges Hydrolog serves for ``command`` (its catalog entry)."""
-    entry = run_command("commands schema", {"command": command}).to_dict()["result"][
-        "commands"
-    ][0]
+    entry = TOOL.run_command("commands schema", {"command": command}).to_dict()[
+        "result"
+    ]["commands"][0]
     found: list[dict[str, Any]] = entry["typical_ranges"]
     return found
 
@@ -563,7 +563,9 @@ def test_the_tc_method_amc_and_model_reproduce_the_mockups_runs(tab: Tab) -> Non
     # The peak shown is the library's, and the one the two runs of before gave: `uh
     # nash` by Lutz, then `hydrograph generate` with its n and K
     result = shows_peak(page, sent)
-    parameters = run_command("uh nash", LUTZ_OPTIONS).to_dict()["result"]["parameters"]
+    parameters = TOOL.run_command("uh nash", LUTZ_OPTIONS).to_dict()["result"][
+        "parameters"
+    ]
     before = expected(
         {
             **{key: value for key, value in sent.items() if key != "nash_estimation"},
@@ -1271,7 +1273,7 @@ def test_the_cli_line_run_by_the_cli_gives_the_same_peak(tab: Tab) -> None:
                 field(page, "timestep_min").fill("5")
         envelope = answered.value.json()
         options = answered.value.request.post_data_json
-        line = format_command("hydrograph generate", options)
+        line = TOOL.format_command("hydrograph generate", options)
         # The line shown, unwrapped, is the options sent as the CLI writes them
         page.wait_for_function(
             r"""(line) => {
@@ -1467,7 +1469,7 @@ def test_the_hydrograph_exports_csv_json_and_png(tab: Tab, tmp_path: Path) -> No
     # A `route` command reads it as the hydrograph it routes, the lines carried on
     table = tmp_path / "hydrograph.csv"
     table.write_bytes(data)
-    routed = run_command(
+    routed = TOOL.run_command(
         "route lag", {"input_file": str(table), "lag_min": 30}
     ).to_dict()
     assert routed["result"]["inflow_peak_m3s"] == result["peak_discharge_m3s"]

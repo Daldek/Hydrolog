@@ -62,11 +62,8 @@ from typing import Final, NamedTuple, cast
 import numpy as np
 from numpy.typing import NDArray
 from scipy.optimize import curve_fit, minimize_scalar
-
-from hydrolog._formulas import checked_inputs, checked_outputs, constraint_range
-from hydrolog._serialization import JsonResultMixin
-from hydrolog.exceptions import InvalidParameterError
-from hydrolog.nogat_formulas import (
+from szkarpawa import JsonResultMixin, checked_inputs, checked_outputs, constraint_range
+from szkarpawa.nogat_formulas import (
     Constant,
     Constraint,
     FormulaSpec,
@@ -84,6 +81,8 @@ from hydrolog.nogat_formulas import (
     Variable,
     assert_within,
 )
+
+from hydrolog.exceptions import InvalidParameterError
 
 __all__ = [
     "GAUGINGS",

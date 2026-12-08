@@ -1,0 +1,447 @@
+{
+  "command": "precip areal",
+  "computation_version": 1,
+  "cases": [
+    {
+      "name": "example-1",
+      "options": {
+        "method": "arithmetic",
+        "stations": [
+          {
+            "name": "Balice",
+            "x": 555500,
+            "y": 244300,
+            "precipitation_mm": 31.2
+          },
+          {
+            "name": "Krzeszowice",
+            "x": 545900,
+            "y": 249700,
+            "precipitation_mm": 36.8
+          },
+          {
+            "name": "Skawina",
+            "x": 562900,
+            "y": 229400,
+            "precipitation_mm": 28.4
+          }
+        ]
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-precip-areal/1",
+          "method": "arithmetic",
+          "areal_precipitation_mm": 32.13333333333333,
+          "n_stations": 3,
+          "station_weights": null,
+          "station_contributions_mm": null,
+          "power": null,
+          "n_grid_points": null,
+          "isohyet_values_mm": null,
+          "area_fractions": null
+        },
+        "notices": []
+      },
+      "sha256": "d7c83daf5d5ce4568078c495a77e6b019b79db276039028ce91cc334a1879254"
+    },
+    {
+      "name": "example-2",
+      "options": {
+        "method": "thiessen",
+        "stations": [
+          {
+            "name": "Balice",
+            "x": 555500,
+            "y": 244300,
+            "precipitation_mm": 31.2
+          },
+          {
+            "name": "Krzeszowice",
+            "x": 545900,
+            "y": 249700,
+            "precipitation_mm": 36.8
+          },
+          {
+            "name": "Skawina",
+            "x": 562900,
+            "y": 229400,
+            "precipitation_mm": 28.4
+          }
+        ],
+        "polygon_areas_km2": {
+          "Balice": 18.5,
+          "Krzeszowice": 14.2,
+          "Skawina": 12.6
+        }
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-precip-areal/1",
+          "method": "thiessen",
+          "areal_precipitation_mm": 32.1766004415011,
+          "n_stations": 3,
+          "station_weights": {
+            "Balice": 0.40838852097130246,
+            "Krzeszowice": 0.31346578366445915,
+            "Skawina": 0.27814569536423844
+          },
+          "station_contributions_mm": {
+            "Balice": 12.741721854304636,
+            "Krzeszowice": 11.535540838852096,
+            "Skawina": 7.899337748344371
+          },
+          "power": null,
+          "n_grid_points": null,
+          "isohyet_values_mm": null,
+          "area_fractions": null
+        },
+        "notices": []
+      },
+      "sha256": "c42e697130e6408087a82fd6a447ab067450ab89a9b409d46c5358139169bc2d"
+    },
+    {
+      "name": "example-3",
+      "options": {
+        "method": "idw",
+        "stations": [
+          {
+            "name": "Balice",
+            "x": 555500,
+            "y": 244300,
+            "precipitation_mm": 31.2
+          },
+          {
+            "name": "Krzeszowice",
+            "x": 545900,
+            "y": 249700,
+            "precipitation_mm": 36.8
+          },
+          {
+            "name": "Skawina",
+            "x": 562900,
+            "y": 229400,
+            "precipitation_mm": 28.4
+          }
+        ],
+        "target_x": 553000,
+        "target_y": 240000,
+        "power": 2.0
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-precip-areal/1",
+          "method": "idw",
+          "areal_precipitation_mm": 31.688430299852758,
+          "n_stations": 3,
+          "station_weights": {
+            "Balice": 0.7759075176493163,
+            "Krzeszowice": 0.13284395838508006,
+            "Skawina": 0.09124852396560369
+          },
+          "station_contributions_mm": null,
+          "power": 2.0,
+          "n_grid_points": null,
+          "isohyet_values_mm": null,
+          "area_fractions": null
+        },
+        "notices": []
+      },
+      "sha256": "2cc91315cd1c2afb8eab9ef2d649cf78c5819632d2b70d298c7e3832f41d2a3d"
+    },
+    {
+      "name": "example-4",
+      "options": {
+        "method": "isohyet",
+        "isohyet_values_mm": [
+          20.0,
+          30.0,
+          40.0,
+          50.0
+        ],
+        "area_fractions": [
+          0.3,
+          0.5,
+          0.2
+        ]
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-precip-areal/1",
+          "method": "isohyet",
+          "areal_precipitation_mm": 34.0,
+          "n_stations": null,
+          "station_weights": null,
+          "station_contributions_mm": null,
+          "power": null,
+          "n_grid_points": null,
+          "isohyet_values_mm": [
+            20.0,
+            30.0,
+            40.0,
+            50.0
+          ],
+          "area_fractions": [
+            0.3,
+            0.5,
+            0.2
+          ]
+        },
+        "notices": []
+      },
+      "sha256": "ee7df54407801255ea32a58ad417c16302eb1a6628f61e9745467a329bd7301a"
+    },
+    {
+      "name": "stations-file",
+      "options": {
+        "method": "arithmetic",
+        "stations_file": "stations.csv"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-precip-areal/1",
+          "method": "arithmetic",
+          "areal_precipitation_mm": 32.13333333333333,
+          "n_stations": 3,
+          "station_weights": null,
+          "station_contributions_mm": null,
+          "power": null,
+          "n_grid_points": null,
+          "isohyet_values_mm": null,
+          "area_fractions": null
+        },
+        "notices": []
+      },
+      "sha256": "d7c83daf5d5ce4568078c495a77e6b019b79db276039028ce91cc334a1879254"
+    },
+    {
+      "name": "thiessen-station-without-polygon",
+      "options": {
+        "method": "thiessen",
+        "stations": [
+          {
+            "name": "Balice",
+            "x": 555500,
+            "y": 244300,
+            "precipitation_mm": 31.2
+          },
+          {
+            "name": "Krzeszowice",
+            "x": 545900,
+            "y": 249700,
+            "precipitation_mm": 36.8
+          },
+          {
+            "name": "Skawina",
+            "x": 562900,
+            "y": 229400,
+            "precipitation_mm": 28.4
+          }
+        ],
+        "polygon_areas_km2": {
+          "Balice": 18.5,
+          "Krzeszowice": 14.2
+        }
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-precip-areal/1",
+          "method": "thiessen",
+          "areal_precipitation_mm": 33.63180428134556,
+          "n_stations": 3,
+          "station_weights": {
+            "Balice": 0.565749235474006,
+            "Krzeszowice": 0.4342507645259938
+          },
+          "station_contributions_mm": {
+            "Balice": 17.651376146788987,
+            "Krzeszowice": 15.980428134556572
+          },
+          "power": null,
+          "n_grid_points": null,
+          "isohyet_values_mm": null,
+          "area_fractions": null
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "stations_without_polygon",
+            "details": {
+              "stations": [
+                "Skawina"
+              ]
+            }
+          }
+        ]
+      },
+      "sha256": "e75f2eddf752f7bb35716e65283f95bc3faf6a39d5439780932bef253319e0f0"
+    },
+    {
+      "name": "idw-grid",
+      "options": {
+        "method": "idw",
+        "stations": [
+          {
+            "name": "Balice",
+            "x": 555500,
+            "y": 244300,
+            "precipitation_mm": 31.2
+          },
+          {
+            "name": "Krzeszowice",
+            "x": 545900,
+            "y": 249700,
+            "precipitation_mm": 36.8
+          },
+          {
+            "name": "Skawina",
+            "x": 562900,
+            "y": 229400,
+            "precipitation_mm": 28.4
+          }
+        ],
+        "grid_x": [
+          550000,
+          555000,
+          560000
+        ],
+        "grid_y": [
+          235000,
+          240000,
+          245000
+        ]
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-precip-areal/1",
+          "method": "idw",
+          "areal_precipitation_mm": 31.548085482445874,
+          "n_stations": 3,
+          "station_weights": null,
+          "station_contributions_mm": null,
+          "power": 2.0,
+          "n_grid_points": 3,
+          "isohyet_values_mm": null,
+          "area_fractions": null
+        },
+        "notices": []
+      },
+      "sha256": "7e67fad4e9c6c4a42a87afb2745b40ae4102b1f927afd43ba68cab63424ddb07"
+    },
+    {
+      "name": "idw-max-distance",
+      "options": {
+        "method": "idw",
+        "stations": [
+          {
+            "name": "Balice",
+            "x": 555500,
+            "y": 244300,
+            "precipitation_mm": 31.2
+          },
+          {
+            "name": "Krzeszowice",
+            "x": 545900,
+            "y": 249700,
+            "precipitation_mm": 36.8
+          },
+          {
+            "name": "Skawina",
+            "x": 562900,
+            "y": 229400,
+            "precipitation_mm": 28.4
+          }
+        ],
+        "target_x": 553000,
+        "target_y": 240000,
+        "max_distance": 10000
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-precip-areal/1",
+          "method": "idw",
+          "areal_precipitation_mm": 31.2,
+          "n_stations": 3,
+          "station_weights": {
+            "Balice": 1.0
+          },
+          "station_contributions_mm": null,
+          "power": 2.0,
+          "n_grid_points": null,
+          "isohyet_values_mm": null,
+          "area_fractions": null
+        },
+        "notices": []
+      },
+      "sha256": "66a6bfaa0e9ff5379bb2829f0c237fdc81481cc253055bdea7b39f510b282ba4"
+    },
+    {
+      "name": "error-thiessen-without-areas",
+      "options": {
+        "method": "thiessen",
+        "stations": [
+          {
+            "name": "Balice",
+            "x": 555500,
+            "y": 244300,
+            "precipitation_mm": 31.2
+          },
+          {
+            "name": "Krzeszowice",
+            "x": 545900,
+            "y": 249700,
+            "precipitation_mm": 36.8
+          },
+          {
+            "name": "Skawina",
+            "x": 562900,
+            "y": 229400,
+            "precipitation_mm": 28.4
+          }
+        ]
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "polygon_areas_km2",
+            "reason": "required"
+          }
+        }
+      },
+      "sha256": "b2ff84ddc4b7de73ab6639fdba2afd8d5c5918fa73386019aec8973316ba6432"
+    },
+    {
+      "name": "error-malformed-stations-file",
+      "options": {
+        "method": "arithmetic",
+        "stations_file": "stations_malformed.csv"
+      },
+      "canonical": {
+        "error": {
+          "code": "data_error",
+          "details": {
+            "path": "$CASE/stations_malformed.csv",
+            "reason": "missing_column",
+            "missing": [
+              "y"
+            ],
+            "available": [
+              "name",
+              "x",
+              "precipitation_mm"
+            ]
+          }
+        }
+      },
+      "sha256": "9a46e10077884539ef5d8d8e59c46a3a13e54f8e142cec546bf213adc861002c"
+    }
+  ]
+}

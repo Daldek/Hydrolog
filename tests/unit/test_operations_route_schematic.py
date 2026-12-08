@@ -12,12 +12,12 @@ from pathlib import Path
 
 import pytest
 
-from hydrolog.catalog import get_command, run_command
 from hydrolog.catalog.groups.route import _DRAFT, _TWO_SOURCES
 from hydrolog.exceptions import InputDataError, InvalidParameterError
 from hydrolog.operations import RouteSchematicResult, route_schematic
 from hydrolog.operations._network_input import load_network
 from hydrolog.routing import structure_schematic
+from hydrolog.tool import TOOL
 
 FIXTURES = Path(__file__).parents[1] / "fixtures"
 FIXTURE_NETWORK = FIXTURES / "network_flood.json"
@@ -26,7 +26,7 @@ SCHEMA = "hydrolog-network-schematic/1"
 
 
 def _result(options: dict[str, object]) -> dict[str, object]:
-    result: dict[str, object] = run_command("route schematic", options).to_dict()[
+    result: dict[str, object] = TOOL.run_command("route schematic", options).to_dict()[
         "result"
     ]
     return result
@@ -93,7 +93,7 @@ class TestTheMainStem:
         self, main_stem, reason, node
     ):
         with pytest.raises(InvalidParameterError) as caught:
-            run_command(
+            TOOL.run_command(
                 "route schematic", {"network": _TWO_SOURCES, "main_stem": main_stem}
             )
 
@@ -109,7 +109,7 @@ class TestNoEffects:
         shutil.copy(FIXTURES / "pond_rating.csv", tmp_path / "pond_rating.csv")
         before = {path: path.stat().st_mtime_ns for path in tmp_path.rglob("*")}
 
-        envelope = run_command(
+        envelope = TOOL.run_command(
             "route schematic", {"network_file": network, "inflows_file": inflows}
         ).to_dict()
 
@@ -117,7 +117,7 @@ class TestNoEffects:
         assert "files" not in envelope["result"]
 
     def test_the_command_is_read_only_and_has_no_check(self):
-        command = get_command("route schematic")
+        command = TOOL.get_command("route schematic")
 
         assert command.effects.read_only is True
         assert command.effects.destructive is False
@@ -186,7 +186,7 @@ class TestTheStructureOnly:
 
     def test_a_main_stem_that_is_not_a_path_is_refused_as_the_option(self):
         with pytest.raises(InvalidParameterError) as caught:
-            run_command(
+            TOOL.run_command(
                 "route schematic",
                 {"network": _DRAFT, "structure_only": True, "main_stem": ["A", "B"]},
             )

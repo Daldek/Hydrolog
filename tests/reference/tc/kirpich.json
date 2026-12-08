@@ -1,0 +1,102 @@
+{
+  "command": "tc kirpich",
+  "computation_version": 1,
+  "cases": [
+    {
+      "name": "example-1",
+      "options": {
+        "length_km": 8.2,
+        "slope_m_per_m": 0.023
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-tc-kirpich/1",
+          "method": "kirpich",
+          "tc_min": 85.85676702638006,
+          "tc_h": 1.4309461171063342,
+          "parameters": {
+            "length_km": 8.2,
+            "slope_m_per_m": 0.023
+          },
+          "watershed_name": null
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "outside_applicability",
+            "details": {
+              "method": "kirpich",
+              "parameter": "length_km",
+              "field": "length_km",
+              "value": 8.2,
+              "minimum": 0.10668,
+              "maximum": 1.2192,
+              "constraint": null,
+              "condition": null,
+              "source": null
+            }
+          },
+          {
+            "level": "warning",
+            "code": "outside_applicability",
+            "details": {
+              "method": "kirpich",
+              "parameter": "slope_m_per_m",
+              "field": "slope_m_per_m",
+              "value": 0.023,
+              "minimum": 0.025,
+              "maximum": 0.1,
+              "constraint": null,
+              "condition": null,
+              "source": null
+            }
+          }
+        ]
+      },
+      "sha256": "735d48363430cf69be678ef5896be05607995d21e256504df3cb0537ad05bf23"
+    },
+    {
+      "name": "within-applicability",
+      "options": {
+        "length_km": 0.6,
+        "slope_m_per_m": 0.05
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-tc-kirpich/1",
+          "method": "kirpich",
+          "tc_min": 8.501118941668508,
+          "tc_h": 0.14168531569447515,
+          "parameters": {
+            "length_km": 0.6,
+            "slope_m_per_m": 0.05
+          },
+          "watershed_name": null
+        },
+        "notices": []
+      },
+      "sha256": "9f012614d388f17d309054068ea3af1148af45dc8b4321c211192fd06ebea76b"
+    },
+    {
+      "name": "error-zero-slope",
+      "options": {
+        "length_km": 8.2,
+        "slope_m_per_m": 0.0
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "slope_m_per_m",
+            "reason": "exclusive_minimum",
+            "exclusive_minimum": 0,
+            "value": 0.0
+          }
+        }
+      },
+      "sha256": "a87b5424898b46b50d053ebe51b7162eca8bab3446acc527c035c9a70b47cc7e"
+    }
+  ]
+}

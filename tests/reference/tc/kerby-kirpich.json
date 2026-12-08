@@ -1,0 +1,132 @@
+{
+  "command": "tc kerby-kirpich",
+  "computation_version": 1,
+  "cases": [
+    {
+      "name": "example-1",
+      "options": {
+        "overland_length_km": 0.25,
+        "overland_slope_m_per_m": 0.008,
+        "retardance": 0.4,
+        "flow_path_length_km": 5.25,
+        "flow_path_slope_m_per_m": 0.005
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-tc-kerby-kirpich/1",
+          "method": "kerby_kirpich",
+          "tc_min": 143.87687973970986,
+          "tc_h": 2.397947995661831,
+          "parameters": {
+            "overland_length_km": 0.25,
+            "overland_slope_m_per_m": 0.008,
+            "retardance": 0.4,
+            "flow_path_length_km": 5.25,
+            "flow_path_slope_m_per_m": 0.005
+          },
+          "watershed_name": null
+        },
+        "notices": []
+      },
+      "sha256": "c7cc2aacebb5182d9aaf344664e98beb17a7fcf2e0ea80823af5b50d1405f9c4"
+    },
+    {
+      "name": "outside-applicability",
+      "options": {
+        "overland_length_km": 1.0,
+        "overland_slope_m_per_m": 0.2,
+        "retardance": 0.9,
+        "flow_path_length_km": 60.0,
+        "flow_path_slope_m_per_m": 0.0001
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-tc-kerby-kirpich/1",
+          "method": "kerby_kirpich",
+          "tc_min": 1647.6603134271784,
+          "tc_h": 27.461005223786305,
+          "parameters": {
+            "overland_length_km": 1.0,
+            "overland_slope_m_per_m": 0.2,
+            "retardance": 0.9,
+            "flow_path_length_km": 60.0,
+            "flow_path_slope_m_per_m": 0.0001
+          },
+          "watershed_name": null
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "outside_applicability",
+            "details": {
+              "method": "kerby_kirpich",
+              "parameter": "overland_length_km",
+              "field": "overland_length_km",
+              "value": 1.0,
+              "minimum": 0.0,
+              "maximum": 0.366,
+              "constraint": null,
+              "condition": null,
+              "source": null
+            }
+          },
+          {
+            "level": "warning",
+            "code": "outside_applicability",
+            "details": {
+              "method": "kerby_kirpich",
+              "parameter": "retardance",
+              "field": "retardance",
+              "value": 0.9,
+              "minimum": 0.02,
+              "maximum": 0.8,
+              "constraint": null,
+              "condition": null,
+              "source": null
+            }
+          },
+          {
+            "level": "warning",
+            "code": "outside_applicability",
+            "details": {
+              "method": "kerby_kirpich",
+              "parameter": "flow_path_slope_m_per_m",
+              "field": "flow_path_slope_m_per_m",
+              "value": 0.0001,
+              "minimum": 0.002,
+              "maximum": 0.02,
+              "constraint": null,
+              "condition": null,
+              "source": null
+            }
+          }
+        ]
+      },
+      "sha256": "909394b16706b4241764ff94d2bfb3ba557a172af9843d94f6e9736835e8f493"
+    },
+    {
+      "name": "error-zero-slope",
+      "options": {
+        "overland_length_km": 0.25,
+        "overland_slope_m_per_m": 0.008,
+        "retardance": 0.4,
+        "flow_path_length_km": 5.25,
+        "flow_path_slope_m_per_m": 0.0
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "flow_path_slope_m_per_m",
+            "reason": "exclusive_minimum",
+            "exclusive_minimum": 0,
+            "value": 0.0
+          }
+        }
+      },
+      "sha256": "b10ec0700d20ca64048515e55a195af9c47a058d4e7e6d1baadcf6530a74030c"
+    }
+  ]
+}

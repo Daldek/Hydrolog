@@ -9,8 +9,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from szkarpawa import JsonResultMixin
+
 from hydrolog._attribution import provider_lines, retired_lines
-from hydrolog._serialization import JsonResultMixin
 
 __all__ = ["ViewAttribution", "view_attribution"]
 

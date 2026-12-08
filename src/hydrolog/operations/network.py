@@ -24,7 +24,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal, NoReturn
 
-from hydrolog._serialization import JsonResultMixin
+from szkarpawa import JsonResultMixin
+
 from hydrolog.catalog.inputs import read_table
 from hydrolog.exceptions import InputDataError, InvalidParameterError
 from hydrolog.network import (

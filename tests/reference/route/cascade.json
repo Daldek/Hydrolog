@@ -1,0 +1,256 @@
+{
+  "command": "route cascade",
+  "computation_version": 1,
+  "cases": [
+    {
+      "name": "example-1",
+      "options": {
+        "n": 3.0,
+        "k_min": 20.0,
+        "input_file": "tests/fixtures/flood_inflow.csv",
+        "output": "outflow.csv"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-route-cascade/1",
+          "model": "cascade",
+          "parameters": {
+            "n": 3.0,
+            "k_min": 20.0,
+            "lag_min": 60.0,
+            "timestep_over_k": 0.5
+          },
+          "timestep_min": 10.0,
+          "extension_min": 90.0,
+          "inflow_peak_m3s": 40.0,
+          "inflow_time_to_peak_min": 60.0,
+          "outflow_peak_m3s": 29.151519460249972,
+          "outflow_time_to_peak_min": 120.0,
+          "peak_attenuation_pct": 27.121201349375067,
+          "peak_delay_min": 60.0,
+          "inflow_volume_m3": 239517.0,
+          "outflow_volume_m3": 250321.06230565233,
+          "storage_start_m3": 7200.0,
+          "storage_end_m3": 7357.300475073049,
+          "balance_error_m3": 0.6372192745020584,
+          "times_min": null,
+          "outflow_m3s": null,
+          "files": [
+            {
+              "path": "$CASE/outflow.csv",
+              "size_bytes": 978,
+              "sha256": "6189510ef86314748e8190097ef137a289e8a897c1f595d953ed7bcb44cea0ed",
+              "status": "written"
+            }
+          ]
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "tail_extended"
+          }
+        ]
+      },
+      "sha256": "da7e13df4506dfda5ef213c4c32e4cd14ad46a419c9f8e98143c475bd485dad7"
+    },
+    {
+      "name": "example-2",
+      "options": {
+        "n": 2.5,
+        "length_km": 18.0,
+        "celerity_m_per_s": 1.5,
+        "times_min": [
+          0,
+          60,
+          120,
+          180,
+          240,
+          300,
+          360
+        ],
+        "discharge_m3s": [
+          5.0,
+          20.0,
+          60.0,
+          35.0,
+          15.0,
+          8.0,
+          5.0
+        ]
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-route-cascade/1",
+          "model": "cascade",
+          "parameters": {
+            "n": 2.5,
+            "k_min": 80.0,
+            "lag_min": 200.0,
+            "timestep_over_k": 0.75,
+            "length_km": 18.0,
+            "celerity_m_per_s": 1.5
+          },
+          "timestep_min": 60.0,
+          "extension_min": 660.0,
+          "inflow_peak_m3s": 60.0,
+          "inflow_time_to_peak_min": 120.0,
+          "outflow_peak_m3s": 26.544046088994683,
+          "outflow_time_to_peak_min": 300.0,
+          "peak_attenuation_pct": 55.759923185008866,
+          "peak_delay_min": 180.0,
+          "inflow_volume_m3": 514800.0,
+          "outflow_volume_m3": 712510.6796540193,
+          "storage_start_m3": 60000.0,
+          "storage_end_m3": 60279.657706373255,
+          "balance_error_m3": 9.662639607442543,
+          "times_min": [
+            0.0,
+            60.0,
+            120.0,
+            180.0,
+            240.0,
+            300.0,
+            360.0,
+            420.0,
+            480.0,
+            540.0,
+            600.0,
+            660.0,
+            720.0,
+            780.0,
+            840.0,
+            900.0,
+            960.0,
+            1020.0
+          ],
+          "outflow_m3s": [
+            5.0,
+            5.419435772176586,
+            8.94959612609301,
+            18.041114804691578,
+            25.403667771343876,
+            26.544046088994683,
+            23.2052847838488,
+            18.328584135999353,
+            13.87865201293281,
+            10.556601616285533,
+            8.328967015806409,
+            6.931377295329128,
+            6.093365161638384,
+            5.607098788221837,
+            5.331865682834521,
+            5.179087711006126,
+            5.095603613569755,
+            5.050569712910363
+          ]
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "tail_extended"
+          }
+        ]
+      },
+      "sha256": "1b1006bd3a92c759b12f7e9c89d48e3d42aee4478db8308b3adbe3762591972d"
+    },
+    {
+      "name": "check",
+      "options": {
+        "n": 3.0,
+        "k_min": 20.0,
+        "times_min": [
+          0,
+          10,
+          20,
+          30,
+          40,
+          50,
+          60,
+          70
+        ],
+        "discharge_m3s": [
+          0,
+          10,
+          40,
+          90,
+          60,
+          30,
+          10,
+          0
+        ],
+        "output": "outflow.csv",
+        "check": true
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-plan/1",
+          "targets": [
+            {
+              "option": "output",
+              "path": "$CASE/outflow.csv",
+              "action": "write"
+            }
+          ]
+        },
+        "notices": []
+      },
+      "sha256": "502b99b01a4a6684bfd3e8c5b3b2eb578e4e14b7df63584cb9ee4240adcfd9cc"
+    },
+    {
+      "name": "error-k-and-celerity",
+      "options": {
+        "n": 3.0,
+        "k_min": 20.0,
+        "length_km": 18.0,
+        "celerity_m_per_s": 1.5,
+        "times_min": [
+          0,
+          10,
+          20,
+          30,
+          40,
+          50,
+          60,
+          70
+        ],
+        "discharge_m3s": [
+          0,
+          10,
+          40,
+          90,
+          60,
+          30,
+          10,
+          0
+        ]
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "length_km",
+            "reason": "one_of",
+            "groups": [
+              [
+                "k_min"
+              ],
+              [
+                "length_km",
+                "celerity_m_per_s"
+              ]
+            ],
+            "given": [
+              "k_min",
+              "length_km",
+              "celerity_m_per_s"
+            ]
+          }
+        }
+      },
+      "sha256": "cc425ae197e6e421bb4fe2beef873a818b928c330aa08e457ba4ee3beb0bf9f3"
+    }
+  ]
+}

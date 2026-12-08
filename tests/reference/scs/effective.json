@@ -1,0 +1,301 @@
+{
+  "command": "scs effective",
+  "computation_version": 1,
+  "cases": [
+    {
+      "name": "example-1",
+      "options": {
+        "cn": 72,
+        "precipitation_mm": 50.0
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-scs-effective/1",
+          "cn": 72.0,
+          "amc": "II",
+          "cn_adjusted": 72.0,
+          "ia_coefficient": 0.2,
+          "retention_mm": 98.77777777777779,
+          "initial_abstraction_mm": 19.75555555555556,
+          "total_precipitation_mm": 50.0,
+          "total_effective_mm": 7.089681172733185,
+          "runoff_coefficient": 0.1417936234546637,
+          "effective_mm": null
+        },
+        "notices": []
+      },
+      "sha256": "a4accc9c2c417bf7095f793344781ac64fbbb3e0b55401cc3fc388f8666ef58b"
+    },
+    {
+      "name": "example-2",
+      "options": {
+        "cn": 80,
+        "precipitation_mm": 75.0,
+        "amc": "III"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-scs-effective/1",
+          "cn": 80.0,
+          "amc": "III",
+          "cn_adjusted": 90,
+          "ia_coefficient": 0.2,
+          "retention_mm": 28.22222222222221,
+          "initial_abstraction_mm": 5.644444444444442,
+          "total_precipitation_mm": 75.0,
+          "total_effective_mm": 49.29598927098358,
+          "runoff_coefficient": 0.6572798569464477,
+          "effective_mm": null
+        },
+        "notices": []
+      },
+      "sha256": "8f9e98ca52c3ad6adbd423d9e749e2cff96de9c72c16f64bda0415f070feefa8"
+    },
+    {
+      "name": "example-3",
+      "options": {
+        "cn": 72,
+        "values": [
+          2.5,
+          5.0,
+          12.5,
+          15.0,
+          8.0,
+          4.0,
+          3.0
+        ]
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-scs-effective/1",
+          "cn": 72.0,
+          "amc": "II",
+          "cn_adjusted": 72.0,
+          "ia_coefficient": 0.2,
+          "retention_mm": 98.77777777777779,
+          "initial_abstraction_mm": 19.75555555555556,
+          "total_precipitation_mm": 50.0,
+          "total_effective_mm": 7.089681172733185,
+          "runoff_coefficient": 0.1417936234546637,
+          "effective_mm": [
+            0.0,
+            0.0,
+            0.0006034310791940735,
+            2.0375351167455737,
+            2.3897778406088293,
+            1.4619952477661702,
+            1.1997695365334176
+          ]
+        },
+        "notices": []
+      },
+      "sha256": "3dd16c566774ed924cce02d8381e23584477d1899dcc295dff6411aa85722158"
+    },
+    {
+      "name": "amc-i",
+      "options": {
+        "cn": 80,
+        "precipitation_mm": 75.0,
+        "amc": "I"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-scs-effective/1",
+          "cn": 80.0,
+          "amc": "I",
+          "cn_adjusted": 64,
+          "ia_coefficient": 0.2,
+          "retention_mm": 142.875,
+          "initial_abstraction_mm": 28.575000000000003,
+          "total_precipitation_mm": 75.0,
+          "total_effective_mm": 11.385528922345483,
+          "runoff_coefficient": 0.15180705229793975,
+          "effective_mm": null
+        },
+        "notices": []
+      },
+      "sha256": "ebabd02cd4da1533917f138f91592d3ef7d890c5530dd1cadb9d55cac9c8d272"
+    },
+    {
+      "name": "no-runoff",
+      "options": {
+        "cn": 72,
+        "precipitation_mm": 5.0
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-scs-effective/1",
+          "cn": 72.0,
+          "amc": "II",
+          "cn_adjusted": 72.0,
+          "ia_coefficient": 0.2,
+          "retention_mm": 98.77777777777779,
+          "initial_abstraction_mm": 19.75555555555556,
+          "total_precipitation_mm": 5.0,
+          "total_effective_mm": 0.0,
+          "runoff_coefficient": 0.0,
+          "effective_mm": null
+        },
+        "notices": []
+      },
+      "sha256": "ef23d6f9f663f923c3466fd9bf20901dac9bc4d857aa5ae4e6f14722fe9d05d0"
+    },
+    {
+      "name": "ia-coefficient-nonstandard",
+      "options": {
+        "cn": 72,
+        "precipitation_mm": 50.0,
+        "ia_coefficient": 0.05
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-scs-effective/1",
+          "cn": 72.0,
+          "amc": "II",
+          "cn_adjusted": 72.0,
+          "ia_coefficient": 0.05,
+          "retention_mm": 98.77777777777779,
+          "initial_abstraction_mm": 4.93888888888889,
+          "total_precipitation_mm": 50.0,
+          "total_effective_mm": 14.116514318574877,
+          "runoff_coefficient": 0.28233028637149754,
+          "effective_mm": null
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "ia_coefficient_nonstandard",
+            "details": {
+              "ia_coefficient": 0.05
+            }
+          }
+        ]
+      },
+      "sha256": "e52b3ca8ef972335f66816823ed88eb9393647e441f577a70254f348b2bc4884"
+    },
+    {
+      "name": "cn-outside-applicability",
+      "options": {
+        "cn": 35,
+        "precipitation_mm": 120.0
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-scs-effective/1",
+          "cn": 35.0,
+          "amc": "II",
+          "cn_adjusted": 35.0,
+          "ia_coefficient": 0.2,
+          "retention_mm": 471.7142857142858,
+          "initial_abstraction_mm": 94.34285714285716,
+          "total_precipitation_mm": 120.0,
+          "total_effective_mm": 1.3235359768907549,
+          "runoff_coefficient": 0.011029466474089623,
+          "effective_mm": null
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "outside_applicability",
+            "details": {
+              "method": "scs_cn_runoff",
+              "parameter": "cn",
+              "field": "cn",
+              "value": 35.0,
+              "minimum": 40.0,
+              "maximum": 100.0,
+              "constraint": null,
+              "condition": null,
+              "source": null
+            }
+          }
+        ]
+      },
+      "sha256": "addebe25e8ce0b3ff3abfe45d3e51b3795162b8effcb8251c8b70204c5462792"
+    },
+    {
+      "name": "file-input",
+      "options": {
+        "cn": 72,
+        "input_file": "hyetograph.csv",
+        "value_column": "P"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-scs-effective/1",
+          "cn": 72.0,
+          "amc": "II",
+          "cn_adjusted": 72.0,
+          "ia_coefficient": 0.2,
+          "retention_mm": 98.77777777777779,
+          "initial_abstraction_mm": 19.75555555555556,
+          "total_precipitation_mm": 50.0,
+          "total_effective_mm": 7.089681172733185,
+          "runoff_coefficient": 0.1417936234546637,
+          "effective_mm": [
+            0.0,
+            0.0,
+            0.0006034310791940735,
+            2.0375351167455737,
+            2.3897778406088293,
+            1.4619952477661702,
+            1.1997695365334176
+          ]
+        },
+        "notices": []
+      },
+      "sha256": "3dd16c566774ed924cce02d8381e23584477d1899dcc295dff6411aa85722158"
+    },
+    {
+      "name": "error-negative-value",
+      "options": {
+        "cn": 72,
+        "values": [
+          2.5,
+          -5.0,
+          12.5
+        ]
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "values",
+            "reason": "minimum",
+            "index": 1,
+            "minimum": 0,
+            "value": -5.0
+          }
+        }
+      },
+      "sha256": "cebe6e37b75287b53c470bd395e90b7de1ff102c59c32e4605ab7cbbaa8e3379"
+    },
+    {
+      "name": "error-file-negative-value",
+      "options": {
+        "cn": 72,
+        "input_file": "hyetograph_negative.csv",
+        "value_column": "P"
+      },
+      "canonical": {
+        "error": {
+          "code": "data_error",
+          "details": {
+            "path": "$CASE/hyetograph_negative.csv",
+            "reason": "negative_value",
+            "row": 2
+          }
+        }
+      },
+      "sha256": "e1f35313b6519daf61add7cfb79839736cfe5842b9cdcba953e1040cd257ac34"
+    }
+  ]
+}

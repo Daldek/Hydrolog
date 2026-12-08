@@ -25,10 +25,10 @@ from scipy.optimize import minimize
 from scipy.stats import genextreme, norm, pearson3, weibull_min
 
 from hydrolog._warnings import NegativeQuantiles
-from hydrolog.catalog import run_command
 from hydrolog.exceptions import CalculationError, InvalidParameterError
 from hydrolog.statistics.high_flows import FloodFrequencyAnalysis
 from hydrolog.statistics.low_flows import fit_fisher_tippett_minima
+from hydrolog.tool import TOOL
 
 ORACLES = Path(__file__).resolve().parents[1] / "oracles"
 RETURN_PERIODS = np.array([2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 500.0, 1000.0])
@@ -337,7 +337,7 @@ def test_stats_low_flow_leaves_out_negative_discharges_not_stages(tmp_path):
     path = _half_year_file(tmp_path / "half_years.csv", SMALL_STREAM)
     periods = np.array([10.0, 100.0])
     outputs = {
-        parameter: run_command(
+        parameter: TOOL.run_command(
             "stats low-flow",
             {
                 "half_year_file": str(path),
@@ -407,7 +407,7 @@ def test_the_log_normal_by_maximum_likelihood_needs_values_above_zero():
 
 def test_stats_flood_frequency_fits_what_three_maxima_allow():
     """Three maxima fit the two-parameter log-normal only; the others are named."""
-    output = run_command(
+    output = TOOL.run_command(
         "stats flood-frequency",
         {"values": [95.0, 150.0, 290.0], "fit_method": "mle", "return_periods": [100]},
     ).to_dict()
@@ -429,7 +429,7 @@ def test_stats_flood_frequency_fits_what_three_maxima_allow():
 
 def test_stats_flood_frequency_refuses_constant_maxima_by_maximum_likelihood():
     with pytest.raises(CalculationError) as caught:
-        run_command(
+        TOOL.run_command(
             "stats flood-frequency", {"values": [100.0] * 4, "fit_method": "mle"}
         )
 

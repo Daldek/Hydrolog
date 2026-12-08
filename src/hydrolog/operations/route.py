@@ -44,30 +44,34 @@ from typing import Any
 
 import numpy as np
 from numpy.typing import NDArray
-
-from hydrolog._atomic import atomic_output, staging_directory
-from hydrolog._attribution import (
-    ATTRIBUTION_FILE,
-    attribution_text,
+from szkarpawa import (
+    Deprecated,
+    JsonResultMixin,
+    Notice,
+    OperationOutput,
+    atomic_output,
+    capture_warnings,
     cite,
-    csv_with_attribution,
-    current,
-)
-from hydrolog._serialization import JsonResultMixin, to_jsonable
-from hydrolog._warnings import Deprecated
-from hydrolog.catalog.envelope import Notice, OperationOutput, capture_warnings
-from hydrolog.catalog.inputs import load_hydrograph, load_rating
-from hydrolog.catalog.notices import NOTICES, notice
-from hydrolog.exceptions import InvalidParameterError, OutputError
-from hydrolog.operations._network_input import load_network, load_structure
-from hydrolog.operations._outputs import (
     conflict_error,
+    current_attribution,
     join_plans,
     plan_directory,
     plan_output,
     plan_outputs,
     refuse_input_as_output,
+    staging_directory,
+    to_jsonable,
 )
+
+from hydrolog._attribution import (
+    ATTRIBUTION_FILE,
+    attribution_text,
+    csv_with_attribution,
+)
+from hydrolog.catalog.inputs import load_hydrograph, load_rating
+from hydrolog.catalog.notices import NOTICES, notice
+from hydrolog.exceptions import InvalidParameterError, OutputError
+from hydrolog.operations._network_input import load_network, load_structure
 from hydrolog.routing import (
     CascadeReach,
     LagReach,
@@ -282,7 +286,7 @@ def _write_table(text: str, output: Path) -> None:
 
 def _footer() -> tuple[str, ...]:
     """Return the lines under a schematic: those the run has met (ADR-0028)."""
-    lines = current()
+    lines = current_attribution()
     return (*lines.lines, *lines.terms_notice)
 
 
@@ -292,7 +296,7 @@ def _write_attribution(directory: Path, written: Sequence[Path]) -> Path | None:
     Nothing without lines; an existing file keeps its lines, merged with the run's
     (each once, in order), and is replaced atomically. Returns the file, or ``None``.
     """
-    lines = current()
+    lines = current_attribution()
     if not lines:
         return None
     path = directory / ATTRIBUTION_FILE
@@ -321,15 +325,15 @@ def _write_directory(
     """Write the tables into ``directory`` through a staging directory (DEV-19.7).
 
     Every table is written into the staging directory of
-    :func:`~hydrolog._atomic.staging_directory` first, so a failure before the moves
-    leaves no partial target. The targets are planned again just before the moves: a
-    file that appeared during the computation is a conflict, not silently replaced. A
-    move is ``os.replace`` on one file system, one file at a time; the staging
-    directory is removed whatever the outcome.
+    :func:`~szkarpawa.staging_directory` (in ``.hydrolog-incoming``) first, so a
+    failure before the moves leaves no partial target. The targets are planned again
+    just before the moves: a file that appeared during the computation is a conflict,
+    not silently replaced. A move is ``os.replace`` on one file system, one file at a
+    time; the staging directory is removed whatever the outcome.
     """
     placed: list[str] = []
     try:
-        with staging_directory(directory) as staging:
+        with staging_directory(directory, "hydrolog") as staging:
             for name, text in tables.items():
                 (staging / name).write_text(text, encoding="utf-8", newline="\n")
             again = plan_directory("output_dir", directory, tables, force=force)
@@ -407,7 +411,7 @@ def _route(
         )
     plan = plan_outputs({"output": target}, force=force)
     if check and target is not None:
-        return plan_output(plan)
+        return plan_output(plan, tool="hydrolog")
     if (error := conflict_error(plan)) is not None:
         raise error
     cite(attribution)
@@ -426,7 +430,9 @@ def _route(
     result = RouteResult.from_routing(run, with_series=target is None)
     if target is None:
         return OperationOutput(result, notices)
-    _write_table(csv_with_attribution(run.outflow.to_table(), current()), target)
+    _write_table(
+        csv_with_attribution(run.outflow.to_table(), current_attribution()), target
+    )
     return OperationOutput(result, notices, files=(target,), replaced=plan.replaced)
 
 
@@ -1322,7 +1328,7 @@ def route_network(
     plan = join_plans(*plans) if plans else None
     if plan is not None:
         if check:
-            return plan_output(plan)
+            return plan_output(plan, tool="hydrolog")
         if (error := conflict_error(plan)) is not None:
             raise error
     cite(attribution)
@@ -1389,7 +1395,7 @@ def route_network(
     if directory is not None:
         tables = {
             node_table_name(node_id): csv_with_attribution(
-                run.hydrographs[node_id].to_table(), current()
+                run.hydrographs[node_id].to_table(), current_attribution()
             )
             for node_id in selected
         }

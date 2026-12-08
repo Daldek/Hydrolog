@@ -1,0 +1,51 @@
+{
+  "command": "tc faa",
+  "computation_version": 1,
+  "cases": [
+    {
+      "name": "example-1",
+      "options": {
+        "length_km": 0.15,
+        "slope_m_per_m": 0.02,
+        "runoff_coeff": 0.6
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-tc-faa/1",
+          "method": "faa",
+          "tc_min": 15.846644885827146,
+          "tc_h": 0.2641107480971191,
+          "parameters": {
+            "length_km": 0.15,
+            "slope_m_per_m": 0.02,
+            "runoff_coeff": 0.6
+          },
+          "watershed_name": null
+        },
+        "notices": []
+      },
+      "sha256": "ae1c187ef0e109b151d966afecaf8489bec3cf5e1851887724a012d37fa5ac29"
+    },
+    {
+      "name": "error-zero-length",
+      "options": {
+        "length_km": 0.0,
+        "slope_m_per_m": 0.02,
+        "runoff_coeff": 0.6
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "length_km",
+            "reason": "exclusive_minimum",
+            "exclusive_minimum": 0,
+            "value": 0.0
+          }
+        }
+      },
+      "sha256": "fc9562e33fe8fbcd4df18be3ad7bf22f5c0a983345b8f95d2a785532744191ee"
+    }
+  ]
+}

@@ -1,41 +1,42 @@
-"""Contract tests of the command catalog (AGI-2, AGI-4, DEV-19).
+"""Contract tests of Hydrolog's command catalog (AGI-2, AGI-4, DEV-19).
 
 Every command of the catalog is exercised through its own examples: each one runs
 offline from the repository root, produces a ``hydrolog-result/1`` envelope that
-validates against the vendored Nogat schema, and contains the ``example_results``
-excerpt that the catalog publishes.
+validates against Nogat's ``result-1`` (the copy that Szkarpawa ships) and contains
+the ``example_results`` excerpt that the catalog publishes. The declarations obey the
+rules of Hydrolog's catalog; how the framework pages and describes a catalog is tested
+in Szkarpawa.
 """
 
 from __future__ import annotations
 
-import json
+import importlib
+import inspect
 import math
 import os
 from pathlib import Path
 from typing import Any
 
 import pytest
+from szkarpawa import Command
+from szkarpawa.catalog.document import catalog_document
+from szkarpawa.schemas import error_registry, validator
 
-from hydrolog.catalog import (
-    Command,
-    catalog_document,
-    check_command,
-    command_schema,
-    data_commands,
-    run_command,
-)
-from hydrolog.exceptions import MissingDependencyError
+from hydrolog.catalog.groups import GROUP_MODULES
+from hydrolog.exceptions import ERROR_CODES, MissingDependencyError
+from hydrolog.tool import TOOL
 
-from . import _nogat
-
-ROOT = _nogat.ROOT
-COMMANDS = data_commands()
-ERROR_CODES = {
-    entry["code"]
-    for entry in json.loads(
-        (_nogat.SCHEMAS / "error_registry.json").read_text(encoding="utf-8")
-    )["errors"]
-}
+ROOT = Path(__file__).resolve().parents[2]
+"""The repository root, which the examples name their input files from."""
+COMMANDS = TOOL.commands()
+OWN_COMMANDS = [
+    command
+    for name in GROUP_MODULES
+    if name.startswith("hydrolog.")
+    for command in importlib.import_module(name).COMMANDS
+]
+"""The commands of Hydrolog's own groups, without the framework's."""
+REGISTRY_CODES = {entry["code"] for entry in error_registry()["errors"]}
 RELATIVE_TOLERANCE = 1e-5
 
 
@@ -126,7 +127,7 @@ def _examples() -> list[Any]:
 
 def _run(command: Command, options: dict) -> dict:
     try:
-        return run_command(command, options).to_dict()
+        return TOOL.run_command(command, options).to_dict()
     except MissingDependencyError:
         pytest.skip("an optional extra is not installed")
 
@@ -154,7 +155,7 @@ class TestExamples:
     def test_the_envelope_validates_against_result_1(self, command, number, tmp_path):
         example = dict(command.examples[number])
         envelope = _run(command, _example_options(command, example, tmp_path))
-        errors = list(_nogat.validator("result-1").iter_errors(envelope))
+        errors = list(validator("result-1").iter_errors(envelope))
         assert [e.message for e in errors] == []
 
     @pytest.mark.parametrize(("command", "number"), _examples())
@@ -217,13 +218,13 @@ class TestExamples:
         if not any(_is_output(command, name) for name in options):
             pytest.skip("the example writes no file")
         before = sorted(os.listdir(tmp_path))
-        envelope = check_command(command, options).to_dict()
+        envelope = TOOL.check_command(command, options).to_dict()
         assert envelope["check"] is True
         assert envelope["result"]["schema"] == "hydrolog-plan/1"
         assert {t["action"] for t in envelope["result"]["targets"]} == {"write"}
         assert "files" not in envelope["result"]
         assert sorted(os.listdir(tmp_path)) == before
-        errors = list(_nogat.validator("result-1").iter_errors(envelope))
+        errors = list(validator("result-1").iter_errors(envelope))
         assert [e.message for e in errors] == []
 
 
@@ -231,15 +232,15 @@ class TestCatalogDocument:
     """The ``hydrolog-commands/1`` document of the whole catalog."""
 
     def test_it_validates_against_commands_1(self):
-        document = catalog_document(COMMANDS)
-        errors = list(_nogat.validator("commands-1").iter_errors(document))
+        document = catalog_document(TOOL, COMMANDS)
+        errors = list(validator("commands-1").iter_errors(document))
         assert [e.message for e in errors] == []
 
     def test_every_single_command_document_validates_too(self):
-        validator = _nogat.validator("commands-1")
+        schema = validator("commands-1")
         for command in COMMANDS:
-            document = catalog_document((command,), typical_ranges=True)
-            assert list(validator.iter_errors(document)) == [], command.name
+            document = catalog_document(TOOL, (command,), typical_ranges=True)
+            assert list(schema.iter_errors(document)) == [], command.name
 
     @pytest.mark.parametrize(
         ("command", "method", "parameter", "served", "cited"),
@@ -351,9 +352,9 @@ class TestCatalogDocument:
         """What a client reads instead of keeping numbers (ADR-0017): the bounds, the
         inputs the value comes from, the published source in both languages and whether
         the range is verified."""
-        envelope = run_command("commands schema", {"command": command}).to_dict()
+        envelope = TOOL.run_command("commands schema", {"command": command}).to_dict()
         (entry,) = envelope["result"]["commands"]
-        assert command_schema(command).to_dict()["commands"] == [entry]
+        assert TOOL.command_schema(command).to_dict()["commands"] == [entry]
         found = {(r["method"], r["parameter"]): r for r in entry["typical_ranges"]}
         served_range = dict(found[(method, parameter)])
         source = served_range.pop("source")
@@ -366,24 +367,6 @@ class TestCatalogDocument:
             **served,
         }
         assert cited in source and cited in polish
-
-    def test_no_page_of_the_catalog_carries_typical_ranges(self) -> None:
-        """Not even a page of one command: only the document of one command does."""
-        entries: list[dict[str, Any]] = []
-        options: dict[str, Any] = {"limit": 1}
-        while True:
-            envelope = run_command("commands schema", options).to_dict()
-            entries += envelope["result"]["commands"]
-            if not envelope["page"]["truncated"]:
-                break
-            options = {"limit": 1, "cursor": envelope["page"]["next_cursor"]}
-        assert [entry["name"] for entry in entries] == [c.name for c in COMMANDS]
-        assert [entry["name"] for entry in entries if "typical_ranges" in entry] == []
-
-    def test_it_lists_every_command_once_in_catalog_order(self):
-        names = [entry["name"] for entry in catalog_document(COMMANDS)["commands"]]
-        assert names == [command.name for command in COMMANDS]
-        assert len(set(names)) == len(names)
 
 
 class TestInvariants:
@@ -427,9 +410,10 @@ class TestInvariants:
         planning = [c.name for c in COMMANDS if c.check and not c.writes]
         assert planning == ["gui serve"]
 
-    def test_errors_are_registry_codes(self):
+    def test_errors_are_the_registry_codes_that_hydrolog_uses(self):
+        assert set(ERROR_CODES) <= REGISTRY_CODES
         for command in COMMANDS:
-            assert set(command.errors) <= ERROR_CODES, command.name
+            assert set(command.errors) <= set(ERROR_CODES), command.name
             assert "internal_error" not in command.errors
 
     def test_a_writing_command_declares_the_conflict(self):
@@ -449,14 +433,52 @@ class TestInvariants:
                     assert set(option.meanings_pl) == set(option.choices), option.name
 
     def test_every_example_is_a_valid_call(self):
-        from hydrolog.catalog import validate_command
-
         for command in COMMANDS:
             for example in command.examples:
-                validate_command(command, example)
+                TOOL.validate_command(command, example)
 
     def test_machine_texts_are_english_and_translations_exist(self):
         """The catalog document has no Polish outside ``i18n``."""
-        for entry in catalog_document(COMMANDS)["commands"]:
+        for entry in catalog_document(TOOL, COMMANDS)["commands"]:
             assert entry["i18n"]["pl"]["summary"] != entry["summary"], entry["name"]
             assert len(entry["i18n"]["pl"]["rules"]) == len(entry["rules"])
+
+
+def _operation(command: Command) -> tuple[str, Any]:
+    module_name, _, attribute = command.function.rpartition(".")
+    return module_name, getattr(importlib.import_module(module_name), attribute)
+
+
+@pytest.mark.parametrize("command", OWN_COMMANDS, ids=lambda c: c.name)
+class TestOperations:
+    """Every command of Hydrolog's groups runs: its operation fits its options."""
+
+    def test_operation_lives_in_the_operation_layer(self, command):
+        """``function`` points at a public callable of ``hydrolog.operations``."""
+        module_name, function = _operation(command)
+        assert module_name == "hydrolog.operations"
+        assert callable(function)
+        assert not command.function.rpartition(".")[2].startswith("_")
+
+    def test_every_option_is_a_keyword_parameter_of_the_operation(self, command):
+        """The call ``function(**options)`` can bind every declared option."""
+        _, function = _operation(command)
+        parameters = inspect.signature(function).parameters
+        accepts_any = any(p.kind is p.VAR_KEYWORD for p in parameters.values())
+        for option in command.options:
+            assert accepts_any or option.name in parameters, option.name
+            if option.name in parameters:
+                assert parameters[option.name].kind in (
+                    inspect.Parameter.KEYWORD_ONLY,
+                    inspect.Parameter.POSITIONAL_OR_KEYWORD,
+                )
+
+    def test_parameters_without_default_are_required_options(self, command):
+        """A parameter the operation cannot do without is a required option."""
+        _, function = _operation(command)
+        required = {o.name for o in command.options if o.required}
+        for name, parameter in inspect.signature(function).parameters.items():
+            if parameter.kind is parameter.VAR_KEYWORD:
+                continue
+            if parameter.default is parameter.empty:
+                assert name in required, name
