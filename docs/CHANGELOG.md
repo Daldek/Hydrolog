@@ -5,6 +5,58 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+0.14.0 (on `feature/h1-statystyk-meteorolog` at `0.14.0.dev0`): the general statistics are Statystyk's and the meteorological statistics Meteorolog's (Nogat plan `2026-12-06-computation-tools`, step H1; Nogat ECO-108; [ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)). Hydrolog keeps the hydrological statistics, now on Statystyk's library, and the fifteen moved commands as deprecated aliases through 0.14.x; its GUI computes the moved statistics on Statystyk's API. Every value of 0.13.0 is unchanged.
+
+Upgrade notes:
+
+- **Fifteen commands are deprecated aliases, removed in 0.15.0**, which also drops the dependency on Meteorolog. Call the replacement (`statystyk`, `meteorolog`: the same options, the same values):
+
+  | Hydrolog (alias) | Replacement |
+  |---|---|
+  | `stats flood-frequency` | `statystyk series frequency` |
+  | `stats mann-kendall` | `statystyk series trend` |
+  | `stats homogeneity` | `statystyk series homogeneity` |
+  | `stats harmonics` | `statystyk series harmonics` |
+  | `stats seasonality` | `statystyk series seasonality` |
+  | `stats threshold-events` | `statystyk series threshold-events` |
+  | `stats duration-curve` | `statystyk series duration-curve` |
+  | `stats daily` | `statystyk aggregate daily` |
+  | `stats monthly` | `statystyk aggregate monthly` |
+  | `meteo precipitation` | `meteorolog climate precipitation` |
+  | `meteo spells` | `meteorolog climate spells` |
+  | `meteo spi` | `meteorolog climate spi` |
+  | `meteo temperature` | `meteorolog climate temperature` |
+  | `meteo snow` | `meteorolog climate snow` |
+  | `meteo hydrothermal` | `meteorolog climate hydrothermal` |
+
+- **What stays the same for a caller of an alias**: it answers by its name, `operation_id`, MCP tool, REST route, job and `commands batch` as in 0.13.0, in the envelope `hydrolog-result/1` with `tool` `hydrolog` and the result schema of 0.13.0 (`hydrolog-stats-flood-frequency/1`, …); the result, the other notices and the errors are the replacement's, equal to 0.13.0's.
+- **What changes for it**: the first notice is `deprecated` (level `warning`, `details` `{name, replacement, removed_in: "0.15.0"}`); its `computation_version` is 2 (a consumer keyed by it computes these commands once more); no listing names it: `commands list`, `commands schema` of the whole catalog, the CLI help (no `meteo` group), MCP's `tools/list` and its families (`--tools core` no longer has `hydrolog_stats_flood_frequency`), OpenAPI, `nogat-server/1`, `AGENTS.md` and `llms.txt`.
+- **A program that imports the moved statistics from `hydrolog`** imports them from `statystyk` or `meteorolog` (see „Removed”); `hydrolog.run_command` of an alias works through 0.14.x.
+
+### Changed
+
+- **The GUI computes the moved statistics on Statystyk**: `hydrolog gui serve` serves Statystyk's REST API at `statystyk/api/v1/` beside the page (its request workers start and stop with the GUI, its runs count in the daily totals and the request limit, one access-log record each; `hydrolog server` alone does not serve it). „Statystyka przepływów” runs `statystyk series frequency` and `statystyk series homogeneity` with the same options and numbers, and its call, notices and JSON export (`statystyk-result/1`) name Statystyk. „Wszystkie polecenia” lists Hydrolog's listed commands and Statystyk's analyses (`series *`, `aggregate *`, with the new `joint-frequency`, `mean-vector` and `rose`) and no meteorology. An old address of a moved command (`#commands/stats/mann-kendall`) opens its replacement; an old `#commands/meteo/…` says Meteorolog computes it now; stored inputs of the moved commands carry over to their replacements and stored meteorological inputs are dropped. The user guide and its pictures `statistics.png` and `commands.png` follow.
+- **The agent guide's flow 2 is low-flow frequency** from an Obserwator export (`stats low-flow`, was flood frequency); the `AGENTS.md` block shows `stats characteristic` instead of `stats flood-frequency`, and its scope lines point to Statystyk (series statistics) and Meteorolog (climatology).
+- **The catalog texts of `stats characteristic`, `stats regime` and `stats low-flow`** (English and Polish) name `statystyk series frequency` and `statystyk aggregate monthly` where they named the moved commands.
+- **`stats low-flow`'s `formula_versions` gains `fit_maximum_likelihood`**: the low-flow fit runs Statystyk's maximum-likelihood search, the same code as Hydrolog's former private one; its results are unchanged (every corpus case equal to the last bit).
+- **The hydrological statistics use Statystyk's public API** (`hydrolog.statistics.low_flows`, `signatures`), with identical results.
+- **The handbook's chapters 7, 10 and 11** (`docs/podrecznik/`) point to Statystyk and Meteorolog and to their text at tag `v0.13.0`; `docs/FORMULAS.md` and `formulas/` no longer list the moved formulas.
+
+### Removed
+
+- **The meteorological statistics in `hydrolog.statistics`**: the modules `meteo_precipitation`, `meteo_temperature`, `meteo_spi`, `meteo_spells`, `meteo_hydrothermal`, `meteo_snow` and `_climate`, with their names (`precipitation_*`, `temperature_*`, `spi`, the spells, `snow_cover`, `hydrothermal_*`, `YEAR_TYPES` and their classes). Migration: `meteorolog`.
+- **The general statistics in `hydrolog.statistics`**: the modules `frequency`, `intervals`, `homogeneity`, `stationarity`, `harmonics`, `seasonality`, `events`, `duration`, `_types` and `high_flows`, with `FloodFrequencyAnalysis`, `FrequencyAnalysisResult`, `FIT_METHODS`, `FitMethod`, `EmpiricalFrequency` and `LowFlowEmpiricalFrequency` (now `statystyk._types`), `ConfidenceInterval`, `BootstrapInterval`, `DeltaInterval` and the `quantile_interval_*` functions, `mann_kendall_test`, `MannKendallResult`, `SenSlope`, `sen_slope`, `homogeneity_tests` and its result types, `AnnualCycle`, the `Harmonic*` classes, `annual_cycle`, `harmonic_fit`, `CircularMean`, `DatedExtreme`, `ExtremeSeasonality`, `circular_mean_date`, `daily_extremes`, `extreme_seasonality`, `half_year_extremes`, the `ThresholdEvent*` classes, `threshold_events`, `threshold_runs`, `DurationCurve`, `DurationClass`, `ModalClass`, `duration_curve`, `exceedance_values`, `CURVE_PERCENTS` and `DEFAULT_PERCENTS`; from `hydrolog.statistics.characteristic` `DailyStatistics`, `MonthlyStatistics`, `calculate_daily_statistics`, `calculate_monthly_statistics` and the estimators `sample_standard_deviation`, `coefficient_of_variation`, `fisher_pearson_skewness` and `mean_interval_half_width`. Migration: `statystyk` (`statystyk.frequency`, `statystyk.intervals`, `statystyk.homogeneity`, `statystyk.stationarity`, `statystyk.events`, `statystyk.duration`, …) or `statystyk.run_command`.
+- **`hydrolog.operations.FloodFrequencyResult` and `HomogeneityAnalysis`.** The fifteen operation functions of the aliases (`stats_flood_frequency`, …, `meteo_hydrothermal`) take keyword options that the replacing command validates (a `None` item of `values` is now refused when the function is called directly) and return the replacing tool's result objects.
+- **The plots of the moved analyses in `hydrolog.visualization`**: `plot_frequency_curve`, `plot_frequency_comparison`, `plot_daily_characteristics`, `plot_monthly_statistics`. `plot_non_exceedance_curve` takes Statystyk's `EmpiricalFrequency` or `LowFlowEmpiricalFrequency`.
+- **The warnings `ShortRecord`, `KsTestApproximate`, `DistributionLeftOut` and `OutsideSupport` of `hydrolog._warnings`**; their notice codes stay in `hydrolog.catalog.NOTICES` for the aliases.
+- **Development**: the pytest marker `nightly`, the nightly CI job and the records `tests/fixtures/formulas/interval-coverage.json` (the simulated coverage of the intervals, CMP-6.11, is Statystyk's with the interval specs); the gate's marker expression is `not live`; the dev dependency `mpmath`.
+
+### Dependencies
+
+- **`szkarpawa` 0.4.0** (was 0.3.0; `Command.replaced_by`, `Tool.listed_commands()`, `Tool.removed_in`), **`statystyk` 0.2.1** and **`meteorolog` 0.1.1** (new), git dependencies pinned by their tags (`@v0.4.0`, `@v0.2.1`, `@v0.1.1`; REL-5.1). Meteorolog is needed only by the `meteo` aliases and goes in 0.15.0.
+
 ## [0.13.0] - 2026-12-08
 
 Hydrolog on Szkarpawa (Nogat plan `2026-12-06-computation-tools`, step F2; Nogat ECO-106, ECO-107 and CMP-2.9; [ADR-0080](decisions/0080-hydrolog-on-szkarpawa.md)): the framework of the catalog, the CLI, the MCP server and `hydrolog server` is the library `szkarpawa`, Hydrolog's own copy of it is removed, and every command has a computation version guarded by a reference corpus. Every command, option, result field, error code and exit code of 0.12.0 stays, and every result for the same input and options is the same. An individual release by Nogat REL-2.1, from `chore/release-0.13.0` off `develop` (`fab68bb`), not from a release set's candidate: Nogat's next release set collects it. Obserwator 3.5.1 in the extras and Nogat's kit 1.4.2 are those of 0.12.0. Approved by the author on 2026-12-08 („Masz zgode na wydanie Hydrologa, Meterologa i Oceanologa.”).
