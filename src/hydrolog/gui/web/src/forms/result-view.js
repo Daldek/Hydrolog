@@ -13,7 +13,7 @@ import { commandOptions, commandResultFields, resultFields, options as optionLab
 import { results as texts } from "../labels/results.js";
 import { NO_UNIT, fieldUnit } from "../labels/units.js";
 import { richText } from "../controls/field.js";
-import { envelopeName } from "../programs.js";
+import { envelopeName, programTitle } from "../programs.js";
 import { DataTable } from "../ui/table.js";
 
 /** The longest array shown in full in the JSON view. */
@@ -431,15 +431,17 @@ export function seriesChartSpec(group, how = {}) {
 }
 
 /**
- * The notices of a result in Polish.
+ * The notices of a result in Polish, each marked with the program that gave it.
  *
- * @param {{notices: object[], empty?: boolean}} props the notices, and whether to say
- *   „Brak uwag” when there are none
+ * @param {{notices: object[], empty?: boolean, program?: string|null}} props the notices,
+ *   whether to say „Brak uwag” when there are none, and their program (the envelope's
+ *   `tool`, "statystyk"; Hydrolog without one)
  * @returns {object} the list
  */
-export function Notices({ notices, empty = true }) {
+export function Notices({ notices, empty = true, program = null }) {
   const items = notices || [];
   if (!items.length && !empty) return null;
+  const from = programTitle(program);
   const icon = () => html`<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" /><path d="M8 7.5v4M8 5v.01" /></svg>`;
   return html`
     <ul class="notes">
@@ -449,10 +451,10 @@ export function Notices({ notices, empty = true }) {
             const { text } = describeNotice(notice);
             return html`<li class=${level} data-code=${notice.code}>
               ${icon()}
-              <div><span class="lvl">${level === "warn" ? common.levels.warning : common.levels.info}</span> ${richText(text)}<span class="from">${common.from} · <code>${notice.code}</code></span></div>
+              <div><span class="lvl">${level === "warn" ? common.levels.warning : common.levels.info}</span> ${richText(text)}<span class="from">${from} · <code>${notice.code}</code></span></div>
             </li>`;
           })
-        : html`<li class="info">${icon()}<div><span class="lvl">${common.levels.info}</span> ${noticeTexts.none}<span class="from">${common.from}</span></div></li>`}
+        : html`<li class="info">${icon()}<div><span class="lvl">${common.levels.info}</span> ${noticeTexts.none}<span class="from">${from}</span></div></li>`}
     </ul>
   `;
 }

@@ -119,7 +119,7 @@ export function ResultsPanel({ run, chartSvg }) {
   if (envelope.status === "cancelled") {
     return html`
       <h3 class="group-title">${resultTexts.notices}</h3>
-      <${Notices} notices=${analysis.notices} />
+      <${Notices} notices=${analysis.notices} program=${envelope.tool} />
     `;
   }
   const spec = exportSpec({ command, options, envelope, analysis, chartSvg });
@@ -130,7 +130,7 @@ export function ResultsPanel({ run, chartSvg }) {
     ${first ? html`<${ResultSeries} group=${first} table=${false} svgRef=${chartSvg} size="small" bare=${true} />` : null}
     <${CommandLine} command=${command} options=${options} />
     <h3 class="group-title">${resultTexts.notices}</h3>
-    <${Notices} notices=${analysis.notices} />
+    <${Notices} notices=${analysis.notices} program=${envelope.tool} />
     <${ExportButtons} spec=${spec} />
     <${Attribution} lines=${linesOf(envelope)} />
   `;

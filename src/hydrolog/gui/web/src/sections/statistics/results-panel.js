@@ -523,7 +523,7 @@ export function ResultsPanel({ run, shown, fits, best, periods, stressed, ticked
   if (envelope.status !== "ok") {
     return html`
       <h3 class="group-title">${texts.results.notices}</h3>
-      <${Notices} notices=${envelope.notices || []} />
+      <${Notices} notices=${envelope.notices || []} program=${envelope.tool} />
     `;
   }
   const result = envelope.result;
@@ -547,7 +547,7 @@ export function ResultsPanel({ run, shown, fits, best, periods, stressed, ticked
   return html`
     <${Tiles} result=${result} fit=${fit} best=${best} stressed=${stressed} second=${second} />
     <h3 class="group-title">${texts.results.notices} <${InfoButton} id="stats-flood-frequency" values=${{ n_years: result.n_years }} /></h3>
-    <${Notices} notices=${[...missingNotices(run), ...shownNotices(envelope.notices || [], shown), ...homogeneityNotices(run)]} />
+    <${Notices} notices=${[...missingNotices(run), ...shownNotices(envelope.notices || [], shown), ...homogeneityNotices(run)]} program=${envelope.tool} />
     <h3 class="group-title">${texts.results.distributions} <${InfoButton} id="stats-fit" /></h3>
     ${fits.length
       ? html`<${Distributions}

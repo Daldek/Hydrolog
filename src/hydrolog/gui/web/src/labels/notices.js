@@ -27,7 +27,7 @@ const FREQUENCY_NAMES = {
 };
 
 export const notices = {
-  none: "Brak uwag Hydrologa (notices: 0).",
+  none: "Brak uwag (notices: 0).",
   node: "Węzeł {node_id}: {text}",
   codes: {
     // Runs of the GUI's server
