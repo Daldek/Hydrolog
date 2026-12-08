@@ -5,9 +5,9 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.14.0] - 2026-12-08
 
-0.14.0 (on `feature/h1-statystyk-meteorolog` at `0.14.0.dev0`): the general statistics are Statystyk's and the meteorological statistics Meteorolog's (Nogat plan `2026-12-06-computation-tools`, step H1; Nogat ECO-108; [ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)). Hydrolog keeps the hydrological statistics, now on Statystyk's library, and the fifteen moved commands as deprecated aliases through 0.14.x; its GUI computes the moved statistics on Statystyk's API. Every value of 0.13.0 is unchanged.
+An individual release (Nogat REL-2.1), approved by the author on 2026-12-08 („Masz zgode na wydanie Hydrologa 0.14.0”): the general statistics are Statystyk's and the meteorological statistics Meteorolog's (Nogat plan `2026-12-06-computation-tools`, step H1; Nogat ECO-108; [ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)). Hydrolog keeps the hydrological statistics, now on Statystyk's library, and the fifteen moved commands as deprecated aliases through 0.14.x; its GUI computes the moved statistics on Statystyk's API. Every value of 0.13.0 is unchanged.
 
 Upgrade notes:
 
@@ -1817,3 +1817,4 @@ Requires optional dependencies: `pip install hydrolog[visualization]`
 | **0.11.1** | 2026-12-03 | English identifiers in the GUI's addresses (old ones kept as aliases) and in the public names (`hietogram` → `hyetograph`, the old names deprecated until 0.12.0, notice `deprecated`), the start page's social preview tags, Nogat's kit 1.4.2, Obserwator 3.5.1 in the extras (Nogat release set candidate-20, `v0.7.1`) |
 | **0.12.0** | 2026-12-06 | The two parts of `stats homogeneity` (`before`, `after`) and the short months of a winter of `meteo snow` (`short_months`), additions within `/1`; the deprecated `hietogram` names of 0.11.x removed (Nogat ECO-101); an individual release (REL-2.1) |
 | **0.13.0** | 2026-12-08 | Hydrolog on Szkarpawa (Nogat ECO-106, ADR-0080): the framework the dependency `szkarpawa` (v0.3.0, pinned by tag), Hydrolog's own copy removed; `computation_version` for every command and the reference corpus (Nogat CMP-2.9); an individual release (REL-2.1) |
+| **0.14.0** | 2026-12-08 | The general statistics Statystyk's and the meteorological statistics Meteorolog's (Nogat ECO-108, ADR-0081): fifteen deprecated aliases through 0.14.x, the hydrological statistics on Statystyk's library, the GUI on Statystyk's API; Szkarpawa 0.4.0, Statystyk 0.2.1 and Meteorolog 0.1.1 pinned by tag; an individual release (REL-2.1) |
