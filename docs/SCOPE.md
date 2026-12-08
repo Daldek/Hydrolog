@@ -640,7 +640,7 @@ print(f"Time to peak: {result.time_to_peak_min} min")
 | **v0.8.0** | Web GUI, standalone and as a Nogat module | `gui`, `catalog` | ✅ Released (ADR-0014, ADR-0015) |
 | **v0.8.1** | Defect fixes: rating curves, low-flow thresholds, the SCS unit hydrograph of a long step, warnings, GUI time axis | `hydrometrics`, `statistics`, `runoff`, `gui` | ✅ Released |
 | **v0.9.0** | Formulas declared by specs with `formula_versions` (Nogat's computation standard), gross formula defects fixed, notice `outside_applicability`, file names of Nogat DEV-19.21, ČHMÚ as `chmu`, Nogat standard 1.1 | `nogat_formulas`, every computing module, `catalog`, `gui` | ✅ Released |
-| **v0.13.0** | Hydrolog on Szkarpawa: the framework a dependency, `computation_version` and the reference corpus (Nogat plan `2026-12-06-computation-tools`, F2) | `tool`, `catalog`, `operations`, every group module | 🔄 On its branch, release after review (ADR-0080) |
+| **v0.13.0** | Hydrolog on Szkarpawa: the framework a dependency, `computation_version` and the reference corpus (Nogat plan `2026-12-06-computation-tools`, F2) | `tool`, `catalog`, `operations`, every group module | ✅ Released (ADR-0080) |
 
 ---
 
