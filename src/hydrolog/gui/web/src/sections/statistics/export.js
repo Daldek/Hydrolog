@@ -25,10 +25,10 @@ function levelName(level) {
  * and per ticked combination, in the order of the distributions table, a column of its
  * quantiles, `<distribution>_<fit_method>_m3s`, then the ends of its confidence interval at
  * each level asked (ECO-091), `<distribution>_<fit_method>_ci95_lower_m3s` and `…_upper_m3s`,
- * as Hydrolog gave them; an end Hydrolog did not compute (a method without an interval, a
+ * as Statystyk gave them; an end Statystyk did not compute (a method without an interval, a
  * bound below 0) is an empty cell. With none ticked only the periods and the probabilities.
  *
- * @param {object} result the result of `stats flood-frequency`
+ * @param {object} result the result of `series frequency`
  * @param {string[]} ticked the keys of the ticked combinations
  * @returns {string} the CSV text
  */

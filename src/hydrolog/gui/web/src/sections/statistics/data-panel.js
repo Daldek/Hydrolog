@@ -15,6 +15,7 @@ import { html, useRef } from "../../html.js";
 import { common, t } from "../../labels/common.js";
 import { errors as errorTexts } from "../../labels/errors.js";
 import { statistics as texts } from "../../labels/statistics.js";
+import { commandPath } from "../../programs.js";
 import { routeHash } from "../../router.js";
 import { columnOption, resolveColumn } from "../../series-file.js";
 import { Seg } from "../../ui/seg.js";
@@ -26,8 +27,18 @@ import { Stroke } from "./swatch.js";
 
 const ID = "st";
 
-/** The other commands of the group `stats`, run in „Wszystkie polecenia”. */
-const OTHER_COMMANDS = ["stats low-flow", "stats low-flow-sequences", "stats mann-kendall", "stats homogeneity", "stats characteristic", "stats monthly", "stats daily"];
+/** The other analyses of a series, run in „Wszystkie polecenia” (by the page's names,
+ * programs.js): Hydrolog's low flows and characteristic values, Statystyk's trend,
+ * homogeneity and daily and monthly statistics. */
+const OTHER_COMMANDS = [
+  "stats low-flow",
+  "stats low-flow-sequences",
+  "statystyk series trend",
+  "statystyk series homogeneity",
+  "stats characteristic",
+  "statystyk aggregate monthly",
+  "statystyk aggregate daily",
+];
 
 /**
  * A step of the panel: a numbered, collapsible part of the calculation.
@@ -82,7 +93,7 @@ function ColumnField({ field, value, error, required, columns, none, onInput }) 
 }
 
 /**
- * The box naming the file: its rows and columns, what keeps Hydrolog from reading it, or,
+ * The box naming the file: its rows and columns, what keeps Statystyk from reading it, or,
  * for a file the page no longer has, that it is to be read again.
  *
  * @param {{file: object, reading: {table: object|null, message?: string}|null}} props what
@@ -350,7 +361,7 @@ export function DataPanel(props) {
       <p class="note st-more">
         ${texts.more}
         ${OTHER_COMMANDS.map(
-          (command, index) => html`${index ? ", " : " "}<a href=${routeHash("commands", command.split(" "))} title=${t(texts.moreLink, { command })}><code>${command.replace("stats ", "")}</code></a>`,
+          (command, index) => html`${index ? ", " : " "}<a href=${routeHash("commands", commandPath(command))} title=${t(texts.moreLink, { command })}><code>${commandPath(command)[1]}</code></a>`,
         )}.
       </p>
     </form>

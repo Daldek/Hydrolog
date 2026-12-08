@@ -122,7 +122,7 @@ function messageOf(error) {
 
 /**
  * The problems of the file of the series by field: none chosen (or one the page no longer
- * has), one Hydrolog could not read, a column or cell of the series it would refuse.
+ * has), one Statystyk could not read, a column or cell of the series it would refuse.
  *
  * @param {object|null} file what the section keeps of the file (state.js keptFile)
  * @param {{table: object|null, message?: string}|null} reading its reading (readFile)
@@ -176,7 +176,7 @@ export default function Statistics() {
   const [picked, setPicked] = useState({ run: null, names: null, active: null });
 
   const base = useMemo(() => (doc ? fieldModel(doc) : null), [doc]);
-  // Hydrolog's range of the record's length, checked by the explanation of the analysis
+  // Statystyk's range of the record's length, checked by the explanation of the analysis
   useEffect(() => {
     if (doc) registerServed(doc, (range) => (range.method === "flood_frequency" ? "stats-flood-frequency" : null));
   }, [doc]);
@@ -195,7 +195,7 @@ export default function Statistics() {
   const fromFile = state.source === "file";
   const hide = fromFile ? FILE_HIDES : NO_HIDES;
   const model = useMemo(() => (doc ? fieldModel(doc, { values, hide }) : null), [doc, values, hide]);
-  // The file and its series as Hydrolog reads them (read once per file)
+  // The file and its series as Statystyk reads them (read once per file)
   const file = fromFile ? state.file || null : null;
   const reading = readFile(file);
   const table = reading ? reading.table : null;

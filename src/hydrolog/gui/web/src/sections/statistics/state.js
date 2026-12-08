@@ -349,11 +349,11 @@ export function fileText(file) {
 const readings = new WeakMap();
 
 /**
- * The table of a kept file, as Hydrolog reads it (series-file.js), read once per file.
+ * The table of a kept file, as Statystyk reads it (series-file.js), read once per file.
  *
  * @param {object|null} file what the section keeps of the file
  * @returns {{table: object|null, message?: string}|null} the table, or the Polish problem
- *   that keeps Hydrolog from reading it; null without a text
+ *   that keeps Statystyk from reading it; null without a text
  */
 export function readFile(file) {
   const text = fileText(file);
@@ -385,9 +385,9 @@ export function guessedColumns(table) {
 }
 
 /**
- * The series of a file for the runs, as Hydrolog reads the file with its column options
+ * The series of a file for the runs, as Statystyk reads the file with its column options
  * (series-file.js seriesOf): the values with the dates of the date column, or, without one,
- * the years of the file's year column (Hydrolog's `year_column` of the homogeneity tests);
+ * the years of the file's year column (the `year_column` of Statystyk's homogeneity tests);
  * the years of the maxima for display also from a column of years in any order (maxima
  * ranked by value).
  *
@@ -430,11 +430,11 @@ export function seriesOptions(series) {
 }
 
 /**
- * The options of `stats homogeneity` for the series of a run of the section: its values
+ * The options of `series homogeneity` for the series of a run of the section: its values
  * with the dates of a daily series, or with the years of a file's annual maxima (so the
  * split and the change point have their years), and the providers' lines.
  *
- * @param {object} sent the options of the run of `stats flood-frequency`
+ * @param {object} sent the options of the run of `series frequency`
  * @param {{years: number[]|null}|null} series the file's series (fileSeries), null for
  *   pasted values
  * @returns {object} the options
@@ -472,7 +472,7 @@ export function callOptions(sent, file, values) {
  * the empirical exceedance probability of the result. A stable sort keeps tied maxima in
  * the order of the years.
  *
- * @param {object} result the result of `stats flood-frequency`
+ * @param {object} result the result of `series frequency`
  * @param {number[]|null} years the years of `annual_maxima`, in its order
  * @returns {Array<{rank: number, year: number|null, value: number, p: number}>} the rows
  */
@@ -517,7 +517,7 @@ export function quantileAt(fit, period) {
 }
 
 /**
- * The exceedance probability [%] of a return period as Hydrolog gives it.
+ * The exceedance probability [%] of a return period as Statystyk gives it.
  *
  * @param {object} fit a fitted distribution of the result
  * @param {number} period the return period [years]
@@ -531,7 +531,7 @@ export function percentAt(fit, period) {
 /**
  * The interval of a combination the results show (ECO-091): the first entry of its
  * `intervals` (one per confidence level asked, in that order; the section asks the
- * command's default) whose bounds Hydrolog computed. Moments and least squares have none,
+ * command's default) whose bounds Statystyk computed. Moments and least squares have none,
  * nor has a fit whose bootstrap or delta method failed: their entries keep the level only.
  *
  * @param {object|null} fit a fitted distribution of the result (or of the curves' run)
@@ -548,7 +548,7 @@ export function shownInterval(fit) {
  *
  * @param {object} fit a fitted distribution of the result
  * @param {number} period the return period [years]
- * @returns {{lower: number|null, upper: number|null}|null} the ends (one null where Hydrolog
+ * @returns {{lower: number|null, upper: number|null}|null} the ends (one null where Statystyk
  *   left it out: below 0), null without an interval or without the period
  */
 export function boundsAt(fit, period) {
@@ -614,7 +614,7 @@ export function shownNotices(notices, shown) {
 
 /**
  * The best of the fits shown: the lowest AIC. A fit without one (null: a maximum outside its
- * support) ranks after every other and ties keep the result's order, as Hydrolog ranks.
+ * support) ranks after every other and ties keep the result's order, as Statystyk ranks.
  *
  * @param {object[]} fits the fits shown
  * @returns {object|null} the best fit, null when none is shown
@@ -627,7 +627,7 @@ export function bestFit(fits) {
 /**
  * The fits ticked „W tabeli kwantyli”, in the order of the table.
  *
- * @param {object} result the result of `stats flood-frequency`
+ * @param {object} result the result of `series frequency`
  * @param {string[]} ticked the keys of the ticked combinations (fitKey)
  * @returns {object[]} the fits
  */
