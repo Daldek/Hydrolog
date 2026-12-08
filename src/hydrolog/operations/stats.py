@@ -43,6 +43,9 @@ from typing import Any, Literal
 
 import numpy as np
 from numpy.typing import NDArray
+from statystyk._types import LowFlowEmpiricalFrequency, compute_non_exceedance_positions
+from statystyk.duration import exceedance_values
+from statystyk.intervals import confidence_levels
 from szkarpawa import (
     JsonResultMixin,
     Notice,
@@ -73,14 +76,12 @@ from hydrolog.statistics import (
     HalfYearExtremes,
     HalfYearValues,
     LowFlowAnalysis,
-    LowFlowEmpiricalFrequency,
     LowFlowFrequencyResult,
     RunoffVolumes,
     annual_extremes_from_half_years,
     baseflow_separation,
     calculate_characteristic_values,
     characteristic_values_from_half_years,
-    exceedance_values,
     fit_fisher_tippett_minima,
     flow_regime,
     runoff_volumes,
@@ -93,7 +94,6 @@ from hydrolog.statistics._hydrological_year import (
     incomplete_years_details,
     on_daily_calendar,
 )
-from hydrolog.statistics._types import compute_non_exceedance_positions
 from hydrolog.statistics.baseflow import (
     BASEFLOW_ALPHA,
     BASEFLOW_PASSES,
@@ -102,7 +102,6 @@ from hydrolog.statistics.baseflow import (
 from hydrolog.statistics.baseflow import (
     MIN_YEAR_DAYS as BASEFLOW_MIN_YEAR_DAYS,
 )
-from hydrolog.statistics.intervals import confidence_levels
 from hydrolog.statistics.volumes import DAY_SECONDS
 
 __all__ = [
@@ -899,7 +898,7 @@ def stats_low_flow_sequences(
     threshold is given, or the mean of the annual minima of the period (SNQ, SNW:
     ``snx`` of :func:`hydrolog.statistics.calculate_characteristic_values`), or the
     value of the duration curve exceeded on ``exceedance_percent`` % of the days
-    (Q70, Q90: :func:`hydrolog.statistics.exceedance_values`). The yearly summary
+    (Q70, Q90: :func:`statystyk.duration.exceedance_values`). The yearly summary
     counts a sequence in the hydrological year in which it starts.
 
     Parameters

@@ -18,7 +18,12 @@ is the ``notices`` of Hydrolog's :class:`~szkarpawa.Tool`:
   those codes are made from the classes and word the details as the class does;
 * an ``own_text`` code carries the English text of its emitter and no details: the
   notices of the routing models (``tail_extended``...; the routing code is not changed,
-  plan D1). Their template only says what such a notice means.
+  plan D1). Their template only says what such a notice means;
+* the codes that only the deprecated aliases of Statystyk's and Meteorolog's commands
+  (Nogat ECO-108) still give, such as those of the flood frequency analysis
+  (``short_record``, ``ks_test_approximate``, ``distribution_left_out``,
+  ``outside_support``), keep the level, template and detail keys of the code in those
+  programs, until Hydrolog 0.15.0 removes the aliases.
 
 ``route network`` starts the message of a node's notice with ``"<node id>: "`` and
 gives it ``details.node_id``. A routing model or a library warning has no other
@@ -39,15 +44,11 @@ from szkarpawa import (
 )
 
 from hydrolog._warnings import (
-    DistributionLeftOut,
     IncompleteYears,
     IntervalNotComputed,
     IuhPeakUndefined,
-    KsTestApproximate,
     NegativeQuantiles,
-    OutsideSupport,
     PositionsIgnored,
-    ShortRecord,
     SmallSample,
     UhModelMismatch,
     UhSubsteps,
@@ -249,10 +250,33 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         ("size_chars", "page_chars"),
     ),
     warning_spec(SmallSample),
-    warning_spec(ShortRecord),
-    warning_spec(KsTestApproximate),
-    warning_spec(DistributionLeftOut),
-    warning_spec(OutsideSupport),
+    NoticeSpec(
+        "short_record",
+        "warning",
+        "KZGW (2017) requires at least {minimum} years of data for flood frequency "
+        "analysis; the sample has {years}.",
+        ("years", "minimum"),
+    ),
+    NoticeSpec(
+        "ks_test_approximate",
+        "warning",
+        "Kolmogorov-Smirnov test critical values are invalid when parameters are "
+        "estimated from the same data. Use AIC, or A² against the critical values "
+        "of its fit (L-moments fits only), for model selection.",
+    ),
+    NoticeSpec(
+        "distribution_left_out",
+        "warning",
+        "{cause}; the distribution is left out.",
+        ("distribution", "fit_method", "reason", "cause"),
+    ),
+    NoticeSpec(
+        "outside_support",
+        "warning",
+        "The {distribution} distribution fitted by {fit_method} gives no density to "
+        "the annual maxima {values}: its AIC is undefined (null) and it ranks last.",
+        ("distribution", "fit_method", "values"),
+    ),
     warning_spec(NegativeQuantiles),
     warning_spec(IntervalNotComputed),
     warning_spec(UnknownHyetographType),

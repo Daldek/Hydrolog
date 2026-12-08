@@ -30,16 +30,12 @@ from szkarpawa import SzkarpawaWarning, render
 
 __all__ = [
     "LIBRARY_WARNINGS",
-    "DistributionLeftOut",
     "HydrologWarning",
     "IncompleteYears",
     "IntervalNotComputed",
     "IuhPeakUndefined",
-    "KsTestApproximate",
     "NegativeQuantiles",
-    "OutsideSupport",
     "PositionsIgnored",
-    "ShortRecord",
     "SmallSample",
     "UhModelMismatch",
     "UhSubsteps",
@@ -95,60 +91,6 @@ class SmallSample(HydrologWarning):
     keys = ("years", "minimum")
 
 
-class ShortRecord(HydrologWarning):
-    """A flood frequency sample is shorter than KZGW (2017) requires.
-
-    Details: ``years`` in the sample and the ``minimum`` number of years.
-    """
-
-    template = (
-        "KZGW (2017) requires at least {minimum} years of data for flood frequency "
-        "analysis; the sample has {years}."
-    )
-    keys = ("years", "minimum")
-
-
-class KsTestApproximate(HydrologWarning):
-    """The Kolmogorov-Smirnov test of a fitted distribution is approximate.
-
-    The parameters are estimated from the same data, so the critical values do not
-    apply. No details.
-    """
-
-    template = (
-        "Kolmogorov-Smirnov test critical values are invalid when parameters are "
-        "estimated from the same data. Use AIC, or A² against the critical values "
-        "of its fit (L-moments fits only), for model selection."
-    )
-    keys = ()
-
-
-class DistributionLeftOut(HydrologWarning):
-    """A fit method gives no parameters of a distribution, which is left out.
-
-    Details: the ``distribution``, the ``fit_method``, the ``reason`` (the
-    ``details.reason`` of the fit's error) and the ``cause``, that error's message.
-    """
-
-    template = "{cause}; the distribution is left out."
-    keys = ("distribution", "fit_method", "reason", "cause")
-
-
-class OutsideSupport(HydrologWarning):
-    """Annual maxima have no density under a fitted distribution.
-
-    Details: the ``distribution``, the ``fit_method`` that fitted it and the annual
-    maxima (``values``) outside its support; its log-likelihood is -inf, so its AIC is
-    infinite (null in JSON).
-    """
-
-    template = (
-        "The {distribution} distribution fitted by {fit_method} gives no density to "
-        "the annual maxima {values}: its AIC is undefined (null) and it ranks last."
-    )
-    keys = ("distribution", "fit_method", "values")
-
-
 class NegativeQuantiles(HydrologWarning):
     """Low-flow quantiles would be negative discharges and are left out (NaN).
 
@@ -169,12 +111,16 @@ class IntervalNotComputed(HydrologWarning):
     """An interval of an estimate, or one bound of it, is not computed (null).
 
     The entries of ``intervals`` (ECO-091) whose method, bounds and samples are null,
-    or the bounds a discharge or a precipitation cannot take. Details: the ``reason``,
-    the ``confidence_levels`` it concerns, the ``distribution`` and ``fit_method`` of
-    the fit (``None`` for the median annual flow-duration curve), the
-    ``return_periods`` [years] whose bound is null (``below_physical_range`` only, else
-    ``None``), and for ``too_few_complete_years`` the ``complete_years`` of the series
-    and the ``required_years`` of each level (else ``None``). The reasons:
+    or the bounds a discharge or a precipitation cannot take. Hydrolog's low-flow
+    frequency analysis issues it for a fit whose likelihood is not regular; Statystyk
+    issues the same code with the same wording for the other reasons (a bound of the
+    low flows below 0 included), and its commands pass them to Hydrolog's deprecated
+    aliases (ECO-108). Details: the ``reason``, the ``confidence_levels`` it concerns,
+    the ``distribution`` and ``fit_method`` of the fit (``None`` for the median annual
+    flow-duration curve), the ``return_periods`` [years] whose bound is null
+    (``below_physical_range`` only, else ``None``), and for ``too_few_complete_years``
+    the ``complete_years`` of the series and the ``required_years`` of each level
+    (else ``None``). The reasons:
 
     - ``fit_method``: the method of moments and least squares have no interval;
     - ``bootstrap_failures``: fewer bootstrap samples of an L-moments fit could be
@@ -338,10 +284,6 @@ class PositionsIgnored(HydrologWarning):
 
 LIBRARY_WARNINGS: Final[tuple[type[HydrologWarning], ...]] = (
     SmallSample,
-    ShortRecord,
-    KsTestApproximate,
-    DistributionLeftOut,
-    OutsideSupport,
     NegativeQuantiles,
     IntervalNotComputed,
     IncompleteYears,

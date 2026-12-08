@@ -2,18 +2,14 @@
 
 Sources of the expected values:
 
-* Sen's slope, its interval and the Mann-Kendall S: Gilbert, R.O. (1987), Statistical
-  Methods for Environmental Pollution Monitoring, Example 16.5 (pp. 218-219) and
-  Exercises 16.1-16.3 with their answers (p. 224).
 * Dynowska's regime types: the mean Pardé coefficients of the five types in
   Wrzesiński, D. (2018), Badania Fizjograficzne A69, Table 1 (pp. 253-254).
 * Walsh and Lawler's (1981) seasonality index: its bounds 0 and 1.83.
 * The Lyne and Hollick filter: the data and BFIs of Ladson et al. (2013), Australasian
   Journal of Water Resources 17(1), as published with the authors' code
   (github.com/TonyLadson/BaseflowSeparation_LyneHollick, ``BFI_example.R``).
-* Without a published example (computed by hand in the comments): Pardé's coefficients,
-  the circular mean date, the harmonics of an exact sinusoid, the recession constant of
-  an exponential recession.
+* Without a published example (computed by hand in the comments): Pardé's coefficients
+  and the recession constant of an exponential recession.
 """
 
 from __future__ import annotations
@@ -26,14 +22,11 @@ import pytest
 
 from hydrolog.exceptions import CalculationError, InvalidParameterError
 from hydrolog.statistics import (
-    annual_cycle,
-    circular_mean_date,
     dynowska_regime_type,
     flow_regime,
     lyne_hollick_filter,
     recession_constant,
     seasonality_index,
-    sen_slope,
 )
 from hydrolog.tool import TOOL
 
@@ -62,19 +55,6 @@ def days(first: str, count: int) -> list[str]:
 
 def envelope(command: str, **options: Any) -> dict[str, Any]:
     return TOOL.run_command(command, options).to_dict()
-
-
-class TestSenSlope:
-    def test_gilbert_example_16_5_with_two_values_in_a_time_period(self):
-        times = np.array([1, 1, 1, 2, 3, 3, 4, 5], dtype=float)
-        data = np.array([10, 22, 21, 30, 22, 30, 40, 40], dtype=float)
-        estimate = sen_slope(data, times, var_s=58.1, alpha=0.10)
-        # 24 slopes (the pairs of one time period have none), median 5.5; the 90 %
-        # interval interpolates between the 5th and 6th and the 19th and 20th slopes
-        assert estimate.n_slopes == 24
-        assert estimate.slope == 5.5
-        assert estimate.lower == pytest.approx(2.6, abs=0.05)
-        assert estimate.upper == pytest.approx(9.3, abs=0.05)
 
 
 class TestRegime:
@@ -131,49 +111,6 @@ class TestRegime:
         assert (document["first_year"], document["last_year"]) == (2021, 2021)
         assert document["period_years"] == 1
         assert [n["code"] for n in result["notices"]] == ["short_reference_period"]
-
-
-class TestSeasonality:
-    def test_the_mean_of_dates_symmetric_about_a_day(self):
-        mean = circular_mean_date(["2001-03-22", "2001-04-11"])  # days 81 and 101
-        # the mean angle is that of day 91 (1 April) of the common year, read back on
-        # a year of 365.25 days: (91 - 0.5) * 365.25 / 365 + 0.5
-        assert mean.mean_day == pytest.approx(90.5 * 365.25 / 365 + 0.5)
-        assert mean.mean_date == "04-01"
-        assert mean.concentration == pytest.approx(math.cos(2 * math.pi * 10 / 365))
-
-    def test_the_mean_crosses_the_new_year(self):
-        mean = circular_mean_date(["2000-12-27", "2001-01-06"])
-        assert mean.mean_date == "01-01"
-        assert mean.concentration > 0.99
-
-
-class TestHarmonics:
-    def test_an_exact_sinusoid_is_recovered(self):
-        dates, steps = [], []
-        for year, length in ((2020, 366), (2021, 365), (2022, 365)):
-            dates.append(np.datetime64(f"{year - 1}-11-01") + np.arange(length))
-            steps.append(np.arange(length, dtype=float))  # t = 0 on 1 November
-        t = np.concatenate(steps)
-        values = 10 + 7 * np.cos(2 * np.pi * (t - 200) / 365.25)
-        values += 0.5 * np.cos(4 * np.pi * (t - 30) / 365.25)
-        cycle = annual_cycle(values, np.concatenate(dates), 2)
-        fit = cycle.period
-        first, second = fit.harmonics
-        assert fit.mean == pytest.approx(10.0)
-        assert first.amplitude == pytest.approx(7.0)
-        assert first.phase_day == pytest.approx(201.0)  # t = 200 is day 201
-        assert second.amplitude == pytest.approx(0.5)
-        assert second.phase_day == pytest.approx(31.0)
-        assert fit.r_squared == pytest.approx(1.0)
-        assert first.explained_variance is not None
-        assert second.explained_variance is not None
-        assert first.explained_variance + second.explained_variance == pytest.approx(
-            1.0
-        )
-        # the half-year harmonic adds its variance 0.5²/2 of the total 7²/2 + 0.5²/2
-        assert second.explained_variance == pytest.approx(0.25 / 49.25, rel=0.01)
-        assert [row.year for row in cycle.years] == [2020, 2021, 2022]
 
 
 class TestBaseflow:

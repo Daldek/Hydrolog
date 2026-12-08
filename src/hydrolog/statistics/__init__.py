@@ -1,23 +1,24 @@
-"""Statistical analysis module for hydrological data.
+"""Hydrological statistics of a discharge or stage series.
 
 Provides:
 - Characteristic values of the first and second degree (Polish system: NNQ–WWQ),
   from a daily series or IMGW-PIB's half-year characteristics
-- Events and days beyond a level (threshold level method)
-- Duration curves and class frequencies
 - Runoff volumes
-- The flow regime (Pardé's coefficients, Dynowska's types), the seasonality of annual
-  extremes (circular statistics of their dates) and the harmonics of the annual cycle
+- The flow regime (Pardé's coefficients, Dynowska's types, Walsh and Lawler's
+  seasonality index of the monthly volumes)
 - Baseflow (Lyne and Hollick's filter) and the recession constant
 - Hydrological signatures of the CAMELS data sets: the slope of the duration curve,
   high- and low-flow days, the share of days without flow, the half-flow date
-- Flood frequency analysis (GEV, Log-Normal, Pearson III, Weibull)
-- Low-flow frequency analysis (Fisher-Tippett, drought sequences)
-- Mann-Kendall trend test for series stationarity, with Sen's slope
-- Homogeneity tests of a split series (Mann-Whitney U, Kolmogorov-Smirnov, Pettitt)
+- Low-flow frequency analysis (Fisher-Tippett distribution of minima) and drought
+  sequences
+
+The general statistics of a series (frequency analysis of annual maxima and the
+intervals of its quantiles, trend and homogeneity tests, harmonics and seasonality,
+events beyond a threshold, duration curves, daily and monthly statistics) are
+Statystyk's (``statystyk``, Nogat ECO-108), on which the low flows and the signatures
+build; the meteorological statistics are Meteorolog's (``meteorolog``).
 """
 
-from hydrolog.statistics._types import EmpiricalFrequency, LowFlowEmpiricalFrequency
 from hydrolog.statistics.baseflow import (
     BaseflowSeparation,
     BaseflowYear,
@@ -31,65 +32,17 @@ from hydrolog.statistics.baseflow import (
 from hydrolog.statistics.characteristic import (
     CHARACTERISTIC_KEYS,
     CharacteristicValues,
-    DailyStatistics,
     FirstDegreeValues,
     HalfYearExtremes,
     HalfYearPart,
     HalfYearValues,
-    MonthlyStatistics,
     PeriodValues,
     SecondDegreeValues,
     annual_extremes_from_half_years,
     calculate_characteristic_values,
-    calculate_daily_statistics,
-    calculate_monthly_statistics,
     characteristic_labels,
     characteristic_values_from_half_years,
     first_degree_labels,
-)
-from hydrolog.statistics.duration import (
-    CURVE_PERCENTS,
-    DEFAULT_PERCENTS,
-    DurationClass,
-    DurationCurve,
-    ModalClass,
-    duration_curve,
-    exceedance_values,
-)
-from hydrolog.statistics.events import (
-    ThresholdEvent,
-    ThresholdEvents,
-    ThresholdEventYear,
-    threshold_events,
-    threshold_runs,
-)
-from hydrolog.statistics.harmonics import (
-    AnnualCycle,
-    Harmonic,
-    HarmonicFit,
-    HarmonicYear,
-    annual_cycle,
-    harmonic_fit,
-)
-from hydrolog.statistics.high_flows import (
-    FIT_METHODS,
-    FitMethod,
-    FloodFrequencyAnalysis,
-    FrequencyAnalysisResult,
-)
-from hydrolog.statistics.homogeneity import (
-    HomogeneityPart,
-    HomogeneityResult,
-    PettittResult,
-    TwoSampleTestResult,
-    homogeneity_tests,
-)
-from hydrolog.statistics.intervals import (
-    BootstrapInterval,
-    ConfidenceInterval,
-    DeltaInterval,
-    quantile_interval_bootstrap,
-    quantile_interval_delta,
 )
 from hydrolog.statistics.low_flows import (
     LowFlowAnalysis,
@@ -106,15 +59,6 @@ from hydrolog.statistics.regime import (
     flow_regime,
     seasonality_index,
 )
-from hydrolog.statistics.seasonality import (
-    CircularMean,
-    DatedExtreme,
-    ExtremeSeasonality,
-    circular_mean_date,
-    daily_extremes,
-    extreme_seasonality,
-    half_year_extremes,
-)
 from hydrolog.statistics.signatures import (
     FlowDays,
     fdc_slope,
@@ -122,12 +66,6 @@ from hydrolog.statistics.signatures import (
     high_flow_days,
     low_flow_days,
     zero_flow_fraction,
-)
-from hydrolog.statistics.stationarity import (
-    MannKendallResult,
-    SenSlope,
-    mann_kendall_test,
-    sen_slope,
 )
 from hydrolog.statistics.volumes import (
     DAY_SECONDS,
@@ -152,24 +90,6 @@ __all__ = [
     "characteristic_labels",
     "characteristic_values_from_half_years",
     "first_degree_labels",
-    "DailyStatistics",
-    "MonthlyStatistics",
-    "calculate_daily_statistics",
-    "calculate_monthly_statistics",
-    # Events beyond a level
-    "ThresholdEvent",
-    "ThresholdEventYear",
-    "ThresholdEvents",
-    "threshold_events",
-    "threshold_runs",
-    # Duration curves
-    "CURVE_PERCENTS",
-    "DEFAULT_PERCENTS",
-    "DurationClass",
-    "DurationCurve",
-    "ModalClass",
-    "duration_curve",
-    "exceedance_values",
     # Runoff volumes
     "DAY_SECONDS",
     "MonthVolume",
@@ -183,21 +103,6 @@ __all__ = [
     "dynowska_regime_type",
     "flow_regime",
     "seasonality_index",
-    # Seasonality of annual extremes
-    "CircularMean",
-    "DatedExtreme",
-    "ExtremeSeasonality",
-    "circular_mean_date",
-    "daily_extremes",
-    "extreme_seasonality",
-    "half_year_extremes",
-    # Harmonics of the annual cycle
-    "AnnualCycle",
-    "Harmonic",
-    "HarmonicFit",
-    "HarmonicYear",
-    "annual_cycle",
-    "harmonic_fit",
     # Baseflow
     "BaseflowSeparation",
     "BaseflowYear",
@@ -214,34 +119,10 @@ __all__ = [
     "high_flow_days",
     "low_flow_days",
     "zero_flow_fraction",
-    # Flood frequency
-    "FloodFrequencyAnalysis",
-    "FrequencyAnalysisResult",
-    "FIT_METHODS",
-    "FitMethod",
-    "EmpiricalFrequency",
-    # Intervals of the quantiles (ECO-091)
-    "ConfidenceInterval",
-    "BootstrapInterval",
-    "DeltaInterval",
-    "quantile_interval_bootstrap",
-    "quantile_interval_delta",
     # Low-flow
     "LowFlowAnalysis",
     "LowFlowFrequencyResult",
-    "LowFlowEmpiricalFrequency",
     "LowFlowSequence",
     "LowFlowAnalysisResult",
     "fit_fisher_tippett_minima",
-    # Stationarity
-    "mann_kendall_test",
-    "MannKendallResult",
-    "SenSlope",
-    "sen_slope",
-    # Homogeneity
-    "homogeneity_tests",
-    "HomogeneityPart",
-    "HomogeneityResult",
-    "TwoSampleTestResult",
-    "PettittResult",
 ]

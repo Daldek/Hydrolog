@@ -25,6 +25,7 @@ from statystyk.tool import TOOL as STATYSTYK
 from szkarpawa import Command, Option, Tool
 from szkarpawa.testing import corpus
 
+from hydrolog.catalog import NOTICES
 from hydrolog.tool import TOOL
 from tests.contract.test_reference_corpus import RECORDING_PLATFORM, REFERENCE
 
@@ -152,6 +153,22 @@ def test_every_case_of_an_alias_is_what_its_replacement_gives(alias, path, case)
         _as_replacement(alias, case.canonical), _without_schema(current)
     )
     assert comparison.holds(case.bound), comparison.differences[:5]
+
+
+def test_every_notice_of_an_alias_s_corpus_is_in_hydrologs_registry():
+    """An alias answers in Hydrolog's envelope: each notice its corpus records, those
+    of the replacing program included, has its code in Hydrolog's registry, though
+    Hydrolog's own analyses no longer give some (``short_record``,
+    ``outside_support``)."""
+    recorded = {
+        notice["code"]
+        for alias in ALIASES
+        for case in corpus.load(corpus.corpus_path(REFERENCE, alias.name)).cases
+        for notice in case.canonical.get("notices", [])
+    }
+
+    assert "deprecated" in recorded
+    assert sorted(recorded - NOTICES.keys()) == []
 
 
 _EXPORT: Final = {

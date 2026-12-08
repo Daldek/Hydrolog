@@ -11,8 +11,15 @@ The annual minima are those of the *complete* Polish hydrological years (1 Novem
 with a warning. The return periods of low flows are non-exceedance return periods
 (a flow equalled or undercut once in *T* years): the fitted quantiles
 (:class:`LowFlowFrequencyResult`) and the empirical plotting positions
-(:class:`~hydrolog.statistics.LowFlowEmpiricalFrequency`) follow the same
-convention.
+(:class:`statystyk._types.LowFlowEmpiricalFrequency`) follow the same convention.
+
+The general statistics the analysis builds on are Statystyk's (Nogat ECO-108): the
+maximum-likelihood fit of the GEV (:func:`statystyk.frequency.fit_maximum_likelihood`),
+the plotting positions (:mod:`statystyk._types`), the delta interval of the quantiles
+(:func:`statystyk.intervals.quantile_interval_delta`) and the runs of days below a
+threshold (:func:`statystyk.events.threshold_runs`). The Fisher-Tippett distribution of
+minima (:data:`SPECS`) and the low-flow sequences with their deficit volumes
+(:data:`TIER_B`) are Hydrolog's formulas.
 
 References
 ----------
@@ -40,8 +47,25 @@ from typing import Final, NamedTuple
 import numpy as np
 from numpy.typing import NDArray
 from scipy.stats import genextreme, kstest
+from statystyk._types import (
+    EmpiricalFrequency,
+    LowFlowEmpiricalFrequency,
+    compute_non_exceedance_positions,
+    compute_plotting_positions,
+)
+from statystyk.events import threshold_runs
+from statystyk.frequency import FittedParameters, fit_maximum_likelihood, gev_quantiles
+from statystyk.intervals import (
+    ConfidenceInterval,
+    confidence_levels,
+    interval_entries,
+    intervals_not_computed,
+    quantile_interval_delta,
+)
 from szkarpawa import JsonResultMixin, checked_inputs, checked_outputs
 from szkarpawa.nogat_formulas import (
+    UNITS,
+    Constant,
     Constraint,
     FormulaSpec,
     Limit,
@@ -51,6 +75,7 @@ from szkarpawa.nogat_formulas import (
     Range,
     Scaling,
     Source,
+    TierBSpec,
     Tolerance,
     Values,
     Variable,
@@ -70,35 +95,43 @@ from hydrolog.statistics._hydrological_year import (
     incomplete_years_details,
     on_daily_calendar,
 )
-from hydrolog.statistics._types import (
-    EmpiricalFrequency,
-    LowFlowEmpiricalFrequency,
-    compute_non_exceedance_positions,
-    compute_plotting_positions,
-)
-from hydrolog.statistics.events import threshold_runs
-from hydrolog.statistics.frequency import (
-    _ANY_VALUE,
-    _MINIMA,
-    _SMITH_1985,
-    _WMO_1029,
-    _WMO_1029_URL,
-    _count,
-    _maximum_likelihood,
-    _not_constant,
-    fit_maximum_likelihood,
-    gev_quantiles,
-)
-from hydrolog.statistics.intervals import (
-    ConfidenceInterval,
-    confidence_levels,
-    interval_entries,
-    intervals_not_computed,
-    quantile_interval_delta,
-)
 
 _DEFAULT_RETURN_PERIODS = np.array([2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 500.0, 1000.0])
 _MIN_RELIABLE_YEARS = 10  # below it the estimates may be unreliable
+
+# --- sources and ranges of the specs ------------------------------------------------
+
+_SMITH_1985: Final = (
+    "Smith, R.L. (1985). Maximum likelihood estimation in a class of nonregular "
+    "cases. Biometrika 72(1), 67-90"
+)
+_WMO_1029: Final = (
+    "WMO (2008). Manual on Low-flow Estimation and Prediction, Operational Hydrology "
+    "Report No. 50, WMO-No. 1029"
+)
+_WMO_1029_URL: Final = "https://library.wmo.int/idurl/4/32176"
+_ANY_VALUE: Final = Range(
+    test_low=-1.0e6,
+    test_high=1.0e6,
+    test_reason=(
+        "the formulas are homogeneous in the unit of the sample (their scalings), so "
+        "any bound tests their arithmetic: a million m3/s exceeds the discharge of "
+        "every river, and a stage may lie below its gauge's zero, so the same bound "
+        "holds below 0"
+    ),
+)
+"""Any finite value: an annual minimum of a discharge or of a stage."""
+_MINIMA: Final = Range(
+    low=0.0,
+    high=78.0,
+    source=Source(
+        citation=_WMO_1029,
+        locator="table 7.1, p. 64: the AM(7) annual minima of stations 223204 and "
+        "223207, 0 to 78 in the unit of the table",
+        url=_WMO_1029_URL,
+    ),
+)
+"""The annual minima of the worked examples of WMO-No. 1029."""
 
 
 # ---------------------------------------------------------------------------
@@ -368,10 +401,11 @@ class LowFlowAnalysis:
         minimum of a sample is the negative of the maximum of the negated sample,
         ``min(x) = -max(-x)``, the parameters are estimated by maximum
         likelihood from the *negated* minima with :data:`scipy.stats.genextreme`
-        (Fisher & Tippett 1928; Gumbel 1958; Coles 2001, ch. 3), by the search of
-        maximum likelihood of :class:`~hydrolog.statistics.FloodFrequencyAnalysis`
-        (the standardised sample, the L-moments' start, run again until it gains
-        nothing). The quantile of the minima with non-exceedance probability
+        (Fisher & Tippett 1928; Gumbel 1958; Coles 2001, ch. 3), by Statystyk's
+        search of maximum likelihood
+        (:func:`statystyk.frequency.fit_maximum_likelihood`: the standardised
+        sample, the L-moments' start, run again until it gains nothing). The
+        quantile of the minima with non-exceedance probability
         ``p = 1/T`` is ``Q_T = -genextreme.isf(p, c, loc=-loc, scale=scale)``, the
         flow that is equalled or *not exceeded* once in *T* years on average.
 
@@ -524,7 +558,7 @@ class LowFlowAnalysis:
 
         The flows are laid on the calendar of their dates: a day whose date is
         absent or whose flow is ``NaN`` has no value, is never below the threshold
-        and counts as a gap day (:func:`hydrolog.statistics.threshold_runs`), so a
+        and counts as a gap day (:func:`statystyk.events.threshold_runs`), so a
         series with gaps in the record has its sequences across them.
 
         Parameters
@@ -791,6 +825,21 @@ _NEGATED: Final = (
 )
 
 
+def _negated_fit(minima: NDArray[np.float64]) -> FittedParameters | None:
+    """Return the maximum-likelihood GEV of the negated minima, None without one.
+
+    Statystyk's :func:`~statystyk.frequency.fit_maximum_likelihood` refuses a sample
+    whose likelihood has no maximum its search settles on (its precondition
+    ``likelihood_has_a_maximum``), the only one of its preconditions the negated
+    minima can fail once those of ``fisher_tippett_minima`` before it hold. Its
+    search is cached by the sample's bytes, so the precondition and the fit run one.
+    """
+    try:
+        return fit_maximum_likelihood(-minima, "gev")
+    except InvalidParameterError:
+        return None
+
+
 def _gev_of_the_negated(run: Callable[..., Values]) -> None:
     """Assert that the fit is the mirrored maximum-likelihood GEV of the negated."""
     periods = [1.5, 2.0, 10.0, 100.0, 1000.0]
@@ -920,24 +969,33 @@ FISHER_TIPPETT: Final = FormulaSpec(
         ),
     ),
     constraints=(
-        _count(
-            4,
-            Source(
+        Constraint(
+            name="enough_values",
+            cls="precondition",
+            check=lambda x: x.array("minima").size >= 4,
+            text="n >= 4",
+            source=Source(
                 citation=_SMITH_1985,
                 locator="n values fit n parameters exactly, where the likelihood "
                 "has no maximum: one value more than the three parameters",
                 access="author-provided",
             ),
-            "minima",
+            satisfied={"minima": [1.0, 2.0, 4.0, 8.0, 16.0]},
+            violated={"minima": [1.0, 2.0, 4.0]},
+            boundary={"minima": [1.0, 2.0, 4.0, 8.0]},
         ),
-        _not_constant(
-            Source(
+        Constraint(
+            name="values_not_all_equal",
+            cls="precondition",
+            check=lambda x: bool(np.ptp(x.array("minima")) > 0.0),
+            text="min(x) < max(x)",
+            source=Source(
                 citation=_WMO_1029,
                 locator="sect. 7.5: a distribution of the minima needs their spread",
                 url=_WMO_1029_URL,
             ),
-            "minima",
-            satisfied=(5.0, 6.0, 6.0, 7.0),
+            satisfied={"minima": [5.0, 6.0, 6.0, 7.0]},
+            violated={"minima": [5.0, 5.0, 5.0, 5.0]},
         ),
         Constraint(
             name="discharges_not_negative",
@@ -960,9 +1018,7 @@ FISHER_TIPPETT: Final = FormulaSpec(
         Constraint(
             name="likelihood_has_a_maximum",
             cls="precondition",
-            check=lambda x: (
-                _maximum_likelihood("gev", -x.array("minima")).parameters is not None
-            ),
+            check=lambda x: _negated_fit(x.array("minima")) is not None,
             text="the GEV likelihood of the negated minima has a maximum the search "
             "settles on (precondition likelihood_has_a_maximum of "
             "fit_maximum_likelihood)",
@@ -1017,8 +1073,8 @@ FISHER_TIPPETT: Final = FormulaSpec(
     traps={
         "singular_at_bound": "constraint case likelihood_has_a_maximum-violated: the "
         "density infinite at a bound placed on a value",
-        "unbounded_iteration": "the search of fit_maximum_likelihood "
-        "(tests/unit/test_formulas_flood_frequency.py, "
+        "unbounded_iteration": "the search of Statystyk's fit_maximum_likelihood "
+        "(its tests/unit/test_formulas_flood_frequency.py, "
         "test_a_search_that_does_not_settle_is_refused)",
         "gap_propagation": "type case minima-nan_element: a gap is refused; the gaps "
         "of the quantiles are the negative discharges",
@@ -1085,10 +1141,10 @@ def fisher_tippett_minima(
         return_periods_years=return_periods_years,
         variable=variable,
     )
-    search = _maximum_likelihood("gev", -x.array("minima")).parameters
-    if search is None:  # the precondition likelihood_has_a_maximum holds
+    fit = _negated_fit(x.array("minima"))
+    if fit is None:  # the precondition likelihood_has_a_maximum holds
         raise CalculationError("fisher_tippett_minima: the search ended without a fit")
-    c, loc_negated, scale = search
+    c, loc_negated, scale = fit
     fitted = genextreme(c, loc=loc_negated, scale=scale)
     periods = x.array("return_periods_years")
     # the non-exceedance 1/T of the minima is the exceedance 1/T of the negated
@@ -1116,3 +1172,77 @@ def fisher_tippett_minima(
 
 SPECS: Final = (FISHER_TIPPETT,)
 """The Tier A formulas of the module, in the order of ``docs/FORMULAS.md``."""
+
+# --- the Tier B formulas of the low-flow sequences ----------------------------------
+
+_THRESHOLD_LEVEL: Final = Source(
+    citation="WMO (2008). Manual on Low-flow Estimation and Prediction, WMO-No. 1029, "
+    "Operational Hydrology Report No. 50 (Gustard, A. and Demuth, S., eds.)",
+    locator="sect. 8.2, pp. 71-72: a deficit starts when the flow goes below the "
+    "threshold and ends as soon as it returns above it, with its duration, volume, "
+    "minimum flow and time of occurrence; the IT method pools deficits that occur "
+    "less than t_min days apart, d_pool = d_i + d_i+1 and v_pool = v_i + v_i+1 "
+    "(eqs. 8.1)",
+    url=_WMO_1029_URL,
+)
+_FLEIG: Final = Source(
+    citation="Fleig, A.K., Tallaksen, L.M., Hisdal, H. and Demuth, S. (2006). A global "
+    "evaluation of streamflow drought characteristics. Hydrology and Earth System "
+    "Sciences 10, 535-552",
+    locator="sect. 2.1, p. 539, eqs. (1) and (2): the full duration of a pooled "
+    "drought runs from the first day of the first event to the last day of the last, "
+    "the excess periods included, and its deficit volume is the sum of the pooled "
+    "deficits",
+    url="https://hess.copernicus.org/articles/10/535/2006/hess-10-535-2006.pdf",
+)
+_DAY: Final = Constant(
+    name="day",
+    value=UNITS["d"].factor,
+    unit="s/d",
+    symbol=r"\Delta t",
+    source=UNITS["d"].source,
+)
+
+TIER_B: Final = (
+    TierBSpec(
+        name="low_flow_sequences",
+        function="hydrolog.statistics.low_flows.LowFlowAnalysis.detect_sequences",
+        definition="the flows laid on the calendar of their dates; the runs of days "
+        "with a value below the threshold T, Q < T (threshold_runs, by default "
+        "min_duration_days 5 and max_gap_days 4); per sequence its duration in "
+        "calendar days (gap days included), the minimum and the mean of its days with "
+        "a value, the deficit sum(max(T - Q, 0)) over its days with a value in the "
+        "unit of the series times a day, its days without a value and whether the day "
+        "before (after) it has no value; the sum of the deficits, the longest "
+        "duration and the number of sequences",
+        convention="below is Q < T, as WMO-No. 1029 (p. 71) and the IMGW-PIB glossary "
+        "(29, 'niższe od') say, not Q <= T of Yevjevich in Tokarczyk (2010, p. 33) "
+        "or of lfstat; the deficit of a pooled sequence is the sum of the deficits of "
+        "its runs, the excess of the days between them not subtracted (Fleig et al. "
+        "2006, eq. 2; WMO-No. 1029, eq. 8.1(b); lfstat's vbt, while lfstat's volume "
+        "subtracts it); a day without a value adds no deficit and is a gap day; the "
+        "defaults are NIŻÓWKA's minimum of 5 days and pooling across 3 days "
+        "(Tokarczyk 2010, p. 34); any finite threshold, so a stage below its gauge's "
+        "zero too",
+        source=_FLEIG,
+    ),
+    TierBSpec(
+        name="low_flow_deficit_volumes",
+        function="hydrolog.operations.stats.stats_low_flow_sequences",
+        definition="the deficit of a discharge series in m3/s as a volume, "
+        "deficit_volume_m3 = deficit x 86,400 s/d [m3], of each sequence, of each "
+        "hydrological year and of the period; None for a stage (parameter H); a "
+        "sequence counts in the hydrological year of its first day, with its whole "
+        "duration and deficit",
+        convention="the day of 86,400 s (the SI's non-SI day, BIPM 2019, table 8, "
+        "from the units table of nogat_formulas): the daily deficits [m3/s] times the "
+        "days give m3, the deficit volume of WMO-No. 1029 (sect. 8.3 (c)(iii), 'the "
+        "sum of the daily deficit flows multiplied by the duration in days'); "
+        "Tokarczyk (2010, p. 34, eq. 1) sums (Q0 - Q_t) Δt with Δt a day",
+        source=_THRESHOLD_LEVEL,
+        constants=(_DAY,),
+    ),
+)
+"""The Tier B formulas of the module (CMP-2.2): the low-flow sequences of
+:meth:`LowFlowAnalysis.detect_sequences`, which runs Statystyk's ``threshold_runs``,
+and their volumes in ``stats low-flow-sequences``."""

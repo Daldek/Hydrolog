@@ -44,15 +44,7 @@ from hydrolog.runoff import (
     convolve_discrete,
     lookup_cn,
 )
-from hydrolog.statistics import (
-    FloodFrequencyAnalysis,
-    LowFlowAnalysis,
-    calculate_characteristic_values,
-    calculate_daily_statistics,
-    calculate_monthly_statistics,
-    homogeneity_tests,
-    mann_kendall_test,
-)
+from hydrolog.statistics import LowFlowAnalysis, calculate_characteristic_values
 
 
 def _dates(years: int = 31) -> np.ndarray:
@@ -69,11 +61,6 @@ def _daily_flows(dates: np.ndarray) -> np.ndarray:
     return (
         20.0 + 10.0 * np.sin(2 * np.pi * day / 365.25) + rng.uniform(0, 5, len(dates))
     )
-
-
-def _annual_maxima() -> np.ndarray:
-    rng = np.random.default_rng(7)
-    return rng.gumbel(loc=100.0, scale=25.0, size=40)
 
 
 _STATIONS = [
@@ -96,10 +83,6 @@ def _rating_curve():
     h = np.linspace(110.0, 300.0, 25)
     q = 0.05 * (h - 100.0) ** 1.6
     return RatingCurve(h, q).fit(h0_initial=100.0)
-
-
-def _flow_stats_nan():
-    return mann_kendall_test(np.array([1.0, 2.0, 3.0, 4.0, 5.0, 4.0, 7.0, 8.0]))
 
 
 def _low_flow_frequency():
@@ -260,41 +243,11 @@ CASES = [
         {"period_years": 31, "parameter": "Q"},
     ),
     (
-        "DailyStatistics",
-        lambda: calculate_daily_statistics(_daily_flows(_dates(3)), _dates(3)),
-        {},
-    ),
-    (
-        "MonthlyStatistics",
-        lambda: calculate_monthly_statistics(_daily_flows(_dates(3)), _dates(3)),
-        {"confidence_level": 0.95, "months": list(range(1, 13))},
-    ),
-    (
-        "FrequencyAnalysisResult",
-        lambda: FloodFrequencyAnalysis(_annual_maxima()).fit_gev(),
-        {"distribution_name": "gev"},
-    ),
-    (
-        "EmpiricalFrequency",
-        lambda: FloodFrequencyAnalysis(_annual_maxima()).empirical_frequency(),
-        {},
-    ),
-    (
         "LowFlowEmpiricalFrequency",
         lambda: LowFlowAnalysis(
             _daily_flows(_dates()), _dates()
         ).empirical_non_exceedance(),
         {},
-    ),
-    (
-        "MannKendallResult",
-        _flow_stats_nan,
-        {"trend_direction": "increasing"},
-    ),
-    (
-        "HomogeneityResult",
-        lambda: homogeneity_tests(_annual_maxima()),
-        {"n_years": 40, "split_year": None, "pettitt.change_point_year": None},
     ),
     (
         "LowFlowFrequencyResult",

@@ -67,12 +67,8 @@ if HAS_MATPLOTLIB:
     )
     from hydrolog.visualization.statistics import (
         plot_annual_hydrographs,
-        plot_daily_characteristics,
         plot_flow_histogram,
-        plot_frequency_comparison,
-        plot_frequency_curve,
         plot_low_flow_sequences,
-        plot_monthly_statistics,
         plot_non_exceedance_curve,
         plot_rating_curve,
         plot_water_level_frequency,
@@ -131,11 +127,7 @@ if HAS_MATPLOTLIB:
         # Interpolation
         "plot_stations_map",
         # Statistics & hydrometrics
-        "plot_frequency_curve",
-        "plot_frequency_comparison",
         "plot_non_exceedance_curve",
-        "plot_daily_characteristics",
-        "plot_monthly_statistics",
         "plot_annual_hydrographs",
         "plot_flow_histogram",
         "plot_low_flow_sequences",
