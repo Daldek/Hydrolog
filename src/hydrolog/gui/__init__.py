@@ -4,8 +4,9 @@ Plan 2026-11-02 (``docs/plans/2026-11-02-hydrolog-gui.md``). The page (``web/``,
 modules without a build) computes nothing: every hydrological value comes from the
 catalog through ``hydrolog server`` (Szkarpawa's :mod:`szkarpawa.server` with
 Hydrolog's :data:`~hydrolog.tool.TOOL`, ADR-0075), whose routes
-``api/v1/<group>/<verb>`` the page calls; they run the catalog's commands in warm
-worker processes, and nothing of a visitor's is kept on the server.
+``api/v1/<group>/<verb>`` the page calls, and its statistics from Statystyk's server
+at ``statystyk/api/v1/`` beside it (Nogat ECO-108); they run the catalogs' commands in
+warm worker processes, and nothing of a visitor's is kept on the server.
 
 * :func:`serve` -- the standalone server (``hydrolog gui serve``, ``127.0.0.1:8070``
   by default); it blocks until Ctrl+C or ``SIGTERM``.
@@ -50,19 +51,22 @@ def create_app(
     The app is the server's (:func:`szkarpawa.server.create_app` of Hydrolog's tool),
     its API at ``api/v1`` relative to the page: the catalog's routes,
     ``nogat-server/1`` with the page's address and regulamin, OpenAPI and the jobs.
-    Beside it the page has its files at the root, ``schemas/<file>``, ``terms.html``,
-    ``admin/`` and its routes ``api/terms``, ``api/stats/{event}``, ``api/feedback``
-    and ``api/admin/...`` (:mod:`hydrolog.gui._app`). Nothing of a visitor's is kept
-    on the server: no session, no file. The worker processes start with the app's
-    lifespan, or with the first run when a host does not run the lifespan of a mounted
-    app; they end with the lifespan, or when the interpreter exits.
+    Beside it are Statystyk's API at ``statystyk/api/v1`` (Szkarpawa's server of
+    Statystyk, whose analyses the page offers, Nogat ECO-108), the page's files at the
+    root, ``schemas/<file>``, ``terms.html``, ``admin/`` and the page's routes
+    ``api/terms``, ``api/stats/{event}``, ``api/feedback`` and ``api/admin/...``
+    (:mod:`hydrolog.gui._app`). Nothing of a visitor's is kept on the server: no
+    session, no file. The worker processes of both APIs start with the app's lifespan,
+    or with their first run when a host does not run the lifespan of a mounted app;
+    they end with the lifespan, or when the interpreter exits.
 
     Parameters
     ----------
     workers : int, optional
-        Worker processes of the requests' runs (at least 1).
+        Worker processes of the requests' runs (at least 1), of each API.
     run_timeout_s : float, optional
-        Longest run of a request [s]; a longer one ends ``cancelled`` (``timeout``).
+        Longest run of a request [s] of either API; a longer one ends ``cancelled``
+        (``timeout``).
     data_dir : Path, optional
         The shared data directory (DEV-18.2): the reports of „Zgłoś uwagę” go to
         ``<data_dir>/hydrolog/feedback.sqlite3``, created by the first report, and a

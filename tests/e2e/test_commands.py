@@ -1,12 +1,15 @@
 """„Wszystkie polecenia” (plan D5, D7, D11, D14, D16, D17, slice S2) in Chromium.
 
 Against the real server of ``gui_server`` (its catalog and workers, the routes
-``api/v1/<group>/<verb>`` of ``hydrolog server``): a first visit chooses no command and
+``api/v1/<group>/<verb>`` of ``hydrolog server`` and ``statystyk/api/v1/<group>/<verb>``
+of Statystyk's server beside it, Nogat ECO-108): a first visit chooses no command and
 sends no run, a hint says what to do and links the guide's worked example; the list
 offers every command the server serves less those the GUI leaves out (``config show``,
-``commands guide``, ``commands batch`` and the group ``view``), by group under Polish
-titles, with the catalog's Polish summaries; its search folds case and diacritics, and a
-command is chosen in the list or by the hash. A form opens empty. The forms of ``uh
+``commands guide``, ``commands batch`` and the group ``view``), with Statystyk's
+analyses (``statystyk series …``, ``statystyk aggregate …``) after Hydrolog's ``stats``
+and none of the commands Statystyk and Meteorolog took over, by group under Polish
+titles, with the catalogs' Polish summaries; its search folds case and diacritics, and
+a command is chosen in the list or by the hash. A form opens empty. The forms of ``uh
 nash`` and ``scs effective`` check the catalog's bounds and the members of the chosen
 ``one_of`` group before a run and send only that group (``uh nash`` in the query of a
 ``GET``, ``scs effective`` as the JSON of a ``POST``), and show the meanings of the
@@ -20,7 +23,11 @@ Hydrolog reading the file does, and the guide's station file read for ``stats re
 chart's size and its call (CLI, Python, MCP); the inputs, not the results, survive a
 reload until „Wyczyść”, which returns to the first visit (no command, the bare hash, the
 hint); a phone in the dark theme runs a command through the sheets without scrolling
-sideways.
+sideways. ``statystyk series trend`` runs pasted values on Statystyk's route, its call
+(CLI, Python, MCP) naming Statystyk; ``statystyk aggregate monthly`` and Hydrolog's
+``stats characteristic`` give, of the guide's station file read in the browser, what
+each program gives reading the file; an old address of a meteorological statistic opens
+no command and says that Meteorolog computes it now.
 """
 
 import contextlib
@@ -35,7 +42,9 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+import pytest
 from playwright.sync_api import Locator, Page, Request, Response, expect
+from statystyk.tool import TOOL as STATYSTYK
 from szkarpawa.server._problems import from_document
 from szkarpawa.server._routes import query_options, served_commands
 
@@ -60,9 +69,18 @@ LEFT_OUT = frozenset(
 ``rest``: ``gui serve``, and ``soil hsg`` and ``soil hsg-stats``, whose rasters have no
 inline form), those the GUI does not offer (plan D5: ``config show``, ``commands
 guide``, ``commands batch``) and the views it reads for itself (the group ``view``)."""
+FRAMEWORK = frozenset({"commands", "config", "view"})
+"""Statystyk's groups the list leaves out: its framework's (catalog, settings, batch)
+and the views; of Statystyk the GUI offers the analyses only."""
+REPLACED = frozenset(command.name for command in TOOL.commands() if command.replaced_by)
+"""Hydrolog's commands that Statystyk and Meteorolog took over in 0.14.0: deprecated
+aliases no list names (``stats flood-frequency``, ``meteo spi``…)."""
+TREND = "statystyk series trend"
+MONTHLY = "statystyk aggregate monthly"
 RUN = re.compile(r"/api/v1/(?!commands/|view/)[a-z]+/[a-z-]+$")
-"""The path of a run: a command's route, not the page's reads of the catalog
-(``commands list``, ``commands schema``) or of the providers' lines (``view``)."""
+"""The path of a run: a command's route (Hydrolog's or, under ``statystyk/``,
+Statystyk's), not the page's reads of the catalogs (``commands list``, ``commands
+schema``) or of the providers' lines (``view``)."""
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 FLOOD_INFLOW = FIXTURES / "flood_inflow.csv"
 STATION = (
@@ -99,21 +117,49 @@ SIDEWAYS = """() => [document.documentElement,
   .map((element) => element.className || element.tagName)"""
 
 
+def tool_of(command: str) -> tuple[Any, str]:
+    """Return the program's tool and the catalog's name of ``command`` as the page names
+    it: Statystyk's ``series trend`` of ``statystyk series trend``, else Hydrolog's."""
+    program, _, name = command.partition(" ")
+    return (STATYSTYK, name) if program == "statystyk" else (TOOL, command)
+
+
 def entry(command: str) -> dict[str, Any]:
-    """Return the catalog entry (commands-1) of ``command``."""
-    document: dict[str, Any] = TOOL.command_schema(command).to_dict()
+    """Return the catalog entry (commands-1) of ``command`` (the page's name)."""
+    tool, name = tool_of(command)
+    document: dict[str, Any] = tool.command_schema(name).to_dict()
     return dict(document["commands"][0])
 
 
+def group_of(command: str) -> str:
+    """Return the group of ``command`` (the page's name), without the program."""
+    return tool_of(command)[1].split(" ")[0]
+
+
 def offered(tab: Tab) -> list[str]:
-    """Return the names of the commands the list offers: those ``GET
-    api/v1/commands/list`` gives a route (``rest``), less ``LEFT_OUT``."""
-    envelope = tab.page.request.get(tab.base + "api/v1/commands/list").json()
-    return [
+    """Return the page's names of the commands the list offers: those ``GET
+    api/v1/commands/list`` gives a route (``rest``), less ``LEFT_OUT``, with the
+    analyses of ``GET statystyk/api/v1/commands/list`` (not ``FRAMEWORK``) after
+    Hydrolog's group ``stats``, each named ``statystyk <group> <verb>``."""
+
+    def listed(path: str) -> list[dict[str, Any]]:
+        commands: list[dict[str, Any]] = tab.page.request.get(tab.base + path).json()[
+            "result"
+        ]["commands"]
+        return [item for item in commands if item["rest"]]
+
+    own = [
         item["name"]
-        for item in envelope["result"]["commands"]
-        if item["rest"] and item["name"] not in LEFT_OUT
+        for item in listed("api/v1/commands/list")
+        if item["name"] not in LEFT_OUT
     ]
+    analyses = [
+        f"statystyk {item['name']}"
+        for item in listed("statystyk/api/v1/commands/list")
+        if group_of(item["name"]) not in FRAMEWORK
+    ]
+    after = max(index for index, name in enumerate(own) if group_of(name) == "stats")
+    return [*own[: after + 1], *analyses, *own[after + 1 :]]
 
 
 def is_run(url: str) -> bool:
@@ -135,8 +181,10 @@ def options_sent(request: Request) -> dict[str, Any]:
 
 
 def open_section(tab: Tab, command: str | None = None) -> Page:
-    """Open the section at ``command``'s hash, or bare; wait for its form or hint."""
-    tab.open(f"#commands/{command.replace(' ', '/')}" if command else "#commands")
+    """Open the section at ``command``'s hash (its group and verb, without the
+    program: ``#commands/series/trend``), or bare; wait for its form or hint."""
+    path = tool_of(command)[1].replace(" ", "/") if command else ""
+    tab.open(f"#commands/{path}" if command else "#commands")
     if command:
         expect(tab.page.locator(HEAD)).to_have_text(command)
     else:
@@ -186,7 +234,8 @@ def call(panel: Locator, view: str) -> str:
         names = {"py": "Python", "mcp": "MCP"}
         panel.locator(".cli-head").get_by_role("radio", name=names[view]).click()
     expect(shown).to_have_attribute("data-view", view)
-    expect(shown).to_have_text(re.compile(r"^hydrolog " if view == "cli" else r"\S"))
+    program = r"^(?:hydrolog|statystyk) "
+    expect(shown).to_have_text(re.compile(program if view == "cli" else r"\S"))
     return shown.text_content() or ""
 
 
@@ -245,16 +294,30 @@ def test_a_first_visit_chooses_no_command_and_runs_nothing(tab: Tab) -> None:
 def test_the_list_offers_the_servers_commands_under_polish_titles(tab: Tab) -> None:
     page = open_section(tab)
     names = offered(tab)
-    catalog = [item["name"] for item in TOOL.list_commands().to_dict()["commands"]]
-    assert names == [name for name in catalog if name not in LEFT_OUT]
-    assert len(names) == 56  # the catalog's 63 commands less the seven left out
+    catalog = [
+        item["name"]
+        for item in TOOL.list_commands().to_dict()["commands"]
+        if item["name"] not in LEFT_OUT
+    ]
+    analyses = [
+        f"statystyk {item['name']}"
+        for item in STATYSTYK.list_commands().to_dict()["commands"]
+        if group_of(item["name"]) not in FRAMEWORK
+    ]
+    after = catalog.index("stats runoff-volume") + 1  # the last of Hydrolog's stats
+    assert names == [*catalog[:after], *analyses, *catalog[after:]]
+    # Hydrolog's 48 listed commands less the seven left out, and Statystyk's 12
+    # analyses; none of the 15 commands Statystyk and Meteorolog took over
+    assert len(names) == 53
+    assert len(REPLACED) == 15 and not REPLACED & set(names)
+    assert not [name for name in names if group_of(name) == "meteo"]
 
     items = page.locator(f"{POL} .cmd-list .cmd-item")
     expect(items).to_have_count(len(names))
-    # Each command under its group, the groups in catalog order, each with a title
+    # Each command under its group, the groups in the list's order, each with a title
     groups: dict[str, list[str]] = {}
     for name in names:
-        groups.setdefault(name.split(" ")[0], []).append(name)
+        groups.setdefault(group_of(name), []).append(name)
     shown = page.locator(f"{POL} .cmd-list").evaluate(GROUPED)
     assert [(heading.split(" · ")[0], under) for heading, under in shown] == list(
         groups.items()
@@ -682,8 +745,8 @@ def test_a_station_file_read_in_the_browser_gives_the_regime_of_the_cli(
     expect(page.locator(BADGE)).to_have_attribute("data-state", "ok")
 
 
-def test_the_tiles_of_stats_homogeneity_are_the_series_not_its_parts(tab: Tab) -> None:
-    page = open_section(tab, "stats homogeneity")
+def test_the_tiles_of_series_homogeneity_are_the_series_not_its_parts(tab: Tab) -> None:
+    page = open_section(tab, "statystyk series homogeneity")
     option(page, "values").locator("textarea").fill(
         "52; 48; 55; 50; 47; 81; 86; 79; 90; 84"
     )
@@ -704,6 +767,139 @@ def test_the_tiles_of_stats_homogeneity_are_the_series_not_its_parts(tab: Tab) -
     # The parts are still in the table of the result
     for part in ("before", "after"):
         expect(page.locator(f'{RIGHT} table[data-object="{part}"]')).to_be_visible()
+
+
+# --- Statystyk's analyses beside Hydrolog's statistics -------------------------
+
+
+def test_statystyk_series_trend_runs_on_statystyks_route_and_names_it(
+    tab: Tab,
+) -> None:
+    page = open_section(tab, TREND)
+    expect(
+        page.locator(f'{POL} .cmd-item[data-command="{TREND}"] button')
+    ).to_have_attribute("aria-current", "true")
+    assert page.evaluate("location.hash") == "#commands/series/trend"
+    option(page, "values").locator("textarea").fill(
+        "312; 287,5; 401,2; 355,9; 298,4; 420,7; 389,1; 450,3; 433,8; 470,2"
+    )
+    response = run(page)
+    assert response.ok
+    assert (response.request.method, urllib.parse.urlsplit(response.url).path) == (
+        "POST",
+        "/statystyk/api/v1/series/trend",
+    )
+    options = sent(response)
+    assert options == {
+        "values": [312, 287.5, 401.2, 355.9, 298.4, 420.7, 389.1, 450.3, 433.8, 470.2]
+    }
+    envelope = response.json()
+    assert (envelope["schema"], envelope["tool"], envelope["command"]) == (
+        "statystyk-result/1",
+        "statystyk",
+        "series trend",
+    )
+    expected = STATYSTYK.run_command("series trend", options).to_dict()
+    assert envelope["result"] == expected["result"]
+    expect(page.locator(BADGE)).to_have_attribute("data-state", "ok")
+    right = page.locator(RIGHT)
+    tiles = right.locator(".summary .kpi")
+    expect(tiles).to_have_count(4)
+    assert tiles.evaluate_all("items => items.map((item) => item.dataset.key)") == [
+        "s_statistic",
+        "z_score",
+        "sen_slope",
+        "p_value",
+    ]
+    # The call is Statystyk's: its command line, its Python call giving the same
+    # result, its MCP tool
+    shown = call(right, "cli")
+    assert one_line(shown) == STATYSTYK.format_command("series trend", options)
+    assert STATYSTYK.parse_command(one_line(shown)).options == options
+    namespace: dict[str, Any] = {}
+    exec(call(right, "py"), namespace)
+    assert (
+        json.loads(json.dumps(namespace["result"].to_dict()["result"]))
+        == envelope["result"]
+    )
+    tool, arguments = call(right, "mcp").split("\n", 1)
+    assert tool.endswith(entry(TREND)["operation_id"])
+    assert entry(TREND)["operation_id"] == "statystyk_series_trend"
+    assert json.loads(arguments) == options
+
+
+@pytest.mark.parametrize(
+    ("command", "route", "tiles"),
+    [
+        # Its monthly statistics: no figure of its own to tile, a table of the months
+        (MONTHLY, "/statystyk/api/v1/aggregate/monthly", []),
+        (
+            "stats characteristic",
+            "/api/v1/stats/characteristic",
+            ["wwx", "swx", "snx", "ssx"],
+        ),
+    ],
+)
+def test_a_station_file_read_in_the_browser_gives_what_its_program_reads(
+    tab: Tab, command: str, route: str, tiles: list[str]
+) -> None:
+    page = open_section(tab, command)
+    values = option(page, "values")
+    values.locator('input[type="file"]').set_input_files(STATION)
+    values.get_by_label("Kolumna pliku").select_option("Q [m3/s]")
+    expect(values.locator(".file-state")).to_have_text(
+        "1811 dat z kolumny date pliku hydrolog_station-series_example.csv · "
+        "pominięto 10 wierszy bez wartości"
+    )
+    with STATION.open(encoding="utf-8", newline="") as file:
+        days = [row for row in csv.DictReader(file) if row["Q [m3/s]"]]
+    response = run(page)
+    assert response.ok
+    assert urllib.parse.urlsplit(response.url).path == route
+    options = sent(response)
+    assert options == {
+        "values": [float(row["Q [m3/s]"]) for row in days],
+        "dates": [row["date"] for row in days],
+    }
+    # Its program reading the file itself gives the same result
+    tool, name = tool_of(command)
+    read = tool.run_command(
+        name,
+        {"input_file": str(STATION), "value_column": "Q [m3/s]", "date_column": "date"},
+    ).to_dict()
+    envelope = response.json()
+    assert (envelope["tool"], envelope["command"]) == (read["tool"], name)
+    assert envelope["result"] == read["result"]
+    expect(page.locator(BADGE)).to_have_attribute("data-state", "ok")
+    right = page.locator(RIGHT)
+    shown = right.locator(".summary .kpi")
+    expect(shown).to_have_count(len(tiles))
+    assert shown.evaluate_all("items => items.map((item) => item.dataset.key)") == tiles
+    if not tiles:
+        rows = page.locator(f"{POL} .view-center .dtable tbody tr")
+        expect(rows).to_have_count(12)
+        expect(rows.first.locator("th")).to_have_text("styczeń")
+    assert one_line(call(right, "cli")) == tool.format_command(name, options)
+
+
+def test_an_old_address_of_a_meteo_command_says_meteorolog_computes_it(
+    tab: Tab,
+) -> None:
+    tab.open("#commands/meteo/spi")
+    page = tab.page
+    moved = page.locator(f'{POL} [data-moved="meteo"]')
+    expect(moved).to_have_text(
+        "Statystyki meteorologiczne liczy teraz Meteorolog, osobny program ekosystemu "
+        "Nogat: meteorolog climate spi. Hydrolog już ich nie oferuje."
+    )
+    expect(moved.locator("code")).to_have_text("meteorolog climate spi")
+    # No command opens, and the list has no group meteo
+    expect(page.locator(f"{POL} .cmd-form")).to_have_count(0)
+    expect(page.locator(f"{POL} .cmd-item button[aria-current]")).to_have_count(0)
+    expect(page.get_by_role("button", name="Uruchom")).to_be_disabled()
+    expect(page.locator(f"{POL} .cmd-list .cmd-item").first).to_be_attached()
+    shown = page.locator(f"{POL} .cmd-list").evaluate(GROUPED)
+    assert [heading for heading, _ in shown if heading.startswith("meteo ")] == []
 
 
 # --- exports -------------------------------------------------------------------

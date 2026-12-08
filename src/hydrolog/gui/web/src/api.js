@@ -1,11 +1,16 @@
-// Client of `hydrolog server` (ADR-0075, the Latarnik plan's G4): every computation is a
-// call of the catalog's route `api/v1/<group>/<verb>` (a GET with the options in the
-// query, or a POST with them as a JSON object, as the command's `rest` says), answered
-// with the hydrolog-result/1 envelope; an error is a problem document that is also
-// hydrolog-error/1, its title in Polish (Accept-Language). Every URL is relative to the
-// page (document.baseURI), so the GUI works at "/" and under any prefix a host mounts it
-// at. Beside the API the page reads its own routes: api/terms (the regulamin, the
-// operator's address, the deployment's GUIs), api/feedback, api/stats and schemas/.
+// Client of the servers the page calls (ADR-0075, the Latarnik plan's G4; Nogat ECO-108):
+// `hydrolog server` at api/v1/ and, beside it, Statystyk's server at statystyk/api/v1/,
+// whose statistics the page offers (programs.js: a command of another program is named
+// "statystyk series frequency", one of Hydrolog's "uh nash"). Every computation is a call
+// of its program's route `<base><group>/<verb>` (a GET with the options in the query, or
+// a POST with them as a JSON object, as the command's `rest` in its program's catalog
+// says), answered with the program's envelope, hydrolog-result/1 or statystyk-result/1;
+// an error is a problem document that is also the program's error document
+// (hydrolog-error/1, statystyk-error/1), its title in Polish (Accept-Language). Every URL
+// is relative to the page (document.baseURI), so the GUI works at "/" and under any
+// prefix a host mounts it at. Beside the APIs the page reads its own routes: api/terms
+// (the regulamin, the operator's address, the deployment's GUIs), api/feedback, api/stats
+// and schemas/.
 //
 // Nothing of the person's is kept on the server: no session, no uploaded file, no
 // output written there. The page reads a file in the browser and sends its data inline;
@@ -13,19 +18,21 @@
 
 import { commandLine } from "./command-line.js";
 import { errorTitleForStatus } from "./labels/errors.js";
+import { API_BASES, OWN, pageName, splitName } from "./programs.js";
 
-/** The base of the API's routes, relative to the page. */
-const API = "api/v1/";
-
-/** The schema of a command's answer. */
-const RESULT_SCHEMA = "hydrolog-result/1";
-
-/** Commands the GUI does not offer: a server in the server, server settings, the guides
- * and the batch, whose calls would reach the commands left out here. */
+/** Hydrolog's commands the GUI does not offer: a server in the server, server settings,
+ * the guides and the batch, whose calls would reach the commands left out here. */
 const EXCLUDED = new Set(["gui serve", "config show", "commands guide", "commands batch"]);
 
-/** Groups the GUI does not offer: the views it reads for itself. */
+/** Hydrolog's groups the GUI does not offer: the views it reads for itself. */
 const EXCLUDED_GROUPS = new Set(["view"]);
+
+/** The groups of the framework (Szkarpawa's catalog, settings and batch) and the views:
+ * of another program the GUI offers its analyses only. */
+const FRAMEWORK_GROUPS = new Set(["commands", "config", "view"]);
+
+/** Hydrolog's group after which „Wszystkie polecenia” lists the other programs' analyses. */
+const BESIDE_GROUP = "stats";
 
 /** The notice of a run that a newer run of its channel replaced. */
 const SUPERSEDED = Object.freeze({ level: "info", code: "superseded", message: "A newer run of the same channel replaced this one." });
@@ -34,8 +41,9 @@ const SUPERSEDED = Object.freeze({ level: "info", code: "superseded", message: "
 const channels = new Map();
 
 /**
- * A failed request: the HTTP status (0 when the server was not reached) and the
- * hydrolog-error/1 document of the answer (a stand-in when the answer had none).
+ * A failed request: the HTTP status (0 when the server was not reached) and the error
+ * document of the answer (hydrolog-error/1 or statystyk-error/1; a stand-in when the
+ * answer had none).
  */
 export class ApiError extends Error {
   /**
@@ -61,14 +69,15 @@ function resolve(path) {
 }
 
 /**
- * The URL path of a command: "route level-pool" gives "route/level-pool".
+ * The URL path of a command below its program's base: "route level-pool" gives
+ * "route/level-pool".
  *
- * @param {string} name the command's name, "<group> <verb>"
+ * @param {string} command the catalog's name, "<group> <verb>"
  * @returns {string} "<group>/<verb>", each part percent-encoded
  */
-function commandPath(name) {
-  const words = String(name).trim().split(/\s+/);
-  if (words.length !== 2) throw new TypeError(`Not a command name: ${name}`);
+function routePath(command) {
+  const words = String(command).trim().split(/\s+/);
+  if (words.length !== 2) throw new TypeError(`Not a command name: ${command}`);
   return words.map(encodeURIComponent).join("/");
 }
 
@@ -186,17 +195,19 @@ function cached(key, fetcher) {
 }
 
 /**
- * The whole command list of the server (hydrolog-command-list/1 of `commands list`,
- * every page of it), each entry with its `rest` (null: not served).
+ * The whole command list of a program's server (`commands list`, every page of it),
+ * each entry with its `rest` (null: not served).
  *
+ * @param {string} program "hydrolog" or "statystyk"
  * @returns {Promise<{schema: string, commands: object[]}>} the list
  */
-function catalog() {
-  return cached("commands list", async () => {
-    let envelope = await getJson(`${API}commands/list`);
+function catalog(program) {
+  const base = API_BASES[program];
+  return cached(`${program} commands list`, async () => {
+    let envelope = await getJson(`${base}commands/list`);
     const list = { ...envelope.result, commands: [...envelope.result.commands] };
     while (envelope.page && envelope.page.next_cursor) {
-      envelope = await getJson(`${API}commands/list?cursor=${encodeURIComponent(envelope.page.next_cursor)}`);
+      envelope = await getJson(`${base}commands/list?cursor=${encodeURIComponent(envelope.page.next_cursor)}`);
       list.commands.push(...envelope.result.commands);
     }
     return list;
@@ -204,14 +215,15 @@ function catalog() {
 }
 
 /**
- * The route of a command: its `rest` in the command list.
+ * The route of a command: its `rest` in its program's command list.
  *
- * @param {string} name "<group> <verb>"
+ * @param {string} name the page's name of the command ("statystyk series trend", "uh nash")
  * @returns {Promise<{method: string, path: string, key: boolean}|null>} the route, null
  *   for a command the server does not serve
  */
 async function routeOf(name) {
-  const entry = (await catalog()).commands.find((command) => command.name === name);
+  const { program, command } = splitName(name);
+  const entry = (await catalog(program)).commands.find((item) => item.name === command);
   if (!entry) {
     throw new ApiError(404, { code: "not_found", title: errorTitleForStatus(404), message: `No command '${name}'`, details: { command: name } });
   }
@@ -237,24 +249,42 @@ function queryOf(options) {
 /**
  * The cancelled envelope of a run a newer run of its channel replaced (AGI-4.2).
  *
- * @param {string} name the command
+ * @param {string} name the page's name of the command
  * @param {boolean} check whether it was a plan
- * @returns {object} the hydrolog-result/1 envelope with the notice `superseded`
+ * @returns {object} its program's envelope (`<program>-result/1`) with the notice
+ *   `superseded`
  */
 function superseded(name, check) {
-  return { schema: RESULT_SCHEMA, tool: "hydrolog", command: name, check, status: "cancelled", result: null, notices: [{ ...SUPERSEDED }] };
+  const { program, command } = splitName(name);
+  return { schema: `${program}-result/1`, tool: program, command, check, status: "cancelled", result: null, notices: [{ ...SUPERSEDED }] };
+}
+
+/**
+ * Whether „Wszystkie polecenia” offers a command of a program's list: one it serves, of
+ * Hydrolog's not those of EXCLUDED and EXCLUDED_GROUPS, of another program its analyses
+ * (not the framework's groups).
+ *
+ * @param {string} program the program
+ * @param {{name: string, rest: object|null}} entry the command's entry of the list
+ * @returns {boolean} true when offered
+ */
+function offered(program, entry) {
+  const group = entry.name.split(" ")[0];
+  if (!entry.rest) return false;
+  if (program === OWN) return !EXCLUDED.has(entry.name) && !EXCLUDED_GROUPS.has(group);
+  return !FRAMEWORK_GROUPS.has(group);
 }
 
 /** The API of the GUI, every call relative to the page. */
 export const api = {
   /**
-   * The server's description (nogat-server/1 of GET api/v1/server): its version, its
-   * GUI, its regulamin.
+   * Hydrolog's server's description (nogat-server/1 of GET api/v1/server): its version,
+   * its GUI, its regulamin.
    *
    * @returns {Promise<{schema: string, services: object[]}>} the document
    */
   server() {
-    return cached("server", () => getJson(`${API}server`));
+    return cached("server", () => getJson(`${API_BASES[OWN]}server`));
   },
 
   /**
@@ -278,25 +308,32 @@ export const api = {
   },
 
   /**
-   * The command list without the commands the GUI leaves out (not served, or not
-   * offered: EXCLUDED, EXCLUDED_GROUPS).
+   * The commands „Wszystkie polecenia” offers (offered): Hydrolog's, with Statystyk's
+   * analyses after Hydrolog's group BESIDE_GROUP, each entry of a program's list under
+   * the page's name of its command ("statystyk series trend").
    *
    * @returns {Promise<{commands: Array<{name: string, operation_id: string, summary: string, families: string[], read_only: boolean}>}>}
    */
   async commands() {
-    const list = await catalog();
-    const offered = (command) => command.rest && !EXCLUDED.has(command.name) && !EXCLUDED_GROUPS.has(command.name.split(" ")[0]);
-    return { ...list, commands: list.commands.filter(offered) };
+    const programs = Object.keys(API_BASES);
+    const lists = await Promise.all(programs.map((program) => catalog(program)));
+    const [own, ...others] = programs.map((program, index) =>
+      lists[index].commands.filter((entry) => offered(program, entry)).map((entry) => ({ ...entry, name: pageName(program, entry.name) })),
+    );
+    const after = own.reduce((last, entry, index) => (entry.name.split(" ")[0] === BESIDE_GROUP ? index + 1 : last), own.length);
+    return { ...lists[0], commands: [...own.slice(0, after), ...others.flat(), ...own.slice(after)] };
   },
 
   /**
-   * One command's catalog document (hydrolog-commands/1 holding that command).
+   * One command's catalog document (`<program>-commands/1` holding that command), from
+   * its program's `commands schema`.
    *
-   * @param {string} name "<group> <verb>", e.g. "uh nash"
+   * @param {string} name the page's name, e.g. "uh nash", "statystyk series trend"
    * @returns {Promise<{schema: string, commands: object[]}>} the document
    */
   command(name) {
-    return cached(`commands schema ${name}`, async () => (await api.run("commands schema", { command: name })).result);
+    const { program, command } = splitName(name);
+    return cached(`commands schema ${name}`, async () => (await api.run(pageName(program, "commands schema"), { command })).result);
   },
 
   /**
@@ -310,14 +347,16 @@ export const api = {
   },
 
   /**
-   * Run a command at its route; a newer run of the same channel replaces an older one,
-   * whose request is dropped and which then ends with the cancelled envelope.
+   * Run a command at its program's route; a newer run of the same channel replaces an
+   * older one, whose request is dropped and which then ends with the cancelled envelope.
    *
-   * @param {string} name "<group> <verb>"
+   * @param {string} name the page's name, "<group> <verb>" of Hydrolog's or
+   *   "statystyk <group> <verb>"
    * @param {object} options the options, never a path (the server refuses it)
    * @param {{channel?: string, check?: boolean, signal?: AbortSignal}} [run] the channel
    *   ("commands", "hydrograph", …), plan mode and an abort signal
-   * @returns {Promise<object>} the hydrolog-result/1 envelope (status "ok" or "cancelled")
+   * @returns {Promise<object>} the program's envelope (hydrolog-result/1,
+   *   statystyk-result/1; status "ok" or "cancelled")
    * @throws {ApiError} with the status and the problem document
    */
   async run(name, options, run = {}) {
@@ -349,7 +388,8 @@ export const api = {
           details: { reason: "not_served", command: name },
         });
       }
-      const path = `${API}${commandPath(name)}`;
+      const { program, command } = splitName(name);
+      const path = `${API_BASES[program]}${routePath(command)}`;
       const response =
         route.method === "GET"
           ? await request("GET", `${path}${queryOf(options)}`, { signal: controller.signal, stored: true })
@@ -366,15 +406,15 @@ export const api = {
   /**
    * The command line of a call, written in the page (command-line.js).
    *
-   * @param {string} name "<group> <verb>"
+   * @param {string} name the page's name of the command
    * @param {object} options the options as given
    * @param {{signal?: AbortSignal}} [init] an abort signal
-   * @returns {Promise<string>} the line, "hydrolog <group> <verb> --option value …"
+   * @returns {Promise<string>} the line, "<program> <group> <verb> --option value …"
    */
   async format(name, options, init = {}) {
     const doc = await api.command(name);
     if (init.signal && init.signal.aborted) throw new DOMException("The line was aborted", "AbortError");
-    return commandLine(doc.commands[0], options || {});
+    return commandLine(doc.commands[0], options || {}, splitName(name).program);
   },
 
   /**

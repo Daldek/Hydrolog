@@ -86,8 +86,9 @@ export function unitOfName(name) {
 const PARAMETER_UNITS = Object.freeze({ Q: "m³/s", H: "cm", T: "°C" });
 
 /**
- * Result fields in the unit of the series (PARAMETER_UNITS), by command, each with what
- * follows that unit ("·d" for a sum of daily deficits).
+ * Result fields in the unit of the series (PARAMETER_UNITS), by the page's name of the
+ * command (programs.js), each with what follows that unit ("·d" for a sum of daily
+ * deficits).
  */
 const SERIES_FIELDS = Object.freeze({
   "stats characteristic": Object.freeze(
@@ -97,15 +98,15 @@ const SERIES_FIELDS = Object.freeze({
 });
 
 /**
- * Units of result fields their names do not give, by command; null for a field whose
- * suffix would give a wrong one (a count of spells named "_days", the variance `var_s`).
+ * Units of result fields their names do not give, by the page's name of the command; null
+ * for a field whose suffix would give a wrong one (the variance `var_s`).
  */
 const FIELD_UNITS = Object.freeze({
   "hydrometrics rating-curve": Object.freeze({ std_residuals: "m³/s" }),
-  "stats mann-kendall": Object.freeze({ var_s: null }),
   "stats regime": Object.freeze({ annual_mean: "m³/s", monthly_mean: "m³/s" }),
-  "meteo spells": Object.freeze({ mean_spells_10_days: null, mean_spells_15_days: null, mean_spells_20_days: null }),
-  "meteo temperature": Object.freeze({ growing_degree_days: "°C·d", heating_degree_days: "°C·d" }),
+  "statystyk series mean-vector": Object.freeze({ resultant_direction: "°" }),
+  "statystyk series rose": Object.freeze({ prevailing_direction: "°", sector_centres: "°", sector_width: "°" }),
+  "statystyk series trend": Object.freeze({ var_s: null }),
 });
 
 /**
