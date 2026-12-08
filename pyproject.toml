@@ -38,13 +38,17 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Hydrology",
     "Typing :: Typed",
 ]
-# The framework of the computation tools (Nogat ECO-106): a Git tag, not on PyPI, pinned
+# The framework of the computation tools (Nogat ECO-106) and the tools Hydrolog's
+# deprecated aliases dispatch to (ECO-108: `stats` to Statystyk, `meteo` to
+# Meteorolog, through 0.14.x; 0.15.0 drops Meteorolog): Git tags, not on PyPI, pinned
 # by tag (REL-5.1); the release set pins one version for every tool (REL-6.6).
 dependencies = [
     "numpy>=1.24",
     "scipy>=1.10",
     "platformdirs>=4.0",
-    "szkarpawa @ git+https://github.com/Daldek/Szkarpawa@v0.3.0",
+    "szkarpawa @ git+https://github.com/Daldek/Szkarpawa@v0.4.0",
+    "statystyk @ git+https://github.com/Daldek/Statystyk@v0.2.1",
+    "meteorolog @ git+https://github.com/Daldek/Meteorolog@v0.1.1",
 ]
 
 [project.optional-dependencies]
