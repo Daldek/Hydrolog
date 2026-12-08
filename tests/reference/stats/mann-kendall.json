@@ -1,6 +1,6 @@
 {
   "command": "stats mann-kendall",
-  "computation_version": 1,
+  "computation_version": 2,
   "cases": [
     {
       "name": "example-1",
@@ -26,9 +26,19 @@
           "sen_slope_lower": -1.362490819076076,
           "sen_slope_upper": 1.3105451429556476
         },
-        "notices": []
+        "notices": [
+          {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "stats mann-kendall",
+              "replacement": "statystyk series trend",
+              "removed_in": "0.15.0"
+            }
+          }
+        ]
       },
-      "sha256": "1a3e1d77154e1d1a98f492ca25281fcb01452c82bcce9fdce8df76742b1f9bb1"
+      "sha256": "17cb09e6a39470de482fcecd66a5972e6a08681eba733d0f63ad7f13581b53d3"
     },
     {
       "name": "example-2",
@@ -63,9 +73,19 @@
           "sen_slope_lower": 6.013032792312248,
           "sen_slope_upper": 32.81087858148655
         },
-        "notices": []
+        "notices": [
+          {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "stats mann-kendall",
+              "replacement": "statystyk series trend",
+              "removed_in": "0.15.0"
+            }
+          }
+        ]
       },
-      "sha256": "5fab6c1fb097be12928c65145b28a5b6317e90522aeb25cc6091b8512a288c8a"
+      "sha256": "9b5e1e020fc6a6e918f2b6130d77e0f7c839e1a21b09445e5592d375efc18695"
     },
     {
       "name": "example-3",
@@ -91,9 +111,19 @@
           "sen_slope_lower": -1.362490819076076,
           "sen_slope_upper": 1.3105451429556476
         },
-        "notices": []
+        "notices": [
+          {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "stats mann-kendall",
+              "replacement": "statystyk series trend",
+              "removed_in": "0.15.0"
+            }
+          }
+        ]
       },
-      "sha256": "f971ec99db1c0a1048efdd0bd3cc5a57d3f817bc3d21dcfc681ad934ac94e7e2"
+      "sha256": "4ada88d150ea38acf6b89c2c98d9410b75f3e149b3854f21b8bc6d638ec312a6"
     },
     {
       "name": "example-4",
@@ -128,9 +158,19 @@
           "sen_slope_lower": null,
           "sen_slope_upper": null
         },
-        "notices": []
+        "notices": [
+          {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "stats mann-kendall",
+              "replacement": "statystyk series trend",
+              "removed_in": "0.15.0"
+            }
+          }
+        ]
       },
-      "sha256": "f31370b6444389236cc5c903aa194a9429307b0985d5f2e4a31f2c7eff04a625"
+      "sha256": "8e5ee9aae382eae0b33326cea551ac58a46eee1db0459590c039ee26c945f336"
     },
     {
       "name": "no-trend-alpha",
@@ -166,9 +206,19 @@
           "sen_slope_lower": -0.06666666666666653,
           "sen_slope_upper": 0.05000000000000018
         },
-        "notices": []
+        "notices": [
+          {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "stats mann-kendall",
+              "replacement": "statystyk series trend",
+              "removed_in": "0.15.0"
+            }
+          }
+        ]
       },
-      "sha256": "692e6c2131bef6ce07f946d4a57b347c6cadcff76b0f21a2b66f8814c3e9a37f"
+      "sha256": "9c1a8918f395dc5ada9211c49259502e3ecf4cefc3d226a5349c58ce27aa9f88"
     },
     {
       "name": "decreasing-years",
@@ -209,9 +259,19 @@
           "sen_slope_lower": null,
           "sen_slope_upper": null
         },
-        "notices": []
+        "notices": [
+          {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "stats mann-kendall",
+              "replacement": "statystyk series trend",
+              "removed_in": "0.15.0"
+            }
+          }
+        ]
       },
-      "sha256": "143c5551ebe51f60f2352ea8b264cc9ef1055f575906f8e4e063c73e7fa619af"
+      "sha256": "0a1f488252e4b53953856b0a9d3f595f1694da6e229b69c78348860bfa5d3389"
     },
     {
       "name": "error-too-few-values",

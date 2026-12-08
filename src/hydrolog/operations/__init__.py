@@ -16,7 +16,11 @@ Szkarpawa's. The functions are the Python surface for Retman handlers and for
 
 Operations compose the existing classes and functions; they contain no new
 hydrology. Series, stations and watershed parameters are loaded with
-:mod:`hydrolog.catalog.inputs`.
+:mod:`hydrolog.catalog.inputs`. The exceptions are the aliases of the commands that
+Statystyk and Meteorolog replace (``stats flood-frequency``, ``meteo spi``...; Nogat
+ECO-108, removed in Hydrolog 0.15.0): they take their options as they come
+(``**options``) and run the replacing command
+(:func:`hydrolog.operations._replaced.run_replacement`).
 
 Layout: one module per command group, named like the group module of
 :mod:`hydrolog.catalog.groups` (``operations/tc.py`` implements
@@ -94,8 +98,6 @@ from hydrolog.operations.soil import (
     soil_texture,
 )
 from hydrolog.operations.stats import (
-    FloodFrequencyResult,
-    HomogeneityAnalysis,
     LowFlowEvent,
     LowFlowFrequencyAnalysis,
     LowFlowSequencesResult,
@@ -189,8 +191,6 @@ __all__ = [
     "NetworkAnalysis",
     "network_stats",
     # stats
-    "FloodFrequencyResult",
-    "HomogeneityAnalysis",
     "LowFlowEvent",
     "LowFlowFrequencyAnalysis",
     "LowFlowSequencesResult",

@@ -1,10 +1,7 @@
 """Operations of the group ``stats``: statistics of hydrological series.
 
-Characteristic values, events beyond a threshold, duration curves, runoff volumes, the
-flow regime, the seasonality of annual extremes, the harmonics of the annual cycle,
-baseflow, daily and monthly statistics, flood frequency, low-flow frequency and
-sequences, the Mann-Kendall trend test with Sen's slope and the homogeneity tests.
-Every operation loads its series from inline values or from a file
+Characteristic values, runoff volumes, the flow regime, baseflow, low-flow frequency
+and sequences. Every operation loads its series from inline values or from a file
 (:func:`hydrolog.catalog.inputs.load_series`), drops missing values with a notice or
 keeps them as gaps in the record, and composes the classes of
 :mod:`hydrolog.statistics`; the library's own warnings (short series, ...) become the
@@ -19,15 +16,21 @@ record); a result that describes the period as a whole carries the notice
 ``short_reference_period`` when it has fewer than 30 years with values (plan
 2026-11-13, D1).
 
-The annual maxima of ``stats flood-frequency`` (from a daily series) and the annual
-minima of ``stats low-flow`` are extremes of *complete* hydrological years only: a
-year in which some day has no value (an absent date or a ``NaN``) is skipped and
-named in the ``incomplete_years`` notice and result field (KZGW, 2017; WMO No. 1029,
-2009). A calendar-year export therefore loses its first and last hydrological year.
-``stats homogeneity`` takes the annual maxima of a daily series the same way (the
-skipped years are named in the notice only), and so does ``stats seasonality`` for
-the dates of its extremes. The characteristic values keep a year with missing days
-and name it (``years_with_missing_days``).
+The annual minima of ``stats low-flow`` are extremes of *complete* hydrological years
+only: a year in which some day has no value (an absent date or a ``NaN``) is skipped
+and named in the ``incomplete_years`` notice and result field (KZGW, 2017; WMO No.
+1029, 2009). A calendar-year export therefore loses its first and last hydrological
+year. The characteristic values keep a year with missing days and name it
+(``years_with_missing_days``).
+
+The general statistics of a series moved to Statystyk (Nogat ECO-108): ``stats
+flood-frequency``, ``stats mann-kendall``, ``stats homogeneity``, ``stats
+harmonics``, ``stats seasonality``, ``stats threshold-events``, ``stats
+duration-curve``, ``stats daily`` and ``stats monthly`` keep their declarations and
+options as aliases of their Statystyk commands (``replaced_by``), and their operations
+run those commands (:func:`hydrolog.operations._replaced.run_replacement`): the
+envelope of an alias carries the result and the notices of Statystyk's command, after
+the notice ``deprecated``. Hydrolog 0.15.0 removes them.
 """
 
 from __future__ import annotations
@@ -35,7 +38,7 @@ from __future__ import annotations
 import math
 import os
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass, field, fields
+from dataclasses import dataclass, field
 from typing import Any, Literal
 
 import numpy as np
@@ -55,7 +58,6 @@ from hydrolog.operations._analysis import (
     check_choice,
     check_open_unit_interval,
     check_years,
-    drop_missing,
     load_valid_series,
     reference_period_notices,
     require_count,
@@ -63,49 +65,25 @@ from hydrolog.operations._analysis import (
     select_years,
 )
 from hydrolog.operations._common import forbid_options
+from hydrolog.operations._replaced import run_replacement
 from hydrolog.statistics import (
-    DEFAULT_PERCENTS,
-    FIT_METHODS,
-    AnnualCycle,
     BaseflowSeparation,
     CharacteristicValues,
-    DailyStatistics,
-    DatedExtreme,
-    DurationCurve,
-    EmpiricalFrequency,
-    ExtremeSeasonality,
-    FitMethod,
-    FloodFrequencyAnalysis,
     FlowRegime,
-    FrequencyAnalysisResult,
     HalfYearExtremes,
     HalfYearValues,
-    HomogeneityResult,
     LowFlowAnalysis,
     LowFlowEmpiricalFrequency,
     LowFlowFrequencyResult,
-    MannKendallResult,
-    MonthlyStatistics,
     RunoffVolumes,
-    ThresholdEvents,
-    annual_cycle,
     annual_extremes_from_half_years,
     baseflow_separation,
     calculate_characteristic_values,
-    calculate_daily_statistics,
-    calculate_monthly_statistics,
     characteristic_values_from_half_years,
-    daily_extremes,
-    duration_curve,
     exceedance_values,
-    extreme_seasonality,
     fit_fisher_tippett_minima,
     flow_regime,
-    half_year_extremes,
-    homogeneity_tests,
-    mann_kendall_test,
     runoff_volumes,
-    threshold_events,
 )
 from hydrolog.statistics._hydrological_year import (
     AnnualExtremes,
@@ -124,14 +102,11 @@ from hydrolog.statistics.baseflow import (
 from hydrolog.statistics.baseflow import (
     MIN_YEAR_DAYS as BASEFLOW_MIN_YEAR_DAYS,
 )
-from hydrolog.statistics.harmonics import MAX_HARMONICS, MIN_YEAR_VALUES, PERIOD_DAYS
 from hydrolog.statistics.intervals import confidence_levels
 from hydrolog.statistics.volumes import DAY_SECONDS
 
 __all__ = [
     "DEFAULT_RETURN_PERIODS",
-    "FloodFrequencyResult",
-    "HomogeneityAnalysis",
     "LowFlowEvent",
     "LowFlowFrequencyAnalysis",
     "LowFlowSequencesResult",
@@ -165,74 +140,15 @@ DEFAULT_RETURN_PERIODS: tuple[float, ...] = (
 )
 """Return periods [years] used when none are given (the library default)."""
 
-Distribution = Literal["all", "log_normal", "gev", "pearson3", "weibull"]
-
-_DISTRIBUTIONS: tuple[str, ...] = ("all", "log_normal", "gev", "pearson3", "weibull")
-_FIT_METHOD_CHOICES: tuple[str, ...] = (*FIT_METHODS, "all")
 # Three parameters cannot be estimated from fewer than three annual values; the
 # maximum likelihood of the low-flow fit needs more values than parameters.
 _MIN_ANNUAL_VALUES = 3
 _MIN_ANNUAL_MINIMA = 4
-_MIN_TREND_VALUES = 3  # the Mann-Kendall test of the library needs 3 observations
 _NUMERIC_WARNINGS: tuple[type[Warning], ...] = (UserWarning, RuntimeWarning)
-_ONE_DAY = np.timedelta64(1, "D")
-_DEFAULT_BIN_WIDTH = 10.0  # stats duration-curve, bin_method "width"
-_DEFAULT_BIN_COUNT = 40  # stats duration-curve, bin_method "log"
 _DEFAULT_EXCEEDANCE_PERCENT = 70.0  # stats low-flow-sequences, threshold "exceedance"
 
 
 # --- results --------------------------------------------------------------------------
-
-
-@dataclass
-class FloodFrequencyResult(JsonResultMixin):
-    """Flood frequency analysis of annual maxima.
-
-    Attributes
-    ----------
-    n_years : int
-        Number of annual maxima the distributions were fitted to.
-    annual_maxima : list of float
-        The sample: annual maxima in time order (derived from a daily series by
-        complete hydrological year, from IMGW-PIB's half-years, or the values as
-        given).
-    hydrological_years : list of int or None
-        Hydrological year of every annual maximum when they were derived from a daily
-        series or the half-year file; ``None`` when the annual maxima were given
-        directly.
-    best_distribution : str
-        ``distribution_name`` of the first entry of ``distributions`` (lowest AIC).
-    distributions : list of FrequencyAnalysisResult
-        Fitted distributions: parameters, quantiles for the return periods with the
-        probability density at each [1/(m³/s)], goodness of fit (K-S,
-        Anderson-Darling with the critical values of the fit from a parametric
-        bootstrap for the L-moments, AIC) and the ``fit_method`` that gave them. One
-        per distribution requested (all four for ``distribution="all"``), each by
-        each of the four methods for ``fit_method="all"``; sorted by AIC (best first).
-    empirical : EmpiricalFrequency
-        Empirical frequency of the sample (Weibull plotting positions; values sorted
-        descending, exceedance probabilities and return periods of exceedance).
-    incomplete_years : list of int or None
-        Hydrological years that were skipped: of a daily series, because some day
-        has no value; of the half-year file, because one half-year has no maximum
-        (empty when none was); ``None`` when the annual maxima were given directly.
-    fit_method : str
-        Method requested: ``"mle"``, ``"moments"``, ``"l_moments"``,
-        ``"least_squares"`` or ``"all"`` (every item names its own).
-    source : str
-        Where the annual maxima come from: ``"daily"`` (a daily series),
-        ``"half_years"`` (IMGW-PIB's half-year file) or ``"values"`` (given).
-    """
-
-    n_years: int
-    annual_maxima: list[float]
-    hydrological_years: list[int] | None
-    best_distribution: str
-    distributions: list[FrequencyAnalysisResult]
-    empirical: EmpiricalFrequency
-    incomplete_years: list[int] | None = None
-    fit_method: str = "l_moments"
-    source: str = "values"
 
 
 @dataclass
@@ -274,26 +190,6 @@ class LowFlowFrequencyAnalysis(JsonResultMixin):
     empirical: LowFlowEmpiricalFrequency
     incomplete_years: list[int] = field(default_factory=list)
     source: str = "daily"
-
-
-@dataclass
-class HomogeneityAnalysis(HomogeneityResult):
-    """Homogeneity tests of annual maxima, with where the maxima come from.
-
-    The fields of :class:`~hydrolog.statistics.HomogeneityResult` and:
-
-    Attributes
-    ----------
-    source : str
-        ``"daily"`` (the complete hydrological years of a daily series),
-        ``"half_years"`` (IMGW-PIB's half-year file) or ``"values"`` (given).
-    hydrological_years : list of int or None
-        Hydrological year of every annual maximum when they were derived from a daily
-        series or the half-year file; ``None`` for given values.
-    """
-
-    source: str = "values"
-    hydrological_years: list[int] | None = None
 
 
 @dataclass
@@ -631,28 +527,6 @@ def _half_year_extremes(
     return annual_extremes_from_half_years(half, kind)
 
 
-def _refuse_period_of_values(first_year: int | None, last_year: int | None) -> None:
-    """Refuse a period for values without dates: they have no hydrological years.
-
-    Raises
-    ------
-    InvalidParameterError
-        If ``first_year`` or ``last_year`` is given (``details.reason``
-        ``not_applicable``).
-    """
-    for name, value in (("first_year", first_year), ("last_year", last_year)):
-        if value is not None:
-            raise InvalidParameterError(
-                f"Option {name!r} chooses the hydrological years of a daily series or "
-                "of 'half_year_file'; values without dates have none",
-                details={"option": name, "reason": "not_applicable"},
-                hint=(
-                    "Give the values of the years you want, or a daily series with "
-                    "dates."
-                ),
-            )
-
-
 def stats_characteristic(
     *,
     values: Sequence[float] | None = None,
@@ -778,374 +652,6 @@ def stats_characteristic(
         )
     )
     return OperationOutput(result, notices)
-
-
-def stats_daily(
-    *,
-    values: Sequence[float] | None = None,
-    dates: Sequence[str] | None = None,
-    input_file: str | os.PathLike[str] | None = None,
-    value_column: str | None = None,
-    date_column: str | None = None,
-    attribution: list[str] | None = None,
-) -> OperationOutput:
-    """Statistics per day of the hydrological year (``stats daily``).
-
-    For every day of the hydrological year (1 = 1 November) gives the maximum, mean,
-    median, minimum and number of observations over all years of the series
-    (:func:`hydrolog.statistics.calculate_daily_statistics`). The days are counted,
-    not dated: from 1 March a leap year's days are one higher than a common year's,
-    so a day after 28 February pools two calendar dates and day 366 holds the leap
-    years only.
-
-    Parameters
-    ----------
-    values : sequence of float, optional
-        Inline daily values in time order; needs ``dates``.
-    dates : sequence of str, optional
-        ISO dates ``YYYY-MM-DD``, strictly increasing, one per value.
-    input_file : str or os.PathLike, optional
-        CSV or JSON file with the series (instead of ``values`` and ``dates``).
-    value_column : str, optional
-        Column of ``input_file`` with the values.
-    date_column : str, optional
-        Column of ``input_file`` with the dates.
-    attribution : list of str, optional
-        Lines of the providers of the series (ADR-0028); the envelope carries them,
-        with those of ``input_file``.
-
-    Returns
-    -------
-    OperationOutput
-        ``result`` is a :class:`~hydrolog.statistics.DailyStatistics`; the notices
-        report removed missing values.
-
-    Raises
-    ------
-    InvalidParameterError
-        If the series options are inconsistent.
-    NotFoundError, InputDataError
-        If the file does not exist or cannot be read.
-    CalculationError
-        If every value is missing.
-    """
-    cite(attribution)
-    series, notices = load_valid_series(
-        values=values,
-        dates=dates,
-        input_file=input_file,
-        value_column=value_column,
-        date_column=date_column,
-        require_dates=True,
-    )
-    result: DailyStatistics = calculate_daily_statistics(
-        series.values, _dates_of(series)
-    )
-    return OperationOutput(result, notices)
-
-
-def stats_monthly(
-    *,
-    values: Sequence[float] | None = None,
-    dates: Sequence[str] | None = None,
-    input_file: str | os.PathLike[str] | None = None,
-    value_column: str | None = None,
-    date_column: str | None = None,
-    confidence_level: float = 0.95,
-    attribution: list[str] | None = None,
-) -> OperationOutput:
-    """Monthly statistics with a confidence interval (``stats monthly``).
-
-    Per calendar month (1-12) gives the maximum, mean, median, minimum, standard
-    deviation (``ddof=1``), coefficient of variation, skewness of all values of that
-    month and the t-Student confidence interval of its long-term mean, built on the
-    means of the month in the separate years
-    (:func:`hydrolog.statistics.calculate_monthly_statistics`). The series must hold
-    values in every calendar month.
-
-    Parameters
-    ----------
-    values : sequence of float, optional
-        Inline values in time order; needs ``dates``.
-    dates : sequence of str, optional
-        ISO dates ``YYYY-MM-DD``, strictly increasing, one per value.
-    input_file : str or os.PathLike, optional
-        CSV or JSON file with the series (instead of ``values`` and ``dates``).
-    value_column : str, optional
-        Column of ``input_file`` with the values.
-    date_column : str, optional
-        Column of ``input_file`` with the dates.
-    confidence_level : float, optional
-        Confidence level of the interval, in (0, 1), by default 0.95.
-    attribution : list of str, optional
-        Lines of the providers of the series (ADR-0028); the envelope carries them,
-        with those of ``input_file``.
-
-    Returns
-    -------
-    OperationOutput
-        ``result`` is a :class:`~hydrolog.statistics.MonthlyStatistics`; the notices
-        report removed missing values, months with a single value (they have no
-        standard deviation, coefficient of variation, skewness or confidence
-        interval: ``None`` in JSON), months with more values but all of one year
-        (no confidence interval), and numerical warnings. A month with a value
-        below zero or with values all zero has no coefficient of variation
-        (``None``): it is defined for a quantity with a true zero.
-
-    Raises
-    ------
-    InvalidParameterError
-        If the series options are inconsistent or ``confidence_level`` is outside
-        (0, 1).
-    NotFoundError, InputDataError
-        If the file does not exist or cannot be read.
-    CalculationError
-        If every value is missing or a calendar month has no value
-        (``details.missing_months``).
-    """
-    cite(attribution)
-    confidence = check_open_unit_interval("confidence_level", confidence_level)
-    series, notices = load_valid_series(
-        values=values,
-        dates=dates,
-        input_file=input_file,
-        value_column=value_column,
-        date_column=date_column,
-        require_dates=True,
-    )
-    dates_array = _dates_of(series)
-    months = dates_array.astype("datetime64[M]").astype(int) % 12 + 1
-    # The library rejects a series without a month as an invalid parameter; as a
-    # series that is too short (like require_count) it is a calculation error here.
-    counts = np.bincount(months, minlength=13)[1:]  # observations of month 1..12
-    absent = [month for month in range(1, 13) if counts[month - 1] == 0]
-    if absent:
-        raise CalculationError(
-            "Monthly statistics need values in every calendar month; no values in "
-            f"month(s): {', '.join(str(month) for month in absent)}",
-            details={"missing_months": absent},
-            hint="Provide a series that covers at least one full year.",
-        )
-    with capture_warnings(_NUMERIC_WARNINGS) as numeric:
-        result: MonthlyStatistics = calculate_monthly_statistics(
-            series.values, dates_array, confidence_level=confidence
-        )
-    single = [month for month in range(1, 13) if counts[month - 1] == 1]
-    if single:
-        notices.append(notice("single_value_month", months=single))
-    years = dates_array.astype("datetime64[Y]").astype(int)
-    one_year = [
-        month
-        for month in range(1, 13)
-        if counts[month - 1] > 1 and np.unique(years[months == month]).size == 1
-    ]
-    if one_year:
-        notices.append(notice("single_year_month", months=one_year))
-    return OperationOutput(result, [*notices, *numeric])
-
-
-# --- flood frequency ------------------------------------------------------------------
-
-
-def stats_flood_frequency(
-    *,
-    values: Sequence[float] | None = None,
-    dates: Sequence[str] | None = None,
-    input_file: str | os.PathLike[str] | None = None,
-    value_column: str | None = None,
-    date_column: str | None = None,
-    half_year_file: str | os.PathLike[str] | None = None,
-    half_years: Sequence[Mapping[str, Any]] | None = None,
-    parameter: Literal["Q", "H"] = "Q",
-    distribution: Distribution = "all",
-    return_periods: Sequence[float] = DEFAULT_RETURN_PERIODS,
-    fit_method: FitMethod | Literal["all"] = "l_moments",
-    first_year: int | None = None,
-    last_year: int | None = None,
-    confidence_level: float | Sequence[float] = 0.95,
-    attribution: list[str] | None = None,
-) -> OperationOutput:
-    """Flood frequency analysis (``stats flood-frequency``).
-
-    Fits the log-normal, GEV, Pearson type III and Weibull distributions to the annual
-    maxima and estimates the quantiles of the given return periods
-    (:class:`hydrolog.statistics.FloodFrequencyAnalysis`). The series is the annual
-    maxima themselves (no dates), a daily series with dates, from which the annual
-    maxima of every *complete* hydrological year are taken first (a year with a day
-    without a value is skipped and named in the ``incomplete_years`` notice), or
-    IMGW-PIB's half-year characteristics, whose annual maximum is the larger of the
-    winter and summer maxima of a year with both
-    (:func:`hydrolog.statistics.annual_extremes_from_half_years`).
-
-    Parameters
-    ----------
-    values : sequence of float, optional
-        Inline series: annual maxima, or daily values when ``dates`` is given.
-    dates : sequence of str, optional
-        ISO dates of daily ``values``; omit when ``values`` are annual maxima.
-    input_file : str or os.PathLike, optional
-        CSV or JSON file with the series (instead of ``values``).
-    value_column : str, optional
-        Column of ``input_file`` with the values.
-    date_column : str, optional
-        Column of ``input_file`` with the dates; omit for annual maxima.
-    half_year_file : str or os.PathLike, optional
-        Obserwator's export of IMGW-PIB's half-year characteristics
-        (``pl.imgw.hydro_semiannual``), instead of the other series options.
-    half_years : sequence of Mapping, optional
-        The records of a JSON ``half_year_file`` inline, instead of it.
-    parameter : {"Q", "H"}, optional
-        The variable of the half-years (their columns), by default ``"Q"``.
-    distribution : {"all", "log_normal", "gev", "pearson3", "weibull"}, optional
-        Distribution to fit; ``"all"`` fits the four, by default ``"all"``. The fits
-        are sorted by AIC.
-    return_periods : sequence of float, optional
-        Return periods [years], each greater than 1, by default
-        ``DEFAULT_RETURN_PERIODS``.
-    fit_method : {"mle", "moments", "l_moments", "least_squares", "all"}, optional
-        Method that estimates the parameters (ADR-0021), by default ``"l_moments"``;
-        ``"all"`` fits each distribution by each of the four methods.
-    first_year, last_year : int, optional
-        First and last hydrological year of a daily series or of ``half_year_file``,
-        by default those of the record; not for annual maxima without dates.
-    confidence_level : float or sequence of float, optional
-        Confidence level of the intervals of the quantiles, in (0, 1), or a list of
-        distinct levels, by default 0.95.
-    attribution : list of str, optional
-        Lines of the providers of the series (ADR-0028), e.g. those of the hand-off
-        it came from; the envelope carries them, with those of ``input_file`` or
-        ``half_year_file``.
-
-    Returns
-    -------
-    OperationOutput
-        ``result`` is a :class:`FloodFrequencyResult`; each fit carries
-        ``intervals``, one per level in the order asked (bootstrap for L-moments,
-        delta method for maximum likelihood). The notices report removed
-        missing values, skipped incomplete years (code ``incomplete_years``) and the
-        warnings of the fit: a sample of fewer than 10 years (``small_sample``) or of
-        fewer than the 30 years of the KZGW 2017 methodology (``short_record``), a
-        K-S test that is not valid for fitted parameters (``ks_test_approximate``), a
-        combination of a distribution and a method that gives it no parameters (also
-        maximum likelihood whose likelihood has no maximum), left out when several
-        are fitted (``distribution_left_out``), and annual maxima without density
-        under a fitted distribution, whose AIC is then null (``outside_support``),
-        and intervals or bounds that are not computed (``interval_not_computed``:
-        moments and least squares, a nonregular fit, failed refits, a bound of a
-        discharge below 0).
-
-    Raises
-    ------
-    InvalidParameterError
-        If the series options are inconsistent, ``distribution``, ``fit_method`` or
-        ``parameter`` is not allowed, a return period is not greater than 1,
-        ``first_year`` is after ``last_year``, a period is given for values
-        without dates, or ``confidence_level`` is not a level in (0, 1) or a list
-        of distinct levels (``details.reason`` ``type``, ``empty``, ``range``,
-        ``duplicate_level``).
-    NotFoundError, InputDataError
-        If a file does not exist or cannot be read.
-    CalculationError
-        If fewer than 3 annual maxima are available, the period has no value, a fit
-        fails numerically, or ``fit_method`` gives no parameters of the distribution
-        requested (of none of the four for ``"all"``).
-    """
-    cite(attribution)
-    check_choice("distribution", distribution, _DISTRIBUTIONS)
-    check_choice("fit_method", fit_method, _FIT_METHOD_CHOICES)
-    check_choice("parameter", parameter, _FREQUENCY_PARAMETERS)
-    check_years(first_year, last_year)
-    periods = _return_periods(return_periods)
-    levels = confidence_levels(confidence_level)
-    notices: list[Notice] = []
-    hydrological_years: list[int] | None = None
-    incomplete_years: list[int] | None = None
-    source = "values"
-    if half_year_file is not None or half_years is not None:
-        half = _half_year_extremes(
-            half_year_file,
-            half_years,
-            parameter,
-            first_year,
-            last_year,
-            "max",
-            values=values,
-            dates=dates,
-            input_file=input_file,
-            value_column=value_column,
-            date_column=date_column,
-        )
-        maxima = half.values
-        require_count(
-            len(maxima),
-            _MIN_ANNUAL_VALUES,
-            "Flood frequency analysis",
-            unit="annual maxima",
-        )
-        hydrological_years = [int(year) for year in half.years]
-        incomplete_years = half.incomplete_years
-        source = "half_years"
-    else:
-        series, notices = load_valid_series(
-            values=values,
-            dates=dates,
-            input_file=input_file,
-            value_column=value_column,
-            date_column=date_column,
-        )
-        if series.dates is None:
-            _refuse_period_of_values(first_year, last_year)
-            maxima = series.values
-            require_count(
-                len(maxima),
-                _MIN_ANNUAL_VALUES,
-                "Flood frequency analysis",
-                unit="annual maxima",
-            )
-        else:
-            series = select_years(series, first_year, last_year)
-            extremes, year_notices = _annual_extremes(series, "max")
-            _require_years(
-                extremes,
-                "Flood frequency analysis",
-                advice="Annual maxima that are already extracted go without dates.",
-            )
-            maxima = extremes.values
-            hydrological_years = [int(year) for year in extremes.years]
-            incomplete_years = extremes.incomplete_years
-            notices.extend(year_notices)
-            source = "daily"
-    with capture_warnings(_NUMERIC_WARNINGS) as numeric:
-        analysis = FloodFrequencyAnalysis(
-            maxima,
-            periods,
-            confidence_level=levels,
-            # a stage (H of the half-years) may be below 0, a discharge may not
-            discharge=not (source == "half_years" and parameter == "H"),
-        )
-        fitted: list[FrequencyAnalysisResult] = list(
-            _fit(
-                "the four flood frequency distributions"
-                if distribution == "all"
-                else f"the {distribution} distribution",
-                lambda: analysis.fit_all(
-                    fit_method=fit_method, distribution=distribution
-                ),
-            ).values()
-        )
-        empirical = analysis.empirical_frequency()
-    result = FloodFrequencyResult(
-        n_years=len(maxima),
-        annual_maxima=[float(value) for value in maxima],
-        hydrological_years=hydrological_years,
-        best_distribution=fitted[0].distribution_name,
-        distributions=fitted,
-        empirical=empirical,
-        incomplete_years=incomplete_years,
-        fit_method=fit_method,
-        source=source,
-    )
-    return OperationOutput(result, [*notices, *numeric])
 
 
 # --- low flows ------------------------------------------------------------------------
@@ -1613,263 +1119,7 @@ def _check_days(min_duration_days: int, max_gap_days: int) -> None:
             )
 
 
-# --- events beyond a threshold, duration curves, runoff volumes -----------------------
-
-
-def stats_threshold_events(
-    *,
-    values: Sequence[float] | None = None,
-    dates: Sequence[str] | None = None,
-    input_file: str | os.PathLike[str] | None = None,
-    value_column: str | None = None,
-    date_column: str | None = None,
-    threshold: float,
-    direction: Literal["above", "below"] = "above",
-    min_duration_days: int = 1,
-    max_gap_days: int = 0,
-    first_year: int | None = None,
-    last_year: int | None = None,
-    attribution: list[str] | None = None,
-) -> OperationOutput:
-    """Events and days beyond a threshold (``stats threshold-events``).
-
-    Lays the daily series on its calendar and finds the runs of days with a value at
-    or above ``threshold`` (``direction="above"``) or below it (``"below"``): start,
-    end, duration and peak of each, and the days beyond the threshold in each
-    hydrological year (:func:`hydrolog.statistics.threshold_events`; the threshold
-    level method, Tallaksen and van Lanen, 2004). A day without a value ends a run
-    unless ``max_gap_days`` bridges it.
-
-    Parameters
-    ----------
-    values : sequence of float, optional
-        Inline daily values in time order; needs ``dates``.
-    dates : sequence of str, optional
-        ISO dates ``YYYY-MM-DD``, strictly increasing, one per value.
-    input_file : str or os.PathLike, optional
-        CSV or JSON file with the series (instead of ``values`` and ``dates``).
-    value_column : str, optional
-        Column of ``input_file`` with the values.
-    date_column : str, optional
-        Column of ``input_file`` with the dates.
-    threshold : float
-        The threshold, in the unit of the series.
-    direction : {"above", "below"}, optional
-        Days at or above the threshold (default) or below it.
-    min_duration_days : int, optional
-        Shortest event reported [days], at least 1, by default 1.
-    max_gap_days : int, optional
-        Events parted by fewer days merge, at least 0, by default 0.
-    first_year, last_year : int, optional
-        First and last hydrological year of the period, by default those of the
-        record.
-    attribution : list of str, optional
-        Lines of the providers of the series (ADR-0028); the envelope carries them,
-        with those of ``input_file``.
-
-    Returns
-    -------
-    OperationOutput
-        ``result`` is a :class:`~hydrolog.statistics.ThresholdEvents`.
-
-    Raises
-    ------
-    InvalidParameterError
-        If the series options are inconsistent, ``threshold`` is not finite,
-        ``direction`` is not allowed, ``min_duration_days`` is below 1,
-        ``max_gap_days`` below 0 or ``first_year`` after ``last_year``.
-    NotFoundError, InputDataError
-        If the file does not exist or cannot be read.
-    CalculationError
-        If every value is missing or the period has no value.
-    """
-    cite(attribution)
-    check_choice("direction", direction, ("above", "below"))
-    if not math.isfinite(threshold):
-        raise InvalidParameterError(
-            f"Option 'threshold': must be a finite number, got {threshold!r}",
-            details={"option": "threshold", "reason": "type", "value": str(threshold)},
-        )
-    _check_days(min_duration_days, max_gap_days)
-    series = require_values(
-        load_series(
-            values=values,
-            dates=dates,
-            input_file=input_file,
-            value_column=value_column,
-            date_column=date_column,
-            require_dates=True,
-        )
-    )
-    series = select_years(series, first_year, last_year)
-    result: ThresholdEvents = threshold_events(
-        series.values,
-        _dates_of(series),
-        threshold=threshold,
-        direction=direction,
-        min_duration_days=min_duration_days,
-        max_gap_days=max_gap_days,
-    )
-    return OperationOutput(result)
-
-
-def stats_duration_curve(
-    *,
-    values: Sequence[float] | None = None,
-    dates: Sequence[str] | None = None,
-    input_file: str | os.PathLike[str] | None = None,
-    value_column: str | None = None,
-    date_column: str | None = None,
-    first_year: int | None = None,
-    last_year: int | None = None,
-    month: int | None = None,
-    exceedance_percents: Sequence[float] = DEFAULT_PERCENTS,
-    bin_method: Literal["width", "log"] = "width",
-    bin_width: float | None = None,
-    bin_count: int | None = None,
-    confidence_level: float | Sequence[float] = 0.95,
-    attribution: list[str] | None = None,
-) -> OperationOutput:
-    """Duration curve with class frequencies (``stats duration-curve``).
-
-    The value equalled or exceeded on p % of the days of the period (or of one
-    calendar month of it), from the Weibull plotting positions m / (n + 1) of the
-    values ranked from the highest, interpolated between ranks, and the days of each
-    class of values from the highest down with the cumulative days including higher
-    and lower and their split by hydrological month
-    (:func:`hydrolog.statistics.duration_curve`).
-
-    Parameters
-    ----------
-    values : sequence of float, optional
-        Inline daily values in time order; needs ``dates``.
-    dates : sequence of str, optional
-        ISO dates ``YYYY-MM-DD``, strictly increasing, one per value.
-    input_file : str or os.PathLike, optional
-        CSV or JSON file with the series (instead of ``values`` and ``dates``).
-    value_column : str, optional
-        Column of ``input_file`` with the values.
-    date_column : str, optional
-        Column of ``input_file`` with the dates.
-    first_year, last_year : int, optional
-        First and last hydrological year of the period, by default those of the
-        record.
-    month : int, optional
-        Only the days of this calendar month (1-12).
-    exceedance_percents : sequence of float, optional
-        Exceedance percentages of the table [%], each in (0, 100), by default 1, 5,
-        10, 30, 50, 70, 90, 95, 99.
-    bin_method : {"width", "log"}, optional
-        Classes of equal width (default) or logarithmic classes.
-    bin_width : float, optional
-        Only for ``bin_method`` ``"width"``: the width of the classes in the unit of
-        the series, positive, by default 10.
-    bin_count : int, optional
-        Only for ``bin_method`` ``"log"``: the number of logarithmic classes, at
-        least 2, by default 40.
-    confidence_level : float or sequence of float, optional
-        Confidence level of the intervals of the median annual curve, in (0, 1), or a
-        list of distinct levels, by default 0.95.
-    attribution : list of str, optional
-        Lines of the providers of the series (ADR-0028); the envelope carries them,
-        with those of ``input_file``.
-
-    Returns
-    -------
-    OperationOutput
-        ``result`` is a :class:`~hydrolog.statistics.DurationCurve` with the median
-        annual curve ``annual_median_values`` and its ``intervals``, one per level in
-        the order asked (order statistics), both aligned with
-        ``curve_exceedance_percents``; the notices report removed missing values, a
-        period shorter than 30 years (``short_reference_period``) and intervals that
-        are not computed (``interval_not_computed``).
-
-    Raises
-    ------
-    InvalidParameterError
-        If the series options are inconsistent, an option is out of its range,
-        ``bin_width`` (``bin_count``) is given for logarithmic (equal-width) classes
-        (``details.reason`` ``not_applicable``), or ``confidence_level`` is not a
-        level in (0, 1) or a list of distinct levels (``details.reason`` ``type``,
-        ``empty``, ``range``, ``duplicate_level``).
-    NotFoundError, InputDataError
-        If the file does not exist or cannot be read.
-    CalculationError
-        If every value is missing or the period (its ``month``) has no value.
-    """
-    cite(attribution)
-    check_choice("bin_method", bin_method, ("width", "log"))
-    for percent in exceedance_percents:
-        _check_percent("exceedance_percents", percent)
-    levels = confidence_levels(confidence_level)
-    if not exceedance_percents:
-        raise InvalidParameterError(
-            "Option 'exceedance_percents': must not be an empty list",
-            details={"option": "exceedance_percents", "reason": "empty"},
-        )
-    if bin_method == "width":
-        forbid_options({"bin_count": bin_count}, context="bin_method is 'width'")
-        bin_count = _DEFAULT_BIN_COUNT
-        bin_width = _DEFAULT_BIN_WIDTH if bin_width is None else bin_width
-    else:
-        forbid_options({"bin_width": bin_width}, context="bin_method is 'log'")
-        bin_width = _DEFAULT_BIN_WIDTH
-        bin_count = _DEFAULT_BIN_COUNT if bin_count is None else bin_count
-    if not (math.isfinite(bin_width) and bin_width > 0):
-        raise InvalidParameterError(
-            f"Option 'bin_width': must be a positive number, got {bin_width!r}",
-            details={
-                "option": "bin_width",
-                "reason": "exclusive_minimum",
-                "value": str(bin_width),
-            },
-        )
-    if bin_count < 2:
-        raise InvalidParameterError(
-            f"Option 'bin_count': must be at least 2, got {bin_count}",
-            details={"option": "bin_count", "reason": "minimum", "minimum": 2},
-        )
-    if month is not None and not 1 <= month <= 12:
-        raise InvalidParameterError(
-            f"Option 'month': must be a month 1 to 12, got {month}",
-            details={"option": "month", "reason": "range", "value": str(month)},
-        )
-    series, notices = load_valid_series(
-        values=values,
-        dates=dates,
-        input_file=input_file,
-        value_column=value_column,
-        date_column=date_column,
-        require_dates=True,
-    )
-    series = select_years(series, first_year, last_year)
-    dates_array = _dates_of(series)
-    if month is not None:
-        months = dates_array.astype("datetime64[M]").astype(np.int64) % 12 + 1
-        if not (months == month).any():
-            raise CalculationError(
-                f"No value in month {month} of the period",
-                details={"reason": "no_values_in_month", "month": month},
-                hint="Choose another month or a longer period.",
-            )
-    with capture_warnings() as computed:
-        result: DurationCurve = duration_curve(
-            series.values,
-            dates_array,
-            month=month,
-            exceedance_percents=exceedance_percents,
-            bin_method=bin_method,
-            bin_width=bin_width,
-            bin_count=bin_count,
-            confidence_level=levels,
-        )
-    notices.extend(computed)
-    notices.extend(
-        reference_period_notices(
-            result.period_years, result.first_year, result.last_year
-        )
-    )
-    return OperationOutput(result, notices)
+# --- runoff volumes -------------------------------------------------------------------
 
 
 def stats_runoff_volume(
@@ -1965,7 +1215,7 @@ def stats_runoff_volume(
     return OperationOutput(result, notices)
 
 
-# --- regime, seasonality, harmonics, baseflow -----------------------------------------
+# --- regime, baseflow -----------------------------------------------------------------
 
 
 def _years_left_out(series: Series, kept: Sequence[int], minimum: int) -> list[Notice]:
@@ -1982,50 +1232,6 @@ def _years_left_out(series: Series, kept: Sequence[int], minimum: int) -> list[N
             years=left_out,
         )
     ]
-
-
-def _harmonic_years_left_out(
-    series: Series, kept: Sequence[int], harmonics: int
-) -> list[Notice]:
-    """Return the notices of the years with a value that have no fit of their own.
-
-    A year with fewer than :data:`MIN_YEAR_VALUES` days with a value is short
-    (``short_years_left_out``); one with as many that the fit refuses, its values all
-    equal or a gap of ``PERIOD_DAYS / (2 harmonics)`` days or more, has none
-    (``years_without_fit``).
-    """
-    present, counts = np.unique(
-        hydrological_year(_dates_of(series)[~np.isnan(series.values)]),
-        return_counts=True,
-    )
-    left_out = [
-        (int(year), int(count))
-        for year, count in zip(present.tolist(), counts.tolist(), strict=True)
-        if year not in kept
-    ]
-    short = [year for year, count in left_out if count < MIN_YEAR_VALUES]
-    refused = [year for year, count in left_out if count >= MIN_YEAR_VALUES]
-    notices: list[Notice] = []
-    if short:
-        notices.append(
-            notice(
-                "short_years_left_out",
-                count=len(short),
-                minimum=MIN_YEAR_VALUES,
-                years=short,
-            )
-        )
-    if refused:
-        notices.append(
-            notice(
-                "years_without_fit",
-                count=len(refused),
-                harmonics=harmonics,
-                max_gap_days=PERIOD_DAYS / (2 * harmonics),
-                years=refused,
-            )
-        )
-    return notices
 
 
 def stats_regime(
@@ -2114,269 +1320,6 @@ def stats_regime(
             hint="Give a discharge series.",
         )
     result: FlowRegime = flow_regime(series.values, dates_array)
-    notices.extend(
-        reference_period_notices(
-            result.period_years, result.first_year, result.last_year
-        )
-    )
-    return OperationOutput(result, notices)
-
-
-def stats_seasonality(
-    *,
-    values: Sequence[float] | None = None,
-    dates: Sequence[str] | None = None,
-    input_file: str | os.PathLike[str] | None = None,
-    value_column: str | None = None,
-    date_column: str | None = None,
-    half_year_file: str | os.PathLike[str] | None = None,
-    half_years: Sequence[Mapping[str, Any]] | None = None,
-    parameter: Literal["Q", "H", "T"] = "Q",
-    statistic: Literal["max", "min"] = "max",
-    first_year: int | None = None,
-    last_year: int | None = None,
-    attribution: list[str] | None = None,
-) -> OperationOutput:
-    """Seasonality of the annual maxima or minima (``stats seasonality``).
-
-    The dates of the annual extremes as angles on the year: their mean date and
-    concentration (Bayliss and Jones, 1993; Burn, 1997) and their shares in the
-    winter (XI-IV) and the summer (V-X) half-year
-    (:func:`hydrolog.statistics.extreme_seasonality`). The extremes are those of the
-    complete hydrological years of a daily series (a year with a day without a value
-    is skipped and named in the ``incomplete_years`` notice), or IMGW-PIB's: the
-    larger of the half-year maxima, the smaller of the minima
-    (:func:`hydrolog.statistics.half_year_extremes`).
-
-    Parameters
-    ----------
-    values : sequence of float, optional
-        Inline daily values in time order; needs ``dates``.
-    dates : sequence of str, optional
-        ISO dates ``YYYY-MM-DD``, strictly increasing, one per value.
-    input_file : str or os.PathLike, optional
-        CSV or JSON file with the series (instead of ``values`` and ``dates``).
-    value_column : str, optional
-        Column of ``input_file`` with the values.
-    date_column : str, optional
-        Column of ``input_file`` with the dates.
-    half_year_file : str or os.PathLike, optional
-        Obserwator's export of IMGW-PIB's half-year characteristics
-        (``pl.imgw.hydro_semiannual``), instead of a daily series.
-    half_years : sequence of Mapping, optional
-        The records of a JSON ``half_year_file`` inline, instead of it.
-    parameter : {"Q", "H", "T"}, optional
-        The variable, by default ``"Q"``; it picks the columns of the half-years.
-    statistic : {"max", "min"}, optional
-        The annual maxima (default) or minima.
-    first_year, last_year : int, optional
-        First and last hydrological year of the period, by default those of the
-        record.
-    attribution : list of str, optional
-        Lines of the providers of the series (ADR-0028); the envelope carries them,
-        with those of ``input_file`` or ``half_year_file``.
-
-    Returns
-    -------
-    OperationOutput
-        ``result`` is a :class:`~hydrolog.statistics.ExtremeSeasonality`; the notices
-        report removed missing values, skipped incomplete years
-        (``incomplete_years``), extremes without a date (``undated_extremes``) and a
-        period shorter than 30 years (``short_reference_period``).
-
-    Raises
-    ------
-    InvalidParameterError
-        If the series options are inconsistent (a daily series with
-        ``half_year_file`` or ``half_years``), an option is not allowed or
-        ``first_year`` is after ``last_year``.
-    NotFoundError, InputDataError
-        If a file does not exist or cannot be read.
-    CalculationError
-        If every value is missing, the period has no value or no dated annual
-        extreme (``details.reason`` ``no_complete_years``, ``no_dated_extremes``).
-    """
-    cite(attribution)
-    check_choice("parameter", parameter, _PARAMETERS)
-    check_choice("statistic", statistic, ("max", "min"))
-    check_years(first_year, last_year)
-    notices: list[Notice]
-    extremes: list[DatedExtreme]
-    if half_year_file is not None or half_years is not None:
-        half = _half_years_of_period(
-            half_year_file,
-            half_years,
-            parameter,
-            first_year,
-            last_year,
-            values=values,
-            dates=dates,
-            input_file=input_file,
-            value_column=value_column,
-            date_column=date_column,
-        )
-        extremes, undated = half_year_extremes(half, statistic)
-        notices = []
-        if undated:
-            notices.append(
-                notice("undated_extremes", count=len(undated), years=undated)
-            )
-        if not extremes:
-            raise CalculationError(
-                f"The half-years have no dated annual {statistic}imum of "
-                f"{parameter} in the period",
-                details={
-                    "reason": "no_dated_extremes",
-                    "first_year": first_year,
-                    "last_year": last_year,
-                },
-                hint=(
-                    f"An annual {statistic}imum needs both half-years and the date "
-                    f"column {parameter}_{statistic}_start."
-                ),
-            )
-        source = "half_years"
-    else:
-        series, notices = load_valid_series(
-            values=values,
-            dates=dates,
-            input_file=input_file,
-            value_column=value_column,
-            date_column=date_column,
-            require_dates=True,
-        )
-        series = select_years(series, first_year, last_year)
-        extremes, annual = daily_extremes(series.values, _dates_of(series), statistic)
-        if annual.incomplete:
-            notices.append(
-                notice("incomplete_years", **incomplete_years_details(annual))
-            )
-        if not extremes:
-            raise CalculationError(
-                "The period has no complete hydrological year: "
-                f"{describe_incomplete_years(annual)}",
-                details={
-                    "reason": "no_complete_years",
-                    "incomplete_years": annual.incomplete_years,
-                },
-                hint=(
-                    "A hydrological year counts only with a value for every day of "
-                    "it; fill the gaps or choose other years."
-                ),
-            )
-        source = "daily"
-    result: ExtremeSeasonality = extreme_seasonality(
-        extremes, statistic=statistic, parameter=parameter, source=source
-    )
-    notices.extend(
-        reference_period_notices(
-            result.period_years, result.first_year, result.last_year
-        )
-    )
-    return OperationOutput(result, notices)
-
-
-def stats_harmonics(
-    *,
-    values: Sequence[float] | None = None,
-    dates: Sequence[str] | None = None,
-    input_file: str | os.PathLike[str] | None = None,
-    value_column: str | None = None,
-    date_column: str | None = None,
-    harmonics: int = 2,
-    first_year: int | None = None,
-    last_year: int | None = None,
-    attribution: list[str] | None = None,
-) -> OperationOutput:
-    """Harmonics of the annual cycle of a daily series (``stats harmonics``).
-
-    Least squares fit of the mean and ``harmonics`` harmonics of the year (period
-    365.25 days) on the day of the hydrological year, over the whole period (the mean
-    annual cycle) and in each hydrological year with at least 300 days with a value
-    (:func:`hydrolog.statistics.annual_cycle`). Any daily variable: water or air
-    temperature, discharge, stage.
-
-    Parameters
-    ----------
-    values : sequence of float, optional
-        Inline daily values in time order; needs ``dates``.
-    dates : sequence of str, optional
-        ISO dates ``YYYY-MM-DD``, strictly increasing, one per value.
-    input_file : str or os.PathLike, optional
-        CSV or JSON file with the series (instead of ``values`` and ``dates``).
-    value_column : str, optional
-        Column of ``input_file`` with the values.
-    date_column : str, optional
-        Column of ``input_file`` with the dates.
-    harmonics : int, optional
-        Number of harmonics, 1 to 4, by default 2.
-    first_year, last_year : int, optional
-        First and last hydrological year of the period, by default those of the
-        record.
-    attribution : list of str, optional
-        Lines of the providers of the series (ADR-0028); the envelope carries them,
-        with those of ``input_file``.
-
-    Returns
-    -------
-    OperationOutput
-        ``result`` is a :class:`~hydrolog.statistics.AnnualCycle`; the notices report
-        removed missing values, years with too few values for a fit of their own
-        (``short_years_left_out``), years whose values the fit refuses
-        (``years_without_fit``: all equal, or a gap the harmonics cannot span) and a
-        period shorter than 30 years (``short_reference_period``).
-
-    Raises
-    ------
-    InvalidParameterError
-        If the series options are inconsistent, ``harmonics`` is not 1 to 4,
-        ``first_year`` is after ``last_year``, or the spec ``harmonic_fit`` refuses the
-        period (``details.reason`` ``precondition_failed``: a gap of ``365.25 / (2
-        harmonics)`` days or more between the days with a value, ``year_covered``, or
-        values all equal, ``values_not_all_equal``).
-    NotFoundError, InputDataError
-        If the file does not exist or cannot be read.
-    CalculationError
-        If every value is missing, the period has no value or fewer than
-        ``4 harmonics + 2`` values (``details.reason`` ``too_few_values``).
-    """
-    cite(attribution)
-    if isinstance(harmonics, bool) or not 1 <= harmonics <= MAX_HARMONICS:
-        raise InvalidParameterError(
-            f"Option 'harmonics': must be 1 to {MAX_HARMONICS}, got {harmonics!r}",
-            details={
-                "option": "harmonics",
-                "reason": "range",
-                "minimum": 1,
-                "maximum": MAX_HARMONICS,
-                "value": str(harmonics),
-            },
-        )
-    series, notices = load_valid_series(
-        values=values,
-        dates=dates,
-        input_file=input_file,
-        value_column=value_column,
-        date_column=date_column,
-        require_dates=True,
-    )
-    series = select_years(series, first_year, last_year)
-    needed = 4 * harmonics + 2
-    if len(series) < needed:
-        raise CalculationError(
-            f"A fit of {harmonics} harmonic(s) needs at least {needed} values, got "
-            f"{len(series)}",
-            details={
-                "reason": "too_few_values",
-                "count": len(series),
-                "minimum": needed,
-            },
-            hint="Provide a longer series or fewer harmonics.",
-        )
-    result: AnnualCycle = annual_cycle(series.values, _dates_of(series), harmonics)
-    notices.extend(
-        _harmonic_years_left_out(series, [row.year for row in result.years], harmonics)
-    )
     notices.extend(
         reference_period_notices(
             result.period_years, result.first_year, result.last_year
@@ -2529,267 +1472,154 @@ def stats_baseflow(
     return OperationOutput(result, notices)
 
 
-# --- trend ----------------------------------------------------------------------------
+# --- aliases of Statystyk's commands (Nogat ECO-108) ----------------------------------
 
 
-def stats_mann_kendall(
-    *,
-    values: Sequence[float] | None = None,
-    years: Sequence[int] | None = None,
-    input_file: str | os.PathLike[str] | None = None,
-    value_column: str | None = None,
-    year_column: str | None = None,
-    alpha: float = 0.05,
-    attribution: list[str] | None = None,
-) -> OperationOutput:
-    """Mann-Kendall trend test with Sen's slope (``stats mann-kendall``).
-
-    Non-parametric test for a monotonic trend in a series ordered in time (Mann,
-    1945; Kendall, 1975): the S statistic, its variance corrected for tied values
-    (Kendall, 1975; Hirsch, Slack and Smith, 1982; Gilbert, 1987, Eq. 16.3), the
-    continuity-corrected Z score and the two-sided p-value (exact below 10 values,
-    Gilbert, 1987, section 16.4.1; else from the normal distribution), with Sen's
-    (1968) slope, Conover's (1980) intercept and, from 10 values, the
-    100 (1 - alpha) % confidence interval of the slope (Gilbert, 1987) built on that
-    variance
-    (:func:`hydrolog.statistics.mann_kendall_test`). The slope is per year with the
-    years of the values, otherwise per step of the series (a missing value keeps its
-    step).
+def stats_flood_frequency(**options: Any) -> OperationOutput:
+    """Flood frequency analysis (``stats flood-frequency``, deprecated).
 
     Parameters
     ----------
-    values : sequence of float, optional
-        Inline series in time order, e.g. annual maxima.
-    years : sequence of int, optional
-        Years of the inline ``values`` (whole numbers, strictly increasing, gaps
-        allowed).
-    input_file : str or os.PathLike, optional
-        CSV or JSON file with the series (instead of ``values``); rows in time order.
-    value_column : str, optional
-        Column of ``input_file`` with the values.
-    year_column : str, optional
-        Column of ``input_file`` with the years of the values.
-    alpha : float, optional
-        Significance level, in (0, 1), by default 0.05; the confidence interval of
-        the slope covers 1 - alpha.
-    attribution : list of str, optional
-        Lines of the providers of the series (ADR-0028); the envelope carries them,
-        with those of ``input_file``.
+    **options
+        The options of ``stats flood-frequency``, those of ``statystyk series
+        frequency``.
 
     Returns
     -------
     OperationOutput
-        ``result`` is a :class:`~hydrolog.statistics.MannKendallResult`; the notices
-        report removed missing values.
-
-    Raises
-    ------
-    InvalidParameterError
-        If the series options are inconsistent, the years are not whole numbers
-        increasing strictly or ``alpha`` is outside (0, 1).
-    NotFoundError, InputDataError
-        If the file does not exist or cannot be read.
-    CalculationError
-        If fewer than 3 values are left.
+        The result and the notices of ``statystyk series frequency``.
     """
-    cite(attribution)
-    level = check_open_unit_interval("alpha", alpha)
-    series = load_series(
-        values=values,
-        years=years,
-        input_file=input_file,
-        value_column=value_column,
-        year_column=year_column,
-    )
-    steps = np.arange(len(series)) if series.years is None else series.years
-    times = steps[~np.isnan(series.values)].astype(np.float64)
-    series, notices = drop_missing(series)
-    require_count(len(series), _MIN_TREND_VALUES, "The Mann-Kendall test")
-    result: MannKendallResult = mann_kendall_test(
-        series.values, alpha=level, times=times
-    )
-    return OperationOutput(result, notices)
+    return run_replacement("statystyk series frequency", options)
 
 
-# --- homogeneity ----------------------------------------------------------------------
-
-_TESTS: tuple[str, ...] = ("mann_whitney", "kolmogorov_smirnov", "pettitt")
-
-
-def stats_homogeneity(
-    *,
-    values: Sequence[float] | None = None,
-    dates: Sequence[str] | None = None,
-    years: Sequence[int] | None = None,
-    input_file: str | os.PathLike[str] | None = None,
-    value_column: str | None = None,
-    date_column: str | None = None,
-    year_column: str | None = None,
-    half_year_file: str | os.PathLike[str] | None = None,
-    half_years: Sequence[Mapping[str, Any]] | None = None,
-    parameter: Literal["Q", "H"] = "Q",
-    split_year: int | None = None,
-    alpha: float = 0.05,
-    first_year: int | None = None,
-    last_year: int | None = None,
-    attribution: list[str] | None = None,
-) -> OperationOutput:
-    """Homogeneity tests of annual maxima (``stats homogeneity``, ADR-0022).
-
-    Splits the annual maxima in two at ``split_year`` (by default into halves) and
-    compares the parts with the two-sided Mann-Whitney U test and the two-sample
-    Kolmogorov-Smirnov test; Pettitt's test finds the most probable change point
-    (:func:`hydrolog.statistics.homogeneity_tests`). The series is the annual maxima
-    themselves (no dates; their years, if given, name the split and the change
-    point), a daily series with dates, whose annual maxima of the *complete*
-    hydrological years are taken first (a year with a day without a value is skipped
-    and named in the ``incomplete_years`` notice), or IMGW-PIB's half-year
-    characteristics, whose annual maximum is the larger of the winter and summer
-    maxima of a year with both.
+def stats_mann_kendall(**options: Any) -> OperationOutput:
+    """Mann-Kendall trend test with Sen's slope (``stats mann-kendall``, deprecated).
 
     Parameters
     ----------
-    values : sequence of float, optional
-        Inline series: annual maxima, or daily values when ``dates`` is given.
-    dates : sequence of str, optional
-        ISO dates of daily ``values``; omit when ``values`` are annual maxima.
-    years : sequence of int, optional
-        Years of the annual maxima in ``values`` (whole numbers, strictly
-        increasing); not with ``dates``.
-    input_file : str or os.PathLike, optional
-        CSV or JSON file with the series (instead of ``values``).
-    value_column : str, optional
-        Column of ``input_file`` with the values.
-    date_column : str, optional
-        Column of ``input_file`` with the dates; omit for annual maxima.
-    year_column : str, optional
-        Column of ``input_file`` with the years of the annual maxima; not with
-        ``date_column``.
-    half_year_file : str or os.PathLike, optional
-        Obserwator's export of IMGW-PIB's half-year characteristics
-        (``pl.imgw.hydro_semiannual``), instead of the other series options.
-    half_years : sequence of Mapping, optional
-        The records of a JSON ``half_year_file`` inline, instead of it.
-    parameter : {"Q", "H"}, optional
-        The variable of the half-years (their columns), by default ``"Q"``.
-    split_year : int, optional
-        First year of the second part; needs years (``years``, ``year_column``, the
-        dates of a daily series or the half-years). By default the first half of
-        the values, ``n // 2``, is the first part.
-    alpha : float, optional
-        Significance level of the tests, in (0, 1), by default 0.05.
-    first_year, last_year : int, optional
-        First and last hydrological year of a daily series or of ``half_year_file``,
-        by default those of the record; not for annual maxima without dates.
-    attribution : list of str, optional
-        Lines of the providers of the series (ADR-0028); the envelope carries them,
-        with those of ``input_file`` or ``half_year_file``.
+    **options
+        The options of ``stats mann-kendall``, those of ``statystyk series trend``,
+        whose ``method`` keeps its default ``mann_kendall``.
 
     Returns
     -------
     OperationOutput
-        ``result`` is a :class:`HomogeneityAnalysis`; the notices report removed
-        missing values, skipped incomplete years (``incomplete_years``) and the tests
-        that reject homogeneity at ``alpha`` (``homogeneity_rejected``).
-
-    Raises
-    ------
-    InvalidParameterError
-        If the series options are inconsistent, ``alpha`` is outside (0, 1),
-        ``parameter`` is not allowed, the years are not whole numbers or not strictly
-        increasing, ``split_year`` is given without years or leaves a part empty,
-        ``first_year`` is after ``last_year`` or a period is given for values without
-        dates.
-    NotFoundError, InputDataError
-        If a file does not exist or cannot be read.
-    CalculationError
-        If fewer than 3 annual maxima are available, the period has no value or all
-        the maxima are equal.
+        The result and the notices of ``statystyk series trend``.
     """
-    cite(attribution)
-    level = check_open_unit_interval("alpha", alpha)
-    check_choice("parameter", parameter, _FREQUENCY_PARAMETERS)
-    check_years(first_year, last_year)
-    notices: list[Notice] = []
-    labels: NDArray[np.integer] | None
-    hydrological_years: list[int] | None = None
-    source = "values"
-    if half_year_file is not None or half_years is not None:
-        half = _half_year_extremes(
-            half_year_file,
-            half_years,
-            parameter,
-            first_year,
-            last_year,
-            "max",
-            values=values,
-            dates=dates,
-            years=years,
-            input_file=input_file,
-            value_column=value_column,
-            date_column=date_column,
-            year_column=year_column,
-        )
-        maxima, labels = half.values, half.years
-        require_count(
-            len(maxima), _MIN_ANNUAL_VALUES, "Homogeneity testing", unit="annual maxima"
-        )
-        hydrological_years = [int(year) for year in half.years]
-        source = "half_years"
-    else:
-        series, notices = load_valid_series(
-            values=values,
-            dates=dates,
-            years=years,
-            input_file=input_file,
-            value_column=value_column,
-            date_column=date_column,
-            year_column=year_column,
-        )
-        if series.dates is None:
-            _refuse_period_of_values(first_year, last_year)
-            maxima, labels = series.values, series.years
-            require_count(
-                len(maxima),
-                _MIN_ANNUAL_VALUES,
-                "Homogeneity testing",
-                unit="annual maxima",
-            )
-        else:
-            series = select_years(series, first_year, last_year)
-            extremes, year_notices = _annual_extremes(series, "max")
-            _require_years(
-                extremes,
-                "Homogeneity testing",
-                advice="Annual maxima that are already extracted go without dates.",
-            )
-            maxima, labels = extremes.values, extremes.years
-            hydrological_years = [int(year) for year in extremes.years]
-            notices.extend(year_notices)
-            source = "daily"
-    if split_year is not None and labels is None:
-        raise InvalidParameterError(
-            "Option 'split_year' needs the years of the annual maxima",
-            details={
-                "option": "years" if input_file is None else "year_column",
-                "reason": "required",
-            },
-            hint=(
-                "Give the years of the annual maxima (years, or year_column of the "
-                "file) or a daily series with dates, or leave out split_year to split "
-                "the series into halves."
-            ),
-        )
-    with capture_warnings(_NUMERIC_WARNINGS) as numeric:
-        tested: HomogeneityResult = homogeneity_tests(
-            maxima, labels, split_year=split_year, alpha=level
-        )
-    result = HomogeneityAnalysis(
-        **{item.name: getattr(tested, item.name) for item in fields(tested)},
-        source=source,
-        hydrological_years=hydrological_years,
-    )
-    rejected = [name for name in _TESTS if not getattr(result, name).homogeneous]
-    if rejected:
-        notices.append(notice("homogeneity_rejected", tests=rejected, alpha=level))
-    return OperationOutput(result, [*notices, *numeric])
+    return run_replacement("statystyk series trend", options)
+
+
+def stats_homogeneity(**options: Any) -> OperationOutput:
+    """Homogeneity tests of annual maxima (``stats homogeneity``, deprecated).
+
+    Parameters
+    ----------
+    **options
+        The options of ``stats homogeneity``, those of ``statystyk series
+        homogeneity``.
+
+    Returns
+    -------
+    OperationOutput
+        The result and the notices of ``statystyk series homogeneity``.
+    """
+    return run_replacement("statystyk series homogeneity", options)
+
+
+def stats_harmonics(**options: Any) -> OperationOutput:
+    """Harmonics of the annual cycle (``stats harmonics``, deprecated).
+
+    Parameters
+    ----------
+    **options
+        The options of ``stats harmonics``, those of ``statystyk series harmonics``.
+
+    Returns
+    -------
+    OperationOutput
+        The result and the notices of ``statystyk series harmonics``.
+    """
+    return run_replacement("statystyk series harmonics", options)
+
+
+def stats_seasonality(**options: Any) -> OperationOutput:
+    """Seasonality of the annual maxima or minima (``stats seasonality``, deprecated).
+
+    Parameters
+    ----------
+    **options
+        The options of ``stats seasonality``, those of ``statystyk series
+        seasonality``.
+
+    Returns
+    -------
+    OperationOutput
+        The result and the notices of ``statystyk series seasonality``.
+    """
+    return run_replacement("statystyk series seasonality", options)
+
+
+def stats_threshold_events(**options: Any) -> OperationOutput:
+    """Events and days beyond a threshold (``stats threshold-events``, deprecated).
+
+    Parameters
+    ----------
+    **options
+        The options of ``stats threshold-events``, those of ``statystyk series
+        threshold-events``.
+
+    Returns
+    -------
+    OperationOutput
+        The result and the notices of ``statystyk series threshold-events``.
+    """
+    return run_replacement("statystyk series threshold-events", options)
+
+
+def stats_duration_curve(**options: Any) -> OperationOutput:
+    """Duration curve with class frequencies (``stats duration-curve``, deprecated).
+
+    Parameters
+    ----------
+    **options
+        The options of ``stats duration-curve``, those of ``statystyk series
+        duration-curve``.
+
+    Returns
+    -------
+    OperationOutput
+        The result and the notices of ``statystyk series duration-curve``.
+    """
+    return run_replacement("statystyk series duration-curve", options)
+
+
+def stats_daily(**options: Any) -> OperationOutput:
+    """Statistics per day of the hydrological year (``stats daily``, deprecated).
+
+    Parameters
+    ----------
+    **options
+        The options of ``stats daily``, those of ``statystyk aggregate daily``.
+
+    Returns
+    -------
+    OperationOutput
+        The result and the notices of ``statystyk aggregate daily``.
+    """
+    return run_replacement("statystyk aggregate daily", options)
+
+
+def stats_monthly(**options: Any) -> OperationOutput:
+    """Monthly statistics with a confidence interval (``stats monthly``, deprecated).
+
+    Parameters
+    ----------
+    **options
+        The options of ``stats monthly``, those of ``statystyk aggregate monthly``.
+
+    Returns
+    -------
+    OperationOutput
+        The result and the notices of ``statystyk aggregate monthly``.
+    """
+    return run_replacement("statystyk aggregate monthly", options)

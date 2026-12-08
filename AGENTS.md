@@ -10,6 +10,7 @@ Use it on numbers or local CSV/JSON/GeoTIFF files, with no keys; only `precip pm
 
 - spatial data (DEM, land cover, SoilGrids rasters): use Kartograf (`kartograf soil download`);
 - IMGW/CHMU measurement series: use Obserwator (`obserwator series export`);
+- general statistics of a series (flood frequency, trend, homogeneity, duration curves, daily and monthly statistics): use Statystyk; climatology of a weather station: use Meteorolog;
 - hydraulics (water levels, inundation, backwater): use Hydraulik or HEC-RAS; reservoir operation, water quality, groundwater (`docs/SCOPE.md`).
 
 ## Install
@@ -97,11 +98,9 @@ One line per command: name, `operation_id`, summary.
 ### [network: River network][paths]
 - `network stats` (`hydrolog_network_stats`): Compute the order statistics of a river network (Strahler or Shreve).
 ### [stats: Flow statistics][paths]
-- `stats baseflow`, `stats characteristic`, `stats daily`, `stats duration-curve`, `stats flood-frequency`, `stats harmonics`, `stats homogeneity`, `stats low-flow`, `stats low-flow-sequences`, `stats mann-kendall`, `stats monthly`, `stats regime`, `stats runoff-volume`, `stats seasonality`, `stats threshold-events` (tools `hydrolog_stats_<verb>`, `-` as `_`): characteristic values, threshold events, duration curves, runoff volumes, daily and monthly statistics, flood and low-flow frequency, low-flow sequences, trend and homogeneity tests of station series; summaries: `commands list`.
+- `stats baseflow`, `stats characteristic`, `stats low-flow`, `stats low-flow-sequences`, `stats regime`, `stats runoff-volume` (tools `hydrolog_stats_<verb>`, `-` as `_`): characteristic values, runoff volumes, flow regime, baseflow, low-flow frequency and low-flow sequences of station series; summaries: `commands list`.
 ### [hydrometrics: Hydrometry][paths]
 - `hydrometrics rating-curve`, `hydrometrics water-level-zones` (tools `hydrolog_hydrometrics_<verb>`, `-` as `_`): rating curves of stage-discharge pairs, water level zones; summaries: `commands list`.
-### [meteo: Meteorological statistics][paths]
-- `meteo hydrothermal`, `meteo precipitation`, `meteo snow`, `meteo spells`, `meteo spi`, `meteo temperature` (tools `hydrolog_meteo_<verb>`, `-` as `_`): precipitation, spells, SPI, air temperature, snow cover and the hydrothermal coefficient of a weather station's daily series; summaries: `commands list`.
 ### [soil: Texture and HSG][paths]
 - `soil hsg` (`hydrolog_soil_hsg`): Write an HSG GeoTIFF classified from clay, sand and silt rasters.
 - `soil hsg-stats` (`hydrolog_soil_hsg_stats`): Compute areas and shares of the HSG groups A-D from an HSG raster.
@@ -130,10 +129,10 @@ The watershed file has the `WatershedParameters` format: only `area_km2` is requ
 2. `hydrolog tc watershed --watershed-file /data/hydrolog/watershed.json --method kirpich` - time of concentration (`result.tc_min`); a field the method needs and the file lacks is a `validation_error`.
 3. `hydrolog hydrograph generate --watershed-file /data/hydrolog/watershed.json --tc-method kirpich --hyetograph-type beta --total-mm 50 --duration-min 60` - direct runoff (Beta hyetograph, SCS-CN with `cn` from the file, SCS unit hydrograph): `peak_discharge_m3s`, `time_to_peak_min`, `total_volume_m3`.
 4. `hydrolog report generate --output /data/hydrolog/report.md --watershed-file /data/hydrolog/watershed.json --tc-method kirpich --hyetograph-type beta --total-mm 50 --duration-min 60 --check` - plan of the Markdown report (`write`, `replace` or `conflict`); run it without `check` to write it (`result.files`).
-### 2. Flood frequency from an Obserwator CSV export
-Obserwator's daily discharge CSV (`Q [m3/s]`, `date`) loads as it is.
+### 2. Low-flow frequency from an Obserwator CSV export
+Obserwator's daily discharge CSV (`Q [m3/s]`, `date`) loads as it is; flood quantiles of the file are Statystyk's (`statystyk series frequency`).
 1. `obserwator series export --dataset pl.imgw.hydro_daily --station CODE --variables Q --format csv --output /data/hydrolog/q_daily.csv` - Obserwator: export one station (`CODE` from `obserwator stations find`).
-2. `hydrolog stats flood-frequency --input-file /data/hydrolog/q_daily.csv --value-column Q --date-column date --distribution all --return-periods 10,50,100` - annual maxima of hydrological years (Nov-Oct); `Q` finds the column `Q [m3/s]`; result: `best_distribution`, `distributions[].quantiles`; under 30 years adds a notice.
+2. `hydrolog stats low-flow --input-file /data/hydrolog/q_daily.csv --value-column Q --date-column date --return-periods 10,50,100` - annual minima of complete hydrological years (Nov-Oct); `Q` finds the column `Q [m3/s]`; result: `fisher_tippett.quantiles` with `intervals`; skipped years in `incomplete_years`.
 ### 3. Hydrologic soil groups (HSG) from SoilGrids rasters and the weighted CN
 Kartograf downloads clay, sand and silt (g/kg); Hydrolog computes the HSG (extra `raster`).
 1. `kartograf soil download --property clay --depth 0-5cm --stat mean --bbox 626000,480000,628000,482000 --bbox-crs EPSG:2180 --output-dir /data/kartograf --json` - Kartograf: repeat with `--property sand` and `silt`; its `files[].path` are the rasters of the next step.

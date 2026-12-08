@@ -1,6 +1,6 @@
 {
   "command": "stats threshold-events",
-  "computation_version": 1,
+  "computation_version": 2,
   "cases": [
     {
       "name": "example-1",
@@ -162,9 +162,19 @@
             }
           ]
         },
-        "notices": []
+        "notices": [
+          {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "stats threshold-events",
+              "replacement": "statystyk series threshold-events",
+              "removed_in": "0.15.0"
+            }
+          }
+        ]
       },
-      "sha256": "775a2eaeec5fbb1b6e2022db866fb14203fd3b0b91386146effbac269cac1b89"
+      "sha256": "adf998fc1d5d6d2cea5dbd7292de223074eb75c30d18513256c853098a92d677"
     },
     {
       "name": "example-2",
@@ -500,9 +510,19 @@
             }
           ]
         },
-        "notices": []
+        "notices": [
+          {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "stats threshold-events",
+              "replacement": "statystyk series threshold-events",
+              "removed_in": "0.15.0"
+            }
+          }
+        ]
       },
-      "sha256": "ddcafd775ada905c52189e4b33d407dcab8832c3d0a3930ba92f6ef6206b4bc8"
+      "sha256": "7151517970914a32e3cce558d3b372397efd2b8764c654da69be4fda6ae6c011"
     },
     {
       "name": "inline-gaps-and-duration",
@@ -664,9 +684,19 @@
             }
           ]
         },
-        "notices": []
+        "notices": [
+          {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "stats threshold-events",
+              "replacement": "statystyk series threshold-events",
+              "removed_in": "0.15.0"
+            }
+          }
+        ]
       },
-      "sha256": "c46ac554b6066d5e96e0515f4a1eaac28412b3c4b18e5fe931cfe65e3ea0225f"
+      "sha256": "63bf97649b89ee1c7cbc4959c7b95d64dd92a39a9ce31ded2dcabb537b47115c"
     },
     {
       "name": "below-period",
@@ -713,9 +743,19 @@
             }
           ]
         },
-        "notices": []
+        "notices": [
+          {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "stats threshold-events",
+              "replacement": "statystyk series threshold-events",
+              "removed_in": "0.15.0"
+            }
+          }
+        ]
       },
-      "sha256": "1d7d5c0b17e0001b3d4f4b2b41f64917eb9f65fa2da1596350139749c5b0e6f4"
+      "sha256": "2d711c8e99fe7829970d71576813769059e3e318f21e640a8a38e06f5db5eb51"
     },
     {
       "name": "error-negative-gap",

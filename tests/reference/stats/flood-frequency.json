@@ -1,6 +1,6 @@
 {
   "command": "stats flood-frequency",
-  "computation_version": 1,
+  "computation_version": 2,
   "cases": [
     {
       "name": "example-1",
@@ -412,6 +412,15 @@
         "notices": [
           {
             "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "stats flood-frequency",
+              "replacement": "statystyk series frequency",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
+            "level": "warning",
             "code": "ks_test_approximate"
           },
           {
@@ -427,7 +436,7 @@
           }
         ]
       },
-      "sha256": "c0e26a722f9ac6bb0934617dd82ec47c20eb13ddb8b7102de6065c6eab508ef4",
+      "sha256": "0e5cb5f466977f941ea0f06c68064f2d2e75d5e081b8a84c597d46d41b6f4917",
       "iterative": "scipy.optimize.brentq (xtol 2e-12): the GEV and Weibull shapes from the L-skewness (statistics.frequency._shape), in the fit and in each bootstrap refit of the intervals"
     },
     {
@@ -568,6 +577,15 @@
         "notices": [
           {
             "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "stats flood-frequency",
+              "replacement": "statystyk series frequency",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
+            "level": "warning",
             "code": "small_sample",
             "details": {
               "years": 3,
@@ -580,7 +598,7 @@
           }
         ]
       },
-      "sha256": "663f1579481529a38e9ade41d41c15c4104c445cf47d519b3ed8d69d811516f3",
+      "sha256": "52975baa7df816c1bd55e9b05139acc90f6ea0a757ee6e4a699c95422f1670ec",
       "iterative": "scipy.optimize.brentq (xtol 2e-12): the GEV shape from the L-skewness (statistics.frequency._shape), in the fit and in each bootstrap refit of the intervals"
     },
     {
@@ -896,6 +914,15 @@
         "notices": [
           {
             "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "stats flood-frequency",
+              "replacement": "statystyk series frequency",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
+            "level": "warning",
             "code": "small_sample",
             "details": {
               "years": 5,
@@ -924,7 +951,7 @@
           }
         ]
       },
-      "sha256": "202832cd1f137f573471b5bd7f83857e76537c3a936546550f7fe6e38a5503e7",
+      "sha256": "b381de710bb145a0f64f6a7c4c8491bb786c75a8caf6c46cf86d68cc3b941175",
       "iterative": "scipy.optimize.brentq (xtol 2e-12): the GEV and Weibull shapes from the L-skewness (statistics.frequency._shape), in the fit and in each bootstrap refit of the intervals"
     },
     {
@@ -1156,11 +1183,20 @@
         "notices": [
           {
             "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "stats flood-frequency",
+              "replacement": "statystyk series frequency",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
+            "level": "warning",
             "code": "ks_test_approximate"
           }
         ]
       },
-      "sha256": "2f860c8088e07111a36ad21c7ad436ee3d54445a069a907c3357b0435bda7eb4"
+      "sha256": "63f2cc748a4d1f9c4c79b24a9502bff95cff477ed24d566abb311af76298a85f"
     },
     {
       "name": "distribution-pearson3",
@@ -1391,11 +1427,20 @@
         "notices": [
           {
             "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "stats flood-frequency",
+              "replacement": "statystyk series frequency",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
+            "level": "warning",
             "code": "ks_test_approximate"
           }
         ]
       },
-      "sha256": "b4cfcd56b4221d7dd2af007943f24d38c41ee7e91ad03f4fbd69328ed70b62c8"
+      "sha256": "ffc53064dc8d32f42907886892fe395b283fd009b81e3d0779a03cec481b7427"
     },
     {
       "name": "distribution-weibull",
@@ -1626,6 +1671,15 @@
         "notices": [
           {
             "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "stats flood-frequency",
+              "replacement": "statystyk series frequency",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
+            "level": "warning",
             "code": "ks_test_approximate"
           },
           {
@@ -1641,7 +1695,7 @@
           }
         ]
       },
-      "sha256": "03b46baa134898fa2d3bba5c02c53eaaacff3c62173c28635a5854929c94380d",
+      "sha256": "c9b8adb813aee8f2f193116d7676e8692b6e663109711562d6b264edf3a512fd",
       "iterative": "scipy.optimize.brentq (xtol 2e-12): the Weibull shape, that of the GEV of the negated L-moments (statistics.frequency._shape), in the fit and in each bootstrap refit of the intervals"
     },
     {
@@ -2005,11 +2059,20 @@
         "notices": [
           {
             "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "stats flood-frequency",
+              "replacement": "statystyk series frequency",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
+            "level": "warning",
             "code": "ks_test_approximate"
           }
         ]
       },
-      "sha256": "e405e4cf352d3104a84377ec6e5e65bf51b4b1b5bf3c8543ecf75ce84dc6f5db",
+      "sha256": "db5734e49ecf4f95d28fd4f9d048ce5ba72d2072453a895e1ca6b3c8024c5210",
       "iterative": "scipy.optimize.minimize (Nelder-Mead, xatol 1e-10, fatol 1e-12, run again until a run gains at most 1e-9): the maximum likelihood of the GEV, Pearson III and Weibull (statistics.frequency._likelihood_search), from L-moments starts whose GEV and Weibull shapes scipy.optimize.brentq solves"
     },
     {
@@ -2349,6 +2412,15 @@
         "notices": [
           {
             "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "stats flood-frequency",
+              "replacement": "statystyk series frequency",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
+            "level": "warning",
             "code": "ks_test_approximate"
           },
           {
@@ -2438,7 +2510,7 @@
           }
         ]
       },
-      "sha256": "f969988ef2d8af4c5b7fad75b2b1b1a946e812c768d95510d5cac4b62c40e105",
+      "sha256": "5a9051f6726b3e82a130c5915f68cac6eb6b506e37bb4623872fbaf3f946f6bd",
       "iterative": "scipy.optimize.brentq (xtol 2e-12): the GEV and Weibull shapes from the sample skewness (statistics.frequency._shape)"
     },
     {
@@ -2778,6 +2850,15 @@
         "notices": [
           {
             "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "stats flood-frequency",
+              "replacement": "statystyk series frequency",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
+            "level": "warning",
             "code": "ks_test_approximate"
           },
           {
@@ -2867,7 +2948,7 @@
           }
         ]
       },
-      "sha256": "6770b6768c1902babccde6227f6bd8f549457393d306ff0c09e135b57ce31950",
+      "sha256": "870b16494cd06260377469671d5e0988ae099c7b2bf092097f67ce71edf1d161",
       "iterative": "scipy.optimize.minimize (Nelder-Mead, xatol 1e-10, fatol 1e-12, run again until a run gains at most 1e-9): the least squares of the four distributions (statistics.frequency._squares_search), from the moments, whose GEV and Weibull shapes scipy.optimize.brentq solves"
     },
     {
@@ -3759,6 +3840,15 @@
         "notices": [
           {
             "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "stats flood-frequency",
+              "replacement": "statystyk series frequency",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
+            "level": "warning",
             "code": "ks_test_approximate"
           },
           {
@@ -3944,7 +4034,7 @@
           }
         ]
       },
-      "sha256": "234944148853420c574b9b827b1fc00fcaeb24e4e7c4531a97ce6ea1a8e241ba",
+      "sha256": "b0d091fdfda93c9d4cd39c572369a1e11dfb542cfd0f106022d9c15f780af477",
       "iterative": "scipy.optimize.minimize (Nelder-Mead, xatol 1e-10, fatol 1e-12, run again until a run gains at most 1e-9): maximum likelihood and least squares; scipy.optimize.brentq (xtol 2e-12): the GEV and Weibull shapes of L-moments and moments and of each bootstrap refit (statistics.frequency)"
     },
     {
@@ -4268,6 +4358,15 @@
         "notices": [
           {
             "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "stats flood-frequency",
+              "replacement": "statystyk series frequency",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
+            "level": "warning",
             "code": "short_record",
             "details": {
               "years": 12,
@@ -4295,7 +4394,7 @@
           }
         ]
       },
-      "sha256": "f88e8335a079f2bdb35a68a6156635801ad8e8f6d90d9ab0702e972776ba6450",
+      "sha256": "8d76855196d860ea490862c99b5fcd0542bba05fb05ef48d1c846f48fb630e0c",
       "iterative": "scipy.optimize.brentq (xtol 2e-12): the GEV and Weibull shapes from the L-skewness (statistics.frequency._shape), in the fit and in each bootstrap refit of the intervals"
     },
     {
@@ -4413,6 +4512,15 @@
         "notices": [
           {
             "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "stats flood-frequency",
+              "replacement": "statystyk series frequency",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
+            "level": "warning",
             "code": "small_sample",
             "details": {
               "years": 5,
@@ -4425,7 +4533,7 @@
           }
         ]
       },
-      "sha256": "daf46ba07b15c368931603ab0497f814e9ef6e2e9a897a1839d38c2ea5ebf6b1",
+      "sha256": "a7611ab70ca53d4bdf36c61fb79d542e3318ba6b4319c944299c55805ba27f7d",
       "iterative": "scipy.optimize.brentq (xtol 2e-12): the GEV shape from the L-skewness (statistics.frequency._shape), in the fit and in each bootstrap refit of the intervals"
     },
     {
@@ -4610,6 +4718,15 @@
         "notices": [
           {
             "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "stats flood-frequency",
+              "replacement": "statystyk series frequency",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
+            "level": "warning",
             "code": "small_sample",
             "details": {
               "years": 4,
@@ -4622,7 +4739,7 @@
           }
         ]
       },
-      "sha256": "f8a3e5fef304527b1663316c8fe3925b9e77ddb60ad58c7149bb74068d563727",
+      "sha256": "218d08ea392d39e6a6da58bd14dcfe14878c88797ca33b2fe956bceeaed6f294",
       "iterative": "scipy.optimize.brentq (xtol 2e-12): the GEV shape from the L-skewness (statistics.frequency._shape), in the fit and in each bootstrap refit of the intervals"
     },
     {
@@ -4736,6 +4853,15 @@
         "notices": [
           {
             "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "stats flood-frequency",
+              "replacement": "statystyk series frequency",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
+            "level": "warning",
             "code": "small_sample",
             "details": {
               "years": 4,
@@ -4748,7 +4874,7 @@
           }
         ]
       },
-      "sha256": "e6a19d07cd299b027e5d58547179ddf1f9b4b9f4070bf7538072c363143df6e4",
+      "sha256": "d90da0db101d8e137fbb92f3b42048afc38723b87917eb9fef5e7405f262142a",
       "iterative": "scipy.optimize.brentq (xtol 2e-12): the GEV shape from the L-skewness (statistics.frequency._shape), in the fit and in each bootstrap refit of the intervals"
     },
     {

@@ -4,6 +4,10 @@ Precipitation (sums and normals, maxima, days, intensity, heavy precipitation,
 seasonality), dry and wet spells, the standardized precipitation index, air
 temperature, snow cover and Sielianinov's hydrothermal coefficient (plan 2026-11-13,
 D12). The operations are in :mod:`hydrolog.operations.meteo`.
+
+The group moved to Meteorolog's group ``climate`` (Nogat ECO-108): every command keeps
+its declaration as an alias of its ``meteorolog climate`` command (``replaced_by``),
+which runs by name, but no listing names it; Hydrolog 0.15.0 removes the group.
 """
 
 from __future__ import annotations
@@ -474,7 +478,8 @@ COMMANDS: tuple[Command, ...] = (
                 "reference_last_year": 2021,
             },
         ),
-        computation_version=1,
+        computation_version=2,
+        replaced_by="meteorolog climate precipitation",
     ),
     Command(
         name="meteo spells",
@@ -574,7 +579,8 @@ COMMANDS: tuple[Command, ...] = (
             {"input_file": _METEO_DAILY, "kind": "wet", "threshold_mm": 0.1},
             {"input_file": _METEO_DAILY, "min_duration_days": 10},
         ),
-        computation_version=1,
+        computation_version=2,
+        replaced_by="meteorolog climate spells",
     ),
     Command(
         name="meteo spi",
@@ -666,7 +672,8 @@ COMMANDS: tuple[Command, ...] = (
                 "reference_last_year": 2021,
             },
         ),
-        computation_version=1,
+        computation_version=2,
+        replaced_by="meteorolog climate spi",
     ),
     Command(
         name="meteo temperature",
@@ -830,7 +837,8 @@ COMMANDS: tuple[Command, ...] = (
                 "reference_last_year": 2021,
             },
         ),
-        computation_version=1,
+        computation_version=2,
+        replaced_by="meteorolog climate temperature",
     ),
     Command(
         name="meteo snow",
@@ -922,7 +930,8 @@ COMMANDS: tuple[Command, ...] = (
         ),
         one_of=(("dates", "snow_cover_cm"), ("input_file",)),
         examples=({"input_file": _METEO_DAILY},),
-        computation_version=1,
+        computation_version=2,
+        replaced_by="meteorolog climate snow",
     ),
     Command(
         name="meteo hydrothermal",
@@ -972,6 +981,7 @@ COMMANDS: tuple[Command, ...] = (
         ),
         one_of=(("dates", "precipitation_mm", "tmean_c"), ("input_file",)),
         examples=({"input_file": _METEO_DAILY},),
-        computation_version=1,
+        computation_version=2,
+        replaced_by="meteorolog climate hydrothermal",
     ),
 )

@@ -1,6 +1,6 @@
 {
   "command": "stats seasonality",
-  "computation_version": 1,
+  "computation_version": 2,
   "cases": [
     {
       "name": "example-1",
@@ -45,6 +45,15 @@
         "notices": [
           {
             "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "stats seasonality",
+              "replacement": "statystyk series seasonality",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
+            "level": "warning",
             "code": "missing_values_removed",
             "details": {
               "missing": 10,
@@ -84,7 +93,7 @@
           }
         ]
       },
-      "sha256": "878cf34f7ece5083cb7046e55a16d21af44951c70c94dfc48dc2e765abf63e0a"
+      "sha256": "a3f56608a111eb53bee80dea934dc8a82420a3bf7973aeb79175bbbf2392df74"
     },
     {
       "name": "example-2",
@@ -138,6 +147,15 @@
         },
         "notices": [
           {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "stats seasonality",
+              "replacement": "statystyk series seasonality",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
             "level": "info",
             "code": "short_reference_period",
             "details": {
@@ -149,7 +167,7 @@
           }
         ]
       },
-      "sha256": "2054404aa53f7d10f7a19c3d8dfda1d6f1c8c777a791aea0c1e47bf81bebc839"
+      "sha256": "0f64f31b9a4e7dfcf62e2d981eedab7a54655fa7e268a4459e32feaee4da8744"
     },
     {
       "name": "half-years-parameter-h",
@@ -202,6 +220,15 @@
         },
         "notices": [
           {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "stats seasonality",
+              "replacement": "statystyk series seasonality",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
             "level": "info",
             "code": "short_reference_period",
             "details": {
@@ -213,7 +240,7 @@
           }
         ]
       },
-      "sha256": "e6375e75d16777594c109ef46cb71b0a56f146214f8028a05e112a7b7f3ddd60"
+      "sha256": "24e65e246ace6b4788968dae8fc43fad0fc9bf0c39f0ec7e66cb50378b07fc60"
     },
     {
       "name": "half-years-parameter-t",
@@ -267,6 +294,15 @@
         },
         "notices": [
           {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "stats seasonality",
+              "replacement": "statystyk series seasonality",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
             "level": "info",
             "code": "short_reference_period",
             "details": {
@@ -278,7 +314,7 @@
           }
         ]
       },
-      "sha256": "5b8d5e77d7a79b9f0e7cddd54a1a49f204b953bee3347ea71576cde3b65dea4d"
+      "sha256": "b82753c70472502ad66878194153ccb18c1e235d678b3b5a3c8a6008ca22b737"
     },
     {
       "name": "half-years-inline",
@@ -399,6 +435,15 @@
         },
         "notices": [
           {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "stats seasonality",
+              "replacement": "statystyk series seasonality",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
             "level": "info",
             "code": "short_reference_period",
             "details": {
@@ -410,7 +455,7 @@
           }
         ]
       },
-      "sha256": "b732ffe05c7af0577d0f0e47173c4fb265b41ab0efed32cc98bd343f1d3f45fb"
+      "sha256": "09bc4473116480cdc06066ccd48a6cf434acf645add699b50edbc2c39136099a"
     },
     {
       "name": "daily-minimum-period",
@@ -446,6 +491,15 @@
           "summer_share": 1.0
         },
         "notices": [
+          {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "stats seasonality",
+              "replacement": "statystyk series seasonality",
+              "removed_in": "0.15.0"
+            }
+          },
           {
             "level": "warning",
             "code": "missing_values_removed",
@@ -487,7 +541,7 @@
           }
         ]
       },
-      "sha256": "47a85290dec129e303b3ec231ed4a1d932478be6bb4800414bb2efccfda4d572"
+      "sha256": "63e7082962936c5f5fa52033f4a76fc40fe99084919fc3c547ac9eabd1e7737d"
     },
     {
       "name": "inline-daily",
@@ -1252,6 +1306,15 @@
         },
         "notices": [
           {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "stats seasonality",
+              "replacement": "statystyk series seasonality",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
             "level": "info",
             "code": "short_reference_period",
             "details": {
@@ -1263,7 +1326,7 @@
           }
         ]
       },
-      "sha256": "5ed03816eeed0cf9247944f68f7669d8f674ea1b82c2d31e677efe32a991a68c"
+      "sha256": "4136320759111c214a3dd05c004c1de13ebd5f937a665bebaf9ce18e660664d6"
     },
     {
       "name": "error-no-complete-years",
