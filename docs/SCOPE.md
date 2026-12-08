@@ -22,7 +22,7 @@
 - Interpolating precipitation data
 - Classifying the river network
 - Determining hydrologic soil groups (HSG) from soil texture rasters
-- Flow statistics, hydrometry and the meteorological statistics of a weather station's series
+- Hydrological flow statistics and hydrometry (the general statistics of a series are Statystyk's and the meteorological statistics Meteorolog's since v0.14.0, ADR-0081)
 - Lumped hydrologic flood routing: lag, Muskingum, Muskingum-Cunge, cascade of linear reservoirs, level-pool reservoir, river network (ADR-0007)
 - A single command catalog as the source of truth for the library, the CLI, the MCP server, the REST server, the web GUI and the agent guides
 - A REST server of the catalog, `hydrolog server` at `/api/v1`, for Latarnik and other services (Nogat AGI §6, ADR-0075)
@@ -209,7 +209,7 @@ hydrolog uh snyder --area-km2 100 --length-km 15 --centroid-length-km 8 --timest
 hydrolog uh scs --area-km2 45 --tc-min 90 --json
 ```
 
-Other groups: `precip`, `hydrograph`, `route`, `morphometry`, `network`, `stats`, `hydrometrics`, `meteo`, `soil`, `report`, `view`, `config`, `gui`, `commands`.
+Other groups: `precip`, `hydrograph`, `route`, `morphometry`, `network`, `stats`, `hydrometrics`, `soil`, `report`, `view`, `config`, `gui`, `commands` (and, through 0.14.x, the unlisted `meteo` aliases, ADR-0081).
 
 
 ---
@@ -286,20 +286,17 @@ The module requires the extra `viz`: `pip install "hydrolog[viz] @ git+https://g
 
 ---
 
-#### 2.1.9 Module `statistics` - Hydrological Statistics (v0.7.0)
+#### 2.1.9 Module `statistics` - Hydrological Statistics (v0.7.0; hydrological only since v0.14.0)
 
 - Characteristic flow values (Polish system: NNQ-WWQ)
-- Frequency analysis of maximum flows (LogNormal, GEV, Pearson III, Weibull; fitted by maximum likelihood, moments, L-moments (the default) or least squares, ADR-0021)
-- Frequency analysis of minimum flows (Fisher-Tippett)
+- Frequency analysis of minimum flows (Fisher-Tippett, fitted by Statystyk's maximum likelihood)
 - Detection of low-flow sequences (threshold method)
-- Flow regime (Pardé's coefficients, Dynowska's types, Walsh and Lawler's seasonality index), the seasonality of annual maxima and minima (circular statistics of their dates) and the harmonics of the annual cycle
+- Flow regime (Pardé's coefficients, Dynowska's types, Walsh and Lawler's seasonality index)
 - Baseflow separation (the Lyne and Hollick filter, Ladson et al. 2013), the baseflow index and the recession constant
-- Daily and monthly statistics, flow duration curves with the frequencies of their classes, annual and monthly runoff volumes, runs of days above or below a threshold (station analyses of Obserwator's daily series and IMGW-PIB's half-year files, ADR-0029 to ADR-0031)
-- Homogeneity tests of annual maxima: Mann-Whitney, Kolmogorov-Smirnov, Pettitt (ADR-0022)
-- Meteorological statistics of a weather station's daily series (command group `meteo`): precipitation sums, normals of the analysed or a chosen reference period (`reference_first_year`, `reference_last_year`), maxima, wet days, intensity, heavy precipitation and regime (ETCCDI, PCI, SI), dry and wet spells (the list shortened by `min_duration_days`), SPI calibrated on the reference period and relative precipitation classes, air temperature means and anomalies, characteristic days and degree days, snow cover per winter, Sielianinov's hydrothermal coefficient; missing days by WMO-No. 1203
-- Mann-Kendall trend test (stationarity check) with the variance of S corrected for ties, Sen's slope, Conover's intercept and Gilbert's confidence interval of the slope
-- Goodness-of-fit tests: Kolmogorov-Smirnov, Anderson-Darling
-- Akaike information criterion (AIC)
+- Annual and monthly runoff volumes (station analyses of Obserwator's daily series and IMGW-PIB's half-year files, ADR-0029 to ADR-0031)
+- Hydrological signatures of the CAMELS data sets (ADR-0073)
+
+The general statistics of a series moved to Statystyk in v0.14.0 (Nogat ECO-108, ADR-0081): the frequency analysis of maximum flows, the homogeneity tests, the Mann-Kendall trend test with Sen's slope, the seasonality of annual extremes, the harmonics of the annual cycle, daily and monthly statistics, flow duration curves, runs beyond a threshold, the goodness-of-fit tests and the AIC; the meteorological statistics of a weather station (the group `meteo`) moved to Meteorolog. Hydrolog's statistics use Statystyk's library, and its commands of the moved analyses are deprecated aliases through 0.14.x, removed in 0.15.0.
 
 ---
 
@@ -371,9 +368,10 @@ was to host it, is removed (the Latarnik plan's G8): Latarnik reaches each tool'
   then the elements, then each subcatchment in Hydrogram zlewni's three steps in a panel beside
   the data; a network handed over by Hydrograf opens laid out, with the origin of each node; the
   network document keeps the positions and descriptions; `route network`), Statystyka
-  przepływów, Kalkulatory and Wszystkie polecenia (a form generated from the catalog for every
-  command but `gui serve`, `config show`, `commands guide`, `commands batch`, `view attribution`,
-  `soil hsg` and `soil hsg-stats`)
+  przepływów (computed by Statystyk, whose REST API the GUI serves at `statystyk/api/v1/`,
+  ADR-0081), Kalkulatory and Wszystkie polecenia (a form generated from the catalog for every
+  listed command but `gui serve`, `config show`, `commands guide`, `commands batch`, `view
+  attribution`, `soil hsg` and `soil hsg-stats`, and for Statystyk's analyses)
 - Every value comes from the catalog through `hydrolog server`, whose routes `api/v1/<group>/<verb>`
   the page calls (`run_command` in warm worker processes; ADR-0075); the browser reads a person's
   files, formats, sums series for display, draws, and checks the structure of a network while it
@@ -423,6 +421,8 @@ was to host it, is removed (the Latarnik plan's G8): Latarnik reaches each tool'
 - ❌ Groundwater modeling
 - ❌ Snowmelt modeling
 - ❌ Detailed infiltration (Green-Ampt)
+- ❌ General statistics of a series (flood frequency, trend, homogeneity, duration curves, seasonality, harmonics, threshold events, daily and monthly statistics) → Statystyk, since v0.14.0 (ADR-0081)
+- ❌ Meteorological statistics of a weather station → Meteorolog, since v0.14.0 (ADR-0081)
 
 **Data download:**
 - ❌ Downloading the digital elevation model (DEM, Polish NMT) (→ Kartograf)
@@ -538,16 +538,12 @@ hydrolog/
 │       └── water_balance.py # Water balance
 ├── statistics/              # Hydrological statistics (v0.7.0)
 │   ├── __init__.py
-│   ├── _types.py            # Shared data types
 │   ├── _hydrological_year.py # Hydrological year
 │   ├── characteristic.py   # Characteristic values (NNQ-WWQ)
-│   ├── high_flows.py       # Frequency analysis of maximum flows
-│   ├── low_flows.py        # Fisher-Tippett, low flows
-│   ├── stationarity.py     # Mann-Kendall test
-│   ├── homogeneity.py      # Mann-Whitney, Kolmogorov-Smirnov, Pettitt
-│   ├── duration.py, volumes.py, events.py # Duration curves, runoff volumes, runs beyond a threshold
-│   ├── regime.py, seasonality.py, harmonics.py, baseflow.py # Regime, seasonality, annual cycle, baseflow
-│   └── _climate.py, meteo_*.py # Meteorological statistics (group meteo)
+│   ├── low_flows.py        # Fisher-Tippett, low flows, low-flow sequences (on Statystyk's fit)
+│   ├── volumes.py          # Runoff volumes
+│   ├── regime.py, baseflow.py # Regime, baseflow
+│   └── signatures.py       # CAMELS signatures
 ├── hydrometrics/            # Hydrometry (v0.7.0)
 │   ├── __init__.py
 │   └── rating_curve.py     # Rating curve, Rybczyński zones
@@ -572,6 +568,7 @@ hydrolog/
 - NumPy >= 1.24
 - SciPy >= 1.10 (statistical distributions, gamma function, optimization - required since v0.7.0)
 - platformdirs >= 4.0 (the user config, data and state directories)
+- szkarpawa 0.4.0, statystyk 0.2.1 and, through 0.14.x, meteorolog 0.1.1 (git dependencies pinned by their tags; ADR-0080, ADR-0081)
 
 **Optional (extras, `"hydrolog[...] @ git+https://github.com/Daldek/Hydrolog.git@v0.9.0"`):**
 - `raster`: rasterio >= 1.3 + pyproj >= 3.6 (commands `soil hsg` and `soil hsg-stats`, `hydrolog.soil.raster`)
