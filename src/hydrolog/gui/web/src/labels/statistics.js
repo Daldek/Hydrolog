@@ -1,12 +1,11 @@
 /**
  * Texts of the section „Statystyka przepływów”: the flood frequency analysis of annual
- * maxima (`stats flood-frequency`) from a file or pasted values, its probability plot on
- * Gumbel paper and its tables, and the homogeneity tests of the series (`stats
- * homogeneity`).
+ * maxima (Statystyk's `series frequency`) from a file or pasted values, its probability
+ * plot on Gumbel paper and its tables, and the homogeneity tests of the series
+ * (Statystyk's `series homogeneity`).
  */
 
 export const statistics = {
-  command: "stats flood-frequency",
   steps: {
     series: "Szereg",
     distributions: "Rozkłady",
@@ -40,7 +39,7 @@ export const statistics = {
   shown: {
     distributions: "Rozkłady",
     methods: "Metody estymacji",
-    note: "Hydrolog dopasowuje każdy rozkład każdą metodą w jednym obliczeniu; wybór tylko pokazuje kombinacje (kolor linii to rozkład, jej styl to metoda) i niczego nie przelicza. Jeden rozkład i jedna metoda zostają zawsze wybrane.",
+    note: "Statystyk dopasowuje każdy rozkład każdą metodą w jednym obliczeniu; wybór tylko pokazuje kombinacje (kolor linii to rozkład, jej styl to metoda) i niczego nie przelicza. Jeden rozkład i jedna metoda zostają zawsze wybrane.",
   },
   /** A combination of a distribution and a fit method: „GEV, L-momenty”. */
   combination: "{name}, {method}",
@@ -64,7 +63,7 @@ export const statistics = {
   view: "Widok",
   tabs: { chart: "Wykres prawdopodobieństwa", series: "Maksima roczne" },
   hint: "Punkty: maksima roczne (położenie Weibulla i/(n+1)); linie: rozkłady (kolor) dopasowane metodami estymacji (styl linii)",
-  noResult: "Wybierz szereg: Hydrolog sam dopasuje rozkłady i poda kwantyle.",
+  noResult: "Wybierz szereg: Statystyk sam dopasuje rozkłady i poda kwantyle.",
   chart: {
     title: "Krzywe prawdopodobieństwa przewyższenia",
     sub: "{count} (punkty, położenie Weibulla i/(n+1)) i {fits} dopasowane {by}",
@@ -166,10 +165,10 @@ export const statistics = {
     referenceSet: "Q {p}% = {q} m³/s przekazano do Hydrogramu zlewni do porównania",
     referenceCleared: "Usunięto poziom odniesienia z Hydrogramu zlewni",
     referenceLabel: "Q {p}% ({name})",
-    referenceSource: "stats flood-frequency · {file}",
+    referenceSource: "statystyk series frequency · {file}",
     cancelled: "Obliczenie anulowano.",
   },
-  /** The panel „Jednorodność ciągu” in Wyniki (`stats homogeneity` of the same series). */
+  /** The panel „Jednorodność ciągu” in Wyniki (`series homogeneity` of the same series). */
   homogeneity: {
     title: "Jednorodność ciągu",
     test: "Test",

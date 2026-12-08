@@ -1,5 +1,5 @@
-// The canonical command line of a call, written in the page as
-// hydrolog.format_command (Szkarpawa's) writes it (AGI-2.1): "hydrolog", the group and
+// The canonical command line of a call, written in the page as format_command
+// (Szkarpawa's) writes it (AGI-2.1): the program ("hydrolog", "statystyk"), the group and
 // the command, then the given options in catalog order, each as its flag and value
 // (a number in Python's shortest form, "8.2", "1e-05"; a list comma-separated, as JSON
 // text when an item holds a comma or is blank; an object as compact JSON; a boolean as
@@ -7,8 +7,7 @@
 // word quoted for a POSIX shell as shlex.quote does. A line is written for any call:
 // bounds, choices and required options are the run's to judge.
 
-/** First word of a line: the program. */
-const PROGRAM = "hydrolog";
+import { OWN } from "./programs.js";
 
 /** The option types written as numbers (Python floats). */
 const NUMERIC = new Set(["number", "number_list", "number_or_list"]);
@@ -154,17 +153,18 @@ function valueText(kind, value) {
  * The canonical line of a call (format_command without run flags).
  *
  * @param {{name: string, options: Array<{name: string, type: string, items?: string}>}}
- *   command the command's entry of its hydrolog-commands/1 document
+ *   command the command's entry of its program's commands-1 document
  * @param {object} [options] the option values by name; null and undefined are not given
+ * @param {string} [program] the command's program, Hydrolog by default
  * @returns {string} the line, e.g. "hydrolog tc kirpich --length-km 8.2 --slope-m-per-m 0.023"
  * @throws {Error} an option the command does not have, or a number that is not finite
  */
-export function commandLine(command, options = {}) {
+export function commandLine(command, options = {}, program = OWN) {
   const known = new Map(command.options.map((option) => [option.name, option]));
   for (const name of Object.keys(options || {})) {
     if (!known.has(name)) throw new Error(`Unknown option '${name}' for command '${command.name}'`);
   }
-  const words = [PROGRAM, ...command.name.split(/\s+/)];
+  const words = [program, ...command.name.split(/\s+/)];
   for (const option of command.options) {
     const value = options ? options[option.name] : undefined;
     if (value === null || value === undefined) continue;

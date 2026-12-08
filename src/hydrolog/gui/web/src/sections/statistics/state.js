@@ -1,16 +1,19 @@
-// State of „Statystyka przepływów”: the inputs of `stats flood-frequency` kept in the browser
-// under "hydrolog-gui/statistics/1" (the source; the file read in the browser, its name and
-// text, or a station's series handed off, its hand-off's text; the columns chosen, the pasted
-// values and the return periods; the return period highlighted in the results, null for
-// „brak”; the combinations shown and the axis ranges the person set, as typed; no results);
-// the series of the file as Hydrolog reads it (series-file.js), with the years of its maxima;
-// the ranking of the annual maxima for display; the combinations of distribution and fit
-// method shown, and the best of them; and the options of `stats homogeneity` for the same
-// series. A first visit starts empty: no file, no values, no highlighted period, every
-// distribution by L-moments only, every axis automatic. The axis ranges came later within
-// version 3: a store without them has every axis automatic. A store from before the page
-// read files itself names a file of the server's session (`values.input_file` "in/<name>"),
-// which is gone: the section opens without a file and names the one to read again.
+// State of „Statystyka przepływów”: the inputs of Statystyk's `series frequency` (which
+// took over Hydrolog's `stats flood-frequency` with its options, Nogat ECO-108) kept in the
+// browser under "hydrolog-gui/statistics/1" (the source; the file read in the browser, its
+// name and text, or a station's series handed off, its hand-off's text; the columns chosen,
+// the pasted values and the return periods; the return period highlighted in the results,
+// null for „brak”; the combinations shown and the axis ranges the person set, as typed; no
+// results); the series of the file as the program reads it (series-file.js), with the years
+// of its maxima; the ranking of the annual maxima for display; the combinations of
+// distribution and fit method shown, and the best of them; and the options of
+// `series homogeneity` for the same series. A first visit starts empty: no file, no
+// values, no highlighted period, every distribution by L-moments only, every axis
+// automatic. The axis ranges came later within version 3: a store without them has every
+// axis automatic. A store from before the page read files itself names a file of the
+// server's session (`values.input_file` "in/<name>"), which is gone: the section opens
+// without a file and names the one to read again. The options being the same, a store of
+// the inputs of `stats flood-frequency` holds those of `series frequency`.
 //
 // Both runs fit every distribution by every method (`distribution` and `fit_method` `all`,
 // plan 2026-11-06, D7); „Rozkłady” and „Metody estymacji” only choose the combinations shown
@@ -40,8 +43,8 @@ import {
 /** The key of the section's inputs and its run channel. */
 export const SECTION = "statistics";
 
-/** The command of the section. */
-export const COMMAND = "stats flood-frequency";
+/** The command of the section (programs.js): Statystyk's flood frequency analysis. */
+export const COMMAND = "statystyk series frequency";
 
 /**
  * Exceedance probabilities p [%] of the curves: every 1% from 99% to 2% (smooth densities
@@ -65,7 +68,7 @@ export const CURVE_PERIODS = Object.freeze(CURVE_PERCENTS.map((p) => 100 / p));
 export const CURVES_CHANNEL = "statistics-curves";
 
 /** The command of the panel „Jednorodność ciągu”: the homogeneity tests of the series. */
-export const HOMOGENEITY = "stats homogeneity";
+export const HOMOGENEITY = "statystyk series homogeneity";
 
 /** The run channel of the homogeneity tests (its own: it must not supersede the run). */
 export const HOMOGENEITY_CHANNEL = "statistics-homogeneity";

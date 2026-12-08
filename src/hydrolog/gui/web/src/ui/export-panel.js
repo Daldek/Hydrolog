@@ -27,6 +27,7 @@ import { common, t } from "../labels/common.js";
 import { describeError } from "../labels/errors.js";
 import { exportLabels as texts } from "../labels/exports.js";
 import { printView } from "../print.js";
+import { programTitle, splitName } from "../programs.js";
 import { Seg } from "./seg.js";
 import { toast } from "./toast.js";
 
@@ -150,14 +151,15 @@ function pythonValue(value) {
 }
 
 /**
- * The call in Python: hydrolog.run_command with keyword options.
+ * The call in Python: the program's run_command with keyword options.
  *
- * @param {string} command the command's name
+ * @param {string} command the page's name of the command
  * @param {object} options the options as shown
  * @returns {string} the code
  */
 function pythonCall(command, options) {
-  const parts = [JSON.stringify(command), ...Object.entries(options).map(([key, value]) => `${key}=${pythonValue(value)}`)];
+  const { program, command: name } = splitName(command);
+  const parts = [JSON.stringify(name), ...Object.entries(options).map(([key, value]) => `${key}=${pythonValue(value)}`)];
   const lines = [];
   let row = "";
   for (const part of parts) {
@@ -170,18 +172,19 @@ function pythonCall(command, options) {
     }
   }
   if (row) lines.push(row);
-  return `import hydrolog\n\nresult = hydrolog.run_command(\n${lines.map((item) => `    ${item}`).join("\n")}\n)`;
+  return `import ${program}\n\nresult = ${program}.run_command(\n${lines.map((item) => `    ${item}`).join("\n")}\n)`;
 }
 
 /**
- * The call through MCP: the tool's name and its arguments.
+ * The call through MCP: the tool's name (the command's operation id) and its arguments.
  *
- * @param {string} command the command's name
+ * @param {string} command the page's name of the command
  * @param {object} options the options as shown
  * @returns {string} the tool and the JSON arguments
  */
 function mcpCall(command, options) {
-  const tool = `hydrolog_${String(command).trim().replace(/[\s-]+/g, "_")}`;
+  const { program, command: name } = splitName(command);
+  const tool = `${program}_${name.trim().replace(/[\s-]+/g, "_")}`;
   return `${t(texts.call.tool, { tool })}\n${JSON.stringify(options, null, 1).replace(/\n\s*/g, " ")}`;
 }
 
@@ -251,6 +254,16 @@ export function CommandLine({ command, options, title = true }) {
 }
 
 /**
+ * The title of the JSON export: the schema of the envelope and the program that gave it.
+ *
+ * @param {{schema?: string, tool?: string}} envelope the envelope exported
+ * @returns {string} e.g. „Dokument wyniku statystyk-result/1, jak go zwrócił Statystyk”
+ */
+function jsonTitle(envelope) {
+  return t(texts.json.title, { schema: envelope.schema, program: programTitle(envelope.tool) });
+}
+
+/**
  * The export buttons: CSV, JSON, PNG, the Markdown report and the print view; the CSV and
  * the PNG carry the spec's `lines`. The files are `hydrolog_<content>_<subject>.csv` and
  * `.png`, `hydrolog_<content>-result_<subject>.json` and `hydrolog_report_<subject>.md`.
@@ -304,7 +317,7 @@ export function ExportButtons({ spec }) {
         ? html`<button class="btn" type="button" title=${texts.csv.title} onClick=${saveCsv}><span class="fmt">${texts.csv.format}</span>${texts.csv.label}</button>`
         : null}
       ${spec.json
-        ? html`<button class="btn" type="button" title=${texts.json.title} onClick=${saveJson}><span class="fmt">${texts.json.format}</span>${texts.json.label}</button>`
+        ? html`<button class="btn" type="button" title=${jsonTitle(spec.json())} onClick=${saveJson}><span class="fmt">${texts.json.format}</span>${texts.json.label}</button>`
         : null}
       ${spec.chart
         ? html`<button class="btn" type="button" title=${texts.png.title} onClick=${savePng}><span class="fmt">${texts.png.format}</span>${texts.png.label}</button>`

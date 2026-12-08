@@ -1,14 +1,18 @@
-// „Wszystkie polecenia”: every command the GUI's server runs, as a form generated from its
-// commands-1 entry (no option naming a file: the server reads none, a person's file is
-// read in the browser), run on its button, with the generic result view (plan D11). A
-// first visit chooses no command and a form starts empty; the guide (guide/#commands)
-// has a worked example. The result is marked stale after a change („Dane zmienione: oblicz
-// ponownie”, plan D13).
+// „Wszystkie polecenia”: every command the GUI's servers run that it offers, Hydrolog's
+// and Statystyk's analyses, as a form generated from its commands-1 entry (no option
+// naming a file: the servers read none, a person's file is read in the browser), run on
+// its button, with the generic result view (plan D11). A first visit chooses no command
+// and a form starts empty; the guide (guide/#commands) has a worked example. The address
+// of a command is its group and verb (#commands/series/trend); the old address of a
+// statistic Statystyk took over opens its replacement, and one of the meteorological
+// statistics says that Meteorolog computes them now. The result is marked stale after a
+// change („Dane zmienione: oblicz ponownie”, plan D13).
 
 import { api } from "../../api.js";
 import { linesOf } from "../../attribution.js";
 import { plural } from "../../format.js";
 import { CommandForm, FORM_ERROR } from "../../forms/command-form.js";
+import { richText } from "../../controls/field.js";
 import { fieldModel, isActive, toOptions, validate, withReason } from "../../forms/model.js";
 import { analyzeResult } from "../../forms/result-view.js";
 import { html, useEffect, useMemo, useRef, useState } from "../../html.js";
@@ -16,7 +20,7 @@ import { common, t } from "../../labels/common.js";
 import { describeError, errors as errorTexts } from "../../labels/errors.js";
 import { commands as texts } from "../../labels/commands.js";
 import { shell } from "../../labels/shell.js";
-import { usePersistentState } from "../../persist.js";
+import { commandPath, programTitle, splitName } from "../../programs.js";
 import { navigate } from "../../router.js";
 import { useStore } from "../../store.js";
 import { Seg } from "../../ui/seg.js";
@@ -26,7 +30,7 @@ import { EmptyHint } from "../../ui/empty-hint.js";
 import { ViewLayout } from "../../ui/view-layout.js";
 import { CommandList } from "./data-panel.js";
 import { CenterBody, ResultsPanel } from "./results-panel.js";
-import { SECTION, aliasedPath, groupsOf, initialState, useCatalog } from "./state.js";
+import { METEO_GROUP, SECTION, aliasedPath, commandAt, groupsOf, useCatalog, useSectionState } from "./state.js";
 
 const FORM_ID = "pc-form";
 
@@ -54,7 +58,7 @@ function changedNames(before, after) {
  */
 export default function Commands({ active, path = [] }) {
   const catalog = useCatalog();
-  const [state, setState, reset] = usePersistentState(SECTION, initialState);
+  const [state, setState, reset] = useSectionState();
   const [, setStatus] = useStore("status");
   const [, setContext] = useStore("context");
   const [tab, setTab] = useState("table");
@@ -69,9 +73,11 @@ export default function Commands({ active, path = [] }) {
 
   const names = catalog.commands ? catalog.commands.map((item) => item.name) : [];
   const current = aliasedPath(path) || path;
-  const routed = current.length === 2 ? `${current[0]} ${current[1]}` : null;
+  // An address of the meteorological statistics opens none: they moved to Meteorolog
+  const meteo = current[0] === METEO_GROUP;
+  const routed = commandAt(names, current);
   let command = null;
-  for (const candidate of [routed, state.command]) {
+  for (const candidate of meteo ? [] : [routed, state.command]) {
     if (candidate && names.includes(candidate)) {
       command = candidate;
       break;
@@ -112,10 +118,9 @@ export default function Commands({ active, path = [] }) {
     }
     setState((old) => ({ ...old, values: { ...old.values, [command]: next } }));
   };
-
   const pick = (name) => {
     setState((old) => ({ ...old, command: name }));
-    navigate(SECTION, name.split(" "), { replace: true });
+    navigate(SECTION, commandPath(name), { replace: true });
   };
 
   const focusFirstProblem = () =>
@@ -206,7 +211,7 @@ export default function Commands({ active, path = [] }) {
   useEffect(() => setContext(context), [context]);
 
   let formState = errorTexts.formOk;
-  if (busy === command && command) formState = texts.running;
+  if (busy === command && command) formState = t(texts.running, { program: programTitle(splitName(command).program) });
   else if (visibleCount) formState = t(errorTexts.count, { count: plural(visibleCount, errorTexts.countForms) });
   else if (!valid) formState = errorTexts.formIncomplete;
 
@@ -237,9 +242,11 @@ export default function Commands({ active, path = [] }) {
           ? html`<p class="err" role="alert">${t(texts.formFailed, { message: catalog.failed.get(command) })}</p>`
           : command && catalog.commands
             ? html`<p class="muted" role="status">${texts.formLoading}</p>`
-            : catalog.commands
-              ? html`<${EmptyHint} text=${texts.pick} anchor="example-commands" name="commands" />`
-              : null}
+            : meteo
+              ? html`<p class="note moved" role="status" data-moved=${METEO_GROUP}>${richText(t(texts.movedMeteo, { command: ["meteorolog climate", current[1]].filter(Boolean).join(" ") }))}</p>`
+              : catalog.commands
+                ? html`<${EmptyHint} text=${texts.pick} anchor="example-commands" name="commands" />`
+                : null}
     `,
     foot: html`
       <button class="btn primary" type="submit" form=${FORM_ID} disabled=${!model || visibleCount > 0 || busy === command}>
