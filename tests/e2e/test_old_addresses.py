@@ -1,9 +1,14 @@
-"""The addresses of releases before 0.11.1 in Chromium (plan
-2026-12-02-english-identifiers, Tests 4 to 7, and 15's address of the command).
+"""The addresses of releases before 0.11.1 (plan 2026-12-02-english-identifiers, Tests 4
+to 7, and 15's address of the command) and of the statistics Statystyk took over in
+0.14.0 (Nogat ECO-108), in Chromium.
 
 An old section id of the hash opens its section and the address then shows the new id,
 without a history entry for the old one; Back and Forward go between the new ones. The
-old path of a command, ``precip/hietogram``, opens ``precip hyetograph``. The
+old path of a command, ``precip/hietogram``, opens ``precip hyetograph``, and the path
+of each of Hydrolog's statistics that Statystyk took over (``stats/mann-kendall``…)
+opens its replacement (``statystyk series trend``, its ``replaced_by``) at its address
+(``series/trend``); the inputs kept of such a statistic open as its replacement's and
+those of the meteorological ones, which Meteorolog took over, are dropped. The
 inputs a person kept under a section's old storage key open under the new key, which
 „Wyczyść” removes. Every old id of the guide scrolls to its part and the address shows
 the new id, also through the old folder ``instrukcja/``, which answers ``308`` and keeps
@@ -17,11 +22,21 @@ from collections.abc import Callable
 import pytest
 from playwright.sync_api import expect
 
+from hydrolog.tool import TOOL
 from tests.e2e.conftest import Tab, load_network, seed_hydrograph
 
 SECTION = 'section.section[data-section="{}"]'
+COMMANDS = SECTION.format("commands")
+HEAD = f"{COMMANDS} .cmd-form .cmd-head code"
 NETWORK_KEY = "hydrolog-gui/network/1"
 OLD_NETWORK_KEY = "hydrolog-gui/siec/1"
+COMMANDS_KEY = "hydrolog-gui/commands/1"
+MOVED = sorted(
+    (command.name, command.replaced_by)
+    for command in TOOL.commands()
+    if command.replaced_by and command.replaced_by.startswith("statystyk ")
+)
+"""Hydrolog's statistics that Statystyk took over, each with its replacement."""
 KEYS = """() => Object.keys(localStorage)
   .filter((key) => /^hydrolog-gui\\/(siec|network)\\//.test(key)).sort()"""
 # Each old id of the guide in turn: the address shows its new id, the part is on screen
@@ -120,6 +135,56 @@ def test_back_and_forward_go_between_the_new_hashes(tab: Tab) -> None:
     page.go_forward()
     expect(page).to_have_url(tab.base + "#statistics")
     expect(page.locator(SECTION.format("statistics"))).to_be_visible()
+
+
+@pytest.mark.parametrize(("old", "replacement"), MOVED, ids=[old for old, _ in MOVED])
+def test_the_address_of_a_moved_statistic_opens_its_replacement(
+    tab: Tab, old: str, replacement: str
+) -> None:
+    old_hash = "#commands/" + old.replace(" ", "/")
+    new_hash = "#commands/" + replacement.removeprefix("statystyk ").replace(" ", "/")
+    tab.open(old_hash)
+    page = tab.page
+    expect(page.locator(HEAD)).to_have_text(replacement)
+    expect(page).to_have_url(tab.base + new_hash)
+    chosen = page.locator(f"{COMMANDS} .cmd-item button[aria-current]")
+    expect(chosen).to_have_count(1)
+    expect(chosen.locator("xpath=..")).to_have_attribute("data-command", replacement)
+    # No history entry holds the old address: Back leaves the page
+    page.go_back()
+    assert old_hash not in page.url
+
+
+def test_kept_inputs_of_a_moved_statistic_open_as_its_replacements(tab: Tab) -> None:
+    # A browser that kept the trend test chosen, its values and SPI's, before 0.14.0
+    kept = {
+        "command": "stats mann-kendall",
+        "group": "meteo",
+        "query": "",
+        "values": {
+            "stats mann-kendall": {"values": "312; 287,5; 401,2; 355,9"},
+            "meteo spi": {"scale_months": "3"},
+            "uh nash": {"n": "3"},
+        },
+    }
+    seeded = json.dumps(json.dumps(kept))
+    tab.page.add_init_script(
+        "try { if (!sessionStorage.getItem('hydrolog-test/seeded')) {"
+        f" localStorage.setItem({json.dumps(COMMANDS_KEY)}, {seeded});"
+        " sessionStorage.setItem('hydrolog-test/seeded', '1'); } } catch (error) {}"
+    )
+    tab.open("#commands")
+    page = tab.page
+    expect(page.locator(HEAD)).to_have_text("statystyk series trend")
+    values = page.locator(f'{COMMANDS} .cmd-form [data-option="values"] textarea')
+    expect(values).to_have_value("312; 287,5; 401,2; 355,9")
+    # Stored as the replacement's; SPI's inputs and its group are gone
+    stored = page.evaluate(
+        "(key) => JSON.parse(localStorage.getItem(key))", COMMANDS_KEY
+    )
+    assert stored["command"] == "statystyk series trend"
+    assert stored["group"] == ""
+    assert set(stored["values"]) == {"statystyk series trend", "uh nash"}
 
 
 def test_inputs_kept_under_an_old_key_open_under_the_new_one_until_cleared(
