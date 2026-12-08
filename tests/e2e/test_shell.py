@@ -1,7 +1,8 @@
 """The shell of the GUI (plan D4, D9, D10, D17; ADR-0027) against the live server.
 
 The page works at ``/`` and under a host's prefix with every request relative
-to it; the top bar carries Hydrolog's mark, name and the breadcrumbs, the rail
+to it (Hydrolog's API at ``api/``, Statystyk's beside it at ``statystyk/api/``); the
+top bar carries Hydrolog's mark, name and the breadcrumbs, the rail
 lists only the registered sections. Nogat's app menu „Aplikacje”, left of the
 theme switch, lists the GUIs of ``[nogat] gui`` of ``nogat.toml`` with their
 marks and is not drawn without the table. The theme switch Auto, Jasny, Ciemny
@@ -143,7 +144,7 @@ def test_page_brand_rail_route_and_relative_api(
     expect(page.locator('section.section[data-section="commands"]')).to_be_visible()
 
     # Breadcrumbs and title follow the section (a first visit chooses no command); the
-    # catalog came from the server's API next to the page
+    # catalogs came from the APIs next to the page, Hydrolog's and Statystyk's
     expect(topbar.locator(".crumb-section")).to_have_text(SECTION_TITLE)
     expect(topbar.locator(".crumb-context")).to_have_text(
         re.compile(r"^\d+ polece(nia|ń) w \d+ grupach$")
@@ -154,8 +155,10 @@ def test_page_brand_rail_route_and_relative_api(
     expect(page.locator(f"{POL} .view-panel.left .panel-head .sub")).to_have_text(
         re.compile(r"^katalog: \d+ polece")
     )
-    assert any(url.startswith(base + "api/v1/commands/") for url in requests), requests
-    assert all(url.startswith(base + "api/") for url in requests), requests
+    apis = (base + "api/", base + "statystyk/api/")
+    assert any(url.startswith(apis[0] + "v1/commands/") for url in requests), requests
+    assert any(url.startswith(apis[1] + "v1/commands/") for url in requests), requests
+    assert all(url.startswith(apis) for url in requests), requests
 
     brand.click()
     expect(page).to_have_url(base + f"#{registered[0]}")

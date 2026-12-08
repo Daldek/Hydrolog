@@ -4,7 +4,9 @@ Against the real server of ``gui_server``, the page a client of ``hydrolog serve
 of Statystyk's server beside it (Nogat ECO-108):
 a first visit (inputs stored by version 2 are not read) has no series, shows every
 distribution by L-moments and sends nothing, a hint names what to load and links the
-guide's worked example; „Wyczyść” returns there. A file is read in the browser as
+guide's worked example; „Wyczyść” returns there. The panel's links to the other
+analyses of a series open them in „Wszystkie polecenia”, Hydrolog's at ``stats/…`` and
+Statystyk's at their own addresses (``series/trend``). A file is read in the browser as
 Statystyk reads ``input_file`` and every run sends its series inline (``values``, the
 ``dates`` of a daily series, the file's lines as ``attribution``), never a file: with
 the annual maxima of 1998 to 2023 (``tests/fixtures/maksima_roczne.csv``, those years
@@ -307,6 +309,53 @@ def test_a_first_visit_is_empty_and_clearing_returns_there(tab: Tab) -> None:
     page.reload()
     expect(hint).to_be_visible()
     expect(page.locator(f"{SECTION} .handoff[data-file]")).to_have_count(0)
+
+
+def test_the_other_analyses_of_a_series_open_in_all_commands(tab: Tab) -> None:
+    """The panel's links to the other analyses of a series: Hydrolog's low flows and
+    characteristic values, Statystyk's trend, homogeneity and aggregates, each at its
+    address in „Wszystkie polecenia”."""
+    page = visit(tab)
+    links = page.locator(f"{SECTION} .st-more a")
+    expect(links).to_have_text(
+        [
+            "low-flow",
+            "low-flow-sequences",
+            "trend",
+            "homogeneity",
+            "characteristic",
+            "monthly",
+            "daily",
+        ]
+    )
+    assert links.evaluate_all("items => items.map((item) => item.title)") == [
+        f"Otwórz {command}"
+        for command in (
+            "stats low-flow",
+            "stats low-flow-sequences",
+            "statystyk series trend",
+            "statystyk series homogeneity",
+            "stats characteristic",
+            "statystyk aggregate monthly",
+            "statystyk aggregate daily",
+        )
+    ]
+    assert links.evaluate_all(
+        "items => items.map((item) => item.getAttribute('href'))"
+    ) == [
+        "#commands/stats/low-flow",
+        "#commands/stats/low-flow-sequences",
+        "#commands/series/trend",
+        "#commands/series/homogeneity",
+        "#commands/stats/characteristic",
+        "#commands/aggregate/monthly",
+        "#commands/aggregate/daily",
+    ]
+    links.filter(has_text=re.compile(r"^trend$")).click()
+    expect(
+        page.locator('section[data-section="commands"] .cmd-form .cmd-head code')
+    ).to_have_text("statystyk series trend")
+    expect(page).to_have_url(tab.base + "#commands/series/trend")
 
 
 def test_the_maxima_give_the_mockups_gev_quantile_and_the_kzgw_notice(
