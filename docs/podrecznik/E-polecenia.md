@@ -69,12 +69,12 @@ katalogu oraz rozdziały, których przykłady je uruchamiają. Kreska oznacza po
 | `hydrolog stats threshold-events` | Znajdź epizody i dni powyżej albo poniżej progu w szeregu dobowym | – |
 | `hydrolog hydrometrics rating-curve` | Dopasuj krzywą przepływu Q = a·(H − H₀)^b do par stan–przepływ | [9](09-rezim-i-zmiennosc.md) |
 | `hydrolog hydrometrics water-level-zones` | Wyznacz strefy stanów wody wg Rybczyńskiego (NTW, STW, WTW) ze szeregu stanów | [9](09-rezim-i-zmiennosc.md) |
-| `hydrolog meteo hydrothermal` | Oblicz współczynnik hydrotermiczny Sielianinowa miesięcy IV–IX i dni IV–IX z Tśr > 10 °C | [11](11-wskazniki-meteorologiczne.md) |
-| `hydrolog meteo precipitation` | Oblicz statystyki opadu: sumy i normalne, maksima, dni z opadem, natężenie, opady duże, reżim | [10](10-jednorodnosc-i-trend.md), [11](11-wskazniki-meteorologiczne.md) |
-| `hydrolog meteo snow` | Oblicz pokrywę śnieżną każdej zimy: dni, największa grubość, pierwszy i ostatni dzień, śnieg świeży | [11](11-wskazniki-meteorologiczne.md) |
-| `hydrolog meteo spells` | Znajdź ciągi dni bezopadowych albo opadowych z najdłuższym ciągiem i liczebnościami lat | [11](11-wskazniki-meteorologiczne.md) |
-| `hydrolog meteo spi` | Oblicz SPI w kilku skalach oraz opad względny i jego klasy w miesiącach i latach | [11](11-wskazniki-meteorologiczne.md) |
-| `hydrolog meteo temperature` | Oblicz statystyki temperatury powietrza: średnie i normalne, dni charakterystyczne, stopniodni | [10](10-jednorodnosc-i-trend.md), [11](11-wskazniki-meteorologiczne.md) |
+| `hydrolog meteo hydrothermal` | Oblicz współczynnik hydrotermiczny Sielianinowa miesięcy IV–IX i dni IV–IX z Tśr > 10 °C | – |
+| `hydrolog meteo precipitation` | Oblicz statystyki opadu: sumy i normalne, maksima, dni z opadem, natężenie, opady duże, reżim | [10](10-jednorodnosc-i-trend.md) |
+| `hydrolog meteo snow` | Oblicz pokrywę śnieżną każdej zimy: dni, największa grubość, pierwszy i ostatni dzień, śnieg świeży | – |
+| `hydrolog meteo spells` | Znajdź ciągi dni bezopadowych albo opadowych z najdłuższym ciągiem i liczebnościami lat | – |
+| `hydrolog meteo spi` | Oblicz SPI w kilku skalach oraz opad względny i jego klasy w miesiącach i latach | – |
+| `hydrolog meteo temperature` | Oblicz statystyki temperatury powietrza: średnie i normalne, dni charakterystyczne, stopniodni | [10](10-jednorodnosc-i-trend.md) |
 | `hydrolog soil hsg` | Zapisz GeoTIFF z grupami HSG sklasyfikowanymi z rastrów iłu, piasku i pyłu. | [3](03-opad-efektywny.md) |
 | `hydrolog soil hsg-stats` | Oblicz powierzchnie i udziały grup HSG A-D z rastra HSG, opcjonalnie w prostokącie bbox. | [3](03-opad-efektywny.md) |
 | `hydrolog soil texture` | Oblicz klasę uziarnienia USDA i grupę hydrologiczną gleby A-D dla jednej próbki gleby. | [3](03-opad-efektywny.md) |

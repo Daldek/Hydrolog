@@ -1,12 +1,14 @@
 """The regime, seasonality and harmonics of a station against their specs (CMP §6).
 
-Range, type and property tests are generated from the five specs (CMP-6.5); the limits
-hold their oracles: exact fractions of the Pardé means and of the spring share, the
-criteria of Dynowska's types on the printed decimals, the quadrant rules of Bayliss and
-Jones (1992), exact harmonic signals and the normal equations in fractions (CMP-6.2).
-The reference cases (``tests/fixtures/formulas/regime-cases.json``) are IMGW-PIB's
-means of Kłodzko in 2010, the mean coefficients of Wrzesiński's (2017, 2018) Tables 1
-and Kłodzko's type of Perz (2019) (CMP-6.1). The generic strategies draw the arrays of
+Range, type and property tests are generated from the six specs (CMP-6.5); the limits
+hold their oracles: exact fractions of the Pardé means, of the spring share and of the
+seasonality index, the criteria of Dynowska's types on the printed decimals, the
+quadrant rules of Bayliss and Jones (1992), exact harmonic signals and the normal
+equations in fractions (CMP-6.2). The reference cases
+(``tests/fixtures/formulas/regime-cases.json``) are IMGW-PIB's means of Kłodzko in
+2010, the mean coefficients of Wrzesiński's (2017, 2018) Tables 1, Kłodzko's type of
+Perz (2019) and the seasonality indices of Sumner et al. (2001) (CMP-6.1). The generic
+strategies draw the arrays of
 a series apart, so they rarely draw days with their months or dates with their years:
 the strategies below draw series the formulas compute, for the properties. SciPy's
 ``circmean`` is the established oracle of the circular mean (CMP-6.3).
@@ -53,12 +55,14 @@ from hydrolog.statistics.regime import (
     DYNOWSKA_REGIME_TYPE,
     HYDROLOGICAL_MONTHS,
     PARDE_COEFFICIENTS,
+    SEASONALITY_INDEX,
     SPRING_SHARE,
     _calendar_months,
     _rational_means,
     dynowska_regime_type,
     flow_regime,
     parde_coefficients,
+    seasonality_index,
     spring_share,
 )
 from hydrolog.statistics.seasonality import (
@@ -80,6 +84,7 @@ FORMULAS = (
     (PARDE_COEFFICIENTS, parde_coefficients),
     (SPRING_SHARE, spring_share),
     (DYNOWSKA_REGIME_TYPE, dynowska_regime_type),
+    (SEASONALITY_INDEX, seasonality_index),
     (CIRCULAR_MEAN, circular_mean),
     (HARMONIC_FIT, harmonic_fit),
 )
@@ -134,6 +139,12 @@ def test_properties_of_spring_share(inputs):
 def test_properties_of_dynowska_regime_type(inputs):
     assert_property_contract(DYNOWSKA_REGIME_TYPE, dynowska_regime_type, inputs, ERRORS)
     assert_properties(DYNOWSKA_REGIME_TYPE, dynowska_regime_type, inputs, ERRORS)
+
+
+@given(inputs=strategies(SEASONALITY_INDEX))
+def test_properties_of_seasonality_index(inputs):
+    assert_property_contract(SEASONALITY_INDEX, seasonality_index, inputs, ERRORS)
+    assert_properties(SEASONALITY_INDEX, seasonality_index, inputs, ERRORS)
 
 
 @given(inputs=strategies(CIRCULAR_MEAN))
@@ -715,6 +726,7 @@ def test_the_formulas_record_their_versions():
         parde_coefficients([3.0] * 24, month)
         spring_share([10.0] * 12)
         dynowska_regime_type([1.0] * 12)
+        seasonality_index([10.0] * 11 + [20.0])
         circular_mean([100.5], [365.0])
         harmonic_fit(day, np.cos(2 * np.pi * t / PERIOD), 1)
 

@@ -69,7 +69,6 @@ obejmują jednostki i symbole tych wzorów i odsyłają do ramek.
 | $\mathrm{min\,ft^{-0{,}77}}$ | `min ft^-0.77` | jednostka stałej wzoru w minutach i stopach |
 | $\mathrm{min^{1/0{,}467}\,ft^{-1}}$ | `min^(1/0.467) ft^-1` | jednostka stałej wzoru w minutach i stopach |
 | mm | `mm` | milimetr |
-| mm/(°C·d) | `mm/(°C·d)` | milimetr na stopień Celsjusza i dobę |
 | mm/h | `mm/h` | milimetr na godzinę |
 | mies. | `month` | miesiąc kalendarzowy (jego numer) |
 | $\mathrm{s\,m^{-1/3}}$ | `s m^-1/3` | sekunda na metr do potęgi jednej trzeciej (jednostka współczynnika Manninga) |
@@ -78,8 +77,6 @@ obejmują jednostki i symbole tych wzorów i odsyłają do ramek.
 | wspólna | `shared unit` | jednostka wspólna trzech frakcji (procent albo g/kg) |
 | wartości | `values` | liczba wartości |
 | lata | `years` | lata |
-| °C | `°C` | stopień Celsjusza |
-| °C·d | `°C·d` | stopniodzień (stopień Celsjusza razy doba) |
 
 <!-- /generated:units -->
 
@@ -109,7 +106,6 @@ obejmują jednostki i symbole tych wzorów i odsyłają do ramek.
 | $A_i$ | Powierzchnia wieloboku każdego posterunku w granicach zlewni | km² | [`thiessen_precipitation`](02-opad.md#spec-thiessen_precipitation) |
 | $A_j$ | Powierzchnia każdej komórki w dowolnej jednej jednostce (liczą się tylko udziały) | – | [`hypsometric_integral`](01-zlewnia.md#spec-hypsometric_integral) |
 | $\alpha$ | Parametr filtru | – | [`lyne_hollick`](08-przeplywy-charakterystyczne-nizowki.md#spec-lyne_hollick) |
-| $\alpha$ | Parametr kształtu rozkładu gamma (`spi_gamma_fit`) | – | [`spi`](11-wskazniki-meteorologiczne.md#spec-spi) |
 | $\alpha$ | Parametr skali | m³/s | [`gev_quantiles`](07-przeplywy-maksymalne.md#spec-gev_quantiles), [`anderson_darling`](07-przeplywy-maksymalne.md#spec-anderson_darling), [`akaike_information_criterion`](07-przeplywy-maksymalne.md#spec-akaike_information_criterion), [`quantile_interval_bootstrap`](07-przeplywy-maksymalne.md#spec-quantile_interval_bootstrap), [`quantile_interval_delta`](07-przeplywy-maksymalne.md#spec-quantile_interval_delta), [`fisher_tippett_minima`](08-przeplywy-charakterystyczne-nizowki.md#spec-fisher_tippett_minima) |
 | $\alpha$ | Parametr skali; wartość, która uległaby niedomiarowi, zastępuje się najmniejszą liczbą float64 (tolerancja brzegowa) | m³/s | [`fit_l_moments`](07-przeplywy-maksymalne.md#spec-fit_l_moments), [`fit_moments`](07-przeplywy-maksymalne.md#spec-fit_moments), [`fit_maximum_likelihood`](07-przeplywy-maksymalne.md#spec-fit_maximum_likelihood), [`fit_least_squares`](07-przeplywy-maksymalne.md#spec-fit_least_squares) |
 | $\alpha$ | Pierwszy parametr kształtu (r w KZGW): narastanie deszczu | – | [`beta_hyetograph`](02-opad.md#spec-beta_hyetograph) |
@@ -131,7 +127,6 @@ obejmują jednostki i symbole tych wzorów i odsyłają do ramek.
 | $\bar{Q}_m$ | Średni przepływ każdego miesiąca, od listopada do października | m³/s | [`parde_coefficients`](09-rezim-i-zmiennosc.md#spec-parde_coefficients), [`spring_share`](09-rezim-i-zmiennosc.md#spec-spring_share) |
 | $\bar{x}$ | Średnia arytmetyczna | m³/s | [`sample_moments`](07-przeplywy-maksymalne.md#spec-sample_moments) |
 | $\beta$ | Drugi parametr kształtu (s w KZGW): zanikanie deszczu | – | [`beta_hyetograph`](02-opad.md#spec-beta_hyetograph) |
-| $\beta$ | Parametr skali rozkładu gamma (`spi_gamma_fit`) | mm | [`spi`](11-wskazniki-meteorologiczne.md#spec-spi) |
 | $\beta_W$ | Parametr kształtu k rozkładu | – | [`weibull_quantiles`](07-przeplywy-maksymalne.md#spec-weibull_quantiles) |
 | $BFI$ | Udział przepływu podstawowego w objętości przepływu | – | [`baseflow_index`](08-przeplywy-charakterystyczne-nizowki.md#spec-baseflow_index) |
 | $b_L$ | Dolna granica przedziału nachylenia | m³/s/a | [`sen_interval`](10-jednorodnosc-i-trend.md#spec-sen_interval) |
@@ -173,7 +168,6 @@ obejmują jednostki i symbole tych wzorów i odsyłają do ramek.
 | $d$ | Dzień roku hydrologicznego każdej wartości, 1 = 1 listopada | d | [`harmonic_fit`](09-rezim-i-zmiennosc.md#spec-harmonic_fit) |
 | $d$ | Dzień roku, licząc od 1, w którym przepływ zsumowany od pierwszego dnia po raz pierwszy przekracza połowę sumy roku | d | [`half_flow_date`](08-przeplywy-charakterystyczne-nizowki.md#spec-half_flow_date) |
 | $D$ | Krok czasowy hydrogramu i czas trwania jego jednostkowego opadu efektywnego | min | [`scs`](05-hydrogram-jednostkowy.md#spec-scs) |
-| $D$ | Liczba dni powyżej progu | d | [`heavy_precipitation_share`](11-wskazniki-meteorologiczne.md#spec-heavy_precipitation_share) |
 | $D$ | Największa odległość między dystrybuantami prób | – | [`ks_exact`](10-jednorodnosc-i-trend.md#spec-ks_exact) |
 | $D_d$ | Gęstość sieci rzecznej | km/km² | [`drainage_density`](01-zlewnia.md#spec-drainage_density) |
 | $\Delta P_i$ | Wysokość opadu w każdym kroku czasowym (suma to jeden krok) | mm | [`scs_cn_runoff`](03-opad-efektywny.md#spec-scs_cn_runoff) |
@@ -220,8 +214,6 @@ obejmują jednostki i symbole tych wzorów i odsyłają do ramek.
 | $H_0$ | Stan przepływu zerowego krzywej | cm | [`rating_curve_plausibility`](09-rezim-i-zmiennosc.md#spec-rating_curve_plausibility) |
 | $H_0$ | Stan przepływu zerowego, poniżej każdego stanu | cm | [`rating_curve_fit`](09-rezim-i-zmiennosc.md#spec-rating_curve_fit) |
 | $H_{0,start}$ | Punkt startowy poszukiwania H0, poniżej każdego stanu | cm | [`rating_curve_fit`](09-rezim-i-zmiennosc.md#spec-rating_curve_fit) |
-| $\hat{\alpha}$ | Parametr kształtu rozkładu gamma sum dodatnich | – | [`spi_gamma_fit`](11-wskazniki-meteorologiczne.md#spec-spi_gamma_fit) |
-| $\hat{\beta}$ | Parametr skali tego rozkładu | mm | [`spi_gamma_fit`](11-wskazniki-meteorologiczne.md#spec-spi_gamma_fit) |
 | $HI$ | Pole pod procentową krzywą hipsometryczną w kwadracie jednostkowym | – | [`hypsometric_integral`](01-zlewnia.md#spec-hypsometric_integral) |
 | $h_i$ | Wysokości krzywej dla tych czasów trwania, jednego prawdopodobieństwa | mm | [`euler_ii_hyetograph`](02-opad.md#spec-euler_ii_hyetograph) |
 | $H_{max}$ | Najwyższa wysokość zlewni [m n.p.m.] | m | [`relief_ratio`](01-zlewnia.md#spec-relief_ratio) |
@@ -242,7 +234,6 @@ obejmują jednostki i symbole tych wzorów i odsyłają do ramek.
 | $K$ | Stała retencji każdego zbiornika | min | [`nash_iuh`](05-hydrogram-jednostkowy.md#spec-nash_iuh), [`nash_iuh_peak`](05-hydrogram-jednostkowy.md#spec-nash_iuh_peak), [`lutz`](05-hydrogram-jednostkowy.md#spec-lutz) |
 | $k$ | Stała retencji każdego zbiornika | min | [`nash_urban_regression`](05-hydrogram-jednostkowy.md#spec-nash_urban_regression) |
 | $k$ | Wskaźnik lemniskaty: powierzchnia koła o średnicy L podzielona przez powierzchnię zlewni; 1 dla tego koła, większy dla zlewni bardziej wydłużonych | – | [`lemniscate_ratio`](01-zlewnia.md#spec-lemniscate_ratio) |
-| $k$ | Współczynnik hydrotermiczny | – | [`sielianinov_coefficient`](11-wskazniki-meteorologiczne.md#spec-sielianinov_coefficient), [`sielianinov_class`](11-wskazniki-meteorologiczne.md#spec-sielianinov_class) |
 | $K$ | Wykładnik krzywej | – | [`snyder_shape`](05-hydrogram-jednostkowy.md#spec-snyder_shape) |
 | $K$ | Zachowane próby bootstrapu: dopasowane ponownie metodą L-momentów | – | [`quantile_interval_bootstrap`](07-przeplywy-maksymalne.md#spec-quantile_interval_bootstrap) |
 | $k\,\Delta t$ | Początek przedziału szczytu liczony od początku deszczu | min | [`euler_ii_hyetograph`](02-opad.md#spec-euler_ii_hyetograph) |
@@ -271,22 +262,13 @@ obejmują jednostki i symbole tych wzorów i odsyłają do ramek.
 | $L_{fp}$ | Długość cieku głównego w rozumieniu metody: najdłuższa droga spływu od działu wodnego do przekroju, łącznie z odcinkiem po stoku | km | [`kerby_kirpich`](04-czas-koncentracji.md#spec-kerby_kirpich) |
 | $L_i$ | Długość roku każdej daty, w jednostce terminów | d | [`circular_mean`](09-rezim-i-zmiennosc.md#spec-circular_mean) |
 | $L_{ov}$ | Długość spływu po stoku (warstwą), od najdalszego punktu do wyraźnego koryta lub wpustu | km | [`kerby_kirpich`](04-czas-koncentracji.md#spec-kerby_kirpich) |
-| $L_t$ | Liczba dni ciągu kończącego się w danym dniu, 0 w każdym innym dniu | d | [`spell_lengths`](11-wskazniki-meteorologiczne.md#spec-spell_lengths) |
 | $M$ | Magnituda odcinka poniżej węzła według Shreve'a, czyli liczba źródeł powyżej niego | – | [`shreve_magnitude`](01-zlewnia.md#spec-shreve_magnitude) |
 | $m$ | Najkrótszy odcinek recesji: liczba spadków z rzędu | d | [`recession_constant`](08-przeplywy-charakterystyczne-nizowki.md#spec-recession_constant) |
 | $\mathrm{AIC}$ | Kryterium: im mniejsze, tym lepsze dopasowanie przy danej liczbie parametrów | – | [`akaike_information_criterion`](07-przeplywy-maksymalne.md#spec-akaike_information_criterion) |
 | $\mathrm{class}$ | Klasa uziarnienia USDA (specyfikacja `usda_texture`) | – | [`texture_hsg`](03-opad-efektywny.md#spec-texture_hsg) |
 | $\mathrm{class}$ | Klasa uziarnienia USDA, jedna z dwunastu klas Soil Survey Manual | – | [`usda_texture`](03-opad-efektywny.md#spec-usda_texture) |
-| $\mathrm{GDD}$ | Stopniodni wzrostu każdej doby | °C·d | [`degree_days`](11-wskazniki-meteorologiczne.md#spec-degree_days) |
-| $\mathrm{HDD}$ | Stopniodni grzania każdej doby | °C·d | [`degree_days`](11-wskazniki-meteorologiczne.md#spec-degree_days) |
 | $\mathrm{HSG}$ | Grupa hydrologiczna gleby, od A (mały potencjał odpływu) do D (duży) | – | [`texture_hsg`](03-opad-efektywny.md#spec-texture_hsg) |
-| $\mathrm{PCI}$ | Wskaźnik koncentracji opadów | – | [`pci_class`](11-wskazniki-meteorologiczne.md#spec-pci_class) |
-| $\mathrm{PCI}$ | Wskaźnik: 100/12 przy równych miesiącach, 100 przy jednym miesiącu z opadem | – | [`precipitation_concentration_index`](11-wskazniki-meteorologiczne.md#spec-precipitation_concentration_index) |
-| $\mathrm{PRCPTOT}$ | Suma opadu dni z opadem | mm | [`sdii`](11-wskazniki-meteorologiczne.md#spec-sdii), [`heavy_precipitation_share`](11-wskazniki-meteorologiczne.md#spec-heavy_precipitation_share) |
-| $\mathrm{SDII}$ | Średni opad dnia z opadem | mm | [`sdii`](11-wskazniki-meteorologiczne.md#spec-sdii) |
-| $\mathrm{SI}$ | Wskaźnik sezonowości | – | [`si_class`](11-wskazniki-meteorologiczne.md#spec-si_class) |
 | $\mathrm{SI}$ | Wskaźnik: 0 dla równych miesięcy, 11/6 dla jednego miesiąca z opadem | – | [`seasonality_index`](09-rezim-i-zmiennosc.md#spec-seasonality_index) |
-| $\mathrm{SPI}$ | SPI każdej sumy | – | [`spi`](11-wskazniki-meteorologiczne.md#spec-spi) |
 | $m_d$ | Miesiąc kalendarzowy każdego dnia, styczeń = 1 | – | [`parde_coefficients`](09-rezim-i-zmiennosc.md#spec-parde_coefficients) |
 | $M_i$ | Magnitudy według Shreve'a odcinków wpadających do danego odcinka; lista pusta dla odcinka źródłowego | – | [`shreve_magnitude`](01-zlewnia.md#spec-shreve_magnitude) |
 | $m_\mathrm{clay}$ | Zawartość iłu (< 0,002 mm) w częściach ziemistych, w dowolnej jednostce wspólnej dla trzech zawartości (procent, g/kg); nie muszą one sumować się do 100 | wspólna | [`usda_texture`](03-opad-efektywny.md#spec-usda_texture) |
@@ -321,34 +303,22 @@ obejmują jednostki i symbole tych wzorów i odsyłają do ramek.
 | $p$ | Dwustronna wartość p hipotezy braku trendu; wartość mniejszą od najmniejszej dodatniej liczby zmiennoprzecinkowej zastępuje się tą liczbą | – | [`mann_kendall`](10-jednorodnosc-i-trend.md#spec-mann_kendall) |
 | $P$ | Obwód zlewni, czyli długość jej działu wodnego | km | [`compactness_coefficient`](01-zlewnia.md#spec-compactness_coefficient), [`circularity_ratio`](01-zlewnia.md#spec-circularity_ratio) |
 | $P$ | Okres cyklu rocznego, długość roku średniego | d | [`harmonic_fit`](09-rezim-i-zmiennosc.md#spec-harmonic_fit) |
-| $P$ | Opad miesiąca lub sezonu | mm | [`sielianinov_coefficient`](11-wskazniki-meteorologiczne.md#spec-sielianinov_coefficient) |
 | $P$ | Opad w punkcie | mm | [`idw_precipitation`](02-opad.md#spec-idw_precipitation) |
-| $p$ | Percentyl | % | [`wet_day_percentile`](11-wskazniki-meteorologiczne.md#spec-wet_day_percentile) |
 | $p$ | Procenty dni, w których wartość jest osiągana lub przekraczana | % | [`exceedance_values`](08-przeplywy-charakterystyczne-nizowki.md#spec-exceedance_values) |
 | $p$ | Przybliżona dwustronna wartość p hipotezy braku zmiany; wartość mniejszą od najmniejszej dodatniej liczby zmiennoprzecinkowej zastępuje się tą liczbą | – | [`pettitt`](10-jednorodnosc-i-trend.md#spec-pettitt) |
 | $p$ | Wykładnik potęgi odległości | – | [`idw_precipitation`](02-opad.md#spec-idw_precipitation) |
-| $P/N$ | Opad w % normy | % | [`kaczorowska_class`](11-wskazniki-meteorologiczne.md#spec-kaczorowska_class), [`month_precipitation_class`](11-wskazniki-meteorologiczne.md#spec-month_precipitation_class) |
-| $P_0$ | Najmniejszy opad dnia z opadem | mm | [`spell_lengths`](11-wskazniki-meteorologiczne.md#spec-spell_lengths) |
 | $P1$ | Parametr szorstkościowy Lutza w zależności na tp | $\mathrm{h\,km^{-0{,}52}}$ | [`lutz`](05-hydrogram-jednostkowy.md#spec-lutz) |
 | $p_1$ | Procent przewyższenia pierwszego, wyższego punktu krzywej | % | [`fdc_slope`](08-przeplywy-charakterystyczne-nizowki.md#spec-fdc_slope) |
 | $p_2$ | Procent przewyższenia drugiego, niższego punktu krzywej | % | [`fdc_slope`](08-przeplywy-charakterystyczne-nizowki.md#spec-fdc_slope) |
 | $P_{e,m}$ | Opad efektywny w każdym kroku | mm | [`uh_convolution`](05-hydrogram-jednostkowy.md#spec-uh_convolution) |
-| $p_i$ | Dwanaście sum miesięcznych roku albo dwanaście norm miesięcznych, w dowolnej kolejności | mm | [`precipitation_concentration_index`](11-wskazniki-meteorologiczne.md#spec-precipitation_concentration_index) |
-| $P_i$ | Opad dobowy dni okresu; NaN w dniu z brakiem danych, który jest pomijany | mm | [`sdii`](11-wskazniki-meteorologiczne.md#spec-sdii), [`wet_day_percentile`](11-wskazniki-meteorologiczne.md#spec-wet_day_percentile), [`heavy_precipitation_share`](11-wskazniki-meteorologiczne.md#spec-heavy_precipitation_share) |
 | $p_i$ | Prawdopodobieństwo przewyższenia każdej wartości | – | [`plotting_positions`](07-przeplywy-maksymalne.md#spec-plotting_positions) |
 | $P_i$ | Wysokość opadu na każdym posterunku | mm | [`areal_mean_precipitation`](02-opad.md#spec-areal_mean_precipitation), [`thiessen_precipitation`](02-opad.md#spec-thiessen_precipitation), [`idw_precipitation`](02-opad.md#spec-idw_precipitation) |
 | $P_j$ | Wysokość opadu w każdym kroku (pole zachowuje nazwę z wcześniejszych wersji; natężenie podaje pole wyniku intensity_mm_per_h) | mm | [`block_hyetograph`](02-opad.md#spec-block_hyetograph), [`triangular_hyetograph`](02-opad.md#spec-triangular_hyetograph), [`beta_hyetograph`](02-opad.md#spec-beta_hyetograph), [`euler_ii_hyetograph`](02-opad.md#spec-euler_ii_hyetograph) |
-| $P_t$ | Dobowy opad z kolejnych dni; NaN w dniu z brakiem danych | mm | [`spell_lengths`](11-wskazniki-meteorologiczne.md#spec-spell_lengths) |
-| $P_t$ | Próg: percentyl opadu dni z opadem okresu odniesienia | mm | [`heavy_precipitation_share`](11-wskazniki-meteorologiczne.md#spec-heavy_precipitation_share) |
-| $P_w$ | Najmniejszy opad dnia z opadem | mm | [`sdii`](11-wskazniki-meteorologiczne.md#spec-sdii), [`wet_day_percentile`](11-wskazniki-meteorologiczne.md#spec-wet_day_percentile), [`heavy_precipitation_share`](11-wskazniki-meteorologiczne.md#spec-heavy_precipitation_share) |
 | $Q$ | Odpływ bezpośredni z całego opadu | mm | [`scs_cn_runoff`](03-opad-efektywny.md#spec-scs_cn_runoff) |
-| $Q$ | Percentyl opadu dni z opadem | mm | [`wet_day_percentile`](11-wskazniki-meteorologiczne.md#spec-wet_day_percentile) |
-| $q$ | Prawdopodobieństwo sumy zerowej (`spi_gamma_fit`) | – | [`spi`](11-wskazniki-meteorologiczne.md#spec-spi) |
 | $Q$ | Przepływ odniesienia, przy którym przyjmuje się prędkość fali i szerokość zwierciadła, wspólny dla całego obliczenia | m³/s | [`muskingum_cunge`](06-transformacja-fali.md#spec-muskingum_cunge) |
 | $Q$ | Przepływ przy każdym stanie | m³/s | [`rating_curve`](09-rezim-i-zmiennosc.md#spec-rating_curve) |
 | $Q$ | Przepływ zmierzony przy każdym stanie | m³/s | [`rating_curve_fit`](09-rezim-i-zmiennosc.md#spec-rating_curve_fit) |
 | $Q$ | Przepływ, dla którego wyznacza się przepływ normalny | m³/s | [`manning_normal_flow`](06-transformacja-fali.md#spec-manning_normal_flow) |
-| $q$ | Udział sum zerowych | – | [`spi_gamma_fit`](11-wskazniki-meteorologiczne.md#spec-spi_gamma_fit) |
 | $q$ | Wartości dobowe szeregu, w dowolnej kolejności; NaN w dniu bez wartości, który jest pomijany | m³/s | [`exceedance_values`](08-przeplywy-charakterystyczne-nizowki.md#spec-exceedance_values) |
 | $Q_d$ | Średni przepływ dobowy, w m³/s lub dowolnej jednostce; NaN oznacza dzień bez wartości | m³/s | [`parde_coefficients`](09-rezim-i-zmiennosc.md#spec-parde_coefficients) |
 | $q_i$ | Odpływ bezpośredni w każdym kroku | mm | [`scs_cn_runoff`](03-opad-efektywny.md#spec-scs_cn_runoff) |
@@ -379,7 +349,6 @@ obejmują jednostki i symbole tych wzorów i odsyłają do ramek.
 | $Q_t$ | Wartości dobowe szeregu, w dowolnej kolejności; NaN w dniu bez wartości, który jest pomijany | m³/s | [`fdc_slope`](08-przeplywy-charakterystyczne-nizowki.md#spec-fdc_slope) |
 | $r$ | Długość średniego wektora: 1 dla jednego terminu, bliska 0, gdy terminy rozkładają się na cały rok | – | [`circular_mean`](09-rezim-i-zmiennosc.md#spec-circular_mean) |
 | $r$ | Najmniejszy stosunek współczynnika miesiąca letniego do wiosennego uznawany za „prawie równy” | – | [`dynowska_regime_type`](09-rezim-i-zmiennosc.md#spec-dynowska_regime_type) |
-| $R$ | Opad dni powyżej progu (R95p) | mm | [`heavy_precipitation_share`](11-wskazniki-meteorologiczne.md#spec-heavy_precipitation_share) |
 | $R$ | Stała retencji zbiornika liniowego, S = R O | min | [`clark`](05-hydrogram-jednostkowy.md#spec-clark), [`clark_lag`](05-hydrogram-jednostkowy.md#spec-clark_lag) |
 | $r$ | Współczynnik wyprzedzenia burzy: czas do szczytu jako ułamek czasu trwania | – | [`triangular_hyetograph`](02-opad.md#spec-triangular_hyetograph) |
 | $R^2$ | Udział wariancji wyjaśnionej przez całe dopasowanie | – | [`harmonic_fit`](09-rezim-i-zmiennosc.md#spec-harmonic_fit) |
@@ -403,7 +372,6 @@ obejmują jednostki i symbole tych wzorów i odsyłają do ramek.
 | $S$ | Objętość wody, jaką zbiorniki mieściłyby w stanie ustalonym przy ostatniej rzędnej dopływu | m³ | [`level_pool`](06-transformacja-fali.md#spec-level_pool) |
 | $s$ | Odchylenie standardowe reszt Q - Q(H) | m³/s | [`rating_curve_fit`](09-rezim-i-zmiennosc.md#spec-rating_curve_fit) |
 | $s$ | Odchylenie standardowe z dzielnikiem n - 1 | m³/s | [`sample_moments`](07-przeplywy-maksymalne.md#spec-sample_moments) |
-| $s$ | R w % PRCPTOT (R95pTOT według ClimPACT) | % | [`heavy_precipitation_share`](11-wskazniki-meteorologiczne.md#spec-heavy_precipitation_share) |
 | $S$ | Retencja maksymalna S | mm | [`scs_cn_runoff`](03-opad-efektywny.md#spec-scs_cn_runoff) |
 | $S$ | Retencja maksymalna po rozpoczęciu odpływu | mm | [`scs_cn_retention`](03-opad-efektywny.md#spec-scs_cn_retention) |
 | $S$ | Spadek dna, równy spadkowi linii energii przy przepływie jednostajnym | m/m | [`manning_normal_flow`](06-transformacja-fali.md#spec-manning_normal_flow) |
@@ -426,7 +394,6 @@ obejmują jednostki i symbole tych wzorów i odsyłają do ramek.
 | $S_t$ | Objętość wody we wszystkich zbiornikach w każdej rzędnej | m³ | [`level_pool`](06-transformacja-fali.md#spec-level_pool) |
 | $\sum L$ | Łączna długość cieków zlewni | km | [`drainage_density`](01-zlewnia.md#spec-drainage_density) |
 | $\sum N_u$ | Liczba cieków wszystkich rzędów według Strahlera | – | [`stream_frequency`](01-zlewnia.md#spec-stream_frequency) |
-| $\sum t$ | Suma średnich dobowych temperatur z tych samych dni: średnia miesięczna pomnożona przez liczbę dni miesiąca albo suma z dni sezonu | °C·d | [`sielianinov_coefficient`](11-wskazniki-meteorologiczne.md#spec-sielianinov_coefficient) |
 | $T$ | Długość hydrogramu: krzywa poza nią jest odcinana | min | [`snyder_shape`](05-hydrogram-jednostkowy.md#spec-snyder_shape) |
 | $T$ | Długość hydrogramu; `ClarkIUH` przyjmuje tc + 5 R + D | min | [`clark`](05-hydrogram-jednostkowy.md#spec-clark) |
 | $T$ | Długość hydrogramu; `NashIUH` przyjmuje 5 n K + D | min | [`nash_iuh`](05-hydrogram-jednostkowy.md#spec-nash_iuh) |
@@ -443,7 +410,6 @@ obejmują jednostki i symbole tych wzorów i odsyłają do ramek.
 | $\tau_{3,G}$ | L-skośność rozkładu Gumbela, granica zanegowanej L-skośności przy dopasowaniu rozkładu Weibulla | – | [`fit_l_moments`](07-przeplywy-maksymalne.md#spec-fit_l_moments) |
 | $T_b$ | Czas podstawy hydrogramu: koniec tab. 16-1 | min | [`scs`](05-hydrogram-jednostkowy.md#spec-scs) |
 | $t_b$ | Podstawa trójkąta o wierzchołku qpR i objętości 1 mm | min | [`snyder`](05-hydrogram-jednostkowy.md#spec-snyder) |
-| $T_b$ | Temperatura bazowa stopniodni wzrostu | °C | [`degree_days`](11-wskazniki-meteorologiczne.md#spec-degree_days) |
 | $t_c$ | Czas koncentracji | min | [`kirpich`](04-czas-koncentracji.md#spec-kirpich), [`nrcs`](04-czas-koncentracji.md#spec-nrcs), [`giandotti`](04-czas-koncentracji.md#spec-giandotti), [`faa`](04-czas-koncentracji.md#spec-faa), [`kerby`](04-czas-koncentracji.md#spec-kerby), [`kerby_kirpich`](04-czas-koncentracji.md#spec-kerby_kirpich) |
 | $t_c$ | Czas koncentracji zlewni | min | [`scs`](05-hydrogram-jednostkowy.md#spec-scs) |
 | $t_c$ | Czas koncentracji, czyli czas translacji zlewni | min | [`clark`](05-hydrogram-jednostkowy.md#spec-clark), [`clark_lag`](05-hydrogram-jednostkowy.md#spec-clark_lag) |
@@ -452,25 +418,18 @@ obejmują jednostki i symbole tych wzorów i odsyłają do ramek.
 | $\text{stan hydrologiczny}$ | Stan hydrologiczny; brak dla pokrycia o jednym wierszu | – | [`tr55_cn`](03-opad-efektywny.md#spec-tr55_cn) |
 | $\text{pokrycie terenu}$ | Klasa pokrycia terenu w Hydrologu | – | [`tr55_cn`](03-opad-efektywny.md#spec-tr55_cn) |
 | $\text{HSG}$ | Hydrologiczna grupa gleby | – | [`tr55_cn`](03-opad-efektywny.md#spec-tr55_cn) |
-| $\text{rodzaj}$ | Ciągi dni bezopadowych (poniżej progu) albo ciągi dni z opadem (na progu lub powyżej) | – | [`spell_lengths`](11-wskazniki-meteorologiczne.md#spec-spell_lengths) |
-| $T_f$ | Próg: dzień FD ma Tmin poniżej tej wartości | °C | [`threshold_days`](11-wskazniki-meteorologiczne.md#spec-threshold_days) |
-| $T_h$ | Próg: dzień upalny ma Tmax powyżej tej wartości | °C | [`threshold_days`](11-wskazniki-meteorologiczne.md#spec-threshold_days) |
 | $t_i$ | Czas każdej daty od początku jej roku: dzień roku minus połowa, czyli środek dnia | d | [`circular_mean`](09-rezim-i-zmiennosc.md#spec-circular_mean) |
 | $t_i$ | Czas każdej kolejnej wartości: jej rok albo krok 0, 1, 2 … szeregu; kilka wartości może mieć ten sam czas. Nachylenie jest wyrażone na jednostkę tych czasów | a | [`sen_slope`](10-jednorodnosc-i-trend.md#spec-sen_slope), [`sen_interval`](10-jednorodnosc-i-trend.md#spec-sen_interval) |
 | $T_i$ | Okres powtarzalności każdej wartości, od której wartość niższa występuje raz na T lat | lata | [`non_exceedance_positions`](08-przeplywy-charakterystyczne-nizowki.md#spec-non_exceedance_positions) |
 | $T_i$ | Okres powtarzalności każdej wartości, przewyższanej raz na T lat | lata | [`plotting_positions`](07-przeplywy-maksymalne.md#spec-plotting_positions) |
-| $T_i$ | Próg: dzień mroźny ma Tmax poniżej tej wartości, a dzień przymrozkowy powyżej niej | °C | [`threshold_days`](11-wskazniki-meteorologiczne.md#spec-threshold_days) |
 | $t_j$ | Koniec każdego kroku liczony od początku deszczu | min | [`block_hyetograph`](02-opad.md#spec-block_hyetograph), [`triangular_hyetograph`](02-opad.md#spec-triangular_hyetograph), [`beta_hyetograph`](02-opad.md#spec-beta_hyetograph), [`euler_ii_hyetograph`](02-opad.md#spec-euler_ii_hyetograph) |
 | $t_L$ | Czas opóźnienia zlewni, od środka opadu o czasie trwania tD do kulminacji | min | [`snyder`](05-hydrogram-jednostkowy.md#spec-snyder) |
-| $T_l$ | Próg grzania: doba jest dniem grzewczym, gdy Tm nie przekracza tej wartości (angielska „base temperature” Eurostatu, polska „temperatura graniczna”) | °C | [`degree_days`](11-wskazniki-meteorologiczne.md#spec-degree_days) |
 | $t_{lag}$ | Czas opóźnienia zlewni, od środka jednostkowego opadu efektywnego do Tp | min | [`scs`](05-hydrogram-jednostkowy.md#spec-scs) |
 | $t_{lag}$ | Czas opóźnienia, pierwszy moment hydrogramu jednostkowego chwilowego | min | [`nash_iuh`](05-hydrogram-jednostkowy.md#spec-nash_iuh) |
 | $t_{lag}$ | Czas opóźnienia, pierwszy moment hydrogramu jednostkowego chwilowego Clarka liczony od chwili opadu | min | [`clark_lag`](05-hydrogram-jednostkowy.md#spec-clark_lag) |
 | $t_{LR}$ | Czas opóźnienia dla czasu trwania D | min | [`snyder`](05-hydrogram-jednostkowy.md#spec-snyder) |
-| $T_m$ | Średnia dobowa temperatura powietrza; NaN w dniu z brakiem danych | °C | [`degree_days`](11-wskazniki-meteorologiczne.md#spec-degree_days) |
 | $t_{max}$ | Chwila pierwszej największej rzędnej | min | [`uh_convolution`](05-hydrogram-jednostkowy.md#spec-uh_convolution) |
 | $t_n$ | Chwile rzędnych | min | [`uh_convolution`](05-hydrogram-jednostkowy.md#spec-uh_convolution) |
-| $T_n$ | Minimalna dobowa temperatura powietrza z tych samych dni; NaN w dniu z brakiem danych | °C | [`threshold_days`](11-wskazniki-meteorologiczne.md#spec-threshold_days) |
 | $t_p$ | Chwila największej rzędnej | min | [`clark`](05-hydrogram-jednostkowy.md#spec-clark) |
 | $t_p$ | Chwila największej rzędnej hydrogramu jednostkowego | min | [`nash_iuh`](05-hydrogram-jednostkowy.md#spec-nash_iuh) |
 | $t_p$ | Chwila szczytu hydrogramu jednostkowego chwilowego, czyli jego dominanta | min | [`nash_iuh_peak`](05-hydrogram-jednostkowy.md#spec-nash_iuh_peak) |
@@ -478,10 +437,6 @@ obejmują jednostki i symbole tych wzorów i odsyłają do ramek.
 | $T_p$ | Czas do kulminacji od początku jednostkowego opadu efektywnego | min | [`scs`](05-hydrogram-jednostkowy.md#spec-scs) |
 | $t_{pR}$ | Czas do kulminacji dla czasu trwania D liczony od początku opadu | min | [`snyder`](05-hydrogram-jednostkowy.md#spec-snyder) |
 | $t_{pR}$ | Czas do kulminacji od początku opadu (specyfikacja `snyder`) | min | [`snyder_shape`](05-hydrogram-jednostkowy.md#spec-snyder_shape) |
-| $T_r$ | Temperatura odniesienia stopniodni grzania (polska „temperatura bazowa”) | °C | [`degree_days`](11-wskazniki-meteorologiczne.md#spec-degree_days) |
-| $T_s$ | Próg: dzień gorący ma Tmax powyżej tej wartości | °C | [`threshold_days`](11-wskazniki-meteorologiczne.md#spec-threshold_days) |
-| $T_t$ | Próg: noc tropikalna ma Tmin powyżej tej wartości | °C | [`threshold_days`](11-wskazniki-meteorologiczne.md#spec-threshold_days) |
-| $T_x$ | Maksymalna dobowa temperatura powietrza; NaN w dniu z brakiem danych | °C | [`threshold_days`](11-wskazniki-meteorologiczne.md#spec-threshold_days) |
 | $U$ | Górna granica, jak dolna | m³/s | [`quantile_interval_bootstrap`](07-przeplywy-maksymalne.md#spec-quantile_interval_bootstrap), [`quantile_interval_delta`](07-przeplywy-maksymalne.md#spec-quantile_interval_delta) |
 | $u$ | Rząd cieku poniżej węzła według Strahlera | – | [`strahler_order`](01-zlewnia.md#spec-strahler_order) |
 | $U$ | Udział powierzchni nieprzepuszczalnych w powierzchni zlewni | – | [`nash_urban_regression`](05-hydrogram-jednostkowy.md#spec-nash_urban_regression) |
@@ -496,7 +451,6 @@ obejmują jednostki i symbole tych wzorów i odsyłają do ramek.
 | $v$ | Rodzaj ekstremów: przepływ albo inna wielkość nigdy poniżej 0, np. wysokość opadu, albo stan wody, którego 0 jest zerem wodowskazu | – | [`quantile_interval_bootstrap`](07-przeplywy-maksymalne.md#spec-quantile_interval_bootstrap), [`quantile_interval_delta`](07-przeplywy-maksymalne.md#spec-quantile_interval_delta) |
 | $v$ | Rodzaj minimów: przepływ, nigdy poniżej 0, lub stan wody, którego 0 jest zerem wodowskazu | – | [`fisher_tippett_minima`](08-przeplywy-charakterystyczne-nizowki.md#spec-fisher_tippett_minima) |
 | $v_i$ | Wartości kolejnych izohiet ograniczających pasy | mm | [`isohyet_precipitation`](02-opad.md#spec-isohyet_precipitation) |
-| $W$ | Liczba dni z opadem | d | [`sdii`](11-wskazniki-meteorologiczne.md#spec-sdii) |
 | $W$ | Udział lasów w powierzchni zlewni | % | [`lutz`](05-hydrogram-jednostkowy.md#spec-lutz) |
 | $w + f$ | Przesunięcie podzielone przez krok czasowy | – | [`lag`](06-transformacja-fali.md#spec-lag) |
 | $W_{50}$ | Szerokość hydrogramu jednostkowego na wysokości 50 % kulminacji qpR | min | [`snyder`](05-hydrogram-jednostkowy.md#spec-snyder) |
@@ -504,7 +458,6 @@ obejmują jednostki i symbole tych wzorów i odsyłają do ramek.
 | $w_i$ | Waga każdego posterunku; wagi sumują się do jedności | – | [`thiessen_precipitation`](02-opad.md#spec-thiessen_precipitation), [`idw_precipitation`](02-opad.md#spec-idw_precipitation) |
 | $x$ | Odległość wzdłuż profilu od przekroju (pierwszego punktu) w górę do każdego punktu; początek dowolny, bo liczą się tylko różnice | m | [`equal_area_slope`](01-zlewnia.md#spec-equal_area_slope) |
 | $x$ | Pierwsza próba, np. wartości przed podziałem | m³/s | [`ks_exact`](10-jednorodnosc-i-trend.md#spec-ks_exact) |
-| $x$ | Sumy opadu z miesiąca kalendarzowego i skali czasowej rozkładu; NaN pozostaje NaN | mm | [`spi`](11-wskazniki-meteorologiczne.md#spec-spi) |
 | $X$ | Waga dopływu w retencji: 0 — zbiornik liniowy, 0,5 — fala nietłumiona | – | [`muskingum`](06-transformacja-fali.md#spec-muskingum) |
 | $x$ | Wartości dobowe w dowolnej jednostce, najczęściej temperatura wody lub powietrza; NaN oznacza dzień bez wartości | °C | [`harmonic_fit`](09-rezim-i-zmiennosc.md#spec-harmonic_fit) |
 | $X$ | Współczynnik wagowy każdego kroku przestrzennego, (1 - Dg) / 2 | – | [`muskingum_cunge`](06-transformacja-fali.md#spec-muskingum_cunge) |
@@ -519,7 +472,6 @@ obejmują jednostki i symbole tych wzorów i odsyłają do ramek.
 | $x_i$ | Próba, do której dopasowano rozkład metodą największej wiarygodności: maksima roczne albo minima roczne (extremes minima) | m³/s | [`quantile_interval_delta`](07-przeplywy-maksymalne.md#spec-quantile_interval_delta) |
 | $x_i$ | Próba: maksima lub minima roczne | m³/s | [`sample_moments`](07-przeplywy-maksymalne.md#spec-sample_moments), [`sample_l_moments`](07-przeplywy-maksymalne.md#spec-sample_l_moments) |
 | $x_i$ | Próba: maksima roczne lub dowolna próba z danego rozkładu | m³/s | [`fit_l_moments`](07-przeplywy-maksymalne.md#spec-fit_l_moments), [`fit_moments`](07-przeplywy-maksymalne.md#spec-fit_moments), [`fit_maximum_likelihood`](07-przeplywy-maksymalne.md#spec-fit_maximum_likelihood), [`fit_least_squares`](07-przeplywy-maksymalne.md#spec-fit_least_squares), [`anderson_darling`](07-przeplywy-maksymalne.md#spec-anderson_darling), [`akaike_information_criterion`](07-przeplywy-maksymalne.md#spec-akaike_information_criterion) |
-| $x_i$ | Sumy opadu jednego miesiąca kalendarzowego i jednej skali czasowej, po jednej na każdy rok okresu odniesienia | mm | [`spi_gamma_fit`](11-wskazniki-meteorologiczne.md#spec-spi_gamma_fit) |
 | $x_i$ | Szereg uporządkowany w czasie, np. maksima roczne, w dowolnej jednostce | m³/s | [`pettitt`](10-jednorodnosc-i-trend.md#spec-pettitt) |
 | $x_i$ | Szereg uporządkowany w czasie, po jednej wartości na krok czasowy: maksima, średnie lub minima roczne, sumy lub liczebności, w dowolnej jednostce | m³/s | [`mann_kendall`](10-jednorodnosc-i-trend.md#spec-mann_kendall) |
 | $x_i$ | Szereg, po jednej wartości na każdy czas z times, w dowolnej jednostce | m³/s | [`sen_interval`](10-jednorodnosc-i-trend.md#spec-sen_interval) |

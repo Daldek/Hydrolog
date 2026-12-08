@@ -373,9 +373,9 @@ stopniowo, a typ przeskoczył, gdy jeden współczynnik przekroczył próg.
 ## 9.4. Wskaźnik sezonowości Walsha i Lawlera
 
 **Idea.** Wskaźnik sezonowości (*seasonality index*, SI) opisuje jedną liczbą, jak nierówno rozkłada się objętość
-roczna na miesiące. Walsh i Lawler (1981) zaproponowali go dla opadów (rozdział 11); Hydrolog stosuje ten sam wzór do
-miesięcznych objętości odpływu przeciętnego roku (ADR-0031). Wskaźnik jest najmniejszy, gdy wszystkie miesiące są
-równe, a największy, gdy całość przypada na jeden miesiąc (zakres w ramce).
+roczna na miesiące. Walsh i Lawler (1981) zaproponowali go dla opadów (dla opadu liczy go dziś Meteorolog); Hydrolog
+stosuje ten sam wzór do miesięcznych objętości odpływu przeciętnego roku (ADR-0031). Wskaźnik jest najmniejszy, gdy
+wszystkie miesiące są równe, a największy, gdy całość przypada na jeden miesiąc (zakres w ramce).
 
 <!-- spec:seasonality_index -->
 
@@ -408,7 +408,7 @@ równe, a największy, gdy całość przypada na jeden miesiąc (zakres w ramce)
 > **Konwencje**
 >
 > - obliczany jako suma \|x_n / R - 1/12\|, równa wartości wzoru bez R/12, które dla subnormalnego R ulega niedomiarowi
-> - `precipitation_seasonality` podaje dwanaście norm miesięcznych okresu odniesienia albo dwanaście sum miesięcznych roku, w którym wszystkie są znane, `flow_regime` objętości miesięczne szeregu przepływów; suma równa 0 nie ma wskaźnika
+> - `flow_regime` podaje objętości miesięczne szeregu przepływów; suma równa 0 nie ma wskaźnika
 >
 > **Zgodność z obserwacjami według źródeł:** brak: wskaźnik sum miesięcznych
 >
@@ -423,7 +423,7 @@ równe, a największy, gdy całość przypada na jeden miesiąc (zakres w ramce)
 
 <!-- /spec:seasonality_index -->
 
-**Jak czytać.** Klasy Walsha i Lawlera (`si_class`, rozdział 11) opisano dla opadów, dlatego dla odpływu Hydrolog
+**Jak czytać.** Klasy Walsha i Lawlera (`si_class` Meteorologa) opisano dla opadów, dlatego dla odpływu Hydrolog
 podaje tylko liczbę. Wskaźnik policzony z miesięcy przeciętnego roku jest mniejszy od średniej wskaźników
 poszczególnych lat, bo uśrednianie wygładza różnice między latami (Sumner i in. 2001); `stats regime` podaje ten
 pierwszy.

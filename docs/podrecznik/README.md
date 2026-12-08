@@ -47,10 +47,8 @@ Kod Hydrologa pozostaje na licencji MIT.
    (statystyka kołowa), analiza harmoniczna, krzywa natężenia przepływu.
 10. Jednorodność i trend: testy Manna–Kendalla, Sena, Pettitta, Manna–Whitneya,
     Kołmogorowa–Smirnowa; jak interpretować wynik testu.
-11. Wskaźniki meteorologiczne: normy i kompletność danych według WMO, wskaźniki opadowe
-    (ETCCDI, PCI, sezonowość), SPI, klasyfikacja Kaczorowskiej, dni charakterystyczne i
-    stopniodni, pokrywa śnieżna, ciągi dni suchych i mokrych, współczynnik hydrotermiczny
-    Sielianinowa.
+11. Wskaźniki meteorologiczne: od wersji 0.14.0 liczy je Meteorolog; rozdział odsyła do niego
+    i do pełnego tekstu w podręczniku Hydrologa 0.13.0.
 12. Studia przypadków na danych rzeczywistych: hydrogram projektowy zlewni Kamiennika;
     statystyka przepływów i opadów stacji IMGW-PIB.
 
