@@ -9,7 +9,6 @@ of the library class it composes, run through ``run_command`` where the envelope
 
 from __future__ import annotations
 
-import dataclasses
 import hashlib
 import importlib
 import inspect
@@ -54,15 +53,8 @@ from hydrolog.operations import (
 from hydrolog.operations.hydrograph import compute_hydrograph
 from hydrolog.soil import classify_usda_texture, texture_to_hsg
 from hydrolog.statistics import (
-    FIT_METHODS,
-    FloodFrequencyAnalysis,
-    HomogeneityResult,
     LowFlowAnalysis,
     calculate_characteristic_values,
-    calculate_daily_statistics,
-    calculate_monthly_statistics,
-    homogeneity_tests,
-    mann_kendall_test,
 )
 from hydrolog.time import ConcentrationTime
 from hydrolog.tool import TOOL
@@ -162,7 +154,11 @@ def _calendar_year_series(first_year: int = 1991, last_year: int = 2020):
 
 
 def _commands_of_groups() -> tuple[Command, ...]:
-    return tuple(c for c in TOOL.commands() if c.group in GROUPS)
+    """The commands of the groups whose operations are Hydrolog's own: the aliases of
+    the commands Statystyk replaces take the options as they come (``**options``)."""
+    return tuple(
+        c for c in TOOL.commands() if c.group in GROUPS and c.replaced_by is None
+    )
 
 
 def _function(command: Command):
@@ -691,65 +687,6 @@ class TestObserwatorExport:
         assert result.wwx == 203.0
         assert result.nnx == 150.0
 
-    def test_daily_statistics(self):
-        result = run(
-            "stats daily",
-            input_file=str(OBSERWATOR_EXPORT),
-            value_column="Q",
-            date_column="date",
-        ).result
-        # November days only: hydrological days 1-14 without 8 and 9
-        assert result.day_of_year.tolist() == [1, 2, 3, 4, 5, 6, 7, 10, 11, 12, 13, 14]
-        assert result.count.tolist() == [1.0] * 12
-        assert result.max_values.tolist() == self.VALID_Q
-
-    def test_trend_test_on_the_valid_values(self):
-        result = run(
-            "stats mann-kendall", input_file=str(OBSERWATOR_EXPORT), value_column="Q"
-        )
-        # The two missing days keep their steps: Sen's slope is per row of the file.
-        steps = np.array([0, 1, 2, 3, 4, 5, 6, 9, 10, 11, 12, 13], dtype=float)
-        assert result.result == mann_kendall_test(np.array(self.VALID_Q), times=steps)
-        assert result.notices[0].code == "missing_values_removed"
-
-    def test_a_partial_year_is_no_annual_maximum_for_flood_frequency(self):
-        """14 days of HY 2024 (2 of them missing): not a complete year, so no sample."""
-        with pytest.raises(CalculationError) as caught:
-            run(
-                "stats flood-frequency",
-                input_file=str(OBSERWATOR_EXPORT),
-                value_column="Q",
-                date_column="date",
-            )
-        assert caught.value.details == {
-            "count": 0,
-            "minimum": 3,
-            "incomplete_years": [2024],
-        }
-        assert "2024 (12 of 366 days)" in str(caught.value)
-
-    def test_months_without_data_stop_the_monthly_statistics(self):
-        with pytest.raises(CalculationError) as caught:
-            run(
-                "stats monthly",
-                input_file=str(OBSERWATOR_EXPORT),
-                value_column="Q",
-                date_column="date",
-            )
-        assert caught.value.details["missing_months"] == [
-            1,
-            2,
-            3,
-            4,
-            5,
-            6,
-            7,
-            8,
-            9,
-            10,
-            12,
-        ]
-
     def test_water_level_zones_of_the_stage_column(self):
         result = run(
             "hydrometrics water-level-zones",
@@ -826,8 +763,8 @@ class TestSeriesInput:
 # --- stats: characteristic, daily, monthly --------------------------------------------
 
 
-class TestCharacteristicDailyMonthly:
-    """``stats characteristic``, ``stats daily`` and ``stats monthly``."""
+class TestCharacteristic:
+    """``stats characteristic``."""
 
     def test_characteristic_values_equal_the_library(self):
         series = _daily()
@@ -842,460 +779,12 @@ class TestCharacteristicDailyMonthly:
         assert [n.code for n in result.notices] == ["short_reference_period"]
         assert direct.period_years == 3
 
-    def test_daily_statistics_equal_the_library(self):
-        series = _daily()
-        direct = calculate_daily_statistics(series.values, series.dates)
-        result = run(
-            "stats daily",
-            input_file=str(DAILY_FLOWS),
-            value_column="Q",
-            date_column="date",
-        ).result
-        for field in dataclasses.fields(direct):
-            np.testing.assert_array_equal(
-                getattr(result, field.name), getattr(direct, field.name)
-            )
-        assert len(result.day_of_year) == 366
-
-    def test_monthly_statistics_equal_the_library(self):
-        series = _daily()
-        direct = calculate_monthly_statistics(series.values, series.dates, 0.9)
-        result = run(
-            "stats monthly",
-            input_file=str(DAILY_FLOWS),
-            value_column="Q",
-            date_column="date",
-            confidence_level=0.9,
-        )
-        for field in dataclasses.fields(direct):
-            np.testing.assert_array_equal(
-                getattr(result.result, field.name), getattr(direct, field.name)
-            )
-        assert result.result.confidence_level == 0.9
-        assert result.notices == ()
-
-    def test_a_month_with_one_value_has_undefined_dispersion_and_a_notice(self):
-        dates = [f"2022-{month:02d}-15" for month in range(1, 13)]
-        values = [float(month) for month in range(1, 13)]
-        result = run("stats monthly", values=values, dates=dates)
-        document = _json_roundtrip(result)["result"]
-        assert document["mean_values"] == values
-        for field in (
-            "std_values",
-            "cv_values",
-            "skewness_values",
-            "ci_lower",
-            "ci_upper",
-        ):
-            assert document[field] == [None] * 12, field
-        assert [n.code for n in result.notices] == ["single_value_month"]
-        assert result.notices[0].details == {"months": list(range(1, 13))}
-        assert result.notices[0].message.startswith(
-            "Month(s) 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, and 2 more hold a single value"
-        )
-
-    def test_only_the_months_with_one_value_are_named_in_the_notice(self):
-        dates = [f"2022-{month:02d}-15" for month in range(1, 13)]
-        dates += [f"2023-{month:02d}-15" for month in range(1, 12)]  # not December
-        values = [float(month) for month in range(1, 13)] + [
-            float(month) + 2.0 for month in range(1, 12)
-        ]
-        result = run("stats monthly", values=values, dates=dates)
-        document = _json_roundtrip(result)["result"]
-        assert document["std_values"][:11] != [None] * 11
-        assert document["std_values"][11] is None
-        assert [n.code for n in result.notices] == ["single_value_month"]
-        assert result.notices[0].details == {"months": [12]}
-        assert result.notices[0].message.startswith("Month(s) 12 hold a single value")
-
-    @pytest.mark.parametrize("level", [0.0, 1.0, -0.2, 1.5])
-    def test_confidence_level_must_be_inside_zero_one(self, level):
-        with pytest.raises(InvalidParameterError) as caught:
-            stats.stats_monthly(
-                values=[1.0] * 12,
-                dates=[f"2022-{m:02d}-01" for m in range(1, 13)],
-                confidence_level=level,
-            )
-        assert caught.value.details["option"] == "confidence_level"
-
     def test_unknown_parameter_label(self):
         with pytest.raises(InvalidParameterError) as caught:
             stats.stats_characteristic(
                 values=[1.0], dates=["2022-01-01"], parameter="V"
             )
         assert caught.value.details["reason"] == "choice"
-
-
-# --- stats: flood frequency -----------------------------------------------------------
-
-
-def _annual_maxima() -> np.ndarray:
-    return load_series(input_file=ANNUAL_MAXIMA, value_column="Qmax").values
-
-
-class TestFloodFrequency:
-    """``stats flood-frequency``."""
-
-    def test_all_distributions_equal_fit_all(self):
-        maxima = _annual_maxima()
-        periods = np.array([10.0, 50.0, 100.0])
-        direct = FloodFrequencyAnalysis(maxima, periods)
-        expected = direct.fit_all(fit_method="mle")
-        result = run(
-            "stats flood-frequency",
-            input_file=str(ANNUAL_MAXIMA),
-            value_column="Qmax",
-            return_periods=[10, 50, 100],
-            fit_method="mle",
-        ).result
-        assert [d.distribution_name for d in result.distributions] == list(expected)
-        for fitted, reference in zip(
-            result.distributions, expected.values(), strict=False
-        ):
-            assert fitted.to_dict() == reference.to_dict()
-        assert result.best_distribution == next(iter(expected))
-        assert result.n_years == 35
-        assert result.annual_maxima == maxima.tolist()
-        assert result.hydrological_years is None
-        assert result.empirical.to_dict() == direct.empirical_frequency().to_dict()
-
-    @pytest.mark.parametrize(
-        ("name", "method"),
-        [
-            ("log_normal", "fit_log_normal"),
-            ("gev", "fit_gev"),
-            ("pearson3", "fit_pearson3"),
-            ("weibull", "fit_weibull"),
-        ],
-    )
-    def test_a_single_distribution_equals_its_fit(self, name, method):
-        maxima = _annual_maxima()
-        reference = getattr(FloodFrequencyAnalysis(maxima), method)(fit_method="mle")
-        result = run(
-            "stats flood-frequency",
-            input_file=str(ANNUAL_MAXIMA),
-            value_column="Qmax",
-            distribution=name,
-            fit_method="mle",
-        ).result
-        assert len(result.distributions) == 1
-        assert result.best_distribution == name
-        assert result.distributions[0].to_dict() == reference.to_dict()
-        assert result.distributions[0].return_periods.tolist() == [
-            2.0,
-            5.0,
-            10.0,
-            20.0,
-            50.0,
-            100.0,
-            500.0,
-            1000.0,
-        ]
-
-    def test_quantiles_grow_with_the_return_period(self):
-        result = run(
-            "stats flood-frequency",
-            input_file=str(ANNUAL_MAXIMA),
-            value_column="Qmax",
-            distribution="gev",
-        ).result
-        quantiles = result.distributions[0].quantiles
-        assert np.all(np.diff(quantiles) > 0)
-
-    def test_a_daily_series_is_reduced_to_annual_maxima_of_hydrological_years(self):
-        values, dates = _boundary_series()
-        result = run(
-            "stats flood-frequency", values=values, dates=dates, distribution="gev"
-        )
-        assert result.result.hydrological_years == [2020, 2021, 2022, 2023]
-        # 10.0 on 31 Oct 2020 belongs to HY 2020 and 8.0 on 1 Nov 2020 to HY 2021
-        assert result.result.annual_maxima == [10.0, 8.0, 9.0, 5.5]
-        assert result.result.n_years == 4
-
-    def test_annual_maxima_agree_with_the_characteristic_values(self):
-        series = _daily()
-        result = run(
-            "stats flood-frequency",
-            input_file=str(DAILY_FLOWS),
-            value_column="Q",
-            date_column="date",
-            distribution="log_normal",
-        ).result
-        characteristic = calculate_characteristic_values(series.values, series.dates)
-        assert result.hydrological_years == [2022, 2023, 2024]
-        assert max(result.annual_maxima) == characteristic.wwx
-        assert np.mean(result.annual_maxima) == pytest.approx(characteristic.swx)
-        assert float(np.median(result.annual_maxima)) == characteristic.zwx
-        assert min(result.annual_maxima) == characteristic.nwx
-
-    def test_short_samples_are_reported_as_notices(self):
-        few = run(
-            "stats flood-frequency", values=[100, 120, 90, 150, 130], distribution="gev"
-        )
-        assert {n.code for n in few.notices} == {"small_sample", "ks_test_approximate"}
-        small = next(n for n in few.notices if n.code == "small_sample")
-        assert small.level == "warning"
-        assert small.details == {"years": 5, "minimum": 10}
-        twenty = run(
-            "stats flood-frequency", values=list(range(100, 120)), distribution="gev"
-        )
-        assert "small_sample" not in {n.code for n in twenty.notices}
-        short = next(n for n in twenty.notices if n.code == "short_record")
-        assert short.details == {"years": 20, "minimum": 30}
-        assert "KZGW (2017)" in short.message
-
-    def test_a_record_of_30_years_is_not_short(self):
-        """KZGW (2017): a flood frequency analysis wants 30 annual maxima or more."""
-        short = run(
-            "stats flood-frequency", values=list(range(100, 129)), distribution="gev"
-        )
-        assert [n.details for n in short.notices if n.code == "short_record"] == [
-            {"years": 29, "minimum": 30}
-        ]
-        enough = run(
-            "stats flood-frequency", values=list(range(100, 130)), distribution="gev"
-        )
-        assert "short_record" not in {n.code for n in enough.notices}
-
-    def test_missing_annual_maxima_are_dropped_with_a_notice(self, tmp_path):
-        path = tmp_path / "maxima.csv"
-        path.write_text(
-            "year,Qmax\n2000,100\n2001,\n2002,150\n2003,120\n2004,130\n",
-            encoding="utf-8",
-        )
-        result = run(
-            "stats flood-frequency",
-            input_file=str(path),
-            value_column="Qmax",
-            distribution="gev",
-        )
-        assert result.result.annual_maxima == [100.0, 150.0, 120.0, 130.0]
-        assert result.notices[0].code == "missing_values_removed"
-
-    @pytest.mark.parametrize("periods", [[1], [0.5, 10], [0, 10], [10, float("nan")]])
-    def test_return_periods_must_exceed_one_year(self, periods):
-        with pytest.raises(InvalidParameterError) as caught:
-            stats.stats_flood_frequency(
-                values=[1.0, 2.0, 3.0, 4.0], return_periods=periods
-            )
-        assert caught.value.details["option"] == "return_periods"
-
-    def test_fewer_than_three_maxima_are_a_calculation_error(self):
-        with pytest.raises(CalculationError) as caught:
-            stats.stats_flood_frequency(values=[10.0, 20.0])
-        assert caught.value.code == "calculation_error"
-        assert caught.value.details == {"count": 2, "minimum": 3}
-
-    def test_unknown_distribution(self):
-        with pytest.raises(InvalidParameterError) as caught:
-            stats.stats_flood_frequency(values=[1.0, 2.0, 3.0], distribution="gumbel")
-        assert caught.value.details["allowed"][0] == "all"
-
-    def test_a_distribution_the_method_cannot_fit_is_left_out_with_a_notice(self):
-        left_skewed = [0.5, *[10.0] * 8, 10.5]  # skewness below Weibull's -1.14
-        output = run("stats flood-frequency", values=left_skewed, fit_method="moments")
-        assert output.result.fit_method == "moments"
-        fitted = [d.distribution_name for d in output.result.distributions]
-        assert fitted == [name for name in fitted if name != "weibull"]
-        assert len(fitted) == 3
-        left_out = [n for n in output.notices if n.code == "distribution_left_out"]
-        assert [n.details["distribution"] for n in left_out] == ["weibull"]
-        assert left_out[0].details["reason"] == "out_of_range"
-        assert left_out[0].details["fit_method"] == "moments"
-
-    def test_a_method_that_fits_no_distribution_is_a_calculation_error(self):
-        with pytest.raises(CalculationError) as caught:
-            stats.stats_flood_frequency(values=[5.0] * 4, fit_method="l_moments")
-        assert caught.value.details["reasons"] == dict.fromkeys(
-            ["log_normal", "gev", "pearson3", "weibull"], "constant_values"
-        )
-
-    def test_a_single_distribution_the_method_cannot_fit_is_an_error(self):
-        with pytest.raises(InvalidParameterError) as caught:
-            stats.stats_flood_frequency(
-                values=[0.5, *[10.0] * 8, 10.5],
-                distribution="weibull",
-                fit_method="l_moments",
-            )
-        assert caught.value.details["reason"] == "precondition_failed"
-        assert caught.value.details["constraint"] == "l_moments_within_distribution"
-
-    def test_a_fit_without_density_at_a_maximum_has_a_null_aic_and_a_notice(self):
-        floods = [95.0, 102.0, 110.0, 118.0, 125.0, 133.0, 140.0, 152.0, 170.0]
-        floods += [215.0, 290.0]
-        output = run("stats flood-frequency", values=floods, fit_method="l_moments")
-        distributions = output.result.to_dict()["distributions"]
-        assert [d["distribution_name"] for d in distributions][2:] == [
-            "pearson3",
-            "weibull",
-        ]
-        assert [d["aic"] for d in distributions][2:] == [None, None]
-        outside = [n for n in output.notices if n.code == "outside_support"]
-        assert [n.details["distribution"] for n in outside] == ["pearson3", "weibull"]
-        assert all(95.0 in n.details["values"] for n in outside)
-
-    def test_unknown_fit_method(self):
-        with pytest.raises(InvalidParameterError) as caught:
-            stats.stats_flood_frequency(values=[1.0, 2.0, 3.0], fit_method="median")
-        assert caught.value.details["option"] == "fit_method"
-
-    def test_the_default_fit_method_is_l_moments(self):
-        output = run(
-            "stats flood-frequency", input_file=str(ANNUAL_MAXIMA), value_column="Qmax"
-        )
-        assert output.result.fit_method == "l_moments"
-        assert {d.fit_method for d in output.result.distributions} == {"l_moments"}
-
-    def test_all_fits_each_distribution_by_each_method_ranked_by_aic(self):
-        output = run(
-            "stats flood-frequency",
-            input_file=str(ANNUAL_MAXIMA),
-            value_column="Qmax",
-            fit_method="all",
-        )
-        result = output.result
-        assert result.fit_method == "all"
-        pairs = {(d.distribution_name, d.fit_method) for d in result.distributions}
-        assert len(result.distributions) == len(pairs) == 16
-        assert {method for _, method in pairs} == set(FIT_METHODS)
-        aics = [d.aic for d in result.distributions]
-        assert aics == sorted(aics)
-        assert result.best_distribution == result.distributions[0].distribution_name
-        items = result.to_dict()["distributions"]
-        assert all(item["fit_method"] in FIT_METHODS for item in items)
-
-    def test_all_with_one_distribution_fits_it_by_each_method(self):
-        output = run(
-            "stats flood-frequency",
-            input_file=str(ANNUAL_MAXIMA),
-            value_column="Qmax",
-            distribution="gev",
-            fit_method="all",
-        )
-        fitted = output.result.distributions
-        assert {d.distribution_name for d in fitted} == {"gev"}
-        assert sorted(d.fit_method for d in fitted) == sorted(FIT_METHODS)
-
-    def test_all_leaves_out_each_combination_without_parameters(self):
-        # skewness below Weibull's -1.14; the likelihood of the GEV and of Pearson III
-        # grows without limit as their upper bound reaches the largest value
-        left_skewed = [0.5, *[10.0] * 8, 10.5]
-        output = run("stats flood-frequency", values=left_skewed, fit_method="all")
-        fitted = {
-            (d.distribution_name, d.fit_method) for d in output.result.distributions
-        }
-        left_out = [n for n in output.notices if n.code == "distribution_left_out"]
-        expected = {
-            ("weibull", "moments"): "out_of_range",
-            ("weibull", "l_moments"): "out_of_range",
-            ("weibull", "least_squares"): "out_of_range",
-            ("gev", "mle"): "unbounded_likelihood",
-            ("pearson3", "mle"): "unbounded_likelihood",
-            # the Weibull likelihood grows with its shape, beyond the 50 searched
-            ("weibull", "mle"): "unbounded_likelihood",
-            # the least squares of Pearson III lie beyond the skewness of -9
-            ("pearson3", "least_squares"): "not_converged",
-        }
-        assert {
-            (n.details["distribution"], n.details["fit_method"]): n.details["reason"]
-            for n in left_out
-        } == expected
-        assert fitted.isdisjoint(expected)
-
-    def test_dates_and_values_must_match(self):
-        with pytest.raises(InvalidParameterError) as caught:
-            stats.stats_flood_frequency(
-                values=[1.0, 2.0, 3.0], dates=["2020-01-01", "2020-01-02"]
-            )
-        assert caught.value.details["reason"] == "length_mismatch"
-
-    def test_a_calendar_year_series_uses_complete_hydrological_years_only(self):
-        """Regression: 1991-2020 gave 31 "years", the last holding Nov-Dec 2020 only.
-
-        The stub years were 1991 (no November-December 1990; maximum 12.0) and 2021
-        (November-December 2020; the baseline 5.0 as "annual maximum", far below the
-        10-16 of the whole years), and nothing told the user.
-        """
-        values, dates = _calendar_year_series()
-        result = run(
-            "stats flood-frequency",
-            values=values,
-            dates=dates,
-            distribution="gev",
-            fit_method="mle",
-        )
-        sample = result.result
-        years = list(range(1992, 2021))
-        assert sample.hydrological_years == years
-        assert sample.annual_maxima == [10.0 + year % 7 for year in years]
-        assert sample.n_years == 29
-        assert sample.incomplete_years == [1991, 2021]
-        notice = next(n for n in result.notices if n.code == "incomplete_years")
-        assert notice.level == "warning"
-        assert notice.message.endswith("every day of the year): 1991, 2021")
-        assert notice.details == {
-            "skipped": 2,
-            "total": 31,
-            "years": [1991, 2021],
-            "days_with_data": [304, 61],
-            "days_in_year": [365, 365],
-        }
-        direct = FloodFrequencyAnalysis(np.array(sample.annual_maxima)).fit_gev(
-            fit_method="mle"
-        )
-        assert sample.distributions[0].to_dict() == direct.to_dict()
-
-    @pytest.mark.parametrize("how", ["absent date", "nan value"])
-    def test_one_missing_day_costs_its_hydrological_year(self, how):
-        values, dates = _calendar_year_series()
-        day = dates.index("2005-04-02")
-        if how == "absent date":
-            del values[day], dates[day]
-        else:
-            values[day] = float("nan")
-        result = stats.stats_flood_frequency(
-            values=values, dates=dates, distribution="gev"
-        )
-        assert 2005 not in result.result.hydrological_years
-        assert result.result.n_years == 28
-        assert result.result.incomplete_years == [1991, 2005, 2021]
-        notices = {n.code: n for n in result.notices}
-        details = notices["incomplete_years"].details
-        assert details["years"] == [1991, 2005, 2021]
-        assert details["days_with_data"][1] == 364  # 2005 lacks one day
-        assert ("missing_values_removed" in notices) == (how == "nan value")
-
-    def test_without_a_complete_year_the_error_names_the_incomplete_ones(self):
-        values, dates = _calendar_year_series(2000, 2001)  # HY 2000 and 2002 are stubs
-        with pytest.raises(CalculationError) as caught:
-            stats.stats_flood_frequency(values=values, dates=dates)
-        assert caught.value.details == {
-            "count": 1,
-            "minimum": 3,
-            "incomplete_years": [2000, 2002],
-        }
-        assert "2002 (61 of 365 days)" in str(caught.value)
-        assert caught.value.hint
-
-    def test_annual_maxima_given_directly_have_no_incomplete_years(self):
-        result = stats.stats_flood_frequency(values=[10.0, 12.0, 11.0, 15.0])
-        assert result.result.incomplete_years is None
-        assert result.result.hydrological_years is None
-
-    def test_result_is_json(self):
-        document = _json_roundtrip(
-            run(
-                "stats flood-frequency",
-                input_file=str(ANNUAL_MAXIMA),
-                value_column="Qmax",
-                distribution="gev",
-            )
-        )
-        assert document["result"]["distributions"][0]["distribution_name"] == "gev"
-        assert document["result"]["hydrological_years"] is None
-        assert document["result"]["incomplete_years"] is None
-        assert document["notices"][0]["code"] == "ks_test_approximate"
-        assert "details" not in document["notices"][0]
 
 
 # --- stats: low flows -----------------------------------------------------------------
@@ -1507,37 +996,8 @@ _DAILY_15Y = {
 
 
 class TestConfidenceLevels:
-    """``confidence_level`` of the three commands with ``intervals`` (ECO-091)."""
-
-    def test_flood_frequency_gives_each_fit_the_levels_in_the_order_asked(self):
-        result = run(
-            "stats flood-frequency",
-            input_file=str(ANNUAL_MAXIMA),
-            value_column="Qmax",
-            distribution="gev",
-            return_periods=[10, 100],
-            confidence_level=[0.68, 0.95],
-        ).result
-        (fit,) = result.distributions
-        assert [entry.confidence_level for entry in fit.intervals] == [0.68, 0.95]
-        assert {entry.ci_method for entry in fit.intervals} == {"parametric_bootstrap"}
-        _nested(fit.intervals, fit.quantiles)
-
-    def test_one_level_is_one_interval_and_the_default_is_95_percent(self):
-        common = {
-            "input_file": str(ANNUAL_MAXIMA),
-            "value_column": "Qmax",
-            "distribution": "log_normal",
-            "fit_method": "mle",
-        }
-        asked = run("stats flood-frequency", **common, confidence_level=0.9).result
-        default = run("stats flood-frequency", **common).result
-        (fit,) = asked.distributions
-        assert [(e.confidence_level, e.ci_method) for e in fit.intervals] == [
-            (0.9, "delta")
-        ]
-        (fit,) = default.distributions
-        assert [e.confidence_level for e in fit.intervals] == [0.95]
+    """``confidence_level`` of ``stats low-flow`` and the layout of the intervals on the
+    command line (ECO-091)."""
 
     def test_low_flow_gives_the_fisher_tippett_fit_the_levels_in_order(self):
         fitted = run(
@@ -1551,19 +1011,6 @@ class TestConfidenceLevels:
         assert {e.ci_method for e in computed} <= {"delta"}
         if len(computed) == 2:
             _nested(computed, fitted.quantiles)
-
-    def test_duration_curve_gives_the_median_annual_curve_its_levels_in_order(self):
-        envelope = run(
-            "stats duration-curve", **_DAILY_15Y, confidence_level=[0.95, 0.5]
-        ).to_dict()
-        result = envelope["result"]
-        percents = result["curve_exceedance_percents"]
-        assert len(result["annual_median_values"]) == len(percents)
-        assert [e["confidence_level"] for e in result["intervals"]] == [0.95, 0.5]
-        for entry in result["intervals"]:
-            assert entry["ci_method"] in ("order_statistics", None)
-            for bounds in (entry["ci_lower"], entry["ci_upper"]):
-                assert bounds is None or len(bounds) == len(percents)
 
     def test_the_command_line_shows_the_first_levels_bounds_beside_the_quantiles(
         self, capsys
@@ -1608,13 +1055,10 @@ class TestConfidenceLevels:
             re.fullmatch(r" +intervals: +0\.9 order_statistics", line) for line in lines
         )
 
-    @pytest.mark.parametrize(
-        "name", ["stats flood-frequency", "stats low-flow", "stats duration-curve"]
-    )
-    def test_a_level_given_twice_is_refused_before_the_series_is_read(self, name):
+    def test_a_level_given_twice_is_refused_before_the_series_is_read(self):
         with pytest.raises(InvalidParameterError) as caught:
             run(
-                name,
+                "stats low-flow",
                 input_file="missing.csv",
                 value_column="Q",
                 date_column="date",
@@ -1641,14 +1085,9 @@ class TestConfidenceLevels:
     )
     def test_the_operations_refuse_what_is_no_list_of_levels(self, value, reason):
         """A Python caller passes no catalog: the operation checks the levels."""
-        for operation in (
-            stats.stats_flood_frequency,
-            stats.stats_low_flow,
-            stats.stats_duration_curve,
-        ):
-            with pytest.raises(InvalidParameterError) as caught:
-                operation(**_DAILY_15Y, confidence_level=value)
-            assert caught.value.details["reason"] == reason, operation
+        with pytest.raises(InvalidParameterError) as caught:
+            stats.stats_low_flow(**_DAILY_15Y, confidence_level=value)
+        assert caught.value.details["reason"] == reason
 
 
 class TestFitErrorClassification:
@@ -1802,162 +1241,6 @@ class TestLowFlowSequences:
         )
         assert document["result"]["sequences"][0]["start_date"] == "2023-01-03"
         assert document["inputs"]["max_gap_days"] == 4
-
-
-# --- stats: trend ---------------------------------------------------------------------
-
-
-class TestMannKendall:
-    """``stats mann-kendall``."""
-
-    @pytest.mark.parametrize(
-        ("values", "direction"),
-        [
-            (list(np.arange(1.0, 21.0)), "increasing"),
-            (list(np.arange(20.0, 0.0, -1.0)), "decreasing"),
-            ([3.0, 1.0, 2.0, 3.0, 1.0, 2.0, 3.0, 1.0, 2.0], "none"),
-        ],
-    )
-    def test_equals_the_library_test(self, values, direction):
-        result = run("stats mann-kendall", values=values, alpha=0.05)
-        assert result.result == mann_kendall_test(np.array(values), alpha=0.05)
-        assert result.result.trend_direction == direction
-
-    def test_a_monotonic_series_has_the_maximum_s_statistic(self):
-        result = run("stats mann-kendall", values=list(np.arange(1.0, 21.0))).result
-        assert result.s_statistic == 20 * 19 / 2
-        assert result.trend_detected
-
-    def test_alpha_decides_the_detection(self):
-        values = [1.0, 2.0, 1.5, 3.0, 2.5, 4.0, 3.5, 5.0]
-        strict = run("stats mann-kendall", values=values, alpha=0.001).result
-        loose = run("stats mann-kendall", values=values, alpha=0.2).result
-        assert strict.p_value == loose.p_value
-        assert not strict.trend_detected
-        assert loose.trend_detected
-        assert loose.significance_level == 0.2
-
-    def test_file_input_of_the_annual_maxima(self):
-        result = run(
-            "stats mann-kendall", input_file=str(ANNUAL_MAXIMA), value_column="Qmax"
-        )
-        assert result.result == mann_kendall_test(_annual_maxima())
-
-    @pytest.mark.parametrize("alpha", [0.0, 1.0, -0.1, 2.0])
-    def test_alpha_must_be_inside_zero_one(self, alpha):
-        with pytest.raises(InvalidParameterError) as caught:
-            stats.stats_mann_kendall(values=[1.0, 2.0, 3.0], alpha=alpha)
-        assert caught.value.details["option"] == "alpha"
-
-    def test_fewer_than_three_values_are_a_calculation_error(self):
-        with pytest.raises(CalculationError) as caught:
-            stats.stats_mann_kendall(values=[1.0, 2.0])
-        assert caught.value.details == {"count": 2, "minimum": 3}
-
-
-def _tests_of(result: HomogeneityResult) -> HomogeneityResult:
-    """Return the library's tests in a command's result (it adds ``source``...)."""
-    names = [item.name for item in dataclasses.fields(HomogeneityResult)]
-    return HomogeneityResult(**{name: getattr(result, name) for name in names})
-
-
-class TestHomogeneity:
-    """``stats homogeneity``."""
-
-    # A step after five years: Mann-Whitney and K-S reject at 0.05, Pettitt (p 0.066)
-    # only at 0.1.
-    STEP = [52.0, 48.0, 55.0, 50.0, 47.0, 81.0, 86.0, 79.0, 90.0, 84.0]
-
-    def test_annual_maxima_with_a_year_column_equal_the_library_tests(self):
-        output = run(
-            "stats homogeneity",
-            input_file=str(ANNUAL_MAXIMA),
-            value_column="Qmax",
-            year_column="year",
-            split_year=2000,
-        )
-        years = read_table(ANNUAL_MAXIMA).numbers("year").astype(np.int64)
-        assert _tests_of(output.result) == homogeneity_tests(
-            _annual_maxima(), years, split_year=2000
-        )
-        assert output.notices == ()
-
-    def test_a_daily_series_is_tested_by_the_maxima_of_its_complete_years(self):
-        values, dates = _calendar_year_series(1991, 2020)
-        output = run("stats homogeneity", values=values, dates=dates, split_year=2001)
-        years = np.arange(1992, 2021)
-        assert _tests_of(output.result) == homogeneity_tests(
-            10.0 + years % 7, years, split_year=2001
-        )
-        assert (output.result.split_index, output.result.split_year) == (9, 2001)
-        assert [item.code for item in output.notices] == ["incomplete_years"]
-
-    def test_the_tests_that_reject_are_named_in_a_notice(self):
-        strict = run("stats homogeneity", values=self.STEP, alpha=0.05).notices
-        loose = run("stats homogeneity", values=self.STEP, alpha=0.1).notices
-        assert [(item.code, item.details) for item in strict] == [
-            (
-                "homogeneity_rejected",
-                {"tests": ["mann_whitney", "kolmogorov_smirnov"], "alpha": 0.05},
-            )
-        ]
-        assert loose[0].details["tests"] == [
-            "mann_whitney",
-            "kolmogorov_smirnov",
-            "pettitt",
-        ]
-
-    def test_a_missing_value_leaves_out_its_year(self, tmp_path):
-        cells = [*self.STEP[:3], "", *self.STEP[3:]]
-        path = tmp_path / "maxima.csv"
-        rows = zip(range(2001, 2012), cells, strict=True)
-        path.write_text(
-            "year,Qmax\n" + "".join(f"{year},{cell}\n" for year, cell in rows),
-            encoding="utf-8",
-        )
-        output = run(
-            "stats homogeneity",
-            input_file=str(path),
-            value_column="Qmax",
-            year_column="year",
-        )
-        kept = np.array([2001, 2002, 2003, *range(2005, 2012)])
-        assert _tests_of(output.result) == homogeneity_tests(np.array(self.STEP), kept)
-        assert output.result.pettitt.change_point_year == 2007
-        assert output.notices[0].code == "missing_values_removed"
-
-    @pytest.mark.parametrize(
-        ("series", "option"),
-        [
-            ({"values": STEP}, "years"),
-            ({"input_file": str(ANNUAL_MAXIMA), "value_column": "Qmax"}, "year_column"),
-        ],
-    )
-    def test_split_year_needs_the_years(self, series, option):
-        with pytest.raises(InvalidParameterError) as caught:
-            stats.stats_homogeneity(**series, split_year=2005)
-        assert caught.value.details == {"option": option, "reason": "required"}
-
-    def test_a_split_year_that_leaves_a_part_empty_is_refused(self):
-        with pytest.raises(InvalidParameterError) as caught:
-            stats.stats_homogeneity(
-                values=self.STEP, years=list(range(2001, 2011)), split_year=2011
-            )
-        assert (caught.value.details["option"], caught.value.details["reason"]) == (
-            "split_year",
-            "range",
-        )
-
-    @pytest.mark.parametrize("alpha", [0.0, 1.0])
-    def test_alpha_must_be_inside_zero_one(self, alpha):
-        with pytest.raises(InvalidParameterError) as caught:
-            stats.stats_homogeneity(values=self.STEP, alpha=alpha)
-        assert caught.value.details["option"] == "alpha"
-
-    def test_fewer_than_three_annual_maxima_are_a_calculation_error(self):
-        with pytest.raises(CalculationError) as caught:
-            stats.stats_homogeneity(values=[1.0, 2.0])
-        assert caught.value.details == {"count": 2, "minimum": 3}
 
 
 # --- hydrometrics ---------------------------------------------------------------------

@@ -1,6 +1,6 @@
 {
   "command": "meteo spi",
-  "computation_version": 1,
+  "computation_version": 2,
   "cases": [
     {
       "name": "example-1",
@@ -1217,6 +1217,15 @@
         },
         "notices": [
           {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "meteo spi",
+              "replacement": "meteorolog climate spi",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
             "level": "info",
             "code": "accumulated_totals",
             "details": {
@@ -1269,7 +1278,7 @@
           }
         ]
       },
-      "sha256": "bacd77c5ca4409e2d04674a2efeca53a9f498106946f3b2b19561f8baa26b24f"
+      "sha256": "b5a185c1fe41895a46652f84e489777a827b5847a6b1784116594bc402c35e8c"
     },
     {
       "name": "example-2",
@@ -2197,6 +2206,15 @@
         },
         "notices": [
           {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "meteo spi",
+              "replacement": "meteorolog climate spi",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
             "level": "info",
             "code": "accumulated_totals",
             "details": {
@@ -2256,7 +2274,7 @@
           }
         ]
       },
-      "sha256": "38ea61fb1c4fe387f89cb9694b6695a5247a8dcd5e5abef27326d2600b8485d7"
+      "sha256": "2b582da73be2521fe0492c184c302f655596eb7327ae8c31bbd7d2ac7d92e0ce"
     },
     {
       "name": "example-3",
@@ -3028,6 +3046,15 @@
         },
         "notices": [
           {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "meteo spi",
+              "replacement": "meteorolog climate spi",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
             "level": "info",
             "code": "accumulated_totals",
             "details": {
@@ -3057,7 +3084,7 @@
           }
         ]
       },
-      "sha256": "c19e4fffcce91b2b307ab520b212d093da0df045f50162f92191ab9e958bda78"
+      "sha256": "7a57d5e8b790ac1c13f21d51bc4c1c33f221141fe3a6567ac9f029f01f14e4db"
     },
     {
       "name": "inline",
@@ -3345,6 +3372,15 @@
         "notices": [
           {
             "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "meteo spi",
+              "replacement": "meteorolog climate spi",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
+            "level": "warning",
             "code": "spi_not_fitted",
             "details": {
               "scale_months": 1,
@@ -3386,7 +3422,7 @@
           }
         ]
       },
-      "sha256": "efb5cc3b01f5403bec6a82831d42bb53defc81aa468ebca12e26b172a4bf1a54"
+      "sha256": "fabedafdb75eaf3c3d9a3a63d48fbac88515f7401f5d8dca5a67fe6a2cc212a1"
     },
     {
       "name": "period-scale-12",
@@ -4032,6 +4068,15 @@
         },
         "notices": [
           {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "meteo spi",
+              "replacement": "meteorolog climate spi",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
             "level": "info",
             "code": "accumulated_totals",
             "details": {
@@ -4082,7 +4127,7 @@
           }
         ]
       },
-      "sha256": "19c02caf55c65930a8df9674e57888d43403ed60c7b094130d6a1c1364d41f06"
+      "sha256": "22b5f5ba922c3e587b7f17ebb6e185d6d2c5211f4f89906e484d995264c69e90"
     },
     {
       "name": "error-reference-outside-record",

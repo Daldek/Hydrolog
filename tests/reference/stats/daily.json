@@ -1,6 +1,6 @@
 {
   "command": "stats daily",
-  "computation_version": 1,
+  "computation_version": 2,
   "cases": [
     {
       "name": "example-1",
@@ -2222,9 +2222,19 @@
             1.0
           ]
         },
-        "notices": []
+        "notices": [
+          {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "stats daily",
+              "replacement": "statystyk aggregate daily",
+              "removed_in": "0.15.0"
+            }
+          }
+        ]
       },
-      "sha256": "4bb14c3a6566235ef0a1da2454aaad5389e7b2d5410297491643df251259d601"
+      "sha256": "f247f296d171e378b6982d817853580aa1988ce26518105bce8521dac975d5da"
     },
     {
       "name": "inline",
@@ -2739,9 +2749,19 @@
             1.0
           ]
         },
-        "notices": []
+        "notices": [
+          {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "stats daily",
+              "replacement": "statystyk aggregate daily",
+              "removed_in": "0.15.0"
+            }
+          }
+        ]
       },
-      "sha256": "f97e3bb28407e1b45038266b0dd198cc3a0a16543a266708424f0bbe85676d1c"
+      "sha256": "372dcdf5b58f84c8b97b0c7d049055b1c528599fccd3e4626bf6edaaf6909acd"
     },
     {
       "name": "error-dates-length-mismatch",

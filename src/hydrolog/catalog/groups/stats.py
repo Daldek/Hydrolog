@@ -5,6 +5,13 @@ flow regime, the seasonality of annual extremes, the harmonics of the annual cyc
 baseflow, daily and monthly statistics, flood frequency, low-flow frequency and
 sequences, the Mann-Kendall trend test with Sen's slope and the homogeneity tests. The
 operations are in :mod:`hydrolog.operations.stats`.
+
+The general statistics of a series moved to Statystyk (Nogat ECO-108): ``stats
+flood-frequency``, ``stats mann-kendall``, ``stats homogeneity``, ``stats
+harmonics``, ``stats seasonality``, ``stats threshold-events``, ``stats
+duration-curve``, ``stats daily`` and ``stats monthly`` keep their declarations as
+aliases of their Statystyk commands (``replaced_by``): they run by name, but no listing
+names them, and Hydrolog 0.15.0 removes them.
 """
 
 from __future__ import annotations
@@ -166,14 +173,14 @@ COMMANDS: tuple[Command, ...] = (
             "(XI–X) i półrocza; II stopień: ich największa, średnia, mediana i "
             "najmniejsza w okresie (WWQ…NNQ, WWW…NNW). Szereg dobowy daje ekstrema "
             "wartości dobowych, łagodniejsze od publikowanych przez IMGW-PIB, i "
-            "zachowuje lata niepełne. Kwantyle wezbrań: `stats flood-frequency`."
+            "zachowuje lata niepełne. Kwantyle wezbrań: `statystyk series frequency`."
         ),
         description=(
             "First degree: min, mean and max of each hydrological year (Nov–Oct) and "
             "half-year; second degree: their highest, mean, median and lowest over the "
             "period (WWQ…NNQ, WWW…NNW). A daily series gives extremes of daily values, "
             "milder than IMGW-PIB's, and keeps incomplete years. Flood quantiles: "
-            "`stats flood-frequency`."
+            "`statystyk series frequency`."
         ),
         result_schema="hydrolog-stats-characteristic/1",
         cardinality="bounded",
@@ -436,7 +443,8 @@ COMMANDS: tuple[Command, ...] = (
                 "last_year": 2022,
             },
         ),
-        computation_version=1,
+        computation_version=2,
+        replaced_by="statystyk series threshold-events",
     ),
     Command(
         name="stats duration-curve",
@@ -627,7 +635,8 @@ COMMANDS: tuple[Command, ...] = (
                 "confidence_level": [0.95, 0.68],
             },
         ),
-        computation_version=1,
+        computation_version=2,
+        replaced_by="statystyk series duration-curve",
     ),
     Command(
         name="stats runoff-volume",
@@ -725,14 +734,15 @@ COMMANDS: tuple[Command, ...] = (
             "Wrzesińskiego (2018), udział marca i kwietnia w objętości rocznej i "
             "wskaźnik sezonowości Walsha i Lawlera (1981). Wymaga dobowych "
             "przepływów z datami i wartości w każdym miesiącu; statystyki miesięczne: "
-            "`stats monthly`."
+            "`statystyk aggregate monthly`."
         ),
         description=(
             "Mean flow of each month (Nov–Oct) over the mean annual flow (Pardé's "
             "coefficients), Dynowska's (1997) regime type 1–5 by Wrzesiński's (2018) "
             "criteria, the March–April share of the annual volume and Walsh and "
             "Lawler's (1981) seasonality index. Needs daily discharge with dates and "
-            "values in every month; for monthly statistics use `stats monthly`."
+            "values in every month; for monthly statistics use `statystyk aggregate "
+            "monthly`."
         ),
         result_schema="hydrolog-stats-regime/1",
         rules=(
@@ -896,7 +906,8 @@ COMMANDS: tuple[Command, ...] = (
                 "statistic": "min",
             },
         ),
-        computation_version=1,
+        computation_version=2,
+        replaced_by="statystyk series seasonality",
     ),
     Command(
         name="stats harmonics",
@@ -987,7 +998,8 @@ COMMANDS: tuple[Command, ...] = (
                 "harmonics": 2,
             },
         ),
-        computation_version=1,
+        computation_version=2,
+        replaced_by="statystyk series harmonics",
     ),
     Command(
         name="stats baseflow",
@@ -1156,7 +1168,8 @@ COMMANDS: tuple[Command, ...] = (
                 "date_column": "date",
             },
         ),
-        computation_version=1,
+        computation_version=2,
+        replaced_by="statystyk aggregate daily",
     ),
     Command(
         name="stats monthly",
@@ -1249,7 +1262,8 @@ COMMANDS: tuple[Command, ...] = (
                 "confidence_level": 0.9,
             },
         ),
-        computation_version=1,
+        computation_version=2,
+        replaced_by="statystyk aggregate monthly",
     ),
     Command(
         name="stats flood-frequency",
@@ -1423,7 +1437,8 @@ COMMANDS: tuple[Command, ...] = (
                 "confidence_level": [0.95, 0.68],
             },
         ),
-        computation_version=1,
+        computation_version=2,
+        replaced_by="statystyk series frequency",
     ),
     Command(
         name="stats low-flow",
@@ -1436,14 +1451,14 @@ COMMANDS: tuple[Command, ...] = (
             "Dopasowuje rozkład Fishera–Tippetta (GEV dla minimów) do minimów "
             "rocznych i podaje kwantyle niskich przepływów (osiągane lub niższe raz"
             " na T lat) z przedziałami ufności (`intervals`). Do częstości niżówek; "
-            "wezbrania: `stats flood-frequency`, zdarzenia suszy: "
+            "wezbrania: `statystyk series frequency`, zdarzenia suszy: "
             "`stats low-flow-sequences`."
         ),
         description=(
             "Fits the Fisher–Tippett (GEV for minima) distribution to annual minima"
             " and gives low-flow quantiles (flow reached or undercut once in T "
-            "years) with `intervals`. Use for low-flow frequency; for floods "
-            "use `stats flood-frequency`, for drought events "
+            "years) with `intervals`. Use for low-flow frequency; floods: "
+            "`statystyk series frequency`; drought events: "
             "`stats low-flow-sequences`."
         ),
         result_schema="hydrolog-stats-low-flow/1",
@@ -1876,7 +1891,8 @@ COMMANDS: tuple[Command, ...] = (
             },
             {"values": [3.0, 4.5, 4.0, 6.2], "years": [2021, 2022, 2023, 2024]},
         ),
-        computation_version=1,
+        computation_version=2,
+        replaced_by="statystyk series trend",
     ),
     Command(
         name="stats homogeneity",
@@ -2066,6 +2082,7 @@ COMMANDS: tuple[Command, ...] = (
             },
             {"half_year_file": _STATION_HALF_YEARS, "parameter": "H"},
         ),
-        computation_version=1,
+        computation_version=2,
+        replaced_by="statystyk series homogeneity",
     ),
 )

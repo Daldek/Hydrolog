@@ -36,7 +36,9 @@ from szkarpawa.schemas import validator
 from hydrolog.tool import TOOL
 
 ROOT = Path(__file__).resolve().parents[2]
-COMMANDS = TOOL.commands()
+# The tools of the list: a command that another program's command replaces (Nogat
+# ECO-108) still answers by its name but is no tool of the list or of a family.
+COMMANDS = TOOL.listed_commands()
 TOOLS = [c for c in COMMANDS if c.agent_tool]
 ALWAYS_LOAD = ["hydrolog_commands_list", "hydrolog_commands_schema"]
 HEAVY_MODULES = ("numpy", "scipy", "rasterio", "matplotlib", "pandas", "pyproj")
@@ -118,16 +120,8 @@ class TestTools:
         assert "hydrolog_gui_serve" not in tools
         assert TOOL.get_command("gui serve").agent_tool is False
 
-    @pytest.mark.parametrize(
-        "name",
-        [
-            "hydrolog_stats_flood_frequency",
-            "hydrolog_stats_low_flow",
-            "hydrolog_stats_duration_curve",
-        ],
-    )
-    def test_a_confidence_level_is_one_level_or_distinct_levels(self, name):
-        schema = tools_by_name()[name].input_schema
+    def test_a_confidence_level_is_one_level_or_distinct_levels(self):
+        schema = tools_by_name()["hydrolog_stats_low_flow"].input_schema
         check = Draft202012Validator(schema)
         level = schema["properties"]["confidence_level"]
 
