@@ -1302,22 +1302,21 @@ SEASONALITY_INDEX: Final = FormulaSpec(
     conventions=(
         "computed as the sum of |x_n / R - 1/12|, which equals the equation without "
         "R/12, which underflows for a subnormal R",
-        "precipitation_seasonality gives the twelve normals of a reference period or "
-        "the twelve monthly sums of a year with all of them, flow_regime the monthly "
-        "volumes of a discharge series; a total of 0 has no index",
+        "flow_regime gives the monthly volumes of a discharge series; a total of 0 "
+        "has no index",
     ),
     traps={
         "difference_denominator": "precondition a_positive_total: R divides",
         "singular_at_bound": "limit exact_oracle: a single month of 1e-300 mm gives "
         "11/6",
     },
-    reference_cases=("tests/fixtures/formulas/meteo-indices-cases.json",),
+    reference_cases=("tests/fixtures/formulas/regime-cases.json",),
     oracles=(
         Oracle(
             kind="exact",
             description="the equation in exact fractions (fractions.Fraction) of the "
             "normals of Warszawa and of seeded monthly totals",
-            test="tests/unit/test_formulas_meteo_precipitation.py (limit exact_oracle)",
+            test="tests/unit/test_formulas_regime.py (limit exact_oracle)",
         ),
     ),
 )

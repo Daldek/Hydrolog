@@ -26,30 +26,6 @@ def _daily_flows_15y():
 
 
 class TestStatisticsVisualization:
-    def test_plot_frequency_curve(self):
-        from hydrolog.statistics.high_flows import FloodFrequencyAnalysis
-        from hydrolog.visualization.statistics import plot_frequency_curve
-
-        rng = np.random.default_rng(42)
-        data = rng.gumbel(100, 30, size=50)
-        ffa = FloodFrequencyAnalysis(data)
-        result = ffa.fit_gev()
-        fig = plot_frequency_curve(result)
-        assert isinstance(fig, plt.Figure)
-        plt.close(fig)
-
-    def test_plot_frequency_comparison(self):
-        from hydrolog.statistics.high_flows import FloodFrequencyAnalysis
-        from hydrolog.visualization.statistics import plot_frequency_comparison
-
-        rng = np.random.default_rng(42)
-        data = rng.gumbel(100, 30, size=50)
-        ffa = FloodFrequencyAnalysis(data)
-        results = ffa.fit_all()
-        fig = plot_frequency_comparison(results)
-        assert isinstance(fig, plt.Figure)
-        plt.close(fig)
-
     def test_plot_non_exceedance_curve(self):
         from hydrolog.statistics.low_flows import LowFlowAnalysis
         from hydrolog.visualization.statistics import plot_non_exceedance_curve
@@ -80,38 +56,6 @@ class TestStatisticsVisualization:
         np.testing.assert_allclose(points[0], points[1])
         assert points[0][0, 0] == pytest.approx(100.0 / 16.0)
         assert points[0][0, 1] == pytest.approx(lfa.annual_minima().min())
-
-    def test_plot_daily_characteristics(self):
-        from hydrolog.statistics.characteristic import calculate_daily_statistics
-        from hydrolog.visualization.statistics import plot_daily_characteristics
-
-        rng = np.random.default_rng(42)
-        dates = np.arange(
-            np.datetime64("2019-11-01"),
-            np.datetime64("2021-10-31"),
-            dtype="datetime64[D]",
-        )
-        values = rng.uniform(5, 50, size=len(dates))
-        stats = calculate_daily_statistics(values, dates)
-        fig = plot_daily_characteristics(stats)
-        assert isinstance(fig, plt.Figure)
-        plt.close(fig)
-
-    def test_plot_monthly_statistics(self):
-        from hydrolog.statistics.characteristic import calculate_monthly_statistics
-        from hydrolog.visualization.statistics import plot_monthly_statistics
-
-        rng = np.random.default_rng(42)
-        dates = np.arange(
-            np.datetime64("2010-11-01"),
-            np.datetime64("2020-10-31"),
-            dtype="datetime64[D]",
-        )
-        values = rng.uniform(5, 50, size=len(dates))
-        stats = calculate_monthly_statistics(values, dates)
-        fig = plot_monthly_statistics(stats)
-        assert isinstance(fig, plt.Figure)
-        plt.close(fig)
 
     def test_plot_annual_hydrographs(self):
         from hydrolog.visualization.statistics import plot_annual_hydrographs

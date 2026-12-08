@@ -44,7 +44,6 @@ export const common = {
     ok: "W zakresie",
     error: "Błąd",
   },
-  from: "Hydrolog",
 };
 
 /**

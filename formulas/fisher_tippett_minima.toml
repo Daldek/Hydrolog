@@ -205,7 +205,7 @@ test = "constraint case likelihood_has_a_maximum-violated: the density infinite 
 [[traps]]
 name = "unbounded_iteration"
 description = "An iteration without a bounded count (root finding, fit)."
-test = "the search of fit_maximum_likelihood (tests/unit/test_formulas_flood_frequency.py, test_a_search_that_does_not_settle_is_refused)"
+test = "the search of Statystyk's fit_maximum_likelihood (its tests/unit/test_formulas_flood_frequency.py, test_a_search_that_does_not_settle_is_refused)"
 
 [[traps]]
 name = "gap_propagation"

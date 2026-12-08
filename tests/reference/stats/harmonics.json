@@ -1,6 +1,6 @@
 {
   "command": "stats harmonics",
-  "computation_version": 1,
+  "computation_version": 2,
   "cases": [
     {
       "name": "example-1",
@@ -132,6 +132,15 @@
         "notices": [
           {
             "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "stats harmonics",
+              "replacement": "statystyk series harmonics",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
+            "level": "warning",
             "code": "missing_values_removed",
             "details": {
               "missing": 10,
@@ -151,7 +160,7 @@
           }
         ]
       },
-      "sha256": "fa4baf3c1b1231a7f9746e72a9fef5d02b5fc169f6f2a758e6c7da9e6fa47910"
+      "sha256": "8d65405dd2db51f02e17918f224fed3721ada890134a0d5f9fda50cf96cb8da1"
     },
     {
       "name": "harmonics-1",
@@ -253,6 +262,15 @@
         "notices": [
           {
             "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "stats harmonics",
+              "replacement": "statystyk series harmonics",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
+            "level": "warning",
             "code": "missing_values_removed",
             "details": {
               "missing": 10,
@@ -272,7 +290,7 @@
           }
         ]
       },
-      "sha256": "4543b7c0fcf2a17796fc0180331235f142a1b3f7b18d4ef82c6b8455037556d4"
+      "sha256": "9a839d345ad7c202079abe20eced6724797188ea602690da65ddd7cf5524a554"
     },
     {
       "name": "harmonics-4-period",
@@ -410,6 +428,15 @@
         "notices": [
           {
             "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "stats harmonics",
+              "replacement": "statystyk series harmonics",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
+            "level": "warning",
             "code": "missing_values_removed",
             "details": {
               "missing": 10,
@@ -429,7 +456,7 @@
           }
         ]
       },
-      "sha256": "b3a498c9b0eff5de17470373264bf1dc6d03698a511fdffdb63218f3ae2d5442"
+      "sha256": "560d50990cedb917491eb585388c5911c23f98dc55ca1065cc18c1ea3d9e8120"
     },
     {
       "name": "inline-sparse",
@@ -523,6 +550,15 @@
         },
         "notices": [
           {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "stats harmonics",
+              "replacement": "statystyk series harmonics",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
             "level": "info",
             "code": "short_years_left_out",
             "details": {
@@ -545,7 +581,7 @@
           }
         ]
       },
-      "sha256": "28e96f36dbd54e279d11d402ea1cde029a11128f5c44f41c1e1520062308f9f2"
+      "sha256": "9b74a9a5967f0d7e914b8a51424eb4928afa3e3fb39cd0f3182ab0775e862ec2"
     },
     {
       "name": "error-too-few-values",

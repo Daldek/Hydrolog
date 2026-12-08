@@ -11,9 +11,9 @@ Their reference cases are the signatures CAMELS-PL 2.1.0 publishes for thirteen 
 (``tests/fixtures/formulas/camels-pl-cases.json``, CMP-6.1), on the daily discharge of
 those gauges kept in ``tests/fixtures/camels_pl/`` with its attribution. A case names
 the sample CAMELS-PL computed on, which :func:`_sample` builds, and lists each step
-where CAMELS-PL's computation and Hydrolog's part; Q5 and Q95 are cases of the duration
-curve (spec ``exceedance_values``), and the baseflow index, which CAMELS-PL computes by
-another filter, is a discrepancy whose cause is checked here (CMP-5.2).
+where CAMELS-PL's computation and Hydrolog's part; Q5 and Q95 are cases of Statystyk's
+duration curve (spec ``exceedance_values``), and the baseflow index, which CAMELS-PL
+computes by another filter, is a discrepancy whose cause is checked here (CMP-5.2).
 """
 
 import csv
@@ -31,6 +31,7 @@ import numpy as np
 import pytest
 from hypothesis import given
 from numpy.typing import NDArray
+from statystyk.duration import exceedance_values
 from szkarpawa import recording_formulas
 from szkarpawa.testing.formulas import ERRORS
 
@@ -53,7 +54,6 @@ from hydrolog.statistics._hydrological_year import (
     hydrological_year,
 )
 from hydrolog.statistics.baseflow import baseflow_index, lyne_hollick_filter
-from hydrolog.statistics.duration import exceedance_values
 from hydrolog.statistics.signatures import (
     FDC_SLOPE,
     HALF_FLOW_DATE,

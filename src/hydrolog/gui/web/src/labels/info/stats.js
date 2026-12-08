@@ -4,8 +4,8 @@
  * plot and the homogeneity tests; each a definition, its formula in MathML with its symbols
  * and units, how to read it and the literature, and `guide`, the subsection of the guide's
  * chapter „Metody obliczeń” that holds the longer explanation. Trusted HTML fragments. The
- * length of the record is checked against Hydrolog's range (`typical_ranges` of `stats
- * flood-frequency`, the result's `n_years`), which the section registers with the
+ * length of the record is checked against Statystyk's range (`typical_ranges` of `series
+ * frequency`, the result's `n_years`), which the section registers with the
  * explanations (registerInfo(statsInfo)).
  */
 

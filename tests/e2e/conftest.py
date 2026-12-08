@@ -15,10 +15,11 @@ server="default")`` opens a page of ``gui_server`` (``server="public"``:
 left on Auto) that records
 console errors, page errors, CSP violations (``securitypolicyviolation``) and every
 request to a route of the retired private API (``REMOVED_ROUTE``: ``api/run``,
-``api/format``, ``api/files``, ``api/session``, ``api/commands``, ``api/schemas``): any
-of them fails the test when the tab closes. The welcome dialog of a visit covers the
-page, so a tab starts as a visitor who ticked „Nie pokazuj ponownie” unless
-``welcome=True``. ``tab`` is ``new_tab()``.
+``api/format``, ``api/files``, ``api/session``, ``api/commands``, ``api/schemas``) or of
+a command Statystyk or Meteorolog took over (``api/v1/stats/<verb>`` of the nine moved
+statistics, ``api/v1/meteo/*``): any of them fails the test when the tab closes. The
+welcome dialog of a visit covers the page, so a tab starts as a visitor who ticked „Nie
+pokazuj ponownie” unless ``welcome=True``. ``tab`` is ``new_tab()``.
 
 Every section starts empty. ``seed_hydrograph(tab)`` stores the inputs of the guide's
 worked example of Hydrogram zlewni, Kamiennik at Świerzawa
@@ -124,9 +125,14 @@ PMAXTP_RUN = "**/api/v1/precip/pmaxtp*"
 """The page's calls of ``precip pmaxtp`` (a ``GET`` with the options in the query)."""
 REMOVED_ROUTE = re.compile(
     r"/api/(?:run|format|files|session|commands|schemas)(?:[/?]|$)"
+    r"|/api/v1/stats/(?:flood-frequency|mann-kendall|homogeneity|harmonics|seasonality"
+    r"|threshold-events|duration-curve|daily|monthly)(?:[/?]|$)"
+    r"|/api/v1/meteo/"
 )
 """The routes of the private API the GUI had before it became a client of ``hydrolog
-server`` (the Latarnik plan's G4): no request of the page may reach them."""
+server`` (the Latarnik plan's G4) and those of Hydrolog's commands that Statystyk and
+Meteorolog took over in 0.14.0 (Nogat ECO-108; the page runs Statystyk's at
+``statystyk/api/v1/`` and no meteorology): no request of the page may reach them."""
 KAMIENNIK_POINT = {"latitude": 51.01544, "longitude": 15.88984}
 """Kamiennik's outlet at Świerzawa in Hydrograf (WGS84): the guide's PMAXTP point."""
 

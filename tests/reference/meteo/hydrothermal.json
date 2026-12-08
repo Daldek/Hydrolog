@@ -1,6 +1,6 @@
 {
   "command": "meteo hydrothermal",
-  "computation_version": 1,
+  "computation_version": 2,
   "cases": [
     {
       "name": "example-1",
@@ -312,6 +312,15 @@
         },
         "notices": [
           {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "meteo hydrothermal",
+              "replacement": "meteorolog climate hydrothermal",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
             "level": "info",
             "code": "accumulated_totals",
             "details": {
@@ -331,7 +340,7 @@
           }
         ]
       },
-      "sha256": "1b38a211ed371181defddfc60f9c719fc49732f13345572dabab1f4aa02f4e1f"
+      "sha256": "4567a839480d1ec29bceefb855ec1ea94a33caea5de451476e7bab6bc87cceef"
     },
     {
       "name": "inline",
@@ -673,6 +682,15 @@
         },
         "notices": [
           {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "meteo hydrothermal",
+              "replacement": "meteorolog climate hydrothermal",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
             "level": "info",
             "code": "short_reference_period",
             "details": {
@@ -684,7 +702,7 @@
           }
         ]
       },
-      "sha256": "2a93e76d3f7f2e0a7c708629819e3e0876296894b661985246d6f83e88fa8476"
+      "sha256": "c9a18d9b228c44f7f960ed86c1dd9b3f597e2ecd3e6e2ed2737b1ec3190bc866"
     },
     {
       "name": "period",
@@ -922,6 +940,15 @@
         },
         "notices": [
           {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "meteo hydrothermal",
+              "replacement": "meteorolog climate hydrothermal",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
             "level": "info",
             "code": "accumulated_totals",
             "details": {
@@ -941,7 +968,7 @@
           }
         ]
       },
-      "sha256": "7e38185898c199d7bfe7e28699af48a8a77bc7a9b656139c140910003f38bfc6"
+      "sha256": "cf29e2898f989147d0098ce3655e54bf25ca3cc4ace6add43e2102199c9552c7"
     },
     {
       "name": "error-length-mismatch",

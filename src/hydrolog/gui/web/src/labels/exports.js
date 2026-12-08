@@ -7,7 +7,7 @@
 export const exportLabels = {
   title: "Eksport",
   csv: { format: "CSV", label: "Tabela", title: "Tabela wyniku jako CSV (przecinek, kropka dziesiętna, UTF-8)" },
-  json: { format: "JSON", label: "Wynik", title: "Dokument wyniku hydrolog-result/1, jak go zwrócił Hydrolog" },
+  json: { format: "JSON", label: "Wynik", title: "Dokument wyniku {schema}, jak go zwrócił {program}" },
   png: { format: "PNG", label: "Wykres", title: "Wykres widoczny na ekranie jako obraz PNG" },
   report: { format: "MD", label: "Raport", title: "Raport obliczeniowy w Markdown (report generate)" },
   print: { format: "PDF", label: "Raport do druku", title: "Widok do druku na A4: wykresy, dane, wyniki, uwagi i wywołanie; PDF przez „Zapisz jako PDF” przeglądarki" },

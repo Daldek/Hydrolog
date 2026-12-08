@@ -43,7 +43,6 @@ _GROUP_TITLES: Final[Mapping[str, str]] = {
     "network": "River network",
     "stats": "Flow statistics",
     "hydrometrics": "Hydrometry",
-    "meteo": "Meteorological statistics",
     "soil": "Texture and HSG",
     "report": "Calculation report",
     "view": "Read-only views",
@@ -51,8 +50,8 @@ _GROUP_TITLES: Final[Mapping[str, str]] = {
     "commands": "The command catalog and this guide",
 }
 # Groups whose index entry is one line that names every command instead of one line per
-# command (ADR-0009; `stats` since ADR-0022, `hydrometrics` and `meteo` since the plan
-# 2026-11-13, D2, and `tc` since ADR-0032): group -> what its commands do, one clause.
+# command (ADR-0009; `stats` since ADR-0022, `hydrometrics` since the plan 2026-11-13,
+# D2, and `tc` since ADR-0032): group -> what its commands do, one clause.
 # They are listed here only to keep AGENTS.md within its budget; ``commands list`` still
 # gives each summary.
 _COMPACT_GROUPS: Final[Mapping[str, str]] = {
@@ -66,15 +65,10 @@ _COMPACT_GROUPS: Final[Mapping[str, str]] = {
         "reservoir or a river network, or lay a network out"
     ),
     "stats": (
-        "characteristic values, threshold events, duration curves, runoff volumes, "
-        "daily and monthly statistics, flood and low-flow frequency, low-flow "
-        "sequences, trend and homogeneity tests of station series"
+        "characteristic values, runoff volumes, flow regime, baseflow, low-flow "
+        "frequency and low-flow sequences of station series"
     ),
     "hydrometrics": "rating curves of stage-discharge pairs, water level zones",
-    "meteo": (
-        "precipitation, spells, SPI, air temperature, snow cover and the "
-        "hydrothermal coefficient of a weather station's daily series"
-    ),
 }
 # The rules of AGENTS.md, the block and the instructions of the MCP server.
 # ``{opt:name}`` and ``{cmd:name}`` are checked against the catalog and replaced by the
@@ -163,8 +157,9 @@ _FLOWS: Final[tuple[Flow, ...]] = (
         ),
     ),
     Flow(
-        "Flood frequency from an Obserwator CSV export",
-        "Obserwator's daily discharge CSV (`Q [m3/s]`, `date`) loads as it is.",
+        "Low-flow frequency from an Obserwator CSV export",
+        "Obserwator's daily discharge CSV (`Q [m3/s]`, `date`) loads as it is; flood "
+        "quantiles of the file are Statystyk's (`statystyk series frequency`).",
         (
             Step(
                 "Obserwator: export one station (`CODE` from `obserwator stations "
@@ -175,15 +170,14 @@ _FLOWS: Final[tuple[Flow, ...]] = (
                 ),
             ),
             Step(
-                "annual maxima of hydrological years (Nov-Oct); `Q` finds the column "
-                "`Q [m3/s]`; result: `best_distribution`, `distributions[].quantiles`; "
-                "under 30 years adds a notice.",
-                "stats flood-frequency",
+                "annual minima of complete hydrological years (Nov-Oct); `Q` finds "
+                "the column `Q [m3/s]`; result: `fisher_tippett.quantiles` with "
+                "`intervals`; skipped years in `incomplete_years`.",
+                "stats low-flow",
                 {
                     "input_file": _SERIES,
                     "value_column": "Q",
                     "date_column": "date",
-                    "distribution": "all",
                     "return_periods": [10, 50, 100],
                 },
             ),
@@ -244,7 +238,10 @@ _BLOCK_COMMANDS: Final[tuple[tuple[str, Mapping[str, object]], ...]] = (
     _EXAMPLE,
     ("tc watershed", {"watershed_file": _WATERSHED, "method": "kirpich"}),
     ("hydrograph generate", _HYDROGRAPH),
-    ("stats flood-frequency", {"input_file": _SERIES, "value_column": "Q"}),
+    (
+        "stats characteristic",
+        {"input_file": _SERIES, "value_column": "Q", "date_column": "date"},
+    ),
     ("report generate", {**_HYDROGRAPH, "output": _REPORT, "check": True}),
     ("soil hsg-stats", {"hsg_path": _HSG}),
 )

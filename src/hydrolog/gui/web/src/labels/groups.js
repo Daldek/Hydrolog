@@ -1,7 +1,8 @@
 /**
- * Polish titles of the catalog's command groups (the first word of a command's name). The
- * catalog has no group titles of its own, so the GUI names them; a group without a title
- * shows its name only.
+ * Polish titles of the command groups of the catalogs the page offers (the first word of a
+ * command's catalog name; Statystyk's groups, whose analyses „Wszystkie polecenia” lists
+ * beside Hydrolog's, name their program). The catalogs have no group titles of their own,
+ * so the GUI names them; a group without a title shows its name only.
  */
 
 export const groups = {
@@ -15,8 +16,9 @@ export const groups = {
   morphometry: "Morfometria zlewni",
   network: "Sieć rzeczna",
   stats: "Statystyka przepływów",
+  series: "Analizy szeregów (Statystyk)",
+  aggregate: "Statystyki dobowe i miesięczne (Statystyk)",
   hydrometrics: "Hydrometria",
-  meteo: "Statystyka meteorologiczna",
   soil: "Uziarnienie i HSG",
   report: "Raport obliczeniowy",
   config: "Ustawienia",

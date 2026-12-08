@@ -38,7 +38,9 @@ FIXTURES = REPOSITORY / "tests" / "fixtures"
 RAW = "https://raw.githubusercontent.com/Daldek/Hydrolog/main/"
 GUIDES = {"AGENTS.md": "agents", "llms.txt": "llms"}
 BLOCK_BEGIN, BLOCK_END = block_markers(TOOL.name)
-COMMANDS = TOOL.commands()
+# The guides name the listed commands: a command that another program's command
+# replaces (``replaced_by``, Nogat ECO-108) is in none of them.
+COMMANDS = TOOL.listed_commands()
 # The guides describe the agent tools; ``gui serve`` (a person starts it) is not one.
 TOOLS = [command for command in COMMANDS if command.agent_tool]
 GROUPS = list(dict.fromkeys(command.group for command in TOOLS))
@@ -293,7 +295,7 @@ def test_the_rules_name_options_and_commands_of_the_catalog():
 
 PATHS = {
     "/data/hydrolog/watershed.json": FIXTURES / "watershed_example.json",
-    "/data/hydrolog/q_daily.csv": FIXTURES / "daily_flows_3y.csv",
+    "/data/hydrolog/q_daily.csv": FIXTURES / "daily_flows_15y.csv",
 }
 COMMAND_STEPS = [
     pytest.param(
@@ -398,7 +400,10 @@ def test_the_check_step_of_a_flow_plans_and_writes_nothing(tmp_path):
             ("peak_discharge_m3s", "time_to_peak_min", "total_volume_m3"),
         ),
         ("tc watershed", ("tc_min",)),
-        ("stats flood-frequency", ("best_distribution", "distributions", "quantiles")),
+        (
+            "stats low-flow",
+            ("fisher_tippett", "quantiles", "intervals", "incomplete_years"),
+        ),
         ("soil hsg-stats", ("groups", "area_ha", "nodata")),
         ("cn weighted", ("cn",)),
     ],

@@ -20,7 +20,8 @@ Kod Hydrologa pozostaje na licencji MIT.
 - Przykład przewodni: zlewnia Kamiennika po przekrój w Świerzawie (dorzecze Kaczawy),
   37,22 km². Prowadzi przez cały łańcuch obliczeń: od charakterystyk zlewni do hydrogramu
   projektowego.
-- Każdy przykład podaje polecenie Hydrologa, którym można go powtórzyć.
+- Każdy przykład podaje polecenie Hydrologa (albo, dla analiz przeniesionych w wersji 0.14.0,
+  Statystyka), którym można go powtórzyć.
 
 ## Spis treści
 
@@ -38,19 +39,20 @@ Kod Hydrologa pozostaje na licencji MIT.
    Lutza) i Clarka; hydrogram odpływu bezpośredniego i bilans objętości.
 6. Transformacja fali wezbraniowej: Muskingum, Muskingum–Cunge, zbiornik (metoda Pulsa),
    kaskada zbiorników liniowych, przesunięcie w czasie; sieć rzeczna; warunki stabilności.
-7. Przepływy maksymalne prawdopodobne: rozkłady (GEV, log-normalny, Pearsona typu III,
-   Weibulla), estymacja (momenty, L-momenty, największa wiarygodność), formuły pozycji
-   wykreślnych, testy zgodności, prawdopodobieństwo przewyższenia i okres powtarzalności.
-8. Przepływy charakterystyczne i niżówki: WWQ…NNQ, krzywe czasu trwania, niżówki i deficyty,
-   przepływ bazowy (filtr Lyne’a–Hollicka, BFI), recesja, sygnatury hydrologiczne (CAMELS-PL).
-9. Reżim i zmienność: współczynniki Pardégo, typy reżimu według Dynowskiej, sezonowość
-   (statystyka kołowa), analiza harmoniczna, krzywa natężenia przepływu.
-10. Jednorodność i trend: testy Manna–Kendalla, Sena, Pettitta, Manna–Whitneya,
-    Kołmogorowa–Smirnowa; jak interpretować wynik testu.
-11. Wskaźniki meteorologiczne: normy i kompletność danych według WMO, wskaźniki opadowe
-    (ETCCDI, PCI, sezonowość), SPI, klasyfikacja Kaczorowskiej, dni charakterystyczne i
-    stopniodni, pokrywa śnieżna, ciągi dni suchych i mokrych, współczynnik hydrotermiczny
-    Sielianinowa.
+7. Przepływy maksymalne prawdopodobne: od wersji 0.14.0 liczy je Statystyk (`statystyk series
+   frequency`); rozdział odsyła do niego i do pełnego tekstu w podręczniku Hydrologa 0.13.0, a omawia
+   rok hydrologiczny i ekstrema roczne, które Hydrolog nadal wyznacza.
+8. Przepływy charakterystyczne i niżówki: WWQ…NNQ, krzywe czasu trwania (Statystyk), niżówki
+   i deficyty, rozkład minimów rocznych, przepływ bazowy (filtr Lyne’a–Hollicka, BFI), recesja,
+   sygnatury hydrologiczne (CAMELS-PL).
+9. Reżim i zmienność: współczynniki Pardégo, typy reżimu według Dynowskiej, wskaźnik sezonowości,
+   sezonowość ekstremów i analiza harmoniczna (Statystyk), krzywa natężenia przepływu, strefy
+   stanów wody.
+10. Jednorodność i trend: od wersji 0.14.0 testy liczy Statystyk (`statystyk series trend`
+    i `statystyk series homogeneity`); rozdział odsyła do niego i do pełnego tekstu w podręczniku
+    Hydrologa 0.13.0.
+11. Wskaźniki meteorologiczne: od wersji 0.14.0 liczy je Meteorolog; rozdział odsyła do niego
+    i do pełnego tekstu w podręczniku Hydrologa 0.13.0.
 12. Studia przypadków na danych rzeczywistych: hydrogram projektowy zlewni Kamiennika;
     statystyka przepływów i opadów stacji IMGW-PIB.
 

@@ -7,8 +7,9 @@ page ``admin/``, the kit's shell alone) load nothing remote, have no inline scri
 style or event handler (CSP ``'self'``, D8) and link only files of ``web/``; the (i)
 texts hold no scripts, inline styles, event attributes or remote URLs, and their links
 to the guide lead to a part of it; every option and every ``one_of`` group of the
-commands the GUI offers has a Polish label, and so does every field of the results of
-the station commands.
+commands the GUI offers, Hydrolog's and Statystyk's analyses (Nogat ECO-108), has a
+Polish label, and so does every field of the results of the station commands and of
+Statystyk's analyses; every notice code of both programs is worded in Polish.
 """
 
 import hashlib
@@ -19,6 +20,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from statystyk.tool import TOOL as STATYSTYK
 
 from hydrolog.catalog import NOTICES
 
@@ -315,11 +317,13 @@ def test_the_guides_old_ids_lead_to_its_parts_and_every_link_names_one() -> None
 
 
 def test_every_notice_code_has_polish_text() -> None:
-    """Every code of the NOTICES registry is worded in labels/notices.js (D16)."""
+    """Every code of the NOTICES registries of Hydrolog and of Statystyk, whose analyses
+    the page runs, is worded in labels/notices.js (D16)."""
     source = (WEB / "src" / "labels" / "notices.js").read_text(encoding="utf-8")
     worded = set(re.findall(r"^\s{4}([a-z][a-z0-9_]*):", source, flags=re.MULTILINE))
 
     assert sorted(set(NOTICES) - worded) == []
+    assert sorted(set(STATYSTYK.notices) - worded) == []
 
 
 def test_every_structure_reason_has_polish_text() -> None:
@@ -349,6 +353,33 @@ GUI_LEFT_OUT = frozenset(
 )
 """Commands „Wszystkie polecenia” leaves out (``api.js`` ``EXCLUDED``), besides those
 the server does not serve (no ``rest``) and the views of the group ``view``."""
+STATYSTYK_LEFT_OUT = frozenset({"commands", "config", "view"})
+"""Statystyk's groups „Wszystkie polecenia” leaves out (``api.js``
+``FRAMEWORK_GROUPS``): of Statystyk the GUI offers the analyses only."""
+
+
+def gui_commands() -> list[tuple[str, Any, dict[str, Any]]]:
+    """Return the commands „Wszystkie polecenia” offers: the page's name of each
+    (Hydrolog's ``uh nash``, Statystyk's ``statystyk series trend``), its program's
+    tool and its catalog entry (commands-1)."""
+    from hydrolog.tool import TOOL
+
+    offered: list[tuple[str, Any, dict[str, Any]]] = []
+    for tool in (TOOL, STATYSTYK):
+        for item in tool.list_commands().to_dict()["commands"]:
+            name = item["name"]
+            group = name.split(" ")[0]
+            if not item.get("rest"):
+                continue
+            if tool is STATYSTYK and group not in STATYSTYK_LEFT_OUT:
+                page = f"statystyk {name}"
+            elif tool is TOOL and name not in GUI_LEFT_OUT and group != "view":
+                page = name
+            else:
+                continue
+            entry = tool.command_schema(name).to_dict()["commands"][0]
+            offered.append((page, tool, entry))
+    return offered
 
 
 def offered_options(entry: dict[str, Any]) -> set[str]:
@@ -377,7 +408,8 @@ def test_every_option_and_one_of_group_of_the_gui_has_a_polish_label() -> None:
     (``options``) or the command's own (``commandOptions``), and every ``one_of`` choice
     of two or more offered groups names each of its groups (``oneOf``), so no form shows
     a bare option name (``labels/options.js``)."""
-    from hydrolog import command_schema, list_commands
+    offered_commands = gui_commands()
+    assert len([name for name, _, _ in offered_commands if " series " in name]) == 10
 
     source = OPTION_LABELS.read_text(encoding="utf-8")
     key = re.compile(r"\b([a-z][a-z0-9_]*):")
@@ -402,11 +434,7 @@ def test_every_option_and_one_of_group_of_the_gui_has_a_polish_label() -> None:
     }
     unlabelled: list[str] = []
     unnamed: list[str] = []
-    for item in list_commands().to_dict()["commands"]:
-        name = item["name"]
-        if not item.get("rest") or name in GUI_LEFT_OUT or name.startswith("view "):
-            continue
-        entry = command_schema(name).to_dict()["commands"][0]
+    for name, _, entry in offered_commands:
         labelled = shared | own.get(name, set())
         offered = offered_options(entry)
         unlabelled += [f"{name}: {option}" for option in sorted(offered - labelled)]
@@ -425,22 +453,25 @@ STATION_COMMANDS = (
     "hydrometrics rating-curve",
     "stats baseflow",
     "stats characteristic",
-    "stats duration-curve",
-    "stats harmonics",
     "stats low-flow-sequences",
-    "stats mann-kendall",
     "stats regime",
     "stats runoff-volume",
-    "stats seasonality",
-    "stats threshold-events",
-    "meteo hydrothermal",
-    "meteo precipitation",
-    "meteo snow",
-    "meteo spells",
-    "meteo spi",
-    "meteo temperature",
+    "statystyk series duration-curve",
+    "statystyk series frequency",
+    "statystyk series harmonics",
+    "statystyk series homogeneity",
+    "statystyk series joint-frequency",
+    "statystyk series mean-vector",
+    "statystyk series rose",
+    "statystyk series seasonality",
+    "statystyk series threshold-events",
+    "statystyk series trend",
+    "statystyk aggregate daily",
+    "statystyk aggregate monthly",
 )
-"""The commands of the station analyses (plan 2026-11-13) in „Wszystkie polecenia”."""
+"""The commands of the station analyses (plan 2026-11-13) in „Wszystkie polecenia”, by
+the page's names, and Statystyk's analyses, which the page offers beside them since
+Statystyk took over Hydrolog's general statistics (Nogat ECO-108)."""
 
 
 def shown_fields(result: dict[str, Any]) -> set[str]:
@@ -483,11 +514,14 @@ def test_every_result_field_of_a_station_command_has_a_polish_label(
     """Every scalar, object and series the result view shows of a station command's
     example results has a Polish label (``resultFields``, the command's own
     ``commandResultFields`` or ``commandOptions``, or an option's), so no tile or row
-    shows a bare field name (``labels/options.js``)."""
+    shows a bare field name (``labels/options.js``). Of Statystyk's examples run those
+    whose files Hydrolog's ``tests/fixtures`` holds too, and those given inline."""
     from szkarpawa.catalog.document import catalog_document
 
-    from hydrolog import parse_command
     from hydrolog.tool import TOOL
+
+    program, _, rest = command.partition(" ")
+    tool, called = (STATYSTYK, rest) if program == "statystyk" else (TOOL, command)
 
     source = OPTION_LABELS.read_text(encoding="utf-8")
     shared = {
@@ -508,14 +542,18 @@ def test_every_result_field_of_a_station_command_has_a_polish_label(
                 own |= set(re.findall(r"\b([a-z][a-z0-9_]*):", body))
     (entry,) = [
         item
-        for item in catalog_document(TOOL, TOOL.commands())["commands"]
-        if item["name"] == command
+        for item in catalog_document(tool, tool.commands())["commands"]
+        if item["name"] == called
     ]
+    declared = entry["options"]
+    files = {item["name"] for item in declared if item.get("path_role") == "input"}
     monkeypatch.chdir(WEB.parents[3])  # examples name their inputs from the repository
     fields: set[str] = set()
     for example in entry["examples"]:
-        options = parse_command(example["call"]).options
-        fields |= shown_fields(TOOL.run_command(command, options).to_dict()["result"])
+        options = tool.parse_command(example["call"]).options
+        if not all(Path(options[option]).is_file() for option in files & set(options)):
+            continue  # a file of Statystyk's own tests/fixtures
+        fields |= shown_fields(tool.run_command(called, options).to_dict()["result"])
 
     assert fields, command
     assert sorted(fields - shared - own) == []

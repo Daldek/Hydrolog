@@ -12,9 +12,9 @@ import { CommandLine, ExportButtons } from "../../ui/export-panel.js";
 import { exportSpec, shownGroup } from "./export.js";
 
 /**
- * Tiles of a command's result, the key figure last (highlighted); a command whose result
- * depends on its `index` lists them as "<command> <index>". Other commands get the
- * generic choice.
+ * Tiles of a command's result by the page's name of the command (programs.js), the key
+ * figure last (highlighted); a command whose result depends on its `index` lists them as
+ * "<command> <index>". Other commands get the generic choice.
  */
 const TILES = {
   "uh nash": ["parameters.n", "parameters.k_min", "lag_time_min", "peak_discharge_m3s_per_mm"],
@@ -22,47 +22,33 @@ const TILES = {
   "hydrometrics rating-curve": ["a", "b", "h0", "r_squared"],
   "stats baseflow": ["n_values", "recession.k", "recession.half_life_days", "bfi"],
   "stats characteristic": ["wwx", "swx", "snx", "ssx"],
-  "stats duration-curve": ["max", "mean", "min", "median"],
-  "stats harmonics": ["n_harmonics", "period_years", "period.r_squared", "period.mean"],
   "stats low-flow-sequences": ["threshold", "max_duration_days", "total_deficit", "n_events"],
-  "stats mann-kendall": ["s_statistic", "z_score", "sen_slope", "p_value"],
   "stats regime": ["regime_type.code", "spring_share", "seasonality_index", "annual_mean"],
   "stats runoff-volume": ["period_years", "n_complete_years", "mean_annual_volume_m3"],
-  "stats seasonality": ["period_years", "winter_share", "concentration", "mean_date"],
-  "stats threshold-events": ["period_years", "days_beyond", "max_duration_days", "n_events"],
-  "meteo hydrothermal": ["period_years", "period.n_years", "period.mean_season_coefficient"],
-  "meteo precipitation sums": ["period.mean_mm", "period.cv", "period.max_mm", "period.normal_mm"],
-  "meteo precipitation maxima": ["period_years", "period.n_years"],
-  "meteo precipitation days": ["period_years", "period.n_years"],
-  "meteo precipitation intensity": ["period.n_years", "period.mean_total_mm", "period.mean_sdii_mm"],
-  "meteo precipitation heavy": ["period.n_years", "period.wet_days"],
-  "meteo precipitation seasonality": ["period.mean_pci", "period.mean_si", "period.pci", "period.si"],
-  "meteo snow": ["period.mean_max_depth_cm", "period.years_without_cover", "period.max_depth_cm", "period.mean_cover_days"],
-  "meteo spells": ["n_spells", "max_duration_days", "period.mean_max_duration_days", "period.mean_n_spells"],
-  "meteo spi": ["reference_period_years", "period.normal_years", "period.normal_mm"],
-  "meteo temperature means": ["period.tmin_c", "period.tmax_c", "period.normal_c", "period.tmean_c"],
-  "meteo temperature days": ["period.frost_days", "period.ice_days", "period.summer_days", "period.hot_days"],
-  "meteo temperature degree_days": ["period.n_years", "period.growing_degree_days", "period.heating_degree_days"],
-  "meteo temperature range": ["period.n_years", "period.dtr_c"],
+  "statystyk series duration-curve": ["max", "mean", "min", "median"],
+  "statystyk series harmonics": ["n_harmonics", "period_years", "period.r_squared", "period.mean"],
+  "statystyk series mean-vector": ["count", "mean_magnitude", "steadiness", "resultant_direction"],
+  "statystyk series rose": ["total", "calm_share", "sector_width", "prevailing_direction"],
+  "statystyk series seasonality": ["period_years", "winter_share", "concentration", "mean_date"],
+  "statystyk series threshold-events": ["period_years", "days_beyond", "max_duration_days", "n_events"],
+  "statystyk series trend": ["s_statistic", "z_score", "sen_slope", "p_value"],
 };
 
 /**
  * The series a command's chart draws of its first group, when not all of them: one unit
- * on the axis (Pardé's coefficients, not the monthly means in m³/s beside them; the
- * thresholds of the heavy precipitation, not their shares in %).
+ * on the axis (Pardé's coefficients, not the monthly means in m³/s beside them).
  */
 const CHARTED = {
   "stats regime": ["parde"],
-  "meteo precipitation": ["period.thresholds_mm"],
 };
 
 /**
- * Objects of a command's result that never give a generic tile: the two parts of `stats
- * homogeneity` (`before`, `after`) describe the split, and their `n` would read as the
- * series' count.
+ * Objects of a command's result that never give a generic tile: the two parts of
+ * `statystyk series homogeneity` (`before`, `after`) describe the split, and their `n`
+ * would read as the series' count.
  */
 const UNTILED = {
-  "stats homogeneity": ["before", "after"],
+  "statystyk series homogeneity": ["before", "after"],
 };
 
 /**
@@ -133,7 +119,7 @@ export function ResultsPanel({ run, chartSvg }) {
   if (envelope.status === "cancelled") {
     return html`
       <h3 class="group-title">${resultTexts.notices}</h3>
-      <${Notices} notices=${analysis.notices} />
+      <${Notices} notices=${analysis.notices} program=${envelope.tool} />
     `;
   }
   const spec = exportSpec({ command, options, envelope, analysis, chartSvg });
@@ -144,7 +130,7 @@ export function ResultsPanel({ run, chartSvg }) {
     ${first ? html`<${ResultSeries} group=${first} table=${false} svgRef=${chartSvg} size="small" bare=${true} />` : null}
     <${CommandLine} command=${command} options=${options} />
     <h3 class="group-title">${resultTexts.notices}</h3>
-    <${Notices} notices=${analysis.notices} />
+    <${Notices} notices=${analysis.notices} program=${envelope.tool} />
     <${ExportButtons} spec=${spec} />
     <${Attribution} lines=${linesOf(envelope)} />
   `;

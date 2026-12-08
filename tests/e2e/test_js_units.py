@@ -2,8 +2,9 @@
 
 No Node toolchain (D17): each test opens the page of the real server and imports
 the modules there. ``format.js`` writes Polish numbers (D9); ``forms/model.js``
-turns REAL catalog documents (fetched through ``api.js`` from the server's
-``api/v1/commands/schema``) into fields, checks and the options of a run, and honours
+turns REAL catalog documents (fetched through ``api.js`` from the servers'
+``api/v1/commands/schema``, Statystyk's at ``statystyk/api/v1/``) into fields, checks
+and the options of a run, and honours
 ``requires``, ``excludes``, ``section`` and ``format`` (D11) on a fixture command, as
 Hydrolog's catalog has none; catalog examples go through the form to the command's
 route ``api/v1/<group>/<verb>`` and run. ``router.js``,
@@ -246,7 +247,7 @@ def test_fields_and_panes_of_real_commands(page: Any) -> None:
         const lag = m.fieldModel(await doc('route lag'));
         const net = m.fieldModel(await doc('route network'));
         const musk = m.fieldModel(await doc('route muskingum'));
-        const floodDoc = await doc('stats flood-frequency');
+        const floodDoc = await doc('statystyk series frequency');
         const flood = m.fieldModel(floodDoc);
         const regime = m.fieldModel(await doc('stats regime'));
         const label = (model, name) => model.fields.find((x) => x.name === name).label;
@@ -425,7 +426,7 @@ def test_validation_of_real_commands(page: Any) -> None:
         const musk = m.fieldModel(await doc('route muskingum'));
         const lag = m.fieldModel(await doc('route lag'));
         const net = m.fieldModel(await doc('route network'));
-        const rain = m.fieldModel(await doc('meteo precipitation'));
+        const curve = m.fieldModel(await doc('statystyk series duration-curve'));
         const regime = m.fieldModel(await doc('stats regime'));
         const lutzValues = {area_km2: '45,3', lutz_length_km: '8,2',
           lutz_centroid_length_km: '4,5', lutz_slope_m_per_m: '0,023',
@@ -451,9 +452,9 @@ def test_validation_of_real_commands(page: Any) -> None:
             output: '../x.csv'}),
           net: [m.validate(net, {network: '[1]'}).network,
                 m.validate(net, {network: '{'}).network],
-          percentiles: [
-            m.validate(rain, {index: 'heavy', percentiles: '50; 100'}).percentiles,
-            m.validate(rain, {index: 'heavy', percentiles: '0,5; 99,9'}).percentiles,
+          percents: [
+            m.validate(curve, {exceedance_percents: '50; 100'}).exceedance_percents,
+            m.validate(curve, {exceedance_percents: '0,5; 99,9'}).exceedance_percents,
           ],
           dates: [
             m.validate(regime, {values: '1; 2',
@@ -506,7 +507,7 @@ def test_validation_of_real_commands(page: Any) -> None:
     assert wrong_kind == "Oczekiwano obiektu JSON · type"
     assert broken.startswith("Nieprawidłowy JSON: ") and broken.endswith(" · type")
     # The open interval (0, 100) of the catalog, as the run refuses it
-    assert got["percentiles"] == [
+    assert got["percents"] == [
         "Wartość 2: Musi być mniejsza od 100 (podano 100) · exclusive_maximum",
         None,
     ]
@@ -1178,7 +1179,9 @@ def test_command_list_groups_and_search(page: Any) -> None:
     assert [name for _, _, members in groups for name in members] == names
     for group, title, members in groups:
         assert title, group
-        assert all(name.split(" ")[0] == group for name in members)
+        # A command of Statystyk's is named with its program, before its group
+        paths = [name.removeprefix("statystyk ").split(" ") for name in members]
+        assert all(path[0] == group for path in paths)
     assert {group: title for group, title, _ in groups}[
         "uh"
     ] == "Hydrogramy jednostkowe"
@@ -1225,7 +1228,7 @@ def test_result_view_of_real_runs(page: Any) -> None:
           cells: ['a,b', 'say "hi"', 'x\\ny', null, 1.5].map(rv.csvCell),
           empty: rv.analyzeResult(null),
           // A field named as an option takes the command's own label of it first
-          thresholds: [await thresholdLabel('stats threshold-events', 5),
+          thresholds: [await thresholdLabel('statystyk series threshold-events', 5),
             await thresholdLabel('stats low-flow-sequences', 2)],
         };""",
     )
@@ -1331,7 +1334,7 @@ def test_intervals_are_bracketed_worded_and_drawn_beside_their_estimates(
 ) -> None:
     got = js(
         page,
-        """const curve = {command: 'stats duration-curve', result: {
+        """const curve = {tool: 'statystyk', command: 'series duration-curve', result: {
           curve_exceedance_percents: [1, 50, 99], curve_values: [9.5, 3.1, 0.8],
           annual_median_values: [9.1, 3.0, null],
           intervals: [
@@ -3150,8 +3153,8 @@ LINE_CASES: list[tuple[str, dict[str, Any]]] = [
     ("tc kirpich", {"length_km": 0.1 + 0.2, "slope_m_per_m": 0.0001}),
     ("tc kirpich", {"length_km": 1e16, "slope_m_per_m": 123456789012345.6}),
     ("route lag", {"lag_min": -5, "times_min": [0, 10.5], "discharge_m3s": [-1, 2]}),
-    ("stats flood-frequency", {"values": [1, 2.5], "confidence_level": [0.95]}),
-    ("stats flood-frequency", {"values": [3], "confidence_level": [0.9, 0.99]}),
+    ("statystyk series frequency", {"values": [1, 2.5], "confidence_level": [0.95]}),
+    ("statystyk series frequency", {"values": [3], "confidence_level": [0.9, 0.99]}),
     (
         "report generate",
         {
@@ -3166,40 +3169,57 @@ LINE_CASES: list[tuple[str, dict[str, Any]]] = [
     ("hydrograph generate", {"attribution": ["[x]"], "tc_method": "nrcs"}),
     ("precip pmaxtp", {"latitude": 51.01544, "longitude": 15.88984, "method": "AMP"}),
 ]
-"""Calls beyond the catalog's examples: the number forms of Python's repr (an exponent
-below 1e-4 and from 1e16), a negative value joined by "=", a one-item list of an option
-that takes a number or a list, quoting, JSON lists and objects."""
+"""Calls beyond the catalogs' examples, by the page's names (Statystyk's as ``statystyk
+<group> <verb>``): the number forms of Python's repr (an exponent below 1e-4 and from
+1e16), a negative value joined by "=", a one-item list of an option that takes a number
+or a list, quoting, JSON lists and objects."""
 
 
 def test_the_command_line_is_the_one_format_command_writes(page: Any) -> None:
+    from statystyk.tool import TOOL as STATYSTYK
+
     from hydrolog.tool import TOOL
 
-    names = [entry["name"] for entry in TOOL.list_commands().to_dict()["commands"]]
+    def command_of(name: str) -> tuple[Any, str]:
+        """The tool and the catalog's name of a command as the page names it."""
+        program, _, command = name.partition(" ")
+        return (STATYSTYK, command) if program == "statystyk" else (TOOL, name)
+
+    listed = [
+        (tool, entry["name"])
+        for tool in (TOOL, STATYSTYK)
+        for entry in tool.list_commands().to_dict()["commands"]
+    ]
     calls = [
-        (name, dict(example))
-        for name in names
-        for example in TOOL.get_command(name).examples
+        (name if tool is TOOL else f"statystyk {name}", dict(example))
+        for tool, name in listed
+        for example in tool.get_command(name).examples
     ] + LINE_CASES
     docs = {
-        name: TOOL.command_schema(name).to_dict()["commands"][0]
+        name: tool.command_schema(command).to_dict()["commands"][0]
         for name in {name for name, _ in calls}
+        for tool, command in [command_of(name)]
     }
     got = page.evaluate(
         """async ([calls, docs]) => {
           const cl = await import('./src/command-line.js');
-          const lines = calls.map(
-            ([name, options]) => cl.commandLine(docs[name], options));
+          const {splitName} = await import('./src/programs.js');
+          const lines = calls.map(([name, options]) =>
+            cl.commandLine(docs[name], options, splitName(name).program));
           return {lines, sent: JSON.stringify(calls)};
         }""",
         [calls, docs],
     )
     # The server reads the call the page sends as JSON, where a whole float (150.0)
-    # is a whole number: the line is format_command's of that call
+    # is a whole number: the line is format_command's of that call, by its program
     sent = json.loads(got["sent"])
     assert got["lines"] == [
-        TOOL.format_command(name, options) for name, options in sent
+        tool.format_command(command, options)
+        for name, options in sent
+        for tool, command in [command_of(name)]
     ]
-    assert len(calls) > 100  # every example call of the catalog
+    assert sum(line.startswith("statystyk ") for line in got["lines"]) > 20
+    assert len(calls) > 100  # every example call of the catalogs
 
 
 # --- Sieć's files read in the browser: sections/network/files.js ------------------

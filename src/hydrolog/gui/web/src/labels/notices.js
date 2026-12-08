@@ -1,6 +1,7 @@
 /**
- * Notices of results in Polish (plan D16): one text per stable code of Hydrolog's NOTICES
- * registry, filled from the notice's `details`. A text with values has a plain form for a
+ * Notices of results in Polish (plan D16): one text per stable code of the NOTICES
+ * registries of Hydrolog and of Statystyk, whose analyses the page runs (Nogat ECO-108),
+ * filled from the notice's `details`. A text with values has a plain form for a
  * notice without them (`route network` gives its nodes' notices only `node_id`), may
  * have partial forms for a notice that lacks some of them (a range with one end, whose
  * other end is null: the first form whose values are all there is used), may name the
@@ -27,7 +28,7 @@ const FREQUENCY_NAMES = {
 };
 
 export const notices = {
-  none: "Brak uwag Hydrologa (notices: 0).",
+  none: "Brak uwag (notices: 0).",
   node: "Węzeł {node_id}: {text}",
   codes: {
     // Runs of the GUI's server

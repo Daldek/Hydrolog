@@ -4,7 +4,15 @@
 plan's G4). The page, ``web/`` at the app's root, computes nothing: it calls the
 server's routes ``api/v1/<group>/<verb>`` relative to itself, so a host may mount the
 app at any prefix, and the server keeps nothing of a visitor's, no session and no file.
-After the API the page answers its own routes:
+The statistics the page offers are Statystyk's (Nogat ECO-108): the app also serves
+Statystyk's API at ``statystyk/api/v1/``
+(:data:`~hydrolog.gui._public.STATYSTYK_PREFIX`, Szkarpawa's server of
+:data:`statystyk.tool.TOOL`, :func:`statystyk_server`), with the app's number of workers
+and run timeout; its workers start with the page's lifespan (or with its first run) and
+end with it, its runs count in a public GUI's daily totals, and the access log, the
+proxy headers, the security headers, the request limit and the refusals of this module
+cover it as they cover ``api/v1/``. Only the GUI serves it: ``hydrolog server`` does
+not. After the APIs the page answers its own routes:
 
 * ``GET api/terms``: ``{"terms", "operator_email", "gui"}``, the regulamin beside the
   page, the operator's address for „Zgłoś uwagę” and the deployment's GUIs for Nogat's
@@ -34,16 +42,19 @@ that is also ``hydrolog-error/1``, its ``title`` in the language of
 ``Accept-Language``); any other path under ``api/`` is ``404 not_found``, ``405
 method_not_allowed`` for another method of one of them. Every answer has the security
 headers of plan D8, and a write from another site is refused (``403 forbidden``,
-``cross_site``); ``Cache-Control`` is the API's own under ``api/v1/``, ``no-store`` for
-the page's other ``api/`` routes and the admin panel, ``no-cache`` for the page's files.
+``cross_site``; at Statystyk's API ``statystyk-error/1``, as every refusal of this
+module there); ``Cache-Control`` is the API's own under ``api/v1/`` and
+``statystyk/api/v1/``, ``no-store`` for the page's other ``api/`` routes and the admin
+panel, ``no-cache`` for the page's files.
 
 A deployment with ``[nogat.operator]`` in ``nogat.toml`` is public (Nogat DEV-15.7 to
 DEV-15.11, :mod:`hydrolog.gui._public`): the app serves ``terms.html`` and names it
-in ``nogat-server/1``, limits the requests of each address and counts its use in daily
-totals, ``analyses_run`` for every computation answered ``ok`` but those of
-:data:`UNCOUNTED_GROUPS`. Given a :class:`~szkarpawa.nogat_logging.ServerLog`,
-public or not, the server writes the access log of Nogat DEV-12.4 without the static
-content of :data:`QUIET` (DEV-12.5).
+in ``nogat-server/1`` (Statystyk's too), limits the requests of each address and counts
+its use in daily totals, ``analyses_run`` for every computation of either API answered
+``ok`` but those of :data:`UNCOUNTED_GROUPS`. Given a
+:class:`~szkarpawa.nogat_logging.ServerLog`, public or not, the server writes the access
+log of Nogat DEV-12.4 (Statystyk's requests too, once) without the static content of
+:data:`QUIET` (DEV-12.5).
 """
 
 from __future__ import annotations
@@ -80,9 +91,10 @@ from starlette.responses import (
 from starlette.routing import BaseRoute, Match, Mount, Route
 from starlette.staticfiles import StaticFiles
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
+from statystyk.tool import TOOL as STATYSTYK
 from szkarpawa import API_BASE, gui_addresses, secret
 from szkarpawa.nogat_logging import ServerLog
-from szkarpawa.server._app import Page, _error_response, _problem_response
+from szkarpawa.server._app import Page, ServerState, _error_response, _problem_response
 from szkarpawa.server._app import build_app as build_server
 from szkarpawa.server._problems import language_of, problem, rest_problem
 
@@ -103,12 +115,14 @@ from hydrolog.gui._feedback import (
 from hydrolog.gui._public import (
     CATALOG_READS,
     STATS_FILE,
+    STATYSTYK_PREFIX,
     DailyStats,
     Public,
     PublicGuard,
     RateLimiter,
     Upkeep,
     is_admin,
+    is_api,
     load_public,
     route_path,
     stats_report,
@@ -139,6 +153,9 @@ MOVED_EXAMPLES: Final[Mapping[str, str]] = {
 """The guide's examples before 0.11.1 (path below the guide: path now)."""
 GUI_ADDRESS: Final = "../../"
 """The page's address relative to ``/api/v1/server``, ``gui`` of ``nogat-server/1``."""
+STATYSTYK_GUI_ADDRESS: Final = "../../../"
+"""The page's address relative to ``statystyk/api/v1/server``, ``gui`` of Statystyk's
+``nogat-server/1``: the GUI served beside that API."""
 STATS_EVENTS: Final[Mapping[str, str]] = {
     "station": "stations_opened",
     "download": "downloads",
@@ -196,6 +213,17 @@ _LOG = logging.getLogger(__name__)
 _Handler = Callable[[Request], Awaitable[Response]]
 
 
+def _tool_of(scope: Scope) -> str:
+    """Return the name of the tool whose API a request reaches.
+
+    Statystyk's under :data:`~hydrolog.gui._public.STATYSTYK_PREFIX`, else Hydrolog's
+    (its API and the page's own routes).
+    """
+    if route_path(scope).startswith(f"{STATYSTYK_PREFIX}/"):
+        return STATYSTYK.name
+    return TOOL.name
+
+
 def _refusal(
     request: Request,
     code: str,
@@ -205,13 +233,13 @@ def _refusal(
     hint: str | None = None,
     headers: Mapping[str, str] | None = None,
 ) -> Response:
-    """Return the problem document of a refusal of the page's own (no exception)."""
+    """Return the problem document of a refusal of the app's own (no exception)."""
     lang = language_of(request.headers.get("accept-language"))
     body = rest_problem(
         code,
         message,
         details,
-        tool=TOOL.name,
+        tool=_tool_of(request.scope),
         instance=request.url.path,
         lang=lang,
         hint=hint,
@@ -432,7 +460,7 @@ def _unknown_route(routes: Sequence[BaseRoute]) -> _Handler:
 def _cache_control(scope: Scope) -> str | None:
     """Return the ``Cache-Control`` of an answer; ``None`` keeps the API's own."""
     route = route_path(scope)
-    if route.startswith(f"{API_BASE}/"):
+    if route.startswith((f"{API_BASE}/", f"{STATYSTYK_PREFIX}{API_BASE}/")):
         return None
     if route.startswith(_API) or is_admin(route):
         return "no-store"
@@ -444,8 +472,9 @@ def _secure(headers: MutableHeaders, scope: Scope) -> None:
 
     The page's files are revalidated (``no-cache``); the answers of the page's
     ``api/`` routes and every answer of the admin panel are not stored (``no-store``,
-    Nogat DEV-15.13); the API's keep their own (a ``GET`` of a read-only command is
-    ``public`` for an hour, AGI-6.8), ``no-store`` when they have none.
+    Nogat DEV-15.13); the APIs' (``api/v1/``, ``statystyk/api/v1/``) keep their own (a
+    ``GET`` of a read-only command is ``public`` for an hour, AGI-6.8), ``no-store``
+    when they have none.
     """
     for name, value in SECURITY_HEADERS:
         headers[name] = value
@@ -459,15 +488,15 @@ def _secure(headers: MutableHeaders, scope: Scope) -> None:
 def _failure(scope: Scope, error: Exception) -> Response:
     """Return the ``500`` of a defect below that answered nothing.
 
-    Under ``api/`` it is the problem document of ``internal_error``, as the server
-    answers it; a page's path gets Starlette's plain text. The server's handler logs
-    the defect.
+    Under an API's path (:func:`~hydrolog.gui._public.is_api`) it is the problem
+    document of ``internal_error`` of that API's tool, as the server answers it; a
+    page's path gets Starlette's plain text. The server's handler logs the defect.
     """
-    if not route_path(scope).startswith(_API):
+    if not is_api(route_path(scope)):
         return PlainTextResponse("Internal Server Error", status_code=500)
     request = Request(scope)
     lang = language_of(request.headers.get("accept-language"))
-    body = problem(error, tool=TOOL.name, instance=request.url.path, lang=lang)
+    body = problem(error, tool=_tool_of(scope), instance=request.url.path, lang=lang)
     return _problem_response(body, lang)
 
 
@@ -501,7 +530,7 @@ class _Guard:
                 code="forbidden",
                 details={"reason": "cross_site", "sec_fetch_site": site},
             )
-            refusal = _error_response(refused, Request(scope), tool=TOOL.name)
+            refusal = _error_response(refused, Request(scope), tool=_tool_of(scope))
             await refusal(scope, receive, guarded)
             return
         try:
@@ -624,7 +653,8 @@ def _start_page(gui: _Gui, start: str, page: str) -> _Handler:
 class _Gui:
     """The page's state and the handlers of its routes.
 
-    The reports, the deployment, its daily totals and their upkeep.
+    The reports, the deployment, its daily totals and their upkeep, and Statystyk's
+    server, whose workers run with the page's lifespan.
     """
 
     def __init__(self, *, data_dir: Path, config: Mapping[str, Any] | None) -> None:
@@ -643,10 +673,17 @@ class _Gui:
                 self.public.request_limit, self.public.request_window_s
             )
             self.upkeep = Upkeep(limiter, self.stats)
+        self.statystyk: ServerState | None = None
+        """The state of Statystyk's server the app mounts (:func:`statystyk_server`)."""
         self._finalizer = weakref.finalize(self, _flush, self.stats)
 
     def close(self) -> None:
-        """Write the day's totals of a public GUI (once); also run at exit."""
+        """Stop Statystyk's workers and write a public GUI's totals (once).
+
+        The totals are also written at exit.
+        """
+        if self.statystyk is not None:
+            self.statystyk.close()
         self._finalizer()
 
     def count(self, total: str) -> None:
@@ -662,20 +699,30 @@ class _Gui:
         if command.partition(" ")[0] not in UNCOUNTED_GROUPS:
             self.count("analyses_run")
 
-    def terms_entry(self) -> dict[str, str] | None:
+    def terms_entry(self, address: str = GUI_ADDRESS) -> dict[str, str] | None:
         """Return ``terms`` of ``nogat-server/1``: the regulamin's address and version.
 
-        ``None`` when the GUI serves no regulamin; the address is relative to
-        ``/api/v1/server``, as :data:`GUI_ADDRESS`.
+        ``None`` when the GUI serves no regulamin; the address is relative to the API's
+        ``server`` route, whence ``address`` is the page's (:data:`GUI_ADDRESS` from
+        ``/api/v1/server``, :data:`STATYSTYK_GUI_ADDRESS` from Statystyk's).
         """
         public = self.public
         if public is None or public.terms is None or public.terms_version is None:
             return None
-        return {"url": GUI_ADDRESS + TERMS_PAGE, "version": public.terms_version}
+        return {"url": address + TERMS_PAGE, "version": public.terms_version}
 
     @contextlib.asynccontextmanager
     async def lifespan(self) -> AsyncIterator[None]:
-        """Tend a public GUI's limit and totals while the server runs, then close."""
+        """Run Statystyk's workers and a public GUI's upkeep while the server runs.
+
+        At the end it closes them (:meth:`close`).
+
+        Starlette runs no lifespan of a mounted app, so the page's starts the workers of
+        Statystyk's requests; those of its jobs, which only its keyed ``commands batch``
+        needs, start with a first job. :meth:`close` stops them all.
+        """
+        if self.statystyk is not None:
+            self.statystyk.runner.start()
         tending = None
         if self.upkeep is not None:
             tending = asyncio.ensure_future(_tend(self.upkeep))
@@ -848,6 +895,33 @@ def _flush(stats: DailyStats | None) -> None:
         stats.flush()
 
 
+def statystyk_server(gui: _Gui, *, workers: int, run_timeout_s: float) -> Starlette:
+    """Return Statystyk's server, which the GUI's app mounts (Nogat ECO-108).
+
+    It is mounted at :data:`~hydrolog.gui._public.STATYSTYK_PREFIX`: Szkarpawa's app of
+    :data:`statystyk.tool.TOOL`, where the page's statistics run:
+    ``workers`` workers of its requests, each run within ``run_timeout_s``, as
+    Hydrolog's. Its ``nogat-server/1`` names the page beside it
+    (:data:`STATYSTYK_GUI_ADDRESS`) and a public GUI's regulamin, and each of its runs
+    answered ``ok`` counts in the GUI's daily totals (:meth:`_Gui.computed`). The GUI's
+    app around it applies the proxy headers (it trusts no proxy itself), writes the
+    access log and guards the requests; it keeps no job on disk.
+    """
+    return build_server(
+        STATYSTYK,
+        workers=workers,
+        run_timeout_s=run_timeout_s,
+        trusted_proxies=(),
+        page=Page(
+            routes=(),
+            gui=STATYSTYK_GUI_ADDRESS,
+            terms=gui.terms_entry(STATYSTYK_GUI_ADDRESS),
+            computed=gui.computed,
+            public=gui.public is not None,
+        ),
+    )
+
+
 def build_app(
     *,
     workers: int,
@@ -860,6 +934,8 @@ def build_app(
 ) -> Starlette:
     """Build the app; see :func:`hydrolog.gui.create_app`."""
     gui = _Gui(data_dir=data_dir, config=config)
+    statystyk = statystyk_server(gui, workers=workers, run_timeout_s=run_timeout_s)
+    gui.statystyk = statystyk.state.server
     report = "/api/admin/feedback/{feedback_id:int}"
     api: list[BaseRoute] = [
         Route("/api/terms", _endpoint(gui.terms), methods=["GET"]),
@@ -885,6 +961,7 @@ def build_app(
         Route(ADMIN_PAGE, _admin_page, methods=["GET"]),
         *api,
         Route(f"{_API}{{rest:path}}", _unknown_route(api), methods=list(_ALL_METHODS)),
+        Mount(STATYSTYK_PREFIX, app=statystyk),
         Mount("/schemas", app=StaticFiles(directory=SCHEMAS_DIR)),
         *_start_routes(gui),
         Mount("/", app=StaticFiles(directory=WEB_DIR, html=True, check_dir=False)),

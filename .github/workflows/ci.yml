@@ -5,7 +5,7 @@
 # and reported, not blocking; Linux is the priority platform (ECO-097). Audits
 # the locked PyPI dependencies (DEV-13.6; informative, not a required check).
 # Chromium is installed before the gate for the browser tests of the GUI
-# (tests/e2e, Playwright); the coverage of the intervals runs nightly.
+# (tests/e2e, Playwright).
 # Commit messages are checked once, on pull requests into develop and from
 # hotfix/* into main (DEV-4.5).
 # Actions are pinned by commit SHA; Dependabot updates them
@@ -19,7 +19,6 @@ on:
     branches: [main, develop]
   schedule:
     - cron: "0 5 * * 1"   # weekly audit against new advisories
-    - cron: "0 2 * * *"   # nightly: the coverage of the intervals (Nogat CMP-6.11)
   workflow_dispatch:
 
 permissions:
@@ -80,23 +79,6 @@ jobs:
                  && github.event.pull_request.user.login != 'dependabot[bot]') && '1' || '0' }}
         run: bash scripts/gate.sh
 
-  nightly:
-    # The simulated coverage of the intervals (Nogat CMP-6.11): nightly and before
-    # each release, never in the gate; `-m nightly` runs it locally too.
-    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 2 * * *'
-    name: nightly (interval coverage)
-    runs-on: ubuntu-latest
-    timeout-minutes: 120
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
-        with:
-          python-version: "3.12"
-          enable-cache: true
-      - name: Coverage of the intervals
-        run: |
-          uv sync --locked --all-extras
-          uv run --no-sync pytest tests -m nightly -q
 
   audit:
     name: dependency audit
@@ -113,7 +95,7 @@ jobs:
         # add `--ignore-vuln <ID>` with a comment giving the reason (DEV-13.6).
         run: |
           skip=()
-          for p in kartograf obserwator hydrolog retman archiwista hydraulik hydrograf latarnik szkarpawa; do
+          for p in kartograf obserwator hydrolog retman archiwista hydraulik hydrograf latarnik szkarpawa statystyk meteorolog oceanolog; do
             skip+=(--no-emit-package "$p" --no-emit-package "nogat-$p")
           done
           uv export --locked --all-extras --no-emit-project --format requirements.txt \
