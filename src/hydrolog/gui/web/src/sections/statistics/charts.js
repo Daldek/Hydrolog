@@ -2,13 +2,13 @@
 // probability density and the distribution function against Q (plan 2026-11-06, D3). The
 // annual maxima are points at their empirical exceedance probability (on the density chart
 // a rug on the Q axis), each combination of a distribution and a fit method shown a curve
-// through the quantiles and densities Hydrolog computed (a dense grid of return periods,
+// through the quantiles and densities Statystyk computed (a dense grid of return periods,
 // else the periods of the run): the distribution's colour, the method's line style (plan
 // 2026-11-06, D7), the active one thick, the others dimmed; a legend keys the colours and
 // the line styles, and a curve's name holds its method when more than one is drawn (the
 // density and distribution-function charts then read the active curve only). On the
 // probability plot the chosen quantile of the active combination is marked with guides to
-// both axes (none for „brak”), and its confidence interval (ECO-091: the first level Hydrolog
+// both axes (none for „brak”), and its confidence interval (ECO-091: the first level Statystyk
 // computed) is a band under its curve, one band so that none overlap, read by the readout as
 // its two ends. The axis ranges depend on the run alone (`axisRanges`), never on the
 // combinations shown, ticked or active, nor on the band; a curve or a band leaving a frame is
@@ -244,7 +244,7 @@ function legendOf(fits, first) {
 
 /**
  * The band of a combination's confidence interval (ECO-091) on the probability plot: its
- * first computed level, filled between the ends Hydrolog gave on the grid of its quantiles
+ * first computed level, filled between the ends Statystyk gave on the grid of its quantiles
  * (an end left out, null, breaks the band), in the distribution's colour.
  *
  * @param {object|undefined} fit the combination (of the curves' run, else of the result)

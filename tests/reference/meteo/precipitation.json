@@ -1,6 +1,6 @@
 {
   "command": "meteo precipitation",
-  "computation_version": 1,
+  "computation_version": 2,
   "cases": [
     {
       "name": "example-1",
@@ -529,6 +529,15 @@
         },
         "notices": [
           {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "meteo precipitation",
+              "replacement": "meteorolog climate precipitation",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
             "level": "info",
             "code": "accumulated_totals",
             "details": {
@@ -548,7 +557,7 @@
           }
         ]
       },
-      "sha256": "38b7b9e3833c1ead64c66121c43d9b0f33d2d8a3a73435b3f103841e39346803"
+      "sha256": "b1704bf6319b2b4a2756c8bb45ae55df8b8a5356db412375b9697f3d59e60b8e"
     },
     {
       "name": "example-2",
@@ -1146,6 +1155,15 @@
         },
         "notices": [
           {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "meteo precipitation",
+              "replacement": "meteorolog climate precipitation",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
             "level": "info",
             "code": "accumulated_totals",
             "details": {
@@ -1165,7 +1183,7 @@
           }
         ]
       },
-      "sha256": "bec748402a0c0ebecf68b2068d18082120db2ee170cc895a9dcdb1f2579d1254"
+      "sha256": "971bb37a6afc4a3b285b4fbafd5a8002dd378341be52a6b96751fcaa8f694f57"
     },
     {
       "name": "example-3",
@@ -1907,6 +1925,15 @@
         },
         "notices": [
           {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "meteo precipitation",
+              "replacement": "meteorolog climate precipitation",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
             "level": "info",
             "code": "accumulated_totals",
             "details": {
@@ -1926,7 +1953,7 @@
           }
         ]
       },
-      "sha256": "fbe3459367c41e392b361dd6344df7c71724cf4c5e23b5a5cc2c010337214030"
+      "sha256": "d6081e829744b9df938ee8f3fd825141edd8ce667e999880b2122a6ad1c0e955"
     },
     {
       "name": "example-4",
@@ -2356,6 +2383,15 @@
         },
         "notices": [
           {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "meteo precipitation",
+              "replacement": "meteorolog climate precipitation",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
             "level": "info",
             "code": "accumulated_totals",
             "details": {
@@ -2375,7 +2411,7 @@
           }
         ]
       },
-      "sha256": "5c95efd5872207c0afb808b226d8d64a6fa0ca5d1fe6184e563b199290d8e9e0"
+      "sha256": "40be3029a4ea841ca0679ad306ac1e8d16bf40ffea04ae4cc270e8fb33c500d6"
     },
     {
       "name": "example-5",
@@ -2502,6 +2538,15 @@
         },
         "notices": [
           {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "meteo precipitation",
+              "replacement": "meteorolog climate precipitation",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
             "level": "info",
             "code": "accumulated_totals",
             "details": {
@@ -2521,7 +2566,7 @@
           }
         ]
       },
-      "sha256": "03f03d10190a660c8d727992e1bc78245c7a031fd3be87c8b2bf77bdb0fd9733"
+      "sha256": "7626cd568cf44f20bc8e87722030db6c4bed20c6bbfdc2fc01d0e8a8717fc341"
     },
     {
       "name": "example-6",
@@ -2666,6 +2711,15 @@
         },
         "notices": [
           {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "meteo precipitation",
+              "replacement": "meteorolog climate precipitation",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
             "level": "info",
             "code": "accumulated_totals",
             "details": {
@@ -2685,7 +2739,7 @@
           }
         ]
       },
-      "sha256": "b9e912203f0ba4f7b73d562c5793bf4a4ce082376df9e590e8c530f29fe3b6c7"
+      "sha256": "a83c9a2dbd29afa8b9303b898c2398a1d45629a35ea3dc1d152c862c2b00555a"
     },
     {
       "name": "example-7",
@@ -2999,6 +3053,15 @@
         },
         "notices": [
           {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "meteo precipitation",
+              "replacement": "meteorolog climate precipitation",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
             "level": "info",
             "code": "accumulated_totals",
             "details": {
@@ -3028,7 +3091,7 @@
           }
         ]
       },
-      "sha256": "ed4d912d2770857771e3b428803c3fd47324ef884c3ed5691419d8d875440dde"
+      "sha256": "8bc33a2cebf9e399cd3637e52288a88add91134d338fddb87135913d1536e6c0"
     },
     {
       "name": "inline-sums",
@@ -3387,6 +3450,15 @@
         "notices": [
           {
             "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "meteo precipitation",
+              "replacement": "meteorolog climate precipitation",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
+            "level": "warning",
             "code": "normal_not_computed",
             "details": {
               "years": 0,
@@ -3407,7 +3479,7 @@
           }
         ]
       },
-      "sha256": "f928344bfcf84724135be51d71064e6af501ba2502df00f9e5ed39544ec370de"
+      "sha256": "be451b48f251b66b3f68338cc49f8e893bd533d51b1b96bb17a0dda9f93f248f"
     },
     {
       "name": "days-thresholds",
@@ -4075,6 +4147,15 @@
         },
         "notices": [
           {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "meteo precipitation",
+              "replacement": "meteorolog climate precipitation",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
             "level": "info",
             "code": "accumulated_totals",
             "details": {
@@ -4094,7 +4175,7 @@
           }
         ]
       },
-      "sha256": "a8efa0734b86911f5b418878bb8bed3a6fa3d4a4ff96519729abc7f4af69e757"
+      "sha256": "d5a1381589fe953b3b67ee4ca9e3c04e06b62e04b939efcb52e949309792b755"
     },
     {
       "name": "heavy-wet-day-percentiles",
@@ -4207,6 +4288,15 @@
         },
         "notices": [
           {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "meteo precipitation",
+              "replacement": "meteorolog climate precipitation",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
             "level": "info",
             "code": "accumulated_totals",
             "details": {
@@ -4226,7 +4316,7 @@
           }
         ]
       },
-      "sha256": "783621d1aded14cf9fd88e363c9c163efd16f56a160145b470a4f6036bb3dc07"
+      "sha256": "ed90dfe2b648384f9b1da9a87f4e620bb37ab76f1939226551d7ecfe7590a792"
     },
     {
       "name": "seasonality-hydrological",
@@ -4379,6 +4469,15 @@
         },
         "notices": [
           {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "meteo precipitation",
+              "replacement": "meteorolog climate precipitation",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
             "level": "info",
             "code": "accumulated_totals",
             "details": {
@@ -4398,7 +4497,7 @@
           }
         ]
       },
-      "sha256": "140eb662d9ca3bc16a8e064e98bc5a0543d67905d742b0fcd2198fc01d541a8b"
+      "sha256": "c0bd65ff52816a6dfa35a59ea3916133b7b3045de74db40d138802535fc10738"
     },
     {
       "name": "error-option-of-other-index",

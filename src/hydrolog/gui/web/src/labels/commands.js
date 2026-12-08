@@ -1,6 +1,7 @@
 /**
- * Texts of the section „Wszystkie polecenia”: every catalog command as a generated form,
- * run on its button, with the generic result view.
+ * Texts of the section „Wszystkie polecenia”: every command the page offers, Hydrolog's and
+ * Statystyk's analyses, as a generated form, run on its button, with the generic result
+ * view.
  */
 
 export const commands = {
@@ -26,7 +27,9 @@ export const commands = {
   view: "Widok",
   tabs: { table: "Tabela", chart: "Wykres", json: "JSON" },
   noResult: "Wypełnij formularz i uruchom polecenie: wynik pojawi się tutaj.",
-  running: "Hydrolog liczy…",
+  running: "{program} liczy…",
+  movedMeteo:
+    "Statystyki meteorologiczne liczy teraz Meteorolog, osobny program ekosystemu Nogat: `{command}`. Hydrolog już ich nie oferuje.",
   cancelled: "Obliczenie anulowano.",
   rightSub: "{command}",
   clearTitle: "Wyczyść dane wszystkich poleceń: puste formularze",

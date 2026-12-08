@@ -923,67 +923,62 @@ The `stats` commands read a daily series from CSV: `--input-file`, the discharge
 (`--value-column`) and, where the date matters, `--date-column`. A column is named without its
 unit, so `Q` finds `Q [m3/s]`. The CSV that Obserwator writes loads without preprocessing
 ([Exchange](#7-exchange-with-kartograf-obserwator-and-hydrograf)). Hydrological years run from
-November to October. A series shorter than the method needs adds a notice (reliable flood
-quantiles need at least 30 years).
+November to October. A series shorter than the method needs is refused or adds a notice
+(low-flow quantiles need at least 4 complete years).
 
-- `stats flood-frequency`: flood quantiles for return periods from annual maxima, each with the
-  fitted density there (`distributions[].quantiles` and `densities`; `--distribution all`
-  compares several distributions; `--fit-method` estimates their parameters by `l_moments`, the
-  default, `mle`, `moments` or `least_squares`, and `all` fits each distribution by each method,
-  every item naming its `fit_method`, ADR-0021). Maximum likelihood needs one value more than
-  the distribution has parameters, and a distribution whose likelihood has no maximum (its
-  density infinite at a bound placed on a value) gets no parameters: a sample that fails a
-  precondition of the method is a `validation_error` (`precondition_failed`, `details.constraint`
-  `likelihood_has_a_maximum` here), and among several it is left out with the notice
-  `distribution_left_out` (reason `unbounded_likelihood`). Each fit has the confidence interval
-  of its quantiles at each `--confidence-level` (below). `stats low-flow`:
-  low-flow quantiles from annual minima, the Fisher-Tippett distribution by maximum likelihood
-  from at least 4 complete years, with their confidence interval; a quantile of a discharge below
-  0 is `null`, with the notice `negative_quantiles`. `stats low-flow-sequences`: drought
-  sequences below a threshold.
+- `stats low-flow`: low-flow quantiles from annual minima, the Fisher-Tippett distribution by
+  maximum likelihood (Statystyk's search) from at least 4 complete years, with their confidence
+  interval; a quantile of a discharge below 0 is `null`, with the notice `negative_quantiles`.
+  `stats low-flow-sequences`: drought sequences below a threshold.
 - `stats characteristic`: first- and second-degree characteristic values (WQ ... NQ of each year
   and half-year, WWQ ... NNQ of the period; from a daily series the extremes of the daily values,
-  milder than IMGW-PIB's published ones, which `--half-year-file` gives); `stats daily` and
-  `stats monthly`: day-of-year and monthly statistics; `stats duration-curve`: the duration curve
-  with the days of each class, and the median annual curve of the complete hydrological years
-  with its confidence interval; `stats runoff-volume`: annual and monthly runoff volumes.
-- `stats mann-kendall`: monotonic trend test with Sen's slope, Conover's intercept and Gilbert's
-  1 - alpha interval of the slope (per year with `--year-column` or inline `--years`, otherwise
-  per step); `stats homogeneity`: the homogeneity of annual maxima
-  by the Mann-Whitney U and two-sample Kolmogorov-Smirnov tests of the series split at
-  `--split-year` (default: into halves) and Pettitt's change-point test (ADR-0022). Annual maxima
-  take their years from `--year-column` (or inline `--years`), a daily series from its dates;
-  `split_year` and Pettitt's `change_point_year` are the first year of the second part.
+  milder than IMGW-PIB's published ones, which `--half-year-file` gives); `stats runoff-volume`:
+  annual and monthly runoff volumes.
 - The regime of a station (plan 2026-11-13, D11; `--first-year`, `--last-year` choose the
   hydrological years): `stats regime`: Pardé's coefficients of the months (XI-X), Dynowska's
   regime type (`regime_type.code` 1-5), the March-April share of the volume and the seasonality
-  index; `stats seasonality`: the mean date and the concentration of the annual maxima
-  (`--statistic min`: minima) of the complete years or of IMGW-PIB's `--half-year-file`;
-  `stats harmonics`: the mean, amplitudes and days of maximum of the annual cycle (water or air
-  temperature, flow) over the period and per year, from days with a value that leave no gap of
-  365.25/(2·harmonics) days (a summer alone is refused); `stats baseflow`: the Lyne-Hollick baseflow,
-  the baseflow index of the period and of each year and the recession constant. The water
-  temperature days at or above 15, 20, 25 °C and below 1 °C are `stats threshold-events` on the
-  `T` column.
+  index; `stats baseflow`: the Lyne-Hollick baseflow, the baseflow index of the period and of
+  each year and the recession constant.
 
-```bash
-hydrolog stats flood-frequency --input-file tests/fixtures/annual_maxima.csv --value-column Qmax --distribution gev --fit-method all --return-periods 10,100 --json
-```
+**The general statistics are Statystyk's** (Nogat ECO-108,
+[ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)): flood
+frequency, the trend test with Sen's slope, the homogeneity tests, the duration curve, the
+seasonality of the extremes, the harmonics of the annual cycle, threshold events and the daily and
+monthly statistics are the commands of [Statystyk](https://github.com/Daldek/Statystyk), a
+dependency of Hydrolog, with the same options and the same values. Hydrolog's commands of these
+analyses are deprecated aliases through 0.14.x and Hydrolog 0.15.0 removes them:
 
-```json output
-{"result": {"schema": "hydrolog-stats-flood-frequency/1", "n_years": 35, "best_distribution": "gev", "fit_method": "all"}}
-```
+| Hydrolog (alias) | Statystyk |
+|---|---|
+| `stats flood-frequency` | `statystyk series frequency` |
+| `stats mann-kendall` | `statystyk series trend` |
+| `stats homogeneity` | `statystyk series homogeneity` |
+| `stats harmonics` | `statystyk series harmonics` |
+| `stats seasonality` | `statystyk series seasonality` |
+| `stats threshold-events` | `statystyk series threshold-events` |
+| `stats duration-curve` | `statystyk series duration-curve` |
+| `stats daily` | `statystyk aggregate daily` |
+| `stats monthly` | `statystyk aggregate monthly` |
 
-```bash
-hydrolog stats mann-kendall --input-file tests/fixtures/annual_maxima.csv --value-column Qmax --alpha 0.05 --json
-```
+An alias runs its replacement and answers in Hydrolog's envelope (`hydrolog-result/1`, the result
+schema of 0.13.0) with the notice `deprecated` first and `computation_version` 2; no listing names it
+(`commands list`, `--help`, MCP's `tools/list`, OpenAPI, `AGENTS.md`). Call the replacement instead:
 
-```bash
-hydrolog stats homogeneity --input-file tests/fixtures/annual_maxima.csv --value-column Qmax --year-column year --split-year 2000 --json
-```
+```python
+import hydrolog
+import statystyk
 
-```json output
-{"result": {"schema": "hydrolog-stats-homogeneity/1", "n_years": 35, "split_index": 11, "split_year": 2000, "before": {"last_year": 1999, "n": 11}, "after": {"first_year": 2000, "n": 24}, "mann_whitney": {"homogeneous": true}, "pettitt": {"change_point_year": 2020, "homogeneous": true}}}
+options = {
+    "input_file": "tests/fixtures/annual_maxima.csv",
+    "value_column": "Qmax",
+    "year_column": "year",
+    "split_year": 2000,
+}
+current = statystyk.run_command("series homogeneity", **options)
+print(current.to_dict()["result"]["pettitt"]["change_point_year"])  # 2020
+alias = hydrolog.run_command("stats homogeneity", **options)  # through 0.14.x only
+print(alias.notices[0].code, alias.notices[0].details["replacement"], alias.computation_version)
+# deprecated statystyk series homogeneity 2
 ```
 
 ```bash
@@ -1015,44 +1010,30 @@ envelope = hydrolog.run_command(
 print(envelope.to_dict()["result"]["wwx"], [n.code for n in envelope.notices])
 ```
 
-`stats flood-frequency`, `stats low-flow` and `stats homogeneity` also read Obserwator's export
-of IMGW-PIB's half-year characteristics (`--half-year-file`, `pl.imgw.hydro_semiannual`; the
+`stats characteristic` and `stats low-flow` (and Statystyk's `series frequency`, `series
+homogeneity` and `series seasonality`) also read Obserwator's export of IMGW-PIB's half-year
+characteristics (`--half-year-file`, `pl.imgw.hydro_semiannual`; the
 columns of `--parameter` Q or H): the annual maximum is the larger of the winter and summer
 maxima of a year with both (the minimum the smaller of the minima), a year with one half-year
 only is named in `incomplete_years`, and `result.source` says where the values come from.
 `--first-year` and `--last-year` choose the hydrological years of a daily series or of the file.
 
 ```bash
-hydrolog stats flood-frequency --half-year-file tests/fixtures/station_half_years.csv --first-year 2020 --last-year 2023 --json
+hydrolog stats characteristic --half-year-file tests/fixtures/station_half_years.csv --first-year 2020 --last-year 2023 --json
 ```
 
 **Confidence intervals** ([ADR-0074](decisions/0074-intervals-of-the-quantiles-and-of-the-median-annual-flow-duration-curve.md)).
-`stats flood-frequency`, `stats low-flow` and `stats duration-curve` take `--confidence-level`:
-one level or a comma-separated list of distinct levels in (0, 1) (a number or a list in MCP and
-`run_command`), 0.95 by default. Every interval is two-sided and central; the upper bound at
-0.68 is KZGW 2017's one-sided upper bound at β = 84 %. The result gains `intervals`, one entry
-per level in the order asked: `confidence_level`, `ci_method`, `ci_lower` and `ci_upper` aligned
-with `quantiles` (with `curve_exceedance_percents` for the duration curve), and `ci_samples`.
-Each fit of `stats flood-frequency` has its own (`distributions[i].intervals`): an L-moments fit
-the percentile interval of the 999 parametric bootstrap refits that also give
-`ad_critical_values` (`parametric_bootstrap`, `ci_samples` the refits kept), a maximum-likelihood
-fit KZGW's delta method (`delta`); the method of moments and least squares have none.
-`stats low-flow` has one in `fisher_tippett.intervals` (the delta method on the negated minima),
-and `stats duration-curve` one at the top level for the median annual curve
-`annual_median_values` (`order_statistics` of the complete hydrological years: 6 years at 0.95,
-3 at 0.68). An interval not computed keeps its `confidence_level` with `ci_method`, `ci_lower`,
-`ci_upper` and `ci_samples` `null`, and an element of `ci_lower` or `ci_upper` is `null` where a
-bound of a discharge or a precipitation would lie below 0; the notice `interval_not_computed`
-says why (`details.reason` `fit_method`, `bootstrap_failures`, `nonregular_fit` for a GEV with
-ξ ≤ −0.5, `too_few_complete_years`, `below_physical_range`).
-
-```bash
-hydrolog stats flood-frequency --input-file tests/fixtures/annual_maxima.csv --value-column Qmax --distribution gev --return-periods 10,100 --confidence-level 0.95,0.68 --json
-```
-
-```json output
-{"result": {"distributions": [{"distribution_name": "gev", "fit_method": "l_moments", "intervals": [{"confidence_level": 0.95, "ci_method": "parametric_bootstrap", "ci_lower": ["...", "..."], "ci_upper": ["...", "..."], "ci_samples": 999}, {"confidence_level": 0.68, "ci_method": "parametric_bootstrap", "ci_samples": 999}]}]}}
-```
+`stats low-flow` takes `--confidence-level`: one level or a comma-separated list of distinct levels
+in (0, 1) (a number or a list in MCP and `run_command`), 0.95 by default. Every interval is
+two-sided and central; the upper bound at 0.68 is KZGW 2017's one-sided upper bound at β = 84 %.
+The result gains `fisher_tippett.intervals`, one entry per level in the order asked:
+`confidence_level`, `ci_method` (`delta`, KZGW's delta method on the negated minima), `ci_lower`
+and `ci_upper` aligned with `quantiles`, and `ci_samples`. An interval not computed keeps its
+`confidence_level` with `ci_method`, `ci_lower`, `ci_upper` and `ci_samples` `null`, and an element
+of `ci_lower` or `ci_upper` is `null` where a bound of a discharge would lie below 0; the notice
+`interval_not_computed` says why (`details.reason`). The intervals of the flood quantiles and of
+the median annual duration curve are Statystyk's (`statystyk series frequency` and `series
+duration-curve`, the same `--confidence-level`), and so is their simulated coverage (Nogat CMP-6.11).
 
 ```bash
 hydrolog stats low-flow --input-file tests/fixtures/daily_flows_15y.csv --value-column Q --date-column date --return-periods 2,10 --json
@@ -1062,27 +1043,16 @@ hydrolog stats low-flow --input-file tests/fixtures/daily_flows_15y.csv --value-
 {"result": {"fisher_tippett": {"return_periods": [2.0, 10.0], "intervals": [{"confidence_level": 0.95, "ci_method": "delta", "ci_samples": null}]}}}
 ```
 
-```bash
-hydrolog stats duration-curve --input-file tests/fixtures/daily_flows_15y.csv --value-column Q --date-column date --confidence-level 0.95,0.68 --json
-```
-
-```json output
-{"result": {"intervals": [{"confidence_level": 0.95, "ci_method": "order_statistics"}, {"confidence_level": 0.68, "ci_method": "order_statistics"}]}}
-```
-
 The CSV of an Obserwator analyses export (`obserwator-analyses-export/1`) has a row per scalar
-leaf of Hydrolog's `result`, named by its JSON Pointer in the column `path`, so the intervals
-arrive as the rows `/distributions/<i>/intervals/<j>/ci_lower/<k>` and `…/ci_upper/<k>` (fit i,
-level j in the order asked, return period k as in `/distributions/<i>/return_periods/<k>`),
-`/distributions/<i>/intervals/<j>/confidence_level`, `…/ci_method` and `…/ci_samples` of
-`stats flood-frequency`; `/fisher_tippett/intervals/<j>/…` of `stats low-flow`; and
-`/intervals/<j>/ci_lower/<k>`, `/intervals/<j>/ci_upper/<k>` and `/annual_median_values/<k>` of
-`stats duration-curve`, k as in `/curve_exceedance_percents/<k>`. A `null` (a bound not computed)
-is an empty `value`. The CSV that the GUI's Statystyka przepływów saves has the columns
-`<distribution>_<fit_method>_ci95_lower_m3s` and `…_ci95_upper_m3s` per level beside each
-combination's `<distribution>_<fit_method>_m3s` (`ci68` at 0.68, `ci68.3` at 0.683), and
-Wszystkie polecenia's CSV of `stats low-flow` or `stats duration-curve` the columns `ci95_lower`
-and `ci95_upper` beside `quantiles` or `annual_median_values`.
+leaf of the command's `result`, named by its JSON Pointer in the column `path`, so the intervals of
+`stats low-flow` arrive as the rows `/fisher_tippett/intervals/<j>/ci_lower/<k>` and
+`…/ci_upper/<k>` (level j in the order asked, return period k as in
+`/fisher_tippett/return_periods/<k>`), `…/confidence_level`, `…/ci_method` and `…/ci_samples`. A
+`null` (a bound not computed) is an empty `value`. The CSV that the GUI's Statystyka przepływów
+saves has the columns `<distribution>_<fit_method>_ci95_lower_m3s` and `…_ci95_upper_m3s` per level
+beside each combination's `<distribution>_<fit_method>_m3s` (`ci68` at 0.68, `ci68.3` at 0.683),
+and Wszystkie polecenia's CSV of `stats low-flow` or `statystyk series duration-curve` the columns
+`ci95_lower` and `ci95_upper` beside `quantiles` or `annual_median_values`.
 
 ### Many calls in one process: `commands batch`
 
@@ -1096,7 +1066,8 @@ call of `precip pmaxtp` (the network), a call that gives an output option (`outp
 `validation_error` line (`not_in_batch`). The batch's own envelope counts the calls
 (`n_calls`, `n_ok`, `n_failed`, `failed`) and lists each line in `items`; with a failed call its
 `status` is `partial` (exit 10), with every call failed `failed` (exit 11). The calls of
-`tests/fixtures/station_batch.jsonl`, one per line:
+`tests/fixtures/station_batch.jsonl`, one per line (its second and third calls are deprecated
+aliases, which a batch still runs through 0.14.x, each line with its notice `deprecated`):
 
 ```text
 {"command": "stats characteristic", "options": {"input_file": "station_daily.csv", "value_column": "Q", "date_column": "date"}}
@@ -1109,57 +1080,29 @@ call of `precip pmaxtp` (the network), a call that gives an output option (`outp
 hydrolog commands batch --input-file tests/fixtures/station_batch.jsonl --output results.jsonl --check --json
 ```
 
-### Meteorological statistics from an Obserwator export
+### Meteorological statistics: Meteorolog
 
-The `meteo` commands read a station's daily export (`obserwator series export --dataset
-pl.imgw.meteo_climate_daily`, `pl.imgw.meteo_precip_daily` or `cz.chmu.meteo_daily`) as it is: the
-columns `date`, `P`, `P_flag`, `Tmax`, `Tmin`, `Tmean`, `snow_cover` and `fresh_snow` are found by
-their names (`--precipitation-column` and the like change them). `meteo precipitation` and
-`meteo temperature` take one `--index` per call; years are calendar years unless `--year-type
-hydrological`, and `--first-year`/`--last-year` choose the period (the whole record by default).
-Accumulated totals (`P_flag` `accumulated`) count in the monthly sums and are missing days for
-the daily statistics; months and years follow the missing-data rules of WMO-No. 1203.
-The normals of `meteo precipitation` (`--index sums`, `heavy`, `seasonality`), `meteo spi` and
-`meteo temperature --index means` are those of the period unless `--reference-first-year` and
-`--reference-last-year` choose another reference, such as the standard normal 1991-2020: the
-years of the period keep their own values, and only the baselines come from the reference (the
-normals with the percentages of normal and the anomalies, the percentiles of `heavy`, the gamma
-fits of the SPI). The normal of a year, half-year or season is the sum of the monthly normals
-(their mean for Tmean; WMO-No. 1203, 4.3.3). `meteo spells` counts a spell over the start of a
-year whole in the year it ends (as ETCCDI's software and ECA&D) and lists every spell;
-`--min-duration-days` lists only the longer ones (the yearly and period summaries still count
-every spell), which keeps the result of a long record small. `meteo temperature --index days`
-gives both FD (`frost_days`, Tmin < 0 °C) and IMGW-PIB's „dni przymrozkowe”
-(`freeze_thaw_days`, Tmin < 0 °C < Tmax), and `meteo hydrothermal` takes its season from the
-days of April-September above 10 °C. A winter of `meteo snow` counts only when every month from
-October to May has enough days; its `short_months` lists those that have not (more than 10 days
-missing, or 5 or more in a row), in the winter's order, and is `[]` for a complete winter.
-The export's attribution columns (`attribution`, `terms_notice`, and `attribution_source`,
-`attribution_processed` in a file of Obserwator 3.0.x or older) are not data: Hydrolog carries
-their lines into the envelope's `attribution` and `terms_notice` (ADR-0028); show them when you
-publish results. Values given inline take theirs with `--attribution '[...]'`.
-
-```bash
-hydrolog meteo precipitation --index sums --input-file tests/fixtures/meteo_daily.csv --first-year 2019 --last-year 2021 --json
-hydrolog meteo precipitation --index maxima --input-file tests/fixtures/meteo_daily.csv --durations-days 2,3,5,10
-hydrolog meteo precipitation --index sums --input-file tests/fixtures/meteo_daily.csv --first-year 2022 --last-year 2023 --reference-first-year 2019 --reference-last-year 2021
-hydrolog meteo spells --input-file tests/fixtures/meteo_daily.csv --kind dry --threshold-mm 1 --min-duration-days 10
-hydrolog meteo spi --input-file tests/fixtures/meteo_daily.csv --scales-months 1,3,6,12
-hydrolog meteo temperature --index days --input-file tests/fixtures/meteo_daily.csv
-hydrolog meteo snow --input-file tests/fixtures/meteo_daily.csv
-hydrolog meteo hydrothermal --input-file tests/fixtures/meteo_daily.csv
-```
+The climatology of a weather station is [Meteorolog](https://github.com/Daldek/Meteorolog)'s
+(Nogat ECO-108,
+[ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)):
+`meteorolog climate precipitation`, `spells`, `spi`, `temperature`, `snow` and `hydrothermal` read
+a station's daily export of Obserwator (`pl.imgw.meteo_climate_daily`, `pl.imgw.meteo_precip_daily`
+or `cz.chmu.meteo_daily`) with the options and values of Hydrolog 0.13.0's `meteo` commands, whose
+documentation is now Meteorolog's. Hydrolog's `meteo precipitation`, `meteo spells`, `meteo spi`,
+`meteo temperature`, `meteo snow` and `meteo hydrothermal` are deprecated aliases of them through
+0.14.x (the notice `deprecated` first, `computation_version` 2, no listing names them); Hydrolog
+0.15.0 removes them with its dependency on Meteorolog.
 
 ```python
-import hydrolog
+import meteorolog
 
-envelope = hydrolog.run_command(
-    "meteo precipitation", index="sums", input_file="tests/fixtures/meteo_daily.csv"
+envelope = meteorolog.run_command(
+    "climate precipitation", index="sums", input_file="tests/fixtures/meteo_daily.csv"
 )
 print(envelope.to_dict()["result"]["period"]["normal_mm"])   # 703.285
 ```
 
-The quantiles of the annual maxima are `stats flood-frequency` on the values of `--index maxima`.
+The quantiles of the annual maxima are `statystyk series frequency` on the values of `--index maxima`.
 
 ### Rating curve
 
@@ -1407,8 +1350,9 @@ print(round(lutz.n, 2), round(lutz.k_min, 1))
 `to_dict`, `to_json`, `width_km`, `relief_m`, `calculate_tc(method=...)`), and `equal_area_slope`
 gives the equal-area slope of a longitudinal profile ordered from the outlet upstream, Lutz's Jg
 (`flow_path_equal_area_slope_m_per_m`, [ADR-0053](decisions/0053-lutz-jg-is-the-equal-area-slope.md)).
-The statistics and the rating curve take NumPy arrays; the soil functions take numbers or raster
-paths:
+The rating curve and the statistics take NumPy arrays (the general statistics are Statystyk's
+library, `statystyk.extremes`, `statystyk.homogeneity`, `statystyk.stationarity`, …); the soil
+functions take numbers or raster paths:
 
 ```python
 import numpy as np
@@ -1416,7 +1360,9 @@ import numpy as np
 from hydrolog.hydrometrics import RatingCurve
 from hydrolog.morphometry import WatershedParameters, equal_area_slope
 from hydrolog.soil import classify_usda_texture, texture_to_hsg
-from hydrolog.statistics import FloodFrequencyAnalysis, homogeneity_tests, mann_kendall_test
+from statystyk.extremes import FrequencyAnalysis
+from statystyk.homogeneity import homogeneity_tests
+from statystyk.stationarity import mann_kendall_test
 
 with open("tests/fixtures/watershed_example.json", encoding="utf-8") as handle:
     watershed = WatershedParameters.from_json(handle.read())
@@ -1424,13 +1370,13 @@ print(watershed.width_km, watershed.relief_m, watershed.calculate_tc(method="kir
 print(equal_area_slope([0.0, 1000.0, 2000.0], [300.0, 302.0, 340.0]))  # 0.011; its ends: 0.02
 
 maxima = np.loadtxt("tests/fixtures/annual_maxima.csv", delimiter=",", skiprows=1, usecols=1)
-gev = FloodFrequencyAnalysis(maxima, return_periods=np.array([10.0, 100.0])).fit_gev()
+gev = FrequencyAnalysis(maxima, return_periods=np.array([10.0, 100.0])).fit_gev()
 print(gev.distribution_name, gev.quantiles, mann_kendall_test(maxima).trend_detected)
-bounded = FloodFrequencyAnalysis(maxima, np.array([10.0, 100.0]), confidence_level=[0.95, 0.68])
+bounded = FrequencyAnalysis(maxima, np.array([10.0, 100.0]), confidence_level=[0.95, 0.68])
 for interval in bounded.fit_gev().intervals:  # one per level, in the order given
     print(interval.confidence_level, interval.ci_method, interval.ci_lower, interval.ci_upper)
 # 0.95 parametric_bootstrap [169.1... 211.0...] [230.4... 438.5...], then 0.68: the 999 refits of the fit
-every_fit = FloodFrequencyAnalysis(maxima).fit_all(fit_method="all")  # L-moments by default
+every_fit = FrequencyAnalysis(maxima).fit_all(fit_method="all")  # L-moments by default
 print([(key, fit.aic) for key, fit in every_fit.items()])  # "gev/l_moments", ...: AIC order
 years = np.loadtxt("tests/fixtures/annual_maxima.csv", delimiter=",", skiprows=1, usecols=0)
 tested = homogeneity_tests(maxima, years.astype(int), split_year=2000)  # parts before / from 2000
@@ -1446,14 +1392,14 @@ print(texture, texture_to_hsg(texture))
 ```
 
 `confidence_level=` (one level or a sequence of distinct levels in (0, 1), 0.95 by default) is
-taken by `FloodFrequencyAnalysis` (with `discharge=False` for a stage, whose bounds may lie below
-0), `LowFlowAnalysis`, `fit_fisher_tippett_minima` and `duration_curve`; their results carry
-`intervals`, a list of `ConfidenceInterval` (`hydrolog.statistics.intervals`), and the
-`DurationCurve` also `annual_median_values`. A fit by moments or least squares, a GEV with
-ξ ≤ −0.5 or too few complete years give an entry with `ci_method` `None` and a Python warning
-`IntervalNotComputed` (a `UserWarning`, the notice `interval_not_computed`). The formulas are public:
-`quantile_interval_bootstrap`, `quantile_interval_delta` (`hydrolog.statistics.intervals`) and
-`annual_median_interval` (`hydrolog.statistics.duration`).
+taken by Hydrolog's `LowFlowAnalysis` and `fit_fisher_tippett_minima`
+(`hydrolog.statistics`) and by Statystyk's `FrequencyAnalysis` (with `discharge=False` for a stage,
+whose bounds may lie below 0) and `duration_curve`; their results carry `intervals`, a list of
+Statystyk's `ConfidenceInterval` (`statystyk.intervals`). An interval not computed (a fit by moments
+or least squares, a GEV with ξ ≤ −0.5, too few complete years) has `ci_method` `None` and a Python
+warning `IntervalNotComputed` (a `UserWarning`, the notice `interval_not_computed`). The formulas
+of the intervals are Statystyk's: `quantile_interval_bootstrap`, `quantile_interval_delta`
+(`statystyk.intervals`) and `annual_median_interval` (`statystyk.duration`).
 
 The hydrological signatures of the CAMELS data sets have no command:
 `fdc_slope`, `high_flow_days` and `low_flow_days` (a `FlowDays`: days per year and the mean length of
@@ -1542,13 +1488,15 @@ uvx --from "hydrolog[mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.9.0" h
   is forced to true, `force` is ignored) and returns the plan; nothing is written.
 - **`--tools FAMILIES`** limits the tools to comma-separated families: a command group (`tc`,
   `cn`, `scs`, `precip`, `uh`, `hydrograph`, `route`, `morphometry`, `network`, `stats`,
-  `hydrometrics`, `meteo`, `soil`, `report`, `config`, `commands`) or `core`, the main tasks. An
-  unknown family is a `validation_error` that lists the allowed ones.
+  `hydrometrics`, `soil`, `report`, `view`, `config`, `commands`) or `core`, the main tasks. An
+  unknown family is a `validation_error` that lists the allowed ones. The deprecated aliases of
+  the commands moved to Statystyk and Meteorolog are in no family and not in `tools/list`, though
+  each answers a call by its name through 0.14.x.
 - The server output is always English; `--lang` only selects the language of
   `hydrolog mcp --help`.
 
 A tool is named `hydrolog_<group>_<command>` with dashes turned into underscores
-(`hydrolog_tc_kirpich`, `hydrolog_stats_flood_frequency`, `hydrolog_soil_hsg_stats`): the
+(`hydrolog_tc_kirpich`, `hydrolog_stats_low_flow`, `hydrolog_soil_hsg_stats`): the
 `operation_id` of the command. Its arguments are the catalog options:
 
 ```json
@@ -1684,9 +1632,9 @@ Polish ids of then still lead to their parts).
 |---|---|---|
 | Hydrogram zlewni | the design hydrograph of one watershed in three steps (watershed, hyetograph, model): empty on a first visit, checked for what the chosen model needs (an empty required field is an error, a value outside its applicability range a warning on its field), then recomputed after every change; under PMAXTP the depth is fetched from IMGW-PIB for the point, probability, duration and method given, not typed; Nash by Lutz estimates n and K in the same run; the guide's worked example is Kamiennik at Świerzawa | `hydrograph generate` (with `nash_estimation` for Nash by Lutz), `precip pmaxtp` for the PMAXTP depth |
 | Sieć i trasowanie | a network of subcatchments, reaches, reservoirs, junctions and an outlet, built on a canvas as in HEC-HMS's basin model editor or opened from a file or a hand-off: the network's rainfall first, then the elements, then each subcatchment in Hydrogram zlewni's three steps; checked as it is edited and routed by „Oblicz sieć” ([below](#building-a-network-in-sieć)); the guide's worked example is `hydrolog.testing.example_network_document()` | `route schematic` (the layout of the structure and Hydrolog's check), `route network`, `precip pmaxtp` for a PMAXTP depth |
-| Statystyka przepływów | flood frequency of annual maxima or of a daily series (the example: 26 annual maxima, 1998 to 2023), with the 95 % confidence interval of the quantiles as „[dolna–górna]” in the tiles and a band under the active curve, and the homogeneity of the series | `stats flood-frequency`, `stats homogeneity` |
+| Statystyka przepływów | flood frequency of annual maxima or of a daily series (the example: 26 annual maxima, 1998 to 2023), with the 95 % confidence interval of the quantiles as „[dolna–górna]” in the tiles and a band under the active curve, and the homogeneity of the series, computed by Statystyk at `statystyk/api/v1/` (below) | `statystyk series frequency`, `statystyk series homogeneity` |
 | Kalkulatory | the time of concentration by six methods for the watershed of Hydrogram zlewni, and fifteen single calculators | `tc watershed` and fifteen others |
-| Wszystkie polecenia | a form for every command of the catalog | all but `gui serve`, `config show`, `commands guide`, `commands batch`, `view attribution`, and `soil hsg` and `soil hsg-stats`, whose rasters the server does not take |
+| Wszystkie polecenia | a form for every listed command of the catalog and for Statystyk's analyses (`series *`, `aggregate *`), named as their command line starts (`statystyk series trend`); no meteorology | Statystyk's analyses, and all of Hydrolog's listed commands but `gui serve`, `config show`, `commands guide`, `commands batch`, `view attribution`, and `soil hsg` and `soil hsg-stats`, whose rasters the server does not take |
 
 A result leaves the page as CSV, JSON or PNG; from Hydrogram zlewni also as a Markdown report
 (`report generate`), and from Hydrogram zlewni and Sieć through a print view on A4 (a PDF by the
@@ -1844,6 +1792,20 @@ hydrolog gui serve --check --json
 process answers the page and, under `api/v1/` relative to it, the catalog's routes, which the page
 calls and scripts may call as well (`api/v1/server`, `api/v1/openapi.json` and the jobs included).
 
+**Statystyk beside the page** ([ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)).
+The general statistics are Statystyk's, and `hydrolog gui serve` also serves Statystyk's REST API
+under `statystyk/api/v1/` relative to the page (`statystyk/api/v1/series/frequency`,
+`statystyk/api/v1/server`, `statystyk/api/v1/openapi.json`, …), answering `statystyk-result/1` and
+`statystyk-error/1`; `hydrolog server` alone does not serve it. It has its own two request workers
+(`workers`, the same run timeout), started and stopped with the GUI; a job worker starts only with
+a first job. Its runs count in the daily totals (`analyses_run`) and in a public GUI's request
+limit, and each request has one access-log record, as Hydrolog's. Its `nogat-server/1` names the
+page as its `gui` (`../../../`) and, on a public GUI, the regulamin. Meteorology is no longer in
+Hydrolog's GUI: it is Meteorolog's. An old address of a moved command opens its replacement
+(`#commands/stats/mann-kendall` opens `statystyk series trend`), an old `#commands/meteo/…` says
+that Meteorolog computes it now, and the stored inputs of „Wszystkie polecenia”
+(`hydrolog-gui/commands/1`) move once to the replacements, the meteorological ones dropped.
+
 ### The other GUIs („Aplikacje”)
 
 „Aplikacje” in the top bar, left of the theme switch, is Nogat's app menu (DEV-15.4): it lists the
@@ -1898,8 +1860,8 @@ curl -sI https://hydrolog.example.org/nogat/og-image.png | grep -i content-type 
   `markdown`, and the CLI line. „Wszystkie polecenia” therefore offers no option that names a file
   and no `force` or `check` of written files; a series or JSON field still reads a file in the
   browser. A request's JSON is at most 20 MiB.
-- **Runs go to two worker processes.** The server's two workers run the page's requests, and a run
-  longer than 30 seconds is stopped (the notice `timeout`). A newer run of the same kind aborts
+- **Runs go to two worker processes.** The server's two workers run the page's requests (and
+  Statystyk's own two its statistics), and a run longer than 30 seconds is stopped (the notice `timeout`). A newer run of the same kind aborts
   the older one's request, which ends `cancelled` with the notice `superseded`.
 - **Only PMAXTP goes out, from the server.** Under PMAXTP, Hydrogram zlewni and Sieć (the
   network's rainfall, or a subcatchment's own) run `precip pmaxtp` on the server once the

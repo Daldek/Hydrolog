@@ -56,18 +56,19 @@ function stationNote(station, read) {
 }
 
 /**
- * The head of a command's form: its name, Polish summary and effects (whether it uses the
- * network; a run from the page writes no file, so whether the command can is not shown).
+ * The head of a command's form: its name as the page names it („statystyk series trend”
+ * for another program's), Polish summary and effects (whether it uses the network; a run
+ * from the page writes no file, so whether the command can is not shown).
  *
- * @param {{entry: object}} props the command entry
+ * @param {{entry: object, name: string}} props the command entry and its page's name
  * @returns {object} the head
  */
-function CommandHead({ entry }) {
+function CommandHead({ entry, name }) {
   const polish = (entry.i18n && entry.i18n.pl) || {};
   const effects = entry.effects || {};
   return html`
     <div class="cmd-head">
-      <h3><code>${entry.name}</code></h3>
+      <h3><code>${name}</code></h3>
       <p>${richText(polish.summary || entry.summary)}</p>
       <div class="chips">
         <span class="chip">${effects.network ? formTexts.effects.network : formTexts.effects.offline}</span>
@@ -229,7 +230,7 @@ export function CommandForm({
         if (onSubmit) onSubmit();
       }}
     >
-      ${head ? html`<${CommandHead} entry=${entry} />` : null}
+      ${head ? html`<${CommandHead} entry=${entry} name=${model.name} />` : null}
       <${FormErrors} messages=${loose} />
       ${model.groups.map((section) => {
         if (section.id === "main") return section.names.map(renderName);

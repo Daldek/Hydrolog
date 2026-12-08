@@ -4,7 +4,7 @@
 // those of the homogeneity tests; one naming a combination only while it is shown), the
 // combinations shown with their goodness of fit (a click on a row makes its combination the
 // active one), the quantiles of the combinations ticked in their table, the homogeneity of the
-// series (`stats homogeneity`: three tests, the split and Pettitt's change point) and the
+// series (`series homogeneity`: three tests, the split and Pettitt's change point) and the
 // exports (CSV of those quantiles, the envelope as JSON, the probability plot as PNG, „Do
 // porównania” and the call). The panel ends with the full providers' lines of the run's
 // envelope, on paper only (attribution.js, Nogat DEV-20.5; on screen the view's strip,
@@ -231,7 +231,7 @@ export function CenterBody({ run, tab, shown, stressed, active, chartSvg, axes, 
  * The tiles: the active combination („najlepszy” when it is the best shown; its method
  * below the distribution), its stressed quantile (none for „brak”) and another one, each
  * with its confidence interval in brackets under it („[256,7–447,2]”, ECO-091) when
- * Hydrolog computed both ends, the length; under them, while a bracket is shown, the
+ * Statystyk computed both ends, the length; under them, while a bracket is shown, the
  * caption naming its level and method.
  *
  * @param {{result: object, fit: object|null, best: string|null, stressed: number|null,
@@ -275,7 +275,7 @@ function Tiles({ result, fit, best, stressed, second }) {
 /**
  * The combinations shown: the method, the box „W tabeli kwantyli” (any row can leave the
  * quantile table, the best one too), AIC, A² against its critical value, the p-value of KS
- * and two quantiles; the best first, as Hydrolog sorts them. A click on a row makes its
+ * and two quantiles; the best first, as Statystyk sorts them. A click on a row makes its
  * combination the active one.
  *
  * @param {{fits: object[], best: string|null, stressed: number|null, second: number|null,
@@ -432,7 +432,7 @@ function homogeneityNotices(run) {
 
 /**
  * The notice of the missing values the page left out of a file's series before the runs
- * (the catalog's `values` holds numbers only), worded as Hydrolog's notice of those it
+ * (the catalog's `values` holds numbers only), worded as Statystyk's notice of those it
  * leaves out of a file it reads.
  *
  * @param {object} run the last run (its `missing`: count, total and the first one's date)
@@ -523,7 +523,7 @@ export function ResultsPanel({ run, shown, fits, best, periods, stressed, ticked
   if (envelope.status !== "ok") {
     return html`
       <h3 class="group-title">${texts.results.notices}</h3>
-      <${Notices} notices=${envelope.notices || []} />
+      <${Notices} notices=${envelope.notices || []} program=${envelope.tool} />
     `;
   }
   const result = envelope.result;
@@ -547,7 +547,7 @@ export function ResultsPanel({ run, shown, fits, best, periods, stressed, ticked
   return html`
     <${Tiles} result=${result} fit=${fit} best=${best} stressed=${stressed} second=${second} />
     <h3 class="group-title">${texts.results.notices} <${InfoButton} id="stats-flood-frequency" values=${{ n_years: result.n_years }} /></h3>
-    <${Notices} notices=${[...missingNotices(run), ...shownNotices(envelope.notices || [], shown), ...homogeneityNotices(run)]} />
+    <${Notices} notices=${[...missingNotices(run), ...shownNotices(envelope.notices || [], shown), ...homogeneityNotices(run)]} program=${envelope.tool} />
     <h3 class="group-title">${texts.results.distributions} <${InfoButton} id="stats-fit" /></h3>
     ${fits.length
       ? html`<${Distributions}

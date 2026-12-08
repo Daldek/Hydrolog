@@ -1,22 +1,26 @@
 """„Statystyka przepływów” (plan S5, D13, D14, D16; 2026-11-06, D3–D5, D7–D9), Chromium.
 
-Against the real server of ``gui_server``, the page a client of ``hydrolog server``:
+Against the real server of ``gui_server``, the page a client of ``hydrolog server`` and
+of Statystyk's server beside it (Nogat ECO-108):
 a first visit (inputs stored by version 2 are not read) has no series, shows every
 distribution by L-moments and sends nothing, a hint names what to load and links the
-guide's worked example; „Wyczyść” returns there. A file is read in the browser as
-Hydrolog reads ``input_file`` and every run sends its series inline (``values``, the
+guide's worked example; „Wyczyść” returns there. The panel's links to the other
+analyses of a series open them in „Wszystkie polecenia”, Hydrolog's at ``stats/…`` and
+Statystyk's at their own addresses (``series/trend``). A file is read in the browser as
+Statystyk reads ``input_file`` and every run sends its series inline (``values``, the
 ``dates`` of a daily series, the file's lines as ``attribution``), never a file: with
 the annual maxima of 1998 to 2023 (``tests/fixtures/maksima_roczne.csv``, those years
-of ``annual_maxima.csv``) read and T = 100 highlighted, the section runs ``stats
-flood-frequency`` on ``/api/v1`` by itself (no „Oblicz”: every change of the inputs
-sent runs again 250 ms later, a display-only choice does not) with every distribution
-by every fit method, giving what Hydrolog gives for that file: the GEV „Q 1% 324,9
-m³/s” (L-moments, shown at first), the KZGW notice in Polish, the probability plot,
-the density and distribution-function charts (one curve per combination shown, a rug
-and the empirical points of the maxima) and the ranked maxima with their years; the
-call shown names the file with its column, as the person runs it. The file stays in
-the browser over a reload; a store of before, which named a file of the server's
-session, asks for it again. „Rozkłady” and „Metody estymacji” only choose the
+of ``annual_maxima.csv``) read and T = 100 highlighted, the section runs Statystyk's
+``series frequency`` on ``statystyk/api/v1`` by itself (no „Oblicz”: every change of the
+inputs sent runs again 250 ms later, a display-only choice does not) with every
+distribution by every fit method, giving what Statystyk gives for that file: the GEV „Q
+1% 324,9 m³/s” (L-moments, shown at first), the KZGW notice in Polish, the probability
+plot, the density and distribution-function charts (one curve per combination shown, a
+rug and the empirical points of the maxima) and the ranked maxima with their years; the
+call shown, ``statystyk series frequency``, names the file with its column, as the
+person runs it. The file stays in the browser over a reload; a store of before, which
+named a file of the server's session, asks for it again. „Rozkłady” and „Metody
+estymacji” only choose the
 combinations shown, stored and without a request: a method added draws its curves in
 its line style (maximum likelihood dashed) and the best shown, the lowest AIC, becomes
 the active one; a distribution taken away hides its curves. A notice of a fit outside
@@ -35,12 +39,12 @@ No period is highlighted at first („brak”): no highlighted tile or row, no m
 quantile on the charts and „Do porównania” off until one is chosen, the choice stored.
 A daily series takes its date column from its header and sends its dates; the guide's
 station file (``hydrolog_station-series_example.csv``, Q with missing days) and a file
-with its providers' lines give the result, the notices and the lines Hydrolog gives
-reading them; a file read gives the result of the same values pasted; a file Hydrolog
+with its providers' lines give the result, the notices and the lines Statystyk gives
+reading them; a file read gives the result of the same values pasted; a file Statystyk
 would refuse says why and runs nothing; pasted maxima run as ``values``; „Do
 porównania” hands the stressed quantile to the store. „Jednorodność ciągu” runs
-``stats homogeneity`` on the same
-series: the guide's pasted maxima pass the three tests, split by their positions; a
+Statystyk's ``series homogeneity`` on the same series: the guide's pasted maxima pass
+the three tests, split by their positions; a
 file with a step after 2010 fails them, with the split and Pettitt's change point in
 years (its year column sent as ``years``) and the notice in Polish. A station's series
 handed off by Archiwista (``hydrolog-series/1``, ADR-0020) opens here with „Wczytaj z
@@ -48,7 +52,9 @@ Archiwisty” as the section's file, its hand-off read as Hydrolog reads it: ann
 maxima with their years, so the run shows its range and the homogeneity tests split by
 year, daily values with their dates (also under the host's prefix) and one ``POST
 api/stats/station``; annual minima are refused. No request of the section goes
-elsewhere than ``/api/v1``, ``api/terms`` and the daily totals.
+elsewhere than ``api/v1`` (Hydrolog's catalog), ``statystyk/api/v1`` (the runs),
+``api/terms`` and the daily totals; none reaches a route of ``stats`` or ``meteo``
+that Statystyk or Meteorolog took over (``REMOVED_ROUTE``).
 """
 
 import json
@@ -61,12 +67,13 @@ from urllib.parse import urlsplit
 
 import pytest
 from playwright.sync_api import Locator, Page, Request, Response, expect
+from statystyk.tool import TOOL
 
 from hydrolog._attribution import Attribution, csv_with_attribution
-from hydrolog.tool import TOOL
 from tests.e2e.conftest import Tab, open_part
 
-COMMAND = "stats flood-frequency"
+COMMAND = "series frequency"
+"""Statystyk's command of the section, ``statystyk series frequency``."""
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 GUIDE = Path(__file__).resolve().parents[2] / "src/hydrolog/gui/web/guide/index.html"
 MAXIMA = FIXTURES / "maksima_roczne.csv"
@@ -139,9 +146,9 @@ def channel_of(request: Request) -> str | None:
     if request.method != "POST":
         return None
     path = urlsplit(request.url).path
-    if path.endswith("/api/v1/stats/homogeneity"):
+    if path.endswith("/statystyk/api/v1/series/homogeneity"):
         return "statistics-homogeneity"
-    if not path.endswith("/api/v1/stats/flood-frequency"):
+    if not path.endswith("/statystyk/api/v1/series/frequency"):
         return None
     periods = (request.post_data_json or {}).get("return_periods") or []
     return "statistics-curves" if periods[:1] == [CURVES_FIRST] else "statistics"
@@ -304,6 +311,53 @@ def test_a_first_visit_is_empty_and_clearing_returns_there(tab: Tab) -> None:
     expect(page.locator(f"{SECTION} .handoff[data-file]")).to_have_count(0)
 
 
+def test_the_other_analyses_of_a_series_open_in_all_commands(tab: Tab) -> None:
+    """The panel's links to the other analyses of a series: Hydrolog's low flows and
+    characteristic values, Statystyk's trend, homogeneity and aggregates, each at its
+    address in „Wszystkie polecenia”."""
+    page = visit(tab)
+    links = page.locator(f"{SECTION} .st-more a")
+    expect(links).to_have_text(
+        [
+            "low-flow",
+            "low-flow-sequences",
+            "trend",
+            "homogeneity",
+            "characteristic",
+            "monthly",
+            "daily",
+        ]
+    )
+    assert links.evaluate_all("items => items.map((item) => item.title)") == [
+        f"Otwórz {command}"
+        for command in (
+            "stats low-flow",
+            "stats low-flow-sequences",
+            "statystyk series trend",
+            "statystyk series homogeneity",
+            "stats characteristic",
+            "statystyk aggregate monthly",
+            "statystyk aggregate daily",
+        )
+    ]
+    assert links.evaluate_all(
+        "items => items.map((item) => item.getAttribute('href'))"
+    ) == [
+        "#commands/stats/low-flow",
+        "#commands/stats/low-flow-sequences",
+        "#commands/series/trend",
+        "#commands/series/homogeneity",
+        "#commands/stats/characteristic",
+        "#commands/aggregate/monthly",
+        "#commands/aggregate/daily",
+    ]
+    links.filter(has_text=re.compile(r"^trend$")).click()
+    expect(
+        page.locator('section[data-section="commands"] .cmd-form .cmd-head code')
+    ).to_have_text("statystyk series trend")
+    expect(page).to_have_url(tab.base + "#commands/series/trend")
+
+
 def test_the_maxima_give_the_mockups_gev_quantile_and_the_kzgw_notice(
     tab: Tab,
 ) -> None:
@@ -326,7 +380,7 @@ def test_the_maxima_give_the_mockups_gev_quantile_and_the_kzgw_notice(
         "fit_method": "all",
         "return_periods": DEFAULT_PERIODS,
     }
-    # What Hydrolog gives reading the file itself
+    # What Statystyk gives reading the file itself
     call = {
         "input_file": "maksima_roczne.csv",
         "value_column": "Qmax",
@@ -387,7 +441,7 @@ def test_the_maxima_give_the_mockups_gev_quantile_and_the_kzgw_notice(
 
     # The call names the file with its column, as the person runs it with that file
     shown = right.locator(".cli pre")
-    expect(shown).to_have_text(re.compile(r"^hydrolog stats flood-frequency"))
+    expect(shown).to_have_text(re.compile(r"^statystyk series frequency"))
     line = (shown.text_content() or "").replace(" \\\n  ", " ")
     assert line == TOOL.format_command(COMMAND, call)
     assert TOOL.parse_command(line).options["value_column"] == "Qmax"
@@ -855,13 +909,14 @@ def test_a_daily_series_takes_its_date_column(tab: Tab) -> None:
     expect(page.locator(f'{RIGHT} .notes li[data-code="small_sample"]')).to_be_visible()
 
 
-def test_the_guides_station_file_gives_what_hydrolog_reads_through_api_v1(
+def test_the_guides_station_file_gives_what_statystyk_reads_through_its_api(
     tab: Tab,
 ) -> None:
     """The acceptance of G4: the guide's station file read from disk, Q chosen, gives
-    the flood quantiles, the curves and the homogeneity tests Hydrolog gives reading
+    the flood quantiles, the curves and the homogeneity tests Statystyk gives reading
     that file (its missing days left out with the same notice), and the page asks
-    nothing but ``/api/v1``, ``api/terms`` and the daily totals."""
+    nothing but ``api/v1``, ``statystyk/api/v1``, ``api/terms`` and the daily
+    totals."""
     asked: list[str] = []
     tab.page.on(
         "request",
@@ -889,9 +944,9 @@ def test_the_guides_station_file_gives_what_hydrolog_reads_through_api_v1(
         given = {**columns, **series, "return_periods": options["return_periods"]}
         expected = TOOL.run_command(command, given).to_dict()
         assert answer.json()["result"] == expected["result"]
-    expected = TOOL.run_command("stats homogeneity", columns).to_dict()
+    expected = TOOL.run_command("series homogeneity", columns).to_dict()
     assert tested.json()["result"] == expected["result"]
-    # The notices: Hydrolog's for the file, the page's of the missing days it left out
+    # The notices: Statystyk's for the file, the page's of the missing days it left out
     envelope = tables.json()
     read = TOOL.run_command(
         COMMAND, {**columns, "distribution": "all", "fit_method": "all"}
@@ -911,13 +966,12 @@ def test_the_guides_station_file_gives_what_hydrolog_reads_through_api_v1(
     expect(page.locator(".crumb-context")).to_have_text(
         "hydrolog_station-series_example.csv · 3 lata (2019–2023)"
     )
-    # Nothing but the API of hydrolog server, the deployment and the daily totals
+    # Nothing but the APIs of hydrolog server (its catalog) and of Statystyk (the runs),
+    # the deployment and the daily totals
+    allowed = r"/(?:statystyk/)?api/v1/.+|/api/terms|/api/stats/[a-z]+"
     assert asked
-    assert [
-        path
-        for path in asked
-        if not re.search(r"/api/(v1/|terms$|stats/[a-z]+$)", path)
-    ] == []
+    assert [path for path in asked if not re.fullmatch(allowed, path)] == []
+    assert any(path.startswith("/statystyk/api/v1/series/") for path in asked)
 
 
 def test_a_file_read_gives_the_result_of_its_values_pasted(tab: Tab) -> None:
@@ -953,7 +1007,7 @@ def test_a_file_brings_its_providers_lines_to_every_run(
     given = [*lines.lines, *lines.terms_notice]
     for answer in (tables, compute(page, "statistics-curves"), compute_tested(page)):
         assert sent(answer)["attribution"] == given
-    # The envelope carries the lines Hydrolog gives for the file it reads
+    # The envelope carries the lines Statystyk gives for the file it reads
     expected = TOOL.run_command(
         COMMAND,
         {
@@ -970,7 +1024,7 @@ def test_a_file_brings_its_providers_lines_to_every_run(
     assert envelope["result"] == expected["result"]
 
 
-def test_a_file_hydrolog_refuses_says_why_and_runs_nothing(
+def test_a_file_statystyk_refuses_says_why_and_runs_nothing(
     tab: Tab, tmp_path: Path
 ) -> None:
     runs: list[str] = []
@@ -1152,7 +1206,7 @@ def test_pasted_maxima_run_and_go_to_the_comparison(tab: Tab) -> None:
     )
     assert reference["peak_m3s"] == q50
     assert reference["label"].startswith("Q 2% (")
-    assert reference["source"] == "stats flood-frequency · wklejony szereg"
+    assert reference["source"] == "statystyk series frequency · wklejony szereg"
     pressed = right.locator('button[aria-pressed="true"]')
     expect(pressed).to_have_count(1)
     pressed.click()
@@ -1176,7 +1230,7 @@ def test_the_guides_series_passes_the_three_homogeneity_tests(tab: Tab) -> None:
     response = compute_tested(page)
     options = sent(response)
     assert set(options) == {"values"} and len(options["values"]) == 26
-    expected = TOOL.run_command("stats homogeneity", options).to_dict()["result"]
+    expected = TOOL.run_command("series homogeneity", options).to_dict()["result"]
     assert response.json()["result"] == expected
     panel = page.locator(HOMOGENEITY)
     table = panel.get_by_role("region", name="Jednorodność ciągu")
@@ -1221,7 +1275,7 @@ def test_a_step_in_the_series_fails_the_tests_at_its_year(
     expect(page.locator(f"{SECTION} #st-value_column")).to_have_value("Qmax")
 
     response = compute_tested(page)
-    # The file's year column goes with its values, as Hydrolog's `year_column`: the
+    # The file's year column goes with its values, as Statystyk's `year_column`: the
     # split and the change point have years
     assert sent(response) == {
         "values": [float(50 + index) for index in range(10)]
@@ -1229,7 +1283,7 @@ def test_a_step_in_the_series_fails_the_tests_at_its_year(
         "years": list(range(2001, 2021)),
     }
     expected = TOOL.run_command(
-        "stats homogeneity",
+        "series homogeneity",
         {"input_file": str(path), "value_column": "Qmax", "year_column": "year"},
     ).to_dict()
     assert response.json()["result"] == expected["result"]

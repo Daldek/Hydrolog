@@ -1,6 +1,6 @@
 {
   "command": "meteo spells",
-  "computation_version": 1,
+  "computation_version": 2,
   "cases": [
     {
       "name": "example-1",
@@ -2810,6 +2810,15 @@
         },
         "notices": [
           {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "meteo spells",
+              "replacement": "meteorolog climate spells",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
             "level": "info",
             "code": "accumulated_totals",
             "details": {
@@ -2829,7 +2838,7 @@
           }
         ]
       },
-      "sha256": "6835c1a6aedbbd7ef9c0e7a6cb849f2acfc5ba0875780bd253253cb6e5b65eb0"
+      "sha256": "238f0b876a9e30cb88c4a77108e4779eae9894dd998ae548f31ad356878bdb47"
     },
     {
       "name": "example-2",
@@ -5513,6 +5522,15 @@
         },
         "notices": [
           {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "meteo spells",
+              "replacement": "meteorolog climate spells",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
             "level": "info",
             "code": "accumulated_totals",
             "details": {
@@ -5532,7 +5550,7 @@
           }
         ]
       },
-      "sha256": "2c074d05c4e64f92732b4a634fea25866108032d7c9e43985fdbac8f6b1dce67"
+      "sha256": "c3362ae1bbf1299713a5bdf4ea5914c4e2422d9acb66e42c921dcb43ec5a29eb"
     },
     {
       "name": "example-3",
@@ -5839,6 +5857,15 @@
         },
         "notices": [
           {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "meteo spells",
+              "replacement": "meteorolog climate spells",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
             "level": "info",
             "code": "accumulated_totals",
             "details": {
@@ -5858,7 +5885,7 @@
           }
         ]
       },
-      "sha256": "dd7eb399f006bd56c8424065a1cc24e3bbb15c56c027f3ed27e9af0f298897a8"
+      "sha256": "6256b4f479dee1df5aa1d8152c1c0e313cdb60be192b776d59346530164c5e78"
     },
     {
       "name": "hydrological-year-period",
@@ -6239,6 +6266,15 @@
         },
         "notices": [
           {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "meteo spells",
+              "replacement": "meteorolog climate spells",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
             "level": "info",
             "code": "accumulated_totals",
             "details": {
@@ -6258,7 +6294,7 @@
           }
         ]
       },
-      "sha256": "28342cc7f81d2351fe27cbc9cf4cc504127ef562127eb5f5c8bad45016f94fac"
+      "sha256": "9114ee19d38ca4276a9c39bbcc7a9080b4c0b87006af5d01519e63383bf29410"
     },
     {
       "name": "inline-wet",
@@ -6507,6 +6543,15 @@
         },
         "notices": [
           {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "meteo spells",
+              "replacement": "meteorolog climate spells",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
             "level": "info",
             "code": "short_reference_period",
             "details": {
@@ -6518,7 +6563,7 @@
           }
         ]
       },
-      "sha256": "dd7e6d7a941bd05b801eb8416b88b8f66fece8771fd58b22a27177b01c530876"
+      "sha256": "9c827ba3db6ea59d6bde5e9cbbabd6263f1562c1636fc2d1ed31ade6d7957065"
     },
     {
       "name": "error-zero-threshold",

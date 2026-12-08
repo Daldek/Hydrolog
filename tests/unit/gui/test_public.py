@@ -86,11 +86,20 @@ def read_lines(path):
         ("POST", "/api/v1/commands/list", True, False),
         ("GET", "/api/v1/commands/listing", True, False),
         ("GET", "/api/v1/server/x", True, False),
+        ("GET", "/statystyk/api/v1/commands/list", False, False),
+        ("GET", "/statystyk/api/v1/commands/schema", False, False),
+        ("GET", "/statystyk/api/v1/server", False, False),
+        ("GET", "/statystyk/api/v1/openapi.json", False, False),
+        ("POST", "/statystyk/api/v1/series/frequency", True, False),
+        ("GET", "/statystyk/api/v1/jobs/abc", True, False),
+        ("GET", "/statystyk/api/v1/server/x", True, False),
+        ("GET", "/statystyk/api/v1/view/attribution", False, False),
     ],
 )
 def test_what_the_limit_counts_and_what_is_a_page_view(method, route, counted, page):
-    """Static files and reads of the catalog are not counted (DEV-15.9); a page view
-    is a read of a public page, not of the admin page or the API."""
+    """Static files and reads of the catalog, Hydrolog's and Statystyk's, are not
+    counted (DEV-15.9); a page view is a read of a public page, not of the admin page or
+    an API."""
     assert is_counted(method, route) is counted
     assert is_page(method, route) is page
 
@@ -107,6 +116,7 @@ def test_what_the_limit_counts_and_what_is_a_page_view(method, route, counted, p
         ("/api/administracja", False),
         ("/api/feedback", False),
         ("/guide/admin/", False),
+        ("/statystyk/api/admin/stats", False),
     ],
 )
 def test_the_admin_panel_is_its_three_paths(route, admin):

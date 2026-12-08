@@ -1,6 +1,6 @@
 {
   "command": "meteo temperature",
-  "computation_version": 1,
+  "computation_version": 2,
   "cases": [
     {
       "name": "example-1",
@@ -907,6 +907,15 @@
         },
         "notices": [
           {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "meteo temperature",
+              "replacement": "meteorolog climate temperature",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
             "level": "info",
             "code": "short_reference_period",
             "details": {
@@ -918,7 +927,7 @@
           }
         ]
       },
-      "sha256": "6cffc66257d76d12d5ca9a3c3d23b41107f8e3447904966d4c2bba55c57938d8"
+      "sha256": "818a35d832323dac937ec9a42b4d0728c6f5a496f20b48c30128ce330eab9364"
     },
     {
       "name": "example-2",
@@ -1658,6 +1667,15 @@
         },
         "notices": [
           {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "meteo temperature",
+              "replacement": "meteorolog climate temperature",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
             "level": "info",
             "code": "short_reference_period",
             "details": {
@@ -1669,7 +1687,7 @@
           }
         ]
       },
-      "sha256": "e7eefcf8bcb0fd1416798641323df7f7b61067db3e7310ef4c23e7117aae2978"
+      "sha256": "ca1eec5b25ef1ab886d5fb0d8cb4a89754ec13f31718e7e2b8a0b2c8d0cfcfc2"
     },
     {
       "name": "example-3",
@@ -2098,6 +2116,15 @@
         },
         "notices": [
           {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "meteo temperature",
+              "replacement": "meteorolog climate temperature",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
             "level": "info",
             "code": "short_reference_period",
             "details": {
@@ -2109,7 +2136,7 @@
           }
         ]
       },
-      "sha256": "1356a70337e309c7414b9a7b9d162dc680572e830cf5f4aff8ab3b0eadbf87e7"
+      "sha256": "3306e0b12e61fc27a0f3e81ee03383f4c11cffd7ad2a3a6edfab5215534dfab4"
     },
     {
       "name": "example-4",
@@ -2348,6 +2375,15 @@
         },
         "notices": [
           {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "meteo temperature",
+              "replacement": "meteorolog climate temperature",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
             "level": "info",
             "code": "short_reference_period",
             "details": {
@@ -2359,7 +2395,7 @@
           }
         ]
       },
-      "sha256": "5ec497e82100e351dd297f8193381f9da34756941effd90ef944873e4f9f77f6"
+      "sha256": "8fdc0222df3dd94b20b0b9b1e7966f5b6e8c9488c1c478d244626cd7256e1a33"
     },
     {
       "name": "example-5",
@@ -3268,6 +3304,15 @@
         },
         "notices": [
           {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "meteo temperature",
+              "replacement": "meteorolog climate temperature",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
             "level": "info",
             "code": "short_reference_period",
             "details": {
@@ -3289,7 +3334,7 @@
           }
         ]
       },
-      "sha256": "685f6b0780598dfd262877c27b0f3c2960ffc70a8988424ffe211dbb348ad6c5"
+      "sha256": "0475285979af6d7c5352414ed56deffe15fa53a7248dd0e1220aa734cb920954"
     },
     {
       "name": "inline-days-thresholds",
@@ -3740,6 +3785,15 @@
         },
         "notices": [
           {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "meteo temperature",
+              "replacement": "meteorolog climate temperature",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
             "level": "info",
             "code": "short_reference_period",
             "details": {
@@ -3751,7 +3805,7 @@
           }
         ]
       },
-      "sha256": "1400903355a08d24673a30397c74f1b956bed1e157b7d08d87a5d5de16b710ab"
+      "sha256": "a80f90e93b4d86f306b254d19ccbea4330ab4f7746000312392ba85b76f8bcb6"
     },
     {
       "name": "degree-days-bases",
@@ -4181,6 +4235,15 @@
         },
         "notices": [
           {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "meteo temperature",
+              "replacement": "meteorolog climate temperature",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
             "level": "info",
             "code": "short_reference_period",
             "details": {
@@ -4192,7 +4255,7 @@
           }
         ]
       },
-      "sha256": "654c321603d79282573c649c8b2a550d88290da9be521fa6985d83441a78b3b3"
+      "sha256": "208c84eeaf1d505994a171f008eab2661a0f7257249bad47b584f35fca5cbe86"
     },
     {
       "name": "inline-means",
@@ -4641,6 +4704,15 @@
         "notices": [
           {
             "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "meteo temperature",
+              "replacement": "meteorolog climate temperature",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
+            "level": "warning",
             "code": "normal_not_computed",
             "details": {
               "years": 0,
@@ -4661,7 +4733,7 @@
           }
         ]
       },
-      "sha256": "aa79443676f008b909f1ce20620d8766f1bed71dcb062132eb6721b482cd086b"
+      "sha256": "f19df406aea5d3652c8a3644f78b9f8ba5288b49c530b3ebf5b818824f4e1bf8"
     },
     {
       "name": "error-missing-variable",

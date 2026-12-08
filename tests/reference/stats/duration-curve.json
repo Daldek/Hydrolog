@@ -1,6 +1,6 @@
 {
   "command": "stats duration-curve",
-  "computation_version": 1,
+  "computation_version": 2,
   "cases": [
     {
       "name": "example-1",
@@ -1028,6 +1028,15 @@
         "notices": [
           {
             "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "stats duration-curve",
+              "replacement": "statystyk series duration-curve",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
+            "level": "warning",
             "code": "missing_values_removed",
             "details": {
               "missing": 10,
@@ -1064,7 +1073,7 @@
           }
         ]
       },
-      "sha256": "64568ff002743e87ef6b01a64916c0e1e05657e156cab2022696e652c203df10"
+      "sha256": "c682262d66123fcf1d5321da634cf2d27a2c480871c6d6ed7b6e4249a3e8bc5a"
     },
     {
       "name": "example-2",
@@ -1889,6 +1898,15 @@
         "notices": [
           {
             "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "stats duration-curve",
+              "replacement": "statystyk series duration-curve",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
+            "level": "warning",
             "code": "missing_values_removed",
             "details": {
               "missing": 10,
@@ -1925,7 +1943,7 @@
           }
         ]
       },
-      "sha256": "b72e0a17db61aed510a244f95b5dbf7b6bdac8977fc08a293231e8fe261b080a"
+      "sha256": "5909c39032dd6891da477d229e05ac6979539a566a56f8b5febf6397702292c7"
     },
     {
       "name": "example-3",
@@ -3629,6 +3647,15 @@
         },
         "notices": [
           {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "stats duration-curve",
+              "replacement": "statystyk series duration-curve",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
             "level": "info",
             "code": "short_reference_period",
             "details": {
@@ -3640,7 +3667,7 @@
           }
         ]
       },
-      "sha256": "01118e2e2319f419c196243d4d4e26b834fe9681da414f252d43a497269e5812"
+      "sha256": "9ccc35cf59b57bc4efabe1176a4943bccd54ffdb67775fc66baf78f5599e87b6"
     },
     {
       "name": "inline-exceedance",
@@ -4190,6 +4217,15 @@
         "notices": [
           {
             "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "stats duration-curve",
+              "replacement": "statystyk series duration-curve",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
+            "level": "warning",
             "code": "interval_not_computed",
             "details": {
               "reason": "too_few_complete_years",
@@ -4217,7 +4253,7 @@
           }
         ]
       },
-      "sha256": "7137347c1f7333f577581f1abc852f99193c5885f631d46c695214315885992a"
+      "sha256": "cc534aa08496300192ed319297c99d4d8c7f46a69d2bf4ad26db1e02ab3afdd8"
     },
     {
       "name": "period-bin-width",
@@ -5159,6 +5195,15 @@
         "notices": [
           {
             "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "stats duration-curve",
+              "replacement": "statystyk series duration-curve",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
+            "level": "warning",
             "code": "missing_values_removed",
             "details": {
               "missing": 10,
@@ -5195,7 +5240,7 @@
           }
         ]
       },
-      "sha256": "3b4d610dd7a2b8d47ac4a51ed35e386d8af727f24476ba324fc6b7c58208e0b8"
+      "sha256": "3d2da451f8952052dcfb2eaa84dab3313a5d6d9ccabcc49636f7598da8b4baaa"
     },
     {
       "name": "error-month-without-values",

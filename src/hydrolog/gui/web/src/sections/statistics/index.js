@@ -1,17 +1,19 @@
-// „Statystyka przepływów”: the flood frequency analysis of annual maxima (`stats
-// flood-frequency`, plan S5). The series is a file read in the browser, as Hydrolog reads
-// `input_file` (series-file.js: a CSV or JSON of the person's, its columns chosen from its
-// header), or pasted values; a first visit has neither (the guide, guide/#statistics,
-// has a worked example). Every run sends its series inline: the values (a file's missing
-// values left out, which the results' notices say as Hydrolog said them), with the dates of
-// a daily series, never a file: the page is a client of `hydrolog server` (/api/v1). The
-// pasted values and the periods are the catalog's fields. The result follows every change
-// of the inputs sent (plan 2026-11-06, D9; no „Oblicz”): 250 ms after the last change of
-// valid inputs (recompute.js, as in Hydrogram zlewni: the newest run wins) the command runs
-// with every distribution by every fit method, a second run of the same series on a dense
-// grid of return periods gives the curves of the probability plot, the density and the
-// distribution function, and a third, `stats homogeneity` of the same series (with the years
-// of a file's annual maxima), gives the panel „Jednorodność ciągu” and its notice.
+// „Statystyka przepływów”: the flood frequency analysis of annual maxima (Statystyk's
+// `series frequency`, which took over Hydrolog's `stats flood-frequency`, Nogat ECO-108;
+// plan S5). The series is a file read in the browser, as the program reads `input_file`
+// (series-file.js: a CSV or JSON of the person's, its columns chosen from its header), or
+// pasted values; a first visit has neither (the guide, guide/#statistics, has a worked
+// example). Every run sends its series inline: the values (a file's missing values left
+// out, which the results' notices say as the program said them), with the dates of a daily
+// series, never a file: the page is a client of Statystyk's server beside `hydrolog server`
+// (statystyk/api/v1). The pasted values and the periods are the catalog's fields. The
+// result follows every change of the inputs sent (plan 2026-11-06, D9; no „Oblicz”): 250
+// ms after the last change of valid inputs (recompute.js, as in Hydrogram zlewni: the
+// newest run wins) the command runs with every distribution by every fit method, a second
+// run of the same series on a dense grid of return periods gives the curves of the
+// probability plot, the density and the distribution function, and a third, `series
+// homogeneity` of the same series (with the years of a file's annual maxima), gives the
+// panel „Jednorodność ciągu” and its notice.
 // „Rozkłady” and „Metody estymacji” choose the combinations shown without a new run (plan
 // 2026-11-06, D7). The result shows the active combination (the best one shown, the lowest
 // AIC, until a click on another's row of the distributions table) in the tiles and on the
@@ -22,12 +24,12 @@
 // active combination's stressed quantile to Hydrogram zlewni (store "reference"); it is off
 // while „Wyróżniony w wynikach” is „brak” (the first visit). Invalid inputs run nothing and
 // keep the last result („Dane niepełne”); an empty required field says so once touched, a
-// file Hydrolog could not read says why at once. „Zakres osi” under each chart sets its axis
+// file the program could not read says why at once. „Zakres osi” under each chart sets its axis
 // ranges without a new run, stored with the inputs; „Auto” restores the ranges of the result
 // (plan 2026-11-06, D8).
 // A station's series handed off by Archiwista (ADR-0020, „Wczytaj z Archiwisty”) arrives
 // through useHandoffInbox as the section's file, its hand-off's text, which is read as
-// Hydrolog reads a hand-off (the columns `date` or `year` and its variable), and the data
+// the program reads a hand-off (the columns `date` or `year` and its variable), and the data
 // panel names where it came from until the series is changed, with the providers' lines of
 // the series (its hand-off's, or for an older one the set the page's document gives for the
 // provider its provenance names: attribution.js receivedLines). Every run carries as its
@@ -120,7 +122,7 @@ function messageOf(error) {
 
 /**
  * The problems of the file of the series by field: none chosen (or one the page no longer
- * has), one Hydrolog could not read, a column or cell of the series it would refuse.
+ * has), one Statystyk could not read, a column or cell of the series it would refuse.
  *
  * @param {object|null} file what the section keeps of the file (state.js keptFile)
  * @param {{table: object|null, message?: string}|null} reading its reading (readFile)
@@ -174,7 +176,7 @@ export default function Statistics() {
   const [picked, setPicked] = useState({ run: null, names: null, active: null });
 
   const base = useMemo(() => (doc ? fieldModel(doc) : null), [doc]);
-  // Hydrolog's range of the record's length, checked by the explanation of the analysis
+  // Statystyk's range of the record's length, checked by the explanation of the analysis
   useEffect(() => {
     if (doc) registerServed(doc, (range) => (range.method === "flood_frequency" ? "stats-flood-frequency" : null));
   }, [doc]);
@@ -193,7 +195,7 @@ export default function Statistics() {
   const fromFile = state.source === "file";
   const hide = fromFile ? FILE_HIDES : NO_HIDES;
   const model = useMemo(() => (doc ? fieldModel(doc, { values, hide }) : null), [doc, values, hide]);
-  // The file and its series as Hydrolog reads them (read once per file)
+  // The file and its series as Statystyk reads them (read once per file)
   const file = fromFile ? state.file || null : null;
   const reading = readFile(file);
   const table = reading ? reading.table : null;

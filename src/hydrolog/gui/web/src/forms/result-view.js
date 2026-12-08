@@ -1,7 +1,8 @@
-// The generic view of a hydrolog-result/1 envelope (plan D11): notices in Polish, scalars
-// with units from their name suffixes, series as a chart and a table, tables of records
-// and the JSON. The pure part (analyzeResult and the helpers) reads the envelope; the
-// components show it, and each section's results panel puts them together.
+// The generic view of a result envelope, hydrolog-result/1 or statystyk-result/1 (plan
+// D11): notices in Polish, scalars with units from their name suffixes, series as a chart
+// and a table, tables of records and the JSON. The pure part (analyzeResult and the
+// helpers) reads the envelope; the components show it, and each section's results panel
+// puts them together.
 
 import { Chart } from "../charts/chart.js";
 import { auto, decimalsFor, exact, hmm, num, plural } from "../format.js";
@@ -12,6 +13,7 @@ import { commandOptions, commandResultFields, resultFields, options as optionLab
 import { results as texts } from "../labels/results.js";
 import { NO_UNIT, fieldUnit } from "../labels/units.js";
 import { richText } from "../controls/field.js";
+import { envelopeName, programTitle } from "../programs.js";
 import { DataTable } from "../ui/table.js";
 
 /** The longest array shown in full in the JSON view. */
@@ -20,11 +22,13 @@ const JSON_FOLD = 8;
 /**
  * The label of a result field: the GUI's Polish name, else none. A field named as an
  * option of the command that gave the result takes the command's own label of that
- * option first (`stats threshold-events`: `threshold` „Poziom progowy”), then the
- * command's own label of a result field (`stats regime`: `code`), then the shared ones.
+ * option first (`statystyk series threshold-events`: `threshold` „Poziom progowy”), then
+ * the command's own label of a result field (`stats regime`: `code`), then the shared
+ * ones.
  *
  * @param {string} key the field's name
- * @param {string|null} [command] the command of the result, e.g. "stats threshold-events"
+ * @param {string|null} [command] the page's name of the command of the result (its
+ *   envelope's tool and command, programs.js), e.g. "statystyk series threshold-events"
  * @returns {string|null} the label
  */
 export function fieldLabel(key, command = null) {
@@ -181,7 +185,7 @@ function intervalArrays(value) {
 /**
  * Read an envelope for display.
  *
- * @param {object|null} envelope a hydrolog-result/1 envelope
+ * @param {object|null} envelope a result envelope (`<program>-result/1`)
  * @returns {{schema: string|null, status: string|null, notices: object[], scalars: object[],
  *   objects: object[], series: object[], records: object[]}} its parts: top-level scalars,
  *   nested objects of scalars, groups of numeric arrays of one length, a missing value null
@@ -201,7 +205,7 @@ export function analyzeResult(envelope) {
   };
   const result = envelope && envelope.result;
   if (!result || typeof result !== "object" || Array.isArray(result)) return empty;
-  const command = envelope.command || null;
+  const command = envelopeName(envelope);
   const parameter = typeof result.parameter === "string" ? result.parameter : null;
   const found = { ...empty, schema: result.schema || null };
   const arrays = [];
@@ -427,15 +431,17 @@ export function seriesChartSpec(group, how = {}) {
 }
 
 /**
- * The notices of a result in Polish.
+ * The notices of a result in Polish, each marked with the program that gave it.
  *
- * @param {{notices: object[], empty?: boolean}} props the notices, and whether to say
- *   „Brak uwag” when there are none
+ * @param {{notices: object[], empty?: boolean, program?: string|null}} props the notices,
+ *   whether to say „Brak uwag” when there are none, and their program (the envelope's
+ *   `tool`, "statystyk"; Hydrolog without one)
  * @returns {object} the list
  */
-export function Notices({ notices, empty = true }) {
+export function Notices({ notices, empty = true, program = null }) {
   const items = notices || [];
   if (!items.length && !empty) return null;
+  const from = programTitle(program);
   const icon = () => html`<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" /><path d="M8 7.5v4M8 5v.01" /></svg>`;
   return html`
     <ul class="notes">
@@ -445,10 +451,10 @@ export function Notices({ notices, empty = true }) {
             const { text } = describeNotice(notice);
             return html`<li class=${level} data-code=${notice.code}>
               ${icon()}
-              <div><span class="lvl">${level === "warn" ? common.levels.warning : common.levels.info}</span> ${richText(text)}<span class="from">${common.from} · <code>${notice.code}</code></span></div>
+              <div><span class="lvl">${level === "warn" ? common.levels.warning : common.levels.info}</span> ${richText(text)}<span class="from">${from} · <code>${notice.code}</code></span></div>
             </li>`;
           })
-        : html`<li class="info">${icon()}<div><span class="lvl">${common.levels.info}</span> ${noticeTexts.none}<span class="from">${common.from}</span></div></li>`}
+        : html`<li class="info">${icon()}<div><span class="lvl">${common.levels.info}</span> ${noticeTexts.none}<span class="from">${from}</span></div></li>`}
     </ul>
   `;
 }

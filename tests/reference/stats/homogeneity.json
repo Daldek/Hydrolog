@@ -1,6 +1,6 @@
 {
   "command": "stats homogeneity",
-  "computation_version": 1,
+  "computation_version": 2,
   "cases": [
     {
       "name": "example-1",
@@ -52,9 +52,19 @@
           "source": "values",
           "hydrological_years": null
         },
-        "notices": []
+        "notices": [
+          {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "stats homogeneity",
+              "replacement": "statystyk series homogeneity",
+              "removed_in": "0.15.0"
+            }
+          }
+        ]
       },
-      "sha256": "065f03c03915de67956bffa50e2d6aefea1d70c6b797e9cefbcd1d53762546a1"
+      "sha256": "659cde1564b0ae1383b2be22668a21d1efe534f58efb0409310f26c9ce2eeb45"
     },
     {
       "name": "example-2",
@@ -109,9 +119,19 @@
             2024
           ]
         },
-        "notices": []
+        "notices": [
+          {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "stats homogeneity",
+              "replacement": "statystyk series homogeneity",
+              "removed_in": "0.15.0"
+            }
+          }
+        ]
       },
-      "sha256": "d054ff13896ba424430558d2849fc20f83499fbf25b8e9be2c592cdd469ac324"
+      "sha256": "399fa32f877ac557728c241ad2eb722974823911ca6962498b8e69830565868f"
     },
     {
       "name": "example-3",
@@ -174,6 +194,15 @@
         "notices": [
           {
             "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "stats homogeneity",
+              "replacement": "statystyk series homogeneity",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
+            "level": "warning",
             "code": "homogeneity_rejected",
             "details": {
               "tests": [
@@ -185,7 +214,7 @@
           }
         ]
       },
-      "sha256": "9c4177171729153e781df150312cd4e7859884df6c421711231adc3e4b77d880"
+      "sha256": "37def05dbd8c7875948e4d6712fb858c71d66cc3bdf7f549f15c98bccb5344f7"
     },
     {
       "name": "example-4",
@@ -241,9 +270,19 @@
             2023
           ]
         },
-        "notices": []
+        "notices": [
+          {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "stats homogeneity",
+              "replacement": "statystyk series homogeneity",
+              "removed_in": "0.15.0"
+            }
+          }
+        ]
       },
-      "sha256": "64b4897acc4ab90c1d19a8f513acd70333f6c943fc0e289e6c8cece41e85e1f4"
+      "sha256": "bbdda24f4d3bb1a6ca042df801a1d16c70062ce9257cfc2bd02d924f2327f838"
     },
     {
       "name": "alpha-split-year",
@@ -296,9 +335,19 @@
           "source": "values",
           "hydrological_years": null
         },
-        "notices": []
+        "notices": [
+          {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "stats homogeneity",
+              "replacement": "statystyk series homogeneity",
+              "removed_in": "0.15.0"
+            }
+          }
+        ]
       },
-      "sha256": "a7acf6d5e1e406f069e92319945823b51a2a2c2282b0dc7dc21b2c0c9738711c"
+      "sha256": "10bff9e502b66f668b6d1fdbc314d34a26c939bb49339fdd6a047e3164d7593a"
     },
     {
       "name": "half-years-inline",
@@ -425,9 +474,19 @@
             2022
           ]
         },
-        "notices": []
+        "notices": [
+          {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "stats homogeneity",
+              "replacement": "statystyk series homogeneity",
+              "removed_in": "0.15.0"
+            }
+          }
+        ]
       },
-      "sha256": "37d9d1c4d762144ac117e3a5dfa503176a4406b543f6389cce0ed8c74a5ab2c7"
+      "sha256": "2f865eca134d2bfb743813da14ee683e0e11b7810a9b251d9041ea2adca1c40e"
     },
     {
       "name": "values-years",
@@ -503,6 +562,15 @@
         "notices": [
           {
             "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "stats homogeneity",
+              "replacement": "statystyk series homogeneity",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
+            "level": "warning",
             "code": "homogeneity_rejected",
             "details": {
               "tests": [
@@ -514,7 +582,7 @@
           }
         ]
       },
-      "sha256": "3dde2c939868fa41f2527e6aa55bfae9ebbd322e69f7d9a79be5ee2371cc7362"
+      "sha256": "3ebb44474719750693fb17bcc5e24bb4f7c5ef917a79d92007e887cee1ea5f5c"
     },
     {
       "name": "error-too-few-maxima",

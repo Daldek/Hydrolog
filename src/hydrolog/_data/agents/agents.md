@@ -10,6 +10,7 @@ Use it on numbers or local CSV/JSON/GeoTIFF files, with no keys; only `precip pm
 
 - spatial data (DEM, land cover, SoilGrids rasters): use Kartograf (`kartograf soil download`);
 - IMGW/CHMU measurement series: use Obserwator (`obserwator series export`);
+- general statistics of a series (flood frequency, trend, homogeneity, duration curves, daily and monthly statistics): use Statystyk; climatology of a weather station: use Meteorolog;
 - hydraulics (water levels, inundation, backwater): use Hydraulik or HEC-RAS; reservoir operation, water quality, groundwater (`docs/SCOPE.md`).
 
 ## Install

@@ -1,9 +1,12 @@
 # Hydrolog: instructions for agents developing the project
 
 Hydrolog is a Python library, CLI (`hydrolog`) and MCP server for hydrological
-calculations (time of concentration, SCS-CN, unit hydrographs, flow statistics,
-hydrologic soil groups), built on Szkarpawa (`szkarpawa`), the framework of the Nogat
-computation tools (ECO-106, ADR-0080). Profile `tool` (DEV-1.1). It has no data store and downloads
+calculations (time of concentration, SCS-CN, unit hydrographs, hydrological flow
+statistics, hydrologic soil groups), built on Szkarpawa (`szkarpawa`), the framework of the
+Nogat computation tools (ECO-106, ADR-0080). The general statistics of a series are
+Statystyk's (`statystyk`) and the meteorological ones Meteorolog's (`meteorolog`); Hydrolog
+keeps the hydrological statistics, on Statystyk's library, and through 0.14.x the fifteen
+moved commands as deprecated aliases (ECO-108, ADR-0081). Profile `tool` (DEV-1.1). It has no data store and downloads
 nothing, except `precip pmaxtp`, the one command that uses the network: it fetches the
 PMAXTP depth of IMGW-PIB through Obserwator (extra `pmaxtp`, ADR-0018). Otherwise
 Kartograf and Obserwator supply the input files. User documentation:
@@ -33,7 +36,10 @@ Kartograf and Obserwator supply the input files. User documentation:
   `src/hydrolog/tool.py` declares Hydrolog (`TOOL`) to Szkarpawa, which makes every
   interface from it; the framework (catalog model, dispatch, envelope, CLI, MCP,
   `hydrolog server`, `config show`, `commands *`) is Szkarpawa's: a change there is a
-  `request` issue in Szkarpawa's repository, never a copy here (ADR-0080).
+  `request` issue in Szkarpawa's repository, never a copy here (ADR-0080). A command with
+  `replaced_by` is a deprecated alias of another program's command (ECO-108, ADR-0081): it
+  runs that command (`operations/_replaced.py`), gets no new feature, and 0.15.0 removes it;
+  `tests/contract/test_replaced_commands.py` holds it to its replacement.
 - Every command declares `computation_version` (Nogat CMP-2.9): raise it whenever the
   command's result or error for the same input and options can change (a formula, a
   default, input handling, a dependency's numerics, a new output field; not a new option
@@ -82,11 +88,7 @@ answers Obserwator's PMAXTP fetch from a recorded table, and the browser tests a
 `precip pmaxtp` at its route `GET api/v1/precip/pmaxtp` with an envelope computed from another
 one and fail on any request to a route the page no longer has. The one `live` test
 (`precip pmaxtp` against IMGW-PIB) is deselected by default and by the gate;
-`uv run pytest -m live` runs it. The tests marked `nightly`, the simulated coverage of the
-intervals (Nogat CMP-6.11, ADR-0074), are deselected by default and by the gate too; CI runs
-them nightly, and before each release run `uv run pytest -m nightly`, then
-`uv run scripts/generate_formulas.py`, and commit the records
-(`tests/fixtures/formulas/interval-coverage.json`) with `docs/FORMULAS.md`. Coverage floor 80%.
+`uv run pytest -m live` runs it. Coverage floor 80%.
 The browser tests of the GUI (`tests/e2e`, Playwright) run in the gate and need Chromium
 (installed as above).
 
@@ -115,12 +117,14 @@ The browser tests of the GUI (`tests/e2e`, Playwright) run in the gate and need 
 
 ```
 src/hydrolog/
-├── tool.py       # TOOL: Hydrolog declared to Szkarpawa (groups, notices, ranges, formulas, lines, guide, renderers)
+├── tool.py       # TOOL: Hydrolog declared to Szkarpawa (groups, notices, ranges, formulas, lines, guide, renderers, removed_in)
 ├── catalog/      # groups/<group>.py declarations (+ GROUP_MODULES), notices.py (NOTICES), inputs.py (series, stations)
-├── operations/   # one public function per Hydrolog command (the framework's commands are Szkarpawa's)
+├── operations/   # one public function per Hydrolog command (the framework's commands are Szkarpawa's);
+│                 # _replaced.py: the aliases' run of their Statystyk or Meteorolog replacement (ECO-108)
 ├── cli.py, mcp.py                  # the console scripts `hydrolog` and `hydrolog-mcp`: main() over TOOL
 ├── _render.py                      # the CLI's own layouts: view attribution, report generate, a schematic in one line
-├── gui/          # web GUI (extra [gui]): server.py (serve), _app.py (the page of `hydrolog server`, its own routes),
+├── gui/          # web GUI (extra [gui]): server.py (serve), _app.py (the page of `hydrolog server`, its own routes,
+│                 # and Statystyk's REST API mounted at statystyk/api/v1/ beside the page, ADR-0081),
 │                 # _feedback.py (reports of „Zgłoś uwagę”, SQLite),
 │                 # _admin.py (the admin panel's status and checks), _public.py (a public GUI: request
 │                 # limit, daily totals), _terms.py (the regulamin), _extra.py (the extra's check);
@@ -136,7 +140,9 @@ src/hydrolog/
 │                 # points.py (ControlPointNetwork), rainfall.py, runoff.py, document.py (hydrolog-network/1),
 │                 # schematic.py, _layout.py, _svg.py (the metro-style map, hydrolog-network-schematic/1)
 ├── testing.py    # public builders of the files other projects read (DEV-10.6, ADR-0011, ADR-0012)
-├── runoff/ time/ precipitation/ morphometry/ network/ statistics/ hydrometrics/ soil/
+├── runoff/ time/ precipitation/ morphometry/ network/ hydrometrics/ soil/
+├── statistics/   # the hydrological statistics only (characteristic, low_flows, baseflow, regime, signatures,
+│                 # volumes), on Statystyk's public API; the general ones are Statystyk's, the meteorological Meteorolog's
 ├── reports/ visualization/         # Markdown reports, plots (extra [viz])
 tests/{unit,integration,contract,e2e,fixtures,reference}   # reference/: the corpus of CMP-2.9
 ```
@@ -172,9 +178,13 @@ Registry entry:
 Inputs come from Kartograf (soil rasters, `files[].path` of `--output-dir` downloads) and
 Obserwator (series CSV from `series export --output`; the PMAXTP depth of `precip pmaxtp`
 through its Python API); Hydrograf, Hydraulik and Retman use Hydrolog. Hydrolog depends on
-Szkarpawa (ECO-106): Hydrograf and Hydraulik import `hydrolog.exceptions`,
-`hydrolog.operations`, `hydrolog.nogat_formulas`, `hydrolog.catalog.NOTICES`,
-`hydrolog.testing` and the library packages, which keep their names.
+Szkarpawa (ECO-106), Statystyk (its hydrological statistics, the GUI's statistics and the
+`stats` aliases) and, through 0.14.x, Meteorolog (the `meteo` aliases only; 0.15.0 drops it;
+ECO-108, ADR-0081). Obserwator and Retman still call the aliases `hydrolog stats …` and
+`hydrolog meteo …` and move to `statystyk` and `meteorolog` before 0.15.0. Hydrograf and
+Hydraulik import `hydrolog.exceptions`, `hydrolog.operations`, `hydrolog.nogat_formulas`,
+`hydrolog.catalog.NOTICES`, `hydrolog.testing` and the library packages, which keep their
+names.
 
 ## Deviations
 
@@ -194,8 +204,9 @@ Szkarpawa (ECO-106): Hydrograf and Hydraulik import `hydrolog.exceptions`,
   `api/terms`, `api/feedback`, `api/stats/{event}`, `api/admin/...`, `terms.html`,
   `schemas/`) serve that page only, without a version or OpenAPI; its computations call
   `hydrolog server`'s `/api/v1` (ADR-0075), Hydrolog's REST interface, which agents use
-  like the CLI, MCP or Python.
-- DOC-4.2: the groups `route`, `stats`, `hydrometrics`, `meteo` and `tc` have one line each
-  in the command index of `AGENTS.md` instead of one per command, to keep the guide within
-  16 KiB (ADR-0009, ADR-0022, ADR-0032); `commands list` and `commands schema` still give
-  every command.
+  like the CLI, MCP or Python, and its statistics Statystyk's REST API, which the GUI's
+  server mounts at `statystyk/api/v1/` (ADR-0081).
+- DOC-4.2: the groups `tc`, `route`, `stats` and `hydrometrics` have one line each in the
+  command index of `AGENTS.md` instead of one per command, to keep the guide within 16 KiB
+  (ADR-0009, ADR-0022, ADR-0032; `_COMPACT_GROUPS` of `src/hydrolog/_guide.py`); `commands
+  list` and `commands schema` still give every listed command.

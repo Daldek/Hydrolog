@@ -1,16 +1,17 @@
 // The form model of one catalog command (plan D11): a pure module without Preact, so a kit
-// component can wrap it later. It turns a commands-1 entry into fields, checks values
-// against the catalog's types and bounds, and builds the options a run sends.
+// component can wrap it later. It turns a commands-1 entry of a program's catalog
+// (Hydrolog's, Statystyk's) into fields, checks values against the catalog's types and
+// bounds, and builds the options a run sends.
 //
 // Values of a form are what a person typed: numbers and series as text, choices as text,
 // booleans as booleans, chips as lists of text, JSON as text. The chosen group of a
 // command-level `one_of` is the value under ONE_OF_KEY: the index of the group in the
 // catalog.
 //
-// An option with a `path_role` names a file on the computer that runs the command:
-// `hydrolog server` refuses it (403, reason local_option), so a form never offers one, nor
-// what only serves such a file (offeredParts). A person's file is read in the browser and
-// its data go inline (series-field.js, json-field.js).
+// An option with a `path_role` names a file on the computer that runs the command: the
+// server refuses it (403, reason local_option), so a form never offers one, nor what only
+// serves such a file (offeredParts). A person's file is read in the browser and its data
+// go inline (series-field.js, json-field.js).
 
 import { inputText, parseNumber } from "../format.js";
 import { t } from "../labels/common.js";
@@ -22,6 +23,7 @@ import {
   oneOf as oneOfLabels,
   options as optionLabels,
 } from "../labels/options.js";
+import { docName } from "../programs.js";
 import { unitLabel } from "../labels/units.js";
 
 /** The key of `values` holding the catalog index of the chosen `one_of` group. */
@@ -201,14 +203,16 @@ function shownValue(value) {
 /**
  * Turn one catalog command into the fields of its form.
  *
- * @param {object} commandDoc a hydrolog-commands/1 document of one command, or its entry
+ * @param {object} commandDoc a `<program>-commands/1` document of one command, or its
+ *   entry (Hydrolog's)
  * @param {{labels?: Object<string, string>, hide?: string[], values?: object}} [settings]
  *   label overrides by option name (before the command's own labels and the shared
  *   ones), options the caller supplies itself (not shown, not checked, not sent), and
  *   the current values (the chosen group, `excludes`)
- * @returns {{command: object, fields: object[], groups: object[], oneOf: object|null}}
- *   the entry; the fields of the options offered (offeredParts) in catalog order; the
- *   sections of the form (`main`, sections named by the catalog, `more` „Opcje
+ * @returns {{command: object, name: string, fields: object[], groups: object[], oneOf:
+ *   object|null}} the entry; the page's name of the command (programs.js), which keys
+ *   its own labels; the fields of the options offered (offeredParts) in catalog order;
+ *   the sections of the form (`main`, sections named by the catalog, `more` „Opcje
  *   dodatkowe”), each listing field names and, in `main`, ONE_OF_KEY where the `one_of`
  *   choice stands; the `one_of` choice of two groups or more offered, with its title, the
  *   chosen group's catalog index and each group's catalog index, label, members and fields
@@ -216,9 +220,10 @@ function shownValue(value) {
  */
 export function fieldModel(commandDoc, settings = {}) {
   const entry = commandEntry(commandDoc);
+  const name = docName(commandDoc);
   const hide = new Set(settings.hide || []);
   const values = settings.values || {};
-  const own = Object.hasOwn(commandOptions, entry.name) ? commandOptions[entry.name] : {};
+  const own = Object.hasOwn(commandOptions, name) ? commandOptions[name] : {};
   const labels = { ...optionLabels, ...own, ...(settings.labels || {}) };
   const parts = offeredParts(entry);
   // The one group a choice keeps is no choice: its members are required, the options
@@ -281,7 +286,7 @@ export function fieldModel(commandDoc, settings = {}) {
 
   let oneOf = null;
   if (parts.groups.length > 1) {
-    const named = Object.hasOwn(oneOfLabels, entry.name) ? oneOfLabels[entry.name] : null;
+    const named = Object.hasOwn(oneOfLabels, name) ? oneOfLabels[name] : null;
     const asked = Number(values[ONE_OF_KEY]);
     const chosen = parts.groups.some((group) => group.index === asked) ? asked : parts.groups[0].index;
     oneOf = {
@@ -322,7 +327,7 @@ export function fieldModel(commandDoc, settings = {}) {
   if (oneOf && !main.names.includes(ONE_OF_KEY)) main.names.push(ONE_OF_KEY);
   more.open = main.names.length + sections.size <= 1;
   const sectionList = [main, ...sections.values(), more].filter((section) => section.names.length);
-  return { command: entry, fields, groups: sectionList, oneOf };
+  return { command: entry, name, fields, groups: sectionList, oneOf };
 }
 
 /**

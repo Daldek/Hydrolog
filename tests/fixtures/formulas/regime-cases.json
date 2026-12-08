@@ -1249,5 +1249,84 @@
    "spring month the larger of March and April, summer month the largest of June to August, 'nearly equal' at least 0.95 of spring, the types tested in the order 5, 4, 1 to 3 (Hydrolog's reading, ADR-0031)"
   ],
   "status": "single_source"
+ },
+ {
+  "formula": "seasonality_index",
+  "case_id": "sumner-equal-months",
+  "source": {
+   "citation": "Sumner, G., Homar, V. and Ramis, C. (2001). Precipitation seasonality in eastern and southern coastal Spain. International Journal of Climatology 21, 219-247",
+   "access": "open",
+   "locator": "eq. 1, p. 225: SI = 0 when every month has the same total"
+  },
+  "inputs": {
+   "monthly_mm": [
+    10.0,
+    10.0,
+    10.0,
+    10.0,
+    10.0,
+    10.0,
+    10.0,
+    10.0,
+    10.0,
+    10.0,
+    10.0,
+    10.0
+   ]
+  },
+  "expected": {
+   "si": 0.0
+  },
+  "conventions": [
+   "twelve monthly totals"
+  ],
+  "status": "second_source",
+  "second_source": {
+   "citation": "Zambrano-Bigiarini, M. hydroTSM: time series management and analysis for hydrological modelling, R package (CRAN)",
+   "locator": "si(): the seasonality index of Walsh and Lawler (1981), from 0 to 1.83, and its classes",
+   "url": "https://cran.r-project.org/package=hydroTSM",
+   "access": "open"
+  }
+ },
+ {
+  "formula": "seasonality_index",
+  "case_id": "sumner-one-month",
+  "source": {
+   "citation": "Sumner, G., Homar, V. and Ramis, C. (2001). Precipitation seasonality in eastern and southern coastal Spain. International Journal of Climatology 21, 219-247",
+   "access": "open",
+   "locator": "eq. 1, p. 225: SI = 1.83 when one month has all the precipitation"
+  },
+  "inputs": {
+   "monthly_mm": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    50.0
+   ]
+  },
+  "expected": {
+   "si": 1.83
+  },
+  "printed_precision": {
+   "si": 0.01
+  },
+  "conventions": [
+   "twelve monthly totals"
+  ],
+  "status": "second_source",
+  "second_source": {
+   "citation": "Zambrano-Bigiarini, M. hydroTSM: time series management and analysis for hydrological modelling, R package (CRAN)",
+   "locator": "si(): the seasonality index of Walsh and Lawler (1981), from 0 to 1.83, and its classes",
+   "url": "https://cran.r-project.org/package=hydroTSM",
+   "access": "open"
+  }
  }
 ]

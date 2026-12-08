@@ -1,6 +1,6 @@
 {
   "command": "meteo snow",
-  "computation_version": 1,
+  "computation_version": 2,
   "cases": [
     {
       "name": "example-1",
@@ -173,6 +173,15 @@
         },
         "notices": [
           {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "meteo snow",
+              "replacement": "meteorolog climate snow",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
             "level": "info",
             "code": "short_reference_period",
             "details": {
@@ -184,7 +193,7 @@
           }
         ]
       },
-      "sha256": "e803bbbe850309ce4bc2fe937691872063ec6be9bf92b7292f8ec8aa8d130b91"
+      "sha256": "8075eada4fd35f40d10690b1caba8d0abd31de06925c25ea177ac0f016a7593e"
     },
     {
       "name": "inline",
@@ -471,6 +480,15 @@
         },
         "notices": [
           {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "meteo snow",
+              "replacement": "meteorolog climate snow",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
             "level": "info",
             "code": "short_reference_period",
             "details": {
@@ -482,7 +500,7 @@
           }
         ]
       },
-      "sha256": "4444cb9287a6d6f2f2a1601f368b2d5bb55d2661e48391ae96808fd637539c2b"
+      "sha256": "3caa0cae384675d5ba0dd22fcbea0ae089c1783c280b8a807c679d121c7735df"
     },
     {
       "name": "period",
@@ -609,6 +627,15 @@
         },
         "notices": [
           {
+            "level": "warning",
+            "code": "deprecated",
+            "details": {
+              "name": "meteo snow",
+              "replacement": "meteorolog climate snow",
+              "removed_in": "0.15.0"
+            }
+          },
+          {
             "level": "info",
             "code": "short_reference_period",
             "details": {
@@ -620,7 +647,7 @@
           }
         ]
       },
-      "sha256": "50cfb103493e12c255b19ef21f055b76d84128a017f61d7d886f3f9417148568"
+      "sha256": "2f0048a248b8aac41969f937d60c9cb840b0d70ab0f9ee40fff292e04164001d"
     },
     {
       "name": "error-period-without-values",

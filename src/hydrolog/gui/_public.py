@@ -8,11 +8,12 @@ the app then wraps every request in :class:`PublicGuard`:
   default). Static files are not counted (the page's files, its ``schemas/…``), nor
   the reads of the catalog (:data:`CATALOG_READS`: ``api/v1/commands/list``,
   ``api/v1/commands/schema``, ``api/v1/view/…``, ``api/v1/server``,
-  ``api/v1/openapi.json``), which are as static as the files: the same for everyone
+  ``api/v1/openapi.json``, and the same reads of Statystyk's API under
+  :data:`STATYSTYK_PREFIX`), which are as static as the files: the same for everyone
   while the server runs, and many of them per page load. Over the limit a request
-  gets ``429`` with ``Retry-After``: an API route the problem document of
-  ``rate_limited``, a page „Zbyt wiele żądań. Spróbuj ponownie za <n> s.”. An address
-  stays in memory for its window only and is never written.
+  gets ``429`` with ``Retry-After``: an API route (:func:`is_api`, Statystyk's too) the
+  problem document of ``rate_limited``, a page „Zbyt wiele żądań. Spróbuj ponownie za
+  <n> s.”. An address stays in memory for its window only and is never written.
 * **Access log**: not this module's. ``hydrolog gui serve`` writes it in every run,
   public or not, with :class:`szkarpawa.nogat_logging.AccessLog` outside this
   guard (Nogat DEV-12.4 to DEV-12.9).
@@ -68,12 +69,14 @@ __all__ = [
     "CATALOG_READS",
     "STATS_FILE",
     "STATS_KEYS",
+    "STATYSTYK_PREFIX",
     "DailyStats",
     "Public",
     "PublicGuard",
     "RateLimiter",
     "Upkeep",
     "is_admin",
+    "is_api",
     "is_counted",
     "is_page",
     "load_public",
@@ -94,14 +97,21 @@ STATS_KEYS: Final[tuple[str, ...]] = (
 """The totals of a day, in the order of DEV-15.11."""
 FLUSH_S: Final = 300.0
 """How often the day's line is rewritten while it changes [s] (DEV-15.11: <= 600)."""
+STATYSTYK_PREFIX: Final = "/statystyk"
+"""Where the GUI's app serves Statystyk's API (``/statystyk/api/v1/…``,
+:mod:`hydrolog.gui._app`): its requests are limited, counted and refused as those of
+the app's own API."""
 CATALOG_READS: Final = (
-    rf"^{API_BASE}/(commands/(list|schema)|server|openapi\.json)$|^{API_BASE}/view/"
+    rf"^(?:{STATYSTYK_PREFIX})?{API_BASE}/(commands/(list|schema)|server|openapi\.json)$"
+    rf"|^(?:{STATYSTYK_PREFIX})?{API_BASE}/view/"
 )
 """The reads of the catalog, a regular expression of the path below the app's prefix:
-the command list and documents, the page's views, ``nogat-server/1`` and OpenAPI."""
+the command list and documents, the page's views, ``nogat-server/1`` and OpenAPI, of
+Hydrolog's API and of Statystyk's."""
 
 _LOG = logging.getLogger(__name__)
 _CATALOG = re.compile(CATALOG_READS)
+_APIS = re.compile(rf"^(?:{STATYSTYK_PREFIX})?/api/")
 _READS = frozenset({"GET", "HEAD"})
 _DAY = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 _TERMS_VERSION = re.compile(rb"<p>Wersja ([0-9]+\.[0-9]+),")
@@ -141,14 +151,23 @@ def route_path(scope: Scope) -> str:
     return path[len(root) :] if root and path.startswith(root) else path
 
 
+def is_api(route: str) -> bool:
+    """Tell whether a route is an API's, ``/api/…`` or Statystyk's ``/statystyk/api/…``.
+
+    ``/api/…`` holds Hydrolog's API and the page's own routes; Statystyk's is under
+    :data:`STATYSTYK_PREFIX`.
+    """
+    return _APIS.match(route) is not None
+
+
 def is_counted(method: str, route: str) -> bool:
     """Tell whether the request limit counts a request (DEV-15.9).
 
-    Every request but static files and the reads of the catalog: a path under
-    ``/api/`` other than a read of :data:`CATALOG_READS`, and a page, a path that ends
-    with ``/`` or ``.html`` or whose last name has no extension.
+    Every request but static files and the reads of the catalog: a path of an API
+    (:func:`is_api`) other than a read of :data:`CATALOG_READS`, and a page, a path
+    that ends with ``/`` or ``.html`` or whose last name has no extension.
     """
-    if route.startswith("/api/"):
+    if is_api(route):
         return not (method in _READS and _CATALOG.search(route))
     name = route.rsplit("/", 1)[-1]
     return "." not in name or name.endswith(".html")
@@ -170,7 +189,7 @@ def is_page(method: str, route: str) -> bool:
     """
     return (
         method in _READS
-        and not route.startswith("/api/")
+        and not is_api(route)
         and not is_admin(route)
         and is_counted(method, route)
     )
@@ -548,11 +567,7 @@ class PublicGuard:
         self, scope: Scope, receive: Receive, send: Send, route: str, wait: int
     ) -> None:
         """Answer ``429``: an API route's problem document, else the Polish page."""
-        response = (
-            self._refusal(scope, wait)
-            if route.startswith("/api/")
-            else _retry_page(wait)
-        )
+        response = self._refusal(scope, wait) if is_api(route) else _retry_page(wait)
         response.headers["retry-after"] = str(wait)
         self._secure(response.headers, scope)
         await response(scope, receive, send)

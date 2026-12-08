@@ -44,6 +44,7 @@ from pathlib import Path
 from typing import Any
 
 from playwright.sync_api import Locator, Page, Request, Route, expect
+from statystyk.tool import TOOL as STATYSTYK
 
 from hydrolog import _pmaxtp
 from hydrolog._attribution import provider_lines
@@ -288,10 +289,13 @@ def expected(options: dict[str, Any]) -> dict[str, Any]:
 
 
 def served(command: str) -> list[dict[str, Any]]:
-    """Return the typical ranges Hydrolog serves for ``command`` (its catalog entry)."""
-    entry = TOOL.run_command("commands schema", {"command": command}).to_dict()[
-        "result"
-    ]["commands"][0]
+    """Return the typical ranges a program serves for ``command`` (its catalog entry):
+    Hydrolog's, or Statystyk's of ``statystyk <group> <verb>``."""
+    program, _, name = command.partition(" ")
+    tool, name = (STATYSTYK, name) if program == "statystyk" else (TOOL, command)
+    entry = tool.run_command("commands schema", {"command": name}).to_dict()["result"][
+        "commands"
+    ][0]
     found: list[dict[str, Any]] = entry["typical_ranges"]
     return found
 
@@ -1588,7 +1592,7 @@ def test_a_reference_of_statistics_is_drawn_on_the_hydrograph(tab: Tab) -> None:
 # --- explanations (i) ----------------------------------------------------------
 
 
-def test_the_explanations_show_exactly_the_ranges_hydrolog_serves(tab: Tab) -> None:
+def test_the_explanations_show_exactly_the_ranges_the_programs_serve(tab: Tab) -> None:
     page = open_hydrograph(tab)
     # Statystyka and Sieć, mounted with the shell, register theirs once their documents
     # arrive
@@ -1600,7 +1604,11 @@ def test_the_explanations_show_exactly_the_ranges_hydrolog_serves(tab: Tab) -> N
     shown: dict[str, dict[str, Any]] = page.evaluate(EXPLAINED)
     documents = {
         command: served(command)
-        for command in ["hydrograph generate", "tc watershed", "stats flood-frequency"]
+        for command in [
+            "hydrograph generate",
+            "tc watershed",
+            "statystyk series frequency",
+        ]
     }
     every = [found for ranges in documents.values() for found in ranges]
     schema = page.request.get(tab.base + "schemas/hydrolog-network-1.schema.json")
@@ -1610,8 +1618,8 @@ def test_the_explanations_show_exactly_the_ranges_hydrolog_serves(tab: Tab) -> N
         if branch["properties"].get("method", {}).get("const") == "muskingum"
     )
 
-    # Nothing of the GUI's own: each range is one Hydrolog serves, as it serves it, and
-    # Muskingum's X has the bounds of the network's schema
+    # Nothing of the GUI's own: each range is one Hydrolog or Statystyk serves, as it
+    # serves it, and Muskingum's X has the bounds of the network's schema
     for info, entry in shown.items():
         for found in entry["ranges"]:
             if info.startswith("routing."):
@@ -1627,7 +1635,7 @@ def test_the_explanations_show_exactly_the_ranges_hydrolog_serves(tab: Tab) -> N
     for found in [
         *documents["hydrograph generate"],
         *documents["tc watershed"],
-        *documents["stats flood-frequency"],
+        *documents["statystyk series frequency"],
     ]:
         assert found in registered, found
     # Lutz's area, which `hydrograph generate` serves, in Nash's explanation

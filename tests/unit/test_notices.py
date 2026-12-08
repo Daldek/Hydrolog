@@ -26,16 +26,12 @@ from szkarpawa import (
 
 from hydrolog._warnings import (
     LIBRARY_WARNINGS,
-    DistributionLeftOut,
     HydrologWarning,
     IncompleteYears,
     IntervalNotComputed,
     IuhPeakUndefined,
-    KsTestApproximate,
     NegativeQuantiles,
-    OutsideSupport,
     PositionsIgnored,
-    ShortRecord,
     SmallSample,
     UhModelMismatch,
     UhSubsteps,
@@ -81,19 +77,6 @@ SAMPLES = {
         "source": None,
     },
     SmallSample: {"years": 6, "minimum": 10},
-    ShortRecord: {"years": 20, "minimum": 30},
-    KsTestApproximate: {},
-    DistributionLeftOut: {
-        "distribution": "weibull",
-        "fit_method": "moments",
-        "reason": "out_of_range",
-        "cause": "The method of moments cannot fit the Weibull distribution",
-    },
-    OutsideSupport: {
-        "distribution": "pearson3",
-        "fit_method": "l_moments",
-        "values": [81.6, 87.2],
-    },
     NegativeQuantiles: {"return_periods": [500.0, 1000.0], "zero_return_period": 312.5},
     IntervalNotComputed: {
         "reason": "below_physical_range",
@@ -146,10 +129,6 @@ class TestLibraryWarnings:
     def test_the_codes_of_the_classes(self):
         assert [kind.code() for kind in LIBRARY_WARNINGS] == [
             "small_sample",
-            "short_record",
-            "ks_test_approximate",
-            "distribution_left_out",
-            "outside_support",
             "negative_quantiles",
             "interval_not_computed",
             "incomplete_years",
