@@ -37,12 +37,12 @@ katalogu oraz rozdziały, których przykłady je uruchamiają. Kreska oznacza po
 | `hydrolog scs effective` | Oblicz opad efektywny metodą SCS-CN z sumy opadu lub hietogramu. | [3](03-opad-efektywny.md) |
 | `hydrolog precip areal` | Oblicz opad obszarowy z posterunków: średnia arytmetyczna, Thiessen, IDW lub izohiety. | [2](02-opad.md) |
 | `hydrolog precip hyetograph` | Oblicz hietogram opadu projektowego: blokowy, trójkątny, beta lub Euler II. | [2](02-opad.md) |
-| `hydrolog precip pmaxtp` | Pobierz z IMGW-PIB wysokość opadu PMAXTP dla punktu, czasu trwania i prawdopodobieństwa. | [2](02-opad.md) |
+| `hydrolog precip pmaxtp` | Pobierz z IMGW-PIB wysokość opadu PMAXTP dla punktu, czasu trwania i prawdopodobieństwa. | [2](02-opad.md), [12](12-studia-przypadkow.md) |
 | `hydrolog uh clark` | Oblicz hydrogram jednostkowy Clarka z tc oraz stałej retencji R lub stosunku R/tc. | [5](05-hydrogram-jednostkowy.md) |
 | `hydrolog uh nash` | Oblicz hydrogram jednostkowy Nasha z n i K, metodą Lutza lub regresją miejską. | [5](05-hydrogram-jednostkowy.md) |
 | `hydrolog uh scs` | Oblicz hydrogram jednostkowy SCS (NRCS) z powierzchni i czasu koncentracji. | [5](05-hydrogram-jednostkowy.md) |
 | `hydrolog uh snyder` | Oblicz syntetyczny hydrogram jednostkowy Snydera z L, Lc oraz współczynników Ct i Cp. | [5](05-hydrogram-jednostkowy.md) |
-| `hydrolog hydrograph generate` | Oblicz projektowy hydrogram odpływu bezpośredniego: opad, SCS-CN, hydrogram jednostkowy, splot. | [2](02-opad.md), [4](04-czas-koncentracji.md), [5](05-hydrogram-jednostkowy.md) |
+| `hydrolog hydrograph generate` | Oblicz projektowy hydrogram odpływu bezpośredniego: opad, SCS-CN, hydrogram jednostkowy, splot. | [2](02-opad.md), [4](04-czas-koncentracji.md), [5](05-hydrogram-jednostkowy.md), [12](12-studia-przypadkow.md) |
 | `hydrolog route cascade` | Przeprowadź hydrogram przez kaskadę n zbiorników liniowych (Nash, Kalinin-Miljukow). | [6](06-transformacja-fali.md) |
 | `hydrolog route lag` | Przeprowadź hydrogram metodą lagu: odpływ to dopływ przesunięty w czasie. | [6](06-transformacja-fali.md) |
 | `hydrolog route level-pool` | Przeprowadź hydrogram przez zbiornik z tabelą pojemność-odpływ (level pool). | [6](06-transformacja-fali.md) |
@@ -63,8 +63,8 @@ katalogu oraz rozdziały, których przykłady je uruchamiają. Kreska oznacza po
 | `hydrolog stats low-flow-sequences` | Wykryj ciągi niżówkowe (susze) poniżej progu | [8](08-przeplywy-charakterystyczne-nizowki.md) |
 | `hydrolog stats mann-kendall` | Zbadaj trend monotoniczny szeregu testem Manna–Kendalla i oszacuj nachylenie Sena | [10](10-jednorodnosc-i-trend.md) |
 | `hydrolog stats monthly` | Oblicz statystyki miesięczne z przedziałem ufności średniej (t-Studenta) | – |
-| `hydrolog stats regime` | Oblicz reżim odpływu: współczynniki Pardégo, typ reżimu Dynowskiej i sezonowość | [9](09-rezim-i-zmiennosc.md) |
-| `hydrolog stats runoff-volume` | Oblicz roczne i miesięczne objętości odpływu oraz krzywą sumową roku | – |
+| `hydrolog stats regime` | Oblicz reżim odpływu: współczynniki Pardégo, typ reżimu Dynowskiej i sezonowość | [9](09-rezim-i-zmiennosc.md), [12](12-studia-przypadkow.md) |
+| `hydrolog stats runoff-volume` | Oblicz roczne i miesięczne objętości odpływu oraz krzywą sumową roku | [9](09-rezim-i-zmiennosc.md), [12](12-studia-przypadkow.md) |
 | `hydrolog stats seasonality` | Oblicz średni termin i koncentrację dat maksimów albo minimów rocznych | [9](09-rezim-i-zmiennosc.md) |
 | `hydrolog stats threshold-events` | Znajdź epizody i dni powyżej albo poniżej progu w szeregu dobowym | – |
 | `hydrolog hydrometrics rating-curve` | Dopasuj krzywą przepływu Q = a·(H − H₀)^b do par stan–przepływ | [9](09-rezim-i-zmiennosc.md) |
@@ -78,11 +78,11 @@ katalogu oraz rozdziały, których przykłady je uruchamiają. Kreska oznacza po
 | `hydrolog soil hsg` | Zapisz GeoTIFF z grupami HSG sklasyfikowanymi z rastrów iłu, piasku i pyłu. | [3](03-opad-efektywny.md) |
 | `hydrolog soil hsg-stats` | Oblicz powierzchnie i udziały grup HSG A-D z rastra HSG, opcjonalnie w prostokącie bbox. | [3](03-opad-efektywny.md) |
 | `hydrolog soil texture` | Oblicz klasę uziarnienia USDA i grupę hydrologiczną gleby A-D dla jednej próbki gleby. | [3](03-opad-efektywny.md) |
-| `hydrolog report generate` | Utwórz raport obliczeniowy hydrogramu projektowego w Markdown. | – |
-| `hydrolog view attribution` | Podaj wiersze, których wymagają regulaminy dostawców danych, i wiersze wycofane. | – |
+| `hydrolog report generate` | Utwórz raport obliczeniowy hydrogramu projektowego w Markdown. | [12](12-studia-przypadkow.md) |
+| `hydrolog view attribution` | Podaj wiersze, których wymagają regulaminy dostawców danych, i wiersze wycofane. | [12](12-studia-przypadkow.md) |
 | `hydrolog config show` | Pokaż obowiązujące ustawienia narzędzia i źródło każdego. | – |
 | `hydrolog gui serve` | Uruchom przeglądarkowy interfejs Hydrologa na tym komputerze. | – |
-| `hydrolog commands batch` | Uruchom wywołania katalogu (plik JSON Lines albo podane wprost) w jednym procesie. | – |
+| `hydrolog commands batch` | Uruchom wywołania katalogu (plik JSON Lines albo podane wprost) w jednym procesie. | [12](12-studia-przypadkow.md) |
 | `hydrolog commands guide` | Wygeneruj z katalogu przewodnik (AGENTS.md, llms.txt, blok) dla agentów. | – |
 | `hydrolog commands list` | Wylistuj komendy katalogu: nazwa, operation_id i opis. | – |
 | `hydrolog commands schema` | Zwróć opcje, wynik i zasady jednej komendy albo strony katalogu. | – |
