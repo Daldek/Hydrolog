@@ -5,8 +5,9 @@ najwięcej wody, kiedy najmniej i jak wyraźne są te pory. W Polsce rytm ten ks
 (zasilanie śnieżne, niwalne) i deszcze (zasilanie deszczowe, pluwialne). Rozdział opisuje miary, którymi Hydrolog
 charakteryzuje reżim: współczynniki Pardégo, typ reżimu według Dynowskiej i wskaźnik sezonowości Walsha i Lawlera, oraz
 statystykę kołową terminów wezbrań i niżówek i analizę harmoniczną cyklu rocznego, które od wersji 0.14.0 liczy
-Statystyk. Dwa ostatnie podrozdziały dotyczą stanów wody: krzywej natężenia przepływu, która zamienia stany na
-przepływy, i stref stanów wody Rybczyńskiego.
+Statystyk. Podrozdziały 9.7 i 9.8 dotyczą stanów wody: krzywej natężenia przepływu, która zamienia stany na
+przepływy, i stref stanów wody Rybczyńskiego. Ostatni, 9.9, przelicza przepływy dobowe na objętości odpływu miesięcy i
+lat hydrologicznych.
 
 Wszystkie te miary opisują przeciętny rok wielolecia albo zbiór wartości z wielu lat. Same nie rozstrzygają, czy
 reżim się zmienia; do tego służą testy trendu i jednorodności z rozdziału 10.
@@ -69,6 +70,105 @@ podobne z roku na rok. Dzięki temu opady zimy i wywołany nimi odpływ roztopow
 
 W wynikach poleceń `stats` miesiące następują w kolejności roku hydrologicznego (pole `months`), a opcje
 `--first-year` i `--last-year` wskazują lata hydrologiczne, nazwane tak jak u IMGW-PIB.
+
+Kalendarz roku hydrologicznego opisują jeszcze trzy proste reguły. Rok zaczyna się 1 listopada roku
+kalendarzowego poprzedzającego jego nazwę:
+
+<!-- spec:hydrological_year_start -->
+
+<a id="spec-hydrological_year_start"></a>
+
+> **Początek roku hydrologicznego** · wzór grupy B `hydrological_year_start` (Tier B, CMP-2.2)
+>
+> **Definicja:** Pierwszy dzień roku hydrologicznego: 1 listopada roku kalendarzowego poprzedzającego rok jego nazwy. (źr. 1)
+>
+> **Konwencja:** Rok nosi nazwę roku kalendarzowego, w którym się kończy.
+>
+> **Stałe**
+>
+> | Symbol | Stała | Znaczenie | Wartość | Jednostka | Źródło |
+> |---|---|---|---|---|---|
+> | – | `first_month` | Pierwszy miesiąc roku hydrologicznego | 11 | mies. | (źr. 1) |
+>
+> **Źródła** (opisy w brzmieniu specyfikacji)
+>
+> 1. IMGW-PIB, public hydrological data: hydrologia_info_ogolne.txt (file of 2020-06-23), 'rok hydrologiczny 2016 to okres od 1.11.2015 r. do 31.10.2016 r.'; 'półrocze zimowe odpowiada okresowi 1.11.2015-30.04.2016, natomiast półrocze letnie - okresowi 1.05.2016-31.10.2016' <https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/dane_hydrologiczne/hydrologia_info_ogolne.txt>
+>
+> Funkcja `hydrolog.statistics._hydrological_year.hydrological_year_start`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
+
+<!-- /spec:hydrological_year_start -->
+
+Rok liczy 366 dni, gdy obejmuje 29 lutego, czyli gdy jego nazwa jest rokiem przestępnym (rok
+hydrologiczny 2016 ma 366 dni, choć zaczyna się w 2015 r.):
+
+<!-- spec:days_in_hydrological_year -->
+
+<a id="spec-days_in_hydrological_year"></a>
+
+> **Liczba dni roku hydrologicznego** · wzór grupy B `days_in_hydrological_year` (Tier B, CMP-2.2)
+>
+> **Definicja:** Liczba dni kalendarzowych roku hydrologicznego: 366, gdy jego nazwa jest rokiem przestępnym, w przeciwnym razie 365. (źr. 1)
+>
+> **Konwencja:** Rok obejmuje 29 lutego roku kalendarzowego, od którego bierze nazwę; lata przestępne kalendarza gregoriańskiego to wielokrotności 4, które nie są wielokrotnościami 100, chyba że są wielokrotnościami 400 (2000 przestępny, 2100 zwykły).
+>
+> **Źródła** (opisy w brzmieniu specyfikacji)
+>
+> 1. IMGW-PIB, public hydrological data: hydrologia_info_ogolne.txt (file of 2020-06-23), 'rok hydrologiczny 2016 to okres od 1.11.2015 r. do 31.10.2016 r.'; 'półrocze zimowe odpowiada okresowi 1.11.2015-30.04.2016, natomiast półrocze letnie - okresowi 1.05.2016-31.10.2016' <https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/dane_hydrologiczne/hydrologia_info_ogolne.txt>
+>
+> Funkcja `hydrolog.statistics._hydrological_year.days_in_hydrological_year`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
+
+<!-- /spec:days_in_hydrological_year -->
+
+Dni roku numeruje się od 1 listopada. Od 1 marca ta sama data ma w roku przestępnym numer o jeden
+większy niż w roku zwykłym, więc numer dnia nie wskazuje daty i porównując lata, trzeba o tym
+pamiętać (p. 9.9):
+
+<!-- spec:hydrological_day_of_year -->
+
+<a id="spec-hydrological_day_of_year"></a>
+
+> **Numer dnia w roku hydrologicznym** · wzór grupy B `hydrological_day_of_year` (Tier B, CMP-2.2)
+>
+> **Definicja:** Numer dnia daty w jej roku hydrologicznym: liczba dni od 1 listopada plus jeden. (źr. 1)
+>
+> **Konwencja:** 1 listopada to dzień 1, a 29 lutego dzień 121; od 1 marca dni roku przestępnego mają numer o jeden większy niż w roku zwykłym (1 marca to dzień 122 albo 121, 31 października dzień 366 albo 365): numer dnia nie wskazuje daty kalendarzowej.
+>
+> **Stałe**
+>
+> | Symbol | Stała | Znaczenie | Wartość | Jednostka | Źródło |
+> |---|---|---|---|---|---|
+> | – | `first_month` | Pierwszy miesiąc roku hydrologicznego | 11 | mies. | (źr. 1) |
+>
+> **Źródła** (opisy w brzmieniu specyfikacji)
+>
+> 1. IMGW-PIB, public hydrological data: hydrologia_info_ogolne.txt (file of 2020-06-23), 'rok hydrologiczny 2016 to okres od 1.11.2015 r. do 31.10.2016 r.'; 'półrocze zimowe odpowiada okresowi 1.11.2015-30.04.2016, natomiast półrocze letnie - okresowi 1.05.2016-31.10.2016' <https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/dane_hydrologiczne/hydrologia_info_ogolne.txt>
+>
+> Funkcja `hydrolog.statistics._hydrological_year.hydrological_day_of_year`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
+
+<!-- /spec:hydrological_day_of_year -->
+
+Szereg dobowy Hydrolog układa na pełnym kalendarzu od pierwszej do ostatniej daty. Dzień, którego
+brak w pliku albo który nie ma wartości, pozostaje pusty i niczego się za niego nie uzupełnia
+(ADR-0029); obliczenia, które wymagają pełnego roku, takie jak objętości odpływu w p. 9.9, uznają rok
+z takim dniem za niepełny:
+
+<!-- spec:daily_calendar -->
+
+<a id="spec-daily_calendar"></a>
+
+> **Szereg na pełnym kalendarzu dobowym** · wzór grupy B `daily_calendar` (Tier B, CMP-2.2)
+>
+> **Definicja:** Każdy dzień od pierwszej do ostatniej daty szeregu, z jego wartością. (źr. 1)
+>
+> **Konwencja:** Dzień, którego daty brak w szeregu albo którego wartość to NaN, nie ma wartości (NaN); żadna wartość nie jest uzupełniana.
+>
+> **Źródła** (opisy w brzmieniu specyfikacji)
+>
+> 1. Hydrolog, ADR-0029: station analyses for Obserwator, docs/decisions/0029-station-analyses-for-obserwator.md: a day whose date is absent or whose value is empty has no value
+>
+> Funkcja `hydrolog.statistics._hydrological_year.on_daily_calendar`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
+
+<!-- /spec:daily_calendar -->
 
 **Typowe błędy.** Liczenie średnich miesięcznych i ekstremów w latach kalendarzowych i porównywanie ich z rocznikami
 IMGW-PIB: wezbranie roztopowe z przełomu roku trafia wtedy do innego roku niż w roczniku. Przypisanie jesiennych
@@ -712,6 +812,59 @@ obejmowały cały zakres stanów (WMO 2010, s. II.1-3).
 
 <!-- /spec:rating_curve_fit -->
 
+**Punkt startowy.** Poszukiwanie $H_0$ zaczyna się od wartości podanej opcją `--h0-initial`, a bez niej od stanu
+położonego poniżej najniższego stanu o dziesiątą część rozstępu stanów, nie mniej niż o jedną jednostkę stanów. Start
+zależy więc od jednostki (cm albo m); w teście porównawczym Hydrologa starty od 0,1 do 1 rozstępu poniżej najniższego
+stanu dawały to samo minimum (`docs/COMPUTATION_PATHS.md`, p. 3.8):
+
+<!-- spec:rating_curve_start -->
+
+<a id="spec-rating_curve_start"></a>
+
+> **Punkt startowy poszukiwania stanu przepływu zerowego krzywej natężenia przepływu** · wzór grupy B `rating_curve_start` (Tier B, CMP-2.2)
+>
+> **Definicja:** Bez `h0_initial` poszukiwanie zaczyna się od H0 = min(H) - max(1, 0.1 (max(H) - min(H))), poniżej każdego stanu niezależnie od znaku stanów. (źr. 1)
+>
+> **Konwencja:** Co najmniej jedna jednostka stanów (1 cm albo 1 m), więc punkt startowy zależy od jednostki; w teście porównawczym Hydrologa na syntetycznych krzywych starty od 0,1 do 1 rozstępu poniżej najniższego stanu prowadziły do tego samego minimum metody najmniejszych kwadratów.
+>
+> **Stałe**
+>
+> | Symbol | Stała | Znaczenie | Wartość | Jednostka | Źródło |
+> |---|---|---|---|---|---|
+> | – | `start_fraction` | Ułamek rozstępu stanów, o który start poszukiwania stanu przepływu zerowego leży poniżej najniższego stanu | 0,1 | – | (źr. 2) |
+>
+> **Źródła** (opisy w brzmieniu specyfikacji)
+>
+> 1. Hydrolog, docs/COMPUTATION_PATHS.md, sect. 3.8, the H0 starting point (0.8.0); the R oracle of the research starts there too (tests/oracles/rating_curve/r_rating_oracle.R)
+> 2. Hydrolog, docs/COMPUTATION_PATHS.md, sect. 3.8, the H0 starting point
+>
+> Funkcja `hydrolog.hydrometrics.rating_curve.RatingCurve.fit`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
+
+<!-- /spec:rating_curve_start -->
+
+**Pomiary odstające.** Z opcją `--remove-outliers` Hydrolog dopasowuje krzywą dwa razy: pomija pary, których reszta z
+pierwszego dopasowania przekracza `--outlier-std` odchyleń standardowych reszt (domyślnie 2), i dopasowuje krzywą do
+pozostałych. To własna reguła Hydrologa; WMO (2010, rozdz. 1.12.1) nie odrzuca takiego pomiaru, tylko zaleca pomiar
+kontrolny, gdy pomiar odbiega od krzywej o ponad 5 %:
+
+<!-- spec:rating_curve_outlier_screening -->
+
+<a id="spec-rating_curve_outlier_screening"></a>
+
+> **Odrzucanie pomiarów odstających przy dopasowaniu krzywej natężenia przepływu** · wzór grupy B `rating_curve_outlier_screening` (Tier B, CMP-2.2)
+>
+> **Definicja:** Przy `remove_outliers` pary, których reszta z pierwszego dopasowania przekracza `outlier_std` odchyleń standardowych reszt (n - 1), są pomijane, a krzywa jest dopasowywana ponownie do pozostałych, jeden raz, gdy zostają co najmniej 3 pary. (źr. 1)
+>
+> **Konwencja:** Jedno przejście: pary z \|r\| > k s są pomijane, a z \|r\| = k s zachowywane; start drugiego dopasowania jest taki sam jak pierwszego; własna reguła Hydrologa, podczas gdy WMO-No. 1044 (rozdz. 1.12.1) sprawdza pomiar przepływu odbiegający od krzywej o więcej niż 5 procent pomiarem kontrolnym.
+>
+> **Źródła** (opisy w brzmieniu specyfikacji)
+>
+> 1. WMO (2010). Manual on Stream Gauging, Volume II: Computation of Discharge, WMO-No. 1044, Geneva, sect. 1.12.1, pp. II.1-19 to II.1-20: a measurement that does not check the rating by 5 per cent is repeated <https://library.wmo.int/idurl/4/32726>
+>
+> Funkcja `hydrolog.hydrometrics.rating_curve.RatingCurve.fit`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
+
+<!-- /spec:rating_curve_outlier_screening -->
+
 **Wiarygodność krzywej.** Krzywa dopasowana do par z dwóch różnych zależności (przeniesione zero wodowskazu, rozmyte
 albo zamulone koryto) ma zwykle bardzo stromy wykładnik i $H_0$ daleko poniżej wszystkich stanów. Hydrolog oznacza
 takie krzywe jako mało wiarygodne, ale ich nie odrzuca (ADR-0041). Reguła jest własną regułą Hydrologa bez źródła w
@@ -787,6 +940,16 @@ hydrolog hydrometrics rating-curve --input-file docs/podrecznik/dane/klodzko_195
 Z 365 par dobowych roku hydrologicznego 2010 (najniższy stan 96 cm):
 $a = 0{,}000320$ m³/s na cm$^b$, $b = 2{,}49$, $H_0 = 44{,}6$ cm, $R^2 = 0{,}949$, odchylenie standardowe reszt
 3,26 m³/s; krzywa jest wiarygodna według reguły Hydrologa (`plausible`).
+
+Z odrzucaniem pomiarów odstających (próg domyślny, 2 odchylenia standardowe):
+
+```bash
+hydrolog hydrometrics rating-curve --input-file docs/podrecznik/dane/klodzko_1951_2025.csv --level-column H --discharge-column Q --date-column date --first-year 2010 --last-year 2010 --remove-outliers
+```
+
+Hydrolog pomija 14 par i z pozostałych 351 dopasowuje $b = 2{,}24$, $H_0 = 52{,}4$ cm, $R^2 = 0{,}976$ i odchylenie
+standardowe reszt 2,25 m³/s. Wyższy $R^2$ nie dowodzi lepszej krzywej: liczy się go już bez par, które do krzywej
+pasowały najgorzej. Zanim pominie się pary, warto sprawdzić, z których dni pochodzą.
 
 **Zastrzeżenie.** Pary dobowe nie są pomiarami hydrometrycznymi: przepływy dobowe IMGW-PIB obliczono ze stanów wody
 krzywą natężenia przepływu (z poprawkami w okresach zjawisk lodowych). Dopasowana krzywa odtwarza więc krzywą, której
@@ -925,6 +1088,73 @@ WTW powyżej 105 cm (do 670 cm). Najliczniejsza jest klasa 90–100 cm.
 wielolecia mieszają stany z różnych warunków koryta. Do opisu współczesnych stref przygotuj plik ze stanami jednego,
 jednorodnego okresu.
 
+## 9.9. Objętości odpływu
+
+**Idea.** Przepływ mówi, ile wody przepływa w sekundzie; gospodarka wodna, bilanse zlewni i porównania lat potrzebują
+objętości, czyli ilości wody, która odpłynęła w danym czasie. Ze średniego przepływu dobowego $Q$ [m³/s] objętość dnia
+to $Q$ razy liczba sekund doby, 86 400 s (doba to jednostka spoza SI akceptowana do użytku z SI, BIPM 2019, tab. 8).
+Objętość miesiąca i roku hydrologicznego (*runoff volume*) jest sumą objętości ich dni. Krzywa sumowa (objętość
+skumulowana, *cumulative volume*) pokazuje, ile wody odpłynęło od początku roku hydrologicznego (1 listopada) do końca
+każdego dnia; zestawiona z krzywą średnią z wielolecia od razu pokazuje, czy rok jest mokry, czy suchy, i od kiedy.
+
+<!-- spec:runoff_volumes -->
+
+<a id="spec-runoff_volumes"></a>
+
+> **Objętości odpływu dobowe, miesięczne i roczne** · wzór grupy B `runoff_volumes` (Tier B, CMP-2.2)
+>
+> **Definicja:** objętość dnia V = Q x 86 400 s [m³] dla jego średniego przepływu Q [m³/s]; objętość miesiąca i roku hydrologicznego: suma objętości jego dni z wartością; kompletny: każdy jego dzień ma wartość; średnia objętość roczna z lat kompletnych i średnia objętość każdego miesiąca (od listopada do października) z jego kompletnych miesięcy; objętość skumulowana roku na koniec każdego jego dnia oraz średnia objętości skumulowanych lat kompletnych z ich pierwszych 365 dni (źr. 1)
+>
+> **Konwencja:** doba trwająca 86 400 s (BIPM 2019, tab. 8, z tabeli jednostek `nogat_formulas`); rok hydrologiczny 1 listopada – 31 października, nazwany rokiem jego końca, liczy 366 dni, gdy obejmuje 29 lutego; dzień, którego wartość jest NaN lub nie jest liczbą skończoną albo którego daty brak, nic nie dodaje i czyni swój miesiąc i rok niekompletnymi; 366. dzień roku przestępnego nie wchodzi do średniej objętości skumulowanej; daty ściśle rosną
+>
+> **Stałe**
+>
+> | Symbol | Stała | Znaczenie | Wartość | Jednostka | Źródło |
+> |---|---|---|---|---|---|
+> | $\Delta t$ | `day` | Liczba sekund w dobie | 86 400 | s/d | (źr. 2) |
+>
+> **Źródła** (opisy w brzmieniu specyfikacji)
+>
+> 1. IMGW-PIB, Słownik hydrologiczny (glossary of terms used in hydrological forecasts), entry 54 (rok hydrologiczny); BIPM (2019), The International System of Units (SI), 9th edition, table 8 (the day, d = 86 400 s), the hydrological year in Poland from 1 November (00:00 UTC) to 31 October (23:59 UTC); 1 d = 24 h = 86 400 s <https://www.imgw.pl/sites/default/files/inline-files/slownik-dla-mediow_chok.pdf>
+> 2. BIPM (2019), The International System of Units (SI), 9th edition, version 4.01, Table 8, non-SI units accepted for use with the SI <https://www.bipm.org/documents/20126/41483022/SI-Brochure-9-EN.pdf>
+>
+> Funkcja `hydrolog.statistics.volumes.runoff_volumes`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
+
+<!-- /spec:runoff_volumes -->
+
+**Lata i miesiące niepełne.** Dzień bez wartości nic nie dodaje do objętości, więc objętość miesiąca albo roku z
+brakami jest zaniżona. Dlatego Hydrolog podaje przy każdym roku i miesiącu liczbę dni z danymi i znacznik `complete`,
+a średnią objętość roczną, średnie objętości miesięcy i średnią krzywą sumową liczy tylko z lat i miesięcy pełnych.
+Średnia krzywa sumowa kończy się na 365. dniu: 31 października roku przestępnego (p. 9.1) do niej nie wchodzi. Rok, w
+którym żaden dzień nie ma wartości, nie pojawia się w wyniku wcale.
+
+**Typowe błędy.** Porównywanie objętości roku z brakami z objętościami lat pełnych. Liczenie objętości w latach
+kalendarzowych i porównywanie jej z rocznikami IMGW-PIB (p. 9.1). Podawanie stanów wody zamiast przepływów: polecenie
+przyjmuje przepływy w m³/s.
+
+### Przykład: objętości odpływu Nysy Kłodzkiej w Kłodzku
+
+```bash
+hydrolog stats runoff-volume --input-file docs/podrecznik/dane/klodzko_1951_2025.csv --value-column Q --date-column date
+```
+
+Wynik obejmuje 74 lata hydrologiczne z lat 1951–2025 (pole `period_years`), wszystkie pełne. Roku 1997, którego w
+danych nie ma wcale (p. „Dane przykładów”), nie ma też w wyniku: nie jest wykazany jako niepełny, nie wchodzi do
+średnich, a polecenie nie zgłasza go uwagą; brakujący rok widać tylko po tym, że lat jest 74, a nie 75. Wybranie go
+jako roku krzywej sumowej (`--cumulative-year 1997`) kończy się błędem `validation_error`: „1997 has no value in the
+period”.
+
+Średnia objętość roczna wynosi 392,5 mln m³. Najwięcej wody odpłynęło w latach 1967 (650,4 mln m³), 1965
+(632,6 mln m³) i 2024 (621,4 mln m³), najmniej w latach 1984 (224,5 mln m³) i 2025 (228,5 mln m³). W roku 2024 sam
+wrzesień, z największym przepływem dobowym wielolecia (p. 9.5), dał 180,1 mln m³, blisko połowę średniej objętości
+rocznej. Średnio najwięcej wody odpływa w kwietniu (50,4 mln m³) i marcu (45,8 mln m³), najmniej w październiku
+(22,2 mln m³): to ten sam rytm roztopów, który opisują współczynniki Pardégo (p. 9.2).
+
+Krzywa sumowa dotyczy domyślnie ostatniego pełnego roku, 2025; pełne ciągi obu krzywych wypisuje opcja `--json`. Do
+końca kwietnia odpłynęło w nim 146,3 mln m³ wobec 211,0 mln m³ średnio (69 %), a do końca roku 228,5 mln m³ wobec
+392,3 mln m³ średniej krzywej sumowej. Ta ostatnia wartość jest nieco mniejsza od średniej objętości rocznej, bo nie
+zawiera 366. dnia lat przestępnych.
+
 ## Źródła
 
 Źródła oznaczone „niedostępne” nie są w otwartym dostępie; ich treść znamy z cytowań w źródłach otwartych.
@@ -932,6 +1162,8 @@ jednorodnego okresu.
 - Bayliss A.C., Jones R.C. (1993) Peaks-over-threshold flood database: summary statistics and seasonality. Institute
   of Hydrology, Wallingford, IH Report 121 (raport z 1992 r. dla MAFF). Niedostępne.
 - BAWiki, Bundesanstalt für Wasserbau: hasło „Parde coefficient”. http://wiki.baw.de/en/index.php/Parde_coefficient
+- BIPM (2019) The International System of Units (SI), wyd. 9, tab. 8 (jednostki spoza SI akceptowane do użytku z SI:
+  doba, 1 d = 86 400 s). https://www.bipm.org/documents/20126/41483022/SI-Brochure-9-EN.pdf
 - Burn D.H. (1997) Catchment similarity for regional flood frequency analysis using seasonality measures. Journal of
   Hydrology 202, 212–230. Niedostępne.
 - Dynowska I. (1971) Typy reżimów rzecznych w Polsce. Zeszyty Naukowe UJ, Prace Geograficzne 28. Niedostępne.
@@ -939,10 +1171,14 @@ jednorodnego okresu.
   Niedostępne.
 - Hall J., Blöschl G. (2018) Spatial patterns and characteristics of flood seasonality in Europe. Hydrology and
   Earth System Sciences 22, 3883–3901. https://hess.copernicus.org/articles/22/3883/2018/
-- Hydrolog, decyzje architektoniczne: ADR-0031 (reżim, sezonowość, harmoniki), ADR-0041 (mało wiarygodne krzywe
-  przepływu), ADR-0063 (statystyki stacji według specyfikacji), katalog `docs/decisions/`.
+- Hydrolog, decyzje architektoniczne: ADR-0029 (analizy stacji dla Obserwatora: dzień bez wartości), ADR-0031 (reżim,
+  sezonowość, harmoniki), ADR-0041 (mało wiarygodne krzywe przepływu), ADR-0063 (statystyki stacji według
+  specyfikacji), katalog `docs/decisions/`; ścieżki obliczeń `docs/COMPUTATION_PATHS.md`, p. 3.8 (punkt startowy
+  krzywej natężenia przepływu).
 - IMGW-PIB: dane publiczne i opisy formatów (`hydrologia_info_ogolne.txt`), Rocznik Hydrologiczny.
   https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/
+- IMGW-PIB: Słownik dla mediów — najważniejsze pojęcia i zwroty w hydrologii, hasło 54 (rok hydrologiczny).
+  https://www.imgw.pl/sites/default/files/inline-files/slownik-dla-mediow_chok.pdf
 - ISO 1100-2:2010 Hydrometry – Measurement of liquid flow in open channels – Part 2: Determination of the
   stage-discharge relationship. Niedostępne.
 - Pardé M. (1933) Fleuves et rivières. Armand Colin, Paryż. Niedostępne.
