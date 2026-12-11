@@ -863,11 +863,22 @@ MAIN = f'{HG} .view-center [data-chart="main"] .chart'
 
 
 def open_hydrograph(tab: Tab) -> Page:
-    """Open Hydrogram zlewni with the worked example; wait for its result and chart."""
+    """Open Hydrogram zlewni with the worked example; wait for its result and chart,
+    a fitted one (a phone) drawn at its container's settled width."""
     seed_hydrograph(tab)
     tab.open("#hydrograph")
     shows(tab.page, *MOCKUP[("scs", "kirpich", "II")])
     expect(tab.page.locator(f"{MAIN} svg.nogat-chart-svg")).to_be_visible()
+    # A fitted chart's first draw reserves the scroll bar's gutter of its view, which
+    # narrows the container; the chart draws again at the new width on the resize
+    # observer's callback, a frame later (macOS CI, run 48859538760: 348 px for 333)
+    tab.page.wait_for_function(
+        """(selector) => { const svg = document.querySelector(selector);
+          const box = svg.parentElement;
+          return !box.classList.contains('nogat-chart-fit')
+            || Math.abs(svg.viewBox.baseVal.width - box.clientWidth) <= 1; }""",
+        arg=f"{MAIN} svg.nogat-chart-svg",
+    )
     return tab.page
 
 

@@ -733,6 +733,8 @@ def test_hydrografs_watershed_alone_opens_with_pmaxtp_at_its_outlet(
     )
     # Handed on, it keeps Hydrograf's outlet and names the fetched depth's point
     handoff_button(page, HG, "copy").click()
+    # The clipboard still holds the pasted hand-off until the copy's write resolves
+    expect(page.locator(".toast")).to_have_text("Skopiowano przekazanie do schowka.")
     copied = json.loads(page.evaluate("() => navigator.clipboard.readText()"))
     valid(copied)
     changed = ["flow_path_length_km", "flow_path_slope_m_per_m"]

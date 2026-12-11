@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **The browser tests of the phone's hydrograph wait for the chart's draw at its settled width** (tests only, macOS 3.15 on CI, run 48859538760): a fitted chart's first draw reserves the scroll bar's gutter of its view (`scrollbar-gutter: stable` under `.view-body:has(.nogat-chart-fit)`), which narrows the container from 348 to 333 px, and the chart draws again at 333 px on its resize observer's callback, a frame later; `test_on_a_phone_the_hydrograph_spans_the_page_and_fingers_read_and_zoom_it` measured between the two draws. `open_hydrograph` of `test_charts.py` now waits for a fitted chart drawn at its container's width, which also holds the phone case of `test_hydrographs_chart_zooms_by_a_drag_and_shows_its_full_range_again` to the ticks of the final draw. `test_hydrografs_watershed_alone_opens_with_pmaxtp_at_its_outlet` read the clipboard right after „Kopiuj”, whose write resolves later, so it could read the hand-off pasted before; it now waits for the copy's toast first. No GUI code changed.
+
 ## [0.14.2] - 2026-12-11
 
 A patch release of Nogat's release round v0.8.0 (candidate-23), approved by the author on 2026-12-11. Every value of 0.14.1 is unchanged.
