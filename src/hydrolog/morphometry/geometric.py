@@ -295,6 +295,16 @@ _EXACT_SCALING = Tolerance(
     "quotient of them, unless a result underflows",
 )
 
+# A / L (A / P) under the smallest normal float, 2.2e-308, rounds to the subnormal
+# grid of 5e-324, which scaling does not carry exactly; as A >= 5e-324, L (P) then
+# exceeds 2.2e-16, so the error of 2.5e-324 divided by it stays below 1e-306.
+_QUOTIENT_SCALING = Tolerance(
+    abs=1e-300,
+    reason="lengths scaled by 2 and areas by 4 are exact in binary, and so is every "
+    "quotient of them, but for a subnormal quotient of the area by a length, whose "
+    "rounding leaves an error below 1e-306",
+)
+
 
 def _within_reach() -> Constraint:
     return Constraint(
@@ -388,13 +398,13 @@ FORM_FACTOR: Final = FormulaSpec(
                 name="units_of_length",
                 inputs={"area_km2": 2, "length_km": 1},
                 outputs={},
-                tolerance=_EXACT_SCALING,
+                tolerance=_QUOTIENT_SCALING,
             ),
             Scaling(
                 name="area",
                 inputs={"area_km2": 1},
                 outputs={"form_factor": 1},
-                tolerance=_EXACT_SCALING,
+                tolerance=_QUOTIENT_SCALING,
             ),
         ),
         limits=(
@@ -579,7 +589,7 @@ CIRCULARITY_RATIO: Final = FormulaSpec(
                 name="units_of_length",
                 inputs={"area_km2": 2, "perimeter_km": 1},
                 outputs={},
-                tolerance=_EXACT_SCALING,
+                tolerance=_QUOTIENT_SCALING,
             ),
         ),
         limits=(

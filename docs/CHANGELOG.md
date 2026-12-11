@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- The scaling properties of the specs `form_factor` and `circularity_ratio` failed under the `ci` Hypothesis profile at subnormal areas (5e-324 km2): A / L or A / P below the smallest normal float rounds apart from its scaled twin. Their tolerance is now 1e-300, above the error of 1e-306 such a quotient can leave, as the spec `nash_iuh_peak` does; every value is unchanged.
+
 ## [0.14.0] - 2026-12-08
 
 An individual release (Nogat REL-2.1), approved by the author on 2026-12-08 („Masz zgode na wydanie Hydrologa 0.14.0”): the general statistics are Statystyk's and the meteorological statistics Meteorolog's (Nogat plan `2026-12-06-computation-tools`, step H1; Nogat ECO-108; [ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)). Hydrolog keeps the hydrological statistics, now on Statystyk's library, and the fifteen moved commands as deprecated aliases through 0.14.x; its GUI computes the moved statistics on Statystyk's API. Every value of 0.13.0 is unchanged.

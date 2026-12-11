@@ -4,6 +4,8 @@ Version 0.9.0 (REL-1.1), a member of Nogat's release of standard 1.1; the previo
 
 The current release is 0.14.0 (tag `v0.14.0`, 2026-12-08), an individual release by Nogat REL-2.1 (Nogat's next release set collects it), released from `chore/release-0.14.0` off `develop` (`a08a2af`, the merge of `feature/h1-statystyk-meteorolog`, PR #8) and approved by the author on 2026-12-08 („Masz zgode na wydanie Hydrologa 0.14.0”): step H1 of Nogat's plan `2026-12-06-computation-tools` (Nogat ECO-108; [ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)), where the general statistics are Statystyk's and the meteorological statistics Meteorolog's, the fifteen moved commands are deprecated aliases through 0.14.x, `hydrolog.statistics` keeps the hydrological statistics on Statystyk's library and the GUI computes the moved statistics on Statystyk's API, with Szkarpawa 0.4.0, Statystyk 0.2.1 and Meteorolog 0.1.1 pinned by their tags. CI of `develop` passed on every system. The one before it is 0.13.0 (tag `v0.13.0`, 2026-12-08): Hydrolog on Szkarpawa (step F2, ADR-0080). History is in the git log and [CHANGELOG.md](CHANGELOG.md).
 
+The patch 0.14.1 (Nogat release round v0.8.0, approved by the author on 2026-12-11) is prepared on `hotfix/0.14.1` off `main`: the scaling properties of `form_factor` and `circularity_ratio` hold a subnormal quotient of the area by a length within 1e-300, which the `ci` Hypothesis profile found failing in Nogat's candidate-21. Before its tag the Obserwator pin of `[tool.uv.sources]` moves from v3.5.1 to v3.9.7 with the lock, the version and the CHANGELOG.
+
 The next release is 0.15.0, which removes the fifteen aliases and the dependency on Meteorolog (ADR-0081).
 
 ## Status
