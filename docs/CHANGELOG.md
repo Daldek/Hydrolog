@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.14.2] - 2026-12-11
+
+A patch release of Nogat's release round v0.8.0 (candidate-23), approved by the author on 2026-12-11. Every value of 0.14.1 is unchanged.
+
+### Changed
+
+- The Obserwator pin of `[tool.uv.sources]` moves from `v3.9.7` to `v3.9.8`, the tag of Nogat's release round v0.8.0 after candidate-22; Obserwator 3.9.8 changes only a browser test of its GUI. The declared range `>=3.1.0,<4` is unchanged.
+
 ## [0.14.1] - 2026-12-11
 
 A patch release of Nogat's release round v0.8.0 (candidate-22), approved by the author on 2026-12-11. Every value of 0.14.0 is unchanged.
