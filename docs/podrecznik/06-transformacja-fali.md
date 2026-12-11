@@ -105,6 +105,73 @@ pośrednich albo jądrem dokładnym (kaskada, p. 6.6); wtedy jest to błąd cał
 pomijalnie mały, gdy fala zaczyna się i kończy w spoczynku. Ostrzeżenia o dokładności są uwagami
 wyniku, nigdy błędami.
 
+Objętości w bilansie, w wyniku i w przykładach tego rozdziału to pola pod hydrogramem liczone metodą
+trapezów, przy przepływie zmieniającym się liniowo między rzędnymi; tak policzono też objętość
+977 269 m³ hydrogramu Kamiennika w przykładzie 6.1.
+
+<!-- spec:hydrograph_volume -->
+
+<a id="spec-hydrograph_volume"></a>
+
+> **Objętość hydrogramu** · wzór grupy B `hydrograph_volume` (Tier B, CMP-2.2)
+>
+> **Definicja:** objętość pod rzędnymi obliczona metodą trapezów: krok czasowy razy suma rzędnych, w której pierwszą i ostatnią bierze się z połową wagi, w m³ (źr. 1)
+>
+> **Konwencja:** przepływ zmienia się liniowo między rzędnymi; minuty przelicza się na sekundy według tabeli jednostek
+>
+> **Źródła** (opisy w brzmieniu specyfikacji)
+>
+> 1. Hydrolog ADR-0008: routing conventions, docs/decisions/0008-routing-conventions.md, Hydrograph table, Balance and Stability
+>
+> Funkcja `hydrolog.routing.hydrograph.Hydrograph.volume_m3`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
+
+<!-- /spec:hydrograph_volume -->
+
+Z tego samego założenia korzystają dwie operacje, którymi Hydrolog przygotowuje dopływ, zanim poda go
+schematowi. Gdy warunek stabilności wymaga krótszego kroku (uwaga `timestep_refined`, p. 6.5 i 6.7),
+krok dzieli się na równe podkroki, a nowe rzędne leżą na odcinkach prostych między dotychczasowymi;
+objętość dopływu się nie zmienia, a odpływ podaje się z powrotem tylko w chwilach pierwotnych rzędnych:
+
+<!-- spec:hydrograph_refinement -->
+
+<a id="spec-hydrograph_refinement"></a>
+
+> **Zagęszczenie kroku czasowego hydrogramu** · wzór grupy B `hydrograph_refinement` (Tier B, CMP-2.2)
+>
+> **Definicja:** hydrogram na kroku podzielonym na równe podkroki, z nowymi rzędnymi na odcinkach prostych między dotychczasowymi (źr. 1)
+>
+> **Konwencja:** dotychczasowe rzędne zachowuje się dokładnie, a objętość się nie zmienia; wynik schematu liczonego na podkrokach odczytuje się z powrotem w chwilach pierwotnych rzędnych
+>
+> **Źródła** (opisy w brzmieniu specyfikacji)
+>
+> 1. Hydrolog ADR-0008: routing conventions, docs/decisions/0008-routing-conventions.md, Hydrograph table, Balance and Stability
+>
+> Funkcja `hydrolog.routing.hydrograph.Hydrograph.refined`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
+
+<!-- /spec:hydrograph_refinement -->
+
+Wydłużenie osi czasu po końcu dopływu (ramka `routing_tail` powyżej) dopisuje kroki z ostatnią wartością
+dopływu. Hydrogram, który kończy się w spoczynku, wydłuża się więc zerami; taki, który kończy się na
+przepływie niezerowym, zakłada, że ten przepływ trwa dalej:
+
+<!-- spec:hydrograph_extension -->
+
+<a id="spec-hydrograph_extension"></a>
+
+> **Wydłużenie hydrogramu** · wzór grupy B `hydrograph_extension` (Tier B, CMP-2.2)
+>
+> **Definicja:** hydrogram z krokami dodanymi po ostatniej rzędnej, każdy z ostatnią wartością (albo z wartością podaną) (źr. 1)
+>
+> **Konwencja:** dopływ po końcu zapisu jest równy jego ostatniej wartości, jak zakłada wydłużenie osi czasu w transformacji fali
+>
+> **Źródła** (opisy w brzmieniu specyfikacji)
+>
+> 1. Hydrolog ADR-0008: routing conventions, docs/decisions/0008-routing-conventions.md, Hydrograph table, Balance and Stability
+>
+> Funkcja `hydrolog.routing.hydrograph.Hydrograph.extended`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
+
+<!-- /spec:hydrograph_extension -->
+
 ### Przykład 6.1. Dopływ: hydrogram projektowy Kamiennika
 
 Przykłady tego rozdziału przeprowadzają przez odcinek koryta i zbiornik hydrogram projektowy
@@ -907,6 +974,54 @@ kulminację dopływu. Dłuższy krok Hydrolog dzieli na części (uwaga `timeste
 ostatni wiersz albo opróżnia go poniżej pierwszego, kończy obliczenie błędem (`table_exceeded`,
 `table_emptied`). Pojemność poniżej progu bez odpływu (pojemność martwa) jest dozwolona — zbiornik
 stoi wtedy na początku pełny do progu.
+
+Ta sama zasada dotyczy stanu początkowego. Zbiorniki startują w stanie ustalonym z odpływem
+początkowym obliczenia (ramka `routing_initial_state` w p. 6.1), a retencję początkową odczytuje się
+z tabeli przy tym odpływie, jak w HEC-HMS. Odpływ początkowy (`--initial-outflow-m3s`) spoza tabeli
+Hydrolog odrzuca; przyjmuje go na końcu tabeli tylko wtedy, gdy wykracza poza nią o wielkość rzędu
+zaokrągleń:
+
+<!-- spec:level_pool_initial_outflow -->
+
+<a id="spec-level_pool_initial_outflow"></a>
+
+> **Odpływ początkowy w metodzie zbiornikowej** · wzór grupy B `level_pool_initial_outflow` (Tier B, CMP-2.2)
+>
+> **Definicja:** odpływ, z którym zbiorniki startują w stanie ustalonym: odpływ początkowy obliczenia (`routing_initial_state`), przyjmowany na końcu tabeli, gdy leży poza nią o co najwyżej 1e-9 największego odpływu z tabeli (co najmniej 1e-9 m³/s); dalej poza tabelą jest odrzucany (`initial_outflow_m3s`, minimum lub maksimum) (źr. 1)
+>
+> **Konwencja:** tabela obejmuje obliczenie, nigdy nie stosuje się ekstrapolacji; wyjście poza tabelę wynika z zaokrągleń, a nie z danych
+>
+> **Źródła** (opisy w brzmieniu specyfikacji)
+>
+> 1. US Army Corps of Engineers, Hydrologic Engineering Center. HEC-HMS Technical Reference Manual, Channel Flow: Modified Puls Model, Required Parameters: the initial storage is computed from the initial outflow and the storage vs. discharge relationship <https://www.hec.usace.army.mil/confluence/hmsdocs/hmstrm/channel-flow/modified-puls-model>
+>
+> Funkcja `hydrolog.routing.level_pool.LevelPoolReach._initial`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
+
+<!-- /spec:level_pool_initial_outflow -->
+
+**Stan wody.** Gdy tabela ma kolumnę rzędnych zwierciadła (opcja `--stage-m`), Hydrolog odczytuje z
+niej stan wody przy retencji ostatniego zbiornika w każdej rzędnej, a z tego ciągu stan kulminacyjny i
+jego czas, tak jak NEH 630 w przykładzie 17-2 (w przykładzie 6.8 — 6,70 m). Stan wody niczego nie
+zmienia w obliczeniu, tylko je opisuje; w zbiorniku retencyjnym to poziom wody w zbiorniku, a przy
+pododcinkach — poziom w ostatnim z nich:
+
+<!-- spec:level_pool_stage -->
+
+<a id="spec-level_pool_stage"></a>
+
+> **Stan wody w metodzie zbiornikowej** · wzór grupy B `level_pool_stage` (Tier B, CMP-2.2)
+>
+> **Definicja:** stan wody w ostatnim zbiorniku w każdej rzędnej: wartość z kolumny stanów wody tabeli przy retencji zbiornika, liniowo między wierszami; stan kulminacyjny i jego czas to największa wartość i pierwsza rzędna, w której wystąpiła, tak jak retencja kulminacyjna i jej czas dla retencji wszystkich zbiorników (źr. 1)
+>
+> **Konwencja:** stan wody jest tylko raportowany i nie wchodzi do transformacji: dla zbiornika retencyjnego (jednego zbiornika obliczeniowego) to poziom wody w zbiorniku, dla pododcinków — poziom w ostatnim z nich
+>
+> **Źródła** (opisy w brzmieniu specyfikacji)
+>
+> 1. USDA-NRCS (2014). National Engineering Handbook, Part 630 Hydrology, Chapter 17: Flood Routing (210-VI-NEH, Amendment 69, April 2014), example 17-2, p. 17-25: the peak elevation and storage interpolated from the elevation-discharge and elevation-storage data of table 17-11 <https://directives.nrcs.usda.gov/sites/default/files2/1712930634/Part%20630%20-%20Hydrology.pdf>
+>
+> Funkcja `hydrolog.routing.level_pool._levels`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
+
+<!-- /spec:level_pool_stage -->
 
 **Typowe błędy.** Tabela, która nie obejmuje całej fali; pojemność martwa liczona jako czynna; krok
 zbyt długi wobec stromego odcinka krzywej odpływu.

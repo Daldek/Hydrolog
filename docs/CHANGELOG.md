@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Documentation
+
+- The handbook `docs/podrecznik/` is complete (Nogat plan `2026-11-18-computation-standard`, step 8): chapter 12 „Studia przypadków na danych rzeczywistych” (the design hydrograph of Kamiennik for p from 10 to 0.1 % and the assumptions that change it most, run in one `commands batch` file `dane/kamiennik_studium.jsonl` and reported by `report generate`; the gauge Kaczawa — Świerzawa: characteristic flows, regime, runoff volumes, baseflow and Statystyk's flood frequency; the two compared), appendix B „Słowniczek polsko-angielski” and appendix C „Bibliografia”.
+- The handbook frames the twelve Tier B formulas it did not show: the hydrograph volume, refinement and extension and the level pool's initial outflow and stage (chapter 6), the calendar of the hydrological year and the daily calendar, the rating curve's start and outlier screening (chapter 9), and the runoff volumes in a new section 9.9 with an example for Kłodzko.
+
 ## [0.14.2] - 2026-12-11
 
 A patch release of Nogat's release round v0.8.0 (candidate-23), approved by the author on 2026-12-11. Every value of 0.14.1 is unchanged.

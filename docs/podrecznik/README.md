@@ -53,8 +53,10 @@ Kod Hydrologa pozostaje na licencji MIT.
     Hydrologa 0.13.0.
 11. Wskaźniki meteorologiczne: od wersji 0.14.0 liczy je Meteorolog; rozdział odsyła do niego
     i do pełnego tekstu w podręczniku Hydrologa 0.13.0.
-12. Studia przypadków na danych rzeczywistych: hydrogram projektowy zlewni Kamiennika;
-    statystyka przepływów i opadów stacji IMGW-PIB.
+12. Studia przypadków na danych rzeczywistych: hydrogram projektowy zlewni Kamiennika z oceną, które
+    założenia najbardziej zmieniają wynik; charakterystyka hydrologiczna wodowskazu IMGW-PIB Kaczawa —
+    Świerzawa; zestawienie obu dróg. Statystyki opadów stacji liczy od wersji 0.14.0 Meteorolog
+    (rozdział 11).
 
 Dodatki: A. Oznaczenia i jednostki · B. Słowniczek polsko-angielski · C. Bibliografia ·
 D. Jak Hydrolog sprawdza poprawność wzorów · E. Polecenia Hydrologa a rozdziały podręcznika.
@@ -86,6 +88,8 @@ wiersz `<!-- TODO spec: krótki opis -->`.
 
 ## Stan
 
-W przygotowaniu (plan Nogat `docs/plans/2026-11-18-computation-standard.md`, krok 8).
-Rozdziały powstają na podstawie przeglądu literatury przeprowadzonego dla każdej rodziny
-wzorów; źródła niedostępne w otwartym dostępie są wymienione w bibliografii z adnotacją.
+Rozdziały 1–12 i dodatki A–E są napisane (plan Nogat `docs/plans/2026-11-18-computation-standard.md`,
+krok 8). Rozdziały powstały na podstawie przeglądu literatury przeprowadzonego dla każdej rodziny
+wzorów; źródła niedostępne w otwartym dostępie są wymienione w bibliografii z adnotacją. Tekst
+rozdziałów 7, 10 i 11 o analizach przeniesionych w wersji 0.14.0 do Statystyka i Meteorologa jest w
+podręczniku Hydrologa 0.13.0.
