@@ -34,8 +34,8 @@ length_km = 1.0
 [properties.scalings.outputs]
 
 [properties.scalings.tolerance]
-reason = "lengths scaled by 2 and areas by 4 are exact in binary, and so is every quotient of them, unless a result underflows"
-abs = 0.0
+reason = "lengths scaled by 2 and areas by 4 are exact in binary, and so is every quotient of them, but for a subnormal quotient of the area by a length, whose rounding leaves an error below 1e-306"
+abs = 1e-300
 
 [[properties.scalings]]
 name = "area"
@@ -47,8 +47,8 @@ area_km2 = 1.0
 form_factor = 1.0
 
 [properties.scalings.tolerance]
-reason = "lengths scaled by 2 and areas by 4 are exact in binary, and so is every quotient of them, unless a result underflows"
-abs = 0.0
+reason = "lengths scaled by 2 and areas by 4 are exact in binary, and so is every quotient of them, but for a subnormal quotient of the area by a length, whose rounding leaves an error below 1e-306"
+abs = 1e-300
 
 [[properties.limits]]
 name = "decimal"

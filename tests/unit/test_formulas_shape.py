@@ -75,6 +75,19 @@ def test_properties(spec: FormulaSpec, function, data):
     assert_properties(spec, function, inputs, ERRORS)
 
 
+@pytest.mark.parametrize(
+    ("name", "inputs"),
+    [
+        ("form_factor", {"area_km2": 5e-324, "length_km": 0.375}),
+        ("circularity_ratio", {"area_km2": 5e-324, "perimeter_km": 1.5}),
+    ],
+)
+def test_the_scalings_hold_at_a_subnormal_area(name: str, inputs: dict[str, float]):
+    """Found by the ci profile: a subnormal A / L rounds apart from its scaled twin."""
+    spec = next(spec for spec in SPECS if spec.name == name)
+    assert_properties(spec, FUNCTIONS[name], inputs, ERRORS)
+
+
 def test_the_watershed_gives_the_formulas_of_its_inputs():
     geometry = WatershedGeometry(area_km2=37.22, perimeter_km=40.89, length_km=16.05)
 
