@@ -146,7 +146,10 @@ czasem NRCS — dla powierzchni (rozdział 4, p. 4.10); pozostałe wiersze nie m
 
 - Najwięcej zmieniają wilgotność zlewni przed opadem i wysokość opadu: od 10 do 103 m³/s przy tym
   samym deszczu projektowym i do 86 m³/s przy górnej granicy PMAXTP. Obie wielkości działają przez
-  straty SCS-CN, czyli przez objętość odpływu.
+  straty SCS-CN, czyli przez objętość odpływu. Asymetria (−80 % wobec +96 %) wynika z samego
+  przeliczenia AMC: retencja $S$ rośnie przy AMC I ze 137 do 326 mm (2,4 raza), a przy AMC III maleje
+  do 59 mm (0,43 raza). AMC II nie jest więc wartością środkową, tylko umową; dla wezbrania
+  projektowego bronić trzeba raczej wiersza AMC III niż wariantu podstawowego.
 - Wybór hydrogramu jednostkowego zmienia kulminację o ok. jedną trzecią, a wybór metody czasu
   koncentracji o jedną czwartą; obie decyzje przesuwają też kulminację w czasie, ale nie zmieniają
   objętości.
@@ -225,8 +228,14 @@ roczne — z całego zapisu, bo do analizy częstości liczy się długość ci�
 Dwa rodzaje danych nie zawsze są ze sobą uzgodnione: w latach 1992, 1993 i 1995 maksimum roczne
 z charakterystyk półrocznych IMGW-PIB (7,75; 11,2 i 13,0 m³/s) jest mniejsze od największego przepływu
 średniego dobowego tego roku (8,0; 12,6 i 13,2 m³/s), choć kulminacja nie może być mniejsza od średniej
-dobowej. Różnice są małe i dotyczą lat bez dużych wezbrań, ale warto je znać przed analizą; do
-porównań z publikacjami IMGW-PIB właściwe są charakterystyki IMGW-PIB (rozdział 8, p. 8.1).
+dobowej. We wszystkich trzech przypadkach IMGW-PIB datuje kulminację na ten sam dzień co maksimum
+dobowe (1992-03-25, 1993-03-18, 1995-05-14). Z jednego szeregu taki wynik jest niemożliwy, więc oba
+publiczne produkty IMGW-PIB pochodzą z różnych weryfikacji albo krzywych natężenia przepływu; wczesna
+część zapisu niesie zatem niepewność zgodności produktów rzędu tych różnic (3–11 %). Poza tymi latami
+kulminacje półroczne są rzeczywiście chwilowe: mediana stosunku kulminacji do maksimum dobowego w latach
+1961–2025 wynosi 1,43 (w 1997 r. 152 wobec 92,7 m³/s). Do analizy częstości studium używa kulminacji
+półrocznych, a trzy lata zaznacza jako niezgodne między produktami; gdy wynik od nich zależy, trzeba
+zapytać IMGW-PIB, który produkt ma zweryfikowaną krzywą natężenia przepływu.
 
 ### Krok 2. Przepływy charakterystyczne, krzywa czasu trwania, niżówki
 
@@ -234,7 +243,7 @@ Rozdział 8 policzył je dla lat 1991–2020 (przykłady 8.1–8.6); najważniej
 
 | Wielkość | Wartość | Skąd |
 |---|---|---|
-| $SSQ$ | 1,161 m³/s (IMGW-PIB); 1,162 m³/s (dobowe) | `stats characteristic`, przykład 8.1 |
+| $SSQ$ | 1,161 m³/s (IMGW-PIB); 1,162 m³/s (dobowe) — średnie zgadzają się do 0,1 %, ekstrema nie (krok 1) | `stats characteristic`, przykład 8.1 |
 | $SWQ$; $WWQ$ | 31,38 m³/s; 152 m³/s (20.07.1997) | jw., charakterystyki IMGW-PIB |
 | $SNQ$; $NNQ$ | 0,292 m³/s; 0,08 m³/s (3.08.1993) | jw., charakterystyki IMGW-PIB |
 | mediana przepływu dobowego $Q_{50\%}$; $Q_{70\%}$; $Q_{95\%}$ | 0,70; 0,55; 0,26 m³/s | `statystyk series duration-curve`, przykład 8.2 |
@@ -308,11 +317,12 @@ krytyczną poziomu 5 %, a rozkłady Pearsona III i Weibulla nie obejmują kilku 
 (uwagi `outside_support`, AIC `null`); żaden z czterech rozkładów nie opisuje tej próby dobrze.
 Kwantyle 1 % różnią się między rozkładami o ok. 13 % (od 164 do 185 m³/s), a przedział ufności jednego
 rozkładu jest kilkakrotnie szerszy. Największe zaobserwowane maksimum, 152 m³/s w 1997 r., ma według
-GEV prawdopodobieństwo przewyższenia między 2 a 1 %. Z maksimów średnich dobowych zamiast kulminacji
+GEV prawdopodobieństwo przewyższenia między 2 a 1 %, zgodnie z położeniem empirycznym (pierwsze z 65,
+ok. 1,5 %). Z maksimów średnich dobowych zamiast kulminacji
 `statystyk series frequency --input-file … --value-column Q --date-column date` daje GEV z $Q_{1\%}$ =
 118,4 m³/s, o 36 % mniej: w zlewni tej wielkości średnia dobowa nie zastąpi kulminacji (rozdział 7,
-p. 7.1). Pełne omówienie tej analizy, z rankingiem wszystkich metod estymacji, zawiera podręcznik
-Hydrologa 0.13.0
+p. 7.1). Bootstrap definiuje wpis `quantile_interval_bootstrap` katalogu wzorów Statystyka. Pełne
+omówienie tej analizy, z rankingiem wszystkich metod estymacji, zawiera podręcznik Hydrologa 0.13.0
 ([07-przeplywy-maksymalne.md](https://github.com/Daldek/Hydrolog/blob/v0.13.0/docs/podrecznik/07-przeplywy-maksymalne.md),
 p. 7.10).
 
@@ -337,10 +347,9 @@ zostały przetworzone”. Regulamin danych IMGW-PIB: https://danepubliczne.imgw.
 **Powierzchnie.** Pliki danych wodowskazu nie podają powierzchni jego zlewni. Sieć Hydrografa z
 rozdziału 6 (przykład 6.9, plik `docs/podrecznik/dane/nysa_szalona_siec.json`) ma węzeł J7, Kaczawę
 poniżej ujścia Kamiennika: zlewnie powyżej niego mają razem 136,53 km², a sama Kaczawa powyżej ujścia
-99,31 km². Wodowskaz leży według współrzędnych IMGW-PIB ok. 0,3 km od węzła J7 w kierunku, w którym
-Kaczawa płynie dalej na północ (węzeł J8), więc zapewne poniżej ujścia Kamiennika; jego zlewnia miałaby
-wtedy ok. 137 km², z czego Kamiennik stanowi 27 %. Położenia wodowskazu względem ujścia nie sprawdzono
-na mapie ani w opisie posterunku; liczby poniżej zależą od tego założenia.
+99,31 km². Karta posterunku IMGW-PIB (hydro.imgw.pl, stacja 151150170, km 69,45 rzeki) podaje
+powierzchnię zlewni 136,4 km², o 0,1 % mniej niż J7: wodowskaz leży więc poniżej ujścia Kamiennika, a
+Kamiennik stanowi 27 % jego zlewni. Różnica powierzchni nie zmienia liczb poniżej w podanej dokładności.
 
 **Przepływy z jednostki powierzchni.** Dzieląc przepływ przez powierzchnię zlewni (136,53 km² dla
 wodowskazu, 37,22 km² dla Kamiennika):
@@ -354,9 +363,13 @@ wodowskazu, 37,22 km² dla Kamiennika):
 | wodowskaz, $WWQ$ (1997) | 152 | 1,11 |
 | wodowskaz, $Q_{1\%}$, GEV z maksimów dobowych | 118,4 | 0,87 |
 
-Oba warianty Kamiennika mieszczą się w przedziale ufności kwantyla wodowskazu i są tego samego rzędu co
-największe zaobserwowane wezbranie. To jest sprawdzenie rzędu wielkości, które zaleca rozdział 5
-(p. 5.8), a nie weryfikacja:
+Oba warianty Kamiennika są tego samego rzędu co kwantyl wodowskazu i jego przedział oraz co
+największe zaobserwowane wezbranie. Przepływ z jednostki powierzchni maleje jednak z powierzchnią
+zlewni (we wzorach regionalnych i krzywych obwiedni mniej więcej jak $A^{-0,2}$ do $A^{-0,4}$), więc
+zlewnia 3,7 raza mniejsza powinna dawać 1,3–1,7 raza więcej niż wodowskaz. W tej skali wariant SCS
+(1,41 wobec 1,35 m³/(s·km²)) leży na dolnym skraju oczekiwań i jest wiarygodny, a Nash–Lutz (0,86) jest
+tu prawdopodobnie za niski. To jest sprawdzenie rzędu wielkości, które zaleca rozdział 5 (p. 5.8), a
+nie weryfikacja:
 
 - zlewnia wodowskazu jest prawie czterokrotnie większa i obejmuje Kamiennik, a kulminacje dopływu i
   rzeki głównej nie muszą się zbiegać w czasie (rozdział 6, p. 6.8);
@@ -365,7 +378,8 @@ największe zaobserwowane wezbranie. To jest sprawdzenie rzędu wielkości, któ
 - hydrogram projektowy zakłada, że wezbranie ma prawdopodobieństwo opadu, który je wywołał (rozdział 5,
   p. 5.8), a kwantyl wodowskazu jest prawdopodobieństwem samego przepływu;
 - hydrogram Kamiennika jest odpływem bezpośrednim (rozdział 5), bez przepływu podstawowego, który jest
-  w kwantylach wodowskazu i który niesie ok. 60 % jego odpływu rocznego (BFI, 12.2).
+  w kwantylach wodowskazu; BFI ok. 0,6 (12.2) dotyczy odpływu rocznego, a w kulminacji przepływ
+  podstawowy (ok. 1 m³/s, ok. 0,03 m³/(s·km²)) jest pomijalny.
 
 **Objętość fali na tle odpływu rocznego.** Średnia roczna objętość odpływu wodowskazu (36,68 mln m³) to
 warstwa 268,6 mm na 136,53 km². Fala Kamiennika o $p$ = 1 % niesie 26,25 mm opadu efektywnego, czyli
