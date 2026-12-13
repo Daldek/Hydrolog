@@ -10,7 +10,7 @@ Approved: 2026-03-26
 
 **Tech Stack:** Python 3.12+, NumPy, SciPy (scipy.stats, scipy.optimize), matplotlib/seaborn (visualization), pytest
 
-**Spec:** `docs/plans/2026-03-26-statistics-hydrometrics-spec.md`
+**Spec:** [`docs/plans/2026-03-26-statistics-hydrometrics-spec.md`](2026-03-26-statistics-hydrometrics-spec.md)
 
 **Branch:** `feature/statistics-hydrometrics` (already created)
 
@@ -1293,11 +1293,11 @@ feat(visualization): add statistics and hydrometrics plots
 ### Task 11: Documentation updates
 
 **Files:**
-- Modify: `docs/SCOPE.md`
-- Modify: `docs/PRD.md`
-- Modify: `docs/CHANGELOG.md`
+- Modify: [`docs/SCOPE.md`](../SCOPE.md)
+- Modify: [`docs/PRD.md`](../PRD.md)
+- Modify: [`docs/CHANGELOG.md`](../CHANGELOG.md)
 - Modify: `docs/IMPLEMENTATION_PROMPT.md`
-- Modify: `docs/PROGRESS.md`
+- Modify: [`docs/PROGRESS.md`](../PROGRESS.md)
 
 - [ ] **Step 1: Update SCOPE.md**
 

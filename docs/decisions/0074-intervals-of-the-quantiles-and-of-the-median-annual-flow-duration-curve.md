@@ -22,14 +22,14 @@ the upper bound of a one-sided interval; the handbook said „Hydrolog tej popra
 author's feedback #13 to Obserwator asked for interval estimates beside the point estimates, Hydrolog computing them and
 Obserwator showing them (ECO-059); ECO-091 fixed their shape for the ecosystem: two-sided, central, at each
 `confidence_level` asked, Obserwator storing 0.95 and 0.68. The cost has to fit Obserwator's on-request computation of
-30 s and its build of every station: the L-moments fits already run 999 parametric bootstrap refits (ADR-0048), a
+30 s and its build of every station: the L-moments fits already run 999 parametric bootstrap refits ([ADR-0048](0048-anderson-darling-critical-values-by-a-parametric-bootstrap.md)), a
 maximum-likelihood refit takes about 0.15 s.
 
 ## Decision
 
 1. **An L-moments fit: the percentile interval of a parametric bootstrap** (spec `quantile_interval_bootstrap`,
    `formula_version` 1, status oracle only). The 999 samples of n values drawn from the fit with the seed 20261118 and
-   refitted by L-moments, which already give `ad_critical_values` (ADR-0048, same samples, same refits), give per return
+   refitted by L-moments, which already give `ad_critical_values` ([ADR-0048](0048-anderson-darling-critical-values-by-a-parametric-bootstrap.md), same samples, same refits), give per return
    period the quantiles of the K refits kept; the bounds are their empirical quantiles at (1 − c)/2 and (1 + c)/2 by
    type 6 of Hyndman and Fan (positions i/(K + 1); numpy's `weibull`, R's type 6), with K = 999 the 25th refit from each
    end at 0.95 and the 160th at 0.68 (Efron and Tibshirani 1993, ch. 13; Hosking and Wallis 1997; Kyselý 2008 for the
@@ -53,7 +53,7 @@ maximum-likelihood refit takes about 0.15 s.
    ex. 3.4 (Weibull, the Świślina at Rzepin) is no reference case: KZGW applies eq. 3.57 to Q_T instead of Q_T − ε
    (5.24 against 4.88 m³/s at p = 10 %), and its source, Heo, Salas and Kim (2001), is closed access (CMP-5.2).
 3. **No interval for the method of moments and least squares.** Their refits are iterative searches; a bootstrap would
-   take minutes per call (ADR-0048, decision 2), over Obserwator's 30 s. Their entries keep the level and have method,
+   take minutes per call ([ADR-0048](0048-anderson-darling-critical-values-by-a-parametric-bootstrap.md), decision 2), over Obserwator's 30 s. Their entries keep the level and have method,
    bounds and samples `null`, with one notice `interval_not_computed` (`fit_method`) per fit.
 4. **The median annual flow-duration curve and its interval by order statistics** (spec
    `duration_curve_annual_median_interval`, `formula_version` 1, status referenced). One curve per complete
@@ -88,7 +88,7 @@ maximum-likelihood refit takes about 0.15 s.
    at 0.95 and 0.68, with at least 1,000 samples per setting and the seed 20261125, fixed once: an exact method (order
    statistics) is asserted within 3√(c(1 − c)/m) of its exact coverage per element, an approximate one (bootstrap,
    delta) above a stated bound with its reason (CMP-6.8). Their records are kept in
-   `tests/fixtures/formulas/interval-coverage.json` and shown under each formula in `docs/FORMULAS.md`, through
+   `tests/fixtures/formulas/interval-coverage.json` and shown under each formula in [`docs/FORMULAS.md`](../FORMULAS.md), through
    `assert_coverage` and `formulas_markdown` of Nogat's reference module, copied again from Nogat `6920f91`.
 8. **The GUI.** The chart module draws a `band` series (`[x, lo, hi]`, filled between its ends, broken where an end is
    missing, read as „label: lo–hi”) with the interface and look of the kit's chart module (ECO-090), so the kit's can
@@ -114,7 +114,7 @@ maximum-likelihood refit takes about 0.15 s.
 
 - **The profile likelihood** (Coles 2001, sect. 3.3.3): better than the delta method at long T, but one constrained
   search per return period, 25 per fit.
-- **A bootstrap for every method:** minutes per call for maximum likelihood, moments and least squares (ADR-0048).
+- **A bootstrap for every method:** minutes per call for maximum likelihood, moments and least squares ([ADR-0048](0048-anderson-darling-critical-values-by-a-parametric-bootstrap.md)).
 - **A nonparametric bootstrap of the annual extremes:** too narrow for 30 to 60 values (Kyselý 2008).
 - **KZGW's tables A.3 and A.4 in code:** Hydrolog computes the information itself; the printed σ of the examples serve
   as reference values only, so no published table enters the code (CMP-2.5).

@@ -6,7 +6,7 @@ go wyprowadzono, psują każdy wynik, który od nich zależy. Hydrolog stosuje s
 obliczeń ekosystemu Nogat (wymagania o identyfikatorach `CMP-…`, Nogat 2026), który mówi, jak
 wzór się deklaruje, jak zachowuje się na granicach danych wejściowych, jak się go sprawdza i
 co się dzieje, gdy okaże się błędny. Jak Hydrolog ten standard wdraża, opisuje decyzja
-projektowa ADR-0050 (Hydrolog 2026a).
+projektowa [ADR-0050](../decisions/0050-formulas-declared-by-specs.md) (Hydrolog 2026a).
 
 Standard rozróżnia dwie rzeczy, które w hydrologii często się myli (Refsgaard i Henriksen
 2004):
@@ -46,7 +46,7 @@ przypadkiem kontrolnym (CMP-1.2).
 Ze specyfikacji powstaje wszystko, co o wzorze mówi dokumentacja, i nic nie jest przepisywane
 ręcznie (CMP-2.6, CMP-2.7):
 
-- katalog wzorów `docs/FORMULAS.md` i karta każdego wzoru `formulas/<nazwa>.toml` (po
+- katalog wzorów [`docs/FORMULAS.md`](../FORMULAS.md) i karta każdego wzoru `formulas/<nazwa>.toml` (po
   angielsku), generowane przez `scripts/generate_formulas.py`;
 - ramki tego podręcznika (D.7), generowane przez `scripts/generate_handbook.py`;
 - zakresy, które katalog poleceń pokazuje klientom (wiersz poleceń, serwer MCP, przeglądarkowy
@@ -55,7 +55,7 @@ ręcznie (CMP-2.6, CMP-2.7):
 Opis funkcji w kodzie (docstring) podaje tylko jej cel i nazwę specyfikacji; test kontraktowy
 odrzuca w nim każdą cyfrę, więc opis nie może przeczyć kodowi (CMP-2.7). Testy kontraktowe
 sprawdzają też, że wygenerowane dokumenty są aktualne, a karty zgodne ze schematem standardu
-(ADR-0050).
+([ADR-0050](../decisions/0050-formulas-declared-by-specs.md)).
 
 Każdy wzór ma **wersję** (`formula_version`), liczbę całkowitą zwiększaną przy każdej zmianie
 jego wyników (CMP-2.8). Wynik polecenia Hydrologa (koperta `hydrolog-result/1`) niesie pole
@@ -97,7 +97,7 @@ referencyjny, a nie każdy wzór osobno (CMP-3.5):
 
 Ostrzeżenie o wyjściu poza zakres stosowalności ma w standardzie i w Hydrologu kod
 `outside_applicability`; do wersji 0.8.1 Hydrolog wydawał je pod kodem `outside_typical_range`, a
-wersja 0.9.0 zmieniła kod jednocześnie dla wszystkich użytkowników (ADR-0050, ADR-0064, ADR-0070).
+wersja 0.9.0 zmieniła kod jednocześnie dla wszystkich użytkowników ([ADR-0050](../decisions/0050-formulas-declared-by-specs.md), [ADR-0064](../decisions/0064-notices-of-applicability-constraints-and-unreferenced-formulas.md), [ADR-0070](../decisions/0070-the-notice-outside-applicability.md)).
 Inżynier może więc liczyć poza zakresem wzoru świadomie, ale nigdy nieświadomie.
 
 ## D.3. Dowody poprawności i status wzoru
@@ -111,7 +111,7 @@ wyrocznię i własności sprawdzane testami generowanymi (CMP-5.1). Od dowodów 
 - `oracle only` (*sprawdzony tylko wyroczniami*): żadne źródło nie publikuje przykładu dość
   dokładnego, by go użyć, ale wzór zgadza się z niezależną wyrocznią;
 - `unreferenced` (*bez przypadku referencyjnego i wyroczni*): każdy wynik takiego wzoru niesie
-  informację `unreferenced_formula` (ADR-0064).
+  informację `unreferenced_formula` ([ADR-0064](../decisions/0064-notices-of-applicability-constraints-and-unreferenced-formulas.md)).
 
 **Przypadek referencyjny** (CMP-6.1) to dane wejściowe razem z wynikiem, który źródło dla nich
 publikuje, zapisane z cytatem w plikach `tests/fixtures/formulas/<rodzina>-cases.json`.
@@ -189,7 +189,7 @@ się mutacjami (Jia i Harman 2011): program `mutmut` wprowadza do modułów wzor
 (CMP-7.1). Każda zmiana, która przetrwa w funkcji wzoru grupy A, wymaga nowego testu albo
 adnotacji `# pragma: no mutate` z uzasadnieniem, a wydanie nie może się ukazać, dopóki przetrwa
 choć jedna zmiana bez adnotacji (CMP-9.3). Testowanie mutacyjne trwa długo, więc działa nocą i
-przed wydaniem, nie w bramce jakości. Katalog `docs/FORMULAS.md` podaje wynik dla każdego
+przed wydaniem, nie w bramce jakości. Katalog [`docs/FORMULAS.md`](../FORMULAS.md) podaje wynik dla każdego
 modułu; dopóki pomiaru nie wykonano, podaje „not measured”.
 
 ## D.6. Błędy we wzorach
@@ -204,7 +204,7 @@ Standard dzieli błędy wzorów na dwie klasy (CMP-9.1):
   lub stała w dokumencie przy poprawnym kodzie.
 
 Błąd poważny jest poprawiany od razu i wydawany poza planem wydań; wpis w dzienniku zmian
-(`docs/CHANGELOG.md`) podaje wzór, jego wersje przed poprawką i po niej, zakres danych, których
+([`docs/CHANGELOG.md`](../CHANGELOG.md)) podaje wzór, jego wersje przed poprawką i po niej, zakres danych, których
 dotyczy, wielkość błędu i sposób odnalezienia oraz przeliczenia zapisanych wyników (CMP-9.2).
 Wzory Hydrologa przechodzą w listopadzie 2026 r. przegląd literatury, rodzina po rodzinie;
 poprawione błędy wymienia dziennik zmian, a uzasadnienia rozstrzygnięć — decyzje projektowe
@@ -218,7 +218,7 @@ jednostkę lub zakres inny niż kod, byłby błędem poważnym.
 Ramka wzoru grupy A zawiera kolejno:
 
 - **nagłówek**: polską nazwę wzoru, nazwę specyfikacji z odnośnikiem do angielskiej karty w
-  `docs/FORMULAS.md`, wersję wzoru (`formula_version`) i status (D.3);
+  [`docs/FORMULAS.md`](../FORMULAS.md), wersję wzoru (`formula_version`) i status (D.3);
 - **równanie** w zapisie matematycznym, z przecinkiem dziesiętnym;
 - **dane wejściowe**: symbol, nazwę argumentu w Hydrologu (z dopiskiem „ciąg”, gdy to ciąg
   wartości), znaczenie, jednostkę i trzy zakresy (D.2). Przedziały zapisano jako `[a; b]`

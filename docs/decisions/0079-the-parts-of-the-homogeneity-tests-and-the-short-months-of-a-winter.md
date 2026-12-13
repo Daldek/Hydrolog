@@ -40,8 +40,8 @@ Obserwator shows `stats homogeneity` of a station's annual maxima and `meteo sno
 3. **Both documents keep `/1`.** Hydrolog's result schemas are loose (top-level types, extra fields allowed;
    `scripts/generate_result_schemas.py`), a field added after the first version is never `required` (`_ADDED_FIELDS`:
    `before` and `after` there; `short_months` is a key of a nested row, which the schema does not describe), and a
-   consumer of `/1` reads the fields it knows. Under AGI-4.1 an optional field is an additive change, as ADR-0015,
-   ADR-0021, ADR-0042 and ADR-0074 added theirs to `/1`. The fields are always present in the results of Hydrolog
+   consumer of `/1` reads the fields it knows. Under AGI-4.1 an optional field is an additive change, as [ADR-0015](0015-catalog-additions-for-the-gui.md),
+   [ADR-0021](0021-fit-methods-of-flood-frequency.md), [ADR-0042](0042-the-euler-type-ii-storm-from-a-depth-duration-curve.md) and [ADR-0074](0074-intervals-of-the-quantiles-and-of-the-median-annual-flow-duration-curve.md) added theirs to `/1`. The fields are always present in the results of Hydrolog
    0.12.0 and absent from those of earlier releases, so a consumer must accept their absence (stored results of
    Obserwator's analyses).
 

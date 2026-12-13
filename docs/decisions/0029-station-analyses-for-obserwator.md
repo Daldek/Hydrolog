@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Date: 2026-11-13
-- Builds on: plan `docs/plans/2026-11-13-station-analyses.md` (decisions D1 to D8, step S1), Nogat's plan `2026-11-12-station-data-and-analyses` (step H1, decisions D6, D8, D12, F1), approved by the author on 2026-11-13; ADR-0028 (the providers' lines)
+- Builds on: plan [`docs/plans/2026-11-13-station-analyses.md`](../plans/2026-11-13-station-analyses.md) (decisions D1 to D8, step S1), Nogat's plan `2026-11-12-station-data-and-analyses` (step H1, decisions D6, D8, D12, F1), approved by the author on 2026-11-13; [ADR-0028](0028-the-providers-lines-in-every-product.md) (the providers' lines)
 - Amended by [ADR-0033](0033-review-of-the-station-analyses.md) (2026-11-13): one name per concept and variant options without a catalog default (its points 1 and 2); by [ADR-0041](0041-implausible-rating-curves-flagged-not-refused.md) (2026-11-17): `plausible` and `implausibility_reasons` of the rating curves and the notice `implausible_rating_curve` (its point 4)
 
 ## Context
@@ -24,7 +24,7 @@ Nogat's plan of 2026-11-12 makes Hydrolog the one computer of the station analys
 
 - Additive for the existing schemas (`_ADDED_FIELDS`); three new result schemas. The only behaviour change is that `stats low-flow-sequences` computes across gaps it refused, and `stats characteristic` names partial years and short periods in notices.
 - The numbers of the mockup's prototypes on Kłodzko (150160180, 1951–2025 without 1997) are reproduced exactly by the new commands (the plan's Results); the classes of a period whose lowest value is not a multiple of the class width start at that multiple, where the mockup took `hydrometrics water-level-zones` classes from the floored lowest value.
-- The providers' lines (ADR-0028) reach these results as every `stats` result's: the readers of `hydrolog.catalog.inputs` cite the lines of an input file (an Obserwator export, IMGW-PIB's half-year file), and the three new commands take the option `attribution` for a series given inline.
+- The providers' lines ([ADR-0028](0028-the-providers-lines-in-every-product.md)) reach these results as every `stats` result's: the readers of `hydrolog.catalog.inputs` cite the lines of an input file (an Obserwator export, IMGW-PIB's half-year file), and the three new commands take the option `attribution` for a series given inline.
 
 ## Alternatives considered
 

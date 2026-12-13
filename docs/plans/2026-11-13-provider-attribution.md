@@ -35,23 +35,23 @@ there. The GUI holds no copy: it receives the lines in envelopes, hand-offs and 
 ### D2. The envelope's `attribution` and `terms_notice`
 
 Top-level, after `result`, only with a provider's data; completed by Hydrolog (processed lines, terms), merged in
-Nogat's order (ADR-0028, 1 and 2).
+Nogat's order ([ADR-0028](../decisions/0028-the-providers-lines-in-every-product.md), 1 and 2).
 
 ### D3. Where the lines come from
 
 Input files (CSV columns, JSON fields), the data a command fetches, and the new option `attribution` for data given
-inline (ADR-0028, 3 and 4).
+inline ([ADR-0028](../decisions/0028-the-providers-lines-in-every-product.md), 3 and 4).
 
 ### D4. Files Hydrolog writes
 
 Table columns, `ATTRIBUTION.txt` in an output directory, lines under the schematic, the report's „Źródła danych”;
-`hydrolog-network/1` accepts the two fields (ADR-0028, 5).
+`hydrolog-network/1` accepts the two fields ([ADR-0028](../decisions/0028-the-providers-lines-in-every-product.md), 5).
 
 ### D5. The GUI
 
 A footer of the lines under every result with a provider's data and in every export, the PMAXTP fetch's lines kept
 with the depth, the hand-off read and written with `attribution` and `terms_notice`, an older hand-off named by its
-`provenance` (ADR-0028, 7).
+`provenance` ([ADR-0028](../decisions/0028-the-providers-lines-in-every-product.md), 7).
 
 ## Steps
 
@@ -60,7 +60,7 @@ with the depth, the hand-off read and written with `attribution` and `terms_noti
 3. Tests: unit and integration for the lines, the readers, the writers and the acceptance cases (a `precip pmaxtp`
    envelope; `stats flood-frequency` on an Obserwator export); browser tests for Statystyka from a hand-off and for
    Hydrogram's exports.
-4. Docs: ADR-0028, this plan, CHANGELOG, PROGRESS, USAGE, INTEGRATION; the guides regenerated.
+4. Docs: [ADR-0028](../decisions/0028-the-providers-lines-in-every-product.md), this plan, [CHANGELOG](../CHANGELOG.md), [PROGRESS](../PROGRESS.md), [USAGE](../USAGE.md), [INTEGRATION](../INTEGRATION.md); the guides regenerated.
 
 ## Results
 

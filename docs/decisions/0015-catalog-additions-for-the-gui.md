@@ -84,7 +84,7 @@ found what the catalog lacked for that:
   it routes nothing and writes no file. The catalog names that document as the result schema
   (`Command.result_schema`) instead of a `hydrolog-route-schematic/1` of its own
   ([ADR-0002](0002-result-envelope-and-domain-documents.md)), because the result is exactly that document. The group
-  `route` stays one index line of the guide (ADR-0009), so the command costs a few bytes.
+  `route` stays one index line of the guide ([ADR-0009](0009-compact-index-line-for-large-groups.md)), so the command costs a few bytes.
 - **The ordinates of the unit hydrograph in `hydrograph generate`:** `uh_times_min` [min] and
   `uh_discharge_m3s_per_mm` [m3/s per mm], the unit hydrograph used in the convolution, so that the UH ordinates
   convolved with the effective precipitation give the hydrograph. They are optional fields: the version stays
@@ -124,7 +124,7 @@ found what the catalog lacked for that:
 
 - **Keep `user_warning` and let the GUI parse the English text:** brittle, and no client could know the full set of
   messages.
-- **Polish messages in the library:** machine output is English (ADR-0001); the language belongs to the client.
+- **Polish messages in the library:** machine output is English ([ADR-0001](0001-catalog-english-and-operation-ids.md)); the language belongs to the client.
 - **Derive a notice code from any warning class:** the set of codes would depend on third-party libraries.
 - **The schematic from `route network` only:** it lays a network out after routing it, and only when it writes the
   SVG; Sieć draws the network before „Oblicz sieć”, so the layout needs a command of its own that computes nothing.

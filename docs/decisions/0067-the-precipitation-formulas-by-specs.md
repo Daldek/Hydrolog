@@ -12,7 +12,7 @@
 The precipitation family was the last of Hydrolog without specs (Nogat CMP-2.1): the four hyetograph generators
 (`BlockHietogram`, `TriangularHietogram`, `BetaHietogram`, `EulerIIHietogram`), the areal precipitation of gauges and
 isohyets (`arithmetic_mean`, `thiessen_polygons`, `inverse_distance_weighting`, `areal_precipitation_idw`,
-`isohyet_method`) and the PMAXTP depth of `hydrolog._pmaxtp`. ADR-0042 and ADR-0046 had fixed what the audit found
+`isohyet_method`) and the PMAXTP depth of `hydrolog._pmaxtp`. [ADR-0042](0042-the-euler-type-ii-storm-from-a-depth-duration-curve.md) and [ADR-0046](0046-design-hyetographs-of-whole-steps-and-exact-blocks.md) had fixed what the audit found
 wrong in the storms (the Euler type II storm, the sampled triangle and Beta, the steps); their checks stayed in the
 classes, with reasons of their own (`not_multiple`, `total_mismatch`, `not_covered`, `decreasing`, `type`,
 `not_finite`, `exclusive_minimum`), which the GUI words and the network documents carry. The areal functions accepted
@@ -30,7 +30,7 @@ large exponent of IDW; nothing bounded the number of steps of a storm.
    `isohyet_precipitation` (`zone_areas_km2`, divided by their sum, KZGW 2017 eq. 2.2). Both modules join
    `FORMULA_MODULES` before the runoff formulas. No input states an applicability range in its sources, so none
    gives a notice; the Euler spec says why in its assumptions.
-2. **Tier B and delegated.** `depth_duration_interpolation` (linear in ln D, `EulerIIHietogram.depth_mm`, ADR-0042),
+2. **Tier B and delegated.** `depth_duration_interpolation` (linear in ln D, `EulerIIHietogram.depth_mm`, [ADR-0042](0042-the-euler-type-ii-storm-from-a-depth-duration-curve.md)),
    `pmaxtp_depth` (the PMAXTP lookup of `hydrolog._pmaxtp.fetch_depth`: nothing is computed; the row is declared in
    the hyetograph module because `_pmaxtp` imports no numerical library and the catalog reads it at its cold start)
    and `idw_grid_mean` (the mean of IDW over a grid). SciPy's `betainc`, the integral of the Beta density, is the
@@ -45,7 +45,7 @@ large exponent of IDW; nothing bounded the number of steps of a storm.
    it equally (the first one took it before, so the result depended on the order of the gauges).
 5. **The classes and functions of earlier versions keep their refusals** and compute through the specs: the GUI and
    the network documents read their reasons. They move to the standard's reasons with the release that renames
-   `outside_typical_range` (ADR-0050, point 3); until then a value the classes take and the spec refuses (a storm of
+   `outside_typical_range` ([ADR-0050](0050-formulas-declared-by-specs.md), point 3); until then a value the classes take and the spec refuses (a storm of
    more than a million steps, a negative depth of a gauge) is refused with the standard's reason.
 6. **Evidence.** Reference cases in `tests/fixtures/formulas/hyetographs-cases.json` and
    `areal-precipitation-cases.json`: Chow et al. (1988) Example 14.3.1 (the triangle's peak and its time), the itwh
@@ -65,7 +65,7 @@ large exponent of IDW; nothing bounded the number of steps of a storm.
 - Results change only where the old code was not the formula: fractions of isohyets that miss one (within the 1e-3
   the function takes) are weighted by their sum (up to 0.1 %), and several gauges at the IDW point give their mean.
 - Every result of a hyetograph or an areal precipitation records the `formula_version` of its spec in the envelope.
-- `docs/FORMULAS.md` and `formulas/*.toml` list the eight specs; the handbook includes their blocks by name.
+- [`docs/FORMULAS.md`](../FORMULAS.md) and `formulas/*.toml` list the eight specs; the handbook includes their blocks by name.
 
 ## Alternatives considered
 

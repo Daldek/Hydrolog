@@ -14,8 +14,8 @@
 lambdas, one per class, and mapped the classes to the hydrologic soil groups A–D with a dictionary: two published
 tables written into code, which CMP-2.5 forbids. The audit found the class limits right since the fix of T17 (clay
 < 20 % and < 27 %), and the texture → HSG table described wrongly: „more lenient than the TR-55 table (USDA-NRCS NEH
-Part 630, ch. 7)” in `docs/COMPUTATION_PATHS.md` and „deliberately milder” in the module, while sandy loam B is
-stricter than TR-55's A and the table is TR-55's appendix A, not NEH's; the catalog and `docs/USAGE.md` did not
+Part 630, ch. 7)” in [`docs/COMPUTATION_PATHS.md`](../COMPUTATION_PATHS.md) and „deliberately milder” in the module, while sandy loam B is
+stricter than TR-55's A and the table is TR-55's appendix A, not NEH's; the catalog and [`docs/USAGE.md`](../USAGE.md) did not
 disclose the deviation at all. The scalar classifier returned `loam` for three zeros, a class of no soil, and took
 strings and booleans (`float("5")`, `float(True)`).
 
@@ -55,7 +55,7 @@ strings and booleans (`float("5")`, `float(True)`).
    from the PDF's text layer (`tests/oracles/transcribe_tr55_hsg.py`), which differs exactly on the three NEH rows,
    and Kartograf 0.8.2's `TEXTURE_TO_HSG`, frozen with its Rawls (1982) Ksat values; the property
    `not_milder_as_ksat_falls` holds along the order of falling Ksat of Rawls et al. (1982).
-6. **The descriptions say what the table is.** The module, `docs/COMPUTATION_PATHS.md`, `docs/USAGE.md`, the
+6. **The descriptions say what the table is.** The module, [`docs/COMPUTATION_PATHS.md`](../COMPUTATION_PATHS.md), [`docs/USAGE.md`](../USAGE.md), the
    catalog of `soil texture` and the operation's docstring state the hybrid: stricter than TR-55 for sandy loam,
    milder for the two clay loams, silt as silt loam. The docstrings of the two formulas name their specs and hold no
    digit (CMP-2.7); the numeric examples are in the module's docstring.

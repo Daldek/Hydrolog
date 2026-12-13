@@ -37,7 +37,7 @@ for every fit of these stations:
    search (SciPy's `curve_fit`, unchanged tolerances) from that end. `h0_initial` stays an option and is one of the
    trials.
 2. **The search is bounded and an end at a bound is no minimum.** b from 0 to 100 (25 times the largest plausible
-   exponent of ADR-0041, so that minima however implausible are still given and flagged, as ADR-0041 decided) and H₀
+   exponent of [ADR-0041](0041-implausible-rating-curves-flagged-not-refused.md), so that minima however implausible are still given and flagged, as ADR-0041 decided) and H₀
    down to 1024 ranges of the levels below the lowest level; an end within 10⁻³ of b's bound, within 10⁻³ relative of
    H₀'s deepest bound, or a trust region search that does not settle fails the precondition `least_squares_minimum`
    (`validation_error`, its name kept), whose text and hint now name the cause.
@@ -59,12 +59,12 @@ for every fit of these stations:
   have curves. Giving the periods with a null curve of all the pairs and a notice changes the meaning of
   `hydrolog-hydrometrics-rating-curve/1` (its curve fields are required numbers). Decided by the author on 2026-11-21:
   the refusal stays; the periods without the curve of all the pairs go into version 2 of the document (AGI-4.1),
-  made once more changes of it are collected (PROGRESS, Next 14).
+  made once more changes of it are collected ([PROGRESS](../PROGRESS.md), Next 14).
 
 ## Alternatives considered
 
 - **Only a bound of b on the old search:** the search from one start still crawled along the valley (266 s and no
   result at 149190390, 1981–1990) and missed the minimum next to H₀'s bound (149190390, 2011–2020).
-- **b at most 20, the test bound of the curve's spec:** refuses the deep minima of b 25 to 61 that ADR-0041 would flag.
+- **b at most 20, the test bound of the curve's spec:** refuses the deep minima of b 25 to 61 that [ADR-0041](0041-implausible-rating-curves-flagged-not-refused.md) would flag.
 - **Comparing with the exponential limit:** exact, but equal sums of squares of a flat valley and of the limit are not
   told apart in floating point; the bounds decide the same fits.

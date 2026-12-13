@@ -17,7 +17,7 @@ D/(nΔt): the PMAXTP depth of Warsaw for 45 min (36.58 mm) in steps of 10 min fe
 intensity of that probability (`DesignStorm` of a network: 30 mm of 50 min in steps of 20 min, +25 %). A notice
 (`duration_not_covered`) said what was covered, but the storm was no longer the design storm of its duration and
 probability, and `int()` of a binary-inexact ratio lost a step (`int(0.3 / 0.1) = 2`). The Euler type II storm of
-ADR-0042 already refused such a duration (`not_multiple`).
+[ADR-0042](0042-the-euler-type-ii-storm-from-a-depth-duration-curve.md) already refused such a duration (`not_multiple`).
 
 The triangular hyetograph weighted the steps by the triangle sampled at their ends, with zeros at t = 0 and
 t = (n+1)Δt and the peak step clipped to 2..n; for 3 steps the weights were 1/2, 1, 1/2 whatever the peak position.

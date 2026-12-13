@@ -73,7 +73,7 @@ wnętrzem:
 ```
 
 - `spec:NAZWA`: wzór grupy A (`formulas/<nazwa>.toml`) albo wzór grupy B z tabeli „Tier B”
-  katalogu `docs/FORMULAS.md`;
+  katalogu [`docs/FORMULAS.md`](../FORMULAS.md);
 - `spec-table:NAZWA`: tablice opublikowane specyfikacji wiersz po wierszu (na przykład
   `tr55_cn`, `texture_hsg`, `usda_texture`, `scs`);
 - `generated:units`, `generated:symbols`, `generated:formulas`, `generated:commands`:

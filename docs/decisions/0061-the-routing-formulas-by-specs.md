@@ -14,10 +14,10 @@ The routing family is the next to get specs (Nogat's plan of the computation sta
 recurrences or kernels over a hydrograph: Muskingum through equal sub-reaches, Muskingum-Cunge with constant
 coefficients, the cascade of linear reservoirs, storage indication of a level pool and the lag, with Manning's normal
 flow of a prismatic section for the celerity of Muskingum-Cunge. Around each scheme the reach classes do what is not the
-formula: they check their options when a network document is read (each refusal with its `node_id`, ADR-0012), choose
+formula: they check their options when a network document is read (each refusal with its `node_id`, [ADR-0012](0012-network-objects-rainfall-and-runoff.md)), choose
 the grid (the sub-reaches of Muskingum by HEC-HMS's rule, the distance steps of Muskingum-Cunge by NEH 630's rules, the
-sub-steps of a step without a window, the fallback of ADR-0026), extend the time axis until the outflow settles and
-report the volume balance (ADR-0008). Their refusals of a grid that cannot exist (`unstable_timestep`) and of a flood
+sub-steps of a step without a window, the fallback of [ADR-0026](0026-a-reach-without-a-muskingum-cunge-grid.md)), extend the time axis until the outflow settles and
+report the volume balance ([ADR-0008](0008-routing-conventions.md)). Their refusals of a grid that cannot exist (`unstable_timestep`) and of a flood
 beyond a table (`table_exceeded`, `table_emptied`) carry details that the web GUI's Sieć words and offers changes for.
 
 The standard wants one spec per formula beside a function that takes exactly its inputs, checks made only by the
@@ -49,7 +49,7 @@ reference module (CMP-3.5), and no `calculation_error` for accepted inputs (CMP-
    terms, non-decreasing in every input, as the spec's monotonicity asserts.
 4. **Evidence.** The published cases with their roundings in `tests/fixtures/formulas/<family>-cases.json` (the
    University of Iowa's and NPTEL's Muskingum examples; NEH 630 examples 17-1, 17-2, 17-4 and 17-5 and Table 17-16),
-   two discrepancies by design (ADR-0062), oracles in exact rational and 50-digit decimal arithmetic, SciPy's
+   two discrepancies by design ([ADR-0062](0062-the-deviations-of-the-routing-from-neh-630-declared.md)), oracles in exact rational and 50-digit decimal arithmetic, SciPy's
    `gammainc`, `expm` and `solve_ivp`, the moments of the impulse responses, limits and the volume balance as a
    conservation law, and the generated tests, with strategies of valid grids and tables for the properties
    (`tests/unit/test_formulas_<family>.py`). The cascade and the lag are `oracle only`: no source publishes a routed

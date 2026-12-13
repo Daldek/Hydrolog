@@ -15,7 +15,7 @@ options of `uh snyder` and `hydrograph generate` say the same („from the divid
 Hydrogram zlewni, Sieć and Kalkulatory took L from the watershed's `channel_length_km`, „Długość cieku głównego”.
 Hydrograf, which fills that field, measures it along the DEM stream network from the outlet to the channel head at its
 accumulation threshold (Hydrograf `backend/models/schemas.py`), short of the divide. Lutz's L had the same defect,
-which ADR-0024 fixed by reading the longest flow path, `flow_path_length_km`, „from the hydraulically most distant
+which [ADR-0024](0024-nash-by-lutz-from-the-watershed.md) fixed by reading the longest flow path, `flow_path_length_km`, „from the hydraulically most distant
 point (usually on the divide) to the outlet”; Snyder kept the channel.
 
 ## Decision

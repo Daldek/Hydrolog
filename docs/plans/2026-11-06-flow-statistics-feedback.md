@@ -95,28 +95,28 @@ Order of the stack: the table above, top to bottom; `feature/fit-methods` starts
 ## Steps
 
 Each branch in small commits; tests of the changed parts only (no `scripts/gate.sh` until the
-author asks, his decision of 2026-11-06); the docs (CHANGELOG, COMPUTATION_PATHS, USAGE, the
+author asks, his decision of 2026-11-06); the docs ([CHANGELOG](../CHANGELOG.md), [COMPUTATION_PATHS](../COMPUTATION_PATHS.md), [USAGE](../USAGE.md), the
 guide `instrukcja/`, regenerated `AGENTS.md` and `llms.txt`) on the branch that changes them.
 
 ## Results
 
-- `feature/fit-methods` (D1, ADR-0021): `stats flood-frequency --fit-method` (`mle`, `moments`,
+- `feature/fit-methods` (D1, [ADR-0021](../decisions/0021-fit-methods-of-flood-frequency.md)): `stats flood-frequency --fit-method` (`mle`, `moments`,
   `l_moments`, `least_squares`), the library keyword `fit_method`, the notices
   `distribution_left_out` and `outside_support`, „Metoda estymacji parametrów” in the GUI; the
-  Statystyka pictures of the guide are to be taken again (PROGRESS, Next 8).
+  Statystyka pictures of the guide are to be taken again ([PROGRESS](../PROGRESS.md), Next 8).
 - `feature/stats-distribution-selection` (D2, GUI only): „W tabeli kwantyli” in each row of the
   distributions table (one Q column per ticked distribution in the quantile table and the CSV)
   and the active distribution chosen by a click on its row (the tiles, „Do porównania” and the
   full curve of the plot, the others dimmed); the best one after every computation, nothing
   stored. The last ticked distribution cannot be unticked, so the quantile table always has a
-  column. The Statystyka pictures of the guide are to be taken again (PROGRESS, Next 8).
+  column. The Statystyka pictures of the guide are to be taken again ([PROGRESS](../PROGRESS.md), Next 8).
 - `feature/stats-density-charts` (D3): `densities` [1/(m³/s)] in every distribution of the
   `stats flood-frequency` result (the fitted density at each quantile; nested, so the schema is
   unchanged) and, under the probability plot, „Gęstość prawdopodobieństwa” (a rug of the annual
   maxima) and „Dystrybuanta” (the empirical points), highlighted as D2 and cut at the larger of
   the largest maximum and the active distribution's Q 1%. The curves' run has 106 return periods
   (p every 1% from 99% to 2%, finer at both ends). The charts kit gained the series kind `rug`.
-  The Statystyka pictures of the guide are to be taken again (PROGRESS, Next 8).
+  The Statystyka pictures of the guide are to be taken again ([PROGRESS](../PROGRESS.md), Next 8).
 - `feature/stats-no-chosen-period` (D4, GUI only): „brak” is the first value of „Wyróżniony w
   wynikach” and the value of a first visit and of „Wyczyść”: no highlighted tile, no marked row of
   the quantile table, no marked quantile on the probability plot (the density and
@@ -125,8 +125,8 @@ guide `instrukcja/`, regenerated `AGENTS.md` and `llms.txt`) on the branch that 
   may be `null`), so the key stays `hydrolog-gui/statystyka/2` and a stored 100, the former
   default, which cannot be told apart from a chosen 100, stays highlighted until „brak” or
   „Wyczyść”. The guide's example chooses 100 before „Oblicz”; the Statystyka pictures of the guide
-  are to be taken again (PROGRESS, Next 8).
-- `feature/homogeneity-tests` (D5, ADR-0022): `stats homogeneity` and
+  are to be taken again ([PROGRESS](../PROGRESS.md), Next 8).
+- `feature/homogeneity-tests` (D5, [ADR-0022](../decisions/0022-homogeneity-tests.md)): `stats homogeneity` and
   `hydrolog.statistics.homogeneity_tests`: Mann-Whitney U and two-sample Kolmogorov-Smirnov of the
   series split at `split_year` (default: the first ⌊n/2⌋ values against the rest), Pettitt's K
   with p ≈ 2·exp(−6K²/(n³ + n²)) and its change point; the split and the change point are named by
@@ -138,8 +138,8 @@ guide `instrukcja/`, regenerated `AGENTS.md` and `llms.txt`) on the branch that 
   ciągu” under the quantile table in Wyniki, run on the same series (a file's year column; pasted
   values and a hand-off's annual maxima have positions, not years), with the defaults (halves,
   α = 0.05); the notice joins „Uwagi”. The Statystyka pictures of the guide are to be taken again
-  (PROGRESS, Next 8).
-- `feature/fit-method-all` (D6, ADR-0021 amended): `fit_method` `all` in the library
+  ([PROGRESS](../PROGRESS.md), Next 8).
+- `feature/fit-method-all` (D6, [ADR-0021](../decisions/0021-fit-methods-of-flood-frequency.md) amended): `fit_method` `all` in the library
   (`FloodFrequencyAnalysis.fit_all(fit_method="all", distribution=...)`, keys
   `"<distribution>/<fit_method>"`) and in `stats flood-frequency` (also with one distribution);
   every item carries `fit_method`; one AIC ranking; a combination without parameters is left out
@@ -150,7 +150,7 @@ guide `instrukcja/`, regenerated `AGENTS.md` and `llms.txt`) on the branch that 
   the method of a curve when the results hold several. Found: scipy's maximum likelihood does not
   always reach the lowest AIC of its distribution (its GEV of the unit tests' 11 values: 129.1
   against 118.6 by the L-moments), hence the wording of D7. The Statystyka picture of the guide is
-  to be taken again (PROGRESS, Next 8).
+  to be taken again ([PROGRESS](../PROGRESS.md), Next 8).
 - `feature/stats-combinations-view` (D7, GUI and the notice `outside_support`): both runs send
   `distribution` and `fit_method` `all`; „Rozkłady” and „Metody estymacji” are stored multiple
   choices that only filter (every distribution, L-moments only at first); colour = distribution,
@@ -176,7 +176,7 @@ guide `instrukcja/`, regenerated `AGENTS.md` and `llms.txt`) on the branch that 
   of valid inputs sent; filters, axis limits, active and ticked rows and the highlighted period
   stay display-only; invalid inputs keep the last result; „Oblicz” is gone and the state under
   Dane is Hydrogram's. The browser tests wait for the live run instead of pressing „Oblicz”. The
-  Statystyka pictures of the guide are to be taken again (PROGRESS, Next 8).
+  Statystyka pictures of the guide are to be taken again ([PROGRESS](../PROGRESS.md), Next 8).
 
 ## Erratum 2026-11-06: the author's review of the deployed Statystyka
 
@@ -203,7 +203,7 @@ following. Each item is a new branch, stacked on `feature/homogeneity-tests` in 
   chart and legend; the distributions table has one row per shown combination (distribution,
   method, AIC, …); „najlepszy” is the lowest AIC among the shown combinations (with every method
   shown, AIC across the methods favours maximum likelihood when its search converges; scipy's
-  search may stop short of the maximum, ADR-0021 amendment: the (i) text says so).
+  search may stop short of the maximum, [ADR-0021](../decisions/0021-fit-methods-of-flood-frequency.md) amendment: the (i) text says so).
 - „W tabeli kwantyli” can untick every row, the best one included; with none ticked the quantile
   table says so instead of showing columns.
 

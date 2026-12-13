@@ -72,10 +72,10 @@ shape of `hydrolog.testing`.
    `not_covered`.
 6. **PMAXTP gives the curve.** The result of `precip pmaxtp` gains `depth_duration_mm`, the depths of its 16
    durations at the asked probability and method, an optional field of `hydrolog-precip-pmaxtp/1` (its version
-   stays). No other command fetches anything: `precip pmaxtp` stays the only one that uses the network (ADR-0018).
+   stays). No other command fetches anything: `precip pmaxtp` stays the only one that uses the network ([ADR-0018](0018-pmaxtp-through-obserwator.md)).
 7. **`hydrolog-network/1` stays `/1`.** A design rainfall gains `depth_duration_mm`, the curve of `euler_ii`, and
    reads every argument its shape requires (`missing_field`, `details.field` `rainfall.depth_duration_mm`). This is
-   an exception to ADR-0012's "an old document is read and answered as before": an old `euler_ii` rainfall, without a
+   an exception to [ADR-0012](0012-network-objects-rainfall-and-runoff.md)'s "an old document is read and answered as before": an old `euler_ii` rainfall, without a
    curve, is refused instead of being answered with the wrong storm, and the refusal names the field to add. The
    schema's other documents are unchanged.
 8. **`hydrolog.testing` defaults to `beta`.** `design_storm`, `hietogram_envelope` and `write_hietogram_envelope`
@@ -89,7 +89,7 @@ shape of `hydrolog.testing`.
    hand) Euler II is not offered, and a kept one is refused with the reason and „Przełącz na PMAXTP”; a document or
    hand-off that carries a curve keeps it. The info text, the guide and the report („Deszcz Eulera typu II
    (ATV-DVWK-A 118)”) describe the storm as built.
-10. **No release now.** The author decided not to release with this fix: the CHANGELOG entries are under
+10. **No release now.** The author decided not to release with this fix: the [CHANGELOG](../CHANGELOG.md) entries are under
     `[Unreleased]` and the version is not changed.
 
 ## Consequences
@@ -111,7 +111,7 @@ shape of `hydrolog.testing`.
   (DEV-17.5), not a change made here.
 - The peak position follows A 118 also where a source differs by a block (the itwh software's 15-min storm, the
   Wrocław monograph's D/3 beyond 150 min); the interpolation between PMAXTP's points and the use of its 5- and 10-min
-  depths in model rains remain open questions (`docs/PROGRESS.md`).
+  depths in model rains remain open questions ([`docs/PROGRESS.md`](../PROGRESS.md)).
 
 ## Alternatives considered
 

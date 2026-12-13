@@ -318,7 +318,7 @@ nieprzepuszczalne połączone z kanalizacją i reszta działki jako teren otwart
 (TR-55, tab. 2-2a, przypisy).
 
 Hydrolog trzyma tablicę TR-55 jako plik danych ze źródłem każdego wiersza, przepisany dwa razy
-niezależnie i porównany (standard Nogat CMP-2.5; ADR-0051); w kodzie nie ma ani jednej wartości
+niezależnie i porównany (standard Nogat CMP-2.5; [ADR-0051](../decisions/0051-the-tr55-table-as-data-no-invented-fair-rows.md)); w kodzie nie ma ani jednej wartości
 CN.
 
 <!-- spec:tr55_cn -->
@@ -423,7 +423,7 @@ Kilka zasad tablicy Hydrologu:
 - **Uprawy rzędowe i zboża** (`row_crops`, `small_grain`) mają w TR-55 tylko stan zły i dobry, w
   rzędach prostych. Hydrolog do wersji 0.8.1 miał dla nich także stan średni, bez źródła (średnia
   z dwóch wierszy), i przyjmował go, gdy stanu nie podano; wersja 0.9.0 wymaga podania
-  stanu dla tych pokryć i odrzuca stan średni (ADR-0051).
+  stanu dla tych pokryć i odrzuca stan średni ([ADR-0051](../decisions/0051-the-tr55-table-as-data-no-invented-fair-rows.md)).
 - Dla pozostałych pokryć zależnych od stanu Hydrolog bez podanego stanu przyjmuje stan średni i
   informuje o tym uwagą `condition_defaulted`. Podawaj stan zawsze.
 - **Roślinność zielna** (`herbaceous`) ma wartości pastwiska z tablicy 2-2c, jak każe przypis 1
@@ -731,7 +731,7 @@ podgrupy:
 Dwanaście klas USDA dzieli trójkąt uziarnienia bez luk i bez nakładania się. Ich definicje
 (Soil Survey Manual, Soil Science Division Staff 2017, rozdz. 3, s. 122–124) Hydrolog trzyma jako
 plik danych: każdy warunek klasy to nierówność liniowa względem udziałów trzech frakcji, z
-granicą włączoną albo wyłączoną tak, jak brzmi tekst podręcznika (ADR-0066).
+granicą włączoną albo wyłączoną tak, jak brzmi tekst podręcznika ([ADR-0066](../decisions/0066-the-soil-texture-and-hsg-tables-as-data.md)).
 
 <!-- spec:usda_texture -->
 
@@ -883,7 +883,7 @@ dawał dla nich glinę piaszczystą i glinę (grupa B).
 ## 3.10. Od uziarnienia do grupy HSG
 
 Hydrolog przypisuje grupę klasie uziarnienia tablicą, również trzymaną jako plik danych ze
-źródłem każdego wiersza (ADR-0066). Jej podstawą jest tablica TR-55 (aneks A, s. A-1) dla gleb
+źródłem każdego wiersza ([ADR-0066](../decisions/0066-the-soil-texture-and-hsg-tables-as-data.md)). Jej podstawą jest tablica TR-55 (aneks A, s. A-1) dla gleb
 przekształconych (np. przy urbanizacji), uzupełniona o typowe uziarnienie grup według NEH 630
 (rozdz. 7, s. 7-2).
 
@@ -962,7 +962,7 @@ NEH 630 i przewodności hydraulicznej typowej dla klas (Rawls i in. 1982, cytowa
 wtórnymi), glina i pył gliniasty — gleby lessowe południowej Polski — trafiłyby do grupy C, a
 piasek gliniasty do B; powrót do samej tablicy TR-55 dałby glinie piaszczystej grupę A, a glinom
 ilastym D. Każda z tych zmian przesuwa liczby CN wszystkich programów, które z tablicy korzystają
-(Hydrograf, Kartograf); wybór tablicy pozostaje otwartym pytaniem autora (ADR-0066). Przykład z
+(Hydrograf, Kartograf); wybór tablicy pozostaje otwartym pytaniem autora ([ADR-0066](../decisions/0066-the-soil-texture-and-hsg-tables-as-data.md)). Przykład z
 podrozdziału 3.6 pokazuje, ile to znaczy dla odpływu.
 
 **Rastry.** Dla całej zlewni grupy wyznacza się z rastrów zawartości iłu, piasku i pyłu, np. z
@@ -1092,8 +1092,8 @@ równanie.
 - IMGW-PIB. Atlas PMAXTP, https://klimat.imgw.pl/opady-maksymalne; monografia: Ozga-Zieliński B.
   (red.) (2022), *Modele probabilistyczne opadów maksymalnych o określonym czasie trwania i
   prawdopodobieństwie przewyższenia – Projekt PMAXTP*, IMGW-PIB, Warszawa.
-- Hydrolog: ADR-0050 (wzory deklarowane specyfikacjami), ADR-0051 (tablica TR-55 jako dane),
-  ADR-0066 (tablice uziarnienia i HSG jako dane), `docs/decisions/` w repozytorium.
+- Hydrolog: [ADR-0050](../decisions/0050-formulas-declared-by-specs.md) (wzory deklarowane specyfikacjami), [ADR-0051](../decisions/0051-the-tr55-table-as-data-no-invented-fair-rows.md) (tablica TR-55 jako dane),
+  [ADR-0066](../decisions/0066-the-soil-texture-and-hsg-tables-as-data.md) (tablice uziarnienia i HSG jako dane), `docs/decisions/` w repozytorium.
 
 Cytowane za źródłami wtórnymi (niedostępne w otwartym dostępie albo nieotwierane): Hawkins R.H.,
 Hjelmfelt A.T., Zevenbergen A.W. (1985), *Journal of Irrigation and Drainage Engineering* 111(4),

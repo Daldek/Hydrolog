@@ -4,7 +4,7 @@
 - Date: 2026-11-18
 - Builds on: the audit of the formulas of 2026-11-18 (Nogat CMP-9.1, TRIAGE item T33; research `meteo-indices`,
   sections 3, 12, 14, 15 and 24, and its reference cases), the coordinator's direction of 2026-11-18 (breaking
-  changes of results allowed in 0.9.0, each stated in the CHANGELOG)
+  changes of results allowed in 0.9.0, each stated in the [CHANGELOG](../CHANGELOG.md))
 - Amends: [ADR-0032](0032-meteorological-statistics-of-a-station-the-group-meteo.md) (its points 3, 4, 6 and 8:
   the normals of `sums`, the year of a spell, the days of `meteo temperature` and the season of `meteo
   hydrothermal`) and [ADR-0033](0033-review-of-the-station-analyses.md) (its point 4: the annual and seasonal normals

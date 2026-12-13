@@ -373,7 +373,7 @@ Options: (a) shorten the summaries and compress the three typical flows (3,613 b
 
 ### 6.3 Compatibility and documentation
 
-All additions are minor-version changes within 1.x: new commands, new optional fields (`latitude_deg` in `WatershedParameters`, `output` in `hydrograph generate`), new result schemas, new `details.reason` values. Each phase updates [COMPUTATION_PATHS.md](../COMPUTATION_PATHS.md) with a computation-paths section (which parameter estimators may feed which model, in the style of its existing warnings), [INTEGRATION.md](../INTEGRATION.md) (Hydrograf network, Hydraulik hand-off), [USAGE.md](../USAGE.md) (examples that the gate runs), the CHANGELOG and, after D1, [SCOPE.md](../SCOPE.md) and [PRD.md](../PRD.md).
+All additions are minor-version changes within 1.x: new commands, new optional fields (`latitude_deg` in `WatershedParameters`, `output` in `hydrograph generate`), new result schemas, new `details.reason` values. Each phase updates [COMPUTATION_PATHS.md](../COMPUTATION_PATHS.md) with a computation-paths section (which parameter estimators may feed which model, in the style of its existing warnings), [INTEGRATION.md](../INTEGRATION.md) (Hydrograf network, Hydraulik hand-off), [USAGE.md](../USAGE.md) (examples that the gate runs), the [CHANGELOG](../CHANGELOG.md) and, after D1, [SCOPE.md](../SCOPE.md) and [PRD.md](../PRD.md).
 
 ## 7. Phased roadmap and effort
 
@@ -384,7 +384,7 @@ Effort is in focused working days with agent assistance and does not include the
 | Phase | Content | Days | Depends on | Exit criterion |
 |---|---|---|---|---|
 | R0 | ADR for D1; plan in `docs/plans/` with file formats (hydrograph table, network JSON), stability policy (D9), names (D13), guide budget (D10) | 1 | D1, D7, D9, D10, D13 | plan carries `Approved: <date>` |
-| R1 | `hydrolog.routing` kernels; `route lag`, `route cascade`, `route muskingum`, `route level-pool`; hydrograph table I/O; `hydrograph generate --output`; `ClarkIUH` moved onto the shared kernel with the `Δt ≤ 2R` guard | 3–4 | R0 | NEH-630 example 17-1 within 1 ft³/s (published values are rounded), Iowa example, identity and moment tests, contract tests, USAGE examples, CHANGELOG |
+| R1 | `hydrolog.routing` kernels; `route lag`, `route cascade`, `route muskingum`, `route level-pool`; hydrograph table I/O; `hydrograph generate --output`; `ClarkIUH` moved onto the shared kernel with the `Δt ≤ 2R` guard | 3–4 | R0 | NEH-630 example 17-1 within 1 ft³/s (published values are rounded), Iowa example, identity and moment tests, contract tests, [USAGE](../USAGE.md) examples, [CHANGELOG](../CHANGELOG.md) |
 | R2 | section shapes, Manning rating, celerity, constant-coefficient Muskingum–Cunge with distance steps, accuracy check, rise-time refinement; `route muskingum-cunge`, `route reach-params` | 3–4 | R1 | NEH-630 example 17-4 within 0.5 ft³/s; notices `accuracy_limit`, `timestep_refined` |
 | R2b | variable-parameter Muskingum–Cunge, tabular and eight-point sections, floodplain (example 17-5) | 2–3 | R2 | optional |
 | R3 | `RoutingNetwork` and `route network`; `hydrolog-network/1`; Hydrograf mapping and Hydraulik hand-off in INTEGRATION.md | 5–7 | R1, R2 | tests of 5.8; sample network fixture |

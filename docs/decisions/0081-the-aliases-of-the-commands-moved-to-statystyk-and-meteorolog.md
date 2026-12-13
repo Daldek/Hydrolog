@@ -109,7 +109,7 @@ Hydrolog's own routes.
 
 - The release is `0.14.0`, a minor release: Python names go, the fifteen commands answer with a new first notice at
   `computation_version` 2, and every value is unchanged. Upgrade notes and the removed names are in
-  `docs/CHANGELOG.md`.
+  [`docs/CHANGELOG.md`](../CHANGELOG.md).
 - **`0.15.0` removes the aliases** with their declarations, operations, corpus files, `_ranges`' `flood_frequency`
   and the notice codes only they emit, the CLI interval-layout tests that run them, `TOOL.interval_estimates`'
   `annual_median_values`, and the dependency on Meteorolog. Statystyk stays a dependency (the hydrological

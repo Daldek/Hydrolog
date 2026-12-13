@@ -47,7 +47,7 @@ module contains no conversion literal: every conversion is an entry of the units
 3. **The NRCS lag equation is eq. 15-4b in its own units,** which is the exact metric 0.0141466 instead of 0.01416:
    every NRCS result is 0.095 % shorter (1.000950).
 4. **Kirpich's applicability is Mota and Kobiyama's data interval,** L 0.10668–1.2192 km and S 0.025–0.1, each with its
-   locator; a value outside gives the notice (ADR-0050, point 3). The area 0.005–0.45 km², not an input of the formula,
+   locator; a value outside gives the notice ([ADR-0050](0050-formulas-declared-by-specs.md), point 3). The area 0.005–0.45 km², not an input of the formula,
    stays in `hydrolog._ranges`, checked by `WatershedParameters.calculate_tc`. The other methods keep their ranges, now
    written in their specs with source and locator, or `unstated` where no source gives one.
 5. **Kerby-Kirpich keeps the offset per segment, declared as a deviation** from Cleveland et al. (2012) in its spec's
@@ -62,7 +62,7 @@ module contains no conversion literal: every conversion is an entry of the units
 7. **Refusals of the standard.** `ConcentrationTime.*` refuse NaN, infinities, booleans, strings and values outside the
    physical range with `details.reason` `outside_physical_range` or `invalid_type`, `details.formula` and
    `details.option`; Kerby-Kirpich's flow path not longer than its overland segment is `outside_physical_range` with
-   `details.constraint` `flow_path_longer_than_overland` (ADR-0019 had `exclusive_minimum`).
+   `details.constraint` `flow_path_longer_than_overland` ([ADR-0019](0019-tc-from-the-inputs-its-source-defines.md) had `exclusive_minimum`).
 8. **Evidence.** 41 published cases with their roundings in `tests/fixtures/formulas/tc-cases.json` and one recorded
    discrepancy (INDOT example 29-7.8, an error of the source), oracles in decimal arithmetic at 50 digits of the SI forms
    with unrounded constants, the power laws of each formula and the steps of the low-slope offset
@@ -76,11 +76,11 @@ module contains no conversion literal: every conversion is an entry of the units
   (`{"kirpich": 1}`) from this release on. The guide's Kamiennik: Kirpich 187.4 → 187.1 min, NRCS 399.8 → 399.4 min,
   Kerby-Kirpich 208.9 → 208.6 min, its hydrograph 54.20 → 54.23 m³/s.
 - Kirpich warns on almost every watershed of Hydrograf: their flow paths are longer than 1.22 km.
-- Nogat's hand-off example D15 was computed with 3.981; with the exact Beta storm of ADR-0046 Hydrolog now gives
+- Nogat's hand-off example D15 was computed with 3.981; with the exact Beta storm of [ADR-0046](0046-design-hyetographs-of-whole-steps-and-exact-blocks.md) Hydrolog now gives
   57.9 m³/s and 1 046 737.6 m³ instead of the printed 57.8773 m³/s and 1 046 712.9 m³. Hydrolog's copy of
   `handoff-1.schema.json` records them, and Nogat's file takes the same change.
 - Docstrings of the six methods name their specs and hold no number (CMP-2.7); the reports take their constants from
-  the specs, and `docs/FORMULAS.md` shows equations, constants, ranges and sources.
+  the specs, and [`docs/FORMULAS.md`](../FORMULAS.md) shows equations, constants, ranges and sources.
 
 ## Alternatives considered
 

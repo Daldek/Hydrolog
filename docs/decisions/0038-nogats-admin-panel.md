@@ -13,7 +13,7 @@
 
 ## Context
 
-ADR-0016 gave the GUI an admin page of its own at `admin/`, Preact on Nogat's tokens, which read, marked and deleted the
+[ADR-0016](0016-gui-feedback-and-data-dir.md) gave the GUI an admin page of its own at `admin/`, Preact on Nogat's tokens, which read, marked and deleted the
 reports of „Zgłoś uwagę” with the key of `HYDROLOG_ADMIN_API_KEY` or `HYDROLOG_ADMIN_API_KEY_FILE`; `/admin` answered
 `307` (Starlette's directory redirect) and the page's files were cached like the app's (`no-cache`). Each GUI of the
 ecosystem had such a page of its own. ECO-067 gives every GUI one panel: the kit's `<nogat-admin>` with „Zgłoszenia”,

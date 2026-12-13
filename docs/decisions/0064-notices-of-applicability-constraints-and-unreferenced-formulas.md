@@ -11,7 +11,7 @@
 
 ## Context
 
-ADR-0050 issues the standard's notice `outside_applicability` as Hydrolog's warning `OutsideTypicalRange`, code
+[ADR-0050](0050-formulas-declared-by-specs.md) issues the standard's notice `outside_applicability` as Hydrolog's warning `OutsideTypicalRange`, code
 `outside_typical_range`, for an input outside its applicability range, so that no consumer sees a new code before the
 coordinated rename (plan of the computation standard, step 5). Two notices of the standard had no warning in the library
 and `hydrolog._formulas` refused them with a `TypeError`:

@@ -53,7 +53,7 @@ Checked on 2026-11-13 on `develop` `912dbf2`, the Hydrolog the mockup runs.
 | The mockup computes the characteristic values with `stats characteristic` and everything else of Nogat's H1–H4, H7, H8 and H17 in prototypes: `first_degree_daily`, `first_degree_half_years`, `second_degree`, `days_beyond_per_year`, `events_beyond`, `merge_low_flow_events`, `exceedance_values`, `log_classes`, `class_month_table`, and in `hydro.py` the rating periods, the low-flow summaries and the volumes | the method reference of D3 to D8 |
 | The author's code of 2024/25 (IMGWTools `a10a0ec:code/hydro_stats.py`): `characteristic_values` (`:375`) pooled the winter and summer maxima for SWQ; `calculate_water_levels_frequency` (`:482`) counted 10 cm classes from a multiple of 10 by hydrological month, „including higher” and „including lower”; `find_low_sequences` (`:741`) kept runs of at least 5 days below a given threshold, merged across gaps under 4 days, with the deficit volume (`95ec3ea`) | D3 keeps the mean of *annual* maxima (Hydrolog's and IMGW-PIB's definition, as the mockup does); D7 takes the author's classes; D6 his defaults |
 | Obserwator's daily export (`obserwator series export --dataset pl.imgw.hydro_daily`): `date,year,H [cm],H_flag,Q [m3/s],Q_flag,T [degC],T_flag,…`, a row per day with empty cells for missing values; the half-year export (`pl.imgw.hydro_semiannual`): `date,year,period,H_min [cm],…,H_min_start,H_min_end,…,Q_max [m3/s],…,T_max_start,…`, three rows per hydrological year, `winter`, `summer` and `annual`, the `annual` row with the means only. Kłodzko (150160180) in the demo store: 27,394 days of 1951–2025 without hydrological year 1997, 222 half-year rows | both files load without preprocessing (D3, D9); Kłodzko is the reproduction case of S1 |
-| `AGENTS.md` has 15,922 of its 16,384 bytes (`tests/contract/test_agent_guide.py:134-138`); `stats` and `route` have one index line each (ADR-0009, ADR-0022), every other group one line per command | about 460 bytes for every step of this plan (D2) |
+| `AGENTS.md` has 15,922 of its 16,384 bytes (`tests/contract/test_agent_guide.py:134-138`); `stats` and `route` have one index line each ([ADR-0009](../decisions/0009-compact-index-line-for-large-groups.md), [ADR-0022](../decisions/0022-homogeneity-tests.md)), every other group one line per command | about 460 bytes for every step of this plan (D2) |
 | A tool description (summary, description, rules) has at most 600 characters (`catalog/spec.py:82,842-847`); the GUI's „Wszystkie polecenia” shows 45 of the 48 commands (`tests/e2e/test_polecenia.py:190`); every notice code needs a Polish text in `gui/web/src/labels/notices.js` (`tests/contract/test_gui_web.py:168-173`) | short descriptions; the counts and the Polish texts follow each step |
 | A CLI call costs about 1.4 s, mostly imports (plan 2026-11-02) | the batch (D10) |
 
@@ -82,14 +82,14 @@ Checked on 2026-11-13 on `develop` `912dbf2`, the Hydrolog the mockup runs.
 - One command per method, with options for its variants: the meteorological statistics are two commands
   with an `index` option (D12), the water temperature days use `stats threshold-events` (D11), the flood
   quantiles of precipitation use `stats flood-frequency`. New commands join the compact `stats` line
-  (ADR-0009, ADR-0022); the `meteo` group of D12 is compact from its first command.
+  ([ADR-0009](../decisions/0009-compact-index-line-for-large-groups.md), [ADR-0022](../decisions/0022-homogeneity-tests.md)); the `meteo` group of D12 is compact from its first command.
 - Measured before each commit; estimates: S1 adds three names and a shorter group clause to the `stats`
   line (about 110 bytes), S2 the line of `commands batch` (about 130), S3 four names (about 100), S4 the
   `meteo` group (about 300). Before S4 the guide would pass 16 KiB: S4 makes `hydrometrics` compact too and,
   if that is not enough, shortens the guide's prose or asks Nogat for a larger budget (DOC-1.7), with the
   measured sizes in its ADR.
 - Every description stays within 600 characters; detail goes to the options' descriptions and to
-  `docs/COMPUTATION_PATHS.md`.
+  [`docs/COMPUTATION_PATHS.md`](../COMPUTATION_PATHS.md).
 
 ### D3. `stats characteristic`: first degree, half-years, the period, W labels, T, IMGW-PIB's half-years (Nogat H1, H2)
 
@@ -182,9 +182,9 @@ threshold and, with `max_gap_days` 0, ends an event. With the defaults it gives 
 
 | Option | Type, default | Meaning |
 |---|---|---|
-| `threshold` | number > 0, no longer required | the threshold of `threshold_method` `value`; with a threshold from the series `not_applicable` (ADR-0033) |
+| `threshold` | number > 0, no longer required | the threshold of `threshold_method` `value`; with a threshold from the series `not_applicable` ([ADR-0033](../decisions/0033-review-of-the-station-analyses.md)) |
 | `threshold_method` | choice `value`, `mean_annual_minimum`, `exceedance`; `value` | given; SNQ (SNW): the mean of the annual minima of the period, the `snx` of `stats characteristic`; the value of the duration curve of D7 at `exceedance_percent` (Q70, Q90) |
-| `exceedance_percent` | number in (0, 100); no catalog default, 70 for `exceedance` (ADR-0033) | only for `exceedance`; with another method `not_applicable` |
+| `exceedance_percent` | number in (0, 100); no catalog default, 70 for `exceedance` ([ADR-0033](../decisions/0033-review-of-the-station-analyses.md)) | only for `exceedance`; with another method `not_applicable` |
 | `parameter` | choice `Q`, `H`; `Q` | with Q the deficits are also volumes in m³; with H (low-stage periods) they are not |
 | `first_year`, `last_year` | integer | D1 |
 | `min_duration_days`, `max_gap_days` | 5, 4 | unchanged: the author's 5 days and gaps under 4 days |
@@ -209,8 +209,8 @@ threshold and, with `max_gap_days` 0, ends an event. With the defaults it gives 
 | `month` | integer 1–12 | only the days of this calendar month (a curve per month) |
 | `exceedance_percents` | number list in (0, 100); 1, 5, 10, 30, 50, 70, 90, 95, 99 | exceedance percentages of the table |
 | `bin_method` | choice `width`, `log`; `width` | classes of equal width, or logarithmic classes |
-| `bin_width` | number > 0; no catalog default, 10 for `width` (ADR-0033) | in the unit of the series (10 cm for H); only for `width` |
-| `bin_count` | integer ≥ 2; no catalog default, 40 for `log` (ADR-0033) | number of logarithmic classes between the smallest positive and the largest value (for Q); only for `log` |
+| `bin_width` | number > 0; no catalog default, 10 for `width` ([ADR-0033](../decisions/0033-review-of-the-station-analyses.md)) | in the unit of the series (10 cm for H); only for `width` |
+| `bin_count` | integer ≥ 2; no catalog default, 40 for `log` ([ADR-0033](../decisions/0033-review-of-the-station-analyses.md)) | number of logarithmic classes between the smallest positive and the largest value (for Q); only for `log` |
 
 Result `hydrolog-stats-duration-curve/1`: `n_values`, `first_year`, `last_year`, `month`, `min`, `max`,
 `mean`, `median`; `exceedance_percents` and `values` (the table); `curve_exceedance_percents` and `curve_values` (105 points
@@ -259,7 +259,7 @@ over the days with a value; the author's daily volumes (`95ec3ea`) and the mocku
 |---|---|---|
 | `input_file` | path, required | JSON Lines, one call per line: `{"command": "<name or operation id>", "options": {...}}` |
 | `output` | path, required | JSON Lines, line i the result of call i: its `hydrolog-result/1` envelope, or its `hydrolog-error/1` document |
-| `check`, `force` | boolean | ADR-0003 |
+| `check`, `force` | boolean | [ADR-0003](../decisions/0003-writing-commands-output-force-check.md) |
 
 - One process: each call runs through `run_command`, so a line equals the `--json` output of the same call
   run alone (the envelope; the error document as the CLI prints it). A failing call does not stop the
@@ -290,12 +290,12 @@ The series of a meteorological station come as Obserwator's daily export (`P`, `
 `tmax_column`, …) or takes inline values with dates. Years are calendar years by default and hydrological
 with `year_type` `hydrological`; `first_year`, `last_year` as D1. `meteo precipitation` (`sums`, `heavy`,
 `seasonality`), `meteo spi` and `meteo temperature` (`means`) also take the reference period of their
-normals, `reference_first_year` and `reference_last_year`, by default the period itself (ADR-0033).
+normals, `reference_first_year` and `reference_last_year`, by default the period itself ([ADR-0033](../decisions/0033-review-of-the-station-analyses.md)).
 
 | Command | `index` and options | Result | Method |
 |---|---|---|---|
 | `meteo precipitation` | `index`: `sums` (M1: year, half-year, season, month; the normal of the period and the anomaly in % of it), `maxima` (M2: the yearly and monthly largest daily sum and the largest sums of `durations_days`, default 2, 3, 5, 10, with dates), `days` (M5: days with P ≥ `thresholds_mm`, default 0.1, 1, 10, 20, per month and year), `intensity` (M4: the mean yearly sum, the mean sum of a wet day ≥ 1 mm), `heavy` (M7: the sums on days above the 95th and 99th percentiles of the wet days of the period), `seasonality` (M9: the monthly regime, the precipitation concentration index, the seasonality index) | `index`, the period, `years` (per year, by index) and `period` (the normal and the summary) | ETCCDI (Zhang et al., 2011) for `days`, `intensity`, `heavy`; Oliver (1980); Walsh and Lawler (1981) |
-| `meteo spells` | `kind` (`dry`, `wet`; `dry`), `threshold_mm` (1.0), `min_duration_days` (1; ADR-0033) | the spells of at least `min_duration_days` (`start_date`, `end_date`, `duration_days`), per year the longest and the counts of at least 10, 15 and 20 days, the distribution of durations | the run logic of D4 on P below (dry) or at least (wet) the threshold (M6) |
+| `meteo spells` | `kind` (`dry`, `wet`; `dry`), `threshold_mm` (1.0), `min_duration_days` (1; [ADR-0033](../decisions/0033-review-of-the-station-analyses.md)) | the spells of at least `min_duration_days` (`start_date`, `end_date`, `duration_days`), per year the longest and the counts of at least 10, 15 and 20 days, the distribution of durations | the run logic of D4 on P below (dry) or at least (wet) the threshold (M6) |
 | `meteo spi` | `scales_months` (1, 3, 6, 12) | per month the SPI of each scale and Kaczorowska's class of the month and the year | gamma fit with the zero-precipitation mixture per calendar month (McKee et al., 1993; WMO, 2012, WMO-No. 1090); Kaczorowska (1962) (M8) |
 | `meteo temperature` | `index`: `means` (monthly and yearly means and extremes, the normal and the anomaly), `days` (frost Tmin < 0, ice Tmax < 0, summer Tmax > 25, hot Tmax > 30 °C, tropical nights Tmin > 20 °C), `degree_days` (growing above 5 °C; heating 18 − Tmean on days with Tmean ≤ 15 °C, Eurostat's rule), `range` (the mean daily range) | per year and month, and `period` | ETCCDI (M11) |
 | `meteo snow` | none | per winter (hydrological year): days with snow cover, the largest depth with its date, the first and the last day, the sum of fresh snow | M10 |
@@ -312,7 +312,7 @@ S4 checks each against its source before its tests.
   new documents are generated from the examples (AGI-4.1).
 - New notice codes are in `NOTICES` and worded in Polish in `gui/web/src/labels/notices.js`.
 - Attribution: a result built from a provider's data (IMGW-PIB's or ČHMÚ's series, IMGW-PIB's half-year
-  file) carries the provider's attribution and terms notice through Hydrolog's mechanism (ADR-0028,
+  file) carries the provider's attribution and terms notice through Hydrolog's mechanism ([ADR-0028](../decisions/0028-the-providers-lines-in-every-product.md),
   merged into `develop` at `48358a5`, on which the steps are based): the readers of `catalog/inputs.py`
   cite the lines of an input file, and every new command that takes a series inline has the option
   `attribution`, as the commands it extends have.
@@ -322,8 +322,8 @@ S4 checks each against its source before its tests.
   (Nogat's open question 4).
 - The numbers of the mockup's prototypes are reproduced on Kłodzko's exported series by a check outside
   the repository (the demo store is not in the repository); its results go to Results below.
-- Each step updates `docs/COMPUTATION_PATHS.md`, `docs/USAGE.md`, the CHANGELOG, `docs/PROGRESS.md`, the
-  counts of commands (README, SCOPE, the GUI's test of „Wszystkie polecenia”), regenerates `AGENTS.md` and
+- Each step updates [`docs/COMPUTATION_PATHS.md`](../COMPUTATION_PATHS.md), [`docs/USAGE.md`](../USAGE.md), the [CHANGELOG](../CHANGELOG.md), [`docs/PROGRESS.md`](../PROGRESS.md), the
+  counts of commands (README, [SCOPE](../SCOPE.md), the GUI's test of „Wszystkie polecenia”), regenerates `AGENTS.md` and
   `llms.txt`, and records its ADR.
 
 ## Steps
@@ -334,14 +334,14 @@ for the author.
 | # | Nogat step | Branch | Content | Verified by |
 |---|---|---|---|---|
 | P | — | `plan/station-analyses` | this plan | — |
-| S1 | H1 | `feature/station-hydro-analyses` | D1, D3 to D8; ADR-0029 | catalog examples; unit tests of each method against hand-computed series; the mockup's Kłodzko numbers reproduced |
-| S2 | H4 | `feature/station-batch` | D9, D10; ADR-0030 | 1,000 calls in one batch equal the single calls; the half-year maxima equal the mockup's |
-| S3 | H2 | `feature/station-regime` | D11; ADR-0031 | published worked examples of each method |
-| S4 | H3 | `feature/station-meteo` | D12; ADR-0032 | hand-computed sequences; the ETCCDI counts of a fixture year |
+| S1 | H1 | `feature/station-hydro-analyses` | D1, D3 to D8; [ADR-0029](../decisions/0029-station-analyses-for-obserwator.md) | catalog examples; unit tests of each method against hand-computed series; the mockup's Kłodzko numbers reproduced |
+| S2 | H4 | `feature/station-batch` | D9, D10; [ADR-0030](../decisions/0030-the-batch-and-imgw-pib-half-years-in-frequency-commands.md) | 1,000 calls in one batch equal the single calls; the half-year maxima equal the mockup's |
+| S3 | H2 | `feature/station-regime` | D11; [ADR-0031](../decisions/0031-regime-seasonality-harmonics-sens-slope-and-baseflow.md) | published worked examples of each method |
+| S4 | H3 | `feature/station-meteo` | D12; [ADR-0032](../decisions/0032-meteorological-statistics-of-a-station-the-group-meteo.md) | hand-computed sequences; the ETCCDI counts of a fixture year |
 
 ## Results
 
-- S1, `feature/station-hydro-analyses` (D1, D3 to D8; ADR-0029): as decided, with two names fixed in
+- S1, `feature/station-hydro-analyses` (D1, D3 to D8; [ADR-0029](../decisions/0029-station-analyses-for-obserwator.md)): as decided, with two names fixed in
   the code: the rating curve's period option is `years_per_period`, the modal class takes the lowest
   class on a tie. Fixtures `tests/fixtures/station_daily.csv` (synthetic, IMGW-PIB's daily export shape,
   2019–2023 with 10 missing values and 5 absent dates) and `station_half_years.csv` (its half-years).
@@ -356,10 +356,10 @@ for the author.
   without outliers and of the decades (96 values): equal to the last digit (largest relative
   difference 1.2e-16). One difference, by D7: the January curve of H in 1991–2020 has its classes from
   80 cm (a multiple of 10), the mockup's from the lowest value, so the modal class differs. Based on
-  `develop` `48358a5` (ADR-0028): the three new commands take `attribution`, and an Obserwator export
+  `develop` `48358a5` ([ADR-0028](../decisions/0028-the-providers-lines-in-every-product.md)): the three new commands take `attribution`, and an Obserwator export
   with its attribution columns gives `attribution` and `terms_notice` in the envelope of each
   (`tests/unit/test_attribution.py`).
-- S2, `feature/station-batch` (D9, D10; ADR-0030): as decided, with three details fixed in the code:
+- S2, `feature/station-batch` (D9, D10; [ADR-0030](../decisions/0030-the-batch-and-imgw-pib-half-years-in-frequency-commands.md)): as decided, with three details fixed in the code:
   the envelope of the batch carries AGI-4.2's `items` (one per line) and its `status` is `partial`
   or `failed` when calls failed (CLI exit 10 or 11, the envelope printed), the requirement AGI-4.2 of
   this plan; a blank line is a line that is not a call; the GUI does not offer the batch (its calls
@@ -373,11 +373,11 @@ for the author.
   451 s on 4 workers). The annual maxima of IMGW-PIB's half-years in `stats flood-frequency
   --half-year-file` equal the mockup's (`hydro_flood_frequency`, source `semiannual`): 74 years of
   1951–2025 and 29 of 1991–2020 (hydrological year 1997 is not in the file), with the same years, best distribution
-  and the 36 quantiles of its table equal to the last digit. Based on `develop` `48358a5` (ADR-0028): a
+  and the 36 quantiles of its table equal to the last digit. Based on `develop` `48358a5` ([ADR-0028](../decisions/0028-the-providers-lines-in-every-product.md)): a
   line of the batch's output is the envelope of its call with that call's own lines, the batch's
   envelope has the union of the lines of its calls, and the lines of IMGW-PIB's half-year file reach the
   results of the three frequency commands.
-- S3, `feature/station-regime` (D11; ADR-0031): as decided, with six details fixed in the code: the
+- S3, `feature/station-regime` (D11; [ADR-0031](../decisions/0031-regime-seasonality-harmonics-sens-slope-and-baseflow.md)): as decided, with six details fixed in the code: the
   baseflow filter is the standard of Ladson et al. (2013) and their published code (each pass starts
   its quickflow at its first value and keeps it unclipped, a baseflow below 0 becomes 0 after the
   last pass), not the prototype's filter clamped to [0, Q], because only the standard reproduces the
@@ -416,7 +416,7 @@ for the author.
   slope, intercept and interval equal `_meteo_proto`'s; `mean_date` is `MM-DD` where the mockup writes
   „8 VI”; the period of 365.25 d against the meteorological prototype's 365 d changes Słupsk's
   amplitude by 0.0002 °C and the day of the maximum by 0.11 d.
-- S4, `feature/station-meteo` (D12; ADR-0032): as decided, with these details fixed in the code: a
+- S4, `feature/station-meteo` (D12; [ADR-0032](../decisions/0032-meteorological-statistics-of-a-station-the-group-meteo.md)): as decided, with these details fixed in the code: a
   winter of `meteo snow` is the snow season 1 August to 31 July named after the hydrological year it
   ends in (D12's „per winter (hydrological year)” read so that a cold season stays whole; a literal
   XI–X year would move 6 of Kraków's 64 winters), and the partial winters at the ends of a record are
@@ -429,7 +429,7 @@ for the author.
   `normal_not_computed`, `accumulated_totals` and `spi_not_fitted`; the English text of
   `short_reference_period` says „year(s)”, since the commands count calendar years too. D2's budget:
   the meteo line with `hydrometrics` compact gave 16,588 bytes, over 16,384, so `tc`
-  is compact too (ADR-0032, which amends ADR-0009): `AGENTS.md` 16,224 of 16,384 bytes.
+  is compact too (ADR-0032, which amends [ADR-0009](../decisions/0009-compact-index-line-for-large-groups.md)): `AGENTS.md` 16,224 of 16,384 bytes.
   Every threshold and class limit was checked against its source before the tests
   (`tests/unit/test_meteo.py`, fixture `tests/fixtures/meteo_daily.csv`, synthetic 2019–2023 with
   gaps in 2022, accumulated totals and October snow): hand-computed sequences of each index and the
@@ -467,7 +467,7 @@ for the author.
   mockup's sums, rounded to 0.1 mm, keep (S 46 against 47 at Kraków, −345 against −340 at Praha; Z
   and p by about 2 %, Sen's slope equal); rounded as the mockup's they agree (settled by the review,
   below).
-- Review, `feature/station-review` (ADR-0033, which amends ADR-0029 to ADR-0032; the author's request
+- Review, `feature/station-review` ([ADR-0033](../decisions/0033-review-of-the-station-analyses.md), which amends [ADR-0029](../decisions/0029-station-analyses-for-obserwator.md) to [ADR-0032](../decisions/0032-meteorological-statistics-of-a-station-the-group-meteo.md); the author's request
   of 2026-11-13): the commands of S1 to S4 checked against what `develop` `48358a5` deploys (CLI, MCP,
   the GUI's „Wszystkie polecenia”, `hydrolog-result/1`): both catalogs compared option by option
   (name, type, unit, default, `one_of`), every catalog example run, and the result documents, notices,
@@ -526,12 +526,12 @@ for the author.
 
   A spell costs about 118 characters; Kraków fits DOC-1.7's default page of 20,000 characters only
   with a long `min_duration_days`, Praha not even without a list (open question in
-  `docs/PROGRESS.md`). The GUI: a Polish label for every option of the 58 commands of „Wszystkie
+  [`docs/PROGRESS.md`](../PROGRESS.md)). The GUI: a Polish label for every option of the 58 commands of „Wszystkie
   polecenia” (51 new shared labels and a command's own where `develop` gives the name another meaning:
   `threshold`, `precipitation_mm`, `alpha`, `parameter`, the winters of `meteo snow`), names of the
   `one_of` groups, the units `cm` and `°C` and the suffixes `_percent`, `_cm` and `_c`, the result view
   with the command's own labels, a contract test that keeps every option labelled, and the guide's
-  Polecenia picture taken again (58 commands in 15 groups). `docs/COMPUTATION_PATHS.md` gains the
+  Polecenia picture taken again (58 commands in 15 groups). [`docs/COMPUTATION_PATHS.md`](../COMPUTATION_PATHS.md) gains the
   methods of S1 and S2 (section 3.14). `AGENTS.md`: 16,224 of 16,384 bytes, unchanged.
 
 ## Risks
@@ -539,7 +539,7 @@ for the author.
 | Risk | Effect | Mitigation |
 |---|---|---|
 | `AGENTS.md` passes 16 KiB | the contract test fails | D2: measured per step; compact lines; Nogat's budget as the last resort |
-| Methods without one standard (the regime type, SPI, the baseflow filter, the dry-day threshold) | numbers that differ from a reader's handbook | each method named with its source in the description and COMPUTATION_PATHS; checked in its step |
+| Methods without one standard (the regime type, SPI, the baseflow filter, the dry-day threshold) | numbers that differ from a reader's handbook | each method named with its source in the description and [COMPUTATION_PATHS](../COMPUTATION_PATHS.md); checked in its step |
 | A year with missing days in the second degree | a milder WWQ or NNQ | `incomplete_years` and the notice `years_with_missing_days`; the annual extremes of the frequency commands keep complete years only |
 | `stats low-flow-sequences` accepts gaps it refused | a caller relying on the refusal | the result counts the missing days, each sequence its own |
 

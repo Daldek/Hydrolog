@@ -71,7 +71,7 @@ ECO-090's consequence names until a GUI's step.
   x, Ctrl with the wheel or a trackpad's pinch zooms around the cursor while the wheel alone scrolls the page, Shift
   with a drag or the middle button pans, a double click, `0` and „Cały zakres” show the whole, a lone „+” waits under a
   chart not yet zoomed; a zoom stops at four x values of the readout's series. The guide („Powiększenie i
-  przesuwanie”, the PNG, the phone) and USAGE describe it.
+  przesuwanie”, the PNG, the phone) and [USAGE](../USAGE.md) describe it.
 - Hydrolog draws its charts as DEV-15.16 says, and ECO-090's gap ends here. A change of a chart's drawing or gestures is
   a change of Nogat's kit (DEV-17.5), copied again; Nogat's `drift` names a copy that lags.
 - The open question on the kit's `valueAt` (ECO-090) is closed: kit 1.4.0 shows no value of a line, area or band

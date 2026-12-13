@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Date: 2026-11-06
-- Builds on: plan `docs/plans/2026-11-06-flow-statistics-feedback.md` (decision D1), the reports 4 and 12 of „Zgłoś
+- Builds on: plan [`docs/plans/2026-11-06-flow-statistics-feedback.md`](../plans/2026-11-06-flow-statistics-feedback.md) (decision D1), the reports 4 and 12 of „Zgłoś
   uwagę”
 - Amended: 2026-11-06 (below), `fit_method` `all` and the default `l_moments` (the plan's erratum, decision D6);
   2026-11-18 (below), maximum likelihood by Hydrolog's own search, no parameters without a maximum, its
@@ -78,7 +78,7 @@ and AIC from the parameters and ranks the distributions by AIC.
 - `FloodFrequencyAnalysis` can compare the methods on one sample.
 - The unit tests recover known parameters from large synthetic samples for every distribution and method, check the
   sample L-moments against a case computed by hand and the moments against the sample's mean, variance and G1.
-- COMPUTATION_PATHS, USAGE, the CHANGELOG, the guide `instrukcja/`, `AGENTS.md` and `llms.txt` describe the methods.
+- [COMPUTATION_PATHS](../COMPUTATION_PATHS.md), [USAGE](../USAGE.md), the [CHANGELOG](../CHANGELOG.md), the guide `instrukcja/`, `AGENTS.md` and `llms.txt` describe the methods.
 
 ## Alternatives considered
 
@@ -159,7 +159,7 @@ released at once (CMP-9.2), changes points 1, 7, 8 and 9 and the first amendment
 - **Point 9 holds for the other methods only**: a fit by maximum likelihood gives a density to every value.
 
 The default (`l_moments`) results do not change; those of `mle` and `all` change where scipy stopped short of the
-maximum (on samples whose spread is far from 1) or at a singularity. The CHANGELOG says which stored results to
+maximum (on samples whose spread is far from 1) or at a singularity. The [CHANGELOG](../CHANGELOG.md) says which stored results to
 recompute. Alternatives considered: refusing a low-flow fit with a negative quantile (its valid quantiles of the other
 return periods would be lost: Obserwator stores 25 of them, up to 1000 years); keeping scipy's `fit` on a rescaled
 sample or checked against the L-moments' likelihood (both still return a point at the singularity); a lower bound of
