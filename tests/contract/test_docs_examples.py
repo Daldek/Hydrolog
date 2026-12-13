@@ -421,11 +421,12 @@ def test_usage_capabilities_table_lists_the_catalog() -> None:
 
 
 def test_usage_mcp_section_names_the_tool_families() -> None:
+    """Every family a listed tool belongs to, ``core`` too, is named for ``--tools``."""
     usage = (REPOSITORY / "docs" / "USAGE.md").read_text(encoding="utf-8")
     mcp = section(usage, "The MCP server")
-    commands = TOOL.commands()
-    groups = {family for c in commands for family in c.families if family != "core"}
-    families = groups | {c.name for c in commands if c.core}
+    listed = [c for c in TOOL.commands() if c.replaced_by is None]
+    families = {family for c in listed for family in c.families}
+    assert "core" in families
     assert not {name for name in families if f"`{name}`" not in mcp}
 
 
