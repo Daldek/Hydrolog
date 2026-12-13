@@ -167,7 +167,7 @@ częstości wezbrań.
   Rozdz. 5, 6.
 - Nathan R.J., McMahon T.A. (1990). Evaluation of automated techniques for base flow and recession
   analyses. *Water Resources Research* 26(7), 1465–1473 (*). Rozdz. 8.
-- Nogat (2026). Standard 1.1, *Computations: formulas, their limits and their verification*
+- Nogat (2026). Standard 1.9, *Computations: formulas, their limits and their verification*
   (`standards/COMPUTATIONS.md`). <https://github.com/Daldek/Nogat>. Dod. A (wymaganie CMP-4.3), D
   (wymagania CMP-1.1 do CMP-9.3).
 - Ozga-Zieliński B. (red.) (2022). *Modele probabilistyczne opadów maksymalnych o określonym czasie trwania i

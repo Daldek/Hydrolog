@@ -404,5 +404,5 @@ obejmują jednostki i symbole tych wzorów i odsyłają do ramek.
 
 - BIPM (2019). *The International System of Units (SI)*, 9th edition.
   <https://www.bipm.org/documents/20126/41483022/SI-Brochure-9-EN.pdf>.
-- Nogat (2026). Standard 1.1, *Computations: formulas, their limits and their verification*
+- Nogat (2026). Standard 1.9, *Computations: formulas, their limits and their verification*
   (`standards/COMPUTATIONS.md`, wymaganie CMP-4.3). <https://github.com/Daldek/Nogat>.
