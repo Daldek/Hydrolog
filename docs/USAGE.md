@@ -4,7 +4,7 @@ Task-oriented guide to Hydrolog for the command line, Python, MCP and HTTP clien
 ([9. The REST server](#9-the-rest-server-hydrolog-server)), and for people who use its web GUI
 ([8. The web GUI](#8-the-web-gui)). Options, units, ranges and allowed values are
 not repeated here: they come from the command catalog, the single source of truth of every
-interface (see [Finding options](#finding-options)). Installation is in the [README](../README.md);
+interface (see [Finding options](#finding-options)). Installation is in [Installation details](#installation-details);
 MCP client configuration is in [5. The MCP server](#5-the-mcp-server); scope is in [SCOPE.md](SCOPE.md); which time-of-concentration method
 fits which unit hydrograph model is in [COMPUTATION_PATHS.md](COMPUTATION_PATHS.md).
 
@@ -1696,7 +1696,8 @@ MCP. The results are estimates of simplified methods, not a forecast and not an 
 hazard map. The guide for users, in Polish and also starting in plain words, is part of the page:
 „Instrukcja” in the top bar opens a short welcome that links it (`guide/` under the GUI's
 address; `instrukcja/` of releases before 0.11.1 answers `308` to it, and the guide's
-Polish ids of then still lead to their parts).
+Polish ids of then still lead to their parts). The hydrology behind the methods is explained in the
+[hydrology handbook](podrecznik/README.md) (Polish).
 
 | Section | What it does | Commands |
 |---|---|---|
@@ -2447,6 +2448,8 @@ hydrolog commands guide --format llms --output guide.txt --check --json
 ```
 
 ## Installation details
+
+Hydrolog needs Python 3.12 or newer, Git and [uv](https://docs.astral.sh/uv/getting-started/installation/); it is not on PyPI and is installed from a release tag of its Git repository. `uv tool install "hydrolog[gui] @ git+https://github.com/Daldek/Hydrolog.git@v0.14.2"` installs the CLI and the web GUI (the `gui` extra adds Starlette, uvicorn and Obserwator); `uv tool install "git+https://github.com/Daldek/Hydrolog.git@v0.14.2"` installs the CLI without the GUI, and `uv add "hydrolog @ git+https://github.com/Daldek/Hydrolog.git@v0.14.2"` adds the Python library to a uv project. `hydrolog --version` prints the installed version. `hydrolog gui serve` opens <http://127.0.0.1:8070/> (open it yourself if the browser does not); Ctrl+C stops it, and it has no sign-in ([Running it as a service behind a proxy](#running-it-as-a-service-behind-a-proxy)). MCP client setup: [5. The MCP server](#5-the-mcp-server).
 
 Optional dependencies are extras; add them in brackets, for example `"hydrolog[raster,mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.14.2"`. Without extras, the library, the CLI and every command except the two raster commands, `precip pmaxtp`, `gui serve` and `hydrolog server` run on NumPy, SciPy, platformdirs and [Szkarpawa](https://github.com/Daldek/Szkarpawa) (`szkarpawa`, the framework of the Nogat computation tools that makes Hydrolog's CLI, MCP and REST interfaces from its catalog, installed from its Git tag).
 
