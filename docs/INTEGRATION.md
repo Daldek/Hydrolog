@@ -1,7 +1,7 @@
 # Hydrograf ↔ Hydrolog integration
 
 **Created:** 2026-01-20
-**Last updated:** 2026-11-29 (`hydrolog server`, the REST interface of the catalog, ADR-0075; the web GUI as its client, without a session or uploads, the Latarnik plan's G4; the entry point `nogat.gui` removed, the Latarnik plan's G8; earlier: the release 0.9.0: consumers pin the tag `v0.9.0`, Hydrograf's range `>=0.9.0,<0.10`; Nogat's GUI kit 1.1.0, file names of Nogat DEV-19.21, Archiwista's hand-off `archiwista_handoff_<subject>.json`; audited against the code on 2026-11-14, Hydrograf's side implemented, the providers' lines)
+**Last updated:** 2026-12-13 (Hydrolog 0.14.2 in Nogat's release set v0.9.0, with its Obserwator pin `v3.9.8` and the set's Obserwator 3.10.0; Hydrograf 0.8.4's range `>=0.11.0,<0.15` and its pin `v0.14.2`; Obserwator 3.10.0 still calls the aliases); 2026-11-29 (`hydrolog server`, the REST interface of the catalog, ADR-0075; the web GUI as its client, without a session or uploads, the Latarnik plan's G4; the entry point `nogat.gui` removed, the Latarnik plan's G8; earlier: the release 0.9.0: consumers pin the tag `v0.9.0`, Hydrograf's range `>=0.9.0,<0.10`; Nogat's GUI kit 1.1.0, file names of Nogat DEV-19.21, Archiwista's hand-off `archiwista_handoff_<subject>.json`; audited against the code on 2026-11-14, Hydrograf's side implemented, the providers' lines)
 **Status:** Implemented (Hydrolog - ready; Hydrograf - morphometry and the hand-off implemented)
 
 ---
@@ -167,7 +167,7 @@ relief = params.relief_m   # max - min
 **Status:** ✅ Implemented, in Hydrograf's own way (its repository; its account of the integration is `docs/integrations/HYDROLOG.md`)
 
 - `POST /api/delineate-watershed` returns `watershed.morphometry`, the Pydantic model `MorphometricParameters` (`backend/models/schemas.py`) built by `build_morph_dict_from_graph()` (`backend/core/watershed_service.py`): the keys of `WatershedParameters` and Hydrograf's own (e.g. `hydraulic_length_km`, the value of `flow_path_length_km`), which `WatershedParameters.from_dict()` ignores.
-- Hydrograf depends on `hydrolog>=0.9.0,<0.10` (`backend/pyproject.toml`, Nogat REL-5.6; its release pins Hydrolog's tag `v0.9.0` in `[tool.uv.sources]`) and computes its design hydrograph with it.
+- Hydrograf depends on `hydrolog>=0.11.0,<0.15` (`backend/pyproject.toml`, Nogat REL-5.6; its release 0.8.4 pins Hydrolog's tag `v0.14.2` in `[tool.uv.sources]`, beside Obserwator's `v3.10.0`) and computes its design hydrograph with it.
 - It hands a watershed or a delineated network to Hydrolog's GUI as `nogat-handoff/1` (`backend/core/handoff.py`; see "Web GUI: the hand-off with Hydrograf" below).
 
 ---
@@ -321,7 +321,7 @@ Retman calls Hydrolog through the command layer, not through the library classes
 - **Catalog and envelope:** `hydrolog.run_command("<group> <command>", **options)` (also `hydrolog.tool.TOOL.run_command("<group> <command>", {options})`) validates the options, runs the operation and returns a `hydrolog-result/1` envelope (`schema`, `tool`, `version`, `command`, `check`, `status`, `result`, `notices`, `inputs`, `attribution` and `terms_notice`, the providers' lines of Nogat DEV §20, when the run has them, `computation_version`, the command's computation version, raised whenever its result for the same input and options can change, by which a store keeps a result across Hydrolog's releases (Nogat CMP-2.9, ECO-107), and `formula_versions`, the `formula_version` of each formula with a spec behind the result, which a store keeps with `version` to find the results of a formula that changes, Nogat CMP-2.8; the files written are in `result.files[]` with SHA-256; `to_dict()`, `to_json()`). Option schema (JSON Schema): `hydrolog.command_schema()`, `hydrolog commands schema`. Errors are `HydrologError` exceptions with `code`, `hint` and `details` (registry `ERROR_CODES`; document `hydrolog-error/1`).
 - **`catchment_characteristics`:** the proposed format is `WatershedParameters` JSON (`WatershedParameters.to_json()`; only `area_km2` is required, a command that needs a missing field names it in `details.option` with `details.reason` `missing_field`). The file is passed to commands as `watershed_file`, and `WatershedParameters.from_dict()` ignores the extra `schema` key (e.g. `"hydrolog-catchment/1"`) added by the catalog tools.
 - **File inputs and outputs:** series (`input_file` + `value_column`/`date_column`), rainfall stations (`stations_file`), network segments (`segments_file`) and the watershed (`watershed_file`) as CSV/JSON; results that write files (`soil hsg` - GeoTIFF, `report generate` - Markdown, the `route` commands - hydrograph tables, `commands batch` and `commands guide`; one file given by `--output`, or `route network --output-dir` and `--schematic`; an existing file needs `--force`) list them in `result.files[]`. Retman does not need to paste series into arguments.
-- **Versions:** Hydrolog's release is 0.9.0. In 0.y a minor release may change options, command names and envelope shapes incompatibly, from 1.0.0 only a major one (Nogat REL-1.1), so a consumer declares `>=0.9.0,<0.10` (REL-5.6) and pins `git+https://github.com/Daldek/Hydrolog.git@v0.9.0` (REL-5.1). 0.9.0 breaks 0.8.x callers in several places, among them the notice `outside_applicability` (was `outside_typical_range`) and the table names of `route network --output-dir`; [CHANGELOG.md](CHANGELOG.md) gives each with its migration. Retman's tool manifest still says `supported_versions=">=0.8.0.dev0,<0.9"` (its `4329dba`, 2026-11-14), which does not cover 0.9.0.
+- **Versions:** Hydrolog's release is 0.14.2, the Hydrolog of Nogat's release set v0.9.0. In 0.y a minor release may change options, command names and envelope shapes incompatibly, from 1.0.0 only a major one (Nogat REL-1.1), so a consumer declares a range that ends before the next minor it has not checked (REL-5.6; Hydrograf 0.8.4: `>=0.11.0,<0.15`) and pins `git+https://github.com/Daldek/Hydrolog.git@v0.14.2` (REL-5.1). 0.9.0 broke 0.8.x callers in several places, among them the notice `outside_applicability` (was `outside_typical_range`) and the table names of `route network --output-dir`; 0.12.0 removed the deprecated names of 0.11.x and 0.15.0 removes the aliases of 0.14.x (below); [CHANGELOG.md](CHANGELOG.md) gives each with its migration. Retman's tool manifest still says `supported_versions=">=0.8.0.dev0,<0.9"` (its `4329dba`, 2026-11-14) and its `pyproject.toml` pins Hydrolog's commit `e5df06d`, a 0.8.0.dev0.
 
 ```python
 import hydrolog
@@ -343,7 +343,7 @@ envelope = result.to_dict()  # hydrolog-result/1 envelope as a dict (result.to_j
 The MCP server exposes every catalog command but `gui serve` as a tool (name = `operation_id`, e.g. `hydrolog_tc_kirpich`). It requires the `hydrolog[mcp]` extra (`mcp>=2.3,<3`) and runs over stdio.
 
 ```bash
-pip install "hydrolog[mcp,raster] @ git+https://github.com/Daldek/Hydrolog.git@v0.9.0"
+pip install "hydrolog[mcp,raster] @ git+https://github.com/Daldek/Hydrolog.git@v0.14.2"
 
 # Claude Code
 claude mcp add hydrolog -- hydrolog mcp --allow-dir ~/hydrolog-data
@@ -448,7 +448,7 @@ Annual maxima and minima (`statystyk series frequency`, `stats low-flow`) are ta
 
 ### The commands moved to Statystyk and Meteorolog (0.14.x)
 
-Hydrolog 0.14.0 hands its general statistics to Statystyk and its meteorological statistics to Meteorolog (Nogat plan `2026-12-06-computation-tools`, step H1; Nogat ECO-108; [ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)). Obserwator (up to 3.8, whose `analyses build` runs `hydrolog stats …` and `hydrolog meteo …` as a program and checks the envelope's `schema` and `tool`) and Retman call fifteen of these commands. Through 0.14.x each is a deprecated alias that keeps working; **Hydrolog 0.15.0 removes them**, and with them its dependency on Meteorolog:
+Hydrolog 0.14.0 hands its general statistics to Statystyk and its meteorological statistics to Meteorolog (Nogat plan `2026-12-06-computation-tools`, step H1; Nogat ECO-108; [ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)). Obserwator (up to 3.10.0, the member of Nogat's release set v0.9.0, whose `analyses build` runs `hydrolog stats …` and `hydrolog meteo …` as a program and checks the envelope's `schema` and `tool`) and Retman call fifteen of these commands. Through 0.14.x each is a deprecated alias that keeps working; **Hydrolog 0.15.0 removes them**, and with them its dependency on Meteorolog:
 
 | Hydrolog (alias) | Replacement |
 |---|---|
@@ -474,7 +474,7 @@ Hydrolog 0.14.0 hands its general statistics to Statystyk and its meteorological
 
 ### Obserwator: the PMAXTP depth → `precip pmaxtp`
 
-The one thing Hydrolog fetches is the PMAXTP depth of IMGW-PIB ([ADR-0018](decisions/0018-pmaxtp-through-obserwator.md)), and it fetches it through Obserwator's Python API, not by itself: with the extra `pmaxtp` (`obserwator>=3.1.0,<4`, Obserwator's tag `v3.1.0`), `precip pmaxtp` calls `obserwator.fetch_pmaxtp(latitude, longitude, method=..., timeout=20)`, which asks the PMAXTP API of IMGW-PIB over HTTPS for the table of the point, and reads the cell of the duration and the probability and the depths of all 16 durations at that probability (`depth_duration_mm`). Only the coordinates and the method go out; nothing is cached or written. The depth is the `total_mm` of a design storm, and the depths are the curve of an Euler II storm ([ADR-0042](decisions/0042-the-euler-type-ii-storm-from-a-depth-duration-curve.md)):
+The one thing Hydrolog fetches is the PMAXTP depth of IMGW-PIB ([ADR-0018](decisions/0018-pmaxtp-through-obserwator.md)), and it fetches it through Obserwator's Python API, not by itself: with the extra `pmaxtp` (`obserwator>=3.1.0,<4`; `[tool.uv.sources]` pins Obserwator's tag `v3.9.8`, and Nogat's release set v0.9.0 installs Obserwator 3.10.0 within the range), `precip pmaxtp` calls `obserwator.fetch_pmaxtp(latitude, longitude, method=..., timeout=20)`, which asks the PMAXTP API of IMGW-PIB over HTTPS for the table of the point, and reads the cell of the duration and the probability and the depths of all 16 durations at that probability (`depth_duration_mm`). Only the coordinates and the method go out; nothing is cached or written. The depth is the `total_mm` of a design storm, and the depths are the curve of an Euler II storm ([ADR-0042](decisions/0042-the-euler-type-ii-storm-from-a-depth-duration-curve.md)):
 
 ```bash
 hydrolog precip pmaxtp --latitude 51.01544 --longitude 15.88984 --duration-min 720 \
@@ -553,7 +553,7 @@ cn = calculate_weighted_cn(parts)
 - The equivalent Kartograf CLI call is `kartograf soil download ... --output-dir DIR` (plain files); `--root` would select a versioned store instead, which Hydrolog does not read directly.
 - The same path in the CLI: `hydrolog soil hsg --clay-path ... --sand-path ... --silt-path ... --output hsg.tif`, `hydrolog soil hsg-stats --hsg-path hsg.tif`, `hydrolog cn weighted --parts '[{"cn": 30, "area": 75.0}, ...]'`.
 - HSG is only one of the two CN factors: with several land covers the parts are (HSG × cover) pairs, and the intersection of the HSG and land-cover rasters is done by Hydrograf (Hydrolog does not do it).
-- Removing HSG from Kartograf and rewiring Hydrograf (`get_hsg_from_soilgrids`, `bootstrap.py`) are separate changes in those repositories; until they are done, Hydrograf (which requires Hydrolog `>=0.9.0,<0.10`) keeps Kartograf's path.
+- Removing HSG from Kartograf and rewiring Hydrograf (`get_hsg_from_soilgrids`, `bootstrap.py`) are separate changes in those repositories; until they are done, Hydrograf (which requires Hydrolog `>=0.11.0,<0.15` in 0.8.4) keeps Kartograf's path.
 
 ---
 
@@ -577,7 +577,7 @@ cn = calculate_weighted_cn(parts)
 | `backend/core/watershed_service.py` | `build_morph_dict_from_graph()` | ✅ |
 | `backend/models/schemas.py` | + `MorphometricParameters` | ✅ |
 | `backend/api/endpoints/watershed.py` | Return `morphometry` | ✅ |
-| `backend/pyproject.toml` | + `hydrolog>=0.9.0,<0.10` | ✅ |
+| `backend/pyproject.toml` | + `hydrolog>=0.9.0,<0.10` (0.8.4: `>=0.11.0,<0.15`, the tag `v0.14.2`) | ✅ |
 | `backend/core/handoff.py` | Hand-off `nogat-handoff/1` of a watershed or a network | ✅ |
 
 ---
@@ -608,7 +608,7 @@ cn = calculate_weighted_cn(parts)
 | MorphometricParameters schema | ✅ | Pydantic model |
 | build_morph_dict_from_graph() | ✅ | Calculation function |
 | `watershed.morphometry` of `POST /api/delineate-watershed` | ✅ | API extension |
-| Hydrolog integration | ✅ | `hydrolog>=0.9.0,<0.10`; HSG still through Kartograf: section "Hydrograf: migrating HSG from Kartograf to Hydrolog" |
+| Hydrolog integration | ✅ | `hydrolog>=0.11.0,<0.15` (Hydrograf 0.8.4, the tag `v0.14.2`); HSG still through Kartograf: section "Hydrograf: migrating HSG from Kartograf to Hydrolog" |
 | Hand-off to Hydrolog's GUI | ✅ | `nogat-handoff/1`: a watershed or a network |
 
 ### Tested scenarios

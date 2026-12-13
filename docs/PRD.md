@@ -2,9 +2,9 @@
 
 ## Hydrolog - Hydrological Toolkit Library
 
-**Version:** 0.9.0
+**Version:** 0.14.2
 **Date:** 2026-10-19
-**Status:** v0.9.0, the release of the Nogat ecosystem's standard 1.1 (v0.8.0 was the first joint release of the ecosystem, v0.8.1 its patch release)
+**Status:** v0.14.2, a member of Nogat's release round v0.8.0 and, unchanged, of its release set v0.9.0 (2026-12-13, standard 1.9); v0.9.0 was the release of the Nogat ecosystem's standard 1.1 (v0.8.0 was the first joint release of the ecosystem, v0.8.1 its patch release)
 
 ---
 
@@ -528,12 +528,14 @@ print(f"tc = {tc:.1f} min")
 - Python >= 3.12
 - NumPy >= 1.24
 - SciPy >= 1.10 (required since v0.7.0; statistical distributions, gamma function, optimization)
+- platformdirs >= 4.0
+- szkarpawa 0.4.0 (since v0.13.0, the framework of the Nogat computation tools, ADR-0080), statystyk 0.2.1 (since v0.14.0, the general statistics Hydrolog's hydrological statistics use) and, through 0.14.x, meteorolog 0.1.1 (the `meteo` aliases, ADR-0081): Git tags pinned in `dependencies`
 - Matplotlib >= 3.7 (optional, visualization module)
 - Seaborn >= 0.12 (optional, visualization module)
 - rasterio >= 1.3, pyproj >= 3.6 (optional, extra `[raster]`: HSG from rasters)
 - mcp >= 2.3, < 3 (optional, extra `[mcp]`: MCP server)
-- starlette >= 1.10, < 2, uvicorn >= 0.54, < 1 (optional, extra `[gui]`: web GUI)
-- obserwator >= 3.1.0, < 4 (optional, extras `[pmaxtp]` and `[gui]`: the PMAXTP depth of `precip pmaxtp`)
+- starlette >= 1.10, < 2, uvicorn >= 0.54, < 1 (optional, extras `[server]` and `[gui]`: `hydrolog server` and the web GUI)
+- obserwator >= 3.1.0, < 4 (optional, extras `[pmaxtp]`, `[server]` and `[gui]`: the PMAXTP depth of `precip pmaxtp`; `[tool.uv.sources]` pins the tag `v3.9.8`)
 - No dependency on GeoPandas/Shapely in the core
 
 ---
@@ -650,7 +652,7 @@ print(f"tc = {tc:.1f} min")
 - [x] `gui` - the web GUI (`hydrolog gui serve`, extra `[gui]`, ADR-0014; section 2.16)
 - [ ] Empirical peak flow formulas (Punzet, Bogdanowicz-Stachy) - after v0.9.0
 - [ ] Complete API documentation (MkDocs/Sphinx) - after v0.9.0
-- [ ] Publication on PyPI - after v0.9.0, with the rename to `nogat-hydrolog`; v0.9.0 installs from its Git tag
+- [ ] Publication on PyPI - with the rename to `nogat-hydrolog`; until then a release installs from its Git tag
 
 ### v0.8.0 - Flood routing *(released 2026-11-16, ADR-0007)*
 - [x] `routing` and the command group `route`: `Hydrograph`, `Reach`, lag (`route lag`), Muskingum (`route muskingum`), Muskingum-Cunge (`route muskingum-cunge`), cascade of linear reservoirs (`route cascade`), level-pool reservoir (`route level-pool`), river network (`route network`) (plan: `docs/plans/2026-10-24-flood-routing.md`)
@@ -662,7 +664,27 @@ print(f"tc = {tc:.1f} min")
 - [x] File names `hydrolog_<content>_<qualifiers>.<ext>` (Nogat DEV-19.21), ČHMÚ as `chmu`, Nogat's GUI kit 1.1.0 and standard 1.1
 - [x] A station's series `hydrolog-series/1` as an `input_file` (ADR-0068)
 
+### v0.10.0 - Interval estimates and hydrological signatures *(released 2026-11-25; patches v0.10.1, v0.10.2)*
+- [x] Intervals of the quantiles of `stats flood-frequency` and `stats low-flow` and of the median annual flow-duration curve of `stats duration-curve` (`intervals`, `confidence_level`; ADR-0074)
+- [x] Five hydrological signatures with CAMELS-PL 2.1.0 as reference cases (ADR-0073)
+
+### v0.11.0 - `hydrolog server` and the charts of Nogat's kit *(released 2026-12-01; patch v0.11.1)*
+- [x] `hydrolog server`, the REST interface `/api/v1` of the catalog with its jobs (extra `[server]`, ADR-0075); the web GUI as its client, without a session or uploads
+- [x] The GUI's charts drawn by Nogat's kit chart module, with zoom and pan (ADR-0076)
+- [x] v0.11.1: English identifiers in the GUI's addresses and the public names (ADR-0077), the start page's Open Graph tags (ADR-0078)
+
+### v0.12.0 - The parts of the homogeneity tests *(released 2026-12-06)*
+- [x] `before` and `after` of `stats homogeneity` and the short months of a winter of `meteo snow` (ADR-0079); the deprecated names of the 0.11.x line removed
+
+### v0.13.0 - Hydrolog on Szkarpawa *(released 2026-12-08, ADR-0080)*
+- [x] The framework (catalog model, dispatch, envelope, error registry, settings, CLI, MCP, `hydrolog server`, guides) is the dependency `szkarpawa`; Hydrolog declares `hydrolog.tool.TOOL`
+- [x] `computation_version` of every command and the reference corpus `tests/reference/` (Nogat CMP-2.9)
+
+### v0.14.0 - The general statistics in Statystyk, the meteorological in Meteorolog *(released 2026-12-08, ADR-0081; patches v0.14.1, v0.14.2)*
+- [x] Fifteen `stats` and `meteo` commands are deprecated aliases of `statystyk` and `meteorolog` commands, removed in 0.15.0; `hydrolog.statistics` keeps the hydrological statistics on Statystyk's library
+- [x] v0.14.1 and v0.14.2: the subnormal tolerance of two scaling properties, Obserwator's pin `v3.9.7` and then `v3.9.8`
+
 ---
 
-**Document version:** 0.9.0
-**Last updated:** 2026-11-22
+**Document version:** 0.14.2
+**Last updated:** 2026-12-13
