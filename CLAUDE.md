@@ -10,7 +10,8 @@ moved commands as deprecated aliases (ECO-108, ADR-0081). Profile `tool` (DEV-1.
 nothing, except `precip pmaxtp`, the one command that uses the network: it fetches the
 PMAXTP depth of IMGW-PIB through Obserwator (extra `pmaxtp`, ADR-0018). Otherwise
 Kartograf and Obserwator supply the input files. User documentation:
-[README.md](README.md). Nogat standard 1.1:
+[README.md](README.md). Nogat standard 1.8 (its schemas and error registry are Szkarpawa
+0.4.0's copies):
 [DEVELOPMENT_STANDARDS](https://github.com/Daldek/Nogat/blob/main/standards/DEVELOPMENT_STANDARDS.md),
 [AGENT_INTERFACE](https://github.com/Daldek/Nogat/blob/main/standards/AGENT_INTERFACE.md),
 [DOCUMENTATION_STANDARDS](https://github.com/Daldek/Nogat/blob/main/standards/DOCUMENTATION_STANDARDS.md).
@@ -177,14 +178,17 @@ Registry entry:
 [ecosystem.yaml](https://github.com/Daldek/Nogat/blob/main/ecosystem.yaml) (Hydrolog).
 Inputs come from Kartograf (soil rasters, `files[].path` of `--output-dir` downloads) and
 Obserwator (series CSV from `series export --output`; the PMAXTP depth of `precip pmaxtp`
-through its Python API); Hydrograf, Hydraulik and Retman use Hydrolog. Hydrolog depends on
+through its Python API: the extras `pmaxtp`, `server`, `gui` and `all` require
+`obserwator>=3.1.0,<4`, and `[tool.uv.sources]` pins its tag `v3.9.8`; Nogat's release set
+v0.9.0 installs Hydrolog 0.14.2 with Obserwator 3.10.0, within that range, an accepted row
+of its `set check`); Hydrograf, Hydraulik and Retman use Hydrolog. Hydrolog depends on
 Szkarpawa (ECO-106), Statystyk (its hydrological statistics, the GUI's statistics and the
 `stats` aliases) and, through 0.14.x, Meteorolog (the `meteo` aliases only; 0.15.0 drops it;
-ECO-108, ADR-0081). Obserwator and Retman still call the aliases `hydrolog stats …` and
-`hydrolog meteo …` and move to `statystyk` and `meteorolog` before 0.15.0. Hydrograf and
-Hydraulik import `hydrolog.exceptions`, `hydrolog.operations`, `hydrolog.nogat_formulas`,
-`hydrolog.catalog.NOTICES`, `hydrolog.testing` and the library packages, which keep their
-names.
+ECO-108, ADR-0081). Obserwator (3.10.0 too) and Retman still call the aliases
+`hydrolog stats …` and `hydrolog meteo …` and move to `statystyk` and `meteorolog` before
+0.15.0. Hydrograf and Hydraulik import `hydrolog.exceptions`, `hydrolog.operations`,
+`hydrolog.nogat_formulas`, `hydrolog.catalog.NOTICES`, `hydrolog.testing` and the library
+packages, which keep their names.
 
 ## Deviations
 

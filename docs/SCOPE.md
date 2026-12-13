@@ -2,9 +2,9 @@
 
 ## Hydrological Toolkit Library
 
-**Version:** 1.10
-**Date:** 2026-11-22
-**Status:** v0.9.0, the release of the Nogat ecosystem's standard 1.1 (the previous releases: 0.8.0, the first joint release of the ecosystem, and the patch release 0.8.1)
+**Version:** 1.11
+**Date:** 2026-12-13
+**Status:** v0.14.2, a member of Nogat's release round v0.8.0 and, unchanged, of its release set v0.9.0 (2026-12-13, standard 1.9); v0.9.0 was the release of the Nogat ecosystem's standard 1.1 (the releases before it: 0.8.0, the first joint release of the ecosystem, and the patch release 0.8.1)
 
 ---
 
@@ -637,8 +637,12 @@ print(f"Time to peak: {result.time_to_peak_min} min")
 | **v0.8.0** | Web GUI, standalone and as a Nogat module | `gui`, `catalog` | ✅ Released (ADR-0014, ADR-0015) |
 | **v0.8.1** | Defect fixes: rating curves, low-flow thresholds, the SCS unit hydrograph of a long step, warnings, GUI time axis | `hydrometrics`, `statistics`, `runoff`, `gui` | ✅ Released |
 | **v0.9.0** | Formulas declared by specs with `formula_versions` (Nogat's computation standard), gross formula defects fixed, notice `outside_applicability`, file names of Nogat DEV-19.21, ČHMÚ as `chmu`, Nogat standard 1.1 | `nogat_formulas`, every computing module, `catalog`, `gui` | ✅ Released |
+| **v0.10.0** | Intervals of the quantiles and of the median annual flow-duration curve; five hydrological signatures with CAMELS-PL 2.1.0 as reference cases (patches v0.10.1, v0.10.2) | `statistics`, `gui` | ✅ Released (ADR-0073, ADR-0074) |
+| **v0.11.0** | `hydrolog server` (REST `/api/v1` of the catalog, jobs) and the web GUI as its client; the charts of Nogat's kit chart module (patch v0.11.1: English identifiers, Open Graph tags) | `catalog`, `gui` | ✅ Released (ADR-0075 to ADR-0078) |
+| **v0.12.0** | The parts of the homogeneity tests, the short months of a winter; the deprecated names of 0.11.x removed | `statistics`, `catalog` | ✅ Released (ADR-0079) |
 | **v0.13.0** | Hydrolog on Szkarpawa: the framework a dependency, `computation_version` and the reference corpus (Nogat plan `2026-12-06-computation-tools`, F2) | `tool`, `catalog`, `operations`, every group module | ✅ Released (ADR-0080) |
-| **v0.14.0** | The general statistics moved to Statystyk and the meteorological statistics to Meteorolog, with deprecated aliases (Nogat plan `2026-12-06-computation-tools`, H1) | `statistics`, `catalog`, `operations`, `gui` | ✅ Released (ADR-0081) |
+| **v0.14.0** | The general statistics moved to Statystyk and the meteorological statistics to Meteorolog, with deprecated aliases (Nogat plan `2026-12-06-computation-tools`, H1; patches v0.14.1, v0.14.2: a test tolerance and Obserwator's pin `v3.9.8`) | `statistics`, `catalog`, `operations`, `gui` | ✅ Released (ADR-0081) |
+| **v0.15.0** | The fifteen aliases and the dependency on Meteorolog removed | `catalog`, `operations` | Planned (ADR-0081) |
 
 ---
 
@@ -666,10 +670,12 @@ print(f"Time to peak: {result.time_to_peak_min} min")
 | NumPy | Numerical computation | Yes |
 | szkarpawa | The framework of the Nogat computation tools: catalog model, envelope, error registry, CLI, MCP and REST servers (Nogat ECO-106, ADR-0080); a git dependency pinned by tag | Yes (since v0.13.0; its extras `mcp` and `server` follow Hydrolog's) |
 | SciPy | Gamma function (Nash IUH), statistical distributions (`statistics`) | Yes (since v0.7.0) |
-| Obserwator | IMGW data: measurement series (Hydrolog reads its CSV export) and the PMAXTP depth of `precip pmaxtp` | No (extra `[pmaxtp]`, repeated in `[gui]`) |
+| statystyk | The general statistics that the hydrological statistics, the GUI's statistics and the `stats` aliases use (Nogat ECO-108, ADR-0081); a git dependency pinned by tag | Yes (since v0.14.0) |
+| meteorolog | The `meteo` aliases only (ADR-0081); a git dependency pinned by tag | Yes, through 0.14.x (0.15.0 drops it) |
+| Obserwator | IMGW data: measurement series (Hydrolog reads its CSV export) and the PMAXTP depth of `precip pmaxtp` | No (extra `[pmaxtp]`, repeated in `[server]`, `[gui]` and `[all]`; `obserwator>=3.1.0,<4`, the tag `v3.9.8` pinned in `[tool.uv.sources]`) |
 | rasterio, pyproj | GeoTIFF rasters for HSG | No (extra `[raster]`) |
 | mcp | MCP server (Szkarpawa's) | No (extra `[mcp]`) |
-| starlette, uvicorn | `hydrolog server` and the web GUI server (Szkarpawa's server) | No (extras `[server]` and `[gui]`, the latter also bringing Obserwator) |
+| starlette, uvicorn | `hydrolog server` and the web GUI server (Szkarpawa's server) | No (extras `[server]` and `[gui]`, both also bringing Obserwator) |
 
 **Hydrolog contains one data download function, `precip pmaxtp` (the PMAXTP depth of a point, through Obserwator, ADR-0018); everything else comes as files:**
 - Measurement series → Obserwator (`series export` to CSV)
@@ -705,6 +711,6 @@ print(f"Time to peak: {result.time_to_peak_min} min")
 
 ---
 
-**Document version:** 1.10
-**Last updated:** 2026-11-22
-**Status:** v0.9.0, the release of the Nogat ecosystem's standard 1.1 (the previous releases: 0.8.0, the first joint release of the ecosystem, and the patch release 0.8.1)
+**Document version:** 1.11
+**Last updated:** 2026-12-13
+**Status:** v0.14.2, a member of Nogat's release round v0.8.0 and, unchanged, of its release set v0.9.0 (2026-12-13, standard 1.9); v0.9.0 was the release of the Nogat ecosystem's standard 1.1 (the releases before it: 0.8.0, the first joint release of the ecosystem, and the patch release 0.8.1)
