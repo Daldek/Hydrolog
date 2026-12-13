@@ -29,9 +29,9 @@ In the GUI, choose **Hydrogram zlewni** for a watershed hydrograph or **Kalkulat
 
 ## More
 
-- [Usage guide](docs/USAGE.md): tasks, command catalog, Python, MCP, REST and the web GUI.
-- [In-app guide](src/hydrolog/gui/web/guide/index.html) (Polish): „Instrukcja” in the GUI's top bar.
-- [Changelog](docs/CHANGELOG.md).
-- [Licence](LICENSE).
+- [Usage guide](https://github.com/Daldek/Hydrolog/blob/main/docs/USAGE.md): tasks, command catalog, Python, MCP, REST and the web GUI.
+- [In-app guide](https://github.com/Daldek/Hydrolog/blob/main/src/hydrolog/gui/web/guide/index.html) (Polish): „Instrukcja” in the GUI's top bar.
+- [Changelog](https://github.com/Daldek/Hydrolog/blob/main/docs/CHANGELOG.md).
+- [Licence](https://github.com/Daldek/Hydrolog/blob/main/LICENSE).
 
 MIT licence · Author: Piotr de Bever
