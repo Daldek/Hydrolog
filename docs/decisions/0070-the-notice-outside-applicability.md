@@ -14,8 +14,8 @@
 
 CMP-3.3 gives an input inside its physical range but outside its applicability range, and a violated applicability
 constraint, a notice of level `warning` with the code `outside_applicability`. Hydrolog issued it as
-`outside_typical_range` (warning `OutsideTypicalRange`), its code since ADR-0015, so that no consumer saw a new code
-before one release renamed it for all of them (ADR-0050, point 3; ADR-0064, point 4). That release is 0.9.0, a minor
+`outside_typical_range` (warning `OutsideTypicalRange`), its code since [ADR-0015](0015-catalog-additions-for-the-gui.md), so that no consumer saw a new code
+before one release renamed it for all of them ([ADR-0050](0050-formulas-declared-by-specs.md), point 3; [ADR-0064](0064-notices-of-applicability-constraints-and-unreferenced-formulas.md), point 4). That release is 0.9.0, a minor
 with other breaking changes, whose consumers (Hydrograf, Retman, Obserwator) move to it together (the plan of the
 consumers, step 1).
 
@@ -35,14 +35,14 @@ consumers, step 1).
    did on `OutsideTypicalRange`.
 4. **The catalog keeps `typical_ranges`.** `typical_ranges[].notice` of `hydrolog-commands/1` names
    `outside_applicability`; the field and `hydrolog._ranges.TYPICAL_RANGES` keep their names (Hydrolog's typical
-   range is the standard's applicability range, ADR-0050), since renaming the field is another interface change.
+   range is the standard's applicability range, [ADR-0050](0050-formulas-declared-by-specs.md)), since renaming the field is another interface change.
 
 ## Consequences
 
 - Breaking for every client that reads the code or the class: Hydrograf (its map of notice codes to Polish text,
   tests and docs) and Retman (its translations keyed by code) change in the same release; Obserwator's GUI has no
   label of the code.
-- The released CHANGELOG sections, the ADRs before this one and the plans keep the old code as history.
+- The released [CHANGELOG](../CHANGELOG.md) sections, the ADRs before this one and the plans keep the old code as history.
 
 ## Alternatives considered
 

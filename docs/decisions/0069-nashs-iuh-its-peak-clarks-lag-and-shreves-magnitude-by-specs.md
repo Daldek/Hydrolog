@@ -9,8 +9,8 @@
 
 ## Context
 
-Four Tier A formulas of the unit hydrograph and river network families were left without specs after ADR-0057,
-ADR-0058 and ADR-0065 (Nogat CMP-2.1): Nash's instantaneous unit hydrograph and its unit hydrograph of a rainfall
+Four Tier A formulas of the unit hydrograph and river network families were left without specs after [ADR-0057](0057-the-unit-hydrographs-declared-by-specs.md),
+[ADR-0058](0058-snyder-and-clark-declared-by-specs.md) and [ADR-0065](0065-morphometry-and-network-indices-by-specs.md) (Nogat CMP-2.1): Nash's instantaneous unit hydrograph and its unit hydrograph of a rainfall
 duration (`NashIUH`), the time to peak and the peak ordinate of that IUH (`NashIUH.time_to_peak_min`,
 `peak_ordinate_per_min`), the lag of Clark's model (`ClarkIUH.lag_time_min`) and Shreve's magnitude
 (`StreamNetwork.classify(OrderingMethod.SHREVE)`). The peak of Nash's IUH was tp = (n − 1) K and
@@ -46,7 +46,7 @@ verified (ADR-0058) and computes the IUH of any positive n.
 
 - Breaking for a library caller that reads the IUH's peak of n ≤ 1: 0 and 1/K become `None` with the notice; the
   type of the two properties and fields is `float | None`. No command returns them, so no envelope changes.
-- `docs/FORMULAS.md` and `formulas/*.toml` list the four specs; the handbook includes their blocks by name and needs
+- [`docs/FORMULAS.md`](../FORMULAS.md) and `formulas/*.toml` list the four specs; the handbook includes their blocks by name and needs
   their Polish entries in `docs/podrecznik/_specs_pl.toml`.
 - Results of n > 1 are unchanged but for the last digits of the peak, now computed through logarithms.
 

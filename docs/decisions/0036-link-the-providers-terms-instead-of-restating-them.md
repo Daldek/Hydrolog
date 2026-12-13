@@ -11,7 +11,7 @@
 
 ## Context
 
-ADR-0028 gave every product with IMGW-PIB data the line H („Dane pochodzą z serwisu hydrologicznego IMGW-PIB …”) for
+[ADR-0028](0028-the-providers-lines-in-every-product.md) gave every product with IMGW-PIB data the line H („Dane pochodzą z serwisu hydrologicznego IMGW-PIB …”) for
 data of hydro.imgw.pl and the notice N („Dane IMGW-PIB można wykorzystywać nieodpłatnie …”), a summary of IMGW-PIB's
 terms, before the addresses of the terms, „Regulamin: <address>”. ECO-065 drops H, which no terms require, and N,
 since only the providers' own terms bind and a summary can mis-state them. The addresses stay, each naming whose terms

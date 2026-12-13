@@ -39,7 +39,7 @@ reports the values that it used.
   made before the nodes above it. `RoutingNetwork(outlet)` is the network that the outlet reaches; a list of nodes
   is accepted too. An id still names every node, the result and the file of the node. The structure checks, their
   reasons and the rule of the evaluation order (headwaters first, the smallest id first among the ready nodes) are
-  those of ADR-0010; `unknown_upstream` and `cycle` can only come from a document, which links by id.
+  those of [ADR-0010](0010-route-network-document-and-output-directory.md); `unknown_upstream` and `cycle` can only come from a document, which links by id.
 - **Registries, no central switch.** Five registries map the name of a document to a class: `NODE_TYPES` (`type`),
   `REACH_METHODS` (`method`), `RAINFALL_KINDS` (`rainfall.kind`), `RUNOFF_MODELS` (`runoff.model`) and `HIETOGRAMS`
   (`rainfall.hietogram_type`). A new kind is a class that implements its protocol and a registry entry; the reader
@@ -65,7 +65,7 @@ reports the values that it used.
 - **One time step for a network.** `RoutingNetwork(..., timestep_min=)`, else the step of the given hydrographs and
   rainfall series (they must agree, `timestep_mismatch`), else 5 min (`DEFAULT_TIMESTEP_MIN`, that of `hydrograph
   generate`); every source starts at the same time and a generated hydrograph starts at 0 (`start_mismatch`).
-  Nothing is resampled (ADR-0008).
+  Nothing is resampled ([ADR-0008](0008-routing-conventions.md)).
 - **Additive within `hydrolog-network/1`.** A document gains `timestep_min` and `rainfall` (the default) at its top
   and `watershed`, `runoff` and `rainfall` in a subcatchment; the fields are those of the classes (`rainfall`:
   `kind` `design` with `hietogram_type`, `total_mm`, `duration_min` and the arguments of the shape, or `series` with
@@ -122,12 +122,12 @@ reports the values that it used.
 
 ## Consequences
 
-- `NetworkNode` is gone (clean cutover, every caller migrated); a document that ADR-0010 accepted is read and
+- `NetworkNode` is gone (clean cutover, every caller migrated); a document that [ADR-0010](0010-route-network-document-and-output-directory.md) accepted is read and
   routed as before, and `route network` reads the new fields with the errors of the catalog vocabulary. Its JSON
   Schema has a variant for a subcatchment that makes its hydrograph.
 - A continuous model (GR4J, HBV), an areal rainfall (IMGWTools, radar, PMAXTP) or another kind of node is a class and
   a registry entry; the network and the document code do not change. A model that keeps a state between steps meets
-  the lumped, one-step-per-network rule of ADR-0008 and is a later decision.
+  the lumped, one-step-per-network rule of [ADR-0008](0008-routing-conventions.md) and is a later decision.
 - A schematic of the network can be drawn from `NetworkResult` alone: the places (`order`, `inflows`), the values of
   every node (`parameters`, `peak_m3s`, `time_to_peak_min`, `volume_m3`) and what the calculation said (`notices`).
   Nothing about drawing is decided here.

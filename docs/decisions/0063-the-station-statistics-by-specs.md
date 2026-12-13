@@ -88,14 +88,14 @@ offered 1 or 100 where the commands refuse them.
 
 ## Consequences
 
-- Breaking (CHANGELOG): new refusals with the standard's `details.reason`, the `null` CV and baseflow index, the
+- Breaking ([CHANGELOG](../CHANGELOG.md)): new refusals with the standard's `details.reason`, the `null` CV and baseflow index, the
   unclipped interval, the harmonics' shares and coverage, the rating fit's error code and its numbers within 4·10⁻⁶,
   the two renamed parameters, the cap of Sen's slope, the duration curve within 2·10⁻¹⁵ of the range.
 - Obserwator's stored analyses carry `formula_versions`; `harmonics.*` of years with gaps or several harmonics and
   `rating_curve*` are recomputed; its texts need `unreferenced_formula` and `years_without_fit`. The other stored values
   do not change.
 - Open: whether the runs of the threshold level method are Tier B (here: nothing is estimated) or Tier A like the
-  ETCCDI spells of the meteorological statistics (ADR-0059); the recession constant of WMO-No. 1029; the sources of
+  ETCCDI spells of the meteorological statistics ([ADR-0059](0059-the-meteorological-indices-by-specs.md)); the recession constant of WMO-No. 1029; the sources of
   Rybczyński, Byczkowski (second-degree medians) and Dynowska (1997), which the author provides (plan, step 9).
 
 ## Alternatives considered

@@ -23,7 +23,7 @@ like `tc_method`, selects Lutz's estimation of Nash's n and K from the watershed
 - The GUI and Kalkulatory fed Lutz's L and J with the channel (`channel_length_km`, `channel_slope_m_per_m`). Lutz
   (1984, after KZGW 2017, annex 2, table C.2), and the options of `uh nash` itself, define L as the length of the main
   stream from the divide to the section and J as its mean slope. Hydrograf's channel ends at the channel head, short
-  of the divide (ADR-0019): its length is not Lutz's L.
+  of the divide ([ADR-0019](0019-tc-from-the-inputs-its-source-defines.md)): its length is not Lutz's L.
 
 ## Decision
 
@@ -38,7 +38,7 @@ like `tc_method`, selects Lutz's estimation of Nash's n and K from the watershed
    beside `TC_INPUTS`, names them: L `flow_path_length_km`, Lc `Lc_km`, J `flow_path_slope_m_per_m`, n_M
    `manning_n`, U `urban_pct` and W `forest_pct` (0 when the watershed has none, as in `uh nash`), and `area_km2`,
    which scales the unit hydrograph and is checked against Lutz's range. Lutz's main stream from the divide is the
-   longest flow path that ADR-0019 introduced, the field Kirpich reads; the channel is not a substitute.
+   longest flow path that [ADR-0019](0019-tc-from-the-inputs-its-source-defines.md) introduced, the field Kirpich reads; the channel is not a substitute.
    `WatershedParameters.nash_parameters("lutz")` returns the keyword arguments of `NashIUH.from_lutz`, and
    `compute_hydrograph` (so `hydrograph generate` and `report generate`) and `CurveNumberRunoff` both estimate with
    `NashIUH.from_lutz(**watershed.nash_parameters(method))`: one path for the command, the report and the network.
@@ -82,15 +82,15 @@ like `tc_method`, selects Lutz's estimation of Nash's n and K from the watershed
   is given, as before.
 - One run equals the two it replaces, to the last ordinate, when `uh nash` is given the flow path; a network node
   with the field equals the command. The tests hold both.
-- An older Hydrolog refuses a document with the field (`unknown_field`), as it refused ADR-0012's and ADR-0023's: the
+- An older Hydrolog refuses a document with the field (`unknown_field`), as it refused [ADR-0012](0012-network-objects-rainfall-and-runoff.md)'s and [ADR-0023](0023-positions-and-descriptions-in-the-network.md)'s: the
   release sets move the pins together (Retman, Hydrograf). Hydrograf may write the field, but need not.
 - `hydrolog.testing.curve_number_runoff` takes the field (its `**options` go through the real reader).
-- PROGRESS's open question on the ranges of given n and K no longer concerns Lutz.
+- [PROGRESS](../PROGRESS.md)'s open question on the ranges of given n and K no longer concerns Lutz.
 
 ## Alternatives considered
 
 - **Keep the channel for L and J** (the plan's first draft, no number would change): the channel ends at the channel
-  head, so its length and slope are not those of Lutz's stream; ADR-0019 refused the same substitute for Kirpich.
+  head, so its length and slope are not those of Lutz's stream; [ADR-0019](0019-tc-from-the-inputs-its-source-defines.md) refused the same substitute for Kirpich.
 - **A new field for the stream to the divide:** the longest flow path is that stream, Hydrograf measures it already
   and Kirpich reads it.
 - **Keep `uh nash` before `hydrograph generate` in the GUI:** two runs, a command line whose numbers do not say where

@@ -217,7 +217,7 @@ https://klimat.imgw.pl/opady-maksymalne zostały przetworzone” (Ozga-Zielińsk
 odpływu w roku i jego objętości, składową podziemną, niżówki i przepływy maksymalne o określonym
 prawdopodobieństwie przewyższenia. Dane: pliki `docs/podrecznik/dane/kaczawa_swierzawa_Q_dobowe_1961_2025.csv`
 (przepływy średnie dobowe) i `kaczawa_swierzawa_Q_polroczne_1961_2025.csv` (charakterystyki półroczne
-IMGW-PIB), z eksportu Obserwatora (opis i warunki korzystania: `docs/podrecznik/dane/README.md`).
+IMGW-PIB), z eksportu Obserwatora (opis i warunki korzystania: [`docs/podrecznik/dane/README.md`](dane/README.md)).
 
 ### Krok 1. Kontrola danych
 
@@ -398,7 +398,7 @@ studium nie ma.
   Geodezji i Kartografii, pobrane przez Hydrograf w październiku i listopadzie 2026 r.; dane
   przetworzone (granica zlewni, drogi spływu i sieć rzeczna, rozdziały 1 i 6).
 - IMGW-PIB. Dane publiczne: dane hydrologiczne dobowe i półroczne wodowskazu Świerzawa na Kaczawie
-  (151150170), eksport Obserwatora z 19 listopada 2026 r. (`docs/podrecznik/dane/README.md`).
+  (151150170), eksport Obserwatora z 19 listopada 2026 r. ([`docs/podrecznik/dane/README.md`](dane/README.md)).
   https://danepubliczne.imgw.pl/
 - KZGW (2017). *Aktualizacja metodyki obliczania przepływów i opadów maksymalnych o określonym
   prawdopodobieństwie przewyższenia dla zlewni kontrolowanych i niekontrolowanych oraz identyfikacji

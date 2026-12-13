@@ -75,7 +75,7 @@ draw; the library draws it as SVG without a new dependency.
 - Hydrograf draws the same picture as the report: it reads `RoutingNetwork.schematic(result)` and draws the document,
   or calls `schematic_svg`; a change of the layout changes the picture for every consumer at once, and is a change of
   a documented format ([INTEGRATION.md](../INTEGRATION.md)).
-- The picture is a drawing of a tree. Bifurcations are refused by the network (ADR-0010), so every valid network has
+- The picture is a drawing of a tree. Bifurcations are refused by the network ([ADR-0010](0010-route-network-document-and-output-directory.md)), so every valid network has
   one; the document is `/1` and a network that is not a tree would need the schema to grow, not to change.
 - The labels carry up to four lines, so the unit is large (about 140 px with a result): the SVG is a picture to scale,
   not a thumbnail.

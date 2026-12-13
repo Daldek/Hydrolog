@@ -8,7 +8,7 @@
 
 ## Context
 
-ADR-0020 made `hydrolog-series/1` the payload of Archiwista's hand-off and taught only the GUI to read it. The CLI, the
+[ADR-0020](0020-a-stations-series-through-the-handoff.md) made `hydrolog-series/1` the payload of Archiwista's hand-off and taught only the GUI to read it. The CLI, the
 MCP server and the Python API read a series from `input_file` as CSV or as JSON tables (records, columns, a list of
 numbers); a `hydrolog-series/1` or a `nogat-handoff/1` around it ended with exit 7, `data_error`, „unsupported JSON
 structure” (`details.reason` `shape`). The scenario test took the earlier „GUI only” for a defect (E3-07) and the author
@@ -49,7 +49,7 @@ every user cut the file by hand and lose the lines the provider's terms require.
 ## Consequences
 
 `hydrolog stats flood-frequency --input-file raba.handoff.json --value-column Q` runs on Archiwista's file as saved; the
-GUI's reading (ADR-0020) is unchanged. A JSON table whose top `schema` is `hydrolog-series/1` or `nogat-handoff/1` was
+GUI's reading ([ADR-0020](0020-a-stations-series-through-the-handoff.md)) is unchanged. A JSON table whose top `schema` is `hydrolog-series/1` or `nogat-handoff/1` was
 refused before, so no file that loaded loads differently. Annual minima (`statistic` `min`) are read like maxima: the
 GUI refuses them in Statystyka przepływów, which computes flood quantiles, while the commands leave the choice to the
 caller (`stats low-flow` takes daily values). Tests: `tests/unit/test_catalog_inputs.py` (`TestSeriesDocuments`) and

@@ -10,7 +10,7 @@
 
 ## Context
 
-ADR-0024 fed Lutz's J with `flow_path_slope_m_per_m`, the elevation of the head of the longest flow path minus the
+[ADR-0024](0024-nash-by-lutz-from-the-watershed.md) fed Lutz's J with `flow_path_slope_m_per_m`, the elevation of the head of the longest flow path minus the
 outlet's, over its length, and called it "the mean slope". KZGW (2017, annex 2, p. 97, the legend of eq. 6.17) defines
 Lutz's Jg otherwise: "uśredniony spadek cieku głównego, wyznaczony jako spadek prostej, wychodzącej z najniższego punktu
 profilu podłużnego cieku, przy którym powierzchnie ograniczone tą prostą i linią terenu, położone poniżej i powyżej tej
@@ -41,7 +41,7 @@ path but not the area of its profile.
    also needs `Lc_km` and `manning_n`, which the builder does not give).
 3. **Lutz reads it** (`hydrolog._ranges.NASH_INPUTS["lutz"]["slope"]`): a watershed without it is `missing_field`
    (`details.option` the field in the order L, Lc, Jg, n_M; `details.method` `lutz`; the hint names
-   `equal_area_slope`), **also when it has the end-point slope**. The end-point slope is another quantity (ADR-0019's
+   `equal_area_slope`), **also when it has the end-point slope**. The end-point slope is another quantity ([ADR-0019](0019-tc-from-the-inputs-its-source-defines.md)'s
    rule) whose error depends on the shape of the profile: on a concave profile it overestimates Jg and so the peak, on a
    convex one it underestimates them, so a notice could not state the error and the result would not be Lutz's.
    Kirpich and Kerby-Kirpich keep `flow_path_slope_m_per_m`, which their sources define (Fang et al. 2005, eq. 3.14).

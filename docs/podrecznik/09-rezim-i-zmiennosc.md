@@ -18,7 +18,7 @@ Przykłady korzystają z dwóch szeregów stacji IMGW-PIB:
 
 - **Nysa Kłodzka – Kłodzko** (150160180): dobowe stany wody i przepływy z lat hydrologicznych 1951–2025, wyeksportowane
   z Obserwatora do pliku `docs/podrecznik/dane/klodzko_1951_2025.csv.gz` (opis pliku, polecenie eksportu i atrybucja:
-  `docs/podrecznik/dane/README.md`). W publicznych danych IMGW-PIB brakuje całego roku hydrologicznego 1997, czyli
+  [`docs/podrecznik/dane/README.md`](dane/README.md)). W publicznych danych IMGW-PIB brakuje całego roku hydrologicznego 1997, czyli
   roku powodzi lipcowej. Hydrolog zgłasza to uwagą `missing_values_removed` i liczy z pozostałych dni.
 - **Warszawa-Okęcie** (352200375): dobowe temperatury powietrza i opady z lat 1991–2020, plik testowy Hydrologa
   `tests/fixtures/warszawa_okecie_1991_2020.csv.gz`.
@@ -149,7 +149,7 @@ pamiętać (p. 9.9):
 
 Szereg dobowy Hydrolog układa na pełnym kalendarzu od pierwszej do ostatniej daty. Dzień, którego
 brak w pliku albo który nie ma wartości, pozostaje pusty i niczego się za niego nie uzupełnia
-(ADR-0029); obliczenia, które wymagają pełnego roku, takie jak objętości odpływu w p. 9.9, uznają rok
+([ADR-0029](../decisions/0029-station-analyses-for-obserwator.md)); obliczenia, które wymagają pełnego roku, takie jak objętości odpływu w p. 9.9, uznają rok
 z takim dniem za niepełny:
 
 <!-- spec:daily_calendar -->
@@ -275,7 +275,7 @@ polecenie `stats regime` układa szereg dobowy na kalendarzu, opisuje ramka:
 <!-- /spec:flow_regime_of_a_daily_series -->
 
 **Udział wiosenny.** Obok współczynników Hydrolog podaje udział marca i kwietnia w objętości odpływu przeciętnego
-roku. To wskaźnik opisowy przyjęty w Hydrologu (ADR-0031), nie wielkość z literatury. Przydaje się przy porównywaniu
+roku. To wskaźnik opisowy przyjęty w Hydrologu ([ADR-0031](../decisions/0031-regime-seasonality-harmonics-sens-slope-and-baseflow.md)), nie wielkość z literatury. Przydaje się przy porównywaniu
 rzek z wyraźnym wezbraniem roztopowym.
 
 <!-- spec:spring_share -->
@@ -443,7 +443,7 @@ s. 253–254).
 
 **Co Hydrolog dopowiada do źródeł.** Źródła nie mówią jednoznacznie, który miesiąc jest „wiosenny”, a który „letni”,
 nie podają liczby dla słów „prawie równy” i nie ustalają kolejności sprawdzania kryteriów. Hydrolog przyjmuje własne
-odczytanie (ADR-0031, ADR-0063), opisane w ramce: miesiąc wiosenny to większy z marca i kwietnia, miesiąc letni –
+odczytanie ([ADR-0031](../decisions/0031-regime-seasonality-harmonics-sens-slope-and-baseflow.md), [ADR-0063](../decisions/0063-the-station-statistics-by-specs.md)), opisane w ramce: miesiąc wiosenny to większy z marca i kwietnia, miesiąc letni –
 największy z czerwca, lipca i sierpnia, a kryteria są sprawdzane od typu pluwialno-niwalnego. Zastrzeżenia „na ogół”
 w opisie typów niwalno-pluwialnego i pluwialno-niwalnego Hydrolog nie sprawdza. Pole `regime_type.criteria` wyniku
 pokazuje, które miesiące i które współczynniki zdecydowały o typie. Gdyby arkusz Atlasu rozstrzygał te kwestie
@@ -474,7 +474,7 @@ stopniowo, a typ przeskoczył, gdy jeden współczynnik przekroczył próg.
 
 **Idea.** Wskaźnik sezonowości (*seasonality index*, SI) opisuje jedną liczbą, jak nierówno rozkłada się objętość
 roczna na miesiące. Walsh i Lawler (1981) zaproponowali go dla opadów (dla opadu liczy go dziś Meteorolog); Hydrolog
-stosuje ten sam wzór do miesięcznych objętości odpływu przeciętnego roku (ADR-0031). Wskaźnik jest najmniejszy, gdy
+stosuje ten sam wzór do miesięcznych objętości odpływu przeciętnego roku ([ADR-0031](../decisions/0031-regime-seasonality-harmonics-sens-slope-and-baseflow.md)). Wskaźnik jest najmniejszy, gdy
 wszystkie miesiące są równe, a największy, gdy całość przypada na jeden miesiąc (zakres w ramce).
 
 <!-- spec:seasonality_index -->
@@ -815,7 +815,7 @@ obejmowały cały zakres stanów (WMO 2010, s. II.1-3).
 **Punkt startowy.** Poszukiwanie $H_0$ zaczyna się od wartości podanej opcją `--h0-initial`, a bez niej od stanu
 położonego poniżej najniższego stanu o dziesiątą część rozstępu stanów, nie mniej niż o jedną jednostkę stanów. Start
 zależy więc od jednostki (cm albo m); w teście porównawczym Hydrologa starty od 0,1 do 1 rozstępu poniżej najniższego
-stanu dawały to samo minimum (`docs/COMPUTATION_PATHS.md`, p. 3.8):
+stanu dawały to samo minimum ([`docs/COMPUTATION_PATHS.md`](../COMPUTATION_PATHS.md), p. 3.8):
 
 <!-- spec:rating_curve_start -->
 
@@ -867,7 +867,7 @@ kontrolny, gdy pomiar odbiega od krzywej o ponad 5 %:
 
 **Wiarygodność krzywej.** Krzywa dopasowana do par z dwóch różnych zależności (przeniesione zero wodowskazu, rozmyte
 albo zamulone koryto) ma zwykle bardzo stromy wykładnik i $H_0$ daleko poniżej wszystkich stanów. Hydrolog oznacza
-takie krzywe jako mało wiarygodne, ale ich nie odrzuca (ADR-0041). Reguła jest własną regułą Hydrologa bez źródła w
+takie krzywe jako mało wiarygodne, ale ich nie odrzuca ([ADR-0041](../decisions/0041-implausible-rating-curves-flagged-not-refused.md)). Reguła jest własną regułą Hydrologa bez źródła w
 literaturze, dlatego wynik zawiera uwagę `unreferenced_formula`. Przykład z ADR-0041: krzywa wodowskazu IMGW-PIB
 150170070 z lat 1981–1990 ma $b = 6{,}50$ i $H_0 = -88$ cm przy stanach od 45 do 161 cm.
 
@@ -993,7 +993,7 @@ się nie zmieniła.
 **Idea.** Polska tradycja hydrometryczna dzieli zakres stanów wody wodowskazu na strefy niskich, średnich i wysokich
 stanów: niskie, średnie i wysokie tło wodne (NTW, STW, WTW). Granice wyznacza się z histogramu stanów i krzywej czasu
 trwania stanów (Rybczyński 1923, 1932). Oryginalnych prac Rybczyńskiego nie udało się sprawdzić w otwartym źródle,
-więc ani nazwy stref, ani reguły ich granic nie są potwierdzone; Hydrolog stosuje własne odczytanie (ADR-0063) i
+więc ani nazwy stref, ani reguły ich granic nie są potwierdzone; Hydrolog stosuje własne odczytanie ([ADR-0063](../decisions/0063-the-station-statistics-by-specs.md)) i
 zgłasza uwagę `unreferenced_formula`. Traktuj wynik jako przybliżenie.
 
 <!-- spec:water_level_frequency -->
@@ -1171,9 +1171,9 @@ zawiera 366. dnia lat przestępnych.
   Niedostępne.
 - Hall J., Blöschl G. (2018) Spatial patterns and characteristics of flood seasonality in Europe. Hydrology and
   Earth System Sciences 22, 3883–3901. https://hess.copernicus.org/articles/22/3883/2018/
-- Hydrolog, decyzje architektoniczne: ADR-0029 (analizy stacji dla Obserwatora: dzień bez wartości), ADR-0031 (reżim,
-  sezonowość, harmoniki), ADR-0041 (mało wiarygodne krzywe przepływu), ADR-0063 (statystyki stacji według
-  specyfikacji), katalog `docs/decisions/`; ścieżki obliczeń `docs/COMPUTATION_PATHS.md`, p. 3.8 (punkt startowy
+- Hydrolog, decyzje architektoniczne: [ADR-0029](../decisions/0029-station-analyses-for-obserwator.md) (analizy stacji dla Obserwatora: dzień bez wartości), [ADR-0031](../decisions/0031-regime-seasonality-harmonics-sens-slope-and-baseflow.md) (reżim,
+  sezonowość, harmoniki), [ADR-0041](../decisions/0041-implausible-rating-curves-flagged-not-refused.md) (mało wiarygodne krzywe przepływu), [ADR-0063](../decisions/0063-the-station-statistics-by-specs.md) (statystyki stacji według
+  specyfikacji), katalog `docs/decisions/`; ścieżki obliczeń [`docs/COMPUTATION_PATHS.md`](../COMPUTATION_PATHS.md), p. 3.8 (punkt startowy
   krzywej natężenia przepływu).
 - IMGW-PIB: dane publiczne i opisy formatów (`hydrologia_info_ogolne.txt`), Rocznik Hydrologiczny.
   https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/

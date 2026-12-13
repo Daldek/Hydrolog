@@ -10,7 +10,7 @@
 
 ## Context
 
-ADR-0028 gave Hydrolog its own CP, „Dane ČHMÚ zostały przetworzone (obliczenia hydrologiczne programem Hydrolog)”,
+[ADR-0028](0028-the-providers-lines-in-every-product.md) gave Hydrolog its own CP, „Dane ČHMÚ zostały przetworzone (obliczenia hydrologiczne programem Hydrolog)”,
 and kept a producer's CP beside it, so a series of ČHMÚ that Obserwator exported reached a result with two lines:
 Obserwator's „(normalizacja i zmiana formatu)” and Hydrolog's. Nogat ECO-071 makes CP one fixed line, „Dane ČHMÚ
 zostały przetworzone”, written once on a product with modified ČHMÚ data, and asks every reader of an older file to
@@ -35,7 +35,7 @@ take any „Dane ČHMÚ zostały przetworzone (…)” as CP and deduplicate it.
 ## Consequences
 
 - A result from an Obserwator export of ČHMÚ has two lines (C, CP) instead of three.
-- Old files are not rewritten: they are read as today's lines, as ADR-0036 did for the lines Nogat retired.
+- Old files are not rewritten: they are read as today's lines, as [ADR-0036](0036-link-the-providers-terms-instead-of-restating-them.md) did for the lines Nogat retired.
 - Rejected: keeping a producer's parenthetical CP beside the canonical one (ECO-071 wants one line), and a fixed list of
   old CP lines in `retired_lines` (any words in parentheses are CP, so the page matches the form, as the kit does).
 

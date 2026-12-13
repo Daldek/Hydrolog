@@ -6,7 +6,7 @@ The approval is the author's delegation of decisions D1, D9, D10, D13 and D14 to
 
 ## Goal
 
-Add flood routing to Hydrolog as a closed set of lumped hydrologic methods, each with a library class, a catalog command in the group `route`, reference tests against published values, documentation and a result envelope that follows the existing conventions (ADR-0002, ADR-0003, ADR-0005). The research is [2026-10-24-long-term-and-routing.md](2026-10-24-long-term-and-routing.md) (section 5, appendices A and B); this plan fixes what it left open for routing. Continuous (long-term) modelling is not part of this plan.
+Add flood routing to Hydrolog as a closed set of lumped hydrologic methods, each with a library class, a catalog command in the group `route`, reference tests against published values, documentation and a result envelope that follows the existing conventions ([ADR-0002](../decisions/0002-result-envelope-and-domain-documents.md), [ADR-0003](../decisions/0003-writing-commands-output-force-check.md), [ADR-0005](../decisions/0005-error-registry.md)). The research is [2026-10-24-long-term-and-routing.md](2026-10-24-long-term-and-routing.md) (section 5, appendices A and B); this plan fixes what it left open for routing. Continuous (long-term) modelling is not part of this plan.
 
 ## Decisions
 
@@ -23,7 +23,7 @@ Add flood routing to Hydrolog as a closed set of lumped hydrologic methods, each
 
 - **Hydrograph input** of every single-reach command: either `times_min` with `discharge_m3s` (inline lists) or `input_file` with `time_column` (default `time_min`) and `value_column` (default `discharge_m3s`); the step is regular, discharge is not negative.
 - **Result**: `hydrolog-route-<verb>/1` with the model, the effective parameters, peaks, volumes, the storage at both ends, the balance error and the extension of the time axis; the outflow series is inline (`times_min`, `outflow_m3s`) unless `output` is given.
-- **File**: `output` writes the outflow as a hydrograph table (`time_min`, `discharge_m3s`), which is again a valid input of every `route` command and the hand-off to Hydraulik; `force` and `check` as in ADR-0003. Without `output`, `check` has nothing to plan and the command computes as usual, so a read-only MCP server can still route.
+- **File**: `output` writes the outflow as a hydrograph table (`time_min`, `discharge_m3s`), which is again a valid input of every `route` command and the hand-off to Hydraulik; `force` and `check` as in [ADR-0003](../decisions/0003-writing-commands-output-force-check.md). Without `output`, `check` has nothing to plan and the command computes as usual, so a read-only MCP server can still route.
 - **Initial condition**: the outflow at the first ordinate equals the inflow (steady state) unless `initial_outflow_m3s` is given.
 - **Tail**: the outflow outlasts the inflow, so the time axis is extended after the last inflow ordinate (the last inflow value is held) until the outflow is within 0.1 % of the inflow peak of that value, unless `extend_min` fixes the extension; the extension is reported (`tail_extended`, `tail_truncated`).
 
@@ -33,7 +33,7 @@ Each model has its own branch, started from the previous one; the gate (`scripts
 
 | Branch | Content | Reference tests |
 |---|---|---|
-| `feature/routing-core` | this plan and ADR-0007 to ADR-0009; `hydrolog.routing` (`Hydrograph`, `Reach`, shared kernels); `route lag`; `ClarkIUH` on the shared kernel with the step guard (finding F1) and its docstring fixed; the compact index line of the guide (D10) | identities (a shift by whole steps is exact), balance, superposition |
+| `feature/routing-core` | this plan and [ADR-0007](../decisions/0007-flood-routing-enters-the-scope.md) to [ADR-0009](../decisions/0009-compact-index-line-for-large-groups.md); `hydrolog.routing` (`Hydrograph`, `Reach`, shared kernels); `route lag`; `ClarkIUH` on the shared kernel with the step guard (finding F1) and its docstring fixed; the compact index line of the guide (D10) | identities (a shift by whole steps is exact), balance, superposition |
 | `feature/routing-muskingum` | `route muskingum` with automatic sub-reaches inside the positivity window | University of Iowa example (K = 20 h, X = 0.25); X = 0.5 with K equal to the step is a lag; X = 0 equals the Clark scheme; mean delay K and variance K^2 (1 - 2X) / N |
 | `feature/routing-muskingum-cunge` | `route muskingum-cunge`: constant coefficients (NRCS form), channel sections, accuracy check, rise-time rule | NEH-630 chapter 17, example 17-4 |
 | `feature/routing-cascade` | `route cascade`: Kalinin-Milyukov / Nash cascade with an exact kernel | exact response to piecewise-linear inflow; equals `NashIUH` |

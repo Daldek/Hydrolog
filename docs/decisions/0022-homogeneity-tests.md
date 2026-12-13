@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Date: 2026-11-06
-- Builds on: plan `docs/plans/2026-11-06-flow-statistics-feedback.md` (decision D5), the report 3 of „Zgłoś uwagę”
+- Builds on: plan [`docs/plans/2026-11-06-flow-statistics-feedback.md`](../plans/2026-11-06-flow-statistics-feedback.md) (decision D5), the report 3 of „Zgłoś uwagę”
 
 ## Context
 
@@ -68,7 +68,7 @@ U, the two-sample Kolmogorov-Smirnov test and Pettitt's test.
 - An additive change: a new command, its schema, a notice code and a library function; no other result changes. The
   series loader (`hydrolog.catalog.inputs.load_series`) gains `years` and `year_column`, which only this command
   declares.
-- The command index of `AGENTS.md` names the `stats` commands on one line, as it does those of `route` (ADR-0009):
+- The command index of `AGENTS.md` names the `stats` commands on one line, as it does those of `route` ([ADR-0009](0009-compact-index-line-for-large-groups.md)):
   with one line per command the guide would grow to 16,504 bytes, past its 16 KiB; `commands list` still gives every
   summary. A deviation from DOC-4.2 listed in `CLAUDE.md`.
 - A short series rarely rejects homogeneity: split into halves, Mann-Whitney and Kolmogorov-Smirnov can reject at
@@ -76,7 +76,7 @@ U, the two-sample Kolmogorov-Smirnov test and Pettitt's test.
   that there is none. The tests take the values as independent, as the Mann-Kendall test does.
 - The unit tests: a series with a step (all three tests reject), a deterministic series without one (none rejects),
   the change point of a step, K of a small series computed by hand, the split and the errors.
-- COMPUTATION_PATHS, USAGE, the CHANGELOG, the guide `instrukcja/`, `AGENTS.md` and `llms.txt` describe the command
+- [COMPUTATION_PATHS](../COMPUTATION_PATHS.md), [USAGE](../USAGE.md), the [CHANGELOG](../CHANGELOG.md), the guide `instrukcja/`, `AGENTS.md` and `llms.txt` describe the command
   on the branch that adds it.
 
 ## Alternatives considered

@@ -15,7 +15,7 @@
 DEV-10.6 asks every producer to ship a public `<package>.testing` module, in the installed wheel, that builds
 small valid instances of every format another project reads from its files; consumers test against it, with the
 producer at the version they pin, instead of against formats written by hand. Hydrolog had no such module
-because no project read its files (PROGRESS, open question "`hydrolog.testing` module"). One does now:
+because no project read its files ([PROGRESS](../PROGRESS.md), open question "`hydrolog.testing` module"). One does now:
 Hydraulik reads the hydrograph tables of `route network --output-dir` as the inflow of a sewer
 (`swmm run --inflow`, `model couple --inflow`) and the envelope of `precip hietogram` (`rainfall build
 --hietogram`), and Hydrograf is to write `hydrolog-network/1` documents ([ADR-0010](0010-route-network-document-and-output-directory.md)).

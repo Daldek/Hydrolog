@@ -31,7 +31,7 @@ one line each and ships no code; how they were computed had to be found from the
    zeros are values and a curve at 0 is refused), `high_flow_days` and `low_flow_days` (frequency per day with a value
    × 365.25 and mean run length, 0 and 0 without an event; Westerberg and McMillan 2015, Table 2), `zero_flow_fraction`
    (share of the days with a value) and `half_flow_date` (the first day of a year whose summed flow exceeds half of
-   the year's, summed exactly; Court 1962, the code of CAMELS-US). Each takes a sample, never a calendar (ADR-0063).
+   the year's, summed exactly; Court 1962, the code of CAMELS-US). Each takes a sample, never a calendar ([ADR-0063](0063-the-station-statistics-by-specs.md)).
    The comparisons run on the values divided by a power of two, so every signature is exactly free of the unit.
 3. **Thirteen gauges as reference cases** (`tests/fixtures/formulas/camels-pl-cases.json`, 104 cases): 6 to
    193,728 km², Sudetes, Carpathians, upland, lowland, lake-district and wetland rivers, the Odra and the Wisła, four
@@ -58,7 +58,7 @@ one line each and ships no code; how they were computed had to be found from the
   data description, whose SHA-256 it checks, and the pins of every case move with it.
 - No command and no result schema change; the functions are new public library functions, re-exported from
   `hydrolog.statistics` like its other statistics, shown in chapter 8.7 of the handbook (`docs/podrecznik/`) and in
-  COMPUTATION_PATHS 3.17.
+  [COMPUTATION_PATHS 3.17](../COMPUTATION_PATHS.md#317-hydrological-signatures-of-the-camels-data-sets-hydrologstatisticssignatures-adr-0073).
 
 ## Alternatives considered
 

@@ -98,7 +98,7 @@ plan's question 10). An address a release served, and a name a caller uses, must
   working for good; the address bar shows the English form. A stored network moved from `hydrolog-gui/siec/1` with a
   design rainfall asks once before „Wyczyść” or „Nowa sieć”, since its saved-state hash changes with the move.
 - A caller of an old public name keeps working through 0.11.x and is told: a notice `deprecated` in the envelope or a
-  `DeprecationWarning`. Hydrolog 0.12.0 removes those names (CHANGELOG „Deprecated”); the GUI's hash aliases stay.
+  `DeprecationWarning`. Hydrolog 0.12.0 removes those names ([CHANGELOG](../CHANGELOG.md) „Deprecated”); the GUI's hash aliases stay.
 - A network document or a hand-off written with `hyetograph_type` (this GUI, Hydrograf 0.8.1) is refused by Hydrolog
   0.11.0 and older (`unknown_field`): Hydrolog 0.11.1 is deployed before Hydrograf 0.8.1 (the plan's D1 before D3).
 - Hydrograf 0.8.1 imports the new names; Retman and Hydraulik keep the old ones until they pin 0.12.0 (the plan's R11).

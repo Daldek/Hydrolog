@@ -10,7 +10,7 @@
 ## Context
 
 The research found no defect in the routing numerics, but six places where Hydrolog chose otherwise than the source of
-the method, each documented in ADR-0008, ADR-0026 or `docs/COMPUTATION_PATHS.md` and none labelled in a spec: NEH 630
+the method, each documented in [ADR-0008](0008-routing-conventions.md), [ADR-0026](0026-a-reach-without-a-muskingum-cunge-grid.md) or [`docs/COMPUTATION_PATHS.md`](../COMPUTATION_PATHS.md) and none labelled in a spec: NEH 630
 accepts negative Muskingum-Cunge weights (example 17-5 has C1 = −0.187), takes a reference discharge per distance step
 (WinTR-20), uses a discharge-weighted log-log slope `m` for the celerity of a rating table, re-interpolates a fast rise
 to exactly 10 intervals, states the step rule of storage indication on the whole working curve, and lets a flood leave
@@ -33,7 +33,7 @@ discrepancy (CMP-5.2), and no `calculation_error` for accepted inputs (CMP-3.4).
      whose slope changes sharply; a flood that leaves the table is a failed precondition of the formula
      (`flood_below_table_top`, `flood_above_table_bottom`, whose checks run the recurrence) and the reach's
      `calculation_error` `table_exceeded` or `table_emptied`, never an extrapolation.
-   - `lag`: before the first ordinate the inflow is the initial outflow (the steady state of ADR-0008), where HEC-HMS
+   - `lag`: before the first ordinate the inflow is the initial outflow (the steady state of [ADR-0008](0008-routing-conventions.md)), where HEC-HMS
      TRM's lag model writes `O_t = I_t` for `t < lag`.
 2. **The cases that differ by design are recorded discrepancies,** skipped with their cause and second source: NEH
    example 17-4 from the section (celerity −2.0 %, peak −0.26 %) and example 17-5 (Hydrolog routes 2,600 ft in one
@@ -43,7 +43,7 @@ discrepancy (CMP-5.2), and no `calculation_error` for accepted inputs (CMP-3.4).
 
 ## Consequences
 
-- `docs/FORMULAS.md` shows each deviation beside the equation it qualifies, and the cards carry them.
+- [`docs/FORMULAS.md`](../FORMULAS.md) shows each deviation beside the equation it qualifies, and the cards carry them.
 - Results stay as they were; a later change of any choice is a new `formula_version` of its spec.
 
 ## Alternatives considered

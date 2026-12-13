@@ -36,7 +36,7 @@ of such a group `one_of: "alternatives"`, because the standard's per-option iden
 cannot express groups of several options. The declaration checks itself at import:
 summary at most 100 characters, summary + description + rules at most 600 characters.
 Method details and literature moved out of the descriptions into
-`docs/COMPUTATION_PATHS.md`.
+[`docs/COMPUTATION_PATHS.md`](../COMPUTATION_PATHS.md).
 
 ## Consequences
 

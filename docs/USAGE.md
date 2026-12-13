@@ -56,9 +56,9 @@ hydrolog tc kirpich --length-km 8.2 --slope-m-per-m 0.023 --json
 The envelope keys are `schema`, `tool`, `version`, `command`, `check`, `status`, `result`,
 `computation_version` (the version of the command's computation, see below),
 `formula_versions` (the `formula_version` of each formula with a spec that gave the result, by the
-name of its spec; `docs/FORMULAS.md`, ADR-0050), `items` (the calls of `commands batch`),
+name of its spec; [`docs/FORMULAS.md`](FORMULAS.md), [ADR-0050](decisions/0050-formulas-declared-by-specs.md)), `items` (the calls of `commands batch`),
 `attribution` and `terms_notice` (the lines that the terms of the data's providers require, only
-when the run used such data; ADR-0028), `notices`, `inputs` and, for paged lists, `page`. The
+when the run used such data; [ADR-0028](decisions/0028-the-providers-lines-in-every-product.md)), `notices`, `inputs` and, for paged lists, `page`. The
 domain result has its own `schema`
 (`hydrolog-<group>-<command>/1`); units follow from field names (`tc_min`, `area_ha`); `NaN` and
 infinities are `null`. `inputs` echoes the options after normalisation (defaults filled in, paths
@@ -70,7 +70,7 @@ p. 58): read it next to the result.
 `typical_ranges`.
 
 **Computation versions.** Every command has `computation_version`, an integer from 1 (Nogat
-CMP-2.9, ADR-0080), in `commands list`, `commands schema` and every envelope. It is raised whenever
+CMP-2.9, [ADR-0080](decisions/0080-hydrolog-on-szkarpawa.md)), in `commands list`, `commands schema` and every envelope. It is raised whenever
 the command's result or error for the same input and options can change (a formula, a default,
 input handling, a dependency's numerics, a new output field), and only then: a result you stored
 stays what Hydrolog computes while the command's version holds, whatever Hydrolog's own `version`.
@@ -198,7 +198,7 @@ increments of the curve: the first in the interval that starts at 0.3 of the dur
 to a multiple of the step (`result.parameters.peak_start_min`), the next ones before it back to the
 start, the rest after it. So the m blocks that end with the peak hold the depth of m steps (the
 first m blocks, for m beyond the peak), and the storm holds the depth of its duration, its
-`total_mm`: a `--total-mm` given must equal it to 0.005 mm (see COMPUTATION_PATHS 3.15).
+`total_mm`: a `--total-mm` given must equal it to 0.005 mm (see [COMPUTATION_PATHS 3.15](COMPUTATION_PATHS.md#315-design-hyetographs-the-euler-type-ii-storm-euleriihyetograph-euler_ii-of-precip-hyetograph-hydrograph-generate-report-generate-and-route-network-hotfix-of-2026-11-18-adr-0042)).
 Parameters of another type are rejected (`--alpha` and `--beta` belong to `beta`,
 `--peak-position` to `triangular`, the curve to `euler_ii`). The duration must be a whole number of
 steps for every type (`validation_error`, `details.reason` `not_multiple`): the storm lasts its
@@ -385,7 +385,7 @@ hydrolog route muskingum --k-min 1200 --x 0.25 --subreaches 1 --extend-min 0 \
 
 The published outflow of the example is 100.0, 109.5, 236.5, 481.3, 487.2, 433.1, 358.9, 282.9,
 220.3 and 149.2 cfs: the largest difference from the printed table is 0.049 cfs, inside its
-rounding (see COMPUTATION_PATHS 3.9.3).
+rounding (see [COMPUTATION_PATHS 3.9.3](COMPUTATION_PATHS.md#393-muskingum-muskingumreach-route-muskingum)).
 
 `route muskingum-cunge` takes the Muskingum parameters from the reach itself (the NRCS form of
 NEH-630 chapter 17): `K = dx / c` and `X = (1 - Q / (T S0 c dx)) / 2` for a distance step `dx`,
@@ -406,7 +406,7 @@ its diffusion length `D = Q / (T S0 c)` is long against `c dt`: a flat, short or
 is routed as `n = L / D` (rounded, at least 1) linear reservoirs of `K = L / (n c)`, which keep
 the travel time `L / c` of the diffusion wave and nearly its spread, with the warning
 `diffusion_dominated`; its `parameters` have `scheme` `linear_reservoir`, `n`, `k_min` (one
-reservoir), `lag_min` and `diffusion_length_m`, and its attenuation is approximate (ADR-0026).
+reservoir), `lag_min` and `diffusion_length_m`, and its attenuation is approximate ([ADR-0026](decisions/0026-a-reach-without-a-muskingum-cunge-grid.md)).
 Only a grid that would give more than a million ordinates is refused (`unstable_timestep`).
 
 The example is NEH-630 example 17-4 in SI: `L` = 2,600 ft, `S0` = 0.00091, and `c` = 4.297 ft/s and
@@ -427,7 +427,7 @@ The reach has one step (`K` = 605 s, `X` = -0.254, the weights 0.0277, 0.3556 an
 the printed 0.028, 0.355 and 0.617). The outflow peaks at 645.78 ft3/s (18.2865 m3/s) at 13.1 h, the
 published 645.72 ft3/s, and the largest difference from Table 17-18 is 0.24 ft3/s, 0.04 % of the
 peak; the three-decimal coefficients printed in the text give the table to 0.0049 ft3/s, so the
-difference is their rounding (see COMPUTATION_PATHS 3.9.4). The notice `tail_truncated` is correct
+difference is their rounding (see [COMPUTATION_PATHS 3.9.4](COMPUTATION_PATHS.md#394-muskingum-cunge-with-constant-coefficients-muskingumcungereach)). The notice `tail_truncated` is correct
 here: the published table ends in the recession and `--extend-min 0` keeps its axis.
 
 `route cascade` sends the hydrograph through `--n` equal linear reservoirs in series, each with the
@@ -487,7 +487,7 @@ hydrolog route level-pool --rating-file tests/fixtures/neh17_1_rating.csv \
 The outflow peaks at 3,826 ft3/s (108.34 m3/s) at 3 h, the published 3,827 ft3/s, and the largest
 difference from Table 17-7 is 0.85 ft3/s, 0.02 % of the peak; the table prints each average inflow
 rounded up from .5, and with the ordinates that give the printed averages all 19 values agree to
-0.49 ft3/s (see COMPUTATION_PATHS 3.9.6). The limit of the step is 78.12 min, so the published
+0.49 ft3/s (see [COMPUTATION_PATHS 3.9.6](COMPUTATION_PATHS.md#396-level-pool-routing-storage-indication-levelpoolreach-route-level-pool)). The limit of the step is 78.12 min, so the published
 step of 30 min is not divided. The notice `tail_truncated` is correct here: the published table
 ends in the recession and `--extend-min 0` keeps its axis.
 
@@ -887,7 +887,7 @@ print(len(network.order), network.to_document()["nodes"][0]["id"])   # 10 OUT_ar
 
 A confluence splits the channel of a point into `upstream_channel` and `downstream_channel`, which the application
 gives; the stream below it is routed once for the water of both, which matters for a nonlinear reach (see
-COMPUTATION_PATHS 3.9.7). `add_point(..., upstream={id: channel})` puts a point between two others;
+[COMPUTATION_PATHS 3.9.7](COMPUTATION_PATHS.md#397-routing-over-a-river-network-routingnetwork-route-network)). `add_point(..., upstream={id: channel})` puts a point between two others;
 `remove_point` keeps the points above the removed one, through the two channels in series or the `channel=` that
 replaces both. The state is `points.network()`, an immutable `RoutingNetwork`, and `points.network().to_document()`
 is its document.
@@ -1285,7 +1285,7 @@ and `to_json()` give the document of `--json`. The function behind a command is 
 `function` field of `commands schema` (`hydrolog.operations.hydrograph_generate`; for `config show`
 and the `commands` group a function of Szkarpawa, `szkarpawa.catalog.meta.commands_list`).
 These functions are those of `hydrolog.tool.TOOL`, Hydrolog's declaration to Szkarpawa, the
-framework that makes every interface from the catalog (ADR-0080); the envelope class is
+framework that makes every interface from the catalog ([ADR-0080](decisions/0080-hydrolog-on-szkarpawa.md)); the envelope class is
 `szkarpawa.CommandResult`.
 
 **Errors are exceptions.** Every failure is a subclass of `hydrolog.HydrologError` with `code`
@@ -1662,7 +1662,7 @@ files. Formats and the division of responsibilities are in [INTEGRATION.md](INTE
 - **Obserwator** (IMGW measurement series) writes a daily series with `obserwator series export`.
   The CSV has a `date` column and `Q [m3/s]`; pass it as `--input-file FILE --value-column Q
   --date-column date` to the `stats` commands. Its attribution columns are not data: Hydrolog
-  carries their lines into the envelope's `attribution` and `terms_notice` (ADR-0028); show them
+  carries their lines into the envelope's `attribution` and `terms_notice` ([ADR-0028](decisions/0028-the-providers-lines-in-every-product.md)); show them
   when you publish results.
 - **Hydrograf** (watershed delineation) produces a JSON in the `WatershedParameters` format.
   Only `area_km2` is required; `perimeter_km`, `length_km`, `elevation_min_m`,
@@ -1756,11 +1756,11 @@ and `.svg`, without `_<network>` for the default `network.json`, and a document 
 ### Building a network in Sieć
 
 „Schemat sieci” in the centre of Sieć i trasowanie is an editor of `hydrolog-network/1`, after
-the basin model editor of HEC-HMS (plan `docs/plans/2026-11-10-network-editor.md`,
+the basin model editor of HEC-HMS (plan [`docs/plans/2026-11-10-network-editor.md`](plans/2026-11-10-network-editor.md),
 [ADR-0023](decisions/0023-positions-and-descriptions-in-the-network.md)), and the network is
 entered in the order a hydrologist thinks of it: its rainfall first, then the elements on the
 canvas, then each subcatchment's data in the order its method needs them (plan
-`docs/plans/2026-11-10-network-wizard.md`). The browser draws the network from its own inputs
+[`docs/plans/2026-11-10-network-wizard.md`](plans/2026-11-10-network-wizard.md)). The browser draws the network from its own inputs
 and never waits for the library, so an incomplete network has a picture too; Hydrolog still
 computes every value.
 
@@ -1774,7 +1774,7 @@ computes every value.
 - **Elements.** The palette has Hydrolog's five node types: „Zlewnia” (`subcatchment`, also
   HEC-HMS's source when it is given its hydrograph or reads a column of the inflows file),
   „Odcinek” (`reach`), „Zbiornik” (`reservoir`), „Złącze” (`junction`) and „Wylot” (`outlet`).
-  HEC-HMS's diversion has no counterpart: a node flows into one node below it (ADR-0010). A new
+  HEC-HMS's diversion has no counterpart: a node flows into one node below it ([ADR-0010](decisions/0010-route-network-document-and-output-directory.md)). A new
   element takes the id `Z1`, `R1`, `ZB1` or `J1` with the first free number, the outlet `OUT`.
 - **Editing.** An element is placed by a drag from the palette or a click and a cell; a node is
   linked to the node below it by a drag from its handle, by `P` and the arrow keys, by „Połącz z…”
@@ -1809,9 +1809,9 @@ computes every value.
   unchanged. A subcatchment given its hydrograph („Podany”) or reading its column of the inflows
   file („Z pliku”) keeps its small form in „Dane”, and so do the other nodes. On a phone the
   panel and „Dane” alternate („Dane zlewni →”, „← Dane”).
-- **Positions.** Each node stands on a cell of ADR-0013's grid, kept as its `position`. A
+- **Positions.** Each node stands on a cell of [ADR-0013](decisions/0013-network-schematic.md)'s grid, kept as its `position`. A
   document with a position for every node opens as placed; one without positions takes
-  Hydrolog's layout of its structure (`route schematic --structure-only`, ADR-0025) as soon as
+  Hydrolog's layout of its structure (`route schematic --structure-only`, [ADR-0025](decisions/0025-the-structure-alone-in-the-schematic.md)) as soon as
   the structure has no problem, whatever values the nodes still miss, and until then stands in
   provisional rows. „Uporządkuj” puts every node where Hydrolog lays the structure out, also in
   a network built from „Nowa sieć” before any value is given. A move or a description never

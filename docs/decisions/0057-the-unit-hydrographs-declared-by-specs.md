@@ -53,7 +53,7 @@ confirmed by a primary or two secondary sources (CMP-2.4) and conversions throug
 - The notice `outside_typical_range` of `scs.area_km2` starts above 51.8 km².
 - `hydrograph generate` and `uh scs` carry `formula_versions` `scs` (and `uh_convolution` for the generator).
 - Snyder, Clark and the generator's volume conservation get their specs on the same branch, with the same shared
-  declarations (ADR-0058 if their decisions need one).
+  declarations ([ADR-0058](0058-snyder-and-clark-declared-by-specs.md) if their decisions need one).
 
 ## Alternatives considered
 

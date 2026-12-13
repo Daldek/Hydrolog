@@ -79,7 +79,7 @@ be timed in Hydrolog with Hydrograf's inputs: Hydrograf's ADR-068 hands tc over 
   NRCS (which also needs `mean_slope_m_per_m`) or Kerby-Kirpich, and one without `channel_length_km` or
   `elevation_mean_m` by Giandotti: `tc watershed`, `hydrograph generate`, `report generate` and the `curve-number`
   runoff of `route network` end with `missing_field`, also by default (Kirpich). `tc kerby-kirpich` and its function,
-  `generate_tc_section` and `FormulaRenderer.kerby_kirpich_tc` take the flow path. The CHANGELOG gives the migration.
+  `generate_tc_section` and `FormulaRenderer.kerby_kirpich_tc` take the flow path. The [CHANGELOG](../CHANGELOG.md) gives the migration.
 - **Results change** where the old inputs were substitutes: Kirpich and NRCS from the channel to the longest flow path
   (the guide's Kamiennik: Kirpich 162.9 → 187.4 min, NRCS 377.5 → 399.8 min, Kerby-Kirpich 187.2 → 208.9 min, so the
   example's hydrograph changes), Giandotti without a mean elevation is refused instead of using the middle of the range.

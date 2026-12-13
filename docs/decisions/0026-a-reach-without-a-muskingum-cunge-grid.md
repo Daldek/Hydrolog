@@ -18,7 +18,7 @@ discharge. The weights of a step are non-negative only when `|c dt - D| <= dx <=
 NRCS number of steps or the nearest one inside that window and, when no whole number fits, divides the time step into
 2 to 100 sub-steps; NEH-630's rule of at least 10 steps on the rise of the inflow divides a long step first. Sub-steps
 only shorten the step, so when the diffusion length is long against the distance `c dt` that the wave travels in a
-step and lies far from every whole fraction `L / n` of the reach, no division helps, and ADR-0008 refused such a reach
+step and lies far from every whole fraction `L / n` of the reach, no division helps, and [ADR-0008](0008-routing-conventions.md) refused such a reach
 (`unstable_timestep`, "a short, flat reach, which is storage").
 
 The author's report: the network of the Nysa Szalona above point A that Hydrograf's kaczawa2 instance delineated
@@ -47,7 +47,7 @@ a lag or a level-pool storage in its place.
    mostly diffusion.
 4. **Linear reservoirs with the exact kernel of the cascade** (chosen): the Muskingum scheme with `X = 0` in the limit
    of an exact integration, which has no window, takes any step, keeps every weight non-negative and the volume, and is
-   already in the library (`CascadeReach`, ADR-0008: "a scheme with an exact kernel has no window").
+   already in the library (`CascadeReach`, [ADR-0008](0008-routing-conventions.md): "a scheme with an exact kernel has no window").
 
 ## Decision
 
@@ -63,7 +63,7 @@ a lag or a level-pool storage in its place.
    nearly as a whole number can (`n` = 1 whenever `D > L / 1.5`). No sub-step is taken: the rise rule of NEH-630 is a
    rule of the grid, and the kernel is exact for the inflow drawn as straight lines between the ordinates.
 3. **What it says.** The notice `diffusion_dominated` (level `warning`, the emitter's own English text like every
-   routing notice, ADR-0015) gives the length, the step, the celerity, the diffusion length (and, when `D > L`, the
+   routing notice, [ADR-0015](0015-catalog-additions-for-the-gui.md)) gives the length, the step, the celerity, the diffusion length (and, when `D > L`, the
    negative `X = (1 - D / L) / 2` of one step over the reach), `n` and `K`, and that the attenuation is approximate.
    `route network` starts it with the node's id and gives it `details.node_id`.
 4. **Its parameters.** The run's `parameters` are the hydraulics of the reach (`length_km`, `slope_m_per_m`,
@@ -114,6 +114,6 @@ Gaussian of the same mean and variance.
 - A result can now hold a reach routed approximately; the warning says so, and a client reads it by the code and by
   `parameters.scheme` (rule 7 of the agent guide: read `notices`).
 - A short or flat reach no longer needs the lag or the storage that the GUI offered: the network computes with the
-  reach as storage, which is what ADR-0008's refusal advised.
+  reach as storage, which is what [ADR-0008](0008-routing-conventions.md)'s refusal advised.
 - `tests/unit/test_routing_cunge.py` holds the rule on 300 random reaches against a brute-force search of every grid,
   the moments of the reservoirs, `n`, the balance and the outflow; the e2e test routes the author's hand-off in Sieć.

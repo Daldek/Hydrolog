@@ -13,7 +13,7 @@
 
 ## Context
 
-ADR-0034 gave a public GUI its own access log: one JSON line per request on the logger `hydrolog.gui.access`, written
+[ADR-0034](0034-a-public-gui-regulamin-limit-logs-totals.md) gave a public GUI its own access log: one JSON line per request on the logger `hydrolog.gui.access`, written
 to standard error by `gui serve` and kept by the journal, with the full `User-Agent` and the request id sent back in
 `X-Request-Id`; a local run logged nothing. The 14 days of DEV-15.10 were journald's, which needs root and changes the
 whole host. ECO-066 gives every server of the ecosystem one convention, which Nogat checks: three logs (access,
@@ -50,7 +50,7 @@ Nogat's `standards/reference/nogat_logging.py`, copied byte for byte (DEV-15.6).
   `journalctl --user -u hydrolog-gui` shows only starts, stops, deletions and errors by type. The user unit
   `hydrolog-gui` needs no change, and no journald retention needs setting for Hydrolog's sake.
 - A record keeps `agent` (`browser`, `bot`, `script`, `none`), not the `User-Agent`; `path` drops the values of the
-  parameters of `REDACTED` (`?q=`); fields renamed from ADR-0034's line: `size` is `bytes`.
+  parameters of `REDACTED` (`?q=`); fields renamed from [ADR-0034](0034-a-public-gui-regulamin-limit-logs-totals.md)'s line: `size` is `bytes`.
 - The answers carry no `X-Request-Id`; nothing in the page used it.
 - The command's own result (human text, or `hydrolog-gui-serve/1` with `--json`) is still printed on standard output
   when the server stops (AGI §3): the address and the two times, no request data.

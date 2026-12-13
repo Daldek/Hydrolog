@@ -15,7 +15,7 @@ częstości wezbrań.
   otwartych. Adnotacja „(dostęp płatny)” pochodzi z dodatku D.
 - Ramki wzorów generowane ze specyfikacji mają własne, numerowane listy źródeł („Źródła (opisy w
   brzmieniu specyfikacji)”). Nie powtarzamy ich tutaj, chyba że pracę cytuje także lista „Źródła”
-  któregoś rozdziału; wszystkie źródła wzorów zbiera katalog `docs/FORMULAS.md` Hydrologa.
+  któregoś rozdziału; wszystkie źródła wzorów zbiera katalog [`docs/FORMULAS.md`](../FORMULAS.md) Hydrologa.
 
 ## C.1. Literatura i normy
 

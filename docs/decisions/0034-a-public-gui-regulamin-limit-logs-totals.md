@@ -77,7 +77,7 @@ run them.
   the person's files are on the server only while they compute with them. Downloads of the session's files go through
   `fetch` and a `Blob`, since a plain link cannot carry the header.
 - **The admin page stays the operator's**: `admin/` and `api/admin/feedback[/{id}]`, with `X-Admin-Key`, behind
-  Cloudflare Access in a public deployment (`docs/USAGE.md`).
+  Cloudflare Access in a public deployment ([`docs/USAGE.md`](../USAGE.md)).
 
 ## Consequences
 

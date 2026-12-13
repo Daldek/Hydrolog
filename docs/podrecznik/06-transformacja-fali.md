@@ -28,7 +28,7 @@ Przejście przez odcinek lub zbiornik zmienia falę na dwa sposoby:
 Objętość fali się nie zmienia: metody nie uwzględniają strat (parowania, infiltracji w korycie) ani
 dopływu bocznego, który dodaje się osobno jako zlewnię cząstkową (p. 6.8).
 
-**Wspólne zasady Hydrologa** (ADR-0008). Hydrogram to tabela `time_min`, `discharge_m3s` o stałym
+**Wspólne zasady Hydrologa** ([ADR-0008](../decisions/0008-routing-conventions.md)). Hydrogram to tabela `time_min`, `discharge_m3s` o stałym
 kroku, bez braków; Hydrolog niczego nie przepróbkowuje, a tabelę nieregularną odrzuca. Jednostki:
 minuty, m³/s, m³ i km. Na początku odcinek jest w stanie ustalonym:
 
@@ -185,7 +185,7 @@ polecenia `route`:
 hydrolog route network --network '{"schema":"hydrolog-network/1","name":"Kamiennik — Świerzawa, p = 1 %","timestep_min":10,"rainfall":{"kind":"design","hyetograph_type":"beta","total_mm":101.82,"duration_min":720},"nodes":[{"id":"KAMIENNIK","type":"subcatchment","watershed":{"name":"Kamiennik — Świerzawa","area_km2":37.22,"cn":65,"flow_path_length_km":15.88,"flow_path_slope_m_per_m":0.0114,"overland_length_km":0.3,"overland_slope_m_per_m":0.082,"retardance":0.4},"runoff":{"model":"curve-number","tc_method":"kerby_kirpich","uh_model":"scs"}},{"id":"OUT","type":"outlet","from":["KAMIENNIK"]}]}' --nodes KAMIENNIK --output-dir kamiennik
 ```
 
-Zlewnia sieci liczy hydrogram tą samą drogą co `hydrograph generate` (ADR-0012): kulminacja
+Zlewnia sieci liczy hydrogram tą samą drogą co `hydrograph generate` ([ADR-0012](../decisions/0012-network-objects-rainfall-and-runoff.md)): kulminacja
 52,36 m³/s po 410 min, objętość 977 269 m³, 138 rzędnych od 0 do 1370 min. Hydrogram zaczyna się od
 zera, więc stan początkowy każdego odcinka to brak przepływu. Wysokość opadu pochodzi z PMAXTP:
 „Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut
@@ -263,7 +263,7 @@ czas $\tau$ (ang. *lag*). Retencja odcinka to woda „w drodze”.
 **Zastosowanie.** Krótkie odcinki o znanym czasie przepływu, na których spłaszczenie jest pomijalne
 (HEC-HMS, model *Lag*). Gdy $\tau$ nie jest całkowitą wielokrotnością kroku, Hydrolog interpoluje
 rzędne liniowo, co lekko ścina ostre kulminacje (uwaga `lag_interpolated`) — to spłaszczenie
-numeryczne, nie fizyczne. **Odstępstwo od HEC-HMS** (ADR-0062): przed pierwszą rzędną Hydrolog
+numeryczne, nie fizyczne. **Odstępstwo od HEC-HMS** ([ADR-0062](../decisions/0062-the-deviations-of-the-routing-from-neh-630-declared.md)): przed pierwszą rzędną Hydrolog
 przyjmuje dopływ równy odpływowi początkowemu (stan ustalony), a HEC-HMS — bieżący dopływ.
 
 ### Przykład 6.2. Kamiennik na odcinku Kaczawy
@@ -500,7 +500,7 @@ zwierciadła** $T$ (ang. *top width*) przy przepływie odniesienia. Dla koryta p
 <!-- /spec:manning_normal_flow -->
 
 Prędkość fali to prędkość, z jaką wzdłuż koryta przesuwa się dany przepływ; jest większa od średniej
-prędkości wody $V = Q/A$. **Odstępstwo od NEH 630** (ADR-0062): Hydrolog liczy lokalną pochodną
+prędkości wody $V = Q/A$. **Odstępstwo od NEH 630** ([ADR-0062](../decisions/0062-the-deviations-of-the-routing-from-neh-630-declared.md)): Hydrolog liczy lokalną pochodną
 $dQ/dA$ przekroju (HEC-HMS), a NEH dla tabeli z HEC-RAS — wykładnik krzywej natężenia uśredniony
 z wagą przepływu; w przykładzie 17-4 NEH różnica wynosi 2 %. Współczynnik szorstkości $n$ dobiera
 się z tablic i fotografii koryt wzorcowych (Arcement i Schneider 1989).
@@ -678,14 +678,14 @@ gałąź Hydrolog zagęszcza krokami pośrednimi (uwaga `timestep_refined`):
 **Liczby bezwymiarowe.** Wynik podaje **liczbę Couranta** $C_g$ (ang. *Courant number*) i
 **siatkową liczbę Reynoldsa** $D_g$ (ang. *grid Reynolds number*) oraz granicę dokładności NRCS,
 wyznaczoną empirycznie na 140 testowych obliczeniach (USDA-NRCS 2014, dodatek 17B). Każda siatka o
-nieujemnych wagach mieści się w tej granicy (ADR-0008), więc uwaga `accuracy_limit` oznacza tylko,
+nieujemnych wagach mieści się w tej granicy ([ADR-0008](../decisions/0008-routing-conventions.md)), więc uwaga `accuracy_limit` oznacza tylko,
 że Hydrolog zastąpił siatkę NRCS inną.
 
 **Przepływ odniesienia** to domyślnie kulminacja dopływu (NRCS); USACE (1994) zaleca przepływ
 bazowy plus połowę przyrostu do kulminacji, bo kulminacja zawyża prędkość fali, a przepływ bazowy ją
 zaniża. Można go podać opcją `--reference-discharge-m3s`.
 
-**Odstępstwa od NEH 630** (ADR-0062, konwencje ramki): Hydrolog liczy tylko na siatkach o
+**Odstępstwa od NEH 630** ([ADR-0062](../decisions/0062-the-deviations-of-the-routing-from-neh-630-declared.md), konwencje ramki): Hydrolog liczy tylko na siatkach o
 nieujemnych wagach, choć NEH dopuszcza ujemną wagę (przykład 17-5; tam wynik Hydrologu leży między
 wynikiem NEH a rozwiązaniem nieustalonym HEC-RAS), przyjmuje jeden przepływ odniesienia dla
 wszystkich kroków drogi, a współczynniki są stałe przez całą falę.
@@ -694,7 +694,7 @@ wszystkich kroków drogi, a współczynniki są stałe przez całą falę.
 ramki). Według USACE (1994) metoda odbiega od rozwiązania pełnego dla fal bardzo szybko
 narastających na odcinkach o bardzo małym spadku; Ponce (online, wykłady CIVE 445) podaje
 kryterium fali dyfuzyjnej zależne od czasu wznoszenia, spadku i głębokości. Hydrolog nie wydaje
-dziś uwagi o tym kryterium — to otwarte pytanie autora (ADR-0062).
+dziś uwagi o tym kryterium — to otwarte pytanie autora ([ADR-0062](../decisions/0062-the-deviations-of-the-routing-from-neh-630-declared.md)).
 
 ### Przykład 6.5. Muskingum–Cunge na odcinku R8
 
@@ -948,7 +948,7 @@ się z **krzywej roboczej** zbudowanej z tabeli: to **metoda Pulsa** w odmianie 
 
 **Krok obliczeń.** NRCS wymaga, by krzywa robocza leżała po właściwej stronie linii równych wartości
 dla całej tabeli (USDA-NRCS 2014, s. 17-11). Hydrolog stosuje warunek ostrzejszy, na każdym odcinku
-tabeli osiąganym przez falę (ADR-0008, ADR-0062): przy załamaniu krzywej odpływu, np. tuż po
+tabeli osiąganym przez falę ([ADR-0008](../decisions/0008-routing-conventions.md), [ADR-0062](../decisions/0062-the-deviations-of-the-routing-from-neh-630-declared.md)): przy załamaniu krzywej odpływu, np. tuż po
 przelaniu się wody przez próg przelewu, warunek NRCS przepuszcza krok, przy którym odpływ przekracza
 kulminację dopływu. Dłuższy krok Hydrolog dzieli na części (uwaga `timestep_refined`):
 
@@ -1050,7 +1050,7 @@ Zbiornik opróżnia się długo: oś czasu wydłużono o 1210 min po końcu dop
 
 ## 6.8. Sieć rzeczna
 
-Hydrolog składa obliczenia zlewni (rozdz. 5) i transformacji w **sieć** (ADR-0010, ADR-0012):
+Hydrolog składa obliczenia zlewni (rozdz. 5) i transformacji w **sieć** ([ADR-0010](../decisions/0010-route-network-document-and-output-directory.md), [ADR-0012](../decisions/0012-network-objects-rainfall-and-runoff.md)):
 dokument `hydrolog-network/1` z węzłami pięciu typów. **Zlewnia cząstkowa** (`subcatchment`) ma
 gotowy hydrogram albo liczy go z opadu metodą SCS-CN i hydrogramem jednostkowym, **odcinek**
 (`reach`) przeprowadza hydrogram węzła powyżej jedną z metod tego rozdziału, **zbiornik**
@@ -1124,7 +1124,7 @@ krytycznego (rozdz. 5). Przykład pokazuje mechanikę sieci, nie hydrogram proje
 Metody rekurencyjne (Muskingum, Muskingum–Cunge, metoda Pulsa, zbiornik liniowy modelu Clarka)
 dają przy zbyt długim lub zbyt krótkim kroku **ujemne wagi**: odpływ może wtedy oscylować albo
 spaść poniżej zera, a pierwsza rzędna wznoszącej fali „zabiera” wodę z odpływu. Hydrolog nie liczy na
-takich siatkach — warunki są **warunkami wstępnymi** specyfikacji (ADR-0061), a nie ostrzeżeniami.
+takich siatkach — warunki są **warunkami wstępnymi** specyfikacji ([ADR-0061](../decisions/0061-the-routing-formulas-by-specs.md)), a nie ostrzeżeniami.
 
 | Metoda | Warunek | Co robi Hydrolog |
 |---|---|---|
@@ -1164,7 +1164,7 @@ hydrolog route muskingum-cunge --length-km 1 --slope-m-per-m 0.0003 --manning-n 
 ```
 
 Prędkość fali wynosi 1,09 m/s, a długość dyfuzji 3541 m, więcej niż długość odcinka ($X$ wyniosłoby
-−1,27). Hydrolog nie odmawia, lecz liczy odcinek jako kaskadę zbiorników liniowych (ADR-0026):
+−1,27). Hydrolog nie odmawia, lecz liczy odcinek jako kaskadę zbiorników liniowych ([ADR-0026](../decisions/0026-a-reach-without-a-muskingum-cunge-grid.md)):
 tutaj jeden zbiornik o $K$ = 15,34 min, kulminacja 51,95 m³/s po 430 min (−0,79 %), z ostrzeżeniem
 `diffusion_dominated`, że spłaszczenie jest przybliżone:
 
@@ -1226,7 +1226,7 @@ przykłady 6.3, 6.5 i 6.7 dają na tym samym odcinku spłaszczenie od 0,2 % do 
 - USDA-NRCS (2014). *National Engineering Handbook, Part 630 Hydrology, Chapter 17: Flood Routing*
   (210-VI-NEH, Amend. 69): przykłady 17-1, 17-2, 17-4 i 17-5, dodatki 17B i 17C.
 
-Decyzje projektowe Hydrologa przywołane w rozdziale: ADR-0008 (zasady transformacji), ADR-0010 i
-ADR-0012 (dokument sieci, zlewnie liczące opad), ADR-0026 (odcinek bez siatki Muskingum–Cunge),
-ADR-0061 (wzory transformacji w specyfikacjach) i ADR-0062 (odstępstwa od NEH 630 i HEC-HMS) w
+Decyzje projektowe Hydrologa przywołane w rozdziale: [ADR-0008](../decisions/0008-routing-conventions.md) (zasady transformacji), [ADR-0010](../decisions/0010-route-network-document-and-output-directory.md) i
+[ADR-0012](../decisions/0012-network-objects-rainfall-and-runoff.md) (dokument sieci, zlewnie liczące opad), [ADR-0026](../decisions/0026-a-reach-without-a-muskingum-cunge-grid.md) (odcinek bez siatki Muskingum–Cunge),
+[ADR-0061](../decisions/0061-the-routing-formulas-by-specs.md) (wzory transformacji w specyfikacjach) i [ADR-0062](../decisions/0062-the-deviations-of-the-routing-from-neh-630-declared.md) (odstępstwa od NEH 630 i HEC-HMS) w
 katalogu `docs/decisions/`.

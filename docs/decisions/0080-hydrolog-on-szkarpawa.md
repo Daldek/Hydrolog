@@ -116,7 +116,7 @@ Hydrograf imports `hydrolog.exceptions`, `hydrolog.operations`, `hydrolog.nogat_
 - The release that carries this is `0.13.0`, a minor release: it removes public Python names and changes a few
   outputs, while every command, option, result field, error code and exit code of `0.12.0` stays, and every result
   for the same input and options is the same (the corpus records them at version 1).
-- **Removed Python names**, with their replacements (`docs/CHANGELOG.md`, „Removed”): from `hydrolog.catalog`
+- **Removed Python names**, with their replacements ([`docs/CHANGELOG.md`](../CHANGELOG.md), „Removed”): from `hydrolog.catalog`
   `data_commands`, `get_command`, `command_schema`, `validate_command`, `check_command`, `run_command`,
   `format_command`, `parse_command`, `capture_warnings`, `catalog_document`, `input_schema`, `Command`, `Option`,
   `CommandResult`, `Document`, `ParsedCommand` and `NoticeSpec` (the functions of `hydrolog`, or `TOOL`'s methods;

@@ -11,7 +11,7 @@
 
 ## Context
 
-ADR-0034 gave every view of a public GUI a status bar at its foot: the statement of DEV-15.8 („Serwis jest
+[ADR-0034](0034-a-public-gui-regulamin-limit-logs-totals.md) gave every view of a public GUI a status bar at its foot: the statement of DEV-15.8 („Serwis jest
 niekomercyjny i bezpłatny…”) and „Regulamin”, and the guide's page the same footer. The row took space under every
 view, on a phone above the bottom bar, while the regulamin was already one click away in the app menu „Aplikacje”. The
 author dropped the footer for every GUI of the ecosystem: the statement is the opening of § 3 of the regulamin, and a

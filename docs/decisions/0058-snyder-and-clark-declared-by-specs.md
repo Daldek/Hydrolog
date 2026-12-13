@@ -45,7 +45,7 @@ practice”: the manual gives no R/tc, and the Polish calibrations of the Stobni
    The inputs are `(tc_min, r_min, area_km2, timestep_min, duration_min, total_duration_min)`: the step comes before
    the duration, so that the refusal of the instantaneous unit hydrograph (D = Δt) names the step.
 6. **Clark's step is a precondition of the scheme.** Δt ≤ 2R keeps the weight (2R − Δt)/(2R + Δt) of the previous
-   outflow non-negative (ADR-0008 with X = 0): `step_stable`, refused with `precondition_failed` instead of
+   outflow non-negative ([ADR-0008](0008-routing-conventions.md) with X = 0): `step_stable`, refused with `precondition_failed` instead of
    `unstable_timestep`, with 1e−9 of 2R allowed for rounding and the weights then taken at 2R. A precondition about one
    input names it in `details.option` through `hydrolog._formulas.CONSTRAINT_OPTIONS` (`clark.step_stable` →
    `timestep_min`, `snyder_shape.root_bracketed` → `peak_discharge_m3s`), so that the commands and the GUI keep the
@@ -54,7 +54,7 @@ practice”: the manual gives no R/tc, and the Polish calibrations of the Stobni
    `nash`, `clark` and `snyder` stay as ranges with `verified` false and the notice `outside_unverified_range`, their
    source saying that none is published (for R/tc, that the Polish calibrations give 1.7–2.3); `scs` keeps NEH 630's
    step. They still warn of values far from practice and no longer claim a source; the classes of R/tc are gone.
-8. **The wrappers check nothing and fill the defaults**, as `SCSUnitHydrograph` (ADR-0057): `SnyderUH` takes D = tD
+8. **The wrappers check nothing and fill the defaults**, as `SCSUnitHydrograph` ([ADR-0057](0057-the-unit-hydrographs-declared-by-specs.md)): `SnyderUH` takes D = tD
    and ends the curve at 99.99 % of its volume, `ClarkIUH` takes T = tc + 5R (+ D) and warns of R/tc after the spec
    accepted R and tc. The report reads Snyder's numbers from the spec.
 

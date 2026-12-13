@@ -40,7 +40,7 @@ database, no administrator, no data directory and no credential.
 
 ## Consequences
 
-- Hydrolog writes a file it was not asked to name, but only the web GUI and only for a report; the README and USAGE
+- Hydrolog writes a file it was not asked to name, but only the web GUI and only for a report; the README and [USAGE](../USAGE.md)
   say where it is and how to read and back it up (`sqlite3 ... ".backup ..."`).
 - `nogat doctor` sees `data_dir` and the two credential variables through `config show`.
 - Rejected: a generated key logged at the start (Hydrograf's), because D3 refuses without a key; a JSON-lines file,

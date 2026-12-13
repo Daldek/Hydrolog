@@ -713,10 +713,10 @@ The following project documents must be updated as part of v0.7.0:
 
 | Document | Changes needed |
 |----------|---------------|
-| `docs/SCOPE.md` | Add statistics/hydrometrics to Section 2.1, module structure (3.1), roadmap (4), dependency table (6) |
-| `docs/PRD.md` | Add user stories US-S01..S03, US-H01..H02; add v0.7.0 to roadmap |
-| `docs/CHANGELOG.md` | v0.7.0 entry with all new classes/functions |
-| `docs/PROGRESS.md` | New session, checkpoints for statistics/hydrometrics |
+| [`docs/SCOPE.md`](../SCOPE.md) | Add statistics/hydrometrics to Section 2.1, module structure (3.1), roadmap (4), dependency table (6) |
+| [`docs/PRD.md`](../PRD.md) | Add user stories US-S01..S03, US-H01..H02; add v0.7.0 to roadmap |
+| [`docs/CHANGELOG.md`](../CHANGELOG.md) | v0.7.0 entry with all new classes/functions |
+| [`docs/PROGRESS.md`](../PROGRESS.md) | New session, checkpoints for statistics/hydrometrics |
 | `docs/IMPLEMENTATION_PROMPT.md` | Add statistics/hydrometrics to module structure |
 | `pyproject.toml` | Move scipy to core dependencies |
 

@@ -34,7 +34,7 @@ and the payload. Its menu had no address of another GUI.
    there is no `[hydrolog]` table, no environment variable and no default. Rejected: a value written into `index.html`
    (the page is static package data and a host serves it unchanged) and a route of its own (the page reads the
    session at its start anyway). Read at every request, a new address applies at the next page load without a
-   restart, as the admin key does (ADR-0016).
+   restart, as the admin key does ([ADR-0016](0016-gui-feedback-and-data-dir.md)).
 3. **The menu** is `<nogat-app-menu current="hydrolog" marks="nogat/marks/">` in the top bar (`ui/top-bar.js`), left
    of the theme switch; the page sets its `apps` from the session. With no other GUI in the table it is not drawn, and
    inside a host (`?nogat=1`) the top bar with it is hidden. The module loads under the GUI's CSP (`script-src

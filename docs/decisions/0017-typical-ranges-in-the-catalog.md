@@ -48,7 +48,7 @@ literature (the plan's erratum of that date, which supersedes D16's GUI-owned ra
 - **A range without a published source is not kept.** The thresholds above are gone, and so are the overland slope of
   Kerby-Kirpich and the lower bounds of Kerby's length and slope and of the FAA coefficient. The others come from the
   data or the literature of each method (Kirpich 1940, Mockus 1961, Giandotti 1934, FAA 1970, Kerby 1959, Roussel et
-  al. 2005, Sorrell 2010, Snyder 1938, KZGW 2017, HEC-HMS, Hawkins et al. 1985, NEH 630); the CHANGELOG lists every
+  al. 2005, Sorrell 2010, Snyder 1938, KZGW 2017, HEC-HMS, Hawkins et al. 1985, NEH 630); the [CHANGELOG](../CHANGELOG.md) lists every
   change with its source. The area, an argument of Giandotti's formula only, is checked by
   `WatershedParameters.calculate_tc` against the data of Kirpich, NRCS, Kerby and Kerby-Kirpich (`details.field`
   `area_km2`); `uh scs`, `uh snyder` and `uh nash` with the Lutz options check theirs. One exception: no published

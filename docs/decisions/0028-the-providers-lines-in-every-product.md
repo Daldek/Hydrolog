@@ -25,7 +25,7 @@ the lines byte for byte and where they go (DEV §20); its table is quoted in
 `src/hydrolog/_attribution.py`.
 
 Hydrolog computes with such data in two ways. It fetches one itself, the PMAXTP depth of `precip pmaxtp`, whose
-result named IMGW-PIB in the wording of the general terms only (ADR-0018), which PMAXTP's own terms replace. And it is
+result named IMGW-PIB in the wording of the general terms only ([ADR-0018](0018-pmaxtp-through-obserwator.md)), which PMAXTP's own terms replace. And it is
 given the others: the station series of an Obserwator export (whose CSV has the columns `attribution_source` and
 `attribution_processed`, which Hydrolog ignored), a series handed off by Archiwista, a PMAXTP depth passed on as
 `total_mm` by the person, the GUI or an agent. A number given inline carries no sign of its source, and no product of
