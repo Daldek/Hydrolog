@@ -4,8 +4,8 @@ Task-oriented guide to Hydrolog for the command line, Python, MCP and HTTP clien
 ([9. The REST server](#9-the-rest-server-hydrolog-server)), and for people who use its web GUI
 ([8. The web GUI](#8-the-web-gui)). Options, units, ranges and allowed values are
 not repeated here: they come from the command catalog, the single source of truth of every
-interface (see [Finding options](#finding-options)). Installation and MCP client configuration are
-in the [README](../README.md); scope is in [SCOPE.md](SCOPE.md); which time-of-concentration method
+interface (see [Finding options](#finding-options)). Installation is in the [README](../README.md);
+MCP client configuration is in [5. The MCP server](#5-the-mcp-server); scope is in [SCOPE.md](SCOPE.md); which time-of-concentration method
 fits which unit hydrograph model is in [COMPUTATION_PATHS.md](COMPUTATION_PATHS.md).
 
 ## Finding options
@@ -1440,7 +1440,7 @@ functions include `plot_hyetograph`, `plot_hydrograph`, `plot_rainfall_runoff`,
 `plot_uh_comparison` and `plot_hypsometric_curve`.
 
 ```sh
-pip install "hydrolog[viz] @ git+https://github.com/Daldek/Hydrolog.git@v0.9.0"
+pip install "hydrolog[viz] @ git+https://github.com/Daldek/Hydrolog.git@v0.14.2"
 ```
 
 ```python
@@ -1473,7 +1473,7 @@ returns it (`run_stdio` with the same arguments serves it).
 hydrolog mcp --allow-dir ~/hydrolog-data
 hydrolog mcp --allow-dir ~/hydrolog-data --allow-writes
 hydrolog mcp --tools tc,cn,core
-uvx --from "hydrolog[mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.9.0" hydrolog-mcp --allow-dir ~/hydrolog-data
+uvx --from "hydrolog[mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.14.2" hydrolog-mcp --allow-dir ~/hydrolog-data
 ```
 
 - **`--allow-dir DIR`** (repeatable) is the only place tools may read files from and, with
@@ -1515,8 +1515,78 @@ from and how to pass the providers' lines on, and end with the server's director
 - **Failure:** `isError` is true and the `hydrolog-error/1` document comes in the same two forms
   (`code`, `details`, `hint`). The code is the one the CLI uses as an exit status.
 
-Client configuration (Claude Code, other MCP clients, `uvx`) is in the [README](../README.md);
-the design is in [ADR 0006](decisions/0006-mcp-server-conformance.md).
+With the `mcp` extra, an in-process MCP client can call the same tool:
+
+```python
+import json
+
+import anyio
+from mcp import Client
+from szkarpawa.mcp.server import create_server
+
+from hydrolog.tool import TOOL
+
+
+async def call_tool() -> None:
+    async with Client(create_server(TOOL)) as client:
+        arguments = {"length_km": 8.2, "slope_m_per_m": 0.023}
+        result = await client.call_tool("hydrolog_tc_kirpich", arguments)
+        print(json.dumps(result.structured_content))
+
+
+anyio.run(call_tool)
+```
+
+```json output
+{"command": "tc kirpich", "status": "ok", "result": {"tc_min": 85.85676702638006}}
+```
+
+Client configuration for Claude Code, Cursor, Codex and VS Code (replace `/path/to/data` with the directory holding your input files); the design is in [ADR 0006](decisions/0006-mcp-server-conformance.md).
+
+Claude Code:
+
+```sh
+claude mcp add hydrolog -- uvx --from "hydrolog[mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.14.2" hydrolog-mcp --allow-dir /path/to/data
+```
+
+Cursor, `.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "hydrolog": {
+      "command": "uvx",
+      "args": [
+        "--from", "hydrolog[mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.14.2",
+        "hydrolog-mcp", "--allow-dir", "/path/to/data"
+      ]
+    }
+  }
+}
+```
+
+Codex:
+
+```sh
+codex mcp add hydrolog -- uvx --from "hydrolog[mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.14.2" hydrolog-mcp --allow-dir /path/to/data
+```
+
+VS Code, `.vscode/mcp.json` (key `servers`):
+
+```json
+{
+  "servers": {
+    "hydrolog": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "--from", "hydrolog[mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.14.2",
+        "hydrolog-mcp", "--allow-dir", "/path/to/data"
+      ]
+    }
+  }
+}
+```
 
 ## 6. Settings
 
@@ -1768,7 +1838,7 @@ computes every value.
 ### Starting it
 
 ```sh
-pip install "hydrolog[gui] @ git+https://github.com/Daldek/Hydrolog.git@v0.9.0"
+pip install "hydrolog[gui] @ git+https://github.com/Daldek/Hydrolog.git@v0.14.2"
 hydrolog gui serve                              # http://127.0.0.1:8070/, opened in the browser
 hydrolog gui serve --no-browser --port 8071     # another port, no browser (a service)
 ```
@@ -2155,7 +2225,7 @@ Latarnik, of Obserwator's analyses on request and of other programs; agents may 
 MCP or Python alike.
 
 ```sh
-pip install "hydrolog[server]"
+pip install "hydrolog[server] @ git+https://github.com/Daldek/Hydrolog.git@v0.14.2"
 hydrolog server                     # http://127.0.0.1:8070/, until Ctrl+C or SIGTERM
 hydrolog server --port 8071         # another port; --host 0.0.0.0 listens on every address
 ```
@@ -2253,3 +2323,139 @@ proxy) and the scheme from `X-Forwarded-Proto` only when they come from a truste
 `127.0.0.1` without it. The client's address is the one whose active jobs are counted.
 Links and `Location` are relative, so the proxy may publish the server under a path prefix
 (Latarnik's `/hydrolog/v1/`).
+
+## Capabilities
+
+63 commands in 18 groups: 48 of Hydrolog's own and 15 deprecated aliases of the commands that moved to Statystyk and Meteorolog (Nogat ECO-108, [ADR-0081](https://github.com/Daldek/Hydrolog/blob/main/docs/decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)). An alias runs its replacement and answers in Hydrolog's envelope with the notice `deprecated` first; no listing names it (`commands list`, `--help`, MCP's `tools/list`), and Hydrolog 0.15.0 removes it. All are computed offline except `precip pmaxtp`, the only one that opens a network connection: it fetches the PMAXTP depth of IMGW-PIB through Obserwator (extra `pmaxtp`). The MCP tool is `hydrolog_` plus the command name with `_`; every command is also available as `hydrolog.run_command("<command>", **options)`.
+
+| Group | Task | CLI command | MCP tool | Python (`hydrolog.operations`, else the module named) |
+|---|---|---|---|---|
+| Time of concentration | Overland flow time (FAA) | `tc faa` | `hydrolog_tc_faa` | `tc_faa` |
+| | Time of concentration (Giandotti) | `tc giandotti` | `hydrolog_tc_giandotti` | `tc_giandotti` |
+| | Overland flow time (Kerby) | `tc kerby` | `hydrolog_tc_kerby` | `tc_kerby` |
+| | Overland plus channel time (Kerby-Kirpich) | `tc kerby-kirpich` | `hydrolog_tc_kerby_kirpich` | `tc_kerby_kirpich` |
+| | Time of concentration (Kirpich) | `tc kirpich` | `hydrolog_tc_kirpich` | `tc_kirpich` |
+| | Time of concentration (NRCS lag, NEH 630) | `tc nrcs` | `hydrolog_tc_nrcs` | `tc_nrcs` |
+| | Time of concentration of a watershed by any method | `tc watershed` | `hydrolog_tc_watershed` | `tc_watershed` |
+| Curve numbers | The whole TR-55 curve number table | `cn list` | `hydrolog_cn_list` | `cn_list` |
+| | Curve number of a soil group and land cover | `cn lookup` | `hydrolog_cn_lookup` | `cn_lookup` |
+| | Curve number range of a land cover | `cn range` | `hydrolog_cn_range` | `cn_range` |
+| | Area-weighted curve number of a watershed | `cn weighted` | `hydrolog_cn_weighted` | `cn_weighted` |
+| Effective rainfall | Effective precipitation by SCS-CN | `scs effective` | `hydrolog_scs_effective` | `scs_effective` |
+| Precipitation | Areal precipitation (arithmetic, Thiessen, IDW, isohyets) | `precip areal` | `hydrolog_precip_areal` | `precip_areal` |
+| | Design hyetograph (block, triangular, Beta, Euler II) | `precip hyetograph` | `hydrolog_precip_hyetograph` | `precip_hyetograph` |
+| | PMAXTP design rainfall depth of IMGW-PIB at a point, fetched through Obserwator | `precip pmaxtp` | `hydrolog_precip_pmaxtp` | `precip_pmaxtp` |
+| Unit hydrographs | Clark unit hydrograph | `uh clark` | `hydrolog_uh_clark` | `uh_clark` |
+| | Nash cascade unit hydrograph (n and K, Lutz, urban regression) | `uh nash` | `hydrolog_uh_nash` | `uh_nash` |
+| | SCS (NRCS) unit hydrograph | `uh scs` | `hydrolog_uh_scs` | `uh_scs` |
+| | Snyder synthetic unit hydrograph | `uh snyder` | `hydrolog_uh_snyder` | `uh_snyder` |
+| Runoff hydrograph | Design direct-runoff hydrograph | `hydrograph generate` | `hydrolog_hydrograph_generate` | `hydrograph_generate` |
+| Flood routing | Cascade of linear reservoirs routing of a hydrograph, exact for any time step (writes a file if an output is given) | `route cascade` | `hydrolog_route_cascade` | `route_cascade` |
+| | Lag routing of a hydrograph (writes a file if an output is given) | `route lag` | `hydrolog_route_lag` | `route_lag` |
+| | Level-pool (storage indication) routing of a hydrograph through a reservoir with a storage-outflow table (writes a file if an output is given) | `route level-pool` | `hydrolog_route_level_pool` | `route_level_pool` |
+| | Muskingum routing of a hydrograph over sub-reaches (writes a file if an output is given) | `route muskingum` | `hydrolog_route_muskingum` | `route_muskingum` |
+| | Muskingum-Cunge routing of a hydrograph over a reach with its section or celerity (writes a file if an output is given) | `route muskingum-cunge` | `hydrolog_route_muskingum_cunge` | `route_muskingum_cunge` |
+| | Hydrographs routed down a river network of catchments, reaches, reservoirs and junctions (writes a table per node if an output directory is given) | `route network` | `hydrolog_route_network` | `route_network` |
+| | The schematic of a river network, laid out without routing it | `route schematic` | `hydrolog_route_schematic` | `route_schematic` |
+| Morphometry | Geometric, shape and relief indicators | `morphometry watershed` | `hydrolog_morphometry_watershed` | `morphometry_watershed` |
+| River network | River network order statistics (Strahler, Shreve) | `network stats` | `hydrolog_network_stats` | `network_stats` |
+| Flow statistics | Baseflow by the Lyne-Hollick filter, the baseflow index and the recession constant | `stats baseflow` | `hydrolog_stats_baseflow` | `stats_baseflow` |
+| | Characteristic values of the first and second degree (WQ to NQ, WWQ to NNQ, WWW to NNW) of a daily series or IMGW-PIB's half-years | `stats characteristic` | `hydrolog_stats_characteristic` | `stats_characteristic` |
+| | Deprecated alias of statystyk aggregate daily, removed in 0.15.0: day-of-year statistics | `stats daily` | `hydrolog_stats_daily` | `stats_daily` |
+| | Deprecated alias of statystyk series duration-curve, removed in 0.15.0: duration curve with class frequencies and the modal class | `stats duration-curve` | `hydrolog_stats_duration_curve` | `stats_duration_curve` |
+| | Deprecated alias of statystyk series frequency, removed in 0.15.0: flood quantiles from annual maxima, a daily series or IMGW-PIB's half-years | `stats flood-frequency` | `hydrolog_stats_flood_frequency` | `stats_flood_frequency` |
+| | Deprecated alias of statystyk series harmonics, removed in 0.15.0: harmonics of the annual cycle of a daily series (mean, amplitude, day of maximum) | `stats harmonics` | `hydrolog_stats_harmonics` | `stats_harmonics` |
+| | Deprecated alias of statystyk series homogeneity, removed in 0.15.0: homogeneity tests of annual maxima (Mann-Whitney U, Kolmogorov-Smirnov, Pettitt) | `stats homogeneity` | `hydrolog_stats_homogeneity` | `stats_homogeneity` |
+| | Low-flow quantiles from annual minima of a daily series or IMGW-PIB's half-years | `stats low-flow` | `hydrolog_stats_low_flow` | `stats_low_flow` |
+| | Low-flow (drought) sequences below a threshold, across gaps, with yearly summaries | `stats low-flow-sequences` | `hydrolog_stats_low_flow_sequences` | `stats_low_flow_sequences` |
+| | Deprecated alias of statystyk series trend, removed in 0.15.0: monotonic trend test (Mann-Kendall) with Sen's slope and its confidence interval | `stats mann-kendall` | `hydrolog_stats_mann_kendall` | `stats_mann_kendall` |
+| | Deprecated alias of statystyk aggregate monthly, removed in 0.15.0: monthly statistics with confidence interval | `stats monthly` | `hydrolog_stats_monthly` | `stats_monthly` |
+| | Flow regime: Pardé coefficients, Dynowska's regime type, seasonality index | `stats regime` | `hydrolog_stats_regime` | `stats_regime` |
+| | Annual and monthly runoff volumes, the cumulative volume of a year | `stats runoff-volume` | `hydrolog_stats_runoff_volume` | `stats_runoff_volume` |
+| | Deprecated alias of statystyk series seasonality, removed in 0.15.0: mean date and concentration of the annual maxima or minima | `stats seasonality` | `hydrolog_stats_seasonality` | `stats_seasonality` |
+| | Deprecated alias of statystyk series threshold-events, removed in 0.15.0: events and days above or below a threshold | `stats threshold-events` | `hydrolog_stats_threshold_events` | `stats_threshold_events` |
+| Hydrometry | Rating curve Q = a(H - H0)^b, also of dated pairs by range of years and period | `hydrometrics rating-curve` | `hydrolog_hydrometrics_rating_curve` | `hydrometrics_rating_curve` |
+| | Water level zones NTW, STW, WTW (Rybczyński) | `hydrometrics water-level-zones` | `hydrolog_hydrometrics_water_level_zones` | `hydrometrics_water_level_zones` |
+| Moved to Meteorolog | Deprecated alias of meteorolog climate hydrothermal, removed in 0.15.0: sielianinov's hydrothermal coefficient of the months April to September and of their days above 10 °C | `meteo hydrothermal` | `hydrolog_meteo_hydrothermal` | `meteo_hydrothermal` |
+| | Deprecated alias of meteorolog climate precipitation, removed in 0.15.0: precipitation statistics: sums and normals, maxima, days, intensity, heavy precipitation, regime | `meteo precipitation` | `hydrolog_meteo_precipitation` | `meteo_precipitation` |
+| | Deprecated alias of meteorolog climate snow, removed in 0.15.0: snow cover of each winter: days, largest depth, first and last day, fresh snow | `meteo snow` | `hydrolog_meteo_snow` | `meteo_snow` |
+| | Deprecated alias of meteorolog climate spells, removed in 0.15.0: dry or wet spells of daily precipitation | `meteo spells` | `hydrolog_meteo_spells` | `meteo_spells` |
+| | Deprecated alias of meteorolog climate spi, removed in 0.15.0: standardized precipitation index (SPI) of several scales, relative precipitation of months and years | `meteo spi` | `hydrolog_meteo_spi` | `meteo_spi` |
+| | Deprecated alias of meteorolog climate temperature, removed in 0.15.0: air temperature statistics: means and normals, characteristic days, degree days, daily range | `meteo temperature` | `hydrolog_meteo_temperature` | `meteo_temperature` |
+| Soil | HSG GeoTIFF from clay, sand and silt rasters (writes a file) | `soil hsg` | `hydrolog_soil_hsg` | `soil_hsg` |
+| | Area and share of HSG A-D in an HSG raster | `soil hsg-stats` | `hydrolog_soil_hsg_stats` | `soil_hsg_stats` |
+| | USDA texture class and HSG of one sample | `soil texture` | `hydrolog_soil_texture` | `soil_texture` |
+| Report | Markdown calculation report (writes a file) | `report generate` | `hydrolog_report_generate` | `report_generate` |
+| Views | The lines each data provider's terms require, and the retired lines, for a client that shows the data without a run | `view attribution` | `hydrolog_view_attribution` | `view_attribution` |
+| Settings | Effective settings and their sources | `config show` | `hydrolog_config_show` | `szkarpawa.catalog.config.config_show` |
+| Web GUI | The web GUI, served on this computer until it is stopped (for a person, so no MCP tool) | `gui serve` | none (`hydrolog_gui_serve` is not a tool) | `gui_serve` |
+| Catalog and guides | Run the catalog calls of a JSON Lines file in one process (writes a file) | `commands batch` | `hydrolog_commands_batch` | `szkarpawa.catalog.meta.commands_batch` |
+| | Render AGENTS.md, llms.txt or a block (writes a file) | `commands guide` | `hydrolog_commands_guide` | `szkarpawa.catalog.meta.commands_guide` |
+| | List the commands | `commands list` | `hydrolog_commands_list` | `szkarpawa.catalog.meta.commands_list` |
+| | Options, units, rules and examples of a command | `commands schema` | `hydrolog_commands_schema` | `szkarpawa.catalog.meta.commands_schema` |
+
+## When to use
+
+Hydrolog computes the standard quantities of watershed hydrology:
+
+- design direct-runoff hydrograph (peak discharge, time to peak, volume): a block, triangular or Beta design hyetograph (Polish hietogram) of a total, or the Euler type II storm of ATV-DVWK-A 118 built from the depth-duration curve of one probability (the PMAXTP depths of `precip pmaxtp`, KOSTRA-DWD or a local formula), SCS-CN effective rainfall and an SCS, Nash, Clark or Snyder unit hydrograph;
+- lumped flood routing of a discharge hydrograph at a regular time step: lag (`route lag`), Muskingum with sub-reaches (`route muskingum`), Muskingum-Cunge from the slope and the channel section or celerity of the reach (`route muskingum-cunge`), a cascade of linear reservoirs with an exact kernel for any time step (`route cascade`) and a reservoir or a reach with a storage-outflow table, by storage indication (`route level-pool`), and down a river network of subcatchments, reaches, reservoirs and junctions described in a JSON document (`route network`); in Python the network is made of objects, a subcatchment given its hydrograph or making it from a watershed and a rainfall of its own (a design storm or a record, SCS-CN and a unit hydrograph), and `ControlPointNetwork` builds it as an application picks points on the streams, outlet first; the outflow is returned or written to a CSV file that the next `route` command reads, a network writes one file per node;
+- time of concentration (Kirpich, NRCS, Giandotti, FAA, Kerby, Kerby-Kirpich), TR-55 curve numbers (CN) and the area-weighted CN of a watershed;
+- hydrologic soil groups (HSG) from clay, sand and silt rasters such as SoilGrids;
+- watershed shape and relief indicators, river network order (Strahler, Shreve), areal precipitation (Thiessen, IDW, isohyets);
+- hydrological statistics of daily flow series: characteristic flows (Polish WWQ to NNQ), low-flow frequency and low-flow (drought) sequences, runoff volumes, the flow regime, baseflow, rating curves, water level zones;
+- a Markdown calculation report of a design hydrograph.
+
+The same commands run from Python, from a shell or a CI job, from an AI agent over MCP and, for a person, in the web GUI; results are JSON documents.
+
+## When not to use
+
+- Downloading or preparing spatial data (digital elevation model (DEM, Polish NMT), land cover, the topographic database BDOT10k, soil rasters): use [Kartograf](https://github.com/Daldek/Kartograf). Hydrolog only reads the files it is given.
+- Measurement series and stations of IMGW-PIB (Polish Institute of Meteorology and Water Management) and CHMU (Czech Hydrometeorological Institute): use [Obserwator](https://github.com/Daldek/Obserwator); `obserwator series export` writes the CSV that the `stats` and `hydrometrics` commands read.
+- General statistics of a series (flood frequency, Mann-Kendall trend and Sen's slope, homogeneity tests, duration curves, the season of floods and low flows, the annual cycle, threshold events, daily and monthly statistics): use [Statystyk](https://github.com/Daldek/Statystyk). Climatology of a weather station (precipitation, spells, SPI, air temperature, snow cover, the hydrothermal coefficient): use [Meteorolog](https://github.com/Daldek/Meteorolog). Hydrolog's former commands of these analyses (`stats flood-frequency`, `meteo spi`, …) are deprecated aliases of theirs through 0.14.x and are removed in 0.15.0 (see Capabilities).
+- Watershed delineation from a DEM: use [Hydrograf](https://github.com/Daldek/Hydrograf) or a GIS; Hydrolog takes the resulting area, lengths and elevations.
+- Hydraulics (water levels, inundation mapping, backwater) and channel routing by the Saint-Venant equations: use [Hydraulik](https://github.com/Daldek/Hydraulik) (2D flood screening, research stage) or an external tool such as HEC-RAS. Hydrolog routes discharge only, with lumped hydrologic methods.
+- Reservoir operation (gates, release rules), water quality, groundwater, snowmelt, erosion, Green-Ampt infiltration: not covered ([docs/SCOPE.md](https://github.com/Daldek/Hydrolog/blob/main/docs/SCOPE.md)); use a specialised external model.
+
+## Related tools
+
+- [Kartograf](https://github.com/Daldek/Kartograf) downloads Polish and Czech geodata (elevation, land cover, soils); the `files[].path` values in the `--json` result of `kartograf soil download --output-dir DIR` are the clay, sand and silt rasters of `soil hsg`.
+- [Obserwator](https://github.com/Daldek/Obserwator) provides IMGW-PIB and CHMU series: `obserwator series export --output FILE` writes the CSV that `--input-file` of the `stats` and `hydrometrics` commands (and of Statystyk's and Meteorolog's) reads; `precip pmaxtp` (extra `pmaxtp`) fetches the PMAXTP design precipitation of a point through it, the `--total-mm` of a design storm and, with the depths of all durations at the probability, the curve of an Euler II storm.
+- [Statystyk](https://github.com/Daldek/Statystyk) computes the general statistics of a series (frequency, trend, homogeneity, duration curves, seasonality, harmonics, threshold events, daily and monthly aggregates); Hydrolog's hydrological statistics and its GUI use it. [Meteorolog](https://github.com/Daldek/Meteorolog) computes the climatology of a weather station. Both are Nogat computation tools on [Szkarpawa](https://github.com/Daldek/Szkarpawa), as Hydrolog is.
+- [Hydrograf](https://github.com/Daldek/Hydrograf) is a web app for watershed delineation and design hydrographs built on Hydrolog; watersheds travel as `WatershedParameters` JSON, and watersheds and the networks it delineates at control points as hand-offs `nogat-handoff/1` with the origin of each node ([docs/INTEGRATION.md](https://github.com/Daldek/Hydrolog/blob/main/docs/INTEGRATION.md)).
+- [Retman](https://github.com/Daldek/Retman) is a Polish natural-language command layer over the ecosystem tools; it is designed to drive Hydrolog through the command layer (`hydrolog.operations`).
+- [Hydraulik](https://github.com/Daldek/Hydraulik) screens 2D floods (research stage) and uses the Beta and Euler type II hyetograph classes of Hydrolog; [Nogat](https://github.com/Daldek/Nogat) holds the shared standards and the registry of these tools.
+- External alternatives: HEC-HMS when a study needs several sub-basins, channel routing, reservoirs or calibration; HEC-RAS for hydraulics and inundation; EPA SWMM for urban drainage networks; WhiteboxTools or pysheds for watershed delineation and flow routing on a DEM.
+
+## For AI agents
+
+- [llms.txt](https://github.com/Daldek/Hydrolog/blob/main/llms.txt) and [AGENTS.md](https://github.com/Daldek/Hydrolog/blob/main/AGENTS.md) state the scope, the workflow, the error codes and typical flows (design hydrograph of a watershed file, low-flow frequency from an Obserwator export, HSG from SoilGrids rasters); both are generated from the command catalog. `hydrolog commands guide --format agents` (or `llms`) prints them; `--format agents-md-block --inject AGENTS.md` puts a compact block into another repository's AGENTS.md.
+- The catalog is served by the tool: `hydrolog commands list` (names, operation ids, summaries, computation versions) and `hydrolog commands schema --command "tc kirpich"` (options with units, bounds and allowed values, result schema, rules, examples, errors, the `computation_version`, and the typical ranges the command checks with their sources, `typical_ranges`, which only the document of one command carries). In MCP these are the tools `hydrolog_commands_list` and `hydrolog_commands_schema`; `--schema` after any command prints its description instead of running it.
+- Work in four steps: discover, check, run, read. A result is a `hydrolog-result/1` envelope (`status` is `ok`; a failing command ends with an error instead, and `commands batch` with failed calls is `partial` or `failed` with an `items` entry per call, exit 10 or 11), an error a `hydrolog-error/1` document.
+- Calculations are read-only. Four commands write one file (`report generate`, `soil hsg`, `commands guide`, `commands batch`), and so does every `route` command that is given `--output`; they take `--output`, `--check` and `--force`: `--check` writes nothing and returns the plan, `result.targets[]` with `option`, `path` and `action` (`write`, `replace` or `conflict`); an existing file is replaced only with `--force`. `route network` writes one table per node into the directory of `--output-dir` (`-o`), and its schematic into the SVG file of `--schematic`, the same way: its plan lists every file, and a directory that is, or lies in, the store of another Nogat tool is refused (`conflict`, `details.reason` `output_in_store`). `--include-schematic` puts the schematic in the result instead, the document as `schematic` and its SVG as `schematic_svg`, and writes nothing (the way `hydrolog server` gives it). A `route` command without `--output`, and `route network` without `--output-dir` or `--schematic`, has no file to plan: it returns the routed hydrographs, also with `--check`.
+
+```bash
+hydrolog commands schema --command "tc kirpich" --json
+hydrolog commands guide --format llms --output guide.txt --check --json
+```
+
+```json output
+{
+  "command": "commands guide", "check": true,
+  "result": {"schema": "hydrolog-plan/1", "targets": [{"option": "output", "path": "...", "action": "write"}]}
+}
+```
+
+## Installation details
+
+Optional dependencies are extras; add them in brackets, for example `"hydrolog[raster,mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.14.2"`. Without extras, the library, the CLI and every command except the two raster commands, `precip pmaxtp`, `gui serve` and `hydrolog server` run on NumPy, SciPy, platformdirs and [Szkarpawa](https://github.com/Daldek/Szkarpawa) (`szkarpawa`, the framework of the Nogat computation tools that makes Hydrolog's CLI, MCP and REST interfaces from its catalog, installed from its Git tag).
+
+| Extra | Brings | Needed for |
+|---|---|---|
+| `raster` | rasterio, pyproj | `soil hsg` and `soil hsg-stats` (GeoTIFF rasters) |
+| `mcp` | mcp >= 2.3, < 3 | the MCP server |
+| `pmaxtp` | obserwator >= 3.1.0, < 4 | `precip pmaxtp` (the PMAXTP depth of IMGW-PIB, over the network) |
+| `server` | starlette, uvicorn, obserwator | the REST server (`hydrolog server`) |
+| `gui` | starlette, uvicorn, obserwator | the web GUI (`hydrolog gui serve`) |
+| `viz` | matplotlib, seaborn | plots in `hydrolog.visualization` (Python only, outside the command catalog) |
+| `all` | all of the above | everything |

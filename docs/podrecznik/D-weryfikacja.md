@@ -389,7 +389,7 @@ ramki. Pełny wykaz wzorów Hydrologa, także tych spoza podręcznika, zawiera k
   <https://doi.org/10.1109/TSE.2010.62> (dostęp płatny).
 - MacIver D. R., Hatfield-Dodds Z. i in. (2019). Hypothesis: A new approach to property-based
   testing. Journal of Open Source Software, 4(43), 1891. <https://doi.org/10.21105/joss.01891>.
-- Nogat (2026). Standard 1.1, *Computations: formulas, their limits and their verification*
+- Nogat (2026). Standard 1.9, *Computations: formulas, their limits and their verification*
   (`standards/COMPUTATIONS.md`, wymagania CMP-1.1 do CMP-9.3). <https://github.com/Daldek/Nogat>.
 - Refsgaard J. C., Henriksen H. J. (2004). Modelling guidelines – terminology and guiding
   principles. Advances in Water Resources, 27(1), 71–82.
