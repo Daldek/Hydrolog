@@ -4,15 +4,14 @@
 - Date: 2026-11-19
 - Builds on: [ADR-0050](0050-formulas-declared-by-specs.md) (specs, Nogat CMP-2.5: a published table is a data file
   transcribed twice), [ADR-0051](0051-the-tr55-table-as-data-no-invented-fair-rows.md) (the first table as data), the
-  audit of the formulas of 2026-11-18 (research `morphometry-soil.md` §7, §8, §11, §14; TRIAGE T17), Nogat's plan of
-  the computation standard (step 5, and step 7: Kartograf's and Hydrolog's texture rules proven equal by one shared
-  set of cases), Kartograf ADR-025 (the rules and the texture → HSG table, ported to Hydrolog 0.8.0)
+  audit of the formulas of 2026-11-18, Kartograf's and Hydrolog's texture rules proven equal by one shared set of
+  cases, Kartograf ADR-025 (the rules and the texture → HSG table, ported to Hydrolog 0.8.0)
 
 ## Context
 
 `hydrolog.soil.texture` classified clay, sand and silt amounts into the twelve USDA texture classes with a tuple of
 lambdas, one per class, and mapped the classes to the hydrologic soil groups A–D with a dictionary: two published
-tables written into code, which CMP-2.5 forbids. The audit found the class limits right since the fix of T17 (clay
+tables written into code, which CMP-2.5 forbids. The audit found the class limits right since an earlier fix (clay
 < 20 % and < 27 %), and the texture → HSG table described wrongly: „more lenient than the TR-55 table (USDA-NRCS NEH
 Part 630, ch. 7)” in [`docs/COMPUTATION_PATHS.md`](../COMPUTATION_PATHS.md) and „deliberately milder” in the module, while sandy loam B is
 stricter than TR-55's A and the table is TR-55's appendix A, not NEH's; the catalog and [`docs/USAGE.md`](../USAGE.md) did not
@@ -31,8 +30,8 @@ strings and booleans (`float("5")`, `float(True)`).
    (clay + sand + silt)` in `float64` after scaling the three amounts by one power of two: no division, no overflow,
    and exact for integer amounts (the g/kg of SoilGrids, lab percentages). The arguments keep their names: the
    classifier is unit-free (any unit the three share), a convention of the spec and its property `unit_free`.
-2. **Two transcriptions.** `tests/oracles/usda_texture_classes_first.csv` (typed from the Manual's text by the
-   author of the spec) and `tests/oracles/usda_texture_classes_second.csv` (typed by a second agent given only the
+2. **Two transcriptions.** `tests/oracles/usda_texture_classes_first.csv` (typed from the Manual's text with the
+   spec) and `tests/oracles/usda_texture_classes_second.csv` (typed by a second agent given only the
    Manual's pages and the format) are identical, and equal to the data file as sets of rows
    (`tests/unit/test_formulas_texture.py`).
 3. **Kartograf is the frozen oracle.** `tests/oracles/kartograf_texture_oracle.py` ran Kartograf 0.8.2's
@@ -40,7 +39,7 @@ strings and booleans (`float("5")`, `float(True)`).
    all 501,501 integer g/kg compositions; the percent grid is stored as rows, the g/kg grid run-length encoded along
    sand (2,452 runs). Hydrolog's classifier equals it on every composition, the percent grid ×10 is a subgrid of the
    g/kg grid, and the package table evaluated in exact rationals (`fractions.Fraction`, CMP-6.2) agrees on the
-   percent grid and on drawn integer compositions. This is the shared set of cases of the plan's step 7.
+   percent grid and on drawn integer compositions. This is the set of cases shared with Kartograf.
 4. **A zero total has no texture.** The class is a function of the shares of the total, undefined for a total of
    zero: `classify_usda_texture` and `soil texture` refuse it with the precondition `positive_total`
    (`precondition_failed`; `soil texture` refused it before with the reason `no_data`). The array classifier keeps
@@ -70,16 +69,16 @@ strings and booleans (`float("5")`, `float(True)`).
 - `classify_usda_texture_array` gives an infinite amount the loam placeholder; `classify_hsg` is unchanged.
 - `soil texture` and `soil hsg` results carry `formula_versions` `{"texture_hsg": 1, "usda_texture": 1}`.
 - Kartograf keeps its own copy of the rules and the table (its scalar classifier still accepts negative amounts and
-  maps an unknown class to B, TRIAGE T20); the frozen oracle proves the copies equal on every integer composition
+  maps an unknown class to B); the frozen oracle proves the copies equal on every integer composition
   until Kartograf calls Hydrolog's.
 
 ## Open question
 
-**Q2 (research §14): which texture → HSG table?** The table is a hybrid of TR-55 appendix A (for disturbed urban
+**Which texture → HSG table?** The table is a hybrid of TR-55 appendix A (for disturbed urban
 profiles) and NEH 630 ch. 7's typical textures. NEH 630 ch. 7, by its typical textures and by its table 7-1 applied
 to Rawls' class Ksat, would also put loam and silt loam (the loess soils of southern Poland) and silt in C and
 loamy sand in B; returning to TR-55 would make sandy loam A and the two clay loams D. Either change moves the curve
-numbers of every consumer (Hydrograf, Kartograf); it is the author's decision and stays open.
+numbers of every consumer (Hydrograf, Kartograf); it stays open.
 
 ## Alternatives considered
 

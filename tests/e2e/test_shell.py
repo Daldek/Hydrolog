@@ -1,4 +1,4 @@
-"""The shell of the GUI (plan D4, D9, D10, D17; ADR-0027) against the live server.
+"""The shell of the GUI (ADR-0027) against the live server.
 
 The page works at ``/`` and under a host's prefix with every request relative
 to it (Hydrolog's API at ``api/``, Statystyk's beside it at ``statystyk/api/``); the

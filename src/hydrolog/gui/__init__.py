@@ -1,6 +1,6 @@
 """Hydrolog's web GUI: a page and its server (extra ``gui``).
 
-Plan 2026-11-02 (``docs/plans/2026-11-02-hydrolog-gui.md``). The page (``web/``, Preact
+The page (``web/``, Preact
 modules without a build) computes nothing: every hydrological value comes from the
 catalog through ``hydrolog server`` (Szkarpawa's :mod:`szkarpawa.server` with
 Hydrolog's :data:`~hydrolog.tool.TOOL`, ADR-0075), whose routes

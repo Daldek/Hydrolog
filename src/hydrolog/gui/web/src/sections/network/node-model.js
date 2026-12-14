@@ -1,4 +1,4 @@
-// The forms of the network's nodes in „Dane” (plan D9, S4), a pure module without Preact
+// The forms of the network's nodes in „Dane”, a pure module without Preact
 // or the DOM. Fields, types, bounds, defaults and what is required come from
 // hydrolog-network-1.schema.json: every node type and reach method is a branch of its
 // `node`. The GUI adds the order of the fields, the alternatives the schema states in words
@@ -8,8 +8,8 @@
 // the schema the GUI does not place goes under the node's more fields, so a new field
 // shows without a change here. A subcatchment made from rainfall has no form here: its
 // values are Hydrogram's inputs, entered in Hydrogram zlewni's three steps in its own panel
-// and mapped to the document by handoff/mapping.js (plan 2026-11-10-network-wizard, D1,
-// D3); neither is the network's own rainfall, Hydrogram's step 2 (D4). A subcatchment given
+// and mapped to the document by handoff/mapping.js; neither is the network's own rainfall,
+// Hydrogram's step 2. A subcatchment given
 // its hydrograph („Podany”) or reading its column of the inflows file („Z pliku”) keeps its
 // small form.
 //
@@ -394,7 +394,7 @@ export function nodeValues(node) {
 
 /**
  * The structure of a network: each node's id, type, inflows, the cell of its position
- * when it is one, and its description (plan 2026-11-10-network-editor, D3).
+ * when it is one, and its description.
  *
  * @param {object} doc hydrolog-network/1
  * @returns {Array<{id: string, type: string, from: string[]|null,
@@ -417,7 +417,7 @@ export function skeletonOf(doc) {
 }
 
 /**
- * The problem of a description (D3) as the library would refuse it: more than
+ * The problem of a description as the library would refuse it: more than
  * MAX_DESCRIPTION_CHARS characters, or a control character other than the line feed. A
  * blank description is no problem here: it is left out of the document.
  *
@@ -433,8 +433,8 @@ export function descriptionProblem(text) {
 }
 
 /**
- * A network document without what changes no computation (plan 2026-11-10-network-editor,
- * D3, D11): the nodes' positions and descriptions and the network's description. The key
+ * A network document without what changes no computation: the nodes' positions and
+ * descriptions and the network's description. The key
  * that marks a result stale is made of it, and Hydrolog lays it out anew.
  *
  * @param {object} document hydrolog-network/1

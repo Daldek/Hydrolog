@@ -2,7 +2,7 @@
 // "hydrolog-gui/<section>/1", holding inputs only (no results). A missing key is a first
 // visit, which starts empty (no section opens an example); „Wyczyść” removes the key.
 // Every stored shape is version 1 until the first release (Nogat REL-1.4). The sections'
-// ids were Polish before 0.11.1 (plan 2026-12-02-english-identifiers, E1): the key of a
+// ids were Polish before 0.11.1: the key of a
 // section's old id moves to the key of its id at the first read, with the names the
 // section reads since renamed in its value (RENAMED_NAMES).
 
@@ -29,7 +29,7 @@ const BEFORE = Object.freeze({ hydrogram: 2, siec: 3, statystyka: 3, kalkulatory
 
 /**
  * The names a value stored before 0.11.1 holds that the sections read under another one
- * since (plan 2026-12-02-english-identifiers, E16): the option `hietogram_type` and the
+ * since: the option `hietogram_type` and the
  * command `precip hietogram` (old: new).
  */
 const RENAMED_NAMES = Object.freeze({ hietogram_type: "hyetograph_type", "precip hietogram": "precip hyetograph" });

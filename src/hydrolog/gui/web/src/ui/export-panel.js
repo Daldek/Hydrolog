@@ -1,4 +1,4 @@
-// Exports of a result (plan D14):
+// Exports of a result:
 //   html`<${ExportPanel} spec=${{content, subject, csv: () => text, json: () => obj,
 //                               chart: () => svg, cli: {command, options},
 //                               report: {command, options}, print, lines}} />`

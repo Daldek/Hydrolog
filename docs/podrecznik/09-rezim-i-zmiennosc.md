@@ -795,7 +795,7 @@ obejmowały cały zakres stanów (WMO 2010, s. II.1-3).
 > - pary odpowiadają jednej zależności stan–przepływ jednej kontroli w całym okresie (bez przesunięć krzywej, histerezy ani zmiennej cofki); sprawdzenie ze specyfikacji `rating_curve_plausibility` wskazuje krzywe, dla których tak nie jest
 > - błędy tylko w Q, niezależne i o jednakowej wariancji
 >
-> **Zgodność z obserwacjami według źródeł:** brak: metoda najmniejszych kwadratów daje krzywą najbliższą pomiarom przepływu w wartościach Q; WMO-No. 1044 (rozdz. 1.12.2) nie podaje żadnej miary zgodności takiego dopasowania, a w przeglądzie źródeł nie znaleziono otwartego przykładu obliczeniowego z pomiarami przepływu i dopasowanymi parametrami (WMO-No. 1044, Rantz 1982, Kennedy 1984)
+> **Zgodność z obserwacjami według źródeł:** brak: metoda najmniejszych kwadratów daje krzywą najbliższą pomiarom przepływu w wartościach Q; WMO-No. 1044 (rozdz. 1.12.2) nie podaje żadnej miary zgodności takiego dopasowania, a otwarty przykład obliczeniowy z pomiarami przepływu i dopasowanymi parametrami nie jest znany (WMO-No. 1044, Rantz 1982, Kennedy 1984)
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
@@ -835,7 +835,7 @@ stanu dawały to samo minimum ([`docs/COMPUTATION_PATHS.md`](../COMPUTATION_PATH
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
-> 1. Hydrolog, docs/COMPUTATION_PATHS.md, sect. 3.8, the H0 starting point (0.8.0); the R oracle of the research starts there too (tests/oracles/rating_curve/r_rating_oracle.R)
+> 1. Hydrolog, docs/COMPUTATION_PATHS.md, sect. 3.8, the H0 starting point (0.8.0); the R oracle (tests/oracles/rating_curve/r_rating_oracle.R) starts there too
 > 2. Hydrolog, docs/COMPUTATION_PATHS.md, sect. 3.8, the H0 starting point
 >
 > Funkcja `hydrolog.hydrometrics.rating_curve.RatingCurve.fit`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
@@ -1066,7 +1066,7 @@ zgłasza uwagę `unreferenced_formula`. Traktuj wynik jako przybliżenie.
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
-> 1. Rybczyński, M. (1932). Kilka uwag o charakterystyce przepływów. Biuletyn Towarzystwa Geofizyków w Warszawie 4-5; and his lecture notes of 1923, not opened: the names NTW, STW and WTW and the limits of the zones are not confirmed from the source (research of 2026-11-18, trend-regime sect. 3.12) — *źródło niedostępne publicznie (dostarczone przez autora)*
+> 1. Rybczyński, M. (1932). Kilka uwag o charakterystyce przepływów. Biuletyn Towarzystwa Geofizyków w Warszawie 4-5; and his lecture notes of 1923, not opened: the names NTW, STW and WTW and the limits of the zones are not confirmed from the source — *źródło niedostępne publicznie (dostarczone przez autora)*
 > 2. Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics rating-curve and IMGW-PIB 150170070 in ADR-0041, stages of -10 cm (below the gauge zero, the catalog's example) to 329 cm (station_daily.csv); 6 to 161 cm at 150170070
 > 3. Hydrolog's water level data: tests/fixtures/station_daily.csv and the classes of 5 to 20 cm of the catalog's and the tests' examples, 1,811 daily stages of 45 to 329 cm: classes of 10 cm hold up to 483 levels, of 20 cm up to 815
 >

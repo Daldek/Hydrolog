@@ -138,7 +138,7 @@ LAST_YEAR = Option(
 
 PERIOD_OPTIONS: tuple[Option, ...] = (FIRST_YEAR, LAST_YEAR)
 """The reference period of a dated series: hydrological years, the whole record by
-default (plan 2026-11-13, D1)."""
+default."""
 
 HALF_YEAR_FILE = Option(
     name="half_year_file",

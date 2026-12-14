@@ -1,4 +1,4 @@
-// The exports of Sieć (plan D14), every file written in the browser: the hydrograph of the
+// The exports of Sieć, every file written in the browser: the hydrograph of the
 // chosen node as Hydrolog's own table `hydrolog_node-hydrograph_<id>.csv` (what `route
 // network --output-dir` writes: `time_min,discharge_m3s`, every number as Python's repr
 // writes it, command-line.js floatRepr, so every `route` command and a hydraulic model

@@ -11,7 +11,7 @@
 
 ## Context
 
-The plan [2026-10-24-flood-routing.md](../plans/2026-10-24-flood-routing.md) ends with `route network`: the
+The routing commands end with `route network`: the
 elements of [ADR-0007](0007-flood-routing-enters-the-scope.md) composed over a river network, with a
 hydrograph file per node as the hand-off to Hydraulik. Three things were open: how a network is written
 down (Hydrograf will write it and an agent has to be able to write it inline), what a command writes when it
@@ -84,8 +84,7 @@ copy of the graph code of `StreamNetwork`.
 
 ## Amendment (2026-10-25, open points of the first version)
 
-Three points that the first version left open were decided by the coordinating session
-(the author has not reviewed the branch yet):
+Three points that the first version left open are decided as follows:
 
 - **`schema` is required.** A document without `schema` is `missing_field` (`details.field` `schema`);
   one with another value is still `unknown_schema`. Reason: AGI-4.1, every machine-readable document has a

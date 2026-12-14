@@ -1,4 +1,4 @@
-"""„Zgłoś uwagę” and its admin routes (Nogat DEV-15.12, plan 2026-11-03, D3 to D5)
+"""„Zgłoś uwagę” and its admin routes (Nogat DEV-15.12)
 through Starlette's TestClient.
 
 ``POST api/feedback`` stores a report, its text and the context the page adds (view,

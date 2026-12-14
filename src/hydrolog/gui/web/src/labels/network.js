@@ -1,8 +1,8 @@
 /**
- * Texts of „Sieć i trasowanie” (plan S4): the network, its nodes and their forms, the
- * canvas of the schematic and its editing (plan 2026-11-10-network-editor: the palette,
+ * Texts of „Sieć i trasowanie”: the network, its nodes and their forms, the
+ * canvas of the schematic and its editing (the palette,
  * the links, the problems of the structure, undo and redo), the panel of a subcatchment
- * made from rainfall (plan 2026-11-10-network-wizard, D1, D2: Hydrogram zlewni's steps,
+ * made from rainfall (Hydrogram zlewni's steps,
  * whose own texts are labels/hydrograph.js), the results and the exports. Field labels and
  * help add to the shared ones of labels/options.js and to the catalog's Polish
  * descriptions (node-model.js reads them), by the part of a node: `reach` (every routing
@@ -108,7 +108,7 @@ export const network = {
     bridge: "Usuń i połącz",
     bridgeTitle: "Usuń {id}, a jego dopływ {up} połącz z {down}",
   },
-  /** The panel of a subcatchment made from rainfall beside „Dane” (plan 2026-11-10-network-wizard, D1, D2). */
+  /** The panel of a subcatchment made from rainfall beside „Dane”. */
   panel: {
     sub: "dane zlewni",
     calc: {
@@ -357,7 +357,7 @@ export const network = {
     attenuation: "Tłumienie",
     delay: "Opóźnienie",
   },
-  /** The palette of the canvas: the five elements (D2) and the menu „Dodaj element” of a phone. */
+  /** The palette of the canvas: the five elements and the menu „Dodaj element” of a phone. */
   palette: {
     label: "Paleta elementów",
     menu: "Dodaj element",
@@ -371,14 +371,14 @@ export const network = {
       outlet: "Wylot: koniec sieci, jeden na sieć; jeden dopływ",
     },
   },
-  /** „Wstaw złącze” (Q7): a second inflow into a node that takes one. */
+  /** „Wstaw złącze”: a second inflow into a node that takes one. */
   offer: {
     title: "Wstawić złącze?",
     text: "{to} przyjmuje jeden dopływ i ma już {have}. Złącze nad {to} zbierze {have} i {from} i odpłynie do {to}; „Cofnij” je usuwa.",
     insert: "Wstaw złącze",
     cancel: "Anuluj",
   },
-  /** Why a link or a new inflow is refused, after „Nie można: ” (D7). */
+  /** Why a link or a new inflow is refused, after „Nie można: ”. */
   refusals: {
     cycle: "pętla {nodes}.",
     upstream_count: "{kind} {to} nie przyjmuje dopływów.",
@@ -386,7 +386,7 @@ export const network = {
     outlet_has_downstream: "z wylotu {from} nic nie odpływa.",
     unknown_upstream: "nie ma takiego węzła.",
   },
-  /** The list „Problemy sieci” above the canvas and the marks of the nodes (D8). */
+  /** The list „Problemy sieci” above the canvas and the marks of the nodes. */
   problems: {
     title: "Problemy sieci ({count})",
     networkFields: "Sieć: popraw dane sieci ({fields})",
@@ -406,18 +406,18 @@ export const network = {
     some: "potrzebuje co najmniej jednego dopływu",
     other: "ma złą liczbę dopływów",
   },
-  /** An id typed for a node (D7: renaming), by the reason the library would give. */
+  /** An id typed for a node (renaming), by the reason the library would give. */
   idProblems: {
     invalid_id: "Nieprawidłowe id: litery, cyfry, _, . i -, bez spacji; na początku litera, cyfra albo _, bez kropki na końcu, najwyżej 64 znaki",
     reserved_name: "To nazwa urządzenia Windows (con, prn, aux, nul, com1–com9, lpt1–lpt9): wybierz inne id",
     duplicate_node: "To id ma już węzeł {other} (wielkość liter nie ma znaczenia)",
   },
-  /** A description (D3), by the reason the library would give. */
+  /** A description, by the reason the library would give. */
   descriptionProblems: {
     too_long: "Opis ma {length} znaków; najwyżej 500",
     control_character: "Opis nie może zawierać znaków sterujących (np. tabulatora); wiersze dziel klawiszem Enter",
   },
-  /** The questions before a changed network is discarded (D10). */
+  /** The questions before a changed network is discarded. */
   confirm: {
     clearTitle: "Wyczyścić sieć?",
     clearText: "Sieć zmieniła się od otwarcia albo zapisu. „Wyczyść” zamyka ją bez zapisu i zmiany przepadną; zapisz ją najpierw („Zapisz sieć” albo „Zapisz szkic”), jeśli chcesz je zachować.",

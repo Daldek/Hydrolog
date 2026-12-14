@@ -485,7 +485,7 @@ export const resultFields = {
   zwx: "Zwyczajna z najwyższych",
 };
 
-/** The default title of a command's `one_of` choice (plan D11). */
+/** The default title of a command's `one_of` choice. */
 export const ONE_OF_TITLE = "Sposób podania";
 
 /**

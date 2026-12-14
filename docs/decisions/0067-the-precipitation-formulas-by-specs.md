@@ -4,8 +4,8 @@
 - Date: 2026-11-19
 - Builds on: [ADR-0050](0050-formulas-declared-by-specs.md) (formulas declared by specs),
   [ADR-0042](0042-the-euler-type-ii-storm-from-a-depth-duration-curve.md) (the Euler type II storm from a curve) and
-  [ADR-0046](0046-design-hyetographs-of-whole-steps-and-exact-blocks.md) (whole steps, exact blocks); the research of
-  the audit of 2026-11-18 (Nogat, `hyetographs.md`, `hyetographs-cases.json`)
+  [ADR-0046](0046-design-hyetographs-of-whole-steps-and-exact-blocks.md) (whole steps, exact blocks); the audit of
+  2026-11-18
 
 ## Context
 

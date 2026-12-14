@@ -1,10 +1,10 @@
-// State of „Sieć i trasowanie” (plan D9, S4): the network being edited, kept in the
+// State of „Sieć i trasowanie”: the network being edited, kept in the
 // browser under "hydrolog-gui/network/1" (inputs only, no results): where it came from (with
 // the key of its rainfall as it was opened, which tells whether the received origin of the
 // rainfall still holds), its structure (ids, types, inflows, the cell of every node on the
-// canvas and its description: plan 2026-11-10-network-editor, D3, D10; and `origin`, the
+// canvas and its description; and `origin`, the
 // record of the hand-off a node came in with the origins of its inputs and the node as it
-// came, which no document carries: plan 2026-11-10-network-wizard, D9), the values of the
+// came, which no document carries), the values of the
 // network and of each node, the files it reads (the rating tables and the inflows file,
 // read in the browser and kept as their text by name: files.js; the inflows file among
 // them and its time column), whether its layout is provisional (rows until Hydrolog lays
@@ -14,10 +14,10 @@
 // worked example, guide/#network, is a file to load).
 //
 // The network's values are its name, description and time step and its rainfall as the
-// inputs of Hydrogram's step 2 (plan 2026-11-10-network-wizard, D4: `rain_source` "none",
+// inputs of Hydrogram's step 2 (`rain_source` "none",
 // "pmaxtp", "design" or "series" and their fields, the PMAXTP depth fetched kept as
 // `pmaxtp_fetched`; handoff/mapping.js networkInputs). A subcatchment made from rainfall
-// keeps Hydrogram's inputs as its values (D3: `watershed`, `tc_method`, `uh_model`,
+// keeps Hydrogram's inputs as its values (`watershed`, `tc_method`, `uh_model`,
 // `rain_source` with „Jak w sieci” as "network"…, beside its `#variant`; mapping.js
 // networkNodeValues), any other node the values of its form (node-model.js); version 1 of the
 // stored shape (persist.js moves the ids before Nogat REL-1.4). buildDocument writes the
@@ -27,7 +27,7 @@
 // that has neither its own rainfall nor the network's is a problem of its node.
 //
 // Another part of the page opens a network here with openNetwork(document, {name}) (the
-// hand-off of S6); the section takes it when it is mounted, or on its first render.
+// hand-off); the section takes it when it is mounted, or on its first render.
 //
 // The providers' lines of the network's data (networkLines; attribution.js, Nogat DEV-20):
 // those its document or hand-off came with (kept in `source`), those of the hand-off a node
@@ -113,7 +113,7 @@ export function initialState() {
 }
 
 /**
- * The state of „Nowa sieć” (D10): an open network without nodes, to build on the canvas,
+ * The state of „Nowa sieć”: an open network without nodes, to build on the canvas,
  * whose rainfall starts as Hydrogram's step 2 does (PMAXTP, nothing given).
  *
  * @returns {object} the state
@@ -144,7 +144,7 @@ function canonical(value) {
 /**
  * The key of a network's inputs (its values, structure, positions and descriptions): equal
  * keys hold the same network. „Wyczyść” and „Nowa sieć” ask first when the key differs
- * from the one kept when the network was opened or saved (D10).
+ * from the one kept when the network was opened or saved.
  *
  * @param {{network: object, skeleton: object[], nodes: Object<string, object>}} state the
  *   section's inputs
@@ -161,7 +161,7 @@ export function inputsKey(state) {
 }
 
 /**
- * Whether the network changed since it was opened or saved (D10).
+ * Whether the network changed since it was opened or saved.
  *
  * @param {object} state the section's state
  * @returns {boolean} true when discarding it needs a question
@@ -204,10 +204,10 @@ export function documentProblems(doc) {
 }
 
 /**
- * A structure with a cell for every node (plan 2026-11-10-network-editor, D10): as it is
+ * A structure with a cell for every node: as it is
  * when every node has a cell of its own; in rows by the longest distance from a headwater,
  * and provisional, when no node has one (Hydrolog's layout of the structure replaces them
- * once the structure has no problem, plan 2026-11-10-network-wizard, D8); otherwise the
+ * once the structure has no problem); otherwise the
  * cells it has, and the free cell nearest a neighbour for every node without one or on a
  * taken cell.
  *
@@ -231,7 +231,7 @@ export function placeSkeleton(skeleton) {
 /**
  * The state of a network document. A network that came in a hand-off keeps the origin of
  * each node beside its structure (handoff/mapping.js networkNodes: the hand-off's record, the
- * node's own origins and the node as it came; plan 2026-11-10-network-wizard, D9), and its
+ * node's own origins and the node as it came), and its
  * source keeps the key of its rainfall as it was opened and the providers' lines the
  * document came with.
  *
@@ -293,7 +293,7 @@ export function networkLines(state, session, files = undefined) {
 }
 
 /**
- * What opening a document did to its positions, for the note of the load (D10): the
+ * What opening a document did to its positions, for the note of the load: the
  * nodes whose position is not a cell of the grid, and, when the document had positions,
  * the nodes placed anew (without a position, or on a cell a node before them took).
  *
@@ -317,7 +317,7 @@ export function placementNotes(doc, state) {
 }
 
 /**
- * The problems of a subcatchment made from rainfall (plan 2026-11-10-network-wizard, D1),
+ * The problems of a subcatchment made from rainfall,
  * each with the field of its panel: Hydrogram zlewni's own checks of its inputs
  * (checkInputs: the bounds, the relations, and, once a model is chosen, every field the
  * model, its tc method and its own rainfall need), which stand at once as they do there
@@ -341,7 +341,7 @@ function subcatchmentProblems(forms, inputs) {
 
 /**
  * The values a run of the network gave a subcatchment, named as the result of `hydrograph
- * generate` that Hydrogram's steps show read-only (plan 2026-11-10-network-wizard, D1):
+ * generate` that Hydrogram's steps show read-only:
  * tc, the CN after AMC, S, Ia, λ and the unit hydrograph's parameters, from the node's
  * `parameters` in the result of `route network`, with the model and AMC of the inputs it
  * ran with.
@@ -422,7 +422,7 @@ export function buildDocument(forms, state) {
 
 /**
  * The document of which Hydrolog lays out the structure alone (`route schematic
- * --structure-only`, ADR-0025; plan 2026-11-10-network-wizard, D8): each node's id, type
+ * --structure-only`, ADR-0025): each node's id, type
  * and inflows, and the area of each subcatchment that has a positive one, which weighs
  * the branches as in the library. Nothing else: the layout must not wait for the values.
  *
@@ -537,7 +537,7 @@ let opened = null;
 const openers = new Set();
 
 /**
- * Open a network in Sieć: the section shows it and its schematic (the hand-off of S6
+ * Open a network in Sieć: the section shows it and its schematic (a hand-off
  * opens a network of more than one subcatchment here).
  *
  * @param {object} doc hydrolog-network/1

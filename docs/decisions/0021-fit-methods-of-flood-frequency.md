@@ -2,9 +2,8 @@
 
 - Status: accepted
 - Date: 2026-11-06
-- Builds on: plan [`docs/plans/2026-11-06-flow-statistics-feedback.md`](../plans/2026-11-06-flow-statistics-feedback.md) (decision D1), the reports 4 and 12 of „Zgłoś
-  uwagę”
-- Amended: 2026-11-06 (below), `fit_method` `all` and the default `l_moments` (the plan's erratum, decision D6);
+- Builds on: the reports 4 and 12 of „Zgłoś uwagę”
+- Amended: 2026-11-06 (below), `fit_method` `all` and the default `l_moments`;
   2026-11-18 (below), maximum likelihood by Hydrolog's own search, no parameters without a maximum, its
   preconditions and no negative low flows (the fix of a gross defect, Nogat CMP-9.2)
 - Amended by [ADR-0055](0055-the-frequency-estimators-refuse-by-preconditions-and-search-within-bounds.md)
@@ -14,9 +13,8 @@
 
 ## Context
 
-Two reports of „Zgłoś uwagę” on Statystyka przepływów asked for a choice of the method that estimates the parameters
-of the distributions („Brakuje wyboru metody dopasowania parametrów rozkładu; poza MLE dodać MoM, L-momenty i
-najmniejsze kwadraty”). `stats flood-frequency` fitted the log-normal, GEV, Pearson III and Weibull distributions to the
+Statystyka przepływów had no choice of the method that estimates the parameters of the distributions (reports 4 and 12
+of „Zgłoś uwagę”): no method of moments, L-moments or least squares beside maximum likelihood. `stats flood-frequency` fitted the log-normal, GEV, Pearson III and Weibull distributions to the
 annual maxima by maximum likelihood only: `FloodFrequencyAnalysis` calls scipy's `fit` (`lognorm` with the location
 fixed at 0, so two parameters; `genextreme`, `pearson3` and `weibull_min` with three), computes the quantiles, K-S, A²
 and AIC from the parameters and ranks the distributions by AIC.
@@ -82,8 +80,8 @@ and AIC from the parameters and ranks the distributions by AIC.
 
 ## Alternatives considered
 
-- **Leave out a fit whose support leaves out an annual maximum** (the plan's first wording): Pearson III and Weibull
-  would be missing from most results of the moments and the L-moments, though the user asked to compare their
+- **Leave out a fit whose support leaves out an annual maximum** (the first wording): Pearson III and Weibull
+  would be missing from most results of the moments and the L-moments, though the choice exists to compare their
   quantiles of floods; in the trials above the bound that excluded a value was always the lower one.
 - **Another ranking for the new methods** (A², the correlation of the probability plot): the ranking of a method would
   not be comparable with that of `mle`.
@@ -98,7 +96,7 @@ and AIC from the parameters and ranks the distributions by AIC.
 
 ## Amendment (2026-11-06, every combination and the default L-moments)
 
-The author's review of the deployed Statystyka (the plan's erratum of 2026-11-06, decision D6) changes points 1, 7 and
+A review of the deployed Statystyka on 2026-11-06 changes points 1, 7 and
 8:
 
 - **`fit_method` gains `all`**: each distribution fitted by each of the four methods, as `distribution` has `all`. In
@@ -125,7 +123,7 @@ The author's review of the deployed Statystyka (the plan's erratum of 2026-11-06
 
 ## Amendment (2026-11-18, maximum likelihood that reaches the maximum or reports that there is none)
 
-The literature research of the formulas of 2026-11-18 found scipy's `fit` far from the maximum of the likelihood (two
+A check of the formulas against their literature on 2026-11-18 found scipy's `fit` far from the maximum of the likelihood (two
 gross defects, Nogat CMP-9.1) and maximum likelihood run at its singularity and without preconditions. The fix,
 released at once (CMP-9.2), changes points 1, 7, 8 and 9 and the first amendment:
 

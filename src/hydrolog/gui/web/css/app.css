@@ -1,7 +1,7 @@
 /*
  * Hydrolog GUI: the shell of Nogat's identity (top bar, rail, Dane | Wykresy | Wyniki,
  * resizers, phone sheets), controls, generated forms, results, menus, (i) popovers, the
- * welcome dialog and the dialog of „Zgłoś uwagę”. Ported from the approved mockup (Nogat
+ * welcome dialog and the dialog of „Zgłoś uwagę”. Ported from the mockup (Nogat
  * design/mockups/hydrolog/mockup.css, ed3473c; the dialog of „Zgłoś uwagę” from Hydrograf).
  * Every colour comes from ../nogat/tokens.css; derived shades use color-mix() on tokens.
  * The charts are the kit's (nogat/nogat-chart.css); Hydrolog's rules beside them live in charts.css.
@@ -329,7 +329,7 @@ html[data-host="nogat"] .main { grid-row: 1; grid-column: 1; }
 .section-note { margin: var(--space-6); font-size: var(--text-sm); }
 
 /* ---------- View layout: Dane | panel | Wykresy | Wyniki ---------- */
-/* The panel beside Dane (ViewLayout's detail, plan 2026-11-10-network-wizard D2): its
+/* The panel beside Dane (ViewLayout's detail): its
    column is 0px wide in a layout without it */
 .view-layout {
   position: relative;
@@ -539,7 +539,7 @@ body.resizing .view-center, body.resizing .view-panel { pointer-events: none; }
 .schem-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .schem-legend .muted { color: var(--text-3); }
 .schem-legend .sw-line { display: inline-block; width: 22px; height: 0; flex: none; vertical-align: middle; }
-/* The editing of the canvas (plan 2026-11-10-network-editor, E3): the palette (a menu
+/* The editing of the canvas: the palette (a menu
    „Dodaj element” on a phone), the handles, the links, the problems („!” in the error
    colour, never alone: the name and the list say it), the verdict of a link being made,
    the hint of an edge through a node, the offer of a junction; every mark of editing is
@@ -626,7 +626,7 @@ dialog.confirm .modal-body p { margin: 0 0 var(--space-3); line-height: var(--li
 .node-head > code { font-weight: var(--weight-bold); color: var(--text); }
 .node-head .ng { margin-right: 2px; }
 .sub-title { margin: var(--space-3) 0 var(--space-2); padding-top: var(--space-2); border-top: 1px solid var(--line); font-size: var(--text-sm); font-weight: var(--weight-bold); color: var(--text-2); }
-/* Sieć's network rainfall in step 1: Hydrogram's step 2 as a part titled „Opad sieci” (plan 2026-11-10-network-wizard, D4) */
+/* Sieć's network rainfall in step 1: Hydrogram's step 2 as a part titled „Opad sieci” */
 .rain-part > .sub-title { display: flex; align-items: baseline; gap: var(--space-2); }
 .rain-part > .sub-title .meta { font-weight: var(--weight-regular); }
 .dtable.cells td { padding: 2px 4px; }

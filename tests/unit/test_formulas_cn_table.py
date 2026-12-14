@@ -3,7 +3,7 @@
 ``src/hydrolog/_data/tables/tr55_cn.csv`` is accepted when the transcription of the
 PDF's text layer (``tests/oracles/tr55_cn_text_layer.csv``) and the table typed for
 Hydrolog 0.8.1 (``tests/oracles/tr55_cn_hydrolog_0_8_1.csv``) agree with it cell by
-cell, except the rows the spec explains (TRIAGE T12).
+cell, except the rows the spec explains.
 """
 
 import csv
@@ -84,7 +84,7 @@ def test_limits():
 
 @pytest.mark.parametrize("cover", ["row_crops", "small_grain"])
 def test_a_cover_without_a_fair_row_needs_its_condition(cover):
-    """TRIAGE T12: no condition is chosen for the user where TR-55 has no fair row."""
+    """No condition is chosen for the user where TR-55 has no fair row."""
     with pytest.raises(InvalidParameterError) as missing:
         get_cn("B", cover)
     with pytest.raises(InvalidParameterError) as fair:

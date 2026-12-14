@@ -487,7 +487,7 @@ STATION_ANALYSES = [
     pytest.param("stats harmonics", {"harmonics": 1}, id="harmonics"),
     pytest.param("stats baseflow", {}, id="baseflow"),
 ]
-"""The commands of the station analyses (plan 2026-11-13) and their own options."""
+"""The commands of the station analyses and their own options."""
 
 
 class TestStationAnalyses:

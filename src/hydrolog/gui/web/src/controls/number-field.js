@@ -1,4 +1,4 @@
-// A number with its unit (plan D11): a decimal comma or dot, the default as placeholder and
+// A number with its unit: a decimal comma or dot, the default as placeholder and
 // „domyślnie 0,2” beside the label, Polish messages for the catalog's bounds.
 
 import { inputText } from "../format.js";

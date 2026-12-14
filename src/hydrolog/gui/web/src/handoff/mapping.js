@@ -1,6 +1,6 @@
-// The mapping between the sections and hydrolog-network/1 (plan D15). A subcatchment made
-// from rainfall and Hydrogram's inputs map both ways in one place (plan
-// 2026-11-10-network-wizard, D3): subcatchmentNode writes the node of the inputs as a run of
+// The mapping between the sections and hydrolog-network/1. A subcatchment made
+// from rainfall and Hydrogram's inputs map both ways in one place: subcatchmentNode writes
+// the node of the inputs as a run of
 // `hydrograph generate` takes them, subcatchmentInputs reads a node back, with the
 // library's defaults for what a document leaves out. „Hydrogram zlewni” writes its shown
 // run as that node and the outlet it flows to (route network computes such a node as
@@ -14,12 +14,12 @@
 // trasowanie” keeps the same inputs as the values of each such subcatchment (networkNodeValues,
 // networkSubcatchment), so a node of Sieć and Hydrogram's hand-off cannot differ. A rainfall
 // of the document and the inputs of step 2 map both ways too
-// (rainfallOf, rainfallInputs; D4), which Hydrogram zlewni and Sieć's network share. Sieć
+// (rainfallOf, rainfallInputs), which Hydrogram zlewni and Sieć's network share. Sieć
 // writes its whole network with the outlet's result, adds a hand-off's subcatchments to its
-// open network („Dodaj zlewnię z Hydrografa”, plan 2026-11-10-network-editor, D10) and
-// fills its chosen subcatchment from a hand-off of one watershed (networkFill; plan
-// 2026-11-10-network-wizard, D10). Each node of Sieć that came in a hand-off keeps where its
-// inputs came from (D9): Nogat's `node_provenance` with its precedence over `provenance`
+// open network („Dodaj zlewnię z Hydrografa”) and
+// fills its chosen subcatchment from a hand-off of one watershed (networkFill). Each node
+// of Sieć that came in a hand-off keeps where its
+// inputs came from: Nogat's `node_provenance` with its precedence over `provenance`
 // (nodeOrigins), shown in the node's panel in Hydrograf's words of its elements
 // (originWords) and written again under the node's current id with the inputs changed since
 // marked (networkNodeProvenance); the record a node keeps of its hand-off holds the hand-off's
@@ -59,7 +59,7 @@ import { MAX_DESCRIPTION_CHARS, nodeValues, withoutPicture } from "../sections/n
 import { MARKS, PAYLOAD_SCHEMA, buildHandoff, momentText, receivedOf, toolName } from "./handoff.js";
 import { canonical, isObject } from "./validate.js";
 
-/** The id of Hydrogram's subcatchment and of its outlet in the payload (D15). */
+/** The id of Hydrogram's subcatchment and of its outlet in the payload. */
 const SUBCATCHMENT_ID = "Z1";
 const OUTLET_ID = "OUT";
 
@@ -114,8 +114,8 @@ export function hydrographPayload(inputs, name) {
 }
 
 /**
- * The node of hydrolog-network/1 of Hydrogram's inputs (plan 2026-11-10-network-wizard,
- * D3): a subcatchment made from rainfall, as a run of `hydrograph generate` takes the
+ * The node of hydrolog-network/1 of Hydrogram's inputs: a subcatchment made from rainfall,
+ * as a run of `hydrograph generate` takes the
  * inputs (toOptions). Its `watershed` holds the fields a step shows for the inputs'
  * choice (a field of another model or tc method stays in the inputs and is neither saved
  * nor sent); its `runoff` the curve-number model with the options of the chosen tc,
@@ -209,16 +209,16 @@ function handedOrigin(record, values, notes) {
 }
 
 /**
- * Hydrogram's inputs of a subcatchment made from rainfall of hydrolog-network/1 (plan
- * 2026-11-10-network-wizard, D3): its watershed (every field the document gives; Snyder's
+ * Hydrogram's inputs of a subcatchment made from rainfall of hydrolog-network/1: its
+ * watershed (every field the document gives; Snyder's
  * L and Lc of the runoff fill the watershed's flow_path_length_km and Lc_km it lacks, a
  * different one is left out and said in the origin's detail), its runoff with the
  * library's defaults for what the document leaves out (`tc_method` kirpich, `amc` II, λ
  * 0,2 and `uh_model` scs; no model chosen without a runoff), Nash by Lutz from
  * `nash_estimation` and n and K given otherwise (also a node written before
- * `nash_estimation`, whose n and K were Lutz's estimates: D6), and its own rainfall
+ * `nash_estimation`, whose n and K were Lutz's estimates), and its own rainfall
  * (rainfallInputs). Without one, or with one that writes as the network's rainfall does
- * (`networkRainfall`, D10; compared as the document gives it, whatever PMAXTP record its
+ * (`networkRainfall`; compared as the document gives it, whatever PMAXTP record its
  * origin adds, as „Dodaj zlewnię z Hydrografa” compared it before), it is „Jak w sieci”
  * (`rain_source` "network"), PMAXTP left at the watershed's point when the origin names
  * one. With `origin`, the record of the hand-off it came in, the watershed's origin names
@@ -300,8 +300,8 @@ function seriesRainfall(values, step) {
 }
 
 /**
- * The `rainfall` of hydrolog-network/1 of the inputs of step 2 (plan
- * 2026-11-10-network-wizard, D4): what a run of `hydrograph generate` takes, a design storm
+ * The `rainfall` of hydrolog-network/1 of the inputs of step 2: what a run of `hydrograph
+ * generate` takes, a design storm
  * (PMAXTP's with the fetched depth as `total_mm`, which it lacks until then) or a series at
  * the inputs' time step.
  *
@@ -423,7 +423,7 @@ export function hydrographProvenance(inputs) {
 }
 
 /**
- * Hydrolog's result of a hand-off from `hydrograph generate`, in the D15 names.
+ * Hydrolog's result of a hand-off from `hydrograph generate`, in the hand-off's names.
  *
  * @param {object} result the result of hydrograph generate
  * @returns {object} the hand-off's `result`
@@ -480,11 +480,11 @@ function pointOf(entry) {
 }
 
 /**
- * The inputs of a hand-off's subcatchment as Hydrogram zlewni reads them (plan
- * 2026-11-10-network-wizard, D10): the node with the hand-off's top rainfall when it has
+ * The inputs of a hand-off's subcatchment as Hydrogram zlewni reads them: the node with the
+ * hand-off's top rainfall when it has
  * none of its own, read by subcatchmentInputs with the hand-off's record as its origin; a
  * hand-off without any rainfall (Hydrograf's watershed alone) leaves the model to choose.
- * Sieć gives the node's own origins (nodeOrigins, D9) in place of the hand-off's
+ * Sieć gives the node's own origins (nodeOrigins) in place of the hand-off's
  * provenance; Hydrogram zlewni reads its one subcatchment with `provenance`.
  *
  * @param {object} doc the hand-off
@@ -545,7 +545,7 @@ function handedAnswer(rainfall) {
 
 /**
  * The inputs of step 2 of a `rainfall` of hydrolog-network/1 (a subcatchment's or a
- * network's; plan 2026-11-10-network-wizard, D4), as Hydrogram zlewni reads a hand-off: a
+ * network's), as Hydrogram zlewni reads a hand-off: a
  * design storm is PMAXTP when its origin's record (`rainfall` of the provenance, of
  * `source` pmaxtp) names the probability and the duration the section offers and a point
  * (its own, else the watershed's, such as Hydrograf's outlet) and the duration is the
@@ -630,7 +630,7 @@ export function hydrographContents(inputs, rain) {
 }
 
 /**
- * The outlet's result of `route network` in the D15 names.
+ * The outlet's result of `route network` in the hand-off's names.
  *
  * @param {object} result hydrolog-route-network/1
  * @returns {object|null} the hand-off's `result`, null without the outlet
@@ -647,8 +647,8 @@ export function outletResult(result) {
 }
 
 /**
- * The key of the network's rainfall, which tells whether it is as it came (plan
- * 2026-11-10-network-wizard, D9): rainfallKey of its values without the network's time
+ * The key of the network's rainfall, which tells whether it is as it came: rainfallKey of
+ * its values without the network's time
  * step, on which a design storm does not depend (a series does).
  *
  * @param {object} network the network's values
@@ -659,7 +659,7 @@ export function networkRainfallKey(network) {
 }
 
 /**
- * The key of a rainfall as it came (D9), with the depth (and the depth-duration curve) the
+ * The key of a rainfall as it came, with the depth (and the depth-duration curve) the
  * document gives a PMAXTP rainfall whose depth the page fetches again for the point its
  * record names: the same depth keeps the received record, as in Hydrogram zlewni
  * (hydrographInputs).
@@ -675,7 +675,7 @@ export function cameRainfallKey(inputs, rainfall, key = rainfallKey) {
 }
 
 /**
- * Whether the network's rainfall is as it was opened (D9): the key its source keeps
+ * Whether the network's rainfall is as it was opened: the key its source keeps
  * (state.js stateOf) is the key of its values now.
  *
  * @param {{source: object|null, network: object}} state Sieć's inputs
@@ -687,7 +687,7 @@ function networkRainfallKept(state) {
 }
 
 /**
- * Where Sieć's network came from (`provenance` of its hand-off; D9): a received
+ * Where Sieć's network came from (`provenance` of its hand-off): a received
  * hand-off's provenance or its file, as it came while the network's own rainfall is as it
  * was opened (its `rainfall` may then be that of the nodes' own rainfalls); once that
  * rainfall changed, its origin by Hydrogram's rule: the PMAXTP depth's point, method,
@@ -737,7 +737,7 @@ function withChanged(entry, fields) {
 }
 
 /**
- * A node's own fields (D9): its document without its id, type, inflows, cell and
+ * A node's own fields: its document without its id, type, inflows, cell and
  * description (its structure and picture) and without its watershed, whose changes
  * Hydrogram's origin marks field by field.
  *
@@ -750,7 +750,7 @@ function ownFields(node) {
 }
 
 /**
- * Where the watershed of a subcatchment of Sieć came from now (D9): a hand-off's entry
+ * Where the watershed of a subcatchment of Sieć came from now: a hand-off's entry
  * (Hydrogram's origin of the inputs keeps it) with the fields sent that changed since,
  * else a file or the person (watershedOrigin).
  *
@@ -769,7 +769,7 @@ function watershedNow(inputs, entries) {
 }
 
 /**
- * The origins of the inputs of each node of Sieć as they stand (D9). By input: `origin`,
+ * The origins of the inputs of each node of Sieć as they stand. By input: `origin`,
  * undefined when none is known; `received`, whether it is the one the node came with, its
  * input unchanged since; `own`, whether that was the node's own entry (its
  * node_provenance, or the provenance of the hand-off that added or filled it) rather than
@@ -827,8 +827,8 @@ export function networkOrigins(state, document = null) {
 }
 
 /**
- * `node_provenance` of Sieć's hand-off (D9; Nogat's plan 2026-11-10-node-provenance-in-handoff,
- * D8): under each node's current id, the origins that `provenance` (networkProvenance) would not
+ * `node_provenance` of Sieć's hand-off: under each node's current id, the origins that
+ * `provenance` (networkProvenance) would not
  * give it by Nogat's precedence: the node's own received entries while their inputs are as
  * they came, an input changed since (a watershed or a node's fields with `changed`, a runoff
  * or an own rainfall the person's or PMAXTP's record), and the origins of a node added or
@@ -859,7 +859,7 @@ export function networkNodeProvenance(state, document = null) {
 }
 
 /**
- * The hand-off of Sieć's network (D9), with the outlet's result when the last run is of
+ * The hand-off of Sieć's network, with the outlet's result when the last run is of
  * this very document: its provenance (networkProvenance), the origins of its nodes
  * (networkNodeProvenance) and the providers' lines of its data.
  *
@@ -897,8 +897,8 @@ function fromRainfall(node) {
 }
 
 /**
- * The values Sieć keeps of a node of hydrolog-network/1 (plan 2026-11-10-network-wizard,
- * D3): a subcatchment made from rainfall keeps Hydrogram's inputs (subcatchmentInputs)
+ * The values Sieć keeps of a node of hydrolog-network/1: a subcatchment made from rainfall
+ * keeps Hydrogram's inputs (subcatchmentInputs)
  * under the variant "rain"; any other node the values of its form in „Dane”
  * (node-model.js nodeValues: a subcatchment given its hydrograph or reading its column of
  * the inflows file, a reach, a reservoir).
@@ -913,8 +913,8 @@ export function networkNodeValues(node, options = {}) {
 }
 
 /**
- * A subcatchment's values in Sieć as Hydrogram's inputs (D3): those of a first visit for
- * what they lack, the rainfall „Jak w sieci” by default (D4); the variant and the values
+ * A subcatchment's values in Sieć as Hydrogram's inputs: those of a first visit for
+ * what they lack, the rainfall „Jak w sieci” by default; the variant and the values
  * of the other variants stay with them.
  *
  * @param {object} values the subcatchment's values
@@ -925,7 +925,7 @@ export function networkSubcatchmentInputs(values) {
 }
 
 /**
- * The node Sieć writes of a subcatchment made from rainfall (D3, D4): subcatchmentNode of
+ * The node Sieć writes of a subcatchment made from rainfall: subcatchmentNode of
  * its inputs, whose own series is at the network's time step unless it came with a step
  * of its own (a document's series; another step than the network's is the library's
  * `timestep_mismatch`).
@@ -941,7 +941,7 @@ export function networkSubcatchment(values, network, place) {
 }
 
 /**
- * The network's own values from its document (plan 2026-11-10-network-wizard, D4): its
+ * The network's own values from its document: its
  * name, description and time step, and its rainfall as the inputs of Hydrogram's step 2
  * (rainfallInputs): with the PMAXTP record of a hand-off's provenance, the way Hydrogram
  * zlewni reads a hand-off; „Brak” without one. A series without the document's time step
@@ -974,10 +974,10 @@ function networkPayload(payload) {
 
 /**
  * What Sieć keeps of a hand-off it opens: the record, its document as Sieć writes it (each
- * subcatchment through Hydrogram's inputs, D3) as one text, to tell whether the network
+ * subcatchment through Hydrogram's inputs) as one text, to tell whether the network
  * was changed since (the text leaves out the nodes' positions and descriptions, which
  * change no computation: network/node-model.js withoutPicture), and the nodes' own origins
- * (`node_provenance` of the nodes it has, plan 2026-11-10-network-wizard, D9).
+ * (`node_provenance` of the nodes it has).
  *
  * @param {object} doc the hand-off
  * @param {object} payload its network as Sieć opens it
@@ -1003,7 +1003,7 @@ function payloadIds(doc) {
 
 /**
  * The entries of a hand-off's node_provenance that name a node of its payload, matched
- * exactly (Nogat's D3, D6): each node's own origins.
+ * exactly: each node's own origins.
  *
  * @param {object} doc the hand-off
  * @returns {Object<string, Object<string, object>>} the entries by node id
@@ -1016,7 +1016,7 @@ function ownOrigins(doc) {
 }
 
 /**
- * The origins of the inputs of each node of a hand-off (D9; Nogat's D4): for every node of
+ * The origins of the inputs of each node of a hand-off: for every node of
  * its payload, by input, the node's own entry of `node_provenance`, else the entry of
  * `provenance`. A key of node_provenance that names no node of the payload is left out
  * (unknownOrigins).
@@ -1031,7 +1031,7 @@ export function nodeOrigins(doc) {
 }
 
 /**
- * The keys of a hand-off's node_provenance that name no node of its payload (Nogat's D6):
+ * The keys of a hand-off's node_provenance that name no node of its payload:
  * left out with a note, while the hand-off still opens.
  *
  * @param {object} doc the hand-off
@@ -1079,7 +1079,7 @@ function hoursText(minutes) {
 }
 
 /**
- * An origin of the provenance or of a node in words (D9): what it names (Hydrograf's
+ * An origin of the provenance or of a node in words: what it names (Hydrograf's
  * element of a network with its point or reach, PMAXTP's probability and duration, the tc
  * method, the person, a file), how it was found (PMAXTP's method, a reach's length and
  * slope, the NMT at its ends, the check length of its vector line), its place and its
@@ -1130,7 +1130,7 @@ export function originWords(entry) {
 }
 
 /**
- * An origin as Sieć shows it in a node's panel (D9): the producer of the hand-off it came in
+ * An origin as Sieć shows it in a node's panel: the producer of the hand-off it came in
  * and its mark, what the origin names (else the hand-off's subject), how it was found, the
  * fields changed since, and who wrote the hand-off and when.
  *
@@ -1154,7 +1154,7 @@ export function originCard(record, entry) {
 }
 
 /**
- * The card of where a node of Sieć came from in „Dane” (D9): its own origin in words (a
+ * The card of where a node of Sieć came from in „Dane”: its own origin in words (a
  * subcatchment's watershed, any other node's `node`) when it names an element of
  * Hydrograf's network or the fields changed since; null otherwise, and the hand-off's
  * record shows, the network's origin.
@@ -1171,7 +1171,7 @@ export function nodeOriginCard(node, items) {
 }
 
 /**
- * The cards of where a subcatchment's rainfall and runoff came from, for its panel (D9):
+ * The cards of where a subcatchment's rainfall and runoff came from, for its panel:
  * each the received origin while the input is as it came (the network's for a rainfall
  * taken from it), else none.
  *
@@ -1203,7 +1203,7 @@ function descriptionOf(text) {
 }
 
 /**
- * Where a subcatchment added or filled from a hand-off came from (D10), kept beside its
+ * Where a subcatchment added or filled from a hand-off came from, kept beside its
  * structure and shown in „Dane”: who wrote the hand-off and when, its subject and
  * provenance; the hand-off's result, of its outlet, stays out.
  *
@@ -1217,7 +1217,7 @@ function addedOrigin(doc) {
 }
 
 /**
- * A node as it came (D9), what a change of its inputs is told against: a subcatchment
+ * A node as it came, what a change of its inputs is told against: a subcatchment
  * made from rainfall its runoff as Sieć writes it and the key of its rainfall
  * (cameRainfallKey), any other node its own fields (ownFields).
  *
@@ -1234,7 +1234,7 @@ function cameOf(node, values, rainfall) {
 }
 
 /**
- * Where a node of Sieć came from (D9, D10), kept beside its structure (`origin`, which no
+ * Where a node of Sieć came from, kept beside its structure (`origin`, which no
  * document carries): the record of the hand-off (addedOrigin), the node's own origins
  * (`entries`: its node_provenance, or every origin of a node added or filled from another
  * hand-off than the network's), and the node as it came (cameOf).
@@ -1252,7 +1252,7 @@ function networkOrigin(doc, entries, came) {
 }
 
 /**
- * The nodes of a network as Sieć opens it (D3, D9): the values of each node (networkNodeValues; a
+ * The nodes of a network as Sieć opens it: the values of each node (networkNodeValues; a
  * subcatchment made from rainfall read with its own origins by Nogat's precedence, so that
  * its watershed names where it came from; its own rainfall is read as the document gives
  * it, without a fetch, and its origin stays among the node's) and, for a network that came
@@ -1279,7 +1279,7 @@ export function networkNodes(payload, received = null) {
 }
 
 /**
- * The network's time step beside a hand-off's (D10): the network keeps its own, and an
+ * The network's time step beside a hand-off's: the network keeps its own, and an
  * empty network without a step takes the hand-off's; a different step, or one the
  * network does not give, is said.
  *
@@ -1303,7 +1303,7 @@ function handedStep(network, payload, empty) {
 }
 
 /**
- * „Dodaj zlewnię z Hydrografa” (plan 2026-11-10-network-editor, D10): Sieć's inputs with
+ * „Dodaj zlewnię z Hydrografa”: Sieć's inputs with
  * the subcatchments of a hand-off added, unconnected, in the order of its document. Each
  * keeps its id unless the library would refuse it in the network (then its stem with the
  * first free number: `Z1` becomes `Z2`; edits.js freeId), stands on the free cell right of
@@ -1311,13 +1311,12 @@ function handedStep(network, payload, empty) {
  * keeps its values (a subcatchment made from rainfall as Hydrogram zlewni reads a
  * hand-off's, handedInputs, with its own origins by Nogat's precedence) and, as `origin`
  * beside its structure, the hand-off's record with those origins under its id in the
- * network (networkOrigin; plan 2026-11-10-network-wizard, D9; keys of node_provenance that
+ * network (networkOrigin; keys of node_provenance that
  * name no node are said). The hand-off's outlet and its other nodes stay out. The network
  * keeps its time step (one without a step and without nodes takes the hand-off's). A
  * rainfall of the hand-off (a subcatchment's own, else the top one) becomes the node's own
  * when the network's rainfall differs, and „Jak w sieci” when it is the same (both
- * compared as the network's document writes them, rainfallOf; plan
- * 2026-11-10-network-wizard, D10).
+ * compared as the network's document writes them, rainfallOf).
  *
  * @param {{network: object, skeleton: object[], nodes: Object<string, object>}} inputs
  *   Sieć's inputs
@@ -1374,13 +1373,13 @@ export function networkAddition(inputs, doc) {
 }
 
 /**
- * „Wczytaj z Hydrografa” in a subcatchment's panel of Sieć (plan
- * 2026-11-10-network-wizard, D10): Sieć's inputs with the subcatchment `id` filled from a
+ * „Wczytaj z Hydrografa” in a subcatchment's panel of Sieć: Sieć's inputs with the
+ * subcatchment `id` filled from a
  * hand-off of one watershed (readHandoff gave the target "hydrograph"): its watershed,
  * runoff and rainfall as Hydrogram zlewni reads them (handedInputs), the rainfall „Jak w
  * sieci” when it equals the network's, else the node's own. The node keeps its id, links,
  * position and description, and the hand-off's record with its origins becomes its origin
- * beside its structure (networkOrigin, D9). The network keeps its time step, and a different
+ * beside its structure (networkOrigin). The network keeps its time step, and a different
  * one is said.
  *
  * @param {{network: object, skeleton: object[], nodes: Object<string, object>}} inputs

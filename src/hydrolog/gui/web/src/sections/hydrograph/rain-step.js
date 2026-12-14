@@ -1,6 +1,5 @@
-// Step 2 of a subcatchment, Hietogram, of „Hydrogram zlewni” (the author's three steps of
-// 2026-11-04), and the same step bound to a network in Sieć (plan
-// 2026-11-10-network-wizard, D4): the source of the rainfall among the host's `kinds`, then
+// Step 2 of a subcatchment, Hietogram, of „Hydrogram zlewni”, and the same step bound to a
+// network in Sieć: the source of the rainfall among the host's `kinds`, then
 // its fields. PMAXTP gives the point, p, the duration and the method, with the depth that
 // `precip pmaxtp` fetched shown read-only (usePmaxtp; never typed) and the providers' lines
 // of the depth under the atlas's note, on paper (attribution.js, Nogat DEV-20.2; on screen
@@ -223,7 +222,7 @@ function ShapeFields({ prefix, inputs, set, infoValues, row }) {
  *   whether it is being fetched and how to fetch it again after a failure; the time step:
  *   the step's own field, the network's shown, or none; with "network", the network's
  *   rainfall in words and how to open it; where the rainfall came from, shown first (a
- *   subcatchment of Sieć that came in a hand-off, plan 2026-11-10-network-wizard, D9); the
+ *   subcatchment of Sieć that came in a hand-off); the
  *   values the (i) explanations check; the field model of the series; and the frame
  * @returns {object} the step
  */

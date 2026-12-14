@@ -12,7 +12,7 @@ differs by more than its case's bound times ``max(1, |a|, |b|)``.
 
 The bound is 1e-12, and 1e-6 for a case whose code path runs an iterative optimizer
 of SciPy: its record carries ``"iterative": "<the optimizer and what it solves>"``,
-set by the author of the case and reviewed with it (Szkarpawa 0.3). Flag a case only
+set when the case is written and reviewed with it (Szkarpawa 0.3). Flag a case only
 when its own run enters the optimizer; a case of the same command that takes a closed
 form stays unflagged. A flagged case writes no file: the bytes of a file, its
 ``sha256`` and ``size_bytes``, would carry the optimizer's last digits, so the writing

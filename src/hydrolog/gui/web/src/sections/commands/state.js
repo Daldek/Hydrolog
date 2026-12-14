@@ -45,7 +45,7 @@ export const METEO_GROUP = "meteo";
 
 /**
  * The paths of commands that published addresses still name (old: current, the words
- * joined by "/"): those before 0.11.1 (plan 2026-12-02-english-identifiers, E4, E16) and
+ * joined by "/"): those before 0.11.1 and
  * those of MOVED_COMMANDS. A permanent alias, read as the command and replaced in the
  * address, never written or offered.
  */

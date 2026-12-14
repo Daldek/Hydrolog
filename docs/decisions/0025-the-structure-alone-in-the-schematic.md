@@ -7,17 +7,15 @@
   [ADR-0015](0015-catalog-additions-for-the-gui.md) (`route schematic` gains the option `structure_only`),
   [ADR-0023](0023-positions-and-descriptions-in-the-network.md) (Sieć's „Uporządkuj” and the opening of a network
   without positions take the structure's layout; the library still confirms every complete network)
-- Builds on: the plan [2026-11-10-network-wizard.md](../plans/2026-11-10-network-wizard.md) (approved 2026-11-10;
-  the author's decision A4 and the plan's D7 and D8), which reverses the network editor plan's decision 6
 
 ## Context
 
-The author decided on 2026-11-10 (A4) that „Uporządkuj” in Sieć works on the structure alone (ids, types, links),
+Decided 2026-11-10: „Uporządkuj” in Sieć works on the structure alone (ids, types, links),
 before the parameters are given. Until now:
 
 - `route schematic` read the network as `route network` does: every field of every node, the files it names
   included. A draft whose nodes miss a value was refused, so Sieć asked for Hydrolog's layout only once the network
-  was complete (the network editor plan's decision 6). A network opened without positions stood in provisional rows
+  was complete. A network opened without positions stood in provisional rows
   („Układ tymczasowy”) until every parameter was given, and „Uporządkuj” was disabled until then.
 - The layout of [ADR-0013](0013-network-schematic.md) needs only the tree, the areas of the headwaters (when every headwater has one) and the
   declared main stem; the number of inflows that each type takes is a class attribute (`Node.inflow_count`). A
@@ -57,7 +55,7 @@ before the parameters are given. Until now:
 5. **The JSON Schema** of the schematic: `timestep_min` leaves `required`, `structure_only` (boolean) is added, and
    a schematic without `structure_only: true` requires `timestep_min`. `/1` stays: the schematic is unreleased
    (AGI-4.1) and nothing outside Hydrolog reads it.
-6. **Sieć lays out the structure** (plan D8). 300 ms after a change of the structure or of a headwater's area, when
+6. **Sieć lays out the structure.** 300 ms after a change of the structure or of a headwater's area, when
    the browser's checks of the structure ([ADR-0023](0023-positions-and-descriptions-in-the-network.md), point 8) find nothing, Sieć sends `route schematic` with
    `structure_only` and a document of the structure alone (`state.js` `structureDocument`: each node's `id`, `type`
    and `from`, and the positive area of each subcatchment) on the channel `siec-layout`. That layout serves
@@ -88,11 +86,11 @@ before the parameters are given. Until now:
 
 ## Alternatives considered
 
-- **Keep „Uporządkuj” for complete networks** (the network editor plan's decision 6): a person who draws first and
+- **Keep „Uporządkuj” for complete networks**: a person who draws first and
   fills in the values later cannot tidy the drawing, and a network opened without positions, such as Hydrograf's,
-  stays in provisional rows until every value is given. The author decided against it (A4).
+  stays in provisional rows until every value is given.
 - **Lay the structure out in the browser** with a copy of [ADR-0013](0013-network-schematic.md)'s layout: a second implementation of the layout
-  to keep equal to the library's, against the GUI plan's D8 (Hydrolog computes, the browser draws).
+  to keep equal to the library's, against the rule that Hydrolog computes and the browser draws.
 - **Fill the missing values with placeholders** and send the network to the existing `route schematic`: the reader
   would check placeholders, not the person's document, and its reasons would name fields that the person never
   wrote.

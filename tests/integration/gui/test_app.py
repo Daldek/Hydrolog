@@ -1,6 +1,6 @@
 """The GUI's app, ``hydrolog server`` with the page, through Starlette's TestClient.
 
-The page's routes beside the API (ADR-0075, the Latarnik plan's G4): ``api/terms``,
+The page's routes beside the API (ADR-0075): ``api/terms``,
 the package's schemas as files of the page, ``nogat-server/1`` naming the page, the
 security headers and ``Cache-Control`` of every answer, the refusal of cross-site
 writes, the end of the private API, the app mounted under a prefix of a host and its
@@ -385,7 +385,7 @@ def test_a_host_serves_the_page_and_the_api_under_its_prefix(make_app, web):
 def test_the_paths_before_0_11_1_answer_308_to_the_new_ones_under_any_prefix(
     make_app, old, location, new
 ):
-    """Plan 2026-12-02-english-identifiers, E5 and E6: the ``Location`` is relative,
+    """The paths before 0.11.1 answer 308: the ``Location`` is relative,
     so it leads to the new path at the root and under a host's prefix alike."""
     gui = make_app()
     host = Starlette(routes=[Mount("/m/hydrolog", app=gui)])

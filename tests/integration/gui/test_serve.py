@@ -1,4 +1,4 @@
-"""The standalone GUI server (plan D3, D8; ADR-0075): ``hydrolog gui serve``, the
+"""The standalone GUI server (ADR-0075): ``hydrolog gui serve``, the
 server with the page, answers, stops on a signal with exit 0, keeps Nogat's logs
 (DEV-12.4 to DEV-12.9) with the GUI's warnings, and without its extra says how to
 install it. How the server binds, refuses a port in use or an unknown host and names

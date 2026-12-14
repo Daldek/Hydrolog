@@ -2,8 +2,8 @@
 
 - Status: accepted
 - Date: 2026-11-29
-- Builds on: Nogat plan `docs/plans/2026-11-24-latarnik.md`, step H1 (approved by the author on 2026-11-24, „Latarnik:
-  wszystko ok”), Nogat ECO-094, ECO-095, AGI §6 (AGI-6.1 to AGI-6.10) of standard 1.4, `schemas/exchange/server-1` and
+- Builds on: the decision of 2026-11-24 that Hydrolog gets its own server, Nogat ECO-094, ECO-095, AGI §6 (AGI-6.1
+  to AGI-6.10) of standard 1.4, `schemas/exchange/server-1` and
   `job-1`; Kartograf's ADR-063 (`kartograf server`) and Hydrograf's ADR-091 (`/api/v1` with jobs) as the models
 - Amends: [ADR-0014](0014-web-gui-enters-the-scope.md) and the deviation „AGI section 6” of `CLAUDE.md` (Hydrolog had
   no `/api/v1`); [ADR-0037](0037-nogats-logs-in-gui-serve.md) (Nogat's `nogat_logging.py` moves, unchanged, to
@@ -15,8 +15,8 @@
 
 ## Context
 
-The author decided on 2026-11-24 that Hydrolog gets its own server (the Latarnik plan's decision 2): every tool's
-server answers one API, so Latarnik, Obserwator's analyses on request (G3) and the GUIs (G1, G4) reach Hydrolog the
+On 2026-11-24 it was decided that Hydrolog gets its own server: every tool's server answers one API, so Latarnik,
+Obserwator's analyses on request and the GUIs reach Hydrolog the
 same way. Until now Hydrolog had a CLI, MCP and Python, and its GUI computed behind a private API of its own
 (`POST api/run/{group}/{verb}`, uploads into per-session work directories); `CLAUDE.md` recorded „no `/api/v1`, no
 OpenAPI” as a deviation from AGI §6.
@@ -58,8 +58,8 @@ OpenAPI” as a deviation from AGI §6.
    "/api/v1"}`, `capabilities` in Hydrolog's own words (each served command group, then `jobs`), PMAXTP's lines (the
    only data Hydrolog fetches itself) and, with the GUI, its address and regulamin. **OpenAPI 3.1** at
    `/api/v1/openapi.json` (AGI-6.2), from the catalog, `servers` the relative `../v1`, `operationId` the catalog's.
-7. **Jobs, `nogat-job/1`** (AGI-6.10): a `long` command (`commands batch`, `route network`) is also served as a job
-   (S6: „served as a job too”), its synchronous route kept within the request's limit. `POST /api/v1/jobs` with
+7. **Jobs, `nogat-job/1`** (AGI-6.10): a `long` command (`commands batch`, `route network`) is also served as a
+   job, its synchronous route kept within the request's limit. `POST /api/v1/jobs` with
    `{"command", "options"}` checks access and options as the route would and answers `202`, `Location: jobs/<id>`
    (relative) and the job; `GET jobs/<id>`, `GET jobs/<id>/result` (`409 conflict`, `job_running`, before it ends;
    `job_interrupted` for a job a stop ended) and `POST jobs/<id>/cancel` (`202`). A command that is not long is
@@ -77,7 +77,7 @@ OpenAPI” as a deviation from AGI §6.
 ## Consequences
 
 - Hydrolog meets AGI-6.1 to AGI-6.10; the deviation „AGI section 6” of `CLAUDE.md` is gone. Nogat's registry can give
-  Hydrolog's `interfaces.rest` (N2).
+  Hydrolog's `interfaces.rest`.
 - `commands list` grows by `check` and `rest` per entry (additive, AGI-4.1); `hydrolog-commands/1` by
   `rest` and `long`. `config show` lists the two new credential variables.
 - `commands batch` and `report generate` no longer require `output`, and `commands batch` no longer requires
@@ -86,12 +86,12 @@ OpenAPI” as a deviation from AGI §6.
 - The server's tests run the real workers: every command's route against the catalog, OpenAPI against OpenAPI 3.1,
   `nogat-server/1`, `command-list-1` and `nogat-job/1` against Nogat's schemas (copied into `schemas/nogat/`), CLI =
   Python = REST for a command of each group, and a cancelled, an expired and a long job.
-- Not in this decision: the GUI as a client of the server and the end of its private API (the plan's G4), and the
-  end of the entry point `nogat.gui` (G8); they follow on this server.
+- Not in this decision: the GUI as a client of the server and the end of its private API, and the end of the entry
+  point `nogat.gui`; they follow on this server.
 
-## Amendment (2026-11-29): the GUI as a client of the server (G4)
+## Amendment (2026-11-29): the GUI as a client of the server
 
-The Latarnik plan's G4 makes the web GUI a client of `hydrolog server` and ends its private API. This amends
+This amendment makes the web GUI a client of `hydrolog server` and ends its private API. It amends
 [ADR-0014](0014-web-gui-enters-the-scope.md) (the private server API) and [ADR-0034](0034-a-public-gui-regulamin-limit-logs-totals.md)
 (the session of the header `X-Hydrolog-Session`).
 
@@ -127,7 +127,7 @@ The Latarnik plan's G4 makes the web GUI a client of `hydrolog server` and ends 
    (`rest: null`) and the group `view` leave the section.
 6. **A channel's newer run supersedes in the browser.** A newer run of the same channel aborts the older run's
    request, which ends with the `cancelled` envelope and the notice `superseded`.
-7. **The page's own routes** (the plan's G1) are `GET api/terms`, `POST api/feedback`, `POST api/stats/{event}`,
+7. **The page's own routes** are `GET api/terms`, `POST api/feedback`, `POST api/stats/{event}`,
    `api/admin/feedback[/{id}]`, `api/admin/stats`, `api/admin/status`, `regulamin.html`, `admin/` and
    `schemas/<file>`, the package's JSON Schemas served as files of the page; their errors are problem documents
    too. A public GUI's `analyses_run` counts the computations answered `ok` but those of the groups `commands` and
@@ -136,10 +136,10 @@ The Latarnik plan's G4 makes the web GUI a client of `hydrolog server` and ends 
 The deviation „AGI section 6” of `CLAUDE.md` narrows to the page's own routes, which serve that page only; the
 browser tests answer `precip pmaxtp` at `GET api/v1/precip/pmaxtp` and fail on any request to a removed route.
 
-## Amendment (2026-11-29): the entry point `nogat.gui` removed (G8)
+## Amendment (2026-11-29): the entry point `nogat.gui` removed
 
 The entry point group `nogat.gui` (`hydrolog = "hydrolog.gui:gui_module"`), `gui_module()`, `GuiModule` and
-`hydrolog.gui.SECTIONS` are removed, the Latarnik plan's G8 (Nogat ECO-095: stage 2's hosting of the GUIs in one
+`hydrolog.gui.SECTIONS` are removed (Nogat ECO-095: stage 2's hosting of the GUIs in one
 process is retired, Latarnik reaches each tool's own server over HTTP). This ends [ADR-0014](0014-web-gui-enters-the-scope.md)'s
 „Hosting by the entry point group `nogat.gui` (D4)”; an application may still mount the app of
 `hydrolog.gui.create_app` at a prefix of its origin, and `?nogat=1` stays for frames, a later level of Latarnik.

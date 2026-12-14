@@ -1,4 +1,4 @@
-"""Operations of the group ``view``: read-only views for a client (Latarnik plan, G1).
+"""Operations of the group ``view``: read-only views for a client.
 
 A view takes no input, changes nothing and gives the same answer until Hydrolog
 changes, so a client may keep it. :func:`view_attribution` gives the lines of the data

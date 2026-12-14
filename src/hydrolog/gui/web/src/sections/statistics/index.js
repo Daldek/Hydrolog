@@ -1,21 +1,21 @@
 // „Statystyka przepływów”: the flood frequency analysis of annual maxima (Statystyk's
-// `series frequency`, which took over Hydrolog's `stats flood-frequency`, Nogat ECO-108;
-// plan S5). The series is a file read in the browser, as the program reads `input_file`
+// `series frequency`, which took over Hydrolog's `stats flood-frequency`, Nogat ECO-108).
+// The series is a file read in the browser, as the program reads `input_file`
 // (series-file.js: a CSV or JSON of the person's, its columns chosen from its header), or
 // pasted values; a first visit has neither (the guide, guide/#statistics, has a worked
 // example). Every run sends its series inline: the values (a file's missing values left
 // out, which the results' notices say as the program said them), with the dates of a daily
 // series, never a file: the page is a client of Statystyk's server beside `hydrolog server`
 // (statystyk/api/v1). The pasted values and the periods are the catalog's fields. The
-// result follows every change of the inputs sent (plan 2026-11-06, D9; no „Oblicz”): 250
+// result follows every change of the inputs sent (no „Oblicz”): 250
 // ms after the last change of valid inputs (recompute.js, as in Hydrogram zlewni: the
 // newest run wins) the command runs with every distribution by every fit method, a second
 // run of the same series on a dense grid of return periods gives the curves of the
 // probability plot, the density and the distribution function, and a third, `series
 // homogeneity` of the same series (with the years of a file's annual maxima), gives the
 // panel „Jednorodność ciągu” and its notice.
-// „Rozkłady” and „Metody estymacji” choose the combinations shown without a new run (plan
-// 2026-11-06, D7). The result shows the active combination (the best one shown, the lowest
+// „Rozkłady” and „Metody estymacji” choose the combinations shown without a new run. The
+// result shows the active combination (the best one shown, the lowest
 // AIC, until a click on another's row of the distributions table) in the tiles and on the
 // charts, the quantiles of the combinations ticked in that table (the best one until the
 // person ticks or unticks a row; any, none included), the goodness of fit and the notices in
@@ -25,8 +25,7 @@
 // while „Wyróżniony w wynikach” is „brak” (the first visit). Invalid inputs run nothing and
 // keep the last result („Dane niepełne”); an empty required field says so once touched, a
 // file the program could not read says why at once. „Zakres osi” under each chart sets its axis
-// ranges without a new run, stored with the inputs; „Auto” restores the ranges of the result
-// (plan 2026-11-06, D8).
+// ranges without a new run, stored with the inputs; „Auto” restores the ranges of the result.
 // A station's series handed off by Archiwista (ADR-0020, „Wczytaj z Archiwisty”) arrives
 // through useHandoffInbox as the section's file, its hand-off's text, which is read as
 // the program reads a hand-off (the columns `date` or `year` and its variable), and the data
@@ -267,7 +266,7 @@ export default function Statistics() {
       return { ...old, axes };
     });
 
-  // Live recompute (plan 2026-11-06, D9; recompute.js as in Hydrogram zlewni): valid inputs
+  // Live recompute (recompute.js as in Hydrogram zlewni): valid inputs
   // run the tables, the curves and the homogeneity tests 250 ms after the last change; only
   // the newest run's outcome is applied
   const key = useMemo(() => (options ? JSON.stringify([options, tested]) : null), [options, tested]);

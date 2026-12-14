@@ -5,11 +5,11 @@
 - Builds on: [ADR-0061](0061-the-routing-formulas-by-specs.md) (the routing formulas by specs),
   [ADR-0008](0008-routing-conventions.md) (routing conventions), [ADR-0026](0026-a-reach-without-a-muskingum-cunge-grid.md)
   (a reach without a Muskingum-Cunge grid), Nogat's computation standard (CMP-2.3 conventions, CMP-3.4, CMP-5.2) and the
-  literature research of the routing formulas of 2026-11-18 (`ct-research/routing.md`, sections F3, F5, F7 and 12)
+  audit of the routing formulas of 2026-11-18
 
 ## Context
 
-The research found no defect in the routing numerics, but six places where Hydrolog chose otherwise than the source of
+The audit found no defect in the routing numerics, but six places where Hydrolog chose otherwise than the source of
 the method, each documented in [ADR-0008](0008-routing-conventions.md), [ADR-0026](0026-a-reach-without-a-muskingum-cunge-grid.md) or [`docs/COMPUTATION_PATHS.md`](../COMPUTATION_PATHS.md) and none labelled in a spec: NEH 630
 accepts negative Muskingum-Cunge weights (example 17-5 has C1 = −0.187), takes a reference discharge per distance step
 (WinTR-20), uses a discharge-weighted log-log slope `m` for the celerity of a rating table, re-interpolates a fast rise
@@ -39,7 +39,7 @@ discrepancy (CMP-5.2), and no `calculation_error` for accepted inputs (CMP-3.4).
    example 17-4 from the section (celerity −2.0 %, peak −0.26 %) and example 17-5 (Hydrolog routes 2,600 ft in one
    step of non-negative weights: peak 2,867.6 ft³/s against NEH's 2,828.99 and HEC-RAS's unsteady 2,902). Example 17-4
    with the printed celerity, where the choices coincide, passes.
-3. **Nothing changes for now;** the choices that would change results are the author's questions (below).
+3. **Nothing changes for now;** the choices that would change results are open questions (below).
 
 ## Consequences
 
@@ -54,7 +54,7 @@ discrepancy (CMP-5.2), and no `calculation_error` for accepted inputs (CMP-3.4).
   outflow overshoot on kinked tables; the weighted `m` needs a rating table that a prismatic section does not have.
 - **Warnings instead of conventions:** the choices hold for every input, so a notice on every result would say nothing.
 
-## Open questions (the author's)
+## Open questions
 
 1. An applicability notice of the diffusion wave behind Muskingum-Cunge (Ponce: `t_r S0 (g/d0)^(1/2) > 15` for 95 %
    accuracy; EM 1110-2-1417 p. 9-21: a rise under 2 h on slopes under 1 ft/mile) — no notice is issued today.

@@ -13,8 +13,7 @@ calendar year in which they end), the same convention as
 :func:`hydrolog.statistics.calculate_characteristic_values`. ``first_year`` and
 ``last_year`` choose the hydrological years of a daily series (by default the whole
 record); a result that describes the period as a whole carries the notice
-``short_reference_period`` when it has fewer than 30 years with values (plan
-2026-11-13, D1).
+``short_reference_period`` when it has fewer than 30 years with values.
 
 The annual minima of ``stats low-flow`` are extremes of *complete* hydrological years
 only: a year in which some day has no value (an absent date or a ``NaN``) is skipped
@@ -503,7 +502,7 @@ def _half_years_of_period(
     return half
 
 
-# The variables of the frequency commands' half-year file (plan 2026-11-13, D9).
+# The variables of the frequency commands' half-year file.
 _FREQUENCY_PARAMETERS: tuple[str, ...] = ("Q", "H")
 
 

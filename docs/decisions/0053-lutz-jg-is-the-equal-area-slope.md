@@ -4,7 +4,7 @@
 - Date: 2026-11-19
 - Amends: [ADR-0024](0024-nash-by-lutz-from-the-watershed.md) (point 2: Lutz's J is no longer
   `flow_path_slope_m_per_m`; point 3: the missing field and the refusal of a zero slope)
-- Builds on: TRIAGE T3 of the literature research of the formulas of 2026-11-18,
+- Builds on: a finding of the audit of the formulas of 2026-11-18,
   [ADR-0019](0019-tc-from-the-inputs-its-source-defines.md) (each method takes the inputs its source defines, no
   substitutes) and [ADR-0050](0050-formulas-declared-by-specs.md) (formulas declared by specs)
 

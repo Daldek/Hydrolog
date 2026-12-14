@@ -1,6 +1,6 @@
 // The parts the steps of „Hydrogram zlewni” are made of, shared by its panel Dane and by
-// Sieć, which shows its network's rainfall with Hydrogram's step 2 (plan
-// 2026-11-10-network-wizard, D1, D4): a numbered step, a dense form row (the mockup's
+// Sieć, which shows its network's rainfall with Hydrogram's step 2: a numbered step, a
+// dense form row (the mockup's
 // `.frow`: the label with the symbol and the option's key, the value with its unit, a hint,
 // whom the field is needed for, the change mark and the message of a check), a select row,
 // and the texts the rows show. A control's id is the host's prefix and the field's name

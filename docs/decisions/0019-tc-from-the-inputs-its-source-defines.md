@@ -5,14 +5,13 @@
 - Amends: [ADR-0017](0017-typical-ranges-in-the-catalog.md) (the inputs of a range checked on a watershed are the one
   field the method's source defines, no longer a first choice with substitutes; the two channel ranges of
   Kerby-Kirpich are the ranges of the flow path)
-- Builds on: Nogat plan `docs/plans/2026-11-05-official-tc-inputs.md` (decisions D1-D4, D6), the research behind it
-  (sources quoted below) and Hydrograf's ADR-068, whose reason for handing tc over as a value this removes
+- Builds on: the sources quoted below and Hydrograf's ADR-068, whose reason for handing tc over as a value this
+  removes
 
 ## Context
 
-The author asked on 2026-11-05 that every calculation follow what is official in its method („Chciałbym, żeby wszystkie
-obliczenia były oparte na tym, co jest oficjalne w danej metodzie”). `WatershedParameters.calculate_tc` fed the formulas
-with whatever field it found, first choice first:
+Decided 2026-11-05: every calculation follows what is official in its method. `WatershedParameters.calculate_tc` fed
+the formulas with whatever field it found, first choice first:
 
 - Kirpich and NRCS took the length of the main channel, else the length of the watershed; Kirpich the channel slope,
   else the mean slope of the watershed, else the relief over the length; NRCS the mean slope, else the channel slope,
@@ -84,7 +83,7 @@ be timed in Hydrolog with Hydrograf's inputs: Hydrograf's ADR-068 hands tc over 
   (the guide's Kamiennik: Kirpich 162.9 → 187.4 min, NRCS 377.5 → 399.8 min, Kerby-Kirpich 187.2 → 208.9 min, so the
   example's hydrograph changes), Giandotti without a mean elevation is refused instead of using the middle of the range.
   A watershed whose given fields were the official ones keeps its numbers.
-- Hydrograf can send the fields it measures and Hydrolog computes the same method from them (Nogat plan, step 2): the
+- Hydrograf can send the fields it measures and Hydrolog computes the same method from them: the
   hand-off can carry `tc_method` instead of `tc_min`.
 - `hydrolog.testing.watershed()` gives a flow path by default (6 km at 0.02, the length and relief of its default
   catchment), so the default subcatchment is still timed by Kirpich.

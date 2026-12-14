@@ -1,5 +1,5 @@
-// Live recompute of „Hydrogram zlewni” and „Statystyka przepływów” (plan 2026-11-02, D13;
-// plan 2026-11-06, D9), a pure module without Preact: a change of valid data schedules a run
+// Live recompute of „Hydrogram zlewni” and „Statystyka przepływów”, a pure module without
+// Preact: a change of valid data schedules a run
 // 250 ms later and every further change restarts the delay; a newer request aborts the older
 // one still in flight, and only the outcome of the newest is reported (a sequence number).
 // „Liczenie…” starts 150 ms after a request that has not finished; invalid data cancel what

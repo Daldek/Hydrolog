@@ -1,13 +1,13 @@
-"""The hand-off envelope ``nogat-handoff/1`` the GUI writes and reads (plan D15, S6).
+"""The hand-off envelope ``nogat-handoff/1`` the GUI writes and reads.
 
 ``handoff-1`` is Nogat's schema, which Szkarpawa ships unchanged
 (:mod:`szkarpawa.schemas`); Hydrolog never defines the envelope. Its examples
 validate, and so do their payloads against ``hydrolog-network/1``, which the envelope
-leaves to its owner. The first, the complete form of D15, gives the result it
+leaves to its owner. The first, the complete form, gives the result it
 records, and its one subcatchment computes as ``hydrograph generate`` computes the
 options it maps to: the equivalence by which Hydrogram zlewni writes and reads a
 hand-off. The second, a network of Hydrograf with the origin of each node
-(``node_provenance``, plan 2026-11-10-network-wizard, D9), names only nodes of its
+(``node_provenance``), names only nodes of its
 payload, and its payload lacks only the section of its reach, which Hydrograf leaves to
 the person in Sieć (Manning's n and the bottom width).
 """

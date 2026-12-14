@@ -25,15 +25,15 @@ agree:
 - the library had constants per module (`time/concentration.py`, `runoff/*`, `statistics/high_flows.py`), several of
   them without a source: Kirpich's length of 0.001-80 km, the length and slope of the NRCS lag, Giandotti's length and
   elevation difference, the length and slope of FAA;
-- the GUI's explanations (i) and notes kept their own copies, `{option, min, max, source}` in `labels/info/*.js`
-  (plan [2026-11-02-hydrolog-gui.md](../plans/2026-11-02-hydrolog-gui.md), D16), some of them quoting the library's
+- the GUI's explanations (i) and notes kept their own copies, `{option, min, max, source}` in `labels/info/*.js`,
+  some of them quoting the library's
   thresholds as „próg ostrzeżenia Hydrologu” and some with sources the library did not use (the areas of Kirpich's
   data, of the SCS unit hydrograph and of the Lutz method);
 - the option descriptions of the catalog repeated the numbers in prose.
 
 So the GUI could warn where the library did not, and an agent or a CLI user saw neither the GUI's ranges nor any source.
-The author decided on 2026-11-04 that Hydrolog is the only source of the typical ranges and that each range names its
-literature (the plan's erratum of that date, which supersedes D16's GUI-owned ranges).
+Decided 2026-11-04: Hydrolog is the only source of the typical ranges, and each range names its literature; the GUI
+keeps no ranges of its own.
 
 ## Decision
 
@@ -52,7 +52,7 @@ literature (the plan's erratum of that date, which supersedes D16's GUI-owned ra
   change with its source. The area, an argument of Giandotti's formula only, is checked by
   `WatershedParameters.calculate_tc` against the data of Kirpich, NRCS, Kerby and Kerby-Kirpich (`details.field`
   `area_km2`); `uh scs`, `uh snyder` and `uh nash` with the Lutz options check theirs. One exception: no published
-  range of a given Nash cascade was found, and the author decided on 2026-11-04 to keep n 1-10 and K 10-200 min as
+  range of a given Nash cascade was found, so n 1-10 and K 10-200 min are kept (decided 2026-11-04) as
   to be verified: `verified` false, the source „Hydrolog; no published source, to be verified”, and a value outside
   them warns with `OutsideUnverifiedRange`, a subclass of `OutsideTypicalRange` with the same `details` keys
   (`field` included) and its own notice code `outside_unverified_range`. A filter on `OutsideTypicalRange` still
@@ -104,4 +104,4 @@ literature (the plan's erratum of that date, which supersedes D16's GUI-owned ra
   GUI would lose the sources it shows, or need a second call.
 - **A separate command for the ranges:** a new command, MCP tool and result schema that every client would call next
   to `commands schema`, although a range belongs to the command that checks it.
-- **Ranges kept by the GUI (D16):** two copies drift, and an agent or the CLI never sees them.
+- **Ranges kept by the GUI:** two copies drift, and an agent or the CLI never sees them.

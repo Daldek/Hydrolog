@@ -1,4 +1,4 @@
-"""The examples in the docstrings run (TRIAGE T14): a curated list of modules.
+"""The examples in the docstrings run: a curated list of modules.
 
 ``scripts/gate.sh`` runs ``pytest tests``, which does not collect the docstrings of
 ``src/``; this test runs the examples of the modules listed below. A module joins

@@ -1,4 +1,4 @@
-"""The guide, „Instrukcja” and the welcome dialog (plan S7, D10, D18) in Chromium.
+"""The guide, „Instrukcja” and the welcome dialog in Chromium.
 
 The guide (``guide/``) is a page of its own under the app's top bar: it starts with
 the plain-words part „Na start”, its contents lead to every chapter, every section of

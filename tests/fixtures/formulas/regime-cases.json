@@ -1244,7 +1244,7 @@
   },
   "intermediate_rounding": [],
   "conventions": [
-   "the coefficients of IMGW-PIB's monthly mean discharges at Kłodzko (station 150160180, mies_1971 ... mies_2015, extremum code 2; hydrological year 1997 is absent from the files, 44 years), tests/fixtures/imgw_klodzko/imgw_150160180_mies_1971_2015.csv: each month's mean of its yearly means over the mean of all months weighted by their days (the audit's trend-regime-oracles/make_cases.py); the test recomputes them from the file",
+   "the coefficients of IMGW-PIB's monthly mean discharges at Kłodzko (station 150160180, mies_1971 ... mies_2015, extremum code 2; hydrological year 1997 is absent from the files, 44 years), tests/fixtures/imgw_klodzko/imgw_150160180_mies_1971_2015.csv: each month's mean of its yearly means over the mean of all months weighted by their days; the test recomputes them from the file",
    "the June coefficient 1.0005 lies 0.05 % above the limit 100 %, within the rounding of the monthly means (three significant digits): the type is not robust to that rounding (type 2 below the limit)",
    "spring month the larger of March and April, summer month the largest of June to August, 'nearly equal' at least 0.95 of spring, the types tested in the order 5, 4, 1 to 3 (Hydrolog's reading, ADR-0031)"
   ],

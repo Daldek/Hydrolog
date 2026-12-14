@@ -2,8 +2,7 @@
 
 - Status: accepted
 - Date: 2026-11-14
-- Builds on: Nogat DEV-15.13 and ECO-067, kit 0.7.0 (Nogat `develop` `229ade3`), Nogat's plan
-  `docs/plans/2026-11-13-admin-panel.md` (step 2)
+- Builds on: Nogat DEV-15.13 and ECO-067, kit 0.7.0 (Nogat `develop` `229ade3`)
 - Amends: [ADR-0016](0016-gui-feedback-and-data-dir.md) (the admin page and the answer of `PATCH`) and
   [ADR-0034](0034-a-public-gui-regulamin-limit-logs-totals.md) (the daily totals leave out the admin panel)
 - Amended by [ADR-0072](0072-the-admin-panel-says-what-each-daily-total-counts.md) (2026-11-21): the page loads
@@ -54,7 +53,7 @@ exactly `/admin`, `/admin/*` and `/api/admin/*`.
 
 ## Consequences
 
-- The deployment protects `/admin`, `/admin/*` and `/api/admin/*` (Cloudflare Access on the test deployment) and sets
+- The deployment protects `/admin`, `/admin/*` and `/api/admin/*` (behind an authenticating proxy such as Cloudflare Access) and sets
   the key file named by `HYDROLOG_ADMIN_API_KEY_FILE` in the unit, as before.
 - A key kept by the old page under `hydrolog-gui/admin-key/1` is not read: the operator signs in once more.
 - A script that read `{"status": "ok"}` from `PATCH` gets the report; its status code is still 200.

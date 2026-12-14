@@ -270,7 +270,7 @@ class TestErrorsOfObserwator:
 
 
 class TestCommandLine:
-    """The CLI line of the author's smoke test."""
+    """The CLI line of a smoke test."""
 
     LINE = (
         "precip",

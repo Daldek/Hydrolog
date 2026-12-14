@@ -1,4 +1,4 @@
-// The status badge of the top bar: the active section's state of its result (plan D13):
+// The status badge of the top bar: the active section's state of its result:
 // ok „Wynik aktualny”, busy „Liczenie…”, stale „Dane zmienione: oblicz ponownie”, invalid
 // „Dane niepełne”, error „Błąd danych”. A section sets it with useStore("status").
 

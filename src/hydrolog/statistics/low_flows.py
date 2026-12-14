@@ -1089,7 +1089,7 @@ FISHER_TIPPETT: Final = FormulaSpec(
         Oracle(
             kind="frozen",
             description="evd 2.3.7.1 fgev and extRemes 2.2.1 fevd on the negated "
-            "minima of a small stream (the research of 2026-11-18): log-likelihood "
+            "minima of a small stream: log-likelihood "
             "54.537, Q10 0.017422 m3/s",
             test="tests/unit/test_maximum_likelihood.py "
             "(test_small_stream_low_flows_are_the_maximum_and_never_negative)",

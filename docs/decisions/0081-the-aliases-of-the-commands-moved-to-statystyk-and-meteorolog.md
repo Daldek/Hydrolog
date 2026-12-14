@@ -2,12 +2,12 @@
 
 - Status: accepted
 - Date: 2026-12-08
-- Builds on: Nogat plan `docs/plans/2026-12-06-computation-tools.md` (approved by Fable for the author on 2026-12-06),
-  step H1; Nogat ECO-108 (Hydrolog's deprecated aliases of the moved commands through `0.14.x`, a bounded exception
+- Builds on: the decision of 2026-12-06 on the computation tools; Nogat ECO-108 (Hydrolog's deprecated aliases of
+  the moved commands through `0.14.x`, a bounded exception
   to principle 12), CMP-2.9 (`computation_version` and the reference corpus) and CMP-6.11 (the simulated coverage of
   an interval); [ADR-0080](0080-hydrolog-on-szkarpawa.md) (Hydrolog on Szkarpawa, the corpus); Szkarpawa `0.4.0`
   (`Command.replaced_by`, `Tool.listed_commands()`, `Tool.removed_in`), Statystyk `0.2.1` and Meteorolog `0.1.1`
-  (steps S1 and M1, pinned by their tags)
+  (pinned by their tags)
 - Amends: [ADR-0074](0074-intervals-of-the-quantiles-and-of-the-median-annual-flow-duration-curve.md) (the coverage
   of the intervals, simulated nightly, is Statystyk's with the interval specs) and
   [ADR-0075](0075-hydrolog-server-rest-from-the-catalog-jobs-and-nogat-server.md) (the GUI's server also serves
@@ -15,7 +15,7 @@
 
 ## Context
 
-Steps S1 and M1 of Nogat's plan cut the general statistics of Hydrolog `0.12.0` into Statystyk (`statystyk`) and
+The general statistics of Hydrolog `0.12.0` were cut into Statystyk (`statystyk`) and
 the meteorological statistics into Meteorolog (`meteorolog`), each a Nogat computation tool on Szkarpawa with its own
 CLI, MCP server, REST server and Python functions, and with results equal to Hydrolog's on the corpus inputs they
 share. Fifteen of Hydrolog's 63 commands now have a replacement there:
@@ -40,7 +40,7 @@ share. Fifteen of Hydrolog's 63 commands now have a replacement there:
 
 Obserwator (up to `3.8`) and Retman call these commands as a program and check the envelope's `schema` and `tool`;
 ECO-108 lets Hydrolog keep them for one minor version as deprecated aliases, so that the consumers move to the new
-programs on their own schedule (Obserwator's step O1), and removes them in `0.15.0`. The hydrological statistics
+programs on their own schedule, and removes them in `0.15.0`. The hydrological statistics
 (characteristic values, low flows, baseflow, regime, signatures, runoff volumes, the hydrological year) stay
 Hydrolog's. The GUI's „Statystyka przepływów” and „Wszystkie polecenia” computed the moved analyses through
 Hydrolog's own routes.

@@ -96,7 +96,7 @@ def visitor():
 
 
 def assert_secure(response):
-    """The security headers of every response (plan D8)."""
+    """The security headers of every response."""
     assert response.headers["content-security-policy"].startswith("default-src 'self'")
     assert response.headers["x-frame-options"] == "DENY"
     assert response.headers["x-content-type-options"] == "nosniff"

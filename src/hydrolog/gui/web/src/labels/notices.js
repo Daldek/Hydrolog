@@ -1,5 +1,5 @@
 /**
- * Notices of results in Polish (plan D16): one text per stable code of the NOTICES
+ * Notices of results in Polish: one text per stable code of the NOTICES
  * registries of Hydrolog and of Statystyk, whose analyses the page runs (Nogat ECO-108),
  * filled from the notice's `details`. A text with values has a plain form for a
  * notice without them (`route network` gives its nodes' notices only `node_id`), may

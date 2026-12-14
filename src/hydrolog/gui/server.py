@@ -1,4 +1,4 @@
-"""The standalone GUI server: ``hydrolog gui serve`` (plan D3, D8; ADR-0075).
+"""The standalone GUI server: ``hydrolog gui serve`` (ADR-0075).
 
 :func:`serve` is Szkarpawa's :func:`szkarpawa.server.serve` of Hydrolog's tool with the
 GUI's app (:func:`hydrolog.gui.create_app`): the same server, its ``/api/v1`` and the

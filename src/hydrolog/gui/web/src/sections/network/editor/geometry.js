@@ -1,5 +1,5 @@
-// The geometry of Sieć's canvas (plan 2026-11-10-network-editor, D5, D6, D10): a pure
-// module without Preact or the DOM, which Nogat's kit can wrap (GUI plan D9). A position
+// The geometry of Sieć's canvas: a pure
+// module without Preact or the DOM, which Nogat's kit can wrap. A position
 // is a cell of ADR-0013's grid, `x` growing downstream and `y` sideways: `{x, y}` in the
 // document and the section's inputs, `[x, y]` here. The canvas draws the grid turned, the
 // sources at the top and the outlet at the bottom: a node's column is its `y` and its row
@@ -251,7 +251,7 @@ function inflowsOf(skeleton) {
 }
 
 /**
- * Rows for a network that Hydrolog cannot lay out yet (D10): each node on the row of its
+ * Rows for a network that Hydrolog cannot lay out yet: each node on the row of its
  * longest distance from a headwater (the headwaters on row 0, at the top), the nodes of a
  * row side by side in the order of the document, centred on column 0. A node in a cycle,
  * or below one, has no such distance and goes on the row after the last.
@@ -296,7 +296,7 @@ export function provisionalRows(skeleton) {
 }
 
 /**
- * The cells of the nodes of an opened network that has positions (D10): a node keeps the
+ * The cells of the nodes of an opened network that has positions: a node keeps the
  * cell of its position unless a node before it took that cell; every other node goes to
  * the free cell nearest the node it flows into (above it), else nearest a placed inflow
  * (below it), else after the nodes placed. Nodes are placed downstream first, so the
@@ -634,7 +634,7 @@ export function pictureOf(skeleton, areas) {
 }
 
 /**
- * The nearest node from a node in a direction of the turned picture (the arrow keys, D7):
+ * The nearest node from a node in a direction of the turned picture (the arrow keys):
  * among the nodes ahead of it, those within 45 degrees of the direction first, then the
  * nearest; ties to the node first in `nodes`.
  *
@@ -685,7 +685,7 @@ export function onRoute(route, cell) {
 }
 
 /**
- * The edges that run through a node other than their two (D5): a hint, not a problem, as
+ * The edges that run through a node other than their two: a hint, not a problem, as
  * Hydrolog draws a given layout as it is placed; „Uporządkuj” lays the network out anew.
  *
  * @param {{nodes: Array<{id: string, cell: [number, number]}>, edges: Array<{from: string,

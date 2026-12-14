@@ -13,7 +13,7 @@
 
 [ADR-0050](0050-formulas-declared-by-specs.md) issues the standard's notice `outside_applicability` as Hydrolog's warning `OutsideTypicalRange`, code
 `outside_typical_range`, for an input outside its applicability range, so that no consumer sees a new code before the
-coordinated rename (plan of the computation standard, step 5). Two notices of the standard had no warning in the library
+coordinated rename. Two notices of the standard had no warning in the library
 and `hydrolog._formulas` refused them with a `TypeError`:
 
 - **A violated applicability constraint** (CMP-3.3): a condition between inputs, or on their number, under which a
@@ -35,7 +35,7 @@ and `hydrolog._formulas` refused them with a `TypeError`:
    and the source of the violated constraint; they are `null` for an input outside its own range. A range with one end
    (`minimum` or `maximum` `null`) is worded by that end („… is below its typical minimum 12”). Every notice of the
    code carries the three keys, because the warnings of the library have fixed details. The message stays a function
-   of the code's registry entry and the details (plan D16 of the GUI): `NoticeSpec.message(details)` fills the
+   of the code's registry entry and the details: `NoticeSpec.message(details)` fills the
    template, or, for a code made from a library warning (`NoticeSpec.warning`), words it by the class
    (`HydrologWarning.message_of(details)`), which is how a range with one end gets its own sentence.
 3. **The notice `unreferenced_formula`.** `hydrolog._warnings.UnreferencedFormula`, level `info`, details `formula`,

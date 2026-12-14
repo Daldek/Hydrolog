@@ -3,9 +3,8 @@
 - Status: accepted
 - Date: 2026-11-19
 - Builds on: [ADR-0050](0050-formulas-declared-by-specs.md) (formulas declared by specs, Nogat's computation standard,
-  CMP §1–§9), the plan of the standard (Nogat `docs/plans/2026-11-18-computation-standard.md`, step 5: SPI and the
-  meteorological indices after the SCS-CN, tc, unit hydrograph and flood frequency families), the research
-  `meteo-indices` of 2026-11-18 (its reference cases and open questions) and
+  CMP §1–§9; SPI and the meteorological indices get their specs after the SCS-CN, tc, unit hydrograph and flood
+  frequency families), the audit of the meteorological indices of 2026-11-18 and
   [ADR-0044](0044-normals-spells-frost-days-and-the-hydrothermal-season.md)
 - Amends: [ADR-0032](0032-meteorological-statistics-of-a-station-the-group-meteo.md) (point 5: the classes of a year
   and the fit of the SPI)
@@ -19,7 +18,7 @@ function whose inputs are numbers, arrays of numbers or choices, named with thei
 functions take dates, flags and years and return documents of months, years and periods, so their own signatures cannot
 be specs.
 
-Besides the conventions the research asked to state, the specs must settle one reading of a source: Kaczorowska's
+Besides the conventions the audit asked to state, the specs must settle one reading of a source: Kaczorowska's
 classes are ranges of whole percents while the code rounded the percentage with Python's `round`, a half to even, so
 74.5 % was very dry and 75.5 % dry, 110.5 % normal and 111.5 % wet (the classes were no longer intervals).
 

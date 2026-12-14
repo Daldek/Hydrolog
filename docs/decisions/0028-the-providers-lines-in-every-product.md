@@ -3,8 +3,7 @@
 - Status: accepted
 - Date: 2026-11-13
 - Builds on: Nogat DEV §20 (DEV-20.1 to DEV-20.8) and ECO-060 (Nogat `fix/provider-attribution`, `bbb58a8`,
-  `edd559b`, `6f75180`), the author's order of 2026-11-13, plan
-  [2026-11-13-provider-attribution](../plans/2026-11-13-provider-attribution.md)
+  `edd559b`, `6f75180`)
 - Amends: [ADR-0002](0002-result-envelope-and-domain-documents.md) (the envelope gains `attribution` and
   `terms_notice`) and [ADR-0018](0018-pmaxtp-through-obserwator.md) (PMAXTP's own lines replace the attribution of
   the general terms of IMGW-PIB)

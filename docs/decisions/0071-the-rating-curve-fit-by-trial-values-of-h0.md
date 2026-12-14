@@ -5,8 +5,8 @@
 - Builds on: [ADR-0063](0063-the-station-statistics-by-specs.md) (spec `rating_curve_fit`, the precondition
   `least_squares_minimum`), [ADR-0055](0055-the-frequency-estimators-refuse-by-preconditions-and-search-within-bounds.md)
   (a search within bounds, an end at a bound is no minimum), [ADR-0041](0041-implausible-rating-curves-flagged-not-refused.md)
-  (implausible curves flagged, not refused); Nogat PROGRESS Next 6 and 7 (the fit that does not converge at
-  Obserwator's stations, to be examined), the author's decisions of 2026-11-21 (planned fixes go into 0.9.0)
+  (implausible curves flagged, not refused); the fit that does not converge at Obserwator's stations, and the
+  decisions of 2026-11-21 (planned fixes go into 0.9.0)
 
 ## Context
 
@@ -57,9 +57,9 @@ for every fit of these stations:
 - A fit costs one profile: about 0.1 s for a few thousand pairs, under 2 s for 16,000.
 - With `years_per_period`, a curve of all the pairs without a minimum refuses the whole result, although its periods
   have curves. Giving the periods with a null curve of all the pairs and a notice changes the meaning of
-  `hydrolog-hydrometrics-rating-curve/1` (its curve fields are required numbers). Decided by the author on 2026-11-21:
-  the refusal stays; the periods without the curve of all the pairs go into version 2 of the document (AGI-4.1),
-  made once more changes of it are collected ([PROGRESS](../PROGRESS.md), Next 14).
+  `hydrolog-hydrometrics-rating-curve/1` (its curve fields are required numbers). Decided on 2026-11-21: the refusal
+  stays; the periods without the curve of all the pairs go into version 2 of the document (AGI-4.1), made once more
+  changes of it are collected.
 
 ## Alternatives considered
 

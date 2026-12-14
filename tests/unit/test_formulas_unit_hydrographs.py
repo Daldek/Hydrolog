@@ -592,7 +592,7 @@ def test_the_generator_keeps_the_volume_of_every_model(model, params, timestep_m
     """The runoff hydrograph holds the effective rainfall over the watershed.
 
     Hand-written (CMP-6.5): the generator composes the specs scs_cn_runoff, a unit
-    hydrograph and uh_convolution, and no spec declares the composition. The research
+    hydrograph and uh_convolution, and no spec declares the composition. The
     case generator-volume-conservation-property (A 45 km2, CN 80, tc 90 min, 2, 5, 12,
     20, 9, 4 and 2 mm in seven steps) measured 0.9943 to 1.0006 of Pe A.
     """

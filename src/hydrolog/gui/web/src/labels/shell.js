@@ -1,6 +1,6 @@
 /**
  * Texts of the shell: the top bar, the rail, the panels Dane | Wykresy | Wyniki and the
- * second left panel beside Dane (ViewLayout's `detail`, plan 2026-11-10-network-wizard D2),
+ * second left panel beside Dane (ViewLayout's `detail`),
  * the phone sheets, the status badge, „Instrukcja”, the welcome dialog and the link to the
  * regulamin of a public GUI. `sections` names every section by its id (router.js), the titles of
  * the sections of the rail.

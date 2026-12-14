@@ -20,8 +20,7 @@
 
 ## Context
 
-Nogat's plan `docs/plans/2026-11-13-gui-terms.md` (approved 2026-11-13, step 4) and its standard DEV-15.7 to DEV-15.12
-and DEV-18.1 give every public GUI, one that a deployment opens to anyone without signing in, one regulamin (kit 0.4.0,
+Nogat's standard DEV-15.7 to DEV-15.12 and DEV-18.1 give every public GUI, one that a deployment opens to anyone without signing in, one regulamin (kit 0.4.0,
 regulamin 1.0) and the rules its text describes: a request limit per address held in memory only, no IP address in
 any log, logs deleted after 14 days, anonymous daily totals, and „Zgłoś uwagę” with no contact field. Hydrolog's GUI
 had none of them: uvicorn's access log was off, but the page kept a session in the cookie `hydrolog_gui` with the
@@ -44,7 +43,7 @@ run them.
   log. Every view of the app shows a status bar at its foot with the statement of DEV-15.8 and „Regulamin” (a new tab),
   the app menu gets `terms`, and the guide's page shows the same footer from `GET api/terms`.
 - **The request limit** (DEV-15.9). Per client address, the ASGI `client`, which uvicorn takes from `X-Forwarded-For`
-  only for a connection from `FORWARDED_ALLOW_IPS` (`127.0.0.1` by default: `cloudflared` on the same machine): at
+  only for a connection from `FORWARDED_ALLOW_IPS` (`127.0.0.1` by default: a proxy such as `cloudflared` on the same machine): at
   most `request_limit` requests in a window of `request_window` seconds from the address's first counted request (new
   settings, default 300 and 60, DEV-18.1 order). Static files are not counted, nor the reads of the catalog documents
   (`api/commands…`, `api/schemas/…`): they are the same for everyone while the server runs, the page caches them, and
@@ -77,7 +76,7 @@ run them.
   the person's files are on the server only while they compute with them. Downloads of the session's files go through
   `fetch` and a `Blob`, since a plain link cannot carry the header.
 - **The admin page stays the operator's**: `admin/` and `api/admin/feedback[/{id}]`, with `X-Admin-Key`, behind
-  Cloudflare Access in a public deployment ([`docs/USAGE.md`](../USAGE.md)).
+  an authenticating proxy (Cloudflare Access, for example) in a public deployment ([`docs/USAGE.md`](../USAGE.md)).
 
 ## Consequences
 

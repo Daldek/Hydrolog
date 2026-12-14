@@ -40,7 +40,7 @@ SHAPES = [
     for fan_in, deep in ((1, 0.0), (3, 0.5), (12, 0.0))
 ]
 
-# Nogat's example of a network hand-off (plan 2026-11-10-node-provenance-in-handoff):
+# Nogat's example of a network hand-off:
 # Hydrograf gives the reach R1 its length and slope, not its section
 NOGAT_EXAMPLE: dict[str, Any] = {
     "schema": "hydrolog-network/1",

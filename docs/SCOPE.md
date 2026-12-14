@@ -352,15 +352,14 @@ inundation, backwater and structures stay with Hydraulik, HEC-RAS and IMGW HD.
   `route schematic` returns the layout without values and computes nothing ([ADR-0015](decisions/0015-catalog-additions-for-the-gui.md)), also of
   the structure alone of a draft whose nodes miss their values (`--structure-only`, [ADR-0025](decisions/0025-the-structure-alone-in-the-schematic.md))
 - Not in scope: variable-parameter Muskingum-Cunge and compound sections, kinematic and dynamic
-  waves, reservoir operation (gates and release rules: the outflow is the one the table gives;
-  plan [`docs/plans/2026-10-24-flood-routing.md`](plans/2026-10-24-flood-routing.md))
+  waves, reservoir operation (gates and release rules: the outflow is the one the table gives)
 
 #### 2.1.12 Module `gui` - Web GUI (v0.8.0, ADR-0014)
 
 A browser GUI in Polish and in Nogat's visual identity for people who compute with Hydrolog,
 started with `hydrolog gui serve` (extra `hydrolog[gui]`: Starlette, uvicorn and Obserwator;
 127.0.0.1:8070 by default). The entry point group `nogat.gui`, through which Nogat's GUI platform
-was to host it, is removed (the Latarnik plan's G8): Latarnik reaches each tool's own server.
+was to host it, is removed: Latarnik reaches each tool's own server.
 
 - Five sections: Hydrogram zlewni (one watershed, recomputed after every change), Sieć i trasowanie
   (an editor of the network after HEC-HMS's basin model editor: elements placed on a canvas,
@@ -403,10 +402,10 @@ was to host it, is removed (the Latarnik plan's G8): Latarnik reaches each tool'
   IMGW-PIB) and keep it with the inputs ([ADR-0018](decisions/0018-pmaxtp-through-obserwator.md))
 - Not in scope: an English UI (later), saved variants or projects, a PDF output, downloading
   series; in the network editor a background map, diversions and withdrawals, and choosing,
-  copying or moving several nodes at once (plan [`docs/plans/2026-11-10-network-editor.md`](plans/2026-11-10-network-editor.md)); in
+  copying or moving several nodes at once; in
   Sieć a live hydrograph of the chosen subcatchment, an areal reduction of the network's
   rainfall or a PMAXTP point per subcatchment beyond its own rainfall, and urban regression as a
-  way of estimating Nash's n and K (plan [`docs/plans/2026-11-10-network-wizard.md`](plans/2026-11-10-network-wizard.md))
+  way of estimating Nash's n and K
 
 ---
 
@@ -444,7 +443,7 @@ was to host it, is removed (the Latarnik plan's G8): Latarnik reaches each tool'
 ### 2.3 ⏳ FUTURE SCOPE - Planned for the Future
 
 **After v0.9.0:**
-- Empirical peak flow formulas (Punzet, Bogdanowicz-Stachy) - project owner decision of 2026-10-19: in scope, but after the release then planned (then 1.0.0, released as 0.8.0: the author's decision of 2026-11-14); not in 0.9.0
+- Empirical peak flow formulas (Punzet, Bogdanowicz-Stachy) - decided 2026-10-19: in scope, but after the release then planned (then 1.0.0, released as 0.8.0 by the decision of 2026-11-14); not in 0.9.0
 - Rational method (Q = CIA) for small catchments
 - Parameter calibration
 - Uncertainty analysis (Monte Carlo)
@@ -640,8 +639,8 @@ print(f"Time to peak: {result.time_to_peak_min} min")
 | **v0.10.0** | Intervals of the quantiles and of the median annual flow-duration curve; five hydrological signatures with CAMELS-PL 2.1.0 as reference cases (patches v0.10.1, v0.10.2) | `statistics`, `gui` | ✅ Released ([ADR-0073](decisions/0073-the-signatures-of-camels-pl-as-reference-cases.md), [ADR-0074](decisions/0074-intervals-of-the-quantiles-and-of-the-median-annual-flow-duration-curve.md)) |
 | **v0.11.0** | `hydrolog server` (REST `/api/v1` of the catalog, jobs) and the web GUI as its client; the charts of Nogat's kit chart module (patch v0.11.1: English identifiers, Open Graph tags) | `catalog`, `gui` | ✅ Released ([ADR-0075](decisions/0075-hydrolog-server-rest-from-the-catalog-jobs-and-nogat-server.md) to [ADR-0078](decisions/0078-the-start-pages-open-graph-tags-from-nogat-gui.md)) |
 | **v0.12.0** | The parts of the homogeneity tests, the short months of a winter; the deprecated names of 0.11.x removed | `statistics`, `catalog` | ✅ Released ([ADR-0079](decisions/0079-the-parts-of-the-homogeneity-tests-and-the-short-months-of-a-winter.md)) |
-| **v0.13.0** | Hydrolog on Szkarpawa: the framework a dependency, `computation_version` and the reference corpus (Nogat plan `2026-12-06-computation-tools`, F2) | `tool`, `catalog`, `operations`, every group module | ✅ Released ([ADR-0080](decisions/0080-hydrolog-on-szkarpawa.md)) |
-| **v0.14.0** | The general statistics moved to Statystyk and the meteorological statistics to Meteorolog, with deprecated aliases (Nogat plan `2026-12-06-computation-tools`, H1; patches v0.14.1, v0.14.2: a test tolerance and Obserwator's pin `v3.9.8`) | `statistics`, `catalog`, `operations`, `gui` | ✅ Released ([ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)) |
+| **v0.13.0** | Hydrolog on Szkarpawa: the framework a dependency, `computation_version` and the reference corpus | `tool`, `catalog`, `operations`, every group module | ✅ Released ([ADR-0080](decisions/0080-hydrolog-on-szkarpawa.md)) |
+| **v0.14.0** | The general statistics moved to Statystyk and the meteorological statistics to Meteorolog, with deprecated aliases (patches v0.14.1, v0.14.2: a test tolerance and Obserwator's pin `v3.9.8`) | `statistics`, `catalog`, `operations`, `gui` | ✅ Released ([ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)) |
 | **v0.15.0** | The fifteen aliases and the dependency on Meteorolog removed | `catalog`, `operations` | Planned ([ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)) |
 
 ---

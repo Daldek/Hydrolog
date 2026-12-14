@@ -358,6 +358,6 @@ conventions = []
 
 [[oracles]]
 kind = "algorithm"
-description = "the same recursion ended at 0.995 of the volume as HEC-HMS ends it and rescaled to one unit: the research case clark-hec-hms-trm-oracle (tc 120 min, R 60 min, dt 10 min, A 45.3 km2), the peak within 0.5 %"
+description = "the same recursion ended at 0.995 of the volume as HEC-HMS ends it and rescaled to one unit (tc 120 min, R 60 min, dt 10 min, A 45.3 km2), the peak within 0.5 %"
 test = "tests/unit/test_formulas_unit_hydrographs.py (limit hec_truncation)"
 conventions = []

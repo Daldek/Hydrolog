@@ -302,7 +302,7 @@ def test_the_admin_panel_lists_marks_and_deletes_reports_and_shows_stats_and_sta
     expect(table.locator("tbody tr th")).to_have_text(yesterday)
     expect(table.locator("tfoot td").nth(1)).to_have_text("5")
 
-    # What each total counts (G08-4), folded under the table: every counted column
+    # What each total counts (ADR-0072), folded under the table: every counted column
     counts = page.locator(".hydrolog-admin-counts")
     expect(counts.locator("dl")).to_be_hidden()
     counts.get_by_text("Co liczą kolumny").click()

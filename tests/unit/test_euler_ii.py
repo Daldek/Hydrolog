@@ -1,7 +1,7 @@
 """The Euler type II design storm of ATV-DVWK-A 118 (``EulerIIHyetograph``).
 
-Each reference case is a published storm or an oracle of the Nogat audit of
-2026-11-18 (research ``hyetographs.md`` section 2.3, cases ``euler2-...``). The
+Each reference case is a published storm or a frozen oracle of 2026-11-18 (cases
+``euler2-...``). The
 numbers are copied as their sources print them, and each tolerance follows from that
 printing (CMP-6.1): half a unit of the last printed digit of the compared value plus
 the rounding of the printed inputs it is built from.

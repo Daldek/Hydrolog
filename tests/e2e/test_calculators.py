@@ -1,4 +1,4 @@
-"""„Kalkulatory” (plan S5, D11, D13, D14) in Chromium.
+"""„Kalkulatory” in Chromium.
 
 Against the real server of ``gui_server``, with the Kamiennik watershed in the store
 (``useStore("watershed")``, which Hydrogram zlewni sets): the comparison runs ``tc

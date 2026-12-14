@@ -1,4 +1,4 @@
-"""Station regime analyses of plan 2026-11-13 (S3): published worked examples.
+"""Station regime analyses: published worked examples.
 
 Sources of the expected values:
 

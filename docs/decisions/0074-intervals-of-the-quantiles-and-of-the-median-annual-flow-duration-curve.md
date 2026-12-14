@@ -6,8 +6,7 @@
   interval of the quantiles of an L-moments fit)
 - Amended by [ADR-0076](0076-the-charts-are-nogats-kit-chart-module.md) (2026-11-30): decision 8's `band` series is
   drawn by Nogat's kit chart module itself
-- Builds on: Nogat plan `2026-11-24-interval-estimation`, step H1 (approved by the author on 2026-11-24: „Przedziały
-  ufności: 1. liczymy oba; 2, 3, 4, 5, 6 – ok.”), Nogat ECO-091 (intervals beside point estimates, computed by Hydrolog,
+- Builds on: the decision of 2026-11-24 on interval estimation, Nogat ECO-091 (intervals beside point estimates, computed by Hydrolog,
   shown by Obserwator), CMP-2.3 and CMP-6.11 of Nogat's computation standard, ECO-090 (one chart module in the kit),
   [ADR-0050](0050-formulas-declared-by-specs.md)
 
@@ -18,8 +17,8 @@ precipitation quantiles Q_p and P_max,p of four distributions by four methods, t
 the negated annual minima, and the period-of-record flow-duration curve, whose spec said its confidence intervals were
 not computed. A design value at T of 100 to 1000 years from 30 to 60 maxima is an extrapolation, the regulation (Dz.U.
 2026 poz. 692, annex 3, note 3) adds to the check flood its error at the confidence 0.84, and KZGW (2017) computes it as
-the upper bound of a one-sided interval; the handbook said „Hydrolog tej poprawki ani przedziału ufności nie liczy”. The
-author's feedback #13 to Obserwator asked for interval estimates beside the point estimates, Hydrolog computing them and
+the upper bound of a one-sided interval; the handbook said „Hydrolog tej poprawki ani przedziału ufności nie liczy”.
+Feedback #13 to Obserwator asked for interval estimates beside the point estimates, Hydrolog computing them and
 Obserwator showing them (ECO-059); ECO-091 fixed their shape for the ecosystem: two-sided, central, at each
 `confidence_level` asked, Obserwator storing 0.95 and 0.68. The cost has to fit Obserwator's on-request computation of
 30 s and its build of every station: the L-moments fits already run 999 parametric bootstrap refits ([ADR-0048](0048-anderson-darling-critical-values-by-a-parametric-bootstrap.md)), a
@@ -62,8 +61,8 @@ maximum-likelihood refit takes about 0.15 s.
    narrowest symmetric pair of order statistics Q(k), Q(N + 1 − k) whose binomial coverage 1 − 2F(k − 1) is at least c,
    compared exactly in integers, the years taken as independent (Helsel and Hirsch 2002, sect. 3.3.1, eqs. 3.2–3.3).
    It needs 6 complete years at 0.95, 5 at 0.90 and 3 at 0.68; fewer give no interval at that level
-   (`too_few_complete_years`). The source is Helsel and Hirsch, not eq. (10) of Vogel and Fennessey (p. 497) that the
-   plan named: its bounds, the α/2 and 1 − α/2 quantiles of the n annual values, are the central range of the annual
+   (`too_few_complete_years`). The source is Helsel and Hirsch, not eq. (10) of Vogel and Fennessey (p. 497): its
+   bounds, the α/2 and 1 − α/2 quantiles of the n annual values, are the central range of the annual
    values, which brackets one year's value rather than the median and does not narrow as n grows. Reference case:
    Helsel and Hirsch's example 2 (25 arsenic concentrations, 4.8 ≤ C_0.5 ≤ 110 at α = 0.044); oracle: SciPy's
    `quantile_test` and the binomial coverage in exact rational arithmetic. The period-of-record curve
@@ -106,7 +105,7 @@ maximum-likelihood refit takes about 0.15 s.
   Świerzawa, the Czarna Woda at Bukowna, by daily values and by IMGW-PIB's half-years) gets `nonregular_fit`.
 - The coverage of the delta method at 30 values is the method's: in the records of 2026-11-25 below c at long return
   periods for the GEV; it is reported, not forced to c.
-- Clients that read the results (Obserwator in step O1, Hydrolog's GUI) must accept `null` methods and bound
+- Clients that read the results (Obserwator, Hydrolog's GUI) must accept `null` methods and bound
   elements; Archiwista and Hydrograf read none of these results.
 - `mpmath` is a development dependency (the exact oracles).
 

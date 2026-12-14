@@ -1,5 +1,5 @@
 // The depth of PMAXTP (ADR-0018) for the point, p, duration and method of step 2, for
-// whichever section shows the step (plan 2026-11-10-network-wizard, D4): Hydrogram zlewni
+// whichever section shows the step: Hydrogram zlewni
 // on its channel "hydrograph-pmaxtp", Sieć for its network's rainfall on "network-pmaxtp". The
 // depth remembered with the inputs (`pmaxtp_fetched`) is used while it was fetched for the
 // same options (and, for Euler II, holds the depth-duration curve of the answer: a depth kept

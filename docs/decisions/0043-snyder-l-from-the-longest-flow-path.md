@@ -4,7 +4,7 @@
 - Date: 2026-11-18
 - Builds on: [ADR-0024](0024-nash-by-lutz-from-the-watershed.md) (Lutz's L from the longest flow path, for the same
   reason) and [ADR-0019](0019-tc-from-the-inputs-its-source-defines.md) (each method takes the inputs its source
-  defines); finding T4 of the formula audit of 2026-11-18 (`ct-research/TRIAGE.md`, `unit-hydrographs.md` §16)
+  defines); a finding of the formula audit of 2026-11-18
 
 ## Context
 

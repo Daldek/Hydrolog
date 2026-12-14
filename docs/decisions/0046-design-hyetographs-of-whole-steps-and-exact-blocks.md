@@ -2,8 +2,8 @@
 
 - Status: accepted
 - Date: 2026-11-18
-- Builds on: the audit of the formulas of 2026-11-18 (Nogat CMP-7, research `hyetographs.md` sections 1, 4, 5, 6
-  and 9; TRIAGE T35, T6 and the Hydrolog part of T26) and [ADR-0042](0042-the-euler-type-ii-storm-from-a-depth-duration-curve.md),
+- Builds on: the audit of the formulas of 2026-11-18 (Nogat CMP-7) and
+  [ADR-0042](0042-the-euler-type-ii-storm-from-a-depth-duration-curve.md),
   whose Euler type II storm already refused a duration that is not a whole number of steps
 - Amends: [ADR-0012](0012-network-objects-rainfall-and-runoff.md) (a design storm of a network is cut into whole
   steps of the network, and the notice `duration_not_covered` of a node is gone), [ADR-0015](0015-catalog-additions-for-the-gui.md)

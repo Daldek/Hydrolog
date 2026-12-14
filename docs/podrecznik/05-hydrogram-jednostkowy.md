@@ -322,7 +322,7 @@ liczy wtedy hydrogram na krokach pośrednich i uśrednia go, zachowując objęto
 uwagę `uh_substeps`. Podawany przepływ $q_p$ jest zawsze wartością ze wzoru dla czasu trwania $D$:
 gdy $T_p$ wypada między chwilami kroku, największa rzędna jest od niego trochę mniejsza, a przy
 krokach pośrednich — wyraźnie mniejsza ([ADR-0057](../decisions/0057-the-unit-hydrographs-declared-by-specs.md)). Czy wynik powinien podawać największą rzędną,
-pozostaje otwartym pytaniem autora.
+pozostaje pytaniem otwartym.
 
 **Zakres stosowania.** NEH 630 (s. 16-4) zaleca, by zlewnia cząstkowa nie przekraczała powierzchni
 podanej w ramce i by zlewnie cząstkowe nie różniły się zbyt mocno wielkością (założenia ramki);
@@ -1012,7 +1012,7 @@ hydrolog hydrograph generate --watershed '{"name":"Niedźwiadka km 3+450","area_
 
 daje kulminację 14,03 m³/s po 21 h, o 2,7 % więcej niż 13,66 m³/s źródła. Hydrolog świadomie
 zostaje przy postaci dla $\Delta t \to 0$, spójnej z dokładnym uśrednieniem IUH (konwencje ramki);
-możliwość wyboru postaci zależnej od kroku czeka na decyzję autora (TRIAGE T2). Rozstrzygnąć to może
+możliwość wyboru postaci zależnej od kroku pozostaje pytaniem otwartym. Rozstrzygnąć to może
 dopiero oryginał Lutza (1984), niedostępny w otwartym dostępie. W raporcie z obliczeń trzeba więc
 podawać, którą postać przyjęto.
 
@@ -1428,5 +1428,4 @@ rozkładu opadu w czasie.
 
 Decyzje projektowe Hydrologa przywołane w rozdziale: [ADR-0024](../decisions/0024-nash-by-lutz-from-the-watershed.md) (Nash metodą Lutza ze zlewni),
 [ADR-0043](../decisions/0043-snyder-l-from-the-longest-flow-path.md) (długość $L$ Snydera), [ADR-0053](../decisions/0053-lutz-jg-is-the-equal-area-slope.md) (spadek wyrównany $J_g$), [ADR-0057](../decisions/0057-the-unit-hydrographs-declared-by-specs.md) (hydrogram SCS i splot
-w specyfikacjach), [ADR-0058](../decisions/0058-snyder-and-clark-declared-by-specs.md) (Snyder i Clark w specyfikacjach) w katalogu `docs/decisions/`; ustalenie
-T2 przeglądu literatury (postać zależności $u_p(t_p)$ Lutza).
+w specyfikacjach), [ADR-0058](../decisions/0058-snyder-and-clark-declared-by-specs.md) (Snyder i Clark w specyfikacjach) w katalogu `docs/decisions/`.

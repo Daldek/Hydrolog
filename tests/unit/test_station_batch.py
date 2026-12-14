@@ -1,6 +1,6 @@
 """Hydrolog's commands in a batch and IMGW-PIB's half-years in frequency commands.
 
-Plan 2026-11-13, S2. ``commands batch`` is the framework's (Szkarpawa's
+``commands batch`` is the framework's (Szkarpawa's
 ``tests/unit/test_batch.py``); here only the calls of Hydrolog's commands that a batch
 refuses: one that goes online (``precip pmaxtp``), one that writes a file and Hydrolog's
 server (``gui serve``).

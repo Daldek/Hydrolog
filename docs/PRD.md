@@ -400,8 +400,8 @@ print(f"tc = {tc:.1f} min")
 
 **Acceptance criteria:**
 - [ ] Section „Sieć i trasowanie”: the schematic drawn vertically with the outlet at the bottom by the page from its own inputs, also for an incomplete network and before the first run; a document with a `position` for every node opens as placed, one without takes Hydrolog's layout of its structure (`route schematic --structure-only`) as soon as the structure has no problem, whatever values the nodes miss ([ADR-0023](decisions/0023-positions-and-descriptions-in-the-network.md), [ADR-0025](decisions/0025-the-structure-alone-in-the-schematic.md))
-- [ ] The network's time step and rainfall come first, in step 1 „Sieć” (Hydrogram zlewni's step 2: PMAXTP fetched for a point and kept, a design hyetograph or a series); a subcatchment takes it („Jak w sieci”) unless it has its own, and one with neither is the problem „Brak opadu” of its node (plan [`docs/plans/2026-11-10-network-wizard.md`](plans/2026-11-10-network-wizard.md), A2)
-- [ ] A node is chosen by a click, the arrow keys and Enter or Space, in the node list or in the node table (with „Opis” and „Odpływa do”), and opens its settings in „Dane”: a reach or a reservoir the form of its type and method (from `hydrolog-network-1.schema.json`), with a rating table editor; a subcatchment made from rainfall its panel beside „Dane”, Hydrogram zlewni's three steps with the same fields, order, checks and (i) explanations, mapped to the node by the one mapping of Hydrogram zlewni's hand-off (A1, A3)
+- [ ] The network's time step and rainfall come first, in step 1 „Sieć” (Hydrogram zlewni's step 2: PMAXTP fetched for a point and kept, a design hyetograph or a series); a subcatchment takes it („Jak w sieci”) unless it has its own, and one with neither is the problem „Brak opadu” of its node
+- [ ] A node is chosen by a click, the arrow keys and Enter or Space, in the node list or in the node table (with „Opis” and „Odpływa do”), and opens its settings in „Dane”: a reach or a reservoir the form of its type and method (from `hydrolog-network-1.schema.json`), with a rating table editor; a subcatchment made from rainfall its panel beside „Dane”, Hydrogram zlewni's three steps with the same fields, order, checks and (i) explanations, mapped to the node by the one mapping of Hydrogram zlewni's hand-off
 - [ ] „Oblicz sieć” runs `route network`; the example's outlet values equal those of `route network`; a changed reach method shows its options and marks the results stale, and so do a link and a rename, while a move and a description do not
 - [ ] Results per node (chart and parameters); the SVG schematic draws the picture of the canvas, and the exported network document keeps the positions and descriptions
 
@@ -454,8 +454,8 @@ print(f"tc = {tc:.1f} min")
 **Acceptance criteria:**
 - [ ] `hydrolog gui serve` (extra `hydrolog[gui]`) answers on 127.0.0.1:8070, `--no-browser` does not open a browser, and Ctrl+C or SIGTERM stops it with exit 0; without the extra it ends with `missing_dependency` and the hint `pip install "hydrolog[gui]"`
 - [x] `hydrolog gui serve --check` returns the plan (`hydrolog-plan/1` with `targets: []`, `url`, `port_free`) without serving; a host other than loopback adds the notice `exposed_without_auth`
-- [ ] The app of `hydrolog.gui.create_app` mounted at `/m/hydrolog/` serves the page and the API (the entry point `nogat.gui` and `gui_module()` were removed with the Latarnik plan's G8)
-- [ ] Every response carries the CSP and security headers of [ADR-0014](decisions/0014-web-gui-enters-the-scope.md); cross-site writes are refused; the page keeps no session and the server keeps no file of the person's ([ADR-0075](decisions/0075-hydrolog-server-rest-from-the-catalog-jobs-and-nogat-server.md), G4)
+- [ ] The app of `hydrolog.gui.create_app` mounted at `/m/hydrolog/` serves the page and the API (the entry point `nogat.gui` and `gui_module()` were removed)
+- [ ] Every response carries the CSP and security headers of [ADR-0014](decisions/0014-web-gui-enters-the-scope.md); cross-site writes are refused; the page keeps no session and the server keeps no file of the person's ([ADR-0075](decisions/0075-hydrolog-server-rest-from-the-catalog-jobs-and-nogat-server.md))
 - [ ] Both themes and the phone layout (390 px) work without console errors or CSP violations
 
 #### US-G08: The catalog behind the GUI
@@ -473,7 +473,7 @@ print(f"tc = {tc:.1f} min")
 #### US-G09: Building a network as in HEC-HMS
 **As** a hydrologist who knows the basin model editor of HEC-HMS
 **I want** to place the elements of a network, connect each to the one below it, name and describe them and give their parameters in the browser
-**So that** I build a network for `route network` without writing `hydrolog-network/1` by hand (plan [`docs/plans/2026-11-10-network-editor.md`](plans/2026-11-10-network-editor.md), [ADR-0023](decisions/0023-positions-and-descriptions-in-the-network.md))
+**So that** I build a network for `route network` without writing `hydrolog-network/1` by hand ([ADR-0023](decisions/0023-positions-and-descriptions-in-the-network.md))
 
 **Acceptance criteria:**
 - [ ] „Nowa sieć” opens step 1 with the time step and „Opad sieci” first and an empty canvas that asks for the rainfall before the elements; its palette adds „Zlewnia”, „Odcinek”, „Zbiornik”, „Złącze” and „Wylot” (Hydrolog's five node types; HEC-HMS's source is a subcatchment given its hydrograph, its diversion has no counterpart)
@@ -487,7 +487,7 @@ print(f"tc = {tc:.1f} min")
 #### US-G10: A network delineated by Hydrograf opens ready
 **As** a hydrologist who delineates a network at control points in Hydrograf
 **I want** it to open in Sieć laid out, with the origin of each node, and to keep those origins when I hand it on
-**So that** I give only what Hydrograf leaves to Hydrolog (the network's rainfall, the section of each reach) and still know where every value came from (plan [`docs/plans/2026-11-10-network-wizard.md`](plans/2026-11-10-network-wizard.md), A6; Nogat's `node_provenance`)
+**So that** I give only what Hydrograf leaves to Hydrolog (the network's rainfall, the section of each reach) and still know where every value came from (Nogat's `node_provenance`)
 
 **Acceptance criteria:**
 - [ ] A hand-off of a network opens in Sieć at the structure's layout, its subcatchments through the mapping of Hydrogram zlewni's inputs, every node with its origin by Nogat's precedence (the node's own `node_provenance` entry, else the hand-off's `provenance`); a key that names no node is left out, named in the load's note, and the network still opens
@@ -655,7 +655,7 @@ print(f"tc = {tc:.1f} min")
 - [ ] Publication on PyPI - with the rename to `nogat-hydrolog`; until then a release installs from its Git tag
 
 ### v0.8.0 - Flood routing *(released 2026-11-16, ADR-0007)*
-- [x] `routing` and the command group `route`: `Hydrograph`, `Reach`, lag (`route lag`), Muskingum (`route muskingum`), Muskingum-Cunge (`route muskingum-cunge`), cascade of linear reservoirs (`route cascade`), level-pool reservoir (`route level-pool`), river network (`route network`) (plan: [`docs/plans/2026-10-24-flood-routing.md`](plans/2026-10-24-flood-routing.md))
+- [x] `routing` and the command group `route`: `Hydrograph`, `Reach`, lag (`route lag`), Muskingum (`route muskingum`), Muskingum-Cunge (`route muskingum-cunge`), cascade of linear reservoirs (`route cascade`), level-pool reservoir (`route level-pool`), river network (`route network`)
 
 ### v0.9.0 - Formulas declared by specs (Nogat's computation standard)
 - [x] `nogat_formulas` - Nogat's reference module; every Tier A formula declared by its `FormulaSpec` with ranges, sources, reference cases and a `formula_version`, carried by results in `formula_versions` ([ADR-0050](decisions/0050-formulas-declared-by-specs.md)); [`docs/FORMULAS.md`](FORMULAS.md) and the handbook `docs/podrecznik/` generated from the specs

@@ -1,4 +1,4 @@
-"""Hydrolog's own warnings, with a stable code and structured details (plan D16).
+"""Hydrolog's own warnings, with a stable code and structured details.
 
 The library reports a non-fatal observation (a short sample, a skipped year...) with
 ``warnings.warn`` of a :class:`HydrologWarning`. Each observation has a subclass whose

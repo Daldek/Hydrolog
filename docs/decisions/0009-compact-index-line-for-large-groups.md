@@ -11,10 +11,8 @@
 `AGENTS.md` is generated from the catalog and may have 200 lines and 16 KiB (DOC-1.7);
 it had 164 lines and 16,073 bytes, 311 bytes below the limit, with one index line per
 command (DOC-4.2). The `route` group adds up to six commands, about 700 bytes with its
-heading. The report [2026-10-24-long-term-and-routing.md](../plans/2026-10-24-long-term-and-routing.md)
-(section 6.2, decision D10) lists three ways out: shorter summaries and flows,
-one line per group for large groups, or a larger budget from Nogat (the limit is stated
-only in DOC-1.7).
+heading. There are three ways out: shorter summaries and flows, one line per group for
+large groups, or a larger budget from Nogat (the limit is stated only in DOC-1.7).
 
 ## Decision
 
@@ -36,4 +34,4 @@ only in DOC-1.7).
 - The contract test of the index checks that every command is named exactly once, in
   catalog order, either on its own line or on the line of its compact group.
 - If the guide outgrows the budget again, shortening the summaries or asking Nogat for a
-  larger budget are the remaining options of the report.
+  larger budget are the remaining options.

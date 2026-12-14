@@ -1,4 +1,4 @@
-// Pure edits of Sieć's inputs (plan 2026-11-10-network-editor, D7, D9), without Preact or
+// Pure edits of Sieć's inputs, without Preact or
 // the DOM: each takes the section's inputs (`network`, `skeleton`, `nodes` and the rest of
 // its state) and returns new ones that share every node the edit does not change, so a
 // history of steps costs only what each step changed; an edit that cannot be made returns
@@ -32,7 +32,7 @@ export function nextId(skeleton, type) {
 }
 
 /**
- * The id of a node that comes with an id of its own (D10: a hand-off's subcatchment): that
+ * The id of a node that comes with an id of its own (a hand-off's subcatchment): that
  * id when the library would take it in the structure, else its stem (the id without its
  * last digits) with the first free number from 2 (`Z1` becomes `Z2`, `Dolna` `Dolna2`),
  * else nextId's.
@@ -66,7 +66,7 @@ function takenCells(skeleton) {
 }
 
 /**
- * Where a new element stands beside a node (D7: the palette by keys, „Dodaj węzeł”): the
+ * Where a new element stands beside a node (the palette by keys, „Dodaj węzeł”): the
  * free cell nearest the cell right of it; without the node, right of the top row (the
  * cell [0, 0] of an empty network).
  *
@@ -86,7 +86,7 @@ export function cellBeside(skeleton, id) {
 }
 
 /**
- * Where a new inflow of a node stands (D7: `D`, „Dodaj dopływ”): the free cell nearest the
+ * Where a new inflow of a node stands (`D`, „Dodaj dopływ”): the free cell nearest the
  * cell above it, upstream first.
  *
  * @param {Array<{id: string, position?: {x: number, y: number}}>} skeleton the structure
@@ -168,7 +168,7 @@ export function placeAll(inputs, positions) {
 }
 
 /**
- * Add an element on a free cell, unconnected, with empty values (D2, D7): its id is
+ * Add an element on a free cell, unconnected, with empty values: its id is
  * nextId's, the last node of the new structure.
  *
  * @param {{skeleton: object[], nodes: Object<string, object>}} inputs the section's inputs
@@ -186,7 +186,7 @@ export function addNode(inputs, type, position) {
 }
 
 /**
- * Make a node flow into another (D7): its one downstream link moves there, at the end of
+ * Make a node flow into another: its one downstream link moves there, at the end of
  * the target's inflows. The structure is not checked here (graph.js linkVerdict judges a
  * link first).
  *
@@ -215,7 +215,7 @@ export function connect(inputs, from, to) {
 }
 
 /**
- * Take away a node's downstream link (D7: „Odłącz”, „Odpływa do: brak”, a chosen link and
+ * Take away a node's downstream link („Odłącz”, „Odpływa do: brak”, a chosen link and
  * Delete).
  *
  * @param {{skeleton: object[]}} inputs the section's inputs
@@ -230,7 +230,7 @@ export function disconnect(inputs, id, to = null) {
 }
 
 /**
- * „Wstaw złącze” (D7, Q7): a node becomes a second inflow of a node that takes one only (a
+ * „Wstaw złącze”: a node becomes a second inflow of a node that takes one only (a
  * reach, a reservoir or the outlet) through a new junction on the free cell above the
  * target, which takes the target's inflows and the node and flows into the target.
  *
@@ -269,7 +269,7 @@ export function canBridge(skeleton, id) {
 }
 
 /**
- * Remove a node with its links and values (D7: „Usuń”); with `bridge` („Usuń i połącz”,
+ * Remove a node with its links and values („Usuń”); with `bridge` („Usuń i połącz”,
  * when canBridge), its inflow takes its place in the node it flowed into.
  *
  * @param {{skeleton: object[], nodes: Object<string, object>}} inputs the section's inputs
@@ -297,7 +297,7 @@ export function removeNode(inputs, id, { bridge = false } = {}) {
 }
 
 /**
- * Give a node another id (D7): every `from` that names it follows, its values move with
+ * Give a node another id: every `from` that names it follows, its values move with
  * it, and a subcatchment that reads its column of the inflows file by its id keeps that
  * column (`value_column` takes the old id). The chosen node follows too.
  *
@@ -328,7 +328,7 @@ export function renameNode(inputs, id, next) {
 }
 
 /**
- * Describe a node (D3: plain text, kept as typed; a blank text removes the description).
+ * Describe a node (plain text, kept as typed; a blank text removes the description).
  *
  * @param {{skeleton: object[]}} inputs the section's inputs
  * @param {string} id the node

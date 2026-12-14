@@ -128,7 +128,7 @@ class TestFormulaRenderer:
             tc_min=200.0,
         )
 
-        assert "0.014147" in result  # 100/7068.86, TRIAGE T8 (0.01416 until 0.8.1)
+        assert "0.014147" in result  # 100/7068.86 (0.01416 until 0.8.1)
         assert "72" in result
         assert "200" in result
 

@@ -5,7 +5,7 @@
 - Builds on: [ADR-0050](0050-formulas-declared-by-specs.md) (specs, Nogat CMP),
   [ADR-0057](0057-the-unit-hydrographs-declared-by-specs.md) and [ADR-0058](0058-snyder-and-clark-declared-by-specs.md)
   (the other unit hydrographs), [ADR-0065](0065-morphometry-and-network-indices-by-specs.md) (Strahler's order and
-  the network indices), the literature research of the unit hydrographs of 2026-11-18 (`unit-hydrographs.md`)
+  the network indices), the audit of the unit hydrographs of 2026-11-18
 
 ## Context
 

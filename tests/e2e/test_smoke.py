@@ -1,4 +1,4 @@
-"""The final smoke of the GUI (plan S7, D17) in Chromium, against the live server.
+"""The final smoke of the GUI in Chromium, against the live server.
 
 Every registered section opens as a new document at 1440 and at 390 px, in the light
 and in the dark theme, with its first visit in place (a section's example, Hydrogram

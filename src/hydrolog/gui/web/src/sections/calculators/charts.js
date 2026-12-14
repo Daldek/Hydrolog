@@ -1,5 +1,5 @@
 // The chart of „Kalkulatory”: the comparison of the tc methods as horizontal bars on a band
-// axis (plan D12), one per method, coloured by how far the method applies (ok, warn, bad)
+// axis, one per method, coloured by how far the method applies (ok, warn, bad)
 // and outlined when Hydrogram zlewni uses it; each bar is labelled with tc in minutes and
 // hours.
 

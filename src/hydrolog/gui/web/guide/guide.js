@@ -14,7 +14,7 @@ import { ThemeSwitch } from "../src/ui/top-bar.js";
 
 /**
  * The ids of the page before 0.11.1 (old: current), which published links still name:
- * permanent aliases (plan 2026-12-02-english-identifiers, E4 and Appendix B), never
+ * permanent aliases, never
  * written or offered in a link.
  */
 export const ANCHOR_ALIASES = Object.freeze({

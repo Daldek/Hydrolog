@@ -1292,8 +1292,8 @@ RATING_CURVE_FIT: Final = FormulaSpec(
     validation=(
         "none: the least squares give the curve closest to the gaugings on Q; WMO-No. "
         "1044 (sect. 1.12.2) reports no statistic of the agreement of such a fit, and "
-        "the research found no open worked example with gaugings and fitted "
-        "parameters (WMO-No. 1044, Rantz 1982, Kennedy 1984)"
+        "no open worked example with gaugings and fitted parameters is known "
+        "(WMO-No. 1044, Rantz 1982, Kennedy 1984)"
     ),
     formula_version=2,
     status="oracle only",
@@ -1702,7 +1702,7 @@ _RYBCZYNSKI = Source(
     citation="Rybczyński, M. (1932). Kilka uwag o charakterystyce przepływów. Biuletyn "
     "Towarzystwa Geofizyków w Warszawie 4-5; and his lecture notes of 1923",
     locator="not opened: the names NTW, STW and WTW and the limits of the zones are "
-    "not confirmed from the source (research of 2026-11-18, trend-regime sect. 3.12)",
+    "not confirmed from the source",
     access="author-provided",
 )
 _HISTOGRAM_SOURCE = Source(
@@ -2039,8 +2039,8 @@ TIER_B: Final = (
         "the same least squares in Hydrolog's benchmark of synthetic curves",
         source=Source(
             citation="Hydrolog, docs/COMPUTATION_PATHS.md",
-            locator="sect. 3.8, the H0 starting point (0.8.0); the R oracle of the "
-            "research starts there too (tests/oracles/rating_curve/r_rating_oracle.R)",
+            locator="sect. 3.8, the H0 starting point (0.8.0); the R oracle "
+            "(tests/oracles/rating_curve/r_rating_oracle.R) starts there too",
         ),
         constants=(
             Constant(

@@ -3,7 +3,7 @@ in the GUI's page, in Chromium.
 
 The scales the GUI's time and probability axes rest on are the module's pure
 functions, called through ``page.evaluate(import("./nogat/nogat-chart.js"))``,
-without a Node toolchain (D17): a short time axis in minutes, a long one in whole
+without a Node toolchain: a short time axis in minutes, a long one in whole
 hours, Gumbel paper. The module draws a hydrograph with its hyetograph and peak, a
 unit hydrograph, a probability plot, a band, the tc comparison and a legend of keys
 into the GUI's page (its policy, its tokens); the readout follows the keys and the

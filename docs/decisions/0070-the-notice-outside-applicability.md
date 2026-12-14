@@ -7,8 +7,7 @@
   [ADR-0050](0050-formulas-declared-by-specs.md), point 3 (the notice kept its code until the rename) and
   [ADR-0064](0064-notices-of-applicability-constraints-and-unreferenced-formulas.md), point 4 (no new code before the
   rename)
-- Builds on: Nogat's computation standard (`standards/COMPUTATIONS.md`, CMP-3.3) and its plans
-  `2026-11-18-computation-standard.md` (step 5) and `2026-11-19-hydrolog-0.9.0-consumers.md` (step 1)
+- Builds on: Nogat's computation standard (`standards/COMPUTATIONS.md`, CMP-3.3)
 
 ## Context
 
@@ -16,8 +15,7 @@ CMP-3.3 gives an input inside its physical range but outside its applicability r
 constraint, a notice of level `warning` with the code `outside_applicability`. Hydrolog issued it as
 `outside_typical_range` (warning `OutsideTypicalRange`), its code since [ADR-0015](0015-catalog-additions-for-the-gui.md), so that no consumer saw a new code
 before one release renamed it for all of them ([ADR-0050](0050-formulas-declared-by-specs.md), point 3; [ADR-0064](0064-notices-of-applicability-constraints-and-unreferenced-formulas.md), point 4). That release is 0.9.0, a minor
-with other breaking changes, whose consumers (Hydrograf, Retman, Obserwator) move to it together (the plan of the
-consumers, step 1).
+with other breaking changes, whose consumers (Hydrograf, Retman, Obserwator) move to it together.
 
 ## Decision
 

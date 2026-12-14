@@ -2,8 +2,7 @@
 
 - Status: accepted
 - Date: 2026-11-13
-- Builds on: Nogat DEV-12.4 to DEV-12.9 and ECO-066 (Nogat `develop` `a41d971`), Nogat's plan
-  `docs/plans/2026-11-13-unified-logging.md` (step 3) and plan `docs/plans/2026-11-13-terms-fix.md` (step 4)
+- Builds on: Nogat DEV-12.4 to DEV-12.9 and ECO-066 (Nogat `develop` `a41d971`)
 - Amends: [ADR-0004](0004-settings-and-config-show.md) (one setting) and
   [ADR-0034](0034-a-public-gui-regulamin-limit-logs-totals.md) (the access log)
 - Amended by [ADR-0075](0075-hydrolog-server-rest-from-the-catalog-jobs-and-nogat-server.md) (2026-11-29):
@@ -55,4 +54,4 @@ Nogat's `standards/reference/nogat_logging.py`, copied byte for byte (DEV-15.6).
 - The command's own result (human text, or `hydrolog-gui-serve/1` with `--json`) is still printed on standard output
   when the server stops (AGI §3): the address and the two times, no request data.
 - Rejected: a regular expression that also covers the guide's and the admin page's files (`instrukcja/img/`,
-  `instrukcja.css`…), not in the migration list of Nogat's plan; those requests are logged, as few as the pages.
+  `instrukcja.css`…); those requests are logged, as few as the pages.

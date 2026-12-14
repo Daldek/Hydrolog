@@ -1,4 +1,4 @@
-"""„Sieć i trasowanie” (GUI plan S4, D13, D14, D18; plan 2026-11-10-network-editor, E2).
+"""„Sieć i trasowanie” in Chromium.
 
 A first visit has no network and sends nothing: step 1 says what to load and links the
 guide's worked example; „Wyczyść” returns there. The guide's network (loaded with „Plik
@@ -140,8 +140,8 @@ def as_written(
 ) -> dict[str, Any]:
     """Return ``document`` as Sieć writes it once it has read it.
 
-    A subcatchment made from rainfall goes through Hydrogram's inputs (plan
-    2026-11-10-network-wizard, D3), which write out the choices a runoff leaves to the
+    A subcatchment made from rainfall goes through Hydrogram's inputs, which write out
+    the choices a runoff leaves to the
     library's defaults: the model (SCS), AMC II and, for SCS and Clark without a given
     tc, the method of tc (Kirpich); its watershed leaves out ``unshown``, the fields no
     step shows for its choice (the channel's slope, which no step shows). A design
@@ -660,8 +660,8 @@ def test_the_keys_go_between_nodes_move_them_and_zoom_without_a_mouse(
     page.keyboard.press("Enter")
     expect(page.locator(NODE.format("C"))).to_have_attribute("aria-pressed", "true")
     expect(page.locator('[data-node-form="C"]')).to_be_visible()
-    # Enter on a subcatchment takes the focus to its panel's first step (plan
-    # 2026-11-10-network-wizard, D2); on the canvas again, Space chooses and stays
+    # Enter on a subcatchment takes the focus to its panel's first step; on the canvas
+    # again, Space chooses and stays
     panel = page.locator('section[data-section="network"] .view-panel.detail')
     expect(panel.locator('[data-step="watershed"] > summary')).to_be_focused()
     page.locator(NODE.format("C")).focus()

@@ -1,4 +1,4 @@
-"""The GUI's static files keep their contracts (GUI plan D9, D10, D16; ADR-0027).
+"""The GUI's static files keep their contracts (ADR-0027).
 
 The copies of Nogat's identity and kit and the vendored Preact and htm are
 byte-identical to the SHA-256 their manifests record, and every file of ``web/nogat/``
@@ -285,7 +285,7 @@ def test_the_info_texts_link_parts_of_the_guide() -> None:
 
 
 def test_the_guides_old_ids_lead_to_its_parts_and_every_link_names_one() -> None:
-    """The guide's alias table (``guide.js``, plan 2026-12-02-english-identifiers, E4):
+    """The guide's alias table (``guide.js``):
     every old id leads to an id of the page and none is one; every ``href="#…"`` of the
     guide and every link of the app into it (an (i) text's ``guide``, a hint's
     ``anchor``) names an id of the page."""
@@ -318,7 +318,7 @@ def test_the_guides_old_ids_lead_to_its_parts_and_every_link_names_one() -> None
 
 def test_every_notice_code_has_polish_text() -> None:
     """Every code of the NOTICES registries of Hydrolog and of Statystyk, whose analyses
-    the page runs, is worded in labels/notices.js (D16)."""
+    the page runs, is worded in labels/notices.js."""
     source = (WEB / "src" / "labels" / "notices.js").read_text(encoding="utf-8")
     worded = set(re.findall(r"^\s{4}([a-z][a-z0-9_]*):", source, flags=re.MULTILINE))
 
@@ -469,7 +469,7 @@ STATION_COMMANDS = (
     "statystyk aggregate daily",
     "statystyk aggregate monthly",
 )
-"""The commands of the station analyses (plan 2026-11-13) in „Wszystkie polecenia”, by
+"""The commands of the station analyses in „Wszystkie polecenia”, by
 the page's names, and Statystyk's analyses, which the page offers beside them since
 Statystyk took over Hydrolog's general statistics (Nogat ECO-108)."""
 

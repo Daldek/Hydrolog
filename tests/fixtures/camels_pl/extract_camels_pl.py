@@ -4,7 +4,7 @@ CAMELS-PL 2.1.0 (Brzezińska et al. 2026, Zenodo record 23275336, CC BY 4.0) pub
 for each of its 869 gauges hydrological signatures computed from the daily discharge it
 publishes beside them (``CAMELS_PL_hydrologic_attributes.csv``, the data description's
 Table 7). Thirteen gauges, across sizes and regimes and with zero flows, are the
-reference cases of Hydrolog's signatures (Nogat plan ``2026-11-22-camels-pl``, step 5).
+reference cases of Hydrolog's signatures.
 This script copies from the release's ZIP only what the tests read:
 
 * ``camels_pl_<gauge>.csv.gz``: the rows of the gauge's

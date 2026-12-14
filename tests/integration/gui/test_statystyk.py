@@ -41,7 +41,7 @@ START_TIMEOUT_S = 60.0
 
 
 def assert_secure(response):
-    """The page's security headers (plan D8)."""
+    """The page's security headers."""
     assert response.headers["content-security-policy"].startswith("default-src 'self'")
     assert response.headers["x-frame-options"] == "DENY"
     assert response.headers["x-content-type-options"] == "nosniff"

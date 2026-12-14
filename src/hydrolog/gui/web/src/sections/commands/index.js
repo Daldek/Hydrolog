@@ -1,12 +1,12 @@
 // „Wszystkie polecenia”: every command the GUI's servers run that it offers, Hydrolog's
 // and Statystyk's analyses, as a form generated from its commands-1 entry (no option
 // naming a file: the servers read none, a person's file is read in the browser), run on
-// its button, with the generic result view (plan D11). A first visit chooses no command
+// its button, with the generic result view. A first visit chooses no command
 // and a form starts empty; the guide (guide/#commands) has a worked example. The address
 // of a command is its group and verb (#commands/series/trend); the old address of a
 // statistic Statystyk took over opens its replacement, and one of the meteorological
 // statistics says that Meteorolog computes them now. The result is marked stale after a
-// change („Dane zmienione: oblicz ponownie”, plan D13).
+// change („Dane zmienione: oblicz ponownie”).
 
 import { api } from "../../api.js";
 import { linesOf } from "../../attribution.js";

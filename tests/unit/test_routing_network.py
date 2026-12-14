@@ -2,7 +2,7 @@
 
 The references are the elements themselves: a network with one reach must give what
 the reach gives, a junction adds, and for a linear reach the sum of the routed parts is
-the routed sum. The structure rules are the ones of the plan: two outlets, a node that
+the routed sum. The structure rules: two outlets, a node that
 flows nowhere and a bifurcation are errors, and neither the order of the nodes nor
 anything else but the links decides the result. The nodes link by reference; the rules
 that only a document can break (an unknown id, a cycle) are tested with the document
