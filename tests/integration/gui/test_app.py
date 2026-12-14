@@ -260,7 +260,6 @@ def test_the_routes_of_the_private_api_are_gone(client, method, path):
         ("POST", "/api/terms", "GET, HEAD"),
         ("GET", "/api/feedback", "POST"),
         ("GET", "/api/stats/station", "POST"),
-        ("GET", "/api/admin/feedback/1", "PATCH, DELETE"),
     ],
 )
 def test_another_method_of_a_route_of_the_page_is_not_allowed(

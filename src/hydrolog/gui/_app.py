@@ -40,7 +40,9 @@ not. After the APIs the page answers its own routes:
 An error of these routes is the server's problem document (``application/problem+json``
 that is also ``hydrolog-error/1``, its ``title`` in the language of
 ``Accept-Language``); any other path under ``api/`` is ``404 not_found``, ``405
-method_not_allowed`` for another method of one of them. Every answer has the security
+method_not_allowed`` for another method of one of them; under ``api/admin`` the admin
+key is checked first, so without it such a path is ``401`` like every admin route
+(Nogat DEV-15.13). Every answer has the security
 headers of :data:`SECURITY_HEADERS`, and a write from another site is refused (``403
 forbidden``, ``cross_site``; at Statystyk's API ``statystyk-error/1``, as every
 refusal of this module there); ``Cache-Control`` is the API's own under ``api/v1/`` and
@@ -960,6 +962,10 @@ def build_app(
         Route(f"/{MOVED_GUIDE}/{{rest:path}}", _moved_guide, methods=["GET"]),
         Route(ADMIN_PAGE, _admin_page, methods=["GET"]),
         *api,
+        *(
+            Route(path, _endpoint(_admin(_unknown_route(api))), methods=[*_ALL_METHODS])
+            for path in ("/api/admin", "/api/admin/{rest:path}")
+        ),
         Route(f"{_API}{{rest:path}}", _unknown_route(api), methods=list(_ALL_METHODS)),
         Mount(STATYSTYK_PREFIX, app=statystyk),
         Mount("/schemas", app=StaticFiles(directory=SCHEMAS_DIR)),

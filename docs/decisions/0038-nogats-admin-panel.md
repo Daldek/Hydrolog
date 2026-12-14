@@ -59,3 +59,11 @@ exactly `/admin`, `/admin/*` and `/api/admin/*`.
 - A script that read `{"status": "ok"}` from `PATCH` gets the report; its status code is still 200.
 - Rejected: an `X-Robots-Tag` header on the admin answers (the page's `noindex` is what DEV-15.13 asks), and a
   `warning` for unread reports in `feedback_db` (the count is in its `detail`).
+
+## Erratum (2026-12-14, Nogat DEV-15.13 and DEV-15.20)
+
+Nogat standard 1.11 makes an unknown path under the admin API an admin route: `/api/admin` and every `/api/admin/…`
+that no route takes check the admin key first and answer `401 unauthorized` (`admin_key_not_configured`,
+`admin_key_missing`, `admin_key_invalid`) without it, and `404 not_found` (`unknown_route`) with it. A known admin
+route asked with another method is `405 method_not_allowed` only with the key. Paths outside `api/admin` keep their
+answers (`404 not_found` under `api/`).
