@@ -2,8 +2,7 @@
 
 - Status: accepted
 - Date: 2026-11-12
-- Builds on: Nogat ECO-058 and its plan `docs/plans/2026-11-12-gui-links-and-handoff.md` (approved 2026-11-12, stage 1
-  of the GUI platform; this is its step 4), DEV-15.4 to DEV-15.6 and DEV-18.1 of the Nogat standard
+- Builds on: Nogat ECO-058, DEV-15.4 to DEV-15.6 and DEV-18.1 of the Nogat standard
 - Amends: [ADR-0014](0014-web-gui-enters-the-scope.md) (the private API's `GET api/session` gains `gui`)
 - Amended by [ADR-0034](0034-a-public-gui-regulamin-limit-logs-totals.md) (2026-11-13): kit 0.4.0
 - Amended by [ADR-0078](0078-the-start-pages-open-graph-tags-from-nogat-gui.md) (2026-12-02): the copy holds the
@@ -11,7 +10,7 @@
 
 ## Context
 
-The author asked on 2026-11-12 for one way from any GUI of the ecosystem to the others and one hand-off between them.
+The ecosystem needs one way from any GUI to the others and one hand-off between them (ECO-058).
 Nogat answered with a kit (`design/kit/`, version 0.1.0 at Nogat `7786271`): the element `<nogat-app-menu>` with its
 stylesheet, and `nogat-handoff.js`, which names the file, writes the text, copies with a fallback, downloads, reads a
 file or the clipboard and checks a document against a JSON Schema with Polish messages. Every GUI copies the files byte
@@ -39,9 +38,9 @@ and the payload. Its menu had no address of another GUI.
    of the theme switch; the page sets its `apps` from the session. With no other GUI in the table it is not drawn, and
    inside a host (`?nogat=1`) the top bar with it is hidden. The module loads under the GUI's CSP (`script-src
    'self'`); an entry opens its GUI in the tab `nogat-<name>`, which with Hydrolog's `Cross-Origin-Opener-Policy`
-   costs one more tab per click (Nogat's plan, D3).
+   costs one more tab per click.
 4. **Writing a hand-off** goes through the kit: „Plik przekazania” downloads `<subject>.handoff.json`
-   (`downloadHandoff`, the name rule of D6), „Kopiuj do Hydrologa” (`TEXTS.copyTo`, formerly „Do schowka”) copies with
+   (`downloadHandoff`, the kit's name rule), „Kopiuj do Hydrologa” (`TEXTS.copyTo`, formerly „Do schowka”) copies with
    `copyHandoff`, whose fallback puts the text selected into a field below the buttons for Ctrl+C where the browser
    gives no clipboard or refuses it. The consumer of Hydrolog's own hand-off is Hydrolog, so no „Otwórz …” link follows
    a copy. `handoffFileName` is gone; `copyText` and `downloadBlob` of `export-panel.js` stay for the other exports.

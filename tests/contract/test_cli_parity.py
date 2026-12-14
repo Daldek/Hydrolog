@@ -2,7 +2,7 @@
 
 The tests are parametrized over Hydrolog's catalog (``TOOL.commands()``), so a command
 added to it is covered without touching this file. Conventions for examples (shared
-with the authors of the groups): paths are relative to the repository root and point
+by every group): paths are relative to the repository root and point
 to files that exist there (``tests/fixtures``); options that write a file
 (``path_role="output"``) are redirected to a scratch directory; an example that needs
 an optional extra that is not installed is skipped.

@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Date: 2026-11-14
-- Builds on: the author's decision of 2026-11-14 for every public GUI of Nogat (the footer statement of DEV-15.8
+- Builds on: the decision of 2026-11-14 for every public GUI of Nogat (the footer statement of DEV-15.8
   goes away; the statement stays as the opening of § 3 of the regulamin 1.0, unchanged)
 - Amends: [ADR-0034](0034-a-public-gui-regulamin-limit-logs-totals.md) (where the regulamin is linked) and
   [ADR-0035](0035-one-strip-of-the-providers-lines-per-gui-view.md) (point 4: the footer's link)
@@ -13,8 +13,8 @@
 
 [ADR-0034](0034-a-public-gui-regulamin-limit-logs-totals.md) gave every view of a public GUI a status bar at its foot: the statement of DEV-15.8 („Serwis jest
 niekomercyjny i bezpłatny…”) and „Regulamin”, and the guide's page the same footer. The row took space under every
-view, on a phone above the bottom bar, while the regulamin was already one click away in the app menu „Aplikacje”. The
-author dropped the footer for every GUI of the ecosystem: the statement is the opening of § 3 of the regulamin, and a
+view, on a phone above the bottom bar, while the regulamin was already one click away in the app menu „Aplikacje”. Since
+2026-11-14 no GUI of the ecosystem has the footer: the statement is the opening of § 3 of the regulamin, and a
 public GUI links the regulamin in exactly three places: the kit's app menu, the bottom of the GUI's left navigation as
 a small quiet link, and the welcome window where the GUI has one. The providers' strip `<nogat-sources>` and its dialog
 „Źródła i warunki” (with „Regulamin serwisu”) stay as they are: IMGW-PIB's terms (§ 5) require the providers' lines on

@@ -1,4 +1,4 @@
-// The export spec of „Statystyka przepływów” (plan D14): the quantiles of the combinations
+// The export spec of „Statystyka przepływów”: the quantiles of the combinations
 // ticked „W tabeli kwantyli” with the ends of their confidence intervals as CSV (comma
 // separator, decimal dot, UTF-8), the envelope as JSON, the probability plot as PNG and the
 // call of the run; the CSV and the PNG carry the providers' lines of the run's envelope

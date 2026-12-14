@@ -1,4 +1,4 @@
-// The form of one catalog command, generated from its commands-1 entry (plan D11):
+// The form of one catalog command, generated from its commands-1 entry:
 //   html`<${CommandForm} command=${doc} values=${values} onChange=${set} errors=${errors} hide=${[]} />`
 // A message of `errors` stands under its field; one without a shown field (key "#form",
 // an option the form does not show) stands above the form. In a form with `dates`, a series

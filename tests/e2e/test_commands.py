@@ -1,4 +1,4 @@
-"""„Wszystkie polecenia” (plan D5, D7, D11, D14, D16, D17, slice S2) in Chromium.
+"""„Wszystkie polecenia” in Chromium.
 
 Against the real server of ``gui_server`` (its catalog and workers, the routes
 ``api/v1/<group>/<verb>`` of ``hydrolog server`` and ``statystyk/api/v1/<group>/<verb>``
@@ -67,7 +67,7 @@ LEFT_OUT = frozenset(
 )
 """The catalog's commands the list leaves out: those the server does not serve (no
 ``rest``: ``gui serve``, and ``soil hsg`` and ``soil hsg-stats``, whose rasters have no
-inline form), those the GUI does not offer (plan D5: ``config show``, ``commands
+inline form), those the GUI does not offer (``config show``, ``commands
 guide``, ``commands batch``) and the views it reads for itself (the group ``view``)."""
 FRAMEWORK = frozenset({"commands", "config", "view"})
 """Statystyk's groups the list leaves out: its framework's (catalog, settings, batch)

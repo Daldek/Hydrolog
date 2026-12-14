@@ -2,14 +2,14 @@
 
 - Status: accepted
 - Date: 2026-11-06
-- Builds on: plan [`docs/plans/2026-11-06-flow-statistics-feedback.md`](../plans/2026-11-06-flow-statistics-feedback.md) (decision D5), the report 3 of „Zgłoś uwagę”
+- Builds on: the report 3 of „Zgłoś uwagę”
 
 ## Context
 
-A report of „Zgłoś uwagę” on Statystyka przepływów asked for a test of the homogeneity of the series („Brakuje
-badania jednorodności ciągów pomiarowych”). A flood frequency analysis takes the annual maxima as a sample of one
+Statystyka przepływów had no test of the homogeneity of the series (report 3 of „Zgłoś uwagę”). A flood frequency
+analysis takes the annual maxima as a sample of one
 distribution; a change of the catchment or of the gauge (a reservoir, a regulated reach, a moved station) breaks that.
-Hydrolog tested a series only for a monotonic trend (`stats mann-kendall`). The author chose three tests: Mann-Whitney
+Hydrolog tested a series only for a monotonic trend (`stats mann-kendall`). Three tests are chosen: Mann-Whitney
 U, the two-sample Kolmogorov-Smirnov test and Pettitt's test.
 
 ## Decision
@@ -86,14 +86,14 @@ U, the two-sample Kolmogorov-Smirnov test and Pettitt's test.
   the first part, though a user who splits at the year of a change (a reservoir filled in 1975) means the years before
   it and from it on. `change_point_index` is the same number as their position; the year here is the next one.
 - **Pettitt's p-value by simulation** (the default of `pyHomogeneity`: 20 000 series drawn from the normal
-  distribution): random and slower; the approximation of Pettitt is the one of the plan and of R's `trend`.
+  distribution): random and slower; the approximation of Pettitt is the one of R's `trend`.
 - **`split_year` only a year of the series**: a skipped incomplete year would be refused, though the split it means is
   clear.
 - **Years only from the dates of a daily series** (exactly the series options of `stats flood-frequency`): annual
   maxima with a year column (`annual_maxima.csv` and `maksima_roczne.csv` of `tests/fixtures/`, the `step` `year`
-  series of the hand-off) would have no years, so no `split_year` and no year of the change point, though D5 of the
-  plan names values with optional years.
+  series of the hand-off) would have no years, so no `split_year` and no year of the change point, though the
+  annual maxima a person gives are values with optional years.
 - **min(U₁, U₂)**, the statistic of the printed tables: it loses the direction of the difference.
 - **No default split**: the halves give a first answer without a year; Pettitt's change point then suggests one.
-- **Other tests** (Buishand's range, the standard normal homogeneity test, the Wald-Wolfowitz runs test): the author
-  chose these three.
+- **Other tests** (Buishand's range, the standard normal homogeneity test, the Wald-Wolfowitz runs test): the three
+  tests above were chosen instead.

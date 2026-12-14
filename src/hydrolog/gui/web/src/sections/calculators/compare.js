@@ -1,6 +1,6 @@
 // The comparison of the tc methods, read for display: one row per method of the last run
 // with its tc, the parameters `tc watershed` took and how far the method applies, coloured
-// and worded by Hydrolog's notices (plan S5). A method of the overland flow (FAA, Kerby)
+// and worded by Hydrolog's notices. A method of the overland flow (FAA, Kerby)
 // is „nie dla zlewni” whatever its notices say; a warning puts a method „poza zakresem”,
 // worded by the value and the range of the warning; a method without warnings is „w
 // zakresie”, worded by the values it took. The ranges of each method, the data its formula

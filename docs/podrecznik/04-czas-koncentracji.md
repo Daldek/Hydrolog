@@ -302,7 +302,7 @@ TR-55 (1986) tych równań nie zawiera
 >
 > **Konwencje**
 >
-> - wzór 15-4b w jednostkach źródła: l w stopach i S w calach przez dokładne przeliczniki 0,3048 m/ft i 25,4 mm/cal z tabeli jednostek, Y w procentach (100 na m/m), Tc w godzinach, przeliczany na minuty; w SI ma postać 100 l[m]^0,8 (S[mm] + 25,4)^0,7 / (7068,86 Y^0,5), gdzie 100/7068,86 = 0,0141466, podczas gdy Hydrolog do wersji 0.8.1 stosował 0,01416 (+0,095 %, TRIAGE T8)
+> - wzór 15-4b w jednostkach źródła: l w stopach i S w calach przez dokładne przeliczniki 0,3048 m/ft i 25,4 mm/cal z tabeli jednostek, Y w procentach (100 na m/m), Tc w godzinach, przeliczany na minuty; w SI ma postać 100 l[m]^0,8 (S[mm] + 25,4)^0,7 / (7068,86 Y^0,5), gdzie 100/7068,86 = 0,0141466, podczas gdy Hydrolog do wersji 0.8.1 stosował 0,01416 (+0,095 %)
 > - Tc = lag / 0,6 (wzór 15-3, Mockus 1957; Simas 1996); hydrogram jednostkowy przyjmuje tp = D/2 + 0,6 Tc (USACE HEC-HMS Technical Reference Manual, hydrogram jednostkowy SCS, wzory 1 i 3); TR-55 (1986) nie podaje zależności dla opóźnienia
 > - l to najdłuższa droga spływu od działu wodnego do przekroju (s. 15-5); Y to średni spadek terenu zlewni, „nie mylić ze spadkiem drogi spływu” (s. 15-5)
 > - współczynnik oporu cn' to CN dla AMC II (s. 15-6: CN służy jako zamiennik cn'); S = 0 przy CN 100; ułamkowa CN, będąca średnią ważoną, jest używana bez zmian
@@ -801,7 +801,7 @@ ma pasa pośredniego — to odstępstwo od źródła zadeklarowane w specyfikacj
 gdy spadek stoku i spadek drogi leżą po tej samej stronie progu; różnią się dla płaskiego koryta pod
 stromszym stokiem, stromego koryta pod płaskim stokiem i w pasie pośrednim. Na samym progu wynik skacze:
 spadek nieco mniejszy od progowego daje krótszy czas niż progowy (wielkość skoku w ramce). Czy rozstrzygać
-według spadku cieku, jak Cleveland i in., jest pytaniem otwartym, pozostawionym autorowi Hydrologa (ADR-0052).
+według spadku cieku, jak Cleveland i in., jest pytaniem otwartym (ADR-0052).
 
 **Przykład 4.6. Zlewnia 0,5 mi² (Roussel i in. 2005, suplement).** Droga od działu do przekroju 5280 ft
 (1,609344 km), spadek (750 − 700)/5280 = 0,0095; spływ po stoku 500 ft (0,1524 km) po przeciętnej trawie

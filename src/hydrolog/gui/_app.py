@@ -1,7 +1,7 @@
 """The GUI's page as a :class:`~szkarpawa.server._app.Page` of ``hydrolog server``.
 
-``hydrolog gui serve`` is ``hydrolog server`` with this page (ADR-0075, the Latarnik
-plan's G4). The page, ``web/`` at the app's root, computes nothing: it calls the
+``hydrolog gui serve`` is ``hydrolog server`` with this page (ADR-0075). The page,
+``web/`` at the app's root, computes nothing: it calls the
 server's routes ``api/v1/<group>/<verb>`` relative to itself, so a host may mount the
 app at any prefix, and the server keeps nothing of a visitor's, no session and no file.
 The statistics the page offers are Statystyk's (Nogat ECO-108): the app also serves
@@ -31,7 +31,7 @@ not. After the APIs the page answers its own routes:
   filled from Hydrolog's own entry of ``[nogat] gui`` (Nogat DEV-15.18,
   :func:`preview_tags`), read at every request; never from the request's ``Host``;
 * ``GET terms.html``: the filled regulamin of a public deployment;
-* the paths of releases before 0.11.1 (plan 2026-12-02-english-identifiers, E5, E6):
+* the paths of releases before 0.11.1:
   ``regulamin.html`` answers ``308`` to ``terms.html``, and ``instrukcja`` and
   ``instrukcja/…`` answer ``308`` to the guide, ``guide/…``, the two examples by their
   old names to their new ones (:data:`MOVED_EXAMPLES`). Each ``Location`` is relative,
@@ -41,9 +41,9 @@ An error of these routes is the server's problem document (``application/problem
 that is also ``hydrolog-error/1``, its ``title`` in the language of
 ``Accept-Language``); any other path under ``api/`` is ``404 not_found``, ``405
 method_not_allowed`` for another method of one of them. Every answer has the security
-headers of plan D8, and a write from another site is refused (``403 forbidden``,
-``cross_site``; at Statystyk's API ``statystyk-error/1``, as every refusal of this
-module there); ``Cache-Control`` is the API's own under ``api/v1/`` and
+headers of :data:`SECURITY_HEADERS`, and a write from another site is refused (``403
+forbidden``, ``cross_site``; at Statystyk's API ``statystyk-error/1``, as every
+refusal of this module there); ``Cache-Control`` is the API's own under ``api/v1/`` and
 ``statystyk/api/v1/``, ``no-store`` for the page's other ``api/`` routes and the admin
 panel, ``no-cache`` for the page's files.
 
@@ -180,7 +180,7 @@ SECURITY_HEADERS: Final[tuple[tuple[str, str], ...]] = (
     ("cross-origin-resource-policy", "same-origin"),
     ("permissions-policy", "camera=(), microphone=(), geolocation=()"),
 )
-"""Headers of every response (plan D8); ``Cache-Control`` depends on the path."""
+"""Headers of every response; ``Cache-Control`` depends on the path."""
 ADMIN_PAGE: Final = "/admin"
 """The admin page's path without its slash, which answers ``308`` to the page."""
 SCHEMAS_DIR: Final = Path(hydrolog.__file__).resolve().parent / "schemas"
@@ -468,7 +468,7 @@ def _cache_control(scope: Scope) -> str | None:
 
 
 def _secure(headers: MutableHeaders, scope: Scope) -> None:
-    """Set the security headers of every answer and its ``Cache-Control`` (plan D8).
+    """Set the security headers of every answer and its ``Cache-Control``.
 
     The page's files are revalidated (``no-cache``); the answers of the page's
     ``api/`` routes and every answer of the admin panel are not stored (``no-store``,
@@ -501,7 +501,7 @@ def _failure(scope: Scope, error: Exception) -> Response:
 
 
 class _Guard:
-    """Security headers of every response and the refusal of cross-site writes (D8).
+    """Security headers of every response and the refusal of cross-site writes.
 
     ``POST``, ``PUT``, ``PATCH`` and ``DELETE`` are refused when ``Sec-Fetch-Site`` is
     ``cross-site`` or ``same-site``; ``Cache-Control`` is that of :func:`_secure`.
@@ -563,12 +563,12 @@ def _moved(target: str, request: Request) -> Response:
 
 
 async def _moved_terms(request: Request) -> Response:
-    """``GET regulamin.html``: ``308`` to ``terms.html`` (plan 2026-12-02, E6)."""
+    """``GET regulamin.html``: ``308`` to ``terms.html``."""
     return _moved(TERMS_PAGE, request)
 
 
 async def _moved_guide(request: Request) -> Response:
-    """``GET instrukcja`` and ``instrukcja/…``: ``308`` to ``guide/…`` (plan E5).
+    """``GET instrukcja`` and ``instrukcja/…``: ``308`` to ``guide/…``.
 
     The path below the guide stays, but the two examples take their new names
     (:data:`MOVED_EXAMPLES`); a renamed picture or stylesheet is not followed.

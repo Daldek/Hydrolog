@@ -2,7 +2,7 @@
 
 Kartograf keeps its own copy of the USDA texture rules and of the texture -> HSG table
 (``kartograf.hydrology.hsg``, Kartograf ADR-025, the limits clay < 20 % and < 27 % of
-its 0.8.2). Nogat's plan (step 7) proves Kartograf's and Hydrolog's rules equal by one
+its 0.8.2). The oracles prove Kartograf's and Hydrolog's rules equal by one
 shared set of cases: every integer composition of the texture triangle in percent
 (clay + sand + silt = 100, 5,151 compositions) and in g/kg (sum 1000, 501,501). This
 script classifies them with Kartograf's ``classify_usda_texture_array`` and writes,
@@ -22,7 +22,8 @@ The codes are Kartograf's ``TEXTURE_CLASSES``, named in the header. Run once
 environment imports ``kartograf``; the outputs are kept and never regenerated into
 the same files::
 
-    git -C ~/workspace/Kartograf archive v0.8.2 | tar -x -C /tmp/kartograf-0.8.2
+    git clone https://github.com/Daldek/Kartograf /tmp/kartograf
+    git -C /tmp/kartograf archive v0.8.2 | tar -x -C /tmp/kartograf-0.8.2
     cd /tmp/kartograf-0.8.2 && uv sync --locked
     uv run --locked python <hydrolog>/tests/oracles/kartograf_texture_oracle.py
 """

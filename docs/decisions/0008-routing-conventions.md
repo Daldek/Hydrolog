@@ -10,15 +10,14 @@
 
 Every routing model takes a discharge hydrograph and gives one, and the models differ
 in how they can fail numerically (a Muskingum step outside its positivity window gives
-negative flows, a level-pool step that is too long gives negative outflows). The report
-[2026-10-24-long-term-and-routing.md](../plans/2026-10-24-long-term-and-routing.md)
-(sections 5.3 and 6.1, decisions D7 and D9) proposes common rules; this record fixes
-them for all `route` commands and the `hydrolog.routing` classes, so that the commands
-are interchangeable and a result can feed the next command or a hydraulic model.
+negative flows, a level-pool step that is too long gives negative outflows). This record
+fixes common rules for all `route` commands and the `hydrolog.routing` classes, so that
+the commands are interchangeable and a result can feed the next command or a hydraulic
+model.
 
 ## Decision
 
-- **Hydrograph table (D7):** two columns, `time_min` (minutes since an origin, strictly
+- **Hydrograph table:** two columns, `time_min` (minutes since an origin, strictly
   increasing at a regular step) and `discharge_m3s`. At least two ordinates; times and
   discharges are finite and discharges are not negative. The step is regular when every
   step differs from the mean step by at most 1e-6 of it. There is no resampling: an
@@ -41,7 +40,7 @@ are interchangeable and a result can feed the next command or a hydraulic model.
   outflow at the ordinates of a curve, not of a straight line, so its balance error is
   the quadrature error of the trapezoid rule: second order in the step and negligible
   when the series starts and ends at rest.
-- **Stability (D9):** the library chooses automatically and says so with a notice: the
+- **Stability:** the library chooses automatically and says so with a notice: the
   number of sub-reaches stays inside the positivity window of the scheme
   (`|2KX| <= dt <= 2K(1-X)` for a Muskingum step; `|c dt - D| <= dx <= c dt + D` with
   `D = Q / (T S0 c)` for a Muskingum-Cunge distance step `dx`; `subreaches_adjusted`
@@ -93,4 +92,4 @@ are interchangeable and a result can feed the next command or a hydraulic model.
 - A hydrograph with a missing value or an irregular step has to be repaired before
   routing; dated daily series are not a routing input in this version.
 - `ClarkIUH` refuses a time step above twice its storage constant instead of returning
-  a negative ordinate (finding F1 of the report); it uses the same linear-reservoir kernel.
+  a negative ordinate; it uses the same linear-reservoir kernel.

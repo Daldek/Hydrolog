@@ -10,8 +10,8 @@ the notice ``short_record`` instead. The table is the ``ranges`` of Hydrolog's
 ``typical_ranges`` of the commands that check it, in the document of one command
 (``commands schema --command``, ADR-0017), so a client, the GUI or an agent, shows the
 same numbers and sources instead of keeping its own.
-A range without a published source is not kept (the author's decision of 2026-11-04,
-plan 2026-11-02), except the given parameters of the Nash cascade: they are kept as
+A range without a published source is not kept (decided 2026-11-04), except the given
+parameters of the Nash cascade: they are kept as
 to be verified (``verified`` false), and a value outside them gives the notice
 ``outside_unverified_range`` (:class:`~szkarpawa.OutsideUnverifiedRange`).
 

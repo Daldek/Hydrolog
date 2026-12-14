@@ -3,8 +3,8 @@
 - Status: accepted
 - Date: 2026-11-23
 - Builds on: [ADR-0050](0050-formulas-declared-by-specs.md), [ADR-0063](0063-the-station-statistics-by-specs.md),
-  Nogat's computation standard (CMP-5.1, CMP-5.2, CMP-6.1, CMP-6.10), Nogat DEV §20 (DEV-20.12, ECO-086) and Nogat plan
-  `2026-11-22-camels-pl`, step 5 (the author's decision 5 of 2026-11-22: „Sygnatur użyjemy do testów”)
+  Nogat's computation standard (CMP-5.1, CMP-5.2, CMP-6.1, CMP-6.10), Nogat DEV §20 (DEV-20.12, ECO-086) and the
+  decision of 2026-11-22 that the signatures of CAMELS-PL serve as test cases
 
 ## Context
 

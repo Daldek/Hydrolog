@@ -13,18 +13,16 @@
   the given layout, rule D, `layout` and a node's `description` in the schematic, the notice `positions_ignored`),
   [ADR-0014](0014-web-gui-enters-the-scope.md) (Sieć becomes the editor of the network's structure and checks the
   structure in the browser with the library's reason codes; the library confirms every complete network)
-- Builds on: the plan [2026-11-10-network-editor.md](../plans/2026-11-10-network-editor.md) (approved 2026-11-10;
-  decisions D1, D3, D4, D5, D8, D13, D14 and the author's decisions)
 
 ## Context
 
-The author asked on 2026-11-10 for a graphical editor of the network in „Sieć i trasowanie”, modelled on the basin
+Decided 2026-11-10: „Sieć i trasowanie” gets a graphical editor of the network, modelled on the basin
 model editor of HEC-HMS: the person adds elements, connects each to the element below it and describes each one.
-Until now Sieć showed the structure and never edited it (the GUI plan's D18 and S4), and its picture was the answer of
+Until now Sieć showed the structure and never edited it, and its picture was the answer of
 `route schematic`, which needs a complete network. An editor needs the document to keep the picture (where each node
 is) and words for people (what each node is), and it needs a picture of a draft that the library cannot read yet.
 
-Facts that shaped the decision (checked in the plan):
+Facts that shaped the decision:
 
 - The reader refuses an unknown field at the top, in a node and in the front door of the commands, and the node
   branches of the JSON Schema are closed. A new field is therefore refused by every Hydrolog before it. AGI-4.1 keeps
@@ -56,9 +54,9 @@ Facts that shaped the decision (checked in the plan):
      `details.maximum` 1000, `details.value`); always `details.node_id`.
 
    The document may have its own `description` at its top, with the same rules and reasons (`details.field`
-   `description`, no `node_id`). Positions are snapped to the grid (the author's decision 1): the keys move a node by
+   `description`, no `node_id`). Positions are snapped to the grid: the keys move a node by
    one cell, and the computed picture is stored exactly. A description is plain text of up to 500 characters with line
-   breaks, for every node and for the whole network (the author's decision 3); the id stays the name of a node.
+   breaks, for every node and for the whole network; the id stays the name of a node.
    - **The canonical form** (`to_document()`, `write_network`): a node is `id`, `type`, `from`, the fields of its kind,
      then `description`, then `position`, each only when given; the top is `schema`, `name`, `description`,
      `timestep_min`, `rainfall`, `nodes`. A document without the new fields is written byte for byte as before.
@@ -119,7 +117,7 @@ Facts that shaped the decision (checked in the plan):
    `Positions ignored at node {node_id!r} ({reason}): the layout is computed`. The library class is
    `hydrolog._warnings.PositionsIgnored`, a `HydrologWarning` (so a `UserWarning`), in `LIBRARY_WARNINGS` and in
    `NOTICES`; `RoutingNetwork.schematic()` issues it as a Python warning, and `route network` (only with `schematic`)
-   and `route schematic` turn it into a notice of the envelope. The GUI has its Polish text (GUI plan D16).
+   and `route schematic` turn it into a notice of the envelope. The GUI has its Polish text.
 5. **The schematic `hydrolog-network-schematic/1` keeps its version** and gains two optional fields: `layout`
    (`"given"` or `"computed"`, at the top after `has_result`; the library always writes it, and a document without it
    is computed) and a node's `description` (after `label`, only when the node has one). The network's own description
@@ -128,9 +126,9 @@ Facts that shaped the decision (checked in the plan):
 6. **The JSON Schemas** are regenerated: `hydrolog-network-1.schema.json` has `$defs.description` and
    `$defs.position`, both properties in every node branch and `description` at the top;
    `hydrolog-network-schematic-1.schema.json` has `layout` and a node's `description`.
-7. **The GUI.** Sieć becomes the editor of the network's structure (plan D1): the canvas and the editing come with the
-   plan's stages E2 and E3, which supersede the GUI plan's D18 point and S4 that the structure is shown, not edited.
-8. **The editor's structure checks** (plan D8; implemented by stage E3).
+7. **The GUI.** Sieć becomes the editor of the network's structure: a canvas and the editing replace a GUI that
+   showed the structure and did not edit it.
+8. **The editor's structure checks.**
    - **In the browser**, synchronously after every edit, with [ADR-0010](0010-route-network-document-and-output-directory.md)'s reasons and the library's codes, every problem
      at once: `empty`, `invalid_id`, `reserved_name`, `duplicate_node`, `unknown_upstream`, `duplicate_upstream`,
      `upstream_count`, `several_downstream`, `cycle` (its nodes in flow order), `no_outlet`, `several_outlets`,
@@ -159,19 +157,19 @@ Facts that shaped the decision (checked in the plan):
   does not change.
 - **The GUI does not keep positions or descriptions yet.** Nothing visible changes in Sieć: its forms leave the two
   fields out (they are not parameters), and a document with them opens and computes as without them, but Sieć drops
-  them from what it sends and saves until the canvas (E2) and the editing (E3).
-- A given picture may cross itself and the computed one never does; „Uporządkuj” (stage E2) restores the computed
+  them from what it sends and saves until the canvas and the editing arrive.
+- A given picture may cross itself and the computed one never does; „Uporządkuj” restores the computed
   picture.
 - [ADR-0013](0013-network-schematic.md)'s statement that the picture depends on the tree and the areas only now holds for the computed layout.
 
 ## Alternatives considered
 
 - **A `hydrolog-network/2`:** it would break Retman's recognition (the exact `schema`) and Hydrograf's payload for a
-  change that alters no meaning (the author's decision 2).
+  change that alters no meaning.
 - **A reader that ignores unknown fields:** an older Hydrolog would then read the new documents, but a misspelt field
   would pass silently.
 - **Free placement** (fractional positions): another edge rule would be needed, the computed picture could no longer be
-  stored exactly, and the keys would move a node by an arbitrary step (the author's decision 1).
+  stored exactly, and the keys would move a node by an arbitrary step.
 - **Stored routes** (the bends of each edge in the document): rule D gives every edge from its two ends, so stored
   routes would repeat the positions and could disagree with them.
 - **A one-bend rule** for the edges of a given picture: from the computed positions it differs on 4 % of the edges and

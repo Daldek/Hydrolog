@@ -1,4 +1,4 @@
-"""The guide's worked example of „Sieć i trasowanie” is Hydrolog's own (plan D17, S4).
+"""The guide's worked example of „Sieć i trasowanie” is Hydrolog's own.
 
 ``web/guide/examples/hydrolog_network_example.json``, which the guide offers to load
 into the section (the section itself starts empty), is the network of

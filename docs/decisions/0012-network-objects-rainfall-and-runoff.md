@@ -23,7 +23,7 @@
 
 [ADR-0010](0010-route-network-document-and-output-directory.md) made `RoutingNetwork` from generic
 `NetworkNode(kind=...)` records that name their inflows by id, and every subcatchment was given its hydrograph.
-The author set four binding requirements for what Hydrograf will do with it: the rainfall belongs to each
+Four requirements bind what Hydrograf will do with it: the rainfall belongs to each
 subcatchment and is never one value of the network; the model that turns rain into discharge is replaceable (a
 continuous model such as GR4J or HBV later, without touching the network); an application that lets the user pick
 points on the streams must be able to map its picks to the network one to one; and a new kind of node, rainfall,

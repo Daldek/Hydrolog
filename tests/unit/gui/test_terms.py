@@ -137,7 +137,7 @@ def test_the_kits_template_is_filled_from_a_toml_operator():
 
 
 def test_the_filled_page_has_the_blocks_hydrolog_lists_and_no_other():
-    """Nogat's plan 2026-11-13-terms-fix: only Hydrolog's sources in § 5."""
+    """Only Hydrolog's sources in § 5."""
     blocks = re.findall(
         r"^<!-- block: ([a-z][a-z0-9-]*) -->\n(.*?)^<!-- /block -->$",
         TEMPLATE.read_text(encoding="utf-8"),

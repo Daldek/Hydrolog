@@ -1,5 +1,5 @@
 /**
- * Texts of the export panel (plan D14) and of the call shown under a result: CSV and JSON
+ * Texts of the export panel and of the call shown under a result: CSV and JSON
  * written in the browser, PNG of the chart shown, the Markdown report, the command line,
  * Python and MCP.
  */

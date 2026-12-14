@@ -1,11 +1,11 @@
-// „Kalkulatory” (plan S5): sixteen calculators. The comparison of the tc methods runs
+// „Kalkulatory”: sixteen calculators. The comparison of the tc methods runs
 // `tc watershed` once per method with the watershed of Hydrogram zlewni (store "watershed")
 // and the overland fields set here, and words each method by Hydrolog's notices; „Użyj w
 // Hydrogramie zlewni” hands the chosen method to Hydrogram (#hydrograph/tc_method/<method>).
-// The fifteen others are catalog forms (plan D11), empty when first opened and filled with
+// The fifteen others are catalog forms, empty when first opened and filled with
 // the fields of the watershed of Hydrogram zlewni when there is one (the tc commands with
 // what `tc watershed` derives from it). Every calculator computes on its button and marks
-// its result stale after a change (plan D13). The guide (guide/#calculators) has a
+// its result stale after a change. The guide (guide/#calculators) has a
 // worked example.
 
 import { api } from "../../api.js";

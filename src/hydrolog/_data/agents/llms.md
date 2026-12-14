@@ -22,6 +22,5 @@ Command groups: <!-- hydrolog:group_names -->.
 
 ## Optional
 
-- [Catalog design](https://raw.githubusercontent.com/Daldek/Hydrolog/main/docs/plans/2026-10-19-v1-catalog-mcp-hsg-spec.md): the command catalog, the MCP server, result serialization, HSG
 - [PRD](https://raw.githubusercontent.com/Daldek/Hydrolog/main/docs/PRD.md): product requirements
 - [Decisions](https://raw.githubusercontent.com/Daldek/Hydrolog/main/docs/DECISIONS.md): architecture decision records

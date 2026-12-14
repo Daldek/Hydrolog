@@ -1,4 +1,4 @@
-# tool: R 4.4.3 (2025-02-28), x86_64-conda-linux-gnu, run once by the literature research of the rating curve (Nogat ct-research, trend-regime.md, sect. 5)
+# tool: R 4.4.3 (2025-02-28), x86_64-conda-linux-gnu, run once for the literature review of the rating curve
 # packages: stats of R 4.4.3: nls(Q ~ a * (H - h0)^b, algorithm = "port"), lm and optimize; no other package
 # platform: x86_64-conda-linux-gnu
 # date: 2026-11-18

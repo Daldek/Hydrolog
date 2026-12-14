@@ -5,14 +5,13 @@
 - Amends: [ADR-0027](0027-nogats-gui-kit-the-app-menu-and-the-handoff.md) (the copy of Nogat's files holds the social
   preview image) and [ADR-0075](0075-hydrolog-server-rest-from-the-catalog-jobs-and-nogat-server.md) (the start page
   is a route of the page, not a file of `StaticFiles`)
-- Builds on: Nogat plan `2026-12-02-social-preview-images`, step H1s (approved by the author on 2026-12-02: „Sztos.
-  Jest super.”, with the answers to its open questions 1 to 5), its decisions S3 to S5; Nogat DEV-15.18 and ECO-102
-  (standard 1.7), DEV-15.4 and DEV-18.1 (`[nogat] gui`), DEV-15.6 (copies of Nogat's files)
+- Builds on: the decision of 2026-12-02 on social preview images; Nogat DEV-15.18 and ECO-102 (standard 1.7),
+  DEV-15.4 and DEV-18.1 (`[nogat] gui`), DEV-15.6 (copies of Nogat's files)
 
 ## Context
 
 The GUI's start page held its title, its favicon and its stylesheets only: no description and no Open Graph tag, so
-a link to `hydrolog-test.debever.pl` on LinkedIn showed a bare address. LinkedIn needs `og:title`, `og:description`,
+a link to the GUI's start page on LinkedIn showed a bare address. LinkedIn needs `og:title`, `og:description`,
 `og:image` and `og:url`, the image absolute and readable without a login. `StaticFiles(html=True)` served
 `index.html` as it is, and an absolute address cannot be in the file: each deployment has its own. The GUI already
 knows its public address, its entry `hydrolog` of `[nogat] gui`, from which it fills the regulamin's `service_url`.
@@ -42,7 +41,7 @@ knows its public address, its entry `hydrolog` of `[nogat] gui`, from which it f
 
 ## Consequences
 
-- With `[nogat] gui` naming Hydrolog (as on hydrolog-test), a link to the page shows Hydrolog's card; a deployment
+- With `[nogat] gui` naming Hydrolog, a link to the page shows Hydrolog's card; a deployment
   without its entry serves the fixed tags only, which name no address.
 - A change of `index.html` needs a restart of the server, as a change of the regulamin does; a changed address does
   not.
@@ -53,6 +52,6 @@ knows its public address, its entry `hydrolog` of `[nogat] gui`, from which it f
 ## Rejected
 
 - The request's `Host` for the address: a local `gui serve` answers `127.0.0.1`, and a header the client sends is no
-  address to publish (the plan's S4).
+  address to publish.
 - The address in `index.html`: wrong for any other deployment.
 - Filling the page in the browser: a crawler runs no script.

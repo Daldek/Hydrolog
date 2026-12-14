@@ -1,4 +1,4 @@
-"""Station analyses of plan 2026-11-13 (S1): hand-computed series for each method."""
+"""Station analyses: hand-computed series for each method."""
 
 from __future__ import annotations
 
@@ -205,8 +205,8 @@ def test_an_exceedance_percentage_of_100_is_refused_by_the_catalog(
     command, options, option, index
 ):
     """The declared range is the computation's open interval (0, 100): the catalog
-    declared an inclusive maximum of 100, which the commands refuse (research
-    flood-frequency §4.1); it refuses 100 before the command runs."""
+    declared an inclusive maximum of 100, which the commands refuse; it refuses 100
+    before the command runs."""
     with pytest.raises(InvalidParameterError) as caught:
         TOOL.run_command(
             command,

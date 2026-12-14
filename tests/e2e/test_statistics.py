@@ -1,4 +1,4 @@
-"""„Statystyka przepływów” (plan S5, D13, D14, D16; 2026-11-06, D3–D5, D7–D9), Chromium.
+"""„Statystyka przepływów” in Chromium.
 
 Against the real server of ``gui_server``, the page a client of ``hydrolog server`` and
 of Statystyk's server beside it (Nogat ECO-108):

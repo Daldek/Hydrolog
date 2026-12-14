@@ -1,4 +1,4 @@
-// Client of the servers the page calls (ADR-0075, the Latarnik plan's G4; Nogat ECO-108):
+// Client of the servers the page calls (ADR-0075; Nogat ECO-108):
 // `hydrolog server` at api/v1/ and, beside it, Statystyk's server at statystyk/api/v1/,
 // whose statistics the page offers (programs.js: a command of another program is named
 // "statystyk series frequency", one of Hydrolog's "uh nash"). Every computation is a call

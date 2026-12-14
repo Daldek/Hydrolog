@@ -91,7 +91,7 @@ _CONFIDENCE_LEVEL = Option(
     exclusive_maximum=1,
 )
 
-# The variable of IMGW-PIB's half-year file in the frequency commands (plan D9).
+# The variable of IMGW-PIB's half-year file in the frequency commands.
 _HALF_YEAR_PARAMETER = Option(
     name="parameter",
     type="choice",

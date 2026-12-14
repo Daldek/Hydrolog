@@ -5,12 +5,12 @@
 - Builds on: [ADR-0050](0050-formulas-declared-by-specs.md) (formulas declared by specs),
   [ADR-0008](0008-routing-conventions.md) (routing conventions), [ADR-0012](0012-network-objects-rainfall-and-runoff.md)
   (network objects), [ADR-0026](0026-a-reach-without-a-muskingum-cunge-grid.md) (a reach without a Muskingum-Cunge grid),
-  Nogat's computation standard (CMP-2.1, CMP-2.2, CMP-3.4, CMP-3.5, CMP-6.5) and the literature research of the routing
-  formulas of 2026-11-18 (`ct-research/routing.md`: no gross defect, the code's rules sourced)
+  Nogat's computation standard (CMP-2.1, CMP-2.2, CMP-3.4, CMP-3.5, CMP-6.5) and the audit of the routing formulas of
+  2026-11-18 (no gross defect, the code's rules sourced)
 
 ## Context
 
-The routing family is the next to get specs (Nogat's plan of the computation standard, step 5). Its schemes are
+The routing family is the next to get specs. Its schemes are
 recurrences or kernels over a hydrograph: Muskingum through equal sub-reaches, Muskingum-Cunge with constant
 coefficients, the cascade of linear reservoirs, storage indication of a level pool and the lag, with Manning's normal
 flow of a prismatic section for the celerity of Muskingum-Cunge. Around each scheme the reach classes do what is not the

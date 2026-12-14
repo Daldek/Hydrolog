@@ -2,15 +2,12 @@
 
 - Status: accepted
 - Date: 2026-11-05
-- Builds on: Nogat plan `docs/plans/2026-11-05-archiwista-series-to-hydrolog.md` (decisions D2, D3), the GUI plan's D15
-  (the hand-off `nogat-handoff/1` with Hydrograf) and [ADR-0014](0014-web-gui-enters-the-scope.md)
+- Builds on: the hand-off `nogat-handoff/1` with Hydrograf and [ADR-0014](0014-web-gui-enters-the-scope.md)
 
 ## Context
 
-The author asked on 2026-11-05 for a way to pass a station's series from Archiwista to Hydrolog's statistics like the
-one between Hydrograf and Hydrolog („Hydrolog ma możliwość liczenia statystyk z szeregów rocznych maksimów lub dobowych.
-Trzeba zrobić mechanizm przekazywania danych z Archiwisty do Hydrologa analogiczny do tego, który jest pomiędzy
-Hydrografem a Hydrologiem”). Until now a series reached „Statystyka przepływów” only as a CSV file the person exported
+Decided 2026-11-05: a station's series passes from Archiwista to Hydrolog's statistics (annual maxima or daily
+values) through a hand-off like the one between Hydrograf and Hydrolog. Until now a series reached „Statystyka przepływów” only as a CSV file the person exported
 (`obserwator series export`) and uploaded, or as pasted values. The hand-off `nogat-handoff/1` carries any payload a
 consumer validates against its owner's schema; the GUI took `hydrolog-network/1` only and refused any other kind.
 
@@ -41,11 +38,11 @@ missing year), a daily series (its columns and complete hydrological years) and 
 `tests/contract/test_result_schemas.py` checks the schema. The section's file box no longer shows „undefined” for a
 session file: its missing text (`file.session`) is added.
 
-## Erratum (2026-11-21, G03-1)
+## Erratum (2026-11-21)
 
 Point 2 made annual maxima the pasted values of the section, which carry no years: Statystyka przepływów showed the
 station, Q and the number of years but not the years from and to, and „Jednorodność ciągu” gave the split and the
-change point as positions (G03-1 of the scenario test of 2026-11-15/16). Annual maxima now become a file of the session
+change point as positions (found by a scenario test of 2026-11-15/16). Annual maxima now become a file of the session
 too, `<subject>.csv` with the columns `year` and the variable (the years without a value left out), which the section
 reads as a person's file of annual maxima: its range in the breadcrumbs, the years of the ranked maxima and
 `year_column` for `stats homogeneity`. The browser test of that hand-off checks the file, the range and the split year.

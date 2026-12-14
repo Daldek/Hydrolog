@@ -1,4 +1,4 @@
-// Lists of a generated form (plan D11): an `array` of numbers is a series pasted from a
+// Lists of a generated form: an `array` of numbers is a series pasted from a
 // spreadsheet or text, or read from a CSV file in the browser, with the count, the range
 // and the catalog's bounds of each value; the catalog's `dates` are a series of dates; any
 // other `array` of strings is a row of chips. A series of a form with `dates` takes its

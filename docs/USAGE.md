@@ -934,7 +934,7 @@ November to October. A series shorter than the method needs is refused or adds a
   and half-year, WWQ ... NNQ of the period; from a daily series the extremes of the daily values,
   milder than IMGW-PIB's published ones, which `--half-year-file` gives); `stats runoff-volume`:
   annual and monthly runoff volumes.
-- The regime of a station (plan 2026-11-13, D11; `--first-year`, `--last-year` choose the
+- The regime of a station (`--first-year`, `--last-year` choose the
   hydrological years): `stats regime`: Pardé's coefficients of the months (XI-X), Dynowska's
   regime type (`regime_type.code` 1-5), the March-April share of the volume and the seasonality
   index; `stats baseflow`: the Lyne-Hollick baseflow, the baseflow index of the period and of
@@ -1756,11 +1756,10 @@ and `.svg`, without `_<network>` for the default `network.json`, and a document 
 ### Building a network in Sieć
 
 „Schemat sieci” in the centre of Sieć i trasowanie is an editor of `hydrolog-network/1`, after
-the basin model editor of HEC-HMS (plan [`docs/plans/2026-11-10-network-editor.md`](plans/2026-11-10-network-editor.md),
-[ADR-0023](decisions/0023-positions-and-descriptions-in-the-network.md)), and the network is
+the basin model editor of HEC-HMS
+([ADR-0023](decisions/0023-positions-and-descriptions-in-the-network.md)), and the network is
 entered in the order a hydrologist thinks of it: its rainfall first, then the elements on the
-canvas, then each subcatchment's data in the order its method needs them (plan
-[`docs/plans/2026-11-10-network-wizard.md`](plans/2026-11-10-network-wizard.md)). The browser draws the network from its own inputs
+canvas, then each subcatchment's data in the order its method needs them. The browser draws the network from its own inputs
 and never waits for the library, so an incomplete network has a picture too; Hydrolog still
 computes every value.
 
@@ -2167,7 +2166,7 @@ request_window = 60
   error, before the record `start` ([Logs](#logs)). A change needs a restart. The kit publishes a
   corrected or new text of the regulamin (1.1 since kit 1.4.0: the base map among the settings the
   browser keeps, the API and the programs that use it, such as the QGIS plugin Goniec, among the
-  ways to use the service); the operator sets a new `terms_effective` only when the author asks.
+  ways to use the service); the operator sets a new `terms_effective` only when the terms change.
 - **The request limit.** At most `request_limit` requests of one client address in
   `request_window` seconds; the address stays in the server's memory for its window only. Static
   files and the reads of the catalog (`api/v1/commands/list`, `api/v1/commands/schema`,

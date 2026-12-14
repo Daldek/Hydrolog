@@ -3,8 +3,7 @@
 - Status: accepted
 - Date: 2026-11-04
 - Amends: [ADR-0005](0005-error-registry.md) (`ERROR_CODES` gains the registry code `source_unavailable`),
-  [ADR-0014](0014-web-gui-enters-the-scope.md) (Hydrogram zlewni fetches the PMAXTP depth instead of asking for it;
-  the plan [2026-11-02-hydrolog-gui.md](../plans/2026-11-02-hydrolog-gui.md), D15 and D18, has an erratum of this date)
+  [ADR-0014](0014-web-gui-enters-the-scope.md) (Hydrogram zlewni fetches the PMAXTP depth instead of asking for it)
 - Builds on: [ADR-0006](0006-mcp-server-conformance.md) (the tool annotations, `openWorldHint` among them),
   [ADR-0015](0015-catalog-additions-for-the-gui.md) (the notice registry `NOTICES`)
 - Amended by [ADR-0028](0028-the-providers-lines-in-every-product.md) (2026-11-13): PMAXTP's own lines (PS, PP,
@@ -21,15 +20,15 @@ threshold, which IMGW-PIB recommends) and AMP (annual maxima). It is the usual d
 and the first input of Hydrogram zlewni.
 
 Hydrolog downloaded nothing: Kartograf and Obserwator supplied files, and a PMAXTP depth was a number the person
-looked up elsewhere and typed (`--total-mm`; in the GUI the field „Wysokość opadu P” next to p and the duration, the
-plan's D18: „Hydrolog downloads nothing; the depth is typed or comes with a hand-off”). So the person left the GUI to
+looked up elsewhere and typed (`--total-mm`; in the GUI the field „Wysokość opadu P” next to p and the duration; the
+depth was typed or came with a hand-off). So the person left the GUI to
 read the atlas, a typed depth could belong to another point, probability or duration than the ones written beside
 it, and nothing recorded where it came from. Obserwator, Nogat's data tool, already fetches PMAXTP tables
 (`obserwator.fetch_pmaxtp`, the PMAXTP API of IMGW-PIB).
 
-The author decided on 2026-11-04 that with PMAXTP the person gives the location, the probability and the duration,
-and the depth is fetched from IMGW-PIB through Obserwator, never typed. This reverses „Hydrolog niczego nie pobiera”
-(Hydrolog downloads nothing) for PMAXTP only.
+Decided 2026-11-04: with PMAXTP the person gives the location, the probability and the duration, and the depth is
+fetched from IMGW-PIB through Obserwator, never typed. This reverses the rule that Hydrolog downloads nothing, for
+PMAXTP only.
 
 ## Decision
 
@@ -109,8 +108,8 @@ and the depth is fetched from IMGW-PIB through Obserwator, never typed. This rev
 ## Alternatives considered
 
 - **Keep typing the depth:** the person leaves the page to read the atlas, a typed number can belong to another
-  point, probability or duration than the ones written beside it, and nothing records its source; the author's
-  requirement is that the depth is never typed.
+  point, probability or duration than the ones written beside it, and nothing records its source; the requirement
+  is that the depth is never typed.
 - **Hydrolog calls IMGW-PIB's API itself:** a second client of the same API next to Obserwator's, with its own URL,
   answer format, errors and attribution to keep in step; Obserwator is the ecosystem's tool for IMGW-PIB data.
 - **The browser fetches from IMGW-PIB directly:** the page's Content-Security-Policy is `'self'` (`connect-src`

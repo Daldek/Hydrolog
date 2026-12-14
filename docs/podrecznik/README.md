@@ -88,8 +88,7 @@ wiersz `<!-- TODO spec: krótki opis -->`.
 
 ## Stan
 
-Rozdziały 1–12 i dodatki A–E są napisane (plan Nogat `docs/plans/2026-11-18-computation-standard.md`,
-krok 8). Rozdziały powstały na podstawie przeglądu literatury przeprowadzonego dla każdej rodziny
+Rozdziały 1–12 i dodatki A–E są napisane. Rozdziały powstały na podstawie przeglądu literatury przeprowadzonego dla każdej rodziny
 wzorów; źródła niedostępne w otwartym dostępie są wymienione w bibliografii z adnotacją. Tekst
 rozdziałów 7, 10 i 11 o analizach przeniesionych w wersji 0.14.0 do Statystyka i Meteorologa jest w
 podręczniku Hydrologa 0.13.0.

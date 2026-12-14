@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Date: 2026-11-17
-- Builds on: the author's decision of 2026-11-17 (an item of the patch release 0.8.1)
+- Builds on: the decision of 2026-11-17 (an item of the patch release 0.8.1)
 - Amends: [ADR-0029](0029-station-analyses-for-obserwator.md) (point 4: the result of `hydrometrics rating-curve`)
 
 ## Context

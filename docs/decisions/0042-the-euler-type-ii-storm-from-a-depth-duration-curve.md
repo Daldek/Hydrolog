@@ -2,8 +2,8 @@
 
 - Status: accepted
 - Date: 2026-11-18
-- Builds on: the audit of the formulas of 2026-11-18 (Nogat CMP-9.1; the gross defect T34, fixed at once under
-  CMP-9.2) and the author's decisions of 2026-11-18: the increments in the order of their durations, linear in ln D
+- Builds on: the audit of the formulas of 2026-11-18 (Nogat CMP-9.1; a gross defect, fixed at once under CMP-9.2)
+  and the decisions of 2026-11-18: the increments in the order of their durations, linear in ln D
   between the points of the curve, no `peak_position`, `hydrolog-network/1` kept, `beta` as the default of
   `hydrolog.testing`, no release now
 - Amends: [ADR-0011](0011-public-testing-module.md) (the default shape of `design_storm`, `hietogram_envelope` and
@@ -21,7 +21,7 @@ r the share `r^-0.7 / Σ k^-0.7`, placed alternately left and right of the block
 was always 23.08 % of the total), so the storm ignored the local depth-duration curve, the one input that makes an
 Euler type II storm.
 
-The audit of 2026-11-18 (Nogat, research `hyetographs.md`, section 2) found the peak 23 to 66 % below every published
+The audit of 2026-11-18 found the peak 23 to 66 % below every published
 Euler type II storm: DWD's 60-min storms (Malitz 2009, 10.4 mm in the peak block, the code 6.138 mm), the itwh
 printouts of KOSTRA-DWD (Göllheim, 9.51 mm, the code 7.303, 6.438 and 5.746 mm at 30, 60 and 90 min; Aurich, 9 h,
 11.00 mm against 3.771 mm, in block 36 instead of 33), the Wrocław monograph (Kaźmierczak and Kotowski 2012,
@@ -32,7 +32,7 @@ The storm is defined by ATV-DVWK-A 118 (Kap. 5.2.2.1 as quoted by Thewes 2005, p
 Kaźmierczak and Kotowski 2012, pp. 31–32): from the depth-duration curve h(D) of one probability take the increments
 of the steps Δt; the largest goes to the interval that starts at 0.3·D rounded down to a multiple of 5 min, the next
 larger ones fill the time before it back to t = 0 and the rest follow it. Every duration around the peak then holds
-its design depth. The audit left the open points to the author: the order of the increments where a coarse table,
+its design depth. The audit left these points open: the order of the increments where a coarse table,
 interpolated, makes them grow; the interpolation between the points of a table (PMAXTP has 5, 10, 15, 30, 45, 60, 90,
 120 ... min); what becomes of `peak_position`, of the network documents that hold `euler_ii`, and of the default
 shape of `hydrolog.testing`.
@@ -89,7 +89,7 @@ shape of `hydrolog.testing`.
    hand) Euler II is not offered, and a kept one is refused with the reason and „Przełącz na PMAXTP”; a document or
    hand-off that carries a curve keeps it. The info text, the guide and the report („Deszcz Eulera typu II
    (ATV-DVWK-A 118)”) describe the storm as built.
-10. **No release now.** The author decided not to release with this fix: the [CHANGELOG](../CHANGELOG.md) entries are under
+10. **No release now.** This fix is not released on its own: the [CHANGELOG](../CHANGELOG.md) entries are under
     `[Unreleased]` and the version is not changed.
 
 ## Consequences
@@ -111,7 +111,7 @@ shape of `hydrolog.testing`.
   (DEV-17.5), not a change made here.
 - The peak position follows A 118 also where a source differs by a block (the itwh software's 15-min storm, the
   Wrocław monograph's D/3 beyond 150 min); the interpolation between PMAXTP's points and the use of its 5- and 10-min
-  depths in model rains remain open questions ([`docs/PROGRESS.md`](../PROGRESS.md)).
+  depths in model rains remain open questions.
 
 ## Alternatives considered
 

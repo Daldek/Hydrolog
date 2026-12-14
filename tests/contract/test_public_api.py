@@ -4,7 +4,7 @@
 functions of AGI-2.1 on Hydrolog's tool (:data:`hydrolog.tool.TOOL`); importing the
 package loads no numerical library and no catalog, and a consumer of the functions
 type-checks under ``mypy --strict``. Hydrograf and Hydraulik import Hydrolog's modules
-by their names, which Hydrolog 0.13.0 keeps (Nogat plan 2026-12-06, F2): every module
+by their names, which Hydrolog 0.13.0 keeps: every module
 they import and every name they take from it is tested below, as they import it.
 """
 

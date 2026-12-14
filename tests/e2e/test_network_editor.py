@@ -1,4 +1,4 @@
-"""The network editor of „Sieć i trasowanie” (plan 2026-11-10-network-editor, stage E3).
+"""The network editor of „Sieć i trasowanie”.
 
 The guide's network of three subcatchments is built from „Nowa sieć” three times, with
 the guide's parameters typed into „Dane”, and gives the outlet values the library gives
@@ -93,7 +93,7 @@ INFLOW_MENU = ["subcatchment", "reach", "reservoir", "junction"]
 """The items of the menu of `D`, in order (an outlet is never an inflow)."""
 PANEL = f"{SECTION} .view-panel.detail"
 """The panel of the chosen subcatchment made from rainfall beside „Dane”: Hydrogram
-zlewni's three steps (plan 2026-11-10-network-wizard, D1, D2)."""
+zlewni's three steps."""
 MODELS = {"scs": "SCS", "nash": "Nash", "clark": "Clark", "snyder": "Snyder"}
 """The unit hydrograph models as step 3 of the panel names them."""
 SHAPES = {

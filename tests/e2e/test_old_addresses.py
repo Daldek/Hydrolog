@@ -1,5 +1,4 @@
-"""The addresses of releases before 0.11.1 (plan 2026-12-02-english-identifiers, Tests 4
-to 7, and 15's address of the command) and of the statistics Statystyk took over in
+"""The addresses of releases before 0.11.1 and of the statistics Statystyk took over in
 0.14.0 (Nogat ECO-108), in Chromium.
 
 An old section id of the hash opens its section and the address then shows the new id,

@@ -21,7 +21,7 @@ Kartograf and Obserwator supply the input files. User documentation:
 - Work on a topic branch `<type>/<topic>` from `develop`; Conventional Commits in English
   (DEV-4.1); no AI attribution in messages (DEV-4.3); git identity is set per
   repository (DEV-4.2).
-- Without the author's approval in the session never merge, tag, publish or rewrite
+- Without the maintainer's approval in the session never merge, tag, publish or rewrite
   shared history (DEV-3.3).
 - Run `scripts/gate.sh` before every commit and do not commit while it fails (DEV-7.6).
 - Generated files (`AGENTS.md`, `llms.txt`) are never edited by hand: regenerate them
@@ -65,7 +65,7 @@ Kartograf and Obserwator supply the input files. User documentation:
   `details.reason`. The registry and Nogat's schemas are Szkarpawa's copies
   (`szkarpawa.schemas`); `hydrolog.exceptions.ERROR_CODES` lists the codes Hydrolog uses.
 - A change to a command, option, result schema or error code is a public-interface
-  change: start with a plan in `docs/plans/` (DEV-17.4) and record decisions as ADRs.
+  change: start with a plan (DEV-17.4) and record decisions as ADRs.
 
 ## Environment and commands
 
@@ -156,21 +156,21 @@ The framework (`szkarpawa`: `catalog/`, `cli/`, `mcp/`, `server/`, `_settings.py
 
 | For | Read |
 |---|---|
-| Current state, next steps | [docs/PROGRESS.md](docs/PROGRESS.md) |
 | Why it is the way it is | [docs/DECISIONS.md](docs/DECISIONS.md), [docs/PRD.md](docs/PRD.md), [docs/SCOPE.md](docs/SCOPE.md) |
 | Formulas and methods | [docs/COMPUTATION_PATHS.md](docs/COMPUTATION_PATHS.md) |
 | Using the library in code | [docs/USAGE.md](docs/USAGE.md) |
 | Other tools' files | [docs/INTEGRATION.md](docs/INTEGRATION.md) |
-| Plans and specs | [docs/plans/](docs/plans/) |
 | Changes for users | [docs/CHANGELOG.md](docs/CHANGELOG.md) |
 
 ## Session workflow
 
-Start (DEV-17.1): read this file and `docs/PROGRESS.md`, run `git status` and
-`git log --oneline -10`, confirm the branch, list the open GitHub issues labelled
-`request`. End (DEV-17.3): update `docs/PROGRESS.md` (Status, Next, Open questions) before
-the last commit. Change only this repository (DEV-17.5); a need in another project is a
-`request` issue in its repository.
+Start (DEV-17.1): this file, the progress note, `git status`, `git log --oneline -10`;
+confirm the branch and list the open GitHub issues labelled `request`. The progress note
+and the plans are kept outside the repository (ECO-116); the host's local agent
+configuration says where. Work on a topic branch from `develop` (DEV-3.1). End: update the
+progress note (DEV-17.3) and the CHANGELOG (DOC-7.2) before the last commit. Change only
+this repository (DEV-17.5); a need in another project is a `request` issue in its
+repository.
 
 ## Cross-project context
 
@@ -194,7 +194,7 @@ packages, which keep their names.
 
 - DEV-2.2, DEV-2.3: the text of `report generate` and the labels of `hydrolog.visualization`
   plots are Polish and inline in the code; only the CLI/catalog texts are translated.
-- DEV-2.2: the web GUI is Polish only; an English UI comes later (plan 2026-11-02, D9).
+- DEV-2.2: the web GUI is Polish only; an English UI comes later.
 - DEV-7.3: the tests have one relaxed mypy override (untyped test functions); `src/` is
   `strict`.
 - DEV-19.7: a command that writes one file (`--output`) replaces it atomically through a

@@ -3,7 +3,7 @@
 - Status: accepted
 - Date: 2026-11-19
 - Builds on: [ADR-0050](0050-formulas-declared-by-specs.md) (formulas declared by specs) and Nogat's computation
-  standard (CMP-3.2, CMP-3.4, CMP-6.6, CMP-9.1); the literature research of the flood frequency formulas of 2026-11-18
+  standard (CMP-3.2, CMP-3.4, CMP-6.6, CMP-9.1); the audit of the flood frequency formulas of 2026-11-18
 - Amends: [ADR-0021](0021-fit-methods-of-flood-frequency.md) (what a fit method refuses, how maximum likelihood and
   least squares search, the AIC of a fit outside its support) and
   [ADR-0048](0048-anderson-darling-critical-values-by-a-parametric-bootstrap.md) (A² as a formula with a spec; its
@@ -58,7 +58,7 @@ likelihood has a maximum, or a sum of squares a minimum, is known only by search
    the tolerances 10⁻¹⁰ and 10⁻¹² of Nelder-Mead, a first simplex that moves each coordinate by at least 0.05, and
    restarts from its end until a run gains at most 10⁻⁹, at most 21 runs. The fix of the gross defect changes the
    least-squares quantiles (the Polana Weibull Q1% +4.9 %, Q0.1% +9.0 %; the other distributions by about 10⁻⁵); its
-   release waits for the author's decision (CMP-9.2).
+   release waits for a decision (CMP-9.2).
 7. **The goodness of fit by specs.** A² (`anderson_darling`) and the AIC (`akaike_information_criterion`) are
    formulas with specs; the critical values of A² stay those of the parametric bootstrap of [ADR-0048](0048-anderson-darling-critical-values-by-a-parametric-bootstrap.md). A fit that
    leaves an annual maximum without a finite density fails the AIC's precondition `values_within_support`: it keeps

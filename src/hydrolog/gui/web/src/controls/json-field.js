@@ -1,5 +1,5 @@
-// An `object` option (or an `array` of objects) as a JSON editor with its parse errors
-// (plan D11); sections give such options editors of their own. A JSON file can be read
+// An `object` option (or an `array` of objects) as a JSON editor with its parse errors;
+// sections give such options editors of their own. A JSON file can be read
 // into it in the browser.
 
 import { html, useRef, useState } from "../html.js";

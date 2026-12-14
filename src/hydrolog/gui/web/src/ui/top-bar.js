@@ -1,4 +1,4 @@
-// The top bar of the standalone GUI (design/README.md, plan D10): Hydrolog's mark and name,
+// The top bar of the standalone GUI (design/README.md): Hydrolog's mark and name,
 // the breadcrumbs (section / context), the status badge, „Zgłoś uwagę” (the dialog of a
 // report, ui/feedback.js), „Instrukcja” (the welcome dialog, which links the guide),
 // Nogat's app menu „Aplikacje” (DEV-15.4, ADR-0027; „Regulamin” at its end on a public GUI,

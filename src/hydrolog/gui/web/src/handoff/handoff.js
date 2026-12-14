@@ -1,16 +1,16 @@
-// The hand-off between the GUIs of the ecosystem (plan D15): `nogat-handoff/1` exactly as
+// The hand-off between the GUIs of the ecosystem: `nogat-handoff/1` exactly as
 // Nogat publishes it (handoff-1.schema.json, whose copy Szkarpawa ships), carrying
 // `hydrolog-network/1` or `hydrolog-series/1` (ADR-0020). buildHandoff writes the envelope
 // around a network, with the origin of each node where `provenance` does not give it
-// (`node_provenance`, plan 2026-11-10-network-wizard, D9) and the providers' lines of its
+// (`node_provenance`) and the providers' lines of its
 // data (`attribution`, `terms_notice`; Nogat DEV-20.6, DEV-20.7); readHandoff reads a
 // text: Nogat's kit parses it and checks the envelope against the schema's keywords
 // (nogat-handoff.js with envelope.js, DEV-15.5, ADR-0027), Hydrolog the payload's kind and,
 // given its schema, the payload's content (validate.js), then tells which section opens
 // it: one subcatchment made from rainfall with its outlet opens in „Hydrogram zlewni”, any
 // other network in „Sieć i trasowanie”, a station's series (Archiwista) in „Statystyka
-// przepływów”; read in Sieć, every network opens there (plan 2026-11-10-network-editor,
-// D10). A section keeps what it opened (receivedOf), the lines included, and carries them
+// przepływów”; read in Sieć, every network opens there. A section keeps what it opened
+// (receivedOf), the lines included, and carries them
 // into its runs and its own hand-offs. The producer's result is for comparison only
 // (compareResults): Hydrolog recomputes and shows both.
 //
@@ -45,7 +45,7 @@ export const TOOL = "hydrolog";
 /** The tools whose marks the page holds (nogat/marks/<tool>.svg). */
 export const MARKS = Object.freeze(["archiwista", "hydrograf", "hydrolog", "nogat", "obserwator"]);
 
-/** The quantities of a result compared, with their D15 names and how they are shown. */
+/** The quantities of a result compared, with their hand-off names and how they are shown. */
 const QUANTITIES = Object.freeze([
   { key: "q", field: "peak_discharge_m3s", unit: "m³/s", format: (value) => num(value, 2) },
   { key: "tp", field: "time_to_peak_min", unit: "h", format: (value) => hmm(value) },
@@ -236,8 +236,8 @@ function seriesProblems(payload) {
  * @param {{networkSchema?: object|null, seriesSchema?: object|null, into?: "network"|null}}
  *   [options] hydrolog-network-1.schema.json and hydrolog-series-1.schema.json (a
  *   payload is not checked against its schema without it), and the section that reads
- *   it: "network" opens a network there even when it holds one subcatchment (plan
- *   2026-11-10-network-editor, D10); a series still goes to Statystyka przepływów
+ *   it: "network" opens a network there even when it holds one subcatchment; a series still
+ *   goes to Statystyka przepływów
  * @returns {{doc: object|null, target: "hydrograph"|"network"|"statistics"|null, problems:
  *   string[]}} the hand-off (null when the text is none), the section that opens it (null
  *   when it cannot open) and the problems in Polish; none when it opens

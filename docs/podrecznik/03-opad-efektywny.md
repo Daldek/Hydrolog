@@ -437,7 +437,7 @@ Polska tablica metodyki KZGW (2017, zał. 2, tabela C.1, s. 131) powtarza więks
 ale różni się w kilku: dla lasu gęstego na glebach grupy A podaje 25, dla pastwisk w warunkach
 przeciętnych na glebach grupy C 78, a wierszy upraw (okopowych, zbożowych, motylkowych) w
 „warunkach przeciętnych” w TR-55 nie ma. Hydrolog tej tablicy nie zawiera; czy powinien ją
-oferować dla polskich projektów, jest otwartym pytaniem przeglądu literatury z 2026 r.
+oferować dla polskich projektów, jest pytaniem otwartym.
 
 **Przykład: odczyt z tablicy.**
 
@@ -962,7 +962,7 @@ NEH 630 i przewodności hydraulicznej typowej dla klas (Rawls i in. 1982, cytowa
 wtórnymi), glina i pył gliniasty — gleby lessowe południowej Polski — trafiłyby do grupy C, a
 piasek gliniasty do B; powrót do samej tablicy TR-55 dałby glinie piaszczystej grupę A, a glinom
 ilastym D. Każda z tych zmian przesuwa liczby CN wszystkich programów, które z tablicy korzystają
-(Hydrograf, Kartograf); wybór tablicy pozostaje otwartym pytaniem autora ([ADR-0066](../decisions/0066-the-soil-texture-and-hsg-tables-as-data.md)). Przykład z
+(Hydrograf, Kartograf); wybór tablicy pozostaje pytaniem otwartym ([ADR-0066](../decisions/0066-the-soil-texture-and-hsg-tables-as-data.md)). Przykład z
 podrozdziału 3.6 pokazuje, ile to znaczy dla odpływu.
 
 **Rastry.** Dla całej zlewni grupy wyznacza się z rastrów zawartości iłu, piasku i pyłu, np. z

@@ -1,5 +1,5 @@
-// The settings of the chosen node in „Dane” (plan S4, the mockup's `.node-form`): its
-// structure as ordinary form controls (plan 2026-11-10-network-editor, D7, D12: the id,
+// The settings of the chosen node in „Dane” (the mockup's `.node-form`): its
+// structure as ordinary form controls (the id,
 // checked as it is typed and changed on Enter or when the field is left; „Opis”;
 // „Odpływa do”, with „Wstaw złącze” where the node below takes one inflow; „Usuń węzeł”
 // and „Usuń i połącz”), then a form per node type and reach method generated from
@@ -8,8 +8,7 @@
 // browser) for a reservoir and a level-pool reach. A subcatchment chooses here how it
 // brings its hydrograph: given as a table („Podany”), its column of the inflows file („Z
 // pliku”), or from rainfall, whose data are Hydrogram zlewni's three steps in the
-// subcatchment's own panel beside „Dane” („Dane zlewni →”; plan 2026-11-10-network-wizard,
-// D1, D2).
+// subcatchment's own panel beside „Dane” („Dane zlewni →”).
 
 import { ChoiceField, CheckField } from "../../controls/choice-field.js";
 import { NumberField } from "../../controls/number-field.js";
@@ -338,7 +337,7 @@ function NodeHead({ node, to }) {
 }
 
 /**
- * „Opis” of a node or of the network (D3): plain text with line breaks, checked as the
+ * „Opis” of a node or of the network: plain text with line breaks, checked as the
  * library checks it.
  *
  * @param {{id: string, label: string, value?: string, error?: string|null, onInput: (text:
@@ -367,7 +366,7 @@ export function DescriptionField({ id, label, value, error, onInput }) {
 }
 
 /**
- * The structure of a node as ordinary form controls (D7, D12: every structural edit of the
+ * The structure of a node as ordinary form controls (every structural edit of the
  * canvas is also here): the id, „Opis”, „Odpływa do” (refused targets disabled with their
  * reason; a node that takes one inflow and has it offers „Wstaw złącze”), „Usuń węzeł” and
  * „Usuń i połącz”.
@@ -589,7 +588,7 @@ export function NodeForm({ forms, node, to, skeleton, values, problems, files, o
       onChange=${(variant) => set("#variant", variant)}
     />`);
     if (layout.variant === "rain") {
-      // Its data are Hydrogram's steps in its own panel (D1, D2); on a phone the panels
+      // Its data are Hydrogram's steps in its own panel; on a phone the panels
       // alternate, and this is the way there
       parts.push(html`<p class="note" data-note="panel">${texts.form.inPanel}</p>`);
       parts.push(html`<div class="btn-row">

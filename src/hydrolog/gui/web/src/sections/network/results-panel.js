@@ -1,6 +1,6 @@
-// The results of Sieć (plan S4, the mockup's „Wyniki” and „Tabela węzłów”): in the centre
-// every node's kind, description, the node it flows into (plan 2026-11-10-network-editor,
-// D1), peak, time to peak, volume, attenuation and delay, in the order of the calculation,
+// The results of Sieć (the mockup's „Wyniki” and „Tabela węzłów”): in the centre
+// every node's kind, description, the node it flows into, peak, time to peak, volume,
+// attenuation and delay, in the order of the calculation,
 // each row choosing its node; in the panel the outlet's numbers, the chosen node's chart
 // (its inflows and its outflow) and parameters, its hydrograph as a table, the notices,
 // the exports (with the print view) and the call, and „Przekazanie”, the hand-off

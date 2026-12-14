@@ -1,4 +1,4 @@
-// State of „Hydrogram zlewni” (plan D9, D13; the author's three steps of 2026-11-04): the
+// State of „Hydrogram zlewni”: the
 // inputs of the steps Zlewnia, Hietogram and Hydrogram, kept in the browser under
 // "hydrolog-gui/hydrograph/1" (inputs only, no results), what the chosen model needs
 // (requirements), their checks (checkInputs: errors that stop a run, warnings that do not)
@@ -29,7 +29,7 @@
 // rainfall reads is an error; Hydrolog's notices of a value outside its typical range
 // stand on the field they name (`details.field`) as warnings, which never stop a run.
 //
-// The rainfall of step 2 is shared (plan 2026-11-10-network-wizard, D4): Sieć keeps its
+// The rainfall of step 2 is shared: Sieć keeps its
 // network's rainfall in the same inputs (initialRain), where `rain_source` also takes
 // "none" („Brak”) and, for a subcatchment, "network" („Jak w sieci”), neither of which makes
 // a rainfall of its own (hasOwnRainfall); rainRequirements, rainTexts, rainChecks and
@@ -52,13 +52,13 @@ import { describeNotice, isRangeNotice, noticeValue } from "../../labels/notices
 /** The key of the section's inputs and its route. */
 export const SECTION = "hydrograph";
 
-/** The channel of the section's runs (plan D6): a newer run replaces an older one. */
+/** The channel of the section's runs: a newer run replaces an older one. */
 export const CHANNEL = "hydrograph";
 
 /** The command the section runs. */
 export const COMMAND = "hydrograph generate";
 
-/** The schema whose `watershed` bounds the watershed's fields (plan D13). */
+/** The schema whose `watershed` bounds the watershed's fields. */
 export const NETWORK_SCHEMA = "hydrolog-network-1.schema.json";
 
 /**
@@ -66,8 +66,7 @@ export const NETWORK_SCHEMA = "hydrolog-network-1.schema.json";
  * (`channel_slope_m_per_m`) is not among them: no calculation reads it (Kirpich and
  * Kerby–Kirpich take the slope between the ends of the longest flow path, Lutz the
  * equal-area slope of its profile), so a value that came with a watershed stays in the
- * inputs and is neither shown nor sent (plan 2026-11-10-network-wizard, erratum of
- * 2026-11-10).
+ * inputs and is neither shown nor sent.
  */
 export const WATERSHED_STEP = Object.freeze([
   "area_km2",
@@ -165,7 +164,7 @@ export const TC_BLOCK = Object.freeze({
   kerby_kirpich: ["overland_length_km", "overland_slope_m_per_m", "retardance"],
 });
 
-/** Slopes in m/m, shown with a % hint (the author's choice: m/m with a % hint). */
+/** Slopes in m/m, shown with a % hint. */
 export const SLOPE_FIELDS = new Set([
   "mean_slope_m_per_m",
   "flow_path_slope_m_per_m",
@@ -1092,7 +1091,7 @@ function noticeWarnings(notices) {
 }
 
 /**
- * Check the inputs (plan D13, the author's three steps): the watershed's fields in the
+ * Check the inputs of the three steps: the watershed's fields in the
  * panel against the network schema, the options in use against the catalog and the point
  * of PMAXTP against `precip pmaxtp` (all at once, model or not), and, once a model is
  * chosen, every field it needs (requirements) and the relations Hydrolog refuses without
@@ -1182,8 +1181,8 @@ function addOptionErrors(found, inputs, models, used) {
 }
 
 /**
- * Check a rainfall alone with checkInputs' rules (Sieć's network, plan
- * 2026-11-10-network-wizard, D4): PMAXTP's point, p, duration and method against `precip
+ * Check a rainfall alone with checkInputs' rules (Sieć's network): PMAXTP's point, p,
+ * duration and method against `precip
  * pmaxtp`, the options of the rainfall against `hydrograph generate`, and every field the
  * chosen source needs (rainRequirements), at once: no model is waited for. The time step is
  * the host's own field.

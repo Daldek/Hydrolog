@@ -1,6 +1,6 @@
-"""The network's rainfall first in „Sieć i trasowanie” (plan 2026-11-10-network-wizard).
+"""The network's rainfall first in „Sieć i trasowanie”.
 
-Stage W3: „Nowa sieć” opens step 1 with the name, the description, the network's time
+„Nowa sieć” opens step 1 with the name, the description, the network's time
 step and „Opad sieci” (Hydrogram zlewni's step 2, PMAXTP at first), and the empty canvas
 says to give that rainfall first. The network's PMAXTP depth is fetched once at its
 point, p and duration (``precip pmaxtp``, its options in the query), kept with the
@@ -11,7 +11,7 @@ with that curve; without the curve
 Hydrolog's refusal says why. A subcatchment made from rainfall in a network without a
 rainfall („Brak”) is the problem „Brak opadu” of its node, and „Oblicz sieć” sends
 nothing until the network has a rainfall. Every section mounted with Sieć's network
-open, a subcatchment chosen (its panel beside „Dane”, stage W4), keeps the page's ids
+open, a subcatchment chosen (its panel beside „Dane”), keeps the page's ids
 unique.
 """
 

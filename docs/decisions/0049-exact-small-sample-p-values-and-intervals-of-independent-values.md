@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Date: 2026-11-18
-- Builds on: the audit of the computation standard of 2026-11-18 (TRIAGE T22, trend and regime findings 2, 3, 4, 6)
+- Builds on: the audit of the computation standard of 2026-11-18
 - Amends: [ADR-0022](0022-homogeneity-tests.md) (the K-S p-value), [ADR-0031](0031-regime-seasonality-harmonics-sens-slope-and-baseflow.md)
   (Sen's interval), [ADR-0033](0033-review-of-the-station-analyses.md) (the Mann-Kendall p-value)
 

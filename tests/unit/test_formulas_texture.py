@@ -295,7 +295,7 @@ def test_every_row_of_the_table_at_its_limit_and_just_beyond(row):
 def test_clay_twenty_and_twenty_seven_percent_belong_to_the_clayier_class(
     clay, sand, silt, on, below
 ):
-    """TRIAGE T17: 'to less than 20' and 'to less than 27' exclude the bound.
+    """'to less than 20' and 'to less than 27' exclude the bound.
 
     A composition a resolvable distance below the bound is in the other class; one
     unit in the last place of a non-integer amount may fall on either side (a

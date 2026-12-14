@@ -15,8 +15,8 @@
 // without a file and names the one to read again. The options being the same, a store of
 // the inputs of `stats flood-frequency` holds those of `series frequency`.
 //
-// Both runs fit every distribution by every method (`distribution` and `fit_method` `all`,
-// plan 2026-11-06, D7); „Rozkłady” and „Metody estymacji” only choose the combinations shown
+// Both runs fit every distribution by every method (`distribution` and `fit_method` `all`);
+// „Rozkłady” and „Metody estymacji” only choose the combinations shown
 // (`shown`), so changing them recomputes nothing. The stored version became 3 then:
 // `distribution` and `fit_method` left the values and `shown` came, so a version-2 store
 // (one distribution and one method a run) is no longer read and the section opens as on a

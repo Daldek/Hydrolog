@@ -1,4 +1,4 @@
-// The export spec of „Wszystkie polecenia” (plan D14): the table shown as CSV, the envelope
+// The export spec of „Wszystkie polecenia”: the table shown as CSV, the envelope
 // as JSON, the chart as PNG and the command line of the run; the CSV and the PNG carry the
 // providers' lines of the envelope (Nogat DEV-20.5); the command's catalog name is the
 // content of their names, `hydrolog_uh-nash.csv`, `hydrolog_series-trend.csv`

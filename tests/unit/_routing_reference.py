@@ -93,7 +93,5 @@ NEH17_1_OUTFLOW_CFS = [
     0, 290, 1016, 1887, 2881, 3620, 3827, 3645, 3292, 2851,
     2336, 1778, 1173, 661, 348, 175, 80, 42, 30,
 ]  # fmt: skip
-NEH17_1_TOLERANCE_CFS = (
-    1.0  # the R1 criterion of the plan: the table is printed rounded
-)
+NEH17_1_TOLERANCE_CFS = 1.0  # the table is printed rounded
 NEH17_1_ROUNDING_CFS = 0.5  # half of the last printed digit of the outflow

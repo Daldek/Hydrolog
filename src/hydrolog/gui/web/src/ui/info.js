@@ -1,4 +1,4 @@
-// Explanations (i) (plan D16): a registry of Polish texts and the popover that shows one.
+// Explanations (i): a registry of Polish texts and the popover that shows one.
 // A pure module without Preact (the kit's info.js takes it over later): it draws the
 // popover with the DOM and listens, once, to clicks on any element with data-info="<id>"
 // (its current values in data-info-values, a JSON object).
@@ -20,8 +20,8 @@
 // The fragments are trusted repository files (a contract test refuses scripts, inline
 // styles, event attributes and remote URLs in them); they are set as HTML.
 //
-// The ranges an explanation checks are Hydrolog's, never the GUI's (the author's decision
-// of 2026-11-04): the `typical_ranges` of a command's catalog document (`commands schema
+// The ranges an explanation checks are Hydrolog's, never the GUI's (decided
+// 2026-11-04): the `typical_ranges` of a command's catalog document (`commands schema
 // --command X`), which a section registers under the explanation's id when the document
 // arrives (registerServed). A range is {method, parameter, inputs, result?, minimum,
 // maximum, unit, relative_to?, notice, verified, source, i18n: {pl: {source}}}: its value

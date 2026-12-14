@@ -222,11 +222,11 @@ kirpich_length_exponent = "Wykładnik długości drogi spływu"
 kirpich_slope_exponent = "Wykładnik spadku drogi spływu"
 
 [formulas.nrcs]
-en_sha256 = "63de1b1db4f63f94b06923c34a051efb52cca47c524b85ec6e8418496f67cdeb"
+en_sha256 = "e0c8845927ffeeab1582737c11fc6b4ecfc5165053f69b22e18dd24451f13fec"
 title = "Czas koncentracji z równania opóźnienia zlewni NRCS (Mockus 1961)"
 validation = "NEH 630-15 (s. 15-6) podaje dane równania: 24 zlewnie od 1,3 akra do 9,2 mili kwadratowej, w większości poniżej 2 000 akrów (Mockus 1961), oraz to, że Folmar i Miller (2000) uznali za rozsądną górną granicę do 19 mil kwadratowych; tab. 15-4 pokazuje, że opóźnienie jednej zlewni zmienia się od opadu do opadu (Jones Falls, Maryland: od 4,16 do 6,91 h)"
 conventions = [
-    "wzór 15-4b w jednostkach źródła: l w stopach i S w calach przez dokładne przeliczniki 0,3048 m/ft i 25,4 mm/cal z tabeli jednostek, Y w procentach (100 na m/m), Tc w godzinach, przeliczany na minuty; w SI ma postać 100 l[m]^0,8 (S[mm] + 25,4)^0,7 / (7068,86 Y^0,5), gdzie 100/7068,86 = 0,0141466, podczas gdy Hydrolog do wersji 0.8.1 stosował 0,01416 (+0,095 %, TRIAGE T8)",
+    "wzór 15-4b w jednostkach źródła: l w stopach i S w calach przez dokładne przeliczniki 0,3048 m/ft i 25,4 mm/cal z tabeli jednostek, Y w procentach (100 na m/m), Tc w godzinach, przeliczany na minuty; w SI ma postać 100 l[m]^0,8 (S[mm] + 25,4)^0,7 / (7068,86 Y^0,5), gdzie 100/7068,86 = 0,0141466, podczas gdy Hydrolog do wersji 0.8.1 stosował 0,01416 (+0,095 %)",
     "Tc = lag / 0,6 (wzór 15-3, Mockus 1957; Simas 1996); hydrogram jednostkowy przyjmuje tp = D/2 + 0,6 Tc (USACE HEC-HMS Technical Reference Manual, hydrogram jednostkowy SCS, wzory 1 i 3); TR-55 (1986) nie podaje zależności dla opóźnienia",
     "l to najdłuższa droga spływu od działu wodnego do przekroju (s. 15-5); Y to średni spadek terenu zlewni, „nie mylić ze spadkiem drogi spływu” (s. 15-5)",
     "współczynnik oporu cn' to CN dla AMC II (s. 15-6: CN służy jako zamiennik cn'); S = 0 przy CN 100; ułamkowa CN, będąca średnią ważoną, jest używana bez zmian",
@@ -1382,9 +1382,9 @@ same_days = "len(b) = len(Q)"
 positive_flow_volume = "sum(Q_t) > 0"
 
 [formulas.recession_constant]
-en_sha256 = "b78a983dacd2ef287f0ea35b418abd47032489933a107dc77f963da8ae50d51b"
+en_sha256 = "9678e731bdfdfce8a7ed5220150767906ed090519e214873743c07e8954e8a04"
 title = "Stała recesji przepływu całkowitego: mediana dobowych ilorazów w ciągach malejącego przepływu"
-validation = "brak: mediana ilorazów przepływu całkowitego jest własnym estymatorem Hydrologa; w przykładzie rzeki Ngaruroro z WMO-No. 1029 (1963-1989) daje k = 0,932, podczas gdy główna krzywa recesji WMO daje 0,9602, a MRC pakietu lfstat 0,954 (analiza z 2026-11-18): jego odcinki obejmują przepływ szybki po kulminacji"
+validation = "brak: mediana ilorazów przepływu całkowitego jest własnym estymatorem Hydrologa; w przykładzie rzeki Ngaruroro z WMO-No. 1029 (1963-1989) daje k = 0,932, podczas gdy główna krzywa recesji WMO daje 0,9602, a MRC pakietu lfstat 0,954: jego odcinki obejmują przepływ szybki po kulminacji"
 conventions = [
     "k jest dobowym ilorazem Q_(t+1) / Q_t ze wzoru 5.2 WMO-No. 1029, a czas połowicznego spadku ln 2 / (-ln k) to C ln 2 z jego wzoru 5.3",
     "odcinki według własnej reguły Hydrologa: każdy ciąg co najmniej min_days spadków, od pierwszego dnia po kulminacji, bez progu (WMO zaczyna poniżej Q70 i dwa dni po kulminacji, na odcinkach siedmiodniowych, i dopasowuje je regresją)",
@@ -1663,9 +1663,9 @@ discharge_m3s = "Przepływ przy każdym stanie"
 finite_discharge = "a (max(H) - H0)**b < 1.8e308: przepływ przy każdym stanie jest liczbą float64"
 
 [formulas.rating_curve_fit]
-en_sha256 = "2a493d3e2c6e8b459262e85d2af4173a07d45632d6a37e332cfa6519ce0bea3d"
+en_sha256 = "8ce8ff2376b7013a776649efe43e23e70d28e94a634f261b95d562100bbd7fe9"
 title = "Krzywa natężenia przepływu Q = a (H - H0)^b dopasowana do par stan–przepływ metodą najmniejszych kwadratów na Q"
-validation = "brak: metoda najmniejszych kwadratów daje krzywą najbliższą pomiarom przepływu w wartościach Q; WMO-No. 1044 (rozdz. 1.12.2) nie podaje żadnej miary zgodności takiego dopasowania, a w przeglądzie źródeł nie znaleziono otwartego przykładu obliczeniowego z pomiarami przepływu i dopasowanymi parametrami (WMO-No. 1044, Rantz 1982, Kennedy 1984)"
+validation = "brak: metoda najmniejszych kwadratów daje krzywą najbliższą pomiarom przepływu w wartościach Q; WMO-No. 1044 (rozdz. 1.12.2) nie podaje żadnej miary zgodności takiego dopasowania, a otwarty przykład obliczeniowy z pomiarami przepływu i dopasowanymi parametrami nie jest znany (WMO-No. 1044, Rantz 1982, Kennedy 1984)"
 conventions = [
     "najmniejsze kwadraty na Q, reszty arytmetyczne wszystkich par z jednakową wagą; WMO-No. 1044 (rozdz. 1.12.2) dopasowuje prostą na papierze logarytmicznym, log Q względem log(H - H0), co daje inną krzywą (sześć pomiarów przepływu z katalogu: b = 1,640 na Q, 1,820 w logarytmach)",
     "ograniczenia a >= 0, b od 0 do 100 (25 razy więcej niż największy wykładnik wiarygodnej krzywej, ADR-0041) i H0 od 1024 rozstępów stanów poniżej najniższego stanu do 2^-30 skali stanów poniżej niego (potęgi dwójki, która sprowadza największe |H| do [1/2, 1)), czyli około 5e-7 cm dla stanów rzędu kilku metrów; koniec poszukiwania odległy o mniej niż 10^-3 od ograniczenia b albo, względnie, o mniej niż 10^-3 od najgłębszego ograniczenia H0 nie jest minimum: najmniejsze kwadraty par, w których przepływ rośnie jak funkcja wykładnicza H (pary z dwóch krzywych, kontrola złożona), zmierzają do Q = C exp(k H), granicy krzywej, gdy H0 dąży do minus nieskończoności, a b do plus nieskończoności, i osiągają ograniczenia",

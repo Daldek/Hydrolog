@@ -1,4 +1,4 @@
-"""Contract tests of the notice codes of the catalog examples (plan D16).
+"""Contract tests of the notice codes of the catalog examples.
 
 Every example of every command runs offline from the repository root, as in
 ``test_catalog.py``, and each notice of its envelope has a code of ``NOTICES`` (the

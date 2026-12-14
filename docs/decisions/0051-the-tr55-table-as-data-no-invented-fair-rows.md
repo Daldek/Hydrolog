@@ -3,8 +3,8 @@
 - Status: accepted
 - Date: 2026-11-18
 - Builds on: [ADR-0050](0050-formulas-declared-by-specs.md) (specs, Nogat CMP-2.5: a published table is a data file
-  transcribed twice), the audit of the formulas of 2026-11-18 (TRIAGE T12, research `scs-cn.md` §4) and the
-  coordinator's decision of 2026-11-18 on the default condition
+  transcribed twice), the audit of the formulas of 2026-11-18 and the decision of 2026-11-18 on the default
+  condition
 
 ## Context
 

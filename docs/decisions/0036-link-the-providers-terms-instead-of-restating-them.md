@@ -2,8 +2,7 @@
 
 - Status: accepted
 - Date: 2026-11-13
-- Builds on: Nogat ECO-065 („Tam, gdzie się da, odsyłamy do regulaminu dostawcy danych; treści w naszych produktach
-  ograniczone do minimum”), DEV §20 (DEV-20.1, DEV-20.4, DEV-20.5, DEV-20.7) and Nogat's GUI kit 0.6.0 (Nogat
+- Builds on: Nogat ECO-065 („Products link the providers' terms and never restate them”), DEV §20 (DEV-20.1, DEV-20.4, DEV-20.5, DEV-20.7) and Nogat's GUI kit 0.6.0 (Nogat
   `develop`, `b29eada`)
 - Amends: [ADR-0028](0028-the-providers-lines-in-every-product.md) (points 1 and 7: the lines and the terms notice),
   [ADR-0034](0034-a-public-gui-regulamin-limit-logs-totals.md) (the regulamin's blocks) and

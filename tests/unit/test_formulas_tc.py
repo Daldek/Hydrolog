@@ -129,7 +129,7 @@ def test_kerby_kirpich_properties(inputs):
     [(1.178052, 0.0479, 63.0), (8.2, 0.023, 72.0), (15.88, 0.082, 65.0)],
 )
 def test_the_nrcs_constant_is_the_exact_metric_one(length_km, slope_m_per_m, cn):
-    """TRIAGE T8: in SI units NEH 630-15 eq. 15-4b is 100 / 7068.86 = 0.0141466.
+    """In SI units NEH 630-15 eq. 15-4b is 100 / 7068.86 = 0.0141466.
 
     7068.86 = 1900 * 0.3048**0.8 * 25.4**0.7 exactly; Hydrolog up to 0.8.1 multiplied
     by 0.01416, 0.095 % more on every result (NEH's example: 1.1457 h instead of

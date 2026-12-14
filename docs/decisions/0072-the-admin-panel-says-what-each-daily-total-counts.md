@@ -3,7 +3,7 @@
 - Status: accepted
 - Date: 2026-11-21
 - Builds on: Nogat DEV-15.11 (the daily totals), DEV-15.13 (the admin panel and the app's own scripts and sections in
-  `<nogat-admin>`), DEV-15.14 (info texts); the finding G08-4 of the scenario test of 2026-11-15/16
+  `<nogat-admin>`), DEV-15.14 (info texts); a finding of the scenario test of 2026-11-15/16
 - Amends: [ADR-0038](0038-nogats-admin-panel.md) (decision 2: the page is no longer the kit shell alone)
 
 ## Context

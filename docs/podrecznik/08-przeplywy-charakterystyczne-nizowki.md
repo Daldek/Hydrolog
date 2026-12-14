@@ -768,7 +768,7 @@ przepływ maleje o połowę.
 > - recesja jest wykładnicza w obrębie każdego odcinka (WMO-No. 1029, wzór 5.1)
 > - szereg jest dobowy: k odnosi się do doby, a czas połowicznego spadku jest w dobach
 >
-> **Zgodność z obserwacjami według źródeł:** brak: mediana ilorazów przepływu całkowitego jest własnym estymatorem Hydrologa; w przykładzie rzeki Ngaruroro z WMO-No. 1029 (1963-1989) daje k = 0,932, podczas gdy główna krzywa recesji WMO daje 0,9602, a MRC pakietu lfstat 0,954 (analiza z 2026-11-18): jego odcinki obejmują przepływ szybki po kulminacji
+> **Zgodność z obserwacjami według źródeł:** brak: mediana ilorazów przepływu całkowitego jest własnym estymatorem Hydrologa; w przykładzie rzeki Ngaruroro z WMO-No. 1029 (1963-1989) daje k = 0,932, podczas gdy główna krzywa recesji WMO daje 0,9602, a MRC pakietu lfstat 0,954: jego odcinki obejmują przepływ szybki po kulminacji
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >

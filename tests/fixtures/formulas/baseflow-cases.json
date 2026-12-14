@@ -164,7 +164,7 @@
       "citation": "Ladson, A.R. (2013). BFI.R and BFI_example.R, github.com/TonyLadson/BaseflowSeparation_LyneHollick, commit 8d09646 (2014-02-12)",
       "url": "https://github.com/TonyLadson/BaseflowSeparation_LyneHollick",
       "access": "open",
-      "locator": "BFI(Q, alpha = 0.98, ReturnQbase = TRUE)$Qbase, printed to 4 decimals by the research of 2026-11-18 (tests/oracles/baseflow/run_bfi_check.out) and at full precision by tests/oracles/baseflow/lyne_hollick_r.csv"
+      "locator": "BFI(Q, alpha = 0.98, ReturnQbase = TRUE)$Qbase, printed to 4 decimals by an R run of 2026-11-18 (tests/oracles/baseflow/run_bfi_check.out) and at full precision by tests/oracles/baseflow/lyne_hollick_r.csv"
     },
     "status": "second_source"
   },

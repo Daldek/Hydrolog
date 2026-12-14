@@ -1,4 +1,4 @@
-"""The registry of Hydrolog's notice codes, :data:`NOTICES` (plan D16).
+"""The registry of Hydrolog's notice codes, :data:`NOTICES`.
 
 Every notice that Hydrolog puts in a ``hydrolog-result/1`` envelope has a code listed
 here with its level, its English template and the keys of its ``details``, so that a
@@ -17,8 +17,8 @@ is the ``notices`` of Hydrolog's :class:`~szkarpawa.Tool`:
   becomes a notice with the code, message and details of its class; the specs of
   those codes are made from the classes and word the details as the class does;
 * an ``own_text`` code carries the English text of its emitter and no details: the
-  notices of the routing models (``tail_extended``...; the routing code is not changed,
-  plan D1). Their template only says what such a notice means;
+  notices of the routing models (``tail_extended``...; the routing code is not
+  changed). Their template only says what such a notice means;
 * the codes that only the deprecated aliases of Statystyk's and Meteorolog's commands
   (Nogat ECO-108) still give, such as those of the flood frequency analysis
   (``short_record``, ``ks_test_approximate``, ``distribution_left_out``,

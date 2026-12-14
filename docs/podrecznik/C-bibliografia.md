@@ -463,4 +463,3 @@ Inne dokumenty Hydrologa przywołane na listach źródeł:
 - [COMPUTATION_PATHS](../COMPUTATION_PATHS.md): p. 3.15–3.16 (rozdz. 2), p. 3.7 (rozdz. 4), p. 3.8
   (rozdz. 9: punkt startowy krzywej natężenia przepływu).
 - Przypadki odniesienia czasu koncentracji `tests/fixtures/formulas/tc-cases.json`. Rozdz. 4.
-- Ustalenie T2 przeglądu literatury (postać zależności $u_p(t_p)$ Lutza). Rozdz. 5.

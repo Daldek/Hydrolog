@@ -5,21 +5,20 @@
 - Amends: [ADR-0022](0022-homogeneity-tests.md) (the result of `stats homogeneity` describes its two parts) and
   [ADR-0032](0032-meteorological-statistics-of-a-station-the-group-meteo.md) (a winter of `meteo snow` names the
   months that fail the completeness rule)
-- Builds on: Nogat plan `2026-12-05-obserwator-feedback`, step H1 (approved by the author on 2026-12-05, answer 5:
-  „H1 in Hydrolog `0.12.0`”), its requests R5 and R7 and the contract it fixes between Hydrolog and Obserwator; Nogat
-  AGI-4.1 (an optional field keeps the version)
+- Builds on: the decision of 2026-12-05 to carry this in Hydrolog `0.12.0`, the contract between Hydrolog and
+  Obserwator on Obserwator's feedback; Nogat AGI-4.1 (an optional field keeps the version)
 
 ## Context
 
-Obserwator shows `stats homogeneity` of a station's annual maxima and `meteo snow` of its winters. Two reports of its
-„Zgłoś uwagę” (#18.3 to #18.6) asked what Hydrolog computes but does not give:
+Obserwator shows `stats homogeneity` of a station's annual maxima and `meteo snow` of its winters. Its feedback
+#18.3 to #18.6, sent through „Zgłoś uwagę”, concerns two things Hydrolog computes but does not give:
 
 - The Mann-Whitney and Kolmogorov-Smirnov tests compare the values before `split_year` with those from it on, but the
   result names the split only (`split_index`, `split_year`): a reader who sees „not homogeneous” cannot see by how
-  much or in which direction the parts differ, and the medians of the two periods were asked for by name (R7).
+  much or in which direction the parts differ, and the feedback names the medians of the two periods.
 - A winter of `meteo snow` is counted only when every month from October to May has enough days (WMO-No. 1203,
   4.4.1 d), and `SnowYear` says only `complete`. Obserwator lists an incomplete winter as „bez dość pomiarów” without
-  saying which months fall short (R5); the rule is Hydrolog's, so the months it rejects must come from Hydrolog.
+  saying which months fall short; the rule is Hydrolog's, so the months it rejects must come from Hydrolog.
 
 ## Decision
 
@@ -48,8 +47,8 @@ Obserwator shows `stats homogeneity` of a station's annual maxima and `meteo sno
 ## Consequences
 
 - The release that carries this is 0.12.0 (a minor release: new fields of public results); Obserwator's
-  `v3.6.0` reads the fields when its release set takes that Hydrolog (the plan's O2: the medians of the parts and the
-  short months of a winter), and must still read a stored result without them.
+  `v3.6.0` reads the fields (the medians of the parts and the short months of a winter) when its release set takes
+  that Hydrolog, and must still read a stored result without them.
 - The library's `HomogeneityResult` and `SnowYear` gain required constructor fields: code that built them itself must
   pass the new ones (no such code in the ecosystem: Hydrolog builds them; Obserwator reads the JSON).
 - The CLI's text shows the parts under `before` and `after` and the months as a column of the table of winters; the
@@ -62,7 +61,7 @@ Obserwator shows `stats homogeneity` of a station's annual maxima and `meteo sno
 
 - **A new version `/2`** of either document: nothing is removed or changed in meaning; a new version would make every
   consumer move for two fields.
-- **The missing days per month** instead of the months: the plan asked for the months the rule rejects; the counts
-  are another quantity, which no consumer asked for.
+- **The missing days per month** instead of the months: a reader needs the months the rule rejects; the counts
+  are another quantity, which no consumer reads.
 - **The parts' medians only**: `n` and the years say what the medians are of; the mean costs nothing and is what
   the tests' parts are usually compared by.

@@ -694,7 +694,7 @@ wszystkich kroków drogi, a współczynniki są stałe przez całą falę.
 ramki). Według USACE (1994) metoda odbiega od rozwiązania pełnego dla fal bardzo szybko
 narastających na odcinkach o bardzo małym spadku; Ponce (online, wykłady CIVE 445) podaje
 kryterium fali dyfuzyjnej zależne od czasu wznoszenia, spadku i głębokości. Hydrolog nie wydaje
-dziś uwagi o tym kryterium — to otwarte pytanie autora ([ADR-0062](../decisions/0062-the-deviations-of-the-routing-from-neh-630-declared.md)).
+dziś uwagi o tym kryterium — to pytanie otwarte ([ADR-0062](../decisions/0062-the-deviations-of-the-routing-from-neh-630-declared.md)).
 
 ### Przykład 6.5. Muskingum–Cunge na odcinku R8
 

@@ -1,4 +1,4 @@
-// The applicability notes of „Hydrogram zlewni” (plan D16; the author's decision of
+// The applicability notes of „Hydrogram zlewni” (decided
 // 2026-11-04), a pure module without Preact: confirmations that the values a method or a
 // model checks are inside Hydrolog's typical ranges (`typical_ranges` of the served catalog
 // documents, registered with the (i) explanations, ui/info.js), listed before Hydrolog's own

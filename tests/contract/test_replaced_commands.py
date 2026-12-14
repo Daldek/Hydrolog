@@ -1,4 +1,4 @@
-"""The commands that Statystyk and Meteorolog replace (Nogat ECO-108, plan H1).
+"""The commands that Statystyk and Meteorolog replace (Nogat ECO-108).
 
 Hydrolog 0.14.0 keeps, for one minor version, the fifteen commands whose computations
 moved to Statystyk and Meteorolog: each keeps its declaration of 0.13.0 with

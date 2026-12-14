@@ -1,4 +1,4 @@
-// The chart specs of „Hydrogram zlewni” (plan D12, D13): the hyetograph hanging above the
+// The chart specs of „Hydrogram zlewni”: the hyetograph hanging above the
 // hydrograph on one time axis, the cumulative rainfall and effective rainfall with the
 // initial abstraction, and the unit hydrograph the run convolved. Every value comes from
 // the result of `hydrograph generate`; the browser only sums the series for display.

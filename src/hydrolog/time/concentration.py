@@ -781,7 +781,7 @@ NRCS: Final = FormulaSpec(
                 name="exact_metric_constant",
                 text="tc equals 100 l[m]^0.8 (S[mm] + 25.4)^0.7 / (7068.86 Y^0.5) "
                 "with 7068.86 = 1900 0.3048^0.8 25.4^0.7 unrounded, in decimal "
-                "arithmetic at 50 digits (TRIAGE T8)",
+                "arithmetic at 50 digits",
                 check=_nrcs_oracle,
             ),
             Limit(
@@ -806,7 +806,7 @@ NRCS: Final = FormulaSpec(
             "0.3048 m/ft and 25.4 mm/in of the units table, Y in percent (100 per "
             "m/m), Tc in hours, converted to minutes; in SI it is 100 l[m]^0.8 "
             "(S[mm] + 25.4)^0.7 / (7068.86 Y^0.5) with 100/7068.86 = 0.0141466, "
-            "where Hydrolog up to 0.8.1 used 0.01416 (+0.095 %, TRIAGE T8)"
+            "where Hydrolog up to 0.8.1 used 0.01416 (+0.095 %)"
         ),
         (
             "Tc = lag / 0.6 (eq. 15-3, Mockus 1957; Simas 1996); a unit hydrograph "

@@ -1,7 +1,7 @@
-"""A subcatchment's panel in „Sieć i trasowanie” (plan 2026-11-10-network-wizard, W4).
+"""A subcatchment's panel in „Sieć i trasowanie”.
 
 A chosen subcatchment made from rainfall opens Hydrogram zlewni's own three steps in a
-panel beside „Dane” (D1, D2). The contract of A3 (D11): for each of the 24 model choices
+panel beside „Dane”. The contract: for each of the 24 model choices
 (SCS and Clark with tc given or by each of the six methods, Clark also with R or R/tc;
 Nash with n and K given or by Lutz; Snyder) the panel's fields, filled with Kamiennik's
 values, are exactly the fields of the saved node, whose runoff holds the choice and the
@@ -9,7 +9,7 @@ library reads back; the library reads no field of the watershed the panel does n
 show and every one of step 3; the fields the panel marks as needed are exactly those the
 library cannot do without, and without nothing else it computes the node. Over every
 choice the library reads each field the panel shows but the watershed's name and step
-1's descriptive fields of the plan's Q2 (`perimeter_km`, `length_km`,
+1's descriptive fields (`perimeter_km`, `length_km`,
 `elevation_max_m`); Snyder's L and Lc are the copy the mapping declares. Hydrogram
 zlewni shows the same fields for the same choice. Kamiennik in Hydrogram zlewni and as
 the one subcatchment of a network give the same peak. „Wczytaj z Hydrografa” of the
@@ -106,7 +106,7 @@ SNYDER_COPIES = {
 copy it declares."""
 NOT_READ = {"name", "perimeter_km", "length_km", "elevation_max_m"}
 """The fields of step 1 no choice reads: the watershed's name and the descriptive fields
-of the plan's Q2 (read by `morphometry watershed`, carried by the hand-off)."""
+(read by `morphometry watershed`, carried by the hand-off)."""
 FIELDS = """(prefix) => {
   const steps = document.getElementById(`${prefix}-uh-label`).closest('.steps');
   const listed = (step) => [...steps.querySelectorAll(

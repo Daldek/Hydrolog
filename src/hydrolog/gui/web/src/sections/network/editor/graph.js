@@ -1,5 +1,5 @@
-// The structure of Sieć's network (plan 2026-11-10-network-editor, D7, D8): a pure module
-// without Preact or the DOM, which Nogat's kit can wrap (GUI plan D9). It checks the
+// The structure of Sieć's network: a pure module
+// without Preact or the DOM, which Nogat's kit can wrap. It checks the
 // structure synchronously after every edit with ADR-0010's reasons and the library's codes
 // (`RoutingNetwork.from_document`), every problem at once where the library stops at the
 // first: the ids (the pattern and length, the device names of Windows, uniqueness without
@@ -27,7 +27,7 @@ export const REASONS = Object.freeze([
   "disconnected_node",
 ]);
 
-/** The reasons of the whole network: in the list of problems only, on no node (D8). */
+/** The reasons of the whole network: in the list of problems only, on no node. */
 const NETWORK_REASONS = Object.freeze(["empty", "no_outlet", "several_outlets"]);
 
 /** The longest id: it names the file of its node (the library's MAX_ID_CHARS). */
@@ -76,7 +76,7 @@ function sameId(id, skeleton, self = null) {
 }
 
 /**
- * The problem of an id typed for a node (D7: renaming), as the library would refuse it.
+ * The problem of an id typed for a node (renaming), as the library would refuse it.
  *
  * @param {string} id the id typed
  * @param {Array<{id: string}>} skeleton the structure
@@ -362,7 +362,7 @@ function pathDown(receivers, start, goal) {
 }
 
 /**
- * Whether a node may flow into another (D7: connecting moves its one downstream link):
+ * Whether a node may flow into another (connecting moves its one downstream link):
  * refused when it would close a cycle (`cycle`, with the loop in flow order from `from`),
  * when the outlet would flow on (`outlet_has_downstream`), when the target takes no
  * inflow (`upstream_count`: a subcatchment) or no more inflows (`upstream_count` with the

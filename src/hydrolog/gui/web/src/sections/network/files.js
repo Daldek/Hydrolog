@@ -1,4 +1,4 @@
-// The files a network of Sieć reads, read in the browser (the Latarnik plan's G4: nothing
+// The files a network of Sieć reads, read in the browser (nothing
 // of the person's goes to the server or stays there): the rating table of a level pool
 // (`rating_file`: the columns storage_m3, outflow_m3s and, when it has one, stage_m) and
 // the inflows file of the subcatchments „Z pliku” (`inflows_file`: the times [min] in

@@ -1,4 +1,4 @@
-"""Group ``view``: read-only views for a client (Nogat's Latarnik plan, G1).
+"""Group ``view``: read-only views for a client.
 
 A view takes no option, changes nothing and gives the same answer until Hydrolog
 changes, so a client may cache it; like every command it is open to an agent (AGI-1.1).

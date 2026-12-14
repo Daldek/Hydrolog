@@ -1,11 +1,11 @@
-// The layout of a section, Dane | Wykresy | Wyniki (design/README.md, plan D10):
+// The layout of a section, Dane | Wykresy | Wyniki (design/README.md):
 //   html`<${ViewLayout} left=${{title, sub, body, foot}} detail=${{title, sub, body, foot,
 //     onClose}} center=${{bar, body}} right=${{title, body}} sources=${lines} />`
 // The side panels resize by dragging or by keys (arrows 16 px, Shift 64 px, Home, End,
 // Enter or a double click for the default width), left 260-560 px (300) and right
 // 340-720 px (400), keeping the centre at least 480 px; the widths are shared by every
 // section and kept in the browser. At 860 px and below the panels are bottom sheets.
-// `detail` (null: none) is a second left panel (plan 2026-11-10-network-wizard, D2): a
+// `detail` (null: none) is a second left panel: a
 // column right of Dane named by its title, 260-560 px (300), whose ✕ calls `onClose`.
 // While it is there and the open columns do not fit beside a centre of 480 px, Wyniki
 // narrows first, to 340 px, then Dane and the panel evenly, to 260 px: the wanted widths
@@ -102,8 +102,8 @@ function maxFor(side, total, open) {
 }
 
 /**
- * The shown widths of the open columns of a layout with `detail` (plan
- * 2026-11-10-network-wizard, D2): where they do not fit beside a centre of CENTRE_MIN,
+ * The shown widths of the open columns of a layout with `detail`: where they do not fit
+ * beside a centre of CENTRE_MIN,
  * Wyniki narrows first, to its least width, then Dane and the panel evenly, to theirs.
  *
  * @param {number} total the width of the layout [px]

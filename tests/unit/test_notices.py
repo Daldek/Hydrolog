@@ -1,6 +1,6 @@
 """Tests of Hydrolog's notice codes: its own warnings, its registry and its routing.
 
-Every notice has a stable code of ``NOTICES`` (plan D16): a warning of Hydrolog's own
+Every notice has a stable code of ``NOTICES``: a warning of Hydrolog's own
 (``hydrolog._warnings``) gives the code, message and details of its class, and the
 registry of Hydrolog, the framework's codes extended with Hydrolog's, words each of
 them. The registry, the capture and the framework's warnings themselves are
@@ -161,7 +161,7 @@ class TestLibraryWarnings:
 
     @pytest.mark.parametrize("kind", LIBRARY_WARNINGS, ids=lambda k: k.__name__)
     def test_the_registry_words_a_notice_as_its_class(self, kind):
-        """Plan D16: the message of a notice is its code's registry entry applied to
+        """The message of a notice is its code's registry entry applied to
         its details, the same text a caught warning carries."""
         warning = kind(**SAMPLES[kind])
         assert NOTICES[kind.code()].message(SAMPLES[kind]) == str(warning)

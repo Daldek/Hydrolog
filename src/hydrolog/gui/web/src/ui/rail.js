@@ -9,7 +9,7 @@ import { shell } from "../labels/shell.js";
 import { routeHash } from "../router.js";
 import { TermsLink, termsOf } from "./terms.js";
 
-/** Icons of the sections (24 × 24, stroked), from the approved mockup. */
+/** Icons of the sections (24 × 24, stroked), from the mockup. */
 const SECTION_ICONS = {
   hydrograph: () => html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v3M11 3v4.5M15 3v2" /><path d="M3 20h18" /><path d="M4 19c3.5 0 4.5-8.5 7.5-8.5S15 17 20 18" /></svg>`,
   network: () => html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15h18" /><path d="M6 7l4 8M14 7l4 8" /><circle cx="6" cy="6.5" r="1.8" /><circle cx="14" cy="6.5" r="1.8" /><circle cx="10" cy="15" r="2.2" /><circle cx="18" cy="15" r="2.2" /></svg>`,
