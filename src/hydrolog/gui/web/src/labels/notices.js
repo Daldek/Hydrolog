@@ -217,18 +217,6 @@ export const notices = {
         threshold_method: { mean_annual_minimum: "SNQ, średni z minimów rocznych", exceedance: "przepływ przekraczany przez p % dni" },
       },
     },
-    normal_not_computed: {
-      text: "Normalna miesięczna okresu {first_year}–{last_year} wymaga wartości w {required} latach, a miesiąc z najmniejszą ich liczbą ma {years} (WMO-No. 1203, 4.4.2): ta normalna, złożone z niej normalne roku, półroczy i pór roku (4.3.3) oraz procenty tych normalnych są puste.",
-      plain: "Za mało lat z wartościami miesięcznymi na normalną (WMO-No. 1203).",
-    },
-    accumulated_totals: {
-      text: "{count} wartości kolumny {column} to sumy dni bez pomiaru przed nimi: w sumach miesięcznych zastępują te dni, w statystykach dobowych są brakami.",
-      plain: "Niektóre wartości opadu to sumy z kilku dni bez pomiaru.",
-    },
-    spi_not_fitted: {
-      text: "Sumy {scale_months}-miesięczne miesięcy {months} nie mają dopasowanego rozkładu gamma (sumy w mniej niż 80% lat lub mniej niż 3 dodatnie): ich SPI jest puste.",
-      plain: "Dla niektórych miesięcy nie dopasowano rozkładu SPI.",
-    },
     years_with_missing_days: {
       text: "{count} z {total} lat hydrologicznych ma dni bez danych; ich wartości skrajne weszły do obliczeń i mogą być łagodniejsze od rzeczywistych: {years}.",
       plain: "Niektóre lata mają dni bez danych; ich wartości skrajne mogą być łagodniejsze od rzeczywistych.",

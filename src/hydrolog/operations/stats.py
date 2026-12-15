@@ -21,15 +21,6 @@ and named in the ``incomplete_years`` notice and result field (KZGW, 2017; WMO N
 1029, 2009). A calendar-year export therefore loses its first and last hydrological
 year. The characteristic values keep a year with missing days and name it
 (``years_with_missing_days``).
-
-The general statistics of a series moved to Statystyk (Nogat ECO-108): ``stats
-flood-frequency``, ``stats mann-kendall``, ``stats homogeneity``, ``stats
-harmonics``, ``stats seasonality``, ``stats threshold-events``, ``stats
-duration-curve``, ``stats daily`` and ``stats monthly`` keep their declarations and
-options as aliases of their Statystyk commands (``replaced_by``), and their operations
-run those commands (:func:`hydrolog.operations._replaced.run_replacement`): the
-envelope of an alias carries the result and the notices of Statystyk's command, after
-the notice ``deprecated``. Hydrolog 0.15.0 removes them.
 """
 
 from __future__ import annotations
@@ -67,7 +58,6 @@ from hydrolog.operations._analysis import (
     select_years,
 )
 from hydrolog.operations._common import forbid_options
-from hydrolog.operations._replaced import run_replacement
 from hydrolog.statistics import (
     BaseflowSeparation,
     CharacteristicValues,
@@ -111,19 +101,10 @@ __all__ = [
     "LowFlowYear",
     "stats_baseflow",
     "stats_characteristic",
-    "stats_daily",
-    "stats_duration_curve",
-    "stats_flood_frequency",
-    "stats_harmonics",
-    "stats_homogeneity",
     "stats_low_flow",
     "stats_low_flow_sequences",
-    "stats_mann_kendall",
-    "stats_monthly",
     "stats_regime",
     "stats_runoff_volume",
-    "stats_seasonality",
-    "stats_threshold_events",
 ]
 
 DEFAULT_RETURN_PERIODS: tuple[float, ...] = (
@@ -1468,156 +1449,3 @@ def stats_baseflow(
         )
     )
     return OperationOutput(result, notices)
-
-
-# --- aliases of Statystyk's commands (Nogat ECO-108) ----------------------------------
-
-
-def stats_flood_frequency(**options: Any) -> OperationOutput:
-    """Flood frequency analysis (``stats flood-frequency``, deprecated).
-
-    Parameters
-    ----------
-    **options
-        The options of ``stats flood-frequency``, those of ``statystyk series
-        frequency``.
-
-    Returns
-    -------
-    OperationOutput
-        The result and the notices of ``statystyk series frequency``.
-    """
-    return run_replacement("statystyk series frequency", options)
-
-
-def stats_mann_kendall(**options: Any) -> OperationOutput:
-    """Mann-Kendall trend test with Sen's slope (``stats mann-kendall``, deprecated).
-
-    Parameters
-    ----------
-    **options
-        The options of ``stats mann-kendall``, those of ``statystyk series trend``,
-        whose ``method`` keeps its default ``mann_kendall``.
-
-    Returns
-    -------
-    OperationOutput
-        The result and the notices of ``statystyk series trend``.
-    """
-    return run_replacement("statystyk series trend", options)
-
-
-def stats_homogeneity(**options: Any) -> OperationOutput:
-    """Homogeneity tests of annual maxima (``stats homogeneity``, deprecated).
-
-    Parameters
-    ----------
-    **options
-        The options of ``stats homogeneity``, those of ``statystyk series
-        homogeneity``.
-
-    Returns
-    -------
-    OperationOutput
-        The result and the notices of ``statystyk series homogeneity``.
-    """
-    return run_replacement("statystyk series homogeneity", options)
-
-
-def stats_harmonics(**options: Any) -> OperationOutput:
-    """Harmonics of the annual cycle (``stats harmonics``, deprecated).
-
-    Parameters
-    ----------
-    **options
-        The options of ``stats harmonics``, those of ``statystyk series harmonics``.
-
-    Returns
-    -------
-    OperationOutput
-        The result and the notices of ``statystyk series harmonics``.
-    """
-    return run_replacement("statystyk series harmonics", options)
-
-
-def stats_seasonality(**options: Any) -> OperationOutput:
-    """Seasonality of the annual maxima or minima (``stats seasonality``, deprecated).
-
-    Parameters
-    ----------
-    **options
-        The options of ``stats seasonality``, those of ``statystyk series
-        seasonality``.
-
-    Returns
-    -------
-    OperationOutput
-        The result and the notices of ``statystyk series seasonality``.
-    """
-    return run_replacement("statystyk series seasonality", options)
-
-
-def stats_threshold_events(**options: Any) -> OperationOutput:
-    """Events and days beyond a threshold (``stats threshold-events``, deprecated).
-
-    Parameters
-    ----------
-    **options
-        The options of ``stats threshold-events``, those of ``statystyk series
-        threshold-events``.
-
-    Returns
-    -------
-    OperationOutput
-        The result and the notices of ``statystyk series threshold-events``.
-    """
-    return run_replacement("statystyk series threshold-events", options)
-
-
-def stats_duration_curve(**options: Any) -> OperationOutput:
-    """Duration curve with class frequencies (``stats duration-curve``, deprecated).
-
-    Parameters
-    ----------
-    **options
-        The options of ``stats duration-curve``, those of ``statystyk series
-        duration-curve``.
-
-    Returns
-    -------
-    OperationOutput
-        The result and the notices of ``statystyk series duration-curve``.
-    """
-    return run_replacement("statystyk series duration-curve", options)
-
-
-def stats_daily(**options: Any) -> OperationOutput:
-    """Statistics per day of the hydrological year (``stats daily``, deprecated).
-
-    Parameters
-    ----------
-    **options
-        The options of ``stats daily``, those of ``statystyk aggregate daily``.
-
-    Returns
-    -------
-    OperationOutput
-        The result and the notices of ``statystyk aggregate daily``.
-    """
-    return run_replacement("statystyk aggregate daily", options)
-
-
-def stats_monthly(**options: Any) -> OperationOutput:
-    """Monthly statistics with a confidence interval (``stats monthly``, deprecated).
-
-    Parameters
-    ----------
-    **options
-        The options of ``stats monthly``, those of ``statystyk aggregate monthly``.
-
-    Returns
-    -------
-    OperationOutput
-        The result and the notices of ``statystyk aggregate monthly``.
-    """
-    return run_replacement("statystyk aggregate monthly", options)

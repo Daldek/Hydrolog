@@ -1,8 +1,8 @@
 // The programs whose commands the page runs (Nogat ECO-108): Hydrolog, the page's own, and
 // Statystyk, whose statistics the page offers, each at its API relative to the page. The
 // page names a command of another program as its command line starts, "statystyk series
-// frequency" (as a moved command's `replaced_by` names it), and one of Hydrolog's without
-// the program, "uh nash"; every table of the page keyed by a command uses these names.
+// frequency", and one of Hydrolog's without the program, "uh nash"; every table of the
+// page keyed by a command uses these names.
 
 /** The page's own program, whose commands the page names without it. */
 export const OWN = "hydrolog";

@@ -13,8 +13,8 @@ first read.
 To add a group: create ``src/hydrolog/catalog/groups/<module>.py`` with ``COMMANDS`` and
 add its module to :data:`GROUP_MODULES` (design order: ``tc``, ``cn``, ``scs``,
 ``precip``, ``uh``, ``hydrograph``, ``route``, ``morphometry``, ``network``,
-``stats``, ``hydrometrics``, ``meteo``, ``soil``, ``report``, ``view``, ``config``,
-``gui``, then the group ``commands`` last).
+``stats``, ``hydrometrics``, ``soil``, ``report``, ``view``, ``config``, ``gui``,
+then the group ``commands`` last).
 """
 
 from __future__ import annotations
@@ -40,7 +40,6 @@ GROUP_MODULES: Final[tuple[str, ...]] = (
             "network",
             "stats",
             "hydrometrics",
-            "meteo",
             "soil",
             "report",
             "view",

@@ -23,6 +23,8 @@ export const SECTION = "commands";
 /**
  * Hydrolog's statistics that Statystyk took over in 0.14.0 (Nogat ECO-108), by their old
  * name: the page's name of each one's replacement, which runs with the same options.
+ * Hydrolog 0.15.0 has no command of these names; the page keeps them for the addresses
+ * (PATH_ALIASES) and the stored inputs (upgraded) that still name them.
  */
 export const MOVED_COMMANDS = Object.freeze({
   "stats flood-frequency": "statystyk series frequency",

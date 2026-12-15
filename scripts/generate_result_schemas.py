@@ -82,10 +82,7 @@ _ADDED_FIELDS: dict[str, tuple[str, ...]] = {
         # hietogram_type before Hydrolog 0.11.1 (ADR-0077)
         "hyetograph_type",
     ),
-    "hydrolog-stats-flood-frequency/1": ("fit_method", "source"),
     "hydrolog-stats-low-flow/1": ("source",),
-    "hydrolog-stats-duration-curve/1": ("annual_median_values", "intervals"),
-    "hydrolog-stats-homogeneity/1": ("source", "hydrological_years", "before", "after"),
     "hydrolog-stats-characteristic/1": (
         "labels",
         "first_degree_labels",
@@ -116,13 +113,6 @@ _ADDED_FIELDS: dict[str, tuple[str, ...]] = {
         "reference_discharge_m3s",
         "plausible",
         "implausibility_reasons",
-    ),
-    "hydrolog-stats-mann-kendall/1": (
-        "sen_slope",
-        "sen_intercept",
-        "sen_slope_lower",
-        "sen_slope_upper",
-        "p_value_method",
     ),
     "hydrolog-commands-batch/1": ("results",),
     "hydrolog-report-generate/1": ("markdown",),

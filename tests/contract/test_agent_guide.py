@@ -38,9 +38,7 @@ FIXTURES = REPOSITORY / "tests" / "fixtures"
 RAW = "https://raw.githubusercontent.com/Daldek/Hydrolog/main/"
 GUIDES = {"AGENTS.md": "agents", "llms.txt": "llms"}
 BLOCK_BEGIN, BLOCK_END = block_markers(TOOL.name)
-# The guides name the listed commands: a command that another program's command
-# replaces (``replaced_by``, Nogat ECO-108) is in none of them.
-COMMANDS = TOOL.listed_commands()
+COMMANDS = TOOL.commands()
 # The guides describe the agent tools; ``gui serve`` (a person starts it) is not one.
 TOOLS = [command for command in COMMANDS if command.agent_tool]
 GROUPS = list(dict.fromkeys(command.group for command in TOOLS))
