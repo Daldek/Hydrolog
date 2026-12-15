@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Web GUI: `GET` and `HEAD health`, an uptime check that is never counted** (Nogat DEV-15.21, standard 1.11): `health` beside the page (under a host's prefix, `<prefix>/health`) answers `200` with `{"status": "ok", "app": "hydrolog", "version": "<installed version>"}` and `Cache-Control: no-store`, reads no data and calls no provider, public or not. A public GUI neither limits it nor counts it in any daily total, so an uptime monitor pointed at it is no visitor and no page view (pointed at the page, it was both, at every check); the access log records it as any request. `health` answered `404` before; every other path answers as it did.
+
 ### Changed
 
 - The working documents (progress note, plans) are kept outside the repository and the documentation is neutral (Nogat ECO-116, DOC-1.9).

@@ -2010,6 +2010,7 @@ routes under `api/admin/` are Nogat's core admin API, the same in every GUI:
 
 | Route | Request | Answer |
 |---|---|---|
+| `GET health`, `HEAD health` | none | `{"status": "ok", "app": "hydrolog", "version"}`, the installed version (`Cache-Control: no-store`): the uptime check of Nogat DEV-15.21 (standard 1.11), which reads no data and calls no provider; a public GUI neither limits nor counts it ([below](#a-public-gui-regulamin-limit-logs-totals)) |
 | `POST api/feedback` | `{"message", "context": {"view", "station", "parameters", "app_version"}}` (JSON, at most 256 KiB); any other field is refused | `{"id": 7, "status": "ok"}` |
 | `GET api/admin/feedback?limit=50&offset=0` | `X-Admin-Key`; `limit` 1 to 200 | `{"items": [...], "total", "unread_count"}`, newest first |
 | `PATCH api/admin/feedback/{id}` | `X-Admin-Key`; `{"is_read": true}` | the report, as listed |
@@ -2069,8 +2070,11 @@ WantedBy=multi-user.target
 ```
 
 `systemctl stop` sends SIGTERM, which stops the server and its worker processes.
-`curl -sI http://127.0.0.1:8070/` answers `200` with the `Content-Security-Policy` header when the
-server runs. Mounting the GUI's app inside another application is in
+`curl -s http://127.0.0.1:8070/health` answers `200` with `{"status": "ok", "app": "hydrolog",
+"version": …}` when the server runs (under a proxy's prefix, `<prefix>/health`); point an uptime
+monitor at it, not at the page: a public GUI counts it in no daily total and under no request
+limit (Nogat DEV-15.21), while the page would count the monitor as a visitor and a page view.
+Mounting the GUI's app inside another application is in
 [INTEGRATION.md](INTEGRATION.md#web-gui-the-page-and-its-app).
 
 A deployment that runs the GUI from a checkout of this repository (its own `.venv`, `uv sync
@@ -2170,15 +2174,16 @@ request_window = 60
 - **The request limit.** At most `request_limit` requests of one client address in
   `request_window` seconds; the address stays in the server's memory for its window only. Static
   files and the reads of the catalog (`api/v1/commands/list`, `api/v1/commands/schema`,
-  `api/v1/view/…`, `api/v1/server`, `api/v1/openapi.json`) are not counted; a page load costs
-  about two requests (the page and `api/terms`) and a computation one. Over it: `429` with
+  `api/v1/view/…`, `api/v1/server`, `api/v1/openapi.json`) are not counted, nor the uptime check
+  `health`; a page load costs about two requests (the page and `api/terms`) and a computation
+  one. Over it: `429` with
   `Retry-After`, for an API route the error `rate_limited`, for a page „Zbyt wiele żądań.
   Spróbuj ponownie za <n> s.”. Behind a
   proxy, the client's address is the last one the proxy adds to `X-Forwarded-For`, trusted only
   from the addresses in uvicorn's `FORWARDED_ALLOW_IPS` (default `127.0.0.1`: `cloudflared` on the
   same machine); a proxy on another machine needs its address there.
 - **Logs.** The same as in every run ([Logs](#logs)): the requests over the limit are in the access
-  log with `429`, and no log names the client.
+  log with `429`, `health` like any request, and no log names the client.
 - **Daily totals** in `<data_dir>/hydrolog/stats.jsonl`, one JSON line per UTC day, rewritten
   every five minutes, at midnight UTC and at the stop; a restart adds to the day's line:
 
@@ -2197,8 +2202,10 @@ request_window = 60
   documents of the group `commands` or the views of `view`), about six at each page load, since
   every section computes its stored inputs; `downloads`: files the page saved on the person's
   disk (exports, the report, hand-off files). The page tells the server of the last two
-  (`POST api/stats/station`, `POST api/stats/download`, no body). The admin panel's
-  „Statystyki” shows them and says what each counts.
+  (`POST api/stats/station`, `POST api/stats/download`, no body). The uptime check `health`
+  (`GET` or `HEAD`, an uptime monitor's) counts in none of the totals, not as a visitor and not
+  as a page view (Nogat DEV-15.21, standard 1.11). The admin panel's „Statystyki” shows the
+  totals and says what each counts.
 - **The admin panel is the operator's.** Put it behind a sign-in, for example a Cloudflare Access
   application on exactly the paths `/admin`, `/admin/*` and `/api*/admin/*` of the GUI's
   hostname (Nogat DEV-15.13, ECO-098: the third pattern covers `/api/admin/` and the admin API
