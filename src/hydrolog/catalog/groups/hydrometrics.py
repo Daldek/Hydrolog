@@ -169,11 +169,16 @@ COMMANDS: tuple[Command, ...] = (
                 type="string",
                 description_pl=(
                     "Nazwa kolumny z przepływami w `input_file` (np. `Q`; wystarczy "
-                    "nazwa bez jednostki w nawiasie kwadratowym)."
+                    "nazwa bez jednostki w nawiasie kwadratowym). Jednostka z nawiasu "
+                    "jest przeliczana na m³/s (`l/s`), nieprzeliczalna odrzucana; "
+                    "kolumna bez jednostki jest brana jako m³/s, z ostrzeżeniem."
                 ),
                 description=(
                     "Name of the discharge column in `input_file` (e.g. `Q`; the "
-                    "name without the unit in square brackets is enough)."
+                    "name without the unit in square brackets is enough). The "
+                    "bracketed unit is converted to m³/s (`l/s`), one that does not "
+                    "convert refused; a column without one is taken as m³/s, with a "
+                    "warning."
                 ),
             ),
             replace(
@@ -283,7 +288,7 @@ COMMANDS: tuple[Command, ...] = (
                 "years_per_period": 2,
             },
         ),
-        computation_version=1,
+        computation_version=2,
     ),
     Command(
         name="hydrometrics water-level-zones",
@@ -397,6 +402,6 @@ COMMANDS: tuple[Command, ...] = (
                 "bin_width": 10,
             },
         ),
-        computation_version=1,
+        computation_version=2,
     ),
 )

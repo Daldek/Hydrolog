@@ -68,6 +68,13 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         ("missing", "total"),
     ),
     NoticeSpec(
+        "unit_assumed",
+        "warning",
+        "The series declares no unit: its values were taken as {unit}, the unit of "
+        "the command",
+        ("unit", "column"),
+    ),
+    NoticeSpec(
         "reference_level_not_computed",
         "warning",
         "The curve of period(s) {periods} gives no finite water level at the reference "

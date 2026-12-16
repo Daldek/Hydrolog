@@ -614,9 +614,10 @@ def compute_hydrograph(
             )
             generated: str | None = hyetograph_type
         else:
-            depths = load_precipitation_depths(
+            depths, read = load_precipitation_depths(
                 values=values, input_file=input_file, value_column=value_column
             )
+            notices.extend(read)
             steps = len(depths)
             hyetograph = HyetographResult(
                 times_min=np.arange(1, steps + 1, dtype=np.float64) * timestep_min,

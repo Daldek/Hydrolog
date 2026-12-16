@@ -857,7 +857,8 @@ def test_a_station_file_read_in_the_browser_gives_what_its_program_reads(
         "values": [float(row["Q [m3/s]"]) for row in days],
         "dates": [row["date"] for row in days],
     }
-    # Its program reading the file itself gives the same result
+    # Its program reading the file itself gives the same result, but for the unit of
+    # the column (`Q [m3/s]`), which the values sent inline do not carry
     tool, name = tool_of(command)
     read = tool.run_command(
         name,
@@ -865,6 +866,9 @@ def test_a_station_file_read_in_the_browser_gives_what_its_program_reads(
     ).to_dict()
     envelope = response.json()
     assert (envelope["tool"], envelope["command"]) == (read["tool"], name)
+    if "unit" in read["result"]:
+        assert (read["result"]["unit"], envelope["result"]["unit"]) == ("m3/s", None)
+        read["result"]["unit"] = None
     assert envelope["result"] == read["result"]
     expect(page.locator(BADGE)).to_have_attribute("data-state", "ok")
     right = page.locator(RIGHT)

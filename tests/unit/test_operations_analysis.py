@@ -15,6 +15,7 @@ import inspect
 import json
 import re
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -711,7 +712,9 @@ class TestSeriesInput:
             value_column="Q",
             date_column="date",
         )
-        assert inline.result == from_file.result
+        # the file declares m³/s (`Q [m3/s]`), the inline values no unit
+        assert from_file.result.unit == "m3/s"
+        assert inline.result == replace(from_file.result, unit=None)
 
     def test_semicolon_csv_with_decimal_comma(self, tmp_path):
         path = tmp_path / "flows.csv"
@@ -771,7 +774,7 @@ class TestCharacteristic:
             value_column="Q",
             date_column="date",
         )
-        assert result.result == direct
+        assert result.result == replace(direct, unit="m3/s")
         assert [n.code for n in result.notices] == ["short_reference_period"]
         assert direct.period_years == 3
 
@@ -1256,7 +1259,8 @@ class TestRatingCurve:
             discharge_column="Q [m3/s]",
             h0_initial=40.0,
         )
-        assert inline.result == from_file.result
+        assert from_file.result.level_unit == "cm"
+        assert inline.result == replace(from_file.result, level_unit=None)
 
     def test_removing_the_outlier_recovers_the_generating_law(self):
         """The fixture: Q = 0.01 (H - 40)^1.5 with noise and one gauging 35 % high."""
@@ -1303,7 +1307,7 @@ class TestRatingCurve:
 
     def test_pairs_with_a_missing_value_are_dropped_with_a_notice(self, tmp_path):
         levels, flows = _rating_pairs()
-        lines = ["H,Q"]
+        lines = ["H,Q [m3/s]"]
         for index, (level, flow) in enumerate(zip(levels, flows, strict=False)):
             if index == 3:
                 lines.append(f"{level},")

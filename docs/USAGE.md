@@ -926,6 +926,25 @@ unit, so `Q` finds `Q [m3/s]`. The CSV that Obserwator writes loads without prep
 November to October. A series shorter than the method needs is refused or adds a notice
 (low-flow quantiles need at least 4 complete years).
 
+**The unit of a column.** A column states its unit in square brackets (`Q [m3/s]`,
+`spring_yield [l/s]`, as Obserwator writes them) and a `hydrolog-series/1` in its `unit`. A
+command that computes in a unit of its own reads it: `stats runoff-volume`, `stats regime`,
+`stats baseflow` and `stats low-flow-sequences` with `--parameter Q` (discharge in m³/s; a
+`--threshold` is given in the series' unit and converted with it), the discharges of
+`hydrometrics rating-curve` (m³/s), the precipitation depths of `scs effective`, `hydrograph
+generate` and `report generate` (mm) and the hydrographs of the `route` commands (m³/s). A unit
+that converts is converted by Nogat's units table (`l/s` to m³/s, `cm` or `m` to mm); one that
+does not is refused with `validation_error`, `details.reason` `unit_mismatch` (`unit`, the
+declared one, and `expected`); a column without a unit, and the inline `values` of these stats
+commands, are taken in the command's unit with the warning `unit_assumed` (`details.unit`,
+`details.column`, null inline). A column named with the suffix of the unit (`discharge_m3s`,
+`precipitation_mm`), inline values whose option has a unit (`scs effective --values` [mm],
+`--discharges` [m³/s]) and the hydrograph columns of the `route` commands, which they declare in
+m³/s, need no warning. The commands whose results are in the series' own unit (`stats
+characteristic`, `stats low-flow`, `stats low-flow-sequences --parameter H`, `hydrometrics
+water-level-zones`) convert nothing and state that unit in the result's `unit` (the levels'
+in `level_unit` of `hydrometrics rating-curve`), `null` when the input declares none.
+
 - `stats low-flow`: low-flow quantiles from annual minima, the Fisher-Tippett distribution by
   maximum likelihood (Statystyk's search) from at least 4 complete years, with their confidence
   interval; a quantile of a discharge below 0 is `null`, with the notice `negative_quantiles`.

@@ -44,7 +44,7 @@ from szkarpawa import (
     cite,
 )
 
-from hydrolog.catalog.inputs import Series, load_half_years, load_series
+from hydrolog.catalog.inputs import Series, load_half_years, load_series, to_unit
 from hydrolog.catalog.notices import notice
 from hydrolog.exceptions import CalculationError, HydrologError, InvalidParameterError
 from hydrolog.operations._analysis import (
@@ -160,6 +160,10 @@ class LowFlowFrequencyAnalysis(JsonResultMixin):
     source : str
         Where the annual minima come from: ``"daily"`` (a daily series) or
         ``"half_years"`` (IMGW-PIB's half-year file).
+    unit : str or None
+        The unit of the minima and the quantiles, the one the series or the
+        half-year file declares (``m3/s`` of ``Q [m3/s]``); ``None`` when it declares
+        none.
     """
 
     n_years: int
@@ -169,6 +173,7 @@ class LowFlowFrequencyAnalysis(JsonResultMixin):
     empirical: LowFlowEmpiricalFrequency
     incomplete_years: list[int] = field(default_factory=list)
     source: str = "daily"
+    unit: str | None = None
 
 
 @dataclass
@@ -185,15 +190,15 @@ class LowFlowEvent(JsonResultMixin):
         Length of the sequence [days], bridged gap days included.
     min_flow, mean_flow : float
         Minimum and mean of the series values inside the sequence (the days with a
-        value).
+        value), in the unit of the result.
     deficit_volume : float
         Sum of ``threshold - value`` over the days below the threshold, in the unit of
-        the series times days (multiply by 86400 for m3 when the unit is m3/s).
+        the result times days.
     missing_days : int
         Days of the sequence without a value.
     deficit_volume_m3 : float or None
         The deficit as a volume, ``deficit_volume`` times 86,400 s [m³], for a
-        discharge series in m³/s (``parameter="Q"``); ``None`` for stages.
+        discharge series (``parameter="Q"``, in m³/s); ``None`` for stages.
     hydrological_year : int
         Hydrological year of the first day; the yearly summary counts the sequence
         there.
@@ -232,7 +237,7 @@ class LowFlowYear(JsonResultMixin):
     max_duration_days : int
         Duration of the longest of them; 0 without one.
     deficit : float
-        Sum of their deficits, in the unit of the series times days.
+        Sum of their deficits, in the unit of the result times days.
     deficit_volume_m3 : float or None
         The same as a volume [m³] for discharge (``None`` for stages).
     missing_days : int
@@ -255,7 +260,7 @@ class LowFlowSequencesResult(JsonResultMixin):
     Attributes
     ----------
     threshold : float
-        Threshold used, in the unit of the series.
+        Threshold used, in ``unit``.
     min_duration_days : int
         Shortest sequence reported [days].
     max_gap_days : int
@@ -289,6 +294,11 @@ class LowFlowSequencesResult(JsonResultMixin):
         ``total_deficit`` as a volume [m³] for discharge; ``None`` for stages.
     years : list of LowFlowYear
         Every hydrological year with a value, in order.
+    unit : str or None
+        The unit of the threshold, the flows and the deficits (per day): ``m3/s``
+        for discharge, a series in another unit of discharge (``l/s``) converted to
+        it; for a stage, the unit the series declares (``cm``), ``None`` when it
+        declares none.
     """
 
     threshold: float
@@ -308,6 +318,7 @@ class LowFlowSequencesResult(JsonResultMixin):
     n_missing_days: int = 0
     total_deficit_volume_m3: float | None = None
     years: list[LowFlowYear] = field(default_factory=list)
+    unit: str | None = None
 
 
 # --- helpers --------------------------------------------------------------------------
@@ -495,15 +506,16 @@ def _half_year_extremes(
     last_year: int | None,
     kind: Literal["max", "min"],
     **daily: object,
-) -> HalfYearExtremes:
+) -> tuple[HalfYearExtremes, str | None]:
     """Annual extremes of the years of the period with both half-year values.
 
     ``daily`` holds the options of a daily series, which the half-years exclude.
+    Returns the extremes and the unit their file declares (``None`` without one).
     """
     half = _half_years_of_period(
         half_year_file, half_years, parameter, first_year, last_year, **daily
     )
-    return annual_extremes_from_half_years(half, kind)
+    return annual_extremes_from_half_years(half, kind), half.unit
 
 
 def stats_characteristic(
@@ -602,6 +614,7 @@ def stats_characteristic(
             date_column=date_column,
         )
         result = characteristic_values_from_half_years(half, parameter)
+        result.unit = half.unit
         notices = []
     else:
         series, notices = load_valid_series(
@@ -616,6 +629,7 @@ def stats_characteristic(
         result = calculate_characteristic_values(
             series.values, _dates_of(series), parameter=parameter
         )
+        result.unit = series.unit
         if result.incomplete_years:
             notices.append(
                 notice(
@@ -736,7 +750,7 @@ def stats_low_flow(
     periods = _return_periods(return_periods)
     levels = confidence_levels(confidence_level)
     if half_year_file is not None or half_years is not None:
-        half = _half_year_extremes(
+        half, unit = _half_year_extremes(
             half_year_file,
             half_years,
             parameter,
@@ -774,6 +788,7 @@ def stats_low_flow(
             empirical=compute_non_exceedance_positions(minima),
             incomplete_years=half.incomplete_years,
             source="half_years",
+            unit=unit,
         )
         return OperationOutput(result, numeric)
     series, notices = load_valid_series(
@@ -807,6 +822,7 @@ def stats_low_flow(
         fisher_tippett=fitted,
         empirical=empirical,
         incomplete_years=extremes.incomplete_years,
+        unit=series.unit,
     )
     return OperationOutput(result, [*notices, *year_notices, *numeric])
 
@@ -968,11 +984,19 @@ def stats_low_flow_sequences(
             value_column=value_column,
             date_column=date_column,
             require_dates=True,
+            unit="m3/s" if parameter == "Q" else None,
         )
     )
     series = select_years(series, first_year, last_year)
     dates_array = _dates_of(series)
     level = _low_flow_threshold(series, threshold, threshold_method, exceedance_percent)
+    if threshold_method == "value" and series.declared_unit and series.unit:
+        # the given threshold is in the unit of the series, as its values were read
+        level = float(
+            to_unit(
+                np.array([level]), series.declared_unit, series.unit, option="threshold"
+            )[0]
+        )
     # A threshold from the series is a value of it: a stage may lie at or below the
     # gauge zero and a discharge be 0 where the river runs dry; a negative discharge is
     # none (a given threshold is positive, _low_flow_threshold).
@@ -1060,8 +1084,9 @@ def stats_low_flow_sequences(
         n_missing_days=int((~known).sum()),
         total_deficit_volume_m3=volume(found.total_deficit),
         years=years,
+        unit=series.unit,
     )
-    notices: list[Notice] = []
+    notices: list[Notice] = series.unit_notices()
     if parameter == "Q" and level == 0:
         notices.append(notice("zero_flow_threshold", threshold_method=threshold_method))
     if threshold_method != "value":
@@ -1167,6 +1192,7 @@ def stats_runoff_volume(
             value_column=value_column,
             date_column=date_column,
             require_dates=True,
+            unit="m3/s",
         )
     )
     series = select_years(series, first_year, last_year)
@@ -1188,9 +1214,12 @@ def stats_runoff_volume(
     result: RunoffVolumes = runoff_volumes(
         series.values, dates_array, cumulative_year=cumulative_year
     )
-    notices = reference_period_notices(
-        result.period_years, result.first_year, result.last_year
-    )
+    notices = [
+        *series.unit_notices(),
+        *reference_period_notices(
+            result.period_years, result.first_year, result.last_year
+        ),
+    ]
     return OperationOutput(result, notices)
 
 
@@ -1277,6 +1306,7 @@ def stats_regime(
         input_file=input_file,
         value_column=value_column,
         date_column=date_column,
+        unit="m3/s",
         require_dates=True,
     )
     series = select_years(series, first_year, last_year)
@@ -1397,6 +1427,7 @@ def stats_baseflow(
             value_column=value_column,
             date_column=date_column,
             require_dates=True,
+            unit="m3/s",
         )
     )
     series = select_years(series, first_year, last_year)
@@ -1438,6 +1469,7 @@ def stats_baseflow(
             series_year=series_year,
         )
     notices = [
+        *series.unit_notices(),
         *warned,
         *_years_left_out(
             series, [row.year for row in result.years], BASEFLOW_MIN_YEAR_DAYS

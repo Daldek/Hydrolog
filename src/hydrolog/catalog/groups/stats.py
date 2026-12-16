@@ -246,7 +246,7 @@ COMMANDS: tuple[Command, ...] = (
             },
             {"half_year_file": _STATION_HALF_YEARS, "parameter": "Q"},
         ),
-        computation_version=1,
+        computation_version=2,
     ),
     Command(
         name="stats runoff-volume",
@@ -274,11 +274,13 @@ COMMANDS: tuple[Command, ...] = (
         result_schema="hydrolog-stats-runoff-volume/1",
         cardinality="bounded",
         rules=(
-            "Give daily discharge in m³/s with dates.",
+            "Give daily discharge with dates; `Q [l/s]` is converted to m³/s, a "
+            "column without a unit taken as m³/s.",
             "Means use complete years and months only; volumes are in m³.",
         ),
         rules_pl=(
-            "Podaj dobowe przepływy w m³/s z datami.",
+            "Podaj dobowe przepływy z datami; `Q [l/s]` jest przeliczane na m³/s, "
+            "kolumna bez jednostki brana jako m³/s.",
             "Średnie liczą tylko pełne lata i miesiące; objętości są w m³.",
         ),
         errors=_STATION_ERRORS,
@@ -325,7 +327,7 @@ COMMANDS: tuple[Command, ...] = (
                 "cumulative_year": 2022,
             },
         ),
-        computation_version=1,
+        computation_version=2,
     ),
     Command(
         name="stats regime",
@@ -397,7 +399,7 @@ COMMANDS: tuple[Command, ...] = (
                 "date_column": "date",
             },
         ),
-        computation_version=1,
+        computation_version=2,
     ),
     Command(
         name="stats baseflow",
@@ -506,7 +508,7 @@ COMMANDS: tuple[Command, ...] = (
                 "date_column": "date",
             },
         ),
-        computation_version=1,
+        computation_version=2,
     ),
     Command(
         name="stats low-flow",
@@ -604,7 +606,7 @@ COMMANDS: tuple[Command, ...] = (
                 "confidence_level": [0.95, 0.68],
             },
         ),
-        computation_version=1,
+        computation_version=2,
     ),
     Command(
         name="stats low-flow-sequences",
@@ -629,12 +631,14 @@ COMMANDS: tuple[Command, ...] = (
         cardinality="bounded",
         rules=(
             "Give `threshold` (unit of the series) or another `threshold_method`.",
-            "Deficit is in series unit × day; `deficit_volume_m3` for Q in m³/s.",
+            "Results are in `unit` (Q in m³/s); deficits in `unit` × day, for Q also "
+            "in m³.",
             "A sequence counts in the year in which it starts.",
         ),
         rules_pl=(
             "Podaj `threshold` (w jednostce szeregu) albo inną `threshold_method`.",
-            "Niedobór jest w jednostce szeregu × doba; `deficit_volume_m3` dla Q.",
+            "Wyniki są w `unit` (Q w m³/s); niedobory w `unit` × doba, dla Q także "
+            "w m³.",
             "Ciąg liczy się w roku, w którym się zaczyna.",
         ),
         errors=_STATION_ERRORS,
@@ -784,6 +788,6 @@ COMMANDS: tuple[Command, ...] = (
                 "threshold_method": "mean_annual_minimum",
             },
         ),
-        computation_version=1,
+        computation_version=2,
     ),
 )

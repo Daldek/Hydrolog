@@ -1,6 +1,6 @@
 {
   "command": "stats runoff-volume",
-  "computation_version": 1,
+  "computation_version": 2,
   "cases": [
     {
       "name": "example-1",
@@ -1799,6 +1799,14 @@
         },
         "notices": [
           {
+            "level": "warning",
+            "code": "unit_assumed",
+            "details": {
+              "unit": "m3/s",
+              "column": null
+            }
+          },
+          {
             "level": "info",
             "code": "short_reference_period",
             "details": {
@@ -1810,7 +1818,7 @@
           }
         ]
       },
-      "sha256": "9a4eb2c61bcd78e0c85e7899cfc304a8c522875ae4fd29281000597a29d2e4eb"
+      "sha256": "6b7e909fcc3ac76e447b8e8ca826a22901107d40dda81b6fda3f380e06ffe49c"
     },
     {
       "name": "period",
