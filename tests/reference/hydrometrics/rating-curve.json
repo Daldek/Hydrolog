@@ -1,6 +1,6 @@
 {
   "command": "hydrometrics rating-curve",
-  "computation_version": 1,
+  "computation_version": 2,
   "cases": [
     {
       "name": "example-1",
@@ -28,7 +28,8 @@
           "reference_level": null,
           "reference_discharge_m3s": null,
           "plausible": true,
-          "implausibility_reasons": []
+          "implausibility_reasons": [],
+          "level_unit": "cm"
         },
         "notices": [
           {
@@ -42,7 +43,7 @@
           }
         ]
       },
-      "sha256": "4ee14bb82217df914f2183c1f7d0e3ce7edbfada012759859cdb17a32cbccf4e",
+      "sha256": "5708aec47563c5bd5c047eb8acc07913b39e9b17d490e6192cfd489fd73d8e54",
       "iterative": "scipy.optimize.minimize_scalar (Brent's bounded method, xatol 1e-12) over b and ln(depth of H0), then scipy.optimize.curve_fit (least_squares, trust region reflective, ftol/xtol/gtol 1e-12): the rating curve fit (hydrometrics.rating_curve.fit_rating_curve)"
     },
     {
@@ -87,7 +88,8 @@
           "reference_level": null,
           "reference_discharge_m3s": null,
           "plausible": true,
-          "implausibility_reasons": []
+          "implausibility_reasons": [],
+          "level_unit": null
         },
         "notices": [
           {
@@ -116,7 +118,7 @@
           }
         ]
       },
-      "sha256": "acdecb36542dcdfe3b9c795a889019fa8da80471e8379a454e4d34c9371b40e9",
+      "sha256": "d9e9341a1efba5c8302777c5ee6f440d08d408942977b38a1b03850923ba9e78",
       "iterative": "scipy.optimize.minimize_scalar (Brent's bounded method, xatol 1e-12) over b and ln(depth of H0), then scipy.optimize.curve_fit (least_squares, trust region reflective, ftol/xtol/gtol 1e-12): the rating curve fit (hydrometrics.rating_curve.fit_rating_curve)"
     },
     {
@@ -156,7 +158,8 @@
           "reference_level": null,
           "reference_discharge_m3s": null,
           "plausible": true,
-          "implausibility_reasons": []
+          "implausibility_reasons": [],
+          "level_unit": null
         },
         "notices": [
           {
@@ -185,7 +188,7 @@
           }
         ]
       },
-      "sha256": "6541b48f998b128afde8e3d87b1404cda01d10f53c8a59de3ae7e413027a29f4",
+      "sha256": "7a7aea25653fe2a9391d659d6b9eac3ff81504d669d836a41a40cefeb39d97d3",
       "iterative": "scipy.optimize.minimize_scalar (Brent's bounded method, xatol 1e-12) over b and ln(depth of H0), then scipy.optimize.curve_fit (least_squares, trust region reflective, ftol/xtol/gtol 1e-12): the rating curve fit (hydrometrics.rating_curve.fit_rating_curve)"
     },
     {
@@ -267,7 +270,8 @@
           "reference_level": 75.0,
           "reference_discharge_m3s": 4.345,
           "plausible": true,
-          "implausibility_reasons": []
+          "implausibility_reasons": [],
+          "level_unit": "cm"
         },
         "notices": [
           {
@@ -289,7 +293,7 @@
           }
         ]
       },
-      "sha256": "df3ffd0611d7b77d9b5cc23468c5bfb34dae4ba6a9f0a86b6eadd5a983702856",
+      "sha256": "ce67dc7c24946901bace7e58878d6a2eaad266a2a53ca3aa7f23e1481255edd2",
       "iterative": "scipy.optimize.minimize_scalar (Brent's bounded method, xatol 1e-12) over b and ln(depth of H0), then scipy.optimize.curve_fit (least_squares, trust region reflective, ftol/xtol/gtol 1e-12): the rating curve fit (hydrometrics.rating_curve.fit_rating_curve)"
     },
     {
@@ -340,7 +344,8 @@
           "reference_level": null,
           "reference_discharge_m3s": null,
           "plausible": true,
-          "implausibility_reasons": []
+          "implausibility_reasons": [],
+          "level_unit": null
         },
         "notices": [
           {
@@ -384,7 +389,7 @@
           }
         ]
       },
-      "sha256": "ebbebc2aff7094424ebf9968074f1896510f99d3c42545e3b3613297e9961ecb",
+      "sha256": "c0a6fb83c6656743a02c66513c1b5b6c839498c0cba578ed72145f961e43eaa7",
       "iterative": "scipy.optimize.minimize_scalar (Brent's bounded method, xatol 1e-12) over b and ln(depth of H0), then scipy.optimize.curve_fit (least_squares, trust region reflective, ftol/xtol/gtol 1e-12): the rating curve fit (hydrometrics.rating_curve.fit_rating_curve)"
     },
     {

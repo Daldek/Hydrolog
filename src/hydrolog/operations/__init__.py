@@ -16,11 +16,7 @@ Szkarpawa's. The functions are the Python surface for Retman handlers and for
 
 Operations compose the existing classes and functions; they contain no new
 hydrology. Series, stations and watershed parameters are loaded with
-:mod:`hydrolog.catalog.inputs`. The exceptions are the aliases of the commands that
-Statystyk and Meteorolog replace (``stats flood-frequency``, ``meteo spi``...; Nogat
-ECO-108, removed in Hydrolog 0.15.0): they take their options as they come
-(``**options``) and run the replacing command
-(:func:`hydrolog.operations._replaced.run_replacement`).
+:mod:`hydrolog.catalog.inputs`.
 
 Layout: one module per command group, named like the group module of
 :mod:`hydrolog.catalog.groups` (``operations/tc.py`` implements
@@ -59,14 +55,6 @@ from hydrolog.operations.hydrometrics import (
     hydrometrics_rating_curve,
     hydrometrics_water_level_zones,
 )
-from hydrolog.operations.meteo import (
-    meteo_hydrothermal,
-    meteo_precipitation,
-    meteo_snow,
-    meteo_spells,
-    meteo_spi,
-    meteo_temperature,
-)
 from hydrolog.operations.morphometry import WatershedMorphometry, morphometry_watershed
 from hydrolog.operations.network import NetworkAnalysis, network_stats
 from hydrolog.operations.precip import (
@@ -104,19 +92,10 @@ from hydrolog.operations.stats import (
     LowFlowYear,
     stats_baseflow,
     stats_characteristic,
-    stats_daily,
-    stats_duration_curve,
-    stats_flood_frequency,
-    stats_harmonics,
-    stats_homogeneity,
     stats_low_flow,
     stats_low_flow_sequences,
-    stats_mann_kendall,
-    stats_monthly,
     stats_regime,
     stats_runoff_volume,
-    stats_seasonality,
-    stats_threshold_events,
 )
 from hydrolog.operations.tc import (
     TcResult,
@@ -197,32 +176,16 @@ __all__ = [
     "LowFlowYear",
     "stats_baseflow",
     "stats_characteristic",
-    "stats_daily",
-    "stats_duration_curve",
-    "stats_flood_frequency",
-    "stats_harmonics",
-    "stats_homogeneity",
     "stats_low_flow",
     "stats_low_flow_sequences",
-    "stats_mann_kendall",
-    "stats_monthly",
     "stats_regime",
     "stats_runoff_volume",
-    "stats_seasonality",
-    "stats_threshold_events",
     # hydrometrics
     "RatingCurveAnalysis",
     "RatingPeriod",
     "WaterLevelAnalysis",
     "hydrometrics_rating_curve",
     "hydrometrics_water_level_zones",
-    # meteo
-    "meteo_hydrothermal",
-    "meteo_precipitation",
-    "meteo_snow",
-    "meteo_spells",
-    "meteo_spi",
-    "meteo_temperature",
     # soil
     "SoilTextureResult",
     "soil_hsg",

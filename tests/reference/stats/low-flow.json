@@ -1,6 +1,6 @@
 {
   "command": "stats low-flow",
-  "computation_version": 1,
+  "computation_version": 2,
   "cases": [
     {
       "name": "example-1",
@@ -150,11 +150,12 @@
             ]
           },
           "incomplete_years": [],
-          "source": "daily"
+          "source": "daily",
+          "unit": "m3/s"
         },
         "notices": []
       },
-      "sha256": "507f8ed0d88f0cd80486dea4ee8e0d8869fb506d06f95a61d05f54402a0e40cd",
+      "sha256": "34acb556fbe7889a7f1837b28d9ba43a619c55e1d51f990be19a6a5d2ece784a",
       "iterative": "scipy.optimize.minimize (Nelder-Mead, xatol 1e-10, fatol 1e-12, run again until a run gains at most 1e-9): the maximum likelihood of the GEV of the negated annual minima (statistics.low_flows.fisher_tippett_minima), from an L-moments start whose shape scipy.optimize.brentq solves"
     },
     {
@@ -314,11 +315,12 @@
             ]
           },
           "incomplete_years": [],
-          "source": "half_years"
+          "source": "half_years",
+          "unit": "m3/s"
         },
         "notices": []
       },
-      "sha256": "832926b8ae36ae2946b0623749008621834bbd33983ffb52fd0095645f9430d3",
+      "sha256": "7b4f0288393f9be3dc459f09d671e82cd913ade5a3a664b5ea97015279930e58",
       "iterative": "scipy.optimize.minimize (Nelder-Mead, xatol 1e-10, fatol 1e-12, run again until a run gains at most 1e-9): the maximum likelihood of the GEV of the negated annual minima (statistics.low_flows.fisher_tippett_minima), from an L-moments start whose shape scipy.optimize.brentq solves"
     },
     {
@@ -462,11 +464,12 @@
             ]
           },
           "incomplete_years": [],
-          "source": "half_years"
+          "source": "half_years",
+          "unit": "cm"
         },
         "notices": []
       },
-      "sha256": "775615060bd02b17db4ca92302ef178e98df008d06cb7c8dd3bd960a934a45a8",
+      "sha256": "486374c93303e06d57f0189319a3886e06419f4c883ccc478f2a8e409454f33a",
       "iterative": "scipy.optimize.minimize (Nelder-Mead, xatol 1e-10, fatol 1e-12, run again until a run gains at most 1e-9): the maximum likelihood of the GEV of the negated annual minima (statistics.low_flows.fisher_tippett_minima), from an L-moments start whose shape scipy.optimize.brentq solves"
     },
     {
@@ -710,7 +713,8 @@
             ]
           },
           "incomplete_years": [],
-          "source": "daily"
+          "source": "daily",
+          "unit": "m3/s"
         },
         "notices": [
           {
@@ -723,7 +727,7 @@
           }
         ]
       },
-      "sha256": "4e3f8ad5a63527203b2bcfbe5339bc4fd15797d56b6bea1574c0aa9c3597aa65",
+      "sha256": "84b4f69a47411576d7cfae1c88af2e551519f99fb5fa629edbbef02393d4b65f",
       "iterative": "scipy.optimize.minimize (Nelder-Mead, xatol 1e-10, fatol 1e-12, run again until a run gains at most 1e-9): the maximum likelihood of the GEV of the negated annual minima (statistics.low_flows.fisher_tippett_minima), from an L-moments start whose shape scipy.optimize.brentq solves"
     },
     {

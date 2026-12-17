@@ -354,7 +354,7 @@ class TestResults:
     """The envelope of a run carries the lines of its data (ADR-0028)."""
 
     @pytest.mark.parametrize("legacy", [False, True])
-    def test_flood_frequency_of_an_obserwator_export_carries_s_and_p(
+    def test_a_statistic_of_an_obserwator_export_carries_s_and_p(
         self, tmp_path, legacy
     ):
         """Today's export or Obserwator 3.0.x's, whose two more columns are lines."""
@@ -366,7 +366,7 @@ class TestResults:
         )
 
         envelope = hydrolog.run_command(
-            "stats flood-frequency",
+            "stats characteristic",
             input_file=str(export),
             value_column="Q",
             date_column="date",
@@ -374,12 +374,11 @@ class TestResults:
 
         assert envelope["attribution"] == [IMGW_SOURCE, IMGW_PROCESSED]
         assert envelope["terms_notice"] == [TERMS_DANEPUBLICZNE]
-        assert envelope["result"]["n_years"] == 3
 
     def test_an_export_with_obserwators_two_columns_only_gets_the_terms(self):
         """An export made before the columns of DEV-20.5: S and P, the terms added."""
         envelope = hydrolog.run_command(
-            "stats daily",
+            "stats characteristic",
             input_file=str(FIXTURES / "obserwator_series_export.csv"),
             value_column="Q",
             date_column="date",
@@ -398,15 +397,23 @@ class TestResults:
         )
 
         envelope = hydrolog.run_command(
-            "stats mann-kendall", input_file=str(export), value_column="Q"
+            "stats regime",
+            input_file=str(export),
+            value_column="Q",
+            date_column="date",
         ).to_dict()
 
         assert envelope["attribution"] == [CHMU_SOURCE, CHMU_PROCESSED]
         assert "terms_notice" not in envelope
 
     def test_values_without_a_source_carry_nothing(self):
+        rows = (FIXTURES / "daily_flows_3y.csv").read_text("utf-8").splitlines()[1:]
+        dates, values = zip(*(row.split(",") for row in rows), strict=True)
+
         envelope = hydrolog.run_command(
-            "stats mann-kendall", values=[3.0, 5.0, 4.0, 6.0, 8.0, 7.0]
+            "stats regime",
+            values=[float(value) for value in values],
+            dates=list(dates),
         ).to_dict()
 
         assert "attribution" not in envelope
@@ -458,7 +465,7 @@ class TestResults:
         code = main(
             [
                 "stats",
-                "daily",
+                "characteristic",
                 "--input-file",
                 str(FIXTURES / "obserwator_series_export.csv"),
                 "--value-column",
@@ -479,12 +486,8 @@ class TestResults:
 
 
 STATION_ANALYSES = [
-    pytest.param("stats threshold-events", {"threshold": 7.0}, id="threshold-events"),
-    pytest.param("stats duration-curve", {}, id="duration-curve"),
     pytest.param("stats runoff-volume", {}, id="runoff-volume"),
     pytest.param("stats regime", {}, id="regime"),
-    pytest.param("stats seasonality", {"statistic": "min"}, id="seasonality"),
-    pytest.param("stats harmonics", {"harmonics": 1}, id="harmonics"),
     pytest.param("stats baseflow", {}, id="baseflow"),
 ]
 """The commands of the station analyses and their own options."""
@@ -569,69 +572,6 @@ class TestStationAnalyses:
         assert lines[1]["attribution"] == [IMGW_SOURCE, IMGW_PROCESSED]
         assert lines[1]["terms_notice"] == [TERMS_DANEPUBLICZNE]
         assert "attribution" not in lines[2]
-        assert envelope["attribution"] == [IMGW_SOURCE, IMGW_PROCESSED]
-        assert envelope["terms_notice"] == [TERMS_DANEPUBLICZNE]
-
-
-def _observer_climate_export(path: Path, *, lines: list[str], terms: list[str]) -> Path:
-    """Write ``meteo_daily.csv`` as Obserwator's climate export, with its lines.
-
-    The columns of the lines are those of :func:`_observer_export` (DEV-20.5).
-    """
-    rows = (FIXTURES / "meteo_daily.csv").read_text(encoding="utf-8").splitlines()
-    out = [rows[0] + ",attribution,terms_notice"]
-    for number, row in enumerate(rows[1:]):
-        line = lines[number] if number < len(lines) else ""
-        term = terms[number] if number < len(terms) else ""
-        cells = [line, term]
-        out.append(
-            ",".join([row, *(f'"{cell}"' if "," in cell else cell for cell in cells)])
-        )
-    path.write_text("\r\n".join(out) + "\r\n", encoding="utf-8")
-    return path
-
-
-METEO = [
-    pytest.param("meteo precipitation", {"index": "sums"}, id="precipitation"),
-    pytest.param("meteo spells", {}, id="spells"),
-    pytest.param("meteo spi", {"scales_months": [1]}, id="spi"),
-    pytest.param("meteo temperature", {"index": "means"}, id="temperature"),
-    pytest.param("meteo snow", {}, id="snow"),
-    pytest.param("meteo hydrothermal", {}, id="hydrothermal"),
-]
-"""The commands of the group ``meteo`` and their own options."""
-
-
-class TestMeteo:
-    """The statistics of a meteorological station carry the lines of its export."""
-
-    @pytest.mark.parametrize(("command", "options"), METEO)
-    def test_an_obserwator_climate_export_gives_its_lines(
-        self, tmp_path, command, options
-    ):
-        export = _observer_climate_export(
-            tmp_path / "meteo_daily.csv",
-            lines=[IMGW_SOURCE, IMGW_PROCESSED],
-            terms=[TERMS_DANEPUBLICZNE],
-        )
-
-        envelope = hydrolog.run_command(
-            command, input_file=str(export), **options
-        ).to_dict()
-
-        assert envelope["attribution"] == [IMGW_SOURCE, IMGW_PROCESSED]
-        assert envelope["terms_notice"] == [TERMS_DANEPUBLICZNE]
-
-    @pytest.mark.parametrize(("command", "options"), METEO)
-    def test_a_file_without_lines_takes_the_option(self, command, options):
-        """A handed-off series without its lines gets its source line as the option."""
-        envelope = hydrolog.run_command(
-            command,
-            input_file=str(FIXTURES / "meteo_daily.csv"),
-            attribution=[IMGW_SOURCE],
-            **options,
-        ).to_dict()
-
         assert envelope["attribution"] == [IMGW_SOURCE, IMGW_PROCESSED]
         assert envelope["terms_notice"] == [TERMS_DANEPUBLICZNE]
 

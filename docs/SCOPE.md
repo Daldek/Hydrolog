@@ -177,7 +177,7 @@ Their equations, ranges and sources are those of the specs ([`docs/FORMULAS.md`]
 
 #### 2.1.6 Module `cli` - CLI (v0.4.0, rebuilt in v0.8.0) ✅
 
-Since v0.8.0 the CLI is generated from the command catalog (`hydrolog.catalog.groups`): 63 commands in 18 groups (list: `hydrolog commands list`), since v0.13.0 by Szkarpawa (`szkarpawa`, the framework of the Nogat computation tools) from Hydrolog's declaration `hydrolog.tool.TOOL` ([ADR-0080](decisions/0080-hydrolog-on-szkarpawa.md)). Syntax: `hydrolog <group> <command> --option value`; global flags `--json`, `--schema`, `--lang pl|en`, `-v`, `-q`, `-V`. The former CLI syntax (v0.4.0-v0.7.0) was removed without aliases.
+Since v0.8.0 the CLI is generated from the command catalog (`hydrolog.catalog.groups`): 48 commands in 17 groups (list: `hydrolog commands list`), since v0.13.0 by Szkarpawa (`szkarpawa`, the framework of the Nogat computation tools) from Hydrolog's declaration `hydrolog.tool.TOOL` ([ADR-0080](decisions/0080-hydrolog-on-szkarpawa.md)). Syntax: `hydrolog <group> <command> --option value`; global flags `--json`, `--schema`, `--lang pl|en`, `-v`, `-q`, `-V`. The former CLI syntax (v0.4.0-v0.7.0) was removed without aliases.
 
 
 ```bash
@@ -209,7 +209,7 @@ hydrolog uh snyder --area-km2 100 --length-km 15 --centroid-length-km 8 --timest
 hydrolog uh scs --area-km2 45 --tc-min 90 --json
 ```
 
-Other groups: `precip`, `hydrograph`, `route`, `morphometry`, `network`, `stats`, `hydrometrics`, `soil`, `report`, `view`, `config`, `gui`, `commands` (and, through 0.14.x, the unlisted `meteo` aliases, [ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)).
+Other groups: `precip`, `hydrograph`, `route`, `morphometry`, `network`, `stats`, `hydrometrics`, `soil`, `report`, `view`, `config`, `gui`, `commands` (the `meteo` aliases of 0.14.x were removed in 0.15.0, [ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)).
 
 
 ---
@@ -296,7 +296,7 @@ The module requires the extra `viz`: `pip install "hydrolog[viz] @ git+https://g
 - Annual and monthly runoff volumes (station analyses of Obserwator's daily series and IMGW-PIB's half-year files, [ADR-0029](decisions/0029-station-analyses-for-obserwator.md) to [ADR-0031](decisions/0031-regime-seasonality-harmonics-sens-slope-and-baseflow.md))
 - Hydrological signatures of the CAMELS data sets ([ADR-0073](decisions/0073-the-signatures-of-camels-pl-as-reference-cases.md))
 
-The general statistics of a series moved to Statystyk in v0.14.0 (Nogat ECO-108, [ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)): the frequency analysis of maximum flows, the homogeneity tests, the Mann-Kendall trend test with Sen's slope, the seasonality of annual extremes, the harmonics of the annual cycle, daily and monthly statistics, flow duration curves, runs beyond a threshold, the goodness-of-fit tests and the AIC; the meteorological statistics of a weather station (the group `meteo`) moved to Meteorolog. Hydrolog's statistics use Statystyk's library, and its commands of the moved analyses are deprecated aliases through 0.14.x, removed in 0.15.0.
+The general statistics of a series moved to Statystyk in v0.14.0 (Nogat ECO-108, [ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)): the frequency analysis of maximum flows, the homogeneity tests, the Mann-Kendall trend test with Sen's slope, the seasonality of annual extremes, the harmonics of the annual cycle, daily and monthly statistics, flow duration curves, runs beyond a threshold, the goodness-of-fit tests and the AIC; the meteorological statistics of a weather station (the group `meteo`) moved to Meteorolog. Hydrolog's statistics use Statystyk's library; its commands of the moved analyses were deprecated aliases through 0.14.x and were removed in 0.15.0.
 
 ---
 
@@ -567,7 +567,7 @@ hydrolog/
 - NumPy >= 1.24
 - SciPy >= 1.10 (statistical distributions, gamma function, optimization - required since v0.7.0)
 - platformdirs >= 4.0 (the user config, data and state directories)
-- szkarpawa 0.4.0, statystyk 0.2.1 and, through 0.14.x, meteorolog 0.1.1 (git dependencies pinned by their tags; [ADR-0080](decisions/0080-hydrolog-on-szkarpawa.md), [ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md))
+- szkarpawa 0.4.0 and statystyk 0.2.1 (git dependencies pinned by their tags; [ADR-0080](decisions/0080-hydrolog-on-szkarpawa.md), [ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)); meteorolog 0.1.1 through 0.14.x only
 
 **Optional (extras, `"hydrolog[...] @ git+https://github.com/Daldek/Hydrolog.git@v0.9.0"`):**
 - `raster`: rasterio >= 1.3 + pyproj >= 3.6 (commands `soil hsg` and `soil hsg-stats`, `hydrolog.soil.raster`)
@@ -641,7 +641,7 @@ print(f"Time to peak: {result.time_to_peak_min} min")
 | **v0.12.0** | The parts of the homogeneity tests, the short months of a winter; the deprecated names of 0.11.x removed | `statistics`, `catalog` | ✅ Released ([ADR-0079](decisions/0079-the-parts-of-the-homogeneity-tests-and-the-short-months-of-a-winter.md)) |
 | **v0.13.0** | Hydrolog on Szkarpawa: the framework a dependency, `computation_version` and the reference corpus | `tool`, `catalog`, `operations`, every group module | ✅ Released ([ADR-0080](decisions/0080-hydrolog-on-szkarpawa.md)) |
 | **v0.14.0** | The general statistics moved to Statystyk and the meteorological statistics to Meteorolog, with deprecated aliases (patches v0.14.1, v0.14.2: a test tolerance and Obserwator's pin `v3.9.8`) | `statistics`, `catalog`, `operations`, `gui` | ✅ Released ([ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)) |
-| **v0.15.0** | The fifteen aliases and the dependency on Meteorolog removed | `catalog`, `operations` | Planned ([ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)) |
+| **v0.15.0** | The fifteen aliases and the dependency on Meteorolog removed | `catalog`, `operations` | 🔄 Implemented, not yet released ([ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)) |
 
 ---
 
@@ -669,8 +669,7 @@ print(f"Time to peak: {result.time_to_peak_min} min")
 | NumPy | Numerical computation | Yes |
 | szkarpawa | The framework of the Nogat computation tools: catalog model, envelope, error registry, CLI, MCP and REST servers (Nogat ECO-106, [ADR-0080](decisions/0080-hydrolog-on-szkarpawa.md)); a git dependency pinned by tag | Yes (since v0.13.0; its extras `mcp` and `server` follow Hydrolog's) |
 | SciPy | Gamma function (Nash IUH), statistical distributions (`statistics`) | Yes (since v0.7.0) |
-| statystyk | The general statistics that the hydrological statistics, the GUI's statistics and the `stats` aliases use (Nogat ECO-108, [ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)); a git dependency pinned by tag | Yes (since v0.14.0) |
-| meteorolog | The `meteo` aliases only ([ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)); a git dependency pinned by tag | Yes, through 0.14.x (0.15.0 drops it) |
+| statystyk | The general statistics that the hydrological statistics and the GUI's statistics use (Nogat ECO-108, [ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)); a git dependency pinned by tag | Yes (since v0.14.0) |
 | Obserwator | IMGW data: measurement series (Hydrolog reads its CSV export) and the PMAXTP depth of `precip pmaxtp` | No (extra `[pmaxtp]`, repeated in `[server]`, `[gui]` and `[all]`; `obserwator>=3.1.0,<4`, the tag `v3.9.8` pinned in `[tool.uv.sources]`) |
 | rasterio, pyproj | GeoTIFF rasters for HSG | No (extra `[raster]`) |
 | mcp | MCP server (Szkarpawa's) | No (extra `[mcp]`) |

@@ -1,6 +1,6 @@
 {
   "command": "stats regime",
-  "computation_version": 1,
+  "computation_version": 2,
   "cases": [
     {
       "name": "example-1",
@@ -229,6 +229,14 @@
         },
         "notices": [
           {
+            "level": "warning",
+            "code": "unit_assumed",
+            "details": {
+              "unit": "m3/s",
+              "column": null
+            }
+          },
+          {
             "level": "info",
             "code": "short_reference_period",
             "details": {
@@ -240,7 +248,7 @@
           }
         ]
       },
-      "sha256": "f5a686bfb1b1f1f305a0798785e45b303c2d75932528ff20401406df49ee233d"
+      "sha256": "63bce823e5868a4ab12887b6d597f42fd2a9383ba03db17456405ed0c56f9ef1"
     },
     {
       "name": "period",

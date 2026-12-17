@@ -24,6 +24,9 @@ the app then wraps every request in :class:`PublicGuard`:
   shutdown, and adds to the line of the day after a restart. The requests of the
   admin panel (:func:`is_admin`, DEV-15.13) count in none of the totals;
   :func:`stats_report` reads the totals back for ``api/admin/stats``.
+* **The uptime check** (Nogat DEV-15.21): :data:`HEALTH` is neither limited nor
+  counted in any total (:func:`is_counted`), so a monitor never inflates them; the
+  access log records it as any request.
 
 The client's address is the ASGI ``client`` of the request; behind a proxy, the server
 sets it from the proxy's header trusted only from the proxy (uvicorn's
@@ -67,6 +70,7 @@ from hydrolog.gui._terms import Terms, TermsError, load_terms
 
 __all__ = [
     "CATALOG_READS",
+    "HEALTH",
     "STATS_FILE",
     "STATS_KEYS",
     "STATYSTYK_PREFIX",
@@ -108,6 +112,9 @@ CATALOG_READS: Final = (
 """The reads of the catalog, a regular expression of the path below the app's prefix:
 the command list and documents, the page's views, ``nogat-server/1`` and OpenAPI, of
 Hydrolog's API and of Statystyk's."""
+HEALTH: Final = "/health"
+"""The uptime check below the app's prefix (Nogat DEV-15.21): never limited, never
+counted."""
 
 _LOG = logging.getLogger(__name__)
 _CATALOG = re.compile(CATALOG_READS)
@@ -163,10 +170,14 @@ def is_api(route: str) -> bool:
 def is_counted(method: str, route: str) -> bool:
     """Tell whether the request limit counts a request (DEV-15.9).
 
-    Every request but static files and the reads of the catalog: a path of an API
-    (:func:`is_api`) other than a read of :data:`CATALOG_READS`, and a page, a path
-    that ends with ``/`` or ``.html`` or whose last name has no extension.
+    Every request but static files, the reads of the catalog and the uptime check: a
+    path of an API (:func:`is_api`) other than a read of :data:`CATALOG_READS`, and a
+    page, a path that ends with ``/`` or ``.html`` or whose last name has no extension,
+    other than :data:`HEALTH`. An uncounted request is no visitor and no page view
+    either (DEV-15.11).
     """
+    if route == HEALTH:
+        return False
     if is_api(route):
         return not (method in _READS and _CATALOG.search(route))
     name = route.rsplit("/", 1)[-1]

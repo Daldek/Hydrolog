@@ -54,27 +54,12 @@ katalogu oraz rozdziały, których przykłady je uruchamiają. Kreska oznacza po
 | `hydrolog network stats` | Oblicz statystyki rzędów sieci rzecznej (Strahler lub Shreve). | [1](01-zlewnia.md) |
 | `hydrolog stats baseflow` | Wydziel przepływ podziemny filtrem Lyne'a i Hollicka: wskaźnik BFI i stała recesji | [8](08-przeplywy-charakterystyczne-nizowki.md) |
 | `hydrolog stats characteristic` | Oblicz wartości charakterystyczne I i II stopnia (WQ…NQ, WWQ…NNQ, WWW…NNW) | [8](08-przeplywy-charakterystyczne-nizowki.md) |
-| `hydrolog stats daily` | Oblicz statystyki dobowe z wielolecia szeregu dobowego | – |
-| `hydrolog stats duration-curve` | Oblicz krzywą czasu trwania szeregu dobowego z liczebnościami klas i klasą modalną | [8](08-przeplywy-charakterystyczne-nizowki.md) |
-| `hydrolog stats flood-frequency` | Oblicz kwantyle wezbrań dla okresów powtarzalności z maksimów rocznych | [7](07-przeplywy-maksymalne.md) |
-| `hydrolog stats harmonics` | Dopasuj harmoniki cyklu rocznego szeregu dobowego (średnia, amplituda, termin maksimum) | [9](09-rezim-i-zmiennosc.md) |
-| `hydrolog stats homogeneity` | Zbadaj jednorodność maksimów rocznych testami Manna-Whitneya, Kołmogorowa-Smirnowa i Pettitta | [10](10-jednorodnosc-i-trend.md) |
 | `hydrolog stats low-flow` | Oblicz kwantyle niżówek dla okresów powtarzalności z minimów rocznych | [8](08-przeplywy-charakterystyczne-nizowki.md) |
 | `hydrolog stats low-flow-sequences` | Wykryj ciągi niżówkowe (susze) poniżej progu | [8](08-przeplywy-charakterystyczne-nizowki.md) |
-| `hydrolog stats mann-kendall` | Zbadaj trend monotoniczny szeregu testem Manna–Kendalla i oszacuj nachylenie Sena | [10](10-jednorodnosc-i-trend.md) |
-| `hydrolog stats monthly` | Oblicz statystyki miesięczne z przedziałem ufności średniej (t-Studenta) | – |
 | `hydrolog stats regime` | Oblicz reżim odpływu: współczynniki Pardégo, typ reżimu Dynowskiej i sezonowość | [9](09-rezim-i-zmiennosc.md), [12](12-studia-przypadkow.md) |
 | `hydrolog stats runoff-volume` | Oblicz roczne i miesięczne objętości odpływu oraz krzywą sumową roku | [9](09-rezim-i-zmiennosc.md), [12](12-studia-przypadkow.md) |
-| `hydrolog stats seasonality` | Oblicz średni termin i koncentrację dat maksimów albo minimów rocznych | [9](09-rezim-i-zmiennosc.md) |
-| `hydrolog stats threshold-events` | Znajdź epizody i dni powyżej albo poniżej progu w szeregu dobowym | – |
 | `hydrolog hydrometrics rating-curve` | Dopasuj krzywą przepływu Q = a·(H − H₀)^b do par stan–przepływ | [9](09-rezim-i-zmiennosc.md) |
 | `hydrolog hydrometrics water-level-zones` | Wyznacz strefy stanów wody wg Rybczyńskiego (NTW, STW, WTW) ze szeregu stanów | [9](09-rezim-i-zmiennosc.md) |
-| `hydrolog meteo hydrothermal` | Oblicz współczynnik hydrotermiczny Sielianinowa miesięcy IV–IX i dni IV–IX z Tśr > 10 °C | – |
-| `hydrolog meteo precipitation` | Oblicz statystyki opadu: sumy i normalne, maksima, dni z opadem, natężenie, opady duże, reżim | – |
-| `hydrolog meteo snow` | Oblicz pokrywę śnieżną każdej zimy: dni, największa grubość, pierwszy i ostatni dzień, śnieg świeży | – |
-| `hydrolog meteo spells` | Znajdź ciągi dni bezopadowych albo opadowych z najdłuższym ciągiem i liczebnościami lat | – |
-| `hydrolog meteo spi` | Oblicz SPI w kilku skalach oraz opad względny i jego klasy w miesiącach i latach | – |
-| `hydrolog meteo temperature` | Oblicz statystyki temperatury powietrza: średnie i normalne, dni charakterystyczne, stopniodni | – |
 | `hydrolog soil hsg` | Zapisz GeoTIFF z grupami HSG sklasyfikowanymi z rastrów iłu, piasku i pyłu. | [3](03-opad-efektywny.md) |
 | `hydrolog soil hsg-stats` | Oblicz powierzchnie i udziały grup HSG A-D z rastra HSG, opcjonalnie w prostokącie bbox. | [3](03-opad-efektywny.md) |
 | `hydrolog soil texture` | Oblicz klasę uziarnienia USDA i grupę hydrologiczną gleby A-D dla jednej próbki gleby. | [3](03-opad-efektywny.md) |

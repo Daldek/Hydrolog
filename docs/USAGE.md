@@ -926,6 +926,25 @@ unit, so `Q` finds `Q [m3/s]`. The CSV that Obserwator writes loads without prep
 November to October. A series shorter than the method needs is refused or adds a notice
 (low-flow quantiles need at least 4 complete years).
 
+**The unit of a column.** A column states its unit in square brackets (`Q [m3/s]`,
+`spring_yield [l/s]`, as Obserwator writes them) and a `hydrolog-series/1` in its `unit`. A
+command that computes in a unit of its own reads it: `stats runoff-volume`, `stats regime`,
+`stats baseflow` and `stats low-flow-sequences` with `--parameter Q` (discharge in m³/s; a
+`--threshold` is given in the series' unit and converted with it), the discharges of
+`hydrometrics rating-curve` (m³/s), the precipitation depths of `scs effective`, `hydrograph
+generate` and `report generate` (mm) and the hydrographs of the `route` commands (m³/s). A unit
+that converts is converted by Nogat's units table (`l/s` to m³/s, `cm` or `m` to mm); one that
+does not is refused with `validation_error`, `details.reason` `unit_mismatch` (`unit`, the
+declared one, and `expected`); a column without a unit, and the inline `values` of these stats
+commands, are taken in the command's unit with the warning `unit_assumed` (`details.unit`,
+`details.column`, null inline). A column named with the suffix of the unit (`discharge_m3s`,
+`precipitation_mm`), inline values whose option has a unit (`scs effective --values` [mm],
+`--discharges` [m³/s]) and the hydrograph columns of the `route` commands, which they declare in
+m³/s, need no warning. The commands whose results are in the series' own unit (`stats
+characteristic`, `stats low-flow`, `stats low-flow-sequences --parameter H`, `hydrometrics
+water-level-zones`) convert nothing and state that unit in the result's `unit` (the levels'
+in `level_unit` of `hydrometrics rating-curve`), `null` when the input declares none.
+
 - `stats low-flow`: low-flow quantiles from annual minima, the Fisher-Tippett distribution by
   maximum likelihood (Statystyk's search) from at least 4 complete years, with their confidence
   interval; a quantile of a discharge below 0 is `null`, with the notice `negative_quantiles`.
@@ -945,10 +964,11 @@ November to October. A series shorter than the method needs is refused or adds a
 frequency, the trend test with Sen's slope, the homogeneity tests, the duration curve, the
 seasonality of the extremes, the harmonics of the annual cycle, threshold events and the daily and
 monthly statistics are the commands of [Statystyk](https://github.com/Daldek/Statystyk), a
-dependency of Hydrolog, with the same options and the same values. Hydrolog's commands of these
-analyses are deprecated aliases through 0.14.x and Hydrolog 0.15.0 removes them:
+dependency of Hydrolog, with the options and values of Hydrolog 0.13.0's commands. Hydrolog kept
+those commands as deprecated aliases through 0.14.x; 0.15.0 removed them, and a call by an old
+name is an unknown command (`not_found`, exit 3). Call the replacement:
 
-| Hydrolog (alias) | Statystyk |
+| Hydrolog through 0.14.x | Statystyk |
 |---|---|
 | `stats flood-frequency` | `statystyk series frequency` |
 | `stats mann-kendall` | `statystyk series trend` |
@@ -960,12 +980,7 @@ analyses are deprecated aliases through 0.14.x and Hydrolog 0.15.0 removes them:
 | `stats daily` | `statystyk aggregate daily` |
 | `stats monthly` | `statystyk aggregate monthly` |
 
-An alias runs its replacement and answers in Hydrolog's envelope (`hydrolog-result/1`, the result
-schema of 0.13.0) with the notice `deprecated` first and `computation_version` 2; no listing names it
-(`commands list`, `--help`, MCP's `tools/list`, OpenAPI, `AGENTS.md`). Call the replacement instead:
-
 ```python
-import hydrolog
 import statystyk
 
 options = {
@@ -976,9 +991,6 @@ options = {
 }
 current = statystyk.run_command("series homogeneity", **options)
 print(current.to_dict()["result"]["pettitt"]["change_point_year"])  # 2020
-alias = hydrolog.run_command("stats homogeneity", **options)  # through 0.14.x only
-print(alias.notices[0].code, alias.notices[0].details["replacement"], alias.computation_version)
-# deprecated statystyk series homogeneity 2
 ```
 
 ```bash
@@ -1066,13 +1078,13 @@ call of `precip pmaxtp` (the network), a call that gives an output option (`outp
 `validation_error` line (`not_in_batch`). The batch's own envelope counts the calls
 (`n_calls`, `n_ok`, `n_failed`, `failed`) and lists each line in `items`; with a failed call its
 `status` is `partial` (exit 10), with every call failed `failed` (exit 11). The calls of
-`tests/fixtures/station_batch.jsonl`, one per line (its second and third calls are deprecated
-aliases, which a batch still runs through 0.14.x, each line with its notice `deprecated`):
+`tests/fixtures/station_batch.jsonl`, one per line (the second names its command by its MCP
+tool, `hydrolog_stats_regime`):
 
 ```text
 {"command": "stats characteristic", "options": {"input_file": "station_daily.csv", "value_column": "Q", "date_column": "date"}}
-{"command": "hydrolog_stats_threshold_events", "options": {"input_file": "station_daily.csv", "value_column": "H", "date_column": "date", "threshold": 180}}
-{"command": "stats flood-frequency", "options": {"half_year_file": "station_half_years.csv", "return_periods": [10, 100]}}
+{"command": "hydrolog_stats_regime", "options": {"input_file": "station_daily.csv", "value_column": "H", "date_column": "date"}}
+{"command": "stats low-flow", "options": {"half_year_file": "station_half_years_15y.csv", "return_periods": [10, 100]}}
 {"command": "tc kirpich", "options": {"length_km": 8.2, "slope_m_per_m": 0.023}}
 ```
 
@@ -1088,18 +1100,13 @@ The climatology of a weather station is [Meteorolog](https://github.com/Daldek/M
 `meteorolog climate precipitation`, `spells`, `spi`, `temperature`, `snow` and `hydrothermal` read
 a station's daily export of Obserwator (`pl.imgw.meteo_climate_daily`, `pl.imgw.meteo_precip_daily`
 or `cz.chmu.meteo_daily`) with the options and values of Hydrolog 0.13.0's `meteo` commands, whose
-documentation is now Meteorolog's. Hydrolog's `meteo precipitation`, `meteo spells`, `meteo spi`,
-`meteo temperature`, `meteo snow` and `meteo hydrothermal` are deprecated aliases of them through
-0.14.x (the notice `deprecated` first, `computation_version` 2, no listing names them); Hydrolog
-0.15.0 removes them with its dependency on Meteorolog.
+documentation is now Meteorolog's. Hydrolog kept `meteo precipitation`, `meteo spells`, `meteo
+spi`, `meteo temperature`, `meteo snow` and `meteo hydrothermal` as deprecated aliases through
+0.14.x; 0.15.0 removed them and its dependency on Meteorolog, so install Meteorolog to compute
+them:
 
-```python
-import meteorolog
-
-envelope = meteorolog.run_command(
-    "climate precipitation", index="sums", input_file="tests/fixtures/meteo_daily.csv"
-)
-print(envelope.to_dict()["result"]["period"]["normal_mm"])   # 703.285
+```sh
+meteorolog climate precipitation --index sums --input-file meteo_daily.csv --json
 ```
 
 The quantiles of the annual maxima are `statystyk series frequency` on the values of `--index maxima`.
@@ -1489,9 +1496,7 @@ uvx --from "hydrolog[mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.14.2" 
 - **`--tools FAMILIES`** limits the tools to comma-separated families: a command group (`tc`,
   `cn`, `scs`, `precip`, `uh`, `hydrograph`, `route`, `morphometry`, `network`, `stats`,
   `hydrometrics`, `soil`, `report`, `view`, `config`, `commands`) or `core`, the main tasks. An
-  unknown family is a `validation_error` that lists the allowed ones. The deprecated aliases of
-  the commands moved to Statystyk and Meteorolog are in no family and not in `tools/list`, though
-  each answers a call by its name through 0.14.x.
+  unknown family is a `validation_error` that lists the allowed ones.
 - The server output is always English; `--lang` only selects the language of
   `hydrolog mcp --help`.
 
@@ -1874,7 +1879,8 @@ page as its `gui` (`../../../`) and, on a public GUI, the regulamin. Meteorology
 Hydrolog's GUI: it is Meteorolog's. An old address of a moved command opens its replacement
 (`#commands/stats/mann-kendall` opens `statystyk series trend`), an old `#commands/meteo/…` says
 that Meteorolog computes it now, and the stored inputs of „Wszystkie polecenia”
-(`hydrolog-gui/commands/1`) move once to the replacements, the meteorological ones dropped.
+(`hydrolog-gui/commands/1`) move once to the replacements, the meteorological ones dropped. The
+page keeps these old addresses although Hydrolog 0.15.0 has no command of those names.
 
 ### The other GUIs („Aplikacje”)
 
@@ -2010,6 +2016,7 @@ routes under `api/admin/` are Nogat's core admin API, the same in every GUI:
 
 | Route | Request | Answer |
 |---|---|---|
+| `GET health`, `HEAD health` | none | `{"status": "ok", "app": "hydrolog", "version"}`, the installed version (`Cache-Control: no-store`): the uptime check of Nogat DEV-15.21 (standard 1.11), which reads no data and calls no provider; a public GUI neither limits nor counts it ([below](#a-public-gui-regulamin-limit-logs-totals)) |
 | `POST api/feedback` | `{"message", "context": {"view", "station", "parameters", "app_version"}}` (JSON, at most 256 KiB); any other field is refused | `{"id": 7, "status": "ok"}` |
 | `GET api/admin/feedback?limit=50&offset=0` | `X-Admin-Key`; `limit` 1 to 200 | `{"items": [...], "total", "unread_count"}`, newest first |
 | `PATCH api/admin/feedback/{id}` | `X-Admin-Key`; `{"is_read": true}` | the report, as listed |
@@ -2069,8 +2076,11 @@ WantedBy=multi-user.target
 ```
 
 `systemctl stop` sends SIGTERM, which stops the server and its worker processes.
-`curl -sI http://127.0.0.1:8070/` answers `200` with the `Content-Security-Policy` header when the
-server runs. Mounting the GUI's app inside another application is in
+`curl -s http://127.0.0.1:8070/health` answers `200` with `{"status": "ok", "app": "hydrolog",
+"version": …}` when the server runs (under a proxy's prefix, `<prefix>/health`); point an uptime
+monitor at it, not at the page: a public GUI counts it in no daily total and under no request
+limit (Nogat DEV-15.21), while the page would count the monitor as a visitor and a page view.
+Mounting the GUI's app inside another application is in
 [INTEGRATION.md](INTEGRATION.md#web-gui-the-page-and-its-app).
 
 A deployment that runs the GUI from a checkout of this repository (its own `.venv`, `uv sync
@@ -2170,15 +2180,16 @@ request_window = 60
 - **The request limit.** At most `request_limit` requests of one client address in
   `request_window` seconds; the address stays in the server's memory for its window only. Static
   files and the reads of the catalog (`api/v1/commands/list`, `api/v1/commands/schema`,
-  `api/v1/view/…`, `api/v1/server`, `api/v1/openapi.json`) are not counted; a page load costs
-  about two requests (the page and `api/terms`) and a computation one. Over it: `429` with
+  `api/v1/view/…`, `api/v1/server`, `api/v1/openapi.json`) are not counted, nor the uptime check
+  `health`; a page load costs about two requests (the page and `api/terms`) and a computation
+  one. Over it: `429` with
   `Retry-After`, for an API route the error `rate_limited`, for a page „Zbyt wiele żądań.
   Spróbuj ponownie za <n> s.”. Behind a
   proxy, the client's address is the last one the proxy adds to `X-Forwarded-For`, trusted only
   from the addresses in uvicorn's `FORWARDED_ALLOW_IPS` (default `127.0.0.1`: `cloudflared` on the
   same machine); a proxy on another machine needs its address there.
 - **Logs.** The same as in every run ([Logs](#logs)): the requests over the limit are in the access
-  log with `429`, and no log names the client.
+  log with `429`, `health` like any request, and no log names the client.
 - **Daily totals** in `<data_dir>/hydrolog/stats.jsonl`, one JSON line per UTC day, rewritten
   every five minutes, at midnight UTC and at the stop; a restart adds to the day's line:
 
@@ -2197,8 +2208,10 @@ request_window = 60
   documents of the group `commands` or the views of `view`), about six at each page load, since
   every section computes its stored inputs; `downloads`: files the page saved on the person's
   disk (exports, the report, hand-off files). The page tells the server of the last two
-  (`POST api/stats/station`, `POST api/stats/download`, no body). The admin panel's
-  „Statystyki” shows them and says what each counts.
+  (`POST api/stats/station`, `POST api/stats/download`, no body). The uptime check `health`
+  (`GET` or `HEAD`, an uptime monitor's) counts in none of the totals, not as a visitor and not
+  as a page view (Nogat DEV-15.21, standard 1.11). The admin panel's „Statystyki” shows the
+  totals and says what each counts.
 - **The admin panel is the operator's.** Put it behind a sign-in, for example a Cloudflare Access
   application on exactly the paths `/admin`, `/admin/*` and `/api*/admin/*` of the GUI's
   hostname (Nogat DEV-15.13, ECO-098: the third pattern covers `/api/admin/` and the admin API
@@ -2326,7 +2339,7 @@ Links and `Location` are relative, so the proxy may publish the server under a p
 
 ## Capabilities
 
-63 commands in 18 groups: 48 of Hydrolog's own and 15 deprecated aliases of the commands that moved to Statystyk and Meteorolog (Nogat ECO-108, [ADR-0081](https://github.com/Daldek/Hydrolog/blob/main/docs/decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)). An alias runs its replacement and answers in Hydrolog's envelope with the notice `deprecated` first; no listing names it (`commands list`, `--help`, MCP's `tools/list`), and Hydrolog 0.15.0 removes it. All are computed offline except `precip pmaxtp`, the only one that opens a network connection: it fetches the PMAXTP depth of IMGW-PIB through Obserwator (extra `pmaxtp`). The MCP tool is `hydrolog_` plus the command name with `_`; every command is also available as `hydrolog.run_command("<command>", **options)`.
+48 commands in 17 groups. All are computed offline except `precip pmaxtp`, the only one that opens a network connection: it fetches the PMAXTP depth of IMGW-PIB through Obserwator (extra `pmaxtp`). The MCP tool is `hydrolog_` plus the command name with `_`; every command is also available as `hydrolog.run_command("<command>", **options)`. The commands Hydrolog 0.14.x kept as deprecated aliases of Statystyk's and Meteorolog's (`stats flood-frequency`, `meteo spi`, …; Nogat ECO-108, [ADR-0081](https://github.com/Daldek/Hydrolog/blob/main/docs/decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)) were removed in 0.15.0: call `statystyk` and `meteorolog`.
 
 | Group | Task | CLI command | MCP tool | Python (`hydrolog.operations`, else the module named) |
 |---|---|---|---|---|
@@ -2361,27 +2374,12 @@ Links and `Location` are relative, so the proxy may publish the server under a p
 | River network | River network order statistics (Strahler, Shreve) | `network stats` | `hydrolog_network_stats` | `network_stats` |
 | Flow statistics | Baseflow by the Lyne-Hollick filter, the baseflow index and the recession constant | `stats baseflow` | `hydrolog_stats_baseflow` | `stats_baseflow` |
 | | Characteristic values of the first and second degree (WQ to NQ, WWQ to NNQ, WWW to NNW) of a daily series or IMGW-PIB's half-years | `stats characteristic` | `hydrolog_stats_characteristic` | `stats_characteristic` |
-| | Deprecated alias of statystyk aggregate daily, removed in 0.15.0: day-of-year statistics | `stats daily` | `hydrolog_stats_daily` | `stats_daily` |
-| | Deprecated alias of statystyk series duration-curve, removed in 0.15.0: duration curve with class frequencies and the modal class | `stats duration-curve` | `hydrolog_stats_duration_curve` | `stats_duration_curve` |
-| | Deprecated alias of statystyk series frequency, removed in 0.15.0: flood quantiles from annual maxima, a daily series or IMGW-PIB's half-years | `stats flood-frequency` | `hydrolog_stats_flood_frequency` | `stats_flood_frequency` |
-| | Deprecated alias of statystyk series harmonics, removed in 0.15.0: harmonics of the annual cycle of a daily series (mean, amplitude, day of maximum) | `stats harmonics` | `hydrolog_stats_harmonics` | `stats_harmonics` |
-| | Deprecated alias of statystyk series homogeneity, removed in 0.15.0: homogeneity tests of annual maxima (Mann-Whitney U, Kolmogorov-Smirnov, Pettitt) | `stats homogeneity` | `hydrolog_stats_homogeneity` | `stats_homogeneity` |
 | | Low-flow quantiles from annual minima of a daily series or IMGW-PIB's half-years | `stats low-flow` | `hydrolog_stats_low_flow` | `stats_low_flow` |
 | | Low-flow (drought) sequences below a threshold, across gaps, with yearly summaries | `stats low-flow-sequences` | `hydrolog_stats_low_flow_sequences` | `stats_low_flow_sequences` |
-| | Deprecated alias of statystyk series trend, removed in 0.15.0: monotonic trend test (Mann-Kendall) with Sen's slope and its confidence interval | `stats mann-kendall` | `hydrolog_stats_mann_kendall` | `stats_mann_kendall` |
-| | Deprecated alias of statystyk aggregate monthly, removed in 0.15.0: monthly statistics with confidence interval | `stats monthly` | `hydrolog_stats_monthly` | `stats_monthly` |
 | | Flow regime: Pardé coefficients, Dynowska's regime type, seasonality index | `stats regime` | `hydrolog_stats_regime` | `stats_regime` |
 | | Annual and monthly runoff volumes, the cumulative volume of a year | `stats runoff-volume` | `hydrolog_stats_runoff_volume` | `stats_runoff_volume` |
-| | Deprecated alias of statystyk series seasonality, removed in 0.15.0: mean date and concentration of the annual maxima or minima | `stats seasonality` | `hydrolog_stats_seasonality` | `stats_seasonality` |
-| | Deprecated alias of statystyk series threshold-events, removed in 0.15.0: events and days above or below a threshold | `stats threshold-events` | `hydrolog_stats_threshold_events` | `stats_threshold_events` |
 | Hydrometry | Rating curve Q = a(H - H0)^b, also of dated pairs by range of years and period | `hydrometrics rating-curve` | `hydrolog_hydrometrics_rating_curve` | `hydrometrics_rating_curve` |
 | | Water level zones NTW, STW, WTW (Rybczyński) | `hydrometrics water-level-zones` | `hydrolog_hydrometrics_water_level_zones` | `hydrometrics_water_level_zones` |
-| Moved to Meteorolog | Deprecated alias of meteorolog climate hydrothermal, removed in 0.15.0: sielianinov's hydrothermal coefficient of the months April to September and of their days above 10 °C | `meteo hydrothermal` | `hydrolog_meteo_hydrothermal` | `meteo_hydrothermal` |
-| | Deprecated alias of meteorolog climate precipitation, removed in 0.15.0: precipitation statistics: sums and normals, maxima, days, intensity, heavy precipitation, regime | `meteo precipitation` | `hydrolog_meteo_precipitation` | `meteo_precipitation` |
-| | Deprecated alias of meteorolog climate snow, removed in 0.15.0: snow cover of each winter: days, largest depth, first and last day, fresh snow | `meteo snow` | `hydrolog_meteo_snow` | `meteo_snow` |
-| | Deprecated alias of meteorolog climate spells, removed in 0.15.0: dry or wet spells of daily precipitation | `meteo spells` | `hydrolog_meteo_spells` | `meteo_spells` |
-| | Deprecated alias of meteorolog climate spi, removed in 0.15.0: standardized precipitation index (SPI) of several scales, relative precipitation of months and years | `meteo spi` | `hydrolog_meteo_spi` | `meteo_spi` |
-| | Deprecated alias of meteorolog climate temperature, removed in 0.15.0: air temperature statistics: means and normals, characteristic days, degree days, daily range | `meteo temperature` | `hydrolog_meteo_temperature` | `meteo_temperature` |
 | Soil | HSG GeoTIFF from clay, sand and silt rasters (writes a file) | `soil hsg` | `hydrolog_soil_hsg` | `soil_hsg` |
 | | Area and share of HSG A-D in an HSG raster | `soil hsg-stats` | `hydrolog_soil_hsg_stats` | `soil_hsg_stats` |
 | | USDA texture class and HSG of one sample | `soil texture` | `hydrolog_soil_texture` | `soil_texture` |
@@ -2412,7 +2410,7 @@ The same commands run from Python, from a shell or a CI job, from an AI agent ov
 
 - Downloading or preparing spatial data (digital elevation model (DEM, Polish NMT), land cover, the topographic database BDOT10k, soil rasters): use [Kartograf](https://github.com/Daldek/Kartograf). Hydrolog only reads the files it is given.
 - Measurement series and stations of IMGW-PIB (Polish Institute of Meteorology and Water Management) and CHMU (Czech Hydrometeorological Institute): use [Obserwator](https://github.com/Daldek/Obserwator); `obserwator series export` writes the CSV that the `stats` and `hydrometrics` commands read.
-- General statistics of a series (flood frequency, Mann-Kendall trend and Sen's slope, homogeneity tests, duration curves, the season of floods and low flows, the annual cycle, threshold events, daily and monthly statistics): use [Statystyk](https://github.com/Daldek/Statystyk). Climatology of a weather station (precipitation, spells, SPI, air temperature, snow cover, the hydrothermal coefficient): use [Meteorolog](https://github.com/Daldek/Meteorolog). Hydrolog's former commands of these analyses (`stats flood-frequency`, `meteo spi`, …) are deprecated aliases of theirs through 0.14.x and are removed in 0.15.0 (see Capabilities).
+- General statistics of a series (flood frequency, Mann-Kendall trend and Sen's slope, homogeneity tests, duration curves, the season of floods and low flows, the annual cycle, threshold events, daily and monthly statistics): use [Statystyk](https://github.com/Daldek/Statystyk). Climatology of a weather station (precipitation, spells, SPI, air temperature, snow cover, the hydrothermal coefficient): use [Meteorolog](https://github.com/Daldek/Meteorolog). Hydrolog's former commands of these analyses (`stats flood-frequency`, `meteo spi`, …) were deprecated aliases of theirs through 0.14.x and were removed in 0.15.0 (see Capabilities).
 - Watershed delineation from a DEM: use [Hydrograf](https://github.com/Daldek/Hydrograf) or a GIS; Hydrolog takes the resulting area, lengths and elevations.
 - Hydraulics (water levels, inundation mapping, backwater) and channel routing by the Saint-Venant equations: use [Hydraulik](https://github.com/Daldek/Hydraulik) (2D flood screening, research stage) or an external tool such as HEC-RAS. Hydrolog routes discharge only, with lumped hydrologic methods.
 - Reservoir operation (gates, release rules), water quality, groundwater, snowmelt, erosion, Green-Ampt infiltration: not covered ([docs/SCOPE.md](https://github.com/Daldek/Hydrolog/blob/main/docs/SCOPE.md)); use a specialised external model.

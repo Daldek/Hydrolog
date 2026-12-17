@@ -1,6 +1,6 @@
 {
   "command": "stats characteristic",
-  "computation_version": 1,
+  "computation_version": 2,
   "cases": [
     {
       "name": "example-1",
@@ -114,7 +114,8 @@
           ],
           "incomplete_years": [
             2024
-          ]
+          ],
+          "unit": "m3/s"
         },
         "notices": [
           {
@@ -149,7 +150,7 @@
           }
         ]
       },
-      "sha256": "d2077db4286fa91b213d951ea3b86f279ad7003b8ac4528a01b8ee09bd97c6e8"
+      "sha256": "4f6c5bb17a776eaaf99c8cc059e80a9b1797f723ce6dd9139ee9c71aa9f37457"
     },
     {
       "name": "example-2",
@@ -320,7 +321,8 @@
               }
             }
           ],
-          "incomplete_years": []
+          "incomplete_years": [],
+          "unit": "m3/s"
         },
         "notices": [
           {
@@ -335,7 +337,7 @@
           }
         ]
       },
-      "sha256": "ddf773686076371f3f2fdb6ff4e5f08fea1255d87852aee2f6fd63c9ea07ca89"
+      "sha256": "cf78dd298bbb027958d14ba9c2a1ef4b5b44271b5c1241dce08b9b36b74fee22"
     },
     {
       "name": "example-3",
@@ -542,7 +544,8 @@
           "incomplete_years": [
             2021,
             2022
-          ]
+          ],
+          "unit": "cm"
         },
         "notices": [
           {
@@ -578,7 +581,7 @@
           }
         ]
       },
-      "sha256": "cf43389409395dfc8eae4d54f7802945786e10e2d7a1325e84326652cb5d6205"
+      "sha256": "cf4902434023fd8bd9039aba69916fd07bacbef09ab0b7801872be0023eacb1e"
     },
     {
       "name": "example-4",
@@ -808,7 +811,8 @@
               }
             }
           ],
-          "incomplete_years": []
+          "incomplete_years": [],
+          "unit": "m3/s"
         },
         "notices": [
           {
@@ -823,7 +827,7 @@
           }
         ]
       },
-      "sha256": "32fac556763e5b154f882ad692cde482b8de14dcd08819e33e6a722b52982e17"
+      "sha256": "4c346d4107b54f40043adb0127317b27b2bfb9e3bedca85b1e381437b60d3c28"
     },
     {
       "name": "parameter-t",
@@ -1058,7 +1062,8 @@
           "incomplete_years": [
             2021,
             2022
-          ]
+          ],
+          "unit": "degC"
         },
         "notices": [
           {
@@ -1094,7 +1099,7 @@
           }
         ]
       },
-      "sha256": "8bc0489473a3f417de971217e64bde651130664d42ab0b30403ac679466b2a48"
+      "sha256": "d7c7c8f0651ec9d90d8c17689915cafa071dc4fd2ac2fc4062ca53e1782ddd1a"
     },
     {
       "name": "inline-daily",
@@ -1330,7 +1335,8 @@
           ],
           "incomplete_years": [
             2023
-          ]
+          ],
+          "unit": null
         },
         "notices": [
           {
@@ -1356,7 +1362,7 @@
           }
         ]
       },
-      "sha256": "1a18dab2717e36ac17669cf42cfa8f92bba658bf2b820510507099f2368fc277"
+      "sha256": "a177f6c8358167d2f5573ccf17471425adfd0673a71ae7c8ad7b58c38d3d13cc"
     },
     {
       "name": "half-years-inline",
@@ -1628,7 +1634,8 @@
               }
             }
           ],
-          "incomplete_years": []
+          "incomplete_years": [],
+          "unit": null
         },
         "notices": [
           {
@@ -1643,7 +1650,7 @@
           }
         ]
       },
-      "sha256": "8c8a552613b991930ca6b44c693003e23ebdcca7213fab9d2bb25bd8168127fc"
+      "sha256": "bc719f8e4a60a273458584643880c2f2a7771ce418e0db0e1d916e42449cb1ce"
     },
     {
       "name": "error-first-year-after-last",

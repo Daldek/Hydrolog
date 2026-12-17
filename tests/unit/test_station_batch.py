@@ -99,19 +99,7 @@ class TestBatch:
 
 
 class TestHalfYearsInTheFrequencyCommands:
-    def test_flood_frequency_fits_the_larger_half_year_maxima(self, station):
-        half = run(
-            "stats flood-frequency", half_year_file=str(station / HALF_YEARS)
-        ).to_dict()["result"]
-        given = run("stats flood-frequency", values=Q_MAXIMA).to_dict()["result"]
-
-        assert half["source"] == "half_years" and given["source"] == "values"
-        assert half["annual_maxima"] == Q_MAXIMA
-        assert half["hydrological_years"] == [2019, 2020, 2021, 2022, 2023]
-        assert half["incomplete_years"] == []
-        assert half["distributions"] == given["distributions"]
-
-    def test_a_year_with_one_half_year_is_left_out_and_named(self, station):
+    def test_a_missing_maximum_keeps_the_years_minima(self, station):
         path = station / HALF_YEARS_15Y
         rows = path.read_text(encoding="utf-8").splitlines()
         header = rows[0].split(",")
@@ -122,14 +110,10 @@ class TestHalfYearsInTheFrequencyCommands:
         rows[at] = ",".join(cells)
         path.write_text("\n".join(rows) + "\n", encoding="utf-8")
 
-        result = run("stats flood-frequency", half_year_file=str(path)).to_dict()
-        assert result["result"]["hydrological_years"] == [
-            year for year in range(2009, 2024) if year != 2012
-        ]
-        assert result["result"]["incomplete_years"] == [2012]
         # the minima of 2012 are both there
         low = run("stats low-flow", half_year_file=str(path)).to_dict()
         assert low["result"]["n_years"] == 15
+        assert low["result"]["incomplete_years"] == []
 
     def test_low_flow_fits_the_smaller_half_year_minima(self, station):
         envelope = run(
@@ -150,52 +134,29 @@ class TestHalfYearsInTheFrequencyCommands:
         assert result["empirical"]["values_ascending"] == sorted(Q_MINIMA_15Y)
         assert envelope["notices"] == []
 
-    def test_homogeneity_takes_the_years_of_the_file(self, station):
-        result = run(
-            "stats homogeneity",
-            half_year_file=str(station / HALF_YEARS),
-            split_year=2021,
-        ).to_dict()["result"]
-        given = run(
-            "stats homogeneity",
-            values=Q_MAXIMA,
-            years=[2019, 2020, 2021, 2022, 2023],
-            split_year=2021,
-        ).to_dict()["result"]
-
-        assert (result["source"], result["hydrological_years"]) == (
-            "half_years",
-            [2019, 2020, 2021, 2022, 2023],
-        )
-        assert (given["source"], given["hydrological_years"]) == ("values", None)
-        for test in ("mann_whitney", "kolmogorov_smirnov", "pettitt"):
-            assert result[test] == given[test]
-
     def test_the_period_chooses_the_years_of_a_daily_series_or_the_file(self, station):
         half = run(
-            "stats flood-frequency",
-            half_year_file=str(station / HALF_YEARS),
-            first_year=2020,
-            last_year=2022,
+            "stats low-flow",
+            half_year_file=str(station / HALF_YEARS_15Y),
+            first_year=2010,
+            last_year=2020,
         ).to_dict()["result"]
-        assert half["hydrological_years"] == [2020, 2021, 2022]
+        assert half["hydrological_years"] == list(range(2010, 2021))
 
-        # The daily series' complete years are 2019, 2020 and 2023 (days are missing in
-        # 2021 and 2022): from 2020 on two are left.
+        # The daily series has days of 2019 to 2023 (days are missing in 2021 and
+        # 2022): from 2020 on four are left.
         options = {"input_file": str(station / DAILY), "value_column": "Q"}
-        daily = run("stats homogeneity", **options, date_column="date").to_dict()
-        assert daily["result"]["hydrological_years"] == [2019, 2020, 2023]
-        with pytest.raises(CalculationError) as short:
-            run("stats homogeneity", **options, date_column="date", first_year=2020)
-        assert short.value.details["count"] == 2
+        daily = run(
+            "stats characteristic", **options, date_column="date", first_year=2020
+        ).to_dict()
+        assert [row["year"] for row in daily["result"]["years"]] == [
+            2020,
+            2021,
+            2022,
+            2023,
+        ]
 
     def test_a_period_needs_years_and_the_sources_exclude_each_other(self, station):
-        with pytest.raises(InvalidParameterError) as caught:
-            run("stats flood-frequency", values=Q_MAXIMA, first_year=2020)
-        assert caught.value.details == {
-            "option": "first_year",
-            "reason": "not_applicable",
-        }
         with pytest.raises(InvalidParameterError) as both:
             run(
                 "stats low-flow",
@@ -205,7 +166,7 @@ class TestHalfYearsInTheFrequencyCommands:
         assert both.value.details["reason"] == "conflict"
         with pytest.raises(CalculationError) as empty:
             run(
-                "stats flood-frequency",
+                "stats characteristic",
                 half_year_file=str(station / HALF_YEARS),
                 first_year=2030,
             )
@@ -215,9 +176,6 @@ class TestHalfYearsInTheFrequencyCommands:
         ("command", "name"),
         [
             ("stats characteristic", HALF_YEARS),
-            ("stats seasonality", HALF_YEARS),
-            ("stats flood-frequency", HALF_YEARS),
-            ("stats homogeneity", HALF_YEARS),
             ("stats low-flow", HALF_YEARS_15Y),
         ],
     )
