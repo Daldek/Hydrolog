@@ -4,8 +4,9 @@ A deployment whose ``nogat.toml`` has ``[nogat.operator]`` opens the GUI to anyo
 the app serves the filled regulamin and names it in ``nogat-server/1``, limits the
 requests of each client address and counts its use in daily totals; given a
 ``ServerLog``, public or not, it logs every request but static content without the
-address (Nogat DEV-12.4 to DEV-12.9). The clients come from the documentation address
-``203.0.113.7`` (RFC 5737), which must never be written anywhere.
+address (Nogat DEV-12.4 to DEV-12.9). Its uptime check ``health`` is counted in nothing
+and limited by nothing (Nogat DEV-15.21). The clients come from the documentation
+address ``203.0.113.7`` (RFC 5737), which must never be written anywhere.
 """
 
 import json
@@ -20,9 +21,13 @@ import pytest
 
 pytest.importorskip("starlette")
 
+from starlette.applications import Starlette
+from starlette.routing import Mount
 from starlette.testclient import TestClient
 from szkarpawa.nogat_logging import ServerLog
 from szkarpawa.schemas import validator
+
+import hydrolog
 
 ADDRESS = "203.0.113.7"
 OTHER_ADDRESS = "198.51.100.2"
@@ -577,6 +582,51 @@ def test_the_admin_stats_give_the_current_day_as_counted_so_far(
     assert stats_lines(tmp_path / "data")[-1] == stored
 
 
+# --- the uptime check (Nogat DEV-15.21, standard 1.11) --------------------------------
+
+
+@pytest.mark.parametrize("prefix", ["", "/m/hydrolog"], ids=["root", "prefix"])
+def test_health_answers_ok_and_moves_no_total_and_no_limit(
+    make_app, visitor, tmp_path, prefix
+):
+    """An uptime monitor's ``GET`` and ``HEAD health``, at the root and under a host's
+    prefix, answer the app and its version uncached; they are no visitor, no page view
+    and under no request limit, and the access log records them."""
+    logs = tmp_path / "logs"
+    gui = make_app(
+        config=settings(limit=3, window=60), log=ServerLog("hydrolog", "1", logs)
+    )
+    client = visitor(Starlette(routes=[Mount(prefix, app=gui)]) if prefix else gui)
+    path = f"{prefix}/health"
+
+    answers = [client.get(path) for _ in range(50)]
+    answers += [client.head(path) for _ in range(50)]
+
+    for answer in answers:
+        assert answer.status_code == 200
+        assert answer.headers["cache-control"] == "no-store"
+        assert answer.headers["content-type"] == "application/json"
+        assert_secure(answer)
+    assert answers[0].json() == {
+        "status": "ok",
+        "app": "hydrolog",
+        "version": hydrolog.__version__,
+    }
+    assert answers[-1].content == b""
+    assert gui.state.gui.stats.snapshot() == {
+        "date": datetime.now(UTC).date().isoformat(),
+        **dict.fromkeys(
+            ("visitors", "page_views", "stations_opened", "analyses_run", "downloads"),
+            0,
+        ),
+    }
+    # the whole limit is left for the address's other requests
+    terms = [client.get(f"{prefix}/api/terms").status_code for _ in range(4)]
+    assert terms == [200, 200, 200, 429]
+    records = [(r["method"], r["path"], r["status"]) for r in log_records(logs)]
+    assert records[:100] == [("GET", path, 200)] * 50 + [("HEAD", path, 200)] * 50
+
+
 # --- a GUI that is not public ---------------------------------------------------------
 
 
@@ -596,10 +646,11 @@ def test_a_gui_that_is_not_public_counts_and_limits_nothing_but_logs_its_request
         client.get("/"),
         client.get("/api/terms"),
         client.get("/api/v1/tc/kirpich", params=KIRPICH),
+        client.get("/health"),
     ]
     app.state.gui.close()
 
-    assert [r.status_code for r in responses] == [204, 204, 200, 200, 200]
+    assert [r.status_code for r in responses] == [204, 204, 200, 200, 200, 200]
     records = log_records(logs)
     assert [(r["method"], r["path"], r["status"]) for r in records] == [
         ("POST", "/api/stats/station", 204),
@@ -607,6 +658,7 @@ def test_a_gui_that_is_not_public_counts_and_limits_nothing_but_logs_its_request
         ("GET", "/", 200),
         ("GET", "/api/terms", 200),
         ("GET", "/api/v1/tc/kirpich?length_km=8.2&slope_m_per_m=0.023", 200),
+        ("GET", "/health", 200),
     ]
     assert app.state.gui.stats is None
     assert not (tmp_path / "data" / "hydrolog" / "stats.jsonl").exists()

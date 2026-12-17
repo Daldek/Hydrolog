@@ -26,6 +26,10 @@ not. After the APIs the page answers its own routes:
   ``HYDROLOG_ADMIN_API_KEY_FILE`` in ``X-Admin-Key`` and refuses everything (``401
   unauthorized``) when neither is set;
 * ``GET schemas/{file}``: a JSON Schema of the package, a file of the page;
+* ``GET`` and ``HEAD health``: the uptime check of Nogat DEV-15.21,
+  ``{"status": "ok", "app": "hydrolog", "version"}`` with ``no-store``, read from
+  nothing of the tool; a public GUI neither limits nor counts it
+  (:data:`~hydrolog.gui._public.HEALTH`), the access log records it;
 * ``GET /`` and ``GET index.html``: the start page, answered from memory with its Open
   Graph tags that name an address (``og:url``, ``og:image`` and its sub-properties)
   filled from Hydrolog's own entry of ``[nogat] gui`` (Nogat DEV-15.18,
@@ -46,8 +50,8 @@ key is checked first, so without it such a path is ``401`` like every admin rout
 headers of :data:`SECURITY_HEADERS`, and a write from another site is refused (``403
 forbidden``, ``cross_site``; at Statystyk's API ``statystyk-error/1``, as every
 refusal of this module there); ``Cache-Control`` is the API's own under ``api/v1/`` and
-``statystyk/api/v1/``, ``no-store`` for the page's other ``api/`` routes and the admin
-panel, ``no-cache`` for the page's files.
+``statystyk/api/v1/``, ``no-store`` for the page's other ``api/`` routes, ``health`` and
+the admin panel, ``no-cache`` for the page's files.
 
 A deployment with ``[nogat.operator]`` in ``nogat.toml`` is public (Nogat DEV-15.7 to
 DEV-15.11, :mod:`hydrolog.gui._public`): the app serves ``terms.html`` and names it
@@ -116,6 +120,7 @@ from hydrolog.gui._feedback import (
 )
 from hydrolog.gui._public import (
     CATALOG_READS,
+    HEALTH,
     STATS_FILE,
     STATYSTYK_PREFIX,
     DailyStats,
@@ -464,7 +469,7 @@ def _cache_control(scope: Scope) -> str | None:
     route = route_path(scope)
     if route.startswith((f"{API_BASE}/", f"{STATYSTYK_PREFIX}{API_BASE}/")):
         return None
-    if route.startswith(_API) or is_admin(route):
+    if route.startswith(_API) or route == HEALTH or is_admin(route):
         return "no-store"
     return "no-cache"
 
@@ -473,10 +478,10 @@ def _secure(headers: MutableHeaders, scope: Scope) -> None:
     """Set the security headers of every answer and its ``Cache-Control``.
 
     The page's files are revalidated (``no-cache``); the answers of the page's
-    ``api/`` routes and every answer of the admin panel are not stored (``no-store``,
-    Nogat DEV-15.13); the APIs' (``api/v1/``, ``statystyk/api/v1/``) keep their own (a
-    ``GET`` of a read-only command is ``public`` for an hour, AGI-6.8), ``no-store``
-    when they have none.
+    ``api/`` routes, of ``health`` and every answer of the admin panel are not stored
+    (``no-store``, Nogat DEV-15.13, DEV-15.21); the APIs' (``api/v1/``,
+    ``statystyk/api/v1/``) keep their own (a ``GET`` of a read-only command is
+    ``public`` for an hour, AGI-6.8), ``no-store`` when they have none.
     """
     for name, value in SECURITY_HEADERS:
         headers[name] = value
@@ -590,6 +595,17 @@ async def _admin_page(request: Request) -> Response:
     query = request.url.query
     target = "admin/" + (f"?{query}" if query else "")
     return RedirectResponse(target, status_code=308)
+
+
+async def _health(request: Request) -> Response:
+    """``GET`` and ``HEAD health``: the uptime check (Nogat DEV-15.21).
+
+    ``{"status": "ok", "app", "version"}`` of the installed package; it reads no data
+    of the tool and calls no provider.
+    """
+    return JSONResponse(
+        {"status": "ok", "app": TOOL.name, "version": hydrolog.__version__}
+    )
 
 
 def preview_tags(address: str | None, page: str, query: str) -> str:
@@ -956,6 +972,7 @@ def build_app(
         ),
     ]
     routes: list[BaseRoute] = [
+        Route(HEALTH, _health, methods=["GET"]),
         Route(f"/{TERMS_PAGE}", gui.terms_page, methods=["GET"]),
         Route(f"/{MOVED_TERMS}", _moved_terms, methods=["GET"]),
         Route(f"/{MOVED_GUIDE}", _moved_guide, methods=["GET"]),
