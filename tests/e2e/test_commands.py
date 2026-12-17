@@ -72,9 +72,6 @@ guide``, ``commands batch``) and the views it reads for itself (the group ``view
 FRAMEWORK = frozenset({"commands", "config", "view"})
 """Statystyk's groups the list leaves out: its framework's (catalog, settings, batch)
 and the views; of Statystyk the GUI offers the analyses only."""
-REPLACED = frozenset(command.name for command in TOOL.commands() if command.replaced_by)
-"""Hydrolog's commands that Statystyk and Meteorolog took over in 0.14.0: deprecated
-aliases no list names (``stats flood-frequency``, ``meteo spi``…)."""
 TREND = "statystyk series trend"
 MONTHLY = "statystyk aggregate monthly"
 RUN = re.compile(r"/api/v1/(?!commands/|view/)[a-z]+/[a-z-]+$")
@@ -306,10 +303,9 @@ def test_the_list_offers_the_servers_commands_under_polish_titles(tab: Tab) -> N
     ]
     after = catalog.index("stats runoff-volume") + 1  # the last of Hydrolog's stats
     assert names == [*catalog[:after], *analyses, *catalog[after:]]
-    # Hydrolog's 48 listed commands less the seven left out, and Statystyk's 12
-    # analyses; none of the 15 commands Statystyk and Meteorolog took over
+    # Hydrolog's 48 commands less the seven left out, and Statystyk's 12 analyses; no
+    # meteorology (Meteorolog's)
     assert len(names) == 53
-    assert len(REPLACED) == 15 and not REPLACED & set(names)
     assert not [name for name in names if group_of(name) == "meteo"]
 
     items = page.locator(f"{POL} .cmd-list .cmd-item")

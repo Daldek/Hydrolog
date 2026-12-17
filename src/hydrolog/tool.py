@@ -109,11 +109,9 @@ TOOL: Final = Tool(
     credentials=(ADMIN_API_KEY, ADMIN_API_KEY_FILE),
     guide=GUIDE,
     renderers=RENDERERS,
-    interval_estimates=("quantiles", "annual_median_values"),
+    interval_estimates=("quantiles",),
     result_view=result_view,
     mcp_instructions=_PROVENANCE,
     batch_refused=("gui serve",),
-    # The aliases of the commands Statystyk and Meteorolog replace (Nogat ECO-108).
-    removed_in="0.15.0",
 )
 """Hydrolog as a tool of Szkarpawa."""

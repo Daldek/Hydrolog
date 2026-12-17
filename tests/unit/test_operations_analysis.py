@@ -69,7 +69,6 @@ DAILY_FLOWS_15Y = FIXTURES / "daily_flows_15y.csv"
 # Its annual minima [m3/s], hydrological years 2009-2023.
 MINIMA_15Y = [0.94, 0.77, 1.03, 1.35, 1.36, 0.67, 1.12, 2.01, 1.29, 1.22, 1.02]
 MINIMA_15Y += [1.11, 1.6, 1.26, 1.65]
-ANNUAL_MAXIMA = FIXTURES / "annual_maxima.csv"
 NETWORK_SEGMENTS = FIXTURES / "network_segments.csv"
 RATING_PAIRS = FIXTURES / "rating_curve_pairs.csv"
 WATERSHED_FILE = FIXTURES / "watershed_example.json"
@@ -154,11 +153,8 @@ def _calendar_year_series(first_year: int = 1991, last_year: int = 2020):
 
 
 def _commands_of_groups() -> tuple[Command, ...]:
-    """The commands of the groups whose operations are Hydrolog's own: the aliases of
-    the commands Statystyk replaces take the options as they come (``**options``)."""
-    return tuple(
-        c for c in TOOL.commands() if c.group in GROUPS and c.replaced_by is None
-    )
+    """The commands of the analysis groups."""
+    return tuple(c for c in TOOL.commands() if c.group in GROUPS)
 
 
 def _function(command: Command):
@@ -1017,9 +1013,9 @@ class TestConfidenceLevels:
     ):
         """Hydrolog's layout: the bounds of the first level beside each quantile, the
         levels in one line (``interval_estimates`` of its tool)."""
-        argv = ["stats", "flood-frequency", "--input-file", str(ANNUAL_MAXIMA)]
-        argv += ["--value-column", "Qmax", "--distribution", "gev"]
-        argv += ["--return-periods", "10,100", "--confidence-level", "0.68,0.95"]
+        argv = ["stats", "low-flow", "--input-file", str(DAILY_FLOWS_15Y)]
+        argv += ["--value-column", "Q", "--date-column", "date"]
+        argv += ["--return-periods", "2,10", "--confidence-level", "0.68,0.95"]
         assert main([*argv, "--lang", "en"]) == 0
         lines = capsys.readouterr().out.splitlines()
         bounded = r"\d[\d.]* \[\d[\d.]*–\d[\d.]*\]"
@@ -1028,31 +1024,8 @@ class TestConfidenceLevels:
             for line in lines
         )
         assert any(
-            re.fullmatch(
-                r" +intervals: +0\.68 parametric_bootstrap, 0\.95 parametric_bootstrap",
-                line,
-            )
+            re.fullmatch(r" +intervals: +0\.68 delta, 0\.95 delta", line)
             for line in lines
-        )
-
-    def test_the_command_line_gives_the_annual_medians_columns_of_their_bounds(
-        self, capsys
-    ):
-        """Hydrolog's layout: a long curve of annual medians is a table with the
-        bounds of the first level as columns."""
-        argv = ["stats", "duration-curve", "--input-file", str(DAILY_FLOWS_15Y)]
-        argv += ["--value-column", "Q", "--date-column", "date"]
-        assert main([*argv, "--confidence-level", "0.9", "--lang", "en"]) == 0
-        lines = capsys.readouterr().out.splitlines()
-        assert [
-            "curve_exceedance_percents",
-            "curve_values",
-            "annual_median_values",
-            "ci_lower",
-            "ci_upper",
-        ] in [line.split() for line in lines]
-        assert any(
-            re.fullmatch(r" +intervals: +0\.9 order_statistics", line) for line in lines
         )
 
     def test_a_level_given_twice_is_refused_before_the_series_is_read(self):

@@ -5,8 +5,8 @@ calculations (time of concentration, SCS-CN, unit hydrographs, hydrological flow
 statistics, hydrologic soil groups), built on Szkarpawa (`szkarpawa`), the framework of the
 Nogat computation tools (ECO-106, ADR-0080). The general statistics of a series are
 Statystyk's (`statystyk`) and the meteorological ones Meteorolog's (`meteorolog`); Hydrolog
-keeps the hydrological statistics, on Statystyk's library, and through 0.14.x the fifteen
-moved commands as deprecated aliases (ECO-108, ADR-0081). Profile `tool` (DEV-1.1). It has no data store and downloads
+keeps the hydrological statistics, on Statystyk's library (ECO-108, ADR-0081; 0.15.0
+removed the fifteen aliases of 0.14.x). Profile `tool` (DEV-1.1). It has no data store and downloads
 nothing, except `precip pmaxtp`, the one command that uses the network: it fetches the
 PMAXTP depth of IMGW-PIB through Obserwator (extra `pmaxtp`, ADR-0018). Otherwise
 Kartograf and Obserwator supply the input files. User documentation:
@@ -37,10 +37,9 @@ Kartograf and Obserwator supply the input files. User documentation:
   `src/hydrolog/tool.py` declares Hydrolog (`TOOL`) to Szkarpawa, which makes every
   interface from it; the framework (catalog model, dispatch, envelope, CLI, MCP,
   `hydrolog server`, `config show`, `commands *`) is Szkarpawa's: a change there is a
-  `request` issue in Szkarpawa's repository, never a copy here (ADR-0080). A command with
-  `replaced_by` is a deprecated alias of another program's command (ECO-108, ADR-0081): it
-  runs that command (`operations/_replaced.py`), gets no new feature, and 0.15.0 removes it;
-  `tests/contract/test_replaced_commands.py` holds it to its replacement.
+  `request` issue in Szkarpawa's repository, never a copy here (ADR-0080). Hydrolog declares
+  no `replaced_by` and no `removed_in`: the aliases that ECO-108 allowed through 0.14.x
+  ended with 0.15.0 (ADR-0081).
 - Every command declares `computation_version` (Nogat CMP-2.9): raise it whenever the
   command's result or error for the same input and options can change (a formula, a
   default, input handling, a dependency's numerics, a new output field; not a new option
@@ -118,10 +117,9 @@ The browser tests of the GUI (`tests/e2e`, Playwright) run in the gate and need 
 
 ```
 src/hydrolog/
-├── tool.py       # TOOL: Hydrolog declared to Szkarpawa (groups, notices, ranges, formulas, lines, guide, renderers, removed_in)
+├── tool.py       # TOOL: Hydrolog declared to Szkarpawa (groups, notices, ranges, formulas, lines, guide, renderers)
 ├── catalog/      # groups/<group>.py declarations (+ GROUP_MODULES), notices.py (NOTICES), inputs.py (series, stations)
-├── operations/   # one public function per Hydrolog command (the framework's commands are Szkarpawa's);
-│                 # _replaced.py: the aliases' run of their Statystyk or Meteorolog replacement (ECO-108)
+├── operations/   # one public function per Hydrolog command (the framework's commands are Szkarpawa's)
 ├── cli.py, mcp.py                  # the console scripts `hydrolog` and `hydrolog-mcp`: main() over TOOL
 ├── _render.py                      # the CLI's own layouts: view attribution, report generate, a schematic in one line
 ├── gui/          # web GUI (extra [gui]): server.py (serve), _app.py (the page of `hydrolog server`, its own routes,
@@ -182,13 +180,12 @@ through its Python API: the extras `pmaxtp`, `server`, `gui` and `all` require
 `obserwator>=3.1.0,<4`, and `[tool.uv.sources]` pins its tag `v3.9.8`; Nogat's release set
 v0.9.0 installs Hydrolog 0.14.2 with Obserwator 3.10.0, within that range, an accepted row
 of its `set check`); Hydrograf, Hydraulik and Retman use Hydrolog. Hydrolog depends on
-Szkarpawa (ECO-106), Statystyk (its hydrological statistics, the GUI's statistics and the
-`stats` aliases) and, through 0.14.x, Meteorolog (the `meteo` aliases only; 0.15.0 drops it;
-ECO-108, ADR-0081). Obserwator (3.10.0 too) and Retman still call the aliases
-`hydrolog stats …` and `hydrolog meteo …` and move to `statystyk` and `meteorolog` before
-0.15.0. Hydrograf and Hydraulik import `hydrolog.exceptions`, `hydrolog.operations`,
-`hydrolog.nogat_formulas`, `hydrolog.catalog.NOTICES`, `hydrolog.testing` and the library
-packages, which keep their names.
+Szkarpawa (ECO-106) and Statystyk (its hydrological statistics and the GUI's statistics);
+0.15.0 dropped Meteorolog with the aliases `hydrolog stats …` and `hydrolog meteo …` of
+0.14.x (ECO-108, ADR-0081): consumers call `statystyk` and `meteorolog`. Hydrograf and
+Hydraulik import `hydrolog.exceptions`, `hydrolog.operations`, `hydrolog.nogat_formulas`,
+`hydrolog.catalog.NOTICES`, `hydrolog.testing` and the library packages, which keep their
+names.
 
 ## Deviations
 

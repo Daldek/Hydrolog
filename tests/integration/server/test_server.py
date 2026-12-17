@@ -94,7 +94,7 @@ def test_every_command_has_its_route_and_its_answer_matches_its_schema(client):
         assert envelope["command"] == command.name
         _result_validator(command.result_schema).validate(envelope["result"])
         answered += 1
-    assert answered >= 40  # the commands with an inline example, all of them
+    assert answered >= 38  # the commands with an inline example, all of them
 
 
 def test_route_network_answers_its_schematic_inline_as_the_file_of_the_cli(

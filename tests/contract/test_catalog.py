@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import importlib
 import inspect
+import json
 import math
 import os
 from pathlib import Path
@@ -23,6 +24,7 @@ from szkarpawa.catalog.document import catalog_document
 from szkarpawa.schemas import error_registry, validator
 
 from hydrolog.catalog.groups import GROUP_MODULES
+from hydrolog.cli import main
 from hydrolog.exceptions import ERROR_CODES, MissingDependencyError
 from hydrolog.tool import TOOL
 
@@ -324,21 +326,6 @@ class TestCatalogDocument:
                 },
                 "NEH 630",
             ),
-            # A value of the result, no upper bound, its own notice
-            (
-                "stats flood-frequency",
-                "flood_frequency",
-                "years",
-                {
-                    "inputs": [],
-                    "result": "n_years",
-                    "minimum": 30.0,
-                    "maximum": None,
-                    "unit": "years",
-                    "notice": "short_record",
-                },
-                "KZGW (2017)",
-            ),
         ],
     )
     def test_the_document_of_one_command_serves_its_typical_ranges(
@@ -464,21 +451,28 @@ class TestOperations:
         """The call ``function(**options)`` can bind every declared option."""
         _, function = _operation(command)
         parameters = inspect.signature(function).parameters
-        accepts_any = any(p.kind is p.VAR_KEYWORD for p in parameters.values())
         for option in command.options:
-            assert accepts_any or option.name in parameters, option.name
-            if option.name in parameters:
-                assert parameters[option.name].kind in (
-                    inspect.Parameter.KEYWORD_ONLY,
-                    inspect.Parameter.POSITIONAL_OR_KEYWORD,
-                )
+            assert option.name in parameters, option.name
+            assert parameters[option.name].kind in (
+                inspect.Parameter.KEYWORD_ONLY,
+                inspect.Parameter.POSITIONAL_OR_KEYWORD,
+            )
 
     def test_parameters_without_default_are_required_options(self, command):
         """A parameter the operation cannot do without is a required option."""
         _, function = _operation(command)
         required = {o.name for o in command.options if o.required}
         for name, parameter in inspect.signature(function).parameters.items():
-            if parameter.kind is parameter.VAR_KEYWORD:
-                continue
             if parameter.default is parameter.empty:
                 assert name in required, name
+
+
+def test_a_command_removed_in_0_15_0_is_an_unknown_command(capsys):
+    """The aliases of the commands Statystyk and Meteorolog took over are gone (Nogat
+    ECO-108, ADR-0081): a call by such a name fails as any unknown command."""
+    code = main(["stats", "flood-frequency", "--values", "1,2,3", "--json"])
+
+    document = json.loads(capsys.readouterr().err)
+    assert code == 3
+    assert (document["schema"], document["code"]) == ("hydrolog-error/1", "not_found")
+    assert document["details"]["command"] == "stats flood-frequency"
