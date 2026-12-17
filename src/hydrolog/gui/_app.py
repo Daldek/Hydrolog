@@ -9,9 +9,10 @@ Statystyk's API at ``statystyk/api/v1/``
 (:data:`~hydrolog.gui._public.STATYSTYK_PREFIX`, Szkarpawa's server of
 :data:`statystyk.tool.TOOL`, :func:`statystyk_server`), with the app's number of workers
 and run timeout; its workers start with the page's lifespan (or with its first run) and
-end with it, its runs count in a public GUI's daily totals, and the access log, the
-proxy headers, the security headers, the request limit and the refusals of this module
-cover it as they cover ``api/v1/``. Only the GUI serves it: ``hydrolog server`` does
+end with it. Its runs count in a public GUI's daily totals, and the access log,
+the proxy headers, the security headers, the request limit and the refusals of
+this module cover it as they cover ``api/v1/``; its ``health`` is exempt from
+the public limit and totals. Only the GUI serves it: ``hydrolog server`` does
 not. After the APIs the page answers its own routes:
 
 * ``GET api/terms``: ``{"terms", "operator_email", "gui"}``, the regulamin beside the
@@ -26,7 +27,7 @@ not. After the APIs the page answers its own routes:
   ``HYDROLOG_ADMIN_API_KEY_FILE`` in ``X-Admin-Key`` and refuses everything (``401
   unauthorized``) when neither is set;
 * ``GET schemas/{file}``: a JSON Schema of the package, a file of the page;
-* ``GET`` and ``HEAD health``: the uptime check of Nogat DEV-15.21,
+* ``GET`` and ``HEAD health``: Szkarpawa's uptime check of Nogat DEV-15.21,
   ``{"status": "ok", "app": "hydrolog", "version"}`` with ``no-store``, read from
   nothing of the tool; a public GUI neither limits nor counts it
   (:data:`~hydrolog.gui._public.HEALTH`), the access log records it;
@@ -597,17 +598,6 @@ async def _admin_page(request: Request) -> Response:
     return RedirectResponse(target, status_code=308)
 
 
-async def _health(request: Request) -> Response:
-    """``GET`` and ``HEAD health``: the uptime check (Nogat DEV-15.21).
-
-    ``{"status": "ok", "app", "version"}`` of the installed package; it reads no data
-    of the tool and calls no provider.
-    """
-    return JSONResponse(
-        {"status": "ok", "app": TOOL.name, "version": hydrolog.__version__}
-    )
-
-
 def preview_tags(address: str | None, page: str, query: str) -> str:
     """Return the start page's Open Graph tags that name its address (DEV-15.18).
 
@@ -972,7 +962,6 @@ def build_app(
         ),
     ]
     routes: list[BaseRoute] = [
-        Route(HEALTH, _health, methods=["GET"]),
         Route(f"/{TERMS_PAGE}", gui.terms_page, methods=["GET"]),
         Route(f"/{MOVED_TERMS}", _moved_terms, methods=["GET"]),
         Route(f"/{MOVED_GUIDE}", _moved_guide, methods=["GET"]),

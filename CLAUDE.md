@@ -10,8 +10,9 @@ removed the fifteen aliases of 0.14.x). Profile `tool` (DEV-1.1). It has no data
 nothing, except `precip pmaxtp`, the one command that uses the network: it fetches the
 PMAXTP depth of IMGW-PIB through Obserwator (extra `pmaxtp`, ADR-0018). Otherwise
 Kartograf and Obserwator supply the input files. User documentation:
-[README.md](README.md). Nogat standard 1.8 (its schemas and error registry are Szkarpawa
-0.4.0's copies):
+[README.md](README.md). Nogat standard 1.11 on the stage-1 branch (Szkarpawa
+0.5.0's candidate commit provides its schemas and error registry; the last
+released Hydrolog 0.14.2 used standard 1.8):
 [DEVELOPMENT_STANDARDS](https://github.com/Daldek/Nogat/blob/main/standards/DEVELOPMENT_STANDARDS.md),
 [AGENT_INTERFACE](https://github.com/Daldek/Nogat/blob/main/standards/AGENT_INTERFACE.md),
 [DOCUMENTATION_STANDARDS](https://github.com/Daldek/Nogat/blob/main/standards/DOCUMENTATION_STANDARDS.md).
@@ -148,7 +149,8 @@ tests/{unit,integration,contract,e2e,fixtures,reference}   # reference/: the cor
 
 The framework (`szkarpawa`: `catalog/`, `cli/`, `mcp/`, `server/`, `_settings.py`,
 `testing/corpus.py`) lives in its own repository,
-[Szkarpawa](https://github.com/Daldek/Szkarpawa), a git dependency pinned by tag.
+[Szkarpawa](https://github.com/Daldek/Szkarpawa), a git dependency pinned at
+the release set's commit before its new tag.
 
 ## Documentation map
 
@@ -177,9 +179,10 @@ Registry entry:
 Inputs come from Kartograf (soil rasters, `files[].path` of `--output-dir` downloads) and
 Obserwator (series CSV from `series export --output`; the PMAXTP depth of `precip pmaxtp`
 through its Python API: the extras `pmaxtp`, `server`, `gui` and `all` require
-`obserwator>=3.1.0,<4`, and `[tool.uv.sources]` pins its tag `v3.9.8`; Nogat's release set
-v0.9.0 installs Hydrolog 0.14.2 with Obserwator 3.10.0, within that range, an accepted row
-of its `set check`); Hydrograf, Hydraulik and Retman use Hydrolog. Hydrolog depends on
+`obserwator>=3.1.0,<4`, and `[tool.uv.sources]` pins the release set's commit
+pending `v3.11.0`; Obserwator's analyses use their separate pinned Hydrolog 0.12.0
+program until they move to Statystyk and Meteorolog). Hydrograf, Hydraulik and Retman
+use Hydrolog. Hydrolog depends on
 Szkarpawa (ECO-106) and Statystyk (its hydrological statistics and the GUI's statistics);
 0.15.0 dropped Meteorolog with the aliases `hydrolog stats …` and `hydrolog meteo …` of
 0.14.x (ECO-108, ADR-0081): consumers call `statystyk` and `meteorolog`. Hydrograf and

@@ -2077,10 +2077,13 @@ WantedBy=multi-user.target
 
 `systemctl stop` sends SIGTERM, which stops the server and its worker processes.
 `curl -s http://127.0.0.1:8070/health` answers `200` with `{"status": "ok", "app": "hydrolog",
-"version": …}` when the server runs (under a proxy's prefix, `<prefix>/health`); point an uptime
-monitor at it, not at the page: a public GUI counts it in no daily total and under no request
-limit (Nogat DEV-15.21), while the page would count the monitor as a visitor and a page view.
-Mounting the GUI's app inside another application is in
+"version": …}` when the server runs (under a proxy's prefix, `<prefix>/health`); Szkarpawa
+serves this route for both `gui serve` and `hydrolog server`. The GUI also mounts Statystyk's
+`GET` and `HEAD statystyk/health` (`<prefix>/statystyk/health` under a host's prefix).
+Point uptime monitors at these paths, not at the page: a public GUI counts neither
+health check in its daily totals or request limit (Nogat DEV-15.21), while the page
+would count the monitor as a visitor and a page view. Mounting the GUI's app inside
+another application is in
 [INTEGRATION.md](INTEGRATION.md#web-gui-the-page-and-its-app).
 
 A deployment that runs the GUI from a checkout of this repository (its own `.venv`, `uv sync
@@ -2180,8 +2183,9 @@ request_window = 60
 - **The request limit.** At most `request_limit` requests of one client address in
   `request_window` seconds; the address stays in the server's memory for its window only. Static
   files and the reads of the catalog (`api/v1/commands/list`, `api/v1/commands/schema`,
-  `api/v1/view/…`, `api/v1/server`, `api/v1/openapi.json`) are not counted, nor the uptime check
-  `health`; a page load costs about two requests (the page and `api/terms`) and a computation
+  `api/v1/view/…`, `api/v1/server`, `api/v1/openapi.json`) are not counted, nor
+  `health` or the mounted Statystyk server's `statystyk/health`; a page load costs about
+  two requests (the page and `api/terms`) and a computation
   one. Over it: `429` with
   `Retry-After`, for an API route the error `rate_limited`, for a page „Zbyt wiele żądań.
   Spróbuj ponownie za <n> s.”. Behind a
@@ -2208,10 +2212,10 @@ request_window = 60
   documents of the group `commands` or the views of `view`), about six at each page load, since
   every section computes its stored inputs; `downloads`: files the page saved on the person's
   disk (exports, the report, hand-off files). The page tells the server of the last two
-  (`POST api/stats/station`, `POST api/stats/download`, no body). The uptime check `health`
-  (`GET` or `HEAD`, an uptime monitor's) counts in none of the totals, not as a visitor and not
-  as a page view (Nogat DEV-15.21, standard 1.11). The admin panel's „Statystyki” shows the
-  totals and says what each counts.
+  (`POST api/stats/station`, `POST api/stats/download`, no body). Either uptime check,
+  `health` or `statystyk/health` (`GET` or `HEAD`, an uptime monitor's), counts in none
+  of the totals, not as a visitor and not as a page view (Nogat DEV-15.21, standard 1.11).
+  The admin panel's „Statystyki” shows the totals and says what each counts.
 - **The admin panel is the operator's.** Put it behind a sign-in, for example a Cloudflare Access
   application on exactly the paths `/admin`, `/admin/*` and `/api*/admin/*` of the GUI's
   hostname (Nogat DEV-15.13, ECO-098: the third pattern covers `/api/admin/` and the admin API
@@ -2248,6 +2252,14 @@ two on a port. Like `gui serve` it writes its record `start` with the address on
 listens and keeps its logs in `<state_dir>/hydrolog/logs` ([Logs](#logs)); a port in use is a
 `conflict` (`port_in_use`) and a missing extra `missing_dependency`. It has no `--lang`: its
 documents are English and only the titles of its errors follow `Accept-Language`.
+
+The server also inherits Szkarpawa's `GET` and `HEAD /health`: both answer `200` with
+`{"status": "ok", "app": "hydrolog", "version": "<installed version>"}` and
+`Cache-Control: no-store`, without consulting files or providers. Its API page is at
+`/api/v1/docs/`, with `/api/v1/docs/nogat-api-docs.js`,
+`/api/v1/docs/nogat-api-docs.css` and `/api/v1/openapi.json`; each path is relative
+to the server's mount prefix. These are served by Szkarpawa, not separate routes
+of Hydrolog's GUI.
 
 **The routes** come from the catalog's `rest` (`{method, path, key}`), which `hydrolog commands
 list --json` gives for every command:

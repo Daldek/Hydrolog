@@ -3,8 +3,8 @@
 ## Hydrological Toolkit Library
 
 **Version:** 1.11
-**Date:** 2026-12-13
-**Status:** v0.14.2, a member of Nogat's release round v0.8.0 and, unchanged, of its release set v0.9.0 (2026-12-13, standard 1.9); v0.9.0 was the release of the Nogat ecosystem's standard 1.1 (the releases before it: 0.8.0, the first joint release of the ecosystem, and the patch release 0.8.1)
+**Date:** 2026-12-17
+**Status:** v0.14.2 released (Nogat release set v0.9.0, standard 1.9); v0.15.0 implemented for the next release round, with the fifteen aliases removed, the input-unit fix and the inherited health and API page
 
 ---
 
@@ -567,9 +567,9 @@ hydrolog/
 - NumPy >= 1.24
 - SciPy >= 1.10 (statistical distributions, gamma function, optimization - required since v0.7.0)
 - platformdirs >= 4.0 (the user config, data and state directories)
-- szkarpawa 0.4.0 and statystyk 0.2.1 (git dependencies pinned by their tags; [ADR-0080](decisions/0080-hydrolog-on-szkarpawa.md), [ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)); meteorolog 0.1.1 through 0.14.x only
+- szkarpawa 0.5.0 and statystyk's next patch release (Git dependencies pinned at their candidate-26 commits before their release tags; [ADR-0080](decisions/0080-hydrolog-on-szkarpawa.md), [ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)); meteorolog 0.1.1 through 0.14.x only
 
-**Optional (extras, `"hydrolog[...] @ git+https://github.com/Daldek/Hydrolog.git@v0.9.0"`):**
+**Optional (extras, `"hydrolog[...] @ git+https://github.com/Daldek/Hydrolog.git@v0.14.2"` for the current release):**
 - `raster`: rasterio >= 1.3 + pyproj >= 3.6 (commands `soil hsg` and `soil hsg-stats`, `hydrolog.soil.raster`)
 - `mcp`: mcp >= 2.3, < 3 (MCP server `hydrolog mcp`)
 - `gui`: starlette >= 1.10, < 2 + uvicorn >= 0.54, < 1 + obserwator >= 3.1.0, < 4 (web GUI `hydrolog gui serve`, [ADR-0014](decisions/0014-web-gui-enters-the-scope.md))
@@ -667,10 +667,10 @@ print(f"Time to peak: {result.time_to_peak_min} min")
 | Library | Purpose | Required |
 |------------|-----|----------|
 | NumPy | Numerical computation | Yes |
-| szkarpawa | The framework of the Nogat computation tools: catalog model, envelope, error registry, CLI, MCP and REST servers (Nogat ECO-106, [ADR-0080](decisions/0080-hydrolog-on-szkarpawa.md)); a git dependency pinned by tag | Yes (since v0.13.0; its extras `mcp` and `server` follow Hydrolog's) |
+| szkarpawa | The framework of the Nogat computation tools: catalog model, envelope, error registry, CLI, MCP and REST servers (Nogat ECO-106, [ADR-0080](decisions/0080-hydrolog-on-szkarpawa.md)); pinned at a candidate-26 commit until the 0.5.0 release tag | Yes (since v0.13.0; its extras `mcp` and `server` follow Hydrolog's) |
 | SciPy | Gamma function (Nash IUH), statistical distributions (`statistics`) | Yes (since v0.7.0) |
-| statystyk | The general statistics that the hydrological statistics and the GUI's statistics use (Nogat ECO-108, [ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)); a git dependency pinned by tag | Yes (since v0.14.0) |
-| Obserwator | IMGW data: measurement series (Hydrolog reads its CSV export) and the PMAXTP depth of `precip pmaxtp` | No (extra `[pmaxtp]`, repeated in `[server]`, `[gui]` and `[all]`; `obserwator>=3.1.0,<4`, the tag `v3.9.8` pinned in `[tool.uv.sources]`) |
+| statystyk | The general statistics that the hydrological statistics and the GUI's statistics use (Nogat ECO-108, [ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)); pinned at a candidate-26 commit until its next release tag | Yes (since v0.14.0) |
+| Obserwator | IMGW data: measurement series (Hydrolog reads its CSV export) and the PMAXTP depth of `precip pmaxtp` | No (extra `[pmaxtp]`, repeated in `[server]`, `[gui]` and `[all]`; `obserwator>=3.1.0,<4`, pinned to a candidate-26 commit pending `v3.11.0`) |
 | rasterio, pyproj | GeoTIFF rasters for HSG | No (extra `[raster]`) |
 | mcp | MCP server (Szkarpawa's) | No (extra `[mcp]`) |
 | starlette, uvicorn | `hydrolog server` and the web GUI server (Szkarpawa's server) | No (extras `[server]` and `[gui]`, both also bringing Obserwator) |
@@ -710,5 +710,5 @@ print(f"Time to peak: {result.time_to_peak_min} min")
 ---
 
 **Document version:** 1.11
-**Last updated:** 2026-12-13
-**Status:** v0.14.2, a member of Nogat's release round v0.8.0 and, unchanged, of its release set v0.9.0 (2026-12-13, standard 1.9); v0.9.0 was the release of the Nogat ecosystem's standard 1.1 (the releases before it: 0.8.0, the first joint release of the ecosystem, and the patch release 0.8.1)
+**Last updated:** 2026-12-17
+**Status:** v0.14.2 released (Nogat release set v0.9.0, standard 1.9); v0.15.0 implemented for the next release round

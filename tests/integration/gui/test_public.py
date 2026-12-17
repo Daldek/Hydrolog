@@ -627,6 +627,38 @@ def test_health_answers_ok_and_moves_no_total_and_no_limit(
     assert records[:100] == [("GET", path, 200)] * 50 + [("HEAD", path, 200)] * 50
 
 
+def test_mounted_statystyk_health_never_uses_the_public_limit_or_totals(
+    make_app, visitor
+):
+    gui = make_app(config=settings(limit=3, window=60))
+    client = visitor(Starlette(routes=[Mount("/m/hydrolog", app=gui)]))
+
+    for method in ("get", "head"):
+        for _ in range(10):
+            response = getattr(client, method)("/m/hydrolog/statystyk/health")
+            assert response.status_code == 200
+            assert response.headers["cache-control"] == "no-store"
+            if method == "get":
+                assert response.json()["status"] == "ok"
+            else:
+                assert response.content == b""
+
+    assert gui.state.gui.stats.snapshot() == {
+        "date": datetime.now(UTC).date().isoformat(),
+        **dict.fromkeys(
+            ("visitors", "page_views", "stations_opened", "analyses_run", "downloads"),
+            0,
+        ),
+    }
+    assert [client.get("/m/hydrolog/api/terms").status_code for _ in range(4)] == [
+        200,
+        200,
+        200,
+        429,
+    ]
+    assert client.get("/m/hydrolog/statystyk/health").status_code == 200
+
+
 # --- a GUI that is not public ---------------------------------------------------------
 
 
