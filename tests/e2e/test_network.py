@@ -26,7 +26,8 @@ node's CSV is the table ``route network --output-dir`` writes for the network se
 the network's document exports with the positions shown.
 A phone in the dark theme shows the canvas without scrolling sideways. A reach refused
 at the network's step says where the step is set and changes in one click to a typed
-lag, which computes, or to a level-pool storage, which waits for its table.
+lag, which computes, or to a level-pool storage, which waits for its table; the lag
+computes the fixed network also when the section rendered just before the click.
 """
 
 import json
@@ -91,6 +92,14 @@ DRAWN = """(() => {
 """Record every picture of the canvas in the page: the cells of its nodes each time they
 change. A MutationObserver runs before the browser paints, so no picture escapes it, not
 even one that a later render replaces before the next frame."""
+TYPE_THEN_CLICK = """async ([field, button]) => {
+  field.value = field.value + "x";
+  field.dispatchEvent(new Event("input", { bubbles: true }));
+  for (let i = 0; i < 5; i += 1) await Promise.resolve();
+  button.click();
+}"""
+"""Type one letter into ``field`` and click ``button`` in the same task: the section
+renders for the letter, and the click comes before that render's effects have run."""
 
 Cell = tuple[int, int]
 
@@ -944,3 +953,33 @@ def test_a_reach_refused_at_its_step_takes_a_typed_lag_or_a_storage(tab: Tab) ->
     expect(form.locator('[data-key="#method"] select')).to_have_value("level-pool")
     expect(error).to_have_count(0)
     expect(page.locator(BADGE)).to_have_attribute("data-state", "invalid")
+
+
+def test_a_lag_clicked_right_after_a_render_computes_the_fixed_network(
+    tab: Tab,
+) -> None:
+    """A render of the section in the same frame as the click on the lag (a letter typed
+    into „Opis sieci”) leaves an effect pending with that render's closure; the click
+    still sends the network with the lag, never the refused reach."""
+    page = open_section(tab)
+    error = page.locator('section[data-section="network"] [data-error="run"]')
+    form = page.locator('[data-node-form="R_A"]')
+    # 100 sub-reaches of K = 60 min are outside the window of the network's step
+    page.locator(NODE.format("R_A")).focus()
+    page.keyboard.press(" ")
+    form.locator('[data-key="#method"] select').select_option("muskingum")
+    form.locator('[data-key="muskingum.k_min"] input').fill("60")
+    form.locator('[data-key="muskingum.x"] input').fill("0,2")
+    form.locator('[data-key="muskingum.subreaches"] input').fill("100")
+    page.get_by_role("button", name="Oblicz sieć").click()
+    expect(page.locator(BADGE)).to_have_attribute("data-state", "error")
+    error.locator('[data-fix-field="lag_min"]').fill("12,5")
+    field = page.get_by_role("textbox", name="Opis sieci description").element_handle()
+    lag = error.locator('[data-fix-action="lag"]').element_handle()
+
+    with page.expect_response(lambda answer: ROUTE in answer.url) as answered:
+        page.evaluate(TYPE_THEN_CLICK, [field, lag])
+    sent = (answered.value.request.post_data_json or {})["network"]
+    reach = next(node for node in sent["nodes"] if node["id"] == "R_A")
+    assert (reach["method"], reach.get("lag_min")) == ("lag", 12.5)
+    expect(page.locator(BADGE)).to_have_attribute("data-state", "ok")
