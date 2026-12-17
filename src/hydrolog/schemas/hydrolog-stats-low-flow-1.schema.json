@@ -37,6 +37,12 @@
     },
     "source": {
       "type": "string"
+    },
+    "unit": {
+      "type": [
+        "null",
+        "string"
+      ]
     }
   }
 }

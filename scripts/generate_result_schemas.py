@@ -82,7 +82,7 @@ _ADDED_FIELDS: dict[str, tuple[str, ...]] = {
         # hietogram_type before Hydrolog 0.11.1 (ADR-0077)
         "hyetograph_type",
     ),
-    "hydrolog-stats-low-flow/1": ("source",),
+    "hydrolog-stats-low-flow/1": ("source", "unit"),
     "hydrolog-stats-characteristic/1": (
         "labels",
         "first_degree_labels",
@@ -93,6 +93,7 @@ _ADDED_FIELDS: dict[str, tuple[str, ...]] = {
         "summer",
         "years",
         "incomplete_years",
+        "unit",
     ),
     "hydrolog-stats-low-flow-sequences/1": (
         "threshold_method",
@@ -104,6 +105,7 @@ _ADDED_FIELDS: dict[str, tuple[str, ...]] = {
         "n_missing_days",
         "total_deficit_volume_m3",
         "years",
+        "unit",
     ),
     "hydrolog-hydrometrics-rating-curve/1": (
         "first_year",
@@ -113,7 +115,9 @@ _ADDED_FIELDS: dict[str, tuple[str, ...]] = {
         "reference_discharge_m3s",
         "plausible",
         "implausibility_reasons",
+        "level_unit",
     ),
+    "hydrolog-hydrometrics-water-level-zones/1": ("unit",),
     "hydrolog-commands-batch/1": ("results",),
     "hydrolog-report-generate/1": ("markdown",),
     "hydrolog-route-network/1": ("schematic_svg",),
@@ -122,6 +126,12 @@ _ADDED_FIELDS: dict[str, tuple[str, ...]] = {
 _NULLABLE_FIELDS: dict[str, tuple[str, ...]] = {
     # results go to `output` (null in the result); Szkarpawa's example of that is a plan
     "hydrolog-commands-batch/1": ("results",),
+    # the unit a series declares: null for inline values or a column without one
+    "hydrolog-stats-characteristic/1": ("unit",),
+    "hydrolog-stats-low-flow/1": ("unit",),
+    "hydrolog-stats-low-flow-sequences/1": ("unit",),
+    "hydrolog-hydrometrics-rating-curve/1": ("level_unit",),
+    "hydrolog-hydrometrics-water-level-zones/1": ("unit",),
 }
 """Fields null in a case the examples do not run, by id: ``null`` is always allowed."""
 

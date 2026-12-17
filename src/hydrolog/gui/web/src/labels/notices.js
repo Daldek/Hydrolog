@@ -58,6 +58,11 @@ export const notices = {
       text: "Usunięto {missing} z {total} par z brakującą wartością.",
       plain: "Usunięto pary z brakującą wartością.",
     },
+    unit_assumed: {
+      text: "Kolumna {column} nie podaje jednostki: jej wartości przyjęto w {unit}, jednostce polecenia.",
+      partial: ["Szereg nie podaje jednostki: jego wartości przyjęto w {unit}, jednostce polecenia."],
+      plain: "Szereg nie podaje jednostki: jego wartości przyjęto w jednostce polecenia.",
+    },
     reference_level_not_computed: {
       text: "Krzywa okresów {periods} nie daje skończonego stanu wody przy przepływie odniesienia {reference_discharge_m3s} m³/s: ich stan przy przepływie odniesienia jest pusty.",
       plain: "Krzywa niektórych okresów nie daje skończonego stanu wody przy przepływie odniesienia: ich stan przy tym przepływie jest pusty.",

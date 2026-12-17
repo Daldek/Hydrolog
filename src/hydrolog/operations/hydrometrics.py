@@ -26,7 +26,7 @@ from szkarpawa import (
     cite,
 )
 
-from hydrolog.catalog.inputs import parse_dates, read_table
+from hydrolog.catalog.inputs import parse_dates, read_table, unit_assumed_notice
 from hydrolog.catalog.notices import notice
 from hydrolog.exceptions import CalculationError, InvalidParameterError
 from hydrolog.hydrometrics import (
@@ -136,6 +136,10 @@ class RatingCurveAnalysis(RatingCurveResult):
     implausibility_reasons : list of str or None
         Why that curve is not plausible, as for :class:`RatingPeriod` (its levels
         are those of all the pairs); empty for a plausible curve.
+    level_unit : str or None
+        The unit of the levels, of ``h0`` and ``reference_level``, the one the level
+        column of ``input_file`` declares (``cm`` of ``H [cm]``); ``None`` inline or
+        when the column declares none. The discharges are in m³/s.
     """
 
     first_year: int | None = None
@@ -145,6 +149,7 @@ class RatingCurveAnalysis(RatingCurveResult):
     reference_discharge_m3s: float | None = None
     plausible: bool | None = None
     implausibility_reasons: list[str] | None = None
+    level_unit: str | None = None
 
 
 @dataclass
@@ -163,12 +168,17 @@ class WaterLevelAnalysis(JsonResultMixin):
     frequency : FrequencyDistributionResult
         Histogram of the levels: class edges and centres, counts, relative and
         cumulative frequency [%] and the duration (exceedance) curve [%].
+    unit : str or None
+        The unit of the levels, the one their column declares (``cm`` of ``H [cm]``,
+        the ``unit`` of a ``hydrolog-series/1``); ``None`` inline or when the column
+        declares none.
     """
 
     n_observations: int
     bin_width: float
     zones: WaterLevelZones
     frequency: FrequencyDistributionResult
+    unit: str | None = None
 
 
 def _required_with_file(option: str) -> InvalidParameterError:
@@ -208,10 +218,15 @@ def _rating_pairs(
     NDArray[np.float64],
     NDArray[np.datetime64] | None,
     list[Notice],
+    str | None,
 ]:
-    """Return the pairs without missing values, their dates and the removal notice.
+    """Return the pairs without missing values, their dates, the notices and H's unit.
 
-    The dates are ``None`` when none were given.
+    The dates are ``None`` when none were given. The discharges of a file are in m³/s:
+    converted from the unit their column declares (``Q [l/s]``), refused in a unit
+    that is not one of discharge, taken as m³/s with the warning ``unit_assumed`` when
+    the column declares none. The unit of the levels is the one their column declares
+    (``H [cm]``), ``None`` inline or without one.
     """
     inline = water_levels is not None or discharges is not None or dates is not None
     if inline == (input_file is not None):
@@ -230,6 +245,8 @@ def _rating_pairs(
     levels: NDArray[np.float64]
     flows: NDArray[np.float64]
     days: NDArray[np.datetime64] | None = None
+    level_unit: str | None = None
+    notices: list[Notice] = []
     if input_file is not None:
         if level_column is None:
             raise _required_with_file("level_column")
@@ -237,7 +254,13 @@ def _rating_pairs(
             raise _required_with_file("discharge_column")
         table = read_table(input_file)
         levels = table.numbers(level_column, option="level_column")
-        flows = table.numbers(discharge_column, option="discharge_column")
+        level_unit = table.unit_of(level_column, option="level_column")
+        flows, declared = table.numbers_in(
+            discharge_column, "m3/s", option="discharge_column"
+        )
+        if declared is None:
+            named = table.resolve_column(discharge_column, option="discharge_column")
+            notices.append(unit_assumed_notice("m3/s", named))
         if date_column is not None:
             days = table.dates(date_column, option="date_column")
     else:
@@ -283,13 +306,13 @@ def _rating_pairs(
                     },
                 )
     keep = ~(np.isnan(levels) | np.isnan(flows))
-    notices: list[Notice] = []
     removed = int(keep.size - np.count_nonzero(keep))
     if removed:
         notices.append(
             notice("missing_pairs_removed", missing=removed, total=int(keep.size))
         )
-    return levels[keep], flows[keep], None if days is None else days[keep], notices
+    days = None if days is None else days[keep]
+    return levels[keep], flows[keep], days, notices, level_unit
 
 
 def _discharge_at(curve: RatingCurveResult, level: float) -> float | None:
@@ -516,7 +539,7 @@ def hydrometrics_rating_curve(
             f"Option 'years_per_period': must be at least 1, got {years_per_period}",
             details={"option": "years_per_period", "reason": "minimum", "minimum": 1},
         )
-    levels, flows, days, notices = _rating_pairs(
+    levels, flows, days, notices, level_unit = _rating_pairs(
         water_levels,
         discharges,
         dates,
@@ -628,6 +651,7 @@ def hydrometrics_rating_curve(
         reference_discharge_m3s=None if reference is None else reference[1],
         plausible=not reasons,
         implausibility_reasons=reasons,
+        level_unit=level_unit,
     )
     return OperationOutput(result, [*notices, *numeric])
 
@@ -718,5 +742,6 @@ def hydrometrics_water_level_zones(
         bin_width=float(bin_width),
         zones=zones,
         frequency=frequency,
+        unit=series.unit,
     )
     return OperationOutput(result, [*notices, *warned])

@@ -130,8 +130,13 @@ def load_precipitation_depths(
     values: list[float] | None,
     input_file: str | None,
     value_column: str | None,
-) -> NDArray[np.float64]:
+) -> tuple[NDArray[np.float64], list[Notice]]:
     """Precipitation depths per step from inline values or a file.
+
+    The depths of a file are in mm: converted from the unit their column declares
+    (``P [cm]``), refused in a unit that is not one of length (``details.reason``
+    ``unit_mismatch``), taken as mm with the warning ``unit_assumed`` when the column
+    declares none (a column named ``…_mm`` declares mm).
 
     Parameters
     ----------
@@ -146,19 +151,25 @@ def load_precipitation_depths(
     -------
     numpy.ndarray
         Depths [mm], one per step.
+    list of Notice
+        The warning ``unit_assumed`` of a column without a unit, else empty.
 
     Raises
     ------
     InvalidParameterError
-        If neither or both sources are given, or an inline value is missing or
-        negative.
+        If neither or both sources are given, an inline value is missing or
+        negative, or the column's unit is not one of length.
     InputDataError
         If the file is malformed or holds a missing or negative value.
     NotFoundError
         If ``input_file`` does not exist.
     """
     series = load_series(
-        values=values, input_file=input_file, value_column=value_column
+        values=values,
+        input_file=input_file,
+        value_column=value_column,
+        unit="mm",
+        inline_unit="mm",
     )
     depths = series.values
     for problem, mask in (
@@ -181,7 +192,7 @@ def load_precipitation_depths(
                     "row": row,
                 },
             )
-    return depths
+    return depths, series.unit_notices()
 
 
 def scs_effective(
@@ -256,11 +267,12 @@ def scs_effective(
     )
     moisture = to_amc(amc)
     storm: list[float] | NDArray[np.float64]
+    read: list[Notice] = []
     if precipitation_mm is not None:
         storm = [precipitation_mm]
         total = float(precipitation_mm)
     else:
-        storm = load_precipitation_depths(
+        storm, read = load_precipitation_depths(
             values=values, input_file=input_file, value_column=value_column
         )
         total = float(np.sum(storm))
@@ -280,4 +292,6 @@ def scs_effective(
         runoff_coefficient=outcome.runoff_coefficient,
         effective_mm=None if precipitation_mm is not None else outcome.effective_mm,
     )
-    return OperationOutput(result, [*warned, *ia_coefficient_notices(ia_coefficient)])
+    return OperationOutput(
+        result, [*read, *warned, *ia_coefficient_notices(ia_coefficient)]
+    )

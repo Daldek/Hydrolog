@@ -1,6 +1,6 @@
 {
   "command": "stats low-flow-sequences",
-  "computation_version": 1,
+  "computation_version": 2,
   "cases": [
     {
       "name": "example-1",
@@ -166,11 +166,12 @@
               "deficit_volume_m3": 519264.00000000047,
               "missing_days": 0
             }
-          ]
+          ],
+          "unit": "m3/s"
         },
         "notices": []
       },
-      "sha256": "1e7d78d203d5064cff678835b45962b454ad1e1b8c875797bb12becc600c9be6"
+      "sha256": "787e108b4074030f8039d564446fe64efaed11b54af0d70ff54abf250d67622c"
     },
     {
       "name": "example-2",
@@ -277,7 +278,8 @@
               "deficit_volume_m3": 0.0,
               "missing_days": 0
             }
-          ]
+          ],
+          "unit": "m3/s"
         },
         "notices": [
           {
@@ -292,7 +294,7 @@
           }
         ]
       },
-      "sha256": "6c5cd93d82f9466ac5f79b96e9c723f69d545ab91c90cdc1640369500aa730ed"
+      "sha256": "24b4c4eb0f458af27f0061607677a95ee33b55b5cd0dad576759052a631ca2b8"
     },
     {
       "name": "threshold-exceedance",
@@ -430,7 +432,8 @@
               "deficit_volume_m3": 528768.0000000003,
               "missing_days": 0
             }
-          ]
+          ],
+          "unit": "m3/s"
         },
         "notices": [
           {
@@ -445,7 +448,7 @@
           }
         ]
       },
-      "sha256": "967219853e1387f315b554cbfbbb7bab248b48e3a40dd4fc70b1c6212c5c5a81"
+      "sha256": "4a51cf571914e459aea63d31f9596f4628978b055cbf74f62dacc0a8b18833e6"
     },
     {
       "name": "parameter-h",
@@ -537,11 +540,12 @@
               "deficit_volume_m3": null,
               "missing_days": 5
             }
-          ]
+          ],
+          "unit": "cm"
         },
         "notices": []
       },
-      "sha256": "fdc3ec7028b76e32ded6c8fe29395fad77276c06d3c4f8cb34d3cc91c97604e1"
+      "sha256": "504dcad6ee37f0f291ed671616f6540830338b078e7457420b676a77d2eda601"
     },
     {
       "name": "inline",
@@ -722,11 +726,21 @@
               "deficit_volume_m3": 1041983.9999999998,
               "missing_days": 0
             }
-          ]
+          ],
+          "unit": "m3/s"
         },
-        "notices": []
+        "notices": [
+          {
+            "level": "warning",
+            "code": "unit_assumed",
+            "details": {
+              "unit": "m3/s",
+              "column": null
+            }
+          }
+        ]
       },
-      "sha256": "22292356fe563ec53335b28a67132d8acdba7fc8a9c0d3918afae7d8cd87e8d3"
+      "sha256": "b4854fb8f96f6a3f915f53df0a4df43a7b342c0aff37e72faeafccf4b677e421"
     },
     {
       "name": "error-threshold-required",

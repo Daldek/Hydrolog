@@ -74,6 +74,12 @@
     },
     "implausibility_reasons": {
       "type": "array"
+    },
+    "level_unit": {
+      "type": [
+        "null",
+        "string"
+      ]
     }
   }
 }
