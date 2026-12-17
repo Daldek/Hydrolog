@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **Web GUI: `GET` and `HEAD health`, an uptime check that is never counted** (Nogat DEV-15.21, standard 1.11): `health` beside the page (under a host's prefix, `<prefix>/health`) answers `200` with `{"status": "ok", "app": "hydrolog", "version": "<installed version>"}` and `Cache-Control: no-store`, reads no data and calls no provider, public or not. A public GUI neither limits it nor counts it in any daily total, so an uptime monitor pointed at it is no visitor and no page view (pointed at the page, it was both, at every check); the access log records it as any request. `health` answered `404` before; every other path answers as it did.
+- `hydrolog server` inherits Szkarpawa's `GET` and `HEAD /health` (the same `200` and `no-store` uptime check) and its API page at `/api/v1/docs/`, with `/api/v1/openapi.json` and the page's assets. The GUI also exposes the mounted Statystyk server's `/statystyk/health`; neither uptime check consumes the public GUI's request limit or daily totals.
 
 ### Changed
 
@@ -22,7 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Dependencies
 
-- **`meteorolog` is no longer a dependency** (it was needed only by the `meteo` aliases); `szkarpawa` 0.4.0 and `statystyk` 0.2.1 are unchanged.
+- **`meteorolog` is no longer a dependency** (it was needed only by the `meteo` aliases). The release set pins Szkarpawa and Statystyk at their candidate-26 commits (replacing the previous `v0.4.0` and `v0.2.1` tags); the 0.15.0 release will use their new tags (`v0.5.0` and Statystyk's next patch release). The Obserwator extra is pinned to candidate-26's commit instead of `v3.9.8`, pending its `v3.11.0` tag.
 
 ### Documentation
 
@@ -33,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The contract checks of the documentation read [`docs/USAGE.md`](USAGE.md): its `## Capabilities` table lists every catalog command, its MCP section names every tool family, and it names every environment variable of `.env.example` (they read the README before).
 - The README is short: installation and first-use steps for 0.14.2; the capability catalog, the MCP client setup, the scope and the optional dependencies moved to [`docs/USAGE.md`](USAGE.md). The handbook's references to the Nogat standard are refreshed, and the guide marks its older picture of the command catalog.
 - The documentation says the aliases of 0.14.x are gone in 0.15.0 and consumers call `statystyk` and `meteorolog`: [USAGE](USAGE.md) (48 commands in 17 groups; Meteorolog's example as its own command line), [INTEGRATION](INTEGRATION.md) (what a call of a removed name answers; a consumer pinned to an older Hydrolog is unaffected), [PRD](PRD.md) and [SCOPE](SCOPE.md) (the roadmap's 0.15.0, the dependencies), CLAUDE.md, the handbook's appendix E and the GUI's guide (its old addresses of the moved commands still open their replacements).
+- [ADR-0082](decisions/0082-the-declared-unit-of-a-series-input.md) records how Hydrolog reads a series' declared input unit, converts it to the command's unit, and reports a mismatch.
 
 ### Fixed
 
