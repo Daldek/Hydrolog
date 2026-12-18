@@ -124,7 +124,7 @@ version = {attr = "hydrolog.__version__"}
 # Obserwator at its commit in Nogat's release set candidate-26 while its next release is
 # pending (REL-5.3); the release pull request puts the tag back (REL-2.1). Its version is
 # within the declared range >=3.1.0,<4.
-obserwator = { git = "https://github.com/Daldek/Obserwator.git", rev = "05749c207a668532f914db070a54485aaf643939" }
+obserwator = { git = "https://github.com/Daldek/Obserwator.git", rev = "fca440961a8b74733d2bb25d898a01fb9919041a" }
 
 [dependency-groups]
 dev = [
