@@ -313,16 +313,6 @@ TYPICAL_RANGES: Final[tuple[TypicalRange, ...]] = (
         if model != "scs"
     ),
     # --- statistics --------------------------------------------------------------
-    TypicalRange(
-        "flood_frequency",
-        "years",
-        30.0,
-        None,
-        "years",
-        "KZGW (2017): the series of annual maxima of a flood frequency analysis",
-        "KZGW (2017): szereg maksimów rocznych w analizie częstości wezbrań",
-        notice="short_record",
-    ),
     *_specified("lyne_hollick"),
 )
 """Every typical range, one per method and parameter."""

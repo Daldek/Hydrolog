@@ -1,6 +1,6 @@
 {
   "command": "stats baseflow",
-  "computation_version": 1,
+  "computation_version": 2,
   "cases": [
     {
       "name": "example-1",
@@ -3327,6 +3327,14 @@
         },
         "notices": [
           {
+            "level": "warning",
+            "code": "unit_assumed",
+            "details": {
+              "unit": "m3/s",
+              "column": null
+            }
+          },
+          {
             "level": "info",
             "code": "short_years_left_out",
             "details": {
@@ -3349,7 +3357,7 @@
           }
         ]
       },
-      "sha256": "096c98edf668edeede3cee5d4415bbf0e82173ba10b16008aa6cfa3f0a6c0f90"
+      "sha256": "997ee29485fd87b8d6d5fe7c4c3bb9ee2fdf0d10a1c992860f5bf604e32be416"
     },
     {
       "name": "error-even-passes",

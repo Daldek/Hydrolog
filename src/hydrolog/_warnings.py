@@ -114,13 +114,12 @@ class IntervalNotComputed(HydrologWarning):
     or the bounds a discharge or a precipitation cannot take. Hydrolog's low-flow
     frequency analysis issues it for a fit whose likelihood is not regular; Statystyk
     issues the same code with the same wording for the other reasons (a bound of the
-    low flows below 0 included), and its commands pass them to Hydrolog's deprecated
-    aliases (ECO-108). Details: the ``reason``, the ``confidence_levels`` it concerns,
-    the ``distribution`` and ``fit_method`` of the fit (``None`` for the median annual
-    flow-duration curve), the ``return_periods`` [years] whose bound is null
-    (``below_physical_range`` only, else ``None``), and for ``too_few_complete_years``
-    the ``complete_years`` of the series and the ``required_years`` of each level
-    (else ``None``). The reasons:
+    low flows below 0 included). Details: the ``reason``, the ``confidence_levels`` it
+    concerns, the ``distribution`` and ``fit_method`` of the fit (``None`` for the
+    median annual flow-duration curve), the ``return_periods`` [years] whose bound is
+    null (``below_physical_range`` only, else ``None``), and for
+    ``too_few_complete_years`` the ``complete_years`` of the series and the
+    ``required_years`` of each level (else ``None``). The reasons:
 
     - ``fit_method``: the method of moments and least squares have no interval;
     - ``bootstrap_failures``: fewer bootstrap samples of an L-moments fit could be

@@ -224,12 +224,16 @@ class HalfYearValues(JsonResultMixin):
         The values of the winter (XI-IV) and the summer (V-X) half-year.
     annual_mean : NDArray[np.float64]
         The published annual mean of each year; ``NaN`` where missing.
+    unit : str or None
+        The unit of the values as their file declares it (``m3/s`` of ``Q_min
+        [m3/s]``); ``None`` when it declares none.
     """
 
     years: NDArray[np.int64]
     winter: HalfYearPart
     summer: HalfYearPart
     annual_mean: NDArray[np.float64]
+    unit: str | None = None
 
     def select(self, first_year: int | None, last_year: int | None) -> HalfYearValues:
         """Return the years from ``first_year`` to ``last_year`` (bounds optional)."""
@@ -254,6 +258,7 @@ class HalfYearValues(JsonResultMixin):
             part(self.winter),
             part(self.summer),
             self.annual_mean[keep],
+            self.unit,
         )
 
 
@@ -309,6 +314,9 @@ class CharacteristicValues(JsonResultMixin):
     incomplete_years : list of int
         Years of a daily series with a day without a value; their extremes are in
         the values above and may be milder than the true ones.
+    unit : str or None
+        The unit of the values, the one their input declares (``stats
+        characteristic`` sets it); ``None`` when it is not known.
     """
 
     wwx: float
@@ -334,6 +342,7 @@ class CharacteristicValues(JsonResultMixin):
     summer: SecondDegreeValues | None = None
     years: list[FirstDegreeValues] = field(default_factory=list)
     incomplete_years: list[int] = field(default_factory=list)
+    unit: str | None = None
 
 
 def _period_values(
@@ -408,6 +417,7 @@ def _characteristic_result(
         summer=_half_year_degree([row.summer for row in rows]),
         years=rows,
         incomplete_years=incomplete_years,
+        unit=None,  # the values come without one; a command sets the series'
     )
 
 

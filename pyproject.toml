@@ -38,17 +38,16 @@ classifiers = [
     "Topic :: Scientific/Engineering :: Hydrology",
     "Typing :: Typed",
 ]
-# The framework of the computation tools (Nogat ECO-106) and the tools Hydrolog's
-# deprecated aliases dispatch to (ECO-108: `stats` to Statystyk, `meteo` to
-# Meteorolog, through 0.14.x; 0.15.0 drops Meteorolog): Git tags, not on PyPI, pinned
-# by tag (REL-5.1); the release set pins one version for every tool (REL-6.6).
+# The framework of the computation tools (Nogat ECO-106) and Statystyk, on whose public
+# API the hydrological statistics and the GUI's statistics run (ECO-108, ADR-0081):
+# Git dependencies pinned at the release set's commits pending release tags (REL-5.1,
+# REL-6.6); not on PyPI.
 dependencies = [
     "numpy>=1.24",
     "scipy>=1.10",
     "platformdirs>=4.0",
-    "szkarpawa @ git+https://github.com/Daldek/Szkarpawa@v0.4.0",
-    "statystyk @ git+https://github.com/Daldek/Statystyk@v0.2.1",
-    "meteorolog @ git+https://github.com/Daldek/Meteorolog@v0.1.1",
+    "szkarpawa @ git+https://github.com/Daldek/Szkarpawa@f6b18dcd70eae60981bcce35a0731cca7feece83",
+    "statystyk @ git+https://github.com/Daldek/Statystyk@7d040f0d1b0f0df7e416aa57086d052c59554be1",
 ]
 
 [project.optional-dependencies]
@@ -67,10 +66,10 @@ viz = [
     "seaborn>=0.12",
 ]
 # The PMAXTP depths of IMGW-PIB (`precip pmaxtp`, ADR-0018), fetched through Obserwator:
-# the only command that uses the network. Obserwator is a Git tag, not on PyPI, so
-# `[tool.uv.sources]` pins its tag (REL-5.1), or the commit of Nogat's release set
-# before its release (the release commit replaces it with a tag). The "server", "gui"
-# and "all" extras repeat it.
+# the only command that uses the network. Obserwator is a Git dependency, not on PyPI;
+# `[tool.uv.sources]` pins its release set's commit before the release (REL-5.3).
+# The release commit replaces it with a tag (REL-5.1). The "server", "gui" and
+# "all" extras repeat it.
 pmaxtp = [
     "obserwator>=3.1.0,<4",
 ]
@@ -122,9 +121,10 @@ hydrolog = ["py.typed", "_data/agents/*.md", "_data/tables/*.csv", "schemas/*.js
 version = {attr = "hydrolog.__version__"}
 
 [tool.uv.sources]
-# Obserwator 3.9.8, the tag of Nogat's release round v0.8.0 (candidate-23, REL-5.1);
-# its version is within the declared range >=3.1.0,<4.
-obserwator = { git = "https://github.com/Daldek/Obserwator.git", tag = "v3.9.8" }
+# Obserwator at its commit in Nogat's release set candidate-26 while its next release is
+# pending (REL-5.3); the release pull request puts the tag back (REL-2.1). Its version is
+# within the declared range >=3.1.0,<4.
+obserwator = { git = "https://github.com/Daldek/Obserwator.git", rev = "fca440961a8b74733d2bb25d898a01fb9919041a" }
 
 [dependency-groups]
 dev = [

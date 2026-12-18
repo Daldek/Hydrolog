@@ -67,6 +67,12 @@
     },
     "years": {
       "type": "array"
+    },
+    "unit": {
+      "type": [
+        "null",
+        "string"
+      ]
     }
   }
 }

@@ -1010,13 +1010,16 @@ export default function Network({ active, path = [] }) {
 
   // A reach refused at its time step changes its method in one click (reachFix): a lag
   // computes the network again in the render that builds its document, a level-pool
-  // storage waits in „Dane” for its table
-  const recompute = useRef(false);
+  // storage waits in „Dane” for its table. The request is state set in the same batch as
+  // the method, not a ref: Preact runs a render's pending effects at the start of the next
+  // render, with that render's closures, so an effect of a render just before the click
+  // would take a ref and compute the network as it stood before the fix
+  const [recompute, setRecompute] = useState(false);
   useEffect(() => {
-    if (!recompute.current || busy) return;
-    recompute.current = false;
+    if (!recompute || busy) return;
+    setRecompute(false);
     compute();
-  });
+  }, [recompute, busy]);
   const changeMethod = (id, patch) => {
     const base = latest.current;
     const before = base.nodes[id] || {};
@@ -1028,7 +1031,7 @@ export default function Network({ active, path = [] }) {
   const fixLag = (fix, minutes) => {
     changeMethod(fix.node, { "#method": "lag", "lag.lag_min": inputText(minutes) });
     toast(t(texts.unstable.lagApplied, { node: fix.node, lag: inputText(minutes), method: methodName(fix.method) }));
-    recompute.current = true;
+    setRecompute(true);
   };
   const fixLevelPool = (fix) => {
     changeMethod(fix.node, { "#method": "level-pool" });
