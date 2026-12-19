@@ -5,7 +5,9 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.15.0] - 2026-12-19
+
+A breaking minor release: the fifteen deprecated `stats` and `meteo` aliases of 0.14.x and the dependency on Meteorolog are removed (see Removed and Dependencies).
 
 ### Added
 
@@ -23,7 +25,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Dependencies
 
-- **`meteorolog` is no longer a dependency** (it was needed only by the `meteo` aliases). The release set pins Szkarpawa and Statystyk at their candidate-26 commits (replacing the previous `v0.4.0` and `v0.2.1` tags); the 0.15.0 release will use their new tags (`v0.5.0` and Statystyk's next patch release). The Obserwator extra is pinned to candidate-26's commit instead of `v3.9.8`, pending its `v3.11.0` tag.
+- **BREAKING: `meteorolog` is no longer a dependency** (it was needed only by the `meteo` aliases); install Meteorolog to compute what they computed.
+- Szkarpawa and Statystyk are pinned by their release tags `v0.5.0` and `v0.2.2` (Nogat REL-5.3), replacing 0.14.2's `v0.4.0` and `v0.2.1`.
+- Obserwator (the extras `pmaxtp`, `server`, `gui` and `all`) is pinned by its tag `v3.11.1` (was `v3.9.8` in 0.14.2), and **its declared range is narrowed from `obserwator>=3.1.0,<4` to `obserwator>=3.11.1,<4`** (Nogat REL-5.6): every Obserwator below 3.10.1 fails against IMGW-PIB's hydro-back since 2026-12-17, and one below 3.11.1 spends hours on FMI's refusals, so the wider range let an install resolve to a broken producer. The `missing_dependency` error of `precip pmaxtp` names the new range.
 
 ### Documentation
 
@@ -1868,3 +1872,4 @@ Requires optional dependencies: `pip install hydrolog[visualization]`
 | **0.12.0** | 2026-12-06 | The two parts of `stats homogeneity` (`before`, `after`) and the short months of a winter of `meteo snow` (`short_months`), additions within `/1`; the deprecated `hietogram` names of 0.11.x removed (Nogat ECO-101); an individual release (REL-2.1) |
 | **0.13.0** | 2026-12-08 | Hydrolog on Szkarpawa (Nogat ECO-106, [ADR-0080](decisions/0080-hydrolog-on-szkarpawa.md)): the framework the dependency `szkarpawa` (v0.3.0, pinned by tag), Hydrolog's own copy removed; `computation_version` for every command and the reference corpus (Nogat CMP-2.9); an individual release (REL-2.1) |
 | **0.14.0** | 2026-12-08 | The general statistics Statystyk's and the meteorological statistics Meteorolog's (Nogat ECO-108, [ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)): fifteen deprecated aliases through 0.14.x, the hydrological statistics on Statystyk's library, the GUI on Statystyk's API; Szkarpawa 0.4.0, Statystyk 0.2.1 and Meteorolog 0.1.1 pinned by tag; an individual release (REL-2.1) |
+| **0.15.0** | 2026-12-19 | BREAKING: the fifteen `stats` and `meteo` aliases of 0.14.x and the dependency on Meteorolog removed (Nogat ECO-108, [ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)); a series read in the unit it declares, `health` of the GUI and the server; Szkarpawa 0.5.0, Statystyk 0.2.2 and Obserwator 3.11.1 pinned by tag, Obserwator's range `>=3.11.1,<4`; Nogat release set candidate-26 |
