@@ -22,8 +22,8 @@ export const COMPARE = "tc-comparison";
 
 /**
  * The paths of calculators before 0.11.1 (old: current, the parts joined by "/"), which
- * published addresses still name: a permanent alias (plan 2026-12-02-english-identifiers,
- * E4), read as the calculator and replaced in the address, never written or offered.
+ * published addresses still name: a permanent alias, read as the calculator and replaced in
+ * the address, never written or offered.
  */
 export const PATH_ALIASES = Object.freeze({
   "porownanie-tc": COMPARE,

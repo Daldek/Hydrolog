@@ -130,8 +130,8 @@ REMOVED_ROUTE = re.compile(
     r"|/api/v1/meteo/"
 )
 """The routes of the private API the GUI had before it became a client of ``hydrolog
-server`` (the Latarnik plan's G4) and those of Hydrolog's commands that Statystyk and
-Meteorolog took over in 0.14.0 (Nogat ECO-108; the page runs Statystyk's at
+server`` and those of Hydrolog's commands that Statystyk and Meteorolog took over in
+0.14.0 and Hydrolog 0.15.0 removed (Nogat ECO-108; the page runs Statystyk's at
 ``statystyk/api/v1/`` and no meteorology): no request of the page may reach them."""
 KAMIENNIK_POINT = {"latitude": 51.01544, "longitude": 15.88984}
 """Kamiennik's outlet at Świerzawa in Hydrograf (WGS84): the guide's PMAXTP point."""

@@ -105,3 +105,26 @@ Wiersze atrybucji dostawcy (zapisane przez Obserwatora w kolumnach pliku):
 - Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy
 - Dane Instytutu Meteorologii i Gospodarki Wodnej – Państwowego Instytutu Badawczego zostały przetworzone
 - Regulamin danych IMGW-PIB: https://danepubliczne.imgw.pl/regulations
+
+## Studium hydrogramu projektowego Kamiennika (rozdz. 12, p. 12.1)
+
+Plik `kamiennik_studium.jsonl`: 19 wywołań `hydrograph generate` w formacie JSON Lines polecenia
+`hydrolog commands batch` (jedno `{"command": ..., "options": {...}}` w wierszu), z plikiem zlewni
+`tests/fixtures/kamiennik.json` podanym ścieżką względną wobec katalogu tego pliku. Wiersze 1–5: model
+SCS dla prawdopodobieństw 10, 2, 1, 0,5 i 0,1 %; wiersze 6–10: metoda Lutza dla tych samych
+prawdopodobieństw; wiersze 11–19: warianty tabeli „Co najbardziej zmienia wynik” w jej kolejności.
+
+Wysokości opadu to kwantyle `ks` i górna granica `sg` z tablicy PMAXTP IMGW-PIB punktu przekroju
+Kamiennika (51,01544° N, 15,88984° E, metoda POT) zapisanej w repozytorium Hydrologa w listopadzie
+2026 r. (`tests/fixtures/pmaxtp_kamiennik_pot.json`); plik napisano ręcznie 11 grudnia 2026 r.
+
+```sh
+hydrolog commands batch --input-file docs/podrecznik/dane/kamiennik_studium.jsonl --output kamiennik_wyniki.jsonl
+```
+
+Wiersze atrybucji dostawcy (regulamin danych PMAXTP):
+
+- Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy, dane pochodzą ze strony https://klimat.imgw.pl/opady-maksymalne
+- Dane Instytutu Meteorologii i Gospodarki Wodnej – Państwowego Instytutu Badawczego pochodzące ze strony https://klimat.imgw.pl/opady-maksymalne zostały przetworzone
+- „Modele probabilistyczne opadów maksymalnych o określonym czasie trwania i prawdopodobieństwie przewyższenia – Projekt PMAXTP”, red. Bogdan Ozga-Zieliński, Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy, Warszawa 2022
+- Regulamin danych PMAXTP: https://klimat.imgw.pl/opady-maksymalne

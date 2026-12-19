@@ -1,4 +1,4 @@
-"""Station regime analyses of plan 2026-11-13 (S3): published worked examples.
+"""Station regime analyses: published worked examples.
 
 Sources of the expected values:
 
@@ -110,7 +110,11 @@ class TestRegime:
         document = result["result"]
         assert (document["first_year"], document["last_year"]) == (2021, 2021)
         assert document["period_years"] == 1
-        assert [n["code"] for n in result["notices"]] == ["short_reference_period"]
+        # inline discharges declare no unit: taken as m³/s, with the warning
+        assert [n["code"] for n in result["notices"]] == [
+            "unit_assumed",
+            "short_reference_period",
+        ]
 
 
 class TestBaseflow:

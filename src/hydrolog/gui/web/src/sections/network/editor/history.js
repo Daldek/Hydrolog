@@ -1,4 +1,4 @@
-// The history of Sieć's edits (plan 2026-11-10-network-editor, D9): a pure module without
+// The history of Sieć's edits: a pure module without
 // Preact or the DOM. It holds the section's inputs before and after every step, in memory
 // only, up to a limit of steps (the oldest go first). The inputs are immutable and share
 // their unchanged nodes, so a step costs only what it changed. A step is one action: a

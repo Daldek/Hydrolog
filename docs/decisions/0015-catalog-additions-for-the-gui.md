@@ -19,9 +19,8 @@
 ## Context
 
 The web GUI of [ADR-0014](0014-web-gui-enters-the-scope.md) is a client of the catalog: it shows the CLI line of every
-run, words notices in Polish, draws a network before routing it and draws the unit hydrograph of a run. The plan
-[2026-11-02-hydrolog-gui.md](../plans/2026-11-02-hydrolog-gui.md) (slice S0; decisions D3, D5, D11, D14 and D16)
-found what the catalog lacked for that:
+run, words notices in Polish, draws a network before routing it and draws the unit hydrograph of a run. The catalog
+lacked for that:
 
 - no public function formats or parses a command line (AGI-2.1; the CLI's `format_example` was internal);
 - library warnings became notices with the generic code `user_warning` and English text that held the values, so a
@@ -64,8 +63,8 @@ found what the catalog lacked for that:
     set of codes is closed. The deprecation warning of `NashIUH.from_tc` stays a `DeprecationWarning`.
   - The notices of the routing models (`tail_extended`, `tail_truncated`, `lag_interpolated`, `timestep_refined`,
     `substeps_added`, `subreaches_adjusted`, `accuracy_limit`, and `duration_not_covered` from a network) keep their
-    codes and English text but carry no `details` yet (`own_text` in the registry), because the plan's decision D1
-    limits the edits of routing code to `catalog/groups/route.py` and `operations/route.py`. `route network` adds
+    codes and English text but carry no `details` yet (`own_text` in the registry), because while the routing branches
+    are unmerged the edits of routing code stay in `catalog/groups/route.py` and `operations/route.py`. `route network` adds
     `details.node_id` to the notice of a node (the message keeps its `R1: ` prefix), and a routing notice whose code is
     not in the registry becomes `user_warning`.
   - Changed codes and messages: the rating curve (`hydrometrics rating-curve`) reports removed pairs as
@@ -84,7 +83,7 @@ found what the catalog lacked for that:
   it routes nothing and writes no file. The catalog names that document as the result schema
   (`Command.result_schema`) instead of a `hydrolog-route-schematic/1` of its own
   ([ADR-0002](0002-result-envelope-and-domain-documents.md)), because the result is exactly that document. The group
-  `route` stays one index line of the guide (ADR-0009), so the command costs a few bytes.
+  `route` stays one index line of the guide ([ADR-0009](0009-compact-index-line-for-large-groups.md)), so the command costs a few bytes.
 - **The ordinates of the unit hydrograph in `hydrograph generate`:** `uh_times_min` [min] and
   `uh_discharge_m3s_per_mm` [m3/s per mm], the unit hydrograph used in the convolution, so that the UH ordinates
   convolved with the effective precipitation give the hydrograph. They are optional fields: the version stays
@@ -118,13 +117,13 @@ found what the catalog lacked for that:
 - No notice of any catalog example is `user_warning` (a contract test).
 - `AGENTS.md` gains no index line for `gui serve`; `gui serve` is absent from MCP `tools/list`.
 - Not done: `details` for the routing models' notices (after the routing branches are merged), and option names in
-  the errors raised inside library classes (`details.option`; a later plan).
+  the errors raised inside library classes (`details.option`; later).
 
 ## Alternatives considered
 
 - **Keep `user_warning` and let the GUI parse the English text:** brittle, and no client could know the full set of
   messages.
-- **Polish messages in the library:** machine output is English (ADR-0001); the language belongs to the client.
+- **Polish messages in the library:** machine output is English ([ADR-0001](0001-catalog-english-and-operation-ids.md)); the language belongs to the client.
 - **Derive a notice code from any warning class:** the set of codes would depend on third-party libraries.
 - **The schematic from `route network` only:** it lays a network out after routing it, and only when it writes the
   SVG; Sieć draws the network before „Oblicz sieć”, so the layout needs a command of its own that computes nothing.

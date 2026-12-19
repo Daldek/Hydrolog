@@ -1004,18 +1004,15 @@ class TestSeriesDocuments:
         }
         path = tmp_path / "raba.handoff.json"
         path.write_text(json.dumps(handoff, ensure_ascii=False), encoding="utf-8")
-        options = {"input_file": str(path), "value_column": "Q"}
-        document = TOOL.run_command("stats flood-frequency", options).to_dict()
-        # The days keep their dates: the maxima of three hydrological years
-        assert document["result"]["hydrological_years"] == [2022, 2023, 2024]
+        options = {"input_file": str(path), "value_column": "Q", "date_column": "date"}
+        document = TOOL.run_command("stats characteristic", options).to_dict()
+        # The days keep their dates: three hydrological years
+        assert [row["year"] for row in document["result"]["years"]] == [
+            2022,
+            2023,
+            2024,
+        ]
         assert document["attribution"][0].startswith(line)
-        years = {**daily, "step": "year", "statistic": "max"}
-        years |= {"year_type": "hydrological", "years": [2001, 2002, 2004]}
-        del years["dates"]
-        path.write_text(json.dumps(years | {"values": [3.0, 5.0, 4.0]}), "utf-8")
-        document = TOOL.run_command("stats mann-kendall", options).to_dict()
-        # The years of annual values: Sen's slope per year over the gap of 2003
-        assert document["result"]["sen_slope"] == pytest.approx(1 / 3)
 
 
 # --- watershed ------------------------------------------------------------------------

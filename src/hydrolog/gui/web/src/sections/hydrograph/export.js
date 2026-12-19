@@ -1,4 +1,4 @@
-// The export spec of „Hydrogram zlewni” (plan D14): the hydrograph as CSV (written in the
+// The export spec of „Hydrogram zlewni”: the hydrograph as CSV (written in the
 // browser: `time_min,discharge_m3s,precipitation_mm,effective_precipitation_mm`, comma
 // separator, decimal dot, UTF-8, the table every `route` command reads), the envelope as
 // JSON, the chart shown as PNG, the Markdown report (`report generate` with the run's

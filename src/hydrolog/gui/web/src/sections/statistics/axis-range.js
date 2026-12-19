@@ -1,4 +1,4 @@
-// „Zakres osi” under each chart of „Statystyka przepływów” (plan 2026-11-06, D8): the limits
+// „Zakres osi” under each chart of „Statystyka przepływów”: the limits
 // the person sets on the chart's axes (T of the Gumbel axis, Q, the density), typed as text
 // and kept with the section's inputs. An empty limit is the automatic end, shown as its
 // placeholder; a limit that cannot be drawn is marked and left out (`axisLimits`); „Auto”

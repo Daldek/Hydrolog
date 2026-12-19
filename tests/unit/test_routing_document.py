@@ -3,7 +3,7 @@
 The document names the nodes by id; the objects link by reference. A network read from a
 document must be the one that is built by hand, and what only a document can get wrong
 (an id that is not there, a cycle, a field that a type does not take) arrives with the
-reasons of the plan. New kinds of node and of reach are registered, and the document
+reasons it names. New kinds of node and of reach are registered, and the document
 finds them without any change of the code that reads it.
 """
 

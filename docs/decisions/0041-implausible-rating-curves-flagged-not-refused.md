@@ -2,13 +2,13 @@
 
 - Status: accepted
 - Date: 2026-11-17
-- Builds on: the author's decision of 2026-11-17 (an item of the patch release 0.8.1)
+- Builds on: the decision of 2026-11-17 (an item of the patch release 0.8.1)
 - Amends: [ADR-0029](0029-station-analyses-for-obserwator.md) (point 4: the result of `hydrometrics rating-curve`)
 
 ## Context
 
 `hydrometrics rating-curve` fits Q = a·(H − H₀)^b to stage–discharge pairs, and with `years_per_period` the curve of
-each block of years too (ADR-0029). Obserwator stores these curves and shows them in „Kolejne okresy”. At IMGW-PIB
+each block of years too ([ADR-0029](0029-station-analyses-for-obserwator.md)). Obserwator stores these curves and shows them in „Kolejne okresy”. At IMGW-PIB
 150170070, with periods of 10 years, the curves of 1981–1990 (b = 6.50, H₀ = −88 cm under stages of 45 to 161 cm) and
 2001–2010 (b = 6.62, H₀ = −179 cm under stages of 6 to 131 cm) came out as any other, though no single control gives
 them: the daily pairs of a period follow the rating that IMGW-PIB applied in each year, and a period that spans a change
@@ -52,7 +52,7 @@ ordinary.
 - **Refusing the curve** (`calculation_error`): the curve, its fit and the periods beside it are still worth showing;
   the flag keeps them.
 - **Splitting a period at the change of the rating**: finding the year of the change is another analysis
-  (`stats homogeneity` finds change points of annual series); the periods stay the blocks of ADR-0029.
+  (`stats homogeneity` finds change points of annual series); the periods stay the blocks of [ADR-0029](0029-station-analyses-for-obserwator.md).
 - **R² as the criterion**: a low R² also comes from the scatter of one relation (hysteresis, ice, weeds); it does not
   single out a mixture of two relations, whose fit may reach R² 0.84 (150170070, 1981–1990).
 - **One notice per curve**: clean details, but a long series in years would give dozens of notices, and a client that

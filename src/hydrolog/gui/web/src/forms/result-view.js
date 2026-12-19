@@ -1,5 +1,5 @@
-// The generic view of a result envelope, hydrolog-result/1 or statystyk-result/1 (plan
-// D11): notices in Polish, scalars with units from their name suffixes, series as a chart
+// The generic view of a result envelope, hydrolog-result/1 or statystyk-result/1: notices
+// in Polish, scalars with units from their name suffixes, series as a chart
 // and a table, tables of records and the JSON. The pure part (analyzeResult and the
 // helpers) reads the envelope; the components show it, and each section's results panel
 // puts them together.

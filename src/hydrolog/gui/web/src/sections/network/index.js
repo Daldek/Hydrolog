@@ -1,43 +1,43 @@
-// „Sieć i trasowanie” (plan S4; the approved mockup with the author's revisions; plan
-// 2026-11-10-network-editor): a river network of hydrolog-network/1, built here on the
+// „Sieć i trasowanie” (laid out after the mockup): a river network of hydrolog-network/1,
+// built here on the
 // canvas of „Schemat sieci” („Nowa sieć”), opened from a file or a hand-off (the guide,
 // guide/#network, has a worked example to load), and drawn vertically from the
-// section's own inputs (D1, D6: the sources at the top, the outlet at the bottom, every
+// section's own inputs (the sources at the top, the outlet at the bottom, every
 // node on the cell of its position). The person adds elements, connects, disconnects,
-// removes, renames and describes them on the canvas or in „Dane” (D7), adds the
-// subcatchments of a hand-off („Dodaj zlewnię z Hydrografa”, D10), and every edit is a
-// step of the history („Cofnij”, „Ponów”, D9). The structure is checked in the browser
-// after every edit with the library's reasons (editor/graph.js, D8) and the problems mark
+// removes, renames and describes them on the canvas or in „Dane”, adds the
+// subcatchments of a hand-off („Dodaj zlewnię z Hydrografa”), and every edit is a
+// step of the history („Cofnij”, „Ponów”). The structure is checked in the browser
+// after every edit with the library's reasons (editor/graph.js) and the problems mark
 // their nodes. As soon as the structure has no problem Hydrolog lays it out
-// (`route schematic --structure-only`, ADR-0025; plan 2026-11-10-network-wizard, D8:
+// (`route schematic --structure-only`, ADR-0025;
 // 300 ms after a change of the structure or of a subcatchment's area, whatever values the
 // nodes still miss), and that layout places a network opened without positions and
 // serves „Uporządkuj”; once the values are complete too Hydrolog checks the whole network
 // (`route schematic`, 300 ms after the last change). A click on a node, Enter or Space,
 // or its row in a table opens its settings in „Dane” and its result in „Wyniki”.
-// The network's rainfall comes first, in step 1 (plan 2026-11-10-network-wizard, D4): „Nowa
+// The network's rainfall comes first, in step 1: „Nowa
 // sieć” opens there and the empty canvas says so; a PMAXTP depth is fetched on the channel
 // "network-pmaxtp" (usePmaxtp, as Hydrogram zlewni fetches its own) and kept with the
 // network's values, and a subcatchment that has neither its own rainfall nor the network's
 // is a problem of its node („Brak opadu”) before „Oblicz sieć”.
-// A chosen subcatchment made from rainfall opens its panel beside „Dane” (D1, D2: the
+// A chosen subcatchment made from rainfall opens its panel beside „Dane” (the
 // layout's `detail`; on a phone the two sheets alternate): Hydrogram zlewni's own three
 // steps (SubcatchmentSteps) on the node's inputs, checked by Hydrogram's checks, with the
 // values the last „Oblicz sieć” gave the node while it is unchanged since and the warnings
 // of its notices; its own PMAXTP depth is fetched on "network-node-pmaxtp", and „Wczytaj z
-// Hydrografa” of its step 1 fills the node from a hand-off of one watershed (D10). Choosing
+// Hydrografa” of its step 1 fills the node from a hand-off of one watershed. Choosing
 // a node opens or changes the panel without moving the focus, Enter on a subcatchment moves
 // it to the panel's first step, and ✕ closes the panel while the node stays chosen.
-// A node that came in a hand-off shows where its inputs came from (D9: handoff/mapping.js
+// A node that came in a hand-off shows where its inputs came from (handoff/mapping.js
 // networkOrigins): a subcatchment in its panel's steps, any other node in „Dane”'s step 3.
 // The network is computed on „Oblicz sieć” only: `route network` routes its document,
 // sent inline with its positions and descriptions and with the tables of the files it
 // reads in its nodes (read in the browser: files.js), and draws Hydrolog's schematic
 // (`include_schematic`); nothing is kept on the server. A change of the structure or the
-// values afterwards marks the result stale („Dane zmienione: oblicz ponownie”, plan D13),
-// a move or a description never does (D11). „Zapisz sieć” saves a complete network, „Zapisz
+// values afterwards marks the result stale („Dane zmienione: oblicz ponownie”),
+// a move or a description never does. „Zapisz sieć” saves a complete network, „Zapisz
 // szkic” an incomplete one; „Wyczyść” and „Nowa sieć” ask first when the network changed
-// since it was opened or saved (D10). The providers' lines of the network's data (state.js
+// since it was opened or saved. The providers' lines of the network's data (state.js
 // networkLines) go to `route network` as its option `attribution` and into the saved
 // document; the views and exports of a run show and carry the run's lines.
 
@@ -121,19 +121,19 @@ const SCHEMATIC_CHANNEL = "network-schematic";
 /** The channel of Hydrolog's layout of the structure alone (ADR-0025). */
 const LAYOUT_CHANNEL = "network-layout";
 
-/** The channel of the fetches of the depth of the network's PMAXTP (plan 2026-11-10-network-wizard, D4). */
+/** The channel of the fetches of the depth of the network's PMAXTP. */
 export const PMAXTP_CHANNEL = "network-pmaxtp";
 
-/** The channel of the fetches of the PMAXTP depth of the chosen subcatchment's own rainfall (D1). */
+/** The channel of the fetches of the PMAXTP depth of the chosen subcatchment's own rainfall. */
 const NODE_PMAXTP_CHANNEL = "network-node-pmaxtp";
 
-/** The prefix of the ids of the subcatchment's panel (D1): the steps of Hydrogram zlewni are „hg”. */
+/** The prefix of the ids of the subcatchment's panel: the steps of Hydrogram zlewni are „hg”. */
 const PANEL_PREFIX = "sn";
 
-/** The choices of the network's rainfall: each a step of the history of its own (D9). */
+/** The choices of the network's rainfall: each a step of the history of its own. */
 const RAIN_CHOICES = new Set(["rain_source", "hyetograph_type"]);
 
-/** The choices of a subcatchment's steps: each a step of the history of its own (D9). */
+/** The choices of a subcatchment's steps: each a step of the history of its own. */
 const STEP_CHOICES = new Set([
   "uh_model",
   "tc_method",
@@ -151,7 +151,7 @@ const STEP_CHOICES = new Set([
 /** The fields of the network's PMAXTP that must pass their checks before its depth is fetched. */
 const PMAXTP_NAMES = new Set(Object.values(PMAXTP_FIELDS));
 
-/** The most steps the history keeps (D9). */
+/** The most steps the history keeps. */
 const HISTORY_STEPS = 100;
 
 /** Hydrolog's check of the complete network before it is asked for. */
@@ -161,7 +161,7 @@ const NO_CHECK = Object.freeze({ key: null, error: null });
 const NO_LAYOUT = Object.freeze({ key: null, positions: null, error: null });
 
 /**
- * The part of the state the history keeps (D9): the network's values, its structure and
+ * The part of the state the history keeps: the network's values, its structure and
  * the values of its nodes.
  *
  * @param {object} state the section's state
@@ -184,7 +184,7 @@ function changedKeys(before, after) {
 }
 
 /**
- * The key under which typing into one field stays one step of the history (D9): the
+ * The key under which typing into one field stays one step of the history: the
  * field's own; a choice (a key with "#", but not the rows of a table, and the source and
  * the shape of the network's rainfall) is a step of its own.
  *
@@ -442,7 +442,7 @@ export default function Network({ active, path = [] }) {
     () => (forms && state.source ? buildDocument(forms, state) : null),
     [forms, state.source, state.network, state.skeleton, state.nodes],
   );
-  // Where each node's inputs came from as they stand (plan 2026-11-10-network-wizard, D9):
+  // Where each node's inputs came from as they stand:
   // its panel and „Dane” show the received ones
   const origins = useMemo(() => networkOrigins(state, built ? built.document : null), [state.source, state.network, state.skeleton, state.nodes, built]);
   // The structure's problems and the nodes' words stay while only the cells and the
@@ -456,7 +456,7 @@ export default function Network({ active, path = [] }) {
     () => new Map(state.skeleton.map((node) => [node.id, nodeWords(node, state.nodes[node.id] || {})])),
     [shape, state.nodes],
   );
-  // The depth of the network's PMAXTP (D4): remembered with its values, else fetched on
+  // The depth of the network's PMAXTP: remembered with its values, else fetched on
   // "network-pmaxtp" once the point, p and the duration pass their checks. A fetched depth
   // belongs to every step of the history with the same options, so an undo does not fetch
   // it again, and fetching it keeps a network as it was opened or saved.
@@ -477,7 +477,7 @@ export default function Network({ active, path = [] }) {
       update(clean ? { ...next, savedKey: inputsKey(next) } : next);
     },
   });
-  // The chosen subcatchment made from rainfall has its panel (D1): Hydrogram zlewni's steps
+  // The chosen subcatchment made from rainfall has its panel: Hydrogram zlewni's steps
   // on its inputs, checked by Hydrogram's checks with the warnings of its notices in the
   // last run while its fields are as they were then
   const chosen = state.skeleton.find((node) => node.id === state.selected) || null;
@@ -495,7 +495,7 @@ export default function Network({ active, path = [] }) {
       : null;
     return checkInputs(panelInputs, forms.rain, last);
   }, [forms, panelNode, panelInputs, panelRun]);
-  // Its own PMAXTP depth (D4: „Własny opad”): remembered with its inputs, else fetched on
+  // Its own PMAXTP depth („Własny opad”): remembered with its inputs, else fetched on
   // "network-node-pmaxtp"; a depth belongs to every subcatchment with the same options in
   // every step of the history, and fetching it keeps a network as it was opened or saved
   const nodePmaxtp = usePmaxtp(panelInputs, {
@@ -552,9 +552,9 @@ export default function Network({ active, path = [] }) {
     if (changed.length) setTouched((old) => new Set([...old, ...changed.map((key) => `${node}|${key}`)]));
     return changed;
   };
-  // The edits of the subcatchment's panel (D1): a patch of its inputs, a field of its
+  // The edits of the subcatchment's panel: a patch of its inputs, a field of its
   // watershed, a watershed file; typing into one field stays one step of the history until
-  // it commits, and a choice is a step of its own (D9)
+  // it commits, and a choice is a step of its own
   const editNode = (id, change, merge) => {
     const base = latest.current;
     const before = networkSubcatchmentInputs(base.nodes[id] || {});
@@ -591,13 +591,13 @@ export default function Network({ active, path = [] }) {
   // The document a run sends, inline: the tables of the files in its nodes
   const inline = useMemo(() => (built ? inlineDocument(built.document, use) : null), [built, use]);
   const runOptions = () => withAttribution({ network: inline, include_schematic: true }, lines);
-  // Neither a move nor a description marks the result stale: the key leaves them out (D11)
+  // Neither a move nor a description marks the result stale: the key leaves them out
   const currentKey = useMemo(() => (inline ? JSON.stringify([withoutPicture(inline), lines]) : null), [inline, lines]);
-  // Hydrolog checks the complete network after every change of what it computes (D8,
-  // point 3), so its verdict is never older than the values
+  // Hydrolog checks the complete network after every change of what it computes, so its
+  // verdict is never older than the values
   const checkKey = ready ? currentKey : null;
   // Hydrolog lays out the structure as soon as the browser's checks find no problem in
-  // it, whatever values the nodes still miss (plan 2026-11-10-network-wizard, D8); a move,
+  // it, whatever values the nodes still miss; a move,
   // a description or a value other than a subcatchment's area changes nothing of it
   const areas = useMemo(() => new Map([...words].map(([id, word]) => [id, word.area])), [words]);
   const shaped = Boolean(forms && state.source) && structure.length === 0;
@@ -656,8 +656,8 @@ export default function Network({ active, path = [] }) {
   }, [layoutKey]);
   const layout = laidOut.key === layoutKey ? laidOut.positions : null;
   const misfit = laidOut.key === layoutKey && laidOut.error ? laidOut.error : null;
-  // Provisional rows give way to Hydrolog's layout once the structure has no problem
-  // (D10); this is part of opening, not an edit: every step of the history takes the
+  // Provisional rows give way to Hydrolog's layout once the structure has no problem;
+  // this is part of opening, not an edit: every step of the history takes the
   // cells too
   useEffect(() => {
     if (!state.provisional || !layout) return;
@@ -675,7 +675,7 @@ export default function Network({ active, path = [] }) {
   else if (misfit) tidyBlocked = t(texts.schematic.failed, { message: misfit.text });
   else if (!layout) tidyBlocked = texts.canvas.tidyBusy;
 
-  // --- the problems on the canvas (D8) ---------------------------------------------------
+  // --- the problems on the canvas --------------------------------------------------------
   const shown = useMemo(() => {
     const list = [];
     const marks = new Map();
@@ -695,7 +695,7 @@ export default function Network({ active, path = [] }) {
     });
     const fields = new Map();
     for (const item of visible) {
-      // „Brak opadu” (D4) says itself what to do: the network's rainfall or the node's own
+      // „Brak opadu” says itself what to do: the network's rainfall or the node's own
       if (item.node !== null && item.key === NO_RAINFALL_KEY) {
         const text = t(texts.problems.node, { id: item.node, message: splitReason(item.message).text });
         list.push({ key: `rainfall-${item.node}`, reason: "missing_field", text, node: item.node });
@@ -727,7 +727,7 @@ export default function Network({ active, path = [] }) {
   }, [structure, visible, refusal, misfit, rules]);
 
   // --- choosing a node ------------------------------------------------------------------
-  // A choice opens the panel of a subcatchment made from rainfall again after its ✕ (D2)
+  // A choice opens the panel of a subcatchment made from rainfall again after its ✕
   const choose = (id) => {
     setClosed(null);
     if (latest.current.selected !== id) update({ ...latest.current, selected: id });
@@ -750,7 +750,7 @@ export default function Network({ active, path = [] }) {
       panel.addEventListener("transitionend", slid);
     }, 0);
   // A click, the arrows or the list open or change the panel without moving the focus;
-  // Enter on a subcatchment moves it there (D2). The subcatchment's panel takes its place
+  // Enter on a subcatchment moves it there. The subcatchment's panel takes its place
   // back from „Wyniki” in a narrow window and takes the left sheet on a phone; any other
   // node shows „Dane” on a phone when it was chosen on the picture.
   const select = (id, fromPicture = true, enter = false) => {
@@ -786,7 +786,7 @@ export default function Network({ active, path = [] }) {
     setScrollTo(null);
   }, [scrollTo]);
 
-  // --- the edits of the structure (D7) and the history (D9) -------------------------------
+  // --- the edits of the structure and the history -----------------------------------------
   const restore = (step) => {
     const base = latest.current;
     const ids = new Set(step.skeleton.map((node) => node.id));
@@ -818,7 +818,7 @@ export default function Network({ active, path = [] }) {
       }
       return actions.add(type, cell, null);
     },
-    // „Dodaj zlewnię z Hydrografa” (D10): the hand-off's subcatchments, one step; the
+    // „Dodaj zlewnię z Hydrografa”: the hand-off's subcatchments, one step; the
     // first is chosen, so „Dane” shows where it came from
     addHandoff(doc) {
       const base = latest.current;
@@ -831,7 +831,7 @@ export default function Network({ active, path = [] }) {
       toast(found.lines[0]);
       return null;
     },
-    // „Wczytaj z Hydrografa” in the panel (plan 2026-11-10-network-wizard, D10): the
+    // „Wczytaj z Hydrografa” in the panel: the
     // hand-off's watershed fills the subcatchment, which keeps its id, links, position and
     // description; one step
     fill(id, doc) {
@@ -1010,13 +1010,16 @@ export default function Network({ active, path = [] }) {
 
   // A reach refused at its time step changes its method in one click (reachFix): a lag
   // computes the network again in the render that builds its document, a level-pool
-  // storage waits in „Dane” for its table
-  const recompute = useRef(false);
+  // storage waits in „Dane” for its table. The request is state set in the same batch as
+  // the method, not a ref: Preact runs a render's pending effects at the start of the next
+  // render, with that render's closures, so an effect of a render just before the click
+  // would take a ref and compute the network as it stood before the fix
+  const [recompute, setRecompute] = useState(false);
   useEffect(() => {
-    if (!recompute.current || busy) return;
-    recompute.current = false;
+    if (!recompute || busy) return;
+    setRecompute(false);
     compute();
-  });
+  }, [recompute, busy]);
   const changeMethod = (id, patch) => {
     const base = latest.current;
     const before = base.nodes[id] || {};
@@ -1028,7 +1031,7 @@ export default function Network({ active, path = [] }) {
   const fixLag = (fix, minutes) => {
     changeMethod(fix.node, { "#method": "lag", "lag.lag_min": inputText(minutes) });
     toast(t(texts.unstable.lagApplied, { node: fix.node, lag: inputText(minutes), method: methodName(fix.method) }));
-    recompute.current = true;
+    setRecompute(true);
   };
   const fixLevelPool = (fix) => {
     changeMethod(fix.node, { "#method": "level-pool" });
@@ -1038,7 +1041,7 @@ export default function Network({ active, path = [] }) {
     focusProblem();
   };
 
-  // --- starting, saving and discarding (D10) ----------------------------------------------
+  // --- starting, saving and discarding ----------------------------------------------------
   const clear = () => {
     reset();
     pmaxtp.reset();
@@ -1054,7 +1057,7 @@ export default function Network({ active, path = [] }) {
     setTried(false);
     if (active) navigate(SECTION, [], { replace: true });
   };
-  // A new network starts at its rainfall in step 1 (plan 2026-11-10-network-wizard, D4):
+  // A new network starts at its rainfall in step 1:
   // „Dane” shows it, on a phone too, and the empty canvas says what comes next
   const startNew = () => {
     begin(newState());
@@ -1252,7 +1255,7 @@ export default function Network({ active, path = [] }) {
     </div>`,
   };
 
-  // --- the subcatchment's panel (plan 2026-11-10-network-wizard, D1, D2, D10) ---------------
+  // --- the subcatchment's panel -------------------------------------------------------------
   let detail = null;
   if (panelNode && forms && panelChecks && closed !== panelNode.id) {
     const id = panelNode.id;

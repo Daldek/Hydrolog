@@ -1,4 +1,4 @@
-// The print view (plan D14, D18 „Raport do druku”): css/print.css lays the shown section
+// The print view („Raport do druku”): css/print.css lays the shown section
 // out on A4 (its charts, data, results, notices, provenance and command line; no
 // controls), and the browser saves it as PDF. For the time of printing the page also
 // takes the light theme, since paper is white, and opens the section's closed parts

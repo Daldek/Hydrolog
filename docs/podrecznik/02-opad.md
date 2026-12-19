@@ -250,7 +250,7 @@ zgodnie z rzeźbą terenu (KZGW 2017, s. 16–17). Opad średni to średnia z pa
 ważona ich udziałem w powierzchni zlewni; za opad pasa przyjmuje się zwykle średnią jego granic. Pasy
 skrajne, ograniczone jedną izohietą i granicą zlewni, wymagają oszacowania. Hydrolog przyjmuje wartości
 izohiet (`--isohyet-values-mm`) i udziały pasów (`--area-fractions`); pas skrajny zapisuje się granicą
-umowną, dla której średnia granic równa się oszacowanemu opadowi pasa (ADR-0046, za Chow i in. 1988).
+umowną, dla której średnia granic równa się oszacowanemu opadowi pasa ([ADR-0046](../decisions/0046-design-hyetographs-of-whole-steps-and-exact-blocks.md), za Chow i in. 1988).
 
 <!-- spec:isohyet_precipitation -->
 

@@ -1,7 +1,7 @@
 // The route lives in the hash, relative to the page, so it survives any prefix the GUI is
 // mounted at: "#commands" opens a section, "#commands/uh/nash" a section with a path
 // (here the command uh nash). The sections' ids were Polish before 0.11.1: an old id is a
-// permanent alias of its section (plan 2026-12-02-english-identifiers, E4), read as the
+// permanent alias of its section, read as the
 // section and replaced in the address by the current id without a new history entry.
 
 import { useLayoutEffect, useState } from "./html.js";

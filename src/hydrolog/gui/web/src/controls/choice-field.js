@@ -1,4 +1,4 @@
-// Choices of a generated form (plan D11): a `string` with `enum` is a segmented control up
+// Choices of a generated form: a `string` with `enum` is a segmented control up
 // to four values and a select above, with the catalog's Polish meaning of the chosen value
 // below; a `boolean` is a checkbox („force” as „Zastąp istniejące”, „check” as „Tylko
 // plan”).

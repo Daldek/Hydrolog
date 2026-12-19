@@ -1,5 +1,5 @@
 /**
- * Errors in Polish (plan D16): worded from the error's `code` and `details` (`option`,
+ * Errors in Polish: worded from the error's `code` and `details` (`option`,
  * `reason`, `allowed`, the bounds, `groups`), under the registry's Polish `title` that the
  * server sends; the English `message` is the fallback, marked „(EN)”. The checks of the
  * forms word their messages with the same functions, so a field says the same before and

@@ -26,6 +26,12 @@
     },
     "frequency": {
       "type": "object"
+    },
+    "unit": {
+      "type": [
+        "null",
+        "string"
+      ]
     }
   }
 }

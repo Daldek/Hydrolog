@@ -1,5 +1,5 @@
-// The three steps of a subcatchment, the author's flow of 2026-11-04, as one component with
-// two hosts (plan 2026-11-10-network-wizard, D1): Hydrogram zlewni's panel Dane (index.js)
+// The three steps of a subcatchment as one component with
+// two hosts: Hydrogram zlewni's panel Dane (index.js)
 // and the subcatchment's panel of Sieć. The steps are driven by props only; the host keeps
 // the state, the runs and the channels, and gives an id prefix (`hg`, `sn`) so both can
 // be mounted on one page without sharing an id.
@@ -10,7 +10,7 @@
 // 2 Hietogram (rain-step.js): PMAXTP (the point, p, the duration and the method; the depth
 // `precip pmaxtp` fetched from IMGW-PIB is shown, never typed), a design hyetograph or a
 // series, its shape and the time step; in Sieć first „Jak w sieci”, the network's
-// rainfall, with the network's time step shown read-only (D4).
+// rainfall, with the network's time step shown read-only.
 // 3 Hydrogram: the unit hydrograph model, none chosen at first; only the chosen model's
 // block (its tc with the tc method's own fields for SCS and Clark, Clark's R, Nash by
 // Lutz with the watershed fields Lutz reads or n and K, Snyder with Lc), then the losses
@@ -20,8 +20,8 @@
 // Every change goes to the host, which checks it (Hydrogram's pure functions, state.js);
 // the steps show the values a run gave (`computed`: tc, CN after AMC, S, Ia, the UH's
 // parameters, tp and Qp) and, given by the host, where the rainfall and the runoff came
-// from (`origins`: a subcatchment of Sieć that came in a hand-off, plan
-// 2026-11-10-network-wizard, D9; the watershed's origin is the inputs' own, step 1's).
+// from (`origins`: a subcatchment of Sieć that came in a hand-off; the watershed's origin
+// is the inputs' own, step 1's).
 
 import { richText, splitReason } from "../../controls/field.js";
 import { inputText, num, plural, roundedText } from "../../format.js";

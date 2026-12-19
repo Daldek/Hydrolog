@@ -5,9 +5,8 @@
 - Amended by [ADR-0070](0070-the-notice-outside-applicability.md) (2026-11-21): point 3, the notice's code is `outside_applicability`
 - Amended by [ADR-0080](0080-hydrolog-on-szkarpawa.md) (2026-12-07): `nogat_formulas.py`, the card schema and the
   recording of `formula_versions` are Szkarpawa's; `hydrolog.nogat_formulas` re-exports the module
-- Builds on: Nogat's computation standard (standard 1.1, `standards/COMPUTATIONS.md`, CMP §1–§9, ECO-078) and its
-  plan `docs/plans/2026-11-18-computation-standard.md` (step 5: Hydrolog, the SCS-CN and time of concentration
-  families first)
+- Builds on: Nogat's computation standard (standard 1.1, `standards/COMPUTATIONS.md`, CMP §1–§9, ECO-078); the
+  SCS-CN and time of concentration families get their specs first
 - Amends: [ADR-0002](0002-result-envelope-and-domain-documents.md) (the envelope gains the optional
   `formula_versions`), [ADR-0017](0017-typical-ranges-in-the-catalog.md) (the ranges of a formula with a spec come
   from its spec)
@@ -19,9 +18,9 @@ Nogat's computation standard asks every project that computes to declare each Ti
 of its inputs and outputs to the module's `validate` and `check_outputs` (CMP-3.5), which refuse impossible input and
 failed preconditions with `validation_error` and give a notice outside the applicability of the formula (CMP-3.1 to
 CMP-3.4); to generate range, type and property tests from the spec, test reference cases of the sources and keep
-oracles (CMP §6); to generate `docs/FORMULAS.md` and a card per formula (CMP-2.6); and to put on every result it exports
+oracles (CMP §6); to generate [`docs/FORMULAS.md`](../FORMULAS.md) and a card per formula (CMP-2.6); and to put on every result it exports
 the `formula_version` of each formula the result depends on (CMP-2.8). Hydrolog checked its formulas by hand in each
-module and kept the ranges of their data in `hydrolog._ranges` with the notice `outside_typical_range` (ADR-0017), whose
+module and kept the ranges of their data in `hydrolog._ranges` with the notice `outside_typical_range` ([ADR-0017](0017-typical-ranges-in-the-catalog.md)), whose
 „typical range” is what the standard calls the applicability range. The catalog serves those ranges and quotes them in
 the option descriptions without importing NumPy (the cold start of the MCP server, AGI-5.11), while the reference module
 imports NumPy.
@@ -36,13 +35,13 @@ imports NumPy.
 2. **Specs beside their functions.** A formula module declares its specs (`SPECS`) and its Tier B formulas (`TIER_B`)
    next to the functions; `hydrolog._formulas.FORMULA_MODULES` lists the modules with specs. A spec's function takes
    exactly its inputs, named with their units, and its docstring names the spec and holds no digit (CMP-2.7): the
-   equation, constants, units and ranges are the spec's, and `docs/FORMULAS.md` shows them.
+   equation, constants, units and ranges are the spec's, and [`docs/FORMULAS.md`](../FORMULAS.md) shows them.
 3. **The notice keeps its code.** `outside_applicability` of the standard is issued as Hydrolog's warning
    `OutsideTypicalRange`, code `outside_typical_range`, `method` the spec's name and `parameter` the input, so a
    consumer sees no change of code. The rename to `outside_applicability` changes the code for Hydrograf, Obserwator
-   and the GUIs at once and is scheduled by the coordinator for one release (plan, step 5); until then the tests of
-   the formulas read `outside_typical_range` as the standard's notice (`tests/unit/_formula_checks.py`).
-4. **The catalog reads generated ranges.** `scripts/generate_formulas.py` writes, from the specs, `docs/FORMULAS.md`,
+   and the GUIs at once and belongs to one release of all of them; until then the tests of the formulas read
+   `outside_typical_range` as the standard's notice (`tests/unit/_formula_checks.py`).
+4. **The catalog reads generated ranges.** `scripts/generate_formulas.py` writes, from the specs, [`docs/FORMULAS.md`](../FORMULAS.md),
    the cards `formulas/<name>.toml` and `hydrolog._applicability`, the applicability ranges as plain data;
    `hydrolog._ranges` serves those ranges of the formulas with a spec (with their Polish source texts) and keeps the
    ranges of the formulas without one, so a range is written once. `tests/contract/test_formulas.py` checks the files
@@ -64,8 +63,8 @@ imports NumPy.
 
 - A formula with a spec refuses a NaN, an infinity, a `bool`, a string or a value outside its physical range in the
   library as well as in the commands, with the standard's `details.reason`, before it computes.
-- Families get their specs one at a time (plan, step 5); until then their checks and `hydrolog._ranges` stay as they
-  were, and `docs/FORMULAS.md` lists the formulas with a spec only.
+- Families get their specs one at a time; until then their checks and `hydrolog._ranges` stay as they
+  were, and [`docs/FORMULAS.md`](../FORMULAS.md) lists the formulas with a spec only.
 - Code, docstrings and documents of a formula with a spec state its numbers through the spec: a docstring example
   with numbers moves to the class or the module.
 

@@ -94,7 +94,7 @@ jako największy wymiar zlewni równoległy do głównej linii odpływu. Hydrolo
 jako odcinek prosty, a Hydrograf przekazuje w tym polu najdłuższą drogę spływu, która nie bywa
 krótsza. Dla Kamiennika różnica jest duża: najdłuższa droga spływu ma 16,05 km, a odcinek prosty
 od przekroju do najdalszego punktu działu wodnego 10,88 km (zmierzony na granicy zlewni z
-Hydrografu). Którą długość przyjąć we wskaźnikach kształtu, pozostaje otwartym pytaniem ADR-0065
+Hydrografu). Którą długość przyjąć we wskaźnikach kształtu, pozostaje otwartym pytaniem [ADR-0065](../decisions/0065-morphometry-and-network-indices-by-specs.md)
 Hydrologu; zawsze trzeba podać, którą się przyjęło.
 
 **Średnia szerokość** zlewni (ang. *mean width*) to szerokość prostokąta o powierzchni i długości zlewni. Hydrolog
@@ -699,7 +699,7 @@ nierówno rozmieszczonych.
 
 **Typowe błędy.** Podstawianie spadku między końcami cieku w miejsce spadku wyrównanego (Hydrolog
 nie robi tego za użytkownika: metoda Lutza bez pola spadku wyrównanego kończy się błędem
-`missing_field`, ADR-0053); liczenie spadku z profilu innego niż profil najdłuższej drogi spływu;
+`missing_field`, [ADR-0053](../decisions/0053-lutz-jg-is-the-equal-area-slope.md)); liczenie spadku z profilu innego niż profil najdłuższej drogi spływu;
 profil z NMT nieprzygotowanego hydrologicznie, z zagłębieniami poniżej przekroju (zmniejszają pole
 nad przekrojem, a więc i spadek).
 
@@ -755,7 +755,7 @@ równa ilorazowi wysokości średniej nad najniższym punktem i deniwelacji (wsk
 Wilsona 1971, ang. *elevation-relief ratio*; równość wynika wprost z definicji krzywej). Hydrolog
 całkuje krzywą metodą trapezów na równo rozmieszczonych wysokościach względnych; różnicę względem
 wartości dokładnej i jej granicę podaje ramka. Czy liczyć wartość dokładną, pozostaje otwartym
-pytaniem ADR-0065.
+pytaniem [ADR-0065](../decisions/0065-morphometry-and-network-indices-by-specs.md).
 
 <!-- spec:hypsometric_integral -->
 
@@ -1391,7 +1391,7 @@ literaturą potrzebna jest ta sama mapa albo ten sam próg co w porównywanych p
   https://pdfcoffee.com/strahler-1952-hypsometry-pdf-pdf-free.html).
 - Wartalska K. *Hydrologia i ochrona wód, ćwiczenia, cz. 2: Podstawowe wskaźniki charakteryzujące
   zlewnię*. Politechnika Wrocławska, materiały dydaktyczne.
-- Hydrolog: ADR-0053 (spadek wyrównany jako $J_g$ metody Lutza), ADR-0065 (wskaźniki
+- Hydrolog: [ADR-0053](../decisions/0053-lutz-jg-is-the-equal-area-slope.md) (spadek wyrównany jako $J_g$ metody Lutza), [ADR-0065](../decisions/0065-morphometry-and-network-indices-by-specs.md) (wskaźniki
   morfometryczne i sieci w specyfikacjach), `docs/decisions/` w repozytorium.
 
 Cytowane za źródłami wtórnymi (oryginałów nie otwierano; nie wszystkie są w otwartym dostępie):

@@ -3,7 +3,7 @@
     "formula": "rating_curve_fit",
     "case_id": "rating_curve_negative_stages_vs_R_nls",
     "source": {
-      "citation": "Frozen oracle: R 4.4.3 stats::nls(Q ~ a*(H - h0)^b, algorithm = 'port', lower = c(0, 0, -Inf), upper = c(Inf, Inf, min(H) - 1e-6)), tests/oracles/rating_curve/r_rating_outputs.csv (research: trend-regime-oracles/r_rating_outputs.csv)",
+      "citation": "Frozen oracle: R 4.4.3 stats::nls(Q ~ a*(H - h0)^b, algorithm = 'port', lower = c(0, 0, -Inf), upper = c(Inf, Inf, min(H) - 1e-6)), tests/oracles/rating_curve/r_rating_outputs.csv",
       "locator": "dataset doc_negative_stages",
       "access": "open"
     },
@@ -40,7 +40,7 @@
       "bounds a >= 0, b >= 0, H0 < min(H)",
       "H in cm, so a in m3/s per cm^b",
       "h0_initial is R's start: min(H) - max(1, 0.1 (max(H) - min(H))) in cm",
-      "the research compared log-space least squares (WMO-No. 1044 Vol. II 1.12.2) gives a different curve: a=0.00191583, b=1.82039, H0=-30.9714; that is the fit of WMO-No. 1044 sect. 1.12.2, a different estimator, not a second source of this case"
+      "log-space least squares (WMO-No. 1044 Vol. II 1.12.2) give a different curve: a=0.00191583, b=1.82039, H0=-30.9714; that is the fit of WMO-No. 1044 sect. 1.12.2, a different estimator, not a second source of this case"
     ],
     "status": "single_source"
   },
@@ -48,7 +48,7 @@
     "formula": "rating_curve_fit",
     "case_id": "rating_curve_fixture_vs_R_nls",
     "source": {
-      "citation": "Frozen oracle: R 4.4.3 stats::nls(Q ~ a*(H - h0)^b, algorithm = 'port', lower = c(0, 0, -Inf), upper = c(Inf, Inf, min(H) - 1e-6)), tests/oracles/rating_curve/r_rating_outputs.csv (research: trend-regime-oracles/r_rating_outputs.csv)",
+      "citation": "Frozen oracle: R 4.4.3 stats::nls(Q ~ a*(H - h0)^b, algorithm = 'port', lower = c(0, 0, -Inf), upper = c(Inf, Inf, min(H) - 1e-6)), tests/oracles/rating_curve/r_rating_outputs.csv",
       "locator": "dataset fixture_pairs",
       "access": "open"
     },
@@ -103,7 +103,7 @@
       "bounds a >= 0, b >= 0, H0 < min(H)",
       "H in cm, so a in m3/s per cm^b",
       "h0_initial is R's start: min(H) - max(1, 0.1 (max(H) - min(H))) in cm",
-      "the research compared log-space least squares (WMO-No. 1044 Vol. II 1.12.2) gives a different curve: a=0.0107232, b=1.49326, H0=40.5801; that is the fit of WMO-No. 1044 sect. 1.12.2, a different estimator, not a second source of this case"
+      "log-space least squares (WMO-No. 1044 Vol. II 1.12.2) give a different curve: a=0.0107232, b=1.49326, H0=40.5801; that is the fit of WMO-No. 1044 sect. 1.12.2, a different estimator, not a second source of this case"
     ],
     "status": "single_source"
   },

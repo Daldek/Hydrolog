@@ -6,7 +6,7 @@ Statystyk's ``fit_maximum_likelihood``: on the standardised sample from the L-mo
 estimate, over the shapes short of the limit where the density is infinite at a bound
 (Smith 1985). Up to 0.8.1 it called scipy's ``fit``, which starts from the scale 1 and
 stopped far from the maximum on the minima of small streams (a negative 10-year low
-flow). The evidence (Nogat CMP-6): the research's case of the minima of a small stream
+flow). The evidence (Nogat CMP-6): the case of the minima of a small stream
 against R's evd and extRemes, SciPy's sign of the GEV shape (CMP-6.3), the
 preconditions, and a seeded sample of 30 fits against an independent search (Powell's
 method on the raw values). The search itself and its frozen R oracle of the annual
@@ -29,7 +29,7 @@ from hydrolog.statistics.low_flows import fit_fisher_tippett_minima
 from hydrolog.tool import TOOL
 
 # Annual minima [m3/s] of a small stream (case LOWFLOW-FT-ML-FAILURE-SMALL-STREAM of
-# the research of 2026-11-18): 20 draws of Weibull (shape 1.5, loc 0, scale 0.05),
+# 2026-11-18): 20 draws of Weibull (shape 1.5, loc 0, scale 0.05),
 # numpy default_rng(2026), rounded to 0.1 l/s.
 SMALL_STREAM = np.array(
     [0.0562, 0.0261, 0.0226, 0.0567, 0.0203, 0.0386, 0.0455, 0.0176, 0.06, 0.0429]
@@ -65,7 +65,7 @@ def test_scipy_gev_shape_is_minus_coles_xi(xi):
     )
 
 
-# --- the research's case ----------------------------------------------------------
+# --- the small stream's case ------------------------------------------------------
 
 
 def _zero_return_period(parameters: dict[str, float]) -> float:

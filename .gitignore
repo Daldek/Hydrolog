@@ -85,3 +85,4 @@ dmypy.json
 
 # private files
 tmp/
+.obsidian/

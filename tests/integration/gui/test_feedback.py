@@ -1,4 +1,4 @@
-"""„Zgłoś uwagę” and its admin routes (Nogat DEV-15.12, plan 2026-11-03, D3 to D5)
+"""„Zgłoś uwagę” and its admin routes (Nogat DEV-15.12)
 through Starlette's TestClient.
 
 ``POST api/feedback`` stores a report, its text and the context the page adds (view,
@@ -610,3 +610,56 @@ def test_without_a_first_report_nothing_is_found_and_nothing_made(
 
     error(response, 404, "not_found", "feedback_not_found")
     assert not database(data_dir).exists()
+
+
+# --- an unknown admin path (Nogat DEV-15.13) ------------------------------------------
+
+UNKNOWN = [
+    ("GET", "/api/admin"),
+    ("GET", "/api/admin/nieznana"),
+    ("POST", "/api/admin/feedback/1/x"),
+    ("PATCH", f"{LIST}/abc"),
+    ("DELETE", "/api/admin/a/b/c"),
+]
+
+
+@pytest.mark.parametrize("request_", UNKNOWN)
+def test_an_unknown_admin_path_without_a_configured_key_is_refused(client, request_):
+    error(send(client, request_), 401, "unauthorized", "admin_key_not_configured")
+
+
+@pytest.mark.parametrize("request_", UNKNOWN)
+@pytest.mark.parametrize(
+    ("headers", "reason"),
+    [({}, "admin_key_missing"), ({"X-Admin-Key": KEY[:-1]}, "admin_key_invalid")],
+)
+def test_an_unknown_admin_path_checks_the_key_first(
+    client, admin, request_, headers, reason
+):
+    error(send(client, request_, headers=headers), 401, "unauthorized", reason)
+
+
+@pytest.mark.parametrize("request_", UNKNOWN)
+def test_an_unknown_admin_path_with_the_key_is_not_found(client, admin, request_):
+    document = error(
+        send(client, request_, headers=admin), 404, "not_found", "unknown_route"
+    )
+
+    assert document["details"]["route"] == request_[1]
+
+
+@pytest.mark.parametrize(
+    ("method", "path", "allowed"),
+    [("POST", LIST, "GET, HEAD"), ("GET", f"{LIST}/1", "PATCH, DELETE")],
+)
+def test_a_known_admin_path_asked_with_another_method_is_405_after_the_key(
+    client, admin, method, path, allowed
+):
+    refused = client.request(method, path)
+    error(refused, 401, "unauthorized", "admin_key_missing")
+
+    response = client.request(method, path, headers=admin)
+
+    document = error(response, 405, "method_not_allowed", "method")
+    assert response.headers["allow"] == allowed
+    assert document["details"]["allowed"] == allowed

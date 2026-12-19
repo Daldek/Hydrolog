@@ -215,7 +215,7 @@ def test_the_perz_coefficients_are_those_of_the_imgw_monthly_means():
         case.inputs["parde"],
         [float(value) for value in exact],
         rel=5e-15,
-        reason="the audit's sequential float sums of 44 monthly means, up to 44 "
+        reason="sequential float sums of 44 monthly means, up to 44 "
         "roundings, against exact fractions",
     )
 

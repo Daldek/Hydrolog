@@ -106,7 +106,7 @@ def test_amc_properties(inputs):
 
 
 def test_a_missing_value_no_longer_zeroes_the_rest_of_the_storm():
-    """TRIAGE T11: a NaN made every later cumulative runoff 0; now it is refused."""
+    """A NaN made every later cumulative runoff 0; now it is refused."""
     with pytest.raises(InvalidParameterError) as caught:
         SCSCN(cn=72).effective_precipitation([10.0, math.nan, 30.0, 40.0])
 
@@ -116,7 +116,7 @@ def test_a_missing_value_no_longer_zeroes_the_rest_of_the_storm():
 
 @pytest.mark.parametrize("depths", [-10.0, [30.0, -20.0, 40.0]])
 def test_a_negative_depth_is_refused(depths):
-    """TRIAGE T11: a negative depth was taken as no rain; now it is refused."""
+    """A negative depth was taken as no rain; now it is refused."""
     with pytest.raises(InvalidParameterError) as caught:
         SCSCN(cn=72).effective_precipitation(depths)
 

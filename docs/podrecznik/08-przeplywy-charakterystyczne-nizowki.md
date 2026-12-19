@@ -10,7 +10,7 @@ w ustalonym okresie odniesienia, zwykle 30-letnim.
 Przykłady dotyczą lat hydrologicznych 1991–2020 wodowskazu IMGW-PIB Świerzawa na Kaczawie (151150170),
 w miejscowości, w której zamyka się zlewnia Kamiennika, oraz wodowskazu Bukowna na Czarnej Wodzie
 (151160040) w dorzeczu Kaczawy. Pliki danych i warunki korzystania z nich opisuje
-`docs/podrecznik/dane/README.md`. Rok hydrologiczny (XI–X) i sposób wyznaczania ekstremów rocznych
+[`docs/podrecznik/dane/README.md`](dane/README.md). Rok hydrologiczny (XI–X) i sposób wyznaczania ekstremów rocznych
 omawia rozdział 7 (p. 7.1).
 
 ## 8.1. Przepływy charakterystyczne
@@ -587,7 +587,7 @@ lepszą zgodność z metodami znacznikowymi. Zakres sprawdzonych wartości podaj
 daje uwagę. Wynik zawsze trzeba podawać z $\alpha$ i porównywać tylko indeksy liczone tym samym filtrem.
 
 Szereg z lukami filtruje się odcinkami bez luk, a wskaźnik roczny tylko dla roku z dostatecznie wieloma
-dniami; obie reguły są własnymi regułami Hydrologa (ADR-0031), bez źródła publikowanego:
+dniami; obie reguły są własnymi regułami Hydrologa ([ADR-0031](../decisions/0031-regime-seasonality-harmonics-sens-slope-and-baseflow.md)), bez źródła publikowanego:
 
 <!-- spec:baseflow_spans -->
 
@@ -768,7 +768,7 @@ przepływ maleje o połowę.
 > - recesja jest wykładnicza w obrębie każdego odcinka (WMO-No. 1029, wzór 5.1)
 > - szereg jest dobowy: k odnosi się do doby, a czas połowicznego spadku jest w dobach
 >
-> **Zgodność z obserwacjami według źródeł:** brak: mediana ilorazów przepływu całkowitego jest własnym estymatorem Hydrologa; w przykładzie rzeki Ngaruroro z WMO-No. 1029 (1963-1989) daje k = 0,932, podczas gdy główna krzywa recesji WMO daje 0,9602, a MRC pakietu lfstat 0,954 (analiza z 2026-11-18): jego odcinki obejmują przepływ szybki po kulminacji
+> **Zgodność z obserwacjami według źródeł:** brak: mediana ilorazów przepływu całkowitego jest własnym estymatorem Hydrologa; w przykładzie rzeki Ngaruroro z WMO-No. 1029 (1963-1989) daje k = 0,932, podczas gdy główna krzywa recesji WMO daje 0,9602, a MRC pakietu lfstat 0,954: jego odcinki obejmują przepływ szybki po kulminacji
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
@@ -1152,7 +1152,7 @@ w drukowanych cyfrach dziesiętnych.
 
 Sygnatury trzynastu wodowskazów, od 6 do 193 728 km² (od Kamiennej w Jakuszycach po Wisłę w Tczewie,
 w tym cztery z dniami bez przepływu), są przypadkami referencyjnymi wzorów Hydrologa
-(`tests/fixtures/formulas/camels-pl-cases.json`, ADR-0073). Każdy przypadek podaje próbę, na której
+(`tests/fixtures/formulas/camels-pl-cases.json`, [ADR-0073](../decisions/0073-the-signatures-of-camels-pl-as-reference-cases.md)). Każdy przypadek podaje próbę, na której
 CAMELS-PL liczył sygnaturę, i każdy krok, w którym jego obliczenie różni się od obliczenia Hydrologa:
 $Q_5$ i $Q_{95}$ to u CAMELS-PL najbliższa statystyka pozycyjna, a u Hydrologa interpolacja w pozycji
 Weibulla, nachylenie CAMELS-PL ma punkty 34 i 67 % (kwantyle nieprzekroczenia 0,33 i 0,66), a częstość

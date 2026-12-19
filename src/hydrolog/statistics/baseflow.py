@@ -906,8 +906,7 @@ _RECESSION_BASE: Final = [
     150.0,
     *(80.0 * 0.95**day for day in range(11)),
 ]
-"""Two exponential recessions of k = 0.95 parted by a rise: the analytic case of the
-research of 2026-11-18 (RECESSION-EXACT-EXPONENTIAL)."""
+"""Two exponential recessions of k = 0.95 parted by a rise: an analytic case."""
 
 
 RECESSION: Final = FormulaSpec(
@@ -1032,8 +1031,8 @@ RECESSION: Final = FormulaSpec(
     validation=(
         "none: the median ratio of the total flow is Hydrolog's own estimator; on "
         "WMO-No. 1029's Ngaruroro example (1963-1989) it gives k = 0.932 where WMO's "
-        "master recession curve gives 0.9602 and lfstat's MRC 0.954 (the research of "
-        "2026-11-18): its segments include the quickflow after a peak"
+        "master recession curve gives 0.9602 and lfstat's MRC 0.954: its segments "
+        "include the quickflow after a peak"
     ),
     formula_version=1,
     status="oracle only",

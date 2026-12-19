@@ -1,11 +1,11 @@
-"""The hand-off, the Markdown report and the print view (GUI plan D14, D15, slice S6).
+"""The hand-off, the Markdown report and the print view in Chromium.
 
 Against the real server of ``gui_server``: „Plik przekazania” of Hydrogram zlewni writes
 ``nogat-handoff/1`` (Nogat's schema, Szkarpawa's copy ``szkarpawa.schemas``) carrying a
 valid ``hydrolog-network/1``, whose outlet through ``route network`` peaks as the run of
 ``hydrograph generate``; opened again with „Wczytaj z Hydrografa” it gives the same
 inputs and result without fetching the PMAXTP depth it names the point of, and written
-once more the same hand-off. Nogat's own example (D15), which carries Kamiennik's
+once more the same hand-off. Nogat's own example, which carries Kamiennik's
 longest flow path, opens from the clipboard with its depth fetched at Hydrograf's outlet
 and nothing asked for; Hydrolog gives its recorded result again, 57,90 m³/s at 6:40 and
 1 046 738 m³, so the verdict says they agree and only the producer's version is marked;
@@ -27,7 +27,7 @@ of n and K, and one written before it, with Lutz's n and K of ``uh nash``, opens
 them given.
 Hydrograf's own network hand-off (``handoff_hydrograf_network.json``, written by its
 endpoint) opens in Sieć at the structure's layout from its first picture on, with the
-origin of each node (plan 2026-11-10-network-wizard, D9) and a key of no node said;
+origin of each node and a key of no node said;
 completed and computed, the hand-off Sieć writes carries ``node_provenance`` under the
 current ids with the changes marked and reopens with the same origins, on a phone in
 the dark theme too.
@@ -502,7 +502,7 @@ def test_nogats_example_opens_from_the_clipboard_and_matches_its_result(
             break
         page.wait_for_timeout(100)
     # The example's channel slope stays in the inputs, neither shown nor sent: no step
-    # shows it (plan 2026-11-10-network-wizard, erratum of 2026-11-10)
+    # shows it
     shown = {
         name: value
         for name, value in node["watershed"].items()
@@ -733,6 +733,8 @@ def test_hydrografs_watershed_alone_opens_with_pmaxtp_at_its_outlet(
     )
     # Handed on, it keeps Hydrograf's outlet and names the fetched depth's point
     handoff_button(page, HG, "copy").click()
+    # The clipboard still holds the pasted hand-off until the copy's write resolves
+    expect(page.locator(".toast")).to_have_text("Skopiowano przekazanie do schowka.")
     copied = json.loads(page.evaluate("() => navigator.clipboard.readText()"))
     valid(copied)
     changed = ["flow_path_length_km", "flow_path_slope_m_per_m"]
@@ -1560,7 +1562,7 @@ def test_snyders_lengths_of_a_handoff_go_to_the_watersheds_fields(tab: Tab) -> N
     )
 
 
-# --- Sieć: a hand-off opened and added (plan 2026-11-10-network-editor, D10, E4) ------
+# --- Sieć: a hand-off opened and added ---------------------------------------------
 
 
 # The pure part of „Dodaj zlewnię z Hydrografa”: readHandoff's target in Sieć and
@@ -1963,8 +1965,8 @@ def test_a_phone_in_the_dark_shows_the_origin_of_each_node(new_tab: Any) -> None
 
 
 HYDROGRAF_LOWLAND = FIXTURES / "handoff_hydrograf_network_nysa_szalona.json"
-"""Hydrograf's network hand-off of the Nysa Szalona above point A (``POST
-/api/delineate-network`` of the kaczawa2 instance, 2026-11-11), as it wrote it: 18
+"""Hydrograf's network hand-off of the Nysa Szalona above point A (delineated by its
+``POST /api/delineate-network`` on 2026-11-11), as it wrote it: 18
 subcatchments and 9 reaches of lowland slopes (R2 7.70 km at 2.78 per mille, R5 7.1 m).
 With a 60 mm, 120 min block rain and n 0.05 with a 5 m bottom, Muskingum-Cunge has no
 grid of non-negative weights for R2 on the default 5 min step (diffusion length 6.7 km

@@ -1,4 +1,4 @@
-// The chart of a node's result in Sieć (plan S4, D12): the hydrographs flowing into the
+// The chart of a node's result in Sieć: the hydrographs flowing into the
 // node, dashed, and the one leaving it, a line over an area, with its peak; a pure module
 // (the spec of charts/chart.js). The browser draws what `route network` computed: the
 // inflows of a node are the hydrographs of the nodes it names in `from`.

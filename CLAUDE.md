@@ -5,12 +5,14 @@ calculations (time of concentration, SCS-CN, unit hydrographs, hydrological flow
 statistics, hydrologic soil groups), built on Szkarpawa (`szkarpawa`), the framework of the
 Nogat computation tools (ECO-106, ADR-0080). The general statistics of a series are
 Statystyk's (`statystyk`) and the meteorological ones Meteorolog's (`meteorolog`); Hydrolog
-keeps the hydrological statistics, on Statystyk's library, and through 0.14.x the fifteen
-moved commands as deprecated aliases (ECO-108, ADR-0081). Profile `tool` (DEV-1.1). It has no data store and downloads
+keeps the hydrological statistics, on Statystyk's library (ECO-108, ADR-0081; 0.15.0
+removed the fifteen aliases of 0.14.x). Profile `tool` (DEV-1.1). It has no data store and downloads
 nothing, except `precip pmaxtp`, the one command that uses the network: it fetches the
 PMAXTP depth of IMGW-PIB through Obserwator (extra `pmaxtp`, ADR-0018). Otherwise
 Kartograf and Obserwator supply the input files. User documentation:
-[README.md](README.md). Nogat standard 1.1:
+[README.md](README.md). Nogat standard 1.11 on the stage-1 branch (Szkarpawa
+0.5.0's candidate commit provides its schemas and error registry; the last
+released Hydrolog 0.14.2 used standard 1.8):
 [DEVELOPMENT_STANDARDS](https://github.com/Daldek/Nogat/blob/main/standards/DEVELOPMENT_STANDARDS.md),
 [AGENT_INTERFACE](https://github.com/Daldek/Nogat/blob/main/standards/AGENT_INTERFACE.md),
 [DOCUMENTATION_STANDARDS](https://github.com/Daldek/Nogat/blob/main/standards/DOCUMENTATION_STANDARDS.md).
@@ -20,7 +22,7 @@ Kartograf and Obserwator supply the input files. User documentation:
 - Work on a topic branch `<type>/<topic>` from `develop`; Conventional Commits in English
   (DEV-4.1); no AI attribution in messages (DEV-4.3); git identity is set per
   repository (DEV-4.2).
-- Without the author's approval in the session never merge, tag, publish or rewrite
+- Without the maintainer's approval in the session never merge, tag, publish or rewrite
   shared history (DEV-3.3).
 - Run `scripts/gate.sh` before every commit and do not commit while it fails (DEV-7.6).
 - Generated files (`AGENTS.md`, `llms.txt`) are never edited by hand: regenerate them
@@ -36,10 +38,9 @@ Kartograf and Obserwator supply the input files. User documentation:
   `src/hydrolog/tool.py` declares Hydrolog (`TOOL`) to Szkarpawa, which makes every
   interface from it; the framework (catalog model, dispatch, envelope, CLI, MCP,
   `hydrolog server`, `config show`, `commands *`) is Szkarpawa's: a change there is a
-  `request` issue in Szkarpawa's repository, never a copy here (ADR-0080). A command with
-  `replaced_by` is a deprecated alias of another program's command (ECO-108, ADR-0081): it
-  runs that command (`operations/_replaced.py`), gets no new feature, and 0.15.0 removes it;
-  `tests/contract/test_replaced_commands.py` holds it to its replacement.
+  `request` issue in Szkarpawa's repository, never a copy here (ADR-0080). Hydrolog declares
+  no `replaced_by` and no `removed_in`: the aliases that ECO-108 allowed through 0.14.x
+  ended with 0.15.0 (ADR-0081).
 - Every command declares `computation_version` (Nogat CMP-2.9): raise it whenever the
   command's result or error for the same input and options can change (a formula, a
   default, input handling, a dependency's numerics, a new output field; not a new option
@@ -64,7 +65,7 @@ Kartograf and Obserwator supply the input files. User documentation:
   `details.reason`. The registry and Nogat's schemas are Szkarpawa's copies
   (`szkarpawa.schemas`); `hydrolog.exceptions.ERROR_CODES` lists the codes Hydrolog uses.
 - A change to a command, option, result schema or error code is a public-interface
-  change: start with a plan in `docs/plans/` (DEV-17.4) and record decisions as ADRs.
+  change: start with a plan (DEV-17.4) and record decisions as ADRs.
 
 ## Environment and commands
 
@@ -117,10 +118,9 @@ The browser tests of the GUI (`tests/e2e`, Playwright) run in the gate and need 
 
 ```
 src/hydrolog/
-├── tool.py       # TOOL: Hydrolog declared to Szkarpawa (groups, notices, ranges, formulas, lines, guide, renderers, removed_in)
+├── tool.py       # TOOL: Hydrolog declared to Szkarpawa (groups, notices, ranges, formulas, lines, guide, renderers)
 ├── catalog/      # groups/<group>.py declarations (+ GROUP_MODULES), notices.py (NOTICES), inputs.py (series, stations)
-├── operations/   # one public function per Hydrolog command (the framework's commands are Szkarpawa's);
-│                 # _replaced.py: the aliases' run of their Statystyk or Meteorolog replacement (ECO-108)
+├── operations/   # one public function per Hydrolog command (the framework's commands are Szkarpawa's)
 ├── cli.py, mcp.py                  # the console scripts `hydrolog` and `hydrolog-mcp`: main() over TOOL
 ├── _render.py                      # the CLI's own layouts: view attribution, report generate, a schematic in one line
 ├── gui/          # web GUI (extra [gui]): server.py (serve), _app.py (the page of `hydrolog server`, its own routes,
@@ -149,27 +149,28 @@ tests/{unit,integration,contract,e2e,fixtures,reference}   # reference/: the cor
 
 The framework (`szkarpawa`: `catalog/`, `cli/`, `mcp/`, `server/`, `_settings.py`,
 `testing/corpus.py`) lives in its own repository,
-[Szkarpawa](https://github.com/Daldek/Szkarpawa), a git dependency pinned by tag.
+[Szkarpawa](https://github.com/Daldek/Szkarpawa), a git dependency pinned at
+the release set's commit before its new tag.
 
 ## Documentation map
 
 | For | Read |
 |---|---|
-| Current state, next steps | [docs/PROGRESS.md](docs/PROGRESS.md) |
 | Why it is the way it is | [docs/DECISIONS.md](docs/DECISIONS.md), [docs/PRD.md](docs/PRD.md), [docs/SCOPE.md](docs/SCOPE.md) |
 | Formulas and methods | [docs/COMPUTATION_PATHS.md](docs/COMPUTATION_PATHS.md) |
 | Using the library in code | [docs/USAGE.md](docs/USAGE.md) |
 | Other tools' files | [docs/INTEGRATION.md](docs/INTEGRATION.md) |
-| Plans and specs | [docs/plans/](docs/plans/) |
 | Changes for users | [docs/CHANGELOG.md](docs/CHANGELOG.md) |
 
 ## Session workflow
 
-Start (DEV-17.1): read this file and `docs/PROGRESS.md`, run `git status` and
-`git log --oneline -10`, confirm the branch, list the open GitHub issues labelled
-`request`. End (DEV-17.3): update `docs/PROGRESS.md` (Status, Next, Open questions) before
-the last commit. Change only this repository (DEV-17.5); a need in another project is a
-`request` issue in its repository.
+Start (DEV-17.1): this file, the progress note, `git status`, `git log --oneline -10`;
+confirm the branch and list the open GitHub issues labelled `request`. The progress note
+and the plans are kept outside the repository (ECO-116); the host's local agent
+configuration says where. Work on a topic branch from `develop` (DEV-3.1). End: update the
+progress note (DEV-17.3) and the CHANGELOG (DOC-7.2) before the last commit. Change only
+this repository (DEV-17.5); a need in another project is a `request` issue in its
+repository.
 
 ## Cross-project context
 
@@ -177,11 +178,14 @@ Registry entry:
 [ecosystem.yaml](https://github.com/Daldek/Nogat/blob/main/ecosystem.yaml) (Hydrolog).
 Inputs come from Kartograf (soil rasters, `files[].path` of `--output-dir` downloads) and
 Obserwator (series CSV from `series export --output`; the PMAXTP depth of `precip pmaxtp`
-through its Python API); Hydrograf, Hydraulik and Retman use Hydrolog. Hydrolog depends on
-Szkarpawa (ECO-106), Statystyk (its hydrological statistics, the GUI's statistics and the
-`stats` aliases) and, through 0.14.x, Meteorolog (the `meteo` aliases only; 0.15.0 drops it;
-ECO-108, ADR-0081). Obserwator and Retman still call the aliases `hydrolog stats …` and
-`hydrolog meteo …` and move to `statystyk` and `meteorolog` before 0.15.0. Hydrograf and
+through its Python API: the extras `pmaxtp`, `server`, `gui` and `all` require
+`obserwator>=3.1.0,<4`, and `[tool.uv.sources]` pins the release set's commit
+pending `v3.11.0`; Obserwator's analyses use their separate pinned Hydrolog 0.12.0
+program until they move to Statystyk and Meteorolog). Hydrograf, Hydraulik and Retman
+use Hydrolog. Hydrolog depends on
+Szkarpawa (ECO-106) and Statystyk (its hydrological statistics and the GUI's statistics);
+0.15.0 dropped Meteorolog with the aliases `hydrolog stats …` and `hydrolog meteo …` of
+0.14.x (ECO-108, ADR-0081): consumers call `statystyk` and `meteorolog`. Hydrograf and
 Hydraulik import `hydrolog.exceptions`, `hydrolog.operations`, `hydrolog.nogat_formulas`,
 `hydrolog.catalog.NOTICES`, `hydrolog.testing` and the library packages, which keep their
 names.
@@ -190,7 +194,7 @@ names.
 
 - DEV-2.2, DEV-2.3: the text of `report generate` and the labels of `hydrolog.visualization`
   plots are Polish and inline in the code; only the CLI/catalog texts are translated.
-- DEV-2.2: the web GUI is Polish only; an English UI comes later (plan 2026-11-02, D9).
+- DEV-2.2: the web GUI is Polish only; an English UI comes later.
 - DEV-7.3: the tests have one relaxed mypy override (untyped test functions); `src/` is
   `strict`.
 - DEV-19.7: a command that writes one file (`--output`) replaces it atomically through a

@@ -11,9 +11,9 @@
 
 ## Context
 
-Nogat's plan `docs/plans/2026-11-03-feedback-in-archiwista-and-hydrolog.md` (approved 2026-11-03) gives Hydrolog
-Hydrograf's feedback mechanism (D1: the same behaviour, limits, texts and answers): a button of the top bar, a dialog
-with diagnostics, reports stored by the app and an admin who reads, marks and deletes them (D3 to D6). Hydrolog had no
+Hydrolog's GUI takes Hydrograf's feedback mechanism, with the same behaviour, limits, texts and answers: a button of
+the top bar, a dialog with diagnostics, reports stored by the app and an admin who reads, marks and deletes them, the
+admin routes refusing without a key. Hydrolog had no
 database, no administrator, no data directory and no credential.
 
 ## Decision
@@ -30,18 +30,18 @@ database, no administrator, no data directory and no credential.
   `HYDROLOG_ADMIN_API_KEY_FILE`, read at every request and compared in constant time with the bytes of `X-Admin-Key`.
   Without a key every admin request is `401 unauthorized` (`admin_key_not_configured`); unlike Hydrograf, no key is
   generated. `config show` reports both variables as present or missing, never their values.
-- **Routes** (private, as D5 of the GUI plan): `POST api/feedback` for a GUI session (it opens one, as the other
+- **Routes** (private, as the other routes of [ADR-0014](0014-web-gui-enters-the-scope.md)): `POST api/feedback` for a GUI session (it opens one, as the other
   routes do; JSON only, at most 256 KiB), `GET api/admin/feedback`, `PATCH` and `DELETE api/admin/feedback/{id}`, with
   Hydrograf's answers and limits; errors are registry codes (`validation_error`, `unauthorized`, `not_found`,
   `io_error`) worded in Polish by the page.
-- **The page.** The dialog and the diagnostics of D4 (events, the open section and its inputs, the environment; never
+- **The page.** The dialog and its diagnostics (events, the open section and its inputs, the environment; never
   file contents, request bodies, cookies or keys; at most 100,000 bytes; the preview is what is sent) and an admin page
   `admin/` whose key stays in the tab's `sessionStorage`; every text of a report is a text node.
 
 ## Consequences
 
-- Hydrolog writes a file it was not asked to name, but only the web GUI and only for a report; the README and USAGE
+- Hydrolog writes a file it was not asked to name, but only the web GUI and only for a report; the README and [USAGE](../USAGE.md)
   say where it is and how to read and back it up (`sqlite3 ... ".backup ..."`).
 - `nogat doctor` sees `data_dir` and the two credential variables through `config show`.
-- Rejected: a generated key logged at the start (Hydrograf's), because D3 refuses without a key; a JSON-lines file,
+- Rejected: a generated key logged at the start (Hydrograf's), because the admin routes refuse without a key; a JSON-lines file,
   which cannot change the read flag in place; the session directories, which are removed after 12 hours.

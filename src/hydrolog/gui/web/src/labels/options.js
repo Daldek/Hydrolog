@@ -318,6 +318,7 @@ export const resultFields = {
   labels: "Symbole wartości",
   lag_time_min: "Czas opóźnienia",
   latest_last_date: "Najpóźniejszy ostatni dzień pokrywy",
+  level_unit: "Jednostka stanów wody",
   lower: "Dolna granica klasy",
   mam_normal_mm: "Norma wiosny (III–V)",
   mann_whitney: "Test Manna-Whitneya",
@@ -463,6 +464,7 @@ export const resultFields = {
   trend_detected: "Trend istotny",
   trend_direction: "Kierunek trendu",
   tropical_nights: "Noce tropikalne (Tmin powyżej progu)",
+  unit: "Jednostka wartości",
   unit_vectors: "Wektory jednostkowe (bez wielkości)",
   upper: "Górna granica klasy",
   values_sorted: "Wartości malejąco",
@@ -485,7 +487,7 @@ export const resultFields = {
   zwx: "Zwyczajna z najwyższych",
 };
 
-/** The default title of a command's `one_of` choice (plan D11). */
+/** The default title of a command's `one_of` choice. */
 export const ONE_OF_TITLE = "Sposób podania";
 
 /**

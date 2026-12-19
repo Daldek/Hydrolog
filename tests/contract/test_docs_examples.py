@@ -43,12 +43,12 @@ file that does not exist. A block that needs an optional extra that is not insta
 (a command that ends with ``missing_dependency``, a ``MissingDependencyError`` or the
 import of a module of an extra) is skipped.
 
-Three more checks keep the documentation in step with the code. The README Capabilities
-table lists every catalog command with its CLI name, MCP tool and Python function
-(AGI-1.1; a function of ``hydrolog.operations`` by its name, the framework's by its
-full dotted path), the README MCP section names every tool family, and ``.env.example``
-and the README list every environment variable that the settings and the credentials
-read for Hydrolog (DEV-18.3, DEV-18.4).
+Three more checks keep the documentation in step with the code. The Capabilities table
+of ``docs/USAGE.md`` lists every catalog command with its CLI name, MCP tool and Python
+function (AGI-1.1; a function of ``hydrolog.operations`` by its name, the framework's by
+its full dotted path), its MCP section names every tool family, and ``.env.example``
+and ``docs/USAGE.md`` list every environment variable that the settings and the
+credentials read for Hydrolog (DEV-18.3, DEV-18.4).
 """
 
 from __future__ import annotations
@@ -389,16 +389,23 @@ def test_fences_and_commands_are_found_in_a_document() -> None:
     ]
 
 
-def section(text: str, heading: str) -> str:
-    """The text of the ``## heading`` section, up to the next ``## `` heading."""
-    start = text.index(f"\n## {heading}\n")
-    end = text.find("\n## ", start + 1)
-    return text[start : None if end < 0 else end]
+def section(text: str, title: str) -> str:
+    """The section of the ``##`` or ``###`` heading ``title`` (or ``N. title``).
+
+    It runs up to the next ``##`` heading, or ``##`` or ``###`` for a ``###`` one; a
+    ``#`` line is the comment of a code block, not a heading.
+    """
+    heading = re.compile(rf"^(#{{2,3}}) (?:\d+\. )?{re.escape(title)}$", re.MULTILINE)
+    match = heading.search(text)
+    assert match, f"no heading {title!r}"
+    level = len(match.group(1))
+    end = re.compile(rf"^#{{2,{level}}} ", re.MULTILINE).search(text, match.end())
+    return text[match.start() : None if end is None else end.start()]
 
 
-def test_readme_capabilities_table_lists_the_catalog() -> None:
-    readme = (REPOSITORY / "README.md").read_text(encoding="utf-8")
-    table = section(readme, "Capabilities")
+def test_usage_capabilities_table_lists_the_catalog() -> None:
+    usage = (REPOSITORY / "docs" / "USAGE.md").read_text(encoding="utf-8")
+    table = section(usage, "Capabilities")
     lines = [line for line in table.splitlines() if line.startswith("|")]
     rows = [re.findall(r"`([^`]+)`", line) for line in lines]
     listed = [
@@ -413,12 +420,12 @@ def test_readme_capabilities_table_lists_the_catalog() -> None:
     )
 
 
-def test_readme_mcp_section_names_the_tool_families() -> None:
-    readme = (REPOSITORY / "README.md").read_text(encoding="utf-8")
-    mcp = section(readme, "MCP server")
-    commands = TOOL.commands()
-    groups = {family for c in commands for family in c.families if family != "core"}
-    families = groups | {c.name for c in commands if c.core}
+def test_usage_mcp_section_names_the_tool_families() -> None:
+    """Every family a tool belongs to, ``core`` too, is named for ``--tools``."""
+    usage = (REPOSITORY / "docs" / "USAGE.md").read_text(encoding="utf-8")
+    mcp = section(usage, "The MCP server")
+    families = {family for c in TOOL.commands() for family in c.families}
+    assert "core" in families
     assert not {name for name in families if f"`{name}`" not in mcp}
 
 
@@ -439,7 +446,7 @@ class ReadVariables(Mapping[str, str]):
         return 0
 
 
-def test_env_example_and_readme_list_every_variable_the_settings_read() -> None:
+def test_env_example_and_usage_list_every_variable_the_settings_read() -> None:
     environment = ReadVariables()
     for key in _settings.KEYS:
         _settings.resolve_setting(
@@ -451,5 +458,5 @@ def test_env_example_and_readme_list_every_variable_the_settings_read() -> None:
     example = (REPOSITORY / ".env.example").read_text(encoding="utf-8")
     declared = set(re.findall(r"^([A-Z][A-Z0-9_]*)=", example, re.MULTILINE))
     assert declared == environment.read
-    readme = (REPOSITORY / "README.md").read_text(encoding="utf-8")
-    assert not {name for name in declared if f"`{name}`" not in readme}
+    usage = (REPOSITORY / "docs" / "USAGE.md").read_text(encoding="utf-8")
+    assert not {name for name in declared if f"`{name}`" not in usage}

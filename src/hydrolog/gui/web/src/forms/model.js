@@ -1,4 +1,4 @@
-// The form model of one catalog command (plan D11): a pure module without Preact, so a kit
+// The form model of one catalog command: a pure module without Preact, so a kit
 // component can wrap it later. It turns a commands-1 entry of a program's catalog
 // (Hydrolog's, Statystyk's) into fields, checks values against the catalog's types and
 // bounds, and builds the options a run sends.

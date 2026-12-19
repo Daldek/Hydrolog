@@ -3,9 +3,8 @@
 - Status: accepted
 - Date: 2026-11-19
 - Builds on: [ADR-0050](0050-formulas-declared-by-specs.md) (formulas declared by specs, Nogat's computation standard,
-  CMP §1–§9), the plan of the standard (Nogat `docs/plans/2026-11-18-computation-standard.md`, step 5: SPI and the
-  meteorological indices after the SCS-CN, tc, unit hydrograph and flood frequency families), the research
-  `meteo-indices` of 2026-11-18 (its reference cases and open questions) and
+  CMP §1–§9; SPI and the meteorological indices get their specs after the SCS-CN, tc, unit hydrograph and flood
+  frequency families), the audit of the meteorological indices of 2026-11-18 and
   [ADR-0044](0044-normals-spells-frost-days-and-the-hydrothermal-season.md)
 - Amends: [ADR-0032](0032-meteorological-statistics-of-a-station-the-group-meteo.md) (point 5: the classes of a year
   and the fit of the SPI)
@@ -19,7 +18,7 @@ function whose inputs are numbers, arrays of numbers or choices, named with thei
 functions take dates, flags and years and return documents of months, years and periods, so their own signatures cannot
 be specs.
 
-Besides the conventions the research asked to state, the specs must settle one reading of a source: Kaczorowska's
+Besides the conventions the audit asked to state, the specs must settle one reading of a source: Kaczorowska's
 classes are ranges of whole percents while the code rounded the percentage with Python's `round`, a half to even, so
 74.5 % was very dry and 75.5 % dry, 110.5 % normal and 111.5 % wet (the classes were no longer intervals).
 
@@ -29,7 +28,7 @@ classes are ranges of whole percents while the code rounded the percentage with 
    formula of the group is a function of its own with the inputs of its spec (`fit_gamma(sums_mm)`,
    `spi_values(sums_mm, alpha, beta_mm, zero_probability)`, `year_precipitation_class(percent_of_normal)`, …), and the
    series function (`standardized_precipitation_index`, …) calls it for each month, year or day it reports, so every
-   result records the `formula_version` of the formulas it used (ADR-0050, point 5). What the series function does
+   result records the `formula_version` of the formulas it used ([ADR-0050](0050-formulas-declared-by-specs.md), point 5). What the series function does
    around them (the calendar, the WMO-No. 1203 rules, the reference period) is declared in each module's `TIER_B`
    table. A value the spec refuses for a precondition (fewer than three positive sums, sums all equal) leaves the
    series function's field `null` with its notice, as before; any other refusal is an error of the call.
@@ -57,7 +56,7 @@ classes are ranges of whole percents while the code rounded the percentage with 
 - `meteo spi` gives the same numbers but for the classes of years at exactly a half percent; its envelope carries
   `formula_versions` `spi_gamma_fit`, `spi`, `kaczorowska_class` and `month_precipitation_class`.
 - `meteo spells` gives the same spells and carries `formula_versions` `spell_lengths` (the length of the spell ending
-  on each day, from which `precipitation_spells` builds its spells); the year a spell counts in (ADR-0044) and the
+  on each day, from which `precipitation_spells` builds its spells); the year a spell counts in ([ADR-0044](0044-normals-spells-frost-days-and-the-hydrothermal-season.md)) and the
   yearly summaries are its Tier B.
 - `meteo precipitation` (`intensity`, `heavy`, `seasonality`) and `stats regime` give the same results but for the
   last digits of the ratios (SDII, R95pTOT, PCI, SI: at most 5·10⁻¹⁶ relative) and carry `formula_versions` `sdii`,
@@ -72,14 +71,14 @@ classes are ranges of whole percents while the code rounded the percentage with 
   and `sielianinov_class`; a month or season whose sum of temperatures is not positive has no coefficient, as before
   (the precondition of the spec). The months, the season of Miś (2026) and the means are its Tier B.
 - `hydrolog.statistics._climate` and `meteo_snow` have no Tier A formula (`SPECS` is empty): their WMO-No. 1203 rules,
-  years, rounding and snow-season conventions are their Tier B tables, so `docs/FORMULAS.md` shows every rule of the
+  years, rounding and snow-season conventions are their Tier B tables, so [`docs/FORMULAS.md`](../FORMULAS.md) shows every rule of the
   group with its source.
 - Breaking for library callers: `fit_gamma(sums_mm)` returns `(alpha, beta_mm, zero_probability)` and raises
   `InvalidParameterError` (`precondition_failed`) where it returned `None`; `spi_values` takes `beta_mm`;
   `year_precipitation_class` and `month_precipitation_class` take `percent_of_normal`, a number;
   `precipitation_concentration_index` returns a number and refuses a total of 0, `pci_class` and `si_class` take a
   number, and `seasonality_index` takes `monthly_mm`.
-- `docs/FORMULAS.md` lists the specs with their sources, ranges and reference cases; the frozen output of
+- [`docs/FORMULAS.md`](../FORMULAS.md) lists the specs with their sources, ranges and reference cases; the frozen output of
   climate_indices 3.2.0 on Warszawa-Okęcie 1991–2020 (`tests/oracles/spi_climate_indices_warszawa.csv`) checks the
   whole pipeline of the SPI.
 

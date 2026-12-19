@@ -1,16 +1,16 @@
-// The panel „Dane” of Sieć (plan S4, the mockup's steps; plan 2026-11-10-network-editor,
-// D7, D10): 1 the network (a new one, its file loaded from the disk or a hand-off
+// The panel „Dane” of Sieć (the mockup's steps): 1 the network (a new one, its file loaded
+// from the disk or a hand-off
 // („Wczytaj z Hydrografa”, which opens every network here), the subcatchments of a
 // hand-off added to it („Dodaj zlewnię z Hydrografa”), or saved as a network or a draft;
 // its name and description, then its time step and its rainfall, Hydrogram zlewni's step 2
-// bound to the network (plan 2026-11-10-network-wizard, D4: „Brak”, PMAXTP, a design
+// bound to the network („Brak”, PMAXTP, a design
 // hyetograph or a series at the network's step); the files it reads, read in the browser),
 // 2 its nodes (a list that chooses a node, with each node's peak after „Oblicz sieć”, and
-// „Dodaj węzeł”) and 3 the chosen node: where it came from when it came in a hand-off (plan
-// 2026-11-10-network-wizard, D9: its own origin in Hydrograf's words of its element, else
+// „Dodaj węzeł”) and 3 the chosen node: where it came from when it came in a hand-off (its
+// own origin in Hydrograf's words of its element, else
 // the hand-off's record, the network's origin), its id, description and downstream link,
 // and its settings; a subcatchment made from rainfall has its data in its own panel beside
-// this one (D1, D2: „Dane zlewni →”). Before a network is open, step 1 alone: a new
+// this one („Dane zlewni →”). Before a network is open, step 1 alone: a new
 // network, what to load, and the guide's worked example. A field that commits (`change`)
 // closes its step of the history.
 
@@ -33,7 +33,7 @@ import { BrowserFile, controlId, DescriptionField, FieldSlot, NodeForm } from ".
 /** The prefix of the ids of step 1's controls. */
 const NETWORK_PREFIX = "net";
 
-/** The sources of the network's rainfall (plan 2026-11-10-network-wizard, D4). */
+/** The sources of the network's rainfall. */
 const RAIN_KINDS = Object.freeze(["none", "pmaxtp", "design", "series"]);
 
 /**
@@ -125,7 +125,7 @@ export function EmptyNetwork({ note, onLoad, onNew }) {
 }
 
 /**
- * „Nowa sieć” (D10): an empty network to build on the canvas.
+ * „Nowa sieć”: an empty network to build on the canvas.
  *
  * @param {{onNew: () => void}} props the handler
  * @returns {object} the button
@@ -297,7 +297,7 @@ class NodeItem extends Component {
 }
 
 /**
- * Step 2: the list of nodes, a node chosen by its button, and „Dodaj węzeł” (D7: an
+ * Step 2: the list of nodes, a node chosen by its button, and „Dodaj węzeł” (an
  * element of the five types beside the chosen node, unconnected).
  *
  * @param {{skeleton: object[], words: Map<string, object>, values: Map<string, object>|null,

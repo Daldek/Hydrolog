@@ -2,12 +2,12 @@
 
 - Status: accepted
 - Date: 2026-12-07
-- Builds on: Nogat plan `docs/plans/2026-12-06-computation-tools.md` (approved by Fable for the author on 2026-12-06),
-  design F (one tool framework, `szkarpawa`) and C (a computation version per command), step F2; Nogat ECO-106
+- Builds on: the decision of 2026-12-06 on the computation tools: one tool framework (`szkarpawa`) and a computation
+  version per command; Nogat ECO-106
   (Szkarpawa, a run-time dependency in its own repository, DEV-15.6 amended), ECO-107 (a computation version per
   command; consumers carry results by it) and CMP-2.9 of standard 1.8 (`computation_version` and the reference corpus
-  `tests/reference/`); Szkarpawa `0.3.0`, the framework copied from Hydrolog's `develop` `2199720` (step F1) with the
-  hooks of Hydrolog's human output (`0.2.0`) and Fable's rule of 2026-12-07 for the corpus's comparison (`0.3.0`)
+  `tests/reference/`); Szkarpawa `0.3.0`, the framework copied from Hydrolog's `develop` `2199720` with the
+  hooks of Hydrolog's human output (`0.2.0`) and the rule of 2026-12-07 for the corpus's comparison (`0.3.0`)
 - Amends: [ADR-0001](0001-catalog-english-and-operation-ids.md) and
   [ADR-0002](0002-result-envelope-and-domain-documents.md) (the `Command` and `Option` model, the dispatch and the
   envelope are Szkarpawa's; the envelope, `commands list` and `commands schema` gain `computation_version`),
@@ -24,11 +24,11 @@ Hydrolog carried its own tool framework: the catalog model, the dispatch, the en
 canonical command lines, the framework's notices, the error registry generated into `_errors.py`, the settings, the
 formula versions, the CLI, the MCP server, `hydrolog server` with `nogat-server/1` and `nogat-job/1`, the agent guides,
 the commands `config show` and `commands list|schema|guide|batch`, and copies of Nogat's schemas under `schemas/nogat/`
-— about 25,000 lines. Nogat's plan of the computation tools puts Statystyk, Meteorolog and Oceanolog beside Hydrolog,
+— about 25,000 lines. Nogat's computation tools put Statystyk, Meteorolog and Oceanolog beside Hydrolog,
 each with the same interfaces; four copies of the framework would be four fixes per defect. ECO-106 makes that
 framework a library in its own repository, Szkarpawa (`szkarpawa`, MIT, same author), a run-time dependency pinned by
-tag; step F1 copied Hydrolog's framework from `develop` `2199720` and made it generic over a `Tool`. Step F2 moves
-Hydrolog onto it, in `0.13.0`, and removes Hydrolog's copy.
+tag; Szkarpawa's first version copied Hydrolog's framework from `develop` `2199720` and made it generic over a
+`Tool`. This decision moves Hydrolog onto it, in `0.13.0`, and removes Hydrolog's copy.
 
 ECO-107 and CMP-2.9 ask each command that computes for `computation_version`, an integer from 1, raised whenever the
 command's result or error for the same input and options can change, published in `commands list`, `commands schema`
@@ -108,15 +108,15 @@ Hydrograf imports `hydrolog.exceptions`, `hydrolog.operations`, `hydrolog.nogat_
    alone, a `Rendered(lines, title=False)`), `Tool.interval_estimates` (`quantiles` and `annual_median_values` show
    their `intervals` beside each estimate) and `Tool.result_view` (a result's `schematic` document, as
    `route network --include-schematic` returns it, shown as one line of its nodes, lines and grid, and
-   `schematic_svg` by its size). Szkarpawa `0.2.0` adds the last two hooks and the plain rendering at step F2's
-   request; the generic layout of every other result is the one Hydrolog's `cli/render.py` had.
+   `schematic_svg` by its size). Szkarpawa `0.2.0` adds the last two hooks and the plain rendering for this move;
+   the generic layout of every other result is the one Hydrolog's `cli/render.py` had.
 
 ## Consequences
 
 - The release that carries this is `0.13.0`, a minor release: it removes public Python names and changes a few
   outputs, while every command, option, result field, error code and exit code of `0.12.0` stays, and every result
   for the same input and options is the same (the corpus records them at version 1).
-- **Removed Python names**, with their replacements (`docs/CHANGELOG.md`, „Removed”): from `hydrolog.catalog`
+- **Removed Python names**, with their replacements ([`docs/CHANGELOG.md`](../CHANGELOG.md), „Removed”): from `hydrolog.catalog`
   `data_commands`, `get_command`, `command_schema`, `validate_command`, `check_command`, `run_command`,
   `format_command`, `parse_command`, `capture_warnings`, `catalog_document`, `input_schema`, `Command`, `Option`,
   `CommandResult`, `Document`, `ParsedCommand` and `NoticeSpec` (the functions of `hydrolog`, or `TOOL`'s methods;
@@ -145,7 +145,7 @@ Hydrograf imports `hydrolog.exceptions`, `hydrolog.operations`, `hydrolog.nogat_
   tests are deleted here, not kept twice). Contract tests read Nogat's schemas and the registry from
   `szkarpawa.schemas`.
 - Hydrograf's and Hydraulik's imports are unchanged; Obserwator can key a stored result by
-  `(program, command, computation_version)` (its step O1).
+  `(program, command, computation_version)`.
 
 ## Rejected
 

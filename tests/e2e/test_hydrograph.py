@@ -1,4 +1,4 @@
-"""„Hydrogram zlewni” (plan D13, D14, D16, slice S3; the author's three steps), browser.
+"""„Hydrogram zlewni” and its three steps in the browser.
 
 Against the real server of ``gui_server``: a first visit shows the three steps empty and
 runs nothing until a model is chosen; the guide's worked example (Kamiennik at

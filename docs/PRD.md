@@ -2,9 +2,9 @@
 
 ## Hydrolog - Hydrological Toolkit Library
 
-**Version:** 0.9.0
-**Date:** 2026-10-19
-**Status:** v0.9.0, the release of the Nogat ecosystem's standard 1.1 (v0.8.0 was the first joint release of the ecosystem, v0.8.1 its patch release)
+**Version:** 0.15.0 (implemented, not yet released)
+**Date:** 2026-12-17
+**Status:** v0.14.2 released (Nogat release set v0.9.0, standard 1.9); v0.15.0 implemented for the next release round
 
 ---
 
@@ -231,7 +231,7 @@ print(f"tc = {tc:.1f} min")
 
 **Acceptance criteria** (corrected in the hotfix of 2026-11-18, [ADR-0042](decisions/0042-the-euler-type-ii-storm-from-a-depth-duration-curve.md)):
 - [x] The blocks are the increments of the curve: the first in the peak interval, which starts at 0.3 of the duration rounded down to the step, the next ones before it back to t = 0, the rest after it; the storm holds the depth of its duration
-- [x] The published storms of DWD (Malitz 2009) and the itwh KOSTRA-DWD 2010R printouts are reproduced to their printing, and the peak blocks of an itwh KOSTRA-DWD 2020 printout and of the Wrocław monograph (Kaźmierczak and Kotowski 2012) (COMPUTATION_PATHS 3.15)
+- [x] The published storms of DWD (Malitz 2009) and the itwh KOSTRA-DWD 2010R printouts are reproduced to their printing, and the peak blocks of an itwh KOSTRA-DWD 2020 printout and of the Wrocław monograph (Kaźmierczak and Kotowski 2012) ([COMPUTATION_PATHS 3.15](COMPUTATION_PATHS.md#315-design-hyetographs-the-euler-type-ii-storm-euleriihyetograph-euler_ii-of-precip-hyetograph-hydrograph-generate-report-generate-and-route-network-hotfix-of-2026-11-18-adr-0042))
 
 ---
 
@@ -341,7 +341,7 @@ print(f"tc = {tc:.1f} min")
 #### US-M01: MCP server
 **As** a user of an MCP client (e.g. Claude Code)
 **I want** to call Hydrolog commands as tools
-**So that** the agent computes hydrology locally, without keys and without network access except for `precip pmaxtp`, whose tool fetches the PMAXTP depth of IMGW-PIB through Obserwator and says so (`openWorldHint`, ADR-0018)
+**So that** the agent computes hydrology locally, without keys and without network access except for `precip pmaxtp`, whose tool fetches the PMAXTP depth of IMGW-PIB through Obserwator and says so (`openWorldHint`, [ADR-0018](decisions/0018-pmaxtp-through-obserwator.md))
 
 **Acceptance criteria:**
 - [x] `hydrolog mcp [--allow-dir DIR]... [--allow-writes] [--tools FAMILIES]` (extra `hydrolog[mcp]`); the server output is always English
@@ -374,8 +374,8 @@ print(f"tc = {tc:.1f} min")
 - [x] Cascade of linear reservoirs with the exact kernel for any time step: `CascadeReach`, command `route cascade`
 - [x] Level-pool reservoir by storage indication from a storage-outflow table (inline or `rating_file`, optional stage, steps kept inside the limit of the table): `LevelPoolReach`, command `route level-pool`
 - [x] River network of subcatchments, reaches, reservoirs and junctions: `RoutingNetwork`, command `route network` (the document `hydrolog-network/1`, a hydrograph table per node in `--output-dir`)
-- [x] Subcatchments that make their own hydrograph from their own rainfall (`RainfallSource`: `DesignStorm`, `RainfallSeries`; `RunoffModel`: `CurveNumberRunoff` over `HydrographGenerator`), nodes, rainfall kinds, runoff models and reach methods as registered classes, `describe()` of every part, and the network written as a document, `RoutingNetwork.to_document()` (ADR-0012)
-- [x] Control points for an application that picks points on the streams: `ControlPointNetwork` (outlet first; `add_point`, `update_subcatchment`, `add_confluence`, `remove_point`; residual areas and channels given by the application) (ADR-0012)
+- [x] Subcatchments that make their own hydrograph from their own rainfall (`RainfallSource`: `DesignStorm`, `RainfallSeries`; `RunoffModel`: `CurveNumberRunoff` over `HydrographGenerator`), nodes, rainfall kinds, runoff models and reach methods as registered classes, `describe()` of every part, and the network written as a document, `RoutingNetwork.to_document()` ([ADR-0012](decisions/0012-network-objects-rainfall-and-runoff.md))
+- [x] Control points for an application that picks points on the streams: `ControlPointNetwork` (outlet first; `add_point`, `update_subcatchment`, `add_confluence`, `remove_point`; residual areas and channels given by the application) ([ADR-0012](decisions/0012-network-objects-rainfall-and-runoff.md))
 - [x] Hydraulics (levels, inundation, backwater, structures) stays out of scope; the documentation names Hydraulik, HEC-RAS and IMGW HD
 
 ### 2.16 Web GUI (ADR-0014)
@@ -387,8 +387,8 @@ print(f"tc = {tc:.1f} min")
 
 **Acceptance criteria:**
 - [ ] Section „Hydrogram zlewni” in three steps (Zlewnia: the watershed with CN, also read from a `WatershedParameters` JSON; Hietogram: the rainfall; Hydrogram: the UH model with the tc method it needs, then the SCS-CN losses); a valid change recomputes after 250 ms through `hydrograph generate`, and only the newest response is shown
-- [ ] The section starts empty; the guide's worked example (Kamiennik at Świerzawa: Hydrograf's outlet 51,01544 / 15,88984, p 1 %, 12 h, POT) fetched 101,82 mm on 2026-11-04 and shows 56,39 m³/s at 6:20 and 976 759 m³; switching the tc method, the AMC and the UH model gives the runs of the mockup (ADR-0018)
-- [ ] Under PMAXTP the depth comes from `precip pmaxtp` for the point, p, the duration and the method, read-only and kept with the inputs, so a reload does not fetch again; no hydrograph is computed until it is known (ADR-0018)
+- [ ] The section starts empty; the guide's worked example (Kamiennik at Świerzawa: Hydrograf's outlet 51,01544 / 15,88984, p 1 %, 12 h, POT) fetched 101,82 mm on 2026-11-04 and shows 56,39 m³/s at 6:20 and 976 759 m³; switching the tc method, the AMC and the UH model gives the runs of the mockup ([ADR-0018](decisions/0018-pmaxtp-through-obserwator.md))
+- [ ] Under PMAXTP the depth comes from `precip pmaxtp` for the point, p, the duration and the method, read-only and kept with the inputs, so a reload does not fetch again; no hydrograph is computed until it is known ([ADR-0018](decisions/0018-pmaxtp-through-obserwator.md))
 - [ ] Charts: the hydrograph with the hyetograph, the cumulative P, F and Pe, and the unit hydrograph of the run (`uh_times_min`, `uh_discharge_m3s_per_mm`); a table, the balance, the parameters and the notices in Polish
 - [ ] An invalid value (e.g. CN 150) shows on its field and keeps the last result, marked; ten fast edits send at most two runs and show the last
 - [ ] The CLI line shown under the result, run by the CLI, gives the same peak
@@ -399,9 +399,9 @@ print(f"tc = {tc:.1f} min")
 **So that** I get the hydrograph of every node without editing JSON by hand
 
 **Acceptance criteria:**
-- [ ] Section „Sieć i trasowanie”: the schematic drawn vertically with the outlet at the bottom by the page from its own inputs, also for an incomplete network and before the first run; a document with a `position` for every node opens as placed, one without takes Hydrolog's layout of its structure (`route schematic --structure-only`) as soon as the structure has no problem, whatever values the nodes miss (ADR-0023, ADR-0025)
-- [ ] The network's time step and rainfall come first, in step 1 „Sieć” (Hydrogram zlewni's step 2: PMAXTP fetched for a point and kept, a design hyetograph or a series); a subcatchment takes it („Jak w sieci”) unless it has its own, and one with neither is the problem „Brak opadu” of its node (plan `docs/plans/2026-11-10-network-wizard.md`, A2)
-- [ ] A node is chosen by a click, the arrow keys and Enter or Space, in the node list or in the node table (with „Opis” and „Odpływa do”), and opens its settings in „Dane”: a reach or a reservoir the form of its type and method (from `hydrolog-network-1.schema.json`), with a rating table editor; a subcatchment made from rainfall its panel beside „Dane”, Hydrogram zlewni's three steps with the same fields, order, checks and (i) explanations, mapped to the node by the one mapping of Hydrogram zlewni's hand-off (A1, A3)
+- [ ] Section „Sieć i trasowanie”: the schematic drawn vertically with the outlet at the bottom by the page from its own inputs, also for an incomplete network and before the first run; a document with a `position` for every node opens as placed, one without takes Hydrolog's layout of its structure (`route schematic --structure-only`) as soon as the structure has no problem, whatever values the nodes miss ([ADR-0023](decisions/0023-positions-and-descriptions-in-the-network.md), [ADR-0025](decisions/0025-the-structure-alone-in-the-schematic.md))
+- [ ] The network's time step and rainfall come first, in step 1 „Sieć” (Hydrogram zlewni's step 2: PMAXTP fetched for a point and kept, a design hyetograph or a series); a subcatchment takes it („Jak w sieci”) unless it has its own, and one with neither is the problem „Brak opadu” of its node
+- [ ] A node is chosen by a click, the arrow keys and Enter or Space, in the node list or in the node table (with „Opis” and „Odpływa do”), and opens its settings in „Dane”: a reach or a reservoir the form of its type and method (from `hydrolog-network-1.schema.json`), with a rating table editor; a subcatchment made from rainfall its panel beside „Dane”, Hydrogram zlewni's three steps with the same fields, order, checks and (i) explanations, mapped to the node by the one mapping of Hydrogram zlewni's hand-off
 - [ ] „Oblicz sieć” runs `route network`; the example's outlet values equal those of `route network`; a changed reach method shows its options and marks the results stale, and so do a link and a rename, while a move and a description do not
 - [ ] Results per node (chart and parameters); the SVG schematic draws the picture of the canvas, and the exported network document keeps the positions and descriptions
 
@@ -412,7 +412,7 @@ print(f"tc = {tc:.1f} min")
 
 **Acceptance criteria:**
 - [ ] Section „Statystyka przepływów”: a file (columns from its header, `date_column` for daily series) or pasted values; distributions and return periods; the probability plot and tables
-- [ ] The guide's annual maxima 1998–2023, pasted, give GEV by maximum likelihood „Q 1% = 307,3 m³/s” (the default fit is the L-moments, ADR-0021) and the KZGW notice in Polish (from the notice code `short_record`)
+- [ ] The guide's annual maxima 1998–2023, pasted, give GEV by maximum likelihood „Q 1% = 307,3 m³/s” (the default fit is the L-moments, [ADR-0021](decisions/0021-fit-methods-of-flood-frequency.md)) and the KZGW notice in Polish (from the notice code `short_record`)
 - [ ] „Do porównania” draws a chosen quantile on the hydrograph of „Hydrogram zlewni”
 
 #### US-G04: Calculators
@@ -454,17 +454,17 @@ print(f"tc = {tc:.1f} min")
 **Acceptance criteria:**
 - [ ] `hydrolog gui serve` (extra `hydrolog[gui]`) answers on 127.0.0.1:8070, `--no-browser` does not open a browser, and Ctrl+C or SIGTERM stops it with exit 0; without the extra it ends with `missing_dependency` and the hint `pip install "hydrolog[gui]"`
 - [x] `hydrolog gui serve --check` returns the plan (`hydrolog-plan/1` with `targets: []`, `url`, `port_free`) without serving; a host other than loopback adds the notice `exposed_without_auth`
-- [ ] The app of `hydrolog.gui.create_app` mounted at `/m/hydrolog/` serves the page and the API (the entry point `nogat.gui` and `gui_module()` were removed with the Latarnik plan's G8)
-- [ ] Every response carries the CSP and security headers of ADR-0014; cross-site writes are refused; the page keeps no session and the server keeps no file of the person's (ADR-0075, G4)
+- [ ] The app of `hydrolog.gui.create_app` mounted at `/m/hydrolog/` serves the page and the API (the entry point `nogat.gui` and `gui_module()` were removed)
+- [ ] Every response carries the CSP and security headers of [ADR-0014](decisions/0014-web-gui-enters-the-scope.md); cross-site writes are refused; the page keeps no session and the server keeps no file of the person's ([ADR-0075](decisions/0075-hydrolog-server-rest-from-the-catalog-jobs-and-nogat-server.md))
 - [ ] Both themes and the phone layout (390 px) work without console errors or CSP violations
 
 #### US-G08: The catalog behind the GUI
 **As** the GUI, or any other client of the catalog
 **I want** the CLI line of a call, stable notice codes with their values, the layout of a network and the unit hydrograph of a run
-**So that** I show and word everything from the catalog and compute nothing myself (ADR-0015)
+**So that** I show and word everything from the catalog and compute nothing myself ([ADR-0015](decisions/0015-catalog-additions-for-the-gui.md))
 
 **Acceptance criteria:**
-- [x] `format_command` and `parse_command` (in `hydrolog`; Szkarpawa's since 0.13.0, ADR-0080): every catalog example survives `format_command(parse_command(call))` and runs
+- [x] `format_command` and `parse_command` (in `hydrolog`; Szkarpawa's since 0.13.0, [ADR-0080](decisions/0080-hydrolog-on-szkarpawa.md)): every catalog example survives `format_command(parse_command(call))` and runs
 - [x] Every notice code in the registry `NOTICES` with its level, English template and `details` keys; no notice of any catalog example is `user_warning`
 - [x] `route schematic` returns `hydrolog-network-schematic/1` without values, equal to `RoutingNetwork.schematic()`
 - [x] `hydrograph generate` returns `uh_times_min` and `uh_discharge_m3s_per_mm`; the UH ordinates convolved with Pe give Q
@@ -473,11 +473,11 @@ print(f"tc = {tc:.1f} min")
 #### US-G09: Building a network as in HEC-HMS
 **As** a hydrologist who knows the basin model editor of HEC-HMS
 **I want** to place the elements of a network, connect each to the one below it, name and describe them and give their parameters in the browser
-**So that** I build a network for `route network` without writing `hydrolog-network/1` by hand (plan `docs/plans/2026-11-10-network-editor.md`, ADR-0023)
+**So that** I build a network for `route network` without writing `hydrolog-network/1` by hand ([ADR-0023](decisions/0023-positions-and-descriptions-in-the-network.md))
 
 **Acceptance criteria:**
 - [ ] „Nowa sieć” opens step 1 with the time step and „Opad sieci” first and an empty canvas that asks for the rainfall before the elements; its palette adds „Zlewnia”, „Odcinek”, „Zbiornik”, „Złącze” and „Wylot” (Hydrolog's five node types; HEC-HMS's source is a subcatchment given its hydrograph, its diversion has no counterpart)
-- [ ] The guide's three-subcatchment network built from empty by the mouse, by the keyboard alone and without any drag, each subcatchment in its panel, gives the outlet values of the guide's file; „Uporządkuj” lays its structure out before any value is given (ADR-0025)
+- [ ] The guide's three-subcatchment network built from empty by the mouse, by the keyboard alone and without any drag, each subcatchment in its panel, gives the outlet values of the guide's file; „Uporządkuj” lays its structure out before any value is given ([ADR-0025](decisions/0025-the-structure-alone-in-the-schematic.md))
 - [ ] After every edit the structure is checked with the library's reasons (`cycle`, `upstream_count`, `no_outlet`, `disconnected_node`...), every problem at once, marked on its node and listed in „Problemy sieci”; a refused link says its reason, a second inflow into a reach, a reservoir or the outlet offers „Wstaw złącze”, and Hydrolog confirms every complete network (`route schematic`)
 - [ ] Ids are checked as the library checks them and every `from` follows a rename; a description is plain text of up to 500 characters; „Usuń i połącz” bridges a removed node; „Cofnij” and „Ponów” go through 100 steps
 - [ ] „Zapisz sieć” (or „Zapisz szkic” for a network with problems) downloads `hydrolog-network/1` with the positions and descriptions; it reopens as placed and `route network --schematic` draws the same picture
@@ -487,7 +487,7 @@ print(f"tc = {tc:.1f} min")
 #### US-G10: A network delineated by Hydrograf opens ready
 **As** a hydrologist who delineates a network at control points in Hydrograf
 **I want** it to open in Sieć laid out, with the origin of each node, and to keep those origins when I hand it on
-**So that** I give only what Hydrograf leaves to Hydrolog (the network's rainfall, the section of each reach) and still know where every value came from (plan `docs/plans/2026-11-10-network-wizard.md`, A6; Nogat's `node_provenance`)
+**So that** I give only what Hydrograf leaves to Hydrolog (the network's rainfall, the section of each reach) and still know where every value came from (Nogat's `node_provenance`)
 
 **Acceptance criteria:**
 - [ ] A hand-off of a network opens in Sieć at the structure's layout, its subcatchments through the mapping of Hydrogram zlewni's inputs, every node with its origin by Nogat's precedence (the node's own `node_provenance` entry, else the hand-off's `provenance`); a key that names no node is left out, named in the load's note, and the network still opens
@@ -528,12 +528,14 @@ print(f"tc = {tc:.1f} min")
 - Python >= 3.12
 - NumPy >= 1.24
 - SciPy >= 1.10 (required since v0.7.0; statistical distributions, gamma function, optimization)
+- platformdirs >= 4.0
+- szkarpawa 0.5.0 (since v0.13.0, the framework of the Nogat computation tools, [ADR-0080](decisions/0080-hydrolog-on-szkarpawa.md)) and statystyk's next patch release (since v0.14.0, the general statistics Hydrolog's hydrological statistics and its GUI use, [ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)): Git dependencies pinned at candidate-26 commits before their release tags; meteorolog 0.1.1 was one through 0.14.x only (the `meteo` aliases)
 - Matplotlib >= 3.7 (optional, visualization module)
 - Seaborn >= 0.12 (optional, visualization module)
 - rasterio >= 1.3, pyproj >= 3.6 (optional, extra `[raster]`: HSG from rasters)
 - mcp >= 2.3, < 3 (optional, extra `[mcp]`: MCP server)
-- starlette >= 1.10, < 2, uvicorn >= 0.54, < 1 (optional, extra `[gui]`: web GUI)
-- obserwator >= 3.1.0, < 4 (optional, extras `[pmaxtp]` and `[gui]`: the PMAXTP depth of `precip pmaxtp`)
+- starlette >= 1.10, < 2, uvicorn >= 0.54, < 1 (optional, extras `[server]` and `[gui]`: `hydrolog server` and the web GUI)
+- obserwator >= 3.1.0, < 4 (optional, extras `[pmaxtp]`, `[server]` and `[gui]`: the PMAXTP depth of `precip pmaxtp`; `[tool.uv.sources]` pins a candidate-26 commit pending `v3.11.0`)
 - No dependency on GeoPandas/Shapely in the core
 
 ---
@@ -552,7 +554,7 @@ print(f"tc = {tc:.1f} min")
 - Input data: NumPy arrays, basic Python types
 - Thread-safe (no global state)
 - Input/output operations (CSV/JSON files) only in the operations/catalog layer and in the CLI, MCP server and GUI, apart from GeoTIFF in `hydrolog.soil.raster` and a report's file in `HydrologyReportGenerator`; calculation classes do not read files
-- No data downloading and no network access, except `precip pmaxtp`, which fetches the PMAXTP depth of a point from IMGW-PIB through Obserwator (extra `pmaxtp`, ADR-0018); other data is supplied as files by Obserwator and Kartograf
+- No data downloading and no network access, except `precip pmaxtp`, which fetches the PMAXTP depth of a point from IMGW-PIB through Obserwator (extra `pmaxtp`, [ADR-0018](decisions/0018-pmaxtp-through-obserwator.md)); other data is supplied as files by Obserwator and Kartograf
 
 ---
 
@@ -588,7 +590,7 @@ print(f"tc = {tc:.1f} min")
 - [x] `precipitation.interpolation` - IDW, Thiessen, isohyets, arithmetic mean
 - [x] `network.classification` - Strahler, Shreve
 - [x] `network.parameters` - network indices (drainage density, bifurcation ratio)
-- [ ] `precipitation.scenarios` - PMAXTP integration (since v0.8.0 the PMAXTP depth of a point is `precip pmaxtp`, fetched through Obserwator, ADR-0018)
+- [ ] `precipitation.scenarios` - PMAXTP integration (since v0.8.0 the PMAXTP depth of a point is `precip pmaxtp`, fetched through Obserwator, [ADR-0018](decisions/0018-pmaxtp-through-obserwator.md))
 - [x] Tests and documentation (210 tests)
 
 ### v0.4.0 - CLI + advanced UH models *(completed)*
@@ -605,7 +607,7 @@ print(f"tc = {tc:.1f} min")
   - [x] Water balance, CN curve, hypsometric curve
   - [x] River network statistics, rain gauge station map
   - [x] Dashboard with full calculation results
-- [x] `precipitation.hyetograph` - Euler Type II (DVWK) (until 0.8.1 an approximation with fixed `r^-0.7` weights that took only the total; since the hotfix of 2026-11-18 the storm of ATV-DVWK-A 118 from a depth-duration curve, ADR-0042)
+- [x] `precipitation.hyetograph` - Euler Type II (DVWK) (until 0.8.1 an approximation with fixed `r^-0.7` weights that took only the total; since the hotfix of 2026-11-18 the storm of ATV-DVWK-A 118 from a depth-duration curve, [ADR-0042](decisions/0042-the-euler-type-ii-storm-from-a-depth-duration-curve.md))
 - [x] `runoff.nash_iuh` - Lutz method (estimating n, K from catchment characteristics)
 - [x] Tests and documentation (538 tests)
 
@@ -642,27 +644,50 @@ print(f"tc = {tc:.1f} min")
 - [x] `catalog`, `operations` - a catalog of 62 commands in 17 groups and the operations layer
 - [x] `cli` - CLI generated from the catalog (breaking change: the former syntax was removed)
 - [x] `mcp` - MCP server (`hydrolog mcp`, extra `[mcp]`)
-- [x] `agent_guide` - `AGENTS.md` and `llms.txt` generated from the catalog (since 0.13.0 by Szkarpawa from the guide of `hydrolog.tool.TOOL`, ADR-0080)
+- [x] `agent_guide` - `AGENTS.md` and `llms.txt` generated from the catalog (since 0.13.0 by Szkarpawa from the guide of `hydrolog.tool.TOOL`, [ADR-0080](decisions/0080-hydrolog-on-szkarpawa.md))
 - [x] `soil` - HSG from texture rasters (extra `[raster]`), removal of the Kartograf dependency
 - [x] Result serialization (`JsonResultMixin`), `ERROR_CODES` error registry
-- [x] Calculation fixes: Fisher-Tippett for minima, Clark UH for D that is not a multiple of the step, calculation report, StreamNetwork, RatingCurve (details: CHANGELOG)
-- [x] Station analyses for Obserwator's series: the groups `stats`, `hydrometrics` and `meteo` (ADR-0029 to ADR-0033)
-- [x] `gui` - the web GUI (`hydrolog gui serve`, extra `[gui]`, ADR-0014; section 2.16)
+- [x] Calculation fixes: Fisher-Tippett for minima, Clark UH for D that is not a multiple of the step, calculation report, StreamNetwork, RatingCurve (details: [CHANGELOG](CHANGELOG.md))
+- [x] Station analyses for Obserwator's series: the groups `stats`, `hydrometrics` and `meteo` ([ADR-0029](decisions/0029-station-analyses-for-obserwator.md) to [ADR-0033](decisions/0033-review-of-the-station-analyses.md))
+- [x] `gui` - the web GUI (`hydrolog gui serve`, extra `[gui]`, [ADR-0014](decisions/0014-web-gui-enters-the-scope.md); section 2.16)
 - [ ] Empirical peak flow formulas (Punzet, Bogdanowicz-Stachy) - after v0.9.0
 - [ ] Complete API documentation (MkDocs/Sphinx) - after v0.9.0
-- [ ] Publication on PyPI - after v0.9.0, with the rename to `nogat-hydrolog`; v0.9.0 installs from its Git tag
+- [ ] Publication on PyPI - with the rename to `nogat-hydrolog`; until then a release installs from its Git tag
 
 ### v0.8.0 - Flood routing *(released 2026-11-16, ADR-0007)*
-- [x] `routing` and the command group `route`: `Hydrograph`, `Reach`, lag (`route lag`), Muskingum (`route muskingum`), Muskingum-Cunge (`route muskingum-cunge`), cascade of linear reservoirs (`route cascade`), level-pool reservoir (`route level-pool`), river network (`route network`) (plan: `docs/plans/2026-10-24-flood-routing.md`)
+- [x] `routing` and the command group `route`: `Hydrograph`, `Reach`, lag (`route lag`), Muskingum (`route muskingum`), Muskingum-Cunge (`route muskingum-cunge`), cascade of linear reservoirs (`route cascade`), level-pool reservoir (`route level-pool`), river network (`route network`)
 
 ### v0.9.0 - Formulas declared by specs (Nogat's computation standard)
-- [x] `nogat_formulas` - Nogat's reference module; every Tier A formula declared by its `FormulaSpec` with ranges, sources, reference cases and a `formula_version`, carried by results in `formula_versions` (ADR-0050); `docs/FORMULAS.md` and the handbook `docs/podrecznik/` generated from the specs
-- [x] Gross formula defects fixed (Nogat CMP-9.1): the Euler type II storm from a depth-duration curve (ADR-0042), Kirpich's and the NRCS lag constants, maximum likelihood and least squares of the frequency analyses, the rating curve fit (ADR-0071)
-- [x] The notice `outside_applicability` (CMP-3.3, ADR-0070, was `outside_typical_range`)
+- [x] `nogat_formulas` - Nogat's reference module; every Tier A formula declared by its `FormulaSpec` with ranges, sources, reference cases and a `formula_version`, carried by results in `formula_versions` ([ADR-0050](decisions/0050-formulas-declared-by-specs.md)); [`docs/FORMULAS.md`](FORMULAS.md) and the handbook `docs/podrecznik/` generated from the specs
+- [x] Gross formula defects fixed (Nogat CMP-9.1): the Euler type II storm from a depth-duration curve ([ADR-0042](decisions/0042-the-euler-type-ii-storm-from-a-depth-duration-curve.md)), Kirpich's and the NRCS lag constants, maximum likelihood and least squares of the frequency analyses, the rating curve fit ([ADR-0071](decisions/0071-the-rating-curve-fit-by-trial-values-of-h0.md))
+- [x] The notice `outside_applicability` (CMP-3.3, [ADR-0070](decisions/0070-the-notice-outside-applicability.md), was `outside_typical_range`)
 - [x] File names `hydrolog_<content>_<qualifiers>.<ext>` (Nogat DEV-19.21), ČHMÚ as `chmu`, Nogat's GUI kit 1.1.0 and standard 1.1
-- [x] A station's series `hydrolog-series/1` as an `input_file` (ADR-0068)
+- [x] A station's series `hydrolog-series/1` as an `input_file` ([ADR-0068](decisions/0068-a-stations-series-as-an-input-file.md))
+
+### v0.10.0 - Interval estimates and hydrological signatures *(released 2026-11-25; patches v0.10.1, v0.10.2)*
+- [x] Intervals of the quantiles of `stats flood-frequency` and `stats low-flow` and of the median annual flow-duration curve of `stats duration-curve` (`intervals`, `confidence_level`; [ADR-0074](decisions/0074-intervals-of-the-quantiles-and-of-the-median-annual-flow-duration-curve.md))
+- [x] Five hydrological signatures with CAMELS-PL 2.1.0 as reference cases ([ADR-0073](decisions/0073-the-signatures-of-camels-pl-as-reference-cases.md))
+
+### v0.11.0 - `hydrolog server` and the charts of Nogat's kit *(released 2026-12-01; patch v0.11.1)*
+- [x] `hydrolog server`, the REST interface `/api/v1` of the catalog with its jobs (extra `[server]`, [ADR-0075](decisions/0075-hydrolog-server-rest-from-the-catalog-jobs-and-nogat-server.md)); the web GUI as its client, without a session or uploads
+- [x] The GUI's charts drawn by Nogat's kit chart module, with zoom and pan ([ADR-0076](decisions/0076-the-charts-are-nogats-kit-chart-module.md))
+- [x] v0.11.1: English identifiers in the GUI's addresses and the public names ([ADR-0077](decisions/0077-english-identifiers-in-the-guis-addresses-and-the-public-names.md)), the start page's Open Graph tags ([ADR-0078](decisions/0078-the-start-pages-open-graph-tags-from-nogat-gui.md))
+
+### v0.12.0 - The parts of the homogeneity tests *(released 2026-12-06)*
+- [x] `before` and `after` of `stats homogeneity` and the short months of a winter of `meteo snow` ([ADR-0079](decisions/0079-the-parts-of-the-homogeneity-tests-and-the-short-months-of-a-winter.md)); the deprecated names of the 0.11.x line removed
+
+### v0.13.0 - Hydrolog on Szkarpawa *(released 2026-12-08, ADR-0080)*
+- [x] The framework (catalog model, dispatch, envelope, error registry, settings, CLI, MCP, `hydrolog server`, guides) is the dependency `szkarpawa`; Hydrolog declares `hydrolog.tool.TOOL`
+- [x] `computation_version` of every command and the reference corpus `tests/reference/` (Nogat CMP-2.9)
+
+### v0.14.0 - The general statistics in Statystyk, the meteorological in Meteorolog *(released 2026-12-08, ADR-0081; patches v0.14.1, v0.14.2)*
+- [x] Fifteen `stats` and `meteo` commands are deprecated aliases of `statystyk` and `meteorolog` commands, removed in 0.15.0; `hydrolog.statistics` keeps the hydrological statistics on Statystyk's library
+- [x] v0.14.1 and v0.14.2: the subnormal tolerance of two scaling properties, Obserwator's pin `v3.9.7` and then `v3.9.8`
+
+### v0.15.0 - The aliases removed *(not yet released, ADR-0081)*
+- [x] The fifteen deprecated aliases of 0.14.x (`stats flood-frequency`, `meteo spi`, …) and the dependency on Meteorolog removed (Nogat ECO-108): a call of a removed name is an unknown command
 
 ---
 
-**Document version:** 0.9.0
-**Last updated:** 2026-11-22
+**Document version:** 0.15.0 (implemented, not yet released)
+**Last updated:** 2026-12-17

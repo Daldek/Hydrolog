@@ -1,4 +1,4 @@
-// The canvas of „Sieć i trasowanie” (plan 2026-11-10-network-editor, D1, D5 to D8, D12):
+// The canvas of „Sieć i trasowanie”:
 // the network drawn from the section's inputs as inline SVG, turned like ADR-0013's picture
 // (the sources at the top, the outlet at the bottom), every edge by rule D from the cells
 // of its two nodes and the lines ranked as the library ranks them (geometry.js). A node is
@@ -7,7 +7,7 @@
 // to the nearest node in their direction.
 //
 // The network is edited here, every action by a pointer, by keys and by a single pointer
-// without a drag (D7): the palette adds the five elements (a drag onto a cell, a click and
+// without a drag: the palette adds the five elements (a drag onto a cell, a click and
 // then a cell, Enter beside the chosen node; `D` adds an inflow above a node); a drag from
 // a node's handle onto another node, `P` and the arrows, or „Połącz z…” and a click
 // connects it, graph.js judging the link on the target before the drop („✓” or „⊘”) and a
@@ -21,7 +21,7 @@
 //
 // The problems of the structure and of the values mark their nodes („!” beside the glyph,
 // in the tooltip and the name: never colour alone), the links of a cycle are dashed, and
-// an edge that runs through another node is a hint (D5); the list above the picture names
+// an edge that runs through another node is a hint; the list above the picture names
 // them all, each item choosing its node. Nothing sets a `style` attribute of the picture
 // (the page's CSP): the classes live in app.css, and the marks of editing (handles,
 // selection, problems, the drop and the verdict) hide while the PNG is copied.
@@ -58,10 +58,10 @@ const DRAG_PX = 4;
 /** How long a touch rests on a node before it opens the node's menu [ms]. */
 const LONG_PRESS_MS = 550;
 
-/** How long moves of one node by keys stay one step of the history [ms] (D9). */
+/** How long moves of one node by keys stay one step of the history [ms]. */
 const KEY_MOVES_MS = 1000;
 
-/** The five elements of the palette, in the order of the legend (D2). */
+/** The five elements of the palette, in the order of the legend. */
 export const PALETTE = Object.freeze(["subcatchment", "reach", "reservoir", "junction", "outlet"]);
 
 /** The handle of a node: its centre below the node's [px] and its target's radius (24 px across). */
@@ -120,7 +120,7 @@ function labelOf(id, words, value) {
 }
 
 /**
- * The accessible name of a node (D12): its id, kind, description, result and problems,
+ * The accessible name of a node: its id, kind, description, result and problems,
  * and the edges that run through it.
  *
  * @param {{id: string, type: string}} node the node
@@ -150,7 +150,7 @@ function nodeName(node, words, value, notes = {}) {
 }
 
 /**
- * A node of the canvas: a button (D12) with its glyph, label, problem mark and handle. It
+ * A node of the canvas: a button with its glyph, label, problem mark and handle. It
  * is drawn again only when what it shows changes (`look`, all of it as one text), so an
  * edit of a network of hundreds of nodes redraws the nodes it touched, not every node.
  *
@@ -221,7 +221,7 @@ class CanvasLine extends Component {
 }
 
 /**
- * The hit line of an edge (24 px wide, D12) with its name: a click chooses the link. It is
+ * The hit line of an edge (24 px wide) with its name: a click chooses the link. It is
  * drawn again only when the edge changes (`look`).
  *
  * @param {{look: string, edge: {from: string, to: string, key: string, line: string}}}
@@ -305,7 +305,7 @@ function CanvasMenu({ menu, onClose }) {
 }
 
 /**
- * „Wstaw złącze” (D7, Q7): the offer of a junction when a node would take a second inflow
+ * „Wstaw złącze”: the offer of a junction when a node would take a second inflow
  * where it takes one, with „Anuluj”; its first button takes the focus, Escape cancels.
  *
  * @param {{offer: {from: string, to: string}, skeleton: object[], onAccept: () => void,
@@ -343,8 +343,8 @@ export function JunctionOffer({ offer, skeleton, onAccept, onCancel }) {
 }
 
 /**
- * The list „Problemy sieci (n)” above the picture (D8) and the hints of edges that run
- * through nodes (D5): each item of a node chooses it.
+ * The list „Problemy sieci (n)” above the picture and the hints of edges that run
+ * through nodes: each item of a node chooses it.
  *
  * @param {{problems: Array<{key: string, reason: string, text: string, node: string|null}>,
  *   hints: Array<{key: string, text: string, node: string}>, onChoose: (id: string) =>
@@ -831,7 +831,7 @@ export function NetworkCanvas({
       active: false,
       target: null,
     };
-    // A long press of a finger opens the node's menu (D7, D12)
+    // A long press of a finger opens the node's menu
     if (event.pointerType === "touch") {
       pressTimer.current = setTimeout(() => {
         const current = drag.current;
@@ -1098,8 +1098,8 @@ export function NetworkCanvas({
       case " ":
         if (!node) return;
         event.preventDefault();
-        // Enter is the key of a node's parameters: a subcatchment's panel takes the focus
-        // (plan 2026-11-10-network-wizard, D2); Space only chooses
+        // Enter is the key of a node's parameters: a subcatchment's panel takes the focus;
+        // Space only chooses
         onSelect(node, true, event.key === "Enter");
         return;
       case "d":

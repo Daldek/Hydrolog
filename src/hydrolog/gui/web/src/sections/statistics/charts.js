@@ -1,10 +1,10 @@
-// The charts of „Statystyka przepływów”: the probability plot on Gumbel paper (plan D12), the
-// probability density and the distribution function against Q (plan 2026-11-06, D3). The
+// The charts of „Statystyka przepływów”: the probability plot on Gumbel paper, the
+// probability density and the distribution function against Q. The
 // annual maxima are points at their empirical exceedance probability (on the density chart
 // a rug on the Q axis), each combination of a distribution and a fit method shown a curve
 // through the quantiles and densities Statystyk computed (a dense grid of return periods,
-// else the periods of the run): the distribution's colour, the method's line style (plan
-// 2026-11-06, D7), the active one thick, the others dimmed; a legend keys the colours and
+// else the periods of the run): the distribution's colour, the method's line style, the
+// active one thick, the others dimmed; a legend keys the colours and
 // the line styles, and a curve's name holds its method when more than one is drawn (the
 // density and distribution-function charts then read the active curve only). On the
 // probability plot the chosen quantile of the active combination is marked with guides to

@@ -1,5 +1,5 @@
-// The words of the editor's problems and refusals (plan 2026-11-10-network-editor, D7,
-// D8): a problem of the structure (editor/graph.js) or an error of Hydrolog with the same
+// The words of the editor's problems and refusals: a problem of the structure
+// (editor/graph.js) or an error of Hydrolog with the same
 // details (`reason`, `node_id`, `other_id`, `upstream_id`, `nodes`, `downstream`, `type`,
 // `found`) in Polish, and why a link or a new inflow is refused, after „Nie można: ”.
 
@@ -192,7 +192,7 @@ export function refusalText(verdict, skeleton, from, to) {
 }
 
 /**
- * Why a node takes no more inflows (D7: „Dodaj dopływ”), after „Nie można: ”; null when
+ * Why a node takes no more inflows („Dodaj dopływ”), after „Nie można: ”; null when
  * it takes one more.
  *
  * @param {{id: string, type: string, from: string[]|null}} node the node

@@ -1,5 +1,5 @@
 /*
- * The print view (plan D14, D18 „Raport do druku”): the shown section on A4 in one column,
+ * The print view („Raport do druku”): the shown section on A4 in one column,
  * its charts first, then the results (tiles, notes, balance, parameters, a received
  * hand-off, the command line, the providers' lines of the data) and the data with their
  * source (provenance); no controls. PDF is the browser's „Zapisz jako PDF”. Linked with

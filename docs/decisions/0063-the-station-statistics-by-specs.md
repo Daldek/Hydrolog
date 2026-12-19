@@ -4,8 +4,8 @@
 - Date: 2026-11-19
 - Builds on: [ADR-0050](0050-formulas-declared-by-specs.md) (formulas declared by specs), Nogat's computation standard
   (CMP-1.1 tiers, CMP-1.2 delegated computations, CMP-2.2 Tier B tables, CMP-3.1 to CMP-3.5, CMP-5.1, CMP-6) and the
-  literature research of the formulas of 2026-11-18 (trend and regime; flood frequency, sections on the duration curve,
-  the threshold level method, the baseflow and the volumes; observation conventions; TRIAGE T21, T22, T30)
+  audit of the formulas of 2026-11-18 (trend and regime; flood frequency, sections on the duration curve, the
+  threshold level method, the baseflow and the volumes; observation conventions)
 - Amends: [ADR-0022](0022-homogeneity-tests.md) (Pettitt's test and the exact K-S p are specs),
   [ADR-0031](0031-regime-seasonality-harmonics-sens-slope-and-baseflow.md) (the shares of the harmonics, the coverage of
   a year, the baseflow index of a year without flow, Sen's bound), [ADR-0041](0041-implausible-rating-curves-flagged-not-refused.md)
@@ -18,7 +18,7 @@ The station statistics are the analyses that Obserwator stores for every gauge (
 `duration_curve.*`, `baseflow.Q`, `regime.Q`, `seasonality.*`, `harmonics.*`, `characteristic.*`,
 `low_flow_sequences.*`, `threshold_events.*`, `runoff_volume.Q`, `rating_curve*`, `water_level_zones.H`): tests,
 estimators, indices, classifications and a model fit, and, around them, calendars, counts of days and sums by
-definition. They are the third family to get specs (plan of the computation standard, step 5). Their functions took
+definition. They are the third family to get specs. Their functions took
 whole daily series with dates and mixed the formula with the calendar, checked their inputs by hand, and several
 returned what the standard forbids: a baseflow index NaN for a year without flow, shares of variance of −0.63 and 1.47
 from the harmonics of a summer, an infinite interval at the largest level below 1, a p-value of 0, catalog ranges that
@@ -55,7 +55,7 @@ offered 1 or 100 where the commands refuse them.
    in their constructors (`RatingCurve`); their methods refuse through the specs.
 3. **Evidence.** A published case is a reference case; an R run, an analytic signal or a re-implementation is an
    oracle (CMP-1.7), so the rating fit, whose only numbers are R's `nls`, is `oracle only`. The R outputs of the
-   research are copied byte for byte into `tests/oracles/` (`trend_regime`, `baseflow`, `rating_curve`) with a copy in
+   audit are copied byte for byte into `tests/oracles/` (`trend_regime`, `baseflow`, `rating_curve`) with a copy in
    the reader's commented-header format beside them, never regenerated; IMGW-PIB's files are kept with their
    attribution (`tests/oracles/characteristic`, `tests/fixtures/imgw_klodzko`). Hydrolog's own rules without a source
    are said so: the recession constant and the spring share are `oracle only`, the plausibility rule and Rybczyński's
@@ -88,15 +88,15 @@ offered 1 or 100 where the commands refuse them.
 
 ## Consequences
 
-- Breaking (CHANGELOG): new refusals with the standard's `details.reason`, the `null` CV and baseflow index, the
+- Breaking ([CHANGELOG](../CHANGELOG.md)): new refusals with the standard's `details.reason`, the `null` CV and baseflow index, the
   unclipped interval, the harmonics' shares and coverage, the rating fit's error code and its numbers within 4·10⁻⁶,
   the two renamed parameters, the cap of Sen's slope, the duration curve within 2·10⁻¹⁵ of the range.
 - Obserwator's stored analyses carry `formula_versions`; `harmonics.*` of years with gaps or several harmonics and
   `rating_curve*` are recomputed; its texts need `unreferenced_formula` and `years_without_fit`. The other stored values
   do not change.
 - Open: whether the runs of the threshold level method are Tier B (here: nothing is estimated) or Tier A like the
-  ETCCDI spells of the meteorological statistics (ADR-0059); the recession constant of WMO-No. 1029; the sources of
-  Rybczyński, Byczkowski (second-degree medians) and Dynowska (1997), which the author provides (plan, step 9).
+  ETCCDI spells of the meteorological statistics ([ADR-0059](0059-the-meteorological-indices-by-specs.md)); the recession constant of WMO-No. 1029; the sources of
+  Rybczyński, Byczkowski (second-degree medians) and Dynowska (1997), which are still to be provided.
 
 ## Alternatives considered
 

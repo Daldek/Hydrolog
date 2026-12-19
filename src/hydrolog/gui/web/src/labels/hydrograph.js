@@ -1,6 +1,6 @@
 /**
- * Texts of „Hydrogram zlewni” (plan D13, slice S3; the author's three steps of
- * 2026-11-04): the three steps of the panel Dane (Zlewnia, Hietogram, Hydrogram: the
+ * Texts of „Hydrogram zlewni”: the three steps of the panel Dane (Zlewnia, Hietogram,
+ * Hydrogram: the
  * model with its tc, its parameters and the losses), the field checks (errors and
  * warnings, the summary of step 3), the charts and the table of the centre, and the
  * results, notes, balance, parameters and exports of the panel Wyniki. Field labels

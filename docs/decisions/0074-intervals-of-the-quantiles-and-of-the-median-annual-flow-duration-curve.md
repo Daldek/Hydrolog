@@ -6,8 +6,7 @@
   interval of the quantiles of an L-moments fit)
 - Amended by [ADR-0076](0076-the-charts-are-nogats-kit-chart-module.md) (2026-11-30): decision 8's `band` series is
   drawn by Nogat's kit chart module itself
-- Builds on: Nogat plan `2026-11-24-interval-estimation`, step H1 (approved by the author on 2026-11-24: „Przedziały
-  ufności: 1. liczymy oba; 2, 3, 4, 5, 6 – ok.”), Nogat ECO-091 (intervals beside point estimates, computed by Hydrolog,
+- Builds on: the decision of 2026-11-24 on interval estimation, Nogat ECO-091 (intervals beside point estimates, computed by Hydrolog,
   shown by Obserwator), CMP-2.3 and CMP-6.11 of Nogat's computation standard, ECO-090 (one chart module in the kit),
   [ADR-0050](0050-formulas-declared-by-specs.md)
 
@@ -18,18 +17,18 @@ precipitation quantiles Q_p and P_max,p of four distributions by four methods, t
 the negated annual minima, and the period-of-record flow-duration curve, whose spec said its confidence intervals were
 not computed. A design value at T of 100 to 1000 years from 30 to 60 maxima is an extrapolation, the regulation (Dz.U.
 2026 poz. 692, annex 3, note 3) adds to the check flood its error at the confidence 0.84, and KZGW (2017) computes it as
-the upper bound of a one-sided interval; the handbook said „Hydrolog tej poprawki ani przedziału ufności nie liczy”. The
-author's feedback #13 to Obserwator asked for interval estimates beside the point estimates, Hydrolog computing them and
+the upper bound of a one-sided interval; the handbook said „Hydrolog tej poprawki ani przedziału ufności nie liczy”.
+Feedback #13 to Obserwator asked for interval estimates beside the point estimates, Hydrolog computing them and
 Obserwator showing them (ECO-059); ECO-091 fixed their shape for the ecosystem: two-sided, central, at each
 `confidence_level` asked, Obserwator storing 0.95 and 0.68. The cost has to fit Obserwator's on-request computation of
-30 s and its build of every station: the L-moments fits already run 999 parametric bootstrap refits (ADR-0048), a
+30 s and its build of every station: the L-moments fits already run 999 parametric bootstrap refits ([ADR-0048](0048-anderson-darling-critical-values-by-a-parametric-bootstrap.md)), a
 maximum-likelihood refit takes about 0.15 s.
 
 ## Decision
 
 1. **An L-moments fit: the percentile interval of a parametric bootstrap** (spec `quantile_interval_bootstrap`,
    `formula_version` 1, status oracle only). The 999 samples of n values drawn from the fit with the seed 20261118 and
-   refitted by L-moments, which already give `ad_critical_values` (ADR-0048, same samples, same refits), give per return
+   refitted by L-moments, which already give `ad_critical_values` ([ADR-0048](0048-anderson-darling-critical-values-by-a-parametric-bootstrap.md), same samples, same refits), give per return
    period the quantiles of the K refits kept; the bounds are their empirical quantiles at (1 − c)/2 and (1 + c)/2 by
    type 6 of Hyndman and Fan (positions i/(K + 1); numpy's `weibull`, R's type 6), with K = 999 the 25th refit from each
    end at 0.95 and the 160th at 0.68 (Efron and Tibshirani 1993, ch. 13; Hosking and Wallis 1997; Kyselý 2008 for the
@@ -53,7 +52,7 @@ maximum-likelihood refit takes about 0.15 s.
    ex. 3.4 (Weibull, the Świślina at Rzepin) is no reference case: KZGW applies eq. 3.57 to Q_T instead of Q_T − ε
    (5.24 against 4.88 m³/s at p = 10 %), and its source, Heo, Salas and Kim (2001), is closed access (CMP-5.2).
 3. **No interval for the method of moments and least squares.** Their refits are iterative searches; a bootstrap would
-   take minutes per call (ADR-0048, decision 2), over Obserwator's 30 s. Their entries keep the level and have method,
+   take minutes per call ([ADR-0048](0048-anderson-darling-critical-values-by-a-parametric-bootstrap.md), decision 2), over Obserwator's 30 s. Their entries keep the level and have method,
    bounds and samples `null`, with one notice `interval_not_computed` (`fit_method`) per fit.
 4. **The median annual flow-duration curve and its interval by order statistics** (spec
    `duration_curve_annual_median_interval`, `formula_version` 1, status referenced). One curve per complete
@@ -62,8 +61,8 @@ maximum-likelihood refit takes about 0.15 s.
    narrowest symmetric pair of order statistics Q(k), Q(N + 1 − k) whose binomial coverage 1 − 2F(k − 1) is at least c,
    compared exactly in integers, the years taken as independent (Helsel and Hirsch 2002, sect. 3.3.1, eqs. 3.2–3.3).
    It needs 6 complete years at 0.95, 5 at 0.90 and 3 at 0.68; fewer give no interval at that level
-   (`too_few_complete_years`). The source is Helsel and Hirsch, not eq. (10) of Vogel and Fennessey (p. 497) that the
-   plan named: its bounds, the α/2 and 1 − α/2 quantiles of the n annual values, are the central range of the annual
+   (`too_few_complete_years`). The source is Helsel and Hirsch, not eq. (10) of Vogel and Fennessey (p. 497): its
+   bounds, the α/2 and 1 − α/2 quantiles of the n annual values, are the central range of the annual
    values, which brackets one year's value rather than the median and does not narrow as n grows. Reference case:
    Helsel and Hirsch's example 2 (25 arsenic concentrations, 4.8 ≤ C_0.5 ≤ 110 at α = 0.044); oracle: SciPy's
    `quantile_test` and the binomial coverage in exact rational arithmetic. The period-of-record curve
@@ -88,7 +87,7 @@ maximum-likelihood refit takes about 0.15 s.
    at 0.95 and 0.68, with at least 1,000 samples per setting and the seed 20261125, fixed once: an exact method (order
    statistics) is asserted within 3√(c(1 − c)/m) of its exact coverage per element, an approximate one (bootstrap,
    delta) above a stated bound with its reason (CMP-6.8). Their records are kept in
-   `tests/fixtures/formulas/interval-coverage.json` and shown under each formula in `docs/FORMULAS.md`, through
+   `tests/fixtures/formulas/interval-coverage.json` and shown under each formula in [`docs/FORMULAS.md`](../FORMULAS.md), through
    `assert_coverage` and `formulas_markdown` of Nogat's reference module, copied again from Nogat `6920f91`.
 8. **The GUI.** The chart module draws a `band` series (`[x, lo, hi]`, filled between its ends, broken where an end is
    missing, read as „label: lo–hi”) with the interface and look of the kit's chart module (ECO-090), so the kit's can
@@ -106,7 +105,7 @@ maximum-likelihood refit takes about 0.15 s.
   Świerzawa, the Czarna Woda at Bukowna, by daily values and by IMGW-PIB's half-years) gets `nonregular_fit`.
 - The coverage of the delta method at 30 values is the method's: in the records of 2026-11-25 below c at long return
   periods for the GEV; it is reported, not forced to c.
-- Clients that read the results (Obserwator in step O1, Hydrolog's GUI) must accept `null` methods and bound
+- Clients that read the results (Obserwator, Hydrolog's GUI) must accept `null` methods and bound
   elements; Archiwista and Hydrograf read none of these results.
 - `mpmath` is a development dependency (the exact oracles).
 
@@ -114,7 +113,7 @@ maximum-likelihood refit takes about 0.15 s.
 
 - **The profile likelihood** (Coles 2001, sect. 3.3.3): better than the delta method at long T, but one constrained
   search per return period, 25 per fit.
-- **A bootstrap for every method:** minutes per call for maximum likelihood, moments and least squares (ADR-0048).
+- **A bootstrap for every method:** minutes per call for maximum likelihood, moments and least squares ([ADR-0048](0048-anderson-darling-critical-values-by-a-parametric-bootstrap.md)).
 - **A nonparametric bootstrap of the annual extremes:** too narrow for 30 to 60 values (Kyselý 2008).
 - **KZGW's tables A.3 and A.4 in code:** Hydrolog computes the information itself; the printed σ of the examples serve
   as reference values only, so no published table enters the code (CMP-2.5).

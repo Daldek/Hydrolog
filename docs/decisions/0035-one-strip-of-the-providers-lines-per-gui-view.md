@@ -11,7 +11,7 @@
 
 ## Context
 
-ADR-0028 put the full providers' lines and the terms notice, as the part „Źródła danych”, under every result: in the
+[ADR-0028](0028-the-providers-lines-in-every-product.md) put the full providers' lines and the terms notice, as the part „Źródła danych”, under every result: in the
 centre under the charts, at the end of the panel Wyniki, and, in the panel Dane, under a fetched PMAXTP depth and in
 the card of a received hand-off. A view of Hydrogram zlewni with a PMAXTP depth carried three copies, 56 lines at
 1440 px (27 + 12 + 17, measured in Chromium) and 54 at 390 px. Nogat's DEV-20.5 now asks for one compact strip per

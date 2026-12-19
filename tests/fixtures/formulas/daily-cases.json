@@ -54,7 +54,7 @@
     "case_id": "VOLUME-1M3S-YEAR",
     "source": {
       "citation": "BIPM (2019). The International System of Units (SI), 9th edition, version 4.01; IMGW-PIB, Słownik hydrologiczny, entry 54 (rok hydrologiczny)",
-      "locator": "table 8: the day, 1 d = 86 400 s; the hydrological year from 1 November to 31 October (the research case VOLUME-1M3S-YEAR)",
+      "locator": "table 8: the day, 1 d = 86 400 s; the hydrological year from 1 November to 31 October",
       "url": "https://www.bipm.org/documents/20126/41483022/SI-Brochure-9-EN.pdf",
       "access": "open"
     },

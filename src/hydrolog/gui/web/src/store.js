@@ -1,4 +1,4 @@
-// State shared by sections (plan D9, interfaces):
+// State shared by sections:
 //   useStore("watershed")  Hydrogram's watershed, the `watershed` of hydrolog-network/1;
 //                          Kalkulatory reads it.
 //   useStore("reference")  {label, peak_m3s, source}: a Statystyka quantile drawn on the

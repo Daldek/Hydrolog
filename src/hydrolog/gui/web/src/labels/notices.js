@@ -1,5 +1,5 @@
 /**
- * Notices of results in Polish (plan D16): one text per stable code of the NOTICES
+ * Notices of results in Polish: one text per stable code of the NOTICES
  * registries of Hydrolog and of Statystyk, whose analyses the page runs (Nogat ECO-108),
  * filled from the notice's `details`. A text with values has a plain form for a
  * notice without them (`route network` gives its nodes' notices only `node_id`), may
@@ -57,6 +57,11 @@ export const notices = {
     missing_pairs_removed: {
       text: "Usunięto {missing} z {total} par z brakującą wartością.",
       plain: "Usunięto pary z brakującą wartością.",
+    },
+    unit_assumed: {
+      text: "Kolumna {column} nie podaje jednostki: jej wartości przyjęto w {unit}, jednostce polecenia.",
+      partial: ["Szereg nie podaje jednostki: jego wartości przyjęto w {unit}, jednostce polecenia."],
+      plain: "Szereg nie podaje jednostki: jego wartości przyjęto w jednostce polecenia.",
     },
     reference_level_not_computed: {
       text: "Krzywa okresów {periods} nie daje skończonego stanu wody przy przepływie odniesienia {reference_discharge_m3s} m³/s: ich stan przy przepływie odniesienia jest pusty.",
@@ -216,18 +221,6 @@ export const notices = {
       names: {
         threshold_method: { mean_annual_minimum: "SNQ, średni z minimów rocznych", exceedance: "przepływ przekraczany przez p % dni" },
       },
-    },
-    normal_not_computed: {
-      text: "Normalna miesięczna okresu {first_year}–{last_year} wymaga wartości w {required} latach, a miesiąc z najmniejszą ich liczbą ma {years} (WMO-No. 1203, 4.4.2): ta normalna, złożone z niej normalne roku, półroczy i pór roku (4.3.3) oraz procenty tych normalnych są puste.",
-      plain: "Za mało lat z wartościami miesięcznymi na normalną (WMO-No. 1203).",
-    },
-    accumulated_totals: {
-      text: "{count} wartości kolumny {column} to sumy dni bez pomiaru przed nimi: w sumach miesięcznych zastępują te dni, w statystykach dobowych są brakami.",
-      plain: "Niektóre wartości opadu to sumy z kilku dni bez pomiaru.",
-    },
-    spi_not_fitted: {
-      text: "Sumy {scale_months}-miesięczne miesięcy {months} nie mają dopasowanego rozkładu gamma (sumy w mniej niż 80% lat lub mniej niż 3 dodatnie): ich SPI jest puste.",
-      plain: "Dla niektórych miesięcy nie dopasowano rozkładu SPI.",
     },
     years_with_missing_days: {
       text: "{count} z {total} lat hydrologicznych ma dni bez danych; ich wartości skrajne weszły do obliczeń i mogą być łagodniejsze od rzeczywistych: {years}.",

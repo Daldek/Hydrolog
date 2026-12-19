@@ -3,7 +3,7 @@
 Every node, whatever its kind, may have a ``description`` and a ``position`` in the
 grid of the schematic, and the network a ``description`` of its own. The document keeps
 them in its canonical form, after the fields of the kind; a value that breaks a rule is
-refused with the reason of the plan (D3), the node and the field; and nothing that is
+refused with its reason, the node and the field; and nothing that is
 computed changes, down to the bytes of the result and of the tables.
 """
 

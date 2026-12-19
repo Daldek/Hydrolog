@@ -1,4 +1,4 @@
-// The shell of the GUI (design/README.md, plan D10): the top bar, the rail of the sections
+// The shell of the GUI (design/README.md): the top bar, the rail of the sections
 // (on a public GUI with the link „Regulamin” at its bottom), the sections themselves and,
 // standalone, the welcome dialog and the dialog of „Zgłoś uwagę”. Every registered section
 // is loaded and mounted with the shell and stays mounted (its inputs and last result

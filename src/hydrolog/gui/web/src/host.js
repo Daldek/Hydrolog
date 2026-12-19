@@ -1,7 +1,7 @@
 // What the page knows of where it runs. Standalone only for now: "?nogat=1" (set before the
 // first paint by theme-init.js as data-host="nogat") hides Hydrolog's own top bar and rail
 // inside Nogat's shell. The postMessage handshake, the host's theme and the shell's hand-off
-// come with the kit's embed.js, which replaces this module (plan D4).
+// come with the kit's embed.js, which replaces this module.
 
 import { useEffect, useState } from "./html.js";
 

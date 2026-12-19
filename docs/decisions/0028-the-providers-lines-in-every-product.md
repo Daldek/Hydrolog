@@ -3,8 +3,7 @@
 - Status: accepted
 - Date: 2026-11-13
 - Builds on: Nogat DEV §20 (DEV-20.1 to DEV-20.8) and ECO-060 (Nogat `fix/provider-attribution`, `bbb58a8`,
-  `edd559b`, `6f75180`), the author's order of 2026-11-13, plan
-  [2026-11-13-provider-attribution](../plans/2026-11-13-provider-attribution.md)
+  `edd559b`, `6f75180`)
 - Amends: [ADR-0002](0002-result-envelope-and-domain-documents.md) (the envelope gains `attribution` and
   `terms_notice`) and [ADR-0018](0018-pmaxtp-through-obserwator.md) (PMAXTP's own lines replace the attribution of
   the general terms of IMGW-PIB)
@@ -25,7 +24,7 @@ the lines byte for byte and where they go (DEV §20); its table is quoted in
 `src/hydrolog/_attribution.py`.
 
 Hydrolog computes with such data in two ways. It fetches one itself, the PMAXTP depth of `precip pmaxtp`, whose
-result named IMGW-PIB in the wording of the general terms only (ADR-0018), which PMAXTP's own terms replace. And it is
+result named IMGW-PIB in the wording of the general terms only ([ADR-0018](0018-pmaxtp-through-obserwator.md)), which PMAXTP's own terms replace. And it is
 given the others: the station series of an Obserwator export (whose CSV has the columns `attribution_source` and
 `attribution_processed`, which Hydrolog ignored), a series handed off by Archiwista, a PMAXTP depth passed on as
 `total_mm` by the person, the GUI or an agent. A number given inline carries no sign of its source, and no product of

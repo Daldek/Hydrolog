@@ -335,7 +335,7 @@ def _hec_truncation(run: Callable[..., Values]) -> None:
         out.real("peak_discharge_m3s"),
         expected,
         rel=5e-3,
-        reason="the research case clark-hec-hms-trm-oracle: HEC-HMS ends the "
+        reason="tc 120 min, R 60 min, dt 10 min, A 45.3 km2: HEC-HMS ends the "
         "hydrograph at 0.995 of its volume, the formula at tc + 5 R + D, and both "
         "rescale to one unit (5.8398 against 5.8528 m3/s per mm, -0.22 %)",
     )
@@ -691,8 +691,8 @@ CLARK: Final = FormulaSpec(
         Oracle(
             kind="algorithm",
             description="the same recursion ended at 0.995 of the volume as HEC-HMS "
-            "ends it and rescaled to one unit: the research case "
-            "clark-hec-hms-trm-oracle (tc 120 min, R 60 min, dt 10 min, A 45.3 km2), "
+            "ends it and rescaled to one unit (tc 120 min, R 60 min, dt 10 min, "
+            "A 45.3 km2), "
             "the peak within 0.5 %",
             test="tests/unit/test_formulas_unit_hydrographs.py (limit hec_truncation)",
         ),

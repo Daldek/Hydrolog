@@ -1,4 +1,4 @@
-"""The registry of Hydrolog's notice codes, :data:`NOTICES` (plan D16).
+"""The registry of Hydrolog's notice codes, :data:`NOTICES`.
 
 Every notice that Hydrolog puts in a ``hydrolog-result/1`` envelope has a code listed
 here with its level, its English template and the keys of its ``details``, so that a
@@ -17,13 +17,8 @@ is the ``notices`` of Hydrolog's :class:`~szkarpawa.Tool`:
   becomes a notice with the code, message and details of its class; the specs of
   those codes are made from the classes and word the details as the class does;
 * an ``own_text`` code carries the English text of its emitter and no details: the
-  notices of the routing models (``tail_extended``...; the routing code is not changed,
-  plan D1). Their template only says what such a notice means;
-* the codes that only the deprecated aliases of Statystyk's and Meteorolog's commands
-  (Nogat ECO-108) still give, such as those of the flood frequency analysis
-  (``short_record``, ``ks_test_approximate``, ``distribution_left_out``,
-  ``outside_support``), keep the level, template and detail keys of the code in those
-  programs, until Hydrolog 0.15.0 removes the aliases.
+  notices of the routing models (``tail_extended``...; the routing code is not
+  changed). Their template only says what such a notice means.
 
 ``route network`` starts the message of a node's notice with ``"<node id>: "`` and
 gives it ``details.node_id``. A routing model or a library warning has no other
@@ -71,6 +66,13 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         "{missing} of {total} measurement pairs have a missing value (NaN) and were "
         "removed before the fit",
         ("missing", "total"),
+    ),
+    NoticeSpec(
+        "unit_assumed",
+        "warning",
+        "The series declares no unit: its values were taken as {unit}, the unit of "
+        "the command",
+        ("unit", "column"),
     ),
     NoticeSpec(
         "reference_level_not_computed",
@@ -154,27 +156,6 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
     ),
     warning_spec(IncompleteYears),
     NoticeSpec(
-        "single_value_month",
-        "warning",
-        "Month(s) {months} hold a single value: their standard deviation, coefficient "
-        "of variation, skewness and confidence interval are undefined (null)",
-        ("months",),
-    ),
-    NoticeSpec(
-        "single_year_month",
-        "warning",
-        "Month(s) {months} hold values of a single year: the confidence interval of "
-        "their mean, built on the means of the month in separate years, is undefined "
-        "(null)",
-        ("months",),
-    ),
-    NoticeSpec(
-        "homogeneity_rejected",
-        "warning",
-        "Homogeneity of the series rejected at alpha = {alpha:g} by: {tests}",
-        ("tests", "alpha"),
-    ),
-    NoticeSpec(
         "short_reference_period",
         "info",
         "The reference period {first_year}-{last_year} has {years} year(s) with "
@@ -187,30 +168,6 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         "The threshold from the series ({threshold_method}) is a discharge of 0: no "
         "day is below it, so no low-flow sequence is found; the river runs dry",
         ("threshold_method",),
-    ),
-    NoticeSpec(
-        "normal_not_computed",
-        "warning",
-        "A monthly normal of {first_year}-{last_year} needs values in {required} of "
-        "its years and the month with the fewest has {years} (WMO-No. 1203, 4.4.2): "
-        "that normal, the annual, half-year and season normals made of it (4.3.3) "
-        "and the percentages of them are null",
-        ("years", "required", "first_year", "last_year"),
-    ),
-    NoticeSpec(
-        "accumulated_totals",
-        "info",
-        "{count} values of {column} are accumulated totals of the missing days before "
-        "them: they stand for those days in the monthly sums and are missing days in "
-        "the daily statistics",
-        ("count", "column"),
-    ),
-    NoticeSpec(
-        "spi_not_fitted",
-        "warning",
-        "The {scale_months}-month sums of month(s) {months} have no gamma fit (sums "
-        "in fewer than 80 % of the years or fewer than 3 positive): their SPI is null",
-        ("scale_months", "months"),
     ),
     NoticeSpec(
         "years_with_missing_days",
@@ -227,21 +184,6 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         ("count", "minimum", "years"),
     ),
     NoticeSpec(
-        "years_without_fit",
-        "info",
-        "{count} hydrological year(s) of the period have the days with a value a fit "
-        "needs but no fit of {harmonics} harmonic(s) of their own: their values are "
-        "all equal or leave a gap of {max_gap_days} days or more: {years}",
-        ("count", "harmonics", "max_gap_days", "years"),
-    ),
-    NoticeSpec(
-        "undated_extremes",
-        "warning",
-        "{count} annual extreme(s) have no date in the half-year file and were left "
-        "out: {years}",
-        ("count", "years"),
-    ),
-    NoticeSpec(
         "large_result",
         "warning",
         "the result is {size_chars:,} characters, over the {page_chars:,} of a page "
@@ -250,33 +192,6 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         ("size_chars", "page_chars"),
     ),
     warning_spec(SmallSample),
-    NoticeSpec(
-        "short_record",
-        "warning",
-        "KZGW (2017) requires at least {minimum} years of data for flood frequency "
-        "analysis; the sample has {years}.",
-        ("years", "minimum"),
-    ),
-    NoticeSpec(
-        "ks_test_approximate",
-        "warning",
-        "Kolmogorov-Smirnov test critical values are invalid when parameters are "
-        "estimated from the same data. Use AIC, or A² against the critical values "
-        "of its fit (L-moments fits only), for model selection.",
-    ),
-    NoticeSpec(
-        "distribution_left_out",
-        "warning",
-        "{cause}; the distribution is left out.",
-        ("distribution", "fit_method", "reason", "cause"),
-    ),
-    NoticeSpec(
-        "outside_support",
-        "warning",
-        "The {distribution} distribution fitted by {fit_method} gives no density to "
-        "the annual maxima {values}: its AIC is undefined (null) and it ranks last.",
-        ("distribution", "fit_method", "values"),
-    ),
     warning_spec(NegativeQuantiles),
     warning_spec(IntervalNotComputed),
     warning_spec(UnknownHyetographType),

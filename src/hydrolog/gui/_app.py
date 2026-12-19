@@ -1,7 +1,7 @@
 """The GUI's page as a :class:`~szkarpawa.server._app.Page` of ``hydrolog server``.
 
-``hydrolog gui serve`` is ``hydrolog server`` with this page (ADR-0075, the Latarnik
-plan's G4). The page, ``web/`` at the app's root, computes nothing: it calls the
+``hydrolog gui serve`` is ``hydrolog server`` with this page (ADR-0075). The page,
+``web/`` at the app's root, computes nothing: it calls the
 server's routes ``api/v1/<group>/<verb>`` relative to itself, so a host may mount the
 app at any prefix, and the server keeps nothing of a visitor's, no session and no file.
 The statistics the page offers are Statystyk's (Nogat ECO-108): the app also serves
@@ -9,9 +9,10 @@ Statystyk's API at ``statystyk/api/v1/``
 (:data:`~hydrolog.gui._public.STATYSTYK_PREFIX`, Szkarpawa's server of
 :data:`statystyk.tool.TOOL`, :func:`statystyk_server`), with the app's number of workers
 and run timeout; its workers start with the page's lifespan (or with its first run) and
-end with it, its runs count in a public GUI's daily totals, and the access log, the
-proxy headers, the security headers, the request limit and the refusals of this module
-cover it as they cover ``api/v1/``. Only the GUI serves it: ``hydrolog server`` does
+end with it. Its runs count in a public GUI's daily totals, and the access log,
+the proxy headers, the security headers, the request limit and the refusals of
+this module cover it as they cover ``api/v1/``; its ``health`` is exempt from
+the public limit and totals. Only the GUI serves it: ``hydrolog server`` does
 not. After the APIs the page answers its own routes:
 
 * ``GET api/terms``: ``{"terms", "operator_email", "gui"}``, the regulamin beside the
@@ -26,12 +27,16 @@ not. After the APIs the page answers its own routes:
   ``HYDROLOG_ADMIN_API_KEY_FILE`` in ``X-Admin-Key`` and refuses everything (``401
   unauthorized``) when neither is set;
 * ``GET schemas/{file}``: a JSON Schema of the package, a file of the page;
+* ``GET`` and ``HEAD health``: Szkarpawa's uptime check of Nogat DEV-15.21,
+  ``{"status": "ok", "app": "hydrolog", "version"}`` with ``no-store``, read from
+  nothing of the tool; a public GUI neither limits nor counts it
+  (:data:`~hydrolog.gui._public.HEALTH`), the access log records it;
 * ``GET /`` and ``GET index.html``: the start page, answered from memory with its Open
   Graph tags that name an address (``og:url``, ``og:image`` and its sub-properties)
   filled from Hydrolog's own entry of ``[nogat] gui`` (Nogat DEV-15.18,
   :func:`preview_tags`), read at every request; never from the request's ``Host``;
 * ``GET terms.html``: the filled regulamin of a public deployment;
-* the paths of releases before 0.11.1 (plan 2026-12-02-english-identifiers, E5, E6):
+* the paths of releases before 0.11.1:
   ``regulamin.html`` answers ``308`` to ``terms.html``, and ``instrukcja`` and
   ``instrukcja/…`` answer ``308`` to the guide, ``guide/…``, the two examples by their
   old names to their new ones (:data:`MOVED_EXAMPLES`). Each ``Location`` is relative,
@@ -40,12 +45,14 @@ not. After the APIs the page answers its own routes:
 An error of these routes is the server's problem document (``application/problem+json``
 that is also ``hydrolog-error/1``, its ``title`` in the language of
 ``Accept-Language``); any other path under ``api/`` is ``404 not_found``, ``405
-method_not_allowed`` for another method of one of them. Every answer has the security
-headers of plan D8, and a write from another site is refused (``403 forbidden``,
-``cross_site``; at Statystyk's API ``statystyk-error/1``, as every refusal of this
-module there); ``Cache-Control`` is the API's own under ``api/v1/`` and
-``statystyk/api/v1/``, ``no-store`` for the page's other ``api/`` routes and the admin
-panel, ``no-cache`` for the page's files.
+method_not_allowed`` for another method of one of them; under ``api/admin`` the admin
+key is checked first, so without it such a path is ``401`` like every admin route
+(Nogat DEV-15.13). Every answer has the security
+headers of :data:`SECURITY_HEADERS`, and a write from another site is refused (``403
+forbidden``, ``cross_site``; at Statystyk's API ``statystyk-error/1``, as every
+refusal of this module there); ``Cache-Control`` is the API's own under ``api/v1/`` and
+``statystyk/api/v1/``, ``no-store`` for the page's other ``api/`` routes, ``health`` and
+the admin panel, ``no-cache`` for the page's files.
 
 A deployment with ``[nogat.operator]`` in ``nogat.toml`` is public (Nogat DEV-15.7 to
 DEV-15.11, :mod:`hydrolog.gui._public`): the app serves ``terms.html`` and names it
@@ -114,6 +121,7 @@ from hydrolog.gui._feedback import (
 )
 from hydrolog.gui._public import (
     CATALOG_READS,
+    HEALTH,
     STATS_FILE,
     STATYSTYK_PREFIX,
     DailyStats,
@@ -180,7 +188,7 @@ SECURITY_HEADERS: Final[tuple[tuple[str, str], ...]] = (
     ("cross-origin-resource-policy", "same-origin"),
     ("permissions-policy", "camera=(), microphone=(), geolocation=()"),
 )
-"""Headers of every response (plan D8); ``Cache-Control`` depends on the path."""
+"""Headers of every response; ``Cache-Control`` depends on the path."""
 ADMIN_PAGE: Final = "/admin"
 """The admin page's path without its slash, which answers ``308`` to the page."""
 SCHEMAS_DIR: Final = Path(hydrolog.__file__).resolve().parent / "schemas"
@@ -462,19 +470,19 @@ def _cache_control(scope: Scope) -> str | None:
     route = route_path(scope)
     if route.startswith((f"{API_BASE}/", f"{STATYSTYK_PREFIX}{API_BASE}/")):
         return None
-    if route.startswith(_API) or is_admin(route):
+    if route.startswith(_API) or route == HEALTH or is_admin(route):
         return "no-store"
     return "no-cache"
 
 
 def _secure(headers: MutableHeaders, scope: Scope) -> None:
-    """Set the security headers of every answer and its ``Cache-Control`` (plan D8).
+    """Set the security headers of every answer and its ``Cache-Control``.
 
     The page's files are revalidated (``no-cache``); the answers of the page's
-    ``api/`` routes and every answer of the admin panel are not stored (``no-store``,
-    Nogat DEV-15.13); the APIs' (``api/v1/``, ``statystyk/api/v1/``) keep their own (a
-    ``GET`` of a read-only command is ``public`` for an hour, AGI-6.8), ``no-store``
-    when they have none.
+    ``api/`` routes, of ``health`` and every answer of the admin panel are not stored
+    (``no-store``, Nogat DEV-15.13, DEV-15.21); the APIs' (``api/v1/``,
+    ``statystyk/api/v1/``) keep their own (a ``GET`` of a read-only command is
+    ``public`` for an hour, AGI-6.8), ``no-store`` when they have none.
     """
     for name, value in SECURITY_HEADERS:
         headers[name] = value
@@ -501,7 +509,7 @@ def _failure(scope: Scope, error: Exception) -> Response:
 
 
 class _Guard:
-    """Security headers of every response and the refusal of cross-site writes (D8).
+    """Security headers of every response and the refusal of cross-site writes.
 
     ``POST``, ``PUT``, ``PATCH`` and ``DELETE`` are refused when ``Sec-Fetch-Site`` is
     ``cross-site`` or ``same-site``; ``Cache-Control`` is that of :func:`_secure`.
@@ -563,12 +571,12 @@ def _moved(target: str, request: Request) -> Response:
 
 
 async def _moved_terms(request: Request) -> Response:
-    """``GET regulamin.html``: ``308`` to ``terms.html`` (plan 2026-12-02, E6)."""
+    """``GET regulamin.html``: ``308`` to ``terms.html``."""
     return _moved(TERMS_PAGE, request)
 
 
 async def _moved_guide(request: Request) -> Response:
-    """``GET instrukcja`` and ``instrukcja/…``: ``308`` to ``guide/…`` (plan E5).
+    """``GET instrukcja`` and ``instrukcja/…``: ``308`` to ``guide/…``.
 
     The path below the guide stays, but the two examples take their new names
     (:data:`MOVED_EXAMPLES`); a renamed picture or stylesheet is not followed.
@@ -960,6 +968,10 @@ def build_app(
         Route(f"/{MOVED_GUIDE}/{{rest:path}}", _moved_guide, methods=["GET"]),
         Route(ADMIN_PAGE, _admin_page, methods=["GET"]),
         *api,
+        *(
+            Route(path, _endpoint(_admin(_unknown_route(api))), methods=[*_ALL_METHODS])
+            for path in ("/api/admin", "/api/admin/{rest:path}")
+        ),
         Route(f"{_API}{{rest:path}}", _unknown_route(api), methods=list(_ALL_METHODS)),
         Mount(STATYSTYK_PREFIX, app=statystyk),
         Mount("/schemas", app=StaticFiles(directory=SCHEMAS_DIR)),

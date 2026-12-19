@@ -1,7 +1,7 @@
 // Panels of every section: on a desktop the columns Dane and Wyniki open or closed (shared
 // by every section), at 860 px and below bottom sheets above the bottom bar, one at a time,
 // with a grip, a title and a close button; Escape closes an open sheet. A section's second
-// left panel (ViewLayout's `detail`, plan 2026-11-10-network-wizard D2) is the sheet
+// left panel (ViewLayout's `detail`) is the sheet
 // "detail" on a phone, which takes the place of Dane's sheet (the two alternate). On a
 // desktop its column is there while the section gives it and closes with the section's
 // `onClose`; openPanel("detail") shows it again where a layout too narrow for it and

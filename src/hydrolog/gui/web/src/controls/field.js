@@ -1,6 +1,6 @@
 // Parts every control of a generated form shares: the label with the option's name, the
 // flags „wymagane” and „domyślnie …”, the help text from the catalog and the message of a
-// check (plan D11; the mockup's `.opt`).
+// check (the mockup's `.opt`).
 
 import { html } from "../html.js";
 import { common, t } from "../labels/common.js";

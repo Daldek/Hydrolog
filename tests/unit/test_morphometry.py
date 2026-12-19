@@ -492,7 +492,7 @@ class TestHypsometricCurve:
             hypso.generate_curve(n_points=1)
 
     def test_flat_elevations_have_no_integral(self):
-        """Zero relief: the curve is undefined (CMP-3), not NaN (TRIAGE T18)."""
+        """Zero relief: the curve is undefined (CMP-3), not NaN."""
         hypso = HypsometricCurve(np.full(10, 120.0))
 
         with pytest.raises(InvalidParameterError, match="relief"):
@@ -500,7 +500,7 @@ class TestHypsometricCurve:
 
     @pytest.mark.parametrize("bad", [np.nan, np.inf])
     def test_non_finite_elevation_raises(self, bad):
-        """A NaN or inf cell raises instead of a silent NaN integral (TRIAGE T18)."""
+        """A NaN or inf cell raises instead of a silent NaN integral."""
         with pytest.raises(InvalidParameterError, match="finite"):
             HypsometricCurve(np.array([100.0, bad, 300.0]))
 

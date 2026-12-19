@@ -1,18 +1,18 @@
-"""The pure JavaScript modules of the GUI (plan D9, D11, D16, slice S2) in Chromium.
+"""The pure JavaScript modules of the GUI in Chromium.
 
-No Node toolchain (D17): each test opens the page of the real server and imports
-the modules there. ``format.js`` writes Polish numbers (D9); ``forms/model.js``
+No Node toolchain: each test opens the page of the real server and imports
+the modules there. ``format.js`` writes Polish numbers; ``forms/model.js``
 turns REAL catalog documents (fetched through ``api.js`` from the servers'
 ``api/v1/commands/schema``, Statystyk's at ``statystyk/api/v1/``) into fields, checks
 and the options of a run, and honours
-``requires``, ``excludes``, ``section`` and ``format`` (D11) on a fixture command, as
+``requires``, ``excludes``, ``section`` and ``format`` on a fixture command, as
 Hydrolog's catalog has none; catalog examples go through the form to the command's
 route ``api/v1/<group>/<verb>`` and run. ``router.js``,
 ``persist.js``, ``labels/errors.js`` and ``labels/notices.js`` (on errors of the
 real server), ``ui/info.js``, Polecenia's ``state.js`` and
 ``forms/result-view.js`` (on real envelopes) follow; ``context.js`` builds the context
 of a report of „Zgłoś uwagę” (Nogat DEV-15.12). The geometry of Sieć's canvas
-(plan 2026-11-10-network-editor, D5, D6, D10: ``editor/geometry.js``) draws rule D
+(``editor/geometry.js``) draws rule D
 and ranks the lines as the library does, computed here in Python, also on the document
 of the structure alone that Sieć sends Hydrolog to lay out (``state.js``'
 ``structureDocument``, ADR-0025: only positive areas weigh), and its edits
@@ -22,14 +22,14 @@ links and ids, and finds the problem ``RoutingNetwork.from_document`` raises on 
 document of a one-problem corpus; ``editor/edits.js``' new edits (add, connect, a
 junction, remove, rename, describe), ``editor/history.js``, the hints of
 ``editor/geometry.js`` and ``words.js`` are checked on small networks. The rainfall of
-Hydrogram's step 2 and of Sieć's network (plan 2026-11-10-network-wizard, D4) goes from
+Hydrogram's step 2 and of Sieć's network goes from
 ``rainfall`` of hydrolog-network/1 to the step's inputs and back (``mapping.js``'
 ``rainfallInputs``, ``rainfallOf``), Euler II's depth-duration curve with it (PMAXTP's
 fetched one, a document's under „Hietogram”), and ``RainStep`` shows a subcatchment's
 „Jak w sieci” with the network's time step read-only. A subcatchment made from rainfall
-goes to Hydrogram's inputs and back (``subcatchmentInputs``, ``subcatchmentNode``; D3):
+goes to Hydrogram's inputs and back (``subcatchmentInputs``, ``subcatchmentNode``):
 the inputs of each model choice, the guide's subcatchments and a hand-off's. The origin
-of each node (D9) follows Nogat's precedence (``nodeOrigins``, a key of no node left
+of each node follows Nogat's precedence (``nodeOrigins``, a key of no node left
 out and said) and is written again by Sieć under the current ids with the changes
 marked (``networkNodeProvenance``), renamed, edited, drawn and added nodes included.
 """
@@ -87,8 +87,8 @@ const run = async (name, options) => {
 };
 const nan = (value) => (Number.isNaN(value) ? 'NaN' : value);
 """
-# A command of the commands-1 shape with the optional fields of the platform plan
-# (item 8): `requires`, `excludes`, `section` and `format`.
+# A command of the commands-1 shape with the optional fields `requires`, `excludes`,
+# `section` and `format`.
 FIXTURE = """
 const fixture = {schema: 'hydrolog-commands/1', commands: [{
   name: 'demo period',
@@ -2685,7 +2685,7 @@ def test_the_work_kept_per_structure_equals_the_plain_one(page: Any) -> None:
     assert got["counts"] is True
 
 
-# The rainfall of step 2 and of Sieć's network (plan 2026-11-10-network-wizard, D4):
+# The rainfall of step 2 and of Sieć's network:
 # `rainfall` of hydrolog-network/1 to the inputs of the step and back.
 RAINFALL = """const mp = await import('./src/handoff/mapping.js');
 const hs = await import('./src/sections/hydrograph/state.js');
@@ -2948,8 +2948,8 @@ def test_the_rain_step_of_a_subcatchment_shows_the_networks_rainfall(
     assert got["patches"] == [{"rain_source": "pmaxtp"}]
 
 
-# A subcatchment of hydrolog-network/1 and Hydrogram's inputs (plan
-# 2026-11-10-network-wizard, D3, D11): each model choice's inputs written as a node and
+# A subcatchment of hydrolog-network/1 and Hydrogram's inputs: each model choice's
+# inputs written as a node and
 # read back, the guide's subcatchments read and written, and a hand-off's read with its
 # record and written.
 SUBCATCHMENT = """async ([stored, choices, runoff, guide, handoff]) => {
@@ -3013,7 +3013,7 @@ def test_a_subcatchment_goes_to_hydrographs_inputs_and_back(page: Any) -> None:
     assert got["handed"] == handed["nodes"][0]
 
 
-# The origin of each node of a network hand-off (plan 2026-11-10-network-wizard, D9):
+# The origin of each node of a network hand-off:
 # Nogat's second example and Hydrograf's own network (tests/fixtures), read and written
 # again by Sieć's state as opening, editing, renaming and adding change it.
 ORIGINS = """async ([nogat, hydrograf]) => {

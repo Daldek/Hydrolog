@@ -1,4 +1,4 @@
-"""Station analyses of plan 2026-11-13 (S1): hand-computed series for each method."""
+"""Station analyses: hand-computed series for each method."""
 
 from __future__ import annotations
 
@@ -104,28 +104,6 @@ class TestCharacteristicValues:
         assert caught.value.details["reason"] == "no_values_in_period"
 
 
-class TestDurationCurve:
-    @pytest.mark.parametrize(
-        ("options", "option"),
-        [
-            ({"bin_method": "width", "bin_count": 20}, "bin_count"),
-            ({"bin_method": "log", "bin_width": 10}, "bin_width"),
-        ],
-    )
-    def test_an_option_of_the_other_bin_method_is_refused(self, options, option):
-        with pytest.raises(InvalidParameterError) as caught:
-            TOOL.run_command(
-                "stats duration-curve",
-                {
-                    "input_file": str(FIXTURES / "station_daily.csv"),
-                    "value_column": "Q",
-                    "date_column": "date",
-                    **options,
-                },
-            )
-        assert caught.value.details == {"option": option, "reason": "not_applicable"}
-
-
 class TestRunoffVolumes:
     def test_volumes_of_complete_and_incomplete_years(self):
         dates = days("2019-11-01", 366 + 365)  # 2020 (leap) and 2021
@@ -188,12 +166,6 @@ class TestLowFlowSequencesWithGaps:
     ("command", "options", "option", "index"),
     [
         (
-            "stats duration-curve",
-            {"exceedance_percents": [50, 100]},
-            "exceedance_percents",
-            1,
-        ),
-        (
             "stats low-flow-sequences",
             {"threshold_method": "exceedance", "exceedance_percent": 100},
             "exceedance_percent",
@@ -205,8 +177,8 @@ def test_an_exceedance_percentage_of_100_is_refused_by_the_catalog(
     command, options, option, index
 ):
     """The declared range is the computation's open interval (0, 100): the catalog
-    declared an inclusive maximum of 100, which the commands refuse (research
-    flood-frequency §4.1); it refuses 100 before the command runs."""
+    declared an inclusive maximum of 100, which the commands refuse; it refuses 100
+    before the command runs."""
     with pytest.raises(InvalidParameterError) as caught:
         TOOL.run_command(
             command,

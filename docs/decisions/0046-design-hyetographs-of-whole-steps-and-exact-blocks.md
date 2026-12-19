@@ -2,8 +2,8 @@
 
 - Status: accepted
 - Date: 2026-11-18
-- Builds on: the audit of the formulas of 2026-11-18 (Nogat CMP-7, research `hyetographs.md` sections 1, 4, 5, 6
-  and 9; TRIAGE T35, T6 and the Hydrolog part of T26) and [ADR-0042](0042-the-euler-type-ii-storm-from-a-depth-duration-curve.md),
+- Builds on: the audit of the formulas of 2026-11-18 (Nogat CMP-7) and
+  [ADR-0042](0042-the-euler-type-ii-storm-from-a-depth-duration-curve.md),
   whose Euler type II storm already refused a duration that is not a whole number of steps
 - Amends: [ADR-0012](0012-network-objects-rainfall-and-runoff.md) (a design storm of a network is cut into whole
   steps of the network, and the notice `duration_not_covered` of a node is gone), [ADR-0015](0015-catalog-additions-for-the-gui.md)
@@ -17,7 +17,7 @@ D/(nΔt): the PMAXTP depth of Warsaw for 45 min (36.58 mm) in steps of 10 min fe
 intensity of that probability (`DesignStorm` of a network: 30 mm of 50 min in steps of 20 min, +25 %). A notice
 (`duration_not_covered`) said what was covered, but the storm was no longer the design storm of its duration and
 probability, and `int()` of a binary-inexact ratio lost a step (`int(0.3 / 0.1) = 2`). The Euler type II storm of
-ADR-0042 already refused such a duration (`not_multiple`).
+[ADR-0042](0042-the-euler-type-ii-storm-from-a-depth-duration-curve.md) already refused such a duration (`not_multiple`).
 
 The triangular hyetograph weighted the steps by the triangle sampled at their ends, with zeros at t = 0 and
 t = (n+1)Δt and the peak step clipped to 2..n; for 3 steps the weights were 1/2, 1, 1/2 whatever the peak position.

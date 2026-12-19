@@ -1,4 +1,4 @@
-"""„Wszystkie polecenia” (plan D5, D7, D11, D14, D16, D17, slice S2) in Chromium.
+"""„Wszystkie polecenia” in Chromium.
 
 Against the real server of ``gui_server`` (its catalog and workers, the routes
 ``api/v1/<group>/<verb>`` of ``hydrolog server`` and ``statystyk/api/v1/<group>/<verb>``
@@ -67,14 +67,11 @@ LEFT_OUT = frozenset(
 )
 """The catalog's commands the list leaves out: those the server does not serve (no
 ``rest``: ``gui serve``, and ``soil hsg`` and ``soil hsg-stats``, whose rasters have no
-inline form), those the GUI does not offer (plan D5: ``config show``, ``commands
+inline form), those the GUI does not offer (``config show``, ``commands
 guide``, ``commands batch``) and the views it reads for itself (the group ``view``)."""
 FRAMEWORK = frozenset({"commands", "config", "view"})
 """Statystyk's groups the list leaves out: its framework's (catalog, settings, batch)
 and the views; of Statystyk the GUI offers the analyses only."""
-REPLACED = frozenset(command.name for command in TOOL.commands() if command.replaced_by)
-"""Hydrolog's commands that Statystyk and Meteorolog took over in 0.14.0: deprecated
-aliases no list names (``stats flood-frequency``, ``meteo spi``…)."""
 TREND = "statystyk series trend"
 MONTHLY = "statystyk aggregate monthly"
 RUN = re.compile(r"/api/v1/(?!commands/|view/)[a-z]+/[a-z-]+$")
@@ -306,10 +303,9 @@ def test_the_list_offers_the_servers_commands_under_polish_titles(tab: Tab) -> N
     ]
     after = catalog.index("stats runoff-volume") + 1  # the last of Hydrolog's stats
     assert names == [*catalog[:after], *analyses, *catalog[after:]]
-    # Hydrolog's 48 listed commands less the seven left out, and Statystyk's 12
-    # analyses; none of the 15 commands Statystyk and Meteorolog took over
+    # Hydrolog's 48 commands less the seven left out, and Statystyk's 12 analyses; no
+    # meteorology (Meteorolog's)
     assert len(names) == 53
-    assert len(REPLACED) == 15 and not REPLACED & set(names)
     assert not [name for name in names if group_of(name) == "meteo"]
 
     items = page.locator(f"{POL} .cmd-list .cmd-item")
@@ -861,7 +857,8 @@ def test_a_station_file_read_in_the_browser_gives_what_its_program_reads(
         "values": [float(row["Q [m3/s]"]) for row in days],
         "dates": [row["date"] for row in days],
     }
-    # Its program reading the file itself gives the same result
+    # Its program reading the file itself gives the same result, but for the unit of
+    # the column (`Q [m3/s]`), which the values sent inline do not carry
     tool, name = tool_of(command)
     read = tool.run_command(
         name,
@@ -869,6 +866,9 @@ def test_a_station_file_read_in_the_browser_gives_what_its_program_reads(
     ).to_dict()
     envelope = response.json()
     assert (envelope["tool"], envelope["command"]) == (read["tool"], name)
+    if "unit" in read["result"]:
+        assert (read["result"]["unit"], envelope["result"]["unit"]) == ("m3/s", None)
+        read["result"]["unit"] = None
     assert envelope["result"] == read["result"]
     expect(page.locator(BADGE)).to_have_attribute("data-state", "ok")
     right = page.locator(RIGHT)

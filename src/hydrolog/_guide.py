@@ -50,8 +50,8 @@ _GROUP_TITLES: Final[Mapping[str, str]] = {
     "commands": "The command catalog and this guide",
 }
 # Groups whose index entry is one line that names every command instead of one line per
-# command (ADR-0009; `stats` since ADR-0022, `hydrometrics` since the plan 2026-11-13,
-# D2, and `tc` since ADR-0032): group -> what its commands do, one clause.
+# command (ADR-0009; `stats` since ADR-0022, `tc` since ADR-0032, and `hydrometrics`):
+# group -> what its commands do, one clause.
 # They are listed here only to keep AGENTS.md within its budget; ``commands list`` still
 # gives each summary.
 _COMPACT_GROUPS: Final[Mapping[str, str]] = {

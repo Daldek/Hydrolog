@@ -11,8 +11,8 @@ Szkarpawa's command line shows any result in its generic layout
 * :func:`result_view` -- what the generic layout shows of a result: a network
   schematic (``hydrolog-network-schematic/1``) and its SVG drawing as one line each.
 
-The confidence intervals beside ``quantiles`` and ``annual_median_values`` are the
-framework's (:attr:`szkarpawa.Tool.interval_estimates`). The labels are Polish and
+The confidence intervals beside ``quantiles`` are the framework's
+(:attr:`szkarpawa.Tool.interval_estimates`). The labels are Polish and
 English (``--lang``); the providers' lines stay verbatim in every language.
 """
 

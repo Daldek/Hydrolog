@@ -2,8 +2,7 @@
 
 - Status: accepted
 - Date: 2026-11-14
-- Builds on: Nogat DEV-15.13 and ECO-067, kit 0.7.0 (Nogat `develop` `229ade3`), Nogat's plan
-  `docs/plans/2026-11-13-admin-panel.md` (step 2)
+- Builds on: Nogat DEV-15.13 and ECO-067, kit 0.7.0 (Nogat `develop` `229ade3`)
 - Amends: [ADR-0016](0016-gui-feedback-and-data-dir.md) (the admin page and the answer of `PATCH`) and
   [ADR-0034](0034-a-public-gui-regulamin-limit-logs-totals.md) (the daily totals leave out the admin panel)
 - Amended by [ADR-0072](0072-the-admin-panel-says-what-each-daily-total-counts.md) (2026-11-21): the page loads
@@ -13,7 +12,7 @@
 
 ## Context
 
-ADR-0016 gave the GUI an admin page of its own at `admin/`, Preact on Nogat's tokens, which read, marked and deleted the
+[ADR-0016](0016-gui-feedback-and-data-dir.md) gave the GUI an admin page of its own at `admin/`, Preact on Nogat's tokens, which read, marked and deleted the
 reports of „Zgłoś uwagę” with the key of `HYDROLOG_ADMIN_API_KEY` or `HYDROLOG_ADMIN_API_KEY_FILE`; `/admin` answered
 `307` (Starlette's directory redirect) and the page's files were cached like the app's (`no-cache`). Each GUI of the
 ecosystem had such a page of its own. ECO-067 gives every GUI one panel: the kit's `<nogat-admin>` with „Zgłoszenia”,
@@ -54,9 +53,17 @@ exactly `/admin`, `/admin/*` and `/api/admin/*`.
 
 ## Consequences
 
-- The deployment protects `/admin`, `/admin/*` and `/api/admin/*` (Cloudflare Access on the test deployment) and sets
+- The deployment protects `/admin`, `/admin/*` and `/api/admin/*` (behind an authenticating proxy such as Cloudflare Access) and sets
   the key file named by `HYDROLOG_ADMIN_API_KEY_FILE` in the unit, as before.
 - A key kept by the old page under `hydrolog-gui/admin-key/1` is not read: the operator signs in once more.
 - A script that read `{"status": "ok"}` from `PATCH` gets the report; its status code is still 200.
 - Rejected: an `X-Robots-Tag` header on the admin answers (the page's `noindex` is what DEV-15.13 asks), and a
   `warning` for unread reports in `feedback_db` (the count is in its `detail`).
+
+## Erratum (2026-12-14, Nogat DEV-15.13 and DEV-15.20)
+
+Nogat standard 1.11 makes an unknown path under the admin API an admin route: `/api/admin` and every `/api/admin/…`
+that no route takes check the admin key first and answer `401 unauthorized` (`admin_key_not_configured`,
+`admin_key_missing`, `admin_key_invalid`) without it, and `404 not_found` (`unknown_route`) with it. A known admin
+route asked with another method is `405 method_not_allowed` only with the key. Paths outside `api/admin` keep their
+answers (`404 not_found` under `api/`).

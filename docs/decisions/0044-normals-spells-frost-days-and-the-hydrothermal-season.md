@@ -2,9 +2,8 @@
 
 - Status: accepted
 - Date: 2026-11-18
-- Builds on: the audit of the formulas of 2026-11-18 (Nogat CMP-9.1, TRIAGE item T33; research `meteo-indices`,
-  sections 3, 12, 14, 15 and 24, and its reference cases), the coordinator's direction of 2026-11-18 (breaking
-  changes of results allowed in 0.9.0, each stated in the CHANGELOG)
+- Builds on: the audit of the formulas of 2026-11-18 (Nogat CMP-9.1) and the decision of 2026-11-18 that breaking
+  changes of results are allowed in 0.9.0, each stated in the [CHANGELOG](../CHANGELOG.md)
 - Amends: [ADR-0032](0032-meteorological-statistics-of-a-station-the-group-meteo.md) (its points 3, 4, 6 and 8:
   the normals of `sums`, the year of a spell, the days of `meteo temperature` and the season of `meteo
   hydrothermal`) and [ADR-0033](0033-review-of-the-station-analyses.md) (its point 4: the annual and seasonal normals
@@ -102,4 +101,4 @@ The degree days were right but described loosely: Eurostat's daily mean is (Tmin
   running mean) that no open Polish source fixes; Selyaninov's own papers are not open. Miś (2026) is open, Polish and
   explicit.
 - **HDD from (Tmin + Tmax) / 2 when both are given**: matches the Directive, but mixes inputs inside one index and
-  changes every HDD; left to the author (open question in the report of T33).
+  changes every HDD; an open question.

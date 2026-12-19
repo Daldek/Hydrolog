@@ -5,10 +5,8 @@
 - Amends: [ADR-0008](0008-routing-conventions.md) (stability: a Muskingum-Cunge reach for which no division of the
   reach and of the time step into at most 100 parts keeps the weights non-negative is routed as linear reservoirs with
   the warning `diffusion_dominated` instead of being refused with `unstable_timestep`)
-- Builds on: the author's report of 2026-11-11 (Hydrograf's networks of lowland reaches cannot be routed in Sieć), the
-  coordinator's decision of the same day (the fallback, and the number of reservoirs matched to the first two moments
-  of the diffusion wave) and [ADR-0015](0015-catalog-additions-for-the-gui.md) (the notices of the routing models
-  carry the text of their emitter)
+- Builds on: [ADR-0015](0015-catalog-additions-for-the-gui.md) (the notices of the routing models carry the text of
+  their emitter)
 
 ## Context
 
@@ -18,12 +16,13 @@ discharge. The weights of a step are non-negative only when `|c dt - D| <= dx <=
 NRCS number of steps or the nearest one inside that window and, when no whole number fits, divides the time step into
 2 to 100 sub-steps; NEH-630's rule of at least 10 steps on the rise of the inflow divides a long step first. Sub-steps
 only shorten the step, so when the diffusion length is long against the distance `c dt` that the wave travels in a
-step and lies far from every whole fraction `L / n` of the reach, no division helps, and ADR-0008 refused such a reach
+step and lies far from every whole fraction `L / n` of the reach, no division helps, and [ADR-0008](0008-routing-conventions.md) refused such a reach
 (`unstable_timestep`, "a short, flat reach, which is storage").
 
-The author's report: the network of the Nysa Szalona above point A that Hydrograf's kaczawa2 instance delineated
-(18 subcatchments, 9 reaches; the fixture `tests/fixtures/handoff_hydrograf_network_nysa_szalona.json`), with a
-60 mm rain in a 120 min block and the default 5 min step, could not be routed:
+Hydrograf's networks of lowland reaches could not be routed in Sieć. A network delineated by Hydrograf, the Nysa
+Szalona above point A (18 subcatchments, 9 reaches; the fixture
+`tests/fixtures/handoff_hydrograf_network_nysa_szalona.json`), with a 60 mm rain in a 120 min block and the default
+5 min step, could not be routed:
 
 - with Manning's n 0.05 and a 5 m bottom, R2 (7,700.6 m at 2.78 per mille) was refused: `c` = 1.93 m/s and `D` =
   6,740 m, so one step needs `c dt >= L - D` = 961 m, the wave travels 578 m in 5 min, and every other division is
@@ -47,7 +46,7 @@ a lag or a level-pool storage in its place.
    mostly diffusion.
 4. **Linear reservoirs with the exact kernel of the cascade** (chosen): the Muskingum scheme with `X = 0` in the limit
    of an exact integration, which has no window, takes any step, keeps every weight non-negative and the volume, and is
-   already in the library (`CascadeReach`, ADR-0008: "a scheme with an exact kernel has no window").
+   already in the library (`CascadeReach`, [ADR-0008](0008-routing-conventions.md): "a scheme with an exact kernel has no window").
 
 ## Decision
 
@@ -63,7 +62,7 @@ a lag or a level-pool storage in its place.
    nearly as a whole number can (`n` = 1 whenever `D > L / 1.5`). No sub-step is taken: the rise rule of NEH-630 is a
    rule of the grid, and the kernel is exact for the inflow drawn as straight lines between the ordinates.
 3. **What it says.** The notice `diffusion_dominated` (level `warning`, the emitter's own English text like every
-   routing notice, ADR-0015) gives the length, the step, the celerity, the diffusion length (and, when `D > L`, the
+   routing notice, [ADR-0015](0015-catalog-additions-for-the-gui.md)) gives the length, the step, the celerity, the diffusion length (and, when `D > L`, the
    negative `X = (1 - D / L) / 2` of one step over the reach), `n` and `K`, and that the attenuation is approximate.
    `route network` starts it with the node's id and gives it `details.node_id`.
 4. **Its parameters.** The run's `parameters` are the hydraulics of the reach (`length_km`, `slope_m_per_m`,
@@ -107,13 +106,13 @@ Gaussian of the same mean and variance.
 
 ## Consequences
 
-- The author's network routes at the 5 min step: with n 0.05 and a 5 m bottom the outlet's peak is 239.85 m3/s at
+- The Nysa Szalona network routes at the 5 min step: with n 0.05 and a 5 m bottom the outlet's peak is 239.85 m3/s at
   445 min (R2, R4 and R5 as one reservoir each, R1, R3 and R6 to R9 on grids); with n 0.035 and a 10 m bottom
   392.03 m3/s at 345 min (R5 as one reservoir); with n 0.035 and a 20 m bottom, where every reach has a grid, 425.25
   m3/s as before.
 - A result can now hold a reach routed approximately; the warning says so, and a client reads it by the code and by
   `parameters.scheme` (rule 7 of the agent guide: read `notices`).
 - A short or flat reach no longer needs the lag or the storage that the GUI offered: the network computes with the
-  reach as storage, which is what ADR-0008's refusal advised.
+  reach as storage, which is what [ADR-0008](0008-routing-conventions.md)'s refusal advised.
 - `tests/unit/test_routing_cunge.py` holds the rule on 300 random reaches against a brute-force search of every grid,
-  the moments of the reservoirs, `n`, the balance and the outflow; the e2e test routes the author's hand-off in Sieć.
+  the moments of the reservoirs, `n`, the balance and the outflow; the e2e test routes the Nysa Szalona hand-off in Sieć.

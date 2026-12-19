@@ -11,7 +11,7 @@
 
 ## Context
 
-The plan [2026-10-24-flood-routing.md](../plans/2026-10-24-flood-routing.md) ends with `route network`: the
+The routing commands end with `route network`: the
 elements of [ADR-0007](0007-flood-routing-enters-the-scope.md) composed over a river network, with a
 hydrograph file per node as the hand-off to Hydraulik. Three things were open: how a network is written
 down (Hydrograf will write it and an agent has to be able to write it inline), what a command writes when it
@@ -33,7 +33,7 @@ copy of the graph code of `StreamNetwork`.
   and a reach per method).
 - **Sources** are inline or columns of one `inflows_file` (a time column and a column per subcatchment,
   named by its `value_column` or else by its `id`). All sources have one time step and one first time:
-  nothing is resampled (ADR-0008).
+  nothing is resampled ([ADR-0008](0008-routing-conventions.md)).
 - **Files that a document names stay beside it.** The path rules of a server (`--allow-dir`) see the
   options of a call, not the files that a document names. A `rating_file` is therefore relative to the
   directory of `network_file` and must lie inside it after links are resolved (`path_outside`); an inline
@@ -54,9 +54,9 @@ copy of the graph code of `StreamNetwork`.
   `upstream_first`, `UnknownUpstream`, `UpstreamCycle`); the order of the nodes in a document changes
   nothing.
 - **Output: `--output-dir`.** `route network` writes `<id>.csv` for each selected node (`--nodes`, default
-  all) into the directory `--output-dir` (`-o`). Each file is the hydrograph table of ADR-0008 that leaves the
+  all) into the directory `--output-dir` (`-o`). Each file is the hydrograph table of [ADR-0008](0008-routing-conventions.md) that leaves the
   node, which every `route` command reads again and which is the hand-off to Hydraulik. This is the plain
-  mode of DEV section 19 for a directory (DEV-19.5 to DEV-19.11) and amends ADR-0003. The plan is shared in
+  mode of DEV section 19 for a directory (DEV-19.5 to DEV-19.11) and amends [ADR-0003](0003-writing-commands-output-force-check.md). The plan is shared in
   `operations/_outputs.py` (`plan_directory`: `write`, `replace` with `--force`, `conflict`; names compared
   without regard to case; `duplicate_output_name`; `output_in_store` for a directory that is, or lies in, a
   store of another Nogat tool, recognised by its marker file alone); a table that would overwrite an input
@@ -84,8 +84,7 @@ copy of the graph code of `StreamNetwork`.
 
 ## Amendment (2026-10-25, open points of the first version)
 
-Three points that the first version left open were decided by the coordinating session
-(the author has not reviewed the branch yet):
+Three points that the first version left open are decided as follows:
 
 - **`schema` is required.** A document without `schema` is `missing_field` (`details.field` `schema`);
   one with another value is still `unknown_schema`. Reason: AGI-4.1, every machine-readable document has a

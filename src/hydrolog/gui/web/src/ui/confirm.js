@@ -1,4 +1,4 @@
-// A question before something is lost (plan 2026-11-10-network-editor, D10: „Wyczyść” and
+// A question before something is lost („Wyczyść” and
 // „Nowa sieć” with a changed network): a native <dialog> opened with showModal(), so the
 // page behind it is inert. „Anuluj” has the focus first; Escape, a click beside it or
 // „Anuluj” keep everything, the other button goes on.

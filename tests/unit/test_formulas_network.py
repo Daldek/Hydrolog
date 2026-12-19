@@ -4,7 +4,7 @@ Range, type and property tests are generated from the specs (CMP-6.5); Strahler'
 Shreve's rules have the reference cases of ``morphometry-cases.json`` (CMP-6.1) and the
 quotients their exact rational oracles (CMP-6.2). A network is no input the generator
 can express, so the counts of streams that feed the indices are tested here by hand:
-against hand counts of two networks (the research's cases ``network-*``) and against
+against hand counts of two networks (the cases ``network-*``) and against
 another algorithm, the connected runs of links of one order, on random networks; the
 magnitudes against the sources counted upstream of every link.
 """
@@ -123,7 +123,7 @@ FIXTURE = {
     9: ([7, 8], 3.0),
 }
 """``tests/fixtures/network_segments.csv``: links 7 and 9 are one stream of order 3,
-as tributary 8 is of order 1 (research case network-fixture-strahler-streams)."""
+as tributary 8 is of order 1 (case network-fixture-strahler-streams)."""
 
 
 def test_the_example_network_counts_strahler_streams():
@@ -174,7 +174,7 @@ def test_the_example_network_counts_strahler_streams():
 
 
 def test_a_side_tributary_does_not_split_its_stream():
-    """Research case network-side-tributary: 1, 2 -> 3; 3 + 4 -> 5."""
+    """Case network-side-tributary: 1, 2 -> 3; 3 + 4 -> 5."""
     network = _network(
         {1: ([], 1.0), 2: ([], 1.0), 3: ([1, 2], 2.0), 4: ([], 1.0), 5: ([3, 4], 2.0)}
     )
@@ -261,7 +261,7 @@ def test_magnitudes_count_the_sources_upstream(links):
 
 def test_a_bifurcation_ratio_below_two_is_refused():
     """Fewer than two streams per stream of the next order: links counted as
-    streams, the defect of Hydrolog up to 0.8.1 (TRIAGE T16)."""
+    streams, the defect of Hydrolog up to 0.8.1."""
     with pytest.raises(InvalidParameterError) as refused:
         bifurcation_ratio(2, 2)
 

@@ -1,7 +1,7 @@
-// „Hydrogram zlewni” (plan D13, slice S3; the author's three steps of 2026-11-04): one
+// „Hydrogram zlewni”: one
 // watershed, `hydrograph generate` through the three steps of the panel Dane (Zlewnia,
 // Hietogram, Hydrogram), SubcatchmentSteps of steps.js, which Sieć's subcatchment panel
-// shares (plan 2026-11-10-network-wizard, D1): this host gives it the ids' prefix "hg",
+// shares: this host gives it the ids' prefix "hg",
 // no network (its own rainfall and time step), the shown result as `computed`, the hint
 // of the guide's example on a blank step 1, and keeps the state, the runs and the
 // channels. A first visit is empty and runs nothing; the checks of what the
@@ -13,7 +13,7 @@
 // above the steps („Błąd danych”); Hydrolog's notices of a value outside its typical range
 // stand on their field as warnings, which never stop a run. Nash by Lutz sends
 // `nash_estimation: "lutz"` with the watershed: the one run of `hydrograph generate`
-// estimates n and K from it (plan 2026-11-10-network-wizard, D6). The typical ranges the
+// estimates n and K from it. The typical ranges the
 // (i) explanations and the notes check are those the catalog document of `hydrograph
 // generate` serves (`typical_ranges`, Lutz's area among them), registered when it arrives.
 //

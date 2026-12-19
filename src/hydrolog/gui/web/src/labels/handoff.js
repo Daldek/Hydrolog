@@ -1,5 +1,5 @@
 /**
- * Texts of the hand-off between the GUIs (plan D15, nogat-handoff/1 carrying
+ * Texts of the hand-off between the GUIs (nogat-handoff/1 carrying
  * hydrolog-network/1): reading a hand-off from a file or the clipboard, the problems found
  * in it, the received producer's result beside Hydrolog's own, and writing one from
  * Hydrogram zlewni and Sieć i trasowanie. The labels, messages and problem words every GUI
@@ -43,11 +43,11 @@ export const handoffLabels = {
     pasteSub: `„${KIT.copyTo("hydrolog")}” na karcie stacji w Archiwiście`,
     pasteHint: `${KIT.pasteByHand} Przekazanie kopiuje przycisk „${KIT.copyTo("hydrolog")}” na karcie stacji w Archiwiście; nada się też treść jego „Pliku przekazania”.`,
   },
-  /** „Wczytaj z Hydrografa” in Sieć i trasowanie: every network opens there (plan 2026-11-10-network-editor, D10). */
+  /** „Wczytaj z Hydrografa” in Sieć i trasowanie: every network opens there. */
   loadNetwork: {
     title: "Wczytaj przekazanie nogat-handoff/1: sieć otworzy się tutaj, także jedna zlewnia z wylotem",
   },
-  /** „Dodaj zlewnię z Hydrografa” in Sieć i trasowanie: a hand-off's subcatchments added to the open network (D10). */
+  /** „Dodaj zlewnię z Hydrografa” in Sieć i trasowanie: a hand-off's subcatchments added to the open network. */
   add: {
     button: "Dodaj zlewnię z Hydrografa",
     title: "Dodaj do otwartej sieci zlewnie z przekazania nogat-handoff/1, bez jego wylotu; połączysz je na schemacie",
@@ -68,7 +68,7 @@ export const handoffLabels = {
   },
   /**
    * „Wczytaj z Hydrografa” in a subcatchment's panel of Sieć: a hand-off of one watershed
-   * fills the chosen node (plan 2026-11-10-network-wizard, D10).
+   * fills the chosen node.
    */
   fill: {
     title:
@@ -108,8 +108,8 @@ export const handoffLabels = {
   },
   /**
    * Where data came from: a hand-off's record and the origins of its provenance and of each
-   * node (node_provenance; plan 2026-11-10-network-wizard, D9), with the words of
-   * Hydrograf's elements of a network (its plan 2026-11-10-network-delineation, D14). A
+   * node (node_provenance), with the words of
+   * Hydrograf's elements of a network. A
    * headwater is a „dopływ”, as Hydrograf shows and names it (its ADR-080, amended
    * 2026-11-11): which branch of a junction is the headwater changes nothing here.
    */

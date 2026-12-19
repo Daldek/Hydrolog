@@ -36,9 +36,7 @@ from szkarpawa.schemas import validator
 from hydrolog.tool import TOOL
 
 ROOT = Path(__file__).resolve().parents[2]
-# The tools of the list: a command that another program's command replaces (Nogat
-# ECO-108) still answers by its name but is no tool of the list or of a family.
-COMMANDS = TOOL.listed_commands()
+COMMANDS = TOOL.commands()
 TOOLS = [c for c in COMMANDS if c.agent_tool]
 ALWAYS_LOAD = ["hydrolog_commands_list", "hydrolog_commands_schema"]
 HEAVY_MODULES = ("numpy", "scipy", "rasterio", "matplotlib", "pandas", "pyproj")

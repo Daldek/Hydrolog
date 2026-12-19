@@ -17,6 +17,8 @@ from jsonschema import Draft202012Validator
 
 pytest.importorskip("starlette")
 
+from starlette.applications import Starlette  # noqa: E402
+from starlette.routing import Mount  # noqa: E402
 from starlette.testclient import TestClient  # noqa: E402
 from szkarpawa.schemas import validator  # noqa: E402
 from szkarpawa.server._app import build_app  # noqa: E402
@@ -69,6 +71,33 @@ def client():
             yield made
 
 
+def test_server_health_and_api_page_survive_a_mount(client):
+    mounted = TestClient(Starlette(routes=[Mount("/hydrolog", app=client.app)]))
+
+    response = mounted.get("/hydrolog/health")
+    assert response.status_code == 200
+    assert response.json() == {
+        "status": "ok",
+        "app": "hydrolog",
+        "version": TOOL.version,
+    }
+    assert response.headers["cache-control"] == "no-store"
+    head = mounted.head("/hydrolog/health")
+    assert head.status_code == 200
+    assert head.content == b""
+    assert head.headers["cache-control"] == "no-store"
+
+    page = mounted.get("/hydrolog/api/v1/docs/")
+    assert page.status_code == 200
+    assert "../openapi.json" in page.text
+    assert mounted.get("/hydrolog/api/v1/docs/nogat-api-docs.js").status_code == 200
+    assert mounted.get("/hydrolog/api/v1/docs/nogat-api-docs.css").status_code == 200
+    assert (
+        mounted.get("/hydrolog/api/v1/openapi.json").json()["info"]["title"]
+        == "Hydrolog"
+    )
+
+
 def test_every_command_has_its_route_and_its_answer_matches_its_schema(client):
     answered = 0
     for command in TOOL.commands():
@@ -94,7 +123,7 @@ def test_every_command_has_its_route_and_its_answer_matches_its_schema(client):
         assert envelope["command"] == command.name
         _result_validator(command.result_schema).validate(envelope["result"])
         answered += 1
-    assert answered >= 40  # the commands with an inline example, all of them
+    assert answered >= 38  # the commands with an inline example, all of them
 
 
 def test_route_network_answers_its_schematic_inline_as_the_file_of_the_cli(

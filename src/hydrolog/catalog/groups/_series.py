@@ -74,11 +74,16 @@ VALUE_COLUMN = Option(
     type="string",
     description_pl=(
         "Nazwa kolumny z wartościami w `input_file`; wystarczy nazwa bez jednostki w "
-        "nawiasie kwadratowym (`Q` wskazuje kolumnę `Q [m3/s]`)."
+        "nawiasie kwadratowym (`Q` wskazuje kolumnę `Q [m3/s]`). Polecenie liczące w "
+        "swojej jednostce przelicza jednostkę z nawiasu (`l/s` na m³/s), odrzuca "
+        "nieprzeliczalną, a kolumnę bez jednostki bierze w swojej, z ostrzeżeniem."
     ),
     description=(
         "Name of the value column in `input_file`; the name without the unit in "
-        "square brackets is enough (`Q` finds `Q [m3/s]`)."
+        "square brackets is enough (`Q` finds `Q [m3/s]`). A command that computes "
+        "in a unit of its own converts the bracketed unit (`l/s` to m³/s), refuses "
+        "one that does not convert, and takes a column without one in its unit, with "
+        "a warning."
     ),
 )
 
@@ -138,7 +143,7 @@ LAST_YEAR = Option(
 
 PERIOD_OPTIONS: tuple[Option, ...] = (FIRST_YEAR, LAST_YEAR)
 """The reference period of a dated series: hydrological years, the whole record by
-default (plan 2026-11-13, D1)."""
+default."""
 
 HALF_YEAR_FILE = Option(
     name="half_year_file",

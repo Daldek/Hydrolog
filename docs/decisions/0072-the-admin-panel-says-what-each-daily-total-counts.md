@@ -3,7 +3,7 @@
 - Status: accepted
 - Date: 2026-11-21
 - Builds on: Nogat DEV-15.11 (the daily totals), DEV-15.13 (the admin panel and the app's own scripts and sections in
-  `<nogat-admin>`), DEV-15.14 (info texts); the finding G08-4 of the scenario test of 2026-11-15/16
+  `<nogat-admin>`), DEV-15.14 (info texts); a finding of the scenario test of 2026-11-15/16
 - Amends: [ADR-0038](0038-nogats-admin-panel.md) (decision 2: the page is no longer the kit shell alone)
 
 ## Context
@@ -25,7 +25,7 @@ shows how the totals came about, and they follow DEV-15.11:
   inputs), so 14 is two page loads and two runs of Sieć.
 
 So no total was miscounted; the panel just did not say what its columns count. The kit's view `<nogat-admin-stats>`
-has fixed headings and no place for an app's words, and a copied kit file is never edited (ADR-0027); the kit lets the
+has fixed headings and no place for an app's words, and a copied kit file is never edited ([ADR-0027](0027-nogats-gui-kit-the-app-menu-and-the-handoff.md)); the kit lets the
 app add its own scripts to the admin page (Nogat `design/README.md`, admin panel).
 
 ## Decision
@@ -44,4 +44,4 @@ app add its own scripts to the admin page (Nogat `design/README.md`, admin panel
 ## Consequences
 
 - The admin page loads one script of the app; the contract test of the page names it.
-- A change of what a total counts updates its text in `labels/admin.js` together with USAGE („Daily totals”).
+- A change of what a total counts updates its text in `labels/admin.js` together with [USAGE](../USAGE.md) („Daily totals”).

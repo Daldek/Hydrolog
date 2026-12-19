@@ -119,7 +119,7 @@ def test_the_shape_function_matches_kzgw_table_c2(n, printed):
 
 
 def test_the_shares_of_urban_and_forest_land_cannot_exceed_the_area():
-    """TRIAGE T2: U + W > 100 % was computed before 0.9.0; it is refused now."""
+    """U + W > 100 % was computed before 0.9.0; it is refused now."""
     with pytest.raises(InvalidParameterError) as caught:
         NashIUH.from_lutz(**{**EXAMPLE, "urban_pct": 40.0, "forest_pct": 61.0})
 

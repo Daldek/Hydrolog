@@ -45,8 +45,7 @@ __all__ = [
 
 MIN_REFERENCE_YEARS = 30
 """Recommended shortest reference period [years]: a climatological standard normal
-(WMO-No. 1203, 2017) and the author's minimum for characteristic values (plan
-2026-11-13, D1)."""
+(WMO-No. 1203, 2017) and Hydrolog's minimum for characteristic values."""
 
 
 def check_choice(option: str, value: str, allowed: Sequence[str]) -> str:
@@ -175,6 +174,7 @@ def load_valid_series(
     date_column: str | None = None,
     year_column: str | None = None,
     require_dates: bool = False,
+    unit: str | None = None,
 ) -> tuple[Series, list[Notice]]:
     """Load a series from inline values or a file and drop its missing values.
 
@@ -184,13 +184,17 @@ def load_valid_series(
         Source of the series, see :func:`hydrolog.catalog.inputs.load_series`.
     require_dates : bool, optional
         Require dates (inline ``dates`` or ``date_column``), by default ``False``.
+    unit : str, optional
+        The unit the command computes in (``load_series``): the values are converted
+        to it from the unit they declare, or taken as it when they declare none.
 
     Returns
     -------
     Series
         Series without missing values (its dates or years stay aligned).
     list of Notice
-        Notice about the removed missing values, if any.
+        The warning ``unit_assumed`` when the values were taken as ``unit``, and the
+        notice about the removed missing values, if any.
 
     Raises
     ------
@@ -208,8 +212,10 @@ def load_valid_series(
         date_column=date_column,
         year_column=year_column,
         require_dates=require_dates,
+        unit=unit,
     )
-    return drop_missing(series)
+    valid, removed = drop_missing(series)
+    return valid, [*series.unit_notices(), *removed]
 
 
 def require_count(count: int, minimum: int, what: str, *, unit: str = "values") -> None:
@@ -345,9 +351,7 @@ def select_years(
         )
     if keep.all():
         return series
-    return Series(
-        values=series.values[keep], dates=series.dates[keep], source=series.source
-    )
+    return series.select(keep)
 
 
 def reference_period_notices(

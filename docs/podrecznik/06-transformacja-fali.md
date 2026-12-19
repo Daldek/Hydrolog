@@ -28,7 +28,7 @@ Przejście przez odcinek lub zbiornik zmienia falę na dwa sposoby:
 Objętość fali się nie zmienia: metody nie uwzględniają strat (parowania, infiltracji w korycie) ani
 dopływu bocznego, który dodaje się osobno jako zlewnię cząstkową (p. 6.8).
 
-**Wspólne zasady Hydrologa** (ADR-0008). Hydrogram to tabela `time_min`, `discharge_m3s` o stałym
+**Wspólne zasady Hydrologa** ([ADR-0008](../decisions/0008-routing-conventions.md)). Hydrogram to tabela `time_min`, `discharge_m3s` o stałym
 kroku, bez braków; Hydrolog niczego nie przepróbkowuje, a tabelę nieregularną odrzuca. Jednostki:
 minuty, m³/s, m³ i km. Na początku odcinek jest w stanie ustalonym:
 
@@ -105,6 +105,73 @@ pośrednich albo jądrem dokładnym (kaskada, p. 6.6); wtedy jest to błąd cał
 pomijalnie mały, gdy fala zaczyna się i kończy w spoczynku. Ostrzeżenia o dokładności są uwagami
 wyniku, nigdy błędami.
 
+Objętości w bilansie, w wyniku i w przykładach tego rozdziału to pola pod hydrogramem liczone metodą
+trapezów, przy przepływie zmieniającym się liniowo między rzędnymi; tak policzono też objętość
+977 269 m³ hydrogramu Kamiennika w przykładzie 6.1.
+
+<!-- spec:hydrograph_volume -->
+
+<a id="spec-hydrograph_volume"></a>
+
+> **Objętość hydrogramu** · wzór grupy B `hydrograph_volume` (Tier B, CMP-2.2)
+>
+> **Definicja:** objętość pod rzędnymi obliczona metodą trapezów: krok czasowy razy suma rzędnych, w której pierwszą i ostatnią bierze się z połową wagi, w m³ (źr. 1)
+>
+> **Konwencja:** przepływ zmienia się liniowo między rzędnymi; minuty przelicza się na sekundy według tabeli jednostek
+>
+> **Źródła** (opisy w brzmieniu specyfikacji)
+>
+> 1. Hydrolog ADR-0008: routing conventions, docs/decisions/0008-routing-conventions.md, Hydrograph table, Balance and Stability
+>
+> Funkcja `hydrolog.routing.hydrograph.Hydrograph.volume_m3`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
+
+<!-- /spec:hydrograph_volume -->
+
+Z tego samego założenia korzystają dwie operacje, którymi Hydrolog przygotowuje dopływ, zanim poda go
+schematowi. Gdy warunek stabilności wymaga krótszego kroku (uwaga `timestep_refined`, p. 6.5 i 6.7),
+krok dzieli się na równe podkroki, a nowe rzędne leżą na odcinkach prostych między dotychczasowymi;
+objętość dopływu się nie zmienia, a odpływ podaje się z powrotem tylko w chwilach pierwotnych rzędnych:
+
+<!-- spec:hydrograph_refinement -->
+
+<a id="spec-hydrograph_refinement"></a>
+
+> **Zagęszczenie kroku czasowego hydrogramu** · wzór grupy B `hydrograph_refinement` (Tier B, CMP-2.2)
+>
+> **Definicja:** hydrogram na kroku podzielonym na równe podkroki, z nowymi rzędnymi na odcinkach prostych między dotychczasowymi (źr. 1)
+>
+> **Konwencja:** dotychczasowe rzędne zachowuje się dokładnie, a objętość się nie zmienia; wynik schematu liczonego na podkrokach odczytuje się z powrotem w chwilach pierwotnych rzędnych
+>
+> **Źródła** (opisy w brzmieniu specyfikacji)
+>
+> 1. Hydrolog ADR-0008: routing conventions, docs/decisions/0008-routing-conventions.md, Hydrograph table, Balance and Stability
+>
+> Funkcja `hydrolog.routing.hydrograph.Hydrograph.refined`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
+
+<!-- /spec:hydrograph_refinement -->
+
+Wydłużenie osi czasu po końcu dopływu (ramka `routing_tail` powyżej) dopisuje kroki z ostatnią wartością
+dopływu. Hydrogram, który kończy się w spoczynku, wydłuża się więc zerami; taki, który kończy się na
+przepływie niezerowym, zakłada, że ten przepływ trwa dalej:
+
+<!-- spec:hydrograph_extension -->
+
+<a id="spec-hydrograph_extension"></a>
+
+> **Wydłużenie hydrogramu** · wzór grupy B `hydrograph_extension` (Tier B, CMP-2.2)
+>
+> **Definicja:** hydrogram z krokami dodanymi po ostatniej rzędnej, każdy z ostatnią wartością (albo z wartością podaną) (źr. 1)
+>
+> **Konwencja:** dopływ po końcu zapisu jest równy jego ostatniej wartości, jak zakłada wydłużenie osi czasu w transformacji fali
+>
+> **Źródła** (opisy w brzmieniu specyfikacji)
+>
+> 1. Hydrolog ADR-0008: routing conventions, docs/decisions/0008-routing-conventions.md, Hydrograph table, Balance and Stability
+>
+> Funkcja `hydrolog.routing.hydrograph.Hydrograph.extended`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
+
+<!-- /spec:hydrograph_extension -->
+
 ### Przykład 6.1. Dopływ: hydrogram projektowy Kamiennika
 
 Przykłady tego rozdziału przeprowadzają przez odcinek koryta i zbiornik hydrogram projektowy
@@ -118,7 +185,7 @@ polecenia `route`:
 hydrolog route network --network '{"schema":"hydrolog-network/1","name":"Kamiennik — Świerzawa, p = 1 %","timestep_min":10,"rainfall":{"kind":"design","hyetograph_type":"beta","total_mm":101.82,"duration_min":720},"nodes":[{"id":"KAMIENNIK","type":"subcatchment","watershed":{"name":"Kamiennik — Świerzawa","area_km2":37.22,"cn":65,"flow_path_length_km":15.88,"flow_path_slope_m_per_m":0.0114,"overland_length_km":0.3,"overland_slope_m_per_m":0.082,"retardance":0.4},"runoff":{"model":"curve-number","tc_method":"kerby_kirpich","uh_model":"scs"}},{"id":"OUT","type":"outlet","from":["KAMIENNIK"]}]}' --nodes KAMIENNIK --output-dir kamiennik
 ```
 
-Zlewnia sieci liczy hydrogram tą samą drogą co `hydrograph generate` (ADR-0012): kulminacja
+Zlewnia sieci liczy hydrogram tą samą drogą co `hydrograph generate` ([ADR-0012](../decisions/0012-network-objects-rainfall-and-runoff.md)): kulminacja
 52,36 m³/s po 410 min, objętość 977 269 m³, 138 rzędnych od 0 do 1370 min. Hydrogram zaczyna się od
 zera, więc stan początkowy każdego odcinka to brak przepływu. Wysokość opadu pochodzi z PMAXTP:
 „Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut
@@ -196,7 +263,7 @@ czas $\tau$ (ang. *lag*). Retencja odcinka to woda „w drodze”.
 **Zastosowanie.** Krótkie odcinki o znanym czasie przepływu, na których spłaszczenie jest pomijalne
 (HEC-HMS, model *Lag*). Gdy $\tau$ nie jest całkowitą wielokrotnością kroku, Hydrolog interpoluje
 rzędne liniowo, co lekko ścina ostre kulminacje (uwaga `lag_interpolated`) — to spłaszczenie
-numeryczne, nie fizyczne. **Odstępstwo od HEC-HMS** (ADR-0062): przed pierwszą rzędną Hydrolog
+numeryczne, nie fizyczne. **Odstępstwo od HEC-HMS** ([ADR-0062](../decisions/0062-the-deviations-of-the-routing-from-neh-630-declared.md)): przed pierwszą rzędną Hydrolog
 przyjmuje dopływ równy odpływowi początkowemu (stan ustalony), a HEC-HMS — bieżący dopływ.
 
 ### Przykład 6.2. Kamiennik na odcinku Kaczawy
@@ -433,7 +500,7 @@ zwierciadła** $T$ (ang. *top width*) przy przepływie odniesienia. Dla koryta p
 <!-- /spec:manning_normal_flow -->
 
 Prędkość fali to prędkość, z jaką wzdłuż koryta przesuwa się dany przepływ; jest większa od średniej
-prędkości wody $V = Q/A$. **Odstępstwo od NEH 630** (ADR-0062): Hydrolog liczy lokalną pochodną
+prędkości wody $V = Q/A$. **Odstępstwo od NEH 630** ([ADR-0062](../decisions/0062-the-deviations-of-the-routing-from-neh-630-declared.md)): Hydrolog liczy lokalną pochodną
 $dQ/dA$ przekroju (HEC-HMS), a NEH dla tabeli z HEC-RAS — wykładnik krzywej natężenia uśredniony
 z wagą przepływu; w przykładzie 17-4 NEH różnica wynosi 2 %. Współczynnik szorstkości $n$ dobiera
 się z tablic i fotografii koryt wzorcowych (Arcement i Schneider 1989).
@@ -611,14 +678,14 @@ gałąź Hydrolog zagęszcza krokami pośrednimi (uwaga `timestep_refined`):
 **Liczby bezwymiarowe.** Wynik podaje **liczbę Couranta** $C_g$ (ang. *Courant number*) i
 **siatkową liczbę Reynoldsa** $D_g$ (ang. *grid Reynolds number*) oraz granicę dokładności NRCS,
 wyznaczoną empirycznie na 140 testowych obliczeniach (USDA-NRCS 2014, dodatek 17B). Każda siatka o
-nieujemnych wagach mieści się w tej granicy (ADR-0008), więc uwaga `accuracy_limit` oznacza tylko,
+nieujemnych wagach mieści się w tej granicy ([ADR-0008](../decisions/0008-routing-conventions.md)), więc uwaga `accuracy_limit` oznacza tylko,
 że Hydrolog zastąpił siatkę NRCS inną.
 
 **Przepływ odniesienia** to domyślnie kulminacja dopływu (NRCS); USACE (1994) zaleca przepływ
 bazowy plus połowę przyrostu do kulminacji, bo kulminacja zawyża prędkość fali, a przepływ bazowy ją
 zaniża. Można go podać opcją `--reference-discharge-m3s`.
 
-**Odstępstwa od NEH 630** (ADR-0062, konwencje ramki): Hydrolog liczy tylko na siatkach o
+**Odstępstwa od NEH 630** ([ADR-0062](../decisions/0062-the-deviations-of-the-routing-from-neh-630-declared.md), konwencje ramki): Hydrolog liczy tylko na siatkach o
 nieujemnych wagach, choć NEH dopuszcza ujemną wagę (przykład 17-5; tam wynik Hydrologu leży między
 wynikiem NEH a rozwiązaniem nieustalonym HEC-RAS), przyjmuje jeden przepływ odniesienia dla
 wszystkich kroków drogi, a współczynniki są stałe przez całą falę.
@@ -627,7 +694,7 @@ wszystkich kroków drogi, a współczynniki są stałe przez całą falę.
 ramki). Według USACE (1994) metoda odbiega od rozwiązania pełnego dla fal bardzo szybko
 narastających na odcinkach o bardzo małym spadku; Ponce (online, wykłady CIVE 445) podaje
 kryterium fali dyfuzyjnej zależne od czasu wznoszenia, spadku i głębokości. Hydrolog nie wydaje
-dziś uwagi o tym kryterium — to otwarte pytanie autora (ADR-0062).
+dziś uwagi o tym kryterium — to pytanie otwarte ([ADR-0062](../decisions/0062-the-deviations-of-the-routing-from-neh-630-declared.md)).
 
 ### Przykład 6.5. Muskingum–Cunge na odcinku R8
 
@@ -881,7 +948,7 @@ się z **krzywej roboczej** zbudowanej z tabeli: to **metoda Pulsa** w odmianie 
 
 **Krok obliczeń.** NRCS wymaga, by krzywa robocza leżała po właściwej stronie linii równych wartości
 dla całej tabeli (USDA-NRCS 2014, s. 17-11). Hydrolog stosuje warunek ostrzejszy, na każdym odcinku
-tabeli osiąganym przez falę (ADR-0008, ADR-0062): przy załamaniu krzywej odpływu, np. tuż po
+tabeli osiąganym przez falę ([ADR-0008](../decisions/0008-routing-conventions.md), [ADR-0062](../decisions/0062-the-deviations-of-the-routing-from-neh-630-declared.md)): przy załamaniu krzywej odpływu, np. tuż po
 przelaniu się wody przez próg przelewu, warunek NRCS przepuszcza krok, przy którym odpływ przekracza
 kulminację dopływu. Dłuższy krok Hydrolog dzieli na części (uwaga `timestep_refined`):
 
@@ -907,6 +974,54 @@ kulminację dopływu. Dłuższy krok Hydrolog dzieli na części (uwaga `timeste
 ostatni wiersz albo opróżnia go poniżej pierwszego, kończy obliczenie błędem (`table_exceeded`,
 `table_emptied`). Pojemność poniżej progu bez odpływu (pojemność martwa) jest dozwolona — zbiornik
 stoi wtedy na początku pełny do progu.
+
+Ta sama zasada dotyczy stanu początkowego. Zbiorniki startują w stanie ustalonym z odpływem
+początkowym obliczenia (ramka `routing_initial_state` w p. 6.1), a retencję początkową odczytuje się
+z tabeli przy tym odpływie, jak w HEC-HMS. Odpływ początkowy (`--initial-outflow-m3s`) spoza tabeli
+Hydrolog odrzuca; przyjmuje go na końcu tabeli tylko wtedy, gdy wykracza poza nią o wielkość rzędu
+zaokrągleń:
+
+<!-- spec:level_pool_initial_outflow -->
+
+<a id="spec-level_pool_initial_outflow"></a>
+
+> **Odpływ początkowy w metodzie zbiornikowej** · wzór grupy B `level_pool_initial_outflow` (Tier B, CMP-2.2)
+>
+> **Definicja:** odpływ, z którym zbiorniki startują w stanie ustalonym: odpływ początkowy obliczenia (`routing_initial_state`), przyjmowany na końcu tabeli, gdy leży poza nią o co najwyżej 1e-9 największego odpływu z tabeli (co najmniej 1e-9 m³/s); dalej poza tabelą jest odrzucany (`initial_outflow_m3s`, minimum lub maksimum) (źr. 1)
+>
+> **Konwencja:** tabela obejmuje obliczenie, nigdy nie stosuje się ekstrapolacji; wyjście poza tabelę wynika z zaokrągleń, a nie z danych
+>
+> **Źródła** (opisy w brzmieniu specyfikacji)
+>
+> 1. US Army Corps of Engineers, Hydrologic Engineering Center. HEC-HMS Technical Reference Manual, Channel Flow: Modified Puls Model, Required Parameters: the initial storage is computed from the initial outflow and the storage vs. discharge relationship <https://www.hec.usace.army.mil/confluence/hmsdocs/hmstrm/channel-flow/modified-puls-model>
+>
+> Funkcja `hydrolog.routing.level_pool.LevelPoolReach._initial`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
+
+<!-- /spec:level_pool_initial_outflow -->
+
+**Stan wody.** Gdy tabela ma kolumnę rzędnych zwierciadła (opcja `--stage-m`), Hydrolog odczytuje z
+niej stan wody przy retencji ostatniego zbiornika w każdej rzędnej, a z tego ciągu stan kulminacyjny i
+jego czas, tak jak NEH 630 w przykładzie 17-2 (w przykładzie 6.8 — 6,70 m). Stan wody niczego nie
+zmienia w obliczeniu, tylko je opisuje; w zbiorniku retencyjnym to poziom wody w zbiorniku, a przy
+pododcinkach — poziom w ostatnim z nich:
+
+<!-- spec:level_pool_stage -->
+
+<a id="spec-level_pool_stage"></a>
+
+> **Stan wody w metodzie zbiornikowej** · wzór grupy B `level_pool_stage` (Tier B, CMP-2.2)
+>
+> **Definicja:** stan wody w ostatnim zbiorniku w każdej rzędnej: wartość z kolumny stanów wody tabeli przy retencji zbiornika, liniowo między wierszami; stan kulminacyjny i jego czas to największa wartość i pierwsza rzędna, w której wystąpiła, tak jak retencja kulminacyjna i jej czas dla retencji wszystkich zbiorników (źr. 1)
+>
+> **Konwencja:** stan wody jest tylko raportowany i nie wchodzi do transformacji: dla zbiornika retencyjnego (jednego zbiornika obliczeniowego) to poziom wody w zbiorniku, dla pododcinków — poziom w ostatnim z nich
+>
+> **Źródła** (opisy w brzmieniu specyfikacji)
+>
+> 1. USDA-NRCS (2014). National Engineering Handbook, Part 630 Hydrology, Chapter 17: Flood Routing (210-VI-NEH, Amendment 69, April 2014), example 17-2, p. 17-25: the peak elevation and storage interpolated from the elevation-discharge and elevation-storage data of table 17-11 <https://directives.nrcs.usda.gov/sites/default/files2/1712930634/Part%20630%20-%20Hydrology.pdf>
+>
+> Funkcja `hydrolog.routing.level_pool._levels`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
+
+<!-- /spec:level_pool_stage -->
 
 **Typowe błędy.** Tabela, która nie obejmuje całej fali; pojemność martwa liczona jako czynna; krok
 zbyt długi wobec stromego odcinka krzywej odpływu.
@@ -935,7 +1050,7 @@ Zbiornik opróżnia się długo: oś czasu wydłużono o 1210 min po końcu dop
 
 ## 6.8. Sieć rzeczna
 
-Hydrolog składa obliczenia zlewni (rozdz. 5) i transformacji w **sieć** (ADR-0010, ADR-0012):
+Hydrolog składa obliczenia zlewni (rozdz. 5) i transformacji w **sieć** ([ADR-0010](../decisions/0010-route-network-document-and-output-directory.md), [ADR-0012](../decisions/0012-network-objects-rainfall-and-runoff.md)):
 dokument `hydrolog-network/1` z węzłami pięciu typów. **Zlewnia cząstkowa** (`subcatchment`) ma
 gotowy hydrogram albo liczy go z opadu metodą SCS-CN i hydrogramem jednostkowym, **odcinek**
 (`reach`) przeprowadza hydrogram węzła powyżej jedną z metod tego rozdziału, **zbiornik**
@@ -1009,7 +1124,7 @@ krytycznego (rozdz. 5). Przykład pokazuje mechanikę sieci, nie hydrogram proje
 Metody rekurencyjne (Muskingum, Muskingum–Cunge, metoda Pulsa, zbiornik liniowy modelu Clarka)
 dają przy zbyt długim lub zbyt krótkim kroku **ujemne wagi**: odpływ może wtedy oscylować albo
 spaść poniżej zera, a pierwsza rzędna wznoszącej fali „zabiera” wodę z odpływu. Hydrolog nie liczy na
-takich siatkach — warunki są **warunkami wstępnymi** specyfikacji (ADR-0061), a nie ostrzeżeniami.
+takich siatkach — warunki są **warunkami wstępnymi** specyfikacji ([ADR-0061](../decisions/0061-the-routing-formulas-by-specs.md)), a nie ostrzeżeniami.
 
 | Metoda | Warunek | Co robi Hydrolog |
 |---|---|---|
@@ -1049,7 +1164,7 @@ hydrolog route muskingum-cunge --length-km 1 --slope-m-per-m 0.0003 --manning-n 
 ```
 
 Prędkość fali wynosi 1,09 m/s, a długość dyfuzji 3541 m, więcej niż długość odcinka ($X$ wyniosłoby
-−1,27). Hydrolog nie odmawia, lecz liczy odcinek jako kaskadę zbiorników liniowych (ADR-0026):
+−1,27). Hydrolog nie odmawia, lecz liczy odcinek jako kaskadę zbiorników liniowych ([ADR-0026](../decisions/0026-a-reach-without-a-muskingum-cunge-grid.md)):
 tutaj jeden zbiornik o $K$ = 15,34 min, kulminacja 51,95 m³/s po 430 min (−0,79 %), z ostrzeżeniem
 `diffusion_dominated`, że spłaszczenie jest przybliżone:
 
@@ -1111,7 +1226,7 @@ przykłady 6.3, 6.5 i 6.7 dają na tym samym odcinku spłaszczenie od 0,2 % do 
 - USDA-NRCS (2014). *National Engineering Handbook, Part 630 Hydrology, Chapter 17: Flood Routing*
   (210-VI-NEH, Amend. 69): przykłady 17-1, 17-2, 17-4 i 17-5, dodatki 17B i 17C.
 
-Decyzje projektowe Hydrologa przywołane w rozdziale: ADR-0008 (zasady transformacji), ADR-0010 i
-ADR-0012 (dokument sieci, zlewnie liczące opad), ADR-0026 (odcinek bez siatki Muskingum–Cunge),
-ADR-0061 (wzory transformacji w specyfikacjach) i ADR-0062 (odstępstwa od NEH 630 i HEC-HMS) w
+Decyzje projektowe Hydrologa przywołane w rozdziale: [ADR-0008](../decisions/0008-routing-conventions.md) (zasady transformacji), [ADR-0010](../decisions/0010-route-network-document-and-output-directory.md) i
+[ADR-0012](../decisions/0012-network-objects-rainfall-and-runoff.md) (dokument sieci, zlewnie liczące opad), [ADR-0026](../decisions/0026-a-reach-without-a-muskingum-cunge-grid.md) (odcinek bez siatki Muskingum–Cunge),
+[ADR-0061](../decisions/0061-the-routing-formulas-by-specs.md) (wzory transformacji w specyfikacjach) i [ADR-0062](../decisions/0062-the-deviations-of-the-routing-from-neh-630-declared.md) (odstępstwa od NEH 630 i HEC-HMS) w
 katalogu `docs/decisions/`.

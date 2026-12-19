@@ -1,6 +1,6 @@
 """A visit keeps nothing on the server and no cookie (Nogat DEV-15.10, DEV-15.11).
 
-The GUI is a client of ``hydrolog server`` (the Latarnik plan's G4): it has no session,
+The GUI is a client of ``hydrolog server``: it has no session,
 reads a person's files in the browser, sends their data inline to the catalog's routes
 ``api/v1/<group>/<verb>`` and builds what it saves. A visit that computes and saves a
 result (at the root and under the host's prefix) stores no cookie, sends none, names no

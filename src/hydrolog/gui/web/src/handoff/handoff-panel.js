@@ -1,12 +1,12 @@
-// The hand-off in the sections (plan D15, standalone; through Nogat's shell once it
-// exists, D4). „Wczytaj z Hydrografa” (HandoffImport, beside a section's own file
+// The hand-off in the sections (standalone; through Nogat's shell once it
+// exists). „Wczytaj z Hydrografa” (HandoffImport, beside a section's own file
 // button) reads a hand-off from a file or the clipboard and opens it where it belongs: one
 // subcatchment in „Hydrogram zlewni” (deliver → useHandoffInbox, which the section
 // listens with), a network in „Sieć i trasowanie” (its openNetwork); read in Sieć, every
 // network opens there, and „Dodaj zlewnię z Hydrografa” (HandoffAdd) adds a hand-off's
-// subcatchments to the open network (plan 2026-11-10-network-editor, D10). Given a caller
+// subcatchments to the open network. Given a caller
 // (`onOpen`), it hands the checked hand-off of one watershed to it instead: Sieć's
-// subcatchment panel fills its node (plan 2026-11-10-network-wizard, D10). The part
+// subcatchment panel fills its node. The part
 // „Przekazanie” of the panel Wyniki (HydrographHandoff, NetworkHandoff) writes one („Plik
 // przekazania”, „Kopiuj do Hydrologa”) with the providers' lines of its data and shows a
 // received producer's result beside Hydrolog's own, with the versions that computed them.
@@ -192,7 +192,7 @@ async function openHandoff(text, { into = null } = {}) {
 }
 
 /**
- * „Dodaj zlewnię z Hydrografa” (plan 2026-11-10-network-editor, D10): check a hand-off as
+ * „Dodaj zlewnię z Hydrografa”: check a hand-off as
  * openHandoff does and give its document to Sieć, which adds its subcatchments to the
  * open network; a station's series is refused.
  *
@@ -212,8 +212,8 @@ export async function addHandoff(text, onAdd) {
 }
 
 /**
- * „Wczytaj z Hydrografa” for a caller that takes one watershed (plan
- * 2026-11-10-network-wizard, D10: a subcatchment's panel in Sieć): check a hand-off as
+ * „Wczytaj z Hydrografa” for a caller that takes one watershed (a subcatchment's panel in
+ * Sieć): check a hand-off as
  * openHandoff does and hand the document of one subcatchment to `onOpen`; a network is
  * refused with the two ways to take it, a station's series as what it is.
  *
@@ -359,8 +359,8 @@ function HandoffReader({ name, words, icon, read }) {
 /**
  * „Wczytaj z Hydrografa”: a hand-off read from a file or the clipboard opens where it
  * belongs (openHandoff). Statystyka przepływów names Archiwista instead (`series`); Sieć
- * opens every network itself (`into`, plan 2026-11-10-network-editor, D10); a caller that
- * takes one watershed gets it (`onOpen`, handoffFor; plan 2026-11-10-network-wizard, D10).
+ * opens every network itself (`into`); a caller that
+ * takes one watershed gets it (`onOpen`, handoffFor).
  *
  * @param {{series?: boolean, into?: "network"|null, onOpen?: ((doc: object) => ({title:
  *   string, lines: string[]}|null))|null}} [props] the texts of a station's series
@@ -378,7 +378,7 @@ export function HandoffImport({ series = false, into = null, onOpen = null } = {
 }
 
 /**
- * „Dodaj zlewnię z Hydrografa” in Sieć (plan 2026-11-10-network-editor, D10): a hand-off
+ * „Dodaj zlewnię z Hydrografa” in Sieć: a hand-off
  * read from a file or the clipboard gives its subcatchments to the open network
  * (addHandoff).
  *
@@ -426,7 +426,7 @@ export function HandoffOrigin({ received, small = false, lines = null }) {
 }
 
 /**
- * Where an input of a node came from (plan 2026-11-10-network-wizard, D9): a card of
+ * Where an input of a node came from: a card of
  * mapping.js (originCard), in a node's panel or in „Dane”.
  *
  * @param {{card: {tool: string, title: string, detail: string}, input: string}} props the
@@ -451,7 +451,7 @@ export function OriginCard({ card, input }) {
  *
  * @param {{received: object, own: object|null, ownVersion: string|null, state:
  *   "same"|"changed"|"none"|"stale"}} props the record of the hand-off, Hydrolog's result
- *   in the D15 names, its version, and whether that result is of the received data
+ *   in the hand-off's names, its version, and whether that result is of the received data
  *   ("same"), of changed data, missing or of an earlier state of the data
  * @returns {object} the comparison
  */

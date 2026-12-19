@@ -1,4 +1,4 @@
-"""„Sieć i trasowanie” (GUI plan S4, D13, D14, D18; plan 2026-11-10-network-editor, E2).
+"""„Sieć i trasowanie” in Chromium.
 
 A first visit has no network and sends nothing: step 1 says what to load and links the
 guide's worked example; „Wyczyść” returns there. The guide's network (loaded with „Plik
@@ -26,7 +26,8 @@ node's CSV is the table ``route network --output-dir`` writes for the network se
 the network's document exports with the positions shown.
 A phone in the dark theme shows the canvas without scrolling sideways. A reach refused
 at the network's step says where the step is set and changes in one click to a typed
-lag, which computes, or to a level-pool storage, which waits for its table.
+lag, which computes, or to a level-pool storage, which waits for its table; the lag
+computes the fixed network also when the section rendered just before the click.
 """
 
 import json
@@ -91,6 +92,14 @@ DRAWN = """(() => {
 """Record every picture of the canvas in the page: the cells of its nodes each time they
 change. A MutationObserver runs before the browser paints, so no picture escapes it, not
 even one that a later render replaces before the next frame."""
+TYPE_THEN_CLICK = """async ([field, button]) => {
+  field.value = field.value + "x";
+  field.dispatchEvent(new Event("input", { bubbles: true }));
+  for (let i = 0; i < 5; i += 1) await Promise.resolve();
+  button.click();
+}"""
+"""Type one letter into ``field`` and click ``button`` in the same task: the section
+renders for the letter, and the click comes before that render's effects have run."""
 
 Cell = tuple[int, int]
 
@@ -140,8 +149,8 @@ def as_written(
 ) -> dict[str, Any]:
     """Return ``document`` as Sieć writes it once it has read it.
 
-    A subcatchment made from rainfall goes through Hydrogram's inputs (plan
-    2026-11-10-network-wizard, D3), which write out the choices a runoff leaves to the
+    A subcatchment made from rainfall goes through Hydrogram's inputs, which write out
+    the choices a runoff leaves to the
     library's defaults: the model (SCS), AMC II and, for SCS and Clark without a given
     tc, the method of tc (Kirpich); its watershed leaves out ``unshown``, the fields no
     step shows for its choice (the channel's slope, which no step shows). A design
@@ -660,8 +669,8 @@ def test_the_keys_go_between_nodes_move_them_and_zoom_without_a_mouse(
     page.keyboard.press("Enter")
     expect(page.locator(NODE.format("C"))).to_have_attribute("aria-pressed", "true")
     expect(page.locator('[data-node-form="C"]')).to_be_visible()
-    # Enter on a subcatchment takes the focus to its panel's first step (plan
-    # 2026-11-10-network-wizard, D2); on the canvas again, Space chooses and stays
+    # Enter on a subcatchment takes the focus to its panel's first step; on the canvas
+    # again, Space chooses and stays
     panel = page.locator('section[data-section="network"] .view-panel.detail')
     expect(panel.locator('[data-step="watershed"] > summary')).to_be_focused()
     page.locator(NODE.format("C")).focus()
@@ -944,3 +953,33 @@ def test_a_reach_refused_at_its_step_takes_a_typed_lag_or_a_storage(tab: Tab) ->
     expect(form.locator('[data-key="#method"] select')).to_have_value("level-pool")
     expect(error).to_have_count(0)
     expect(page.locator(BADGE)).to_have_attribute("data-state", "invalid")
+
+
+def test_a_lag_clicked_right_after_a_render_computes_the_fixed_network(
+    tab: Tab,
+) -> None:
+    """A render of the section in the same frame as the click on the lag (a letter typed
+    into „Opis sieci”) leaves an effect pending with that render's closure; the click
+    still sends the network with the lag, never the refused reach."""
+    page = open_section(tab)
+    error = page.locator('section[data-section="network"] [data-error="run"]')
+    form = page.locator('[data-node-form="R_A"]')
+    # 100 sub-reaches of K = 60 min are outside the window of the network's step
+    page.locator(NODE.format("R_A")).focus()
+    page.keyboard.press(" ")
+    form.locator('[data-key="#method"] select').select_option("muskingum")
+    form.locator('[data-key="muskingum.k_min"] input').fill("60")
+    form.locator('[data-key="muskingum.x"] input').fill("0,2")
+    form.locator('[data-key="muskingum.subreaches"] input').fill("100")
+    page.get_by_role("button", name="Oblicz sieć").click()
+    expect(page.locator(BADGE)).to_have_attribute("data-state", "error")
+    error.locator('[data-fix-field="lag_min"]').fill("12,5")
+    field = page.get_by_role("textbox", name="Opis sieci description").element_handle()
+    lag = error.locator('[data-fix-action="lag"]').element_handle()
+
+    with page.expect_response(lambda answer: ROUTE in answer.url) as answered:
+        page.evaluate(TYPE_THEN_CLICK, [field, lag])
+    sent = (answered.value.request.post_data_json or {})["network"]
+    reach = next(node for node in sent["nodes"] if node["id"] == "R_A")
+    assert (reach["method"], reach.get("lag_min")) == ("lag", 12.5)
+    expect(page.locator(BADGE)).to_have_attribute("data-state", "ok")

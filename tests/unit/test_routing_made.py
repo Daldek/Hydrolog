@@ -1,6 +1,6 @@
 """Tests of a subcatchment that makes its own hydrograph, inside a network (ADR-0012).
 
-The references are the generator and the network of the plan: the hydrograph of such a
+The references are the generator and the network: the hydrograph of such a
 node is what ``HydrographGenerator`` gives for its rain, and a network of them routes
 exactly like the network in which the same hydrographs were given. The rain belongs to
 the subcatchment: nothing assumes one for the network, two subcatchments can take it

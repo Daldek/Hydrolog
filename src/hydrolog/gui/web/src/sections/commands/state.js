@@ -23,6 +23,8 @@ export const SECTION = "commands";
 /**
  * Hydrolog's statistics that Statystyk took over in 0.14.0 (Nogat ECO-108), by their old
  * name: the page's name of each one's replacement, which runs with the same options.
+ * Hydrolog 0.15.0 has no command of these names; the page keeps them for the addresses
+ * (PATH_ALIASES) and the stored inputs (upgraded) that still name them.
  */
 export const MOVED_COMMANDS = Object.freeze({
   "stats flood-frequency": "statystyk series frequency",
@@ -45,7 +47,7 @@ export const METEO_GROUP = "meteo";
 
 /**
  * The paths of commands that published addresses still name (old: current, the words
- * joined by "/"): those before 0.11.1 (plan 2026-12-02-english-identifiers, E4, E16) and
+ * joined by "/"): those before 0.11.1 and
  * those of MOVED_COMMANDS. A permanent alias, read as the command and replaced in the
  * address, never written or offered.
  */

@@ -395,7 +395,7 @@ def _synthetic() -> np.ndarray:
 
 
 def test_the_research_run_of_bfi_r_printed_the_same():
-    """The R output of the research of 2026-11-18, kept as it was printed."""
+    """The R output of 2026-11-18, kept as it was printed."""
     text = (ORACLES / "run_bfi_check.out").read_text(encoding="utf-8")
     printed = dict(re.findall(r"alpha=(\S+ passes=\d+) BFI=([\d.]+)", text))
     block = text.split("Qbase alpha=0.925:")[1].split("missing example")[0]

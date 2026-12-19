@@ -2,14 +2,13 @@
 
 - Status: accepted
 - Date: 2026-11-19
-- Builds on: [ADR-0050](0050-formulas-declared-by-specs.md) (formulas declared by specs), the literature research of
-  the formulas of 2026-11-18 (`morphometry-soil`, TRIAGE T15, T16, T18) and Nogat's plan of the computation standard,
-  step 5
+- Builds on: [ADR-0050](0050-formulas-declared-by-specs.md) (formulas declared by specs) and the audit of the
+  formulas of 2026-11-18
 
 ## Context
 
-The research of 2026-11-18 found the lemniscate ratio without its π (T15), Horton's ratios counted over links instead
-of Strahler streams (T16) and a hypsometric integral that returned NaN for a flat or gapped surface (T18); `develop`
+The audit of 2026-11-18 found the lemniscate ratio without its π, Horton's ratios counted over links instead
+of Strahler streams and a hypsometric integral that returned NaN for a flat or gapped surface; `develop`
 fixed all three. The formulas still checked their inputs by hand or not at all: `WatershedGeometry` refused only
 non-positive values (a NaN computed NaN), the helpers of `network.stream_order` raised messages without the standard's
 `details.reason`, the relief ratio converted kilometres by a literal and no formula of the family recorded a
@@ -35,7 +34,7 @@ non-positive values (a NaN computed NaN), the helpers of `network.stream_order` 
    area: P² ≥ 4πA (`isoperimetric`), so Cz ≥ 1 and Ck ≤ 1. A watershed rises above its outlet: H_max > H_min
    (`rises_above_outlet`). Every stream of order u + 1 begins where at least two streams of order u end, and a stream
    ends once, so N_u ≥ 2N_(u+1) and Rb ≥ 2 (`two_streams_per_junction`, Baścik 2006, p. 28): the counts of links that
-   T16 found give Rb below 2 and are refused. An index whose value lies beyond float64 is `precondition_failed`
+   the audit found give Rb below 2 and are refused. An index whose value lies beyond float64 is `precondition_failed`
    (`within_float64`). Each is refused with the standard's `details`.
 3. **Evidence.** `relief_ratio` and `strahler_order` are `referenced` (Baścik 2006: the Racławka, 9.1 ‰, and the Raba,
    4.6 ‰; Strahler's rule, p. 28, with Rai et al. 2014 as the second source). The others are `oracle only`: the
@@ -49,7 +48,7 @@ non-positive values (a NaN computed NaN), the helpers of `network.stream_order` 
    as Hydrolog computed it. Its departure from the exact integral of the cells' step curve, (mean − min)/(max − min)
    (Pike and Wilson 1971), is at most (a(0) − a(1))/(2(n − 1)) ≤ 0.005 at 101 points, most where much of the area lies
    at the outlet's elevation (nine cells at 100 m and one at 200 m: 0.1045 instead of 0.1). Whether to compute the
-   exact value instead is the author's question (below); the spec states both, and the oracle checks the bound.
+   exact value instead is open (below); the spec states both, and the oracle checks the bound.
 5. **Strahler's stages** (about 0.60 and above inequilibrium, 0.35–0.60 equilibrium, below 0.35 the monadnock phase;
    Strahler 1952, text with Fig. 7) are a convention of the spec, not a classification Hydrolog returns.
 

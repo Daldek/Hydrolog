@@ -4,7 +4,7 @@
 - Date: 2026-11-18
 - Builds on: [ADR-0024](0024-nash-by-lutz-from-the-watershed.md) (Lutz's L from the longest flow path, for the same
   reason) and [ADR-0019](0019-tc-from-the-inputs-its-source-defines.md) (each method takes the inputs its source
-  defines); finding T4 of the formula audit of 2026-11-18 (`ct-research/TRIAGE.md`, `unit-hydrographs.md` §16)
+  defines); a finding of the formula audit of 2026-11-18
 
 ## Context
 
@@ -15,7 +15,7 @@ options of `uh snyder` and `hydrograph generate` say the same („from the divid
 Hydrogram zlewni, Sieć and Kalkulatory took L from the watershed's `channel_length_km`, „Długość cieku głównego”.
 Hydrograf, which fills that field, measures it along the DEM stream network from the outlet to the channel head at its
 accumulation threshold (Hydrograf `backend/models/schemas.py`), short of the divide. Lutz's L had the same defect,
-which ADR-0024 fixed by reading the longest flow path, `flow_path_length_km`, „from the hydraulically most distant
+which [ADR-0024](0024-nash-by-lutz-from-the-watershed.md) fixed by reading the longest flow path, `flow_path_length_km`, „from the hydraulically most distant
 point (usually on the divide) to the outlet”; Snyder kept the channel.
 
 ## Decision

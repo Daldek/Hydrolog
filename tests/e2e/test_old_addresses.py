@@ -1,18 +1,17 @@
-"""The addresses of releases before 0.11.1 (plan 2026-12-02-english-identifiers, Tests 4
-to 7, and 15's address of the command) and of the statistics Statystyk took over in
+"""The addresses of releases before 0.11.1 and of the statistics Statystyk took over in
 0.14.0 (Nogat ECO-108), in Chromium.
 
 An old section id of the hash opens its section and the address then shows the new id,
 without a history entry for the old one; Back and Forward go between the new ones. The
 old path of a command, ``precip/hietogram``, opens ``precip hyetograph``, and the path
-of each of Hydrolog's statistics that Statystyk took over (``stats/mann-kendall``…)
-opens its replacement (``statystyk series trend``, its ``replaced_by``) at its address
-(``series/trend``); the inputs kept of such a statistic open as its replacement's and
-those of the meteorological ones, which Meteorolog took over, are dropped. The
-inputs a person kept under a section's old storage key open under the new key, which
-„Wyczyść” removes. Every old id of the guide scrolls to its part and the address shows
-the new id, also through the old folder ``instrukcja/``, which answers ``308`` and keeps
-the fragment, at the root and under a host's prefix.
+of each of Hydrolog's statistics that Statystyk took over (``stats/mann-kendall``…;
+Hydrolog 0.15.0 has no command of that name) opens its replacement (``statystyk series
+trend``) at its address (``series/trend``); the inputs kept of such a statistic open as
+its replacement's and those of the meteorological ones, which Meteorolog took over, are
+dropped. The inputs a person kept under a section's old storage key open under the new
+key, which „Wyczyść” removes. Every old id of the guide scrolls to its part and the
+address shows the new id, also through the old folder ``instrukcja/``, which answers
+``308`` and keeps the fragment, at the root and under a host's prefix.
 """
 
 import json
@@ -22,7 +21,6 @@ from collections.abc import Callable
 import pytest
 from playwright.sync_api import expect
 
-from hydrolog.tool import TOOL
 from tests.e2e.conftest import Tab, load_network, seed_hydrograph
 
 SECTION = 'section.section[data-section="{}"]'
@@ -31,12 +29,19 @@ HEAD = f"{COMMANDS} .cmd-form .cmd-head code"
 NETWORK_KEY = "hydrolog-gui/network/1"
 OLD_NETWORK_KEY = "hydrolog-gui/siec/1"
 COMMANDS_KEY = "hydrolog-gui/commands/1"
-MOVED = sorted(
-    (command.name, command.replaced_by)
-    for command in TOOL.commands()
-    if command.replaced_by and command.replaced_by.startswith("statystyk ")
-)
-"""Hydrolog's statistics that Statystyk took over, each with its replacement."""
+MOVED = [
+    ("stats daily", "statystyk aggregate daily"),
+    ("stats duration-curve", "statystyk series duration-curve"),
+    ("stats flood-frequency", "statystyk series frequency"),
+    ("stats harmonics", "statystyk series harmonics"),
+    ("stats homogeneity", "statystyk series homogeneity"),
+    ("stats mann-kendall", "statystyk series trend"),
+    ("stats monthly", "statystyk aggregate monthly"),
+    ("stats seasonality", "statystyk series seasonality"),
+    ("stats threshold-events", "statystyk series threshold-events"),
+]
+"""Hydrolog's statistics that Statystyk took over in 0.14.0, each with its replacement
+(ADR-0081)."""
 KEYS = """() => Object.keys(localStorage)
   .filter((key) => /^hydrolog-gui\\/(siec|network)\\//.test(key)).sort()"""
 # Each old id of the guide in turn: the address shows its new id, the part is on screen

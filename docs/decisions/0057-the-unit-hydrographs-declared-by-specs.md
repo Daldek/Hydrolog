@@ -3,8 +3,7 @@
 - Status: accepted (the SCS unit hydrograph and the convolution; Snyder, Clark and the generator follow)
 - Date: 2026-11-19
 - Builds on: [ADR-0050](0050-formulas-declared-by-specs.md) (specs, Nogat CMP), [ADR-0051](0051-the-tr55-table-as-data-no-invented-fair-rows.md)
-  (a published table as data, transcribed twice), the literature research of the unit hydrographs of 2026-11-18
-  (`unit-hydrographs.md`, its reference cases and verdicts)
+  (a published table as data, transcribed twice), the audit of the unit hydrographs of 2026-11-18
 
 ## Context
 
@@ -37,8 +36,8 @@ confirmed by a primary or two secondary sources (CMP-2.4) and conversions throug
 5. **The peaks say what they are.** The SCS qp is the formula's value for the duration of the step: up to 1.7 % above
    the largest ordinate when Tp falls between two step times, and well above it when sub-steps act (notice
    `uh_substeps`). The Snyder peak is its largest ordinate; only its time tpR is the formula's. The documents of
-   `uh scs` and `hydrograph generate` say so; whether the SCS result should report the largest ordinate instead is the
-   author's question.
+   `uh scs` and `hydrograph generate` say so; whether the SCS result should report the largest ordinate instead is
+   open.
 6. **The published misprint is recorded, not followed.** NEH 630 figure 16-2 prints qp = 988 ft³/s for area C2 (2.0 mi²,
    Tc 1.5 h, ΔD 0.2 h), where its eq. 16A-6 gives 968, as NEH-4 (1972) example 4 computes for the same watershed: the
    case is a `discrepancy` with that cause (CMP-5.2).
@@ -53,7 +52,7 @@ confirmed by a primary or two secondary sources (CMP-2.4) and conversions throug
 - The notice `outside_typical_range` of `scs.area_km2` starts above 51.8 km².
 - `hydrograph generate` and `uh scs` carry `formula_versions` `scs` (and `uh_convolution` for the generator).
 - Snyder, Clark and the generator's volume conservation get their specs on the same branch, with the same shared
-  declarations (ADR-0058 if their decisions need one).
+  declarations ([ADR-0058](0058-snyder-and-clark-declared-by-specs.md) if their decisions need one).
 
 ## Alternatives considered
 
