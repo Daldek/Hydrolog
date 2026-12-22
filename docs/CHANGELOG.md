@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **Hydrolog's library is public API** (AGI-7.1): `hydrolog.__all__` gains the 31 names a program computes with — the hyetographs (`Hyetograph`, `BlockHyetograph`, `BetaHyetograph`, `EulerIIHyetograph`, `HyetographResult`), the areal precipitation (`Station`, `inverse_distance_weighting`, `thiessen_polygons`), SCS-CN and the hydrographs (`SCSCN`, `AMC`, `get_cn`, `LandCover`, `HydrologicCondition`, `calculate_weighted_cn`, `SCSUnitHydrograph`, `NashIUH`, `HydrographGenerator`), the morphometry (`WatershedParameters`, `equal_area_slope`), the formula specs (`FormulaSpec`, `EQUAL_AREA_SLOPE` and the spec modules `hyetograph`, `interpolation`, `cn_lookup`, `convolution`, `nash_iuh`, `scs_cn`, `snyder_uh`, `unit_hydrograph`, `concentration`) and `NOTICES`. Each is the object of its subpackage, so the old imports hold; each imports its module when first used, so `import hydrolog` still loads no numerical library. Contract tests in `tests/contract/test_library_api.py`.
+
 ## [0.15.0] - 2026-12-19
 
 A breaking minor release: the fifteen deprecated `stats` and `meteo` aliases of 0.14.x and the dependency on Meteorolog are removed (see Removed and Dependencies).

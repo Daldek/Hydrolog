@@ -1,7 +1,8 @@
 """Contract tests of the public Python API (AGI-7.1, AGI-7.3) and its kept paths.
 
-``hydrolog.__all__`` is the public API: the error classes, the registry and the
-functions of AGI-2.1 on Hydrolog's tool (:data:`hydrolog.tool.TOOL`); importing the
+``hydrolog.__all__`` is the public API: the error classes, the registry, the
+functions of AGI-2.1 on Hydrolog's tool (:data:`hydrolog.tool.TOOL`) and the library
+(tested at work in ``test_library_api.py``); importing the
 package loads no numerical library and no catalog, and a consumer of the functions
 type-checks under ``mypy --strict``. Hydrograf and Hydraulik import Hydrolog's modules
 by their names, which Hydrolog 0.13.0 keeps: every module
