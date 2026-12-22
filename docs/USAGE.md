@@ -1252,8 +1252,9 @@ and a conflict raises `hydrolog.ConflictError` (code `conflict`, `details["paths
 ## 4. The Python interface
 
 `import hydrolog` reads no files and imports no numerical library. The public API is `__version__`,
-the error classes, the error registry `ERROR_CODES`, five functions that drive any catalog command
-and two that write and read its command line:
+the error classes, the error registry `ERROR_CODES`, five functions that drive any catalog command,
+two that write and read its command line and the library names of the section below (each imports
+its module when first used):
 
 - `run_command(command, **options)` runs a command and returns the envelope;
 - `validate_command(command, **options)` checks the options without running and returns them
@@ -1323,7 +1324,23 @@ The commands are thin wrappers over a calculation library. Use the classes direc
 objects, arrays or several steps in one process; result objects have `to_dict()` and `to_json()`.
 Time of concentration, curve number, hyetograph, hydrograph and unit hydrograph models
 (`NashIUH` with `from_lutz` and `from_urban_regression`, `ClarkIUH` with `from_tc_r_ratio`,
-`SnyderUH`, `SCSUnitHydrograph`):
+`SnyderUH`, `SCSUnitHydrograph`) are in the subpackages.
+
+These library names are public, in `hydrolog.__all__`, and each is the object of its subpackage
+(`hydrolog.SCSCN is hydrolog.runoff.SCSCN`), so both imports hold:
+
+- hyetographs and areal precipitation: `Hyetograph`, `BlockHyetograph`, `BetaHyetograph`,
+  `EulerIIHyetograph`, `HyetographResult`, `Station`, `inverse_distance_weighting`,
+  `thiessen_polygons`;
+- runoff: `SCSCN`, `AMC`, `get_cn`, `LandCover`, `HydrologicCondition`, `calculate_weighted_cn`,
+  `SCSUnitHydrograph`, `NashIUH`, `HydrographGenerator`;
+- morphometry: `WatershedParameters`, `equal_area_slope`;
+- formula specs a result records (`formula_versions`): `FormulaSpec`, `EQUAL_AREA_SLOPE` and the
+  modules of specs `hyetograph`, `interpolation`, `cn_lookup`, `convolution`, `nash_iuh`, `scs_cn`,
+  `snyder_uh`, `unit_hydrograph` and `concentration` (`hydrolog.scs_cn.RUNOFF.formula_version`);
+- `NOTICES`, the registry of the notice codes and their levels.
+
+An example:
 
 ```python
 from hydrolog.precipitation import BetaHyetograph
