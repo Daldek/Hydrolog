@@ -13,6 +13,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from hydrolog._install import install_command
 from hydrolog.exceptions import InvalidParameterError, MissingDependencyError
 from hydrolog.soil import hsg_from_rasters, hsg_statistics
 from hydrolog.soil.hsg import (
@@ -472,5 +473,5 @@ class TestRasterExtraIsOptional:
 
         for caught in (from_rasters.value, statistics.value):
             assert caught.code == "missing_dependency"
-            assert caught.hint == "pip install hydrolog[raster]"
+            assert caught.hint == install_command("raster")
             assert caught.details["package"] == missing

@@ -94,7 +94,10 @@ def test_without_the_extra_it_is_a_missing_dependency(monkeypatch):
         TOOL.run_command("gui serve", {"check": True})
 
     assert caught.value.details == {"extra": "gui", "module": "uvicorn"}
-    assert caught.value.hint == 'pip install "hydrolog[gui]"'
+    assert caught.value.hint == (
+        'pip install "hydrolog[gui] @ git+https://github.com/Daldek/Hydrolog.git'
+        f'@v{hydrolog.__version__}"'
+    )
 
 
 def test_serving_returns_where_and_when_it_served(monkeypatch):

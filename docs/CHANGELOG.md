@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The hint of a missing extra installs it** (Nogat REL-5.1): it names Hydrolog's Git address with the tag of the running version, as in `pip install "hydrolog[gui] @ git+https://github.com/Daldek/Hydrolog.git@v0.15.0"`, instead of the bare name, which PyPI does not have. The README, USAGE and the agent guides name the current release.
 - **Web GUI: the rainfall is a design hyetograph of a typed depth or a series** ([ADR-0083](decisions/0083-a-design-rainfall-takes-a-typed-depth.md)). A hand-off or a network file whose rainfall came from PMAXTP opens as „Hietogram” of its depth, duration and curve, with its origin and providers' lines; inputs a browser kept under PMAXTP open as „Hietogram” with the depth to type. The guide's worked example takes 100 mm in 12 h.
 - `view attribution` has `computation_version` 2: Hydrolog no longer lists or completes PMAXTP's lines. Lines given with a depth (`--attribution`, a file, a hand-off) are carried verbatim, so give all the lines the source asks for.
 
