@@ -181,6 +181,19 @@ def _graph_error(
             row=row,
             value=upstream,
         )
+    if reason == "divides":
+        divided = exc.details["segment_id"]
+        arms: list[int] = exc.details["downstream_ids"]
+        _fail(
+            path,
+            f"row {rows[divided]}: segment {divided} flows into segments "
+            f"{', '.join(map(str, arms))}: a braided network has no Strahler order and "
+            "no Shreve magnitude",
+            reason="divides",
+            row=rows[divided],
+            segment_id=divided,
+            downstream_ids=arms,
+        )
     if reason == "cycle":
         members: list[int] = exc.details["segments"]
         if len(members) == 1:
@@ -321,8 +334,9 @@ def network_stats(
         If ``segments_file`` does not exist.
     InputDataError
         If the file cannot be read, lacks a column, or a segment is invalid: a bad
-        number, a repeated segment id, an upstream id that is not in the network or
-        a cycle (``details.reason``, ``details.row``).
+        number, a repeated segment id, an upstream id that is not in the network, a
+        cycle or a segment that flows into several (``divides``, a braided network)
+        (``details.reason``, ``details.row``).
     """
     check_choice("method", method, _METHODS)
     if (segments is None) == (segments_file is None):

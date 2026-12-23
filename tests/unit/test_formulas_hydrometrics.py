@@ -6,7 +6,8 @@ Range, type and property tests are generated from the specs of
 ``tests/oracles/rating_curve/nls_port.csv`` (CMP-6.4) and with the cases of
 ``tests/fixtures/formulas/hydrometrics-cases.json``, which are oracles (R and an exact
 power law), not published cases, so the file is not a reference-case file of the spec
-and the fit is ``oracle only``. The generic strategies draw each element of an array
+and the fit is ``oracle only``; the zones have the published curve of
+``water-level-zones-cases.json``. The generic strategies draw each element of an array
 apart, so they seldom draw pairs of one length, rising levels or a histogram: the
 hand-written strategies :func:`rating_pairs` and :func:`histograms` draw inputs the
 formulas compute, for the properties. The functions are given to the assertions
@@ -61,6 +62,7 @@ pytestmark = pytest.mark.formula
 
 TESTS = Path(__file__).parents[1]
 CASES = TESTS / "fixtures" / "formulas" / "hydrometrics-cases.json"
+ZONE_CASES = TESTS / "fixtures" / "formulas" / "water-level-zones-cases.json"
 NLS = read_frozen_oracle(TESTS / "oracles" / "rating_curve" / "nls_port.csv")
 STATIONS = TESTS / "fixtures" / "rating_curve_stations.csv"
 FAMILY: tuple[tuple[FormulaSpec, object], ...] = (
@@ -119,6 +121,13 @@ def test_limits_and_oracles(spec: FormulaSpec, function):
 )
 def test_the_oracle_cases_of_the_fit(case: ReferenceCase):
     assert_case(RATING_CURVE_FIT, as_standard(fit_rating_curve), case, ERRORS)
+
+
+@pytest.mark.parametrize(
+    "case", load_cases(ZONE_CASES, RYBCZYNSKI_ZONES.name), ids=lambda case: case.case_id
+)
+def test_the_reference_cases_of_the_zones(case: ReferenceCase):
+    assert_case(RYBCZYNSKI_ZONES, as_standard(rybczynski_zones), case, ERRORS)
 
 
 # --- properties ------------------------------------------------------------------
@@ -521,18 +530,39 @@ def test_twelve_gaugings_give_no_notice():
         fit_rating_curve(PAIRS_H[:12], PAIRS_Q[:12], 41.2)
 
 
-@pytest.mark.parametrize(
-    "call",
-    [
-        lambda: rating_curve_plausibility(PAIRS_H, 1.62, 32.0),
-        lambda: rybczynski_zones([0.0, 10.0, 20.0], [3.0, 1.0]),
-    ],
-    ids=["plausibility", "zones"],
-)
-def test_an_unreferenced_formula_says_so_on_every_result(call):
+def test_an_unreferenced_formula_says_so_on_every_result():
     with pytest.warns(UnreferencedFormula) as caught:
-        call()
+        rating_curve_plausibility(PAIRS_H, 1.62, 32.0)
     assert [w.message.level for w in caught] == ["info"]
+
+
+def test_the_zones_do_not_depend_on_the_unit_or_the_gauge_zero():
+    """A parallel to a chord stays one under any scale and origin of the levels."""
+    counts = [3, 48, 129, 183, 192, 141, 102, 67, 43, 25, 20, 13, 11, 7, 2, 0, 1]
+    in_cm = [-20.0 + 10.0 * i for i in range(len(counts) + 1)]
+    found = rybczynski_zones(in_cm, counts)
+    in_m = rybczynski_zones([e / 100.0 for e in in_cm], counts)
+    moved = rybczynski_zones([e + 237.0 for e in in_cm], counts)
+    for one, other in (
+        (found.ntw_upper, 100.0 * in_m.ntw_upper),
+        (found.stw_upper, 100.0 * in_m.stw_upper),
+        (found.ntw_upper, moved.ntw_upper - 237.0),
+        (found.stw_upper, moved.stw_upper - 237.0),
+    ):
+        assert_within(
+            other, one, abs=1e-12, reason="the edges in m round once per class limit"
+        )
+
+
+@pytest.mark.parametrize("counts", [[5, 2, 1, 0, 2], [1, 1, 1], [7, 7, 1, 13, 7, 7]])
+def test_a_tie_of_touching_points_does_not_depend_on_the_unit(counts):
+    """0.1 m has no exact float: the points that touch in cm touch in m too."""
+    in_cm = [130.0 + 10.0 * i for i in range(len(counts) + 1)]
+    found = rybczynski_zones(in_cm, counts)
+    in_m = rybczynski_zones([e / 100.0 for e in in_cm], counts)
+    assert in_cm.index(found.stw_upper) == [e / 100.0 for e in in_cm].index(
+        in_m.stw_upper
+    )
 
 
 def test_the_class_refuses_a_start_above_the_levels_on_its_option():
@@ -546,11 +576,27 @@ def test_the_zones_of_the_class_are_those_of_its_histogram():
     levels = np.linspace(100.0, 300.0, 400) ** 1.01
     analysis = WaterLevelFrequency(levels, bin_width=20.0)
     histogram = analysis.frequency_distribution()
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", UnreferencedFormula)
-        assert analysis.rybczynski_zones() == rybczynski_zones(
-            histogram.bin_edges, histogram.counts
-        )
+    assert analysis.rybczynski_zones() == rybczynski_zones(
+        histogram.bin_edges, histogram.counts
+    )
+
+
+@pytest.mark.parametrize("lowest", [-37, 0, 30, 104])
+def test_the_classes_are_whole_multiples_whatever_the_unit(lowest):
+    """0.3 m belongs to the class from 0.3 as 30 cm to the class from 30."""
+    in_cm = [float(lowest + step) for step in range(0, 260, 7)] + [130.0, 150.0]
+    in_m = [level / 100.0 for level in in_cm]
+    cm = WaterLevelFrequency(in_cm, bin_width=10.0)
+    m = WaterLevelFrequency(in_m, bin_width=0.1)
+    edges = cm.frequency_distribution().bin_edges
+    assert edges[0] == 10.0 * (lowest // 10)
+    assert edges[-2] <= max(in_cm) < edges[-1]
+    assert m.frequency_distribution().bin_edges.tolist() == [e / 100.0 for e in edges]
+    assert (
+        m.frequency_distribution().counts.tolist()
+        == cm.frequency_distribution().counts.tolist()
+    )
+    assert m.rybczynski_zones().stw_upper == cm.rybczynski_zones().stw_upper / 100.0
 
 
 def test_the_formulas_record_their_versions():

@@ -1,6 +1,6 @@
 {
   "command": "network stats",
-  "computation_version": 1,
+  "computation_version": 2,
   "cases": [
     {
       "name": "example-1",
@@ -239,6 +239,57 @@
         }
       },
       "sha256": "04578c16c19b288d0d084f88b1f6d5ad498ee5a6a2ac9e92e8185f920448ae04"
+    },
+    {
+      "name": "error-braided",
+      "options": {
+        "segments": [
+          {
+            "segment_id": 1,
+            "upstream_ids": [],
+            "length_km": 1.0
+          },
+          {
+            "segment_id": 2,
+            "upstream_ids": [
+              1
+            ],
+            "length_km": 1.0
+          },
+          {
+            "segment_id": 3,
+            "upstream_ids": [
+              1
+            ],
+            "length_km": 1.0
+          },
+          {
+            "segment_id": 4,
+            "upstream_ids": [
+              2,
+              3
+            ],
+            "length_km": 1.0
+          }
+        ],
+        "method": "shreve"
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "segments",
+            "reason": "divides",
+            "row": 1,
+            "segment_id": 1,
+            "downstream_ids": [
+              2,
+              3
+            ]
+          }
+        }
+      },
+      "sha256": "a088c931380f230d03d3c9851241e1b9e1bac71c0acf8045687b45615215f6a3"
     }
   ]
 }

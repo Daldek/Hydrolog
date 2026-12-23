@@ -49,6 +49,10 @@ export const notices = {
     diffusion_dominated:
       "Metoda Muskingum-Cunge nie daje przy tym kroku nieujemnych wag dla żadnego podziału odcinka: odcinek trasowano jako " +
       "zbiorniki liniowe (ich liczba n i stała K są w parametrach odcinka); wynik jest przybliżony.",
+    junction_tail_held: {
+      text: "Hydrogramy dopływów {inflows} kończą się przepływem większym od zera przed najdłuższym dopływem węzła i utrzymano ich ostatnie rzędne: dodało to {added_volume_m3} m³ wody ({added_pct} % objętości dopływów).",
+      plain: "Hydrogram dopływu węzła kończy się przepływem większym od zera i utrzymano jego ostatnią rzędną: dodało to wody.",
+    },
     // Operations
     missing_values_removed: {
       text: "Usunięto {missing} z {total} wartości bez danych (pierwsza: {first_date}).",
@@ -147,7 +151,6 @@ export const notices = {
       names: {
         formula: {
           rating_curve_plausibility: "Ocena wiarygodności krzywej przepływu (reguła Hydrologa, ADR-0041)",
-          rybczynski_zones: "Strefy stanów wody wg Rybczyńskiego (źródła nie otwarto)",
         },
       },
     },
@@ -245,6 +248,14 @@ export const notices = {
     uh_substeps: {
       text: "Krok czasowy {timestep_min} min jest dłuższy niż {maximum_min} min, typowy zakres hydrogramu jednostkowego SCS: hydrogram policzono na {substeps} krokach pośrednich po {substep_min} min, z opadem każdego kroku rozłożonym na nie równo, i odczytano w chwilach kroków, więc zachowuje objętość 1 mm.",
       plain: "Krok czasowy jest dłuższy niż typowy zakres hydrogramu jednostkowego SCS: hydrogram policzono na krokach pośrednich, więc zachowuje objętość 1 mm.",
+    },
+    uh_duration_raised: {
+      text: "Opad jednostkowy o czasie trwania {duration_min} min jest krótszy od kroku czasowego: hydrogram jednostkowy dotyczy opadu trwającego jeden krok, {timestep_min} min.",
+      plain: "Opad jednostkowy jest krótszy od kroku czasowego: hydrogram jednostkowy dotyczy opadu trwającego jeden krok.",
+    },
+    uh_volume_incomplete: {
+      text: "Rzędne hydrogramu jednostkowego, do {end_min} min, zawierają {volume_mm} mm z 1 mm opadu jednostkowego (utracono {lost_volume_mm} mm): brakuje odpływu po ostatniej rzędnej, a czas trwania opadu, który nie jest wielokrotnością kroku, jest tylko próbkowany. Dłuższy hydrogram obejmie więcej.",
+      plain: "Rzędne hydrogramu jednostkowego nie zawierają całego 1 mm opadu jednostkowego.",
     },
     iuh_peak_undefined: {
       text: "Hydrogram jednostkowy chwilowy Nasha dla n = {n} zbiorników (K = {k_min} min) maleje od chwili opadu: dla n ≤ 1 nie ma szczytu po niej, więc czas do szczytu i rzędna szczytowa są nieokreślone (brak wartości).",

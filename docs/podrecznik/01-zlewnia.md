@@ -955,6 +955,7 @@ ramce). Dopływ niższego rzędu nie przerywa więc cieku: ciek rzędu 2, do kt�
 >
 > **Konwencje**
 >
+> - ciek wpływa do jednego cieku: StreamNetwork odmawia dla sieci roztokowej, w której odcinek się rozdziela, tak samo jak dla magnitudy Shreve'a; Gleyzer i in. (2004, JAWRA 40(4): 937-946) rozszerzają rząd na takie sieci, czego Hydrolog nie liczy
 > - węzeł trzech lub więcej cieków podnosi rząd, gdy co najmniej dwa z nich mają rząd najwyższy
 > - innym uporządkowaniem jest magnituda Shreve'a, czyli suma magnitud cieków powyżej węzła (specyfikacja `shreve_magnitude`)
 >
@@ -975,6 +976,10 @@ ramce). Dopływ niższego rzędu nie przerywa więc cieku: ciek rzędu 2, do kt�
 sumują. Magnituda odcinka ujściowego to liczba wszystkich źródeł sieci. Hydrolog nadaje magnitudy
 poleceniem `network stats --method shreve`.
 
+Rząd i magnituda są określone tylko dla sieci, w której między dwoma punktami prowadzi jedna droga
+(Shreve 1967). Odcinka, który rozdziela się na dwa ramiona, `network stats` nie przyjmuje: przed
+obliczeniem zostaw w sieci koryto główne i usuń boczne ramiona.
+
 <!-- spec:shreve_magnitude -->
 
 <a id="spec-shreve_magnitude"></a>
@@ -989,7 +994,7 @@ poleceniem `network stats --method shreve`.
 >
 > | Symbol | Argument | Znaczenie | Jednostka | Zakres fizyczny | Zakres stosowalności | Zakres typowy |
 > |---|---|---|---|---|---|---|
-> | $M_i$ | `upstream_magnitudes` (ciąg) | Magnitudy według Shreve'a odcinków wpadających do danego odcinka; lista pusta dla odcinka źródłowego | – | [1; ∞) | nie podano w źródłach | [1; 4] (źr. 3) |
+> | $M_i$ | `upstream_magnitudes` (ciąg) | Magnitudy według Shreve'a odcinków wpadających do danego odcinka; lista pusta dla odcinka źródłowego | – | [1; ∞) | nie podano w źródłach | [1; 4] (źr. 4) |
 >
 > **Wyniki**
 >
@@ -1001,11 +1006,12 @@ poleceniem `network stats --method shreve`.
 >
 > | Warunek | Nazwa | Gdy nie jest spełniony | Źródło |
 > |---|---|---|---|
-> | magnitudy są liczbami całkowitymi, liczbami źródeł | `whole_magnitudes` | odmowa obliczeń: wartości niemożliwe fizycznie | (źr. 2) |
-> | suma magnitud jest mniejsza niż 2^53, do której float64 przedstawia dokładnie każdą liczbę całkowitą | `sum_exact` | odmowa obliczeń: wzór jest nieokreślony | (źr. 4) |
+> | magnitudy są liczbami całkowitymi, liczbami źródeł | `whole_magnitudes` | odmowa obliczeń: wartości niemożliwe fizycznie | (źr. 3) |
+> | suma magnitud jest mniejsza niż 2^53, do której float64 przedstawia dokładnie każdą liczbę całkowitą | `sum_exact` | odmowa obliczeń: wzór jest nieokreślony | (źr. 5) |
 >
 > **Konwencje**
 >
+> - odcinek wpływa do jednego odcinka: sieć roztokowa, w której odcinek się rozdziela, nie jest siecią cieków (Shreve 1967, s. 178) i StreamNetwork odmawia, bo każde źródło powyżej rozdziału liczyłoby się raz na każde ramię
 > - magnitudy odcinków, czyli fragmentów cieków między węzłami, takich jak odcinki `StreamNetwork`
 > - `network stats --method shreve` liczy odcinki każdej magnitudy i nie podaje wskaźników Hortona, zdefiniowanych dla rzędów Strahlera
 >
@@ -1014,9 +1020,10 @@ poleceniem `network stats --method shreve`.
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
 > 1. Esri. How Stream Order works. ArcGIS Pro 3.8 documentation, Spatial Analyst, 'Shreve method': exterior links are of order 1 and the orders of interior links are additive, 1 and 1 give 2, 1 and 2 give 3, 2 and 3 give 5; the magnitude of a link is the number of upstream links (after Shreve 1966) <https://pro.arcgis.com/en/pro-app/latest/tool-reference/spatial-analyst/how-stream-order-works.htm>
-> 2. Shreve, R.L. (1966). Statistical law of stream numbers. Journal of Geology 74(1): 17-37, the magnitude of a link, the number of sources upstream of it: a source link is of magnitude 1 and the magnitudes add at every junction (not opened; the definition as Esri's documentation gives it) <https://doi.org/10.1086/627137>
-> 3. Hydrolog's example network tests/fixtures/network_segments.csv, the example of network stats in the catalog and docs/USAGE.md: 9 segments over 12 km2, magnitudes 1 to 4 meet
-> 4. IEEE 754 double precision (float64), 53-bit significand: whole numbers exact up to 2^53
+> 2. Shreve, R.L. (1967). Infinite topologically random channel networks. Journal of Geology 75(2): 178-186, p. 178: a channel network is one in which one, and only one, path exists between any two points, with no islands of major extent; p. 179: the two rules of the magnitude, 1 of an exterior link and the sum of the two that join <https://pdodds.w3.uvm.edu/research/papers/others/1967/shreve1967a.pdf>
+> 3. Shreve, R.L. (1966). Statistical law of stream numbers. Journal of Geology 74(1): 17-37, the magnitude of a link, the number of sources upstream of it: a source link is of magnitude 1 and the magnitudes add at every junction (not opened; the definition as Esri's documentation gives it) <https://doi.org/10.1086/627137>
+> 4. Hydrolog's example network tests/fixtures/network_segments.csv, the example of network stats in the catalog and docs/USAGE.md: 9 segments over 12 km2, magnitudes 1 to 4 meet
+> 5. IEEE 754 double precision (float64), 53-bit significand: whole numbers exact up to 2^53
 >
 > Funkcja `hydrolog.network.stream_order.shreve_magnitude`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 

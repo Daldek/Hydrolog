@@ -170,8 +170,8 @@ obejmują jednostki i symbole tych wzorów i odsyłają do ramek.
 | $h_i$ | Wysokości krzywej dla tych czasów trwania, jednego prawdopodobieństwa | mm | [`euler_ii_hyetograph`](02-opad.md#spec-euler_ii_hyetograph) |
 | $H_{max}$ | Najwyższa wysokość zlewni [m n.p.m.] | m | [`relief_ratio`](01-zlewnia.md#spec-relief_ratio) |
 | $H_{min}$ | Najniższa wysokość zlewni, czyli wysokość jej ujścia [m n.p.m.] | m | [`relief_ratio`](01-zlewnia.md#spec-relief_ratio) |
-| $H_{NTW}$ | Górna granica niskiego tła wodnego (NTW) | cm | [`rybczynski_zones`](09-rezim-i-zmiennosc.md#spec-rybczynski_zones) |
-| $H_{STW}$ | Górna granica średniego tła wodnego (STW) | cm | [`rybczynski_zones`](09-rezim-i-zmiennosc.md#spec-rybczynski_zones) |
+| $H_{NTW}$ | Górna granica stanów niskich (NTW) | cm | [`rybczynski_zones`](09-rezim-i-zmiennosc.md#spec-rybczynski_zones) |
+| $H_{STW}$ | Górna granica stanów średnich (STW) | cm | [`rybczynski_zones`](09-rezim-i-zmiennosc.md#spec-rybczynski_zones) |
 | $I_a$ | Straty początkowe Ia | mm | [`scs_cn_runoff`](03-opad-efektywny.md#spec-scs_cn_runoff) |
 | $i \Delta t$ | Chwile rzędnych liczone od początku opadu | min | [`nash_iuh`](05-hydrogram-jednostkowy.md#spec-nash_iuh), [`clark`](05-hydrogram-jednostkowy.md#spec-clark) |
 | $I_t$ | Dopływ w chwilach t = 0, dt, 2 dt, ...: hydrogram wpływający do odcinka, liniowy między rzędnymi | m³/s | [`lag`](06-transformacja-fali.md#spec-lag), [`muskingum`](06-transformacja-fali.md#spec-muskingum), [`muskingum_cunge`](06-transformacja-fali.md#spec-muskingum_cunge), [`linear_reservoir_cascade`](06-transformacja-fali.md#spec-linear_reservoir_cascade), [`level_pool`](06-transformacja-fali.md#spec-level_pool) |

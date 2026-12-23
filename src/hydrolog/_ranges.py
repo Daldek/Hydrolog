@@ -72,18 +72,41 @@ _TIMESTEP = (
         "jednostkowego (krok) nie odwzorowuje szczytu hydrogramu jednostkowego"
     ),
 )
-_TIMESTEP_RULE = (
-    (
+_TIMESTEP_RULE = {
+    "nash": (
         "Hydrolog: the rule of NEH 630 ch. 16 for the SCS unit hydrograph (D at most "
         "0.25 Tp) taken as a rule of thumb; no published source for this model, to "
-        "be verified"
-    ),
-    (
+        "be verified",
         "Hydrolog: reguła NEH 630 rozdz. 16 dla hydrogramu SCS (D najwyżej 0,25 Tp) "
         "przyjęta jako reguła praktyczna; brak opublikowanego źródła dla tego modelu, "
-        "do weryfikacji"
+        "do weryfikacji",
     ),
-)
+    "clark": (
+        "Hydrolog: the rule of NEH 630 ch. 16 for the SCS unit hydrograph (D at most "
+        "0.25 Tp) taken as a rule of thumb; no published source for this model, to "
+        "be verified. By Hydrolog's comparison with a step 40 times shorter (R/tc of "
+        "0.1 to 5) the largest ordinate is up to 2.5 % off within it, and up to 13 % "
+        "at half of Tp",
+        "Hydrolog: reguła NEH 630 rozdz. 16 dla hydrogramu SCS (D najwyżej 0,25 Tp) "
+        "przyjęta jako reguła praktyczna; brak opublikowanego źródła dla tego modelu, "
+        "do weryfikacji. W porównaniu Hydrologa z krokiem 40 razy krótszym (R/tc od "
+        "0,1 do 5) największa rzędna odbiega w tych granicach najwyżej o 2,5 %, a przy "
+        "połowie Tp do 13 %",
+    ),
+    "snyder": (
+        "Hydrolog: the rule of NEH 630 ch. 16 for the SCS unit hydrograph (D at most "
+        "0.25 Tp) taken as a rule of thumb; no published source for this model, to "
+        "be verified. By Hydrolog's comparison (Cp of 0.4 to 0.8, D one step) the "
+        "largest ordinate is within 0.3 % of the formula's peak within it, up to 10 % "
+        "below at 0.4 Tp and 37 % at Tp",
+        "Hydrolog: reguła NEH 630 rozdz. 16 dla hydrogramu SCS (D najwyżej 0,25 Tp) "
+        "przyjęta jako reguła praktyczna; brak opublikowanego źródła dla tego modelu, "
+        "do weryfikacji. W porównaniu Hydrologa (Cp od 0,4 do 0,8, D równe krokowi) "
+        "największa rzędna różni się w tych granicach od szczytu ze wzoru o najwyżej "
+        "0,3 %, przy 0,4 Tp jest niższa do 10 %, a przy Tp do 37 %",
+    ),
+}
+"""The source of the step range of each model without a published one: (en, pl)."""
 
 _SOURCE_PL: Final[Mapping[tuple[str, str], str]] = {
     ("scs_cn_runoff", "cn"): (
@@ -311,7 +334,7 @@ TYPICAL_RANGES: Final[tuple[TypicalRange, ...]] = (
             0.0,
             _TIMESTEP_SHARE,
             "min",
-            *_TIMESTEP_RULE,
+            *_TIMESTEP_RULE[model],
             relative_to="uh_time_to_peak_min",
             notice="outside_unverified_range",
             verified=False,

@@ -765,7 +765,10 @@ kaskadę zbiorników w korycie (rozdz. 6, ramka `linear_reservoir_cascade`).
 Hydrogram jednostkowy kroku $\Delta t$ jest średnią IUH w tym kroku, pomnożoną przez powierzchnię
 zlewni i przeliczoną na m³/(s·mm) (KZGW 2017, wzory 6.22–6.23). Średnią Hydrolog liczy dokładnie,
 z różnicy krzywej S, którą dla kaskady Nasha jest dystrybuanta rozkładu gamma (niepełna funkcja
-gamma). Hydrogram trwa domyślnie do chwili, w której odpłynęła prawie cała objętość.
+gamma). Hydrogram ma skończoną długość, a zanik kaskady nie: przy domyślnej długości zawiera 99,95 %
+objętości dla $n$ = 2, ale 99,4 % dla $n$ = 1 i 97,7 % dla $n$ = 0,5. Wynik podaje objętość utraconą
+(`lost_volume_mm`), a gdy przekracza ona 0,1 %, także uwagę `uh_volume_incomplete`; dłuższy hydrogram
+(`--total-duration-min`) zawiera więcej.
 
 **Interpretacja.** Parametr $n$ steruje kształtem: $n$ = 1 to jeden zbiornik (od razu najwyższa
 rzędna, potem zanik wykładniczy), większe $n$ dają hydrogram coraz bardziej symetryczny i wąski
@@ -1264,6 +1267,10 @@ spłaszcza i wydłuża hydrogram, większe $t_c$ przesuwa kulminację.
 **Krok obliczeń.** Zbiornik liniowy liczony wzorem trapezów ma wagę poprzedniego odpływu, która
 staje się ujemna, gdy krok przekracza $2R$; rzędne zaczęłyby wtedy oscylować. Hydrolog odrzuca taki
 krok (warunek `step_stable` w ramce, [ADR-0058](../decisions/0058-snyder-and-clark-declared-by-specs.md)).
+Krok dopuszczalny może być jednak za długi, by trafić w kulminację. W porównaniu z krokiem 40 razy
+krótszym największa rzędna odbiega najwyżej o 2,5 %, gdy krok nie przekracza 0,25 czasu do kulminacji,
+i nawet o 13 %, gdy sięga jego połowy; powyżej 0,25 polecenie zgłasza `outside_unverified_range`.
+Czas trwania opadu krótszy od kroku nie zmienia hydrogramu: wynik podaje wtedy czas równy krokowi.
 
 **Wybór $R$.** Podręcznik HEC-HMS nie podaje liczbowego stosunku $R/t_c$. Zakres typowy Hydrologu
 (ramka) nie ma opublikowanego źródła i daje uwagę `outside_unverified_range`. Wałęga i Cupak (2013)
