@@ -3127,7 +3127,7 @@ or a list, quoting, JSON lists and objects."""
 
 
 def test_the_command_line_is_the_one_format_command_writes(page: Any) -> None:
-    from statystyk.tool import TOOL as STATYSTYK
+    from statystyk import TOOL as STATYSTYK
 
     from hydrolog.tool import TOOL
 

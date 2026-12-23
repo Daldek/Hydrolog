@@ -1256,6 +1256,11 @@ its module when first used):
   (`hydrolog cn lookup --hsg B --land-cover forest`), and `parse_command(line)` reads a line back
   into `(command, options, run)`.
 
+One module is public beside `hydrolog`: `hydrolog.testing`, builders of Hydrolog's networks, tables
+and envelopes for the tests of the programs that use it. The other modules hold the library this
+guide shows; their paths may change with any minor release, so a program that a release of Hydrolog
+must not break imports only the names of `hydrolog` and `hydrolog.testing`.
+
 `command` is a catalog name (`"tc kirpich"`) or an `operation_id` (`"hydrolog_tc_kirpich"`).
 Options are keyword arguments with the catalog names; lists are Python lists and objects are
 dicts, not JSON text.
@@ -1317,7 +1322,7 @@ Time of concentration, curve number, hyetograph, hydrograph and unit hydrograph 
 `SnyderUH`, `SCSUnitHydrograph`) are in the subpackages.
 
 These library names are public, in `hydrolog.__all__`, and each is the object of its subpackage
-(`hydrolog.SCSCN is hydrolog.runoff.SCSCN`), so both imports hold:
+(`hydrolog.SCSCN is hydrolog.runoff.SCSCN`):
 
 - hyetographs and areal precipitation: `Hyetograph`, `BlockHyetograph`, `BetaHyetograph`,
   `EulerIIHyetograph`, `HyetographResult`, `Station`, `inverse_distance_weighting`,
@@ -1325,6 +1330,10 @@ These library names are public, in `hydrolog.__all__`, and each is the object of
 - runoff: `SCSCN`, `AMC`, `get_cn`, `LandCover`, `HydrologicCondition`, `calculate_weighted_cn`,
   `SCSUnitHydrograph`, `NashIUH`, `HydrographGenerator`;
 - morphometry: `WatershedParameters`, `equal_area_slope`;
+- networks and operations: `read_network` (a `hydrolog-network/1` document into its network), and
+  the functions of `hydrograph generate`, `route network`, `route schematic` and `uh nash` for a
+  program that computes in its own process without the envelope: `hydrograph_generate`,
+  `route_network`, `route_schematic`, `uh_nash` (each returns an `OperationOutput`);
 - formula specs a result records (`formula_versions`): `FormulaSpec`, `EQUAL_AREA_SLOPE` and the
   modules of specs `hyetograph`, `interpolation`, `cn_lookup`, `convolution`, `nash_iuh`, `scs_cn`,
   `snyder_uh`, `unit_hydrograph` and `concentration` (`hydrolog.scs_cn.RUNOFF.formula_version`);
@@ -1364,38 +1373,35 @@ print(round(lutz.n, 2), round(lutz.k_min, 1))
 `to_dict`, `to_json`, `width_km`, `relief_m`, `calculate_tc(method=...)`), and `equal_area_slope`
 gives the equal-area slope of a longitudinal profile ordered from the outlet upstream, Lutz's Jg
 (`flow_path_equal_area_slope_m_per_m`, [ADR-0053](decisions/0053-lutz-jg-is-the-equal-area-slope.md)).
-The rating curve and the statistics take NumPy arrays (the general statistics are Statystyk's
-library, `statystyk.extremes`, `statystyk.homogeneity`, `statystyk.stationarity`, …); the soil
-functions take numbers or raster paths:
+The rating curve takes NumPy arrays, the soil functions numbers or raster paths; the general
+statistics (the frequency of annual maxima, trend, homogeneity) are Statystyk's commands:
 
 ```python
 import numpy as np
+import statystyk
 
 from hydrolog.hydrometrics import RatingCurve
 from hydrolog.morphometry import WatershedParameters, equal_area_slope
 from hydrolog.soil import classify_usda_texture, texture_to_hsg
-from statystyk.extremes import FrequencyAnalysis
-from statystyk.homogeneity import homogeneity_tests
-from statystyk.stationarity import mann_kendall_test
 
 with open("tests/fixtures/watershed_example.json", encoding="utf-8") as handle:
     watershed = WatershedParameters.from_json(handle.read())
 print(watershed.width_km, watershed.relief_m, watershed.calculate_tc(method="kirpich"))
 print(equal_area_slope([0.0, 1000.0, 2000.0], [300.0, 302.0, 340.0]))  # 0.011; its ends: 0.02
 
-maxima = np.loadtxt("tests/fixtures/annual_maxima.csv", delimiter=",", skiprows=1, usecols=1)
-gev = FrequencyAnalysis(maxima, return_periods=np.array([10.0, 100.0])).fit_gev()
-print(gev.distribution_name, gev.quantiles, mann_kendall_test(maxima).trend_detected)
-bounded = FrequencyAnalysis(maxima, np.array([10.0, 100.0]), confidence_level=[0.95, 0.68])
-for interval in bounded.fit_gev().intervals:  # one per level, in the order given
-    print(interval.confidence_level, interval.ci_method, interval.ci_lower, interval.ci_upper)
-# 0.95 parametric_bootstrap [169.1... 211.0...] [230.4... 438.5...], then 0.68: the 999 refits of the fit
-every_fit = FrequencyAnalysis(maxima).fit_all(fit_method="all")  # L-moments by default
-print([(key, fit.aic) for key, fit in every_fit.items()])  # "gev/l_moments", ...: AIC order
-years = np.loadtxt("tests/fixtures/annual_maxima.csv", delimiter=",", skiprows=1, usecols=0)
-tested = homogeneity_tests(maxima, years.astype(int), split_year=2000)  # parts before / from 2000
-print(tested.mann_whitney.p_value, tested.pettitt.change_point_year, tested.pettitt.homogeneous)
-print(tested.before.n, tested.before.median, tested.after.n, tested.after.median)  # each part
+frequency = statystyk.run_command(
+    "series frequency",
+    input_file="tests/fixtures/annual_maxima.csv",
+    value_column="Qmax",
+    distribution="gev",
+    return_periods=[10, 100],
+    confidence_level=[0.95, 0.68],
+).to_dict()["result"]
+gev = frequency["distributions"][0]
+print(gev["distribution_name"], gev["quantiles"])  # gev [198.5..., 298.8...]
+for interval in gev["intervals"]:  # one per level, in the order given
+    print(interval["confidence_level"], interval["ci_lower"], interval["ci_upper"])
+# 0.95 [169.1..., 211.0...] [230.4..., 438.5...], then 0.68: the 999 refits of the fit
 
 pairs = np.loadtxt("tests/fixtures/rating_curve_pairs.csv", delimiter=",", skiprows=1)
 fit = RatingCurve(pairs[:, 0], pairs[:, 1]).fit(h0_initial=40.0)
@@ -1407,13 +1413,11 @@ print(texture, texture_to_hsg(texture))
 
 `confidence_level=` (one level or a sequence of distinct levels in (0, 1), 0.95 by default) is
 taken by Hydrolog's `LowFlowAnalysis` and `fit_fisher_tippett_minima`
-(`hydrolog.statistics`) and by Statystyk's `FrequencyAnalysis` (with `discharge=False` for a stage,
-whose bounds may lie below 0) and `duration_curve`; their results carry `intervals`, a list of
-Statystyk's `ConfidenceInterval` (`statystyk.intervals`). An interval not computed (a fit by moments
-or least squares, a GEV with ξ ≤ −0.5, too few complete years) has `ci_method` `None` and a Python
-warning `IntervalNotComputed` (a `UserWarning`, the notice `interval_not_computed`). The formulas
-of the intervals are Statystyk's: `quantile_interval_bootstrap`, `quantile_interval_delta`
-(`statystyk.intervals`) and `annual_median_interval` (`statystyk.duration`).
+(`hydrolog.statistics`), and by Statystyk's `series frequency` and `series duration-curve`; their
+results carry `intervals`, a list of `statystyk.ConfidenceInterval`. An interval not computed (a fit
+by moments or least squares, a GEV with ξ ≤ −0.5, too few complete years) has `ci_method` `None` and
+a Python warning `IntervalNotComputed` (a `UserWarning`, the notice `interval_not_computed`). The
+formulas of the intervals are Statystyk's.
 
 The hydrological signatures of the CAMELS data sets have no command:
 `fdc_slope`, `high_flow_days` and `low_flow_days` (a `FlowDays`: days per year and the mean length of
@@ -1454,7 +1458,7 @@ functions include `plot_hyetograph`, `plot_hydrograph`, `plot_rainfall_runoff`,
 `plot_uh_comparison` and `plot_hypsometric_curve`.
 
 ```sh
-pip install "hydrolog[viz] @ git+https://github.com/Daldek/Hydrolog.git@v0.14.2"
+pip install "hydrolog[viz] @ git+https://github.com/Daldek/Hydrolog.git@v0.15.0"
 ```
 
 ```python
@@ -1480,14 +1484,14 @@ plot_hydrograph(result.hydrograph, show_peak=True).savefig("hydrograph.png", dpi
 The server (extra `mcp`) exposes every catalog command but `gui serve` as a tool over standard
 input and output. The console script `hydrolog-mcp` and the command `hydrolog mcp` start the same
 server, Szkarpawa's MCP server made from Hydrolog's declaration `hydrolog.tool.TOOL`; in Python,
-`szkarpawa.mcp.server.create_server(TOOL, allowed_dirs=[...], allow_writes=False, families=None)`
+`szkarpawa.mcp.create_server(TOOL, allowed_dirs=[...], allow_writes=False, families=None)`
 returns it (`run_stdio` with the same arguments serves it).
 
 ```sh
 hydrolog mcp --allow-dir ~/hydrolog-data
 hydrolog mcp --allow-dir ~/hydrolog-data --allow-writes
 hydrolog mcp --tools tc,cn,core
-uvx --from "hydrolog[mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.14.2" hydrolog-mcp --allow-dir ~/hydrolog-data
+uvx --from "hydrolog[mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.15.0" hydrolog-mcp --allow-dir ~/hydrolog-data
 ```
 
 - **`--allow-dir DIR`** (repeatable) is the only place tools may read files from and, with
@@ -1534,7 +1538,7 @@ import json
 
 import anyio
 from mcp import Client
-from szkarpawa.mcp.server import create_server
+from szkarpawa.mcp import create_server
 
 from hydrolog.tool import TOOL
 
@@ -1558,7 +1562,7 @@ Client configuration for Claude Code, Cursor, Codex and VS Code (replace `/path/
 Claude Code:
 
 ```sh
-claude mcp add hydrolog -- uvx --from "hydrolog[mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.14.2" hydrolog-mcp --allow-dir /path/to/data
+claude mcp add hydrolog -- uvx --from "hydrolog[mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.15.0" hydrolog-mcp --allow-dir /path/to/data
 ```
 
 Cursor, `.cursor/mcp.json`:
@@ -1569,7 +1573,7 @@ Cursor, `.cursor/mcp.json`:
     "hydrolog": {
       "command": "uvx",
       "args": [
-        "--from", "hydrolog[mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.14.2",
+        "--from", "hydrolog[mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.15.0",
         "hydrolog-mcp", "--allow-dir", "/path/to/data"
       ]
     }
@@ -1580,7 +1584,7 @@ Cursor, `.cursor/mcp.json`:
 Codex:
 
 ```sh
-codex mcp add hydrolog -- uvx --from "hydrolog[mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.14.2" hydrolog-mcp --allow-dir /path/to/data
+codex mcp add hydrolog -- uvx --from "hydrolog[mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.15.0" hydrolog-mcp --allow-dir /path/to/data
 ```
 
 VS Code, `.vscode/mcp.json` (key `servers`):
@@ -1592,7 +1596,7 @@ VS Code, `.vscode/mcp.json` (key `servers`):
       "type": "stdio",
       "command": "uvx",
       "args": [
-        "--from", "hydrolog[mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.14.2",
+        "--from", "hydrolog[mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.15.0",
         "hydrolog-mcp", "--allow-dir", "/path/to/data"
       ]
     }
@@ -1848,7 +1852,7 @@ computes every value.
 ### Starting it
 
 ```sh
-pip install "hydrolog[gui] @ git+https://github.com/Daldek/Hydrolog.git@v0.14.2"
+pip install "hydrolog[gui] @ git+https://github.com/Daldek/Hydrolog.git@v0.15.0"
 hydrolog gui serve                              # http://127.0.0.1:8070/, opened in the browser
 hydrolog gui serve --no-browser --port 8071     # another port, no browser (a service)
 ```
@@ -2241,7 +2245,7 @@ Latarnik, of Obserwator's analyses on request and of other programs; agents may 
 MCP or Python alike.
 
 ```sh
-pip install "hydrolog[server] @ git+https://github.com/Daldek/Hydrolog.git@v0.14.2"
+pip install "hydrolog[server] @ git+https://github.com/Daldek/Hydrolog.git@v0.15.0"
 hydrolog server                     # http://127.0.0.1:8070/, until Ctrl+C or SIGTERM
 hydrolog server --port 8071         # another port; --host 0.0.0.0 listens on every address
 ```
@@ -2453,9 +2457,9 @@ hydrolog commands guide --format llms --output guide.txt --check --json
 
 ## Installation details
 
-Hydrolog needs Python 3.12 or newer, Git and [uv](https://docs.astral.sh/uv/getting-started/installation/); it is not on PyPI and is installed from a release tag of its Git repository. `uv tool install "hydrolog[gui] @ git+https://github.com/Daldek/Hydrolog.git@v0.14.2"` installs the CLI and the web GUI (the `gui` extra adds Starlette and uvicorn); `uv tool install "git+https://github.com/Daldek/Hydrolog.git@v0.14.2"` installs the CLI without the GUI, and `uv add "hydrolog @ git+https://github.com/Daldek/Hydrolog.git@v0.14.2"` adds the Python library to a uv project. `hydrolog --version` prints the installed version. `hydrolog gui serve` opens <http://127.0.0.1:8070/> (open it yourself if the browser does not); Ctrl+C stops it, and it has no sign-in ([Running it as a service behind a proxy](#running-it-as-a-service-behind-a-proxy)). MCP client setup: [5. The MCP server](#5-the-mcp-server).
+Hydrolog needs Python 3.12 or newer, Git and [uv](https://docs.astral.sh/uv/getting-started/installation/); it is not on PyPI and is installed from a release tag of its Git repository. `uv tool install "hydrolog[gui] @ git+https://github.com/Daldek/Hydrolog.git@v0.15.0"` installs the CLI and the web GUI (the `gui` extra adds Starlette and uvicorn); `uv tool install "git+https://github.com/Daldek/Hydrolog.git@v0.15.0"` installs the CLI without the GUI, and `uv add "hydrolog @ git+https://github.com/Daldek/Hydrolog.git@v0.15.0"` adds the Python library to a uv project. `hydrolog --version` prints the installed version. `hydrolog gui serve` opens <http://127.0.0.1:8070/> (open it yourself if the browser does not); Ctrl+C stops it, and it has no sign-in ([Running it as a service behind a proxy](#running-it-as-a-service-behind-a-proxy)). MCP client setup: [5. The MCP server](#5-the-mcp-server).
 
-Optional dependencies are extras; add them in brackets, for example `"hydrolog[raster,mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.14.2"`. Without extras, the library, the CLI and every command except the two raster commands, `gui serve` and `hydrolog server` run on NumPy, SciPy, platformdirs and [Szkarpawa](https://github.com/Daldek/Szkarpawa) (`szkarpawa`, the framework of the Nogat computation tools that makes Hydrolog's CLI, MCP and REST interfaces from its catalog, installed from its Git tag).
+Optional dependencies are extras; add them in brackets, for example `"hydrolog[raster,mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.15.0"`. Without extras, the library, the CLI and every command except the two raster commands, `gui serve` and `hydrolog server` run on NumPy, SciPy, platformdirs and [Szkarpawa](https://github.com/Daldek/Szkarpawa) (`szkarpawa`, the framework of the Nogat computation tools that makes Hydrolog's CLI, MCP and REST interfaces from its catalog, installed from its Git tag).
 
 | Extra | Brings | Needed for |
 |---|---|---|

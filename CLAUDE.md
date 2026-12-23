@@ -184,7 +184,10 @@ Szkarpawa (ECO-106) and Statystyk (its hydrological statistics and the GUI's sta
 0.14.x (ECO-108, ADR-0081): consumers call `statystyk` and `meteorolog`. Hydrograf and
 Hydraulik import `hydrolog.exceptions`, `hydrolog.operations`, `hydrolog.nogat_formulas`,
 `hydrolog.catalog.NOTICES`, `hydrolog.testing` and the library packages, which keep their
-names.
+names. Public are the names of `hydrolog.__all__` and the module `hydrolog.testing`
+(`Tool.public_modules`; AGI-7.1): a name a consumer needs goes into `__all__`, lazily, and
+Hydrolog itself imports only public names of Szkarpawa and Statystyk.
+`tests/contract/test_tool_contract.py` runs Szkarpawa's contract suite on Hydrolog.
 
 ## Deviations
 

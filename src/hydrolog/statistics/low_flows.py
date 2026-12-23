@@ -11,15 +11,15 @@ The annual minima are those of the *complete* Polish hydrological years (1 Novem
 with a warning. The return periods of low flows are non-exceedance return periods
 (a flow equalled or undercut once in *T* years): the fitted quantiles
 (:class:`LowFlowFrequencyResult`) and the empirical plotting positions
-(:class:`statystyk._types.LowFlowEmpiricalFrequency`) follow the same convention.
+(:class:`statystyk.LowFlowEmpiricalFrequency`) follow the same convention.
 
 The general statistics the analysis builds on are Statystyk's (Nogat ECO-108): the
-maximum-likelihood fit of the GEV (:func:`statystyk.frequency.fit_maximum_likelihood`),
-the plotting positions (:mod:`statystyk._types`), the delta interval of the quantiles
-(:func:`statystyk.intervals.quantile_interval_delta`) and the runs of days below a
-threshold (:func:`statystyk.events.threshold_runs`). The Fisher-Tippett distribution of
-minima (:data:`SPECS`) and the low-flow sequences with their deficit volumes
-(:data:`TIER_B`) are Hydrolog's formulas.
+maximum-likelihood fit of the GEV (:func:`statystyk.fit_maximum_likelihood`), the
+plotting positions (:func:`statystyk.compute_non_exceedance_positions`), the delta
+interval of the quantiles (:func:`statystyk.quantile_interval_delta`) and the runs of
+days below a threshold (:func:`statystyk.threshold_runs`). The Fisher-Tippett
+distribution of minima (:data:`SPECS`) and the low-flow sequences with their deficit
+volumes (:data:`TIER_B`) are Hydrolog's formulas.
 
 References
 ----------
@@ -47,20 +47,20 @@ from typing import Final, NamedTuple
 import numpy as np
 from numpy.typing import NDArray
 from scipy.stats import genextreme, kstest
-from statystyk._types import (
+from statystyk import (
+    ConfidenceInterval,
     EmpiricalFrequency,
+    FittedParameters,
     LowFlowEmpiricalFrequency,
     compute_non_exceedance_positions,
     compute_plotting_positions,
-)
-from statystyk.events import threshold_runs
-from statystyk.frequency import FittedParameters, fit_maximum_likelihood, gev_quantiles
-from statystyk.intervals import (
-    ConfidenceInterval,
     confidence_levels,
+    fit_maximum_likelihood,
+    gev_quantiles,
     interval_entries,
     intervals_not_computed,
     quantile_interval_delta,
+    threshold_runs,
 )
 from szkarpawa import JsonResultMixin, checked_inputs, checked_outputs
 from szkarpawa.nogat_formulas import (
@@ -403,7 +403,7 @@ class LowFlowAnalysis:
         likelihood from the *negated* minima with :data:`scipy.stats.genextreme`
         (Fisher & Tippett 1928; Gumbel 1958; Coles 2001, ch. 3), by Statystyk's
         search of maximum likelihood
-        (:func:`statystyk.frequency.fit_maximum_likelihood`: the standardised
+        (:func:`statystyk.fit_maximum_likelihood`: the standardised
         sample, the L-moments' start, run again until it gains nothing). The
         quantile of the minima with non-exceedance probability
         ``p = 1/T`` is ``Q_T = -genextreme.isf(p, c, loc=-loc, scale=scale)``, the
@@ -558,7 +558,7 @@ class LowFlowAnalysis:
 
         The flows are laid on the calendar of their dates: a day whose date is
         absent or whose flow is ``NaN`` has no value, is never below the threshold
-        and counts as a gap day (:func:`statystyk.events.threshold_runs`), so a
+        and counts as a gap day (:func:`statystyk.threshold_runs`), so a
         series with gaps in the record has its sequences across them.
 
         Parameters
@@ -828,7 +828,7 @@ _NEGATED: Final = (
 def _negated_fit(minima: NDArray[np.float64]) -> FittedParameters | None:
     """Return the maximum-likelihood GEV of the negated minima, None without one.
 
-    Statystyk's :func:`~statystyk.frequency.fit_maximum_likelihood` refuses a sample
+    Statystyk's :func:`~statystyk.fit_maximum_likelihood` refuses a sample
     whose likelihood has no maximum its search settles on (its precondition
     ``likelihood_has_a_maximum``), the only one of its preconditions the negated
     minima can fail once those of ``fisher_tippett_minima`` before it hold. Its

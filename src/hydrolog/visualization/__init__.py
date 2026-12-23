@@ -5,8 +5,7 @@ including hyetographs, hydrographs, unit hydrographs, and combined plots.
 
 Requirements
 ------------
-This module requires matplotlib and seaborn (optional dependencies).
-Install with: pip install hydrolog[viz]
+This module requires matplotlib and seaborn (the extra ``viz``).
 
 Examples
 --------
@@ -16,6 +15,7 @@ Examples
 >>> fig.savefig('output.png')
 """
 
+from hydrolog._install import install_command
 from hydrolog.exceptions import MissingDependencyError
 
 # Check for required dependencies
@@ -39,7 +39,7 @@ def _check_visualization_deps() -> None:
     if not HAS_MATPLOTLIB:
         raise MissingDependencyError(
             "The visualization module needs matplotlib",
-            hint="Install the extra: pip install hydrolog[viz]",
+            hint=install_command("viz"),
         )
 
 

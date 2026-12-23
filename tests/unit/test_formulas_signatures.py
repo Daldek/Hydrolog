@@ -31,7 +31,7 @@ import numpy as np
 import pytest
 from hypothesis import given
 from numpy.typing import NDArray
-from statystyk.duration import exceedance_values
+from statystyk import exceedance_values
 from szkarpawa import recording_formulas
 from szkarpawa.testing.formulas import ERRORS
 

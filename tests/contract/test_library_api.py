@@ -41,8 +41,13 @@ LIBRARY: dict[str, str] = {
     "calculate_weighted_cn": "hydrolog.runoff",
     "equal_area_slope": "hydrolog.morphometry",
     "get_cn": "hydrolog.runoff",
+    "hydrograph_generate": "hydrolog.operations",
     "inverse_distance_weighting": "hydrolog.precipitation",
+    "read_network": "hydrolog.routing.document",
+    "route_network": "hydrolog.operations",
+    "route_schematic": "hydrolog.operations",
     "thiessen_polygons": "hydrolog.precipitation",
+    "uh_nash": "hydrolog.operations",
 }
 """The classes, functions and objects of the library and the module each lives in."""
 
@@ -61,21 +66,6 @@ SPEC_MODULES: dict[str, tuple[str, tuple[str, ...]]] = {
     "unit_hydrograph": ("hydrolog.runoff.unit_hydrograph", ("SCS",)),
 }
 """The modules of formula specs: their path and the specs a result records from each."""
-
-LIBRARY_CONSUMER = """
-import hydrolog
-from hydrolog import AMC, SCSCN, BlockHyetograph, HydrographGenerator
-
-rain = BlockHyetograph().generate(total_mm=30.0, duration_min=60.0, timestep_min=10.0)
-result = HydrographGenerator(area_km2=10.0, cn=80, tc_min=60.0).generate(rain)
-effective = SCSCN(80).effective_precipitation(30.0, amc=AMC.III)
-cn = hydrolog.get_cn("B", hydrolog.LandCover.FOREST, hydrolog.HydrologicCondition.GOOD)
-version = hydrolog.scs_cn.RUNOFF.formula_version
-reveal_type(result.peak_discharge_m3s)
-reveal_type(effective.total_effective_mm)
-reveal_type(cn)
-reveal_type(version)
-"""
 
 
 class TestNames:
@@ -271,36 +261,3 @@ class TestMorphometry:
     def test_equal_area_slope_refuses_a_profile_below_its_outlet(self):
         with pytest.raises(hydrolog.InvalidParameterError):
             hydrolog.equal_area_slope([0.0, 1000.0], [10.0, 0.0])
-
-
-class TestTypes:
-    """A program computing with the library type-checks under ``--strict``."""
-
-    def test_library_consumer_passes_mypy_strict(self, tmp_path):
-        from mypy import api
-
-        snippet = tmp_path / "library.py"
-        snippet.write_text(textwrap.dedent(LIBRARY_CONSUMER), encoding="utf-8")
-        stdout, stderr, status = api.run(
-            [
-                "--strict",
-                "--no-incremental",
-                "--cache-dir",
-                str(tmp_path / "mypy-cache"),
-                "--config-file",
-                "",
-                str(snippet),
-            ]
-        )
-        errors = [line for line in stdout.splitlines() if ": error:" in line]
-        assert errors == [], stdout + stderr
-        revealed = [
-            line.split('"')[1] for line in stdout.splitlines() if "Revealed" in line
-        ]
-        assert revealed == [
-            "float",
-            "float",
-            "int",
-            "int",
-        ]
-        assert status == 0

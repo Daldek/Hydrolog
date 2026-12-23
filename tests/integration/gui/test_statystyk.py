@@ -20,7 +20,7 @@ import pytest
 pytest.importorskip("starlette")
 
 from starlette.testclient import TestClient
-from statystyk.tool import TOOL as STATYSTYK
+from statystyk import TOOL as STATYSTYK
 from szkarpawa.nogat_logging import ServerLog
 from szkarpawa.schemas import validator
 from szkarpawa.server import create_app as create_server

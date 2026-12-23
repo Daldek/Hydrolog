@@ -20,7 +20,7 @@ The characteristic values are the module's Tier B formulas (:data:`TIER_B`; it h
 Tier A formula), which ``docs/FORMULAS.md`` shows with their sources. The daily and
 monthly statistics of a series and their estimators (standard deviation, coefficient
 of variation, skewness, the interval of a mean) are Statystyk's
-(:mod:`statystyk.aggregates`, Nogat ECO-108).
+(``statystyk aggregate``, Nogat ECO-108).
 
 References
 ----------

@@ -43,7 +43,7 @@ from pathlib import Path
 from typing import Any
 
 from playwright.sync_api import Locator, Page, Request, Route, expect
-from statystyk.tool import TOOL as STATYSTYK
+from statystyk import TOOL as STATYSTYK
 
 from hydrolog.tool import TOOL
 from tests.e2e.conftest import KAMIENNIK as EXAMPLE

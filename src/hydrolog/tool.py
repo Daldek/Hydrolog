@@ -113,5 +113,6 @@ TOOL: Final = Tool(
     result_view=result_view,
     mcp_instructions=_PROVENANCE,
     batch_refused=("gui serve",),
+    public_modules=("hydrolog.testing",),
 )
 """Hydrolog as a tool of Szkarpawa."""

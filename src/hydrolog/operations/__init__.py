@@ -12,7 +12,7 @@ Szkarpawa's. The functions are the Python surface for Retman handlers and for
   equal the catalog options,
 * returning a :class:`~szkarpawa.JsonResultMixin` result (or a small result dataclass
   defined next to it), or a :class:`~szkarpawa.OperationOutput` when it has notices or
-  writes files (the return protocol of :mod:`szkarpawa.catalog.envelope`).
+  writes files (Szkarpawa's return protocol of an operation).
 
 Operations compose the existing classes and functions; they contain no new
 hydrology. Series, stations and watershed parameters are loaded with

@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from statystyk.tool import TOOL as STATYSTYK
+from statystyk import TOOL as STATYSTYK
 
 from hydrolog.catalog import NOTICES
 

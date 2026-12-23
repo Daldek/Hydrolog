@@ -10,9 +10,7 @@ share one grid (see :func:`hsg_from_rasters`).
 
 ``rasterio`` and ``pyproj`` are imported lazily, so importing this module needs
 neither; the functions raise :class:`~hydrolog.exceptions.MissingDependencyError`
-when the extra is not installed::
-
-    pip install hydrolog[raster]
+when the extra ``raster`` is not installed; its hint is the command that installs it.
 """
 
 import math
@@ -25,6 +23,7 @@ import numpy as np
 from numpy.typing import NDArray
 from szkarpawa import JsonResultMixin, atomic_output, is_same_file
 
+from hydrolog._install import install_command
 from hydrolog.exceptions import (
     InputDataError,
     InvalidParameterError,
@@ -51,7 +50,6 @@ _MAX_BLOCK_SUBCELLS = 50_000_000
 _EDGE_POINTS = 64
 
 _NODATA_CODE = 0
-_RASTER_EXTRA_HINT = "pip install hydrolog[raster]"
 _SAME_GRID_HINT = (
     "Resample the three rasters onto one grid (same CRS, extent and cell size), "
     "e.g. with gdalwarp."
@@ -106,7 +104,7 @@ def _import_raster_libs() -> tuple[Any, Any]:
         raise MissingDependencyError(
             "HSG rasters need the optional packages rasterio and pyproj "
             "(extra 'raster')",
-            hint=_RASTER_EXTRA_HINT,
+            hint=install_command("raster"),
             details={"extra": "raster", "package": exc.name},
         ) from exc
     return rasterio, pyproj
@@ -287,8 +285,7 @@ def hsg_from_rasters(
     Raises
     ------
     MissingDependencyError
-        If ``rasterio`` or ``pyproj`` is not installed (``pip install
-        hydrolog[raster]``).
+        If ``rasterio`` or ``pyproj`` is not installed (extra ``raster``).
     NotFoundError
         If an input raster does not exist.
     InputDataError
@@ -594,8 +591,7 @@ def hsg_statistics(
     Raises
     ------
     MissingDependencyError
-        If ``rasterio`` or ``pyproj`` is not installed (``pip install
-        hydrolog[raster]``).
+        If ``rasterio`` or ``pyproj`` is not installed (extra ``raster``).
     NotFoundError
         If ``hsg_path`` does not exist.
     InputDataError

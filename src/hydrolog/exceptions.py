@@ -1,7 +1,7 @@
 """Exceptions and the error-code registry of Hydrolog, the framework's (Nogat ECO-106).
 
 Hydrolog's errors are those of Szkarpawa, the framework of the Nogat computation tools
-it is built on (:mod:`szkarpawa.exceptions`): :class:`HydrologError` is
+it is built on (:mod:`szkarpawa`): :class:`HydrologError` is
 :class:`szkarpawa.SzkarpawaError`, the base of every error of a tool on Szkarpawa, and
 the classes below are Szkarpawa's, so ``except HydrologError`` catches every error of
 Hydrolog, the framework's validation of a command included. Every error carries a
@@ -25,8 +25,8 @@ from collections.abc import Mapping
 from types import MappingProxyType
 from typing import Any, Final, Literal
 
-from szkarpawa.exceptions import ERROR_CODES as _REGISTRY
-from szkarpawa.exceptions import (
+from szkarpawa import ERROR_CODES as _REGISTRY
+from szkarpawa import (
     CalculationError,
     ConflictError,
     ErrorCode,
@@ -39,7 +39,7 @@ from szkarpawa.exceptions import (
     OutputError,
     SzkarpawaError,
 )
-from szkarpawa.exceptions import error_document as _error_document
+from szkarpawa import error_document as _error_document
 
 __all__ = [
     "ERROR_CODES",
