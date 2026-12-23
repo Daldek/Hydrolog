@@ -25,9 +25,9 @@ released Hydrolog 0.14.2 used standard 1.8):
 - Without the maintainer's approval in the session never merge, tag, publish or rewrite
   shared history (DEV-3.3).
 - Run `scripts/gate.sh` before every commit and do not commit while it fails (DEV-7.6).
-- Generated files (`AGENTS.md`, `llms.txt`) are never edited by hand: regenerate them
-  with `hydrolog commands guide` (see Commands); a contract test compares them with the
-  generator (DEV-10.4).
+- Generated files (`AGENTS.md`, `llms.txt`, `interface/`) are never edited by hand:
+  regenerate them with `hydrolog commands guide` and Szkarpawa's snapshot command (see
+  Commands); a contract test compares them with the generator (DEV-10.4, AGI-4.5).
 - The frames of the handbook `docs/podrecznik/` (Polish) are generated from the formula
   specs by `uv run scripts/generate_handbook.py`, with the Polish texts of
   `docs/podrecznik/_specs_pl.toml`; a changed text of a spec the handbook shows stops it
@@ -82,6 +82,9 @@ uv run --no-sync playwright install chromium   # once: Chromium for the browser 
 # regenerate the guides after changing the catalog, templates or flows:
 uv run hydrolog commands guide --format agents --output AGENTS.md --force
 uv run hydrolog commands guide --format llms --output llms.txt --force
+# the interface snapshot (Nogat AGI-4.5) after changing the catalog, the CLI, the server,
+# the GUI's routes or __all__:
+uv run python -m szkarpawa.testing.interface write --tool hydrolog.tool:TOOL --directory interface --app api=scripts.interface_apps:api --app gui=scripts.interface_apps:gui
 ```
 
 Python 3.12 or newer. The tests are offline: an autouse fixture of `tests/conftest.py`
