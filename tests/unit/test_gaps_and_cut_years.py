@@ -18,6 +18,7 @@ from hydrolog.operations import (
     stats_regime,
     stats_runoff_volume,
 )
+from hydrolog.statistics import CHARACTERISTIC_KEYS
 from hydrolog.statistics._hydrological_year import record_cut_years
 
 
@@ -152,7 +153,8 @@ class TestYearsTheRecordCuts:
         given, expected = stats_characteristic(**cut), stats_characteristic(**whole)
         assert given.result.cut_years == [2016, 2021]
         assert given.result.years == expected.result.years
-        assert given.result.snx == expected.result.snx
+        for key in CHARACTERISTIC_KEYS[1:-1]:  # all but WWQ and NNQ
+            assert getattr(given.result, key) == getattr(expected.result, key)
         assert "record_cuts_years" in _codes(given)
         assert "record_cuts_years" not in _codes(expected)
 
@@ -165,6 +167,51 @@ class TestYearsTheRecordCuts:
         assert snq.result.threshold_years == [2017, 2018, 2019, 2020]
         assert snq.result.threshold == stats_characteristic(**whole).result.snx
         assert "record_cuts_years" in _codes(snq)
+
+    def test_the_flood_of_a_cut_year_is_the_highest_value_of_the_period(self):
+        """WWQ and NNQ are of all days, the values over the years are not."""
+        series = _daily("2016-01-01", "2020-12-31")
+        without = stats_characteristic(**series).result
+        series["values"][20], series["values"][-3] = 500.0, 0.25
+        output = stats_characteristic(**series)
+        result = output.result
+        assert (result.wwx, result.nnx) == (500.0, 0.25)
+        assert (result.swx, result.snx) == (without.swx, without.snx)
+        assert max(year.annual.max for year in result.years) < 10.0
+        assert (result.winter.wwx, result.winter.nnx) == (500.0, 0.25)
+        assert result.summer.wwx < 10.0
+        by_part = {(item.part, item.key): item for item in result.partial_year_extremes}
+        flood = by_part["annual", "wwx"]
+        assert (flood.label, flood.date, flood.year) == ("WWQ", "2016-01-21", 2016)
+        assert by_part["winter", "nnx"].year == 2021
+        [told] = [n for n in output.notices if n.code == "extremes_of_partial_years"]
+        assert told.details["years"] == [2016, 2021]
+        assert "WWQ" in told.details["extremes"]
+
+        whole = stats_characteristic(**series, first_year=2017, last_year=2020)
+        assert whole.result.wwx < 10.0
+        assert whole.result.partial_year_extremes == []
+
+    def test_an_equal_value_of_a_whole_year_is_no_extreme_of_a_cut_one(self):
+        series = _daily("2016-01-01", "2020-12-31")
+        series["values"][20] = 500.0
+        series["values"][series["dates"].index("2018-06-01")] = 500.0
+        found = stats_characteristic(**series).result.partial_year_extremes
+        assert ("annual", "wwx") not in {(item.part, item.key) for item in found}
+
+    def test_one_published_half_year_counts_in_the_extremes_of_the_period(self):
+        rows = [
+            {"year": year, "period": part, "Q_min": 1, "Q_mean": 3, "Q_max": high}
+            for year, part, high in (
+                (2019, "winter", 40),
+                (2019, "summer", 30),
+                (2020, "winter", 90),
+            )
+        ]
+        result = stats_characteristic(half_years=rows).result
+        assert (result.wwx, result.swx) == (90.0, 40.0)
+        [flood] = result.partial_year_extremes
+        assert (flood.part, flood.key, flood.year) == ("annual", "wwx", 2020)
 
     def test_a_volume_of_a_cut_year_stays_and_is_named(self):
         output = stats_runoff_volume(**_daily("2016-01-01", "2018-12-31"))

@@ -20,9 +20,9 @@ omawia rozdział 7 (p. 7.1).
 Przepływy charakterystyczne (ang. *characteristic discharges*) pierwszego stopnia to największy ($WQ$),
 średni ($SQ$) i najmniejszy ($NQ$) przepływ miesiąca, półrocza (zimowego XI–IV, letniego V–X) albo roku
 hydrologicznego (IMGW-PIB 2023). Drugi stopień opisuje wielolecie: pierwsza litera to statystyka
-z wartości rocznych, druga — rodzaj wartości rocznej. $WWQ$ jest największym z maksimów rocznych,
+z wartości rocznych, druga — rodzaj wartości rocznej. $WWQ$ jest największą wartością wielolecia,
 $SWQ$ średnią maksimów rocznych, $SSQ$ średnią z przepływów średnich rocznych, $SNQ$ średnią minimów
-rocznych, a $NNQ$ najmniejszym z minimów. Hydrolog podaje wszystkie dwanaście kombinacji, także
+rocznych, a $NNQ$ najmniejszą wartością wielolecia. Hydrolog podaje wszystkie dwanaście kombinacji, także
 z medianą (litera Z, np. $ZNQ$) i pary mieszane ($WNQ$ — największe z minimów rocznych, $NWQ$ —
 najmniejsze z maksimów). Dla stanu wody te same symbole kończą się literą W ($WWW$ … $NNW$), dla
 temperatury wody literą T.
@@ -35,7 +35,7 @@ temperatury wody literą T.
 >
 > **Definicja:** Wartości I stopnia każdego roku hydrologicznego i jego półroczy z szeregu dobowego: minimum, średnia i maksimum z dni, które mają wartość; każde ekstremum jest datowane pierwszym dniem, w którym wystąpiło. (źr. 1)
 >
-> **Konwencja:** Zima XI–IV, lato V–X, rok XI–X. Ekstrema są ekstremami wartości dobowych, z reguły łagodniejszymi niż ekstrema IMGW-PIB ze wszystkich obserwacji (Kłodzko 2010: WQ 96,0 wobec 145 m³/s). Rok ucięty na końcu zapisu (`record_cut_years`) jest pomijany razem ze swoimi półroczami i wymieniony w `cut_years`; rok z dniami bez wartości wewnątrz zapisu pozostaje, z tymi dniami, które ma, i jest wymieniony w `incomplete_years`. IMGW-PIB nie publikuje charakterystyk żadnego z nich.
+> **Konwencja:** Zima XI–IV, lato V–X, rok XI–X. Ekstrema są ekstremami wartości dobowych, z reguły łagodniejszymi niż ekstrema IMGW-PIB ze wszystkich obserwacji (Kłodzko 2010: WQ 96,0 wobec 145 m³/s). Rok ucięty na końcu zapisu (`record_cut_years`) nie ma wartości rocznej: jest pomijany razem ze swoimi półroczami i wymieniony w `cut_years`; rok z dniami bez wartości wewnątrz zapisu pozostaje, z tymi dniami, które ma, i jest wymieniony w `incomplete_years`. IMGW-PIB nie publikuje charakterystyk żadnego z nich.
 >
 > **Stałe**
 >
@@ -57,9 +57,9 @@ temperatury wody literą T.
 
 > **Wartości charakterystyczne II stopnia** · wzór grupy B `characteristic_second_degree` (Tier B, CMP-2.2)
 >
-> **Definicja:** Wartości II stopnia roku i każdego półrocza: największa (W), średnia (S), mediana (Z) i najmniejsza (N) z wielolecia spośród maksimów, średnich i minimów I stopnia (WWQ ... NNQ), każda z tych lat, które daną wartość mają. (źr. 1)
+> **Definicja:** Wartości II stopnia roku i każdego półrocza: największa (W), średnia (S), mediana (Z) i najmniejsza (N) z wielolecia spośród maksimów, średnich i minimów I stopnia, każda z tych lat, które daną wartość mają. WWQ i NNQ to największa i najmniejsza wartość całego okresu, ze wszystkich jego dni. (źr. 1)
 >
-> **Konwencja:** SWQ to średnia z maksimów rocznych, nigdy z połączonych maksimów półroczy; mediany (ZWQ, ZSQ, ZNQ) oraz WSQ, NSQ, WNQ, NWQ tworzy się według schematu Byczkowskiego (1996, źródło dostarczone przez autora); W, S, N stanu wody to WWW ... NNW, a temperatury wody WWT ... NNT.
+> **Konwencja:** Rocznik (s. 6) nazywa WWW i NNW największą i najmniejszą wartością w wieloleciu, a SWW, SSW i SNW średnimi z wartości rocznych: wezbranie z roku uciętego na końcu zapisu zdarzyło się i liczy się w WWQ, ale ten rok nie ma maksimum rocznego do SWQ. Wartość skrajną z roku bez wartości rocznej (uciętego albo z jednym opublikowanym półroczem) wymienia `partial_year_extremes`. SWQ to średnia z maksimów rocznych, nigdy z połączonych maksimów półroczy; mediany (ZWQ, ZSQ, ZNQ) oraz WSQ, NSQ, WNQ, NWQ tworzy się według schematu Byczkowskiego (1996, źródło dostarczone przez autora); W, S, N stanu wody to WWW ... NNW, a temperatury wody WWT ... NNT.
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
@@ -84,7 +84,7 @@ Polecenie `hydrolog stats characteristic` liczy więc dwie różne rzeczy, zale�
 - z szeregu dobowego (`--input-file` z `--date-column`) — ekstrema średnich dobowych, z reguły
   łagodniejsze od ekstremów IMGW-PIB (maksima niższe, minima wyższe); rok z brakami wewnątrz zapisu zostaje
   w obliczeniu z dniami, które ma, i jest wymieniony w uwadze `years_with_missing_days`, a rok ucięty na
-  początku albo końcu zapisu jest pomijany (uwaga `record_cuts_years`);
+  początku albo końcu zapisu nie wchodzi do wartości liczonych z lat (uwaga `record_cuts_years`);
 - z charakterystyk półrocznych IMGW-PIB (`--half-year-file`) — opublikowane wartości półroczy,
   a z nich maksimum i minimum roku:
 
@@ -96,7 +96,7 @@ Polecenie `hydrolog stats characteristic` liczy więc dwie różne rzeczy, zale�
 >
 > **Definicja:** Wartości I stopnia z charakterystyk półroczy publikowanych przez IMGW-PIB: półrocza zachowują swoje minimum, średnią i maksimum z datami; maksimum roczne to większe z maksimów półroczy, a minimum roczne mniejsze z minimów, z datą z tego półrocza; średnia roczna to wartość opublikowana. (źr. 1)
 >
-> **Konwencja:** Przy równości przyjmuje się wartość zimową; ekstremum roczne przy brakującym półroczu (przerwa w obserwacjach) jest nieznane; rok bez żadnej wartości jest pomijany; wartości II stopnia jak z szeregu dobowego.
+> **Konwencja:** Przy równości przyjmuje się wartość zimową; ekstremum roczne przy brakującym półroczu (przerwa w obserwacjach) jest nieznane; rok bez żadnej wartości jest pomijany; wartości II stopnia jak z szeregu dobowego, a WWQ i NNQ z każdego półrocza.
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
@@ -107,8 +107,14 @@ Polecenie `hydrolog stats characteristic` liczy więc dwie różne rzeczy, zale�
 <!-- /spec:characteristic_from_half_years -->
 
 Zapis od 1 stycznia do 31 grudnia zaczyna się i kończy w środku roku hydrologicznego. Minimum samych
-listopada i grudnia nie jest minimum rocznym, więc oba ucięte lata nie wchodzą do przepływów
-charakterystycznych ani do progu $SNQ$ niżówek (p. 8.3):
+listopada i grudnia nie jest minimum rocznym, więc oba ucięte lata nie wchodzą do $SNQ$ i pozostałych wartości
+liczonych z lat ani do progu $SNQ$ niżówek (p. 8.3). Największa i najmniejsza wartość okresu, $WWQ$ i $NNQ$, są
+wartościami zmierzonymi i pochodzą ze wszystkich dni: całych lat wymagają tylko średnie, mediany i dopasowania
+z wartości rocznych. Tak rozróżnia je Rocznik Hydrologiczny (IMGW-PIB 2023, s. 6): $WWW$ to „największa
+w wieloleciu wartość stanu wody”, a $SWW$ to „średnia z największych”. Wezbranie z uciętego roku zdarzyło się
+i liczy się w $WWQ$, choć ten rok nie ma maksimum rocznego. Odra w Gozdowicach od 1.01.2011 do 31.12.2020 ma
+więc $WWQ$ 1780 m³/s, z roku 2011, a największe maksimum całych lat wynosi 1260 m³/s. Uwaga
+`extremes_of_partial_years` i pole `partial_year_extremes` wskazują takie wartości.
 
 <!-- spec:record_cut_years -->
 

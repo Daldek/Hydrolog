@@ -2181,25 +2181,25 @@ convention = "Zapis to całe dane wejściowe, niezależnie od tego, o które ich
 first_month = "Pierwszy miesiąc roku hydrologicznego"
 
 [rules.characteristic_first_degree]
-en_sha256 = "37ea956ca02f0e7ed5b022a5f009952208be7ed48fc74584ab4731e9b42797f4"
+en_sha256 = "5bc7db6a23b4fa4e32643b1bf3acda21c649bd5d070045c7d9fa1a96deb664d3"
 title = "Wartości charakterystyczne I stopnia"
 definition = "Wartości I stopnia każdego roku hydrologicznego i jego półroczy z szeregu dobowego: minimum, średnia i maksimum z dni, które mają wartość; każde ekstremum jest datowane pierwszym dniem, w którym wystąpiło."
-convention = "Zima XI–IV, lato V–X, rok XI–X. Ekstrema są ekstremami wartości dobowych, z reguły łagodniejszymi niż ekstrema IMGW-PIB ze wszystkich obserwacji (Kłodzko 2010: WQ 96,0 wobec 145 m³/s). Rok ucięty na końcu zapisu (`record_cut_years`) jest pomijany razem ze swoimi półroczami i wymieniony w `cut_years`; rok z dniami bez wartości wewnątrz zapisu pozostaje, z tymi dniami, które ma, i jest wymieniony w `incomplete_years`. IMGW-PIB nie publikuje charakterystyk żadnego z nich."
+convention = "Zima XI–IV, lato V–X, rok XI–X. Ekstrema są ekstremami wartości dobowych, z reguły łagodniejszymi niż ekstrema IMGW-PIB ze wszystkich obserwacji (Kłodzko 2010: WQ 96,0 wobec 145 m³/s). Rok ucięty na końcu zapisu (`record_cut_years`) nie ma wartości rocznej: jest pomijany razem ze swoimi półroczami i wymieniony w `cut_years`; rok z dniami bez wartości wewnątrz zapisu pozostaje, z tymi dniami, które ma, i jest wymieniony w `incomplete_years`. IMGW-PIB nie publikuje charakterystyk żadnego z nich."
 
 [rules.characteristic_first_degree.constants]
 summer_first_month = "Pierwszy miesiąc półrocza letniego"
 
 [rules.characteristic_second_degree]
-en_sha256 = "3231d1efa2372e4636193d4a21ae1e8551ca364557029d24918f271c99191e37"
+en_sha256 = "1b2c4b7fbd51698ba18f1599140e3da85cc87d851083d032b859972bf38dcaaf"
 title = "Wartości charakterystyczne II stopnia"
-definition = "Wartości II stopnia roku i każdego półrocza: największa (W), średnia (S), mediana (Z) i najmniejsza (N) z wielolecia spośród maksimów, średnich i minimów I stopnia (WWQ ... NNQ), każda z tych lat, które daną wartość mają."
-convention = "SWQ to średnia z maksimów rocznych, nigdy z połączonych maksimów półroczy; mediany (ZWQ, ZSQ, ZNQ) oraz WSQ, NSQ, WNQ, NWQ tworzy się według schematu Byczkowskiego (1996, źródło dostarczone przez autora); W, S, N stanu wody to WWW ... NNW, a temperatury wody WWT ... NNT."
+definition = "Wartości II stopnia roku i każdego półrocza: największa (W), średnia (S), mediana (Z) i najmniejsza (N) z wielolecia spośród maksimów, średnich i minimów I stopnia, każda z tych lat, które daną wartość mają. WWQ i NNQ to największa i najmniejsza wartość całego okresu, ze wszystkich jego dni."
+convention = "Rocznik (s. 6) nazywa WWW i NNW największą i najmniejszą wartością w wieloleciu, a SWW, SSW i SNW średnimi z wartości rocznych: wezbranie z roku uciętego na końcu zapisu zdarzyło się i liczy się w WWQ, ale ten rok nie ma maksimum rocznego do SWQ. Wartość skrajną z roku bez wartości rocznej (uciętego albo z jednym opublikowanym półroczem) wymienia `partial_year_extremes`. SWQ to średnia z maksimów rocznych, nigdy z połączonych maksimów półroczy; mediany (ZWQ, ZSQ, ZNQ) oraz WSQ, NSQ, WNQ, NWQ tworzy się według schematu Byczkowskiego (1996, źródło dostarczone przez autora); W, S, N stanu wody to WWW ... NNW, a temperatury wody WWT ... NNT."
 
 [rules.characteristic_from_half_years]
-en_sha256 = "ddde7cb953e2e1cf40d91c347cdfba2dec546acd84089a22171123b7411f01c1"
+en_sha256 = "5c49368a13cdfe7005fbbf9475f7be91b1e0474b9c9c79cae8d359949e0a6991"
 title = "Wartości charakterystyczne z opublikowanych charakterystyk półroczy"
 definition = "Wartości I stopnia z charakterystyk półroczy publikowanych przez IMGW-PIB: półrocza zachowują swoje minimum, średnią i maksimum z datami; maksimum roczne to większe z maksimów półroczy, a minimum roczne mniejsze z minimów, z datą z tego półrocza; średnia roczna to wartość opublikowana."
-convention = "Przy równości przyjmuje się wartość zimową; ekstremum roczne przy brakującym półroczu (przerwa w obserwacjach) jest nieznane; rok bez żadnej wartości jest pomijany; wartości II stopnia jak z szeregu dobowego."
+convention = "Przy równości przyjmuje się wartość zimową; ekstremum roczne przy brakującym półroczu (przerwa w obserwacjach) jest nieznane; rok bez żadnej wartości jest pomijany; wartości II stopnia jak z szeregu dobowego, a WWQ i NNQ z każdego półrocza."
 
 [rules.half_year_annual_extremes]
 en_sha256 = "dc7b2ea8908f81264acfb52a1839c27663b341e368d189274efcdbf8893320ef"

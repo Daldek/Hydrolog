@@ -38,10 +38,19 @@ without a word:
    day with a value unless that is 1 November, of the last unless that is 31 October. The
    record is the whole input, so `first_year` and `last_year`, which name whole years, cut
    none.
-4. **`stats characteristic` leaves cut years out** of the first and the second degree, their
-   half-years too, so that every value of a result is of the same years. The threshold SNQ or
-   SNW of `stats low-flow-sequences` is taken from the same years. `cut_years`, `years` and
-   `threshold_years` say which.
+4. **The highest and the lowest value of the period, WWQ and NNQ, are measured values and are
+   taken of all its days; only a mean, a median or a fit over annual values needs whole
+   years.** IMGW-PIB's yearbook (2022, p. 6) defines them so: WWW is "największa w wieloleciu
+   wartość stanu wody" (the largest value in the period), NNW the smallest, while SWW, SSW and
+   SNW are means "z największych", "ze średnich" and "z najmniejszych" of the years. A flood of
+   a cut year happened, but that year has no annual maximum. So `stats characteristic` leaves a
+   cut year out of the first degree and of the ten other values (SWQ, ZWQ, NWQ, WSQ, SSQ, ZSQ,
+   NSQ, WNQ, SNQ, ZNQ): NWQ, the smallest annual maximum, would otherwise be that of a season.
+   The same holds for each half-year, for a stage and a temperature, and for WWQ and NNQ of the
+   half-year file in a year of which one half-year is published. The threshold SNQ or SNW of
+   `stats low-flow-sequences` is taken from whole years. `cut_years`, `years` and
+   `threshold_years` say which; `partial_year_extremes` and the notice
+   `extremes_of_partial_years` name a WWQ or NNQ that lies in a year without its annual value.
 5. **`stats regime` leaves cut years out.** Pardé's coefficient is the long-term mean of a
    month over the long-term mean of the year; both are means of whole years, in which every
    month counts as often. `hydrological_years` lists the years used.
@@ -61,12 +70,15 @@ without a word:
 
 - Results change only for records that begin or end inside a hydrological year, and errors for
   values that were never measured. The commands' `computation_version` is raised.
-- The highest flood of a cut year is not in WWQ. The notice `record_cuts_years` names the year.
+- WWQ can exceed every annual maximum of `years`, and NNQ lie below every annual minimum;
+  `partial_year_extremes` then gives the value, its date and its year.
 - A series of a single calendar year has no characteristic values and no regime.
 
 ## Alternatives considered
 
 - **A notice only**: leaves the shifted SNQ and the threshold taken from it.
+- **Cut years left out of WWQ and NNQ too**, so that all values are of the same years: the Odra
+  at Gozdowice would lose the flood of January 2011 (1780 m³/s) from its WWQ of 2011-2020.
 - **Complete years only, as `stats low-flow`**: one missing day would drop a year from WWQ and
   SSQ, which IMGW-PIB's records of the past often have.
 - **Codes read as gaps**: convenient, but 9999 or 99.9 of another provider may be a

@@ -452,6 +452,21 @@ def _missing_days_notices(values: CharacteristicValues) -> list[Notice]:
     ]
 
 
+def _partial_year_notices(values: CharacteristicValues) -> list[Notice]:
+    """Return the notice of WWQ and NNQ that lie in a year without that annual value."""
+    found = values.partial_year_extremes
+    if not found:
+        return []
+    months = {"annual": "", "winter": " (XI-IV)", "summer": " (V-X)"}
+    return [
+        notice(
+            "extremes_of_partial_years",
+            extremes=[f"{item.label}{months[item.part]}" for item in found],
+            years=sorted({item.year for item in found}),
+        )
+    ]
+
+
 def _fit(what: str, fit: Callable[[], Any]) -> Any:
     """Run a fit; a numerical failure is a ``CalculationError``.
 
@@ -573,7 +588,8 @@ def stats_characteristic(
     for the stage, WWT ... NNT for water temperature). The first degree comes from a
     daily series (:func:`hydrolog.statistics.calculate_characteristic_values`): the
     extremes of the daily values, with the years with missing days inside the record
-    and without those that the record begins or ends inside, so that its maxima are
+    and without those that the record begins or ends inside (only WWQ and NNQ, the
+    highest and the lowest value of the period, are of all days), so that its maxima are
     as a rule lower and its minima higher than IMGW-PIB's, which come from all
     observations; or from IMGW-PIB's published half-year characteristics, whose
     annual maximum is the larger of the half-year maxima
@@ -669,6 +685,7 @@ def stats_characteristic(
         )
         result.unit = series.unit
         notices += [*cut_notices, *_missing_days_notices(result)]
+    notices += _partial_year_notices(result)
     notices.extend(
         reference_period_notices(
             result.period_years, int(result.first_year or 0), int(result.last_year or 0)

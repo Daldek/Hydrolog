@@ -146,6 +146,7 @@ COMMANDS: tuple[Command, ...] = (
                 "parameter": "Q",
                 "incomplete_years": [2021, 2022],
                 "cut_years": [],
+                "partial_year_extremes": [],
             },
             {
                 "wwx": 24.93,

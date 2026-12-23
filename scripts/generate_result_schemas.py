@@ -93,6 +93,7 @@ _ADDED_FIELDS: dict[str, tuple[str, ...]] = {
         "years",
         "incomplete_years",
         "cut_years",
+        "partial_year_extremes",
         "unit",
     ),
     "hydrolog-stats-regime/1": ("hydrological_years",),
