@@ -10,7 +10,7 @@ import numpy as np
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 from numpy.typing import NDArray
-from statystyk._types import EmpiricalFrequency, LowFlowEmpiricalFrequency
+from statystyk import EmpiricalFrequency, LowFlowEmpiricalFrequency
 
 from hydrolog.hydrometrics.rating_curve import (
     FrequencyDistributionResult,

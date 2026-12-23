@@ -18,11 +18,11 @@ Szkarpawa (``tests/contract/test_cli_parity.py``).
 
 import json
 import os
+import shlex
 from pathlib import Path
 
 import pytest
 from szkarpawa import Command
-from szkarpawa.catalog.lines import option_arguments
 from szkarpawa.cli.args import MCP_WORD, SERVER_WORD
 from szkarpawa.cli.parser import GLOBAL_FLAGS, build_command_parser
 
@@ -70,6 +70,11 @@ def _scratch_outputs(command: Command, example, directory: Path) -> dict:
     return adjusted
 
 
+def _arguments(command: Command, example) -> list[str]:
+    """The words of the call after the program's name, as Hydrolog writes them."""
+    return shlex.split(TOOL.format_command(command, example))[1:]
+
+
 def _api_envelope(command: Command, example) -> dict:
     """The envelope of ``run_command``, with the files it wrote removed again.
 
@@ -96,9 +101,7 @@ def test_human_summary_of_every_example(command, index, lang, capsys, tmp_path):
     example = _scratch_outputs(command, command.examples[index], tmp_path)
     result = _api_envelope(command, example)["result"]
 
-    code = main(
-        [*command.name.split(), *option_arguments(command, example), "--lang", lang]
-    )
+    code = main([*_arguments(command, example), "--lang", lang])
     out, err = capsys.readouterr()
 
     assert (code, err) == (0, "")
@@ -129,7 +132,7 @@ def test_check_flag_prints_the_plan_of_check_command(command, index, capsys, tmp
     example = _scratch_outputs(command, command.examples[index], tmp_path)
     expected = TOOL.check_command(command, example).to_dict()
 
-    argv = [*command.name.split(), *option_arguments(command, example)]
+    argv = _arguments(command, example)
     code = main([*argv, "--check", "--json"])
     out, err = capsys.readouterr()
 

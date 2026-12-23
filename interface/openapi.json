@@ -264,7 +264,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "429": {
             "content": {
@@ -393,7 +393,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "429": {
             "content": {
@@ -491,7 +491,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "429": {
             "content": {
@@ -664,7 +664,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "429": {
             "content": {
@@ -803,7 +803,7 @@
                 }
               }
             },
-            "description": "Authentication required: REST only: missing or invalid credentials."
+            "description": "Authentication required: REST only: missing or invalid credentials; on a server serving a front, a missing or unknown client key (details.reason front_key_missing, front_key_invalid)."
           },
           "403": {
             "content": {
@@ -813,7 +813,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "404": {
             "content": {
@@ -938,7 +938,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "409": {
             "content": {
@@ -1035,7 +1035,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "429": {
             "content": {
@@ -1081,7 +1081,7 @@
             }
           },
           {
-            "description": "Number of commands on one page.",
+            "description": "Most commands on one page; a page also ends before 20,000 characters.",
             "in": "query",
             "name": "limit",
             "required": false,
@@ -1132,7 +1132,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "404": {
             "content": {
@@ -1204,7 +1204,7 @@
                 }
               }
             },
-            "description": "Authentication required: REST only: missing or invalid credentials."
+            "description": "Authentication required: REST only: missing or invalid credentials; on a server serving a front, a missing or unknown client key (details.reason front_key_missing, front_key_invalid)."
           },
           "403": {
             "content": {
@@ -1214,7 +1214,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "429": {
             "content": {
@@ -1585,7 +1585,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "404": {
             "content": {
@@ -1809,7 +1809,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "404": {
             "content": {
@@ -1941,7 +1941,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "404": {
             "content": {
@@ -2041,7 +2041,7 @@
                 }
               }
             },
-            "description": "Authentication required: REST only: missing or invalid credentials."
+            "description": "Authentication required: REST only: missing or invalid credentials; on a server serving a front, a missing or unknown client key (details.reason front_key_missing, front_key_invalid)."
           },
           "403": {
             "content": {
@@ -2051,7 +2051,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "429": {
             "content": {
@@ -2280,7 +2280,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "404": {
             "content": {
@@ -2430,7 +2430,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "404": {
             "content": {
@@ -2717,7 +2717,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "404": {
             "content": {
@@ -2883,7 +2883,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "404": {
             "content": {
@@ -3236,7 +3236,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "404": {
             "content": {
@@ -3453,7 +3453,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "404": {
             "content": {
@@ -3654,7 +3654,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "404": {
             "content": {
@@ -3896,7 +3896,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "404": {
             "content": {
@@ -4127,7 +4127,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "404": {
             "content": {
@@ -4405,7 +4405,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "404": {
             "content": {
@@ -4908,7 +4908,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "404": {
             "content": {
@@ -5162,7 +5162,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "404": {
             "content": {
@@ -5336,7 +5336,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "404": {
             "content": {
@@ -5465,7 +5465,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "429": {
             "content": {
@@ -5614,7 +5614,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "404": {
             "content": {
@@ -5665,7 +5665,7 @@
     },
     "/stats/characteristic": {
       "post": {
-        "description": "First degree: min, mean and max of each hydrological year (Nov–Oct) and half-year; second degree: their highest, mean, median and lowest over the period (WWQ…NNQ, WWW…NNW). A daily series gives extremes of daily values, milder than IMGW-PIB's, and keeps incomplete years. Flood quantiles: `statystyk series frequency`.\n\nRules: Give a daily series with dates, or `half_year_file` for IMGW-PIB's values. The period is the whole record unless `first_year`/`last_year` are given. Read `notices` and `labels`; results are in the series' unit.\n\nExample: hydrolog stats characteristic --input-file tests/fixtures/obserwator_series_export.csv --value-column Q --date-column date --parameter Q",
+        "description": "First degree: min, mean and max of each hydrological year (Nov–Oct) and half-year; second degree: their highest, mean, median and lowest over the period (WWQ…NNQ, WWW…NNW). A daily series gives extremes of daily values, milder than IMGW-PIB's, and keeps partial years. Flood quantiles: `statystyk series frequency`.\n\nRules: Give a daily series with dates, or `half_year_file` for IMGW-PIB's values. The period is the whole record unless `first_year`/`last_year` are given. Read `notices` and `labels`; results are in the series' unit.\n\nExample: hydrolog stats characteristic --input-file tests/fixtures/obserwator_series_export.csv --value-column Q --date-column date --parameter Q",
         "operationId": "hydrolog_stats_characteristic",
         "requestBody": {
           "content": {
@@ -5807,7 +5807,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "404": {
             "content": {
@@ -6039,7 +6039,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "404": {
             "content": {
@@ -6240,7 +6240,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "404": {
             "content": {
@@ -6391,7 +6391,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "404": {
             "content": {
@@ -6548,7 +6548,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "404": {
             "content": {
@@ -6666,7 +6666,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "429": {
             "content": {
@@ -6763,7 +6763,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "429": {
             "content": {
@@ -6860,7 +6860,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "429": {
             "content": {
@@ -6979,7 +6979,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "429": {
             "content": {
@@ -7065,7 +7065,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "429": {
             "content": {
@@ -7163,7 +7163,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "429": {
             "content": {
@@ -7275,7 +7275,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "404": {
             "content": {
@@ -7425,7 +7425,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "429": {
             "content": {
@@ -7656,7 +7656,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "429": {
             "content": {
@@ -7754,7 +7754,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "429": {
             "content": {
@@ -7907,7 +7907,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "429": {
             "content": {
@@ -7969,7 +7969,7 @@
                 }
               }
             },
-            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials)."
+            "description": "Not allowed: Path outside allowed directories, write attempted in read-only mode, insufficient role, a data provider's credential missing or rejected (details.reason missing_credentials, invalid_credentials), a run that needs the tool's key asked at a front or at a server serving one (public_read_only)."
           },
           "429": {
             "content": {

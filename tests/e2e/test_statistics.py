@@ -67,7 +67,7 @@ from urllib.parse import urlsplit
 
 import pytest
 from playwright.sync_api import Locator, Page, Request, Response, expect
-from statystyk.tool import TOOL
+from statystyk import TOOL
 
 from hydrolog._attribution import Attribution, csv_with_attribution
 from tests.e2e.conftest import Tab, open_part

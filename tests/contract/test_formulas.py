@@ -17,7 +17,7 @@ from types import ModuleType
 from typing import Any
 
 import pytest
-from szkarpawa._formulas import constraint_ranges
+from szkarpawa import constraint_ranges
 from szkarpawa.schemas import validator
 
 from hydrolog.nogat_formulas import FormulaSpec, card, spec_problems, tolerance_problems

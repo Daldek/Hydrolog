@@ -120,7 +120,7 @@ COMMANDS: tuple[Command, ...] = (
             "First degree: min, mean and max of each hydrological year (Nov–Oct) and "
             "half-year; second degree: their highest, mean, median and lowest over the "
             "period (WWQ…NNQ, WWW…NNW). A daily series gives extremes of daily values, "
-            "milder than IMGW-PIB's, and keeps incomplete years. Flood quantiles: "
+            "milder than IMGW-PIB's, and keeps partial years. Flood quantiles: "
             "`statystyk series frequency`."
         ),
         result_schema="hydrolog-stats-characteristic/1",

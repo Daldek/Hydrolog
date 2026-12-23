@@ -5,11 +5,12 @@ from __future__ import annotations
 import importlib
 from typing import Final
 
+from hydrolog._install import install_command
 from hydrolog.exceptions import MissingDependencyError
 
 REQUIREMENTS: Final = ("starlette>=1.10,<2", "uvicorn>=0.54,<1")
 """Requirements of the extra; ``pyproject.toml`` says the same."""
-INSTALL_HINT: Final = 'pip install "hydrolog[gui]"'
+INSTALL_HINT: Final = install_command("gui")
 """Command that installs the extra, as shown in the ``missing_dependency`` error."""
 _MODULES: Final = ("starlette", "uvicorn")
 

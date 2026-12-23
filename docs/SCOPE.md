@@ -252,7 +252,7 @@ Other groups: `precip`, `hydrograph`, `route`, `morphometry`, `network`, `stats`
 
 #### 2.1.8 Module `visualization` - Plots (v0.5.0)
 
-The module requires the extra `viz`: `pip install "hydrolog[viz] @ git+https://github.com/Daldek/Hydrolog.git@v0.9.0"`
+The module requires the extra `viz` (`hydrolog[viz]`).
 
 **Hyetographs:**
 - `plot_hyetograph()` - rainfall intensity plot with an optional cumulative line
@@ -566,7 +566,7 @@ hydrolog/
 - platformdirs >= 4.0 (the user config, data and state directories)
 - szkarpawa 0.5.0 and statystyk's next patch release (Git dependencies pinned at their candidate-26 commits before their release tags; [ADR-0080](decisions/0080-hydrolog-on-szkarpawa.md), [ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)); meteorolog 0.1.1 through 0.14.x only
 
-**Optional (extras, `"hydrolog[...] @ git+https://github.com/Daldek/Hydrolog.git@v0.14.2"` for the current release):**
+**Optional (extras, `"hydrolog[...] @ git+https://github.com/Daldek/Hydrolog.git@v<version>"`):**
 - `raster`: rasterio >= 1.3 + pyproj >= 3.6 (commands `soil hsg` and `soil hsg-stats`, `hydrolog.soil.raster`)
 - `mcp`: mcp >= 2.3, < 3 (MCP server `hydrolog mcp`)
 - `gui`: starlette >= 1.10, < 2 + uvicorn >= 0.54, < 1 (web GUI `hydrolog gui serve`, [ADR-0014](decisions/0014-web-gui-enters-the-scope.md))

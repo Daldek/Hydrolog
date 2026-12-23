@@ -13,8 +13,8 @@ warm worker processes, and nothing of a visitor's is kept on the server.
 * :func:`create_app` -- the ASGI app; a host mounts it at a prefix of its origin.
 
 Importing this package does not import Starlette or uvicorn; :func:`create_app` and
-:func:`serve` raise :class:`~hydrolog.exceptions.MissingDependencyError`
-(``pip install "hydrolog[gui]"``) when the extra is missing.
+:func:`serve` raise :class:`~hydrolog.exceptions.MissingDependencyError` when the
+extra ``gui`` is missing; its hint is the command that installs it.
 """
 
 from __future__ import annotations
@@ -143,8 +143,6 @@ def create_app(
         data_dir=Path(data_dir),
         config=config,
         log=log,
-        jobs_file=(
-            None if state_dir is None else Path(state_dir) / TOOL.name / "jobs.json"
-        ),
+        state_dir=state_dir,
         trusted_proxies=trusted_proxies,
     )
