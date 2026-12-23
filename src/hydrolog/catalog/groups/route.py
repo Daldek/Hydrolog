@@ -18,8 +18,7 @@ declares its model parameters and adds them.
 
 from __future__ import annotations
 
-from szkarpawa import Command, Option
-from szkarpawa.catalog.options import FORCE
+from szkarpawa import FORCE, Command, Option
 
 from hydrolog.catalog.groups._attribution import ATTRIBUTION
 

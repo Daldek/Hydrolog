@@ -149,6 +149,10 @@
       "signature": "(hsg: str, land_cover: hydrolog.runoff.cn_lookup.LandCover | str, condition: hydrolog.runoff.cn_lookup.HydrologicCondition | str | None = None) -> int"
     },
     {
+      "name": "hydrograph_generate",
+      "signature": "(*, watershed: dict[str, Any] | None = None, watershed_file: str | None = None, area_km2: float | None = None, cn: float | None = None, tc_min: float | None = None, tc_method: Literal['kirpich', 'nrcs', 'giandotti', 'faa', 'kerby', 'kerby_kirpich'] | None = None, ia_coefficient: float = 0.2, amc: Literal['I', 'II', 'III'] = 'II', hyetograph_type: Literal['block', 'triangular', 'beta', 'euler_ii'] | None = None, total_mm: float | None = None, duration_min: float | None = None, alpha: float | None = None, beta: float | None = None, peak_position: float | None = None, depth_duration_mm: dict[str, Any] | None = None, depth_duration_file: str | None = None, values: list[float] | None = None, input_file: str | None = None, value_column: str | None = None, timestep_min: float = 5.0, uh_model: Literal['scs', 'nash', 'clark', 'snyder'] = 'scs', nash_n: float | None = None, nash_k_min: float | None = None, nash_estimation: Literal['lutz'] | None = None, clark_r_min: float | None = None, clark_r_tc_ratio: float | None = None, snyder_length_km: float | None = None, snyder_centroid_length_km: float | None = None, snyder_ct: float | None = None, snyder_cp: float | None = None, attribution: list[str] | None = None) -> szkarpawa.catalog.envelope.OperationOutput"
+    },
+    {
       "name": "hyetograph",
       "signature": "constant: builtins.module"
     },
@@ -173,6 +177,18 @@
       "signature": "(line: 'str | Sequence[str]') -> 'ParsedCommand'"
     },
     {
+      "name": "read_network",
+      "signature": "(document: object, *, prepare: collections.abc.Callable[[str, str, collections.abc.Mapping[str, Any]], collections.abc.Mapping[str, Any]] | None = None) -> hydrolog.routing.network.RoutingNetwork"
+    },
+    {
+      "name": "route_network",
+      "signature": "(*, network: collections.abc.Mapping[str, Any] | None = None, network_file: str | os.PathLike[str] | None = None, inflows_file: str | os.PathLike[str] | None = None, time_column: str | None = None, nodes: collections.abc.Sequence[str] | None = None, output_dir: str | os.PathLike[str] | None = None, schematic: str | os.PathLike[str] | None = None, include_schematic: bool = False, main_stem: collections.abc.Sequence[str] | None = None, force: bool = False, check: bool = False, attribution: list[str] | None = None) -> szkarpawa.catalog.envelope.OperationOutput"
+    },
+    {
+      "name": "route_schematic",
+      "signature": "(*, network: collections.abc.Mapping[str, Any] | None = None, network_file: str | os.PathLike[str] | None = None, inflows_file: str | os.PathLike[str] | None = None, time_column: str | None = None, main_stem: collections.abc.Sequence[str] | None = None, structure_only: bool = False) -> szkarpawa.catalog.envelope.OperationOutput"
+    },
+    {
       "name": "run_command",
       "signature": "(command: 'str', /, **options: 'Any') -> 'CommandResult'"
     },
@@ -189,12 +205,115 @@
       "signature": "(stations: list[hydrolog.precipitation.interpolation.Station], polygon_areas_km2: dict[str, float]) -> hydrolog.precipitation.interpolation.ThiessenResult"
     },
     {
+      "name": "uh_nash",
+      "signature": "(*, area_km2: float, n: float | None = None, k_min: float | None = None, lutz_length_km: float | None = None, lutz_centroid_length_km: float | None = None, lutz_slope_m_per_m: float | None = None, lutz_manning_n: float | None = None, lutz_urban_pct: float | None = None, lutz_forest_pct: float | None = None, urban_effective_precip_mm: float | None = None, urban_duration_h: float | None = None, urban_fraction: float | None = None, timestep_min: float = 5.0, rainfall_duration_min: float | None = None, total_duration_min: float | None = None) -> szkarpawa.catalog.envelope.OperationOutput"
+    },
+    {
       "name": "unit_hydrograph",
       "signature": "constant: builtins.module"
     },
     {
       "name": "validate_command",
       "signature": "(command: str, /, **options: Any) -> dict[str, Any]"
+    }
+  ],
+  "modules": [
+    {
+      "exports": [
+        {
+          "name": "EXAMPLE_INFLOWS",
+          "signature": "constant: builtins.dict"
+        },
+        {
+          "name": "EXAMPLE_TIMES_MIN",
+          "signature": "constant: builtins.tuple"
+        },
+        {
+          "name": "NETWORK_SCHEMA",
+          "signature": "constant: builtins.str"
+        },
+        {
+          "name": "NetworkFixture",
+          "signature": "class (network_file: pathlib.Path, inflows_file: pathlib.Path, output_dir: pathlib.Path, nodes: tuple[str, ...])"
+        },
+        {
+          "name": "build_network_fixture",
+          "signature": "(directory: str | os.PathLike[str]) -> hydrolog.testing.NetworkFixture"
+        },
+        {
+          "name": "curve_number_runoff",
+          "signature": "(**options: Any) -> dict[str, Any]"
+        },
+        {
+          "name": "design_storm",
+          "signature": "(*, hyetograph_type: str = 'beta', total_mm: float = 40.0, duration_min: float = 60.0, **shape: Any) -> dict[str, Any]"
+        },
+        {
+          "name": "example_network",
+          "signature": "() -> hydrolog.routing.network.RoutingNetwork"
+        },
+        {
+          "name": "example_network_document",
+          "signature": "() -> dict[str, Any]"
+        },
+        {
+          "name": "hydrograph_table",
+          "signature": "(times_min: collections.abc.Sequence[float], discharge_m3s: collections.abc.Sequence[float]) -> str"
+        },
+        {
+          "name": "hyetograph_envelope",
+          "signature": "(*, hyetograph_type: str = 'beta', total_mm: float | None = 40.0, duration_min: float = 60.0, timestep_min: float = 10.0, **options: Any) -> dict[str, Any]"
+        },
+        {
+          "name": "junction",
+          "signature": "(node_id: str, *upstream: str) -> dict[str, Any]"
+        },
+        {
+          "name": "network_document",
+          "signature": "(*nodes: collections.abc.Mapping[str, Any], name: str | None = None, description: str | None = None, timestep_min: float | None = None, rainfall: collections.abc.Mapping[str, Any] | None = None) -> dict[str, Any]"
+        },
+        {
+          "name": "network_tables",
+          "signature": "(network: collections.abc.Mapping[str, Any]) -> dict[str, str]"
+        },
+        {
+          "name": "outlet",
+          "signature": "(upstream: str, node_id: str = 'OUT') -> dict[str, Any]"
+        },
+        {
+          "name": "placed",
+          "signature": "(node: collections.abc.Mapping[str, Any], *, description: str | None = None, position: tuple[int, int] | None = None) -> dict[str, Any]"
+        },
+        {
+          "name": "rainfall_series",
+          "signature": "(depths_mm: collections.abc.Sequence[float] = (0.0, 2.0, 8.0, 12.0, 6.0, 2.0, 0.0), timestep_min: float = 10.0) -> dict[str, Any]"
+        },
+        {
+          "name": "reach",
+          "signature": "(node_id: str, upstream: str, *, method: str = 'lag', **options: Any) -> dict[str, Any]"
+        },
+        {
+          "name": "subcatchment",
+          "signature": "(node_id: str, *, times_min: collections.abc.Sequence[float] | None = None, discharge_m3s: collections.abc.Sequence[float] | None = None, value_column: str | None = None, watershed: collections.abc.Mapping[str, Any] | None = None, runoff: collections.abc.Mapping[str, Any] | None = None, rainfall: collections.abc.Mapping[str, Any] | None = None) -> dict[str, Any]"
+        },
+        {
+          "name": "watershed",
+          "signature": "(*, area_km2: float = 12.0, perimeter_km: float | None = 18.0, length_km: float | None = 6.0, elevation_min_m: float | None = 210.0, elevation_max_m: float | None = 330.0, cn: float | None = 75, flow_path_length_km: float | None = 6.0, flow_path_slope_m_per_m: float | None = 0.02, flow_path_equal_area_slope_m_per_m: float | None = None, **options: Any) -> dict[str, Any]"
+        },
+        {
+          "name": "write_hyetograph_envelope",
+          "signature": "(path: str | os.PathLike[str], *, hyetograph_type: str = 'beta', total_mm: float | None = 40.0, duration_min: float = 60.0, timestep_min: float = 10.0, **options: Any) -> pathlib.Path"
+        },
+        {
+          "name": "write_network_document",
+          "signature": "(path: str | os.PathLike[str], document: collections.abc.Mapping[str, Any]) -> pathlib.Path"
+        },
+        {
+          "name": "write_network_tables",
+          "signature": "(directory: str | os.PathLike[str], network: collections.abc.Mapping[str, Any]) -> tuple[pathlib.Path, ...]"
+        }
+      ],
+      "name": "hydrolog.testing"
     }
   ],
   "schema": "hydrolog-library/1"

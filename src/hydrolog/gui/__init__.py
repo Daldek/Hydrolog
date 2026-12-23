@@ -143,8 +143,6 @@ def create_app(
         data_dir=Path(data_dir),
         config=config,
         log=log,
-        jobs_file=(
-            None if state_dir is None else Path(state_dir) / TOOL.name / "jobs.json"
-        ),
+        state_dir=state_dir,
         trusted_proxies=trusted_proxies,
     )

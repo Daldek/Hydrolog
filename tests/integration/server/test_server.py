@@ -20,7 +20,7 @@ from starlette.applications import Starlette  # noqa: E402
 from starlette.routing import Mount  # noqa: E402
 from starlette.testclient import TestClient  # noqa: E402
 from szkarpawa.schemas import validator  # noqa: E402
-from szkarpawa.server._app import build_app  # noqa: E402
+from szkarpawa.server import create_app  # noqa: E402
 
 from hydrolog.tool import TOOL  # noqa: E402
 
@@ -64,7 +64,7 @@ def _result_validator(schema_id):
 def client():
     with pytest.MonkeyPatch.context() as patch:
         patch.setenv("PYTHONPATH", str(ROOT))
-        app = build_app(TOOL, workers=2, key=lambda: KEY)
+        app = create_app(TOOL, workers=2)
         with TestClient(app) as made:
             yield made
 
@@ -96,7 +96,10 @@ def test_server_health_and_api_page_survive_a_mount(client):
     )
 
 
-def test_every_command_has_its_route_and_its_answer_matches_its_schema(client):
+def test_every_command_has_its_route_and_its_answer_matches_its_schema(
+    client, monkeypatch
+):
+    monkeypatch.setenv("HYDROLOG_API_KEY", KEY)
     answered = 0
     for command in TOOL.commands():
         route = command.rest

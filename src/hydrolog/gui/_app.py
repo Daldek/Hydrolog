@@ -1,4 +1,4 @@
-"""The GUI's page as a :class:`~szkarpawa.server._app.Page` of ``hydrolog server``.
+"""The GUI's page as a :class:`~szkarpawa.server.Page` of ``hydrolog server``.
 
 ``hydrolog gui serve`` is ``hydrolog server`` with this page (ADR-0075). The page,
 ``web/`` at the app's root, computes nothing: it calls the
@@ -7,7 +7,7 @@ app at any prefix, and the server keeps nothing of a visitor's, no session and n
 The statistics the page offers are Statystyk's (Nogat ECO-108): the app also serves
 Statystyk's API at ``statystyk/api/v1/``
 (:data:`~hydrolog.gui._public.STATYSTYK_PREFIX`, Szkarpawa's server of
-:data:`statystyk.tool.TOOL`, :func:`statystyk_server`), with the app's number of workers
+:data:`statystyk.TOOL`, :func:`statystyk_server`), with the app's number of workers
 and run timeout; its workers start with the page's lifespan (or with its first run) and
 end with it. Its runs count in a public GUI's daily totals, and the access log,
 the proxy headers, the security headers, the request limit and the refusals of
@@ -98,12 +98,19 @@ from starlette.responses import (
 from starlette.routing import BaseRoute, Match, Mount, Route
 from starlette.staticfiles import StaticFiles
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
-from statystyk.tool import TOOL as STATYSTYK
+from statystyk import TOOL as STATYSTYK
 from szkarpawa import API_BASE, gui_addresses, secret
 from szkarpawa.nogat_logging import ServerLog
-from szkarpawa.server._app import Page, ServerState, _error_response, _problem_response
-from szkarpawa.server._app import build_app as build_server
-from szkarpawa.server._problems import language_of, problem, rest_problem
+from szkarpawa.server import (
+    Page,
+    ServerState,
+    error_response,
+    language_of,
+    problem,
+    problem_response,
+    rest_problem,
+)
+from szkarpawa.server import create_app as create_server
 
 import hydrolog
 from hydrolog.exceptions import HydrologError, InvalidParameterError, NotFoundError
@@ -252,7 +259,7 @@ def _refusal(
         lang=lang,
         hint=hint,
     )
-    return _problem_response(body, lang, headers)
+    return problem_response(body, lang, headers)
 
 
 def _admin_refusal(request: Request) -> Response | None:
@@ -413,7 +420,7 @@ def _endpoint(handler: _Handler) -> _Handler:
         try:
             return await handler(request)
         except (HydrologError, OSError) as error:
-            return _error_response(error, request, tool=TOOL.name)
+            return error_response(error, request, tool=TOOL.name)
         except ClientDisconnect:  # nobody reads the answer
             return Response(status_code=400)
 
@@ -460,7 +467,7 @@ def _unknown_route(routes: Sequence[BaseRoute]) -> _Handler:
         missing = NotFoundError(
             f"No route {path!r}", details={"reason": "unknown_route", "route": path}
         )
-        return _error_response(missing, request, tool=TOOL.name)
+        return error_response(missing, request, tool=TOOL.name)
 
     return endpoint
 
@@ -505,7 +512,7 @@ def _failure(scope: Scope, error: Exception) -> Response:
     request = Request(scope)
     lang = language_of(request.headers.get("accept-language"))
     body = problem(error, tool=_tool_of(scope), instance=request.url.path, lang=lang)
-    return _problem_response(body, lang)
+    return problem_response(body, lang)
 
 
 class _Guard:
@@ -538,7 +545,7 @@ class _Guard:
                 code="forbidden",
                 details={"reason": "cross_site", "sec_fetch_site": site},
             )
-            refusal = _error_response(refused, Request(scope), tool=_tool_of(scope))
+            refusal = error_response(refused, Request(scope), tool=_tool_of(scope))
             await refusal(scope, receive, guarded)
             return
         try:
@@ -907,7 +914,7 @@ def statystyk_server(gui: _Gui, *, workers: int, run_timeout_s: float) -> Starle
     """Return Statystyk's server, which the GUI's app mounts (Nogat ECO-108).
 
     It is mounted at :data:`~hydrolog.gui._public.STATYSTYK_PREFIX`: Szkarpawa's app of
-    :data:`statystyk.tool.TOOL`, where the page's statistics run:
+    :data:`statystyk.TOOL`, where the page's statistics run:
     ``workers`` workers of its requests, each run within ``run_timeout_s``, as
     Hydrolog's. Its ``nogat-server/1`` names the page beside it
     (:data:`STATYSTYK_GUI_ADDRESS`) and a public GUI's regulamin, and each of its runs
@@ -915,7 +922,7 @@ def statystyk_server(gui: _Gui, *, workers: int, run_timeout_s: float) -> Starle
     app around it applies the proxy headers (it trusts no proxy itself), writes the
     access log and guards the requests; it keeps no job on disk.
     """
-    return build_server(
+    return create_server(
         STATYSTYK,
         workers=workers,
         run_timeout_s=run_timeout_s,
@@ -937,7 +944,7 @@ def build_app(
     data_dir: Path,
     config: Mapping[str, Any] | None = None,
     log: ServerLog | None = None,
-    jobs_file: Path | None = None,
+    state_dir: Path | None = None,
     trusted_proxies: str | Sequence[str] | None = None,
 ) -> Starlette:
     """Build the app; see :func:`hydrolog.gui.create_app`."""
@@ -997,11 +1004,11 @@ def build_app(
         state=gui,
         quiet=QUIET,
     )
-    return build_server(
+    return create_server(
         TOOL,
         workers=workers,
         run_timeout_s=run_timeout_s,
-        jobs_file=jobs_file,
+        state_dir=state_dir,
         trusted_proxies=trusted_proxies,
         page=page,
         log=log,

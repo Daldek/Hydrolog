@@ -292,5 +292,4 @@ LIBRARY_WARNINGS: Final[tuple[type[HydrologWarning], ...]] = (
     IuhPeakUndefined,
     PositionsIgnored,
 )
-"""Every warning class of Hydrolog's own, one per code (the framework's are
-:data:`szkarpawa._warnings.FRAMEWORK_WARNINGS`)."""
+"""Every warning class of Hydrolog's own, one per code (the framework has its own)."""

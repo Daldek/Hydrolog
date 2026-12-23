@@ -21,7 +21,7 @@ import pytest
 from numpy.typing import NDArray
 from scipy.optimize import minimize
 from scipy.stats import genextreme, weibull_min
-from statystyk.frequency import fit_l_moments
+from statystyk import fit_l_moments
 
 from hydrolog._warnings import NegativeQuantiles
 from hydrolog.exceptions import InvalidParameterError

@@ -44,7 +44,7 @@ from typing import Any
 
 import pytest
 from playwright.sync_api import Locator, Page, Request, Response, expect
-from statystyk.tool import TOOL as STATYSTYK
+from statystyk import TOOL as STATYSTYK
 from szkarpawa.server._problems import from_document
 from szkarpawa.server._routes import query_options, served_commands
 
