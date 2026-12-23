@@ -666,9 +666,9 @@ def hydrometrics_water_level_zones(
 ) -> OperationOutput:
     """Rybczyński water level zones (``hydrometrics water-level-zones``).
 
-    Builds the histogram of the water levels (classes of ``bin_width`` starting at the
-    lowest level rounded down), its duration curve, and delimits the zones of low (NTW),
-    medium (STW) and high (WTW) stages by Rybczyński's method
+    Builds the histogram of the water levels (classes of ``bin_width`` between
+    whole multiples of the width), its duration curve, and delimits the zones of low
+    (NTW), medium (STW) and high (WTW) stages by Rybczyński's method
     (:class:`hydrolog.hydrometrics.WaterLevelFrequency`, spec ``rybczynski_zones``):
     NTW ends at the centre of the most frequent class, STW at the class limit where the
     line parallel to the chord of the duration curve touches the curve (Pomianowski,

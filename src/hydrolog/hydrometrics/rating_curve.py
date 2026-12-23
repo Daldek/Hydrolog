@@ -56,6 +56,7 @@ import warnings
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from decimal import Decimal, localcontext
+from fractions import Fraction
 from functools import lru_cache
 from typing import Final, NamedTuple, cast
 
@@ -2001,8 +2002,7 @@ RYBCZYNSKI_ZONES: Final = FormulaSpec(
             "a tangent parallel to a chord stays one under any scale and origin of the "
             "axes ('na krzywych w dowolnej skali narysowanych', p. 96): the limits do "
             "not depend on the unit of the levels, the gauge zero or the unit of time "
-            "(scalings levels and counts); the classes, which command and class draw "
-            "from a whole unit of the levels, may differ between cm and m"
+            "(scalings levels and counts)"
         ),
         (
             "of several touching points the highest is the limit: a class as long as "
@@ -2126,14 +2126,17 @@ TIER_B: Final = (
         name="water_level_frequency",
         function="hydrolog.hydrometrics.rating_curve.WaterLevelFrequency."
         "frequency_distribution",
-        definition="classes of bin_width from the lowest level rounded down to a whole "
-        "unit up to the first edge above the highest level rounded up; the count of "
-        "each class, its frequency 100 n_i / n %, the cumulative frequency from the "
-        "lowest class and the duration D_i = 100 - the cumulative frequency below "
-        "class i, the share of levels at or above its lower edge",
-        convention="classes [lower, upper) of numpy.histogram, the last one closed; "
-        "the first edge a whole unit of the levels (cm or m), so the classes depend on "
-        "the unit; duration as the share equalled or exceeded",
+        definition="classes of bin_width whose limits are whole multiples of the "
+        "width, from the multiple at or below the lowest level to the first one above "
+        "the "
+        "highest; the count of each class, its frequency 100 n_i / n %, the cumulative "
+        "frequency from the lowest class and the duration D_i = 100 - the cumulative "
+        "frequency below class i, the share of levels at or above its lower edge",
+        convention="classes [lower, upper); a level on a limit belongs to the class "
+        "above it; whole multiples, as the whole decimetres of Pomianowski, "
+        "Rybczyński and "
+        "Wóycicki (1939, pp. 77-81), so the classes of levels in cm and in m are the "
+        "same ones (widths 10 and 0.1); duration as the share equalled or exceeded",
         source=Source(
             citation="Searcy, J.K. (1959). Flow-duration curves. Manual of Hydrology: "
             "Part 2, Low-flow techniques. U.S. Geological Survey Water-Supply Paper "
@@ -2416,6 +2419,21 @@ class RatingCurve:
 # ---------------------------------------------------------------------------
 
 
+def _class_edges(
+    lowest: float, highest: float, bin_width: float
+) -> NDArray[np.float64]:
+    """Return the class limits from ``lowest`` to above ``highest``.
+
+    The limits are the whole multiples of the width as a decimal number, each rounded
+    once to a float: a level of one decimal, 0.3 m, lies on the limit of its class as
+    30 cm does, where a product of floats, 3 x 0.1, would lie above it.
+    """
+    width = Fraction(repr(bin_width))
+    first = math.floor(Fraction(repr(lowest)) / width)
+    last = math.floor(Fraction(repr(highest)) / width) + 1
+    return np.array([float(k * width) for k in range(first, last + 1)])
+
+
 class WaterLevelFrequency:
     """
     Frequency and duration analysis of water level time series.
@@ -2478,8 +2496,8 @@ class WaterLevelFrequency:
         """
         Compute histogram-based frequency and duration distribution.
 
-        Tier B ``water_level_frequency``: classes of ``bin_width`` from the lowest
-        level rounded down to a whole unit.
+        Tier B ``water_level_frequency``: classes of ``bin_width`` between whole
+        multiples of the width.
 
         Returns
         -------
@@ -2487,15 +2505,9 @@ class WaterLevelFrequency:
             Bin edges, centres, counts, frequency [%], cumulative
             frequency [%], and duration (exceedance) curve [%].
         """
-        h_min = math.floor(float(np.min(self._h)))
-        h_max = math.ceil(float(np.max(self._h)))
-
-        # Extend upper edge so the maximum value falls inside the last bin
-        bin_edges = np.arange(h_min, h_max + self._bin_width, self._bin_width)
-        # Ensure the last edge exceeds the maximum observation
-        while bin_edges[-1] <= h_max:
-            bin_edges = np.append(bin_edges, bin_edges[-1] + self._bin_width)
-
+        bin_edges = _class_edges(
+            float(np.min(self._h)), float(np.max(self._h)), self._bin_width
+        )
         histogram, _ = np.histogram(self._h, bins=bin_edges)
         counts = histogram.astype(np.float64)
         bin_centers = 0.5 * (bin_edges[:-1] + bin_edges[1:])

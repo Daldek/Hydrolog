@@ -1010,9 +1010,9 @@ Hydrologu.
 
 > **Rozkład częstości i czasu trwania stanów wody** · wzór grupy B `water_level_frequency` (Tier B, CMP-2.2)
 >
-> **Definicja:** Klasy o szerokości `bin_width` od najniższego stanu zaokrąglonego w dół do pełnej jednostki aż do pierwszej granicy powyżej najwyższego stanu zaokrąglonego w górę; liczebność każdej klasy, jej częstość 100 n_i / n %, częstość skumulowana od najniższej klasy i czas trwania D_i = 100 - częstość skumulowana poniżej klasy i, czyli udział stanów równych dolnej granicy klasy lub wyższych. (źr. 1)
+> **Definicja:** Klasy o szerokości `bin_width`, których granice są całkowitymi wielokrotnościami tej szerokości, od wielokrotności równej najniższemu stanowi lub niższej do pierwszej wyższej od najwyższego stanu; liczebność każdej klasy, jej częstość 100 n_i / n %, częstość skumulowana od najniższej klasy i czas trwania D_i = 100 - częstość skumulowana poniżej klasy i, czyli udział stanów równych dolnej granicy klasy lub wyższych. (źr. 1)
 >
-> **Konwencja:** Klasy [dolna, górna) jak w numpy.histogram, ostatnia domknięta; pierwsza granica to pełna jednostka stanów (cm albo m), więc klasy zależą od jednostki; czas trwania jako udział wartości osiągniętych lub przekroczonych.
+> **Konwencja:** Klasy [dolna, górna): stan równy granicy należy do klasy powyżej niej; całkowite wielokrotności, jak pełne decymetry u Pomianowskiego, Rybczyńskiego i Wóycickiego (1939, s. 77-81), więc klasy stanów w cm i w m są te same (szerokości 10 i 0,1); czas trwania jako udział wartości osiągniętych lub przekroczonych.
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
@@ -1063,7 +1063,7 @@ Hydrologu.
 > **Konwencje**
 >
 > - krzywa czasu trwania to łamana przez granice klas: udział czasu D ze stanem równym granicy lub wyższym względem jej wysokości h nad najniższą; obie osie są udziałami rozpiętości samej krzywej, więc cięciwa od jej najwyższego punktu (D 0, h 1) do najniższego (D 1, h 0) ma nachylenie -1
-> - styczna równoległa do cięciwy pozostaje nią przy każdej skali i każdym początku osi („na krzywych w dowolnej skali narysowanych”, s. 96), więc granice nie zależą od jednostki stanów, zera wodowskazu ani jednostki czasu (skalowania `levels` i `counts`); klasy, które polecenie i klasa wyznaczają od pełnej jednostki stanów, mogą być inne w cm niż w m
+> - styczna równoległa do cięciwy pozostaje nią przy każdej skali i każdym początku osi („na krzywych w dowolnej skali narysowanych”, s. 96), więc granice nie zależą od jednostki stanów, zera wodowskazu ani jednostki czasu (skalowania `levels` i `counts`)
 > - z kilku punktów styczności granicą jest najwyższy: klasa trwająca tyle, ile klasa przeciętna, nie jest wysoka, tak jak w drugiej regule źródła
 > - druga reguła źródła (s. 96): wysokie są klasy trwające krócej niż klasa przeciętna. Granice są te same, gdy każda klasa nad punktem styczności trwa krócej niż przeciętna, a klasa pod nim nie; Hydrolog stosuje styczną i nie ma opcji dla drugiej reguły
 > - gdy żaden punkt nie leży pod cięciwą (jedna klasa, klasy równie długie, najdłużej trwa klasa najwyższa), żaden stan nie jest wysoki: STW kończy się na najwyższej granicy, a WTW jest puste
@@ -1104,9 +1104,12 @@ Z 27 029 stanów dobowych z lat 1951–2025 w klasach co 10 cm Hydrolog wyznac
 WTW powyżej 160 cm (do 670 cm). Najliczniejsza jest klasa 90–100 cm. Stany wysokie trwają tu średnio 9 dni w roku.
 
 **Wpływ długości szeregu.** Najwyższy stan szeregu jest końcem cięciwy, więc o granicy stanów wysokich decyduje też
-jedno największe wezbranie. W Kłodzku lata 1951–1980 dają granicę 140 cm, a lata 2016–2025, z wezbraniem z września
-2024 r., 165 cm; pojedyncze lata od 105 cm (2015) do 145 cm (2020). Podawaj szereg wieloletni i porównuj strefy
-wodowskazów tylko z tego samego okresu i przy tej samej szerokości klasy.
+jedno największe wezbranie. W Kłodzku lata 1951–1980 dają granicę 140 cm, lata 1981–2010 150 cm, a lata
+2016–2025, z wezbraniem z września 2024 r., 160 cm; pojedyncze lata od 90 cm (1973) do 160 cm (2009). Podawaj szereg
+wieloletni i porównuj strefy wodowskazów tylko z tego samego okresu i przy tej samej szerokości klasy.
+
+**Klasy.** Granice klas są wielokrotnościami ich szerokości, przy 10 cm pełnymi decymetrami, jak w podręczniku z
+1939 r. Stany w metrach z klasami o szerokości 0,1 dają więc te same strefy co stany w centymetrach.
 
 **Zastrzeżenie.** Polecenie bierze wszystkie stany pliku. Tymczasem w Kłodzku ten sam przepływ odpowiadał w latach
 1951–1960 stanowi o ponad dwadzieścia centymetrów niższemu niż w latach 2001–2010 (p. 9.7), więc strefy całego

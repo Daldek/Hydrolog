@@ -581,6 +581,24 @@ def test_the_zones_of_the_class_are_those_of_its_histogram():
     )
 
 
+@pytest.mark.parametrize("lowest", [-37, 0, 30, 104])
+def test_the_classes_are_whole_multiples_whatever_the_unit(lowest):
+    """0.3 m belongs to the class from 0.3 as 30 cm to the class from 30."""
+    in_cm = [float(lowest + step) for step in range(0, 260, 7)] + [130.0, 150.0]
+    in_m = [level / 100.0 for level in in_cm]
+    cm = WaterLevelFrequency(in_cm, bin_width=10.0)
+    m = WaterLevelFrequency(in_m, bin_width=0.1)
+    edges = cm.frequency_distribution().bin_edges
+    assert edges[0] == 10.0 * (lowest // 10)
+    assert edges[-2] <= max(in_cm) < edges[-1]
+    assert m.frequency_distribution().bin_edges.tolist() == [e / 100.0 for e in edges]
+    assert (
+        m.frequency_distribution().counts.tolist()
+        == cm.frequency_distribution().counts.tolist()
+    )
+    assert m.rybczynski_zones().stw_upper == cm.rybczynski_zones().stw_upper / 100.0
+
+
 def test_the_formulas_record_their_versions():
     with recording_formulas() as used, warnings.catch_warnings():
         warnings.simplefilter("ignore")

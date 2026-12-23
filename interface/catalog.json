@@ -3198,14 +3198,14 @@
         },
         {
           "default": 10.0,
-          "description": "Width of the histogram class of the levels, in the unit of the levels (cm or m), positive.",
+          "description": "Width of the histogram class of the levels, in the unit of the levels (cm or m), positive; the class limits are its multiples.",
           "examples": [
             10
           ],
           "exclusive_minimum": 0,
           "i18n": {
             "pl": {
-              "description": "Szerokość klasy histogramu stanów, w jednostce stanów (cm albo m), dodatnia."
+              "description": "Szerokość klasy histogramu stanów, w jednostce stanów (cm albo m), dodatnia; granice klas to jej wielokrotności."
             }
           },
           "name": "bin_width",

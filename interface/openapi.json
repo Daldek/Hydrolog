@@ -1885,7 +1885,7 @@
                   },
                   "bin_width": {
                     "default": 10.0,
-                    "description": "Width of the histogram class of the levels, in the unit of the levels (cm or m), positive.",
+                    "description": "Width of the histogram class of the levels, in the unit of the levels (cm or m), positive; the class limits are its multiples.",
                     "exclusiveMinimum": 0,
                     "type": "number"
                   },

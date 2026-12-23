@@ -385,11 +385,11 @@ COMMANDS: tuple[Command, ...] = (
                 type="number",
                 description_pl=(
                     "Szerokość klasy histogramu stanów, w jednostce stanów (cm albo "
-                    "m), dodatnia."
+                    "m), dodatnia; granice klas to jej wielokrotności."
                 ),
                 description=(
                     "Width of the histogram class of the levels, in the unit of the "
-                    "levels (cm or m), positive."
+                    "levels (cm or m), positive; the class limits are its multiples."
                 ),
                 default=10.0,
                 exclusive_minimum=0,

@@ -1732,12 +1732,12 @@ lowest_exponent = "Dolna granica wiarygodnego wykładnika b"
 highest_exponent = "Górna granica wiarygodnego wykładnika b"
 
 [formulas.rybczynski_zones]
-en_sha256 = "6b6b1389cdf1e26028dd0a5e2b42e115217680c6db463007e309e5d942b24e76"
+en_sha256 = "77b4e0156ebeec8979c8b84445aa104555853e175e8797d91426510bb718bcd7"
 title = "Strefy stanów niskich, średnich i wysokich według Rybczyńskiego (NTW, STW, WTW)"
 validation = "podręcznik z 1939 r. porównał punkt styczności z przekrojami: zgadza się dość dobrze ze średnią wysokością brzegów (s. 96), a najdłużej trwający stan niski ze stanem, od którego na rzekach górskich i mieszanych zaczyna się powolne opadanie w czasie posuchy (s. 94); na 54 polskich wodowskazach stany wysokie trwają średnio, zależnie od typu rzeki, od 23 do 43 dni w roku, średnie od 186 do 258, niskie od 76 do 136 (tabela 5, s. 97)"
 conventions = [
     "krzywa czasu trwania to łamana przez granice klas: udział czasu D ze stanem równym granicy lub wyższym względem jej wysokości h nad najniższą; obie osie są udziałami rozpiętości samej krzywej, więc cięciwa od jej najwyższego punktu (D 0, h 1) do najniższego (D 1, h 0) ma nachylenie -1",
-    "styczna równoległa do cięciwy pozostaje nią przy każdej skali i każdym początku osi („na krzywych w dowolnej skali narysowanych”, s. 96), więc granice nie zależą od jednostki stanów, zera wodowskazu ani jednostki czasu (skalowania `levels` i `counts`); klasy, które polecenie i klasa wyznaczają od pełnej jednostki stanów, mogą być inne w cm niż w m",
+    "styczna równoległa do cięciwy pozostaje nią przy każdej skali i każdym początku osi („na krzywych w dowolnej skali narysowanych”, s. 96), więc granice nie zależą od jednostki stanów, zera wodowskazu ani jednostki czasu (skalowania `levels` i `counts`)",
     "z kilku punktów styczności granicą jest najwyższy: klasa trwająca tyle, ile klasa przeciętna, nie jest wysoka, tak jak w drugiej regule źródła",
     "druga reguła źródła (s. 96): wysokie są klasy trwające krócej niż klasa przeciętna. Granice są te same, gdy każda klasa nad punktem styczności trwa krócej niż przeciętna, a klasa pod nim nie; Hydrolog stosuje styczną i nie ma opcji dla drugiej reguły",
     "gdy żaden punkt nie leży pod cięciwą (jedna klasa, klasy równie długie, najdłużej trwa klasa najwyższa), żaden stan nie jest wysoki: STW kończy się na najwyższej granicy, a WTW jest puste",
@@ -2255,10 +2255,10 @@ definition = "Maksimum albo minimum każdego kompletnego roku hydrologicznego, c
 convention = "Rok z dniem bez wartości jest pomijany i zgłaszany (jego ekstremum mogło przypaść na ten dzień); data podana dwukrotnie liczy się raz."
 
 [rules.water_level_frequency]
-en_sha256 = "47c60ee65c0c917c0c44602dd96e2b13413c908b47d11f7dbcfcbb95bb8e04f6"
+en_sha256 = "606cd8c97b09b7733b5edd5bdcf8cb2ceacd438bbdd3b2b40e3dff37b57d0081"
 title = "Rozkład częstości i czasu trwania stanów wody"
-definition = "Klasy o szerokości `bin_width` od najniższego stanu zaokrąglonego w dół do pełnej jednostki aż do pierwszej granicy powyżej najwyższego stanu zaokrąglonego w górę; liczebność każdej klasy, jej częstość 100 n_i / n %, częstość skumulowana od najniższej klasy i czas trwania D_i = 100 - częstość skumulowana poniżej klasy i, czyli udział stanów równych dolnej granicy klasy lub wyższych."
-convention = "Klasy [dolna, górna) jak w numpy.histogram, ostatnia domknięta; pierwsza granica to pełna jednostka stanów (cm albo m), więc klasy zależą od jednostki; czas trwania jako udział wartości osiągniętych lub przekroczonych."
+definition = "Klasy o szerokości `bin_width`, których granice są całkowitymi wielokrotnościami tej szerokości, od wielokrotności równej najniższemu stanowi lub niższej do pierwszej wyższej od najwyższego stanu; liczebność każdej klasy, jej częstość 100 n_i / n %, częstość skumulowana od najniższej klasy i czas trwania D_i = 100 - częstość skumulowana poniżej klasy i, czyli udział stanów równych dolnej granicy klasy lub wyższych."
+convention = "Klasy [dolna, górna): stan równy granicy należy do klasy powyżej niej; całkowite wielokrotności, jak pełne decymetry u Pomianowskiego, Rybczyńskiego i Wóycickiego (1939, s. 77-81), więc klasy stanów w cm i w m są te same (szerokości 10 i 0,1); czas trwania jako udział wartości osiągniętych lub przekroczonych."
 
 [rules.rating_curve_start]
 en_sha256 = "0d9456ace60de99a8a8a4681141a752faa88bf7f1be477a709d5ebe41e311625"
