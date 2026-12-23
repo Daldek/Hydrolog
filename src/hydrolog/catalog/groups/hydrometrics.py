@@ -288,7 +288,7 @@ COMMANDS: tuple[Command, ...] = (
                 "years_per_period": 2,
             },
         ),
-        computation_version=2,
+        computation_version=3,
     ),
     Command(
         name="hydrometrics water-level-zones",

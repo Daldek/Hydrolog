@@ -640,58 +640,43 @@ class TestObserwatorExport:
     # 14 days from 2023-11-01 (hydrological year 2024); 2023-11-08 and -09 are missing.
     VALID_Q = [2.5, 2.7, 3.0, 3.6, 4.8, 7.1, 11.4, 7.9, 5.6, 4.4, 3.5, 3.0]
 
-    def test_characteristic_values(self):
+    def test_runoff_volume(self):
         result = run(
-            "stats characteristic",
+            "stats runoff-volume",
             input_file=str(OBSERWATOR_EXPORT),
             value_column="Q",
             date_column="date",
         )
-        values = result.result
-        assert values.period_years == 1
-        assert values.parameter == "Q"
-        assert values.wwx == values.nwx == 11.4
-        assert values.nnx == 2.5
-        assert values.ssx == pytest.approx(np.mean(self.VALID_Q))
+        [year] = result.result.years
+        assert (year.year, year.complete) == (2024, False)
+        assert year.volume_m3 == pytest.approx(sum(self.VALID_Q) * 86400.0)
         assert [n.code for n in result.notices] == [
-            "missing_values_removed",
-            "years_with_missing_days",
+            "record_cuts_years",
             "short_reference_period",
         ]
-        assert "2 of 14" in result.notices[0].message
-        assert result.notices[0].details == {
-            "missing": 2,
-            "total": 14,
-            "first_date": "2023-11-08",
-        }
 
     def test_the_column_name_may_carry_its_unit(self):
-        plain = run(
-            "stats characteristic",
-            input_file=str(OBSERWATOR_EXPORT),
-            value_column="Q",
-            date_column="date",
-        )
-        full = run(
-            "stats characteristic",
-            input_file=str(OBSERWATOR_EXPORT),
-            value_column="Q [m3/s]",
-            date_column="date",
-            parameter="Q",
+        plain, full = (
+            run(
+                "stats runoff-volume",
+                input_file=str(OBSERWATOR_EXPORT),
+                value_column=column,
+                date_column="date",
+            )
+            for column in ("Q", "Q [m3/s]")
         )
         assert plain.result.to_dict() == full.result.to_dict()
 
-    def test_stage_column_with_the_stage_label(self):
-        result = run(
-            "stats characteristic",
-            input_file=str(OBSERWATOR_EXPORT),
-            value_column="H",
-            date_column="date",
-            parameter="H",
-        ).result
-        assert result.parameter == "H"
-        assert result.wwx == 203.0
-        assert result.nnx == 150.0
+    def test_two_weeks_have_no_characteristic_values(self):
+        with pytest.raises(CalculationError) as caught:
+            run(
+                "stats characteristic",
+                input_file=str(OBSERWATOR_EXPORT),
+                value_column="H",
+                date_column="date",
+                parameter="H",
+            )
+        assert caught.value.details["reason"] == "no_whole_year"
 
     def test_water_level_zones_of_the_stage_column(self):
         result = run(
@@ -732,14 +717,13 @@ class TestSeriesInput:
             encoding="utf-8",
         )
         result = run(
-            "stats characteristic",
+            "stats runoff-volume",
             input_file=str(path),
             value_column="Przepływ",
             date_column="Data",
         ).result
-        assert result.wwx == 4.0
-        assert result.nnx == 1.5
-        assert result.ssx == pytest.approx(8.0 / 3.0)
+        [year] = result.years
+        assert year.volume_m3 == pytest.approx(8.0 * 86400.0)
 
     def test_dates_are_required_for_dated_statistics(self):
         with pytest.raises(InvalidParameterError) as caught:

@@ -164,6 +164,23 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         ("threshold_method",),
     ),
     NoticeSpec(
+        "record_cuts_years",
+        "warning",
+        "The record has values from {first_date} to {last_date}, only a part of the "
+        "hydrological year(s) {years} (1 November - 31 October), which have no "
+        "annual values: the means, medians and fits over the years leave them out; the "
+        "highest and the lowest value of the period (WWQ, NNQ) are of all its days",
+        ("years", "first_date", "last_date"),
+    ),
+    NoticeSpec(
+        "extremes_of_partial_years",
+        "info",
+        "{extremes} of the period lie in the hydrological year(s) {years}, of which "
+        "the input has only a part: they are measured values and stay, but the means, "
+        "medians and fits over the years do not include them",
+        ("extremes", "years"),
+    ),
+    NoticeSpec(
         "years_with_missing_days",
         "warning",
         "{count} of {total} hydrological years have days without a value; their "

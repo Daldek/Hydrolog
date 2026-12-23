@@ -948,6 +948,21 @@ in `level_unit` of `hydrometrics rating-curve`), `null` when the input declares 
   and half-year, WWQ ... NNQ of the period; from a daily series the extremes of the daily values,
   milder than IMGW-PIB's published ones, which `--half-year-file` gives); `stats runoff-volume`:
   annual and monthly runoff volumes.
+- **Years the record cuts** ([ADR-0085](decisions/0085-values-that-are-no-measurement-and-years-the-record-cuts.md)):
+  a hydrological year that the record begins after 1 November or ends before 31 October has no
+  annual value. `stats characteristic`, the threshold `mean_annual_minimum` of `stats
+  low-flow-sequences` and `stats regime` leave it out of every mean, median and fit over the
+  years. WWQ and NNQ, the highest and the lowest value of the period, are of all its days; one
+  that lies in a cut year is listed in `partial_year_extremes` with the notice
+  `extremes_of_partial_years`. The result lists the years used (`years`,
+  `threshold_years`, `hydrological_years`) and the notice `record_cuts_years` names the cut ones,
+  also for `stats runoff-volume`, where the year has `complete` false. A record without a whole
+  year is a `calculation_error` (`no_whole_year`). A year with days missing inside the record stays
+  (`years_with_missing_days`).
+- **Values that are no measurement**: a negative discharge (`outside_physical_range`) and a
+  provider's code of a gap (`gap_code`: IMGW-PIB's 99999.999, 9999 for a stage in cm and 99.9 for a
+  water temperature, GRDC's -999 for a discharge) are a `validation_error` with `count`, the first
+  `value` and its `first_date`. Leave the cell empty, or `null` inline, where there is no value.
 - The regime of a station (`--first-year`, `--last-year` choose the
   hydrological years): `stats regime`: Pardé's coefficients of the months (XI-X), Dynowska's
   regime type (`regime_type.code` 1-5), the March-April share of the volume and the seasonality
@@ -1009,7 +1024,7 @@ import hydrolog
 
 envelope = hydrolog.run_command(
     "stats characteristic",
-    input_file="tests/fixtures/obserwator_series_export.csv",
+    input_file="tests/fixtures/station_daily.csv",
     value_column="Q",
     date_column="date",
     parameter="Q",

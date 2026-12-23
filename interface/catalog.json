@@ -2738,7 +2738,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Power-law rating curve by least squares on Q from levels H (cm or m) and discharges Q [m³/s], optional outlier removal; dated pairs also for chosen years and periods. Zones: `hydrometrics water-level-zones`. Needs 3+ pairs (NaN pairs skipped); under 12 give a notice (WMO-No. 1044); pairs without a least-squares minimum are refused.",
       "effects": {
         "destructive": false,
@@ -5482,7 +5482,7 @@
     },
     {
       "check": "route cascade",
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Cascade of n equal linear reservoirs S = K O. The outflow is the exact response to the inflow, linear between ordinates, for any time step and without sub-steps; n need not be whole. Time scale: `k_min`, or `length_km` with `celerity_m_per_s` (K = L/(n c)). Returns peaks, volumes, balance and the series.",
       "effects": {
         "destructive": true,
@@ -5823,7 +5823,7 @@
     },
     {
       "check": "route lag",
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Lag routing (as in HEC-HMS): the outflow is the inflow `lag_min` later, without attenuation; for short reaches with a known travel time. The inflow is a regular-step hydrograph; the time axis is extended until the outflow has settled. Returns peaks, volumes, balance and the series.",
       "effects": {
         "destructive": true,
@@ -6114,7 +6114,7 @@
     },
     {
       "check": "route level-pool",
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Level-pool routing (modified Puls, NEH-630 ch. 17) through a reservoir or reach given by a storage-outflow table, inline (`storage_m3`, `outflow_m3s`, `stage_m`) or `rating_file`; `subreaches` sets sub-reaches. A step above 2·min(dS/dO)/subreaches is divided. Returns peaks, volumes, balance and the series.",
       "effects": {
         "destructive": true,
@@ -6494,7 +6494,7 @@
     },
     {
       "check": "route muskingum",
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Muskingum routing (as in HEC-HMS): S = K[X I + (1-X) O] over `subreaches` equal sub-reaches of K/N. Default N = K/step; the weights must stay non-negative, |2KX| <= step <= 2K(1-X), else the step is divided (`substeps_added`). Returns peaks, volumes, balance and the series.",
       "effects": {
         "destructive": true,
@@ -6828,7 +6828,7 @@
     },
     {
       "check": "route muskingum-cunge",
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Muskingum-Cunge with constant coefficients (NRCS NEH-630 ch. 17): K = dx/c, X = (1 - Q/(T S0 c dx))/2 over ceil(L/dx_c) steps, X may be negative. Q is the inflow peak unless `reference_discharge_m3s` is given.",
       "effects": {
         "destructive": true,
@@ -9003,7 +9003,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Lyne and Hollick's digital filter (3 passes, 30 days reflected at each end; Nathan and McMahon 1990, Ladson et al. 2013) on each gapless span of 60 or more days of daily discharge: the baseflow index BFI = ΣQb/ΣQ of the period and of each year with 300 days, the recession constant k of the total flow (median Q(t+1)/Q(t) on 5+ day falls, quickflow included; not WMO's recession curve) and the daily baseflow of a year.",
       "effects": {
         "destructive": false,
@@ -9258,8 +9258,8 @@
     },
     {
       "check": null,
-      "computation_version": 2,
-      "description": "First degree: min, mean and max of each hydrological year (Nov–Oct) and half-year; second degree: their highest, mean, median and lowest over the period (WWQ…NNQ, WWW…NNW). A daily series gives extremes of daily values, milder than IMGW-PIB's, and keeps partial years. Flood quantiles: `statystyk series frequency`.",
+      "computation_version": 3,
+      "description": "First degree: min, mean and max of each hydrological year (Nov–Oct) and half-year; second degree: their highest, mean, median and lowest over the period (WWQ…NNQ, WWW…NNW). A daily series gives extremes of daily values, milder than IMGW-PIB's, of whole years. Flood quantiles: `statystyk series frequency`.",
       "effects": {
         "destructive": false,
         "idempotent": true,
@@ -9276,13 +9276,19 @@
       ],
       "examples": [
         {
-          "call": "hydrolog stats characteristic --input-file tests/fixtures/obserwator_series_export.csv --value-column Q --date-column date --parameter Q",
+          "call": "hydrolog stats characteristic --input-file tests/fixtures/station_daily.csv --value-column Q --date-column date --parameter Q",
           "result": {
+            "cut_years": [],
+            "incomplete_years": [
+              2021,
+              2022
+            ],
             "parameter": "Q",
-            "period_years": 1,
-            "wnx": 2.5,
-            "wsx": 4.95833,
-            "wwx": 11.4
+            "partial_year_extremes": [],
+            "period_years": 5,
+            "snx": 1.014,
+            "swx": 78.632,
+            "wwx": 122.34
           }
         },
         {
@@ -9352,7 +9358,7 @@
       "function": "hydrolog.operations.stats_characteristic",
       "i18n": {
         "pl": {
-          "description": "I stopień: minimum, średnia i maksimum każdego roku hydrologicznego (XI–X) i półrocza; II stopień: ich największa, średnia, mediana i najmniejsza w okresie (WWQ…NNQ, WWW…NNW). Szereg dobowy daje ekstrema wartości dobowych, łagodniejsze od publikowanych przez IMGW-PIB, i zachowuje lata niepełne. Kwantyle wezbrań: `statystyk series frequency`.",
+          "description": "I stopień: minimum, średnia i maksimum każdego roku hydrologicznego (XI–X) i półrocza; II stopień: ich największa, średnia, mediana i najmniejsza w okresie (WWQ…NNQ, WWW…NNW). Szereg dobowy daje ekstrema wartości dobowych, łagodniejsze od publikowanych przez IMGW-PIB, i pomija lata ucięte na końcach zapisu. Kwantyle wezbrań: `statystyk series frequency`.",
           "rules": [
             "Podaj szereg dobowy z datami albo `half_year_file` dla wartości IMGW-PIB.",
             "Okres to całe wielolecie, chyba że podasz `first_year`/`last_year`.",
@@ -9410,9 +9416,8 @@
         {
           "description": "CSV file (comma or semicolon, header row) or JSON file with the series, e.g. an Obserwator series export. The columns are named by `value_column` and `date_column`. A station's series `hydrolog-series/1`, alone or in Archiwista's hand-off `nogat-handoff/1`, has the columns `date` (daily values) or `year` (annual values) and its variable (e.g. `Q`).",
           "examples": [
-            "tests/fixtures/obserwator_series_export.csv",
-            "tests/fixtures/daily_flows_3y.csv",
-            "tests/fixtures/station_daily.csv"
+            "tests/fixtures/station_daily.csv",
+            "tests/fixtures/daily_flows_3y.csv"
           ],
           "i18n": {
             "pl": {
@@ -9581,7 +9586,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Fits the Fisher–Tippett (GEV for minima) distribution to annual minima and gives low-flow quantiles (flow reached or undercut once in T years) with `intervals`. Use for low-flow frequency; floods: `statystyk series frequency`; drought events: `stats low-flow-sequences`.",
       "effects": {
         "destructive": false,
@@ -9931,7 +9936,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Threshold level method: runs of days below the threshold (given, SNQ of the period, or the flow exceeded on p % of days), merged across short gaps, with dates, duration, minimum, mean, deficit and a summary per hydrological year. Gaps in the record are allowed. For annual minima frequency use `stats low-flow`.",
       "effects": {
         "destructive": false,
@@ -10259,7 +10264,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Mean flow of each month (Nov–Oct) over the mean annual flow (Pardé's coefficients), Dynowska's (1997) regime type 1–5 by Wrzesiński's (2018) criteria, the March–April share of the annual volume and Walsh and Lawler's (1981) seasonality index. Needs daily discharge with dates and values in every month; for monthly statistics use `statystyk aggregate monthly`.",
       "effects": {
         "destructive": false,
@@ -10461,7 +10466,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Volumes V = ΣQ·86,400 s [m³] of each hydrological year (Nov–Oct) and its months, their means over the complete years and months of the period, and the cumulative volume of one year beside the mean one. Needs daily discharge in m³/s with dates; a day without a value adds nothing and makes its year incomplete.",
       "effects": {
         "destructive": false,

@@ -1,6 +1,6 @@
 {
   "command": "stats low-flow-sequences",
-  "computation_version": 2,
+  "computation_version": 3,
   "cases": [
     {
       "name": "example-1",
@@ -167,11 +167,12 @@
               "missing_days": 0
             }
           ],
+          "threshold_years": null,
           "unit": "m3/s"
         },
         "notices": []
       },
-      "sha256": "787e108b4074030f8039d564446fe64efaed11b54af0d70ff54abf250d67622c"
+      "sha256": "8cdd458e5034564a648b3b67d6f2168286a208bbd399766829524f40c9389711"
     },
     {
       "name": "example-2",
@@ -279,9 +280,28 @@
               "missing_days": 0
             }
           ],
+          "threshold_years": [
+            2019,
+            2020,
+            2021,
+            2022,
+            2023
+          ],
           "unit": "m3/s"
         },
         "notices": [
+          {
+            "level": "warning",
+            "code": "years_with_missing_days",
+            "details": {
+              "count": 2,
+              "total": 5,
+              "years": [
+                2021,
+                2022
+              ]
+            }
+          },
           {
             "level": "info",
             "code": "short_reference_period",
@@ -294,7 +314,7 @@
           }
         ]
       },
-      "sha256": "24b4c4eb0f458af27f0061607677a95ee33b55b5cd0dad576759052a631ca2b8"
+      "sha256": "53c6cfc3b8b9ec1395f132c9a62af194e1fb5cb1833ba824832a126bdbed047d"
     },
     {
       "name": "threshold-exceedance",
@@ -433,6 +453,7 @@
               "missing_days": 0
             }
           ],
+          "threshold_years": null,
           "unit": "m3/s"
         },
         "notices": [
@@ -448,7 +469,7 @@
           }
         ]
       },
-      "sha256": "4a51cf571914e459aea63d31f9596f4628978b055cbf74f62dacc0a8b18833e6"
+      "sha256": "9cadfe89071ca4157e4869a2fd29c62d2d7c7f35a0ef907d8fadcd53da242272"
     },
     {
       "name": "parameter-h",
@@ -541,11 +562,12 @@
               "missing_days": 5
             }
           ],
+          "threshold_years": null,
           "unit": "cm"
         },
         "notices": []
       },
-      "sha256": "504dcad6ee37f0f291ed671616f6540830338b078e7457420b676a77d2eda601"
+      "sha256": "1084f9b5212edd4119f2712b6daa816e1b33f042c7aa90022be470b666e6495b"
     },
     {
       "name": "inline",
@@ -727,6 +749,7 @@
               "missing_days": 0
             }
           ],
+          "threshold_years": null,
           "unit": "m3/s"
         },
         "notices": [
@@ -740,7 +763,7 @@
           }
         ]
       },
-      "sha256": "b4854fb8f96f6a3f915f53df0a4df43a7b342c0aff37e72faeafccf4b677e421"
+      "sha256": "6c3e4fdfb1a0cf1dbff89f2d306db01e3e285f5a4647fa9d6f610f2211ae1e33"
     },
     {
       "name": "error-threshold-required",
@@ -882,6 +905,191 @@
         }
       },
       "sha256": "e52982574ff08a088811efe4a8b99abe43c49915b5dd5c05b227dac1c7294011"
+    },
+    {
+      "name": "record-cuts-years",
+      "options": {
+        "input_file": "calendar_years.csv",
+        "value_column": "Q",
+        "date_column": "date",
+        "threshold_method": "mean_annual_minimum"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-stats-low-flow-sequences/1",
+          "threshold": 1.18,
+          "min_duration_days": 5,
+          "max_gap_days": 4,
+          "n_days": 1461,
+          "n_events": 2,
+          "total_deficit": 63.54999999999998,
+          "max_duration_days": 71,
+          "sequences": [
+            {
+              "start_date": "2019-08-17",
+              "end_date": "2019-10-18",
+              "start_index": 228,
+              "end_index": 290,
+              "duration_days": 63,
+              "min_flow": 0.54,
+              "mean_flow": 0.7320634920634921,
+              "deficit_volume": 28.23,
+              "missing_days": 0,
+              "deficit_volume_m3": 2439072.0,
+              "hydrological_year": 2019,
+              "open_start": false,
+              "open_end": false
+            },
+            {
+              "start_date": "2022-08-13",
+              "end_date": "2022-10-22",
+              "start_index": 1315,
+              "end_index": 1385,
+              "duration_days": 71,
+              "min_flow": 0.52,
+              "mean_flow": 0.6825352112676056,
+              "deficit_volume": 35.319999999999986,
+              "missing_days": 0,
+              "deficit_volume_m3": 3051647.9999999986,
+              "hydrological_year": 2022,
+              "open_start": false,
+              "open_end": false
+            }
+          ],
+          "threshold_method": "mean_annual_minimum",
+          "exceedance_percent": null,
+          "parameter": "Q",
+          "first_year": 2019,
+          "last_year": 2023,
+          "period_years": 5,
+          "n_missing_days": 15,
+          "total_deficit_volume_m3": 5490719.999999998,
+          "years": [
+            {
+              "year": 2019,
+              "n_events": 1,
+              "duration_days": 63,
+              "max_duration_days": 63,
+              "deficit": 28.23,
+              "deficit_volume_m3": 2439072.0,
+              "missing_days": 0
+            },
+            {
+              "year": 2020,
+              "n_events": 0,
+              "duration_days": 0,
+              "max_duration_days": 0,
+              "deficit": 0.0,
+              "deficit_volume_m3": 0.0,
+              "missing_days": 0
+            },
+            {
+              "year": 2021,
+              "n_events": 0,
+              "duration_days": 0,
+              "max_duration_days": 0,
+              "deficit": 0.0,
+              "deficit_volume_m3": 0.0,
+              "missing_days": 10
+            },
+            {
+              "year": 2022,
+              "n_events": 1,
+              "duration_days": 71,
+              "max_duration_days": 71,
+              "deficit": 35.319999999999986,
+              "deficit_volume_m3": 3051647.9999999986,
+              "missing_days": 5
+            },
+            {
+              "year": 2023,
+              "n_events": 0,
+              "duration_days": 0,
+              "max_duration_days": 0,
+              "deficit": 0.0,
+              "deficit_volume_m3": 0.0,
+              "missing_days": 0
+            }
+          ],
+          "threshold_years": [
+            2020,
+            2021,
+            2022
+          ],
+          "unit": "m3/s"
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "record_cuts_years",
+            "details": {
+              "years": [
+                2019,
+                2023
+              ],
+              "first_date": "2019-01-01",
+              "last_date": "2022-12-31"
+            }
+          },
+          {
+            "level": "warning",
+            "code": "years_with_missing_days",
+            "details": {
+              "count": 2,
+              "total": 3,
+              "years": [
+                2021,
+                2022
+              ]
+            }
+          },
+          {
+            "level": "info",
+            "code": "short_reference_period",
+            "details": {
+              "years": 3,
+              "first_year": 2020,
+              "last_year": 2022,
+              "minimum": 30
+            }
+          }
+        ]
+      },
+      "sha256": "b545bf5c049a3e3c494127cbd1f44fd34c347ce10c5f6cbeccf2199f4023b56f"
+    },
+    {
+      "name": "error-gap-code",
+      "options": {
+        "values": [
+          1.2,
+          -999,
+          1.1
+        ],
+        "dates": [
+          "2022-11-01",
+          "2022-11-02",
+          "2022-11-03"
+        ],
+        "threshold": 1.0
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "values",
+            "reason": "gap_code",
+            "variable": "Q",
+            "value": -999.0,
+            "count": 1,
+            "first_row": 2,
+            "first_date": "2022-11-02",
+            "provider": "GRDC",
+            "source": "https://grdc.bafg.de/help/faq"
+          }
+        }
+      },
+      "sha256": "9b2ee092953b93f35abca5edd02246d175d54ec48c1c7f363f6a3fe765bc39fc"
     }
   ]
 }

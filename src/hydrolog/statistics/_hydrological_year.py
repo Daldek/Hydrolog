@@ -38,6 +38,8 @@ import numpy as np
 from numpy.typing import NDArray
 from szkarpawa.nogat_formulas import Constant, FormulaSpec, Source, TierBSpec
 
+from hydrolog.exceptions import CalculationError
+
 _MAX_LISTED_YEARS = 10
 
 FIRST_MONTH: Final = 11
@@ -128,6 +130,19 @@ TIER_B: Final[tuple[TierBSpec, ...]] = (
         convention="A day whose date is absent or whose value is NaN has no value "
         "(NaN); no value is filled in.",
         source=_STATION_ANALYSES,
+    ),
+    TierBSpec(
+        name="record_cut_years",
+        function="hydrolog.statistics._hydrological_year.record_cut_years",
+        definition="The hydrological years the ends of a record cut: the year of its "
+        "first day with a value unless that is 1 November, and the year of its last "
+        "day with a value unless that is 31 October.",
+        convention="The record is the whole input, whatever years of it are asked for. "
+        "A cut year has no annual minimum, mean or maximum: the days it lacks are a "
+        "season, not a chance gap. A year inside the record with days without a value "
+        "is not cut.",
+        source=_IMGW_INFO,
+        constants=(_FIRST_MONTH,),
     ),
     TierBSpec(
         name="complete_year_extremes",
@@ -222,6 +237,78 @@ def hydrological_year_start(year: int) -> np.datetime64:
         1 November of the calendar year before ``year`` (``datetime64[D]``).
     """
     return np.datetime64(f"{year - 1:04d}-{FIRST_MONTH:02d}-01", "D")
+
+
+def record_cut_years(days: NDArray[np.datetime64]) -> list[int]:
+    """Return the hydrological years that the ends of a record cut.
+
+    Parameters
+    ----------
+    days : NDArray
+        The days of the record with a value (``datetime64[D]``), at least one.
+
+    Returns
+    -------
+    list of int
+        The year of the first day when that day is after 1 November and the year of
+        the last day when it is before 31 October: at most two years, ascending. A
+        year with days without a value inside the record is not cut.
+    """
+    ends = np.array([days.min(), days.max()]).astype("datetime64[D]")
+    first, last = hydrological_year(ends).tolist()
+    cut = []
+    if ends[0] > hydrological_year_start(first):
+        cut.append(first)
+    day_after = ends[1] + np.timedelta64(1, "D")
+    if day_after < hydrological_year_start(last + 1) and last not in cut:
+        cut.append(last)
+    return cut
+
+
+def days_of_whole_years(
+    days: NDArray[np.datetime64], cut_years: Sequence[int] | None = None
+) -> tuple[NDArray[np.bool_], list[int]]:
+    """Mark the days of the hydrological years the record does not cut.
+
+    Parameters
+    ----------
+    days : NDArray
+        The days with a value (``datetime64[D]``), at least one.
+    cut_years : sequence of int, optional
+        The years the record cuts, when ``days`` are a part of it; by default those
+        of ``days`` (:func:`record_cut_years`).
+
+    Returns
+    -------
+    NDArray[np.bool_]
+        Whether each day lies in a year that is not cut.
+    list of int
+        The cut years among those of ``days``.
+
+    Raises
+    ------
+    CalculationError
+        If every year of ``days`` is cut (``details.reason`` ``no_whole_year``, with
+        ``cut_years``, ``first_date`` and ``last_date``).
+    """
+    years = hydrological_year(days)
+    known = record_cut_years(days) if cut_years is None else list(cut_years)
+    whole = ~np.isin(years, known)
+    cut = sorted(set(years[~whole].tolist()))
+    if not whole.any():
+        first, last = str(days.min()), str(days.max())
+        raise CalculationError(
+            f"The days with a value, {first} to {last}, hold no whole hydrological "
+            "year (1 November - 31 October), so there are no annual values",
+            details={
+                "reason": "no_whole_year",
+                "cut_years": cut,
+                "first_date": first,
+                "last_date": last,
+            },
+            hint="Give a record of at least one whole hydrological year.",
+        )
+    return whole, cut
 
 
 def on_daily_calendar(
