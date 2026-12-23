@@ -163,8 +163,8 @@ class WaterLevelAnalysis(JsonResultMixin):
     bin_width : float
         Width of the histogram classes, in the unit of the levels.
     zones : WaterLevelZones
-        Upper limit of the low (NTW) and medium (STW) background water and the range
-        of each zone, in the unit of the levels.
+        Upper limit of the low (NTW) and medium (STW) stages and the range of each
+        zone, in the unit of the levels.
     frequency : FrequencyDistributionResult
         Histogram of the levels: class edges and centres, counts, relative and
         cumulative frequency [%] and the duration (exceedance) curve [%].
@@ -668,12 +668,12 @@ def hydrometrics_water_level_zones(
 
     Builds the histogram of the water levels (classes of ``bin_width`` starting at the
     lowest level rounded down), its duration curve, and delimits the zones of low (NTW),
-    medium (STW) and high (WTW) background water
+    medium (STW) and high (WTW) stages by Rybczyński's method
     (:class:`hydrolog.hydrometrics.WaterLevelFrequency`, spec ``rybczynski_zones``):
-    NTW ends at the centre of the most frequent class, STW at the centre of the first
-    class at whose lower edge the duration curve falls below 50 %. Rybczyński's source
-    has not been opened, so the rule is Hydrolog's reading of it and every result
-    carries the notice ``unreferenced_formula`` (Nogat CMP-5.1).
+    NTW ends at the centre of the most frequent class, STW at the class limit where the
+    line parallel to the chord of the duration curve touches the curve (Pomianowski,
+    Rybczyński and Wóycicki 1939). The highest stage of the series is an end of the
+    chord, so one extraordinary flood raises the limit of STW.
 
     Parameters
     ----------
@@ -694,8 +694,7 @@ def hydrometrics_water_level_zones(
     -------
     OperationOutput
         ``result`` is a :class:`WaterLevelAnalysis`; the notices report removed
-        missing values and the unreferenced rule of the zones
-        (``unreferenced_formula``, info).
+        missing values.
 
     Raises
     ------

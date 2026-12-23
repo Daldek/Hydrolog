@@ -1,0 +1,73 @@
+[
+ {
+  "formula": "rybczynski_zones",
+  "case_id": "rybczynski_1939_fig57",
+  "source": {
+   "citation": "Pomianowski, K., Rybczyński, M. and Wóycicki, K. (1939). Hydrologia, część III: Hydrografia i hydrometria wód powierzchniowych. Warszawa",
+   "locator": "fig. 57, p. 95, 'Dolna i górna granica stanów średnich według M. Rybczyńskiego': a duration curve on axes in percent of its spans, the labels 578 (highest) and 23 (lowest), +250 'górna granica' and 135 'pt. przeg. dolna granica'; the note on p. 96: +250 corresponds to 40 days",
+   "url": "http://bcpw.bg.pw.edu.pl/Content/702/09prwhIII_podzial.pdf",
+   "access": "open"
+  },
+  "inputs": {
+   "bin_edges": [
+    23.0,
+    50.75,
+    78.5,
+    106.25,
+    134.0,
+    161.75,
+    189.5,
+    217.25,
+    245.0,
+    272.75,
+    300.5,
+    328.25,
+    356.0,
+    383.75,
+    411.5,
+    439.25,
+    467.0,
+    494.75,
+    522.5,
+    550.25,
+    578.0
+   ],
+   "counts": [
+    17.0,
+    48.0,
+    129.0,
+    183.0,
+    192.0,
+    141.0,
+    102.0,
+    67.0,
+    43.0,
+    25.0,
+    20.0,
+    13.0,
+    11.0,
+    7.0,
+    2.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "expected": {
+   "ntw_upper": 135.0,
+   "stw_upper": 250.0
+  },
+  "tolerance": {
+   "abs": 13.875,
+   "reason": "the curve is read from the printed figure (scanned page at 600 dpi, both axes from its 5 % grid) at the 5 % lines of the height, to about 0.3 % of the time, and gives classes of 5 % of the range, 27.75 cm; a class limit or mark is known to half a class, 13.875 cm"
+  },
+  "conventions": [
+   "heights 0 to 100 % of the range 23 to 578 cm; the printed labels 420, 250, 160 and 135 cm lie at 71.5, 40.9, 24.7 and 20.2 % of it, where the figure draws them",
+   "counts are the read durations in tenths of a percent of the time",
+   "the source's lower limit is the lowest inflexion of the curve, between the two most frequent classes; the mode here is the mark of the class above it"
+  ],
+  "status": "single_source"
+ }
+]

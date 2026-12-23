@@ -162,6 +162,26 @@ class TestJunction:
             result.hydrographs["J"].discharge_m3s, [1.0, 5.0, 6.0, 8.0, 6.0]
         )
         np.testing.assert_array_equal(result.hydrographs["J"].times_min, long.times_min)
+        # 2 m³/s held over 2 steps of 10 min
+        (notice,) = result.nodes["J"].notices
+        assert (notice.code, notice.level) == ("junction_tail_held", "warning")
+        assert notice.details == {
+            "inflows": ["A"],
+            "added_volume_m3": pytest.approx(2400.0),
+            "added_pct": pytest.approx(
+                100.0 * 2400.0 / (short.volume_m3 + long.volume_m3)
+            ),
+        }
+
+    @pytest.mark.parametrize("last", [0.0, 1e-4])
+    def test_a_tail_that_adds_nothing_to_speak_of_gives_no_notice(self, last):
+        short = Hydrograph.from_step([0.0, 30.0, last], 10.0)
+
+        result = RoutingNetwork(
+            outlet(junction("J", source("A", short), source("B")))
+        ).route()
+
+        assert not result.nodes["J"].notices
 
     def test_the_sum_of_the_routed_parts_is_the_routed_sum_for_a_linear_reach(self):
         # the cascade is linear and the sources start from zero: superposition holds

@@ -16,6 +16,7 @@ Reference:
 from __future__ import annotations
 
 import math
+import warnings
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Final, cast
@@ -47,6 +48,7 @@ from szkarpawa.nogat_formulas import (
 )
 
 from hydrolog._ranges import warn_if_outside
+from hydrolog._warnings import UhDurationRaised
 from hydrolog.routing._kernels import route_linear_reservoir
 from hydrolog.runoff._uh_specs import (
     AREA,
@@ -130,7 +132,7 @@ class ClarkUHResult(JsonResultMixin):
     ordinates_m3s : NDArray[np.float64]
         Unit hydrograph ordinates [m³/s per mm].
     duration_min : float
-        Rainfall duration D [min].
+        Rainfall duration D of the ordinates [min]: the time step for a shorter one.
     area_km2 : float
         Watershed area [km²].
     tc_min : float
@@ -762,7 +764,7 @@ def clark_unit_hydrograph(
     return ClarkUHResult(
         times_min=out.array("times_min"),
         ordinates_m3s=out.array("ordinates_m3s"),
-        duration_min=x.real("duration_min"),
+        duration_min=max(x.real("duration_min"), x.real("timestep_min")),
         area_km2=x.real("area_km2"),
         tc_min=x.real("tc_min"),
         r_min=x.real("r_min"),
@@ -1251,6 +1253,11 @@ class ClarkIUH:
             ``timestep_min`` above ``2 * r_min`` (``precondition_failed``,
             ``details.constraint`` ``step_stable``).
 
+        Warns
+        -----
+        UhDurationRaised
+            For a ``duration_min`` shorter than the time step.
+
         Notes
         -----
         With S(t) the S-curve (the cumulative sum of the IUH ordinates, i.e.
@@ -1306,6 +1313,13 @@ class ClarkIUH:
             self.tc_min, self.r_min, area_km2, timestep_min, duration_min, total
         )
         self._warn_ratio()
+        if duration_min < result.duration_min:
+            warnings.warn(
+                UhDurationRaised(
+                    duration_min=float(duration_min), timestep_min=float(timestep_min)
+                ),
+                stacklevel=2,
+            )
         return result
 
     @classmethod

@@ -1860,7 +1860,7 @@
     },
     "/hydrometrics/water-level-zones": {
       "post": {
-        "description": "Zone limits from the histogram and the duration curve of water levels (classes of `bin_width`): NTW low, STW medium, WTW high background water. Use for level zones of a gauge; for a stage–discharge relation use `hydrometrics rating-curve`. Limits are in the unit of the levels. Rybczyński's source is not opened: notice unreferenced_formula.\n\nRules: Give water levels in one unit (cm or m) and set `bin_width` in the same unit. Check `notices` for skipped missing values. Limits are `zones.ntw_upper` and `zones.stw_upper`.\n\nExample: hydrolog hydrometrics water-level-zones --input-file tests/fixtures/obserwator_series_export.csv --value-column H --bin-width 10",
+        "description": "Limits of the low (NTW), medium (STW) and high (WTW) stages from classes of `bin_width`: NTW to the most frequent stage, STW to where a parallel to the chord of the duration curve touches it. For a stage–discharge relation use `hydrometrics rating-curve`. Limits are in the unit of the levels.\n\nRules: Give water levels in one unit (cm or m) and set `bin_width` in the same unit. Check `notices` for skipped missing values. Limits are `zones.ntw_upper` and `zones.stw_upper`. Use many years: the highest flood moves `zones.stw_upper`.\n\nExample: hydrolog hydrometrics water-level-zones --input-file tests/fixtures/obserwator_series_export.csv --value-column H --bin-width 10",
         "operationId": "hydrolog_hydrometrics_water_level_zones",
         "requestBody": {
           "content": {
@@ -2331,7 +2331,7 @@
     },
     "/network/stats": {
       "post": {
-        "description": "Order river network segments (Strahler or Shreve) and give per order the number and lengths of streams, not segments (a stream ends at a junction with an equal or higher order), and Horton's bifurcation and length ratios (Strahler only); with `area_km2` also drainage density and stream frequency (Strahler streams per km2). Cycles and unknown ids are errors.\n\nRules: Give `segments` or `segments_file`, exactly one. Use `upstream_ids` with ids of segments flowing in; empty for a source. Give `area_km2` in km2 to get drainage density.\n\nExample: hydrolog network stats --segments '[{\"segment_id\":1,\"upstream_ids\":[],\"length_km\":1.2},{\"segment_id\":2,\"upstream_ids\":[],\"length_km\":0.8},{\"segment_id\":3,\"upstream_ids\":[1,2],\"length_km\":1.5}]' --method strahler --area-km2 4.5",
+        "description": "Order river network segments (Strahler or Shreve) and give per order the number and lengths of streams, not segments (a stream ends at a junction with an equal or higher order), and Horton's bifurcation and length ratios (Strahler only); with `area_km2` drainage density and stream frequency (Strahler streams/km2). Cycles, unknown ids and braids are errors.\n\nRules: Give `segments` or `segments_file`, exactly one. Use `upstream_ids` with ids of segments flowing in; empty for a source. Give `area_km2` in km2 to get drainage density.\n\nExample: hydrolog network stats --segments '[{\"segment_id\":1,\"upstream_ids\":[],\"length_km\":1.2},{\"segment_id\":2,\"upstream_ids\":[],\"length_km\":0.8},{\"segment_id\":3,\"upstream_ids\":[1,2],\"length_km\":1.5}]' --method strahler --area-km2 4.5",
         "operationId": "hydrolog_network_stats",
         "requestBody": {
           "content": {

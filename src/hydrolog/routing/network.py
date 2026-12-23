@@ -107,7 +107,13 @@ from hydrolog.routing.rainfall import (
     rainfall_from_document,
     rainfall_to_document,
 )
-from hydrolog.routing.reach import REACH_METHODS, Reach, RoutingNotice, RoutingResult
+from hydrolog.routing.reach import (
+    REACH_METHODS,
+    TAIL_TOLERANCE,
+    Reach,
+    RoutingNotice,
+    RoutingResult,
+)
 from hydrolog.routing.runoff import (
     RunoffModel,
     runoff_from_document,
@@ -1602,8 +1608,9 @@ class Junction(Node):
     inflow_count = (1, None)
 
     def evaluate(self, inflows: Sequence[Hydrograph], context: Context) -> NodeOutput:
-        """Add the hydrographs."""
-        return NodeOutput(_sum(inflows))
+        """Add the hydrographs; a notice gives the water that holding them adds."""
+        held = _held_tails(self.upstream, inflows)
+        return NodeOutput(_sum(inflows), notices=() if held is None else (held,))
 
     def describe(self, output: NodeOutput | None = None) -> list[Parameter]:
         """Return no parameters: a junction only adds."""
@@ -1748,6 +1755,38 @@ def _sum(hydrographs: Sequence[Hydrograph]) -> Hydrograph:
     for hydrograph in hydrographs:
         total += hydrograph.extended(len(longest) - len(hydrograph)).discharge_m3s
     return Hydrograph(longest.times_min, total)
+
+
+def _held_tails(
+    ids: Sequence[str], hydrographs: Sequence[Hydrograph]
+) -> RoutingNotice | None:
+    """Return the notice of the water that :func:`_sum` adds by holding tails.
+
+    A hydrograph that ends above zero before the longest one is held at its last value
+    to the end of that one. ``None`` when the water so added is at most
+    ``TAIL_TOLERANCE`` of the volume of the hydrographs.
+    """
+    longest = max(len(hydrograph) for hydrograph in hydrographs)
+    added = {
+        name: hydrograph.extended(longest - len(hydrograph)).volume_m3
+        - hydrograph.volume_m3
+        for name, hydrograph in zip(ids, hydrographs, strict=True)
+        if len(hydrograph) < longest and hydrograph.discharge_m3s[-1] > 0.0
+    }
+    total = sum(added.values())
+    volume = sum(hydrograph.volume_m3 for hydrograph in hydrographs)
+    if total <= TAIL_TOLERANCE * volume:
+        return None
+    share = 100.0 * total / volume
+    names = list(added)
+    return RoutingNotice(
+        "junction_tail_held",
+        f"The hydrographs of {names} end above zero before the longest inflow of the "
+        f"junction and are held at their last ordinates: {total:.4g} m³ added "
+        f"({share:.2g} % of the volume of the inflows)",
+        "warning",
+        {"inflows": names, "added_volume_m3": total, "added_pct": share},
+    )
 
 
 def _reachable(roots: Sequence[Node]) -> list[Node]:
@@ -2397,8 +2436,10 @@ TIER_B: Final = (
         definition="the hydrograph of a junction: the sum of its inflows ordinate by "
         "ordinate on the longest of their axes, a shorter one held at its last value",
         convention="one time step and one start for every source of a network, no "
-        "resampling; holding a truncated outflow (tail_truncated) at a value above "
-        "zero adds volume downstream, which the upstream warning names",
+        "resampling; a hydrograph that ends above zero (a truncated outflow, the "
+        "direct runoff of Nash's or Clark's unit hydrograph, a given series with a "
+        "base flow) adds volume when it is held, which the notice junction_tail_held "
+        "gives in m3 and in percent of the volume of the inflows above 0.1 % of it",
         source=Source(
             citation="Hydrolog's computation paths, section 3.9.7, and ADR-0008",
             locator="docs/COMPUTATION_PATHS.md, Time axes: a junction holds a shorter "

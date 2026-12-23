@@ -301,18 +301,18 @@ COMMANDS: tuple[Command, ...] = (
             "Delimit Rybczyński water level zones (NTW, STW, WTW) from level series"
         ),
         description_pl=(
-            "Granice stref z histogramu i krzywej czasu trwania stanów wody (klasy "
-            "o szerokości `bin_width`): NTW niskie, STW średnie, WTW wysokie tło "
-            "wodne. Do stref stanów wodowskazu; zależność stan–przepływ: "
-            "`hydrometrics rating-curve`. Granice mają jednostkę stanów. Źródła "
-            "Rybczyńskiego nie otwarto: każdy wynik ma uwagę unreferenced_formula."
+            "Granice stanów niskich (NTW), średnich (STW) i wysokich (WTW) z "
+            "histogramu o klasach `bin_width`: NTW do stanu najczęstszego, STW do "
+            "punktu styczności krzywej czasu trwania z równoległą do jej cięciwy. "
+            "Zależność stan–przepływ: `hydrometrics rating-curve`. Granice mają "
+            "jednostkę stanów."
         ),
         description=(
-            "Zone limits from the histogram and the duration curve of water levels "
-            "(classes of `bin_width`): NTW low, STW medium, WTW high background "
-            "water. Use for level zones of a gauge; for a stage–discharge relation "
-            "use `hydrometrics rating-curve`. Limits are in the unit of the levels. "
-            "Rybczyński's source is not opened: notice unreferenced_formula."
+            "Limits of the low (NTW), medium (STW) and high (WTW) stages from classes "
+            "of `bin_width`: NTW to the most frequent stage, STW to where a parallel "
+            "to the chord of the duration curve touches it. For a "
+            "stage–discharge relation use `hydrometrics rating-curve`. "
+            "Limits are in the unit of the levels."
         ),
         result_schema="hydrolog-hydrometrics-water-level-zones/1",
         cardinality="bounded",
@@ -323,11 +323,13 @@ COMMANDS: tuple[Command, ...] = (
             ),
             "Check `notices` for skipped missing values.",
             "Limits are `zones.ntw_upper` and `zones.stw_upper`.",
+            "Use many years: the highest flood moves `zones.stw_upper`.",
         ),
         rules_pl=(
             ("Podaj stany w jednej jednostce (cm albo m), `bin_width` w tej samej."),
             "Sprawdź `notices` pod kątem pominiętych braków danych.",
             "Granice to `zones.ntw_upper` i `zones.stw_upper`.",
+            "Podaj wiele lat: najwyższe wezbranie przesuwa `zones.stw_upper`.",
         ),
         errors=(
             "validation_error",
@@ -340,7 +342,7 @@ COMMANDS: tuple[Command, ...] = (
             {
                 "n_observations": 12,
                 "bin_width": 10.0,
-                "zones": {"ntw_upper": 155.0, "stw_upper": 175.0},
+                "zones": {"ntw_upper": 155.0, "stw_upper": 190.0},
             },
         ),
         function="hydrolog.operations.hydrometrics_water_level_zones",
@@ -402,6 +404,6 @@ COMMANDS: tuple[Command, ...] = (
                 "bin_width": 10,
             },
         ),
-        computation_version=2,
+        computation_version=3,
     ),
 )

@@ -1,6 +1,7 @@
 # 0063. The station statistics by specs: the tiers, one sample per spec, the defects of the audit
 
 - Status: accepted
+- Amended 2026-12-23: Rybczyński's zones follow the method as his 1939 textbook gives it (spec `rybczynski_zones`, `formula_version` 2, `referenced`), no longer Hydrolog's reading of an unopened source (its points 1 and 3); the upper limit of the medium stages is the tangent parallel to the chord of the duration curve, not a duration of 50 %
 - Date: 2026-11-19
 - Builds on: [ADR-0050](0050-formulas-declared-by-specs.md) (formulas declared by specs), Nogat's computation standard
   (CMP-1.1 tiers, CMP-1.2 delegated computations, CMP-2.2 Tier B tables, CMP-3.1 to CMP-3.5, CMP-5.1, CMP-6) and the

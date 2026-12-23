@@ -990,11 +990,19 @@ się nie zmieniła.
 
 ## 9.8. Strefy stanów wody Rybczyńskiego
 
-**Idea.** Polska tradycja hydrometryczna dzieli zakres stanów wody wodowskazu na strefy niskich, średnich i wysokich
-stanów: niskie, średnie i wysokie tło wodne (NTW, STW, WTW). Granice wyznacza się z histogramu stanów i krzywej czasu
-trwania stanów (Rybczyński 1923, 1932). Oryginalnych prac Rybczyńskiego nie udało się sprawdzić w otwartym źródle,
-więc ani nazwy stref, ani reguły ich granic nie są potwierdzone; Hydrolog stosuje własne odczytanie ([ADR-0063](../decisions/0063-the-station-statistics-by-specs.md)) i
-zgłasza uwagę `unreferenced_formula`. Traktuj wynik jako przybliżenie.
+**Idea.** Zakres stanów wody wodowskazu dzieli się na stany niskie, średnie i wysokie. Granice stałe dla wszystkich
+rzek (np. stan średni ± coś) źle opisują rzeki o różnym reżimie, więc Rybczyński wyznaczał je z kształtu krzywej
+częstości i krzywej czasu trwania stanów danego wodowskazu (Pomianowski, Rybczyński i Wóycicki 1939, rozdz. 12):
+
+- **stany niskie** kończą się na stanie, który trwa najdłużej, czyli na najczęstszym: poniżej niego rzeka opada powoli,
+  zasilana prawie tylko wodą gruntową;
+- **stany wysokie** zaczynają się tam, gdzie krzywa czasu trwania załamuje się ku górze. Punkt ten wyznacza styczna do
+  krzywej, równoległa do jej cięciwy, to jest do prostej łączącej najwyższy i najniższy punkt krzywej. Tak samo można
+  powiedzieć: wysoka jest klasa stanów trwająca krócej niż klasa przeciętna.
+
+Autorzy sprawdzali punkt styczności na przekrojach koryta: zgadza się dość dobrze ze średnią wysokością brzegów. Jeżeli
+znasz wysokość brzegów, jest ona pewniejszą granicą niż konstrukcja na krzywej. Skróty NTW, STW i WTW to nazwy stref w
+Hydrologu.
 
 <!-- spec:water_level_frequency -->
 
@@ -1018,57 +1026,69 @@ zgłasza uwagę `unreferenced_formula`. Traktuj wynik jako przybliżenie.
 
 <a id="spec-rybczynski_zones"></a>
 
-> **Strefy niskiego, średniego i wysokiego tła wodnego według Rybczyńskiego (NTW, STW, WTW)** · specyfikacja [`rybczynski_zones`](../FORMULAS.md#rybczynski_zones) · wersja wzoru 1 · status: **bez przypadku referencyjnego i wyroczni** (`unreferenced`)
+> **Strefy stanów niskich, średnich i wysokich według Rybczyńskiego (NTW, STW, WTW)** · specyfikacja [`rybczynski_zones`](../FORMULAS.md#rybczynski_zones) · wersja wzoru 2 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
-> H_{NTW} = c_{\arg\max_i f_i},\quad H_{STW} = c_{\min\{i:\, D_i < 50\%\}},\quad D_i = 100 - \sum_{j<i} f_j,\quad f_j = \frac{100\,n_j}{\sum n}
+> D_i = 1 - \frac{\sum_{j<i} n_j}{\sum_j n_j},\quad h_i = \frac{e_i - e_a}{e_b - e_a},\quad H_{STW} = e_u,\ u = \max \arg\min_i (D_i + h_i),\quad H_{NTW} = \frac{e_m + e_{m+1}}{2},\ m = \arg\max_{j<u} n_j
 > $$
 >
 > **Dane wejściowe**
 >
 > | Symbol | Argument | Znaczenie | Jednostka | Zakres fizyczny | Zakres stosowalności | Zakres typowy |
 > |---|---|---|---|---|---|---|
-> | $e$ | `bin_edges` (ciąg) | Granice klas stanów, rosnące | cm | (−∞; ∞) | nie podano w źródłach | [−10; 340] (źr. 2) |
-> | $n$ | `counts` (ciąg) | Liczba stanów w każdej klasie | – | [0; ∞) | nie podano w źródłach | [0; 820] (źr. 3) |
+> | $e$ | `bin_edges` (ciąg) | Granice klas stanów, rosnące | cm | (−∞; ∞) | nie podano w źródłach | [−10; 340] (źr. 4) |
+> | $n$ | `counts` (ciąg) | Liczba stanów w każdej klasie | – | [0; ∞) | nie podano w źródłach | [0; 820] (źr. 5) |
 >
 > **Wyniki**
 >
 > | Symbol | Wynik | Znaczenie | Jednostka | Zakres fizyczny |
 > |---|---|---|---|---|
-> | $H_{NTW}$ | `ntw_upper` | Górna granica niskiego tła wodnego (NTW) | cm | (−∞; ∞) |
-> | $H_{STW}$ | `stw_upper` | Górna granica średniego tła wodnego (STW) | cm | (−∞; ∞) |
+> | $H_{NTW}$ | `ntw_upper` | Górna granica stanów niskich (NTW) | cm | (−∞; ∞) |
+> | $H_{STW}$ | `stw_upper` | Górna granica stanów średnich (STW) | cm | (−∞; ∞) |
 >
 > **Warunki**
 >
 > | Warunek | Nazwa | Gdy nie jest spełniony | Źródło |
 > |---|---|---|---|
-> | jedna liczebność na każdą klasę między dwiema granicami | `one_count_per_class` | odmowa obliczeń: wartości niemożliwe fizycznie | (źr. 1) |
-> | e[i+1] > e[i]: klasy o dodatniej szerokości, od najniższego stanu w górę | `edges_increasing` | odmowa obliczeń: wartości niemożliwe fizycznie | (źr. 1) |
-> | sum(n) > 0: częstości wymagają stanów | `some_levels` | odmowa obliczeń: wzór jest nieokreślony | (źr. 1) |
+> | jedna liczebność na każdą klasę między dwiema granicami | `one_count_per_class` | odmowa obliczeń: wartości niemożliwe fizycznie | (źr. 2) |
+> | e[i+1] > e[i]: klasy o dodatniej szerokości, od najniższego stanu w górę | `edges_increasing` | odmowa obliczeń: wartości niemożliwe fizycznie | (źr. 2) |
+> | sum(n) > 0: częstości wymagają stanów | `some_levels` | odmowa obliczeń: wzór jest nieokreślony | (źr. 2) |
 >
 > **Stałe**
 >
 > | Symbol | Stała | Znaczenie | Wartość | Jednostka | Źródło |
 > |---|---|---|---|---|---|
-> | – | `duration_limit_pct` | Graniczny czas trwania stanów wyznaczający górną granicę STW | 50 | % | (źr. 1) |
+> | – | `touch_tolerance` | Różnica sum D + h, poniżej której punkty krzywej są styczne razem | 1·10⁻¹² | – | (źr. 6) |
 >
 > **Konwencje**
 >
-> - granice są środkami klas: NTW kończy się w środku najliczniejszej klasy (pierwszej z równolicznych), STW w środku pierwszej klasy, na której dolnej granicy czas trwania (udział stanów równych tej granicy lub wyższych) jest mniejszy niż 50 %
-> - gdy żadna klasa nie ma czasu trwania poniżej 50 % albo STW nie leżałaby powyżej NTW, STW kończy się w środku klasy następnej po najliczniejszej; gdy jest to ostatnia klasa, o jedną szerokość klasy powyżej NTW, poza najwyższą granicą (WTW biegnie wtedy wstecz)
+> - krzywa czasu trwania to łamana przez granice klas: udział czasu D ze stanem równym granicy lub wyższym względem jej wysokości h nad najniższą; obie osie są udziałami rozpiętości samej krzywej, więc cięciwa od jej najwyższego punktu (D 0, h 1) do najniższego (D 1, h 0) ma nachylenie -1
+> - styczna równoległa do cięciwy pozostaje nią przy każdej skali i każdym początku osi („na krzywych w dowolnej skali narysowanych”, s. 96), więc granice nie zależą od jednostki stanów, zera wodowskazu ani jednostki czasu (skalowania `levels` i `counts`); klasy, które polecenie i klasa wyznaczają od pełnej jednostki stanów, mogą być inne w cm niż w m
+> - z kilku punktów styczności granicą jest najwyższy: klasa trwająca tyle, ile klasa przeciętna, nie jest wysoka, tak jak w drugiej regule źródła
+> - druga reguła źródła (s. 96): wysokie są klasy trwające krócej niż klasa przeciętna. Granice są te same, gdy każda klasa nad punktem styczności trwa krócej niż przeciętna, a klasa pod nim nie; Hydrolog stosuje styczną i nie ma opcji dla drugiej reguły
+> - gdy żaden punkt nie leży pod cięciwą (jedna klasa, klasy równie długie, najdłużej trwa klasa najwyższa), żaden stan nie jest wysoki: STW kończy się na najwyższej granicy, a WTW jest puste
+> - NTW kończy się w środku najczęstszej klasy, czyli na stanie modalnym (Piątek 1996, s. 98), pierwszej z równych, spośród klas pod punktem styczności; źródło mówi o najdłużej trwającym stanie niskim, a przy histogramie o kilku maksimach o najniższym przegięciu krzywej czasu trwania (s. 94), które może leżeć przy niższym maksimum
+> - górna granica jest granicą klasy, więc jest znana z dokładnością do jednej klasy; źródło bierze klasy co 10 cm, a klasy co 25 cm już zmieniają krzywą (s. 81)
+> - cięciwa kończy się na najwyższym stanie szeregu, więc jedno wyjątkowe wezbranie podnosi górną granicę; źródło brało od 20 do 25 lat (s. 96) i nie podaje najmniejszej długości szeregu
+> - źródło mówi o stanach niskich, średnich i wysokich; nazwy NTW, STW i WTW są Hydrologu
 > - klasy i liczebności ze specyfikacji `water_level_frequency` (Tier B), stany w cm albo m
 >
 > **Założenia**
 >
-> - stany z długiego szeregu, dobowe lub częstsze, przy jednym zerze wodowskazu
+> - stany z wielu lat, dobowe lub częstsze, przy jednym zerze wodowskazu i jednym korycie: przesunięte zero miesza dwie krzywe
+> - brak pewniejszych danych o brzegach albo o podstawach fal wezbraniowych, które źródło woli do wyznaczenia górnej granicy (s. 94-96)
+> - rzeki górskie i zasilane z gór, których krzywa czasu trwania załamuje się między stanami średnimi a wysokimi (s. 96); źródło stosowało regułę także do rzek nizinnych, na których bagna i jeziora wydłużają stany średnie
 >
-> **Zgodność z obserwacjami według źródeł:** brak: źródło Rybczyńskiego nie zostało sprawdzone
+> **Zgodność z obserwacjami według źródeł:** podręcznik z 1939 r. porównał punkt styczności z przekrojami: zgadza się dość dobrze ze średnią wysokością brzegów (s. 96), a najdłużej trwający stan niski ze stanem, od którego na rzekach górskich i mieszanych zaczyna się powolne opadanie w czasie posuchy (s. 94); na 54 polskich wodowskazach stany wysokie trwają średnio, zależnie od typu rzeki, od 23 do 43 dni w roku, średnie od 186 do 258, niskie od 76 do 136 (tabela 5, s. 97)
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
-> 1. Rybczyński, M. (1932). Kilka uwag o charakterystyce przepływów. Biuletyn Towarzystwa Geofizyków w Warszawie 4-5; and his lecture notes of 1923, not opened: the names NTW, STW and WTW and the limits of the zones are not confirmed from the source — *źródło niedostępne publicznie (dostarczone przez autora)*
-> 2. Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics rating-curve and IMGW-PIB 150170070 in ADR-0041, stages of -10 cm (below the gauge zero, the catalog's example) to 329 cm (station_daily.csv); 6 to 161 cm at 150170070
-> 3. Hydrolog's water level data: tests/fixtures/station_daily.csv and the classes of 5 to 20 cm of the catalog's and the tests' examples, 1,811 daily stages of 45 to 329 cm: classes of 10 cm hold up to 483 levels, of 20 cm up to 815
+> 1. Pomianowski, K., Rybczyński, M. and Wóycicki, K. (1939). Hydrologia, część III: Hydrografia i hydrometria wód powierzchniowych. Warszawa, ch. 12, 'Podział na strefy', pp. 92-98, after Rybczyński, M. (1932), Biuletyn Towarzystwa Geofizyków w Warszawie 4/5: the lower limit of the medium stages, the longest-lasting low stage (p. 94); their upper limit, the point where a line parallel to the chord between the highest and the lowest point of the duration curve touches the curve (p. 96); fig. 57, p. 95: both limits on a curve; table 5, p. 97: the duration of the zones at 54 Polish gauges <http://bcpw.bg.pw.edu.pl/Content/702/09prwhIII_podzial.pdf>
+> 2. Pomianowski, K., Rybczyński, M. and Wóycicki, K. (1939). Hydrologia, część III: Hydrografia i hydrometria wód powierzchniowych. Warszawa, ch. 11, pp. 77-81: stages in classes of 10 cm; the points of the frequency curve at the class marks (p. 78), those of the duration curve at the class limits (p. 80); classes of 1 and 10 cm give almost the same curve, those of 25 cm a visibly different one (p. 81) <http://bcpw.bg.pw.edu.pl/Content/702/08prwhIII_zwiazki.pdf>
+> 3. Piątek, G. (1996). Sezonowa zmienność stanów wody polskich rzek przymorskich. Badania Fizjograficzne nad Polską Zachodnią, Seria A, Geografia Fizyczna 47: 93-100, p. 94: the zones by Rybczyński's method from classes of 10 cm; p. 98: in it the upper limit of the low stages is the modal stage <https://bibliotekanauki.pl/articles/2095701.pdf>
+> 4. Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics rating-curve and IMGW-PIB 150170070 in ADR-0041, stages of -10 cm (below the gauge zero, the catalog's example) to 329 cm (station_daily.csv); 6 to 161 cm at 150170070
+> 5. Hydrolog's water level data: tests/fixtures/station_daily.csv and the classes of 5 to 20 cm of the catalog's and the tests' examples, 1,811 daily stages of 45 to 329 cm: classes of 10 cm hold up to 483 levels, of 20 cm up to 815
+> 6. IEEE 754 double precision (float64), points whose D + h differ by the rounding of the shares and heights, a few 1e-16, touch together; the sums of two points that do not touch together differ by at least one over the number of levels times the number of classes
 >
 > Funkcja `hydrolog.hydrometrics.rating_curve.rybczynski_zones`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
@@ -1080,8 +1100,13 @@ zgłasza uwagę `unreferenced_formula`. Traktuj wynik jako przybliżenie.
 hydrolog hydrometrics water-level-zones --input-file docs/podrecznik/dane/klodzko_1951_2025.csv --value-column H
 ```
 
-Z 27 029 stanów dobowych z lat 1951–2025 w klasach co 10 cm Hydrolog wyznacza: NTW do 95 cm, STW od 95 do 105 cm i
-WTW powyżej 105 cm (do 670 cm). Najliczniejsza jest klasa 90–100 cm.
+Z 27 029 stanów dobowych z lat 1951–2025 w klasach co 10 cm Hydrolog wyznacza: NTW do 95 cm, STW od 95 do 160 cm i
+WTW powyżej 160 cm (do 670 cm). Najliczniejsza jest klasa 90–100 cm. Stany wysokie trwają tu średnio 9 dni w roku.
+
+**Wpływ długości szeregu.** Najwyższy stan szeregu jest końcem cięciwy, więc o granicy stanów wysokich decyduje też
+jedno największe wezbranie. W Kłodzku lata 1951–1980 dają granicę 140 cm, a lata 2016–2025, z wezbraniem z września
+2024 r., 165 cm; pojedyncze lata od 105 cm (2015) do 145 cm (2020). Podawaj szereg wieloletni i porównuj strefy
+wodowskazów tylko z tego samego okresu i przy tej samej szerokości klasy.
 
 **Zastrzeżenie.** Polecenie bierze wszystkie stany pliku. Tymczasem w Kłodzku ten sam przepływ odpowiadał w latach
 1951–1960 stanowi o ponad dwadzieścia centymetrów niższemu niż w latach 2001–2010 (p. 9.7), więc strefy całego
@@ -1184,10 +1209,12 @@ zawiera 366. dnia lat przestępnych.
 - Pardé M. (1933) Fleuves et rivières. Armand Colin, Paryż. Niedostępne.
 - Perz A. (2019) Cechy reżimu odpływu rzek Kotliny Kłodzkiej. Badania Fizjograficzne, Seria A – Geografia Fizyczna
   10 (A70), 65–83. doi:10.14746/bfg.2019.10.6
+- Piątek G. (1996) Sezonowa zmienność stanów wody polskich rzek przymorskich. Badania Fizjograficzne nad Polską
+  Zachodnią, Seria A, Geografia Fizyczna 47, 93–100. https://bibliotekanauki.pl/articles/2095701.pdf
+- Pomianowski K., Rybczyński M., Wóycicki K. (1939) Hydrologia, cz. III: Hydrografia i hydrometria wód powierzchniowych. Warszawa, rozdz. 11 i 12.
+  http://bcpw.bg.pw.edu.pl/Content/702/09prwhIII_podzial.pdf
 - Robson A., Reed D. (1999) Flood Estimation Handbook, t. 3: Statistical procedures for flood frequency estimation.
   Institute of Hydrology, Wallingford. Niedostępne.
-- Rybczyński M. (1923) skrypt wykładów; (1932) Kilka uwag o charakterystyce przepływów. Biuletyn Towarzystwa
-  Geofizyków w Warszawie 4–5. Niedostępne.
 - Sumner G., Homar V., Ramis C. (2001) Precipitation seasonality in eastern and southern coastal Spain. International
   Journal of Climatology 21, 219–247.
 - Walsh R.P.D., Lawler D.M. (1981) Rainfall seasonality: description, spatial patterns and change through time.

@@ -72,7 +72,7 @@
 | [Discharge at a water level by the power-law rating curve](#rating_curve) | `hydrolog.hydrometrics.rating_curve.rating_discharge` | oracle only | 1 | not measured |
 | [Rating curve Q = a (H - H0)^b fitted to stage-discharge pairs by least squares on Q](#rating_curve_fit) | `hydrolog.hydrometrics.rating_curve.fit_rating_curve` | oracle only | 2 | not measured |
 | [Plausibility of a rating curve as the curve of one stage-discharge relation (Hydrolog's rule of ADR-0041)](#rating_curve_plausibility) | `hydrolog.hydrometrics.rating_curve.rating_curve_plausibility` | unreferenced | 1 | not measured |
-| [Rybczyński's zones of low, medium and high background water levels (NTW, STW, WTW)](#rybczynski_zones) | `hydrolog.hydrometrics.rating_curve.rybczynski_zones` | unreferenced | 1 | not measured |
+| [Rybczyński's zones of low, medium and high stages (NTW, STW, WTW)](#rybczynski_zones) | `hydrolog.hydrometrics.rating_curve.rybczynski_zones` | referenced | 2 | not measured |
 
 <a id="block_hyetograph"></a>
 ### Block (uniform) design hyetograph
@@ -3576,6 +3576,7 @@ Plain text: `u = 1 for a source; else u = max(upstream) + 1 if two or more upstr
 
 **Conventions (CMP-2.3)**
 
+- a stream flows into one stream: StreamNetwork refuses a braided network, in which a segment divides, as for Shreve's magnitude; Gleyzer et al. (2004, JAWRA 40(4): 937-946) extend the order to such networks, which Hydrolog does not compute
 - a junction of three or more streams raises the order when at least two of them have the highest order
 - Shreve's magnitude, the sum of the upstream magnitudes, is another ordering (spec shreve_magnitude)
 
@@ -3624,6 +3625,7 @@ Plain text: `M = 1 for a source; else M = sum of the upstream magnitudes`
 **Sources**
 
 - Esri. How Stream Order works. ArcGIS Pro 3.8 documentation, Spatial Analyst, 'Shreve method': exterior links are of order 1 and the orders of interior links are additive, 1 and 1 give 2, 1 and 2 give 3, 2 and 3 give 5; the magnitude of a link is the number of upstream links (after Shreve 1966) (open) <https://pro.arcgis.com/en/pro-app/latest/tool-reference/spatial-analyst/how-stream-order-works.htm>
+- Shreve, R.L. (1967). Infinite topologically random channel networks. Journal of Geology 75(2): 178-186, p. 178: a channel network is one in which one, and only one, path exists between any two points, with no islands of major extent; p. 179: the two rules of the magnitude, 1 of an exterior link and the sum of the two that join (open) <https://pdodds.w3.uvm.edu/research/papers/others/1967/shreve1967a.pdf>
 - Shreve, R.L. (1966). Statistical law of stream numbers. Journal of Geology 74(1): 17-37, the magnitude of a link, the number of sources upstream of it: a source link is of magnitude 1 and the magnitudes add at every junction (not opened; the definition as Esri's documentation gives it) (open) <https://doi.org/10.1086/627137>
 
 **Variables**
@@ -3647,6 +3649,7 @@ Plain text: `M = 1 for a source; else M = sum of the upstream magnitudes`
 
 **Conventions (CMP-2.3)**
 
+- a link flows into one link: a braided network, in which a link divides, is no channel network (Shreve 1967, p. 178) and StreamNetwork refuses it, since every source above the divide would count once per arm
 - magnitudes of links, the segments between junctions, as the segments of StreamNetwork are
 - network stats --method shreve counts the links of each magnitude and gives no Horton ratios, which are defined for Strahler's orders
 
@@ -5378,19 +5381,21 @@ None.
 **Tests by class (CMP §6):** generated ranges and types (CMP-6.5); properties (CMP-6.5); numerical traps (CMP-6.6).
 
 <a id="rybczynski_zones"></a>
-### Rybczyński's zones of low, medium and high background water levels (NTW, STW, WTW)
+### Rybczyński's zones of low, medium and high stages (NTW, STW, WTW)
 
-`hydrolog.hydrometrics.rating_curve.rybczynski_zones` · family `classification` · formula_version 1 · status **unreferenced** · mutation score not measured
+`hydrolog.hydrometrics.rating_curve.rybczynski_zones` · family `classification` · formula_version 2 · status **referenced** · mutation score not measured
 
 $$
-H_{NTW} = c_{\arg\max_i f_i},\quad H_{STW} = c_{\min\{i:\, D_i < 50\%\}},\quad D_i = 100 - \sum_{j<i} f_j,\quad f_j = \frac{100\,n_j}{\sum n}
+D_i = 1 - \frac{\sum_{j<i} n_j}{\sum_j n_j},\quad h_i = \frac{e_i - e_a}{e_b - e_a},\quad H_{STW} = e_u,\ u = \max \arg\min_i (D_i + h_i),\quad H_{NTW} = \frac{e_m + e_{m+1}}{2},\ m = \arg\max_{j<u} n_j
 $$
 
-Plain text: `NTW ends at the centre of the most frequent class; STW at the centre of the first class i with D_i < 50 %, D_i = 100 - sum(f_j, j < i), f_j = 100 n_j / sum(n)`
+Plain text: `D_i = 1 - sum(n_j, j < i) / sum(n), the share of the time at or above the class limit e_i, and h_i = (e_i - e_a) / (e_b - e_a), e_a and e_b the lowest and the highest limit of the classes with levels; STW ends at e_u, u the highest i with the least D_i + h_i, the point where the parallel to the chord D + h = 1 touches the duration curve; NTW ends at the centre of the most frequent class below e_u`
 
 **Sources**
 
-- Rybczyński, M. (1932). Kilka uwag o charakterystyce przepływów. Biuletyn Towarzystwa Geofizyków w Warszawie 4-5; and his lecture notes of 1923, not opened: the names NTW, STW and WTW and the limits of the zones are not confirmed from the source (author-provided)
+- Pomianowski, K., Rybczyński, M. and Wóycicki, K. (1939). Hydrologia, część III: Hydrografia i hydrometria wód powierzchniowych. Warszawa, ch. 12, 'Podział na strefy', pp. 92-98, after Rybczyński, M. (1932), Biuletyn Towarzystwa Geofizyków w Warszawie 4/5: the lower limit of the medium stages, the longest-lasting low stage (p. 94); their upper limit, the point where a line parallel to the chord between the highest and the lowest point of the duration curve touches the curve (p. 96); fig. 57, p. 95: both limits on a curve; table 5, p. 97: the duration of the zones at 54 Polish gauges (open) <http://bcpw.bg.pw.edu.pl/Content/702/09prwhIII_podzial.pdf>
+- Pomianowski, K., Rybczyński, M. and Wóycicki, K. (1939). Hydrologia, część III: Hydrografia i hydrometria wód powierzchniowych. Warszawa, ch. 11, pp. 77-81: stages in classes of 10 cm; the points of the frequency curve at the class marks (p. 78), those of the duration curve at the class limits (p. 80); classes of 1 and 10 cm give almost the same curve, those of 25 cm a visibly different one (p. 81) (open) <http://bcpw.bg.pw.edu.pl/Content/702/08prwhIII_zwiazki.pdf>
+- Piątek, G. (1996). Sezonowa zmienność stanów wody polskich rzek przymorskich. Badania Fizjograficzne nad Polską Zachodnią, Seria A, Geografia Fizyczna 47: 93-100, p. 94: the zones by Rybczyński's method from classes of 10 cm; p. 98: in it the upper limit of the low stages is the modal stage (open) <https://bibliotekanauki.pl/articles/2095701.pdf>
 
 **Variables**
 
@@ -5403,15 +5408,15 @@ Plain text: `NTW ends at the centre of the most frequent class; STW at the centr
 
 | Constraint | Class | Condition | Source |
 |---|---|---|---|
-| `one_count_per_class` | physical | one count per class between two edges | Rybczyński, M. (1932). Kilka uwag o charakterystyce przepływów. Biuletyn Towarzystwa Geofizyków w Warszawie 4-5; and his lecture notes of 1923, not opened: the names NTW, STW and WTW and the limits of the zones are not confirmed from the source |
-| `edges_increasing` | physical | e[i+1] > e[i]: classes of positive width, from the lowest level up | Rybczyński, M. (1932). Kilka uwag o charakterystyce przepływów. Biuletyn Towarzystwa Geofizyków w Warszawie 4-5; and his lecture notes of 1923, not opened: the names NTW, STW and WTW and the limits of the zones are not confirmed from the source |
-| `some_levels` | precondition | sum(n) > 0: the frequencies need levels | Rybczyński, M. (1932). Kilka uwag o charakterystyce przepływów. Biuletyn Towarzystwa Geofizyków w Warszawie 4-5; and his lecture notes of 1923, not opened: the names NTW, STW and WTW and the limits of the zones are not confirmed from the source |
+| `one_count_per_class` | physical | one count per class between two edges | Pomianowski, K., Rybczyński, M. and Wóycicki, K. (1939). Hydrologia, część III: Hydrografia i hydrometria wód powierzchniowych. Warszawa, ch. 11, pp. 77-81: stages in classes of 10 cm; the points of the frequency curve at the class marks (p. 78), those of the duration curve at the class limits (p. 80); classes of 1 and 10 cm give almost the same curve, those of 25 cm a visibly different one (p. 81) |
+| `edges_increasing` | physical | e[i+1] > e[i]: classes of positive width, from the lowest level up | Pomianowski, K., Rybczyński, M. and Wóycicki, K. (1939). Hydrologia, część III: Hydrografia i hydrometria wód powierzchniowych. Warszawa, ch. 11, pp. 77-81: stages in classes of 10 cm; the points of the frequency curve at the class marks (p. 78), those of the duration curve at the class limits (p. 80); classes of 1 and 10 cm give almost the same curve, those of 25 cm a visibly different one (p. 81) |
+| `some_levels` | precondition | sum(n) > 0: the frequencies need levels | Pomianowski, K., Rybczyński, M. and Wóycicki, K. (1939). Hydrologia, część III: Hydrografia i hydrometria wód powierzchniowych. Warszawa, ch. 11, pp. 77-81: stages in classes of 10 cm; the points of the frequency curve at the class marks (p. 78), those of the duration curve at the class limits (p. 80); classes of 1 and 10 cm give almost the same curve, those of 25 cm a visibly different one (p. 81) |
 
 **Constants**
 
 | Constant | Symbol | Value | Unit | Source |
 |---|---|---|---|---|
-| `duration_limit_pct` |  | 50.0 | % | Rybczyński, M. (1932). Kilka uwag o charakterystyce przepływów. Biuletyn Towarzystwa Geofizyków w Warszawie 4-5; and his lecture notes of 1923, not opened: the names NTW, STW and WTW and the limits of the zones are not confirmed from the source |
+| `touch_tolerance` |  | 1e-12 | - | IEEE 754 double precision (float64), points whose D + h differ by the rounding of the shares and heights, a few 1e-16, touch together; the sums of two points that do not touch together differ by at least one over the number of levels times the number of classes |
 
 **Outputs**
 
@@ -5422,21 +5427,30 @@ Plain text: `NTW ends at the centre of the most frequent class; STW at the centr
 
 **Conventions (CMP-2.3)**
 
-- the limits are class centres: NTW ends at the centre of the most frequent class (the first of equal ones), STW at the centre of the first class at whose lower edge the duration (the share of levels at or above it) is below 50 %
-- when no class has a duration below 50 %, or STW would not lie above NTW, STW ends at the centre of the class above the most frequent one; when that is the last class, one class width above NTW, beyond the highest edge (WTW then runs backwards)
+- the duration curve is the line through the class limits, the share of the time D at or above a limit against its height h over the lowest one; both axes are shares of the curve's own spans, so the chord from the highest point (D 0, h 1) to the lowest (D 1, h 0) has the slope -1
+- a tangent parallel to a chord stays one under any scale and origin of the axes ('na krzywych w dowolnej skali narysowanych', p. 96): the limits do not depend on the unit of the levels, the gauge zero or the unit of time (scalings levels and counts); the classes, which command and class draw from a whole unit of the levels, may differ between cm and m
+- of several touching points the highest is the limit: a class as long as the average one is not high, as in the source's second rule
+- the source's second rule (p. 96): high are the classes that last less than the average class. The limits agree where every class above the tangent point is shorter than the average and the one below it is not; Hydrolog takes the tangent and no option for the second rule
+- without a point below the chord (one class, classes of equal duration, a highest class that lasts the longest) no stage is high: STW ends at the highest limit and WTW is empty
+- NTW ends at the class mark of the most frequent class, the mode (Piątek 1996, p. 98), the first of equal ones, among the classes below the tangent point: the source asks for the longest-lasting low stage, and on a histogram of several modes for the lowest inflexion of the duration curve (p. 94), which may lie at a lower mode than this one
+- the upper limit is a class limit, so it is known to one class; classes of 10 cm are the source's, and 25 cm already change the curve (p. 81)
+- the chord ends at the highest stage of the record, so one extraordinary flood raises the upper limit; the source took 20 to 25 years (p. 96) and gives no least length
+- the source says low, medium and high stages (stany niskie, średnie, wysokie); the names NTW, STW and WTW are Hydrolog's
 - the classes and counts of spec water_level_frequency (Tier B), levels in cm or m
 
 **Assumptions**
 
-- the levels of a long series, daily or more often, of one gauge zero
+- the levels of many years, daily or more often, of one gauge zero and one channel: a moved zero mixes two curves
+- no surer data on the banks or on the bases of the flood waves, which the source prefers for the upper limit (pp. 94-96)
+- mountain rivers and rivers fed from the mountains, whose duration curve bends between the medium and the high stages (p. 96); the source applied the rule to lowland rivers too, where bogs and lakes lengthen the medium stages
 
-**Validation:** none: Rybczyński's source was not opened
+**Validation:** the 1939 textbook compared the tangent point with cross-sections, where it agrees fairly well with the mean height of the banks (p. 96), and the longest-lasting low stage with the stage where the slow recession of dry spells begins on mountain and mixed rivers (p. 94); at 54 Polish gauges the high stages last 23 to 43 days a year on average by type of river, the medium 186 to 258, the low 76 to 136 (table 5, p. 97)
 
-**Notices:** `unreferenced_formula`
+**Notices:** none
 
 **Numerical traps (CMP-6.6)**
 
-- `class_limit`: limit half_duration: a duration of exactly 50 %; limit fallbacks: equal most frequent classes
+- `class_limit`: limits several_points, no_high_stage and two_peaks: equal distances, a curve without a point below its chord and a mode above the tangent point
 - `gap_propagation`: type cases bin_edges-nan_element and counts-nan_element: a gap is refused
 
 **Properties (CMP-6.5)**
@@ -5444,19 +5458,20 @@ Plain text: `NTW ends at the centre of the most frequent class; STW at the centr
 - units: homogeneous
 - scaling `levels`: inputs times 2^e (`bin_edges` e = 1.0) give outputs times 2^e (`ntw_upper` e = 1.0, `stw_upper` e = 1.0)
 - scaling `counts`: inputs times 2^e (`counts` e = 1.0) give outputs times 2^e (none)
-- limit `worked_example`: the most frequent class and the duration below 50 %
-- limit `fallbacks`: STW when no duration falls below 50 % and when the most frequent class is the last; of equal classes, the first
-- limit `half_duration`: a duration of exactly 50 % is not below it
+- limit `worked_example`: the least sum of the duration and the height of a class limit
+- limit `several_points`: of several touching points the highest
+- limit `no_high_stage`: a constant stage and a curve above its chord have no high stages
+- limit `two_peaks`: a most frequent class above the tangent point is no low stage
 
 **Reference cases (CMP-6.1)**
 
-None.
+- `tests/fixtures/formulas/water-level-zones-cases.json`
 
 **Oracles (CMP-6.2 to CMP-6.4)**
 
 None.
 
-**Tests by class (CMP §6):** generated ranges and types (CMP-6.5); properties (CMP-6.5); numerical traps (CMP-6.6).
+**Tests by class (CMP §6):** reference cases (CMP-6.1); generated ranges and types (CMP-6.5); properties (CMP-6.5); numerical traps (CMP-6.6).
 
 ## Tier B
 
@@ -5479,7 +5494,7 @@ None.
 | `level_pool_substeps` | `hydrolog.routing.level_pool.timestep_limit_min` | the longest step a storage-outflow table allows a run, 2 min(dS/dO) / N over the segments from the state at rest under the lowest flow of the run to the first row that reaches its largest, in min (the precondition timestep_within_limit of the spec level_pool); LevelPoolReach divides a longer step into the fewest equal sub-steps that meet it, each end to 1e-9 of itself, the inflow linear between the ordinates, and reads the outflow back at the original ordinates (notice timestep_refined) | – | the rule per segment is stricter than NEH 630's for the whole curve, dt <= 2 S/O at every row (the working curve right of the line of equal values), which lets the outflow overshoot the inflow peak on a table whose slope changes sharply (ADR-0008); more than 100 sub-steps or more ordinates than the limit are refused (unstable_timestep), and so is a segment the run reaches without storage (working_curve) | USDA-NRCS (2014). National Engineering Handbook, Part 630 Hydrology, Chapter 17: Flood Routing (210-VI-NEH, Amendment 69, April 2014), pp. 17-10 to 17-11: negative outflows whenever dt > 2 S2/O2; a working curve left of the line of equal values is discarded and computed again with a smaller dt, which WinTR-20 adjusts internally |
 | `level_pool_initial_outflow` | `hydrolog.routing.level_pool.LevelPoolReach._initial` | the outflow the pools start at rest with: the run's initial outflow (routing_initial_state), taken at the end of the table when it lies beyond it by at most 1e-9 of the table's largest outflow (at least 1e-9 m3/s); further beyond, it is refused (initial_outflow_m3s, minimum or maximum) | – | the table covers the run, never an extrapolation; the beyond is rounding, not data | US Army Corps of Engineers, Hydrologic Engineering Center. HEC-HMS Technical Reference Manual, Channel Flow: Modified Puls Model, Required Parameters: the initial storage is computed from the initial outflow and the storage vs. discharge relationship |
 | `level_pool_stage` | `hydrolog.routing.level_pool._levels` | the stage of the last pool at every ordinate: the table's stage column at the pool's storage, linear between the rows; the peak stage and its time are its largest value and the first ordinate that has it, as the peak storage and its time are of the storage of all pools | – | the stage only reports, it does not enter the routing: for a reservoir (one pool) the level of the pool, for sub-reaches the level of the last | USDA-NRCS (2014). National Engineering Handbook, Part 630 Hydrology, Chapter 17: Flood Routing (210-VI-NEH, Amendment 69, April 2014), example 17-2, p. 17-25: the peak elevation and storage interpolated from the elevation-discharge and elevation-storage data of table 17-11 |
-| `junction_sum` | `hydrolog.routing.network._sum` | the hydrograph of a junction: the sum of its inflows ordinate by ordinate on the longest of their axes, a shorter one held at its last value | – | one time step and one start for every source of a network, no resampling; holding a truncated outflow (tail_truncated) at a value above zero adds volume downstream, which the upstream warning names | Hydrolog's computation paths, section 3.9.7, and ADR-0008, docs/COMPUTATION_PATHS.md, Time axes: a junction holds a shorter hydrograph at its last value; one step, nothing resampled |
+| `junction_sum` | `hydrolog.routing.network._sum` | the hydrograph of a junction: the sum of its inflows ordinate by ordinate on the longest of their axes, a shorter one held at its last value | – | one time step and one start for every source of a network, no resampling; a hydrograph that ends above zero (a truncated outflow, the direct runoff of Nash's or Clark's unit hydrograph, a given series with a base flow) adds volume when it is held, which the notice junction_tail_held gives in m3 and in percent of the volume of the inflows above 0.1 % of it | Hydrolog's computation paths, section 3.9.7, and ADR-0008, docs/COMPUTATION_PATHS.md, Time axes: a junction holds a shorter hydrograph at its last value; one step, nothing resampled |
 | `mean_width` | `hydrolog.morphometry.geometric.WatershedGeometry.width_km` | W = A / L, the mean width of the watershed [km] | – | L as length_km of WatershedGeometry (the straight line or the longest flow path); Baścik's B divides by the valley length Lm | Baścik, M. (2006). Parametry fizjograficzne. In: Pociask-Karteczka, J. (ed.), Zlewnia. Właściwości i procesy. Wydawnictwo Uniwersytetu Jagiellońskiego, Kraków, pp. 21-34, p. 21: średnia szerokość zlewni B = A / Lm |
 | `midpoint_elevation` | `hydrolog.morphometry.terrain.TerrainAnalysis` | H_mean = (Hmin + Hmax) / 2, the mean elevation TerrainAnalysis assumes when none is given [m a.s.l.] | – | an approximation, with the notice mean_elevation_approximated where Hydrolog reports it; the area-weighted mean of the DEM (Baścik 2006, eq. 1.2.8, HypsometricCurve.mean_elevation) is to be preferred | Baścik, M. (2006). Parametry fizjograficzne. In: Pociask-Karteczka, J. (ed.), Zlewnia. Właściwości i procesy. Wydawnictwo Uniwersytetu Jagiellońskiego, Kraków, pp. 21-34, eq. (1.2.5): the mean elevation approximated by the mean of the highest and the lowest |
 | `hypsometric_curve` | `hydrolog.morphometry.hypsometry.HypsometricCurve.generate_curve` | relative heights h/H = (t - min) / (max - min) at n equally spaced thresholds t and the relative areas a/A of the cells at or above each | – | exceedance (area above), Strahler's percentage hypsometric curve; the first relative area is 1 | Strahler, A.N. (1952). Hypsometric (area-altitude) analysis of erosional topography. Geological Society of America Bulletin 63: 1117-1142, Fig. 3 and 'Integration of the hypsometric function': the integral is the area under the percentage hypsometric curve, relative area a/A above relative height h/H, over the unit square; the stages in the text with Fig. 7 (a copy of the article) |

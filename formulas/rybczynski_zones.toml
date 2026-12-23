@@ -1,17 +1,17 @@
 schema = "nogat-formula-card/1"
 name = "rybczynski_zones"
-title = "Rybczyński's zones of low, medium and high background water levels (NTW, STW, WTW)"
+title = "Rybczyński's zones of low, medium and high stages (NTW, STW, WTW)"
 function = "hydrolog.hydrometrics.rating_curve.rybczynski_zones"
 family = "classification"
-formula_version = 1
-status = "unreferenced"
-equation = "NTW ends at the centre of the most frequent class; STW at the centre of the first class i with D_i < 50 %, D_i = 100 - sum(f_j, j < i), f_j = 100 n_j / sum(n)"
-latex = "H_{NTW} = c_{\\arg\\max_i f_i},\\quad H_{STW} = c_{\\min\\{i:\\, D_i < 50\\%\\}},\\quad D_i = 100 - \\sum_{j<i} f_j,\\quad f_j = \\frac{100\\,n_j}{\\sum n}"
-validation = "none: Rybczyński's source was not opened"
-conventions = ["the limits are class centres: NTW ends at the centre of the most frequent class (the first of equal ones), STW at the centre of the first class at whose lower edge the duration (the share of levels at or above it) is below 50 %", "when no class has a duration below 50 %, or STW would not lie above NTW, STW ends at the centre of the class above the most frequent one; when that is the last class, one class width above NTW, beyond the highest edge (WTW then runs backwards)", "the classes and counts of spec water_level_frequency (Tier B), levels in cm or m"]
-assumptions = ["the levels of a long series, daily or more often, of one gauge zero"]
-notices = ["unreferenced_formula"]
-reference_cases = []
+formula_version = 2
+status = "referenced"
+equation = "D_i = 1 - sum(n_j, j < i) / sum(n), the share of the time at or above the class limit e_i, and h_i = (e_i - e_a) / (e_b - e_a), e_a and e_b the lowest and the highest limit of the classes with levels; STW ends at e_u, u the highest i with the least D_i + h_i, the point where the parallel to the chord D + h = 1 touches the duration curve; NTW ends at the centre of the most frequent class below e_u"
+latex = "D_i = 1 - \\frac{\\sum_{j<i} n_j}{\\sum_j n_j},\\quad h_i = \\frac{e_i - e_a}{e_b - e_a},\\quad H_{STW} = e_u,\\ u = \\max \\arg\\min_i (D_i + h_i),\\quad H_{NTW} = \\frac{e_m + e_{m+1}}{2},\\ m = \\arg\\max_{j<u} n_j"
+validation = "the 1939 textbook compared the tangent point with cross-sections, where it agrees fairly well with the mean height of the banks (p. 96), and the longest-lasting low stage with the stage where the slow recession of dry spells begins on mountain and mixed rivers (p. 94); at 54 Polish gauges the high stages last 23 to 43 days a year on average by type of river, the medium 186 to 258, the low 76 to 136 (table 5, p. 97)"
+conventions = ["the duration curve is the line through the class limits, the share of the time D at or above a limit against its height h over the lowest one; both axes are shares of the curve's own spans, so the chord from the highest point (D 0, h 1) to the lowest (D 1, h 0) has the slope -1", "a tangent parallel to a chord stays one under any scale and origin of the axes ('na krzywych w dowolnej skali narysowanych', p. 96): the limits do not depend on the unit of the levels, the gauge zero or the unit of time (scalings levels and counts); the classes, which command and class draw from a whole unit of the levels, may differ between cm and m", "of several touching points the highest is the limit: a class as long as the average one is not high, as in the source's second rule", "the source's second rule (p. 96): high are the classes that last less than the average class. The limits agree where every class above the tangent point is shorter than the average and the one below it is not; Hydrolog takes the tangent and no option for the second rule", "without a point below the chord (one class, classes of equal duration, a highest class that lasts the longest) no stage is high: STW ends at the highest limit and WTW is empty", "NTW ends at the class mark of the most frequent class, the mode (Piątek 1996, p. 98), the first of equal ones, among the classes below the tangent point: the source asks for the longest-lasting low stage, and on a histogram of several modes for the lowest inflexion of the duration curve (p. 94), which may lie at a lower mode than this one", "the upper limit is a class limit, so it is known to one class; classes of 10 cm are the source's, and 25 cm already change the curve (p. 81)", "the chord ends at the highest stage of the record, so one extraordinary flood raises the upper limit; the source took 20 to 25 years (p. 96) and gives no least length", "the source says low, medium and high stages (stany niskie, średnie, wysokie); the names NTW, STW and WTW are Hydrolog's", "the classes and counts of spec water_level_frequency (Tier B), levels in cm or m"]
+assumptions = ["the levels of many years, daily or more often, of one gauge zero and one channel: a moved zero mixes two curves", "no surer data on the banks or on the bases of the flood waves, which the source prefers for the upper limit (pp. 94-96)", "mountain rivers and rivers fed from the mountains, whose duration curve bends between the medium and the high stages (p. 96); the source applied the rule to lowland rivers too, where bogs and lakes lengthen the medium stages"]
+notices = []
+reference_cases = ["tests/fixtures/formulas/water-level-zones-cases.json"]
 oracles = []
 tables = []
 
@@ -33,7 +33,7 @@ ntw_upper = 1.0
 stw_upper = 1.0
 
 [properties.scalings.tolerance]
-reason = "centres and widths of doubled edges double exactly, but below the smallest normal float"
+reason = "centres and shares of doubled edges are exact, but below the smallest normal float"
 abs = 2.2250738585072014e-308
 
 [[properties.scalings]]
@@ -45,25 +45,42 @@ counts = 1.0
 [properties.scalings.outputs]
 
 [properties.scalings.tolerance]
-reason = "doubled counts give the same frequencies to the last bit"
+reason = "doubled counts give the same shares to the last bit"
 abs = 0.0
 
 [[properties.limits]]
 name = "worked_example"
-text = "the most frequent class and the duration below 50 %"
+text = "the least sum of the duration and the height of a class limit"
 
 [[properties.limits]]
-name = "fallbacks"
-text = "STW when no duration falls below 50 % and when the most frequent class is the last; of equal classes, the first"
+name = "several_points"
+text = "of several touching points the highest"
 
 [[properties.limits]]
-name = "half_duration"
-text = "a duration of exactly 50 % is not below it"
+name = "no_high_stage"
+text = "a constant stage and a curve above its chord have no high stages"
+
+[[properties.limits]]
+name = "two_peaks"
+text = "a most frequent class above the tangent point is no low stage"
 
 [[sources]]
-citation = "Rybczyński, M. (1932). Kilka uwag o charakterystyce przepływów. Biuletyn Towarzystwa Geofizyków w Warszawie 4-5; and his lecture notes of 1923"
-access = "author-provided"
-locator = "not opened: the names NTW, STW and WTW and the limits of the zones are not confirmed from the source"
+citation = "Pomianowski, K., Rybczyński, M. and Wóycicki, K. (1939). Hydrologia, część III: Hydrografia i hydrometria wód powierzchniowych. Warszawa"
+access = "open"
+locator = "ch. 12, 'Podział na strefy', pp. 92-98, after Rybczyński, M. (1932), Biuletyn Towarzystwa Geofizyków w Warszawie 4/5: the lower limit of the medium stages, the longest-lasting low stage (p. 94); their upper limit, the point where a line parallel to the chord between the highest and the lowest point of the duration curve touches the curve (p. 96); fig. 57, p. 95: both limits on a curve; table 5, p. 97: the duration of the zones at 54 Polish gauges"
+url = "http://bcpw.bg.pw.edu.pl/Content/702/09prwhIII_podzial.pdf"
+
+[[sources]]
+citation = "Pomianowski, K., Rybczyński, M. and Wóycicki, K. (1939). Hydrologia, część III: Hydrografia i hydrometria wód powierzchniowych. Warszawa"
+access = "open"
+locator = "ch. 11, pp. 77-81: stages in classes of 10 cm; the points of the frequency curve at the class marks (p. 78), those of the duration curve at the class limits (p. 80); classes of 1 and 10 cm give almost the same curve, those of 25 cm a visibly different one (p. 81)"
+url = "http://bcpw.bg.pw.edu.pl/Content/702/08prwhIII_zwiazki.pdf"
+
+[[sources]]
+citation = "Piątek, G. (1996). Sezonowa zmienność stanów wody polskich rzek przymorskich. Badania Fizjograficzne nad Polską Zachodnią, Seria A, Geografia Fizyczna 47: 93-100"
+access = "open"
+locator = "p. 94: the zones by Rybczyński's method from classes of 10 cm; p. 98: in it the upper limit of the low stages is the modal stage"
+url = "https://bibliotekanauki.pl/articles/2095701.pdf"
 
 [[variables]]
 name = "bin_edges"
@@ -126,9 +143,10 @@ class = "physical"
 text = "one count per class between two edges"
 
 [constraints.source]
-citation = "Rybczyński, M. (1932). Kilka uwag o charakterystyce przepływów. Biuletyn Towarzystwa Geofizyków w Warszawie 4-5; and his lecture notes of 1923"
-access = "author-provided"
-locator = "not opened: the names NTW, STW and WTW and the limits of the zones are not confirmed from the source"
+citation = "Pomianowski, K., Rybczyński, M. and Wóycicki, K. (1939). Hydrologia, część III: Hydrografia i hydrometria wód powierzchniowych. Warszawa"
+access = "open"
+locator = "ch. 11, pp. 77-81: stages in classes of 10 cm; the points of the frequency curve at the class marks (p. 78), those of the duration curve at the class limits (p. 80); classes of 1 and 10 cm give almost the same curve, those of 25 cm a visibly different one (p. 81)"
+url = "http://bcpw.bg.pw.edu.pl/Content/702/08prwhIII_zwiazki.pdf"
 
 [[constraints]]
 name = "edges_increasing"
@@ -136,9 +154,10 @@ class = "physical"
 text = "e[i+1] > e[i]: classes of positive width, from the lowest level up"
 
 [constraints.source]
-citation = "Rybczyński, M. (1932). Kilka uwag o charakterystyce przepływów. Biuletyn Towarzystwa Geofizyków w Warszawie 4-5; and his lecture notes of 1923"
-access = "author-provided"
-locator = "not opened: the names NTW, STW and WTW and the limits of the zones are not confirmed from the source"
+citation = "Pomianowski, K., Rybczyński, M. and Wóycicki, K. (1939). Hydrologia, część III: Hydrografia i hydrometria wód powierzchniowych. Warszawa"
+access = "open"
+locator = "ch. 11, pp. 77-81: stages in classes of 10 cm; the points of the frequency curve at the class marks (p. 78), those of the duration curve at the class limits (p. 80); classes of 1 and 10 cm give almost the same curve, those of 25 cm a visibly different one (p. 81)"
+url = "http://bcpw.bg.pw.edu.pl/Content/702/08prwhIII_zwiazki.pdf"
 
 [[constraints]]
 name = "some_levels"
@@ -146,26 +165,27 @@ class = "precondition"
 text = "sum(n) > 0: the frequencies need levels"
 
 [constraints.source]
-citation = "Rybczyński, M. (1932). Kilka uwag o charakterystyce przepływów. Biuletyn Towarzystwa Geofizyków w Warszawie 4-5; and his lecture notes of 1923"
-access = "author-provided"
-locator = "not opened: the names NTW, STW and WTW and the limits of the zones are not confirmed from the source"
+citation = "Pomianowski, K., Rybczyński, M. and Wóycicki, K. (1939). Hydrologia, część III: Hydrografia i hydrometria wód powierzchniowych. Warszawa"
+access = "open"
+locator = "ch. 11, pp. 77-81: stages in classes of 10 cm; the points of the frequency curve at the class marks (p. 78), those of the duration curve at the class limits (p. 80); classes of 1 and 10 cm give almost the same curve, those of 25 cm a visibly different one (p. 81)"
+url = "http://bcpw.bg.pw.edu.pl/Content/702/08prwhIII_zwiazki.pdf"
 
 [[constants]]
-name = "duration_limit_pct"
-value = 50.0
-unit = "%"
+name = "touch_tolerance"
+value = 1e-12
+unit = "-"
 
 [constants.source]
-citation = "Rybczyński, M. (1932). Kilka uwag o charakterystyce przepływów. Biuletyn Towarzystwa Geofizyków w Warszawie 4-5; and his lecture notes of 1923"
-access = "author-provided"
-locator = "not opened: the names NTW, STW and WTW and the limits of the zones are not confirmed from the source"
+citation = "IEEE 754 double precision (float64)"
+access = "open"
+locator = "points whose D + h differ by the rounding of the shares and heights, a few 1e-16, touch together; the sums of two points that do not touch together differ by at least one over the number of levels times the number of classes"
 
 [[outputs]]
 name = "ntw_upper"
 unit = "cm"
 kind = "real"
 symbol = "H_{NTW}"
-description = "The upper limit of the low background water (NTW)."
+description = "The upper limit of the low stages (NTW)."
 
 [outputs.physical]
 
@@ -174,14 +194,14 @@ name = "stw_upper"
 unit = "cm"
 kind = "real"
 symbol = "H_{STW}"
-description = "The upper limit of the medium background water (STW)."
+description = "The upper limit of the medium stages (STW)."
 
 [outputs.physical]
 
 [[traps]]
 name = "class_limit"
 description = "A value exactly at a limit of a published class or table."
-test = "limit half_duration: a duration of exactly 50 %; limit fallbacks: equal most frequent classes"
+test = "limits several_points, no_high_stage and two_peaks: equal distances, a curve without a point below its chord and a mode above the tangent point"
 
 [[traps]]
 name = "gap_propagation"
