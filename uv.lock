@@ -765,10 +765,10 @@ requires-dist = [
     { name = "mcp", marker = "extra == 'all'", specifier = ">=2.3,<3" },
     { name = "mcp", marker = "extra == 'mcp'", specifier = ">=2.3,<3" },
     { name = "numpy", specifier = ">=1.24" },
-    { name = "obserwator", marker = "extra == 'all'", git = "https://github.com/Daldek/Obserwator.git?tag=v3.11.1" },
-    { name = "obserwator", marker = "extra == 'gui'", git = "https://github.com/Daldek/Obserwator.git?tag=v3.11.1" },
-    { name = "obserwator", marker = "extra == 'pmaxtp'", git = "https://github.com/Daldek/Obserwator.git?tag=v3.11.1" },
-    { name = "obserwator", marker = "extra == 'server'", git = "https://github.com/Daldek/Obserwator.git?tag=v3.11.1" },
+    { name = "obserwator", marker = "extra == 'all'", git = "https://github.com/Daldek/Obserwator.git?rev=60bcdc15b669ccbde85f8a62f90e0a0403825aeb" },
+    { name = "obserwator", marker = "extra == 'gui'", git = "https://github.com/Daldek/Obserwator.git?rev=60bcdc15b669ccbde85f8a62f90e0a0403825aeb" },
+    { name = "obserwator", marker = "extra == 'pmaxtp'", git = "https://github.com/Daldek/Obserwator.git?rev=60bcdc15b669ccbde85f8a62f90e0a0403825aeb" },
+    { name = "obserwator", marker = "extra == 'server'", git = "https://github.com/Daldek/Obserwator.git?rev=60bcdc15b669ccbde85f8a62f90e0a0403825aeb" },
     { name = "platformdirs", specifier = ">=4.0" },
     { name = "pyproj", marker = "extra == 'all'", specifier = ">=3.6" },
     { name = "pyproj", marker = "extra == 'raster'", specifier = ">=3.6" },
@@ -780,8 +780,8 @@ requires-dist = [
     { name = "starlette", marker = "extra == 'all'", specifier = ">=1.10,<2" },
     { name = "starlette", marker = "extra == 'gui'", specifier = ">=1.10,<2" },
     { name = "starlette", marker = "extra == 'server'", specifier = ">=1.10,<2" },
-    { name = "statystyk", git = "https://github.com/Daldek/Statystyk?rev=v0.2.2" },
-    { name = "szkarpawa", git = "https://github.com/Daldek/Szkarpawa?rev=v0.5.0" },
+    { name = "statystyk", git = "https://github.com/Daldek/Statystyk?rev=7758148e48da765f9b2bc8f80ceee0844d89e326" },
+    { name = "szkarpawa", git = "https://github.com/Daldek/Szkarpawa?rev=c8f7213897b2fb5cc9d36ae6ad7c12ed4b24d616" },
     { name = "uvicorn", marker = "extra == 'all'", specifier = ">=0.54,<1" },
     { name = "uvicorn", marker = "extra == 'gui'", specifier = ">=0.54,<1" },
     { name = "uvicorn", marker = "extra == 'server'", specifier = ">=0.54,<1" },
@@ -1494,7 +1494,7 @@ wheels = [
 [[package]]
 name = "obserwator"
 version = "3.11.1"
-source = { git = "https://github.com/Daldek/Obserwator.git?tag=v3.11.1#fd2c333ff96c6935980f1fcb31bd933f325e2f2a" }
+source = { git = "https://github.com/Daldek/Obserwator.git?rev=60bcdc15b669ccbde85f8a62f90e0a0403825aeb#60bcdc15b669ccbde85f8a62f90e0a0403825aeb" }
 dependencies = [
     { name = "httpx" },
     { name = "platformdirs" },
@@ -2536,7 +2536,7 @@ wheels = [
 [[package]]
 name = "statystyk"
 version = "0.2.2"
-source = { git = "https://github.com/Daldek/Statystyk?rev=v0.2.2#41eec4dc1d6be1d816a30d9ff3102c1587d290bc" }
+source = { git = "https://github.com/Daldek/Statystyk?rev=7758148e48da765f9b2bc8f80ceee0844d89e326#7758148e48da765f9b2bc8f80ceee0844d89e326" }
 dependencies = [
     { name = "numpy" },
     { name = "scipy" },
@@ -2546,7 +2546,7 @@ dependencies = [
 [[package]]
 name = "szkarpawa"
 version = "0.5.0"
-source = { git = "https://github.com/Daldek/Szkarpawa?rev=v0.5.0#db16f06945d0f46308970d129fa4064d9314a74f" }
+source = { git = "https://github.com/Daldek/Szkarpawa?rev=c8f7213897b2fb5cc9d36ae6ad7c12ed4b24d616#c8f7213897b2fb5cc9d36ae6ad7c12ed4b24d616" }
 dependencies = [
     { name = "numpy" },
     { name = "platformdirs" },
