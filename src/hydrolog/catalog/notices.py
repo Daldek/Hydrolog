@@ -22,7 +22,7 @@ is the ``notices`` of Hydrolog's :class:`~szkarpawa.Tool`:
 
 ``route network`` starts the message of a node's notice with ``"<node id>: "`` and
 gives it ``details.node_id``. A routing model or a library warning has no other
-details there.
+details there; ``junction_tail_held`` has its values too.
 """
 
 from __future__ import annotations
@@ -45,8 +45,10 @@ from hydrolog._warnings import (
     NegativeQuantiles,
     PositionsIgnored,
     SmallSample,
+    UhDurationRaised,
     UhModelMismatch,
     UhSubsteps,
+    UhVolumeIncomplete,
     UnknownHyetographType,
 )
 
@@ -189,8 +191,18 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
     warning_spec(UnknownHyetographType),
     warning_spec(UhModelMismatch),
     warning_spec(UhSubsteps),
+    warning_spec(UhDurationRaised),
+    warning_spec(UhVolumeIncomplete),
     warning_spec(IuhPeakUndefined),
     warning_spec(PositionsIgnored),
+    NoticeSpec(
+        "junction_tail_held",
+        "warning",
+        "The hydrographs of {inflows} end above zero before the longest inflow of the "
+        "junction and are held at their last ordinates: {added_volume_m3:.4g} m³ added "
+        "({added_pct:.2g} % of the volume of the inflows)",
+        ("inflows", "added_volume_m3", "added_pct"),
+    ),
     own_text_spec(
         "tail_extended",
         "info",

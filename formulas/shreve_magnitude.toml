@@ -8,7 +8,7 @@ status = "referenced"
 equation = "M = 1 for a source; else M = sum of the upstream magnitudes"
 latex = "M = \\begin{cases} 1 & \\text{no upstream link} \\\\ \\sum_i M_i & \\text{otherwise} \\end{cases}"
 validation = "none: a classification of the links of a network"
-conventions = ["magnitudes of links, the segments between junctions, as the segments of StreamNetwork are", "network stats --method shreve counts the links of each magnitude and gives no Horton ratios, which are defined for Strahler's orders"]
+conventions = ["a link flows into one link: a braided network, in which a link divides, is no channel network (Shreve 1967, p. 178) and StreamNetwork refuses it, since every source above the divide would count once per arm", "magnitudes of links, the segments between junctions, as the segments of StreamNetwork are", "network stats --method shreve counts the links of each magnitude and gives no Horton ratios, which are defined for Strahler's orders"]
 assumptions = []
 notices = []
 reference_cases = ["tests/fixtures/formulas/morphometry-cases.json"]
@@ -41,6 +41,12 @@ citation = "Esri. How Stream Order works. ArcGIS Pro 3.8 documentation, Spatial 
 access = "open"
 locator = "'Shreve method': exterior links are of order 1 and the orders of interior links are additive, 1 and 1 give 2, 1 and 2 give 3, 2 and 3 give 5; the magnitude of a link is the number of upstream links (after Shreve 1966)"
 url = "https://pro.arcgis.com/en/pro-app/latest/tool-reference/spatial-analyst/how-stream-order-works.htm"
+
+[[sources]]
+citation = "Shreve, R.L. (1967). Infinite topologically random channel networks. Journal of Geology 75(2): 178-186"
+access = "open"
+locator = "p. 178: a channel network is one in which one, and only one, path exists between any two points, with no islands of major extent; p. 179: the two rules of the magnitude, 1 of an exterior link and the sum of the two that join"
+url = "https://pdodds.w3.uvm.edu/research/papers/others/1967/shreve1967a.pdf"
 
 [[sources]]
 citation = "Shreve, R.L. (1966). Statistical law of stream numbers. Journal of Geology 74(1): 17-37"

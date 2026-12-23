@@ -1065,7 +1065,7 @@ gotowy hydrogram albo liczy go z opadu metodą SCS-CN i hydrogramem jednostkowym
 >
 > **Definicja:** hydrogram węzła: suma jego dopływów rzędna po rzędnej na najdłuższej z ich osi czasu, przy czym krótszy hydrogram przedłuża się jego ostatnią wartością (źr. 1)
 >
-> **Konwencja:** jeden krok czasowy i jeden początek dla wszystkich źródeł sieci, bez przepróbkowania; przedłużenie obciętego odpływu (`tail_truncated`) wartością większą od zera dodaje objętość poniżej węzła, o czym informuje ostrzeżenie z odcinka powyżej
+> **Konwencja:** jeden krok czasowy i jeden początek dla wszystkich źródeł sieci, bez przepróbkowania; hydrogram, który kończy się przepływem większym od zera (obcięty odpływ, odpływ bezpośredni z hydrogramu jednostkowego Nasha albo Clarka, podany szereg z przepływem podstawowym), przedłużony dodaje objętość; uwaga `junction_tail_held` podaje ją w m3 i w procentach objętości dopływów, gdy przekracza 0,1 % tej objętości
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
@@ -1079,6 +1079,11 @@ gotowy hydrogram albo liczy go z opadu metodą SCS-CN i hydrogramem jednostkowym
 podanym przepływem odniesienia — suma przetransformowanych hydrogramów równa się przetransformowanej
 sumie. Zbiornik i Muskingum–Cunge z przepływem odniesienia z kulminacji dopływu są nieliniowe:
 kolejność sumowania i transformacji zmienia wtedy wynik.
+
+**Końce hydrogramów.** Węzeł przedłuża krótszy hydrogram jego ostatnią rzędną. Gdy nie jest ona zerem,
+a obok dopływa dużo dłuższy hydrogram, przybywa wody, której opad nie dał: zlewnia 10 km² z hydrogramem
+Clarka ($t_c$ = $R$ = 60 min) obok wolnej zlewni 50 km² dostała tak dodatkowe 15 % swojego odpływu.
+Kulminacji to zwykle nie zmienia, objętość tak; uwaga `junction_tail_held` podaje dodaną objętość.
 
 ### Przykład 6.9. Sieć do punktu A: Nysa Szalona i Kaczawa
 

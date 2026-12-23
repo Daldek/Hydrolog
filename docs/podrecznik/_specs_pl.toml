@@ -1138,10 +1138,11 @@ same_length = "jedna powierzchnia na każdą wysokość"
 positive_relief = "max(z) > min(z): wysokość względna h/H powstaje z dzielenia przez deniwelację"
 
 [formulas.strahler_order]
-en_sha256 = "766f555782e161e16f9cdb6901e7fe8b396e38380928713a56707915ceafffbf"
+en_sha256 = "c2e2ec2e7394a33cbae9fce02069e1fa9f2a65f13241b61bee1431defbd43fc1"
 title = "Rząd cieku poniżej węzła według Strahlera"
 validation = "brak: klasyfikacja cieków sieci rzecznej"
 conventions = [
+    "ciek wpływa do jednego cieku: StreamNetwork odmawia dla sieci roztokowej, w której odcinek się rozdziela, tak samo jak dla magnitudy Shreve'a; Gleyzer i in. (2004, JAWRA 40(4): 937-946) rozszerzają rząd na takie sieci, czego Hydrolog nie liczy",
     "węzeł trzech lub więcej cieków podnosi rząd, gdy co najmniej dwa z nich mają rząd najwyższy",
     "innym uporządkowaniem jest magnituda Shreve'a, czyli suma magnitud cieków powyżej węzła (specyfikacja `shreve_magnitude`)",
 ]
@@ -1156,10 +1157,11 @@ order = "Rząd cieku poniżej węzła według Strahlera"
 whole_orders = "rzędy są liczbami całkowitymi"
 
 [formulas.shreve_magnitude]
-en_sha256 = "e67ee2de8d21d31f11ba2cf4d45deb825272bdd43a601a1ba8ad3206989c3b5e"
+en_sha256 = "c40e179322ee71f43ecbe2fd206ae4460fe5c8b7691fa04ebb6d89f131fd954b"
 title = "Magnituda odcinka cieku poniżej węzła według Shreve'a"
 validation = "brak: klasyfikacja odcinków sieci rzecznej"
 conventions = [
+    "odcinek wpływa do jednego odcinka: sieć roztokowa, w której odcinek się rozdziela, nie jest siecią cieków (Shreve 1967, s. 178) i StreamNetwork odmawia, bo każde źródło powyżej rozdziału liczyłoby się raz na każde ramię",
     "magnitudy odcinków, czyli fragmentów cieków między węzłami, takich jak odcinki `StreamNetwork`",
     "`network stats --method shreve` liczy odcinki każdej magnitudy i nie podaje wskaźników Hortona, zdefiniowanych dla rzędów Strahlera",
 ]
@@ -1730,16 +1732,25 @@ lowest_exponent = "Dolna granica wiarygodnego wykładnika b"
 highest_exponent = "Górna granica wiarygodnego wykładnika b"
 
 [formulas.rybczynski_zones]
-en_sha256 = "c30b6214dbec7672a7db6a21e1dda91ede9e005383ee8c4554e10a5c1d7f000a"
-title = "Strefy niskiego, średniego i wysokiego tła wodnego według Rybczyńskiego (NTW, STW, WTW)"
-validation = "brak: źródło Rybczyńskiego nie zostało sprawdzone"
+en_sha256 = "77b4e0156ebeec8979c8b84445aa104555853e175e8797d91426510bb718bcd7"
+title = "Strefy stanów niskich, średnich i wysokich według Rybczyńskiego (NTW, STW, WTW)"
+validation = "podręcznik z 1939 r. porównał punkt styczności z przekrojami: zgadza się dość dobrze ze średnią wysokością brzegów (s. 96), a najdłużej trwający stan niski ze stanem, od którego na rzekach górskich i mieszanych zaczyna się powolne opadanie w czasie posuchy (s. 94); na 54 polskich wodowskazach stany wysokie trwają średnio, zależnie od typu rzeki, od 23 do 43 dni w roku, średnie od 186 do 258, niskie od 76 do 136 (tabela 5, s. 97)"
 conventions = [
-    "granice są środkami klas: NTW kończy się w środku najliczniejszej klasy (pierwszej z równolicznych), STW w środku pierwszej klasy, na której dolnej granicy czas trwania (udział stanów równych tej granicy lub wyższych) jest mniejszy niż 50 %",
-    "gdy żadna klasa nie ma czasu trwania poniżej 50 % albo STW nie leżałaby powyżej NTW, STW kończy się w środku klasy następnej po najliczniejszej; gdy jest to ostatnia klasa, o jedną szerokość klasy powyżej NTW, poza najwyższą granicą (WTW biegnie wtedy wstecz)",
+    "krzywa czasu trwania to łamana przez granice klas: udział czasu D ze stanem równym granicy lub wyższym względem jej wysokości h nad najniższą; obie osie są udziałami rozpiętości samej krzywej, więc cięciwa od jej najwyższego punktu (D 0, h 1) do najniższego (D 1, h 0) ma nachylenie -1",
+    "styczna równoległa do cięciwy pozostaje nią przy każdej skali i każdym początku osi („na krzywych w dowolnej skali narysowanych”, s. 96), więc granice nie zależą od jednostki stanów, zera wodowskazu ani jednostki czasu (skalowania `levels` i `counts`)",
+    "z kilku punktów styczności granicą jest najwyższy: klasa trwająca tyle, ile klasa przeciętna, nie jest wysoka, tak jak w drugiej regule źródła",
+    "druga reguła źródła (s. 96): wysokie są klasy trwające krócej niż klasa przeciętna. Granice są te same, gdy każda klasa nad punktem styczności trwa krócej niż przeciętna, a klasa pod nim nie; Hydrolog stosuje styczną i nie ma opcji dla drugiej reguły",
+    "gdy żaden punkt nie leży pod cięciwą (jedna klasa, klasy równie długie, najdłużej trwa klasa najwyższa), żaden stan nie jest wysoki: STW kończy się na najwyższej granicy, a WTW jest puste",
+    "NTW kończy się w środku najczęstszej klasy, czyli na stanie modalnym (Piątek 1996, s. 98), pierwszej z równych, spośród klas pod punktem styczności; źródło mówi o najdłużej trwającym stanie niskim, a przy histogramie o kilku maksimach o najniższym przegięciu krzywej czasu trwania (s. 94), które może leżeć przy niższym maksimum",
+    "górna granica jest granicą klasy, więc jest znana z dokładnością do jednej klasy; źródło bierze klasy co 10 cm, a klasy co 25 cm już zmieniają krzywą (s. 81)",
+    "cięciwa kończy się na najwyższym stanie szeregu, więc jedno wyjątkowe wezbranie podnosi górną granicę; źródło brało od 20 do 25 lat (s. 96) i nie podaje najmniejszej długości szeregu",
+    "źródło mówi o stanach niskich, średnich i wysokich; nazwy NTW, STW i WTW są Hydrologu",
     "klasy i liczebności ze specyfikacji `water_level_frequency` (Tier B), stany w cm albo m",
 ]
 assumptions = [
-    "stany z długiego szeregu, dobowe lub częstsze, przy jednym zerze wodowskazu",
+    "stany z wielu lat, dobowe lub częstsze, przy jednym zerze wodowskazu i jednym korycie: przesunięte zero miesza dwie krzywe",
+    "brak pewniejszych danych o brzegach albo o podstawach fal wezbraniowych, które źródło woli do wyznaczenia górnej granicy (s. 94-96)",
+    "rzeki górskie i zasilane z gór, których krzywa czasu trwania załamuje się między stanami średnimi a wysokimi (s. 96); źródło stosowało regułę także do rzek nizinnych, na których bagna i jeziora wydłużają stany średnie",
 ]
 
 [formulas.rybczynski_zones.variables]
@@ -1747,11 +1758,11 @@ bin_edges = "Granice klas stanów, rosnące"
 counts = "Liczba stanów w każdej klasie"
 
 [formulas.rybczynski_zones.outputs]
-ntw_upper = "Górna granica niskiego tła wodnego (NTW)"
-stw_upper = "Górna granica średniego tła wodnego (STW)"
+ntw_upper = "Górna granica stanów niskich (NTW)"
+stw_upper = "Górna granica stanów średnich (STW)"
 
 [formulas.rybczynski_zones.constants]
-duration_limit_pct = "Graniczny czas trwania stanów wyznaczający górną granicę STW"
+touch_tolerance = "Różnica sum D + h, poniżej której punkty krzywej są styczne razem"
 
 [formulas.rybczynski_zones.constraints]
 one_count_per_class = "jedna liczebność na każdą klasę między dwiema granicami"
@@ -2055,10 +2066,10 @@ definition = "stan wody w ostatnim zbiorniku w każdej rzędnej: wartość z kol
 convention = "stan wody jest tylko raportowany i nie wchodzi do transformacji: dla zbiornika retencyjnego (jednego zbiornika obliczeniowego) to poziom wody w zbiorniku, dla pododcinków — poziom w ostatnim z nich"
 
 [rules.junction_sum]
-en_sha256 = "321db014c27e78be013faedb71b1dfb77b56ba25602d6534716b13c4ddfffe6b"
+en_sha256 = "612b234069b51a2822fdc087e5f1aa7560fc213af52e79865996cd2257bc4a97"
 title = "Sumowanie hydrogramów w węźle sieci"
 definition = "hydrogram węzła: suma jego dopływów rzędna po rzędnej na najdłuższej z ich osi czasu, przy czym krótszy hydrogram przedłuża się jego ostatnią wartością"
-convention = "jeden krok czasowy i jeden początek dla wszystkich źródeł sieci, bez przepróbkowania; przedłużenie obciętego odpływu (`tail_truncated`) wartością większą od zera dodaje objętość poniżej węzła, o czym informuje ostrzeżenie z odcinka powyżej"
+convention = "jeden krok czasowy i jeden początek dla wszystkich źródeł sieci, bez przepróbkowania; hydrogram, który kończy się przepływem większym od zera (obcięty odpływ, odpływ bezpośredni z hydrogramu jednostkowego Nasha albo Clarka, podany szereg z przepływem podstawowym), przedłużony dodaje objętość; uwaga `junction_tail_held` podaje ją w m3 i w procentach objętości dopływów, gdy przekracza 0,1 % tej objętości"
 
 [rules.mean_width]
 en_sha256 = "6d7458189ea4576863019cee73b8517e0333495d66930d92451ecce1fb3a02d1"
@@ -2244,10 +2255,10 @@ definition = "Maksimum albo minimum każdego kompletnego roku hydrologicznego, c
 convention = "Rok z dniem bez wartości jest pomijany i zgłaszany (jego ekstremum mogło przypaść na ten dzień); data podana dwukrotnie liczy się raz."
 
 [rules.water_level_frequency]
-en_sha256 = "47c60ee65c0c917c0c44602dd96e2b13413c908b47d11f7dbcfcbb95bb8e04f6"
+en_sha256 = "606cd8c97b09b7733b5edd5bdcf8cb2ceacd438bbdd3b2b40e3dff37b57d0081"
 title = "Rozkład częstości i czasu trwania stanów wody"
-definition = "Klasy o szerokości `bin_width` od najniższego stanu zaokrąglonego w dół do pełnej jednostki aż do pierwszej granicy powyżej najwyższego stanu zaokrąglonego w górę; liczebność każdej klasy, jej częstość 100 n_i / n %, częstość skumulowana od najniższej klasy i czas trwania D_i = 100 - częstość skumulowana poniżej klasy i, czyli udział stanów równych dolnej granicy klasy lub wyższych."
-convention = "Klasy [dolna, górna) jak w numpy.histogram, ostatnia domknięta; pierwsza granica to pełna jednostka stanów (cm albo m), więc klasy zależą od jednostki; czas trwania jako udział wartości osiągniętych lub przekroczonych."
+definition = "Klasy o szerokości `bin_width`, których granice są całkowitymi wielokrotnościami tej szerokości, od wielokrotności równej najniższemu stanowi lub niższej do pierwszej wyższej od najwyższego stanu; liczebność każdej klasy, jej częstość 100 n_i / n %, częstość skumulowana od najniższej klasy i czas trwania D_i = 100 - częstość skumulowana poniżej klasy i, czyli udział stanów równych dolnej granicy klasy lub wyższych."
+convention = "Klasy [dolna, górna): stan równy granicy należy do klasy powyżej niej; całkowite wielokrotności, jak pełne decymetry u Pomianowskiego, Rybczyńskiego i Wóycickiego (1939, s. 77-81), więc klasy stanów w cm i w m są te same (szerokości 10 i 0,1); czas trwania jako udział wartości osiągniętych lub przekroczonych."
 
 [rules.rating_curve_start]
 en_sha256 = "0d9456ace60de99a8a8a4681141a752faa88bf7f1be477a709d5ebe41e311625"

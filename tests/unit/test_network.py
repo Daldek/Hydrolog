@@ -263,6 +263,20 @@ class TestClassifyInvalidGraph:
         assert caught.value.details["segments"] == [3, 4, 5]
         assert "3 -> 4 -> 5 -> 3" in str(caught.value)
 
+    @pytest.mark.parametrize("method", list(OrderingMethod))
+    def test_a_braided_network_is_rejected_by_both_orderings(self, method):
+        """3 divides into 4 and 5, which meet in 6: Shreve would count 4 sources."""
+        network = _network(
+            [(1, []), (2, []), (3, [1, 2]), (4, [3]), (5, [3]), (6, [4, 5])]
+        )
+        with pytest.raises(InvalidParameterError, match="Segment 3 flows into") as got:
+            network.classify(method)
+        assert got.value.details == {
+            "reason": "divides",
+            "segment_id": 3,
+            "downstream_ids": [4, 5],
+        }
+
     @pytest.mark.parametrize(
         "spec",
         [

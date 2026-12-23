@@ -1,6 +1,6 @@
 {
   "command": "uh nash",
-  "computation_version": 1,
+  "computation_version": 2,
   "cases": [
     {
       "name": "example-1",
@@ -27,7 +27,10 @@
             "n": 3.0,
             "k_min": 30.0
           },
-          "derived": {},
+          "derived": {
+            "volume_mm": 0.999966032011982,
+            "lost_volume_mm": 3.3967988018024364e-05
+          },
           "lutz": null,
           "times_min": [
             0.0,
@@ -220,7 +223,7 @@
         },
         "notices": []
       },
-      "sha256": "988374ce6767914208947d02f7c54eaec211aa90c80332db63526c47be63a2a5"
+      "sha256": "5851d568f2e2930f83f069f6642863d758913779b6041429f606883602266f17"
     },
     {
       "name": "example-2",
@@ -250,7 +253,10 @@
             "n": 3.756585655867969,
             "k_min": 42.249095751695066
           },
-          "derived": {},
+          "derived": {
+            "volume_mm": 0.9999948403345118,
+            "lost_volume_mm": 5.159665488196907e-06
+          },
           "lutz": {
             "L_km": 8.2,
             "Lc_km": 4.5,
@@ -598,7 +604,7 @@
         },
         "notices": []
       },
-      "sha256": "81431a44b6a78a63bddb0c2ebbff59a107766fc370adfd5a109e5f3149311a12",
+      "sha256": "eaeb2529910a68db95e5278e42698039822a778fa6ad8347bbaaa26a972124b5",
       "iterative": "scipy.optimize.brentq (xtol 1e-6 on N): the Nash shape N of the Lutz method (runoff.nash_iuh.lutz_parameters)"
     },
     {
@@ -627,7 +633,10 @@
             "n": 1.6213280452927208,
             "k_min": 23.65485480874574
           },
-          "derived": {},
+          "derived": {
+            "volume_mm": 0.998786090709894,
+            "lost_volume_mm": 0.0012139092901060078
+          },
           "lutz": null,
           "times_min": [
             0.0,
@@ -830,9 +839,19 @@
             0.0010780611537145857
           ]
         },
-        "notices": []
+        "notices": [
+          {
+            "level": "info",
+            "code": "uh_volume_incomplete",
+            "details": {
+              "volume_mm": 0.998786090709894,
+              "lost_volume_mm": 0.0012139092901060078,
+              "end_min": 194.0
+            }
+          }
+        ]
       },
-      "sha256": "bb96b50bb88512a1d72fa847abada6ec2cf12c4f958176e1f5dd3a130422f7f1"
+      "sha256": "e68b76fe8d6ca6bbc745536fcf80fe566b7869557252123d047140f40218e891"
     },
     {
       "name": "durations",
@@ -861,7 +880,10 @@
             "n": 3.0,
             "k_min": 30.0
           },
-          "derived": {},
+          "derived": {
+            "volume_mm": 0.996586760048285,
+            "lost_volume_mm": 0.0034132399517150525
+          },
           "lutz": null,
           "times_min": [
             0.0,
@@ -930,9 +952,19 @@
             0.08098436062692042
           ]
         },
-        "notices": []
+        "notices": [
+          {
+            "level": "info",
+            "code": "uh_volume_incomplete",
+            "details": {
+              "volume_mm": 0.996586760048285,
+              "lost_volume_mm": 0.0034132399517150525,
+              "end_min": 300.0
+            }
+          }
+        ]
       },
-      "sha256": "afd499609f985d40e9088b4b00fc92ad05f1e14cf66ddb361bc80d327a2ed0af"
+      "sha256": "4c98d87d1f47830c097793fe89469b06cc72e6d027a6621e4aad7fcea5fb1949"
     },
     {
       "name": "outside-unverified-range",
@@ -958,7 +990,10 @@
             "n": 12.0,
             "k_min": 5.0
           },
-          "derived": {},
+          "derived": {
+            "volume_mm": 0.9999999999999959,
+            "lost_volume_mm": 4.107825191113079e-15
+          },
           "lutz": null,
           "times_min": [
             0.0,
@@ -1122,7 +1157,7 @@
           }
         ]
       },
-      "sha256": "f706709a6330e686f1cd1b4552e89ae518e561cabe248ec955640e781876dd0e"
+      "sha256": "558efbc8ef9404dda419547976d5f9c4d0349b2066db0605d985910f18fce6f0"
     },
     {
       "name": "error-centroid-above-length",
@@ -1190,6 +1225,119 @@
         }
       },
       "sha256": "7ba2b9b7f3c48bdb64f45583721d6e065f3b199afa654a7984a9784bb6e2cbea"
+    },
+    {
+      "name": "volume-lost",
+      "options": {
+        "area_km2": 45.3,
+        "n": 1.0,
+        "k_min": 60.0,
+        "timestep_min": 10.0
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-uh-nash/1",
+          "model": "nash",
+          "estimation": "direct",
+          "area_km2": 45.3,
+          "timestep_min": 10.0,
+          "duration_min": 10.0,
+          "lag_time_min": 60.0,
+          "time_to_peak_min": 10.0,
+          "peak_discharge_m3s_per_mm": 11.590629770758635,
+          "time_base_min": null,
+          "parameters": {
+            "n": 1.0,
+            "k_min": 60.0
+          },
+          "derived": {
+            "volume_mm": 0.9942964510019925,
+            "lost_volume_mm": 0.005703548998007513
+          },
+          "lutz": null,
+          "times_min": [
+            0.0,
+            10.0,
+            20.0,
+            30.0,
+            40.0,
+            50.0,
+            60.0,
+            70.0,
+            80.0,
+            90.0,
+            100.0,
+            110.0,
+            120.0,
+            130.0,
+            140.0,
+            150.0,
+            160.0,
+            170.0,
+            180.0,
+            190.0,
+            200.0,
+            210.0,
+            220.0,
+            230.0,
+            240.0,
+            250.0,
+            260.0,
+            270.0,
+            280.0,
+            290.0,
+            300.0,
+            310.0
+          ],
+          "ordinates_m3s_per_mm": [
+            0.0,
+            11.590629770758635,
+            9.81125628092028,
+            8.305049140017257,
+            7.03007232134311,
+            5.950827744676301,
+            5.037266933840508,
+            4.2639544028917795,
+            3.6093594778147535,
+            3.05525683653092,
+            2.5862190769705355,
+            2.189187185219026,
+            1.853106944652631,
+            1.5686211629163362,
+            1.32780914768534,
+            1.123966177658223,
+            0.951416828782843,
+            0.8053569583180603,
+            0.6817199472297277,
+            0.5770634768233597,
+            0.48847368723281287,
+            0.413484049332509,
+            0.3500066912937372,
+            0.29627426776958166,
+            0.25079075322229727,
+            0.21228978937422804,
+            0.17969942708615935,
+            0.1521122810017491,
+            0.12876026599940632,
+            0.10899321206055088,
+            0.09226076214638423,
+            0.078097049081394
+          ]
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "uh_volume_incomplete",
+            "details": {
+              "volume_mm": 0.9942964510019925,
+              "lost_volume_mm": 0.005703548998007513,
+              "end_min": 310.0
+            }
+          }
+        ]
+      },
+      "sha256": "30dafab8ee113d9e88d98b12fa0be9232cb086136d9a2fcab090e95f222e5873"
     }
   ]
 }

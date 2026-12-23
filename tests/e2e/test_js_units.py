@@ -1011,7 +1011,8 @@ def test_notices_in_polish(page: Any) -> None:
              value: 0.05, minimum: 0.1, maximum: null, constraint: null,
              condition: null, source: null}},
           {code: 'unreferenced_formula', message: 'm',
-           details: {formula: 'rybczynski_zones', title: 'Zones', formula_version: 1}},
+           details: {formula: 'rating_curve_plausibility', title: 'P',
+             formula_version: 1}},
         ].map(notices.describeNotice);""",
     )
     assert got == [
@@ -1058,8 +1059,9 @@ def test_notices_in_polish(page: Any) -> None:
             "english": False,
         },
         {
-            "text": "Strefy stanów wody wg Rybczyńskiego (źródła nie otwarto) "
-            "(wersja 1): źródła nie podają przykładu z wynikiem tej metody i nie ma "
+            "text": "Ocena wiarygodności krzywej przepływu (reguła Hydrologa, "
+            "ADR-0041) (wersja 1): źródła nie podają przykładu z wynikiem "
+            "tej metody i nie ma "
             "niezależnego sposobu jej sprawdzenia, więc wyniku nie zweryfikowano.",
             "english": False,
         },

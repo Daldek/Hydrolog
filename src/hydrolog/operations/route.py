@@ -370,7 +370,12 @@ def _routing_notice(item: RoutingNotice, node_id: str | None = None) -> Notice:
     code = item.code if item.code in NOTICES else "user_warning"
     if node_id is None:
         return Notice(item.level, code, item.message)
-    return Notice(item.level, code, f"{node_id}: {item.message}", {"node_id": node_id})
+    return Notice(
+        item.level,
+        code,
+        f"{node_id}: {item.message}",
+        {"node_id": node_id, **(item.details or {})},
+    )
 
 
 def _route(

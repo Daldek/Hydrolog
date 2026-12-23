@@ -182,6 +182,9 @@ częstości wezbrań.
 - Pardé M. (1933). Fleuves et rivières. Armand Colin, Paryż (*). Rozdz. 9.
 - Perz A. (2019). Cechy reżimu odpływu rzek Kotliny Kłodzkiej. Badania Fizjograficzne, Seria A –
   Geografia Fizyczna 10 (A70), 65–83. doi:10.14746/bfg.2019.10.6. Rozdz. 9.
+- Piątek G. (1996). Sezonowa zmienność stanów wody polskich rzek przymorskich. Badania Fizjograficzne
+  nad Polską Zachodnią, Seria A, Geografia Fizyczna 47, 93–100.
+  https://bibliotekanauki.pl/articles/2095701.pdf. Rozdz. 9.
 - Pociask-Karteczka J. (2006). 3.2. Opad efektywny. W: Pociask-Karteczka J. (red.), *Zlewnia.
   Właściwości i procesy*. Wydawnictwo Uniwersytetu Jagiellońskiego, Kraków, s. 106–112.
   https://ruj.uj.edu.pl/server/api/core/bitstreams/4f97c03a-5c36-4e18-9d00-f93f8c754db9/content.
@@ -189,6 +192,8 @@ częstości wezbrań.
 - Polskie Towarzystwo Gleboznawcze (2009). Klasyfikacja uziarnienia gleb i utworów mineralnych —
   PTG 2008. *Roczniki Gleboznawcze* 60(2), 5–16 (kopia:
   https://mpodlasinski.zut.edu.pl/fileadmin/Pdfy/Uziarnienie_PTG_2008.pdf). Rozdz. 3.
+- Pomianowski K., Rybczyński M., Wóycicki K. (1939). Hydrologia, cz. III: Hydrografia i hydrometria wód powierzchniowych. Warszawa,
+  rozdz. 11 i 12. http://bcpw.bg.pw.edu.pl/Content/702/09prwhIII_podzial.pdf. Rozdz. 9.
 - Ponce V.M. (online). *Linear reservoirs and numerical diffusion*. San Diego State University.
   https://ponce.sdsu.edu/linear_reservoirs_and_numerical_diffusion.html. Rozdz. 6.
 - Ponce V.M. (online). Materiały do wykładu CIVE 445, rozdz. 9C–9D (transformacja fali, fala
@@ -209,8 +214,6 @@ częstości wezbrań.
 - Rozporządzenie Ministra Infrastruktury z dnia 4 maja 2026 r. w sprawie warunków technicznych, jakim
   powinny odpowiadać budowle hydrotechniczne i ich usytuowanie (Dz.U. 2026 poz. 692), § 4 pkt 10.
   https://dziennikustaw.gov.pl/D2026000069201.pdf. Rozdz. 8.
-- Rybczyński M. (1923) skrypt wykładów; (1932) Kilka uwag o charakterystyce przepływów. Biuletyn
-  Towarzystwa Geofizyków w Warszawie 4–5 (*). Rozdz. 9.
 - Sawicz K., Wagener T., Sivapalan M., Troch P.A., Carrillo G. (2011). Catchment classification:
   empirical analysis of hydrologic similarity based on catchment function in the eastern USA. *Hydrology
   and Earth System Sciences* 15, 2895–2911. https://hess.copernicus.org/articles/15/2895/2011/. Rozdz. 8.
@@ -359,6 +362,7 @@ rozdział podaje, za którym źródłem z C.1 cytuje pracę, podano je w nawiasi
 - Schumm S.A. (1956). *GSA Bulletin* 67, 597–646. Rozdz. 1.
 - SCS (1972). *National Engineering Handbook*, Section 4. Rozdz. 3.
 - Shreve R.L. (1966). *Journal of Geology* 74. Rozdz. 1.
+- Shreve R.L. (1967). *Journal of Geology* 75, 178–186. Rozdz. 1.
 - Simas M. (1996). Rozdz. 4.
 - Strahler A.N. (1957). *Transactions AGU* 38(6), 913–920. Rozdz. 1.
 - Strahler A.N. (1964). W: Chow V.T. (red.), *Handbook of Applied Hydrology*, rozdz. 4-II. Rozdz. 1.

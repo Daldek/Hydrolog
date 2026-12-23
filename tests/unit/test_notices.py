@@ -33,8 +33,10 @@ from hydrolog._warnings import (
     NegativeQuantiles,
     PositionsIgnored,
     SmallSample,
+    UhDurationRaised,
     UhModelMismatch,
     UhSubsteps,
+    UhVolumeIncomplete,
     UnknownHyetographType,
 )
 from hydrolog.catalog.notices import NOTICES
@@ -105,11 +107,17 @@ SAMPLES = {
         "substeps": 93,
         "substep_min": 15.4839,
     },
+    UhDurationRaised: {"duration_min": 5.0, "timestep_min": 30.0},
+    UhVolumeIncomplete: {
+        "volume_mm": 0.99523,
+        "lost_volume_mm": 0.00477,
+        "end_min": 335.0,
+    },
     IuhPeakUndefined: {"n": 0.5, "k_min": 30.0},
     PositionsIgnored: {"reason": "partial", "node_id": "R3"},
     UnreferencedFormula: {
-        "formula": "rybczynski_zones",
-        "title": "Rybczyński's zones",
+        "formula": "rating_curve_plausibility",
+        "title": "Plausibility of a rating curve",
         "formula_version": 1,
     },
     Deprecated: {
@@ -135,6 +143,8 @@ class TestLibraryWarnings:
             "unknown_hyetograph_type",
             "uh_model_mismatch",
             "uh_substeps",
+            "uh_duration_raised",
+            "uh_volume_incomplete",
             "iuh_peak_undefined",
             "positions_ignored",
         ]
