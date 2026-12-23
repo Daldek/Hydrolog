@@ -15,11 +15,11 @@ import pytest
 
 pytest.importorskip("starlette")
 
-from starlette.testclient import TestClient
 from szkarpawa.schemas import validator
 
 import hydrolog
 from hydrolog.tool import TOOL
+from tests.integration._client import local_client
 
 KEY = "klucz-administratora-0123"
 ERROR = validator("error-1")
@@ -34,10 +34,10 @@ def data_dir(tmp_path):
 
 
 @pytest.fixture
-def client(make_app, data_dir, monkeypatch):
+def client(make_app, data_dir, key_file):
     """A client of an app that is not public, with the admin key, which it sends."""
-    monkeypatch.setenv("HYDROLOG_ADMIN_API_KEY", KEY)
-    return TestClient(make_app(data_dir=data_dir), headers={"X-Admin-Key": KEY})
+    key_file("hydrolog-admin-api.key", KEY)
+    return local_client(make_app(data_dir=data_dir), headers={"X-Admin-Key": KEY})
 
 
 def day(offset):
@@ -76,7 +76,7 @@ def error(response, status, code, reason):
 def test_the_admin_path_without_its_slash_answers_308_to_the_page(
     make_app, data_dir, path, target
 ):
-    client = TestClient(make_app(data_dir=data_dir), follow_redirects=False)
+    client = local_client(make_app(data_dir=data_dir), follow_redirects=False)
 
     response = client.get(path)
 
@@ -90,7 +90,7 @@ def test_under_a_hosts_prefix_the_308_leads_to_the_page_under_it(make_app, data_
 
     host = Starlette(routes=[Mount("/hydrolog", app=make_app(data_dir=data_dir))])
 
-    response = TestClient(host).get("/hydrolog/admin")
+    response = local_client(host).get("/hydrolog/admin")
 
     assert response.status_code == 200
     assert str(response.url).endswith("/hydrolog/admin/")
@@ -230,12 +230,12 @@ def test_the_status_counts_the_reports_and_leaves_no_probe(client, data_dir):
 
 
 def test_a_data_dir_that_cannot_be_written_and_a_broken_file_fail(
-    make_app, tmp_path, monkeypatch
+    make_app, tmp_path, key_file
 ):
-    monkeypatch.setenv("HYDROLOG_ADMIN_API_KEY", KEY)
+    key_file("hydrolog-admin-api.key", KEY)
     blocked = tmp_path / "plik"
     blocked.write_text("not a directory", encoding="utf-8")
-    client = TestClient(
+    client = local_client(
         make_app(data_dir=blocked / "data"), headers={"X-Admin-Key": KEY}
     )
 
@@ -249,7 +249,7 @@ def test_a_data_dir_that_cannot_be_written_and_a_broken_file_fail(
     data_dir = tmp_path / "data"
     (data_dir / "hydrolog").mkdir(parents=True)
     (data_dir / "hydrolog" / "feedback.sqlite3").write_bytes(b"not a database" * 100)
-    client = TestClient(make_app(data_dir=data_dir), headers={"X-Admin-Key": KEY})
+    client = local_client(make_app(data_dir=data_dir), headers={"X-Admin-Key": KEY})
 
     checks = client.get(STATUS).json()["checks"]
 
@@ -263,20 +263,23 @@ def test_a_data_dir_that_cannot_be_written_and_a_broken_file_fail(
 # --- the key in config show -----------------------------------------------------------
 
 
-def test_config_show_reports_the_admin_key_present_never_shown(monkeypatch):
+def test_config_show_reports_the_admin_keys_file_never_the_key(key_file):
     def credentials():
-        return json.loads(TOOL.run_command("config show").to_json())
+        document = json.loads(TOOL.run_command("config show").to_json())
+        assert KEY not in json.dumps(document)
+        return {c["name"]: c for c in document["result"]["credentials"]}
 
-    assert credentials()["result"]["credentials"] == [
-        {"name": "HYDROLOG_API_KEY", "present": False},
-        {"name": "HYDROLOG_API_KEY_FILE", "present": False},
-        {"name": "HYDROLOG_ADMIN_API_KEY", "present": False},
-        {"name": "HYDROLOG_ADMIN_API_KEY_FILE", "present": False},
+    before = credentials()
+    assert list(before) == [
+        "HYDROLOG_FRONT_KEY",
+        "HYDROLOG_API_KEY",
+        "HYDROLOG_ADMIN_API_KEY",
     ]
-    monkeypatch.setenv("HYDROLOG_ADMIN_API_KEY", KEY)
-    document = credentials()
-    assert document["result"]["credentials"][2] == {
-        "name": "HYDROLOG_ADMIN_API_KEY",
-        "present": True,
-    }
-    assert KEY not in json.dumps(document)
+    assert {c["state"] for c in before.values()} == {"missing"}
+
+    key_file("hydrolog-admin-api.key", KEY)
+
+    after = credentials()["HYDROLOG_ADMIN_API_KEY"]
+    fixed = "keys/hydrolog-admin-api.key"
+    assert (after["state"], after["source"]) == ("present", fixed)
+    assert after["files"] == [fixed, "HYDROLOG_ADMIN_API_KEY_FILE"]

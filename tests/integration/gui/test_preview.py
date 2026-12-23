@@ -17,10 +17,10 @@ pytest.importorskip("starlette")
 
 from starlette.applications import Starlette
 from starlette.routing import Mount
-from starlette.testclient import TestClient
 
 from hydrolog.gui import WEB_DIR
 from hydrolog.gui._app import PREVIEW_TAGLINE
+from tests.integration._client import local_client
 
 ADDRESS = "https://hydrolog.example/"
 FIXED_TAGS = {
@@ -79,9 +79,13 @@ def gui(address=ADDRESS, **others):
 
 
 def test_the_start_page_names_its_address_from_nogat_gui(page, make_app):
-    client = TestClient(make_app(config=gui(obserwator="https://obserwator.example/")))
+    client = local_client(
+        make_app(config=gui(obserwator="https://obserwator.example/"))
+    )
 
-    start = client.get("/?station=150160180&tab=flow", headers={"host": "evil.example"})
+    # of a host the server answers for too, which is not the page's address
+    host = {"host": "obserwator.example"}
+    start = client.get("/?station=150160180&tab=flow", headers=host)
     index = client.get("/index.html")
     image = client.get("/nogat/og-image.png")
 
@@ -110,7 +114,7 @@ def test_the_start_page_names_its_address_from_nogat_gui(page, make_app):
 def test_an_address_without_its_slash_and_with_markup_is_joined_and_escaped(
     page, make_app
 ):
-    client = TestClient(make_app(config=gui('https://example.org/a"b')))
+    client = local_client(make_app(config=gui('https://example.org/a"b')))
 
     text = client.get("/").text
 
@@ -121,7 +125,7 @@ def test_an_address_without_its_slash_and_with_markup_is_joined_and_escaped(
 def test_a_hosts_mount_prefix_does_not_double_in_og_url(page, make_app):
     host = Starlette(routes=[Mount("/m/hydrolog", app=make_app(config=gui()))])
 
-    tags = preview(TestClient(host).get("/m/hydrolog/?lang=en").text)
+    tags = preview(local_client(host).get("/m/hydrolog/?lang=en").text)
 
     assert tags["og:url"] == f"{ADDRESS}?lang=en"
     assert tags["og:image"] == f"{ADDRESS}nogat/og-image.png"
@@ -137,7 +141,7 @@ def test_a_hosts_mount_prefix_does_not_double_in_og_url(page, make_app):
     ids=["no-table", "others-only", "blank"],
 )
 def test_without_its_address_the_page_names_no_url_and_no_image(page, make_app, config):
-    start = TestClient(make_app(config=config)).get("/?station=1")
+    start = local_client(make_app(config=config)).get("/?station=1")
 
     assert start.status_code == 200
     assert "<!-- og:address -->" not in start.text
@@ -145,8 +149,8 @@ def test_without_its_address_the_page_names_no_url_and_no_image(page, make_app, 
 
 
 def test_the_filled_page_is_revalidated_and_a_new_address_is_a_new_page(page, make_app):
-    first = TestClient(make_app(config=gui()))
-    other = TestClient(make_app(config=gui("https://other.example/")))
+    first = local_client(make_app(config=gui()))
+    other = local_client(make_app(config=gui("https://other.example/")))
 
     served = first.get("/")
     again = first.get("/", headers={"if-none-match": f"W/{served.headers['etag']}"})

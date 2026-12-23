@@ -1616,38 +1616,54 @@ VS Code, `.vscode/mcp.json` (key `servers`):
 
 ## 6. Settings
 
-Hydrolog has six settings: `lang` (language of human-readable output, `pl` or `en`; default `pl`),
+Hydrolog's settings are `lang` (language of human-readable output, `pl` or `en`; default `pl`),
 `log_level` (verbosity of the log on stderr; default `warning`; `-v` and `-q` change it for one
 call), `data_dir` (the data directory the Nogat tools share; default the user data directory
 of `nogat`, `~/.local/share/nogat` on Linux), `state_dir` (the state directory they share;
-default the user state directory of `nogat`, `~/.local/state/nogat` on Linux), and
-`request_limit` and `request_window` (the requests a public web GUI answers per client address
-in a window of that many seconds; default 300 and 60). Only the web GUI uses `data_dir` and
+default the user state directory of `nogat`, `~/.local/state/nogat` on Linux), and those of the
+servers: `port` (of `hydrolog server`, default 8070; only `HYDROLOG_PORT` or `[hydrolog]` gives it),
+`hosts` (the names a server answers for, [section 9](#9-the-rest-server-hydrolog-server); none by
+default), `request_limit` and `request_window` (the requests `hydrolog server` and a public web GUI
+answer per client in a window of that many seconds; default 300 and 60) and `job_limit` (the active
+jobs of one client; default 2). Only the web GUI uses `data_dir` and
 `state_dir`: it keeps the reports of „Zgłoś uwagę” in `<data_dir>/hydrolog/feedback.sqlite3`
 and, public, its daily totals in `<data_dir>/hydrolog/stats.jsonl`, and `gui serve` writes its
 logs to `<state_dir>/hydrolog/logs/` ([section 8](#logs)).
-Hydrolog has no store or cache. Its one credential, the key of the GUI's admin page, comes from
-the environment only (`HYDROLOG_ADMIN_API_KEY`, or a file named by
-`HYDROLOG_ADMIN_API_KEY_FILE`), never from `nogat.toml`.
+Hydrolog has no store or cache. Its credentials stand in key files of mode `0600`, never in a
+variable or `nogat.toml` (Nogat DEV-13.1): the fixed file in nogat's configuration directory
+(`~/.config/nogat` on Linux), else the one the variable names. `config show` gives each one's
+`state`, `files`, `source` and whether the fixed file hides another (`hidden`), never its value.
+
+| Key | Fixed file | Else named by |
+|---|---|---|
+| of the GUI's admin page ([section 8](#8-the-web-gui)) | `keys/hydrolog-admin-api.key` | `HYDROLOG_ADMIN_API_KEY_FILE` |
+| of `commands batch` and `config show` over HTTP ([section 9](#9-the-rest-server-hydrolog-server)) | `keys/hydrolog-api.key` | `HYDROLOG_API_KEY_FILE` |
+| of the clients of `hydrolog server` | `keys/hydrolog-front.key` | `HYDROLOG_FRONT_KEY_FILE` |
+
+A key in `HYDROLOG_ADMIN_API_KEY`, `HYDROLOG_API_KEY` or `HYDROLOG_FRONT_KEY` stops the servers and
+`config show` (`validation_error`, `credential_in_environment`); so do a `*_FILE` variable that is
+set and blank and, for the servers, a file that is empty or open to others.
 
 ```bash
 hydrolog config show --json
 ```
 
 ```json output
-{"result": {"schema": "hydrolog-config/1", "settings": [{"key": "lang"}, {"key": "log_level"}, {"key": "data_dir"}, {"key": "state_dir"}, {"key": "request_limit"}, {"key": "request_window"}]}}
+{"result": {"schema": "hydrolog-config/1", "settings": [{"key": "lang"}, {"key": "log_level"}, {"key": "data_dir"}, {"key": "state_dir"}, {"key": "port", "value": "8070"}, {"key": "hosts"}, {"key": "request_limit"}, {"key": "request_window"}, {"key": "job_limit"}]}}
 ```
 
 `config show` prints each setting with its value and its source (`environment`, `file` or
-`default`), the path of the settings file and whether it exists, and whether each credential
-variable is set (`present`, never the value). An option of the call itself (`--lang en`)
+`default`), the path of the settings file and whether it exists, and where each credential comes
+from, never its value. An option of the call itself (`--lang en`)
 applies to that call only and is not reported. A setting comes from the first of:
 
 1. the command-line option (`--lang`, `-v`, `-q`);
 2. the environment variable `HYDROLOG_<KEY>` (`HYDROLOG_LANG`, `HYDROLOG_LOG_LEVEL`,
-   `HYDROLOG_DATA_DIR`, `HYDROLOG_STATE_DIR`, `HYDROLOG_REQUEST_LIMIT`, `HYDROLOG_REQUEST_WINDOW`);
+   `HYDROLOG_DATA_DIR`, `HYDROLOG_STATE_DIR`, `HYDROLOG_PORT`, `HYDROLOG_HOSTS`,
+   `HYDROLOG_REQUEST_LIMIT`, `HYDROLOG_REQUEST_WINDOW`, `HYDROLOG_JOB_LIMIT`);
 3. the shared variable `NOGAT_<KEY>` (`NOGAT_LANG`, `NOGAT_LOG_LEVEL`, `NOGAT_DATA_DIR`,
-   `NOGAT_STATE_DIR`, `NOGAT_REQUEST_LIMIT`, `NOGAT_REQUEST_WINDOW`);
+   `NOGAT_STATE_DIR`, `NOGAT_HOSTS`, `NOGAT_REQUEST_LIMIT`, `NOGAT_REQUEST_WINDOW`,
+   `NOGAT_JOB_LIMIT`), but for `port`;
 4. the `[hydrolog]` table of `nogat.toml`, then its `[nogat]` table;
 5. the default.
 
@@ -2015,11 +2031,19 @@ menu „Aplikacje”, and `noindex`. It asks for the key and keeps it in the bro
   can be written; before the first report, the directory above it, where the first write makes
   it) and `feedback_db` (the reports' file can be read, with its counts), each `ok` or `failed`.
 
-The key is `HYDROLOG_ADMIN_API_KEY`, or the text of the file that `HYDROLOG_ADMIN_API_KEY_FILE`
-names; the server reads it at every request, so a new key in the file applies at once. Without
-either, every admin route refuses everyone (`401 unauthorized`, `details.reason`
-`admin_key_not_configured`): no key is generated, and none is logged. A long random key does it,
-for example `openssl rand -hex 32 > admin.key`. No answer of the panel, its page or its API, is
+The key is that of `~/.config/nogat/keys/hydrolog-admin-api.key`, else of the file that
+`HYDROLOG_ADMIN_API_KEY_FILE` names ([section 6](#6-settings)); the server reads it at every
+request, so a new key in the file applies at once. Without either, every admin route refuses
+everyone (`401 unauthorized`, `details.reason` `admin_key_not_configured`): no key is generated, and
+none is logged. A file that cannot be used stops the start; spoilt later it shuts the panel, and the
+`app` log says why. A long random key does it:
+
+```sh
+install -d -m 700 ~/.config/nogat/keys
+(umask 077; openssl rand -hex 32 > ~/.config/nogat/keys/hydrolog-admin-api.key)
+```
+
+No answer of the panel, its page or its API, is
 stored by the browser (`Cache-Control: no-store`).
 
 The page's own routes, for scripts as well (paths relative to the GUI's address), beside the
@@ -2052,7 +2076,7 @@ copy of the file alone can miss what is still in `feedback.sqlite3-wal`). To res
 server and put the copy in the file's place.
 
 ```sh
-curl -s -H "X-Admin-Key: $(cat admin.key)" "http://127.0.0.1:8070/api/admin/feedback?limit=50"
+curl -s -H "X-Admin-Key: $(cat ~/.config/nogat/keys/hydrolog-admin-api.key)" "http://127.0.0.1:8070/api/admin/feedback?limit=50"
 sqlite3 -header -column ~/.local/share/nogat/hydrolog/feedback.sqlite3 \
   "SELECT id, created_at, is_read, substr(message, 1, 60) AS message FROM feedback ORDER BY created_at DESC"
 sqlite3 ~/.local/share/nogat/hydrolog/feedback.sqlite3 \
@@ -2070,6 +2094,14 @@ address (`--host 0.0.0.0`) exposes the GUI without a sign-in; the command warns 
 `exposed_without_auth`. The page uses relative URLs only, so a proxy may also publish it under a
 path prefix.
 
+The GUI answers for `localhost`, the loopback addresses, `--host`, the addresses of `[nogat] gui` and
+the names in the setting `hosts` (`HYDROLOG_HOSTS`, or a list in `[hydrolog]`), read at the start; a
+request for another `Host` is `403 forbidden`, `invalid_host`. So behind a proxy that keeps `Host`,
+as `cloudflared` does, name the public address in `[nogat] gui` or `hosts`, and behind
+`--host 0.0.0.0` the computer's name or address. Keep no `keys/hydrolog-front.key` and no
+`keys/statystyk-front.key` in the account that runs the GUI: they are the keys of a server's
+clients, and with one of them the page or its statistics answer `401` to every browser.
+
 A systemd unit, `/etc/systemd/system/hydrolog-gui.service`, for a user `hydrolog` who installed
 Hydrolog with `uv tool install` (adjust the path of the executable):
 
@@ -2080,7 +2112,6 @@ After=network.target
 
 [Service]
 User=hydrolog
-Environment=HYDROLOG_ADMIN_API_KEY_FILE=/home/hydrolog/.config/hydrolog/admin.key
 ExecStart=/home/hydrolog/.local/bin/hydrolog gui serve --no-browser --host 127.0.0.1 --port 8070
 Restart=on-failure
 
@@ -2088,6 +2119,7 @@ Restart=on-failure
 WantedBy=multi-user.target
 ```
 
+The admin key is the user's own fixed file, `/home/hydrolog/.config/nogat/keys/hydrolog-admin-api.key`.
 `systemctl stop` sends SIGTERM, which stops the server and its worker processes.
 `curl -s http://127.0.0.1:8070/health` answers `200` with `{"status": "ok", "app": "hydrolog",
 "version": …}` when the server runs (under a proxy's prefix, `<prefix>/health`); Szkarpawa
@@ -2260,8 +2292,8 @@ hydrolog server                     # http://127.0.0.1:8070/, until Ctrl+C or SI
 hydrolog server --port 8071         # another port; --host 0.0.0.0 listens on every address
 ```
 
-It listens on `127.0.0.1:8070` by default, the port of `hydrolog gui serve`, so run one of the
-two on a port. Like `gui serve` it writes its record `start` with the address on stderr once it
+It listens on `127.0.0.1` and the setting `port`, 8070 by default, the port of `hydrolog gui serve`,
+so run one of the two on a port. Like `gui serve` it writes its record `start` with the address on stderr once it
 listens and keeps its logs in `<state_dir>/hydrolog/logs` ([Logs](#logs)); a port in use is a
 `conflict` (`port_in_use`) and a missing extra `missing_dependency`. It has no `--lang`: its
 documents are English and only the titles of its errors follow `Accept-Language`.
@@ -2281,7 +2313,7 @@ list --json` gives for every command:
 |---|---|
 | `GET /api/v1/<group>/<verb>?<option>=<value>&...` | a command whose options are all scalars, such as the `tc` methods (not `tc watershed`), `uh scs`, `cn lookup`, `soil texture`, `config show` and `commands list`; `true`/`false` or `1`/`0` for a switch, each option once |
 | `POST /api/v1/<group>/<verb>` | every other command, its options a JSON object in the body (at most 20 MiB); `?check=true` plans a command that has `--check` |
-| `GET /api/v1/server` | `nogat-server/1`: the tool, its version, `api` `{"1": "/api/v1"}`, and its capabilities (the served groups and `jobs`) |
+| `GET /api/v1/server` | `nogat-server/1`: the tool, its version, `api` `{"1": "../v1"}` relative to the document, and its capabilities (the served groups and `jobs`) |
 | `GET /api/v1/openapi.json` | OpenAPI 3.1 of every route, from the catalog |
 | `POST /api/v1/jobs` | a job of a long command, below |
 | `GET /api/v1/jobs/<id>`, `GET /api/v1/jobs/<id>/result`, `POST /api/v1/jobs/<id>/cancel` | the job, its result, its cancellation |
@@ -2310,17 +2342,31 @@ output option is left out, so the writing commands are read-only here: `report g
 rasters, which have no inline form).
 
 **The key.** A command whose `rest.key` is true, `commands batch` and `config show`, needs the
-server's key in the header `X-API-Key`: the value of `HYDROLOG_API_KEY`, or the text of the file
-that `HYDROLOG_API_KEY_FILE` names, read at every request and never from `nogat.toml`. Without it
-the answer is `401 unauthorized` with the reason `api_key_missing`, `api_key_invalid` or, when the
-server has no key, `api_key_not_configured`. Every other route is open.
+server's key in the header `X-API-Key`: that of `keys/hydrolog-api.key`, else of the file
+`HYDROLOG_API_KEY_FILE` names ([section 6](#6-settings)), read once, at the start. Without it the
+answer is `401 unauthorized` with the reason `api_key_missing`, `api_key_invalid` or, when the server
+has no key, `api_key_not_configured`. Every other route is open.
+
+**The clients' keys.** With `keys/hydrolog-front.key`, else the file `HYDROLOG_FRONT_KEY_FILE` names
+(a line `<client> <64 hexadecimal digits>` per key, two for a client whose key changes), every
+request but `/health` needs `Authorization: Bearer <key>` (`401`, `front_key_missing` or
+`front_key_invalid`), each key has the limits for itself, and the commands of the run key answer
+`403 forbidden`, `public_read_only`. It is for a front such as Latarnik, not for the GUI.
+
+**Hosts and limits.** The server answers for `localhost`, the loopback addresses and `--host`;
+name in `hosts` a public name, a container's name or the address behind `--host 0.0.0.0`, or the
+answer is `403 forbidden`, `invalid_host`. A write from a page of another site is `403`,
+`cross_site`, and a `POST` body that is not `application/json` `400`, `content_type`. One client
+gets `request_limit` requests in `request_window` seconds (300 in 60), above them
+`429 rate_limited`, `request_limit`. These rules are Szkarpawa's
+([its guide](https://github.com/Daldek/Szkarpawa/blob/main/docs/USAGE.md#the-server)).
 
 **Jobs** (`nogat-job/1`). The long commands, `commands batch` and `route network`, also run as
 jobs on worker processes of their own (one, at most 600 s a job), so they never hold the
 requests' workers:
 
 ```sh
-curl -si -X POST http://127.0.0.1:8070/api/v1/jobs -H "X-API-Key: $HYDROLOG_API_KEY" \
+curl -si -X POST http://127.0.0.1:8070/api/v1/jobs -H "X-API-Key: $(cat ~/.config/nogat/keys/hydrolog-api.key)" \
   -H 'Content-Type: application/json' \
   -d '{"command": "commands batch", "options": {"calls": [{"command": "tc kirpich", "options": {"length_km": 8.2, "slope_m_per_m": 0.023}}]}}'
 # 202, Location: jobs/<id>, {"schema": "nogat-job/1", "id": "<id>", "state": "queued", ...}
@@ -2335,7 +2381,8 @@ the ids of active jobs are kept in `<state_dir>/hydrolog/jobs.json` for the next
 (`job_running`), and for an interrupted job `job_interrupted`; `…/cancel` answers `202` and a
 cancelled job's result is the `cancelled` envelope with the notice `job_cancelled`. An ended job
 is kept an hour, then `404 not_found` (`job_expired`; an id never given: `no_job`). One client
-address has at most two active jobs (`429 rate_limited`, `job_limit`, `Retry-After: 10`), and a
+has at most `job_limit` active jobs, two by default (`429 rate_limited`, `job_limit`,
+`Retry-After: 10`), and a
 command that is not long is `400 validation_error` (`not_a_job`). Options and results stay in
 memory only.
 
@@ -2349,7 +2396,9 @@ is `no-store`.
 `details`, `exit_code`, `command` as in the CLI; an invalid option adds `errors[]` with a JSON
 Pointer, `/query/<option>` or `/body/<option>`. A path under `/api/v1` that is no route is
 `404 not_found` (`unknown_route`), another method `405 method_not_allowed` with `Allow`, a body
-that is no JSON object or larger than 20 MiB `400 validation_error`.
+that is no JSON object or larger than 20 MiB `400 validation_error`. The refusals of a client's key,
+a host, another site, a body's type and the request limit have `code`, `detail`, `hint` and
+`details`, without `message`, `schema` and `exit_code`.
 
 **Behind a proxy.** Keep the server on `127.0.0.1` and let the proxy in front of it publish it.
 It takes the client's address from `X-Forwarded-For` (the right-most address that is no trusted

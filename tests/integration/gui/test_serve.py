@@ -125,8 +125,8 @@ def test_the_server_answers_and_a_signal_stops_it_with_exit_0(
     server = Started([sys.executable, "-c", SERVE], tmp_path, state_dir)
     process, url = server.process, server.url
     try:
-        status, headers, body = get(url + "api/v1/server")
-        page, _, _ = get(url)
+        status, _, body = get(url + "api/v1/server")
+        page, headers, _ = get(url)
     finally:
         out = server.stop(stop)
 

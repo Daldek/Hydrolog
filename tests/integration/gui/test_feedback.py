@@ -7,9 +7,9 @@ station, parameters and the server's version), in
 address, diagnostics or any other field are refused and the request's ``User-Agent``
 is not kept; a deleted report leaves no text in the file.
 ``api/admin/feedback`` lists, marks and deletes the reports, and every other admin route
-answers, only for the key of ``HYDROLOG_ADMIN_API_KEY`` or
-``HYDROLOG_ADMIN_API_KEY_FILE`` in ``X-Admin-Key``; without a key on the server they
-refuse everything.
+answers, only for the key of ``keys/hydrolog-admin-api.key``, else of the file
+``HYDROLOG_ADMIN_API_KEY_FILE`` names, in ``X-Admin-Key``; without a key on the server
+they refuse everything.
 """
 
 import json
@@ -23,10 +23,11 @@ import pytest
 
 pytest.importorskip("starlette")
 
-from starlette.testclient import TestClient
 from szkarpawa.schemas import validator
 
 import hydrolog
+from hydrolog.exceptions import HydrologError
+from tests.integration._client import assert_layer_refuses, local_client
 
 KEY = "klucz-administratora-0123"
 ERROR = validator("error-1")
@@ -62,9 +63,9 @@ def app(make_app, data_dir):
 
 
 @pytest.fixture
-def admin(monkeypatch):
+def admin(key_file):
     """Set the admin key on the server; return the headers that carry it."""
-    monkeypatch.setenv("HYDROLOG_ADMIN_API_KEY", KEY)
+    key_file("hydrolog-admin-api.key", KEY)
     return {"X-Admin-Key": KEY}
 
 
@@ -284,7 +285,6 @@ def test_the_largest_report_within_the_limits_is_stored(client, admin):
 @pytest.mark.parametrize(
     ("content", "content_type", "reason"),
     [
-        (json.dumps(body()).encode(), "text/plain", "content_type"),
         (b'{"message": ', "application/json", "invalid_json"),
         (b'["message"]', "application/json", "type"),
         # An id of its own: pytest puts the test's id into an environment variable,
@@ -305,6 +305,17 @@ def test_a_report_is_a_json_object_of_a_bounded_size(
     )
 
     error(response, 400, "validation_error", reason)
+    assert listing(client, admin)["total"] == 0
+
+
+def test_a_report_of_another_type_than_json_is_refused(client, admin):
+    content = json.dumps(body()).encode()
+
+    response = client.post(
+        "/api/feedback", content=content, headers={"Content-Type": "text/plain"}
+    )
+
+    assert_layer_refuses(response, 400, "validation_error", "content_type")
     assert listing(client, admin)["total"] == 0
 
 
@@ -356,7 +367,7 @@ def test_a_deleted_report_leaves_no_text_in_the_file(client, admin, data_dir):
 def test_reports_go_to_the_data_dir_of_the_settings(make_app, tmp_path, monkeypatch):
     monkeypatch.setenv("HYDROLOG_DATA_DIR", str(tmp_path / "shared"))
 
-    response = report(TestClient(make_app(data_dir=None)), body())
+    response = report(local_client(make_app(data_dir=None)), body())
 
     assert response.status_code == 200
     assert database(tmp_path / "shared").is_file()
@@ -366,7 +377,7 @@ def test_concurrent_reports_get_one_id_each(app, admin):
     numbers = []
 
     def post_ten():
-        client = TestClient(app)
+        client = local_client(app)
         for index in range(10):
             response = report(client, body(f"zgłoszenie {index}"))
             numbers.append(response.json()["id"])
@@ -378,7 +389,7 @@ def test_concurrent_reports_get_one_id_each(app, admin):
         thread.join()
 
     assert sorted(numbers) == list(range(1, 81))
-    assert listing(TestClient(app), admin, "?limit=200")["total"] == 80
+    assert listing(local_client(app), admin, "?limit=200")["total"] == 80
 
 
 @pytest.mark.parametrize(
@@ -396,7 +407,7 @@ def test_writes_from_other_sites_are_refused(client, admin, request_):
         headers={**admin, "Sec-Fetch-Site": "cross-site"},
     )
 
-    error(response, 403, "forbidden", "cross_site")
+    assert_layer_refuses(response, 403, "forbidden", "cross_site")
     page = listing(client, admin)
     assert (page["total"], page["unread_count"]) == (1, 1)
 
@@ -420,7 +431,8 @@ def test_without_a_key_on_the_server_the_admin_routes_refuse_everything(
 
     assert document["title"] == "Wymagane uwierzytelnienie"
     assert document["exit_code"] is None
-    assert "HYDROLOG_ADMIN_API_KEY" in document["hint"]
+    assert "keys/hydrolog-admin-api.key" in document["hint"]
+    assert "HYDROLOG_ADMIN_API_KEY_FILE" in document["hint"]
 
 
 @pytest.mark.parametrize("request_", ROUTES)
@@ -449,6 +461,7 @@ def test_the_key_can_come_from_a_file_read_on_every_request(
 ):
     path = tmp_path / "admin.key"
     path.write_text(f"{KEY}\n", encoding="utf-8")
+    path.chmod(0o600)
     monkeypatch.setenv("HYDROLOG_ADMIN_API_KEY_FILE", str(path))
 
     assert client.get(LIST, headers={"X-Admin-Key": KEY}).status_code == 200
@@ -463,9 +476,10 @@ def test_the_key_can_come_from_a_file_read_on_every_request(
     assert client.get(LIST, headers={"X-Admin-Key": "nowy-klucz"}).status_code == 200
 
 
-def test_the_key_variable_wins_over_the_key_file(client, admin, tmp_path, monkeypatch):
+def test_the_fixed_file_wins_over_the_named_one(client, admin, tmp_path, monkeypatch):
     path = tmp_path / "admin.key"
     path.write_text("klucz-z-pliku", encoding="utf-8")
+    path.chmod(0o600)
     monkeypatch.setenv("HYDROLOG_ADMIN_API_KEY_FILE", str(path))
 
     assert client.get(LIST, headers=admin).status_code == 200
@@ -477,16 +491,40 @@ def test_the_key_variable_wins_over_the_key_file(client, admin, tmp_path, monkey
     )
 
 
-def test_a_key_file_that_cannot_be_read_is_no_key(client, tmp_path, monkeypatch):
-    monkeypatch.setenv("HYDROLOG_ADMIN_API_KEY_FILE", str(tmp_path / "missing.key"))
+def test_a_key_file_spoilt_since_the_start_shuts_the_panel_and_is_not_named(
+    client, key_file, caplog
+):
+    path = key_file("hydrolog-admin-api.key", "dwa klucze")
 
-    response = client.get(LIST, headers={"X-Admin-Key": ""})
+    response = client.get(LIST, headers={"X-Admin-Key": b"dwa klucze"})
 
     error(response, 401, "unauthorized", "admin_key_not_configured")
+    assert "key_file_malformed" in caplog.text
+    assert str(path) not in response.text + caplog.text
 
 
-def test_a_key_beyond_ascii_is_compared_as_the_bytes_sent(client, monkeypatch):
-    monkeypatch.setenv("HYDROLOG_ADMIN_API_KEY", "zażółć-gęślą-jaźń")
+@pytest.mark.parametrize(
+    ("variable", "value", "reason"),
+    [
+        ("HYDROLOG_ADMIN_API_KEY", KEY, "credential_in_environment"),
+        ("HYDROLOG_ADMIN_API_KEY_FILE", "", "key_file_unnamed"),
+        ("HYDROLOG_ADMIN_API_KEY_FILE", "/missing/admin.key", "key_file_unreadable"),
+    ],
+)
+def test_a_key_that_cannot_be_used_stops_the_start(
+    make_app, monkeypatch, variable, value, reason
+):
+    monkeypatch.setenv(variable, value)
+
+    with pytest.raises(HydrologError) as caught:
+        make_app()
+
+    assert caught.value.details["reason"] == reason
+    assert KEY not in f"{caught.value}{caught.value.details}"
+
+
+def test_a_key_beyond_ascii_is_compared_as_the_bytes_sent(client, key_file):
+    key_file("hydrolog-admin-api.key", "zażółć-gęślą-jaźń")
 
     response = client.get(LIST, headers={"X-Admin-Key": "zażółć-gęślą-jaźń".encode()})
 
