@@ -94,6 +94,9 @@
     "incomplete_years": {
       "type": "array"
     },
+    "cut_years": {
+      "type": "array"
+    },
     "unit": {
       "type": [
         "null",

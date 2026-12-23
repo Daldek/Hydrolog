@@ -45,6 +45,10 @@ export const errors = {
     choice: "Dozwolone wartości: {allowed}",
     outside_physical_range: "Wartość {value} jest poza zakresem fizycznym {range}",
     outside_physical_constraint: "Niespełniony warunek fizyczny: {text}",
+    negative_discharge: "Ujemny przepływ: {count} wart., pierwsza {value} ({where}); brak danych to pusta komórka",
+    gap_code: "Wartość {value} to kod braku danych ({provider}): {count} wart., pierwsza {where}; brak danych to pusta komórka",
+    no_whole_year: "Dane od {first_date} do {last_date} nie obejmują żadnego całego roku hydrologicznego (1 listopada – 31 października)",
+    zero_minima: "W {zero_minima} z {minima} lat minimum roczne wynosi 0: rzeka wysycha, a rozkładu ciągłego nie da się dopasować do powtarzających się zer",
     precondition_failed: "Niespełniony warunek stosowalności wzoru: {text}",
     empty: "Nie może być puste",
     invalid_path: "Nieprawidłowa ścieżka pliku",
@@ -170,6 +174,24 @@ function physicalRange(range) {
 }
 
 /**
+ * What a refusal of values that are no measurement names: how many there are, the first
+ * and where it stands, its date or time or its row.
+ *
+ * @param {object} details the error's details
+ * @returns {{count: string, value: string, where: string}} the texts
+ */
+function measured(details) {
+  const time = details.first_time_min;
+  return {
+    count: shown(details.count ?? "–"),
+    value: shown(details.value ?? "–"),
+    where: typeof details.first_date === "string"
+      ? details.first_date
+      : typeof time === "number" ? `${shown(time)} min` : `wiersz ${shown(details.first_row ?? "–")}`,
+  };
+}
+
+/**
  * A list of option names or groups in a message.
  *
  * @param {unknown} items names, or groups of names
@@ -240,9 +262,20 @@ export function reasonText(reason, details = {}) {
     case "choice":
       text = t(r.choice, { allowed: listed(details.allowed) });
       break;
+    case "gap_code":
+      text = t(r.gap_code, { ...measured(details), provider: String(details.provider ?? "–") });
+      break;
+    case "no_whole_year":
+      text = t(r.no_whole_year, {
+        first_date: String(details.first_date ?? "–"),
+        last_date: String(details.last_date ?? "–"),
+      });
+      break;
     case "outside_physical_range":
       text =
-        typeof details.constraint === "string"
+        details.variable === "Q" && typeof details.count === "number"
+          ? t(r.negative_discharge, measured(details))
+          : typeof details.constraint === "string"
           ? constraintText(details, r.outside_physical_constraint)
           : t(r.outside_physical_range, {
               value: typeof details.value === "number" ? shown(details.value) : String(details.value ?? "–"),
@@ -250,7 +283,9 @@ export function reasonText(reason, details = {}) {
             });
       break;
     case "precondition_failed":
-      text = constraintText(details, r.precondition_failed);
+      text = typeof details.zero_minima === "number"
+        ? t(r.zero_minima, { zero_minima: details.zero_minima, minima: String(details.minima ?? "–") })
+        : constraintText(details, r.precondition_failed);
       break;
     case "type": {
       const expected = String(details.expected || "");

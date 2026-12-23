@@ -26,7 +26,13 @@ from szkarpawa import (
     cite,
 )
 
-from hydrolog.catalog.inputs import parse_dates, read_table, unit_assumed_notice
+from hydrolog.catalog.inputs import (
+    HydroVariable,
+    parse_dates,
+    read_table,
+    refuse_gaps,
+    unit_assumed_notice,
+)
 from hydrolog.catalog.notices import notice
 from hydrolog.exceptions import CalculationError, InvalidParameterError
 from hydrolog.hydrometrics import (
@@ -263,6 +269,20 @@ def _rating_pairs(
             notices.append(unit_assumed_notice("m3/s", named))
         if date_column is not None:
             days = table.dates(date_column, option="date_column")
+        measured: tuple[tuple[str, str, HydroVariable], ...] = (
+            (level_column, "level_column", "H"),
+            (discharge_column, "discharge_column", "Q"),
+        )
+        for name, option, variable in measured:
+            refuse_gaps(
+                table.numbers(name, option=option),
+                variable,
+                option=option,
+                unit=table.unit_of(name, option=option),
+                path=table.source,
+                column=table.resolve_column(name, option=option),
+                at=days,
+            )
     else:
         for option, column in (
             ("level_column", level_column),
@@ -305,6 +325,8 @@ def _rating_pairs(
                         "water_levels": len(levels),
                     },
                 )
+        refuse_gaps(levels, "H", option="water_levels", at=days)
+        refuse_gaps(flows, "Q", option="discharges", at=days)
     keep = ~(np.isnan(levels) | np.isnan(flows))
     removed = int(keep.size - np.count_nonzero(keep))
     if removed:
@@ -718,7 +740,7 @@ def hydrometrics_water_level_zones(
             },
         )
     series, notices = load_valid_series(
-        values=values, input_file=input_file, value_column=value_column
+        values=values, input_file=input_file, value_column=value_column, variable="H"
     )
     span = float(np.max(series.values)) - float(np.min(series.values))
     if span / bin_width > _MAX_BINS:

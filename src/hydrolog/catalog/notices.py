@@ -162,6 +162,14 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         ("threshold_method",),
     ),
     NoticeSpec(
+        "record_cuts_years",
+        "warning",
+        "The record has values from {first_date} to {last_date}, only a part of the "
+        "hydrological year(s) {years} (1 November - 31 October): the annual extremes, "
+        "means and volumes of the period are taken without them",
+        ("years", "first_date", "last_date"),
+    ),
+    NoticeSpec(
         "years_with_missing_days",
         "warning",
         "{count} of {total} hydrological years have days without a value; their "

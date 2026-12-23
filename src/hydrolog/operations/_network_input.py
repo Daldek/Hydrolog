@@ -79,6 +79,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Final, NoReturn
 
+import numpy as np
 from szkarpawa import Option, cite
 
 from hydrolog._attribution import lines_of_document
@@ -97,6 +98,7 @@ from hydrolog.catalog.inputs import (
     load_rating,
     read_json,
     read_table,
+    refuse_gaps,
     table_hydrograph,
 )
 from hydrolog.exceptions import InputDataError, InvalidParameterError, NotFoundError
@@ -354,10 +356,20 @@ class _Reader:
                     node_id=node_id,
                     field=VALUE_COLUMN.name,
                 )
-            return {
-                TIMES_MIN.name: self._normalize(node_id, TIMES_MIN, times),
-                DISCHARGE_M3S.name: self._normalize(node_id, DISCHARGE_M3S, values),
-            }
+            minutes = self._normalize(node_id, TIMES_MIN, times)
+            flows = self._normalize(node_id, DISCHARGE_M3S, values)
+            if len(minutes) == len(flows):  # the library refuses the others
+                try:
+                    refuse_gaps(
+                        np.asarray(flows, dtype=np.float64),
+                        "Q",
+                        option=DISCHARGE_M3S.name,
+                        at=np.asarray(minutes, dtype=np.float64),
+                        at_name="first_time_min",
+                    )
+                except InvalidParameterError as exc:
+                    self.where.convert(exc, node_id)
+            return {TIMES_MIN.name: minutes, DISCHARGE_M3S.name: flows}
         table = self._inflows(node_id)
         name = (
             node_id

@@ -7,8 +7,9 @@ of ``stats``, ``hydrometrics`` and ``network`` need:
   notice (:func:`load_valid_series`) and requiring a minimum number of observations
   (:func:`require_count`) or a value at all (:func:`require_values`);
 * the reference period of a dated series: the hydrological years ``first_year`` to
-  ``last_year`` (:func:`check_years`, :func:`select_years`) and the notice of a period
-  shorter than the recommended 30 years (:func:`reference_period_notices`);
+  ``  last_year`` (:func:`check_years`, :func:`select_years`), the years of it that the
+  record cuts (:func:`cut_years_of`) and the notice of a period shorter than the
+  recommended 30 years (:func:`reference_period_notices`);
 * the checks the catalog applies to options (:func:`check_choice`,
   :func:`check_open_unit_interval`), repeated here because the operations are also
   called directly from Python, without the catalog in front of them.
@@ -25,14 +26,15 @@ import numpy as np
 from numpy.typing import NDArray
 from szkarpawa import Notice
 
-from hydrolog.catalog.inputs import Series, load_series
+from hydrolog.catalog.inputs import HydroVariable, Series, load_series
 from hydrolog.catalog.notices import notice
 from hydrolog.exceptions import CalculationError, InvalidParameterError
-from hydrolog.statistics._hydrological_year import hydrological_year
+from hydrolog.statistics._hydrological_year import hydrological_year, record_cut_years
 
 __all__ = [
     "MIN_REFERENCE_YEARS",
     "check_choice",
+    "cut_years_of",
     "check_open_unit_interval",
     "check_years",
     "drop_missing",
@@ -175,6 +177,7 @@ def load_valid_series(
     year_column: str | None = None,
     require_dates: bool = False,
     unit: str | None = None,
+    variable: HydroVariable | None = None,
 ) -> tuple[Series, list[Notice]]:
     """Load a series from inline values or a file and drop its missing values.
 
@@ -187,6 +190,9 @@ def load_valid_series(
     unit : str, optional
         The unit the command computes in (``load_series``): the values are converted
         to it from the unit they declare, or taken as it when they declare none.
+    variable : {"Q", "H", "T"}, optional
+        What the values are: those that are no measurement of it are refused
+        (``load_series``).
 
     Returns
     -------
@@ -213,6 +219,7 @@ def load_valid_series(
         year_column=year_column,
         require_dates=require_dates,
         unit=unit,
+        variable=variable,
     )
     valid, removed = drop_missing(series)
     return valid, [*series.unit_notices(), *removed]
@@ -352,6 +359,42 @@ def select_years(
     if keep.all():
         return series
     return series.select(keep)
+
+
+def cut_years_of(record: Series, chosen: Series) -> tuple[list[int], list[Notice]]:
+    """Return the chosen years that the record begins or ends inside.
+
+    Parameters
+    ----------
+    record : Series
+        The dated series as loaded, with every year it has.
+    chosen : Series
+        Its years the command works on (:func:`select_years`).
+
+    Returns
+    -------
+    list of int
+        The hydrological years of ``chosen`` that the first or the last day of
+        ``record`` with a value cuts
+        (:func:`~hydrolog.statistics._hydrological_year.record_cut_years`).
+    list of Notice
+        One ``record_cuts_years`` notice when there are any, else none.
+    """
+    if record.dates is None or chosen.dates is None:
+        return [], []
+    days = record.dates[~np.isnan(record.values)]
+    present = hydrological_year(chosen.dates[~np.isnan(chosen.values)])
+    cut = [year for year in record_cut_years(days) if (present == year).any()]
+    if not cut:
+        return [], []
+    return cut, [
+        notice(
+            "record_cuts_years",
+            years=cut,
+            first_date=str(days.min()),
+            last_date=str(days.max()),
+        )
+    ]
 
 
 def reference_period_notices(

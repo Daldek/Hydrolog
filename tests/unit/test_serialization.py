@@ -240,7 +240,7 @@ CASES = [
     (
         "CharacteristicValues",
         lambda: calculate_characteristic_values(_daily_flows(_dates()), _dates()),
-        {"period_years": 31, "parameter": "Q"},
+        {"period_years": 30, "cut_years": [2021], "parameter": "Q"},
     ),
     (
         "LowFlowEmpiricalFrequency",

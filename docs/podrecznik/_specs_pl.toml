@@ -2163,19 +2163,28 @@ definition = "stała recesji szeregu (specyfikacja `recession_constant`), z k i 
 convention = "recesja w `baseflow_separation` jest liczona dla całego kalendarza dobowego szeregu, a luki są w nim końcami odcinków"
 
 [rules.flow_regime_of_a_daily_series]
-en_sha256 = "12daaecc4b165a9900b427fb49aca044060bd3f46d999e2dba7996ff4a51953a"
+en_sha256 = "d45117ceae0d5296e5fdc645258adb6b8e0e48af42699be5c7de114f5a65ccff"
 title = "Reżim odpływu szeregu dobowego"
 definition = "Miesiąc kalendarzowy każdej daty; współczynniki Pardégo, udział wiosenny i typ reżimu szeregu według Dynowskiej (specyfikacje `parde_coefficients`, `spring_share`, `dynowska_regime_type`), wskaźnik Walsha i Lawlera objętości miesięcznych (średnie razy liczba dni miesiąca, luty 28,25 dnia) oraz pierwszy i ostatni rok hydrologiczny z wartością i liczba takich lat"
-convention = "miesiące kalendarza gregoriańskiego; listy od listopada do października; dzień bez wartości (NaN) jest pomijany; rok hydrologiczny trwa od listopada do października i nosi numer roku, w którym się kończy (IMGW-PIB)"
+convention = "miesiące kalendarza gregoriańskiego; listy od listopada do października; dzień bez wartości (NaN) jest pomijany; rok hydrologiczny trwa od listopada do października i nosi numer roku, w którym się kończy (IMGW-PIB); średnie dotyczą okresu całych lat, w którym każdy miesiąc liczy się tak samo często, dlatego rok ucięty na końcu zapisu (`record_cut_years`) jest pomijany"
 
 [rules.flow_regime_of_a_daily_series.constants]
 february_days = "Liczba dni lutego w roku średnim"
 
+[rules.record_cut_years]
+en_sha256 = "6434b90c79eb11744191b32cb8d63b7c50aeb77a20f7c9d4d95b939adb96a45b"
+title = "Lata ucięte na końcach zapisu"
+definition = "Lata hydrologiczne ucięte na końcach zapisu: rok pierwszego dnia z wartością, chyba że jest nim 1 listopada, i rok ostatniego dnia z wartością, chyba że jest nim 31 października."
+convention = "Zapis to całe dane wejściowe, niezależnie od tego, o które ich lata pyta użytkownik. Rok ucięty nie ma rocznego minimum, średniej ani maksimum: brakuje mu całej pory roku, a nie przypadkowych dni. Rok wewnątrz zapisu, który ma dni bez wartości, nie jest ucięty."
+
+[rules.record_cut_years.constants]
+first_month = "Pierwszy miesiąc roku hydrologicznego"
+
 [rules.characteristic_first_degree]
-en_sha256 = "1b453de7638ce5731d469ffd531153ecd6ab4fa82be1fdcd3d7fecee872151e2"
+en_sha256 = "37ea956ca02f0e7ed5b022a5f009952208be7ed48fc74584ab4731e9b42797f4"
 title = "Wartości charakterystyczne I stopnia"
 definition = "Wartości I stopnia każdego roku hydrologicznego i jego półroczy z szeregu dobowego: minimum, średnia i maksimum z dni, które mają wartość; każde ekstremum jest datowane pierwszym dniem, w którym wystąpiło."
-convention = "Zima XI–IV, lato V–X, rok XI–X. Ekstrema są ekstremami wartości dobowych, z reguły łagodniejszymi niż ekstrema IMGW-PIB ze wszystkich obserwacji (Kłodzko 2010: WQ 96,0 wobec 145 m³/s); rok z dniami bez wartości pozostaje, z tymi dniami, które ma, i jest wymieniony w `incomplete_years`, podczas gdy IMGW-PIB nie publikuje dla takiego okresu charakterystyk."
+convention = "Zima XI–IV, lato V–X, rok XI–X. Ekstrema są ekstremami wartości dobowych, z reguły łagodniejszymi niż ekstrema IMGW-PIB ze wszystkich obserwacji (Kłodzko 2010: WQ 96,0 wobec 145 m³/s). Rok ucięty na końcu zapisu (`record_cut_years`) jest pomijany razem ze swoimi półroczami i wymieniony w `cut_years`; rok z dniami bez wartości wewnątrz zapisu pozostaje, z tymi dniami, które ma, i jest wymieniony w `incomplete_years`. IMGW-PIB nie publikuje charakterystyk żadnego z nich."
 
 [rules.characteristic_first_degree.constants]
 summer_first_month = "Pierwszy miesiąc półrocza letniego"

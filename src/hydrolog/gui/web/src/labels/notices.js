@@ -218,6 +218,10 @@ export const notices = {
         threshold_method: { mean_annual_minimum: "SNQ, średni z minimów rocznych", exceedance: "przepływ przekraczany przez p % dni" },
       },
     },
+    record_cuts_years: {
+      text: "Dane są od {first_date} do {last_date}: lata hydrologiczne {years} (1 listopada – 31 października) są ucięte i nie weszły do rocznych wartości skrajnych, średnich ani objętości okresu.",
+      plain: "Lata hydrologiczne ucięte na końcach zapisu nie weszły do wartości rocznych.",
+    },
     years_with_missing_days: {
       text: "{count} z {total} lat hydrologicznych ma dni bez danych; ich wartości skrajne weszły do obliczeń i mogą być łagodniejsze od rzeczywistych: {years}.",
       plain: "Niektóre lata mają dni bez danych; ich wartości skrajne mogą być łagodniejsze od rzeczywistych.",

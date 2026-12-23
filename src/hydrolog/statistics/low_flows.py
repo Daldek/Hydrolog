@@ -750,7 +750,20 @@ def _fisher_tippett(
 ) -> LowFlowFrequencyResult:
     """Return the fit of :func:`fit_fisher_tippett_minima`, its K-S and intervals."""
     variable = "discharge" if discharge else "stage"
-    fit = fisher_tippett_minima(minima, periods, variable)
+    try:
+        fit = fisher_tippett_minima(minima, periods, variable)
+    except InvalidParameterError as exc:
+        zeros = int(np.count_nonzero(np.asarray(minima) == 0.0))
+        unfitted = ("likelihood_has_a_maximum", "values_not_all_equal")
+        if not discharge or zeros < 2 or exc.details.get("constraint") not in unfitted:
+            raise
+        raise InvalidParameterError(
+            f"{zeros} of the {len(minima)} annual minima are 0: the river runs dry in "
+            "those years, and a continuous distribution fits no repeated zeros",
+            details={**exc.details, "zero_minima": zeros, "minima": len(minima)},
+            hint="Describe such a river by the share of its dry years and its low-flow "
+            "sequences below a threshold (`stats low-flow-sequences`).",
+        ) from None
     fitted = genextreme(fit.shape, loc=0.0 - fit.loc, scale=fit.scale)
     # K-S test (informational; invalid when parameters estimated from data).
     # The statistic is the same for a sample and its mirror image.

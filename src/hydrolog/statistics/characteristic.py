@@ -15,6 +15,7 @@ the daily mode takes the extremes of the daily values (one value a day, e.g. a d
 mean) and keeps a year with missing days. Its maxima are as a rule lower and its
 minima higher than IMGW-PIB's (Kłodzko 150160180, hydrological year 2010: WQ 96.0
 against the published 145 m³/s, NQ 4.93 against 4.17 m³/s; the mean 19.14 against 19.1).
+A year that the record begins or ends inside is left out (ADR-0085).
 
 The characteristic values are the module's Tier B formulas (:data:`TIER_B`; it has no
 Tier A formula), which ``docs/FORMULAS.md`` shows with their sources. The daily and
@@ -66,6 +67,7 @@ from hydrolog.exceptions import InvalidParameterError
 from hydrolog.statistics._hydrological_year import (
     FIRST_MONTH,
     SUMMER_FIRST_MONTH,
+    days_of_whole_years,
     hydrological_year,
     hydrological_year_start,
 )
@@ -310,10 +312,14 @@ class CharacteristicValues(JsonResultMixin):
     winter, summer : SecondDegreeValues or None
         Second-degree values of the winter (XI-IV) and summer (V-X) half-years.
     years : list of FirstDegreeValues
-        First-degree values of every hydrological year with a value, in order.
+        First-degree values of every hydrological year the second degree is taken of,
+        in order.
     incomplete_years : list of int
-        Years of a daily series with a day without a value; their extremes are in
-        the values above and may be milder than the true ones.
+        Years of ``years`` with a day without a value (a daily series); their extremes
+        are in the values above and may be milder than the true ones.
+    cut_years : list of int
+        Years that the record begins or ends inside (a daily series), left out of every
+        value above.
     unit : str or None
         The unit of the values, the one their input declares (``stats
         characteristic`` sets it); ``None`` when it is not known.
@@ -342,6 +348,7 @@ class CharacteristicValues(JsonResultMixin):
     summer: SecondDegreeValues | None = None
     years: list[FirstDegreeValues] = field(default_factory=list)
     incomplete_years: list[int] = field(default_factory=list)
+    cut_years: list[int] = field(default_factory=list)
     unit: str | None = None
 
 
@@ -403,6 +410,7 @@ def _characteristic_result(
     parameter: str,
     source: str,
     incomplete_years: list[int],
+    cut_years: list[int],
 ) -> CharacteristicValues:
     return CharacteristicValues(
         **_second_degree([row.annual for row in rows]),
@@ -417,6 +425,7 @@ def _characteristic_result(
         summer=_half_year_degree([row.summer for row in rows]),
         years=rows,
         incomplete_years=incomplete_years,
+        cut_years=cut_years,
         unit=None,  # the values come without one; a command sets the series'
     )
 
@@ -425,6 +434,8 @@ def calculate_characteristic_values(
     daily_values: NDArray[np.float64],
     dates: NDArray[np.datetime64],
     parameter: str = "Q",
+    *,
+    cut_years: Sequence[int] | None = None,
 ) -> CharacteristicValues:
     """Calculate the characteristic values of the first and second degree.
 
@@ -432,8 +443,11 @@ def calculate_characteristic_values(
     half-year (winter XI-IV, summer V-X) and takes the minimum, mean and maximum of
     each (the first degree, with the first day of each extreme); the second degree
     is the highest, mean, median and lowest of the annual maxima, means and minima
-    (WW, SW, ZW, NW ...) and likewise of each half-year's. A year with days without a
-    value takes part with the days it has and is listed in ``incomplete_years``.
+    (WW, SW, ZW, NW ...) and likewise of each half-year's. A year that the record
+    begins or ends inside is left out, with its half-years, and listed in
+    ``cut_years``: its extremes are those of a season. A year inside the record with
+    days without a value takes part with the days it has and is listed in
+    ``incomplete_years``.
 
     Parameters
     ----------
@@ -444,6 +458,10 @@ def calculate_characteristic_values(
     parameter : str, optional
         Parameter identifier, ``"Q"``, ``"H"`` or ``"T"``, by default ``"Q"``; it
         names the labels.
+    cut_years : sequence of int, optional
+        The hydrological years the record cuts, when the values are chosen years of a
+        longer record; by default the first year unless its first day with a value is
+        1 November, and the last unless its last one is 31 October.
 
     Returns
     -------
@@ -454,6 +472,9 @@ def calculate_characteristic_values(
     ------
     InvalidParameterError
         If arrays are empty, have mismatched lengths or hold no value.
+    CalculationError
+        If the record cuts every year with a value (``details.reason``
+        ``no_whole_year``).
 
     Notes
     -----
@@ -462,11 +483,11 @@ def calculate_characteristic_values(
     These are not IMGW-PIB's characteristic values. IMGW-PIB takes the extremes of
     a half-year and year from all observations (Rocznik Hydrologiczny 2022, p. 7)
     and publishes none for a period with a break in observations; here the extremes
-    are those of the daily values and a year with missing days stays. The maxima
-    are as a rule lower and the minima higher than IMGW-PIB's (Kłodzko 150160180,
-    hydrological year 2010: WQ 96.0 against 145 m³/s, winter WQ 62.6 against 77.4
-    m³/s, NQ 4.93 against 4.17 m³/s), while the means agree (19.14 against 19.1
-    m³/s). IMGW-PIB's values come from its half-year file
+    are those of the daily values and a year with days missing inside the record stays.
+    The maxima are as a rule lower and the minima higher than IMGW-PIB's (Kłodzko
+    150160180, hydrological year 2010: WQ 96.0 against 145 m³/s, winter WQ 62.6
+    against 77.4 m³/s, NQ 4.93 against 4.17 m³/s), while the means agree (19.14
+    against 19.1 m³/s). IMGW-PIB's values come from its half-year file
     (:func:`characteristic_values_from_half_years`).
     """
     if len(daily_values) == 0 or len(dates) == 0:
@@ -483,6 +504,8 @@ def calculate_characteristic_values(
     if not known.any():
         raise InvalidParameterError("The series has no value.")
     values, days = values[known], days[known]
+    whole, cut = days_of_whole_years(days, cut_years)
+    values, days = values[whole], days[whole]
 
     hydro_years = hydrological_year(days)
     months = days.astype("datetime64[M]").astype(np.int64) % 12 + 1
@@ -506,7 +529,7 @@ def calculate_characteristic_values(
         if int(mine.sum()) < winter_days + summer_days:
             incomplete.append(int(year))
         rows.append(row)
-    return _characteristic_result(rows, parameter, "daily", incomplete)
+    return _characteristic_result(rows, parameter, "daily", incomplete, cut)
 
 
 def _published(part: HalfYearPart, at: int) -> PeriodValues:
@@ -585,7 +608,7 @@ def characteristic_values_from_half_years(
         rows.append(FirstDegreeValues(int(year), winter, summer, annual))
     if not rows:
         raise InvalidParameterError("The half-year characteristics hold no value.")
-    return _characteristic_result(rows, parameter, "half_years", [])
+    return _characteristic_result(rows, parameter, "half_years", [], [])
 
 
 class HalfYearExtremes(NamedTuple):
@@ -706,9 +729,11 @@ TIER_B: Final[tuple[TierBSpec, ...]] = (
         "each extreme dated by the first day it occurs.",
         convention="Winter XI-IV, summer V-X, year XI-X. The extremes are those of the "
         "daily values, as a rule milder than IMGW-PIB's extremes of all observations "
-        "(Kłodzko 2010: WQ 96.0 against 145 m3/s); a year with days without a value "
-        "stays, with the days it has, and is listed in incomplete_years, where "
-        "IMGW-PIB publishes no characteristic.",
+        "(Kłodzko 2010: WQ 96.0 against 145 m3/s). A year the ends of the record cut "
+        "(record_cut_years) is left out with its half-years and listed in cut_years; a "
+        "year with days without a value inside the record stays, with the days it has, "
+        "and is listed in incomplete_years. IMGW-PIB publishes no characteristic of "
+        "either.",
         source=_ROCZNIK,
         constants=(_SUMMER_FIRST_MONTH,),
     ),

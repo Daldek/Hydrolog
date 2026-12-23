@@ -23,7 +23,6 @@ from hydrolog.catalog.groups._series import (
 )
 
 _FIXTURES = "tests/fixtures"
-_OBSERWATOR_EXPORT = f"{_FIXTURES}/obserwator_series_export.csv"
 _DAILY_FLOWS = f"{_FIXTURES}/daily_flows_3y.csv"
 _STATION_DAILY = f"{_FIXTURES}/station_daily.csv"
 _STATION_HALF_YEARS = f"{_FIXTURES}/station_half_years.csv"
@@ -113,14 +112,15 @@ COMMANDS: tuple[Command, ...] = (
             "I stopień: minimum, średnia i maksimum każdego roku hydrologicznego "
             "(XI–X) i półrocza; II stopień: ich największa, średnia, mediana i "
             "najmniejsza w okresie (WWQ…NNQ, WWW…NNW). Szereg dobowy daje ekstrema "
-            "wartości dobowych, łagodniejsze od publikowanych przez IMGW-PIB, i "
-            "zachowuje lata niepełne. Kwantyle wezbrań: `statystyk series frequency`."
+            "wartości dobowych, łagodniejsze od publikowanych przez IMGW-PIB, i pomija "
+            "lata ucięte na końcach zapisu. Kwantyle wezbrań: "
+            "`statystyk series frequency`."
         ),
         description=(
             "First degree: min, mean and max of each hydrological year (Nov–Oct) and "
             "half-year; second degree: their highest, mean, median and lowest over the "
             "period (WWQ…NNQ, WWW…NNW). A daily series gives extremes of daily values, "
-            "milder than IMGW-PIB's, and keeps partial years. Flood quantiles: "
+            "milder than IMGW-PIB's, of whole years. Flood quantiles: "
             "`statystyk series frequency`."
         ),
         result_schema="hydrolog-stats-characteristic/1",
@@ -139,11 +139,13 @@ COMMANDS: tuple[Command, ...] = (
         errors=_STATION_ERRORS,
         example_results=(
             {
-                "wwx": 11.4,
-                "wsx": 4.95833,
-                "wnx": 2.5,
-                "period_years": 1,
+                "wwx": 122.34,
+                "swx": 78.632,
+                "snx": 1.014,
+                "period_years": 5,
                 "parameter": "Q",
+                "incomplete_years": [2021, 2022],
+                "cut_years": [],
             },
             {
                 "wwx": 24.93,
@@ -226,7 +228,7 @@ COMMANDS: tuple[Command, ...] = (
         one_of=(*DATED_ONE_OF, *HALF_YEAR_ONE_OF),
         examples=(
             {
-                "input_file": _OBSERWATOR_EXPORT,
+                "input_file": _STATION_DAILY,
                 "value_column": "Q",
                 "date_column": "date",
                 "parameter": "Q",
@@ -246,7 +248,7 @@ COMMANDS: tuple[Command, ...] = (
             },
             {"half_year_file": _STATION_HALF_YEARS, "parameter": "Q"},
         ),
-        computation_version=2,
+        computation_version=3,
     ),
     Command(
         name="stats runoff-volume",
@@ -327,7 +329,7 @@ COMMANDS: tuple[Command, ...] = (
                 "cumulative_year": 2022,
             },
         ),
-        computation_version=2,
+        computation_version=3,
     ),
     Command(
         name="stats regime",
@@ -399,7 +401,7 @@ COMMANDS: tuple[Command, ...] = (
                 "date_column": "date",
             },
         ),
-        computation_version=2,
+        computation_version=3,
     ),
     Command(
         name="stats baseflow",
@@ -508,7 +510,7 @@ COMMANDS: tuple[Command, ...] = (
                 "date_column": "date",
             },
         ),
-        computation_version=2,
+        computation_version=3,
     ),
     Command(
         name="stats low-flow",
@@ -606,7 +608,7 @@ COMMANDS: tuple[Command, ...] = (
                 "confidence_level": [0.95, 0.68],
             },
         ),
-        computation_version=2,
+        computation_version=3,
     ),
     Command(
         name="stats low-flow-sequences",
@@ -788,6 +790,6 @@ COMMANDS: tuple[Command, ...] = (
                 "threshold_method": "mean_annual_minimum",
             },
         ),
-        computation_version=2,
+        computation_version=3,
     ),
 )

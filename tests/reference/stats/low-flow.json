@@ -1,6 +1,6 @@
 {
   "command": "stats low-flow",
-  "computation_version": 2,
+  "computation_version": 3,
   "cases": [
     {
       "name": "example-1",
@@ -897,6 +897,141 @@
         }
       },
       "sha256": "9f897caff60395bc062844d28e883d60f08dd986f552f97afc5cbc9eecc458d6"
+    },
+    {
+      "name": "error-river-runs-dry",
+      "options": {
+        "half_years": [
+          {
+            "year": 2010,
+            "period": "winter",
+            "Q_min": 0.5,
+            "Q_mean": 2.0,
+            "Q_max": 9.0
+          },
+          {
+            "year": 2010,
+            "period": "summer",
+            "Q_min": 0.1,
+            "Q_mean": 1.0,
+            "Q_max": 7.0
+          },
+          {
+            "year": 2011,
+            "period": "winter",
+            "Q_min": 0.55,
+            "Q_mean": 2.0,
+            "Q_max": 9.0
+          },
+          {
+            "year": 2011,
+            "period": "summer",
+            "Q_min": 0.0,
+            "Q_mean": 1.0,
+            "Q_max": 7.0
+          },
+          {
+            "year": 2012,
+            "period": "winter",
+            "Q_min": 0.4,
+            "Q_mean": 2.0,
+            "Q_max": 9.0
+          },
+          {
+            "year": 2012,
+            "period": "summer",
+            "Q_min": 0.12000000000000001,
+            "Q_mean": 1.0,
+            "Q_max": 7.0
+          },
+          {
+            "year": 2013,
+            "period": "winter",
+            "Q_min": 0.45,
+            "Q_mean": 2.0,
+            "Q_max": 9.0
+          },
+          {
+            "year": 2013,
+            "period": "summer",
+            "Q_min": 0.0,
+            "Q_mean": 1.0,
+            "Q_max": 7.0
+          },
+          {
+            "year": 2014,
+            "period": "winter",
+            "Q_min": 0.5,
+            "Q_mean": 2.0,
+            "Q_max": 9.0
+          },
+          {
+            "year": 2014,
+            "period": "summer",
+            "Q_min": 0.14,
+            "Q_mean": 1.0,
+            "Q_max": 7.0
+          },
+          {
+            "year": 2015,
+            "period": "winter",
+            "Q_min": 0.55,
+            "Q_mean": 2.0,
+            "Q_max": 9.0
+          },
+          {
+            "year": 2015,
+            "period": "summer",
+            "Q_min": 0.0,
+            "Q_mean": 1.0,
+            "Q_max": 7.0
+          },
+          {
+            "year": 2016,
+            "period": "winter",
+            "Q_min": 0.4,
+            "Q_mean": 2.0,
+            "Q_max": 9.0
+          },
+          {
+            "year": 2016,
+            "period": "summer",
+            "Q_min": 0.16,
+            "Q_mean": 1.0,
+            "Q_max": 7.0
+          },
+          {
+            "year": 2017,
+            "period": "winter",
+            "Q_min": 0.45,
+            "Q_mean": 2.0,
+            "Q_max": 9.0
+          },
+          {
+            "year": 2017,
+            "period": "summer",
+            "Q_min": 0.0,
+            "Q_mean": 1.0,
+            "Q_max": 7.0
+          }
+        ]
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "reason": "precondition_failed",
+            "formula": "fisher_tippett_minima",
+            "constraint": "likelihood_has_a_maximum",
+            "class": "precondition",
+            "text": "the GEV likelihood of the negated minima has a maximum the search settles on (precondition likelihood_has_a_maximum of fit_maximum_likelihood)",
+            "source": "Smith, R.L. (1985). Maximum likelihood estimation in a class of nonregular cases. Biometrika 72(1), 67-90, the bound placed at the closest value makes the likelihood grow without limit",
+            "zero_minima": 4,
+            "minima": 8
+          }
+        }
+      },
+      "sha256": "23ddffb5907d22d7ff0af6d3c2bdcf2c101950503115f71c265cbd3beef5df21"
     }
   ]
 }

@@ -35,7 +35,7 @@ temperatury wody literą T.
 >
 > **Definicja:** Wartości I stopnia każdego roku hydrologicznego i jego półroczy z szeregu dobowego: minimum, średnia i maksimum z dni, które mają wartość; każde ekstremum jest datowane pierwszym dniem, w którym wystąpiło. (źr. 1)
 >
-> **Konwencja:** Zima XI–IV, lato V–X, rok XI–X. Ekstrema są ekstremami wartości dobowych, z reguły łagodniejszymi niż ekstrema IMGW-PIB ze wszystkich obserwacji (Kłodzko 2010: WQ 96,0 wobec 145 m³/s); rok z dniami bez wartości pozostaje, z tymi dniami, które ma, i jest wymieniony w `incomplete_years`, podczas gdy IMGW-PIB nie publikuje dla takiego okresu charakterystyk.
+> **Konwencja:** Zima XI–IV, lato V–X, rok XI–X. Ekstrema są ekstremami wartości dobowych, z reguły łagodniejszymi niż ekstrema IMGW-PIB ze wszystkich obserwacji (Kłodzko 2010: WQ 96,0 wobec 145 m³/s). Rok ucięty na końcu zapisu (`record_cut_years`) jest pomijany razem ze swoimi półroczami i wymieniony w `cut_years`; rok z dniami bez wartości wewnątrz zapisu pozostaje, z tymi dniami, które ma, i jest wymieniony w `incomplete_years`. IMGW-PIB nie publikuje charakterystyk żadnego z nich.
 >
 > **Stałe**
 >
@@ -82,8 +82,9 @@ z przepływów średnich dobowych, i nie publikuje charakterystyk okresu z przer
 Polecenie `hydrolog stats characteristic` liczy więc dwie różne rzeczy, zależnie od danych:
 
 - z szeregu dobowego (`--input-file` z `--date-column`) — ekstrema średnich dobowych, z reguły
-  łagodniejsze od ekstremów IMGW-PIB (maksima niższe, minima wyższe); rok z brakami zostaje w obliczeniu
-  z dniami, które ma, i jest wymieniony w uwadze `years_with_missing_days`;
+  łagodniejsze od ekstremów IMGW-PIB (maksima niższe, minima wyższe); rok z brakami wewnątrz zapisu zostaje
+  w obliczeniu z dniami, które ma, i jest wymieniony w uwadze `years_with_missing_days`, a rok ucięty na
+  początku albo końcu zapisu jest pomijany (uwaga `record_cuts_years`);
 - z charakterystyk półrocznych IMGW-PIB (`--half-year-file`) — opublikowane wartości półroczy,
   a z nich maksimum i minimum roku:
 
@@ -104,6 +105,41 @@ Polecenie `hydrolog stats characteristic` liczy więc dwie różne rzeczy, zale�
 > Funkcja `hydrolog.statistics.characteristic.characteristic_values_from_half_years`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
 <!-- /spec:characteristic_from_half_years -->
+
+Zapis od 1 stycznia do 31 grudnia zaczyna się i kończy w środku roku hydrologicznego. Minimum samych
+listopada i grudnia nie jest minimum rocznym, więc oba ucięte lata nie wchodzą do przepływów
+charakterystycznych ani do progu $SNQ$ niżówek (p. 8.3):
+
+<!-- spec:record_cut_years -->
+
+<a id="spec-record_cut_years"></a>
+
+> **Lata ucięte na końcach zapisu** · wzór grupy B `record_cut_years` (Tier B, CMP-2.2)
+>
+> **Definicja:** Lata hydrologiczne ucięte na końcach zapisu: rok pierwszego dnia z wartością, chyba że jest nim 1 listopada, i rok ostatniego dnia z wartością, chyba że jest nim 31 października. (źr. 1)
+>
+> **Konwencja:** Zapis to całe dane wejściowe, niezależnie od tego, o które ich lata pyta użytkownik. Rok ucięty nie ma rocznego minimum, średniej ani maksimum: brakuje mu całej pory roku, a nie przypadkowych dni. Rok wewnątrz zapisu, który ma dni bez wartości, nie jest ucięty.
+>
+> **Stałe**
+>
+> | Symbol | Stała | Znaczenie | Wartość | Jednostka | Źródło |
+> |---|---|---|---|---|---|
+> | – | `first_month` | Pierwszy miesiąc roku hydrologicznego | 11 | mies. | (źr. 1) |
+>
+> **Źródła** (opisy w brzmieniu specyfikacji)
+>
+> 1. IMGW-PIB, public hydrological data: hydrologia_info_ogolne.txt (file of 2020-06-23), 'rok hydrologiczny 2016 to okres od 1.11.2015 r. do 31.10.2016 r.'; 'półrocze zimowe odpowiada okresowi 1.11.2015-30.04.2016, natomiast półrocze letnie - okresowi 1.05.2016-31.10.2016' <https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/dane_hydrologiczne/hydrologia_info_ogolne.txt>
+>
+> Funkcja `hydrolog.statistics._hydrological_year.record_cut_years`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
+
+<!-- /spec:record_cut_years -->
+
+Ile to znaczy, pokazuje Świerzawa z danymi od 1.01.2016 do 31.12.2020: z uciętymi latami $SNQ$ wyniósłby
+0,280 m³/s, a z czterech całych lat wynosi 0,208 m³/s. Gdy zapis nie obejmuje żadnego całego roku, polecenie
+odmawia obliczeń (`no_whole_year`).
+
+Kody braku danych (99999,999, 9999 i 99,9 IMGW-PIB, −999 GRDC) i ujemne przepływy są odrzucane z podaniem
+ich liczby i pierwszej daty; dzień bez wartości to pusta komórka.
 
 Typowe błędy: porównywanie ekstremów dobowych z ekstremami IMGW-PIB bez zaznaczenia różnicy; liczenie
 $SWQ$ ze wszystkich maksimów półroczy zamiast z maksimów rocznych; pozostawienie w wieloleciu roku
@@ -416,6 +452,12 @@ granice zanegowanej próby neguje się i zamienia miejscami. Granica przepływu 
 (`negative_quantiles`). Metoda delta wymaga regularnej wiarygodności: przy $c \ge 0{,}5$, czyli przy
 minimach z wyraźnym dolnym ograniczeniem, przedziału nie ma (przyczyna `nonregular_fit`). Tak jest
 w obu przykładach tego podrozdziału.
+
+### Rzeka, która wysycha
+
+Rozkładu ciągłego nie da się dopasować do powtarzających się zer. Gdy z tego powodu dopasowanie się nie
+udaje, błąd podaje, w ilu latach minimum wynosi 0 (`zero_minima`). Taką rzekę opisują udział lat
+z wysychaniem i niżówki poniżej progu (p. 8.3).
 
 ### Puste kwantyle
 

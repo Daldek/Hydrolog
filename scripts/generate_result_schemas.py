@@ -92,8 +92,10 @@ _ADDED_FIELDS: dict[str, tuple[str, ...]] = {
         "summer",
         "years",
         "incomplete_years",
+        "cut_years",
         "unit",
     ),
+    "hydrolog-stats-regime/1": ("hydrological_years",),
     "hydrolog-stats-low-flow-sequences/1": (
         "threshold_method",
         "exceedance_percent",
@@ -104,6 +106,7 @@ _ADDED_FIELDS: dict[str, tuple[str, ...]] = {
         "n_missing_days",
         "total_deficit_volume_m3",
         "years",
+        "threshold_years",
         "unit",
     ),
     "hydrolog-hydrometrics-rating-curve/1": (
@@ -128,7 +131,8 @@ _NULLABLE_FIELDS: dict[str, tuple[str, ...]] = {
     # the unit a series declares: null for inline values or a column without one
     "hydrolog-stats-characteristic/1": ("unit",),
     "hydrolog-stats-low-flow/1": ("unit",),
-    "hydrolog-stats-low-flow-sequences/1": ("unit",),
+    # the years of the threshold are those of `mean_annual_minimum` only
+    "hydrolog-stats-low-flow-sequences/1": ("threshold_years", "unit"),
     "hydrolog-hydrometrics-rating-curve/1": ("level_unit",),
     "hydrolog-hydrometrics-water-level-zones/1": ("unit",),
 }

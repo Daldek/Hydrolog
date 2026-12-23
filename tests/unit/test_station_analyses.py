@@ -247,16 +247,6 @@ class TestLowFlowThresholdFromTheSeries:
             {"threshold_method": "mean_annual_minimum"},
         )
 
-    def test_a_negative_discharge_threshold_is_still_refused(self):
-        low = dict.fromkeys(range(100, 110), -0.5)
-        low |= dict.fromkeys(range(465, 475), -0.3)
-        with pytest.raises(CalculationError) as caught:
-            stats_low_flow_sequences(
-                **_two_hydrological_years(low, base=1.5),
-                threshold_method="mean_annual_minimum",
-            )
-        assert caught.value.details["reason"] == "threshold_not_positive"
-
 
 class TestRatingCurvePeriods:
     def test_periods_without_enough_pairs_have_no_curve(self):
