@@ -47,8 +47,8 @@ dependencies = [
     "numpy>=1.24",
     "scipy>=1.10",
     "platformdirs>=4.0",
-    "szkarpawa @ git+https://github.com/Daldek/Szkarpawa@c8f7213897b2fb5cc9d36ae6ad7c12ed4b24d616",
-    "statystyk @ git+https://github.com/Daldek/Statystyk@7758148e48da765f9b2bc8f80ceee0844d89e326",
+    "szkarpawa @ git+https://github.com/Daldek/Szkarpawa@8dd842fb2fc8feb895c10447e9e18303e4f60d33",
+    "statystyk @ git+https://github.com/Daldek/Statystyk@5df4c6295178acf3b5a24bb04cd5fe988268918a",
 ]
 
 [project.optional-dependencies]
@@ -125,7 +125,7 @@ version = {attr = "hydrolog.__version__"}
 # Obserwator at its release tag (REL-5.1), within the declared range >=3.11.1,<4.
 # While its next release is pending: its commit in Nogat's release set candidate-27
 # (REL-5.3); the release pull request puts the tag back (REL-2.1).
-obserwator = { git = "https://github.com/Daldek/Obserwator.git", rev = "60bcdc15b669ccbde85f8a62f90e0a0403825aeb" }
+obserwator = { git = "https://github.com/Daldek/Obserwator.git", rev = "1484315be1065dfd16174f8110070bc7fabfe90a" }
 
 [dependency-groups]
 dev = [
