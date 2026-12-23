@@ -3849,6 +3849,31 @@
         }
       ],
       "name": "hydrolog"
+    },
+    {
+      "commands": [
+        {
+          "name": "hydrolog-mcp",
+          "options": [
+            {
+              "name": "--allow-dir",
+              "required": false,
+              "type": "array"
+            },
+            {
+              "name": "--allow-writes",
+              "required": false,
+              "type": "boolean"
+            },
+            {
+              "name": "--tools",
+              "required": false,
+              "type": "string"
+            }
+          ]
+        }
+      ],
+      "name": "hydrolog-mcp"
     }
   ],
   "schema": "hydrolog-cli/1"

@@ -47,8 +47,8 @@ dependencies = [
     "numpy>=1.24",
     "scipy>=1.10",
     "platformdirs>=4.0",
-    "szkarpawa @ git+https://github.com/Daldek/Szkarpawa@a3dcabf034c1c2088befe6e6ce197bc6a887067d",
-    "statystyk @ git+https://github.com/Daldek/Statystyk@534e42b5cebe786aef2934962d4834ff658a7e20",
+    "szkarpawa @ git+https://github.com/Daldek/Szkarpawa@230551e4a5366ed9f7cde5e0cad6f114cb932e06",
+    "statystyk @ git+https://github.com/Daldek/Statystyk@93aea6ff6ec55f9f7a4955627ed2f912661abcca",
 ]
 
 [project.optional-dependencies]
