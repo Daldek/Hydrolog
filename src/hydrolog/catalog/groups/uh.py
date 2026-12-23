@@ -410,7 +410,7 @@ COMMANDS: tuple[Command, ...] = (
                 "timestep_min": 2.0,
             },
         ),
-        computation_version=1,
+        computation_version=2,
     ),
     Command(
         name="uh clark",
@@ -497,7 +497,10 @@ COMMANDS: tuple[Command, ...] = (
             "Sprawdź `notices` w wyniku.",
         ),
         errors=("validation_error",),
-        typical_ranges=(RangeCheck("clark", "r_tc_ratio", ("r_tc_ratio",)),),
+        typical_ranges=(
+            RangeCheck("clark", "r_tc_ratio", ("r_tc_ratio",)),
+            RangeCheck("clark", "timestep_min", ("timestep_min",)),
+        ),
         example_results=(
             {
                 "model": "clark",
@@ -518,7 +521,7 @@ COMMANDS: tuple[Command, ...] = (
             {"area_km2": 45.3, "tc_min": 120.0, "r_min": 60.0, "timestep_min": 10.0},
             {"area_km2": 45.3, "tc_min": 120.0, "r_tc_ratio": 0.5},
         ),
-        computation_version=1,
+        computation_version=2,
     ),
     Command(
         name="uh snyder",
@@ -631,7 +634,9 @@ COMMANDS: tuple[Command, ...] = (
             "Sprawdź `notices` w wyniku.",
         ),
         errors=("validation_error",),
-        typical_ranges=formula_ranges("snyder", ("ct", "cp", "area_km2")),
+        typical_ranges=formula_ranges(
+            "snyder", ("ct", "cp", "area_km2", "timestep_min")
+        ),
         example_results=(
             {
                 "model": "snyder",
@@ -659,6 +664,6 @@ COMMANDS: tuple[Command, ...] = (
                 "timestep_min": 10.0,
             },
         ),
-        computation_version=1,
+        computation_version=2,
     ),
 )

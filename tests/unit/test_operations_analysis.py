@@ -557,6 +557,15 @@ class TestNetworkStats:
                 ],
                 "duplicate_upstream",
             ),
+            (
+                [
+                    {"segment_id": 1, "length_km": 1.0},
+                    {"segment_id": 2, "upstream_ids": [1], "length_km": 1.0},
+                    {"segment_id": 3, "upstream_ids": [1], "length_km": 1.0},
+                    {"segment_id": 4, "upstream_ids": [2, 3], "length_km": 1.0},
+                ],
+                "divides",
+            ),
             ([{"segment_id": 1, "length_km": -1.0}], "bad_number"),
             ([{"segment_id": 1.5, "length_km": 1.0}], "bad_number"),
             ([{"segment_id": True, "length_km": 1.0}], "bad_number"),
@@ -1458,12 +1467,13 @@ class TestWaterLevelZones:
         assert result.frequency.duration_pct.tolist() == pytest.approx(
             [100, 92, 80, 40, 20, 8]
         )
-        # NTW ends at the centre of the modal class, STW where the duration < 50 %
+        # NTW ends at the centre of the modal class, STW where the classes above last
+        # less than the average class of 25 / 6 levels
         assert result.zones.ntw_upper == 125.0
-        assert result.zones.stw_upper == 135.0
+        assert result.zones.stw_upper == 140.0
         assert result.zones.ntw_range == (100.0, 125.0)
-        assert result.zones.stw_range == (125.0, 135.0)
-        assert result.zones.wtw_range == (135.0, 160.0)
+        assert result.zones.stw_range == (125.0, 140.0)
+        assert result.zones.wtw_range == (140.0, 160.0)
 
     def test_equals_the_library(self):
         levels = np.array(self.LEVELS, dtype=float) + np.linspace(0.0, 8.0, 25)

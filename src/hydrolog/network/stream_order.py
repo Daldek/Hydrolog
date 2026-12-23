@@ -149,7 +149,8 @@ class StreamNetwork:
     -----
     A segment is a link: the channel between two junctions, or between a source
     or a junction and the outlet; a segment may also have one upstream segment (a
-    pass-through split of a link).
+    pass-through split of a link). A segment flows into one segment at most: a braided
+    network has no order (Shreve 1967) and is refused.
 
     Strahler ordering (Strahler 1952, 1957):
     - Order 1: Headwater streams (no tributaries)
@@ -234,7 +235,9 @@ class StreamNetwork:
             (``details``: ``reason="unknown_upstream"``, ``segment_id``,
             ``upstream_id``, ``n_unknown``) or the segments form a cycle, a
             segment being upstream of itself (``details``: ``reason="cycle"``,
-            ``segments``: the segments of one cycle in flow order). Such a network
+            ``segments``: the segments of one cycle in flow order), or a segment
+            flows into two or more segments, a braided channel (``details``:
+            ``reason="divides"``, ``segment_id``, ``downstream_ids``). Such a network
             has no order; the segments are left unchanged.
         """
         orders = self._orders(method)
@@ -279,6 +282,7 @@ class StreamNetwork:
                 "remove the link that closes the loop.",
             ) from looped
 
+        self._refuse_divided()
         # Process the network from the headwaters downstream: a segment is ready
         # when all its upstream segments have an order.
         orders: dict[int, int] = {}
@@ -291,6 +295,33 @@ class StreamNetwork:
             else:  # SHREVE
                 orders[seg_id] = self._shreve_order(upstream_orders)
         return orders
+
+    def _refuse_divided(self) -> None:
+        """Raise for a segment that flows into two or more segments.
+
+        Strahler's orders and Shreve's magnitudes are defined on a channel network, in
+        which one and only one path joins any two points (Shreve 1967, p. 178): below a
+        divide the two arms would each carry the whole order and count every source
+        upstream twice where they meet again.
+        """
+        downstream: dict[int, list[int]] = {}
+        for seg_id, seg in self.segments.items():
+            for up_id in dict.fromkeys(seg.upstream_ids):
+                downstream.setdefault(up_id, []).append(seg_id)
+        for seg_id, arms in downstream.items():
+            if len(arms) > 1:
+                listed = ", ".join(map(str, arms))
+                raise InvalidParameterError(
+                    f"Segment {seg_id} flows into segments {listed}: a braided "
+                    "network has no Strahler order and no Shreve magnitude",
+                    details={
+                        "reason": "divides",
+                        "segment_id": seg_id,
+                        "downstream_ids": arms,
+                    },
+                    hint="List each segment upstream of one segment only: leave out "
+                    "the side channels and keep the main one.",
+                )
 
     def _strahler_order(self, upstream_orders: list[int]) -> int:
         """Calculate Strahler order from upstream orders (:func:`strahler_order`)."""
@@ -1005,6 +1036,13 @@ STRAHLER_ORDER: Final = FormulaSpec(
     status="referenced",
     conventions=(
         (
+            "a stream flows into one stream: StreamNetwork refuses a braided network, "
+            "in which a segment divides, as for Shreve's magnitude; Gleyzer et al. "
+            "(2004, JAWRA 40(4): 937-946) extend the order to such networks, which "
+            "Hydrolog "
+            "does not compute"
+        ),
+        (
             "a junction of three or more streams raises the order when at least two "
             "of them have the highest order"
         ),
@@ -1036,6 +1074,14 @@ _SHREVE_1966 = Source(
     "link is of magnitude 1 and the magnitudes add at every junction (not opened; the "
     "definition as Esri's documentation gives it)",
     url="https://doi.org/10.1086/627137",
+)
+_SHREVE_1967 = Source(
+    citation="Shreve, R.L. (1967). Infinite topologically random channel networks. "
+    "Journal of Geology 75(2): 178-186",
+    locator="p. 178: a channel network is one in which one, and only one, path exists "
+    "between any two points, with no islands of major extent; p. 179: the two rules of "
+    "the magnitude, 1 of an exterior link and the sum of the two that join",
+    url="https://pdodds.w3.uvm.edu/research/papers/others/1967/shreve1967a.pdf",
 )
 _ESRI_SHREVE = Source(
     citation="Esri. How Stream Order works. ArcGIS Pro 3.8 documentation, Spatial "
@@ -1083,7 +1129,7 @@ SHREVE_MAGNITUDE: Final = FormulaSpec(
             physical=Range(low=1.0),
         ),
     ),
-    sources=(_ESRI_SHREVE, _SHREVE_1966),
+    sources=(_ESRI_SHREVE, _SHREVE_1967, _SHREVE_1966),
     constraints=(
         Constraint(
             name="whole_magnitudes",
@@ -1141,6 +1187,11 @@ SHREVE_MAGNITUDE: Final = FormulaSpec(
     formula_version=1,
     status="referenced",
     conventions=(
+        (
+            "a link flows into one link: a braided network, in which a link divides, "
+            "is no channel network (Shreve 1967, p. 178) and StreamNetwork refuses it, "
+            "since every source above the divide would count once per arm"
+        ),
         "magnitudes of links, the segments between junctions, as the segments of "
         "StreamNetwork are",
         "network stats --method shreve counts the links of each magnitude and gives no "

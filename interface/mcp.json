@@ -4374,7 +4374,7 @@
         "readOnlyHint": true,
         "title": "Delimit Rybczyński water level zones (NTW, STW, WTW) from level series"
       },
-      "description": "Delimit Rybczyński water level zones (NTW, STW, WTW) from level series\n\nZone limits from the histogram and the duration curve of water levels (classes of `bin_width`): NTW low, STW medium, WTW high background water. Use for level zones of a gauge; for a stage–discharge relation use `hydrometrics rating-curve`. Limits are in the unit of the levels. Rybczyński's source is not opened: notice unreferenced_formula.\n\nGive water levels in one unit (cm or m) and set `bin_width` in the same unit. Check `notices` for skipped missing values. Limits are `zones.ntw_upper` and `zones.stw_upper`.",
+      "description": "Delimit Rybczyński water level zones (NTW, STW, WTW) from level series\n\nLimits of the low (NTW), medium (STW) and high (WTW) stages from classes of `bin_width`: NTW to the most frequent stage, STW to where a parallel to the chord of the duration curve touches it. For a stage–discharge relation use `hydrometrics rating-curve`. Limits are in the unit of the levels.\n\nGive water levels in one unit (cm or m) and set `bin_width` in the same unit. Check `notices` for skipped missing values. Limits are `zones.ntw_upper` and `zones.stw_upper`. Use many years: the highest flood moves `zones.stw_upper`.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -4397,7 +4397,7 @@
           },
           "bin_width": {
             "default": 10.0,
-            "description": "Width of the histogram class of the levels, in the unit of the levels (cm or m), positive.",
+            "description": "Width of the histogram class of the levels, in the unit of the levels (cm or m), positive; the class limits are its multiples.",
             "exclusiveMinimum": 0,
             "type": "number"
           },
@@ -5096,7 +5096,7 @@
         "readOnlyHint": true,
         "title": "Compute the order statistics of a river network (Strahler or Shreve)."
       },
-      "description": "Compute the order statistics of a river network (Strahler or Shreve).\n\nOrder river network segments (Strahler or Shreve) and give per order the number and lengths of streams, not segments (a stream ends at a junction with an equal or higher order), and Horton's bifurcation and length ratios (Strahler only); with `area_km2` also drainage density and stream frequency (Strahler streams per km2). Cycles and unknown ids are errors.\n\nGive `segments` or `segments_file`, exactly one. Use `upstream_ids` with ids of segments flowing in; empty for a source. Give `area_km2` in km2 to get drainage density.",
+      "description": "Compute the order statistics of a river network (Strahler or Shreve).\n\nOrder river network segments (Strahler or Shreve) and give per order the number and lengths of streams, not segments (a stream ends at a junction with an equal or higher order), and Horton's bifurcation and length ratios (Strahler only); with `area_km2` drainage density and stream frequency (Strahler streams/km2). Cycles, unknown ids and braids are errors.\n\nGive `segments` or `segments_file`, exactly one. Use `upstream_ids` with ids of segments flowing in; empty for a source. Give `area_km2` in km2 to get drainage density.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,

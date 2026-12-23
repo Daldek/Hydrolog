@@ -13,12 +13,17 @@ given selects the way.
 
 from __future__ import annotations
 
+import math
+import warnings
 from dataclasses import dataclass, field
 
 import numpy as np
 from numpy.typing import NDArray
 from szkarpawa import JsonResultMixin, OperationOutput, capture_warnings
+from szkarpawa.nogat_formulas import convert
 
+from hydrolog._ranges import warn_if_outside
+from hydrolog._warnings import UhVolumeIncomplete
 from hydrolog.operations._common import option_names, select_group
 from hydrolog.runoff import (
     ClarkIUH,
@@ -46,6 +51,9 @@ _LUTZ_OPTIONS = {
 }
 """Arguments of ``NashIUH.from_lutz`` and the options of ``uh nash`` they come from."""
 
+_VOLUME_TOLERANCE_MM = 1e-3
+"""Volume of the unit rainfall a hydrograph may miss without a notice, 0.1 % of 1 mm."""
+
 
 @dataclass
 class UhResult(JsonResultMixin):
@@ -63,7 +71,8 @@ class UhResult(JsonResultMixin):
     timestep_min : float
         Time step [min].
     duration_min : float
-        Duration D of the unit rainfall the hydrograph belongs to [min].
+        Duration D of the unit rainfall the hydrograph belongs to [min]; for Clark the
+        time step when a shorter D was asked for.
     lag_time_min : float
         Lag time [min]: ``0.6 tc`` (SCS), ``n K`` (Nash), approximately
         ``tc / 2 + R`` (Clark), the basin lag ``tL`` (Snyder).
@@ -79,8 +88,11 @@ class UhResult(JsonResultMixin):
     parameters : dict of str to float
         Model parameters used.
     derived : dict of str to float
-        Further model-specific results (Snyder: ``standard_duration_min``,
-        ``adjusted_lag_time_min``).
+        Further model-specific results. Snyder: ``standard_duration_min``,
+        ``adjusted_lag_time_min``. Nash: ``volume_mm``, the depth the ordinates hold,
+        and ``lost_volume_mm``, 1 mm less it: the runoff after the last ordinate, and
+        the sampling of a D that is not a whole number of steps (negative when the
+        ordinates hold more than 1 mm).
     lutz : LutzCalculationResult or None
         Intermediate results of the Lutz method (Nash, ``lutz`` estimation).
     times_min : numpy.ndarray
@@ -105,6 +117,15 @@ class UhResult(JsonResultMixin):
     ordinates_m3s_per_mm: NDArray[np.float64] = field(
         default_factory=lambda: np.empty(0)
     )
+
+
+def _volume_mm(
+    ordinates_m3s: NDArray[np.float64], timestep_min: float, area_km2: float
+) -> float:
+    """Return the depth over the catchment that the ordinates hold [mm]."""
+    seconds = convert(timestep_min, "min", "s")
+    depth_m = math.fsum(ordinates_m3s) * seconds / convert(area_km2, "km2", "m2")
+    return convert(depth_m, "m", "mm")
 
 
 def uh_scs(
@@ -214,8 +235,10 @@ def uh_nash(
     -------
     OperationOutput
         :class:`UhResult`, the D-minute unit hydrograph (``lutz`` holds the
-        intermediate results of the Lutz method), with notices for given ``n`` and
-        ``k_min`` outside their typical ranges.
+        intermediate results of the Lutz method, ``derived`` the volume of the
+        ordinates and the volume lost), with notices for given ``n`` and ``k_min``
+        outside their typical ranges and for a volume more than 0.1 % off 1 mm
+        (``uh_volume_incomplete``).
 
     Raises
     ------
@@ -289,6 +312,16 @@ def uh_nash(
             timestep_min=timestep_min,
             total_duration_min=total_duration_min,
         )
+        volume = _volume_mm(shape.ordinates_m3s, timestep_min, area_km2)
+        if abs(1.0 - volume) > _VOLUME_TOLERANCE_MM:
+            warnings.warn(
+                UhVolumeIncomplete(
+                    volume_mm=volume,
+                    lost_volume_mm=1.0 - volume,
+                    end_min=float(shape.times_min[-1]),
+                ),
+                stacklevel=2,
+            )
     result = UhResult(
         model="nash",
         estimation=chosen,
@@ -300,6 +333,7 @@ def uh_nash(
         peak_discharge_m3s_per_mm=shape.peak_discharge_m3s,
         time_base_min=None,
         parameters={"n": shape.n, "k_min": shape.k_min},
+        derived={"volume_mm": volume, "lost_volume_mm": 1.0 - volume},
         lutz=cascade.lutz_params,
         times_min=shape.times_min,
         ordinates_m3s_per_mm=shape.ordinates_m3s,
@@ -334,7 +368,8 @@ def uh_clark(
     rainfall_duration_min : float, optional
         Unit rainfall duration D [min], > 0; need not be a multiple of
         ``timestep_min`` (default: ``timestep_min``). The S-curve is resolved to
-        one step, so a D shorter than the step gives the hydrograph of D = step.
+        one step, so a D shorter than the step gives the hydrograph of D = step,
+        which ``duration_min`` of the result says (notice ``uh_duration_raised``).
     total_duration_min : float, optional
         Length of the result [min]; defaults to ``tc + 5 R + D``.
 
@@ -343,7 +378,7 @@ def uh_clark(
     OperationOutput
         :class:`UhResult`, the D-minute unit hydrograph, with a notice for an R/tc
         outside its typical range (``field`` the option given: ``r_min`` or
-        ``r_tc_ratio``).
+        ``r_tc_ratio``) and for a time step longer than its share of the time to peak.
 
     Raises
     ------
@@ -377,6 +412,9 @@ def uh_clark(
             duration_min=duration,
             timestep_min=timestep_min,
             total_duration_min=total_duration_min,
+        )
+        warn_if_outside(
+            "clark", "timestep_min", timestep_min, scale=shape.time_to_peak_min
         )
     parameters = {"tc_min": reservoir.tc_min, "r_min": reservoir.r_min}
     if r_tc_ratio is not None:
@@ -437,7 +475,8 @@ def uh_snyder(
     OperationOutput
         :class:`UhResult`, the unit hydrograph with
         ``derived["standard_duration_min"]`` and ``derived["adjusted_lag_time_min"]``,
-        with notices for ``ct`` and ``cp`` outside their typical ranges.
+        with notices for ``ct`` and ``cp`` outside their typical ranges and for a time
+        step longer than its share of the time to peak.
 
     Raises
     ------
@@ -459,6 +498,9 @@ def uh_snyder(
             timestep_min=timestep_min,
             duration_min=rainfall_duration_min,
             total_duration_min=total_duration_min,
+        )
+        warn_if_outside(
+            "snyder", "timestep_min", timestep_min, scale=shape.time_to_peak_min
         )
     result = UhResult(
         model="snyder",

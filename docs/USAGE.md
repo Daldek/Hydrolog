@@ -252,7 +252,10 @@ ones you leave out.
 `uh scs`, `uh nash`, `uh clark` and `uh snyder` return the ordinates (`ordinates_m3s_per_mm` at
 `times_min`) with `time_to_peak_min` and `peak_discharge_m3s_per_mm`. Nash takes `--n` and
 `--k-min`, the Lutz method (`--lutz-...`) or the urban regression (`--urban-...`); Clark takes
-`--r-min` or `--r-tc-ratio`.
+`--r-min` or `--r-tc-ratio`. Nash's result states the volume its ordinates hold and lose (`derived`:
+`volume_mm`, `lost_volume_mm`), with the notice `uh_volume_incomplete` above 0.1 %. Clark and Snyder
+miss their peak with a long step: above 0.25 of the time to peak they give `outside_unverified_range`,
+and Clark's `duration_min` is the step when a shorter rainfall was asked for (`uh_duration_raised`).
 
 ```bash
 hydrolog uh scs --area-km2 45.3 --tc-min 90 --timestep-min 5 --json
@@ -492,7 +495,8 @@ describe the element (`lag_min`; `k_min`, `x`, `subreaches`; `length_km` and `sl
 section or a celerity; `n` with `k_min`; a table), next to `initial_outflow_m3s` and `extend_min`; a
 `reservoir` has the options of `route level-pool`, a table inline or a `rating_file` that lies beside
 the network file (a path that leads out of its directory is `path_outside`, and an inline network
-cannot name files); a `junction` adds the hydrographs that flow into it; the `outlet` is the end.
+cannot name files); a `junction` adds the hydrographs that flow into it, a shorter one held at its
+last ordinate (`junction_tail_held` says how much water that adds); the `outlet` is the end.
 There is one outlet, every node leads to it and a node flows into one node: a bifurcation is
 refused. The order of the nodes in the document changes nothing. A document that is wrong is a
 `data_error` (a file) or a `validation_error` (inline) with the node and the field in `details`.
@@ -891,7 +895,8 @@ are streams, not segments: a stream of order u runs from where order u begins to
 with a stream of an equal or higher order (Strahler 1957), so a lower-order tributary does not
 split it (for Shreve, a segment with one upstream segment continues its link). Horton's
 bifurcation and length ratios are given for Strahler orders only, and the stream frequency is
-the number of Strahler streams per km² for either method. In the fixture below, segment 9
+the number of Strahler streams per km² for either method. A segment that flows into two others, a
+braided channel, is refused for both methods (`divides`): keep the main channel only. In the fixture below, segment 9
 continues the third-order stream of segment 7 (segment 8 is of order 1): 9 segments, 5 + 2 + 1
 streams.
 
@@ -1124,7 +1129,9 @@ gauge zero), in the unit of the levels (cm for IMGW-PIB stages, or m); `a` is in
 unit^b, so the same curve has an `a` 100^b times larger with levels in m than in cm.
 `--h0-initial` sets the start value of `H0`, `--remove-outliers` drops pairs far from the fit.
 A fit that does not converge is a `calculation_error` (exit 13). `hydrometrics water-level-zones`
-delimits the Rybczynski water level zones from a level series.
+delimits the low, medium and high stages of a gauge by Rybczyński's method (Pomianowski, Rybczyński and
+Wóycicki 1939): the low ones end at the most frequent class, the medium ones where the parallel to the
+chord of the duration curve touches it.
 
 ```bash
 hydrolog hydrometrics rating-curve --input-file tests/fixtures/rating_curve_pairs.csv --level-column H --discharge-column Q --h0-initial 40 --json

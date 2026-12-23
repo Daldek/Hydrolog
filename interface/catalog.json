@@ -2700,7 +2700,7 @@
         {
           "i18n": {
             "pl": {
-              "source": "Hydrolog: reguła NEH 630 rozdz. 16 dla hydrogramu SCS (D najwyżej 0,25 Tp) przyjęta jako reguła praktyczna; brak opublikowanego źródła dla tego modelu, do weryfikacji"
+              "source": "Hydrolog: reguła NEH 630 rozdz. 16 dla hydrogramu SCS (D najwyżej 0,25 Tp) przyjęta jako reguła praktyczna; brak opublikowanego źródła dla tego modelu, do weryfikacji. W porównaniu Hydrologa z krokiem 40 razy krótszym (R/tc od 0,1 do 5) największa rzędna odbiega w tych granicach najwyżej o 2,5 %, a przy połowie Tp do 13 %"
             }
           },
           "inputs": [
@@ -2712,14 +2712,14 @@
           "notice": "outside_unverified_range",
           "parameter": "timestep_min",
           "relative_to": "uh_time_to_peak_min",
-          "source": "Hydrolog: the rule of NEH 630 ch. 16 for the SCS unit hydrograph (D at most 0.25 Tp) taken as a rule of thumb; no published source for this model, to be verified",
+          "source": "Hydrolog: the rule of NEH 630 ch. 16 for the SCS unit hydrograph (D at most 0.25 Tp) taken as a rule of thumb; no published source for this model, to be verified. By Hydrolog's comparison with a step 40 times shorter (R/tc of 0.1 to 5) the largest ordinate is up to 2.5 % off within it, and up to 13 % at half of Tp",
           "unit": "min",
           "verified": false
         },
         {
           "i18n": {
             "pl": {
-              "source": "Hydrolog: reguła NEH 630 rozdz. 16 dla hydrogramu SCS (D najwyżej 0,25 Tp) przyjęta jako reguła praktyczna; brak opublikowanego źródła dla tego modelu, do weryfikacji"
+              "source": "Hydrolog: reguła NEH 630 rozdz. 16 dla hydrogramu SCS (D najwyżej 0,25 Tp) przyjęta jako reguła praktyczna; brak opublikowanego źródła dla tego modelu, do weryfikacji. W porównaniu Hydrologa (Cp od 0,4 do 0,8, D równe krokowi) największa rzędna różni się w tych granicach od szczytu ze wzoru o najwyżej 0,3 %, przy 0,4 Tp jest niższa do 10 %, a przy Tp do 37 %"
             }
           },
           "inputs": [
@@ -2731,7 +2731,7 @@
           "notice": "outside_unverified_range",
           "parameter": "timestep_min",
           "relative_to": "uh_time_to_peak_min",
-          "source": "Hydrolog: the rule of NEH 630 ch. 16 for the SCS unit hydrograph (D at most 0.25 Tp) taken as a rule of thumb; no published source for this model, to be verified",
+          "source": "Hydrolog: the rule of NEH 630 ch. 16 for the SCS unit hydrograph (D at most 0.25 Tp) taken as a rule of thumb; no published source for this model, to be verified. By Hydrolog's comparison (Cp of 0.4 to 0.8, D one step) the largest ordinate is within 0.3 % of the formula's peak within it, up to 10 % below at 0.4 Tp and 37 % at Tp",
           "unit": "min",
           "verified": false
         }
@@ -3096,7 +3096,7 @@
     {
       "check": null,
       "computation_version": 3,
-      "description": "Zone limits from the histogram and the duration curve of water levels (classes of `bin_width`): NTW low, STW medium, WTW high background water. Use for level zones of a gauge; for a stage–discharge relation use `hydrometrics rating-curve`. Limits are in the unit of the levels. Rybczyński's source is not opened: notice unreferenced_formula.",
+      "description": "Limits of the low (NTW), medium (STW) and high (WTW) stages from classes of `bin_width`: NTW to the most frequent stage, STW to where a parallel to the chord of the duration curve touches it. For a stage–discharge relation use `hydrometrics rating-curve`. Limits are in the unit of the levels.",
       "effects": {
         "destructive": false,
         "idempotent": true,
@@ -3119,7 +3119,7 @@
             "n_observations": 12,
             "zones": {
               "ntw_upper": 155.0,
-              "stw_upper": 175.0
+              "stw_upper": 190.0
             }
           }
         }
@@ -3130,11 +3130,12 @@
       "function": "hydrolog.operations.hydrometrics_water_level_zones",
       "i18n": {
         "pl": {
-          "description": "Granice stref z histogramu i krzywej czasu trwania stanów wody (klasy o szerokości `bin_width`): NTW niskie, STW średnie, WTW wysokie tło wodne. Do stref stanów wodowskazu; zależność stan–przepływ: `hydrometrics rating-curve`. Granice mają jednostkę stanów. Źródła Rybczyńskiego nie otwarto: każdy wynik ma uwagę unreferenced_formula.",
+          "description": "Granice stanów niskich (NTW), średnich (STW) i wysokich (WTW) z histogramu o klasach `bin_width`: NTW do stanu najczęstszego, STW do punktu styczności krzywej czasu trwania z równoległą do jej cięciwy. Zależność stan–przepływ: `hydrometrics rating-curve`. Granice mają jednostkę stanów.",
           "rules": [
             "Podaj stany w jednej jednostce (cm albo m), `bin_width` w tej samej.",
             "Sprawdź `notices` pod kątem pominiętych braków danych.",
-            "Granice to `zones.ntw_upper` i `zones.stw_upper`."
+            "Granice to `zones.ntw_upper` i `zones.stw_upper`.",
+            "Podaj wiele lat: najwyższe wezbranie przesuwa `zones.stw_upper`."
           ],
           "summary": "Wyznacz strefy stanów wody wg Rybczyńskiego (NTW, STW, WTW) ze szeregu stanów"
         }
@@ -3197,14 +3198,14 @@
         },
         {
           "default": 10.0,
-          "description": "Width of the histogram class of the levels, in the unit of the levels (cm or m), positive.",
+          "description": "Width of the histogram class of the levels, in the unit of the levels (cm or m), positive; the class limits are its multiples.",
           "examples": [
             10
           ],
           "exclusive_minimum": 0,
           "i18n": {
             "pl": {
-              "description": "Szerokość klasy histogramu stanów, w jednostce stanów (cm albo m), dodatnia."
+              "description": "Szerokość klasy histogramu stanów, w jednostce stanów (cm albo m), dodatnia; granice klas to jej wielokrotności."
             }
           },
           "name": "bin_width",
@@ -3236,7 +3237,8 @@
       "rules": [
         "Give water levels in one unit (cm or m) and set `bin_width` in the same unit.",
         "Check `notices` for skipped missing values.",
-        "Limits are `zones.ntw_upper` and `zones.stw_upper`."
+        "Limits are `zones.ntw_upper` and `zones.stw_upper`.",
+        "Use many years: the highest flood moves `zones.stw_upper`."
       ],
       "summary": "Delimit Rybczyński water level zones (NTW, STW, WTW) from level series"
     },
@@ -3384,8 +3386,8 @@
     },
     {
       "check": null,
-      "computation_version": 1,
-      "description": "Order river network segments (Strahler or Shreve) and give per order the number and lengths of streams, not segments (a stream ends at a junction with an equal or higher order), and Horton's bifurcation and length ratios (Strahler only); with `area_km2` also drainage density and stream frequency (Strahler streams per km2). Cycles and unknown ids are errors.",
+      "computation_version": 2,
+      "description": "Order river network segments (Strahler or Shreve) and give per order the number and lengths of streams, not segments (a stream ends at a junction with an equal or higher order), and Horton's bifurcation and length ratios (Strahler only); with `area_km2` drainage density and stream frequency (Strahler streams/km2). Cycles, unknown ids and braids are errors.",
       "effects": {
         "destructive": false,
         "idempotent": true,
@@ -3439,7 +3441,7 @@
       "function": "hydrolog.operations.network_stats",
       "i18n": {
         "pl": {
-          "description": "Nadaje rzędy odcinkom sieci rzecznej (Strahler lub Shreve) i podaje dla rzędów liczby i długości cieków, nie odcinków (ciek kończy się u zbiegu z ciekiem równego lub wyższego rzędu), oraz współczynniki bifurkacji i długości Hortona (tylko Strahler); z `area_km2` także gęstość sieci i częstość cieków (cieki Strahlera na km2). Cykle i nieznane id to błędy.",
+          "description": "Nadaje rzędy odcinkom sieci rzecznej (Strahler lub Shreve) i podaje dla rzędów liczby i długości cieków, nie odcinków (ciek kończy się u zbiegu z ciekiem równego lub wyższego rzędu), oraz współczynniki bifurkacji i długości Hortona (tylko Strahler); z `area_km2` także gęstość sieci i częstość cieków (cieki Strahlera na km2). Cykle, nieznane id i sieć roztokowa to błędy.",
           "rules": [
             "Podaj dokładnie jedno z `segments` lub `segments_file`.",
             "W `upstream_ids` podaj id dopływów; puste dla źródła.",
@@ -5442,7 +5444,7 @@
         {
           "i18n": {
             "pl": {
-              "source": "Hydrolog: reguła NEH 630 rozdz. 16 dla hydrogramu SCS (D najwyżej 0,25 Tp) przyjęta jako reguła praktyczna; brak opublikowanego źródła dla tego modelu, do weryfikacji"
+              "source": "Hydrolog: reguła NEH 630 rozdz. 16 dla hydrogramu SCS (D najwyżej 0,25 Tp) przyjęta jako reguła praktyczna; brak opublikowanego źródła dla tego modelu, do weryfikacji. W porównaniu Hydrologa z krokiem 40 razy krótszym (R/tc od 0,1 do 5) największa rzędna odbiega w tych granicach najwyżej o 2,5 %, a przy połowie Tp do 13 %"
             }
           },
           "inputs": [
@@ -5454,14 +5456,14 @@
           "notice": "outside_unverified_range",
           "parameter": "timestep_min",
           "relative_to": "uh_time_to_peak_min",
-          "source": "Hydrolog: the rule of NEH 630 ch. 16 for the SCS unit hydrograph (D at most 0.25 Tp) taken as a rule of thumb; no published source for this model, to be verified",
+          "source": "Hydrolog: the rule of NEH 630 ch. 16 for the SCS unit hydrograph (D at most 0.25 Tp) taken as a rule of thumb; no published source for this model, to be verified. By Hydrolog's comparison with a step 40 times shorter (R/tc of 0.1 to 5) the largest ordinate is up to 2.5 % off within it, and up to 13 % at half of Tp",
           "unit": "min",
           "verified": false
         },
         {
           "i18n": {
             "pl": {
-              "source": "Hydrolog: reguła NEH 630 rozdz. 16 dla hydrogramu SCS (D najwyżej 0,25 Tp) przyjęta jako reguła praktyczna; brak opublikowanego źródła dla tego modelu, do weryfikacji"
+              "source": "Hydrolog: reguła NEH 630 rozdz. 16 dla hydrogramu SCS (D najwyżej 0,25 Tp) przyjęta jako reguła praktyczna; brak opublikowanego źródła dla tego modelu, do weryfikacji. W porównaniu Hydrologa (Cp od 0,4 do 0,8, D równe krokowi) największa rzędna różni się w tych granicach od szczytu ze wzoru o najwyżej 0,3 %, przy 0,4 Tp jest niższa do 10 %, a przy Tp do 37 %"
             }
           },
           "inputs": [
@@ -5473,7 +5475,7 @@
           "notice": "outside_unverified_range",
           "parameter": "timestep_min",
           "relative_to": "uh_time_to_peak_min",
-          "source": "Hydrolog: the rule of NEH 630 ch. 16 for the SCS unit hydrograph (D at most 0.25 Tp) taken as a rule of thumb; no published source for this model, to be verified",
+          "source": "Hydrolog: the rule of NEH 630 ch. 16 for the SCS unit hydrograph (D at most 0.25 Tp) taken as a rule of thumb; no published source for this model, to be verified. By Hydrolog's comparison (Cp of 0.4 to 0.8, D one step) the largest ordinate is within 0.3 % of the formula's peak within it, up to 10 % below at 0.4 Tp and 37 % at Tp",
           "unit": "min",
           "verified": false
         }
@@ -12115,7 +12117,7 @@
     },
     {
       "check": null,
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "Clark (1945) unit hydrograph: time-area translation plus a linear reservoir, in m3/s per mm. Use with tc from a `tc` command and R. Not for Nash or Snyder shapes. A rainfall D shorter than the step acts as D = step.",
       "effects": {
         "destructive": false,
@@ -12326,12 +12328,31 @@
           "source": "Hydrolog; no published source, to be verified: the HEC-HMS Technical Reference Manual gives no R/tc, and the Polish calibrations of the Stobnica give 1.7-2.3 (Wałęga and Cupak 2013, table 2)",
           "unit": "-",
           "verified": false
+        },
+        {
+          "i18n": {
+            "pl": {
+              "source": "Hydrolog: reguła NEH 630 rozdz. 16 dla hydrogramu SCS (D najwyżej 0,25 Tp) przyjęta jako reguła praktyczna; brak opublikowanego źródła dla tego modelu, do weryfikacji. W porównaniu Hydrologa z krokiem 40 razy krótszym (R/tc od 0,1 do 5) największa rzędna odbiega w tych granicach najwyżej o 2,5 %, a przy połowie Tp do 13 %"
+            }
+          },
+          "inputs": [
+            "timestep_min"
+          ],
+          "maximum": 0.25,
+          "method": "clark",
+          "minimum": 0.0,
+          "notice": "outside_unverified_range",
+          "parameter": "timestep_min",
+          "relative_to": "uh_time_to_peak_min",
+          "source": "Hydrolog: the rule of NEH 630 ch. 16 for the SCS unit hydrograph (D at most 0.25 Tp) taken as a rule of thumb; no published source for this model, to be verified. By Hydrolog's comparison with a step 40 times shorter (R/tc of 0.1 to 5) the largest ordinate is up to 2.5 % off within it, and up to 13 % at half of Tp",
+          "unit": "min",
+          "verified": false
         }
       ]
     },
     {
       "check": null,
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "Nash (1957) cascade of linear reservoirs, unit hydrograph in m3/s per mm. Give exactly one parameter group: `n` + `k_min`, Lutz (ungauged catchments) or urban regression. Not for tc-based shapes (`uh scs`, `uh clark`).",
       "effects": {
         "destructive": false,
@@ -12872,7 +12893,7 @@
     },
     {
       "check": null,
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "Snyder (1938) synthetic unit hydrograph in m3/s per mm with its own lag equation. Use for ungauged catchments with known stream lengths. Does not use tc: do not feed it `tc` results; for tc-based shapes use `uh scs`.",
       "effects": {
         "destructive": false,
@@ -13120,6 +13141,25 @@
           "source": "KZGW (2017). Aktualizacja metodyki obliczania przepływów i opadów maksymalnych o określonym prawdopodobieństwie przewyższenia dla zlewni kontrolowanych i niekontrolowanych, załącznik 2 do OPZ (wersja ujednolicona); and USACE-HEC (2000). Hydrologic Modeling System HEC-HMS, Technical Reference Manual (CPD-74B, March 2000), KZGW 2017, annex 2, p. 91, eq. 6.7: Cp from 0.4 to 0.8; HEC-HMS 2000, Snyder's unit hydrograph model, p. 54: 0.4 to 0.8",
           "unit": "-",
           "verified": true
+        },
+        {
+          "i18n": {
+            "pl": {
+              "source": "Hydrolog: reguła NEH 630 rozdz. 16 dla hydrogramu SCS (D najwyżej 0,25 Tp) przyjęta jako reguła praktyczna; brak opublikowanego źródła dla tego modelu, do weryfikacji. W porównaniu Hydrologa (Cp od 0,4 do 0,8, D równe krokowi) największa rzędna różni się w tych granicach od szczytu ze wzoru o najwyżej 0,3 %, przy 0,4 Tp jest niższa do 10 %, a przy Tp do 37 %"
+            }
+          },
+          "inputs": [
+            "timestep_min"
+          ],
+          "maximum": 0.25,
+          "method": "snyder",
+          "minimum": 0.0,
+          "notice": "outside_unverified_range",
+          "parameter": "timestep_min",
+          "relative_to": "uh_time_to_peak_min",
+          "source": "Hydrolog: the rule of NEH 630 ch. 16 for the SCS unit hydrograph (D at most 0.25 Tp) taken as a rule of thumb; no published source for this model, to be verified. By Hydrolog's comparison (Cp of 0.4 to 0.8, D one step) the largest ordinate is within 0.3 % of the formula's peak within it, up to 10 % below at 0.4 Tp and 37 % at Tp",
+          "unit": "min",
+          "verified": false
         }
       ]
     },

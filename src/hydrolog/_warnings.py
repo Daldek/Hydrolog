@@ -37,8 +37,10 @@ __all__ = [
     "NegativeQuantiles",
     "PositionsIgnored",
     "SmallSample",
+    "UhDurationRaised",
     "UhModelMismatch",
     "UhSubsteps",
+    "UhVolumeIncomplete",
     "UnknownHyetographType",
 ]
 
@@ -247,6 +249,44 @@ class UhSubsteps(HydrologWarning):
     keys = ("timestep_min", "maximum_min", "substeps", "substep_min")
 
 
+class UhDurationRaised(HydrologWarning):
+    """Clark's unit hydrograph of a rainfall shorter than the step is that of the step.
+
+    The S-curve of the spec ``clark`` is resolved to one time step, so a unit rainfall
+    of a shorter duration gives the ordinates of the duration of one step, and the
+    result says that duration. Details: ``duration_min``, the one asked for, and
+    ``timestep_min``, the one computed.
+    """
+
+    template = (
+        "The unit rainfall of {duration_min:g} min is shorter than the time step: the "
+        "unit hydrograph is that of a rainfall of {timestep_min:g} min, one step. Use "
+        "a time step of at most {duration_min:g} min to resolve it."
+    )
+    keys = ("duration_min", "timestep_min")
+
+
+class UhVolumeIncomplete(HydrologWarning):
+    """The ordinates of a unit hydrograph do not hold the whole 1 mm.
+
+    Nash's unit hydrograph ends at a given time while its recession goes on: the
+    volume after the last ordinate is lost, the more the fewer the reservoirs. A
+    rainfall duration that is not a whole number of time steps is only sampled, which
+    may lose or add volume too. Details: ``volume_mm`` of the ordinates,
+    ``lost_volume_mm``, 1 mm less it (negative when they hold more), and ``end_min``,
+    the time of the last ordinate.
+    """
+
+    level = "info"
+    template = (
+        "The ordinates, to {end_min:g} min, hold {volume_mm:.5g} mm of the 1 mm of the "
+        "unit rainfall (lost: {lost_volume_mm:.2g} mm): the runoff after the last "
+        "ordinate is not in them, and a rainfall duration that is not a whole number "
+        "of time steps is only sampled. A longer total duration keeps more."
+    )
+    keys = ("volume_mm", "lost_volume_mm", "end_min")
+
+
 class IuhPeakUndefined(HydrologWarning):
     """Nash's IUH of n <= 1 reservoirs has no peak after the rainfall.
 
@@ -289,6 +329,8 @@ LIBRARY_WARNINGS: Final[tuple[type[HydrologWarning], ...]] = (
     UnknownHyetographType,
     UhModelMismatch,
     UhSubsteps,
+    UhDurationRaised,
+    UhVolumeIncomplete,
     IuhPeakUndefined,
     PositionsIgnored,
 )
