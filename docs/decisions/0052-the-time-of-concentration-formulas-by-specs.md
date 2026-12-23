@@ -93,3 +93,10 @@ module contains no conversion literal: every conversion is an entry of the units
 - **Cleveland et al.'s rule for Kerby-Kirpich** (the offset decided by the main-channel slope, with the band
   0.002–0.003 to the engineer): it changes results of watersheds with slopes on both sides of 0.002 and needs a
   decision on the band, which is open.
+
+## Erratum (2026-12-23, ADR-0084)
+
+Point 4 left the slope of `faa` and the overland slope of `kerby_kirpich` `unstated`. FAA's figure 7 (p. 11) draws its
+curves for slopes of 0.5 to 2.5 %, and the overland segment of Kerby–Kirpich is Kerby's formula, whose watersheds have
+slopes below 1 % (Roussel et al. 2005, p. 5). Since
+[ADR-0084](0084-true-areas-one-unit-of-a-sample-and-two-ranges-of-slopes.md) both ranges are in the specs.

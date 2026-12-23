@@ -9,7 +9,7 @@ equation = "tc = kerby(L_ov, S_ov, N) + kirpich(L_fp - L_ov, S_fp) [min], each s
 latex = "t_c = \\left(\\frac{0.67\\,N\\,L_{ov}}{\\sqrt{S_{ov}}}\\right)^{0.467} + 0.0078\\,(L_{fp} - L_{ov})^{0.77}\\,S_{fp}^{-0.385},\\quad L\\ \\mathrm{[ft]}"
 validation = "Roussel et al. (2005, supplement, p. 29) find the Kerby-Kirpich estimates 'consistent with watershed time values independently derived from real-world storms and runoff hydrographs' of their 92 Texas watersheds"
 conventions = ["tc = t_overland + t_channel: kerby on the overland segment, kirpich on the channel segment, the flow path minus the overland segment, at the slope of the whole path from the divide to the outlet (Roussel et al. 2005, supplement, pp. 29-30), in the units and with the constants of those specs", "a deviation from Cleveland et al. (2012, pp. 1-2): the low-slope offset (S + 0.0005 below 0.002) is decided for each segment by its own slope, the overland slope for Kerby and the flow path slope for Kirpich, while Cleveland et al. decide it by the main-channel slope for both segments (below 0.002 both offset, above 0.003 neither) and leave 0.002-0.003 to the engineer ('if flow direction ambiguity is present, treat as low slope'); the two agree when both slopes lie on the same side of 0.002 and differ for a flat main channel under a steeper overland segment (Cleveland et al. offset it too), for a steep main channel under a flat overland segment (Hydrolog offsets it) and in the transitional band (Hydrolog never offsets the channel there)", "at a flow path slope of 0.002 the channel part rises by 8.97 %, at an overland slope of 0.002 the overland part by 5.35 %, as the offset is dropped: tc is not monotonic in either slope"]
-assumptions = ["the 92 Texas watersheds of Roussel et al. (2005): 0.25-150 square miles (0.65-388 km2, checked by WatershedParameters.calculate_tc), main channels of 1-50 miles at 0.002-0.02; 'no watersheds with low topographic slopes are available in the underlying database' (supplement, p. 29)", "the overland segment up to 1,200 ft, Kerby's upper limit (supplement, p. 29); the method states no range of the overland slope, and its own example takes 2 %"]
+assumptions = ["the 92 Texas watersheds of Roussel et al. (2005): 0.25-150 square miles (0.65-388 km2, checked by WatershedParameters.calculate_tc), main channels of 1-50 miles at 0.002-0.02; 'no watersheds with low topographic slopes are available in the underlying database' (supplement, p. 29)", "the overland segment up to 1,200 ft, Kerby's upper limit (supplement, p. 29), and its slope below 1 %, that of Kerby's watersheds (p. 5), as in the spec kerby; the method states no range of its own for that slope, and its example takes 2 %"]
 notices = ["outside_applicability"]
 reference_cases = ["tests/fixtures/formulas/tc-cases.json"]
 tables = []
@@ -92,13 +92,24 @@ symbol = "S_{ov}"
 unit = "m/m"
 kind = "real"
 description = "Slope of the surface the overland flow runs on."
-applicability = "unstated"
 
 [variables.physical]
 low = 0.0
 low_inclusive = false
 test_high = 1.0
 test_reason = "a mean slope of 1 m/m (45 degrees), steeper than any flow path or land surface of a watershed on average"
+
+[variables.applicability]
+low = 0.0
+low_inclusive = true
+high = 0.01
+high_inclusive = true
+
+[variables.applicability.source]
+citation = "Roussel, M.C., Thompson, D.B., Fang, X., Cleveland, T.G. and Garcia, C.A. (2005). Time-parameter estimation for applicable Texas watersheds. TxDOT Research Report 0-4696-2, Lamar University"
+access = "open"
+locator = "p. 5: the watersheds of Kerby (1959) have dimensionless slopes less than 0.01"
+url = "https://rosap.ntl.bts.gov/view/dot/88540/dot_88540_DS1.pdf"
 
 [variables.typical]
 low = 0.005

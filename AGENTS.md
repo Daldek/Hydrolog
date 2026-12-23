@@ -136,7 +136,7 @@ Kartograf downloads clay, sand and silt (g/kg); Hydrolog computes the HSG (extra
 1. `kartograf soil download --property clay --depth 0-5cm --stat mean --bbox 626000,480000,628000,482000 --bbox-crs EPSG:2180 --output-dir /data/kartograf --json` - Kartograf: repeat with `--property sand` and `silt`; its `files[].path` are the rasters of the next step.
 2. `hydrolog soil hsg --clay-path /data/kartograf/soil/clay.tif --sand-path /data/kartograf/soil/sand.tif --silt-path /data/kartograf/soil/silt.tif --output /data/hydrolog/hsg.tif` - HSG raster (GeoTIFF `uint8`: 0 no data, 1-4 A-D) from three rasters of one grid (CRS, extent, size).
 3. `hydrolog soil hsg-stats --hsg-path /data/hydrolog/hsg.tif` - area (`area_ha`) and share of each group (`groups.A` ... `groups.D`) and the `nodata` cells.
-4. `hydrolog cn weighted --parts '[{"cn":30,"area":75.0},{"cn":58,"area":75.0},{"cn":71,"area":75.0},{"cn":78,"area":68.75}]'` - area-weighted CN (`result.cn`): a part is a CN (`cn list`, `cn lookup`) and the `area_ha` of a group from `soil hsg-stats`.
+4. `hydrolog cn weighted --parts '[{"cn":30,"area":75.105},{"cn":58,"area":75.105},{"cn":71,"area":75.105},{"cn":78,"area":68.846}]'` - area-weighted CN (`result.cn`): a part is a CN (`cn list`, `cn lookup`) and the `area_ha` of a group from `soil hsg-stats`.
 
 ## Things not to do
 

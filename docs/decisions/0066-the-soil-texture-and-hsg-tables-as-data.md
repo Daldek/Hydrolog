@@ -89,3 +89,15 @@ numbers of every consumer (Hydrograf, Kartograf); it stays open.
   definition as worded.
 - **A frozen oracle of R `aqp::ssc_to_texcl`:** R is not installed; its NASIS logic was read and agrees on the
   reference cases (their second source), and Kartograf's classifier is the consumer whose equality matters.
+
+## Erratum (2026-12-23)
+
+The open question says that NEH 630 ch. 7, „by its typical textures and by its table 7-1 applied to Rawls' class Ksat”,
+would put loamy sand in B. The two do not agree on it. The typical textures (p. 7-2) name loamy sand in B. Table 7-1 with
+Rawls' Ksat of loamy sand, 6.11 cm/h = 17.0 µm/s, gives B only by the limits for a water-impermeable layer at 50 to
+100 cm, or a water table at 60 to 100 cm (B from 10 to 40 µm/s); by the limits for soils deeper than 100 cm to both (A
+above 10 µm/s) it gives A, the group of the table. For loam (3.67 µm/s) and silt loam (1.89 µm/s) both sets of limits
+give C. The table and the question are unchanged.
+
+Point 1 calls the arguments unit-free; since [ADR-0084](0084-true-areas-one-unit-of-a-sample-and-two-ranges-of-slopes.md)
+the command `soil texture` takes percent or g/kg, the library functions any one unit.

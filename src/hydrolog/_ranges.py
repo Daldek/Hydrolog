@@ -110,6 +110,10 @@ _SOURCE_PL: Final[Mapping[tuple[str, str], str]] = {
         "Almeida i in. (2014), tab. 1: zlewnie środkowych i północnych Włoch, "
         "170–70 000 km² (za Giandottim 1940, Preti i in. 2011, Radice i in. 2012)"
     ),
+    ("faa", "slope_m_per_m"): (
+        "FAA (1970), AC 150/5320-5B, rys. 7, s. 11: krzywe narysowane dla spadków od "
+        "0,5 do 2,5 %"
+    ),
     ("faa", "runoff_coeff"): (
         "FAA (1970), AC 150/5320-5B, tabela I, s. 10: wartości współczynnika C, od "
         "0,00 do 0,95"
@@ -128,6 +132,9 @@ _SOURCE_PL: Final[Mapping[tuple[str, str], str]] = {
     ("kerby_kirpich", "overland_length_km"): (
         "Roussel i in. (2005), suplement, s. 29: spływ po stoku w danych Kerby'ego "
         "do ok. 1200 stóp (366 m), górna granica"
+    ),
+    ("kerby_kirpich", "overland_slope_m_per_m"): (
+        "Roussel i in. (2005), s. 5: zlewnie Kerby'ego (1959) mają spadki poniżej 0,01"
     ),
     ("kerby_kirpich", "retardance"): (
         "Roussel i in. (2005), suplement, s. 29: tabela N Kerby'ego, od nawierzchni "

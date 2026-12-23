@@ -11362,7 +11362,7 @@
         "readOnlyHint": true,
         "title": "Compute areas and shares of the HSG groups A-D from an HSG raster."
       },
-      "description": "Compute areas and shares of the HSG groups A-D from an HSG raster.\n\nCount cells, area [m2, ha] and share [%] of each group in an HSG raster (`soil hsg` or Kartograf), optionally inside `bbox`. The group areas are the weights of `cn weighted`. Needs [raster]; a box outside the raster adds a warning to `notices`.\n\nGive `bbox_crs` when `bbox` is not in the raster CRS. Read `notices` for a box outside the raster. Use `groups` areas as weights in `cn weighted`.",
+      "description": "Compute areas and shares of the HSG groups A-D from an HSG raster.\n\nCount cells, area [m2, ha] and share [%] of each group in an HSG raster (`soil hsg` or Kartograf), optionally inside `bbox`. The areas are true areas (on the ellipsoid) in every projection, the weights of `cn weighted`. Needs [raster]; a box outside the raster adds a warning to `notices`.\n\nGive `bbox_crs` when `bbox` is not in the raster CRS. Read `notices` for a box outside the raster. Use `groups` areas as weights in `cn weighted`.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -11726,7 +11726,7 @@
         "readOnlyHint": true,
         "title": "Compute the USDA soil texture class and Hydrologic Soil Group A-D of one soil sample."
       },
-      "description": "Compute the USDA soil texture class and Hydrologic Soil Group A-D of one soil sample.\n\nClassify clay, sand and silt contents with the USDA texture triangle (12 classes), then map the class to the SCS-CN group HSG. Use for one sample; for rasters use `soil hsg`. Amounts may be in any shared unit; all zeros is an error. Groups: TR-55 App. A, but sandy loam B (TR-55 A, stricter), clay loam and silty clay loam C (TR-55 D, milder), as NEH 630 ch. 7; silt B.\n\nGive clay, sand and silt in one shared unit; they need not sum to 100. Pass the resulting `hsg` to `cn lookup` or `cn weighted`.",
+      "description": "Compute the USDA soil texture class and Hydrologic Soil Group A-D of one soil sample.\n\nClassify clay, sand and silt contents with the USDA texture triangle (12 classes), then map the class to the SCS-CN group HSG. Use for one sample; for rasters use `soil hsg`. Give the amounts in % or in g/kg; another sum is an error. Groups: TR-55 App. A, but sandy loam B (TR-55 A, stricter), clay loam and silty clay loam C (TR-55 D, milder), as NEH 630 ch. 7; silt B.\n\nGive clay, sand and silt all in % or all in g/kg. Pass the resulting `hsg` to `cn lookup` or `cn weighted`.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -11744,17 +11744,17 @@
         ],
         "properties": {
           "clay": {
-            "description": "Amount of clay (fraction < 0.002 mm), not negative, in any unit shared by `clay`, `sand` and `silt` (%, g/kg); the three need not sum to 100.",
+            "description": "Amount of clay (fraction < 0.002 mm), not negative; `clay`, `sand` and `silt` all in % or all in g/kg (their sum about 100 or about 1000, within 5%).",
             "minimum": 0,
             "type": "number"
           },
           "sand": {
-            "description": "Amount of sand (0.05–2 mm), not negative, in any unit shared by `clay`, `sand` and `silt` (%, g/kg); the three need not sum to 100.",
+            "description": "Amount of sand (0.05–2 mm), not negative; `clay`, `sand` and `silt` all in % or all in g/kg (their sum about 100 or about 1000, within 5%).",
             "minimum": 0,
             "type": "number"
           },
           "silt": {
-            "description": "Amount of silt (0.002–0.05 mm), not negative, in any unit shared by `clay`, `sand` and `silt` (%, g/kg); the three need not sum to 100.",
+            "description": "Amount of silt (0.002–0.05 mm), not negative; `clay`, `sand` and `silt` all in % or all in g/kg (their sum about 100 or about 1000, within 5%).",
             "minimum": 0,
             "type": "number"
           }
@@ -14621,7 +14621,7 @@
             "type": "number"
           },
           "slope_m_per_m": {
-            "description": "Slope of the overland flow surface [m/m] (not percent); > 0.",
+            "description": "Slope of the overland flow surface [m/m] (not percent); > 0 (typically 0.005-0.025).",
             "exclusiveMinimum": 0,
             "type": "number"
           }
@@ -15690,7 +15690,7 @@
             "type": "number"
           },
           "overland_slope_m_per_m": {
-            "description": "Slope of the terrain the overland flow runs on [m/m]; > 0.",
+            "description": "Slope of the terrain the overland flow runs on [m/m]; > 0 (typically <= 0.01).",
             "exclusiveMinimum": 0,
             "type": "number"
           },

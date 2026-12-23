@@ -16,7 +16,7 @@ when the extra is not installed::
 """
 
 import math
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -35,8 +35,10 @@ from hydrolog.exceptions import (
 from hydrolog.soil.hsg import (
     HSG_CODES,
     HsgStatistics,
+    _checked_codes,
+    _class_sums,
+    _statistics_of_sums,
     classify_hsg,
-    hsg_statistics_array,
 )
 
 __all__ = ["HsgRasterResult", "hsg_from_rasters", "hsg_statistics"]
@@ -47,6 +49,16 @@ _SUBCELLS = 10
 # Upper bound of the sub-cell mask of one block of rows [pixels]; the bbox window is
 # processed in blocks so that a large raster does not need one huge mask.
 _MAX_BLOCK_SUBCELLS = 50_000_000
+# The areal scale of a projection is measured on squares of the plane of this side [m],
+# at nodes at most this far apart [m], and is bilinear between them: the areas are
+# within 1e-5 of those on the ellipsoid.
+_SCALE_SQUARE_M = 1_000.0
+_SCALE_STEP_M = 10_000.0
+# Cells whose areas and codes are held at once.
+_MAX_BLOCK_CELLS = 4_000_000
+# Semi-major axis of WGS 84 [m]; the ellipsoids of the Earth lie within the tolerance.
+_EARTH_A_M = 6_378_137.0
+_EARTH_TOLERANCE = 0.01
 # Points per edge of the densified bbox outline.
 _EDGE_POINTS = 64
 
@@ -376,52 +388,168 @@ def hsg_from_rasters(
     )
 
 
+def _no_area(path: Path, why: str, hint: str) -> InputDataError:
+    """Error of a raster whose cells have no true area on the Earth."""
+    return InputDataError(
+        f"The areas of the HSG raster {path} cannot be given: {why}",
+        hint=hint,
+        details={"path": str(path), "layer": "HSG", "reason": "no_true_area"},
+    )
+
+
 def _geographic_row_cell_areas(
-    transform: Any, first_row: int, last_row: int
+    transform: Any, geod: Any, degrees: float, first_row: int, last_row: int
 ) -> NDArray[np.float64]:
     """
-    Geodetic area (m2) of one cell in each of the rows ``first_row:last_row``.
+    Area on the ellipsoid (m2) of one cell in each of the rows ``first_row:last_row``.
 
     For a CRS in degrees the affine determinant is square degrees, not square
     metres. The area of a cell on the ellipsoid depends on the latitude only (all
-    cells of a row are congruent), so one polygon per row is enough.
+    cells of a row are congruent), so one polygon per row is enough. ``degrees`` is
+    the angular unit of the CRS in degrees.
 
     Raises
     ------
     InputDataError
         If the transform is rotated or sheared (the cells of a row would differ).
     """
-    from pyproj import Geod
-
     tolerance = 1e-9 * abs(transform.a)
     if abs(transform.b) > tolerance or abs(transform.d) > tolerance:
         raise InputDataError(
             "Rotated rasters in a geographic CRS are not supported",
             hint="Resample the raster onto a north-up grid first.",
         )
-    geod = Geod(ellps="WGS84")
     areas = np.empty(last_row - first_row, dtype=np.float64)
     for index, row in enumerate(range(first_row, last_row)):
-        lon0, top = transform * (0, row)
-        lon1, bottom = transform * (1, row + 1)
+        west, north = (degrees * v for v in transform * (0, row))
+        east, south = (degrees * v for v in transform * (1, row + 1))
         area, _ = geod.polygon_area_perimeter(
-            [lon0, lon1, lon1, lon0], [bottom, bottom, top, top]
+            [west, east, east, west], [south, south, north, north]
         )
         areas[index] = abs(area)
     return areas
 
 
-def _row_cell_areas(
-    src: Any, pyproj: Any, first_row: int, last_row: int
-) -> NDArray[np.float64]:
-    """Area (m2) of one cell in each of the rows ``first_row:last_row``."""
-    if src.crs.is_geographic:
-        return _geographic_row_cell_areas(src.transform, first_row, last_row)
-    # Projected CRS: the affine area, converted from the CRS length unit to metres.
-    axes = pyproj.CRS.from_wkt(src.crs.to_wkt()).axis_info
-    unit = float(axes[0].unit_conversion_factor) if axes else 1.0
-    cell_m2 = abs(src.transform.determinant) * unit**2
-    return np.full(last_row - first_row, cell_m2, dtype=np.float64)
+def _nodes(first: int, last: int, cell_m: float) -> NDArray[np.float64]:
+    """Positions between the centres of the cells ``first`` and ``last - 1``.
+
+    They include both centres and lie at most :data:`_SCALE_STEP_M` apart.
+    """
+    steps = max(math.ceil((last - 1 - first) * cell_m / _SCALE_STEP_M), 0)
+    return np.linspace(first + 0.5, last - 0.5, steps + 1)
+
+
+def _projected_cell_areas(
+    transform: Any,
+    crs: Any,
+    pyproj: Any,
+    window: tuple[int, int, int, int],
+    path: Path,
+) -> Callable[[int, int], NDArray[np.float64]]:
+    """
+    Areas on the ellipsoid of the cells of a raster in a projected CRS.
+
+    The plane area of a cell is divided by the areal scale of the projection there.
+    The scale is measured at nodes at most :data:`_SCALE_STEP_M` apart: the area on
+    the ellipsoid of a square of the plane around the node, over the area of the
+    square; between the nodes it is bilinear.
+
+    Returns
+    -------
+    callable
+        ``areas(start, stop)``: the areas (m2) of the cells of the rows
+        ``start:stop`` and of the columns of the window.
+
+    Raises
+    ------
+    InputDataError
+        If a node lies outside the domain of the projection.
+    """
+    geodetic = crs.geodetic_crs
+    degrees = math.degrees(geodetic.axis_info[0].unit_conversion_factor)
+    geod = geodetic.get_geod()
+    unit_m = float(crs.axis_info[0].unit_conversion_factor)
+    first_row, last_row, first_col, last_col = window
+    rows = _nodes(first_row, last_row, math.hypot(transform.b, transform.e) * unit_m)
+    cols = _nodes(first_col, last_col, math.hypot(transform.a, transform.d) * unit_m)
+    x, y = transform * (np.tile(cols, len(rows)), np.repeat(rows, len(cols)))
+    half = _SCALE_SQUARE_M / 2 / unit_m
+    lon, lat = pyproj.Transformer.from_crs(crs, geodetic, always_xy=True).transform(
+        x[:, np.newaxis] + half * np.array([-1, 1, 1, -1]),
+        y[:, np.newaxis] + half * np.array([-1, -1, 1, 1]),
+    )
+    if not (np.isfinite(lon).all() and np.isfinite(lat).all()):
+        raise _no_area(
+            path,
+            "a part of it lies outside the domain of its projection",
+            "Cut the raster to the area of interest or give a `bbox` inside it.",
+        )
+    true_m2 = [
+        abs(geod.polygon_area_perimeter(degrees * node_lon, degrees * node_lat)[0])
+        for node_lon, node_lat in zip(lon, lat, strict=True)
+    ]
+    plane_m2 = abs(transform.determinant) * unit_m**2
+    nodes_m2 = (
+        np.reshape(true_m2, (len(rows), len(cols))) * plane_m2 / _SCALE_SQUARE_M**2
+    )
+    centres = np.arange(first_col, last_col) + 0.5
+    left = np.clip(np.searchsorted(cols, centres) - 1, 0, max(len(cols) - 2, 0))
+    right = np.minimum(left + 1, len(cols) - 1)
+    part = (centres - cols[left]) / np.where(
+        right > left, cols[right] - cols[left], 1.0
+    )
+
+    def areas(start: int, stop: int) -> NDArray[np.float64]:
+        at = np.arange(start, stop) + 0.5
+        by_node = np.column_stack(
+            [np.interp(at, rows, nodes_m2[:, j]) for j in range(len(cols))]
+        )
+        west = by_node[:, left]
+        cells: NDArray[np.float64] = west + (by_node[:, right] - west) * part
+        return cells
+
+    return areas
+
+
+def _cell_areas_of(
+    src: Any, pyproj: Any, window: tuple[int, int, int, int], path: Path
+) -> Callable[[int, int], NDArray[np.float64]]:
+    """
+    Return ``areas(start, stop)``: the areas on the ellipsoid (m2) of a window's cells.
+
+    The areas are those of the rows ``start:stop`` of the raster: one per row in a
+    geographic CRS, one per cell in a projected one. The ellipsoid is the CRS's.
+
+    Raises
+    ------
+    InputDataError
+        If the CRS does not place the raster on the Earth, or the raster is rotated
+        in a geographic CRS.
+    """
+    crs = pyproj.CRS.from_wkt(src.crs.to_wkt())
+    geodetic = crs.geodetic_crs
+    geod = None if geodetic is None else geodetic.get_geod()
+    if geod is None or not (crs.is_projected or crs.is_geographic):
+        raise _no_area(
+            path,
+            f"its CRS ({crs.name}) does not say where on the Earth it lies",
+            "Give the raster a projected or geographic CRS (e.g. with gdal_edit.py "
+            "-a_srs).",
+        )
+    if abs(geod.a / _EARTH_A_M - 1) > _EARTH_TOLERANCE:
+        raise _no_area(
+            path,
+            f"its CRS ({crs.name}) is not of the Earth",
+            "Give the raster a CRS of the Earth.",
+        )
+    if crs.is_projected:
+        return _projected_cell_areas(src.transform, crs, pyproj, window, path)
+    first_row, last_row = window[:2]
+    degrees = math.degrees(crs.axis_info[0].unit_conversion_factor)
+    rows_m2 = _geographic_row_cell_areas(
+        src.transform, geod, degrees, first_row, last_row
+    )
+    return lambda start, stop: rows_m2[start - first_row : stop - first_row]
 
 
 def _bbox_outline(
@@ -599,20 +727,23 @@ def hsg_statistics(
     NotFoundError
         If ``hsg_path`` does not exist.
     InputDataError
-        If the file cannot be read, has no CRS or is not an HSG raster (not integer
-        codes 0-4).
+        If the file cannot be read, is not an HSG raster (not integer codes 0-4), or
+        its cells have no true area: no CRS, or one that does not place the raster on
+        the Earth (a local or a geocentric system, another celestial body), or a
+        raster beyond the domain of its projection (``details.reason``
+        ``no_true_area``).
     InvalidParameterError
         If ``bbox`` or ``bbox_crs`` is invalid, or ``bbox_crs`` is given without
         ``bbox``.
 
     Notes
     -----
-    Areas are in square metres / hectares regardless of the raster CRS: for a
-    geographic CRS (SoilGrids output is EPSG:4326) cell areas are computed
-    geodetically per raster row on the WGS84 ellipsoid, not from the affine
-    determinant, which would give square degrees. For a projected CRS the affine
-    cell area is used (converted to metres if the CRS unit is not the metre), so
-    the distortion of the projection is ignored.
+    Areas are true areas, on the ellipsoid of the raster's CRS, whatever its
+    projection: in a geographic CRS each row of cells is measured as a polygon on the
+    ellipsoid; in a projected one the plane area of a cell is divided by the areal
+    scale of the projection at the cell, measured on the ellipsoid at nodes at most
+    10 km apart and bilinear between them (within 1e-5 of the area). Up to 0.15.0 the
+    plane area was given, 2.5 times the true one for EPSG:3857 in Poland.
 
     A ``bbox`` that does not overlap the raster is not an error: all counts and
     areas are zero (check ``total_area_m2``).
@@ -634,23 +765,32 @@ def hsg_statistics(
         else:
             window, shares = _bbox_shares(src, pyproj, area, bbox_crs)
         first_row, last_row, first_col, last_col = window
-        row_areas = _row_cell_areas(src, pyproj, first_row, last_row)
-        if first_row < last_row and first_col < last_col:
-            codes = _read_band(
+        cells_m2 = _cell_areas_of(src, pyproj, window, path)
+        counts = np.zeros(len(HSG_CODES) + 1, dtype=np.int64)
+        sums = []
+        block_rows = max(1, _MAX_BLOCK_CELLS // max(1, last_col - first_col))
+        for start in range(first_row, last_row, block_rows):
+            stop = min(start + block_rows, last_row)
+            band = _read_band(
                 rasterio,
                 src,
                 path,
                 "HSG",
-                window=((first_row, last_row), (first_col, last_col)),
+                window=((start, stop), (first_col, last_col)),
             )
-        else:  # a bbox that misses the raster
-            codes = np.zeros((0, 0), dtype=np.uint8)
-
-    try:
-        return hsg_statistics_array(codes, row_areas, share=shares)
-    except InvalidParameterError as exc:
-        raise InputDataError(
-            f"{path} is not a valid HSG raster: {exc}",
-            hint="Expected integer codes 0-4 (0 = no data, 1..4 = A..D).",
-            details={"path": str(path)},
-        ) from exc
+            try:
+                codes = _checked_codes(band)
+            except InvalidParameterError as exc:
+                raise InputDataError(
+                    f"{path} is not a valid HSG raster: {exc}",
+                    hint="Expected integer codes 0-4 (0 = no data, 1..4 = A..D).",
+                    details={"path": str(path)},
+                ) from exc
+            share = (
+                None if shares is None else shares[start - first_row : stop - first_row]
+            )
+            block_counts, block_m2 = _class_sums(codes, cells_m2(start, stop), share)
+            counts += block_counts
+            sums.append(block_m2)
+    areas_m2 = [math.fsum(column) for column in zip(*sums, strict=True)]
+    return _statistics_of_sums(counts.tolist(), areas_m2 or [0.0] * len(counts))

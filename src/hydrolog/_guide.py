@@ -219,10 +219,10 @@ _FLOWS: Final[tuple[Flow, ...]] = (
                 "cn weighted",
                 {
                     "parts": [
-                        {"cn": 30, "area": 75.0},
-                        {"cn": 58, "area": 75.0},
-                        {"cn": 71, "area": 75.0},
-                        {"cn": 78, "area": 68.75},
+                        {"cn": 30, "area": 75.105},
+                        {"cn": 58, "area": 75.105},
+                        {"cn": 71, "area": 75.105},
+                        {"cn": 78, "area": 68.846},
                     ]
                 },
             ),

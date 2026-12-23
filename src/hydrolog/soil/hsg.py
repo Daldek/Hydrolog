@@ -20,8 +20,10 @@ and the areas per group of :func:`hsg_statistics_array` are the weights of
 :func:`hydrolog.runoff.cn_lookup.calculate_weighted_cn`.
 """
 
+import math
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Final
+from typing import Any, Final
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
@@ -331,6 +333,19 @@ def hsg_statistics_array(
     >>> stats.nodata.percent
     50.0
     """
+    codes = _checked_codes(hsg)
+    counts, areas_m2 = _class_sums(codes, cell_area_m2, share)
+    return _statistics_of_sums(counts.tolist(), areas_m2.tolist())
+
+
+def _checked_codes(hsg: ArrayLike) -> NDArray[Any]:
+    """``hsg`` as an integer array of codes 0-4.
+
+    Raises
+    ------
+    InvalidParameterError
+        If it is not one.
+    """
     codes = np.asarray(hsg)
     if codes.dtype.kind not in "iu":
         raise InvalidParameterError(
@@ -344,8 +359,14 @@ def hsg_statistics_array(
             f"{int(codes.min())} to {int(codes.max())}",
             details={"option": "hsg"},
         )
-    areas = _cell_areas(cell_area_m2, codes.shape)
+    return codes
 
+
+def _class_sums(
+    codes: NDArray[Any], cell_area_m2: float | ArrayLike, share: ArrayLike | None
+) -> tuple[NDArray[np.int64], NDArray[np.float64]]:
+    """Count and area [m2] of the cells of each code 0-4, of checked codes."""
+    areas = _cell_areas(cell_area_m2, codes.shape)
     if share is None:
         weight = np.broadcast_to(areas, codes.shape)
         touched = None
@@ -353,16 +374,27 @@ def hsg_statistics_array(
         shares = _cell_shares(share, codes.shape)
         weight = areas * shares
         touched = shares > 0
+    counts = np.zeros(len(HSG_CODES) + 1, dtype=np.int64)
+    sums = np.zeros(len(HSG_CODES) + 1, dtype=np.float64)
+    for code in range(len(sums)):
+        selected = codes == code
+        sums[code] = np.sum(weight[selected])
+        counted = selected if touched is None else selected & touched
+        counts[code] = np.count_nonzero(counted)
+    return counts, sums
 
-    total_m2 = float(np.sum(weight))
-    valid_m2 = float(np.sum(weight[codes > _NODATA_CODE]))
+
+def _statistics_of_sums(
+    counts: Sequence[int], areas_m2: Sequence[float]
+) -> HsgStatistics:
+    """Return the statistics of the count and the area [m2] of each code 0-4."""
+    valid_m2 = math.fsum(areas_m2[1:])
+    total_m2 = math.fsum(areas_m2)
 
     def statistics_of(code: int, reference_m2: float) -> HsgGroupStatistics:
-        selected = codes == code
-        area_m2 = float(np.sum(weight[selected]))
-        counted = selected if touched is None else selected & touched
+        area_m2 = areas_m2[code]
         return HsgGroupStatistics(
-            count=int(np.count_nonzero(counted)),
+            count=counts[code],
             area_m2=area_m2,
             area_ha=area_m2 / _M2_PER_HA,
             percent=area_m2 / reference_m2 * 100 if reference_m2 > 0 else 0.0,
