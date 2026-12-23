@@ -19,6 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The hint of a missing extra installs it** (Nogat REL-5.1): it names Hydrolog's Git address with the tag of the running version, as in `pip install "hydrolog[gui] @ git+https://github.com/Daldek/Hydrolog.git@v0.15.0"`, instead of the bare name, which PyPI does not have. The README, USAGE and the agent guides name the current release.
 - **Web GUI: the rainfall is a design hyetograph of a typed depth or a series** ([ADR-0083](decisions/0083-a-design-rainfall-takes-a-typed-depth.md)). A hand-off or a network file whose rainfall came from PMAXTP opens as „Hietogram” of its depth, duration and curve, with its origin and providers' lines; inputs a browser kept under PMAXTP open as „Hietogram” with the depth to type. The guide's worked example takes 100 mm in 12 h.
 - `view attribution` has `computation_version` 2: Hydrolog no longer lists or completes PMAXTP's lines. Lines given with a depth (`--attribution`, a file, a hand-off) are carried verbatim, so give all the lines the source asks for.
+- **The areas of `soil hsg-stats` are true areas** ([ADR-0084](decisions/0084-true-areas-one-unit-of-a-sample-and-two-ranges-of-slopes.md)): on the ellipsoid of the raster's coordinate system, whatever its projection, within 1e-5. The area in the plane of the projection was given for a projected raster: in EPSG:3857 in southern Poland 2.5 times the true area, in EPSG:2180 within 0.2 % of it; a raster in degrees (EPSG:4326) keeps its areas. The shares hardly change. `computation_version` 2; areas stored from a projected raster are to be computed again. The raster is read in blocks of rows, so a large one needs less memory. A raster whose coordinate system does not place it on the Earth, or that reaches beyond the domain of its projection, is refused (`data_error`, `details.reason` `no_true_area`).
+- **BREAKING: `soil texture` takes percent or g/kg.** Clay, sand and silt whose sum is not within 5 % of 100 or of 1000 are a `validation_error` (`details.reason` `texture_sum`, `details.sum`): clay in g/kg beside sand and silt in percent gave a class. **Migration:** give all three fractions in one of the two units (shares of one times 100). `computation_version` 2. The library functions `classify_usda_texture` and `classify_hsg` and the command `soil hsg` still take any one unit.
+- **Two more notices `outside_applicability` of the time of concentration;** no result changes. The FAA formula has the range of slopes of its source's curves, 0.5 to 2.5 %; the overland slope of Kerby–Kirpich has Kerby's, up to 1 %, as in `tc kerby`. `computation_version` 2 for `tc faa`, `tc kerby-kirpich` and `tc watershed`, 3 for `hydrograph generate` and `report generate`.
 
 ### Removed
 
@@ -28,6 +31,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Dependencies
 
 - **BREAKING: Obserwator is no longer a dependency** of the extras `server`, `gui` and `all`, nor are the packages only it brought (`httpx`, `pydantic-settings`, …); install Obserwator to fetch PMAXTP.
+
+### Documentation
+
+- The Euler type II spec gives Kaźmierczak and Kotowski's rule as they state it (the peak starts at 0.3 of the duration rounded to 5 min) and says that Hydrolog has rounded down since 0.9.0; errata in [ADR-0052](decisions/0052-the-time-of-concentration-formulas-by-specs.md) (the two ranges of slopes) and [ADR-0066](decisions/0066-the-soil-texture-and-hsg-tables-as-data.md) (the group of loamy sand by NEH 630 table 7-1). The handbook's comparison of the methods for Kamiennik (4.10) shows the new notices.
 
 ## [0.15.0] - 2026-12-19
 

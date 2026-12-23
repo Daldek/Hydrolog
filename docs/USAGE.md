@@ -1117,11 +1117,14 @@ hydrolog hydrometrics rating-curve --input-file tests/fixtures/rating_curve_pair
 
 ### Hydrologic soil groups
 
-`soil texture` classifies one sample (clay, sand and silt in one common unit) into a USDA texture
-class and a hydrologic soil group; three zeros have no texture and are refused. `soil hsg`
+`soil texture` classifies one sample (clay, sand and silt all in percent or all in g/kg) into a
+USDA texture class and a hydrologic soil group; amounts whose sum is not within 5 % of 100 or of
+1000 are refused (`texture_sum`), and so are three zeros. `soil hsg`
 classifies three rasters (clay, sand, silt; GeoTIFF with the same coordinate system, grid and size)
 into one HSG raster, a `uint8` GeoTIFF where 0 is no data and 1-4 are A-D; `soil hsg-stats`
-reports the area and share of each group. Both raster commands need the `raster` extra. `soil hsg`
+reports the area and share of each group. The areas are true areas, on the ellipsoid, whatever the
+projection of the raster; a raster whose coordinate system does not place it on the Earth is
+refused. Both raster commands need the `raster` extra. `soil hsg`
 writes a file, so it takes `--output`, `--check` and `--force` ([Writing files](#3-writing-files)).
 
 The texture classes are those of the Soil Survey Manual (2017, spec `usda_texture`). The groups
@@ -1141,12 +1144,12 @@ hydrolog soil hsg-stats --hsg-path hsg.tif --json
 ```
 
 ```json output
-{"result": {"schema": "hydrolog-soil-hsg-stats/1", "groups": {"A": {"area_ha": 75.0}, "D": {"area_ha": 68.75}}, "nodata": {"count": 1}}}
+{"result": {"schema": "hydrolog-soil-hsg-stats/1", "groups": {"A": {"area_ha": 75.10510986287}, "D": {"area_ha": 68.84634567145}}, "nodata": {"count": 1}}}
 ```
 
 The HSG is not the CN: the CN also needs the land cover. Intersecting the HSG raster with a land
 cover layer happens outside Hydrolog; the area of each group from `soil hsg-stats` then feeds
-`cn weighted` (`--parts '[{"cn":30,"area":75.0},{"cn":58,"area":75.0}]'`).
+`cn weighted` (`--parts '[{"cn":30,"area":75.105},{"cn":58,"area":75.105}]'`).
 
 ```python
 import hydrolog

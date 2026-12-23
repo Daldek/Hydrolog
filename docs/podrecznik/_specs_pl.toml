@@ -280,7 +280,7 @@ length_factor = "Współczynnik przy długości cieku głównego"
 height_factor = "Współczynnik przy pierwiastku ze średniej wysokości zlewni ponad przekrojem"
 
 [formulas.faa]
-en_sha256 = "664e7452929dc5ac50121f2f9e55bbdff8b636ab0fc41ad0ce7a6f50c007b882"
+en_sha256 = "f6cfd69dfff8491067a0e076e8abbe944baa4801eb4cb6f7e678b3517d40a80c"
 title = "Czas spływu po stoku według wzoru FAA (AC 150/5320-5B, 1970)"
 validation = "brak w źródle"
 conventions = [
@@ -290,6 +290,7 @@ conventions = [
 ]
 assumptions = [
     "„Wzoru należy używać dla odległości większych niż 800 stóp” (rys. 7): krzywe kończą się na 800 ft, a wzór służy dłuższym drogom; późniejsze okólniki AC 150/5320-5C (2006) i 5D (2013) liczą zamiast tego czas spływu metodą odcinków NRCS",
+    "spadki od 0,5 do 2,5 procent, takie jak krzywych rys. 7; współczynnik C gruntów w tab. I (s. 10) podano dla spadków od 1 do 2 procent",
 ]
 
 [formulas.faa.variables]
@@ -335,7 +336,7 @@ low_slope_threshold = "Próg małego spadku"
 low_slope_offset = "Poprawka dodawana do małego spadku"
 
 [formulas.kerby_kirpich]
-en_sha256 = "1ad418ede2e07ee650c6b0548f19a7643a29bdbbbe632d54121f74a46173b451"
+en_sha256 = "53a14a90cd38cc60fcbcdd1cf891537c67ce11e15fea43614525da1976cda34f"
 title = "Czas koncentracji metodą Kerby'ego–Kirpicha (Roussel i in. 2005)"
 validation = "Roussel i in. (2005, suplement, s. 29) uznają szacunki metody Kerby'ego–Kirpicha za „zgodne z czasami zlewni wyznaczonymi niezależnie z rzeczywistych opadów i hydrogramów odpływu” dla swoich 92 zlewni w Teksasie"
 conventions = [
@@ -345,7 +346,7 @@ conventions = [
 ]
 assumptions = [
     "92 zlewnie w Teksasie z pracy Roussela i in. (2005): 0,25-150 mil kwadratowych (0,65-388 km², sprawdzane przez `WatershedParameters.calculate_tc`), cieki główne o długości 1-50 mil i spadku 0,002-0,02; „w bazie danych, na której oparto metodę, nie ma zlewni o małych spadkach terenu” (suplement, s. 29)",
-    "odcinek spływu po stoku do 1 200 ft, górnej granicy Kerby'ego (suplement, s. 29); metoda nie podaje zakresu spadku stoku, a jej własny przykład przyjmuje 2 %",
+    "odcinek spływu po stoku do 1 200 ft, górnej granicy Kerby'ego (suplement, s. 29), o spadku poniżej 1 %, jak w zlewniach Kerby'ego (s. 5) i w specyfikacji `kerby`; metoda nie podaje własnego zakresu tego spadku, a jej przykład przyjmuje 2 %",
 ]
 
 [formulas.kerby_kirpich.variables]
@@ -1921,13 +1922,13 @@ steps_representable = "Td / dt <= 1 000 000: najwyżej milion kroków"
 whole_steps = "Td = n dt dla całkowitego n, z dokładnością do 1e-9 Td: deszcz składa się z całych kroków"
 
 [formulas.euler_ii_hyetograph]
-en_sha256 = "55ed28a5c7424d3bd957cce6b70b2df82001c25366ba217051363b559681d3bd"
+en_sha256 = "755fbc9860d5f35e6cc08f7141a2c35b4078c1f359ad946c31f867d6ccd432ea"
 title = "Deszcz modelowy Eulera typu II według ATV-DVWK-A 118 z krzywej wysokość–czas trwania"
 validation = "brak: deszcz projektowy do wymiarowania odwodnienia (A 118); Licznar i Szeląg (2014, streszczenie) stwierdzają, że jego kształt odbiega od deszczy obserwowanych powyżej 180 min"
 conventions = [
     "wysokości w mm na krok; t_j to koniec kroku j",
     "przyrosty zachowują kolejność swoich czasów trwania i nie są sortowane, więc m kroków kończących się szczytem zawiera h(m dt) także tam, gdzie interpolacja sprawia, że przyrost rośnie (ADR-0042, jak program itwh); dla krzywej o malejących przyrostach jest to posortowany układ z A 118 i DWD",
-    "szczyt zaczyna się w 0,3 Td zaokrąglonym w dół do całego kroku (A 118 w cytowanej postaci: do wielokrotności 5 min); program itwh umieszcza szczyt deszczu 15-minutowego w drugim kroku, a Kaźmierczak i Kotowski (2012) kończą go w Td / 3, krok później dla Td równego 165 i 180 min",
+    "od wersji 0.9.0 szczyt zaczyna się w 0,3 Td zaokrąglonym w dół do całego kroku (A 118 w cytowanej postaci: do wielokrotności 5 min); Kaźmierczak i Kotowski (2012, s. 31) zaokrąglają 0,3 Td do 5 min, więc szczyt zaczyna się u nich krok później dla Td równego 165 i 180 min (ich tab. 4.6), a program itwh umieszcza szczyt deszczu 15-minutowego w drugim kroku",
     "suma to h(Td) krzywej; krzywa dotyczy jednego prawdopodobieństwa",
     "deszcz składa się z całych kroków: Td = n dt (ADR-0046)",
 ]

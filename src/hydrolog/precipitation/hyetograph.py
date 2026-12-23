@@ -1602,10 +1602,11 @@ EULER_II: Final = FormulaSpec(
             "whose increments decrease this is the sorted arrangement of A 118 and DWD"
         ),
         (
-            "the peak starts at 0.3 Td rounded down to a whole step (A 118 as quoted: "
-            "to a multiple of 5 min); the itwh software puts the peak of 15 min in "
-            "the second step and Kaźmierczak and Kotowski (2012) end it at Td / 3, a "
-            "step later for Td of 165 and 180 min"
+            "since 0.9.0 the peak starts at 0.3 Td rounded down to a whole step (A 118 "
+            "as quoted: to a multiple of 5 min); Kaźmierczak and Kotowski (2012, p. "
+            "31) round 0.3 Td to 5 min, which starts the peak a step later for Td of "
+            "165 and 180 min (their Tab. 4.6), and the itwh software puts the peak of "
+            "15 min in the second step"
         ),
         "the total is h(Td) of the curve; the curve is of one probability",
         "the storm is made of whole steps: Td = n dt (ADR-0046)",

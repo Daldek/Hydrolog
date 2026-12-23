@@ -842,9 +842,10 @@ granicą włączoną albo wyłączoną tak, jak brzmi tekst podręcznika ([ADR-0
 <!-- /spec-table:usda_texture -->
 
 Klasa zależy tylko od udziałów frakcji w ich sumie: zawartości można podać w procentach albo w
-g/kg (jak w SoilGrids), a trzy zawartości nie muszą składać się na całą próbkę, bo materia
-organiczna i szkielet leżą poza częściami ziemistymi. Trzy zera nie są glebą i Hydrolog je
-odrzuca.
+g/kg (jak w SoilGrids). Odnoszą się do części ziemistych, bez materii organicznej i szkieletu, więc
+sumują się do ok. 100 albo ok. 1000: polecenie `soil texture` odrzuca sumę odległą od obu o więcej
+niż 5 %, bo oznacza ona różne jednostki albo brak jednej frakcji. Trzy zera nie są glebą i Hydrolog
+je odrzuca.
 
 **Typowe błędy.** Stare polskie mapy glebowo-rolnicze opisują uziarnienie według normy
 BN-78/9180-11 (inne granice frakcji i grup) albo kategoriami agronomicznymi; przed użyciem
@@ -959,15 +960,18 @@ przekształconych (np. przy urbanizacji), uzupełniona o typowe uziarnienie grup
 Tablica jest więc mieszana: dla gliny piaszczystej surowsza od TR-55, dla glin ilastych i
 pylasto-ilastych łagodniejsza, a pył dostaje grupę pyłu gliniastego (ramka). Gdyby trzymać się
 NEH 630 i przewodności hydraulicznej typowej dla klas (Rawls i in. 1982, cytowani za źródłami
-wtórnymi), glina i pył gliniasty — gleby lessowe południowej Polski — trafiłyby do grupy C, a
-piasek gliniasty do B; powrót do samej tablicy TR-55 dałby glinie piaszczystej grupę A, a glinom
+wtórnymi), glina i pył gliniasty — gleby lessowe południowej Polski — trafiłyby do grupy C. Piasek
+gliniasty NEH 630 wymienia jako typowy dla grupy B, ale jego typowa przewodność daje w glebie głębszej
+niż 1 m grupę A, a B dopiero przy warstwie nieprzepuszczalnej lub wodzie gruntowej płycej; powrót do samej tablicy TR-55 dałby glinie piaszczystej grupę A, a glinom
 ilastym D. Każda z tych zmian przesuwa liczby CN wszystkich programów, które z tablicy korzystają
 (Hydrograf, Kartograf); wybór tablicy pozostaje pytaniem otwartym ([ADR-0066](../decisions/0066-the-soil-texture-and-hsg-tables-as-data.md)). Przykład z
 podrozdziału 3.6 pokazuje, ile to znaczy dla odpływu.
 
 **Rastry.** Dla całej zlewni grupy wyznacza się z rastrów zawartości iłu, piasku i pyłu, np. z
 SoilGrids (ISRIC), które pobiera Kartograf: `soil hsg` klasyfikuje każdą komórkę, a `soil
-hsg-stats` liczy powierzchnie grup, które są wagami dla `cn weighted`.
+hsg-stats` liczy powierzchnie grup, które są wagami dla `cn weighted`. Są to powierzchnie rzeczywiste, na
+elipsoidzie, niezależnie od odwzorowania rastra: w EPSG:3857 pole na płaszczyźnie jest na szerokości
+Polski ok. 2,5 raza większe od rzeczywistego, w EPSG:2180 różni się od niego o mniej niż 0,2 %.
 
 <!-- spec:hsg_of_amounts -->
 

@@ -1,6 +1,6 @@
 {
   "command": "soil hsg-stats",
-  "computation_version": 1,
+  "computation_version": 2,
   "cases": [
     {
       "name": "example-1",
@@ -14,41 +14,41 @@
           "groups": {
             "A": {
               "count": 12,
-              "area_m2": 750000.0,
-              "area_ha": 75.0,
-              "percent": 25.53191489361702
+              "area_m2": 751051.0986287398,
+              "area_ha": 75.10510986287399,
+              "percent": 25.53191581123154
             },
             "B": {
               "count": 12,
-              "area_m2": 750000.0,
-              "area_ha": 75.0,
-              "percent": 25.53191489361702
+              "area_m2": 751051.0801755423,
+              "area_ha": 75.10510801755423,
+              "percent": 25.531915183916716
             },
             "C": {
               "count": 12,
-              "area_m2": 750000.0,
-              "area_ha": 75.0,
-              "percent": 25.53191489361702
+              "area_m2": 751051.0617223446,
+              "area_ha": 75.10510617223446,
+              "percent": 25.531914556601887
             },
             "D": {
               "count": 11,
-              "area_m2": 687500.0,
-              "area_ha": 68.75,
-              "percent": 23.404255319148938
+              "area_m2": 688463.456714522,
+              "area_ha": 68.8463456714522,
+              "percent": 23.404254448249855
             }
           },
           "nodata": {
             "count": 1,
-            "area_m2": 62500.0,
-            "area_ha": 6.25,
-            "percent": 2.083333333333333
+            "area_m2": 62587.58655462516,
+            "area_ha": 6.258758655462516,
+            "percent": 2.0833332437548666
           },
-          "total_area_m2": 3000000.0,
-          "valid_area_m2": 2937500.0
+          "total_area_m2": 3004204.283795774,
+          "valid_area_m2": 2941616.697241149
         },
         "notices": []
       },
-      "sha256": "1275212c8865679f854a3983af00f1e4ccc3a4e99d81d0b06792aeabf6c1fce3"
+      "sha256": "68c1a6492eb116e7b7076cd619c2f7ecf7849524b6b8ee1022999f47e63319f0"
     },
     {
       "name": "example-2",
@@ -69,21 +69,21 @@
           "groups": {
             "A": {
               "count": 5,
-              "area_m2": 312500.0,
-              "area_ha": 31.25,
-              "percent": 25.0
+              "area_m2": 312937.95872324816,
+              "area_ha": 31.293795872324814,
+              "percent": 25.000000345552102
             },
             "B": {
               "count": 10,
-              "area_m2": 625000.0,
-              "area_ha": 62.5,
+              "area_m2": 625875.9087955869,
+              "area_ha": 62.58759087955869,
               "percent": 50.0
             },
             "C": {
               "count": 5,
-              "area_m2": 312500.0,
-              "area_ha": 31.25,
-              "percent": 25.0
+              "area_m2": 312937.9500723387,
+              "area_ha": 31.293795007233868,
+              "percent": 24.999999654447894
             },
             "D": {
               "count": 0,
@@ -98,12 +98,12 @@
             "area_ha": 0.0,
             "percent": 0.0
           },
-          "total_area_m2": 1250000.0,
-          "valid_area_m2": 1250000.0
+          "total_area_m2": 1251751.8175911738,
+          "valid_area_m2": 1251751.8175911738
         },
         "notices": []
       },
-      "sha256": "1b64d1d34df76ae842b7a040f8305329efffb4a461a29b39f39ca7fa2160e62f"
+      "sha256": "2dce748055bb28c6de7305e0c4078413ae2490e097115346a98498575b17ab2a"
     },
     {
       "name": "bbox-outside-raster",

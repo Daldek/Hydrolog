@@ -70,6 +70,8 @@ export const errors = {
     too_long: "Za długie: najwięcej {max_length} znaków",
     feedback_store_failed: "Nie udało się zapisać zgłoszenia. Spróbuj ponownie później.",
     not_multiple: "Czas trwania musi być wielokrotnością kroku Δt = {timestep} min: hietogram składa się z całych kroków",
+    texture_sum:
+      "Podaj ił, piasek i pył wszystkie w % albo wszystkie w g/kg: ich suma to {sum}, a powinna być bliska 100 albo 1000",
     total_mismatch: "Euler II ma sumę równą wysokości krzywej wysokość–czas trwania dla {duration} min: {depth} mm",
   },
   /** The sentences of the refused constraints of the formulas, by `details.constraint`. */

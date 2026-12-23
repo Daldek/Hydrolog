@@ -842,7 +842,7 @@ polskiej normy rozstrzygającej ten wybór nie znaleziono. Sposób interpolacji 
 >
 > - wysokości w mm na krok; t_j to koniec kroku j
 > - przyrosty zachowują kolejność swoich czasów trwania i nie są sortowane, więc m kroków kończących się szczytem zawiera h(m dt) także tam, gdzie interpolacja sprawia, że przyrost rośnie (ADR-0042, jak program itwh); dla krzywej o malejących przyrostach jest to posortowany układ z A 118 i DWD
-> - szczyt zaczyna się w 0,3 Td zaokrąglonym w dół do całego kroku (A 118 w cytowanej postaci: do wielokrotności 5 min); program itwh umieszcza szczyt deszczu 15-minutowego w drugim kroku, a Kaźmierczak i Kotowski (2012) kończą go w Td / 3, krok później dla Td równego 165 i 180 min
+> - od wersji 0.9.0 szczyt zaczyna się w 0,3 Td zaokrąglonym w dół do całego kroku (A 118 w cytowanej postaci: do wielokrotności 5 min); Kaźmierczak i Kotowski (2012, s. 31) zaokrąglają 0,3 Td do 5 min, więc szczyt zaczyna się u nich krok później dla Td równego 165 i 180 min (ich tab. 4.6), a program itwh umieszcza szczyt deszczu 15-minutowego w drugim kroku
 > - suma to h(Td) krzywej; krzywa dotyczy jednego prawdopodobieństwa
 > - deszcz składa się z całych kroków: Td = n dt (ADR-0046)
 >
