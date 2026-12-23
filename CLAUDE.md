@@ -182,8 +182,8 @@ Registry entry:
 Inputs come from Kartograf (soil rasters, `files[].path` of `--output-dir` downloads) and
 Obserwator (series CSV from `series export --output`; the PMAXTP depth of `precip pmaxtp`
 through its Python API: the extras `pmaxtp`, `server`, `gui` and `all` require
-`obserwator>=3.1.0,<4`, and `[tool.uv.sources]` pins the release set's commit
-pending `v3.11.0`; Obserwator's analyses use their separate pinned Hydrolog 0.12.0
+`obserwator>=3.12.0,<4`, and `[tool.uv.sources]` pins the tag
+`v3.12.0`; Obserwator's analyses use their separate pinned Hydrolog 0.12.0
 program until they move to Statystyk and Meteorolog). Hydrograf, Hydraulik and Retman
 use Hydrolog. Hydrolog depends on
 Szkarpawa (ECO-106) and Statystyk (its hydrological statistics and the GUI's statistics);
