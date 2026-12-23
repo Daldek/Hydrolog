@@ -58,7 +58,7 @@
     },
     {
       "name": "HyetographResult",
-      "signature": "class (times_min: numpy._typing._array_like.NDArray[numpy.float64], intensities_mm: numpy._typing._array_like.NDArray[numpy.float64], total_mm: float, duration_min: float, timestep_min: float)"
+      "signature": "class (times_min: NDArray[numpy.float64], intensities_mm: NDArray[numpy.float64], total_mm: float, duration_min: float, timestep_min: float)"
     },
     {
       "name": "InputDataError",
@@ -138,7 +138,7 @@
     },
     {
       "name": "equal_area_slope",
-      "signature": "(distance_m: numpy._typing._array_like.NDArray[numpy.float64] | collections.abc.Sequence[float], elevation_m: numpy._typing._array_like.NDArray[numpy.float64] | collections.abc.Sequence[float]) -> float"
+      "signature": "(distance_m: NDArray[numpy.float64] | collections.abc.Sequence[float], elevation_m: NDArray[numpy.float64] | collections.abc.Sequence[float]) -> float"
     },
     {
       "name": "format_command",
@@ -194,7 +194,7 @@
     },
     {
       "name": "validate_command",
-      "signature": "(command: str, /, **options: Any) -> dict[str, typing.Any]"
+      "signature": "(command: str, /, **options: Any) -> dict[str, Any]"
     }
   ],
   "schema": "hydrolog-library/1"
