@@ -1144,7 +1144,7 @@ hydrolog soil hsg-stats --hsg-path hsg.tif --json
 ```
 
 ```json output
-{"result": {"schema": "hydrolog-soil-hsg-stats/1", "groups": {"A": {"area_ha": 75.105}, "D": {"area_ha": 68.846}}, "nodata": {"count": 1}}}
+{"result": {"schema": "hydrolog-soil-hsg-stats/1", "groups": {"A": {"area_ha": 75.10510986287}, "D": {"area_ha": 68.84634567145}}, "nodata": {"count": 1}}}
 ```
 
 The HSG is not the CN: the CN also needs the land cover. Intersecting the HSG raster with a land
