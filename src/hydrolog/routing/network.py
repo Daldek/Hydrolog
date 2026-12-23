@@ -1781,9 +1781,9 @@ def _held_tails(
     names = list(added)
     return RoutingNotice(
         "junction_tail_held",
-        f"The hydrographs of {names} end above zero before the longest inflow of the "
-        f"junction and are held at their last ordinates: {total:.4g} m³ added "
-        f"({share:.2g} % of the volume of the inflows)",
+        f"The hydrographs of {', '.join(names)} end above zero before the "
+        f"longest inflow of the junction and are held at their last "
+        f"ordinates: {total:.4g} m³ added ({share:.2g} % of the volume of the inflows)",
         "warning",
         {"inflows": names, "added_volume_m3": total, "added_pct": share},
     )
