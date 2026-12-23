@@ -1,6 +1,6 @@
 {
   "command": "tc faa",
-  "computation_version": 1,
+  "computation_version": 2,
   "cases": [
     {
       "name": "example-1",
@@ -46,6 +46,47 @@
         }
       },
       "sha256": "fc9562e33fe8fbcd4df18be3ad7bf22f5c0a983345b8f95d2a785532744191ee"
+    },
+    {
+      "name": "slope-outside-the-curves",
+      "options": {
+        "length_km": 0.3,
+        "slope_m_per_m": 0.082,
+        "runoff_coeff": 0.25
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-tc-faa/1",
+          "method": "faa",
+          "tc_min": 23.80345287399626,
+          "tc_h": 0.39672421456660434,
+          "parameters": {
+            "length_km": 0.3,
+            "slope_m_per_m": 0.082,
+            "runoff_coeff": 0.25
+          },
+          "watershed_name": null
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "outside_applicability",
+            "details": {
+              "method": "faa",
+              "parameter": "slope_m_per_m",
+              "field": "slope_m_per_m",
+              "value": 0.082,
+              "minimum": 0.005,
+              "maximum": 0.025,
+              "constraint": null,
+              "condition": null,
+              "source": null
+            }
+          }
+        ]
+      },
+      "sha256": "6481373de4f5bb404ef86b4feef5f2f386f89808fb18c762dc57426d93a6cae6"
     }
   ]
 }

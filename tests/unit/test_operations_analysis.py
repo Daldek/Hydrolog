@@ -1587,10 +1587,31 @@ class TestSoilTexture:
         grams_per_kg = run("soil texture", clay=200, sand=400, silt=400).result
         assert percent == grams_per_kg
 
-    def test_amounts_need_not_sum_to_one_hundred(self):
-        assert (
-            run("soil texture", clay=2, sand=4, silt=4).result.texture_class == "loam"
-        )
+    @pytest.mark.parametrize(
+        "amounts",
+        [(33, 33, 33), (190, 380, 380), (210, 420, 420)],  # 99, 950 and 1050
+    )
+    def test_rounded_amounts_are_taken(self, amounts):
+        clay, sand, silt = amounts
+        result = run("soil texture", clay=clay, sand=sand, silt=silt).result
+        assert result.texture_class == classify_usda_texture(clay, sand, silt)
+
+    @pytest.mark.parametrize(
+        ("amounts", "total"),
+        [
+            ((100, 60, 30), 190),  # clay in g/kg, the others in percent
+            ((10, 600, 300), 910),  # clay in percent, the others in g/kg
+            ((0.2, 0.4, 0.4), 1),  # shares of one
+            ((20, 40, 0), 60),  # a fraction left out
+            ((200, 400, 451), 1051),
+        ],
+    )
+    def test_amounts_not_in_one_unit_are_refused(self, amounts, total):
+        clay, sand, silt = amounts
+        with pytest.raises(InvalidParameterError, match=f"sum to {total}$") as caught:
+            soil.soil_texture(clay=clay, sand=sand, silt=silt)
+        assert caught.value.details["reason"] == "texture_sum"
+        assert caught.value.details["sum"] == pytest.approx(total)
 
     def test_result_is_json(self):
         document = _json_roundtrip(run("soil texture", clay=45, sand=20, silt=35))
@@ -1811,8 +1832,9 @@ class TestSoilHsg:
         result = run("soil hsg-stats", hsg_path=str(output))
         assert result.result == direct
         assert result.notices == ()
-        assert result.result.total_area_m2 == 6 * 100.0 * 100.0
-        assert result.result.groups["A"].area_m2 == 10_000.0
+        # the plane areas, 6 cells of 1 ha, by the areal scale of EPSG:2180 there
+        assert result.result.total_area_m2 == pytest.approx(60_084.1, abs=0.1)
+        assert result.result.groups["A"].area_m2 == pytest.approx(10_014.0, abs=0.1)
         assert result.result.nodata.count == 2
 
     def test_statistics_in_a_bbox_count_cut_cells_by_their_share(
@@ -1825,9 +1847,15 @@ class TestSoilHsg:
         result = run(
             "soil hsg-stats", hsg_path=str(output), bbox=bbox, bbox_crs="EPSG:2180"
         )
-        assert result.result.total_area_m2 == pytest.approx(150.0 * 200.0)
-        assert result.result.groups["A"].area_m2 == pytest.approx(50.0 * 100.0)
-        assert result.result.groups["B"].area_m2 == pytest.approx(100.0 * 100.0)
+        assert result.result.total_area_m2 == pytest.approx(
+            1.0014 * 150 * 200, rel=1e-5
+        )
+        assert result.result.groups["A"].area_m2 == pytest.approx(
+            1.0014 * 50 * 100, rel=1e-5
+        )
+        assert result.result.groups["B"].area_m2 == pytest.approx(
+            1.0014 * 100 * 100, rel=1e-5
+        )
 
     def test_a_bbox_outside_the_raster_gives_zero_areas_and_a_notice(
         self, soil_rasters, tmp_path

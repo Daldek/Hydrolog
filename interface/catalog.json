@@ -1422,7 +1422,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Design hydrograph from a hyetograph or rainfall series, SCS-CN and a unit hydrograph (`uh_model`). Catchment: a watershed or `area_km2` + `cn`. Not for observed series (Obserwator) or losses only (`scs effective`). Returns peak, volume, balance, series.",
       "effects": {
         "destructive": false,
@@ -2266,6 +2266,24 @@
         {
           "i18n": {
             "pl": {
+              "source": "FAA (1970), AC 150/5320-5B, rys. 7, s. 11: krzywe narysowane dla spadków od 0,5 do 2,5 %"
+            }
+          },
+          "inputs": [
+            "overland_slope_m_per_m"
+          ],
+          "maximum": 0.025,
+          "method": "faa",
+          "minimum": 0.005,
+          "notice": "outside_applicability",
+          "parameter": "slope_m_per_m",
+          "source": "Federal Aviation Agency (1970). Airport Drainage. Advisory Circular AC 150/5320-5B, figure 7, p. 11: the curves are drawn for slopes of 0.5 to 2.5 percent",
+          "unit": "m/m",
+          "verified": true
+        },
+        {
+          "i18n": {
+            "pl": {
               "source": "FAA (1970), AC 150/5320-5B, tabela I, s. 10: wartości współczynnika C, od 0,00 do 0,95"
             }
           },
@@ -2387,6 +2405,24 @@
           "parameter": "overland_length_km",
           "source": "Roussel, M.C., Thompson, D.B., Fang, X., Cleveland, T.G. and Garcia, C.A. (2005). Time-parameter estimation for applicable Texas watersheds. TxDOT Research Report 0-4696-2, Lamar University, supplement, p. 29: in the development of Kerby's equation the length of overland flow was as much as about 1,200 feet (366 meters), an upper limit",
           "unit": "km",
+          "verified": true
+        },
+        {
+          "i18n": {
+            "pl": {
+              "source": "Roussel i in. (2005), s. 5: zlewnie Kerby'ego (1959) mają spadki poniżej 0,01"
+            }
+          },
+          "inputs": [
+            "overland_slope_m_per_m"
+          ],
+          "maximum": 0.01,
+          "method": "kerby_kirpich",
+          "minimum": 0.0,
+          "notice": "outside_applicability",
+          "parameter": "overland_slope_m_per_m",
+          "source": "Roussel, M.C., Thompson, D.B., Fang, X., Cleveland, T.G. and Garcia, C.A. (2005). Time-parameter estimation for applicable Texas watersheds. TxDOT Research Report 0-4696-2, Lamar University, p. 5: the watersheds of Kerby (1959) have dimensionless slopes less than 0.01",
+          "unit": "m/m",
           "verified": true
         },
         {
@@ -4127,7 +4163,7 @@
     },
     {
       "check": "report generate",
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Compute the hydrograph exactly like `hydrograph generate` (same options) and write a Polish Markdown report with formulas, tables and the water balance to `output`; without `output` the result carries its text as `markdown`. Use for documentation; for the numbers only use `hydrograph generate`. Tables are cut to `max_table_rows`.",
       "effects": {
         "destructive": true,
@@ -4974,6 +5010,24 @@
         {
           "i18n": {
             "pl": {
+              "source": "FAA (1970), AC 150/5320-5B, rys. 7, s. 11: krzywe narysowane dla spadków od 0,5 do 2,5 %"
+            }
+          },
+          "inputs": [
+            "overland_slope_m_per_m"
+          ],
+          "maximum": 0.025,
+          "method": "faa",
+          "minimum": 0.005,
+          "notice": "outside_applicability",
+          "parameter": "slope_m_per_m",
+          "source": "Federal Aviation Agency (1970). Airport Drainage. Advisory Circular AC 150/5320-5B, figure 7, p. 11: the curves are drawn for slopes of 0.5 to 2.5 percent",
+          "unit": "m/m",
+          "verified": true
+        },
+        {
+          "i18n": {
+            "pl": {
               "source": "FAA (1970), AC 150/5320-5B, tabela I, s. 10: wartości współczynnika C, od 0,00 do 0,95"
             }
           },
@@ -5095,6 +5149,24 @@
           "parameter": "overland_length_km",
           "source": "Roussel, M.C., Thompson, D.B., Fang, X., Cleveland, T.G. and Garcia, C.A. (2005). Time-parameter estimation for applicable Texas watersheds. TxDOT Research Report 0-4696-2, Lamar University, supplement, p. 29: in the development of Kerby's equation the length of overland flow was as much as about 1,200 feet (366 meters), an upper limit",
           "unit": "km",
+          "verified": true
+        },
+        {
+          "i18n": {
+            "pl": {
+              "source": "Roussel i in. (2005), s. 5: zlewnie Kerby'ego (1959) mają spadki poniżej 0,01"
+            }
+          },
+          "inputs": [
+            "overland_slope_m_per_m"
+          ],
+          "maximum": 0.01,
+          "method": "kerby_kirpich",
+          "minimum": 0.0,
+          "notice": "outside_applicability",
+          "parameter": "overland_slope_m_per_m",
+          "source": "Roussel, M.C., Thompson, D.B., Fang, X., Cleveland, T.G. and Garcia, C.A. (2005). Time-parameter estimation for applicable Texas watersheds. TxDOT Research Report 0-4696-2, Lamar University, p. 5: the watersheds of Kerby (1959) have dimensionless slopes less than 0.01",
+          "unit": "m/m",
           "verified": true
         },
         {
@@ -8691,8 +8763,8 @@
     },
     {
       "check": null,
-      "computation_version": 1,
-      "description": "Count cells, area [m2, ha] and share [%] of each group in an HSG raster (`soil hsg` or Kartograf), optionally inside `bbox`. The group areas are the weights of `cn weighted`. Needs [raster]; a box outside the raster adds a warning to `notices`.",
+      "computation_version": 2,
+      "description": "Count cells, area [m2, ha] and share [%] of each group in an HSG raster (`soil hsg` or Kartograf), optionally inside `bbox`. The areas are true areas (on the ellipsoid) in every projection, the weights of `cn weighted`. Needs [raster]; a box outside the raster adds a warning to `notices`.",
       "effects": {
         "destructive": false,
         "idempotent": true,
@@ -8712,13 +8784,13 @@
           "call": "hydrolog soil hsg-stats --hsg-path tests/fixtures/hsg_result.tif",
           "result": {
             "nodata": {
-              "area_ha": 6.25,
-              "area_m2": 62500.0,
+              "area_ha": 6.25876,
+              "area_m2": 62587.6,
               "count": 1,
               "percent": 2.08333
             },
-            "total_area_m2": 3000000.0,
-            "valid_area_m2": 2937500.0
+            "total_area_m2": 3004204.3,
+            "valid_area_m2": 2941616.7
           }
         },
         {
@@ -8730,8 +8802,8 @@
               "count": 0,
               "percent": 0.0
             },
-            "total_area_m2": 1250000.0,
-            "valid_area_m2": 1250000.0
+            "total_area_m2": 1251751.8,
+            "valid_area_m2": 1251751.8
           }
         }
       ],
@@ -8741,7 +8813,7 @@
       "function": "hydrolog.operations.soil_hsg_stats",
       "i18n": {
         "pl": {
-          "description": "Liczy komórki, powierzchnię [m2, ha] i udział [%] każdej grupy rastra HSG (`soil hsg` lub Kartograf), opcjonalnie w `bbox`. Powierzchnie grup to wagi dla `cn weighted`. Wymaga [raster]; prostokąt poza rastrem dodaje ostrzeżenie w `notices`.",
+          "description": "Liczy komórki, powierzchnię [m2, ha] i udział [%] każdej grupy rastra HSG (`soil hsg` lub Kartograf), opcjonalnie w `bbox`. Powierzchnie są rzeczywiste (na elipsoidzie) w każdym odwzorowaniu i są wagami dla `cn weighted`. Wymaga [raster]; prostokąt poza rastrem dodaje ostrzeżenie w `notices`.",
           "rules": [
             "Podaj `bbox_crs`, gdy `bbox` nie jest w układzie rastra.",
             "Sprawdź `notices` pod kątem prostokąta poza rastrem.",
@@ -8817,8 +8889,8 @@
     },
     {
       "check": null,
-      "computation_version": 1,
-      "description": "Classify clay, sand and silt contents with the USDA texture triangle (12 classes), then map the class to the SCS-CN group HSG. Use for one sample; for rasters use `soil hsg`. Amounts may be in any shared unit; all zeros is an error. Groups: TR-55 App. A, but sandy loam B (TR-55 A, stricter), clay loam and silty clay loam C (TR-55 D, milder), as NEH 630 ch. 7; silt B.",
+      "computation_version": 2,
+      "description": "Classify clay, sand and silt contents with the USDA texture triangle (12 classes), then map the class to the SCS-CN group HSG. Use for one sample; for rasters use `soil hsg`. Give the amounts in % or in g/kg; another sum is an error. Groups: TR-55 App. A, but sandy loam B (TR-55 A, stricter), clay loam and silty clay loam C (TR-55 D, milder), as NEH 630 ch. 7; silt B.",
       "effects": {
         "destructive": false,
         "idempotent": true,
@@ -8855,9 +8927,9 @@
       "function": "hydrolog.operations.soil_texture",
       "i18n": {
         "pl": {
-          "description": "Klasyfikuje zawartości iłu, piasku i pyłu trójkątem uziarnienia USDA (12 klas), po czym przypisuje klasie grupę HSG metody SCS-CN. Dla jednej próbki; dla rastrów użyj `soil hsg`. Zawartości mogą być w dowolnej wspólnej jednostce; same zera to błąd. Grupy: TR-55 zał. A, ale glina piaszczysta B (TR-55 A, ostrzej), glina ilasta i pylasto-ilasta C (TR-55 D, łagodniej), jak NEH 630 rozdz. 7; pył B.",
+          "description": "Klasyfikuje zawartości iłu, piasku i pyłu trójkątem uziarnienia USDA (12 klas), po czym przypisuje klasie grupę HSG metody SCS-CN. Dla jednej próbki; dla rastrów użyj `soil hsg`. Zawartości podaj w % albo w g/kg; inna suma to błąd. Grupy: TR-55 zał. A, ale glina piaszczysta B (TR-55 A, ostrzej), glina ilasta i pylasto-ilasta C (TR-55 D, łagodniej), jak NEH 630 rozdz. 7; pył B.",
           "rules": [
-            "Podaj ił, piasek i pył w jednej jednostce; nie muszą sumować się do 100.",
+            "Podaj ił, piasek i pył wszystkie w % albo wszystkie w g/kg.",
             "Przekaż wynikowe `hsg` do `cn lookup` lub `cn weighted`."
           ],
           "summary": "Oblicz klasę uziarnienia USDA i grupę hydrologiczną gleby A-D dla jednej próbki gleby."
@@ -8867,14 +8939,14 @@
       "operation_id": "hydrolog_soil_texture",
       "options": [
         {
-          "description": "Amount of clay (fraction < 0.002 mm), not negative, in any unit shared by `clay`, `sand` and `silt` (%, g/kg); the three need not sum to 100.",
+          "description": "Amount of clay (fraction < 0.002 mm), not negative; `clay`, `sand` and `silt` all in % or all in g/kg (their sum about 100 or about 1000, within 5%).",
           "examples": [
             200,
             45
           ],
           "i18n": {
             "pl": {
-              "description": "Zawartość iłu (frakcja < 0,002 mm), nieujemna, w dowolnej jednostce wspólnej dla `clay`, `sand` i `silt` (%, g/kg); nie musi sumować się do 100."
+              "description": "Zawartość iłu (frakcja < 0,002 mm), nieujemna; `clay`, `sand` i `silt` wszystkie w % albo wszystkie w g/kg (suma ok. 100 albo ok. 1000, do 5%)."
             }
           },
           "min": 0,
@@ -8883,14 +8955,14 @@
           "type": "number"
         },
         {
-          "description": "Amount of sand (0.05–2 mm), not negative, in any unit shared by `clay`, `sand` and `silt` (%, g/kg); the three need not sum to 100.",
+          "description": "Amount of sand (0.05–2 mm), not negative; `clay`, `sand` and `silt` all in % or all in g/kg (their sum about 100 or about 1000, within 5%).",
           "examples": [
             400,
             20
           ],
           "i18n": {
             "pl": {
-              "description": "Zawartość piasku (0,05–2 mm), nieujemna, w dowolnej jednostce wspólnej dla `clay`, `sand` i `silt` (%, g/kg); nie musi sumować się do 100."
+              "description": "Zawartość piasku (0,05–2 mm), nieujemna; `clay`, `sand` i `silt` wszystkie w % albo wszystkie w g/kg (suma ok. 100 albo ok. 1000, do 5%)."
             }
           },
           "min": 0,
@@ -8899,14 +8971,14 @@
           "type": "number"
         },
         {
-          "description": "Amount of silt (0.002–0.05 mm), not negative, in any unit shared by `clay`, `sand` and `silt` (%, g/kg); the three need not sum to 100.",
+          "description": "Amount of silt (0.002–0.05 mm), not negative; `clay`, `sand` and `silt` all in % or all in g/kg (their sum about 100 or about 1000, within 5%).",
           "examples": [
             400,
             35
           ],
           "i18n": {
             "pl": {
-              "description": "Zawartość pyłu (0,002–0,05 mm), nieujemna, w dowolnej jednostce wspólnej dla `clay`, `sand` i `silt` (%, g/kg); nie musi sumować się do 100."
+              "description": "Zawartość pyłu (0,002–0,05 mm), nieujemna; `clay`, `sand` i `silt` wszystkie w % albo wszystkie w g/kg (suma ok. 100 albo ok. 1000, do 5%)."
             }
           },
           "min": 0,
@@ -8925,7 +8997,7 @@
         "schema": "hydrolog-soil-texture/1"
       },
       "rules": [
-        "Give clay, sand and silt in one shared unit; they need not sum to 100.",
+        "Give clay, sand and silt all in % or all in g/kg.",
         "Pass the resulting `hsg` to `cn lookup` or `cn weighted`."
       ],
       "summary": "Compute the USDA soil texture class and Hydrologic Soil Group A-D of one soil sample."
@@ -10598,7 +10670,7 @@
     },
     {
       "check": null,
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "FAA overland flow tc [min, h] from flow length [km], slope [m/m] and runoff coefficient C. Use for short, flat flow paths; for a watershed with a channel use `tc kerby-kirpich` or `tc kirpich`.",
       "effects": {
         "destructive": false,
@@ -10660,14 +10732,14 @@
           "unit": "km"
         },
         {
-          "description": "Slope of the overland flow surface [m/m] (not percent); > 0.",
+          "description": "Slope of the overland flow surface [m/m] (not percent); > 0 (typically 0.005-0.025).",
           "examples": [
             0.02
           ],
           "exclusive_minimum": 0,
           "i18n": {
             "pl": {
-              "description": "Spadek powierzchni spływu powierzchniowego [m/m] (nie w procentach); > 0."
+              "description": "Spadek powierzchni spływu powierzchniowego [m/m] (nie w procentach); > 0 (typowo 0,005–0,025)."
             }
           },
           "name": "slope_m_per_m",
@@ -10708,6 +10780,24 @@
       ],
       "summary": "Compute overland flow time with the FAA method.",
       "typical_ranges": [
+        {
+          "i18n": {
+            "pl": {
+              "source": "FAA (1970), AC 150/5320-5B, rys. 7, s. 11: krzywe narysowane dla spadków od 0,5 do 2,5 %"
+            }
+          },
+          "inputs": [
+            "slope_m_per_m"
+          ],
+          "maximum": 0.025,
+          "method": "faa",
+          "minimum": 0.005,
+          "notice": "outside_applicability",
+          "parameter": "slope_m_per_m",
+          "source": "Federal Aviation Agency (1970). Airport Drainage. Advisory Circular AC 150/5320-5B, figure 7, p. 11: the curves are drawn for slopes of 0.5 to 2.5 percent",
+          "unit": "m/m",
+          "verified": true
+        },
         {
           "i18n": {
             "pl": {
@@ -11029,7 +11119,7 @@
     },
     {
       "check": null,
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "Kerby-Kirpich tc [min, h] on the longest flow path: overland segment (Kerby) plus the rest of the path as channel (Kirpich, at the slope of the whole path). Use when the flow path has both; for overland flow only use `tc kerby`. A value outside the data of the method is a notice (`typical_ranges`).",
       "effects": {
         "destructive": false,
@@ -11093,14 +11183,14 @@
           "unit": "km"
         },
         {
-          "description": "Slope of the terrain the overland flow runs on [m/m]; > 0.",
+          "description": "Slope of the terrain the overland flow runs on [m/m]; > 0 (typically <= 0.01).",
           "examples": [
             0.008
           ],
           "exclusive_minimum": 0,
           "i18n": {
             "pl": {
-              "description": "Spadek terenu, po którym spływa woda po stoku [m/m]; > 0."
+              "description": "Spadek terenu, po którym spływa woda po stoku [m/m]; > 0 (typowo ≤ 0,01)."
             }
           },
           "name": "overland_slope_m_per_m",
@@ -11188,6 +11278,24 @@
           "parameter": "overland_length_km",
           "source": "Roussel, M.C., Thompson, D.B., Fang, X., Cleveland, T.G. and Garcia, C.A. (2005). Time-parameter estimation for applicable Texas watersheds. TxDOT Research Report 0-4696-2, Lamar University, supplement, p. 29: in the development of Kerby's equation the length of overland flow was as much as about 1,200 feet (366 meters), an upper limit",
           "unit": "km",
+          "verified": true
+        },
+        {
+          "i18n": {
+            "pl": {
+              "source": "Roussel i in. (2005), s. 5: zlewnie Kerby'ego (1959) mają spadki poniżej 0,01"
+            }
+          },
+          "inputs": [
+            "overland_slope_m_per_m"
+          ],
+          "maximum": 0.01,
+          "method": "kerby_kirpich",
+          "minimum": 0.0,
+          "notice": "outside_applicability",
+          "parameter": "overland_slope_m_per_m",
+          "source": "Roussel, M.C., Thompson, D.B., Fang, X., Cleveland, T.G. and Garcia, C.A. (2005). Time-parameter estimation for applicable Texas watersheds. TxDOT Research Report 0-4696-2, Lamar University, p. 5: the watersheds of Kerby (1959) have dimensionless slopes less than 0.01",
+          "unit": "m/m",
           "verified": true
         },
         {
@@ -11513,7 +11621,7 @@
     },
     {
       "check": null,
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "tc [min, h] by a chosen method from WatershedParameters (`watershed` object or `watershed_file`). Use when the watershed is already described; required fields depend on the method and missing ones raise a validation error. For plain numbers use `tc <method>`.",
       "effects": {
         "destructive": false,
@@ -11787,6 +11895,24 @@
         {
           "i18n": {
             "pl": {
+              "source": "FAA (1970), AC 150/5320-5B, rys. 7, s. 11: krzywe narysowane dla spadków od 0,5 do 2,5 %"
+            }
+          },
+          "inputs": [
+            "overland_slope_m_per_m"
+          ],
+          "maximum": 0.025,
+          "method": "faa",
+          "minimum": 0.005,
+          "notice": "outside_applicability",
+          "parameter": "slope_m_per_m",
+          "source": "Federal Aviation Agency (1970). Airport Drainage. Advisory Circular AC 150/5320-5B, figure 7, p. 11: the curves are drawn for slopes of 0.5 to 2.5 percent",
+          "unit": "m/m",
+          "verified": true
+        },
+        {
+          "i18n": {
+            "pl": {
               "source": "FAA (1970), AC 150/5320-5B, tabela I, s. 10: wartości współczynnika C, od 0,00 do 0,95"
             }
           },
@@ -11908,6 +12034,24 @@
           "parameter": "overland_length_km",
           "source": "Roussel, M.C., Thompson, D.B., Fang, X., Cleveland, T.G. and Garcia, C.A. (2005). Time-parameter estimation for applicable Texas watersheds. TxDOT Research Report 0-4696-2, Lamar University, supplement, p. 29: in the development of Kerby's equation the length of overland flow was as much as about 1,200 feet (366 meters), an upper limit",
           "unit": "km",
+          "verified": true
+        },
+        {
+          "i18n": {
+            "pl": {
+              "source": "Roussel i in. (2005), s. 5: zlewnie Kerby'ego (1959) mają spadki poniżej 0,01"
+            }
+          },
+          "inputs": [
+            "overland_slope_m_per_m"
+          ],
+          "maximum": 0.01,
+          "method": "kerby_kirpich",
+          "minimum": 0.0,
+          "notice": "outside_applicability",
+          "parameter": "overland_slope_m_per_m",
+          "source": "Roussel, M.C., Thompson, D.B., Fang, X., Cleveland, T.G. and Garcia, C.A. (2005). Time-parameter estimation for applicable Texas watersheds. TxDOT Research Report 0-4696-2, Lamar University, p. 5: the watersheds of Kerby (1959) have dimensionless slopes less than 0.01",
+          "unit": "m/m",
           "verified": true
         },
         {

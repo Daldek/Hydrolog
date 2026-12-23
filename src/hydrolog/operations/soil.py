@@ -25,6 +25,7 @@ from szkarpawa import (
 
 from hydrolog._attribution import lines_of_kartograf
 from hydrolog.catalog.notices import notice
+from hydrolog.operations._common import option_error
 from hydrolog.soil import (
     HSG_CODES,
     TEXTURE_CLASSES,
@@ -37,6 +38,11 @@ from hydrolog.soil import (
 )
 
 __all__ = ["SoilTextureResult", "soil_hsg", "soil_hsg_stats", "soil_texture"]
+
+_WHOLES = (100.0, 1000.0)
+"""Sum of clay, sand and silt in percent and in g/kg."""
+_SUM_TOLERANCE = 0.05
+"""Relative departure of the sum from a whole that rounded amounts may show."""
 
 
 @dataclass
@@ -77,9 +83,9 @@ def soil_texture(*, clay: float, sand: float, silt: float) -> SoilTextureResult:
     Parameters
     ----------
     clay, sand, silt : float
-        Amounts of the three fractions, not negative, in any unit shared by the three
-        (percent, g/kg...); they are compared with their total and need not sum to
-        100.
+        Amounts of the three fractions, not negative, all in percent or all in g/kg:
+        their sum lies within 5 % of 100 or of 1000 (laboratory results are rounded).
+        Another sum means amounts in different units or a missing fraction.
 
     Returns
     -------
@@ -91,9 +97,21 @@ def soil_texture(*, clay: float, sand: float, silt: float) -> SoilTextureResult:
     InvalidParameterError
         If an amount is not a finite number or is negative (``details.reason``
         ``outside_physical_range``), or all three are zero (no soil data:
-        ``precondition_failed``, ``details.constraint`` ``positive_total``).
+        ``precondition_failed``, ``details.constraint`` ``positive_total``), or their
+        sum is neither about 100 nor about 1000 (``texture_sum``, ``details.sum``).
     """
     name = classify_usda_texture(clay=clay, sand=sand, silt=silt)
+    total = float(clay) + float(sand) + float(silt)
+    if not any(abs(total - whole) <= _SUM_TOLERANCE * whole for whole in _WHOLES):
+        raise option_error(
+            "clay",
+            "texture_sum",
+            "clay, sand and silt must sum to about 100 (percent) or 1000 (g/kg), "
+            f"within {_SUM_TOLERANCE:.0%}; they sum to {total:g}",
+            hint="Give the three amounts in one unit, percent or g/kg.",
+            options=["clay", "sand", "silt"],
+            sum=total,
+        )
     group = texture_to_hsg(name)
     return SoilTextureResult(
         texture_class=name,
@@ -186,7 +204,8 @@ def soil_hsg_stats(
 
     Count, area [m2, ha] and percent of every group A-D and of the no-data class
     (:func:`hydrolog.soil.hsg_statistics`), optionally inside a bounding box (cells cut
-    by its edges count with their share). Needs the extra ``hydrolog[raster]``.
+    by its edges count with their share). The areas are true areas on the ellipsoid,
+    whatever the projection of the raster. Needs the extra ``hydrolog[raster]``.
 
     Parameters
     ----------
@@ -211,7 +230,8 @@ def soil_hsg_stats(
     NotFoundError
         If ``hsg_path`` does not exist.
     InputDataError
-        If the file cannot be read, has no CRS or is not an HSG raster.
+        If the file cannot be read or is not an HSG raster, or its CRS gives its cells
+        no true area (``details.reason`` ``no_true_area``; a raster without a CRS).
     InvalidParameterError
         If ``bbox`` or ``bbox_crs`` is invalid, or ``bbox_crs`` is given without
         ``bbox``.
