@@ -13,7 +13,9 @@
   [ADR-0075](0075-hydrolog-server-rest-from-the-catalog-jobs-and-nogat-server.md) (2026-11-29): `hydrolog server` is
   Hydrolog's REST interface, and the hosting by the entry point `nogat.gui` is removed (its amendment); by
   [ADR-0076](0076-the-charts-are-nogats-kit-chart-module.md) (2026-11-30): Nogat's kit chart module draws the charts
-  instead of the GUI's own, with zoom, pan and a reset (Nogat DEV-15.16)
+  instead of the GUI's own, with zoom, pan and a reset (Nogat DEV-15.16); by
+  [ADR-0083](0083-a-design-rainfall-takes-a-typed-depth.md) (2026-12-23): the depth of a design rainfall, or Euler
+  II's curve, is typed, and nothing is fetched
 - Builds on: [ADR-0002](0002-result-envelope-and-domain-documents.md) (the envelope that every run of the GUI returns),
   [ADR-0013](0013-network-schematic.md) (the schematic that the GUI draws)
 

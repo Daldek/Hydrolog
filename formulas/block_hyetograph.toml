@@ -95,9 +95,10 @@ high = 341.27
 high_inclusive = true
 
 [variables.typical.source]
-citation = "Hydrolog's test fixtures: the PMAXTP depths of IMGW-PIB for Kamiennik (51.015 N, 15.890 E) and Warsaw (52.23 N, 21.01 E), POT, recorded in November 2026"
+citation = "Ozga-Zieliński, B. (ed.) (2022). Modele probabilistyczne opadów maksymalnych o określonym czasie trwania i prawdopodobieństwie przewyższenia. IMGW-PIB, Warszawa, ISBN 978-83-64979-48-4"
 access = "open"
-locator = "tests/fixtures/pmaxtp_kamiennik_pot.json and pmaxtp_warszawa_pot.json: 6.96 to 341.27 mm over durations of 5 min to 72 h and probabilities of 0.01 to 99.9 %"
+locator = "the tables (POT) of Kamiennik (51.015 N, 15.890 E) and Warsaw (52.23 N, 21.01 E), read in November 2026: 6.96 to 341.27 mm over durations of 5 min to 72 h and probabilities of 0.01 to 99.9 %"
+url = "https://klimat.imgw.pl/opady-maksymalne/"
 
 [[variables]]
 name = "duration_min"
@@ -111,7 +112,7 @@ applicability = "unstated"
 low = 0.0
 low_inclusive = false
 test_high = 43200.0
-test_reason = "ten times the longest duration of the PMAXTP tables, 72 h"
+test_reason = "ten times the longest duration of the atlas of Ozga-Zieliński (2022), 72 h"
 
 [variables.typical]
 low = 5.0
@@ -120,7 +121,7 @@ high = 4320.0
 high_inclusive = true
 
 [variables.typical.source]
-citation = "Ozga-Zieliński, B. (ed.) (2022). Modele probabilistyczne opadów maksymalnych o określonym czasie trwania i prawdopodobieństwie przewyższenia - projekt PMAXTP. IMGW-PIB, Warszawa, ISBN 978-83-64979-48-4"
+citation = "Ozga-Zieliński, B. (ed.) (2022). Modele probabilistyczne opadów maksymalnych o określonym czasie trwania i prawdopodobieństwie przewyższenia. IMGW-PIB, Warszawa, ISBN 978-83-64979-48-4"
 access = "open"
 locator = "p. 10: the tables give 16 durations, 5 min to 72 h"
 url = "https://klimat.imgw.pl/opady-maksymalne/"
@@ -137,7 +138,7 @@ applicability = "unstated"
 low = 0.0
 low_inclusive = false
 test_high = 43200.0
-test_reason = "ten times the longest duration of the PMAXTP tables, 72 h"
+test_reason = "ten times the longest duration of the atlas of Ozga-Zieliński (2022), 72 h"
 
 [variables.typical]
 low = 5.0
@@ -146,7 +147,7 @@ high = 60.0
 high_inclusive = true
 
 [variables.typical.source]
-citation = "The steps of the design storms of the sources: 5 min (DWD, Malitz 2009, slide 17; the shortest duration of the PMAXTP tables) to 1 h (KZGW 2017, example 6.1, p. 92)"
+citation = "The steps of the design storms of the sources: 5 min (DWD, Malitz 2009, slide 17; the shortest duration of the atlas of Ozga-Zieliński 2022) to 1 h (KZGW 2017, example 6.1, p. 92)"
 access = "open"
 locator = "Malitz 2009 slide 17; KZGW 2017 p. 92"
 

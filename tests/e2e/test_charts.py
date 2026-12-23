@@ -961,9 +961,9 @@ def test_hydrographs_chart_zooms_by_a_drag_and_shows_its_full_range_again(
 
 
 def test_hydrographs_chart_zooms_by_ctrl_and_the_wheel_by_keys_and_by_its_bar(
-    tab: Tab,
+    new_tab: Callable[..., Tab],
 ) -> None:
-    page = open_hydrograph(tab)
+    page = open_hydrograph(new_tab(height=700))  # low enough for the centre to scroll
     chart = page.locator(MAIN)
     svg = chart.locator("svg.nogat-chart-svg")
     shown = chart.locator(".nogat-chart-zoom-range")
@@ -1017,9 +1017,7 @@ def test_hydrographs_chart_zooms_by_ctrl_and_the_wheel_by_keys_and_by_its_bar(
     assert ticks(svg, "middle") == whole
 
 
-def test_the_png_of_a_zoomed_hydrograph_is_the_range_shown_with_its_lines(
-    tab: Tab,
-) -> None:
+def test_the_png_of_a_zoomed_hydrograph_is_the_range_shown(tab: Tab) -> None:
     page = open_hydrograph(tab)
     chart = page.locator(MAIN)
     svg = chart.locator("svg.nogat-chart-svg")
@@ -1043,7 +1041,7 @@ def test_the_png_of_a_zoomed_hydrograph_is_the_range_shown_with_its_lines(
     ]
     assert labels == shown
     assert "readout" not in copied and "zoom-selection" not in copied
-    # The export panel's PNG: twice the chart as drawn, taller by its providers' lines
+    # The export panel's PNG: twice the chart as drawn
     open_part(page, HG, "exports")
     with page.expect_download() as started:
         page.locator(
@@ -1057,9 +1055,8 @@ def test_the_png_of_a_zoomed_hydrograph_is_the_range_shown_with_its_lines(
     )
     box = svg.bounding_box()
     assert box is not None
-    width, height = png_size(data)
-    assert width == 2 * math.floor(box["width"] + 0.5)
-    assert height > 2 * math.floor(box["height"] + 0.5)
+    drawn = (math.floor(box["width"] + 0.5), math.floor(box["height"] + 0.5))
+    assert png_size(data) == (2 * drawn[0], 2 * drawn[1])
     # The chart stays zoomed after its picture
     expect(chart.locator(".nogat-chart-zoom-range")).to_have_text(TIME_RANGE)
 

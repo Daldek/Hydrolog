@@ -17,18 +17,9 @@
 // (i) explanations and the notes check are those the catalog document of `hydrograph
 // generate` serves (`typical_ranges`, Lutz's area among them), registered when it arrives.
 //
-// PMAXTP (ADR-0018): once the point, p and the duration of step 2 are given and valid, the
-// section runs `precip pmaxtp` on its own channel "hydrograph-pmaxtp" (usePmaxtp of
-// pmaxtp.js, which Sieć's network shares) and keeps the depth with the inputs
-// (`pmaxtp_fetched`), which is the `total_mm` of the runs, with the depths of every duration
-// at that p, the `depth_duration_mm` of an Euler II run; a run waits for them. A point
-// outside the atlas stands on its field, any other failure (IMGW-PIB unreachable) on the
-// row of the depth, with „Pobierz ponownie”.
-//
-// The providers' lines (attribution.js, Nogat DEV-20): those of the PMAXTP depth in use
-// and of a received hand-off go to every run as its option `attribution` (a run waits
-// until the page's document, session.js, gives the lines of a depth kept without them), and
-// the views and exports show and carry the lines of the run's envelope.
+// The providers' lines (attribution.js, Nogat DEV-20): those of a received hand-off go to
+// every run as its option `attribution`, and the views and exports show and carry the lines
+// of the run's envelope. A depth typed by hand has none.
 //
 // The section sets the store's "watershed" (the `watershed` of hydrolog-network/1, for
 // Kalkulatory), its "status" and "context", and draws the store's "reference" (a quantile
@@ -62,16 +53,12 @@ import { toast } from "../../ui/toast.js";
 import { RenderGuard } from "../../ui/render-guard.js";
 import { ViewLayout } from "../../ui/view-layout.js";
 import { exportSpec } from "./export.js";
-import { usePmaxtp } from "./pmaxtp.js";
 import { CenterBody, ResultsPanel, modelLabel } from "./results-panel.js";
 import { durationText } from "./rows.js";
 import {
   CHANNEL,
   COMMAND,
   NETWORK_SCHEMA,
-  PMAXTP_CHANNEL,
-  PMAXTP_COMMAND,
-  PMAXTP_FIELDS,
   SECTION,
   TC_METHODS,
   checkInputs,
@@ -85,6 +72,7 @@ import {
   numberOf,
   optionField,
   panelFields,
+  rainTotal,
   rangeInfoId,
   requirements,
   toOptions,
@@ -96,9 +84,9 @@ import { SubcatchmentSteps, readWatershedFile } from "./steps.js";
 registerInfo({ ...tcInfo, ...lossesInfo, ...uhInfo });
 
 /**
- * The catalog documents of `hydrograph generate` and `precip pmaxtp` and the network
- * schema, turned into the models that check the inputs; the typical ranges the document of
- * `hydrograph generate` serves are registered with the (i) explanations.
+ * The catalog document of `hydrograph generate` and the network schema, turned into the
+ * models that check the inputs; the typical ranges the document serves are registered with
+ * the (i) explanations.
  *
  * @returns {{models: object|null, error: string|null, retry: () => void}} the models (null
  *   until they arrive), a loading error and a retry
@@ -109,11 +97,11 @@ function useModels() {
   useEffect(() => {
     let alive = true;
     setState((old) => ({ ...old, error: null }));
-    Promise.all([api.command(COMMAND), api.schema(NETWORK_SCHEMA), api.command(PMAXTP_COMMAND)])
-      .then(([doc, schema, pmaxtpDoc]) => {
+    Promise.all([api.command(COMMAND), api.schema(NETWORK_SCHEMA)])
+      .then(([doc, schema]) => {
         if (!alive) return;
         registerServed(doc, rangeInfoId);
-        setState({ models: inputModels(doc, schema, pmaxtpDoc), error: null });
+        setState({ models: inputModels(doc, schema), error: null });
       })
       .catch((error) => {
         if (alive) setState({ models: null, error: error && error.doc ? describeError(error.doc).text : String(error) });
@@ -129,8 +117,8 @@ function useModels() {
  * Word an error of a run: on its field when the panel shows it (every field a tc method
  * or a model misses on its own; a refused constraint of a formula on the input it asks to
  * change, e.g. Kerby–Kirpich's flow path not longer than its overland segment on the flow
- * path; Euler II's depth-duration curve under PMAXTP on the fetched depth, or on the time
- * step it does not reach down to: errorOption), else above the steps.
+ * path; Euler II's depth-duration curve that does not reach the time step or the duration on
+ * that field: errorOption), else above the steps.
  *
  * @param {object} doc the hydrolog-error/1 document
  * @param {object|null} inputs the inputs of the run
@@ -142,7 +130,7 @@ function wordError(doc, inputs) {
   const details = (doc && doc.details) || {};
   const shown = inputs ? panelFields(inputs) : [];
   const place = (option) => {
-    const field = inputs ? optionField(inputs, option) : option;
+    const field = optionField(option);
     return shown.includes(field) ? field : null;
   };
   const fields = {};
@@ -223,22 +211,9 @@ export default function Hydrograph({ path = [] }) {
   );
   const required = useMemo(() => requirements(inputs).required, [inputs]);
 
-  // PMAXTP's depth: remembered with the inputs, else fetched once the point, p and the
-  // duration are given and valid; a run waits for it
-  const pmaxtp = usePmaxtp(inputs, {
-    channel: PMAXTP_CHANNEL,
-    valid: checked !== null && !Object.values(PMAXTP_FIELDS).some((name) => checked.errors[name]),
-    onDepth: (record) => set({ pmaxtp_fetched: record }),
-  });
-  const depth = pmaxtp.depth;
-  const pmaxtpFailed = pmaxtp.failed;
-  const pmaxtpBusy = pmaxtp.busy;
-
-  // The providers' lines of the data: the PMAXTP depth's and a received hand-off's (null
-  // while the page's document, which gives a kept depth's, has not arrived: the run waits)
-  const lines = mergeLines(pmaxtp.lines, linesOf(inputs.handoff));
-  const rainReady = inputs.rain_source !== "pmaxtp" || depth !== null;
-  const valid = checked !== null && inputs.uh_model !== null && Object.keys(checked.errors).length === 0 && rainReady && lines !== null;
+  // The providers' lines of the data: a received hand-off's
+  const lines = linesOf(inputs.handoff);
+  const valid = checked !== null && inputs.uh_model !== null && Object.keys(checked.errors).length === 0;
   const linesKey = JSON.stringify(lines);
   const request = useMemo(() => {
     if (!valid) return null;
@@ -303,14 +278,12 @@ export default function Hydrograph({ path = [] }) {
   const errors = {
     ...(checked ? checked.errors : {}),
     ...(current ? current.fields : {}),
-    ...(pmaxtpFailed ? pmaxtpFailed.fields : {}),
   };
   const warnings = checked ? checked.warnings : {};
   const firstProblem = checked ? Object.keys(checked.errors)[0] : null;
   let stale = null;
   if (run && firstProblem) stale = { kind: "invalid", field: fieldLabel(firstProblem) };
   else if (run && current) stale = { kind: "error", text: current.text };
-  else if (run && pmaxtpFailed) stale = { kind: "error", text: pmaxtpFailed.text };
 
   // The badge and the state under the panel Dane
   let badge = null;
@@ -321,15 +294,9 @@ export default function Hydrograph({ path = [] }) {
   } else if (current) {
     badge = status("error", undefined, current.text);
     calc = { kind: "bad", text: texts.calc.error };
-  } else if (pmaxtpFailed) {
-    badge = status("error", undefined, pmaxtpFailed.text);
-    calc = { kind: "bad", text: texts.calc.pmaxtp };
   } else if (busy) {
     badge = status("busy");
     calc = { kind: "busy", text: texts.calc.busy };
-  } else if (pmaxtpBusy) {
-    badge = status("busy", texts.calc.fetchingBadge, texts.calc.fetching);
-    calc = { kind: "busy", text: texts.calc.fetching };
   } else if (checked !== null && inputs.uh_model === null) {
     calc = { kind: "idle", text: texts.calc.model };
   } else if (run && broken === run) {
@@ -345,20 +312,15 @@ export default function Hydrograph({ path = [] }) {
   const badgeKey = JSON.stringify(badge);
   useEffect(() => setStatus(badge), [badgeKey]);
 
-  // The breadcrumbs: the watershed, the probability and the duration of the rainfall
+  // The breadcrumbs: the watershed, the depth and the duration of the rainfall
   const named = String(inputs.watershed.name || "").trim();
   const hasWatershed = Object.keys(watershedObject(inputs.watershed)).length > 0;
   const name = named || texts.context.unnamed;
   let context = name;
+  const total = rainTotal(inputs);
   if (inputs.rain_source === "series") context = t(texts.context.series, { name });
-  else if (inputs.rain_source === "design" && !isEmpty(inputs.total_mm) && !isEmpty(inputs.duration_min)) {
-    context = t(texts.context.design, { name, total: roundedText(inputs.total_mm, 2), duration: durationText(inputs.duration_min) });
-  } else if (inputs.rain_source === "pmaxtp" && !isEmpty(inputs.pmaxtp_probability_pct) && !isEmpty(inputs.pmaxtp_duration_min)) {
-    context = t(texts.context.pmaxtp, {
-      name,
-      p: String(inputs.pmaxtp_probability_pct).replace(".", ","),
-      duration: durationText(inputs.pmaxtp_duration_min),
-    });
+  else if (inputs.rain_source === "design" && total !== null && !isEmpty(inputs.duration_min)) {
+    context = t(texts.context.design, { name, total: roundedText(total, 2), duration: durationText(inputs.duration_min) });
   }
   useEffect(() => setContext(hasWatershed ? context : null), [context, hasWatershed]);
 
@@ -380,7 +342,6 @@ export default function Hydrograph({ path = [] }) {
   // „Wyczyść”: the steps empty, as on a first visit; Kalkulatory loses the watershed too
   const clear = () => {
     channel.cancel();
-    pmaxtp.reset();
     reset();
     setRun(null);
     setFailure(null);
@@ -391,8 +352,7 @@ export default function Hydrograph({ path = [] }) {
   const values = useMemo(() => checkedValues(inputs, run && run.key === key ? run.envelope.result : null), [inputs, run, key]);
   const result = run ? run.envelope.result : null;
   const version = run ? run.envelope.version : null;
-  const working = busy || pmaxtpBusy;
-  const dimmed = working ? " computing" : "";
+  const dimmed = busy ? " computing" : "";
   // A result that does not draw is marked, never shown as the current one (RenderGuard)
   const onDrawError = () => setBroken(run);
 
@@ -419,7 +379,6 @@ export default function Hydrograph({ path = [] }) {
             computed=${result}
             models=${docs.models}
             infoValues=${values}
-            pmaxtp=${{ depth, lines: pmaxtp.lines, busy: pmaxtpBusy, onRetry: pmaxtp.onRetry }}
             network=${null}
             hint=${{ anchor: "example-hydrograph", name: "hydrograph" }}
           />`
@@ -454,7 +413,7 @@ export default function Hydrograph({ path = [] }) {
         <span>${texts.center.hint}</span>
       </span>
     `,
-    body: html`<div class=${`result-area${dimmed}`} aria-busy=${working ? "true" : "false"} data-hg-center="">
+    body: html`<div class=${`result-area${dimmed}`} aria-busy=${busy ? "true" : "false"} data-hg-center="">
       <${RenderGuard} name="center" resetKey=${run} onError=${onDrawError}>
         <${CenterBody}
           run=${run}
@@ -469,7 +428,7 @@ export default function Hydrograph({ path = [] }) {
   };
   const right = {
     sub: run ? t(texts.results.sub, { model: modelLabel(run.inputs), amc: result.amc }) : null,
-    body: html`<div class=${`result-area${dimmed}`} aria-busy=${working ? "true" : "false"} data-hg-results="">
+    body: html`<div class=${`result-area${dimmed}`} aria-busy=${busy ? "true" : "false"} data-hg-results="">
       <${RenderGuard} name="results" resetKey=${run} onError=${onDrawError}>
         <${ResultsPanel} run=${run} spec=${spec} stale=${stale} current=${inputs} />
       <//>

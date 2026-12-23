@@ -16,15 +16,14 @@
 // (`route schematic`, 300 ms after the last change). A click on a node, Enter or Space,
 // or its row in a table opens its settings in „Dane” and its result in „Wyniki”.
 // The network's rainfall comes first, in step 1: „Nowa
-// sieć” opens there and the empty canvas says so; a PMAXTP depth is fetched on the channel
-// "network-pmaxtp" (usePmaxtp, as Hydrogram zlewni fetches its own) and kept with the
-// network's values, and a subcatchment that has neither its own rainfall nor the network's
-// is a problem of its node („Brak opadu”) before „Oblicz sieć”.
+// sieć” opens there and the empty canvas says so, and a subcatchment that has neither its
+// own rainfall nor the network's is a problem of its node („Brak opadu”) before „Oblicz
+// sieć”.
 // A chosen subcatchment made from rainfall opens its panel beside „Dane” (the
 // layout's `detail`; on a phone the two sheets alternate): Hydrogram zlewni's own three
 // steps (SubcatchmentSteps) on the node's inputs, checked by Hydrogram's checks, with the
 // values the last „Oblicz sieć” gave the node while it is unchanged since and the warnings
-// of its notices; its own PMAXTP depth is fetched on "network-node-pmaxtp", and „Wczytaj z
+// of its notices; „Wczytaj z
 // Hydrografa” of its step 1 fills the node from a hand-off of one watershed. Choosing
 // a node opens or changes the panel without moving the focus, Enter on a subcatchment moves
 // it to the panel's first step, and ✕ closes the panel while the node stays chosen.
@@ -68,18 +67,7 @@ import { isPhone, openPanel } from "../../ui/sheet.js";
 import { status } from "../../ui/status.js";
 import { toast } from "../../ui/toast.js";
 import { ViewLayout } from "../../ui/view-layout.js";
-import { usePmaxtp } from "../hydrograph/pmaxtp.js";
-import {
-  PMAXTP_FIELDS,
-  checkInputs,
-  checkedValues,
-  fieldLabel,
-  panelFields,
-  pmaxtpDepth,
-  pmaxtpKey,
-  pmaxtpOptions,
-  requirements,
-} from "../hydrograph/state.js";
+import { checkInputs, checkedValues, fieldLabel, panelFields, requirements } from "../hydrograph/state.js";
 import { SubcatchmentSteps, readWatershedFile } from "../hydrograph/steps.js";
 import { DataPanel, EmptyNetwork, networkRainWords, networkSummary, showNetworkRain } from "./data-panel.js";
 import { NetworkCanvas } from "./editor/canvas.js";
@@ -103,6 +91,7 @@ import {
   placeSkeleton,
   SECTION,
   networkLines,
+  readableState,
   stateOf,
   structureDocument,
   useForms,
@@ -121,12 +110,6 @@ const SCHEMATIC_CHANNEL = "network-schematic";
 /** The channel of Hydrolog's layout of the structure alone (ADR-0025). */
 const LAYOUT_CHANNEL = "network-layout";
 
-/** The channel of the fetches of the depth of the network's PMAXTP. */
-export const PMAXTP_CHANNEL = "network-pmaxtp";
-
-/** The channel of the fetches of the PMAXTP depth of the chosen subcatchment's own rainfall. */
-const NODE_PMAXTP_CHANNEL = "network-node-pmaxtp";
-
 /** The prefix of the ids of the subcatchment's panel: the steps of Hydrogram zlewni are „hg”. */
 const PANEL_PREFIX = "sn";
 
@@ -143,13 +126,7 @@ const STEP_CHOICES = new Set([
   "amc",
   "rain_source",
   "hyetograph_type",
-  "pmaxtp_probability_pct",
-  "pmaxtp_duration_min",
-  "pmaxtp_method",
 ]);
-
-/** The fields of the network's PMAXTP that must pass their checks before its depth is fetched. */
-const PMAXTP_NAMES = new Set(Object.values(PMAXTP_FIELDS));
 
 /** The most steps the history keeps. */
 const HISTORY_STEPS = 100;
@@ -257,7 +234,8 @@ export function reachFix(failure, state) {
 export default function Network({ active, path = [] }) {
   const { forms, error: formsError } = useForms();
   const session = useSession();
-  const [state, setState, reset] = usePersistentState(SECTION, initialState);
+  const [stored, setState, reset] = usePersistentState(SECTION, initialState);
+  const state = useMemo(() => readableState(stored), [stored]);
   const [, setStatus] = useStore("status");
   const [, setContext] = useStore("context");
   const [check, setCheck] = useState(NO_CHECK);
@@ -309,7 +287,6 @@ export default function Network({ active, path = [] }) {
 
   // --- opening a network --------------------------------------------------------------
   const begin = (next) => {
-    pmaxtp.reset();
     update(next);
     history.current.reset(stepOf(next));
     setRun(null);
@@ -456,27 +433,6 @@ export default function Network({ active, path = [] }) {
     () => new Map(state.skeleton.map((node) => [node.id, nodeWords(node, state.nodes[node.id] || {})])),
     [shape, state.nodes],
   );
-  // The depth of the network's PMAXTP: remembered with its values, else fetched on
-  // "network-pmaxtp" once the point, p and the duration pass their checks. A fetched depth
-  // belongs to every step of the history with the same options, so an undo does not fetch
-  // it again, and fetching it keeps a network as it was opened or saved.
-  const network = state.network;
-  const pmaxtp = usePmaxtp(network, {
-    channel: PMAXTP_CHANNEL,
-    valid: Boolean(built) && !built.problems.some((item) => item.node === null && PMAXTP_NAMES.has(item.key)),
-    onDepth: (record) => {
-      const fetched = (values) => (pmaxtpKey(pmaxtpOptions(values)) === pmaxtpKey(record) ? { ...values, pmaxtp_fetched: record } : values);
-      const base = latest.current;
-      const next = { ...base, network: fetched(base.network) };
-      if (next.network === base.network) return;
-      history.current.rewrite((step) => {
-        const kept = fetched(step.network);
-        return kept === step.network ? step : { ...step, network: kept };
-      });
-      const clean = inputsKey(base) === base.savedKey;
-      update(clean ? { ...next, savedKey: inputsKey(next) } : next);
-    },
-  });
   // The chosen subcatchment made from rainfall has its panel: Hydrogram zlewni's steps
   // on its inputs, checked by Hydrogram's checks with the warnings of its notices in the
   // last run while its fields are as they were then
@@ -495,50 +451,16 @@ export default function Network({ active, path = [] }) {
       : null;
     return checkInputs(panelInputs, forms.rain, last);
   }, [forms, panelNode, panelInputs, panelRun]);
-  // Its own PMAXTP depth („Własny opad”): remembered with its inputs, else fetched on
-  // "network-node-pmaxtp"; a depth belongs to every subcatchment with the same options in
-  // every step of the history, and fetching it keeps a network as it was opened or saved
-  const nodePmaxtp = usePmaxtp(panelInputs, {
-    channel: NODE_PMAXTP_CHANNEL,
-    valid: panelChecks !== null && !Object.values(PMAXTP_FIELDS).some((name) => panelChecks.errors[name]),
-    onDepth: (record) => {
-      const key = pmaxtpKey(record);
-      const fetched = (nodes) => {
-        let next = nodes;
-        for (const [id, values] of Object.entries(nodes)) {
-          const inputs = networkSubcatchmentInputs(values);
-          if (variantOf(values) !== "rain" || pmaxtpKey(pmaxtpOptions(inputs)) !== key || pmaxtpDepth(inputs) !== null) continue;
-          if (next === nodes) next = { ...nodes };
-          next[id] = { ...values, pmaxtp_fetched: record };
-        }
-        return next;
-      };
-      const base = latest.current;
-      const next = { ...base, nodes: fetched(base.nodes) };
-      if (next.nodes === base.nodes) return;
-      history.current.rewrite((step) => {
-        const kept = fetched(step.nodes);
-        return kept === step.nodes ? step : { ...step, nodes: kept };
-      });
-      const clean = inputsKey(base) === base.savedKey;
-      update(clean ? { ...next, savedKey: inputsKey(next) } : next);
-    },
-  });
-  // Its document lacks the depth while it is fetched or after a failure, which stands on
-  // its field as a problem of the network
-  const depthMissing = network.rain_source === "pmaxtp" && pmaxtpOptions(network) !== null && pmaxtp.depth === null;
   // A missing value is shown once its field was touched or „Oblicz sieć” was tried; any
   // other problem at once (as in the catalog forms), and a subcatchment's Hydrogram checks
   // at once, as Hydrogram zlewni shows them once a model is chosen (`shown`)
-  const visible = useMemo(() => {
-    const shown = built
-      ? built.problems.filter((item) => tried || item.shown || !item.message.endsWith(" · required") || touched.has(`${item.node}|${item.key}`))
-      : [];
-    const failed = pmaxtp.failed ? Object.entries(pmaxtp.failed.fields).map(([key, message]) => ({ node: null, key, message })) : [];
-    const nodeFailed =
-      nodePmaxtp.failed && panelNode ? Object.entries(nodePmaxtp.failed.fields).map(([key, message]) => ({ node: panelNode.id, key, message })) : [];
-    return [...shown, ...failed, ...nodeFailed];
-  }, [built, touched, tried, pmaxtp.failed, nodePmaxtp.failed, panelNode]);
+  const visible = useMemo(
+    () =>
+      built
+        ? built.problems.filter((item) => tried || item.shown || !item.message.endsWith(" · required") || touched.has(`${item.node}|${item.key}`))
+        : [],
+    [built, touched, tried],
+  );
   const problems = useMemo(() => {
     const found = { network: {}, nodes: {} };
     for (const item of visible) {
@@ -583,11 +505,10 @@ export default function Network({ active, path = [] }) {
   const use = useMemo(() => fileUse(state, read), [state.skeleton, state.nodes, state.files, state.inflowsFile, state.timeColumn, read]);
   const missing = use.problems;
   const browserFiles = { names: Object.keys(state.files || {}), use, onRead: readFile };
-  // The providers' lines of the network's data and of its files (null while a kept PMAXTP
-  // depth waits for the page's document: nothing is computed before)
+  // The providers' lines of the network's data and of its files
   const lines = useMemo(() => networkLines(state, session, use.lines), [state.source, state.network, state.skeleton, state.nodes, session, use]);
-  const valid = Boolean(built) && built.problems.length === 0 && structure.length === 0 && !depthMissing;
-  const ready = valid && missing.length === 0 && lines !== null;
+  const valid = Boolean(built) && built.problems.length === 0 && structure.length === 0;
+  const ready = valid && missing.length === 0;
   // The document a run sends, inline: the tables of the files in its nodes
   const inline = useMemo(() => (built ? inlineDocument(built.document, use) : null), [built, use]);
   const runOptions = () => withAttribution({ network: inline, include_schematic: true }, lines);
@@ -1044,7 +965,6 @@ export default function Network({ active, path = [] }) {
   // --- starting, saving and discarding ----------------------------------------------------
   const clear = () => {
     reset();
-    pmaxtp.reset();
     latest.current = initialState();
     history.current.reset(stepOf(latest.current));
     setRun(null);
@@ -1081,7 +1001,6 @@ export default function Network({ active, path = [] }) {
   const firstProblem = visible.length ? visible[0] : null;
   let badge = null;
   if (busy) badge = status("busy");
-  else if (pmaxtp.busy || nodePmaxtp.busy) badge = status("busy", rainTexts.calc.fetchingBadge, rainTexts.calc.fetching);
   else if (shownFailure) badge = status("error", undefined, shownFailure.text);
   else if (firstStructure) {
     const at = problemNodes(firstStructure)[0];
@@ -1124,7 +1043,6 @@ export default function Network({ active, path = [] }) {
             files=${browserFiles}
             note=${note}
             onPanel=${showPanel}
-            pmaxtp=${{ depth: pmaxtp.depth, lines: pmaxtp.lines, busy: pmaxtp.busy, onRetry: pmaxtp.onRetry }}
             canSave=${state.skeleton.length > 0}
             complete=${valid}
             offer=${offer && offer.where === "data" ? offer : null}
@@ -1149,7 +1067,7 @@ export default function Network({ active, path = [] }) {
             onIdDone=${idDone}
           />`,
     foot: html`
-      <button class="btn primary" type="button" data-action="compute" disabled=${!built || !state.skeleton.length || busy || pmaxtp.busy || nodePmaxtp.busy} onClick=${compute}>
+      <button class="btn primary" type="button" data-action="compute" disabled=${!built || !state.skeleton.length || busy} onClick=${compute}>
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z" /></svg>
         ${texts.compute}
       </button>
@@ -1270,7 +1188,7 @@ export default function Network({ active, path = [] }) {
     const computed = routed && routed.parameters ? nodeComputed(routed.parameters, networkSubcatchmentInputs(panelRun.nodes[id])) : null;
     // Hydrolog's refusal of the node stands on its field when the panel shows it, else above
     // the steps
-    const errors = { ...panelChecks.errors, ...(nodePmaxtp.failed ? nodePmaxtp.failed.fields : {}) };
+    const errors = { ...panelChecks.errors };
     const told = [shownFailure, refusal].find((found) => found && found.node === id) || null;
     let formError = null;
     if (told && told.field && panelFields(panelInputs).includes(told.field)) errors[told.field] = withReason(told.text, told.reason || "");
@@ -1280,7 +1198,6 @@ export default function Network({ active, path = [] }) {
     let calc = { kind: "ok", text: computed ? texts.panel.calc.computed : texts.panel.calc.ok };
     if (!panelInputs.uh_model) calc = { kind: "idle", text: texts.panel.calc.model };
     else if (firstError) calc = { kind: "warn", text: t(texts.panel.calc.invalid, { field: fieldLabel(firstError) }) };
-    else if (nodePmaxtp.busy) calc = { kind: "busy", text: texts.panel.calc.fetching };
     else if (noRain) calc = { kind: "warn", text: texts.panel.calc.noRainfall };
     detail = {
       title: (words.get(id) || {}).title || id,
@@ -1299,8 +1216,7 @@ export default function Network({ active, path = [] }) {
           computed=${computed}
           models=${forms.rain}
           infoValues=${checkedValues(panelInputs, computed)}
-          pmaxtp=${{ depth: nodePmaxtp.depth, lines: nodePmaxtp.lines, busy: nodePmaxtp.busy, onRetry: nodePmaxtp.onRetry }}
-          network=${{ rainfall: networkRainWords(network, pmaxtp.depth) || texts.form.noNetworkRain, timestep_min: String(network.timestep_min ?? ""), onOpen: showRain }}
+          network=${{ rainfall: networkRainWords(state.network) || texts.form.noNetworkRain, timestep_min: String(state.network.timestep_min ?? ""), onOpen: showRain }}
           origins=${panelOrigins(panelNode, origins[id])}
           onFile=${nodeFile(id)}
           onHandoff=${(doc) => actions.fill(id, doc)}

@@ -123,8 +123,7 @@ STATIONS: list[dict[str, Any]] = [
 ]
 GAUGES = [Station(s["name"], s["x"], s["y"], s["precipitation_mm"]) for s in STATIONS]
 
-# PMAXTP POT of Warszawa, p = 1 % (tests/fixtures/pmaxtp_warszawa_pot.json), 5 to 60
-# min, as a JSON object: the depth-duration curve of an Euler II storm of up to an hour.
+# The depth-duration curve of an Euler II storm of up to an hour, as a JSON object.
 CURVE = {"5": 21.82, "10": 25.68, "15": 28.22, "30": 33.23, "45": 36.58, "60": 39.16}
 
 
@@ -975,35 +974,31 @@ class TestHyetograph:
         )
         assert_arrays(from_file.depths_mm, inline.depths_mm)
 
-    def test_euler_ii_reads_the_curve_of_precip_pmaxtp(self, tmp_path):
-        """What ``precip pmaxtp --json`` prints is a curve, and its lines go along."""
-        pmaxtp = TOOL.run_command(
-            "precip pmaxtp",
-            {
-                "latitude": 52.23,
-                "longitude": 21.01,
-                "duration_min": 60.0,
-                "probability_percent": 1.0,
-            },
-        )
-        path = tmp_path / "pmaxtp.json"
-        path.write_text(pmaxtp.to_json(), encoding="utf-8")
+    def test_euler_ii_reads_the_curve_of_a_result_with_its_lines(self, tmp_path):
+        """An envelope whose result has a curve, such as one saved by Hydrolog 0.15."""
+        saved = {
+            "schema": "hydrolog-result/1",
+            "result": {"depth_mm": CURVE["60"], "depth_duration_mm": CURVE},
+            "attribution": ["Źródło: atlas opadów"],
+            "terms_notice": ["Regulamin atlasu: https://example.org/terms"],
+        }
+        path = tmp_path / "curve.json"
+        path.write_text(json.dumps(saved), encoding="utf-8")
         envelope = json.loads(
             TOOL.run_command(
                 "precip hyetograph",
                 {
                     "hyetograph_type": "euler_ii",
-                    "duration_min": 120.0,
+                    "duration_min": 60.0,
                     "depth_duration_file": str(path),
                 },
             ).to_json()
         )
         result = envelope["result"]
-        curve = pmaxtp.result.depth_duration_mm
-        assert result["total_mm"] == curve[120]
-        assert max(result["depths_mm"]) == curve[5]
-        assert envelope["attribution"] == json.loads(pmaxtp.to_json())["attribution"]
-        assert envelope["terms_notice"] == json.loads(pmaxtp.to_json())["terms_notice"]
+        assert result["total_mm"] == CURVE["60"]
+        assert max(result["depths_mm"]) == CURVE["5"]
+        assert envelope["attribution"] == saved["attribution"]
+        assert envelope["terms_notice"] == saved["terms_notice"]
 
     def test_an_error_of_a_curve_file_names_the_file_option(self, tmp_path):
         """A decreasing curve read from a file is an error of depth_duration_file."""
@@ -3002,7 +2997,6 @@ class TestDeclarations:
             "scs effective",
             "precip hyetograph",
             "precip areal",
-            "precip pmaxtp",
             "uh scs",
             "uh nash",
             "uh clark",

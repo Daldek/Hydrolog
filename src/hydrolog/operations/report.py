@@ -343,9 +343,9 @@ def report_generate(
         Snyder model: stream length and length to the centroid [km] and the
         coefficients Ct and Cp.
     attribution : list of str, optional
-        Lines of the providers of the rainfall (ADR-0028), e.g. those of
-        ``precip pmaxtp`` whose depth is ``total_mm``; the report, like the envelope,
-        carries them, with those of ``input_file``.
+        Lines of the providers of the rainfall (ADR-0028), e.g. those of the source
+        of ``total_mm``; the report, like the envelope, carries them, with those of
+        ``input_file``.
     include_formulas : bool, optional
         Include the LaTeX formulas, by default ``True``.
     include_tables : bool, optional

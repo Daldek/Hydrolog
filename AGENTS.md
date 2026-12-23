@@ -6,7 +6,7 @@
 
 Hydrolog is a Python library, the `hydrolog` CLI and an MCP server for watershed hydrology: SCS-CN and curve numbers (TR-55), design hyetographs, time of concentration, unit and runoff hydrographs, lumped flood routing, morphometry, flow statistics, rating curves, hydrologic soil groups (HSG) from soil rasters and a calculation report. All interfaces come from one command catalog.
 
-Use it on numbers or local CSV/JSON/GeoTIFF files, with no keys; only `precip pmaxtp` goes online (IMGW-PIB via Obserwator). Not for:
+Use it on numbers or local CSV/JSON/GeoTIFF files, with no keys; no command goes online. A design rainfall takes the depth the user gives (`total_mm`, or a depth-duration curve). Not for:
 
 - spatial data (DEM, land cover, SoilGrids rasters): use Kartograf (`kartograf soil download`);
 - IMGW/CHMU measurement series: use Obserwator (`obserwator series export`);
@@ -15,7 +15,7 @@ Use it on numbers or local CSV/JSON/GeoTIFF files, with no keys; only `precip pm
 
 ## Install
 
-Python >= 3.12: `pip install "hydrolog @ git+https://github.com/Daldek/Hydrolog.git@v0.14.2"`. Extras: `raster` (rasterio, pyproj; `soil hsg`, `soil hsg-stats`), `mcp` (the MCP server), `pmaxtp` (`precip pmaxtp`), `server` (the REST server `hydrolog server`), `gui` (the web GUI), `viz` (plots in Python, outside the catalog), `all`.
+Python >= 3.12: `pip install "hydrolog @ git+https://github.com/Daldek/Hydrolog.git@v0.14.2"`. Extras: `raster` (rasterio, pyproj; `soil hsg`, `soil hsg-stats`), `mcp` (the MCP server), `server` (the REST server `hydrolog server`), `gui` (the web GUI), `viz` (plots in Python, outside the catalog), `all`.
 
 ## Interfaces
 
@@ -37,7 +37,7 @@ Rules:
 5. **Errors by code:** decide by `code`, `details.option` and `details.reason` (or the exit code), fix the argument as `hint` says and call again; never present an error as a result.
 6. **Absolute paths in allowed directories:** MCP refuses (`forbidden`) files outside `--allow-dir`, and every path option without it.
 7. **Read `notices`:** non-fatal warnings (a short series, a value outside a formula's range); pass them on with the result.
-8. **Other sources:** series come from Obserwator (CSV) and Archiwista (`hydrolog-series/1`, also in a hand-off), soil rasters from Kartograf; only `precip pmaxtp` goes online.
+8. **Other sources:** series come from Obserwator (CSV) and Archiwista (`hydrolog-series/1`, also in a hand-off), soil rasters from Kartograf, a design rainfall's depth from the user; no command goes online.
 
 ## Result envelope
 
@@ -58,7 +58,6 @@ Errors are `hydrolog-error/1` documents (`schema`, `code`, `title`, `message`, `
 | `validation_error` | 2 | wrong or missing option: fix `details.option` (`hint`) |
 | `not_found` | 3 | unknown command (`details.suggestions`) or input file |
 | `conflict` | 4 | output file exists: another `output` or `force` |
-| `source_unavailable` | 5 | IMGW-PIB did not answer: retry later |
 | `missing_dependency` | 6 | optional extra missing: install it (`hint`) |
 | `data_error` | 7 | malformed input file: see `details.path`, `details.reason` |
 | `io_error` | 9 | output cannot be written: check `details.path` |
@@ -80,10 +79,9 @@ One line per command: name, `operation_id`, summary.
 - `cn weighted` (`hydrolog_cn_weighted`): Compute the area-weighted CN of a watershed made of several parts.
 ### [scs: SCS-CN effective precipitation][paths]
 - `scs effective` (`hydrolog_scs_effective`): Compute effective precipitation by the SCS-CN method from a total or a hyetograph.
-### [precip: Hyetographs, PMAXTP and areal precipitation][paths]
+### [precip: Hyetographs and areal precipitation][paths]
 - `precip areal` (`hydrolog_precip_areal`): Compute areal precipitation from gauges: arithmetic mean, Thiessen, IDW or isohyets.
 - `precip hyetograph` (`hydrolog_precip_hyetograph`): Compute a design hyetograph: block, triangular, Beta or Euler type II.
-- `precip pmaxtp` (`hydrolog_precip_pmaxtp`): Fetch the PMAXTP depth of IMGW-PIB for a point, a duration and a probability.
 ### [uh: Unit hydrographs][paths]
 - `uh clark` (`hydrolog_uh_clark`): Compute the Clark unit hydrograph from tc and the storage constant R or the ratio R/tc.
 - `uh nash` (`hydrolog_uh_nash`): Compute the Nash cascade unit hydrograph from n and K, the Lutz method or urban regression.

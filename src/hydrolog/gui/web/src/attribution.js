@@ -1,9 +1,9 @@
 // The lines the data providers' terms require on everything made with their data (Nogat
-// DEV-20, ECO-060, ECO-065): the attribution lines of IMGW-PIB, PMAXTP and ČHMÚ and the
-// links to IMGW-PIB's terms (PMAXTP's among them). The page never writes the lines
+// DEV-20, ECO-060, ECO-065): the attribution lines of IMGW-PIB and ČHMÚ and the
+// links to IMGW-PIB's terms. The page never writes the lines
 // itself: they come from the
 // server, in the `attribution` and `terms_notice` of a result (hydrolog-result/1), of a
-// hand-off (nogat-handoff/1), of a fetched PMAXTP depth, and, for the provider an older
+// hand-off (nogat-handoff/1), and, for the provider an older
 // hand-off names without them, of the page's document (session.js `attribution`, every provider's set).
 // A section keeps the lines of its sources and passes them as the command option
 // `attribution` of every run made from those data, so the server answers the canonical
@@ -60,7 +60,7 @@ function strings(value) {
 
 /**
  * The lines a document carries: its `attribution` and `terms_notice` (a result, a hand-off
- * or its record, a fetched PMAXTP depth, a network document).
+ * or its record, a network document).
  *
  * @param {unknown} doc the document
  * @returns {{attribution: string[], terms_notice: string[]}} the lines, none when it has none
@@ -96,10 +96,10 @@ export function mergeLines(...sets) {
 }
 
 /**
- * Lines in the order the providers' sets of the page's document give (DEV-20.4: S, P, PS, PP,
- * M, C, CP; DEV-20.7: RD, RH, RK), a line the sets do not hold after them in its
+ * Lines in the order the providers' sets of the page's document give (DEV-20.4: S, P, C, CP;
+ * DEV-20.7: RD, RH), a line the sets do not hold after them in its
  * first order: the order of lines merged in the page without a run of the server. A line
- * Nogat retired (ECO-065: H, N, „Regulamin: <address>”), kept with a depth or carried by
+ * Nogat retired (ECO-065: H, N, „Regulamin: <address>”), carried by
  * an older hand-off, becomes the line the session's `retired_lines` names, or goes; an
  * older CP that said how the data were processed („Dane ČHMÚ zostały przetworzone (…)”)
  * is the canonical CP, once (ECO-071, the kit's `lines`).
@@ -161,11 +161,11 @@ export function linesFields(lines) {
  * The lines of a provider's data as the page's document gives them.
  *
  * @param {object|null} session the page's document (session.js), null while it has not arrived
- * @param {string} provider "imgw", "imgw_hydro", "pmaxtp" or "chmu"
+ * @param {string} provider "imgw", "imgw_hydro" or "chmu"
  * @returns {{attribution: string[], terms_notice: string[]}|null} the lines, null while
  *   the session is not known
  */
-export function providerLines(session, provider) {
+function providerLines(session, provider) {
   if (!isObject(session)) return null;
   const sets = isObject(session.attribution) ? session.attribution : {};
   return Object.hasOwn(sets, provider) ? linesOf(sets[provider]) : { attribution: [], terms_notice: [] };
@@ -313,8 +313,7 @@ function linked(line) {
  *
  * @param {{lines: {attribution: string[], terms_notice: string[]}|null, name?: string,
  *   compact?: boolean}} props the lines, the footer's name (its `data-attribution`) and
- *   whether it stands inside a panel's part without its heading (a fetched depth, a
- *   received hand-off)
+ *   whether it stands inside a panel's part without its heading (a received hand-off)
  * @returns {object|null} the footer
  */
 export function Attribution({ lines, name = "result", compact = false }) {

@@ -70,7 +70,7 @@ How to add a command
    run each example and check that every option is a parameter of the operation.
    Record its reference corpus (``tests/reference/``, Nogat CMP-2.9) with
    ``uv run python -m tests.contract.test_reference_corpus "<group> <verb>"`` (it
-   records with the recorded PMAXTP answer and a fixed report date).
+   records with a fixed report date).
 """
 
 from hydrolog.catalog.notices import NOTICES, notice

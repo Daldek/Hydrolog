@@ -37,7 +37,6 @@ katalogu oraz rozdziały, których przykłady je uruchamiają. Kreska oznacza po
 | `hydrolog scs effective` | Oblicz opad efektywny metodą SCS-CN z sumy opadu lub hietogramu. | [3](03-opad-efektywny.md) |
 | `hydrolog precip areal` | Oblicz opad obszarowy z posterunków: średnia arytmetyczna, Thiessen, IDW lub izohiety. | [2](02-opad.md) |
 | `hydrolog precip hyetograph` | Oblicz hietogram opadu projektowego: blokowy, trójkątny, beta lub Euler II. | [2](02-opad.md) |
-| `hydrolog precip pmaxtp` | Pobierz z IMGW-PIB wysokość opadu PMAXTP dla punktu, czasu trwania i prawdopodobieństwa. | [2](02-opad.md), [12](12-studia-przypadkow.md) |
 | `hydrolog uh clark` | Oblicz hydrogram jednostkowy Clarka z tc oraz stałej retencji R lub stosunku R/tc. | [5](05-hydrogram-jednostkowy.md) |
 | `hydrolog uh nash` | Oblicz hydrogram jednostkowy Nasha z n i K, metodą Lutza lub regresją miejską. | [5](05-hydrogram-jednostkowy.md) |
 | `hydrolog uh scs` | Oblicz hydrogram jednostkowy SCS (NRCS) z powierzchni i czasu koncentracji. | [5](05-hydrogram-jednostkowy.md) |
@@ -64,7 +63,7 @@ katalogu oraz rozdziały, których przykłady je uruchamiają. Kreska oznacza po
 | `hydrolog soil hsg-stats` | Oblicz powierzchnie i udziały grup HSG A-D z rastra HSG, opcjonalnie w prostokącie bbox. | [3](03-opad-efektywny.md) |
 | `hydrolog soil texture` | Oblicz klasę uziarnienia USDA i grupę hydrologiczną gleby A-D dla jednej próbki gleby. | [3](03-opad-efektywny.md) |
 | `hydrolog report generate` | Utwórz raport obliczeniowy hydrogramu projektowego w Markdown. | [12](12-studia-przypadkow.md) |
-| `hydrolog view attribution` | Podaj wiersze, których wymagają regulaminy dostawców danych, i wiersze wycofane. | [12](12-studia-przypadkow.md) |
+| `hydrolog view attribution` | Podaj wiersze, których wymagają regulaminy dostawców danych, i wiersze wycofane. | – |
 | `hydrolog config show` | Pokaż obowiązujące ustawienia narzędzia i źródło każdego. | – |
 | `hydrolog gui serve` | Uruchom przeglądarkowy interfejs Hydrologa na tym komputerze. | – |
 | `hydrolog commands batch` | Uruchom wywołania katalogu (plik JSON Lines albo podane wprost) w jednym procesie. | [12](12-studia-przypadkow.md) |

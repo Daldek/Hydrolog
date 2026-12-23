@@ -56,7 +56,7 @@ names of the kinds, models and shapes are those of the registries
 (:data:`~hydrolog.routing.RAINFALL_KINDS`, :data:`~hydrolog.routing.RUNOFF_MODELS`,
 :data:`~hydrolog.routing.HYETOGRAPHS`).
 
-A document whose values hold data of IMGW-PIB or ČHMÚ (a PMAXTP depth of a rainfall)
+A document whose values hold data of a provider (a design depth of IMGW-PIB's atlas)
 may carry at its top the lines the providers' terms require, ``attribution`` and
 ``terms_notice``, each a list of non-empty strings (Nogat DEV-20.6, ADR-0028). They
 change no calculation and are not part of the network: the command that reads the

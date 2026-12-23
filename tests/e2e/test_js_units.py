@@ -24,8 +24,8 @@ junction, remove, rename, describe), ``editor/history.js``, the hints of
 ``editor/geometry.js`` and ``words.js`` are checked on small networks. The rainfall of
 Hydrogram's step 2 and of Sieć's network goes from
 ``rainfall`` of hydrolog-network/1 to the step's inputs and back (``mapping.js``'
-``rainfallInputs``, ``rainfallOf``), Euler II's depth-duration curve with it (PMAXTP's
-fetched one, a document's under „Hietogram”), and ``RainStep`` shows a subcatchment's
+``rainfallInputs``, ``rainfallOf``), Euler II's typed depth-duration curve with it, and
+``RainStep`` shows a subcatchment's
 „Jak w sieci” with the network's time step read-only. A subcatchment made from rainfall
 goes to Hydrogram's inputs and back (``subcatchmentInputs``, ``subcatchmentNode``):
 the inputs of each model choice, the guide's subcatchments and a hand-off's. The origin
@@ -2695,19 +2695,12 @@ const design = {kind: 'design', hyetograph_type: 'block', total_mm: 30,
 const series = {kind: 'series', depths_mm: [1.5, 2, 0.5], timestep_min: 10};
 const storm = {kind: 'design', hyetograph_type: 'beta', total_mm: 105,
                duration_min: 720, alpha: 2, beta: 5};
-const own = {rainfall: {source: 'pmaxtp', latitude: 51.0154, longitude: 15.89,
-                        probability_percent: 1, duration_min: 720, method: 'AMP'}};
-const shed = {rainfall: {source: 'pmaxtp', probability_percent: 1, duration_min: 720},
-              watershed: {source: 'hydrograf', latitude: 51.0154, longitude: 15.89}};
-const back = (rainfall, origin) => mp.rainfallInputs(rainfall, origin);
-const again = (rainfall, origin) => mp.rainfallOf(of(back(rainfall, origin)));
+const back = mp.rainfallInputs;
+const again = (rainfall) => mp.rainfallOf(of(back(rainfall)));
 return {
-  design: back(design), series: back(series), none: back(null),
-  noneAtShed: back(null, shed), own: back(storm, own), shed: back(storm, shed),
-  otherDuration: back({...storm, duration_min: 60}, own).rain_source,
-  noPoint: back(storm, {rainfall: {...shed.rainfall}}).rain_source,
-  round: [again(design), again(series), again(storm, own), again(storm)],
-  unfetched: again(storm, shed),
+  design: back(design), series: back(series), none: back(null), storm: back(storm),
+  round: [again(design), again(series), again(storm)],
+  untyped: mp.rainfallOf(of({duration_min: '720'})),
   kinds: ['none', 'network'].map((source) => mp.rainfallOf(of({rain_source: source}))),
 };"""
 
@@ -2727,20 +2720,10 @@ def test_a_rainfall_goes_to_the_steps_inputs_and_back(page: Any) -> None:
         "values": "1,5; 2; 0,5",
         "timestep_min": "10",
     }
-    # No rainfall is „Brak”, with the watershed's point ready for PMAXTP
+    # No rainfall is „Brak”
     assert got["none"] == {"rain_source": "none"}
-    assert got["noneAtShed"] == {
-        "rain_source": "none",
-        "pmaxtp_latitude": "51,0154",
-        "pmaxtp_longitude": "15,89",
-    }
-    # PMAXTP: the record's own point keeps the depth as fetched there
-    pmaxtp = {
-        "rain_source": "pmaxtp",
-        "pmaxtp_latitude": "51,0154",
-        "pmaxtp_longitude": "15,89",
-        "pmaxtp_probability_pct": "1",
-        "pmaxtp_duration_min": "720",
+    assert got["storm"] == {
+        "rain_source": "design",
         "total_mm": "105",
         "duration_min": "720",
         "hyetograph_type": "beta",
@@ -2748,24 +2731,7 @@ def test_a_rainfall_goes_to_the_steps_inputs_and_back(page: Any) -> None:
         "beta": "5",
         "peak_position": "",
     }
-    assert got["own"] == {
-        **pmaxtp,
-        "pmaxtp_method": "AMP",
-        "pmaxtp_fetched": {
-            "latitude": 51.0154,
-            "longitude": 15.89,
-            "duration_min": 720,
-            "probability_percent": 1,
-            "method": "AMP",
-            "depth_mm": 105,
-        },
-    }
-    # The watershed's point only: the page fetches the depth there
-    assert got["shed"] == {**pmaxtp, "pmaxtp_method": "POT"}
-    # Another duration, or no point at all: a design hyetograph
-    assert got["otherDuration"] == "design"
-    assert got["noPoint"] == "design"
-    # Back to the document: the same rainfall, PMAXTP's depth as its total
+    # Back to the document: the same rainfall
     design = {"kind": "design", "hyetograph_type": "block"}
     assert got["round"] == [
         {**design, "total_mm": 30, "duration_min": 60},
@@ -2778,114 +2744,101 @@ def test_a_rainfall_goes_to_the_steps_inputs_and_back(page: Any) -> None:
             "alpha": 2,
             "beta": 5,
         },
-        {
-            "kind": "design",
-            "hyetograph_type": "beta",
-            "total_mm": 105,
-            "duration_min": 720,
-            "alpha": 2,
-            "beta": 5,
-        },
     ]
-    # PMAXTP before its fetch has no depth yet
-    assert got["unfetched"] == {
+    # A depth not typed yet is left out
+    assert got["untyped"] == {
         "kind": "design",
         "hyetograph_type": "beta",
         "duration_min": 720,
-        "alpha": 2,
-        "beta": 5,
     }
     # „Brak” and „Jak w sieci” are no rainfall of their own
     assert got["kinds"] == [None, None]
 
 
-# Euler II (ATV-DVWK-A 118) is built from the depth-duration curve of one probability:
-# PMAXTP's fetch keeps it, a run and a document carry it, and „Hietogram” has only the
-# curve a document came with.
+# Euler II (ATV-DVWK-A 118) is built from the depth-duration curve of one probability,
+# typed or pasted as rows; a run and a document carry it as an object.
 EULER = """const mp = await import('./src/handoff/mapping.js');
 const hs = await import('./src/sections/hydrograph/state.js');
-const curve = {'5': 21.02, '10': 26.19, '15': 29.8, '30': 37.13, '45': 42.24,
-               '60': 46.28};
-const options = {latitude: 51.0154, longitude: 15.89, duration_min: 60,
-                 probability_percent: 1, method: 'POT'};
-const atlas = {...hs.initialRain(), rain_source: 'pmaxtp', pmaxtp_latitude: '51,0154',
-  pmaxtp_longitude: '15,89', pmaxtp_probability_pct: '1', pmaxtp_duration_min: '60',
-  hyetograph_type: 'euler_ii', peak_position: '0,4'};
-const fetched = hs.pmaxtpRecord(options, {depth_mm: 46.28, depth_duration_mm: curve});
-const old = hs.pmaxtpRecord(options, {depth_mm: 46.28});
-const storm = {kind: 'design', hyetograph_type: 'euler_ii', total_mm: 46.28,
+const curve = {'5': 13.11, '10': 20.48, '15': 24.99, '30': 33.1, '45': 38.09,
+               '60': 41.77};
+const typed = {...hs.initialRain(), hyetograph_type: 'euler_ii', duration_min: '60',
+  peak_position: '0,4',
+  depth_duration_mm: ['5\\t13,11', '10; 20,48', '', '15, 24.99', '30 33.1',
+                      '45 38,09', '60 41,77'].join('\\n')};
+const storm = {kind: 'design', hyetograph_type: 'euler_ii', total_mm: 41.77,
                duration_min: 60, depth_duration_mm: curve};
-const own = {rainfall: {source: 'pmaxtp', latitude: 51.0154, longitude: 15.89,
-                        probability_percent: 1, duration_min: 60, method: 'POT'}};
 const design = {...hs.initialRain(), ...mp.rainfallInputs(storm)};
-const bare = {...hs.initialRain(), rain_source: 'design', hyetograph_type: 'euler_ii',
-              total_mm: '40', duration_min: '60'};
+const bare = {...hs.initialRain(), hyetograph_type: 'euler_ii', total_mm: '40',
+              duration_min: '60'};
+const wrong = (text) => {
+  const { curve, details } = hs.readCurve(text);
+  return [curve, details && details.reason];
+};
 return {
-  sent: hs.rainOptions({...atlas, pmaxtp_fetched: fetched}),
-  triangle: hs.rainOptions({...atlas, hyetograph_type: 'triangular',
-                            pmaxtp_fetched: fetched}),
-  depthWithoutCurve: [hs.pmaxtpDepth({...atlas, pmaxtp_fetched: old}),
-    hs.pmaxtpDepth({...atlas, hyetograph_type: 'beta', pmaxtp_fetched: old})],
-  written: mp.rainfallOf({...atlas, pmaxtp_fetched: fetched}),
-  design: [design.rain_source, mp.rainfallOf(design)],
-  ownPoint: mp.rainfallInputs(storm, own).pmaxtp_fetched,
+  sent: hs.rainOptions(typed),
+  triangle: hs.rainOptions({...typed, hyetograph_type: 'triangular'}),
+  totals: [hs.rainTotal(typed), hs.rainTotal({...typed, duration_min: '90'}),
+           hs.rainTotal({...typed, total_mm: '41,8'})],
+  written: mp.rainfallOf(typed),
+  design: [design.depth_duration_mm, mp.rainfallOf(design)],
   bare: mp.rainfallOf(bare),
-  shapes: [hs.offeredShapes(bare), hs.offeredShapes(design), hs.offeredShapes(atlas)],
+  wrong: ['', '5 1 2', '0 3', '5 3\\n5 4', '5 x'].map(wrong),
   placed: [
     {option: 'depth_duration_mm', reason: 'not_covered', duration_min: 2,
      durations_min: [5, 4320]},
     {option: 'depth_duration_mm', reason: 'not_covered', duration_min: 90,
      durations_min: [5, 60]},
     {option: 'depth_duration_mm', reason: 'decreasing'},
-  ].map((details) => hs.optionField(atlas, hs.errorOption(details))),
+  ].map((details) => hs.optionField(hs.errorOption(details))),
 };"""
 
 
-def test_euler_ii_takes_the_curve_of_its_pmaxtp_depth_or_of_its_document(
-    page: Any,
-) -> None:
+def test_euler_ii_takes_the_typed_curve_or_the_one_of_its_document(page: Any) -> None:
     got = js(page, EULER)
-    curve = {"5": 21.02, "10": 26.19, "15": 29.8, "30": 37.13, "45": 42.24, "60": 46.28}
+    curve = {"5": 13.11, "10": 20.48, "15": 24.99, "30": 33.1, "45": 38.09, "60": 41.77}
     storm = {
         "kind": "design",
         "hyetograph_type": "euler_ii",
-        "total_mm": 46.28,
+        "total_mm": 41.77,
         "duration_min": 60,
         "depth_duration_mm": curve,
     }
-    # A run of PMAXTP's Euler II sends the fetched depth and its curve, no peak position
-    # (a triangular one keeps it, without the curve)
-    assert got["sent"] == {key: value for key, value in storm.items() if key != "kind"}
+    # A run sends the curve and a total only when one is typed, no peak position (a
+    # triangular one keeps it, without the curve)
+    assert got["sent"] == {
+        "hyetograph_type": "euler_ii",
+        "duration_min": 60,
+        "depth_duration_mm": curve,
+    }
     assert "depth_duration_mm" not in got["triangle"]
     assert got["triangle"]["peak_position"] == 0.4
-    # A depth kept without its curve is fetched again for Euler II only
-    assert got["depthWithoutCurve"] == [None, 46.28]
-    # The network's document carries the curve; read back, it is the same rainfall, as
-    # „Hietogram” with the document's curve, or PMAXTP's record at the record's point
+    # The total is the curve's depth at the duration, none beyond the curve
+    assert got["totals"] == [41.77, None, 41.8]
+    # The network's document carries the curve; read back, it is the same rainfall
     assert got["written"] == storm
-    assert got["design"] == ["design", storm]
-    assert got["ownPoint"] == {
-        "latitude": 51.0154,
-        "longitude": 15.89,
-        "duration_min": 60,
-        "probability_percent": 1,
-        "method": "POT",
-        "depth_mm": 46.28,
-        "depth_duration_mm": curve,
-    }
-    # „Hietogram” without a curve offers no Euler II; one kept goes without a curve,
-    # which Hydrolog refuses rather than computing another storm
+    assert got["design"] == [
+        "5 13,11\n10 20,48\n15 24,99\n30 33,1\n45 38,09\n60 41,77",
+        storm,
+    ]
+    # No row is no curve and no error; a row that is no point of a curve says why
+    assert got["wrong"] == [
+        [None, None],
+        [None, "row"],
+        [None, "invalid_duration"],
+        [None, "duplicate_duration"],
+        [None, "type"],
+    ]
+    # Without a curve the document has none, which Hydrolog refuses rather than
+    # computing another storm
     assert got["bare"] == {
         "kind": "design",
         "hyetograph_type": "euler_ii",
         "total_mm": 40,
         "duration_min": 60,
     }
-    every = ["block", "triangular", "beta", "euler_ii"]
-    assert got["shapes"] == [every[:3], every, every]
     # A curve that does not reach down to the step is the step's error, one that does
-    # not reach the duration the duration's, any other the fetched depth's
-    assert got["placed"] == ["timestep_min", "pmaxtp_duration_min", "pmaxtp_depth"]
+    # not reach the duration the duration's, any other the curve's
+    assert got["placed"] == ["timestep_min", "duration_min", "depth_duration_mm"]
 
 
 # RainStep for a subcatchment in Sieć: „Jak w sieci” with the network's rainfall in
@@ -2898,10 +2851,10 @@ document.body.append(host);
 let opened = 0;
 let patches = [];
 render(html`<${RainStep} prefix="sn" title="Hietogram"
-  kinds=${['network', 'pmaxtp', 'design', 'series']}
+  kinds=${['network', 'design', 'series']}
   inputs=${{...hs.initialRain(), rain_source: 'network'}}
   errors=${{}} warnings=${{}} required=${{}} set=${(patch) => patches.push(patch)}
-  pmaxtp=${{depth: null, busy: false, onRetry: null}} timestep=${{network: '10'}}
+  timestep=${{network: '10'}}
   network=${{words: 'Opad sieci z kroku 1 · Hietogram: 30 mm · 1 h.',
              onOpen: () => { opened += 1; }}}
   infoValues=${{}} valuesField=${null} />`, host);
@@ -2916,7 +2869,7 @@ const got = {
   note: host.querySelector('[data-rain="network"]').textContent.trim(),
   step: [step.value, step.readOnly,
          step.closest('[data-field]').querySelector('.key').textContent],
-  fields: ['pmaxtp_latitude', 'total_mm', 'values']
+  fields: ['total_mm', 'depth_duration_mm', 'values']
     .filter((name) => host.querySelector(`#sn-${name}`)),
   opened, patches,
 };
@@ -2933,7 +2886,6 @@ def test_the_rain_step_of_a_subcatchment_shows_the_networks_rainfall(
     assert got["title"] == "Hietogramjak w sieci"
     assert got["radios"] == [
         ["Jak w sieci", "true"],
-        ["PMAXTP", "false"],
         ["Hietogram", "false"],
         ["Własna seria", "false"],
     ]
@@ -2945,7 +2897,7 @@ def test_the_rain_step_of_a_subcatchment_shows_the_networks_rainfall(
     assert got["fields"] == []
     # The link opens the network's rainfall; another source is a patch of the inputs
     assert got["opened"] == 1
-    assert got["patches"] == [{"rain_source": "pmaxtp"}]
+    assert got["patches"] == [{"rain_source": "design"}]
 
 
 # A subcatchment of hydrolog-network/1 and Hydrogram's inputs: each model choice's
@@ -3006,7 +2958,7 @@ def test_a_subcatchment_goes_to_hydrographs_inputs_and_back(page: Any) -> None:
     written = as_written(guide)
     assert got["guide"] == [node for node in written["nodes"] if "runoff" in node]
     # Hydrograf's subcatchment, read with its record: as handed, but for the fields no
-    # step shows for SCS (its channel's slope and Lc), its PMAXTP depth kept
+    # step shows for SCS (its channel's slope and Lc)
     handed = as_written(
         handoff["payload"], frozenset({"channel_slope_m_per_m", "Lc_km"})
     )
@@ -3042,7 +2994,7 @@ ORIGINS = """async ([nogat, hydrograf]) => {
   };
   const sectioned = plain(nogat.payload.nodes.map((node) => (node.id === 'R1'
     ? {...node, manning_n: 0.035, bottom_width_m: 8} : node)));
-  const designed = {...state, network: {...state.network, rain_source: 'design'}};
+  const designed = {...state, network: {...state.network, total_mm: '90'}};
   const joined = mp.networkAddition(opened, hydrograf);
   return {
     origins: mp.nodeOrigins(unknown),
@@ -3167,7 +3119,6 @@ LINE_CASES: list[tuple[str, dict[str, Any]]] = [
     ),
     ("hydrograph generate", {"area_km2": 2, "cn": 70.0, "attribution": ["x", "y"]}),
     ("hydrograph generate", {"attribution": ["[x]"], "tc_method": "nrcs"}),
-    ("precip pmaxtp", {"latitude": 51.01544, "longitude": 15.88984, "method": "AMP"}),
 ]
 """Calls beyond the catalogs' examples, by the page's names (Statystyk's as ``statystyk
 <group> <verb>``): the number forms of Python's repr (an exponent below 1e-4 and from

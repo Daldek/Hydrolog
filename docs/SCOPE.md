@@ -30,7 +30,7 @@
 
 ### 1.3 Analogy
 
-Hydrolog is analogous to **Kartograf** (spatial data download) and **Obserwator** (IMGW data download) - a modular Python library with a clean API that can be used as a dependency in other projects. Since v0.8.0, like them, it exposes a single command catalog (CLI + MCP + AGENTS.md/llms.txt). It does not depend on Kartograf and depends on Obserwator only through the optional extra `pmaxtp`: Hydrolog downloads nothing but the PMAXTP depth of `precip pmaxtp`, which it fetches through Obserwator ([ADR-0018](decisions/0018-pmaxtp-through-obserwator.md)), and other data files are supplied by external tools.
+Hydrolog is analogous to **Kartograf** (spatial data download) and **Obserwator** (IMGW data download) - a modular Python library with a clean API that can be used as a dependency in other projects. Since v0.8.0, like them, it exposes a single command catalog (CLI + MCP + AGENTS.md/llms.txt). It depends on neither Kartograf nor Obserwator and downloads nothing: data files are supplied by external tools, and a design rainfall takes the depth the person gives ([ADR-0083](decisions/0083-a-design-rainfall-takes-a-typed-depth.md)).
 
 ---
 
@@ -87,9 +87,8 @@ Hydrolog is analogous to **Kartograf** (spatial data download) and **Obserwator*
 - Arithmetic mean (`arithmetic_mean`)
 - Kriging (optional - not implemented)
 
-**PMAXTP design depth ([ADR-0018](decisions/0018-pmaxtp-through-obserwator.md)):** ✅
-- `precip pmaxtp` fetches the PMAXTP depth (IMGW-PIB's atlas of maximum precipitation) of a point in Poland, for one of its 16 durations (5 min to 72 h) and 27 probabilities (0.01 % to 99.9 %), by POT or AMP, from IMGW-PIB through Obserwator (extra `pmaxtp`), with the depths of all 16 durations at the probability (`depth_duration_mm`); the only command that uses the network
-- The depth is the `total_mm` of `precip hyetograph` and `hydrograph generate`, and the depths are the curve of their Euler II storm (`depth_duration_mm`, [ADR-0042](decisions/0042-the-euler-type-ii-storm-from-a-depth-duration-curve.md)); those commands do not fetch them, and a depth or a curve from elsewhere is still given as `total_mm` or `depth_duration_mm`
+**Design depth ([ADR-0083](decisions/0083-a-design-rainfall-takes-a-typed-depth.md)):** ✅
+- The depth is given as the `total_mm` of `precip hyetograph` and `hydrograph generate`, or the depths of all durations at one probability as the curve of their Euler II storm (`depth_duration_mm`, [ADR-0042](decisions/0042-the-euler-type-ii-storm-from-a-depth-duration-curve.md)); Hydrolog fetches neither (PMAXTP → `obserwator pmaxtp fetch`)
 
 ---
 
@@ -397,14 +396,13 @@ was to host it, is removed: Latarnik reaches each tool's own server.
   ([ADR-0037](decisions/0037-nogats-logs-in-gui-serve.md))
 - Each view shows the providers' lines of its data once, in Nogat's strip `<nogat-sources>`,
   whose „Źródła i warunki” opens every line ([ADR-0035](decisions/0035-one-strip-of-the-providers-lines-per-gui-view.md))
-- Hydrogram zlewni and Sieć under PMAXTP fetch the depth for the given point, probability,
-  duration and method through `precip pmaxtp` (the server runs it; the browser never calls
-  IMGW-PIB) and keep it with the inputs ([ADR-0018](decisions/0018-pmaxtp-through-obserwator.md))
+- Hydrogram zlewni and Sieć take a design hyetograph of a typed depth, an Euler II storm of a
+  typed depth-duration curve, or a series ([ADR-0083](decisions/0083-a-design-rainfall-takes-a-typed-depth.md))
 - Not in scope: an English UI (later), saved variants or projects, a PDF output, downloading
   series; in the network editor a background map, diversions and withdrawals, and choosing,
   copying or moving several nodes at once; in
   Sieć a live hydrograph of the chosen subcatchment, an areal reduction of the network's
-  rainfall or a PMAXTP point per subcatchment beyond its own rainfall, and urban regression as a
+  rainfall, and urban regression as a
   way of estimating Nash's n and K
 
 ---
@@ -427,7 +425,7 @@ was to host it, is removed: Latarnik reaches each tool's own server.
 - ❌ Downloading the digital elevation model (DEM, Polish NMT) (→ Kartograf)
 - ❌ Downloading land cover (→ Kartograf)
 - ❌ Downloading soil rasters (→ Kartograf `download_soil`); computing HSG from already downloaded texture rasters is in scope (module `soil`, since v0.8.0)
-- ❌ Downloading IMGW data (→ Obserwator); Hydrolog reads a ready-made CSV/JSON file from the export. The one exception is the PMAXTP depth of a point, which `precip pmaxtp` fetches through Obserwator ([ADR-0018](decisions/0018-pmaxtp-through-obserwator.md))
+- ❌ Downloading IMGW data (→ Obserwator); Hydrolog reads a ready-made CSV/JSON file from the export, and a design depth is given (`obserwator pmaxtp fetch`, [ADR-0083](decisions/0083-a-design-rainfall-takes-a-typed-depth.md))
 - ❌ Writing or reading files on a server: `hydrolog server` takes the data inline and writes nothing ([ADR-0075](decisions/0075-hydrolog-server-rest-from-the-catalog-jobs-and-nogat-server.md))
 - ❌ Database operations (the GUI's own file of „Zgłoś uwagę” aside)
 
@@ -504,7 +502,6 @@ hydrolog/
 ├── tool.py                  # TOOL: Hydrolog declared to Szkarpawa, which makes the CLI, MCP, REST and guides (v0.13.0, ADR-0080)
 ├── cli.py, mcp.py           # Console scripts `hydrolog` and `hydrolog-mcp` over TOOL (v0.13.0)
 ├── _warnings.py             # HydrologWarning: library warnings with stable codes and details (ADR-0015)
-├── _pmaxtp.py               # PMAXTP of IMGW-PIB through Obserwator, imported lazily ([pmaxtp] extra, ADR-0018)
 ├── _attribution.py          # The providers' lines of every product (Nogat DEV §20, ADR-0028)
 ├── _guide.py                # The agent guide of TOOL: templates and flows of AGENTS.md / llms.txt (v0.13.0)
 ├── _data/agents/            # Agent guide templates (English)
@@ -572,12 +569,11 @@ hydrolog/
 **Optional (extras, `"hydrolog[...] @ git+https://github.com/Daldek/Hydrolog.git@v0.14.2"` for the current release):**
 - `raster`: rasterio >= 1.3 + pyproj >= 3.6 (commands `soil hsg` and `soil hsg-stats`, `hydrolog.soil.raster`)
 - `mcp`: mcp >= 2.3, < 3 (MCP server `hydrolog mcp`)
-- `gui`: starlette >= 1.10, < 2 + uvicorn >= 0.54, < 1 + obserwator >= 3.1.0, < 4 (web GUI `hydrolog gui serve`, [ADR-0014](decisions/0014-web-gui-enters-the-scope.md))
-- `pmaxtp`: obserwator >= 3.1.0, < 4 (the PMAXTP depth of `precip pmaxtp`, [ADR-0018](decisions/0018-pmaxtp-through-obserwator.md))
+- `gui`: starlette >= 1.10, < 2 + uvicorn >= 0.54, < 1 (web GUI `hydrolog gui serve`, [ADR-0014](decisions/0014-web-gui-enters-the-scope.md))
 - `viz`: matplotlib >= 3.7 + seaborn >= 0.12 (module `visualization`)
 - `all`: all of the above
 
-Hydrolog does not depend on Kartograf, and on Obserwator only through the extras `pmaxtp`, `gui` and `all`; the former `spatial` extra (Kartograf) was removed in v0.8.0.
+Hydrolog depends on neither Kartograf nor Obserwator; the former `spatial` extra (Kartograf) was removed in v0.8.0.
 
 ### 3.3 API Design
 
@@ -670,12 +666,12 @@ print(f"Time to peak: {result.time_to_peak_min} min")
 | szkarpawa | The framework of the Nogat computation tools: catalog model, envelope, error registry, CLI, MCP and REST servers (Nogat ECO-106, [ADR-0080](decisions/0080-hydrolog-on-szkarpawa.md)); pinned at a candidate-26 commit until the 0.5.0 release tag | Yes (since v0.13.0; its extras `mcp` and `server` follow Hydrolog's) |
 | SciPy | Gamma function (Nash IUH), statistical distributions (`statistics`) | Yes (since v0.7.0) |
 | statystyk | The general statistics that the hydrological statistics and the GUI's statistics use (Nogat ECO-108, [ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)); pinned at a candidate-26 commit until its next release tag | Yes (since v0.14.0) |
-| Obserwator | IMGW data: measurement series (Hydrolog reads its CSV export) and the PMAXTP depth of `precip pmaxtp` | No (extra `[pmaxtp]`, repeated in `[server]`, `[gui]` and `[all]`; `obserwator>=3.1.0,<4`, pinned to a candidate-26 commit pending `v3.11.0`) |
+| Obserwator | IMGW data: measurement series (Hydrolog reads its CSV export) | No (files only; not a Python dependency) |
 | rasterio, pyproj | GeoTIFF rasters for HSG | No (extra `[raster]`) |
 | mcp | MCP server (Szkarpawa's) | No (extra `[mcp]`) |
-| starlette, uvicorn | `hydrolog server` and the web GUI server (Szkarpawa's server) | No (extras `[server]` and `[gui]`, both also bringing Obserwator) |
+| starlette, uvicorn | `hydrolog server` and the web GUI server (Szkarpawa's server) | No (extras `[server]` and `[gui]`) |
 
-**Hydrolog contains one data download function, `precip pmaxtp` (the PMAXTP depth of a point, through Obserwator, [ADR-0018](decisions/0018-pmaxtp-through-obserwator.md)); everything else comes as files:**
+**Hydrolog contains no data download function; data comes as files or values:**
 - Measurement series → Obserwator (`series export` to CSV)
 - Rasters (DEM, land cover, soil) → Kartograf; Hydrolog does not depend on Kartograf
 

@@ -95,10 +95,6 @@ export const notices = {
       text: "Pominięto posterunki bez wieloboku Thiessena: {stations}.",
       plain: "Pominięto posterunki bez wieloboku Thiessena.",
     },
-    pmaxtp_attribution: {
-      text: "Wysokość opadu pochodzi z atlasu PMAXTP IMGW-PIB: jej źródło i warunki korzystania z danych są w części „Źródła danych” pod wynikiem (regulamin: {terms_url}).",
-      plain: "Wysokość opadu pochodzi z atlasu PMAXTP IMGW-PIB: jej źródło i warunki korzystania z danych są w części „Źródła danych” pod wynikiem.",
-    },
     ia_coefficient_nonstandard: {
       text: "λ = {ia_coefficient} różni się od 0,2, wartości, dla której skalibrowano tablice CN.",
       plain: "Współczynnik λ różni się od 0,2, wartości, dla której skalibrowano tablice CN.",

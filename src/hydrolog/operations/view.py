@@ -25,10 +25,10 @@ class ViewAttribution(JsonResultMixin):
     providers : dict
         ``{provider: {"attribution": [...], "terms_notice": [...]}}`` for every
         provider whose terms Hydrolog knows, in the order of
-        :data:`hydrolog._attribution.PROVIDERS` (``imgw``, ``imgw_hydro``, ``pmaxtp``,
-        ``chmu``, ``soilgrids``): the complete lines a product made with its data
-        carries (:func:`hydrolog._attribution.provider_lines`); ``terms_notice`` is
-        empty for ČHMÚ and SoilGrids, whose lines link their licence.
+        :data:`hydrolog._attribution.PROVIDERS` (``imgw``, ``imgw_hydro``, ``chmu``,
+        ``soilgrids``): the complete lines a product made with its data carries
+        (:func:`hydrolog._attribution.provider_lines`); ``terms_notice`` is empty for
+        ČHMÚ and SoilGrids, whose lines link their licence.
     retired_lines : dict
         ``{retired line: the line that replaces it, or None when it is dropped}``,
         the lines Nogat retired (ECO-065, :func:`hydrolog._attribution.retired_lines`),
@@ -42,8 +42,8 @@ class ViewAttribution(JsonResultMixin):
 def view_attribution() -> ViewAttribution:
     """Give the lines that the data providers' terms require (``view attribution``).
 
-    For a client that shows a provider's data without a run, such as the GUI with a
-    kept PMAXTP depth: a run's envelope carries the lines of its own data
+    For a client that shows a provider's data without a run, such as the GUI with an
+    older hand-off: a run's envelope carries the lines of its own data
     (``attribution`` and ``terms_notice``), this view those of every provider, and the
     lines Nogat retired with the lines that replace them.
 
@@ -57,7 +57,7 @@ def view_attribution() -> ViewAttribution:
     --------
     >>> view = view_attribution()
     >>> list(view.providers)
-    ['imgw', 'imgw_hydro', 'pmaxtp', 'chmu', 'soilgrids']
+    ['imgw', 'imgw_hydro', 'chmu', 'soilgrids']
     >>> view.providers["chmu"]["terms_notice"]
     []
     """

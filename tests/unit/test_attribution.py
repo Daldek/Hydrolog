@@ -15,12 +15,8 @@ from hydrolog._attribution import (
     CHMU_SOURCE,
     IMGW_PROCESSED,
     IMGW_SOURCE,
-    PMAXTP_MONOGRAPH,
-    PMAXTP_PROCESSED,
-    PMAXTP_SOURCE,
     TERMS_DANEPUBLICZNE,
     TERMS_HYDRO,
-    TERMS_PMAXTP,
     Attribution,
     attribution_text,
     csv_with_attribution,
@@ -47,6 +43,12 @@ RETIRED_NOTICE = (
     "gospodarowaniu wodami, art. 317 Prawa wodnego) wymaga umowy z IMGW-PIB."
 )
 """N, IMGW-PIB's terms summarised, which products carried before Nogat ECO-065."""
+ATLAS_SOURCE = f"{IMGW_SOURCE}, dane pochodzą ze strony https://atlas.example/"
+"""The line of a design depth's source: it begins as S does and is another line."""
+ATLAS_BOOK = "„Opady maksymalne”, red. A. Autor, Warszawa 2022"
+ATLAS_TERMS = "Regulamin danych atlasu: https://atlas.example/terms"
+ATLAS = Attribution.from_lines([ATLAS_SOURCE, ATLAS_BOOK, ATLAS_TERMS])
+"""The lines that come with a depth of a source Hydrolog does not know (ADR-0083)."""
 
 
 class TestTheLines:
@@ -60,24 +62,6 @@ class TestTheLines:
         assert IMGW_PROCESSED == (
             "Dane Instytutu Meteorologii i Gospodarki Wodnej – Państwowego Instytutu "
             "Badawczego zostały przetworzone"
-        )
-
-    def test_pmaxtp(self):
-        assert PMAXTP_SOURCE == (
-            "Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej "
-            "– Państwowy Instytut Badawczy, dane pochodzą ze strony "
-            "https://klimat.imgw.pl/opady-maksymalne"
-        )
-        assert PMAXTP_PROCESSED == (
-            "Dane Instytutu Meteorologii i Gospodarki Wodnej – Państwowego Instytutu "
-            "Badawczego pochodzące ze strony https://klimat.imgw.pl/opady-maksymalne "
-            "zostały przetworzone"
-        )
-        assert PMAXTP_MONOGRAPH == (
-            "„Modele probabilistyczne opadów maksymalnych o określonym czasie trwania "
-            "i prawdopodobieństwie przewyższenia – Projekt PMAXTP”, red. Bogdan "
-            "Ozga-Zieliński, Instytut Meteorologii i Gospodarki Wodnej – Państwowy "
-            "Instytut Badawczy, Warszawa 2022"
         )
 
     def test_chmu(self):
@@ -95,9 +79,6 @@ class TestTheLines:
         assert TERMS_HYDRO == (
             "Regulamin serwisu hydrologicznego IMGW-PIB: https://hydro.imgw.pl/#/regulamin"
         )
-        assert TERMS_PMAXTP == (
-            "Regulamin danych PMAXTP: https://klimat.imgw.pl/opady-maksymalne"
-        )
 
 
 class TestRecognition:
@@ -109,11 +90,11 @@ class TestRecognition:
         assert attribution.lines == (IMGW_SOURCE, IMGW_PROCESSED)
         assert attribution.terms_notice == (TERMS_DANEPUBLICZNE,)
 
-    def test_pmaxtps_source_line_brings_its_own_lines_not_imgws(self):
-        attribution = Attribution.from_lines([PMAXTP_SOURCE])
+    def test_the_lines_of_another_source_stay_as_given_and_bring_none_of_imgws(self):
+        attribution = Attribution.from_lines([ATLAS_SOURCE, ATLAS_BOOK], [ATLAS_TERMS])
 
-        assert attribution.lines == (PMAXTP_SOURCE, PMAXTP_PROCESSED, PMAXTP_MONOGRAPH)
-        assert attribution.terms_notice == (TERMS_PMAXTP,)
+        assert attribution.lines == (ATLAS_SOURCE, ATLAS_BOOK)
+        assert attribution.terms_notice == (ATLAS_TERMS,)
 
     def test_hydro_imgw_pl_takes_imgws_lines_and_its_own_terms(self):
         attribution = Attribution.of("imgw_hydro")
@@ -162,29 +143,25 @@ class TestRecognition:
         attribution = (
             Attribution.of("chmu")
             | Attribution.from_lines(["Inny dostawca danych"])
-            | Attribution.of("pmaxtp")
             | Attribution.from_lines([IMGW_PROCESSED])
         )
 
         assert attribution.lines == (
             IMGW_SOURCE,
             IMGW_PROCESSED,
-            PMAXTP_SOURCE,
-            PMAXTP_PROCESSED,
-            PMAXTP_MONOGRAPH,
             CHMU_SOURCE,
             CHMU_PROCESSED,
             "Inny dostawca danych",
         )
-        assert attribution.terms_notice == (TERMS_DANEPUBLICZNE, TERMS_PMAXTP)
+        assert attribution.terms_notice == (TERMS_DANEPUBLICZNE,)
 
     def test_terms_lines_given_with_the_lines_are_sorted_out(self):
         """The option takes both kinds mixed; an unknown terms link stays one."""
         other = "Regulamin serwisu Przykład: https://example.org/terms"
-        attribution = Attribution.from_lines([TERMS_PMAXTP, other, PMAXTP_SOURCE])
+        attribution = Attribution.from_lines([TERMS_HYDRO, other, IMGW_SOURCE])
 
-        assert attribution.lines == (PMAXTP_SOURCE, PMAXTP_PROCESSED, PMAXTP_MONOGRAPH)
-        assert attribution.terms_notice == (TERMS_PMAXTP, other)
+        assert attribution.lines == (IMGW_SOURCE, IMGW_PROCESSED)
+        assert attribution.terms_notice == (TERMS_DANEPUBLICZNE, TERMS_HYDRO, other)
 
     @pytest.mark.parametrize(
         ("retired", "lines", "terms"),
@@ -201,7 +178,6 @@ class TestRecognition:
                 (TERMS_DANEPUBLICZNE,),
             ),
             ("Regulamin: https://hydro.imgw.pl/#/regulamin", (), (TERMS_HYDRO,)),
-            ("Regulamin: https://klimat.imgw.pl/opady-maksymalne", (), (TERMS_PMAXTP,)),
             ("Regulamin: https://example.org/terms", (), ()),
         ],
     )
@@ -229,7 +205,6 @@ class TestRecognition:
             "attribution": [IMGW_SOURCE, IMGW_PROCESSED],
             "terms_notice": [TERMS_DANEPUBLICZNE],
         }
-        assert lines["pmaxtp"]["attribution"][2] == PMAXTP_MONOGRAPH
         assert lines["chmu"] == {
             "attribution": [CHMU_SOURCE, CHMU_PROCESSED],
             "terms_notice": [],
@@ -255,13 +230,15 @@ class TestFiles:
         two_rows = "time_min,discharge_m3s\n0,0.5\n10,2.5\n"
         path = tmp_path / "short.csv"
         path.write_text(
-            csv_with_attribution(two_rows, Attribution.of("pmaxtp")), encoding="utf-8"
+            csv_with_attribution(two_rows, Attribution.of("imgw") | ATLAS),
+            encoding="utf-8",
         )
 
         table = read_table(path)
 
         assert table.data["discharge_m3s"] == ["0.5", "2.5"]
-        assert table.attribution.to_dict() == Attribution.of("pmaxtp").to_dict()
+        merged = Attribution.of("imgw") | ATLAS
+        assert table.attribution.to_dict() == merged.to_dict()
 
     def test_a_table_without_lines_is_unchanged(self):
         assert csv_with_attribution(self.TABLE, Attribution()) == self.TABLE
@@ -278,23 +255,17 @@ class TestFiles:
         assert table.attribution.lines == (IMGW_SOURCE, IMGW_PROCESSED)
 
     def test_attribution_txt_merges_with_the_file_already_there(self):
-        first = attribution_text(Attribution.of("pmaxtp"))
+        first = attribution_text(ATLAS)
         merged = attribution_text(Attribution.of("imgw"), first)
 
-        assert first.splitlines() == [
-            PMAXTP_SOURCE,
-            PMAXTP_PROCESSED,
-            PMAXTP_MONOGRAPH,
-            TERMS_PMAXTP,
-        ]
+        assert first.splitlines() == [ATLAS_SOURCE, ATLAS_BOOK, ATLAS_TERMS]
         assert merged.splitlines() == [
             IMGW_SOURCE,
             IMGW_PROCESSED,
-            PMAXTP_SOURCE,
-            PMAXTP_PROCESSED,
-            PMAXTP_MONOGRAPH,
+            ATLAS_SOURCE,
+            ATLAS_BOOK,
             TERMS_DANEPUBLICZNE,
-            TERMS_PMAXTP,
+            ATLAS_TERMS,
         ]
         assert attribution_text(Attribution.of("imgw"), merged) == merged
 
@@ -302,25 +273,23 @@ class TestFiles:
         """A run directory's file keeps no retired line once Hydrolog writes to it."""
         before = "\n".join(
             [
-                PMAXTP_SOURCE,
-                PMAXTP_PROCESSED,
-                PMAXTP_MONOGRAPH,
+                IMGW_SOURCE,
+                IMGW_PROCESSED,
                 RETIRED_NOTICE,
-                "Regulamin: https://klimat.imgw.pl/opady-maksymalne",
+                "Regulamin: https://hydro.imgw.pl/#/regulamin",
                 "",
             ]
         )
 
-        merged = attribution_text(Attribution.of("imgw"), before)
+        merged = attribution_text(Attribution.of("chmu"), before)
 
         assert merged.splitlines() == [
             IMGW_SOURCE,
             IMGW_PROCESSED,
-            PMAXTP_SOURCE,
-            PMAXTP_PROCESSED,
-            PMAXTP_MONOGRAPH,
+            CHMU_SOURCE,
+            CHMU_PROCESSED,
             TERMS_DANEPUBLICZNE,
-            TERMS_PMAXTP,
+            TERMS_HYDRO,
         ]
 
 
@@ -420,7 +389,7 @@ class TestResults:
         assert "terms_notice" not in envelope
 
     def test_lines_given_with_a_depth_go_into_the_hydrograph(self):
-        """The GUI and an agent pass the lines of ``precip pmaxtp`` with its depth."""
+        """The GUI and an agent pass the lines of a depth's source with the depth."""
         envelope = hydrolog.run_command(
             "hydrograph generate",
             area_km2=37.22,
@@ -429,15 +398,11 @@ class TestResults:
             hyetograph_type="beta",
             total_mm=101.82,
             duration_min=720,
-            attribution=[PMAXTP_SOURCE, PMAXTP_PROCESSED, PMAXTP_MONOGRAPH],
+            attribution=[ATLAS_SOURCE, ATLAS_BOOK, ATLAS_TERMS],
         ).to_dict()
 
-        assert envelope["attribution"] == [
-            PMAXTP_SOURCE,
-            PMAXTP_PROCESSED,
-            PMAXTP_MONOGRAPH,
-        ]
-        assert envelope["terms_notice"] == [TERMS_PMAXTP]
+        assert envelope["attribution"] == [ATLAS_SOURCE, ATLAS_BOOK]
+        assert envelope["terms_notice"] == [ATLAS_TERMS]
 
     def test_the_command_line_takes_the_lines_as_a_json_array(self, capsys):
         code = main(
@@ -451,15 +416,15 @@ class TestResults:
                 "--duration-min",
                 "60",
                 "--attribution",
-                json.dumps([PMAXTP_SOURCE], ensure_ascii=False),
+                json.dumps([ATLAS_SOURCE], ensure_ascii=False),
                 "--json",
             ]
         )
 
         envelope = json.loads(capsys.readouterr().out)
         assert code == 0
-        assert envelope["attribution"][0] == PMAXTP_SOURCE
-        assert envelope["inputs"]["attribution"] == [PMAXTP_SOURCE]
+        assert envelope["attribution"] == [ATLAS_SOURCE]
+        assert envelope["inputs"]["attribution"] == [ATLAS_SOURCE]
 
     def test_the_human_output_prints_the_lines_before_the_notices(self, capsys):
         code = main(
@@ -584,7 +549,7 @@ class TestFilesOfCommands:
         inflow.write_text(
             csv_with_attribution(
                 "time_min,discharge_m3s\n0,0\n10,5\n20,12\n30,6\n40,2\n50,0\n",
-                Attribution.of("pmaxtp"),
+                ATLAS,
             ),
             encoding="utf-8",
         )
@@ -600,8 +565,8 @@ class TestFilesOfCommands:
         )
 
         written = read_table(tmp_path / "lagged.csv")
-        assert written.attribution.to_dict() == Attribution.of("pmaxtp").to_dict()
-        assert first.attribution == again.attribution == Attribution.of("pmaxtp").lines
+        assert written.attribution.to_dict() == ATLAS.to_dict()
+        assert first.attribution == again.attribution == ATLAS.lines
 
     def test_a_report_ends_with_the_sources(self, tmp_path):
         report = tmp_path / "raport.md"
@@ -615,14 +580,14 @@ class TestFilesOfCommands:
             hyetograph_type="beta",
             total_mm=50,
             duration_min=60,
-            attribution=[PMAXTP_SOURCE],
+            attribution=[IMGW_SOURCE, ATLAS_BOOK, ATLAS_TERMS],
         )
 
         text = report.read_text(encoding="utf-8")
         assert text.endswith(
             "## Źródła danych\n\n"
-            f"- {PMAXTP_SOURCE}\n- {PMAXTP_PROCESSED}\n- {PMAXTP_MONOGRAPH}\n\n"
-            f"- {TERMS_PMAXTP}\n"
+            f"- {IMGW_SOURCE}\n- {IMGW_PROCESSED}\n- {ATLAS_BOOK}\n\n"
+            f"- {TERMS_DANEPUBLICZNE}\n- {ATLAS_TERMS}\n"
         )
         assert envelope.result.sections[-1] == "Źródła danych"
 
@@ -645,7 +610,7 @@ class TestFilesOfCommands:
     def test_a_network_document_carries_its_lines_into_every_file(self, tmp_path):
         document = {
             **example_network_document(),
-            "attribution": [PMAXTP_SOURCE],
+            **ATLAS.to_dict(),
         }
         out = tmp_path / "out"
         (out).mkdir()
@@ -664,18 +629,17 @@ class TestFilesOfCommands:
         assert (out / "ATTRIBUTION.txt").read_text(encoding="utf-8").splitlines() == [
             IMGW_SOURCE,
             IMGW_PROCESSED,
-            PMAXTP_SOURCE,
-            PMAXTP_PROCESSED,
-            PMAXTP_MONOGRAPH,
+            ATLAS_SOURCE,
+            ATLAS_BOOK,
             TERMS_DANEPUBLICZNE,
-            TERMS_PMAXTP,
+            ATLAS_TERMS,
         ]
         outlet_id = envelope["result"]["outlet"]
         outlet = read_table(out / f"hydrolog_node-hydrograph_{outlet_id}.csv")
-        assert outlet.attribution.to_dict() == Attribution.of("pmaxtp").to_dict()
+        assert outlet.attribution.to_dict() == ATLAS.to_dict()
         svg = (tmp_path / "siec.svg").read_text(encoding="utf-8")
-        assert f">{TERMS_PMAXTP}</text>" in svg
-        assert envelope["attribution"][0] == PMAXTP_SOURCE
+        assert f">{ATLAS_TERMS}</text>" in svg
+        assert envelope["attribution"][0] == ATLAS_SOURCE
 
     def test_a_network_without_a_providers_data_writes_no_attribution_file(
         self, tmp_path

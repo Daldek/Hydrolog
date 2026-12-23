@@ -151,13 +151,13 @@ def test_the_regulamin_is_the_kits_template_filled_for_the_deployment(
         "Ruch do serwisu przechodzi przez Cloudflare, Inc.",
         "na licencji MIT",
         "https://github.com/Daldek/Hydrolog",
-        "<h3>IMGW-PIB: opady maksymalne PMAXTP</h3>",
         "<h3>IMGW-PIB: dane publiczne</h3>",
         "https://danepubliczne.imgw.pl",
         "<h3>ČHMÚ</h3>",
     ):
         assert expected in page, expected
     for absent in (
+        "opady maksymalne",
         "Copernicus",
         "GUGiK",
         "OpenStreetMap",

@@ -69,10 +69,6 @@ export const errors = {
     invalid_json: "Nieprawidłowy JSON żądania",
     too_long: "Za długie: najwięcej {max_length} znaków",
     feedback_store_failed: "Nie udało się zapisać zgłoszenia. Spróbuj ponownie później.",
-    outside_pmaxtp: "Punkt poza atlasem PMAXTP: podaj punkt w Polsce, nie na morzu",
-    timeout: "{source} nie odpowiedział na czas: spróbuj ponownie później",
-    network: "Brak połączenia z {source}: sprawdź sieć i spróbuj ponownie",
-    http_status: "{source} odpowiedział błędem HTTP {status}: spróbuj ponownie później",
     not_multiple: "Czas trwania musi być wielokrotnością kroku Δt = {timestep} min: hietogram składa się z całych kroków",
     total_mismatch: "Euler II ma sumę równą wysokości krzywej wysokość–czas trwania dla {duration} min: {depth} mm",
   },
@@ -103,7 +99,8 @@ export const errors = {
   },
   /** The sentences of the errors of Euler II's depth-duration curve, by `details.reason`. */
   curve: {
-    required: "Euler II buduje się z krzywej wysokość–czas trwania jednego p (np. wysokości PMAXTP kolejnych czasów trwania), a jej nie podano",
+    required: "Euler II buduje się z krzywej wysokość–czas trwania jednego p, a jej nie podano",
+    row: "Krzywa wysokość–czas trwania: wiersz „{value}” to nie para liczb; podaj w wierszu czas trwania [min] i wysokość [mm], rozdzielone spacją albo średnikiem",
     type: "Krzywa wysokość–czas trwania to obiekt: czas trwania [min] → wysokość [mm]",
     depthType: "Krzywa wysokość–czas trwania: wysokość dla {duration} min nie jest liczbą",
     empty: "Krzywa wysokość–czas trwania nie ma żadnego punktu",
@@ -116,8 +113,6 @@ export const errors = {
       "Krzywa wysokość–czas trwania zaczyna się od {first} min, a pierwszy blok potrzebuje wysokości dla {duration} min: krok Δt nie może być krótszy (nic nie jest ekstrapolowane)",
     after: "Krzywa wysokość–czas trwania kończy się na {last} min, a opad trwa {duration} min: nic nie jest ekstrapolowane",
   },
-  /** The sources of data an error of `source_unavailable` names (`details.source`). */
-  sources: { "imgw-pmaxtp": "IMGW-PIB" },
   kinds: { object: "obiektu", array: "listy" },
   statuses: {
     0: "Brak połączenia z serwerem Hydrologa",
@@ -223,15 +218,7 @@ export function reasonText(reason, details = {}) {
     case "content_type":
     case "invalid_json":
     case "feedback_store_failed":
-    case "outside_pmaxtp":
       text = r[reason];
-      break;
-    case "timeout":
-    case "network":
-    case "http_status":
-      // A source the GUI does not name keeps the English message
-      if (!Object.hasOwn(errors.sources, details.source)) return null;
-      text = t(r[reason], { source: errors.sources[details.source], status: shown(details.status ?? "–") });
       break;
     case "too_long":
       text = t(r.too_long, { max_length: shown(details.max_length) });
@@ -344,8 +331,9 @@ function curveText(reason, details) {
       return c.empty;
     case "type":
       return typeof details.duration_min === "number" ? t(c.depthType, { duration }) : c.type;
+    case "row":
     case "invalid_duration":
-      return t(c.invalid_duration, { value: String(details.value ?? "–") });
+      return t(c[reason], { value: String(details.value ?? "–") });
     case "duplicate_duration":
     case "not_finite":
     case "minimum":

@@ -101,7 +101,7 @@ SHAPES = {
     "triangular": "Trójkątny",
     "beta": "Beta",
 }
-"""The hyetograph types „Hietogram” of step 2 names (Euler II comes with PMAXTP)."""
+"""The hyetograph types of a total as „Hietogram” of step 2 names them."""
 
 Cell = tuple[int, int]
 
@@ -885,8 +885,7 @@ def test_a_draft_is_saved_and_reopened(tab: Tab, tmp_path: Path) -> None:
         " dopóki nie poprawisz problemów"
     )
     assert draft["description"] == "Szkic sieci\nw dwóch wierszach"
-    # The description first; the network's rainfall (PMAXTP, nothing given yet) before
-    # the nodes
+    # The description first; the network's rainfall (nothing given yet) before the nodes
     assert list(draft)[:4] == ["schema", "description", "rainfall", "nodes"]
     z1 = next(node for node in draft["nodes"] if node["id"] == "Z1")
     assert list(z1)[-2:] == ["description", "position"]

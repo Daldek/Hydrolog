@@ -107,13 +107,14 @@ _HYDROGRAF_CATCHMENTS = Source(
     url="https://github.com/Daldek/Hydrograf/blob/develop/docs/decisions/"
     "0075-cn-of-soil-cover-complexes.md",
 )
-_PMAXTP_FIXTURES = Source(
-    citation="Hydrolog's test fixtures: the PMAXTP depths of IMGW-PIB for Kamiennik "
-    "(51.015 N, 15.890 E) and Warsaw (52.23 N, 21.01 E), POT, recorded in "
-    "November 2026",
-    locator="tests/fixtures/pmaxtp_kamiennik_pot.json and pmaxtp_warszawa_pot.json: "
-    "6.96 to 341.27 mm over durations of 5 min to 72 h and probabilities of 0.01 "
-    "to 99.9 %",
+_ATLAS_DEPTHS = Source(
+    citation="Ozga-Zieliński, B. (ed.) (2022). Modele probabilistyczne opadów "
+    "maksymalnych o określonym czasie trwania i prawdopodobieństwie przewyższenia. "
+    "IMGW-PIB, Warszawa, ISBN 978-83-64979-48-4",
+    locator="the tables (POT) of Kamiennik (51.015 N, 15.890 E) and Warsaw (52.23 N, "
+    "21.01 E), read in November 2026: 6.96 to 341.27 mm over durations of 5 min to "
+    "72 h and probabilities of 0.01 to 99.9 %",
+    url="https://klimat.imgw.pl/opady-maksymalne/",
 )
 _LAMBDA_USE = Source(
     citation="Hydrolog's command scs effective: the ratio 0.2 of the CN tables and "
@@ -410,7 +411,7 @@ RUNOFF: Final = FormulaSpec(
             "step).",
             physical=Range(low=0.0, test_high=1825.0, test_reason=_WORLD_RECORD),
             applicability="unstated",
-            typical=Range(low=0.0, high=350.0, source=_PMAXTP_FIXTURES),
+            typical=Range(low=0.0, high=350.0, source=_ATLAS_DEPTHS),
         ),
         _cn_variable(
             Range(

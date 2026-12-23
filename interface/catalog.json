@@ -1848,7 +1848,7 @@
           "type": "number"
         },
         {
-          "description": "Depth-duration curve of one probability for `euler_ii`: an object of duration [min] to depth [mm], e.g. `{\"5\": 8.48, \"10\": 12.16, ...}` or the `depth_duration_mm` of `precip pmaxtp`; not decreasing, from the time step to `duration_min`. Durations between its points are interpolated linearly in ln D. The blocks are its increments in the order of the durations: the first in the peak interval, the next before it back to t = 0, the rest after it (as itwh does; for an IDF curve the increments sorted from the largest).",
+          "description": "Depth-duration curve of one probability for `euler_ii`: an object of duration [min] to depth [mm], e.g. `{\"5\": 8.48, \"10\": 12.16, ...}`; not decreasing, from the time step to `duration_min`. Durations between its points are interpolated linearly in ln D. The blocks are its increments in the order of the durations: the first in the peak interval, the next before it back to t = 0, the rest after it (as itwh does; for an IDF curve the increments sorted from the largest).",
           "examples": [
             {
               "10": 12.16,
@@ -1863,7 +1863,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Krzywa wysokość–czas trwania jednego prawdopodobieństwa dla `euler_ii`: obiekt czas trwania [min] → wysokość [mm], np. `{\"5\": 8.48, \"10\": 12.16, ...}` albo `depth_duration_mm` z `precip pmaxtp`; niemalejąca, od kroku czasowego do `duration_min`. Czasy między jej punktami są interpolowane liniowo względem ln D. Bloki to jej przyrosty w kolejności czasów trwania: pierwszy w przedziale szczytu, kolejne przed nim do t = 0, reszta po nim (jak itwh; dla krzywej IDF to przyrosty uporządkowane malejąco)."
+              "description": "Krzywa wysokość–czas trwania jednego prawdopodobieństwa dla `euler_ii`: obiekt czas trwania [min] → wysokość [mm], np. `{\"5\": 8.48, \"10\": 12.16, ...}`; niemalejąca, od kroku czasowego do `duration_min`. Czasy między jej punktami są interpolowane liniowo względem ln D. Bloki to jej przyrosty w kolejności czasów trwania: pierwszy w przedziale szczytu, kolejne przed nim do t = 0, reszta po nim (jak itwh; dla krzywej IDF to przyrosty uporządkowane malejąco)."
             }
           },
           "name": "depth_duration_mm",
@@ -1871,10 +1871,10 @@
           "type": "object"
         },
         {
-          "description": "File with the curve for `euler_ii` instead of `depth_duration_mm`: CSV `duration_min,depth_mm` or JSON (such an object, a table, or what `precip pmaxtp --json` prints, whose attribution the result carries).",
+          "description": "File with the curve for `euler_ii` instead of `depth_duration_mm`: CSV `duration_min,depth_mm` or JSON (such an object, alone or as `depth_duration_mm`, or a table); the result carries the attribution lines of the file.",
           "i18n": {
             "pl": {
-              "description": "Plik z krzywą dla `euler_ii` zamiast `depth_duration_mm`: CSV `duration_min,depth_mm` albo JSON (taki obiekt, tabela lub to, co wypisuje `precip pmaxtp --json`; jego atrybucja przechodzi do wyniku)."
+              "description": "Plik z krzywą dla `euler_ii` zamiast `depth_duration_mm`: CSV `duration_min,depth_mm` albo JSON (taki obiekt, sam lub jako `depth_duration_mm`, albo tabela); wiersze atrybucji pliku przechodzą do wyniku."
             }
           },
           "name": "depth_duration_file",
@@ -2127,10 +2127,10 @@
           "type": "number"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` wyniku `precip pmaxtp`, którego wysokość podajesz, albo przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -3029,10 +3029,10 @@
           "type": "integer"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` wyniku `precip pmaxtp`, którego wysokość podajesz, albo przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -3176,10 +3176,10 @@
           "type": "number"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` wyniku `precip pmaxtp`, którego wysokość podajesz, albo przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -3842,10 +3842,10 @@
           "type": "array"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` wyniku `precip pmaxtp`, którego wysokość podajesz, albo przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -3873,7 +3873,7 @@
     {
       "check": null,
       "computation_version": 1,
-      "description": "Hyetograph of a duration and step: depth and intensity per step. Block, triangular and Beta spread `total_mm`; Euler II (ATV-DVWK-A 118) is built from the depth-duration curve of one probability (e.g. `precip pmaxtp`). Design rainfall for `scs effective` or `hydrograph generate`. Parameters of another type are rejected.",
+      "description": "Hyetograph of a duration and step: depth and intensity per step. Block, triangular and Beta spread `total_mm`; Euler II (ATV-DVWK-A 118) is built from the depth-duration curve of one probability. Design rainfall for `scs effective` or `hydrograph generate`. Parameters of another type are rejected.",
       "effects": {
         "destructive": false,
         "idempotent": true,
@@ -3918,7 +3918,7 @@
       "function": "hydrolog.operations.precip_hyetograph",
       "i18n": {
         "pl": {
-          "description": "Hietogram o zadanym czasie trwania i kroku: wysokości i natężenia w krokach. Blokowy, trójkątny i beta rozkładają `total_mm`; Euler II (ATV-DVWK-A 118) powstaje z krzywej wysokość–czas trwania jednego prawdopodobieństwa, np. z `precip pmaxtp`. Opad projektowy dla `scs effective` lub `hydrograph generate`. Parametry innego typu są odrzucane.",
+          "description": "Hietogram o zadanym czasie trwania i kroku: wysokości i natężenia w krokach. Blokowy, trójkątny i beta rozkładają `total_mm`; Euler II (ATV-DVWK-A 118) powstaje z krzywej wysokość–czas trwania jednego prawdopodobieństwa. Opad projektowy dla `scs effective` lub `hydrograph generate`. Parametry innego typu są odrzucane.",
           "rules": [
             "Podaj duration_min jako całkowitą wielokrotność timestep_min.",
             "alpha i beta tylko dla beta, peak_position dla triangular, depth_duration_mm lub depth_duration_file dla euler_ii.",
@@ -4062,7 +4062,7 @@
           "type": "number"
         },
         {
-          "description": "Depth-duration curve of one probability for `euler_ii`: an object of duration [min] to depth [mm], e.g. `{\"5\": 8.48, \"10\": 12.16, ...}` or the `depth_duration_mm` of `precip pmaxtp`; not decreasing, from the time step to `duration_min`. Durations between its points are interpolated linearly in ln D. The blocks are its increments in the order of the durations: the first in the peak interval, the next before it back to t = 0, the rest after it (as itwh does; for an IDF curve the increments sorted from the largest).",
+          "description": "Depth-duration curve of one probability for `euler_ii`: an object of duration [min] to depth [mm], e.g. `{\"5\": 8.48, \"10\": 12.16, ...}`; not decreasing, from the time step to `duration_min`. Durations between its points are interpolated linearly in ln D. The blocks are its increments in the order of the durations: the first in the peak interval, the next before it back to t = 0, the rest after it (as itwh does; for an IDF curve the increments sorted from the largest).",
           "examples": [
             {
               "10": 12.16,
@@ -4075,7 +4075,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Krzywa wysokość–czas trwania jednego prawdopodobieństwa dla `euler_ii`: obiekt czas trwania [min] → wysokość [mm], np. `{\"5\": 8.48, \"10\": 12.16, ...}` albo `depth_duration_mm` z `precip pmaxtp`; niemalejąca, od kroku czasowego do `duration_min`. Czasy między jej punktami są interpolowane liniowo względem ln D. Bloki to jej przyrosty w kolejności czasów trwania: pierwszy w przedziale szczytu, kolejne przed nim do t = 0, reszta po nim (jak itwh; dla krzywej IDF to przyrosty uporządkowane malejąco)."
+              "description": "Krzywa wysokość–czas trwania jednego prawdopodobieństwa dla `euler_ii`: obiekt czas trwania [min] → wysokość [mm], np. `{\"5\": 8.48, \"10\": 12.16, ...}`; niemalejąca, od kroku czasowego do `duration_min`. Czasy między jej punktami są interpolowane liniowo względem ln D. Bloki to jej przyrosty w kolejności czasów trwania: pierwszy w przedziale szczytu, kolejne przed nim do t = 0, reszta po nim (jak itwh; dla krzywej IDF to przyrosty uporządkowane malejąco)."
             }
           },
           "name": "depth_duration_mm",
@@ -4083,10 +4083,10 @@
           "type": "object"
         },
         {
-          "description": "File with the curve for `euler_ii` instead of `depth_duration_mm`: CSV `duration_min,depth_mm` or JSON (such an object, a table, or what `precip pmaxtp --json` prints, whose attribution the result carries).",
+          "description": "File with the curve for `euler_ii` instead of `depth_duration_mm`: CSV `duration_min,depth_mm` or JSON (such an object, alone or as `depth_duration_mm`, or a table); the result carries the attribution lines of the file.",
           "i18n": {
             "pl": {
-              "description": "Plik z krzywą dla `euler_ii` zamiast `depth_duration_mm`: CSV `duration_min,depth_mm` albo JSON (taki obiekt, tabela lub to, co wypisuje `precip pmaxtp --json`; jego atrybucja przechodzi do wyniku)."
+              "description": "Plik z krzywą dla `euler_ii` zamiast `depth_duration_mm`: CSV `duration_min,depth_mm` albo JSON (taki obiekt, sam lub jako `depth_duration_mm`, albo tabela); wiersze atrybucji pliku przechodzą do wyniku."
             }
           },
           "name": "depth_duration_file",
@@ -4095,10 +4095,10 @@
           "type": "string"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` wyniku `precip pmaxtp`, którego wysokość podajesz, albo przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -4122,161 +4122,6 @@
         "Read depths_mm in mm per step."
       ],
       "summary": "Compute a design hyetograph: block, triangular, Beta or Euler type II."
-    },
-    {
-      "check": null,
-      "computation_version": 1,
-      "description": "Maximum rainfall depth [mm] of `duration_min` at exceedance probability `probability_percent` from the PMAXTP atlas of IMGW-PIB (POT or AMP), with the depths of all its durations. Uses the network (Obserwator, extra `pmaxtp`). Give the depth as `total_mm`, the depths as the curve `depth_duration_mm` of euler_ii.",
-      "effects": {
-        "destructive": false,
-        "idempotent": true,
-        "network": true,
-        "read_only": true,
-        "writes": "none"
-      },
-      "errors": [
-        "validation_error",
-        "missing_dependency",
-        "source_unavailable",
-        "data_error"
-      ],
-      "examples": [
-        {
-          "call": "hydrolog precip pmaxtp --latitude 52.23 --longitude 21.01 --duration-min 60 --probability-percent 1",
-          "result": {
-            "depth_mm": 39.16,
-            "method": "POT"
-          }
-        }
-      ],
-      "families": [
-        "precip"
-      ],
-      "function": "hydrolog.operations.precip_pmaxtp",
-      "i18n": {
-        "pl": {
-          "description": "Wysokość opadu maksymalnego [mm] o czasie `duration_min` i prawdopodobieństwie przewyższenia `probability_percent` z atlasu PMAXTP IMGW-PIB (POT albo AMP) oraz wysokości wszystkich czasów trwania (`depth_duration_mm`). Korzysta z sieci (Obserwator, dodatek `pmaxtp`). Podaj wysokość jako `total_mm`, a krzywą jako `depth_duration_mm` (euler_ii).",
-          "rules": [
-            "Podaj punkt w Polsce (WGS84).",
-            "duration_min i probability_percent wybierz z ich opisów.",
-            "Pokaż attribution i terms_notice z wysokością; podaj je jako attribution poleceniu, które ją przyjmie."
-          ],
-          "summary": "Pobierz z IMGW-PIB wysokość opadu PMAXTP dla punktu, czasu trwania i prawdopodobieństwa."
-        }
-      },
-      "name": "precip pmaxtp",
-      "operation_id": "hydrolog_precip_pmaxtp",
-      "options": [
-        {
-          "description": "Latitude of the point (WGS84, decimal degrees); PMAXTP covers Poland.",
-          "examples": [
-            52.23
-          ],
-          "i18n": {
-            "pl": {
-              "description": "Szerokość geograficzna punktu (WGS84, stopnie dziesiętne); PMAXTP obejmuje Polskę."
-            }
-          },
-          "max": 55.0,
-          "min": 49.0,
-          "name": "latitude",
-          "required": true,
-          "type": "number",
-          "unit": "deg"
-        },
-        {
-          "description": "Longitude of the point (WGS84, decimal degrees).",
-          "examples": [
-            21.01
-          ],
-          "i18n": {
-            "pl": {
-              "description": "Długość geograficzna punktu (WGS84, stopnie dziesiętne)."
-            }
-          },
-          "max": 24.5,
-          "min": 14.0,
-          "name": "longitude",
-          "required": true,
-          "type": "number",
-          "unit": "deg"
-        },
-        {
-          "description": "Rainfall duration [min], one of the values of the PMAXTP tables: 5, 10, 15, 30, 45, 60, 90, 120, 180, 360, 720, 1080, 1440, 2160, 2880, 4320.",
-          "examples": [
-            60.0
-          ],
-          "i18n": {
-            "pl": {
-              "description": "Czas trwania opadu [min], jedna z wartości tablic PMAXTP: 5; 10; 15; 30; 45; 60; 90; 120; 180; 360; 720; 1080; 1440; 2160; 2880; 4320."
-            }
-          },
-          "max": 4320,
-          "min": 5,
-          "name": "duration_min",
-          "required": true,
-          "type": "number",
-          "unit": "min"
-        },
-        {
-          "description": "Probability of exceedance [%], one of the values of the PMAXTP tables: 0.01, 0.02, 0.03, 0.05, 0.1, 0.2, 0.3, 0.5, 1, 2, 3, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 98, 98.5, 99, 99.5, 99.9.",
-          "examples": [
-            1.0
-          ],
-          "i18n": {
-            "pl": {
-              "description": "Prawdopodobieństwo przewyższenia [%], jedna z wartości tablic PMAXTP: 0,01; 0,02; 0,03; 0,05; 0,1; 0,2; 0,3; 0,5; 1; 2; 3; 5; 10; 20; 30; 40; 50; 60; 70; 80; 90; 95; 98; 98,5; 99; 99,5; 99,9."
-            }
-          },
-          "max": 99.9,
-          "min": 0.01,
-          "name": "probability_percent",
-          "required": true,
-          "type": "number",
-          "unit": "%"
-        },
-        {
-          "default": "POT",
-          "description": "Estimation method of PMAXTP; default POT.",
-          "enum": [
-            {
-              "meaning": "Peaks over a threshold; IMGW-PIB recommends it for p >= 50 % and treats AMP and POT as equivalent below.",
-              "value": "POT"
-            },
-            {
-              "meaning": "Annual maximum precipitation.",
-              "value": "AMP"
-            }
-          ],
-          "i18n": {
-            "pl": {
-              "description": "Metoda oszacowania PMAXTP; domyślnie POT.",
-              "enum": {
-                "AMP": "Maksima roczne opadu.",
-                "POT": "Szczyty ponad progiem; IMGW-PIB zaleca ją dla p >= 50 %, a poniżej uznaje AMP i POT za równorzędne."
-              }
-            }
-          },
-          "name": "method",
-          "required": false,
-          "type": "string"
-        }
-      ],
-      "rest": {
-        "key": false,
-        "method": "GET",
-        "path": "/api/v1/precip/pmaxtp"
-      },
-      "result": {
-        "cardinality": "single",
-        "schema": "hydrolog-precip-pmaxtp/1"
-      },
-      "rules": [
-        "Give a point in Poland (WGS84).",
-        "Pick duration_min and probability_percent from their descriptions.",
-        "Show attribution and terms_notice with the depth; give them as attribution to the command that takes it."
-      ],
-      "summary": "Fetch the PMAXTP depth of IMGW-PIB for a point, a duration and a probability."
     },
     {
       "check": "report generate",
@@ -4670,10 +4515,10 @@
           "type": "number"
         },
         {
-          "description": "Depth-duration curve of one probability for `euler_ii`: an object of duration [min] to depth [mm], e.g. `{\"5\": 8.48, \"10\": 12.16, ...}` or the `depth_duration_mm` of `precip pmaxtp`; not decreasing, from the time step to `duration_min`. Durations between its points are interpolated linearly in ln D. The blocks are its increments in the order of the durations: the first in the peak interval, the next before it back to t = 0, the rest after it (as itwh does; for an IDF curve the increments sorted from the largest).",
+          "description": "Depth-duration curve of one probability for `euler_ii`: an object of duration [min] to depth [mm], e.g. `{\"5\": 8.48, \"10\": 12.16, ...}`; not decreasing, from the time step to `duration_min`. Durations between its points are interpolated linearly in ln D. The blocks are its increments in the order of the durations: the first in the peak interval, the next before it back to t = 0, the rest after it (as itwh does; for an IDF curve the increments sorted from the largest).",
           "i18n": {
             "pl": {
-              "description": "Krzywa wysokość–czas trwania jednego prawdopodobieństwa dla `euler_ii`: obiekt czas trwania [min] → wysokość [mm], np. `{\"5\": 8.48, \"10\": 12.16, ...}` albo `depth_duration_mm` z `precip pmaxtp`; niemalejąca, od kroku czasowego do `duration_min`. Czasy między jej punktami są interpolowane liniowo względem ln D. Bloki to jej przyrosty w kolejności czasów trwania: pierwszy w przedziale szczytu, kolejne przed nim do t = 0, reszta po nim (jak itwh; dla krzywej IDF to przyrosty uporządkowane malejąco)."
+              "description": "Krzywa wysokość–czas trwania jednego prawdopodobieństwa dla `euler_ii`: obiekt czas trwania [min] → wysokość [mm], np. `{\"5\": 8.48, \"10\": 12.16, ...}`; niemalejąca, od kroku czasowego do `duration_min`. Czasy między jej punktami są interpolowane liniowo względem ln D. Bloki to jej przyrosty w kolejności czasów trwania: pierwszy w przedziale szczytu, kolejne przed nim do t = 0, reszta po nim (jak itwh; dla krzywej IDF to przyrosty uporządkowane malejąco)."
             }
           },
           "name": "depth_duration_mm",
@@ -4681,10 +4526,10 @@
           "type": "object"
         },
         {
-          "description": "File with the curve for `euler_ii` instead of `depth_duration_mm`: CSV `duration_min,depth_mm` or JSON (such an object, a table, or what `precip pmaxtp --json` prints, whose attribution the result carries).",
+          "description": "File with the curve for `euler_ii` instead of `depth_duration_mm`: CSV `duration_min,depth_mm` or JSON (such an object, alone or as `depth_duration_mm`, or a table); the result carries the attribution lines of the file.",
           "i18n": {
             "pl": {
-              "description": "Plik z krzywą dla `euler_ii` zamiast `depth_duration_mm`: CSV `duration_min,depth_mm` albo JSON (taki obiekt, tabela lub to, co wypisuje `precip pmaxtp --json`; jego atrybucja przechodzi do wyniku)."
+              "description": "Plik z krzywą dla `euler_ii` zamiast `depth_duration_mm`: CSV `duration_min,depth_mm` albo JSON (taki obiekt, sam lub jako `depth_duration_mm`, albo tabela); wiersze atrybucji pliku przechodzą do wyniku."
             }
           },
           "name": "depth_duration_file",
@@ -4924,10 +4769,10 @@
           "type": "number"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` wyniku `precip pmaxtp`, którego wysokość podajesz, albo przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -5875,10 +5720,10 @@
           "type": "boolean"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` wyniku `precip pmaxtp`, którego wysokość podajesz, albo przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -6166,10 +6011,10 @@
           "type": "boolean"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` wyniku `precip pmaxtp`, którego wysokość podajesz, albo przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -6546,10 +6391,10 @@
           "type": "boolean"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` wyniku `precip pmaxtp`, którego wysokość podajesz, albo przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -6880,10 +6725,10 @@
           "type": "boolean"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` wyniku `precip pmaxtp`, którego wysokość podajesz, albo przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -7321,10 +7166,10 @@
           "type": "boolean"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` wyniku `precip pmaxtp`, którego wysokość podajesz, albo przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -7962,10 +7807,10 @@
           "type": "boolean"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` wyniku `precip pmaxtp`, którego wysokość podajesz, albo przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -8622,10 +8467,10 @@
           "type": "number"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` wyniku `precip pmaxtp`, którego wysokość podajesz, albo przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -9291,10 +9136,10 @@
           "type": "integer"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` wyniku `precip pmaxtp`, którego wysokość podajesz, albo przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -9633,10 +9478,10 @@
           "type": "integer"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` wyniku `precip pmaxtp`, którego wysokość podajesz, albo przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -9983,10 +9828,10 @@
           "type": "number"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` wyniku `precip pmaxtp`, którego wysokość podajesz, albo przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -10311,10 +10156,10 @@
           "type": "integer"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` wyniku `precip pmaxtp`, którego wysokość podajesz, albo przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -10514,10 +10359,10 @@
           "type": "integer"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` wyniku `precip pmaxtp`, którego wysokość podajesz, albo przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -10722,10 +10567,10 @@
           "type": "integer"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` wyniku `precip pmaxtp`, którego wysokość podajesz, albo przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -13131,8 +12976,8 @@
     },
     {
       "check": null,
-      "computation_version": 1,
-      "description": "The attribution and terms lines that the terms of each data provider Hydrolog knows require on a product of its data (Nogat DEV-20): `imgw`, `imgw_hydro` (IMGW-PIB), `pmaxtp`, `chmu`, `soilgrids`; and the lines Nogat retired, each with the line that replaces it (null: dropped). For a client that shows a provider's data without a run; a run carries its own lines.",
+      "computation_version": 2,
+      "description": "The attribution and terms lines that the terms of each data provider Hydrolog knows require on a product of its data (Nogat DEV-20): `imgw`, `imgw_hydro` (IMGW-PIB), `chmu`, `soilgrids`; and the lines Nogat retired, each with the line that replaces it (null: dropped). For a client that shows a provider's data without a run; a run carries its own lines.",
       "effects": {
         "destructive": false,
         "idempotent": true,
@@ -13173,7 +13018,7 @@
       "function": "hydrolog.operations.view_attribution",
       "i18n": {
         "pl": {
-          "description": "Wiersze przypisania i regulaminów, których regulamin każdego znanego Hydrologowi dostawcy danych wymaga na produkcie z jego danymi (Nogat DEV-20): `imgw`, `imgw_hydro` (IMGW-PIB), `pmaxtp`, `chmu`, `soilgrids`; oraz wiersze wycofane przez Nogat, każdy z wierszem, który go zastępuje (null: usunięty). Dla klienta, który pokazuje dane dostawcy bez obliczenia; obliczenie ma własne wiersze.",
+          "description": "Wiersze przypisania i regulaminów, których regulamin każdego znanego Hydrologowi dostawcy danych wymaga na produkcie z jego danymi (Nogat DEV-20): `imgw`, `imgw_hydro` (IMGW-PIB), `chmu`, `soilgrids`; oraz wiersze wycofane przez Nogat, każdy z wierszem, który go zastępuje (null: usunięty). Dla klienta, który pokazuje dane dostawcy bez obliczenia; obliczenie ma własne wiersze.",
           "rules": [
             "Pokaż `attribution` dostawcy, potem jego `terms_notice`, dosłownie, przy jego danych.",
             "Zachowany wiersz z `retired_lines` zastąp jego wartością; null go usuwa."

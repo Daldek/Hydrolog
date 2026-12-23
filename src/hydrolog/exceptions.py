@@ -69,7 +69,6 @@ _USED_CODES: Final = (
     "validation_error",
     "not_found",
     "conflict",
-    "source_unavailable",
     "missing_dependency",
     "data_error",
     "io_error",
@@ -78,8 +77,7 @@ _USED_CODES: Final = (
     "cancelled",
     "terminated",
 )
-"""Registry codes that Hydrolog can end a call with (ERR-1: none of its own);
-``source_unavailable`` is the PMAXTP of IMGW-PIB that ``precip pmaxtp`` fetches."""
+"""Registry codes that Hydrolog can end a call with (ERR-1: none of its own)."""
 
 ERROR_CODES: Mapping[str, ErrorSpec] = MappingProxyType(
     {code: spec for code, spec in _REGISTRY.items() if code in _USED_CODES}

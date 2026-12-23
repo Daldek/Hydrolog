@@ -7,9 +7,8 @@ Nogat computation tools (ECO-106, ADR-0080). The general statistics of a series 
 Statystyk's (`statystyk`) and the meteorological ones Meteorolog's (`meteorolog`); Hydrolog
 keeps the hydrological statistics, on Statystyk's library (ECO-108, ADR-0081; 0.15.0
 removed the fifteen aliases of 0.14.x). Profile `tool` (DEV-1.1). It has no data store and downloads
-nothing, except `precip pmaxtp`, the one command that uses the network: it fetches the
-PMAXTP depth of IMGW-PIB through Obserwator (extra `pmaxtp`, ADR-0018). Otherwise
-Kartograf and Obserwator supply the input files. User documentation:
+nothing: Kartograf and Obserwator supply the input files, and a design rainfall takes the
+depth the user gives (ADR-0083). User documentation:
 [README.md](README.md). Nogat standard 1.11 on the stage-1 branch (Szkarpawa
 0.5.0's candidate commit provides its schemas and error registry; the last
 released Hydrolog 0.14.2 used standard 1.8):
@@ -46,7 +45,7 @@ released Hydrolog 0.14.2 used standard 1.8):
   default, input handling, a dependency's numerics, a new output field; not a new option
   whose default keeps the result), and re-record its reference corpus in the same commit:
   `uv run python -m tests.contract.test_reference_corpus "<group> <verb>"` (no name: every
-  command; it records under the recorded PMAXTP answer and a fixed report date, which the
+  command; it records under a fixed report date, which the
   bare `python -m szkarpawa.testing.corpus record` would not). A new command records its
   corpus the same way. The gate fails, naming the command, on a changed result under an
   unchanged version (`tests/contract/test_reference_corpus.py`). The corpus is recorded and
@@ -87,12 +86,8 @@ uv run hydrolog commands guide --format llms --output llms.txt --force
 uv run python -m szkarpawa.testing.interface write --tool hydrolog.tool:TOOL --directory interface --app api=scripts.interface_apps:api --app gui=scripts.interface_apps:gui
 ```
 
-Python 3.12 or newer. The tests are offline: an autouse fixture of `tests/conftest.py`
-answers Obserwator's PMAXTP fetch from a recorded table, and the browser tests answer
-`precip pmaxtp` at its route `GET api/v1/precip/pmaxtp` with an envelope computed from another
-one and fail on any request to a route the page no longer has. The one `live` test
-(`precip pmaxtp` against IMGW-PIB) is deselected by default and by the gate;
-`uv run pytest -m live` runs it. Coverage floor 80%.
+Python 3.12 or newer. The tests are offline: Hydrolog makes no network request, and the browser
+tests fail on any request to a route the page no longer has. Coverage floor 80%.
 The browser tests of the GUI (`tests/e2e`, Playwright) run in the gate and need Chromium
 (installed as above).
 
@@ -180,10 +175,8 @@ repository.
 Registry entry:
 [ecosystem.yaml](https://github.com/Daldek/Nogat/blob/main/ecosystem.yaml) (Hydrolog).
 Inputs come from Kartograf (soil rasters, `files[].path` of `--output-dir` downloads) and
-Obserwator (series CSV from `series export --output`; the PMAXTP depth of `precip pmaxtp`
-through its Python API: the extras `pmaxtp`, `server`, `gui` and `all` require
-`obserwator>=3.1.0,<4`, and `[tool.uv.sources]` pins the release set's commit
-pending `v3.11.0`; Obserwator's analyses use their separate pinned Hydrolog 0.12.0
+Obserwator (series CSV from `series export --output`; Hydrolog does not depend on it;
+Obserwator's analyses use their separate pinned Hydrolog 0.12.0
 program until they move to Statystyk and Meteorolog). Hydrograf, Hydraulik and Retman
 use Hydrolog. Hydrolog depends on
 Szkarpawa (ECO-106) and Statystyk (its hydrological statistics and the GUI's statistics);

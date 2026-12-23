@@ -233,15 +233,6 @@
         {
           "kind": "http",
           "methods": [
-            "GET",
-            "HEAD"
-          ],
-          "name": "endpoint",
-          "path": "/api/v1/precip/pmaxtp"
-        },
-        {
-          "kind": "http",
-          "methods": [
             "POST"
           ],
           "name": "endpoint",
@@ -879,15 +870,6 @@
           ],
           "name": "endpoint",
           "path": "/api/v1/precip/hyetograph"
-        },
-        {
-          "kind": "http",
-          "methods": [
-            "GET",
-            "HEAD"
-          ],
-          "name": "endpoint",
-          "path": "/api/v1/precip/pmaxtp"
         },
         {
           "kind": "http",

@@ -135,14 +135,6 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         ("stations",),
     ),
     NoticeSpec(
-        "pmaxtp_attribution",
-        "info",
-        "Every product of this PMAXTP depth carries the lines of the envelope's "
-        "`attribution` and `terms_notice` (give them as `attribution` to the command "
-        "the depth goes to); PMAXTP's terms: {terms_url}",
-        ("attribution", "terms_url"),
-    ),
-    NoticeSpec(
         "ia_coefficient_nonstandard",
         "info",
         "ia_coefficient = {ia_coefficient:g}: the standard CN tables (TR-55) are "

@@ -406,7 +406,6 @@ Decyzje projektowe (ADR) z katalogu `docs/decisions/` repozytorium Hydrologa, pr
   `route network`, tabela dla każdego węzła, `--output-dir`. Rozdz. 6.
 - [ADR-0012](../decisions/0012-network-objects-rainfall-and-runoff.md): obiekty sieci, opad i odpływ
   zlewni cząstkowych (zlewnie liczące opad), punkty kontrolne. Rozdz. 6.
-- [ADR-0018](../decisions/0018-pmaxtp-through-obserwator.md): PMAXTP przez Obserwatora. Rozdz. 2.
 - [ADR-0019](../decisions/0019-tc-from-the-inputs-its-source-defines.md): czas koncentracji z danych,
   które definiuje jego źródło (dane każdej metody). Rozdz. 4.
 - [ADR-0024](../decisions/0024-nash-by-lutz-from-the-watershed.md): parametry $n$ i $K$ Nasha ze
@@ -457,6 +456,8 @@ Decyzje projektowe (ADR) z katalogu `docs/decisions/` repozytorium Hydrologa, pr
 - [ADR-0081](../decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md):
   przeniesienie analiz częstości, trendu i jednorodności do Statystyka (przestarzałe nazwy poleceń
   przeniesionych do Statystyka i Meteorologa). Rozdz. 12.
+- [ADR-0083](../decisions/0083-a-design-rainfall-takes-a-typed-depth.md): wysokość opadu projektowego
+  podaje użytkownik. Rozdz. 2.
 
 Inne dokumenty Hydrologa przywołane na listach źródeł:
 

@@ -1,6 +1,7 @@
 # 0018. PMAXTP through Obserwator: `precip pmaxtp`, the one command that uses the network
 
-- Status: accepted
+- Status: superseded by [ADR-0083](0083-a-design-rainfall-takes-a-typed-depth.md) (2026-12-23): `precip pmaxtp` and
+  the PMAXTP source of the GUI are removed, a design rainfall takes a depth the user gives
 - Date: 2026-11-04
 - Amends: [ADR-0005](0005-error-registry.md) (`ERROR_CODES` gains the registry code `source_unavailable`),
   [ADR-0014](0014-web-gui-enters-the-scope.md) (Hydrogram zlewni fetches the PMAXTP depth instead of asking for it)

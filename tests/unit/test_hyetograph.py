@@ -402,7 +402,7 @@ class TestTheBetaBlocksAreDifferencesOfTheDistributionFunction:
 class TestWholeSteps:
     @pytest.mark.parametrize("generator", GENERATORS, ids=type)
     def test_a_duration_that_is_not_a_whole_number_of_steps_is_refused(self, generator):
-        """PMAXTP Warsaw, 45 min, 36.58 mm in steps of 10 min used to fall in 40 min."""
+        """36.58 mm in 45 min in steps of 10 min used to fall in 40 min."""
         with pytest.raises(InvalidParameterError) as caught:
             generator.generate(36.58, duration_min=45.0, timestep_min=10.0)
 

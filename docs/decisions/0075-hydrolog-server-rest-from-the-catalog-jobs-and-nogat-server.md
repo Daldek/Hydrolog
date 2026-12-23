@@ -12,6 +12,8 @@
   (`/`, `index.html`) is a route of its own, its Open Graph address tags filled from `[nogat] gui`
 - Amended by [ADR-0080](0080-hydrolog-on-szkarpawa.md) (2026-12-07): the server is Szkarpawa's
   (`szkarpawa.server`, made from `hydrolog.tool.TOOL`), with `nogat_logging.py` and Nogat's schemas
+- Amended by [ADR-0083](0083-a-design-rainfall-takes-a-typed-depth.md) (2026-12-23): no command uses the network, so
+  the cache of a day and PMAXTP's lines in `nogat-server/1` are gone, and the extra `server` brings no Obserwator
 
 ## Context
 
