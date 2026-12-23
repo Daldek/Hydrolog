@@ -74,9 +74,9 @@ scripts/gate.sh                    # ruff format, ruff check, mypy, pytest + cov
 uv run pytest tests/unit -q        # a part of the tests
 uv run hydrolog --help             # the CLI
 uv run hydrolog mcp --allow-dir .  # the MCP server (stdio)
-HYDROLOG_API_KEY=k uv run hydrolog server --port 18071   # the REST server /api/v1 (extra [server])
+uv run hydrolog server                   # the REST server /api/v1 on 127.0.0.1:8070 (extra [server])
 uv run hydrolog gui serve --no-browser   # the web GUI on 127.0.0.1:8070 (extra [gui])
-HYDROLOG_ADMIN_API_KEY=k HYDROLOG_DATA_DIR=/tmp/d uv run hydrolog gui serve --no-browser  # + admin/
+HYDROLOG_ADMIN_API_KEY_FILE=/tmp/admin.key HYDROLOG_DATA_DIR=/tmp/d uv run hydrolog gui serve --no-browser  # + admin/
 uv run --no-sync playwright install chromium   # once: Chromium for the browser tests
 # regenerate the guides after changing the catalog, templates or flows:
 uv run hydrolog commands guide --format agents --output AGENTS.md --force
@@ -109,7 +109,10 @@ The browser tests of the GUI (`tests/e2e`, Playwright) run in the gate and need 
 - „Zgłoś uwagę” and the admin panel (`gui/_feedback.py`, `gui/_admin.py`), a public GUI
   (`gui/_public.py`, `gui/_terms.py`) and the logs of `gui serve` are described in
   [docs/USAGE.md](docs/USAGE.md#8-the-web-gui); the admin routes answer only with
-  `HYDROLOG_ADMIN_API_KEY` or `HYDROLOG_ADMIN_API_KEY_FILE` set.
+  `keys/hydrolog-admin-api.key` or the file `HYDROLOG_ADMIN_API_KEY_FILE` names.
+- A test's client asks for `localhost` (`tests/integration/_client.py`), since the server
+  refuses another `Host`; `tests/conftest.py` keeps the machine's key files out, and its
+  fixture `key_file` writes the test's own.
 - A change that touches docs ships with its CHANGELOG entry (DOC-7.2).
 
 ## Code map

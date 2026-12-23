@@ -45,6 +45,7 @@ def create_app(
     log: ServerLog | None = None,
     state_dir: Path | None = None,
     trusted_proxies: str | Sequence[str] | None = None,
+    hosts: Sequence[str] = (),
 ) -> Starlette:
     """Create the ASGI app of the GUI: ``hydrolog server`` with the page.
 
@@ -74,8 +75,8 @@ def create_app(
         (default) takes the setting ``data_dir`` (``HYDROLOG_DATA_DIR``,
         ``NOGAT_DATA_DIR``, ``nogat.toml``, else the user data directory of
         ``nogat``). The admin routes answer only the key of
-        ``HYDROLOG_ADMIN_API_KEY`` or ``HYDROLOG_ADMIN_API_KEY_FILE``, read on every
-        request.
+        ``keys/hydrolog-admin-api.key``, else of the file
+        ``HYDROLOG_ADMIN_API_KEY_FILE`` names, read on every request.
     config : Mapping, optional
         The parsed ``nogat.toml`` to use; ``None`` (default) reads the file
         (``NOGAT_CONFIG`` or the user configuration directory): at the start for
@@ -98,6 +99,11 @@ def create_app(
         The addresses whose ``X-Forwarded-For`` and ``X-Forwarded-Proto`` are
         believed (AGI-6.9); ``None`` (default) reads ``FORWARDED_ALLOW_IPS``, else
         ``127.0.0.1``.
+    hosts : sequence of str, optional
+        Names or addresses both APIs and the page answer for beside ``localhost``, the
+        loopback addresses, the setting ``hosts`` and the addresses of ``[nogat] gui``,
+        such as the public name of a host that mounts the app. A request for another
+        ``Host`` is refused (``403 forbidden``, ``invalid_host``).
 
     Returns
     -------
@@ -110,6 +116,9 @@ def create_app(
         If the ``gui`` extra (Starlette, uvicorn) is not installed.
     InvalidParameterError
         If ``workers`` is below 1 or ``run_timeout_s`` is not positive.
+    HydrologError
+        If a key file cannot be used, a key stands in the environment
+        (``credential_in_environment``) or a host is no name.
     """
     from hydrolog.exceptions import InvalidParameterError
 
@@ -145,4 +154,5 @@ def create_app(
         log=log,
         state_dir=state_dir,
         trusted_proxies=trusted_proxies,
+        hosts=hosts,
     )

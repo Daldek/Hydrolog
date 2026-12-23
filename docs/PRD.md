@@ -455,7 +455,7 @@ print(f"tc = {tc:.1f} min")
 - [ ] `hydrolog gui serve` (extra `hydrolog[gui]`) answers on 127.0.0.1:8070, `--no-browser` does not open a browser, and Ctrl+C or SIGTERM stops it with exit 0; without the extra it ends with `missing_dependency`, and the hint is the command that installs the extra from the tag of the running version
 - [x] `hydrolog gui serve --check` returns the plan (`hydrolog-plan/1` with `targets: []`, `url`, `port_free`) without serving; a host other than loopback adds the notice `exposed_without_auth`
 - [ ] The app of `hydrolog.gui.create_app` mounted at `/m/hydrolog/` serves the page and the API (the entry point `nogat.gui` and `gui_module()` were removed)
-- [ ] Every response carries the CSP and security headers of [ADR-0014](decisions/0014-web-gui-enters-the-scope.md); cross-site writes are refused; the page keeps no session and the server keeps no file of the person's ([ADR-0075](decisions/0075-hydrolog-server-rest-from-the-catalog-jobs-and-nogat-server.md))
+- [ ] Every response but the server's own documents and refusals (`health`, `api/v1/server`) carries the CSP and security headers of [ADR-0014](decisions/0014-web-gui-enters-the-scope.md); cross-site writes are refused; the page keeps no session and the server keeps no file of the person's ([ADR-0075](decisions/0075-hydrolog-server-rest-from-the-catalog-jobs-and-nogat-server.md))
 - [ ] Both themes and the phone layout (390 px) work without console errors or CSP violations
 
 #### US-G08: The catalog behind the GUI

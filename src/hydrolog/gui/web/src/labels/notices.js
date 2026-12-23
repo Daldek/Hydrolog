@@ -207,6 +207,18 @@ export const notices = {
       plain: "Test odrzuca jednorodność ciągu.",
       names: { tests: { mann_whitney: "Mann-Whitney", kolmogorov_smirnov: "Kołmogorow-Smirnow", pettitt: "Pettitt" } },
     },
+    pettitt_cannot_reject: {
+      text: "Szereg jest za krótki na test Pettitta: przy {values} wartościach i α = {alpha} test nie wykryje żadnej zmiany, nawet bardzo dużej (najmniejsza możliwa wartość p to {smallest_p_value}). To, że nie odrzucił jednorodności, o niczym tu nie świadczy.",
+      plain: "Szereg jest za krótki na test Pettitta: test nie wykryje w nim żadnej zmiany, nawet bardzo dużej.",
+    },
+    serial_correlation: {
+      text: "Kolejne wartości szeregu zależą od siebie (autokorelacja z krokiem 1 wynosi {lag_one_correlation}, a dla wartości niezależnych najwyżej {upper_limit}) albo szereg ma zmianę innego rodzaju niż ta, której szuka test. Test zakłada wartości niezależne; przy zależnych zbyt często wykrywa trend albo zmianę, których nie ma. Weź wartości roczne zamiast dobowych i miesięcznych albo nie opieraj decyzji na samym wyniku testu.",
+      plain: "Kolejne wartości szeregu zależą od siebie: test zbyt często wykrywa wtedy trend albo zmianę, których nie ma.",
+    },
+    directions_in_tens: {
+      text: "Wszystkie kierunki są podane co 10°, a przy {sectors} sektorach na jeden sektor przypada od {fewest} do {most} takich kierunków. Sektory, na które przypada ich więcej, mają zawyżone udziały; dotyczy to też kierunku przeważającego. Podziel różę na 12, 18 albo 36 sektorów: wtedy każdy obejmuje tyle samo kierunków.",
+      plain: "Wszystkie kierunki są podane co 10° i rozkładają się na sektory nierówno; 12, 18 albo 36 sektorów usuwa to zniekształcenie.",
+    },
     short_reference_period: {
       text: "Okres odniesienia {first_year}–{last_year} ma {years} lat z danymi; zalecane jest co najmniej {minimum} lat.",
       plain: "Okres odniesienia jest krótszy niż zalecane 30 lat.",

@@ -1,9 +1,11 @@
 """Pytest configuration and shared fixtures."""
 
 import os
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
+from szkarpawa import config_path
 
 from hydrolog.nogat_formulas import register_profiles
 
@@ -32,11 +34,27 @@ def sample_precipitation_mm() -> float:
 
 @pytest.fixture(autouse=True)
 def _isolated_environment(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    """Isolate every test from the settings of the developer's machine."""
+    """Isolate every test from the settings and key files of the developer's machine."""
     for name in list(os.environ):
         if name.startswith(("HYDROLOG_", "NOGAT_")):
             monkeypatch.delenv(name)
     monkeypatch.setenv("NOGAT_CONFIG", str(tmp_path / "absent.toml"))
+    for name in ("XDG_CONFIG_HOME", "LOCALAPPDATA"):  # the key files
+        monkeypatch.setenv(name, str(tmp_path / "config"))
+
+
+@pytest.fixture
+def key_file() -> Callable[[str, str], Path]:
+    """Return ``key_file(name, text)``: write a fixed key file of the test's own."""
+
+    def write(name: str, text: str) -> Path:
+        path = config_path({}).parent / "keys" / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+        path.chmod(0o600)
+        return path
+
+    return write
 
 
 @pytest.fixture

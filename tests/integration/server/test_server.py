@@ -18,11 +18,11 @@ pytest.importorskip("starlette")
 
 from starlette.applications import Starlette  # noqa: E402
 from starlette.routing import Mount  # noqa: E402
-from starlette.testclient import TestClient  # noqa: E402
 from szkarpawa.schemas import validator  # noqa: E402
 from szkarpawa.server import create_app  # noqa: E402
 
 from hydrolog.tool import TOOL  # noqa: E402
+from tests.integration._client import local_client  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]
 KEY = "test-key"
@@ -61,16 +61,24 @@ def _result_validator(schema_id):
 
 
 @pytest.fixture(scope="module")
-def client():
+def client(tmp_path_factory):
+    """A client of a server with a run key, which it reads once, at its start."""
+    config = tmp_path_factory.mktemp("config")
+    key = config / "api.key"
+    key.write_text(KEY, encoding="utf-8")
+    key.chmod(0o600)
     with pytest.MonkeyPatch.context() as patch:
         patch.setenv("PYTHONPATH", str(ROOT))
-        app = create_app(TOOL, workers=2)
-        with TestClient(app) as made:
+        for name in ("XDG_CONFIG_HOME", "LOCALAPPDATA"):  # the other key files
+            patch.setenv(name, str(config))
+        patch.setenv("HYDROLOG_API_KEY_FILE", str(key))
+        app = create_app(TOOL, workers=2, request_limit=10_000)
+        with local_client(app) as made:
             yield made
 
 
 def test_server_health_and_api_page_survive_a_mount(client):
-    mounted = TestClient(Starlette(routes=[Mount("/hydrolog", app=client.app)]))
+    mounted = local_client(Starlette(routes=[Mount("/hydrolog", app=client.app)]))
 
     response = mounted.get("/hydrolog/health")
     assert response.status_code == 200
@@ -96,10 +104,7 @@ def test_server_health_and_api_page_survive_a_mount(client):
     )
 
 
-def test_every_command_has_its_route_and_its_answer_matches_its_schema(
-    client, monkeypatch
-):
-    monkeypatch.setenv("HYDROLOG_API_KEY", KEY)
+def test_every_command_has_its_route_and_its_answer_matches_its_schema(client):
     answered = 0
     for command in TOOL.commands():
         route = command.rest

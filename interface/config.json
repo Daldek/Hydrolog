@@ -1,19 +1,36 @@
 {
   "keys": {
     "HYDROLOG_ADMIN_API_KEY": {
-      "secret": true
-    },
-    "HYDROLOG_ADMIN_API_KEY_FILE": {
+      "files": [
+        "keys/hydrolog-admin-api.key",
+        "HYDROLOG_ADMIN_API_KEY_FILE"
+      ],
       "secret": true
     },
     "HYDROLOG_API_KEY": {
+      "files": [
+        "keys/hydrolog-api.key",
+        "HYDROLOG_API_KEY_FILE"
+      ],
       "secret": true
     },
-    "HYDROLOG_API_KEY_FILE": {
+    "HYDROLOG_FRONT_KEY": {
+      "files": [
+        "keys/hydrolog-front.key",
+        "HYDROLOG_FRONT_KEY_FILE"
+      ],
       "secret": true
     },
     "data_dir": {
       "default": "<data_dir>",
+      "secret": false
+    },
+    "hosts": {
+      "default": "",
+      "secret": false
+    },
+    "job_limit": {
+      "default": 2,
       "secret": false
     },
     "lang": {
@@ -24,12 +41,16 @@
       "default": "warning",
       "secret": false
     },
+    "port": {
+      "default": 8070,
+      "secret": false
+    },
     "request_limit": {
-      "default": "300",
+      "default": 300,
       "secret": false
     },
     "request_window": {
-      "default": "60",
+      "default": 60,
       "secret": false
     },
     "state_dir": {

@@ -26,12 +26,12 @@ from hydrolog._render import RENDERERS, result_view
 from hydrolog.catalog.groups import GROUP_MODULES
 from hydrolog.catalog.notices import NOTICES
 
-__all__ = ["ADMIN_API_KEY", "ADMIN_API_KEY_FILE", "TOOL"]
+__all__ = ["ADMIN_API_KEY", "TOOL"]
 
 ADMIN_API_KEY: Final = "HYDROLOG_ADMIN_API_KEY"
-"""The variable of the key of the GUI's admin panel (Nogat DEV-15.13)."""
-ADMIN_API_KEY_FILE: Final = "HYDROLOG_ADMIN_API_KEY_FILE"
-"""The variable that names a file holding that key (a service's secret file)."""
+"""The credential of the GUI's admin panel (Nogat DEV-15.13, DEV-13.1): the key in
+``keys/hydrolog-admin-api.key``, else in the file ``HYDROLOG_ADMIN_API_KEY_FILE``
+names."""
 
 _PROVENANCE: Final = (
     "Input data come from files you are given, usually produced by Kartograf "
@@ -106,7 +106,8 @@ TOOL: Final = Tool(
     ranges=TYPICAL_RANGES,
     formula_modules=FORMULA_MODULES,
     attribution=Attribution.from_lines,
-    credentials=(ADMIN_API_KEY, ADMIN_API_KEY_FILE),
+    credentials=(ADMIN_API_KEY,),
+    port=8070,
     guide=GUIDE,
     renderers=RENDERERS,
     interval_estimates=("quantiles",),

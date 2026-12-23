@@ -145,3 +145,18 @@ The entry point group `nogat.gui` (`hydrolog = "hydrolog.gui:gui_module"`), `gui
 process is retired, Latarnik reaches each tool's own server over HTTP). This ends [ADR-0014](0014-web-gui-enters-the-scope.md)'s
 „Hosting by the entry point group `nogat.gui` (D4)”; an application may still mount the app of
 `hydrolog.gui.create_app` at a prefix of its origin, and `?nogat=1` stays for frames, a later level of Latarnik.
+
+## Amendment (2026-12-24): the server behind Tuga's layer
+
+What every server of the ecosystem shares comes from Tuga through Szkarpawa (Nogat AGI-6.8 to AGI-6.13, HUB-2.10):
+
+- the run key and the keys of the clients come from files only; with a file of clients' keys every request but
+  `/health` needs one, and `commands batch` and `config show` answer `403`, `public_read_only`;
+- the server answers for `localhost`, the loopback addresses, `--host` and the setting `hosts`; the GUI also for the
+  addresses of `[nogat] gui`, and `hydrolog.gui.create_app(hosts=...)` for those of a host that mounts it. Statystyk's
+  server beside the page answers for the same names;
+- `hydrolog server` limits the requests of a client; the GUI does not, since one opening of the page asks for over a
+  hundred files: a public GUI keeps its own limit (ADR-0034);
+- the setting `port` is 8070, the port the registry gives Hydrolog; `gui serve` keeps its option `--port`.
+
+`api` of `nogat-server/1` is `{"1": "../v1"}`, relative to the document, instead of decision 6's `/api/v1`.

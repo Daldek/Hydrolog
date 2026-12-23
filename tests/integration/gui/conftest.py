@@ -52,8 +52,8 @@ def app(web, tmp_path_factory):
     data directory of the tests.
 
     Built before any test's own isolation (``tests/conftest.py``), so it reads no
-    setting of the developer's machine: a ``nogat.toml`` with ``[nogat.operator]``
-    would make it public, with its request limit."""
+    setting or key file of the developer's machine: a ``nogat.toml`` with
+    ``[nogat.operator]`` would make it public, with its request limit."""
     from hydrolog.gui import create_app
 
     data_dir = tmp_path_factory.mktemp("data")
@@ -63,6 +63,7 @@ def app(web, tmp_path_factory):
         if not name.startswith(("HYDROLOG_", "NOGAT_"))
     }
     settings["NOGAT_CONFIG"] = str(data_dir / "absent.toml")
+    settings |= dict.fromkeys(("XDG_CONFIG_HOME", "LOCALAPPDATA"), str(data_dir))
     with mock.patch.dict(os.environ, settings, clear=True):
         created = create_app(data_dir=data_dir)
     yield created
@@ -72,9 +73,9 @@ def app(web, tmp_path_factory):
 @pytest.fixture
 def client(app):
     """Return a client of the package's app."""
-    from starlette.testclient import TestClient
+    from tests.integration._client import local_client
 
-    return TestClient(app)
+    return local_client(app)
 
 
 @pytest.fixture

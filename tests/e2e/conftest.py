@@ -368,14 +368,16 @@ def serving(
     base = f"http://127.0.0.1:{port}/"
     data_dir = tmp_path_factory.mktemp("gui-data")
     # Built before any test's own isolation (tests/conftest.py): the app reads no
-    # setting of the developer's machine. A local server reads [nogat] gui at every
-    # request, from the NOGAT_CONFIG a test sets; a public one has its own nogat.toml.
+    # setting or key of the developer's machine. A local server reads [nogat] gui at
+    # every request, from the NOGAT_CONFIG a test sets; a public one has its own
+    # nogat.toml.
     settings = {
         name: value
         for name, value in os.environ.items()
         if not name.startswith(("HYDROLOG_", "NOGAT_"))
     }
     settings["NOGAT_CONFIG"] = str(data_dir / "absent.toml")
+    settings |= dict.fromkeys(("XDG_CONFIG_HOME", "LOCALAPPDATA"), str(data_dir))
     with mock.patch.dict(os.environ, settings, clear=True):
         gui = create_app(
             data_dir=data_dir,

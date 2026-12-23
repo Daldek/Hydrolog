@@ -19,13 +19,13 @@ import pytest
 
 pytest.importorskip("starlette")
 
-from starlette.testclient import TestClient
 from statystyk import TOOL as STATYSTYK
 from szkarpawa.nogat_logging import ServerLog
 from szkarpawa.schemas import validator
 from szkarpawa.server import create_app as create_server
 
 from hydrolog.tool import TOOL
+from tests.integration._client import assert_layer_refuses, local_client
 from tests.integration.gui.test_public import ADDRESS, TERMS, log_records, settings
 
 MAXIMA = [52.0, 48.0, 55.0, 50.0, 47.0, 81.0, 86.0, 79.0, 90.0, 84.0]
@@ -102,7 +102,7 @@ def test_statystyks_server_document_names_the_page_relative_to_itself(client):
 
     assert service["tool"] == "statystyk"
     assert service["version"] == STATYSTYK.version
-    assert service["api"] == {"1": "/api/v1"}
+    assert service["api"] == {"1": "../v1"}
     assert {"series", "aggregate"} <= set(service["capabilities"])
     assert service["gui"] == "../../../"  # the page, from statystyk/api/v1/server
     assert "terms" not in service  # the GUI is not public: no regulamin
@@ -176,21 +176,20 @@ def test_an_unknown_route_of_statystyk_is_its_not_found(client):
 
 
 @pytest.mark.parametrize("site", ["cross-site", "same-site"])
-def test_writes_from_other_sites_are_refused_as_statystyks(client, site):
+def test_writes_from_other_sites_to_statystyk_are_refused(client, site):
     response = client.post(
         "/statystyk/api/v1/series/frequency",
         json=FREQUENCY,
         headers={"sec-fetch-site": site},
     )
 
-    problem(response, 403, "forbidden", "cross_site")
-    assert_secure(response)
+    assert_layer_refuses(response, 403, "forbidden", "cross_site")
 
 
 def test_hydrolog_server_serves_no_statystyk():
     app = create_server(TOOL, workers=1)
     try:
-        response = TestClient(app).get("/statystyk/api/v1/server")
+        response = local_client(app).get("/statystyk/api/v1/server")
     finally:
         app.state.server.close()
 
@@ -210,7 +209,7 @@ def test_statystyks_workers_run_with_the_lifespan_and_none_for_jobs(make_app):
     def own():
         return set(worker_processes()) - others
 
-    with TestClient(app) as client:
+    with local_client(app) as client:
         wait_for(own, "Statystyk's worker did not start")
         time.sleep(1.0)  # a worker of jobs would have started with it
         assert len(own()) == 1
@@ -219,7 +218,7 @@ def test_statystyks_workers_run_with_the_lifespan_and_none_for_jobs(make_app):
         assert len(own()) == 1
 
     wait_for(lambda: not own(), "Statystyk's worker did not stop")
-    after = TestClient(app).post(
+    after = local_client(app).post(
         "/statystyk/api/v1/series/trend", json={"values": MAXIMA}
     )
     problem(after, 503, "terminated")  # its workers ended with the lifespan
@@ -229,7 +228,7 @@ def test_statystyks_workers_run_with_the_lifespan_and_none_for_jobs(make_app):
 
 
 def visit(app):
-    return TestClient(app, client=(ADDRESS, 50000), headers={"user-agent": "Browser"})
+    return local_client(app, client=(ADDRESS, 50000), headers={"user-agent": "Browser"})
 
 
 def test_a_public_guis_regulamin_is_named_by_statystyks_server_too(make_app):

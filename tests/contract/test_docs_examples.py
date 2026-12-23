@@ -453,10 +453,13 @@ def test_env_example_and_usage_list_every_variable_the_settings_read() -> None:
             key, tool=TOOL.name, environ=environment, file_data={}
         )
     _settings.config_path(environment)
-    _settings.api_key(TOOL.name, environment)
-    _settings.credentials(TOOL.credentials, environment)
+    names = {*_settings.server_credentials(TOOL.name), *TOOL.credentials}
+    _settings.credentials(TOOL.name, names, environment)
+    # a credential's own variable is refused, and the system's are no settings
+    others = names | {"XDG_CONFIG_HOME", "LOCALAPPDATA"}
     example = (REPOSITORY / ".env.example").read_text(encoding="utf-8")
-    declared = set(re.findall(r"^([A-Z][A-Z0-9_]*)=", example, re.MULTILINE))
-    assert declared == environment.read
+    # the variable of a key file is commented out: set and blank it stops the server
+    declared = set(re.findall(r"^(?:# )?([A-Z][A-Z0-9_]*)=", example, re.MULTILINE))
+    assert declared == environment.read - others
     usage = (REPOSITORY / "docs" / "USAGE.md").read_text(encoding="utf-8")
     assert not {name for name in declared if f"`{name}`" not in usage}
