@@ -1,0 +1,1505 @@
+{
+  "apps": [
+    {
+      "name": "api",
+      "routes": [
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/cn/list"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/cn/lookup"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/cn/range"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/cn/weighted"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/commands/batch"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/commands/guide"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/commands/list"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/commands/schema"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/config/show"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "_to_page",
+          "path": "/api/v1/docs"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/docs/"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/docs/nogat-api-docs.css"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/docs/nogat-api-docs.js"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "DELETE",
+            "GET",
+            "HEAD",
+            "PATCH",
+            "POST",
+            "PUT"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/gui/serve"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/hydrograph/generate"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/hydrometrics/rating-curve"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/hydrometrics/water-level-zones"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "start_job",
+          "path": "/api/v1/jobs"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "read_job",
+          "path": "/api/v1/jobs/{job_id}"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "cancel_job",
+          "path": "/api/v1/jobs/{job_id}/cancel"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "job_result",
+          "path": "/api/v1/jobs/{job_id}/result"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/morphometry/watershed"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/network/stats"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "describe_api",
+          "path": "/api/v1/openapi.json"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/precip/areal"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/precip/hyetograph"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/precip/pmaxtp"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/report/generate"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/route/cascade"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/route/lag"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/route/level-pool"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/route/muskingum"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/route/muskingum-cunge"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/route/network"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/route/schematic"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/scs/effective"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "describe_server",
+          "path": "/api/v1/server"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "DELETE",
+            "GET",
+            "HEAD",
+            "PATCH",
+            "POST",
+            "PUT"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/soil/hsg"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "DELETE",
+            "GET",
+            "HEAD",
+            "PATCH",
+            "POST",
+            "PUT"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/soil/hsg-stats"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/soil/texture"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/stats/baseflow"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/stats/characteristic"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/stats/low-flow"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/stats/low-flow-sequences"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/stats/regime"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/stats/runoff-volume"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/tc/faa"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/tc/giandotti"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/tc/kerby"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/tc/kerby-kirpich"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/tc/kirpich"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/tc/nrcs"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/tc/watershed"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/uh/clark"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/uh/nash"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/uh/scs"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/uh/snyder"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/view/attribution"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "DELETE",
+            "GET",
+            "HEAD",
+            "PATCH",
+            "POST",
+            "PUT"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/{rest:path}"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "health",
+          "path": "/health"
+        }
+      ]
+    },
+    {
+      "name": "gui",
+      "routes": [
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/"
+        },
+        {
+          "kind": "mount",
+          "path": "/"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "_admin_page",
+          "path": "/admin"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "DELETE",
+            "GET",
+            "HEAD",
+            "PATCH",
+            "POST",
+            "PUT"
+          ],
+          "name": "endpoint",
+          "path": "/api/admin"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/admin/feedback"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "DELETE"
+          ],
+          "name": "endpoint",
+          "path": "/api/admin/feedback/{feedback_id:int}"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "PATCH"
+          ],
+          "name": "endpoint",
+          "path": "/api/admin/feedback/{feedback_id:int}"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/admin/stats"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/admin/status"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "DELETE",
+            "GET",
+            "HEAD",
+            "PATCH",
+            "POST",
+            "PUT"
+          ],
+          "name": "endpoint",
+          "path": "/api/admin/{rest:path}"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/feedback"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/stats/{event}"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/terms"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/cn/list"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/cn/lookup"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/cn/range"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/cn/weighted"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/commands/batch"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/commands/guide"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/commands/list"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/commands/schema"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/config/show"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "_to_page",
+          "path": "/api/v1/docs"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/docs/"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/docs/nogat-api-docs.css"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/docs/nogat-api-docs.js"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "DELETE",
+            "GET",
+            "HEAD",
+            "PATCH",
+            "POST",
+            "PUT"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/gui/serve"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/hydrograph/generate"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/hydrometrics/rating-curve"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/hydrometrics/water-level-zones"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "start_job",
+          "path": "/api/v1/jobs"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "read_job",
+          "path": "/api/v1/jobs/{job_id}"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "cancel_job",
+          "path": "/api/v1/jobs/{job_id}/cancel"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "job_result",
+          "path": "/api/v1/jobs/{job_id}/result"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/morphometry/watershed"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/network/stats"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "describe_api",
+          "path": "/api/v1/openapi.json"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/precip/areal"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/precip/hyetograph"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/precip/pmaxtp"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/report/generate"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/route/cascade"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/route/lag"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/route/level-pool"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/route/muskingum"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/route/muskingum-cunge"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/route/network"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/route/schematic"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/scs/effective"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "describe_server",
+          "path": "/api/v1/server"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "DELETE",
+            "GET",
+            "HEAD",
+            "PATCH",
+            "POST",
+            "PUT"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/soil/hsg"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "DELETE",
+            "GET",
+            "HEAD",
+            "PATCH",
+            "POST",
+            "PUT"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/soil/hsg-stats"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/soil/texture"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/stats/baseflow"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/stats/characteristic"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/stats/low-flow"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/stats/low-flow-sequences"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/stats/regime"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/stats/runoff-volume"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/tc/faa"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/tc/giandotti"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/tc/kerby"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/tc/kerby-kirpich"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/tc/kirpich"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/tc/nrcs"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/tc/watershed"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/uh/clark"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/uh/nash"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/uh/scs"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/uh/snyder"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/view/attribution"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "DELETE",
+            "GET",
+            "HEAD",
+            "PATCH",
+            "POST",
+            "PUT"
+          ],
+          "name": "endpoint",
+          "path": "/api/v1/{rest:path}"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "DELETE",
+            "GET",
+            "HEAD",
+            "PATCH",
+            "POST",
+            "PUT"
+          ],
+          "name": "endpoint",
+          "path": "/api/{rest:path}"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "health",
+          "path": "/health"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/index.html"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "_moved_guide",
+          "path": "/instrukcja"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "_moved_guide",
+          "path": "/instrukcja/{rest:path}"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "_moved_terms",
+          "path": "/regulamin.html"
+        },
+        {
+          "kind": "mount",
+          "path": "/schemas"
+        },
+        {
+          "kind": "mount",
+          "path": "/statystyk"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/statystyk/api/v1/aggregate/daily"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/statystyk/api/v1/aggregate/monthly"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/statystyk/api/v1/commands/batch"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/statystyk/api/v1/commands/guide"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/statystyk/api/v1/commands/list"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/statystyk/api/v1/commands/schema"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/statystyk/api/v1/config/show"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "_to_page",
+          "path": "/statystyk/api/v1/docs"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/statystyk/api/v1/docs/"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/statystyk/api/v1/docs/nogat-api-docs.css"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "endpoint",
+          "path": "/statystyk/api/v1/docs/nogat-api-docs.js"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "start_job",
+          "path": "/statystyk/api/v1/jobs"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "read_job",
+          "path": "/statystyk/api/v1/jobs/{job_id}"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "cancel_job",
+          "path": "/statystyk/api/v1/jobs/{job_id}/cancel"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "job_result",
+          "path": "/statystyk/api/v1/jobs/{job_id}/result"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "describe_api",
+          "path": "/statystyk/api/v1/openapi.json"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/statystyk/api/v1/series/duration-curve"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/statystyk/api/v1/series/frequency"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/statystyk/api/v1/series/harmonics"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/statystyk/api/v1/series/homogeneity"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/statystyk/api/v1/series/joint-frequency"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/statystyk/api/v1/series/mean-vector"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/statystyk/api/v1/series/rose"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/statystyk/api/v1/series/seasonality"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/statystyk/api/v1/series/threshold-events"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "POST"
+          ],
+          "name": "endpoint",
+          "path": "/statystyk/api/v1/series/trend"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "describe_server",
+          "path": "/statystyk/api/v1/server"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "DELETE",
+            "GET",
+            "HEAD",
+            "PATCH",
+            "POST",
+            "PUT"
+          ],
+          "name": "endpoint",
+          "path": "/statystyk/api/v1/{rest:path}"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "health",
+          "path": "/statystyk/health"
+        },
+        {
+          "kind": "http",
+          "methods": [
+            "GET",
+            "HEAD"
+          ],
+          "name": "terms_page",
+          "path": "/terms.html"
+        }
+      ]
+    }
+  ],
+  "schema": "hydrolog-routes/1"
+}

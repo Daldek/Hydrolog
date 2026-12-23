@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.16.0] - 2026-12-23
+
+### Added
+
+- **Hydrolog's library is public API** (AGI-7.1): `hydrolog.__all__` gains the 31 names a program computes with — the hyetographs (`Hyetograph`, `BlockHyetograph`, `BetaHyetograph`, `EulerIIHyetograph`, `HyetographResult`), the areal precipitation (`Station`, `inverse_distance_weighting`, `thiessen_polygons`), SCS-CN and the hydrographs (`SCSCN`, `AMC`, `get_cn`, `LandCover`, `HydrologicCondition`, `calculate_weighted_cn`, `SCSUnitHydrograph`, `NashIUH`, `HydrographGenerator`), the morphometry (`WatershedParameters`, `equal_area_slope`), the formula specs (`FormulaSpec`, `EQUAL_AREA_SLOPE` and the spec modules `hyetograph`, `interpolation`, `cn_lookup`, `convolution`, `nash_iuh`, `scs_cn`, `snyder_uh`, `unit_hydrograph`, `concentration`) and `NOTICES`. Each is the object of its subpackage, so the old imports hold; each imports its module when first used, so `import hydrolog` still loads no numerical library. Contract tests in `tests/contract/test_library_api.py`.
+- **The interface snapshot `interface/`** (Nogat AGI-4.5): the catalog, the CLI, the MCP tools, the OpenAPI document, the routes of `hydrolog server` (`api`) and `hydrolog gui serve` (`gui`), the library, the settings and the error codes, written by Szkarpawa's `python -m szkarpawa.testing.interface write` with the apps of `scripts/interface_apps.py` (`calls.json` absent: Hydrolog stores no calls of other tools). `tests/contract/test_interface_snapshot.py` fails while the snapshot differs from the code. `cli.json` lists both installed programs, `hydrolog` and `hydrolog-mcp`.
+
+### Changed
+
+- Pinned at the release tags: Szkarpawa `v0.6.0`, Statystyk `v0.3.0`, Obserwator `v3.12.0` (Nogat REL-5.3); the declared range `obserwator>=3.12.0,<4` (REL-5.6; was `>=3.11.1,<4`), which the `missing_dependency` error of `precip pmaxtp` names.
+
 ## [0.15.0] - 2026-12-19
 
 A breaking minor release: the fifteen deprecated `stats` and `meteo` aliases of 0.14.x and the dependency on Meteorolog are removed (see Removed and Dependencies).
@@ -1873,3 +1884,4 @@ Requires optional dependencies: `pip install hydrolog[visualization]`
 | **0.13.0** | 2026-12-08 | Hydrolog on Szkarpawa (Nogat ECO-106, [ADR-0080](decisions/0080-hydrolog-on-szkarpawa.md)): the framework the dependency `szkarpawa` (v0.3.0, pinned by tag), Hydrolog's own copy removed; `computation_version` for every command and the reference corpus (Nogat CMP-2.9); an individual release (REL-2.1) |
 | **0.14.0** | 2026-12-08 | The general statistics Statystyk's and the meteorological statistics Meteorolog's (Nogat ECO-108, [ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)): fifteen deprecated aliases through 0.14.x, the hydrological statistics on Statystyk's library, the GUI on Statystyk's API; Szkarpawa 0.4.0, Statystyk 0.2.1 and Meteorolog 0.1.1 pinned by tag; an individual release (REL-2.1) |
 | **0.15.0** | 2026-12-19 | BREAKING: the fifteen `stats` and `meteo` aliases of 0.14.x and the dependency on Meteorolog removed (Nogat ECO-108, [ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)); a series read in the unit it declares, `health` of the GUI and the server; Szkarpawa 0.5.0, Statystyk 0.2.2 and Obserwator 3.11.1 pinned by tag, Obserwator's range `>=3.11.1,<4`; Nogat release set candidate-26 |
+| **0.16.0** | 2026-12-23 | The library as public API; the interface snapshot `interface/`; Szkarpawa 0.6.0, Statystyk 0.3.0 and Obserwator 3.12.0 pinned by tag, Obserwator's range `>=3.12.0,<4` |

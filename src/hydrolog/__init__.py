@@ -3,16 +3,22 @@
 The public API is exactly :data:`__all__` (AGI-7.1): the error classes, the error
 registry, the five functions that drive any command of the catalog (AGI-2.1) --
 :func:`list_commands`, :func:`command_schema`, :func:`validate_command`,
-:func:`check_command` and :func:`run_command` -- and the two that write and read its
-command lines, :func:`format_command` and :func:`parse_command`. The calculation
-classes live in the subpackages (``hydrolog.runoff``, ``hydrolog.time``,
-``hydrolog.precipitation``...) and the operation of each command in
-:mod:`hydrolog.operations`. The functions are those of Hydrolog's
-:class:`~szkarpawa.Tool` (:data:`hydrolog.tool.TOOL`), the declaration from which
-Szkarpawa, the framework of the Nogat computation tools, makes every interface.
+:func:`check_command` and :func:`run_command` --, the two that write and read its
+command lines, :func:`format_command` and :func:`parse_command`, and the library: the
+calculation classes and functions a program computes with (``SCSCN``,
+``HydrographGenerator``, ``NashIUH``, the hyetographs, ``get_cn``,
+``equal_area_slope``...), the formula specs it records (``FormulaSpec``,
+``EQUAL_AREA_SLOPE`` and the modules of specs ``scs_cn``, ``hyetograph``,
+``concentration``...) and the registry of notices ``NOTICES``. Each library name is
+the object of its subpackage (``hydrolog.SCSCN is hydrolog.runoff.SCSCN``), so both
+import paths hold. The operation of each command is in :mod:`hydrolog.operations`.
+The functions are those of Hydrolog's :class:`~szkarpawa.Tool`
+(:data:`hydrolog.tool.TOOL`), the declaration from which Szkarpawa, the framework of
+the Nogat computation tools, makes every interface.
 
 Importing the package reads no files, uses no network and imports no numerical
-library: the functions import the catalog when they are first called.
+library: the functions import the catalog when they are first called, and a library
+name imports its module when it is first used.
 """
 
 from __future__ import annotations
@@ -36,29 +42,152 @@ from hydrolog.exceptions import (
 if TYPE_CHECKING:
     from szkarpawa import CommandResult, Document, ParsedCommand
 
-__version__ = "0.15.0"
-__author__ = "Piotr de Bever"
+    from hydrolog.catalog import NOTICES
+    from hydrolog.morphometry import WatershedParameters, equal_area_slope
+    from hydrolog.morphometry.profile import EQUAL_AREA_SLOPE
+    from hydrolog.nogat_formulas import FormulaSpec
+    from hydrolog.precipitation import (
+        BetaHyetograph,
+        BlockHyetograph,
+        EulerIIHyetograph,
+        Hyetograph,
+        HyetographResult,
+        Station,
+        hyetograph,
+        interpolation,
+        inverse_distance_weighting,
+        thiessen_polygons,
+    )
+    from hydrolog.runoff import (
+        AMC,
+        SCSCN,
+        HydrographGenerator,
+        HydrologicCondition,
+        LandCover,
+        NashIUH,
+        SCSUnitHydrograph,
+        calculate_weighted_cn,
+        cn_lookup,
+        convolution,
+        get_cn,
+        nash_iuh,
+        scs_cn,
+        snyder_uh,
+        unit_hydrograph,
+    )
+    from hydrolog.time import concentration
 
+# The library (AGI-7.1): each name and the module it is imported from when first used.
+_LIBRARY: dict[str, str] = {
+    "AMC": "hydrolog.runoff",
+    "BetaHyetograph": "hydrolog.precipitation",
+    "BlockHyetograph": "hydrolog.precipitation",
+    "EQUAL_AREA_SLOPE": "hydrolog.morphometry.profile",
+    "EulerIIHyetograph": "hydrolog.precipitation",
+    "FormulaSpec": "hydrolog.nogat_formulas",
+    "HydrographGenerator": "hydrolog.runoff",
+    "HydrologicCondition": "hydrolog.runoff",
+    "Hyetograph": "hydrolog.precipitation",
+    "HyetographResult": "hydrolog.precipitation",
+    "LandCover": "hydrolog.runoff",
+    "NOTICES": "hydrolog.catalog",
+    "NashIUH": "hydrolog.runoff",
+    "SCSCN": "hydrolog.runoff",
+    "SCSUnitHydrograph": "hydrolog.runoff",
+    "Station": "hydrolog.precipitation",
+    "WatershedParameters": "hydrolog.morphometry",
+    "calculate_weighted_cn": "hydrolog.runoff",
+    "equal_area_slope": "hydrolog.morphometry",
+    "get_cn": "hydrolog.runoff",
+    "inverse_distance_weighting": "hydrolog.precipitation",
+    "thiessen_polygons": "hydrolog.precipitation",
+}
+
+# The modules of formula specs (CMP-2.8): each name is the module itself.
+_SPEC_MODULES: dict[str, str] = {
+    "cn_lookup": "hydrolog.runoff.cn_lookup",
+    "concentration": "hydrolog.time.concentration",
+    "convolution": "hydrolog.runoff.convolution",
+    "hyetograph": "hydrolog.precipitation.hyetograph",
+    "interpolation": "hydrolog.precipitation.interpolation",
+    "nash_iuh": "hydrolog.runoff.nash_iuh",
+    "scs_cn": "hydrolog.runoff.scs_cn",
+    "snyder_uh": "hydrolog.runoff.snyder_uh",
+    "unit_hydrograph": "hydrolog.runoff.unit_hydrograph",
+}
+
+__version__ = "0.16.0"
+__author__ = "Piotr de Bever"
 __all__ = [
+    "AMC",
+    "EQUAL_AREA_SLOPE",
     "ERROR_CODES",
+    "NOTICES",
+    "SCSCN",
+    "BetaHyetograph",
+    "BlockHyetograph",
     "CalculationError",
     "ConflictError",
+    "EulerIIHyetograph",
     "ForbiddenPathError",
+    "FormulaSpec",
+    "HydrographGenerator",
     "HydrologError",
+    "HydrologicCondition",
+    "Hyetograph",
+    "HyetographResult",
     "InputDataError",
     "InvalidParameterError",
+    "LandCover",
     "MissingDependencyError",
+    "NashIUH",
     "NotFoundError",
     "OutputError",
+    "SCSUnitHydrograph",
+    "Station",
+    "WatershedParameters",
     "__version__",
+    "calculate_weighted_cn",
     "check_command",
+    "cn_lookup",
     "command_schema",
+    "concentration",
+    "convolution",
+    "equal_area_slope",
     "format_command",
+    "get_cn",
+    "hyetograph",
+    "interpolation",
+    "inverse_distance_weighting",
     "list_commands",
+    "nash_iuh",
     "parse_command",
     "run_command",
+    "scs_cn",
+    "snyder_uh",
+    "thiessen_polygons",
+    "unit_hydrograph",
     "validate_command",
 ]
+
+
+def __getattr__(name: str) -> Any:
+    """Import a name of the library from its module when it is first used."""
+    import importlib
+
+    if name in _SPEC_MODULES:
+        value = importlib.import_module(_SPEC_MODULES[name])
+    elif name in _LIBRARY:
+        value = getattr(importlib.import_module(_LIBRARY[name]), name)
+    else:
+        raise AttributeError(f"module 'hydrolog' has no attribute {name!r}")
+    globals()[name] = value
+    return value
+
+
+def __dir__() -> list[str]:
+    """List the public names, the library's among them."""
+    return sorted(set(globals()) | set(__all__))
 
 
 def list_commands(*, limit: int | None = None, cursor: str | None = None) -> Document:

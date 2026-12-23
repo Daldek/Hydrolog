@@ -1,0 +1,41 @@
+{
+  "keys": {
+    "HYDROLOG_ADMIN_API_KEY": {
+      "secret": true
+    },
+    "HYDROLOG_ADMIN_API_KEY_FILE": {
+      "secret": true
+    },
+    "HYDROLOG_API_KEY": {
+      "secret": true
+    },
+    "HYDROLOG_API_KEY_FILE": {
+      "secret": true
+    },
+    "data_dir": {
+      "default": "<data_dir>",
+      "secret": false
+    },
+    "lang": {
+      "default": "pl",
+      "secret": false
+    },
+    "log_level": {
+      "default": "warning",
+      "secret": false
+    },
+    "request_limit": {
+      "default": "300",
+      "secret": false
+    },
+    "request_window": {
+      "default": "60",
+      "secret": false
+    },
+    "state_dir": {
+      "default": "<state_dir>",
+      "secret": false
+    }
+  },
+  "schema": "hydrolog-config/1"
+}
