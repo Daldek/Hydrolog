@@ -18,8 +18,8 @@ opad oraz grupy hydrologiczne gleb, a w przykładach liczy opad efektywny zlewni
 > **Przykład przewodni.** Zlewnia Kamiennika po Świerzawę (37,22 km², rozdział 1) ma w pliku
 > `tests/fixtures/kamiennik.json` liczbę CN = 65 dla przeciętnych warunków wilgotnościowych.
 > Opad projektowy to opad o czasie trwania 12 h i prawdopodobieństwie przewyższenia 1 % z atlasu
-> PMAXTP IMGW-PIB dla ujścia zlewni (metoda POT): 101,82 mm, pobrany w listopadzie 2026 r. i
-> zapisany w `tests/fixtures/pmaxtp_kamiennik_pot.json` (rozdział 2). Źródłem pochodzenia danych
+> PMAXTP IMGW-PIB dla ujścia zlewni (metoda POT): 101,82 mm, pobrany w listopadzie 2026 r.
+> (rozdział 2, przykład 2.3). Źródłem pochodzenia danych
 > jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy, dane pochodzą ze
 > strony https://klimat.imgw.pl/opady-maksymalne; dane IMGW-PIB zostały przetworzone. Monografia
 > projektu: „Modele probabilistyczne opadów maksymalnych o określonym czasie trwania i
@@ -190,7 +190,7 @@ jej nie przekraczając (NEH 630, rozdz. 10, wzór 10-16).
 > 1. USDA-NRCS (2004). National Engineering Handbook, Part 630 Hydrology, Chapter 10: Estimation of Direct Runoff from Storm Rainfall (210-VI-NEH, July 2004), eqs. 10-9 to 10-11, pp. 10-2 to 10-4; example 10-6 and table 10-2, pp. 10-17 to 10-18 (cumulative rainfall of a storm) <https://www.hydrocad.net/neh/630ch10.pdf>
 > 2. USDA-SCS (1986). Urban Hydrology for Small Watersheds, Technical Release 55, 2nd ed. (210-VI-TR-55, June 1986), eqs. 2-1 to 2-4, p. 2-1 <https://www.hydrocad.net/pdf/TR-55%20Manual.pdf>
 > 3. KZGW (2017). Aktualizacja metodyki obliczania przepływów i opadów maksymalnych o określonym prawdopodobieństwie przewyższenia dla zlewni kontrolowanych i niekontrolowanych, załącznik 2 do OPZ (wersja ujednolicona), eq. 6.2, p. 88 <https://kzgw.gov.pl/files/zam-pub/20170402-przeglad-i-aktualizacja-map/zal-2-do-OPZ-ujednolicony-1.pdf>
-> 4. Hydrolog's test fixtures: the PMAXTP depths of IMGW-PIB for Kamiennik (51.015 N, 15.890 E) and Warsaw (52.23 N, 21.01 E), POT, recorded in November 2026, tests/fixtures/pmaxtp_kamiennik_pot.json and pmaxtp_warszawa_pot.json: 6.96 to 341.27 mm over durations of 5 min to 72 h and probabilities of 0.01 to 99.9 %
+> 4. Ozga-Zieliński, B. (ed.) (2022). Modele probabilistyczne opadów maksymalnych o określonym czasie trwania i prawdopodobieństwie przewyższenia. IMGW-PIB, Warszawa, ISBN 978-83-64979-48-4, the tables (POT) of Kamiennik (51.015 N, 15.890 E) and Warsaw (52.23 N, 21.01 E), read in November 2026: 6.96 to 341.27 mm over durations of 5 min to 72 h and probabilities of 0.01 to 99.9 % <https://klimat.imgw.pl/opady-maksymalne/>
 > 5. USDA-SCS (1986). Urban Hydrology for Small Watersheds, Technical Release 55, 2nd ed. (210-VI-TR-55, June 1986), chapter 2, limitations, p. 2-11: when the weighted CN is less than 40, use another procedure <https://www.hydrocad.net/pdf/TR-55%20Manual.pdf>
 > 6. Hydrolog's table of TR-55 curve numbers (cn list), the CN its users take for soil-cover complexes, its least and largest CN, 30 (woods and brush, good, A) and 98 (impervious and water)
 > 7. Hydrolog's command scs effective: the ratio 0.2 of the CN tables and 0.05 of Woodward et al. (2003), the two its catalog and GUI name, catalog option ia_coefficient

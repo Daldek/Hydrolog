@@ -7,9 +7,8 @@
 // browser, readWatershedFile, or a hand-off with „Wczytaj z Hydrografa”, whose opened
 // document goes to the host's `onHandoff` when it gives one) and its basic fields, CN
 // included.
-// 2 Hietogram (rain-step.js): PMAXTP (the point, p, the duration and the method; the depth
-// `precip pmaxtp` fetched from IMGW-PIB is shown, never typed), a design hyetograph or a
-// series, its shape and the time step; in Sieć first „Jak w sieci”, the network's
+// 2 Hietogram (rain-step.js): a design hyetograph of a typed depth and duration, with its
+// shape, or a series, and the time step; in Sieć first „Jak w sieci”, the network's
 // rainfall, with the network's time step shown read-only.
 // 3 Hydrogram: the unit hydrograph model, none chosen at first; only the chosen model's
 // block (its tc with the tc method's own fields for SCS and Clark, Clark's R, Nash by
@@ -55,10 +54,10 @@ import {
 } from "./state.js";
 
 /** The sources of the rainfall of a subcatchment on its own (Hydrogram zlewni). */
-const RAIN_KINDS = Object.freeze(["pmaxtp", "design", "series"]);
+const RAIN_KINDS = Object.freeze(["design", "series"]);
 
 /** The sources of the rainfall of a subcatchment of a network (Sieć): the network's first. */
-const NETWORK_RAIN_KINDS = Object.freeze(["network", "pmaxtp", "design", "series"]);
+const NETWORK_RAIN_KINDS = Object.freeze(["network", "design", "series"]);
 
 /** Icons of the lines of step 3's summary. */
 const ICONS = {
@@ -539,8 +538,7 @@ function HydrographStep(props) {
  * @param {{prefix: string, inputs: object, set: (patch: object) => void, setField: (name:
  *   string, text: string) => void, errors: Object<string, string>, warnings: Object<string,
  *   string>, required: Object<string, {purpose: string}>, formError: {title: string, text:
- *   string}|null, computed: object|null, models: object|null, infoValues: object, pmaxtp:
- *   {depth: number|null, lines: object|null, busy: boolean, onRetry: (() => void)|null},
+ *   string}|null, computed: object|null, models: object|null, infoValues: object,
  *   network: {rainfall: string, timestep_min: string, onOpen: () => void}|null, origins?:
  *   {rainfall: object|null, runoff: object|null}|null, onFile: (file: File) => void,
  *   onHandoff?: (doc: object) => ({title: string, lines: string[]}|null), hint: {anchor:
@@ -548,9 +546,8 @@ function HydrographStep(props) {
  *   inputs and the handlers of a patch of them and of a field of the watershed; the errors
  *   and warnings by field; what the chosen model needs (requirements); the error above the
  *   steps; the values a run gave (fields of `hydrograph generate`'s result, any missing) or
- *   null; the field models; the values the (i) explanations check; PMAXTP's fetched depth
- *   (null until known), its providers' lines, whether it is being fetched and how to fetch
- *   it again after a failure; the network's rainfall in words, its time step and how to
+ *   null; the field models; the values the (i) explanations check; the network's rainfall
+ *   in words, its time step and how to
  *   open it (Sieć; null on its own); the cards of where the rainfall and the runoff came
  *   from (handoff/mapping.js originCard; Sieć's node that came in a hand-off), shown first
  *   in steps 2 and 3; the handler of a watershed file; what „Wczytaj z Hydrografa” does

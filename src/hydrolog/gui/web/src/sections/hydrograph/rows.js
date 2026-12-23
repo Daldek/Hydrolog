@@ -2,8 +2,8 @@
 // Sieć, which shows its network's rainfall with Hydrogram's step 2: a numbered step, a
 // dense form row (the mockup's
 // `.frow`: the label with the symbol and the option's key, the value with its unit, a hint,
-// whom the field is needed for, the change mark and the message of a check), a select row,
-// and the texts the rows show. A control's id is the host's prefix and the field's name
+// whom the field is needed for, the change mark and the message of a check), a field of
+// rows of text, and the texts the rows show. A control's id is the host's prefix and the field's name
 // (`hg-total_mm`), so two hosts mounted together never share one.
 
 import { splitReason } from "../../controls/field.js";
@@ -152,30 +152,30 @@ export function Row({ prefix, name, value, error, warning, need, onInput, placeh
 }
 
 /**
- * A select in a form row (PMAXTP's probability, duration and method), empty until chosen.
+ * A field of several rows of text (Euler II's depth-duration curve): its label with the
+ * key, a text area, a hint and the message of a check.
  *
- * @param {{prefix: string, name: string, value: string, options: readonly string[], label:
- *   (value: string) => string, error?: string, keyText?: string|false, onChange: (value:
- *   string) => void}} props the host's prefix of ids, the field, its value, the values
- *   offered and their words, the message of a check, the key shown and the handler
- * @returns {object} the row
+ * @param {{prefix: string, name: string, value?: string, error?: string, placeholder?:
+ *   string, aux?: string|null, onInput: (text: string) => void}} props the host's prefix of
+ *   ids, the field and its parts
+ * @returns {object} the field
  */
-export function SelectRow({ prefix, name, value, options, label, error, keyText, onChange }) {
+export function TextRows({ prefix, name, value, error, placeholder, aux, onInput }) {
   const id = `${prefix}-${name}`;
   return html`
-    <div class=${`frow${error ? " invalid" : ""}`} data-field=${name} data-level=${error ? "invalid" : undefined}>
-      <${FieldName} name=${name} id=${id} keyText=${keyText} />
-      <select
+    <div class=${`opt${error ? " invalid" : ""}`} data-field=${name} data-level=${error ? "invalid" : undefined}>
+      <${FieldName} name=${name} id=${id} />
+      <textarea
         id=${id}
-        class="sel-sm"
-        value=${value}
+        rows="6"
+        spellcheck=${false}
+        value=${value ?? ""}
+        placeholder=${placeholder || ""}
         aria-invalid=${error ? "true" : "false"}
         aria-describedby=${error ? `${id}-err` : undefined}
-        onChange=${(event) => onChange(event.currentTarget.value)}
-      >
-        <option value="" disabled hidden>${texts.rain.choose}</option>
-        ${options.map((item) => html`<option value=${item}>${label(item)}</option>`)}
-      </select>
+        onInput=${(event) => onInput(event.currentTarget.value)}
+      ></textarea>
+      ${aux ? html`<span class="aux">${aux}</span>` : null}
       <${FieldMessage} id=${id} message=${error} />
     </div>
   `;

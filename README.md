@@ -2,7 +2,7 @@
 
 ## What it is
 
-Hydrolog computes design rainfall, effective rainfall, unit and runoff hydrographs, flood routing through reaches, reservoirs and river networks, time of concentration, curve numbers, watershed morphometry and characteristic flows. Engineers and researchers use its Python library, command line or Polish web GUI; AI agents use its MCP server or REST API. Calculations work offline except `precip pmaxtp`, which fetches IMGW-PIB rainfall depths through Obserwator.
+Hydrolog computes design rainfall, effective rainfall, unit and runoff hydrographs, flood routing through reaches, reservoirs and river networks, time of concentration, curve numbers, watershed morphometry and characteristic flows. Engineers and researchers use its Python library, command line or Polish web GUI; AI agents use its MCP server or REST API. Calculations work offline: Hydrolog downloads nothing.
 
 ## Installation
 

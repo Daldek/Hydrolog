@@ -2,13 +2,12 @@
 
 Against the real server of ``gui_server``: a first visit shows the three steps empty and
 runs nothing until a model is chosen; the guide's worked example (Kamiennik at
-Świerzawa, ``tests/fixtures/kamiennik.json``, stored with ``seed_hydrograph`` with its
-PMAXTP depth remembered at the mockup's 105 mm) shows its result, „57,90 m³/s” at „6:40”
-and „1 046 738 m³”, as the server's ``hydrograph generate`` computed it.
-PMAXTP fetches the depth of the point, p and the duration once (``precip pmaxtp``,
-answered from the table recorded at the outlet: 101,82 mm and „54,23 m³/s”), shows it
-read-only, kept with the inputs; a point outside the atlas stands on its field and
-an unreachable IMGW-PIB on the depth, with „Pobierz ponownie”. Switching the tc method,
+Świerzawa, ``tests/fixtures/kamiennik.json``, stored with ``seed_hydrograph`` with the
+mockup's typed 105 mm) shows its result, „57,90 m³/s” at „6:40” and „1 046 738 m³”, as
+the server's ``hydrograph generate`` computed it. Euler II takes a typed or pasted
+depth-duration curve, whose errors stand on its field; inputs kept under a source of
+rainfall of earlier versions open as „Hietogram” that asks for its depth. Switching the
+tc method,
 AMC and the unit hydrograph model reproduces the mockup's runs (Nash by Lutz in one run
 of ``hydrograph generate`` with ``nash_estimation``, which shows the peak that ``uh
 nash`` followed by ``hydrograph generate`` gave); only the chosen model's fields exist
@@ -46,38 +45,22 @@ from typing import Any
 from playwright.sync_api import Locator, Page, Request, Route, expect
 from statystyk.tool import TOOL as STATYSTYK
 
-from hydrolog import _pmaxtp
-from hydrolog._attribution import provider_lines
 from hydrolog.tool import TOOL
-from tests.conftest import recorded_pmaxtp
 from tests.e2e.conftest import KAMIENNIK as EXAMPLE
 from tests.e2e.conftest import (
-    KAMIENNIK_POINT,
-    PMAXTP_RUN,
-    PMAXTP_TABLE,
     Tab,
     input_text,
     kamiennik_inputs,
     open_part,
-    pmaxtp_curve,
-    pmaxtp_options,
-    pmaxtp_route,
     seed_hydrograph,
-    sources_listed,
-    sources_shown,
 )
 from tests.e2e.test_commands import options_sent
 
 RUN = "/api/v1/hydrograph/generate"
 LUTZ = "/api/v1/uh/nash"
-PMAXTP = "/api/v1/precip/pmaxtp"
-FETCHED = {
-    **KAMIENNIK_POINT,
-    "duration_min": 720,
-    "probability_percent": 1,
-    "method": "POT",
-}
-"""The options of the fetch of the example's PMAXTP depth (``precip pmaxtp``)."""
+CURVE = {"5": 13.11, "10": 20.48, "15": 24.99, "30": 33.1, "45": 38.09, "60": 41.77}
+"""The depths [mm] of Wrocław at p 1 % by duration [min] (Kaźmierczak and Kotowski
+2012): the curve of a 60-min Euler II storm."""
 BADGE = ".topbar .badge.status"
 SECTION = 'section.section[data-section="hydrograph"]'
 LEFT = f"{SECTION} .view-panel.left"
@@ -117,14 +100,6 @@ KAMIENNIK = {
     "timestep_min": 10,
     "uh_model": "scs",
 }
-PMAXTP_LINES = {
-    "attribution": [
-        *provider_lines()["pmaxtp"]["attribution"],
-        *provider_lines()["pmaxtp"]["terms_notice"],
-    ]
-}
-"""The option `attribution` of a run with the example's PMAXTP depth: its lines (a depth
-kept before them takes PMAXTP's set of the page's document, ``view attribution``)."""
 LUTZ_OPTIONS = {
     "area_km2": 37.22,
     "lutz_length_km": 15.88,
@@ -240,13 +215,12 @@ def open_hydrograph(tab: Tab, path: str = "#hydrograph") -> Page:
 
 
 class Runs:
-    """The options of every ``hydrograph generate`` (the JSON of a ``POST``), ``uh
-    nash`` and ``precip pmaxtp`` (the query of a ``GET``) a page sends."""
+    """The options of every ``hydrograph generate`` and ``uh nash`` a page sends (the
+    JSON of a ``POST``)."""
 
     def __init__(self, page: Page) -> None:
         self.generate: list[dict[str, Any]] = []
         self.lutz: list[dict[str, Any]] = []
-        self.pmaxtp: list[dict[str, Any]] = []
         page.on("request", self._record)
 
     def _record(self, request: Request) -> None:
@@ -254,8 +228,6 @@ class Runs:
             self.generate.append(options_sent(request))
         elif LUTZ in request.url:
             self.lutz.append(options_sent(request))
-        elif PMAXTP in request.url:
-            self.pmaxtp.append(pmaxtp_options(request.url))
 
 
 def field(page: Page, name: str) -> Locator:
@@ -351,13 +323,12 @@ def test_a_first_visit_shows_three_empty_steps_and_runs_nothing(tab: Tab) -> Non
         ["brak danych", "brak danych", "wybierz model"]
     )
     boxes = page.locator(f'{LEFT} input[type="text"]')
-    # the point, the fetched depth (read-only), alpha, beta, Δt and λ
-    expect(boxes).to_have_count(len(STEP_ONE) + 7)
+    # the depth, the duration, alpha, beta, Δt and λ
+    expect(boxes).to_have_count(len(STEP_ONE) + 6)
     assert set(boxes.evaluate_all("items => items.map((item) => item.value)")) == {""}
-    expect(field(page, "pmaxtp_depth")).not_to_be_editable()
-    expect(field(page, "pmaxtp_probability_pct")).to_have_value("")
-    expect(field(page, "pmaxtp_duration_min")).to_have_value("")
-    expect(field(page, "pmaxtp_method")).to_have_value("POT")
+    sources = page.locator('[aria-labelledby="hg-rain-source-label"] [role="radio"]')
+    expect(sources).to_have_text(["Hietogram", "Własna seria"])
+    expect(field(page, "total_mm")).to_be_editable()
     expect(field(page, "timestep_min")).to_have_attribute("placeholder", "5")
     models = page.locator('[aria-labelledby="hg-uh-label"] [role="radio"]')
     expect(models).to_have_text(["SCS", "Nash", "Clark", "Snyder"])
@@ -387,7 +358,7 @@ def test_a_first_visit_shows_three_empty_steps_and_runs_nothing(tab: Tab) -> Non
     field(page, "area_km2").fill("")
     expect(page.locator(f'{LEFT} [aria-invalid="true"]')).to_have_count(0)
     page.wait_for_timeout(800)
-    assert runs.generate == [] and runs.lutz == [] and runs.pmaxtp == []
+    assert runs.generate == [] and runs.lutz == []
     assert page.evaluate(STORED)["uh_model"] is None
     assert (
         page.evaluate(
@@ -402,20 +373,15 @@ def test_the_worked_example_shows_the_result_of_the_mockup(tab: Tab) -> None:
     with tab.page.expect_response(lambda answer: RUN in answer.url) as answered:
         page = open_hydrograph(tab)
     envelope = answered.value.json()
-    assert runs.generate[-1] == {**KAMIENNIK, **PMAXTP_LINES}
+    assert runs.generate[-1] == KAMIENNIK
     result = expected(KAMIENNIK)
     assert envelope["result"]["peak_discharge_m3s"] == result["peak_discharge_m3s"]
     assert envelope["result"]["total_volume_m3"] == result["total_volume_m3"]
 
     expect(kpi(page, "c")).to_have_text("0,268")
-    # The PMAXTP depth remembered with the inputs: shown read-only, not fetched again
-    expect(field(page, "pmaxtp_depth")).to_have_value("105")
-    expect(page.locator(f'{LEFT} [data-field="pmaxtp_depth"] .aux')).to_have_text(
-        "PMAXTP IMGW-PIB, metoda POT"
-    )
-    assert runs.pmaxtp == []
+    expect(field(page, "total_mm")).to_have_value("105")
     expect(page.locator(".crumb-context")).to_have_text(
-        "Kamiennik — Świerzawa · p 1% · 12 h"
+        "Kamiennik — Świerzawa · 105 mm · 12 h"
     )
     expect(page.locator(f"{LEFT} .calc-state")).to_have_text(
         "Wynik aktualny · liczy się sam po każdej zmianie"
@@ -423,7 +389,7 @@ def test_the_worked_example_shows_the_result_of_the_mockup(tab: Tab) -> None:
     expect(page.locator(f"{LEFT} .step > summary .meta")).to_have_text(
         [
             "37,22 km² · kamiennik.json",
-            "105,0 mm · 12 h · p 1%",
+            "105,0 mm · 12 h",
             "SCS · 187,1 min · Kirpich",
         ]
     )
@@ -468,7 +434,7 @@ def test_the_worked_example_shows_the_result_of_the_mockup(tab: Tab) -> None:
     # The hyetograph hangs above the hydrograph; the peak is the result's
     chart = page.locator(f"{CENTER} .card").first
     expect(chart.locator("[data-chart-sub]")).to_have_text(
-        "SCS · Kirpich · AMC II · PMAXTP p 1%, 12 h, Beta (2; 5) · Δt 10 min"
+        "SCS · Kirpich · AMC II · 105 mm, 12 h, Beta (2; 5) · Δt 10 min"
     )
     expect(chart.locator(".bars.bar-p rect")).to_have_count(72)
     expect(chart.locator(".peak-label")).to_have_text("Qmax 57,90 m³/s · 6:40 h")
@@ -651,7 +617,7 @@ def test_only_the_chosen_models_fields_exist_and_are_sent(tab: Tab) -> None:
         choose(page, "hg-uh-label", "SCS")
     sent = asked.value.post_data_json
     assert isinstance(sent, dict)
-    assert sent == {**KAMIENNIK, **PMAXTP_LINES}
+    assert sent == KAMIENNIK
     shows(page, "57,90", "6:40", "1 046 738")
     for name in others:
         expect(field(page, name)).to_have_count(0)
@@ -1068,7 +1034,8 @@ def test_requirements_follow_the_model_and_the_tc_method(tab: Tab) -> None:
             kerby: needs({uh_model: 'clark', tc_method: 'kerby', clark_kind: 'r'}),
             kerbyKirpich: needs({uh_model: 'scs', tc_method: 'kerby_kirpich'}),
             manual: needs({uh_model: 'clark', tc_manual: true, tc_method: 'faa'}),
-            lutz: needs({uh_model: 'nash', rain_source: 'design'}),
+            lutz: needs({uh_model: 'nash'}),
+            euler: needs({uh_model: 'scs', hyetograph_type: 'euler_ii'}),
             given: needs({uh_model: 'nash', nash_source: 'given',
               rain_source: 'series'}),
             snyder: needs({uh_model: 'snyder', watershed: pick('area_km2', 'cn')}),
@@ -1077,22 +1044,16 @@ def test_requirements_follow_the_model_and_the_tc_method(tab: Tab) -> None:
               watershed: {Lc_km: '6'}}),
             fieldsScs: fields({uh_model: 'scs'}),
             fieldsFaa: fields({uh_model: 'clark', tc_method: 'faa'}),
-            fieldsSnyder: fields({uh_model: 'snyder', rain_source: 'design',
-              hyetograph_type: 'triangular'}),
+            fieldsSnyder: fields({uh_model: 'snyder', hyetograph_type: 'triangular'}),
             sentScs: s.sentFields({...base, uh_model: 'scs'}),
             sentLutz: s.sentFields({...base, uh_model: 'nash'}),
           };
         }""",
         EXAMPLE,
     )
-    pmaxtp = {
-        "pmaxtp_latitude": "pmaxtp",
-        "pmaxtp_longitude": "pmaxtp",
-        "pmaxtp_probability_pct": "pmaxtp",
-        "pmaxtp_duration_min": "pmaxtp",
-    }
-    scs = {"area_km2": "scs", "cn": "losses", **pmaxtp}
-    clark = {"area_km2": "clark", "cn": "losses", **pmaxtp}
+    storm = {"total_mm": "hyetograph", "duration_min": "hyetograph"}
+    scs = {"area_km2": "scs", "cn": "losses", **storm}
+    clark = {"area_km2": "clark", "cn": "losses", **storm}
     flow_path = {"flow_path_length_km": "kirpich", "flow_path_slope_m_per_m": "kirpich"}
     assert got["none"] == {}
     assert got["kirpich"] == {**scs, **flow_path}
@@ -1130,11 +1091,18 @@ def test_requirements_follow_the_model_and_the_tc_method(tab: Tab) -> None:
         "flow_path_slope_m_per_m": "kerby_kirpich",
     }
     assert got["manual"] == {**clark, "tc_min": "tc_min", "clark_r_tc_ratio": "clark"}
+    # Euler II needs its curve, not a total
+    assert got["euler"] == {
+        "area_km2": "scs",
+        "cn": "losses",
+        "duration_min": "euler_ii",
+        "depth_duration_mm": "euler_ii",
+        **flow_path,
+    }
     assert got["lutz"] == {
         "area_km2": "nash",
         "cn": "losses",
-        "total_mm": "hyetograph",
-        "duration_min": "hyetograph",
+        **storm,
         "flow_path_length_km": "lutz",
         "Lc_km": "lutz",
         "flow_path_equal_area_slope_m_per_m": "lutz",
@@ -1150,7 +1118,7 @@ def test_requirements_follow_the_model_and_the_tc_method(tab: Tab) -> None:
     assert got["snyder"] == {
         "area_km2": "snyder",
         "cn": "losses",
-        **pmaxtp,
+        **storm,
         "flow_path_length_km": "snyder",
         "Lc_km": "snyder",
     }
@@ -1158,19 +1126,12 @@ def test_requirements_follow_the_model_and_the_tc_method(tab: Tab) -> None:
     assert got["migrated"]["watershed"] == {"flow_path_length_km": "12", "Lc_km": "6"}
     assert "snyder_length_km" not in got["migrated"]
     assert "snyder_centroid_length_km" not in got["migrated"]
-    rain = [
-        "pmaxtp_latitude",
-        "pmaxtp_longitude",
-        "pmaxtp_probability_pct",
-        "pmaxtp_duration_min",
-        "pmaxtp_method",
-        "pmaxtp_depth",
-    ]
     assert got["fieldsScs"] == [
         *STEP_ONE[:2],
         "cn",
         *STEP_ONE[2:-1],
-        *rain,
+        "total_mm",
+        "duration_min",
         "alpha",
         "beta",
         "timestep_min",
@@ -1242,11 +1203,7 @@ def test_an_invalid_cn_stands_on_its_field_and_keeps_the_last_result(tab: Tab) -
 
 
 def test_ten_fast_edits_send_at_most_two_runs_and_show_the_last(tab: Tab) -> None:
-    # The depth typed for „Hietogram” (PMAXTP's is fetched, never typed)
-    seed_hydrograph(tab, kamiennik_inputs(rain_source="design", duration_min="720"))
-    tab.open("#hydrograph")
-    page = tab.page
-    shows(page, "57,90", "6:40", "1 046 738")
+    page = open_hydrograph(tab)
     runs = Runs(page)
     badges: list[str] = []
     page.expose_function("hydrologBadge", lambda text: badges.append(text))
@@ -1417,7 +1374,7 @@ def test_a_watershed_file_is_read_in_the_browser(tab: Tab, tmp_path: Path) -> No
     expect(source.locator("strong")).to_have_text("Z pliku: potok.json")
     expect(source.locator(".muted")).to_have_text(re.compile(r"· 21 pól$"))
     shows_peak(page, {**KAMIENNIK, "watershed": {name: own[name] for name in STEP_ONE}})
-    expect(page.locator(".crumb-context")).to_have_text("Potok testowy · p 1% · 12 h")
+    expect(page.locator(".crumb-context")).to_have_text("Potok testowy · 105 mm · 12 h")
     assert "Lc_km" not in page.evaluate(STORED)["watershed"]
 
     field(page, "perimeter_km").fill("30")
@@ -1451,17 +1408,12 @@ def test_the_hydrograph_exports_csv_json_and_png(tab: Tab, tmp_path: Path) -> No
     name, data = download(page, buttons.filter(has_text="CSV"))
     assert name == "hydrolog_hydrograph_kamiennik-swierzawa.csv"
     header, *rows = list(csv.reader(io.StringIO(data.decode("utf-8"))))
-    # The example's PMAXTP depth: DEV-20.5's two columns of its lines after the data
     assert header == [
         "time_min",
         "discharge_m3s",
         "precipitation_mm",
         "effective_precipitation_mm",
-        "attribution",
-        "terms_notice",
     ]
-    assert [row[4] for row in rows if row[4]] == envelope["attribution"]
-    assert [row[5] for row in rows if row[5]] == envelope["terms_notice"]
     assert [float(row[0]) for row in rows] == result["times_min"]
     assert [float(row[1]) for row in rows] == result["discharge_m3s"]
     rain = [float(row[2]) for row in rows]
@@ -1470,14 +1422,13 @@ def test_the_hydrograph_exports_csv_json_and_png(tab: Tab, tmp_path: Path) -> No
     assert rain[0] == 0 and not any(rain[1 + steps :])
     effective = [float(row[3]) for row in rows]
     assert effective[1 : 1 + steps] == result["effective_precipitation_mm"]
-    # A `route` command reads it as the hydrograph it routes, the lines carried on
+    # A `route` command reads it as the hydrograph it routes
     table = tmp_path / "hydrograph.csv"
     table.write_bytes(data)
     routed = TOOL.run_command(
         "route lag", {"input_file": str(table), "lag_min": 30}
     ).to_dict()
     assert routed["result"]["inflow_peak_m3s"] == result["peak_discharge_m3s"]
-    assert routed["attribution"] == envelope["attribution"]
 
     name, data = download(page, buttons.filter(has_text="JSON"))
     assert name == "hydrolog_hydrograph-result_kamiennik-swierzawa.json"
@@ -1489,9 +1440,7 @@ def test_the_hydrograph_exports_csv_json_and_png(tab: Tab, tmp_path: Path) -> No
     box = page.locator(f'{CENTER} [data-chart="main"] svg').bounding_box()
     assert box is not None
     drawn = (math.floor(box["width"] + 0.5), math.floor(box["height"] + 0.5))
-    # Twice the drawn chart, taller by the footer of its lines
-    width, height = struct.unpack(">II", data[16:24])
-    assert width == 2 * drawn[0] and height > 2 * drawn[1]
+    assert struct.unpack(">II", data[16:24]) == (2 * drawn[0], 2 * drawn[1])
 
 
 # --- persistence, routes and shared state --------------------------------------
@@ -1520,7 +1469,7 @@ def test_the_inputs_survive_a_reload_until_cleared(tab: Tab) -> None:
     runs = Runs(page)
     page.locator(LEFT).get_by_role("button", name="Wyczyść").click()
     expect(field(page, "cn")).to_have_value("")
-    for name in ("pmaxtp_latitude", "pmaxtp_longitude", "pmaxtp_depth"):
+    for name in ("total_mm", "duration_min"):
         expect(field(page, name)).to_have_value("")
     expect(
         page.locator('[aria-labelledby="hg-uh-label"] [aria-checked="true"]')
@@ -1539,7 +1488,7 @@ def test_the_inputs_survive_a_reload_until_cleared(tab: Tab) -> None:
     page.reload()
     expect(field(page, "area_km2")).to_have_value("")
     page.wait_for_timeout(600)
-    assert runs.generate == [] and runs.pmaxtp == []
+    assert runs.generate == []
 
 
 def test_calculators_set_the_tc_method_through_the_route(
@@ -1882,12 +1831,11 @@ def test_the_state_gives_the_options_of_the_mockups_calls(tab: Tab) -> None:
         """async ([example, stored]) => {
           const s = await import('./src/sections/hydrograph/state.js');
           const { api } = await import('./src/api.js');
-          const [doc, schema, pmaxtpDoc] = await Promise.all([
+          const [doc, schema] = await Promise.all([
             api.command('hydrograph generate'),
             api.schema('hydrolog-network-1.schema.json'),
-            api.command('precip pmaxtp'),
           ]);
-          const models = s.inputModels(doc, schema, pmaxtpDoc);
+          const models = s.inputModels(doc, schema);
           const read = s.readWatershed(example);
           const base = s.normalize({...stored, watershed: read.texts});
           const variant = (patch) => ({...base, ...patch});
@@ -1916,8 +1864,15 @@ def test_the_state_gives_the_options_of_the_mockups_calls(tab: Tab) -> None:
               rain_source: 'series', values: '20; 40,5; 1',
             })),
             triangle: s.toOptions(variant({
-              rain_source: 'design', hyetograph_type: 'triangular', duration_min: '360',
+              hyetograph_type: 'triangular', duration_min: '360',
             })),
+            euler: s.toOptions(variant({
+              hyetograph_type: 'euler_ii', total_mm: '', duration_min: '60',
+              timestep_min: '5', depth_duration_mm: '5 13,11\\n60\\t41,77',
+            })),
+            // inputs kept under a source this version does not have
+            unknown: s.checkInputs(s.normalize({...stored, rain_source: 'atlas'}),
+              models).errors,
             ok: check({}),
             cn: check({watershed: {...read.texts, cn: '150'}}),
             area: check({watershed: {...read.texts, area_km2: ''}}),
@@ -1940,11 +1895,6 @@ def test_the_state_gives_the_options_of_the_mockups_calls(tab: Tab) -> None:
             missing: s.readWatershed({name: 'x', cn: 70}).missing,
             areaOnly: s.readWatershed({area_km2: 3}).texts,
             wrapped: s.readWatershed({watershed: example}).values.area_km2,
-            lists: [s.PMAXTP_PROBABILITIES, s.PMAXTP_DURATIONS, s.PMAXTP_METHODS],
-            fetchOptions: s.pmaxtpOptions(base),
-            otherPoint:
-              s.toOptions(variant({pmaxtp_latitude: '52,23'})).total_mm ?? null,
-            pointBad: check({pmaxtp_latitude: '60'}).errors,
           };
         }""",
         [EXAMPLE, kamiennik_inputs()],
@@ -1976,6 +1926,9 @@ def test_the_state_gives_the_options_of_the_mockups_calls(tab: Tab) -> None:
     assert got["triangle"]["hyetograph_type"] == "triangular"
     assert got["triangle"]["duration_min"] == 360
     assert not {"alpha", "beta", "peak_position"} & set(got["triangle"])
+    assert got["euler"]["depth_duration_mm"] == {"5": 13.11, "60": 41.77}
+    assert not {"total_mm", "alpha", "beta", "peak_position"} & set(got["euler"])
+    assert list(got["unknown"]) == ["total_mm", "duration_min"]
     # Every call the state gives runs
     for name in (
         "kamiennik",
@@ -1986,6 +1939,7 @@ def test_the_state_gives_the_options_of_the_mockups_calls(tab: Tab) -> None:
         "manual",
         "series",
         "triangle",
+        "euler",
     ):
         assert expected(got[name])["peak_discharge_m3s"] > 0, name
     assert got["ok"] == {"errors": {}, "warnings": {}}
@@ -2024,250 +1978,104 @@ def test_the_state_gives_the_options_of_the_mockups_calls(tab: Tab) -> None:
     assert got["missing"] == ["area_km2"]
     assert got["areaOnly"] == {"area_km2": "3"}
     assert got["wrapped"] == 37.22
-    # The GUI offers exactly the probabilities, durations and methods of the atlas
-    probabilities, durations, methods = got["lists"]
-    assert [float(value) for value in probabilities] == list(
-        _pmaxtp.PROBABILITIES_PERCENT
-    )
-    assert [int(value) for value in durations] == list(_pmaxtp.DURATIONS_MIN)
-    assert methods == list(_pmaxtp.METHODS)
-    assert got["fetchOptions"] == FETCHED
-    assert got["otherPoint"] is None  # the kept depth is the outlet's: fetched again
-    assert got["pointBad"] == {"pmaxtp_latitude": "Najwyżej 55 (podano 60) · maximum"}
 
 
-# --- PMAXTP --------------------------------------------------------------------
+# --- the design storm -----------------------------------------------------------
 
 
-def test_pmaxtp_fetches_the_depth_of_the_point_once_and_keeps_it(tab: Tab) -> None:
-    # The example typed, its depth not fetched yet: the recorded table answers
-    seed_hydrograph(tab, kamiennik_inputs(pmaxtp_fetched=None))
-    runs = Runs(tab.page)
-    with tab.page.expect_response(lambda answer: PMAXTP in answer.url) as answered:
-        tab.open("#hydrograph")
-    page = tab.page
-    assert pmaxtp_options(answered.value.url) == FETCHED
-    envelope = answered.value.json()
-    result = envelope["result"]
-    assert result["depth_mm"] == 101.82
-    lines = {
-        "attribution": envelope["attribution"],
-        "terms_notice": envelope["terms_notice"],
-    }
-    depth = field(page, "pmaxtp_depth")
-    expect(depth).to_have_value("101,82")
-    expect(depth).not_to_be_editable()
-    source = page.locator(f'{LEFT} [data-field="pmaxtp_depth"] .aux')
-    expect(source).to_have_text("PMAXTP IMGW-PIB, metoda POT")
-    # The answer's providers' lines go to the view's strip (PS and PP shown, every line
-    # verbatim in its dialog) and under the depth on paper only
-    assert sources_shown(page, SECTION) == lines["attribution"][:2]
-    assert sources_listed(page, SECTION) == [
-        *lines["attribution"],
-        *lines["terms_notice"],
-    ]
-    expect(page.locator(f'{LEFT} [data-attribution="pmaxtp"]')).to_be_hidden()
-    # The run waits for the depth and takes it with its lines: the guide's numbers
-    shows(page, "54,23", "6:40", "977 249")
-    expect(kpi(page, "c")).to_have_text("0,258")
-    assert [run["total_mm"] for run in runs.generate] == [101.82]
-    assert runs.generate[0]["attribution"] == [
-        *lines["attribution"],
-        *lines["terms_notice"],
-    ]
-    assert page.evaluate(STORED)["pmaxtp_fetched"] == {
-        **FETCHED,
-        "depth_mm": 101.82,
-        "depth_duration_mm": pmaxtp_curve("1"),
-        **lines,
-    }
-
-    # A reload shows the kept depth without fetching it again
-    page.reload()
-    shows(page, "54,23", "6:40", "977 249")
-    expect(depth).to_have_value("101,82")
-    page.wait_for_timeout(600)
-    assert len(runs.pmaxtp) == 1
-
-    # Another probability or method fetches anew
-    table = recorded_pmaxtp(PMAXTP_TABLE)["data"]["ks"]
-    with page.expect_response(lambda answer: PMAXTP in answer.url) as again:
-        field(page, "pmaxtp_probability_pct").select_option("0.5")
-    assert pmaxtp_options(again.value.url) == {**FETCHED, "probability_percent": 0.5}
-    expect(depth).to_have_value(input_text(table["720"]["0.5"]))
-    shows_peak(page, {**KAMIENNIK, "total_mm": table["720"]["0.5"]})
-    with page.expect_response(lambda answer: PMAXTP in answer.url) as amp:
-        field(page, "pmaxtp_method").select_option("AMP")
-    assert pmaxtp_options(amp.value.url)["method"] == "AMP"
-    expect(source).to_have_text("PMAXTP IMGW-PIB, metoda AMP")
-
-
-def test_a_point_outside_the_atlas_or_an_unreachable_imgw_stand_on_their_field(
+def test_inputs_kept_under_a_source_of_earlier_versions_ask_for_the_depth(
     tab: Tab,
 ) -> None:
-    import obserwator
-
-    def failing(error: Exception) -> Callable[..., Any]:
-        def fetch_pmaxtp(*args: Any, **kwargs: Any) -> Any:
-            raise error
-
-        return fetch_pmaxtp
-
-    page = open_hydrograph(tab)
-    runs = Runs(page)
-    # A latitude outside Poland: an error at once, nothing fetched or run
-    field(page, "pmaxtp_latitude").fill("60")
-    expect(message(page, "pmaxtp_latitude")).to_have_text(
-        "Najwyżej 55 (podano 60) · maximum"
-    )
-    expect(page.locator(BADGE)).to_have_text("Dane niepełne: pmaxtp_latitude")
-    page.wait_for_timeout(600)
-    assert runs.pmaxtp == [] and runs.generate == []
-
-    # A point at sea: Obserwator refuses it and the error stands on the latitude
-    outside = obserwator.ObserwatorValidationError("outside the PMAXTP grid")
-    page.route(PMAXTP_RUN, pmaxtp_route(failing(outside)))
-    field(page, "pmaxtp_latitude").fill("54,7")
-    expect(message(page, "pmaxtp_latitude")).to_have_text(
-        "Punkt poza atlasem PMAXTP: podaj punkt w Polsce, nie na morzu · outside_pmaxtp"
-    )
-    expect(page.locator(BADGE)).to_have_text("Błąd danych")
-    expect(page.locator(f"{LEFT} .calc-state")).to_have_text(
-        "Nie pobrano wysokości opadu PMAXTP"
-    )
-    expect(page.locator(f'{LEFT} [data-retry="pmaxtp"]')).to_have_count(0)
-    expect(kpi(page, "q")).to_have_text(re.compile(r"^57,90"))  # the last, marked
-    assert runs.generate == []
-
-    # IMGW-PIB unreachable: the error stands on the depth; „Pobierz ponownie” retries
-    down = obserwator.ObserwatorConnectionError(
-        "timed out", details={"url": "https://imgw.example/", "reason": "timeout"}
-    )
-    page.route(PMAXTP_RUN, pmaxtp_route(failing(down)))
-    field(page, "pmaxtp_latitude").fill("52,23")
-    expect(message(page, "pmaxtp_depth")).to_have_text(
-        "IMGW-PIB nie odpowiedział na czas: spróbuj ponownie później · timeout"
-    )
-    page.unroute(PMAXTP_RUN)
-    with page.expect_response(lambda answer: PMAXTP in answer.url):
-        page.locator(f'{LEFT} [data-retry="pmaxtp"]').click()
-    expect(field(page, "pmaxtp_depth")).to_have_value("101,82")
-    shows(page, "54,23", "6:40", "977 249")
-
-
-# --- Euler II -------------------------------------------------------------------
-
-
-def test_euler_ii_is_built_from_the_pmaxtp_depths_of_its_probability(tab: Tab) -> None:
-    # The example at 1 h and Δt 5 min, its depth kept from before the depths of every
-    # duration came: Beta runs with it, Euler II fetches them first
-    hour = {**FETCHED, "duration_min": 60}
+    """The rainfall opens as „Hietogram” with its shape and no depth: the total and the
+    duration kept beside the old source are of another storm and compute nothing."""
     seed_hydrograph(
         tab,
         kamiennik_inputs(
-            pmaxtp_duration_min="60",
-            pmaxtp_fetched={**hour, "depth_mm": 46.28},
-            timestep_min="5",
+            rain_source="atlas",
+            atlas_duration_min="720",
+            atlas_fetched={"duration_min": 720, "depth_mm": 105},
+            total_mm="40",
+            duration_min="60",
         ),
     )
     runs = Runs(tab.page)
     tab.open("#hydrograph")
     page = tab.page
-    shows_peak(
-        page, {**KAMIENNIK, "total_mm": 46.28, "duration_min": 60, "timestep_min": 5}
-    )
-    assert runs.pmaxtp == []
-    with (
-        run_of(page, hyetograph_type="euler_ii") as ran,
-        page.expect_response(lambda answer: PMAXTP in answer.url) as answered,
-    ):
-        choose(page, "hg-shape-label", "Euler II")
-    curve = pmaxtp_curve("1")
-    assert pmaxtp_options(answered.value.url) == hour
-    assert answered.value.json()["result"]["depth_duration_mm"] == curve
-    # The run sends the PMAXTP depth of D and the depths of every duration, no peak
-    # position: the step has none, its note says how the storm is built
-    options = ran.value.request.post_data_json
-    assert {key: options[key] for key in ("total_mm", "duration_min")} == {
-        "total_mm": 46.28,
-        "duration_min": 60,
-    }
-    assert options["depth_duration_mm"] == curve
-    assert "peak_position" not in options
-    expect(page.locator(f'{LEFT} [data-field="peak_position"]')).to_have_count(0)
-    expect(page.locator(f'{LEFT} [data-euler="pmaxtp"]')).to_contain_text("0,3·D")
-    expect(field(page, "pmaxtp_depth")).to_have_value("46,28")
-    # The peak block is the fourth of twelve and holds h(5 min) of p 1 %: 21,02 mm, i.e.
-    # 252,24 mm/h; the 15 min around it hold h(15 min) and the storm h(60 min)
-    shows_peak(page, options)
-    expect(page.locator(CENTER)).to_contain_text("Pmax 21,02 mm / 5 min · 0:15–0:20")
-    expect(page.locator(CENTER)).to_contain_text("PMAXTP p 1%, 1 h, Euler II")
-    rain = ran.value.json()["result"]["precipitation_mm"]
-    assert max(rain) == rain[3] == curve["5"]
-    assert math.isclose(sum(rain[1:4]), curve["15"], abs_tol=1e-9)
-    assert math.isclose(sum(rain), curve["60"], abs_tol=1e-9)
-    assert page.evaluate(STORED)["pmaxtp_fetched"]["depth_duration_mm"] == curve
+    expect(
+        page.locator('[aria-labelledby="hg-rain-source-label"] [aria-checked="true"]')
+    ).to_have_text("Hietogram")
+    expect(page.locator(BADGE)).to_have_text("Dane niepełne: total_mm")
+    expect(message(page, "total_mm")).to_contain_text("· required")
+    for name in ("total_mm", "duration_min"):
+        expect(field(page, name)).to_have_value("")
+    expect(field(page, "area_km2")).to_have_value("37,22")
+    page.wait_for_timeout(600)
+    assert runs.generate == []
 
-    # A step the duration is no multiple of, or shorter than the curve's first duration
-    # (nothing is extrapolated): Hydrolog's refusal stands on the field to change
+    field(page, "duration_min").fill("720")
+    field(page, "total_mm").fill("105")
+    shows(page, "57,90", "6:40", "1 046 738")
+    assert runs.generate[-1] == KAMIENNIK
+
+
+def test_euler_ii_is_built_from_the_typed_curve(tab: Tab) -> None:
+    seed_hydrograph(
+        tab, kamiennik_inputs(total_mm="", duration_min="60", timestep_min="5")
+    )
+    runs = Runs(tab.page)
+    tab.open("#hydrograph")
+    page = tab.page
+    expect(page.locator(BADGE)).to_have_text("Dane niepełne: total_mm")
+    choose(page, "hg-shape-label", "Euler II")
+    # The curve is what it lacks, not the total
+    expect(page.locator(BADGE)).to_have_text("Dane niepełne: depth_duration_mm")
+    curve = field(page, "depth_duration_mm")
+    expect(curve).to_have_attribute("aria-invalid", "true")
+    expect(message(page, "depth_duration_mm")).to_contain_text("· required")
+    assert runs.generate == []
+
+    # Pasted from a sheet: a row per duration, its cells separated by a tab
+    with run_of(page, hyetograph_type="euler_ii") as ran:
+        curve.fill("\n".join(f"{d}\t{input_text(h)}" for d, h in CURVE.items()))
+    options = ran.value.request.post_data_json
+    assert options["depth_duration_mm"] == CURVE
+    assert not {"total_mm", "peak_position", "alpha", "beta"} & set(options)
+    expect(page.locator(f'{LEFT} [data-field="peak_position"]')).to_have_count(0)
+    expect(page.locator(f'{LEFT} [data-field="depth_duration_mm"] .aux')).to_have_text(
+        "6 czasów trwania, od 5 min do 1 h"
+    )
+    expect(page.locator(f'{LEFT} [data-euler="note"]')).to_contain_text("0,3·D")
+    # The peak block is the fourth of twelve and holds h(5 min); the 15 min around it
+    # hold h(15 min) and the storm h(60 min)
+    shows_peak(page, options)
+    expect(page.locator(CENTER)).to_contain_text("Pmax 13,11 mm / 5 min · 0:15–0:20")
+    expect(page.locator(CENTER)).to_contain_text("41,77 mm, 1 h, Euler II")
+    rain = ran.value.json()["result"]["precipitation_mm"]
+    assert max(rain) == rain[3] == CURVE["5"]
+    assert math.isclose(sum(rain[1:4]), CURVE["15"], abs_tol=1e-9)
+    assert math.isclose(sum(rain), CURVE["60"], abs_tol=1e-9)
+
+    # The duration beyond the curve, a step the duration is no multiple of, and one
+    # shorter than the curve's first duration (nothing is extrapolated): the refusal
+    # stands on the field to change
+    field(page, "duration_min").fill("90")
+    expect(message(page, "duration_min")).to_contain_text("kończy się na 60 min")
+    field(page, "duration_min").fill("60")
     field(page, "timestep_min").fill("7")
-    expect(message(page, "pmaxtp_duration_min")).to_contain_text("Δt = 7 min")
-    expect(message(page, "pmaxtp_duration_min")).to_contain_text("· not_multiple")
+    expect(message(page, "duration_min")).to_contain_text("Δt = 7 min")
+    expect(message(page, "duration_min")).to_contain_text("· not_multiple")
     field(page, "timestep_min").fill("2")
     expect(message(page, "timestep_min")).to_contain_text("zaczyna się od 5 min")
     expect(message(page, "timestep_min")).to_contain_text("· not_covered")
+    field(page, "timestep_min").fill("5")
+    shows_peak(page, options)
+
+    # Rows that are no curve stand on it: a row of one number, a falling depth
+    curve.fill("5 13,11\n60")
+    expect(message(page, "depth_duration_mm")).to_contain_text("wiersz „60”")
+    curve.fill("5 13,11\n30 12\n60 41,77")
+    expect(message(page, "depth_duration_mm")).to_contain_text("nie może maleć")
+    # The last result stays, marked
     expect(kpi(page, "q")).to_have_text(
         re.compile(rf"^{comma(expected(options)['peak_discharge_m3s'])}")
-    )  # the last result, marked
-
-
-def test_hyetograph_offers_no_euler_ii_and_a_kept_one_says_why(tab: Tab) -> None:
-    # Inputs kept before Euler II needed its curve: „Hietogram” Euler II, a typed total
-    seed_hydrograph(
-        tab,
-        kamiennik_inputs(
-            rain_source="design",
-            total_mm="40",
-            duration_min="60",
-            hyetograph_type="euler_ii",
-            peak_position="0,33",
-            timestep_min="5",
-        ),
     )
-    runs = Runs(tab.page)
-    with tab.page.expect_response(lambda answer: RUN in answer.url) as refused:
-        tab.open("#hydrograph")
-    page = tab.page
-    shapes = page.locator('[aria-labelledby="hg-shape-label"]')
-    expect(shapes.get_by_role("radio")).to_have_text(["Blokowy", "Trójkątny", "Beta"])
-    expect(shapes.locator('[aria-checked="true"]')).to_have_count(0)
-    note = page.locator(f'{LEFT} [data-euler="none"]')
-    expect(note).to_be_visible()
-    # Sent as it is, never as another storm: Hydrolog refuses it and the panel says why
-    assert refused.value.status == 400
-    assert [
-        (run["hyetograph_type"], "depth_duration_mm" in run, "peak_position" in run)
-        for run in runs.generate
-    ] == [("euler_ii", False, False)]
-    expect(page.locator(f"{LEFT} [data-form-error]")).to_contain_text(
-        "Euler II buduje się z krzywej wysokość–czas trwania"
-    )
-    expect(page.locator(BADGE)).to_have_text("Błąd danych")
-    expect(page.locator(RIGHT)).to_contain_text("Wynik pojawi się po pierwszym")
-
-    # One click moves it to PMAXTP: the depths of every duration are fetched (the kept
-    # depth has none) and Euler II runs with them
-    with (
-        run_of(page, hyetograph_type="euler_ii") as ran,
-        page.expect_response(lambda answer: PMAXTP in answer.url),
-    ):
-        note.get_by_role("button", name="Przełącz na PMAXTP").click()
-    options = ran.value.request.post_data_json
-    assert (options["total_mm"], options["depth_duration_mm"]) == (
-        101.82,
-        pmaxtp_curve("1"),
-    )
-    expect(shapes.get_by_role("radio", name="Euler II", exact=True)).to_have_attribute(
-        "aria-checked", "true"
-    )
-    shows_peak(page, options)

@@ -21,8 +21,8 @@ both into the objects the library works with:
 * :func:`table_hydrograph` -- one column of a table that is already read as a
   hydrograph, for a file that holds several (``route network``: a column per source);
 * :func:`load_depth_duration` -- an inline ``depth_duration_mm`` object *or* a
-  ``depth_duration_file`` (columns ``duration_min`` and ``depth_mm``, or the JSON of
-  ``precip pmaxtp``) -> the depth-duration curve of an Euler II storm;
+  ``depth_duration_file`` (columns ``duration_min`` and ``depth_mm``, or JSON) -> the
+  depth-duration curve of an Euler II storm;
 * :func:`read_json` -- a JSON document of a file (the network of ``route network``);
 * :func:`load_half_years` -- IMGW-PIB's half-year characteristics of one variable from
   Obserwator's export of ``pl.imgw.hydro_semiannual`` *or* its records inline
@@ -2347,9 +2347,9 @@ _CURVE_FIELD = "depth_duration_mm"
 def _curve_of_document(path: Path, document: object) -> Mapping[Any, Any] | None:
     """Return the curve a JSON document holds as an object, or ``None`` for a table.
 
-    The object is the ``depth_duration_mm`` of the document, of its ``result`` (the
-    envelope that ``precip pmaxtp --json`` prints) or the document itself (duration
-    -> depth); a list of records or an object of columns is a table.
+    The object is the ``depth_duration_mm`` of the document, of its ``result`` (a
+    result envelope) or the document itself (duration -> depth); a list of records or
+    an object of columns is a table.
     """
     source = _Source(path=path)
     if isinstance(document, list):
@@ -2357,8 +2357,8 @@ def _curve_of_document(path: Path, document: object) -> Mapping[Any, Any] | None
     if not isinstance(document, Mapping):
         source.fail(
             "expected a depth-duration curve: an object of duration [min] to depth "
-            "[mm], a table with the columns duration_min and depth_mm, or what "
-            "`precip pmaxtp --json` prints",
+            "[mm], alone or as depth_duration_mm, or a table with the columns "
+            "duration_min and depth_mm",
             reason="shape",
         )
     result = document.get("result")
@@ -2430,9 +2430,9 @@ def load_depth_duration(
     depth_duration_file : str or os.PathLike, optional
         CSV with the columns ``duration_min`` and ``depth_mm``, or JSON: such a table
         (records or columns), an object of duration -> depth, or an object with that
-        object as ``depth_duration_mm`` or ``result.depth_duration_mm`` (what
-        ``precip pmaxtp --json`` prints). The providers' lines of the file
-        (attribution columns or fields) are cited for the run.
+        object as ``depth_duration_mm`` or ``result.depth_duration_mm`` (a result
+        envelope). The providers' lines of the file (attribution columns or fields)
+        are cited for the run.
 
     Returns
     -------
@@ -2461,10 +2461,7 @@ def load_depth_duration(
             "Option 'depth_duration_mm' or 'depth_duration_file' is required: an "
             "Euler II storm is built from the depth-duration curve",
             details={"option": "depth_duration_mm", "reason": "required"},
-            hint=(
-                "Give the depths of one probability by duration, e.g. the "
-                "depth_duration_mm of `precip pmaxtp`."
-            ),
+            hint="Give the depths [mm] of one probability by duration [min].",
         )
     path = _file_path(depth_duration_file, "depth_duration_file")
     text = _read_text(path)

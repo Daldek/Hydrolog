@@ -7,17 +7,13 @@ printing (CMP-6.1): half a unit of the last printed digit of the compared value 
 the rounding of the printed inputs it is built from.
 """
 
-import json
 import math
-from pathlib import Path
 
 import numpy as np
 import pytest
 
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.precipitation import EulerIIHyetograph
-
-FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 
 # DWD, Malitz G. (2009) Stark- und Extremniederschlag im Kurzzeitbereich, slides of the
 # 2. Trierer Workshop: Folie 18 and 19, the 5-min depths [mm] of 60-min Euler type II
@@ -81,26 +77,26 @@ def wroclaw_depth_mm(duration_min: float, probability: float = 1 / 3) -> float:
 
 
 # Wdowikowski M., Kaźmierczak B., Wartalska K. et al. (2025) Atmosphere 16(3): 347,
-# Tab. 2: PMAXTP depths [mm] of Wrocław, C = 5 years, to 0.1 mm; its Euler type II storm
-# of 60 min peaks between the 15th and the 20th minute at 146,18 mm/h. The paper took
-# its 5-min values from a curve fitted through the PMAXTP points (12,18 mm against its
-# own h(5) = 12,3 mm; method not stated): 0.2 mm covers that gap.
-ATMOSPHERE_PMAXTP_MM = {5: 12.3, 10: 15.0, 15: 16.6, 30: 20.1, 45: 22.5, 60: 24.2}
+# Tab. 2: the atlas depths [mm] of Wrocław, C = 5 years, to 0.1 mm; its Euler type II
+# storm of 60 min peaks between the 15th and the 20th minute at 146,18 mm/h. The paper
+# took its 5-min values from a curve fitted through the points of the atlas (12,18 mm
+# against its own h(5) = 12,3 mm; method not stated): 0.2 mm covers that gap.
+ATMOSPHERE_CURVE_MM = {5: 12.3, 10: 15.0, 15: 16.6, 30: 20.1, 45: 22.5, 60: 24.2}
 ATMOSPHERE_PEAK_MM = 146.18 / 12
 ATMOSPHERE_TOLERANCE_MM = 0.2
 
 
-def pmaxtp_curve(site: str, probability: str, longest_min: float) -> dict[float, float]:
-    """The POT depths [mm] of a recorded PMAXTP table up to ``longest_min``."""
-    table = json.loads((FIXTURES / f"pmaxtp_{site}_pot.json").read_text("utf-8"))
-    return {
-        float(duration): depths[probability]
-        for duration, depths in table["data"]["ks"].items()
-        if float(duration) <= longest_min
-    }
-
-
-PMAXTP_TOLERANCE_MM = 0.005  # half of the 0.01 mm of the PMAXTP tables
+# Made curves over the durations of an atlas up to 12 h: a power law, whose increments
+# decrease, and one convex in ln D from 30 min on, whose 5-min increments grow there.
+DURATIONS_MIN = (5, 10, 15, 30, 45, 60, 90, 120, 180, 360, 720)
+POWER_LAW_MM = {duration: 7.0 * duration**0.3 for duration in DURATIONS_MIN}
+CONVEX_MM = dict(
+    zip(
+        DURATIONS_MIN,
+        (8.0, 10.5, 12.0, 14.0, 16.0, 17.2, 19.0, 20.0, 22.0, 26.0, 31.0),
+        strict=True,
+    )
+)
 
 
 def window_mm(blocks: np.ndarray, peak: int, size: int) -> float:
@@ -193,9 +189,9 @@ def test_wroclaw_storms_of_kazmierczak_and_kotowski_2012(
     assert (storm.times_min[peak] - 5.0, storm.times_min[peak]) == peak_interval_min
 
 
-def test_pmaxtp_storm_of_wroclaw_in_atmosphere_2025() -> None:
+def test_storm_of_wroclaw_in_atmosphere_2025() -> None:
     """60 min, C = 5 years: the peak between the 15th and the 20th minute."""
-    storm = EulerIIHyetograph(ATMOSPHERE_PMAXTP_MM).generate(24.2, 60.0, 5.0)
+    storm = EulerIIHyetograph(ATMOSPHERE_CURVE_MM).generate(24.2, 60.0, 5.0)
 
     peak = int(np.argmax(storm.intensities_mm))
     assert (storm.times_min[peak] - 5.0, storm.times_min[peak]) == (15.0, 20.0)
@@ -204,22 +200,15 @@ def test_pmaxtp_storm_of_wroclaw_in_atmosphere_2025() -> None:
     )
 
 
-@pytest.mark.parametrize("site", ["warszawa", "kamiennik"])
-@pytest.mark.parametrize("probability", ["1", "10", "50"])
-def test_pmaxtp_storms_hold_the_depths_of_the_atlas(
-    site: str, probability: str
-) -> None:
-    """The 5, 15 and 30 min around the peak hold PMAXTP's h(5), h(15), h(30)."""
-    curve = pmaxtp_curve(site, probability, 60.0)
-
-    storm = EulerIIHyetograph(curve).generate(curve[60.0], 60.0, 5.0)
+@pytest.mark.parametrize("curve", [GOELLHEIM_KOSTRA_MM, ATMOSPHERE_CURVE_MM])
+def test_storms_hold_the_depths_of_their_curve(curve: dict[int, float]) -> None:
+    """The 5, 15 and 30 min around the peak hold the curve's h(5), h(15), h(30)."""
+    storm = EulerIIHyetograph(curve).generate(curve[60], 60.0, 5.0)
 
     blocks = storm.intensities_mm
     assert int(np.argmax(blocks)) == 3
-    for size, duration in ((1, 5.0), (3, 15.0), (6, 30.0)):
-        assert largest_window_mm(blocks, size) == pytest.approx(
-            curve[duration], abs=PMAXTP_TOLERANCE_MM
-        )
+    for size, duration in ((1, 5), (3, 15), (6, 30)):
+        assert largest_window_mm(blocks, size) == pytest.approx(curve[duration])
 
 
 @pytest.mark.parametrize(
@@ -239,23 +228,20 @@ def test_peak_share_of_a_power_law_curve(duration_min: float, share: float) -> N
 # --- properties -----------------------------------------------------------------------
 
 
-@pytest.mark.parametrize(
-    "site, probability", [("kamiennik", "50"), ("warszawa", "1"), ("kamiennik", "2")]
-)
+@pytest.mark.parametrize("curve", [POWER_LAW_MM, CONVEX_MM])
 @pytest.mark.parametrize(
     "duration_min, timestep_min",
     [(15.0, 5.0), (60.0, 5.0), (180.0, 15.0), (720.0, 5.0)],
 )
 def test_every_window_around_the_peak_holds_the_depth_of_its_duration(
-    site: str, probability: str, duration_min: float, timestep_min: float
+    curve: dict[int, float], duration_min: float, timestep_min: float
 ) -> None:
     """The Euler property, also where ln D interpolation makes increments grow.
 
-    Kamiennik's p = 50 % grows from 30 to 35 min (its PMAXTP depths are convex in ln D
-    there): sorted increments would put 15.14 mm into the 30 min around the peak, not
-    h(30) = 15.01 mm.
+    The convex curve grows from 30 to 35 min by more than from 25 to 30 min: sorted
+    increments would put more than h(30) into the 30 min around the peak.
     """
-    hyetograph = EulerIIHyetograph(pmaxtp_curve(site, probability, 4320.0))
+    hyetograph = EulerIIHyetograph(curve)
 
     storm = hyetograph.generate(
         hyetograph.depth_mm(duration_min), duration_min, timestep_min
@@ -356,10 +342,10 @@ def test_a_curve_must_reach_from_the_step_to_the_duration(
     duration_min: float, timestep_min: float, uncovered: float
 ) -> None:
     """Nothing is extrapolated: the curve of 5 to 60 min serves neither 90 nor 2.5."""
-    hyetograph = EulerIIHyetograph(pmaxtp_curve("warszawa", "1", 60.0))
+    hyetograph = EulerIIHyetograph(ATMOSPHERE_CURVE_MM)
 
     with pytest.raises(InvalidParameterError) as caught:
-        hyetograph.generate(39.16, duration_min, timestep_min)
+        hyetograph.generate(24.2, duration_min, timestep_min)
 
     assert details(caught)["reason"] == "not_covered"
     assert details(caught)["option"] == "depth_duration_mm"

@@ -22,8 +22,6 @@ The cases run as they were recorded (:func:`recorded_conditions`, and :mod:`test
 the first):
 
 * on x86-64, OpenBLAS runs its Haswell kernels on one thread, whatever the processor;
-* ``precip pmaxtp``, the only command that uses the network, gets the PMAXTP answer
-  recorded in ``tests/fixtures`` (:func:`tests.conftest.recorded_fetch`);
 * the header of ``report generate``, which names the day and the version of Hydrolog,
   says :data:`REPORT_DATE` and :data:`REPORT_VERSION`.
 
@@ -63,7 +61,6 @@ from szkarpawa.testing import corpus
 import hydrolog
 from hydrolog.reports import generator
 from hydrolog.tool import TOOL
-from tests.conftest import recorded_fetch
 
 REFERENCE: Final = Path(__file__).parents[1] / "reference"
 """The corpus: ``tests/reference``."""
@@ -87,11 +84,8 @@ class _ReportDate(datetime.date):
 
 @contextlib.contextmanager
 def recorded_conditions() -> Iterator[None]:
-    """Answer PMAXTP from the recording and fix the header of the report."""
-    import obserwator
-
+    """Fix the header of the report."""
     with pytest.MonkeyPatch.context() as patch:
-        patch.setattr(obserwator, "fetch_pmaxtp", recorded_fetch())
         patch.setattr(generator, "date", _ReportDate)
         patch.setattr(hydrolog, "__version__", REPORT_VERSION)
         yield
@@ -107,7 +101,7 @@ def recorded_conditions() -> Iterator[None]:
 )
 def test_reference_corpus() -> None:
     with recorded_conditions():
-        corpus.assert_corpus(TOOL, REFERENCE, exclude=EXCLUDED, include_network=True)
+        corpus.assert_corpus(TOOL, REFERENCE, exclude=EXCLUDED)
 
 
 def record(commands: Sequence[str] = ()) -> list[Path]:
@@ -136,7 +130,6 @@ def record(commands: Sequence[str] = ()) -> list[Path]:
             REFERENCE,
             commands=list(commands) or None,
             exclude=EXCLUDED,
-            include_network=True,
         )
 
 

@@ -88,7 +88,6 @@ the message text.
 | 2 | `validation_error` | a wrong or missing option (`details.option`) |
 | 3 | `not_found` | unknown command (`details.suggestions`) or missing input file |
 | 4 | `conflict` | the output file exists ([Writing files](#3-writing-files)) |
-| 5 | `source_unavailable` | IMGW-PIB does not answer `precip pmaxtp`, the one command that uses the network |
 | 6 | `missing_dependency` | an optional extra is not installed (`hint` names it) |
 | 7 | `data_error` | a malformed input file (`details.path`, `details.reason`) |
 | 9 | `io_error` | the output cannot be written |
@@ -190,8 +189,8 @@ initial abstraction ratio (default 0.2).
 `triangular`, `beta` and `euler_ii`. The first three spread a total (`--total-mm`). `euler_ii` is
 the Euler type II storm of ATV-DVWK-A 118, built from the depth-duration curve of one probability:
 `--depth-duration-mm` (a JSON object of duration [min] to depth [mm]) or `--depth-duration-file`
-(CSV `duration_min,depth_mm`, or JSON: such an object, a table, or the output of `precip pmaxtp
---json`, whose providers' lines the result then carries). The curve must not decrease and must
+(CSV `duration_min,depth_mm`, or JSON: such an object, alone or as `depth_duration_mm`, or a table;
+the result carries the providers' lines of the file). The curve must not decrease and must
 reach from the step to the duration (depths between its points are interpolated linearly in ln D,
 nothing is extrapolated), and the duration must be a whole number of steps. The blocks are the
 increments of the curve: the first in the interval that starts at 0.3 of the duration rounded down
@@ -233,29 +232,20 @@ hydrolog precip hyetograph --hyetograph-type euler_ii --duration-min 60 --timest
 {"result": {"schema": "hydrolog-precip-hyetograph/1", "hyetograph_type": "euler_ii", "total_mm": 23.66, "n_steps": 12, "parameters": {"peak_start_min": 15.0}, "peak_intensity_mm_per_h": 101.76}}
 ```
 
-`precip pmaxtp` fetches the PMAXTP design depth of IMGW-PIB for a point in Poland (`--latitude`,
-`--longitude`, WGS84 decimal degrees), one of the atlas's durations (`--duration-min`, 5 to 4320)
-and probabilities of exceedance (`--probability-percent`, 0.01 to 99.9; the option descriptions
-list the allowed values) and `--method` `POT` (the default) or `AMP`. It is the only command that
-uses the network: Obserwator (extra `pmaxtp`) asks IMGW-PIB for the table of the point
-([ADR-0018](decisions/0018-pmaxtp-through-obserwator.md)). Pass `result.depth_mm` as `--total-mm`
-of `precip hyetograph` or `hydrograph generate`; for an Euler II storm pass
-`result.depth_duration_mm`, the depths of all 16 durations at the probability, as
-`--depth-duration-mm`, or the whole output as `--depth-duration-file`, which carries its lines
-itself. With a depth or a curve given by value, pass the envelope's `attribution` and `terms_notice`
-as `--attribution '[...]'`: every product of the depth carries PMAXTP's lines ([ADR-0028](decisions/0028-the-providers-lines-in-every-product.md);
-`result.attribution` is the source line, notice `pmaxtp_attribution`). A duration or probability the atlas lacks is
-a `validation_error` before anything is sent, a point outside the atlas one with `details.reason`
-`outside_pmaxtp`, and IMGW-PIB unreachable `source_unavailable` (exit 5). IMGW-PIB may update the
-atlas, so the same call can give another depth later.
+Hydrolog fetches no rainfall: a design storm takes the depth you give
+([ADR-0083](decisions/0083-a-design-rainfall-takes-a-typed-depth.md)). For a point in Poland
+Obserwator fetches the whole PMAXTP table of IMGW-PIB (16 durations, 27 probabilities):
 
 ```bash
-hydrolog precip pmaxtp --latitude 52.23 --longitude 21.01 --duration-min 60 --probability-percent 1 --json
+obserwator pmaxtp fetch --latitude 52.23 --longitude 21.01 --method POT --json
 ```
 
-```json output
-{"result": {"schema": "hydrolog-precip-pmaxtp/1", "depth_mm": 39.16, "method": "POT", "duration_min": 60.0, "probability_percent": 1.0, "depth_duration_mm": {"5": 21.82, "15": 28.22, "60": 39.16, "4320": 114.97}}}
-```
+Its `result.data.ks` holds the depths by duration [min] and probability [%]: the cell of one of
+each is `--total-mm` of `precip hyetograph` or `hydrograph generate`, and the depths of all durations
+at one probability are `--depth-duration-mm` of an Euler II storm. Pass all its `attribution` lines
+and its `terms_notice` as `--attribution '[...]'`: every product of the depth carries them
+([ADR-0028](decisions/0028-the-providers-lines-in-every-product.md)), and Hydrolog does not add the
+ones you leave out.
 
 ### Unit hydrograph and runoff hydrograph
 
@@ -612,7 +602,7 @@ lower = WatershedParameters(
 model = CurveNumberRunoff(tc_method="kirpich")   # the options of hydrograph generate
 
 # Euler II is built from a depth-duration curve of one probability (here Wrocław, p = 1 %, Kaźmierczak and
-# Kotowski 2012; PMAXTP's depth_duration_mm of `precip pmaxtp` is another), and its depth is the curve's at 60 min
+# Kotowski 2012), and its depth is the curve's at 60 min
 curve = {5: 13.11, 10: 20.48, 15: 24.99, 30: 33.1, 45: 38.09, 60: 41.77}
 a = Subcatchment("A", watershed=upper, runoff=model,
                  rainfall=DesignStorm(41.77, 60.0, EulerIIHyetograph(curve)))
@@ -1072,8 +1062,8 @@ A station's analyses are tens of calls; `commands batch` runs them in one proces
 once). Each line of `--input-file` is a call, `{"command": "<group> <verb>", "options": {...}}`;
 line i of `--output` is what `--json` prints for call i alone: its `hydrolog-result/1` envelope,
 or its `hydrolog-error/1` document. A failed call does not stop the others; relative paths are
-taken from the directory of the input file. A batch runs offline and writes only its output: a
-call of `precip pmaxtp` (the network), a call that gives an output option (`output`,
+taken from the directory of the input file. A batch writes only its output: a
+call that gives an output option (`output`,
 `output_dir`, `schematic`, `inject`) and a call of `commands batch` or `gui serve` get a
 `validation_error` line (`not_in_batch`). The batch's own envelope counts the calls
 (`n_calls`, `n_ok`, `n_failed`, `failed`) and lists each line in `items`; with a failed call its
@@ -1673,8 +1663,7 @@ description, and the Markdown report is written in Polish.
 
 ## 7. Exchange with Kartograf, Obserwator and Hydrograf
 
-Hydrolog does not depend on the other Nogat tools and downloads nothing, except the PMAXTP depth of
-`precip pmaxtp`, which it fetches through Obserwator (extra `pmaxtp`): other data arrives as plain
+Hydrolog depends on neither Kartograf nor Obserwator and downloads nothing: data arrives as plain
 files. Formats and the division of responsibilities are in [INTEGRATION.md](INTEGRATION.md).
 
 - **Kartograf** (spatial data) writes the clay, sand and silt rasters (SoilGrids, g/kg) of
@@ -1723,8 +1712,8 @@ Polish ids of then still lead to their parts). The hydrology behind the methods 
 
 | Section | What it does | Commands |
 |---|---|---|
-| Hydrogram zlewni | the design hydrograph of one watershed in three steps (watershed, hyetograph, model): empty on a first visit, checked for what the chosen model needs (an empty required field is an error, a value outside its applicability range a warning on its field), then recomputed after every change; under PMAXTP the depth is fetched from IMGW-PIB for the point, probability, duration and method given, not typed; Nash by Lutz estimates n and K in the same run; the guide's worked example is Kamiennik at Świerzawa | `hydrograph generate` (with `nash_estimation` for Nash by Lutz), `precip pmaxtp` for the PMAXTP depth |
-| Sieć i trasowanie | a network of subcatchments, reaches, reservoirs, junctions and an outlet, built on a canvas as in HEC-HMS's basin model editor or opened from a file or a hand-off: the network's rainfall first, then the elements, then each subcatchment in Hydrogram zlewni's three steps; checked as it is edited and routed by „Oblicz sieć” ([below](#building-a-network-in-sieć)); the guide's worked example is `hydrolog.testing.example_network_document()` | `route schematic` (the layout of the structure and Hydrolog's check), `route network`, `precip pmaxtp` for a PMAXTP depth |
+| Hydrogram zlewni | the design hydrograph of one watershed in three steps (watershed, hyetograph, model): empty on a first visit, checked for what the chosen model needs (an empty required field is an error, a value outside its applicability range a warning on its field), then recomputed after every change; the rainfall is a design hyetograph of a typed depth (Euler II: of a typed depth-duration curve) or a series; Nash by Lutz estimates n and K in the same run; the guide's worked example is Kamiennik at Świerzawa | `hydrograph generate` (with `nash_estimation` for Nash by Lutz) |
+| Sieć i trasowanie | a network of subcatchments, reaches, reservoirs, junctions and an outlet, built on a canvas as in HEC-HMS's basin model editor or opened from a file or a hand-off: the network's rainfall first, then the elements, then each subcatchment in Hydrogram zlewni's three steps; checked as it is edited and routed by „Oblicz sieć” ([below](#building-a-network-in-sieć)); the guide's worked example is `hydrolog.testing.example_network_document()` | `route schematic` (the layout of the structure and Hydrolog's check), `route network` |
 | Statystyka przepływów | flood frequency of annual maxima or of a daily series (the example: 26 annual maxima, 1998 to 2023), with the 95 % confidence interval of the quantiles as „[dolna–górna]” in the tiles and a band under the active curve, and the homogeneity of the series, computed by Statystyk at `statystyk/api/v1/` (below) | `statystyk series frequency`, `statystyk series homogeneity` |
 | Kalkulatory | the time of concentration by six methods for the watershed of Hydrogram zlewni, and fifteen single calculators | `tc watershed` and fifteen others |
 | Wszystkie polecenia | a form for every listed command of the catalog and for Statystyk's analyses (`series *`, `aggregate *`), named as their command line starts (`statystyk series trend`); no meteorology | Statystyk's analyses, and all of Hydrolog's listed commands but `gui serve`, `config show`, `commands guide`, `commands batch`, `view attribution`, and `soil hsg` and `soil hsg-stats`, whose rasters the server does not take |
@@ -1787,9 +1776,8 @@ computes every value.
 
 - **The network first.** Step 1 „Sieć” of „Dane” holds the network's name and description,
   then its time step („Krok czasowy Δt”, `timestep_min`) and „Opad sieci”, Hydrogram zlewni's
-  step 2 bound to the network: „Brak” (a network of given hydrographs needs none), PMAXTP (the
-  depth fetched by `precip pmaxtp` for the point, p, the duration and the method, and kept with
-  the inputs), a design hyetograph, or a series at Δt. It is the document's top `rainfall`, as
+  step 2 bound to the network: „Brak” (a network of given hydrographs needs none), a design
+  hyetograph of a typed depth, or a series at Δt. It is the document's top `rainfall`, as
   a run of `hydrograph generate` takes it. „Nowa sieć” opens this step, and the empty canvas
   asks for the rainfall first and the elements then; nothing is locked.
 - **Elements.** The palette has Hydrolog's five node types: „Zlewnia” (`subcatchment`, also
@@ -1819,7 +1807,7 @@ computes every value.
   fields, order, checks and (i) explanations. „Zlewnia” has the watershed, „Plik zlewni…” and
   „Wczytaj z Hydrografa”, which reads a hand-off of one watershed into the chosen node (its id,
   links and place stay); „Hietogram” starts at „Jak w sieci”, the network's rainfall in words,
-  and takes PMAXTP, a design hyetograph or a series as the node's own `rainfall`, at the
+  and takes a design hyetograph or a series as the node's own `rainfall`, at the
   network's Δt; „Hydrogram” asks for the unit hydrograph model first and then shows only its
   fields (Nash by Lutz writes `nash_estimation`). One mapping turns these inputs into the node
   and back (`subcatchmentNode`, `subcatchmentInputs` in `web/src/handoff/mapping.js`), the same
@@ -1935,8 +1923,7 @@ curl -sI https://hydrolog.example.org/nogat/og-image.png | grep -i content-type 
   is version 1 until the first release, Nogat REL-1.4: inputs kept under an earlier id, e.g.
   Sieć's `hydrolog-gui/siec/3`, move to version 1 when the section opens, and an older shape is
   dropped; those kept under a section's id before 0.11.1, e.g. `hydrolog-gui/siec/1`, move
-  to its id since, `hydrolog-gui/network/1`, the newer key winning when both are there); with them Hydrogram zlewni and Sieć keep the PMAXTP depths they fetched
-  (`pmaxtp_fetched`), so a reload does not fetch them again, and Sieć the positions,
+  to its id since, `hydrolog-gui/network/1`, the newer key winning when both are there); with them Sieć keeps the positions,
   descriptions and origins of its nodes (its history of
   „Cofnij” stays in the page's memory). The widths of the panels are `hydrolog-gui/layout/1`,
   the choice „Nie pokazuj ponownie” of the welcome dialog `hydrolog-gui/welcome/1` and the theme
@@ -1956,12 +1943,7 @@ curl -sI https://hydrolog.example.org/nogat/og-image.png | grep -i content-type 
 - **Runs go to two worker processes.** The server's two workers run the page's requests (and
   Statystyk's own two its statistics), and a run longer than 30 seconds is stopped (the notice `timeout`). A newer run of the same kind aborts
   the older one's request, which ends `cancelled` with the notice `superseded`.
-- **Only PMAXTP goes out, from the server.** Under PMAXTP, Hydrogram zlewni and Sieć (the
-  network's rainfall, or a subcatchment's own) run `precip pmaxtp` on the server once the
-  point, the probability and the duration are given (Wszystkie polecenia runs it on its
-  button): the point's coordinates and the method go to IMGW-PIB through Obserwator, which the
-  extra `gui` installs. Nothing else leaves the server, and the page itself calls only its
-  server.
+- **Nothing goes out.** No command uses the network, and the page itself calls only its server.
 - **The page loads nothing from other sites.** The server sends a Content-Security-Policy of
   `'self'` without inline scripts or styles, `X-Frame-Options: DENY` and `no-store` for the page's
   own routes (the routes of `api/v1` say how long their answer may be kept).
@@ -2184,8 +2166,8 @@ request_window = 60
 ```
 
 - **The regulamin.** The server fills the regulamin of Nogat's GUI kit (`web/nogat/nogat-terms.html`,
-  kit 1.4.0, regulamin 1.1) with these values and the blocks of Hydrolog's sources (PMAXTP,
-  IMGW-PIB, ČHMÚ), serves it at `terms.html` beside the page (`regulamin.html` answers `308` to it) and links it without a footer
+  kit 1.4.0, regulamin 1.1) with these values and the blocks of Hydrolog's sources
+  (IMGW-PIB, ČHMÚ), serves it at `terms.html` beside the page (`regulamin.html` answers `308` to it) and links it without a footer
   ([ADR-0039](decisions/0039-the-regulamin-in-the-rail-and-the-welcome-no-footer.md)): the small
   link „Regulamin” at the bottom of the rail of the sections (not in a phone's bottom bar), the
   welcome dialog's „Regulamin serwisu”, the last entry of the menu „Aplikacje” and the end of the
@@ -2283,9 +2265,9 @@ list --json` gives for every command:
 
 | Route | Answer |
 |---|---|
-| `GET /api/v1/<group>/<verb>?<option>=<value>&...` | a command whose options are all scalars, such as the `tc` methods (not `tc watershed`), `uh scs`, `cn lookup`, `precip pmaxtp`, `soil texture`, `config show` and `commands list`; `true`/`false` or `1`/`0` for a switch, each option once |
+| `GET /api/v1/<group>/<verb>?<option>=<value>&...` | a command whose options are all scalars, such as the `tc` methods (not `tc watershed`), `uh scs`, `cn lookup`, `soil texture`, `config show` and `commands list`; `true`/`false` or `1`/`0` for a switch, each option once |
 | `POST /api/v1/<group>/<verb>` | every other command, its options a JSON object in the body (at most 20 MiB); `?check=true` plans a command that has `--check` |
-| `GET /api/v1/server` | `nogat-server/1`: the tool, its version, `api` `{"1": "/api/v1"}`, its capabilities (the served groups and `jobs`) and PMAXTP's lines |
+| `GET /api/v1/server` | `nogat-server/1`: the tool, its version, `api` `{"1": "/api/v1"}`, and its capabilities (the served groups and `jobs`) |
 | `GET /api/v1/openapi.json` | OpenAPI 3.1 of every route, from the catalog |
 | `POST /api/v1/jobs` | a job of a long command, below |
 | `GET /api/v1/jobs/<id>`, `GET /api/v1/jobs/<id>/result`, `POST /api/v1/jobs/<id>/cancel` | the job, its result, its cancellation |
@@ -2343,11 +2325,8 @@ address has at most two active jobs (`429 rate_limited`, `job_limit`, `Retry-Aft
 command that is not long is `400 validation_error` (`not_a_job`). Options and results stay in
 memory only.
 
-**Caching.** A `GET` answer of a read-only command that uses no network, with status `ok`, is
-`Cache-Control: public, max-age=3600` with an `ETag` (`304` to `If-None-Match`). `precip pmaxtp`
-answers from the server's cache of a day per its options (at most 4096, the least recently used
-going first): concurrent clients of one point share one request to IMGW-PIB, and the answer is
-`public` for the cache's remaining life, with `Age`; an error is never kept. Every other answer
+**Caching.** A `GET` answer of a read-only command, with status `ok`, is
+`Cache-Control: public, max-age=3600` with an `ETag` (`304` to `If-None-Match`). Every other answer
 is `no-store`.
 
 **Errors** are `application/problem+json` documents that are also `hydrolog-error/1`: `type`
@@ -2368,7 +2347,7 @@ Links and `Location` are relative, so the proxy may publish the server under a p
 
 ## Capabilities
 
-48 commands in 17 groups. All are computed offline except `precip pmaxtp`, the only one that opens a network connection: it fetches the PMAXTP depth of IMGW-PIB through Obserwator (extra `pmaxtp`). The MCP tool is `hydrolog_` plus the command name with `_`; every command is also available as `hydrolog.run_command("<command>", **options)`. The commands Hydrolog 0.14.x kept as deprecated aliases of Statystyk's and Meteorolog's (`stats flood-frequency`, `meteo spi`, …; Nogat ECO-108, [ADR-0081](https://github.com/Daldek/Hydrolog/blob/main/docs/decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)) were removed in 0.15.0: call `statystyk` and `meteorolog`.
+47 commands in 17 groups, all computed offline. The MCP tool is `hydrolog_` plus the command name with `_`; every command is also available as `hydrolog.run_command("<command>", **options)`. The commands Hydrolog 0.14.x kept as deprecated aliases of Statystyk's and Meteorolog's (`stats flood-frequency`, `meteo spi`, …; Nogat ECO-108, [ADR-0081](https://github.com/Daldek/Hydrolog/blob/main/docs/decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)) were removed in 0.15.0: call `statystyk` and `meteorolog`.
 
 | Group | Task | CLI command | MCP tool | Python (`hydrolog.operations`, else the module named) |
 |---|---|---|---|---|
@@ -2386,7 +2365,6 @@ Links and `Location` are relative, so the proxy may publish the server under a p
 | Effective rainfall | Effective precipitation by SCS-CN | `scs effective` | `hydrolog_scs_effective` | `scs_effective` |
 | Precipitation | Areal precipitation (arithmetic, Thiessen, IDW, isohyets) | `precip areal` | `hydrolog_precip_areal` | `precip_areal` |
 | | Design hyetograph (block, triangular, Beta, Euler II) | `precip hyetograph` | `hydrolog_precip_hyetograph` | `precip_hyetograph` |
-| | PMAXTP design rainfall depth of IMGW-PIB at a point, fetched through Obserwator | `precip pmaxtp` | `hydrolog_precip_pmaxtp` | `precip_pmaxtp` |
 | Unit hydrographs | Clark unit hydrograph | `uh clark` | `hydrolog_uh_clark` | `uh_clark` |
 | | Nash cascade unit hydrograph (n and K, Lutz, urban regression) | `uh nash` | `hydrolog_uh_nash` | `uh_nash` |
 | | SCS (NRCS) unit hydrograph | `uh scs` | `hydrolog_uh_scs` | `uh_scs` |
@@ -2425,7 +2403,7 @@ Links and `Location` are relative, so the proxy may publish the server under a p
 
 Hydrolog computes the standard quantities of watershed hydrology:
 
-- design direct-runoff hydrograph (peak discharge, time to peak, volume): a block, triangular or Beta design hyetograph (Polish hietogram) of a total, or the Euler type II storm of ATV-DVWK-A 118 built from the depth-duration curve of one probability (the PMAXTP depths of `precip pmaxtp`, KOSTRA-DWD or a local formula), SCS-CN effective rainfall and an SCS, Nash, Clark or Snyder unit hydrograph;
+- design direct-runoff hydrograph (peak discharge, time to peak, volume): a block, triangular or Beta design hyetograph (Polish hietogram) of a total, or the Euler type II storm of ATV-DVWK-A 118 built from the depth-duration curve of one probability (PMAXTP, KOSTRA-DWD or a local formula), SCS-CN effective rainfall and an SCS, Nash, Clark or Snyder unit hydrograph;
 - lumped flood routing of a discharge hydrograph at a regular time step: lag (`route lag`), Muskingum with sub-reaches (`route muskingum`), Muskingum-Cunge from the slope and the channel section or celerity of the reach (`route muskingum-cunge`), a cascade of linear reservoirs with an exact kernel for any time step (`route cascade`) and a reservoir or a reach with a storage-outflow table, by storage indication (`route level-pool`), and down a river network of subcatchments, reaches, reservoirs and junctions described in a JSON document (`route network`); in Python the network is made of objects, a subcatchment given its hydrograph or making it from a watershed and a rainfall of its own (a design storm or a record, SCS-CN and a unit hydrograph), and `ControlPointNetwork` builds it as an application picks points on the streams, outlet first; the outflow is returned or written to a CSV file that the next `route` command reads, a network writes one file per node;
 - time of concentration (Kirpich, NRCS, Giandotti, FAA, Kerby, Kerby-Kirpich), TR-55 curve numbers (CN) and the area-weighted CN of a watershed;
 - hydrologic soil groups (HSG) from clay, sand and silt rasters such as SoilGrids;
@@ -2447,7 +2425,7 @@ The same commands run from Python, from a shell or a CI job, from an AI agent ov
 ## Related tools
 
 - [Kartograf](https://github.com/Daldek/Kartograf) downloads Polish and Czech geodata (elevation, land cover, soils); the `files[].path` values in the `--json` result of `kartograf soil download --output-dir DIR` are the clay, sand and silt rasters of `soil hsg`.
-- [Obserwator](https://github.com/Daldek/Obserwator) provides IMGW-PIB and CHMU series: `obserwator series export --output FILE` writes the CSV that `--input-file` of the `stats` and `hydrometrics` commands (and of Statystyk's and Meteorolog's) reads; `precip pmaxtp` (extra `pmaxtp`) fetches the PMAXTP design precipitation of a point through it, the `--total-mm` of a design storm and, with the depths of all durations at the probability, the curve of an Euler II storm.
+- [Obserwator](https://github.com/Daldek/Obserwator) provides IMGW-PIB and CHMU series: `obserwator series export --output FILE` writes the CSV that `--input-file` of the `stats` and `hydrometrics` commands (and of Statystyk's and Meteorolog's) reads; `obserwator pmaxtp fetch` fetches the PMAXTP table of a point, whose depths are typed as the `--total-mm` of a design storm or, for all durations at one probability, as the curve of an Euler II storm.
 - [Statystyk](https://github.com/Daldek/Statystyk) computes the general statistics of a series (frequency, trend, homogeneity, duration curves, seasonality, harmonics, threshold events, daily and monthly aggregates); Hydrolog's hydrological statistics and its GUI use it. [Meteorolog](https://github.com/Daldek/Meteorolog) computes the climatology of a weather station. Both are Nogat computation tools on [Szkarpawa](https://github.com/Daldek/Szkarpawa), as Hydrolog is.
 - [Hydrograf](https://github.com/Daldek/Hydrograf) is a web app for watershed delineation and design hydrographs built on Hydrolog; watersheds travel as `WatershedParameters` JSON, and watersheds and the networks it delineates at control points as hand-offs `nogat-handoff/1` with the origin of each node ([docs/INTEGRATION.md](https://github.com/Daldek/Hydrolog/blob/main/docs/INTEGRATION.md)).
 - [Retman](https://github.com/Daldek/Retman) is a Polish natural-language command layer over the ecosystem tools; it is designed to drive Hydrolog through the command layer (`hydrolog.operations`).
@@ -2475,16 +2453,15 @@ hydrolog commands guide --format llms --output guide.txt --check --json
 
 ## Installation details
 
-Hydrolog needs Python 3.12 or newer, Git and [uv](https://docs.astral.sh/uv/getting-started/installation/); it is not on PyPI and is installed from a release tag of its Git repository. `uv tool install "hydrolog[gui] @ git+https://github.com/Daldek/Hydrolog.git@v0.14.2"` installs the CLI and the web GUI (the `gui` extra adds Starlette, uvicorn and Obserwator); `uv tool install "git+https://github.com/Daldek/Hydrolog.git@v0.14.2"` installs the CLI without the GUI, and `uv add "hydrolog @ git+https://github.com/Daldek/Hydrolog.git@v0.14.2"` adds the Python library to a uv project. `hydrolog --version` prints the installed version. `hydrolog gui serve` opens <http://127.0.0.1:8070/> (open it yourself if the browser does not); Ctrl+C stops it, and it has no sign-in ([Running it as a service behind a proxy](#running-it-as-a-service-behind-a-proxy)). MCP client setup: [5. The MCP server](#5-the-mcp-server).
+Hydrolog needs Python 3.12 or newer, Git and [uv](https://docs.astral.sh/uv/getting-started/installation/); it is not on PyPI and is installed from a release tag of its Git repository. `uv tool install "hydrolog[gui] @ git+https://github.com/Daldek/Hydrolog.git@v0.14.2"` installs the CLI and the web GUI (the `gui` extra adds Starlette and uvicorn); `uv tool install "git+https://github.com/Daldek/Hydrolog.git@v0.14.2"` installs the CLI without the GUI, and `uv add "hydrolog @ git+https://github.com/Daldek/Hydrolog.git@v0.14.2"` adds the Python library to a uv project. `hydrolog --version` prints the installed version. `hydrolog gui serve` opens <http://127.0.0.1:8070/> (open it yourself if the browser does not); Ctrl+C stops it, and it has no sign-in ([Running it as a service behind a proxy](#running-it-as-a-service-behind-a-proxy)). MCP client setup: [5. The MCP server](#5-the-mcp-server).
 
-Optional dependencies are extras; add them in brackets, for example `"hydrolog[raster,mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.14.2"`. Without extras, the library, the CLI and every command except the two raster commands, `precip pmaxtp`, `gui serve` and `hydrolog server` run on NumPy, SciPy, platformdirs and [Szkarpawa](https://github.com/Daldek/Szkarpawa) (`szkarpawa`, the framework of the Nogat computation tools that makes Hydrolog's CLI, MCP and REST interfaces from its catalog, installed from its Git tag).
+Optional dependencies are extras; add them in brackets, for example `"hydrolog[raster,mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.14.2"`. Without extras, the library, the CLI and every command except the two raster commands, `gui serve` and `hydrolog server` run on NumPy, SciPy, platformdirs and [Szkarpawa](https://github.com/Daldek/Szkarpawa) (`szkarpawa`, the framework of the Nogat computation tools that makes Hydrolog's CLI, MCP and REST interfaces from its catalog, installed from its Git tag).
 
 | Extra | Brings | Needed for |
 |---|---|---|
 | `raster` | rasterio, pyproj | `soil hsg` and `soil hsg-stats` (GeoTIFF rasters) |
 | `mcp` | mcp >= 2.3, < 3 | the MCP server |
-| `pmaxtp` | obserwator >= 3.1.0, < 4 | `precip pmaxtp` (the PMAXTP depth of IMGW-PIB, over the network) |
-| `server` | starlette, uvicorn, obserwator | the REST server (`hydrolog server`) |
-| `gui` | starlette, uvicorn, obserwator | the web GUI (`hydrolog gui serve`) |
+| `server` | starlette, uvicorn | the REST server (`hydrolog server`) |
+| `gui` | starlette, uvicorn | the web GUI (`hydrolog gui serve`) |
 | `viz` | matplotlib, seaborn | plots in `hydrolog.visualization` (Python only, outside the command catalog) |
 | `all` | all of the above | everything |

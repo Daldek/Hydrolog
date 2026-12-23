@@ -7,6 +7,8 @@
 - Amended by [ADR-0080](0080-hydrolog-on-szkarpawa.md) (2026-12-07): the registry and the error module are
   Szkarpawa's copies (`schemas/nogat/` and `scripts/generate_errors.py` removed); `ERROR_CODES` keeps the 12 codes
   Hydrolog ends a call with
+- Amended by [ADR-0083](0083-a-design-rainfall-takes-a-typed-depth.md) (2026-12-23): `ERROR_CODES` loses
+  `source_unavailable`; no command uses the network
 
 ## Context
 

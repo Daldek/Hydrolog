@@ -1237,8 +1237,8 @@ def route_network(
         ``hydrolog-plan/1`` document of the files. Without either there is nothing to
         plan and the result is computed as usual.
     attribution : list of str, optional
-        Lines of the providers of the network's data (ADR-0028), e.g. those of
-        ``precip pmaxtp`` whose depth is a rainfall's ``total_mm``; the envelope, the
+        Lines of the providers of the network's data (ADR-0028), e.g. those of the
+        source of a rainfall's ``total_mm``; the envelope, the
         tables and the schematic carry them, with those of the document
         (``attribution`` and ``terms_notice`` at its top) and of ``inflows_file``.
 

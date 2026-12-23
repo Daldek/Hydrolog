@@ -2,8 +2,7 @@
 
 ``commands batch`` is the framework's (Szkarpawa's
 ``tests/unit/test_batch.py``); here only the calls of Hydrolog's commands that a batch
-refuses: one that goes online (``precip pmaxtp``), one that writes a file and Hydrolog's
-server (``gui serve``).
+refuses: one that writes a file and Hydrolog's server (``gui serve``).
 """
 
 from __future__ import annotations
@@ -66,17 +65,10 @@ def batch(calls: Path, **options: object) -> tuple[dict, list[dict]]:
 
 
 class TestBatch:
-    def test_a_call_that_goes_online_writes_a_file_or_serves_is_refused(self, station):
+    def test_a_call_that_writes_a_file_or_serves_is_refused(self, station):
         hydrograph = {"times_min": [0, 10, 20, 30], "discharge_m3s": [0, 5, 2, 0]}
         path = write_calls(
             station,
-            call(
-                "precip pmaxtp",
-                latitude=51.0,
-                longitude=16.0,
-                duration_min=60,
-                probability_percent=1,
-            ),
             call("route lag", lag_min=10, output="routed.csv", **hydrograph),
             call("gui serve"),
             call("route lag", lag_min=10, **hydrograph),
@@ -86,16 +78,14 @@ class TestBatch:
         assert [item["status"] for item in envelope["items"]] == [
             "failed",
             "failed",
-            "failed",
             "ok",
         ]
-        assert [d["details"]["reason"] for d in documents[:3]] == [
-            "not_in_batch",
+        assert [d["details"]["reason"] for d in documents[:2]] == [
             "not_in_batch",
             "not_in_batch",
         ]
         assert not (station / "routed.csv").exists()
-        assert documents[3]["result"]["outflow_peak_m3s"] > 0
+        assert documents[2]["result"]["outflow_peak_m3s"] > 0
 
 
 class TestHalfYearsInTheFrequencyCommands:

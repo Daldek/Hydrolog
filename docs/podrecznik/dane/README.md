@@ -115,8 +115,8 @@ SCS dla prawdopodobieństw 10, 2, 1, 0,5 i 0,1 %; wiersze 6–10: metoda Lutza d
 prawdopodobieństw; wiersze 11–19: warianty tabeli „Co najbardziej zmienia wynik” w jej kolejności.
 
 Wysokości opadu to kwantyle `ks` i górna granica `sg` z tablicy PMAXTP IMGW-PIB punktu przekroju
-Kamiennika (51,01544° N, 15,88984° E, metoda POT) zapisanej w repozytorium Hydrologa w listopadzie
-2026 r. (`tests/fixtures/pmaxtp_kamiennik_pot.json`); plik napisano ręcznie 11 grudnia 2026 r.
+Kamiennika (51,01544° N, 15,88984° E, metoda POT) pobranej w listopadzie 2026 r.; plik napisano ręcznie
+11 grudnia 2026 r.
 
 ```sh
 hydrolog commands batch --input-file docs/podrecznik/dane/kamiennik_studium.jsonl --output kamiennik_wyniki.jsonl

@@ -17,10 +17,9 @@ written by hand below, and so are the network ``hydrolog-network/1`` that ``rout
 network`` reads (its fields come from the options of the catalog), the schematic of a
 network ``hydrolog-network-schematic/1``, which ``route network`` returns in its result
 and draws as SVG and ``route schematic`` returns as its result,
-``hydrolog-gui-serve/1``, whose only example is a plan (the server blocks until it is
-stopped), and ``hydrolog-precip-pmaxtp/1``, whose example fetches from IMGW-PIB (the
-script runs offline); ``hydrolog-commands/1`` is the Nogat ``commands-1`` schema (its
-copy is Szkarpawa's, ``szkarpawa.schemas``).
+and ``hydrolog-gui-serve/1``, whose only example is a plan (the server blocks until it
+is stopped); ``hydrolog-commands/1`` is the Nogat ``commands-1`` schema (its copy is
+Szkarpawa's, ``szkarpawa.schemas``).
 
 Usage::
 
@@ -503,8 +502,8 @@ def _network_document(schema_id: str) -> dict[str, Any]:
             "rain of the subcatchments that have none; `timestep_min` fixes the time "
             "step of the network. Every node may have a `description` and a "
             "`position` in the grid of the schematic, and the network a `description` "
-            "(ADR-0023); they change no calculation. A network of data of IMGW-PIB or "
-            "ČHMÚ (a PMAXTP depth) may carry `attribution` and `terms_notice`, the "
+            "(ADR-0023); they change no calculation. A network of data of a provider "
+            "(IMGW-PIB, ČHMÚ) may carry `attribution` and `terms_notice`, the "
             "lines their terms require (ADR-0028), which `route network` carries into "
             "its result and files."
         ),
@@ -923,7 +922,6 @@ def _hand_written() -> dict[str, dict[str, Any]]:
     series_id = "hydrolog-series/1"
     schematic_id = SCHEMATIC_SCHEMA
     serve_id = "hydrolog-gui-serve/1"
-    pmaxtp_id = "hydrolog-precip-pmaxtp/1"
     return {
         network_id: _network_document(network_id),
         series_id: _series_document(series_id),
@@ -944,42 +942,6 @@ def _hand_written() -> dict[str, dict[str, Any]]:
                 "url": {"type": "string"},
                 "started_at": {"type": "string"},
                 "stopped_at": {"type": "string"},
-            },
-        },
-        pmaxtp_id: {
-            "$schema": "https://json-schema.org/draft/2020-12/schema",
-            "$id": f"{BASE}/hydrolog-precip-pmaxtp-1.schema.json",
-            "title": pmaxtp_id,
-            "description": (
-                "The PMAXTP depth of IMGW-PIB that `precip pmaxtp` fetches through "
-                "Obserwator for a point, a duration and a probability, with the "
-                "depths of every duration at the probability (`depth_duration_mm`, "
-                "the curve of an Euler II storm) and the source line the terms of "
-                "PMAXTP prescribe (ADR-0018, ADR-0028); the envelope's `attribution` "
-                "and `terms_notice` have every line. Unknown fields are allowed: "
-                "adding optional fields keeps the version (AGI-4.1)."
-            ),
-            "type": "object",
-            "required": [
-                "schema",
-                "depth_mm",
-                "latitude",
-                "longitude",
-                "method",
-                "duration_min",
-                "probability_percent",
-                "attribution",
-            ],
-            "properties": {
-                "schema": {"const": pmaxtp_id},
-                "depth_mm": {"type": "number"},
-                "latitude": {"type": "number"},
-                "longitude": {"type": "number"},
-                "method": {"type": "string"},
-                "duration_min": {"type": "number"},
-                "probability_percent": {"type": "number"},
-                "attribution": {"type": "string"},
-                "depth_duration_mm": {"type": "object"},
             },
         },
         plan_id: _plan_document(plan_id),

@@ -30,12 +30,6 @@ example of Sieć (``web/guide/examples/hydrolog_network_example.json``, eight no
 with „Plik sieci…”. ``sources_shown(page, section)`` gives the lines a view's strip of
 the providers' lines shows, ``sources_listed(page, section)`` those its dialog lists.
 
-``precip pmaxtp`` is the one command that goes to IMGW-PIB (ADR-0018): every tab
-answers the page's calls of its route (``GET api/v1/precip/pmaxtp?…``) in this process
-(``pmaxtp_route()``), Obserwator reading the PMAXTP table recorded at Kamiennik's
-outlet, so the tests stay offline; a test routes ``PMAXTP_RUN`` on its page to answer
-otherwise.
-
 Pure JavaScript modules are tested in a tab, without Node::
 
     tab.open()
@@ -66,13 +60,10 @@ from playwright.sync_api import (
     ConsoleMessage,
     Page,
     Playwright,
-    Route,
     expect,
     sync_playwright,
 )
 from playwright.sync_api import Error as PlaywrightError
-
-from tests.conftest import recorded_fetch, recorded_pmaxtp
 
 PREFIX = "/m/hydrolog"
 """Where the test host mounts the app, as Nogat's host would."""
@@ -118,11 +109,6 @@ GUIDE_NETWORK = (
 """The guide's worked example of Sieć (``example_network_document()``)."""
 NASH_TYPED = {"area_km2": "45,3", "n": "3", "k_min": "30"}
 """The guide's worked example of Wszystkie polecenia: ``uh nash`` by n and K."""
-PMAXTP_TABLE = FIXTURES / "pmaxtp_kamiennik_pot.json"
-"""IMGW-PIB's PMAXTP answer at Kamiennik's outlet (51.01544, 15.88984, POT), recorded
-on 2026-11-04 as Obserwator returns it: 12 h at 1 % is 101.82 mm."""
-PMAXTP_RUN = "**/api/v1/precip/pmaxtp*"
-"""The page's calls of ``precip pmaxtp`` (a ``GET`` with the options in the query)."""
 REMOVED_ROUTE = re.compile(
     r"/api/(?:run|format|files|session|commands|schemas)(?:[/?]|$)"
     r"|/api/v1/stats/(?:flood-frequency|mann-kendall|homogeneity|harmonics|seasonality"
@@ -133,80 +119,6 @@ REMOVED_ROUTE = re.compile(
 server`` and those of Hydrolog's commands that Statystyk and Meteorolog took over in
 0.14.0 and Hydrolog 0.15.0 removed (Nogat ECO-108; the page runs Statystyk's at
 ``statystyk/api/v1/`` and no meteorology): no request of the page may reach them."""
-KAMIENNIK_POINT = {"latitude": 51.01544, "longitude": 15.88984}
-"""Kamiennik's outlet at Świerzawa in Hydrograf (WGS84): the guide's PMAXTP point."""
-
-
-def pmaxtp_curve(probability: str = "1") -> dict[str, float]:
-    """Return the depth [mm] of every duration of :data:`PMAXTP_TABLE` at
-    ``probability`` [%], by duration [min] as text: the ``depth_duration_mm`` that
-    ``precip pmaxtp`` answers there (the curve of an Euler II storm)."""
-    table: dict[str, dict[str, float]] = recorded_pmaxtp(PMAXTP_TABLE)["data"]["ks"]
-    return {duration: float(depths[probability]) for duration, depths in table.items()}
-
-
-def pmaxtp_answer(
-    options: dict[str, Any], fetch: Callable[..., Any] | None = None
-) -> tuple[int, dict[str, Any]]:
-    """Return the server's answer to ``precip pmaxtp`` with ``options``, made here.
-
-    The worker's own code runs in this process with Obserwator answering from
-    :data:`PMAXTP_TABLE`, or from ``fetch`` (a stand-in of ``obserwator.fetch_pmaxtp``):
-    the HTTP status and the ``hydrolog-result/1`` envelope or the problem document
-    (also ``hydrolog-error/1``, its title in Polish) the page receives, without the
-    network.
-    """
-    import obserwator
-    from szkarpawa.server._problems import from_document
-    from szkarpawa.server._worker import handle
-
-    from hydrolog.tool import TOOL
-
-    request = {"command": "precip pmaxtp", "options": options, "root": str(FIXTURES)}
-    with mock.patch.object(
-        obserwator, "fetch_pmaxtp", fetch or recorded_fetch(PMAXTP_TABLE)
-    ):
-        reply = handle(TOOL, request)
-    document: dict[str, Any] = reply["document"]
-    if not reply["error"]:
-        return 200, document
-    problem = from_document(
-        document,
-        tool=TOOL.name,
-        instance="/api/v1/precip/pmaxtp",
-        lang="pl",
-        location="query",
-    )
-    return int(problem["status"]), problem
-
-
-def pmaxtp_options(url: str) -> dict[str, Any]:
-    """Return the options of a call of ``precip pmaxtp`` at ``url``, as the server
-    reads its query."""
-    from szkarpawa.server._routes import query_options, served_commands
-
-    from hydrolog.tool import TOOL
-
-    served = next(
-        item for item in served_commands(TOOL) if item.command.name == "precip pmaxtp"
-    )
-    items = urllib.parse.parse_qsl(urllib.parse.urlsplit(url).query)
-    return query_options(served, items)
-
-
-def pmaxtp_route(fetch: Callable[..., Any] | None = None) -> Callable[[Route], None]:
-    """Return a route handler that answers the page's ``precip pmaxtp`` here."""
-
-    def answer(route: Route) -> None:
-        status, document = pmaxtp_answer(pmaxtp_options(route.request.url), fetch)
-        content_type = (
-            "application/json" if status == 200 else "application/problem+json"
-        )
-        route.fulfill(
-            status=status, body=json.dumps(document), content_type=content_type
-        )
-
-    return answer
 
 
 def load_network(page: Page, *files: Path) -> None:
@@ -276,12 +188,10 @@ def kamiennik_inputs(**changes: Any) -> dict[str, Any]:
     """Return Hydrogram zlewni's stored inputs of the guide's worked example.
 
     The watershed is ``kamiennik.json`` as „Plik zlewni…” reads it (the file its
-    origin); the storm is PMAXTP at the outlet (``KAMIENNIK_POINT``), p 1 %, 12 h, POT,
-    with the depth remembered as fetched there: 105 mm, the mockup's (IMGW-PIB's atlas
-    gives 101,82 mm, which a fetch answers), the depth also typed for „Hietogram”;
-    Beta (2; 5), Δt 10 min, the model SCS with tc by Kirpich, AMC II, and Clark's R/tc
-    0,5: the mockup's runs. ``changes`` replace inputs (``watershed`` replaces the
-    typed watershed, not its origin).
+    origin); the storm is the mockup's 105 mm typed for 12 h, Beta (2; 5), Δt 10 min,
+    the model SCS with tc by Kirpich, AMC II, and Clark's R/tc 0,5: the mockup's runs.
+    ``changes`` replace inputs (``watershed`` replaces the typed watershed, not its
+    origin).
     """
     inputs: dict[str, Any] = {
         "watershed": {
@@ -298,25 +208,14 @@ def kamiennik_inputs(**changes: Any) -> dict[str, Any]:
         "tc_method": "kirpich",
         "tc_manual": False,
         "tc_min": "",
-        "rain_source": "pmaxtp",
-        "pmaxtp_latitude": input_text(KAMIENNIK_POINT["latitude"]),
-        "pmaxtp_longitude": input_text(KAMIENNIK_POINT["longitude"]),
-        "pmaxtp_probability_pct": "1",
-        "pmaxtp_duration_min": "720",
-        "pmaxtp_method": "POT",
-        "pmaxtp_fetched": {
-            **KAMIENNIK_POINT,
-            "duration_min": 720,
-            "probability_percent": 1,
-            "method": "POT",
-            "depth_mm": 105,
-        },
+        "rain_source": "design",
         "total_mm": "105",
-        "duration_min": "",
+        "duration_min": "720",
         "hyetograph_type": "beta",
         "alpha": "2",
         "beta": "5",
         "peak_position": "",
+        "depth_duration_mm": "",
         "values": "",
         "timestep_min": "10",
         "amc": "II",
@@ -601,7 +500,6 @@ def new_tab(
         base = served.prefixed if prefixed else served.base
         tab = Tab(context.new_page(), base)
         tab.watch()
-        context.route(PMAXTP_RUN, pmaxtp_route())
         if not welcome:
             tab.page.add_init_script(WELCOME_OFF)
         opened.append((context, tab))

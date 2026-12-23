@@ -60,10 +60,8 @@ from hydrolog.operations.network import NetworkAnalysis, network_stats
 from hydrolog.operations.precip import (
     ArealPrecipitationResult,
     PrecipHyetographResult,
-    PrecipPmaxtpResult,
     precip_areal,
     precip_hyetograph,
-    precip_pmaxtp,
 )
 from hydrolog.operations.report import ReportResult, report_generate
 from hydrolog.operations.route import (
@@ -137,10 +135,8 @@ __all__ = [
     # precip
     "ArealPrecipitationResult",
     "PrecipHyetographResult",
-    "PrecipPmaxtpResult",
     "precip_areal",
     "precip_hyetograph",
-    "precip_pmaxtp",
     # uh
     "UhResult",
     "uh_clark",

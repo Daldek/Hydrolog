@@ -1,8 +1,7 @@
-"""Operations of the group ``precip``: design hyetographs, PMAXTP, areal precipitation.
+"""Operations of the group ``precip``: design hyetographs and areal precipitation.
 
-Wrappers over the hyetograph generators of :mod:`hydrolog.precipitation.hyetograph`, the
-PMAXTP depths of IMGW-PIB fetched through Obserwator (:mod:`hydrolog._pmaxtp`) and the
-interpolation functions of :mod:`hydrolog.precipitation.interpolation`.
+Wrappers over the hyetograph generators of :mod:`hydrolog.precipitation.hyetograph` and
+the interpolation functions of :mod:`hydrolog.precipitation.interpolation`.
 :func:`build_hyetograph` is shared with ``hydrograph generate``.
 """
 
@@ -16,12 +15,6 @@ import numpy as np
 from numpy.typing import NDArray
 from szkarpawa import JsonResultMixin, Notice, OperationOutput, cite
 
-from hydrolog._attribution import (
-    PMAXTP_SOURCE,
-    PMAXTP_TERMS_URL,
-    Attribution,
-)
-from hydrolog._pmaxtp import PmaxtpMethod, fetch_depth
 from hydrolog.catalog.inputs import load_depth_duration, load_stations
 from hydrolog.catalog.notices import notice
 from hydrolog.operations._common import (
@@ -53,11 +46,9 @@ __all__ = [
     "ArealPrecipitationResult",
     "HyetographType",
     "PrecipHyetographResult",
-    "PrecipPmaxtpResult",
     "build_hyetograph",
     "precip_areal",
     "precip_hyetograph",
-    "precip_pmaxtp",
 ]
 
 HyetographType = Literal["block", "triangular", "beta", "euler_ii"]
@@ -108,42 +99,6 @@ class PrecipHyetographResult(JsonResultMixin):
     times_min: NDArray[np.float64]
     depths_mm: NDArray[np.float64]
     intensities_mm_per_h: NDArray[np.float64]
-
-
-@dataclass
-class PrecipPmaxtpResult(JsonResultMixin):
-    """PMAXTP depth of IMGW-PIB for a point, a duration and a probability.
-
-    Attributes
-    ----------
-    depth_mm : float
-        Maximum precipitation of the duration at the probability [mm].
-    latitude, longitude : float
-        The point [degrees, WGS84].
-    method : str
-        ``"POT"`` or ``"AMP"``.
-    duration_min : float
-        Duration [min].
-    probability_percent : float
-        Probability of exceedance [%].
-    attribution : str
-        The source line that the terms of PMAXTP prescribe (PS of Nogat DEV-20.2);
-        the envelope's ``attribution`` and ``terms_notice`` have every line.
-    depth_duration_mm : dict of int to float
-        The depth [mm] of every PMAXTP duration [min] at the probability: the
-        depth-duration curve of the point, which ``precip hyetograph`` and
-        ``hydrograph generate`` take as ``depth_duration_mm`` for an Euler II storm
-        (in JSON the durations are the keys, ``"5"`` ... ``"4320"``).
-    """
-
-    depth_mm: float
-    latitude: float
-    longitude: float
-    method: str
-    duration_min: float
-    probability_percent: float
-    attribution: str
-    depth_duration_mm: dict[int, float]
 
 
 @dataclass
@@ -345,15 +300,14 @@ def precip_hyetograph(
         Relative peak position in (0, 1) (``triangular`` type, default 0.5).
     depth_duration_mm : Mapping, optional
         The depth-duration curve of one probability for ``euler_ii``: duration [min]
-        (an object key) -> depth [mm], e.g. the ``depth_duration_mm`` of ``precip
-        pmaxtp``; not decreasing, from the step to the duration; depths between its
-        points are interpolated linearly in ln D.
+        (an object key) -> depth [mm]; not decreasing, from the step to the duration;
+        depths between its points are interpolated linearly in ln D.
     depth_duration_file : str, optional
-        The curve from a file instead (CSV ``duration_min,depth_mm`` or JSON, also
-        what ``precip pmaxtp --json`` prints, whose lines it then carries).
+        The curve from a file instead (CSV ``duration_min,depth_mm`` or JSON, whose
+        attribution lines the envelope then carries).
     attribution : list of str, optional
-        Lines of the providers of ``total_mm`` or of the curve (ADR-0028), e.g. those
-        of ``precip pmaxtp``; the envelope carries them.
+        Lines of the providers of ``total_mm`` or of the curve (ADR-0028); the
+        envelope carries them.
 
     Returns
     -------
@@ -396,73 +350,6 @@ def precip_hyetograph(
         intensities_mm_per_h=rates,
     )
     return OperationOutput(result)
-
-
-def precip_pmaxtp(
-    *,
-    latitude: float,
-    longitude: float,
-    duration_min: float,
-    probability_percent: float,
-    method: PmaxtpMethod = "POT",
-) -> OperationOutput:
-    """PMAXTP depth of IMGW-PIB for a point (``precip pmaxtp``), fetched from the web.
-
-    Obserwator (extra ``pmaxtp``) fetches the PMAXTP table of the point from IMGW-PIB;
-    the depth is its cell of ``duration_min`` and ``probability_percent``. It is the
-    ``total_mm`` of a design hyetograph of that duration (``precip hyetograph``,
-    ``hydrograph generate``); the depths of every duration at the probability
-    (``depth_duration_mm``) are the curve of an Euler II storm.
-
-    Parameters
-    ----------
-    latitude, longitude : float
-        A point in Poland [degrees, WGS84].
-    duration_min : float
-        Duration [min], one of the PMAXTP tables: 5, 10, 15, 30, 45, 60, 90, 120, 180,
-        360, 720, 1080, 1440, 2160, 2880 or 4320.
-    probability_percent : float
-        Probability of exceedance [%], one of the PMAXTP tables: 0.01, 0.02, 0.03,
-        0.05, 0.1, 0.2, 0.3, 0.5, 1, 2, 3, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95,
-        98, 98.5, 99, 99.5 or 99.9.
-    method : {"POT", "AMP"}, optional
-        Estimation method, by default POT (IMGW-PIB recommends it for p >= 50 % and
-        treats AMP and POT as equivalent below).
-
-    Returns
-    -------
-    OperationOutput
-        :class:`PrecipPmaxtpResult`, the notice ``pmaxtp_attribution`` and the lines
-        of PMAXTP (attribution PS, PP, M; the terms link RK; ADR-0028), which every
-        product of the depth carries.
-
-    Raises
-    ------
-    InvalidParameterError
-        If the duration, the probability or the method is not one of PMAXTP, or the
-        point lies outside the atlas (``details.option`` ``latitude``).
-    MissingDependencyError
-        If Obserwator is not installed (extra ``pmaxtp``).
-    HydrologError
-        Code ``source_unavailable`` when IMGW-PIB does not answer.
-    InputDataError
-        If the answer of IMGW-PIB cannot be read.
-    """
-    depth = fetch_depth(latitude, longitude, duration_min, probability_percent, method)
-    result = PrecipPmaxtpResult(
-        depth_mm=depth.depth_mm,
-        latitude=depth.latitude,
-        longitude=depth.longitude,
-        method=depth.method,
-        duration_min=depth.duration_min,
-        probability_percent=depth.probability_percent,
-        attribution=PMAXTP_SOURCE,
-        depth_duration_mm=dict(depth.depth_duration_mm),
-    )
-    attribution = notice(
-        "pmaxtp_attribution", attribution=PMAXTP_SOURCE, terms_url=PMAXTP_TERMS_URL
-    )
-    return OperationOutput(result, [attribution], attribution=Attribution.of("pmaxtp"))
 
 
 _STATION_METHODS = ("arithmetic", "thiessen", "idw")

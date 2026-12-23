@@ -1290,9 +1290,8 @@ minucie, objętość 1,0000 mm. Wpływ $R$ na hydrogram projektowy pokazuje tab
 Łańcuch obliczeń dla Kamiennika w Świerzawie:
 
 - opad: maksymalny opad o czasie trwania 12 h (720 min) i prawdopodobieństwie przewyższenia
-  $p$ = 1 % z PMAXTP IMGW-PIB (metoda POT), 101,82 mm (rozdz. 2, plik
-  `tests/fixtures/pmaxtp_kamiennik_pot.json`); hietogram Beta o parametrach domyślnych (2; 5), krok
-  10 min;
+  $p$ = 1 % z PMAXTP IMGW-PIB (metoda POT), 101,82 mm (rozdz. 2, przykład 2.3); hietogram Beta
+  o parametrach domyślnych (2; 5), krok 10 min;
 - opad efektywny: SCS-CN, CN = 65, AMC II, $\lambda$ = 0,2; retencja maksymalna $S$ = 136,77 mm,
   straty początkowe 27,35 mm, opad efektywny 26,25 mm, współczynnik odpływu 0,258 (rozdz. 3);
 - czas koncentracji (modele SCS i Clarka): Kerby–Kirpich, 208,63 min (rozdz. 4);

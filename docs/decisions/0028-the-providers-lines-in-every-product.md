@@ -13,6 +13,8 @@
   lines and the terms notice
 - Amended by [ADR-0040](0040-cp-without-the-detail-of-processing.md) (2026-11-14): point 1, CP is „Dane ČHMÚ
   zostały przetworzone”, once, and an older CP with its detail is read as it
+- Amended by [ADR-0083](0083-a-design-rainfall-takes-a-typed-depth.md) (2026-12-23): Hydrolog no longer knows PMAXTP's
+  lines; given with a depth, they are carried verbatim and not completed
 
 ## Context
 

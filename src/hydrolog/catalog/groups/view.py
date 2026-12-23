@@ -33,7 +33,7 @@ COMMANDS: tuple[Command, ...] = (
         description=(
             "The attribution and terms lines that the terms of each data provider "
             "Hydrolog knows require on a product of its data (Nogat DEV-20): `imgw`, "
-            "`imgw_hydro` (IMGW-PIB), `pmaxtp`, `chmu`, `soilgrids`; and the lines "
+            "`imgw_hydro` (IMGW-PIB), `chmu`, `soilgrids`; and the lines "
             "Nogat retired, each with the line that replaces it (null: dropped). For a "
             "client that shows a provider's data without a run; a run carries its own "
             "lines."
@@ -41,7 +41,7 @@ COMMANDS: tuple[Command, ...] = (
         description_pl=(
             "Wiersze przypisania i regulaminów, których regulamin każdego znanego "
             "Hydrologowi dostawcy danych wymaga na produkcie z jego danymi (Nogat "
-            "DEV-20): `imgw`, `imgw_hydro` (IMGW-PIB), `pmaxtp`, `chmu`, `soilgrids`; "
+            "DEV-20): `imgw`, `imgw_hydro` (IMGW-PIB), `chmu`, `soilgrids`; "
             "oraz wiersze wycofane przez Nogat, każdy z wierszem, który go zastępuje "
             "(null: usunięty). Dla klienta, który pokazuje dane dostawcy bez "
             "obliczenia; obliczenie ma własne wiersze."
@@ -77,6 +77,6 @@ COMMANDS: tuple[Command, ...] = (
                 },
             },
         ),
-        computation_version=1,
+        computation_version=2,
     ),
 )

@@ -377,7 +377,7 @@ class TestSnyderUHRecession:
     # step, as HydrographGenerator builds it
     AREA, L_KM, LC_KM, CT, STEP = 37.23, 15.2232, 6.9207, 1.65, 5.0
 
-    # Effective rainfall of the report [mm per 5 min]: PMAXTP 1 h, p = 1 %, beta
+    # Effective rainfall of the report [mm per 5 min]: 46.35 mm in 1 h, p = 1 %, beta
     # hyetograph, CN 67.9, AMC II
     EFFECTIVE_MM = [
         0.0,

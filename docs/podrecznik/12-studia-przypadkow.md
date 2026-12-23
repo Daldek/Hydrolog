@@ -50,14 +50,13 @@ porównać go z mapą i z kartą zlewni.
 ### Krok 2. Opad projektowy
 
 Wysokość opadu podaje atlas PMAXTP IMGW-PIB dla punktu przekroju (51,01544° N, 15,88984° E), metodą
-POT (rozdział 2, p. 2.3), np. dla $p$ = 1 % i czasu trwania 720 min:
+POT (rozdział 2, p. 2.3). Tablicę punktu pobiera Obserwator, a Hydrolog przyjmuje odczytaną z niej wysokość:
 
 ```sh
-hydrolog precip pmaxtp --latitude 51.01544 --longitude 15.88984 --duration-min 720 --probability-percent 1
+obserwator pmaxtp fetch --latitude 51.01544 --longitude 15.88984 --method POT --json
 ```
 
-Studium używa tablicy tego punktu zapisanej w repozytorium Hydrologa w listopadzie 2026 r.
-(`tests/fixtures/pmaxtp_kamiennik_pot.json`), żeby wyniki nie zależały od dnia pobrania. Dla czasu
+Studium używa wartości pobranych w listopadzie 2026 r., żeby wyniki nie zależały od dnia pobrania. Dla czasu
 trwania 720 min:
 
 | $p$ | 10 % | 2 % | 1 % | 0,5 % | 0,1 % |
@@ -183,17 +182,15 @@ wydaniu atlasu PMAXTP.
 Polecenie `report generate` liczy hydrogram tak jak `hydrograph generate` (te same opcje) i zapisuje
 polski raport w Markdown: parametry zlewni, czas koncentracji, hietogram, opad efektywny, hydrogram
 jednostkowy, splot, wynik i bilans wodny, ze wzorami z podstawionymi wartościami i z tabelami rzędnych.
-Wiersze przypisania dostawcy danych podaje się opcją `--attribution`; dla wysokości z PMAXTP wystarczy
-pierwszy wiersz, który zwraca `precip pmaxtp` (zestaw wszystkich wierszy pokazuje
-`hydrolog view attribution`):
+Wiersze przypisania dostawcy danych podaje się opcją `--attribution`, wszystkie, jakich wymaga regulamin
+źródła; dla wysokości z PMAXTP są w wyniku `obserwator pmaxtp fetch` (pole `attribution`):
 
 ```sh
-hydrolog report generate --output raport_kamiennik.md --watershed-file tests/fixtures/kamiennik.json --tc-method kerby_kirpich --hyetograph-type beta --total-mm 101.82 --duration-min 720 --timestep-min 10 --attribution '["Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy, dane pochodzą ze strony https://klimat.imgw.pl/opady-maksymalne"]'
+hydrolog report generate --output raport_kamiennik.md --watershed-file tests/fixtures/kamiennik.json --tc-method kerby_kirpich --hyetograph-type beta --total-mm 101.82 --duration-min 720 --timestep-min 10 --attribution '["Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy, dane pochodzą ze strony https://klimat.imgw.pl/opady-maksymalne", "Dane Instytutu Meteorologii i Gospodarki Wodnej – Państwowego Instytutu Badawczego pochodzące ze strony https://klimat.imgw.pl/opady-maksymalne zostały przetworzone", "„Modele probabilistyczne opadów maksymalnych o określonym czasie trwania i prawdopodobieństwie przewyższenia – Projekt PMAXTP”, red. Bogdan Ozga-Zieliński, Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy, Warszawa 2022"]'
 ```
 
-Raport ma osiem rozdziałów i kończy się częścią „Źródła danych”, do której Hydrolog sam dopisuje
-pozostałe wiersze wymagane przez regulamin PMAXTP: informację o przetworzeniu danych, monografię
-PMAXTP i adres regulaminu. Raport dokumentuje jeden wariant; tabele kroków 5 i 6 trzeba dołączyć do
+Raport ma osiem rozdziałów i kończy się częścią „Źródła danych” z podanymi wierszami: źródłem danych,
+informacją o ich przetworzeniu i monografią PMAXTP. Raport dokumentuje jeden wariant; tabele kroków 5 i 6 trzeba dołączyć do
 opracowania osobno.
 
 ### Co podać w wyniku

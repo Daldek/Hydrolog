@@ -4,27 +4,26 @@ Against the real server of ``gui_server``: „Plik przekazania” of Hydrogram z
 ``nogat-handoff/1`` (Nogat's schema, Szkarpawa's copy ``szkarpawa.schemas``) carrying a
 valid ``hydrolog-network/1``, whose outlet through ``route network`` peaks as the run of
 ``hydrograph generate``; opened again with „Wczytaj z Hydrografa” it gives the same
-inputs and result without fetching the PMAXTP depth it names the point of, and written
-once more the same hand-off. Nogat's own example, which carries Kamiennik's
-longest flow path, opens from the clipboard with its depth fetched at Hydrograf's outlet
-and nothing asked for; Hydrolog gives its recorded result again, 57,90 m³/s at 6:40 and
+inputs and result, and written once more the same hand-off. Nogat's own example, which
+carries Kamiennik's longest flow path and a depth of an atlas, opens from the clipboard
+as „Hietogram” of that depth with nothing asked for, and its rainfall's origin travels
+on; Hydrolog gives its recorded result again, 57,90 m³/s at 6:40 and
 1 046 738 m³, so the verdict says they agree and only the producer's version is marked;
 Hydrograf's own hand-offs, written by its builder, open from the clipboard too: one with
 its hydrograph gives Hydrograf's result again with the exact values it handed, and the
-watershed alone opens with PMAXTP at Hydrograf's outlet, the probability, the duration
-and the model left to choose. A network of two subcatchments from Hydrograf opens in
-Sieć and, computed, shows the producer's version and result beside Hydrolog's; a refused
-hand-off lists why. Writing and reading go through Nogat's kit (ADR-0027): the file is
-named after the subject, and a copy the browser refuses goes selected into a field. The
-report downloads as exactly the Markdown ``report generate`` returns for the result's
-options (the server writes no file); „Raport do druku” prints on A4
-through ``css/print.css`` in the light theme with every part open. The browser's check
+watershed alone opens with the depth, the duration and the model left to give. A network
+of two subcatchments from Hydrograf opens in Sieć and, computed, shows the producer's
+version and result beside Hydrolog's; a refused hand-off lists why. Writing and reading
+go through Nogat's kit (ADR-0027): the file is named after the subject, and a copy the
+browser refuses goes selected into a field. The report downloads as exactly the Markdown
+``report generate`` returns for the result's options (the server writes no file);
+„Raport do druku” prints on A4 through ``css/print.css`` in the light theme with every
+part open. The browser's check
 of a hand-off (the kit's for the envelope, Hydrolog's for the payload) judges documents
 as jsonschema does, the mapping of Hydrogram's options to the node computes as
-``hydrograph generate`` for every setting, and a PMAXTP rainfall handed without a point
-opens as „Hietogram”. The hand-off of Nash by Lutz carries ``nash_estimation`` instead
-of n and K, and one written before it, with Lutz's n and K of ``uh nash``, opens with
-them given.
+``hydrograph generate`` for every setting. The hand-off of Nash by Lutz carries
+``nash_estimation`` instead of n and K, and one written before it, with Lutz's n and K
+of ``uh nash``, opens with them given.
 Hydrograf's own network hand-off (``handoff_hydrograf_network.json``, written by its
 endpoint) opens in Sieć at the structure's layout from its first picture on, with the
 origin of each node and a key of no node said;
@@ -49,23 +48,17 @@ from playwright.sync_api import Locator, Page, expect
 from szkarpawa.schemas import load
 
 import hydrolog
+from hydrolog.precipitation import EulerIIHyetograph
 from hydrolog.routing import RoutingNetwork, structure_schematic
 from hydrolog.testing import example_network_document, placed
 from hydrolog.tool import TOOL
-from tests.conftest import recorded_fetch, recorded_pmaxtp
 from tests.e2e.conftest import (
     FIXTURES,
-    KAMIENNIK_POINT,
-    PMAXTP_RUN,
-    PMAXTP_TABLE,
     Tab,
     input_text,
     kamiennik_inputs,
     load_network,
     open_part,
-    pmaxtp_curve,
-    pmaxtp_options,
-    pmaxtp_route,
     seed_hydrograph,
 )
 from tests.e2e.conftest import KAMIENNIK as EXAMPLE
@@ -80,7 +73,6 @@ from tests.e2e.test_network import (
     watch_drawn,
 )
 from tests.e2e.test_network_editor import drag_link, said
-from tests.e2e.test_network_rainfall import requests_to
 
 ROOT = Path(__file__).resolve().parents[2]
 HANDOFF: dict[str, Any] = load("handoff-1")
@@ -95,7 +87,7 @@ D15: dict[str, Any] = HANDOFF["examples"][0]
 HYDROGRAF = FIXTURES / "handoff_hydrograf.json"
 """Hydrograf's hand-off with its hydrograph, as its builder writes it (Hydrograf
 ``feature/handoff-to-hydrolog``, ``core/handoff.py``): SCS with an exact tc (Kirpich of
-Hydrograf's longest flow path), PMAXTP p 1 % in 6 h at its point with an exact depth,
+Hydrograf's longest flow path), an atlas depth of p 1 % in 6 h at its point, exact,
 and Hydrolog's result."""
 HYDROGRAF_WATERSHED = FIXTURES / "handoff_hydrograf_watershed.json"
 """Hydrograf's hand-off of a delineated watershed alone: no rainfall, no result."""
@@ -120,7 +112,6 @@ SENT = {
 """The example's watershed as SCS with Kirpich sends it: the fields of step 1."""
 RUN = "/api/v1/hydrograph/generate"
 REPORT = "/api/v1/report/generate"
-PMAXTP = "/api/v1/precip/pmaxtp"
 BADGE = ".topbar .badge.status"
 HG = 'section.section[data-section="hydrograph"]'
 NET = 'section.section[data-section="network"]'
@@ -364,13 +355,7 @@ def test_a_handoff_of_hydrograph_validates_reopens_and_round_trips(
     by_hand.get_by_role("button", name="Zamknij").click()
     expect(copy_field).to_be_hidden()
     assert doc["provenance"] == {
-        "rainfall": {
-            "source": "pmaxtp",
-            "probability_percent": 1,
-            "duration_min": 720,
-            **KAMIENNIK_POINT,
-            "method": "POT",
-        },
+        "rainfall": {"source": "user"},
         "watershed": {"source": "file", "file": "kamiennik.json"},
     }
     assert doc["result"] == {
@@ -409,16 +394,10 @@ def test_a_handoff_of_hydrograph_validates_reopens_and_round_trips(
     assert routed["time_to_peak_min"] == result["time_to_peak_min"]
     assert math.isclose(routed["volume_m3"], result["total_volume_m3"], rel_tol=1e-9)
 
-    # Opened in a new browser: the same inputs, result and hand-off; the depth handed
-    # with its point is kept, not fetched again
+    # Opened in a new browser: the same inputs, result and hand-off
     saved = tmp_path / name
     saved.write_bytes(data)
     other = new_tab()
-    fetched: list[str] = []
-    other.page.on(
-        "request",
-        lambda request: fetched.append(request.url) if PMAXTP in request.url else None,
-    )
     page = open_hydrograph(other)
     load_file(page, HG, saved)
     left = f"{HG} .view-panel.left"
@@ -461,46 +440,36 @@ def test_a_handoff_of_hydrograph_validates_reopens_and_round_trips(
     page.set_viewport_size({"width": 1440, "height": 900})
     again = json.loads(download(page, handoff_button(page, HG, "file"))[1])
     assert without_moment(again) == without_moment(doc)
-    assert fetched == []
 
 
 def test_nogats_example_opens_from_the_clipboard_and_matches_its_result(
-    tab: Tab, tmp_path: Path
+    tab: Tab,
 ) -> None:
     tab.page.context.grant_permissions(["clipboard-read", "clipboard-write"])
     page = open_hydrograph(tab)
     node = D15["payload"]["nodes"][0]
-    # The example names no point of its rainfall: the depth is fetched at Hydrograf's
-    # outlet, where IMGW-PIB is made to answer the example's 105 mm for 12 h at 1 %
-    table = copy.deepcopy(recorded_pmaxtp(PMAXTP_TABLE))
-    table["data"]["ks"]["720"]["1"] = node["rainfall"]["total_mm"]
-    answers = tmp_path / "d15_pot.json"
-    answers.write_text(json.dumps(table), encoding="utf-8")
-    page.route(PMAXTP_RUN, pmaxtp_route(recorded_fetch(answers)))
     page.evaluate("(text) => navigator.clipboard.writeText(text)", json.dumps(D15))
     load_menu(page, HG)
-    with page.expect_request(lambda request: PMAXTP in request.url) as asked:
-        page.get_by_role("menuitem").filter(has_text="Wklej ze schowka").click()
+    page.get_by_role("menuitem").filter(has_text="Wklej ze schowka").click()
     expect(page.locator(".toast")).to_contain_text("Wczytano przekazanie")
-    point = {
-        key: D15["provenance"]["watershed"][key] for key in ("latitude", "longitude")
-    }
-    assert pmaxtp_options(asked.value.url) == {
-        **point,
-        "duration_min": 720,
-        "probability_percent": 1,
-        "method": "POT",
-    }
+    # The depth another program took from an atlas is a depth given
+    expect(
+        page.locator('[aria-labelledby="hg-rain-source-label"] [aria-checked="true"]')
+    ).to_have_text("Hietogram")
     # The example carries the longest flow path Kirpich reads: nothing is asked for
     left = f"{HG} .view-panel.left"
     expect(page.locator(f'{left} [aria-invalid="true"]')).to_have_count(0)
-    expect(page.locator("#hg-pmaxtp_depth")).to_have_value("105")
-    # The fetched depth reaches the stored inputs after the field: wait for it
-    for _ in range(50):
-        sent = stored_options(page)
-        if "total_mm" in sent:
-            break
-        page.wait_for_timeout(100)
+    expect(page.locator("#hg-total_mm")).to_have_value("105")
+    expect(page.locator("#hg-duration_min")).to_have_value("720")
+    expect(page.locator(f"{left} .handoff[data-origin] strong")).to_have_text(
+        "Z Hydrologa: zlewnia punktu 51,0154° N, 15,8900° E"
+    )
+    # The inputs are stored by an effect after the next frame: wait for the hand-off's
+    page.wait_for_function(
+        "() => JSON.parse(localStorage.getItem('hydrolog-gui/hydrograph/1'))"
+        ".watershed.channel_slope_m_per_m !== undefined"
+    )
+    sent = stored_options(page)
     # The example's channel slope stays in the inputs, neither shown nor sent: no step
     # shows it
     shown = {
@@ -528,16 +497,13 @@ def test_nogats_example_opens_from_the_clipboard_and_matches_its_result(
     )
     expect(page.locator("#hg-channel_slope_m_per_m")).to_have_count(0)
     origin = page.locator(f"{left} .handoff[data-origin]")
-    expect(origin.locator("strong")).to_have_text(
-        "Z Hydrologa: zlewnia punktu 51,0154° N, 15,8900° E"
-    )
     expect(origin.locator(".muted")).to_have_text(
         "2 lis 2026, 11:15 · 13 pól · nogat-handoff/1"
     )
     expect(page.locator(f"{left} #hg-area_km2")).to_have_value("37,22")
     expect(page.locator(f"{left} #hg-Lc_km")).to_have_count(0)
     expect(page.locator(".crumbs .crumb-context")).to_have_text(
-        "Kamiennik — Świerzawa · p 1% · 12 h"
+        "Kamiennik — Świerzawa · 105 mm · 12 h"
     )
 
     # Hydrolog reproduces the example's result, recorded with Kirpich's own constant
@@ -601,6 +567,14 @@ def test_nogats_example_opens_from_the_clipboard_and_matches_its_result(
         == as_written(D15["payload"])["nodes"][0]["rainfall"]
     )
 
+    # Another depth is the person's: the origin of the atlas goes no further
+    page.locator("#hg-total_mm").fill("90")
+    expect(page.locator(f"{HG} .view-center [data-chart-sub]").first).to_contain_text(
+        "· 90 mm, 12 h,"
+    )
+    typed = json.loads(download(page, handoff_button(page, HG, "file"))[1])
+    assert typed["provenance"]["rainfall"] == {"source": "user"}
+
 
 def test_hydrografs_handoff_opens_from_the_clipboard_with_its_exact_values(
     tab: Tab,
@@ -610,11 +584,6 @@ def test_hydrografs_handoff_opens_from_the_clipboard_with_its_exact_values(
     doc = json.loads(HYDROGRAF.read_text(encoding="utf-8"))
     valid(doc)
     node = doc["payload"]["nodes"][0]
-    fetched: list[str] = []
-    page.on(
-        "request",
-        lambda request: fetched.append(request.url) if PMAXTP in request.url else None,
-    )
     paste(page, doc)
     expect(page.locator(".toast")).to_have_text(
         "Wczytano przekazanie „Zlewnia 51,01679° N, 15,88923° E” (Hydrograf 0.5.0.dev0)"
@@ -634,8 +603,6 @@ def test_hydrografs_handoff_opens_from_the_clipboard_with_its_exact_values(
     expect(page.locator(f"{HG} [data-handoff-verdict] li")).to_have_text(
         "Wynik producenta zgodny z wynikiem Hydrologa."
     )
-    # The depth comes with the rainfall's point: kept as handed, never fetched
-    assert fetched == []
     sent = stored_options(page)
     assert sent["tc_min"] == node["runoff"]["tc_min"] == 209.12754171973125
     assert sent["total_mm"] == node["rainfall"]["total_mm"] == 73.123456789
@@ -645,24 +612,22 @@ def test_hydrografs_handoff_opens_from_the_clipboard_with_its_exact_values(
         "Z Hydrografa: zlewnia punktu 51,0168° N, 15,8892° E"
     )
     expect(page.locator("#hg-tc_min")).to_have_value("209,12754171973125")
-    expect(page.locator("#hg-pmaxtp_depth")).to_have_value("73,123456789")
+    expect(page.locator("#hg-total_mm")).to_have_value("73,123456789")
     # Headers and notes show the handed values rounded
     expect(page.locator(f"{left} .step > summary .meta")).to_have_text(
         [
             re.compile(r"^134,97 km² · "),
-            "73,1 mm · 6 h · p 1%",
+            "73,1 mm · 6 h",
             "SCS · 209,1 min · podany",
         ]
     )
     chart = page.locator(f"{HG} .view-center .card").first
     expect(chart.locator("[data-chart-sub]")).to_have_text(
-        "SCS · tc 209,1 min · AMC II · PMAXTP p 1%, 6 h, Beta (2; 5) · Δt 5 min"
+        "SCS · tc 209,1 min · AMC II · 73,12 mm, 6 h, Beta (2; 5) · Δt 5 min"
     )
 
 
-def test_hydrografs_watershed_alone_opens_with_pmaxtp_at_its_outlet(
-    tab: Tab,
-) -> None:
+def test_hydrografs_watershed_alone_leaves_the_rainfall_to_give(tab: Tab) -> None:
     tab.page.context.grant_permissions(["clipboard-read", "clipboard-write"])
     page = open_hydrograph(tab)
     doc = json.loads(HYDROGRAF_WATERSHED.read_text(encoding="utf-8"))
@@ -671,11 +636,7 @@ def test_hydrografs_watershed_alone_opens_with_pmaxtp_at_its_outlet(
     runs: list[str] = []
     page.on(
         "request",
-        lambda request: (
-            runs.append(request.url)
-            if RUN in request.url or PMAXTP in request.url
-            else None
-        ),
+        lambda request: runs.append(request.url) if RUN in request.url else None,
     )
     paste(page, doc)
     expect(page.locator(".toast")).to_have_text(
@@ -687,15 +648,11 @@ def test_hydrografs_watershed_alone_opens_with_pmaxtp_at_its_outlet(
     )
     expect(page.locator("#hg-area_km2")).to_have_value("134,9683")
     expect(page.locator("#hg-cn")).to_have_value("69,6")
-    # Step 2 is PMAXTP at Hydrograf's outlet, the probability and the duration to pick;
-    # step 3 has no model
-    point = doc["provenance"]["watershed"]
+    # Step 2 is an empty design hyetograph; step 3 has no model
     expect(
         page.locator('[aria-labelledby="hg-rain-source-label"] [aria-checked="true"]')
-    ).to_have_text("PMAXTP")
-    expect(page.locator("#hg-pmaxtp_latitude")).to_have_value("51,016785552617904")
-    expect(page.locator("#hg-pmaxtp_longitude")).to_have_value("15,889229228459445")
-    for name in ("pmaxtp_probability_pct", "pmaxtp_duration_min", "pmaxtp_depth"):
+    ).to_have_text("Hietogram")
+    for name in ("total_mm", "duration_min"):
         expect(page.locator(f"#hg-{name}")).to_have_value("")
     expect(
         page.locator('[aria-labelledby="hg-uh-label"] [aria-checked="true"]')
@@ -706,18 +663,9 @@ def test_hydrografs_watershed_alone_opens_with_pmaxtp_at_its_outlet(
     expect(page.locator(f"{HG} [data-handoff-problems]")).to_have_count(0)
     assert runs == []
 
-    # Picking them fetches the depth at the outlet; the model makes the run
-    page.locator("#hg-pmaxtp_probability_pct").select_option("1")
-    with page.expect_request(lambda request: PMAXTP in request.url) as asked:
-        page.locator("#hg-pmaxtp_duration_min").select_option("720")
-    assert pmaxtp_options(asked.value.url) == {
-        "latitude": point["latitude"],
-        "longitude": point["longitude"],
-        "duration_min": 720,
-        "probability_percent": 1,
-        "method": "POT",
-    }
-    expect(page.locator("#hg-pmaxtp_depth")).to_have_value("101,82")
+    # The typed storm and the model make the run
+    page.locator("#hg-total_mm").fill("100")
+    page.locator("#hg-duration_min").fill("720")
     # Kirpich reads the longest flow path, which Hydrograf does not hand over yet: SCS
     # asks for it, and typed, the model makes the run
     page.locator('[aria-labelledby="hg-uh-label"]').get_by_role(
@@ -731,32 +679,26 @@ def test_hydrografs_watershed_alone_opens_with_pmaxtp_at_its_outlet(
     expect(page.locator(f"{HG} [data-handoff-verdict] li")).to_have_text(
         "Przekazanie nie niesie wyniku producenta do porównania."
     )
-    # Handed on, it keeps Hydrograf's outlet and names the fetched depth's point
+    # Handed on, it keeps Hydrograf's outlet; the rainfall is the person's
     handoff_button(page, HG, "copy").click()
     # The clipboard still holds the pasted hand-off until the copy's write resolves
     expect(page.locator(".toast")).to_have_text("Skopiowano przekazanie do schowka.")
     copied = json.loads(page.evaluate("() => navigator.clipboard.readText()"))
     valid(copied)
     changed = ["flow_path_length_km", "flow_path_slope_m_per_m"]
-    assert copied["provenance"]["watershed"] == {**point, "changed": changed}
-    assert copied["provenance"]["rainfall"] == {
-        "source": "pmaxtp",
-        "probability_percent": 1,
-        "duration_min": 720,
-        "latitude": point["latitude"],
-        "longitude": point["longitude"],
-        "method": "POT",
+    assert copied["provenance"]["watershed"] == {
+        **doc["provenance"]["watershed"],
+        "changed": changed,
     }
+    assert copied["provenance"]["rainfall"] == {"source": "user"}
 
-    # Without the watershed's point step 2 stays empty
+    # A watershed whose origin names no point is titled by the hand-off's subject
     pointless = copy.deepcopy(doc)
     pointless["provenance"] = {"watershed": {"source": "hydrograf"}}
     paste(page, pointless)
     expect(page.locator(f"{left} .handoff[data-origin] strong")).to_have_text(
         "Z Hydrografa: Zlewnia 51,01679° N, 15,88923° E"
     )
-    for name in ("pmaxtp_latitude", "pmaxtp_longitude", "pmaxtp_probability_pct"):
-        expect(page.locator(f"#hg-{name}")).to_have_value("")
 
 
 def test_a_network_of_two_subcatchments_opens_in_network_beside_hydrografs_result(
@@ -770,7 +712,7 @@ def test_a_network_of_two_subcatchments_opens_in_network_beside_hydrografs_resul
         "subject": "Kamiennik — dwie zlewnie",
         "provenance": {
             "rainfall": {
-                "source": "pmaxtp",
+                "source": "atlas",
                 "probability_percent": 1,
                 "duration_min": 720,
             },
@@ -792,16 +734,7 @@ def test_a_network_of_two_subcatchments_opens_in_network_beside_hydrografs_resul
     valid(handed)
     path = tmp_path / "dwie.handoff.json"
     path.write_text(json.dumps(handed, ensure_ascii=False), encoding="utf-8")
-    # The network's rainfall is PMAXTP at the watershed's point (the record names none
-    # of its own): the depth is fetched there once, where IMGW-PIB is made to answer
-    # the payload's 105 mm for 12 h at 1 %
-    table = copy.deepcopy(recorded_pmaxtp(PMAXTP_TABLE))
-    table["data"]["ks"]["720"]["1"] = TWO["rainfall"]["total_mm"]
-    answers = tmp_path / "two_pot.json"
-    answers.write_text(json.dumps(table), encoding="utf-8")
     page = open_hydrograph(tab)
-    page.route(PMAXTP_RUN, pmaxtp_route(recorded_fetch(answers)))
-    fetches = requests_to(page, PMAXTP)
     load_file(page, HG, path)
 
     expect(page).to_have_url(re.compile(r"#network$"))
@@ -828,18 +761,8 @@ def test_a_network_of_two_subcatchments_opens_in_network_beside_hydrografs_resul
     received = page.locator(f"{NET} [data-handoff-received]")
     expect(received).to_have_attribute("data-handoff-received", "none")
     expect(received).to_be_visible()  # „Przekazanie” opens itself for a hand-off
-    depth = page.locator("#net-pmaxtp_depth")
-    expect(depth).to_have_value("105")
-    # Fetched once, its options in the query of a GET
-    assert [pmaxtp_options(request.url) for request in fetches] == [
-        {
-            "latitude": 51.0154,
-            "longitude": 15.89,
-            "duration_min": 720,
-            "probability_percent": 1,
-            "method": "POT",
-        }
-    ]
+    # The network's rainfall is a design hyetograph of the handed depth
+    expect(page.locator("#net-total_mm")).to_have_value("105")
 
     compute(page)
     expect(received).to_have_attribute("data-handoff-received", "same")
@@ -1079,7 +1002,7 @@ def test_the_browsers_check_judges_handoffs_as_jsonschema_does(tab: Tab) -> None
         changed(producer={"tool": "hydrograf", "version": "0.9.0"}),
         changed(provenance={}),
         changed(created_at="2026-11-02T11:15:00.123+01:00"),
-        changed(payload={"schema": "obserwator-pmaxtp/1", "depth_mm": 105.0}),
+        changed(payload={"schema": "obserwator-depth/1", "depth_mm": 105.0}),
         changed(result={"computed_with": {"tool": "hydrolog", "version": "0.6.3"}}),
         changed(page_title="unknown fields are allowed"),
         HANDOFF["examples"][1],
@@ -1103,9 +1026,9 @@ def test_the_browsers_check_judges_handoffs_as_jsonschema_does(tab: Tab) -> None
         changed(producer={"tool": "hydrolog", "version": "1.0.0", "page": ""}),
         changed(subject=""),
         changed(provenance={"rainfall": {"probability_percent": 1}}),
-        changed(provenance={"Rainfall": {"source": "pmaxtp"}}),
-        changed(provenance={"rainfall": "pmaxtp"}),
-        changed(provenance={"rainfall": {"source": "PMAXTP"}}),
+        changed(provenance={"Rainfall": {"source": "atlas"}}),
+        changed(provenance={"rainfall": "atlas"}),
+        changed(provenance={"rainfall": {"source": "ATLAS"}}),
         changed(payload={"name": "no schema", "nodes": []}),
         changed(payload={"schema": "network"}),
         changed(payload={"schema": "hydrolog-network/0"}),
@@ -1247,31 +1170,21 @@ def test_the_mapping_computes_as_hydrograph_generate_for_every_setting(
         {"uh_model": "nash"},
         {"uh_model": "snyder"},
         {
-            "rain_source": "design",
             "total_mm": "80",
             "duration_min": "360",
             "hyetograph_type": "triangular",
             "peak_position": "0,4",
         },
         {
-            "rain_source": "design",
             "hyetograph_type": "block",
             "total_mm": "60",
             "duration_min": "120",
         },
         {
-            "rain_source": "pmaxtp",
-            "pmaxtp_probability_pct": "0.5",
-            "pmaxtp_duration_min": "1440",
-            "pmaxtp_fetched": {
-                **KAMIENNIK_POINT,
-                "duration_min": 1440,
-                "probability_percent": 0.5,
-                "method": "POT",
-                "depth_mm": pmaxtp_curve("0.5")["1440"],
-                "depth_duration_mm": pmaxtp_curve("0.5"),
-            },
+            "total_mm": "90",
+            "duration_min": "720",
             "hyetograph_type": "euler_ii",
+            "depth_duration_mm": "10 30\n60 50\n720 90\n1440 111",
         },
         {
             "rain_source": "series",
@@ -1317,30 +1230,22 @@ def test_the_mapping_computes_as_hydrograph_generate_for_every_setting(
         ), setting
         assert item["back"] == options, setting
 
-    # A hand-off whose PMAXTP rainfall names no point opens as „Hietogram” of its depth
-    pointless = page.evaluate(
-        """async ([example, stored]) => {
+    # Euler II without a typed total: the document gets the curve's depth at the
+    # duration as Hydrolog reads it, here between two rows (linear in ln D)
+    curve = {"10": 30, "60": 50, "720": 90, "1440": 111}
+    total = page.evaluate(
+        """async (curve) => {
           const state = await import('./src/sections/hydrograph/state.js');
           const mapping = await import('./src/handoff/mapping.js');
-          const { buildHandoff } = await import('./src/handoff/handoff.js');
-          const watershed = state.readWatershed(example).texts;
-          const inputs = state.normalize({ ...stored, watershed });
-          const options = state.toOptions(inputs);
-          const provenance = {
-            rainfall: { source: 'pmaxtp', probability_percent: 1, duration_min: 720 },
-            watershed: { source: 'user' },
-          };
-          const doc = buildHandoff({
-            subject: 'Kamiennik', provenance, version: 'test',
-            payload: mapping.hydrographPayload(inputs, 'Kamiennik'),
-          });
-          const opened = state.normalize(mapping.hydrographInputs(doc));
-          return { source: opened.rain_source, options, back: state.toOptions(opened) };
+          return mapping.rainfallOf({
+            ...state.initialRain(), duration_min: '1080', hyetograph_type: 'euler_ii',
+            depth_duration_mm: state.curveRows(curve),
+          }).total_mm;
         }""",
-        [EXAMPLE, kamiennik_inputs()],
+        curve,
     )
-    assert pointless["source"] == "design"
-    assert pointless["back"] == pointless["options"]
+    depth = EulerIIHyetograph(curve).depth_mm(1080.0)
+    assert math.isclose(total, depth, rel_tol=1e-12)
 
     # Hydrograf's Nash from tc (`NashIUH.from_tc`, removed) opens as the given n and K
     # of its runoff, even with Lutz's inputs in the watershed
@@ -1752,8 +1657,8 @@ def test_a_handoff_adds_its_subcatchments_as_the_plan_says(tab: Tab) -> None:
         "Sieć zostaje przy swoim kroku czasowym 5 min; przekazanie ma krok 10 min.",
         "Opad przekazania różni się od opadu sieci, więc jest opadem własnym: Z2, Z3.",
     ]
-    # as Hydrogram zlewni reads it: PMAXTP at the provenance's point of the watershed
-    assert got["other"]["rainfall"] == ["pmaxtp", "pmaxtp"]
+    # as Hydrogram zlewni reads it: a design hyetograph of the handed depth
+    assert got["other"]["rainfall"] == ["design", "design"]
     # An empty network takes the hand-off's step; its ids are free
     assert got["fresh"]["added"] == ["Z1", "Z2"]
     assert got["fresh"]["step"] == "10"

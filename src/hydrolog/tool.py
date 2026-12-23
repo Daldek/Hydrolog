@@ -38,7 +38,8 @@ _PROVENANCE: Final = (
     "(terrain, land cover, soil rasters) or Obserwator (IMGW series and stations). "
     "A result with data of IMGW-PIB or ČHMÚ has `attribution` and `terms_notice`: "
     "show those lines verbatim with the result, and give them as `attribution` to "
-    "the next command that takes its values (e.g. a PMAXTP depth as `total_mm`)."
+    "the next command that takes its values. A design rainfall takes a depth the user "
+    "gives (`total_mm`); its source's lines go into `attribution` too."
 )
 """What only Hydrolog can say in the MCP instructions: where its inputs come from."""
 
@@ -105,7 +106,6 @@ TOOL: Final = Tool(
     ranges=TYPICAL_RANGES,
     formula_modules=FORMULA_MODULES,
     attribution=Attribution.from_lines,
-    served_lines=Attribution.of("pmaxtp"),
     credentials=(ADMIN_API_KEY, ADMIN_API_KEY_FILE),
     guide=GUIDE,
     renderers=RENDERERS,
