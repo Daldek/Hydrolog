@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Any, cast
 
 from szkarpawa import typical_range_fields
 
+from hydrolog._field_names import PresentName, by_written_names
 from hydrolog._ranges import NASH_INPUTS, TC_INPUTS, typical_ranges, warn_if_outside
 from hydrolog.exceptions import InvalidParameterError
 
@@ -309,6 +310,13 @@ class WatershedParameters:
     flow_path_slope_m_per_m: float | None = None
     flow_path_equal_area_slope_m_per_m: float | None = None
 
+    # What the elevations are above (Nogat DAT-5.2)
+    vertical_crs: str | None = None
+    vertical_epoch: str | None = None
+
+    urban_percent = PresentName("urban_pct")
+    forest_percent = PresentName("forest_pct")
+
     def __post_init__(self) -> None:
         """Validate parameters after initialization."""
         self._validate()
@@ -433,7 +441,8 @@ class WatershedParameters:
             runoff_coeff, retardance, overland_length_km,
             overland_slope_m_per_m, Lc_km, manning_n, urban_pct, forest_pct,
             flow_path_length_km, flow_path_slope_m_per_m,
-            flow_path_equal_area_slope_m_per_m.
+            flow_path_equal_area_slope_m_per_m, vertical_crs, vertical_epoch.
+            urban_percent and forest_percent are read as urban_pct and forest_pct.
 
         Returns
         -------
@@ -480,9 +489,11 @@ class WatershedParameters:
             "flow_path_length_km",
             "flow_path_slope_m_per_m",
             "flow_path_equal_area_slope_m_per_m",
+            "vertical_crs",
+            "vertical_epoch",
         }
-        filtered_data = {k: v for k, v in data.items() if k in known_fields}
-        return cls(**filtered_data)
+        fields = by_written_names(data)
+        return cls(**{k: v for k, v in fields.items() if k in known_fields})
 
     @classmethod
     def from_json(cls, json_str: str) -> WatershedParameters:

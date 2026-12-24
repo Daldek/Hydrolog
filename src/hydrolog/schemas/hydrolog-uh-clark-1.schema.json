@@ -13,13 +13,11 @@
     "duration_min",
     "lag_time_min",
     "time_to_peak_min",
-    "peak_discharge_m3s_per_mm",
     "time_base_min",
     "parameters",
     "derived",
     "lutz",
-    "times_min",
-    "ordinates_m3s_per_mm"
+    "times_min"
   ],
   "properties": {
     "schema": {
@@ -46,8 +44,13 @@
     "time_to_peak_min": {
       "type": "number"
     },
-    "peak_discharge_m3s_per_mm": {
+    "peak_discharge_m3_per_s_per_mm": {
       "type": "number"
+    },
+    "peak_discharge_m3s_per_mm": {
+      "type": "number",
+      "deprecated": true,
+      "description": "The old name of `peak_discharge_m3_per_s_per_mm`"
     },
     "time_base_min": {},
     "parameters": {
@@ -60,8 +63,43 @@
     "times_min": {
       "type": "array"
     },
-    "ordinates_m3s_per_mm": {
+    "ordinates_m3_per_s_per_mm": {
       "type": "array"
+    },
+    "ordinates_m3s_per_mm": {
+      "type": "array",
+      "deprecated": true,
+      "description": "The old name of `ordinates_m3_per_s_per_mm`"
     }
-  }
+  },
+  "allOf": [
+    {
+      "anyOf": [
+        {
+          "required": [
+            "peak_discharge_m3_per_s_per_mm"
+          ]
+        },
+        {
+          "required": [
+            "peak_discharge_m3s_per_mm"
+          ]
+        }
+      ]
+    },
+    {
+      "anyOf": [
+        {
+          "required": [
+            "ordinates_m3_per_s_per_mm"
+          ]
+        },
+        {
+          "required": [
+            "ordinates_m3s_per_mm"
+          ]
+        }
+      ]
+    }
+  ]
 }

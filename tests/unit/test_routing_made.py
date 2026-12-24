@@ -658,12 +658,6 @@ class TestTheDocument:
             ),
             (
                 {},
-                made_node("A", colour="red"),
-                "unknown_field",
-                {"node_id": "A", "field": "colour"},
-            ),
-            (
-                {},
                 made_node("A", rainfall={**RAIN, "total_mm": -5}),
                 "out_of_range",
                 {"node_id": "A", "option": "rainfall.total_mm"},

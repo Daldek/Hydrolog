@@ -7,6 +7,7 @@ import numpy as np
 from numpy.typing import NDArray
 from szkarpawa import JsonResultMixin
 
+from hydrolog._field_names import PresentName
 from hydrolog._ranges import warn_if_outside
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.precipitation.hyetograph import HyetographResult
@@ -57,6 +58,8 @@ class HydrographGeneratorResult(JsonResultMixin):
     retention_mm: float
     initial_abstraction_mm: float
     unit_hydrograph_result: Any | None = None
+
+    peak_discharge_m3_per_s = PresentName("peak_discharge_m3s")
 
     @property
     def peak_discharge_m3s(self) -> float:

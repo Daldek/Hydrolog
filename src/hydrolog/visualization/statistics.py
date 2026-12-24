@@ -10,7 +10,7 @@ import numpy as np
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 from numpy.typing import NDArray
-from statystyk import EmpiricalFrequency, LowFlowEmpiricalFrequency
+from statystyk import EmpiricalFrequency, LowFlowEmpiricalFrequency, hydrological_year
 
 from hydrolog.hydrometrics.rating_curve import (
     FrequencyDistributionResult,
@@ -18,7 +18,6 @@ from hydrolog.hydrometrics.rating_curve import (
     RatingCurveResult,
     WaterLevelZones,
 )
-from hydrolog.statistics._hydrological_year import hydrological_year
 from hydrolog.statistics.low_flows import LowFlowAnalysisResult, LowFlowFrequencyResult
 from hydrolog.visualization.styles import PALETTE, add_stats_box, get_color
 
@@ -169,9 +168,7 @@ def plot_annual_hydrographs(
     daily_flows = np.asarray(daily_flows, dtype=np.float64)
     dates = np.asarray(dates)
 
-    from hydrolog.statistics._hydrological_year import (
-        hydrological_day_of_year,
-    )
+    from hydrolog.statistics._hydrological_year import hydrological_day_of_year
 
     hydro_years = hydrological_year(dates)
     hydro_days = hydrological_day_of_year(dates)

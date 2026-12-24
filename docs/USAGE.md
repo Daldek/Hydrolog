@@ -339,9 +339,9 @@ without attenuating it; a lag that is not a whole number of time steps is interp
 
 - **The hydrograph** is given inline (`--times-min`, `--discharge-m3-per-s`) or from a CSV or JSON file
   (`--input-file`, with `--time-column` and `--value-column`, by default `time_min` and
-  `discharge_m3s`). Times are minutes, discharges m3/s and not negative, and the time step is
-  regular: an irregular table is an error (`details.reason` `irregular_step`), nothing is
-  resampled.
+  `discharge_m3s` or `discharge_m3_per_s`). Times are minutes, discharges m3/s and not negative,
+  and the time step is regular: an irregular table is an error (`details.reason`
+  `irregular_step`), nothing is resampled.
 - **The start** of the outflow is the first inflow ordinate (a steady state) unless
   `--initial-outflow-m3-per-s` is given.
 - **The tail**: the outflow outlasts the inflow, so the time axis is extended after the last inflow
@@ -521,19 +521,25 @@ Every node, of any type, may also have a `description` and a `position`, and the
 for people, never read as HTML or Markdown: 1 to 500 characters, not blank, with no control
 character but the line feed `\n` (`details.reason` `wrong_type`, `empty`, `too_long`,
 `control_character`). A position is the cell of the node in the grid of the schematic,
-`{"x": ..., "y": ...}` with whole numbers from −1000 to 1000 and no other key: `x` grows downstream
-and `y` sideways (`wrong_type`, `unknown_field`, `missing_field`, `out_of_range`, with
+`{"x": ..., "y": ...}` with whole numbers from −1000 to 1000: `x` grows downstream
+and `y` sideways (`wrong_type`, `missing_field`, `out_of_range`, with
 `details.field` `position.x` or `position.y`). Neither changes a computation: the result and the
-tables are the same with and without them. The document stays `hydrolog-network/1` and the reader
-stays strict (a misspelt field is `unknown_field`); a Hydrolog from before these fields refuses a
-document that has them. The GUI's editor of the network writes both: the cell each node is placed
-on and the description typed in „Opis” ([section 8](#building-a-network-in-sieć)). A node with both:
+tables are the same with and without them. The GUI's editor of the network writes both: the cell
+each node is placed on and the description typed in „Opis” ([section 8](#building-a-network-in-sieć)). A node with both:
 
 ```json
 {"id": "ZB1", "type": "reservoir", "from": ["R1"],
  "storage_m3": [0, 50000, 120000], "outflow_m3s": [0, 2.5, 8.0],
  "description": "Suchy zbiornik powyżej Świerzawy", "position": {"x": 2, "y": 0}}
 ```
+
+**Names of fields** ([ADR-0090](decisions/0090-documents-are-open-and-read-by-both-names.md)). A
+field that Hydrolog does not know is passed over, and the notice `unknown_field` names it with its
+node (`R1.lenght_km`): read it, since a misspelt field has no effect. The fields and columns that
+end in `_m3s` or `_pct` are also read as `_m3_per_s` and `_percent` (`discharge_m3_per_s`,
+`outflow_m3_per_s`, `forest_percent`); the new name counts where both stand. Hydrolog writes the old
+ones for now, and the schemas of the package name both. Objects of the library have both too:
+`hydrograph.discharge_m3_per_s` is `hydrograph.discharge_m3s`.
 
 `--output-dir DIR` (`-o`) writes the hydrograph that leaves each node as
 `hydrolog_node-hydrograph_<id>.csv` (the id as it is, e.g. `hydrolog_node-hydrograph_OUT.csv`;

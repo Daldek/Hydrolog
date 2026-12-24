@@ -29,6 +29,7 @@ from typing import Final
 
 import numpy as np
 from numpy.typing import NDArray
+from statystyk import hydrological_year, hydrological_year_start
 from szkarpawa import JsonResultMixin
 from szkarpawa.nogat_formulas import (
     UNITS,
@@ -40,10 +41,6 @@ from szkarpawa.nogat_formulas import (
 )
 
 from hydrolog.exceptions import InvalidParameterError
-from hydrolog.statistics._hydrological_year import (
-    hydrological_year,
-    hydrological_year_start,
-)
 
 __all__ = [
     "DAY_SECONDS",

@@ -22,8 +22,10 @@ document has one, AGI-4.1). Every node has ``id``, ``type`` (a name of
 :data:`~hydrolog.routing.NODE_TYPES`) and ``from``, the list of the ids that flow into
 it; the other fields belong to the type, which reads them
 (:meth:`~hydrolog.routing.Node.read_document`), and a field that the type does not take
-is an error. Nothing here lists the types, the methods of a reach or any other kind of
-thing: each is found by its name in a registry
+is passed over, with the notice ``unknown_field`` (Nogat DAT-6.1). A field whose unit
+suffix changed is read by its present name (``discharge_m3_per_s``), which counts where
+both stand, and by the old one, which is written. Nothing here lists the types, the
+methods of a reach or any other kind of thing: each is found by its name in a registry
 (:class:`~hydrolog.routing._registry.Registry`).
 
 Every node may also have a ``description``, plain text for people of at most 500
@@ -82,7 +84,7 @@ Errors
 ------
 What is wrong with the document is an
 :class:`~hydrolog.exceptions.InvalidParameterError`. ``details.reason`` says what:
-``shape``, ``unknown_schema``, ``unknown_field``, ``missing_field``, ``wrong_type``,
+``shape``, ``unknown_schema``, ``missing_field``, ``wrong_type``,
 ``unknown_type``, ``unknown_method``, ``unknown_kind``, ``unknown_model``,
 ``unknown_hyetograph_type``, ``conflict``, the reasons of the nodes and of the reaches
 (``invalid_id``, ``reserved_name``, ``upstream_count``, ``duplicate_upstream``,
@@ -101,10 +103,11 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any, Final, NoReturn
 
+from hydrolog._field_names import as_given
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.routing._checks import shown
 from hydrolog.routing._order import ordered
-from hydrolog.routing._reading import within
+from hydrolog.routing._reading import note_unknown, unknown_noted, within
 from hydrolog.routing.network import (
     NODE_TYPES,
     Node,
@@ -171,11 +174,12 @@ def _check_lines(top: Mapping[str, Any], key: str) -> None:
 
 @dataclass(frozen=True)
 class _Record:
-    """A node as the document says it: the class, the id and what it reads."""
+    """A node as the document says it: the class, the id, what it reads, the object."""
 
     cls: type[Node]
     id: str
     entry: NodeEntry
+    given: Mapping[str, Any]
 
 
 def _identify(index: int, entry: object) -> tuple[Mapping[str, Any], str, type[Node]]:
@@ -217,10 +221,10 @@ def _identify(index: int, entry: object) -> tuple[Mapping[str, Any], str, type[N
 
 def _read_entry(index: int, entry: object, prepare: Prepare | None) -> _Record:
     """Read one node of the document; ``index`` is its position in the list (from 0)."""
-    fields, node_id, cls = _identify(index, entry)
-    if prepare is not None:
-        fields = prepare(node_id, cls.kind, fields)
-    return _Record(cls, node_id, cls.read_entry(node_id, fields))
+    given, node_id, cls = _identify(index, entry)
+    with as_given(given):
+        fields = given if prepare is None else prepare(node_id, cls.kind, given)
+        return _Record(cls, node_id, cls.read_entry(node_id, fields), given)
 
 
 def _object(document: object) -> Mapping[str, Any]:
@@ -295,16 +299,13 @@ def read_network(document: object, *, prepare: Prepare | None = None) -> Routing
     InvalidParameterError
         If the document is not valid (see the module docstring).
     """
-    top = _object(document)
-    for key in top:
-        if key not in _TOP_LEVEL and key not in _LINES:
-            _fail(
-                f"the document has the unknown field {shown(key)!r}",
-                reason="unknown_field",
-                field=shown(key),
-                allowed=[*_TOP_LEVEL, *_LINES],
-                hint=f"The fields are {', '.join((*_TOP_LEVEL, *_LINES))}.",
-            )
+    with unknown_noted():
+        return _read_network(_object(document), prepare)
+
+
+def _read_network(top: Mapping[str, Any], prepare: Prepare | None) -> RoutingNetwork:
+    """Read the object of the document (:func:`read_network`)."""
+    note_unknown(top, (*_TOP_LEVEL, *_LINES))
     for key in _LINES:
         _check_lines(top, key)
     _check_schema(top)
@@ -328,9 +329,10 @@ def read_network(document: object, *, prepare: Prepare | None = None) -> Routing
     nodes: dict[str, Node] = {}
     for node_id in ordered({record.id: record.entry.upstream for record in records}):
         record = by_id[node_id]
-        nodes[node_id] = record.cls.build(
-            node_id, record.entry, [nodes[up] for up in record.entry.upstream]
-        )
+        with as_given(record.given):
+            nodes[node_id] = record.cls.build(
+                node_id, record.entry, [nodes[up] for up in record.entry.upstream]
+            )
     rainfall: RainfallSource | None = None
     if top.get("rainfall") is not None:
         with within("rainfall"):

@@ -221,11 +221,6 @@ class TestBadDocuments:
         ("content", "reason", "facts"),
         [
             ([1, 2], "shape", {}),
-            (
-                {"nodes": [source("A")], "color": "blue"},
-                "unknown_field",
-                {"field": "color"},
-            ),
             ({"schema": SCHEMA, "name": "x"}, "missing_field", {"field": "nodes"}),
             ({"schema": SCHEMA, "nodes": {"A": 1}}, "wrong_type", {"field": "nodes"}),
             ({**stream(), "name": ""}, "wrong_type", {"field": "name"}),
@@ -247,26 +242,6 @@ class TestBadDocuments:
                 document({"id": "A", "type": "river"}),
                 "unknown_type",
                 {"node_id": "A", "value": "river"},
-            ),
-            (
-                document(source("A", lag_min=5)),
-                "unknown_field",
-                {"node_id": "A", "field": "lag_min"},
-            ),
-            (
-                document(source("A"), {**outlet("A"), "lag_min": 5}),
-                "unknown_field",
-                {"node_id": "OUT", "field": "lag_min"},
-            ),
-            (
-                document(source("A"), {**reach("R", "A"), "k_min": 5}),
-                "unknown_field",
-                {"node_id": "R", "field": "k_min"},
-            ),
-            (
-                document(source("A"), {**reach("R", "A"), "times_min": [0, 10]}),
-                "unknown_field",
-                {"node_id": "R", "field": "times_min"},
             ),
             (
                 document(source("A"), {**reach("R", "A"), "method": None}),

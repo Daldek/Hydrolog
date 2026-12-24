@@ -92,9 +92,7 @@ from hydrolog._warnings import (
     SmallSample,
 )
 from hydrolog.exceptions import CalculationError, InvalidParameterError
-from hydrolog.statistics._hydrological_year import (
-    on_daily_calendar,
-)
+from hydrolog.statistics._hydrological_year import on_daily_calendar
 
 _DEFAULT_RETURN_PERIODS = np.array([2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 500.0, 1000.0])
 _MIN_RELIABLE_YEARS = 10  # below it the estimates may be unreliable

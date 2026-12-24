@@ -947,7 +947,6 @@ class TestSeriesDocuments:
         ("change", "reason"),
         [
             ({"step": "month"}, "invalid_value"),
-            ({"years": [2001]}, "unknown_field"),
             ({"dates": None}, "wrong_type"),
             ({"values": [1.0, "2", 3.0]}, "wrong_type"),
             ({"values": [1.0, True, 3.0]}, "wrong_type"),

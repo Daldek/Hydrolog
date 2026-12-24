@@ -10,7 +10,6 @@
     "size_bytes",
     "sections",
     "watershed_name",
-    "peak_discharge_m3s",
     "time_to_peak_min",
     "total_volume_m3",
     "total_precipitation_mm",
@@ -37,8 +36,13 @@
     "watershed_name": {
       "type": "string"
     },
-    "peak_discharge_m3s": {
+    "peak_discharge_m3_per_s": {
       "type": "number"
+    },
+    "peak_discharge_m3s": {
+      "type": "number",
+      "deprecated": true,
+      "description": "The old name of `peak_discharge_m3_per_s`"
     },
     "time_to_peak_min": {
       "type": "number"
@@ -64,5 +68,21 @@
         "string"
       ]
     }
-  }
+  },
+  "allOf": [
+    {
+      "anyOf": [
+        {
+          "required": [
+            "peak_discharge_m3_per_s"
+          ]
+        },
+        {
+          "required": [
+            "peak_discharge_m3s"
+          ]
+        }
+      ]
+    }
+  ]
 }

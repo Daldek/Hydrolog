@@ -1,4 +1,4 @@
-"""Tests of the hydrological year: its length and which years have annual values."""
+"""Tests of the hydrological years of a series that have annual values."""
 
 from __future__ import annotations
 
@@ -6,10 +6,7 @@ import numpy as np
 import pytest
 
 from hydrolog.exceptions import CalculationError
-from hydrolog.statistics._hydrological_year import (
-    days_in_hydrological_year,
-    days_of_usable_years,
-)
+from hydrolog.statistics._hydrological_year import days_of_usable_years
 
 
 def _days(first: str, last: str) -> np.ndarray:
@@ -17,27 +14,6 @@ def _days(first: str, last: str) -> np.ndarray:
     return np.arange(
         np.datetime64(first), np.datetime64(last) + 1, dtype="datetime64[D]"
     )
-
-
-class TestDaysInHydrologicalYear:
-    @pytest.mark.parametrize("year", [1900, 1999, 2000, 2019, 2020, 2021, 2024, 2100])
-    def test_equals_the_number_of_calendar_days_between_1_nov_and_31_oct(self, year):
-        counted = len(_days(f"{year - 1}-11-01", f"{year}-10-31"))
-        assert days_in_hydrological_year(np.array([year]))[0] == counted
-
-    def test_the_year_with_29_february_has_366_days(self):
-        assert days_in_hydrological_year(np.array([2019, 2020, 2021])).tolist() == [
-            365,
-            366,
-            365,
-        ]
-
-    def test_century_years_are_leap_years_only_when_divisible_by_400(self):
-        assert days_in_hydrological_year(np.array([1900, 2000, 2100])).tolist() == [
-            365,
-            366,
-            365,
-        ]
 
 
 class TestDaysOfUsableYears:

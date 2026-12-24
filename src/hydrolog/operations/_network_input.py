@@ -44,7 +44,8 @@ outlet          nothing more: the end of the network
 
 The document is read by :meth:`~hydrolog.routing.RoutingNetwork.from_document`, which
 knows the values that a document holds. This module is the front door of the command:
-it puts into the document what lives in files (a column of ``inflows_file``, a
+it passes over a field that it does not know, with the notice ``unknown_field``, and
+puts into the document what lives in files (a column of ``inflows_file``, a
 ``rating_file``), checks every value by the catalog declaration of its option and gives
 the error the class of its source.
 
@@ -60,7 +61,7 @@ What is wrong with the document is an :class:`~hydrolog.exceptions.InputDataErro
 ``details.path`` when it comes from a file and an
 :class:`~hydrolog.exceptions.InvalidParameterError` with ``details.option`` ``network``
 when it is inline. ``details.reason`` says what: ``shape``, ``unknown_schema``,
-``unknown_field``, ``unknown_method``, ``missing_field``, ``wrong_type``, ``conflict``,
+``unknown_method``, ``missing_field``, ``wrong_type``, ``conflict``,
 ``inline_file``, ``path_outside``, the reason of the option that breaks its declaration
 (``out_of_range``, ``not_allowed``...) or of the element that refuses it (``one_of``,
 ``unstable_timestep``...), and the structure reasons of
@@ -84,6 +85,7 @@ import numpy as np
 from szkarpawa import Option, cite
 
 from hydrolog._attribution import lines_of_document
+from hydrolog._field_names import by_written_names
 from hydrolog.catalog.groups.route import (
     DISCHARGE_M3_PER_S,
     EXTEND_MIN,
@@ -106,6 +108,7 @@ from hydrolog.catalog.inputs import (
 from hydrolog.exceptions import InputDataError, InvalidParameterError, NotFoundError
 from hydrolog.routing import RoutingNetwork
 from hydrolog.routing._checks import shown
+from hydrolog.routing._reading import at, note_unknown
 from hydrolog.routing.document import NetworkStructure, read_structure
 
 __all__ = ["LoadedNetwork", "load_network", "load_structure"]
@@ -214,8 +217,10 @@ class _Reader:
         :meth:`~hydrolog.routing.RoutingNetwork.from_document`: it is called for every
         node, in the order of the document, with the node as the document has it.
         """
+        entry = by_written_names(entry)
         method = self._method(node_id, kind, entry)
-        self._known_fields(node_id, kind, method, entry)
+        with at(node_id):
+            note_unknown(entry, self._known_fields(kind, method))
         fields = {key: entry[key] for key in _COMMON if key in entry}
         if kind == "subcatchment":
             fields.update(self._source(node_id, entry))
@@ -253,39 +258,18 @@ class _Reader:
             )
         return method
 
-    def _known_fields(
-        self, node_id: str, kind: str, method: str | None, entry: Mapping[str, Any]
-    ) -> None:
-        """Refuse a field that the type of the node does not take."""
-        allowed: tuple[str, ...]
+    def _known_fields(self, kind: str, method: str | None) -> tuple[str, ...]:
+        """Return the fields that the type of the node takes."""
         if kind == "subcatchment":
-            allowed = (*_COMMON, *_SOURCE_FIELDS, *_MADE_FIELDS)
-        elif kind == "reach":
-            assert method is not None  # _method refused a reach without one
-            allowed = (
+            return (*_COMMON, *_SOURCE_FIELDS, *_MADE_FIELDS)
+        if kind in ("reach", "reservoir"):
+            return (
                 *_COMMON,
-                "method",
+                *(() if method is None else ("method",)),
                 *_RUN_FIELDS,
-                *(option.name for option in model_options(method)),
+                *(option.name for option in model_options(method or "level-pool")),
             )
-        elif kind == "reservoir":
-            allowed = (
-                *_COMMON,
-                *_RUN_FIELDS,
-                *(option.name for option in model_options("level-pool")),
-            )
-        else:
-            allowed = _COMMON
-        for key in entry:
-            if key not in allowed:
-                self.where.fail(
-                    f"Node {node_id!r} is a {kind} and takes no {shown(key)}",
-                    reason="unknown_field",
-                    node_id=node_id,
-                    field=shown(key),
-                    allowed=list(allowed),
-                    hint=f"A {kind} takes {', '.join(allowed)}.",
-                )
+        return _COMMON
 
     # --- what a node holds ----------------------------------------------------------
 
