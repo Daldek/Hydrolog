@@ -178,9 +178,9 @@ równymi liczbami (ważne dla wartości równych w teście Manna–Kendalla, roz
 
 <!-- /spec:rounded_sums -->
 
-**Kody braku danych.** Dzień bez pomiaru to pusta komórka. Ujemny opad Meteorolog odrzuca, ale kodu dostawcy, na
-przykład 99,9 albo 999,9, nie odróżnia od wartości: policzyłby go jak temperaturę albo opad. Usuń kody z pliku przed
-obliczeniem.
+**Kody braku danych.** Dzień bez pomiaru to pusta komórka. Kod dostawcy, na przykład 99,9 albo 999,9, Meteorolog
+odrzuca (`gap_code`) i podaje jego liczbę oraz pierwszy dzień; usuń kody z pliku i policz jeszcze raz. Jednego albo
+dwóch kodów 99,9 w opadzie nie odróżni od prawdziwych dni: sprawdź największe wartości.
 
 **Typowy błąd.** Liczenie sumy miesięcznej z miesiąca, w którym brakuje kilku dni, „bo to tylko dwa dni”: jedna burza
 może zmienić sumę miesiąca o połowę.

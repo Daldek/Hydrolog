@@ -738,7 +738,7 @@ def hsg_statistics(
     projection: in a geographic CRS each row of cells is measured as a polygon on the
     ellipsoid; in a projected one the plane area of a cell is divided by the areal
     scale of the projection at the cell, measured on the ellipsoid at nodes at most
-    10 km apart and bilinear between them (within 1e-5 of the area). Up to 0.15.0 the
+    10 km apart and bilinear between them (within 1e-5 of the area). Up to 0.16.0 the
     plane area was given, 2.5 times the true one for EPSG:3857 in Poland.
 
     A ``bbox`` that does not overlap the raster is not an error: all counts and
