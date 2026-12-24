@@ -2117,25 +2117,9 @@ as `cloudflared` does, name the public address in `[nogat] gui` or `hosts`, and 
 `keys/statystyk-front.key` in the account that runs the GUI: they are the keys of a server's
 clients, and with one of them the page or its statistics answer `401` to every browser.
 
-A systemd unit, `/etc/systemd/system/hydrolog-gui.service`, for a user `hydrolog` who installed
-Hydrolog with `uv tool install` (adjust the path of the executable):
-
-```ini
-[Unit]
-Description=Hydrolog web GUI
-After=network.target
-
-[Service]
-User=hydrolog
-ExecStart=/home/hydrolog/.local/bin/hydrolog gui serve --no-browser --host 127.0.0.1 --port 8070
-Restart=on-failure
-
-[Install]
-WantedBy=multi-user.target
-```
-
-The admin key is the user's own fixed file, `/home/hydrolog/.config/nogat/keys/hydrolog-admin-api.key`.
-`systemctl stop` sends SIGTERM, which stops the server and its worker processes.
+Run it under an account of its own: `hydrolog gui serve --no-browser --host 127.0.0.1 --port 8070`.
+The admin key is that account's own fixed file, `~/.config/nogat/keys/hydrolog-admin-api.key`.
+SIGTERM stops the server and its worker processes.
 `curl -s http://127.0.0.1:8070/health` answers `200` with `{"status": "ok", "app": "hydrolog",
 "version": …}` when the server runs (under a proxy's prefix, `<prefix>/health`); Szkarpawa
 serves this route for both `gui serve` and `hydrolog server`. The GUI also mounts Statystyk's
@@ -2146,20 +2130,10 @@ would count the monitor as a visitor and a page view. Mounting the GUI's app ins
 another application is in
 [INTEGRATION.md](INTEGRATION.md#web-gui-the-page-and-its-app).
 
-A deployment that runs the GUI from a checkout of this repository (its own `.venv`, `uv sync
---locked --no-editable`) must reinstall Hydrolog after pulling a new commit: uv decides by the
-version whether the installed project is current, and commits between releases share one
-version (`X.Y.Z.devN`), so a plain `uv sync --locked --no-editable` keeps the old code without a
-word. Update with
-
-```bash
-git pull --ff-only
-uv sync --locked --no-editable --all-extras --reinstall-package hydrolog
-systemctl --user restart hydrolog-gui   # or systemctl restart for a system unit
-```
-
-`--reinstall-package hydrolog` rebuilds the project from the checkout every time, whatever its
-version (E7-13).
+Install a server from a release tag. In a checkout installed with `uv sync --locked --no-editable`
+add `--reinstall-package hydrolog` after every new commit: uv decides by the version whether the
+installed project is current, and commits between releases share one version (`X.Y.Z.devN`), so
+without the option it keeps the old code without a word.
 
 ### Logs
 
@@ -2282,15 +2256,8 @@ request_window = 60
   of every later version); the rest stays public. The admin key still guards the API, and the panel's
   requests stay under the request limit.
 
-Check a public GUI after a start (the service above, whose user `hydrolog` keeps the files):
-
-```sh
-curl -s https://hydrolog.example.org/api/terms                 # {"terms": "terms.html", ...}
-curl -sI https://hydrolog.example.org/terms.html | head -1      # 200
-journalctl -u hydrolog-gui -o cat -n 3                          # the record start, no request
-tail -n 3 /home/hydrolog/.local/state/nogat/hydrolog/logs/access-$(date -u +%F).jsonl  # no address
-tail -n 2 /home/hydrolog/.local/share/nogat/hydrolog/stats.jsonl
-```
+After a start `api/terms` under the public address answers with `"terms": "terms.html"` when the GUI
+is public, and `terms.html` with `200`.
 
 ## 9. The REST server (`hydrolog server`)
 

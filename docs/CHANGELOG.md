@@ -52,6 +52,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Documentation
 
+- [USAGE](USAGE.md#running-it-as-a-service-behind-a-proxy) says what the web GUI needs as a service in a few sentences; the ready-made systemd unit, the commands that update a checkout and the check of a started service are removed.
 - The Euler type II spec gives Kaźmierczak and Kotowski's rule as they state it (the peak starts at 0.3 of the duration rounded to 5 min) and says that Hydrolog has rounded down since 0.9.0; errata in [ADR-0052](decisions/0052-the-time-of-concentration-formulas-by-specs.md) (the two ranges of slopes) and [ADR-0066](decisions/0066-the-soil-texture-and-hsg-tables-as-data.md) (the group of loamy sand by NEH 630 table 7-1). The handbook's comparison of the methods for Kamiennik (4.10) shows the new notices.
 
 ## [0.15.0] - 2026-12-19
