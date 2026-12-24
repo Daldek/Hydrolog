@@ -67,7 +67,7 @@ Hydrolog is analogous to **Kartograf** (spatial data download) and **Obserwator*
 **Hydrologic soil groups (HSG) - module `soil` (v0.8.0):**
 - USDA texture class from clay, sand and silt content (12 classes) and its assignment to HSG A-D (rules from Kartograf 0.8.0, Kartograf ADR-025)
 - HSG raster (GeoTIFF `uint8`: 0 - no data, 1-4 are A-D) from clay, sand and silt rasters (e.g. SoilGrids in g/kg) and group areas over the whole catchment or within a bbox rectangle (extra `hydrolog[raster]`)
-- USDA-NRCS CN tables for HSG + land cover combinations (`runoff.cn_lookup`) and area-weighted CN (`cn weighted`)
+- USDA-NRCS CN tables for HSG + land cover combinations (`runoff.cn_lookup`), the CN of the land cover classes of BDOT10k (`runoff.cover_cn`, read by other tools) and area-weighted CN (`cn weighted`)
 - Downloading soil rasters remains out of scope (Kartograf `download_soil`)
 
 ---
@@ -471,7 +471,8 @@ hydrolog/
 │   ├── nash_iuh.py         # Nash Cascade IUH
 │   ├── clark_iuh.py        # Clark IUH
 │   ├── snyder_uh.py        # Snyder Synthetic UH
-│   └── cn_lookup.py        # CN Lookup Tables (TR-55)
+│   ├── cn_lookup.py        # CN Lookup Tables (TR-55)
+│   └── cover_cn.py         # CN of the land cover classes of BDOT10k (ADR-0086)
 ├── morphometry/             # Physiographic parameters
 │   ├── __init__.py
 │   ├── geometric.py        # Area, perimeter, length

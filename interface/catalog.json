@@ -116,19 +116,19 @@
           "description": "USDA hydrologic soil group (HSG); the `soil` commands derive HSG from soil data.",
           "enum": [
             {
-              "meaning": "Low runoff potential: typically sand or gravel, < 10% clay.",
+              "meaning": "Low runoff potential: typically gravel, sand, or loamy sand without a denser layer below.",
               "value": "A"
             },
             {
-              "meaning": "Moderately low: typically loamy sand or sandy loam.",
+              "meaning": "Moderately low: typically sandy loam, loam, silt loam or silt.",
               "value": "B"
             },
             {
-              "meaning": "Moderately high: typically loam, silt loam, sandy clay loam, clay loam or silty clay loam.",
+              "meaning": "Moderately high: typically sandy clay loam, clay loam or silty clay loam.",
               "value": "C"
             },
             {
-              "meaning": "High: typically clayey, > 40% clay, or a shallow restriction or water table (NEH 630 ch. 7).",
+              "meaning": "High: typically sandy clay, silty clay or clay, or a shallow restriction or water table (NEH 630 ch. 7).",
               "value": "D"
             }
           ],
@@ -140,10 +140,10 @@
             "pl": {
               "description": "Hydrologiczna grupa gleby (HSG) wg USDA; HSG z danych glebowych liczą komendy grupy `soil`.",
               "enum": {
-                "A": "Mały potencjał odpływu: zwykle piasek lub żwir, < 10% iłu.",
-                "B": "Umiarkowanie mały: zwykle piasek gliniasty lub glina piaszczysta.",
-                "C": "Umiarkowanie duży: zwykle glina, glina pylasta, glina piaszczysto-ilasta, glina ilasta lub glina pylasto-ilasta.",
-                "D": "Duży: zwykle ilaste, > 40% iłu, lub płytka warstwa nieprzepuszczalna lub woda gruntowa (NEH 630 rozdz. 7)."
+                "A": "Mały potencjał odpływu: zwykle żwir, piasek lub piasek gliniasty bez gęstszej warstwy pod spodem.",
+                "B": "Umiarkowanie mały: zwykle glina piaszczysta, glina, pył gliniasty lub pył.",
+                "C": "Umiarkowanie duży: zwykle glina piaszczysto-ilasta, glina ilasta lub glina pylasto-ilasta.",
+                "D": "Duży: zwykle ił piaszczysty, ił pylasty lub ił, albo płytka warstwa nieprzepuszczalna lub woda gruntowa (NEH 630 rozdz. 7)."
               }
             }
           },

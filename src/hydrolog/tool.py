@@ -48,6 +48,7 @@ FORMULA_MODULES: Final[tuple[str, ...]] = (
     "hydrolog.precipitation.interpolation",
     "hydrolog.runoff.scs_cn",
     "hydrolog.runoff.cn_lookup",
+    "hydrolog.runoff.cover_cn",
     "hydrolog.time.concentration",
     "hydrolog.morphometry.profile",
     "hydrolog.runoff.nash_iuh",

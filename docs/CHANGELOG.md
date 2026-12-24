@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **The curve numbers of BDOT10k's land cover, one table for every tool** ([ADR-0086](decisions/0086-the-cover-table-of-bdot10k-as-shared-data.md)): `hydrolog.cover_cn` has the rows (`COVER_ROWS`), `cover_curve_number(hsg, layer, value)` and, in `COVER_CN`, the version and the sources. The table is Hydrograf's: 46 classes, each with its TR-55 cover and the reason. A class it does not list is refused.
+- **`hydrolog.texture` is public**: the soil groups of the USDA texture classes (`TEXTURE_TO_HSG`) and the version of that table (`TEXTURE_HSG.formula_version`), for a program that keeps a copy or stores a raster made with it.
 - **The settings `port`, `hosts` and `job_limit`** of `hydrolog server`, and the keys of its clients (Nogat AGI-6.13): `keys/hydrolog-front.key` or the file `HYDROLOG_FRONT_KEY_FILE` names. `hydrolog.gui.create_app` takes `hosts`, the names under which a host that mounts the app is reached.
 - **Web GUI: Polish texts of Statystyk's new notices** `serial_correlation`, `pettitt_cannot_reject` and `directions_in_tens`, which say when a test or a rose needs care, and labels of the calms of `series mean-vector`.
 - **`read_network`, `hydrograph_generate`, `route_network`, `route_schematic` and `uh_nash` are in `hydrolog.__all__`**, and the module `hydrolog.testing` is public (AGI-7.1): a program that Hydrolog's releases must not break imports the names of `hydrolog` and `hydrolog.testing` only. The former import paths hold.
@@ -41,6 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`cn lookup` names the same textures for a soil group as `soil texture`**: loamy sand under A (it said B), loam and silt loam under B (it said C). Only the description of `--hsg` changes; no curve number and no soil group does.
 - **`hydrometrics water-level-zones`: the medium stages end where the source ends them** (`rybczynski_zones`, `formula_version` 1 → 2, `computation_version` 3, now `referenced`). By Pomianowski, Rybczyński and Wóycicki (1939, pp. 92–98) the upper limit is the point where the parallel to the chord of the duration curve touches it; every version up to 0.15.0 ended STW at the class where the duration falls below 50 %, far too low. The classes start at a whole multiple of `bin_width` (whole decimetres for 10 cm), as the source's, no longer at the lowest level rounded down to a whole unit, so levels in cm and in m give the same zones. Affected: `zones` and `frequency` of every series. At 14 Polish gauges (classes of 10 cm) the upper limit rises by 8 to 140 cm, e.g. Kłodzko from 105 to 160 cm: 9 days a year of high stages instead of 122; `ntw_upper` moves with the classes, by up to 18 cm. Compute stored zones again with this version; the notice `unreferenced_formula` of the command is gone.
 - **`uh clark` gives the duration it computed**: a `rainfall_duration_min` shorter than the step gives the hydrograph of one step, and `duration_min` said the shorter one. It is now the step, with the notice `uh_duration_raised` (warning); the ordinates are unchanged. The same holds for `duration_min` of `ClarkIUH.to_unit_hydrograph`. `computation_version` 2.
 

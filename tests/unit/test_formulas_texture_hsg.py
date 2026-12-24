@@ -48,7 +48,11 @@ DEVIATIONS = {
 def _table() -> dict[str, dict[str, str]]:
     path = ROOT / "src" / "hydrolog" / "_data" / "tables" / "texture_hsg.csv"
     with path.open(encoding="utf-8", newline="") as handle:
-        return {row["texture_class"]: row for row in csv.DictReader(handle)}
+        return {
+            name: row
+            for row in csv.DictReader(handle)
+            for name in row["texture_classes"].split()
+        }
 
 
 def _tr55() -> dict[str, str]:
@@ -69,7 +73,7 @@ def test_the_table_is_tr55_appendix_a_but_for_the_documented_rows():
             assert row["source"].startswith("NEH 630 ch. 7"), name
         else:
             assert row["hsg"] == group, name
-            assert row["source"] == "TR-55 (1986) appendix A, p. A-1", name
+            assert row["source"].startswith("TR-55 (1986) appendix A, p. A-1"), name
     assert table["silt"]["hsg"] == table["silt_loam"]["hsg"] == "B"
 
 

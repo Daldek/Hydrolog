@@ -137,6 +137,14 @@
       "signature": "constant: builtins.module"
     },
     {
+      "name": "cover_cn",
+      "signature": "constant: builtins.module"
+    },
+    {
+      "name": "cover_curve_number",
+      "signature": "(hsg: str, layer: str, value: str = 'none') -> int"
+    },
+    {
       "name": "equal_area_slope",
       "signature": "(distance_m: NDArray[numpy.float64] | collections.abc.Sequence[float], elevation_m: NDArray[numpy.float64] | collections.abc.Sequence[float]) -> float"
     },
@@ -198,6 +206,10 @@
     },
     {
       "name": "snyder_uh",
+      "signature": "constant: builtins.module"
+    },
+    {
+      "name": "texture",
       "signature": "constant: builtins.module"
     },
     {

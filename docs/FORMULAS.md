@@ -18,6 +18,7 @@
 | [Direct runoff of a storm by the SCS curve number](#scs_cn_runoff) | `hydrolog.runoff.scs_cn.runoff_depths` | referenced | 1 | not measured |
 | [Curve number of antecedent runoff condition I or III (Hawkins et al. 1985)](#scs_cn_amc) | `hydrolog.runoff.scs_cn.amc_curve_number` | referenced | 1 | not measured |
 | [Curve number of a soil-cover complex from the TR-55 tables](#tr55_cn) | `hydrolog.runoff.cn_lookup.table_curve_number` | referenced | 1 | not measured |
+| [Curve number of a BDOT10k land cover class on a hydrologic soil group](#cover_cn) | `hydrolog.runoff.cover_cn.cover_curve_number` | referenced | 1 | not measured |
 | [Time of concentration by Kirpich's formula (Tennessee form)](#kirpich) | `hydrolog.time.concentration.ConcentrationTime.kirpich` | referenced | 1 | not measured |
 | [Time of concentration by the NRCS watershed lag equation (Mockus 1961)](#nrcs) | `hydrolog.time.concentration.ConcentrationTime.nrcs` | referenced | 1 | not measured |
 | [Time of concentration by Giandotti's formula (1934)](#giandotti) | `hydrolog.time.concentration.ConcentrationTime.giandotti` | referenced | 1 | not measured |
@@ -999,6 +1000,81 @@ None.
 - `src/hydrolog/_data/tables/tr55_cn.csv` sha256 `781fdd02b39aa868571ec09cb92516716a79c0d74a77640fe810e794cfd3a6e8`: USDA-SCS (1986). Urban Hydrology for Small Watersheds, Technical Release 55, 2nd ed. (210-VI-TR-55, June 1986), tables 2-2a, 2-2b and 2-2c, pp. 2-5 to 2-7; table 2-2d, footnote 1, p. 2-8; transcriptions compared in `tests/oracles/tr55_cn_text_layer.csv (transcribed from the PDF's text layer by tests/oracles/transcribe_tr55_cn.py) against tests/oracles/tr55_cn_hydrolog_0_8_1.csv (typed for Hydrolog 0.8.1), compared by tests/unit/test_formulas_cn_table.py`
 
 **Tests by class (CMP §6):** reference cases (CMP-6.1); generated ranges and types (CMP-6.5); properties (CMP-6.5).
+
+<a id="cover_cn"></a>
+### Curve number of a BDOT10k land cover class on a hydrologic soil group
+
+`hydrolog.runoff.cover_cn.cover_curve_number` · family `classification` · formula_version 1 · status **referenced** · mutation score not measured
+
+$$
+CN = T(K(\text{layer}, \text{value}), \text{HSG})
+$$
+
+Plain text: `CN = T(K(layer, value), hydrologic soil group), K the table cover_cn.csv (a land cover and its condition), T the TR-55 table of tr55_cn`
+
+**Sources**
+
+- Hydrograf (2026). ADR-0074, ADR-0075 and ADR-0078: the land cover from the BDOT10k partition, the CN of the soil-cover complexes, lawns as open space, docs/decisions, the sections 'Decision' of the three records (open) <https://github.com/Daldek/Hydrograf/tree/develop/docs/decisions>
+- Rozporządzenie Ministra Rozwoju, Pracy i Technologii z dnia 27 lipca 2021 r. w sprawie bazy danych obiektów topograficznych oraz bazy danych obiektów ogólnogeograficznych (Dz.U. 2021 poz. 1412), annex 3, ch. 5 (the land cover, layers OT_PT) and ch. 7 (the land use complexes, layers OT_KU) (open) <https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU20210001412>
+- USDA-SCS (1986). Urban Hydrology for Small Watersheds, Technical Release 55, 2nd ed. (210-VI-TR-55, June 1986), tables 2-2a, 2-2b and 2-2c, pp. 2-5 to 2-7 (spec tr55_cn) (open) <https://www.hydrocad.net/pdf/TR-55%20Manual.pdf>
+
+**Variables**
+
+| Variable | Symbol | Unit | Kind | Physical range | Applicability | Typical range |
+|---|---|---|---|---|---|---|
+| `hsg` | $\text{HSG}$ | - | choice of A, B, C, D | – | – | – |
+| `layer` | $\text{layer}$ | - | choice of PTLZ, PTTR, PTRK, PTUT, PTZB, PTNZ, PTKM, PTPL, PTWP, PTGN, PTSO, PTWZ, KUPG, KUKO, KUSK | – | – | – |
+| `value` | $\text{value}$ | - | choice of none, uprawa na gruntach ornych, roślinność trawiasta, jednorodzinna, wielorodzinna, pozostała zabudowa, przemysłowo-składowa, handlowo-usługowa, teren przemysłowo-składowy, teren pod urządzeniami technicznymi lub budowlami, beton, bruk, kostka kamienna, kostka prefabrykowana, masa bitumiczna, płyty betonowe, grunt naturalny, żwir, tłuczeń, inny, zakład produkcyjny, usługowy lub remontowy, baza paliw, gazownia, elektrociepłownia, zakład utylizacji, huta, rafineria, zakład metalurgiczny, cieplna, atomowa, lotnisko lub lądowisko, kompleks sportowo-rekreacyjny, park lub skwer, ogród botaniczny, ogród zoologiczny | – | – | – |
+
+**Constraints**
+
+| Constraint | Class | Condition | Source |
+|---|---|---|---|
+| `class_in_table` | precondition | the table has the value in the layer | Hydrograf (2026). ADR-0074, ADR-0075 and ADR-0078: the land cover from the BDOT10k partition, the CN of the soil-cover complexes, lawns as open space, docs/decisions, the sections 'Decision' of the three records |
+
+**Outputs**
+
+| Output | Unit | Kind | Physical range | Boundary tolerance |
+|---|---|---|---|---|
+| `cn` | - | integer | [1.0, 100.0] | 4 ulp of the bound |
+
+**Conventions (CMP-2.3)**
+
+- ARC (AMC) II and Ia = 0.2 S, as the TR-55 table (spec tr55_cn)
+- the layers PT are a partition of the land: each polygon has one class; a class the table does not list is refused, never given another's cover
+- the layers KU are complexes drawn over the partition: a class of KUPG replaces everything under it but water and industrial land, a class of KUKO or KUSK only the grass (PTTR roślinność trawiasta, PTRK and PTUT); a complex the table does not list keeps the cover under it
+- a mapped wetland (OT_OIMK_A) is not a cover: the soil under it is group D and its land keeps the class of the partition
+
+**Assumptions**
+
+- arable land is small grain in good condition: BDOT10k does not say what is sown
+
+**Validation:** none: an assignment of covers by their descriptions, not a fit to observed runoff
+
+**Notices:** none
+
+**Numerical traps (CMP-6.6)**
+
+None applies: a lookup of categorical keys: no numeric class limit and no series
+
+**Properties (CMP-6.5)**
+
+- units: unit_specific
+- limit `groups_in_order`: CN does not fall from group A to D in any class
+
+**Reference cases (CMP-6.1)**
+
+- `tests/fixtures/formulas/cover-cases.json`
+
+**Oracles (CMP-6.2 to CMP-6.4)**
+
+- frozen: Hydrograf's own table at its commit 56ac012b: the class of scripts/import_landcover.py and the cover of core/cn_tables.py (`tests/oracles/hydrograf_56ac012b_cover_cn.csv (written once by tests/oracles/hydrograf_cover_oracle.py), compared by tests/unit/test_formulas_cover_cn.py`)
+
+**Tables (CMP-2.5)**
+
+- `src/hydrolog/_data/tables/cover_cn.csv` sha256 `2638f74fe0c4c190455bb2e9c0db307aba8d652def34871312dc52e6c3c06ebc`: Hydrograf (2026). ADR-0074, ADR-0075 and ADR-0078: the land cover from the BDOT10k partition, the CN of the soil-cover complexes, lawns as open space, docs/decisions, the sections 'Decision' of the three records; transcriptions compared in `tests/oracles/hydrograf_56ac012b_cover_cn.csv (Hydrograf's code run on every class), compared with the data file by tests/unit/test_formulas_cover_cn.py`
+
+**Tests by class (CMP §6):** reference cases (CMP-6.1); frozen oracles (CMP-6.4); generated ranges and types (CMP-6.5); properties (CMP-6.5).
 
 <a id="kirpich"></a>
 ### Time of concentration by Kirpich's formula (Tennessee form)
@@ -4075,7 +4151,8 @@ Plain text: `HSG = G(texture class), G the table texture_hsg.csv: TR-55 appendix
 - TR-55 appendix A gives the groups of disturbed soil profiles (urban areas, no significant compaction); the table applies them to every soil
 - documented deviations from TR-55 appendix A: sandy loam B (TR-55 A), clay loam and silty clay loam C (TR-55 D), as NEH 630 ch. 7 p. 7-2 names the typical textures of groups B and C (Kartograf ADR-025, decision b): stricter than TR-55 for sandy loam, milder for the two clay loams
 - silt, which TR-55 does not list, takes the group of silt loam, B; NEH 630 ch. 7 p. 7-2 puts well aggregated silt in group B
-- NEH 630 ch. 7 would put loam and silt loam (and, by Ksat, silt) in C and loamy sand in B; the table keeps TR-55's groups for them (open question of ADR-0066)
+- NEH 630 ch. 7 would put loam and silt loam (and, by Ksat, silt) in C; the table keeps TR-55's group B for them (open question of ADR-0066)
+- loamy sand is A, as in TR-55: NEH 630 ch. 7 p. 7-2 names it as typical of group B, but by its table 7-1 the Ksat of loamy sand is A in a soil deeper than 100 cm to rock and water, and B only with a layer or a water table above that depth
 
 **Assumptions**
 
@@ -4104,7 +4181,7 @@ None applies: a lookup of a categorical key: no numeric class limit and no serie
 
 **Tables (CMP-2.5)**
 
-- `src/hydrolog/_data/tables/texture_hsg.csv` sha256 `f8e1d4b427ae6bb4c0abf7afbbbf9a70f3c32c42de0b5fe5a0ee2157daebef4a`: USDA-SCS (1986). Urban Hydrology for Small Watersheds, Technical Release 55, 2nd ed. (210-VI-TR-55, June 1986), appendix A, p. A-1, 'Disturbed soil profiles': HSG by soil texture, after Brakensiek and Rawls (1983); transcriptions compared in `tests/oracles/tr55_hsg_text_layer.csv (read from the PDF's text layer by tests/oracles/transcribe_tr55_hsg.py) and tests/oracles/kartograf_0_8_2_texture_hsg.csv (Kartograf 0.8.2's table), compared with the data file by tests/unit/test_formulas_texture_hsg.py`
+- `src/hydrolog/_data/tables/texture_hsg.csv` sha256 `142c5420788aec58d8ee410759ad7009af3a0d71ba09c95024722ed7c434c6ae`: USDA-SCS (1986). Urban Hydrology for Small Watersheds, Technical Release 55, 2nd ed. (210-VI-TR-55, June 1986), appendix A, p. A-1, 'Disturbed soil profiles': HSG by soil texture, after Brakensiek and Rawls (1983); transcriptions compared in `tests/oracles/tr55_hsg_text_layer.csv (read from the PDF's text layer by tests/oracles/transcribe_tr55_hsg.py) and tests/oracles/kartograf_0_8_2_texture_hsg.csv (Kartograf 0.8.2's table), compared with the data file by tests/unit/test_formulas_texture_hsg.py`
 
 **Tests by class (CMP §6):** reference cases (CMP-6.1); frozen oracles (CMP-6.4); generated ranges and types (CMP-6.5); properties (CMP-6.5).
 

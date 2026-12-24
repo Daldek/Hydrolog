@@ -8,7 +8,7 @@ status = "referenced"
 equation = "HSG = G(texture class), G the table texture_hsg.csv: TR-55 appendix A, with sandy loam B and clay loam and silty clay loam C as NEH 630 ch. 7's typical textures and silt B as silt loam"
 latex = "\\mathrm{HSG} = G(\\mathrm{class})"
 validation = "none stated: TR-55 derives its texture groups from Brakensiek and Rawls (1983) for disturbed profiles; NEH 630 ch. 7 gives typical textures, not a fit"
-conventions = ["TR-55 appendix A gives the groups of disturbed soil profiles (urban areas, no significant compaction); the table applies them to every soil", "documented deviations from TR-55 appendix A: sandy loam B (TR-55 A), clay loam and silty clay loam C (TR-55 D), as NEH 630 ch. 7 p. 7-2 names the typical textures of groups B and C (Kartograf ADR-025, decision b): stricter than TR-55 for sandy loam, milder for the two clay loams", "silt, which TR-55 does not list, takes the group of silt loam, B; NEH 630 ch. 7 p. 7-2 puts well aggregated silt in group B", "NEH 630 ch. 7 would put loam and silt loam (and, by Ksat, silt) in C and loamy sand in B; the table keeps TR-55's groups for them (open question of ADR-0066)"]
+conventions = ["TR-55 appendix A gives the groups of disturbed soil profiles (urban areas, no significant compaction); the table applies them to every soil", "documented deviations from TR-55 appendix A: sandy loam B (TR-55 A), clay loam and silty clay loam C (TR-55 D), as NEH 630 ch. 7 p. 7-2 names the typical textures of groups B and C (Kartograf ADR-025, decision b): stricter than TR-55 for sandy loam, milder for the two clay loams", "silt, which TR-55 does not list, takes the group of silt loam, B; NEH 630 ch. 7 p. 7-2 puts well aggregated silt in group B", "NEH 630 ch. 7 would put loam and silt loam (and, by Ksat, silt) in C; the table keeps TR-55's group B for them (open question of ADR-0066)", "loamy sand is A, as in TR-55: NEH 630 ch. 7 p. 7-2 names it as typical of group B, but by its table 7-1 the Ksat of loamy sand is A in a soil deeper than 100 cm to rock and water, and B only with a layer or a water table above that depth"]
 assumptions = ["the group of a texture alone: no water table, impermeable layer, rock fragments, bulk density or structure (NEH 630 ch. 7, table 7-1)"]
 notices = []
 reference_cases = ["tests/fixtures/formulas/hsg-cases.json"]
@@ -70,7 +70,7 @@ conventions = []
 
 [[tables]]
 path = "src/hydrolog/_data/tables/texture_hsg.csv"
-sha256 = "f8e1d4b427ae6bb4c0abf7afbbbf9a70f3c32c42de0b5fe5a0ee2157daebef4a"
+sha256 = "142c5420788aec58d8ee410759ad7009af3a0d71ba09c95024722ed7c434c6ae"
 comparison = "tests/oracles/tr55_hsg_text_layer.csv (read from the PDF's text layer by tests/oracles/transcribe_tr55_hsg.py) and tests/oracles/kartograf_0_8_2_texture_hsg.csv (Kartograf 0.8.2's table), compared with the data file by tests/unit/test_formulas_texture_hsg.py"
 
 [tables.source]

@@ -809,7 +809,7 @@ Class definitions of the USDA Soil Survey Manual (Soil Science Division Staff, 2
 
 #### 3.5.3 Texture → HSG
 
-Declared by the spec `texture_hsg` (`hydrolog.soil.texture.TEXTURE_HSG`, card in [FORMULAS.md](FORMULAS.md#texture_hsg)); the table is the data file `src/hydrolog/_data/tables/texture_hsg.csv`, each row with the source it follows.
+Declared by the spec `texture_hsg` (`hydrolog.soil.texture.TEXTURE_HSG`, card in [FORMULAS.md](FORMULAS.md#texture_hsg)); the table is the data file `src/hydrolog/_data/tables/texture_hsg.csv`, one row for the classes that share a group and a source. `TEXTURE_HSG.formula_version` is the version of the table: a program that keeps a copy, or a raster made with it, compares `TEXTURE_TO_HSG` and this version (`hydrolog.texture`, [ADR-0086](decisions/0086-the-cover-table-of-bdot10k-as-shared-data.md)).
 
 | HSG | Texture classes |
 |-----|-----------------|
@@ -818,16 +818,39 @@ Declared by the spec `texture_hsg` (`hydrolog.soil.texture.TEXTURE_HSG`, card in
 | C | `sandy_clay_loam`, `clay_loam`, `silty_clay_loam` |
 | D | `sandy_clay`, `silty_clay`, `clay` |
 
-The table is TR-55's (USDA-SCS 1986, appendix A, p. A-1, for disturbed soil profiles) for eight classes. Three follow the textures NEH 630 ch. 7 (2009, p. 7-2) names as typical of a group instead: `sandy_loam` = B, **stricter** than TR-55's A (a higher CN), and `clay_loam` and `silty_clay_loam` = C, **milder** than TR-55's D (a lower CN); `silt`, which TR-55 does not list, takes the B of `silt_loam` (Kartograf ADR-025, decision b). NEH 630 ch. 7 would also put `loam` and `silt_loam` in C and `loamy_sand` in B; the table keeps TR-55's groups for them (an open question of [ADR-0066](decisions/0066-the-soil-texture-and-hsg-tables-as-data.md)). Changing the `TEXTURE_TO_HSG` table changes CN for every user.
+The table is TR-55's (USDA-SCS 1986, appendix A, p. A-1, for disturbed soil profiles) for eight classes. Three follow the textures NEH 630 ch. 7 (2009, p. 7-2) names as typical of a group instead: `sandy_loam` = B, **stricter** than TR-55's A (a higher CN), and `clay_loam` and `silty_clay_loam` = C, **milder** than TR-55's D (a lower CN); `silt`, which TR-55 does not list, takes the B of `silt_loam` (Kartograf ADR-025, decision b). NEH 630 ch. 7 would also put `loam` and `silt_loam` in C; the table keeps TR-55's B for them (an open question of [ADR-0066](decisions/0066-the-soil-texture-and-hsg-tables-as-data.md)). `loamy_sand` is A, in `soil texture` and in the words of `cn lookup`: by NEH 630 table 7-1 its conductivity is B only over a denser layer or a water table within 100 cm. Changing the `TEXTURE_TO_HSG` table changes CN for every user.
 
-#### 3.5.4 Area Statistics
+#### 3.5.4 Land Cover of BDOT10k → CN
+
+Declared by the spec `cover_cn` (`hydrolog.cover_cn.COVER_CN`, card in [FORMULAS.md](FORMULAS.md#cover_cn), [ADR-0086](decisions/0086-the-cover-table-of-bdot10k-as-shared-data.md)). The data file `src/hydrolog/_data/tables/cover_cn.csv` gives each class of BDOT10k (a layer and the value of its attribute) a cover and a condition of the TR-55 table, with the reason; the curve numbers stay in `tr55_cn.csv`.
+
+| BDOT10k | TR-55 cover | CN A, B, C, D |
+|---|---|---|
+| PTLZ | `forest`, good | 30, 55, 70, 77 |
+| PTTR `roślinność trawiasta`, PTRK, PTUT | `meadow` | 30, 58, 71, 78 |
+| PTTR `uprawa na gruntach ornych` or no kind | `small_grain`, good | 63, 75, 83, 87 |
+| PTZB `jednorodzinna`, `pozostała zabudowa` or no kind | `residential_medium` | 57, 72, 81, 86 |
+| PTZB `wielorodzinna` | `residential_high` | 77, 85, 90, 92 |
+| PTZB `handlowo-usługowa` | `commercial` | 89, 92, 94, 95 |
+| PTZB `przemysłowo-składowa`, PTNZ `teren przemysłowo-składowy`, the industrial complexes of KUPG | `industrial` | 81, 88, 91, 93 |
+| PTKM | `paved_road_open_ditches` | 83, 89, 92, 93 |
+| PTPL paved, `inny` or no surface | `paved` | 98, 98, 98, 98 |
+| PTPL `grunt naturalny`, `żwir`, `tłuczeń` | `dirt` | 72, 82, 87, 89 |
+| PTWZ | `fallow` | 77, 86, 91, 94 |
+| PTGN, PTSO, other PTNZ | `open_space`, fair | 49, 69, 79, 84 |
+| the lawns of KUSK and of airports (KUKO) | `open_space`, good | 39, 61, 74, 80 |
+| PTWP | `water` | 98, 98, 98, 98 |
+
+A complex (KU) is drawn over the land cover (PT): one of KUPG replaces everything under it but water and industrial land, one of KUSK or KUKO only the grass. The soil under a mapped wetland (`OT_OIMK_A`) is group D.
+
+#### 3.5.5 Area Statistics
 
 - Cell area: the true area on the ellipsoid of the raster's coordinate system. In a **geographic** system one cell of each raster row is measured as a polygon on the ellipsoid (the area depends on latitude). In a **projected** one the plane area of the cell is divided by the areal scale of the projection there, measured on the ellipsoid at nodes at most 10 km apart and bilinear between them; the areas are within 1e-5 of the true ones. Up to 0.15.0 the plane area was given: right to within 0.2 % in EPSG:2180, 2.5 times too large in EPSG:3857 in southern Poland.
 - A raster without a coordinate system, or in one that does not place it on the Earth (a local or a geocentric system, another celestial body), or reaching beyond the domain of its projection, has no true area and is refused (`data_error`; `details.reason` `no_true_area` except for a missing system).
 - The `percent` of groups A-D is the share of the area **with data**, the `percent` of no data is the share of the total area; the sums of the groups and of no data give `total_area_m2`.
 - An optional `bbox` rectangle (with `bbox_crs`) clips the statistics, taking into account the share of edge cells.
 
-#### 3.5.5 Code Example
+#### 3.5.6 Code Example
 
 ```python
 from hydrolog.runoff import calculate_weighted_cn, get_cn

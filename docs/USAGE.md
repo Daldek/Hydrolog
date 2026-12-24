@@ -1154,7 +1154,9 @@ The texture classes are those of the Soil Survey Manual (2017, spec `usda_textur
 NEH 630 ch. 7 names them typical of: sandy loam is B (TR-55: A, a stricter group and a higher CN),
 clay loam and silty clay loam are C (TR-55: D, a milder group and a lower CN); silt, which TR-55
 does not list, is B like silt loam ([FORMULAS.md](FORMULAS.md#texture_hsg),
-[ADR-0066](decisions/0066-the-soil-texture-and-hsg-tables-as-data.md)).
+[ADR-0066](decisions/0066-the-soil-texture-and-hsg-tables-as-data.md)). Loamy sand is A, for a soil
+without a denser layer or a water table within 100 cm; give group B to `cn lookup` yourself where
+there is one.
 
 ```bash
 hydrolog soil texture --clay 200 --sand 400 --silt 400 --json
@@ -1353,8 +1355,9 @@ These library names are public, in `hydrolog.__all__`, and each is the object of
   `EulerIIHyetograph`, `HyetographResult`, `Station`, `inverse_distance_weighting`,
   `thiessen_polygons`;
 - runoff: `SCSCN`, `AMC`, `get_cn`, `LandCover`, `HydrologicCondition`, `calculate_weighted_cn`,
-  `SCSUnitHydrograph`, `NashIUH`, `HydrographGenerator`;
+  `cover_curve_number`, `SCSUnitHydrograph`, `NashIUH`, `HydrographGenerator`;
 - morphometry: `WatershedParameters`, `equal_area_slope`;
+- shared tables: `cover_cn` and `texture` ([below](#tables-other-tools-share));
 - networks and operations: `read_network` (a `hydrolog-network/1` document into its network), and
   the functions of `hydrograph generate`, `route network`, `route schematic` and `uh nash` for a
   program that computes in its own process without the envelope: `hydrograph_generate`,
@@ -1503,6 +1506,38 @@ result = HydrographGenerator(area_km2=45.0, cn=72, tc_min=90.0).generate(precip)
 plot_hyetograph(precip, show_cumulative=True).savefig("hyetograph.png", dpi=150)
 plot_hydrograph(result.hydrograph, show_peak=True).savefig("hydrograph.png", dpi=150)
 ```
+
+### Tables other tools share
+
+Two tables are kept in Hydrolog for every tool that needs them
+([ADR-0086](decisions/0086-the-cover-table-of-bdot10k-as-shared-data.md)). Read them through the
+library, never by the path of the file:
+
+- `hydrolog.cover_cn`: the curve numbers of the land cover classes of BDOT10k. `COVER_ROWS` are the
+  rows (`layer`, `attribute`, `value`, `land_cover`, `condition`, `reason`, `curve_numbers`),
+  `cover_curve_number(hsg, layer, value)` is one number and refuses a class the table does not have,
+  `COVER_CN` holds the version and the sources.
+- `hydrolog.texture`: the hydrologic soil group of the USDA texture classes. `TEXTURE_TO_HSG` is the
+  table, `TEXTURE_HSG` holds the version and the sources.
+
+`formula_version` rises with every change of a value. Store it with a product made with the table (a
+raster of soil groups, a layer of curve numbers) and compare it before you use that product again. A
+tool that keeps a copy compares it with these names in a test.
+
+```python
+from hydrolog import cover_cn, texture
+
+print(cover_cn.COVER_CN.formula_version, [s.citation for s in cover_cn.COVER_CN.sources])
+print(cover_cn.cover_curve_number("B", "PTZB", "wielorodzinna"))
+for row in cover_cn.COVER_ROWS:
+    print(row.layer, row.value, row.land_cover.value, row.curve_numbers)
+print(texture.TEXTURE_HSG.formula_version, texture.TEXTURE_TO_HSG["loamy_sand"])
+```
+
+A class of a layer `PT…` is land cover; one of `KU…` is a complex drawn over it: a class of KUPG
+replaces everything but water and industrial land, one of KUSK or KUKO only the grass. The table with
+its numbers is in
+[COMPUTATION_PATHS.md](COMPUTATION_PATHS.md#354-land-cover-of-bdot10k--cn).
 
 ## 5. The MCP server
 
