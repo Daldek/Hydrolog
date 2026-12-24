@@ -40,7 +40,7 @@ podobne z roku na rok. Dzięki temu opady zimy i wywołany nimi odpływ roztopow
 
 <a id="spec-hydrological_year"></a>
 
-> **Rok hydrologiczny daty** · Hydrolog, wzór grupy B [`hydrological_year`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Rok hydrologiczny daty** · Statystyk, wzór grupy B [`hydrological_year`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
 > **Definicja:** Rok hydrologiczny daty: jej rok kalendarzowy, a dla listopada i grudnia rok następny. (źr. 1)
 >
@@ -56,7 +56,7 @@ podobne z roku na rok. Dzięki temu opady zimy i wywołany nimi odpływ roztopow
 >
 > 1. IMGW-PIB, public hydrological data: hydrologia_info_ogolne.txt (file of 2020-06-23), 'rok hydrologiczny 2016 to okres od 1.11.2015 r. do 31.10.2016 r.'; 'półrocze zimowe odpowiada okresowi 1.11.2015-30.04.2016, natomiast półrocze letnie - okresowi 1.05.2016-31.10.2016' <https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/dane_hydrologiczne/hydrologia_info_ogolne.txt>
 >
-> Funkcja `hydrolog.statistics._hydrological_year.hydrological_year`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
+> Funkcja `statystyk._hydrological_year.hydrological_year`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
 <!-- /spec:hydrological_year -->
 
@@ -70,7 +70,7 @@ kalendarzowego poprzedzającego jego nazwę:
 
 <a id="spec-hydrological_year_start"></a>
 
-> **Początek roku hydrologicznego** · Hydrolog, wzór grupy B [`hydrological_year_start`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Początek roku hydrologicznego** · Statystyk, wzór grupy B [`hydrological_year_start`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
 > **Definicja:** Pierwszy dzień roku hydrologicznego: 1 listopada roku kalendarzowego poprzedzającego rok jego nazwy. (źr. 1)
 >
@@ -86,7 +86,7 @@ kalendarzowego poprzedzającego jego nazwę:
 >
 > 1. IMGW-PIB, public hydrological data: hydrologia_info_ogolne.txt (file of 2020-06-23), 'rok hydrologiczny 2016 to okres od 1.11.2015 r. do 31.10.2016 r.'; 'półrocze zimowe odpowiada okresowi 1.11.2015-30.04.2016, natomiast półrocze letnie - okresowi 1.05.2016-31.10.2016' <https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/dane_hydrologiczne/hydrologia_info_ogolne.txt>
 >
-> Funkcja `hydrolog.statistics._hydrological_year.hydrological_year_start`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
+> Funkcja `statystyk._hydrological_year.hydrological_year_start`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
 <!-- /spec:hydrological_year_start -->
 
@@ -97,7 +97,7 @@ hydrologiczny 2016 ma 366 dni, choć zaczyna się w 2015 r.):
 
 <a id="spec-days_in_hydrological_year"></a>
 
-> **Liczba dni roku hydrologicznego** · Hydrolog, wzór grupy B [`days_in_hydrological_year`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Liczba dni roku hydrologicznego** · Statystyk, wzór grupy B [`days_in_hydrological_year`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
 > **Definicja:** Liczba dni kalendarzowych roku hydrologicznego: 366, gdy jego nazwa jest rokiem przestępnym, w przeciwnym razie 365. (źr. 1)
 >
@@ -107,7 +107,7 @@ hydrologiczny 2016 ma 366 dni, choć zaczyna się w 2015 r.):
 >
 > 1. IMGW-PIB, public hydrological data: hydrologia_info_ogolne.txt (file of 2020-06-23), 'rok hydrologiczny 2016 to okres od 1.11.2015 r. do 31.10.2016 r.'; 'półrocze zimowe odpowiada okresowi 1.11.2015-30.04.2016, natomiast półrocze letnie - okresowi 1.05.2016-31.10.2016' <https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/dane_hydrologiczne/hydrologia_info_ogolne.txt>
 >
-> Funkcja `hydrolog.statistics._hydrological_year.days_in_hydrological_year`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
+> Funkcja `statystyk._hydrological_year.days_in_hydrological_year`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
 <!-- /spec:days_in_hydrological_year -->
 

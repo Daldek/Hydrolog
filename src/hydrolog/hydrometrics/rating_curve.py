@@ -83,6 +83,7 @@ from szkarpawa.nogat_formulas import (
     assert_within,
 )
 
+from hydrolog._field_names import PresentName
 from hydrolog.exceptions import InvalidParameterError
 
 __all__ = [
@@ -213,6 +214,10 @@ class FrequencyDistributionResult(JsonResultMixin):
     frequency_pct: NDArray[np.float64]
     cumulative_frequency_pct: NDArray[np.float64]
     duration_pct: NDArray[np.float64]
+
+    frequency_percent = PresentName("frequency_pct")
+    cumulative_frequency_percent = PresentName("cumulative_frequency_pct")
+    duration_percent = PresentName("duration_pct")
 
 
 class RatingPlausibility(NamedTuple):

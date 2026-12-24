@@ -19,6 +19,7 @@ from numpy.typing import ArrayLike, NDArray
 from szkarpawa import JsonResultMixin
 from szkarpawa.nogat_formulas import FormulaSpec, Source, TierBSpec, convert
 
+from hydrolog._field_names import PresentName
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.routing._checks import as_array
 
@@ -192,6 +193,9 @@ class Hydrograph(JsonResultMixin):
 
     times_min: NDArray[np.float64]
     discharge_m3s: NDArray[np.float64]
+
+    discharge_m3_per_s = PresentName("discharge_m3s")
+    peak_discharge_m3_per_s = PresentName("peak_discharge_m3s")
 
     def __init__(self, times_min: ArrayLike, discharge_m3s: ArrayLike) -> None:
         """Validate the table and keep read-only copies of the arrays."""

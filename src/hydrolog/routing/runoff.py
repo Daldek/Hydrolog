@@ -56,6 +56,7 @@ from typing import (
     runtime_checkable,
 )
 
+from hydrolog._field_names import as_given, by_written_names
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.morphometry.watershed_params import (
     NASH_ESTIMATIONS,
@@ -66,9 +67,9 @@ from hydrolog.precipitation.hyetograph import HyetographResult
 from hydrolog.routing._checks import in_range, one_complete_group, positive, shown
 from hydrolog.routing._reading import (
     as_object,
-    check_fields,
     constructor_arguments,
     fail,
+    note_unknown,
     required,
     without_defaults,
 )
@@ -242,7 +243,8 @@ def watershed_from_document(document: object) -> WatershedParameters:
     :class:`~hydrolog.morphometry.WatershedParameters`: ``area_km2`` is required, the
     rest is optional (the runoff model refuses a watershed without what it needs,
     e.g. the fields of its ``tc_method``). A field that the class does not have is
-    an error (the class itself ignores it).
+    passed over, with the notice ``unknown_field``. A renamed field is read by its
+    present name or by the old one.
 
     Parameters
     ----------
@@ -257,13 +259,20 @@ def watershed_from_document(document: object) -> WatershedParameters:
     Raises
     ------
     InvalidParameterError
-        With ``details.reason`` ``wrong_type``, ``unknown_field``, ``missing_field``
+        With ``details.reason`` ``wrong_type``, ``missing_field``
         (``details.missing``) or the reason of the value, and ``details.field``.
     """
-    fields = as_object(document, "The watershed")
+    given = as_object(document, "The watershed")
+    fields = by_written_names(given)
+    with as_given(given):
+        return _watershed(fields)
+
+
+def _watershed(fields: Mapping[str, Any]) -> WatershedParameters:
+    """Read the watershed from its fields under the names Hydrolog writes."""
     members = dataclasses.fields(WatershedParameters)
     names = [item.name for item in members]
-    check_fields("The watershed", fields, names)
+    note_unknown(fields, names)
     mandatory = [
         item.name
         for item in members
@@ -280,9 +289,8 @@ def watershed_from_document(document: object) -> WatershedParameters:
             missing=missing,
         )
     hints = typing.get_type_hints(WatershedParameters)
-    for name, value in fields.items():
-        if value is None:
-            continue
+    known = {name: fields[name] for name in names if fields.get(name) is not None}
+    for name, value in known.items():
         kind = _base_type(hints[name])
         valid = (
             isinstance(value, str)
@@ -301,9 +309,7 @@ def watershed_from_document(document: object) -> WatershedParameters:
                 field=name,
                 value=shown(value),
             )
-    return WatershedParameters(
-        **{name: value for name, value in fields.items() if value is not None}
-    )
+    return WatershedParameters(**known)
 
 
 def runoff_from_document(document: object) -> RunoffModel:
@@ -879,11 +885,11 @@ class CurveNumberRunoff:
         Raises
         ------
         InvalidParameterError
-            With ``details.reason`` ``unknown_field`` or the reason that the
-            constructor gives, and ``details.option`` or ``details.field``.
+            With the ``details.reason`` that the constructor gives, and
+            ``details.option`` or ``details.field``.
         """
         names, _ = constructor_arguments(cls)
-        check_fields("A curve-number runoff", document, ("model", *names))
+        note_unknown(document, ("model", *names))
         return cls(
             **{name: document[name] for name in names if document.get(name) is not None}
         )

@@ -35,6 +35,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The notices of the routing models have their numbers in `details`**: `tail_extended` (`extension_min`), `tail_truncated`, `lag_interpolated`, `timestep_refined`, `substeps_added`, `subreaches_adjusted`, `accuracy_limit` and `diffusion_dominated`. In `route network` a warning of Hydrolog of a node has its details beside `node_id`. A few messages are worded anew. `computation_version` 4 of `route lag`, `muskingum`, `muskingum-cunge`, `cascade`, `level-pool` and `network`; the hydrographs are the same. `--json` is one compact line.
 - No result changes: every value of the reference corpus is the one recorded before.
 
+### Names of fields: read by the old and the new ones ([ADR-0090](decisions/0090-documents-are-open-and-read-by-both-names.md), Nogat DAT)
+
+- **A field or column whose unit suffix changed is read by both names**: `discharge_m3_per_s` or `discharge_m3s`, `outflow_m3_per_s`, `initial_outflow_m3_per_s`, `reference_discharge_m3_per_s`, `forest_percent`, `urban_percent`, in a network, a watershed, a hydrograph table and a rating file. The new name counts where both stand. Hydrolog writes the old ones still, and its schemas name both, the old one `deprecated`.
+- **BREAKING: an unknown field of `hydrolog-network/1` and `hydrolog-series/1` is passed over**, with the notice `unknown_field`, which names it with its node; it was an error. **Migration:** a program that looked for the error reads the notice.
+- `hydrolog-series/1` may name `provider`, `station_code` (or `station`), `dataset`, `interval` and `provider_year`; a watershed `vertical_crs` and `vertical_epoch`, the system of its elevations.
+- The objects of the library have the new names beside the old ones: `Hydrograph.discharge_m3_per_s`, `RouteResult.outflow_peak_m3_per_s`, `WatershedParameters.forest_percent`.
+- The hydrological year, its start and its length are Statystyk's functions; the results are the same.
+
 ### Documentation
 
 - **The handbook's examples hold only open and assumed data.** The files of IMGW-PIB (Kaczawa, Czarna Woda, Nysa Kłodzka, the rain of September 2024) and the depths of the PMAXTP atlas are gone from [`docs/podrecznik/dane/`](podrecznik/dane/README.md) and from chapters 2 to 6, 8, 9 and 12: their providers do not release them for every use, and the handbook is CC BY 4.0. The gauges are now ČHMÚ's Vidnava on the Vidnavka, a tributary of the Nysa Kłodzka, and Mírovka on the Šlapanka, the temperatures those of Šumperk (CC BY 4.0). The design rain is an assumed 100 mm in 12 h with an assumed depth-duration curve, marked as such: the design hydrograph of Kamiennik now peaks at 50.33 m³/s, not 52.36. Every number was computed again. To repeat an old example, fetch its data with Obserwator (`series export`, `pmaxtp fetch`) on the provider's terms; the commands read them as before.

@@ -42,6 +42,7 @@ from statystyk import (
     compute_non_exceedance_positions,
     confidence_levels,
     exceedance_values,
+    hydrological_year,
 )
 from szkarpawa import (
     JsonResultMixin,
@@ -95,7 +96,6 @@ from hydrolog.statistics import (
 )
 from hydrolog.statistics._hydrological_year import (
     days_of_usable_years,
-    hydrological_year,
     on_daily_calendar,
 )
 from hydrolog.statistics.baseflow import (

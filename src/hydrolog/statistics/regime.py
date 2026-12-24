@@ -62,7 +62,7 @@ from typing import Final, NamedTuple
 
 import numpy as np
 from numpy.typing import NDArray
-from statystyk import MIN_YEAR_DAYS, YearDays
+from statystyk import MIN_YEAR_DAYS, YearDays, hydrological_year
 from szkarpawa import JsonResultMixin, checked_inputs, checked_outputs
 from szkarpawa.nogat_formulas import (
     Conservation,
@@ -84,10 +84,7 @@ from szkarpawa.nogat_formulas import (
     assert_within,
 )
 
-from hydrolog.statistics._hydrological_year import (
-    days_of_usable_years,
-    hydrological_year,
-)
+from hydrolog.statistics._hydrological_year import days_of_usable_years
 
 __all__ = [
     "DYNOWSKA_REGIME_TYPE",

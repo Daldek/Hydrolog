@@ -73,6 +73,7 @@ import numpy as np
 from numpy.typing import ArrayLike, NDArray
 from szkarpawa.nogat_formulas import FormulaSpec, TierBSpec
 
+from hydrolog._field_names import PresentName
 from hydrolog._warnings import TimestepRefined
 from hydrolog.exceptions import CalculationError, InvalidParameterError
 from hydrolog.routing._checks import as_array, whole_number
@@ -366,6 +367,8 @@ class LevelPoolReach(Reach):
     """
 
     model = "level-pool"
+
+    outflow_m3_per_s = PresentName("outflow_m3s")
 
     def __init__(
         self,

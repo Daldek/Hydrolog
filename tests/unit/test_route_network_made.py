@@ -239,11 +239,6 @@ class TestBadDocuments:
                 {"node_id": "A", "field": "runoff.nash_n"},
             ),
             (
-                stream(watershed={**WATERSHED, "colour": "green"}),
-                "unknown_field",
-                {"node_id": "A", "field": "watershed.colour"},
-            ),
-            (
                 stream(watershed={**WATERSHED, "cn": None}),
                 "missing_field",
                 {"node_id": "A", "field": "watershed.cn"},

@@ -76,6 +76,11 @@ from typing import Final
 import numpy as np
 from numpy.typing import NDArray
 from scipy.signal import lfilter
+from statystyk import (
+    days_in_hydrological_year,
+    hydrological_year,
+    hydrological_year_start,
+)
 from szkarpawa import JsonResultMixin, checked_inputs, checked_outputs
 from szkarpawa.nogat_formulas import (
     Conservation,
@@ -96,12 +101,7 @@ from szkarpawa.nogat_formulas import (
 )
 
 from hydrolog.exceptions import InvalidParameterError
-from hydrolog.statistics._hydrological_year import (
-    days_in_hydrological_year,
-    hydrological_year,
-    hydrological_year_start,
-    on_daily_calendar,
-)
+from hydrolog.statistics._hydrological_year import on_daily_calendar
 
 __all__ = [
     "BASEFLOW_ALPHA",

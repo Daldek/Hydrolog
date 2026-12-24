@@ -2,6 +2,7 @@
 
 - Status: accepted
 - Date: 2026-11-05
+- Amended by [ADR-0090](0090-documents-are-open-and-read-by-both-names.md) (2026-12-25): unknown fields are passed over.
 - Builds on: the hand-off `nogat-handoff/1` with Hydrograf and [ADR-0014](0014-web-gui-enters-the-scope.md)
 
 ## Context
