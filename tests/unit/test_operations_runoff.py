@@ -18,6 +18,7 @@ from szkarpawa import OperationOutput
 
 from hydrolog import operations as ops
 from hydrolog.catalog.groups.hydrograph import GENERATE_ONE_OF, GENERATE_OPTIONS
+from hydrolog.cli import main
 from hydrolog.exceptions import InputDataError, InvalidParameterError, NotFoundError
 from hydrolog.morphometry import WatershedParameters
 from hydrolog.morphometry.watershed_params import (
@@ -634,7 +635,7 @@ class TestWeightedCurveNumber:
             ({"cn_values": [60, 70], "areas": [0.0, 0.0]}, "areas", "zero_total"),
             ({"parts": [{"cn": 60}]}, "parts", "one_of"),
             ({"parts": [{"cn": 60, "area": 1, "fraction": 0.5}]}, "parts", "one_of"),
-            ({"parts": [{"area": 1}]}, "parts", "missing_option"),
+            ({"parts": [{"area": 1}]}, "parts", "missing_field"),
             ({"parts": [{"cn": 60, "area": 1, "pct": 5}]}, "parts", "unknown_key"),
             (
                 {"parts": [{"cn": 60, "area": 1}, {"cn": 70, "fraction": 0.5}]},
@@ -661,6 +662,20 @@ class TestWeightedCurveNumber:
         expected = calculate_weighted_cn([(55, 27.2), (69, 13.6)])
         assert envelope.result.cn == pytest.approx(expected)
         assert json.loads(envelope.to_json())["result"]["n_parts"] == 2
+
+    @pytest.mark.parametrize(
+        ("parts", "said"),
+        [
+            ('[{"area": 3}]', "brakuje pola cn"),
+            ('[{"cn": 60}]', "potrzeba dokładnie jednego z pól area i fraction"),
+        ],
+    )
+    def test_an_incomplete_part_is_named_in_polish(self, capsys, parts, said):
+        """The option is there, so the text names the part and its field."""
+        assert main(["cn", "weighted", "--parts", parts]) == 2
+        assert f"Opcja --parts, element 0 (licząc od 0): {said}" in (
+            capsys.readouterr().err
+        )
 
     def test_run_command_rejects_two_complete_groups(self):
         """The catalog ``one_of`` refuses areas and fractions together."""

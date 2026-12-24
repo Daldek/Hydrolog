@@ -65,10 +65,21 @@ ERROR_TEXTS_PL: Final[Mapping[str, Sequence[tuple[str, str]]]] = {
         ("Pole {field}: nieprawidłowa wartość {value}", ""),
         ("Pole {field}: nieprawidłowa wartość", ""),
     ),
+    "one_of": (
+        (
+            "Opcja {flag}, element {index} (licząc od 0): potrzeba dokładnie jednego "
+            "z pól area i fraction",
+            "Podaj w każdym elemencie area albo fraction",
+        ),
+    ),
     "missing_field": (
         ("Metoda {method} wymaga pól zlewni: {missing}", "Dodaj je do zlewni"),
         ("Węzeł {node_id} nie ma pola {field}", ""),
         ("Wiersz {row}: brakuje pól: {missing}", ""),
+        (
+            "Opcja {flag}, element {index} (licząc od 0): brakuje pola {field}",
+            "Dodaj je do tego elementu",
+        ),
         ("Brakuje pola {field}", ""),
         ("Brakuje pól: {missing}", ""),
         ("Brakuje pól: {fields}", ""),

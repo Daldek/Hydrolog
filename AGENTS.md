@@ -20,7 +20,7 @@ Python >= 3.12: `uv pip install "hydrolog @ git+https://github.com/Daldek/Hydrol
 ## Interfaces
 
 - Python: `hydrolog.run_command("tc kirpich", length_km=8.2, slope_m_per_m=0.023)` (keyword arguments are the options). Also `check_command`, `validate_command`, `list_commands`, `command_schema` of `hydrolog`. `run_command` returns the envelope (`to_dict()`, `to_json()`); errors raise `HydrologError` subclasses (`code`, `hint`, `details`).
-- CLI: `hydrolog <group> <verb> --option value --json`, e.g. `hydrolog tc kirpich --length-km 8.2 --slope-m-per-m 0.023 --json`. A flag is `--` and the option name with `-` for `_`; lists are comma-separated (`--return-periods 10,50,100`) or the flag again, objects JSON text, booleans `--flag` or `--no-flag`. `--json` prints the envelope on one line of stdout; `--lang pl|en` only changes human output.
+- CLI: `hydrolog <group> <verb> --option value --json`, e.g. `hydrolog tc kirpich --length-km 8.2 --slope-m-per-m 0.023 --json`. A flag is `--` and the option name with `-` for `_`; lists are comma-separated (`--return-periods-years 10,50,100`) or the flag again, objects JSON text, booleans `--flag` or `--no-flag`. `--json` prints the envelope on one line of stdout; `--lang pl|en` only changes human output.
 - MCP: `hydrolog mcp --allow-dir DIR [--allow-writes] [--tools FAMILIES]` (console script `hydrolog-mcp`). `--allow-dir` can be repeated; `--tools` selects families (a command group or `core`). A tool is named like the `operation_id`, its arguments are the options; writing needs `--allow-writes`; the path rule is below.
 - Settings: `hydrolog config show` prints each setting with its source.
 
@@ -130,7 +130,7 @@ The watershed file has the `WatershedParameters` format: only `area_km2` is requ
 ### 2. Low-flow frequency from an Obserwator CSV export
 Obserwator's daily discharge CSV (`Q [m3/s]`, `date`) loads as it is; flood quantiles of the file are Statystyk's (`statystyk series frequency`).
 1. `obserwator series export --dataset pl.imgw.hydro_daily --station CODE --variables Q --format csv --output /data/hydrolog/q_daily.csv` - Obserwator: export one station (`CODE` from `obserwator stations find`).
-2. `hydrolog stats low-flow --input-file /data/hydrolog/q_daily.csv --value-column Q --date-column date --return-periods 10,50,100` - annual minima of the hydrological years (Nov-Oct) with 300 days or more (`min_year_days`); `Q` finds the column `Q [m3/s]`; result: `fisher_tippett.quantiles` with `intervals`; years left out in `incomplete_years`.
+2. `hydrolog stats low-flow --input-file /data/hydrolog/q_daily.csv --value-column Q --date-column date --return-periods-years 10,50,100` - annual minima of the hydrological years (Nov-Oct) with 300 days or more (`min_year_days`); `Q` finds the column `Q [m3/s]`; result: `fisher_tippett.quantiles` with `intervals`; years left out in `incomplete_years`.
 ### 3. Hydrologic soil groups (HSG) from SoilGrids rasters and the weighted CN
 Kartograf downloads clay, sand and silt (g/kg); Hydrolog computes the HSG (extra `raster`).
 1. `kartograf soil download --property clay --depth 0-5cm --stat mean --bbox 626000,480000,628000,482000 --crs EPSG:2180 --output-dir /data/kartograf --json` - Kartograf: repeat with `--property sand` and `silt`; its `files[].path` are the rasters of the next step.

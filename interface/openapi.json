@@ -6264,7 +6264,7 @@
     },
     "/stats/low-flow": {
       "post": {
-        "description": "Fits the Fisher–Tippett (GEV for minima) distribution to annual minima and gives low-flow quantiles (flow reached or undercut once in T years) with `intervals`. Use for low-flow frequency; floods: `statystyk series frequency`; drought events: `stats low-flow-sequences`.\n\nRules: Give a daily series with dates or `half_year_file`. Check `notices`: years left out or with missing days, samples under 10 years, `negative_quantiles`, `interval_not_computed` (null). At least 4 years that count (`min_year_days`) are required.\n\nExample: hydrolog stats low-flow --input-file tests/fixtures/daily_flows_15y.csv --value-column Q --date-column date --return-periods 2,10,50",
+        "description": "Fits the Fisher–Tippett (GEV for minima) distribution to annual minima and gives low-flow quantiles (flow reached or undercut once in T years) with `intervals`. Use for low-flow frequency; floods: `statystyk series frequency`; drought events: `stats low-flow-sequences`.\n\nRules: Give a daily series with dates or `half_year_file`. Check `notices`: years left out or with missing days, samples under 10 years, `negative_quantiles`, `interval_not_computed` (null). At least 4 years that count (`min_year_days`) are required.\n\nExample: hydrolog stats low-flow --input-file tests/fixtures/daily_flows_15y.csv --value-column Q --date-column date --return-periods-years 2,10,50",
         "operationId": "hydrolog_stats_low_flow",
         "requestBody": {
           "content": {
@@ -6274,7 +6274,7 @@
                 "examples": [
                   {
                     "date_column": "date",
-                    "return_periods": [
+                    "return_periods_years": [
                       2,
                       10,
                       50
@@ -6286,7 +6286,7 @@
                       0.95,
                       0.68
                     ],
-                    "return_periods": [
+                    "return_periods_years": [
                       2,
                       10
                     ]
@@ -6374,7 +6374,7 @@
                     ],
                     "type": "string"
                   },
-                  "return_periods": {
+                  "return_periods_years": {
                     "default": [
                       2.0,
                       5.0,
@@ -6385,7 +6385,7 @@
                       500.0,
                       1000.0
                     ],
-                    "description": "Return periods T [years], each greater than 1; default 2, 5, 10, 20, 50, 100, 500, 1000.",
+                    "description": "Return periods T [years], each greater than 1; default 2, 5, 10, 20, 50, 100, 500, 1000. [a]",
                     "items": {
                       "exclusiveMinimum": 1,
                       "type": "number"

@@ -759,6 +759,7 @@
             {
               "deprecated": true,
               "name": "--values",
+              "removed_in": "0.20.0",
               "replaced_by": "--depths-mm",
               "required": false,
               "type": "string",
@@ -859,6 +860,7 @@
             {
               "deprecated": true,
               "name": "--discharges",
+              "removed_in": "0.20.0",
               "replaced_by": "--discharges-m3-per-s",
               "required": false,
               "type": "string",
@@ -873,6 +875,7 @@
             {
               "deprecated": true,
               "name": "--first-year",
+              "removed_in": "0.20.0",
               "replaced_by": "--years",
               "required": false,
               "type": "string"
@@ -901,6 +904,7 @@
             {
               "deprecated": true,
               "name": "--last-year",
+              "removed_in": "0.20.0",
               "replaced_by": "--years",
               "required": false,
               "type": "string"
@@ -1296,6 +1300,7 @@
             {
               "deprecated": true,
               "name": "--stations",
+              "removed_in": "0.20.0",
               "replaced_by": "--gauges",
               "required": false,
               "type": "string"
@@ -1303,6 +1308,7 @@
             {
               "deprecated": true,
               "name": "--stations-file",
+              "removed_in": "0.20.0",
               "replaced_by": "--gauges-file",
               "required": false,
               "type": "string"
@@ -1650,6 +1656,7 @@
             {
               "deprecated": true,
               "name": "--values",
+              "removed_in": "0.20.0",
               "replaced_by": "--depths-mm",
               "required": false,
               "type": "string",
@@ -1715,6 +1722,7 @@
             {
               "deprecated": true,
               "name": "--discharge-m3s",
+              "removed_in": "0.20.0",
               "replaced_by": "--discharge-m3-per-s",
               "required": false,
               "type": "string",
@@ -1741,6 +1749,7 @@
             {
               "deprecated": true,
               "name": "--initial-outflow-m3s",
+              "removed_in": "0.20.0",
               "replaced_by": "--initial-outflow-m3-per-s",
               "required": false,
               "type": "string",
@@ -1852,6 +1861,7 @@
             {
               "deprecated": true,
               "name": "--discharge-m3s",
+              "removed_in": "0.20.0",
               "replaced_by": "--discharge-m3-per-s",
               "required": false,
               "type": "string",
@@ -1878,6 +1888,7 @@
             {
               "deprecated": true,
               "name": "--initial-outflow-m3s",
+              "removed_in": "0.20.0",
               "replaced_by": "--initial-outflow-m3-per-s",
               "required": false,
               "type": "string",
@@ -1978,6 +1989,7 @@
             {
               "deprecated": true,
               "name": "--discharge-m3s",
+              "removed_in": "0.20.0",
               "replaced_by": "--discharge-m3-per-s",
               "required": false,
               "type": "string",
@@ -2004,6 +2016,7 @@
             {
               "deprecated": true,
               "name": "--initial-outflow-m3s",
+              "removed_in": "0.20.0",
               "replaced_by": "--initial-outflow-m3-per-s",
               "required": false,
               "type": "string",
@@ -2034,6 +2047,7 @@
             {
               "deprecated": true,
               "name": "--outflow-m3s",
+              "removed_in": "0.20.0",
               "replaced_by": "--outflow-m3-per-s",
               "required": false,
               "type": "string",
@@ -2134,6 +2148,7 @@
             {
               "deprecated": true,
               "name": "--discharge-m3s",
+              "removed_in": "0.20.0",
               "replaced_by": "--discharge-m3-per-s",
               "required": false,
               "type": "string",
@@ -2160,6 +2175,7 @@
             {
               "deprecated": true,
               "name": "--initial-outflow-m3s",
+              "removed_in": "0.20.0",
               "replaced_by": "--initial-outflow-m3-per-s",
               "required": false,
               "type": "string",
@@ -2248,6 +2264,7 @@
             {
               "deprecated": true,
               "name": "--x",
+              "removed_in": "0.20.0",
               "replaced_by": "--muskingum-x",
               "required": false,
               "type": "string"
@@ -2289,6 +2306,7 @@
             {
               "deprecated": true,
               "name": "--discharge-m3s",
+              "removed_in": "0.20.0",
               "replaced_by": "--discharge-m3-per-s",
               "required": false,
               "type": "string",
@@ -2315,6 +2333,7 @@
             {
               "deprecated": true,
               "name": "--initial-outflow-m3s",
+              "removed_in": "0.20.0",
               "replaced_by": "--initial-outflow-m3-per-s",
               "required": false,
               "type": "string",
@@ -2369,6 +2388,7 @@
             {
               "deprecated": true,
               "name": "--reference-discharge-m3s",
+              "removed_in": "0.20.0",
               "replaced_by": "--reference-discharge-m3-per-s",
               "required": false,
               "type": "string",
@@ -2514,6 +2534,7 @@
             {
               "deprecated": true,
               "name": "--schematic",
+              "removed_in": "0.20.0",
               "replaced_by": "--schematic-output",
               "required": false,
               "type": "string"
@@ -2690,6 +2711,7 @@
             {
               "deprecated": true,
               "name": "--values",
+              "removed_in": "0.20.0",
               "replaced_by": "--depths-mm",
               "required": false,
               "type": "string",
@@ -2783,6 +2805,7 @@
             {
               "deprecated": true,
               "name": "--clay-path",
+              "removed_in": "0.20.0",
               "replaced_by": "--clay-file",
               "required": false,
               "type": "string"
@@ -2824,6 +2847,7 @@
             {
               "deprecated": true,
               "name": "--sand-path",
+              "removed_in": "0.20.0",
               "replaced_by": "--sand-file",
               "required": false,
               "type": "string"
@@ -2842,6 +2866,7 @@
             {
               "deprecated": true,
               "name": "--silt-path",
+              "removed_in": "0.20.0",
               "replaced_by": "--silt-file",
               "required": false,
               "type": "string"
@@ -2873,6 +2898,7 @@
             {
               "deprecated": true,
               "name": "--bbox-crs",
+              "removed_in": "0.20.0",
               "replaced_by": "--crs",
               "required": false,
               "type": "string"
@@ -2890,6 +2916,7 @@
             {
               "deprecated": true,
               "name": "--hsg-path",
+              "removed_in": "0.20.0",
               "replaced_by": "--hsg-file",
               "required": false,
               "type": "string"
@@ -3018,6 +3045,7 @@
             {
               "deprecated": true,
               "name": "--first-year",
+              "removed_in": "0.20.0",
               "replaced_by": "--years",
               "required": false,
               "type": "string"
@@ -3041,6 +3069,7 @@
             {
               "deprecated": true,
               "name": "--last-year",
+              "removed_in": "0.20.0",
               "replaced_by": "--years",
               "required": false,
               "type": "string"
@@ -3120,6 +3149,7 @@
             {
               "deprecated": true,
               "name": "--first-year",
+              "removed_in": "0.20.0",
               "replaced_by": "--years",
               "required": false,
               "type": "string"
@@ -3153,6 +3183,7 @@
             {
               "deprecated": true,
               "name": "--last-year",
+              "removed_in": "0.20.0",
               "replaced_by": "--years",
               "required": false,
               "type": "string"
@@ -3237,6 +3268,7 @@
             {
               "deprecated": true,
               "name": "--first-year",
+              "removed_in": "0.20.0",
               "replaced_by": "--years",
               "required": false,
               "type": "string"
@@ -3270,6 +3302,7 @@
             {
               "deprecated": true,
               "name": "--last-year",
+              "removed_in": "0.20.0",
               "replaced_by": "--years",
               "required": false,
               "type": "string"
@@ -3292,9 +3325,19 @@
               "type": "boolean"
             },
             {
+              "deprecated": true,
               "name": "--return-periods",
+              "removed_in": "0.20.0",
+              "replaced_by": "--return-periods-years",
               "required": false,
-              "type": "string"
+              "type": "string",
+              "unit": "a"
+            },
+            {
+              "name": "--return-periods-years",
+              "required": false,
+              "type": "string",
+              "unit": "a"
             },
             {
               "name": "--schema",
@@ -3360,6 +3403,7 @@
             {
               "deprecated": true,
               "name": "--first-year",
+              "removed_in": "0.20.0",
               "replaced_by": "--years",
               "required": false,
               "type": "string"
@@ -3383,6 +3427,7 @@
             {
               "deprecated": true,
               "name": "--last-year",
+              "removed_in": "0.20.0",
               "replaced_by": "--years",
               "required": false,
               "type": "string"
@@ -3484,6 +3529,7 @@
             {
               "deprecated": true,
               "name": "--first-year",
+              "removed_in": "0.20.0",
               "replaced_by": "--years",
               "required": false,
               "type": "string"
@@ -3507,6 +3553,7 @@
             {
               "deprecated": true,
               "name": "--last-year",
+              "removed_in": "0.20.0",
               "replaced_by": "--years",
               "required": false,
               "type": "string"
@@ -3586,6 +3633,7 @@
             {
               "deprecated": true,
               "name": "--first-year",
+              "removed_in": "0.20.0",
               "replaced_by": "--years",
               "required": false,
               "type": "string"
@@ -3609,6 +3657,7 @@
             {
               "deprecated": true,
               "name": "--last-year",
+              "removed_in": "0.20.0",
               "replaced_by": "--years",
               "required": false,
               "type": "string"
@@ -4202,6 +4251,7 @@
             {
               "deprecated": true,
               "name": "--lutz-forest-pct",
+              "removed_in": "0.20.0",
               "replaced_by": "--lutz-forest-percent",
               "required": false,
               "type": "string",
@@ -4233,6 +4283,7 @@
             {
               "deprecated": true,
               "name": "--lutz-urban-pct",
+              "removed_in": "0.20.0",
               "replaced_by": "--lutz-urban-percent",
               "required": false,
               "type": "string",

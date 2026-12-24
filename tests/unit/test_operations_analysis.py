@@ -795,7 +795,7 @@ class TestLowFlow:
             input_file=str(DAILY_FLOWS_15Y),
             value_column="Q",
             date_column="date",
-            return_periods=[2, 10, 50],
+            return_periods_years=[2, 10, 50],
         )
         assert (
             result.result.fisher_tippett.to_dict()
@@ -840,7 +840,7 @@ class TestLowFlow:
         """
         values, dates = _calendar_year_series()
         result = run(
-            "stats low-flow", values=values, dates=dates, return_periods=[10, 100]
+            "stats low-flow", values=values, dates=dates, return_periods_years=[10, 100]
         )
         sample = result.result
         years = list(range(1992, 2021))
@@ -898,7 +898,7 @@ class TestLowFlow:
             input_file=str(DAILY_FLOWS_15Y),
             value_column="Q",
             date_column="date",
-            return_periods=[2, 10, 50],
+            return_periods_years=[2, 10, 50],
         ).result
         empirical = result.empirical
         ranks = np.arange(1, 16)
@@ -919,7 +919,7 @@ class TestLowFlow:
                 input_file=str(DAILY_FLOWS_15Y),
                 value_column="Q",
                 date_column="date",
-                return_periods=[2, 10, 50],
+                return_periods_years=[2, 10, 50],
             )
         )["result"]
         assert list(document["empirical"]) == [
@@ -936,7 +936,7 @@ class TestLowFlow:
             input_file=str(DAILY_FLOWS_15Y),
             value_column="Q",
             date_column="date",
-            return_periods=[2, 10, 50],
+            return_periods_years=[2, 10, 50],
         ).result.fisher_tippett.quantiles
         assert np.all(np.diff(quantiles) < 0)
 
@@ -971,7 +971,7 @@ class TestLowFlow:
     def test_return_periods_are_checked(self):
         with pytest.raises(InvalidParameterError):
             stats.stats_low_flow(
-                values=[1.0], dates=["2022-01-01"], return_periods=[1.0]
+                values=[1.0], dates=["2022-01-01"], return_periods_years=[1.0]
             )
 
 
@@ -1001,7 +1001,7 @@ class TestConfidenceLevels:
         fitted = run(
             "stats low-flow",
             **_DAILY_15Y,
-            return_periods=[2, 10],
+            return_periods_years=[2, 10],
             confidence_level=[0.95, 0.68],
         ).result.fisher_tippett
         assert [e.confidence_level for e in fitted.intervals] == [0.95, 0.68]
@@ -1017,7 +1017,7 @@ class TestConfidenceLevels:
         levels in one line (``interval_estimates`` of its tool)."""
         argv = ["stats", "low-flow", "--input-file", str(DAILY_FLOWS_15Y)]
         argv += ["--value-column", "Q", "--date-column", "date"]
-        argv += ["--return-periods", "2,10", "--confidence-level", "0.68,0.95"]
+        argv += ["--return-periods-years", "2,10", "--confidence-level", "0.68,0.95"]
         assert main([*argv, "--lang", "en"]) == 0
         lines = capsys.readouterr().out.splitlines()
         bounded = r"\d[\d.]* \[\d[\d.]*–\d[\d.]*\]"

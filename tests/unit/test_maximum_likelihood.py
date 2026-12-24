@@ -145,7 +145,7 @@ def test_stats_low_flow_leaves_out_negative_discharges_not_stages(tmp_path):
             {
                 "half_year_file": str(path),
                 "parameter": parameter,
-                "return_periods": [10, 100],
+                "return_periods_years": [10, 100],
             },
         ).to_dict()
         for parameter in ("Q", "H")
