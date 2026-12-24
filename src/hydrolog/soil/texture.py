@@ -14,7 +14,9 @@ declared with their sources and SHA-256 by the specs, whose cards are in
   holds where every row of one of its alternatives holds (sandy loam and silt loam
   have two).
 - ``hydrolog/_data/tables/texture_hsg.csv``: the group of each class with the source
-  it follows.
+  it follows, one row for the classes that share both. ``TEXTURE_HSG.formula_version``
+  is the version of the table: a program that keeps a copy of it, or a raster made with
+  it, compares :data:`TEXTURE_TO_HSG` and this version.
 
 The classifier and the table were ported from Kartograf 0.8.0
 (``kartograf.hydrology.hsg``, Kartograf ADR-025), where the HSG computation was
@@ -48,6 +50,8 @@ Notes
   (a stricter group, a higher curve number), ``clay_loam`` and ``silty_clay_loam``
   are C where TR-55 has D (a milder group, a lower curve number); ``silt``, which
   TR-55 does not list, takes the B of silt loam (Kartograf ADR-025, decision b).
+  ``loamy_sand`` is A: NEH 630 names it as typical of B, but its table 7-1 gives B to
+  the conductivity of loamy sand only over a denser layer or a shallow water table.
   Changing the table changes the curve numbers of every consumer.
 
 Examples
@@ -180,7 +184,11 @@ def _read_classes() -> dict[str, tuple[tuple[_Inequality, ...], ...]]:
 def _read_groups() -> dict[str, str]:
     """Read the group of each class, in code order, from the data file."""
     with (_TABLES / "texture_hsg.csv").open(encoding="utf-8", newline="") as handle:
-        groups = {row["texture_class"]: row["hsg"] for row in csv.DictReader(handle)}
+        groups = {
+            name: row["hsg"]
+            for row in csv.DictReader(handle)
+            for name in row["texture_classes"].split()
+        }
     return {name: groups[name] for name in TEXTURE_CLASSES}
 
 
@@ -643,9 +651,14 @@ TEXTURE_HSG: Final = FormulaSpec(
             "630 ch. 7 p. 7-2 puts well aggregated silt in group B"
         ),
         (
-            "NEH 630 ch. 7 would put loam and silt loam (and, by Ksat, silt) in C "
-            "and loamy sand in B; the table keeps TR-55's groups for them (open "
-            "question of ADR-0066)"
+            "NEH 630 ch. 7 would put loam and silt loam (and, by Ksat, silt) in C; the "
+            "table keeps TR-55's group B for them (open question of ADR-0066)"
+        ),
+        (
+            "loamy sand is A, as in TR-55: NEH 630 ch. 7 p. 7-2 names it as typical "
+            "of group B, but by its table 7-1 the Ksat of loamy sand is A in a soil "
+            "deeper than 100 cm to rock and water, and B only with a layer or a water "
+            "table above that depth"
         ),
     ),
     assumptions=(
@@ -670,7 +683,7 @@ TEXTURE_HSG: Final = FormulaSpec(
     tables=(
         Table(
             path="src/hydrolog/_data/tables/texture_hsg.csv",
-            sha256="f8e1d4b427ae6bb4c0abf7afbbbf9a70f3c32c42de0b5fe5a0ee2157daebef4a",
+            sha256="142c5420788aec58d8ee410759ad7009af3a0d71ba09c95024722ed7c434c6ae",
             source=_TR55_APP_A,
             comparison="tests/oracles/tr55_hsg_text_layer.csv (read from the PDF's "
             "text layer by tests/oracles/transcribe_tr55_hsg.py) and "

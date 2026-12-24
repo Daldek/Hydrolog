@@ -12,6 +12,7 @@ from hydrolog.runoff.cn_lookup import (
     lookup_cn,
 )
 from hydrolog.runoff.convolution import HydrographResult, convolve_discrete
+from hydrolog.runoff.cover_cn import COVER_ROWS, CoverRow, cover_curve_number
 from hydrolog.runoff.generator import HydrographGenerator, HydrographGeneratorResult
 from hydrolog.runoff.nash_iuh import (
     IUHResult,
@@ -40,6 +41,10 @@ __all__ = [
     "LandCover",
     "HydrologicCondition",
     "CNLookupResult",
+    # Cover table of BDOT10k (cover_cn.csv)
+    "COVER_ROWS",
+    "CoverRow",
+    "cover_curve_number",
     # Unit hydrograph (SCS)
     "SCSUnitHydrograph",
     "UnitHydrographResult",

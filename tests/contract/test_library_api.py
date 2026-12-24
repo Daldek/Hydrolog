@@ -39,6 +39,7 @@ LIBRARY: dict[str, str] = {
     "Station": "hydrolog.precipitation",
     "WatershedParameters": "hydrolog.morphometry",
     "calculate_weighted_cn": "hydrolog.runoff",
+    "cover_curve_number": "hydrolog.runoff",
     "equal_area_slope": "hydrolog.morphometry",
     "get_cn": "hydrolog.runoff",
     "hydrograph_generate": "hydrolog.operations",
@@ -58,11 +59,13 @@ SPEC_MODULES: dict[str, tuple[str, tuple[str, ...]]] = {
         ("FAA", "GIANDOTTI", "KERBY", "KERBY_KIRPICH", "KIRPICH", "NRCS"),
     ),
     "convolution": ("hydrolog.runoff.convolution", ("CONVOLUTION",)),
+    "cover_cn": ("hydrolog.runoff.cover_cn", ("COVER_CN",)),
     "hyetograph": ("hydrolog.precipitation.hyetograph", ("BETA", "BLOCK", "EULER_II")),
     "interpolation": ("hydrolog.precipitation.interpolation", ("IDW", "THIESSEN")),
     "nash_iuh": ("hydrolog.runoff.nash_iuh", ("LUTZ", "NASH_IUH", "URBAN")),
     "scs_cn": ("hydrolog.runoff.scs_cn", ("AMC_CONVERSION", "RETENTION", "RUNOFF")),
     "snyder_uh": ("hydrolog.runoff.snyder_uh", ("SNYDER", "SNYDER_SHAPE")),
+    "texture": ("hydrolog.soil.texture", ("TEXTURE_HSG", "USDA_TEXTURE")),
     "unit_hydrograph": ("hydrolog.runoff.unit_hydrograph", ("SCS",)),
 }
 """The modules of formula specs: their path and the specs a result records from each."""
@@ -161,6 +164,10 @@ class TestRunoff:
         )
         assert good == 55
         assert hydrolog.get_cn("B", "forest", "poor") > good
+
+    def test_the_cover_table_gives_the_cn_of_a_bdot10k_class(self):
+        assert hydrolog.cover_curve_number("B", "PTZB", "wielorodzinna") == 85
+        assert hydrolog.cover_curve_number("C", "PTLZ") == 70
 
     def test_weighted_cn_is_the_area_weighted_mean(self):
         assert hydrolog.calculate_weighted_cn([(80, 1.0), (60, 3.0)]) == 65.0

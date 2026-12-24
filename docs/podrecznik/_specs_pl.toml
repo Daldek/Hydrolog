@@ -82,6 +82,7 @@
 "t_over_tp" = "$t/T_p$"
 "q_over_qp" = "$q/q_p$"
 "texture_class" = "Klasa uziarnienia (USDA)"
+"texture_classes" = "Klasy uziarnienia (USDA)"
 "hsg" = "Grupa HSG"
 "source" = "Źródło"
 "land_cover" = "Pokrycie terenu"
@@ -1279,14 +1280,15 @@ texture_class = "Klasa uziarnienia USDA, jedna z dwunastu klas Soil Survey Manua
 positive_total = "clay + sand + silt > 0"
 
 [formulas.texture_hsg]
-en_sha256 = "60dc6b847a2c3401eb5ba08926ee16da5e61fd1038df7dbb6d53fc3af5d316d1"
+en_sha256 = "c0560d5d0abcb2742d216c84656949d6df769d28a138c772d7c8e85727c365ba"
 title = "Grupa hydrologiczna gleby według klasy uziarnienia USDA"
 validation = "brak (źródła jej nie podają): TR-55 wyprowadza grupy dla klas uziarnienia z pracy Brakensieka i Rawlsa (1983) dla profili przekształconych; NEH 630 rozdz. 7 podaje typowe uziarnienia, a nie dopasowanie"
 conventions = [
     "załącznik A TR-55 podaje grupy dla przekształconych profili glebowych (tereny zurbanizowane, bez istotnego zagęszczenia); tabela stosuje je do wszystkich gleb",
     "udokumentowane odstępstwa od załącznika A TR-55: glina piaszczysta B (w TR-55 A), glina ilasta i glina pylasto-ilasta C (w TR-55 D), ponieważ NEH 630 rozdz. 7 s. 7-2 wymienia typowe uziarnienia grup B i C (Kartograf ADR-025, decyzja b): surowiej niż TR-55 dla gliny piaszczystej, łagodniej dla obu glin ilastych",
     "pył, którego TR-55 nie wymienia, otrzymuje grupę pyłu gliniastego, B; NEH 630 rozdz. 7 s. 7-2 zalicza dobrze zagregowany pył do grupy B",
-    "według NEH 630 rozdz. 7 glina i pył gliniasty (a ze względu na Ksat także pył) należałyby do grupy C, a piasek gliniasty do B; tabela zachowuje dla nich grupy TR-55 (otwarta kwestia ADR-0066)",
+    "według NEH 630 rozdz. 7 glina i pył gliniasty (a ze względu na Ksat także pył) należałyby do grupy C; tabela zachowuje dla nich grupę B z TR-55 (otwarta kwestia ADR-0066)",
+    "piasek gliniasty ma grupę A, jak w TR-55: NEH 630 rozdz. 7 s. 7-2 wymienia go jako typowy dla grupy B, ale według tab. 7-1 jego Ksat daje A w glebie głębszej niż 100 cm do skały i wody, a B tylko przy warstwie nieprzepuszczalnej lub zwierciadle wody powyżej tej głębokości",
 ]
 assumptions = [
     "grupa wynika z samego uziarnienia: bez uwzględnienia zwierciadła wody gruntowej, warstwy nieprzepuszczalnej, odłamków skalnych, gęstości objętościowej ani struktury gleby (NEH 630 rozdz. 7, tab. 7-1)",

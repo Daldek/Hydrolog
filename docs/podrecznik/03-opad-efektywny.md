@@ -683,12 +683,15 @@ nawilgoconej w ciągu roku, niezamarzniętej, gołej i przy największym pęczni
 terenu nie bierze się pod uwagę (NEH 630, rozdz. 7, s. 7-1). Grupa nie jest liczbą CN: wyznacza
 ją dopiero razem z pokryciem terenu (podrozdział 3.5).
 
-| Grupa | Potencjał odpływu (NEH 630, rozdz. 7) | Typowe uziarnienie |
+| Grupa | Potencjał odpływu (NEH 630, rozdz. 7) | Typowe uziarnienie (NEH 630, s. 7-2) |
 |---|---|---|
 | A | mały; woda przewodzona swobodnie | piaski, żwiry |
 | B | umiarkowanie mały; przewodzenie nieutrudnione | piaski gliniaste, gliny piaszczyste |
 | C | umiarkowanie duży; przewodzenie nieco ograniczone | gliny, pyły gliniaste, gliny piaszczysto-ilaste, gliny ilaste, gliny pylasto-ilaste |
 | D | duży; ruch wody ograniczony lub bardzo ograniczony | iły; także gleby z płytką warstwą nieprzepuszczalną lub płytkim zwierciadłem wody gruntowej |
+
+Hydrolog przypisuje grupy nieco inaczej: piasek gliniasty do A, a glinę i pył gliniasty do B
+(podrozdział 3.10).
 
 O grupie decyduje według NEH 630 (rozdz. 7, tabela 7-1) przewodność hydrauliczna nasycona
 (współczynnik filtracji, ang. *saturated hydraulic conductivity*) **warstwy najmniej
@@ -915,7 +918,8 @@ przekształconych (np. przy urbanizacji), uzupełniona o typowe uziarnienie grup
 > - załącznik A TR-55 podaje grupy dla przekształconych profili glebowych (tereny zurbanizowane, bez istotnego zagęszczenia); tabela stosuje je do wszystkich gleb
 > - udokumentowane odstępstwa od załącznika A TR-55: glina piaszczysta B (w TR-55 A), glina ilasta i glina pylasto-ilasta C (w TR-55 D), ponieważ NEH 630 rozdz. 7 s. 7-2 wymienia typowe uziarnienia grup B i C (Kartograf ADR-025, decyzja b): surowiej niż TR-55 dla gliny piaszczystej, łagodniej dla obu glin ilastych
 > - pył, którego TR-55 nie wymienia, otrzymuje grupę pyłu gliniastego, B; NEH 630 rozdz. 7 s. 7-2 zalicza dobrze zagregowany pył do grupy B
-> - według NEH 630 rozdz. 7 glina i pył gliniasty (a ze względu na Ksat także pył) należałyby do grupy C, a piasek gliniasty do B; tabela zachowuje dla nich grupy TR-55 (otwarta kwestia ADR-0066)
+> - według NEH 630 rozdz. 7 glina i pył gliniasty (a ze względu na Ksat także pył) należałyby do grupy C; tabela zachowuje dla nich grupę B z TR-55 (otwarta kwestia ADR-0066)
+> - piasek gliniasty ma grupę A, jak w TR-55: NEH 630 rozdz. 7 s. 7-2 wymienia go jako typowy dla grupy B, ale według tab. 7-1 jego Ksat daje A w glebie głębszej niż 100 cm do skały i wody, a B tylko przy warstwie nieprzepuszczalnej lub zwierciadle wody powyżej tej głębokości
 >
 > **Założenia**
 >
@@ -934,22 +938,16 @@ przekształconych (np. przy urbanizacji), uzupełniona o typowe uziarnienie grup
 
 <!-- spec-table:texture_hsg -->
 
-> **Tablica `src/hydrolog/_data/tables/texture_hsg.csv`** · specyfikacja `texture_hsg` · SHA-256 `f8e1d4b427ae6bb4c0abf7afbbbf9a70f3c32c42de0b5fe5a0ee2157daebef4a`
+> **Tablica `src/hydrolog/_data/tables/texture_hsg.csv`** · specyfikacja `texture_hsg` · SHA-256 `142c5420788aec58d8ee410759ad7009af3a0d71ba09c95024722ed7c434c6ae`
 >
-> | Klasa uziarnienia (USDA) | Grupa HSG | Źródło |
+> | Klasy uziarnienia (USDA) | Grupa HSG | Źródło |
 > |---|---|---|
-> | sand | A | TR-55 (1986) appendix A, p. A-1 |
-> | loamy_sand | A | TR-55 (1986) appendix A, p. A-1 |
+> | sand loamy_sand | A | TR-55 (1986) appendix A, p. A-1 |
 > | sandy_loam | B | NEH 630 ch. 7 (2009), p. 7-2: group B typically loamy sand or sandy loam (TR-55: A) |
-> | loam | B | TR-55 (1986) appendix A, p. A-1 |
-> | silt_loam | B | TR-55 (1986) appendix A, p. A-1 |
-> | silt | B | the group of silt loam (TR-55 has no silt; NEH 630 ch. 7, p. 7-2, puts well aggregated silt in B) |
+> | loam silt_loam silt | B | TR-55 (1986) appendix A, p. A-1; silt, which TR-55 does not list, as silt loam (NEH 630 ch. 7, p. 7-2, puts well aggregated silt in B) |
 > | sandy_clay_loam | C | TR-55 (1986) appendix A, p. A-1 |
-> | clay_loam | C | NEH 630 ch. 7 (2009), p. 7-2: group C typically clay loam (TR-55: D) |
-> | silty_clay_loam | C | NEH 630 ch. 7 (2009), p. 7-2: group C typically silty clay loam (TR-55: D) |
-> | sandy_clay | D | TR-55 (1986) appendix A, p. A-1 |
-> | silty_clay | D | TR-55 (1986) appendix A, p. A-1 |
-> | clay | D | TR-55 (1986) appendix A, p. A-1 |
+> | clay_loam silty_clay_loam | C | NEH 630 ch. 7 (2009), p. 7-2: group C typically clay loam or silty clay loam (TR-55: D) |
+> | sandy_clay silty_clay clay | D | TR-55 (1986) appendix A, p. A-1 |
 >
 > Źródło (w brzmieniu specyfikacji): USDA-SCS (1986). Urban Hydrology for Small Watersheds, Technical Release 55, 2nd ed. (210-VI-TR-55, June 1986), appendix A, p. A-1, 'Disturbed soil profiles': HSG by soil texture, after Brakensiek and Rawls (1983) <https://www.hydrocad.net/pdf/TR-55%20Manual.pdf>. Dwie niezależne transkrypcje porównano: tests/oracles/tr55_hsg_text_layer.csv (read from the PDF's text layer by tests/oracles/transcribe_tr55_hsg.py) and tests/oracles/kartograf_0_8_2_texture_hsg.csv (Kartograf 0.8.2's table), compared with the data file by tests/unit/test_formulas_texture_hsg.py
 >
@@ -960,12 +958,15 @@ przekształconych (np. przy urbanizacji), uzupełniona o typowe uziarnienie grup
 Tablica jest więc mieszana: dla gliny piaszczystej surowsza od TR-55, dla glin ilastych i
 pylasto-ilastych łagodniejsza, a pył dostaje grupę pyłu gliniastego (ramka). Gdyby trzymać się
 NEH 630 i przewodności hydraulicznej typowej dla klas (Rawls i in. 1982, cytowani za źródłami
-wtórnymi), glina i pył gliniasty — gleby lessowe południowej Polski — trafiłyby do grupy C. Piasek
-gliniasty NEH 630 wymienia jako typowy dla grupy B, ale jego typowa przewodność daje w glebie głębszej
-niż 1 m grupę A, a B dopiero przy warstwie nieprzepuszczalnej lub wodzie gruntowej płycej; powrót do samej tablicy TR-55 dałby glinie piaszczystej grupę A, a glinom
-ilastym D. Każda z tych zmian przesuwa liczby CN wszystkich programów, które z tablicy korzystają
-(Hydrograf, Kartograf); wybór tablicy pozostaje pytaniem otwartym ([ADR-0066](../decisions/0066-the-soil-texture-and-hsg-tables-as-data.md)). Przykład z
+wtórnymi), glina i pył gliniasty — gleby lessowe południowej Polski — trafiłyby do grupy C; powrót
+do samej tablicy TR-55 dałby glinie piaszczystej grupę A, a glinom ilastym D. Każda z tych zmian
+przesuwa liczby CN wszystkich programów, które z tablicy korzystają (Hydrograf, Kartograf); wybór tablicy pozostaje pytaniem otwartym ([ADR-0066](../decisions/0066-the-soil-texture-and-hsg-tables-as-data.md)). Przykład z
 podrozdziału 3.6 pokazuje, ile to znaczy dla odpływu.
+
+Piasek gliniasty ma grupę A także w opisach `cn lookup`. NEH 630 wymienia go jako typowy dla grupy B,
+ale jego typowa przewodność daje w glebie głębszej niż 1 m grupę A, a B dopiero przy warstwie
+nieprzepuszczalnej lub wodzie gruntowej płycej ([ADR-0086](../decisions/0086-the-cover-table-of-bdot10k-as-shared-data.md));
+w takiej glebie grupę trzeba podać samemu.
 
 **Rastry.** Dla całej zlewni grupy wyznacza się z rastrów zawartości iłu, piasku i pyłu, np. z
 SoilGrids (ISRIC), które pobiera Kartograf: `soil hsg` klasyfikuje każdą komórkę, a `soil

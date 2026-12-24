@@ -9,7 +9,8 @@ calculation classes and functions a program computes with (``SCSCN``,
 ``HydrographGenerator``, ``NashIUH``, the hyetographs, ``get_cn``,
 ``equal_area_slope``...), the formula specs it records (``FormulaSpec``,
 ``EQUAL_AREA_SLOPE`` and the modules of specs ``scs_cn``, ``hyetograph``,
-``concentration``...), the reader of a network document ``read_network``, the
+``concentration``...), the shared tables ``cover_cn`` and ``texture`` with their
+versions, the reader of a network document ``read_network``, the
 operations an application calls in its own process (``hydrograph_generate``,
 ``route_network``, ``route_schematic``, ``uh_nash``) and the registry of notices
 ``NOTICES``. Each library name is the object of its subpackage
@@ -80,12 +81,15 @@ if TYPE_CHECKING:
         calculate_weighted_cn,
         cn_lookup,
         convolution,
+        cover_cn,
+        cover_curve_number,
         get_cn,
         nash_iuh,
         scs_cn,
         snyder_uh,
         unit_hydrograph,
     )
+    from hydrolog.soil import texture
     from hydrolog.time import concentration
 
 # The library (AGI-7.1): each name and the module it is imported from when first used.
@@ -108,6 +112,7 @@ _LIBRARY: dict[str, str] = {
     "Station": "hydrolog.precipitation",
     "WatershedParameters": "hydrolog.morphometry",
     "calculate_weighted_cn": "hydrolog.runoff",
+    "cover_curve_number": "hydrolog.runoff",
     "equal_area_slope": "hydrolog.morphometry",
     "get_cn": "hydrolog.runoff",
     "hydrograph_generate": "hydrolog.operations",
@@ -124,11 +129,13 @@ _SPEC_MODULES: dict[str, str] = {
     "cn_lookup": "hydrolog.runoff.cn_lookup",
     "concentration": "hydrolog.time.concentration",
     "convolution": "hydrolog.runoff.convolution",
+    "cover_cn": "hydrolog.runoff.cover_cn",
     "hyetograph": "hydrolog.precipitation.hyetograph",
     "interpolation": "hydrolog.precipitation.interpolation",
     "nash_iuh": "hydrolog.runoff.nash_iuh",
     "scs_cn": "hydrolog.runoff.scs_cn",
     "snyder_uh": "hydrolog.runoff.snyder_uh",
+    "texture": "hydrolog.soil.texture",
     "unit_hydrograph": "hydrolog.runoff.unit_hydrograph",
 }
 
@@ -169,6 +176,8 @@ __all__ = [
     "command_schema",
     "concentration",
     "convolution",
+    "cover_cn",
+    "cover_curve_number",
     "equal_area_slope",
     "format_command",
     "get_cn",
@@ -185,6 +194,7 @@ __all__ = [
     "run_command",
     "scs_cn",
     "snyder_uh",
+    "texture",
     "thiessen_polygons",
     "uh_nash",
     "unit_hydrograph",

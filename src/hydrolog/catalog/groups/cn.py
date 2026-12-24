@@ -38,6 +38,9 @@ _LAND_COVERS = (
 _CONDITIONS = ("poor", "fair", "good")
 _HSG = ("A", "B", "C", "D")
 
+# The textures of a group below are those of the table texture_hsg.csv, by which `soil
+# texture` answers (tests/contract/test_shared_tables.py compares the two).
+
 _LAND_COVER_MEANINGS = {
     "fallow": "Bare soil kept without crop.",
     "row_crops": "Row crops, straight row (TR-55 table 2-2b): poor or good only.",
@@ -181,21 +184,24 @@ COMMANDS: tuple[Command, ...] = (
                 required=True,
                 choices=_HSG,
                 meanings={
-                    "A": "Low runoff potential: typically sand or gravel, < 10% clay.",
-                    "B": "Moderately low: typically loamy sand or sandy loam.",
-                    "C": "Moderately high: typically loam, silt loam, sandy clay loam, "
-                    "clay loam or silty clay loam.",
-                    "D": "High: typically clayey, > 40% clay, or a shallow restriction "
-                    "or water table (NEH 630 ch. 7).",
+                    "A": "Low runoff potential: typically gravel, sand, or loamy sand "
+                    "without a denser layer below.",
+                    "B": "Moderately low: typically sandy loam, loam, silt loam or "
+                    "silt.",
+                    "C": "Moderately high: typically sandy clay loam, clay loam or "
+                    "silty clay loam.",
+                    "D": "High: typically sandy clay, silty clay or clay, or a shallow "
+                    "restriction or water table (NEH 630 ch. 7).",
                 },
                 meanings_pl={
-                    "A": "Mały potencjał odpływu: zwykle piasek lub żwir, < 10% iłu.",
-                    "B": "Umiarkowanie mały: zwykle piasek gliniasty lub glina "
-                    "piaszczysta.",
-                    "C": "Umiarkowanie duży: zwykle glina, glina pylasta, glina "
-                    "piaszczysto-ilasta, glina ilasta lub glina pylasto-ilasta.",
-                    "D": "Duży: zwykle ilaste, > 40% iłu, lub płytka warstwa "
-                    "nieprzepuszczalna lub woda gruntowa (NEH 630 rozdz. 7).",
+                    "A": "Mały potencjał odpływu: zwykle żwir, piasek lub piasek "
+                    "gliniasty bez gęstszej warstwy pod spodem.",
+                    "B": "Umiarkowanie mały: zwykle glina piaszczysta, glina, pył "
+                    "gliniasty lub pył.",
+                    "C": "Umiarkowanie duży: zwykle glina piaszczysto-ilasta, glina "
+                    "ilasta lub glina pylasto-ilasta.",
+                    "D": "Duży: zwykle ił piaszczysty, ił pylasty lub ił, albo płytka "
+                    "warstwa nieprzepuszczalna lub woda gruntowa (NEH 630 rozdz. 7).",
                 },
             ),
             _LAND_COVER,
