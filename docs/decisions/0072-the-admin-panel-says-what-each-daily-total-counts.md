@@ -1,6 +1,6 @@
 # 0072. The admin panel says what each daily total counts
 
-- Status: accepted
+- Status: superseded by [ADR-0089](0089-the-web-gui-leaves-hydrolog.md) (2026-12-24): the panel is Latarnik's
 - Date: 2026-11-21
 - Builds on: Nogat DEV-15.11 (the daily totals), DEV-15.13 (the admin panel and the app's own scripts and sections in
   `<nogat-admin>`), DEV-15.14 (info texts); a finding of the scenario test of 2026-11-15/16

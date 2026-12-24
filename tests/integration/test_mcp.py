@@ -3,13 +3,12 @@
 The SDK client talks to Hydrolog's server in memory
 (``Client(create_server(TOOL, ...))``); the classes at the end start it as a real
 process on stdio through both console scripts, ``hydrolog-mcp`` and ``hydrolog mcp``.
-Everything runs Hydrolog's real catalog and operations: ``gui serve`` is no tool, the
-confidence levels take one level or distinct ones, the instructions say where the
-inputs come from, the discovery tools of the whole catalog fit their budgets, the
-routing tools compute, plan and write, and the server starts and lists its tools
-without a numerical library. The server itself (names, annotations, schemas, modes,
-errors, paths, writes, families, stdio) is Szkarpawa's and tested there
-(``tests/integration/test_mcp.py``).
+Everything runs Hydrolog's real catalog and operations: the confidence levels take one
+level or distinct ones, the instructions say where the inputs come from, the discovery
+tools of the whole catalog fit their budgets, the routing tools compute, plan and
+write, and the server starts and lists its tools without a numerical library. The
+server itself (names, annotations, schemas, modes, errors, paths, writes, families,
+stdio) is Szkarpawa's and tested there (``tests/integration/test_mcp.py``).
 """
 
 import contextlib
@@ -37,7 +36,6 @@ from hydrolog.tool import TOOL
 
 ROOT = Path(__file__).resolve().parents[2]
 COMMANDS = TOOL.commands()
-TOOLS = [c for c in COMMANDS if c.agent_tool]
 ALWAYS_LOAD = ["hydrolog_commands_list", "hydrolog_commands_schema"]
 HEAVY_MODULES = ("numpy", "scipy", "rasterio", "matplotlib", "pandas", "pyproj")
 
@@ -111,13 +109,6 @@ def error_of(result):
 class TestTools:
     """Hydrolog's catalog as MCP tools (AGI-5.2 to AGI-5.5)."""
 
-    def test_a_command_that_a_person_starts_is_no_tool(self, tmp_path):
-        """``gui serve`` serves until it is stopped: not for an agent (ADR-0015)."""
-        tools = tools_by_name(allowed_dirs=[tmp_path], allow_writes=True)
-
-        assert "hydrolog_gui_serve" not in tools
-        assert TOOL.get_command("gui serve").agent_tool is False
-
     def test_a_confidence_level_is_one_level_or_distinct_levels(self):
         schema = tools_by_name()["hydrolog_stats_low_flow"].input_schema
         check = Draft202012Validator(schema)
@@ -147,7 +138,7 @@ class TestTools:
                     command.name: await client.call_tool(
                         "hydrolog_commands_schema", {"command": command.name}
                     )
-                    for command in TOOLS
+                    for command in COMMANDS
                 }
 
         for name, result in anyio.run(documents).items():
@@ -467,7 +458,7 @@ class TestColdStart:
             log.seek(0)
             report = [ln for ln in log.read().splitlines() if ln.startswith("LOADED ")]
 
-        assert len(tools) == len(TOOLS)
+        assert len(tools) == len(COMMANDS)
         assert elapsed < 5, f"start + tools/list took {elapsed:.1f} s"
         assert report, "the server did not report its modules at exit"
         assert json.loads(report[-1].removeprefix("LOADED ")) == []

@@ -1,6 +1,7 @@
 # 0037. Nogat's logs in `gui serve`: access, application and lifecycle records in `<state_dir>/hydrolog/logs`
 
-- Status: accepted
+- Status: superseded by [ADR-0089](0089-the-web-gui-leaves-hydrolog.md) (2026-12-24): `gui serve` is removed;
+  `hydrolog server` keeps the same logs
 - Date: 2026-11-13
 - Builds on: Nogat DEV-12.4 to DEV-12.9 and ECO-066 (Nogat `develop` `a41d971`)
 - Amends: [ADR-0004](0004-settings-and-config-show.md) (one setting) and

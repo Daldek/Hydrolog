@@ -26,12 +26,7 @@ from hydrolog._render import RENDERERS, result_view
 from hydrolog.catalog.groups import GROUP_MODULES
 from hydrolog.catalog.notices import NOTICES
 
-__all__ = ["ADMIN_API_KEY", "TOOL"]
-
-ADMIN_API_KEY: Final = "HYDROLOG_ADMIN_API_KEY"
-"""The credential of the GUI's admin panel (Nogat DEV-15.13, DEV-13.1): the key in
-``keys/hydrolog-admin-api.key``, else in the file ``HYDROLOG_ADMIN_API_KEY_FILE``
-names."""
+__all__ = ["TOOL"]
 
 _PROVENANCE: Final = (
     "Input data come from files you are given, usually produced by Kartograf "
@@ -107,14 +102,12 @@ TOOL: Final = Tool(
     ranges=TYPICAL_RANGES,
     formula_modules=FORMULA_MODULES,
     attribution=Attribution.from_lines,
-    credentials=(ADMIN_API_KEY,),
     port=8070,
     guide=GUIDE,
     renderers=RENDERERS,
     interval_estimates=("quantiles",),
     result_view=result_view,
     mcp_instructions=_PROVENANCE,
-    batch_refused=("gui serve",),
     public_modules=("hydrolog.testing",),
 )
 """Hydrolog as a tool of Szkarpawa."""

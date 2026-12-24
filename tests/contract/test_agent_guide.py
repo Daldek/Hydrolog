@@ -39,9 +39,7 @@ RAW = "https://raw.githubusercontent.com/Daldek/Hydrolog/main/"
 GUIDES = {"AGENTS.md": "agents", "llms.txt": "llms"}
 BLOCK_BEGIN, BLOCK_END = block_markers(TOOL.name)
 COMMANDS = TOOL.commands()
-# The guides describe the agent tools; ``gui serve`` (a person starts it) is not one.
-TOOLS = [command for command in COMMANDS if command.agent_tool]
-GROUPS = list(dict.fromkeys(command.group for command in TOOLS))
+GROUPS = list(dict.fromkeys(command.group for command in COMMANDS))
 # Commands of other tools whose name looks like one of ours (group ``soil``).
 FOREIGN_COMMANDS = {"soil download"}
 
@@ -196,18 +194,6 @@ def test_every_group_has_a_title_and_an_index_heading_linking_the_paths():
     for group, heading in zip(GROUPS, headings, strict=True):
         assert heading.startswith(f"[{group}")
         assert heading.endswith(f"[{reference[1]}]")
-
-
-def test_a_command_that_is_no_agent_tool_is_not_in_the_guides():
-    """``gui serve`` is for a person: no index line and no group (ADR-0015)."""
-    hidden = [command for command in COMMANDS if not command.agent_tool]
-    assert hidden
-    for format in GUIDE_FORMATS:
-        guide = agent_guide(TOOL, format)
-        for command in hidden:
-            assert command.name not in guide, (format, command.name)
-            assert command.operation_id not in guide, (format, command.name)
-    assert "`gui`" not in agent_guide(TOOL, "llms")
 
 
 def test_every_compact_group_is_a_group_of_the_catalog():

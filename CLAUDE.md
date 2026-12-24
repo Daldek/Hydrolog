@@ -78,41 +78,20 @@ uv run pytest tests/unit -q        # a part of the tests
 uv run hydrolog --help             # the CLI
 uv run hydrolog mcp --allow-dir .  # the MCP server (stdio)
 uv run hydrolog server                   # the REST server /api/v1 on 127.0.0.1:8070 (extra [server])
-uv run hydrolog gui serve --no-browser   # the web GUI on 127.0.0.1:8070 (extra [gui])
-HYDROLOG_ADMIN_API_KEY_FILE=/tmp/admin.key HYDROLOG_DATA_DIR=/tmp/d uv run hydrolog gui serve --no-browser  # + admin/
-uv run --no-sync playwright install chromium   # once: Chromium for the browser tests
 # regenerate the guides after changing the catalog, templates or flows:
 uv run hydrolog commands guide --format agents --output AGENTS.md --force
 uv run hydrolog commands guide --format llms --output llms.txt --force
-# the interface snapshot (Nogat AGI-4.5) after changing the catalog, the CLI, the server,
-# the GUI's routes or __all__:
-uv run python -m szkarpawa.testing.interface write --tool hydrolog.tool:TOOL --directory interface --app api=scripts.interface_apps:api --app gui=scripts.interface_apps:gui
+# the interface snapshot (Nogat AGI-4.5) after changing the catalog, the CLI, the server or __all__:
+uv run python -m szkarpawa.testing.interface write --tool hydrolog.tool:TOOL --directory interface
 ```
 
-Python 3.12 or newer. The tests are offline: Hydrolog makes no network request, and the browser
-tests fail on any request to a route the page no longer has. Coverage floor 80%.
-The browser tests of the GUI (`tests/e2e`, Playwright) run in the gate and need Chromium
-(installed as above).
+Python 3.12 or newer. The tests are offline: Hydrolog makes no network request. Coverage floor 80%.
 
-- A change of an example, a result, a label or the layout of the GUI page updates its user
-  guide (`src/hydrolog/gui/web/guide/`, Polish): the numbers of the shipped examples
-  (`data-example`, compared with the computed page by `tests/e2e/test_smoke.py`) and the
-  pictures (`guide/img/`: 1440 x 900 in the light theme, a 390 px phone in the dark one,
-  PNG of 256 colours).
-- Tests never use the developer's data directory, state directory or `nogat.toml`: give
-  `create_app(data_dir=tmp, config={...})`, `create_app(log=ServerLog(..., tmp))`
-  (`szkarpawa.nogat_logging.ServerLog`) or `HYDROLOG_STATE_DIR`. A public GUI
-  (`[nogat.operator]`, ADR-0034) is served by the e2e fixtures `public_server` and
-  `limited_server`.
-- Never edit Nogat's copied files (`gui/web/nogat/`, ADR-0027): copy them again from
-  Nogat. Nogat's schemas, error registry, `nogat_formulas.py` and `nogat_logging.py` are
+- Tests never use the developer's data directory, state directory or `nogat.toml`.
+- Nogat's schemas, error registry, `nogat_formulas.py` and `nogat_logging.py` are
   Szkarpawa's copies, taken through it; Hydrolog keeps none (ECO-106).
-- Keep the page without a session and without cookies: nothing of a person's stays on the
-  server; the page reads their files in the browser and sends the data inline (ADR-0075).
-- „Zgłoś uwagę” and the admin panel (`gui/_feedback.py`, `gui/_admin.py`), a public GUI
-  (`gui/_public.py`, `gui/_terms.py`) and the logs of `gui serve` are described in
-  [docs/USAGE.md](docs/USAGE.md#8-the-web-gui); the admin routes answer only with
-  `keys/hydrolog-admin-api.key` or the file `HYDROLOG_ADMIN_API_KEY_FILE` names.
+- Hydrolog has no web page (ADR-0089): its page is Latarnik's, which calls `hydrolog server`. A
+  change of a command, an option, a notice code or a result field reaches that page too.
 - A test's client asks for `localhost` (`tests/integration/_client.py`), since the server
   refuses another `Host`; `tests/conftest.py` keeps the machine's key files out, and its
   fixture `key_file` writes the test's own.
@@ -127,14 +106,6 @@ src/hydrolog/
 ├── operations/   # one public function per Hydrolog command (the framework's commands are Szkarpawa's)
 ├── cli.py, mcp.py                  # the console scripts `hydrolog` and `hydrolog-mcp`: main() over TOOL
 ├── _render.py                      # the CLI's own layouts: view attribution, report generate, a schematic in one line
-├── gui/          # web GUI (extra [gui]): server.py (serve), _app.py (the page of `hydrolog server`, its own routes,
-│                 # and Statystyk's REST API mounted at statystyk/api/v1/ beside the page, ADR-0081),
-│                 # _feedback.py (reports of „Zgłoś uwagę”, SQLite),
-│                 # _admin.py (the admin panel's status and checks), _public.py (a public GUI: request
-│                 # limit, daily totals), _terms.py (the regulamin), _extra.py (the extra's check);
-│                 # web/ (the page: Preact modules without a build; guide/: the user guide;
-│                 # admin/: Nogat's admin panel, the kit shell and admin.js; nogat/: Nogat's tokens,
-│                 # marks and GUI kit, copied byte for byte, ADR-0027)
 ├── _guide.py, _data/agents/        # the agent guide (templates, flows) of AGENTS.md, llms.txt, block
 ├── exceptions.py                   # Szkarpawa's error classes under Hydrolog's names, ERROR_CODES
 ├── _warnings.py                    # Hydrolog's own warnings (HydrologWarning(SzkarpawaWarning))
@@ -148,7 +119,7 @@ src/hydrolog/
 ├── statistics/   # the hydrological statistics only (characteristic, low_flows, baseflow, regime, signatures,
 │                 # volumes), on Statystyk's public API; the general ones are Statystyk's, the meteorological Meteorolog's
 ├── reports/ visualization/         # Markdown reports, plots (extra [viz])
-tests/{unit,integration,contract,e2e,fixtures,reference}   # reference/: the corpus of CMP-2.9
+tests/{unit,integration,contract,fixtures,reference}   # reference/: the corpus of CMP-2.9
 ```
 
 The framework (`szkarpawa`: `catalog/`, `cli/`, `mcp/`, `server/`, `_settings.py`,
@@ -185,7 +156,7 @@ Obserwator (series CSV from `series export --output`; Hydrolog does not depend o
 Obserwator's analyses use their separate pinned Hydrolog 0.12.0
 program until they move to Statystyk and Meteorolog). Hydrograf, Hydraulik and Retman
 use Hydrolog. Hydrolog depends on
-Szkarpawa (ECO-106) and Statystyk (its hydrological statistics and the GUI's statistics);
+Szkarpawa (ECO-106) and Statystyk (its hydrological statistics);
 0.15.0 dropped Meteorolog with the aliases `hydrolog stats …` and `hydrolog meteo …` of
 0.14.x (ECO-108, ADR-0081): consumers call `statystyk` and `meteorolog`. Hydrograf and
 Hydraulik import `hydrolog.exceptions`, `hydrolog.operations`, `hydrolog.nogat_formulas`,
@@ -199,7 +170,6 @@ Hydrolog itself imports only public names of Szkarpawa and Statystyk.
 
 - DEV-2.2, DEV-2.3: the text of `report generate` and the labels of `hydrolog.visualization`
   plots are Polish and inline in the code; only the CLI/catalog texts are translated.
-- DEV-2.2: the web GUI is Polish only; an English UI comes later.
 - DEV-7.3: the tests have one relaxed mypy override (untyped test functions); `src/` is
   `strict`.
 - DEV-19.7: a command that writes one file (`--output`) replaces it atomically through a
@@ -209,12 +179,6 @@ Hydrolog itself imports only public names of Szkarpawa and Statystyk.
 - AGI-4.4: `to_dict()` of a library result does not carry `schema`; the envelope adds it
   to `result` (ADR 0002).
 - AGI-5.9: no MCP resources or prompts, tools only.
-- AGI section 6 (in part): the GUI's own routes relative to the page (`hydrolog.gui`:
-  `api/terms`, `api/feedback`, `api/stats/{event}`, `api/admin/...`, `terms.html`,
-  `schemas/`) serve that page only, without a version or OpenAPI; its computations call
-  `hydrolog server`'s `/api/v1` (ADR-0075), Hydrolog's REST interface, which agents use
-  like the CLI, MCP or Python, and its statistics Statystyk's REST API, which the GUI's
-  server mounts at `statystyk/api/v1/` (ADR-0081).
 - DOC-4.2: the groups `tc`, `route`, `stats` and `hydrometrics` have one line each in the
   command index of `AGENTS.md` instead of one per command, to keep the guide within 16 KiB
   (ADR-0009, ADR-0022, ADR-0032; `_COMPACT_GROUPS` of `src/hydrolog/_guide.py`); `commands

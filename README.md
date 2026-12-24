@@ -2,17 +2,17 @@
 
 ## What it is
 
-Hydrolog computes design rainfall, effective rainfall, unit and runoff hydrographs, flood routing through reaches, reservoirs and river networks, time of concentration, curve numbers, watershed morphometry and characteristic flows. Engineers and researchers use its Python library, command line or Polish web GUI; AI agents use its MCP server or REST API. Calculations work offline: Hydrolog downloads nothing.
+Hydrolog computes design rainfall, effective rainfall, unit and runoff hydrographs, flood routing through reaches, reservoirs and river networks, time of concentration, curve numbers, watershed morphometry and characteristic flows. Engineers and researchers use its Python library or command line; AI agents use its MCP server, and other programs its REST API. Calculations work offline: Hydrolog downloads nothing.
 
 ## Installation
 
 Prerequisites: Git and [uv](https://docs.astral.sh/uv/getting-started/installation/).
 
 ```sh
-uv tool install "hydrolog[gui] @ git+https://github.com/Daldek/Hydrolog.git@v0.16.0"
+uv tool install "git+https://github.com/Daldek/Hydrolog.git@v0.16.0"
 ```
 
-Check: `hydrolog --version`. Start the GUI: `hydrolog gui serve` (<http://127.0.0.1:8070/>).
+Check: `hydrolog --version`.
 
 ## First use
 
@@ -25,12 +25,11 @@ hydrolog tc kirpich --length-km 8.2 --slope-m-per-m 0.023 --json
 hydrolog hydrograph generate --area-km2 45.3 --cn 72 --tc-min 86 --hyetograph-type beta --total-mm 38.5 --duration-min 60 --json
 ```
 
-In the GUI, choose **Hydrogram zlewni** for a watershed hydrograph or **Kalkulatory** for a single calculation.
+Hydrolog has no web page of its own: its page, in Polish, is served by Latarnik, the front of a deployment of the Nogat tools ([where the page is](https://github.com/Daldek/Hydrolog/blob/main/docs/USAGE.md#8-the-web-page)).
 
 ## More
 
-- [Usage guide](https://github.com/Daldek/Hydrolog/blob/main/docs/USAGE.md): tasks, command catalog, Python, MCP, REST and the web GUI.
-- [In-app guide](https://github.com/Daldek/Hydrolog/blob/main/src/hydrolog/gui/web/guide/index.html) (Polish): „Instrukcja” in the GUI's top bar.
+- [Usage guide](https://github.com/Daldek/Hydrolog/blob/main/docs/USAGE.md): tasks, command catalog, Python, MCP and REST.
 - [Handbook of applied hydrology](https://github.com/Daldek/Hydrolog/blob/main/docs/podrecznik/README.md) (Polish, CC BY 4.0): the methods, formulas and commands of Hydrolog, Statystyk and Meteorolog.
 - [Changelog](https://github.com/Daldek/Hydrolog/blob/main/docs/CHANGELOG.md).
 - [Licence](https://github.com/Daldek/Hydrolog/blob/main/LICENSE).

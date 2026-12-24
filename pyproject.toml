@@ -39,8 +39,8 @@ classifiers = [
     "Typing :: Typed",
 ]
 # The framework of the computation tools (Nogat ECO-106) and Statystyk, on whose public
-# API the hydrological statistics and the GUI's statistics run (ECO-108, ADR-0081):
-# Git dependencies pinned by their release tags (REL-5.1, REL-5.3); not on PyPI.
+# API the hydrological statistics run (ECO-108, ADR-0081): Git dependencies pinned by
+# their release tags (REL-5.1, REL-5.3); not on PyPI.
 # While their next releases are pending, and Meteorolog's of the `dev` group: their
 # commits in Nogat's release set candidate-29 (REL-5.3); the release pull request puts
 # the tags back (REL-2.1).
@@ -68,14 +68,8 @@ viz = [
     "seaborn>=0.12",
 ]
 # `hydrolog server`, the REST interface of the catalog (ADR-0075): Starlette's routing
-# and TestClient, served by uvicorn. The "gui" and "all" extras repeat it.
+# and TestClient, served by uvicorn. The "all" extra repeats it.
 server = [
-    "starlette>=1.10,<2",
-    "uvicorn>=0.54,<1",
-]
-# The web GUI (`hydrolog gui serve`): the server of the "server" extra with the page
-# (its StaticFiles).
-gui = [
     "starlette>=1.10,<2",
     "uvicorn>=0.54,<1",
 ]
@@ -105,7 +99,7 @@ where = ["src"]
 include = ["hydrolog*"]
 
 [tool.setuptools.package-data]
-hydrolog = ["py.typed", "_data/agents/*.md", "_data/tables/*.csv", "schemas/*.json", "gui/web/**/*"]
+hydrolog = ["py.typed", "_data/agents/*.md", "_data/tables/*.csv", "schemas/*.json"]
 
 [tool.setuptools.dynamic]
 version = {attr = "hydrolog.__version__"}
@@ -123,11 +117,9 @@ dev = [
     # Tuga's conformance suite of a server, which that suite runs too (Nogat AGI-6.13),
     # asks with it.
     "httpx>=0.27",
-    # Starlette's TestClient (tests/integration/gui), which uses httpx2 (httpx is
-    # deprecated there), and the browser tests (tests/e2e; Chromium:
-    # `uv run --no-sync playwright install chromium`).
+    # Starlette's TestClient (tests/integration/server), which uses httpx2 (httpx is
+    # deprecated there).
     "httpx2>=2.16,<3",
-    "playwright>=1.64,<2",
     # The generated range, type and property tests of the formulas (Hypothesis,
     # Nogat CMP-6.5, CMP-6.9) and their mutation testing (mutmut, CMP-7.1), at the
     # versions of Nogat's release set (CMP-8.3).

@@ -433,61 +433,6 @@
           ]
         },
         {
-          "name": "gui serve",
-          "options": [
-            {
-              "name": "--check",
-              "required": false,
-              "type": "string"
-            },
-            {
-              "name": "--host",
-              "required": false,
-              "type": "string"
-            },
-            {
-              "name": "--json",
-              "required": false,
-              "type": "boolean"
-            },
-            {
-              "name": "--lang",
-              "required": false,
-              "type": "string"
-            },
-            {
-              "name": "--no-browser",
-              "required": false,
-              "type": "string"
-            },
-            {
-              "name": "--port",
-              "required": false,
-              "type": "string"
-            },
-            {
-              "name": "--quiet",
-              "required": false,
-              "type": "boolean"
-            },
-            {
-              "name": "--schema",
-              "required": false,
-              "type": "boolean"
-            },
-            {
-              "name": "--verbose",
-              "required": false,
-              "type": "boolean"
-            },
-            {
-              "name": "--version",
-              "required": false,
-              "type": "boolean"
-            }
-          ]
-        },
-        {
           "name": "hydrograph generate",
           "options": [
             {

@@ -379,7 +379,7 @@ class TestInvariants:
             assert command.effects.network is False, command.name  # ADR-0083
 
     def test_a_command_with_check_is_its_own_check_and_the_others_have_none(self):
-        """Every writing command plans itself; ``gui serve`` plans where it serves."""
+        """Every writing command plans itself, and no other command plans."""
         for command in COMMANDS:
             options = {o.name for o in command.options}
             if command.writes:
@@ -392,8 +392,7 @@ class TestInvariants:
                 assert command.option("check").type == "boolean"
             else:
                 assert command.check is None
-        planning = [c.name for c in COMMANDS if c.check and not c.writes]
-        assert planning == ["gui serve"]
+        assert [c.name for c in COMMANDS if c.check and not c.writes] == []
 
     def test_errors_are_the_registry_codes_that_hydrolog_uses(self):
         assert set(ERROR_CODES) <= REGISTRY_CODES

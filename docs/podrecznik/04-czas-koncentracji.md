@@ -860,7 +860,7 @@ hydrolog tc watershed --watershed-file tests/fixtures/kamiennik.json --method ke
 hydrolog tc watershed --watershed-file tests/fixtures/kamiennik.json --method kerby_kirpich
 ```
 
-To samo porównanie pokazują „Kalkulatory” interfejsu graficznego Hydrologa dla zlewni z „Hydrogramu
+To samo porównanie pokazują „Kalkulatory” strony Hydrologa w Latarniku dla zlewni z „Hydrogramu
 zlewni”.
 
 | Metoda | Dane zlewni | $t_c$ [min] | $t_c$ [h] | Uwagi `tc watershed` (zmienne poza zakresem stosowania) | Co oznacza wynik |
