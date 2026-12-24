@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Date: 2026-12-02
-- Amended by [ADR-0091](0091-the-present-field-names-are-written.md) (2026-12-25): `hietogram_type` of a network is refused,
+- Amended by [ADR-0091](0091-the-present-field-names-are-written.md) (2026-12-24): `hietogram_type` of a network is refused,
   with the present name.
 - Amends: [ADR-0011](0011-public-testing-module.md) (the builders' names and keyword),
   [ADR-0012](0012-network-objects-rainfall-and-runoff.md) (the design rainfall's field and `DesignStorm`'s
