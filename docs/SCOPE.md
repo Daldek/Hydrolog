@@ -4,7 +4,7 @@
 
 **Version:** 1.12
 **Date:** 2026-12-24
-**Status:** v0.16.0 released (2026-12-23)
+**Status:** v0.17.0 released (2026-12-24)
 
 ---
 
@@ -641,6 +641,7 @@ print(f"Time to peak: {result.time_to_peak_min} min")
 | **v0.14.0** | The general statistics moved to Statystyk and the meteorological statistics to Meteorolog, with deprecated aliases (patches v0.14.1, v0.14.2: a test tolerance and Obserwator's pin `v3.9.8`) | `statistics`, `catalog`, `operations`, `gui` | ✅ Released ([ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)) |
 | **v0.15.0** | The fifteen aliases and the dependency on Meteorolog removed | `catalog`, `operations` | ✅ Released ([ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)) |
 | **v0.16.0** | The library names in `hydrolog.__all__`, the interface snapshot `interface/` | `hydrolog`, `interface` | ✅ Released |
+| **v0.17.0** | Soil groups by NEH 630, years counted from 300 days with a value, keys from files, Tuga's server layer; PMAXTP and the dependency on Obserwator removed | `soil`, `statistics`, `catalog`, `gui` | ✅ Released |
 
 ---
 
@@ -666,9 +667,9 @@ print(f"Time to peak: {result.time_to_peak_min} min")
 | Library | Purpose | Required |
 |------------|-----|----------|
 | NumPy | Numerical computation | Yes |
-| szkarpawa | The framework of the Nogat computation tools: catalog model, envelope, error registry, CLI, MCP and REST servers (Nogat ECO-106, [ADR-0080](decisions/0080-hydrolog-on-szkarpawa.md)); pinned by its tag `v0.6.0` | Yes (since v0.13.0; its extras `mcp` and `server` follow Hydrolog's) |
+| szkarpawa | The framework of the Nogat computation tools: catalog model, envelope, error registry, CLI, MCP and REST servers (Nogat ECO-106, [ADR-0080](decisions/0080-hydrolog-on-szkarpawa.md)); pinned by its tag `v0.7.0` | Yes (since v0.13.0; its extras `mcp` and `server` follow Hydrolog's) |
 | SciPy | Gamma function (Nash IUH), statistical distributions (`statistics`) | Yes (since v0.7.0) |
-| statystyk | The general statistics that the hydrological statistics and the GUI's statistics use (Nogat ECO-108, [ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)); pinned by its tag `v0.3.0` | Yes (since v0.14.0) |
+| statystyk | The general statistics that the hydrological statistics and the GUI's statistics use (Nogat ECO-108, [ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)); pinned by its tag `v0.4.0` | Yes (since v0.14.0) |
 | Obserwator | IMGW data: measurement series (Hydrolog reads its CSV export) | No (files only; not a Python dependency) |
 | rasterio, pyproj | GeoTIFF rasters for HSG | No (extra `[raster]`) |
 | mcp | MCP server (Szkarpawa's) | No (extra `[mcp]`) |
@@ -710,4 +711,4 @@ print(f"Time to peak: {result.time_to_peak_min} min")
 
 **Document version:** 1.12
 **Last updated:** 2026-12-24
-**Status:** v0.16.0 released (2026-12-23)
+**Status:** v0.17.0 released (2026-12-24)
