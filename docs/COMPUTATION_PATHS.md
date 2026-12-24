@@ -930,7 +930,7 @@ print(ft.parameters)   # {"shape": ..., "loc": ..., "scale": ...}
 print(ft.quantiles)    # flow [m³/s] once in 10, 50, 100 years; NaN below 0 (negative_quantiles)
 ```
 
-The same analysis in the CLI: `hydrolog stats low-flow --input-file q_dobowe.csv --value-column Q --date-column date --return-periods 10,50,100`.
+The same analysis in the CLI: `hydrolog stats low-flow --input-file q_dobowe.csv --value-column Q --date-column date --return-periods-years 10,50,100`.
 
 ### 3.7 Time of Concentration from a Catchment (`WatershedParameters.calculate_tc`, `tc watershed`; fixes in v0.8.0)
 

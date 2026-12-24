@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 | `--outflow-m3s` | `--outflow-m3-per-s` | `route level-pool` |
 | `--x` | `--muskingum-x` | `route muskingum` |
 | `--schematic` | `--schematic-output` | `route network` |
+| `--return-periods` | `--return-periods-years` | `stats low-flow` |
 | `--discharges` | `--discharges-m3-per-s` | `hydrometrics rating-curve` |
 | `--lutz-urban-pct`, `--lutz-forest-pct` | `--lutz-urban-percent`, `--lutz-forest-percent` | `uh nash` |
 | `--stations`, `--stations-file` | `--gauges`, `--gauges-file` | `precip areal` |
@@ -27,7 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 | `--bbox-crs` | `--crs` | `soil hsg-stats` |
 
 - The old names work until 0.20.0 in the command line, `run_command`, `hydrolog.operations`, MCP and REST; each use says so (`deprecated`; the functions warn with `szkarpawa.Deprecated`). `inputs` of a result, the `option` of a plan and `details.option` of an error have the new names. Names in files and results stay: the fields of `hydrolog-network/1`, the columns `time_min` and `discharge_m3s`, the fields of every result, the classes of the library.
-- **`details.reason` of a wrong option is one the tools share**: `missing_option` (was `required`, and `one_of` when no source was given), `wrong_type` (`type`), `out_of_range` (`minimum`, `maximum`, `exclusive_minimum`, `exclusive_maximum`, `range`) and `not_allowed` (`choice`); the same in the errors of a network document. `one_of` is left for two sources at once, and a missing file is `not_found` with `path_missing`. **Migration:** a program that branches on the old words reads the new ones; `code` and the exit status stay.
+- **`details.reason` of a wrong option is one the tools share**: `missing_option` (was `required`, and `one_of` when no source was given), `wrong_type` (`type`), `out_of_range` (`minimum`, `maximum`, `exclusive_minimum`, `exclusive_maximum`, `range`) and `not_allowed` (`choice`); the same in the errors of a network document. `one_of` is left for two sources at once, and a missing file is `not_found` with `path_missing`. A part of `cn weighted --parts` without its CN is `missing_field`. **Migration:** a program that branches on the old words reads the new ones; `code` and the exit status stay.
 - **An unknown command is `validation_error`, `unknown_command`, exit 2** (was `not_found`, exit 3).
 - `--bbox` of `soil hsg-stats` without `--crs` is still read in the CRS of the raster, with the notice `crs_assumed`; 0.20.0 needs `--crs` with it.
 - `--attribution` takes a line per flag and never splits it at commas.

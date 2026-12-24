@@ -359,7 +359,7 @@ def _dates_of(series: Series) -> NDArray[np.datetime64]:
 def _return_periods(return_periods: Sequence[float]) -> NDArray[np.float64]:
     """Return periods as an array; each must be a finite number above 1 year."""
     problem = {
-        "option": "return_periods",
+        "option": "return_periods_years",
         "reason": "out_of_range",
         "value": str(return_periods),
     }
@@ -374,8 +374,8 @@ def _return_periods(return_periods: Sequence[float]) -> NDArray[np.float64]:
         or np.any(periods <= 1.0)
     ):
         raise InvalidParameterError(
-            "Option 'return_periods': must be a non-empty list of finite numbers "
-            "greater than 1 (years)",
+            "Option 'return_periods_years': must be a non-empty list of finite "
+            "numbers greater than 1",
             details=problem,
         )
     return periods
@@ -710,7 +710,7 @@ def stats_low_flow(
     half_year_file: str | os.PathLike[str] | None = None,
     half_years: Sequence[Mapping[str, Any]] | None = None,
     parameter: Literal["Q", "H"] = "Q",
-    return_periods: Sequence[float] = DEFAULT_RETURN_PERIODS,
+    return_periods_years: Sequence[float] = DEFAULT_RETURN_PERIODS,
     years: str | None = None,
     min_year_days: int = MIN_YEAR_DAYS,
     confidence_level: float | Sequence[float] = 0.95,
@@ -751,7 +751,7 @@ def stats_low_flow(
     parameter : {"Q", "H"}, optional
         The variable of the half-years (their columns), by default ``"Q"``; a daily
         series is taken as discharges.
-    return_periods : sequence of float, optional
+    return_periods_years : sequence of float, optional
         Return periods [years], each greater than 1, by default
         ``DEFAULT_RETURN_PERIODS``.
     years : str, optional
@@ -805,7 +805,7 @@ def stats_low_flow(
     cite(attribution)
     first_year, last_year = year_bounds(years)
     check_choice("parameter", parameter, _FREQUENCY_PARAMETERS)
-    periods = _return_periods(return_periods)
+    periods = _return_periods(return_periods_years)
     levels = confidence_levels(confidence_level)
     notices: list[Notice]
     if half_year_file is not None or half_years is not None:

@@ -130,6 +130,13 @@ OLD_NAMES = (
         )
         for name in ("clay", "sand", "silt")
     ),
+    _old(
+        ("stats", "low-flow", "--input-file", str(FIXTURES / "daily_flows_15y.csv"))
+        + ("--value-column", "Q", "--date-column", "date"),
+        "--return-periods",
+        "2,10",
+        "--return-periods-years",
+    ),
     _old(("stats", "regime", *STAGES), "--first-year", "2020", "--years"),
     _old(("stats", "regime", *STAGES), "--last-year", "2023", "--years"),
 )
