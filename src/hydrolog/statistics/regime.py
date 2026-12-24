@@ -62,6 +62,7 @@ from typing import Final, NamedTuple
 
 import numpy as np
 from numpy.typing import NDArray
+from statystyk import MIN_YEAR_DAYS, YearDays
 from szkarpawa import JsonResultMixin, checked_inputs, checked_outputs
 from szkarpawa.nogat_formulas import (
     Conservation,
@@ -83,7 +84,10 @@ from szkarpawa.nogat_formulas import (
     assert_within,
 )
 
-from hydrolog.statistics._hydrological_year import hydrological_year
+from hydrolog.statistics._hydrological_year import (
+    days_of_usable_years,
+    hydrological_year,
+)
 
 __all__ = [
     "DYNOWSKA_REGIME_TYPE",
@@ -180,17 +184,17 @@ class FlowRegime(JsonResultMixin):
     Attributes
     ----------
     first_year, last_year : int
-        First and last hydrological year with a value.
+        First and last hydrological year of ``hydrological_years``.
     period_years : int
-        Hydrological years with a value.
+        Their number.
     n_values : int
-        Days with a value.
+        Their days with a value.
     months : list of int
         The calendar months of the monthly lists, November to October.
     monthly_mean : list of float
         Mean flow of each month over its days with a value [m³/s].
     annual_mean : float
-        Mean flow of all days with a value [m³/s].
+        Mean flow of all their days with a value [m³/s].
     parde : list of float
         Pardé's coefficients: ``monthly_mean`` over ``annual_mean``.
     regime_type : RegimeType
@@ -201,6 +205,12 @@ class FlowRegime(JsonResultMixin):
     seasonality_index : float
         Walsh and Lawler's (1981) index of the monthly volumes: 0 for equal months,
         1.83 when one month holds the whole volume.
+    hydrological_years : list of int
+        The years with a value that every mean above is taken of; a year that the
+        record begins or ends inside, or with too few days, is not among them.
+    years_with_missing_days : list of statystyk.YearDays
+        Those of ``hydrological_years`` with days without a value, and their days with
+        one.
     """
 
     first_year: int
@@ -214,6 +224,8 @@ class FlowRegime(JsonResultMixin):
     regime_type: RegimeType
     spring_share: float
     seasonality_index: float
+    hydrological_years: list[int] = field(default_factory=list)
+    years_with_missing_days: list[YearDays] = field(default_factory=list)
 
 
 class PardeCoefficients(NamedTuple):
@@ -1340,7 +1352,9 @@ TIER_B: Final[tuple[TierBSpec, ...]] = (
         "first, last and number of the hydrological years with a value",
         convention="months of the Gregorian calendar; the lists from November to "
         "October; a day without a value (NaN) is left out; a hydrological year runs "
-        "from November to October and is named after the year of its end (IMGW-PIB)",
+        "from November to October and is named after the year of its end (IMGW-PIB); "
+        "the means are those of a period of whole years, in which every month counts "
+        "as often, so a year without annual values (days_of_usable_years) is left out",
         source=Source(
             citation="Hydrolog, ADR-0031 (2026): regime, seasonality, harmonics, Sen's "
             "slope and baseflow (docs/decisions/)",
@@ -1479,14 +1493,20 @@ def dynowska_regime_type(parde: Sequence[float] | NDArray[np.float64]) -> Regime
 
 
 def flow_regime(
-    discharge: NDArray[np.float64], dates: NDArray[np.datetime64]
+    discharge: NDArray[np.float64],
+    dates: NDArray[np.datetime64],
+    *,
+    min_year_days: int = MIN_YEAR_DAYS,
+    cut_years: Sequence[int] | None = None,
 ) -> FlowRegime:
     """Compute the flow regime of a daily discharge series.
 
     Pardé's coefficients (:func:`parde_coefficients`), the March–April share of the
     volume (:func:`spring_share`), Dynowska's type (:func:`dynowska_regime_type`) and
     Walsh and Lawler's index of the monthly volumes (:func:`seasonality_index`), the
-    volumes January to December (:data:`TIER_B`).
+    volumes January to December (:data:`TIER_B`). A year without annual values (cut by
+    the record, or with fewer than ``min_year_days`` days) is left out: its months would
+    weigh on the mean annual flow without the others.
 
     Parameters
     ----------
@@ -1494,6 +1514,13 @@ def flow_regime(
         Daily mean discharge [m³/s]; ``NaN`` marks a day without a value.
     dates : NDArray[np.datetime64]
         Their dates (days may be absent).
+    min_year_days : int, optional
+        The least number of days with a value of a year that counts, 1 to 366, by
+        default 300 (ADR-0087); 366 asks for every day.
+    cut_years : sequence of int, optional
+        The hydrological years the record cuts, when the values are chosen years of a
+        longer record; by default the first year unless its first day with a value is
+        1 November, and the last unless its last one is 31 October.
 
     Returns
     -------
@@ -1508,10 +1535,22 @@ def flow_regime(
         different lengths, a negative or infinite discharge, a calendar month without
         a value (``details.constraint`` ``every_month_has_a_value``) or no positive
         discharge (``positive_mean``).
+    CalculationError
+        If no year has annual values (``details.reason`` ``no_whole_year``).
     """
     days = np.asarray(dates).astype("datetime64[D]")
-    coefficients = parde_coefficients(discharge, _calendar_months(days))
-    known = ~np.isnan(np.asarray(discharge, dtype=np.float64))
+    flows = np.asarray(discharge, dtype=np.float64)
+    known = ~np.isnan(flows)
+    gaps: list[YearDays] = []
+    if flows.shape == days.shape and known.any():  # the spec refuses the others
+        counted = days_of_usable_years(
+            days[known], min_year_days=min_year_days, cut_years=cut_years
+        )
+        used = counted.holds(days[known])
+        gaps = counted.with_missing_days()
+        flows, days = flows[known][used], days[known][used]
+        known = np.ones(flows.size, dtype=bool)
+    coefficients = parde_coefficients(flows, _calendar_months(days))
     years = np.unique(hydrological_year(days[known]))
     monthly_mean = coefficients.monthly_mean
     january_first = [HYDROLOGICAL_MONTHS.index(month) for month in range(1, 13)]
@@ -1527,4 +1566,6 @@ def flow_regime(
         regime_type=dynowska_regime_type(coefficients.parde),
         spring_share=spring_share(monthly_mean),
         seasonality_index=seasonality_index(_volumes(monthly_mean)[january_first]),
+        hydrological_years=years.tolist(),
+        years_with_missing_days=gaps,
     )

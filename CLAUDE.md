@@ -7,12 +7,10 @@ Nogat computation tools (ECO-106, ADR-0080). The general statistics of a series 
 Statystyk's (`statystyk`) and the meteorological ones Meteorolog's (`meteorolog`); Hydrolog
 keeps the hydrological statistics, on Statystyk's library (ECO-108, ADR-0081; 0.15.0
 removed the fifteen aliases of 0.14.x). Profile `tool` (DEV-1.1). It has no data store and downloads
-nothing, except `precip pmaxtp`, the one command that uses the network: it fetches the
-PMAXTP depth of IMGW-PIB through Obserwator (extra `pmaxtp`, ADR-0018). Otherwise
-Kartograf and Obserwator supply the input files. User documentation:
-[README.md](README.md). Nogat standard 1.11 on the stage-1 branch (Szkarpawa
-0.5.0's candidate commit provides its schemas and error registry; the last
-released Hydrolog 0.14.2 used standard 1.8):
+nothing: Kartograf and Obserwator supply the input files, and a design rainfall takes the
+depth the user gives (ADR-0083). User documentation:
+[README.md](README.md). Nogat standard 1.12, in preparation (the pinned release of
+Szkarpawa provides its schemas and error registry):
 [DEVELOPMENT_STANDARDS](https://github.com/Daldek/Nogat/blob/main/standards/DEVELOPMENT_STANDARDS.md),
 [AGENT_INTERFACE](https://github.com/Daldek/Nogat/blob/main/standards/AGENT_INTERFACE.md),
 [DOCUMENTATION_STANDARDS](https://github.com/Daldek/Nogat/blob/main/standards/DOCUMENTATION_STANDARDS.md).
@@ -28,11 +26,14 @@ released Hydrolog 0.14.2 used standard 1.8):
 - Generated files (`AGENTS.md`, `llms.txt`, `interface/`) are never edited by hand:
   regenerate them with `hydrolog commands guide` and Szkarpawa's snapshot command (see
   Commands); a contract test compares them with the generator (DEV-10.4, AGI-4.5).
-- The frames of the handbook `docs/podrecznik/` (Polish) are generated from the formula
-  specs by `uv run scripts/generate_handbook.py`, with the Polish texts of
-  `docs/podrecznik/_specs_pl.toml`; a changed text of a spec the handbook shows stops it
-  until its Polish entry is reviewed (the error gives the new `en_sha256`), and
-  `--template NAME` prints the entry of a new formula.
+- The handbook `docs/podrecznik/` (Polish, CC BY 4.0, Nogat DOC-1.2) teaches the formulas
+  of Hydrolog, Statystyk and Meteorolog, which is a development dependency for it alone.
+  Its frames are generated from the specs of the three by
+  `uv run scripts/generate_handbook.py`, with the Polish texts of
+  `docs/podrecznik/_specs_pl.toml`; a changed text of a spec the handbook shows, also one
+  that a new pin of Statystyk or Meteorolog brings, stops it until its Polish entry is
+  reviewed (the error gives the new `en_sha256`), and `--template NAME` prints the entry of
+  a new formula. A name that two tools have is Hydrolog's; the other's is `TOOL/NAME`.
 - The catalog (`src/hydrolog/catalog/groups/`) is the single source of truth for the
   library API, CLI, MCP tools and guides (AGI-1.1). Add a command there, not in the CLI.
   `src/hydrolog/tool.py` declares Hydrolog (`TOOL`) to Szkarpawa, which makes every
@@ -46,7 +47,7 @@ released Hydrolog 0.14.2 used standard 1.8):
   default, input handling, a dependency's numerics, a new output field; not a new option
   whose default keeps the result), and re-record its reference corpus in the same commit:
   `uv run python -m tests.contract.test_reference_corpus "<group> <verb>"` (no name: every
-  command; it records under the recorded PMAXTP answer and a fixed report date, which the
+  command; it records under a fixed report date, which the
   bare `python -m szkarpawa.testing.corpus record` would not). A new command records its
   corpus the same way. The gate fails, naming the command, on a changed result under an
   unchanged version (`tests/contract/test_reference_corpus.py`). The corpus is recorded and
@@ -75,9 +76,9 @@ scripts/gate.sh                    # ruff format, ruff check, mypy, pytest + cov
 uv run pytest tests/unit -q        # a part of the tests
 uv run hydrolog --help             # the CLI
 uv run hydrolog mcp --allow-dir .  # the MCP server (stdio)
-HYDROLOG_API_KEY=k uv run hydrolog server --port 18071   # the REST server /api/v1 (extra [server])
+uv run hydrolog server                   # the REST server /api/v1 on 127.0.0.1:8070 (extra [server])
 uv run hydrolog gui serve --no-browser   # the web GUI on 127.0.0.1:8070 (extra [gui])
-HYDROLOG_ADMIN_API_KEY=k HYDROLOG_DATA_DIR=/tmp/d uv run hydrolog gui serve --no-browser  # + admin/
+HYDROLOG_ADMIN_API_KEY_FILE=/tmp/admin.key HYDROLOG_DATA_DIR=/tmp/d uv run hydrolog gui serve --no-browser  # + admin/
 uv run --no-sync playwright install chromium   # once: Chromium for the browser tests
 # regenerate the guides after changing the catalog, templates or flows:
 uv run hydrolog commands guide --format agents --output AGENTS.md --force
@@ -87,12 +88,8 @@ uv run hydrolog commands guide --format llms --output llms.txt --force
 uv run python -m szkarpawa.testing.interface write --tool hydrolog.tool:TOOL --directory interface --app api=scripts.interface_apps:api --app gui=scripts.interface_apps:gui
 ```
 
-Python 3.12 or newer. The tests are offline: an autouse fixture of `tests/conftest.py`
-answers Obserwator's PMAXTP fetch from a recorded table, and the browser tests answer
-`precip pmaxtp` at its route `GET api/v1/precip/pmaxtp` with an envelope computed from another
-one and fail on any request to a route the page no longer has. The one `live` test
-(`precip pmaxtp` against IMGW-PIB) is deselected by default and by the gate;
-`uv run pytest -m live` runs it. Coverage floor 80%.
+Python 3.12 or newer. The tests are offline: Hydrolog makes no network request, and the browser
+tests fail on any request to a route the page no longer has. Coverage floor 80%.
 The browser tests of the GUI (`tests/e2e`, Playwright) run in the gate and need Chromium
 (installed as above).
 
@@ -114,7 +111,10 @@ The browser tests of the GUI (`tests/e2e`, Playwright) run in the gate and need 
 - „Zgłoś uwagę” and the admin panel (`gui/_feedback.py`, `gui/_admin.py`), a public GUI
   (`gui/_public.py`, `gui/_terms.py`) and the logs of `gui serve` are described in
   [docs/USAGE.md](docs/USAGE.md#8-the-web-gui); the admin routes answer only with
-  `HYDROLOG_ADMIN_API_KEY` or `HYDROLOG_ADMIN_API_KEY_FILE` set.
+  `keys/hydrolog-admin-api.key` or the file `HYDROLOG_ADMIN_API_KEY_FILE` names.
+- A test's client asks for `localhost` (`tests/integration/_client.py`), since the server
+  refuses another `Host`; `tests/conftest.py` keeps the machine's key files out, and its
+  fixture `key_file` writes the test's own.
 - A change that touches docs ships with its CHANGELOG entry (DOC-7.2).
 
 ## Code map
@@ -180,10 +180,8 @@ repository.
 Registry entry:
 [ecosystem.yaml](https://github.com/Daldek/Nogat/blob/main/ecosystem.yaml) (Hydrolog).
 Inputs come from Kartograf (soil rasters, `files[].path` of `--output-dir` downloads) and
-Obserwator (series CSV from `series export --output`; the PMAXTP depth of `precip pmaxtp`
-through its Python API: the extras `pmaxtp`, `server`, `gui` and `all` require
-`obserwator>=3.12.0,<4`, and `[tool.uv.sources]` pins the tag
-`v3.12.0`; Obserwator's analyses use their separate pinned Hydrolog 0.12.0
+Obserwator (series CSV from `series export --output`; Hydrolog does not depend on it;
+Obserwator's analyses use their separate pinned Hydrolog 0.12.0
 program until they move to Statystyk and Meteorolog). Hydrograf, Hydraulik and Retman
 use Hydrolog. Hydrolog depends on
 Szkarpawa (ECO-106) and Statystyk (its hydrological statistics and the GUI's statistics);
@@ -191,7 +189,10 @@ Szkarpawa (ECO-106) and Statystyk (its hydrological statistics and the GUI's sta
 0.14.x (ECO-108, ADR-0081): consumers call `statystyk` and `meteorolog`. Hydrograf and
 Hydraulik import `hydrolog.exceptions`, `hydrolog.operations`, `hydrolog.nogat_formulas`,
 `hydrolog.catalog.NOTICES`, `hydrolog.testing` and the library packages, which keep their
-names.
+names. Public are the names of `hydrolog.__all__` and the module `hydrolog.testing`
+(`Tool.public_modules`; AGI-7.1): a name a consumer needs goes into `__all__`, lazily, and
+Hydrolog itself imports only public names of Szkarpawa and Statystyk.
+`tests/contract/test_tool_contract.py` runs Szkarpawa's contract suite on Hydrolog.
 
 ## Deviations
 

@@ -1,0 +1,47 @@
+layer,attribute,value,land_cover,condition,reason
+PTLZ,,,forest,good,woods protected from grazing; litter and brush cover the soil
+PTTR,RODZAJ,uprawa na gruntach ornych,small_grain,good,cereals are most of the sown area
+PTTR,RODZAJ,roślinność trawiasta,meadow,,"grass mown for hay, not grazed"
+PTTR,,,small_grain,good,no kind given: most of the layer is arable land
+PTRK,,,meadow,,brush: close to meadow on group B
+PTUT,,,meadow,,"orchards, plantations, nurseries and allotment gardens: on group B the same as woods-grass in good condition"
+PTZB,RODZAJ,jednorodzinna,residential_medium,,"single-family housing: lots of 1/3 acre, 30 percent impervious"
+PTZB,RODZAJ,wielorodzinna,residential_high,,"blocks of flats: lots of 1/8 acre or less, 65 percent impervious"
+PTZB,RODZAJ,pozostała zabudowa,residential_medium,,"other built-up land, as single-family housing"
+PTZB,RODZAJ,przemysłowo-składowa,industrial,,"industrial land, 72 percent impervious"
+PTZB,RODZAJ,handlowo-usługowa,commercial,,"commercial land, 85 percent impervious"
+PTZB,,,residential_medium,,no kind given: as single-family housing
+PTNZ,RODZAJ,teren przemysłowo-składowy,industrial,,"industrial land, 72 percent impervious"
+PTNZ,RODZAJ,teren pod urządzeniami technicznymi lub budowlami,open_space,fair,land under technical devices (most of it solar farms): grass cover 50 to 75 percent
+PTNZ,,,open_space,fair,no kind given: as land under technical devices
+PTKM,,,paved_road_open_ditches,,"the strip of a road or railway with its verges, ditches and bed"
+PTPL,MATERIALNAWIERZCHNI,beton,paved,,paved square
+PTPL,MATERIALNAWIERZCHNI,bruk,paved,,paved square
+PTPL,MATERIALNAWIERZCHNI,kostka kamienna,paved,,paved square
+PTPL,MATERIALNAWIERZCHNI,kostka prefabrykowana,paved,,paved square
+PTPL,MATERIALNAWIERZCHNI,masa bitumiczna,paved,,paved square
+PTPL,MATERIALNAWIERZCHNI,płyty betonowe,paved,,paved square
+PTPL,MATERIALNAWIERZCHNI,grunt naturalny,dirt,,"unpaved square, as a dirt road with its right-of-way"
+PTPL,MATERIALNAWIERZCHNI,żwir,dirt,,"unpaved square, as a dirt road with its right-of-way"
+PTPL,MATERIALNAWIERZCHNI,tłuczeń,dirt,,"unpaved square, as a dirt road with its right-of-way"
+PTPL,MATERIALNAWIERZCHNI,inny,paved,,another surface: as a paved square
+PTPL,,,paved,,no surface given: as a paved square
+PTWP,,,water,,water surface
+PTGN,,,open_space,fair,unused land: grass cover 50 to 75 percent
+PTSO,,,open_space,fair,waste dumps: grass cover 50 to 75 percent
+PTWZ,,,fallow,,pits and spoil heaps: newly graded land without vegetation (TR-55 table 2-2a has the numbers of fallow)
+KUPG,RODZAJ,"zakład produkcyjny, usługowy lub remontowy",industrial,,industrial land with its yards and lawns
+KUPG,RODZAJ,baza paliw,industrial,,industrial land with its yards and lawns
+KUPG,RODZAJ,gazownia,industrial,,industrial land with its yards and lawns
+KUPG,RODZAJ,elektrociepłownia,industrial,,industrial land with its yards and lawns
+KUPG,RODZAJ,zakład utylizacji,industrial,,industrial land with its yards and lawns
+KUPG,RODZAJ,huta,industrial,,industrial land with its yards and lawns
+KUPG,RODZAJ,rafineria,industrial,,industrial land with its yards and lawns
+KUPG,RODZAJ,zakład metalurgiczny,industrial,,industrial land with its yards and lawns
+KUPG,RODZAJELEKTROWNI,cieplna,industrial,,industrial land with its yards and lawns
+KUPG,RODZAJELEKTROWNI,atomowa,industrial,,industrial land with its yards and lawns
+KUKO,RODZAJ,lotnisko lub lądowisko,open_space,good,its grass is a lawn: grass cover above 75 percent
+KUSK,RODZAJ,kompleks sportowo-rekreacyjny,open_space,good,its grass is a lawn: grass cover above 75 percent
+KUSK,RODZAJ,park lub skwer,open_space,good,its grass is a lawn: grass cover above 75 percent
+KUSK,RODZAJ,ogród botaniczny,open_space,good,its grass is a lawn: grass cover above 75 percent
+KUSK,RODZAJ,ogród zoologiczny,open_space,good,its grass is a lawn: grass cover above 75 percent

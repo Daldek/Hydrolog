@@ -9,9 +9,14 @@ calculation classes and functions a program computes with (``SCSCN``,
 ``HydrographGenerator``, ``NashIUH``, the hyetographs, ``get_cn``,
 ``equal_area_slope``...), the formula specs it records (``FormulaSpec``,
 ``EQUAL_AREA_SLOPE`` and the modules of specs ``scs_cn``, ``hyetograph``,
-``concentration``...) and the registry of notices ``NOTICES``. Each library name is
-the object of its subpackage (``hydrolog.SCSCN is hydrolog.runoff.SCSCN``), so both
-import paths hold. The operation of each command is in :mod:`hydrolog.operations`.
+``concentration``...), the shared tables ``cover_cn`` and ``texture`` with their
+versions, the reader of a network document ``read_network``, the
+operations an application calls in its own process (``hydrograph_generate``,
+``route_network``, ``route_schematic``, ``uh_nash``) and the registry of notices
+``NOTICES``. Each library name is the object of its subpackage
+(``hydrolog.SCSCN is hydrolog.runoff.SCSCN``). One module is public beside the top
+level: :mod:`hydrolog.testing`, the builders for the tests of Hydrolog's consumers.
+The operation of each command is in :mod:`hydrolog.operations`.
 The functions are those of Hydrolog's :class:`~szkarpawa.Tool`
 (:data:`hydrolog.tool.TOOL`), the declaration from which Szkarpawa, the framework of
 the Nogat computation tools, makes every interface.
@@ -46,6 +51,12 @@ if TYPE_CHECKING:
     from hydrolog.morphometry import WatershedParameters, equal_area_slope
     from hydrolog.morphometry.profile import EQUAL_AREA_SLOPE
     from hydrolog.nogat_formulas import FormulaSpec
+    from hydrolog.operations import (
+        hydrograph_generate,
+        route_network,
+        route_schematic,
+        uh_nash,
+    )
     from hydrolog.precipitation import (
         BetaHyetograph,
         BlockHyetograph,
@@ -58,6 +69,7 @@ if TYPE_CHECKING:
         inverse_distance_weighting,
         thiessen_polygons,
     )
+    from hydrolog.routing.document import read_network
     from hydrolog.runoff import (
         AMC,
         SCSCN,
@@ -69,12 +81,15 @@ if TYPE_CHECKING:
         calculate_weighted_cn,
         cn_lookup,
         convolution,
+        cover_cn,
+        cover_curve_number,
         get_cn,
         nash_iuh,
         scs_cn,
         snyder_uh,
         unit_hydrograph,
     )
+    from hydrolog.soil import texture
     from hydrolog.time import concentration
 
 # The library (AGI-7.1): each name and the module it is imported from when first used.
@@ -97,10 +112,16 @@ _LIBRARY: dict[str, str] = {
     "Station": "hydrolog.precipitation",
     "WatershedParameters": "hydrolog.morphometry",
     "calculate_weighted_cn": "hydrolog.runoff",
+    "cover_curve_number": "hydrolog.runoff",
     "equal_area_slope": "hydrolog.morphometry",
     "get_cn": "hydrolog.runoff",
+    "hydrograph_generate": "hydrolog.operations",
     "inverse_distance_weighting": "hydrolog.precipitation",
+    "read_network": "hydrolog.routing.document",
+    "route_network": "hydrolog.operations",
+    "route_schematic": "hydrolog.operations",
     "thiessen_polygons": "hydrolog.precipitation",
+    "uh_nash": "hydrolog.operations",
 }
 
 # The modules of formula specs (CMP-2.8): each name is the module itself.
@@ -108,15 +129,17 @@ _SPEC_MODULES: dict[str, str] = {
     "cn_lookup": "hydrolog.runoff.cn_lookup",
     "concentration": "hydrolog.time.concentration",
     "convolution": "hydrolog.runoff.convolution",
+    "cover_cn": "hydrolog.runoff.cover_cn",
     "hyetograph": "hydrolog.precipitation.hyetograph",
     "interpolation": "hydrolog.precipitation.interpolation",
     "nash_iuh": "hydrolog.runoff.nash_iuh",
     "scs_cn": "hydrolog.runoff.scs_cn",
     "snyder_uh": "hydrolog.runoff.snyder_uh",
+    "texture": "hydrolog.soil.texture",
     "unit_hydrograph": "hydrolog.runoff.unit_hydrograph",
 }
 
-__version__ = "0.16.0"
+__version__ = "0.17.0"
 __author__ = "Piotr de Bever"
 __all__ = [
     "AMC",
@@ -153,19 +176,27 @@ __all__ = [
     "command_schema",
     "concentration",
     "convolution",
+    "cover_cn",
+    "cover_curve_number",
     "equal_area_slope",
     "format_command",
     "get_cn",
+    "hydrograph_generate",
     "hyetograph",
     "interpolation",
     "inverse_distance_weighting",
     "list_commands",
     "nash_iuh",
     "parse_command",
+    "read_network",
+    "route_network",
+    "route_schematic",
     "run_command",
     "scs_cn",
     "snyder_uh",
+    "texture",
     "thiessen_polygons",
+    "uh_nash",
     "unit_hydrograph",
     "validate_command",
 ]
@@ -413,8 +444,6 @@ def parse_command(line: str | Sequence[str]) -> ParsedCommand:
     >>> hydrolog.parse_command("hydrolog cn lookup --hsg B --land-cover forest").options
     {'hsg': 'B', 'land_cover': 'forest'}
     """
-    from szkarpawa.catalog.lines import parse_command as _parse_command
-
     from hydrolog.tool import TOOL
 
-    return _parse_command(TOOL, line)
+    return TOOL.parse_command(line)

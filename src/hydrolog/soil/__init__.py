@@ -20,8 +20,8 @@ Examples
 >>> from hydrolog.soil import classify_hsg, classify_usda_texture
 >>> classify_usda_texture(clay=200, sand=400, silt=400)  # g/kg
 'loam'
->>> classify_hsg([200], [400], [400]).tolist()  # loam -> B
-[2]
+>>> classify_hsg([200], [400], [400]).tolist()  # loam -> C
+[3]
 """
 
 from hydrolog.soil.hsg import (

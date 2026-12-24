@@ -26,19 +26,20 @@ from hydrolog._render import RENDERERS, result_view
 from hydrolog.catalog.groups import GROUP_MODULES
 from hydrolog.catalog.notices import NOTICES
 
-__all__ = ["ADMIN_API_KEY", "ADMIN_API_KEY_FILE", "TOOL"]
+__all__ = ["ADMIN_API_KEY", "TOOL"]
 
 ADMIN_API_KEY: Final = "HYDROLOG_ADMIN_API_KEY"
-"""The variable of the key of the GUI's admin panel (Nogat DEV-15.13)."""
-ADMIN_API_KEY_FILE: Final = "HYDROLOG_ADMIN_API_KEY_FILE"
-"""The variable that names a file holding that key (a service's secret file)."""
+"""The credential of the GUI's admin panel (Nogat DEV-15.13, DEV-13.1): the key in
+``keys/hydrolog-admin-api.key``, else in the file ``HYDROLOG_ADMIN_API_KEY_FILE``
+names."""
 
 _PROVENANCE: Final = (
     "Input data come from files you are given, usually produced by Kartograf "
     "(terrain, land cover, soil rasters) or Obserwator (IMGW series and stations). "
     "A result with data of IMGW-PIB or ČHMÚ has `attribution` and `terms_notice`: "
     "show those lines verbatim with the result, and give them as `attribution` to "
-    "the next command that takes its values (e.g. a PMAXTP depth as `total_mm`)."
+    "the next command that takes its values. A design rainfall takes a depth the user "
+    "gives (`total_mm`); its source's lines go into `attribution` too."
 )
 """What only Hydrolog can say in the MCP instructions: where its inputs come from."""
 
@@ -47,6 +48,7 @@ FORMULA_MODULES: Final[tuple[str, ...]] = (
     "hydrolog.precipitation.interpolation",
     "hydrolog.runoff.scs_cn",
     "hydrolog.runoff.cn_lookup",
+    "hydrolog.runoff.cover_cn",
     "hydrolog.time.concentration",
     "hydrolog.morphometry.profile",
     "hydrolog.runoff.nash_iuh",
@@ -105,13 +107,14 @@ TOOL: Final = Tool(
     ranges=TYPICAL_RANGES,
     formula_modules=FORMULA_MODULES,
     attribution=Attribution.from_lines,
-    served_lines=Attribution.of("pmaxtp"),
-    credentials=(ADMIN_API_KEY, ADMIN_API_KEY_FILE),
+    credentials=(ADMIN_API_KEY,),
+    port=8070,
     guide=GUIDE,
     renderers=RENDERERS,
     interval_estimates=("quantiles",),
     result_view=result_view,
     mcp_instructions=_PROVENANCE,
     batch_refused=("gui serve",),
+    public_modules=("hydrolog.testing",),
 )
 """Hydrolog as a tool of Szkarpawa."""

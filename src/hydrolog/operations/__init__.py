@@ -12,7 +12,7 @@ Szkarpawa's. The functions are the Python surface for Retman handlers and for
   equal the catalog options,
 * returning a :class:`~szkarpawa.JsonResultMixin` result (or a small result dataclass
   defined next to it), or a :class:`~szkarpawa.OperationOutput` when it has notices or
-  writes files (the return protocol of :mod:`szkarpawa.catalog.envelope`).
+  writes files (Szkarpawa's return protocol of an operation).
 
 Operations compose the existing classes and functions; they contain no new
 hydrology. Series, stations and watershed parameters are loaded with
@@ -60,10 +60,8 @@ from hydrolog.operations.network import NetworkAnalysis, network_stats
 from hydrolog.operations.precip import (
     ArealPrecipitationResult,
     PrecipHyetographResult,
-    PrecipPmaxtpResult,
     precip_areal,
     precip_hyetograph,
-    precip_pmaxtp,
 )
 from hydrolog.operations.report import ReportResult, report_generate
 from hydrolog.operations.route import (
@@ -137,10 +135,8 @@ __all__ = [
     # precip
     "ArealPrecipitationResult",
     "PrecipHyetographResult",
-    "PrecipPmaxtpResult",
     "precip_areal",
     "precip_hyetograph",
-    "precip_pmaxtp",
     # uh
     "UhResult",
     "uh_clark",

@@ -54,6 +54,12 @@
     },
     "seasonality_index": {
       "type": "number"
+    },
+    "hydrological_years": {
+      "type": "array"
+    },
+    "years_with_missing_days": {
+      "type": "array"
     }
   }
 }

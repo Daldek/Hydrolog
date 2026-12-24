@@ -29,7 +29,7 @@ import { DataTable } from "../../ui/table.js";
 import { cumulativeSpec, mainSpec, uhSpec } from "./charts.js";
 import { guiNotes } from "./notes.js";
 import { durationText, shortText } from "./rows.js";
-import { COMMAND, PEAK_DEFAULTS, SECTION, isEmpty, rainDuration, usesLutz, usesTc } from "./state.js";
+import { COMMAND, PEAK_DEFAULTS, SECTION, isEmpty, rainTotal, usesLutz, usesTc } from "./state.js";
 
 /** Icons of the notes by level (the mockup's). */
 const ICONS = {
@@ -59,7 +59,7 @@ export function modelLabel(inputs) {
 }
 
 /**
- * The rainfall of a run in words: "PMAXTP p 1%, 12 h, Beta (2; 5)"; values given to more
+ * The rainfall of a run in words: "105 mm, 12 h, Beta (2; 5)"; values given to more
  * decimals (handed over exactly) show to 0,01.
  *
  * @param {object} inputs the inputs of the run
@@ -84,11 +84,7 @@ export function rainLabel(inputs, result) {
       position: isEmpty(inputs.peak_position) ? inputText(PEAK_DEFAULTS[type]) : roundedText(inputs.peak_position, 2),
     });
   }
-  const duration = durationText(rainDuration(inputs));
-  if (inputs.rain_source === "pmaxtp") {
-    return t(texts.center.rainPmaxtp, { p: inputText(Number(inputs.pmaxtp_probability_pct)), duration, shape });
-  }
-  return t(texts.center.rainDesign, { total: roundedText(inputs.total_mm, 2), duration, shape });
+  return t(texts.center.rainDesign, { total: roundedText(rainTotal(inputs), 2) || "–", duration: durationText(inputs.duration_min), shape });
 }
 
 /**

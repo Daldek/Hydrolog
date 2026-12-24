@@ -1229,70 +1229,6 @@
           ]
         },
         {
-          "name": "precip pmaxtp",
-          "options": [
-            {
-              "name": "--duration-min",
-              "required": false,
-              "type": "string",
-              "unit": "min"
-            },
-            {
-              "name": "--json",
-              "required": false,
-              "type": "boolean"
-            },
-            {
-              "name": "--lang",
-              "required": false,
-              "type": "string"
-            },
-            {
-              "name": "--latitude",
-              "required": false,
-              "type": "string",
-              "unit": "deg"
-            },
-            {
-              "name": "--longitude",
-              "required": false,
-              "type": "string",
-              "unit": "deg"
-            },
-            {
-              "name": "--method",
-              "required": false,
-              "type": "string"
-            },
-            {
-              "name": "--probability-percent",
-              "required": false,
-              "type": "string",
-              "unit": "%"
-            },
-            {
-              "name": "--quiet",
-              "required": false,
-              "type": "boolean"
-            },
-            {
-              "name": "--schema",
-              "required": false,
-              "type": "boolean"
-            },
-            {
-              "name": "--verbose",
-              "required": false,
-              "type": "boolean"
-            },
-            {
-              "name": "--version",
-              "required": false,
-              "type": "boolean"
-            }
-          ]
-        },
-        {
           "name": "report generate",
           "options": [
             {
@@ -2711,6 +2647,11 @@
               "type": "string"
             },
             {
+              "name": "--min-year-days",
+              "required": false,
+              "type": "string"
+            },
+            {
               "name": "--parameter",
               "required": false,
               "type": "string"
@@ -2802,6 +2743,11 @@
             },
             {
               "name": "--last-year",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--min-year-days",
               "required": false,
               "type": "string"
             },
@@ -2909,6 +2855,11 @@
               "unit": "d"
             },
             {
+              "name": "--min-year-days",
+              "required": false,
+              "type": "string"
+            },
+            {
               "name": "--parameter",
               "required": false,
               "type": "string"
@@ -2995,6 +2946,11 @@
             },
             {
               "name": "--last-year",
+              "required": false,
+              "type": "string"
+            },
+            {
+              "name": "--min-year-days",
               "required": false,
               "type": "string"
             },

@@ -157,21 +157,16 @@ def test_the_guides_examples_typed_give_the_guides_numbers(tab: Tab) -> None:
         "flow_path_length_km": "15,88",
         "flow_path_slope_m_per_m": "0,0114",
         "flow_path_equal_area_slope_m_per_m": "0,00848",
-        "pmaxtp_latitude": "51,01544",
-        "pmaxtp_longitude": "15,88984",
+        "total_mm": "100",
+        "duration_min": "720",
         "timestep_min": "10",
     }
     for name, value in typed.items():
         left.locator(f"#hg-{name}").fill(value)
-    left.locator("#hg-pmaxtp_probability_pct").select_option("1")
-    left.locator("#hg-pmaxtp_duration_min").select_option("720")
     page.locator('[aria-labelledby="hg-uh-label"]').get_by_role(
         "radio", name="SCS", exact=True
     ).click()
-    expect(right.locator('[data-kpi="q"] .v')).to_contain_text("54,23")
-    shown["hydrograph-depth"] = flat(
-        left.locator("#hg-pmaxtp_depth").input_value() + " mm"
-    )
+    expect(right.locator('[data-kpi="q"] .v')).to_contain_text("52,15")
     expect(page.locator(BADGE)).to_have_attribute("data-state", "ok")
     for name in ["q", "tp", "volume", "c"]:
         read(f"hydrograph-{name}", right.locator(f'[data-kpi="{name}"] .v'))
@@ -185,7 +180,7 @@ def test_the_guides_examples_typed_give_the_guides_numbers(tab: Tab) -> None:
     page.locator('[aria-labelledby="hg-amc-label"]').get_by_role(
         "radio", name="III", exact=True
     ).click()
-    expect(right.locator('[data-kpi="q"] .v')).not_to_contain_text("54,23")
+    expect(right.locator('[data-kpi="q"] .v')).not_to_contain_text("52,15")
     expect(page.locator(BADGE)).to_have_attribute("data-state", "ok")
     read("hydrograph-q-amc3", right.locator('[data-kpi="q"] .v'))
     # Nash by Lutz at AMC II: n and K estimated from the watershed in the same run,

@@ -19,11 +19,11 @@ pytest.importorskip("starlette")
 from starlette.applications import Starlette
 from starlette.responses import PlainTextResponse
 from starlette.routing import Mount, Route
-from starlette.testclient import TestClient
 from szkarpawa.schemas import validator
 
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.gui import create_app
+from tests.integration._client import assert_layer_refuses, local_client
 
 KIRPICH = {"length_km": 8.2, "slope_m_per_m": 0.023}
 SCS = {"cn": 72, "precipitation_mm": 50.0}
@@ -128,7 +128,7 @@ def test_the_terms_give_the_gui_addresses_of_the_apps_own_settings(
     settings = tmp_path / "nogat.toml"
     settings.write_text('[nogat]\ngui = { hydrograf = "/h/" }\n', encoding="utf-8")
     monkeypatch.setenv("NOGAT_CONFIG", str(settings))
-    client = TestClient(make_app(config={"nogat": {"gui": {"obserwator": "/o/"}}}))
+    client = local_client(make_app(config={"nogat": {"gui": {"obserwator": "/o/"}}}))
 
     assert client.get("/api/terms").json()["gui"] == {"obserwator": "/o/"}
     settings.unlink()
@@ -202,7 +202,6 @@ def test_a_catalog_get_has_the_pages_headers_and_the_apis_cache_control(client):
         ("GET", "/api/terms", "no-store"),
         ("POST", "/api/terms", "no-store"),
         ("GET", "/api/nope", "no-store"),
-        ("GET", "/api/v1/server", "no-cache"),
         ("GET", "/api/v1/commands/list", "public, max-age=3600"),
         ("POST", "/api/v1/scs/effective", "no-store"),
         ("POST", "/api/v1/route/lag", "no-store"),
@@ -298,8 +297,17 @@ def test_problems_of_the_page_follow_accept_language(client):
 def test_writes_from_other_sites_are_refused(client, method, path, site):
     response = client.request(method, path, json=SCS, headers={"sec-fetch-site": site})
 
+    assert_layer_refuses(response, 403, "forbidden", "cross_site")
+
+
+def test_a_write_from_another_port_of_this_computer_is_refused(client):
+    """The layer lets a page of an answered host write; the GUI only its own page."""
+    headers = {"sec-fetch-site": "same-site", "origin": "http://localhost:3000"}
+
+    response = client.post("/api/feedback", json=SCS, headers=headers)
+
     document = error(response, 403, "forbidden", "cross_site")
-    assert document["details"]["sec_fetch_site"] == site
+    assert document["details"]["sec_fetch_site"] == "same-site"
     assert response.headers["cache-control"] == "no-store"
     assert_secure(response)
 
@@ -321,6 +329,25 @@ def test_reads_from_other_sites_are_answered(client):
     assert response.status_code == 200
 
 
+# --- the hosts the app answers for ----------------------------------------------------
+
+
+def test_both_apis_and_the_page_answer_for_the_hosts_of_the_deployment(make_app):
+    shared = {"gui": {"hydrolog": "https://hydrolog.example/", "hydrograf": "/h/"}}
+    config = {"nogat": shared, "hydrolog": {"hosts": ["hydrolog-gui"]}}
+    client = local_client(make_app(config=config, hosts=["platform.example"]))
+    paths = ("/", "/api/v1/server", "/statystyk/api/v1/server")
+
+    def statuses(host):
+        return [client.get(path, headers={"host": host}).status_code for path in paths]
+
+    for host in ("hydrolog.example", "hydrolog-gui:8070", "platform.example"):
+        assert statuses(host) == [200] * 3, host
+    assert statuses("evil.example") == [403] * 3
+    refused = client.get("/", headers={"host": "evil.example"})
+    assert_layer_refuses(refused, 403, "forbidden", "invalid_host")
+
+
 # --- the app in a host, its lifespan --------------------------------------------------
 
 
@@ -332,7 +359,7 @@ def test_a_host_serves_the_page_and_the_api_under_its_prefix(make_app, web):
             Mount("/m/hydrolog", app=gui),
         ]
     )
-    client = TestClient(host)
+    client = local_client(host)
 
     page = client.get("/m/hydrolog/")
     script = client.get("/m/hydrolog/src/main.js")
@@ -349,7 +376,7 @@ def test_a_host_serves_the_page_and_the_api_under_its_prefix(make_app, web):
     assert ok(computed)["command"] == "tc kirpich"
     (service,) = described.json()["services"]
     address = urllib.parse.urljoin(str(described.url), service["gui"])
-    assert address == "http://testserver/m/hydrolog/"
+    assert address == "http://localhost/m/hydrolog/"
     assert client.get(address).text == page.text
     error(missing, 404, "not_found", "unknown_route")
     assert own.text == "host"
@@ -388,13 +415,16 @@ def test_the_paths_before_0_11_1_answer_308_to_the_new_ones_under_any_prefix(
     so it leads to the new path at the root and under a host's prefix alike."""
     gui = make_app()
     host = Starlette(routes=[Mount("/m/hydrolog", app=gui)])
-    for base, client in (("/", TestClient(gui)), ("/m/hydrolog/", TestClient(host))):
+    for base, client in (
+        ("/", local_client(gui)),
+        ("/m/hydrolog/", local_client(host)),
+    ):
         answer = client.get(base + old, follow_redirects=False)
 
         assert answer.status_code == 308
         assert answer.headers["location"] == location
-        address = urllib.parse.urljoin(f"http://testserver{base}{old}", location)
-        assert address == f"http://testserver{base}{new}"
+        address = urllib.parse.urljoin(f"http://localhost{base}{old}", location)
+        assert address == f"http://localhost{base}{new}"
 
 
 def test_the_lifespan_writes_a_public_guis_totals_at_its_end(make_app, tmp_path):
@@ -402,7 +432,7 @@ def test_the_lifespan_writes_a_public_guis_totals_at_its_end(make_app, tmp_path)
     app = make_app(config={"nogat": {"operator": operator}})
     stats = tmp_path / "data" / "hydrolog" / "stats.jsonl"
 
-    with TestClient(app) as client:
+    with local_client(app) as client:
         assert client.get("/").status_code == 200
         assert ok(client.get("/api/v1/tc/kirpich", params=KIRPICH))
         assert not stats.exists()  # written every five minutes and at the end

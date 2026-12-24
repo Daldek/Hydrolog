@@ -68,6 +68,12 @@
     "years": {
       "type": "array"
     },
+    "threshold_years": {
+      "type": [
+        "null",
+        "array"
+      ]
+    },
     "unit": {
       "type": [
         "null",

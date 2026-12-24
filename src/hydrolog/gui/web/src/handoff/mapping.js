@@ -6,8 +6,8 @@
 // run as that node and the outlet it flows to (route network computes such a node as
 // `hydrograph generate` does, so the payload gives the same peak; Nash by Lutz goes as
 // `nash_estimation`, so whoever computes the node estimates n and K again from its
-// watershed), with where its inputs came from (provenance: the PMAXTP point, method,
-// probability and duration of the fetched depth, the watershed's source and the fields
+// watershed), with where its inputs came from (provenance: the rainfall's source, a
+// hand-off's while it is as it came, the watershed's source and the fields
 // changed since), the providers' lines of its run and its result; back, a payload's
 // subcatchment becomes the section's inputs, its source the watershed's origin and the
 // hand-off's record (`handoff`, with its lines) what the results compare with. „Sieć i
@@ -32,23 +32,19 @@ import { t } from "../labels/common.js";
 import { handoffLabels as texts } from "../labels/handoff.js";
 import { hydrograph as hydrographTexts } from "../labels/hydrograph.js";
 import {
-  PMAXTP_DURATIONS,
-  PMAXTP_METHODS,
-  PMAXTP_PROBABILITIES,
   SNYDER_LENGTHS,
   TEXT_FIELDS,
   WATERSHED_FIELDS,
   changedFrom,
+  curveRows,
   hasOwnRainfall,
   initialRain,
   initialState,
   isEmpty,
   normalize,
   numberOf,
-  pmaxtpDepth,
-  pmaxtpOptions,
-  pmaxtpRecord,
   rainOptions,
+  rainTotal,
   sentFields,
   sentWatershed,
   toOptions,
@@ -218,12 +214,9 @@ function handedOrigin(record, values, notes) {
  * `nash_estimation` and n and K given otherwise (also a node written before
  * `nash_estimation`, whose n and K were Lutz's estimates), and its own rainfall
  * (rainfallInputs). Without one, or with one that writes as the network's rainfall does
- * (`networkRainfall`; compared as the document gives it, whatever PMAXTP record its
- * origin adds, as „Dodaj zlewnię z Hydrografa” compared it before), it is „Jak w sieci”
- * (`rain_source` "network"), PMAXTP left at the watershed's point when the origin names
- * one. With `origin`, the record of the hand-off it came in, the watershed's origin names
- * the producer (Hydrogram's step 1 marks the fields changed since) and the rainfall's
- * PMAXTP record is read from its provenance.
+ * (`networkRainfall`), it is „Jak w sieci” (`rain_source` "network"). With `origin`, the
+ * record of the hand-off it came in, the watershed's origin names the producer
+ * (Hydrogram's step 1 marks the fields changed since).
  *
  * @param {object} node a subcatchment of hydrolog-network/1 with a watershed, a runoff or
  *   a rainfall
@@ -235,7 +228,6 @@ function handedOrigin(record, values, notes) {
  */
 export function subcatchmentInputs(node, { origin = null, networkRainfall = null } = {}) {
   const record = isObject(origin) ? origin : null;
-  const provenance = record && isObject(record.provenance) ? record.provenance : {};
   const runoff = isObject(node.runoff) ? node.runoff : null;
   const given = runoff || {};
   const { texts: watershed, values } = watershedOf(node.watershed);
@@ -268,9 +260,9 @@ export function subcatchmentInputs(node, { origin = null, networkRainfall = null
   inputs.snyder_ct = inputText(given.snyder_ct);
   inputs.snyder_cp = inputText(given.snyder_cp);
   const rainfall = isObject(node.rainfall) ? node.rainfall : null;
-  const read = rainfallInputs(rainfall, provenance);
-  const same = rainfall !== null && isObject(networkRainfall) && canonical(rainfallOf({ ...initialRain(), ...rainfallInputs(rainfall) })) === canonical(networkRainfall);
-  if (rainfall === null || same) Object.assign(inputs, rainfallInputs(null, provenance), { rain_source: "network" });
+  const read = rainfallInputs(rainfall);
+  const same = isObject(networkRainfall) && canonical(rainfallOf({ ...initialRain(), ...read })) === canonical(networkRainfall);
+  if (rainfall === null || same) inputs.rain_source = "network";
   else Object.assign(inputs, read);
   return inputs;
 }
@@ -301,9 +293,9 @@ function seriesRainfall(values, step) {
 
 /**
  * The `rainfall` of hydrolog-network/1 of the inputs of step 2: what a run of `hydrograph
- * generate` takes, a design storm
- * (PMAXTP's with the fetched depth as `total_mm`, which it lacks until then) or a series at
- * the inputs' time step.
+ * generate` takes, a design storm or a series at the inputs' time step. A document always
+ * gives the total of a design storm: an Euler II storm without a typed one has its curve's
+ * depth at the duration.
  *
  * @param {object} inputs the inputs of the rainfall (initialRain)
  * @returns {object|null} the rainfall, null for „Brak” and „Jak w sieci”
@@ -312,7 +304,8 @@ export function rainfallOf(inputs) {
   if (!hasOwnRainfall(inputs)) return null;
   const options = rainOptions(inputs);
   if (inputs.rain_source === "series") return seriesRainfall(options.values || [], numberOf(inputs.timestep_min));
-  return designRainfall(options);
+  const total = rainTotal(inputs);
+  return designRainfall(total === null ? options : { ...options, total_mm: total });
 }
 
 /**
@@ -335,40 +328,16 @@ export function dataKey(inputs) {
 export function rainfallKey(inputs) {
   const used = usedTexts(inputs);
   const rain = { source: inputs.rain_source };
-  if (inputs.rain_source === "pmaxtp") {
-    rain.probability = inputs.pmaxtp_probability_pct;
-    rain.point = [inputs.pmaxtp_latitude, inputs.pmaxtp_longitude];
-    rain.method = inputs.pmaxtp_method;
-  }
   for (const name of RAIN_TEXTS) if (Object.hasOwn(used, name)) rain[name] = used[name];
   return JSON.stringify(rain);
 }
 
-/**
- * Where a rainfall chosen or typed on the page came from (Hydrogram's rule, after the
- * received record): the PMAXTP depth's point, method, probability and duration, else the
- * person.
- *
- * @param {object} inputs the inputs of the rainfall
- * @returns {object} the origin
- */
-function typedRainOrigin(inputs) {
-  if (inputs.rain_source === "pmaxtp") {
-    return {
-      source: "pmaxtp",
-      probability_percent: parseNumber(inputs.pmaxtp_probability_pct),
-      duration_min: parseNumber(inputs.pmaxtp_duration_min),
-      latitude: parseNumber(inputs.pmaxtp_latitude),
-      longitude: parseNumber(inputs.pmaxtp_longitude),
-      method: inputs.pmaxtp_method,
-    };
-  }
-  return { source: "user" };
-}
+/** Where a rainfall typed on the page came from: the person. */
+const TYPED_RAIN = Object.freeze({ source: "user" });
 
 /**
  * Where the rainfall came from: the hand-off's own record while the rainfall is as it
- * came, else the PMAXTP depth's point, method, probability and duration, else the person.
+ * came, else the person.
  *
  * @param {object} inputs the section's inputs
  * @returns {object} the provenance of `rainfall`
@@ -378,7 +347,7 @@ function rainfallOrigin(inputs) {
   if (received && received.rainfallKey === rainfallKey(inputs) && isObject(received.provenance) && isObject(received.provenance.rainfall)) {
     return received.provenance.rainfall;
   }
-  return typedRainOrigin(inputs);
+  return TYPED_RAIN;
 }
 
 /**
@@ -438,8 +407,8 @@ export function hydrographResult(result) {
 }
 
 /**
- * The hand-off of Hydrogram's shown run, with the providers' lines of its envelope (the
- * PMAXTP depth's and a received hand-off's, which the run was given).
+ * The hand-off of Hydrogram's shown run, with the providers' lines of its envelope (a
+ * received hand-off's, which the run was given).
  *
  * @param {{run: {inputs: object, options: object, envelope: object}, inputs?: object,
  *   subject: string, createdAt?: string}} parts the run, the inputs whose provenance it
@@ -508,10 +477,10 @@ function handedInputs(doc, node, networkRainfall = null, origins = null) {
  * the target "hydrograph"): its subcatchment as Hydrogram reads a hand-off's (handedInputs,
  * subcatchmentInputs), named after the payload or the subject when its watershed has no
  * name; every other input as on a first visit. A hand-off without rainfall (the watershed
- * only) leaves the probability, the duration and the model to choose, PMAXTP at the
- * watershed's point when the provenance names one (Hydrogram zlewni has neither „Brak”
+ * only) leaves the depth, the duration and the model to give, a design hyetograph
+ * (Hydrogram zlewni has neither „Brak”
  * nor „Jak w sieci”). The time step is the payload's, else a series' own. `handoff` keeps
- * what the results compare with, the depth handed over included.
+ * what the results compare with.
  *
  * @param {object} doc the hand-off
  * @returns {object} the inputs, a patch of the whole state
@@ -523,54 +492,27 @@ export function hydrographInputs(doc) {
   const named = typeof watershed.name === "string" && watershed.name.trim();
   const name = named ? "" : (typeof payload.name === "string" ? payload.name.trim() : "") || doc.subject;
   const inputs = handedInputs(doc, name ? { ...sub, watershed: { ...watershed, name } } : sub);
-  if (inputs.rain_source === "network") inputs.rain_source = "pmaxtp";
-  const rainfall = isObject(sub.rainfall) ? sub.rainfall : payload.rainfall;
+  if (inputs.rain_source === "network") inputs.rain_source = "design";
   inputs.timestep_min = typeof payload.timestep_min === "number" ? inputText(payload.timestep_min) : inputs.timestep_min;
-  const handed = isObject(rainfall) && inputs.rain_source === "pmaxtp" ? pmaxtpRecord(pmaxtpOptions(normalize(inputs)), handedAnswer(rainfall)) : null;
-  const opened = normalize({ ...inputs, pmaxtp_fetched: handed });
+  const opened = normalize(inputs);
   inputs.handoff = { ...receivedOf(doc), key: dataKey(opened), rainfallKey: rainfallKey(opened) };
   return inputs;
 }
 
 /**
- * What a PMAXTP rainfall handed off says of its fetch (pmaxtpRecord): its total as the
- * depth, and the depth-duration curve it came with (Euler II's), if any.
- *
- * @param {object} rainfall a `rainfall` of kind design
- * @returns {{depth_mm: number, depth_duration_mm?: object}} the answer
- */
-function handedAnswer(rainfall) {
-  return { depth_mm: rainfall.total_mm, depth_duration_mm: rainfall.depth_duration_mm };
-}
-
-/**
  * The inputs of step 2 of a `rainfall` of hydrolog-network/1 (a subcatchment's or a
- * network's), as Hydrogram zlewni reads a hand-off: a
- * design storm is PMAXTP when its origin's record (`rainfall` of the provenance, of
- * `source` pmaxtp) names the probability and the duration the section offers and a point
- * (its own, else the watershed's, such as Hydrograf's outlet) and the duration is the
- * rainfall's, else a design hyetograph; its depth (with the depth-duration curve Euler II
- * came with) is remembered as fetched only when the record names its own point, otherwise
- * the page fetches them for the point. A design hyetograph keeps the curve its rainfall came
- * with (`depth_duration_mm`: Euler II under „Hietogram”, such as a network of Sieć saved
- * with PMAXTP's Euler II). A series gives its depths and its step as `timestep_min`. Without
- * a rainfall: „Brak”, with the watershed's point for PMAXTP when the origin names one.
+ * network's), as Hydrogram zlewni reads a hand-off: a design storm is a design hyetograph
+ * of its depth, whatever source its origin's record names (a depth another program took from
+ * an atlas is a depth given), with the depth-duration curve an Euler II storm came with. A
+ * series gives its depths and its step as `timestep_min`. Without a rainfall: „Brak”.
  *
  * @param {object|null} rainfall the `rainfall`, or null
- * @param {object|null} [origin] where it came from: a hand-off's `provenance`, whose
- *   `rainfall` and `watershed` are read
  * @returns {object} the inputs it gives, a patch of initialRain()
  */
-export function rainfallInputs(rainfall, origin = null) {
-  const provenance = isObject(origin) ? origin : {};
+export function rainfallInputs(rainfall) {
   const inputs = {};
   if (!isObject(rainfall)) {
     inputs.rain_source = "none";
-    const spot = pointOf(provenance.watershed);
-    if (spot) {
-      inputs.pmaxtp_latitude = inputText(spot.latitude);
-      inputs.pmaxtp_longitude = inputText(spot.longitude);
-    }
     return inputs;
   }
   if (rainfall.kind === "series") {
@@ -579,26 +521,7 @@ export function rainfallInputs(rainfall, origin = null) {
     inputs.timestep_min = inputText(rainfall.timestep_min);
     return inputs;
   }
-  const atlas = isObject(provenance.rainfall) && provenance.rainfall.source === "pmaxtp" ? provenance.rainfall : null;
-  const probability = atlas && typeof atlas.probability_percent === "number" ? String(atlas.probability_percent) : null;
-  const duration = atlas && typeof atlas.duration_min === "number" ? String(atlas.duration_min) : null;
-  const own = pointOf(atlas);
-  const spot = own || pointOf(provenance.watershed);
-  const pmaxtp =
-    spot !== null &&
-    probability !== null &&
-    duration !== null &&
-    PMAXTP_PROBABILITIES.includes(probability) &&
-    PMAXTP_DURATIONS.includes(duration) &&
-    Number(duration) === rainfall.duration_min;
-  inputs.rain_source = pmaxtp ? "pmaxtp" : "design";
-  if (pmaxtp) {
-    inputs.pmaxtp_latitude = inputText(spot.latitude);
-    inputs.pmaxtp_longitude = inputText(spot.longitude);
-    inputs.pmaxtp_probability_pct = probability;
-    inputs.pmaxtp_duration_min = duration;
-    inputs.pmaxtp_method = PMAXTP_METHODS.includes(atlas.method) ? atlas.method : "POT";
-  }
+  inputs.rain_source = "design";
   inputs.total_mm = inputText(rainfall.total_mm);
   inputs.duration_min = inputText(rainfall.duration_min);
   // a document written before Hydrolog 0.11.1 names the shape hietogram_type, still read
@@ -606,8 +529,7 @@ export function rainfallInputs(rainfall, origin = null) {
   inputs.alpha = inputText(rainfall.alpha);
   inputs.beta = inputText(rainfall.beta);
   inputs.peak_position = inputText(rainfall.peak_position);
-  if (pmaxtp && own) inputs.pmaxtp_fetched = pmaxtpRecord(pmaxtpOptions({ ...initialRain(), ...inputs }), handedAnswer(rainfall));
-  else if (!pmaxtp && isObject(rainfall.depth_duration_mm)) inputs.depth_duration_mm = rainfall.depth_duration_mm;
+  if (isObject(rainfall.depth_duration_mm)) inputs.depth_duration_mm = curveRows(rainfall.depth_duration_mm);
   return inputs;
 }
 
@@ -659,22 +581,6 @@ export function networkRainfallKey(network) {
 }
 
 /**
- * The key of a rainfall as it came, with the depth (and the depth-duration curve) the
- * document gives a PMAXTP rainfall whose depth the page fetches again for the point its
- * record names: the same depth keeps the received record, as in Hydrogram zlewni
- * (hydrographInputs).
- *
- * @param {object} inputs the inputs of the rainfall as they came
- * @param {object|null} rainfall the `rainfall` it came as
- * @param {(inputs: object) => string} [key] rainfallKey, or networkRainfallKey
- * @returns {string} the key
- */
-export function cameRainfallKey(inputs, rainfall, key = rainfallKey) {
-  const fetch = inputs.rain_source === "pmaxtp" && isObject(rainfall) && pmaxtpDepth(inputs) === null;
-  return key({ ...inputs, pmaxtp_fetched: fetch ? pmaxtpRecord(pmaxtpOptions(inputs), handedAnswer(rainfall)) : inputs.pmaxtp_fetched });
-}
-
-/**
  * Whether the network's rainfall is as it was opened: the key its source keeps
  * (state.js stateOf) is the key of its values now.
  *
@@ -690,8 +596,7 @@ function networkRainfallKept(state) {
  * Where Sieć's network came from (`provenance` of its hand-off): a received
  * hand-off's provenance or its file, as it came while the network's own rainfall is as it
  * was opened (its `rainfall` may then be that of the nodes' own rainfalls); once that
- * rainfall changed, its origin by Hydrogram's rule: the PMAXTP depth's point, method,
- * probability and duration, else the person, and none without a rainfall.
+ * rainfall changed, the person, and none without a rainfall.
  *
  * @param {{source: {name: string, kind: string, handoff?: object, rainfallKey?:
  *   string}|null, network: object}} state Sieć's inputs
@@ -704,7 +609,7 @@ export function networkProvenance(state) {
   if (source && isObject(source.handoff) && isObject(source.handoff.provenance)) provenance = { ...source.handoff.provenance };
   else if (source && source.kind === "file") provenance = { network: { source: "file", file: String(source.name) } };
   if (networkRainfallKept(state)) return provenance;
-  if (hasOwnRainfall(network)) provenance.rainfall = typedRainOrigin(network);
+  if (hasOwnRainfall(network)) provenance.rainfall = TYPED_RAIN;
   else delete provenance.rainfall;
   return provenance;
 }
@@ -775,7 +680,7 @@ function watershedNow(inputs, entries) {
  * node_provenance, or the provenance of the hand-off that added or filled it) rather than
  * the network's provenance. A subcatchment made from rainfall tells its watershed (a
  * hand-off's entry with the fields changed since, a file or the person), its runoff (an
- * edited one is the person's) and its rainfall (an edited own one is PMAXTP's record or the
+ * edited one is the person's) and its rainfall (an edited own one is the
  * person's; one taken from the network is the network's, which `provenance` gives); any
  * other node its `node`, the received origin with its fields changed since, or the
  * person's for a node made in Sieć. An entry of an input Sieć does not tell passes as it
@@ -812,7 +717,7 @@ export function networkOrigins(state, document = null) {
       items.runoff = came && canonical(came.runoff) === canonical(runoff) ? received("runoff") : { origin: runoff ? { source: "user" } : undefined, received: false, own: false };
       const network = inputs.rain_source === "network";
       if (came && came.rainfall === rainfallKey(inputs) && (!network || networkKept)) items.rainfall = received("rainfall");
-      else items.rainfall = { origin: network ? undefined : typedRainOrigin(inputs), received: false, own: false };
+      else items.rainfall = { origin: network ? undefined : TYPED_RAIN, received: false, own: false };
     } else if (origin) {
       const now = written.get(node.id);
       const changed = now && came && isObject(came.node) ? changedKeys(came.node, ownFields(now)) : [];
@@ -831,7 +736,7 @@ export function networkOrigins(state, document = null) {
  * `provenance` (networkProvenance) would not
  * give it by Nogat's precedence: the node's own received entries while their inputs are as
  * they came, an input changed since (a watershed or a node's fields with `changed`, a runoff
- * or an own rainfall the person's or PMAXTP's record), and the origins of a node added or
+ * or an own rainfall the person's), and the origins of a node added or
  * filled from another hand-off. A node made in Sieć has an entry only where `provenance`
  * would otherwise claim its input. A node without such an origin has none.
  *
@@ -943,16 +848,14 @@ export function networkSubcatchment(values, network, place) {
 /**
  * The network's own values from its document: its
  * name, description and time step, and its rainfall as the inputs of Hydrogram's step 2
- * (rainfallInputs): with the PMAXTP record of a hand-off's provenance, the way Hydrogram
- * zlewni reads a hand-off; „Brak” without one. A series without the document's time step
+ * (rainfallInputs); „Brak” without one. A series without the document's time step
  * gives the step its own.
  *
  * @param {object} doc hydrolog-network/1
- * @param {object|null} [provenance] the provenance of the hand-off it came in
  * @returns {object} the values
  */
-export function networkInputs(doc, provenance = null) {
-  const rain = rainfallInputs(isObject(doc.rainfall) ? doc.rainfall : null, provenance);
+export function networkInputs(doc) {
+  const rain = rainfallInputs(isObject(doc.rainfall) ? doc.rainfall : null);
   const values = { ...initialRain(), ...rain };
   if (typeof doc.name === "string") values.name = doc.name;
   if (typeof doc.description === "string") values.description = doc.description;
@@ -1069,7 +972,7 @@ function placeText(entry) {
 }
 
 /**
- * A duration of PMAXTP in words: whole hours as „12 h”, else minutes.
+ * A duration of a rainfall in words: whole hours as „12 h”, else minutes.
  *
  * @param {number} minutes the duration [min]
  * @returns {string} the text
@@ -1080,8 +983,9 @@ function hoursText(minutes) {
 
 /**
  * An origin of the provenance or of a node in words: what it names (Hydrograf's
- * element of a network with its point or reach, PMAXTP's probability and duration, the tc
- * method, the person, a file), how it was found (PMAXTP's method, a reach's length and
+ * element of a network with its point or reach, a rainfall's probability and duration, the tc
+ * method, the person, a file), how it was found (the source and the method of the
+ * rainfall's depth as the producer names them, a reach's length and
  * slope, the NMT at its ends, the check length of its vector line), its place and its
  * interpolation, and the fields changed since; a key without words is left out.
  *
@@ -1094,6 +998,7 @@ export function originWords(entry) {
   const found = { what: null, details: [], changed: null };
   if (!isObject(entry)) return found;
   const named = (table, value) => (Object.hasOwn(table, value) ? table[value] : String(value));
+  const rainfall = typeof entry.probability_percent === "number" && typeof entry.duration_min === "number";
   if (typeof entry.element === "string") {
     let what = named(words.elements, entry.element);
     if (typeof entry.reach === "string") what += ` ${t(words.ofReach, { reach: entry.reach })}`;
@@ -1102,8 +1007,8 @@ export function originWords(entry) {
       what += ` ${upstream ? t(entry.at_mouth === true ? words.atMouth : words.ofPoint, { point: entry.point }) : entry.point}`;
     }
     found.what = what;
-  } else if (entry.source === "pmaxtp" && typeof entry.probability_percent === "number" && typeof entry.duration_min === "number") {
-    found.what = t(words.pmaxtp, { p: inputText(entry.probability_percent), duration: hoursText(entry.duration_min) });
+  } else if (rainfall) {
+    found.what = t(words.rainfall, { p: inputText(entry.probability_percent), duration: hoursText(entry.duration_min) });
   } else if (typeof entry.tc_method === "string") {
     found.what = t(words.tc, { method: named(hydrographTexts.tc.names, entry.tc_method) });
   } else if (entry.source === "user") {
@@ -1112,7 +1017,7 @@ export function originWords(entry) {
     found.what = t(words.file, { file: entry.file });
   }
   const details = found.details;
-  if (entry.source === "pmaxtp" && PMAXTP_METHODS.includes(entry.method)) details.push(entry.method);
+  if (rainfall) details.push(...[entry.source, entry.method].filter((value) => typeof value === "string"));
   if (typeof entry.length === "string") details.push(named(words.lengths, entry.length));
   if (typeof entry.slope === "string") details.push(named(words.slopes, entry.slope));
   if (typeof entry.upstream_elevation_m === "number" && typeof entry.downstream_elevation_m === "number") {
@@ -1219,18 +1124,16 @@ function addedOrigin(doc) {
 /**
  * A node as it came, what a change of its inputs is told against: a subcatchment
  * made from rainfall its runoff as Sieć writes it and the key of its rainfall
- * (cameRainfallKey), any other node its own fields (ownFields).
+ * (rainfallKey), any other node its own fields (ownFields).
  *
  * @param {object} node the node of hydrolog-network/1 as it came
  * @param {object} values its values in Sieć
- * @param {object|null} rainfall the rainfall it came with: its own, else the hand-off's top
- *   one
  * @returns {{runoff?: object|null, rainfall?: string, node?: object}} the node as it came
  */
-function cameOf(node, values, rainfall) {
+function cameOf(node, values) {
   if (values[VARIANT] !== "rain") return { node: ownFields(node) };
   const inputs = networkSubcatchmentInputs(values);
-  return { runoff: subcatchmentNode(inputs, { id: String(node.id) }).runoff ?? null, rainfall: cameRainfallKey(inputs, rainfall) };
+  return { runoff: subcatchmentNode(inputs, { id: String(node.id) }).runoff ?? null, rainfall: rainfallKey(inputs) };
 }
 
 /**
@@ -1254,8 +1157,7 @@ function networkOrigin(doc, entries, came) {
 /**
  * The nodes of a network as Sieć opens it: the values of each node (networkNodeValues; a
  * subcatchment made from rainfall read with its own origins by Nogat's precedence, so that
- * its watershed names where it came from; its own rainfall is read as the document gives
- * it, without a fetch, and its origin stays among the node's) and, for a network that came
+ * its watershed names where it came from) and, for a network that came
  * in a hand-off, the origin of each node (networkOrigin), kept beside its structure.
  *
  * @param {object} payload hydrolog-network/1
@@ -1271,9 +1173,8 @@ export function networkNodes(payload, received = null) {
   const kept = {};
   for (const node of payload.nodes) {
     const id = String(node.id);
-    const { rainfall: _rainfall, ...read } = origins[id] || {};
-    values[id] = networkNodeValues(node, doc ? { origin: { ...addedOrigin(doc), provenance: read } } : {});
-    if (doc) kept[id] = networkOrigin(doc, own[id], cameOf(node, values[id], isObject(node.rainfall) ? node.rainfall : null));
+    values[id] = networkNodeValues(node, doc ? { origin: { ...addedOrigin(doc), provenance: origins[id] || {} } } : {});
+    if (doc) kept[id] = networkOrigin(doc, own[id], cameOf(node, values[id]));
   }
   return { values, origins: kept };
 }
@@ -1353,7 +1254,7 @@ export function networkAddition(inputs, doc) {
     const made = { id, type: "subcatchment", from: null, position: { x: cell[0], y: cell[1] } };
     const text = typeof node.description === "string" && node.description.trim() ? node.description : description;
     if (text) made.description = text;
-    made.origin = networkOrigin(doc, origins[own], cameOf(node, nodeVals, isObject(node.rainfall) ? node.rainfall : top));
+    made.origin = networkOrigin(doc, origins[own], cameOf(node, nodeVals));
     skeleton = [...skeleton, made];
     values[id] = nodeVals;
     added.push(id);
@@ -1394,8 +1295,7 @@ export function networkFill(inputs, id, doc) {
   const sub = payload.nodes.find((node) => isObject(node) && node.type === "subcatchment");
   const origins = nodeOrigins(doc)[String(sub.id)];
   const values = { [VARIANT]: "rain", ...handedInputs(doc, sub, rainfallOf(inputs.network), origins) };
-  const top = isObject(payload.rainfall) ? payload.rainfall : null;
-  const origin = networkOrigin(doc, origins, cameOf(sub, values, isObject(sub.rainfall) ? sub.rainfall : top));
+  const origin = networkOrigin(doc, origins, cameOf(sub, values));
   const skeleton = inputs.skeleton.map((node) => (node.id === id ? { ...node, origin } : node));
   const producer = `${toolName(doc.producer.tool)} ${doc.producer.version}`;
   const lines = [t(texts.fill.filled, { id, subject: doc.subject, producer }), ...handedStep(inputs.network, payload, false).notes];

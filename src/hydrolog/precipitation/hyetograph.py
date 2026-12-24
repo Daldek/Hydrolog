@@ -15,8 +15,8 @@ puts the whole total into them, so the duration D must be a whole number of step
 its mean intensity is the total over D.
 
 Chow, Maidment and Mays (1988), Example 14.3.1 (1.07 in = 27.178 mm in 15 min, r =
-0.38) in steps of 5 min, and the Euler type II storm of the PMAXTP curve of Warsaw
-(POT, p = 1 %):
+0.38) in steps of 5 min, and the Euler type II storm of a depth-duration curve of
+Warsaw (p = 1 %, the atlas of Ozga-Zieliński 2022):
 
 >>> chow = triangular_hyetograph(27.178, 15.0, 5.0, 0.38)
 >>> chow.intensities_mm.round(3).tolist(), round(chow.peak_intensity_mm_per_h, 2)
@@ -328,25 +328,28 @@ _HYDROLOG_BOUND = Source(
     citation="Hydrolog, ADR-0067: the precipitation formulas by specs",
     locator="docs/decisions/0067-the-precipitation-formulas-by-specs.md, point 3",
 )
-_PMAXTP = Source(
-    citation="Ozga-Zieliński, B. (ed.) (2022). Modele probabilistyczne opadów "
-    "maksymalnych o określonym czasie trwania i prawdopodobieństwie przewyższenia - "
-    "projekt PMAXTP. IMGW-PIB, Warszawa, ISBN 978-83-64979-48-4",
-    locator="p. 10: the tables give 16 durations, 5 min to 72 h",
-    url="https://klimat.imgw.pl/opady-maksymalne/",
+_ATLAS = (
+    "Ozga-Zieliński, B. (ed.) (2022). Modele probabilistyczne opadów maksymalnych o "
+    "określonym czasie trwania i prawdopodobieństwie przewyższenia. IMGW-PIB, "
+    "Warszawa, ISBN 978-83-64979-48-4"
 )
-_PMAXTP_FIXTURES = Source(
-    citation="Hydrolog's test fixtures: the PMAXTP depths of IMGW-PIB for Kamiennik "
-    "(51.015 N, 15.890 E) and Warsaw (52.23 N, 21.01 E), POT, recorded in "
-    "November 2026",
-    locator="tests/fixtures/pmaxtp_kamiennik_pot.json and pmaxtp_warszawa_pot.json: "
-    "6.96 to 341.27 mm over durations of 5 min to 72 h and probabilities of 0.01 "
-    "to 99.9 %",
+_ATLAS_URL = "https://klimat.imgw.pl/opady-maksymalne/"
+_ATLAS_DURATIONS = Source(
+    citation=_ATLAS,
+    locator="p. 10: the tables give 16 durations, 5 min to 72 h",
+    url=_ATLAS_URL,
+)
+_ATLAS_DEPTHS = Source(
+    citation=_ATLAS,
+    locator="the tables (POT) of Kamiennik (51.015 N, 15.890 E) and Warsaw (52.23 N, "
+    "21.01 E), read in November 2026: 6.96 to 341.27 mm over durations of 5 min to "
+    "72 h and probabilities of 0.01 to 99.9 %",
+    url=_ATLAS_URL,
 )
 _STEPS_IN_USE = Source(
     citation="The steps of the design storms of the sources: 5 min (DWD, Malitz 2009, "
-    "slide 17; the shortest duration of the PMAXTP tables) to 1 h (KZGW 2017, "
-    "example 6.1, p. 92)",
+    "slide 17; the shortest duration of the atlas of Ozga-Zieliński 2022) to 1 h "
+    "(KZGW 2017, example 6.1, p. 92)",
     locator="Malitz 2009 slide 17; KZGW 2017 p. 92",
 )
 _A118 = Source(
@@ -380,7 +383,7 @@ _WORLD_RECORD = (
     "the world's largest daily rainfall, 1,825 mm at Foc-Foc, La Réunion, 7-8 January "
     "1966 (WMO Archive of Weather and Climate Extremes)"
 )
-_LONGEST = "ten times the longest duration of the PMAXTP tables, 72 h"
+_LONGEST = "ten times the longest duration of the atlas of Ozga-Zieliński (2022), 72 h"
 
 
 def _step_count(duration: float, step: float) -> int:
@@ -450,7 +453,7 @@ _TOTAL: Final = Variable(
         low=0.0, low_inclusive=False, test_high=1825.0, test_reason=_WORLD_RECORD
     ),
     applicability="unstated",
-    typical=Range(low=6.96, high=341.27, source=_PMAXTP_FIXTURES),
+    typical=Range(low=6.96, high=341.27, source=_ATLAS_DEPTHS),
 )
 _DURATION: Final = Variable(
     name="duration_min",
@@ -461,7 +464,7 @@ _DURATION: Final = Variable(
         low=0.0, low_inclusive=False, test_high=43200.0, test_reason=_LONGEST
     ),
     applicability="unstated",
-    typical=Range(low=5.0, high=4320.0, source=_PMAXTP),
+    typical=Range(low=5.0, high=4320.0, source=_ATLAS_DURATIONS),
 )
 _TIMESTEP: Final = Variable(
     name="timestep_min",
@@ -1315,7 +1318,7 @@ _DECREASING_CURVES: Final = (
     ),
 )
 """Curves whose increments decrease at steps of 5 min: KOSTRA-DWD of Göllheim (T = 5 a,
-from its rain rates) and PMAXTP of Warsaw (POT, p = 1 %)."""
+from its rain rates) and Warsaw (POT, p = 1 %; Ozga-Zieliński 2022)."""
 
 
 def _a118_sorted(run: Callable[..., Values]) -> None:
@@ -1439,7 +1442,7 @@ EULER_II: Final = FormulaSpec(
                 low=0.0, low_inclusive=False, test_high=43200.0, test_reason=_LONGEST
             ),
             applicability="unstated",
-            typical=Range(low=5.0, high=4320.0, source=_PMAXTP),
+            typical=Range(low=5.0, high=4320.0, source=_ATLAS_DURATIONS),
         ),
         Variable(
             name="depths_mm",
@@ -1449,7 +1452,7 @@ EULER_II: Final = FormulaSpec(
             description="Depths of the curve at those durations, of one probability.",
             physical=Range(low=0.0, test_high=1825.0, test_reason=_WORLD_RECORD),
             applicability="unstated",
-            typical=Range(low=6.96, high=341.27, source=_PMAXTP_FIXTURES),
+            typical=Range(low=6.96, high=341.27, source=_ATLAS_DEPTHS),
         ),
         _DURATION,
         _TIMESTEP,
@@ -1599,10 +1602,11 @@ EULER_II: Final = FormulaSpec(
             "whose increments decrease this is the sorted arrangement of A 118 and DWD"
         ),
         (
-            "the peak starts at 0.3 Td rounded down to a whole step (A 118 as quoted: "
-            "to a multiple of 5 min); the itwh software puts the peak of 15 min in "
-            "the second step and Kaźmierczak and Kotowski (2012) end it at Td / 3, a "
-            "step later for Td of 165 and 180 min"
+            "since 0.9.0 the peak starts at 0.3 Td rounded down to a whole step (A 118 "
+            "as quoted: to a multiple of 5 min); Kaźmierczak and Kotowski (2012, p. "
+            "31) round 0.3 Td to 5 min, which starts the peak a step later for Td of "
+            "165 and 180 min (their Tab. 4.6), and the itwh software puts the peak of "
+            "15 min in the second step"
         ),
         "the total is h(Td) of the curve; the curve is of one probability",
         "the storm is made of whole steps: Td = n dt (ADR-0046)",
@@ -1709,28 +1713,6 @@ TIER_B: Final = (
             url="https://upload.open.rlp.de/dataset/2420cfcf-294f-400f-8b82-"
             "93f2537feef6/resource/f7ac269a-d9c3-40ce-b926-ee7cafa9a4ab/download/"
             "merged-anhang-iii.pdf",
-        ),
-    ),
-    TierBSpec(
-        name="pmaxtp_depth",
-        function="hydrolog._pmaxtp.fetch_depth",
-        definition="the depth of the PMAXTP table of IMGW-PIB for a point, a duration "
-        "and a probability of exceedance of the tables, by POT or AMP, with the depths "
-        "of the 16 durations at that probability: the depth-duration curve of "
-        "euler_ii_hyetograph; nothing is computed or interpolated",
-        convention="p is a probability of exceedance in per cent (practice reads T = "
-        "100 / p years; IMGW-PIB documents no conversion of POT to annual "
-        "probabilities); the depth is returned as IMGW-PIB gives it (0.01 mm); only "
-        "the durations and probabilities of the tables; POT by default, which IMGW-PIB "
-        "recommends for p >= 50 % and treats as equivalent to AMP below (p. 23). The "
-        "row is declared here: hydrolog._pmaxtp imports no numerical library",
-        source=Source(
-            citation="Ozga-Zieliński, B. (ed.) (2022). Modele probabilistyczne opadów "
-            "maksymalnych o określonym czasie trwania i prawdopodobieństwie "
-            "przewyższenia - projekt PMAXTP. IMGW-PIB, Warszawa",
-            locator="p. 10 (16 durations of 5 min to 72 h, 27 probabilities of 0.01 to "
-            "99.9 %), p. 23 (POT and AMP)",
-            url="https://klimat.imgw.pl/opady-maksymalne/",
         ),
     ),
 )
@@ -1997,8 +1979,7 @@ def _curve_error(message: str, reason: str, **details: object) -> InvalidParamet
         f"depth_duration_mm: {message}",
         details={"option": "depth_duration_mm", "reason": reason, **details},
         hint=(
-            "Give the depths [mm] of one probability by duration [min], not "
-            "decreasing, e.g. the depth_duration_mm of `precip pmaxtp`."
+            "Give the depths [mm] of one probability by duration [min], not decreasing."
         ),
     )
 
@@ -2102,8 +2083,8 @@ class EulerIIHyetograph(Hyetograph):
     Euler type II design storm of ATV-DVWK-A 118 from a depth-duration curve.
 
     The storm is built from the depth-duration curve h(D) of one probability (return
-    period): PMAXTP of IMGW-PIB (``precip pmaxtp`` gives it), KOSTRA-DWD or a local
-    formula, by spec ``euler_ii_hyetograph``: the increments of the curve over the
+    period), from an atlas (IMGW-PIB's, KOSTRA-DWD) or a local formula,
+    by spec ``euler_ii_hyetograph``: the increments of the curve over the
     steps, the first at the peak, which starts at 0.3·D rounded down to a step, the
     next ones back to t = 0 and the rest after the peak, in the order of their
     durations. Every ``m`` steps around the peak then hold ``h(mΔt)``, and the whole
@@ -2172,7 +2153,7 @@ class EulerIIHyetograph(Hyetograph):
 
     TOTAL_TOLERANCE_MM: ClassVar[float] = 0.005
     """Largest difference between ``total_mm`` and h(D) that :meth:`generate` takes
-    [mm]: half of the 0.01 mm the PMAXTP tables print."""
+    [mm]: half of the 0.01 mm that the tables of an atlas print."""
 
     def __init__(self, depth_duration_mm: DepthDurationCurve) -> None:
         """Read the depth-duration curve (see the class docstring)."""
@@ -2294,8 +2275,8 @@ class EulerIIHyetograph(Hyetograph):
 
         Examples
         --------
-        >>> pmaxtp = {5: 21.82, 10: 25.68, 15: 28.22, 30: 33.23, 45: 36.58, 60: 39.16}
-        >>> storm = EulerIIHyetograph(pmaxtp).generate(39.16, 60.0)
+        >>> curve = {5: 21.82, 10: 25.68, 15: 28.22, 30: 33.23, 45: 36.58, 60: 39.16}
+        >>> storm = EulerIIHyetograph(curve).generate(39.16, 60.0)
         >>> int(storm.intensities_mm.argmax()), float(storm.intensities_mm.max())
         (3, 21.82)
         """

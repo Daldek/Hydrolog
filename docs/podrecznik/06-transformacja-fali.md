@@ -36,7 +36,7 @@ minuty, m³/s, m³ i km. Na początku odcinek jest w stanie ustalonym:
 
 <a id="spec-routing_initial_state"></a>
 
-> **Stan początkowy transformacji fali** · wzór grupy B `routing_initial_state` (Tier B, CMP-2.2)
+> **Stan początkowy transformacji fali** · Hydrolog, wzór grupy B [`routing_initial_state`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
 > **Definicja:** odpływ w chwili pierwszej rzędnej: podany odpływ początkowy, a w przeciwnym razie pierwsza rzędna dopływu; każdy pododcinek, zbiornik lub zbiornik liniowy elementu startuje z tym odpływem w stanie ustalonym (spoczynku) (źr. 1)
 >
@@ -57,7 +57,7 @@ dopóki odpływ się nie ustali (uwaga `tail_extended`; gdy to się nie udaje �
 
 <a id="spec-routing_tail"></a>
 
-> **Wydłużenie osi czasu transformacji fali po końcu dopływu** · wzór grupy B `routing_tail` (Tier B, CMP-2.2)
+> **Wydłużenie osi czasu transformacji fali po końcu dopływu** · Hydrolog, wzór grupy B [`routing_tail`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
 > **Definicja:** najkrótsze wydłużenie osi czasu, przy utrzymanym ostatnim dopływie, po którym odpływ różni się od końcowego dopływu najwyżej o tolerancję (względem kulminacji dopływu), a woda zmagazynowana ponad ilość w stanie ustalonym nie przekracza tolerancji objętości dopływu (albo nadwyżki, z którą element startował, gdy jest ona większa); wydłużenie wynosi najwyżej dziesięciokrotność czasu trwania dopływu i co najmniej minimalną liczbę kroków (źr. 1)
 >
@@ -86,7 +86,7 @@ Każdy wynik podaje objętość dopływu i odpływu, retencję na początku i na
 
 <a id="spec-routing_volume_balance"></a>
 
-> **Błąd bilansu objętości transformacji fali** · wzór grupy B `routing_volume_balance` (Tier B, CMP-2.2)
+> **Błąd bilansu objętości transformacji fali** · Hydrolog, wzór grupy B [`routing_volume_balance`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
 > **Definicja:** objętość dopływu na wydłużonej osi czasu (z utrzymanym ostatnim dopływem) minus objętość odpływu minus retencja na końcu plus retencja na początku, każda objętość obliczona metodą trapezów (źr. 1)
 >
@@ -113,7 +113,7 @@ trapezów, przy przepływie zmieniającym się liniowo między rzędnymi; tak po
 
 <a id="spec-hydrograph_volume"></a>
 
-> **Objętość hydrogramu** · wzór grupy B `hydrograph_volume` (Tier B, CMP-2.2)
+> **Objętość hydrogramu** · Hydrolog, wzór grupy B [`hydrograph_volume`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
 > **Definicja:** objętość pod rzędnymi obliczona metodą trapezów: krok czasowy razy suma rzędnych, w której pierwszą i ostatnią bierze się z połową wagi, w m³ (źr. 1)
 >
@@ -136,7 +136,7 @@ objętość dopływu się nie zmienia, a odpływ podaje się z powrotem tylko w 
 
 <a id="spec-hydrograph_refinement"></a>
 
-> **Zagęszczenie kroku czasowego hydrogramu** · wzór grupy B `hydrograph_refinement` (Tier B, CMP-2.2)
+> **Zagęszczenie kroku czasowego hydrogramu** · Hydrolog, wzór grupy B [`hydrograph_refinement`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
 > **Definicja:** hydrogram na kroku podzielonym na równe podkroki, z nowymi rzędnymi na odcinkach prostych między dotychczasowymi (źr. 1)
 >
@@ -158,7 +158,7 @@ przepływie niezerowym, zakłada, że ten przepływ trwa dalej:
 
 <a id="spec-hydrograph_extension"></a>
 
-> **Wydłużenie hydrogramu** · wzór grupy B `hydrograph_extension` (Tier B, CMP-2.2)
+> **Wydłużenie hydrogramu** · Hydrolog, wzór grupy B [`hydrograph_extension`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
 > **Definicja:** hydrogram z krokami dodanymi po ostatniej rzędnej, każdy z ostatnią wartością (albo z wartością podaną) (źr. 1)
 >
@@ -201,7 +201,7 @@ czas $\tau$ (ang. *lag*). Retencja odcinka to woda „w drodze”.
 
 <a id="spec-lag"></a>
 
-> **Przesunięcie w czasie (lag): dopływ przesunięty o stały czas, liniowy między rzędnymi** · specyfikacja [`lag`](../FORMULAS.md#lag) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
+> **Przesunięcie w czasie (lag): dopływ przesunięty o stały czas, liniowy między rzędnymi** · Hydrolog, specyfikacja [`lag`](../FORMULAS.md#lag) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
 >
 > $$
 > O(t) = I(t - \tau),\quad O_j = (1 - f)\,I_{j-w} + f\,I_{j-w-1},\ \frac{\tau}{\Delta t} = w + f,\ 0 \le f < 1,\quad S(t) = \int_{t-\tau}^{t} I(s)\,ds
@@ -293,7 +293,7 @@ wzorem trapezów daje rekurencję o trzech wagach:
 
 <a id="spec-muskingum"></a>
 
-> **Transformacja fali metodą Muskingum w N jednakowych pododcinkach (retencja McCarthy'ego, ciągłość wzorem trapezów)** · specyfikacja [`muskingum`](../FORMULAS.md#muskingum) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Transformacja fali metodą Muskingum w N jednakowych pododcinkach (retencja McCarthy'ego, ciągłość wzorem trapezów)** · Hydrolog, specyfikacja [`muskingum`](../FORMULAS.md#muskingum) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > O_t = c_0 I_t + c_1 I_{t-1} + c_2 O_{t-1},\quad c_0 = \frac{\Delta t - 2kX}{D},\ c_1 = \frac{\Delta t + 2kX}{D},\ c_2 = \frac{2k(1-X) - \Delta t}{D},\ D = 2k(1-X) + \Delta t,\ k = \frac{K}{N}
@@ -377,7 +377,7 @@ z $N$: więcej pododcinków — mniejsze spłaszczenie. Hydrolog dobiera $N$ tak
 
 <a id="spec-muskingum_subreaches"></a>
 
-> **Liczba pododcinków w metodzie Muskingum** · wzór grupy B `muskingum_subreaches` (Tier B, CMP-2.2)
+> **Liczba pododcinków w metodzie Muskingum** · Hydrolog, wzór grupy B [`muskingum_subreaches`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
 > **Definicja:** liczby całkowite N jednakowych pododcinków, przy których wagi są nieujemne dla kroku dt, ceil(2KX/dt) <= N <= floor(2K(1 - X)/dt), każdy koniec z dokładnością do 1e-9 swojej wartości; `MuskingumReach` transformuje z N = K/dt zaokrąglonym (połowa w górę, co najmniej 1), które leży w oknie zawsze, gdy leży w nim jakakolwiek liczba całkowita, a krok, dla którego nie ma okna, dzieli na najmniejszą liczbę od 2 do 100 jednakowych podkroków, dla której okno istnieje, przy dopływie liniowym między rzędnymi (źr. 1)
 >
@@ -425,7 +425,7 @@ zwierciadła** $T$ (ang. *top width*) przy przepływie odniesienia. Dla koryta p
 
 <a id="spec-manning_normal_flow"></a>
 
-> **Przepływ normalny w korycie trapezowym, prostokątnym lub trójkątnym ze wzoru Manninga, z kinematyczną prędkością fali dQ/dA** · specyfikacja [`manning_normal_flow`](../FORMULAS.md#manning_normal_flow) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Przepływ normalny w korycie trapezowym, prostokątnym lub trójkątnym ze wzoru Manninga, z kinematyczną prędkością fali dQ/dA** · Hydrolog, specyfikacja [`manning_normal_flow`](../FORMULAS.md#manning_normal_flow) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > Q = \frac{1}{n} A R^{2/3} S^{1/2},\quad A = (b + z y) y,\ P = b + 2 y \sqrt{1 + z^2},\ R = \frac{A}{P};\quad T = b + 2 z y,\ V = \frac{Q}{A},\ c = \frac{dQ}{dA} = V \left(\frac{5}{3} - \frac{2}{3} \frac{A P'}{T P}\right)
@@ -540,7 +540,7 @@ dopasowania dyfuzji.
 
 <a id="spec-muskingum_cunge"></a>
 
-> **Transformacja fali metodą Muskingum-Cunge ze stałymi współczynnikami na N jednakowych krokach przestrzennych (K i X według Cunge'a)** · specyfikacja [`muskingum_cunge`](../FORMULAS.md#muskingum_cunge) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Transformacja fali metodą Muskingum-Cunge ze stałymi współczynnikami na N jednakowych krokach przestrzennych (K i X według Cunge'a)** · Hydrolog, specyfikacja [`muskingum_cunge`](../FORMULAS.md#muskingum_cunge) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > D = \frac{Q}{T S_0 c},\ \Delta x = \frac{L}{N},\ K = \frac{\Delta x}{c},\ X = \frac{1}{2}\left(1 - \frac{D}{\Delta x}\right);\quad O_t = c_0 I_t + c_1 I_{t-1} + c_2 O_{t-1};\quad C_g = \frac{c \Delta t}{\Delta x},\ D_g = \frac{D}{\Delta x} = 1 - 2X
@@ -640,7 +640,7 @@ liczbę kroków NRCS albo najbliższą, przy której wszystkie wagi są nieujemn
 
 <a id="spec-muskingum_cunge_grid"></a>
 
-> **Siatka obliczeniowa metody Muskingum-Cunge** · wzór grupy B `muskingum_cunge_grid` (Tier B, CMP-2.2)
+> **Siatka obliczeniowa metody Muskingum-Cunge** · Hydrolog, wzór grupy B [`muskingum_cunge_grid`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
 > **Definicja:** przepływem odniesienia jest kulminacja dopływu, o ile nie podano innego; krok przestrzenny NRCS dx_c = (c dt + D) / 2 przy D = Q / (T S0 c) daje ceil(L / dx_c) kroków, a liczbę tę zmienia się na najbliższą liczbę w oknie nieujemnych wag \|c dt - D\| <= L / N <= c dt + D, każdy koniec z dokładnością do 1e-9 swojej wartości (`hydrolog.routing.formulas.cunge.distance_step_window`); krok, dla którego w oknie nie ma liczby całkowitej, dzieli się na najmniejszą liczbę od 2 do 100 jednakowych podkroków, dla której taka liczba istnieje, przy dopływie liniowym między rzędnymi (uwagi `subreaches_adjusted`, `substeps_added`); uwaga `accuracy_limit` sygnalizuje siatkę NRCS, której Dg = D / dx przekracza exp(2,3 Cg) (źr. 1)
 >
@@ -661,7 +661,7 @@ gałąź Hydrolog zagęszcza krokami pośrednimi (uwaga `timestep_refined`):
 
 <a id="spec-muskingum_cunge_rise"></a>
 
-> **Czas wznoszenia fali w metodzie Muskingum-Cunge** · wzór grupy B `muskingum_cunge_rise` (Tier B, CMP-2.2)
+> **Czas wznoszenia fali w metodzie Muskingum-Cunge** · Hydrolog, wzór grupy B [`muskingum_cunge_rise`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
 > **Definicja:** liczba kroków od rzędnej poprzedzającej pierwszą rzędną powyżej 5 % kulminacji dopływu do pierwszej kulminacji wynoszącej co najmniej połowę kulminacji dopływu; wznoszenie trwające od 1 do 9 kroków powoduje podział każdego kroku siatki na ceil(10 / wznoszenie) jednakowych podkroków (co najwyżej 100), przy dopływie liniowym między rzędnymi (uwaga `timestep_refined`) (źr. 1)
 >
@@ -745,7 +745,7 @@ przesunięcie.
 
 <a id="spec-linear_reservoir_cascade"></a>
 
-> **Kaskada n jednakowych zbiorników liniowych, ścisła dla dopływu liniowego między rzędnymi (Nash)** · specyfikacja [`linear_reservoir_cascade`](../FORMULAS.md#linear_reservoir_cascade) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
+> **Kaskada n jednakowych zbiorników liniowych, ścisła dla dopływu liniowego między rzędnymi (Nash)** · Hydrolog, specyfikacja [`linear_reservoir_cascade`](../FORMULAS.md#linear_reservoir_cascade) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
 >
 > $$
 > O(t) = O_0\,Q\!\left(n, \tfrac{t}{K}\right) + \int_0^t u(t-s)\,I(s)\,ds,\quad u(t) = \frac{1}{K\,\Gamma(n)}\left(\frac{t}{K}\right)^{n-1}e^{-t/K},\quad h_m = -\frac{V((m+1)a) - 2V(ma) + V((m-1)a)}{a},\ V(x) = x\,Q(n, x) + n\,P(n+1, x),\ a = \frac{\Delta t}{K}
@@ -812,7 +812,7 @@ Stałą $K$ podaje się wprost albo z długości odcinka i prędkości fali:
 
 <a id="spec-cascade_time_scale"></a>
 
-> **Stała retencji kaskady z długości odcinka i prędkości fali** · wzór grupy B `cascade_time_scale` (Tier B, CMP-2.2)
+> **Stała retencji kaskady z długości odcinka i prędkości fali** · Hydrolog, wzór grupy B [`cascade_time_scale`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
 > **Definicja:** stała retencji jednego zbiornika wyznaczona z długości L odcinka i prędkości c fali wezbraniowej, K = L / (n c): czas przepływu L / c jest średnim opóźnieniem n K kaskady; L w km i c w m/s przeliczane według tabeli jednostek (1 km = 1000 m, 1 min = 60 s) (źr. 1)
 >
@@ -868,7 +868,7 @@ się z **krzywej roboczej** zbudowanej z tabeli: to **metoda Pulsa** w odmianie 
 
 <a id="spec-level_pool"></a>
 
-> **Transformacja fali metodą zbiornikową z krzywą roboczą (zmodyfikowana metoda Pulsa) przez N jednakowych zbiorników** · specyfikacja [`level_pool`](../FORMULAS.md#level_pool) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Transformacja fali metodą zbiornikową z krzywą roboczą (zmodyfikowana metoda Pulsa) przez N jednakowych zbiorników** · Hydrolog, specyfikacja [`level_pool`](../FORMULAS.md#level_pool) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > \frac{s_t}{\Delta t} + \frac{O_t}{2} = \frac{I_{t-1} + I_t}{2} + \frac{s_{t-1}}{\Delta t} - \frac{O_{t-1}}{2},\quad s = \frac{S(O)}{N}
@@ -956,7 +956,7 @@ kulminację dopływu. Dłuższy krok Hydrolog dzieli na części (uwaga `timeste
 
 <a id="spec-level_pool_substeps"></a>
 
-> **Podział kroku czasowego w metodzie zbiornikowej** · wzór grupy B `level_pool_substeps` (Tier B, CMP-2.2)
+> **Podział kroku czasowego w metodzie zbiornikowej** · Hydrolog, wzór grupy B [`level_pool_substeps`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
 > **Definicja:** najdłuższy krok, na jaki tabela retencja–odpływ pozwala w danym obliczeniu, 2 min(dS/dO) / N po odcinkach od stanu ustalonego przy najmniejszym przepływie obliczenia do pierwszego wiersza, który osiąga przepływ największy, w min (warunek wstępny `timestep_within_limit` specyfikacji `level_pool`); `LevelPoolReach` dzieli dłuższy krok na najmniejszą liczbę jednakowych podkroków, które go spełniają, każdy koniec z dokładnością do 1e-9 swojej wartości, przy dopływie liniowym między rzędnymi, i odczytuje odpływ z powrotem w oryginalnych rzędnych (uwaga `timestep_refined`) (źr. 1)
 >
@@ -985,7 +985,7 @@ zaokrągleń:
 
 <a id="spec-level_pool_initial_outflow"></a>
 
-> **Odpływ początkowy w metodzie zbiornikowej** · wzór grupy B `level_pool_initial_outflow` (Tier B, CMP-2.2)
+> **Odpływ początkowy w metodzie zbiornikowej** · Hydrolog, wzór grupy B [`level_pool_initial_outflow`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
 > **Definicja:** odpływ, z którym zbiorniki startują w stanie ustalonym: odpływ początkowy obliczenia (`routing_initial_state`), przyjmowany na końcu tabeli, gdy leży poza nią o co najwyżej 1e-9 największego odpływu z tabeli (co najmniej 1e-9 m³/s); dalej poza tabelą jest odrzucany (`initial_outflow_m3s`, minimum lub maksimum) (źr. 1)
 >
@@ -1009,7 +1009,7 @@ pododcinkach — poziom w ostatnim z nich:
 
 <a id="spec-level_pool_stage"></a>
 
-> **Stan wody w metodzie zbiornikowej** · wzór grupy B `level_pool_stage` (Tier B, CMP-2.2)
+> **Stan wody w metodzie zbiornikowej** · Hydrolog, wzór grupy B [`level_pool_stage`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
 > **Definicja:** stan wody w ostatnim zbiorniku w każdej rzędnej: wartość z kolumny stanów wody tabeli przy retencji zbiornika, liniowo między wierszami; stan kulminacyjny i jego czas to największa wartość i pierwsza rzędna, w której wystąpiła, tak jak retencja kulminacyjna i jej czas dla retencji wszystkich zbiorników (źr. 1)
 >
@@ -1061,11 +1061,11 @@ gotowy hydrogram albo liczy go z opadu metodą SCS-CN i hydrogramem jednostkowym
 
 <a id="spec-junction_sum"></a>
 
-> **Sumowanie hydrogramów w węźle sieci** · wzór grupy B `junction_sum` (Tier B, CMP-2.2)
+> **Sumowanie hydrogramów w węźle sieci** · Hydrolog, wzór grupy B [`junction_sum`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
 > **Definicja:** hydrogram węzła: suma jego dopływów rzędna po rzędnej na najdłuższej z ich osi czasu, przy czym krótszy hydrogram przedłuża się jego ostatnią wartością (źr. 1)
 >
-> **Konwencja:** jeden krok czasowy i jeden początek dla wszystkich źródeł sieci, bez przepróbkowania; przedłużenie obciętego odpływu (`tail_truncated`) wartością większą od zera dodaje objętość poniżej węzła, o czym informuje ostrzeżenie z odcinka powyżej
+> **Konwencja:** jeden krok czasowy i jeden początek dla wszystkich źródeł sieci, bez przepróbkowania; hydrogram, który kończy się przepływem większym od zera (obcięty odpływ, odpływ bezpośredni z hydrogramu jednostkowego Nasha albo Clarka, podany szereg z przepływem podstawowym), przedłużony dodaje objętość; uwaga `junction_tail_held` podaje ją w m3 i w procentach objętości dopływów, gdy przekracza 0,1 % tej objętości
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
@@ -1079,6 +1079,11 @@ gotowy hydrogram albo liczy go z opadu metodą SCS-CN i hydrogramem jednostkowym
 podanym przepływem odniesienia — suma przetransformowanych hydrogramów równa się przetransformowanej
 sumie. Zbiornik i Muskingum–Cunge z przepływem odniesienia z kulminacji dopływu są nieliniowe:
 kolejność sumowania i transformacji zmienia wtedy wynik.
+
+**Końce hydrogramów.** Węzeł przedłuża krótszy hydrogram jego ostatnią rzędną. Gdy nie jest ona zerem,
+a obok dopływa dużo dłuższy hydrogram, przybywa wody, której opad nie dał: zlewnia 10 km² z hydrogramem
+Clarka ($t_c$ = $R$ = 60 min) obok wolnej zlewni 50 km² dostała tak dodatkowe 15 % swojego odpływu.
+Kulminacji to zwykle nie zmienia, objętość tak; uwaga `junction_tail_held` podaje dodaną objętość.
 
 ### Przykład 6.9. Sieć do punktu A: Nysa Szalona i Kaczawa
 
@@ -1172,7 +1177,7 @@ tutaj jeden zbiornik o $K$ = 15,34 min, kulminacja 51,95 m³/s po 430 min (�
 
 <a id="spec-muskingum_cunge_fallback"></a>
 
-> **Zastąpienie metody Muskingum-Cunge kaskadą zbiorników liniowych** · wzór grupy B `muskingum_cunge_fallback` (Tier B, CMP-2.2)
+> **Zastąpienie metody Muskingum-Cunge kaskadą zbiorników liniowych** · Hydrolog, wzór grupy B [`muskingum_cunge_fallback`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
 > **Definicja:** odcinek, dla którego nie ma siatki w granicach 100 podkroków, transformuje się jako n = L / D zbiorników liniowych (zaokrąglone, połowa w górę, co najmniej 1) o K = L / (n c) kaskadą `CascadeReach` (uwaga `diffusion_dominated`) (źr. 1)
 >

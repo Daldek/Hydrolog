@@ -1,21 +1,22 @@
-# E. Polecenia Hydrologa a rozdziały podręcznika
+# E. Polecenia narzędzi a rozdziały podręcznika
 
-Każde polecenie Hydrologa jest zadeklarowane raz, w katalogu poleceń, i z tej jednej
-deklaracji powstają: polecenie wiersza poleceń `hydrolog <grupa> <polecenie>`, narzędzie
-serwera MCP i funkcja biblioteki `hydrolog.operations` z tymi samymi opcjami. Każdy przykład w
-podręczniku podaje wiersz `hydrolog …`, którym można go powtórzyć (przykłady analiz, które od wersji 0.14.0
-liczy Statystyk, podają wiersz `statystyk …`); dodanie `--json` daje wynik jako dokument JSON (koperta
-`hydrolog-result/1` z polem `formula_versions`, zob. dodatek D), a `--lang en` — opis po angielsku.
+Każde polecenie Hydrologa, Statystyka i Meteorologa jest zadeklarowane raz, w katalogu poleceń swojego narzędzia, i
+z tej jednej deklaracji powstają: polecenie wiersza poleceń (`hydrolog <grupa> <polecenie>`, `statystyk …`,
+`meteorolog …`), narzędzie serwera MCP i funkcja biblioteki z tymi samymi opcjami. Każdy przykład w podręczniku podaje
+wiersz, którym można go powtórzyć; dodanie `--json` daje wynik jako dokument JSON (koperta `hydrolog-result/1`,
+`statystyk-result/1` albo `meteorolog-result/1` z polem `formula_versions`, zob. dodatek D), a `--lang en` — opis po
+angielsku.
 
-Opcje, jednostki, ograniczenia i przykłady polecenia podaje sam Hydrolog:
+Opcje, jednostki, ograniczenia i przykłady polecenia podaje samo narzędzie:
 
 ```sh
 hydrolog tc kirpich --help
 hydrolog commands schema --command "tc kirpich"
-hydrolog commands list
+statystyk series frequency --help
+meteorolog commands list
 ```
 
-Poniższa tabela jest generowana z katalogu poleceń: wymienia każde polecenie z jego opisem z
+Poniższa tabela jest generowana z katalogów poleceń: wymienia każde polecenie z jego opisem z
 katalogu oraz rozdziały, których przykłady je uruchamiają. Kreska oznacza polecenie, którego
 żaden rozdział jeszcze nie używa.
 
@@ -37,7 +38,6 @@ katalogu oraz rozdziały, których przykłady je uruchamiają. Kreska oznacza po
 | `hydrolog scs effective` | Oblicz opad efektywny metodą SCS-CN z sumy opadu lub hietogramu. | [3](03-opad-efektywny.md) |
 | `hydrolog precip areal` | Oblicz opad obszarowy z posterunków: średnia arytmetyczna, Thiessen, IDW lub izohiety. | [2](02-opad.md) |
 | `hydrolog precip hyetograph` | Oblicz hietogram opadu projektowego: blokowy, trójkątny, beta lub Euler II. | [2](02-opad.md) |
-| `hydrolog precip pmaxtp` | Pobierz z IMGW-PIB wysokość opadu PMAXTP dla punktu, czasu trwania i prawdopodobieństwa. | [2](02-opad.md), [12](12-studia-przypadkow.md) |
 | `hydrolog uh clark` | Oblicz hydrogram jednostkowy Clarka z tc oraz stałej retencji R lub stosunku R/tc. | [5](05-hydrogram-jednostkowy.md) |
 | `hydrolog uh nash` | Oblicz hydrogram jednostkowy Nasha z n i K, metodą Lutza lub regresją miejską. | [5](05-hydrogram-jednostkowy.md) |
 | `hydrolog uh scs` | Oblicz hydrogram jednostkowy SCS (NRCS) z powierzchni i czasu koncentracji. | [5](05-hydrogram-jednostkowy.md) |
@@ -64,12 +64,43 @@ katalogu oraz rozdziały, których przykłady je uruchamiają. Kreska oznacza po
 | `hydrolog soil hsg-stats` | Oblicz powierzchnie i udziały grup HSG A-D z rastra HSG, opcjonalnie w prostokącie bbox. | [3](03-opad-efektywny.md) |
 | `hydrolog soil texture` | Oblicz klasę uziarnienia USDA i grupę hydrologiczną gleby A-D dla jednej próbki gleby. | [3](03-opad-efektywny.md) |
 | `hydrolog report generate` | Utwórz raport obliczeniowy hydrogramu projektowego w Markdown. | [12](12-studia-przypadkow.md) |
-| `hydrolog view attribution` | Podaj wiersze, których wymagają regulaminy dostawców danych, i wiersze wycofane. | [12](12-studia-przypadkow.md) |
+| `hydrolog view attribution` | Podaj wiersze, których wymagają regulaminy dostawców danych, i wiersze wycofane. | – |
 | `hydrolog config show` | Pokaż obowiązujące ustawienia narzędzia i źródło każdego. | – |
 | `hydrolog gui serve` | Uruchom przeglądarkowy interfejs Hydrologa na tym komputerze. | – |
 | `hydrolog commands batch` | Uruchom wywołania katalogu (plik JSON Lines albo podane wprost) w jednym procesie. | [12](12-studia-przypadkow.md) |
 | `hydrolog commands guide` | Wygeneruj z katalogu przewodnik (AGENTS.md, llms.txt, blok) dla agentów. | – |
 | `hydrolog commands list` | Wylistuj komendy katalogu: nazwa, operation_id i opis. | – |
 | `hydrolog commands schema` | Zwróć opcje, wynik i zasady jednej komendy albo strony katalogu. | – |
+| `statystyk series duration-curve` | Oblicz krzywą czasu trwania szeregu dobowego z liczebnościami klas i klasą modalną | [8](08-przeplywy-charakterystyczne-nizowki.md), [12](12-studia-przypadkow.md) |
+| `statystyk series frequency` | Oblicz kwantyle wezbrań dla okresów powtarzalności z maksimów rocznych | [7](07-przeplywy-maksymalne.md), [11](11-wskazniki-meteorologiczne.md), [12](12-studia-przypadkow.md) |
+| `statystyk series harmonics` | Dopasuj harmoniki cyklu rocznego szeregu dobowego (średnia, amplituda, termin maksimum) | [9](09-rezim-i-zmiennosc.md) |
+| `statystyk series homogeneity` | Zbadaj jednorodność maksimów rocznych testami Manna-Whitneya, Kołmogorowa-Smirnowa i Pettitta | [7](07-przeplywy-maksymalne.md), [10](10-jednorodnosc-i-trend.md), [12](12-studia-przypadkow.md) |
+| `statystyk series joint-frequency` | Policz łączną tablicę częstości dwóch wielkości w klasach | – |
+| `statystyk series mean-vector` | Oblicz wektor średni kierunków z wielkościami i jego stałość | – |
+| `statystyk series rose` | Policz różę kierunków: pary kierunku i wielkości w sektorach | – |
+| `statystyk series seasonality` | Oblicz średni termin i koncentrację dat maksimów albo minimów rocznych | [9](09-rezim-i-zmiennosc.md) |
+| `statystyk series threshold-events` | Znajdź epizody i dni powyżej albo poniżej progu w szeregu dobowym | – |
+| `statystyk series trend` | Zbadaj trend monotoniczny szeregu testem Manna–Kendalla i oszacuj nachylenie Sena | [7](07-przeplywy-maksymalne.md), [8](08-przeplywy-charakterystyczne-nizowki.md), [10](10-jednorodnosc-i-trend.md), [12](12-studia-przypadkow.md) |
+| `statystyk aggregate daily` | Oblicz statystyki dobowe z wielolecia szeregu dobowego | – |
+| `statystyk aggregate monthly` | Oblicz statystyki miesięczne z przedziałem ufności średniej (t-Studenta) | – |
+| `statystyk config show` | Pokaż obowiązujące ustawienia narzędzia i źródło każdego. | – |
+| `statystyk commands batch` | Uruchom wywołania katalogu (plik JSON Lines albo podane wprost) w jednym procesie. | – |
+| `statystyk commands guide` | Wygeneruj z katalogu przewodnik (AGENTS.md, llms.txt, blok) dla agentów. | – |
+| `statystyk commands list` | Wylistuj komendy katalogu: nazwa, operation_id i opis. | – |
+| `statystyk commands schema` | Zwróć opcje, wynik i zasady jednej komendy albo strony katalogu. | – |
+| `meteorolog climate hydrothermal` | Oblicz współczynnik hydrotermiczny Sielianinowa miesięcy IV–IX i dni IV–IX z Tśr > 10 °C | [11](11-wskazniki-meteorologiczne.md) |
+| `meteorolog climate precipitation` | Oblicz statystyki opadu: sumy i normalne, maksima, dni z opadem, natężenie, opady duże, reżim | [11](11-wskazniki-meteorologiczne.md) |
+| `meteorolog climate snow` | Oblicz pokrywę śnieżną każdej zimy: dni, największa grubość, pierwszy i ostatni dzień, śnieg świeży | [11](11-wskazniki-meteorologiczne.md) |
+| `meteorolog climate spells` | Znajdź ciągi dni bezopadowych albo opadowych z najdłuższym ciągiem i liczebnościami lat | [11](11-wskazniki-meteorologiczne.md) |
+| `meteorolog climate spi` | Oblicz SPI w kilku skalach oraz opad względny i jego klasy w miesiącach i latach | [11](11-wskazniki-meteorologiczne.md) |
+| `meteorolog climate temperature` | Oblicz statystyki temperatury powietrza: średnie i normalne, dni charakterystyczne, stopniodni | [11](11-wskazniki-meteorologiczne.md) |
+| `meteorolog wind direction` | Oblicz statystyki kierunku wiatru: przeważający kierunek, wiatr wypadkowy, stałość | – |
+| `meteorolog wind rose` | Policz różę wiatrów: udziały obserwacji w sektorach kierunku i klasach prędkości; rysunek SVG | – |
+| `meteorolog wind speed` | Oblicz statystyki prędkości wiatru: percentyle, gęstość mocy, rozkład Weibulla, porywy | – |
+| `meteorolog config show` | Pokaż obowiązujące ustawienia narzędzia i źródło każdego. | – |
+| `meteorolog commands batch` | Uruchom wywołania katalogu (plik JSON Lines albo podane wprost) w jednym procesie. | – |
+| `meteorolog commands guide` | Wygeneruj z katalogu przewodnik (AGENTS.md, llms.txt, blok) dla agentów. | – |
+| `meteorolog commands list` | Wylistuj komendy katalogu: nazwa, operation_id i opis. | – |
+| `meteorolog commands schema` | Zwróć opcje, wynik i zasady jednej komendy albo strony katalogu. | – |
 
 <!-- /generated:commands -->

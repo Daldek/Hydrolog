@@ -8,7 +8,7 @@ status = "referenced"
 equation = "h(t) of the curve at t = j dt (depth_duration_interpolation); increments dh_j = h(j dt) - h((j - 1) dt), j = 1..n, n = Td / dt; peak block k = floor(0.3 n) (from 0, the interval from 0.3 Td rounded down to a step); block k holds dh_1, blocks k - 1 .. 0 hold dh_2 .. dh_(k+1), blocks k + 1 .. n - 1 hold dh_(k+2) .. dh_n; the total is h(Td)"
 latex = "\\Delta h_j = h(j\\,\\Delta t) - h((j-1)\\,\\Delta t),\\quad k = \\lfloor 0.3\\,n \\rfloor,\\quad P_{k-i} = \\Delta h_{i+1}\\ (i = 0..k),\\quad P_{i-1} = \\Delta h_i\\ (i = k+2..n)"
 validation = "none: a design storm of drainage design (A 118); Licznar and Szeląg (2014, abstract) find its shape departs from observed storms beyond 180 min"
-conventions = ["depths in mm per step; t_j the end of step j", "the increments keep the order of their durations and are not sorted, so the m steps that end with the peak hold h(m dt) also where interpolation makes an increment grow (ADR-0042, as the itwh software); for a curve whose increments decrease this is the sorted arrangement of A 118 and DWD", "the peak starts at 0.3 Td rounded down to a whole step (A 118 as quoted: to a multiple of 5 min); the itwh software puts the peak of 15 min in the second step and Kaźmierczak and Kotowski (2012) end it at Td / 3, a step later for Td of 165 and 180 min", "the total is h(Td) of the curve; the curve is of one probability", "the storm is made of whole steps: Td = n dt (ADR-0046)"]
+conventions = ["depths in mm per step; t_j the end of step j", "the increments keep the order of their durations and are not sorted, so the m steps that end with the peak hold h(m dt) also where interpolation makes an increment grow (ADR-0042, as the itwh software); for a curve whose increments decrease this is the sorted arrangement of A 118 and DWD", "since 0.9.0 the peak starts at 0.3 Td rounded down to a whole step (A 118 as quoted: to a multiple of 5 min); Kaźmierczak and Kotowski (2012, p. 31) round 0.3 Td to 5 min, which starts the peak a step later for Td of 165 and 180 min (their Tab. 4.6), and the itwh software puts the peak of 15 min in the second step", "the total is h(Td) of the curve; the curve is of one probability", "the storm is made of whole steps: Td = n dt (ADR-0046)"]
 assumptions = ["A 118 asks for a duration of at least twice the longest flow time; the Polish models of Wartalska and Kotowski (2020) span 30 to 180 min; the sources state no range of the formula's inputs, so none gives a notice"]
 notices = []
 reference_cases = ["tests/fixtures/formulas/hyetographs-cases.json"]
@@ -121,7 +121,7 @@ min_length = 1
 low = 0.0
 low_inclusive = false
 test_high = 43200.0
-test_reason = "ten times the longest duration of the PMAXTP tables, 72 h"
+test_reason = "ten times the longest duration of the atlas of Ozga-Zieliński (2022), 72 h"
 
 [variables.typical]
 low = 5.0
@@ -130,7 +130,7 @@ high = 4320.0
 high_inclusive = true
 
 [variables.typical.source]
-citation = "Ozga-Zieliński, B. (ed.) (2022). Modele probabilistyczne opadów maksymalnych o określonym czasie trwania i prawdopodobieństwie przewyższenia - projekt PMAXTP. IMGW-PIB, Warszawa, ISBN 978-83-64979-48-4"
+citation = "Ozga-Zieliński, B. (ed.) (2022). Modele probabilistyczne opadów maksymalnych o określonym czasie trwania i prawdopodobieństwie przewyższenia. IMGW-PIB, Warszawa, ISBN 978-83-64979-48-4"
 access = "open"
 locator = "p. 10: the tables give 16 durations, 5 min to 72 h"
 url = "https://klimat.imgw.pl/opady-maksymalne/"
@@ -159,9 +159,10 @@ high = 341.27
 high_inclusive = true
 
 [variables.typical.source]
-citation = "Hydrolog's test fixtures: the PMAXTP depths of IMGW-PIB for Kamiennik (51.015 N, 15.890 E) and Warsaw (52.23 N, 21.01 E), POT, recorded in November 2026"
+citation = "Ozga-Zieliński, B. (ed.) (2022). Modele probabilistyczne opadów maksymalnych o określonym czasie trwania i prawdopodobieństwie przewyższenia. IMGW-PIB, Warszawa, ISBN 978-83-64979-48-4"
 access = "open"
-locator = "tests/fixtures/pmaxtp_kamiennik_pot.json and pmaxtp_warszawa_pot.json: 6.96 to 341.27 mm over durations of 5 min to 72 h and probabilities of 0.01 to 99.9 %"
+locator = "the tables (POT) of Kamiennik (51.015 N, 15.890 E) and Warsaw (52.23 N, 21.01 E), read in November 2026: 6.96 to 341.27 mm over durations of 5 min to 72 h and probabilities of 0.01 to 99.9 %"
+url = "https://klimat.imgw.pl/opady-maksymalne/"
 
 [[variables]]
 name = "duration_min"
@@ -175,7 +176,7 @@ applicability = "unstated"
 low = 0.0
 low_inclusive = false
 test_high = 43200.0
-test_reason = "ten times the longest duration of the PMAXTP tables, 72 h"
+test_reason = "ten times the longest duration of the atlas of Ozga-Zieliński (2022), 72 h"
 
 [variables.typical]
 low = 5.0
@@ -184,7 +185,7 @@ high = 4320.0
 high_inclusive = true
 
 [variables.typical.source]
-citation = "Ozga-Zieliński, B. (ed.) (2022). Modele probabilistyczne opadów maksymalnych o określonym czasie trwania i prawdopodobieństwie przewyższenia - projekt PMAXTP. IMGW-PIB, Warszawa, ISBN 978-83-64979-48-4"
+citation = "Ozga-Zieliński, B. (ed.) (2022). Modele probabilistyczne opadów maksymalnych o określonym czasie trwania i prawdopodobieństwie przewyższenia. IMGW-PIB, Warszawa, ISBN 978-83-64979-48-4"
 access = "open"
 locator = "p. 10: the tables give 16 durations, 5 min to 72 h"
 url = "https://klimat.imgw.pl/opady-maksymalne/"
@@ -201,7 +202,7 @@ applicability = "unstated"
 low = 0.0
 low_inclusive = false
 test_high = 43200.0
-test_reason = "ten times the longest duration of the PMAXTP tables, 72 h"
+test_reason = "ten times the longest duration of the atlas of Ozga-Zieliński (2022), 72 h"
 
 [variables.typical]
 low = 5.0
@@ -210,7 +211,7 @@ high = 60.0
 high_inclusive = true
 
 [variables.typical.source]
-citation = "The steps of the design storms of the sources: 5 min (DWD, Malitz 2009, slide 17; the shortest duration of the PMAXTP tables) to 1 h (KZGW 2017, example 6.1, p. 92)"
+citation = "The steps of the design storms of the sources: 5 min (DWD, Malitz 2009, slide 17; the shortest duration of the atlas of Ozga-Zieliński 2022) to 1 h (KZGW 2017, example 6.1, p. 92)"
 access = "open"
 locator = "Malitz 2009 slide 17; KZGW 2017 p. 92"
 

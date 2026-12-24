@@ -44,7 +44,7 @@ from typing import Any
 
 import pytest
 from playwright.sync_api import Locator, Page, Request, Response, expect
-from statystyk.tool import TOOL as STATYSTYK
+from statystyk import TOOL as STATYSTYK
 from szkarpawa.server._problems import from_document
 from szkarpawa.server._routes import query_options, served_commands
 
@@ -303,9 +303,9 @@ def test_the_list_offers_the_servers_commands_under_polish_titles(tab: Tab) -> N
     ]
     after = catalog.index("stats runoff-volume") + 1  # the last of Hydrolog's stats
     assert names == [*catalog[:after], *analyses, *catalog[after:]]
-    # Hydrolog's 48 commands less the seven left out, and Statystyk's 12 analyses; no
+    # Hydrolog's 47 commands less the seven left out, and Statystyk's 12 analyses; no
     # meteorology (Meteorolog's)
-    assert len(names) == 53
+    assert len(names) == 52
     assert not [name for name in names if group_of(name) == "meteo"]
 
     items = page.locator(f"{POL} .cmd-list .cmd-item")

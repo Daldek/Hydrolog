@@ -18,14 +18,16 @@ COMMANDS: tuple[Command, ...] = (
             "rzędów liczby i długości cieków, nie odcinków (ciek kończy się u zbiegu z "
             "ciekiem równego lub wyższego rzędu), oraz współczynniki bifurkacji i "
             "długości Hortona (tylko Strahler); z `area_km2` także gęstość sieci i "
-            "częstość cieków (cieki Strahlera na km2). Cykle i nieznane id to błędy."
+            "częstość cieków (cieki Strahlera na km2). Cykle, nieznane id i sieć "
+            "roztokowa to błędy."
         ),
         description=(
             "Order river network segments (Strahler or Shreve) and give per order the "
             "number and lengths of streams, not segments (a stream ends at a junction "
             "with an equal or higher order), and Horton's bifurcation and length "
-            "ratios (Strahler only); with `area_km2` also drainage density and stream "
-            "frequency (Strahler streams per km2). Cycles and unknown ids are errors."
+            "ratios (Strahler only); with `area_km2` drainage density and stream "
+            "frequency (Strahler streams/km2). Cycles, unknown ids and braids are "
+            "errors."
         ),
         function="hydrolog.operations.network_stats",
         options=(
@@ -141,6 +143,6 @@ COMMANDS: tuple[Command, ...] = (
                 },
             },
         ),
-        computation_version=1,
+        computation_version=2,
     ),
 )

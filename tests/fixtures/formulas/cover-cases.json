@@ -1,0 +1,324 @@
+[
+  {
+    "formula": "cover_cn",
+    "case_id": "ptlz-forest-good-B",
+    "source": {
+      "citation": "USDA-SCS (1986). Urban Hydrology for Small Watersheds, Technical Release 55, 2nd ed. (210-VI-TR-55, June 1986)",
+      "locator": "table 2-2c, p. 2-7",
+      "url": "https://www.hydrocad.net/pdf/TR-55%20Manual.pdf",
+      "access": "open"
+    },
+    "inputs": {
+      "hsg": "B",
+      "layer": "PTLZ",
+      "value": "none"
+    },
+    "expected": {
+      "cn": 55
+    },
+    "conventions": [
+      "ARC II, Ia = 0.2 S (TR-55, footnote 1)",
+      "the cover of the class: Hydrograf ADR-0074, ADR-0075 and ADR-0078, frozen in tests/oracles/hydrograf_56ac012b_cover_cn.csv"
+    ],
+    "status": "single_source"
+  },
+  {
+    "formula": "cover_cn",
+    "case_id": "pttr-small-grain-good-D",
+    "source": {
+      "citation": "USDA-SCS (1986). Urban Hydrology for Small Watersheds, Technical Release 55, 2nd ed. (210-VI-TR-55, June 1986)",
+      "locator": "table 2-2b, p. 2-6",
+      "url": "https://www.hydrocad.net/pdf/TR-55%20Manual.pdf",
+      "access": "open"
+    },
+    "inputs": {
+      "hsg": "D",
+      "layer": "PTTR",
+      "value": "uprawa na gruntach ornych"
+    },
+    "expected": {
+      "cn": 87
+    },
+    "conventions": [
+      "ARC II, Ia = 0.2 S (TR-55, footnote 1)",
+      "the cover of the class: Hydrograf ADR-0074, ADR-0075 and ADR-0078, frozen in tests/oracles/hydrograf_56ac012b_cover_cn.csv"
+    ],
+    "status": "single_source"
+  },
+  {
+    "formula": "cover_cn",
+    "case_id": "pttr-meadow-B",
+    "source": {
+      "citation": "USDA-SCS (1986). Urban Hydrology for Small Watersheds, Technical Release 55, 2nd ed. (210-VI-TR-55, June 1986)",
+      "locator": "table 2-2c, p. 2-7",
+      "url": "https://www.hydrocad.net/pdf/TR-55%20Manual.pdf",
+      "access": "open"
+    },
+    "inputs": {
+      "hsg": "B",
+      "layer": "PTTR",
+      "value": "roślinność trawiasta"
+    },
+    "expected": {
+      "cn": 58
+    },
+    "conventions": [
+      "ARC II, Ia = 0.2 S (TR-55, footnote 1)",
+      "the cover of the class: Hydrograf ADR-0074, ADR-0075 and ADR-0078, frozen in tests/oracles/hydrograf_56ac012b_cover_cn.csv"
+    ],
+    "status": "single_source"
+  },
+  {
+    "formula": "cover_cn",
+    "case_id": "ptzb-residential-medium-D",
+    "source": {
+      "citation": "USDA-SCS (1986). Urban Hydrology for Small Watersheds, Technical Release 55, 2nd ed. (210-VI-TR-55, June 1986)",
+      "locator": "table 2-2a, p. 2-5",
+      "url": "https://www.hydrocad.net/pdf/TR-55%20Manual.pdf",
+      "access": "open"
+    },
+    "inputs": {
+      "hsg": "D",
+      "layer": "PTZB",
+      "value": "jednorodzinna"
+    },
+    "expected": {
+      "cn": 86
+    },
+    "conventions": [
+      "ARC II, Ia = 0.2 S (TR-55, footnote 1)",
+      "the cover of the class: Hydrograf ADR-0074, ADR-0075 and ADR-0078, frozen in tests/oracles/hydrograf_56ac012b_cover_cn.csv"
+    ],
+    "status": "single_source"
+  },
+  {
+    "formula": "cover_cn",
+    "case_id": "ptzb-residential-high-B",
+    "source": {
+      "citation": "USDA-SCS (1986). Urban Hydrology for Small Watersheds, Technical Release 55, 2nd ed. (210-VI-TR-55, June 1986)",
+      "locator": "table 2-2a, p. 2-5",
+      "url": "https://www.hydrocad.net/pdf/TR-55%20Manual.pdf",
+      "access": "open"
+    },
+    "inputs": {
+      "hsg": "B",
+      "layer": "PTZB",
+      "value": "wielorodzinna"
+    },
+    "expected": {
+      "cn": 85
+    },
+    "conventions": [
+      "ARC II, Ia = 0.2 S (TR-55, footnote 1)",
+      "the cover of the class: Hydrograf ADR-0074, ADR-0075 and ADR-0078, frozen in tests/oracles/hydrograf_56ac012b_cover_cn.csv"
+    ],
+    "status": "single_source"
+  },
+  {
+    "formula": "cover_cn",
+    "case_id": "ptzb-industrial-D",
+    "source": {
+      "citation": "USDA-SCS (1986). Urban Hydrology for Small Watersheds, Technical Release 55, 2nd ed. (210-VI-TR-55, June 1986)",
+      "locator": "table 2-2a, p. 2-5",
+      "url": "https://www.hydrocad.net/pdf/TR-55%20Manual.pdf",
+      "access": "open"
+    },
+    "inputs": {
+      "hsg": "D",
+      "layer": "PTZB",
+      "value": "przemysłowo-składowa"
+    },
+    "expected": {
+      "cn": 93
+    },
+    "conventions": [
+      "ARC II, Ia = 0.2 S (TR-55, footnote 1)",
+      "the cover of the class: Hydrograf ADR-0074, ADR-0075 and ADR-0078, frozen in tests/oracles/hydrograf_56ac012b_cover_cn.csv"
+    ],
+    "status": "single_source"
+  },
+  {
+    "formula": "cover_cn",
+    "case_id": "ptzb-commercial-B",
+    "source": {
+      "citation": "USDA-SCS (1986). Urban Hydrology for Small Watersheds, Technical Release 55, 2nd ed. (210-VI-TR-55, June 1986)",
+      "locator": "table 2-2a, p. 2-5",
+      "url": "https://www.hydrocad.net/pdf/TR-55%20Manual.pdf",
+      "access": "open"
+    },
+    "inputs": {
+      "hsg": "B",
+      "layer": "PTZB",
+      "value": "handlowo-usługowa"
+    },
+    "expected": {
+      "cn": 92
+    },
+    "conventions": [
+      "ARC II, Ia = 0.2 S (TR-55, footnote 1)",
+      "the cover of the class: Hydrograf ADR-0074, ADR-0075 and ADR-0078, frozen in tests/oracles/hydrograf_56ac012b_cover_cn.csv"
+    ],
+    "status": "single_source"
+  },
+  {
+    "formula": "cover_cn",
+    "case_id": "ptnz-open-space-fair-D",
+    "source": {
+      "citation": "USDA-SCS (1986). Urban Hydrology for Small Watersheds, Technical Release 55, 2nd ed. (210-VI-TR-55, June 1986)",
+      "locator": "table 2-2a, p. 2-5",
+      "url": "https://www.hydrocad.net/pdf/TR-55%20Manual.pdf",
+      "access": "open"
+    },
+    "inputs": {
+      "hsg": "D",
+      "layer": "PTNZ",
+      "value": "teren pod urządzeniami technicznymi lub budowlami"
+    },
+    "expected": {
+      "cn": 84
+    },
+    "conventions": [
+      "ARC II, Ia = 0.2 S (TR-55, footnote 1)",
+      "the cover of the class: Hydrograf ADR-0074, ADR-0075 and ADR-0078, frozen in tests/oracles/hydrograf_56ac012b_cover_cn.csv"
+    ],
+    "status": "single_source"
+  },
+  {
+    "formula": "cover_cn",
+    "case_id": "ptkm-paved-road-open-ditches-B",
+    "source": {
+      "citation": "USDA-SCS (1986). Urban Hydrology for Small Watersheds, Technical Release 55, 2nd ed. (210-VI-TR-55, June 1986)",
+      "locator": "table 2-2a, p. 2-5",
+      "url": "https://www.hydrocad.net/pdf/TR-55%20Manual.pdf",
+      "access": "open"
+    },
+    "inputs": {
+      "hsg": "B",
+      "layer": "PTKM",
+      "value": "none"
+    },
+    "expected": {
+      "cn": 89
+    },
+    "conventions": [
+      "ARC II, Ia = 0.2 S (TR-55, footnote 1)",
+      "the cover of the class: Hydrograf ADR-0074, ADR-0075 and ADR-0078, frozen in tests/oracles/hydrograf_56ac012b_cover_cn.csv"
+    ],
+    "status": "single_source"
+  },
+  {
+    "formula": "cover_cn",
+    "case_id": "ptpl-paved-D",
+    "source": {
+      "citation": "USDA-SCS (1986). Urban Hydrology for Small Watersheds, Technical Release 55, 2nd ed. (210-VI-TR-55, June 1986)",
+      "locator": "table 2-2a, p. 2-5",
+      "url": "https://www.hydrocad.net/pdf/TR-55%20Manual.pdf",
+      "access": "open"
+    },
+    "inputs": {
+      "hsg": "D",
+      "layer": "PTPL",
+      "value": "beton"
+    },
+    "expected": {
+      "cn": 98
+    },
+    "conventions": [
+      "ARC II, Ia = 0.2 S (TR-55, footnote 1)",
+      "the cover of the class: Hydrograf ADR-0074, ADR-0075 and ADR-0078, frozen in tests/oracles/hydrograf_56ac012b_cover_cn.csv"
+    ],
+    "status": "single_source"
+  },
+  {
+    "formula": "cover_cn",
+    "case_id": "ptpl-dirt-B",
+    "source": {
+      "citation": "USDA-SCS (1986). Urban Hydrology for Small Watersheds, Technical Release 55, 2nd ed. (210-VI-TR-55, June 1986)",
+      "locator": "table 2-2a, p. 2-5",
+      "url": "https://www.hydrocad.net/pdf/TR-55%20Manual.pdf",
+      "access": "open"
+    },
+    "inputs": {
+      "hsg": "B",
+      "layer": "PTPL",
+      "value": "grunt naturalny"
+    },
+    "expected": {
+      "cn": 82
+    },
+    "conventions": [
+      "ARC II, Ia = 0.2 S (TR-55, footnote 1)",
+      "the cover of the class: Hydrograf ADR-0074, ADR-0075 and ADR-0078, frozen in tests/oracles/hydrograf_56ac012b_cover_cn.csv"
+    ],
+    "status": "single_source"
+  },
+  {
+    "formula": "cover_cn",
+    "case_id": "ptwp-water-D",
+    "source": {
+      "citation": "USDA-NRCS (2004). National Engineering Handbook, Part 630 Hydrology, Chapter 9: Hydrologic Soil-Cover Complexes",
+      "locator": "p. 9-1: impervious and water surfaces are always assigned a CN of 98",
+      "url": "https://www.hydrocad.net/neh/630ch9.pdf",
+      "access": "open"
+    },
+    "inputs": {
+      "hsg": "D",
+      "layer": "PTWP",
+      "value": "none"
+    },
+    "expected": {
+      "cn": 98
+    },
+    "conventions": [
+      "ARC II, Ia = 0.2 S (TR-55, footnote 1)",
+      "the cover of the class: Hydrograf ADR-0074, ADR-0075 and ADR-0078, frozen in tests/oracles/hydrograf_56ac012b_cover_cn.csv"
+    ],
+    "status": "single_source"
+  },
+  {
+    "formula": "cover_cn",
+    "case_id": "ptwz-fallow-B",
+    "source": {
+      "citation": "USDA-SCS (1986). Urban Hydrology for Small Watersheds, Technical Release 55, 2nd ed. (210-VI-TR-55, June 1986)",
+      "locator": "table 2-2b, p. 2-6",
+      "url": "https://www.hydrocad.net/pdf/TR-55%20Manual.pdf",
+      "access": "open"
+    },
+    "inputs": {
+      "hsg": "B",
+      "layer": "PTWZ",
+      "value": "none"
+    },
+    "expected": {
+      "cn": 86
+    },
+    "conventions": [
+      "ARC II, Ia = 0.2 S (TR-55, footnote 1)",
+      "the cover of the class: Hydrograf ADR-0074, ADR-0075 and ADR-0078, frozen in tests/oracles/hydrograf_56ac012b_cover_cn.csv"
+    ],
+    "status": "single_source"
+  },
+  {
+    "formula": "cover_cn",
+    "case_id": "kuko-open-space-good-D",
+    "source": {
+      "citation": "USDA-SCS (1986). Urban Hydrology for Small Watersheds, Technical Release 55, 2nd ed. (210-VI-TR-55, June 1986)",
+      "locator": "table 2-2a, p. 2-5",
+      "url": "https://www.hydrocad.net/pdf/TR-55%20Manual.pdf",
+      "access": "open"
+    },
+    "inputs": {
+      "hsg": "D",
+      "layer": "KUKO",
+      "value": "lotnisko lub lądowisko"
+    },
+    "expected": {
+      "cn": 80
+    },
+    "conventions": [
+      "ARC II, Ia = 0.2 S (TR-55, footnote 1)",
+      "the cover of the class: Hydrograf ADR-0074, ADR-0075 and ADR-0078, frozen in tests/oracles/hydrograf_56ac012b_cover_cn.csv"
+    ],
+    "status": "single_source"
+  }
+]

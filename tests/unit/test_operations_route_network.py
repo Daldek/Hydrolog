@@ -174,6 +174,7 @@ class TestTheSummary:
         assert [(n.code, n.message.split(":")[0]) for n in notices] == [
             ("timestep_refined", "R1"),
             ("tail_extended", "R1"),
+            ("junction_tail_held", "J1"),
             ("tail_extended", "D"),
         ]
 

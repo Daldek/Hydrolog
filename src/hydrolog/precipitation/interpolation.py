@@ -204,11 +204,13 @@ _WORLD_RECORD = (
 )
 _LAND = "the land area of the Earth, about 149 million km2"
 _DEPTHS_IN_USE = Source(
-    citation="Hydrograf's areal PMAXTP depth (Thiessen cells of the PMAXTP grid points "
-    "of a catchment) over the depths of Hydrolog's PMAXTP fixtures for Kamiennik and "
-    "Warsaw (POT, recorded in November 2026)",
-    locator="tests/fixtures/pmaxtp_kamiennik_pot.json and pmaxtp_warszawa_pot.json: "
-    "6.96 to 341.27 mm",
+    citation="Ozga-Zieliński, B. (ed.) (2022). Modele probabilistyczne opadów "
+    "maksymalnych o określonym czasie trwania i prawdopodobieństwie przewyższenia. "
+    "IMGW-PIB, Warszawa, ISBN 978-83-64979-48-4: the depths Hydrograf averages over a "
+    "catchment (Thiessen cells of the atlas's grid points)",
+    locator="the tables (POT) of Kamiennik (51.015 N, 15.890 E) and Warsaw (52.23 N, "
+    "21.01 E), read in November 2026: 6.96 to 341.27 mm",
+    url="https://klimat.imgw.pl/opady-maksymalne/",
 )
 _GAUGE_DEPTHS: Final = Variable(
     name="precipitation_mm",

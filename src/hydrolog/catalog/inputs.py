@@ -21,8 +21,8 @@ both into the objects the library works with:
 * :func:`table_hydrograph` -- one column of a table that is already read as a
   hydrograph, for a file that holds several (``route network``: a column per source);
 * :func:`load_depth_duration` -- an inline ``depth_duration_mm`` object *or* a
-  ``depth_duration_file`` (columns ``duration_min`` and ``depth_mm``, or the JSON of
-  ``precip pmaxtp``) -> the depth-duration curve of an Euler II storm;
+  ``depth_duration_file`` (columns ``duration_min`` and ``depth_mm``, or JSON) -> the
+  depth-duration curve of an Euler II storm;
 * :func:`read_json` -- a JSON document of a file (the network of ``route network``);
 * :func:`load_half_years` -- IMGW-PIB's half-year characteristics of one variable from
   Obserwator's export of ``pl.imgw.hydro_semiannual`` *or* its records inline
@@ -112,6 +112,7 @@ from typing import (
     TYPE_CHECKING,
     Any,
     Final,
+    Literal,
     NamedTuple,
     NoReturn,
     get_args,
@@ -144,7 +145,9 @@ __all__ = [
     "DEPTH_COLUMN",
     "DISCHARGE_COLUMN",
     "DURATION_COLUMN",
+    "GAP_CODES",
     "TIME_COLUMN",
+    "GapCode",
     "Rating",
     "Series",
     "SeriesColumns",
@@ -160,6 +163,7 @@ __all__ = [
     "parse_dates",
     "read_json",
     "read_table",
+    "refuse_gaps",
     "table_hydrograph",
     "to_unit",
     "unit_assumed_notice",
@@ -339,6 +343,192 @@ def unit_assumed_notice(unit: str, column: str | None) -> Notice:
         The column of the file that declares no unit; ``None`` for inline values.
     """
     return notice("unit_assumed", unit=unit, column=column)
+
+
+# --- values that are no measurement ---------------------------------------------------
+
+HydroVariable = Literal["Q", "H", "T"]
+"""A discharge, a stage or a water temperature."""
+
+
+class GapCode(NamedTuple):
+    """A number a provider writes in its files where it has no value.
+
+    Attributes
+    ----------
+    value : float
+        The number, as the provider's files print it.
+    variables : tuple of str
+        The variables it stands for: ``"Q"``, ``"H"``, ``"T"``.
+    unit : str or None
+        The unit of the provider's file. In a column that declares another unit the
+        number may be a measurement (9999 mm is a stage), so it is no code there;
+        ``None``: a code in every unit.
+    provider : str
+        Whose code it is.
+    source : str
+        The provider's document that says so.
+    """
+
+    value: float
+    variables: tuple[str, ...]
+    unit: str | None
+    provider: str
+    source: str
+
+
+_IMGW_FORMATS: Final = (
+    "https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/dane_hydrologiczne/"
+)
+GAP_CODES: Final[tuple[GapCode, ...]] = (
+    # dobowe: "Przepływ 99999.999 albo NULL oznacza, że przepływ w tym dniu nie był
+    # opracowywany"; polroczne_i_roczne: "Wartość stanu wody/przepływu/temperatury wody
+    # równa 99999.999 albo NULL oznacza przerwy w obserwacjach"
+    GapCode(
+        99999.999,
+        ("Q", "H", "T"),
+        None,
+        "IMGW-PIB",
+        f"{_IMGW_FORMATS}polroczne_i_roczne/POLR_publiczne_format.txt",
+    ),
+    # "Stan wody 9999 albo NULL oznacza brak danych w bazie"
+    GapCode(
+        9999.0,
+        ("H",),
+        "cm",
+        "IMGW-PIB",
+        f"{_IMGW_FORMATS}dobowe/CODZ_publiczne_format.txt",
+    ),
+    # "Temperatura 99.9 albo NULL oznacza brak danych w bazie"
+    GapCode(
+        99.9,
+        ("T",),
+        "degC",
+        "IMGW-PIB",
+        f"{_IMGW_FORMATS}dobowe/CODZ_publiczne_format.txt",
+    ),
+    # "the monthly column shows -999.000 because the statistical requirements for
+    # calculation are not fulfilled"
+    GapCode(-999.0, ("Q",), None, "GRDC", "https://grdc.bafg.de/help/faq"),
+)
+"""The codes of a gap that the commands refuse, from the providers' documentation.
+
+The one list of Hydrolog (ADR-0085). A value is a code when it equals the number the
+provider's files print, never when it is near it."""
+
+
+def refuse_gaps(
+    values: NDArray[np.float64],
+    variable: HydroVariable,
+    *,
+    option: str,
+    unit: str | None = None,
+    path: Path | None = None,
+    column: str | None = None,
+    at: NDArray[Any] | None = None,
+    at_name: str = "first_date",
+) -> None:
+    """Refuse the values of a variable that are no measurement of it.
+
+    A code of a gap (:data:`GAP_CODES`) of the variable, and a negative discharge; a
+    stage and a water temperature may be negative. A gap of a series is an empty cell,
+    ``null`` or an absent date, which every command knows how to treat.
+
+    Parameters
+    ----------
+    values : numpy.ndarray
+        The values as their input gives them, before any conversion of the unit;
+        ``NaN`` where missing.
+    variable : {"Q", "H", "T"}
+        What the values are.
+    option : str
+        The option that gave the values, for the error.
+    unit : str, optional
+        The unit the input declares.
+    path : pathlib.Path, optional
+        The file the values come from, with their ``column``.
+    column : str, optional
+        The column of ``path``.
+    at : numpy.ndarray, optional
+        The date (or time) of each value.
+    at_name : str, optional
+        The name of the first of them in the details, by default ``first_date``.
+
+    Raises
+    ------
+    InvalidParameterError
+        ``details.reason`` ``gap_code`` (with the ``provider`` and the ``source`` of
+        the code) or ``outside_physical_range`` (``variable`` and ``range``); both
+        with ``value``, the first one, ``count``, ``first_row`` (from 1) and, when
+        dates are given, ``first_date``.
+    """
+
+    def refuse(
+        found: NDArray[np.bool_],
+        reason: str,
+        what: str,
+        hint: str,
+        **details: object,
+    ) -> NoReturn:
+        rows = np.flatnonzero(found)
+        first = int(rows[0])
+        when = None if at is None else at[first]
+        if isinstance(when, np.floating):
+            when = float(when)
+        elif when is not None:
+            when = str(when)
+        where = f"row {first + 1}" if when is None else str(when)
+        origin = f"Option {option!r}" if path is None else f"{path}, column {column!r}"
+        placed: dict[str, object] = {} if path is None else {"path": str(path)}
+        if column is not None:
+            placed["column"] = column
+        if when is not None:
+            placed[at_name] = when
+        raise InvalidParameterError(
+            f"{origin}: {rows.size} value(s) {what}, the first at {where}",
+            details={
+                "option": option,
+                "reason": reason,
+                "variable": variable,
+                "value": float(values[first]),
+                "count": int(rows.size),
+                "first_row": first + 1,
+                **placed,
+                **details,
+            },
+            hint=hint,
+        )
+
+    for code in GAP_CODES:
+        if variable not in code.variables or (
+            unit is not None and code.unit is not None and unit != code.unit
+        ):
+            continue
+        found = values == code.value
+        if found.any():
+            refuse(
+                found,
+                "gap_code",
+                f"equal {code.value:.10g}, "
+                f"{code.provider}'s code of a gap in {variable}",
+                "Leave the cell empty (null inline) where there is no value.",
+                provider=code.provider,
+                source=code.source,
+            )
+    if variable == "Q" and (negative := values < 0.0).any():
+        refuse(
+            negative,
+            "outside_physical_range",
+            "of the discharge are negative",
+            "A discharge is 0 or more: leave the cell empty (null inline) where there "
+            "is no value.",
+            range={
+                "low": 0.0,
+                "high": None,
+                "low_inclusive": True,
+                "high_inclusive": False,
+            },
+        )
 
 
 # --- reading files --------------------------------------------------------------------
@@ -1291,9 +1481,11 @@ def _series_from_table(
     year_column: str | None,
     require_dates: bool,
     unit: str | None = None,
+    variable: HydroVariable | None = None,
 ) -> Series:
     source = _Source(path=table.source)
     option = "input_file" if value_column is None else "value_column"
+    unnamed = value_column is None
     document = table.series
     if document is not None:
         if require_dates and document.date is None:
@@ -1344,6 +1536,17 @@ def _series_from_table(
     years = None if year_column is None else _table_years(table, year_column)
     if len(values) == 0:
         source.fail("the file has no data rows", reason="empty")
+    if variable is not None:
+        converted = declared is not None and declared != unit
+        refuse_gaps(
+            table.numbers(column, option=option) if converted else values,
+            variable,
+            option="input_file" if unnamed else "value_column",
+            unit=declared,
+            path=table.source,
+            column=column,
+            at=dates,
+        )
     return Series(
         values=values,
         dates=dates,
@@ -1367,6 +1570,7 @@ def load_series(
     require_dates: bool = False,
     unit: str | None = None,
     inline_unit: str | None = None,
+    variable: HydroVariable | None = None,
 ) -> Series:
     """Load a series from inline values or from a file.
 
@@ -1409,6 +1613,9 @@ def load_series(
     inline_unit : str, optional
         The unit of inline ``values`` that their option declares (``"mm"`` of the
         option ``values`` of ``scs effective``); ``None``: they declare none.
+    variable : {"Q", "H", "T"}, optional
+        What the values are, when the command knows it: values that are no measurement
+        of it are refused (:func:`refuse_gaps`).
 
     Returns
     -------
@@ -1422,7 +1629,8 @@ def load_series(
         values, years are given with dates, the lengths differ, inline years are not
         whole numbers or not strictly increasing, dates are required but absent, or
         the declared unit does not convert to ``unit`` (``details.reason``
-        ``unit_mismatch``).
+        ``unit_mismatch``); or a value is no measurement of ``variable``
+        (``gap_code``, ``outside_physical_range``).
     NotFoundError
         If ``input_file`` does not exist.
     InputDataError
@@ -1448,6 +1656,7 @@ def load_series(
             year_column,
             require_dates,
             unit,
+            variable,
         )
     for option, given in (
         ("value_column", value_column),
@@ -1496,6 +1705,10 @@ def load_series(
             details={"option": "dates", "reason": "required"},
         )
     year_array = None if years is None else _inline_years(years, len(numbers_array))
+    if variable is not None:
+        refuse_gaps(
+            numbers_array, variable, option="values", unit=inline_unit, at=date_array
+        )
     if unit is not None and inline_unit is not None:
         numbers_array = to_unit(numbers_array, inline_unit, unit, option="values")
     return Series(
@@ -1586,7 +1799,7 @@ def _as_option(error: InputDataError, option: str) -> InvalidParameterError:
 
 def load_half_years(
     path: str | os.PathLike[str] | None,
-    parameter: str,
+    parameter: HydroVariable,
     *,
     records: Sequence[Mapping[str, Any]] | None = None,
 ) -> HalfYearValues:
@@ -1620,8 +1833,10 @@ def load_half_years(
     Raises
     ------
     InvalidParameterError
-        If neither or both of ``path`` and ``records`` are given, or ``records`` fail
-        as a file would (``details.option`` ``half_years``, the same reasons).
+        If neither or both of ``path`` and ``records`` are given, ``records`` fail
+        as a file would (``details.option`` ``half_years``, the same reasons), or a
+        value is no measurement of the variable (:func:`refuse_gaps`; the date is the
+        first day of the half-year or year).
     NotFoundError
         If the file does not exist.
     InputDataError
@@ -1648,7 +1863,9 @@ def load_half_years(
         raise _as_option(exc, "half_years") from None
 
 
-def _half_years_of_table(table: Table, parameter: str, option: str) -> HalfYearValues:
+def _half_years_of_table(
+    table: Table, parameter: HydroVariable, option: str
+) -> HalfYearValues:
     """Read the half-year characteristics of :func:`load_half_years` from a table."""
     from hydrolog.statistics.characteristic import HalfYearPart, HalfYearValues
 
@@ -1717,6 +1934,23 @@ def _half_years_of_table(table: Table, parameter: str, option: str) -> HalfYearV
         rows[(year, period)] = row
     if not rows:
         source.fail("the file has no data rows", reason="empty")
+    starts_on = np.array(
+        [
+            f"{year}-05-01" if period == "summer" else f"{year - 1}-11-01"
+            for year, period in rows  # in the order of the rows
+        ]
+    )
+    for stat, column in numbers.items():
+        name = f"{parameter}_{stat}"
+        refuse_gaps(
+            column,
+            parameter,
+            option=option,
+            unit=table.unit_of(name, option=option),
+            path=table.source if option == "half_year_file" else None,
+            column=table.resolve_column(name, option=option),
+            at=starts_on,
+        )
     years = sorted({year for year, _ in rows})
 
     def values(period: str, stat: str) -> NDArray[np.float64]:
@@ -1826,7 +2060,8 @@ def table_hydrograph(
         ``details.row``).
     InvalidParameterError
         ``details.reason`` ``unit_mismatch`` if the discharge column declares a unit
-        that is not one of discharge.
+        that is not one of discharge, ``gap_code`` if it holds a provider's code of a
+        gap (:func:`refuse_gaps`).
     """
     times_name = table.resolve_column(time_column or TIME_COLUMN, option="time_column")
     values_name = table.resolve_column(
@@ -1845,6 +2080,15 @@ def table_hydrograph(
             column=times_name if problem.option == "times_min" else values_name,
             **details,
         )
+    refuse_gaps(
+        table.numbers(values_name, option="value_column"),
+        "Q",
+        option="value_column",
+        path=table.source,
+        column=values_name,
+        at=times,
+        at_name="first_time_min",
+    )
     return Hydrograph(times, values)
 
 
@@ -1889,7 +2133,8 @@ def load_hydrograph(
         If the source is ambiguous or missing, one inline list lacks the other, a
         column option is given with inline lists, or the inline table breaks a rule
         (``details.option`` ``times_min`` or ``discharge_m3s``, ``details.reason`` as
-        in :func:`~hydrolog.routing.hydrograph.check_table`).
+        in :func:`~hydrolog.routing.hydrograph.check_table`), or a discharge is a
+        provider's code of a gap (``gap_code``, :func:`refuse_gaps`).
     NotFoundError
         If ``input_file`` does not exist.
     InputDataError
@@ -1930,7 +2175,15 @@ def load_hydrograph(
             f"Option {absent!r} is required: give it together with {other!r}",
             details={"option": absent, "reason": "required"},
         )
-    return Hydrograph(times_min, discharge_m3s)
+    hydrograph = Hydrograph(times_min, discharge_m3s)
+    refuse_gaps(
+        hydrograph.discharge_m3s,
+        "Q",
+        option="discharge_m3s",
+        at=hydrograph.times_min,
+        at_name="first_time_min",
+    )
+    return hydrograph
 
 
 # --- storage-outflow table ------------------------------------------------------------
@@ -2347,9 +2600,9 @@ _CURVE_FIELD = "depth_duration_mm"
 def _curve_of_document(path: Path, document: object) -> Mapping[Any, Any] | None:
     """Return the curve a JSON document holds as an object, or ``None`` for a table.
 
-    The object is the ``depth_duration_mm`` of the document, of its ``result`` (the
-    envelope that ``precip pmaxtp --json`` prints) or the document itself (duration
-    -> depth); a list of records or an object of columns is a table.
+    The object is the ``depth_duration_mm`` of the document, of its ``result`` (a
+    result envelope) or the document itself (duration -> depth); a list of records or
+    an object of columns is a table.
     """
     source = _Source(path=path)
     if isinstance(document, list):
@@ -2357,8 +2610,8 @@ def _curve_of_document(path: Path, document: object) -> Mapping[Any, Any] | None
     if not isinstance(document, Mapping):
         source.fail(
             "expected a depth-duration curve: an object of duration [min] to depth "
-            "[mm], a table with the columns duration_min and depth_mm, or what "
-            "`precip pmaxtp --json` prints",
+            "[mm], alone or as depth_duration_mm, or a table with the columns "
+            "duration_min and depth_mm",
             reason="shape",
         )
     result = document.get("result")
@@ -2430,9 +2683,9 @@ def load_depth_duration(
     depth_duration_file : str or os.PathLike, optional
         CSV with the columns ``duration_min`` and ``depth_mm``, or JSON: such a table
         (records or columns), an object of duration -> depth, or an object with that
-        object as ``depth_duration_mm`` or ``result.depth_duration_mm`` (what
-        ``precip pmaxtp --json`` prints). The providers' lines of the file
-        (attribution columns or fields) are cited for the run.
+        object as ``depth_duration_mm`` or ``result.depth_duration_mm`` (a result
+        envelope). The providers' lines of the file (attribution columns or fields)
+        are cited for the run.
 
     Returns
     -------
@@ -2461,10 +2714,7 @@ def load_depth_duration(
             "Option 'depth_duration_mm' or 'depth_duration_file' is required: an "
             "Euler II storm is built from the depth-duration curve",
             details={"option": "depth_duration_mm", "reason": "required"},
-            hint=(
-                "Give the depths of one probability by duration, e.g. the "
-                "depth_duration_mm of `precip pmaxtp`."
-            ),
+            hint="Give the depths [mm] of one probability by duration [min].",
         )
     path = _file_path(depth_duration_file, "depth_duration_file")
     text = _read_text(path)

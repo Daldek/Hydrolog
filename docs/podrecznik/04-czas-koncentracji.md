@@ -130,8 +130,8 @@ Każda zmienna w ramce ma trzy zakresy (standard obliczeń Nogat, CMP-1.3–1.5)
 
 Dla większości wzorów z USA zakres typowy polskich zlewni leży poza zakresem stosowania. Wynik jest wtedy
 ekstrapolacją i uwaga Hydrologa tego nie naprawia — tylko o tym przypomina. Gdy źródło nie podaje zakresu
-danej zmiennej, ramka mówi „nie podano” i Hydrolog nie ma czego sprawdzić: przy metodzie NRCS i FAA spadek
-podany w procentach przejdzie bez ostrzeżenia (p. 4.5 i 4.7).
+danej zmiennej, ramka mówi „nie podano” i Hydrolog nie ma czego sprawdzić: przy metodzie NRCS spadek podany
+w procentach przejdzie bez ostrzeżenia (p. 4.5).
 
 Polecenie `tc watershed` sprawdza dodatkowo powierzchnię zlewni, której sam wzór nie zawiera, z powierzchniami
 zlewni źródła (podanymi w założeniach ramek). Polecenia jednej metody (`tc kirpich` i pozostałe) powierzchni
@@ -151,7 +151,7 @@ ramki.
 
 <a id="spec-kirpich"></a>
 
-> **Czas koncentracji według wzoru Kirpicha (postać z Tennessee)** · specyfikacja [`kirpich`](../FORMULAS.md#kirpich) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Czas koncentracji według wzoru Kirpicha (postać z Tennessee)** · Hydrolog, specyfikacja [`kirpich`](../FORMULAS.md#kirpich) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > t_c = 0{,}0078\,L^{0{,}77}\,S^{-0{,}385},\quad L\ \mathrm{[ft]}
@@ -268,7 +268,7 @@ TR-55 (1986) tych równań nie zawiera
 
 <a id="spec-nrcs"></a>
 
-> **Czas koncentracji z równania opóźnienia zlewni NRCS (Mockus 1961)** · specyfikacja [`nrcs`](../FORMULAS.md#nrcs) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Czas koncentracji z równania opóźnienia zlewni NRCS (Mockus 1961)** · Hydrolog, specyfikacja [`nrcs`](../FORMULAS.md#nrcs) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > T_c = \frac{\ell^{0{,}8}\,(S + 1)^{0{,}7}}{1140\,Y^{0{,}5}},\quad S = \frac{1000}{CN} - 10,\quad \ell\ \mathrm{[ft]},\ S\ \mathrm{[in]},\ Y\ [\%]
@@ -401,7 +401,7 @@ Padu o wezbraniu projektowym (Autorità di bacino del fiume Po 2001, §6.1).
 
 <a id="spec-giandotti"></a>
 
-> **Czas koncentracji według wzoru Giandottiego (1934)** · specyfikacja [`giandotti`](../FORMULAS.md#giandotti) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Czas koncentracji według wzoru Giandottiego (1934)** · Hydrolog, specyfikacja [`giandotti`](../FORMULAS.md#giandotti) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > t_c = \frac{4\sqrt{A} + 1{,}5\,L}{0{,}8\sqrt{H}}
@@ -504,7 +504,7 @@ NRCS (ramka, założenia).
 
 <a id="spec-faa"></a>
 
-> **Czas spływu po stoku według wzoru FAA (AC 150/5320-5B, 1970)** · specyfikacja [`faa`](../FORMULAS.md#faa) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Czas spływu po stoku według wzoru FAA (AC 150/5320-5B, 1970)** · Hydrolog, specyfikacja [`faa`](../FORMULAS.md#faa) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > T = \frac{1{,}8\,(1{,}1 - C)\,\sqrt{D}}{\sqrt[3]{S}},\quad D\ \mathrm{[ft]},\ S\ [\%]
@@ -515,8 +515,8 @@ NRCS (ramka, założenia).
 > | Symbol | Argument | Znaczenie | Jednostka | Zakres fizyczny | Zakres stosowalności | Zakres typowy |
 > |---|---|---|---|---|---|---|
 > | $L$ | `length_km` | Długość spływu po stoku (warstwą), od najdalszego punktu do wyraźnego koryta lub wpustu | km | (0; ∞) | nie podano w źródłach | [0,04; 0,7] (źr. 2) |
-> | $S$ | `slope_m_per_m` | Spadek powierzchni, po której spływa woda | m/m | (0; ∞) | nie podano w źródłach | [0,005; 0,19] (źr. 3) |
-> | $C$ | `runoff_coeff` | Współczynnik spływu metody racjonalnej | – | (0; 1] | [0; 0,95] (źr. 4) | [0,05; 0,95] (źr. 5) |
+> | $S$ | `slope_m_per_m` | Spadek powierzchni, po której spływa woda | m/m | (0; ∞) | [0,005; 0,025] (źr. 3) | [0,005; 0,19] (źr. 4) |
+> | $C$ | `runoff_coeff` | Współczynnik spływu metody racjonalnej | – | (0; 1] | [0; 0,95] (źr. 5) | [0,05; 0,95] (źr. 6) |
 >
 > **Wyniki**
 >
@@ -528,9 +528,9 @@ NRCS (ramka, założenia).
 >
 > | Symbol | Stała | Znaczenie | Wartość | Jednostka | Źródło |
 > |---|---|---|---|---|---|
-> | $1{,}8$ | `faa_coefficient` | Współczynnik wzoru FAA | 1,8 | $\mathrm{min\,ft^{-0{,}5}\,\%^{1/3}}$ | (źr. 6) |
-> | $1{,}1$ | `c_offset` | Składnik, od którego odejmuje się współczynnik spływu | 1,1 | – | (źr. 6) |
-> | $100$ | `percent` | Przelicznik spadku z m/m na procenty | 100 | % na m/m | (źr. 7) |
+> | $1{,}8$ | `faa_coefficient` | Współczynnik wzoru FAA | 1,8 | $\mathrm{min\,ft^{-0{,}5}\,\%^{1/3}}$ | (źr. 7) |
+> | $1{,}1$ | `c_offset` | Składnik, od którego odejmuje się współczynnik spływu | 1,1 | – | (źr. 7) |
+> | $100$ | `percent` | Przelicznik spadku z m/m na procenty | 100 | % na m/m | (źr. 8) |
 >
 > **Konwencje**
 >
@@ -541,6 +541,7 @@ NRCS (ramka, założenia).
 > **Założenia**
 >
 > - „Wzoru należy używać dla odległości większych niż 800 stóp” (rys. 7): krzywe kończą się na 800 ft, a wzór służy dłuższym drogom; późniejsze okólniki AC 150/5320-5C (2006) i 5D (2013) liczą zamiast tego czas spływu metodą odcinków NRCS
+> - spadki od 0,5 do 2,5 procent, takie jak krzywych rys. 7; współczynnik C gruntów w tab. I (s. 10) podano dla spadków od 1 do 2 procent
 >
 > **Zgodność z obserwacjami według źródeł:** brak w źródle
 >
@@ -548,11 +549,12 @@ NRCS (ramka, założenia).
 >
 > 1. Federal Aviation Agency (1970). Airport Drainage. Advisory Circular AC 150/5320-5B, chapter 3, §6, figure 7 'Surface flow time curves', p. 11; table I, p. 10 <https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_150_5320-5B.pdf>
 > 2. Hydrograf's watersheds handed to Hydrolog (Hydrograf 0.5.0.dev0, November 2026): the hand-offs recorded in Hydrolog's tests, Kamiennik to Świerzawa (134.97 km2), a network of 8 subcatchments and the Nysa Szalona network of 18, and the guide's Kamiennik to Świerzawa (37.22 km2), tests/fixtures/handoff_hydrograf*.json and tests/fixtures/kamiennik.json: overland segments of 0.0495 to 0.693 km
-> 3. Hydrograf's watersheds handed to Hydrolog (Hydrograf 0.5.0.dev0, November 2026): the hand-offs recorded in Hydrolog's tests, Kamiennik to Świerzawa (134.97 km2), a network of 8 subcatchments and the Nysa Szalona network of 18, and the guide's Kamiennik to Świerzawa (37.22 km2), tests/fixtures/handoff_hydrograf*.json and tests/fixtures/kamiennik.json: overland slopes of 0.00594 to 0.1804 m/m
-> 4. Federal Aviation Agency (1970). Airport Drainage. Advisory Circular AC 150/5320-5B, table I, p. 10: the values of factor C, 0.00 to 0.95 <https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_150_5320-5B.pdf>
-> 5. Hydrolog's catalog: the coefficients of table I of AC 150/5320-5B, which the option runoff_coeff of tc faa quotes, without its 0.00, table I, p. 10: moderately pervious soils 0.05-0.20 to watertight roofs 0.75-0.95
-> 6. Federal Aviation Agency (1970). Airport Drainage. Advisory Circular AC 150/5320-5B, figure 7, p. 11 <https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_150_5320-5B.pdf>
-> 7. BIPM (2019). The International System of Units (SI), 9th edition, version 4.01, section 5.4.7: the symbol % (percent) is the number 0.01 <https://www.bipm.org/documents/20126/41483022/SI-Brochure-9-EN.pdf>
+> 3. Federal Aviation Agency (1970). Airport Drainage. Advisory Circular AC 150/5320-5B, figure 7, p. 11: the curves are drawn for slopes of 0.5 to 2.5 percent <https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_150_5320-5B.pdf>
+> 4. Hydrograf's watersheds handed to Hydrolog (Hydrograf 0.5.0.dev0, November 2026): the hand-offs recorded in Hydrolog's tests, Kamiennik to Świerzawa (134.97 km2), a network of 8 subcatchments and the Nysa Szalona network of 18, and the guide's Kamiennik to Świerzawa (37.22 km2), tests/fixtures/handoff_hydrograf*.json and tests/fixtures/kamiennik.json: overland slopes of 0.00594 to 0.1804 m/m
+> 5. Federal Aviation Agency (1970). Airport Drainage. Advisory Circular AC 150/5320-5B, table I, p. 10: the values of factor C, 0.00 to 0.95 <https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_150_5320-5B.pdf>
+> 6. Hydrolog's catalog: the coefficients of table I of AC 150/5320-5B, which the option runoff_coeff of tc faa quotes, without its 0.00, table I, p. 10: moderately pervious soils 0.05-0.20 to watertight roofs 0.75-0.95
+> 7. Federal Aviation Agency (1970). Airport Drainage. Advisory Circular AC 150/5320-5B, figure 7, p. 11 <https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_150_5320-5B.pdf>
+> 8. BIPM (2019). The International System of Units (SI), 9th edition, version 4.01, section 5.4.7: the symbol % (percent) is the number 0.01 <https://www.bipm.org/documents/20126/41483022/SI-Brochure-9-EN.pdf>
 >
 > Funkcja `hydrolog.time.concentration.ConcentrationTime.faa`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
@@ -577,12 +579,13 @@ Hydrolog daje 15,97 min; INDOT podaje 16 min.
 hydrolog tc faa --length-km 0.3 --slope-m-per-m 0.082 --runoff-coeff 0.25
 ```
 
-Wynik: 23,80 min. To czas spływu po stoku do koryta, nie czas koncentracji zlewni.
+Wynik: 23,80 min, z uwagą o spadku: krzywe rysunku 7 okólnika narysowano dla spadków od 0,5 do 2,5 %, a stok
+Kamiennika ma 8,2 %. To czas spływu po stoku do koryta, nie czas koncentracji zlewni.
 
 **Typowe błędy** (Kamiennik, poprawny wynik 23,80 min):
 
-- **Spadek w procentach.** `--slope-m-per-m 8.2` daje 5,13 min — bez ostrzeżenia, bo źródło nie podaje
-  zakresu spadku.
+- **Spadek w procentach.** `--slope-m-per-m 8.2` daje 5,13 min; Hydrolog ostrzega, bo 8,2 leży poza spadkami
+  krzywych źródła.
 - **Wynik użyty jako czas koncentracji zlewni z korytem.**
 - **C średnie dla całej zlewni** zamiast C powierzchni, po której spływa woda.
 
@@ -596,7 +599,7 @@ o projektowaniu urządzeń odwadniających (Fang i in. 2005, s. 22).
 
 <a id="spec-kerby"></a>
 
-> **Czas spływu po stoku według wzoru Kerby'ego (1959)** · specyfikacja [`kerby`](../FORMULAS.md#kerby) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Czas spływu po stoku według wzoru Kerby'ego (1959)** · Hydrolog, specyfikacja [`kerby`](../FORMULAS.md#kerby) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > t_c = \left(\frac{0{,}67\,N\,L}{\sqrt{S}}\right)^{0{,}467},\quad L\ \mathrm{[ft]},\quad S \to S + 0{,}0005\ \text{dla}\ S < 0{,}002
@@ -705,7 +708,7 @@ sprawdzili metodę na zlewniach Teksasu, z dobrą zgodnością z czasami wyznacz
 
 <a id="spec-kerby_kirpich"></a>
 
-> **Czas koncentracji metodą Kerby'ego–Kirpicha (Roussel i in. 2005)** · specyfikacja [`kerby_kirpich`](../FORMULAS.md#kerby_kirpich) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Czas koncentracji metodą Kerby'ego–Kirpicha (Roussel i in. 2005)** · Hydrolog, specyfikacja [`kerby_kirpich`](../FORMULAS.md#kerby_kirpich) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > t_c = \left(\frac{0{,}67\,N\,L_{ov}}{\sqrt{S_{ov}}}\right)^{0{,}467} + 0{,}0078\,(L_{fp} - L_{ov})^{0{,}77}\,S_{fp}^{-0{,}385},\quad L\ \mathrm{[ft]}
@@ -716,10 +719,10 @@ sprawdzili metodę na zlewniach Teksasu, z dobrą zgodnością z czasami wyznacz
 > | Symbol | Argument | Znaczenie | Jednostka | Zakres fizyczny | Zakres stosowalności | Zakres typowy |
 > |---|---|---|---|---|---|---|
 > | $L_{ov}$ | `overland_length_km` | Długość spływu po stoku (warstwą), od najdalszego punktu do wyraźnego koryta lub wpustu | km | (0; ∞) | [0; 0,366] (źr. 4) | [0,04; 0,7] (źr. 5) |
-> | $S_{ov}$ | `overland_slope_m_per_m` | Spadek powierzchni, po której spływa woda | m/m | (0; ∞) | nie podano w źródłach | [0,005; 0,19] (źr. 6) |
-> | $N$ | `retardance` | Współczynnik oporu (retardacji) Kerby'ego dla powierzchni stoku, nie współczynnik Manninga n | – | (0; ∞) | [0,02; 0,8] (źr. 7) | [0,02; 0,8] (źr. 8) |
-> | $L_{fp}$ | `flow_path_length_km` | Długość cieku głównego w rozumieniu metody: najdłuższa droga spływu od działu wodnego do przekroju, łącznie z odcinkiem po stoku | km | (0; ∞) | [1,6; 80] (źr. 9) | [0,05; 30] (źr. 10) |
-> | $S_{fp}$ | `flow_path_slope_m_per_m` | Spadek tej drogi: wysokość jej początku minus wysokość przekroju, podzielona przez jej długość | m/m | (0; ∞) | [0,002; 0,02] (źr. 11) | [0,002; 0,11] (źr. 12) |
+> | $S_{ov}$ | `overland_slope_m_per_m` | Spadek powierzchni, po której spływa woda | m/m | (0; ∞) | [0; 0,01] (źr. 6) | [0,005; 0,19] (źr. 7) |
+> | $N$ | `retardance` | Współczynnik oporu (retardacji) Kerby'ego dla powierzchni stoku, nie współczynnik Manninga n | – | (0; ∞) | [0,02; 0,8] (źr. 8) | [0,02; 0,8] (źr. 9) |
+> | $L_{fp}$ | `flow_path_length_km` | Długość cieku głównego w rozumieniu metody: najdłuższa droga spływu od działu wodnego do przekroju, łącznie z odcinkiem po stoku | km | (0; ∞) | [1,6; 80] (źr. 10) | [0,05; 30] (źr. 11) |
+> | $S_{fp}$ | `flow_path_slope_m_per_m` | Spadek tej drogi: wysokość jej początku minus wysokość przekroju, podzielona przez jej długość | m/m | (0; ∞) | [0,002; 0,02] (źr. 12) | [0,002; 0,11] (źr. 13) |
 >
 > **Wyniki**
 >
@@ -731,19 +734,19 @@ sprawdzili metodę na zlewniach Teksasu, z dobrą zgodnością z czasami wyznacz
 >
 > | Warunek | Nazwa | Gdy nie jest spełniony | Źródło |
 > |---|---|---|---|
-> | flow_path_length_km > overland_length_km | `flow_path_longer_than_overland` | odmowa obliczeń: wartości niemożliwe fizycznie | (źr. 13) |
+> | flow_path_length_km > overland_length_km | `flow_path_longer_than_overland` | odmowa obliczeń: wartości niemożliwe fizycznie | (źr. 14) |
 >
 > **Stałe**
 >
 > | Symbol | Stała | Znaczenie | Wartość | Jednostka | Źródło |
 > |---|---|---|---|---|---|
-> | $0{,}67$ | `kerby_coefficient` | Współczynnik wzoru Kerby'ego | 0,67 | $\mathrm{min^{1/0{,}467}\,ft^{-1}}$ | (źr. 14) |
-> | $0{,}467$ | `kerby_exponent` | Wykładnik wzoru Kerby'ego | 0,467 | – | (źr. 15) |
-> | $0{,}002$ | `low_slope_threshold` | Próg małego spadku | 0,002 | m/m | (źr. 16) |
-> | $0{,}0005$ | `low_slope_offset` | Poprawka dodawana do małego spadku | 0,0005 | m/m | (źr. 17) |
-> | $0{,}0078$ | `kirpich_coefficient` | Współczynnik wzoru Kirpicha | 0,0078 | $\mathrm{min\,ft^{-0{,}77}}$ | (źr. 18) |
-> | $0{,}77$ | `kirpich_length_exponent` | Wykładnik długości drogi spływu we wzorze Kirpicha | 0,77 | – | (źr. 19) |
-> | $-0{,}385$ | `kirpich_slope_exponent` | Wykładnik spadku drogi spływu we wzorze Kirpicha | −0,385 | – | (źr. 19) |
+> | $0{,}67$ | `kerby_coefficient` | Współczynnik wzoru Kerby'ego | 0,67 | $\mathrm{min^{1/0{,}467}\,ft^{-1}}$ | (źr. 15) |
+> | $0{,}467$ | `kerby_exponent` | Wykładnik wzoru Kerby'ego | 0,467 | – | (źr. 16) |
+> | $0{,}002$ | `low_slope_threshold` | Próg małego spadku | 0,002 | m/m | (źr. 17) |
+> | $0{,}0005$ | `low_slope_offset` | Poprawka dodawana do małego spadku | 0,0005 | m/m | (źr. 18) |
+> | $0{,}0078$ | `kirpich_coefficient` | Współczynnik wzoru Kirpicha | 0,0078 | $\mathrm{min\,ft^{-0{,}77}}$ | (źr. 19) |
+> | $0{,}77$ | `kirpich_length_exponent` | Wykładnik długości drogi spływu we wzorze Kirpicha | 0,77 | – | (źr. 20) |
+> | $-0{,}385$ | `kirpich_slope_exponent` | Wykładnik spadku drogi spływu we wzorze Kirpicha | −0,385 | – | (źr. 20) |
 >
 > **Konwencje**
 >
@@ -754,7 +757,7 @@ sprawdzili metodę na zlewniach Teksasu, z dobrą zgodnością z czasami wyznacz
 > **Założenia**
 >
 > - 92 zlewnie w Teksasie z pracy Roussela i in. (2005): 0,25-150 mil kwadratowych (0,65-388 km², sprawdzane przez `WatershedParameters.calculate_tc`), cieki główne o długości 1-50 mil i spadku 0,002-0,02; „w bazie danych, na której oparto metodę, nie ma zlewni o małych spadkach terenu” (suplement, s. 29)
-> - odcinek spływu po stoku do 1 200 ft, górnej granicy Kerby'ego (suplement, s. 29); metoda nie podaje zakresu spadku stoku, a jej własny przykład przyjmuje 2 %
+> - odcinek spływu po stoku do 1 200 ft, górnej granicy Kerby'ego (suplement, s. 29), o spadku poniżej 1 %, jak w zlewniach Kerby'ego (s. 5) i w specyfikacji `kerby`; metoda nie podaje własnego zakresu tego spadku, a jej przykład przyjmuje 2 %
 >
 > **Zgodność z obserwacjami według źródeł:** Roussel i in. (2005, suplement, s. 29) uznają szacunki metody Kerby'ego–Kirpicha za „zgodne z czasami zlewni wyznaczonymi niezależnie z rzeczywistych opadów i hydrogramów odpływu” dla swoich 92 zlewni w Teksasie
 >
@@ -765,20 +768,21 @@ sprawdzili metodę na zlewniach Teksasu, z dobrą zgodnością z czasami wyznacz
 > 3. Cleveland, T.G., Thompson, D.B., Fang, X. and Li, M.-H. (2012). Guidance for estimation of time of concentration in Texas for low-slope conditions. TxDOT Product 0-6382-P1, Texas Tech University, low slope procedures, eqs. 1-3, pp. 1-3, and its example <https://rosap.ntl.bts.gov/view/dot/66537/dot_66537_DS1.pdf>
 > 4. Roussel, M.C., Thompson, D.B., Fang, X., Cleveland, T.G. and Garcia, C.A. (2005). Time-parameter estimation for applicable Texas watersheds. TxDOT Research Report 0-4696-2, Lamar University, supplement, p. 29: in the development of Kerby's equation the length of overland flow was as much as about 1,200 feet (366 meters), an upper limit <https://rosap.ntl.bts.gov/view/dot/88540/dot_88540_DS1.pdf>
 > 5. Hydrograf's watersheds handed to Hydrolog (Hydrograf 0.5.0.dev0, November 2026): the hand-offs recorded in Hydrolog's tests, Kamiennik to Świerzawa (134.97 km2), a network of 8 subcatchments and the Nysa Szalona network of 18, and the guide's Kamiennik to Świerzawa (37.22 km2), tests/fixtures/handoff_hydrograf*.json and tests/fixtures/kamiennik.json: overland segments of 0.0495 to 0.693 km
-> 6. Hydrograf's watersheds handed to Hydrolog (Hydrograf 0.5.0.dev0, November 2026): the hand-offs recorded in Hydrolog's tests, Kamiennik to Świerzawa (134.97 km2), a network of 8 subcatchments and the Nysa Szalona network of 18, and the guide's Kamiennik to Świerzawa (37.22 km2), tests/fixtures/handoff_hydrograf*.json and tests/fixtures/kamiennik.json: overland slopes of 0.00594 to 0.1804 m/m
-> 7. Roussel, M.C., Thompson, D.B., Fang, X., Cleveland, T.G. and Garcia, C.A. (2005). Time-parameter estimation for applicable Texas watersheds. TxDOT Research Report 0-4696-2, Lamar University, supplement, p. 29: Kerby's table of the retardance N, pavement 0.02 to dense grass, coniferous forest or deciduous forest with deep litter 0.80 <https://rosap.ntl.bts.gov/view/dot/88540/dot_88540_DS1.pdf>
-> 8. Hydrolog's catalog and GUI: Kerby's table of N (Roussel et al. 2005, supplement, p. 29), from which their users take N, option retardance of tc kerby and tc kerby-kirpich: 0.02 (pavement) to 0.80 (dense grass, coniferous forest)
-> 9. Roussel, M.C., Thompson, D.B., Fang, X., Cleveland, T.G. and Garcia, C.A. (2005). Time-parameter estimation for applicable Texas watersheds. TxDOT Research Report 0-4696-2, Lamar University, supplement, p. 29: main channel lengths of the 92 Texas watersheds approximately 1 to 50 miles, from the outlet to the divide <https://rosap.ntl.bts.gov/view/dot/88540/dot_88540_DS1.pdf>
-> 10. Hydrograf's watersheds handed to Hydrolog (Hydrograf 0.5.0.dev0, November 2026): the hand-offs recorded in Hydrolog's tests, Kamiennik to Świerzawa (134.97 km2), a network of 8 subcatchments and the Nysa Szalona network of 18, and the guide's Kamiennik to Świerzawa (37.22 km2), tests/fixtures/handoff_hydrograf*.json and tests/fixtures/kamiennik.json: flow paths of 0.0566 to 28.88 km
-> 11. Roussel, M.C., Thompson, D.B., Fang, X., Cleveland, T.G. and Garcia, C.A. (2005). Time-parameter estimation for applicable Texas watersheds. TxDOT Research Report 0-4696-2, Lamar University, supplement, p. 29: dimensionless main channel slopes approximately 0.002 to 0.02, from the divide to the outlet <https://rosap.ntl.bts.gov/view/dot/88540/dot_88540_DS1.pdf>
-> 12. Hydrograf's watersheds handed to Hydrolog (Hydrograf 0.5.0.dev0, November 2026): the hand-offs recorded in Hydrolog's tests, Kamiennik to Świerzawa (134.97 km2), a network of 8 subcatchments and the Nysa Szalona network of 18, and the guide's Kamiennik to Świerzawa (37.22 km2), tests/fixtures/handoff_hydrograf*.json and tests/fixtures/kamiennik.json: flow path slopes of 0.00244 to 0.1055 m/m
-> 13. Roussel, M.C., Thompson, D.B., Fang, X., Cleveland, T.G. and Garcia, C.A. (2005). Time-parameter estimation for applicable Texas watersheds. TxDOT Research Report 0-4696-2, Lamar University, supplement, p. 30: the subtraction of the overland flow length from the overall main-channel length (watershed divide to outlet) is necessary <https://rosap.ntl.bts.gov/view/dot/88540/dot_88540_DS1.pdf>
-> 14. Fang, X., Cleveland, T.G., Garcia, C.A., Thompson, D.B. and Malla, R. (2005). Literature review on timing parameters for hydrographs. TxDOT Research Report 0-4696-1, Lamar University, eq. 3.12, p. 22, (0.67 N L / S^0.5)^0.467 with L in ft; the same in Roussel et al. (2005) eq. 3 <https://rosap.ntl.bts.gov/view/dot/88539/dot_88539_DS1.pdf>
-> 15. Fang, X., Cleveland, T.G., Garcia, C.A., Thompson, D.B. and Malla, R. (2005). Literature review on timing parameters for hydrographs. TxDOT Research Report 0-4696-1, Lamar University, eq. 3.12, p. 22; INDOT eq. 29-7.14 and TxDOT (2019) take the same exponent of L N <https://rosap.ntl.bts.gov/view/dot/88539/dot_88539_DS1.pdf>
-> 16. Cleveland, T.G., Thompson, D.B., Fang, X. and Li, M.-H. (2012). Guidance for estimation of time of concentration in Texas for low-slope conditions. TxDOT Product 0-6382-P1, Texas Tech University, low slope procedures, step 2(c), p. 2: a main channel slope less than 0.002 is low slope; TxDOT (2019), section 11 <https://rosap.ntl.bts.gov/view/dot/66537/dot_66537_DS1.pdf>
-> 17. Cleveland, T.G., Thompson, D.B., Fang, X. and Li, M.-H. (2012). Guidance for estimation of time of concentration in Texas for low-slope conditions. TxDOT Product 0-6382-P1, Texas Tech University, step 3 and eq. 1, p. 2: S_low slope = S0 + 0.0005; TxDOT (2019), section 11 <https://rosap.ntl.bts.gov/view/dot/66537/dot_66537_DS1.pdf>
-> 18. Fang, X., Cleveland, T.G., Garcia, C.A., Thompson, D.B. and Malla, R. (2005). Literature review on timing parameters for hydrographs. TxDOT Research Report 0-4696-1, Lamar University, eq. 3.14, p. 22; the same in Roussel et al. (2005) eq. 7, Mota and Kobiyama (2015) and FDOT (2024) eq. 2.2-9 <https://rosap.ntl.bts.gov/view/dot/88539/dot_88539_DS1.pdf>
-> 19. Fang, X., Cleveland, T.G., Garcia, C.A., Thompson, D.B. and Malla, R. (2005). Literature review on timing parameters for hydrographs. TxDOT Research Report 0-4696-1, Lamar University, eq. 3.14, p. 22; Mota and Kobiyama (2015); FDOT (2024) <https://rosap.ntl.bts.gov/view/dot/88539/dot_88539_DS1.pdf>
+> 6. Roussel, M.C., Thompson, D.B., Fang, X., Cleveland, T.G. and Garcia, C.A. (2005). Time-parameter estimation for applicable Texas watersheds. TxDOT Research Report 0-4696-2, Lamar University, p. 5: the watersheds of Kerby (1959) have dimensionless slopes less than 0.01 <https://rosap.ntl.bts.gov/view/dot/88540/dot_88540_DS1.pdf>
+> 7. Hydrograf's watersheds handed to Hydrolog (Hydrograf 0.5.0.dev0, November 2026): the hand-offs recorded in Hydrolog's tests, Kamiennik to Świerzawa (134.97 km2), a network of 8 subcatchments and the Nysa Szalona network of 18, and the guide's Kamiennik to Świerzawa (37.22 km2), tests/fixtures/handoff_hydrograf*.json and tests/fixtures/kamiennik.json: overland slopes of 0.00594 to 0.1804 m/m
+> 8. Roussel, M.C., Thompson, D.B., Fang, X., Cleveland, T.G. and Garcia, C.A. (2005). Time-parameter estimation for applicable Texas watersheds. TxDOT Research Report 0-4696-2, Lamar University, supplement, p. 29: Kerby's table of the retardance N, pavement 0.02 to dense grass, coniferous forest or deciduous forest with deep litter 0.80 <https://rosap.ntl.bts.gov/view/dot/88540/dot_88540_DS1.pdf>
+> 9. Hydrolog's catalog and GUI: Kerby's table of N (Roussel et al. 2005, supplement, p. 29), from which their users take N, option retardance of tc kerby and tc kerby-kirpich: 0.02 (pavement) to 0.80 (dense grass, coniferous forest)
+> 10. Roussel, M.C., Thompson, D.B., Fang, X., Cleveland, T.G. and Garcia, C.A. (2005). Time-parameter estimation for applicable Texas watersheds. TxDOT Research Report 0-4696-2, Lamar University, supplement, p. 29: main channel lengths of the 92 Texas watersheds approximately 1 to 50 miles, from the outlet to the divide <https://rosap.ntl.bts.gov/view/dot/88540/dot_88540_DS1.pdf>
+> 11. Hydrograf's watersheds handed to Hydrolog (Hydrograf 0.5.0.dev0, November 2026): the hand-offs recorded in Hydrolog's tests, Kamiennik to Świerzawa (134.97 km2), a network of 8 subcatchments and the Nysa Szalona network of 18, and the guide's Kamiennik to Świerzawa (37.22 km2), tests/fixtures/handoff_hydrograf*.json and tests/fixtures/kamiennik.json: flow paths of 0.0566 to 28.88 km
+> 12. Roussel, M.C., Thompson, D.B., Fang, X., Cleveland, T.G. and Garcia, C.A. (2005). Time-parameter estimation for applicable Texas watersheds. TxDOT Research Report 0-4696-2, Lamar University, supplement, p. 29: dimensionless main channel slopes approximately 0.002 to 0.02, from the divide to the outlet <https://rosap.ntl.bts.gov/view/dot/88540/dot_88540_DS1.pdf>
+> 13. Hydrograf's watersheds handed to Hydrolog (Hydrograf 0.5.0.dev0, November 2026): the hand-offs recorded in Hydrolog's tests, Kamiennik to Świerzawa (134.97 km2), a network of 8 subcatchments and the Nysa Szalona network of 18, and the guide's Kamiennik to Świerzawa (37.22 km2), tests/fixtures/handoff_hydrograf*.json and tests/fixtures/kamiennik.json: flow path slopes of 0.00244 to 0.1055 m/m
+> 14. Roussel, M.C., Thompson, D.B., Fang, X., Cleveland, T.G. and Garcia, C.A. (2005). Time-parameter estimation for applicable Texas watersheds. TxDOT Research Report 0-4696-2, Lamar University, supplement, p. 30: the subtraction of the overland flow length from the overall main-channel length (watershed divide to outlet) is necessary <https://rosap.ntl.bts.gov/view/dot/88540/dot_88540_DS1.pdf>
+> 15. Fang, X., Cleveland, T.G., Garcia, C.A., Thompson, D.B. and Malla, R. (2005). Literature review on timing parameters for hydrographs. TxDOT Research Report 0-4696-1, Lamar University, eq. 3.12, p. 22, (0.67 N L / S^0.5)^0.467 with L in ft; the same in Roussel et al. (2005) eq. 3 <https://rosap.ntl.bts.gov/view/dot/88539/dot_88539_DS1.pdf>
+> 16. Fang, X., Cleveland, T.G., Garcia, C.A., Thompson, D.B. and Malla, R. (2005). Literature review on timing parameters for hydrographs. TxDOT Research Report 0-4696-1, Lamar University, eq. 3.12, p. 22; INDOT eq. 29-7.14 and TxDOT (2019) take the same exponent of L N <https://rosap.ntl.bts.gov/view/dot/88539/dot_88539_DS1.pdf>
+> 17. Cleveland, T.G., Thompson, D.B., Fang, X. and Li, M.-H. (2012). Guidance for estimation of time of concentration in Texas for low-slope conditions. TxDOT Product 0-6382-P1, Texas Tech University, low slope procedures, step 2(c), p. 2: a main channel slope less than 0.002 is low slope; TxDOT (2019), section 11 <https://rosap.ntl.bts.gov/view/dot/66537/dot_66537_DS1.pdf>
+> 18. Cleveland, T.G., Thompson, D.B., Fang, X. and Li, M.-H. (2012). Guidance for estimation of time of concentration in Texas for low-slope conditions. TxDOT Product 0-6382-P1, Texas Tech University, step 3 and eq. 1, p. 2: S_low slope = S0 + 0.0005; TxDOT (2019), section 11 <https://rosap.ntl.bts.gov/view/dot/66537/dot_66537_DS1.pdf>
+> 19. Fang, X., Cleveland, T.G., Garcia, C.A., Thompson, D.B. and Malla, R. (2005). Literature review on timing parameters for hydrographs. TxDOT Research Report 0-4696-1, Lamar University, eq. 3.14, p. 22; the same in Roussel et al. (2005) eq. 7, Mota and Kobiyama (2015) and FDOT (2024) eq. 2.2-9 <https://rosap.ntl.bts.gov/view/dot/88539/dot_88539_DS1.pdf>
+> 20. Fang, X., Cleveland, T.G., Garcia, C.A., Thompson, D.B. and Malla, R. (2005). Literature review on timing parameters for hydrographs. TxDOT Research Report 0-4696-1, Lamar University, eq. 3.14, p. 22; Mota and Kobiyama (2015); FDOT (2024) <https://rosap.ntl.bts.gov/view/dot/88539/dot_88539_DS1.pdf>
 >
 > Funkcja `hydrolog.time.concentration.ConcentrationTime.kerby_kirpich`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
@@ -864,15 +868,17 @@ zlewni”.
 | Kirpich | droga 15,88 km, spadek 0,0114 | 187,13 | 3,12 | powierzchnia, długość, spadek | czas zlewni z korytem |
 | NRCS | droga 15,88 km, spadek terenu 0,082, CN 65 | 399,39 | 6,66 | powierzchnia | czas zlewni |
 | Giandotti | A 37,22 km², ciek 14,78 km, H 105,9 m | 339,43 | 5,66 | powierzchnia | czas zlewni |
-| FAA | stok 0,3 km, spadek 0,082, C 0,25 | 23,80 | 0,40 | — | czas spływu po stoku |
+| FAA | stok 0,3 km, spadek 0,082, C 0,25 | 23,80 | 0,40 | spadek | czas spływu po stoku |
 | Kerby | stok 0,3 km, spadek 0,082, N 0,4 | 24,23 | 0,40 | powierzchnia, spadek | czas spływu po stoku |
-| Kerby–Kirpich | stok jak wyżej i droga 15,88 km, spadek 0,0114 | 208,63 | 3,48 | — | czas zlewni z korytem |
+| Kerby–Kirpich | stok jak wyżej i droga 15,88 km, spadek 0,0114 | 208,63 | 3,48 | spadek stoku | czas zlewni z korytem |
 
 **Jak czytać tabelę.**
 
 - Czasy zlewni z korytem rozkładają się od 187,13 do 399,39 min — ponad dwukrotnie. To nie jest błąd
   programu, tylko rzeczywista niepewność metod (p. 4.1).
-- W danych swojego źródła mieści się tylko metoda Kerby'ego–Kirpicha. Kirpich, metoda domyślna Hydrologa,
+- Żadna metoda nie mieści się w całości w danych swojego źródła. Najbliżej jest metoda Kerby'ego–Kirpicha:
+  powierzchnia i droga spływu leżą w danych 92 zlewni z Teksasu, a poza danymi jest tylko spadek stoku (8,2 %
+  wobec mniej niż 1 % u Kerby'ego), od którego zależy ok. 12 % wyniku. Kirpich, metoda domyślna Hydrologa,
   leży daleko poza swoimi danymi. NRCS i Giandotti wychodzą poza zakres powierzchni w przeciwne strony:
   Kamiennik jest większy od zlewni Mockusa i mniejszy od zlewni Giandottiego.
 - FAA i Kerby dają ok. 24 min, ale to czasy spływu po stoku, nie czasy zlewni. W metodzie Kerby'ego–Kirpicha

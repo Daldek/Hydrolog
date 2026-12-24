@@ -35,7 +35,7 @@ _GROUP_TITLES: Final[Mapping[str, str]] = {
     "tc": "Time of concentration",
     "cn": "Curve Number (TR-55)",
     "scs": "SCS-CN effective precipitation",
-    "precip": "Hyetographs, PMAXTP and areal precipitation",
+    "precip": "Hyetographs and areal precipitation",
     "uh": "Unit hydrographs",
     "hydrograph": "Runoff hydrograph",
     "route": "Flood routing",
@@ -92,15 +92,14 @@ _PRINCIPLES: Final[tuple[str, ...]] = (
     "**Read `notices`:** non-fatal warnings (a short series, a value outside a "
     "formula's range); pass them on with the result.",
     "**Other sources:** series come from Obserwator (CSV) and Archiwista "
-    "(`hydrolog-series/1`, also in a hand-off), soil rasters from Kartograf; only "
-    "`{cmd:precip pmaxtp}` goes online.",
+    "(`hydrolog-series/1`, also in a hand-off), soil rasters from Kartograf, a design "
+    "rainfall's depth from the user; no command goes online.",
 )
 # What each code of the error registry means for an agent.
 _ERROR_ADVICE: Final[Mapping[str, str]] = {
     "validation_error": "wrong or missing option: fix `details.option` (`hint`)",
     "not_found": "unknown command (`details.suggestions`) or input file",
     "conflict": "output file exists: another `output` or `force`",
-    "source_unavailable": "IMGW-PIB did not answer: retry later",
     "missing_dependency": "optional extra missing: install it (`hint`)",
     "data_error": "malformed input file: see `details.path`, `details.reason`",
     "io_error": "output cannot be written: check `details.path`",
@@ -170,9 +169,10 @@ _FLOWS: Final[tuple[Flow, ...]] = (
                 ),
             ),
             Step(
-                "annual minima of complete hydrological years (Nov-Oct); `Q` finds "
+                "annual minima of the hydrological years (Nov-Oct) with 300 days or "
+                "more (`min_year_days`); `Q` finds "
                 "the column `Q [m3/s]`; result: `fisher_tippett.quantiles` with "
-                "`intervals`; skipped years in `incomplete_years`.",
+                "`intervals`; years left out in `incomplete_years`.",
                 "stats low-flow",
                 {
                     "input_file": _SERIES,
@@ -220,10 +220,10 @@ _FLOWS: Final[tuple[Flow, ...]] = (
                 "cn weighted",
                 {
                     "parts": [
-                        {"cn": 30, "area": 75.0},
-                        {"cn": 58, "area": 75.0},
-                        {"cn": 71, "area": 75.0},
-                        {"cn": 78, "area": 68.75},
+                        {"cn": 30, "area": 75.105},
+                        {"cn": 58, "area": 75.105},
+                        {"cn": 71, "area": 75.105},
+                        {"cn": 78, "area": 68.846},
                     ]
                 },
             ),

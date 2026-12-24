@@ -67,3 +67,11 @@ that no route takes check the admin key first and answer `401 unauthorized` (`ad
 `admin_key_missing`, `admin_key_invalid`) without it, and `404 not_found` (`unknown_route`) with it. A known admin
 route asked with another method is `405 method_not_allowed` only with the key. Paths outside `api/admin` keep their
 answers (`404 not_found` under `api/`).
+
+## Erratum (2026-12-24, Nogat DEV-13.1 and DEV-18.4)
+
+The admin key comes from a file only: `keys/hydrolog-admin-api.key` in nogat's configuration directory, else the
+file `HYDROLOG_ADMIN_API_KEY_FILE` names, read with Szkarpawa's `credential`. `HYDROLOG_ADMIN_API_KEY` set in the
+environment, a blank `HYDROLOG_ADMIN_API_KEY_FILE` or a file that cannot be used stops the start. The key is still
+read at every request, so a new one applies at once; a file spoilt after the start shuts the panel
+(`401 unauthorized`, `admin_key_not_configured`), and the application log names the reason.

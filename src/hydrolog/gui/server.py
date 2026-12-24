@@ -7,7 +7,9 @@ gracefully: it returns, so the command ends with exit code 0. It keeps Nogat's l
 (DEV-12.4 to DEV-12.9) in ``<state_dir>/hydrolog/logs``; its record ``start`` on
 standard error names the address once it listens. It has no sign-in: anyone who reaches
 the address can use it, so beyond loopback it belongs behind an authenticating proxy
-(``docs/USAGE.md``). :func:`url_of` and :func:`loopback` are the server's.
+(``docs/USAGE.md``). It answers for the address it listens on; behind ``0.0.0.0`` the
+setting ``hosts`` or ``[nogat] gui`` names the server. :func:`url_of` and
+:func:`loopback` are the server's.
 
 Importing this module imports neither Starlette nor uvicorn.
 """
@@ -68,8 +70,11 @@ def serve(
     from hydrolog.gui._extra import INSTALL_HINT
     from hydrolog.tool import TOOL
 
+    # all addresses (0.0.0.0) are no name of the server
+    hosts = () if host in ("", "0.0.0.0", "::") else (url_of(host, port),)
+
     def make_app(log: ServerLog, state_dir: Path) -> Starlette:
-        return create_app(log=log, state_dir=state_dir)
+        return create_app(log=log, state_dir=state_dir, hosts=hosts)
 
     return serve_server(
         TOOL,

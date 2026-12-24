@@ -2561,7 +2561,8 @@ URBAN: Final = FormulaSpec(
                 low=0.0,
                 low_inclusive=False,
                 test_high=72.0,
-                test_reason="72 h, the longest duration of the PMAXTP tables",
+                test_reason="72 h, the longest duration of IMGW-PIB's atlas of maximum "
+                "precipitation (Ozga-Zieliński 2022)",
             ),
             applicability="unstated",
             typical=Range(

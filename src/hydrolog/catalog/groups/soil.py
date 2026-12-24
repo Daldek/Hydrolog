@@ -6,8 +6,7 @@ extra ``hydrolog[raster]``.
 
 from __future__ import annotations
 
-from szkarpawa import Command, Option
-from szkarpawa.catalog.options import CHECK, FORCE
+from szkarpawa import CHECK, FORCE, Command, Option
 
 _FIXTURES = "tests/fixtures"
 
@@ -18,12 +17,12 @@ def _amount(name: str, pl: str, en: str) -> Option:
         name=name,
         type="number",
         description_pl=(
-            f"Zawartość {pl}, nieujemna, w dowolnej jednostce wspólnej dla `clay`, "
-            "`sand` i `silt` (%, g/kg); nie musi sumować się do 100."
+            f"Zawartość {pl}, nieujemna; `clay`, `sand` i `silt` wszystkie w % albo "
+            "wszystkie w g/kg (suma ok. 100 albo ok. 1000, do 5%)."
         ),
         description=(
-            f"Amount of {en}, not negative, in any unit shared by `clay`, `sand` and "
-            "`silt` (%, g/kg); the three need not sum to 100."
+            f"Amount of {en}, not negative; `clay`, `sand` and `silt` all in % or all "
+            "in g/kg (their sum about 100 or about 1000, within 5%)."
         ),
         required=True,
         minimum=0,
@@ -45,18 +44,18 @@ COMMANDS: tuple[Command, ...] = (
         description_pl=(
             "Klasyfikuje zawartości iłu, piasku i pyłu trójkątem uziarnienia USDA (12 "
             "klas), po czym przypisuje klasie grupę HSG metody SCS-CN. Dla jednej "
-            "próbki; dla rastrów użyj `soil hsg`. Zawartości mogą być w dowolnej "
-            "wspólnej jednostce; same zera to błąd. Grupy: TR-55 zał. A, ale glina "
-            "piaszczysta B (TR-55 A, ostrzej), glina ilasta i pylasto-ilasta C (TR-55 "
-            "D, łagodniej), jak NEH 630 rozdz. 7; pył B."
+            "próbki; dla rastrów użyj `soil hsg`. Zawartości podaj w % albo w g/kg; "
+            "inna suma to błąd. Grupy wg NEH 630 rozdz. 7; TR-55 zał. A ma inne dla: "
+            "glina piaszczysta A (tu B), glina i pył gliniasty B (tu C), glina ilasta "
+            "i pylasto-ilasta D (tu C)."
         ),
         description=(
             "Classify clay, sand and silt contents with the USDA texture triangle (12 "
             "classes), then map the class to the SCS-CN group HSG. Use for one sample; "
-            "for rasters use `soil hsg`. Amounts may be in any shared unit; all zeros "
-            "is an error. Groups: TR-55 App. A, but sandy loam B (TR-55 A, stricter), "
-            "clay loam and silty clay loam C (TR-55 D, milder), as NEH 630 ch. 7; silt "
-            "B."
+            "for rasters use `soil hsg`. Give the amounts in % or in g/kg; another sum "
+            "is an error. Groups by NEH 630 ch. 7; TR-55 App. A differs for sandy loam "
+            "A (here B), loam and silt loam B (here C), clay loam and silty clay loam "
+            "D (here C)."
         ),
         function="hydrolog.operations.soil_texture",
         options=(
@@ -70,22 +69,19 @@ COMMANDS: tuple[Command, ...] = (
         ),
         result_schema="hydrolog-soil-texture/1",
         rules=(
-            "Give clay, sand and silt in one shared unit; they need not sum to 100.",
+            "Give clay, sand and silt all in % or all in g/kg.",
             "Pass the resulting `hsg` to `cn lookup` or `cn weighted`.",
         ),
         rules_pl=(
-            (
-                "Podaj ił, piasek i pył w jednej jednostce; nie muszą sumować się "
-                "do 100."
-            ),
+            "Podaj ił, piasek i pył wszystkie w % albo wszystkie w g/kg.",
             "Przekaż wynikowe `hsg` do `cn lookup` lub `cn weighted`.",
         ),
         errors=("validation_error",),
         example_results=(
-            {"texture_class": "loam", "texture_code": 4, "hsg": "B", "hsg_code": 2},
+            {"texture_class": "loam", "texture_code": 4, "hsg": "C", "hsg_code": 3},
             {"texture_class": "clay", "texture_code": 12, "hsg": "D", "hsg_code": 4},
         ),
-        computation_version=1,
+        computation_version=3,
     ),
     Command(
         name="soil hsg",
@@ -197,10 +193,10 @@ COMMANDS: tuple[Command, ...] = (
             {
                 "shape": [6, 8],
                 "crs": "EPSG:2180",
-                "counts": {"A": 12, "B": 12, "C": 12, "D": 11, "nodata": 1},
+                "counts": {"A": 12, "B": 0, "C": 24, "D": 11, "nodata": 1},
             },
         ),
-        computation_version=1,
+        computation_version=2,
     ),
     Command(
         name="soil hsg-stats",
@@ -213,15 +209,17 @@ COMMANDS: tuple[Command, ...] = (
         summary="Compute areas and shares of the HSG groups A-D from an HSG raster.",
         description_pl=(
             "Liczy komórki, powierzchnię [m2, ha] i udział [%] każdej grupy rastra HSG "
-            "(`soil hsg` lub Kartograf), opcjonalnie w `bbox`. Powierzchnie grup to "
-            "wagi dla `cn weighted`. Wymaga [raster]; prostokąt poza rastrem dodaje "
+            "(`soil hsg` lub Kartograf), opcjonalnie w `bbox`. Powierzchnie są "
+            "rzeczywiste (na elipsoidzie) w każdym odwzorowaniu i są wagami dla "
+            "`cn weighted`. Wymaga [raster]; prostokąt poza rastrem dodaje "
             "ostrzeżenie w `notices`."
         ),
         description=(
             "Count cells, area [m2, ha] and share [%] of each group in an HSG raster "
-            "(`soil hsg` or Kartograf), optionally inside `bbox`. The group areas are "
-            "the weights of `cn weighted`. Needs [raster]; a box outside the raster "
-            "adds a warning to `notices`."
+            "(`soil hsg` or Kartograf), optionally inside `bbox`. The areas are true "
+            "areas (on the ellipsoid) in every projection, the weights of "
+            "`cn weighted`. Needs [raster]; a box outside the raster adds a warning "
+            "to `notices`."
         ),
         function="hydrolog.operations.soil_hsg_stats",
         options=(
@@ -296,19 +294,19 @@ COMMANDS: tuple[Command, ...] = (
             {
                 "nodata": {
                     "count": 1,
-                    "area_m2": 62500.0,
-                    "area_ha": 6.25,
+                    "area_m2": 62587.6,
+                    "area_ha": 6.25876,
                     "percent": 2.08333,
                 },
-                "total_area_m2": 3000000.0,
-                "valid_area_m2": 2937500.0,
+                "total_area_m2": 3004204.3,
+                "valid_area_m2": 2941616.7,
             },
             {
                 "nodata": {"count": 0, "area_m2": 0.0, "area_ha": 0.0, "percent": 0.0},
-                "total_area_m2": 1250000.0,
-                "valid_area_m2": 1250000.0,
+                "total_area_m2": 1251751.8,
+                "valid_area_m2": 1251751.8,
             },
         ),
-        computation_version=1,
+        computation_version=2,
     ),
 )

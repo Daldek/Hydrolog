@@ -13,12 +13,9 @@ zadania, które w praktyce wykonuje się w całości:
   do Kaczawy kilkaset metrów od wodowskazu, a czego nie mówi.
 
 Liczby tego rozdziału policzono Hydrologiem 0.14.2 i Statystykiem 0.2.1 w grudniu 2026 r. Każda
-pochodzi z polecenia podanego obok, więc można ją powtórzyć; analizy, które od wersji 0.14.0 liczy
-Statystyk, podają polecenie `statystyk …` (rozdział 7). Statystyki opadów stacji IMGW-PIB (sumy,
-normalne, SPI) liczy od wersji 0.14.0 Meteorolog (rozdział 11); ich przykłady zawiera podręcznik
-Hydrologa 0.13.0
-([11-wskazniki-meteorologiczne.md](https://github.com/Daldek/Hydrolog/blob/v0.13.0/docs/podrecznik/11-wskazniki-meteorologiczne.md)),
-więc ten rozdział ich nie powtarza.
+pochodzi z polecenia podanego obok, więc można ją powtórzyć; analizy częstości, trendu i jednorodności
+liczy Statystyk poleceniem `statystyk …` (rozdziały 7 i 10). Statystyki opadów stacji (sumy, normy, SPI) liczy
+Meteorolog; omawia je rozdział 11, a ten rozdział ich nie używa.
 
 ## 12.1. Hydrogram projektowy Kamiennika w Świerzawie
 
@@ -50,14 +47,13 @@ porównać go z mapą i z kartą zlewni.
 ### Krok 2. Opad projektowy
 
 Wysokość opadu podaje atlas PMAXTP IMGW-PIB dla punktu przekroju (51,01544° N, 15,88984° E), metodą
-POT (rozdział 2, p. 2.3), np. dla $p$ = 1 % i czasu trwania 720 min:
+POT (rozdział 2, p. 2.3). Tablicę punktu pobiera Obserwator, a Hydrolog przyjmuje odczytaną z niej wysokość:
 
 ```sh
-hydrolog precip pmaxtp --latitude 51.01544 --longitude 15.88984 --duration-min 720 --probability-percent 1
+obserwator pmaxtp fetch --latitude 51.01544 --longitude 15.88984 --method POT --json
 ```
 
-Studium używa tablicy tego punktu zapisanej w repozytorium Hydrologa w listopadzie 2026 r.
-(`tests/fixtures/pmaxtp_kamiennik_pot.json`), żeby wyniki nie zależały od dnia pobrania. Dla czasu
+Studium używa wartości pobranych w listopadzie 2026 r., żeby wyniki nie zależały od dnia pobrania. Dla czasu
 trwania 720 min:
 
 | $p$ | 10 % | 2 % | 1 % | 0,5 % | 0,1 % |
@@ -183,17 +179,15 @@ wydaniu atlasu PMAXTP.
 Polecenie `report generate` liczy hydrogram tak jak `hydrograph generate` (te same opcje) i zapisuje
 polski raport w Markdown: parametry zlewni, czas koncentracji, hietogram, opad efektywny, hydrogram
 jednostkowy, splot, wynik i bilans wodny, ze wzorami z podstawionymi wartościami i z tabelami rzędnych.
-Wiersze przypisania dostawcy danych podaje się opcją `--attribution`; dla wysokości z PMAXTP wystarczy
-pierwszy wiersz, który zwraca `precip pmaxtp` (zestaw wszystkich wierszy pokazuje
-`hydrolog view attribution`):
+Wiersze przypisania dostawcy danych podaje się opcją `--attribution`, wszystkie, jakich wymaga regulamin
+źródła; dla wysokości z PMAXTP są w wyniku `obserwator pmaxtp fetch` (pole `attribution`):
 
 ```sh
-hydrolog report generate --output raport_kamiennik.md --watershed-file tests/fixtures/kamiennik.json --tc-method kerby_kirpich --hyetograph-type beta --total-mm 101.82 --duration-min 720 --timestep-min 10 --attribution '["Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy, dane pochodzą ze strony https://klimat.imgw.pl/opady-maksymalne"]'
+hydrolog report generate --output raport_kamiennik.md --watershed-file tests/fixtures/kamiennik.json --tc-method kerby_kirpich --hyetograph-type beta --total-mm 101.82 --duration-min 720 --timestep-min 10 --attribution '["Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy, dane pochodzą ze strony https://klimat.imgw.pl/opady-maksymalne", "Dane Instytutu Meteorologii i Gospodarki Wodnej – Państwowego Instytutu Badawczego pochodzące ze strony https://klimat.imgw.pl/opady-maksymalne zostały przetworzone", "„Modele probabilistyczne opadów maksymalnych o określonym czasie trwania i prawdopodobieństwie przewyższenia – Projekt PMAXTP”, red. Bogdan Ozga-Zieliński, Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy, Warszawa 2022"]'
 ```
 
-Raport ma osiem rozdziałów i kończy się częścią „Źródła danych”, do której Hydrolog sam dopisuje
-pozostałe wiersze wymagane przez regulamin PMAXTP: informację o przetworzeniu danych, monografię
-PMAXTP i adres regulaminu. Raport dokumentuje jeden wariant; tabele kroków 5 i 6 trzeba dołączyć do
+Raport ma osiem rozdziałów i kończy się częścią „Źródła danych” z podanymi wierszami: źródłem danych,
+informacją o ich przetworzeniu i monografią PMAXTP. Raport dokumentuje jeden wariant; tabele kroków 5 i 6 trzeba dołączyć do
 opracowania osobno.
 
 ### Co podać w wyniku
@@ -314,17 +308,16 @@ dla $Q_{10\%}$ od 38,6 do 73,5 m³/s, a dla $Q_{1\%}$ od 84,2 do 371,7 m³/s.
 
 **Jak czytać wynik.** Statystyk wskazuje GEV (najmniejsze AIC), ale jego $A^2$ przekracza wartość
 krytyczną poziomu 5 %, a rozkłady Pearsona III i Weibulla nie obejmują kilku najmniejszych maksimów
-(uwagi `outside_support`, AIC `null`); żaden z czterech rozkładów nie opisuje tej próby dobrze.
+(uwagi `outside_support`, AIC `null`), więc ich $A^2$ poniżej wartości krytycznej niczego nie dowodzi
+(rozdział 7, p. 7.7); żaden z czterech rozkładów nie opisuje tej próby dobrze.
 Kwantyle 1 % różnią się między rozkładami o ok. 13 % (od 164 do 185 m³/s), a przedział ufności jednego
 rozkładu jest kilkakrotnie szerszy. Największe zaobserwowane maksimum, 152 m³/s w 1997 r., ma według
 GEV prawdopodobieństwo przewyższenia między 2 a 1 %, zgodnie z położeniem empirycznym (pierwsze z 65,
 ok. 1,5 %). Z maksimów średnich dobowych zamiast kulminacji
 `statystyk series frequency --input-file … --value-column Q --date-column date` daje GEV z $Q_{1\%}$ =
 118,4 m³/s, o 36 % mniej: w zlewni tej wielkości średnia dobowa nie zastąpi kulminacji (rozdział 7,
-p. 7.1). Bootstrap definiuje wpis `quantile_interval_bootstrap` katalogu wzorów Statystyka. Pełne
-omówienie tej analizy, z rankingiem wszystkich metod estymacji, zawiera podręcznik Hydrologa 0.13.0
-([07-przeplywy-maksymalne.md](https://github.com/Daldek/Hydrolog/blob/v0.13.0/docs/podrecznik/07-przeplywy-maksymalne.md),
-p. 7.10).
+p. 7.2). Rozkłady, metody estymacji i ocenę dopasowania omawia rozdział 7, a bootstrap przedziałów ramka
+[`quantile_interval_bootstrap`](07-przeplywy-maksymalne.md#spec-quantile_interval_bootstrap).
 
 ### Karta przekroju
 
@@ -410,6 +403,6 @@ studium nie ma.
   trwania i prawdopodobieństwie przewyższenia – Projekt PMAXTP*. IMGW-PIB, Warszawa.
   https://klimat.imgw.pl/opady-maksymalne/
 
-Metody, wzory i ich źródła: rozdziały 1–9 i ramki generowane ze specyfikacji; decyzja o przeniesieniu
+Metody, wzory i ich źródła: rozdziały 1–10 i ramki generowane ze specyfikacji; decyzja o przeniesieniu
 analiz częstości, trendu i jednorodności do Statystyka: ADR-0081
 ([`docs/decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md`](../decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)).

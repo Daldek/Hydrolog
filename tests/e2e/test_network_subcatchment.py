@@ -59,7 +59,7 @@ from tests.e2e.test_network_editor import (
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 HYDROGRAF = FIXTURES / "handoff_hydrograf.json"
-"""Hydrograf's hand-off of one watershed with its PMAXTP rainfall and SCS."""
+"""Hydrograf's hand-off of one watershed with a design rainfall and SCS."""
 LEFT = f"{SECTION} .view-panel.left"
 RIGHT = f"{SECTION} .view-panel.right"
 CENTRE = f"{SECTION} .view-center"
@@ -397,7 +397,7 @@ def test_wczytaj_z_hydrografa_fills_the_chosen_node(tab: Tab, tmp_path: Path) ->
     )
     expect(
         panel.locator('[aria-labelledby="sn-rain-source-label"] [aria-checked="true"]')
-    ).to_have_text("PMAXTP")
+    ).to_have_text("Hietogram")
     expect(page.locator(f'{SECTION} [data-note="load"] li')).to_have_text(
         [
             f"Wczytano zlewnię Z1 z przekazania „{handed['subject']}” "

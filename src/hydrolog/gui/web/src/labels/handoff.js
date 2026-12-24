@@ -137,7 +137,7 @@ export const handoffLabels = {
     ends: "NMT {upstream} → {downstream} m n.p.m.",
     vector: "długość kontrolna {length} km ({source})",
     vectorSources: { bdot10k: "BDOT10k", mphp: "MPHP" },
-    pmaxtp: "PMAXTP p {p}%, {duration}",
+    rainfall: "opad p {p}%, {duration}",
     interpolations: { thiessen: "Thiessen", idw: "IDW" },
     tc: "tc: {method}",
     user: "wpisane ręcznie",

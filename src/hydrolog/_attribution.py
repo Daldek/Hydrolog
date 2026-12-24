@@ -1,20 +1,17 @@
 """The lines that the data providers' terms require on every product (Nogat DEV §20).
 
-Hydrolog computes with data of IMGW-PIB, ČHMÚ and ISRIC: the PMAXTP depth that ``precip
-pmaxtp`` fetches, the station series that Obserwator exports or Archiwista hands off,
-and the SoilGrids rasters that Kartograf downloads for ``soil hsg``. Their terms bind
-every product made with the data, so a result, a file Hydrolog writes and every view of
-the GUI carry, verbatim, the lines below (Nogat's standard, DEV-20.1 to DEV-20.10,
-decisions ECO-060, ECO-065 and ECO-068). This module is their one source in Hydrolog.
+Hydrolog computes with data of IMGW-PIB, ČHMÚ and ISRIC: the station series that
+Obserwator exports or Archiwista hands off and the SoilGrids rasters that Kartograf
+downloads for ``soil hsg``. Their terms bind every product made with the data, so a
+result, a file Hydrolog writes and every view of the GUI carry, verbatim, the lines
+below (Nogat's standard, DEV-20.1 to DEV-20.10, decisions ECO-060, ECO-065 and
+ECO-068). This module is their one source in Hydrolog.
 
 Attribution lines, in the order of DEV-20.4:
 
 * :data:`IMGW_SOURCE` (S) and :data:`IMGW_PROCESSED` (P): data of
   danepubliczne.imgw.pl (archives, station series) and of hydro.imgw.pl; §5 ust. 3 and 4
   of the IMGW-PIB terms;
-* :data:`PMAXTP_SOURCE` (PS), :data:`PMAXTP_PROCESSED` (PP) and the monograph
-  :data:`PMAXTP_MONOGRAPH` (M): data of the PMAXTP project, whose own terms replace S
-  and P (ust. 1 and 2);
 * :data:`CHMU_SOURCE` (C) and :data:`CHMU_PROCESSED` (CP): ČHMÚ open data under CC BY
   4.0, whose §3(a)(1) asks for the creator, the address, the licence with its link and
   the fact of a modification, stated once and never how (ECO-071);
@@ -22,17 +19,18 @@ Attribution lines, in the order of DEV-20.4:
   GUGiK (G), which Hydrolog does not write, keeps its place before it.
 
 The terms lines (DEV-20.7), a link to each terms that apply, in their order:
-:data:`TERMS_DANEPUBLICZNE` (RD), :data:`TERMS_HYDRO` (RH), :data:`TERMS_PMAXTP` (RK);
-none for ČHMÚ and ISRIC, whose C and SG link their licence. No product restates the
-terms (ECO-065).
+:data:`TERMS_DANEPUBLICZNE` (RD) and :data:`TERMS_HYDRO` (RH); none for ČHMÚ and ISRIC,
+whose C and SG link their licence. No product restates the terms (ECO-065).
 
 Hydrolog processes every input it computes with, so a product always has the processed
 line of its provider: :class:`Attribution` turns the providers found in an input into
 their complete lines. It recognises the lines it knows (a final full stop and the
 surrounding blanks ignored; a ČHMÚ credit by its beginning, whatever its producer's
 wording after it) and carries any other line verbatim, after the known ones, so no
-producer's line is ever dropped. The lines Nogat retired (ECO-065) are read as what they
-stood for, so an input or an ``ATTRIBUTION.txt`` written before gives the current lines:
+producer's line is ever dropped: the lines of a depth of another provider or project (a
+design depth typed with its source) stay as they are given. The lines Nogat retired
+(ECO-065) are read as what they stood for, so an input or an ``ATTRIBUTION.txt`` written
+before gives the current lines:
 the line of hydro.imgw.pl (H) names its provider, the old „Regulamin: <address>” of a
 known terms becomes its new line, and IMGW-PIB's summary of its terms (N) and any other
 „Regulamin: …” line are dropped. A CP that said how the data were processed („Dane ČHMÚ
@@ -76,17 +74,12 @@ __all__ = [
     "CSV_COLUMNS",
     "IMGW_PROCESSED",
     "IMGW_SOURCE",
-    "PMAXTP_MONOGRAPH",
-    "PMAXTP_PROCESSED",
-    "PMAXTP_SOURCE",
-    "PMAXTP_TERMS_URL",
     "PROVIDERS",
     "SIDECAR_SUFFIX",
     "SOILGRIDS_SOURCE",
     "TERMS_COLUMN",
     "TERMS_DANEPUBLICZNE",
     "TERMS_HYDRO",
-    "TERMS_PMAXTP",
     "Attribution",
     "Provider",
     "attribution_text",
@@ -98,10 +91,10 @@ __all__ = [
     "retired_lines",
 ]
 
-Provider = Literal["imgw", "imgw_hydro", "pmaxtp", "chmu", "soilgrids"]
+Provider = Literal["imgw", "imgw_hydro", "chmu", "soilgrids"]
 """A provider whose terms Hydrolog knows: IMGW-PIB's public data
-(danepubliczne.imgw.pl), its hydrological service (hydro.imgw.pl), the PMAXTP project,
-ČHMÚ's open data, ISRIC's SoilGrids."""
+(danepubliczne.imgw.pl), its hydrological service (hydro.imgw.pl), ČHMÚ's open data,
+ISRIC's SoilGrids."""
 PROVIDERS: Final[tuple[str, ...]] = get_args(Provider)
 """The values of :data:`Provider`, in the order of their lines."""
 
@@ -109,25 +102,12 @@ _IMGW: Final = "Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytu
 _IMGW_GENITIVE: Final = (
     "Instytutu Meteorologii i Gospodarki Wodnej – Państwowego Instytutu Badawczego"
 )
-_PMAXTP_PAGE: Final = "https://klimat.imgw.pl/opady-maksymalne"
 
 IMGW_SOURCE: Final = f"Źródłem pochodzenia danych jest {_IMGW}"
 """S: the source of IMGW-PIB's data (§5 ust. 3 of the terms)."""
 IMGW_PROCESSED: Final = f"Dane {_IMGW_GENITIVE} zostały przetworzone"
 """P: the data of IMGW-PIB were processed (§5 ust. 4 of the terms)."""
 _HYDRO_TERMS_PAGE: Final = "https://hydro.imgw.pl/#/regulamin"
-PMAXTP_SOURCE: Final = f"{IMGW_SOURCE}, dane pochodzą ze strony {_PMAXTP_PAGE}"
-"""PS: the source of PMAXTP's data and the project's address (ust. 1 of its terms)."""
-PMAXTP_PROCESSED: Final = (
-    f"Dane {_IMGW_GENITIVE} pochodzące ze strony {_PMAXTP_PAGE} zostały przetworzone"
-)
-"""PP: the data of PMAXTP were processed (ust. 2 of its terms)."""
-PMAXTP_MONOGRAPH: Final = (
-    "„Modele probabilistyczne opadów maksymalnych o określonym czasie trwania i "
-    "prawdopodobieństwie przewyższenia – Projekt PMAXTP”, red. Bogdan Ozga-Zieliński, "
-    f"{_IMGW}, Warszawa 2022"
-)
-"""M: the monograph of the PMAXTP project, which its terms require (ust. 1)."""
 CHMU_SOURCE: Final = (
     "Źródło danych: Český hydrometeorologický ústav (ČHMÚ), https://opendata.chmi.cz, "
     "licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)"
@@ -146,10 +126,6 @@ TERMS_DANEPUBLICZNE: Final = (
 """RD: the terms of danepubliczne.imgw.pl."""
 TERMS_HYDRO: Final = f"Regulamin serwisu hydrologicznego IMGW-PIB: {_HYDRO_TERMS_PAGE}"
 """RH: the terms of hydro.imgw.pl."""
-TERMS_PMAXTP: Final = f"Regulamin danych PMAXTP: {_PMAXTP_PAGE}"
-"""RK: the terms of PMAXTP, a dialog on the project's page."""
-PMAXTP_TERMS_URL: Final = _PMAXTP_PAGE
-"""The page of PMAXTP whose dialog holds its terms."""
 
 ATTRIBUTION_FILE: Final = "ATTRIBUTION.txt"
 """The file of the lines beside files without a place of their own (DEV-20.5): at the
@@ -191,7 +167,6 @@ _RETIRED_PROVIDER_OF: Final[Mapping[str, str]] = {
 _RETIRED_TERMS: Final[Mapping[str, str]] = {
     "Regulamin: https://danepubliczne.imgw.pl/regulations": TERMS_DANEPUBLICZNE,
     f"Regulamin: {_HYDRO_TERMS_PAGE}": TERMS_HYDRO,
-    f"Regulamin: {_PMAXTP_PAGE}": TERMS_PMAXTP,
 }
 """The terms lines of before ECO-065 and the lines that replace them."""
 _RETIRED_NOTICE: Final = (
@@ -205,35 +180,27 @@ _RETIRED_NOTICE: Final = (
 _LINES: Final[Mapping[str, tuple[str, ...]]] = {
     "imgw": (IMGW_SOURCE, IMGW_PROCESSED),
     "imgw_hydro": (IMGW_SOURCE, IMGW_PROCESSED),
-    "pmaxtp": (PMAXTP_SOURCE, PMAXTP_PROCESSED, PMAXTP_MONOGRAPH),
     "chmu": (CHMU_SOURCE, CHMU_PROCESSED),
     "soilgrids": (SOILGRIDS_SOURCE,),
 }
 _TERMS: Final[Mapping[str, tuple[str, ...]]] = {
     "imgw": (TERMS_DANEPUBLICZNE,),
     "imgw_hydro": (TERMS_HYDRO,),
-    "pmaxtp": (TERMS_PMAXTP,),
     "chmu": (),
     "soilgrids": (),
 }
 _ORDER: Final = (
     IMGW_SOURCE,
     IMGW_PROCESSED,
-    PMAXTP_SOURCE,
-    PMAXTP_PROCESSED,
-    PMAXTP_MONOGRAPH,
     CHMU_SOURCE,
     CHMU_PROCESSED,
 )
 """The known attribution lines before GUGiK's (DEV-20.4)."""
-_TERMS_ORDER: Final = (TERMS_DANEPUBLICZNE, TERMS_HYDRO, TERMS_PMAXTP)
+_TERMS_ORDER: Final = (TERMS_DANEPUBLICZNE, TERMS_HYDRO)
 """The known terms lines, in the order of DEV-20.7."""
 _PROVIDER_OF: Final[Mapping[str, str]] = {
     IMGW_SOURCE: "imgw",
     IMGW_PROCESSED: "imgw",
-    PMAXTP_SOURCE: "pmaxtp",
-    PMAXTP_PROCESSED: "pmaxtp",
-    PMAXTP_MONOGRAPH: "pmaxtp",
     CHMU_SOURCE: "chmu",
     CHMU_PROCESSED: "chmu",
     SOILGRIDS_SOURCE: "soilgrids",
@@ -304,7 +271,7 @@ class Attribution:
 
         Parameters
         ----------
-        *providers : {"imgw", "imgw_hydro", "pmaxtp", "chmu", "soilgrids"}
+        *providers : {"imgw", "imgw_hydro", "chmu", "soilgrids"}
             The providers of the data.
 
         Returns
@@ -451,15 +418,15 @@ def provider_lines() -> dict[str, dict[str, list[str]]]:
 def retired_lines() -> dict[str, str | None]:
     """Return the lines retired by ECO-065, each with the line that replaces it.
 
-    For a client that keeps lines Hydrolog gave before (the GUI's kept PMAXTP depth, an
-    older hand-off) and shows them without a run, which would replace them.
+    For a client that keeps lines Hydrolog gave before (an older hand-off) and shows
+    them without a run, which would replace them.
 
     Returns
     -------
     dict
         ``{retired line: its current line, or None when it is dropped}``: H and N
-        go (S and P stand beside H), the old addresses of RD, RH and RK become the
-        new ones.
+        go (S and P stand beside H), the old addresses of RD and RH become the new
+        ones.
     """
     return {
         **dict.fromkeys(_RETIRED_PROVIDER_OF),

@@ -6,20 +6,20 @@ Weibull distribution are its special cases) fitted to annual minimum series,
 empirical plotting positions for low-flow frequency, and vectorised detection of
 drought sequences based on threshold exceedance.
 
-The annual minima are those of the *complete* Polish hydrological years (1 November
-- 31 October) of the daily series; a year in which a day has no value is skipped
-with a warning. The return periods of low flows are non-exceedance return periods
-(a flow equalled or undercut once in *T* years): the fitted quantiles
+The annual minima are those of the Polish hydrological years (1 November - 31 October)
+of the daily series with enough days with a value, by default 300 (ADR-0087); the other
+years are left out with a warning. The return periods of low flows are non-exceedance
+return periods (a flow equalled or undercut once in *T* years): the fitted quantiles
 (:class:`LowFlowFrequencyResult`) and the empirical plotting positions
-(:class:`statystyk._types.LowFlowEmpiricalFrequency`) follow the same convention.
+(:class:`statystyk.LowFlowEmpiricalFrequency`) follow the same convention.
 
 The general statistics the analysis builds on are Statystyk's (Nogat ECO-108): the
-maximum-likelihood fit of the GEV (:func:`statystyk.frequency.fit_maximum_likelihood`),
-the plotting positions (:mod:`statystyk._types`), the delta interval of the quantiles
-(:func:`statystyk.intervals.quantile_interval_delta`) and the runs of days below a
-threshold (:func:`statystyk.events.threshold_runs`). The Fisher-Tippett distribution of
-minima (:data:`SPECS`) and the low-flow sequences with their deficit volumes
-(:data:`TIER_B`) are Hydrolog's formulas.
+maximum-likelihood fit of the GEV (:func:`statystyk.fit_maximum_likelihood`), the
+plotting positions (:func:`statystyk.compute_non_exceedance_positions`), the delta
+interval of the quantiles (:func:`statystyk.quantile_interval_delta`) and the runs of
+days below a threshold (:func:`statystyk.threshold_runs`). The Fisher-Tippett
+distribution of minima (:data:`SPECS`) and the low-flow sequences with their deficit
+volumes (:data:`TIER_B`) are Hydrolog's formulas.
 
 References
 ----------
@@ -47,20 +47,23 @@ from typing import Final, NamedTuple
 import numpy as np
 from numpy.typing import NDArray
 from scipy.stats import genextreme, kstest
-from statystyk._types import (
+from statystyk import (
+    MIN_YEAR_DAYS,
+    AnnualExtremes,
+    ConfidenceInterval,
     EmpiricalFrequency,
+    FittedParameters,
     LowFlowEmpiricalFrequency,
+    annual_extremes,
     compute_non_exceedance_positions,
     compute_plotting_positions,
-)
-from statystyk.events import threshold_runs
-from statystyk.frequency import FittedParameters, fit_maximum_likelihood, gev_quantiles
-from statystyk.intervals import (
-    ConfidenceInterval,
     confidence_levels,
+    fit_maximum_likelihood,
+    gev_quantiles,
     interval_entries,
     intervals_not_computed,
     quantile_interval_delta,
+    threshold_runs,
 )
 from szkarpawa import JsonResultMixin, checked_inputs, checked_outputs
 from szkarpawa.nogat_formulas import (
@@ -90,9 +93,6 @@ from hydrolog._warnings import (
 )
 from hydrolog.exceptions import CalculationError, InvalidParameterError
 from hydrolog.statistics._hydrological_year import (
-    AnnualExtremes,
-    annual_extremes,
-    incomplete_years_details,
     on_daily_calendar,
 )
 
@@ -280,6 +280,9 @@ class LowFlowAnalysis:
         The confidence level, or distinct levels, of the intervals of the low-flow
         quantiles, each in (0, 1), by default 0.95 (``intervals`` of
         :meth:`fit_fisher_tippett`).
+    min_year_days : int, optional
+        The least number of days with a value of a year that has an annual minimum, 1
+        to 366, by default 300 (ADR-0087); 366 asks for every day.
 
     Raises
     ------
@@ -289,7 +292,7 @@ class LowFlowAnalysis:
 
     Notes
     -----
-    The annual minima are those of the *complete* hydrological years (see
+    The annual minima are those of the hydrological years with enough days (see
     :meth:`annual_minima`); a ``NaN`` flow and a day absent from ``dates`` are
     days without a value. The return periods of the results are non-exceedance
     return periods: a low flow of return period *T* is equalled or undercut once
@@ -316,6 +319,7 @@ class LowFlowAnalysis:
         return_periods: NDArray[np.float64] | None = None,
         *,
         confidence_level: float | Sequence[float] = 0.95,
+        min_year_days: int = MIN_YEAR_DAYS,
     ) -> None:
         daily_flows = np.asarray(daily_flows, dtype=np.float64)
         dates = np.asarray(dates)
@@ -336,41 +340,39 @@ class LowFlowAnalysis:
             else _DEFAULT_RETURN_PERIODS.copy()
         )
         self._levels = confidence_levels(confidence_level)
+        self._min_year_days = min_year_days
 
     # ------------------------------------------------------------------
     # Public methods
     # ------------------------------------------------------------------
 
     def annual_minima(self) -> NDArray[np.float64]:
-        """Extract annual minimum flows (one per complete hydrological year).
+        """Extract annual minimum flows (one per hydrological year that counts).
 
-        Uses the Polish hydrological year (Nov 1 – Oct 31). Only *complete* years
-        are used: a year is complete when the series has a value for every day of
-        it (365 days, or 366 when it contains 29 February; a ``NaN`` flow is a day
-        without a value). The minimum of a year with missing days may be higher
-        than the true one and would bias the low-flow quantiles, so such a year is
-        skipped and named in a warning (WMO No. 1029, 2009, and KZGW, 2017, take
-        whole years of observations for annual extremes). A calendar-year series
-        (1 January - 31 December) therefore loses its first hydrological year
-        (which lacks November and December) and its last one (which holds only
-        those two months).
+        Uses the Polish hydrological year (Nov 1 – Oct 31). A year counts when at
+        least ``min_year_days`` of its days have a value (a ``NaN`` flow is a day
+        without one) and the record neither begins nor ends inside it
+        (:func:`statystyk.annual_extremes`). The minimum of a year with missing days
+        may be higher than the true one. The other years are left out and named in a
+        warning. A calendar-year series (1 January - 31 December) loses its first
+        hydrological year (which lacks November and December) and its last one (which
+        holds only those two months).
 
         Returns
         -------
         NDArray[np.float64]
-            Array of annual minima, one value per complete hydrological year,
+            Array of annual minima, one value per hydrological year that counts,
             sorted by hydrological year.
 
         Raises
         ------
         CalculationError
-            If the series has no complete hydrological year.
+            If the series has no hydrological year that counts.
 
         Warns
         -----
         UserWarning
-            If incomplete years were skipped, and if fewer than 10 complete
-            years are available.
+            If years were left out, and if fewer than 10 years count.
 
         Notes
         -----
@@ -380,9 +382,16 @@ class LowFlowAnalysis:
         only November and December 2020, with a minimum above the true annual one).
         """
         extremes = self._annual_extremes()
-        if extremes.incomplete:
+        if extremes.left_out:
             warnings.warn(
-                IncompleteYears(**incomplete_years_details(extremes)), stacklevel=2
+                IncompleteYears(
+                    skipped=len(extremes.left_out),
+                    total=len(extremes.left_out) + len(extremes.years),
+                    years=extremes.incomplete_years,
+                    days_with_data=[item.days_with_data for item in extremes.left_out],
+                    days_in_year=[item.days_in_year for item in extremes.left_out],
+                ),
+                stacklevel=2,
             )
         years = len(extremes.years)
         if years < _MIN_RELIABLE_YEARS:
@@ -403,7 +412,7 @@ class LowFlowAnalysis:
         likelihood from the *negated* minima with :data:`scipy.stats.genextreme`
         (Fisher & Tippett 1928; Gumbel 1958; Coles 2001, ch. 3), by Statystyk's
         search of maximum likelihood
-        (:func:`statystyk.frequency.fit_maximum_likelihood`: the standardised
+        (:func:`statystyk.fit_maximum_likelihood`: the standardised
         sample, the L-moments' start, run again until it gains nothing). The
         quantile of the minima with non-exceedance probability
         ``p = 1/T`` is ``Q_T = -genextreme.isf(p, c, loc=-loc, scale=scale)``, the
@@ -417,7 +426,7 @@ class LowFlowAnalysis:
         Raises
         ------
         CalculationError
-            If the series has no complete hydrological year.
+            If the series has no hydrological year that counts.
         InvalidParameterError
             If the annual minima are refused by the spec ``fisher_tippett_minima``:
             ``details.reason`` ``precondition_failed`` with ``details.constraint``
@@ -430,10 +439,10 @@ class LowFlowAnalysis:
         Warns
         -----
         UserWarning
-            If incomplete years were skipped or fewer than 10 complete years are
-            available (see :meth:`annual_minima`), quantiles are left out as
-            negative discharges (``negative_quantiles``), or an interval or bound is
-            not computed (``interval_not_computed``).
+            If years were left out or fewer than 10 years count (see
+            :meth:`annual_minima`), quantiles are left out as negative discharges
+            (``negative_quantiles``), or an interval or bound is not computed
+            (``interval_not_computed``).
 
         Notes
         -----
@@ -532,7 +541,7 @@ class LowFlowAnalysis:
         Raises
         ------
         CalculationError
-            If the series has no complete hydrological year.
+            If the series has no hydrological year that counts.
         InvalidParameterError
             If ``method`` is not one of the supported options.
         """
@@ -558,7 +567,7 @@ class LowFlowAnalysis:
 
         The flows are laid on the calendar of their dates: a day whose date is
         absent or whose flow is ``NaN`` has no value, is never below the threshold
-        and counts as a gap day (:func:`statystyk.events.threshold_runs`), so a
+        and counts as a gap day (:func:`statystyk.threshold_runs`), so a
         series with gaps in the record has its sequences across them.
 
         Parameters
@@ -651,22 +660,24 @@ class LowFlowAnalysis:
     # ------------------------------------------------------------------
 
     def _annual_extremes(self) -> AnnualExtremes:
-        """Annual minima of the complete hydrological years of the series.
+        """Annual minima of the hydrological years of the series that count.
 
         Raises
         ------
         CalculationError
-            If the series has no complete hydrological year.
+            If the series has no hydrological year that counts.
         """
-        extremes = annual_extremes(self._flows, self._dates, "min")
+        extremes = annual_extremes(
+            self._flows, self._dates, "min", min_year_days=self._min_year_days
+        )
         if len(extremes.years) == 0:
             raise CalculationError(
-                "The series has no complete hydrological year (1 November - "
-                "31 October with a value for every day), so there are no annual "
-                "minima",
+                "The series has no hydrological year (1 November - 31 October) with "
+                f"at least {self._min_year_days} days with a value that the record "
+                "neither begins nor ends inside, so there are no annual minima",
                 details={"incomplete_years": extremes.incomplete_years},
-                hint="Provide at least one full hydrological year of daily values "
-                "without gaps.",
+                hint="Give a longer record, or lower min_year_days for years with "
+                "gaps.",
             )
         return extremes
 
@@ -750,7 +761,20 @@ def _fisher_tippett(
 ) -> LowFlowFrequencyResult:
     """Return the fit of :func:`fit_fisher_tippett_minima`, its K-S and intervals."""
     variable = "discharge" if discharge else "stage"
-    fit = fisher_tippett_minima(minima, periods, variable)
+    try:
+        fit = fisher_tippett_minima(minima, periods, variable)
+    except InvalidParameterError as exc:
+        zeros = int(np.count_nonzero(np.asarray(minima) == 0.0))
+        unfitted = ("likelihood_has_a_maximum", "values_not_all_equal")
+        if not discharge or zeros < 2 or exc.details.get("constraint") not in unfitted:
+            raise
+        raise InvalidParameterError(
+            f"{zeros} of the {len(minima)} annual minima are 0: the river runs dry in "
+            "those years, and a continuous distribution fits no repeated zeros",
+            details={**exc.details, "zero_minima": zeros, "minima": len(minima)},
+            hint="Describe such a river by the share of its dry years and its low-flow "
+            "sequences below a threshold (`stats low-flow-sequences`).",
+        ) from None
     fitted = genextreme(fit.shape, loc=0.0 - fit.loc, scale=fit.scale)
     # K-S test (informational; invalid when parameters estimated from data).
     # The statistic is the same for a sample and its mirror image.
@@ -828,7 +852,7 @@ _NEGATED: Final = (
 def _negated_fit(minima: NDArray[np.float64]) -> FittedParameters | None:
     """Return the maximum-likelihood GEV of the negated minima, None without one.
 
-    Statystyk's :func:`~statystyk.frequency.fit_maximum_likelihood` refuses a sample
+    Statystyk's :func:`~statystyk.fit_maximum_likelihood` refuses a sample
     whose likelihood has no maximum its search settles on (its precondition
     ``likelihood_has_a_maximum``), the only one of its preconditions the negated
     minima can fail once those of ``fisher_tippett_minima`` before it hold. Its

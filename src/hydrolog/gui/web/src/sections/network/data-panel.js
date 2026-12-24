@@ -3,7 +3,7 @@
 // („Wczytaj z Hydrografa”, which opens every network here), the subcatchments of a
 // hand-off added to it („Dodaj zlewnię z Hydrografa”), or saved as a network or a draft;
 // its name and description, then its time step and its rainfall, Hydrogram zlewni's step 2
-// bound to the network („Brak”, PMAXTP, a design
+// bound to the network („Brak”, a design
 // hyetograph or a series at the network's step); the files it reads, read in the browser),
 // 2 its nodes (a list that chooses a node, with each node's peak after „Oblicz sieć”, and
 // „Dodaj węzeł”) and 3 the chosen node: where it came from when it came in a hand-off (its
@@ -34,7 +34,7 @@ import { BrowserFile, controlId, DescriptionField, FieldSlot, NodeForm } from ".
 const NETWORK_PREFIX = "net";
 
 /** The sources of the network's rainfall. */
-const RAIN_KINDS = Object.freeze(["none", "pmaxtp", "design", "series"]);
+const RAIN_KINDS = Object.freeze(["none", "design", "series"]);
 
 /**
  * A step of the panel: a numbered, collapsible section.
@@ -143,7 +143,7 @@ function NewButton({ onNew }) {
  * @param {object} props see DataPanel
  * @returns {object} the step
  */
-function NetworkStep({ state, forms, problems, summary, files, note, actions, pmaxtp, onNetwork, onRun, onLoad, onCompanions, onSave, onNew, canSave, complete }) {
+function NetworkStep({ state, forms, problems, summary, files, note, actions, onNetwork, onRun, onLoad, onCompanions, onSave, onNew, canSave, complete }) {
   const fileInput = useRef(null);
   const companions = useRef(null);
   const layout = networkLayout(forms);
@@ -221,7 +221,6 @@ function NetworkStep({ state, forms, problems, summary, files, note, actions, pm
       warnings=${{}}
       required=${rainRequirements(network)}
       set=${(patch) => onNetwork({ ...network, ...patch })}
-      pmaxtp=${pmaxtp}
       timestep=${null}
       infoValues=${values}
       valuesField=${valuesField}
@@ -348,8 +347,7 @@ function NodeList({ skeleton, words, values, wrong, selected, onSelect, onAdd })
  *   handoff/mapping.js networkOrigins), `problems` (by node, and `network`), `summary`,
  *   `files` (the files read in the browser: their `names`, what the network takes from
  *   them as `use`, files.js fileUse, and `onRead`, which reads one more and gives the name
- *   it is kept by), `note` (of the last load), `pmaxtp` (the depth of the
- *   network's PMAXTP, whether it is being fetched and how to fetch it again: usePmaxtp),
+ *   it is kept by), `note` (of the last load),
  *   `canSave` (whether there is a node to save), `complete` (whether it is a network or a
  *   draft), `offer` (a junction offered in „Odpływa do”), `actions` (the section's edits
  *   of the structure), and the handlers `onNetwork`, `onRun`, `onNode`, `onCommit` (a
@@ -420,13 +418,12 @@ export function DataPanel(props) {
  * source and the summary of its step.
  *
  * @param {object} network the network's values
- * @param {number|null} depth the depth of its PMAXTP [mm], null while unknown
  * @returns {string|null} e.g. „Opad sieci z kroku 1 · Hietogram: 30 mm · 1 h.”, null when
  *   the network has no rainfall („Brak”)
  */
-export function networkRainWords(network, depth) {
+export function networkRainWords(network) {
   if (!hasOwnRainfall(network)) return null;
-  return t(texts.form.networkRain, { source: rainTexts.rain.sources[network.rain_source], words: rainWords(network, depth) });
+  return t(texts.form.networkRain, { source: rainTexts.rain.sources[network.rain_source], words: rainWords(network) });
 }
 
 /**

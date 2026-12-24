@@ -11,8 +11,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
-from szkarpawa import RangeCheck
-from szkarpawa.catalog.spec import Lang
+from szkarpawa import Lang, RangeCheck
 
 from hydrolog._ranges import TC_INPUTS, typical_range, typical_ranges
 

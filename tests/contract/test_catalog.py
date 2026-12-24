@@ -376,9 +376,7 @@ class TestInvariants:
             assert command.effects.read_only is (not writes), command.name
             assert command.effects.writes == ("replace" if writes else "none")
             assert command.effects.destructive is writes
-            # Only the PMAXTP of IMGW-PIB uses the network (ADR-0018)
-            network = command.name == "precip pmaxtp"
-            assert command.effects.network is network, command.name
+            assert command.effects.network is False, command.name  # ADR-0083
 
     def test_a_command_with_check_is_its_own_check_and_the_others_have_none(self):
         """Every writing command plans itself; ``gui serve`` plans where it serves."""
@@ -465,6 +463,14 @@ class TestOperations:
         for name, parameter in inspect.signature(function).parameters.items():
             if parameter.default is parameter.empty:
                 assert name in required, name
+
+    def test_a_default_of_an_option_is_the_operations(self, command):
+        """The catalog writes its defaults out; the library must not run on others."""
+        _, function = _operation(command)
+        parameters = inspect.signature(function).parameters
+        for option in command.options:
+            if option.default is not None:
+                assert parameters[option.name].default == option.default, option.name
 
 
 def test_a_command_removed_in_0_15_0_is_an_unknown_command(capsys):

@@ -1,37 +1,25 @@
 """The network's rainfall first in „Sieć i trasowanie”.
 
 „Nowa sieć” opens step 1 with the name, the description, the network's time
-step and „Opad sieci” (Hydrogram zlewni's step 2, PMAXTP at first), and the empty canvas
-says to give that rainfall first. The network's PMAXTP depth is fetched once at its
-point, p and duration (``precip pmaxtp``, its options in the query), kept with the
-stored inputs (``hydrolog-gui/network/1``) and not fetched again after a reload.
-PMAXTP's Euler II is written with the depths of every duration of its p
-(``depth_duration_mm``), computes, and opens again from the saved file as „Hietogram”
-with that curve; without the curve
-Hydrolog's refusal says why. A subcatchment made from rainfall in a network without a
-rainfall („Brak”) is the problem „Brak opadu” of its node, and „Oblicz sieć” sends
-nothing until the network has a rainfall. Every section mounted with Sieć's network
-open, a subcatchment chosen (its panel beside „Dane”), keeps the page's ids
-unique.
+step and „Opad sieci” (Hydrogram zlewni's step 2, a design hyetograph at first), and the
+empty canvas says to give that rainfall first. An Euler II storm takes its typed
+depth-duration curve: the document gets the curve (``depth_duration_mm``) with its depth
+at the duration as ``total_mm``, computes, and opens again from the saved file with that
+curve; without the curve its field asks for it. A network the browser kept with a source
+of rainfall of earlier versions opens with „Hietogram” and no depth. A subcatchment made
+from rainfall in a network without a rainfall („Brak”) is the problem „Brak opadu” of
+its node, and „Oblicz sieć” sends nothing until the network has a rainfall. Every
+section mounted with Sieć's network open, a subcatchment chosen (its panel beside
+„Dane”), keeps the page's ids unique.
 """
 
 import json
 import re
 from pathlib import Path
-from urllib.parse import parse_qsl, urlsplit
 
 from playwright.sync_api import Page, Request, expect
 
-from hydrolog._attribution import provider_lines
-from tests.e2e.conftest import (
-    KAMIENNIK_POINT,
-    Tab,
-    input_text,
-    load_network,
-    pmaxtp_curve,
-    sources_listed,
-    sources_shown,
-)
+from tests.e2e.conftest import Tab, input_text, load_network
 from tests.e2e.test_network import BADGE, NODE, ROUTE, compute, open_section
 from tests.e2e.test_network_editor import (
     PANEL,
@@ -46,7 +34,8 @@ from tests.e2e.test_network_editor import (
 STEP = f'{SECTION} [data-step="network"]'
 RAIN = f'{STEP} [data-rain-part="net"]'
 STORED = "hydrolog-gui/network/1"
-PMAXTP = "/api/v1/precip/pmaxtp"
+CURVE = {"5": 8, "15": 14.5, "30": 20, "60": 26.25, "120": 33}
+"""A depth-duration curve [mm] by duration [min]: h(60) = 26.25 mm, h(120) = 33 mm."""
 # The parts of step 1 in the order of the page: the name, the description, the time step
 # and the network's rainfall
 ORDER = """() => {
@@ -88,12 +77,11 @@ def test_a_new_network_opens_at_its_rainfall(tab: Tab) -> None:
     rain = page.locator(RAIN)
     expect(rain).to_be_visible()
     expect(rain.locator("h4")).to_contain_text("Opad sieci")
-    expect(rain.get_by_role("radio", name="PMAXTP", exact=True)).to_have_attribute(
-        "aria-checked", "true"
+    sources = rain.locator('[aria-labelledby="net-rain-source-label"]')
+    expect(sources.get_by_role("radio")).to_have_text(
+        ["Brak", "Hietogram", "Własna seria"]
     )
-    expect(rain.get_by_role("radio").filter(has_text="Brak")).to_have_attribute(
-        "aria-checked", "false"
-    )
+    expect(sources.locator('[aria-checked="true"]')).to_have_text("Hietogram")
     # The network's time step only: „Opad sieci” has none of its own
     expect(page.locator(f'{STEP} [data-field="timestep_min"]')).to_have_count(1)
     expect(page.locator('[data-canvas="empty"]')).to_contain_text(
@@ -101,82 +89,66 @@ def test_a_new_network_opens_at_its_rainfall(tab: Tab) -> None:
     )
 
 
-def test_the_networks_pmaxtp_depth_is_fetched_once_and_kept(tab: Tab) -> None:
+def test_a_network_kept_with_a_source_of_earlier_versions_asks_for_the_depth(
+    tab: Tab,
+) -> None:
     page = start(tab)
-    fetches = requests_to(page, PMAXTP)
-    page.locator("#net-pmaxtp_latitude").fill(input_text(KAMIENNIK_POINT["latitude"]))
-    page.locator("#net-pmaxtp_longitude").fill(input_text(KAMIENNIK_POINT["longitude"]))
-    page.locator("#net-pmaxtp_probability_pct").select_option("1")
-    page.locator("#net-pmaxtp_duration_min").select_option("720")
-    depth = page.locator("#net-pmaxtp_depth")
-    expect(depth).to_have_value("101,82")
-    expect(page.locator(RAIN).locator("h4 .meta")).to_have_text(
-        "101,8 mm · 12 h · p 1%"
+    page.locator("#net-total_mm").fill("33")
+    page.locator("#net-duration_min").fill("120")
+    page.wait_for_function(
+        "(key) => JSON.parse(localStorage.getItem(key))?.network?.duration_min"
+        " === '120'",
+        arg=STORED,
     )
-    options = {
-        **KAMIENNIK_POINT,
-        "duration_min": 720,
-        "probability_percent": 1,
-        "method": "POT",
-    }
-    assert [dict(parse_qsl(urlsplit(request.url).query)) for request in fetches] == [
-        {name: str(value) for name, value in options.items()}
-    ]
-    # The section keeps its state by an effect after the next frame, later on a slower
-    # runner: wait for the fetched depth to be kept
-    fetched = "(key) => JSON.parse(localStorage.getItem(key))?.network?.pmaxtp_fetched"
-    page.wait_for_function(f"(key) => ({fetched})(key)?.depth_mm != null", arg=STORED)
-    # The answer's lines and the depths of every duration at p are kept with the depth
-    pmaxtp = provider_lines()["pmaxtp"]
-    assert page.evaluate(fetched, STORED) == {
-        **options,
-        "depth_mm": 101.82,
-        "depth_duration_mm": pmaxtp_curve("1"),
-        **pmaxtp,
-    }
-    # The network's strip shows the depth's lines before any run: PS and PP, every line
-    # in its dialog
-    assert sources_shown(page, SECTION) == pmaxtp["attribution"][:2]
-    assert sources_listed(page, SECTION) == [
-        *pmaxtp["attribution"],
-        *pmaxtp["terms_notice"],
-    ]
-    # Remembered with the inputs: a reload shows it without a fetch
+    page.evaluate(
+        """(key) => {
+          const kept = JSON.parse(localStorage.getItem(key));
+          kept.network.rain_source = 'atlas';
+          kept.network.atlas_duration_min = '720';
+          localStorage.setItem(key, JSON.stringify(kept));
+        }""",
+        STORED,
+    )
     page.reload()
-    expect(depth).to_have_value("101,82")
-    page.wait_for_timeout(1000)
-    assert len(fetches) == 1
+    rain = page.locator(RAIN)
+    expect(
+        rain.locator('[aria-labelledby="net-rain-source-label"] [aria-checked="true"]')
+    ).to_have_text("Hietogram")
+    expect(page.locator("#net-total_mm")).to_have_value("")
+    expect(rain.locator("h4 .meta")).to_have_text("brak danych")
 
 
-def test_pmaxtps_euler_ii_writes_its_curve_and_opens_again_with_it(
+def test_a_typed_euler_ii_writes_its_curve_and_opens_again_with_it(
     tab: Tab, tmp_path: Path
 ) -> None:
     page = open_section(tab)
     rain = page.locator(RAIN)
     shapes = rain.locator('[aria-labelledby="net-shape-label"]')
-    rain.get_by_role("radio", name="PMAXTP", exact=True).click()
-    page.locator("#net-pmaxtp_latitude").fill(input_text(KAMIENNIK_POINT["latitude"]))
-    page.locator("#net-pmaxtp_longitude").fill(input_text(KAMIENNIK_POINT["longitude"]))
-    page.locator("#net-pmaxtp_probability_pct").select_option("1")
-    page.locator("#net-pmaxtp_duration_min").select_option("60")
+    curve = page.locator("#net-depth_duration_mm")
+    rain.get_by_role("radio", name="Hietogram", exact=True).click()
+    page.locator("#net-total_mm").fill("")
+    page.locator("#net-duration_min").fill("60")
     shapes.get_by_role("radio", name="Euler II", exact=True).click()
-    expect(page.locator("#net-pmaxtp_depth")).to_have_value("46,28")
-    expect(rain.locator('[data-euler="pmaxtp"]')).to_contain_text("0,3·D")
+    curve.fill("\n".join(f"{d}; {input_text(h)}" for d, h in CURVE.items()))
+    expect(rain.locator('[data-field="depth_duration_mm"] .aux')).to_have_text(
+        "5 czasów trwania, od 5 min do 2 h"
+    )
+    expect(rain.locator("h4 .meta")).to_have_text("26,3 mm · 1 h")
     expect(rain.locator('[data-field="peak_position"]')).to_have_count(0)
-    # The document's rainfall: the PMAXTP depth of D and the depths of every duration
+    # The document's rainfall: the curve and its depth at the duration
     storm = {
         "kind": "design",
         "hyetograph_type": "euler_ii",
-        "total_mm": 46.28,
+        "total_mm": 26.25,
         "duration_min": 60,
-        "depth_duration_mm": pmaxtp_curve("1"),
+        "depth_duration_mm": CURVE,
     }
     sent = (compute(page).request.post_data_json or {})["network"]
     assert sent["rainfall"] == storm
     peak = page.locator('[data-tiles="network"] [data-tile="peak"] .v').inner_text()
 
-    # Saved, cleared and opened again: „Hietogram” Euler II with the file's curve, which
-    # computes the same network
+    # Saved, cleared and opened again: Euler II with the file's curve, which computes
+    # the same network
     with page.expect_download() as saved:
         page.get_by_role("button", name="Zapisz sieć").click()
     saved.value.save_as(tmp_path / "network.json")
@@ -192,8 +164,8 @@ def test_pmaxtps_euler_ii_writes_its_curve_and_opens_again_with_it(
     expect(shapes.get_by_role("radio", name="Euler II", exact=True)).to_have_attribute(
         "aria-checked", "true"
     )
-    expect(rain.locator('[data-euler="curve"]')).to_contain_text(
-        "16 czasów trwania, od 5 min do 72 h"
+    expect(rain.locator('[data-field="depth_duration_mm"] .aux')).to_have_text(
+        "5 czasów trwania, od 5 min do 2 h"
     )
     sent = (compute(page).request.post_data_json or {})["network"]
     assert sent["rainfall"] == storm
@@ -201,18 +173,22 @@ def test_pmaxtps_euler_ii_writes_its_curve_and_opens_again_with_it(
         peak
     )
 
-    # Without its curve the file still opens as it is: Euler II is not offered, the note
-    # says why, and Hydrolog's refusal stands among the problems
+    # Without its curve the file still opens as it is; the field asks for the curve and
+    # „Oblicz sieć” sends nothing
     del document["rainfall"]["depth_duration_mm"]
     (tmp_path / "bez-krzywej.json").write_text(json.dumps(document), encoding="utf-8")
     page.locator(SECTION).get_by_role("button", name="Wyczyść").click()
     load_network(page, tmp_path / "bez-krzywej.json")
     expect(page.locator("svg.schem g.node")).to_have_count(8)
-    expect(shapes.get_by_role("radio")).to_have_text(["Blokowy", "Trójkątny", "Beta"])
-    expect(rain.locator('[data-euler="none"]')).to_be_visible()
-    expect(page.locator('[data-list="problems"]')).to_contain_text(
-        "Euler II buduje się z krzywej wysokość–czas trwania"
+    expect(curve).to_have_value("")
+    runs = requests_to(page, ROUTE)
+    page.get_by_role("button", name="Oblicz sieć").click()
+    expect(rain.locator('[data-field="depth_duration_mm"] .err')).to_contain_text(
+        "· required"
     )
+    expect(page.locator(BADGE)).to_have_attribute("data-state", "invalid")
+    page.wait_for_timeout(500)
+    assert runs == []
 
 
 def test_a_subcatchment_without_any_rainfall_is_a_problem_of_its_node(

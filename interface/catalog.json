@@ -116,19 +116,19 @@
           "description": "USDA hydrologic soil group (HSG); the `soil` commands derive HSG from soil data.",
           "enum": [
             {
-              "meaning": "Low runoff potential: typically sand or gravel, < 10% clay.",
+              "meaning": "Low runoff potential: typically gravel, sand, or loamy sand without a denser layer below.",
               "value": "A"
             },
             {
-              "meaning": "Moderately low: typically loamy sand or sandy loam.",
+              "meaning": "Moderately low: typically sandy loam.",
               "value": "B"
             },
             {
-              "meaning": "Moderately high: typically loam, silt loam, sandy clay loam, clay loam or silty clay loam.",
+              "meaning": "Moderately high: typically loam, silt loam, silt, sandy clay loam, clay loam or silty clay loam.",
               "value": "C"
             },
             {
-              "meaning": "High: typically clayey, > 40% clay, or a shallow restriction or water table (NEH 630 ch. 7).",
+              "meaning": "High: typically sandy clay, silty clay or clay, or a shallow restriction or water table (NEH 630 ch. 7).",
               "value": "D"
             }
           ],
@@ -140,10 +140,10 @@
             "pl": {
               "description": "Hydrologiczna grupa gleby (HSG) wg USDA; HSG z danych glebowych liczą komendy grupy `soil`.",
               "enum": {
-                "A": "Mały potencjał odpływu: zwykle piasek lub żwir, < 10% iłu.",
-                "B": "Umiarkowanie mały: zwykle piasek gliniasty lub glina piaszczysta.",
-                "C": "Umiarkowanie duży: zwykle glina, glina pylasta, glina piaszczysto-ilasta, glina ilasta lub glina pylasto-ilasta.",
-                "D": "Duży: zwykle ilaste, > 40% iłu, lub płytka warstwa nieprzepuszczalna lub woda gruntowa (NEH 630 rozdz. 7)."
+                "A": "Mały potencjał odpływu: zwykle żwir, piasek lub piasek gliniasty bez gęstszej warstwy pod spodem.",
+                "B": "Umiarkowanie mały: zwykle glina piaszczysta.",
+                "C": "Umiarkowanie duży: zwykle glina, pył gliniasty, pył, glina piaszczysto-ilasta, glina ilasta lub glina pylasto-ilasta.",
+                "D": "Duży: zwykle ił piaszczysty, ił pylasty lub ił, albo płytka warstwa nieprzepuszczalna lub woda gruntowa (NEH 630 rozdz. 7)."
               }
             }
           },
@@ -1150,7 +1150,7 @@
     },
     {
       "check": null,
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "Returns the `hydrolog-commands/1` document: options with types, units, bounds and enum meanings, result schema, computation version, effects, rules, examples and errors. Give `command` for one command, with the typical ranges it checks (`typical_ranges`); without it the catalog is paged (`limit`, `cursor`). Not for choosing a command: use `commands list`.",
       "effects": {
         "destructive": false,
@@ -1212,10 +1212,10 @@
         },
         {
           "default": 5,
-          "description": "Number of commands on one page.",
+          "description": "Most commands on one page; a page also ends before 20,000 characters.",
           "i18n": {
             "pl": {
-              "description": "Liczba komend na jednej stronie."
+              "description": "Najwięcej komend na jednej stronie; strona kończy się też przed 20 tys. znaków."
             }
           },
           "max": 50,
@@ -1253,8 +1253,8 @@
     },
     {
       "check": null,
-      "computation_version": 1,
-      "description": "Reports each setting (`lang`, `log_level`, `data_dir`, `state_dir`, `request_limit`, `request_window`) with its value and source (command line, environment, nogat.toml or default), the settings file, whether each credential variable is set (never its value) and the store root (none: the tool has no store). Use it to explain a setting; it changes nothing.",
+      "computation_version": 2,
+      "description": "Reports each setting (`lang`, `log_level`, `data_dir`, `state_dir` and the server's) with its value and source (command line, environment, nogat.toml or default), the settings file, the key file each credential comes from (never its value) and the store root (none: the tool has no store). Use it to explain a setting; it changes nothing.",
       "effects": {
         "destructive": false,
         "idempotent": true,
@@ -1263,7 +1263,8 @@
         "writes": "none"
       },
       "errors": [
-        "validation_error"
+        "validation_error",
+        "io_error"
       ],
       "examples": [
         {
@@ -1271,12 +1272,10 @@
           "result": {
             "credentials": [
               {
-                "name": "HYDROLOG_API_KEY",
-                "present": false
+                "name": "HYDROLOG_FRONT_KEY"
               },
               {
-                "name": "HYDROLOG_API_KEY_FILE",
-                "present": false
+                "name": "HYDROLOG_API_KEY"
               }
             ],
             "store": null
@@ -1289,10 +1288,10 @@
       "function": "szkarpawa.catalog.config.config_show",
       "i18n": {
         "pl": {
-          "description": "Podaje każde ustawienie (`lang`, `log_level`, `data_dir`, `state_dir`, `request_limit`, `request_window`) z wartością i źródłem (linia poleceń, środowisko, nogat.toml albo domyślne), plik ustawień, czy ustawiono każdą zmienną danych uwierzytelniających (nigdy jej wartość) i katalog magazynu (brak: narzędzie nie ma magazynu). Wyjaśnia ustawienie; niczego nie zmienia.",
+          "description": "Podaje każde ustawienie (`lang`, `log_level`, `data_dir`, `state_dir` i ustawienia serwera) z wartością i źródłem (linia poleceń, środowisko, nogat.toml albo domyślne), plik ustawień, plik klucza, z którego pochodzą każde dane uwierzytelniające (nigdy ich wartość), i katalog magazynu (brak: narzędzie nie ma magazynu). Wyjaśnia ustawienie; niczego nie zmienia.",
           "rules": [
             "Z `settings[].source` odczytasz, skąd wynika wartość.",
-            "Narzędzie nie ma magazynu: `store` to null. Dane uwierzytelniające mają tylko `present`, nigdy wartości."
+            "Narzędzie nie ma magazynu: `store` to null. Dane uwierzytelniające mają `state` i `files`, dwa miejsca odczytu, nigdy wartości."
           ],
           "summary": "Pokaż obowiązujące ustawienia narzędzia i źródło każdego."
         }
@@ -1311,7 +1310,7 @@
       },
       "rules": [
         "Read `settings[].source` to see why a value applies.",
-        "The tool has no store: `store` is null. A credential shows `present`, never its value."
+        "The tool has no store: `store` is null. A credential shows its `state` and `files`, the two places it is read from, never its value."
       ],
       "summary": "Show the effective settings of the tool and the source of each."
     },
@@ -1422,7 +1421,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Design hydrograph from a hyetograph or rainfall series, SCS-CN and a unit hydrograph (`uh_model`). Catchment: a watershed or `area_km2` + `cn`. Not for observed series (Obserwator) or losses only (`scs effective`). Returns peak, volume, balance, series.",
       "effects": {
         "destructive": false,
@@ -1848,7 +1847,7 @@
           "type": "number"
         },
         {
-          "description": "Depth-duration curve of one probability for `euler_ii`: an object of duration [min] to depth [mm], e.g. `{\"5\": 8.48, \"10\": 12.16, ...}` or the `depth_duration_mm` of `precip pmaxtp`; not decreasing, from the time step to `duration_min`. Durations between its points are interpolated linearly in ln D. The blocks are its increments in the order of the durations: the first in the peak interval, the next before it back to t = 0, the rest after it (as itwh does; for an IDF curve the increments sorted from the largest).",
+          "description": "Depth-duration curve of one probability for `euler_ii`: an object of duration [min] to depth [mm], e.g. `{\"5\": 8.48, \"10\": 12.16, ...}`; not decreasing, from the time step to `duration_min`. Durations between its points are interpolated linearly in ln D. The blocks are its increments in the order of the durations: the first in the peak interval, the next before it back to t = 0, the rest after it (as itwh does; for an IDF curve the increments sorted from the largest).",
           "examples": [
             {
               "10": 12.16,
@@ -1863,7 +1862,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Krzywa wysokość–czas trwania jednego prawdopodobieństwa dla `euler_ii`: obiekt czas trwania [min] → wysokość [mm], np. `{\"5\": 8.48, \"10\": 12.16, ...}` albo `depth_duration_mm` z `precip pmaxtp`; niemalejąca, od kroku czasowego do `duration_min`. Czasy między jej punktami są interpolowane liniowo względem ln D. Bloki to jej przyrosty w kolejności czasów trwania: pierwszy w przedziale szczytu, kolejne przed nim do t = 0, reszta po nim (jak itwh; dla krzywej IDF to przyrosty uporządkowane malejąco)."
+              "description": "Krzywa wysokość–czas trwania jednego prawdopodobieństwa dla `euler_ii`: obiekt czas trwania [min] → wysokość [mm], np. `{\"5\": 8.48, \"10\": 12.16, ...}`; niemalejąca, od kroku czasowego do `duration_min`. Czasy między jej punktami są interpolowane liniowo względem ln D. Bloki to jej przyrosty w kolejności czasów trwania: pierwszy w przedziale szczytu, kolejne przed nim do t = 0, reszta po nim (jak itwh; dla krzywej IDF to przyrosty uporządkowane malejąco)."
             }
           },
           "name": "depth_duration_mm",
@@ -1871,10 +1870,10 @@
           "type": "object"
         },
         {
-          "description": "File with the curve for `euler_ii` instead of `depth_duration_mm`: CSV `duration_min,depth_mm` or JSON (such an object, a table, or what `precip pmaxtp --json` prints, whose attribution the result carries).",
+          "description": "File with the curve for `euler_ii` instead of `depth_duration_mm`: CSV `duration_min,depth_mm` or JSON (such an object, alone or as `depth_duration_mm`, or a table); the result carries the attribution lines of the file.",
           "i18n": {
             "pl": {
-              "description": "Plik z krzywą dla `euler_ii` zamiast `depth_duration_mm`: CSV `duration_min,depth_mm` albo JSON (taki obiekt, tabela lub to, co wypisuje `precip pmaxtp --json`; jego atrybucja przechodzi do wyniku)."
+              "description": "Plik z krzywą dla `euler_ii` zamiast `depth_duration_mm`: CSV `duration_min,depth_mm` albo JSON (taki obiekt, sam lub jako `depth_duration_mm`, albo tabela); wiersze atrybucji pliku przechodzą do wyniku."
             }
           },
           "name": "depth_duration_file",
@@ -2127,10 +2126,10 @@
           "type": "number"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` wyniku `precip pmaxtp`, którego wysokość podajesz, albo przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -2266,6 +2265,24 @@
         {
           "i18n": {
             "pl": {
+              "source": "FAA (1970), AC 150/5320-5B, rys. 7, s. 11: krzywe narysowane dla spadków od 0,5 do 2,5 %"
+            }
+          },
+          "inputs": [
+            "overland_slope_m_per_m"
+          ],
+          "maximum": 0.025,
+          "method": "faa",
+          "minimum": 0.005,
+          "notice": "outside_applicability",
+          "parameter": "slope_m_per_m",
+          "source": "Federal Aviation Agency (1970). Airport Drainage. Advisory Circular AC 150/5320-5B, figure 7, p. 11: the curves are drawn for slopes of 0.5 to 2.5 percent",
+          "unit": "m/m",
+          "verified": true
+        },
+        {
+          "i18n": {
+            "pl": {
               "source": "FAA (1970), AC 150/5320-5B, tabela I, s. 10: wartości współczynnika C, od 0,00 do 0,95"
             }
           },
@@ -2387,6 +2404,24 @@
           "parameter": "overland_length_km",
           "source": "Roussel, M.C., Thompson, D.B., Fang, X., Cleveland, T.G. and Garcia, C.A. (2005). Time-parameter estimation for applicable Texas watersheds. TxDOT Research Report 0-4696-2, Lamar University, supplement, p. 29: in the development of Kerby's equation the length of overland flow was as much as about 1,200 feet (366 meters), an upper limit",
           "unit": "km",
+          "verified": true
+        },
+        {
+          "i18n": {
+            "pl": {
+              "source": "Roussel i in. (2005), s. 5: zlewnie Kerby'ego (1959) mają spadki poniżej 0,01"
+            }
+          },
+          "inputs": [
+            "overland_slope_m_per_m"
+          ],
+          "maximum": 0.01,
+          "method": "kerby_kirpich",
+          "minimum": 0.0,
+          "notice": "outside_applicability",
+          "parameter": "overland_slope_m_per_m",
+          "source": "Roussel, M.C., Thompson, D.B., Fang, X., Cleveland, T.G. and Garcia, C.A. (2005). Time-parameter estimation for applicable Texas watersheds. TxDOT Research Report 0-4696-2, Lamar University, p. 5: the watersheds of Kerby (1959) have dimensionless slopes less than 0.01",
+          "unit": "m/m",
           "verified": true
         },
         {
@@ -2664,7 +2699,7 @@
         {
           "i18n": {
             "pl": {
-              "source": "Hydrolog: reguła NEH 630 rozdz. 16 dla hydrogramu SCS (D najwyżej 0,25 Tp) przyjęta jako reguła praktyczna; brak opublikowanego źródła dla tego modelu, do weryfikacji"
+              "source": "Hydrolog: reguła NEH 630 rozdz. 16 dla hydrogramu SCS (D najwyżej 0,25 Tp) przyjęta jako reguła praktyczna; brak opublikowanego źródła dla tego modelu, do weryfikacji. W porównaniu Hydrologa z krokiem 40 razy krótszym (R/tc od 0,1 do 5) największa rzędna odbiega w tych granicach najwyżej o 2,5 %, a przy połowie Tp do 13 %"
             }
           },
           "inputs": [
@@ -2676,14 +2711,14 @@
           "notice": "outside_unverified_range",
           "parameter": "timestep_min",
           "relative_to": "uh_time_to_peak_min",
-          "source": "Hydrolog: the rule of NEH 630 ch. 16 for the SCS unit hydrograph (D at most 0.25 Tp) taken as a rule of thumb; no published source for this model, to be verified",
+          "source": "Hydrolog: the rule of NEH 630 ch. 16 for the SCS unit hydrograph (D at most 0.25 Tp) taken as a rule of thumb; no published source for this model, to be verified. By Hydrolog's comparison with a step 40 times shorter (R/tc of 0.1 to 5) the largest ordinate is up to 2.5 % off within it, and up to 13 % at half of Tp",
           "unit": "min",
           "verified": false
         },
         {
           "i18n": {
             "pl": {
-              "source": "Hydrolog: reguła NEH 630 rozdz. 16 dla hydrogramu SCS (D najwyżej 0,25 Tp) przyjęta jako reguła praktyczna; brak opublikowanego źródła dla tego modelu, do weryfikacji"
+              "source": "Hydrolog: reguła NEH 630 rozdz. 16 dla hydrogramu SCS (D najwyżej 0,25 Tp) przyjęta jako reguła praktyczna; brak opublikowanego źródła dla tego modelu, do weryfikacji. W porównaniu Hydrologa (Cp od 0,4 do 0,8, D równe krokowi) największa rzędna różni się w tych granicach od szczytu ze wzoru o najwyżej 0,3 %, przy 0,4 Tp jest niższa do 10 %, a przy Tp do 37 %"
             }
           },
           "inputs": [
@@ -2695,7 +2730,7 @@
           "notice": "outside_unverified_range",
           "parameter": "timestep_min",
           "relative_to": "uh_time_to_peak_min",
-          "source": "Hydrolog: the rule of NEH 630 ch. 16 for the SCS unit hydrograph (D at most 0.25 Tp) taken as a rule of thumb; no published source for this model, to be verified",
+          "source": "Hydrolog: the rule of NEH 630 ch. 16 for the SCS unit hydrograph (D at most 0.25 Tp) taken as a rule of thumb; no published source for this model, to be verified. By Hydrolog's comparison (Cp of 0.4 to 0.8, D one step) the largest ordinate is within 0.3 % of the formula's peak within it, up to 10 % below at 0.4 Tp and 37 % at Tp",
           "unit": "min",
           "verified": false
         }
@@ -2703,7 +2738,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Power-law rating curve by least squares on Q from levels H (cm or m) and discharges Q [m³/s], optional outlier removal; dated pairs also for chosen years and periods. Zones: `hydrometrics water-level-zones`. Needs 3+ pairs (NaN pairs skipped); under 12 give a notice (WMO-No. 1044); pairs without a least-squares minimum are refused.",
       "effects": {
         "destructive": false,
@@ -3029,10 +3064,10 @@
           "type": "integer"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` wyniku `precip pmaxtp`, którego wysokość podajesz, albo przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -3059,8 +3094,8 @@
     },
     {
       "check": null,
-      "computation_version": 2,
-      "description": "Zone limits from the histogram and the duration curve of water levels (classes of `bin_width`): NTW low, STW medium, WTW high background water. Use for level zones of a gauge; for a stage–discharge relation use `hydrometrics rating-curve`. Limits are in the unit of the levels. Rybczyński's source is not opened: notice unreferenced_formula.",
+      "computation_version": 3,
+      "description": "Limits of the low (NTW), medium (STW) and high (WTW) stages from classes of `bin_width`: NTW to the most frequent stage, STW to where a parallel to the chord of the duration curve touches it. For a stage–discharge relation use `hydrometrics rating-curve`. Limits are in the unit of the levels.",
       "effects": {
         "destructive": false,
         "idempotent": true,
@@ -3083,7 +3118,7 @@
             "n_observations": 12,
             "zones": {
               "ntw_upper": 155.0,
-              "stw_upper": 175.0
+              "stw_upper": 190.0
             }
           }
         }
@@ -3094,11 +3129,12 @@
       "function": "hydrolog.operations.hydrometrics_water_level_zones",
       "i18n": {
         "pl": {
-          "description": "Granice stref z histogramu i krzywej czasu trwania stanów wody (klasy o szerokości `bin_width`): NTW niskie, STW średnie, WTW wysokie tło wodne. Do stref stanów wodowskazu; zależność stan–przepływ: `hydrometrics rating-curve`. Granice mają jednostkę stanów. Źródła Rybczyńskiego nie otwarto: każdy wynik ma uwagę unreferenced_formula.",
+          "description": "Granice stanów niskich (NTW), średnich (STW) i wysokich (WTW) z histogramu o klasach `bin_width`: NTW do stanu najczęstszego, STW do punktu styczności krzywej czasu trwania z równoległą do jej cięciwy. Zależność stan–przepływ: `hydrometrics rating-curve`. Granice mają jednostkę stanów.",
           "rules": [
             "Podaj stany w jednej jednostce (cm albo m), `bin_width` w tej samej.",
             "Sprawdź `notices` pod kątem pominiętych braków danych.",
-            "Granice to `zones.ntw_upper` i `zones.stw_upper`."
+            "Granice to `zones.ntw_upper` i `zones.stw_upper`.",
+            "Podaj wiele lat: najwyższe wezbranie przesuwa `zones.stw_upper`."
           ],
           "summary": "Wyznacz strefy stanów wody wg Rybczyńskiego (NTW, STW, WTW) ze szeregu stanów"
         }
@@ -3161,14 +3197,14 @@
         },
         {
           "default": 10.0,
-          "description": "Width of the histogram class of the levels, in the unit of the levels (cm or m), positive.",
+          "description": "Width of the histogram class of the levels, in the unit of the levels (cm or m), positive; the class limits are its multiples.",
           "examples": [
             10
           ],
           "exclusive_minimum": 0,
           "i18n": {
             "pl": {
-              "description": "Szerokość klasy histogramu stanów, w jednostce stanów (cm albo m), dodatnia."
+              "description": "Szerokość klasy histogramu stanów, w jednostce stanów (cm albo m), dodatnia; granice klas to jej wielokrotności."
             }
           },
           "name": "bin_width",
@@ -3176,10 +3212,10 @@
           "type": "number"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` wyniku `precip pmaxtp`, którego wysokość podajesz, albo przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -3200,7 +3236,8 @@
       "rules": [
         "Give water levels in one unit (cm or m) and set `bin_width` in the same unit.",
         "Check `notices` for skipped missing values.",
-        "Limits are `zones.ntw_upper` and `zones.stw_upper`."
+        "Limits are `zones.ntw_upper` and `zones.stw_upper`.",
+        "Use many years: the highest flood moves `zones.stw_upper`."
       ],
       "summary": "Delimit Rybczyński water level zones (NTW, STW, WTW) from level series"
     },
@@ -3348,8 +3385,8 @@
     },
     {
       "check": null,
-      "computation_version": 1,
-      "description": "Order river network segments (Strahler or Shreve) and give per order the number and lengths of streams, not segments (a stream ends at a junction with an equal or higher order), and Horton's bifurcation and length ratios (Strahler only); with `area_km2` also drainage density and stream frequency (Strahler streams per km2). Cycles and unknown ids are errors.",
+      "computation_version": 2,
+      "description": "Order river network segments (Strahler or Shreve) and give per order the number and lengths of streams, not segments (a stream ends at a junction with an equal or higher order), and Horton's bifurcation and length ratios (Strahler only); with `area_km2` drainage density and stream frequency (Strahler streams/km2). Cycles, unknown ids and braids are errors.",
       "effects": {
         "destructive": false,
         "idempotent": true,
@@ -3403,7 +3440,7 @@
       "function": "hydrolog.operations.network_stats",
       "i18n": {
         "pl": {
-          "description": "Nadaje rzędy odcinkom sieci rzecznej (Strahler lub Shreve) i podaje dla rzędów liczby i długości cieków, nie odcinków (ciek kończy się u zbiegu z ciekiem równego lub wyższego rzędu), oraz współczynniki bifurkacji i długości Hortona (tylko Strahler); z `area_km2` także gęstość sieci i częstość cieków (cieki Strahlera na km2). Cykle i nieznane id to błędy.",
+          "description": "Nadaje rzędy odcinkom sieci rzecznej (Strahler lub Shreve) i podaje dla rzędów liczby i długości cieków, nie odcinków (ciek kończy się u zbiegu z ciekiem równego lub wyższego rzędu), oraz współczynniki bifurkacji i długości Hortona (tylko Strahler); z `area_km2` także gęstość sieci i częstość cieków (cieki Strahlera na km2). Cykle, nieznane id i sieć roztokowa to błędy.",
           "rules": [
             "Podaj dokładnie jedno z `segments` lub `segments_file`.",
             "W `upstream_ids` podaj id dopływów; puste dla źródła.",
@@ -3842,10 +3879,10 @@
           "type": "array"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` wyniku `precip pmaxtp`, którego wysokość podajesz, albo przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -3873,7 +3910,7 @@
     {
       "check": null,
       "computation_version": 1,
-      "description": "Hyetograph of a duration and step: depth and intensity per step. Block, triangular and Beta spread `total_mm`; Euler II (ATV-DVWK-A 118) is built from the depth-duration curve of one probability (e.g. `precip pmaxtp`). Design rainfall for `scs effective` or `hydrograph generate`. Parameters of another type are rejected.",
+      "description": "Hyetograph of a duration and step: depth and intensity per step. Block, triangular and Beta spread `total_mm`; Euler II (ATV-DVWK-A 118) is built from the depth-duration curve of one probability. Design rainfall for `scs effective` or `hydrograph generate`. Parameters of another type are rejected.",
       "effects": {
         "destructive": false,
         "idempotent": true,
@@ -3918,7 +3955,7 @@
       "function": "hydrolog.operations.precip_hyetograph",
       "i18n": {
         "pl": {
-          "description": "Hietogram o zadanym czasie trwania i kroku: wysokości i natężenia w krokach. Blokowy, trójkątny i beta rozkładają `total_mm`; Euler II (ATV-DVWK-A 118) powstaje z krzywej wysokość–czas trwania jednego prawdopodobieństwa, np. z `precip pmaxtp`. Opad projektowy dla `scs effective` lub `hydrograph generate`. Parametry innego typu są odrzucane.",
+          "description": "Hietogram o zadanym czasie trwania i kroku: wysokości i natężenia w krokach. Blokowy, trójkątny i beta rozkładają `total_mm`; Euler II (ATV-DVWK-A 118) powstaje z krzywej wysokość–czas trwania jednego prawdopodobieństwa. Opad projektowy dla `scs effective` lub `hydrograph generate`. Parametry innego typu są odrzucane.",
           "rules": [
             "Podaj duration_min jako całkowitą wielokrotność timestep_min.",
             "alpha i beta tylko dla beta, peak_position dla triangular, depth_duration_mm lub depth_duration_file dla euler_ii.",
@@ -4062,7 +4099,7 @@
           "type": "number"
         },
         {
-          "description": "Depth-duration curve of one probability for `euler_ii`: an object of duration [min] to depth [mm], e.g. `{\"5\": 8.48, \"10\": 12.16, ...}` or the `depth_duration_mm` of `precip pmaxtp`; not decreasing, from the time step to `duration_min`. Durations between its points are interpolated linearly in ln D. The blocks are its increments in the order of the durations: the first in the peak interval, the next before it back to t = 0, the rest after it (as itwh does; for an IDF curve the increments sorted from the largest).",
+          "description": "Depth-duration curve of one probability for `euler_ii`: an object of duration [min] to depth [mm], e.g. `{\"5\": 8.48, \"10\": 12.16, ...}`; not decreasing, from the time step to `duration_min`. Durations between its points are interpolated linearly in ln D. The blocks are its increments in the order of the durations: the first in the peak interval, the next before it back to t = 0, the rest after it (as itwh does; for an IDF curve the increments sorted from the largest).",
           "examples": [
             {
               "10": 12.16,
@@ -4075,7 +4112,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Krzywa wysokość–czas trwania jednego prawdopodobieństwa dla `euler_ii`: obiekt czas trwania [min] → wysokość [mm], np. `{\"5\": 8.48, \"10\": 12.16, ...}` albo `depth_duration_mm` z `precip pmaxtp`; niemalejąca, od kroku czasowego do `duration_min`. Czasy między jej punktami są interpolowane liniowo względem ln D. Bloki to jej przyrosty w kolejności czasów trwania: pierwszy w przedziale szczytu, kolejne przed nim do t = 0, reszta po nim (jak itwh; dla krzywej IDF to przyrosty uporządkowane malejąco)."
+              "description": "Krzywa wysokość–czas trwania jednego prawdopodobieństwa dla `euler_ii`: obiekt czas trwania [min] → wysokość [mm], np. `{\"5\": 8.48, \"10\": 12.16, ...}`; niemalejąca, od kroku czasowego do `duration_min`. Czasy między jej punktami są interpolowane liniowo względem ln D. Bloki to jej przyrosty w kolejności czasów trwania: pierwszy w przedziale szczytu, kolejne przed nim do t = 0, reszta po nim (jak itwh; dla krzywej IDF to przyrosty uporządkowane malejąco)."
             }
           },
           "name": "depth_duration_mm",
@@ -4083,10 +4120,10 @@
           "type": "object"
         },
         {
-          "description": "File with the curve for `euler_ii` instead of `depth_duration_mm`: CSV `duration_min,depth_mm` or JSON (such an object, a table, or what `precip pmaxtp --json` prints, whose attribution the result carries).",
+          "description": "File with the curve for `euler_ii` instead of `depth_duration_mm`: CSV `duration_min,depth_mm` or JSON (such an object, alone or as `depth_duration_mm`, or a table); the result carries the attribution lines of the file.",
           "i18n": {
             "pl": {
-              "description": "Plik z krzywą dla `euler_ii` zamiast `depth_duration_mm`: CSV `duration_min,depth_mm` albo JSON (taki obiekt, tabela lub to, co wypisuje `precip pmaxtp --json`; jego atrybucja przechodzi do wyniku)."
+              "description": "Plik z krzywą dla `euler_ii` zamiast `depth_duration_mm`: CSV `duration_min,depth_mm` albo JSON (taki obiekt, sam lub jako `depth_duration_mm`, albo tabela); wiersze atrybucji pliku przechodzą do wyniku."
             }
           },
           "name": "depth_duration_file",
@@ -4095,10 +4132,10 @@
           "type": "string"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` wyniku `precip pmaxtp`, którego wysokość podajesz, albo przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -4124,163 +4161,8 @@
       "summary": "Compute a design hyetograph: block, triangular, Beta or Euler type II."
     },
     {
-      "check": null,
-      "computation_version": 1,
-      "description": "Maximum rainfall depth [mm] of `duration_min` at exceedance probability `probability_percent` from the PMAXTP atlas of IMGW-PIB (POT or AMP), with the depths of all its durations. Uses the network (Obserwator, extra `pmaxtp`). Give the depth as `total_mm`, the depths as the curve `depth_duration_mm` of euler_ii.",
-      "effects": {
-        "destructive": false,
-        "idempotent": true,
-        "network": true,
-        "read_only": true,
-        "writes": "none"
-      },
-      "errors": [
-        "validation_error",
-        "missing_dependency",
-        "source_unavailable",
-        "data_error"
-      ],
-      "examples": [
-        {
-          "call": "hydrolog precip pmaxtp --latitude 52.23 --longitude 21.01 --duration-min 60 --probability-percent 1",
-          "result": {
-            "depth_mm": 39.16,
-            "method": "POT"
-          }
-        }
-      ],
-      "families": [
-        "precip"
-      ],
-      "function": "hydrolog.operations.precip_pmaxtp",
-      "i18n": {
-        "pl": {
-          "description": "Wysokość opadu maksymalnego [mm] o czasie `duration_min` i prawdopodobieństwie przewyższenia `probability_percent` z atlasu PMAXTP IMGW-PIB (POT albo AMP) oraz wysokości wszystkich czasów trwania (`depth_duration_mm`). Korzysta z sieci (Obserwator, dodatek `pmaxtp`). Podaj wysokość jako `total_mm`, a krzywą jako `depth_duration_mm` (euler_ii).",
-          "rules": [
-            "Podaj punkt w Polsce (WGS84).",
-            "duration_min i probability_percent wybierz z ich opisów.",
-            "Pokaż attribution i terms_notice z wysokością; podaj je jako attribution poleceniu, które ją przyjmie."
-          ],
-          "summary": "Pobierz z IMGW-PIB wysokość opadu PMAXTP dla punktu, czasu trwania i prawdopodobieństwa."
-        }
-      },
-      "name": "precip pmaxtp",
-      "operation_id": "hydrolog_precip_pmaxtp",
-      "options": [
-        {
-          "description": "Latitude of the point (WGS84, decimal degrees); PMAXTP covers Poland.",
-          "examples": [
-            52.23
-          ],
-          "i18n": {
-            "pl": {
-              "description": "Szerokość geograficzna punktu (WGS84, stopnie dziesiętne); PMAXTP obejmuje Polskę."
-            }
-          },
-          "max": 55.0,
-          "min": 49.0,
-          "name": "latitude",
-          "required": true,
-          "type": "number",
-          "unit": "deg"
-        },
-        {
-          "description": "Longitude of the point (WGS84, decimal degrees).",
-          "examples": [
-            21.01
-          ],
-          "i18n": {
-            "pl": {
-              "description": "Długość geograficzna punktu (WGS84, stopnie dziesiętne)."
-            }
-          },
-          "max": 24.5,
-          "min": 14.0,
-          "name": "longitude",
-          "required": true,
-          "type": "number",
-          "unit": "deg"
-        },
-        {
-          "description": "Rainfall duration [min], one of the values of the PMAXTP tables: 5, 10, 15, 30, 45, 60, 90, 120, 180, 360, 720, 1080, 1440, 2160, 2880, 4320.",
-          "examples": [
-            60.0
-          ],
-          "i18n": {
-            "pl": {
-              "description": "Czas trwania opadu [min], jedna z wartości tablic PMAXTP: 5; 10; 15; 30; 45; 60; 90; 120; 180; 360; 720; 1080; 1440; 2160; 2880; 4320."
-            }
-          },
-          "max": 4320,
-          "min": 5,
-          "name": "duration_min",
-          "required": true,
-          "type": "number",
-          "unit": "min"
-        },
-        {
-          "description": "Probability of exceedance [%], one of the values of the PMAXTP tables: 0.01, 0.02, 0.03, 0.05, 0.1, 0.2, 0.3, 0.5, 1, 2, 3, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 98, 98.5, 99, 99.5, 99.9.",
-          "examples": [
-            1.0
-          ],
-          "i18n": {
-            "pl": {
-              "description": "Prawdopodobieństwo przewyższenia [%], jedna z wartości tablic PMAXTP: 0,01; 0,02; 0,03; 0,05; 0,1; 0,2; 0,3; 0,5; 1; 2; 3; 5; 10; 20; 30; 40; 50; 60; 70; 80; 90; 95; 98; 98,5; 99; 99,5; 99,9."
-            }
-          },
-          "max": 99.9,
-          "min": 0.01,
-          "name": "probability_percent",
-          "required": true,
-          "type": "number",
-          "unit": "%"
-        },
-        {
-          "default": "POT",
-          "description": "Estimation method of PMAXTP; default POT.",
-          "enum": [
-            {
-              "meaning": "Peaks over a threshold; IMGW-PIB recommends it for p >= 50 % and treats AMP and POT as equivalent below.",
-              "value": "POT"
-            },
-            {
-              "meaning": "Annual maximum precipitation.",
-              "value": "AMP"
-            }
-          ],
-          "i18n": {
-            "pl": {
-              "description": "Metoda oszacowania PMAXTP; domyślnie POT.",
-              "enum": {
-                "AMP": "Maksima roczne opadu.",
-                "POT": "Szczyty ponad progiem; IMGW-PIB zaleca ją dla p >= 50 %, a poniżej uznaje AMP i POT za równorzędne."
-              }
-            }
-          },
-          "name": "method",
-          "required": false,
-          "type": "string"
-        }
-      ],
-      "rest": {
-        "key": false,
-        "method": "GET",
-        "path": "/api/v1/precip/pmaxtp"
-      },
-      "result": {
-        "cardinality": "single",
-        "schema": "hydrolog-precip-pmaxtp/1"
-      },
-      "rules": [
-        "Give a point in Poland (WGS84).",
-        "Pick duration_min and probability_percent from their descriptions.",
-        "Show attribution and terms_notice with the depth; give them as attribution to the command that takes it."
-      ],
-      "summary": "Fetch the PMAXTP depth of IMGW-PIB for a point, a duration and a probability."
-    },
-    {
       "check": "report generate",
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Compute the hydrograph exactly like `hydrograph generate` (same options) and write a Polish Markdown report with formulas, tables and the water balance to `output`; without `output` the result carries its text as `markdown`. Use for documentation; for the numbers only use `hydrograph generate`. Tables are cut to `max_table_rows`.",
       "effects": {
         "destructive": true,
@@ -4670,10 +4552,10 @@
           "type": "number"
         },
         {
-          "description": "Depth-duration curve of one probability for `euler_ii`: an object of duration [min] to depth [mm], e.g. `{\"5\": 8.48, \"10\": 12.16, ...}` or the `depth_duration_mm` of `precip pmaxtp`; not decreasing, from the time step to `duration_min`. Durations between its points are interpolated linearly in ln D. The blocks are its increments in the order of the durations: the first in the peak interval, the next before it back to t = 0, the rest after it (as itwh does; for an IDF curve the increments sorted from the largest).",
+          "description": "Depth-duration curve of one probability for `euler_ii`: an object of duration [min] to depth [mm], e.g. `{\"5\": 8.48, \"10\": 12.16, ...}`; not decreasing, from the time step to `duration_min`. Durations between its points are interpolated linearly in ln D. The blocks are its increments in the order of the durations: the first in the peak interval, the next before it back to t = 0, the rest after it (as itwh does; for an IDF curve the increments sorted from the largest).",
           "i18n": {
             "pl": {
-              "description": "Krzywa wysokość–czas trwania jednego prawdopodobieństwa dla `euler_ii`: obiekt czas trwania [min] → wysokość [mm], np. `{\"5\": 8.48, \"10\": 12.16, ...}` albo `depth_duration_mm` z `precip pmaxtp`; niemalejąca, od kroku czasowego do `duration_min`. Czasy między jej punktami są interpolowane liniowo względem ln D. Bloki to jej przyrosty w kolejności czasów trwania: pierwszy w przedziale szczytu, kolejne przed nim do t = 0, reszta po nim (jak itwh; dla krzywej IDF to przyrosty uporządkowane malejąco)."
+              "description": "Krzywa wysokość–czas trwania jednego prawdopodobieństwa dla `euler_ii`: obiekt czas trwania [min] → wysokość [mm], np. `{\"5\": 8.48, \"10\": 12.16, ...}`; niemalejąca, od kroku czasowego do `duration_min`. Czasy między jej punktami są interpolowane liniowo względem ln D. Bloki to jej przyrosty w kolejności czasów trwania: pierwszy w przedziale szczytu, kolejne przed nim do t = 0, reszta po nim (jak itwh; dla krzywej IDF to przyrosty uporządkowane malejąco)."
             }
           },
           "name": "depth_duration_mm",
@@ -4681,10 +4563,10 @@
           "type": "object"
         },
         {
-          "description": "File with the curve for `euler_ii` instead of `depth_duration_mm`: CSV `duration_min,depth_mm` or JSON (such an object, a table, or what `precip pmaxtp --json` prints, whose attribution the result carries).",
+          "description": "File with the curve for `euler_ii` instead of `depth_duration_mm`: CSV `duration_min,depth_mm` or JSON (such an object, alone or as `depth_duration_mm`, or a table); the result carries the attribution lines of the file.",
           "i18n": {
             "pl": {
-              "description": "Plik z krzywą dla `euler_ii` zamiast `depth_duration_mm`: CSV `duration_min,depth_mm` albo JSON (taki obiekt, tabela lub to, co wypisuje `precip pmaxtp --json`; jego atrybucja przechodzi do wyniku)."
+              "description": "Plik z krzywą dla `euler_ii` zamiast `depth_duration_mm`: CSV `duration_min,depth_mm` albo JSON (taki obiekt, sam lub jako `depth_duration_mm`, albo tabela); wiersze atrybucji pliku przechodzą do wyniku."
             }
           },
           "name": "depth_duration_file",
@@ -4924,10 +4806,10 @@
           "type": "number"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` wyniku `precip pmaxtp`, którego wysokość podajesz, albo przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -5127,6 +5009,24 @@
         {
           "i18n": {
             "pl": {
+              "source": "FAA (1970), AC 150/5320-5B, rys. 7, s. 11: krzywe narysowane dla spadków od 0,5 do 2,5 %"
+            }
+          },
+          "inputs": [
+            "overland_slope_m_per_m"
+          ],
+          "maximum": 0.025,
+          "method": "faa",
+          "minimum": 0.005,
+          "notice": "outside_applicability",
+          "parameter": "slope_m_per_m",
+          "source": "Federal Aviation Agency (1970). Airport Drainage. Advisory Circular AC 150/5320-5B, figure 7, p. 11: the curves are drawn for slopes of 0.5 to 2.5 percent",
+          "unit": "m/m",
+          "verified": true
+        },
+        {
+          "i18n": {
+            "pl": {
               "source": "FAA (1970), AC 150/5320-5B, tabela I, s. 10: wartości współczynnika C, od 0,00 do 0,95"
             }
           },
@@ -5248,6 +5148,24 @@
           "parameter": "overland_length_km",
           "source": "Roussel, M.C., Thompson, D.B., Fang, X., Cleveland, T.G. and Garcia, C.A. (2005). Time-parameter estimation for applicable Texas watersheds. TxDOT Research Report 0-4696-2, Lamar University, supplement, p. 29: in the development of Kerby's equation the length of overland flow was as much as about 1,200 feet (366 meters), an upper limit",
           "unit": "km",
+          "verified": true
+        },
+        {
+          "i18n": {
+            "pl": {
+              "source": "Roussel i in. (2005), s. 5: zlewnie Kerby'ego (1959) mają spadki poniżej 0,01"
+            }
+          },
+          "inputs": [
+            "overland_slope_m_per_m"
+          ],
+          "maximum": 0.01,
+          "method": "kerby_kirpich",
+          "minimum": 0.0,
+          "notice": "outside_applicability",
+          "parameter": "overland_slope_m_per_m",
+          "source": "Roussel, M.C., Thompson, D.B., Fang, X., Cleveland, T.G. and Garcia, C.A. (2005). Time-parameter estimation for applicable Texas watersheds. TxDOT Research Report 0-4696-2, Lamar University, p. 5: the watersheds of Kerby (1959) have dimensionless slopes less than 0.01",
+          "unit": "m/m",
           "verified": true
         },
         {
@@ -5525,7 +5443,7 @@
         {
           "i18n": {
             "pl": {
-              "source": "Hydrolog: reguła NEH 630 rozdz. 16 dla hydrogramu SCS (D najwyżej 0,25 Tp) przyjęta jako reguła praktyczna; brak opublikowanego źródła dla tego modelu, do weryfikacji"
+              "source": "Hydrolog: reguła NEH 630 rozdz. 16 dla hydrogramu SCS (D najwyżej 0,25 Tp) przyjęta jako reguła praktyczna; brak opublikowanego źródła dla tego modelu, do weryfikacji. W porównaniu Hydrologa z krokiem 40 razy krótszym (R/tc od 0,1 do 5) największa rzędna odbiega w tych granicach najwyżej o 2,5 %, a przy połowie Tp do 13 %"
             }
           },
           "inputs": [
@@ -5537,14 +5455,14 @@
           "notice": "outside_unverified_range",
           "parameter": "timestep_min",
           "relative_to": "uh_time_to_peak_min",
-          "source": "Hydrolog: the rule of NEH 630 ch. 16 for the SCS unit hydrograph (D at most 0.25 Tp) taken as a rule of thumb; no published source for this model, to be verified",
+          "source": "Hydrolog: the rule of NEH 630 ch. 16 for the SCS unit hydrograph (D at most 0.25 Tp) taken as a rule of thumb; no published source for this model, to be verified. By Hydrolog's comparison with a step 40 times shorter (R/tc of 0.1 to 5) the largest ordinate is up to 2.5 % off within it, and up to 13 % at half of Tp",
           "unit": "min",
           "verified": false
         },
         {
           "i18n": {
             "pl": {
-              "source": "Hydrolog: reguła NEH 630 rozdz. 16 dla hydrogramu SCS (D najwyżej 0,25 Tp) przyjęta jako reguła praktyczna; brak opublikowanego źródła dla tego modelu, do weryfikacji"
+              "source": "Hydrolog: reguła NEH 630 rozdz. 16 dla hydrogramu SCS (D najwyżej 0,25 Tp) przyjęta jako reguła praktyczna; brak opublikowanego źródła dla tego modelu, do weryfikacji. W porównaniu Hydrologa (Cp od 0,4 do 0,8, D równe krokowi) największa rzędna różni się w tych granicach od szczytu ze wzoru o najwyżej 0,3 %, przy 0,4 Tp jest niższa do 10 %, a przy Tp do 37 %"
             }
           },
           "inputs": [
@@ -5556,7 +5474,7 @@
           "notice": "outside_unverified_range",
           "parameter": "timestep_min",
           "relative_to": "uh_time_to_peak_min",
-          "source": "Hydrolog: the rule of NEH 630 ch. 16 for the SCS unit hydrograph (D at most 0.25 Tp) taken as a rule of thumb; no published source for this model, to be verified",
+          "source": "Hydrolog: the rule of NEH 630 ch. 16 for the SCS unit hydrograph (D at most 0.25 Tp) taken as a rule of thumb; no published source for this model, to be verified. By Hydrolog's comparison (Cp of 0.4 to 0.8, D one step) the largest ordinate is within 0.3 % of the formula's peak within it, up to 10 % below at 0.4 Tp and 37 % at Tp",
           "unit": "min",
           "verified": false
         }
@@ -5564,7 +5482,7 @@
     },
     {
       "check": "route cascade",
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Cascade of n equal linear reservoirs S = K O. The outflow is the exact response to the inflow, linear between ordinates, for any time step and without sub-steps; n need not be whole. Time scale: `k_min`, or `length_km` with `celerity_m_per_s` (K = L/(n c)). Returns peaks, volumes, balance and the series.",
       "effects": {
         "destructive": true,
@@ -5875,10 +5793,10 @@
           "type": "boolean"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` wyniku `precip pmaxtp`, którego wysokość podajesz, albo przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -5905,7 +5823,7 @@
     },
     {
       "check": "route lag",
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Lag routing (as in HEC-HMS): the outflow is the inflow `lag_min` later, without attenuation; for short reaches with a known travel time. The inflow is a regular-step hydrograph; the time axis is extended until the outflow has settled. Returns peaks, volumes, balance and the series.",
       "effects": {
         "destructive": true,
@@ -6166,10 +6084,10 @@
           "type": "boolean"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` wyniku `precip pmaxtp`, którego wysokość podajesz, albo przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -6196,7 +6114,7 @@
     },
     {
       "check": "route level-pool",
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Level-pool routing (modified Puls, NEH-630 ch. 17) through a reservoir or reach given by a storage-outflow table, inline (`storage_m3`, `outflow_m3s`, `stage_m`) or `rating_file`; `subreaches` sets sub-reaches. A step above 2·min(dS/dO)/subreaches is divided. Returns peaks, volumes, balance and the series.",
       "effects": {
         "destructive": true,
@@ -6546,10 +6464,10 @@
           "type": "boolean"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` wyniku `precip pmaxtp`, którego wysokość podajesz, albo przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -6576,7 +6494,7 @@
     },
     {
       "check": "route muskingum",
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Muskingum routing (as in HEC-HMS): S = K[X I + (1-X) O] over `subreaches` equal sub-reaches of K/N. Default N = K/step; the weights must stay non-negative, |2KX| <= step <= 2K(1-X), else the step is divided (`substeps_added`). Returns peaks, volumes, balance and the series.",
       "effects": {
         "destructive": true,
@@ -6880,10 +6798,10 @@
           "type": "boolean"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` wyniku `precip pmaxtp`, którego wysokość podajesz, albo przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -6910,7 +6828,7 @@
     },
     {
       "check": "route muskingum-cunge",
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Muskingum-Cunge with constant coefficients (NRCS NEH-630 ch. 17): K = dx/c, X = (1 - Q/(T S0 c dx))/2 over ceil(L/dx_c) steps, X may be negative. Q is the inflow peak unless `reference_discharge_m3s` is given.",
       "effects": {
         "destructive": true,
@@ -7321,10 +7239,10 @@
           "type": "boolean"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` wyniku `precip pmaxtp`, którego wysokość podajesz, albo przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -7350,7 +7268,7 @@
     },
     {
       "check": "route network",
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Routes subcatchment discharges down reaches (lag, Muskingum, Muskingum-Cunge, cascade, level pool), reservoirs and junctions to one outlet. The network is a document `hydrolog-network/1`; discharges are inline, in `inflows_file` or made from rain. Gives peaks and volumes per node.",
       "effects": {
         "destructive": true,
@@ -7962,10 +7880,10 @@
           "type": "boolean"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` wyniku `precip pmaxtp`, którego wysokość podajesz, albo przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -8622,10 +8540,10 @@
           "type": "number"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` wyniku `precip pmaxtp`, którego wysokość podajesz, albo przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -8690,7 +8608,7 @@
     },
     {
       "check": "soil hsg",
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "Classify each cell with the USDA texture triangle into HSG codes 1-4 = A-D, 0 = no data. Use for SoilGrids-like rasters; for one sample use `soil texture`. Inputs must share one grid (no resampling). Needs [raster]; data download is Kartograf.",
       "effects": {
         "destructive": true,
@@ -8714,8 +8632,8 @@
           "result": {
             "counts": {
               "A": 12,
-              "B": 12,
-              "C": 12,
+              "B": 0,
+              "C": 24,
               "D": 11,
               "nodata": 1
             },
@@ -8844,8 +8762,8 @@
     },
     {
       "check": null,
-      "computation_version": 1,
-      "description": "Count cells, area [m2, ha] and share [%] of each group in an HSG raster (`soil hsg` or Kartograf), optionally inside `bbox`. The group areas are the weights of `cn weighted`. Needs [raster]; a box outside the raster adds a warning to `notices`.",
+      "computation_version": 2,
+      "description": "Count cells, area [m2, ha] and share [%] of each group in an HSG raster (`soil hsg` or Kartograf), optionally inside `bbox`. The areas are true areas (on the ellipsoid) in every projection, the weights of `cn weighted`. Needs [raster]; a box outside the raster adds a warning to `notices`.",
       "effects": {
         "destructive": false,
         "idempotent": true,
@@ -8865,13 +8783,13 @@
           "call": "hydrolog soil hsg-stats --hsg-path tests/fixtures/hsg_result.tif",
           "result": {
             "nodata": {
-              "area_ha": 6.25,
-              "area_m2": 62500.0,
+              "area_ha": 6.25876,
+              "area_m2": 62587.6,
               "count": 1,
               "percent": 2.08333
             },
-            "total_area_m2": 3000000.0,
-            "valid_area_m2": 2937500.0
+            "total_area_m2": 3004204.3,
+            "valid_area_m2": 2941616.7
           }
         },
         {
@@ -8883,8 +8801,8 @@
               "count": 0,
               "percent": 0.0
             },
-            "total_area_m2": 1250000.0,
-            "valid_area_m2": 1250000.0
+            "total_area_m2": 1251751.8,
+            "valid_area_m2": 1251751.8
           }
         }
       ],
@@ -8894,7 +8812,7 @@
       "function": "hydrolog.operations.soil_hsg_stats",
       "i18n": {
         "pl": {
-          "description": "Liczy komórki, powierzchnię [m2, ha] i udział [%] każdej grupy rastra HSG (`soil hsg` lub Kartograf), opcjonalnie w `bbox`. Powierzchnie grup to wagi dla `cn weighted`. Wymaga [raster]; prostokąt poza rastrem dodaje ostrzeżenie w `notices`.",
+          "description": "Liczy komórki, powierzchnię [m2, ha] i udział [%] każdej grupy rastra HSG (`soil hsg` lub Kartograf), opcjonalnie w `bbox`. Powierzchnie są rzeczywiste (na elipsoidzie) w każdym odwzorowaniu i są wagami dla `cn weighted`. Wymaga [raster]; prostokąt poza rastrem dodaje ostrzeżenie w `notices`.",
           "rules": [
             "Podaj `bbox_crs`, gdy `bbox` nie jest w układzie rastra.",
             "Sprawdź `notices` pod kątem prostokąta poza rastrem.",
@@ -8970,8 +8888,8 @@
     },
     {
       "check": null,
-      "computation_version": 1,
-      "description": "Classify clay, sand and silt contents with the USDA texture triangle (12 classes), then map the class to the SCS-CN group HSG. Use for one sample; for rasters use `soil hsg`. Amounts may be in any shared unit; all zeros is an error. Groups: TR-55 App. A, but sandy loam B (TR-55 A, stricter), clay loam and silty clay loam C (TR-55 D, milder), as NEH 630 ch. 7; silt B.",
+      "computation_version": 3,
+      "description": "Classify clay, sand and silt contents with the USDA texture triangle (12 classes), then map the class to the SCS-CN group HSG. Use for one sample; for rasters use `soil hsg`. Give the amounts in % or in g/kg; another sum is an error. Groups by NEH 630 ch. 7; TR-55 App. A differs for sandy loam A (here B), loam and silt loam B (here C), clay loam and silty clay loam D (here C).",
       "effects": {
         "destructive": false,
         "idempotent": true,
@@ -8986,8 +8904,8 @@
         {
           "call": "hydrolog soil texture --clay 200 --sand 400 --silt 400",
           "result": {
-            "hsg": "B",
-            "hsg_code": 2,
+            "hsg": "C",
+            "hsg_code": 3,
             "texture_class": "loam",
             "texture_code": 4
           }
@@ -9008,9 +8926,9 @@
       "function": "hydrolog.operations.soil_texture",
       "i18n": {
         "pl": {
-          "description": "Klasyfikuje zawartości iłu, piasku i pyłu trójkątem uziarnienia USDA (12 klas), po czym przypisuje klasie grupę HSG metody SCS-CN. Dla jednej próbki; dla rastrów użyj `soil hsg`. Zawartości mogą być w dowolnej wspólnej jednostce; same zera to błąd. Grupy: TR-55 zał. A, ale glina piaszczysta B (TR-55 A, ostrzej), glina ilasta i pylasto-ilasta C (TR-55 D, łagodniej), jak NEH 630 rozdz. 7; pył B.",
+          "description": "Klasyfikuje zawartości iłu, piasku i pyłu trójkątem uziarnienia USDA (12 klas), po czym przypisuje klasie grupę HSG metody SCS-CN. Dla jednej próbki; dla rastrów użyj `soil hsg`. Zawartości podaj w % albo w g/kg; inna suma to błąd. Grupy wg NEH 630 rozdz. 7; TR-55 zał. A ma inne dla: glina piaszczysta A (tu B), glina i pył gliniasty B (tu C), glina ilasta i pylasto-ilasta D (tu C).",
           "rules": [
-            "Podaj ił, piasek i pył w jednej jednostce; nie muszą sumować się do 100.",
+            "Podaj ił, piasek i pył wszystkie w % albo wszystkie w g/kg.",
             "Przekaż wynikowe `hsg` do `cn lookup` lub `cn weighted`."
           ],
           "summary": "Oblicz klasę uziarnienia USDA i grupę hydrologiczną gleby A-D dla jednej próbki gleby."
@@ -9020,14 +8938,14 @@
       "operation_id": "hydrolog_soil_texture",
       "options": [
         {
-          "description": "Amount of clay (fraction < 0.002 mm), not negative, in any unit shared by `clay`, `sand` and `silt` (%, g/kg); the three need not sum to 100.",
+          "description": "Amount of clay (fraction < 0.002 mm), not negative; `clay`, `sand` and `silt` all in % or all in g/kg (their sum about 100 or about 1000, within 5%).",
           "examples": [
             200,
             45
           ],
           "i18n": {
             "pl": {
-              "description": "Zawartość iłu (frakcja < 0,002 mm), nieujemna, w dowolnej jednostce wspólnej dla `clay`, `sand` i `silt` (%, g/kg); nie musi sumować się do 100."
+              "description": "Zawartość iłu (frakcja < 0,002 mm), nieujemna; `clay`, `sand` i `silt` wszystkie w % albo wszystkie w g/kg (suma ok. 100 albo ok. 1000, do 5%)."
             }
           },
           "min": 0,
@@ -9036,14 +8954,14 @@
           "type": "number"
         },
         {
-          "description": "Amount of sand (0.05–2 mm), not negative, in any unit shared by `clay`, `sand` and `silt` (%, g/kg); the three need not sum to 100.",
+          "description": "Amount of sand (0.05–2 mm), not negative; `clay`, `sand` and `silt` all in % or all in g/kg (their sum about 100 or about 1000, within 5%).",
           "examples": [
             400,
             20
           ],
           "i18n": {
             "pl": {
-              "description": "Zawartość piasku (0,05–2 mm), nieujemna, w dowolnej jednostce wspólnej dla `clay`, `sand` i `silt` (%, g/kg); nie musi sumować się do 100."
+              "description": "Zawartość piasku (0,05–2 mm), nieujemna; `clay`, `sand` i `silt` wszystkie w % albo wszystkie w g/kg (suma ok. 100 albo ok. 1000, do 5%)."
             }
           },
           "min": 0,
@@ -9052,14 +8970,14 @@
           "type": "number"
         },
         {
-          "description": "Amount of silt (0.002–0.05 mm), not negative, in any unit shared by `clay`, `sand` and `silt` (%, g/kg); the three need not sum to 100.",
+          "description": "Amount of silt (0.002–0.05 mm), not negative; `clay`, `sand` and `silt` all in % or all in g/kg (their sum about 100 or about 1000, within 5%).",
           "examples": [
             400,
             35
           ],
           "i18n": {
             "pl": {
-              "description": "Zawartość pyłu (0,002–0,05 mm), nieujemna, w dowolnej jednostce wspólnej dla `clay`, `sand` i `silt` (%, g/kg); nie musi sumować się do 100."
+              "description": "Zawartość pyłu (0,002–0,05 mm), nieujemna; `clay`, `sand` i `silt` wszystkie w % albo wszystkie w g/kg (suma ok. 100 albo ok. 1000, do 5%)."
             }
           },
           "min": 0,
@@ -9078,14 +8996,14 @@
         "schema": "hydrolog-soil-texture/1"
       },
       "rules": [
-        "Give clay, sand and silt in one shared unit; they need not sum to 100.",
+        "Give clay, sand and silt all in % or all in g/kg.",
         "Pass the resulting `hsg` to `cn lookup` or `cn weighted`."
       ],
       "summary": "Compute the USDA soil texture class and Hydrologic Soil Group A-D of one soil sample."
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Lyne and Hollick's digital filter (3 passes, 30 days reflected at each end; Nathan and McMahon 1990, Ladson et al. 2013) on each gapless span of 60 or more days of daily discharge: the baseflow index BFI = ΣQb/ΣQ of the period and of each year with 300 days, the recession constant k of the total flow (median Q(t+1)/Q(t) on 5+ day falls, quickflow included; not WMO's recession curve) and the daily baseflow of a year.",
       "effects": {
         "destructive": false,
@@ -9291,10 +9209,10 @@
           "type": "integer"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` wyniku `precip pmaxtp`, którego wysokość podajesz, albo przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -9340,8 +9258,8 @@
     },
     {
       "check": null,
-      "computation_version": 2,
-      "description": "First degree: min, mean and max of each hydrological year (Nov–Oct) and half-year; second degree: their highest, mean, median and lowest over the period (WWQ…NNQ, WWW…NNW). A daily series gives extremes of daily values, milder than IMGW-PIB's, and keeps incomplete years. Flood quantiles: `statystyk series frequency`.",
+      "computation_version": 4,
+      "description": "First degree: min, mean and max of each hydrological year (Nov–Oct) and half-year; second degree: their highest, mean, median and lowest over the period (WWQ…NNQ, WWW…NNW). A daily series gives extremes of daily values, milder than IMGW-PIB's, of years that count. Flood quantiles: `statystyk series frequency`.",
       "effects": {
         "destructive": false,
         "idempotent": true,
@@ -9358,13 +9276,19 @@
       ],
       "examples": [
         {
-          "call": "hydrolog stats characteristic --input-file tests/fixtures/obserwator_series_export.csv --value-column Q --date-column date --parameter Q",
+          "call": "hydrolog stats characteristic --input-file tests/fixtures/station_daily.csv --value-column Q --date-column date --parameter Q",
           "result": {
+            "cut_years": [],
+            "incomplete_years": [
+              2021,
+              2022
+            ],
             "parameter": "Q",
-            "period_years": 1,
-            "wnx": 2.5,
-            "wsx": 4.95833,
-            "wwx": 11.4
+            "partial_year_extremes": [],
+            "period_years": 5,
+            "snx": 1.014,
+            "swx": 78.632,
+            "wwx": 122.34
           }
         },
         {
@@ -9434,7 +9358,7 @@
       "function": "hydrolog.operations.stats_characteristic",
       "i18n": {
         "pl": {
-          "description": "I stopień: minimum, średnia i maksimum każdego roku hydrologicznego (XI–X) i półrocza; II stopień: ich największa, średnia, mediana i najmniejsza w okresie (WWQ…NNQ, WWW…NNW). Szereg dobowy daje ekstrema wartości dobowych, łagodniejsze od publikowanych przez IMGW-PIB, i zachowuje lata niepełne. Kwantyle wezbrań: `statystyk series frequency`.",
+          "description": "I stopień: minimum, średnia i maksimum każdego roku hydrologicznego (XI–X) i półrocza; II stopień: ich największa, średnia, mediana i najmniejsza w okresie (WWQ…NNQ, WWW…NNW). Szereg dobowy daje ekstrema wartości dobowych, łagodniejsze od publikowanych przez IMGW-PIB, i pomija lata ucięte i zbyt niepełne. Kwantyle wezbrań: `statystyk series frequency`.",
           "rules": [
             "Podaj szereg dobowy z datami albo `half_year_file` dla wartości IMGW-PIB.",
             "Okres to całe wielolecie, chyba że podasz `first_year`/`last_year`.",
@@ -9492,9 +9416,8 @@
         {
           "description": "CSV file (comma or semicolon, header row) or JSON file with the series, e.g. an Obserwator series export. The columns are named by `value_column` and `date_column`. A station's series `hydrolog-series/1`, alone or in Archiwista's hand-off `nogat-handoff/1`, has the columns `date` (daily values) or `year` (annual values) and its variable (e.g. `Q`).",
           "examples": [
-            "tests/fixtures/obserwator_series_export.csv",
-            "tests/fixtures/daily_flows_3y.csv",
-            "tests/fixtures/station_daily.csv"
+            "tests/fixtures/station_daily.csv",
+            "tests/fixtures/daily_flows_3y.csv"
           ],
           "i18n": {
             "pl": {
@@ -9633,10 +9556,24 @@
           "type": "integer"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "default": 300,
+          "description": "The least number of days with a value of a hydrological year of a daily series that has annual values. The default 300 is Statystyk's own limit, wider than those in use (329 to 350). 366 asks for every day: when a maximum must be known to be the highest of its year (KZGW 2017), or as in IMGW-PIB's characteristics. A year that the record begins or ends inside never has them.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` wyniku `precip pmaxtp`, którego wysokość podajesz, albo przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Najmniejsza liczba dni z wartością, przy której rok hydrologiczny szeregu dobowego ma wartości roczne. Domyślne 300 to granica Statystyka, łagodniejsza od zwykle stosowanych (329–350). 366 oznacza każdy dzień: tak, gdy maksimum ma być na pewno najwyższe w roku (KZGW 2017) albo jak w charakterystykach IMGW-PIB. Rok, w którym zapis się zaczyna lub kończy, nie ma ich nigdy."
+            }
+          },
+          "max": 366,
+          "min": 1,
+          "name": "min_year_days",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "i18n": {
+            "pl": {
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -9663,7 +9600,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 5,
       "description": "Fits the Fisher–Tippett (GEV for minima) distribution to annual minima and gives low-flow quantiles (flow reached or undercut once in T years) with `intervals`. Use for low-flow frequency; floods: `statystyk series frequency`; drought events: `stats low-flow-sequences`.",
       "effects": {
         "destructive": false,
@@ -9750,9 +9687,9 @@
         "pl": {
           "description": "Dopasowuje rozkład Fishera–Tippetta (GEV dla minimów) do minimów rocznych i podaje kwantyle niskich przepływów (osiągane lub niższe raz na T lat) z przedziałami ufności (`intervals`). Do częstości niżówek; wezbrania: `statystyk series frequency`, zdarzenia suszy: `stats low-flow-sequences`.",
           "rules": [
-            "Podaj szereg dobowy z datami albo `half_year_file`; lata z brakującym dniem są pomijane.",
-            "Sprawdź `notices`: `incomplete_years`, próby krótsze niż 10 lat, `negative_quantiles` i `interval_not_computed` (null).",
-            "Wymagane są co najmniej 4 kompletne lata hydrologiczne."
+            "Podaj szereg dobowy z datami albo `half_year_file`.",
+            "Sprawdź `notices`: lata pominięte i z brakami, próby krótsze niż 10 lat, `negative_quantiles` i `interval_not_computed` (null).",
+            "Wymagane są co najmniej 4 lata, które się liczą (`min_year_days`)."
           ],
           "summary": "Oblicz kwantyle niżówek dla okresów powtarzalności z minimów rocznych"
         }
@@ -9963,6 +9900,20 @@
           "type": "integer"
         },
         {
+          "default": 300,
+          "description": "The least number of days with a value of a hydrological year of a daily series that has annual values. The default 300 is Statystyk's own limit, wider than those in use (329 to 350). 366 asks for every day: when a maximum must be known to be the highest of its year (KZGW 2017), or as in IMGW-PIB's characteristics. A year that the record begins or ends inside never has them.",
+          "i18n": {
+            "pl": {
+              "description": "Najmniejsza liczba dni z wartością, przy której rok hydrologiczny szeregu dobowego ma wartości roczne. Domyślne 300 to granica Statystyka, łagodniejsza od zwykle stosowanych (329–350). 366 oznacza każdy dzień: tak, gdy maksimum ma być na pewno najwyższe w roku (KZGW 2017) albo jak w charakterystykach IMGW-PIB. Rok, w którym zapis się zaczyna lub kończy, nie ma ich nigdy."
+            }
+          },
+          "max": 366,
+          "min": 1,
+          "name": "min_year_days",
+          "required": false,
+          "type": "integer"
+        },
+        {
           "default": 0.95,
           "description": "Confidence level of the quantiles' `intervals`, in the open interval (0, 1), e.g. 0.95, or a list of distinct levels, e.g. [0.95, 0.68] (results in that order).",
           "examples": [
@@ -9983,10 +9934,10 @@
           "type": "number"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` wyniku `precip pmaxtp`, którego wysokość podajesz, albo przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -10005,15 +9956,15 @@
         "schema": "hydrolog-stats-low-flow/1"
       },
       "rules": [
-        "Give a daily series with dates or `half_year_file`; years with a missing day are skipped.",
-        "Check `notices`: `incomplete_years`, samples under 10 years, `negative_quantiles`, `interval_not_computed` (null).",
-        "At least 4 complete hydrological years are required."
+        "Give a daily series with dates or `half_year_file`.",
+        "Check `notices`: years left out or with missing days, samples under 10 years, `negative_quantiles`, `interval_not_computed` (null).",
+        "At least 4 years that count (`min_year_days`) are required."
       ],
       "summary": "Compute low-flow quantiles for return periods from annual minima"
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 4,
       "description": "Threshold level method: runs of days below the threshold (given, SNQ of the period, or the flow exceeded on p % of days), merged across short gaps, with dates, duration, minimum, mean, deficit and a summary per hydrological year. Gaps in the record are allowed. For annual minima frequency use `stats low-flow`.",
       "effects": {
         "destructive": false,
@@ -10311,10 +10262,24 @@
           "type": "integer"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "default": 300,
+          "description": "The least number of days with a value of a hydrological year of a daily series that has annual values. The default 300 is Statystyk's own limit, wider than those in use (329 to 350). 366 asks for every day: when a maximum must be known to be the highest of its year (KZGW 2017), or as in IMGW-PIB's characteristics. A year that the record begins or ends inside never has them.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` wyniku `precip pmaxtp`, którego wysokość podajesz, albo przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Najmniejsza liczba dni z wartością, przy której rok hydrologiczny szeregu dobowego ma wartości roczne. Domyślne 300 to granica Statystyka, łagodniejsza od zwykle stosowanych (329–350). 366 oznacza każdy dzień: tak, gdy maksimum ma być na pewno najwyższe w roku (KZGW 2017) albo jak w charakterystykach IMGW-PIB. Rok, w którym zapis się zaczyna lub kończy, nie ma ich nigdy."
+            }
+          },
+          "max": 366,
+          "min": 1,
+          "name": "min_year_days",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "i18n": {
+            "pl": {
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -10341,7 +10306,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 4,
       "description": "Mean flow of each month (Nov–Oct) over the mean annual flow (Pardé's coefficients), Dynowska's (1997) regime type 1–5 by Wrzesiński's (2018) criteria, the March–April share of the annual volume and Walsh and Lawler's (1981) seasonality index. Needs daily discharge with dates and values in every month; for monthly statistics use `statystyk aggregate monthly`.",
       "effects": {
         "destructive": false,
@@ -10514,10 +10479,24 @@
           "type": "integer"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "default": 300,
+          "description": "The least number of days with a value of a hydrological year of a daily series that has annual values. The default 300 is Statystyk's own limit, wider than those in use (329 to 350). 366 asks for every day: when a maximum must be known to be the highest of its year (KZGW 2017), or as in IMGW-PIB's characteristics. A year that the record begins or ends inside never has them.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` wyniku `precip pmaxtp`, którego wysokość podajesz, albo przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Najmniejsza liczba dni z wartością, przy której rok hydrologiczny szeregu dobowego ma wartości roczne. Domyślne 300 to granica Statystyka, łagodniejsza od zwykle stosowanych (329–350). 366 oznacza każdy dzień: tak, gdy maksimum ma być na pewno najwyższe w roku (KZGW 2017) albo jak w charakterystykach IMGW-PIB. Rok, w którym zapis się zaczyna lub kończy, nie ma ich nigdy."
+            }
+          },
+          "max": 366,
+          "min": 1,
+          "name": "min_year_days",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "i18n": {
+            "pl": {
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -10543,7 +10522,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Volumes V = ΣQ·86,400 s [m³] of each hydrological year (Nov–Oct) and its months, their means over the complete years and months of the period, and the cumulative volume of one year beside the mean one. Needs daily discharge in m³/s with dates; a day without a value adds nothing and makes its year incomplete.",
       "effects": {
         "destructive": false,
@@ -10722,10 +10701,10 @@
           "type": "integer"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. `attribution` i `terms_notice` wyniku `precip pmaxtp`, którego wysokość podajesz, albo przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -10751,7 +10730,7 @@
     },
     {
       "check": null,
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "FAA overland flow tc [min, h] from flow length [km], slope [m/m] and runoff coefficient C. Use for short, flat flow paths; for a watershed with a channel use `tc kerby-kirpich` or `tc kirpich`.",
       "effects": {
         "destructive": false,
@@ -10813,14 +10792,14 @@
           "unit": "km"
         },
         {
-          "description": "Slope of the overland flow surface [m/m] (not percent); > 0.",
+          "description": "Slope of the overland flow surface [m/m] (not percent); > 0 (typically 0.005-0.025).",
           "examples": [
             0.02
           ],
           "exclusive_minimum": 0,
           "i18n": {
             "pl": {
-              "description": "Spadek powierzchni spływu powierzchniowego [m/m] (nie w procentach); > 0."
+              "description": "Spadek powierzchni spływu powierzchniowego [m/m] (nie w procentach); > 0 (typowo 0,005–0,025)."
             }
           },
           "name": "slope_m_per_m",
@@ -10861,6 +10840,24 @@
       ],
       "summary": "Compute overland flow time with the FAA method.",
       "typical_ranges": [
+        {
+          "i18n": {
+            "pl": {
+              "source": "FAA (1970), AC 150/5320-5B, rys. 7, s. 11: krzywe narysowane dla spadków od 0,5 do 2,5 %"
+            }
+          },
+          "inputs": [
+            "slope_m_per_m"
+          ],
+          "maximum": 0.025,
+          "method": "faa",
+          "minimum": 0.005,
+          "notice": "outside_applicability",
+          "parameter": "slope_m_per_m",
+          "source": "Federal Aviation Agency (1970). Airport Drainage. Advisory Circular AC 150/5320-5B, figure 7, p. 11: the curves are drawn for slopes of 0.5 to 2.5 percent",
+          "unit": "m/m",
+          "verified": true
+        },
         {
           "i18n": {
             "pl": {
@@ -11182,7 +11179,7 @@
     },
     {
       "check": null,
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "Kerby-Kirpich tc [min, h] on the longest flow path: overland segment (Kerby) plus the rest of the path as channel (Kirpich, at the slope of the whole path). Use when the flow path has both; for overland flow only use `tc kerby`. A value outside the data of the method is a notice (`typical_ranges`).",
       "effects": {
         "destructive": false,
@@ -11246,14 +11243,14 @@
           "unit": "km"
         },
         {
-          "description": "Slope of the terrain the overland flow runs on [m/m]; > 0.",
+          "description": "Slope of the terrain the overland flow runs on [m/m]; > 0 (typically <= 0.01).",
           "examples": [
             0.008
           ],
           "exclusive_minimum": 0,
           "i18n": {
             "pl": {
-              "description": "Spadek terenu, po którym spływa woda po stoku [m/m]; > 0."
+              "description": "Spadek terenu, po którym spływa woda po stoku [m/m]; > 0 (typowo ≤ 0,01)."
             }
           },
           "name": "overland_slope_m_per_m",
@@ -11341,6 +11338,24 @@
           "parameter": "overland_length_km",
           "source": "Roussel, M.C., Thompson, D.B., Fang, X., Cleveland, T.G. and Garcia, C.A. (2005). Time-parameter estimation for applicable Texas watersheds. TxDOT Research Report 0-4696-2, Lamar University, supplement, p. 29: in the development of Kerby's equation the length of overland flow was as much as about 1,200 feet (366 meters), an upper limit",
           "unit": "km",
+          "verified": true
+        },
+        {
+          "i18n": {
+            "pl": {
+              "source": "Roussel i in. (2005), s. 5: zlewnie Kerby'ego (1959) mają spadki poniżej 0,01"
+            }
+          },
+          "inputs": [
+            "overland_slope_m_per_m"
+          ],
+          "maximum": 0.01,
+          "method": "kerby_kirpich",
+          "minimum": 0.0,
+          "notice": "outside_applicability",
+          "parameter": "overland_slope_m_per_m",
+          "source": "Roussel, M.C., Thompson, D.B., Fang, X., Cleveland, T.G. and Garcia, C.A. (2005). Time-parameter estimation for applicable Texas watersheds. TxDOT Research Report 0-4696-2, Lamar University, p. 5: the watersheds of Kerby (1959) have dimensionless slopes less than 0.01",
+          "unit": "m/m",
           "verified": true
         },
         {
@@ -11666,7 +11681,7 @@
     },
     {
       "check": null,
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "tc [min, h] by a chosen method from WatershedParameters (`watershed` object or `watershed_file`). Use when the watershed is already described; required fields depend on the method and missing ones raise a validation error. For plain numbers use `tc <method>`.",
       "effects": {
         "destructive": false,
@@ -11940,6 +11955,24 @@
         {
           "i18n": {
             "pl": {
+              "source": "FAA (1970), AC 150/5320-5B, rys. 7, s. 11: krzywe narysowane dla spadków od 0,5 do 2,5 %"
+            }
+          },
+          "inputs": [
+            "overland_slope_m_per_m"
+          ],
+          "maximum": 0.025,
+          "method": "faa",
+          "minimum": 0.005,
+          "notice": "outside_applicability",
+          "parameter": "slope_m_per_m",
+          "source": "Federal Aviation Agency (1970). Airport Drainage. Advisory Circular AC 150/5320-5B, figure 7, p. 11: the curves are drawn for slopes of 0.5 to 2.5 percent",
+          "unit": "m/m",
+          "verified": true
+        },
+        {
+          "i18n": {
+            "pl": {
               "source": "FAA (1970), AC 150/5320-5B, tabela I, s. 10: wartości współczynnika C, od 0,00 do 0,95"
             }
           },
@@ -12066,6 +12099,24 @@
         {
           "i18n": {
             "pl": {
+              "source": "Roussel i in. (2005), s. 5: zlewnie Kerby'ego (1959) mają spadki poniżej 0,01"
+            }
+          },
+          "inputs": [
+            "overland_slope_m_per_m"
+          ],
+          "maximum": 0.01,
+          "method": "kerby_kirpich",
+          "minimum": 0.0,
+          "notice": "outside_applicability",
+          "parameter": "overland_slope_m_per_m",
+          "source": "Roussel, M.C., Thompson, D.B., Fang, X., Cleveland, T.G. and Garcia, C.A. (2005). Time-parameter estimation for applicable Texas watersheds. TxDOT Research Report 0-4696-2, Lamar University, p. 5: the watersheds of Kerby (1959) have dimensionless slopes less than 0.01",
+          "unit": "m/m",
+          "verified": true
+        },
+        {
+          "i18n": {
+            "pl": {
               "source": "Roussel i in. (2005), suplement, s. 29: tabela N Kerby'ego, od nawierzchni (0,02) do gęstej trawy, lasu iglastego lub liściastego z grubą ściółką (0,80)"
             }
           },
@@ -12121,7 +12172,7 @@
     },
     {
       "check": null,
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "Clark (1945) unit hydrograph: time-area translation plus a linear reservoir, in m3/s per mm. Use with tc from a `tc` command and R. Not for Nash or Snyder shapes. A rainfall D shorter than the step acts as D = step.",
       "effects": {
         "destructive": false,
@@ -12332,12 +12383,31 @@
           "source": "Hydrolog; no published source, to be verified: the HEC-HMS Technical Reference Manual gives no R/tc, and the Polish calibrations of the Stobnica give 1.7-2.3 (Wałęga and Cupak 2013, table 2)",
           "unit": "-",
           "verified": false
+        },
+        {
+          "i18n": {
+            "pl": {
+              "source": "Hydrolog: reguła NEH 630 rozdz. 16 dla hydrogramu SCS (D najwyżej 0,25 Tp) przyjęta jako reguła praktyczna; brak opublikowanego źródła dla tego modelu, do weryfikacji. W porównaniu Hydrologa z krokiem 40 razy krótszym (R/tc od 0,1 do 5) największa rzędna odbiega w tych granicach najwyżej o 2,5 %, a przy połowie Tp do 13 %"
+            }
+          },
+          "inputs": [
+            "timestep_min"
+          ],
+          "maximum": 0.25,
+          "method": "clark",
+          "minimum": 0.0,
+          "notice": "outside_unverified_range",
+          "parameter": "timestep_min",
+          "relative_to": "uh_time_to_peak_min",
+          "source": "Hydrolog: the rule of NEH 630 ch. 16 for the SCS unit hydrograph (D at most 0.25 Tp) taken as a rule of thumb; no published source for this model, to be verified. By Hydrolog's comparison with a step 40 times shorter (R/tc of 0.1 to 5) the largest ordinate is up to 2.5 % off within it, and up to 13 % at half of Tp",
+          "unit": "min",
+          "verified": false
         }
       ]
     },
     {
       "check": null,
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "Nash (1957) cascade of linear reservoirs, unit hydrograph in m3/s per mm. Give exactly one parameter group: `n` + `k_min`, Lutz (ungauged catchments) or urban regression. Not for tc-based shapes (`uh scs`, `uh clark`).",
       "effects": {
         "destructive": false,
@@ -12878,7 +12948,7 @@
     },
     {
       "check": null,
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "Snyder (1938) synthetic unit hydrograph in m3/s per mm with its own lag equation. Use for ungauged catchments with known stream lengths. Does not use tc: do not feed it `tc` results; for tc-based shapes use `uh scs`.",
       "effects": {
         "destructive": false,
@@ -13126,13 +13196,32 @@
           "source": "KZGW (2017). Aktualizacja metodyki obliczania przepływów i opadów maksymalnych o określonym prawdopodobieństwie przewyższenia dla zlewni kontrolowanych i niekontrolowanych, załącznik 2 do OPZ (wersja ujednolicona); and USACE-HEC (2000). Hydrologic Modeling System HEC-HMS, Technical Reference Manual (CPD-74B, March 2000), KZGW 2017, annex 2, p. 91, eq. 6.7: Cp from 0.4 to 0.8; HEC-HMS 2000, Snyder's unit hydrograph model, p. 54: 0.4 to 0.8",
           "unit": "-",
           "verified": true
+        },
+        {
+          "i18n": {
+            "pl": {
+              "source": "Hydrolog: reguła NEH 630 rozdz. 16 dla hydrogramu SCS (D najwyżej 0,25 Tp) przyjęta jako reguła praktyczna; brak opublikowanego źródła dla tego modelu, do weryfikacji. W porównaniu Hydrologa (Cp od 0,4 do 0,8, D równe krokowi) największa rzędna różni się w tych granicach od szczytu ze wzoru o najwyżej 0,3 %, przy 0,4 Tp jest niższa do 10 %, a przy Tp do 37 %"
+            }
+          },
+          "inputs": [
+            "timestep_min"
+          ],
+          "maximum": 0.25,
+          "method": "snyder",
+          "minimum": 0.0,
+          "notice": "outside_unverified_range",
+          "parameter": "timestep_min",
+          "relative_to": "uh_time_to_peak_min",
+          "source": "Hydrolog: the rule of NEH 630 ch. 16 for the SCS unit hydrograph (D at most 0.25 Tp) taken as a rule of thumb; no published source for this model, to be verified. By Hydrolog's comparison (Cp of 0.4 to 0.8, D one step) the largest ordinate is within 0.3 % of the formula's peak within it, up to 10 % below at 0.4 Tp and 37 % at Tp",
+          "unit": "min",
+          "verified": false
         }
       ]
     },
     {
       "check": null,
-      "computation_version": 1,
-      "description": "The attribution and terms lines that the terms of each data provider Hydrolog knows require on a product of its data (Nogat DEV-20): `imgw`, `imgw_hydro` (IMGW-PIB), `pmaxtp`, `chmu`, `soilgrids`; and the lines Nogat retired, each with the line that replaces it (null: dropped). For a client that shows a provider's data without a run; a run carries its own lines.",
+      "computation_version": 2,
+      "description": "The attribution and terms lines that the terms of each data provider Hydrolog knows require on a product of its data (Nogat DEV-20): `imgw`, `imgw_hydro` (IMGW-PIB), `chmu`, `soilgrids`; and the lines Nogat retired, each with the line that replaces it (null: dropped). For a client that shows a provider's data without a run; a run carries its own lines.",
       "effects": {
         "destructive": false,
         "idempotent": true,
@@ -13173,7 +13262,7 @@
       "function": "hydrolog.operations.view_attribution",
       "i18n": {
         "pl": {
-          "description": "Wiersze przypisania i regulaminów, których regulamin każdego znanego Hydrologowi dostawcy danych wymaga na produkcie z jego danymi (Nogat DEV-20): `imgw`, `imgw_hydro` (IMGW-PIB), `pmaxtp`, `chmu`, `soilgrids`; oraz wiersze wycofane przez Nogat, każdy z wierszem, który go zastępuje (null: usunięty). Dla klienta, który pokazuje dane dostawcy bez obliczenia; obliczenie ma własne wiersze.",
+          "description": "Wiersze przypisania i regulaminów, których regulamin każdego znanego Hydrologowi dostawcy danych wymaga na produkcie z jego danymi (Nogat DEV-20): `imgw`, `imgw_hydro` (IMGW-PIB), `chmu`, `soilgrids`; oraz wiersze wycofane przez Nogat, każdy z wierszem, który go zastępuje (null: usunięty). Dla klienta, który pokazuje dane dostawcy bez obliczenia; obliczenie ma własne wiersze.",
           "rules": [
             "Pokaż `attribution` dostawcy, potem jego `terms_notice`, dosłownie, przy jego danych.",
             "Zachowany wiersz z `retired_lines` zastąp jego wartością; null go usuwa."
@@ -13202,5 +13291,5 @@
   ],
   "schema": "hydrolog-commands/1",
   "tool": "hydrolog",
-  "version": "0.16.0"
+  "version": "0.17.0"
 }

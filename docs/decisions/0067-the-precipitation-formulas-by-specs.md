@@ -6,6 +6,8 @@
   [ADR-0042](0042-the-euler-type-ii-storm-from-a-depth-duration-curve.md) (the Euler type II storm from a curve) and
   [ADR-0046](0046-design-hyetographs-of-whole-steps-and-exact-blocks.md) (whole steps, exact blocks); the audit of
   2026-11-18
+- Amended by [ADR-0083](0083-a-design-rainfall-takes-a-typed-depth.md) (2026-12-23): the Tier B row `pmaxtp_depth` is
+  removed with `hydrolog._pmaxtp`
 
 ## Context
 

@@ -233,15 +233,6 @@
         {
           "kind": "http",
           "methods": [
-            "GET",
-            "HEAD"
-          ],
-          "name": "endpoint",
-          "path": "/api/v1/precip/pmaxtp"
-        },
-        {
-          "kind": "http",
-          "methods": [
             "POST"
           ],
           "name": "endpoint",
@@ -317,7 +308,7 @@
             "GET",
             "HEAD"
           ],
-          "name": "describe_server",
+          "name": "_by_the_layer",
           "path": "/api/v1/server"
         },
         {
@@ -529,7 +520,7 @@
             "GET",
             "HEAD"
           ],
-          "name": "health",
+          "name": "_by_the_layer",
           "path": "/health"
         }
       ]
@@ -883,15 +874,6 @@
         {
           "kind": "http",
           "methods": [
-            "GET",
-            "HEAD"
-          ],
-          "name": "endpoint",
-          "path": "/api/v1/precip/pmaxtp"
-        },
-        {
-          "kind": "http",
-          "methods": [
             "POST"
           ],
           "name": "endpoint",
@@ -967,7 +949,7 @@
             "GET",
             "HEAD"
           ],
-          "name": "describe_server",
+          "name": "_by_the_layer",
           "path": "/api/v1/server"
         },
         {
@@ -1192,7 +1174,7 @@
             "GET",
             "HEAD"
           ],
-          "name": "health",
+          "name": "_by_the_layer",
           "path": "/health"
         },
         {
@@ -1464,7 +1446,7 @@
             "GET",
             "HEAD"
           ],
-          "name": "describe_server",
+          "name": "_by_the_layer",
           "path": "/statystyk/api/v1/server"
         },
         {
@@ -1486,7 +1468,7 @@
             "GET",
             "HEAD"
           ],
-          "name": "health",
+          "name": "_by_the_layer",
           "path": "/statystyk/health"
         },
         {

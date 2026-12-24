@@ -14,9 +14,8 @@
 // worked example, guide/#network, is a file to load).
 //
 // The network's values are its name, description and time step and its rainfall as the
-// inputs of Hydrogram's step 2 (`rain_source` "none",
-// "pmaxtp", "design" or "series" and their fields, the PMAXTP depth fetched kept as
-// `pmaxtp_fetched`; handoff/mapping.js networkInputs). A subcatchment made from rainfall
+// inputs of Hydrogram's step 2 (`rain_source` "none", "design" or "series" and their
+// fields; handoff/mapping.js networkInputs). A subcatchment made from rainfall
 // keeps Hydrogram's inputs as its values (`watershed`, `tc_method`, `uh_model`,
 // `rain_source` with „Jak w sieci” as "network"…, beside its `#variant`; mapping.js
 // networkNodeValues), any other node the values of its form (node-model.js); version 1 of the
@@ -31,8 +30,7 @@
 //
 // The providers' lines of the network's data (networkLines; attribution.js, Nogat DEV-20):
 // those its document or hand-off came with (kept in `source`), those of the hand-off a node
-// came in (its `origin`), those of every PMAXTP depth in use (the network's rainfall's
-// and a subcatchment's own) and those of the files it reads. „Oblicz sieć” passes them as
+// came in (its `origin`) and those of the files it reads. „Oblicz sieć” passes them as
 // the option `attribution`, and the network's document saved or exported carries them as
 // its `attribution` and `terms_notice`.
 
@@ -40,26 +38,14 @@ import { api } from "../../api.js";
 import { linesFields, linesOf, mergeLines, orderLines } from "../../attribution.js";
 import { nameSlug } from "../../../nogat/nogat-handoff.js";
 import { withReason } from "../../forms/model.js";
-import { cameRainfallKey, networkInputs, networkRainfallKey, rainfallOf, networkSubcatchmentInputs, networkNodes, networkSubcatchment } from "../../handoff/mapping.js";
+import { networkInputs, networkRainfallKey, rainfallOf, networkSubcatchmentInputs, networkNodes, networkSubcatchment } from "../../handoff/mapping.js";
 import { isObject } from "../../handoff/validate.js";
 import { useEffect, useRef, useState } from "../../html.js";
 import { t } from "../../labels/common.js";
 import { network as texts } from "../../labels/network.js";
 import { navigate } from "../../router.js";
 import { registerRanges, registerServed } from "../../ui/info.js";
-import {
-  COMMAND,
-  PMAXTP_COMMAND,
-  checkInputs,
-  initialRain,
-  inputModels,
-  pmaxtpDepth,
-  pmaxtpLines,
-  pmaxtpOptions,
-  rainChecks,
-  rangeInfoId,
-  usesLutz,
-} from "../hydrograph/state.js";
+import { COMMAND, checkInputs, initialRain, inputModels, rainChecks, rangeInfoId, readableRain, usesLutz } from "../hydrograph/state.js";
 import { cellOf, isArea, placeMissing, provisionalRows } from "./editor/geometry.js";
 import { baseName } from "./files.js";
 import {
@@ -114,13 +100,26 @@ export function initialState() {
 
 /**
  * The state of „Nowa sieć”: an open network without nodes, to build on the canvas,
- * whose rainfall starts as Hydrogram's step 2 does (PMAXTP, nothing given).
+ * whose rainfall starts as Hydrogram's step 2 does (a design hyetograph, nothing given).
  *
  * @returns {object} the state
  */
 export function newState() {
   const started = { ...initialState(), source: { name: DOCUMENT_NAME, kind: "new" }, network: initialRain() };
   return { ...started, savedKey: inputsKey(started) };
+}
+
+/**
+ * The state kept in the browser as the section reads it: the rainfall of an open network
+ * that an earlier version of the page kept becomes one this version offers (readableRain).
+ *
+ * @param {object} state the stored state
+ * @returns {object} the state, the same object when nothing changes
+ */
+export function readableState(state) {
+  if (!state.source || !isObject(state.network)) return state;
+  const network = readableRain(state.network);
+  return network === state.network ? state : { ...state, network };
 }
 
 /**
@@ -237,8 +236,7 @@ export function placeSkeleton(skeleton) {
  *
  * @param {object} doc hydrolog-network/1 (checked with documentProblems)
  * @param {{name: string, kind: "file"|"handoff", handoff?: object}} source where it came
- *   from (a hand-off's record, whose provenance gives the PMAXTP origin of the rainfall and
- *   whose node_provenance the origins of the nodes)
+ *   from (a hand-off's record, whose node_provenance gives the origins of the nodes)
  * @param {{files?: Object<string, string>, inflowsFile?: string}} [keep] the files read
  *   with it (their text by name) and which of them is the inflows file
  * @returns {object} the state
@@ -247,14 +245,14 @@ export function stateOf(doc, source, keep = {}) {
   const placed = placeSkeleton(skeletonOf(doc));
   const received = source && isObject(source.handoff) ? source.handoff : null;
   const { values: nodes, origins } = networkNodes(doc, received);
-  const network = networkInputs(doc, received ? received.provenance : null);
+  const network = networkInputs(doc);
   const outlet = placed.skeleton.find((node) => node.type === "outlet");
   const opened = {
     ...initialState(),
     source: {
       ...source,
       ...linesFields(linesOf(doc)),
-      rainfallKey: cameRainfallKey(network, isObject(doc.rainfall) ? doc.rainfall : null, networkRainfallKey),
+      rainfallKey: networkRainfallKey(network),
     },
     network,
     skeleton: placed.skeleton.map((node) => (origins[node.id] ? { ...node, origin: origins[node.id] } : node)),
@@ -269,27 +267,19 @@ export function stateOf(doc, source, keep = {}) {
 
 /**
  * The providers' lines of the network's data: its document's and its hand-off's (`source`),
- * those of the hand-off each node came in, those of every PMAXTP depth in use (the
- * network's rainfall's and each subcatchment's own: pmaxtpLines) and those of the files it
+ * those of the hand-off each node came in and those of the files it
  * reads, in the order of the providers' sets of the page's document (session.js).
  *
  * @param {object} state the section's state
  * @param {object|null} session the page's document, null while it has not arrived
  * @param {{attribution: string[], terms_notice: string[]}} [files] the lines of the files
  *   the network reads (files.js fileUse)
- * @returns {{attribution: string[], terms_notice: string[]}|null} the lines, null while
- *   a depth kept without its lines waits for the session
+ * @returns {{attribution: string[], terms_notice: string[]}} the lines
  */
 export function networkLines(state, session, files = undefined) {
   const source = isObject(state.source) ? state.source : {};
-  const sets = [linesOf(source), linesOf(source.handoff), pmaxtpLines(state.network || {}, session), files];
-  for (const node of state.skeleton) {
-    sets.push(linesOf(node.origin));
-    const values = state.nodes[node.id] || {};
-    if (node.type === "subcatchment" && variantOf(values) === "rain") sets.push(pmaxtpLines(networkSubcatchmentInputs(values), session));
-  }
-  const merged = mergeLines(...sets);
-  return merged === null ? null : orderLines(merged, session);
+  const nodes = state.skeleton.map((node) => linesOf(node.origin));
+  return orderLines(mergeLines(linesOf(source), linesOf(source.handoff), files, ...nodes), session);
 }
 
 /**
@@ -321,8 +311,8 @@ export function placementNotes(doc, state) {
  * each with the field of its panel: Hydrogram zlewni's own checks of its inputs
  * (checkInputs: the bounds, the relations, and, once a model is chosen, every field the
  * model, its tc method and its own rainfall need), which stand at once as they do there
- * (`shown`); a model not chosen yet (Hydrogram runs nothing before one is) and an own
- * PMAXTP depth not fetched yet, which wait for „Oblicz sieć” like a missing value.
+ * (`shown`); and a model not chosen yet (Hydrogram runs nothing before one is), which waits
+ * for „Oblicz sieć” like a missing value.
  *
  * @param {object} forms the forms of useForms (`rain`: the models of Hydrogram's checks)
  * @param {object} inputs the subcatchment's inputs (networkSubcatchmentInputs)
@@ -333,9 +323,6 @@ function subcatchmentProblems(forms, inputs) {
   if (!inputs.uh_model) found.push({ key: "uh_model", message: withReason(texts.form.noModel, "required") });
   const errors = checkInputs(inputs, forms.rain).errors;
   for (const [key, message] of Object.entries(errors)) found.push({ key, message, shown: true });
-  if (pmaxtpOptions(inputs) !== null && pmaxtpDepth(inputs) === null && !errors.pmaxtp_depth) {
-    found.push({ key: "pmaxtp_depth", message: withReason(texts.form.noDepth, "required") });
-  }
   return found;
 }
 
@@ -496,8 +483,8 @@ function registerMethodRanges(forms) {
  * The forms of the nodes: the network's schema and the catalog's Polish help, fetched once;
  * the schema's bounds of the methods' ranges go to their explanations. With them `rain`,
  * the models that check the network's rainfall as Hydrogram's step 2 (inputModels of the
- * catalog documents of `hydrograph generate` and `precip pmaxtp`), whose typical ranges go
- * to the explanations of the rainfall.
+ * catalog document of `hydrograph generate`), whose typical ranges go to the explanations
+ * of the rainfall.
  *
  * @returns {{forms: object|null, error: string|null}} the forms (null until they arrive)
  *   and a loading error
@@ -514,9 +501,9 @@ export function useForms() {
           .catch(() => null),
       ),
     );
-    Promise.all([api.schema(SCHEMA_FILE), api.command(COMMAND), api.command(PMAXTP_COMMAND), help])
-      .then(([schema, generate, pmaxtp, docs]) => {
-        const forms = { ...buildForms(schema, new Map(docs.filter(Boolean))), rain: inputModels(generate, schema, pmaxtp) };
+    Promise.all([api.schema(SCHEMA_FILE), api.command(COMMAND), help])
+      .then(([schema, generate, docs]) => {
+        const forms = { ...buildForms(schema, new Map(docs.filter(Boolean))), rain: inputModels(generate, schema) };
         registerMethodRanges(forms);
         registerServed(generate, rangeInfoId);
         if (alive) setFound({ forms, error: null });

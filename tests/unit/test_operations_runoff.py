@@ -123,8 +123,7 @@ STATIONS: list[dict[str, Any]] = [
 ]
 GAUGES = [Station(s["name"], s["x"], s["y"], s["precipitation_mm"]) for s in STATIONS]
 
-# PMAXTP POT of Warszawa, p = 1 % (tests/fixtures/pmaxtp_warszawa_pot.json), 5 to 60
-# min, as a JSON object: the depth-duration curve of an Euler II storm of up to an hour.
+# The depth-duration curve of an Euler II storm of up to an hour, as a JSON object.
 CURVE = {"5": 21.82, "10": 25.68, "15": 28.22, "30": 33.23, "45": 36.58, "60": 39.16}
 
 
@@ -975,35 +974,31 @@ class TestHyetograph:
         )
         assert_arrays(from_file.depths_mm, inline.depths_mm)
 
-    def test_euler_ii_reads_the_curve_of_precip_pmaxtp(self, tmp_path):
-        """What ``precip pmaxtp --json`` prints is a curve, and its lines go along."""
-        pmaxtp = TOOL.run_command(
-            "precip pmaxtp",
-            {
-                "latitude": 52.23,
-                "longitude": 21.01,
-                "duration_min": 60.0,
-                "probability_percent": 1.0,
-            },
-        )
-        path = tmp_path / "pmaxtp.json"
-        path.write_text(pmaxtp.to_json(), encoding="utf-8")
+    def test_euler_ii_reads_the_curve_of_a_result_with_its_lines(self, tmp_path):
+        """An envelope whose result has a curve, such as one saved by Hydrolog 0.15."""
+        saved = {
+            "schema": "hydrolog-result/1",
+            "result": {"depth_mm": CURVE["60"], "depth_duration_mm": CURVE},
+            "attribution": ["Źródło: atlas opadów"],
+            "terms_notice": ["Regulamin atlasu: https://example.org/terms"],
+        }
+        path = tmp_path / "curve.json"
+        path.write_text(json.dumps(saved), encoding="utf-8")
         envelope = json.loads(
             TOOL.run_command(
                 "precip hyetograph",
                 {
                     "hyetograph_type": "euler_ii",
-                    "duration_min": 120.0,
+                    "duration_min": 60.0,
                     "depth_duration_file": str(path),
                 },
             ).to_json()
         )
         result = envelope["result"]
-        curve = pmaxtp.result.depth_duration_mm
-        assert result["total_mm"] == curve[120]
-        assert max(result["depths_mm"]) == curve[5]
-        assert envelope["attribution"] == json.loads(pmaxtp.to_json())["attribution"]
-        assert envelope["terms_notice"] == json.loads(pmaxtp.to_json())["terms_notice"]
+        assert result["total_mm"] == CURVE["60"]
+        assert max(result["depths_mm"]) == CURVE["5"]
+        assert envelope["attribution"] == saved["attribution"]
+        assert envelope["terms_notice"] == saved["terms_notice"]
 
     def test_an_error_of_a_curve_file_names_the_file_option(self, tmp_path):
         """A decreasing curve read from a file is an error of depth_duration_file."""
@@ -1719,7 +1714,7 @@ class TestUnitHydrographs:
     @pytest.mark.parametrize("duration", [10.0, 7.0, 2.0, 12.5])
     def test_clark_rainfall_duration_is_any_positive_value(self, duration):
         """D, a multiple of the step or not, gives the class's hydrograph of 1 mm."""
-        result, _ = unwrap(
+        result, notices = unwrap(
             ops.uh_clark(
                 area_km2=45.3,
                 tc_min=120.0,
@@ -1736,8 +1731,50 @@ class TestUnitHydrographs:
             total_duration_min=1200.0,
         )
         assert_arrays(result.ordinates_m3s_per_mm, expected.ordinates_m3s)
-        assert result.duration_min == duration
+        # a rainfall shorter than the step gives the hydrograph of the step, and says so
+        assert result.duration_min == max(duration, 5.0)
+        assert [n.details for n in notices if n.code == "uh_duration_raised"] == (
+            [{"duration_min": duration, "timestep_min": 5.0}] if duration < 5.0 else []
+        )
         assert volume_in_mm(result) == pytest.approx(1.0, abs=1e-6)
+
+    @pytest.mark.parametrize("model", ["clark", "snyder"])
+    @pytest.mark.parametrize("timestep, noticed", [(10.0, False), (110.0, True)])
+    def test_a_step_too_long_for_the_peak_is_noticed(self, model, timestep, noticed):
+        """Clark and Snyder sample their peak: a step above 0.25 Tp says so."""
+        call = (
+            ops.uh_clark(area_km2=45.3, tc_min=120.0, r_min=60.0, timestep_min=timestep)
+            if model == "clark"
+            else ops.uh_snyder(
+                area_km2=45.3,
+                length_km=14.9,
+                centroid_length_km=7.0,
+                ct=1.65,
+                cp=0.565,
+                timestep_min=timestep,
+            )
+        )
+        result, notices = unwrap(call)
+        steps = [n.details for n in notices if n.details.get("field") == "timestep_min"]
+        assert bool(steps) is noticed
+        if noticed:
+            assert steps[0]["maximum"] == pytest.approx(0.25 * result.time_to_peak_min)
+
+    @pytest.mark.parametrize("n, noticed", [(0.5, True), (1.0, True), (3.0, False)])
+    def test_nash_states_the_volume_its_ordinates_lose(self, n, noticed):
+        result, notices = unwrap(
+            ops.uh_nash(area_km2=45.3, n=n, k_min=60.0, timestep_min=5.0)
+        )
+        assert result.derived["volume_mm"] == pytest.approx(
+            volume_in_mm(result), rel=1e-12
+        )
+        lost = result.derived["lost_volume_mm"]
+        assert lost == pytest.approx(1.0 - volume_in_mm(result), abs=1e-12)
+        found = [n.details for n in notices if n.code == "uh_volume_incomplete"]
+        assert bool(found) is noticed is (lost > 1e-3)
+        if n == 1.0:  # the S-curve of one reservoir, 1 - exp(-t/K), at the last step
+            last = result.times_min[-1]
+            assert lost == pytest.approx(np.exp(-last / 60.0), rel=0.1)
 
     def test_clark_needs_exactly_one_of_r_and_ratio(self):
         """Both or neither of ``r_min`` / ``r_tc_ratio`` is a one_of error."""
@@ -3002,7 +3039,6 @@ class TestDeclarations:
             "scs effective",
             "precip hyetograph",
             "precip areal",
-            "precip pmaxtp",
             "uh scs",
             "uh nash",
             "uh clark",

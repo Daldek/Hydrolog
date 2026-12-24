@@ -11,6 +11,8 @@
   reads the arguments its shape requires; an old `euler_ii` rainfall without a curve is refused although the schema
   stays `/1`), [ADR-0018](0018-pmaxtp-through-obserwator.md) (`precip pmaxtp` also returns the depths of every
   duration at the probability, and the GUI keeps them with its fetch)
+- Amended by [ADR-0083](0083-a-design-rainfall-takes-a-typed-depth.md) (2026-12-23): `precip pmaxtp` is removed; the
+  curve is given, in the GUI typed or pasted
 
 ## Context
 

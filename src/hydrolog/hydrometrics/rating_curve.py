@@ -13,7 +13,7 @@ shows their equations, ranges, sources and conventions:
   of a curve as the curve of one stage-discharge relation (ADR-0041),
   :func:`rating_curve_plausibility`;
 * :data:`RYBCZYNSKI_ZONES` (``rybczynski_zones``), the zones of low, medium and high
-  background water from the frequency distribution of water levels,
+  stages from the frequency and the duration curve of water levels,
   :func:`rybczynski_zones`.
 
 ``TIER_B`` declares the frequency distribution of the levels, the default start of the
@@ -56,6 +56,7 @@ import warnings
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from decimal import Decimal, localcontext
+from fractions import Fraction
 from functools import lru_cache
 from typing import Final, NamedTuple, cast
 
@@ -154,14 +155,14 @@ class WaterLevelZones(JsonResultMixin):
     """
     Rybczyński water level zones.
 
-    The water levels are divided into three zones by the frequency distribution of
-    the levels (spec ``rybczynski_zones``):
+    The water levels are divided into three zones by the frequency and the duration
+    curve of the levels (spec ``rybczynski_zones``):
 
-    - NTW (Niskie Tło Wodne / Low Background Water): up to the centre of the most
-      frequent class
-    - STW (Średnie Tło Wodne / Medium Background Water): from there up to the centre
-      of the first class at whose lower edge the duration curve falls below 50 %
-    - WTW (Wysokie Tło Wodne / High Background Water): above STW
+    - NTW (Niskie Tło Wodne), the low stages: up to the centre of the most frequent
+      class
+    - STW (Średnie Tło Wodne), the medium stages: from there up to the class limit
+      where the line parallel to the chord of the duration curve touches the curve
+    - WTW (Wysokie Tło Wodne), the high stages: above STW
 
     Attributes
     ----------
@@ -1697,13 +1698,36 @@ def rating_curve_plausibility(
 # Rybczyński's zones
 # ---------------------------------------------------------------------------
 
-_DURATION_LIMIT_PCT: Final = 50.0
+_TOUCH: Final = 1e-12
+_HYDROLOGIA_1939: Final = (
+    "Pomianowski, K., Rybczyński, M. and Wóycicki, K. (1939). Hydrologia, część III: "
+    "Hydrografia i hydrometria wód powierzchniowych. Warszawa"
+)
 _RYBCZYNSKI = Source(
-    citation="Rybczyński, M. (1932). Kilka uwag o charakterystyce przepływów. Biuletyn "
-    "Towarzystwa Geofizyków w Warszawie 4-5; and his lecture notes of 1923",
-    locator="not opened: the names NTW, STW and WTW and the limits of the zones are "
-    "not confirmed from the source",
-    access="author-provided",
+    citation=_HYDROLOGIA_1939,
+    locator="ch. 12, 'Podział na strefy', pp. 92-98, after Rybczyński, M. (1932), "
+    "Biuletyn Towarzystwa Geofizyków w Warszawie 4/5: the lower limit of the medium "
+    "stages, the longest-lasting low stage (p. 94); their upper limit, the point where "
+    "a line parallel to the chord between the highest and the lowest point of the "
+    "duration curve touches the curve (p. 96); fig. 57, p. 95: both limits on a curve; "
+    "table 5, p. 97: the duration of the zones at 54 Polish gauges",
+    url="http://bcpw.bg.pw.edu.pl/Content/702/09prwhIII_podzial.pdf",
+)
+_DURATION_CURVE = Source(
+    citation=_HYDROLOGIA_1939,
+    locator="ch. 11, pp. 77-81: stages in classes of 10 cm; the points of the "
+    "frequency curve at the class marks (p. 78), those of the duration curve at the "
+    "class limits (p. 80); classes of 1 and 10 cm give almost the same curve, those of "
+    "25 cm a visibly different one (p. 81)",
+    url="http://bcpw.bg.pw.edu.pl/Content/702/08prwhIII_zwiazki.pdf",
+)
+_PIATEK = Source(
+    citation="Piątek, G. (1996). Sezonowa zmienność stanów wody polskich rzek "
+    "przymorskich. Badania Fizjograficzne nad Polską Zachodnią, Seria A, Geografia "
+    "Fizyczna 47: 93-100",
+    locator="p. 94: the zones by Rybczyński's method from classes of 10 cm; p. 98: in "
+    "it the upper limit of the low stages is the modal stage",
+    url="https://bibliotekanauki.pl/articles/2095701.pdf",
 )
 _HISTOGRAM_SOURCE = Source(
     citation="Hydrolog's water level data: tests/fixtures/station_daily.csv and the "
@@ -1716,83 +1740,111 @@ _HISTOGRAM_SOURCE = Source(
 def _zone_limits(
     edges: NDArray[np.float64], counts: NDArray[np.float64]
 ) -> tuple[float, float]:
-    """Return the upper limits of NTW and STW of a histogram of levels.
+    """Return the upper limits of the low and of the medium stages of a histogram.
 
-    NTW ends at the centre of the most frequent class (the first of equal ones), STW
-    at the centre of the first class at whose lower edge the duration curve falls
-    below 50 %; failing that, at the centre of the class above the most frequent one,
-    and one class width above NTW when that is the last class.
+    The duration curve runs through the class limits, from the lowest one, reached all
+    the time, to the highest, never exceeded. With both axes as shares of their spans
+    its chord is the line of slope -1, so the parallel to it that touches the curve
+    from below does so where the sum of the two coordinates is least; of several such
+    points the highest is the limit.
     """
-    centres = 0.5 * (edges[:-1] + edges[1:])
-    frequency = counts / float(counts.sum()) * 100.0
-    duration = 100.0 - np.concatenate([[0.0], np.cumsum(frequency)[:-1]])
-    peak = int(np.argmax(frequency))
-    ntw = float(centres[peak])
-    below = np.flatnonzero(duration < _DURATION_LIMIT_PCT)
-    above = min(peak + 1, centres.size - 1)
-    stw = float(centres[int(below[0]) if below.size else above])
-    if stw <= ntw:
-        stw = float(centres[above])
-        if stw <= ntw:
-            stw = ntw + float(edges[peak + 1] - edges[peak])
-    return ntw, stw
+    held = np.flatnonzero(counts)
+    first, last = int(held[0]), int(held[-1]) + 1
+    limits, number = edges[first : last + 1], counts[first:last]
+    below = np.concatenate(([0.0], np.cumsum(number)))
+    distance = (1.0 - below / below[-1]) + (limits - limits[0]) / (
+        limits[-1] - limits[0]
+    )
+    touching = np.flatnonzero(distance <= distance.min() + _TOUCH)
+    upper = int(touching[-1])
+    low = int(np.argmax(number[:upper]))
+    return 0.5 * float(limits[low] + limits[low + 1]), float(limits[upper])
+
+
+def _zones_of(
+    run: Callable[..., Values],
+    counts: list[float],
+    expected: tuple[float, float],
+    reason: str,
+) -> None:
+    """Assert the limits of classes of 10 from 0 with ``counts`` levels."""
+    out = run(bin_edges=[10.0 * i for i in range(len(counts) + 1)], counts=counts)
+    assert_within(
+        [out.real("ntw_upper"), out.real("stw_upper")], expected, abs=0.0, reason=reason
+    )
 
 
 def _worked_example(run: Callable[..., Values]) -> None:
-    out = run(
-        bin_edges=[100.0, 110.0, 120.0, 130.0, 140.0, 150.0],
-        counts=[12.0, 40.0, 25.0, 15.0, 8.0],
-    )
-    assert_within(
-        [out.real("ntw_upper"), out.real("stw_upper")],
-        [115.0, 125.0],
-        abs=0.0,
-        reason="whole numbers: the most frequent class is 110-120, the duration at "
-        "120 is 48 %, below 50 %",
+    _zones_of(
+        run,
+        [12.0, 40.0, 25.0, 15.0, 8.0],
+        (15.0, 30.0),
+        "whole numbers: of the shares and heights 1, 1.08, 0.88, 0.83, 0.88, 1 at the "
+        "class limits the least is at 30; the classes above it, 15 and 8, last less "
+        "than the average class of 20",
     )
 
 
-def _fallbacks(run: Callable[..., Values]) -> None:
-    for counts, expected in (
-        ([1.0, 1.0, 3.0], [25.0, 35.0]),
-        ([1.0, 3.0, 2.0], [15.0, 25.0]),
-        ([3.0, 1.0, 3.0], [5.0, 25.0]),
-    ):
-        out = run(bin_edges=[0.0, 10.0, 20.0, 30.0], counts=counts)
-        assert_within(
-            [out.real("ntw_upper"), out.real("stw_upper")],
-            expected,
-            abs=0.0,
-            reason="whole numbers: the last class most frequent puts STW a class above "
-            "it; no duration below 50 % puts STW in the class above the peak; of equal "
-            "classes the first is the peak",
-        )
+def _several_points(run: Callable[..., Values]) -> None:
+    _zones_of(
+        run,
+        [5.0, 2.0, 1.0, 0.0, 2.0],
+        (5.0, 20.0),
+        "the line touches at 10 and 20, the ends of a class that lasts as long as the "
+        "average one: the higher end, for only shorter classes are high",
+    )
+    _zones_of(
+        run,
+        [1.0, 1.0, 1.0, 1.0],
+        (5.0, 40.0),
+        "classes of equal duration: the curve is its chord, no class is shorter than "
+        "the average and none is high",
+    )
 
 
-def _half_duration(run: Callable[..., Values]) -> None:
-    out = run(bin_edges=[0.0, 10.0, 20.0, 30.0, 40.0], counts=[1.0, 1.0, 1.0, 1.0])
-    assert_within(
-        out.real("stw_upper"),
-        35.0,
-        abs=0.0,
-        reason="the duration at 20 is 50 %, not below it: STW ends in the next class",
+def _no_high_stage(run: Callable[..., Values]) -> None:
+    _zones_of(
+        run,
+        [1.0, 1.0, 3.0],
+        (25.0, 30.0),
+        "the highest class lasts the longest: the curve lies above its chord, which "
+        "touches it at its ends only",
+    )
+    _zones_of(
+        run,
+        [0.0, 7.0, 0.0],
+        (15.0, 20.0),
+        "a constant stage: one class, whose limits are the ends of the curve",
+    )
+
+
+def _two_peaks(run: Callable[..., Values]) -> None:
+    _zones_of(
+        run,
+        [2.0, 6.0, 1.0, 1.0, 1.0, 8.0, 1.0],
+        (15.0, 20.0),
+        "the most frequent class of all, 50-60, lies above the tangent point at 20: "
+        "the longest-lasting low stage is the most frequent class below it",
     )
 
 
 RYBCZYNSKI_ZONES: Final = FormulaSpec(
     name="rybczynski_zones",
-    title="Rybczyński's zones of low, medium and high background water levels (NTW, "
-    "STW, WTW)",
+    title="Rybczyński's zones of low, medium and high stages (NTW, STW, WTW)",
     function="hydrolog.hydrometrics.rating_curve.rybczynski_zones",
     family="classification",
     equation=(
-        "NTW ends at the centre of the most frequent class; STW at the centre of the "
-        "first class i with D_i < 50 %, D_i = 100 - sum(f_j, j < i), f_j = 100 n_j / "
-        "sum(n)"
+        "D_i = 1 - sum(n_j, j < i) / sum(n), the share of the time at or above the "
+        "class limit e_i, and h_i = (e_i - e_a) / (e_b - e_a), e_a and e_b the lowest "
+        "and the highest limit of the classes with levels; STW ends at e_u, u the "
+        "highest i with the least D_i + h_i, the point where the parallel to the chord "
+        "D + h = 1 touches the duration curve; NTW ends at the centre of the most "
+        "frequent class below e_u"
     ),
     latex=(
-        r"H_{NTW} = c_{\arg\max_i f_i},\quad H_{STW} = c_{\min\{i:\, D_i < 50\%\}},"
-        r"\quad D_i = 100 - \sum_{j<i} f_j,\quad f_j = \frac{100\,n_j}{\sum n}"
+        r"D_i = 1 - \frac{\sum_{j<i} n_j}{\sum_j n_j},\quad h_i = \frac{e_i - e_a}"
+        r"{e_b - e_a},\quad H_{STW} = e_u,\ u = \max \arg\min_i (D_i + h_i),\quad "
+        r"H_{NTW} = \frac{e_m + e_{m+1}}{2},\ m = \arg\max_{j<u} n_j"
     ),
     variables=(
         Variable(
@@ -1829,25 +1881,25 @@ RYBCZYNSKI_ZONES: Final = FormulaSpec(
             name="ntw_upper",
             unit="cm",
             symbol="H_{NTW}",
-            description="The upper limit of the low background water (NTW).",
+            description="The upper limit of the low stages (NTW).",
             physical=Range(),
         ),
         Output(
             name="stw_upper",
             unit="cm",
             symbol="H_{STW}",
-            description="The upper limit of the medium background water (STW).",
+            description="The upper limit of the medium stages (STW).",
             physical=Range(),
         ),
     ),
-    sources=(_RYBCZYNSKI,),
+    sources=(_RYBCZYNSKI, _DURATION_CURVE, _PIATEK),
     constraints=(
         Constraint(
             name="one_count_per_class",
             cls="physical",
             check=lambda x: x.array("bin_edges").size == x.array("counts").size + 1,
             text="one count per class between two edges",
-            source=_RYBCZYNSKI,
+            source=_DURATION_CURVE,
             satisfied={"counts": [12.0, 40.0, 25.0, 15.0, 8.0]},
             violated={"counts": [12.0, 40.0, 25.0, 15.0]},
         ),
@@ -1856,7 +1908,7 @@ RYBCZYNSKI_ZONES: Final = FormulaSpec(
             cls="physical",
             check=lambda x: bool(np.all(np.diff(x.array("bin_edges")) > 0.0)),
             text="e[i+1] > e[i]: classes of positive width, from the lowest level up",
-            source=_RYBCZYNSKI,
+            source=_DURATION_CURVE,
             satisfied={"bin_edges": [100.0, 110.0, 120.0, 130.0, 140.0, 150.0]},
             violated={"bin_edges": [100.0, 110.0, 120.0, 120.0, 140.0, 150.0]},
         ),
@@ -1865,17 +1917,23 @@ RYBCZYNSKI_ZONES: Final = FormulaSpec(
             cls="precondition",
             check=lambda x: float(np.sum(x.array("counts"))) > 0.0,
             text="sum(n) > 0: the frequencies need levels",
-            source=_RYBCZYNSKI,
+            source=_DURATION_CURVE,
             satisfied={"counts": [0.0, 1.0, 0.0, 0.0, 0.0]},
             violated={"counts": [0.0, 0.0, 0.0, 0.0, 0.0]},
         ),
     ),
     constants=(
         Constant(
-            name="duration_limit_pct",
-            value=_DURATION_LIMIT_PCT,
-            unit="%",
-            source=_RYBCZYNSKI,
+            name="touch_tolerance",
+            value=_TOUCH,
+            unit="-",
+            source=Source(
+                citation="IEEE 754 double precision (float64)",
+                locator="points whose D + h differ by the rounding of the shares and "
+                "heights, a few 1e-16, touch together; the sums of two points that do "
+                "not touch together differ by at least one over the number of levels "
+                "times the number of classes",
+            ),
         ),
     ),
     properties=Properties(
@@ -1887,8 +1945,8 @@ RYBCZYNSKI_ZONES: Final = FormulaSpec(
                 outputs={"ntw_upper": 1, "stw_upper": 1},
                 tolerance=Tolerance(
                     abs=_SMALLEST_NORMAL,
-                    reason="centres and widths of doubled edges double exactly, but "
-                    "below the smallest normal float",
+                    reason="centres and shares of doubled edges are exact, but below "
+                    "the smallest normal float",
                 ),
             ),
             Scaling(
@@ -1897,44 +1955,90 @@ RYBCZYNSKI_ZONES: Final = FormulaSpec(
                 outputs={},
                 tolerance=Tolerance(
                     abs=0.0,
-                    reason="doubled counts give the same frequencies to the last bit",
+                    reason="doubled counts give the same shares to the last bit",
                 ),
             ),
         ),
         limits=(
             Limit(
                 name="worked_example",
-                text="the most frequent class and the duration below 50 %",
+                text="the least sum of the duration and the height of a class limit",
                 check=_worked_example,
             ),
             Limit(
-                name="fallbacks",
-                text="STW when no duration falls below 50 % and when the most "
-                "frequent class is the last; of equal classes, the first",
-                check=_fallbacks,
+                name="several_points",
+                text="of several touching points the highest",
+                check=_several_points,
             ),
             Limit(
-                name="half_duration",
-                text="a duration of exactly 50 % is not below it",
-                check=_half_duration,
+                name="no_high_stage",
+                text="a constant stage and a curve above its chord have no high stages",
+                check=_no_high_stage,
+            ),
+            Limit(
+                name="two_peaks",
+                text="a most frequent class above the tangent point is no low stage",
+                check=_two_peaks,
             ),
         ),
     ),
-    validation="none: Rybczyński's source was not opened",
-    formula_version=1,
-    status="unreferenced",
+    validation="the 1939 textbook compared the tangent point with cross-sections, "
+    "where it agrees fairly well with the mean height of the banks (p. 96), "
+    "and the longest-lasting low stage with the stage where the slow recession of dry "
+    "spells begins on mountain and mixed rivers (p. 94); at 54 Polish gauges the high "
+    "stages last 23 to "
+    "43 days a year on average by type of river, the medium 186 to 258, the low 76 to "
+    "136 (table 5, p. 97)",
+    formula_version=2,
+    status="referenced",
     conventions=(
         (
-            "the limits are class centres: NTW ends at the centre of the most "
-            "frequent class (the first of equal ones), STW at the centre of the first "
-            "class at whose lower edge the duration (the share of levels at or above "
-            "it) is below 50 %"
+            "the duration curve is the line through the class limits, the share of the "
+            "time D at or above a limit against its height h over the lowest one; both "
+            "axes are shares of the curve's own spans, so the chord from the highest "
+            "point (D 0, h 1) to the lowest (D 1, h 0) has the slope -1"
         ),
         (
-            "when no class has a duration below 50 %, or STW would not lie above NTW, "
-            "STW ends at the centre of the class above the most frequent one; when "
-            "that is the last class, one class width above NTW, beyond the highest "
-            "edge (WTW then runs backwards)"
+            "a tangent parallel to a chord stays one under any scale and origin of the "
+            "axes ('na krzywych w dowolnej skali narysowanych', p. 96): the limits do "
+            "not depend on the unit of the levels, the gauge zero or the unit of time "
+            "(scalings levels and counts)"
+        ),
+        (
+            "of several touching points the highest is the limit: a class as long as "
+            "the average one is not high, as in the source's second rule"
+        ),
+        (
+            "the source's second rule (p. 96): high are the classes that last less "
+            "than the average class. The limits agree where every class above the "
+            "tangent point is shorter than the average and the one below it is not; "
+            "Hydrolog takes the tangent and no option for the second rule"
+        ),
+        (
+            "without a point below the chord (one class, classes of equal duration, a "
+            "highest class that lasts the longest) no stage is high: STW ends at the "
+            "highest limit and WTW is empty"
+        ),
+        (
+            "NTW ends at the class mark of the most frequent class, the mode (Piątek "
+            "1996, p. 98), the first of equal ones, among the classes below the "
+            "tangent point: the source asks for the longest-lasting low stage, and on "
+            "a histogram of several modes for the lowest inflexion of the duration "
+            "curve "
+            "(p. 94), which may lie at a lower mode than this one"
+        ),
+        (
+            "the upper limit is a class limit, so it is known to one class; classes of "
+            "10 cm are the source's, and 25 cm already change the curve (p. 81)"
+        ),
+        (
+            "the chord ends at the highest stage of the record, so one extraordinary "
+            "flood raises the upper limit; the source took 20 to 25 years (p. 96) and "
+            "gives no least length"
+        ),
+        (
+            "the source says low, medium and high stages (stany niskie, średnie, "
+            "wysokie); the names NTW, STW and WTW are Hydrolog's"
         ),
         (
             "the classes and counts of spec water_level_frequency (Tier B), levels in "
@@ -1942,14 +2046,29 @@ RYBCZYNSKI_ZONES: Final = FormulaSpec(
         ),
     ),
     assumptions=(
-        "the levels of a long series, daily or more often, of one gauge zero",
+        (
+            "the levels of many years, daily or more often, of one gauge zero and one "
+            "channel: a moved zero mixes two curves"
+        ),
+        (
+            "no surer data on the banks or on the bases of the flood waves, which the "
+            "source prefers for the upper limit (pp. 94-96)"
+        ),
+        (
+            "mountain rivers and rivers fed from the mountains, whose duration curve "
+            "bends between the medium and the high stages (p. 96); the source applied "
+            "the rule to lowland rivers too, where bogs and lakes lengthen the medium "
+            "stages"
+        ),
     ),
     traps={
-        "class_limit": "limit half_duration: a duration of exactly 50 %; limit "
-        "fallbacks: equal most frequent classes",
+        "class_limit": "limits several_points, no_high_stage and two_peaks: equal "
+        "distances, a curve without a point below its chord and a mode above the "
+        "tangent point",
         "gap_propagation": "type cases bin_edges-nan_element and counts-nan_element: "
         "a gap is refused",
     },
+    reference_cases=("tests/fixtures/formulas/water-level-zones-cases.json",),
     base={
         "bin_edges": [100.0, 110.0, 120.0, 130.0, 140.0, 150.0],
         "counts": [12.0, 40.0, 25.0, 15.0, 8.0],
@@ -1971,18 +2090,13 @@ def rybczynski_zones(bin_edges: Levels, counts: Levels) -> WaterLevelZones:
     -------
     WaterLevelZones
         The upper limits of NTW and STW and the range of each zone, from the lowest
-        to the highest edge.
+        to the highest edge; WTW is empty (its ends equal) when no level is high.
 
     Raises
     ------
     InvalidParameterError
         If the spec refuses the inputs (``details.reason``, ``details.option`` or
         ``details.constraint``).
-
-    Warns
-    -----
-    UnreferencedFormula
-        On every result: Rybczyński's source was not opened.
     """
     x = checked_inputs(RYBCZYNSKI_ZONES, bin_edges=bin_edges, counts=counts)
     edges = x.array("bin_edges")
@@ -2012,14 +2126,17 @@ TIER_B: Final = (
         name="water_level_frequency",
         function="hydrolog.hydrometrics.rating_curve.WaterLevelFrequency."
         "frequency_distribution",
-        definition="classes of bin_width from the lowest level rounded down to a whole "
-        "unit up to the first edge above the highest level rounded up; the count of "
-        "each class, its frequency 100 n_i / n %, the cumulative frequency from the "
-        "lowest class and the duration D_i = 100 - the cumulative frequency below "
-        "class i, the share of levels at or above its lower edge",
-        convention="classes [lower, upper) of numpy.histogram, the last one closed; "
-        "the first edge a whole unit of the levels (cm or m), so the classes depend on "
-        "the unit; duration as the share equalled or exceeded",
+        definition="classes of bin_width whose limits are whole multiples of the "
+        "width, from the multiple at or below the lowest level to the first one above "
+        "the "
+        "highest; the count of each class, its frequency 100 n_i / n %, the cumulative "
+        "frequency from the lowest class and the duration D_i = 100 - the cumulative "
+        "frequency below class i, the share of levels at or above its lower edge",
+        convention="classes [lower, upper); a level on a limit belongs to the class "
+        "above it; whole multiples, as the whole decimetres of Pomianowski, "
+        "Rybczyński and "
+        "Wóycicki (1939, pp. 77-81), so the classes of levels in cm and in m are the "
+        "same ones (widths 10 and 0.1); duration as the share equalled or exceeded",
         source=Source(
             citation="Searcy, J.K. (1959). Flow-duration curves. Manual of Hydrology: "
             "Part 2, Low-flow techniques. U.S. Geological Survey Water-Supply Paper "
@@ -2302,6 +2419,21 @@ class RatingCurve:
 # ---------------------------------------------------------------------------
 
 
+def _class_edges(
+    lowest: float, highest: float, bin_width: float
+) -> NDArray[np.float64]:
+    """Return the class limits from ``lowest`` to above ``highest``.
+
+    The limits are the whole multiples of the width as a decimal number, each rounded
+    once to a float: a level of one decimal, 0.3 m, lies on the limit of its class as
+    30 cm does, where a product of floats, 3 x 0.1, would lie above it.
+    """
+    width = Fraction(repr(bin_width))
+    first = math.floor(Fraction(repr(lowest)) / width)
+    last = math.floor(Fraction(repr(highest)) / width) + 1
+    return np.array([float(k * width) for k in range(first, last + 1)])
+
+
 class WaterLevelFrequency:
     """
     Frequency and duration analysis of water level time series.
@@ -2334,13 +2466,10 @@ class WaterLevelFrequency:
     >>> result = wlf.frequency_distribution()
     >>> round(float(result.frequency_pct.sum()), 1)
     100.0
-    >>> import warnings
-    >>> with warnings.catch_warnings():
-    ...     warnings.simplefilter("ignore")
-    ...     zones = WaterLevelFrequency([150.0, 152.0, 155.0, 161.0, 158.0], 10.0)
-    ...     zones = zones.rybczynski_zones()
+    >>> levels = [150.0, 152.0, 155.0, 161.0, 158.0, 183.0]
+    >>> zones = WaterLevelFrequency(levels, bin_width=10.0).rybczynski_zones()
     >>> zones.ntw_upper, zones.stw_upper
-    (155.0, 165.0)
+    (155.0, 160.0)
     """
 
     def __init__(
@@ -2367,8 +2496,8 @@ class WaterLevelFrequency:
         """
         Compute histogram-based frequency and duration distribution.
 
-        Tier B ``water_level_frequency``: classes of ``bin_width`` from the lowest
-        level rounded down to a whole unit.
+        Tier B ``water_level_frequency``: classes of ``bin_width`` between whole
+        multiples of the width.
 
         Returns
         -------
@@ -2376,15 +2505,9 @@ class WaterLevelFrequency:
             Bin edges, centres, counts, frequency [%], cumulative
             frequency [%], and duration (exceedance) curve [%].
         """
-        h_min = math.floor(float(np.min(self._h)))
-        h_max = math.ceil(float(np.max(self._h)))
-
-        # Extend upper edge so the maximum value falls inside the last bin
-        bin_edges = np.arange(h_min, h_max + self._bin_width, self._bin_width)
-        # Ensure the last edge exceeds the maximum observation
-        while bin_edges[-1] <= h_max:
-            bin_edges = np.append(bin_edges, bin_edges[-1] + self._bin_width)
-
+        bin_edges = _class_edges(
+            float(np.min(self._h)), float(np.max(self._h)), self._bin_width
+        )
         histogram, _ = np.histogram(self._h, bins=bin_edges)
         counts = histogram.astype(np.float64)
         bin_centers = 0.5 * (bin_edges[:-1] + bin_edges[1:])
@@ -2418,23 +2541,18 @@ class WaterLevelFrequency:
         Zone definitions
         ----------------
         NTW (Niskie Tło Wodne)
-            Low background water: water levels up to the centre of the modal (most
-            frequent) class.
+            Low stages: water levels up to the centre of the modal (most frequent)
+            class.
         STW (Średnie Tło Wodne)
-            Medium background water: water levels from there up to the centre of
-            the first class at whose lower edge the duration curve falls below 50 %.
+            Medium stages: water levels from there up to the class limit where the
+            line parallel to the chord of the duration curve touches the curve.
         WTW (Wysokie Tło Wodne)
-            High background water: remaining (high) water levels.
+            High stages: the remaining water levels.
 
         Returns
         -------
         WaterLevelZones
             Boundary values and ranges for each zone.
-
-        Warns
-        -----
-        UnreferencedFormula
-            On every result: Rybczyński's source was not opened.
         """
         result = self._freq_result
         if result is None:

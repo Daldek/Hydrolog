@@ -22,13 +22,14 @@ is the ``notices`` of Hydrolog's :class:`~szkarpawa.Tool`:
 
 ``route network`` starts the message of a node's notice with ``"<node id>: "`` and
 gives it ``details.node_id``. A routing model or a library warning has no other
-details there.
+details there; ``junction_tail_held`` has its values too.
 """
 
 from __future__ import annotations
 
 from typing import Any, Final
 
+from statystyk import NOTICES as STATYSTYK_NOTICES
 from szkarpawa import (
     FRAMEWORK_NOTICES,
     Notice,
@@ -45,8 +46,10 @@ from hydrolog._warnings import (
     NegativeQuantiles,
     PositionsIgnored,
     SmallSample,
+    UhDurationRaised,
     UhModelMismatch,
     UhSubsteps,
+    UhVolumeIncomplete,
     UnknownHyetographType,
 )
 
@@ -135,14 +138,6 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         ("stations",),
     ),
     NoticeSpec(
-        "pmaxtp_attribution",
-        "info",
-        "Every product of this PMAXTP depth carries the lines of the envelope's "
-        "`attribution` and `terms_notice` (give them as `attribution` to the command "
-        "the depth goes to); PMAXTP's terms: {terms_url}",
-        ("attribution", "terms_url"),
-    ),
-    NoticeSpec(
         "ia_coefficient_nonstandard",
         "info",
         "ia_coefficient = {ia_coefficient:g}: the standard CN tables (TR-55) are "
@@ -169,19 +164,24 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         "day is below it, so no low-flow sequence is found; the river runs dry",
         ("threshold_method",),
     ),
-    NoticeSpec(
-        "years_with_missing_days",
-        "warning",
-        "{count} of {total} hydrological years have days without a value; their "
-        "extremes are included and may be milder than the true ones: {years}",
-        ("count", "total", "years"),
+    # Statystyk's rule of the years has Statystyk's words, one text in every tool.
+    *(
+        STATYSTYK_NOTICES[code]
+        for code in (
+            "record_cuts_years",
+            "short_years_left_out",
+            "years_with_one_half_left_out",
+            "years_with_missing_days",
+            "extreme_left_out",
+        )
     ),
     NoticeSpec(
-        "short_years_left_out",
+        "extremes_of_partial_years",
         "info",
-        "{count} hydrological year(s) of the period have fewer than {minimum} days "
-        "with a value to use and no values of their own: {years}",
-        ("count", "minimum", "years"),
+        "{extremes} of the period lie in the hydrological year(s) {years}, of which "
+        "the input has only a part: they are measured values and stay, but the means, "
+        "medians and fits over the years do not include them",
+        ("extremes", "years"),
     ),
     NoticeSpec(
         "large_result",
@@ -197,8 +197,18 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
     warning_spec(UnknownHyetographType),
     warning_spec(UhModelMismatch),
     warning_spec(UhSubsteps),
+    warning_spec(UhDurationRaised),
+    warning_spec(UhVolumeIncomplete),
     warning_spec(IuhPeakUndefined),
     warning_spec(PositionsIgnored),
+    NoticeSpec(
+        "junction_tail_held",
+        "warning",
+        "The hydrographs of {inflows} end above zero before the longest inflow of the "
+        "junction and are held at their last ordinates: {added_volume_m3:.4g} m³ added "
+        "({added_pct:.2g} % of the volume of the inflows)",
+        ("inflows", "added_volume_m3", "added_pct"),
+    ),
     own_text_spec(
         "tail_extended",
         "info",

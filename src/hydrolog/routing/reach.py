@@ -76,11 +76,15 @@ class RoutingNotice:
         English description.
     level : {"info", "warning"}
         ``"warning"`` when the result may not be what the caller wants.
+    details : dict or None
+        The values in the message by name, for a notice that has them
+        (``junction_tail_held``).
     """
 
     code: str
     message: str
     level: NoticeLevel = "info"
+    details: dict[str, Any] | None = None
 
 
 @dataclass(frozen=True)
