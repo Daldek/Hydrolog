@@ -2,9 +2,9 @@
 
 ## Hydrolog - Hydrological Toolkit Library
 
-**Version:** 0.15.0 (implemented, not yet released)
-**Date:** 2026-12-17
-**Status:** v0.14.2 released (Nogat release set v0.9.0, standard 1.9); v0.15.0 implemented for the next release round
+**Version:** 0.16.0
+**Date:** 2026-12-24
+**Status:** v0.16.0 released (2026-12-23)
 
 ---
 
@@ -683,10 +683,10 @@ print(f"tc = {tc:.1f} min")
 - [x] Fifteen `stats` and `meteo` commands are deprecated aliases of `statystyk` and `meteorolog` commands, removed in 0.15.0; `hydrolog.statistics` keeps the hydrological statistics on Statystyk's library
 - [x] v0.14.1 and v0.14.2: the subnormal tolerance of two scaling properties, Obserwator's pin `v3.9.7` and then `v3.9.8`
 
-### v0.15.0 - The aliases removed *(not yet released, ADR-0081)*
+### v0.15.0 - The aliases removed *(released 2026-12-19, ADR-0081)*
 - [x] The fifteen deprecated aliases of 0.14.x (`stats flood-frequency`, `meteo spi`, …) and the dependency on Meteorolog removed (Nogat ECO-108): a call of a removed name is an unknown command
 
 ---
 
-**Document version:** 0.15.0 (implemented, not yet released)
-**Last updated:** 2026-12-17
+**Document version:** 0.16.0
+**Last updated:** 2026-12-24
