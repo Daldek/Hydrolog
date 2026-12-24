@@ -160,7 +160,7 @@ class TestReadTableCsv:
         path = tmp_path / "nope.csv"
         error = failure(lambda: read_table(path), NotFoundError)
         assert error.code == "not_found"
-        assert error.details == {"path": str(path)}
+        assert error.details == {"path": str(path), "reason": "path_missing"}
 
     def test_directory_is_not_a_file(self, tmp_path):
         """A directory is a data error, not a crash."""
@@ -486,7 +486,7 @@ class TestLoadSeriesInline:
             lambda: load_series(values=[1, 2], require_dates=True),
             InvalidParameterError,
         )
-        assert error.details == {"option": "dates", "reason": "required"}
+        assert error.details == {"option": "dates", "reason": "missing_option"}
 
     def test_none_is_a_missing_value_and_can_be_dropped(self):
         """``None`` becomes NaN; ``without_missing`` keeps dates aligned."""
@@ -580,7 +580,7 @@ class TestLoadSeriesInline:
                 lambda values=values: load_series(values=values), InvalidParameterError
             )
             assert error.details["option"] == "values"
-            assert error.details["reason"] == "type"
+            assert error.details["reason"] == "wrong_type"
 
 
 class TestLoadSeriesFile:
@@ -707,9 +707,10 @@ class TestLoadSeriesFile:
             ),
             InvalidParameterError,
         )
-        assert error.details == {"option": "date_column", "reason": "required"} | {
-            k: v for k, v in error.details.items() if k not in ("option", "reason")
-        }
+        assert error.details == {
+            "option": "date_column",
+            "reason": "missing_option",
+        } | {k: v for k, v in error.details.items() if k not in ("option", "reason")}
 
     def test_file_dates_must_strictly_increase(self, tmp_path):
         """Unsorted files are rejected with the offending row."""
@@ -757,7 +758,7 @@ class TestLoadSeriesArguments:
     def test_nothing_given(self):
         """One source is required."""
         error = failure(lambda: load_series(), InvalidParameterError)
-        assert error.details["reason"] == "one_of"
+        assert error.details["reason"] == "missing_option"
         assert error.details["groups"] == [
             ["values", "dates"],
             ["input_file", "value_column"],
@@ -778,7 +779,7 @@ class TestLoadSeriesArguments:
         error = failure(
             lambda: load_series(dates=["2020-01-01"]), InvalidParameterError
         )
-        assert error.details == {"option": "values", "reason": "required"}
+        assert error.details == {"option": "values", "reason": "missing_option"}
 
     def test_file_options_conflict_with_inline_values(self):
         """``value_column`` makes no sense without a file."""
@@ -805,8 +806,8 @@ class TestLoadSeriesYears:
     @pytest.mark.parametrize(
         ("years", "reason"),
         [
-            ([2001, 2001.5, 2003], "type"),
-            ([2001, None, 2003], "type"),
+            ([2001, 2001.5, 2003], "wrong_type"),
+            ([2001, None, 2003], "wrong_type"),
             ([2001, 2003, 2003], "years_not_increasing"),
             ([2001, 2002], "length_mismatch"),
         ],
@@ -947,13 +948,13 @@ class TestSeriesDocuments:
         [
             ({"step": "month"}, "invalid_value"),
             ({"years": [2001]}, "unknown_field"),
-            ({"dates": None}, "type"),
-            ({"values": [1.0, "2", 3.0]}, "type"),
-            ({"values": [1.0, True, 3.0]}, "type"),
+            ({"dates": None}, "wrong_type"),
+            ({"values": [1.0, "2", 3.0]}, "wrong_type"),
+            ({"values": [1.0, True, 3.0]}, "wrong_type"),
             ({"values": [1.0, 2.0]}, "length_mismatch"),
             ({"variable": "Q [m3/s]"}, "invalid_value"),
             ({"variable": "date"}, "duplicate_column"),
-            ({"name": ""}, "type"),
+            ({"name": ""}, "wrong_type"),
         ],
     )
     def test_a_series_that_breaks_its_schema_is_a_data_error(
@@ -1039,11 +1040,14 @@ class TestLoadWatershed:
     def test_exactly_one_source(self, tmp_path):
         """Both or neither source is a validation error."""
         path = write(tmp_path, "ws.json", json.dumps(WATERSHED))
-        for kwargs in ({}, {"watershed": WATERSHED, "watershed_file": path}):
+        for kwargs, reason in (
+            ({}, "missing_option"),
+            ({"watershed": WATERSHED, "watershed_file": path}, "one_of"),
+        ):
             error = failure(
                 lambda kwargs=kwargs: load_watershed(**kwargs), InvalidParameterError
             )
-            assert error.details["reason"] == "one_of"
+            assert error.details["reason"] == reason
 
     def test_missing_required_parameters_inline(self):
         """Only the area is required; inline, the error names the option."""
@@ -1093,7 +1097,7 @@ class TestLoadWatershed:
             lambda: load_watershed(watershed={**WATERSHED, field: value}),
             InvalidParameterError,
         )
-        assert error.details["reason"] == "type"
+        assert error.details["reason"] == "wrong_type"
         assert error.details["field"] == field
 
     def test_non_finite_number_is_rejected(self):
@@ -1114,7 +1118,7 @@ class TestLoadWatershed:
         )
         assert error.details == {
             "option": "area_km2",
-            "reason": "exclusive_minimum",
+            "reason": "out_of_range",
             "exclusive_minimum": 0,
             "value": -1,
             "field": "area_km2",
@@ -1123,7 +1127,10 @@ class TestLoadWatershed:
         path = write(tmp_path, "ws.json", json.dumps({**WATERSHED, "cn": 120}))
         error = failure(lambda: load_watershed(watershed_file=path))
         assert error.code == "data_error"
-        assert (error.details["field"], error.details["reason"]) == ("cn", "range")
+        assert (error.details["field"], error.details["reason"]) == (
+            "cn",
+            "out_of_range",
+        )
         assert "cn must be 0-100" in str(error)
 
     def test_file_that_is_not_an_object(self, tmp_path):
@@ -1174,7 +1181,7 @@ class TestLoadStations:
 
     def test_inline_records(self):
         """Records become ``Station`` objects in order; elevation is optional."""
-        stations = load_stations(stations=STATION_ROWS)
+        stations = load_stations(gauges=STATION_ROWS)
         assert stations == [
             Station("A", 1.0, 2.0, 10.5),
             Station("B", 3.0, 4.0, 12.0, elevation_m=250.0),
@@ -1183,7 +1190,7 @@ class TestLoadStations:
     def test_station_id_is_an_alias_of_name(self):
         """``asdict(Station)`` output loads as it is."""
         rows = [{"station_id": 7, "x": 1, "y": 2, "precipitation_mm": 3}]
-        assert load_stations(stations=rows)[0].station_id == "7"
+        assert load_stations(gauges=rows)[0].station_id == "7"
 
     def test_csv_file_with_semicolons_and_decimal_commas(self, tmp_path):
         """Polish CSV: ``name;x;y;precipitation_mm;elevation_m``."""
@@ -1193,7 +1200,7 @@ class TestLoadStations:
             "Łódź;3;4;11;\n"
         )
         path = write(tmp_path, "s.csv", content)
-        assert load_stations(stations_file=path) == [
+        assert load_stations(gauges_file=path) == [
             Station("Kraków", 1.5, 2.5, 10.25, 220.0),
             Station("Łódź", 3.0, 4.0, 11.0, None),
         ]
@@ -1201,12 +1208,12 @@ class TestLoadStations:
     def test_json_file(self, tmp_path):
         """A JSON list of records."""
         path = write(tmp_path, "s.json", json.dumps(STATION_ROWS))
-        assert [s.station_id for s in load_stations(stations_file=path)] == ["A", "B"]
+        assert [s.station_id for s in load_stations(gauges_file=path)] == ["A", "B"]
 
     def test_missing_columns_are_listed(self, tmp_path):
         """A file without ``y`` and ``precipitation_mm`` says so."""
         path = write(tmp_path, "s.csv", "name,x\nA,1\n")
-        error = failure(lambda: load_stations(stations_file=path))
+        error = failure(lambda: load_stations(gauges_file=path))
         assert error.details["reason"] == "missing_column"
         assert error.details["missing"] == ["y", "precipitation_mm"]
         assert error.details["available"] == ["name", "x"]
@@ -1214,16 +1221,16 @@ class TestLoadStations:
     def test_missing_name_column(self, tmp_path):
         """The name column is required too."""
         path = write(tmp_path, "s.csv", "x,y,precipitation_mm\n1,2,3\n")
-        assert failure(lambda: load_stations(stations_file=path)).details[
-            "missing"
-        ] == ["name"]
+        assert failure(lambda: load_stations(gauges_file=path)).details["missing"] == [
+            "name"
+        ]
 
     def test_bad_number_names_row_and_field(self, tmp_path):
         """The first bad value is located."""
         path = write(
             tmp_path, "s.csv", "name,x,y,precipitation_mm\nA,1,2,3\nB,1,two,3\n"
         )
-        error = failure(lambda: load_stations(stations_file=path))
+        error = failure(lambda: load_stations(gauges_file=path))
         assert (
             error.details["reason"],
             error.details["row"],
@@ -1237,29 +1244,27 @@ class TestLoadStations:
     def test_empty_required_value_is_missing(self, tmp_path):
         """An empty precipitation cell cannot be interpolated."""
         path = write(tmp_path, "s.csv", "name,x,y,precipitation_mm\nA,1,2,\n")
-        error = failure(lambda: load_stations(stations_file=path))
+        error = failure(lambda: load_stations(gauges_file=path))
         assert error.details["reason"] == "missing_field"
         assert error.details["missing"] == ["precipitation_mm"]
 
     def test_inline_errors_name_the_option(self):
-        """Inline records report ``option='stations'``."""
+        """Inline records report ``option='gauges'``."""
         error = failure(
-            lambda: load_stations(stations=[{"name": "A", "x": 1, "y": 2}]),
+            lambda: load_stations(gauges=[{"name": "A", "x": 1, "y": 2}]),
             InvalidParameterError,
         )
-        assert error.details["option"] == "stations"
+        assert error.details["option"] == "gauges"
         assert error.details["missing"] == ["precipitation_mm"]
-        error = failure(
-            lambda: load_stations(stations=[{"x": 1}]), InvalidParameterError
-        )
+        error = failure(lambda: load_stations(gauges=[{"x": 1}]), InvalidParameterError)
         assert error.details["missing"] == ["name"]
-        error = failure(lambda: load_stations(stations=["A"]), InvalidParameterError)
+        error = failure(lambda: load_stations(gauges=["A"]), InvalidParameterError)
         assert error.details["reason"] == "shape"
 
     def test_duplicate_station_names(self):
         """Station ids are unique (Thiessen areas are keyed by them)."""
         error = failure(
-            lambda: load_stations(stations=[STATION_ROWS[0], dict(STATION_ROWS[0])]),
+            lambda: load_stations(gauges=[STATION_ROWS[0], dict(STATION_ROWS[0])]),
             InvalidParameterError,
         )
         assert error.details["reason"] == "duplicate_station"
@@ -1268,7 +1273,7 @@ class TestLoadStations:
     def test_no_stations(self):
         """An empty list is an error."""
         assert (
-            failure(lambda: load_stations(stations=[]), InvalidParameterError).details[
+            failure(lambda: load_stations(gauges=[]), InvalidParameterError).details[
                 "reason"
             ]
             == "empty"
@@ -1277,25 +1282,28 @@ class TestLoadStations:
     def test_exactly_one_source(self, tmp_path):
         """Both or neither source is a validation error."""
         path = write(tmp_path, "s.json", json.dumps(STATION_ROWS))
-        for kwargs in ({}, {"stations": STATION_ROWS, "stations_file": path}):
+        for kwargs, reason in (
+            ({}, "missing_option"),
+            ({"gauges": STATION_ROWS, "gauges_file": path}, "one_of"),
+        ):
             error = failure(
                 lambda kwargs=kwargs: load_stations(**kwargs), InvalidParameterError
             )
-            assert error.details["reason"] == "one_of"
+            assert error.details["reason"] == reason
 
     def test_stations_must_be_a_list(self):
         """A string or a mapping is not a list of stations."""
         for stations in ("A", {"name": "A"}):
             error = failure(
-                lambda stations=stations: load_stations(stations=stations),
+                lambda stations=stations: load_stations(gauges=stations),
                 InvalidParameterError,
             )
-            assert error.details["reason"] == "type"
+            assert error.details["reason"] == "wrong_type"
 
     def test_missing_file(self, tmp_path):
         """A missing file is ``not_found``."""
         assert failure(
-            lambda: load_stations(stations_file=tmp_path / "x.csv"), NotFoundError
+            lambda: load_stations(gauges_file=tmp_path / "x.csv"), NotFoundError
         )
 
 
@@ -1394,17 +1402,20 @@ class TestLoadHydrograph:
         failure(lambda: load_hydrograph(input_file=tmp_path / "x.csv"), NotFoundError)
 
     @pytest.mark.parametrize(
-        "kwargs",
+        ("kwargs", "reason"),
         [
-            {},
-            {"times_min": [0, 10], "discharge_m3s": [1, 2], "input_file": "h.csv"},
-            {"input_file": "h.csv", "times_min": [0, 10]},
+            ({}, "missing_option"),
+            (
+                {"times_min": [0, 10], "discharge_m3s": [1, 2], "input_file": "h.csv"},
+                "one_of",
+            ),
+            ({"input_file": "h.csv", "times_min": [0, 10]}, "one_of"),
         ],
     )
-    def test_exactly_one_source(self, kwargs):
+    def test_exactly_one_source(self, kwargs, reason):
         error = failure(lambda: load_hydrograph(**kwargs), InvalidParameterError)
 
-        assert error.details["reason"] == "one_of"
+        assert error.details["reason"] == reason
 
     def test_an_inline_list_needs_the_other(self):
         error = failure(
@@ -1413,7 +1424,7 @@ class TestLoadHydrograph:
 
         assert (error.details["option"], error.details["reason"]) == (
             "discharge_m3s",
-            "required",
+            "missing_option",
         )
 
     @pytest.mark.parametrize("column", ["time_column", "value_column"])

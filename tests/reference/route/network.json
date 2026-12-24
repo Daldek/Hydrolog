@@ -1557,7 +1557,7 @@
             }
           ]
         },
-        "schematic": "network.svg",
+        "schematic_output": "network.svg",
         "main_stem": [
           "A"
         ]

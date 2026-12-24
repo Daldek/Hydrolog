@@ -790,7 +790,7 @@
           "code": "validation_error",
           "details": {
             "option": "land_cover",
-            "reason": "choice",
+            "reason": "not_allowed",
             "allowed": [
               "fallow",
               "row_crops",
@@ -819,7 +819,7 @@
           }
         }
       },
-      "sha256": "f6215db789b8a4b56b946461e83d58320f59fbb561189323ca97194eef137e5c"
+      "sha256": "386e985cea07af584673e2e13333856637a50f1e08742d65627d29dd4a59b58a"
     }
   ]
 }

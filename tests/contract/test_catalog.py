@@ -479,6 +479,8 @@ def test_a_command_removed_in_0_15_0_is_an_unknown_command(capsys):
     code = main(["stats", "flood-frequency", "--values", "1,2,3", "--json"])
 
     document = json.loads(capsys.readouterr().err)
-    assert code == 3
-    assert (document["schema"], document["code"]) == ("hydrolog-error/1", "not_found")
+    assert code == 2
+    assert document["schema"] == "hydrolog-error/1"
+    assert document["code"] == "validation_error"
+    assert document["details"]["reason"] == "unknown_command"
     assert document["details"]["command"] == "stats flood-frequency"

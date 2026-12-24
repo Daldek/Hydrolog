@@ -67,14 +67,14 @@ def as_array(value: ArrayLike, option: str) -> NDArray[np.float64]:
     Raises
     ------
     InvalidParameterError
-        With ``details.reason`` ``type`` when the values are not numbers.
+        With ``details.reason`` ``wrong_type`` when the values are not numbers.
     """
     try:
         return np.array(value, dtype=np.float64)
     except (TypeError, ValueError) as exc:
         raise InvalidParameterError(
             f"{option} must be a list of numbers",
-            details={"option": option, "reason": "type"},
+            details={"option": option, "reason": "wrong_type"},
         ) from exc
 
 
@@ -96,7 +96,7 @@ def positive(value: float, option: str) -> float:
     Raises
     ------
     InvalidParameterError
-        With ``details.reason`` ``not_finite`` or ``exclusive_minimum`` (bound 0).
+        With ``details.reason`` ``not_finite`` or ``out_of_range`` (bound 0).
     """
     if (
         isinstance(value, bool)
@@ -105,7 +105,7 @@ def positive(value: float, option: str) -> float:
     ):
         raise InvalidParameterError(
             f"Option {option!r}: must be a number > 0, got {value!r}",
-            details={"option": option, "reason": "type", "value": str(value)},
+            details={"option": option, "reason": "wrong_type", "value": str(value)},
         )
     if not math.isfinite(value):
         raise InvalidParameterError(
@@ -117,7 +117,7 @@ def positive(value: float, option: str) -> float:
             f"Option {option!r}: must be > 0, got {value}",
             details={
                 "option": option,
-                "reason": "exclusive_minimum",
+                "reason": "out_of_range",
                 "exclusive_minimum": 0.0,
                 "value": _shown(value),
             },
@@ -151,7 +151,7 @@ def in_range(
     Raises
     ------
     InvalidParameterError
-        With ``details.reason`` ``type``, ``not_finite``, ``minimum`` or ``maximum``.
+        With ``details.reason`` ``wrong_type``, ``not_finite`` or ``out_of_range``.
     """
     if (
         isinstance(value, bool)
@@ -160,7 +160,7 @@ def in_range(
     ):
         raise InvalidParameterError(
             f"Option {option!r}: must be a number, got {value!r}",
-            details={"option": option, "reason": "type", "value": str(value)},
+            details={"option": option, "reason": "wrong_type", "value": str(value)},
         )
     if not math.isfinite(value):
         raise InvalidParameterError(
@@ -172,7 +172,7 @@ def in_range(
             f"Option {option!r}: must be >= {minimum:g}, got {value:g}",
             details={
                 "option": option,
-                "reason": "minimum",
+                "reason": "out_of_range",
                 "minimum": minimum,
                 "value": value,
             },
@@ -182,7 +182,7 @@ def in_range(
             f"Option {option!r}: must be <= {maximum:g}, got {value:g}",
             details={
                 "option": option,
-                "reason": "maximum",
+                "reason": "out_of_range",
                 "maximum": maximum,
                 "value": value,
             },
@@ -210,14 +210,14 @@ def whole_number(value: int, option: str, *, minimum: int = 1) -> int:
     Raises
     ------
     InvalidParameterError
-        With ``details.reason`` ``type`` or ``minimum``.
+        With ``details.reason`` ``wrong_type`` or ``out_of_range``.
     """
     if isinstance(value, bool) or not isinstance(value, numbers.Integral):
         raise InvalidParameterError(
             f"Option {option!r}: must be an integer, got {value!r}",
             details={
                 "option": option,
-                "reason": "type",
+                "reason": "wrong_type",
                 "expected": "integer",
                 "value": str(value),
             },
@@ -227,7 +227,7 @@ def whole_number(value: int, option: str, *, minimum: int = 1) -> int:
             f"Option {option!r}: must be >= {minimum}, got {value}",
             details={
                 "option": option,
-                "reason": "minimum",
+                "reason": "out_of_range",
                 "minimum": minimum,
                 "value": int(value),
             },
@@ -260,8 +260,9 @@ def one_complete_group(
     Raises
     ------
     InvalidParameterError
-        With ``details.reason`` ``one_of`` (``groups``, ``given``, and ``missing`` for
-        the closest group) when no group or several groups are complete.
+        With ``details.reason`` ``one_of`` (``groups``, ``given``) when several groups
+        are complete, ``missing_option`` (also ``missing`` of the closest group) when
+        none is.
     """
     names = set(given)
     complete = [index for index, group in enumerate(groups) if names.issuperset(group)]
@@ -292,6 +293,6 @@ def one_complete_group(
     details["missing"] = missing
     raise InvalidParameterError(
         message,
-        details={"option": missing[0], **details},
+        details={"option": missing[0], **details, "reason": "missing_option"},
         hint=f"Give one complete group: {pretty}.",
     )

@@ -17,19 +17,20 @@ from szkarpawa import Option
 ATTRIBUTION = Option(
     name="attribution",
     type="string_list",
+    split=False,
     description=(
         "Attribution lines of the providers of the data in the other options (Nogat "
         "DEV-20), e.g. the lines of the source of a design depth you type, or the "
         "`attribution` and `terms_notice` of the hand-off a series came from; on the "
-        "command line a JSON array. The result's `attribution` and `terms_notice` and "
-        "the files the command writes carry them, with the lines the providers' terms "
-        "add once data are processed. An input file's lines are read without it."
+        "command line one line per flag. The result's `attribution` and `terms_notice` "
+        "and the files the command writes carry them, with the lines the providers' "
+        "terms add once data are processed. An input file's lines are read without it."
     ),
     description_pl=(
         "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat "
         "DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo "
         "`attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w "
-        "wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i "
+        "wierszu poleceń jeden wiersz na flagę. Przenoszą je pola `attribution` i "
         "`terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które "
         "regulaminy "
         "dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog "

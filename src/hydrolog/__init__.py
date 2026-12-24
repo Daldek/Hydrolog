@@ -436,7 +436,7 @@ def parse_command(line: str | Sequence[str]) -> ParsedCommand:
     NotFoundError
         If the line names a group or a command that does not exist.
     InvalidParameterError
-        If the line cannot be read (``details.reason`` ``usage``, ``type``...).
+        If the line cannot be read (``details.reason`` ``usage``, ``wrong_type``...).
 
     Examples
     --------

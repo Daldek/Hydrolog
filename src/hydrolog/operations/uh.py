@@ -22,6 +22,7 @@ from numpy.typing import NDArray
 from szkarpawa import JsonResultMixin, OperationOutput, capture_warnings
 from szkarpawa.nogat_formulas import convert
 
+from hydrolog._former_names import takes_former_names
 from hydrolog._ranges import warn_if_outside
 from hydrolog._warnings import UhVolumeIncomplete
 from hydrolog.operations._common import option_names, select_group
@@ -46,8 +47,8 @@ _LUTZ_OPTIONS = {
     "Lc_km": "lutz_centroid_length_km",
     "slope": "lutz_slope_m_per_m",
     "manning_n": "lutz_manning_n",
-    "urban_pct": "lutz_urban_pct",
-    "forest_pct": "lutz_forest_pct",
+    "urban_pct": "lutz_urban_percent",
+    "forest_pct": "lutz_forest_percent",
 }
 """Arguments of ``NashIUH.from_lutz`` and the options of ``uh nash`` they come from."""
 
@@ -176,6 +177,7 @@ def uh_scs(
     return OperationOutput(result, notices)
 
 
+@takes_former_names("uh nash")
 def uh_nash(
     *,
     area_km2: float,
@@ -185,8 +187,8 @@ def uh_nash(
     lutz_centroid_length_km: float | None = None,
     lutz_slope_m_per_m: float | None = None,
     lutz_manning_n: float | None = None,
-    lutz_urban_pct: float | None = None,
-    lutz_forest_pct: float | None = None,
+    lutz_urban_percent: float | None = None,
+    lutz_forest_percent: float | None = None,
     urban_effective_precip_mm: float | None = None,
     urban_duration_h: float | None = None,
     urban_fraction: float | None = None,
@@ -198,8 +200,8 @@ def uh_nash(
 
     Give exactly one group of parameters: ``n`` with ``k_min`` (direct), the Lutz
     inputs (``lutz_length_km``, ``lutz_centroid_length_km``, ``lutz_slope_m_per_m``,
-    ``lutz_manning_n``; optionally ``lutz_urban_pct``, ``lutz_forest_pct``), or the
-    urban regression inputs (``urban_effective_precip_mm``, ``urban_duration_h``;
+    ``lutz_manning_n``; optionally ``lutz_urban_percent``, ``lutz_forest_percent``), or
+    the urban regression inputs (``urban_effective_precip_mm``, ``urban_duration_h``;
     optionally ``urban_fraction``).
 
     Parameters
@@ -216,7 +218,7 @@ def uh_nash(
         Mean slope of the main stream [m/m], > 0.
     lutz_manning_n : float, optional
         Manning roughness coefficient, > 0.
-    lutz_urban_pct, lutz_forest_pct : float, optional
+    lutz_urban_percent, lutz_forest_percent : float, optional
         Urbanized and forested share [%], 0-100, default 0.
     urban_effective_precip_mm : float, optional
         Total effective precipitation [mm], > 0.
@@ -256,8 +258,8 @@ def uh_nash(
             "lutz_centroid_length_km": lutz_centroid_length_km,
             "lutz_slope_m_per_m": lutz_slope_m_per_m,
             "lutz_manning_n": lutz_manning_n,
-            "lutz_urban_pct": lutz_urban_pct,
-            "lutz_forest_pct": lutz_forest_pct,
+            "lutz_urban_percent": lutz_urban_percent,
+            "lutz_forest_percent": lutz_forest_percent,
             "urban_effective_precip_mm": urban_effective_precip_mm,
             "urban_duration_h": urban_duration_h,
             "urban_fraction": urban_fraction,
@@ -273,8 +275,8 @@ def uh_nash(
             "urban_regression": ("urban_effective_precip_mm", "urban_duration_h"),
         },
         extra={
-            "lutz_urban_pct": "lutz",
-            "lutz_forest_pct": "lutz",
+            "lutz_urban_percent": "lutz",
+            "lutz_forest_percent": "lutz",
             "urban_fraction": "urban_regression",
         },
     )
@@ -292,8 +294,8 @@ def uh_nash(
                 Lc_km=lutz_centroid_length_km,
                 slope=lutz_slope_m_per_m,
                 manning_n=lutz_manning_n,
-                urban_pct=lutz_urban_pct or 0.0,
-                forest_pct=lutz_forest_pct or 0.0,
+                urban_pct=lutz_urban_percent or 0.0,
+                forest_pct=lutz_forest_percent or 0.0,
                 area_km2=area_km2,
             )
         else:

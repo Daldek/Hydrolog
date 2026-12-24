@@ -13,11 +13,10 @@ from hydrolog.catalog.groups._attribution import ATTRIBUTION
 from hydrolog.catalog.groups._series import (
     DATE_COLUMN,
     DATES,
-    FIRST_YEAR,
     INPUT_FILE,
-    LAST_YEAR,
     VALUE_COLUMN,
     VALUES,
+    YEARS,
 )
 
 _FIXTURES = "tests/fixtures"
@@ -112,16 +111,17 @@ COMMANDS: tuple[Command, ...] = (
                 type="number_list",
                 description_pl=(
                     "Stany wody H z kolejnych pomiarów przepływu (cm albo m, tak samo "
-                    "jak `h0_initial`); tyle samo co `discharges`."
+                    "jak `h0_initial`); tyle samo co `discharges_m3_per_s`."
                 ),
                 description=(
                     "Water levels H of the successive discharge measurements (cm or "
-                    "m, as for `h0_initial`); as many as `discharges`."
+                    "m, as for `h0_initial`); as many as `discharges_m3_per_s`."
                 ),
             ),
             Option(
-                name="discharges",
+                name="discharges_m3_per_s",
                 type="number_list",
+                deprecated_names=("discharges",),
                 description_pl="Przepływy Q zmierzone przy stanach `water_levels`.",
                 description="Discharges Q measured at the levels `water_levels`.",
                 unit="m3/s",
@@ -130,26 +130,24 @@ COMMANDS: tuple[Command, ...] = (
                 DATES,
                 description_pl=(
                     "Daty par w formacie ISO `RRRR-MM-DD`, tyle samo co "
-                    "`water_levels`; potrzebne do `first_year`, `last_year` i "
-                    "`years_per_period`."
+                    "`water_levels`; potrzebne do `years` i `years_per_period`."
                 ),
                 description=(
                     "Dates of the pairs in ISO format `YYYY-MM-DD`, as many as "
-                    "`water_levels`; needed by `first_year`, `last_year` and "
-                    "`years_per_period`."
+                    "`water_levels`; needed by `years` and `years_per_period`."
                 ),
             ),
             replace(
                 INPUT_FILE,
                 description_pl=(
                     "Plik CSV albo JSON z parami stan–przepływ (zamiast list "
-                    "`water_levels` i `discharges`); kolumny wskazują `level_column` "
-                    "i `discharge_column`."
+                    "`water_levels` i `discharges_m3_per_s`); kolumny wskazują "
+                    "`level_column` i `discharge_column`."
                 ),
                 description=(
-                    "CSV or JSON file with stage–discharge pairs (instead of the "
-                    "lists `water_levels` and `discharges`); the columns are named by "
-                    "`level_column` and `discharge_column`."
+                    "CSV or JSON file with stage–discharge pairs (instead of the lists "
+                    "`water_levels` and `discharges_m3_per_s`); the columns are named "
+                    "by `level_column` and `discharge_column`."
                 ),
             ),
             Option(
@@ -238,8 +236,7 @@ COMMANDS: tuple[Command, ...] = (
                 default=2.0,
                 exclusive_minimum=0,
             ),
-            FIRST_YEAR,
-            LAST_YEAR,
+            YEARS,
             Option(
                 name="years_per_period",
                 type="integer",
@@ -259,7 +256,7 @@ COMMANDS: tuple[Command, ...] = (
             ATTRIBUTION,
         ),
         one_of=(
-            ("water_levels", "discharges"),
+            ("water_levels", "discharges_m3_per_s"),
             ("input_file", "level_column", "discharge_column"),
         ),
         examples=(
@@ -272,19 +269,28 @@ COMMANDS: tuple[Command, ...] = (
             },
             {
                 "water_levels": [62, 88, 115, 142, 170, 200, 235, 270],
-                "discharges": [1.05, 3.4, 6.32, 10.48, 15.7, 20.5, 26.63, 34.92],
+                "discharges_m3_per_s": [
+                    1.05,
+                    3.4,
+                    6.32,
+                    10.48,
+                    15.7,
+                    20.5,
+                    26.63,
+                    34.92,
+                ],
                 "h0_initial": 40.0,
             },
             {
                 "water_levels": [-10, 5, 20, 40, 80, 120],
-                "discharges": [0.5, 1.2, 2.5, 4.8, 10.1, 17.3],
+                "discharges_m3_per_s": [0.5, 1.2, 2.5, 4.8, 10.1, 17.3],
             },
             {
                 "input_file": f"{_FIXTURES}/station_daily.csv",
                 "level_column": "H",
                 "discharge_column": "Q",
                 "date_column": "date",
-                "first_year": 2020,
+                "years": "2020-",
                 "years_per_period": 2,
             },
         ),

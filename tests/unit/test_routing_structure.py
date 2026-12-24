@@ -194,7 +194,7 @@ def test_nogats_example_is_laid_out_without_the_section_of_its_reach():
     drawn = structure_schematic(NOGAT_EXAMPLE)
 
     assert (refused.value.details["reason"], refused.value.details["node_id"]) == (
-        "one_of",
+        "missing_option",
         "R1",
     )
     complete = RoutingNetwork.from_document(completed).schematic()
@@ -211,7 +211,11 @@ DOCUMENT_PROBLEMS = [
     ("no schema", {"nodes": []}, "missing_field"),
     ("another schema", {"schema": "hydrolog-network/2", "nodes": []}, "unknown_schema"),
     ("no nodes", {"schema": "hydrolog-network/1"}, "missing_field"),
-    ("nodes that are no list", {"schema": "hydrolog-network/1", "nodes": {}}, "type"),
+    (
+        "nodes that are no list",
+        {"schema": "hydrolog-network/1", "nodes": {}},
+        "wrong_type",
+    ),
     (
         "a node that is no object",
         {"schema": "hydrolog-network/1", "nodes": [5]},
@@ -224,7 +228,7 @@ DOCUMENT_PROBLEMS = [
     (
         "from that is no list",
         document(source("A"), reach("R", "A", **{"from": "A"}), outlet("R")),
-        "type",
+        "wrong_type",
     ),
 ]
 

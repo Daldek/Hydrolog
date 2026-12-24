@@ -318,8 +318,7 @@
         "input_file": "tests/fixtures/station_daily.csv",
         "value_column": "Q",
         "date_column": "date",
-        "first_year": 2020,
-        "last_year": 2022
+        "years": "2020-2022"
       },
       "canonical": {
         "status": "ok",

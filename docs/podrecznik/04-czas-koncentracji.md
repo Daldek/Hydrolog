@@ -116,7 +116,7 @@ Każda zmienna w ramce ma trzy zakresy (standard obliczeń Nogat, CMP-1.3–1.5)
 
 - **Zakres fizyczny** (ang. *physical range*): wartości, które mogą istnieć, np. dodatnia długość i dodatni
   spadek. Poza nim Hydrolog odmawia obliczenia: spadek 0 kończy się błędem `validation_error` z powodem
-  `exclusive_minimum`, a droga spływu nie dłuższa od odcinka po stoku w metodzie Kerby'ego–Kirpicha —
+  `out_of_range`, a droga spływu nie dłuższa od odcinka po stoku w metodzie Kerby'ego–Kirpicha —
   błędem z powodem `outside_physical_range` i nazwą naruszonego ograniczenia.
 - **Zakres stosowania** (ang. *applicability range*): wartości z danych, na których wzór wyprowadzono lub
   sprawdzono, wraz ze źródłem, które je podaje. Poza nim Hydrolog liczy, ale dodaje ostrzeżenie o kodzie

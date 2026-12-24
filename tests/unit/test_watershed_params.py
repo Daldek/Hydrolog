@@ -135,7 +135,7 @@ class TestWatershedParameters:
 
         assert caught.value.details == {
             "option": "elevation_max_m",
-            "reason": "exclusive_minimum",
+            "reason": "out_of_range",
             "exclusive_minimum": 150.0,
             "value": 100.0,
         }
@@ -486,7 +486,7 @@ class TestWatershedParametersCalculateTc:
         assert isinstance(caught.value, ValueError)
         assert caught.value.details == {
             "option": "method",
-            "reason": "choice",
+            "reason": "not_allowed",
             "allowed": [
                 "kirpich",
                 "nrcs",
@@ -1001,7 +1001,7 @@ class TestConcentrationTimeInputsOfAWatershed:
         with pytest.raises(InvalidParameterError) as missing:
             bare.tc_parameters("faa")
 
-        assert unknown.value.details["reason"] == "choice"
+        assert unknown.value.details["reason"] == "not_allowed"
         assert missing.value.details["missing"] == [
             "runoff_coeff",
             "overland_length_km",

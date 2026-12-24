@@ -276,13 +276,13 @@
           "code": "validation_error",
           "details": {
             "option": "clay",
-            "reason": "minimum",
+            "reason": "out_of_range",
             "minimum": 0,
             "value": -5.0
           }
         }
       },
-      "sha256": "f7fd123638fe1a47edd11025f1197a718b332028161c823fbbd6835121115b87"
+      "sha256": "54beabd79c93ff8874db975b1c8cb9aed41971a867ffb4a885f3f08ca4251a5f"
     },
     {
       "name": "error-mixed-units",

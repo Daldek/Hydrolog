@@ -7,6 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Names of options: one convention (Nogat AGI §3, DEV-8.2)
+
+| Old | New | Commands |
+|---|---|---|
+| `--first-year`, `--last-year` | `--years`: `1991-2020`, `1991-`, `-2020`, `2024` | `stats` (every command), `hydrometrics rating-curve` |
+| `--values` | `--depths-mm` | `scs effective`, `hydrograph generate`, `report generate` |
+| `--discharge-m3s` | `--discharge-m3-per-s` | `route lag`, `muskingum`, `muskingum-cunge`, `cascade`, `level-pool` |
+| `--initial-outflow-m3s` | `--initial-outflow-m3-per-s` | the same five |
+| `--reference-discharge-m3s` | `--reference-discharge-m3-per-s` | `route muskingum-cunge` |
+| `--outflow-m3s` | `--outflow-m3-per-s` | `route level-pool` |
+| `--x` | `--muskingum-x` | `route muskingum` |
+| `--schematic` | `--schematic-output` | `route network` |
+| `--discharges` | `--discharges-m3-per-s` | `hydrometrics rating-curve` |
+| `--lutz-urban-pct`, `--lutz-forest-pct` | `--lutz-urban-percent`, `--lutz-forest-percent` | `uh nash` |
+| `--stations`, `--stations-file` | `--gauges`, `--gauges-file` | `precip areal` |
+| `--clay-path`, `--sand-path`, `--silt-path` | `--clay-file`, `--sand-file`, `--silt-file` | `soil hsg` |
+| `--hsg-path` | `--hsg-file` | `soil hsg-stats` |
+| `--bbox-crs` | `--crs` | `soil hsg-stats` |
+
+- The old names work until 0.20.0 in the command line, `run_command`, `hydrolog.operations`, MCP and REST; each use says so (`deprecated`; the functions warn with `szkarpawa.Deprecated`). `inputs` of a result, the `option` of a plan and `details.option` of an error have the new names. Names in files and results stay: the fields of `hydrolog-network/1`, the columns `time_min` and `discharge_m3s`, the fields of every result, the classes of the library.
+- **`details.reason` of a wrong option is one the tools share**: `missing_option` (was `required`, and `one_of` when no source was given), `wrong_type` (`type`), `out_of_range` (`minimum`, `maximum`, `exclusive_minimum`, `exclusive_maximum`, `range`) and `not_allowed` (`choice`); the same in the errors of a network document. `one_of` is left for two sources at once, and a missing file is `not_found` with `path_missing`. **Migration:** a program that branches on the old words reads the new ones; `code` and the exit status stay.
+- **An unknown command is `validation_error`, `unknown_command`, exit 2** (was `not_found`, exit 3).
+- `--bbox` of `soil hsg-stats` without `--crs` is still read in the CRS of the raster, with the notice `crs_assumed`; 0.20.0 needs `--crs` with it.
+- `--attribution` takes a line per flag and never splits it at commas.
+- A person at the command line reads the errors and the notices in Polish or English (`--lang`); the notices of the routing models (`tail_extended`, `lag_interpolated`, …) are still in English only. Notices go to stderr. `--json` is one compact line.
+- No result changes: every value of the reference corpus is the one recorded before.
+
 ### Added
 
 - **The curve numbers of BDOT10k's land cover, one table for every tool** ([ADR-0086](decisions/0086-the-cover-table-of-bdot10k-as-shared-data.md)): `hydrolog.cover_cn` has the rows (`COVER_ROWS`), `cover_curve_number(hsg, layer, value)` and, in `COVER_CN`, the version and the sources. The table is Hydrograf's: 46 classes, each with its TR-55 cover and the reason. A class it does not list is refused.

@@ -838,7 +838,7 @@
       "options": {
         "area_km2": 45.0,
         "cn": 72,
-        "values": [
+        "depths_mm": [
           5.0,
           10.0,
           15.0,
@@ -7991,11 +7991,11 @@
           "code": "validation_error",
           "details": {
             "option": "tc_min",
-            "reason": "required"
+            "reason": "missing_option"
           }
         }
       },
-      "sha256": "f730a2642720f737ccba7e102b44d942af77071e89c8213206021a33116742c8"
+      "sha256": "90689a341545cee6eb6433bb97a8227aa03b70d4db74b8a8f9c04c8b32370a7e"
     },
     {
       "name": "error-watershed-without-cn",
@@ -8028,11 +8028,11 @@
           "code": "validation_error",
           "details": {
             "option": "cn",
-            "reason": "required"
+            "reason": "missing_option"
           }
         }
       },
-      "sha256": "6d690bcfebf094896bb6e864e05115e3cfd1e926b5e37fdd0b23bc789049f63f"
+      "sha256": "c9034026ea593063b5a33ff6ec87d254bd5ea8b6669bc76c89fbcef1b1fd067e"
     }
   ]
 }

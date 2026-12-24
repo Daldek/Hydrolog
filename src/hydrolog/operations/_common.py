@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import math
 import numbers
+import re
 from collections.abc import Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from typing import Any
@@ -18,15 +19,41 @@ from szkarpawa import typical_range_fields
 
 from hydrolog.exceptions import InvalidParameterError
 
+_NAMING_DETAILS = ("option", "options", "given", "groups", "missing")
+"""The ``details`` of an error that name options, alone or in lists."""
+
+
+def _with_names(value: Any, names: Mapping[str, str]) -> Any:
+    """Return the names of ``value`` (a name, or lists of them) by ``names``."""
+    if isinstance(value, str):
+        return names.get(value, value)
+    if isinstance(value, list | tuple):
+        return [_with_names(item, names) for item in value]
+    return value
+
+
+def _text_with_names(text: str, names: Mapping[str, str]) -> str:
+    """Return a message with its names by ``names``.
+
+    A name of one word (``x``) is one only in quotation marks.
+    """
+    for argument, option in names.items():
+        name = re.escape(argument)
+        pattern = rf"\b{name}\b" if "_" in argument else rf"(?<='){name}(?=')"
+        text = re.sub(pattern, option, text)
+    return text
+
 
 @contextmanager
 def option_names(names: Mapping[str, str]) -> Iterator[None]:
     """Name the arguments of the library by the options of the command in the block.
 
-    An :class:`~hydrolog.exceptions.InvalidParameterError` whose ``details.option`` is
-    a key of ``names`` is raised again with the option instead, and an
-    :class:`~hydrolog._warnings.OutsideApplicability` about such a parameter gets the
-    option as its ``field`` (:func:`~hydrolog._warnings.typical_range_fields`).
+    An :class:`~hydrolog.exceptions.InvalidParameterError` that names a key of
+    ``names`` is raised again with the option instead, in its message, its hint and
+    its ``details``, and an :class:`~hydrolog._warnings.OutsideApplicability` about
+    such a parameter gets the option as its ``field``
+    (:func:`~hydrolog._warnings.typical_range_fields`). An error about a file
+    (``details.path``) names columns, not options, and stays.
 
     Parameters
     ----------
@@ -37,12 +64,16 @@ def option_names(names: Mapping[str, str]) -> Iterator[None]:
         try:
             yield
         except InvalidParameterError as exc:
-            argument = exc.details.get("option")
-            option = names.get(argument) if isinstance(argument, str) else None
-            if option is None or option == argument:
+            details = {
+                key: _with_names(value, names) if key in _NAMING_DETAILS else value
+                for key, value in exc.details.items()
+            }
+            if details == exc.details or "path" in exc.details:
                 raise
             raise InvalidParameterError(
-                str(exc), details={**exc.details, "option": option}, hint=exc.hint
+                _text_with_names(str(exc), names),
+                details=details,
+                hint=None if exc.hint is None else _text_with_names(exc.hint, names),
             ) from exc
 
 
@@ -61,8 +92,8 @@ def option_error(
     option : str
         Name of the offending option (``details["option"]``).
     reason : str
-        Machine-readable reason (``required``, ``one_of``, ``choice``,
-        ``not_applicable``, ``conflict``, ``type``...).
+        Machine-readable reason (``missing_option``, ``one_of``, ``not_allowed``,
+        ``not_applicable``, ``conflict``, ``wrong_type``...).
     message : str
         English message.
     hint : str, optional
@@ -102,12 +133,12 @@ def check_choice(option: str, value: object, allowed: Sequence[str]) -> str:
     Raises
     ------
     InvalidParameterError
-        With ``reason = "choice"`` and the allowed values.
+        With ``reason = "not_allowed"`` and the allowed values.
     """
     if not isinstance(value, str) or value not in allowed:
         raise option_error(
             option,
-            "choice",
+            "not_allowed",
             f"Option {option!r}: {value!r} is not one of {', '.join(allowed)}",
             allowed=list(allowed),
             value=value if isinstance(value, str | int | float | bool) else str(value),
@@ -135,12 +166,12 @@ def require_option(option: str, value: Any, *, when: str) -> Any:
     Raises
     ------
     InvalidParameterError
-        With ``reason = "required"``.
+        With ``reason = "missing_option"``.
     """
     if value is None:
         raise option_error(
             option,
-            "required",
+            "missing_option",
             f"Option {option!r} is required when {when}",
         )
     return value
@@ -206,7 +237,8 @@ def select_group(
     Raises
     ------
     InvalidParameterError
-        With ``reason = "one_of"`` when no or several groups are complete, and
+        With ``reason = "one_of"`` when several groups are complete, ``reason =
+        "missing_option"`` (and ``missing`` of the closest group) when none is, and
         ``reason = "not_applicable"`` for an option of another alternative.
     """
     group_options = {name: tuple(options) for name, options in groups.items()}
@@ -225,12 +257,22 @@ def select_group(
     ]
     if len(complete) != 1:
         pretty = " or ".join("+".join(options) for options in group_options.values())
+        closest = max(
+            group_options.values(),
+            key=lambda options: sum(option in given for option in options),
+        )
+        facts: dict[str, Any] = (
+            {}
+            if complete
+            else {"missing": [option for option in closest if option not in given]}
+        )
         raise option_error(
             given[0] if given else next(iter(owner)),
-            "one_of",
+            "one_of" if complete else "missing_option",
             f"Give exactly one complete group of options: {pretty}",
             groups=[list(options) for options in group_options.values()],
             given=given,
+            **facts,
         )
     chosen = complete[0]
     chosen_options = "+".join(group_options[chosen])
@@ -246,7 +288,7 @@ def select_group(
 
 
 def real_number(option: str, value: object, *, index: int | None = None) -> float:
-    """Return a finite real number, or fail with a ``type`` error.
+    """Return a finite real number, or fail with a ``wrong_type`` error.
 
     Parameters
     ----------
@@ -265,7 +307,7 @@ def real_number(option: str, value: object, *, index: int | None = None) -> floa
     Raises
     ------
     InvalidParameterError
-        With ``reason = "type"`` (``index`` for list items).
+        With ``reason = "wrong_type"`` (``index`` for list items).
     """
     if (
         isinstance(value, bool)
@@ -276,7 +318,7 @@ def real_number(option: str, value: object, *, index: int | None = None) -> floa
         extra: dict[str, Any] = {} if index is None else {"index": index}
         raise option_error(
             option,
-            "type",
+            "wrong_type",
             f"Option {label!r} must be a finite number, got {value!r}",
             **extra,
         )

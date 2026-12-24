@@ -288,10 +288,10 @@ class TestKernel:
     @pytest.mark.parametrize(
         ("arguments", "option", "reason"),
         [
-            ((0.0, 1.0, 3), "n", "exclusive_minimum"),
-            ((2.0, -1.0, 3), "step_ratio", "exclusive_minimum"),
-            ((2.0, 1.0, 0), "count", "minimum"),
-            ((2.0, 1.0, 2.5), "count", "type"),
+            ((0.0, 1.0, 3), "n", "out_of_range"),
+            ((2.0, -1.0, 3), "step_ratio", "out_of_range"),
+            ((2.0, 1.0, 0), "count", "out_of_range"),
+            ((2.0, 1.0, 2.5), "count", "wrong_type"),
         ],
     )
     def test_arguments_out_of_range_are_refused(self, arguments, option, reason):
@@ -468,7 +468,8 @@ class TestParameters:
             CascadeReach(3.0, **options)
 
         details = caught.value.details
-        assert details["reason"] == "one_of"
+        reason = "one_of" if missing is None else "missing_option"
+        assert details["reason"] == reason
         assert details["groups"] == [["k_min"], ["length_km", "celerity_m_per_s"]]
         assert details["given"] == given
         if missing is not None:
@@ -477,15 +478,15 @@ class TestParameters:
     @pytest.mark.parametrize(
         ("name", "value", "reason"),
         [
-            ("n", 0.0, "exclusive_minimum"),
-            ("n", -2.0, "exclusive_minimum"),
-            ("n", math.nan, "type"),
+            ("n", 0.0, "out_of_range"),
+            ("n", -2.0, "out_of_range"),
+            ("n", math.nan, "wrong_type"),
             ("n", math.inf, "not_finite"),
-            ("n", True, "type"),
-            ("k_min", 0.0, "exclusive_minimum"),
+            ("n", True, "wrong_type"),
+            ("k_min", 0.0, "out_of_range"),
             ("k_min", math.inf, "not_finite"),
-            ("length_km", -1.0, "exclusive_minimum"),
-            ("celerity_m_per_s", 0.0, "exclusive_minimum"),
+            ("length_km", -1.0, "out_of_range"),
+            ("celerity_m_per_s", 0.0, "out_of_range"),
         ],
     )
     def test_the_numbers_must_be_positive_and_finite(self, name, value, reason):

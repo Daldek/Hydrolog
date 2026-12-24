@@ -1141,13 +1141,13 @@
           "code": "validation_error",
           "details": {
             "option": "area_km2",
-            "reason": "exclusive_minimum",
+            "reason": "out_of_range",
             "exclusive_minimum": 0,
             "value": 0.0
           }
         }
       },
-      "sha256": "f0bc77b071010487257c5f50f99db15f1242a56a3779474a9e2878dbc7a3f92c"
+      "sha256": "e6c5553b90a512c4cd1eab7b31c40b03c8f4236256ec96a7cd2694b93fceee4f"
     },
     {
       "name": "step-too-long",

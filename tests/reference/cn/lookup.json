@@ -561,7 +561,7 @@
           "code": "validation_error",
           "details": {
             "option": "condition",
-            "reason": "choice",
+            "reason": "not_allowed",
             "allowed": [
               "poor",
               "good"
@@ -569,7 +569,7 @@
           }
         }
       },
-      "sha256": "b04f1cb7640c0cceb7962c69bbf2753e273247d50b4c30ac1539107e37190544"
+      "sha256": "daab4e941bc18979936c70f208cc3d245b982c16b43ed04222c79bd7fb66c245"
     }
   ]
 }

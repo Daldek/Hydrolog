@@ -158,7 +158,7 @@
     },
     {
       "name": "hydrograph_generate",
-      "signature": "(*, watershed: dict[str, Any] | None = None, watershed_file: str | None = None, area_km2: float | None = None, cn: float | None = None, tc_min: float | None = None, tc_method: Literal['kirpich', 'nrcs', 'giandotti', 'faa', 'kerby', 'kerby_kirpich'] | None = None, ia_coefficient: float = 0.2, amc: Literal['I', 'II', 'III'] = 'II', hyetograph_type: Literal['block', 'triangular', 'beta', 'euler_ii'] | None = None, total_mm: float | None = None, duration_min: float | None = None, alpha: float | None = None, beta: float | None = None, peak_position: float | None = None, depth_duration_mm: dict[str, Any] | None = None, depth_duration_file: str | None = None, values: list[float] | None = None, input_file: str | None = None, value_column: str | None = None, timestep_min: float = 5.0, uh_model: Literal['scs', 'nash', 'clark', 'snyder'] = 'scs', nash_n: float | None = None, nash_k_min: float | None = None, nash_estimation: Literal['lutz'] | None = None, clark_r_min: float | None = None, clark_r_tc_ratio: float | None = None, snyder_length_km: float | None = None, snyder_centroid_length_km: float | None = None, snyder_ct: float | None = None, snyder_cp: float | None = None, attribution: list[str] | None = None) -> szkarpawa.catalog.envelope.OperationOutput"
+      "signature": "(*, watershed: dict[str, Any] | None = None, watershed_file: str | None = None, area_km2: float | None = None, cn: float | None = None, tc_min: float | None = None, tc_method: Literal['kirpich', 'nrcs', 'giandotti', 'faa', 'kerby', 'kerby_kirpich'] | None = None, ia_coefficient: float = 0.2, amc: Literal['I', 'II', 'III'] = 'II', hyetograph_type: Literal['block', 'triangular', 'beta', 'euler_ii'] | None = None, total_mm: float | None = None, duration_min: float | None = None, alpha: float | None = None, beta: float | None = None, peak_position: float | None = None, depth_duration_mm: dict[str, Any] | None = None, depth_duration_file: str | None = None, depths_mm: list[float] | None = None, input_file: str | None = None, value_column: str | None = None, timestep_min: float = 5.0, uh_model: Literal['scs', 'nash', 'clark', 'snyder'] = 'scs', nash_n: float | None = None, nash_k_min: float | None = None, nash_estimation: Literal['lutz'] | None = None, clark_r_min: float | None = None, clark_r_tc_ratio: float | None = None, snyder_length_km: float | None = None, snyder_centroid_length_km: float | None = None, snyder_ct: float | None = None, snyder_cp: float | None = None, attribution: list[str] | None = None) -> szkarpawa.catalog.envelope.OperationOutput"
     },
     {
       "name": "hyetograph",
@@ -190,7 +190,7 @@
     },
     {
       "name": "route_network",
-      "signature": "(*, network: collections.abc.Mapping[str, Any] | None = None, network_file: str | os.PathLike[str] | None = None, inflows_file: str | os.PathLike[str] | None = None, time_column: str | None = None, nodes: collections.abc.Sequence[str] | None = None, output_dir: str | os.PathLike[str] | None = None, schematic: str | os.PathLike[str] | None = None, include_schematic: bool = False, main_stem: collections.abc.Sequence[str] | None = None, force: bool = False, check: bool = False, attribution: list[str] | None = None) -> szkarpawa.catalog.envelope.OperationOutput"
+      "signature": "(*, network: collections.abc.Mapping[str, Any] | None = None, network_file: str | os.PathLike[str] | None = None, inflows_file: str | os.PathLike[str] | None = None, time_column: str | None = None, nodes: collections.abc.Sequence[str] | None = None, output_dir: str | os.PathLike[str] | None = None, schematic_output: str | os.PathLike[str] | None = None, include_schematic: bool = False, main_stem: collections.abc.Sequence[str] | None = None, force: bool = False, check: bool = False, attribution: list[str] | None = None) -> szkarpawa.catalog.envelope.OperationOutput"
     },
     {
       "name": "route_schematic",
@@ -218,7 +218,7 @@
     },
     {
       "name": "uh_nash",
-      "signature": "(*, area_km2: float, n: float | None = None, k_min: float | None = None, lutz_length_km: float | None = None, lutz_centroid_length_km: float | None = None, lutz_slope_m_per_m: float | None = None, lutz_manning_n: float | None = None, lutz_urban_pct: float | None = None, lutz_forest_pct: float | None = None, urban_effective_precip_mm: float | None = None, urban_duration_h: float | None = None, urban_fraction: float | None = None, timestep_min: float = 5.0, rainfall_duration_min: float | None = None, total_duration_min: float | None = None) -> szkarpawa.catalog.envelope.OperationOutput"
+      "signature": "(*, area_km2: float, n: float | None = None, k_min: float | None = None, lutz_length_km: float | None = None, lutz_centroid_length_km: float | None = None, lutz_slope_m_per_m: float | None = None, lutz_manning_n: float | None = None, lutz_urban_percent: float | None = None, lutz_forest_percent: float | None = None, urban_effective_precip_mm: float | None = None, urban_duration_h: float | None = None, urban_fraction: float | None = None, timestep_min: float = 5.0, rainfall_duration_min: float | None = None, total_duration_min: float | None = None) -> szkarpawa.catalog.envelope.OperationOutput"
     },
     {
       "name": "unit_hydrograph",

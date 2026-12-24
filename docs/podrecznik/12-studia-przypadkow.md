@@ -236,7 +236,7 @@ dużej części krótkie wezbrania. Ok. 60 % objętości odpływu to składowa w
 ### Krok 3. Reżim odpływu
 
 ```sh
-hydrolog stats regime --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --value-column Q --date-column date --first-year 1991 --last-year 2020
+hydrolog stats regime --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --value-column Q --date-column date --years 1991-2020
 ```
 
 | | XI | XII | I | II | III | IV | V | VI | VII | VIII | IX | X |
@@ -254,7 +254,7 @@ najwięcej wody płynie w kwietniu.
 ### Krok 4. Objętości odpływu
 
 ```sh
-hydrolog stats runoff-volume --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --value-column Q --date-column date --first-year 1991 --last-year 2020
+hydrolog stats runoff-volume --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --value-column Q --date-column date --years 1991-2020
 ```
 
 Objętości liczy się z przepływów dobowych (rozdział 9, p. 9.9). Wszystkie 30 lat są kompletne. Średnia
@@ -368,7 +368,7 @@ Wynik AMC III (52,54 mm) to już ok. 15 %.
 **Czego tu brakuje.** Rzetelna kalibracja hydrogramu Kamiennika wymagałaby wezbrań zarejestrowanych
 jednocześnie z opadem w zlewni Kamiennika albo w zlewni podobnej i kontrolowanej, i przeniesienia
 parametrów (KZGW 2017; rozdział 5, p. 5.8). Hydrolog daje do tego narzędzia (hydrogram z szeregu opadu,
-`hydrograph generate --values`, i porównanie wariantów `commands batch`), ale takich danych to
+`hydrograph generate --depths-mm`, i porównanie wariantów `commands batch`), ale takich danych to
 studium nie ma.
 
 ## Źródła

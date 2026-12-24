@@ -65,7 +65,7 @@
           90000,
           180000
         ],
-        "outflow_m3s": [
+        "outflow_m3_per_s": [
           0,
           10,
           40,
@@ -87,7 +87,7 @@
           60,
           70
         ],
-        "discharge_m3s": [
+        "discharge_m3_per_s": [
           0,
           10,
           40,
@@ -224,7 +224,7 @@
           90000,
           180000
         ],
-        "outflow_m3s": [
+        "outflow_m3_per_s": [
           0,
           10,
           40,
@@ -240,7 +240,7 @@
           60,
           70
         ],
-        "discharge_m3s": [
+        "discharge_m3_per_s": [
           0,
           10,
           40,
@@ -354,7 +354,7 @@
           90000,
           180000
         ],
-        "outflow_m3s": [
+        "outflow_m3_per_s": [
           0,
           10,
           40,
@@ -370,7 +370,7 @@
           60,
           70
         ],
-        "discharge_m3s": [
+        "discharge_m3_per_s": [
           0,
           10,
           40,
@@ -510,7 +510,7 @@
           60,
           70
         ],
-        "discharge_m3s": [
+        "discharge_m3_per_s": [
           0,
           10,
           40,
@@ -542,7 +542,7 @@
           30000,
           90000
         ],
-        "outflow_m3s": [
+        "outflow_m3_per_s": [
           0,
           10
         ],
@@ -556,7 +556,7 @@
           60,
           70
         ],
-        "discharge_m3s": [
+        "discharge_m3_per_s": [
           0,
           10,
           40,
@@ -571,14 +571,14 @@
         "error": {
           "code": "validation_error",
           "details": {
-            "option": "outflow_m3s",
+            "option": "outflow_m3_per_s",
             "reason": "length_mismatch",
             "rows": 3,
             "values": 2
           }
         }
       },
-      "sha256": "48fd55837431e6b47a1c3716b9a48c403622a462ee810c29185936368156a69d"
+      "sha256": "43ebf78940f42bcad8c7b942cb2ea0d9abefe760dfccb143f7ddba5d01d93316"
     }
   ]
 }

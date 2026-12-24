@@ -42,12 +42,13 @@ from szkarpawa import Command, Option, plan_json_schema
 from hydrolog.catalog.groups.hydrograph import GENERATE_OPTIONS
 from hydrolog.catalog.groups.precip import HYETOGRAPH_OPTIONS
 from hydrolog.catalog.groups.route import (
-    DISCHARGE_M3S,
+    DISCHARGE_M3_PER_S,
     EXTEND_MIN,
-    INITIAL_OUTFLOW_M3S,
+    INITIAL_OUTFLOW_M3_PER_S,
     MODEL_METHODS,
     TIMES_MIN,
     VALUE_COLUMN,
+    as_field,
     model_options,
 )
 from hydrolog.morphometry.watershed_params import WatershedParameters
@@ -403,13 +404,14 @@ def _network_document(schema_id: str) -> dict[str, Any]:
 
     A reach has a variant per method, with the options of ``route <method>``.
     """
-    run = _node_fields((INITIAL_OUTFLOW_M3S, EXTEND_MIN))
-    sources = _node_fields((TIMES_MIN, DISCHARGE_M3S, VALUE_COLUMN))
+    discharge = as_field(DISCHARGE_M3_PER_S)
+    run = _node_fields((as_field(INITIAL_OUTFLOW_M3_PER_S), EXTEND_MIN))
+    sources = _node_fields((TIMES_MIN, discharge, VALUE_COLUMN))
     sources[TIMES_MIN.name]["description"] = (
         "Times of the ordinates [min], strictly increasing at a regular step, the same "
         "step and first time for every subcatchment; with `discharge_m3s`."
     )
-    sources[DISCHARGE_M3S.name]["description"] = (
+    sources[discharge.name]["description"] = (
         "Discharge at each time [m3/s], not negative; as many values as `times_min`."
     )
     sources[VALUE_COLUMN.name]["description"] = (
@@ -454,8 +456,8 @@ def _network_document(schema_id: str) -> dict[str, Any]:
         [],
     )
     given["dependentRequired"] = {
-        TIMES_MIN.name: [DISCHARGE_M3S.name],
-        DISCHARGE_M3S.name: [TIMES_MIN.name],
+        TIMES_MIN.name: [discharge.name],
+        discharge.name: [TIMES_MIN.name],
     }
     given["not"] = {"required": [VALUE_COLUMN.name, TIMES_MIN.name]}
     made = variant(

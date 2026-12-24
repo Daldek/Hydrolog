@@ -324,7 +324,7 @@ class WatershedParameters:
                 raise _field_error(
                     name,
                     f"{name} must be positive, got {value}",
-                    "exclusive_minimum",
+                    "out_of_range",
                     exclusive_minimum=0,
                     value=value,
                 )
@@ -337,7 +337,7 @@ class WatershedParameters:
                 "elevation_max_m",
                 f"elevation_max_m ({self.elevation_max_m}) must be greater than "
                 f"elevation_min_m ({self.elevation_min_m})",
-                "exclusive_minimum",
+                "out_of_range",
                 exclusive_minimum=self.elevation_min_m,
                 value=self.elevation_max_m,
             )
@@ -347,7 +347,7 @@ class WatershedParameters:
                 raise _field_error(
                     name,
                     f"{name} must be non-negative, got {value}",
-                    "minimum",
+                    "out_of_range",
                     minimum=0,
                     value=value,
                 )
@@ -357,7 +357,7 @@ class WatershedParameters:
                 raise _field_error(
                     name,
                     f"{name} must be 0-100, got {value}",
-                    "range",
+                    "out_of_range",
                     minimum=0,
                     maximum=100,
                     value=value,
@@ -366,7 +366,7 @@ class WatershedParameters:
             raise _field_error(
                 "runoff_coeff",
                 f"runoff_coeff must be in range (0, 1.0], got {self.runoff_coeff}",
-                "range",
+                "out_of_range",
                 exclusive_minimum=0,
                 maximum=1.0,
                 value=self.runoff_coeff,
@@ -628,7 +628,7 @@ class WatershedParameters:
                 f"'giandotti', 'faa', 'kerby', or 'kerby_kirpich'.",
                 details={
                     "option": "method",
-                    "reason": "choice",
+                    "reason": "not_allowed",
                     "allowed": list(TC_METHODS),
                     "value": method,
                 },
@@ -704,7 +704,7 @@ class WatershedParameters:
         Raises
         ------
         InvalidParameterError
-            If the method is unknown (``details["reason"] == "choice"``) or a
+            If the method is unknown (``details["reason"] == "not_allowed"``) or a
             parameter the method requires is missing (``details["reason"] ==
             "missing_field"``, ``details["option"]`` the first of them,
             ``details["missing"]`` all of them).
@@ -739,7 +739,7 @@ class WatershedParameters:
         Raises
         ------
         InvalidParameterError
-            If the method is unknown (``details["reason"] == "choice"``), a
+            If the method is unknown (``details["reason"] == "not_allowed"``), a
             parameter the method requires is missing (``details["reason"] ==
             "missing_field"``, ``details["option"]`` the first of them,
             ``details["missing"]`` all of them) or a value is rejected by the
@@ -864,11 +864,11 @@ class WatershedParameters:
         Raises
         ------
         InvalidParameterError
-            If the method is unknown (``details["reason"] == "choice"``), a field
+            If the method is unknown (``details["reason"] == "not_allowed"``), a field
             the method requires is missing (``details["reason"] ==
             "missing_field"``, ``details["option"]`` the first of them,
             ``details["missing"]`` all of them, ``details["method"]`` the method)
-            or ``Lc_km`` is longer than ``flow_path_length_km`` (``"maximum"`` on
+            or ``Lc_km`` is longer than ``flow_path_length_km`` (``"out_of_range"`` on
             ``Lc_km``): Lutz's Lc runs along the stream whose length is L.
 
         Notes
@@ -898,7 +898,7 @@ class WatershedParameters:
                 f"Unknown estimation of Nash's n and K: '{method}'. Use 'lutz'.",
                 details={
                     "option": "method",
-                    "reason": "choice",
+                    "reason": "not_allowed",
                     "allowed": list(NASH_ESTIMATIONS),
                     "value": method,
                 },
@@ -931,7 +931,7 @@ class WatershedParameters:
                 f"Lc_km ({centroid:g}) cannot exceed flow_path_length_km "
                 f"({length:g}): Lutz's Lc runs along the main stream, whose length "
                 "is L",
-                "maximum",
+                "out_of_range",
                 maximum=length,
                 value=centroid,
             )

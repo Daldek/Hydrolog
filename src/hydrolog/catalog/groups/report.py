@@ -124,7 +124,7 @@ COMMANDS: tuple[Command, ...] = (
                 "watershed_name": "Zlewnia testowa",
                 "area_km2": 45.0,
                 "cn": 72,
-                "values": [5.0, 10.0, 15.0, 10.0, 5.0, 3.0],
+                "depths_mm": [5.0, 10.0, 15.0, 10.0, 5.0, 3.0],
                 "timestep_min": 10.0,
                 "uh_model": "nash",
                 "nash_n": 3.0,

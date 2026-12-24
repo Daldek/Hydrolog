@@ -356,7 +356,7 @@ class MuskingumCungeReach(Reach):
                 "there is no discharge to take the reference from",
                 details={
                     "option": "reference_discharge_m3s",
-                    "reason": "required",
+                    "reason": "missing_option",
                     "value": 0.0,
                 },
                 hint="Give reference_discharge_m3s, a discharge above zero.",

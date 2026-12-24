@@ -138,6 +138,7 @@ src/hydrolog/
 ├── _guide.py, _data/agents/        # the agent guide (templates, flows) of AGENTS.md, llms.txt, block
 ├── exceptions.py                   # Szkarpawa's error classes under Hydrolog's names, ERROR_CODES
 ├── _warnings.py                    # Hydrolog's own warnings (HydrologWarning(SzkarpawaWarning))
+├── _former_names.py, _polish.py    # the old names of renamed options (REMOVED_IN), Polish error texts
 ├── _attribution.py                 # the providers' lines (Nogat DEV §20), one source for every product
 ├── _formulas.py, _ranges.py, nogat_formulas.py   # formula modules, typical ranges, Szkarpawa's reference module
 ├── routing/      # reaches (lag, muskingum, cunge, cascade, level_pool); network.py (nodes, RoutingNetwork),

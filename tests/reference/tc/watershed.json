@@ -537,14 +537,14 @@
           "code": "validation_error",
           "details": {
             "option": "area_km2",
-            "reason": "exclusive_minimum",
+            "reason": "out_of_range",
             "exclusive_minimum": 0,
             "value": -45.3,
             "field": "area_km2"
           }
         }
       },
-      "sha256": "b42630907ff9bee3103d3ca1e3b9b9e8b36f217707930ffc1eb82214c4f85c73"
+      "sha256": "6883ae416d6cde5d3a8599401e1848af53cd1589dde8c902df6b53e79de9a205"
     },
     {
       "name": "error-malformed-file",

@@ -643,7 +643,7 @@ class TestFilesOfCommands:
             "route network",
             network=document,
             output_dir=str(out),
-            schematic=str(tmp_path / "siec.svg"),
+            schematic_output=str(tmp_path / "siec.svg"),
             force=True,
         ).to_dict()
 
@@ -689,5 +689,5 @@ class TestFilesOfCommands:
         with pytest.raises(InvalidParameterError) as caught:
             hydrolog.run_command("route network", network=document)
 
-        assert caught.value.details["reason"] == "type"
+        assert caught.value.details["reason"] == "wrong_type"
         assert caught.value.details["field"] == "attribution"

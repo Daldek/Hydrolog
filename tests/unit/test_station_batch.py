@@ -167,8 +167,7 @@ class TestHalfYearsInTheFrequencyCommands:
         half = run(
             "stats low-flow",
             half_year_file=str(station / HALF_YEARS_15Y),
-            first_year=2010,
-            last_year=2020,
+            years="2010-2020",
         ).to_dict()["result"]
         assert half["hydrological_years"] == list(range(2010, 2021))
 
@@ -176,7 +175,7 @@ class TestHalfYearsInTheFrequencyCommands:
         # 2022): from 2020 on four are left.
         options = {"input_file": str(station / DAILY), "value_column": "Q"}
         daily = run(
-            "stats characteristic", **options, date_column="date", first_year=2020
+            "stats characteristic", **options, date_column="date", years="2020-"
         ).to_dict()
         assert [row["year"] for row in daily["result"]["years"]] == [
             2020,
@@ -197,7 +196,7 @@ class TestHalfYearsInTheFrequencyCommands:
             run(
                 "stats characteristic",
                 half_year_file=str(station / HALF_YEARS),
-                first_year=2030,
+                years="2030-",
             )
         assert empty.value.details["reason"] == "no_values_in_period"
 

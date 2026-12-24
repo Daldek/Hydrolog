@@ -209,7 +209,7 @@ def _initial_outflow(inflow: Hydrograph, given: float | None) -> float:
             f"Option 'initial_outflow_m3s': must be >= 0, got {given}",
             details={
                 "option": "initial_outflow_m3s",
-                "reason": "minimum",
+                "reason": "out_of_range",
                 "minimum": 0.0,
                 "value": given,
             },
@@ -224,7 +224,7 @@ def _explicit_extension(inflow: Hydrograph, extend_min: float) -> int:
             f"Option 'extend_min': must be a finite number >= 0, got {extend_min}",
             details={
                 "option": "extend_min",
-                "reason": "minimum" if math.isfinite(extend_min) else "not_finite",
+                "reason": "out_of_range" if math.isfinite(extend_min) else "not_finite",
                 "minimum": 0.0,
                 "value": extend_min if math.isfinite(extend_min) else str(extend_min),
             },
@@ -238,7 +238,7 @@ def _explicit_extension(inflow: Hydrograph, extend_min: float) -> int:
             f"{MAX_ORDINATES} ordinates",
             details={
                 "option": "extend_min",
-                "reason": "maximum",
+                "reason": "out_of_range",
                 "maximum": longest,
                 "value": extend_min,
             },

@@ -618,7 +618,7 @@ class TestNetworkStats:
             )
         with pytest.raises(InvalidParameterError) as caught:
             network.network_stats(segments=_inline(FIXTURE_NETWORK), method="horton")
-        assert caught.value.details["reason"] == "choice"
+        assert caught.value.details["reason"] == "not_allowed"
 
     def test_result_keys_are_json_strings(self):
         document = _json_roundtrip(
@@ -776,7 +776,7 @@ class TestCharacteristic:
             stats.stats_characteristic(
                 values=[1.0], dates=["2022-01-01"], parameter="V"
             )
-        assert caught.value.details["reason"] == "choice"
+        assert caught.value.details["reason"] == "not_allowed"
 
 
 # --- stats: low flows -----------------------------------------------------------------
@@ -817,7 +817,7 @@ class TestLowFlow:
             input_file=str(DAILY_FLOWS_15Y),
             value_column="Q",
             date_column="date",
-            last_year=2015,
+            years="-2015",
         )
         assert result.result.hydrological_years == list(range(2009, 2016))
         codes = [n.code for n in result.notices if n.code != "interval_not_computed"]
@@ -1047,7 +1047,7 @@ class TestConfidenceLevels:
 
     @pytest.mark.parametrize(
         ("value", "reason"),
-        [(1.0, "exclusive_maximum"), ([0.9, 0], "exclusive_minimum")],
+        [(1.0, "out_of_range"), ([0.9, 0], "out_of_range")],
     )
     def test_the_catalog_refuses_a_level_outside_0_1(self, value, reason):
         with pytest.raises(InvalidParameterError) as caught:
@@ -1059,7 +1059,7 @@ class TestConfidenceLevels:
         [(1.5, "range"), ([0.9, 0.0], "range"), ([], "empty"), ("0.9", "type")],
     )
     def test_the_operations_refuse_what_is_no_list_of_levels(self, value, reason):
-        """A Python caller passes no catalog: the operation checks the levels."""
+        """A Python caller passes no catalog: Statystyk refuses, in its words."""
         with pytest.raises(InvalidParameterError) as caught:
             stats.stats_low_flow(**_DAILY_15Y, confidence_level=value)
         assert caught.value.details["reason"] == reason
@@ -1248,7 +1248,7 @@ class TestRatingCurve:
         inline = run(
             "hydrometrics rating-curve",
             water_levels=levels.tolist(),
-            discharges=flows.tolist(),
+            discharges_m3_per_s=flows.tolist(),
             h0_initial=40.0,
         )
         from_file = run(
@@ -1339,14 +1339,16 @@ class TestRatingCurve:
     def test_lengths_must_match(self):
         with pytest.raises(InvalidParameterError) as caught:
             hydrometrics.hydrometrics_rating_curve(
-                water_levels=[1.0, 2.0, 3.0, 4.0], discharges=[1.0, 2.0, 3.0]
+                water_levels=[1.0, 2.0, 3.0, 4.0], discharges_m3_per_s=[1.0, 2.0, 3.0]
             )
         assert caught.value.details["reason"] == "length_mismatch"
 
     def test_too_few_pairs_are_a_calculation_error(self):
         with pytest.raises(CalculationError) as caught:
             hydrometrics.hydrometrics_rating_curve(
-                water_levels=[100.0, 120.0], discharges=[5.0, 9.0], h0_initial=50.0
+                water_levels=[100.0, 120.0],
+                discharges_m3_per_s=[5.0, 9.0],
+                h0_initial=50.0,
             )
         assert caught.value.details == {"count": 2, "minimum": 3}
 
@@ -1377,7 +1379,7 @@ class TestRatingCurve:
         """
         options = {
             "water_levels": [-10, 5, 20, 40, 80, 120],
-            "discharges": [0.5, 1.2, 2.5, 4.8, 10.1, 17.3],
+            "discharges_m3_per_s": [0.5, 1.2, 2.5, 4.8, 10.1, 17.3],
         }
         fitted = run("hydrometrics rating-curve", **options).result
         assert fitted.a == pytest.approx(0.004917, rel=1e-3)
@@ -1393,7 +1395,7 @@ class TestRatingCurve:
         with pytest.raises(InvalidParameterError) as caught:
             hydrometrics.hydrometrics_rating_curve(
                 water_levels=[-20.0, 10.0, 40.0, 80.0],
-                discharges=[0.5, 2.0, 6.0, 15.0],
+                discharges_m3_per_s=[0.5, 2.0, 6.0, 15.0],
                 h0_initial=0.0,
             )
         assert caught.value.details["option"] == "h0_initial"
@@ -1405,7 +1407,7 @@ class TestRatingCurve:
         10,000 evaluations (a calculation_error, exit code 13, up to 0.8.1)."""
         with pytest.raises(InvalidParameterError) as caught:
             hydrometrics.hydrometrics_rating_curve(
-                water_levels=[10.0, 20.0, 30.0], discharges=[1.0, 10.0, 1000.0]
+                water_levels=[10.0, 20.0, 30.0], discharges_m3_per_s=[1.0, 10.0, 1000.0]
             )
         assert caught.value.code == "validation_error"
         assert caught.value.exit_code == 2
@@ -1417,7 +1419,7 @@ class TestRatingCurve:
         with pytest.raises(InvalidParameterError) as caught:
             hydrometrics.hydrometrics_rating_curve(
                 water_levels=[1.0, 2.0, 3.0],
-                discharges=[1.0, 2.0, 3.0],
+                discharges_m3_per_s=[1.0, 2.0, 3.0],
                 outlier_std=threshold,
             )
         assert caught.value.details["option"] == "outlier_std"
@@ -1426,7 +1428,7 @@ class TestRatingCurve:
         "options",
         [
             {"water_levels": [1.0, 2.0, 3.0]},
-            {"discharges": [1.0, 2.0, 3.0]},
+            {"discharges_m3_per_s": [1.0, 2.0, 3.0]},
             {"input_file": "pairs.csv"},
             {"input_file": "pairs.csv", "level_column": "H"},
             {
@@ -1437,7 +1439,7 @@ class TestRatingCurve:
             },
             {
                 "water_levels": [1.0, 2.0, 3.0],
-                "discharges": [1.0, 2.0, 3.0],
+                "discharges_m3_per_s": [1.0, 2.0, 3.0],
                 "level_column": "H",
             },
             {},
@@ -1527,7 +1529,7 @@ class TestWaterLevelZones:
             hydrometrics.hydrometrics_water_level_zones(
                 values=self.LEVELS, bin_width=1e-6
             )
-        assert caught.value.details["reason"] == "minimum"
+        assert caught.value.details["reason"] == "out_of_range"
 
     def test_result_is_json(self):
         document = _json_roundtrip(
@@ -1800,9 +1802,9 @@ class TestSoilHsg:
         output = tmp_path / "hsg.tif"
         result = run(
             "soil hsg",
-            clay_path=str(tmp_path / "a.tif"),
-            sand_path=str(tmp_path / "b.tif"),
-            silt_path=str(tmp_path / "c.tif"),
+            clay_file=str(tmp_path / "a.tif"),
+            sand_file=str(tmp_path / "b.tif"),
+            silt_file=str(tmp_path / "c.tif"),
             output=str(output),
             check=True,
         )
@@ -1819,7 +1821,7 @@ class TestSoilHsg:
         output = tmp_path / "hsg.tif"
         run("soil hsg", output=str(output), **soil_rasters)
         direct = hsg_statistics(output)
-        result = run("soil hsg-stats", hsg_path=str(output))
+        result = run("soil hsg-stats", hsg_file=str(output))
         assert result.result == direct
         assert result.notices == ()
         # the plane areas, 6 cells of 1 ha, by the areal scale of EPSG:2180 there
@@ -1834,9 +1836,7 @@ class TestSoilHsg:
         run("soil hsg", output=str(output), **soil_rasters)
         # the left half of the first column and the whole second column of both rows
         bbox = [500050.0, 599800.0, 500200.0, 600000.0]
-        result = run(
-            "soil hsg-stats", hsg_path=str(output), bbox=bbox, bbox_crs="EPSG:2180"
-        )
+        result = run("soil hsg-stats", hsg_file=str(output), bbox=bbox, crs="EPSG:2180")
         assert result.result.total_area_m2 == pytest.approx(
             1.0014 * 150 * 200, rel=1e-5
         )
@@ -1854,9 +1854,9 @@ class TestSoilHsg:
         run("soil hsg", output=str(output), **soil_rasters)
         result = run(
             "soil hsg-stats",
-            hsg_path=str(output),
+            hsg_file=str(output),
             bbox=[1.0, 1.0, 2.0, 2.0],
-            bbox_crs="EPSG:2180",
+            crs="EPSG:2180",
         )
         assert result.result.total_area_m2 == 0.0
         assert [n.code for n in result.notices] == ["empty_area"]
@@ -1874,14 +1874,14 @@ class TestSoilHsg:
         output = tmp_path / "hsg.tif"
         run("soil hsg", output=str(output), **soil_rasters)
         with pytest.raises(InvalidParameterError):
-            run("soil hsg-stats", hsg_path=str(output), **options)
+            run("soil hsg-stats", hsg_file=str(output), **options)
 
     def test_a_file_that_is_not_a_raster_is_a_data_error(self, tmp_path):
         pytest.importorskip("rasterio")
         path = tmp_path / "fake.tif"
         path.write_text("not a raster", encoding="utf-8")
         with pytest.raises(InputDataError):
-            run("soil hsg-stats", hsg_path=str(path))
+            run("soil hsg-stats", hsg_file=str(path))
 
     def test_without_the_raster_extra_the_error_is_missing_dependency(
         self, monkeypatch, tmp_path
@@ -1889,16 +1889,16 @@ class TestSoilHsg:
         """The operations let ``MissingDependencyError`` through (exit code 6)."""
         monkeypatch.setitem(sys.modules, "rasterio", None)
         with pytest.raises(MissingDependencyError) as caught:
-            run("soil hsg-stats", hsg_path=str(tmp_path / "hsg.tif"))
+            run("soil hsg-stats", hsg_file=str(tmp_path / "hsg.tif"))
         assert caught.value.code == "missing_dependency"
         assert caught.value.exit_code == 6
         assert "hydrolog[raster]" in caught.value.hint
         with pytest.raises(MissingDependencyError):
             run(
                 "soil hsg",
-                clay_path=str(tmp_path / "a.tif"),
-                sand_path=str(tmp_path / "b.tif"),
-                silt_path=str(tmp_path / "c.tif"),
+                clay_file=str(tmp_path / "a.tif"),
+                sand_file=str(tmp_path / "b.tif"),
+                silt_file=str(tmp_path / "c.tif"),
                 output=str(tmp_path / "out.tif"),
             )
 
@@ -1911,7 +1911,7 @@ _DESIGN = {
     "duration_min": 60.0,
     "timestep_min": 5.0,
 }
-_SERIES = {"values": [5.0, 10.0, 15.0, 10.0, 5.0, 3.0], "timestep_min": 10.0}
+_SERIES = {"depths_mm": [5.0, 10.0, 15.0, 10.0, 5.0, 3.0], "timestep_min": 10.0}
 _CATCHMENT = {"area_km2": 45.0, "cn": 72, "tc_min": 90.0}
 
 

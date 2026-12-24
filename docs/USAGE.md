@@ -80,13 +80,16 @@ reference corpus of the results of every command that computes (`tests/reference
 **Errors.** A failing command prints nothing to stdout and leaves nothing half done. The last line
 of stderr is the `hydrolog-error/1` document (English): `code`, `title`, `message`, `hint`,
 `details`, `exit_code`, `command`. Decide by `code`, `details.option` and `details.reason`, not by
-the message text.
+the message text. A wrong option has one of the reasons every Nogat tool shares: `missing_option`,
+`unknown_option`, `repeated_option`, `wrong_type`, `out_of_range`, `not_allowed`. Without `--json`
+a person reads the error and the notices in the language of `--lang`, Polish by default (the notices
+of the routing models are in English).
 
 | Exit | `code` | Typical cause |
 |---|---|---|
 | 1 | `internal_error` | a bug: report the command, the options and the version |
-| 2 | `validation_error` | a wrong or missing option (`details.option`) |
-| 3 | `not_found` | unknown command (`details.suggestions`) or missing input file |
+| 2 | `validation_error` | a wrong or missing option (`details.option`, `details.flag` as typed) or an unknown command (`unknown_command`) |
+| 3 | `not_found` | a missing input file (`path_missing`) |
 | 4 | `conflict` | the output file exists ([Writing files](#3-writing-files)) |
 | 6 | `missing_dependency` | an optional extra is not installed (`hint` names it) |
 | 7 | `data_error` | a malformed input file (`details.path`, `details.reason`) |
@@ -97,10 +100,17 @@ the message text.
 
 ```console
 $ hydrolog tc kirpich --length-km -1 --slope-m-per-m 0.023 --json
-{"schema": "hydrolog-error/1", "code": "validation_error", "title": "Invalid input", "message": "Option 'length_km': must be > 0, got -1", "details": {"option": "length_km", "reason": "exclusive_minimum", "exclusive_minimum": 0, "value": -1.0}, "exit_code": 2, "command": "tc kirpich"}
+{"schema": "hydrolog-error/1", "code": "validation_error", "title": "Invalid input", "message": "Option 'length_km': must be > 0, got -1", "details": {"option": "length_km", "reason": "out_of_range", "exclusive_minimum": 0, "value": -1.0, "flag": "--length-km"}, "exit_code": 2, "command": "tc kirpich"}
 ```
 
 The same code is the CLI exit status, `HydrologError.code` in Python and the error `code` over MCP.
+
+**Old names of options.** A renamed option takes its old name through one minor version, in the CLI,
+`run_command`, `hydrolog.operations`, MCP and REST, with the warning `deprecated` (`name`,
+`replacement`, `removed_in`) in `notices`, in `--help` and on stderr of a failed run; a function of
+`hydrolog.operations` warns with `szkarpawa.Deprecated`, a `DeprecationWarning`. `inputs` of a result
+has the new names. Names in files stay: the columns `time_min` and `discharge_m3s`, the fields of
+`hydrolog-network/1` and those of every result. The [CHANGELOG](CHANGELOG.md) lists the names.
 
 ## 2. Tasks
 
@@ -180,7 +190,7 @@ print(cn, round(hydrolog.run_command("cn weighted", parts=parts).result.cn, 1))
 
 ### Effective precipitation and design hyetograph
 
-`scs effective` turns a total (`--precipitation-mm`) or a hyetograph (`--values`, or a file with
+`scs effective` turns a total (`--precipitation-mm`) or a hyetograph (`--depths-mm`, or a file with
 `--input-file` and `--value-column`) into effective precipitation by the SCS-CN method; `--amc`
 selects the antecedent moisture condition (I, II, III; default II) and `--ia-coefficient` the
 initial abstraction ratio (default 0.2).
@@ -272,7 +282,7 @@ watershed comes from `--watershed-file`, `--watershed` (JSON) or `--area-km2` wi
 (`--nash-n`, `--nash-k-min`, `--clark-r-tc-ratio`, `--snyder-length-km`...). The design rainfall
 takes the options of `precip hyetograph` (for `euler_ii` the curve, `--depth-duration-mm` or
 `--depth-duration-file`, whose depth at `--duration-min` is the total). Measured rainfall
-(`--values`, `--input-file`) replaces the design rainfall.
+(`--depths-mm`, `--input-file`) replaces the design rainfall.
 
 ```bash
 hydrolog hydrograph generate --watershed-file tests/fixtures/watershed_example.json --tc-method kirpich --hyetograph-type beta --total-mm 50 --duration-min 60 --json
@@ -328,13 +338,13 @@ inundation are hydraulics: Hydraulik, HEC-RAS). `route lag` shifts the hydrograp
 without attenuating it; a lag that is not a whole number of time steps is interpolated linearly
 (notice `lag_interpolated`).
 
-- **The hydrograph** is given inline (`--times-min`, `--discharge-m3s`) or from a CSV or JSON file
+- **The hydrograph** is given inline (`--times-min`, `--discharge-m3-per-s`) or from a CSV or JSON file
   (`--input-file`, with `--time-column` and `--value-column`, by default `time_min` and
   `discharge_m3s`). Times are minutes, discharges m3/s and not negative, and the time step is
   regular: an irregular table is an error (`details.reason` `irregular_step`), nothing is
   resampled.
 - **The start** of the outflow is the first inflow ordinate (a steady state) unless
-  `--initial-outflow-m3s` is given.
+  `--initial-outflow-m3-per-s` is given.
 - **The tail**: the outflow outlasts the inflow, so the time axis is extended after the last inflow
   ordinate, where the inflow is held, until the outflow has settled (notice `tail_extended`);
   `--extend-min` sets the extension instead, `0` adds nothing.
@@ -367,9 +377,9 @@ sub-reaches is inside it the time step is divided into sub-steps (notice `subste
 `balance_error_m3` is then the sampling error of the trapezoid rule).
 
 ```bash
-hydrolog route muskingum --k-min 1200 --x 0.25 --subreaches 1 --extend-min 0 \
+hydrolog route muskingum --k-min 1200 --muskingum-x 0.25 --subreaches 1 --extend-min 0 \
   --times-min 720,1440,2160,2880,3600,4320,5040,5760,6480,7200 \
-  --discharge-m3s 100,300,680,500,400,310,230,180,100,50 --json
+  --discharge-m3-per-s 100,300,680,500,400,310,230,180,100,50 --json
 ```
 
 ```json output
@@ -383,12 +393,12 @@ rounding (see [COMPUTATION_PATHS 3.9.3](COMPUTATION_PATHS.md#393-muskingum-muski
 `route muskingum-cunge` takes the Muskingum parameters from the reach itself (the NRCS form of
 NEH-630 chapter 17): `K = dx / c` and `X = (1 - Q / (T S0 c dx)) / 2` for a distance step `dx`,
 with the flood-wave celerity `c`, the top width `T`, the slope `S0` (`--slope-m-per-m`) and a
-reference discharge `Q` (the inflow peak, or `--reference-discharge-m3s`); `X` may be negative.
+reference discharge `Q` (the inflow peak, or `--reference-discharge-m3-per-s`); `X` may be negative.
 `--length-km` is divided into equal steps, each a Muskingum sub-reach. Give the hydraulics as one
 of two groups: a channel section (`--manning-n` with `--bottom-width-m` and `--side-slope-m-per-m`,
 0 for a rectangle), from which Manning's equation gives `c` and `T` at `Q`, or the wave itself
-(`--celerity-m-per-s` with `--top-width-m`, for example from a hydraulic model); both groups or
-neither is an error (`details.reason` `one_of`). The steps are those of NRCS,
+(`--celerity-m-per-s` with `--top-width-m`, for example from a hydraulic model); both groups
+(`details.reason` `one_of`) or neither (`missing_option`) is an error. The steps are those of NRCS,
 `dx_c = (c dt + Q / (T S0 c)) / 2`, changed so that every weight stays non-negative (notice
 `subreaches_adjusted`; `substeps_added` when the time step has to be divided). A hydrograph that
 rises from 5 % of its peak to the peak in fewer than 10 steps is interpolated to a shorter step
@@ -429,7 +439,7 @@ storage `S = K O` (the Nash model of `uh nash`; with `n` equal to the reach leng
 smaller `n` attenuates more (the variance is `n K²`) and a large `n` only moves the wave's centroid by `n K`. Give the time scale as one of two
 groups: the storage constant of one reservoir (`--k-min`), or the length and the celerity of the
 reach (`--length-km` with `--celerity-m-per-s`), whose travel time `L / c` is the delay `n K`; both
-groups or neither is an error (`details.reason` `one_of`). The outflow is the exact response of the
+groups (`details.reason` `one_of`) or neither (`missing_option`) is an error. The outflow is the exact response of the
 cascade to the inflow taken as straight lines between the ordinates, so there is no window of
 stable steps as in Muskingum: nothing is divided or refused, and a time step longer than `K` is
 routed as it is. Between the ordinates the outflow is a curve, so `balance_error_m3` is only the
@@ -438,7 +448,7 @@ m/s, a travel time of 200 min shared by 2.5 reservoirs of 80 min, with a time st
 
 ```bash
 hydrolog route cascade --n 2.5 --length-km 18 --celerity-m-per-s 1.5 \
-  --times-min 0,60,120,180,240,300,360 --discharge-m3s 5,20,60,35,15,8,5 --json
+  --times-min 0,60,120,180,240,300,360 --discharge-m3-per-s 5,20,60,35,15,8,5 --json
 ```
 
 ```json output
@@ -449,14 +459,14 @@ hydrolog route cascade --n 2.5 --length-km 18 --celerity-m-per-s 1.5 \
 storage-outflow table, by storage indication (the modified Puls method of NEH-630 chapter 17):
 each row of the table is a state of the pool, the storage `S` [m3] it holds while it releases the
 outflow `O` [m3/s], both not decreasing from the lowest state (only differences of storage count). Give the table inline
-(`--storage-m3` with `--outflow-m3s`, and `--stage-m` for the water level of each row) or as a CSV
+(`--storage-m3` with `--outflow-m3-per-s`, and `--stage-m` for the water level of each row) or as a CSV
 or JSON `--rating-file` with the columns `storage_m3`, `outflow_m3s` and, if the table has one,
-`stage_m` (the file brings its own stage, so `--stage-m` next to it is an error); neither source or
-both is an error (`details.reason` `one_of`), and so is a table that decreases or repeats a row (a
+`stage_m` (the file brings its own stage, so `--stage-m` next to it is an error); both sources
+(`details.reason` `one_of`) or neither (`missing_option`) is an error, and so is a table that decreases or repeats a row (a
 file names the row and the column). The table has to cover the flood: one that fills the reservoir
 beyond the last row (`table_exceeded`) or empties it below the first (`table_emptied`) is a
 `calculation_error`, never an extrapolation. The pool starts at rest with the first inflow
-ordinate, or with `--initial-outflow-m3s`, which must lie inside the table. The time step must not
+ordinate, or with `--initial-outflow-m3-per-s`, which must lie inside the table. The time step must not
 exceed twice the shortest `K = dS/dO` of the table between the lowest and the highest flow of the
 run, divided by `--subreaches`; a longer step is divided (notice `timestep_refined`) and one that
 would need more than 100 parts is refused (`unstable_timestep`). `--subreaches N` routes through
@@ -492,7 +502,8 @@ of `--inflows-file` (a time column, `--time-column`, by default `time_min`, and 
 subcatchment named by its `value_column` or else by its `id`). A `reach` has a `method` (`lag`,
 `muskingum`, `muskingum-cunge`, `cascade` or `level-pool`) and the options of `route <method>` that
 describe the element (`lag_min`; `k_min`, `x`, `subreaches`; `length_km` and `slope_m_per_m` with a
-section or a celerity; `n` with `k_min`; a table), next to `initial_outflow_m3s` and `extend_min`; a
+section or a celerity; `n` with `k_min`; a table), next to `initial_outflow_m3s` and `extend_min`, under the names of the
+document: `x` is `--muskingum-x`, and its discharges end in `_m3s`; a
 `reservoir` has the options of `route level-pool`, a table inline or a `rating_file` that lies beside
 the network file (a path that leads out of its directory is `path_outside`, and an inline network
 cannot name files); a `junction` adds the hydrographs that flow into it, a shorter one held at its
@@ -509,10 +520,10 @@ Every node, of any type, may also have a `description` and a `position`, and the
 `description` of its own at its top, after `name`
 ([ADR-0023](decisions/0023-positions-and-descriptions-in-the-network.md)). A description is plain text
 for people, never read as HTML or Markdown: 1 to 500 characters, not blank, with no control
-character but the line feed `\n` (`details.reason` `type`, `empty`, `too_long`,
+character but the line feed `\n` (`details.reason` `wrong_type`, `empty`, `too_long`,
 `control_character`). A position is the cell of the node in the grid of the schematic,
 `{"x": ..., "y": ...}` with whole numbers from −1000 to 1000 and no other key: `x` grows downstream
-and `y` sideways (`type`, `unknown_field`, `missing_field`, `minimum`, `maximum`, with
+and `y` sideways (`wrong_type`, `unknown_field`, `missing_field`, `out_of_range`, with
 `details.field` `position.x` or `position.y`). Neither changes a computation: the result and the
 tables are the same with and without them. The document stays `hydrolog-network/1` and the reader
 stays strict (a misspelt field is `unknown_field`); a Hydrolog from before these fields refuses a
@@ -685,12 +696,12 @@ above and `C` joins `J2` from below. The command line writes the same drawing an
 
 ```bash
 hydrolog route network --network-file tests/fixtures/network_flood.json \
-  --inflows-file tests/fixtures/network_inflows.csv --schematic pond.svg --nodes OUT --json
+  --inflows-file tests/fixtures/network_inflows.csv --schematic-output pond.svg --nodes OUT --json
 ```
 
-`--schematic FILE` follows the rules of section 3 (`--check` plans it, an existing file is replaced only with
+`--schematic-output FILE` follows the rules of section 3 (`--check` plans it, an existing file is replaced only with
 `--force`); `--include-schematic` returns the same document and drawing in the result instead (`schematic` and
-`schematic_svg`, the text that `--schematic` writes) and writes nothing, as `hydrolog server` serves it;
+`schematic_svg`, the text that `--schematic-output` writes) and writes nothing, as `hydrolog server` serves it;
 `--main-stem ID,...` declares the stem with either. An application that draws the document itself:
 [INTEGRATION.md](INTEGRATION.md).
 
@@ -710,7 +721,7 @@ the computed positions stores the computed picture exactly. The schematic's `lay
 `computed`), and a node's `description` is in its schematic and in the tooltip of its SVG symbol; the network's own
 description is in neither the schematic nor the result. Positions on some nodes only, or two nodes on one cell, give
 the computed layout and the warning `positions_ignored` (`details.reason` `partial` or `shared_cell`, `node_id`: the
-first node at fault), a Python warning of `schematic()` and a notice of `route network --schematic` and
+first node at fault), a Python warning of `schematic()` and a notice of `route network --schematic-output` and
 `route schematic`:
 
 ```python
@@ -932,9 +943,9 @@ that converts is converted by Nogat's units table (`l/s` to m³/s, `cm` or `m` t
 does not is refused with `validation_error`, `details.reason` `unit_mismatch` (`unit`, the
 declared one, and `expected`); a column without a unit, and the inline `values` of these stats
 commands, are taken in the command's unit with the warning `unit_assumed` (`details.unit`,
-`details.column`, null inline). A column named with the suffix of the unit (`discharge_m3s`,
-`precipitation_mm`), inline values whose option has a unit (`scs effective --values` [mm],
-`--discharges` [m³/s]) and the hydrograph columns of the `route` commands, which they declare in
+`details.column`, null inline). A column named with the suffix of the unit (`discharge_m3s` or
+`discharge_m3_per_s`, `precipitation_mm`), inline values whose option has a unit (`scs effective
+--depths-mm`, `--discharges-m3-per-s`) and the hydrograph columns of the `route` commands, which they declare in
 m³/s, need no warning. The commands whose results are in the series' own unit (`stats
 characteristic`, `stats low-flow`, `stats low-flow-sequences --parameter H`, `hydrometrics
 water-level-zones`) convert nothing and state that unit in the result's `unit` (the levels'
@@ -977,8 +988,7 @@ in `level_unit` of `hydrometrics rating-curve`), `null` when the input declares 
   provider's code of a gap (`gap_code`: IMGW-PIB's 99999.999, 9999 for a stage in cm and 99.9 for a
   water temperature, GRDC's -999 for a discharge) are a `validation_error` with `count`, the first
   `value` and its `first_date`. Leave the cell empty, or `null` inline, where there is no value.
-- The regime of a station (`--first-year`, `--last-year` choose the
-  hydrological years): `stats regime`: Pardé's coefficients of the months (XI-X), Dynowska's
+- The regime of a station (`--years` chooses the hydrological years): `stats regime`: Pardé's coefficients of the months (XI-X), Dynowska's
   regime type (`regime_type.code` 1-5), the March-April share of the volume and the seasonality
   index; `stats baseflow`: the Lyne-Hollick baseflow, the baseflow index of the period and of
   each year and the recession constant.
@@ -990,7 +1000,7 @@ seasonality of the extremes, the harmonics of the annual cycle, threshold events
 monthly statistics are the commands of [Statystyk](https://github.com/Daldek/Statystyk), a
 dependency of Hydrolog, with the options and values of Hydrolog 0.13.0's commands. Hydrolog kept
 those commands as deprecated aliases through 0.14.x; 0.15.0 removed them, and a call by an old
-name is an unknown command (`not_found`, exit 3). Call the replacement:
+name is an unknown command (`validation_error`, `unknown_command`, exit 2). Call the replacement:
 
 | Hydrolog through 0.14.x | Statystyk |
 |---|---|
@@ -1053,10 +1063,11 @@ columns of `--parameter` Q or H): the annual maximum is the larger of the winter
 maxima of a year with both (the minimum the smaller of the minima), a year with one half-year
 only is left out, listed in `incomplete_years` and named by the notice `years_with_one_half_left_out`
 (`extreme_left_out` when its known half-year goes beyond every year used), and `result.source` says where the values come from.
-`--first-year` and `--last-year` choose the hydrological years of a daily series or of the file.
+`--years` chooses the hydrological years of a daily series or of the file, one range: `1991-2020`,
+`1991-`, `-2020` or `2024`.
 
 ```bash
-hydrolog stats characteristic --half-year-file tests/fixtures/station_half_years.csv --first-year 2020 --last-year 2023 --json
+hydrolog stats characteristic --half-year-file tests/fixtures/station_half_years.csv --years 2020-2023 --json
 ```
 
 **Confidence intervals** ([ADR-0074](decisions/0074-intervals-of-the-quantiles-and-of-the-median-annual-flow-duration-curve.md)).
@@ -1099,7 +1110,7 @@ line i of `--output` is what `--json` prints for call i alone: its `hydrolog-res
 or its `hydrolog-error/1` document. A failed call does not stop the others; relative paths are
 taken from the directory of the input file. A batch writes only its output: a
 call that gives an output option (`output`,
-`output_dir`, `schematic`, `inject`) and a call of `commands batch` or `gui serve` get a
+`output_dir`, `schematic_output`, `inject`) and a call of `commands batch` or `gui serve` get a
 `validation_error` line (`not_in_batch`). The batch's own envelope counts the calls
 (`n_calls`, `n_ok`, `n_failed`, `failed`) and lists each line in `items`; with a failed call its
 `status` is `partial` (exit 10), with every call failed `failed` (exit 11). The calls of
@@ -1191,8 +1202,8 @@ hydrolog soil texture --clay 200 --sand 400 --silt 400 --json
 ```
 
 ```bash
-hydrolog soil hsg --clay-path tests/fixtures/hsg_clay.tif --sand-path tests/fixtures/hsg_sand.tif --silt-path tests/fixtures/hsg_silt.tif --output hsg.tif --json
-hydrolog soil hsg-stats --hsg-path hsg.tif --json
+hydrolog soil hsg --clay-file tests/fixtures/hsg_clay.tif --sand-file tests/fixtures/hsg_sand.tif --silt-file tests/fixtures/hsg_silt.tif --output hsg.tif --json
+hydrolog soil hsg-stats --hsg-file hsg.tif --json
 ```
 
 ```json output
@@ -1208,12 +1219,12 @@ import hydrolog
 
 hydrolog.run_command(
     "soil hsg",
-    clay_path="tests/fixtures/hsg_clay.tif",
-    sand_path="tests/fixtures/hsg_sand.tif",
-    silt_path="tests/fixtures/hsg_silt.tif",
+    clay_file="tests/fixtures/hsg_clay.tif",
+    sand_file="tests/fixtures/hsg_sand.tif",
+    silt_file="tests/fixtures/hsg_silt.tif",
     output="hsg.tif",
 )
-stats = hydrolog.run_command("soil hsg-stats", hsg_path="hsg.tif").result
+stats = hydrolog.run_command("soil hsg-stats", hsg_file="hsg.tif").result
 for group, area in stats.groups.items():
     print(group, area.area_ha, "ha")
 ```
@@ -1238,7 +1249,7 @@ Four commands write a file: `report generate`, `soil hsg`, `commands batch` (the
 calls) and `commands guide` (the agent guide rendered from the catalog). The `route` commands write
 the outflow only when they are given `--output` (without it `--check` has nothing to plan and
 computes), and `route network` writes one file per node into `--output-dir` and its schematic into
-`--schematic`. Every other command only reads. A writing command takes:
+`--schematic-output`. Every other command only reads. A writing command takes:
 
 - `--output FILE`: exactly one plain file; missing directories are created. Hydrolog has no store
   and no managed directory layout.
@@ -1276,7 +1287,7 @@ Running without `--check` against an existing file fails with `conflict` and exi
 is touched:
 
 ```console
-$ hydrolog soil hsg --clay-path clay.tif --sand-path sand.tif --silt-path silt.tif --output hsg.tif --json
+$ hydrolog soil hsg --clay-file clay.tif --sand-file sand.tif --silt-file silt.tif --output hsg.tif --json
 {"schema": "hydrolog-error/1", "code": "conflict", "title": "State conflict", "message": "The output file already exists: /work/hsg.tif", "hint": "Give another path or add --force to replace the file.", "details": {"reason": "output_exists", "paths": ["/work/hsg.tif"]}, "exit_code": 4, "command": "soil hsg"}
 ```
 
@@ -1364,8 +1375,8 @@ except hydrolog.HydrologError as error:
 
 try:
     hydrolog.run_command("tc kirpic")
-except hydrolog.NotFoundError as error:
-    print(error.code, error.details["suggestions"])
+except hydrolog.InvalidParameterError as error:
+    print(error.details["reason"], error.details["suggestions"])
 ```
 
 ### The library classes
@@ -1589,7 +1600,7 @@ uvx --from "hydrolog[mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.16.0" 
   `cn_weighted`, `scs_effective`) work. Give absolute paths inside an allowed directory.
 - **`--allow-writes`** lets the writing tools (`hydrolog_report_generate`, `hydrolog_soil_hsg`,
   `hydrolog_commands_batch`, `hydrolog_commands_guide` and the `route` tools given `output`,
-  `output_dir` or `schematic`) write inside the allowed directories; an existing file is replaced
+  `output_dir` or `schematic_output`) write inside the allowed directories; an existing file is replaced
   only with `force`. Without it the server is read-only: a writing tool runs as `check` (`check`
   is forced to true, `force` is ignored) and returns the plan; nothing is written.
 - **`--tools FAMILIES`** limits the tools to comma-separated families: a command group (`tc`,
@@ -1776,7 +1787,7 @@ files. Formats and the division of responsibilities are in [INTEGRATION.md](INTE
 
 - **Kartograf** (spatial data) writes the clay, sand and silt rasters (SoilGrids, g/kg) of
   `kartograf soil download --output-dir DIR`. The `files[].path` entries of its `--json` result
-  are the `--clay-path`, `--sand-path` and `--silt-path` of `soil hsg`. Hydrolog reads plain
+  are the `--clay-file`, `--sand-file` and `--silt-file` of `soil hsg`. Hydrolog reads plain
   files, not a Kartograf store.
 - **Obserwator** (IMGW measurement series) writes a daily series with `obserwator series export`.
   The CSV has a `date` column and `Q [m3/s]`; pass it as `--input-file FILE --value-column Q
@@ -1797,7 +1808,7 @@ files. Formats and the division of responsibilities are in [INTEGRATION.md](INTE
   `data_error` with `details.path`.
 
 ```sh
-kartograf soil download --property clay --depth 0-5cm --stat mean --bbox 626000,480000,628000,482000 --bbox-crs EPSG:2180 --output-dir data/kartograf --json
+kartograf soil download --property clay --depth 0-5cm --stat mean --bbox 626000,480000,628000,482000 --crs EPSG:2180 --output-dir data/kartograf --json
 obserwator series export --dataset pl.imgw.hydro_daily --station CODE --variables Q --format csv --output q_daily.csv
 ```
 
@@ -2376,7 +2387,7 @@ prints it; a run longer than 30 s ends `cancelled` with the notice `timeout` (tw
 processes serve the requests).
 
 **No file on the server.** The server takes no path and writes no file. An option that names a
-file (`input_file`, `network_file`, `output`, `schematic`...) is `403 forbidden`, reason
+file (`input_file`, `network_file`, `output`, `schematic_output`...) is `403 forbidden`, reason
 `local_option`; for an input its `details.inline` names the options that carry the same data in
 the request, where it has them: `values` and `dates` or `half_years` for a series, `network` for
 a network, `watershed` or `area_km2` and `cn` for a watershed, `calls` of `commands batch`. An
@@ -2545,7 +2556,7 @@ The same commands run from Python, from a shell or a CI job, from an AI agent ov
 - [llms.txt](https://github.com/Daldek/Hydrolog/blob/main/llms.txt) and [AGENTS.md](https://github.com/Daldek/Hydrolog/blob/main/AGENTS.md) state the scope, the workflow, the error codes and typical flows (design hydrograph of a watershed file, low-flow frequency from an Obserwator export, HSG from SoilGrids rasters); both are generated from the command catalog. `hydrolog commands guide --format agents` (or `llms`) prints them; `--format agents-md-block --inject AGENTS.md` puts a compact block into another repository's AGENTS.md.
 - The catalog is served by the tool: `hydrolog commands list` (names, operation ids, summaries, computation versions) and `hydrolog commands schema --command "tc kirpich"` (options with units, bounds and allowed values, result schema, rules, examples, errors, the `computation_version`, and the typical ranges the command checks with their sources, `typical_ranges`, which only the document of one command carries). In MCP these are the tools `hydrolog_commands_list` and `hydrolog_commands_schema`; `--schema` after any command prints its description instead of running it.
 - Work in four steps: discover, check, run, read. A result is a `hydrolog-result/1` envelope (`status` is `ok`; a failing command ends with an error instead, and `commands batch` with failed calls is `partial` or `failed` with an `items` entry per call, exit 10 or 11), an error a `hydrolog-error/1` document.
-- Calculations are read-only. Four commands write one file (`report generate`, `soil hsg`, `commands guide`, `commands batch`), and so does every `route` command that is given `--output`; they take `--output`, `--check` and `--force`: `--check` writes nothing and returns the plan, `result.targets[]` with `option`, `path` and `action` (`write`, `replace` or `conflict`); an existing file is replaced only with `--force`. `route network` writes one table per node into the directory of `--output-dir` (`-o`), and its schematic into the SVG file of `--schematic`, the same way: its plan lists every file, and a directory that is, or lies in, the store of another Nogat tool is refused (`conflict`, `details.reason` `output_in_store`). `--include-schematic` puts the schematic in the result instead, the document as `schematic` and its SVG as `schematic_svg`, and writes nothing (the way `hydrolog server` gives it). A `route` command without `--output`, and `route network` without `--output-dir` or `--schematic`, has no file to plan: it returns the routed hydrographs, also with `--check`.
+- Calculations are read-only. Four commands write one file (`report generate`, `soil hsg`, `commands guide`, `commands batch`), and so does every `route` command that is given `--output`; they take `--output`, `--check` and `--force`: `--check` writes nothing and returns the plan, `result.targets[]` with `option`, `path` and `action` (`write`, `replace` or `conflict`); an existing file is replaced only with `--force`. `route network` writes one table per node into the directory of `--output-dir` (`-o`), and its schematic into the SVG file of `--schematic-output`, the same way: its plan lists every file, and a directory that is, or lies in, the store of another Nogat tool is refused (`conflict`, `details.reason` `output_in_store`). `--include-schematic` puts the schematic in the result instead, the document as `schematic` and its SVG as `schematic_svg`, and writes nothing (the way `hydrolog server` gives it). A `route` command without `--output`, and `route network` without `--output-dir` or `--schematic`, has no file to plan: it returns the routed hydrographs, also with `--check`.
 
 ```bash
 hydrolog commands schema --command "tc kirpich" --json

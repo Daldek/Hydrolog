@@ -5,7 +5,7 @@
     {
       "name": "example-1",
       "options": {
-        "hsg_path": "tests/fixtures/hsg_result.tif"
+        "hsg_file": "tests/fixtures/hsg_result.tif"
       },
       "canonical": {
         "status": "ok",
@@ -53,14 +53,14 @@
     {
       "name": "example-2",
       "options": {
-        "hsg_path": "tests/fixtures/hsg_result.tif",
+        "hsg_file": "tests/fixtures/hsg_result.tif",
         "bbox": [
           500250.0,
           598750.0,
           501250.0,
           600000.0
         ],
-        "bbox_crs": "EPSG:2180"
+        "crs": "EPSG:2180"
       },
       "canonical": {
         "status": "ok",
@@ -108,14 +108,14 @@
     {
       "name": "bbox-outside-raster",
       "options": {
-        "hsg_path": "tests/fixtures/hsg_result.tif",
+        "hsg_file": "tests/fixtures/hsg_result.tif",
         "bbox": [
           0.0,
           0.0,
           10.0,
           10.0
         ],
-        "bbox_crs": "EPSG:2180"
+        "crs": "EPSG:2180"
       },
       "canonical": {
         "status": "ok",
@@ -168,18 +168,18 @@
     {
       "name": "error-bbox-crs-without-bbox",
       "options": {
-        "hsg_path": "tests/fixtures/hsg_result.tif",
-        "bbox_crs": "EPSG:2180"
+        "hsg_file": "tests/fixtures/hsg_result.tif",
+        "crs": "EPSG:2180"
       },
       "canonical": {
         "error": {
           "code": "validation_error",
           "details": {
-            "option": "bbox_crs"
+            "option": "crs"
           }
         }
       },
-      "sha256": "8a6e75c8047491bcae323f5371f0881daa4d4ffb499bc4de9d68d5a5a2b69b58"
+      "sha256": "95172e471b2788b964335db679e120213d0f56e7c6042fb9708bcbe8f279f339"
     }
   ]
 }

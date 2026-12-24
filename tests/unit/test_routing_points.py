@@ -123,7 +123,10 @@ class TestTheOutletAlone:
             lambda: ControlPointNetwork(ControlPoint("OUT", area("A", OWN)))
         )
 
-        assert error.details["reason"] == "type" and error.details["field"] == "outlet"
+        assert (
+            error.details["reason"] == "wrong_type"
+            and error.details["field"] == "outlet"
+        )
 
     def test_the_rainfall_belongs_to_the_subcatchment_of_a_point(self):
         made = Subcatchment(
@@ -314,7 +317,7 @@ class TestPointsOnAStream:
             )
         )
 
-        assert error.details["reason"] == "type"
+        assert error.details["reason"] == "wrong_type"
 
     @pytest.mark.parametrize("channel", [None, "river", 25.0, ControlPoint("x", None)])
     def test_a_channel_is_a_channel_or_a_reach(self, channel):
@@ -326,7 +329,10 @@ class TestPointsOnAStream:
             )
         )
 
-        assert error.details["reason"] == "type" and error.details["field"] == "channel"
+        assert (
+            error.details["reason"] == "wrong_type"
+            and error.details["field"] == "channel"
+        )
 
 
 class TestWhatAnEditChanges:

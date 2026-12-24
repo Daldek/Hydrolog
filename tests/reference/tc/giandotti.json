@@ -80,13 +80,13 @@
           "code": "validation_error",
           "details": {
             "option": "elevation_diff_m",
-            "reason": "exclusive_minimum",
+            "reason": "out_of_range",
             "exclusive_minimum": 0,
             "value": 0.0
           }
         }
       },
-      "sha256": "9ff65d27a33897e3e9ae05c7ce11ede0c69d6e4a926d6f3bf4a54221677ada7f"
+      "sha256": "2567c0852e7b43bdd9e55d93494fd62c0ba072533ea2b4515f8d15f433d12f97"
     }
   ]
 }

@@ -169,7 +169,7 @@ z brakami bez sprawdzenia, czy brak nie objął wezbrania albo niżówki; okres 
 Charakterystyki z przepływów średnich dobowych:
 
 ```sh
-hydrolog stats characteristic --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --value-column Q --date-column date --first-year 1991 --last-year 2020
+hydrolog stats characteristic --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --value-column Q --date-column date --years 1991-2020
 ```
 
 ČHMÚ nie publikuje charakterystyk półroczy. Żeby pokazać, ile gubi średnia dobowa, policzono je dla lat
@@ -180,7 +180,7 @@ hydrolog stats characteristic --input-file docs/podrecznik/dane/vidnavka_vidnava
 hydrolog stats characteristic --half-year-file docs/podrecznik/dane/vidnavka_vidnava_Q_polroczne_2005_2025.csv
 ```
 
-Do porównania z nimi trzeba tego samego okresu z przepływów dobowych (`--first-year 2005 --last-year 2025`):
+Do porównania z nimi trzeba tego samego okresu z przepływów dobowych (`--years 2005-2025`):
 
 | Przepływ [m³/s] | dobowe 1991–2020 | dobowe 2005–2025 | półrocza z godzinnych 2005–2025 |
 |---|---|---|---|
@@ -546,7 +546,7 @@ zaczęła, nawet gdy trwa do następnego.
 Próg $SNQ$ okresu (z przepływów dobowych 0,364 m³/s, por. przykład 8.1):
 
 ```sh
-hydrolog stats low-flow-sequences --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --value-column Q --date-column date --threshold-method mean_annual_minimum --first-year 1991 --last-year 2020
+hydrolog stats low-flow-sequences --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --value-column Q --date-column date --threshold-method mean_annual_minimum --years 1991-2020
 ```
 
 Wynik (domyślne `min_duration_days` = 5 i `max_gap_days` = 4): 25 niżówek w 12 z 30 lat, łączny deficyt
@@ -567,7 +567,7 @@ niż 40 dni jesienią 1992 r. (0,331 mln m³), bo przepływ leżał bliżej pr
 Próg $Q_{70\%}$ (0,74 m³/s, przykład 8.2):
 
 ```sh
-hydrolog stats low-flow-sequences --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --value-column Q --date-column date --threshold-method exceedance --exceedance-percent 70 --first-year 1991 --last-year 2020
+hydrolog stats low-flow-sequences --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --value-column Q --date-column date --threshold-method exceedance --exceedance-percent 70 --years 1991-2020
 ```
 
 daje 87 niżówek, co najmniej jedną w każdym z 30 lat, i łączny deficyt 62,7 mln m³. Najdłuższa trwała 248 dni, od
@@ -756,7 +756,7 @@ statystyk series trend --values 0.437,0.181,0.232,0.218,0.6,0.31,0.54,0.462,0.34
 $S = -12$, $p = 0{,}844$: brak trendu. Dopasowanie:
 
 ```sh
-hydrolog stats low-flow --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --value-column Q --date-column date --first-year 1991 --last-year 2020
+hydrolog stats low-flow --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --value-column Q --date-column date --years 1991-2020
 ```
 
 Parametry: $c = 0{,}424$, położenie 0,4019 m³/s, skala 0,1401 m³/s; kształt dodatni, więc minima mają
@@ -778,7 +778,7 @@ trend malejący ($p = 0{,}025$): dłuższy okres nie jest tu lepszy, bo obejmuje
 ### Przykład 8.5: puste kwantyle, Šlapanka — Mírovka
 
 ```sh
-hydrolog stats low-flow --input-file docs/podrecznik/dane/slapanka_mirovka_Q_dobowe_1956_2025.csv --value-column Q --date-column date --first-year 1991 --last-year 2020
+hydrolog stats low-flow --input-file docs/podrecznik/dane/slapanka_mirovka_Q_dobowe_1956_2025.csv --value-column Q --date-column date --years 1991-2020
 ```
 
 | $T$ [lata] | 2 | 5 | 10 | 20 | 50 | 100 | 500 | 1000 |
@@ -1014,7 +1014,7 @@ przepływu szybkiego jest mało; w latach wezbrań maleje.
 ### Przykład 8.6: przepływ podstawowy Vidnavki w Vidnavie, 1991–2020
 
 ```sh
-hydrolog stats baseflow --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --value-column Q --date-column date --first-year 1991 --last-year 2020
+hydrolog stats baseflow --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --value-column Q --date-column date --years 1991-2020
 ```
 
 Z domyślnym filtrem ($\alpha$ = 0,925, trzy przejścia; jeden odcinek bez luk, 10 958 dni) BFI okresu
@@ -1022,7 +1022,7 @@ wynosi 0,619: ok. 60 % objętości odpływu przypada na składową wolną. Wska
 w roku 1997 (powódź lipcowa) do 0,831 w suchym roku 2015. Ten sam okres z $\alpha$ = 0,98:
 
 ```sh
-hydrolog stats baseflow --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --value-column Q --date-column date --first-year 1991 --last-year 2020 --alpha 0.98
+hydrolog stats baseflow --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --value-column Q --date-column date --years 1991-2020 --alpha 0.98
 ```
 
 daje BFI 0,520. Różnica 0,100 wynika tylko z parametru filtru; dlatego wartość $\alpha$ jest częścią

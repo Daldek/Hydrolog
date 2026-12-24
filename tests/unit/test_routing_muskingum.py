@@ -506,12 +506,12 @@ class TestParameters:
     @pytest.mark.parametrize(
         ("k", "reason"),
         [
-            (0.0, "exclusive_minimum"),
-            (-10.0, "exclusive_minimum"),
+            (0.0, "out_of_range"),
+            (-10.0, "out_of_range"),
             (float("inf"), "not_finite"),
-            (float("nan"), "type"),
-            (True, "type"),
-            ("60", "type"),
+            (float("nan"), "wrong_type"),
+            (True, "wrong_type"),
+            ("60", "wrong_type"),
         ],
     )
     def test_k_must_be_a_finite_positive_number(self, k, reason):
@@ -524,12 +524,12 @@ class TestParameters:
     @pytest.mark.parametrize(
         ("x", "reason"),
         [
-            (-0.01, "minimum"),
-            (0.51, "maximum"),
+            (-0.01, "out_of_range"),
+            (0.51, "out_of_range"),
             (float("inf"), "not_finite"),
-            (float("nan"), "type"),
-            (False, "type"),
-            ("0.2", "type"),
+            (float("nan"), "wrong_type"),
+            (False, "wrong_type"),
+            ("0.2", "wrong_type"),
         ],
     )
     def test_x_must_lie_between_zero_and_a_half(self, x, reason):
@@ -545,7 +545,13 @@ class TestParameters:
 
     @pytest.mark.parametrize(
         ("count", "reason"),
-        [(0, "minimum"), (-2, "minimum"), (2.5, "type"), (True, "type"), ("3", "type")],
+        [
+            (0, "out_of_range"),
+            (-2, "out_of_range"),
+            (2.5, "wrong_type"),
+            (True, "wrong_type"),
+            ("3", "wrong_type"),
+        ],
     )
     def test_subreaches_must_be_a_whole_number_of_at_least_one(self, count, reason):
         with pytest.raises(InvalidParameterError) as caught:

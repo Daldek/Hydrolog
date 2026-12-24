@@ -347,7 +347,7 @@ inundation, backwater and structures stay with Hydraulik, HEC-RAS and IMGW HD.
   `route network` writes one such table per node into `--output-dir`
 - Schematic: `RoutingNetwork.schematic()` lays a network out as a metro-style map, the document
   `hydrolog-network-schematic/1` ([ADR-0013](decisions/0013-network-schematic.md)), or draws the cells that the `position` of every node
-  gives ([ADR-0023](decisions/0023-positions-and-descriptions-in-the-network.md)); `route network --schematic` draws it as SVG with the values of the run,
+  gives ([ADR-0023](decisions/0023-positions-and-descriptions-in-the-network.md)); `route network --schematic-output` draws it as SVG with the values of the run,
   `route schematic` returns the layout without values and computes nothing ([ADR-0015](decisions/0015-catalog-additions-for-the-gui.md)), also of
   the structure alone of a draft whose nodes miss their values (`--structure-only`, [ADR-0025](decisions/0025-the-structure-alone-in-the-schematic.md))
 - Not in scope: variable-parameter Muskingum-Cunge and compound sections, kinematic and dynamic

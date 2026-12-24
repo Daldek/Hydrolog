@@ -137,7 +137,7 @@ def _open_raster(rasterio: Any, path: Path, label: str) -> Any:
     if not path.exists():
         raise NotFoundError(
             f"The {label} raster does not exist: {path}",
-            details={"path": str(path), "layer": label},
+            details={"path": str(path), "reason": "path_missing", "layer": label},
         )
     try:
         return rasterio.open(path)

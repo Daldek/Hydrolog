@@ -90,6 +90,10 @@ class SmallSample(HydrologWarning):
         "Only {years} year(s) in the sample, fewer than {minimum}: the frequency "
         "estimates may be unreliable."
     )
+    template_pl = (
+        "Próba ma tylko {years} lat, mniej niż {minimum}: oszacowania częstości mogą "
+        "być niewiarygodne."
+    )
     keys = ("years", "minimum")
 
 
@@ -105,6 +109,11 @@ class NegativeQuantiles(HydrologWarning):
         "The fitted Fisher-Tippett distribution reaches a discharge of 0 once in "
         "{zero_return_period:.4g} years: the quantiles of the return periods "
         "{return_periods} would be negative and are left out (null)."
+    )
+    template_pl = (
+        "Dopasowany rozkład Fishera-Tippetta osiąga przepływ 0 raz na "
+        "{zero_return_period:.4g} lat: kwantyle okresów powtarzalności "
+        "{return_periods} byłyby ujemne i są puste (null)."
     )
     keys = ("return_periods", "zero_return_period")
 
@@ -136,6 +145,10 @@ class IntervalNotComputed(HydrologWarning):
     template = (
         "The interval at confidence level(s) {confidence_levels} is not computed "
         "(null): {reason}."
+    )
+    template_pl = (
+        "Przedziału na poziomach ufności {confidence_levels} nie obliczono (null): "
+        "{reason}."
     )
     keys = (
         "reason",
@@ -178,11 +191,48 @@ class IntervalNotComputed(HydrologWarning):
         ),
     }
 
+    _texts_pl: ClassVar[Mapping[str, str]] = {
+        "fit_method": (
+            "Rozkład {distribution} dopasowany metodą {fit_method} nie ma przedziału "
+            "ufności (dopasowanie L-momentów ma bootstrap parametryczny, a największej "
+            "wiarygodności metodę delta): jego przedziały na poziomach "
+            "{confidence_levels} są puste (null)."
+        ),
+        "bootstrap_failures": (
+            "Zbyt mało prób bootstrapowych rozkładu {distribution} dopasowanego metodą "
+            "{fit_method} dało się dopasować ponownie: jego przedziałów na poziomach "
+            "{confidence_levels} nie obliczono (null)."
+        ),
+        "nonregular_fit": (
+            "Wiarygodność rozkładu {distribution} dopasowanego metodą {fit_method} nie "
+            "jest regularna w punkcie oszacowania (kształt GEV xi najwyżej -0,5 albo "
+            "informacja obserwowana nie jest dodatnio określona): jego przedziałów na "
+            "poziomach {confidence_levels} nie obliczono (null)."
+        ),
+        "too_few_complete_years": (
+            "Medianowa roczna krzywa czasu trwania ma {complete_years} pełnych lat "
+            "hydrologicznych; jej przedział na poziomach {confidence_levels} wymaga "
+            "{required_years}: nie obliczono go (null)."
+        ),
+        "below_physical_range": (
+            "Granice rozkładu {distribution} dopasowanego metodą {fit_method} przy "
+            "okresach powtarzalności {return_periods} i poziomach ufności "
+            "{confidence_levels} leżą poniżej 0, czego przepływ ani opad nie osiąga: "
+            "pominięto je (null)."
+        ),
+    }
+
     @classmethod
     def message_of(cls, details: Mapping[str, Any]) -> str:
         """Return the message worded for its ``reason``, else the template."""
         text = cls._texts.get(str(details["reason"]))
         return render(cls.template if text is None else text, details)
+
+    @classmethod
+    def message_pl_of(cls, details: Mapping[str, Any]) -> str:
+        """Return the message in Polish, worded for its ``reason``."""
+        text = cls._texts_pl.get(str(details["reason"]))
+        return render(cls.template_pl if text is None else text, details)
 
 
 class IncompleteYears(HydrologWarning):
@@ -196,6 +246,10 @@ class IncompleteYears(HydrologWarning):
         "Left out {skipped} of {total} hydrological year(s), which have too few days "
         "with a value or are cut by the ends of the record: {years}"
     )
+    template_pl = (
+        "Pominięto {skipped} z {total} lat hydrologicznych, które mają za mało dni z "
+        "wartością albo są ucięte na końcach zapisu: {years}"
+    )
     keys = ("skipped", "total", "years", "days_with_data", "days_in_year")
 
 
@@ -208,6 +262,10 @@ class UnknownHyetographType(HydrologWarning):
     template = (
         "ReportConfig.hyetograph_type={hyetograph_type!r} is not one of {allowed}. "
         "Report may contain incorrect distribution labels."
+    )
+    template_pl = (
+        "ReportConfig.hyetograph_type={hyetograph_type!r} nie jest jednym z {allowed}. "
+        "Raport może mieć błędne nazwy rozkładu."
     )
     keys = ("hyetograph_type", "allowed")
 
@@ -223,6 +281,10 @@ class UhModelMismatch(HydrologWarning):
         "ReportConfig.uh_model={uh_model!r} is not the model of the unit hydrograph "
         "of the result ({result_uh_model!r}); the report documents "
         "{result_uh_model!r}."
+    )
+    template_pl = (
+        "ReportConfig.uh_model={uh_model!r} to nie model hydrogramu jednostkowego "
+        "wyniku ({result_uh_model!r}); raport opisuje {result_uh_model!r}."
     )
     keys = ("uh_model", "result_uh_model")
 
@@ -246,6 +308,12 @@ class UhSubsteps(HydrologWarning):
         "sub-steps of {substep_min:.4g} min, the rain of each step spread evenly over "
         "them, and read at the step times, so it keeps its volume of 1 mm."
     )
+    template_pl = (
+        "Krok {timestep_min:g} min jest dłuższy niż {maximum_min:.4g} min, typowy "
+        "zakres hydrogramu jednostkowego SCS: policzono go na {substeps} krokach "
+        "pośrednich po {substep_min:.4g} min, z opadem każdego kroku rozłożonym równo, "
+        "i odczytano w chwilach kroków, więc zachowuje objętość 1 mm."
+    )
     keys = ("timestep_min", "maximum_min", "substeps", "substep_min")
 
 
@@ -262,6 +330,11 @@ class UhDurationRaised(HydrologWarning):
         "The unit rainfall of {duration_min:g} min is shorter than the time step: the "
         "unit hydrograph is that of a rainfall of {timestep_min:g} min, one step. Use "
         "a time step of at most {duration_min:g} min to resolve it."
+    )
+    template_pl = (
+        "Opad jednostkowy {duration_min:g} min jest krótszy od kroku czasowego: "
+        "hydrogram jednostkowy dotyczy opadu trwającego {timestep_min:g} min, jeden "
+        "krok. Użyj kroku najwyżej {duration_min:g} min, by go odwzorować."
     )
     keys = ("duration_min", "timestep_min")
 
@@ -284,6 +357,12 @@ class UhVolumeIncomplete(HydrologWarning):
         "ordinate is not in them, and a rainfall duration that is not a whole number "
         "of time steps is only sampled. A longer total duration keeps more."
     )
+    template_pl = (
+        "Rzędne do {end_min:g} min zawierają {volume_mm:.5g} mm z 1 mm opadu "
+        "jednostkowego (utracono {lost_volume_mm:.2g} mm): brakuje odpływu po "
+        "ostatniej rzędnej, a czas trwania opadu, który nie jest wielokrotnością "
+        "kroku, jest tylko próbkowany. Dłuższy hydrogram zawiera więcej."
+    )
     keys = ("volume_mm", "lost_volume_mm", "end_min")
 
 
@@ -301,6 +380,11 @@ class IuhPeakUndefined(HydrologWarning):
         "instant of the rainfall: for n <= 1 it has no peak after it, so its time to "
         "peak and peak ordinate are undefined (null)."
     )
+    template_pl = (
+        "Chwilowy hydrogram jednostkowy Nasha dla n = {n:g} zbiorników (K = {k_min:g} "
+        "min) maleje od chwili opadu: dla n <= 1 nie ma szczytu, więc jego czas i "
+        "rzędna są nieokreślone (null)."
+    )
     keys = ("n", "k_min")
 
 
@@ -317,6 +401,10 @@ class PositionsIgnored(HydrologWarning):
 
     template = (
         "Positions ignored at node {node_id!r} ({reason}): the layout is computed"
+    )
+    template_pl = (
+        "Pominięto położenia węzłów z powodu węzła {node_id!r} ({reason}): układ "
+        "policzono"
     )
     keys = ("reason", "node_id")
 

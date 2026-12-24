@@ -150,7 +150,7 @@ opad efektywny, podaje się CN = 100. Wtedy retencja maksymalna i straty począt
 efektywny jest równy podanemu (rozdz. 3).
 
 ```sh
-hydrolog hydrograph generate --area-km2 7.2 --cn 100 --values 0,0,0,0,0,0,0,0,0,0,0,0,0.07,0.73,1.73,2.95,4.25,5.51,6.54,7.18,7.23,6.5,4.79,1.89 --timestep-min 60 --uh-model nash --nash-n 2.55 --nash-k-min 42
+hydrolog hydrograph generate --area-km2 7.2 --cn 100 --depths-mm 0,0,0,0,0,0,0,0,0,0,0,0,0.07,0.73,1.73,2.95,4.25,5.51,6.54,7.18,7.23,6.5,4.79,1.89 --timestep-min 60 --uh-model nash --nash-n 2.55 --nash-k-min 42
 ```
 
 | Czas od początku opadu [h] | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 |
@@ -601,7 +601,7 @@ $t_{pR}$ = 6,60 + 1,0/2 = 7,10 h oraz $t_b$ ≈ 23,5 h ([ADR-0058](../decision
 przykładzie 5.1:
 
 ```sh
-hydrolog hydrograph generate --area-km2 45.3 --cn 100 --values 0,0,0,0,0,0,0,0,0,0,0,0,0,0.8,4,8.5,12.8,15.3,15,12,7.4,3.1,0.7,0 --timestep-min 60 --uh-model snyder --snyder-length-km 14.9 --snyder-centroid-length-km 7 --snyder-ct 1.65 --snyder-cp 0.565
+hydrolog hydrograph generate --area-km2 45.3 --cn 100 --depths-mm 0,0,0,0,0,0,0,0,0,0,0,0,0,0.8,4,8.5,12.8,15.3,15,12,7.4,3.1,0.7,0 --timestep-min 60 --uh-model snyder --snyder-length-km 14.9 --snyder-centroid-length-km 7 --snyder-ct 1.65 --snyder-cp 0.565
 ```
 
 Hydrolog daje kulminację 78,27 m³/s po 25 h, o 6,9 % wyższą niż 73,24 m³/s po 26 h w KZGW. Różnica
@@ -993,7 +993,7 @@ współczynniki zależą od kroku obliczeń. Dla potoku Niedźwiadka obie drogi 
 parametry:
 
 ```sh
-hydrolog uh nash --area-km2 7.2 --lutz-length-km 4.3 --lutz-centroid-length-km 2.7 --lutz-slope-m-per-m 0.03 --lutz-manning-n 0.025 --lutz-forest-pct 33.6 --timestep-min 60
+hydrolog uh nash --area-km2 7.2 --lutz-length-km 4.3 --lutz-centroid-length-km 2.7 --lutz-slope-m-per-m 0.03 --lutz-manning-n 0.025 --lutz-forest-percent 33.6 --timestep-min 60
 ```
 
 | Wielkość | KZGW (2017), przykład 6.2 | Hydrolog |
@@ -1010,7 +1010,7 @@ hydrogramu jednostkowego Hydrologu jest o 28 % wyższa. Dla długiego opadu z t
 różnica maleje: splot z parametrami Lutza Hydrologu
 
 ```sh
-hydrolog hydrograph generate --watershed '{"name":"Niedźwiadka km 3+450","area_km2":7.2,"flow_path_length_km":4.3,"flow_path_equal_area_slope_m_per_m":0.03,"Lc_km":2.7,"manning_n":0.025,"forest_pct":33.6}' --cn 100 --values 0,0,0,0,0,0,0,0,0,0,0,0,0.07,0.73,1.73,2.95,4.25,5.51,6.54,7.18,7.23,6.5,4.79,1.89 --timestep-min 60 --uh-model nash --nash-estimation lutz
+hydrolog hydrograph generate --watershed '{"name":"Niedźwiadka km 3+450","area_km2":7.2,"flow_path_length_km":4.3,"flow_path_equal_area_slope_m_per_m":0.03,"Lc_km":2.7,"manning_n":0.025,"forest_pct":33.6}' --cn 100 --depths-mm 0,0,0,0,0,0,0,0,0,0,0,0,0.07,0.73,1.73,2.95,4.25,5.51,6.54,7.18,7.23,6.5,4.79,1.89 --timestep-min 60 --uh-model nash --nash-estimation lutz
 ```
 
 daje kulminację 14,03 m³/s po 21 h, o 2,7 % więcej niż 13,66 m³/s źródła. Hydrolog świadomie
@@ -1109,7 +1109,7 @@ Kamiennik: $L$ = 15,88 km, $L_c$ = 6,76 km, $J_g$ = 0,00848, $n_M$ = 0,035, $U
 $W$ = 57,4 %:
 
 ```sh
-hydrolog uh nash --area-km2 37.22 --lutz-length-km 15.88 --lutz-centroid-length-km 6.76 --lutz-slope-m-per-m 0.00848 --lutz-manning-n 0.035 --lutz-urban-pct 1 --lutz-forest-pct 57.4 --timestep-min 10
+hydrolog uh nash --area-km2 37.22 --lutz-length-km 15.88 --lutz-centroid-length-km 6.76 --lutz-slope-m-per-m 0.00848 --lutz-manning-n 0.035 --lutz-urban-percent 1 --lutz-forest-percent 57.4 --timestep-min 10
 ```
 
 Hydrolog podaje $P_1$ = 0,1676, $t_p$ = 4,498 h, $u_p$ = 0,1382 1/h, $n$ = 3,587 i $K$ = 104,30 min
