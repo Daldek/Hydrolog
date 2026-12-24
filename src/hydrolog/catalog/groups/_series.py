@@ -12,7 +12,6 @@ This module is not a command group: it is not listed in
 
 from __future__ import annotations
 
-from statystyk import MIN_YEAR_DAYS
 from szkarpawa import Option
 
 VALUES = Option(
@@ -167,10 +166,12 @@ MIN_YEAR_DAYS_OPTION = Option(
     ),
     minimum=1,
     maximum=366,
-    default=MIN_YEAR_DAYS,
+    default=300,
 )
 """How complete a hydrological year must be to have annual values, in the words of
-Statystyk's option (ADR-0087)."""
+Statystyk's option (ADR-0087). The default is ``statystyk.MIN_YEAR_DAYS``, written out
+because its module loads NumPy and the catalog must not; the contract tests compare it
+with the operations' own default."""
 
 HALF_YEAR_FILE = Option(
     name="half_year_file",
