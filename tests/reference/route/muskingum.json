@@ -1,6 +1,6 @@
 {
   "command": "route muskingum",
-  "computation_version": 3,
+  "computation_version": 4,
   "cases": [
     {
       "name": "example-1",
@@ -53,11 +53,14 @@
         "notices": [
           {
             "level": "info",
-            "code": "tail_extended"
+            "code": "tail_extended",
+            "details": {
+              "extension_min": 30.0
+            }
           }
         ]
       },
-      "sha256": "84f8ec8f122f87691656654eca5b7a68dc910d31b516bf8cb54d0156321e674d"
+      "sha256": "39cb075fcc8388486afa79706a2ad8c622f6acde764442533de188a711fc208b"
     },
     {
       "name": "example-2",
@@ -148,11 +151,14 @@
         "notices": [
           {
             "level": "warning",
-            "code": "tail_truncated"
+            "code": "tail_truncated",
+            "details": {
+              "duration_min": 6480.0
+            }
           }
         ]
       },
-      "sha256": "7c72578742bb5cf56f493ede686689748e8c3ed3944bc4a2630724acece7fd1f"
+      "sha256": "48b084e5c0e45da5bcffeecdc322f53469449e8c8d6175bdf26a70448e5e3317"
     },
     {
       "name": "subreaches",
@@ -256,11 +262,14 @@
         "notices": [
           {
             "level": "info",
-            "code": "tail_extended"
+            "code": "tail_extended",
+            "details": {
+              "extension_min": 110.0
+            }
           }
         ]
       },
-      "sha256": "e1b5091b1f800d4aae28fa2f0d2ef2c9895a389714ae80625384ba219e3ad61a"
+      "sha256": "823e051324d4625f594efb7c01e5ff45ebcacad712190b24c264cb138e15e23a"
     },
     {
       "name": "check",

@@ -147,7 +147,8 @@ class TestTheNotices:
 
         by_code = {notice.code: notice for notice in notices}
         assert by_code["tail_extended"].message.startswith("R: ")
-        assert by_code["tail_extended"].details == {"node_id": "R"}
+        extension = by_code["tail_extended"].details
+        assert extension["node_id"] == "R" and extension["extension_min"] > 0.0
 
     def test_a_storm_that_is_not_a_whole_number_of_steps_is_refused_naming_its_node(
         self,

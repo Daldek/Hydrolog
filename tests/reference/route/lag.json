@@ -1,6 +1,6 @@
 {
   "command": "route lag",
-  "computation_version": 3,
+  "computation_version": 4,
   "cases": [
     {
       "name": "example-1",
@@ -45,11 +45,14 @@
         "notices": [
           {
             "level": "info",
-            "code": "tail_extended"
+            "code": "tail_extended",
+            "details": {
+              "extension_min": 10.0
+            }
           }
         ]
       },
-      "sha256": "4ef6d95bf743ed7c29afb3c6362fabf6df072d99f0f97e2205cb5cb45449d101"
+      "sha256": "c3ea0bf96283700f9b2cf958fa6bdb11c83d7f87db3e2f274fb42bd37a7a6040"
     },
     {
       "name": "example-2",
@@ -128,15 +131,23 @@
         "notices": [
           {
             "level": "info",
-            "code": "lag_interpolated"
+            "code": "lag_interpolated",
+            "details": {
+              "lag_min": 25.0,
+              "lag_steps": 2.5,
+              "timestep_min": 10.0
+            }
           },
           {
             "level": "info",
-            "code": "tail_extended"
+            "code": "tail_extended",
+            "details": {
+              "extension_min": 30.0
+            }
           }
         ]
       },
-      "sha256": "96db08bb0a891c71c8ef7aac54fe01e3ea6ed331a843e998f3321a8bf92a3071"
+      "sha256": "2ba9b5d5bb9d9c2579d72555d42e5939e6b7135e41c04ec5b8f8c9e19dbc8fd8"
     },
     {
       "name": "check",
@@ -254,11 +265,14 @@
         "notices": [
           {
             "level": "warning",
-            "code": "tail_truncated"
+            "code": "tail_truncated",
+            "details": {
+              "duration_min": 70.0
+            }
           }
         ]
       },
-      "sha256": "3cf3b7dded4c0ec8fabb3b89f6fb82a76111db24a9c96d196acdc9ab2fffb1e3"
+      "sha256": "001abbefc5b7d266e183c2bddfbf82c7a42642b1df2f38792690afdf7aff0d92"
     },
     {
       "name": "error-negative-lag",

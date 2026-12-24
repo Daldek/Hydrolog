@@ -165,7 +165,9 @@ class TestTheSummary:
         assert reach_["parameters"]["n"] == 1
         warning = output.notices[0]
         assert (warning.level, warning.code) == ("warning", "diffusion_dominated")
-        assert warning.details == {"node_id": "R"}
+        assert warning.details["node_id"] == "R"
+        assert warning.details["length_m"] == 100.0
+        assert warning.details["reservoirs"] == 1
         assert warning.message.startswith("R: ")
 
     def test_each_reach_of_the_fixture_gives_its_own_notices(self):

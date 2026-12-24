@@ -598,7 +598,7 @@ class TestRouteMuskingumCunge:
         assert parameters["k_min"] == pytest.approx(100.0 / 60.0)
         warning = envelope["notices"][0]
         assert (warning["level"], warning["code"]) == ("warning", "diffusion_dominated")
-        assert "details" not in warning
+        assert warning["details"]["length_m"] == pytest.approx(100.0)
         assert min(envelope["result"]["outflow_m3s"]) >= 0.0
 
     def test_an_example_option_set_gives_a_valid_envelope(self, tmp_path):

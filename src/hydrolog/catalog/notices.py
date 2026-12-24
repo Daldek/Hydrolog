@@ -16,13 +16,12 @@ is the ``notices`` of Hydrolog's :class:`~szkarpawa.Tool`:
   ``SmallSample`` for ``small_sample``) caught by :func:`szkarpawa.capture_warnings`
   becomes a notice with the code, message and details of its class; the specs of
   those codes are made from the classes and word the details as the class does;
-* an ``own_text`` code carries the English text of its emitter and no details: the
-  notices of the routing models (``tail_extended``...; the routing code is not
-  changed). Their template only says what such a notice means.
+* the notices of the routing models (``tail_extended``...) are made from a class of
+  :mod:`hydrolog._warnings` too (:meth:`hydrolog.routing.RoutingNotice.of`).
 
 ``route network`` starts the message of a node's notice with ``"<node id>: "`` and
-gives it ``details.node_id``. A routing model or a library warning has no other
-details there; ``junction_tail_held`` has its values too.
+gives it ``details.node_id`` beside the details of its code. A warning of the
+framework or of another library that a node caught has no other details there.
 """
 
 from __future__ import annotations
@@ -35,17 +34,25 @@ from szkarpawa import (
     Notice,
     NoticeRegistry,
     NoticeSpec,
-    own_text_spec,
     warning_spec,
 )
 
 from hydrolog._warnings import (
+    AccuracyLimit,
+    DiffusionDominated,
     IncompleteYears,
     IntervalNotComputed,
     IuhPeakUndefined,
+    JunctionTailHeld,
+    LagInterpolated,
     NegativeQuantiles,
     PositionsIgnored,
     SmallSample,
+    SubreachesAdjusted,
+    SubstepsAdded,
+    TailExtended,
+    TailTruncated,
+    TimestepRefined,
     UhDurationRaised,
     UhModelMismatch,
     UhSubsteps,
@@ -280,68 +287,15 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
     warning_spec(UhVolumeIncomplete),
     warning_spec(IuhPeakUndefined),
     warning_spec(PositionsIgnored),
-    NoticeSpec(
-        "junction_tail_held",
-        "warning",
-        "The hydrographs of {inflows} end above zero before the longest inflow of the "
-        "junction and are held at their last ordinates: {added_volume_m3:.4g} m³ added "
-        "({added_pct:.2g} % of the volume of the inflows)",
-        ("inflows", "added_volume_m3", "added_pct"),
-        template_pl=(
-            "Hydrogramy {inflows} kończą się powyżej zera przed najdłuższym dopływem "
-            "złącza i utrzymano ich ostatnie rzędne: dodało to {added_volume_m3:.4g} "
-            "m³ ({added_pct:.2g} % objętości dopływów)"
-        ),
-    ),
-    own_text_spec(
-        "tail_extended",
-        "info",
-        "The time axis was extended after the last inflow ordinate for the outflow "
-        "to settle.",
-    ),
-    own_text_spec(
-        "lag_interpolated",
-        "info",
-        "The lag is not a whole number of time steps: the shifted ordinates are "
-        "interpolated linearly, which flattens sharp peaks.",
-    ),
-    own_text_spec(
-        "timestep_refined",
-        "info",
-        "Each time step was divided into sub-steps that the routing method needs; "
-        "the volume balance has a sampling error.",
-    ),
-    own_text_spec(
-        "substeps_added",
-        "info",
-        "No number of sub-reaches keeps the routing weights non-negative on this "
-        "time step: each step was divided into sub-steps.",
-    ),
-    own_text_spec(
-        "subreaches_adjusted",
-        "info",
-        "The number of distance steps of the NRCS rule was changed to keep the "
-        "routing weights non-negative.",
-    ),
-    own_text_spec(
-        "accuracy_limit",
-        "info",
-        "The grid of the NRCS rule is beyond the accuracy limit of NEH-630: the reach "
-        "was routed on a grid inside the limit.",
-    ),
-    own_text_spec(
-        "diffusion_dominated",
-        "warning",
-        "No Muskingum-Cunge grid keeps the weights non-negative on this time step: the "
-        "reach was routed as linear reservoirs that keep the travel time and the "
-        "spread of the diffusion wave, so its attenuation is approximate.",
-    ),
-    own_text_spec(
-        "tail_truncated",
-        "warning",
-        "The outflow had not settled to within 0.1 % of the inflow peak at the end of "
-        "the series.",
-    ),
+    warning_spec(JunctionTailHeld),
+    warning_spec(TailExtended),
+    warning_spec(TailTruncated),
+    warning_spec(LagInterpolated),
+    warning_spec(TimestepRefined),
+    warning_spec(SubstepsAdded),
+    warning_spec(SubreachesAdjusted),
+    warning_spec(AccuracyLimit),
+    warning_spec(DiffusionDominated),
 )
 
 NOTICES: Final[NoticeRegistry] = FRAMEWORK_NOTICES.extended(_SPECS)

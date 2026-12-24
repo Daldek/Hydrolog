@@ -82,8 +82,7 @@ of stderr is the `hydrolog-error/1` document (English): `code`, `title`, `messag
 `details`, `exit_code`, `command`. Decide by `code`, `details.option` and `details.reason`, not by
 the message text. A wrong option has one of the reasons every Nogat tool shares: `missing_option`,
 `unknown_option`, `repeated_option`, `wrong_type`, `out_of_range`, `not_allowed`. Without `--json`
-a person reads the error and the notices in the language of `--lang`, Polish by default (the notices
-of the routing models are in English).
+a person reads the error and the notices in the language of `--lang`, Polish by default.
 
 | Exit | `code` | Typical cause |
 |---|---|---|

@@ -1,6 +1,6 @@
 {
   "command": "route network",
-  "computation_version": 3,
+  "computation_version": 4,
   "cases": [
     {
       "name": "example-1-without-output-dir",
@@ -870,14 +870,25 @@
             "level": "info",
             "code": "timestep_refined",
             "details": {
-              "node_id": "R1"
+              "node_id": "R1",
+              "timestep_min": 10.0,
+              "substeps": 2,
+              "substep_min": 5.0,
+              "rise_steps": 6,
+              "minimum_rise_steps": 10,
+              "subreaches": null,
+              "storage_constant_min": null,
+              "maximum_timestep_min": null,
+              "minimum_flow_m3_per_s": null,
+              "maximum_flow_m3_per_s": null
             }
           },
           {
             "level": "info",
             "code": "tail_extended",
             "details": {
-              "node_id": "R1"
+              "node_id": "R1",
+              "extension_min": 50.0
             }
           },
           {
@@ -896,12 +907,13 @@
             "level": "info",
             "code": "tail_extended",
             "details": {
-              "node_id": "D"
+              "node_id": "D",
+              "extension_min": 770.0
             }
           }
         ]
       },
-      "sha256": "80733ae7d831779b2d3a5b280665e4408619c684d4a8d6b7f0ba746a38c9b9a3",
+      "sha256": "d899707e3c77386e7a00fc4f7394c4a8452f6e57878450ebbf3273e257e17c6c",
       "iterative": "scipy.optimize.brentq (xtol and rtol 4 eps on ln y): the normal depth of the Muskingum-Cunge reach by Manning's equation (routing.formulas.manning._log_depth)"
     },
     {
@@ -1093,19 +1105,23 @@
             "level": "info",
             "code": "lag_interpolated",
             "details": {
-              "node_id": "R1"
+              "node_id": "R1",
+              "lag_min": 25.0,
+              "lag_steps": 2.5,
+              "timestep_min": 10.0
             }
           },
           {
             "level": "info",
             "code": "tail_extended",
             "details": {
-              "node_id": "R1"
+              "node_id": "R1",
+              "extension_min": 30.0
             }
           }
         ]
       },
-      "sha256": "a12c342e0bfc98e331e0e56a645d9d4e43e194f77aeb2576ded47dbfe46bfb3b"
+      "sha256": "853fd16d327a634f0a52e1fc86e722fea993177f01ae3ad6e7aed5442eaa7c96"
     },
     {
       "name": "example-3",
@@ -1470,12 +1486,13 @@
             "level": "info",
             "code": "tail_extended",
             "details": {
-              "node_id": "R1"
+              "node_id": "R1",
+              "extension_min": 10.0
             }
           }
         ]
       },
-      "sha256": "2403ab37a72ebd720012dc38ee233c6df6d9c35f215a2464b2d5ce75aaceaa32"
+      "sha256": "65569633ef7409eb3bd0b53472f525fef811575da496feeac502078efd774dc4"
     },
     {
       "name": "example-4",
@@ -1977,19 +1994,23 @@
             "level": "info",
             "code": "lag_interpolated",
             "details": {
-              "node_id": "R1"
+              "node_id": "R1",
+              "lag_min": 25.0,
+              "lag_steps": 2.5,
+              "timestep_min": 10.0
             }
           },
           {
             "level": "info",
             "code": "tail_extended",
             "details": {
-              "node_id": "R1"
+              "node_id": "R1",
+              "extension_min": 30.0
             }
           }
         ]
       },
-      "sha256": "f3e05a8b118d9f5bf47dabea862187ffafa2b98893ac43e796700febc624ed7d"
+      "sha256": "cc014a5bfbbdc836f7afacb1e99bc0d02956b6ce2ff553c04ff70a6596a5f995"
     },
     {
       "name": "example-5",
@@ -2394,19 +2415,23 @@
             "level": "info",
             "code": "lag_interpolated",
             "details": {
-              "node_id": "R1"
+              "node_id": "R1",
+              "lag_min": 25.0,
+              "lag_steps": 2.5,
+              "timestep_min": 10.0
             }
           },
           {
             "level": "info",
             "code": "tail_extended",
             "details": {
-              "node_id": "R1"
+              "node_id": "R1",
+              "extension_min": 30.0
             }
           }
         ]
       },
-      "sha256": "46c4ad5a08dae3dfaa5abe9a9e4c451b46e1e069606fa8901e763744f1819780"
+      "sha256": "ed1a8ea07f914775eb27674b5fde5d866c2bcdd8104c1840d34f6a081dd709cc"
     },
     {
       "name": "methods-muskingum-cascade-level-pool",
@@ -2768,26 +2793,29 @@
             "level": "info",
             "code": "tail_extended",
             "details": {
-              "node_id": "R1"
+              "node_id": "R1",
+              "extension_min": 60.0
             }
           },
           {
             "level": "info",
             "code": "tail_extended",
             "details": {
-              "node_id": "R2"
+              "node_id": "R2",
+              "extension_min": 60.0
             }
           },
           {
             "level": "info",
             "code": "tail_extended",
             "details": {
-              "node_id": "D"
+              "node_id": "D",
+              "extension_min": 260.0
             }
           }
         ]
       },
-      "sha256": "7cb2500d94e6f27b9ba75bc371ebd0b5a3e86930489c0465bc385581a855ad70"
+      "sha256": "73628f72d2e5b01ce78f25f323377b350f67b740af458ef8a8b110385e6c21ce"
     },
     {
       "name": "rainfall-series",
@@ -3368,19 +3396,23 @@
             "level": "info",
             "code": "lag_interpolated",
             "details": {
-              "node_id": "R1"
+              "node_id": "R1",
+              "lag_min": 25.0,
+              "lag_steps": 2.5,
+              "timestep_min": 10.0
             }
           },
           {
             "level": "info",
             "code": "tail_extended",
             "details": {
-              "node_id": "R1"
+              "node_id": "R1",
+              "extension_min": 30.0
             }
           }
         ]
       },
-      "sha256": "078e7d03be189119bac04718f15c1644e98547b12cac15de417d96fa549cb503"
+      "sha256": "254ae3ff55f83a27433a6216f23d75f362791d1b261ed45eb16aef46fff23172"
     },
     {
       "name": "junction-tail-held",

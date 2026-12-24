@@ -368,15 +368,14 @@ def _write_directory(
 def _routing_notice(item: RoutingNotice, node_id: str | None = None) -> Notice:
     """Return the notice of a routing notice, of a network node when ``node_id``.
 
-    It keeps the level, code and English text of the routing model (an ``own_text``
-    code of :data:`~hydrolog.catalog.notices.NOTICES`; the models carry no details).
-    A notice of a node starts with ``"<node id>: "`` and has the detail
-    ``node_id``. A code that is not in the registry (a warning of another library
-    that the network caught) becomes ``user_warning``.
+    It keeps the level, code, English text and details of the routing model. A notice
+    of a node starts with ``"<node id>: "`` and has the detail ``node_id`` too. A code
+    that is not in the registry (a warning of another library that the network caught)
+    becomes ``user_warning``.
     """
     code = item.code if item.code in NOTICES else "user_warning"
     if node_id is None:
-        return Notice(item.level, code, item.message)
+        return Notice(item.level, code, item.message, item.details)
     return Notice(
         item.level,
         code,

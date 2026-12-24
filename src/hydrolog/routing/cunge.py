@@ -53,6 +53,13 @@ import numpy as np
 from numpy.typing import NDArray
 from szkarpawa.nogat_formulas import FormulaSpec, Source, TierBSpec, convert
 
+from hydrolog._warnings import (
+    AccuracyLimit,
+    DiffusionDominated,
+    SubreachesAdjusted,
+    SubstepsAdded,
+    TimestepRefined,
+)
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.routing._checks import one_complete_group, positive
 from hydrolog.routing.cascade import CascadeReach
@@ -191,20 +198,15 @@ def _reservoirs(
     """
     count = max(1, math.floor(length / diffusion + 0.5))
     k_min = convert(length / (count * celerity), "s", "min")
-    longer = (
-        f", longer than the reach: X = (1 - D / L) / 2 = "
-        f"{0.5 * (1.0 - diffusion / length):.3g} would be negative"
-        if diffusion > length
-        else ""
-    )
-    message = (
-        f"No division of the {length:g} m reach or of the {step_min:g} min step (into "
-        f"at most {MAX_SUBSTEPS} parts) keeps the Muskingum-Cunge weights non-negative "
-        f"(celerity {celerity:.3g} m/s, diffusion length D = {diffusion:.4g} m"
-        f"{longer}). The reach was routed as {count} linear reservoir(s) of "
-        f"K = L / (n c) = {k_min:.4g} min (Muskingum with X = 0, n = L / D rounded), "
-        "which keep the travel time of the diffusion wave and, as nearly as a whole "
-        "n can, its spread: the attenuation is approximate."
+    observation = DiffusionDominated(
+        length_m=length,
+        timestep_min=step_min,
+        maximum_substeps=MAX_SUBSTEPS,
+        celerity_m_per_s=celerity,
+        diffusion_length_m=diffusion,
+        muskingum_x=0.5 * (1.0 - diffusion / length) if diffusion > length else None,
+        reservoirs=count,
+        k_min=k_min,
     )
     return _Reservoirs(
         reference,
@@ -213,7 +215,7 @@ def _reservoirs(
         diffusion,
         count,
         k_min,
-        RoutingNotice("diffusion_dominated", message, "warning"),
+        RoutingNotice.of(observation),
     )
 
 
@@ -371,14 +373,19 @@ class MuskingumCungeReach(Reach):
         if 0 < rise < MIN_RISE_STEPS:
             first = min(math.ceil(MIN_RISE_STEPS / rise), MAX_SUBSTEPS)
             notices.append(
-                RoutingNotice(
-                    "timestep_refined",
-                    f"The inflow rises from 5 % of its peak to the peak in {rise} "
-                    f"time step(s), NRCS asks for at least {MIN_RISE_STEPS}: each "
-                    f"{step_min:g} min step was divided into {first} sub-steps of "
-                    f"{step_min / first:g} min (the inflow is interpolated linearly, "
-                    "the outflow is read at the original ordinates, so the volume "
-                    "balance has a sampling error).",
+                RoutingNotice.of(
+                    TimestepRefined(
+                        timestep_min=step_min,
+                        substeps=first,
+                        substep_min=step_min / first,
+                        rise_steps=rise,
+                        minimum_rise_steps=MIN_RISE_STEPS,
+                        subreaches=None,
+                        storage_constant_min=None,
+                        maximum_timestep_min=None,
+                        minimum_flow_m3_per_s=None,
+                        maximum_flow_m3_per_s=None,
+                    )
                 )
             )
         grid = self._grid(step_min, celerity, top_width, reference, diffusion, first)
@@ -411,36 +418,40 @@ class MuskingumCungeReach(Reach):
         nrcs_limit = accuracy_limit(nrcs_courant)
         if diffusion / nrcs_step > nrcs_limit:
             notices.append(
-                RoutingNotice(
-                    "accuracy_limit",
-                    f"On the NRCS grid ({nrcs_step:g} m steps) the grid Reynolds "
-                    f"number {diffusion / nrcs_step:g} is above exp(2.3 Cg) = "
-                    f"{nrcs_limit:g} for the Courant number Cg = {nrcs_courant:g}: "
-                    "NEH-630 warns that such a routing may be inaccurate (a long, "
-                    "flat reach). The reach was routed on a grid inside the limit.",
+                RoutingNotice.of(
+                    AccuracyLimit(
+                        step_m=nrcs_step,
+                        grid_reynolds_number=diffusion / nrcs_step,
+                        limit=nrcs_limit,
+                        courant_number=nrcs_courant,
+                    )
                 )
             )
         if substeps > first:
             notices.append(
-                RoutingNotice(
-                    "substeps_added",
-                    f"No number of distance steps keeps the weights non-negative "
-                    f"on a {step_min / first:g} min step for this reach: each step "
-                    f"was divided into {substeps} sub-steps of "
-                    f"{step_min / substeps:g} min (the inflow is interpolated "
-                    "linearly, the outflow is read at the original ordinates, so "
-                    "the volume balance has a sampling error).",
+                RoutingNotice.of(
+                    SubstepsAdded(
+                        timestep_min=step_min / first,
+                        substeps=substeps,
+                        substep_min=step_min / substeps,
+                        k_min=None,
+                        muskingum_x=None,
+                        subreaches=None,
+                    )
                 )
             )
         wave = celerity * convert(step_min / substeps, "min", "s")
         reference_step = 0.5 * (wave + diffusion)
         if steps != preferred:
             notices.append(
-                RoutingNotice(
-                    "subreaches_adjusted",
-                    f"The NRCS distance step of {reference_step:g} m gives "
-                    f"{preferred} step(s) for the {length:g} m reach; {steps} "
-                    f"(of {length / steps:g} m) keep the weights non-negative.",
+                RoutingNotice.of(
+                    SubreachesAdjusted(
+                        length_m=length,
+                        preferred_step_m=reference_step,
+                        preferred_subreaches=preferred,
+                        subreaches=steps,
+                        step_m=length / steps,
+                    )
                 )
             )
         return _Plan(

@@ -31,7 +31,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **An unknown command is `validation_error`, `unknown_command`, exit 2** (was `not_found`, exit 3).
 - `--bbox` of `soil hsg-stats` without `--crs` is still read in the CRS of the raster, with the notice `crs_assumed`; 0.20.0 needs `--crs` with it.
 - `--attribution` takes a line per flag and never splits it at commas.
-- A person at the command line reads the errors and the notices in Polish or English (`--lang`); the notices of the routing models (`tail_extended`, `lag_interpolated`, …) are still in English only. Notices go to stderr. `--json` is one compact line.
+- A person at the command line reads the errors and the notices in Polish or English (`--lang`). Notices go to stderr.
+- **The notices of the routing models have their numbers in `details`**: `tail_extended` (`extension_min`), `tail_truncated`, `lag_interpolated`, `timestep_refined`, `substeps_added`, `subreaches_adjusted`, `accuracy_limit` and `diffusion_dominated`. In `route network` a warning of Hydrolog of a node has its details beside `node_id`. A few messages are worded anew. `computation_version` 4 of `route lag`, `muskingum`, `muskingum-cunge`, `cascade`, `level-pool` and `network`; the hydrographs are the same. `--json` is one compact line.
 - No result changes: every value of the reference corpus is the one recorded before.
 
 ### Documentation

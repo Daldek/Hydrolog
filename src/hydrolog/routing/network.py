@@ -92,6 +92,7 @@ import numpy as np
 from szkarpawa import JsonResultMixin, SzkarpawaWarning
 from szkarpawa.nogat_formulas import FormulaSpec, Source, TierBSpec
 
+from hydrolog._warnings import HydrologWarning, JunctionTailHeld
 from hydrolog.exceptions import CalculationError, InvalidParameterError
 from hydrolog.morphometry.watershed_params import WatershedParameters
 from hydrolog.precipitation.hyetograph import HyetographResult
@@ -554,9 +555,9 @@ def _observed() -> Iterator[list[RoutingNotice]]:
     :class:`szkarpawa.OutsideApplicability`, ``user_warning`` for a plain
     ``UserWarning``), once for the same text, of the level of a
     :class:`~szkarpawa.SzkarpawaWarning`, Hydrolog's own included (``uh_substeps`` is
-    ``"info"``), else
-    ``"warning"``; a warning of another category is issued again when the block ends.
-    The list is filled then.
+    ``"info"``), else ``"warning"``. A warning of Hydrolog's own keeps its details,
+    whose class words them in Polish with the node. A warning of another category is
+    issued again when the block ends. The list is filled then.
     """
     notices: list[RoutingNotice] = []
     with warnings.catch_warnings(record=True) as caught:
@@ -574,7 +575,12 @@ def _observed() -> Iterator[list[RoutingNotice]]:
                     if issubclass(item.category, SzkarpawaWarning)
                     else "warning"
                 )
-                notices.append(RoutingNotice(code, text, level))
+                details = (
+                    item.message.details or None
+                    if isinstance(item.message, HydrologWarning)
+                    else None
+                )
+                notices.append(RoutingNotice(code, text, level, details))
         else:
             warnings.warn_explicit(
                 item.message, item.category, item.filename, item.lineno
@@ -1779,13 +1785,8 @@ def _held_tails(
         return None
     share = 100.0 * total / volume
     names = list(added)
-    return RoutingNotice(
-        "junction_tail_held",
-        f"The hydrographs of {', '.join(names)} end above zero before the "
-        f"longest inflow of the junction and are held at their last "
-        f"ordinates: {total:.4g} m³ added ({share:.2g} % of the volume of the inflows)",
-        "warning",
-        {"inflows": names, "added_volume_m3": total, "added_pct": share},
+    return RoutingNotice.of(
+        JunctionTailHeld(inflows=names, added_volume_m3=total, added_pct=share)
     )
 
 
