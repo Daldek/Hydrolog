@@ -20,7 +20,7 @@ Python >= 3.12: `uv pip install "hydrolog @ git+https://github.com/Daldek/Hydrol
 ## Interfaces
 
 - Python: <!-- hydrolog:python_example --> (keyword arguments are the options). Also `check_command`, `validate_command`, `list_commands`, `command_schema` of `hydrolog`. `run_command` returns the envelope (`to_dict()`, `to_json()`); errors raise `HydrologError` subclasses (`code`, `hint`, `details`).
-- CLI: `hydrolog <group> <verb> --option value --json`, e.g. <!-- hydrolog:cli_example -->. A flag is `--` and the option name with `-` for `_`; lists are comma-separated (`--return-periods 10,50,100`) or the flag again, objects JSON text, booleans `--flag` or `--no-flag`. `--json` prints the envelope on one line of stdout; `--lang pl|en` only changes human output.
+- CLI: `hydrolog <group> <verb> --option value --json`, e.g. <!-- hydrolog:cli_example -->. A flag is `--` and the option name with `-` for `_`; lists are comma-separated (`--return-periods-years 10,50,100`) or the flag again, objects JSON text, booleans `--flag` or `--no-flag`. `--json` prints the envelope on one line of stdout; `--lang pl|en` only changes human output.
 - MCP: `hydrolog mcp --allow-dir DIR [--allow-writes] [--tools FAMILIES]` (console script `hydrolog-mcp`). `--allow-dir` can be repeated; `--tools` selects families (a command group or `core`). A tool is named like the `operation_id`, its arguments are the options; writing needs `--allow-writes`; the path rule is below.
 - Settings: `hydrolog config show` prints each setting with its source.
 

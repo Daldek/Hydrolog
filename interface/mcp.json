@@ -12916,7 +12916,7 @@
           {
             "date_column": "date",
             "input_file": "tests/fixtures/daily_flows_15y.csv",
-            "return_periods": [
+            "return_periods_years": [
               2,
               10,
               50
@@ -12929,7 +12929,7 @@
               0.68
             ],
             "half_year_file": "tests/fixtures/station_half_years_15y.csv",
-            "return_periods": [
+            "return_periods_years": [
               2,
               10
             ]
@@ -13016,7 +13016,7 @@
             ],
             "type": "string"
           },
-          "return_periods": {
+          "return_periods_years": {
             "default": [
               2.0,
               5.0,
@@ -13027,7 +13027,7 @@
               500.0,
               1000.0
             ],
-            "description": "Return periods T [years], each greater than 1; default 2, 5, 10, 20, 50, 100, 500, 1000.",
+            "description": "Return periods T [years], each greater than 1; default 2, 5, 10, 20, 50, 100, 500, 1000. [a]",
             "items": {
               "exclusiveMinimum": 1,
               "type": "number"

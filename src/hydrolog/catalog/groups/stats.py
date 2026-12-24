@@ -42,8 +42,9 @@ _STATION_ERRORS = (
 )
 
 _RETURN_PERIODS = Option(
-    name="return_periods",
+    name="return_periods_years",
     type="number_list",
+    deprecated_names=("return_periods",),
     description_pl=(
         "Okresy powtarzalności T [lata], każdy większy od 1; domyślnie 2, 5, 10, 20, "
         "50, 100, 500, 1000."
@@ -52,6 +53,7 @@ _RETURN_PERIODS = Option(
         "Return periods T [years], each greater than 1; default 2, 5, 10, 20, 50, "
         "100, 500, 1000."
     ),
+    unit="a",
     default=(2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 500.0, 1000.0),
     exclusive_minimum=1,
 )
@@ -597,11 +599,11 @@ COMMANDS: tuple[Command, ...] = (
                 "input_file": _DAILY_FLOWS_15Y,
                 "value_column": "Q",
                 "date_column": "date",
-                "return_periods": [2, 10, 50],
+                "return_periods_years": [2, 10, 50],
             },
             {
                 "half_year_file": _HALF_YEARS_15Y,
-                "return_periods": [2, 10],
+                "return_periods_years": [2, 10],
                 "confidence_level": [0.95, 0.68],
             },
         ),

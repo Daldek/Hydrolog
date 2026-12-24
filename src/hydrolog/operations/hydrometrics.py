@@ -243,7 +243,7 @@ def _rating_pairs(
             "'input_file' with 'level_column' and 'discharge_column'",
             details={
                 "option": "input_file" if input_file is not None else "water_levels",
-                "reason": "one_of",
+                "reason": "one_of" if inline else "missing_option",
                 "groups": [
                     ["water_levels", "discharges_m3_per_s"],
                     ["input_file", "level_column", "discharge_column"],

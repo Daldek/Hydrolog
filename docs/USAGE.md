@@ -33,7 +33,7 @@ hydrolog <group> <command> --option value [--json] [--schema] [--lang pl|en] [-v
 
 - **Option names** are the catalog names in kebab-case with the unit in the name: `--length-km`,
   `--slope-m-per-m`, `--total-mm`, `--tc-min`, `--area-km2`. A slope is in m/m, never in percent.
-- **Lists** are comma-separated without spaces (`--return-periods 10,50,100`); **objects** are
+- **Lists** are comma-separated without spaces (`--return-periods-years 10,50,100`); **objects** are
   JSON text in single quotes (`--parts '[{"cn":55,"area":27.2}]'`). For more than a few numbers
   give a file instead: `--input-file`, `--watershed-file`, `--segments-file`.
 - **Booleans** are `--flag` and `--no-flag` (`--remove-outliers`, `--no-remove-outliers`).
@@ -364,8 +364,8 @@ hydrolog route lag --lag-min 30 --input-file tests/fixtures/flood_inflow.csv --o
 
 `route muskingum` is the Muskingum method (the University of Iowa example below: `K` = 20 h,
 `X` = 0.25, steps of 12 h, so `--k-min 1200` and times in minutes). The reach stores
-`K [X I + (1 - X) O]`: `--k-min` is the travel time `K` and `--x` the weight, from 0 (a linear
-reservoir, the most attenuation) to 0.5 (none). The reach is divided into `--subreaches` equal
+`K [X I + (1 - X) O]`: `--k-min` is the travel time `K` and `--muskingum-x` the
+weight, from 0 (a linear reservoir, the most attenuation) to 0.5 (none). The reach is divided into `--subreaches` equal
 sub-reaches of `K/N`, and more of them attenuate less; without `--subreaches` the number is `K`
 over the time step, rounded. The weights of a sub-reach stay non-negative only while
 `|2KX| <= step <= 2K(1 - X)`: a `--subreaches` outside that window is an error
@@ -1083,7 +1083,7 @@ the median annual duration curve are Statystyk's (`statystyk series frequency` a
 duration-curve`, the same `--confidence-level`), and so is their simulated coverage (Nogat CMP-6.11).
 
 ```bash
-hydrolog stats low-flow --input-file tests/fixtures/daily_flows_15y.csv --value-column Q --date-column date --return-periods 2,10 --json
+hydrolog stats low-flow --input-file tests/fixtures/daily_flows_15y.csv --value-column Q --date-column date --return-periods-years 2,10 --json
 ```
 
 ```json output
@@ -1119,7 +1119,7 @@ tool, `hydrolog_stats_regime`):
 ```text
 {"command": "stats characteristic", "options": {"input_file": "station_daily.csv", "value_column": "Q", "date_column": "date"}}
 {"command": "hydrolog_stats_regime", "options": {"input_file": "station_daily.csv", "value_column": "H", "date_column": "date"}}
-{"command": "stats low-flow", "options": {"half_year_file": "station_half_years_15y.csv", "return_periods": [10, 100]}}
+{"command": "stats low-flow", "options": {"half_year_file": "station_half_years_15y.csv", "return_periods_years": [10, 100]}}
 {"command": "tc kirpich", "options": {"length_km": 8.2, "slope_m_per_m": 0.023}}
 ```
 
