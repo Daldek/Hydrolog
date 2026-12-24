@@ -1,6 +1,6 @@
 {
   "command": "uh scs",
-  "computation_version": 1,
+  "computation_version": 2,
   "cases": [
     {
       "name": "example-1",
@@ -20,7 +20,7 @@
           "duration_min": 5.0,
           "lag_time_min": 54.0,
           "time_to_peak_min": 56.5,
-          "peak_discharge_m3s_per_mm": 10.006088495575222,
+          "peak_discharge_m3_per_s_per_mm": 10.006088495575222,
           "time_base_min": 282.5,
           "parameters": {
             "tc_min": 90.0
@@ -87,7 +87,7 @@
             280.0,
             285.0
           ],
-          "ordinates_m3s_per_mm": [
+          "ordinates_m3_per_s_per_mm": [
             0.0,
             0.2656483671391652,
             0.8394488401597618,
@@ -150,7 +150,7 @@
         },
         "notices": []
       },
-      "sha256": "a7752892e6c2cbc16cfc73848ccc9fa387547355807f37238f1dbc5f6574f21d"
+      "sha256": "c81b763c5cbeb6e865ec89bb569b6ae7ef01bfffd8d796d4ee4bcd01acd035a4"
     },
     {
       "name": "outside-applicability",
@@ -170,7 +170,7 @@
           "duration_min": 30.0,
           "lag_time_min": 360.0,
           "time_to_peak_min": 375.0,
-          "peak_discharge_m3s_per_mm": 83.2,
+          "peak_discharge_m3_per_s_per_mm": 83.2,
           "time_base_min": 1875.0,
           "parameters": {
             "tc_min": 600.0
@@ -243,7 +243,7 @@
             1860.0,
             1890.0
           ],
-          "ordinates_m3s_per_mm": [
+          "ordinates_m3_per_s_per_mm": [
             0.0,
             1.9968000000000001,
             5.990400000000001,
@@ -328,7 +328,7 @@
           }
         ]
       },
-      "sha256": "b0be691fd18e24909514a1712843bbac4eedfb2492d5195f3f1414c076902eb6"
+      "sha256": "84ee1b5c4618031f34cb6111c9d55cd1ccf8a6a929c271026d4b2f069f96e891"
     },
     {
       "name": "long-step",
@@ -348,7 +348,7 @@
           "duration_min": 30.0,
           "lag_time_min": 54.0,
           "time_to_peak_min": 69.0,
-          "peak_discharge_m3s_per_mm": 8.193391304347827,
+          "peak_discharge_m3_per_s_per_mm": 8.193391304347827,
           "time_base_min": 345.0,
           "parameters": {
             "tc_min": 90.0
@@ -370,7 +370,7 @@
             330.0,
             360.0
           ],
-          "ordinates_m3s_per_mm": [
+          "ordinates_m3_per_s_per_mm": [
             0.0,
             2.7118126829268294,
             8.514351933372993,
@@ -399,7 +399,7 @@
           }
         ]
       },
-      "sha256": "189cb37aa80f6d25345fb5a9285daf38d2761546d88adde585fdd6f60ed2e903"
+      "sha256": "2c48889e04d3ee0de896099b31c4759fd61a4548512e9e7bfa61339fa0d21a88"
     },
     {
       "name": "error-zero-tc",

@@ -1,6 +1,6 @@
 {
   "command": "hydrograph generate",
-  "computation_version": 3,
+  "computation_version": 4,
   "cases": [
     {
       "name": "example-1",
@@ -28,7 +28,7 @@
         "status": "ok",
         "result": {
           "schema": "hydrolog-hydrograph-generate/1",
-          "peak_discharge_m3s": 54.977187398854014,
+          "peak_discharge_m3_per_s": 54.977187398854014,
           "time_to_peak_min": 95.0,
           "total_volume_m3": 321295.82791039307,
           "runoff_coefficient": 0.14179362345466384,
@@ -51,7 +51,7 @@
             "tc_min": 115.03152784477032
           },
           "uh_time_to_peak_min": 71.51891670686219,
-          "uh_peak_discharge_m3s_per_mm": 7.904817718607247,
+          "uh_peak_discharge_m3_per_s_per_mm": 7.904817718607247,
           "timestep_min": 5.0,
           "duration_min": 415.0,
           "times_min": [
@@ -140,7 +140,7 @@
             410.0,
             415.0
           ],
-          "discharge_m3s": [
+          "discharge_m3_per_s": [
             0.0,
             0.0,
             0.0,
@@ -329,7 +329,7 @@
             355.0,
             360.0
           ],
-          "uh_discharge_m3s_per_mm": [
+          "uh_discharge_m3_per_s_per_mm": [
             0.0,
             0.16579147341549677,
             0.4575008338613617,
@@ -438,7 +438,7 @@
           }
         ]
       },
-      "sha256": "ec39c8690c1568630ce5217e874237d3ad4a6a15aa6a9937f7e067b012664379"
+      "sha256": "b85cccaba6bf5911af57c9489e406111330f72edeba0124395e37f73806da37a"
     },
     {
       "name": "example-2",
@@ -464,7 +464,7 @@
         "status": "ok",
         "result": {
           "schema": "hydrolog-hydrograph-generate/1",
-          "peak_discharge_m3s": 48.83671390341609,
+          "peak_discharge_m3_per_s": 48.83671390341609,
           "time_to_peak_min": 110.0,
           "total_volume_m3": 315805.574941177,
           "runoff_coefficient": 0.23958242611861433,
@@ -487,7 +487,7 @@
             "tc_min": 90.0
           },
           "uh_time_to_peak_min": 56.5,
-          "uh_peak_discharge_m3s_per_mm": 10.006088495575222,
+          "uh_peak_discharge_m3_per_s_per_mm": 10.006088495575222,
           "timestep_min": 5.0,
           "duration_min": 400.0,
           "times_min": [
@@ -573,7 +573,7 @@
             395.0,
             400.0
           ],
-          "discharge_m3s": [
+          "discharge_m3_per_s": [
             0.0,
             0.0,
             0.0,
@@ -768,7 +768,7 @@
             280.0,
             285.0
           ],
-          "uh_discharge_m3s_per_mm": [
+          "uh_discharge_m3_per_s_per_mm": [
             0.0,
             0.2656483671391652,
             0.8394488401597618,
@@ -831,7 +831,7 @@
         },
         "notices": []
       },
-      "sha256": "09fff6d824d48551120327cbc0308145de4015a9b073a1d8f69ccf9d5fa676ee"
+      "sha256": "180d44bb7178bc46a206619adf1bf288b61a73c5944c469e16d2b0dc3d5fabb7"
     },
     {
       "name": "example-3",
@@ -855,7 +855,7 @@
         "status": "ok",
         "result": {
           "schema": "hydrolog-hydrograph-generate/1",
-          "peak_discharge_m3s": 26.245021639849405,
+          "peak_discharge_m3_per_s": 26.245021639849405,
           "time_to_peak_min": 140.0,
           "total_volume_m3": 282608.13427309814,
           "runoff_coefficient": 0.13084138415882637,
@@ -879,7 +879,7 @@
             "k_min": 48.0
           },
           "uh_time_to_peak_min": 100.0,
-          "uh_peak_discharge_m3s_per_mm": 4.2248617754916,
+          "uh_peak_discharge_m3_per_s_per_mm": 4.2248617754916,
           "timestep_min": 10.0,
           "duration_min": 780.0,
           "times_min": [
@@ -963,7 +963,7 @@
             770.0,
             780.0
           ],
-          "discharge_m3s": [
+          "discharge_m3_per_s": [
             0.0,
             0.0,
             0.0,
@@ -1136,7 +1136,7 @@
             720.0,
             730.0
           ],
-          "uh_discharge_m3s_per_mm": [
+          "uh_discharge_m3_per_s_per_mm": [
             0.0,
             0.09675765003582257,
             0.5669942049662241,
@@ -1215,7 +1215,7 @@
         },
         "notices": []
       },
-      "sha256": "e271d74df414f7cf40fdf2454c9d38da9216fc16ea86fb205461f1cca79e5ab0"
+      "sha256": "04d55dae616aa76ba50bfb2aec89a5ad880d379edd1d940a392a97bac610a156"
     },
     {
       "name": "example-4",
@@ -1234,7 +1234,7 @@
         "status": "ok",
         "result": {
           "schema": "hydrolog-hydrograph-generate/1",
-          "peak_discharge_m3s": 40.84831589129062,
+          "peak_discharge_m3_per_s": 40.84831589129062,
           "time_to_peak_min": 120.0,
           "total_volume_m3": 321162.5571248133,
           "runoff_coefficient": 0.1417936234546637,
@@ -1258,7 +1258,7 @@
             "r_min": 60.0
           },
           "uh_time_to_peak_min": 100.0,
-          "uh_peak_discharge_m3s_per_mm": 5.839836188701367,
+          "uh_peak_discharge_m3_per_s_per_mm": 5.839836188701367,
           "timestep_min": 10.0,
           "duration_min": 480.0,
           "times_min": [
@@ -1312,7 +1312,7 @@
             470.0,
             480.0
           ],
-          "discharge_m3s": [
+          "discharge_m3_per_s": [
             0.0,
             0.0,
             0.28590213617299626,
@@ -1425,7 +1425,7 @@
             420.0,
             430.0
           ],
-          "uh_discharge_m3s_per_mm": [
+          "uh_discharge_m3_per_s_per_mm": [
             0.0,
             0.19801238529962928,
             0.7276125430245436,
@@ -1474,7 +1474,7 @@
         },
         "notices": []
       },
-      "sha256": "0df941cd55c0746ecbe49f1bfdefc2946bd041f7f4a48420f9ca4949c47bedfb"
+      "sha256": "ecf5a5f0f62fe36b2eebca917671394e92e9c12140c96e3a5bb4101c58828dcb"
     },
     {
       "name": "example-5",
@@ -1493,7 +1493,7 @@
         "status": "ok",
         "result": {
           "schema": "hydrolog-hydrograph-generate/1",
-          "peak_discharge_m3s": 19.286789147153318,
+          "peak_discharge_m3_per_s": 19.286789147153318,
           "time_to_peak_min": 390.0,
           "total_volume_m3": 708968.1172733183,
           "runoff_coefficient": 0.1417936234546637,
@@ -1519,7 +1519,7 @@
             "cp": 0.6
           },
           "uh_time_to_peak_min": 368.73805658726997,
-          "uh_peak_discharge_m3s_per_mm": 2.72195031919906,
+          "uh_peak_discharge_m3_per_s_per_mm": 2.72195031919906,
           "timestep_min": 10.0,
           "duration_min": 2300.0,
           "times_min": [
@@ -1755,7 +1755,7 @@
             2290.0,
             2300.0
           ],
-          "discharge_m3s": [
+          "discharge_m3_per_s": [
             0.0,
             0.0,
             0.006370916890194262,
@@ -2232,7 +2232,7 @@
             2240.0,
             2250.0
           ],
-          "uh_discharge_m3s_per_mm": [
+          "uh_discharge_m3_per_s_per_mm": [
             0.0,
             0.00441242051164574,
             0.022389122315089004,
@@ -2463,7 +2463,7 @@
         },
         "notices": []
       },
-      "sha256": "3fb79abdf9938f0328d079fb3d621f49364c64e0eefbfa5beec8a1d002d08ba8",
+      "sha256": "6117b6fac154e7178c9cfaf4755d85b3d58bb877a569ce3cd512d2fea55509c0",
       "iterative": "scipy.optimize.brentq (xtol 1e-12 on ln K): the exponent K of the Snyder unit hydrograph's curve that holds 1 mm (runoff.snyder_uh._exponent)"
     },
     {
@@ -2496,7 +2496,7 @@
         "status": "ok",
         "result": {
           "schema": "hydrolog-hydrograph-generate/1",
-          "peak_discharge_m3s": 19.637668509749776,
+          "peak_discharge_m3_per_s": 19.637668509749776,
           "time_to_peak_min": 200.0,
           "total_volume_m3": 321160.78051247634,
           "runoff_coefficient": 0.1417936234546637,
@@ -2520,7 +2520,7 @@
             "k_min": 64.21739105717174
           },
           "uh_time_to_peak_min": 180.0,
-          "uh_peak_discharge_m3s_per_mm": 2.7770954659432676,
+          "uh_peak_discharge_m3_per_s_per_mm": 2.7770954659432676,
           "timestep_min": 10.0,
           "duration_min": 1250.0,
           "times_min": [
@@ -2651,7 +2651,7 @@
             1240.0,
             1250.0
           ],
-          "discharge_m3s": [
+          "discharge_m3_per_s": [
             0.0,
             0.0,
             0.006932963876381029,
@@ -2918,7 +2918,7 @@
             1190.0,
             1200.0
           ],
-          "uh_discharge_m3s_per_mm": [
+          "uh_discharge_m3_per_s_per_mm": [
             0.0,
             0.004801687503054184,
             0.04959008429792292,
@@ -3044,7 +3044,7 @@
         },
         "notices": []
       },
-      "sha256": "730e3ed898489c40128ffec17a0dc49525259bd9d58296492b0014bf849ddf9b",
+      "sha256": "369ee4cbe60902fccc63d298f463a0c820c413183a5ea24b9a8141736de76ad4",
       "iterative": "scipy.optimize.brentq (xtol 1e-6 on N): the Nash shape N of the Lutz method (runoff.nash_iuh.lutz_parameters)"
     },
     {
@@ -3079,7 +3079,7 @@
         "status": "ok",
         "result": {
           "schema": "hydrolog-hydrograph-generate/1",
-          "peak_discharge_m3s": 13.228373389358074,
+          "peak_discharge_m3_per_s": 13.228373389358074,
           "time_to_peak_min": 320.0,
           "total_volume_m3": 321259.826246397,
           "runoff_coefficient": 0.1417936234546637,
@@ -3102,7 +3102,7 @@
             "tc_min": 495.49531432734636
           },
           "uh_time_to_peak_min": 302.2971885964078,
-          "uh_peak_discharge_m3s_per_mm": 1.8701596353738568,
+          "uh_peak_discharge_m3_per_s_per_mm": 1.8701596353738568,
           "timestep_min": 10.0,
           "duration_min": 1570.0,
           "times_min": [
@@ -3265,7 +3265,7 @@
             1560.0,
             1570.0
           ],
-          "discharge_m3s": [
+          "discharge_m3_per_s": [
             0.0,
             0.0,
             0.02679728965104108,
@@ -3596,7 +3596,7 @@
             1510.0,
             1520.0
           ],
-          "uh_discharge_m3s_per_mm": [
+          "uh_discharge_m3_per_s_per_mm": [
             0.0,
             0.018559480927267342,
             0.037118961854534685,
@@ -3770,7 +3770,7 @@
           }
         ]
       },
-      "sha256": "5d357da83d4ca58ce8039d16d1832756301f0f9c78826c3a2245c62a51addb05"
+      "sha256": "b8e074ffa69b4d5d6d3384682209274a5edd4628d9e57c0da9de070cd3be7688"
     },
     {
       "name": "tc-method-giandotti",
@@ -3804,7 +3804,7 @@
         "status": "ok",
         "result": {
           "schema": "hydrolog-hydrograph-generate/1",
-          "peak_discharge_m3s": 22.611547469040765,
+          "peak_discharge_m3_per_s": 22.611547469040765,
           "time_to_peak_min": 200.0,
           "total_volume_m3": 321222.0354994689,
           "runoff_coefficient": 0.1417936234546637,
@@ -3827,7 +3827,7 @@
             "tc_min": 285.92193895642026
           },
           "uh_time_to_peak_min": 176.55316337385216,
-          "uh_peak_discharge_m3s_per_mm": 3.2021176465860393,
+          "uh_peak_discharge_m3_per_s_per_mm": 3.2021176465860393,
           "timestep_min": 10.0,
           "duration_min": 940.0,
           "times_min": [
@@ -3927,7 +3927,7 @@
             930.0,
             940.0
           ],
-          "discharge_m3s": [
+          "discharge_m3_per_s": [
             0.0,
             0.0,
             0.0785611948638569,
@@ -4132,7 +4132,7 @@
             880.0,
             890.0
           ],
-          "uh_discharge_m3s_per_mm": [
+          "uh_discharge_m3_per_s_per_mm": [
             0.0,
             0.05441053989736009,
             0.1258311469909055,
@@ -4243,7 +4243,7 @@
           }
         ]
       },
-      "sha256": "aefc4a89f7dd45475cc59cec3bdc7fe8424398ebb000bb9f78b76cfdc7589309"
+      "sha256": "db18da197887ad319d050dd5a74899af22d1874409027dadc8f5a22f05008d13"
     },
     {
       "name": "tc-method-faa",
@@ -4277,7 +4277,7 @@
         "status": "ok",
         "result": {
           "schema": "hydrolog-hydrograph-generate/1",
-          "peak_discharge_m3s": 150.65706052458674,
+          "peak_discharge_m3_per_s": 150.65706052458674,
           "time_to_peak_min": 40.0,
           "total_volume_m3": 321451.70205422223,
           "runoff_coefficient": 0.1417936234546637,
@@ -4300,7 +4300,7 @@
             "tc_min": 27.765683580936557
           },
           "uh_time_to_peak_min": 21.659410148561932,
-          "uh_peak_discharge_m3s_per_mm": 26.10154182973149,
+          "uh_peak_discharge_m3_per_s_per_mm": 26.10154182973149,
           "timestep_min": 10.0,
           "duration_min": 160.0,
           "times_min": [
@@ -4322,7 +4322,7 @@
             150.0,
             160.0
           ],
-          "discharge_m3s": [
+          "discharge_m3_per_s": [
             0.0,
             0.0,
             13.52043672970302,
@@ -4371,7 +4371,7 @@
             100.0,
             110.0
           ],
-          "uh_discharge_m3s_per_mm": [
+          "uh_discharge_m3_per_s_per_mm": [
             0.0,
             9.364092073524281,
             29.122916853324785,
@@ -4414,7 +4414,7 @@
           }
         ]
       },
-      "sha256": "99c3d278128dfbc42dcc27f4b59f5e00234715b0e525a5b8214757fb3b7ef872"
+      "sha256": "00f01b658b2b625c41c4d7240c471ced33d311896e4fddc96b7d96b5b72c1ddf"
     },
     {
       "name": "tc-method-kerby",
@@ -4448,7 +4448,7 @@
         "status": "ok",
         "result": {
           "schema": "hydrolog-hydrograph-generate/1",
-          "peak_discharge_m3s": 130.0515365722097,
+          "peak_discharge_m3_per_s": 130.0515365722097,
           "time_to_peak_min": 50.0,
           "total_volume_m3": 321057.30316434754,
           "runoff_coefficient": 0.1417936234546637,
@@ -4471,7 +4471,7 @@
             "tc_min": 38.315141461445236
           },
           "uh_time_to_peak_min": 27.989084876867143,
-          "uh_peak_discharge_m3s_per_mm": 20.198731129907515,
+          "uh_peak_discharge_m3_per_s_per_mm": 20.198731129907515,
           "timestep_min": 10.0,
           "duration_min": 190.0,
           "times_min": [
@@ -4496,7 +4496,7 @@
             180.0,
             190.0
           ],
-          "discharge_m3s": [
+          "discharge_m3_per_s": [
             0.0,
             0.0,
             6.374549751846194,
@@ -4551,7 +4551,7 @@
             130.0,
             140.0
           ],
-          "uh_discharge_m3s_per_mm": [
+          "uh_discharge_m3_per_s_per_mm": [
             0.0,
             4.4149365879884765,
             17.20313523043432,
@@ -4612,7 +4612,7 @@
           }
         ]
       },
-      "sha256": "8367e3dd289215d2ae3c32b7ed06cc0bb1c149f1b5487df8c1b29ef3d95b523f"
+      "sha256": "6c59341442d0853f577cb0d68e9377743a930cc32d83a938c7aacd817f943b4e"
     },
     {
       "name": "tc-method-kerby-kirpich",
@@ -4646,7 +4646,7 @@
         "status": "ok",
         "result": {
           "schema": "hydrolog-hydrograph-generate/1",
-          "peak_discharge_m3s": 41.186702844026804,
+          "peak_discharge_m3_per_s": 41.186702844026804,
           "time_to_peak_min": 120.0,
           "total_volume_m3": 320846.26209577644,
           "runoff_coefficient": 0.1417936234546637,
@@ -4669,7 +4669,7 @@
             "tc_min": 151.57107557306693
           },
           "uh_time_to_peak_min": 95.94264534384016,
-          "uh_peak_discharge_m3s_per_mm": 5.892520452963486,
+          "uh_peak_discharge_m3_per_s_per_mm": 5.892520452963486,
           "timestep_min": 10.0,
           "duration_min": 530.0,
           "times_min": [
@@ -4728,7 +4728,7 @@
             520.0,
             530.0
           ],
-          "discharge_m3s": [
+          "discharge_m3_per_s": [
             0.0,
             0.0,
             0.2804249973298329,
@@ -4851,7 +4851,7 @@
             470.0,
             480.0
           ],
-          "uh_discharge_m3s_per_mm": [
+          "uh_discharge_m3_per_s_per_mm": [
             0.0,
             0.19421898472742866,
             0.6341064282239819,
@@ -4921,7 +4921,7 @@
           }
         ]
       },
-      "sha256": "2a72cc4d319fe2b7013bda737fff555c6fc6ed67b5905dcc684b77436c7a9350"
+      "sha256": "609488fdd890228eee9fcb731c9d6a7cb09642d88b991e984888e160c6cc303a"
     },
     {
       "name": "tc-method-default",
@@ -4954,7 +4954,7 @@
         "status": "ok",
         "result": {
           "schema": "hydrolog-hydrograph-generate/1",
-          "peak_discharge_m3s": 52.77078173520329,
+          "peak_discharge_m3_per_s": 52.77078173520329,
           "time_to_peak_min": 100.0,
           "total_volume_m3": 321206.454628999,
           "runoff_coefficient": 0.1417936234546637,
@@ -4977,7 +4977,7 @@
             "tc_min": 115.03152784477032
           },
           "uh_time_to_peak_min": 74.01891670686219,
-          "uh_peak_discharge_m3s_per_mm": 7.6378313159990885,
+          "uh_peak_discharge_m3_per_s_per_mm": 7.6378313159990885,
           "timestep_min": 10.0,
           "duration_min": 430.0,
           "times_min": [
@@ -5026,7 +5026,7 @@
             420.0,
             430.0
           ],
-          "discharge_m3s": [
+          "discharge_m3_per_s": [
             0.0,
             0.0,
             0.6018002993313428,
@@ -5129,7 +5129,7 @@
             370.0,
             380.0
           ],
-          "uh_discharge_m3s_per_mm": [
+          "uh_discharge_m3_per_s_per_mm": [
             0.0,
             0.416799658581513,
             1.246349552146727,
@@ -5204,7 +5204,7 @@
           }
         ]
       },
-      "sha256": "300af6dcef9ca0d901e30dcd2a62d342859324432611e84ff2295fb2b0a976b7"
+      "sha256": "041e84c2db40cab53f787ee641319be579a2042d776ab540f0bb7b4bdb927878"
     },
     {
       "name": "watershed-file-cn-override",
@@ -5220,7 +5220,7 @@
         "status": "ok",
         "result": {
           "schema": "hydrolog-hydrograph-generate/1",
-          "peak_discharge_m3s": 88.40120512195128,
+          "peak_discharge_m3_per_s": 88.40120512195128,
           "time_to_peak_min": 110.0,
           "total_volume_m3": 625841.3717581306,
           "runoff_coefficient": 0.27604960317460314,
@@ -5243,7 +5243,7 @@
             "tc_min": 135.7096336580214
           },
           "uh_time_to_peak_min": 86.42578019481284,
-          "uh_peak_discharge_m3s_per_mm": 6.5413815035936596,
+          "uh_peak_discharge_m3_per_s_per_mm": 6.5413815035936596,
           "timestep_min": 10.0,
           "duration_min": 490.0,
           "times_min": [
@@ -5298,7 +5298,7 @@
             480.0,
             490.0
           ],
-          "discharge_m3s": [
+          "discharge_m3_per_s": [
             0.0,
             0.0008918623573768031,
             1.2574131453495103,
@@ -5413,7 +5413,7 @@
             430.0,
             440.0
           ],
-          "uh_discharge_m3s_per_mm": [
+          "uh_discharge_m3_per_s_per_mm": [
             0.0,
             0.268159691158294,
             0.8390707830606112,
@@ -5509,7 +5509,7 @@
           }
         ]
       },
-      "sha256": "7df07d9b7cae50a36f5245452bf9d07e56008ce852a2dd22852a17cc512fd63e"
+      "sha256": "835b3647b767822c48cbf90a798586c46913bf7e50193c3a9583d91df979417e"
     },
     {
       "name": "hyetograph-block-amc-i",
@@ -5527,7 +5527,7 @@
         "status": "ok",
         "result": {
           "schema": "hydrolog-hydrograph-generate/1",
-          "peak_discharge_m3s": 0.0,
+          "peak_discharge_m3_per_s": 0.0,
           "time_to_peak_min": 0.0,
           "total_volume_m3": 0.0,
           "runoff_coefficient": 0.0,
@@ -5550,7 +5550,7 @@
             "tc_min": 90.0
           },
           "uh_time_to_peak_min": 59.0,
-          "uh_peak_discharge_m3s_per_mm": 9.582101694915256,
+          "uh_peak_discharge_m3_per_s_per_mm": 9.582101694915256,
           "timestep_min": 10.0,
           "duration_min": 350.0,
           "times_min": [
@@ -5591,7 +5591,7 @@
             340.0,
             350.0
           ],
-          "discharge_m3s": [
+          "discharge_m3_per_s": [
             0.0,
             0.0,
             0.0,
@@ -5678,7 +5678,7 @@
             290.0,
             300.0
           ],
-          "uh_discharge_m3s_per_mm": [
+          "uh_discharge_m3_per_s_per_mm": [
             0.0,
             0.7535754553289286,
             2.268846791151968,
@@ -5714,7 +5714,7 @@
         },
         "notices": []
       },
-      "sha256": "7a25619307823720fadd52e8d73bf095f5db9251a4f4211164720c763f2c1b75"
+      "sha256": "568eee6d003dc1357d3dda1dab6dfde503e30ce9e46042be7097db74807b767a"
     },
     {
       "name": "hyetograph-triangular",
@@ -5732,7 +5732,7 @@
         "status": "ok",
         "result": {
           "schema": "hydrolog-hydrograph-generate/1",
-          "peak_discharge_m3s": 31.72802848662203,
+          "peak_discharge_m3_per_s": 31.72802848662203,
           "time_to_peak_min": 100.0,
           "total_volume_m3": 155849.05011649834,
           "runoff_coefficient": 0.08608424612065384,
@@ -5755,7 +5755,7 @@
             "tc_min": 90.0
           },
           "uh_time_to_peak_min": 59.0,
-          "uh_peak_discharge_m3s_per_mm": 9.582101694915256,
+          "uh_peak_discharge_m3_per_s_per_mm": 9.582101694915256,
           "timestep_min": 10.0,
           "duration_min": 350.0,
           "times_min": [
@@ -5796,7 +5796,7 @@
             340.0,
             350.0
           ],
-          "discharge_m3s": [
+          "discharge_m3_per_s": [
             0.0,
             0.0,
             0.0,
@@ -5883,7 +5883,7 @@
             290.0,
             300.0
           ],
-          "uh_discharge_m3s_per_mm": [
+          "uh_discharge_m3_per_s_per_mm": [
             0.0,
             0.7535754553289286,
             2.268846791151968,
@@ -5919,7 +5919,7 @@
         },
         "notices": []
       },
-      "sha256": "0362e130cda7f68c8cd8adc481c092ac6ecb4bc1ca6eca13c4d645e55f9d15df"
+      "sha256": "8b917a1b0bbf32da35847b43183bbc4641927f1a74a86558878ba692b3cad4ad"
     },
     {
       "name": "euler-ii-curve-file",
@@ -5936,7 +5936,7 @@
         "status": "ok",
         "result": {
           "schema": "hydrolog-hydrograph-generate/1",
-          "peak_discharge_m3s": 6.0034007003022944,
+          "peak_discharge_m3_per_s": 6.0034007003022944,
           "time_to_peak_min": 140.0,
           "total_volume_m3": 36402.5492077864,
           "runoff_coefficient": 0.027657753879378775,
@@ -5959,7 +5959,7 @@
             "tc_min": 90.0
           },
           "uh_time_to_peak_min": 59.0,
-          "uh_peak_discharge_m3s_per_mm": 9.582101694915256,
+          "uh_peak_discharge_m3_per_s_per_mm": 9.582101694915256,
           "timestep_min": 10.0,
           "duration_min": 410.0,
           "times_min": [
@@ -6006,7 +6006,7 @@
             400.0,
             410.0
           ],
-          "discharge_m3s": [
+          "discharge_m3_per_s": [
             0.0,
             0.0,
             0.0,
@@ -6111,7 +6111,7 @@
             290.0,
             300.0
           ],
-          "uh_discharge_m3s_per_mm": [
+          "uh_discharge_m3_per_s_per_mm": [
             0.0,
             0.7535754553289286,
             2.268846791151968,
@@ -6147,7 +6147,7 @@
         },
         "notices": []
       },
-      "sha256": "9ed22bc80611b7da5eb5b2fe74e1f4785d2bddbba268d430c36379120c3a5623"
+      "sha256": "977700e381916668020aa5eadd3ed14e07561ff0fe9c4ffde9b9fbe6fa0d0baf"
     },
     {
       "name": "values-file",
@@ -6163,7 +6163,7 @@
         "status": "ok",
         "result": {
           "schema": "hydrolog-hydrograph-generate/1",
-          "peak_discharge_m3s": 77.11963087192386,
+          "peak_discharge_m3_per_s": 77.11963087192386,
           "time_to_peak_min": 80.0,
           "total_volume_m3": 281999.8642295311,
           "runoff_coefficient": 0.13084138415882637,
@@ -6186,7 +6186,7 @@
             "tc_min": 60.0
           },
           "uh_time_to_peak_min": 41.0,
-          "uh_peak_discharge_m3s_per_mm": 13.69756097560976,
+          "uh_peak_discharge_m3_per_s_per_mm": 13.69756097560976,
           "timestep_min": 10.0,
           "duration_min": 260.0,
           "times_min": [
@@ -6218,7 +6218,7 @@
             250.0,
             260.0
           ],
-          "discharge_m3s": [
+          "discharge_m3_per_s": [
             0.0,
             0.0,
             0.0,
@@ -6287,7 +6287,7 @@
             200.0,
             210.0
           ],
-          "uh_discharge_m3s_per_mm": [
+          "uh_discharge_m3_per_s_per_mm": [
             0.0,
             1.9109767995240934,
             6.170584176085664,
@@ -6314,7 +6314,7 @@
         },
         "notices": []
       },
-      "sha256": "a5da2211efe6086d15fb7a3ff9d1f94e3b753002e14cbb2817aaae45bd304b28"
+      "sha256": "0e49f1260b09218abd75e9119917f28e5c3445b927d8c5899634ef92f64385e3"
     },
     {
       "name": "clark-r-min",
@@ -6333,7 +6333,7 @@
         "status": "ok",
         "result": {
           "schema": "hydrolog-hydrograph-generate/1",
-          "peak_discharge_m3s": 40.84831589129062,
+          "peak_discharge_m3_per_s": 40.84831589129062,
           "time_to_peak_min": 120.0,
           "total_volume_m3": 321162.5571248133,
           "runoff_coefficient": 0.1417936234546637,
@@ -6357,7 +6357,7 @@
             "r_min": 60.0
           },
           "uh_time_to_peak_min": 100.0,
-          "uh_peak_discharge_m3s_per_mm": 5.839836188701367,
+          "uh_peak_discharge_m3_per_s_per_mm": 5.839836188701367,
           "timestep_min": 10.0,
           "duration_min": 480.0,
           "times_min": [
@@ -6411,7 +6411,7 @@
             470.0,
             480.0
           ],
-          "discharge_m3s": [
+          "discharge_m3_per_s": [
             0.0,
             0.0,
             0.28590213617299626,
@@ -6524,7 +6524,7 @@
             420.0,
             430.0
           ],
-          "uh_discharge_m3s_per_mm": [
+          "uh_discharge_m3_per_s_per_mm": [
             0.0,
             0.19801238529962928,
             0.7276125430245436,
@@ -6573,7 +6573,7 @@
         },
         "notices": []
       },
-      "sha256": "0df941cd55c0746ecbe49f1bfdefc2946bd041f7f4a48420f9ca4949c47bedfb"
+      "sha256": "ecf5a5f0f62fe36b2eebca917671394e92e9c12140c96e3a5bb4101c58828dcb"
     },
     {
       "name": "snyder-coefficients-tc-not-used",
@@ -6595,7 +6595,7 @@
         "status": "ok",
         "result": {
           "schema": "hydrolog-hydrograph-generate/1",
-          "peak_discharge_m3s": 16.52227410999583,
+          "peak_discharge_m3_per_s": 16.52227410999583,
           "time_to_peak_min": 430.0,
           "total_volume_m3": 708968.1172733183,
           "runoff_coefficient": 0.1417936234546637,
@@ -6621,7 +6621,7 @@
             "cp": 0.565
           },
           "uh_time_to_peak_min": 404.86186224599703,
-          "uh_peak_discharge_m3s_per_mm": 2.3312886112543265,
+          "uh_peak_discharge_m3_per_s_per_mm": 2.3312886112543265,
           "timestep_min": 10.0,
           "duration_min": 2710.0,
           "times_min": [
@@ -6898,7 +6898,7 @@
             2700.0,
             2710.0
           ],
-          "discharge_m3s": [
+          "discharge_m3_per_s": [
             0.0,
             0.0,
             0.008972096029256822,
@@ -7457,7 +7457,7 @@
             2650.0,
             2660.0
           ],
-          "uh_discharge_m3s_per_mm": [
+          "uh_discharge_m3_per_s_per_mm": [
             0.0,
             0.006213965938384884,
             0.02658858402076959,
@@ -7738,7 +7738,7 @@
           }
         ]
       },
-      "sha256": "ced536ebabc3647d4e1b388711ef6a7142071e06a0c1d56e54357d5a4958d238",
+      "sha256": "acd345e82c4fb2fedd7fc8dec9a85cbeef29521fb7fdf0cc024deeee8bd63c83",
       "iterative": "scipy.optimize.brentq (xtol 1e-12 on ln K): the exponent K of the Snyder unit hydrograph's curve that holds 1 mm (runoff.snyder_uh._exponent)"
     },
     {
@@ -7757,7 +7757,7 @@
         "status": "ok",
         "result": {
           "schema": "hydrolog-hydrograph-generate/1",
-          "peak_discharge_m3s": 128.94502034551857,
+          "peak_discharge_m3_per_s": 128.94502034551857,
           "time_to_peak_min": 80.0,
           "total_volume_m3": 638922.1741055576,
           "runoff_coefficient": 0.28233028637149754,
@@ -7780,7 +7780,7 @@
             "tc_min": 90.0
           },
           "uh_time_to_peak_min": 59.0,
-          "uh_peak_discharge_m3s_per_mm": 9.582101694915256,
+          "uh_peak_discharge_m3_per_s_per_mm": 9.582101694915256,
           "timestep_min": 10.0,
           "duration_min": 350.0,
           "times_min": [
@@ -7821,7 +7821,7 @@
             340.0,
             350.0
           ],
-          "discharge_m3s": [
+          "discharge_m3_per_s": [
             0.0,
             0.47613785266712033,
             5.471227632887902,
@@ -7908,7 +7908,7 @@
             290.0,
             300.0
           ],
-          "uh_discharge_m3s_per_mm": [
+          "uh_discharge_m3_per_s_per_mm": [
             0.0,
             0.7535754553289286,
             2.268846791151968,
@@ -7952,7 +7952,7 @@
           }
         ]
       },
-      "sha256": "60d652a3ab8311ee18997d894e2e52b4dcddcc25a6b790e830b86b26617b7a05"
+      "sha256": "ccde9d2739989a1b0a375e1fc9dc509c5351eda6b6fa67ab9fd5deb385fc63be"
     },
     {
       "name": "error-tc-method-without-watershed",

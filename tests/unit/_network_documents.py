@@ -25,7 +25,7 @@ def source(node_id: str, discharge: Any = FLOOD, **fields: Any) -> dict[str, Any
         "id": node_id,
         "type": "subcatchment",
         "times_min": TIMES,
-        "discharge_m3s": discharge,
+        "discharge_m3_per_s": discharge,
         **fields,
     }
 

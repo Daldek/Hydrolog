@@ -42,7 +42,6 @@ Examples
 from __future__ import annotations
 
 import math
-import warnings
 from collections.abc import Mapping
 from typing import (
     Any,
@@ -55,7 +54,6 @@ from typing import (
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
-from szkarpawa import Deprecated
 
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.precipitation.hyetograph import (
@@ -93,8 +91,8 @@ __all__ = [
 _DURATION_TOLERANCE = 1e-9
 
 _FORMER_TYPE: Final = "hietogram_type"
-"""The name of a design rainfall's ``hyetograph_type`` before Hydrolog 0.11.1, still
-read (ADR-0077)."""
+"""The name of a design rainfall's ``hyetograph_type`` before Hydrolog 0.11.1, refused
+with the present one (ADR-0091)."""
 
 
 @runtime_checkable
@@ -222,35 +220,17 @@ def _same_duration(own: float, asked: float | None, what: str) -> None:
         )
 
 
-def _renamed_type(subject: str, document: Mapping[str, Any]) -> Mapping[str, Any]:
-    """Return a design rainfall with its ``hietogram_type`` as ``hyetograph_type``.
-
-    The former name warns (``deprecated``, no version named). Given beside
-    ``hyetograph_type`` it must name the same shape: else ``details.reason``
-    ``conflict``, with ``details.field`` the former name. ``None`` is not given.
-    """
-    if _FORMER_TYPE not in document:
-        return document
-    renamed = {key: value for key, value in document.items() if key != _FORMER_TYPE}
-    value = document[_FORMER_TYPE]
-    if value is None:
-        return renamed
-    current = renamed.get("hyetograph_type")
-    if current is not None and current != value:
+def _refuse_former_type(subject: str, document: Mapping[str, Any]) -> None:
+    """Refuse the name of ``hyetograph_type`` before Hydrolog 0.11.1 (ADR-0091)."""
+    if _FORMER_TYPE in document and "hyetograph_type" not in document:
         fail(
-            f"{subject} names two shapes: 'hyetograph_type' {current!r} and "
-            f"{_FORMER_TYPE!r} {value!r}, its deprecated name",
-            reason="conflict",
-            hint="Give only 'hyetograph_type'.",
+            f"{subject} names its shape by {_FORMER_TYPE!r}, the name of "
+            "'hyetograph_type' before Hydrolog 0.11.1",
+            reason="former_name",
+            hint=f"Rename the field {_FORMER_TYPE!r} to 'hyetograph_type'.",
             field=_FORMER_TYPE,
             replacement="hyetograph_type",
         )
-    warnings.warn(
-        Deprecated(name=_FORMER_TYPE, replacement="hyetograph_type", removed_in=None),
-        stacklevel=2,
-    )
-    renamed["hyetograph_type"] = value
-    return renamed
 
 
 def rainfall_from_document(document: object) -> RainfallSource:
@@ -492,20 +472,17 @@ class DesignStorm:
 
         The fields are ``hyetograph_type``, ``total_mm``, ``duration_min`` and the
         arguments of that shape (``alpha`` and ``beta``; ``peak_position``;
-        ``depth_duration_mm``). The name of ``hyetograph_type`` before Hydrolog 0.11.1,
-        ``hietogram_type``, is read with the warning ``deprecated``, which names no
-        version that removes it: people keep their documents (ADR-0077).
+        ``depth_duration_mm``).
 
         Raises
         ------
         InvalidParameterError
             With ``details.reason`` ``missing_field``, ``unknown_hyetograph_type``,
-            ``conflict``
-            (``hietogram_type`` beside another ``hyetograph_type``) or the reason of
-            the value, and ``details.field``.
+            ``former_name`` (``hietogram_type``, the name before Hydrolog 0.11.1) or
+            the reason of the value, and ``details.field``.
         """
         subject = "A design rainfall"
-        document = _renamed_type(subject, document)
+        _refuse_former_type(subject, document)
         type_name = required(subject, document, "hyetograph_type")
         shape_cls = HYETOGRAPHS.resolve(type_name, subject, field="hyetograph_type")
         names, needed = constructor_arguments(shape_cls)

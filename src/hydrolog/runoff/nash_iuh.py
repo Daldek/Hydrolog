@@ -55,7 +55,7 @@ from szkarpawa.nogat_formulas import (
     convert,
 )
 
-from hydrolog._field_names import PresentName
+from hydrolog._field_names import FormerName, takes_former_fields
 from hydrolog._ranges import warn_if_outside
 from hydrolog._warnings import IuhPeakUndefined
 from hydrolog.exceptions import InvalidParameterError
@@ -87,9 +87,9 @@ class LutzCalculationResult(JsonResultMixin):
         Equal-area slope Jg of the main stream's longitudinal profile [m/m].
     manning_n : float
         Manning's roughness coefficient [-].
-    urban_pct : float
+    urban_percent : float
         Urbanized area percentage [%].
-    forest_pct : float
+    forest_percent : float
         Forested area percentage [%].
     P1 : float
         Coefficient P1 = 3.989 * n + 0.028.
@@ -99,7 +99,7 @@ class LutzCalculationResult(JsonResultMixin):
         Urban factor exp(-0.016 * U).
     forest_factor : float
         Forest factor exp(0.004 * W).
-    tp_hours : float
+    tp_h : float
         Time to peak [hours].
     up_per_hour : float
         Peak IUH ordinate [1/hour].
@@ -107,7 +107,7 @@ class LutzCalculationResult(JsonResultMixin):
         Target value for f(N) = tp * up.
     n : float
         Number of reservoirs (Nash parameter).
-    k_hours : float
+    k_h : float
         Storage constant [hours].
     k_min : float
         Storage constant [min].
@@ -117,28 +117,28 @@ class LutzCalculationResult(JsonResultMixin):
     Lc_km: float
     slope: float
     manning_n: float
-    urban_pct: float
-    forest_pct: float
+    urban_percent: float
+    forest_percent: float
     P1: float
     geometric_factor: float
     urban_factor: float
     forest_factor: float
-    tp_hours: float
+    tp_h: float
     up_per_hour: float
     f_N_target: float
     n: float
-    k_hours: float
+    k_h: float
     k_min: float
 
-    urban_percent = PresentName("urban_pct")
-    forest_percent = PresentName("forest_pct")
-    tp_h = PresentName("tp_hours")
-    k_h = PresentName("k_hours")
+    urban_pct = FormerName("urban_percent")
+    forest_pct = FormerName("forest_percent")
+    tp_hours = FormerName("tp_h")
+    k_hours = FormerName("k_h")
 
     @property
     def tp_min(self) -> float:
         """Time to peak [min]."""
-        return self.tp_hours * 60.0
+        return self.tp_h * 60.0
 
     @property
     def lag_time_min(self) -> float:
@@ -196,7 +196,7 @@ class NashUHResult(JsonResultMixin):
     ----------
     times_min : NDArray[np.float64]
         Time values [min].
-    ordinates_m3s : NDArray[np.float64]
+    ordinates_m3_per_s : NDArray[np.float64]
         Unit hydrograph ordinates [m³/s per mm].
     duration_min : float
         Rainfall duration D [min].
@@ -204,7 +204,7 @@ class NashUHResult(JsonResultMixin):
         Watershed area [km²].
     time_to_peak_min : float
         Time to peak discharge [min].
-    peak_discharge_m3s : float
+    peak_discharge_m3_per_s : float
         Peak discharge [m³/s per mm].
     n : float
         Number of reservoirs (shape parameter).
@@ -217,17 +217,17 @@ class NashUHResult(JsonResultMixin):
     """
 
     times_min: NDArray[np.float64]
-    ordinates_m3s: NDArray[np.float64]
+    ordinates_m3_per_s: NDArray[np.float64]
     duration_min: float
     area_km2: float
     time_to_peak_min: float
-    peak_discharge_m3s: float
+    peak_discharge_m3_per_s: float
     n: float
     k_min: float
     iuh_ordinates_per_min: NDArray[np.float64]
     lag_time_min: float
 
-    peak_discharge_m3_per_s = PresentName("peak_discharge_m3s")
+    peak_discharge_m3s = FormerName("peak_discharge_m3_per_s")
 
     @property
     def n_steps(self) -> int:
@@ -460,7 +460,7 @@ class NashIUH:
         >>> # With area - returns dimensional UH
         >>> nash = NashIUH(n=3.0, k_min=30.0, area_km2=45.0)
         >>> result = nash.generate(timestep_min=5.0)
-        >>> print(f"Peak: {result.peak_discharge_m3s:.2f} m³/s per mm")
+        >>> print(f"Peak: {result.peak_discharge_m3_per_s:.2f} m³/s per mm")
         Peak: 6.75 m³/s per mm
         """
         if self.area_km2 is not None:
@@ -590,7 +590,7 @@ class NashIUH:
         --------
         >>> iuh = NashIUH(n=3.0, k_min=30.0)
         >>> uh = iuh.to_unit_hydrograph(area_km2=45.0, duration_min=30.0)
-        >>> print(f"Peak: {uh.peak_discharge_m3s:.2f} m³/s per mm")
+        >>> print(f"Peak: {uh.peak_discharge_m3_per_s:.2f} m³/s per mm")
         Peak: 6.63 m³/s per mm
         """
         total = (
@@ -603,14 +603,15 @@ class NashIUH:
         )
 
     @classmethod
+    @takes_former_fields
     def from_lutz(
         cls,
         L_km: float,
         Lc_km: float,
         slope: float,
         manning_n: float,
-        urban_pct: float = 0.0,
-        forest_pct: float = 0.0,
+        urban_percent: float = 0.0,
+        forest_percent: float = 0.0,
         area_km2: float | None = None,
     ) -> "NashIUH":
         """
@@ -636,9 +637,9 @@ class NashIUH:
         manning_n : float
             Manning's roughness coefficient for main channel [-].
             Typical values: 0.025-0.050 for natural streams.
-        urban_pct : float, optional
+        urban_percent : float, optional
             Percentage of urbanized area [%], by default 0.0.
-        forest_pct : float, optional
+        forest_percent : float, optional
             Percentage of forested area [%], by default 0.0.
         area_km2 : float, optional
             Watershed area [km²]. If provided, generate() returns
@@ -686,7 +687,7 @@ class NashIUH:
         ...     Lc_km=8.0,
         ...     slope=0.02,
         ...     manning_n=0.035,
-        ...     forest_pct=40.0
+        ...     forest_percent=40.0
         ... )
         >>> print(f"n = {nash.n:.2f}, K = {nash.k_min:.1f} min")
         n = 3.66, K = 70.9 min
@@ -697,8 +698,8 @@ class NashIUH:
                 centroid_length_km=Lc_km,
                 slope_m_per_m=slope,
                 manning_n=manning_n,
-                urban_pct=urban_pct,
-                forest_pct=forest_pct,
+                urban_percent=urban_percent,
+                forest_percent=forest_percent,
             )
         except InvalidParameterError as exc:
             raise _from_lutz_error(exc) from exc
@@ -712,17 +713,17 @@ class NashIUH:
             Lc_km=Lc_km,
             slope=slope,
             manning_n=manning_n,
-            urban_pct=urban_pct,
-            forest_pct=forest_pct,
+            urban_percent=urban_percent,
+            forest_percent=forest_percent,
             P1=estimate.p1,
             geometric_factor=estimate.geometric_factor,
             urban_factor=estimate.urban_factor,
             forest_factor=estimate.forest_factor,
-            tp_hours=estimate.time_to_peak_h,
+            tp_h=estimate.time_to_peak_h,
             up_per_hour=estimate.peak_ordinate_per_h,
             f_N_target=estimate.peak_product,
             n=estimate.n,
-            k_hours=estimate.k_h,
+            k_h=estimate.k_h,
             k_min=estimate.k_min,
         )
         return cls._estimated(
@@ -995,10 +996,10 @@ def _nash_hydrograph(x: Values) -> dict[str, object]:
     return {
         "times_min": times,
         "iuh_ordinates_per_min": _density(n, k, times),
-        "ordinates_m3s": ordinates,
+        "ordinates_m3_per_s": ordinates,
         "lag_time_min": n * k,
         "time_to_peak_min": float(times[peak]),
-        "peak_discharge_m3s": float(ordinates[peak]),
+        "peak_discharge_m3_per_s": float(ordinates[peak]),
     }
 
 
@@ -1037,7 +1038,7 @@ def _erlang(run: Callable[..., Values]) -> None:
                 for t in out.array("times_min")
             ]
             assert_within(
-                out.array("ordinates_m3s"),
+                out.array("ordinates_m3_per_s"),
                 np.array(expected),
                 abs=1e-13 * max(expected),
                 reason="the Erlang distribution function of a whole n in closed form "
@@ -1084,7 +1085,7 @@ def _quadrature(run: Callable[..., Values]) -> None:
             for t in out.array("times_min")
         ]
         assert_within(
-            out.array("ordinates_m3s"),
+            out.array("ordinates_m3_per_s"),
             np.array(expected),
             abs=1e-11 * max(expected),
             reason="the S-curve as the integral of the density by adaptive "
@@ -1100,7 +1101,7 @@ def _telescoping_volume(run: Callable[..., Values]) -> None:
         out = run(**point)
         times = out.array("times_min")
         depth = (
-            math.fsum(out.array("ordinates_m3s").tolist())
+            math.fsum(out.array("ordinates_m3_per_s").tolist())
             * convert(5.0, "min", "s")
             / _unit_volume_m3(point["area_km2"])
         )
@@ -1245,7 +1246,7 @@ NASH_IUH: Final = FormulaSpec(
             physical=Range(low=0.0),
         ),
         Output(
-            name="ordinates_m3s",
+            name="ordinates_m3_per_s",
             unit="m3/s per mm",
             kind="real_array",
             symbol="q_i",
@@ -1268,7 +1269,7 @@ NASH_IUH: Final = FormulaSpec(
             physical=Range(low=0.0),
         ),
         Output(
-            name="peak_discharge_m3s",
+            name="peak_discharge_m3_per_s",
             unit="m3/s per mm",
             symbol="q_p",
             description="Largest ordinate of the unit hydrograph.",
@@ -1323,10 +1324,10 @@ NASH_IUH: Final = FormulaSpec(
                 outputs={
                     "times_min": 1,
                     "iuh_ordinates_per_min": -1,
-                    "ordinates_m3s": -1,
+                    "ordinates_m3_per_s": -1,
                     "lag_time_min": 1,
                     "time_to_peak_min": 1,
-                    "peak_discharge_m3s": -1,
+                    "peak_discharge_m3_per_s": -1,
                 },
                 tolerance=Tolerance(
                     rel=1e-14,
@@ -1338,7 +1339,7 @@ NASH_IUH: Final = FormulaSpec(
             Scaling(
                 name="area",
                 inputs={"area_km2": 1},
-                outputs={"ordinates_m3s": 1, "peak_discharge_m3s": 1},
+                outputs={"ordinates_m3_per_s": 1, "peak_discharge_m3_per_s": 1},
                 tolerance=Tolerance(
                     rel=1e-14,
                     abs=1e-300,
@@ -1484,11 +1485,11 @@ def nash_unit_hydrograph(
     out = checked_outputs(NASH_IUH, _nash_hydrograph(x))
     return NashUHResult(
         times_min=out.array("times_min"),
-        ordinates_m3s=out.array("ordinates_m3s"),
+        ordinates_m3_per_s=out.array("ordinates_m3_per_s"),
         duration_min=x.real("duration_min"),
         area_km2=x.real("area_km2"),
         time_to_peak_min=out.real("time_to_peak_min"),
-        peak_discharge_m3s=out.real("peak_discharge_m3s"),
+        peak_discharge_m3_per_s=out.real("peak_discharge_m3_per_s"),
         n=x.real("n"),
         k_min=x.real("k_min"),
         iuh_ordinates_per_min=out.array("iuh_ordinates_per_min"),
@@ -1789,8 +1790,8 @@ def _steps(x: Values) -> _Steps:
         * x.real("centroid_length_km")
         / (x.real("slope_m_per_m") ** LUTZ.constant("slope_exponent"))
     ) ** LUTZ.constant("geometric_exponent")
-    urban = np.exp(LUTZ.constant("urban_coefficient") * x.real("urban_pct"))
-    forest = np.exp(LUTZ.constant("forest_coefficient") * x.real("forest_pct"))
+    urban = np.exp(LUTZ.constant("urban_coefficient") * x.real("urban_percent"))
+    forest = np.exp(LUTZ.constant("forest_coefficient") * x.real("forest_percent"))
     tp = p1 * geometric * urban * forest
     up = LUTZ.constant("peak_coefficient") / (tp ** LUTZ.constant("peak_exponent"))
     return _Steps(
@@ -1823,8 +1824,8 @@ _ORACLE_POINTS: Final[tuple[dict[str, float], ...]] = (
         "centroid_length_km": 2.7,
         "slope_m_per_m": 0.03,
         "manning_n": 0.025,
-        "urban_pct": 0.0,
-        "forest_pct": 33.6,
+        "urban_percent": 0.0,
+        "forest_percent": 33.6,
     },
     # the guide's Kamiennik to Świerzawa, Jg the equal-area slope of its profile
     {
@@ -1832,8 +1833,8 @@ _ORACLE_POINTS: Final[tuple[dict[str, float], ...]] = (
         "centroid_length_km": 6.76,
         "slope_m_per_m": 0.00848,
         "manning_n": 0.035,
-        "urban_pct": 1.0,
-        "forest_pct": 57.4,
+        "urban_percent": 1.0,
+        "forest_percent": 57.4,
     },
     # the catalog's example of uh nash
     {
@@ -1841,8 +1842,8 @@ _ORACLE_POINTS: Final[tuple[dict[str, float], ...]] = (
         "centroid_length_km": 4.5,
         "slope_m_per_m": 0.023,
         "manning_n": 0.035,
-        "urban_pct": 5.0,
-        "forest_pct": 30.0,
+        "urban_percent": 5.0,
+        "forest_percent": 30.0,
     },
     # the shortest and the longest flow path of the hand-offs
     {
@@ -1850,16 +1851,16 @@ _ORACLE_POINTS: Final[tuple[dict[str, float], ...]] = (
         "centroid_length_km": 0.0042,
         "slope_m_per_m": 0.105,
         "manning_n": 0.025,
-        "urban_pct": 0.0,
-        "forest_pct": 100.0,
+        "urban_percent": 0.0,
+        "forest_percent": 100.0,
     },
     {
         "length_km": 28.88,
         "centroid_length_km": 14.49,
         "slope_m_per_m": 0.002,
         "manning_n": 0.05,
-        "urban_pct": 9.0,
-        "forest_pct": 0.0,
+        "urban_percent": 9.0,
+        "forest_percent": 0.0,
     },
 )
 """Inputs of the oracles, inside the typical ranges or at their ends."""
@@ -1878,8 +1879,8 @@ def _decimal_steps(point: dict[str, float]) -> tuple[Decimal, Decimal]:
                 "centroid_length_km",
                 "slope_m_per_m",
                 "manning_n",
-                "urban_pct",
-                "forest_pct",
+                "urban_percent",
+                "forest_percent",
             )
         )
         p1 = Decimal("3.989") * roughness + Decimal("0.028")
@@ -1960,8 +1961,8 @@ def _power_law(run: Callable[..., Values]) -> None:
             "float64 evaluations, each within a few units in the last place",
         )
     for name, step, coefficient in (
-        ("urban_pct", 10.0, -0.016),
-        ("forest_pct", 10.0, 0.004),
+        ("urban_percent", 10.0, -0.016),
+        ("forest_percent", 10.0, 0.004),
     ):
         moved = run(**{**base, name: base[name] + step}).real("time_to_peak_h")
         assert_within(
@@ -2085,7 +2086,7 @@ LUTZ: Final = FormulaSpec(
             ),
         ),
         Variable(
-            name="urban_pct",
+            name="urban_percent",
             symbol="U",
             unit="%",
             description="Share of urbanized land in the watershed's area.",
@@ -2098,7 +2099,7 @@ LUTZ: Final = FormulaSpec(
             ),
         ),
         Variable(
-            name="forest_pct",
+            name="forest_percent",
             symbol="W",
             unit="%",
             description="Share of forest in the watershed's area.",
@@ -2241,13 +2242,13 @@ LUTZ: Final = FormulaSpec(
         Constraint(
             name="shares_within_catchment",
             cls="physical",
-            check=lambda x: x.real("urban_pct") + x.real("forest_pct") <= 100.0,
+            check=lambda x: x.real("urban_percent") + x.real("forest_percent") <= 100.0,
             text="U + W <= 100: the urbanized and the forest land are shares of the "
             "same watershed's area that do not overlap",
             source=_kzgw("p. 97, the definitions of U and W under eq. 6.17"),
-            satisfied={"urban_pct": 5.0, "forest_pct": 57.4},
-            boundary={"urban_pct": 40.0, "forest_pct": 60.0},
-            violated={"urban_pct": 40.0, "forest_pct": 61.0},
+            satisfied={"urban_percent": 5.0, "forest_percent": 57.4},
+            boundary={"urban_percent": 40.0, "forest_percent": 60.0},
+            violated={"urban_percent": 40.0, "forest_percent": 61.0},
         ),
         Constraint(
             name="root_in_bracket",
@@ -2268,8 +2269,8 @@ LUTZ: Final = FormulaSpec(
             "centroid_length_km": 1,
             "slope_m_per_m": -1,
             "manning_n": 1,
-            "urban_pct": -1,
-            "forest_pct": 1,
+            "urban_percent": -1,
+            "forest_percent": 1,
         },
         limits=(
             Limit(
@@ -2352,8 +2353,8 @@ LUTZ: Final = FormulaSpec(
         "tp up = 0.66 tp^-0.04 grows; beyond the bracket of N the precondition "
         "root_in_bracket refuses, as for the smallest positive Jg, whose Jg^1.5 "
         "underflows",
-        "exp_overflow": "range cases urban_pct-physical_high and "
-        "forest_pct-physical_high: exp(-0.016 U) and exp(0.004 W) at 100 % are "
+        "exp_overflow": "range cases urban_percent-physical_high and "
+        "forest_percent-physical_high: exp(-0.016 U) and exp(0.004 W) at 100 % are "
         "0.2019 and 1.4918",
     },
     reference_cases=("tests/fixtures/formulas/lutz-cases.json",),
@@ -2375,7 +2376,7 @@ LUTZ: Final = FormulaSpec(
             ),
         ),
     ),
-    base={"urban_pct": 0.0, "forest_pct": 0.0},
+    base={"urban_percent": 0.0, "forest_percent": 0.0},
 )
 
 # --- the urban regression of Rao, Delleur and Sarma: the spec nash_urban_regression ---
@@ -2861,8 +2862,8 @@ def lutz_parameters(
     centroid_length_km: float,
     slope_m_per_m: float,
     manning_n: float,
-    urban_pct: float,
-    forest_pct: float,
+    urban_percent: float,
+    forest_percent: float,
 ) -> LutzEstimate:
     """Return Nash's n and K of an ungauged watershed by Lutz's method, spec lutz.
 
@@ -2878,9 +2879,9 @@ def lutz_parameters(
         (:func:`hydrolog.morphometry.equal_area_slope`).
     manning_n : float
         Manning's roughness coefficient of the main channel.
-    urban_pct : float
+    urban_percent : float
         Share of urbanized land in the watershed [%].
-    forest_pct : float
+    forest_percent : float
         Share of forest in the watershed [%].
 
     Returns
@@ -2902,8 +2903,8 @@ def lutz_parameters(
         centroid_length_km=centroid_length_km,
         slope_m_per_m=slope_m_per_m,
         manning_n=manning_n,
-        urban_pct=urban_pct,
-        forest_pct=forest_pct,
+        urban_percent=urban_percent,
+        forest_percent=forest_percent,
     )
     steps = _steps(x)
     target = steps.peak_product
@@ -2943,10 +2944,10 @@ _FROM_LUTZ_ARGUMENTS: Final = {
     "centroid_length_km": "Lc_km",
     "slope_m_per_m": "slope",
     "manning_n": "manning_n",
-    "urban_pct": "urban_pct",
-    "forest_pct": "forest_pct",
+    "urban_percent": "urban_percent",
+    "forest_percent": "forest_percent",
     "centroid_within_length": "Lc_km",
-    "shares_within_catchment": "forest_pct",
+    "shares_within_catchment": "forest_percent",
 }
 """The argument of ``NashIUH.from_lutz`` a refusal of the spec lutz names: that of the
 input, or of a constraint the input that breaks it (the precondition names none)."""

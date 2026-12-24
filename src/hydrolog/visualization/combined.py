@@ -141,7 +141,7 @@ def plot_rainfall_runoff(
     # Bottom panel: Hydrograph
     # =========================================================================
     discharge_times = hydrograph.times_min
-    discharge = hydrograph.discharge_m3s
+    discharge = hydrograph.discharge_m3_per_s
 
     # Plot discharge line with fill
     line_color = get_color("discharge")
@@ -177,7 +177,7 @@ def plot_rainfall_runoff(
 
     # Stats box for hydrograph
     stats = {
-        "Qmax": f"{hydrograph.peak_discharge_m3s:.2f} m³/s",
+        "Qmax": f"{hydrograph.peak_discharge_m3_per_s:.2f} m³/s",
         "tp": f"{hydrograph.time_to_peak_min:.0f} min",
         "V": f"{hydrograph.total_volume_m3: .0f} m³",  # change to no commas
     }

@@ -29,8 +29,8 @@ name = "area"
 area_km2 = 1.0
 
 [properties.scalings.outputs]
-peak_discharge_m3s = 1.0
-ordinates_m3s = 1.0
+peak_discharge_m3_per_s = 1.0
+ordinates_m3_per_s = 1.0
 
 [properties.scalings.tolerance]
 reason = "doubling the area doubles every ordinate exactly in binary, but for values below 1e-300 that float64's subnormal numbers round on a fixed absolute step"
@@ -45,12 +45,12 @@ tc_min = 1.0
 timestep_min = 1.0
 
 [properties.scalings.outputs]
-peak_discharge_m3s = -1.0
+peak_discharge_m3_per_s = -1.0
 time_to_peak_min = 1.0
 lag_time_min = 1.0
 time_base_min = 1.0
 times_min = 1.0
-ordinates_m3s = -1.0
+ordinates_m3_per_s = -1.0
 
 [properties.scalings.tolerance]
 reason = "doubling every time keeps t / Tp and the sub-steps and halves qp exactly in binary, but for subnormal values"
@@ -231,7 +231,7 @@ locator = "p. 16A-3: the unit duration D is 0.2 Tp and no greater than 0.25 Tp; 
 url = "https://irrigationtoolbox.com/NEH/Part630_Hydrology/H_210_630_16.pdf"
 
 [[outputs]]
-name = "peak_discharge_m3s"
+name = "peak_discharge_m3_per_s"
 unit = "m3/s per mm"
 kind = "real"
 symbol = "q_p"
@@ -287,7 +287,7 @@ low = 0.0
 low_inclusive = true
 
 [[outputs]]
-name = "ordinates_m3s"
+name = "ordinates_m3_per_s"
 unit = "m3/s per mm"
 kind = "real_array"
 symbol = "q_k"

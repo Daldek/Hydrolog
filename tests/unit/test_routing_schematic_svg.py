@@ -118,7 +118,7 @@ def test_a_result_puts_its_values_in_the_label_and_no_result_leaves_the_id_alone
     ],
 )
 def test_a_discharge_has_three_significant_digits(peak, shown):
-    entry = node("A", peak_m3s=peak, time_to_peak_min=62.5, volume_m3=1234567.4)
+    entry = node("A", peak_m3_per_s=peak, time_to_peak_min=62.5, volume_m3=1234567.4)
 
     labels = texts(drawn(schematic_svg(document([entry]))))
 

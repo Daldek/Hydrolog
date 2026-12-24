@@ -37,7 +37,7 @@ discharge and the storage, so the outflow comes out in ft3/s):
 >>> held = [0.0, 71.8, 136.9, 246.9, 650.7, 1300.0, 3302.8, 4537.5, 5611.1, 7131.9]
 >>> storage = [convert(volume, "h", "s") for volume in held]
 >>> run = level_pool_route([0, 1250, 2500, 3750, 5000], 30.0, storage, rating, 1, 0.0)
->>> run.outflow_m3s.round().tolist()
+>>> run.outflow_m3_per_s.round().tolist()
 [0.0, 290.0, 1016.0, 1887.0, 2881.0]
 """
 
@@ -115,7 +115,7 @@ class LevelPoolRoute:
 
     Attributes
     ----------
-    outflow_m3s : numpy.ndarray
+    outflow_m3_per_s : numpy.ndarray
         Outflow of the last pool at every inflow ordinate [m3/s].
     storage_m3 : numpy.ndarray
         Water held by all pools at every ordinate [m3].
@@ -127,7 +127,7 @@ class LevelPoolRoute:
         What they would hold at rest under the last inflow ordinate [m3].
     """
 
-    outflow_m3s: NDArray[np.float64]
+    outflow_m3_per_s: NDArray[np.float64]
     storage_m3: NDArray[np.float64]
     last_pool_storage_m3: NDArray[np.float64]
     storage_peak_m3: float
@@ -176,10 +176,10 @@ def _rest(rating: list[float], value: float) -> float:
 
 def step_limit_s(
     table_storage_m3: NDArray[np.float64],
-    table_outflow_m3s: NDArray[np.float64],
+    table_outflow_m3_per_s: NDArray[np.float64],
     subreaches: int,
-    lowest_m3s: float,
-    highest_m3s: float,
+    lowest_m3_per_s: float,
+    highest_m3_per_s: float,
 ) -> float:
     """Return the longest step that a run between two flows may take [s].
 
@@ -191,11 +191,11 @@ def step_limit_s(
 
     Parameters
     ----------
-    table_storage_m3, table_outflow_m3s : numpy.ndarray
+    table_storage_m3, table_outflow_m3_per_s : numpy.ndarray
         Storage [m3] and outflow [m3/s] of each row.
     subreaches : int
         Number of pools in series.
-    lowest_m3s, highest_m3s : float
+    lowest_m3_per_s, highest_m3_per_s : float
         The lowest and the highest flow of the run [m3/s].
 
     Returns
@@ -204,9 +204,11 @@ def step_limit_s(
         The limit [s]: ``math.inf`` when no segment counts, ``0`` when a counted
         segment holds no storage.
     """
-    rating = table_outflow_m3s
-    first = int(_rest(rating.tolist(), max(lowest_m3s, float(rating[0]))))
-    last = min(int(np.searchsorted(rating, highest_m3s, side="left")), len(rating) - 1)
+    rating = table_outflow_m3_per_s
+    first = int(_rest(rating.tolist(), max(lowest_m3_per_s, float(rating[0]))))
+    last = min(
+        int(np.searchsorted(rating, highest_m3_per_s, side="left")), len(rating) - 1
+    )
     rise = np.diff(rating)[first:last]
     held = np.diff(table_storage_m3)[first:last]
     counted = rise > 0.0
@@ -227,7 +229,7 @@ class _Exit(Exception):
 
 
 def _route_pool(
-    inflow_m3s: list[float],
+    inflow_m3_per_s: list[float],
     working: list[float],
     rating: list[float],
     start: tuple[float, float, float],
@@ -237,7 +239,7 @@ def _route_pool(
 
     Parameters
     ----------
-    inflow_m3s : list of float
+    inflow_m3_per_s : list of float
         Inflow ordinates [m3/s].
     working, rating : list of float
         The working curve ``s/dt + O/2`` of each row (rising) and the outflow.
@@ -261,13 +263,13 @@ def _route_pool(
     last = len(working) - 1
     bottom, top = working[0], working[last]
     position, state, discharge = start
-    count = len(inflow_m3s)
+    count = len(inflow_m3_per_s)
     routed = [0.0] * count
     where = [0.0] * count
     routed[0], where[0] = discharge, position
-    previous = inflow_m3s[0]
+    previous = inflow_m3_per_s[0]
     for k in range(1, count):
-        current = inflow_m3s[k]
+        current = inflow_m3_per_s[k]
         state += 0.5 * (previous + current) - discharge
         previous = current
         if state >= top:
@@ -309,22 +311,22 @@ def _working(
 
 
 def _cascade(
-    inflow_m3s: NDArray[np.float64],
+    inflow_m3_per_s: NDArray[np.float64],
     step_min: float,
     volumes: NDArray[np.float64],
     rating: NDArray[np.float64],
     count: int,
-    initial_m3s: float,
+    initial_m3_per_s: float,
 ) -> _Run:
     """Route through the pools in series, each at rest with the initial outflow."""
     held = volumes / count
     working = _working(volumes, rating, step_min, count)
     rows = np.arange(len(rating), dtype=np.float64)
     flows = rating.tolist()
-    start = _rest(flows, initial_m3s)
-    first = (start, float(np.interp(start, rows, working)), initial_m3s)
+    start = _rest(flows, initial_m3_per_s)
+    first = (start, float(np.interp(start, rows, working)), initial_m3_per_s)
     slack = ROUNDING * float(working[-1])
-    series = inflow_m3s.tolist()
+    series = inflow_m3_per_s.tolist()
     stored = np.zeros(len(series))
     last = stored
     for pool in range(1, count + 1):
@@ -336,7 +338,7 @@ def _cascade(
             )
         last = np.interp(where, rows, held)
         stored = stored + last
-    steady = _rest(flows, float(inflow_m3s[-1]))
+    steady = _rest(flows, float(inflow_m3_per_s[-1]))
     return _Run(
         series, stored, last, count * float(np.interp(steady, rows, held)), None
     )
@@ -364,12 +366,12 @@ def _run_of(x: Values) -> _Run:
         if kept() is x:
             return run
     run = _cascade(
-        x.array("inflow_m3s"),
+        x.array("inflow_m3_per_s"),
         x.real("timestep_min"),
         x.array("table_storage_m3"),
-        x.array("table_outflow_m3s"),
+        x.array("table_outflow_m3_per_s"),
         x.integer("subreaches"),
-        x.real("initial_outflow_m3s"),
+        x.real("initial_outflow_m3_per_s"),
     )
     _SHARED[:] = [(weakref.ref(x, _forget), run)]
     return run
@@ -380,7 +382,7 @@ def _route(x: Values) -> dict[str, object]:
     if run.exit is not None:  # pragma: no cover - the preconditions refuse it first
         raise RuntimeError(f"level_pool: the run left its table at {run.exit}")
     return {
-        "outflow_m3s": run.outflow,
+        "outflow_m3_per_s": run.outflow,
         "storage_m3": run.storage,
         "last_pool_storage_m3": run.last_pool,
         "storage_peak_m3": float(run.storage.max()),
@@ -389,12 +391,12 @@ def _route(x: Values) -> dict[str, object]:
 
 
 def table_exit(
-    inflow_m3s: NDArray[np.float64] | Sequence[float],
+    inflow_m3_per_s: NDArray[np.float64] | Sequence[float],
     timestep_min: float,
     table_storage_m3: NDArray[np.float64] | Sequence[float],
-    table_outflow_m3s: NDArray[np.float64] | Sequence[float],
+    table_outflow_m3_per_s: NDArray[np.float64] | Sequence[float],
     subreaches: int,
-    initial_outflow_m3s: float,
+    initial_outflow_m3_per_s: float,
 ) -> TableExit | None:
     """Return where a run of the spec level_pool leaves its table, or ``None``.
 
@@ -404,12 +406,12 @@ def table_exit(
     which end.
     """
     return _cascade(
-        np.asarray(inflow_m3s, dtype=np.float64),
+        np.asarray(inflow_m3_per_s, dtype=np.float64),
         float(timestep_min),
         np.asarray(table_storage_m3, dtype=np.float64),
-        np.asarray(table_outflow_m3s, dtype=np.float64),
+        np.asarray(table_outflow_m3_per_s, dtype=np.float64),
         int(subreaches),
-        float(initial_outflow_m3s),
+        float(initial_outflow_m3_per_s),
     ).exit
 
 
@@ -421,8 +423,8 @@ def _volume_kept(x: Values, out: Values) -> float:
     to its own precision.
     """
     step = x.real("timestep_min")
-    entered = volume_m3(x.array("inflow_m3s"), step)
-    left = volume_m3(out.array("outflow_m3s"), step)
+    entered = volume_m3(x.array("inflow_m3_per_s"), step)
+    left = volume_m3(out.array("outflow_m3_per_s"), step)
     stored = out.array("storage_m3")
     start, end = float(stored[0]), float(stored[-1])
     floor = _SMALLEST_NORMAL * step * SECONDS_PER_MINUTE * len(stored)
@@ -434,7 +436,7 @@ def _volume_kept(x: Values, out: Values) -> float:
 
 
 def _columns(x: Values) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
-    return x.array("table_storage_m3"), x.array("table_outflow_m3s")
+    return x.array("table_storage_m3"), x.array("table_outflow_m3_per_s")
 
 
 def _paired(x: Values) -> bool:
@@ -455,17 +457,17 @@ def _rows_distinct(x: Values) -> bool:
 
 
 def _initial_in_table(x: Values) -> bool:
-    rating = x.array("table_outflow_m3s")
-    return bool(rating[0] <= x.real("initial_outflow_m3s") <= rating[-1])
+    rating = x.array("table_outflow_m3_per_s")
+    return bool(rating[0] <= x.real("initial_outflow_m3_per_s") <= rating[-1])
 
 
 def _limit_s(x: Values) -> float:
     """Return the step limit of the run's flows [s] (:func:`step_limit_s`)."""
-    values = x.array("inflow_m3s")
-    initial = x.real("initial_outflow_m3s")
+    values = x.array("inflow_m3_per_s")
+    initial = x.real("initial_outflow_m3_per_s")
     return step_limit_s(
         x.array("table_storage_m3"),
-        x.array("table_outflow_m3s"),
+        x.array("table_outflow_m3_per_s"),
         x.integer("subreaches"),
         min(float(values.min()), initial),
         max(float(values.max()), initial),
@@ -481,7 +483,7 @@ def _working_rises(x: Values) -> bool:
     with np.errstate(over="ignore", invalid="ignore"):  # refused when not finite
         working = _working(
             x.array("table_storage_m3"),
-            x.array("table_outflow_m3s"),
+            x.array("table_outflow_m3_per_s"),
             x.real("timestep_min"),
             x.integer("subreaches"),
         )
@@ -544,7 +546,7 @@ curve, dt <= 2 S/O, would allow 64 s, on which the outflow overshoots 60 m3/s.""
 
 
 def _exact_outflow(
-    inflow_m3s: Sequence[float],
+    inflow_m3_per_s: Sequence[float],
     step_min: float,
     volumes: Sequence[float],
     rating: Sequence[float],
@@ -569,7 +571,7 @@ def _exact_outflow(
         low, high = flows[index - 1], flows[index]
         part = (start - low) / (high - low)
         rest = working[index - 1] + part * (working[index] - working[index - 1])
-    series = [Fraction(value) for value in inflow_m3s]
+    series = [Fraction(value) for value in inflow_m3_per_s]
     for _ in range(count):
         state, discharge = rest, start
         out = [start]
@@ -592,12 +594,12 @@ def _inputs(
     initial: float,
 ) -> dict[str, object]:
     return {
-        "inflow_m3s": list(values),
+        "inflow_m3_per_s": list(values),
         "timestep_min": step,
         "table_storage_m3": list(volumes),
-        "table_outflow_m3s": list(rating),
+        "table_outflow_m3_per_s": list(rating),
         "subreaches": count,
-        "initial_outflow_m3s": initial,
+        "initial_outflow_m3_per_s": initial,
     }
 
 
@@ -606,7 +608,7 @@ def _exact_recurrence(run: Callable[..., Values]) -> None:
         out = run(**_inputs(*point))
         exact = _exact_outflow(*point)
         assert_within(
-            out.array("outflow_m3s"),
+            out.array("outflow_m3_per_s"),
             [float(value) for value in exact],
             rel=1e-12,
             abs=1e-12,
@@ -634,9 +636,9 @@ def _muskingum_without_weight(run: Callable[..., Values]) -> None:
         reservoir = muskingum_route(values, step, k_min, 0.0, count, initial)
         stored = out.array("storage_m3")
         assert_within(
-            [*out.array("outflow_m3s"), stored[0], stored[-1]],
+            [*out.array("outflow_m3_per_s"), stored[0], stored[-1]],
             [
-                *reservoir.outflow_m3s,
+                *reservoir.outflow_m3_per_s,
                 reservoir.storage_start_m3,
                 reservoir.storage_end_m3,
             ],
@@ -652,7 +654,7 @@ def _muskingum_without_weight(run: Callable[..., Values]) -> None:
 def _bounded(run: Callable[..., Values]) -> None:
     for point in (*_EXACT_POINTS, _KINK):
         values, step, volumes, rating, count, initial = point
-        out = run(**_inputs(*point)).array("outflow_m3s")
+        out = run(**_inputs(*point)).array("outflow_m3_per_s")
         low = min(*values, initial)
         high = max(*values, initial)
         top = float(_working(np.array(volumes), np.array(rating), step, count)[-1])
@@ -673,8 +675,8 @@ def _datum_free(run: Callable[..., Values]) -> None:
         raised = [volume + 5.0e6 for volume in volumes]
         moved = run(**_inputs(values, step, raised, rating, count, initial))
         assert_within(
-            [*moved.array("outflow_m3s"), moved.real("storage_peak_m3") - 5.0e6],
-            [*here.array("outflow_m3s"), here.real("storage_peak_m3")],
+            [*moved.array("outflow_m3_per_s"), moved.real("storage_peak_m3") - 5.0e6],
+            [*here.array("outflow_m3_per_s"), here.real("storage_peak_m3")],
             rel=1e-9,
             abs=1e-9,
             reason="only differences of storage enter the working curve; a datum of "
@@ -781,7 +783,7 @@ LEVEL_POOL: Final = FormulaSpec(
             min_length=2,
         ),
         Variable(
-            name="table_outflow_m3s",
+            name="table_outflow_m3_per_s",
             symbol="O_i",
             unit="m3/s",
             kind="real_array",
@@ -859,8 +861,8 @@ LEVEL_POOL: Final = FormulaSpec(
             check=_paired,
             text="the storage and the outflow columns have as many rows",
             source=_HEC_HMS_TABLE,
-            satisfied={"table_outflow_m3s": _BASE_OUTFLOW},
-            violated={"table_outflow_m3s": _BASE_OUTFLOW[:-1]},
+            satisfied={"table_outflow_m3_per_s": _BASE_OUTFLOW},
+            violated={"table_outflow_m3_per_s": _BASE_OUTFLOW[:-1]},
         ),
         Constraint(
             name="table_not_decreasing",
@@ -870,7 +872,7 @@ LEVEL_POOL: Final = FormulaSpec(
             "with the water level",
             source=_NEH_TABLES,
             satisfied={"table_storage_m3": _BASE_STORAGE},
-            boundary={"table_outflow_m3s": (0.0, 0.0, 40.0, 100.0, 200.0)},
+            boundary={"table_outflow_m3_per_s": (0.0, 0.0, 40.0, 100.0, 200.0)},
             violated={"table_storage_m3": (0.0, 1.8e5, 1.7e5, 1.08e6, 1.8e6)},
         ),
         Constraint(
@@ -884,7 +886,7 @@ LEVEL_POOL: Final = FormulaSpec(
             boundary={"table_storage_m3": (0.0, 0.0, 5.4e5, 1.08e6, 1.8e6)},
             violated={
                 "table_storage_m3": (0.0, 0.0, 5.4e5, 1.08e6, 1.8e6),
-                "table_outflow_m3s": (0.0, 0.0, 40.0, 100.0, 200.0),
+                "table_outflow_m3_per_s": (0.0, 0.0, 40.0, 100.0, 200.0),
             },
         ),
         Constraint(
@@ -893,9 +895,9 @@ LEVEL_POOL: Final = FormulaSpec(
             check=_initial_in_table,
             text="O[0] <= O0 <= O[-1]: the pools start at rest at a state of the table",
             source=_HEC_HMS_TABLE,
-            satisfied={"initial_outflow_m3s": 5.0},
-            boundary={"initial_outflow_m3s": 200.0},
-            violated={"initial_outflow_m3s": 201.0},
+            satisfied={"initial_outflow_m3_per_s": 5.0},
+            boundary={"initial_outflow_m3_per_s": 200.0},
+            violated={"initial_outflow_m3_per_s": 201.0},
         ),
         Constraint(
             name="storage_where_outflow_rises",
@@ -907,7 +909,17 @@ LEVEL_POOL: Final = FormulaSpec(
             source=_NEH_STEP,
             satisfied={"table_storage_m3": _BASE_STORAGE},
             boundary={
-                "inflow_m3s": (5.0, 20.0, 60.0, 100.0, 70.0, 40.0, 20.0, 10.0, 5.0),
+                "inflow_m3_per_s": (
+                    5.0,
+                    20.0,
+                    60.0,
+                    100.0,
+                    70.0,
+                    40.0,
+                    20.0,
+                    10.0,
+                    5.0,
+                ),
                 "table_storage_m3": (0.0, 1.8e5, 5.4e5, 1.08e6, 1.08e6),
             },
             violated={"table_storage_m3": (0.0, 1.8e5, 1.8e5, 1.08e6, 1.8e6)},
@@ -936,7 +948,7 @@ LEVEL_POOL: Final = FormulaSpec(
             satisfied={"table_storage_m3": _BASE_STORAGE},
             violated={
                 "table_storage_m3": (0.0, 1.0e-30, 5.4e5, 1.08e6, 1.8e6),
-                "table_outflow_m3s": (1.0, 1.0, 40.0, 100.0, 200.0),
+                "table_outflow_m3_per_s": (1.0, 1.0, 40.0, 100.0, 200.0),
             },
         ),
         Constraint(
@@ -947,10 +959,13 @@ LEVEL_POOL: Final = FormulaSpec(
             "row's by more than 1e-9 of it): the table covers the flood, never an "
             "extrapolation",
             source=_HEC_HMS_TABLE,
-            satisfied={"inflow_m3s": _BASE_INFLOW},
-            boundary={"inflow_m3s": (200.0,) * 10, "initial_outflow_m3s": 200.0},
+            satisfied={"inflow_m3_per_s": _BASE_INFLOW},
+            boundary={
+                "inflow_m3_per_s": (200.0,) * 10,
+                "initial_outflow_m3_per_s": 200.0,
+            },
             violated={
-                "inflow_m3s": (5.0, 60.0, 200.0, 300.0, 300.0, 300.0, 200.0, 100.0)
+                "inflow_m3_per_s": (5.0, 60.0, 200.0, 300.0, 300.0, 300.0, 200.0, 100.0)
             },
         ),
         Constraint(
@@ -961,14 +976,14 @@ LEVEL_POOL: Final = FormulaSpec(
             "first row's by more than 1e-9 of the last row's): an inflow below the "
             "first outflow of the table must not drain it",
             source=_HEC_HMS_TABLE,
-            satisfied={"table_outflow_m3s": _RAISED_OUTFLOW},
+            satisfied={"table_outflow_m3_per_s": _RAISED_OUTFLOW},
             boundary={
-                "inflow_m3s": (5.0,) * 10,
-                "table_outflow_m3s": _RAISED_OUTFLOW,
+                "inflow_m3_per_s": (5.0,) * 10,
+                "table_outflow_m3_per_s": _RAISED_OUTFLOW,
             },
             violated={
-                "inflow_m3s": (5.0, 20.0, 60.0, 90.0, 70.0, 40.0) + (0.0,) * 14,
-                "table_outflow_m3s": _RAISED_OUTFLOW,
+                "inflow_m3_per_s": (5.0, 20.0, 60.0, 90.0, 70.0, 40.0) + (0.0,) * 14,
+                "table_outflow_m3_per_s": _RAISED_OUTFLOW,
             },
         ),
     ),
@@ -978,13 +993,13 @@ LEVEL_POOL: Final = FormulaSpec(
             Scaling(
                 name="discharge",
                 inputs={
-                    "inflow_m3s": 1,
+                    "inflow_m3_per_s": 1,
                     "table_storage_m3": 1,
-                    "table_outflow_m3s": 1,
-                    "initial_outflow_m3s": 1,
+                    "table_outflow_m3_per_s": 1,
+                    "initial_outflow_m3_per_s": 1,
                 },
                 outputs={
-                    "outflow_m3s": 1,
+                    "outflow_m3_per_s": 1,
                     "storage_m3": 1,
                     "last_pool_storage_m3": 1,
                     "storage_peak_m3": 1,
@@ -1026,9 +1041,12 @@ LEVEL_POOL: Final = FormulaSpec(
                 name="steady_state",
                 text="an inflow equal to the initial outflow passes unchanged, and the "
                 "pools hold what the table gives it at rest",
-                inputs={"inflow_m3s": (25.0,) * 12, "initial_outflow_m3s": 25.0},
+                inputs={
+                    "inflow_m3_per_s": (25.0,) * 12,
+                    "initial_outflow_m3_per_s": 25.0,
+                },
                 expected={
-                    "outflow_m3s": [25.0] * 12,
+                    "outflow_m3_per_s": [25.0] * 12,
                     "storage_m3": [3.6e5] * 12,
                     "storage_steady_m3": 3.6e5,
                 },
@@ -1133,8 +1151,8 @@ LEVEL_POOL: Final = FormulaSpec(
         "precondition timestep_within_limit with its satisfied, boundary and violated "
         "points, limit bounded_by_its_flows (a kinked table on the step of its steep "
         "segment) and test_a_step_that_the_rule_for_the_whole_curve_allows_is_refused",
-        "gap_propagation": "type cases inflow_m3s-nan_element, "
-        "table_storage_m3-nan_element and table_outflow_m3s-nan_element: a gap is "
+        "gap_propagation": "type cases inflow_m3_per_s-nan_element, "
+        "table_storage_m3-nan_element and table_outflow_m3_per_s-nan_element: a gap is "
         "refused, the recurrence would carry it to every later ordinate",
         "many_small_terms": "test_a_long_steady_inflow_stays_steady: 200,000 ordinates "
         "of a steady inflow stay steady to 1e-12",
@@ -1171,12 +1189,12 @@ LEVEL_POOL: Final = FormulaSpec(
         ),
     ),
     base={
-        "inflow_m3s": _BASE_INFLOW,
+        "inflow_m3_per_s": _BASE_INFLOW,
         "timestep_min": 30.0,
         "table_storage_m3": _BASE_STORAGE,
-        "table_outflow_m3s": _BASE_OUTFLOW,
+        "table_outflow_m3_per_s": _BASE_OUTFLOW,
         "subreaches": 2,
-        "initial_outflow_m3s": 5.0,
+        "initial_outflow_m3_per_s": 5.0,
     },
 )
 
@@ -1185,12 +1203,12 @@ SPECS: Final[tuple[FormulaSpec, ...]] = (LEVEL_POOL,)
 
 
 def level_pool_route(
-    inflow_m3s: NDArray[np.float64] | Sequence[float],
+    inflow_m3_per_s: NDArray[np.float64] | Sequence[float],
     timestep_min: float,
     table_storage_m3: NDArray[np.float64] | Sequence[float],
-    table_outflow_m3s: NDArray[np.float64] | Sequence[float],
+    table_outflow_m3_per_s: NDArray[np.float64] | Sequence[float],
     subreaches: int,
-    initial_outflow_m3s: float,
+    initial_outflow_m3_per_s: float,
 ) -> LevelPoolRoute:
     """Route a hydrograph through level pools by storage indication, spec level_pool.
 
@@ -1223,16 +1241,16 @@ def level_pool_route(
     """
     values = checked_inputs(
         LEVEL_POOL,
-        inflow_m3s=inflow_m3s,
+        inflow_m3_per_s=inflow_m3_per_s,
         timestep_min=timestep_min,
         table_storage_m3=table_storage_m3,
-        table_outflow_m3s=table_outflow_m3s,
+        table_outflow_m3_per_s=table_outflow_m3_per_s,
         subreaches=subreaches,
-        initial_outflow_m3s=initial_outflow_m3s,
+        initial_outflow_m3_per_s=initial_outflow_m3_per_s,
     )
     out = checked_outputs(LEVEL_POOL, _route(values))
     return LevelPoolRoute(
-        outflow_m3s=out.array("outflow_m3s"),
+        outflow_m3_per_s=out.array("outflow_m3_per_s"),
         storage_m3=out.array("storage_m3"),
         last_pool_storage_m3=out.array("last_pool_storage_m3"),
         storage_peak_m3=out.real("storage_peak_m3"),

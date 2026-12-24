@@ -61,7 +61,7 @@ FIXTURES = Path(__file__).parents[1] / "fixtures"
 FIXTURE_NETWORK = FIXTURES / "network_flood.json"
 FIXTURE_INFLOWS = FIXTURES / "network_inflows.csv"
 FIXTURE_NODES = ["A", "B", "R1", "J1", "D", "OUT"]
-POND_TABLE = "storage_m3,outflow_m3s\n0,0\n30000,10\n90000,40\n180000,100\n"
+POND_TABLE = "storage_m3,outflow_m3_per_s\n0,0\n30000,10\n90000,40\n180000,100\n"
 STAGING = ".hydrolog-incoming"
 
 
@@ -74,8 +74,8 @@ def fixture(**options) -> OperationOutput:
 
 def tables_of(directory: Path) -> dict[str, str]:
     return {
-        path.name: path.read_text(encoding="utf-8")
-        for path in sorted(directory.iterdir())
+        path.name: path.read_bytes().decode()
+        for path in sorted(directory.glob("*.csv"))
     }
 
 
@@ -96,14 +96,20 @@ class TestTheSummary:
         assert [node["id"] for node in result.nodes] == result.order
         by_id = {node["id"]: node for node in result.nodes}
         assert by_id["A"]["type"] == "subcatchment" and by_id["A"]["from"] == []
-        assert (by_id["A"]["peak_m3s"], by_id["A"]["time_to_peak_min"]) == (90.0, 30.0)
+        assert (by_id["A"]["peak_m3_per_s"], by_id["A"]["time_to_peak_min"]) == (
+            90.0,
+            30.0,
+        )
         assert by_id["A"]["volume_m3"] == pytest.approx(144000.0)
-        assert by_id["B"]["peak_m3s"] == 12.0
+        assert by_id["B"]["peak_m3_per_s"] == 12.0
         assert by_id["J"]["from"] == ["R", "B"]
-        assert (by_id["J"]["peak_m3s"], by_id["J"]["time_to_peak_min"]) == (75.0, 60.0)
+        assert (by_id["J"]["peak_m3_per_s"], by_id["J"]["time_to_peak_min"]) == (
+            75.0,
+            60.0,
+        )
         assert by_id["J"]["volume_m3"] == pytest.approx(144000.0 + 16200.0)
         assert by_id["OUT"]["type"] == "outlet"
-        assert by_id["OUT"]["peak_m3s"] == by_id["J"]["peak_m3s"]
+        assert by_id["OUT"]["peak_m3_per_s"] == by_id["J"]["peak_m3_per_s"]
 
     def test_a_reach_reports_what_its_command_reports(self):
         by_id = {n["id"]: n for n in route_network(network=confluence()).result.nodes}
@@ -111,8 +117,8 @@ class TestTheSummary:
         entry = by_id["R"]
         assert entry["model"] == "lag"
         assert entry["parameters"] == {"lag_min": 25.0, "lag_steps": 2.5}
-        assert entry["peak_m3s"] == 75.0
-        assert entry["peak_attenuation_pct"] == pytest.approx(100.0 * 15.0 / 90.0)
+        assert entry["peak_m3_per_s"] == 75.0
+        assert entry["peak_attenuation_percent"] == pytest.approx(100.0 * 15.0 / 90.0)
         assert entry["peak_delay_min"] == 30.0
         assert abs(entry["balance_error_m3"]) < 1e-6
         for other in ("A", "B", "J", "OUT"):
@@ -125,7 +131,7 @@ class TestTheSummary:
         assert pond["model"] == "level-pool"
         assert pond["parameters"]["storage_peak_m3"] == pytest.approx(183635.078)
         assert pond["parameters"]["stage_peak_m"] == pytest.approx(102.40553)
-        assert pond["peak_m3s"] == pytest.approx(13.86388, rel=1e-6)
+        assert pond["peak_m3_per_s"] == pytest.approx(13.86388, rel=1e-6)
         assert pond["peak_delay_min"] == 50.0
 
     def test_the_name_of_the_document_is_in_the_result(self):
@@ -233,14 +239,14 @@ class TestTheSummary:
             "J",
             "OUT",
         ]
-        assert set(by_id["OUT"]) >= {"times_min", "discharge_m3s"}
-        assert set(by_id["B"]) >= {"times_min", "discharge_m3s"}
-        assert not {"times_min", "discharge_m3s"} & set(by_id["R"])
-        np.testing.assert_array_equal(by_id["B"]["discharge_m3s"], SMALL)
+        assert set(by_id["OUT"]) >= {"times_min", "discharge_m3_per_s"}
+        assert set(by_id["B"]) >= {"times_min", "discharge_m3_per_s"}
+        assert not {"times_min", "discharge_m3_per_s"} & set(by_id["R"])
+        np.testing.assert_array_equal(by_id["B"]["discharge_m3_per_s"], SMALL)
         expected = RoutingNetwork(load_network(network=confluence()).network.nodes)
         np.testing.assert_array_equal(
-            by_id["OUT"]["discharge_m3s"],
-            expected.route().hydrographs["OUT"].discharge_m3s,
+            by_id["OUT"]["discharge_m3_per_s"],
+            expected.route().hydrographs["OUT"].discharge_m3_per_s,
         )
         assert by_id["OUT"]["times_min"][:3].tolist() == [0.0, 10.0, 20.0]
         assert output.files == ()
@@ -248,14 +254,14 @@ class TestTheSummary:
     def test_without_nodes_every_series_is_in_the_result_without_a_directory(self):
         nodes = route_network(network=confluence()).result.nodes
 
-        assert all({"times_min", "discharge_m3s"} <= set(node) for node in nodes)
+        assert all({"times_min", "discharge_m3_per_s"} <= set(node) for node in nodes)
 
     def test_the_result_is_json_with_the_series_as_lists(self):
         output = route_network(network=confluence(), nodes=["OUT"])
 
         document_ = output.result.to_dict()  # type: ignore[union-attr]
         json.dumps(document_)
-        assert document_["nodes"][-1]["discharge_m3s"][:3] == [0.0, 4.0, 12.0]
+        assert document_["nodes"][-1]["discharge_m3_per_s"][:3] == [0.0, 4.0, 12.0]
 
     def test_a_check_without_a_directory_computes(self):
         output = route_network(network=confluence(), check=True)
@@ -284,10 +290,8 @@ class TestTheTables:
             .hydrographs
         )
         for node_id, hydrograph in expected.items():
-            text = (out / f"hydrolog_node-hydrograph_{node_id}.csv").read_text(
-                encoding="utf-8"
-            )
-            assert text == hydrograph.to_table()
+            table = tables_of(out)[f"hydrolog_node-hydrograph_{node_id}.csv"]
+            assert table == hydrograph.to_table()
         assert not any(
             "times_min" in node
             for node in output.result.nodes  # type: ignore[union-attr]
@@ -330,8 +334,8 @@ class TestTheTables:
         )
         hydrograph = load_hydrograph(input_file=out / "hydrolog_node-hydrograph_J1.csv")
 
-        assert again.result.inflow_peak_m3s == pytest.approx(22.2318891877)
-        assert hydrograph.peak_discharge_m3s == pytest.approx(25.4718891877)
+        assert again.result.inflow_peak_m3_per_s == pytest.approx(22.2318891877)
+        assert hydrograph.peak_discharge_m3_per_s == pytest.approx(25.4718891877)
 
     def test_the_directory_is_made_with_its_parents(self, tmp_path):
         out = tmp_path / "a" / "b" / "c"
@@ -440,14 +444,14 @@ class TestTheTables:
                     "slope_m_per_m": 0.001,
                     "celerity_m_per_s": 1.2,
                     "top_width_m": 25,
-                    "reference_discharge_m3s": 10,
+                    "reference_discharge_m3_per_s": 10,
                 },
                 MuskingumCungeReach(
                     length_km=8.0,
                     slope_m_per_m=0.001,
                     celerity_m_per_s=1.2,
                     top_width_m=25.0,
-                    reference_discharge_m3s=10.0,
+                    reference_discharge_m3_per_s=10.0,
                 ),
             ),
             ("cascade", {"n": 3, "k_min": 20}, CascadeReach(n=3.0, k_min=20.0)),
@@ -456,7 +460,7 @@ class TestTheTables:
                 {"rating_file": "pond.csv"},
                 LevelPoolReach(
                     storage_m3=[0, 30000, 90000, 180000],
-                    outflow_m3s=[0, 10, 40, 100],
+                    outflow_m3_per_s=[0, 10, 40, 100],
                 ),
             ),
         ],
@@ -471,9 +475,8 @@ class TestTheTables:
         route_network(network_file=network, output_dir=tmp_path / "out")
 
         expected = element.route(Hydrograph(TIMES, FLOOD)).outflow.to_table()
-        assert (tmp_path / "out" / "hydrolog_node-hydrograph_OUT.csv").read_text(
-            encoding="utf-8"
-        ) == expected
+        tables = tables_of(tmp_path / "out")
+        assert tables["hydrolog_node-hydrograph_OUT.csv"] == expected
 
     def test_a_reservoir_equals_a_reach_by_level_pool(self, tmp_path):
         (tmp_path / "pond.csv").write_text(POND_TABLE, encoding="utf-8")
@@ -495,26 +498,18 @@ class TestTheTables:
         out = tmp_path / "out"
         content = document(
             source("A"),
-            reach("R", "A", initial_outflow_m3s=5.0, extend_min=0),
+            reach("R", "A", initial_outflow_m3_per_s=5.0, extend_min=0),
             outlet("R"),
         )
 
         route_network(network=content, output_dir=out)
 
         direct = LagReach(lag_min=25.0).route(
-            Hydrograph(TIMES, FLOOD), initial_outflow_m3s=5.0, extend_min=0.0
+            Hydrograph(TIMES, FLOOD), initial_outflow_m3_per_s=5.0, extend_min=0.0
         )
-        assert (out / "hydrolog_node-hydrograph_R.csv").read_text(
-            encoding="utf-8"
-        ) == direct.outflow.to_table()
-        assert (
-            len(
-                (out / "hydrolog_node-hydrograph_R.csv")
-                .read_text(encoding="utf-8")
-                .splitlines()
-            )
-            == 9
-        )
+        table = tables_of(out)["hydrolog_node-hydrograph_R.csv"]
+        assert table == direct.outflow.to_table()
+        assert len(table.splitlines()) == 9
 
     def test_reaches_in_series_equal_the_sub_reaches_of_one(self):
         # Muskingum with N sub-reaches is N reaches of K / N in series; a fixed
@@ -546,10 +541,10 @@ class TestTheTables:
 
         routed = route_network(network=chain, nodes=["OUT"]).result.nodes[-1]
 
-        series = np.asarray(routed["discharge_m3s"])
-        assert len(single.outflow_m3s) == 68 and len(series) == 188
+        series = np.asarray(routed["discharge_m3_per_s"])
+        assert len(single.outflow_m3_per_s) == 68 and len(series) == 188
         np.testing.assert_allclose(
-            series[: len(single.outflow_m3s)], single.outflow_m3s, atol=1e-12
+            series[: len(single.outflow_m3_per_s)], single.outflow_m3_per_s, atol=1e-12
         )
 
 
@@ -638,8 +633,11 @@ class TestExistingTables:
             (Path(t["path"]).name, t["option"], t["action"])
             for t in document_["targets"]  # type: ignore[index]
         ] == [
-            (f"hydrolog_node-hydrograph_{i}.csv", "output_dir", "write")
-            for i in FIXTURE_NODES
+            *(
+                (f"hydrolog_node-hydrograph_{i}.csv", "output_dir", "write")
+                for i in FIXTURE_NODES
+            ),
+            ("PROVENANCE.json", "output_dir", "write"),
         ]
 
     def test_a_check_shows_the_conflicts_and_the_replacements(self, tmp_path):
@@ -786,7 +784,7 @@ class TestFailures:
             "type": "reservoir",
             "from": ["A"],
             "storage_m3": [0, 1000, 2000],
-            "outflow_m3s": [0, 1, 2],
+            "outflow_m3_per_s": [0, 1, 2],
         },
         outlet("D"),
     )
@@ -908,7 +906,7 @@ class TestTheCommand:
 
         assert envelope["check"] is True
         assert envelope["result"]["schema"] == "hydrolog-plan/1"
-        assert len(envelope["result"]["targets"]) == 3
+        assert len(envelope["result"]["targets"]) == 4  # and PROVENANCE.json
 
     def test_both_sources_or_none_are_refused_by_the_catalog(self):
         for options, reason in (
@@ -950,6 +948,7 @@ class TestOnTheCommandLine:
             "hydrolog_node-hydrograph_D.csv",
         ]
         assert sorted(os.listdir(out)) == [
+            "PROVENANCE.json",
             "hydrolog_node-hydrograph_D.csv",
             "hydrolog_node-hydrograph_OUT.csv",
         ]
@@ -960,7 +959,7 @@ class TestOnTheCommandLine:
         code, _, stderr = _json_run(capsys, *self.BASE, "--output-dir", str(out))
 
         assert (code, stderr) == (0, "")
-        assert len(os.listdir(out)) == len(FIXTURE_NODES)
+        assert len(list(out.glob("*.csv"))) == len(FIXTURE_NODES)
 
     def test_check_prints_the_plan_and_creates_nothing(self, capsys, tmp_path):
         out = tmp_path / "out"
@@ -969,7 +968,7 @@ class TestOnTheCommandLine:
 
         document_ = json.loads(stdout)
         assert code == 0 and document_["check"] is True
-        assert len(document_["result"]["targets"]) == len(FIXTURE_NODES)
+        assert len(document_["result"]["targets"]) == len(FIXTURE_NODES) + 1
         assert not out.exists()
 
     def test_existing_tables_are_a_conflict_with_the_exit_code_4(

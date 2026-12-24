@@ -1,6 +1,6 @@
 {
   "command": "uh snyder",
-  "computation_version": 2,
+  "computation_version": 3,
   "cases": [
     {
       "name": "example-1",
@@ -20,7 +20,7 @@
           "duration_min": 68.80724887376572,
           "lag_time_min": 378.43986880571146,
           "time_to_peak_min": 412.84349324259426,
-          "peak_discharge_m3s_per_mm": 2.6151185403301316,
+          "peak_discharge_m3_per_s_per_mm": 2.6151185403301316,
           "time_base_min": 1275.2276791271247,
           "parameters": {
             "length_km": 15.0,
@@ -113,7 +113,7 @@
             2280.0,
             2310.0
           ],
-          "ordinates_m3s_per_mm": [
+          "ordinates_m3_per_s_per_mm": [
             0.0,
             0.02277437464277389,
             0.12936859054271704,
@@ -196,7 +196,7 @@
         },
         "notices": []
       },
-      "sha256": "85ed3be5a100e75b8a00f24c9db5eda90b238e2157f1c3168b99287d9f4030ef",
+      "sha256": "6697c69adcc008e68220f4cd6191575bdea4ccf50ebdb274aa1f653107fb0495",
       "iterative": "scipy.optimize.brentq (xtol 1e-12 on ln K): the exponent K of the Snyder unit hydrograph's curve that holds 1 mm (runoff.snyder_uh._exponent)"
     },
     {
@@ -220,7 +220,7 @@
           "duration_min": 65.73412466597918,
           "lag_time_min": 361.53768566288545,
           "time_to_peak_min": 394.4047479958751,
-          "peak_discharge_m3s_per_mm": 1.1680200482330503,
+          "peak_discharge_m3_per_s_per_mm": 1.1680200482330503,
           "time_base_min": 1293.7406482932543,
           "parameters": {
             "length_km": 12.5,
@@ -472,7 +472,7 @@
             2350.0,
             2360.0
           ],
-          "ordinates_m3s_per_mm": [
+          "ordinates_m3_per_s_per_mm": [
             0.0,
             0.0013675382792719014,
             0.007260541986709986,
@@ -714,7 +714,7 @@
         },
         "notices": []
       },
-      "sha256": "4b868dfc2003d53cd4043c25effddcc0a4471eeb1f1119cc063498d3b6d6091f",
+      "sha256": "6830f2be703f11b94e2f50e11080678be144e2c8c7f064101ad1b03e79357173",
       "iterative": "scipy.optimize.brentq (xtol 1e-12 on ln K): the exponent K of the Snyder unit hydrograph's curve that holds 1 mm (runoff.snyder_uh._exponent)"
     },
     {
@@ -738,7 +738,7 @@
           "duration_min": 60.0,
           "lag_time_min": 378.43986880571146,
           "time_to_peak_min": 406.23805658727,
-          "peak_discharge_m3s_per_mm": 2.710565425654961,
+          "peak_discharge_m3_per_s_per_mm": 2.710565425654961,
           "time_base_min": 1267.808239166801,
           "parameters": {
             "length_km": 15.0,
@@ -834,7 +834,7 @@
             1185.0,
             1200.0
           ],
-          "ordinates_m3s_per_mm": [
+          "ordinates_m3_per_s_per_mm": [
             0.0,
             0.004444606886469221,
             0.026934940319212893,
@@ -920,7 +920,7 @@
         },
         "notices": []
       },
-      "sha256": "c48e95c2be4069d6c5c8f4caa5f8094e20fc19c171e3610826956000a6d42e3c",
+      "sha256": "9699705050105069e46398bc21457877bb46e3aa94e32e8a625a0e7040c16961",
       "iterative": "scipy.optimize.brentq (xtol 1e-12 on ln K): the exponent K of the Snyder unit hydrograph's curve that holds 1 mm (runoff.snyder_uh._exponent)"
     },
     {
@@ -943,7 +943,7 @@
           "duration_min": 91.7429984983543,
           "lag_time_min": 504.58649174094865,
           "time_to_peak_min": 550.4579909901258,
-          "peak_discharge_m3s_per_mm": 2.93995619338841,
+          "peak_discharge_m3_per_s_per_mm": 2.93995619338841,
           "time_base_min": 1133.5357147796663,
           "parameters": {
             "length_km": 15.0,
@@ -1024,7 +1024,7 @@
             1920.0,
             1950.0
           ],
-          "ordinates_m3s_per_mm": [
+          "ordinates_m3_per_s_per_mm": [
             0.0,
             1.841701525535775e-05,
             0.0009062851916474071,
@@ -1126,7 +1126,7 @@
           }
         ]
       },
-      "sha256": "075187df98e5b30b24b811f527a30eea68741c96fa8ba0d80650f1d9acde048e",
+      "sha256": "3b03f52d51cdfc8145bb30c2a98bd8c05d45fb451e7f4bc7db00fabdf6e53858",
       "iterative": "scipy.optimize.brentq (xtol 1e-12 on ln K): the exponent K of the Snyder unit hydrograph's curve that holds 1 mm (runoff.snyder_uh._exponent)"
     },
     {
@@ -1168,7 +1168,7 @@
           "duration_min": 68.80724887376572,
           "lag_time_min": 378.43986880571146,
           "time_to_peak_min": 412.84349324259426,
-          "peak_discharge_m3s_per_mm": 2.5457769401913284,
+          "peak_discharge_m3_per_s_per_mm": 2.5457769401913284,
           "time_base_min": 1275.2276791271247,
           "parameters": {
             "length_km": 15.0,
@@ -1197,7 +1197,7 @@
             2160.0,
             2340.0
           ],
-          "ordinates_m3s_per_mm": [
+          "ordinates_m3_per_s_per_mm": [
             0.0,
             1.2393117105721234,
             2.5457769401913284,
@@ -1232,7 +1232,7 @@
           }
         ]
       },
-      "sha256": "def3c46072fe8be24de095545751262fb7552764aab2c9f54228b37af3ace571",
+      "sha256": "daf1e02ee075b1d66c476b761fbdd40026103b172860abfebd0be30f9122ae98",
       "iterative": "scipy.optimize.brentq (xtol 1e-12 on ln K): the exponent K of the Snyder unit hydrograph's curve that holds 1 mm (runoff.snyder_uh._exponent)"
     }
   ]

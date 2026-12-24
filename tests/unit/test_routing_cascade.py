@@ -98,13 +98,13 @@ class TestExactness:
 
         result = CascadeReach(n, k_min=k).route(
             Hydrograph.from_step(inflow, dt),
-            initial_outflow_m3s=start,
+            initial_outflow_m3_per_s=start,
             extend_min=0.0,
         )
 
         expected, storage = exact_chain(n, k, dt, inflow, first)
         np.testing.assert_allclose(
-            result.outflow.discharge_m3s, expected, rtol=0, atol=1e-10
+            result.outflow.discharge_m3_per_s, expected, rtol=0, atol=1e-10
         )
         assert result.storage_start_m3 == pytest.approx(n * k * first * 60.0)
         assert result.storage_end_m3 == pytest.approx(storage * 60.0, rel=1e-10)
@@ -126,7 +126,7 @@ class TestExactness:
 
         result = CascadeReach(n, k_min=k).route(
             Hydrograph.from_step(inflow, dt),
-            initial_outflow_m3s=start,
+            initial_outflow_m3_per_s=start,
             extend_min=0.0,
         )
 
@@ -147,7 +147,7 @@ class TestExactness:
             beyond, _ = quad(iuh.ordinate, age, np.inf, epsabs=1e-14, epsrel=1e-12)
             # the jump of the inflow at the first ordinate is from `first` to inflow[0]
             expected = inside + first * beyond
-            assert result.outflow.discharge_m3s[j] == pytest.approx(
+            assert result.outflow.discharge_m3_per_s[j] == pytest.approx(
                 expected, rel=0, abs=1e-8
             )
 
@@ -179,14 +179,14 @@ class TestExactness:
             # a hat of unit volume at the second ordinate (height 1/dt, base 2 dt)
             pulse = Hydrograph.from_step([0.0, 1.0 / dt, 0.0], dt)
             result = CascadeReach(n, k_min=k).route(
-                pulse, extend_min=14.0 * k, initial_outflow_m3s=0.0
+                pulse, extend_min=14.0 * k, initial_outflow_m3_per_s=0.0
             )
             times = result.outflow.times_min - dt
             reference = np.array([iuh.ordinate(t) for t in times])
             # volumes are in m3/s * min here: the series is unit flow * time, so the
             # outflow in m3/s is the IUH ordinate [1/min] times one unit of volume
             errors.append(
-                np.abs(result.outflow.discharge_m3s - reference)[times > 0].max()
+                np.abs(result.outflow.discharge_m3_per_s - reference)[times > 0].max()
             )
 
         assert errors[1] < 5e-6
@@ -204,7 +204,7 @@ class TestExactness:
         for _ in range(4):
             expected.append(expected[-1] * math.exp(-1.0) + 1.0 - math.exp(-1.0))
         np.testing.assert_allclose(
-            result.outflow.discharge_m3s, expected, rtol=0, atol=1e-14
+            result.outflow.discharge_m3_per_s, expected, rtol=0, atol=1e-14
         )
 
     def test_a_constant_inflow_into_another_state_follows_the_gamma_distribution(self):
@@ -213,13 +213,13 @@ class TestExactness:
         n, k, dt = 3.4, 20.0, 5.0
         result = CascadeReach(n, k_min=k).route(
             Hydrograph.from_step(np.full(60, 5.0), dt),
-            initial_outflow_m3s=2.0,
+            initial_outflow_m3_per_s=2.0,
             extend_min=0.0,
         )
 
         share = gamma.cdf(dt * np.arange(60) / k, n)
         np.testing.assert_allclose(
-            result.outflow.discharge_m3s, 2.0 + 3.0 * share, rtol=0, atol=1e-12
+            result.outflow.discharge_m3_per_s, 2.0 + 3.0 * share, rtol=0, atol=1e-12
         )
 
     def test_the_trapezoid_recurrence_of_linear_reservoirs_converges_to_it(self):
@@ -234,7 +234,7 @@ class TestExactness:
             )
             scheme = route_muskingum_cascade(inflow, 30.0, 0.0, dt, 3, inflow[0])
             differences.append(
-                np.abs(exact.outflow.discharge_m3s - scheme.outflow).max()
+                np.abs(exact.outflow.discharge_m3_per_s - scheme.outflow).max()
             )
 
         assert differences[0] / differences[1] == pytest.approx(4.0, rel=0.15)
@@ -316,7 +316,7 @@ class TestRouting:
     def test_a_steady_state_is_kept(self):
         result = self.reach().route(Hydrograph.from_step(np.full(12, 7.0), 15.0))
 
-        np.testing.assert_allclose(result.outflow.discharge_m3s, 7.0, rtol=1e-13)
+        np.testing.assert_allclose(result.outflow.discharge_m3_per_s, 7.0, rtol=1e-13)
         assert codes(result) == []
         assert result.storage_start_m3 == pytest.approx(3.5 * 25.0 * 60.0 * 7.0)
         assert result.storage_end_m3 == pytest.approx(result.storage_start_m3)
@@ -331,9 +331,9 @@ class TestRouting:
         def route(values, start=0.0):
             return reach.route(
                 Hydrograph.from_step(values, 6.0),
-                initial_outflow_m3s=start,
+                initial_outflow_m3_per_s=start,
                 extend_min=60.0,
-            ).outflow.discharge_m3s
+            ).outflow.discharge_m3_per_s
 
         np.testing.assert_allclose(route(a + 2.0 * b), route(a) + 2.0 * route(b))
         shifted = route(np.concatenate([[0.0] * 5, a]))
@@ -347,8 +347,8 @@ class TestRouting:
         )
         dry = self.reach().route(Hydrograph.from_step([0.0] * 6, 10.0))
 
-        assert wet.outflow.discharge_m3s.min() >= 0.0
-        assert dry.outflow.discharge_m3s.tolist() == [0.0] * 6
+        assert wet.outflow.discharge_m3_per_s.min() >= 0.0
+        assert dry.outflow.discharge_m3_per_s.tolist() == [0.0] * 6
         assert codes(dry) == []
 
     def test_a_longer_run_extends_a_shorter_one(self):
@@ -357,8 +357,8 @@ class TestRouting:
 
         count = len(short.outflow)
         np.testing.assert_allclose(
-            long.outflow.discharge_m3s[:count],
-            short.outflow.discharge_m3s,
+            long.outflow.discharge_m3_per_s[:count],
+            short.outflow.discharge_m3_per_s,
             rtol=0,
             atol=1e-12,
         )
@@ -367,10 +367,10 @@ class TestRouting:
         result = self.reach().route(self.flood())
 
         assert codes(result) == ["tail_extended"]
-        assert result.outflow.discharge_m3s[-1] < 1e-3 * 90.0
+        assert result.outflow.discharge_m3_per_s[-1] < 1e-3 * 90.0
         assert result.storage_end_m3 < 1e-3 * result.volume_in_m3
         assert result.peak_delay_min > 0.0
-        assert result.peak_attenuation_pct > 0.0
+        assert result.peak_attenuation_percent > 0.0
 
     def test_the_balance_error_is_the_trapezoid_error_of_the_series_and_falls_with_dt(
         self,
@@ -396,10 +396,10 @@ class TestRouting:
 
     def test_the_fft_and_the_direct_convolution_agree(self, monkeypatch):
         inflow = Hydrograph.from_step(random_inflow(5, 300), 3.0)
-        direct = self.reach().route(inflow, extend_min=0.0).outflow.discharge_m3s
+        direct = self.reach().route(inflow, extend_min=0.0).outflow.discharge_m3_per_s
 
         monkeypatch.setattr(cascade_module, "_DIRECT_LIMIT", 0)
-        blocks = self.reach().route(inflow, extend_min=0.0).outflow.discharge_m3s
+        blocks = self.reach().route(inflow, extend_min=0.0).outflow.discharge_m3_per_s
 
         np.testing.assert_allclose(blocks, direct, rtol=0, atol=1e-11)
 
@@ -407,11 +407,11 @@ class TestRouting:
         # a delay of 10^6 min: nothing has come out within a day
         result = CascadeReach(1e6, k_min=1.0).route(
             Hydrograph.from_step([1.0, 5.0, 9.0, 3.0], 60.0),
-            initial_outflow_m3s=2.0,
+            initial_outflow_m3_per_s=2.0,
             extend_min=0.0,
         )
 
-        assert result.outflow.discharge_m3s.tolist() == [2.0, 2.0, 2.0, 2.0]
+        assert result.outflow.discharge_m3_per_s.tolist() == [2.0, 2.0, 2.0, 2.0]
         assert codes(result) == ["tail_truncated"]
 
 
@@ -430,7 +430,9 @@ class TestParameters:
         assert result.parameters["length_km"] == 12.0
         assert result.parameters["celerity_m_per_s"] == 1.0
         np.testing.assert_allclose(
-            result.outflow.discharge_m3s, same.outflow.discharge_m3s, rtol=1e-12
+            result.outflow.discharge_m3_per_s,
+            same.outflow.discharge_m3_per_s,
+            rtol=1e-12,
         )
         assert "length_km" not in same.parameters
 

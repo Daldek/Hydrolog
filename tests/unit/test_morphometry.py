@@ -272,11 +272,11 @@ class TestTerrainAnalysis:
             length_km=12.0,
         )
 
-        slope_pct, slope_m = terrain.watershed_slope()
+        slope_percent, slope_m = terrain.watershed_slope()
 
         # slope_m = 370 / 12000 = 0.0308
         assert abs(slope_m - 0.0308) < 0.001
-        assert abs(slope_pct - 3.08) < 0.1
+        assert abs(slope_percent - 3.08) < 0.1
 
     def test_channel_slope(self):
         """Test channel slope calculation."""
@@ -287,11 +287,11 @@ class TestTerrainAnalysis:
             channel_length_km=15.0,
         )
 
-        slope_pct, slope_m = terrain.channel_slope()
+        slope_percent, slope_m = terrain.channel_slope()
 
         # slope_m = 370 / 15000 = 0.0247
         assert abs(slope_m - 0.0247) < 0.001
-        assert abs(slope_pct - 2.47) < 0.1
+        assert abs(slope_percent - 2.47) < 0.1
 
     def test_get_elevation_parameters(self):
         """Test get_elevation_parameters returns correct dataclass."""
@@ -548,8 +548,8 @@ class TestWatershedParameters:
         assert p.overland_slope_m_per_m is None
         assert p.Lc_km is None
         assert p.manning_n is None
-        assert p.urban_pct is None
-        assert p.forest_pct is None
+        assert p.urban_percent is None
+        assert p.forest_percent is None
 
     def test_new_fields_set_via_constructor(self):
         """New fields can be set via constructor."""
@@ -567,8 +567,8 @@ class TestWatershedParameters:
             overland_slope_m_per_m=0.008,
             Lc_km=8.0,
             manning_n=0.035,
-            urban_pct=10.0,
-            forest_pct=40.0,
+            urban_percent=10.0,
+            forest_percent=40.0,
         )
         assert p.runoff_coeff == 0.6
         assert p.retardance == 0.40
@@ -576,8 +576,8 @@ class TestWatershedParameters:
         assert p.overland_slope_m_per_m == 0.008
         assert p.Lc_km == 8.0
         assert p.manning_n == 0.035
-        assert p.urban_pct == 10.0
-        assert p.forest_pct == 40.0
+        assert p.urban_percent == 10.0
+        assert p.forest_percent == 40.0
 
     # -- from_dict / to_dict round-trip with new fields ------------------
     def test_from_dict_new_fields(self):
@@ -589,15 +589,15 @@ class TestWatershedParameters:
             overland_slope_m_per_m=0.005,
             Lc_km=6.0,
             manning_n=0.04,
-            urban_pct=5.0,
-            forest_pct=55.0,
+            urban_percent=5.0,
+            forest_percent=55.0,
         )
         assert p.runoff_coeff == 0.5
         assert p.retardance == 0.20
         assert p.Lc_km == 6.0
         assert p.manning_n == 0.04
-        assert p.urban_pct == 5.0
-        assert p.forest_pct == 55.0
+        assert p.urban_percent == 5.0
+        assert p.forest_percent == 55.0
 
     def test_to_dict_includes_new_fields(self):
         """to_dict includes new fields when set."""
@@ -626,8 +626,8 @@ class TestWatershedParameters:
             overland_slope_m_per_m=0.008,
             Lc_km=7.5,
             manning_n=0.035,
-            urban_pct=12.0,
-            forest_pct=30.0,
+            urban_percent=12.0,
+            forest_percent=30.0,
         )
         json_str = p1.to_json()
         p2 = WatershedParameters.from_json(json_str)
@@ -638,8 +638,8 @@ class TestWatershedParameters:
         assert p2.overland_slope_m_per_m == p1.overland_slope_m_per_m
         assert p2.Lc_km == p1.Lc_km
         assert p2.manning_n == p1.manning_n
-        assert p2.urban_pct == p1.urban_pct
-        assert p2.forest_pct == p1.forest_pct
+        assert p2.urban_percent == p1.urban_percent
+        assert p2.forest_percent == p1.forest_percent
 
     def test_from_dict_backward_compatible(self):
         """from_dict with old-style dict (no new fields) still works."""
@@ -686,15 +686,15 @@ class TestWatershedParameters:
         with pytest.raises(InvalidParameterError, match="manning_n"):
             self._base_params(manning_n=-0.01)
 
-    def test_invalid_urban_pct_above_100(self):
-        """urban_pct > 100 is rejected."""
-        with pytest.raises(InvalidParameterError, match="urban_pct"):
-            self._base_params(urban_pct=101.0)
+    def test_invalid_urban_percent_above_100(self):
+        """urban_percent > 100 is rejected."""
+        with pytest.raises(InvalidParameterError, match="urban_percent"):
+            self._base_params(urban_percent=101.0)
 
-    def test_invalid_forest_pct_negative(self):
-        """Negative forest_pct is rejected."""
-        with pytest.raises(InvalidParameterError, match="forest_pct"):
-            self._base_params(forest_pct=-1.0)
+    def test_invalid_forest_percent_negative(self):
+        """Negative forest_percent is rejected."""
+        with pytest.raises(InvalidParameterError, match="forest_percent"):
+            self._base_params(forest_percent=-1.0)
 
     # -- calculate_tc: FAA -----------------------------------------------
     def test_calculate_tc_faa(self):

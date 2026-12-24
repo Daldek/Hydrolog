@@ -122,7 +122,7 @@
                 "type": "number"
               },
               "minItems": 1,
-              "description": "Times of the ordinates [min], strictly increasing at a regular step, the same step and first time for every subcatchment; with `discharge_m3s`."
+              "description": "Times of the ordinates [min], strictly increasing at a regular step, the same step and first time for every subcatchment; with `discharge_m3_per_s`."
             },
             "discharge_m3_per_s": {
               "type": "array",
@@ -132,16 +132,6 @@
               },
               "minItems": 1,
               "description": "Discharge at each time [m3/s], not negative; as many values as `times_min`."
-            },
-            "discharge_m3s": {
-              "type": "array",
-              "items": {
-                "type": "number",
-                "minimum": 0
-              },
-              "minItems": 1,
-              "description": "The old name of `discharge_m3_per_s`",
-              "deprecated": true
             },
             "value_column": {
               "type": "string",
@@ -156,28 +146,12 @@
             }
           },
           "dependentRequired": {
+            "times_min": [
+              "discharge_m3_per_s"
+            ],
             "discharge_m3_per_s": [
               "times_min"
-            ],
-            "discharge_m3s": [
-              "times_min"
             ]
-          },
-          "dependentSchemas": {
-            "times_min": {
-              "anyOf": [
-                {
-                  "required": [
-                    "discharge_m3_per_s"
-                  ]
-                },
-                {
-                  "required": [
-                    "discharge_m3s"
-                  ]
-                }
-              ]
-            }
           },
           "not": {
             "anyOf": [
@@ -261,11 +235,6 @@
               },
               {
                 "required": [
-                  "discharge_m3s"
-                ]
-              },
-              {
-                "required": [
                   "value_column"
                 ]
               }
@@ -306,12 +275,6 @@
               "type": "number",
               "minimum": 0,
               "description": "Outflow at the first ordinate [m3/s], not negative; default the first inflow ordinate (steady state)."
-            },
-            "initial_outflow_m3s": {
-              "type": "number",
-              "minimum": 0,
-              "description": "The old name of `initial_outflow_m3_per_s`",
-              "deprecated": true
             },
             "extend_min": {
               "type": "number",
@@ -375,12 +338,6 @@
               "type": "number",
               "minimum": 0,
               "description": "Outflow at the first ordinate [m3/s], not negative; default the first inflow ordinate (steady state)."
-            },
-            "initial_outflow_m3s": {
-              "type": "number",
-              "minimum": 0,
-              "description": "The old name of `initial_outflow_m3_per_s`",
-              "deprecated": true
             },
             "extend_min": {
               "type": "number",
@@ -456,12 +413,6 @@
               "minimum": 0,
               "description": "Outflow at the first ordinate [m3/s], not negative; default the first inflow ordinate (steady state)."
             },
-            "initial_outflow_m3s": {
-              "type": "number",
-              "minimum": 0,
-              "description": "The old name of `initial_outflow_m3_per_s`",
-              "deprecated": true
-            },
             "extend_min": {
               "type": "number",
               "minimum": 0,
@@ -506,12 +457,6 @@
               "type": "number",
               "exclusiveMinimum": 0,
               "description": "Reference discharge [m3/s] at which the celerity and the width are taken; > 0; default the inflow peak."
-            },
-            "reference_discharge_m3s": {
-              "type": "number",
-              "exclusiveMinimum": 0,
-              "description": "The old name of `reference_discharge_m3_per_s`",
-              "deprecated": true
             },
             "attribution": {
               "type": "array",
@@ -564,12 +509,6 @@
               "type": "number",
               "minimum": 0,
               "description": "Outflow at the first ordinate [m3/s], not negative; default the first inflow ordinate (steady state)."
-            },
-            "initial_outflow_m3s": {
-              "type": "number",
-              "minimum": 0,
-              "description": "The old name of `initial_outflow_m3_per_s`",
-              "deprecated": true
             },
             "extend_min": {
               "type": "number",
@@ -647,12 +586,6 @@
               "minimum": 0,
               "description": "Outflow at the first ordinate [m3/s], not negative; default the first inflow ordinate (steady state)."
             },
-            "initial_outflow_m3s": {
-              "type": "number",
-              "minimum": 0,
-              "description": "The old name of `initial_outflow_m3_per_s`",
-              "deprecated": true
-            },
             "extend_min": {
               "type": "number",
               "minimum": 0,
@@ -665,7 +598,7 @@
                 "minimum": 0
               },
               "minItems": 1,
-              "description": "Storage of each row of the table [m3], not decreasing, not negative; from the lowest state. With `outflow_m3s`, instead of `rating_file`."
+              "description": "Storage of each row of the table [m3], not decreasing, not negative; from the lowest state. With `outflow_m3_per_s`, instead of `rating_file`."
             },
             "outflow_m3_per_s": {
               "type": "array",
@@ -675,16 +608,6 @@
               },
               "minItems": 1,
               "description": "Outflow of each row of the table [m3/s], not decreasing, not negative; 0 below a crest. As many values as `storage_m3`."
-            },
-            "outflow_m3s": {
-              "type": "array",
-              "items": {
-                "type": "number",
-                "minimum": 0
-              },
-              "minItems": 1,
-              "description": "The old name of `outflow_m3_per_s`",
-              "deprecated": true
             },
             "stage_m": {
               "type": "array",
@@ -752,12 +675,6 @@
               "minimum": 0,
               "description": "Outflow at the first ordinate [m3/s], not negative; default the first inflow ordinate (steady state)."
             },
-            "initial_outflow_m3s": {
-              "type": "number",
-              "minimum": 0,
-              "description": "The old name of `initial_outflow_m3_per_s`",
-              "deprecated": true
-            },
             "extend_min": {
               "type": "number",
               "minimum": 0,
@@ -770,7 +687,7 @@
                 "minimum": 0
               },
               "minItems": 1,
-              "description": "Storage of each row of the table [m3], not decreasing, not negative; from the lowest state. With `outflow_m3s`, instead of `rating_file`."
+              "description": "Storage of each row of the table [m3], not decreasing, not negative; from the lowest state. With `outflow_m3_per_s`, instead of `rating_file`."
             },
             "outflow_m3_per_s": {
               "type": "array",
@@ -780,16 +697,6 @@
               },
               "minItems": 1,
               "description": "Outflow of each row of the table [m3/s], not decreasing, not negative; 0 below a crest. As many values as `storage_m3`."
-            },
-            "outflow_m3s": {
-              "type": "array",
-              "items": {
-                "type": "number",
-                "minimum": 0
-              },
-              "minItems": 1,
-              "description": "The old name of `outflow_m3_per_s`",
-              "deprecated": true
             },
             "stage_m": {
               "type": "array",
@@ -967,18 +874,8 @@
         "urban_percent": {
           "type": "number"
         },
-        "urban_pct": {
-          "type": "number",
-          "deprecated": true,
-          "description": "The old name of `urban_percent`"
-        },
         "forest_percent": {
           "type": "number"
-        },
-        "forest_pct": {
-          "type": "number",
-          "deprecated": true,
-          "description": "The old name of `forest_percent`"
         },
         "flow_path_length_km": {
           "type": "number"
@@ -1070,7 +967,7 @@
               "enum": [
                 "lutz"
               ],
-              "description": "Nash: how n and K are estimated from the watershed instead of being given (`nash_n`, `nash_k_min`); lutz: the Lutz method (1984, after KZGW 2017) from the watershed fields: the length L of the longest flow path (`flow_path_length_km`), the equal-area slope Jg of its longitudinal profile (`flow_path_equal_area_slope_m_per_m`), `Lc_km`, `manning_n`, and `urban_pct` and `forest_pct` (0 without them). Needs `watershed` or `watershed_file`."
+              "description": "Nash: how n and K are estimated from the watershed instead of being given (`nash_n`, `nash_k_min`); lutz: the Lutz method (1984, after KZGW 2017) from the watershed fields: the length L of the longest flow path (`flow_path_length_km`), the equal-area slope Jg of its longitudinal profile (`flow_path_equal_area_slope_m_per_m`), `Lc_km`, `manning_n`, and `urban_percent` and `forest_percent` (0 without them). Needs `watershed` or `watershed_file`."
             },
             "clark_r_min": {
               "type": "number",
@@ -1114,20 +1011,9 @@
           "type": "object",
           "required": [
             "kind",
+            "hyetograph_type",
             "total_mm",
             "duration_min"
-          ],
-          "anyOf": [
-            {
-              "required": [
-                "hyetograph_type"
-              ]
-            },
-            {
-              "required": [
-                "hietogram_type"
-              ]
-            }
           ],
           "properties": {
             "kind": {
@@ -1142,17 +1028,6 @@
                 "euler_ii"
               ],
               "description": "Temporal distribution of the rainfall; `alpha`, `beta` apply to beta, `peak_position` to triangular, `depth_duration_mm` to euler_ii."
-            },
-            "hietogram_type": {
-              "type": "string",
-              "enum": [
-                "block",
-                "triangular",
-                "beta",
-                "euler_ii"
-              ],
-              "description": "Deprecated name of `hyetograph_type` (Hydrolog 0.11.0 and older), read with the notice `deprecated`; given beside it, both must be the same.",
-              "deprecated": true
             },
             "total_mm": {
               "type": "number",

@@ -25,13 +25,13 @@ symmetries = []
 name = "discharge"
 
 [properties.scalings.inputs]
-inflow_m3s = 1.0
+inflow_m3_per_s = 1.0
 table_storage_m3 = 1.0
-table_outflow_m3s = 1.0
-initial_outflow_m3s = 1.0
+table_outflow_m3_per_s = 1.0
+initial_outflow_m3_per_s = 1.0
 
 [properties.scalings.outputs]
-outflow_m3s = 1.0
+outflow_m3_per_s = 1.0
 storage_m3 = 1.0
 last_pool_storage_m3 = 1.0
 storage_peak_m3 = 1.0
@@ -107,7 +107,7 @@ locator = "chapter 9, modified Puls, eq. 9-12"
 url = "https://www.publications.usace.army.mil/Portals/76/Publications/EngineerManuals/EM_1110-2-1417.pdf"
 
 [[variables]]
-name = "inflow_m3s"
+name = "inflow_m3_per_s"
 symbol = "I_t"
 unit = "m3/s"
 kind = "real_array"
@@ -189,7 +189,7 @@ access = "open"
 locator = "tables up to 2.87e6 m3: NEH 630 ch. 17 example 17-2, 1,174.5 ft3/s-d; the catalog's pond, 255,000 m3 (tests/fixtures/pond_rating.csv)"
 
 [[variables]]
-name = "table_outflow_m3s"
+name = "table_outflow_m3_per_s"
 symbol = "O_i"
 unit = "m3/s"
 kind = "real_array"
@@ -242,7 +242,7 @@ access = "open"
 locator = "1 (a pond or a reservoir, the default of LevelPoolReach) to 6 pools in the tests of the reach"
 
 [[variables]]
-name = "initial_outflow_m3s"
+name = "initial_outflow_m3_per_s"
 symbol = "O_0"
 unit = "m3/s"
 kind = "real"
@@ -365,7 +365,7 @@ locator = "Required Parameters: the storage vs. discharge relationship is a pair
 url = "https://www.hec.usace.army.mil/confluence/hmsdocs/hmstrm/channel-flow/modified-puls-model"
 
 [[outputs]]
-name = "outflow_m3s"
+name = "outflow_m3_per_s"
 unit = "m3/s"
 kind = "real_array"
 symbol = "O_t"
@@ -437,7 +437,7 @@ test = "dt <= 2 min(dS/dO) / N on the segments the run reaches: precondition tim
 [[traps]]
 name = "gap_propagation"
 description = "A gap (NaN) that propagates through a sum, a convolution or a moving window."
-test = "type cases inflow_m3s-nan_element, table_storage_m3-nan_element and table_outflow_m3s-nan_element: a gap is refused, the recurrence would carry it to every later ordinate"
+test = "type cases inflow_m3_per_s-nan_element, table_storage_m3-nan_element and table_outflow_m3_per_s-nan_element: a gap is refused, the recurrence would carry it to every later ordinate"
 
 [[traps]]
 name = "many_small_terms"

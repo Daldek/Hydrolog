@@ -21,7 +21,6 @@ from szkarpawa import (
     cite,
 )
 
-from hydrolog._former_names import takes_former_names
 from hydrolog.catalog.inputs import load_series
 from hydrolog.catalog.notices import notice
 from hydrolog.exceptions import InputDataError
@@ -205,7 +204,6 @@ def load_precipitation_depths(
     return depths, series.unit_notices()
 
 
-@takes_former_names("scs effective")
 def scs_effective(
     *,
     cn: float,

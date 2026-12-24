@@ -616,12 +616,12 @@ def _nrcs_min(length_km: float, slope_m_per_m: float, cn: float) -> float:
     """NEH 630-15 eq. 15-4b [h] in feet, inches and percent, returned in minutes."""
     length_ft = convert(length_km, "km", "ft")
     retention_in = NRCS.constant("s_scale") / cn - NRCS.constant("s_offset")
-    slope_pct = NRCS.constant("percent") * slope_m_per_m
+    slope_percent = NRCS.constant("percent") * slope_m_per_m
     tc_h = float(
         length_ft ** NRCS.constant("length_exponent")
         * (retention_in + NRCS.constant("retention_shift"))
         ** NRCS.constant("retention_exponent")
-        / (NRCS.constant("tc_denominator") * math.sqrt(slope_pct))
+        / (NRCS.constant("tc_denominator") * math.sqrt(slope_percent))
     )
     return convert(tc_h, "h", "min")
 
@@ -1073,12 +1073,12 @@ GIANDOTTI: Final = FormulaSpec(
 def _faa_min(length_km: float, slope_m_per_m: float, runoff_coeff: float) -> float:
     """AC 150/5320-5B fig. 7 [min] in feet and percent."""
     length_ft = convert(length_km, "km", "ft")
-    slope_pct = FAA.constant("percent") * slope_m_per_m
+    slope_percent = FAA.constant("percent") * slope_m_per_m
     return (
         FAA.constant("faa_coefficient")
         * (FAA.constant("c_offset") - runoff_coeff)
         * math.sqrt(length_ft)
-        / math.cbrt(slope_pct)
+        / math.cbrt(slope_percent)
     )
 
 

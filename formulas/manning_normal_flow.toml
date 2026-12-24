@@ -20,7 +20,7 @@ conservation = []
 symmetries = []
 
 [properties.monotonic]
-discharge_m3s = 1
+discharge_m3_per_s = 1
 slope_m_per_m = -1
 manning_n = 1
 
@@ -28,7 +28,7 @@ manning_n = 1
 name = "length"
 
 [properties.scalings.inputs]
-discharge_m3s = 9.0
+discharge_m3_per_s = 9.0
 bottom_width_m = 3.0
 manning_n = -1.0
 
@@ -47,7 +47,7 @@ rel = 1e-12
 name = "time"
 
 [properties.scalings.inputs]
-discharge_m3s = -1.0
+discharge_m3_per_s = -1.0
 manning_n = 1.0
 
 [properties.scalings.outputs]
@@ -62,7 +62,7 @@ rel = 1e-12
 name = "slope"
 
 [properties.scalings.inputs]
-discharge_m3s = 1.0
+discharge_m3_per_s = 1.0
 slope_m_per_m = 2.0
 
 [properties.scalings.outputs]
@@ -118,7 +118,7 @@ citation = "Manning, R. (1891). On the flow of water in open channels and pipes,
 access = "author-provided"
 
 [[variables]]
-name = "discharge_m3s"
+name = "discharge_m3_per_s"
 symbol = "Q"
 unit = "m3/s"
 kind = "real"
@@ -347,7 +347,7 @@ low_inclusive = false
 [[traps]]
 name = "singular_at_bound"
 description = "log, sqrt or a negative or fractional power of an input at a bound of its range."
-test = "ln b and ln z of a triangle (b = 0) and of a rectangle (z = 0) are minus infinity, which logaddexp takes: range cases bottom_width_m-physical_low and side_slope_m_per_m-physical_low give finite flows; ln Q and S^(1/2) at their open lower ends: range cases discharge_m3s-physical_low_inside and slope_m_per_m-physical_low_inside, a finite flow or the precondition representable_flow"
+test = "ln b and ln z of a triangle (b = 0) and of a rectangle (z = 0) are minus infinity, which logaddexp takes: range cases bottom_width_m-physical_low and side_slope_m_per_m-physical_low give finite flows; ln Q and S^(1/2) at their open lower ends: range cases discharge_m3_per_s-physical_low_inside and slope_m_per_m-physical_low_inside, a finite flow or the precondition representable_flow"
 
 [[traps]]
 name = "exp_overflow"

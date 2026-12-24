@@ -26,13 +26,13 @@ name = "time"
 
 [properties.scalings.inputs]
 time_to_peak_min = 1.0
-peak_discharge_m3s = -1.0
+peak_discharge_m3_per_s = -1.0
 timestep_min = 1.0
 total_duration_min = 1.0
 
 [properties.scalings.outputs]
 times_min = 1.0
-ordinates_m3s = -1.0
+ordinates_m3_per_s = -1.0
 
 [properties.scalings.tolerance]
 reason = "doubling every time and halving the peak keeps qpR tpR, K and the grid in units of tpR exactly in binary, but for subnormal ordinates"
@@ -44,10 +44,10 @@ name = "area"
 
 [properties.scalings.inputs]
 area_km2 = 1.0
-peak_discharge_m3s = 1.0
+peak_discharge_m3_per_s = 1.0
 
 [properties.scalings.outputs]
-ordinates_m3s = 1.0
+ordinates_m3_per_s = 1.0
 
 [properties.scalings.tolerance]
 reason = "doubling the area and the peak keeps K and doubles every ordinate exactly in binary, but for subnormal ordinates"
@@ -137,7 +137,7 @@ access = "open"
 locator = "the corners of the typical ranges of the spec snyder: areas of 0.0003 to 250 km2, L and Lc of 0.05 to 29 km (Lc <= L), Ct 1.35 to 1.65, Cp 0.4 to 0.8 and D of 5 to 60 min give tpR of 16.6 to 758 min"
 
 [[variables]]
-name = "peak_discharge_m3s"
+name = "peak_discharge_m3_per_s"
 symbol = "q_{pR}"
 unit = "m3/s per mm"
 kind = "real"
@@ -256,7 +256,7 @@ low = 0.0
 low_inclusive = true
 
 [[outputs]]
-name = "ordinates_m3s"
+name = "ordinates_m3_per_s"
 unit = "m3/s per mm"
 kind = "real_array"
 symbol = "q_k"

@@ -1,7 +1,7 @@
 """The hydrograph table: a discharge series at a regular time step.
 
 :class:`Hydrograph` is what every routing model takes and gives (ADR-0008): ordinates
-``discharge_m3s`` [m3/s] at ``times_min`` [min], at a strictly regular step, never
+``discharge_m3_per_s`` [m3/s] at ``times_min`` [min], at a strictly regular step, never
 negative. It is immutable. The step is the one place where a routing scheme meets the
 data, so an irregular table is rejected instead of being resampled silently.
 
@@ -19,7 +19,7 @@ from numpy.typing import ArrayLike, NDArray
 from szkarpawa import JsonResultMixin
 from szkarpawa.nogat_formulas import FormulaSpec, Source, TierBSpec, convert
 
-from hydrolog._field_names import PresentName
+from hydrolog._field_names import FormerName, takes_former_fields
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.routing._checks import as_array
 
@@ -45,7 +45,7 @@ class TableProblem:
     Attributes
     ----------
     option : str
-        The option the problem belongs to: ``"times_min"`` or ``"discharge_m3s"``.
+        The option the problem belongs to: ``"times_min"`` or ``"discharge_m3_per_s"``.
     reason : str
         ``wrong_type``, ``length_mismatch``, ``too_short``, ``not_finite``,
         ``not_increasing``, ``irregular_step`` or ``negative``.
@@ -62,7 +62,7 @@ class TableProblem:
 
 
 def check_table(
-    times_min: NDArray[np.float64], discharge_m3s: NDArray[np.float64]
+    times_min: NDArray[np.float64], discharge_m3_per_s: NDArray[np.float64]
 ) -> TableProblem | None:
     """Find the first problem of a hydrograph table.
 
@@ -70,7 +70,7 @@ def check_table(
     ----------
     times_min : numpy.ndarray
         Times [min].
-    discharge_m3s : numpy.ndarray
+    discharge_m3_per_s : numpy.ndarray
         Discharges [m3/s].
 
     Returns
@@ -85,17 +85,17 @@ def check_table(
         return TableProblem(
             "times_min", "wrong_type", "times_min must be a flat list of numbers", {}
         )
-    if discharge_m3s.ndim != 1:
+    if discharge_m3_per_s.ndim != 1:
         return TableProblem(
-            "discharge_m3s",
+            "discharge_m3_per_s",
             "wrong_type",
-            "discharge_m3s must be a flat list of numbers",
+            "discharge_m3_per_s must be a flat list of numbers",
             {},
         )
-    n_times, n_values = len(times_min), len(discharge_m3s)
+    n_times, n_values = len(times_min), len(discharge_m3_per_s)
     if n_times != n_values:
         return TableProblem(
-            "discharge_m3s",
+            "discharge_m3_per_s",
             "length_mismatch",
             f"{n_values} discharges for {n_times} times",
             {"times": n_times, "discharges": n_values},
@@ -107,7 +107,10 @@ def check_table(
             "a hydrograph needs at least two ordinates to have a time step",
             {"ordinates": n_times},
         )
-    for name, values in (("times_min", times_min), ("discharge_m3s", discharge_m3s)):
+    for name, values in (
+        ("times_min", times_min),
+        ("discharge_m3_per_s", discharge_m3_per_s),
+    ):
         broken = ~np.isfinite(values)
         if broken.any():
             index = int(np.argmax(broken))
@@ -144,15 +147,15 @@ def check_table(
                 "found_step_min": float(steps[index - 1]),
             },
         )
-    negative = discharge_m3s < 0.0
+    negative = discharge_m3_per_s < 0.0
     if negative.any():
         index = int(np.argmax(negative))
         return TableProblem(
-            "discharge_m3s",
+            "discharge_m3_per_s",
             "negative",
-            f"discharge_m3s must not be negative; discharge_m3s[{index}] = "
-            f"{discharge_m3s[index]:g}",
-            {"index": index, "value": float(discharge_m3s[index])},
+            f"discharge_m3_per_s must not be negative; discharge_m3_per_s[{index}] = "
+            f"{discharge_m3_per_s[index]:g}",
+            {"index": index, "value": float(discharge_m3_per_s[index])},
         )
     return None
 
@@ -166,41 +169,42 @@ class Hydrograph(JsonResultMixin):
     times_min : array_like
         Times of the ordinates [min], strictly increasing at a regular step (every
         step within :data:`STEP_TOLERANCE` of the mean step); at least two.
-    discharge_m3s : array_like
+    discharge_m3_per_s : array_like
         Discharge at each time [m3/s]; finite and not negative.
 
     Attributes
     ----------
     times_min : numpy.ndarray
         The times (a read-only copy).
-    discharge_m3s : numpy.ndarray
+    discharge_m3_per_s : numpy.ndarray
         The discharges (a read-only copy).
 
     Raises
     ------
     InvalidParameterError
         If the table breaks a rule of :func:`check_table`; ``details.option`` is
-        ``times_min`` or ``discharge_m3s`` and ``details.reason`` the rule.
+        ``times_min`` or ``discharge_m3_per_s`` and ``details.reason`` the rule.
 
     Examples
     --------
     >>> hydrograph = Hydrograph([0.0, 30.0, 60.0], [0.0, 12.0, 4.0])
-    >>> hydrograph.peak_discharge_m3s, hydrograph.time_to_peak_min
+    >>> hydrograph.peak_discharge_m3_per_s, hydrograph.time_to_peak_min
     (12.0, 30.0)
     >>> hydrograph.volume_m3
     25200.0
     """
 
     times_min: NDArray[np.float64]
-    discharge_m3s: NDArray[np.float64]
+    discharge_m3_per_s: NDArray[np.float64]
 
-    discharge_m3_per_s = PresentName("discharge_m3s")
-    peak_discharge_m3_per_s = PresentName("peak_discharge_m3s")
+    discharge_m3s = FormerName("discharge_m3_per_s")
+    peak_discharge_m3s = FormerName("peak_discharge_m3_per_s")
 
-    def __init__(self, times_min: ArrayLike, discharge_m3s: ArrayLike) -> None:
+    @takes_former_fields
+    def __init__(self, times_min: ArrayLike, discharge_m3_per_s: ArrayLike) -> None:
         """Validate the table and keep read-only copies of the arrays."""
         times = as_array(times_min, "times_min")
-        discharge = as_array(discharge_m3s, "discharge_m3s")
+        discharge = as_array(discharge_m3_per_s, "discharge_m3_per_s")
         problem = check_table(times, discharge)
         if problem is not None:
             raise InvalidParameterError(
@@ -214,17 +218,17 @@ class Hydrograph(JsonResultMixin):
         times.flags.writeable = False
         discharge.flags.writeable = False
         object.__setattr__(self, "times_min", times)
-        object.__setattr__(self, "discharge_m3s", discharge)
+        object.__setattr__(self, "discharge_m3_per_s", discharge)
 
     @classmethod
     def from_step(
-        cls, discharge_m3s: ArrayLike, timestep_min: float, start_min: float = 0.0
+        cls, discharge_m3_per_s: ArrayLike, timestep_min: float, start_min: float = 0.0
     ) -> Hydrograph:
         """Build a hydrograph from its ordinates and a step.
 
         Parameters
         ----------
-        discharge_m3s : array_like
+        discharge_m3_per_s : array_like
             Discharges [m3/s].
         timestep_min : float
             Time step [min], > 0.
@@ -236,7 +240,7 @@ class Hydrograph(JsonResultMixin):
         Hydrograph
             ``times_min = start_min + timestep_min * [0, 1, ...]``.
         """
-        discharge = as_array(discharge_m3s, "discharge_m3s")
+        discharge = as_array(discharge_m3_per_s, "discharge_m3_per_s")
         return cls(start_min + timestep_min * np.arange(len(discharge)), discharge)
 
     def __len__(self) -> int:
@@ -259,19 +263,19 @@ class Hydrograph(JsonResultMixin):
         return float(self.times_min[-1] - self.times_min[0])
 
     @property
-    def peak_discharge_m3s(self) -> float:
+    def peak_discharge_m3_per_s(self) -> float:
         """float: the largest ordinate [m3/s]."""
-        return float(self.discharge_m3s.max())
+        return float(self.discharge_m3_per_s.max())
 
     @property
     def time_to_peak_min(self) -> float:
         """float: time of the first largest ordinate [min]."""
-        return float(self.times_min[int(np.argmax(self.discharge_m3s))])
+        return float(self.times_min[int(np.argmax(self.discharge_m3_per_s))])
 
     @property
     def volume_m3(self) -> float:
         """float: volume under the hydrograph by the trapezoid rule [m3]."""
-        values = self.discharge_m3s
+        values = self.discharge_m3_per_s
         area = 0.5 * (values[0] + values[-1]) + values[1:-1].sum()
         return float(area) * self.timestep_min * _SECONDS_PER_MINUTE
 
@@ -293,11 +297,11 @@ class Hydrograph(JsonResultMixin):
         """
         if steps <= 0:
             return self
-        level = float(self.discharge_m3s[-1]) if value is None else value
+        level = float(self.discharge_m3_per_s[-1]) if value is None else value
         added = self.times_min[-1] + self.timestep_min * np.arange(1, steps + 1)
         return Hydrograph(
             np.concatenate([self.times_min, added]),
-            np.concatenate([self.discharge_m3s, np.full(steps, level)]),
+            np.concatenate([self.discharge_m3_per_s, np.full(steps, level)]),
         )
 
     def refined(self, factor: int) -> Hydrograph:
@@ -318,7 +322,7 @@ class Hydrograph(JsonResultMixin):
         """
         if factor <= 1:
             return self
-        values = self.discharge_m3s
+        values = self.discharge_m3_per_s
         weights = np.tile(np.arange(factor) / factor, len(values) - 1)
         fine = np.repeat(values[:-1], factor) + np.repeat(np.diff(values), factor) * (
             weights
@@ -335,17 +339,18 @@ class Hydrograph(JsonResultMixin):
         Returns
         -------
         str
-            ``time_min,discharge_m3s`` and the rows; UTF-8, ``"\n"`` line ends, every
-            number in its shortest exact form (it reads back unchanged), the format of
-            the hydrograph tables that the ``route`` commands read and write.
+            ``time_min,discharge_m3_per_s`` and the rows; CRLF line ends (Nogat
+            DAT-6.2), every number in its shortest exact form (it reads back
+            unchanged), the format of the hydrograph tables that the ``route`` commands
+            read and write.
         """
         rows = [
             f"{time!r},{value!r}"
             for time, value in zip(
-                self.times_min.tolist(), self.discharge_m3s.tolist(), strict=True
+                self.times_min.tolist(), self.discharge_m3_per_s.tolist(), strict=True
             )
         ]
-        return "\n".join(["time_min,discharge_m3s", *rows]) + "\n"
+        return "\r\n".join(["time_min,discharge_m3_per_s", *rows]) + "\r\n"
 
 
 _CONVENTIONS = Source(

@@ -1419,7 +1419,7 @@
     },
     {
       "check": null,
-      "computation_version": 3,
+      "computation_version": 4,
       "description": "Design hydrograph from a hyetograph or rainfall series, SCS-CN and a unit hydrograph (`uh_model`). Catchment: a watershed or `area_km2` + `cn`. Not for observed series (Obserwator) or losses only (`scs effective`). Returns peak, volume, balance, series.",
       "effects": {
         "destructive": false,
@@ -1438,7 +1438,7 @@
         {
           "call": "hydrolog hydrograph generate --watershed '{\"name\":\"Potok Młynówka\",\"area_km2\":45.3,\"perimeter_km\":32.1,\"length_km\":12.5,\"elevation_min_m\":150.0,\"elevation_max_m\":520.0,\"mean_slope_m_per_m\":0.025,\"cn\":72,\"flow_path_length_km\":12.5,\"flow_path_slope_m_per_m\":0.025}' --tc-method kirpich --hyetograph-type beta --total-mm 50 --duration-min 60 --timestep-min 5 --uh-model scs",
           "result": {
-            "peak_discharge_m3s": 54.9772,
+            "peak_discharge_m3_per_s": 54.9772,
             "runoff_coefficient": 0.141794,
             "time_to_peak_min": 95.0,
             "total_volume_m3": 321296.0,
@@ -1448,7 +1448,7 @@
         {
           "call": "hydrolog hydrograph generate --area-km2 45.3 --cn 72 --tc-min 90 --amc III --hyetograph-type euler_ii --duration-min 120 --depth-duration-mm '{\"5\":8.48,\"10\":12.16,\"15\":14.49,\"30\":18.82,\"45\":21.58,\"60\":23.66,\"90\":26.75,\"120\":29.08}'",
           "result": {
-            "peak_discharge_m3s": 48.8367,
+            "peak_discharge_m3_per_s": 48.8367,
             "runoff_coefficient": 0.239582,
             "time_to_peak_min": 110.0,
             "total_volume_m3": 315806.0,
@@ -1458,7 +1458,7 @@
         {
           "call": "hydrolog hydrograph generate --area-km2 45 --cn 72 --depths-mm 5,10,15,10,5,3 --timestep-min 10 --uh-model nash --nash-n 3 --nash-k-min 48",
           "result": {
-            "peak_discharge_m3s": 26.245,
+            "peak_discharge_m3_per_s": 26.245,
             "runoff_coefficient": 0.130841,
             "time_to_peak_min": 140.0,
             "total_volume_m3": 282608.0,
@@ -1468,7 +1468,7 @@
         {
           "call": "hydrolog hydrograph generate --area-km2 45.3 --cn 72 --tc-min 120 --hyetograph-type beta --total-mm 50 --duration-min 60 --timestep-min 10 --uh-model clark --clark-r-tc-ratio 0.5",
           "result": {
-            "peak_discharge_m3s": 40.8483,
+            "peak_discharge_m3_per_s": 40.8483,
             "runoff_coefficient": 0.141794,
             "time_to_peak_min": 120.0,
             "total_volume_m3": 321163.0,
@@ -1478,7 +1478,7 @@
         {
           "call": "hydrolog hydrograph generate --area-km2 100 --cn 72 --hyetograph-type beta --total-mm 50 --duration-min 60 --timestep-min 10 --uh-model snyder --snyder-length-km 15 --snyder-centroid-length-km 8",
           "result": {
-            "peak_discharge_m3s": 19.2868,
+            "peak_discharge_m3_per_s": 19.2868,
             "runoff_coefficient": 0.141794,
             "time_to_peak_min": 390.0,
             "total_volume_m3": 708968.0,
@@ -1486,10 +1486,10 @@
           }
         },
         {
-          "call": "hydrolog hydrograph generate --watershed '{\"name\":\"Potok Młynówka\",\"area_km2\":45.3,\"perimeter_km\":32.1,\"length_km\":12.5,\"elevation_min_m\":150.0,\"elevation_max_m\":520.0,\"mean_slope_m_per_m\":0.025,\"cn\":72,\"flow_path_length_km\":12.5,\"flow_path_slope_m_per_m\":0.025,\"flow_path_equal_area_slope_m_per_m\":0.0185,\"Lc_km\":6.0,\"manning_n\":0.035,\"forest_pct\":40.0}' --hyetograph-type beta --total-mm 50 --duration-min 60 --timestep-min 10 --uh-model nash --nash-estimation lutz",
+          "call": "hydrolog hydrograph generate --watershed '{\"name\":\"Potok Młynówka\",\"area_km2\":45.3,\"perimeter_km\":32.1,\"length_km\":12.5,\"elevation_min_m\":150.0,\"elevation_max_m\":520.0,\"mean_slope_m_per_m\":0.025,\"cn\":72,\"flow_path_length_km\":12.5,\"flow_path_slope_m_per_m\":0.025,\"flow_path_equal_area_slope_m_per_m\":0.0185,\"Lc_km\":6.0,\"manning_n\":0.035,\"forest_percent\":40.0}' --hyetograph-type beta --total-mm 50 --duration-min 60 --timestep-min 10 --uh-model nash --nash-estimation lutz",
           "result": {
             "nash_estimation": "lutz",
-            "peak_discharge_m3s": 19.6377,
+            "peak_discharge_m3_per_s": 19.6377,
             "time_to_peak_min": 200.0,
             "total_volume_m3": 321161.0,
             "uh_model": "nash",
@@ -1555,7 +1555,7 @@
               "flow_path_equal_area_slope_m_per_m": 0.0185,
               "flow_path_length_km": 12.5,
               "flow_path_slope_m_per_m": 0.025,
-              "forest_pct": 40.0,
+              "forest_percent": 40.0,
               "length_km": 12.5,
               "manning_n": 0.035,
               "mean_slope_m_per_m": 0.025,
@@ -2018,7 +2018,7 @@
           "unit": "min"
         },
         {
-          "description": "Nash: how n and K are estimated from the watershed instead of being given (`nash_n`, `nash_k_min`); lutz: the Lutz method (1984, after KZGW 2017) from the watershed fields: the length L of the longest flow path (`flow_path_length_km`), the equal-area slope Jg of its longitudinal profile (`flow_path_equal_area_slope_m_per_m`), `Lc_km`, `manning_n`, and `urban_pct` and `forest_pct` (0 without them). Needs `watershed` or `watershed_file`.",
+          "description": "Nash: how n and K are estimated from the watershed instead of being given (`nash_n`, `nash_k_min`); lutz: the Lutz method (1984, after KZGW 2017) from the watershed fields: the length L of the longest flow path (`flow_path_length_km`), the equal-area slope Jg of its longitudinal profile (`flow_path_equal_area_slope_m_per_m`), `Lc_km`, `manning_n`, and `urban_percent` and `forest_percent` (0 without them). Needs `watershed` or `watershed_file`.",
           "enum": [
             {
               "meaning": "Lutz (1984, after KZGW 2017): n and K from the main stream from the divide (the longest flow path, its length and the equal-area slope of its profile), Lc, Manning's n and the urban and forest shares.",
@@ -2030,7 +2030,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Nash: estymacja n i K ze zlewni zamiast podanych `nash_n` i `nash_k_min`; lutz: metoda Lutza (1984, za KZGW 2017) z pól zlewni: długość L najdłuższej drogi spływu (`flow_path_length_km`), spadek wyrównany Jg jej profilu podłużnego (`flow_path_equal_area_slope_m_per_m`), `Lc_km`, `manning_n` oraz `urban_pct` i `forest_pct` (bez nich 0). Wymaga `watershed` lub `watershed_file`.",
+              "description": "Nash: estymacja n i K ze zlewni zamiast podanych `nash_n` i `nash_k_min`; lutz: metoda Lutza (1984, za KZGW 2017) z pól zlewni: długość L najdłuższej drogi spływu (`flow_path_length_km`), spadek wyrównany Jg jej profilu podłużnego (`flow_path_equal_area_slope_m_per_m`), `Lc_km`, `manning_n` oraz `urban_percent` i `forest_percent` (bez nich 0). Wymaga `watershed` lub `watershed_file`.",
               "enum": {
                 "lutz": "Lutz (1984, za KZGW 2017): n i K z cieku głównego od działu wodnego (najdłuższej drogi spływu, jej długości i spadku wyrównanego profilu), Lc, n Manninga oraz udziału terenów zurbanizowanych i lasów."
               }
@@ -2737,7 +2737,7 @@
     },
     {
       "check": null,
-      "computation_version": 3,
+      "computation_version": 4,
       "description": "Power-law rating curve by least squares on Q from levels H (cm or m) and discharges Q [m³/s], optional outlier removal; dated pairs also for chosen years and periods. Zones: `hydrometrics water-level-zones`. Needs 3+ pairs (NaN pairs skipped); under 12 give a notice (WMO-No. 1044); pairs without a least-squares minimum are refused.",
       "effects": {
         "destructive": false,
@@ -2798,13 +2798,13 @@
             "n_points": 1446,
             "periods": [
               {
-                "discharge_at_reference_m3s": 4.33883,
+                "discharge_at_reference_m3_per_s": 4.33883,
                 "first_year": 2020,
                 "last_year": 2020,
                 "n_pairs": 366
               }
             ],
-            "reference_discharge_m3s": 4.345,
+            "reference_discharge_m3_per_s": 4.345,
             "reference_level": 75.0
           }
         }
@@ -3081,7 +3081,7 @@
     },
     {
       "check": null,
-      "computation_version": 3,
+      "computation_version": 4,
       "description": "Limits of the low (NTW), medium (STW) and high (WTW) stages from classes of `bin_width`: NTW to the most frequent stage, STW to where a parallel to the chord of the duration curve touches it. For a stage–discharge relation use `hydrometrics rating-curve`. Limits are in the unit of the levels.",
       "effects": {
         "destructive": false,
@@ -4151,7 +4151,7 @@
     },
     {
       "check": "report generate",
-      "computation_version": 3,
+      "computation_version": 4,
       "description": "Compute the hydrograph exactly like `hydrograph generate` (same options) and write a Polish Markdown report with formulas, tables and the water balance to `output`; without `output` the result carries its text as `markdown`. Use for documentation; for the numbers only use `hydrograph generate`. Tables are cut to `max_table_rows`.",
       "effects": {
         "destructive": true,
@@ -4173,7 +4173,7 @@
           "call": "hydrolog report generate --output raport.md --watershed-file tests/fixtures/watershed_example.json --tc-method kirpich --hyetograph-type beta --total-mm 50 --duration-min 60 --timestep-min 5 --uh-model scs",
           "result": {
             "cn_used": 72,
-            "peak_discharge_m3s": 47.0856,
+            "peak_discharge_m3_per_s": 47.0856,
             "time_to_peak_min": 110.0,
             "total_precipitation_mm": 50.0,
             "watershed_name": "Zlewnia Przykładowa"
@@ -4183,7 +4183,7 @@
           "call": "hydrolog report generate --output raport.md --watershed-name 'Zlewnia testowa' --area-km2 45 --cn 72 --depths-mm 5,10,15,10,5,3 --timestep-min 10 --uh-model nash --nash-n 3 --nash-k-min 48 --max-table-rows 20",
           "result": {
             "cn_used": 72.0,
-            "peak_discharge_m3s": 26.245,
+            "peak_discharge_m3_per_s": 26.245,
             "time_to_peak_min": 140.0,
             "total_precipitation_mm": 48.0,
             "watershed_name": "Zlewnia testowa"
@@ -4194,7 +4194,7 @@
           "result": {
             "cn_used": 75.0,
             "output_path": null,
-            "peak_discharge_m3s": 40.9326,
+            "peak_discharge_m3_per_s": 40.9326,
             "time_to_peak_min": 70.0,
             "watershed_name": "Zlewnia"
           }
@@ -4701,7 +4701,7 @@
           "unit": "min"
         },
         {
-          "description": "Nash: how n and K are estimated from the watershed instead of being given (`nash_n`, `nash_k_min`); lutz: the Lutz method (1984, after KZGW 2017) from the watershed fields: the length L of the longest flow path (`flow_path_length_km`), the equal-area slope Jg of its longitudinal profile (`flow_path_equal_area_slope_m_per_m`), `Lc_km`, `manning_n`, and `urban_pct` and `forest_pct` (0 without them). Needs `watershed` or `watershed_file`.",
+          "description": "Nash: how n and K are estimated from the watershed instead of being given (`nash_n`, `nash_k_min`); lutz: the Lutz method (1984, after KZGW 2017) from the watershed fields: the length L of the longest flow path (`flow_path_length_km`), the equal-area slope Jg of its longitudinal profile (`flow_path_equal_area_slope_m_per_m`), `Lc_km`, `manning_n`, and `urban_percent` and `forest_percent` (0 without them). Needs `watershed` or `watershed_file`.",
           "enum": [
             {
               "meaning": "Lutz (1984, after KZGW 2017): n and K from the main stream from the divide (the longest flow path, its length and the equal-area slope of its profile), Lc, Manning's n and the urban and forest shares.",
@@ -4710,7 +4710,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Nash: estymacja n i K ze zlewni zamiast podanych `nash_n` i `nash_k_min`; lutz: metoda Lutza (1984, za KZGW 2017) z pól zlewni: długość L najdłuższej drogi spływu (`flow_path_length_km`), spadek wyrównany Jg jej profilu podłużnego (`flow_path_equal_area_slope_m_per_m`), `Lc_km`, `manning_n` oraz `urban_pct` i `forest_pct` (bez nich 0). Wymaga `watershed` lub `watershed_file`.",
+              "description": "Nash: estymacja n i K ze zlewni zamiast podanych `nash_n` i `nash_k_min`; lutz: metoda Lutza (1984, za KZGW 2017) z pól zlewni: długość L najdłuższej drogi spływu (`flow_path_length_km`), spadek wyrównany Jg jej profilu podłużnego (`flow_path_equal_area_slope_m_per_m`), `Lc_km`, `manning_n` oraz `urban_percent` i `forest_percent` (bez nich 0). Wymaga `watershed` lub `watershed_file`.",
               "enum": {
                 "lutz": "Lutz (1984, za KZGW 2017): n i K z cieku głównego od działu wodnego (najdłuższej drogi spływu, jej długości i spadku wyrównanego profilu), Lc, n Manninga oraz udziału terenów zurbanizowanych i lasów."
               }
@@ -5472,7 +5472,7 @@
     },
     {
       "check": "route cascade",
-      "computation_version": 4,
+      "computation_version": 5,
       "description": "Cascade of n equal linear reservoirs S = K O. The outflow is the exact response to the inflow, linear between ordinates, for any time step and without sub-steps; n need not be whole. Time scale: `k_min`, or `length_km` with `celerity_m_per_s` (K = L/(n c)). Returns peaks, volumes, balance and the series.",
       "effects": {
         "destructive": true,
@@ -5495,7 +5495,7 @@
           "result": {
             "extension_min": 90.0,
             "model": "cascade",
-            "outflow_peak_m3s": 29.15152,
+            "outflow_peak_m3_per_s": 29.15152,
             "outflow_time_to_peak_min": 120.0,
             "parameters": {
               "k_min": 20.0,
@@ -5512,7 +5512,7 @@
           "result": {
             "extension_min": 660.0,
             "model": "cascade",
-            "outflow_m3s": [
+            "outflow_m3_per_s": [
               5.0,
               5.419436,
               8.949596,
@@ -5522,7 +5522,7 @@
               23.205285,
               18.328584
             ],
-            "outflow_peak_m3s": 26.544046,
+            "outflow_peak_m3_per_s": 26.544046,
             "outflow_time_to_peak_min": 300.0,
             "parameters": {
               "celerity_m_per_s": 1.5,
@@ -5532,7 +5532,7 @@
               "n": 2.5,
               "timestep_over_k": 0.75
             },
-            "peak_attenuation_pct": 55.759923,
+            "peak_attenuation_percent": 55.759923,
             "peak_delay_min": 180.0
           }
         }
@@ -5707,10 +5707,10 @@
           "type": "string"
         },
         {
-          "description": "Name of the discharge column [m3/s] in `input_file`; default `discharge_m3s`.",
+          "description": "Name of the discharge column [m3/s] in `input_file`; default `discharge_m3_per_s`.",
           "i18n": {
             "pl": {
-              "description": "Nazwa kolumny z przepływem [m3/s] w `input_file`; domyślnie `discharge_m3s`."
+              "description": "Nazwa kolumny z przepływem [m3/s] w `input_file`; domyślnie `discharge_m3_per_s`."
             }
           },
           "name": "value_column",
@@ -5744,13 +5744,13 @@
           "unit": "min"
         },
         {
-          "description": "CSV file to write with the outflow hydrograph (`time_min`, `discharge_m3s`), which every `route` command reads; without it the series is in the result. An existing file is replaced only with `force`; it must not be `input_file`.",
+          "description": "CSV file to write with the outflow hydrograph (`time_min`, `discharge_m3_per_s`), which every `route` command reads; without it the series is in the result. An existing file is replaced only with `force`; it must not be `input_file`.",
           "examples": [
             "outflow.csv"
           ],
           "i18n": {
             "pl": {
-              "description": "Plik CSV z hydrogramem odpływu (`time_min`, `discharge_m3s`), który czyta każda komenda `route`; bez niego szereg jest w wyniku. Istniejący plik jest zastępowany tylko z `force`; nie może być `input_file`."
+              "description": "Plik CSV z hydrogramem odpływu (`time_min`, `discharge_m3_per_s`), który czyta każda komenda `route`; bez niego szereg jest w wyniku. Istniejący plik jest zastępowany tylko z `force`; nie może być `input_file`."
             }
           },
           "name": "output",
@@ -5813,7 +5813,7 @@
     },
     {
       "check": "route lag",
-      "computation_version": 4,
+      "computation_version": 5,
       "description": "Lag routing (as in HEC-HMS): the outflow is the inflow `lag_min` later, without attenuation; for short reaches with a known travel time. The inflow is a regular-step hydrograph; the time axis is extended until the outflow has settled. Returns peaks, volumes, balance and the series.",
       "effects": {
         "destructive": true,
@@ -5836,7 +5836,7 @@
           "result": {
             "extension_min": 10.0,
             "model": "lag",
-            "outflow_peak_m3s": 40.0,
+            "outflow_peak_m3_per_s": 40.0,
             "outflow_time_to_peak_min": 90.0,
             "parameters": {
               "lag_min": 30.0,
@@ -5850,9 +5850,9 @@
           "call": "hydrolog route lag --lag-min 25 --times-min 0,10,20,30,40,50,60,70 --discharge-m3-per-s 0,10,40,90,60,30,10,0",
           "result": {
             "extension_min": 30.0,
-            "inflow_peak_m3s": 90.0,
+            "inflow_peak_m3_per_s": 90.0,
             "model": "lag",
-            "outflow_m3s": [
+            "outflow_m3_per_s": [
               0.0,
               0.0,
               0.0,
@@ -5863,13 +5863,13 @@
               45.0,
               20.0
             ],
-            "outflow_peak_m3s": 75.0,
+            "outflow_peak_m3_per_s": 75.0,
             "outflow_time_to_peak_min": 60.0,
             "parameters": {
               "lag_min": 25.0,
               "lag_steps": 2.5
             },
-            "peak_attenuation_pct": 16.6667
+            "peak_attenuation_percent": 16.6667
           }
         }
       ],
@@ -5998,10 +5998,10 @@
           "type": "string"
         },
         {
-          "description": "Name of the discharge column [m3/s] in `input_file`; default `discharge_m3s`.",
+          "description": "Name of the discharge column [m3/s] in `input_file`; default `discharge_m3_per_s`.",
           "i18n": {
             "pl": {
-              "description": "Nazwa kolumny z przepływem [m3/s] w `input_file`; domyślnie `discharge_m3s`."
+              "description": "Nazwa kolumny z przepływem [m3/s] w `input_file`; domyślnie `discharge_m3_per_s`."
             }
           },
           "name": "value_column",
@@ -6035,13 +6035,13 @@
           "unit": "min"
         },
         {
-          "description": "CSV file to write with the outflow hydrograph (`time_min`, `discharge_m3s`), which every `route` command reads; without it the series is in the result. An existing file is replaced only with `force`; it must not be `input_file`.",
+          "description": "CSV file to write with the outflow hydrograph (`time_min`, `discharge_m3_per_s`), which every `route` command reads; without it the series is in the result. An existing file is replaced only with `force`; it must not be `input_file`.",
           "examples": [
             "outflow.csv"
           ],
           "i18n": {
             "pl": {
-              "description": "Plik CSV z hydrogramem odpływu (`time_min`, `discharge_m3s`), który czyta każda komenda `route`; bez niego szereg jest w wyniku. Istniejący plik jest zastępowany tylko z `force`; nie może być `input_file`."
+              "description": "Plik CSV z hydrogramem odpływu (`time_min`, `discharge_m3_per_s`), który czyta każda komenda `route`; bez niego szereg jest w wyniku. Istniejący plik jest zastępowany tylko z `force`; nie może być `input_file`."
             }
           },
           "name": "output",
@@ -6104,7 +6104,7 @@
     },
     {
       "check": "route level-pool",
-      "computation_version": 4,
+      "computation_version": 5,
       "description": "Level-pool routing (modified Puls, NEH-630 ch. 17) through a reservoir or reach given by a storage-outflow table, inline (`storage_m3`, `outflow_m3_per_s`, `stage_m`) or `rating_file`; `subreaches` sets sub-reaches. A step above 2·min(dS/dO)/subreaches is divided. Returns peaks, volumes, balance, series.",
       "effects": {
         "destructive": true,
@@ -6127,9 +6127,9 @@
           "call": "hydrolog route level-pool --rating-file tests/fixtures/pond_rating.csv --input-file tests/fixtures/flood_inflow.csv --output outflow.csv",
           "result": {
             "extension_min": 770.0,
-            "inflow_peak_m3s": 40.0,
+            "inflow_peak_m3_per_s": 40.0,
             "model": "level-pool",
-            "outflow_peak_m3s": 18.935635,
+            "outflow_peak_m3_per_s": 18.935635,
             "outflow_time_to_peak_min": 120.0,
             "parameters": {
               "stage_peak_m": 102.64507,
@@ -6140,7 +6140,7 @@
               "substeps": 1,
               "timestep_limit_min": 175.862069
             },
-            "peak_attenuation_pct": 52.660912,
+            "peak_attenuation_percent": 52.660912,
             "peak_delay_min": 60.0,
             "timestep_min": 10.0
           }
@@ -6149,9 +6149,9 @@
           "call": "hydrolog route level-pool --storage-m3 0,30000,90000,180000 --outflow-m3-per-s 0,10,40,100 --stage-m 0,0.8,1.9,3.4 --times-min 0,10,20,30,40,50,60,70 --discharge-m3-per-s 0,10,40,90,60,30,10,0",
           "result": {
             "extension_min": 300.0,
-            "inflow_peak_m3s": 90.0,
+            "inflow_peak_m3_per_s": 90.0,
             "model": "level-pool",
-            "outflow_m3s": [
+            "outflow_m3_per_s": [
               0.0,
               0.909091,
               5.289256,
@@ -6161,7 +6161,7 @@
               32.181471,
               25.090653
             ],
-            "outflow_peak_m3s": 36.480814,
+            "outflow_peak_m3_per_s": 36.480814,
             "outflow_time_to_peak_min": 50.0,
             "parameters": {
               "stage_peak_m": 1.770963,
@@ -6172,7 +6172,7 @@
               "substeps": 1,
               "timestep_limit_min": 50.0
             },
-            "peak_attenuation_pct": 59.465762,
+            "peak_attenuation_percent": 59.465762,
             "peak_delay_min": 20.0
           }
         }
@@ -6270,13 +6270,13 @@
           "unit": "m"
         },
         {
-          "description": "CSV or JSON file with the storage-outflow table: columns `storage_m3`, `outflow_m3s` and optionally `stage_m`, rows from the empty to the full state. Instead of the inline table.",
+          "description": "CSV or JSON file with the storage-outflow table: columns `storage_m3`, `outflow_m3_per_s` and optionally `stage_m`, rows from the empty to the full state. Instead of the inline table.",
           "examples": [
             "tests/fixtures/pond_rating.csv"
           ],
           "i18n": {
             "pl": {
-              "description": "Plik CSV albo JSON z tabelą pojemność-odpływ: kolumny `storage_m3`, `outflow_m3s` i opcjonalnie `stage_m`, wiersze od stanu najniższego do najwyższego. Zamiast tabeli w treści."
+              "description": "Plik CSV albo JSON z tabelą pojemność-odpływ: kolumny `storage_m3`, `outflow_m3_per_s` i opcjonalnie `stage_m`, wiersze od stanu najniższego do najwyższego. Zamiast tabeli w treści."
             }
           },
           "name": "rating_file",
@@ -6378,10 +6378,10 @@
           "type": "string"
         },
         {
-          "description": "Name of the discharge column [m3/s] in `input_file`; default `discharge_m3s`.",
+          "description": "Name of the discharge column [m3/s] in `input_file`; default `discharge_m3_per_s`.",
           "i18n": {
             "pl": {
-              "description": "Nazwa kolumny z przepływem [m3/s] w `input_file`; domyślnie `discharge_m3s`."
+              "description": "Nazwa kolumny z przepływem [m3/s] w `input_file`; domyślnie `discharge_m3_per_s`."
             }
           },
           "name": "value_column",
@@ -6415,13 +6415,13 @@
           "unit": "min"
         },
         {
-          "description": "CSV file to write with the outflow hydrograph (`time_min`, `discharge_m3s`), which every `route` command reads; without it the series is in the result. An existing file is replaced only with `force`; it must not be `input_file`.",
+          "description": "CSV file to write with the outflow hydrograph (`time_min`, `discharge_m3_per_s`), which every `route` command reads; without it the series is in the result. An existing file is replaced only with `force`; it must not be `input_file`.",
           "examples": [
             "outflow.csv"
           ],
           "i18n": {
             "pl": {
-              "description": "Plik CSV z hydrogramem odpływu (`time_min`, `discharge_m3s`), który czyta każda komenda `route`; bez niego szereg jest w wyniku. Istniejący plik jest zastępowany tylko z `force`; nie może być `input_file`."
+              "description": "Plik CSV z hydrogramem odpływu (`time_min`, `discharge_m3_per_s`), który czyta każda komenda `route`; bez niego szereg jest w wyniku. Istniejący plik jest zastępowany tylko z `force`; nie może być `input_file`."
             }
           },
           "name": "output",
@@ -6484,7 +6484,7 @@
     },
     {
       "check": "route muskingum",
-      "computation_version": 4,
+      "computation_version": 5,
       "description": "Muskingum routing (as in HEC-HMS): S = K[X I + (1-X) O] over `subreaches` equal sub-reaches of K/N. Default N = K/step; the weights must stay non-negative, |2KX| <= step <= 2K(1-X), else the step is divided (`substeps_added`). Returns peaks, volumes, balance and the series.",
       "effects": {
         "destructive": true,
@@ -6507,7 +6507,7 @@
           "result": {
             "extension_min": 30.0,
             "model": "muskingum",
-            "outflow_peak_m3s": 36.437015,
+            "outflow_peak_m3_per_s": 36.437015,
             "outflow_time_to_peak_min": 100.0,
             "parameters": {
               "k_min": 40.0,
@@ -6522,7 +6522,7 @@
           "call": "hydrolog route muskingum --k-min 1200 --muskingum-x 0.25 --subreaches 1 --times-min 720,1440,2160,2880,3600,4320,5040,5760,6480,7200 --discharge-m3-per-s 100,300,680,500,400,310,230,180,100,50 --extend-min 0",
           "result": {
             "model": "muskingum",
-            "outflow_m3s": [
+            "outflow_m3_per_s": [
               100.0,
               109.52381,
               236.462585,
@@ -6534,7 +6534,7 @@
               220.283169,
               149.168977
             ],
-            "outflow_peak_m3s": 487.241427,
+            "outflow_peak_m3_per_s": 487.241427,
             "outflow_time_to_peak_min": 3600.0,
             "parameters": {
               "c_current": 0.047619,
@@ -6544,7 +6544,7 @@
               "subreaches": 1,
               "x": 0.25
             },
-            "peak_attenuation_pct": 28.346849
+            "peak_attenuation_percent": 28.346849
           }
         }
       ],
@@ -6709,10 +6709,10 @@
           "type": "string"
         },
         {
-          "description": "Name of the discharge column [m3/s] in `input_file`; default `discharge_m3s`.",
+          "description": "Name of the discharge column [m3/s] in `input_file`; default `discharge_m3_per_s`.",
           "i18n": {
             "pl": {
-              "description": "Nazwa kolumny z przepływem [m3/s] w `input_file`; domyślnie `discharge_m3s`."
+              "description": "Nazwa kolumny z przepływem [m3/s] w `input_file`; domyślnie `discharge_m3_per_s`."
             }
           },
           "name": "value_column",
@@ -6749,13 +6749,13 @@
           "unit": "min"
         },
         {
-          "description": "CSV file to write with the outflow hydrograph (`time_min`, `discharge_m3s`), which every `route` command reads; without it the series is in the result. An existing file is replaced only with `force`; it must not be `input_file`.",
+          "description": "CSV file to write with the outflow hydrograph (`time_min`, `discharge_m3_per_s`), which every `route` command reads; without it the series is in the result. An existing file is replaced only with `force`; it must not be `input_file`.",
           "examples": [
             "outflow.csv"
           ],
           "i18n": {
             "pl": {
-              "description": "Plik CSV z hydrogramem odpływu (`time_min`, `discharge_m3s`), który czyta każda komenda `route`; bez niego szereg jest w wyniku. Istniejący plik jest zastępowany tylko z `force`; nie może być `input_file`."
+              "description": "Plik CSV z hydrogramem odpływu (`time_min`, `discharge_m3_per_s`), który czyta każda komenda `route`; bez niego szereg jest w wyniku. Istniejący plik jest zastępowany tylko z `force`; nie może być `input_file`."
             }
           },
           "name": "output",
@@ -6818,7 +6818,7 @@
     },
     {
       "check": "route muskingum-cunge",
-      "computation_version": 4,
+      "computation_version": 5,
       "description": "Muskingum-Cunge with constant coefficients (NRCS NEH-630 ch. 17): K = dx/c, X = (1 - Q/(T S0 c dx))/2 over ceil(L/dx_c) steps, X may be negative. Q is the inflow peak unless `reference_discharge_m3_per_s` is given.",
       "effects": {
         "destructive": true,
@@ -6841,12 +6841,12 @@
           "result": {
             "extension_min": 80.0,
             "model": "muskingum-cunge",
-            "outflow_peak_m3s": 30.863841,
+            "outflow_peak_m3_per_s": 30.863841,
             "outflow_time_to_peak_min": 140.0,
             "parameters": {
               "celerity_m_per_s": 1.74409,
               "k_min": 76.448665,
-              "reference_discharge_m3s": 40.0,
+              "reference_discharge_m3_per_s": 40.0,
               "subreaches": 10,
               "substeps": 2,
               "top_width_m": 20.188973,
@@ -6860,7 +6860,7 @@
           "result": {
             "extension_min": 510.0,
             "model": "muskingum-cunge",
-            "outflow_m3s": [
+            "outflow_m3_per_s": [
               4.0,
               4.000002,
               4.000025,
@@ -6870,7 +6870,7 @@
               4.011883,
               4.032238
             ],
-            "outflow_peak_m3s": 28.487838,
+            "outflow_peak_m3_per_s": 28.487838,
             "outflow_time_to_peak_min": 420.0,
             "parameters": {
               "celerity_m_per_s": 1.0,
@@ -6880,7 +6880,7 @@
               "top_width_m": 30.0,
               "x": -0.166667
             },
-            "peak_attenuation_pct": 28.780406,
+            "peak_attenuation_percent": 28.780406,
             "peak_delay_min": 240.0
           }
         }
@@ -7153,10 +7153,10 @@
           "type": "string"
         },
         {
-          "description": "Name of the discharge column [m3/s] in `input_file`; default `discharge_m3s`.",
+          "description": "Name of the discharge column [m3/s] in `input_file`; default `discharge_m3_per_s`.",
           "i18n": {
             "pl": {
-              "description": "Nazwa kolumny z przepływem [m3/s] w `input_file`; domyślnie `discharge_m3s`."
+              "description": "Nazwa kolumny z przepływem [m3/s] w `input_file`; domyślnie `discharge_m3_per_s`."
             }
           },
           "name": "value_column",
@@ -7190,13 +7190,13 @@
           "unit": "min"
         },
         {
-          "description": "CSV file to write with the outflow hydrograph (`time_min`, `discharge_m3s`), which every `route` command reads; without it the series is in the result. An existing file is replaced only with `force`; it must not be `input_file`.",
+          "description": "CSV file to write with the outflow hydrograph (`time_min`, `discharge_m3_per_s`), which every `route` command reads; without it the series is in the result. An existing file is replaced only with `force`; it must not be `input_file`.",
           "examples": [
             "outflow.csv"
           ],
           "i18n": {
             "pl": {
-              "description": "Plik CSV z hydrogramem odpływu (`time_min`, `discharge_m3s`), który czyta każda komenda `route`; bez niego szereg jest w wyniku. Istniejący plik jest zastępowany tylko z `force`; nie może być `input_file`."
+              "description": "Plik CSV z hydrogramem odpływu (`time_min`, `discharge_m3_per_s`), który czyta każda komenda `route`; bez niego szereg jest w wyniku. Istniejący plik jest zastępowany tylko z `force`; nie może być `input_file`."
             }
           },
           "name": "output",
@@ -7258,7 +7258,7 @@
     },
     {
       "check": "route network",
-      "computation_version": 4,
+      "computation_version": 5,
       "description": "Routes subcatchment discharges down reaches (lag, Muskingum, Muskingum-Cunge, cascade, level pool), reservoirs and junctions to one outlet. The network is `hydrolog-network/1`; discharges are inline, in `inflows_file` or made from rain. Gives peaks and volumes per node.",
       "effects": {
         "destructive": true,
@@ -7284,12 +7284,12 @@
             "nodes": [
               {
                 "id": "A",
-                "peak_m3s": 24.0,
+                "peak_m3_per_s": 24.0,
                 "time_to_peak_min": 60.0
               },
               {
                 "id": "B",
-                "peak_m3s": 6.8,
+                "peak_m3_per_s": 6.8,
                 "time_to_peak_min": 40.0
               },
               {
@@ -7298,15 +7298,15 @@
                 ],
                 "id": "R1",
                 "model": "muskingum-cunge",
-                "peak_attenuation_pct": 7.367128,
+                "peak_attenuation_percent": 7.367128,
                 "peak_delay_min": 60.0,
-                "peak_m3s": 22.231889,
+                "peak_m3_per_s": 22.231889,
                 "time_to_peak_min": 120.0,
                 "type": "reach"
               },
               {
                 "id": "J1",
-                "peak_m3s": 25.471889,
+                "peak_m3_per_s": 25.471889,
                 "time_to_peak_min": 120.0
               },
               {
@@ -7315,9 +7315,9 @@
                 ],
                 "id": "D",
                 "model": "level-pool",
-                "peak_attenuation_pct": 45.571842,
+                "peak_attenuation_percent": 45.571842,
                 "peak_delay_min": 50.0,
-                "peak_m3s": 13.86388,
+                "peak_m3_per_s": 13.86388,
                 "time_to_peak_min": 170.0,
                 "type": "reservoir"
               }
@@ -7335,39 +7335,39 @@
           }
         },
         {
-          "call": "hydrolog route network --network '{\"schema\":\"hydrolog-network/1\",\"nodes\":[{\"id\":\"A\",\"type\":\"subcatchment\",\"times_min\":[0,10,20,30,40,50,60,70],\"discharge_m3s\":[0,10,40,90,60,30,10,0]},{\"id\":\"B\",\"type\":\"subcatchment\",\"times_min\":[0,10,20,30,40,50,60,70],\"discharge_m3s\":[0,4,12,8,3,0,0,0]},{\"id\":\"R1\",\"type\":\"reach\",\"from\":[\"A\"],\"method\":\"lag\",\"lag_min\":25.0},{\"id\":\"J1\",\"type\":\"junction\",\"from\":[\"R1\",\"B\"]},{\"id\":\"OUT\",\"type\":\"outlet\",\"from\":[\"J1\"]}]}' --nodes OUT",
+          "call": "hydrolog route network --network '{\"schema\":\"hydrolog-network/1\",\"nodes\":[{\"id\":\"A\",\"type\":\"subcatchment\",\"times_min\":[0,10,20,30,40,50,60,70],\"discharge_m3_per_s\":[0,10,40,90,60,30,10,0]},{\"id\":\"B\",\"type\":\"subcatchment\",\"times_min\":[0,10,20,30,40,50,60,70],\"discharge_m3_per_s\":[0,4,12,8,3,0,0,0]},{\"id\":\"R1\",\"type\":\"reach\",\"from\":[\"A\"],\"method\":\"lag\",\"lag_min\":25.0},{\"id\":\"J1\",\"type\":\"junction\",\"from\":[\"R1\",\"B\"]},{\"id\":\"OUT\",\"type\":\"outlet\",\"from\":[\"J1\"]}]}' --nodes OUT",
           "result": {
             "nodes": [
               {
                 "id": "A",
-                "peak_m3s": 90.0,
+                "peak_m3_per_s": 90.0,
                 "time_to_peak_min": 30.0
               },
               {
                 "id": "B",
-                "peak_m3s": 12.0,
+                "peak_m3_per_s": 12.0,
                 "time_to_peak_min": 20.0
               },
               {
                 "id": "R1",
                 "model": "lag",
-                "peak_attenuation_pct": 16.666667,
+                "peak_attenuation_percent": 16.666667,
                 "peak_delay_min": 30.0,
-                "peak_m3s": 75.0
+                "peak_m3_per_s": 75.0
               },
               {
                 "id": "J1",
-                "peak_m3s": 75.0,
+                "peak_m3_per_s": 75.0,
                 "volume_m3": 160200.0
               },
               {
-                "discharge_m3s": [
+                "discharge_m3_per_s": [
                   0.0,
                   4.0,
                   12.0
                 ],
                 "id": "OUT",
-                "peak_m3s": 75.0,
+                "peak_m3_per_s": 75.0,
                 "time_to_peak_min": 60.0,
                 "times_min": [
                   0.0,
@@ -7402,7 +7402,7 @@
                   "total_effective_mm": 5.633253,
                   "total_mm": 41.77
                 },
-                "peak_m3s": 13.411756,
+                "peak_m3_per_s": 13.411756,
                 "time_to_peak_min": 90.0,
                 "type": "subcatchment"
               },
@@ -7412,23 +7412,23 @@
                   "tc_min": 44.64767,
                   "total_mm": 30.0
                 },
-                "peak_m3s": 1.192943
+                "peak_m3_per_s": 1.192943
               },
               {
                 "id": "R1",
                 "model": "lag",
                 "peak_delay_min": 30.0,
-                "peak_m3s": 13.411756,
+                "peak_m3_per_s": 13.411756,
                 "type": "reach"
               },
               {
-                "discharge_m3s": [
+                "discharge_m3_per_s": [
                   0.0,
                   0.0,
                   0.0
                 ],
                 "id": "J1",
-                "peak_m3s": 13.621164,
+                "peak_m3_per_s": 13.621164,
                 "time_to_peak_min": 120.0,
                 "times_min": [
                   0.0,
@@ -7450,7 +7450,7 @@
           }
         },
         {
-          "call": "hydrolog route network --network '{\"schema\":\"hydrolog-network/1\",\"nodes\":[{\"id\":\"A\",\"type\":\"subcatchment\",\"times_min\":[0,10,20,30,40,50,60,70],\"discharge_m3s\":[0,10,40,90,60,30,10,0]},{\"id\":\"B\",\"type\":\"subcatchment\",\"times_min\":[0,10,20,30,40,50,60,70],\"discharge_m3s\":[0,4,12,8,3,0,0,0]},{\"id\":\"R1\",\"type\":\"reach\",\"from\":[\"A\"],\"method\":\"lag\",\"lag_min\":25.0},{\"id\":\"J1\",\"type\":\"junction\",\"from\":[\"R1\",\"B\"]},{\"id\":\"OUT\",\"type\":\"outlet\",\"from\":[\"J1\"]}]}' --schematic-output network.svg --main-stem A",
+          "call": "hydrolog route network --network '{\"schema\":\"hydrolog-network/1\",\"nodes\":[{\"id\":\"A\",\"type\":\"subcatchment\",\"times_min\":[0,10,20,30,40,50,60,70],\"discharge_m3_per_s\":[0,10,40,90,60,30,10,0]},{\"id\":\"B\",\"type\":\"subcatchment\",\"times_min\":[0,10,20,30,40,50,60,70],\"discharge_m3_per_s\":[0,4,12,8,3,0,0,0]},{\"id\":\"R1\",\"type\":\"reach\",\"from\":[\"A\"],\"method\":\"lag\",\"lag_min\":25.0},{\"id\":\"J1\",\"type\":\"junction\",\"from\":[\"R1\",\"B\"]},{\"id\":\"OUT\",\"type\":\"outlet\",\"from\":[\"J1\"]}]}' --schematic-output network.svg --main-stem A",
           "result": {
             "outlet": "OUT",
             "schematic": {
@@ -7486,7 +7486,7 @@
           }
         },
         {
-          "call": "hydrolog route network --network '{\"schema\":\"hydrolog-network/1\",\"nodes\":[{\"id\":\"A\",\"type\":\"subcatchment\",\"times_min\":[0,10,20,30,40,50,60,70],\"discharge_m3s\":[0,10,40,90,60,30,10,0]},{\"id\":\"B\",\"type\":\"subcatchment\",\"times_min\":[0,10,20,30,40,50,60,70],\"discharge_m3s\":[0,4,12,8,3,0,0,0]},{\"id\":\"R1\",\"type\":\"reach\",\"from\":[\"A\"],\"method\":\"lag\",\"lag_min\":25.0},{\"id\":\"J1\",\"type\":\"junction\",\"from\":[\"R1\",\"B\"]},{\"id\":\"OUT\",\"type\":\"outlet\",\"from\":[\"J1\"]}]}' --nodes OUT --include-schematic --main-stem B",
+          "call": "hydrolog route network --network '{\"schema\":\"hydrolog-network/1\",\"nodes\":[{\"id\":\"A\",\"type\":\"subcatchment\",\"times_min\":[0,10,20,30,40,50,60,70],\"discharge_m3_per_s\":[0,10,40,90,60,30,10,0]},{\"id\":\"B\",\"type\":\"subcatchment\",\"times_min\":[0,10,20,30,40,50,60,70],\"discharge_m3_per_s\":[0,4,12,8,3,0,0,0]},{\"id\":\"R1\",\"type\":\"reach\",\"from\":[\"A\"],\"method\":\"lag\",\"lag_min\":25.0},{\"id\":\"J1\",\"type\":\"junction\",\"from\":[\"R1\",\"B\"]},{\"id\":\"OUT\",\"type\":\"outlet\",\"from\":[\"J1\"]}]}' --nodes OUT --include-schematic --main-stem B",
           "result": {
             "outlet": "OUT",
             "schematic": {
@@ -7544,12 +7544,12 @@
       "operation_id": "hydrolog_route_network",
       "options": [
         {
-          "description": "The network inline, as a JSON object `hydrolog-network/1`: `schema`, `name`, `timestep_min`, `rainfall` (the rain of the subcatchments that have none of their own) and `nodes`, a list of nodes with `id` (part of the file name `hydrolog_node-hydrograph_<id>.csv`; not con, prn, aux, nul, com1-9, lpt1-9), `type` (subcatchment, reach, reservoir, junction, outlet) and `from` (the ids of the nodes upstream). A subcatchment has `times_min` with `discharge_m3s`, or a `value_column` of `inflows_file` (default its `id`), or makes its own hydrograph: `watershed` (WatershedParameters as in `hydrograph generate`), `runoff` (`model` curve-number with the options of `hydrograph generate`: `tc_min` or `tc_method`, `uh_model`, `ia_coefficient`, `amc`...) and `rainfall` (`kind` design: `hyetograph_type`, `total_mm`, `duration_min` and the shape; or series: `depths_mm`, `timestep_min`); a reach has `method` (lag, muskingum, muskingum-cunge, cascade, level-pool) and the options of `route <method>`, a reservoir those of `route level-pool` (here named `x`, `outflow_m3s` and `reference_discharge_m3s`), both also `initial_outflow_m3s` and `extend_min`; a junction adds the nodes that flow into it; there is exactly one outlet. An inline network names no files: a `rating_file` needs `network_file`.",
+          "description": "The network inline, as a JSON object `hydrolog-network/1`: `schema`, `name`, `timestep_min`, `rainfall` (the rain of the subcatchments that have none of their own) and `nodes`, a list of nodes with `id` (part of the file name `hydrolog_node-hydrograph_<id>.csv`; not con, prn, aux, nul, com1-9, lpt1-9), `type` (subcatchment, reach, reservoir, junction, outlet) and `from` (the ids of the nodes upstream). A subcatchment has `times_min` with `discharge_m3_per_s`, or a `value_column` of `inflows_file` (default its `id`), or makes its own hydrograph: `watershed` (WatershedParameters as in `hydrograph generate`), `runoff` (`model` curve-number with the options of `hydrograph generate`: `tc_min` or `tc_method`, `uh_model`, `ia_coefficient`, `amc`...) and `rainfall` (`kind` design: `hyetograph_type`, `total_mm`, `duration_min` and the shape; or series: `depths_mm`, `timestep_min`); a reach has `method` (lag, muskingum, muskingum-cunge, cascade, level-pool) and the options of `route <method>`, a reservoir those of `route level-pool` (here named `x`, `outflow_m3_per_s` and `reference_discharge_m3_per_s`), both also `initial_outflow_m3_per_s` and `extend_min`; a junction adds the nodes that flow into it; there is exactly one outlet. An inline network names no files: a `rating_file` needs `network_file`.",
           "examples": [
             {
               "nodes": [
                 {
-                  "discharge_m3s": [
+                  "discharge_m3_per_s": [
                     0,
                     10,
                     40,
@@ -7573,7 +7573,7 @@
                   "type": "subcatchment"
                 },
                 {
-                  "discharge_m3s": [
+                  "discharge_m3_per_s": [
                     0,
                     4,
                     12,
@@ -7710,7 +7710,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Sieć w treści, jako obiekt JSON `hydrolog-network/1`: `schema`, `name`, `timestep_min`, `rainfall` (opad zlewni, które nie mają własnego) i `nodes`, lista węzłów z `id` (część nazwy pliku `hydrolog_node-hydrograph_<id>.csv`; nie con, prn, aux, nul, com1-9, lpt1-9), `type` (subcatchment, reach, reservoir, junction, outlet) i `from` (id węzłów powyżej). Zlewnia (subcatchment) ma `times_min` z `discharge_m3s` albo `value_column` z `inflows_file` (domyślnie jej `id`), albo sama liczy hydrogram: `watershed` (WatershedParameters jak w `hydrograph generate`), `runoff` (`model` curve-number i opcje `hydrograph generate`: `tc_min` albo `tc_method`, `uh_model`, `ia_coefficient`, `amc`...) i `rainfall` (`kind` design: `hyetograph_type`, `total_mm`, `duration_min` i kształt; albo series: `depths_mm`, `timestep_min`); odcinek (reach) ma `method` (lag, muskingum, muskingum-cunge, cascade, level-pool) i opcje `route <method>`, zbiornik (reservoir) opcje `route level-pool` (tu pod nazwami `x`, `outflow_m3s` i `reference_discharge_m3s`), oba także `initial_outflow_m3s` i `extend_min`; złącze (junction) dodaje dopływające węzły; jest dokładnie jeden outlet. Sieć w treści nie wskazuje plików: `rating_file` wymaga `network_file`."
+              "description": "Sieć w treści, jako obiekt JSON `hydrolog-network/1`: `schema`, `name`, `timestep_min`, `rainfall` (opad zlewni, które nie mają własnego) i `nodes`, lista węzłów z `id` (część nazwy pliku `hydrolog_node-hydrograph_<id>.csv`; nie con, prn, aux, nul, com1-9, lpt1-9), `type` (subcatchment, reach, reservoir, junction, outlet) i `from` (id węzłów powyżej). Zlewnia (subcatchment) ma `times_min` z `discharge_m3_per_s` albo `value_column` z `inflows_file` (domyślnie jej `id`), albo sama liczy hydrogram: `watershed` (WatershedParameters jak w `hydrograph generate`), `runoff` (`model` curve-number i opcje `hydrograph generate`: `tc_min` albo `tc_method`, `uh_model`, `ia_coefficient`, `amc`...) i `rainfall` (`kind` design: `hyetograph_type`, `total_mm`, `duration_min` i kształt; albo series: `depths_mm`, `timestep_min`); odcinek (reach) ma `method` (lag, muskingum, muskingum-cunge, cascade, level-pool) i opcje `route <method>`, zbiornik (reservoir) opcje `route level-pool` (tu pod nazwami `x`, `outflow_m3_per_s` i `reference_discharge_m3_per_s`), oba także `initial_outflow_m3_per_s` i `extend_min`; złącze (junction) dodaje dopływające węzły; jest dokładnie jeden outlet. Sieć w treści nie wskazuje plików: `rating_file` wymaga `network_file`."
             }
           },
           "name": "network",
@@ -7781,13 +7781,13 @@
           "type": "array"
         },
         {
-          "description": "Directory for the hydrograph of each selected node, `hydrolog_node-hydrograph_<id>.csv` (`time_min`, `discharge_m3s`), which every `route` command reads; created if missing. Without it the hydrographs are in the result. An existing file is replaced only with `force`; no file may be an input file and the directory must not lie in the store of another Nogat tool.",
+          "description": "Directory for the hydrograph of each selected node, `hydrolog_node-hydrograph_<id>.csv` (`time_min`, `discharge_m3_per_s`), which every `route` command reads; created if missing. Without it the hydrographs are in the result. An existing file is replaced only with `force`; no file may be an input file and the directory must not lie in the store of another Nogat tool.",
           "examples": [
             "network_out"
           ],
           "i18n": {
             "pl": {
-              "description": "Katalog na hydrogram każdego wybranego węzła, `hydrolog_node-hydrograph_<id>.csv` (`time_min`, `discharge_m3s`), który czyta każda komenda `route`; tworzony, jeśli go brak. Bez niego hydrogramy są w wyniku. Istniejący plik jest zastępowany tylko z `force`; żaden plik nie może być plikiem wejściowym, a katalog nie może leżeć w magazynie innego narzędzia Nogat."
+              "description": "Katalog na hydrogram każdego wybranego węzła, `hydrolog_node-hydrograph_<id>.csv` (`time_min`, `discharge_m3_per_s`), który czyta każda komenda `route`; tworzony, jeśli go brak. Bez niego hydrogramy są w wyniku. Istniejący plik jest zastępowany tylko z `force`; żaden plik nie może być plikiem wejściowym, a katalog nie może leżeć w magazynie innego narzędzia Nogat."
             }
           },
           "name": "output_dir",
@@ -7900,7 +7900,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Reads a network `hydrolog-network/1` as `route network` does and returns its schematic `hydrolog-network-schematic/1`: nodes on a grid, the lines, polylines of the edges and the given parameters of each node, without values. Routes nothing and writes no file.",
       "effects": {
         "destructive": false,
@@ -7917,7 +7917,7 @@
       ],
       "examples": [
         {
-          "call": "hydrolog route schematic --network '{\"schema\":\"hydrolog-network/1\",\"nodes\":[{\"id\":\"A\",\"type\":\"subcatchment\",\"times_min\":[0,10,20,30,40,50,60,70],\"discharge_m3s\":[0,10,40,90,60,30,10,0]},{\"id\":\"B\",\"type\":\"subcatchment\",\"times_min\":[0,10,20,30,40,50,60,70],\"discharge_m3s\":[0,4,12,8,3,0,0,0]},{\"id\":\"R1\",\"type\":\"reach\",\"from\":[\"A\"],\"method\":\"lag\",\"lag_min\":25.0},{\"id\":\"J1\",\"type\":\"junction\",\"from\":[\"R1\",\"B\"]},{\"id\":\"OUT\",\"type\":\"outlet\",\"from\":[\"J1\"]}]}' --main-stem A",
+          "call": "hydrolog route schematic --network '{\"schema\":\"hydrolog-network/1\",\"nodes\":[{\"id\":\"A\",\"type\":\"subcatchment\",\"times_min\":[0,10,20,30,40,50,60,70],\"discharge_m3_per_s\":[0,10,40,90,60,30,10,0]},{\"id\":\"B\",\"type\":\"subcatchment\",\"times_min\":[0,10,20,30,40,50,60,70],\"discharge_m3_per_s\":[0,4,12,8,3,0,0,0]},{\"id\":\"R1\",\"type\":\"reach\",\"from\":[\"A\"],\"method\":\"lag\",\"lag_min\":25.0},{\"id\":\"J1\",\"type\":\"junction\",\"from\":[\"R1\",\"B\"]},{\"id\":\"OUT\",\"type\":\"outlet\",\"from\":[\"J1\"]}]}' --main-stem A",
           "result": {
             "grid": {
               "height": 1,
@@ -8101,12 +8101,12 @@
       "operation_id": "hydrolog_route_schematic",
       "options": [
         {
-          "description": "The network inline, as a JSON object `hydrolog-network/1`: `schema`, `name`, `timestep_min`, `rainfall` (the rain of the subcatchments that have none of their own) and `nodes`, a list of nodes with `id` (part of the file name `hydrolog_node-hydrograph_<id>.csv`; not con, prn, aux, nul, com1-9, lpt1-9), `type` (subcatchment, reach, reservoir, junction, outlet) and `from` (the ids of the nodes upstream). A subcatchment has `times_min` with `discharge_m3s`, or a `value_column` of `inflows_file` (default its `id`), or makes its own hydrograph: `watershed` (WatershedParameters as in `hydrograph generate`), `runoff` (`model` curve-number with the options of `hydrograph generate`: `tc_min` or `tc_method`, `uh_model`, `ia_coefficient`, `amc`...) and `rainfall` (`kind` design: `hyetograph_type`, `total_mm`, `duration_min` and the shape; or series: `depths_mm`, `timestep_min`); a reach has `method` (lag, muskingum, muskingum-cunge, cascade, level-pool) and the options of `route <method>`, a reservoir those of `route level-pool` (here named `x`, `outflow_m3s` and `reference_discharge_m3s`), both also `initial_outflow_m3s` and `extend_min`; a junction adds the nodes that flow into it; there is exactly one outlet. An inline network names no files: a `rating_file` needs `network_file`.",
+          "description": "The network inline, as a JSON object `hydrolog-network/1`: `schema`, `name`, `timestep_min`, `rainfall` (the rain of the subcatchments that have none of their own) and `nodes`, a list of nodes with `id` (part of the file name `hydrolog_node-hydrograph_<id>.csv`; not con, prn, aux, nul, com1-9, lpt1-9), `type` (subcatchment, reach, reservoir, junction, outlet) and `from` (the ids of the nodes upstream). A subcatchment has `times_min` with `discharge_m3_per_s`, or a `value_column` of `inflows_file` (default its `id`), or makes its own hydrograph: `watershed` (WatershedParameters as in `hydrograph generate`), `runoff` (`model` curve-number with the options of `hydrograph generate`: `tc_min` or `tc_method`, `uh_model`, `ia_coefficient`, `amc`...) and `rainfall` (`kind` design: `hyetograph_type`, `total_mm`, `duration_min` and the shape; or series: `depths_mm`, `timestep_min`); a reach has `method` (lag, muskingum, muskingum-cunge, cascade, level-pool) and the options of `route <method>`, a reservoir those of `route level-pool` (here named `x`, `outflow_m3_per_s` and `reference_discharge_m3_per_s`), both also `initial_outflow_m3_per_s` and `extend_min`; a junction adds the nodes that flow into it; there is exactly one outlet. An inline network names no files: a `rating_file` needs `network_file`.",
           "examples": [
             {
               "nodes": [
                 {
-                  "discharge_m3s": [
+                  "discharge_m3_per_s": [
                     0,
                     10,
                     40,
@@ -8130,7 +8130,7 @@
                   "type": "subcatchment"
                 },
                 {
-                  "discharge_m3s": [
+                  "discharge_m3_per_s": [
                     0,
                     4,
                     12,
@@ -8218,7 +8218,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Sieć w treści, jako obiekt JSON `hydrolog-network/1`: `schema`, `name`, `timestep_min`, `rainfall` (opad zlewni, które nie mają własnego) i `nodes`, lista węzłów z `id` (część nazwy pliku `hydrolog_node-hydrograph_<id>.csv`; nie con, prn, aux, nul, com1-9, lpt1-9), `type` (subcatchment, reach, reservoir, junction, outlet) i `from` (id węzłów powyżej). Zlewnia (subcatchment) ma `times_min` z `discharge_m3s` albo `value_column` z `inflows_file` (domyślnie jej `id`), albo sama liczy hydrogram: `watershed` (WatershedParameters jak w `hydrograph generate`), `runoff` (`model` curve-number i opcje `hydrograph generate`: `tc_min` albo `tc_method`, `uh_model`, `ia_coefficient`, `amc`...) i `rainfall` (`kind` design: `hyetograph_type`, `total_mm`, `duration_min` i kształt; albo series: `depths_mm`, `timestep_min`); odcinek (reach) ma `method` (lag, muskingum, muskingum-cunge, cascade, level-pool) i opcje `route <method>`, zbiornik (reservoir) opcje `route level-pool` (tu pod nazwami `x`, `outflow_m3s` i `reference_discharge_m3s`), oba także `initial_outflow_m3s` i `extend_min`; złącze (junction) dodaje dopływające węzły; jest dokładnie jeden outlet. Sieć w treści nie wskazuje plików: `rating_file` wymaga `network_file`."
+              "description": "Sieć w treści, jako obiekt JSON `hydrolog-network/1`: `schema`, `name`, `timestep_min`, `rainfall` (opad zlewni, które nie mają własnego) i `nodes`, lista węzłów z `id` (część nazwy pliku `hydrolog_node-hydrograph_<id>.csv`; nie con, prn, aux, nul, com1-9, lpt1-9), `type` (subcatchment, reach, reservoir, junction, outlet) i `from` (id węzłów powyżej). Zlewnia (subcatchment) ma `times_min` z `discharge_m3_per_s` albo `value_column` z `inflows_file` (domyślnie jej `id`), albo sama liczy hydrogram: `watershed` (WatershedParameters jak w `hydrograph generate`), `runoff` (`model` curve-number i opcje `hydrograph generate`: `tc_min` albo `tc_method`, `uh_model`, `ia_coefficient`, `amc`...) i `rainfall` (`kind` design: `hyetograph_type`, `total_mm`, `duration_min` i kształt; albo series: `depths_mm`, `timestep_min`); odcinek (reach) ma `method` (lag, muskingum, muskingum-cunge, cascade, level-pool) i opcje `route <method>`, zbiornik (reservoir) opcje `route level-pool` (tu pod nazwami `x`, `outflow_m3_per_s` i `reference_discharge_m3_per_s`), oba także `initial_outflow_m3_per_s` i `extend_min`; złącze (junction) dodaje dopływające węzły; jest dokładnie jeden outlet. Sieć w treści nie wskazuje plików: `rating_file` wymaga `network_file`."
             }
           },
           "name": "network",
@@ -8752,7 +8752,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Count cells, area [m2, ha] and share [%] of each group in an HSG raster (`soil hsg` or Kartograf), optionally inside `bbox`. The areas are true areas (on the ellipsoid) in every projection, the weights of `cn weighted`. Needs [raster]; a box outside the raster adds a warning to `notices`.",
       "effects": {
         "destructive": false,
@@ -8850,13 +8850,13 @@
           "type": "array"
         },
         {
-          "description": "CRS of `bbox`, e.g. `EPSG:2180`; give it whenever you give `bbox`. Without it `bbox` is for now in the CRS of the raster, with a warning.",
+          "description": "CRS of `bbox`, e.g. `EPSG:2180`; required with `bbox`.",
           "examples": [
             "EPSG:2180"
           ],
           "i18n": {
             "pl": {
-              "description": "Układ współrzędnych `bbox`, np. `EPSG:2180`; podawaj go zawsze z `bbox`. Bez niego `bbox` jest na razie w układzie rastra, z ostrzeżeniem."
+              "description": "Układ współrzędnych `bbox`, np. `EPSG:2180`; wymagany z `bbox`."
             }
           },
           "name": "crs",
@@ -12087,7 +12087,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Clark (1945) unit hydrograph: time-area translation plus a linear reservoir, in m3/s per mm. Use with tc from a `tc` command and R. Not for Nash or Snyder shapes. A rainfall D shorter than the step acts as D = step.",
       "effects": {
         "destructive": false,
@@ -12109,7 +12109,7 @@
               "r_min": 60.0,
               "tc_min": 120.0
             },
-            "peak_discharge_m3s_per_mm": 5.83984,
+            "peak_discharge_m3_per_s_per_mm": 5.83984,
             "time_to_peak_min": 100.0
           }
         },
@@ -12123,7 +12123,7 @@
               "r_tc_ratio": 0.5,
               "tc_min": 120.0
             },
-            "peak_discharge_m3s_per_mm": 5.86008,
+            "peak_discharge_m3_per_s_per_mm": 5.86008,
             "time_to_peak_min": 100.0
           }
         }
@@ -12322,7 +12322,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Nash (1957) cascade of linear reservoirs, unit hydrograph in m3/s per mm. Give exactly one parameter group: `n` + `k_min`, Lutz (ungauged catchments) or urban regression. Not for tc-based shapes (`uh scs`, `uh clark`).",
       "effects": {
         "destructive": false,
@@ -12345,7 +12345,7 @@
               "k_min": 30.0,
               "n": 3.0
             },
-            "peak_discharge_m3s_per_mm": 6.79676,
+            "peak_discharge_m3_per_s_per_mm": 6.79676,
             "time_to_peak_min": 65.0
           }
         },
@@ -12358,7 +12358,7 @@
               "k_min": 42.2491,
               "n": 3.75659
             },
-            "peak_discharge_m3s_per_mm": 4.13768,
+            "peak_discharge_m3_per_s_per_mm": 4.13768,
             "time_to_peak_min": 120.0
           }
         },
@@ -12371,7 +12371,7 @@
               "k_min": 23.6549,
               "n": 1.62133
             },
-            "peak_discharge_m3s_per_mm": 0.408326,
+            "peak_discharge_m3_per_s_per_mm": 0.408326,
             "time_to_peak_min": 16.0
           }
         }
@@ -12733,7 +12733,7 @@
     },
     {
       "check": null,
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "Dimensionless SCS (NRCS, NEH 630 ch. 16) unit hydrograph in m3/s per mm. Use when tc is known (from a `tc` command). Not for a runoff hydrograph (`hydrograph generate`). Fixed table shape; the step is also the unit rainfall duration.",
       "effects": {
         "destructive": false,
@@ -12751,7 +12751,7 @@
           "result": {
             "lag_time_min": 54.0,
             "model": "scs",
-            "peak_discharge_m3s_per_mm": 10.0061,
+            "peak_discharge_m3_per_s_per_mm": 10.0061,
             "time_base_min": 282.5,
             "time_to_peak_min": 56.5
           }
@@ -12863,7 +12863,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Snyder (1938) synthetic unit hydrograph in m3/s per mm with its own lag equation. Use for ungauged catchments with known stream lengths. Does not use tc: do not feed it `tc` results; for tc-based shapes use `uh scs`.",
       "effects": {
         "destructive": false,
@@ -12881,7 +12881,7 @@
           "result": {
             "lag_time_min": 378.44,
             "model": "snyder",
-            "peak_discharge_m3s_per_mm": 2.61512,
+            "peak_discharge_m3_per_s_per_mm": 2.61512,
             "time_base_min": 1275.23,
             "time_to_peak_min": 412.843
           }
@@ -12891,7 +12891,7 @@
           "result": {
             "lag_time_min": 361.538,
             "model": "snyder",
-            "peak_discharge_m3s_per_mm": 1.16802,
+            "peak_discharge_m3_per_s_per_mm": 1.16802,
             "time_base_min": 1293.74,
             "time_to_peak_min": 394.405
           }

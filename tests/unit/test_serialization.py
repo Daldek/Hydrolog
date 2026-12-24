@@ -99,7 +99,7 @@ def _low_flow_analysis():
 
 def _iuh_from_lutz():
     return NashIUH.from_lutz(
-        L_km=12.0, Lc_km=6.0, slope=0.01, manning_n=0.035, urban_pct=10.0
+        L_km=12.0, Lc_km=6.0, slope=0.01, manning_n=0.035, urban_percent=10.0
     )
 
 
@@ -115,7 +115,7 @@ CASES = [
         lambda: convolve_discrete(
             np.array([1.0, 2.0]), np.array([0.5, 1.0, 0.5]), timestep_min=10.0
         ),
-        {"discharge_m3s": [0.5, 2.0, 2.5, 1.0], "timestep_min": 10.0},
+        {"discharge_m3_per_s": [0.5, 2.0, 2.5, 1.0], "timestep_min": 10.0},
     ),
     (
         "HydrographGeneratorResult",
@@ -142,7 +142,7 @@ CASES = [
     (
         "LutzCalculationResult",
         lambda: _iuh_from_lutz().lutz_params,
-        {"manning_n": 0.035, "urban_pct": 10.0},
+        {"manning_n": 0.035, "urban_percent": 10.0},
     ),
     (
         "ClarkIUHResult",
@@ -393,7 +393,8 @@ class TestSpecialCases:
         assert isinstance(payload["hydrograph"], dict)
         assert isinstance(payload["unit_hydrograph_result"], dict)
         np.testing.assert_allclose(
-            payload["hydrograph"]["discharge_m3s"], result.hydrograph.discharge_m3s
+            payload["hydrograph"]["discharge_m3_per_s"],
+            result.hydrograph.discharge_m3_per_s,
         )
         # only declared fields are exported, computed properties are not added
         assert "n_steps" not in payload["hydrograph"]

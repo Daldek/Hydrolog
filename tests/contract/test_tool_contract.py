@@ -21,7 +21,7 @@ from hydrolog import AMC, SCSCN, BlockHyetograph, HydrographGenerator, testing
 
 rain = BlockHyetograph().generate(total_mm=30.0, duration_min=60.0, timestep_min=10.0)
 result = HydrographGenerator(area_km2=10.0, cn=80, tc_min=60.0).generate(rain)
-peak: float = result.peak_discharge_m3s
+peak: float = result.peak_discharge_m3_per_s
 effective: float = (
     SCSCN(80).effective_precipitation(30.0, amc=AMC.III).total_effective_mm
 )

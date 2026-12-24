@@ -53,7 +53,6 @@ from szkarpawa import (
     year_bounds,
 )
 
-from hydrolog._former_names import takes_former_names
 from hydrolog.catalog.inputs import (
     HydroVariable,
     Series,
@@ -551,7 +550,6 @@ def _half_year_extremes(
     return annual_extremes_from_half_years(half, kind), half.unit
 
 
-@takes_former_names("stats characteristic")
 def stats_characteristic(
     *,
     values: Sequence[float] | None = None,
@@ -699,7 +697,6 @@ def stats_characteristic(
 # --- low flows ------------------------------------------------------------------------
 
 
-@takes_former_names("stats low-flow")
 def stats_low_flow(
     *,
     values: Sequence[float] | None = None,
@@ -929,7 +926,6 @@ def _low_flow_threshold(
     return float(level), None, []
 
 
-@takes_former_names("stats low-flow-sequences")
 def stats_low_flow_sequences(
     *,
     values: Sequence[float] | None = None,
@@ -1197,7 +1193,6 @@ def _check_days(min_duration_days: int, max_gap_days: int) -> None:
 # --- runoff volumes -------------------------------------------------------------------
 
 
-@takes_former_names("stats runoff-volume")
 def stats_runoff_volume(
     *,
     values: Sequence[float] | None = None,
@@ -1321,7 +1316,6 @@ def _years_left_out(series: Series, kept: Sequence[int], minimum: int) -> list[N
     ]
 
 
-@takes_former_names("stats regime")
 def stats_regime(
     *,
     values: Sequence[float] | None = None,
@@ -1442,7 +1436,6 @@ def stats_regime(
     return OperationOutput(result, notices)
 
 
-@takes_former_names("stats baseflow")
 def stats_baseflow(
     *,
     values: Sequence[float] | None = None,

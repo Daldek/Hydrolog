@@ -28,8 +28,7 @@ from szkarpawa import (
     year_bounds,
 )
 
-from hydrolog._field_names import PresentName
-from hydrolog._former_names import takes_former_names
+from hydrolog._field_names import FormerName
 from hydrolog.catalog.inputs import (
     HydroVariable,
     parse_dates,
@@ -80,13 +79,13 @@ class RatingPeriod(JsonResultMixin):
         ``None`` when the period has no curve (see ``reason``).
     n_points, n_outliers_removed : int or None
         Pairs of the final fit and pairs removed as outliers.
-    discharge_at_reference_m3s : float or None
+    discharge_at_reference_m3_per_s : float or None
         Q of the period's curve at the result's ``reference_level`` [m³/s]; ``None``
         when that level is not above H₀ or the curve gives no finite Q there.
     level_at_reference_discharge : float or None
-        H of the period's curve at the result's ``reference_discharge_m3s``; ``None``
-        when the curve gives no finite level there (a flat curve, ``b`` near 0, below
-        that discharge), with the notice ``reference_level_not_computed``.
+        H of the period's curve at the result's ``reference_discharge_m3_per_s``;
+        ``None`` when the curve gives no finite level there (a flat curve, ``b`` near 0,
+        below that discharge), with the notice ``reference_level_not_computed``.
     reason : str or None
         Why the period has no curve: ``too_few_pairs`` (fewer than 30),
         ``no_least_squares_minimum`` (the least squares of its pairs have no minimum
@@ -113,13 +112,13 @@ class RatingPeriod(JsonResultMixin):
     std_residuals: float | None = None
     n_points: int | None = None
     n_outliers_removed: int | None = None
-    discharge_at_reference_m3s: float | None = None
+    discharge_at_reference_m3_per_s: float | None = None
     level_at_reference_discharge: float | None = None
     reason: str | None = None
     plausible: bool | None = None
     implausibility_reasons: list[str] | None = None
 
-    discharge_at_reference_m3_per_s = PresentName("discharge_at_reference_m3s")
+    discharge_at_reference_m3s = FormerName("discharge_at_reference_m3_per_s")
 
 
 @dataclass
@@ -139,7 +138,7 @@ class RatingCurveAnalysis(RatingCurveResult):
     reference_level : float or None
         Median water level of the pairs, at which the periods' curves are read;
         ``None`` without periods.
-    reference_discharge_m3s : float or None
+    reference_discharge_m3_per_s : float or None
         Median discharge of the pairs [m³/s]; ``None`` without periods.
     plausible : bool or None
         Whether the curve of all the pairs is plausible for one stage-discharge
@@ -157,12 +156,12 @@ class RatingCurveAnalysis(RatingCurveResult):
     last_year: int | None = None
     periods: list[RatingPeriod] | None = None
     reference_level: float | None = None
-    reference_discharge_m3s: float | None = None
+    reference_discharge_m3_per_s: float | None = None
     plausible: bool | None = None
     implausibility_reasons: list[str] | None = None
     level_unit: str | None = None
 
-    reference_discharge_m3_per_s = PresentName("reference_discharge_m3s")
+    reference_discharge_m3s = FormerName("reference_discharge_m3_per_s")
 
 
 @dataclass
@@ -433,7 +432,9 @@ def _rating_periods(
                     "n_outliers_removed",
                 ):
                     setattr(period, name, getattr(curve, name))
-                period.discharge_at_reference_m3s = _discharge_at(curve, reference[0])
+                period.discharge_at_reference_m3_per_s = _discharge_at(
+                    curve, reference[0]
+                )
                 period.level_at_reference_discharge = _level_at(curve, reference[1])
                 period.implausibility_reasons = _implausibility(curve, levels[rows])
                 period.plausible = not period.implausibility_reasons
@@ -442,7 +443,6 @@ def _rating_periods(
     return periods
 
 
-@takes_former_names("hydrometrics rating-curve")
 def hydrometrics_rating_curve(
     *,
     water_levels: Sequence[float] | None = None,
@@ -654,7 +654,7 @@ def hydrometrics_rating_curve(
                     notice(
                         "reference_level_not_computed",
                         periods=unreached,
-                        reference_discharge_m3s=reference[1],
+                        reference_discharge_m3_per_s=reference[1],
                     )
                 )
     implausible = [(_ALL_PAIRS, curve.b, curve.h0)] if reasons else []
@@ -682,7 +682,7 @@ def hydrometrics_rating_curve(
         last_year=None if pair_years is None else int(pair_years.max()),
         periods=periods,
         reference_level=None if reference is None else reference[0],
-        reference_discharge_m3s=None if reference is None else reference[1],
+        reference_discharge_m3_per_s=None if reference is None else reference[1],
         plausible=not reasons,
         implausibility_reasons=reasons,
         level_unit=level_unit,

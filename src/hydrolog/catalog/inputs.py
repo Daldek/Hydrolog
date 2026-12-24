@@ -12,12 +12,13 @@ both into the objects the library works with:
 * :func:`load_stations` -- inline records *or* a ``gauges_file`` (columns ``name``,
   ``x``, ``y``, ``precipitation_mm``, optional ``elevation_m``) -> list of
   :class:`~hydrolog.precipitation.Station`;
-* :func:`load_hydrograph` -- inline ``times_min`` + ``discharge_m3s`` *or* an
+* :func:`load_hydrograph` -- inline ``times_min`` + ``discharge_m3_per_s`` *or* an
   ``input_file`` with a ``time_column`` and a ``value_column`` (defaults ``time_min``
-  and ``discharge_m3s``) -> :class:`~hydrolog.routing.Hydrograph`, the regular-step
+  and ``discharge_m3_per_s``) -> :class:`~hydrolog.routing.Hydrograph`, the regular-step
   table that the ``route`` commands take;
-* :func:`load_rating` -- inline ``storage_m3`` + ``outflow_m3s`` (+ ``stage_m``) *or* a
-  ``rating_file`` -> :class:`Rating`, the storage-outflow table of ``route level-pool``;
+* :func:`load_rating` -- inline ``storage_m3`` + ``outflow_m3_per_s`` (+ ``stage_m``)
+  *or* a ``rating_file`` -> :class:`Rating`, the storage-outflow table of ``route
+  level-pool``;
 * :func:`table_hydrograph` -- one column of a table that is already read as a
   hydrograph, for a file that holds several (``route network``: a column per source);
 * :func:`load_depth_duration` -- an inline ``depth_duration_mm`` object *or* a
@@ -69,7 +70,7 @@ Numbers are read from ``12.5`` or ``12,5`` (decimal comma); an empty cell, ``NaN
 ``NA``, ``N/A``, ``null`` and ``none`` are missing values (``NaN``). A column name is
 matched exactly or, when unique, by its name without the ``[unit]`` suffix (``Q``
 finds ``Q [m3/s]``). A default column whose unit suffix changed is found by its present
-name (``discharge_m3_per_s``) or by the old one (``discharge_m3s``). Dates are ISO
+name (``discharge_m3_per_s``) or by the old one (``discharge_m3_per_s``). Dates are ISO
 ``YYYY-MM-DD`` (a midnight time part is ignored) and must be strictly increasing in a
 series; so must the years of annual values without dates, whole numbers.
 
@@ -124,7 +125,15 @@ from typing import (
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
-from szkarpawa import Notice, UnknownField, cite, notify, unknown_fields
+from szkarpawa import (
+    Notice,
+    UnknownField,
+    cite,
+    describe_input,
+    notify,
+    read_field,
+    unknown_fields,
+)
 from szkarpawa.nogat_formulas import UNITS, Unit, convert
 
 from hydrolog._attribution import (
@@ -231,10 +240,10 @@ _UNITS_BY_TEXT: Final[Mapping[str, Unit]] = MappingProxyType(
 """Nogat's units table by the texts of its units (``m3/s``, ``l/s``, ``mm``), which is
 how Obserwator declares them (``Q [m3/s]``, ``spring_yield [l/s]``)."""
 _UNIT_NAME_SUFFIXES: Final[Mapping[str, tuple[str, ...]]] = MappingProxyType(
-    {"m3/s": ("_m3_per_s", "_m3s"), "mm": ("_mm",)}
+    {"m3/s": ("_m3_per_s", "_m3_per_s"), "mm": ("_mm",)}
 )
 """The ends of a column name that state the unit a command computes in (Nogat DEV-8.2:
-``discharge_m3_per_s``, ``precipitation_mm``; ``discharge_m3s`` as Hydrolog writes
+``discharge_m3_per_s``, ``precipitation_mm``; ``discharge_m3_per_s`` as Hydrolog writes
 it)."""
 
 
@@ -696,13 +705,17 @@ class Table:
         )
 
     def given_name(self, name: str) -> str:
-        """Return the name a renamed column has here: the present one, else ``name``.
+        """Return the name a renamed column has here: ``name``, else an old one.
 
-        ``discharge_m3s`` is ``discharge_m3_per_s`` in a table that has that column
-        (Nogat DAT-1.1).
+        ``discharge_m3_per_s`` is ``discharge_m3s`` in a table that has that column
+        alone (Nogat DAT-1.2).
         """
-        present = present_names().get(name)
-        return present if present in self.data else name
+        if name in self.data:
+            return name
+        for old, present in present_names().items():
+            if present == name and old in self.data:
+                return old
+        return name
 
     def numbers(self, name: str, *, option: str | None = None) -> NDArray[np.float64]:
         """Read a column as numbers.
@@ -772,7 +785,7 @@ class Table:
 
         The numbers of a column that declares its unit (:meth:`unit_of`) are converted
         to ``unit`` or refused (:func:`to_unit`); a column whose name ends in the
-        suffix of ``unit`` (``discharge_m3s``, ``precipitation_mm``; Nogat DEV-8.2)
+        suffix of ``unit`` (``discharge_m3_per_s``, ``precipitation_mm``; Nogat DEV-8.2)
         declares it too. The numbers of any other column are returned as they are.
 
         Parameters
@@ -988,6 +1001,27 @@ def _series_payload(document: Mapping[str, Any], source: _Source) -> object:
     return payload
 
 
+def _origin(document: Mapping[str, Any], payload: object) -> dict[str, str]:
+    """Return what a series and its hand-off say of its origin (Nogat DAT-7.1).
+
+    The series itself comes first, then the hand-off's ``provenance``.
+    """
+    provenance = document.get("provenance")
+    said = provenance.get("series") if isinstance(provenance, Mapping) else None
+    known: dict[str, str] = {}
+    for source in (payload, said):
+        if not isinstance(source, Mapping):
+            continue
+        for name in ("provider", "station_code", "dataset"):
+            value = read_field(source, name)
+            if isinstance(value, str):
+                known.setdefault(name, value)
+        version = source.get("series_version")
+        if isinstance(version, str):
+            known.setdefault("version", version)
+    return known
+
+
 def _series_field(payload: Mapping[str, Any], name: str, source: _Source) -> str:
     """Return a text field of a series document, refusing anything else."""
     value = payload[name]
@@ -1132,6 +1166,7 @@ def _table_from_json(path: Path, document: Any) -> Table:
         attribution = lines_of_document(document)
         payload = _series_payload(document, source)
         if payload is not None:
+            describe_input(path, **_origin(document, payload))
             return _table_from_series(
                 path, payload, attribution, handed_off=payload is not document
             )
@@ -1556,6 +1591,9 @@ def _series_from_table(
             column=column,
             at=dates,
         )
+    describe_input(
+        table.source, variable=_UNIT_SUFFIX.sub("", column), unit=declared or unit
+    )
     return Series(
         values=values,
         dates=dates,
@@ -2033,7 +2071,7 @@ def parse_dates(
 
 TIME_COLUMN = "time_min"
 """Default time column of a hydrograph file."""
-DISCHARGE_COLUMN = "discharge_m3s"
+DISCHARGE_COLUMN = "discharge_m3_per_s"
 """Default discharge column of a hydrograph file, as Hydrolog writes it."""
 
 
@@ -2051,7 +2089,7 @@ def table_hydrograph(
         Column of the times [min]; default ``time_min``.
     value_column : str, optional
         Column of the discharges [m3/s]; default ``discharge_m3_per_s``, or
-        ``discharge_m3s`` in a table without it. A column that
+        ``discharge_m3_per_s`` in a table without it. A column that
         declares another unit (``Q [l/s]``) is converted to m3/s, or refused when it
         does not convert (:meth:`Table.numbers_in`); a column without one is in m3/s,
         as the ``route`` commands declare it.
@@ -2078,7 +2116,7 @@ def table_hydrograph(
         value_column or table.given_name(DISCHARGE_COLUMN), option="value_column"
     )
     times = table.numbers(times_name, option="time_column")
-    values, _ = table.numbers_in(values_name, "m3/s", option="value_column")
+    values, declared = table.numbers_in(values_name, "m3/s", option="value_column")
     problem = check_table(times, values)
     if problem is not None:
         details = dict(problem.details)
@@ -2099,30 +2137,36 @@ def table_hydrograph(
         at=times,
         at_name="first_time_min",
     )
+    describe_input(
+        table.source,
+        variable=_UNIT_SUFFIX.sub("", values_name),
+        unit=declared or "m3/s",
+    )
     return Hydrograph(times, values)
 
 
 def load_hydrograph(
     *,
     times_min: ArrayLike | None = None,
-    discharge_m3s: ArrayLike | None = None,
+    discharge_m3_per_s: ArrayLike | None = None,
     input_file: str | os.PathLike[str] | None = None,
     time_column: str | None = None,
     value_column: str | None = None,
 ) -> Hydrograph:
     """Load a discharge hydrograph from inline lists or from a file.
 
-    Exactly one source is used: the inline lists ``times_min`` and ``discharge_m3s``,
-    or ``input_file`` with the optional names of its two columns. The table must obey
-    the rules of :func:`hydrolog.routing.hydrograph.check_table` (ADR-0008): at least
-    two ordinates, a strictly increasing regular time step, finite values, discharges
-    not negative; there is no resampling and no repair.
+    Exactly one source is used: the inline lists ``times_min`` and
+    ``discharge_m3_per_s``, or ``input_file`` with the optional names of its two
+    columns. The table must obey the rules of
+    :func:`hydrolog.routing.hydrograph.check_table` (ADR-0008): at least two ordinates,
+    a strictly increasing regular time step, finite values, discharges not negative;
+    there is no resampling and no repair.
 
     Parameters
     ----------
     times_min : sequence of float, optional
         Inline times of the ordinates [min].
-    discharge_m3s : sequence of float, optional
+    discharge_m3_per_s : sequence of float, optional
         Inline discharges [m3/s], one per time.
     input_file : str or os.PathLike, optional
         CSV or JSON file (see :func:`read_table`); the file that a ``route`` command
@@ -2131,7 +2175,7 @@ def load_hydrograph(
         Column of the times [min]; default ``time_min``.
     value_column : str, optional
         Column of the discharges [m3/s]; default ``discharge_m3_per_s``, or
-        ``discharge_m3s`` in a file without it.
+        ``discharge_m3_per_s`` in a file without it.
 
     Returns
     -------
@@ -2143,8 +2187,8 @@ def load_hydrograph(
     InvalidParameterError
         If the source is ambiguous or missing, one inline list lacks the other, a
         column option is given with inline lists, or the inline table breaks a rule
-        (``details.option`` ``times_min`` or ``discharge_m3s``, ``details.reason`` as
-        in :func:`~hydrolog.routing.hydrograph.check_table`), or a discharge is a
+        (``details.option`` ``times_min`` or ``discharge_m3_per_s``, ``details.reason``
+        as in :func:`~hydrolog.routing.hydrograph.check_table`), or a discharge is a
         provider's code of a gap (``gap_code``, :func:`refuse_gaps`).
     NotFoundError
         If ``input_file`` does not exist.
@@ -2153,15 +2197,15 @@ def load_hydrograph(
         breaks a rule (``details.reason`` as above, ``details.column`` and the
         1-based data ``details.row``).
     """
-    inline = times_min is not None or discharge_m3s is not None
+    inline = times_min is not None or discharge_m3_per_s is not None
     if inline == (input_file is not None):
         raise InvalidParameterError(
-            "Give either the inline lists 'times_min' and 'discharge_m3s' or "
+            "Give either the inline lists 'times_min' and 'discharge_m3_per_s' or "
             "'input_file'",
             details={
                 "option": "input_file" if input_file is not None else "times_min",
                 "reason": "one_of" if inline else "missing_option",
-                "groups": [["times_min", "discharge_m3s"], ["input_file"]],
+                "groups": [["times_min", "discharge_m3_per_s"], ["input_file"]],
             },
         )
     if input_file is not None:
@@ -2176,21 +2220,21 @@ def load_hydrograph(
                 "values",
                 details={"option": column_option, "reason": "conflict"},
             )
-    if times_min is None or discharge_m3s is None:
+    if times_min is None or discharge_m3_per_s is None:
         absent, other = (
-            ("times_min", "discharge_m3s")
+            ("times_min", "discharge_m3_per_s")
             if times_min is None
-            else ("discharge_m3s", "times_min")
+            else ("discharge_m3_per_s", "times_min")
         )
         raise InvalidParameterError(
             f"Option {absent!r} is required: give it together with {other!r}",
             details={"option": absent, "reason": "missing_option"},
         )
-    hydrograph = Hydrograph(times_min, discharge_m3s)
+    hydrograph = Hydrograph(times_min, discharge_m3_per_s)
     refuse_gaps(
-        hydrograph.discharge_m3s,
+        hydrograph.discharge_m3_per_s,
         "Q",
-        option="discharge_m3s",
+        option="discharge_m3_per_s",
         at=hydrograph.times_min,
         at_name="first_time_min",
     )
@@ -2207,14 +2251,14 @@ class Rating(NamedTuple):
     ----------
     storage_m3 : numpy.ndarray
         Storage of each row [m3].
-    outflow_m3s : numpy.ndarray
+    outflow_m3_per_s : numpy.ndarray
         Outflow of each row [m3/s].
     stage_m : numpy.ndarray or None
         Water level of each row [m]; ``None`` when the table has none.
     """
 
     storage_m3: NDArray[np.float64]
-    outflow_m3s: NDArray[np.float64]
+    outflow_m3_per_s: NDArray[np.float64]
     stage_m: NDArray[np.float64] | None
 
 
@@ -2231,8 +2275,8 @@ def _stage_column(table: Table) -> str | None:
 def _rating_from_table(table: Table) -> Rating:
     columns = {
         "storage_m3": table.resolve_column("storage_m3", option="rating_file"),
-        "outflow_m3s": table.resolve_column(
-            table.given_name("outflow_m3s"), option="rating_file"
+        "outflow_m3_per_s": table.resolve_column(
+            table.given_name("outflow_m3_per_s"), option="rating_file"
         ),
     }
     stage_name = _stage_column(table)
@@ -2243,7 +2287,7 @@ def _rating_from_table(table: Table) -> Rating:
         for name, column in columns.items()
     }
     problem = check_rating(
-        values["storage_m3"], values["outflow_m3s"], values.get("stage_m")
+        values["storage_m3"], values["outflow_m3_per_s"], values.get("stage_m")
     )
     if problem is not None:
         details = dict(problem.details)
@@ -2255,19 +2299,21 @@ def _rating_from_table(table: Table) -> Rating:
             column=columns[problem.option],
             **details,
         )
-    return Rating(values["storage_m3"], values["outflow_m3s"], values.get("stage_m"))
+    return Rating(
+        values["storage_m3"], values["outflow_m3_per_s"], values.get("stage_m")
+    )
 
 
 def load_rating(
     *,
     storage_m3: ArrayLike | None = None,
-    outflow_m3s: ArrayLike | None = None,
+    outflow_m3_per_s: ArrayLike | None = None,
     stage_m: ArrayLike | None = None,
     rating_file: str | os.PathLike[str] | None = None,
 ) -> Rating:
     """Load a storage-outflow table from inline lists or from a file.
 
-    Exactly one source is used: the inline lists ``storage_m3`` and ``outflow_m3s``
+    Exactly one source is used: the inline lists ``storage_m3`` and ``outflow_m3_per_s``
     (with an optional ``stage_m``), or ``rating_file``. The table must obey the rules
     of :func:`hydrolog.routing.level_pool.check_rating`: at least two rows, finite
     values, storage and outflow not negative, no column decreasing and no row
@@ -2277,13 +2323,13 @@ def load_rating(
     ----------
     storage_m3 : sequence of float, optional
         Inline storage of each row [m3].
-    outflow_m3s : sequence of float, optional
+    outflow_m3_per_s : sequence of float, optional
         Inline outflow of each row [m3/s].
     stage_m : sequence of float, optional
         Inline water level of each row [m]; only with the inline lists.
     rating_file : str or os.PathLike, optional
         CSV or JSON file (see :func:`read_table`) with the columns ``storage_m3`` and
-        ``outflow_m3s`` and, when the table has one, ``stage_m``.
+        ``outflow_m3_per_s`` and, when the table has one, ``stage_m``.
 
     Returns
     -------
@@ -2308,13 +2354,13 @@ def load_rating(
         name
         for name, value in (
             ("storage_m3", storage_m3),
-            ("outflow_m3s", outflow_m3s),
+            ("outflow_m3_per_s", outflow_m3_per_s),
             ("rating_file", rating_file),
         )
         if value is not None
     ]
     one_complete_group(
-        given, (("storage_m3", "outflow_m3s"), ("rating_file",)), "The reservoir"
+        given, (("storage_m3", "outflow_m3_per_s"), ("rating_file",)), "The reservoir"
     )
     if rating_file is not None:
         if stage_m is not None:
@@ -2324,8 +2370,10 @@ def load_rating(
                 details={"option": "stage_m", "reason": "conflict"},
             )
         return _rating_from_table(read_table(rating_file))
-    assert storage_m3 is not None and outflow_m3s is not None  # the group is complete
-    return Rating(*rating_arrays(storage_m3, outflow_m3s, stage_m))
+    assert (
+        storage_m3 is not None and outflow_m3_per_s is not None
+    )  # the group is complete
+    return Rating(*rating_arrays(storage_m3, outflow_m3_per_s, stage_m))
 
 
 # --- watershed ------------------------------------------------------------------------

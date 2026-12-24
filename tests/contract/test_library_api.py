@@ -174,14 +174,14 @@ class TestRunoff:
 
     def test_scs_unit_hydrograph_holds_one_millimetre(self):
         result = hydrolog.SCSUnitHydrograph(10.0, 60.0).generate(10.0)
-        volume = float(np.sum(result.ordinates_m3s)) * 600.0
+        volume = float(np.sum(result.ordinates_m3_per_s)) * 600.0
         assert volume == pytest.approx(10.0e6 * 1e-3, rel=0.01)
 
     def test_nash_unit_hydrograph_holds_one_millimetre(self):
         result = hydrolog.NashIUH(n=3, k_min=20.0, area_km2=10.0).generate(
             timestep_min=10.0
         )
-        volume = float(np.sum(result.ordinates_m3s)) * 600.0
+        volume = float(np.sum(result.ordinates_m3_per_s)) * 600.0
         assert volume == pytest.approx(10.0e6 * 1e-3, rel=0.02)
 
     def test_the_generator_holds_the_effective_rain(self):
@@ -194,7 +194,7 @@ class TestRunoff:
         effective = hydrolog.SCSCN(80).effective_precipitation(30.0).total_effective_mm
         assert result.total_effective_mm == pytest.approx(effective)
         assert result.total_volume_m3 == pytest.approx(effective * 1e4, rel=0.01)
-        assert result.peak_discharge_m3s > 0
+        assert result.peak_discharge_m3_per_s > 0
 
 
 class TestPrecipitation:

@@ -26,7 +26,7 @@ class TestHydrographTable:
         assert hydrograph.timestep_min == 30.0
         assert hydrograph.start_min == 0.0
         assert hydrograph.duration_min == 60.0
-        assert hydrograph.peak_discharge_m3s == 12.0
+        assert hydrograph.peak_discharge_m3_per_s == 12.0
         assert hydrograph.time_to_peak_min == 30.0
         # trapezoid rule: (0 + 4) / 2 + 12 = 14 m3/s * 30 min * 60 s/min
         assert hydrograph.volume_m3 == pytest.approx(14.0 * 30.0 * 60.0)
@@ -37,14 +37,14 @@ class TestHydrographTable:
     @pytest.mark.parametrize(
         ("times", "discharges", "option", "reason", "index"),
         [
-            ([0, 10, 20], [1, 2], "discharge_m3s", "length_mismatch", None),
+            ([0, 10, 20], [1, 2], "discharge_m3_per_s", "length_mismatch", None),
             ([0], [1], "times_min", "too_short", None),
             ([0, 10, 5], [1, 2, 3], "times_min", "not_increasing", 2),
             ([0, 10, 25], [1, 2, 3], "times_min", "irregular_step", 1),
-            ([0, 10, 20], [1, -2, 3], "discharge_m3s", "negative", 1),
-            ([0, 10, 20], [1, float("nan"), 3], "discharge_m3s", "not_finite", 1),
+            ([0, 10, 20], [1, -2, 3], "discharge_m3_per_s", "negative", 1),
+            ([0, 10, 20], [1, float("nan"), 3], "discharge_m3_per_s", "not_finite", 1),
             ([0, float("inf"), 20], [1, 2, 3], "times_min", "not_finite", 1),
-            ([0, 10, 20], [1, "x", 3], "discharge_m3s", "wrong_type", None),
+            ([0, 10, 20], [1, "x", 3], "discharge_m3_per_s", "wrong_type", None),
         ],
     )
     def test_a_table_that_breaks_a_rule_names_the_option_and_the_reason(
@@ -68,15 +68,15 @@ class TestHydrographTable:
         hydrograph = Hydrograph.from_step(values, 5.0)
         values[0] = 99.0
 
-        assert hydrograph.discharge_m3s[0] == 0.0
+        assert hydrograph.discharge_m3_per_s[0] == 0.0
         with pytest.raises(ValueError, match="read-only"):
-            hydrograph.discharge_m3s[0] = 1.0
+            hydrograph.discharge_m3_per_s[0] = 1.0
 
     def test_extended_holds_the_last_ordinate(self):
         hydrograph = Hydrograph.from_step([0.0, 10.0, 4.0], 30.0).extended(2)
 
         assert hydrograph.times_min.tolist() == [0.0, 30.0, 60.0, 90.0, 120.0]
-        assert hydrograph.discharge_m3s.tolist() == [0.0, 10.0, 4.0, 4.0, 4.0]
+        assert hydrograph.discharge_m3_per_s.tolist() == [0.0, 10.0, 4.0, 4.0, 4.0]
 
     def test_extended_by_nothing_is_the_same_hydrograph(self):
         hydrograph = flood()
@@ -91,8 +91,12 @@ class TestHydrographTable:
         assert len(fine) == 9 * 4 + 1
         assert fine.timestep_min == pytest.approx(2.5)
         assert fine.volume_m3 == pytest.approx(hydrograph.volume_m3, rel=1e-12)
-        assert fine.discharge_m3s[1] == pytest.approx(0.25 * 10.0)  # on the line 0-10
-        np.testing.assert_array_equal(fine.discharge_m3s[::4], hydrograph.discharge_m3s)
+        assert fine.discharge_m3_per_s[1] == pytest.approx(
+            0.25 * 10.0
+        )  # on the line 0-10
+        np.testing.assert_array_equal(
+            fine.discharge_m3_per_s[::4], hydrograph.discharge_m3_per_s
+        )
         np.testing.assert_allclose(fine.times_min[::4], hydrograph.times_min)
 
     def test_the_table_text_reads_back_the_same_numbers(self):
@@ -100,12 +104,12 @@ class TestHydrographTable:
 
         lines = hydrograph.to_table().splitlines()
 
-        assert lines[0] == "time_min,discharge_m3s"
+        assert lines[0] == "time_min,discharge_m3_per_s"
         rows = [tuple(float(cell) for cell in line.split(",")) for line in lines[1:]]
         assert rows == list(
             zip(
                 hydrograph.times_min.tolist(),
-                hydrograph.discharge_m3s.tolist(),
+                hydrograph.discharge_m3_per_s.tolist(),
                 strict=True,
             )
         )
@@ -113,7 +117,7 @@ class TestHydrographTable:
     def test_to_dict_lists_the_arrays(self):
         document = Hydrograph.from_step([1.0, 2.0], 5.0).to_dict()
 
-        assert document == {"times_min": [0.0, 5.0], "discharge_m3s": [1.0, 2.0]}
+        assert document == {"times_min": [0.0, 5.0], "discharge_m3_per_s": [1.0, 2.0]}
 
 
 class TestLagReach:
@@ -121,13 +125,13 @@ class TestLagReach:
         result = LagReach(lag_min=30.0).route(flood())
 
         np.testing.assert_array_equal(
-            result.outflow.discharge_m3s,
+            result.outflow.discharge_m3_per_s,
             [0.0, 0.0, 0.0, 0.0, 10.0, 40.0, 90.0, 60.0, 30.0, 10.0, 0.0],
         )
         assert codes(result) == ["tail_extended"]
         assert result.extension_min == 10.0
         assert result.peak_delay_min == 30.0
-        assert result.peak_attenuation_pct == 0.0
+        assert result.peak_attenuation_percent == 0.0
         assert result.volume_out_m3 == result.volume_in_m3
         assert result.balance_error_m3 == 0.0
         assert result.parameters == {"lag_min": 30.0, "lag_steps": 3.0}
@@ -137,13 +141,13 @@ class TestLagReach:
         result = LagReach(lag_min=25.0).route(flood())
 
         np.testing.assert_allclose(
-            result.outflow.discharge_m3s,
+            result.outflow.discharge_m3_per_s,
             [0.0, 0.0, 0.0, 5.0, 25.0, 65.0, 75.0, 45.0, 20.0, 5.0, 0.0],
             atol=1e-12,
         )
         assert codes(result) == ["lag_interpolated", "tail_extended"]
         assert result.notices[0].level == "info"
-        assert result.peak_attenuation_pct == pytest.approx(100.0 * 15.0 / 90.0)
+        assert result.peak_attenuation_percent == pytest.approx(100.0 * 15.0 / 90.0)
         assert result.volume_out_m3 == pytest.approx(result.volume_in_m3, rel=1e-12)
         assert abs(result.balance_error_m3) < 1e-6
 
@@ -151,17 +155,17 @@ class TestLagReach:
         result = LagReach(lag_min=5.0).route(flood())
 
         np.testing.assert_allclose(
-            result.outflow.discharge_m3s,
+            result.outflow.discharge_m3_per_s,
             [0.0, 5.0, 25.0, 65.0, 75.0, 45.0, 20.0, 5.0, 0.0, 0.0],
             atol=1e-12,
         )
         assert codes(result) == ["lag_interpolated"]
 
     def test_the_initial_outflow_fills_the_time_before_the_first_ordinate(self):
-        result = LagReach(lag_min=30.0).route(flood(), initial_outflow_m3s=5.0)
+        result = LagReach(lag_min=30.0).route(flood(), initial_outflow_m3_per_s=5.0)
 
         np.testing.assert_array_equal(
-            result.outflow.discharge_m3s,
+            result.outflow.discharge_m3_per_s,
             [5.0, 5.0, 5.0, 0.0, 10.0, 40.0, 90.0, 60.0, 30.0, 10.0, 0.0],
         )
         assert result.storage_start_m3 == 5.0 * 30.0 * 60.0
@@ -169,7 +173,7 @@ class TestLagReach:
     def test_a_steady_state_stays_and_needs_no_extension(self):
         result = LagReach(lag_min=30.0).route(Hydrograph.from_step([7.0] * 10, 10.0))
 
-        assert result.outflow.discharge_m3s.tolist() == [7.0] * 10
+        assert result.outflow.discharge_m3_per_s.tolist() == [7.0] * 10
         assert result.notices == []
         assert result.storage_start_m3 == result.storage_end_m3 == 7.0 * 30.0 * 60.0
         assert result.balance_error_m3 == 0.0
@@ -193,7 +197,7 @@ class TestLagReach:
         assert "tail_truncated" in codes(one_step_less)
         assert "tail_truncated" not in codes(as_long)
         np.testing.assert_array_equal(
-            as_long.outflow.discharge_m3s, automatic.outflow.discharge_m3s
+            as_long.outflow.discharge_m3_per_s, automatic.outflow.discharge_m3_per_s
         )
 
     def test_a_lag_beyond_the_cap_ends_with_the_truncation_warning(self):
@@ -225,8 +229,9 @@ class TestLagReach:
             return reach.route(Hydrograph.from_step(values, 10.0), extend_min=50.0)
 
         np.testing.assert_allclose(
-            route(first + second).outflow.discharge_m3s,
-            route(first).outflow.discharge_m3s + route(second).outflow.discharge_m3s,
+            route(first + second).outflow.discharge_m3_per_s,
+            route(first).outflow.discharge_m3_per_s
+            + route(second).outflow.discharge_m3_per_s,
             atol=1e-12,
         )
 
@@ -240,8 +245,8 @@ class TestLagReach:
         )
 
         np.testing.assert_allclose(
-            late.outflow.discharge_m3s,
-            np.concatenate([np.zeros(3), early.outflow.discharge_m3s]),
+            late.outflow.discharge_m3_per_s,
+            np.concatenate([np.zeros(3), early.outflow.discharge_m3_per_s]),
             atol=1e-12,
         )
 
@@ -266,10 +271,14 @@ class TestLagReach:
     @pytest.mark.parametrize(
         ("options", "option", "reason"),
         [
-            ({"initial_outflow_m3s": -1.0}, "initial_outflow_m3s", "out_of_range"),
             (
-                {"initial_outflow_m3s": float("nan")},
-                "initial_outflow_m3s",
+                {"initial_outflow_m3_per_s": -1.0},
+                "initial_outflow_m3_per_s",
+                "out_of_range",
+            ),
+            (
+                {"initial_outflow_m3_per_s": float("nan")},
+                "initial_outflow_m3_per_s",
                 "not_finite",
             ),
             ({"extend_min": -10.0}, "extend_min", "out_of_range"),
@@ -296,9 +305,9 @@ class TestReachTemplate:
         def options(self):
             return {"outflow": self.outflow}
 
-        def _run(self, inflow, initial_outflow_m3s):
+        def _run(self, inflow, initial_outflow_m3_per_s):
             return ReachRun(
-                outflow_m3s=np.full(len(inflow), self.outflow),
+                outflow_m3_per_s=np.full(len(inflow), self.outflow),
                 storage_start_m3=0.0,
                 storage_end_m3=0.0,
                 storage_steady_m3=0.0,
@@ -314,4 +323,4 @@ class TestReachTemplate:
     def test_rounding_below_zero_is_removed(self):
         result = self.Broken(-1e-15).route(Hydrograph.from_step([0.0, 1.0, 0.0], 10.0))
 
-        assert result.outflow.discharge_m3s.min() == 0.0
+        assert result.outflow.discharge_m3_per_s.min() == 0.0

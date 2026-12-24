@@ -599,12 +599,12 @@ class TerrainAnalysis:
         SlopeParameters
             Dataclass with slope statistics.
         """
-        ws_pct, ws_m = self.watershed_slope()
-        ch_pct, ch_m = self.channel_slope()
+        ws_percent, ws_m = self.watershed_slope()
+        ch_percent, ch_m = self.channel_slope()
 
         return SlopeParameters(
-            watershed_slope_percent=ws_pct,
+            watershed_slope_percent=ws_percent,
             watershed_slope_m_per_m=ws_m,
-            channel_slope_percent=ch_pct,
+            channel_slope_percent=ch_percent,
             channel_slope_m_per_m=ch_m,
         )

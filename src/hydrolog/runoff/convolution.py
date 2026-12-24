@@ -9,7 +9,7 @@ Examples
 >>> pe = [0.0, 5.0, 10.0, 8.0, 3.0]  # mm
 >>> uh = [0.0, 0.5, 1.0, 0.8, 0.4, 0.1]  # m³/s per mm
 >>> result = convolve_discrete(pe, uh, timestep_min=5.0)
->>> print(f"Qmax = {result.peak_discharge_m3s:.2f} m³/s")
+>>> print(f"Qmax = {result.peak_discharge_m3_per_s:.2f} m³/s")
 Qmax = 19.50 m³/s
 """
 
@@ -41,7 +41,7 @@ from szkarpawa.nogat_formulas import (
     convert,
 )
 
-from hydrolog._field_names import PresentName
+from hydrolog._field_names import FormerName
 from hydrolog.runoff._uh_specs import (
     MAX_ORDINATES,
     ORDINATES_SOURCE,
@@ -63,9 +63,9 @@ class HydrographResult(JsonResultMixin):
     ----------
     times_min : NDArray[np.float64]
         Time values [min].
-    discharge_m3s : NDArray[np.float64]
+    discharge_m3_per_s : NDArray[np.float64]
         Discharge values [m³/s].
-    peak_discharge_m3s : float
+    peak_discharge_m3_per_s : float
         Peak discharge [m³/s].
     time_to_peak_min : float
         Time to peak discharge [min].
@@ -76,14 +76,14 @@ class HydrographResult(JsonResultMixin):
     """
 
     times_min: NDArray[np.float64]
-    discharge_m3s: NDArray[np.float64]
-    peak_discharge_m3s: float
+    discharge_m3_per_s: NDArray[np.float64]
+    peak_discharge_m3_per_s: float
     time_to_peak_min: float
     total_volume_m3: float
     timestep_min: float
 
-    discharge_m3_per_s = PresentName("discharge_m3s")
-    peak_discharge_m3_per_s = PresentName("peak_discharge_m3s")
+    discharge_m3s = FormerName("discharge_m3_per_s")
+    peak_discharge_m3s = FormerName("peak_discharge_m3_per_s")
 
     @property
     def n_steps(self) -> int:
@@ -100,23 +100,25 @@ class HydrographResult(JsonResultMixin):
 
 def _length_bounded(x: Values) -> bool:
     """Return whether the hydrograph has at most a million ordinates."""
-    count = x.array("effective_precip_mm").size + x.array("unit_hydrograph_m3s").size
+    count = (
+        x.array("effective_precip_mm").size + x.array("unit_hydrograph_m3_per_s").size
+    )
     return count - 1 <= MAX_ORDINATES
 
 
 def _convolution(x: Values) -> dict[str, object]:
     discharge = np.convolve(
-        x.array("effective_precip_mm"), x.array("unit_hydrograph_m3s"), mode="full"
+        x.array("effective_precip_mm"), x.array("unit_hydrograph_m3_per_s"), mode="full"
     )
     step = x.real("timestep_min")
     times = np.arange(discharge.size, dtype=np.float64) * step
     peak = int(np.argmax(discharge))
     seconds = convert(step, "min", "s")
     return {
-        "peak_discharge_m3s": float(discharge[peak]),
+        "peak_discharge_m3_per_s": float(discharge[peak]),
         "time_to_peak_min": float(times[peak]),
         "total_volume_m3": math.fsum(discharge) * seconds,
-        "discharge_m3s": discharge,
+        "discharge_m3_per_s": discharge,
         "times_min": times,
     }
 
@@ -136,7 +138,7 @@ def _volume_kept(x: Values, out: Values) -> float:
     it is reduced by it.
     """
     depths = x.array("effective_precip_mm")
-    ordinates = x.array("unit_hydrograph_m3s")
+    ordinates = x.array("unit_hydrograph_m3_per_s")
     seconds = convert(x.real("timestep_min"), "min", "s")
     expected = math.fsum(depths) * math.fsum(ordinates) * seconds
     slack = ((depths.size * ordinates.size + 1) * seconds + 2.0) * _SUBNORMAL_STEP / 2
@@ -155,7 +157,9 @@ _EXACT_POINTS: Final = (
 
 def _exact_sums(run: Callable[..., Values]) -> None:
     for pe, uh, step in _EXACT_POINTS:
-        out = run(effective_precip_mm=pe, unit_hydrograph_m3s=uh, timestep_min=step)
+        out = run(
+            effective_precip_mm=pe, unit_hydrograph_m3_per_s=uh, timestep_min=step
+        )
         exact = [
             float(
                 sum(
@@ -170,7 +174,7 @@ def _exact_sums(run: Callable[..., Values]) -> None:
             for n in range(len(pe) + len(uh) - 1)
         ]
         assert_within(
-            out.array("discharge_m3s"),
+            out.array("discharge_m3_per_s"),
             exact,
             rel=1e-14,
             abs=1e-300,
@@ -216,7 +220,7 @@ CONVOLUTION: Final = FormulaSpec(
             ),
         ),
         Variable(
-            name="unit_hydrograph_m3s",
+            name="unit_hydrograph_m3_per_s",
             symbol="U_k",
             unit="m3/s per mm",
             kind="real_array",
@@ -250,7 +254,7 @@ CONVOLUTION: Final = FormulaSpec(
     ),
     outputs=(
         Output(
-            name="peak_discharge_m3s",
+            name="peak_discharge_m3_per_s",
             unit="m3/s",
             symbol="Q_{max}",
             description="Largest ordinate of the hydrograph.",
@@ -271,7 +275,7 @@ CONVOLUTION: Final = FormulaSpec(
             physical=Range(low=0.0),
         ),
         Output(
-            name="discharge_m3s",
+            name="discharge_m3_per_s",
             unit="m3/s",
             kind="real_array",
             symbol="Q_n",
@@ -304,15 +308,15 @@ CONVOLUTION: Final = FormulaSpec(
     ),
     properties=Properties(
         units="homogeneous",
-        monotonic={"effective_precip_mm": 1, "unit_hydrograph_m3s": 1},
+        monotonic={"effective_precip_mm": 1, "unit_hydrograph_m3_per_s": 1},
         scalings=(
             Scaling(
                 name="rainfall",
                 inputs={"effective_precip_mm": 1},
                 outputs={
-                    "peak_discharge_m3s": 1,
+                    "peak_discharge_m3_per_s": 1,
                     "total_volume_m3": 1,
-                    "discharge_m3s": 1,
+                    "discharge_m3_per_s": 1,
                 },
                 tolerance=Tolerance(
                     rel=1e-14,
@@ -323,11 +327,11 @@ CONVOLUTION: Final = FormulaSpec(
             ),
             Scaling(
                 name="unit_hydrograph",
-                inputs={"unit_hydrograph_m3s": 1},
+                inputs={"unit_hydrograph_m3_per_s": 1},
                 outputs={
-                    "peak_discharge_m3s": 1,
+                    "peak_discharge_m3_per_s": 1,
                     "total_volume_m3": 1,
-                    "discharge_m3s": 1,
+                    "discharge_m3_per_s": 1,
                 },
                 tolerance=Tolerance(
                     rel=1e-14,
@@ -399,7 +403,7 @@ CONVOLUTION: Final = FormulaSpec(
         "many_small_terms": "limit exact_sums: 200 steps of 0.001 mm against the "
         "sums in exact rational arithmetic",
         "gap_propagation": "type cases effective_precip_mm-nan_element and "
-        "unit_hydrograph_m3s-nan_element: a gap is refused before it spreads",
+        "unit_hydrograph_m3_per_s-nan_element: a gap is refused before it spreads",
     },
     reference_cases=("tests/fixtures/formulas/unit-hydrographs-cases.json",),
     oracles=(
@@ -415,7 +419,7 @@ CONVOLUTION: Final = FormulaSpec(
 
 def convolve_discrete(
     effective_precip_mm: NDArray[np.float64] | list[float],
-    unit_hydrograph_m3s: NDArray[np.float64] | list[float],
+    unit_hydrograph_m3_per_s: NDArray[np.float64] | list[float],
     timestep_min: float,
 ) -> HydrographResult:
     """
@@ -447,14 +451,14 @@ def convolve_discrete(
     x = checked_inputs(
         CONVOLUTION,
         effective_precip_mm=effective_precip_mm,
-        unit_hydrograph_m3s=unit_hydrograph_m3s,
+        unit_hydrograph_m3_per_s=unit_hydrograph_m3_per_s,
         timestep_min=timestep_min,
     )
     out = checked_outputs(CONVOLUTION, _convolution(x))
     return HydrographResult(
         times_min=out.array("times_min"),
-        discharge_m3s=out.array("discharge_m3s"),
-        peak_discharge_m3s=out.real("peak_discharge_m3s"),
+        discharge_m3_per_s=out.array("discharge_m3_per_s"),
+        peak_discharge_m3_per_s=out.real("peak_discharge_m3_per_s"),
         time_to_peak_min=out.real("time_to_peak_min"),
         total_volume_m3=out.real("total_volume_m3"),
         timestep_min=x.real("timestep_min"),

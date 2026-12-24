@@ -443,20 +443,20 @@ class JunctionTailHeld(HydrologWarning):
     """A junction holds hydrographs that end above zero before its longest inflow.
 
     Details: the ids of the held ``inflows``, the ``added_volume_m3`` and its share
-    ``added_pct`` [%] of the volume of the inflows.
+    ``added_percent`` [%] of the volume of the inflows.
     """
 
     template = (
         "The hydrographs of {inflows} end above zero before the longest inflow of the "
         "junction and are held at their last ordinates: {added_volume_m3:.4g} m³ added "
-        "({added_pct:.2g} % of the volume of the inflows)"
+        "({added_percent:.2g} % of the volume of the inflows)"
     )
     template_pl = (
         "Hydrogramy {inflows} kończą się powyżej zera przed najdłuższym dopływem "
         "złącza i utrzymano ich ostatnie rzędne: dodało to {added_volume_m3:.4g} "
-        "m³ ({added_pct:.2g} % objętości dopływów)"
+        "m³ ({added_percent:.2g} % objętości dopływów)"
     )
-    keys = ("inflows", "added_volume_m3", "added_pct")
+    keys = ("inflows", "added_volume_m3", "added_percent")
 
 
 class TailExtended(HydrologWarning):

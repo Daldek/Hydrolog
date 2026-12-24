@@ -1316,19 +1316,19 @@ class TestLoadHydrograph:
 
     def test_inline_lists(self):
         hydrograph = load_hydrograph(
-            times_min=[0, 10, 20], discharge_m3s=[1.0, 5.0, 2.0]
+            times_min=[0, 10, 20], discharge_m3_per_s=[1.0, 5.0, 2.0]
         )
 
         assert isinstance(hydrograph, Hydrograph)
         assert hydrograph.times_min.tolist() == [0.0, 10.0, 20.0]
-        assert hydrograph.discharge_m3s.tolist() == [1.0, 5.0, 2.0]
+        assert hydrograph.discharge_m3_per_s.tolist() == [1.0, 5.0, 2.0]
 
     def test_a_file_with_the_default_columns(self):
         hydrograph = load_hydrograph(input_file=FLOOD_INFLOW)
 
         assert len(hydrograph) == 31
         assert hydrograph.timestep_min == 10.0
-        assert (hydrograph.peak_discharge_m3s, hydrograph.time_to_peak_min) == (
+        assert (hydrograph.peak_discharge_m3_per_s, hydrograph.time_to_peak_min) == (
             40.0,
             60.0,
         )
@@ -1343,16 +1343,16 @@ class TestLoadHydrograph:
         hydrograph = load_hydrograph(input_file=path, time_column="t", value_column="Q")
 
         assert hydrograph.times_min.tolist() == [0.0, 15.0, 30.0]
-        assert hydrograph.discharge_m3s.tolist() == [1.5, 4.25, 2.0]
+        assert hydrograph.discharge_m3_per_s.tolist() == [1.5, 4.25, 2.0]
 
     def test_a_json_file_of_columns(self, tmp_path):
         path = write(
             tmp_path,
             "h.json",
-            json.dumps({"time_min": [0, 5, 10], "discharge_m3s": [0, 2, 1]}),
+            json.dumps({"time_min": [0, 5, 10], "discharge_m3_per_s": [0, 2, 1]}),
         )
 
-        assert load_hydrograph(input_file=path).discharge_m3s.tolist() == [0, 2, 1]
+        assert load_hydrograph(input_file=path).discharge_m3_per_s.tolist() == [0, 2, 1]
 
     def test_the_table_text_of_a_hydrograph_reads_back_unchanged(self, tmp_path):
         original = Hydrograph.from_step([0.1, 0.30000000000000004, 7.0, 3.0], 0.5)
@@ -1361,15 +1361,17 @@ class TestLoadHydrograph:
         loaded = load_hydrograph(input_file=path)
 
         assert loaded.times_min.tolist() == original.times_min.tolist()
-        assert loaded.discharge_m3s.tolist() == original.discharge_m3s.tolist()
+        assert (
+            loaded.discharge_m3_per_s.tolist() == original.discharge_m3_per_s.tolist()
+        )
 
     @pytest.mark.parametrize(
         ("body", "reason", "column", "row"),
         [
             ("0,1\n10,2\n25,3\n", "irregular_step", "time_min", 2),
             ("0,1\n10,2\n5,3\n", "not_increasing", "time_min", 3),
-            ("0,1\n10,-2\n20,3\n", "negative", "discharge_m3s", 2),
-            ("0,1\n10,\n20,3\n", "not_finite", "discharge_m3s", 2),
+            ("0,1\n10,-2\n20,3\n", "negative", "discharge_m3_per_s", 2),
+            ("0,1\n10,\n20,3\n", "not_finite", "discharge_m3_per_s", 2),
             ("0,1\n", "too_short", "time_min", None),
             ("", "empty", None, None),
         ],
@@ -1377,7 +1379,7 @@ class TestLoadHydrograph:
     def test_a_file_that_breaks_a_rule_is_a_data_error_with_the_row(
         self, tmp_path, body, reason, column, row
     ):
-        path = write(tmp_path, "h.csv", "time_min,discharge_m3s\n" + body)
+        path = write(tmp_path, "h.csv", "time_min,discharge_m3_per_s\n" + body)
         if reason == "empty":
             path = write(tmp_path, "h.csv", "")
 
@@ -1405,7 +1407,11 @@ class TestLoadHydrograph:
         [
             ({}, "missing_option"),
             (
-                {"times_min": [0, 10], "discharge_m3s": [1, 2], "input_file": "h.csv"},
+                {
+                    "times_min": [0, 10],
+                    "discharge_m3_per_s": [1, 2],
+                    "input_file": "h.csv",
+                },
                 "one_of",
             ),
             ({"input_file": "h.csv", "times_min": [0, 10]}, "one_of"),
@@ -1422,7 +1428,7 @@ class TestLoadHydrograph:
         )
 
         assert (error.details["option"], error.details["reason"]) == (
-            "discharge_m3s",
+            "discharge_m3_per_s",
             "missing_option",
         )
 
@@ -1430,7 +1436,7 @@ class TestLoadHydrograph:
     def test_a_column_option_does_not_apply_to_inline_lists(self, column):
         error = failure(
             lambda: load_hydrograph(
-                times_min=[0, 10], discharge_m3s=[1, 2], **{column: "x"}
+                times_min=[0, 10], discharge_m3_per_s=[1, 2], **{column: "x"}
             ),
             InvalidParameterError,
         )
@@ -1442,7 +1448,9 @@ class TestLoadHydrograph:
 
     def test_an_inline_table_that_breaks_a_rule_is_a_validation_error(self):
         error = failure(
-            lambda: load_hydrograph(times_min=[0, 10, 25], discharge_m3s=[1, 2, 3]),
+            lambda: load_hydrograph(
+                times_min=[0, 10, 25], discharge_m3_per_s=[1, 2, 3]
+            ),
             InvalidParameterError,
         )
 
@@ -1456,16 +1464,16 @@ class TestLoadRating:
     """The table of ``route level-pool``: inline lists or a file, a stage optional."""
 
     def test_inline_lists(self):
-        rating = load_rating(storage_m3=[0, 100, 300], outflow_m3s=[0, 2, 5])
+        rating = load_rating(storage_m3=[0, 100, 300], outflow_m3_per_s=[0, 2, 5])
 
         assert isinstance(rating, Rating)
         assert rating.storage_m3.tolist() == [0.0, 100.0, 300.0]
-        assert rating.outflow_m3s.tolist() == [0.0, 2.0, 5.0]
+        assert rating.outflow_m3_per_s.tolist() == [0.0, 2.0, 5.0]
         assert rating.stage_m is None
 
     def test_an_inline_stage_goes_with_the_table(self):
         rating = load_rating(
-            storage_m3=[0, 100], outflow_m3s=[0, 2], stage_m=[101.5, 102.25]
+            storage_m3=[0, 100], outflow_m3_per_s=[0, 2], stage_m=[101.5, 102.25]
         )
 
         assert rating.stage_m is not None
@@ -1477,14 +1485,14 @@ class TestLoadRating:
         path = write(
             tmp_path,
             "r.csv",
-            "storage_m3 [m3];outflow_m3s [m3/s];stage_m [m]\n"
+            "storage_m3 [m3];outflow_m3_per_s [m3/s];stage_m [m]\n"
             "0;0;100\n1000;1,5;100,5\n3000;4;101,25\n",
         )
 
         rating = load_rating(rating_file=path)
 
         assert rating.storage_m3.tolist() == [0.0, 1000.0, 3000.0]
-        assert rating.outflow_m3s.tolist() == [0.0, 1.5, 4.0]
+        assert rating.outflow_m3_per_s.tolist() == [0.0, 1.5, 4.0]
         assert rating.stage_m is not None
         assert rating.stage_m.tolist() == [100.0, 100.5, 101.25]
 
@@ -1492,28 +1500,28 @@ class TestLoadRating:
         path = write(
             tmp_path,
             "r.json",
-            json.dumps({"storage_m3": [0, 50, 90], "outflow_m3s": [0, 1, 3]}),
+            json.dumps({"storage_m3": [0, 50, 90], "outflow_m3_per_s": [0, 1, 3]}),
         )
 
         rating = load_rating(rating_file=path)
 
-        assert rating.outflow_m3s.tolist() == [0.0, 1.0, 3.0]
+        assert rating.outflow_m3_per_s.tolist() == [0.0, 1.0, 3.0]
         assert rating.stage_m is None
 
     @pytest.mark.parametrize(
         ("body", "reason", "column", "row"),
         [
-            ("0,0\n10,5\n20,4\n", "decreasing", "outflow_m3s", 3),
-            ("0,0\n10,5\n10,5\n", "repeated_row", "outflow_m3s", 3),
+            ("0,0\n10,5\n20,4\n", "decreasing", "outflow_m3_per_s", 3),
+            ("0,0\n10,5\n10,5\n", "repeated_row", "outflow_m3_per_s", 3),
             ("0,0\n,5\n20,6\n", "not_finite", "storage_m3", 2),
-            ("0,0\n10,-5\n20,6\n", "negative", "outflow_m3s", 2),
+            ("0,0\n10,-5\n20,6\n", "negative", "outflow_m3_per_s", 2),
             ("0,0\n", "too_short", "storage_m3", None),
         ],
     )
     def test_a_file_that_breaks_a_rule_is_a_data_error_with_the_row(
         self, tmp_path, body, reason, column, row
     ):
-        path = write(tmp_path, "r.csv", "storage_m3,outflow_m3s\n" + body)
+        path = write(tmp_path, "r.csv", "storage_m3,outflow_m3_per_s\n" + body)
 
         error = failure(lambda: load_rating(rating_file=path))
 
@@ -1524,7 +1532,9 @@ class TestLoadRating:
 
     def test_a_decreasing_stage_names_its_own_column(self, tmp_path):
         path = write(
-            tmp_path, "r.csv", "storage_m3,outflow_m3s,stage_m\n0,0,5\n10,1,6\n20,2,5\n"
+            tmp_path,
+            "r.csv",
+            "storage_m3,outflow_m3_per_s,stage_m\n0,0,5\n10,1,6\n20,2,5\n",
         )
 
         error = failure(lambda: load_rating(rating_file=path))
@@ -1537,7 +1547,7 @@ class TestLoadRating:
 
     def test_an_inline_table_that_breaks_a_rule_is_a_validation_error(self):
         error = failure(
-            lambda: load_rating(storage_m3=[0, 10, 5], outflow_m3s=[0, 1, 2]),
+            lambda: load_rating(storage_m3=[0, 10, 5], outflow_m3_per_s=[0, 1, 2]),
             InvalidParameterError,
         )
 

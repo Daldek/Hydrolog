@@ -2487,7 +2487,7 @@ def refusal_details(reach: Any, step_min: float = 5.0) -> dict[str, Any]:
         10.0 * math.sin(math.pi * min(index, 20) / 20) + 0.1 for index in range(40)
     ]
     with pytest.raises(InvalidParameterError) as refused:
-        reach.route(Hydrograph(times_min=times, discharge_m3s=flows))
+        reach.route(Hydrograph(times_min=times, discharge_m3_per_s=flows))
     details: dict[str, Any] = refused.value.details
     assert details["reason"] == "unstable_timestep"
     return {**details, "node_id": "R1"}

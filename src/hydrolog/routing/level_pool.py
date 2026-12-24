@@ -73,7 +73,7 @@ import numpy as np
 from numpy.typing import ArrayLike, NDArray
 from szkarpawa.nogat_formulas import FormulaSpec, TierBSpec
 
-from hydrolog._field_names import PresentName
+from hydrolog._field_names import FormerName, takes_former_fields
 from hydrolog._warnings import TimestepRefined
 from hydrolog.exceptions import CalculationError, InvalidParameterError
 from hydrolog.routing._checks import as_array, whole_number
@@ -109,7 +109,7 @@ __all__ = [
 
 def check_rating(
     storage_m3: NDArray[np.float64],
-    outflow_m3s: NDArray[np.float64],
+    outflow_m3_per_s: NDArray[np.float64],
     stage_m: NDArray[np.float64] | None = None,
 ) -> TableProblem | None:
     """Find the first problem of a storage-outflow table.
@@ -118,7 +118,7 @@ def check_rating(
     ----------
     storage_m3 : numpy.ndarray
         Storage of each row [m3].
-    outflow_m3s : numpy.ndarray
+    outflow_m3_per_s : numpy.ndarray
         Outflow of each row [m3/s].
     stage_m : numpy.ndarray, optional
         Water level of each row [m].
@@ -132,7 +132,7 @@ def check_rating(
         (``repeated_row``: the working curve could not be inverted); ``None`` when the
         table is valid. ``details.index`` is the first offending row.
     """
-    columns = [("storage_m3", storage_m3), ("outflow_m3s", outflow_m3s)]
+    columns = [("storage_m3", storage_m3), ("outflow_m3_per_s", outflow_m3_per_s)]
     if stage_m is not None:
         columns.append(("stage_m", stage_m))
     for name, values in columns:
@@ -187,11 +187,11 @@ def check_rating(
                 f"below {name}[{index - 1}] = {values[index - 1]:g}",
                 {"index": index},
             )
-    repeated = (np.diff(storage_m3) == 0.0) & (np.diff(outflow_m3s) == 0.0)
+    repeated = (np.diff(storage_m3) == 0.0) & (np.diff(outflow_m3_per_s) == 0.0)
     if repeated.any():
         index = int(np.argmax(repeated)) + 1
         return TableProblem(
-            "outflow_m3s",
+            "outflow_m3_per_s",
             "repeated_row",
             f"row {index} repeats row {index - 1} (the same storage and outflow); "
             "the working curve S/dt + O/2 must rise from row to row",
@@ -201,13 +201,13 @@ def check_rating(
 
 
 def rating_arrays(
-    storage_m3: ArrayLike, outflow_m3s: ArrayLike, stage_m: ArrayLike | None = None
+    storage_m3: ArrayLike, outflow_m3_per_s: ArrayLike, stage_m: ArrayLike | None = None
 ) -> tuple[NDArray[np.float64], NDArray[np.float64], NDArray[np.float64] | None]:
     """Return a storage-outflow table as arrays, after checking it.
 
     Parameters
     ----------
-    storage_m3, outflow_m3s : array_like
+    storage_m3, outflow_m3_per_s : array_like
         Storage [m3] and outflow [m3/s] of each row.
     stage_m : array_like, optional
         Water level [m] of each row.
@@ -220,12 +220,12 @@ def rating_arrays(
     Raises
     ------
     InvalidParameterError
-        With ``details.option`` the column (``storage_m3``, ``outflow_m3s`` or
+        With ``details.option`` the column (``storage_m3``, ``outflow_m3_per_s`` or
         ``stage_m``) and ``details.reason`` ``wrong_type`` when it holds no numbers, or
         the rule of :func:`check_rating` that the table breaks.
     """
     storage = as_array(storage_m3, "storage_m3")
-    outflow = as_array(outflow_m3s, "outflow_m3s")
+    outflow = as_array(outflow_m3_per_s, "outflow_m3_per_s")
     stage = None if stage_m is None else as_array(stage_m, "stage_m")
     problem = check_rating(storage, outflow, stage)
     if problem is not None:
@@ -242,11 +242,11 @@ def rating_arrays(
 
 def timestep_limit_min(
     storage_m3: ArrayLike,
-    outflow_m3s: ArrayLike,
+    outflow_m3_per_s: ArrayLike,
     *,
     subreaches: int = 1,
-    outflow_floor_m3s: float | None = None,
-    outflow_cap_m3s: float | None = None,
+    outflow_floor_m3_per_s: float | None = None,
+    outflow_cap_m3_per_s: float | None = None,
 ) -> float:
     """Return the longest time step that keeps the working curve valid.
 
@@ -272,15 +272,15 @@ def timestep_limit_min(
 
     Parameters
     ----------
-    storage_m3, outflow_m3s : array_like
+    storage_m3, outflow_m3_per_s : array_like
         The table, a valid one (:func:`check_rating`): both columns not decreasing.
     subreaches : int, optional
         Number of sub-reaches ``N``, by default 1.
-    outflow_floor_m3s : float, optional
+    outflow_floor_m3_per_s : float, optional
         The lowest outflow of the run [m3/s]; the segments below the state at rest
         under it do not count. Default (and when it is lower than the first outflow of
         the table): the first row.
-    outflow_cap_m3s : float, optional
+    outflow_cap_m3_per_s : float, optional
         The largest outflow of the run [m3/s]; the segments above the first row that
         reaches it do not count. Default: the whole table.
 
@@ -292,9 +292,11 @@ def timestep_limit_min(
         storage.
     """
     storage = np.asarray(storage_m3, dtype=np.float64)
-    outflow = np.asarray(outflow_m3s, dtype=np.float64)
-    floor = float(outflow[0]) if outflow_floor_m3s is None else outflow_floor_m3s
-    cap = math.inf if outflow_cap_m3s is None else outflow_cap_m3s
+    outflow = np.asarray(outflow_m3_per_s, dtype=np.float64)
+    floor = (
+        float(outflow[0]) if outflow_floor_m3_per_s is None else outflow_floor_m3_per_s
+    )
+    cap = math.inf if outflow_cap_m3_per_s is None else outflow_cap_m3_per_s
     limit_s = step_limit_s(storage, outflow, subreaches, float(floor), float(cap))
     return limit_s / SECONDS_PER_MINUTE
 
@@ -328,7 +330,7 @@ class LevelPoolReach(Reach):
         Storage [m3] of each row of the table, not decreasing, not negative. Only its
         differences enter the routing, so its datum is free (row 0, the lowest state of
         the table, need not be empty); the storages a run reports are measured from it.
-    outflow_m3s : array_like
+    outflow_m3_per_s : array_like
         Outflow [m3/s] of each row, not decreasing, not negative; ``0`` below a crest.
     stage_m : array_like, optional
         Water level [m] of each row, not decreasing (an elevation or a depth).
@@ -340,14 +342,14 @@ class LevelPoolReach(Reach):
     ------
     InvalidParameterError
         If the table breaks a rule of :func:`check_rating` (``details.option``
-        ``storage_m3``, ``outflow_m3s`` or ``stage_m``, ``details.reason`` the rule) or
-        ``subreaches`` is not a whole number of at least 1. Routing raises it, with
-        ``details.reason`` ``unstable_timestep``, when more than 100 sub-steps (or more
-        ordinates than the limit) would be needed, with ``details.option``
+        ``storage_m3``, ``outflow_m3_per_s`` or ``stage_m``, ``details.reason`` the
+        rule) or ``subreaches`` is not a whole number of at least 1. Routing raises it,
+        with ``details.reason`` ``unstable_timestep``, when more than 100 sub-steps (or
+        more ordinates than the limit) would be needed, with ``details.option``
         ``storage_m3`` when a segment the run reaches holds no storage
         (``working_curve``) or two rows give the same working curve at the step
-        (``repeated_row``), and with ``details.option`` ``initial_outflow_m3s`` when
-        the initial outflow is outside the table.
+        (``repeated_row``), and with ``details.option`` ``initial_outflow_m3_per_s``
+        when the initial outflow is outside the table.
     CalculationError
         When routing fills the reservoir beyond the last row of the table
         (``details.reason`` ``table_exceeded``) or empties it below the first
@@ -359,29 +361,31 @@ class LevelPoolReach(Reach):
     hour) and a flood of 10 m3/s at its peak:
 
     >>> from hydrolog.routing import Hydrograph, LevelPoolReach
-    >>> pond = LevelPoolReach(storage_m3=[0, 360000], outflow_m3s=[0, 100])
+    >>> pond = LevelPoolReach(storage_m3=[0, 360000], outflow_m3_per_s=[0, 100])
     >>> flood = Hydrograph.from_step([0.0, 5.0, 10.0, 5.0, 0.0], timestep_min=60.0)
     >>> result = pond.route(flood)
-    >>> round(result.outflow.peak_discharge_m3s, 3), result.outflow.time_to_peak_min
+    >>> out = result.outflow
+    >>> round(out.peak_discharge_m3_per_s, 3), out.time_to_peak_min
     (6.852, 180.0)
     """
 
     model = "level-pool"
 
-    outflow_m3_per_s = PresentName("outflow_m3s")
+    outflow_m3s = FormerName("outflow_m3_per_s")
 
+    @takes_former_fields
     def __init__(
         self,
         storage_m3: ArrayLike,
-        outflow_m3s: ArrayLike,
+        outflow_m3_per_s: ArrayLike,
         stage_m: ArrayLike | None = None,
         subreaches: int = 1,
     ) -> None:
         """Create the element."""
-        storage, outflow, stage = rating_arrays(storage_m3, outflow_m3s, stage_m)
+        storage, outflow, stage = rating_arrays(storage_m3, outflow_m3_per_s, stage_m)
         self.subreaches = whole_number(subreaches, "subreaches")
         self.storage_m3 = storage
-        self.outflow_m3s = outflow
+        self.outflow_m3_per_s = outflow
         self.stage_m = stage
         for table in (storage, outflow, stage):
             if table is not None:
@@ -392,7 +396,7 @@ class LevelPoolReach(Reach):
         """Return the tables and ``subreaches``, the arguments that rebuild it."""
         options: dict[str, Any] = {
             "storage_m3": self.storage_m3.tolist(),
-            "outflow_m3s": self.outflow_m3s.tolist(),
+            "outflow_m3_per_s": self.outflow_m3_per_s.tolist(),
         }
         if self.stage_m is not None:
             options["stage_m"] = self.stage_m.tolist()
@@ -408,55 +412,57 @@ class LevelPoolReach(Reach):
         return [
             *super().describe(run),
             parameter("storage_max_m3", float(self.storage_m3[-1]), "computed"),
-            parameter("outflow_max_m3s", float(self.outflow_m3s[-1]), "computed"),
+            parameter(
+                "outflow_max_m3_per_s", float(self.outflow_m3_per_s[-1]), "computed"
+            ),
         ]
 
-    def _initial(self, initial_outflow_m3s: float) -> float:
+    def _initial(self, initial_outflow_m3_per_s: float) -> float:
         """Return the initial outflow, at an end of the table if just beyond it."""
         lowest, highest = self._outflow_values[0], self._outflow_values[-1]
         slack = ROUNDING * max(highest, 1.0)
         given = (
-            f"The initial outflow of {initial_outflow_m3s:g} m3/s (the first inflow "
-            "ordinate unless initial_outflow_m3s is given)"
+            f"The initial outflow of {initial_outflow_m3_per_s:g} m3/s (the first "
+            "inflow ordinate unless initial_outflow_m3_per_s is given)"
         )
-        if initial_outflow_m3s < lowest - slack:
+        if initial_outflow_m3_per_s < lowest - slack:
             raise InvalidParameterError(
-                f"Option 'initial_outflow_m3s': {given} is below the first outflow of "
-                f"the table ({lowest:g} m3/s)",
+                f"Option 'initial_outflow_m3_per_s': {given} is below the first "
+                f"outflow of the table ({lowest:g} m3/s)",
                 details={
-                    "option": "initial_outflow_m3s",
+                    "option": "initial_outflow_m3_per_s",
                     "reason": "out_of_range",
                     "minimum": lowest,
-                    "value": initial_outflow_m3s,
+                    "value": initial_outflow_m3_per_s,
                 },
                 hint="Give an initial outflow inside the table, or start the table "
                 "lower.",
             )
-        if initial_outflow_m3s > highest + slack:
+        if initial_outflow_m3_per_s > highest + slack:
             raise InvalidParameterError(
-                f"Option 'initial_outflow_m3s': {given} is above the last outflow of "
-                f"the table ({highest:g} m3/s)",
+                f"Option 'initial_outflow_m3_per_s': {given} is above the last "
+                f"outflow of the table ({highest:g} m3/s)",
                 details={
-                    "option": "initial_outflow_m3s",
+                    "option": "initial_outflow_m3_per_s",
                     "reason": "out_of_range",
                     "maximum": highest,
-                    "value": initial_outflow_m3s,
+                    "value": initial_outflow_m3_per_s,
                 },
                 hint="Give an initial outflow inside the table, or extend the table.",
             )
-        return float(min(max(initial_outflow_m3s, lowest), highest))
+        return float(min(max(initial_outflow_m3_per_s, lowest), highest))
 
-    def _plan(self, inflow: Hydrograph, initial_outflow_m3s: float) -> _Plan:
+    def _plan(self, inflow: Hydrograph, initial_outflow_m3_per_s: float) -> _Plan:
         """Divide the step when the table has a storage constant shorter than it."""
         step_min = inflow.timestep_min
-        cap = max(inflow.peak_discharge_m3s, initial_outflow_m3s)
-        floor = min(float(inflow.discharge_m3s.min()), initial_outflow_m3s)
+        cap = max(inflow.peak_discharge_m3_per_s, initial_outflow_m3_per_s)
+        floor = min(float(inflow.discharge_m3_per_s.min()), initial_outflow_m3_per_s)
         limit = timestep_limit_min(
             self.storage_m3,
-            self.outflow_m3s,
+            self.outflow_m3_per_s,
             subreaches=self.subreaches,
-            outflow_floor_m3s=floor,
-            outflow_cap_m3s=cap,
+            outflow_floor_m3_per_s=floor,
+            outflow_cap_m3_per_s=cap,
         )
         if limit <= 0.0:
             raise InvalidParameterError(
@@ -466,8 +472,8 @@ class LevelPoolReach(Reach):
                 details={
                     "option": "storage_m3",
                     "reason": "working_curve",
-                    "minimum_outflow_m3s": floor,
-                    "maximum_outflow_m3s": cap,
+                    "minimum_outflow_m3_per_s": floor,
+                    "maximum_outflow_m3_per_s": cap,
                 },
                 hint="Give the table some storage where the outflow rises.",
             )
@@ -546,7 +552,7 @@ class LevelPoolReach(Reach):
                     "reason": "table_exceeded",
                     "time_min": time,
                     "maximum_storage_m3": float(self.storage_m3[row]),
-                    "maximum_outflow_m3s": self._outflow_values[row],
+                    "maximum_outflow_m3_per_s": self._outflow_values[row],
                 },
                 hint="Extend the table above the highest storage the flood reaches "
                 "(up to overtopping), or route a smaller flood.",
@@ -559,7 +565,7 @@ class LevelPoolReach(Reach):
                 "reason": "table_emptied",
                 "time_min": time,
                 "minimum_storage_m3": float(self.storage_m3[0]),
-                "minimum_outflow_m3s": self._outflow_values[0],
+                "minimum_outflow_m3_per_s": self._outflow_values[0],
             },
             hint="Start the table at the empty state (zero outflow), or give an "
             "inflow that stays above the first outflow of the table.",
@@ -585,10 +591,10 @@ class LevelPoolReach(Reach):
             )
         if constraint in ("flood_below_table_top", "flood_above_table_bottom"):
             leave = table_exit(
-                fine.discharge_m3s,
+                fine.discharge_m3_per_s,
                 fine.timestep_min,
                 self.storage_m3,
-                self.outflow_m3s,
+                self.outflow_m3_per_s,
                 self.subreaches,
                 initial,
             )
@@ -596,16 +602,16 @@ class LevelPoolReach(Reach):
                 return self._exit_error(leave, fine)
         return refused
 
-    def _run(self, inflow: Hydrograph, initial_outflow_m3s: float) -> ReachRun:
-        initial = self._initial(initial_outflow_m3s)
+    def _run(self, inflow: Hydrograph, initial_outflow_m3_per_s: float) -> ReachRun:
+        initial = self._initial(initial_outflow_m3_per_s)
         plan = self._plan(inflow, initial)
         fine = inflow.refined(plan.substeps)
         try:
             run = level_pool_route(
-                fine.discharge_m3s,
+                fine.discharge_m3_per_s,
                 fine.timestep_min,
                 self.storage_m3,
-                self.outflow_m3s,
+                self.outflow_m3_per_s,
                 self.subreaches,
                 initial,
             )
@@ -630,7 +636,7 @@ class LevelPoolReach(Reach):
             parameters["stage_peak_m"] = float(levels[top])
             parameters["stage_peak_time_min"] = float(fine.times_min[top])
         return ReachRun(
-            outflow_m3s=run.outflow_m3s[:: plan.substeps],
+            outflow_m3_per_s=run.outflow_m3_per_s[:: plan.substeps],
             storage_start_m3=float(run.storage_m3[0]),
             storage_end_m3=float(run.storage_m3[-1]),
             storage_steady_m3=run.storage_steady_m3,
@@ -685,7 +691,7 @@ TIER_B: Final = (
         definition="the outflow the pools start at rest with: the run's initial "
         "outflow (routing_initial_state), taken at the end of the table when it lies "
         "beyond it by at most 1e-9 of the table's largest outflow (at least 1e-9 "
-        "m3/s); further beyond, it is refused (initial_outflow_m3s, minimum or "
+        "m3/s); further beyond, it is refused (initial_outflow_m3_per_s, minimum or "
         "maximum)",
         convention="the table covers the run, never an extrapolation; the beyond is "
         "rounding, not data",

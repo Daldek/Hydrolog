@@ -162,14 +162,14 @@ COMMANDS: tuple[Command, ...] = (
         example_results=(
             {
                 "watershed_name": "Zlewnia Przykładowa",
-                "peak_discharge_m3s": 47.0856,
+                "peak_discharge_m3_per_s": 47.0856,
                 "time_to_peak_min": 110.0,
                 "total_precipitation_mm": 50.0,
                 "cn_used": 72,
             },
             {
                 "watershed_name": "Zlewnia testowa",
-                "peak_discharge_m3s": 26.245,
+                "peak_discharge_m3_per_s": 26.245,
                 "time_to_peak_min": 140.0,
                 "total_precipitation_mm": 48.0,
                 "cn_used": 72.0,
@@ -177,11 +177,11 @@ COMMANDS: tuple[Command, ...] = (
             {
                 "output_path": None,
                 "watershed_name": "Zlewnia",
-                "peak_discharge_m3s": 40.9326,
+                "peak_discharge_m3_per_s": 40.9326,
                 "time_to_peak_min": 70.0,
                 "cn_used": 75.0,
             },
         ),
-        computation_version=3,
+        computation_version=4,
     ),
 )

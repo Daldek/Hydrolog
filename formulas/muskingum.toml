@@ -20,18 +20,18 @@ units = "homogeneous"
 symmetries = []
 
 [properties.monotonic]
-inflow_m3s = 1
-initial_outflow_m3s = 1
+inflow_m3_per_s = 1
+initial_outflow_m3_per_s = 1
 
 [[properties.scalings]]
 name = "discharge"
 
 [properties.scalings.inputs]
-inflow_m3s = 1.0
-initial_outflow_m3s = 1.0
+inflow_m3_per_s = 1.0
+initial_outflow_m3_per_s = 1.0
 
 [properties.scalings.outputs]
-outflow_m3s = 1.0
+outflow_m3_per_s = 1.0
 storage_start_m3 = 1.0
 storage_end_m3 = 1.0
 storage_steady_m3 = 1.0
@@ -109,7 +109,7 @@ citation = "McCarthy, G.T. (1938). The unit hydrograph and flood routing, Confer
 access = "author-provided"
 
 [[variables]]
-name = "inflow_m3s"
+name = "inflow_m3_per_s"
 symbol = "I_t"
 unit = "m3/s"
 kind = "real_array"
@@ -255,7 +255,7 @@ access = "open"
 locator = "1 to 3 sub-reaches in the tests of the reach and in the published examples; K / dt rounded up to 10 in the network tests"
 
 [[variables]]
-name = "initial_outflow_m3s"
+name = "initial_outflow_m3_per_s"
 symbol = "O_0"
 unit = "m3/s"
 kind = "real"
@@ -300,7 +300,7 @@ access = "open"
 locator = "c_current >= 0 iff dt >= 2KX/N, c_previous >= 0 iff dt >= -2KX/N, c_outflow >= 0 iff dt <= 2K(1 - X)/N"
 
 [[outputs]]
-name = "outflow_m3s"
+name = "outflow_m3_per_s"
 unit = "m3/s"
 kind = "real_array"
 symbol = "O_t"
@@ -398,7 +398,7 @@ test = "the window 2KX/N <= dt <= 2K(1 - X)/N: constraint nonnegative_weights wi
 [[traps]]
 name = "gap_propagation"
 description = "A gap (NaN) that propagates through a sum, a convolution or a moving window."
-test = "type cases inflow_m3s-nan_element and inflow_m3s-inf_element: a gap is refused, the recurrence would carry it to every later ordinate"
+test = "type cases inflow_m3_per_s-nan_element and inflow_m3_per_s-inf_element: a gap is refused, the recurrence would carry it to every later ordinate"
 
 [[traps]]
 name = "many_small_terms"

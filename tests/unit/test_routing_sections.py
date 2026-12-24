@@ -149,9 +149,9 @@ class TestParameters:
     @pytest.mark.parametrize(
         ("discharge", "slope", "option"),
         [
-            (0.0, 0.001, "discharge_m3s"),
+            (0.0, 0.001, "discharge_m3_per_s"),
             (5.0, 0.0, "slope_m_per_m"),
-            (-1.0, 0.1, "discharge_m3s"),
+            (-1.0, 0.1, "discharge_m3_per_s"),
         ],
     )
     def test_the_flow_needs_a_positive_discharge_and_slope(

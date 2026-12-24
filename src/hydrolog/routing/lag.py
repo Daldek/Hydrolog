@@ -43,7 +43,7 @@ class LagReach(Reach):
     >>> from hydrolog.routing import Hydrograph, LagReach
     >>> inflow = Hydrograph.from_step([0.0, 10.0, 40.0, 20.0, 0.0, 0.0], 30.0)
     >>> result = LagReach(lag_min=60.0).route(inflow)
-    >>> result.outflow.discharge_m3s.tolist()
+    >>> result.outflow.discharge_m3_per_s.tolist()
     [0.0, 0.0, 0.0, 10.0, 40.0, 20.0, 0.0]
     """
 
@@ -57,12 +57,12 @@ class LagReach(Reach):
         """Return ``{"lag_min": ...}``, the argument that rebuilds the element."""
         return {"lag_min": self.lag_min}
 
-    def _run(self, inflow: Hydrograph, initial_outflow_m3s: float) -> ReachRun:
+    def _run(self, inflow: Hydrograph, initial_outflow_m3_per_s: float) -> ReachRun:
         run = lag_route(
-            inflow.discharge_m3s,
+            inflow.discharge_m3_per_s,
             inflow.timestep_min,
             self.lag_min,
-            initial_outflow_m3s,
+            initial_outflow_m3_per_s,
         )
         notices: list[RoutingNotice] = []
         if run.lag_fraction > 0.0:
@@ -76,7 +76,7 @@ class LagReach(Reach):
                 )
             )
         return ReachRun(
-            outflow_m3s=run.outflow_m3s,
+            outflow_m3_per_s=run.outflow_m3_per_s,
             storage_start_m3=run.storage_start_m3,
             storage_end_m3=run.storage_end_m3,
             storage_steady_m3=run.storage_steady_m3,

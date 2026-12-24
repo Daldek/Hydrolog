@@ -7,7 +7,7 @@ import numpy as np
 from numpy.typing import NDArray
 from szkarpawa import JsonResultMixin
 
-from hydrolog._field_names import PresentName
+from hydrolog._field_names import FormerName
 from hydrolog._ranges import warn_if_outside
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.precipitation.hyetograph import HyetographResult
@@ -59,12 +59,12 @@ class HydrographGeneratorResult(JsonResultMixin):
     initial_abstraction_mm: float
     unit_hydrograph_result: Any | None = None
 
-    peak_discharge_m3_per_s = PresentName("peak_discharge_m3s")
+    peak_discharge_m3s = FormerName("peak_discharge_m3_per_s")
 
     @property
-    def peak_discharge_m3s(self) -> float:
+    def peak_discharge_m3_per_s(self) -> float:
         """Peak discharge [m³/s]."""
-        return self.hydrograph.peak_discharge_m3s
+        return self.hydrograph.peak_discharge_m3_per_s
 
     @property
     def time_to_peak_min(self) -> float:
@@ -164,7 +164,7 @@ class HydrographGenerator:
     ...     uh_params={"n": 3.0, "k": 0.8}
     ... )
     >>>
-    >>> print(f"Qmax: {result.peak_discharge_m3s:.2f} m³/s")
+    >>> print(f"Qmax: {result.peak_discharge_m3_per_s:.2f} m³/s")
     Qmax: 68.22 m³/s
     """
 
@@ -353,7 +353,7 @@ class HydrographGenerator:
         ...     precipitation=[5.0, 10.0, 15.0, 10.0, 5.0, 3.0],
         ...     timestep_min=10.0
         ... )
-        >>> print(f"Qmax = {result.peak_discharge_m3s:.2f} m³/s")
+        >>> print(f"Qmax = {result.peak_discharge_m3_per_s:.2f} m³/s")
         Qmax = 56.16 m³/s
         """
         # Extract precipitation array and timestep
@@ -392,7 +392,7 @@ class HydrographGenerator:
         # Perform convolution
         hydrograph = convolve_discrete(
             effective_precip_mm=effective_mm,
-            unit_hydrograph_m3s=uh_result.ordinates_m3s,
+            unit_hydrograph_m3_per_s=uh_result.ordinates_m3_per_s,
             timestep_min=dt,
         )
 

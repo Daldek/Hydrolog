@@ -6,6 +6,7 @@
   "type": "object",
   "required": [
     "schema",
+    "peak_discharge_m3_per_s",
     "time_to_peak_min",
     "total_volume_m3",
     "runoff_coefficient",
@@ -24,9 +25,11 @@
     "uh_model",
     "uh_parameters",
     "uh_time_to_peak_min",
+    "uh_peak_discharge_m3_per_s_per_mm",
     "timestep_min",
     "duration_min",
     "times_min",
+    "discharge_m3_per_s",
     "precipitation_mm",
     "effective_precipitation_mm"
   ],
@@ -36,11 +39,6 @@
     },
     "peak_discharge_m3_per_s": {
       "type": "number"
-    },
-    "peak_discharge_m3s": {
-      "type": "number",
-      "deprecated": true,
-      "description": "The old name of `peak_discharge_m3_per_s`"
     },
     "time_to_peak_min": {
       "type": "number"
@@ -120,11 +118,6 @@
     "uh_peak_discharge_m3_per_s_per_mm": {
       "type": "number"
     },
-    "uh_peak_discharge_m3s_per_mm": {
-      "type": "number",
-      "deprecated": true,
-      "description": "The old name of `uh_peak_discharge_m3_per_s_per_mm`"
-    },
     "timestep_min": {
       "type": "number"
     },
@@ -137,11 +130,6 @@
     "discharge_m3_per_s": {
       "type": "array"
     },
-    "discharge_m3s": {
-      "type": "array",
-      "deprecated": true,
-      "description": "The old name of `discharge_m3_per_s`"
-    },
     "precipitation_mm": {
       "type": "array"
     },
@@ -153,55 +141,6 @@
     },
     "uh_discharge_m3_per_s_per_mm": {
       "type": "array"
-    },
-    "uh_discharge_m3s_per_mm": {
-      "type": "array",
-      "deprecated": true,
-      "description": "The old name of `uh_discharge_m3_per_s_per_mm`"
     }
-  },
-  "allOf": [
-    {
-      "anyOf": [
-        {
-          "required": [
-            "peak_discharge_m3_per_s"
-          ]
-        },
-        {
-          "required": [
-            "peak_discharge_m3s"
-          ]
-        }
-      ]
-    },
-    {
-      "anyOf": [
-        {
-          "required": [
-            "uh_peak_discharge_m3_per_s_per_mm"
-          ]
-        },
-        {
-          "required": [
-            "uh_peak_discharge_m3s_per_mm"
-          ]
-        }
-      ]
-    },
-    {
-      "anyOf": [
-        {
-          "required": [
-            "discharge_m3_per_s"
-          ]
-        },
-        {
-          "required": [
-            "discharge_m3s"
-          ]
-        }
-      ]
-    }
-  ]
+  }
 }

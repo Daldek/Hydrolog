@@ -71,7 +71,7 @@ class TrapezoidalSection:
     --------
     >>> section = TrapezoidalSection(bottom_width_m=4.0, side_slope_m_per_m=2.0,
     ...                              manning_n=0.035)
-    >>> state = section.flow(discharge_m3s=10.0, slope_m_per_m=0.001)
+    >>> state = section.flow(discharge_m3_per_s=10.0, slope_m_per_m=0.001)
     >>> round(state.depth_m, 3), round(state.top_width_m, 3)
     (1.551, 10.204)
     """
@@ -96,7 +96,7 @@ class TrapezoidalSection:
                 },
             )
 
-    def flow(self, discharge_m3s: float, slope_m_per_m: float) -> FlowState:
+    def flow(self, discharge_m3_per_s: float, slope_m_per_m: float) -> FlowState:
         """Return the flow at the normal depth of a discharge.
 
         The depth, the area, the top width, the velocity and the celerity are those
@@ -104,7 +104,7 @@ class TrapezoidalSection:
 
         Parameters
         ----------
-        discharge_m3s : float
+        discharge_m3_per_s : float
             Discharge [m3/s], > 0.
         slope_m_per_m : float
             Bed (friction) slope [m/m], > 0.
@@ -122,7 +122,7 @@ class TrapezoidalSection:
             area or velocity that a float cannot hold).
         """
         flow = normal_flow(
-            positive(discharge_m3s, "discharge_m3s"),
+            positive(discharge_m3_per_s, "discharge_m3_per_s"),
             positive(slope_m_per_m, "slope_m_per_m"),
             self.bottom_width_m,
             self.side_slope_m_per_m,

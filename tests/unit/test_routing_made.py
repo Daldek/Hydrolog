@@ -94,13 +94,14 @@ class TestItMakesTheHydrographOfTheGenerator:
 
         reference = generated(STORM, 5.0)
         np.testing.assert_array_equal(
-            result.hydrographs["A"].discharge_m3s, reference.hydrograph.discharge_m3s
+            result.hydrographs["A"].discharge_m3_per_s,
+            reference.hydrograph.discharge_m3_per_s,
         )
         np.testing.assert_array_equal(
             result.hydrographs["A"].times_min, reference.hydrograph.times_min
         )
-        assert result.hydrographs["OUT"].peak_discharge_m3s == (
-            reference.peak_discharge_m3s
+        assert result.hydrographs["OUT"].peak_discharge_m3_per_s == (
+            reference.peak_discharge_m3_per_s
         )
         assert result.timestep_min == network.timestep_min == DEFAULT_TIMESTEP_MIN
 
@@ -132,15 +133,19 @@ class TestItMakesTheHydrographOfTheGenerator:
 
         by_making = stream(a, b).route()
         by_giving = stream(
-            Subcatchment("A", Hydrograph(flood_a.times_min, flood_a.discharge_m3s)),
-            Subcatchment("B", Hydrograph(flood_b.times_min, flood_b.discharge_m3s)),
+            Subcatchment(
+                "A", Hydrograph(flood_a.times_min, flood_a.discharge_m3_per_s)
+            ),
+            Subcatchment(
+                "B", Hydrograph(flood_b.times_min, flood_b.discharge_m3_per_s)
+            ),
         ).route()
 
         assert by_making.order == by_giving.order
         for node_id in by_making.order:
             np.testing.assert_array_equal(
-                by_making.hydrographs[node_id].discharge_m3s,
-                by_giving.hydrographs[node_id].discharge_m3s,
+                by_making.hydrographs[node_id].discharge_m3_per_s,
+                by_giving.hydrographs[node_id].discharge_m3_per_s,
             )
         assert by_making.nodes["R"].parameters == by_giving.nodes["R"].parameters
 
@@ -167,7 +172,7 @@ class TestItMakesTheHydrographOfTheGenerator:
         listed = {p.name: p for p in summary.parameters}
         reference = generated(STORM, 5.0)
         assert summary.type == "subcatchment" and summary.inflows == ()
-        assert summary.peak_m3s == reference.peak_discharge_m3s
+        assert summary.peak_m3_per_s == reference.peak_discharge_m3_per_s
         assert (listed["total_mm"].value, listed["total_mm"].source) == (45.0, "given")
         assert (listed["timestep_min"].value, listed["timestep_min"].source) == (
             5.0,
@@ -201,15 +206,15 @@ class TestTheRainBelongsToTheSubcatchment:
 
         assert network.rainfall is None
         np.testing.assert_array_equal(
-            result.hydrographs["A"].discharge_m3s,
-            generated(STORM, 5.0).hydrograph.discharge_m3s,
+            result.hydrographs["A"].discharge_m3_per_s,
+            generated(STORM, 5.0).hydrograph.discharge_m3_per_s,
         )
         reference_b = HydrographGenerator(area_km2=5.0, cn=70, tc_min=40.0).generate(
             record.hyetograph(5.0)
         )
         np.testing.assert_array_equal(
-            result.hydrographs["B"].discharge_m3s,
-            reference_b.hydrograph.discharge_m3s,
+            result.hydrographs["B"].discharge_m3_per_s,
+            reference_b.hydrograph.discharge_m3_per_s,
         )
         assert result.hydrographs["C"].volume_m3 == pytest.approx(
             0.5 * 12.0 / 1000.0 * 5.0e6, rel=0.2
@@ -232,12 +237,12 @@ class TestTheRainBelongsToTheSubcatchment:
 
         assert network.rainfall is BLOCK
         np.testing.assert_array_equal(
-            result.hydrographs["A"].discharge_m3s,
-            generated(STORM, 5.0).hydrograph.discharge_m3s,
+            result.hydrographs["A"].discharge_m3_per_s,
+            generated(STORM, 5.0).hydrograph.discharge_m3_per_s,
         )
         np.testing.assert_array_equal(
-            result.hydrographs["B"].discharge_m3s,
-            generated(BLOCK, 5.0, LOWER, 40.0).hydrograph.discharge_m3s,
+            result.hydrographs["B"].discharge_m3_per_s,
+            generated(BLOCK, 5.0, LOWER, 40.0).hydrograph.discharge_m3_per_s,
         )
         assert result.rainfall["A"].total_mm == 45.0
         assert result.rainfall["B"].total_mm == 30.0
@@ -301,8 +306,8 @@ class TestTheTimeStep:
         )
         assert given.rainfall["A"].timestep_min == 10.0
         np.testing.assert_array_equal(
-            given.hydrographs["A"].discharge_m3s,
-            generated(STORM, 10.0).hydrograph.discharge_m3s,
+            given.hydrographs["A"].discharge_m3_per_s,
+            generated(STORM, 10.0).hydrograph.discharge_m3_per_s,
         )
 
     def test_a_given_hydrograph_fixes_the_step_of_the_subcatchments_that_make_theirs(
@@ -324,7 +329,8 @@ class TestTheTimeStep:
 
         assert own.timestep_min == default.timestep_min == 15.0
         np.testing.assert_array_equal(
-            own.hydrographs["A"].discharge_m3s, default.hydrographs["A"].discharge_m3s
+            own.hydrographs["A"].discharge_m3_per_s,
+            default.hydrographs["A"].discharge_m3_per_s,
         )
 
     def test_a_series_and_a_given_hydrograph_of_different_steps_are_refused(self):
@@ -612,8 +618,8 @@ class TestTheDocument:
         assert left.order == right.order
         for node_id in left.order:
             np.testing.assert_array_equal(
-                left.hydrographs[node_id].discharge_m3s,
-                right.hydrographs[node_id].discharge_m3s,
+                left.hydrographs[node_id].discharge_m3_per_s,
+                right.hydrographs[node_id].discharge_m3_per_s,
             )
 
     def test_the_rainfall_and_the_step_of_the_network_are_read_from_its_top(self):
@@ -652,7 +658,7 @@ class TestTheDocument:
         [
             (
                 {},
-                made_node("A", times_min=[0, 10], discharge_m3s=[0, 1]),
+                made_node("A", times_min=[0, 10], discharge_m3_per_s=[0, 1]),
                 "conflict",
                 {"node_id": "A", "field": "times_min"},
             ),
@@ -809,8 +815,8 @@ class TestExtending:
         assert written["nodes"][1]["rainfall"]["growth"] == 2.0
         again = RoutingNetwork.from_document(written).route()
         np.testing.assert_array_equal(
-            again.hydrographs["OUT"].discharge_m3s,
-            result.hydrographs["OUT"].discharge_m3s,
+            again.hydrographs["OUT"].discharge_m3_per_s,
+            result.hydrographs["OUT"].discharge_m3_per_s,
         )
 
     def test_a_kind_of_node_that_makes_hydrographs_is_still_a_subcatchment(self):

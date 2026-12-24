@@ -1,6 +1,6 @@
 {
   "command": "report generate",
-  "computation_version": 3,
+  "computation_version": 4,
   "cases": [
     {
       "name": "example-1",
@@ -31,7 +31,7 @@
             "8. Bilans Wodny"
           ],
           "watershed_name": "Zlewnia Przykładowa",
-          "peak_discharge_m3s": 47.08555689545291,
+          "peak_discharge_m3_per_s": 47.08555689545291,
           "time_to_peak_min": 110.0,
           "total_volume_m3": 321262.25104058126,
           "total_precipitation_mm": 50.0,
@@ -96,7 +96,7 @@
           }
         ]
       },
-      "sha256": "6eae55c62a3237ec09cc6938e93b442b7b44f15fb31b3ead3c165c6c0278a87b"
+      "sha256": "3f4084aaec466f3ce4e8f538c98c2ab8bb3c9182ad148e9d90ad7ca7d7aff72e"
     },
     {
       "name": "example-2",
@@ -134,7 +134,7 @@
             "8. Bilans Wodny"
           ],
           "watershed_name": "Zlewnia testowa",
-          "peak_discharge_m3s": 26.245021639849405,
+          "peak_discharge_m3_per_s": 26.245021639849405,
           "time_to_peak_min": 140.0,
           "total_volume_m3": 282608.13427309814,
           "total_precipitation_mm": 48.0,
@@ -153,7 +153,7 @@
         },
         "notices": []
       },
-      "sha256": "8c58e89e6379bbb5085fb11b5f93ddcabad31a7cf9cc82a5def80c381aea0ef6"
+      "sha256": "67a3b8baf52834b4a04b4cf18fb801e3e27c1638ef85af572509e4afe6255541"
     },
     {
       "name": "example-3",
@@ -181,7 +181,7 @@
             "8. Bilans Wodny"
           ],
           "watershed_name": "Zlewnia",
-          "peak_discharge_m3s": 40.932595164823596,
+          "peak_discharge_m3_per_s": 40.932595164823596,
           "time_to_peak_min": 70.0,
           "total_volume_m3": 92668.34629381335,
           "total_precipitation_mm": 50.0,
@@ -192,7 +192,7 @@
         },
         "notices": []
       },
-      "sha256": "f8b475496f31b7c32eef025350a296d8b57b7ab63d41582f3bf263839bf94bb1"
+      "sha256": "ff68b38d7962a93c8dc3234616bf83a18d1dac3f055a7658cd8b5711b93d7fa6"
     },
     {
       "name": "check",
@@ -250,7 +250,7 @@
             "8. Bilans Wodny"
           ],
           "watershed_name": "Zlewnia",
-          "peak_discharge_m3s": 40.932595164823596,
+          "peak_discharge_m3_per_s": 40.932595164823596,
           "time_to_peak_min": 70.0,
           "total_volume_m3": 92668.34629381335,
           "total_precipitation_mm": 50.0,
@@ -261,7 +261,7 @@
         },
         "notices": []
       },
-      "sha256": "5b0b492e5a49a452a7644d568b483be25a25292e064c17eeb21f6b4d4eb0cec1"
+      "sha256": "c70c14fa9fae3559cfe554c8993973d21b88ddc21c648645d36b98398b69726e"
     },
     {
       "name": "clark-euler-ii",
@@ -317,7 +317,7 @@
             "8. Bilans Wodny"
           ],
           "watershed_name": "Potok Młynówka",
-          "peak_discharge_m3s": 0.21077544088468206,
+          "peak_discharge_m3_per_s": 0.21077544088468206,
           "time_to_peak_min": 450.0,
           "total_volume_m3": 6725.451396253078,
           "total_precipitation_mm": 23.66,
@@ -344,7 +344,7 @@
           }
         ]
       },
-      "sha256": "2b1016f09d90a18948eb521c30ae5b645ad1d4a5f6ab058f1499758a6119a24c"
+      "sha256": "9bceef0748787cfc853be59e37b2ecfd1e84d399e194f45fcaabeffbf0837acc"
     },
     {
       "name": "snyder",
@@ -375,7 +375,7 @@
             "8. Bilans Wodny"
           ],
           "watershed_name": "Zlewnia",
-          "peak_discharge_m3s": 19.286789147153318,
+          "peak_discharge_m3_per_s": 19.286789147153318,
           "time_to_peak_min": 390.0,
           "total_volume_m3": 708968.1172733183,
           "total_precipitation_mm": 50.0,
@@ -386,7 +386,7 @@
         },
         "notices": []
       },
-      "sha256": "2363ed80093f803ea8b25cd682569c5db0239d4bf6ff1643d225484d6e77970e",
+      "sha256": "1462a075908250af1dfa2ae2e6444b5ca8bffc195738953dce1610bf12d5214b",
       "iterative": "scipy.optimize.brentq (xtol 1e-12 on ln K): the exponent K of the Snyder unit hydrograph's curve that holds 1 mm (runoff.snyder_uh._exponent)"
     },
     {
@@ -435,7 +435,7 @@
             "8. Bilans Wodny"
           ],
           "watershed_name": "Potok Młynówka",
-          "peak_discharge_m3s": 43.92284570281779,
+          "peak_discharge_m3_per_s": 43.92284570281779,
           "time_to_peak_min": 210.0,
           "total_volume_m3": 624212.0158670959,
           "total_precipitation_mm": 40.0,
@@ -462,7 +462,7 @@
           }
         ]
       },
-      "sha256": "c8c0bac16625af362c8aeb6a221e647b3e63c63ec8be3ff7a0e7624a8bbf2765"
+      "sha256": "ec87d1583c3fbd40fa97c20c5e5c16e5f19066485f7594c3defc6b9f82fe9ecb"
     },
     {
       "name": "block-amc-i-tc-kerby-kirpich",
@@ -510,7 +510,7 @@
             "8. Bilans Wodny"
           ],
           "watershed_name": "Potok Młynówka",
-          "peak_discharge_m3s": 0.0,
+          "peak_discharge_m3_per_s": 0.0,
           "time_to_peak_min": 0.0,
           "total_volume_m3": 0.0,
           "total_precipitation_mm": 40.0,
@@ -537,7 +537,7 @@
           }
         ]
       },
-      "sha256": "f4889140c6b8eefdb88928686ad0005876aa8eeb9694a25c154b7f05a29ca8c4"
+      "sha256": "29dfed100e56716c527348f8da251d2295152d068706ddd6d064a368a4430141"
     },
     {
       "name": "tc-faa",
@@ -584,7 +584,7 @@
             "8. Bilans Wodny"
           ],
           "watershed_name": "Potok Młynówka",
-          "peak_discharge_m3s": 150.65706052458674,
+          "peak_discharge_m3_per_s": 150.65706052458674,
           "time_to_peak_min": 40.0,
           "total_volume_m3": 321451.70205422223,
           "total_precipitation_mm": 50.0,
@@ -621,7 +621,7 @@
           }
         ]
       },
-      "sha256": "b66833c97bedccb39223bfa233222cf7daf71603ecff35864686e0eff63a1f00"
+      "sha256": "2e603938629be8e201d75c51e73c974fa7cea3e82da3294db5290382b8bfbf50"
     },
     {
       "name": "tc-kerby",
@@ -668,7 +668,7 @@
             "8. Bilans Wodny"
           ],
           "watershed_name": "Potok Młynówka",
-          "peak_discharge_m3s": 130.0515365722097,
+          "peak_discharge_m3_per_s": 130.0515365722097,
           "time_to_peak_min": 50.0,
           "total_volume_m3": 321057.30316434754,
           "total_precipitation_mm": 50.0,
@@ -720,7 +720,7 @@
           }
         ]
       },
-      "sha256": "6c89ec0c960af3e0c7822f17d0623dcc30ef576f48700966cbe0b08c5023f59d"
+      "sha256": "3b241496a8f9c2f06f1573ccc3b53e4749c0371753854b238d1ee89cacd88cc9"
     },
     {
       "name": "nash-lutz",
@@ -771,7 +771,7 @@
             "8. Bilans Wodny"
           ],
           "watershed_name": "Potok Młynówka",
-          "peak_discharge_m3s": 19.637668509749776,
+          "peak_discharge_m3_per_s": 19.637668509749776,
           "time_to_peak_min": 200.0,
           "total_volume_m3": 321160.78051247634,
           "total_precipitation_mm": 50.0,
@@ -782,7 +782,7 @@
         },
         "notices": []
       },
-      "sha256": "5383cc5038f89ad64522f5487fee41d7db96c8b13ed2fa175b7f18dbbc5b1599",
+      "sha256": "9a0a61d32a21d9f5af14fb9b960e180dc342e3343611bb789b04b9da40096c2e",
       "iterative": "scipy.optimize.brentq (xtol 1e-6 on N): the Nash shape N of the Lutz method (runoff.nash_iuh.lutz_parameters)"
     },
     {

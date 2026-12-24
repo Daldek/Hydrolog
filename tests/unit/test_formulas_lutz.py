@@ -47,8 +47,8 @@ EXAMPLE = {
     "Lc_km": 2.7,
     "slope": 0.03,
     "manning_n": 0.025,
-    "urban_pct": 0.0,
-    "forest_pct": 33.6,
+    "urban_percent": 0.0,
+    "forest_percent": 33.6,
 }
 """KZGW (2017) Ex. 6.2 as the arguments of ``NashIUH.from_lutz``."""
 
@@ -121,13 +121,13 @@ def test_the_shape_function_matches_kzgw_table_c2(n, printed):
 def test_the_shares_of_urban_and_forest_land_cannot_exceed_the_area():
     """U + W > 100 % was computed before 0.9.0; it is refused now."""
     with pytest.raises(InvalidParameterError) as caught:
-        NashIUH.from_lutz(**{**EXAMPLE, "urban_pct": 40.0, "forest_pct": 61.0})
+        NashIUH.from_lutz(**{**EXAMPLE, "urban_percent": 40.0, "forest_percent": 61.0})
 
     details = caught.value.details
     assert (details["reason"], details["constraint"], details["option"]) == (
         "outside_physical_range",
         "shares_within_catchment",
-        "forest_pct",
+        "forest_percent",
     )
 
 
@@ -138,9 +138,9 @@ def test_the_shares_of_urban_and_forest_land_cannot_exceed_the_area():
         ("Lc_km", float("inf"), "outside_physical_range"),
         ("slope", 0.0, "outside_physical_range"),
         ("manning_n", True, "invalid_type"),
-        ("urban_pct", -0.5, "outside_physical_range"),
-        ("urban_pct", 150.0, "outside_physical_range"),
-        ("forest_pct", -5.0, "outside_physical_range"),
+        ("urban_percent", -0.5, "outside_physical_range"),
+        ("urban_percent", 150.0, "outside_physical_range"),
+        ("forest_percent", -5.0, "outside_physical_range"),
         ("Lc_km", 0.0, "outside_physical_range"),
         ("manning_n", 0.0, "outside_physical_range"),
     ],
@@ -174,8 +174,8 @@ def test_from_lutz_gives_the_estimate_of_the_spec():
         centroid_length_km=2.7,
         slope_m_per_m=0.03,
         manning_n=0.025,
-        urban_pct=0.0,
-        forest_pct=33.6,
+        urban_percent=0.0,
+        forest_percent=33.6,
     )
 
     assert (cascade.n, cascade.k_min) == (estimate.n, estimate.k_min)

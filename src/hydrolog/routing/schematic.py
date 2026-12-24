@@ -57,7 +57,7 @@ lists:
     drawing shows as text and never as markup), then ``parameters``, the values of
     the calculation of the node
     (:meth:`Node.describe <hydrolog.routing.Node.describe>`: ``name``, ``value``,
-    ``unit``, ``source``). With a result every node also has ``peak_m3s``,
+    ``unit``, ``source``). With a result every node also has ``peak_m3_per_s``,
     ``time_to_peak_min`` and ``volume_m3`` of the hydrograph that leaves it, the
     ``parameters`` that the run used (the derived ones too) and its ``notices``
     (``level``, ``code``, ``message``): exactly the values of
@@ -205,7 +205,7 @@ def _node_entries(
         else:
             summary = result.nodes[node.id]
             entry["parameters"] = summary.parameters
-            entry["peak_m3s"] = summary.peak_m3s
+            entry["peak_m3_per_s"] = summary.peak_m3_per_s
             entry["time_to_peak_min"] = summary.time_to_peak_min
             entry["volume_m3"] = summary.volume_m3
             entry["notices"] = [

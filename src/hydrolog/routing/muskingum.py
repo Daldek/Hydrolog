@@ -137,7 +137,7 @@ class MuskingumReach(Reach):
     >>> from hydrolog.routing import Hydrograph, MuskingumReach
     >>> inflow = Hydrograph.from_step([100.0, 300.0, 680.0, 500.0], 720.0)
     >>> reach = MuskingumReach(k_min=1200.0, x=0.25, subreaches=1)
-    >>> reach.route(inflow, extend_min=0.0).outflow.discharge_m3s.round(1).tolist()
+    >>> reach.route(inflow, extend_min=0.0).outflow.discharge_m3_per_s.round(1).tolist()
     [100.0, 109.5, 236.5, 481.3]
     """
 
@@ -258,21 +258,21 @@ class MuskingumReach(Reach):
         )
         return _Plan(count, substeps, (RoutingNotice.of(observation),))
 
-    def _run(self, inflow: Hydrograph, initial_outflow_m3s: float) -> ReachRun:
+    def _run(self, inflow: Hydrograph, initial_outflow_m3_per_s: float) -> ReachRun:
         plan = self._plan(inflow.timestep_min, len(inflow))
         fine = inflow.refined(plan.substeps)
         step = fine.timestep_min
         run = muskingum_route(
-            fine.discharge_m3s,
+            fine.discharge_m3_per_s,
             step,
             self.k_min,
             self.x,
             plan.subreaches,
-            initial_outflow_m3s,
+            initial_outflow_m3_per_s,
         )
         lowest, highest = subreach_window(self.k_min, self.x, step)
         return ReachRun(
-            outflow_m3s=run.outflow_m3s[:: plan.substeps],
+            outflow_m3_per_s=run.outflow_m3_per_s[:: plan.substeps],
             storage_start_m3=run.storage_start_m3,
             storage_end_m3=run.storage_end_m3,
             storage_steady_m3=run.storage_steady_m3,

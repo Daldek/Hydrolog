@@ -65,7 +65,7 @@ Kamiennika z pliku przykładu.
 | `flow_path_slope_m_per_m` | spadek najdłuższej drogi spływu między jej końcami | m/m | 0,0114 |
 | `flow_path_equal_area_slope_m_per_m` | spadek wyrównany profilu tej drogi (podrozdział 1.6) | m/m | 0,00848 |
 
-Pozostałe pola pliku (`cn`, `Lc_km`, `manning_n`, `forest_pct`, `urban_pct` i parametry spływu po
+Pozostałe pola pliku (`cn`, `Lc_km`, `manning_n`, `forest_percent`, `urban_percent` i parametry spływu po
 stoku) należą do rozdziałów 3, 4 i 5.
 
 ## 1.3. Powierzchnia, obwód, długość i szerokość

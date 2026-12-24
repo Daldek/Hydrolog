@@ -24,7 +24,7 @@ conservation = []
 name = "discharges"
 
 [properties.scalings.inputs]
-discharges_m3s = 1.0
+discharges_m3_per_s = 1.0
 
 [properties.scalings.outputs]
 a = 1.0
@@ -112,7 +112,7 @@ access = "open"
 locator = "stages of -10 cm (below the gauge zero, the catalog's example) to 329 cm (station_daily.csv); 6 to 161 cm at 150170070"
 
 [[variables]]
-name = "discharges_m3s"
+name = "discharges_m3_per_s"
 symbol = "Q"
 unit = "m3/s"
 kind = "real_array"
@@ -322,7 +322,7 @@ test = "the trial values of H0, the bounded grid of b and at most 10,000 evaluat
 [[traps]]
 name = "gap_propagation"
 description = "A gap (NaN) that propagates through a sum, a convolution or a moving window."
-test = "type cases water_levels-nan_element and discharges_m3s-nan_element: a gap is refused"
+test = "type cases water_levels-nan_element and discharges_m3_per_s-nan_element: a gap is refused"
 
 [[traps]]
 name = "many_small_terms"

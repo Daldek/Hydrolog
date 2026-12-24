@@ -293,8 +293,8 @@ rocznej z lat, które mają komplet miesięcy, gdy WMO każe sumować normy mies
 **Polecenia.** Normy podają pola `period.normal_mm`, `period.months[].normal_mm` i `period.normal_c`:
 
 ```bash
-meteorolog climate precipitation --index sums --input-file meteo_dobowe.csv --reference-first-year 1991 --reference-last-year 2020
-meteorolog climate temperature --index means --input-file meteo_dobowe.csv --reference-first-year 1991 --reference-last-year 2020
+meteorolog climate precipitation --index sums --input-file meteo_dobowe.csv --reference-years 1991-2020
+meteorolog climate temperature --index means --input-file meteo_dobowe.csv --reference-years 1991-2020
 ```
 
 Okres krótszy niż 30 lat wywołuje uwagę `short_reference_period`, a norma, której nie można policzyć, jest pusta
@@ -1261,7 +1261,7 @@ przypadkiem referencyjnym obu wzorów (dodatek D).
 `period.scales[].fits[]`:
 
 ```bash
-meteorolog climate spi --scales-months 1,3,6,12 --input-file meteo_dobowe.csv --reference-first-year 1991 --reference-last-year 2020
+meteorolog climate spi --scales-months 1,3,6,12 --input-file meteo_dobowe.csv --reference-years 1991-2020
 ```
 
 Skale czytaj razem, bo mówią różne rzeczy: jeden miesiąc prawie bez opadu może dać SPI-1 na granicy przedziału, gdy
@@ -1364,13 +1364,13 @@ opcją.
 >
 > | Symbol | Argument | Znaczenie | Jednostka | Zakres fizyczny | Zakres stosowalności | Zakres typowy |
 > |---|---|---|---|---|---|---|
-> | $T_x$ | `tmax_c` (ciąg) | Maksymalna dobowa temperatura powietrza; NaN w dniu z brakiem danych | °C | [−273,15; ∞) | nie podano w źródłach | [−16,7; 37] (źr. 4) |
-> | $T_n$ | `tmin_c` (ciąg) | Minimalna dobowa temperatura powietrza z tych samych dni; NaN w dniu z brakiem danych | °C | [−273,15; ∞) | nie podano w źródłach | [−27,1; 22,8] (źr. 5) |
-> | $T_f$ | `frost_tmin_c` | Próg: dzień FD ma Tmin poniżej tej wartości | °C | [−273,15; ∞) | nie podano w źródłach | [0; 0] (źr. 1) |
-> | $T_i$ | `ice_tmax_c` | Próg: dzień mroźny ma Tmax poniżej tej wartości, a dzień przymrozkowy powyżej niej | °C | [−273,15; ∞) | nie podano w źródłach | [0; 0] (źr. 1) |
-> | $T_s$ | `summer_tmax_c` | Próg: dzień gorący ma Tmax powyżej tej wartości | °C | [−273,15; ∞) | nie podano w źródłach | [25; 25] (źr. 1) |
-> | $T_h$ | `hot_tmax_c` | Próg: dzień upalny ma Tmax powyżej tej wartości | °C | [−273,15; ∞) | nie podano w źródłach | [30; 30] (źr. 2) |
-> | $T_t$ | `tropical_tmin_c` | Próg: noc tropikalna ma Tmin powyżej tej wartości | °C | [−273,15; ∞) | nie podano w źródłach | [20; 20] (źr. 1) |
+> | $T_x$ | `tmax_degc` (ciąg) | Maksymalna dobowa temperatura powietrza; NaN w dniu z brakiem danych | °C | [−273,15; ∞) | nie podano w źródłach | [−16,7; 37] (źr. 4) |
+> | $T_n$ | `tmin_degc` (ciąg) | Minimalna dobowa temperatura powietrza z tych samych dni; NaN w dniu z brakiem danych | °C | [−273,15; ∞) | nie podano w źródłach | [−27,1; 22,8] (źr. 5) |
+> | $T_f$ | `frost_tmin_degc` | Próg: dzień FD ma Tmin poniżej tej wartości | °C | [−273,15; ∞) | nie podano w źródłach | [0; 0] (źr. 1) |
+> | $T_i$ | `ice_tmax_degc` | Próg: dzień mroźny ma Tmax poniżej tej wartości, a dzień przymrozkowy powyżej niej | °C | [−273,15; ∞) | nie podano w źródłach | [0; 0] (źr. 1) |
+> | $T_s$ | `summer_tmax_degc` | Próg: dzień gorący ma Tmax powyżej tej wartości | °C | [−273,15; ∞) | nie podano w źródłach | [25; 25] (źr. 1) |
+> | $T_h$ | `hot_tmax_degc` | Próg: dzień upalny ma Tmax powyżej tej wartości | °C | [−273,15; ∞) | nie podano w źródłach | [30; 30] (źr. 2) |
+> | $T_t$ | `tropical_tmin_degc` | Próg: noc tropikalna ma Tmin powyżej tej wartości | °C | [−273,15; ∞) | nie podano w źródłach | [20; 20] (źr. 1) |
 >
 > **Wyniki**
 >
@@ -1446,7 +1446,7 @@ podajesz liczbę dni przymrozkowych, zawsze dopisz warunek.
 
 ```bash
 meteorolog climate temperature --index days --input-file meteo_dobowe.csv
-meteorolog climate temperature --index days --input-file meteo_dobowe.csv --summer-tmax-c 24.95 --hot-tmax-c 29.95
+meteorolog climate temperature --index days --input-file meteo_dobowe.csv --summer-tmax-degc 24.95 --hot-tmax-degc 29.95
 ```
 
 ## 11.12. Stopniodni
@@ -1470,10 +1470,10 @@ temperatury granicznej i opisują zapotrzebowanie na ogrzewanie (Eurostat 2024; 
 >
 > | Symbol | Argument | Znaczenie | Jednostka | Zakres fizyczny | Zakres stosowalności | Zakres typowy |
 > |---|---|---|---|---|---|---|
-> | $T_m$ | `tmean_c` (ciąg) | Średnia dobowa temperatura powietrza; NaN w dniu z brakiem danych | °C | [−273,15; ∞) | nie podano w źródłach | [−22,2; 29,3] (źr. 3) |
-> | $T_b$ | `growing_base_c` | Temperatura bazowa stopniodni wzrostu | °C | [−273,15; ∞) | nie podano w źródłach | [0; 10] (źr. 2) |
-> | $T_r$ | `heating_base_c` | Temperatura odniesienia stopniodni grzania (polska „temperatura bazowa”) | °C | [−273,15; ∞) | nie podano w źródłach | [18; 18] (źr. 1) |
-> | $T_l$ | `heating_limit_c` | Próg grzania: doba jest dniem grzewczym, gdy Tm nie przekracza tej wartości (angielska „base temperature” Eurostatu, polska „temperatura graniczna”) | °C | [−273,15; ∞) | nie podano w źródłach | [15; 15] (źr. 1) |
+> | $T_m$ | `tmean_degc` (ciąg) | Średnia dobowa temperatura powietrza; NaN w dniu z brakiem danych | °C | [−273,15; ∞) | nie podano w źródłach | [−22,2; 29,3] (źr. 3) |
+> | $T_b$ | `growing_base_degc` | Temperatura bazowa stopniodni wzrostu | °C | [−273,15; ∞) | nie podano w źródłach | [0; 10] (źr. 2) |
+> | $T_r$ | `heating_base_degc` | Temperatura odniesienia stopniodni grzania (polska „temperatura bazowa”) | °C | [−273,15; ∞) | nie podano w źródłach | [18; 18] (źr. 1) |
+> | $T_l$ | `heating_limit_degc` | Próg grzania: doba jest dniem grzewczym, gdy Tm nie przekracza tej wartości (angielska „base temperature” Eurostatu, polska „temperatura graniczna”) | °C | [−273,15; ∞) | nie podano w źródłach | [15; 15] (źr. 1) |
 >
 > **Wyniki**
 >
