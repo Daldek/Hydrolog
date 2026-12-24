@@ -2,9 +2,9 @@
 
 ## Hydrolog - Hydrological Toolkit Library
 
-**Version:** 0.16.0
+**Version:** 0.17.0
 **Date:** 2026-12-24
-**Status:** v0.16.0 released (2026-12-23)
+**Status:** v0.17.0 released (2026-12-24)
 
 ---
 
@@ -529,7 +529,7 @@ print(f"tc = {tc:.1f} min")
 - NumPy >= 1.24
 - SciPy >= 1.10 (required since v0.7.0; statistical distributions, gamma function, optimization)
 - platformdirs >= 4.0
-- szkarpawa 0.6.0 (since v0.13.0, the framework of the Nogat computation tools, [ADR-0080](decisions/0080-hydrolog-on-szkarpawa.md)) and statystyk 0.3.0 (since v0.14.0, the general statistics Hydrolog's hydrological statistics and its GUI use, [ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)): Git dependencies pinned by their release tags; meteorolog 0.1.1 was one through 0.14.x only (the `meteo` aliases)
+- szkarpawa 0.7.0 (since v0.13.0, the framework of the Nogat computation tools, [ADR-0080](decisions/0080-hydrolog-on-szkarpawa.md)) and statystyk 0.4.0 (since v0.14.0, the general statistics Hydrolog's hydrological statistics and its GUI use, [ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)): Git dependencies pinned by their release tags; meteorolog 0.1.1 was one through 0.14.x only (the `meteo` aliases)
 - Matplotlib >= 3.7 (optional, visualization module)
 - Seaborn >= 0.12 (optional, visualization module)
 - rasterio >= 1.3, pyproj >= 3.6 (optional, extra `[raster]`: HSG from rasters)
@@ -688,5 +688,5 @@ print(f"tc = {tc:.1f} min")
 
 ---
 
-**Document version:** 0.16.0
+**Document version:** 0.17.0
 **Last updated:** 2026-12-24

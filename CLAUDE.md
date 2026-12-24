@@ -9,9 +9,8 @@ keeps the hydrological statistics, on Statystyk's library (ECO-108, ADR-0081; 0.
 removed the fifteen aliases of 0.14.x). Profile `tool` (DEV-1.1). It has no data store and downloads
 nothing: Kartograf and Obserwator supply the input files, and a design rainfall takes the
 depth the user gives (ADR-0083). User documentation:
-[README.md](README.md). Nogat standard 1.12, in preparation (the pinned commit of
-Szkarpawa provides its schemas and error registry; the last released Hydrolog,
-0.16.0, used standard 1.11):
+[README.md](README.md). Nogat standard 1.12, in preparation (the pinned release of
+Szkarpawa provides its schemas and error registry):
 [DEVELOPMENT_STANDARDS](https://github.com/Daldek/Nogat/blob/main/standards/DEVELOPMENT_STANDARDS.md),
 [AGENT_INTERFACE](https://github.com/Daldek/Nogat/blob/main/standards/AGENT_INTERFACE.md),
 [DOCUMENTATION_STANDARDS](https://github.com/Daldek/Nogat/blob/main/standards/DOCUMENTATION_STANDARDS.md).
