@@ -44,15 +44,21 @@ Notes
   infinite amount, the code of ``loam`` as a no-data placeholder (Tier B
   ``usda_texture_codes``), which :func:`hydrolog.soil.hsg.classify_hsg` masks as no
   data.
-- **The groups are a hybrid of TR-55 and NEH 630.** :data:`TEXTURE_TO_HSG` follows
-  TR-55 (1986, appendix A, p. A-1) for eight classes and the "typical" textures of
-  NEH 630 ch. 7 (2009, p. 7-2) for three: ``sandy_loam`` is B where TR-55 has A
-  (a stricter group, a higher curve number), ``clay_loam`` and ``silty_clay_loam``
-  are C where TR-55 has D (a milder group, a lower curve number); ``silt``, which
-  TR-55 does not list, takes the B of silt loam (Kartograf ADR-025, decision b).
-  ``loamy_sand`` is A: NEH 630 names it as typical of B, but its table 7-1 gives B to
-  the conductivity of loamy sand only over a denser layer or a shallow water table.
-  Changing the table changes the curve numbers of every consumer.
+- **The groups are those of NEH 630.** :data:`TEXTURE_TO_HSG` gives each class the
+  group that table 7-1 of NEH 630 ch. 7 (2009, p. 7-4) gives its saturated hydraulic
+  conductivity (Rawls et al. 1982) in a soil deeper than 100 cm to rock and water;
+  ``silt``, which has no value there, is taken as silt loam. TR-55 (1986, appendix A,
+  p. A-1) has the same group for six classes. ``sandy_loam`` is B where it has A,
+  ``loam`` and ``silt_loam`` are C where it has B (stricter groups, higher curve
+  numbers), ``clay_loam`` and ``silty_clay_loam`` are C where it has D (a milder
+  group, a lower curve number).
+- **Version 2 of the table.** Up to Hydrolog 0.16.0 (version 1) ``loam``,
+  ``silt_loam`` and ``silt`` were B (``docs/decisions/0088-*.md``). Changing the
+  table changes the curve numbers of every consumer.
+- **What a texture does not show.** NEH 630 (p. 7-2) allows B for a loam, a silt loam
+  or a silt that is well aggregated, of low bulk density or stony, and ``loamy_sand``,
+  A here, is B over a denser layer or a shallow water table. Give such a soil its
+  group yourself.
 
 Examples
 --------
@@ -196,8 +202,7 @@ _CLASSES: Final = _read_classes()
 """The rows of every class of ``usda_texture_classes.csv``, by alternative."""
 
 #: Texture class -> Hydrologic Soil Group letter, from ``texture_hsg.csv`` (spec
-#: :data:`TEXTURE_HSG`; TR-55 appendix A with three classes of NEH 630 ch. 7, see
-#: the module notes).
+#: :data:`TEXTURE_HSG`; NEH 630 ch. 7, table 7-1, see the module notes).
 TEXTURE_TO_HSG: dict[str, str] = _read_groups()
 
 
@@ -549,9 +554,12 @@ _TR55_APP_A = Source(
 _NEH_630_7 = Source(
     citation="USDA-NRCS (2009). National Engineering Handbook, Part 630 Hydrology, "
     "Chapter 7: Hydrologic Soil Groups (210-VI-NEH, January 2009)",
-    locator="p. 7-2: the textures groups A to D 'typically' have; group B "
-    "'loamy sand or sandy loam', group C 'loam, silt loam, sandy clay loam, clay "
-    "loam, and silty clay loam', well aggregated silt may be B",
+    locator="table 7-1, p. 7-4: the groups by the saturated hydraulic conductivity of "
+    "the least transmissive layer; p. 7-2: the textures groups A to D 'typically' "
+    "have, group B 'loamy sand or sandy loam', group C 'loam, silt loam, sandy clay "
+    "loam, clay loam, and silty clay loam'; loam, silt loam or silt may be B 'if they "
+    "are well aggregated, of low bulk density, or contain greater than 35 percent rock "
+    "fragments'",
     url="https://www.hydrocad.net/neh/630ch7.pdf",
 )
 _RAWLS_1982 = Source(
@@ -589,9 +597,9 @@ TEXTURE_HSG: Final = FormulaSpec(
     title="Hydrologic soil group of a USDA texture class",
     function="hydrolog.soil.texture.texture_to_hsg",
     family="classification",
-    equation="HSG = G(texture class), G the table texture_hsg.csv: TR-55 appendix A, "
-    "with sandy loam B and clay loam and silty clay loam C as NEH 630 ch. 7's "
-    "typical textures and silt B as silt loam",
+    equation="HSG = G(texture class), G the table texture_hsg.csv: the group that NEH "
+    "630 ch. 7, table 7-1, gives the saturated hydraulic conductivity of the class in "
+    "a soil deeper than 100 cm to rock and water, silt as silt loam",
     latex=r"\mathrm{HSG} = G(\mathrm{class})",
     variables=(
         Variable(
@@ -614,7 +622,7 @@ TEXTURE_HSG: Final = FormulaSpec(
             choices=tuple(HSG_CODES),
         ),
     ),
-    sources=(_TR55_APP_A, _NEH_630_7),
+    sources=(_NEH_630_7, _TR55_APP_A, _RAWLS_1982),
     properties=Properties(
         units="unit_specific",
         limits=(
@@ -630,29 +638,27 @@ TEXTURE_HSG: Final = FormulaSpec(
             ),
         ),
     ),
-    validation="none stated: TR-55 derives its texture groups from Brakensiek and "
-    "Rawls (1983) for disturbed profiles; NEH 630 ch. 7 gives typical textures, "
-    "not a fit",
-    formula_version=1,
+    validation="none stated: NEH 630 ch. 7 gives limits of conductivity and typical "
+    "textures, not a fit; TR-55 derives its texture groups from Brakensiek and Rawls "
+    "(1983) for disturbed profiles",
+    formula_version=2,
     status="referenced",
     conventions=(
         (
-            "TR-55 appendix A gives the groups of disturbed soil profiles (urban "
-            "areas, no significant compaction); the table applies them to every soil"
+            "the limits of NEH 630 ch. 7, table 7-1, for a soil deeper than 100 cm to "
+            "a water impermeable layer and to a water table: A above 10, B above 4.0 "
+            "to 10, C above 0.40 to 4.0, D to 0.40 um/s, applied to the Ksat of the "
+            "class (Rawls et al. 1982)"
         ),
         (
-            "documented deviations from TR-55 appendix A: sandy loam B (TR-55 A), "
-            "clay loam and silty clay loam C (TR-55 D), as NEH 630 ch. 7 p. 7-2 names "
-            "the typical textures of groups B and C (Kartograf ADR-025, decision b): "
-            "stricter than TR-55 for sandy loam, milder for the two clay loams"
+            "silt, which has no Ksat in Rawls et al. (1982) and no group in TR-55, "
+            "takes the group of silt loam"
         ),
         (
-            "silt, which TR-55 does not list, takes the group of silt loam, B; NEH "
-            "630 ch. 7 p. 7-2 puts well aggregated silt in group B"
-        ),
-        (
-            "NEH 630 ch. 7 would put loam and silt loam (and, by Ksat, silt) in C; the "
-            "table keeps TR-55's group B for them (open question of ADR-0066)"
+            "TR-55 appendix A, for disturbed profiles, has the same group for six "
+            "classes; it differs for sandy loam (A, here B), loam and silt loam (B, "
+            "here C), a stricter group here, and for clay loam and silty clay loam (D, "
+            "here C), a milder one"
         ),
         (
             "loamy sand is A, as in TR-55: NEH 630 ch. 7 p. 7-2 names it as typical "
@@ -660,11 +666,16 @@ TEXTURE_HSG: Final = FormulaSpec(
             "deeper than 100 cm to rock and water, and B only with a layer or a water "
             "table above that depth"
         ),
+        (
+            "version 1 (Hydrolog up to 0.16.0) had loam and silt loam in B, as TR-55, "
+            "and silt with them (ADR-0088)"
+        ),
     ),
     assumptions=(
         (
             "the group of a texture alone: no water table, impermeable layer, rock "
-            "fragments, bulk density or structure (NEH 630 ch. 7, table 7-1)"
+            "fragments, bulk density or structure (NEH 630 ch. 7, table 7-1); a well "
+            "aggregated loam, silt loam or silt may be B (p. 7-2)"
         ),
     ),
     no_traps_reason="a lookup of a categorical key: no numeric class limit and no "
@@ -673,8 +684,9 @@ TEXTURE_HSG: Final = FormulaSpec(
     oracles=(
         Oracle(
             kind="frozen",
-            description="Kartograf 0.8.2, kartograf.hydrology.hsg.TEXTURE_TO_HSG "
-            "(its own copy of the table, ADR-025)",
+            description="Kartograf 0.8.2, kartograf.hydrology.hsg: its "
+            "RAWLS_1982_KSAT_CM_H with the limits of NEH 630 table 7-1 gives the "
+            "group of every class, and its TEXTURE_TO_HSG is version 1 of the table",
             test="tests/oracles/kartograf_0_8_2_texture_hsg.csv (written once by "
             "tests/oracles/kartograf_texture_oracle.py), compared by "
             "tests/unit/test_formulas_texture_hsg.py",
@@ -683,12 +695,13 @@ TEXTURE_HSG: Final = FormulaSpec(
     tables=(
         Table(
             path="src/hydrolog/_data/tables/texture_hsg.csv",
-            sha256="142c5420788aec58d8ee410759ad7009af3a0d71ba09c95024722ed7c434c6ae",
-            source=_TR55_APP_A,
-            comparison="tests/oracles/tr55_hsg_text_layer.csv (read from the PDF's "
-            "text layer by tests/oracles/transcribe_tr55_hsg.py) and "
-            "tests/oracles/kartograf_0_8_2_texture_hsg.csv (Kartograf 0.8.2's "
-            "table), compared with the data file by "
+            sha256="bb89ea10bebba5b1368cb60d58e7bf0645c47c39e7711b41da68e1e1a13e8f7e",
+            source=_NEH_630_7,
+            comparison="tests/oracles/kartograf_0_8_2_texture_hsg.csv (Kartograf "
+            "0.8.2's Ksat values under the limits of table 7-1) and "
+            "tests/oracles/tr55_hsg_text_layer.csv (TR-55's table, read from the PDF's "
+            "text layer by tests/oracles/transcribe_tr55_hsg.py: the same but for the "
+            "five classes named above), compared with the data file by "
             "tests/unit/test_formulas_texture_hsg.py",
         ),
     ),
@@ -825,7 +838,7 @@ def texture_to_hsg_array(texture: ArrayLike) -> NDArray[np.uint8]:
 
     Examples
     --------
-    >>> texture_to_hsg_array([1, 4, 8, 12, 0]).tolist()
+    >>> texture_to_hsg_array([1, 3, 4, 12, 0]).tolist()
     [1, 2, 3, 4, 0]
     """
     codes = np.asarray(texture)
@@ -863,7 +876,7 @@ TIER_B: Final = (
         definition="the group of spec texture_hsg of each texture code, as the "
         "raster code 1-4 for A-D",
         convention="texture code 0 (no data) gives 0; a code outside 0-12 is refused",
-        source=_TR55_APP_A,
+        source=_NEH_630_7,
     ),
 )
 """The Tier B formulas of the module (CMP-2.2)."""

@@ -67,36 +67,36 @@ SSM2017_BOUNDARY_POINTS = [
     (19, 61, 20, "sandy_loam", "B"),
     (19, 54, 27, "sandy_loam", "B"),
     # pp. 123-124: sandy loams "more than 52 percent sand", loam "52 percent or less"
-    (15, 52, 33, "loam", "B"),
+    (15, 52, 33, "loam", "C"),
     (15, 53, 32, "sandy_loam", "B"),
     # pp. 123-124: loam "7 to less than 27 percent clay", sandy loams "less than 7
     # percent clay and less than 50 percent silt", silt loam "50 to less than 80
     # percent silt and less than 12 percent clay"
-    (7, 45, 48, "loam", "B"),
+    (7, 45, 48, "loam", "C"),
     (6, 45, 49, "sandy_loam", "B"),
-    (6, 44, 50, "silt_loam", "B"),
+    (6, 44, 50, "silt_loam", "C"),
     # p. 124: loam "7 to less than 27 percent clay", clay loam "27 to less than 40"
     (27, 38, 35, "clay_loam", "C"),
     (27, 45, 28, "clay_loam", "C"),
-    (26, 38, 36, "loam", "B"),
-    (26, 46, 28, "loam", "B"),
+    (26, 38, 36, "loam", "C"),
+    (26, 46, 28, "loam", "C"),
     # p. 124: loam "28 to less than 50 percent silt", sandy clay loam "less than 28
     # percent silt", silt loam "50 percent or more silt"
-    (25, 47, 28, "loam", "B"),
+    (25, 47, 28, "loam", "C"),
     (25, 48, 27, "sandy_clay_loam", "C"),
-    (10, 40, 50, "silt_loam", "B"),
-    (10, 41, 49, "loam", "B"),
+    (10, 40, 50, "silt_loam", "C"),
+    (10, 41, 49, "loam", "C"),
     # p. 124: silt loam "12 to less than 27 percent clay", clay loam and silty clay
     # loam "27 to less than 40 percent clay"
     (27, 22, 51, "clay_loam", "C"),
     (27, 15, 58, "silty_clay_loam", "C"),
-    (26, 22, 52, "silt_loam", "B"),
-    (26, 15, 59, "silt_loam", "B"),
+    (26, 22, 52, "silt_loam", "C"),
+    (26, 15, 59, "silt_loam", "C"),
     # p. 124: silt "80 percent or more silt and less than 12 percent clay"
-    (5, 15, 80, "silt", "B"),
-    (5, 16, 79, "silt_loam", "B"),
-    (12, 8, 80, "silt_loam", "B"),
-    (11, 9, 80, "silt", "B"),
+    (5, 15, 80, "silt", "C"),
+    (5, 16, 79, "silt_loam", "C"),
+    (12, 8, 80, "silt_loam", "C"),
+    (11, 9, 80, "silt", "C"),
     # p. 124: sandy clay loam "20 to less than 35 percent clay", sandy clay "35
     # percent or more clay"
     (35, 46, 19, "sandy_clay", "D"),
@@ -330,23 +330,30 @@ class TestClassifyUsdaTexture:
 
 
 class TestTextureToHsg:
-    """Tests for the texture class -> HSG mapping (Kartograf ADR-025)."""
+    """Tests for the texture class -> HSG mapping (ADR-0088)."""
 
     @pytest.mark.parametrize("texture", ["sand", "loamy_sand"])
     def test_group_a(self, texture):
         """Test textures that map to HSG A."""
         assert texture_to_hsg(texture) == "A"
 
-    @pytest.mark.parametrize("texture", ["sandy_loam", "loam", "silt_loam", "silt"])
-    def test_group_b(self, texture):
-        """Test textures that map to HSG B (sandy_loam deviates from TR-55)."""
-        assert texture_to_hsg(texture) == "B"
+    def test_group_b(self):
+        """Test the texture that maps to HSG B (TR-55: A)."""
+        assert texture_to_hsg("sandy_loam") == "B"
 
     @pytest.mark.parametrize(
-        "texture", ["sandy_clay_loam", "clay_loam", "silty_clay_loam"]
+        "texture",
+        [
+            "loam",
+            "silt_loam",
+            "silt",
+            "sandy_clay_loam",
+            "clay_loam",
+            "silty_clay_loam",
+        ],
     )
     def test_group_c(self, texture):
-        """Test textures that map to HSG C (clay_loam, silty_clay_loam: not D)."""
+        """Test textures that map to HSG C."""
         assert texture_to_hsg(texture) == "C"
 
     @pytest.mark.parametrize("texture", ["sandy_clay", "silty_clay", "clay"])
@@ -367,8 +374,8 @@ class TestTextureToHsgArray:
         assert result.dtype == np.uint8
 
     def test_group_codes(self):
-        """Test sand -> A, loam -> B, clay_loam -> C, clay -> D."""
-        texture = [TEXTURE_CLASSES[n] for n in ("sand", "loam", "clay_loam", "clay")]
+        """Test sand -> A, sandy_loam -> B, loam -> C, clay -> D."""
+        texture = [TEXTURE_CLASSES[n] for n in ("sand", "sandy_loam", "loam", "clay")]
         assert texture_to_hsg_array(texture).tolist() == [1, 2, 3, 4]
 
     def test_zero_is_no_data(self):
@@ -379,7 +386,7 @@ class TestTextureToHsgArray:
     def test_keeps_shape(self):
         """Test that a 2-D array keeps its shape."""
         texture = np.array([[1, 12], [4, 0]], dtype=np.uint8)
-        assert texture_to_hsg_array(texture).tolist() == [[1, 4], [2, 0]]
+        assert texture_to_hsg_array(texture).tolist() == [[1, 4], [3, 0]]
 
     @pytest.mark.parametrize("bad", [[13], [-1, 4]])
     def test_code_out_of_range_raises(self, bad):

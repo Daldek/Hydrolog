@@ -76,9 +76,9 @@ def soil_texture(*, clay: float, sand: float, silt: float) -> SoilTextureResult:
     Classifies the sample with the USDA texture triangle
     (:func:`hydrolog.soil.classify_usda_texture`, spec ``usda_texture``) and maps the
     class to its Hydrologic Soil Group (:func:`hydrolog.soil.texture_to_hsg`, spec
-    ``texture_hsg``: TR-55 appendix A, with sandy loam B, stricter than TR-55's A,
-    and clay loam and silty clay loam C, milder than TR-55's D, as NEH 630 ch. 7
-    names their typical groups).
+    ``texture_hsg``: the group NEH 630 ch. 7 gives the saturated conductivity of the
+    class in a deep soil; stricter than TR-55's for sandy loam, loam and silt loam,
+    milder for clay loam and silty clay loam).
 
     Parameters
     ----------

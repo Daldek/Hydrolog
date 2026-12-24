@@ -690,7 +690,7 @@ ją dopiero razem z pokryciem terenu (podrozdział 3.5).
 | C | umiarkowanie duży; przewodzenie nieco ograniczone | gliny, pyły gliniaste, gliny piaszczysto-ilaste, gliny ilaste, gliny pylasto-ilaste |
 | D | duży; ruch wody ograniczony lub bardzo ograniczony | iły; także gleby z płytką warstwą nieprzepuszczalną lub płytkim zwierciadłem wody gruntowej |
 
-Hydrolog przypisuje grupy nieco inaczej: piasek gliniasty do A, a glinę i pył gliniasty do B
+Hydrolog przypisuje grupy tak samo, z jednym wyjątkiem: piasek gliniasty zalicza do A
 (podrozdział 3.10).
 
 O grupie decyduje według NEH 630 (rozdz. 7, tabela 7-1) przewodność hydrauliczna nasycona
@@ -865,8 +865,8 @@ Hydrolog 0.9.0 liczą je tak, jak definiuje podręcznik USDA (przykład niżej).
 |---|---|---|
 | `hydrolog soil texture --clay 5 --sand 90 --silt 5` | `sand` | A |
 | `hydrolog soil texture --clay 10 --sand 60 --silt 30` | `sandy_loam` | B |
-| `hydrolog soil texture --clay 20 --sand 40 --silt 40` | `loam` | B |
-| `hydrolog soil texture --clay 15 --sand 20 --silt 65` | `silt_loam` | B |
+| `hydrolog soil texture --clay 20 --sand 40 --silt 40` | `loam` | C |
+| `hydrolog soil texture --clay 15 --sand 20 --silt 65` | `silt_loam` | C |
 | `hydrolog soil texture --clay 30 --sand 30 --silt 40` | `clay_loam` | C |
 | `hydrolog soil texture --clay 45 --sand 20 --silt 35` | `clay` | D |
 | `hydrolog soil texture --clay 450 --sand 200 --silt 350` | `clay` | D |
@@ -881,21 +881,21 @@ Ostatni wiersz to skład z poprzedniego w g/kg: klasa jest ta sama. Składy na g
 
 W definicjach gliny piaszczystej i gliny podręcznik USDA mówi o zawartości iłu „mniejszej niż”
 wartość graniczna (tabela definicji wyżej), więc składy z dokładnie 20 i 27 % iłu należą już do
-klas o większej zawartości iłu, a wraz z nimi do grupy C. Hydrolog do wersji 0.8.1 włącznie
-dawał dla nich glinę piaszczystą i glinę (grupa B).
+klas o większej zawartości iłu, gliny piaszczysto-ilastej i gliny ilastej (grupa C). Hydrolog do
+wersji 0.8.1 włącznie dawał dla nich glinę piaszczystą i glinę.
 
 ## 3.10. Od uziarnienia do grupy HSG
 
 Hydrolog przypisuje grupę klasie uziarnienia tablicą, również trzymaną jako plik danych ze
-źródłem każdego wiersza ([ADR-0066](../decisions/0066-the-soil-texture-and-hsg-tables-as-data.md)). Jej podstawą jest tablica TR-55 (aneks A, s. A-1) dla gleb
-przekształconych (np. przy urbanizacji), uzupełniona o typowe uziarnienie grup według NEH 630
-(rozdz. 7, s. 7-2).
+źródłem każdego wiersza ([ADR-0066](../decisions/0066-the-soil-texture-and-hsg-tables-as-data.md)). Grupa wynika z typowej dla klasy przewodności
+hydraulicznej nasyconej (Rawls i in. 1982, cytowani za źródłami wtórnymi) i granic z tabeli 7-1
+NEH 630 (rozdz. 7) dla gleby głębszej niż 1 m do skały i do wody.
 
 <!-- spec:texture_hsg -->
 
 <a id="spec-texture_hsg"></a>
 
-> **Grupa hydrologiczna gleby według klasy uziarnienia USDA** · Hydrolog, specyfikacja [`texture_hsg`](../FORMULAS.md#texture_hsg) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Grupa hydrologiczna gleby według klasy uziarnienia USDA** · Hydrolog, specyfikacja [`texture_hsg`](../FORMULAS.md#texture_hsg) · wersja wzoru 2 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > \mathrm{HSG} = G(\mathrm{class})
@@ -915,22 +915,23 @@ przekształconych (np. przy urbanizacji), uzupełniona o typowe uziarnienie grup
 >
 > **Konwencje**
 >
-> - załącznik A TR-55 podaje grupy dla przekształconych profili glebowych (tereny zurbanizowane, bez istotnego zagęszczenia); tabela stosuje je do wszystkich gleb
-> - udokumentowane odstępstwa od załącznika A TR-55: glina piaszczysta B (w TR-55 A), glina ilasta i glina pylasto-ilasta C (w TR-55 D), ponieważ NEH 630 rozdz. 7 s. 7-2 wymienia typowe uziarnienia grup B i C (Kartograf ADR-025, decyzja b): surowiej niż TR-55 dla gliny piaszczystej, łagodniej dla obu glin ilastych
-> - pył, którego TR-55 nie wymienia, otrzymuje grupę pyłu gliniastego, B; NEH 630 rozdz. 7 s. 7-2 zalicza dobrze zagregowany pył do grupy B
-> - według NEH 630 rozdz. 7 glina i pył gliniasty (a ze względu na Ksat także pył) należałyby do grupy C; tabela zachowuje dla nich grupę B z TR-55 (otwarta kwestia ADR-0066)
+> - granice NEH 630 rozdz. 7, tab. 7-1, dla gleby głębszej niż 100 cm do warstwy nieprzepuszczalnej i do zwierciadła wody: A powyżej 10, B powyżej 4,0 do 10, C powyżej 0,40 do 4,0, D do 0,40 µm/s, zastosowane do Ksat klasy (Rawls i in. 1982)
+> - pył, który nie ma Ksat u Rawlsa i in. (1982) ani grupy w TR-55, otrzymuje grupę pyłu gliniastego
+> - załącznik A TR-55, dla profili przekształconych, ma tę samą grupę dla sześciu klas; inną dla gliny piaszczystej (A, tu B) oraz gliny i pyłu gliniastego (B, tu C), tu surowszą, a także dla gliny ilastej i gliny pylasto-ilastej (D, tu C), tu łagodniejszą
 > - piasek gliniasty ma grupę A, jak w TR-55: NEH 630 rozdz. 7 s. 7-2 wymienia go jako typowy dla grupy B, ale według tab. 7-1 jego Ksat daje A w glebie głębszej niż 100 cm do skały i wody, a B tylko przy warstwie nieprzepuszczalnej lub zwierciadle wody powyżej tej głębokości
+> - wersja 1 (Hydrolog do 0.16.0) miała glinę i pył gliniasty w grupie B, jak TR-55, a z nimi pył (ADR-0088)
 >
 > **Założenia**
 >
-> - grupa wynika z samego uziarnienia: bez uwzględnienia zwierciadła wody gruntowej, warstwy nieprzepuszczalnej, odłamków skalnych, gęstości objętościowej ani struktury gleby (NEH 630 rozdz. 7, tab. 7-1)
+> - grupa wynika z samego uziarnienia: bez uwzględnienia zwierciadła wody gruntowej, warstwy nieprzepuszczalnej, odłamków skalnych, gęstości objętościowej ani struktury gleby (NEH 630 rozdz. 7, tab. 7-1); dobrze zagregowana glina, pył gliniasty lub pył może należeć do B (s. 7-2)
 >
-> **Zgodność z obserwacjami według źródeł:** brak (źródła jej nie podają): TR-55 wyprowadza grupy dla klas uziarnienia z pracy Brakensieka i Rawlsa (1983) dla profili przekształconych; NEH 630 rozdz. 7 podaje typowe uziarnienia, a nie dopasowanie
+> **Zgodność z obserwacjami według źródeł:** brak (źródła jej nie podają): NEH 630 rozdz. 7 podaje granice przewodności i typowe uziarnienia, a nie dopasowanie; TR-55 wyprowadza grupy dla klas uziarnienia z pracy Brakensieka i Rawlsa (1983) dla profili przekształconych
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
-> 1. USDA-SCS (1986). Urban Hydrology for Small Watersheds, Technical Release 55, 2nd ed. (210-VI-TR-55, June 1986), appendix A, p. A-1, 'Disturbed soil profiles': HSG by soil texture, after Brakensiek and Rawls (1983) <https://www.hydrocad.net/pdf/TR-55%20Manual.pdf>
-> 2. USDA-NRCS (2009). National Engineering Handbook, Part 630 Hydrology, Chapter 7: Hydrologic Soil Groups (210-VI-NEH, January 2009), p. 7-2: the textures groups A to D 'typically' have; group B 'loamy sand or sandy loam', group C 'loam, silt loam, sandy clay loam, clay loam, and silty clay loam', well aggregated silt may be B <https://www.hydrocad.net/neh/630ch7.pdf>
+> 1. USDA-NRCS (2009). National Engineering Handbook, Part 630 Hydrology, Chapter 7: Hydrologic Soil Groups (210-VI-NEH, January 2009), table 7-1, p. 7-4: the groups by the saturated hydraulic conductivity of the least transmissive layer; p. 7-2: the textures groups A to D 'typically' have, group B 'loamy sand or sandy loam', group C 'loam, silt loam, sandy clay loam, clay loam, and silty clay loam'; loam, silt loam or silt may be B 'if they are well aggregated, of low bulk density, or contain greater than 35 percent rock fragments' <https://www.hydrocad.net/neh/630ch7.pdf>
+> 2. USDA-SCS (1986). Urban Hydrology for Small Watersheds, Technical Release 55, 2nd ed. (210-VI-TR-55, June 1986), appendix A, p. A-1, 'Disturbed soil profiles': HSG by soil texture, after Brakensiek and Rawls (1983) <https://www.hydrocad.net/pdf/TR-55%20Manual.pdf>
+> 3. Rawls, W. J., Brakensiek, D. L. and Saxton, K. E. (1982). Estimation of soil water properties. Transactions of the ASAE 25(5): 1316-1320, 1328, Table 2: saturated hydraulic conductivity of eleven texture classes (no silt), quoted with the same values by MassDEP (2008), Massachusetts Stormwater Handbook, vol. 3, ch. 1, table 2.3.3, and by Kartograf 0.8.2 RAWLS_1982_KSAT_CM_H — *źródło niedostępne publicznie (dostarczone przez autora)*
 >
 > Funkcja `hydrolog.soil.texture.texture_to_hsg`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
@@ -938,30 +939,37 @@ przekształconych (np. przy urbanizacji), uzupełniona o typowe uziarnienie grup
 
 <!-- spec-table:texture_hsg -->
 
-> **Tablica `src/hydrolog/_data/tables/texture_hsg.csv`** · specyfikacja `texture_hsg` · SHA-256 `142c5420788aec58d8ee410759ad7009af3a0d71ba09c95024722ed7c434c6ae`
+> **Tablica `src/hydrolog/_data/tables/texture_hsg.csv`** · specyfikacja `texture_hsg` · SHA-256 `bb89ea10bebba5b1368cb60d58e7bf0645c47c39e7711b41da68e1e1a13e8f7e`
 >
 > | Klasy uziarnienia (USDA) | Grupa HSG | Źródło |
 > |---|---|---|
 > | sand loamy_sand | A | TR-55 (1986) appendix A, p. A-1 |
 > | sandy_loam | B | NEH 630 ch. 7 (2009), p. 7-2: group B typically loamy sand or sandy loam (TR-55: A) |
-> | loam silt_loam silt | B | TR-55 (1986) appendix A, p. A-1; silt, which TR-55 does not list, as silt loam (NEH 630 ch. 7, p. 7-2, puts well aggregated silt in B) |
+> | loam silt_loam silt | C | NEH 630 ch. 7 (2009), table 7-1, p. 7-4, by saturated conductivity, and p. 7-2: group C typically loam or silt loam (TR-55: B); silt, which TR-55 does not list, as silt loam |
 > | sandy_clay_loam | C | TR-55 (1986) appendix A, p. A-1 |
 > | clay_loam silty_clay_loam | C | NEH 630 ch. 7 (2009), p. 7-2: group C typically clay loam or silty clay loam (TR-55: D) |
 > | sandy_clay silty_clay clay | D | TR-55 (1986) appendix A, p. A-1 |
 >
-> Źródło (w brzmieniu specyfikacji): USDA-SCS (1986). Urban Hydrology for Small Watersheds, Technical Release 55, 2nd ed. (210-VI-TR-55, June 1986), appendix A, p. A-1, 'Disturbed soil profiles': HSG by soil texture, after Brakensiek and Rawls (1983) <https://www.hydrocad.net/pdf/TR-55%20Manual.pdf>. Dwie niezależne transkrypcje porównano: tests/oracles/tr55_hsg_text_layer.csv (read from the PDF's text layer by tests/oracles/transcribe_tr55_hsg.py) and tests/oracles/kartograf_0_8_2_texture_hsg.csv (Kartograf 0.8.2's table), compared with the data file by tests/unit/test_formulas_texture_hsg.py
+> Źródło (w brzmieniu specyfikacji): USDA-NRCS (2009). National Engineering Handbook, Part 630 Hydrology, Chapter 7: Hydrologic Soil Groups (210-VI-NEH, January 2009), table 7-1, p. 7-4: the groups by the saturated hydraulic conductivity of the least transmissive layer; p. 7-2: the textures groups A to D 'typically' have, group B 'loamy sand or sandy loam', group C 'loam, silt loam, sandy clay loam, clay loam, and silty clay loam'; loam, silt loam or silt may be B 'if they are well aggregated, of low bulk density, or contain greater than 35 percent rock fragments' <https://www.hydrocad.net/neh/630ch7.pdf>. Dwie niezależne transkrypcje porównano: tests/oracles/kartograf_0_8_2_texture_hsg.csv (Kartograf 0.8.2's Ksat values under the limits of table 7-1) and tests/oracles/tr55_hsg_text_layer.csv (TR-55's table, read from the PDF's text layer by tests/oracles/transcribe_tr55_hsg.py: the same but for the five classes named above), compared with the data file by tests/unit/test_formulas_texture_hsg.py
 >
 > Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
 <!-- /spec-table:texture_hsg -->
 
-Tablica jest więc mieszana: dla gliny piaszczystej surowsza od TR-55, dla glin ilastych i
-pylasto-ilastych łagodniejsza, a pył dostaje grupę pyłu gliniastego (ramka). Gdyby trzymać się
-NEH 630 i przewodności hydraulicznej typowej dla klas (Rawls i in. 1982, cytowani za źródłami
-wtórnymi), glina i pył gliniasty — gleby lessowe południowej Polski — trafiłyby do grupy C; powrót
-do samej tablicy TR-55 dałby glinie piaszczystej grupę A, a glinom ilastym D. Każda z tych zmian
-przesuwa liczby CN wszystkich programów, które z tablicy korzystają (Hydrograf, Kartograf); wybór tablicy pozostaje pytaniem otwartym ([ADR-0066](../decisions/0066-the-soil-texture-and-hsg-tables-as-data.md)). Przykład z
-podrozdziału 3.6 pokazuje, ile to znaczy dla odpływu.
+Tablica TR-55 (aneks A, s. A-1), sporządzona dla gleb przekształconych, np. przy urbanizacji, ma tę
+samą grupę dla sześciu klas. Hydrolog jest od niej surowszy dla gliny piaszczystej, gliny i pyłu
+gliniastego, a łagodniejszy dla glin ilastych i pylasto-ilastych (ramka).
+
+**Glina, pył gliniasty i pył należą do grupy C od wersji 2 tablicy; do Hydrologu 0.16.0 włącznie
+miały grupę B** ([ADR-0088](../decisions/0088-loam-silt-loam-and-silt-are-soil-group-c.md)). To gleby
+Karpat, lessów i części glin zwałowych, według SoilGrids ok. 22 % powierzchni Polski. CN rośnie tam
+o 8–15 na polach, łąkach i w lasach; ile to znaczy dla odpływu, pokazuje przykład z podrozdziału 3.6.
+Rastry grup i liczby CN policzone wcześniej trzeba policzyć od nowa.
+
+Samo uziarnienie nie mówi o strukturze gleby. NEH 630 (s. 7-2) dopuszcza grupę B dla gliny, pyłu
+gliniastego i pyłu, gdy gleba jest dobrze zagregowana, ma małą gęstość objętościową albo ponad 35 %
+odłamków skalnych. Dla lessów jest to realna wątpliwość: metodyka KZGW (2017, s. 89) zalicza głębokie
+lessy do grupy A, a płytkie do B. Kto zna glebę z badań terenowych, podaje grupę sam w `cn lookup`.
 
 Piasek gliniasty ma grupę A także w opisach `cn lookup`. NEH 630 wymienia go jako typowy dla grupy B,
 ale jego typowa przewodność daje w glebie głębszej niż 1 m grupę A, a B dopiero przy warstwie
@@ -1022,7 +1030,7 @@ Polski ok. 2,5 raza większe od rzeczywistego, w EPSG:2180 różni się od niego
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
-> 1. USDA-SCS (1986). Urban Hydrology for Small Watersheds, Technical Release 55, 2nd ed. (210-VI-TR-55, June 1986), appendix A, p. A-1, 'Disturbed soil profiles': HSG by soil texture, after Brakensiek and Rawls (1983) <https://www.hydrocad.net/pdf/TR-55%20Manual.pdf>
+> 1. USDA-NRCS (2009). National Engineering Handbook, Part 630 Hydrology, Chapter 7: Hydrologic Soil Groups (210-VI-NEH, January 2009), table 7-1, p. 7-4: the groups by the saturated hydraulic conductivity of the least transmissive layer; p. 7-2: the textures groups A to D 'typically' have, group B 'loamy sand or sandy loam', group C 'loam, silt loam, sandy clay loam, clay loam, and silty clay loam'; loam, silt loam or silt may be B 'if they are well aggregated, of low bulk density, or contain greater than 35 percent rock fragments' <https://www.hydrocad.net/neh/630ch7.pdf>
 >
 > Funkcja `hydrolog.soil.texture.texture_to_hsg_array`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
@@ -1098,7 +1106,8 @@ równanie.
   (red.) (2022), *Modele probabilistyczne opadów maksymalnych o określonym czasie trwania i
   prawdopodobieństwie przewyższenia – Projekt PMAXTP*, IMGW-PIB, Warszawa.
 - Hydrolog: [ADR-0050](../decisions/0050-formulas-declared-by-specs.md) (wzory deklarowane specyfikacjami), [ADR-0051](../decisions/0051-the-tr55-table-as-data-no-invented-fair-rows.md) (tablica TR-55 jako dane),
-  [ADR-0066](../decisions/0066-the-soil-texture-and-hsg-tables-as-data.md) (tablice uziarnienia i HSG jako dane), `docs/decisions/` w repozytorium.
+  [ADR-0066](../decisions/0066-the-soil-texture-and-hsg-tables-as-data.md) (tablice uziarnienia i HSG jako dane), [ADR-0088](../decisions/0088-loam-silt-loam-and-silt-are-soil-group-c.md)
+  (glina, pył gliniasty i pył w grupie C), `docs/decisions/` w repozytorium.
 
 Cytowane za źródłami wtórnymi (niedostępne w otwartym dostępie albo nieotwierane): Hawkins R.H.,
 Hjelmfelt A.T., Zevenbergen A.W. (1985), *Journal of Irrigation and Drainage Engineering* 111(4),

@@ -3,7 +3,8 @@
 - Status: accepted
 - Date: 2026-11-19
 - Amended by: [ADR-0086](0086-the-cover-table-of-bdot10k-as-shared-data.md) (loamy sand is settled as A; one row of the
-  table holds the classes that share a group and a source)
+  table holds the classes that share a group and a source),
+  [ADR-0088](0088-loam-silt-loam-and-silt-are-soil-group-c.md) (closes the open question: loam, silt loam and silt are C)
 - Builds on: [ADR-0050](0050-formulas-declared-by-specs.md) (specs, Nogat CMP-2.5: a published table is a data file
   transcribed twice), [ADR-0051](0051-the-tr55-table-as-data-no-invented-fair-rows.md) (the first table as data), the
   audit of the formulas of 2026-11-18, Kartograf's and Hydrolog's texture rules proven equal by one shared set of

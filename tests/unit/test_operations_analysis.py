@@ -1549,9 +1549,9 @@ class TestSoilTexture:
             (5, 90, 5, "sand", "A"),
             (8, 82, 10, "loamy_sand", "A"),
             (10, 65, 25, "sandy_loam", "B"),
-            (20, 40, 40, "loam", "B"),
-            (15, 20, 65, "silt_loam", "B"),
-            (5, 10, 85, "silt", "B"),
+            (20, 40, 40, "loam", "C"),
+            (15, 20, 65, "silt_loam", "C"),
+            (5, 10, 85, "silt", "C"),
             (25, 60, 15, "sandy_clay_loam", "C"),
             (33, 33, 34, "clay_loam", "C"),
             (33, 10, 57, "silty_clay_loam", "C"),
@@ -1633,14 +1633,14 @@ class TestSoilTexture:
 def soil_rasters(tmp_path):
     """Clay, sand and silt rasters (g/kg, EPSG:2180, 100 m cells) of 2 x 3 cells.
 
-    Cells: sand (A), loam (B), clay loam (C) / clay (D), nodata tag, all zero.
+    Cells: sand (A), sandy loam (B), clay loam (C) / clay (D), nodata tag, all zero.
     """
     rasterio = pytest.importorskip("rasterio")
     pytest.importorskip("pyproj")
     from rasterio.transform import from_origin  # type: ignore[import-untyped]
 
     cells = [
-        [(60, 880, 60), (200, 400, 400), (330, 330, 340)],
+        [(60, 880, 60), (100, 650, 250), (330, 330, 340)],
         [(500, 200, 300), (-32768, -32768, -32768), (0, 0, 0)],
     ]
     paths = {}

@@ -1164,13 +1164,26 @@ refused. Both raster commands need the `raster` extra. `soil hsg`
 writes a file, so it takes `--output`, `--check` and `--force` ([Writing files](#3-writing-files)).
 
 The texture classes are those of the Soil Survey Manual (2017, spec `usda_texture`). The groups
-(spec `texture_hsg`) are TR-55's (1986, appendix A) except three classes, which take the group
-NEH 630 ch. 7 names them typical of: sandy loam is B (TR-55: A, a stricter group and a higher CN),
-clay loam and silty clay loam are C (TR-55: D, a milder group and a lower CN); silt, which TR-55
-does not list, is B like silt loam ([FORMULAS.md](FORMULAS.md#texture_hsg),
-[ADR-0066](decisions/0066-the-soil-texture-and-hsg-tables-as-data.md)). Loamy sand is A, for a soil
-without a denser layer or a water table within 100 cm; give group B to `cn lookup` yourself where
-there is one.
+(spec `texture_hsg`) are those of NEH 630 ch. 7 (2009, table 7-1) for the saturated conductivity of
+each class in a soil deeper than 100 cm to rock and water ([FORMULAS.md](FORMULAS.md#texture_hsg),
+[ADR-0088](decisions/0088-loam-silt-loam-and-silt-are-soil-group-c.md)):
+
+| Group | Textures | TR-55 (1986, appendix A) |
+|---|---|---|
+| A | sand, loamy sand | the same |
+| B | sandy loam | A |
+| C | loam, silt loam, silt, sandy clay loam, clay loam, silty clay loam | loam and silt loam B, clay loam and silty clay loam D, silt not listed |
+| D | sandy clay, silty clay, clay | the same |
+
+**Loam, silt loam and silt were B up to 0.16.0.** On such a soil the curve number of fields, meadows
+and forest rises by 8 to 15 (forest in good condition 55 → 70, small grain 75 → 83), that of built-up
+land by less. Compute the soil rasters and the curve numbers made before again; do not mix the two in
+one study.
+
+A texture tells neither the structure nor the depth of a soil. Give `cn lookup` the group yourself
+where you know better: B for a loam, a silt loam or a silt that is well aggregated, of low bulk
+density or stony (NEH 630, p. 7-2), and for a loamy sand over a denser layer or a water table within
+100 cm.
 
 ```bash
 hydrolog soil texture --clay 200 --sand 400 --silt 400 --json

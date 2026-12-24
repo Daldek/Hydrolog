@@ -1,6 +1,6 @@
 {
   "command": "soil hsg",
-  "computation_version": 1,
+  "computation_version": 2,
   "cases": [
     {
       "name": "example-1",
@@ -22,23 +22,23 @@
           "crs": "EPSG:2180",
           "counts": {
             "A": 12,
-            "B": 12,
-            "C": 12,
+            "B": 0,
+            "C": 24,
             "D": 11,
             "nodata": 1
           },
           "files": [
             {
               "path": "$CASE/hsg.tif",
-              "size_bytes": 986,
-              "sha256": "7e4e9889c504632bbd7ffeefe2824c8d95465ce140af13f367b3952f6085b51c",
+              "size_bytes": 984,
+              "sha256": "e9c66e322e28f92ba7df31ff41bcfec22e70fa502807a13ea9bae37793dade38",
               "status": "written"
             }
           ]
         },
         "notices": []
       },
-      "sha256": "e4fec383380795a1b7844c2799a3564fba57db74f8efbf6dd4d33a4d07ee859f"
+      "sha256": "3b22f2ed08b60acb03dd5237f6c08bf7223e25bbb97f13d63910ce4e120c646d"
     },
     {
       "name": "check",
