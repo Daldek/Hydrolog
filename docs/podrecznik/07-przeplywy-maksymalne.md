@@ -75,25 +75,16 @@ i wymienia, bo brakujące półrocze mogło zawierać ekstremum:
 <!-- /spec:half_year_annual_extremes -->
 
 Z szeregu dobowego (np. eksportu Obserwatora) ekstremum roku jest skrajnym średnim przepływem dobowym,
-i to tylko z lat, w których każdy dzień ma wartość:
+i to tylko z lat, które mają wartość w co najmniej 300 dniach i nie są ucięte na początku ani końcu zapisu.
+Regułę opisuje ramka `days_of_usable_years` w [rozdziale 8](08-przeplywy-charakterystyczne-nizowki.md#spec-days_of_usable_years).
+Maksimum roku z brakami bywa niższe od prawdziwego, dlatego wynik podaje, które z użytych lat je mają
+i ile dni zmierzono (`years_with_missing_days`), a uwaga `extreme_left_out` wskazuje pominięty rok z wezbraniem
+wyższym niż wszystkie użyte.
 
-<!-- spec:complete_year_extremes -->
-
-<a id="spec-complete_year_extremes"></a>
-
-> **Ekstrema roczne lat kompletnych** · wzór grupy B `complete_year_extremes` (Tier B, CMP-2.2)
->
-> **Definicja:** Maksimum albo minimum każdego kompletnego roku hydrologicznego, czyli takiego, który ma wartość w każdym ze swoich 365 albo 366 dni. (źr. 1)
->
-> **Konwencja:** Rok z dniem bez wartości jest pomijany i zgłaszany (jego ekstremum mogło przypaść na ten dzień); data podana dwukrotnie liczy się raz.
->
-> **Źródła** (opisy w brzmieniu specyfikacji)
->
-> 1. IMGW-PIB, public hydrological data: POLR_publiczne_format.txt (file of 2026-04-29), 'Wartość stanu wody/przepływu/temperatury wody równa 99999.999 albo NULL oznacza przerwy w obserwacjach': no characteristic of a period with a break <https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/dane_hydrologiczne/polroczne_i_roczne/POLR_publiczne_format.txt>
->
-> Funkcja `hydrolog.statistics._hydrological_year.annual_extremes`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
-
-<!-- /spec:complete_year_extremes -->
+**Granica 300 dni jest łagodniejsza od stosowanych.** Metodyka KZGW (2017, s. 6–9) bierze najwyższy przepływ
+każdego roku z co najmniej 30 lat i nie mówi, co zrobić z rokiem z brakami. W opracowaniu według niej, gdy każde
+maksimum ma być na pewno najwyższe w roku, podaje się `--min-year-days 366`. Domyślna granica zyskuje względem
+niej lata i zmierzone wezbrania, a traci tę pewność.
 
 Średnia dobowa spłaszcza kulminację, tym bardziej, im szybciej reaguje zlewnia. Polska metodyka
 (KZGW 2017) definiuje przepływ maksymalny roczny jako najwyższą w roku wartość przepływu chwilowego lub

@@ -162,15 +162,25 @@ export const notices = {
       text: "Liczba lat w szeregu: {years}; KZGW (2017) wymaga co najmniej {minimum} lat danych do analizy częstości wezbrań.",
       plain: "Szereg jest krótszy, niż KZGW (2017) wymaga do analizy częstości wezbrań.",
     },
-    ks_test_approximate: "Wartości krytyczne testu Kołmogorowa-Smirnowa są nieważne, gdy parametry szacuje się z tych samych danych; wybieraj rozkład wg AIC albo A² z wartością krytyczną jego dopasowania (tylko L-momenty).",
+    ks_test_approximate: "Wartości krytyczne testu Kołmogorowa-Smirnowa są nieważne, gdy parametry szacuje się z tych samych danych; wybieraj rozkład wg AIC. A² powyżej wartości krytycznej swojego dopasowania (tylko L-momenty) świadczy przeciw rozkładowi; A² poniżej niej przemawia za nim tylko na poziomach istotności, na których wartość krytyczna nie jest zawyżona, a dla Pearsona III i Weibulla często nie ma takiego poziomu.",
     distribution_left_out: {
       text: "Rozkład {distribution} pominięty: metoda {fit_method} nie daje jego parametrów dla tej próby ({reason}).",
       plain: "Wybrana metoda nie daje parametrów jednego z rozkładów; pominięto go.",
       names: FREQUENCY_NAMES,
     },
     outside_support: {
-      text: "Rozkład {distribution} dopasowany metodą {fit_method} nie obejmuje maksimów {values}: jego AIC jest nieokreślone, rozkład jest na końcu rankingu.",
-      plain: "Dopasowany rozkład nie obejmuje wszystkich maksimów: jego AIC jest nieokreślone.",
+      text: "Rozkład {distribution} dopasowany metodą {fit_method} nie obejmuje maksimów {values}: według niego nie mogłyby wystąpić. Jego AIC jest nieokreślone, rozkład jest na końcu rankingu, a niska statystyka K-S albo A² nie świadczy o zgodności.",
+      plain: "Dopasowany rozkład nie obejmuje wszystkich maksimów: jego AIC jest nieokreślone, a niska statystyka K-S albo A² nie świadczy o zgodności.",
+      names: FREQUENCY_NAMES,
+    },
+    ad_critical_values_inflated: {
+      text: "Rozkład {distribution}: dopasowany ponownie do prób z niego wylosowanych nie obejmuje części ich wartości (udział takich prób: {share}), co zawyża wartości krytyczne A² na poziomach istotności {levels}. A² poniżej nich nie świadczy o zgodności; porównuj rozkłady wg AIC i z położeniem maksimów na wykresie.",
+      plain: "Wartości krytyczne A² są zawyżone: A² poniżej nich nie świadczy o zgodności rozkładu.",
+      names: FREQUENCY_NAMES,
+    },
+    narrow_intervals: {
+      text: "Rozkład {distribution} dopasowany metodą największej wiarygodności: przy {years} wartościach (mniej niż {minimum}) przedziały ufności są za wąskie, najbardziej dla długich okresów powtarzalności. W symulacjach przedział 95 % obejmował prawdziwy kwantyl w 82–93 % prób po 30 wartości i w 68–93 % prób po 15; przedziały L-momentów w 88–94 % przy 30 wartościach.",
+      plain: "Przedziały ufności metody największej wiarygodności są za wąskie dla tak krótkiego szeregu.",
       names: FREQUENCY_NAMES,
     },
     negative_quantiles: {
@@ -234,7 +244,7 @@ export const notices = {
       },
     },
     record_cuts_years: {
-      text: "Dane są od {first_date} do {last_date}: lata hydrologiczne {years} (1 listopada – 31 października) są ucięte i nie mają wartości rocznych. Średnie, mediany i dopasowania z wielolecia je pomijają; największa i najmniejsza wartość okresu (WWQ, NNQ) jest ze wszystkich dni.",
+      text: "Dane są od {first_date} do {last_date}: lata hydrologiczne {years} (1 listopada – 31 października) są ucięte i nie mają wartości rocznych. Średnie, mediany i dopasowania z wielolecia je pomijają; jeśli wynik podaje WWQ i NNQ, są one ze wszystkich dni.",
       plain: "Lata hydrologiczne ucięte na końcach zapisu nie weszły do średnich z wielolecia.",
     },
     extremes_of_partial_years: {
@@ -244,6 +254,11 @@ export const notices = {
     years_with_missing_days: {
       text: "{count} z {total} lat hydrologicznych ma dni bez danych; ich wartości skrajne weszły do obliczeń i mogą być łagodniejsze od rzeczywistych: {years}.",
       plain: "Niektóre lata mają dni bez danych; ich wartości skrajne mogą być łagodniejsze od rzeczywistych.",
+    },
+    extreme_left_out: {
+      text: "W pominiętych latach hydrologicznych ({years}) jest wartość {statistic} niż w każdym roku użytym: {values} ({dates}; dni z danymi w roku: {days_with_data}). Wartości roczne i dopasowane do nich rozkłady jej nie obejmują. Rok pominięty z braku dni wejdzie do obliczeń przy mniejszej wymaganej liczbie dni z danymi.",
+      plain: "W pominiętym roku hydrologicznym jest wartość bardziej skrajna niż w każdym roku użytym.",
+      names: { statistic: { max: "większa", min: "mniejsza" } },
     },
     short_years_left_out: {
       text: "{count} lat hydrologicznych okresu ma mniej niż {minimum} dni z danymi do obliczeń i nie ma własnych wartości: {years}.",

@@ -290,8 +290,8 @@ def _calendar_year_series(first_year=1991, last_year=2020):
     return values, dates
 
 
-class TestAnnualMinimaOfCompleteYears:
-    """Only complete hydrological years give annual minima (KZGW 2017; WMO No. 1029).
+class TestAnnualMinimaOfYearsThatCount:
+    """Which hydrological years give annual minima (ADR-0087).
 
     Regression: every year present in the dates was used, so the calendar-year series
     1991-2020 gave 31 "years" - the first lacking November and December 1990 and the
@@ -318,7 +318,7 @@ class TestAnnualMinimaOfCompleteYears:
             "days_with_data": [304, 61],
             "days_in_year": [365, 365],
         }
-        assert str(warning).startswith("Skipped 2 of 31 hydrological year(s)")
+        assert str(warning).startswith("Left out 2 of 31 hydrological year(s)")
         assert str(warning).endswith(": 1991, 2021")
 
     def test_the_fit_equals_the_fit_of_the_complete_years_alone(self):
@@ -339,16 +339,18 @@ class TestAnnualMinimaOfCompleteYears:
             ).fit_fisher_tippett()
         assert whole.to_dict() == alone.to_dict()
 
-    def test_one_day_without_a_value_costs_the_year(self):
+    def test_one_day_without_a_value_costs_the_year_only_when_asked(self):
         from hydrolog._warnings import IncompleteYears
         from hydrolog.statistics import LowFlowAnalysis
 
         values, dates = _calendar_year_series()
         values[dates == np.datetime64("2005-04-02")] = np.nan
         with pytest.warns(IncompleteYears, match=r": 1991, 2005, 2021$") as caught:
-            minima = LowFlowAnalysis(values, dates).annual_minima()
+            minima = LowFlowAnalysis(values, dates, min_year_days=365).annual_minima()
         (warning,) = [w.message for w in caught if w.category is IncompleteYears]
         assert warning.details["days_with_data"] == [304, 364, 61]
+        with pytest.warns(IncompleteYears, match=r": 1991, 2021$"):
+            assert len(LowFlowAnalysis(values, dates).annual_minima()) == 29
         assert len(minima) == 28
         np.testing.assert_allclose(
             minima,

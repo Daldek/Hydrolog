@@ -832,7 +832,7 @@ class TestLowFlow:
         assert result.hydrological_years == [2020, 2021, 2022, 2023]
         assert result.annual_minima == [1.0, 0.5, 0.8, 0.9]
 
-    def test_a_calendar_year_series_uses_complete_hydrological_years_only(self):
+    def test_a_calendar_year_series_leaves_out_the_years_the_record_cuts(self):
         """Regression: 1991-2020 gave 31 "years", the last holding Nov-Dec 2020 only.
 
         The last "annual minimum" was the baseline 5.0 of November-December 2020
@@ -851,15 +851,12 @@ class TestLowFlow:
         assert sample.n_years == 29
         assert sample.incomplete_years == [1991, 2021]
         codes = [n.code for n in result.notices if n.code != "interval_not_computed"]
-        assert codes == ["incomplete_years"]
+        assert codes == ["record_cuts_years"]
         assert result.notices[0].level == "warning"
-        assert result.notices[0].message.endswith("every day of the year): 1991, 2021")
         assert result.notices[0].details == {
-            "skipped": 2,
-            "total": 31,
             "years": [1991, 2021],
-            "days_with_data": [304, 61],
-            "days_in_year": [365, 365],
+            "first_date": "1991-01-01",
+            "last_date": "2020-12-31",
         }
         day = np.array(dates, dtype="datetime64[D]")
         whole_years = (day >= np.datetime64("1991-11-01")) & (
@@ -871,7 +868,7 @@ class TestLowFlow:
         assert sample.fisher_tippett.to_dict() == direct.fit_fisher_tippett().to_dict()
 
     @pytest.mark.parametrize("how", ["absent date", "nan value"])
-    def test_one_missing_day_costs_its_hydrological_year(self, how):
+    def test_a_year_with_one_missing_day_counts_and_is_named(self, how):
         values, dates = _calendar_year_series()
         day = dates.index("2005-04-02")
         if how == "absent date":
@@ -879,13 +876,14 @@ class TestLowFlow:
         else:
             values[day] = float("nan")
         result = stats.stats_low_flow(values=values, dates=dates)
-        assert 2005 not in result.result.hydrological_years
-        assert result.result.n_years == 28
-        assert result.result.incomplete_years == [1991, 2005, 2021]
+        assert result.result.n_years == 29
+        assert result.result.incomplete_years == [1991, 2021]
+        [gap] = result.result.years_with_missing_days
+        assert (gap.year, gap.days_with_data) == (2005, 364)
         notices = {n.code: n for n in result.notices}
-        details = notices["incomplete_years"].details
-        assert details["years"] == [1991, 2005, 2021]
-        assert details["days_with_data"][1] == 364  # 2005 lacks one day
+        assert notices["years_with_missing_days"].details["years"] == [2005]
+        whole = stats.stats_low_flow(values=values, dates=dates, min_year_days=366)
+        assert whole.result.incomplete_years == [1991, 2005, 2021]
         assert ("missing_values_removed" in notices) == (how == "nan value")
 
     def test_the_empirical_block_uses_the_convention_of_the_fitted_quantiles(self):
@@ -945,11 +943,19 @@ class TestLowFlow:
     @pytest.mark.parametrize(
         ("path", "details"),
         [
-            (DAILY_FLOWS, {"count": 3, "minimum": 4}),
-            (OBSERWATOR_EXPORT, {"count": 0, "minimum": 4, "incomplete_years": [2024]}),
+            (DAILY_FLOWS, {"count": 3, "minimum": 4, "min_year_days": 300}),
+            (
+                OBSERWATOR_EXPORT,
+                {
+                    "count": 0,
+                    "minimum": 4,
+                    "min_year_days": 300,
+                    "incomplete_years": [2024],
+                },
+            ),
         ],
     )
-    def test_fewer_than_four_complete_years_are_a_calculation_error(
+    def test_fewer_than_four_years_that_count_are_a_calculation_error(
         self, path, details
     ):
         """Maximum likelihood needs more annual minima than its three parameters."""

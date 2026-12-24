@@ -407,7 +407,7 @@ def test_fields_and_panes_of_real_commands(page: Any) -> None:
         ("series", True),
         ("dates", True),
     ]
-    assert panes[0] == ["main", None, ["values", "dates"]]
+    assert panes[0] == ["main", None, ["values", "dates", "min_year_days"]]
     assert got["parameter"] == [
         "Wielkość pliku półrocznego",
         "Q albo H",

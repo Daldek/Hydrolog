@@ -1,6 +1,7 @@
 # 0085. Values that are no measurement, and years the record cuts
 
-- Status: accepted
+- Status: accepted; points 4, 5 and 8 amended by
+  [ADR-0087](0087-how-complete-a-year-must-be-to-count.md) (which years have annual values)
 - Date: 2026-12-24
 - Builds on: [ADR-0029](0029-station-analyses-for-obserwator.md) (a day without a value),
   [ADR-0063](0063-the-station-statistics-by-specs.md), [ADR-0082](0082-the-declared-unit-of-a-series-input.md)

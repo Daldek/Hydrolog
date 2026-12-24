@@ -130,7 +130,7 @@ The watershed file has the `WatershedParameters` format: only `area_km2` is requ
 ### 2. Low-flow frequency from an Obserwator CSV export
 Obserwator's daily discharge CSV (`Q [m3/s]`, `date`) loads as it is; flood quantiles of the file are Statystyk's (`statystyk series frequency`).
 1. `obserwator series export --dataset pl.imgw.hydro_daily --station CODE --variables Q --format csv --output /data/hydrolog/q_daily.csv` - Obserwator: export one station (`CODE` from `obserwator stations find`).
-2. `hydrolog stats low-flow --input-file /data/hydrolog/q_daily.csv --value-column Q --date-column date --return-periods 10,50,100` - annual minima of complete hydrological years (Nov-Oct); `Q` finds the column `Q [m3/s]`; result: `fisher_tippett.quantiles` with `intervals`; skipped years in `incomplete_years`.
+2. `hydrolog stats low-flow --input-file /data/hydrolog/q_daily.csv --value-column Q --date-column date --return-periods 10,50,100` - annual minima of the hydrological years (Nov-Oct) with 300 days or more (`min_year_days`); `Q` finds the column `Q [m3/s]`; result: `fisher_tippett.quantiles` with `intervals`; years left out in `incomplete_years`.
 ### 3. Hydrologic soil groups (HSG) from SoilGrids rasters and the weighted CN
 Kartograf downloads clay, sand and silt (g/kg); Hydrolog computes the HSG (extra `raster`).
 1. `kartograf soil download --property clay --depth 0-5cm --stat mean --bbox 626000,480000,628000,482000 --bbox-crs EPSG:2180 --output-dir /data/kartograf --json` - Kartograf: repeat with `--property sand` and `silt`; its `files[].path` are the rasters of the next step.

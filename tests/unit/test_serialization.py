@@ -375,8 +375,12 @@ def test_all_dataclasses_in_scope_have_mixin():
                     missing.append(f"{cls.__module__}.{cls.__name__}")
 
     assert hydrolog.__name__ == "hydrolog"
-    # WatershedParameters is an input type with its own (file-format) exporter.
-    assert missing == ["hydrolog.morphometry.watershed_params.WatershedParameters"]
+    # WatershedParameters is an input type with its own (file-format) exporter, and
+    # CoverRow a row of a published table (ADR-0086): neither is a result.
+    assert missing == [
+        "hydrolog.runoff.cover_cn.CoverRow",
+        "hydrolog.morphometry.watershed_params.WatershedParameters",
+    ]
 
 
 class TestSpecialCases:

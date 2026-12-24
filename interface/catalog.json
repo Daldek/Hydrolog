@@ -9258,8 +9258,8 @@
     },
     {
       "check": null,
-      "computation_version": 3,
-      "description": "First degree: min, mean and max of each hydrological year (Nov–Oct) and half-year; second degree: their highest, mean, median and lowest over the period (WWQ…NNQ, WWW…NNW). A daily series gives extremes of daily values, milder than IMGW-PIB's, of whole years. Flood quantiles: `statystyk series frequency`.",
+      "computation_version": 4,
+      "description": "First degree: min, mean and max of each hydrological year (Nov–Oct) and half-year; second degree: their highest, mean, median and lowest over the period (WWQ…NNQ, WWW…NNW). A daily series gives extremes of daily values, milder than IMGW-PIB's, of years that count. Flood quantiles: `statystyk series frequency`.",
       "effects": {
         "destructive": false,
         "idempotent": true,
@@ -9358,7 +9358,7 @@
       "function": "hydrolog.operations.stats_characteristic",
       "i18n": {
         "pl": {
-          "description": "I stopień: minimum, średnia i maksimum każdego roku hydrologicznego (XI–X) i półrocza; II stopień: ich największa, średnia, mediana i najmniejsza w okresie (WWQ…NNQ, WWW…NNW). Szereg dobowy daje ekstrema wartości dobowych, łagodniejsze od publikowanych przez IMGW-PIB, i pomija lata ucięte na końcach zapisu. Kwantyle wezbrań: `statystyk series frequency`.",
+          "description": "I stopień: minimum, średnia i maksimum każdego roku hydrologicznego (XI–X) i półrocza; II stopień: ich największa, średnia, mediana i najmniejsza w okresie (WWQ…NNQ, WWW…NNW). Szereg dobowy daje ekstrema wartości dobowych, łagodniejsze od publikowanych przez IMGW-PIB, i pomija lata ucięte i zbyt niepełne. Kwantyle wezbrań: `statystyk series frequency`.",
           "rules": [
             "Podaj szereg dobowy z datami albo `half_year_file` dla wartości IMGW-PIB.",
             "Okres to całe wielolecie, chyba że podasz `first_year`/`last_year`.",
@@ -9556,6 +9556,20 @@
           "type": "integer"
         },
         {
+          "default": 300,
+          "description": "The least number of days with a value of a hydrological year of a daily series that has annual values. The default 300 is Statystyk's own limit, wider than those in use (329 to 350). 366 asks for every day: when a maximum must be known to be the highest of its year (KZGW 2017), or as in IMGW-PIB's characteristics. A year that the record begins or ends inside never has them.",
+          "i18n": {
+            "pl": {
+              "description": "Najmniejsza liczba dni z wartością, przy której rok hydrologiczny szeregu dobowego ma wartości roczne. Domyślne 300 to granica Statystyka, łagodniejsza od zwykle stosowanych (329–350). 366 oznacza każdy dzień: tak, gdy maksimum ma być na pewno najwyższe w roku (KZGW 2017) albo jak w charakterystykach IMGW-PIB. Rok, w którym zapis się zaczyna lub kończy, nie ma ich nigdy."
+            }
+          },
+          "max": 366,
+          "min": 1,
+          "name": "min_year_days",
+          "required": false,
+          "type": "integer"
+        },
+        {
           "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
@@ -9586,7 +9600,7 @@
     },
     {
       "check": null,
-      "computation_version": 3,
+      "computation_version": 4,
       "description": "Fits the Fisher–Tippett (GEV for minima) distribution to annual minima and gives low-flow quantiles (flow reached or undercut once in T years) with `intervals`. Use for low-flow frequency; floods: `statystyk series frequency`; drought events: `stats low-flow-sequences`.",
       "effects": {
         "destructive": false,
@@ -9673,9 +9687,9 @@
         "pl": {
           "description": "Dopasowuje rozkład Fishera–Tippetta (GEV dla minimów) do minimów rocznych i podaje kwantyle niskich przepływów (osiągane lub niższe raz na T lat) z przedziałami ufności (`intervals`). Do częstości niżówek; wezbrania: `statystyk series frequency`, zdarzenia suszy: `stats low-flow-sequences`.",
           "rules": [
-            "Podaj szereg dobowy z datami albo `half_year_file`; lata z brakującym dniem są pomijane.",
-            "Sprawdź `notices`: `incomplete_years`, próby krótsze niż 10 lat, `negative_quantiles` i `interval_not_computed` (null).",
-            "Wymagane są co najmniej 4 kompletne lata hydrologiczne."
+            "Podaj szereg dobowy z datami albo `half_year_file`.",
+            "Sprawdź `notices`: lata pominięte i z brakami, próby krótsze niż 10 lat, `negative_quantiles` i `interval_not_computed` (null).",
+            "Wymagane są co najmniej 4 lata, które się liczą (`min_year_days`)."
           ],
           "summary": "Oblicz kwantyle niżówek dla okresów powtarzalności z minimów rocznych"
         }
@@ -9886,6 +9900,20 @@
           "type": "integer"
         },
         {
+          "default": 300,
+          "description": "The least number of days with a value of a hydrological year of a daily series that has annual values. The default 300 is Statystyk's own limit, wider than those in use (329 to 350). 366 asks for every day: when a maximum must be known to be the highest of its year (KZGW 2017), or as in IMGW-PIB's characteristics. A year that the record begins or ends inside never has them.",
+          "i18n": {
+            "pl": {
+              "description": "Najmniejsza liczba dni z wartością, przy której rok hydrologiczny szeregu dobowego ma wartości roczne. Domyślne 300 to granica Statystyka, łagodniejsza od zwykle stosowanych (329–350). 366 oznacza każdy dzień: tak, gdy maksimum ma być na pewno najwyższe w roku (KZGW 2017) albo jak w charakterystykach IMGW-PIB. Rok, w którym zapis się zaczyna lub kończy, nie ma ich nigdy."
+            }
+          },
+          "max": 366,
+          "min": 1,
+          "name": "min_year_days",
+          "required": false,
+          "type": "integer"
+        },
+        {
           "default": 0.95,
           "description": "Confidence level of the quantiles' `intervals`, in the open interval (0, 1), e.g. 0.95, or a list of distinct levels, e.g. [0.95, 0.68] (results in that order).",
           "examples": [
@@ -9928,15 +9956,15 @@
         "schema": "hydrolog-stats-low-flow/1"
       },
       "rules": [
-        "Give a daily series with dates or `half_year_file`; years with a missing day are skipped.",
-        "Check `notices`: `incomplete_years`, samples under 10 years, `negative_quantiles`, `interval_not_computed` (null).",
-        "At least 4 complete hydrological years are required."
+        "Give a daily series with dates or `half_year_file`.",
+        "Check `notices`: years left out or with missing days, samples under 10 years, `negative_quantiles`, `interval_not_computed` (null).",
+        "At least 4 years that count (`min_year_days`) are required."
       ],
       "summary": "Compute low-flow quantiles for return periods from annual minima"
     },
     {
       "check": null,
-      "computation_version": 3,
+      "computation_version": 4,
       "description": "Threshold level method: runs of days below the threshold (given, SNQ of the period, or the flow exceeded on p % of days), merged across short gaps, with dates, duration, minimum, mean, deficit and a summary per hydrological year. Gaps in the record are allowed. For annual minima frequency use `stats low-flow`.",
       "effects": {
         "destructive": false,
@@ -10234,6 +10262,20 @@
           "type": "integer"
         },
         {
+          "default": 300,
+          "description": "The least number of days with a value of a hydrological year of a daily series that has annual values. The default 300 is Statystyk's own limit, wider than those in use (329 to 350). 366 asks for every day: when a maximum must be known to be the highest of its year (KZGW 2017), or as in IMGW-PIB's characteristics. A year that the record begins or ends inside never has them.",
+          "i18n": {
+            "pl": {
+              "description": "Najmniejsza liczba dni z wartością, przy której rok hydrologiczny szeregu dobowego ma wartości roczne. Domyślne 300 to granica Statystyka, łagodniejsza od zwykle stosowanych (329–350). 366 oznacza każdy dzień: tak, gdy maksimum ma być na pewno najwyższe w roku (KZGW 2017) albo jak w charakterystykach IMGW-PIB. Rok, w którym zapis się zaczyna lub kończy, nie ma ich nigdy."
+            }
+          },
+          "max": 366,
+          "min": 1,
+          "name": "min_year_days",
+          "required": false,
+          "type": "integer"
+        },
+        {
           "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
@@ -10264,7 +10306,7 @@
     },
     {
       "check": null,
-      "computation_version": 3,
+      "computation_version": 4,
       "description": "Mean flow of each month (Nov–Oct) over the mean annual flow (Pardé's coefficients), Dynowska's (1997) regime type 1–5 by Wrzesiński's (2018) criteria, the March–April share of the annual volume and Walsh and Lawler's (1981) seasonality index. Needs daily discharge with dates and values in every month; for monthly statistics use `statystyk aggregate monthly`.",
       "effects": {
         "destructive": false,
@@ -10433,6 +10475,20 @@
           },
           "min": 1,
           "name": "last_year",
+          "required": false,
+          "type": "integer"
+        },
+        {
+          "default": 300,
+          "description": "The least number of days with a value of a hydrological year of a daily series that has annual values. The default 300 is Statystyk's own limit, wider than those in use (329 to 350). 366 asks for every day: when a maximum must be known to be the highest of its year (KZGW 2017), or as in IMGW-PIB's characteristics. A year that the record begins or ends inside never has them.",
+          "i18n": {
+            "pl": {
+              "description": "Najmniejsza liczba dni z wartością, przy której rok hydrologiczny szeregu dobowego ma wartości roczne. Domyślne 300 to granica Statystyka, łagodniejsza od zwykle stosowanych (329–350). 366 oznacza każdy dzień: tak, gdy maksimum ma być na pewno najwyższe w roku (KZGW 2017) albo jak w charakterystykach IMGW-PIB. Rok, w którym zapis się zaczyna lub kończy, nie ma ich nigdy."
+            }
+          },
+          "max": 366,
+          "min": 1,
+          "name": "min_year_days",
           "required": false,
           "type": "integer"
         },

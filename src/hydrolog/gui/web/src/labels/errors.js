@@ -47,7 +47,7 @@ export const errors = {
     outside_physical_constraint: "Niespełniony warunek fizyczny: {text}",
     negative_discharge: "Ujemny przepływ: {count} wart., pierwsza {value} ({where}); brak danych to pusta komórka",
     gap_code: "Wartość {value} to kod braku danych ({provider}): {count} wart., pierwsza {where}; brak danych to pusta komórka",
-    no_whole_year: "Dane od {first_date} do {last_date} nie obejmują żadnego całego roku hydrologicznego (1 listopada – 31 października)",
+    no_whole_year: "Dane od {first_date} do {last_date} nie mają roku hydrologicznego (1 listopada – 31 października), który się liczy: co najmniej {min_year_days} dni z danymi, bez ucięcia na początku ani końcu zapisu",
     zero_minima: "W {zero_minima} z {minima} lat minimum roczne wynosi 0: rzeka wysycha, a rozkładu ciągłego nie da się dopasować do powtarzających się zer",
     precondition_failed: "Niespełniony warunek stosowalności wzoru: {text}",
     empty: "Nie może być puste",
@@ -269,6 +269,7 @@ export function reasonText(reason, details = {}) {
       text = t(r.no_whole_year, {
         first_date: String(details.first_date ?? "–"),
         last_date: String(details.last_date ?? "–"),
+        min_year_days: String(details.min_year_days ?? "–"),
       });
       break;
     case "outside_physical_range":

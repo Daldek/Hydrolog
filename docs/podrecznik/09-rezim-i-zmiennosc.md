@@ -247,8 +247,9 @@ wszystkich latach okresu. Średni przepływ z wielolecia to średnia wszystkich 
 u IMGW-PIB, a nie średnia dwunastu średnich miesięcznych. Dlatego suma dwunastu współczynników nie jest dokładnie
 równa liczbie miesięcy: miesiące mają różną liczbę dni. Dzień bez wartości nie wchodzi do żadnej średniej, a gdy braki
 skupiają się w kilku miesiącach, średnia z wielolecia przesuwa się ku miesiącom lepiej obserwowanym. Rok ucięty na
-początku albo końcu zapisu jest pomijany, bo jego miesiące przesuwałyby średnią roczną bez pozostałych (uwaga
-`record_cuts_years`, p. 8.1); użyte lata podaje pole `hydrological_years`. Sposób, w jaki
+początku albo końcu zapisu i rok z mniej niż 300 dniami z wartością (`--min-year-days`) są pomijane, bo ich
+miesiące przesuwałyby średnią roczną bez pozostałych (uwagi `record_cuts_years` i `short_years_left_out`,
+p. 8.1); użyte lata podaje pole `hydrological_years`. Sposób, w jaki
 polecenie `stats regime` układa szereg dobowy na kalendarzu, opisuje ramka:
 
 <!-- spec:flow_regime_of_a_daily_series -->
@@ -259,7 +260,7 @@ polecenie `stats regime` układa szereg dobowy na kalendarzu, opisuje ramka:
 >
 > **Definicja:** Miesiąc kalendarzowy każdej daty; współczynniki Pardégo, udział wiosenny i typ reżimu szeregu według Dynowskiej (specyfikacje `parde_coefficients`, `spring_share`, `dynowska_regime_type`), wskaźnik Walsha i Lawlera objętości miesięcznych (średnie razy liczba dni miesiąca, luty 28,25 dnia) oraz pierwszy i ostatni rok hydrologiczny z wartością i liczba takich lat (źr. 1)
 >
-> **Konwencja:** miesiące kalendarza gregoriańskiego; listy od listopada do października; dzień bez wartości (NaN) jest pomijany; rok hydrologiczny trwa od listopada do października i nosi numer roku, w którym się kończy (IMGW-PIB); średnie dotyczą okresu całych lat, w którym każdy miesiąc liczy się tak samo często, dlatego rok ucięty na końcu zapisu (`record_cut_years`) jest pomijany
+> **Konwencja:** miesiące kalendarza gregoriańskiego; listy od listopada do października; dzień bez wartości (NaN) jest pomijany; rok hydrologiczny trwa od listopada do października i nosi numer roku, w którym się kończy (IMGW-PIB); średnie dotyczą okresu całych lat, w którym każdy miesiąc liczy się tak samo często, dlatego rok bez wartości rocznych (`days_of_usable_years`) jest pomijany
 >
 > **Stałe**
 >

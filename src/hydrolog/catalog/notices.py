@@ -29,6 +29,7 @@ from __future__ import annotations
 
 from typing import Any, Final
 
+from statystyk import NOTICES as STATYSTYK_NOTICES
 from szkarpawa import (
     FRAMEWORK_NOTICES,
     Notice,
@@ -163,14 +164,15 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         "day is below it, so no low-flow sequence is found; the river runs dry",
         ("threshold_method",),
     ),
-    NoticeSpec(
-        "record_cuts_years",
-        "warning",
-        "The record has values from {first_date} to {last_date}, only a part of the "
-        "hydrological year(s) {years} (1 November - 31 October), which have no "
-        "annual values: the means, medians and fits over the years leave them out; the "
-        "highest and the lowest value of the period (WWQ, NNQ) are of all its days",
-        ("years", "first_date", "last_date"),
+    # Statystyk's rule of the years has Statystyk's words, one text in every tool.
+    *(
+        STATYSTYK_NOTICES[code]
+        for code in (
+            "record_cuts_years",
+            "short_years_left_out",
+            "years_with_missing_days",
+            "extreme_left_out",
+        )
     ),
     NoticeSpec(
         "extremes_of_partial_years",
@@ -179,20 +181,6 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         "the input has only a part: they are measured values and stay, but the means, "
         "medians and fits over the years do not include them",
         ("extremes", "years"),
-    ),
-    NoticeSpec(
-        "years_with_missing_days",
-        "warning",
-        "{count} of {total} hydrological years have days without a value; their "
-        "extremes are included and may be milder than the true ones: {years}",
-        ("count", "total", "years"),
-    ),
-    NoticeSpec(
-        "short_years_left_out",
-        "info",
-        "{count} hydrological year(s) of the period have fewer than {minimum} days "
-        "with a value to use and no values of their own: {years}",
-        ("count", "minimum", "years"),
     ),
     NoticeSpec(
         "large_result",

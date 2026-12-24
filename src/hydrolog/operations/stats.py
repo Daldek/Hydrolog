@@ -15,15 +15,13 @@ calendar year in which they end), the same convention as
 record); a result that describes the period as a whole carries the notice
 ``short_reference_period`` when it has fewer than 30 years with values.
 
-The annual minima of ``stats low-flow`` are extremes of *complete* hydrological years
-only: a year in which some day has no value (an absent date or a ``NaN``) is skipped
-and named in the ``incomplete_years`` notice and result field (KZGW, 2017; WMO No.
-1029, 2009). A calendar-year export therefore loses its first and last hydrological
-year. The characteristic values keep a year with missing days and name it
-(``years_with_missing_days``). A year that the record itself begins or ends inside has
-no annual value: ``stats characteristic``, the threshold SNQ of ``stats
-low-flow-sequences`` and ``stats regime`` leave it out and name it
-(``record_cuts_years``; ADR-0085).
+A hydrological year of a daily series has annual values when at least ``min_year_days``
+of its days have one, unless the record begins or ends inside it (ADR-0087, Statystyk's
+rule: :func:`statystyk.usable_years`). ``stats characteristic``, ``stats low-flow``, the
+threshold SNQ of ``stats low-flow-sequences`` and ``stats regime`` leave the other years
+out and name them (``record_cuts_years``, ``short_years_left_out``), and name the years
+used with missing days (``years_with_missing_days``). A calendar-year export loses its
+first and last hydrological year.
 """
 
 from __future__ import annotations
@@ -37,7 +35,10 @@ from typing import Any, Literal
 import numpy as np
 from numpy.typing import NDArray
 from statystyk import (
+    MIN_YEAR_DAYS,
+    AnnualExtremes,
     LowFlowEmpiricalFrequency,
+    YearDays,
     compute_non_exceedance_positions,
     confidence_levels,
     exceedance_values,
@@ -64,11 +65,13 @@ from hydrolog.operations._analysis import (
     check_open_unit_interval,
     check_years,
     cut_years_of,
+    extremes_of_years,
     load_valid_series,
     reference_period_notices,
     require_count,
     require_values,
     select_years,
+    year_notices,
 )
 from hydrolog.operations._common import forbid_options
 from hydrolog.statistics import (
@@ -89,12 +92,8 @@ from hydrolog.statistics import (
     runoff_volumes,
 )
 from hydrolog.statistics._hydrological_year import (
-    AnnualExtremes,
-    annual_extremes,
-    days_of_whole_years,
-    describe_incomplete_years,
+    days_of_usable_years,
     hydrological_year,
-    incomplete_years_details,
     on_daily_calendar,
 )
 from hydrolog.statistics.baseflow import (
@@ -151,8 +150,8 @@ class LowFlowFrequencyAnalysis(JsonResultMixin):
     Attributes
     ----------
     n_years : int
-        Number of annual minima the distribution was fitted to: complete
-        hydrological years of a daily series, or years of the half-year file with
+        Number of annual minima the distribution was fitted to: hydrological years of a
+        daily series that count (``min_year_days``), or years of the half-year file with
         both half-years.
     hydrological_years : list of int
         Hydrological year of every annual minimum.
@@ -168,9 +167,11 @@ class LowFlowFrequencyAnalysis(JsonResultMixin):
         convention as ``fisher_tippett`` (the deepest low flow has the smallest
         ``F`` and the longest ``T``).
     incomplete_years : list of int
-        Hydrological years that were skipped: of a daily series, because some day
-        has no value; of the half-year file, because one half-year has no minimum
-        (empty when none was).
+        Hydrological years left out: of a daily series, because the record cuts them or
+        they have fewer than ``min_year_days`` days with a value; of the half-year
+        file, because one half-year has no minimum (empty when none was).
+    years_with_missing_days : list of statystyk.YearDays
+        The years used that have days without a value, and their days with one.
     source : str
         Where the annual minima come from: ``"daily"`` (a daily series) or
         ``"half_years"`` (IMGW-PIB's half-year file).
@@ -186,6 +187,7 @@ class LowFlowFrequencyAnalysis(JsonResultMixin):
     fisher_tippett: LowFlowFrequencyResult
     empirical: LowFlowEmpiricalFrequency
     incomplete_years: list[int] = field(default_factory=list)
+    years_with_missing_days: list[YearDays] = field(default_factory=list)
     source: str = "daily"
     unit: str | None = None
 
@@ -377,79 +379,61 @@ def _return_periods(return_periods: Sequence[float]) -> NDArray[np.float64]:
     return periods
 
 
-def _annual_extremes(
-    series: Series, kind: Literal["max", "min"]
-) -> tuple[AnnualExtremes, list[Notice]]:
-    """Maximum or minimum of every complete hydrological year of a dated series.
+_MAX_LISTED_YEARS = 10
 
-    The notice (code ``incomplete_years``) names the years that were skipped, with
-    the same template and details as the warning of the library.
-    """
-    extremes = annual_extremes(series.values, _dates_of(series), kind)
-    notices: list[Notice] = []
-    if extremes.incomplete:
-        notices.append(notice("incomplete_years", **incomplete_years_details(extremes)))
-    return extremes, notices
+_YEAR_HINT = (
+    "A hydrological year counts with a value on at least `min_year_days` days, unless "
+    "the record begins or ends inside it; fill the gaps, provide a longer series or "
+    "lower `min_year_days`."
+)
 
 
 def _require_years(
-    extremes: AnnualExtremes,
-    what: str,
-    *,
-    advice: str = "",
-    minimum: int = _MIN_ANNUAL_VALUES,
+    extremes: AnnualExtremes, what: str, *, min_year_days: int, minimum: int
 ) -> None:
-    """Require ``minimum`` complete hydrological years (by default 3).
+    """Require ``minimum`` hydrological years that count.
 
     Parameters
     ----------
-    extremes : AnnualExtremes
-        Annual extremes of the complete years of the series.
+    extremes : statystyk.AnnualExtremes
+        Annual extremes of the years of the series.
     what : str
         Name of the analysis for the message.
-    advice : str, optional
-        Sentence appended to the hint when years were skipped.
-    minimum : int, optional
-        Number of complete years required.
+    min_year_days : int
+        The least number of days with a value of a year that counts.
+    minimum : int
+        Number of years required.
 
     Raises
     ------
     CalculationError
-        If fewer are available (``details``: ``count``, ``minimum`` and, when years
-        were skipped, ``incomplete_years``).
+        If fewer are available (``details``: ``count``, ``minimum``, ``min_year_days``
+        and, when years were left out, ``incomplete_years``).
     """
     count = len(extremes.years)
     if count >= minimum:
         return
     message = (
-        f"{what} needs at least {minimum} complete hydrological years, got {count}"
+        f"{what} needs at least {minimum} hydrological years with annual values, got "
+        f"{count}"
     )
-    details: dict[str, Any] = {"count": count, "minimum": minimum}
+    details: dict[str, Any] = {
+        "count": count,
+        "minimum": minimum,
+        "min_year_days": min_year_days,
+    }
     hint = "Provide a longer series."
-    if extremes.incomplete:
-        message += f"; incomplete years: {describe_incomplete_years(extremes)}"
+    if extremes.left_out:
+        listed = ", ".join(
+            f"{item.year} ({item.days_with_data} of {item.days_in_year} days)"
+            for item in extremes.left_out[:_MAX_LISTED_YEARS]
+        )
+        hidden = len(extremes.left_out) - _MAX_LISTED_YEARS
+        more = f", and {hidden} more" if hidden > 0 else ""
+        message += f"; years left out: {listed}{more}"
         details["incomplete_years"] = extremes.incomplete_years
-        hint = (
-            "A hydrological year counts only with a value for every day of it; "
-            "fill the gaps or provide a longer series."
-        )
-        if advice:
-            hint = f"{hint} {advice}"
+        hint = _YEAR_HINT
     raise CalculationError(message, details=details, hint=hint)
-
-
-def _missing_days_notices(values: CharacteristicValues) -> list[Notice]:
-    """Return the notice of the years used that have days without a value."""
-    if not values.incomplete_years:
-        return []
-    return [
-        notice(
-            "years_with_missing_days",
-            count=len(values.incomplete_years),
-            total=values.period_years,
-            years=values.incomplete_years,
-        )
-    ]
 
 
 def _partial_year_notices(values: CharacteristicValues) -> list[Notice]:
@@ -577,22 +561,23 @@ def stats_characteristic(
     parameter: Literal["Q", "H", "T"] = "Q",
     first_year: int | None = None,
     last_year: int | None = None,
+    min_year_days: int = MIN_YEAR_DAYS,
     attribution: list[str] | None = None,
 ) -> OperationOutput:
     """Characteristic values of the first and second degree (``stats characteristic``).
 
     Takes the minimum, mean and maximum of each hydrological year (1 November - 31
     October) and of its half-years (XI-IV, V-X) of the period, the first degree
-    (``years`` lists the years used), and the highest, mean, median and lowest of
-    each over the years, the second degree (WWQ ... NNQ for discharge, WWW ... NNW
-    for the stage, WWT ... NNT for water temperature). The first degree comes from a
-    daily series (:func:`hydrolog.statistics.calculate_characteristic_values`): the
-    extremes of the daily values, with the years with missing days inside the record
-    and without those that the record begins or ends inside (only WWQ and NNQ, the
-    highest and the lowest value of the period, are of all days), so that its maxima are
-    as a rule lower and its minima higher than IMGW-PIB's, which come from all
-    observations; or from IMGW-PIB's published half-year characteristics, whose
-    annual maximum is the larger of the half-year maxima
+    (``years`` lists the years used), and the highest, mean, median and lowest of each
+    over the years, the second degree (WWQ ... NNQ for discharge, WWW ... NNW for the
+    stage, WWT ... NNT for water temperature). The first degree comes from a daily
+    series (:func:`hydrolog.statistics.calculate_characteristic_values`): the extremes
+    of the daily values, without the years that the record begins or ends inside or that
+    have fewer than ``min_year_days`` days with a value (only WWQ and NNQ, the highest
+    and the lowest value of the period, are of all days), so that its maxima are as a
+    rule lower and its minima higher than IMGW-PIB's, which come from all observations;
+    or from IMGW-PIB's published half-year characteristics, whose annual maximum is the
+    larger of the half-year maxima
     (:func:`hydrolog.statistics.characteristic_values_from_half_years`), the mode that
     gives IMGW-PIB's characteristic values.
 
@@ -621,6 +606,11 @@ def stats_characteristic(
     first_year, last_year : int, optional
         First and last hydrological year of the period, by default those of the
         record.
+    min_year_days : int, optional
+        The least number of days with a value of a hydrological year of a daily series
+        that has annual values, 1 to 366, by default 300, which is wider than the limits
+        in use (ADR-0087); 366 asks for every day, as IMGW-PIB does. A year that the
+        record begins or ends inside has none.
     attribution : list of str, optional
         Lines of the providers of the series (ADR-0028); the envelope carries them,
         with those of ``input_file`` or ``half_year_file``.
@@ -630,9 +620,9 @@ def stats_characteristic(
     OperationOutput
         ``result`` is a :class:`~hydrolog.statistics.CharacteristicValues`; the notices
         report removed missing values, years left out because the record cuts them
-        (``record_cuts_years``), years with missing days
-        (``years_with_missing_days``) and a period shorter than 30 years
-        (``short_reference_period``).
+        (``record_cuts_years``) or for too few days (``short_years_left_out``), years
+        used with missing days (``years_with_missing_days``) and a period shorter than
+        30 years (``short_reference_period``).
 
     Raises
     ------
@@ -644,8 +634,8 @@ def stats_characteristic(
     NotFoundError, InputDataError
         If the file does not exist or cannot be read.
     CalculationError
-        If every value is missing, the period has no value or the record cuts each of
-        its years (``details.reason`` ``no_whole_year``).
+        If every value is missing, the period has no value or none of its years has
+        annual values (``details.reason`` ``no_whole_year``).
     """
     cite(attribution)
     check_choice("parameter", parameter, _PARAMETERS)
@@ -681,10 +671,20 @@ def stats_characteristic(
         record, series = series, select_years(series, first_year, last_year)
         cut, cut_notices = cut_years_of(record, series)
         result = calculate_characteristic_values(
-            series.values, _dates_of(series), parameter=parameter, cut_years=cut
+            series.values,
+            _dates_of(series),
+            parameter=parameter,
+            min_year_days=min_year_days,
+            cut_years=cut,
         )
         result.unit = series.unit
-        notices += [*cut_notices, *_missing_days_notices(result)]
+        notices += cut_notices
+        notices += year_notices(
+            short_years=result.short_years,
+            with_missing_days=result.years_with_missing_days,
+            used=result.period_years,
+            min_year_days=min_year_days,
+        )
     notices += _partial_year_notices(result)
     notices.extend(
         reference_period_notices(
@@ -710,25 +710,24 @@ def stats_low_flow(
     return_periods: Sequence[float] = DEFAULT_RETURN_PERIODS,
     first_year: int | None = None,
     last_year: int | None = None,
+    min_year_days: int = MIN_YEAR_DAYS,
     confidence_level: float | Sequence[float] = 0.95,
     attribution: list[str] | None = None,
 ) -> OperationOutput:
     """Low-flow frequency analysis (``stats low-flow``).
 
-    Takes the annual minima of a daily series by complete hydrological year (a year
-    with a day without a value is skipped and named in the ``incomplete_years``
-    notice), or of IMGW-PIB's half-year characteristics (the smaller of the winter
-    and summer minima of a year with both), fits the Fisher-Tippett distribution of
-    smallest values (GEV for minima) to them and estimates the low-flow quantile of
-    every return period: the value not exceeded once in ``T`` years, with
-    non-exceedance probability ``1 / T`` (:class:`hydrolog.statistics.LowFlowAnalysis`;
-    WMO No. 1029, 2009; Tallaksen and van Lanen, 2004). The three parameters are
-    estimated by maximum likelihood, which needs 4 annual minima. A discharge cannot
-    be negative: a quantile of Q below 0 is null with the notice
-    ``negative_quantiles`` (stages, ``parameter`` H of ``half_year_file``, keep
-    theirs). The empirical block uses the same convention (ascending annual minima
-    with non-exceedance probabilities ``F = m / (n + 1)`` and return periods
-    ``T = 1 / F``).
+    Takes the annual minima of the hydrological years of a daily series that count
+    (``min_year_days``), or of IMGW-PIB's half-year characteristics (the smaller of the
+    winter and summer minima of a year with both), fits the Fisher-Tippett distribution
+    of smallest values (GEV for minima) to them and estimates the low-flow quantile of
+    every return period: the value not exceeded once in ``T`` years, with non-exceedance
+    probability ``1 / T`` (:class:`hydrolog.statistics.LowFlowAnalysis`; WMO No. 1029,
+    2009; Tallaksen and van Lanen, 2004). The three parameters are estimated by maximum
+    likelihood, which needs 4 annual minima. A discharge cannot be negative: a quantile
+    of Q below 0 is null with the notice ``negative_quantiles`` (stages, ``parameter`` H
+    of ``half_year_file``, keep theirs). The empirical block uses the same convention
+    (ascending annual minima with non-exceedance probabilities ``F = m / (n + 1)`` and
+    return periods ``T = 1 / F``).
 
     Parameters
     ----------
@@ -758,6 +757,11 @@ def stats_low_flow(
     confidence_level : float or sequence of float, optional
         Confidence level of the intervals of the quantiles, in (0, 1), or a list of
         distinct levels, by default 0.95.
+    min_year_days : int, optional
+        The least number of days with a value of a hydrological year of a daily series
+        that has annual values, 1 to 366, by default 300, which is wider than the
+        limits in use (ADR-0087); 366 asks for every day. A year that the record
+        begins or ends inside has none.
     attribution : list of str, optional
         Lines of the providers of the series (ADR-0028); the envelope carries them,
         with those of ``input_file`` or ``half_year_file``.
@@ -767,8 +771,10 @@ def stats_low_flow(
     OperationOutput
         ``result`` is a :class:`LowFlowFrequencyAnalysis`; its ``fisher_tippett``
         block carries ``intervals``, one per level in the order asked (delta
-        method). The notices report removed missing values, skipped incomplete years
-        (code ``incomplete_years``) and the warnings of the fit (fewer than 10 years:
+        method). The notices report removed missing values, the years left out
+        (``record_cuts_years``, ``short_years_left_out``; ``extreme_left_out`` when one
+        had a lower minimum than every year used), the years used with missing days
+        (``years_with_missing_days``) and the warnings of the fit (fewer than 10 years:
         ``small_sample``; quantiles that would be negative discharges, null:
         ``negative_quantiles``; intervals or bounds that are not computed, null:
         ``interval_not_computed``).
@@ -797,6 +803,7 @@ def stats_low_flow(
     check_years(first_year, last_year)
     periods = _return_periods(return_periods)
     levels = confidence_levels(confidence_level)
+    notices: list[Notice]
     if half_year_file is not None or half_years is not None:
         half, unit = _half_year_extremes(
             half_year_file,
@@ -811,69 +818,59 @@ def stats_low_flow(
             value_column=value_column,
             date_column=date_column,
         )
-        minima = half.values
+        minima, notices = half.values, []
+        years, left_out = half.years, half.incomplete_years
+        gaps: list[YearDays] = []
+        source, discharge = "half_years", parameter == "Q"
         require_count(
             len(minima),
             _MIN_ANNUAL_MINIMA,
             "Low-flow frequency analysis",
             unit="annual minima",
         )
-        with capture_warnings(_NUMERIC_WARNINGS) as numeric:
-            fitted: LowFlowFrequencyResult = _fit(
-                "the Fisher-Tippett distribution",
-                lambda: fit_fisher_tippett_minima(
-                    minima,
-                    periods,
-                    discharge=parameter == "Q",
-                    confidence_level=levels,
-                ),
-            )
-        result = LowFlowFrequencyAnalysis(
-            n_years=len(minima),
-            hydrological_years=[int(year) for year in half.years],
-            annual_minima=[float(value) for value in minima],
-            fisher_tippett=fitted,
-            empirical=compute_non_exceedance_positions(minima),
-            incomplete_years=half.incomplete_years,
-            source="half_years",
-            unit=unit,
+    else:
+        series, notices = load_valid_series(
+            values=values,
+            dates=dates,
+            input_file=input_file,
+            value_column=value_column,
+            date_column=date_column,
+            require_dates=True,
+            variable="Q",
         )
-        return OperationOutput(result, numeric)
-    series, notices = load_valid_series(
-        values=values,
-        dates=dates,
-        input_file=input_file,
-        value_column=value_column,
-        date_column=date_column,
-        require_dates=True,
-        variable="Q",
-    )
-    series = select_years(series, first_year, last_year)
-    dates_array = _dates_of(series)
-    extremes, year_notices = _annual_extremes(series, "min")
-    _require_years(extremes, "Low-flow frequency analysis", minimum=_MIN_ANNUAL_MINIMA)
-    # The analysis takes the complete years of the days it is given; hand it those
-    # only, so that the skipped years are reported once, in the notice above.
-    complete = np.isin(hydrological_year(dates_array), extremes.years)
-    analysis = LowFlowAnalysis(
-        series.values[complete],
-        dates_array[complete],
-        periods,
-        confidence_level=levels,
-    )
+        extremes, found = extremes_of_years(
+            series, select_years(series, first_year, last_year), "min", min_year_days
+        )
+        _require_years(
+            extremes,
+            "Low-flow frequency analysis",
+            min_year_days=min_year_days,
+            minimum=_MIN_ANNUAL_MINIMA,
+        )
+        notices += found
+        minima, unit = extremes.values, series.unit
+        years, left_out = extremes.years, extremes.incomplete_years
+        gaps = list(extremes.with_missing_days)
+        source, discharge = "daily", True
     with capture_warnings(_NUMERIC_WARNINGS) as numeric:
-        fitted = _fit("the Fisher-Tippett distribution", analysis.fit_fisher_tippett)
-        empirical = analysis.empirical_non_exceedance()
+        fitted: LowFlowFrequencyResult = _fit(
+            "the Fisher-Tippett distribution",
+            lambda: fit_fisher_tippett_minima(
+                minima, periods, discharge=discharge, confidence_level=levels
+            ),
+        )
     result = LowFlowFrequencyAnalysis(
-        n_years=len(extremes.years),
-        hydrological_years=[int(year) for year in extremes.years],
-        annual_minima=[float(value) for value in extremes.values],
+        n_years=len(minima),
+        hydrological_years=[int(year) for year in years],
+        annual_minima=[float(value) for value in minima],
         fisher_tippett=fitted,
-        empirical=empirical,
-        incomplete_years=extremes.incomplete_years,
-        unit=series.unit,
+        empirical=compute_non_exceedance_positions(minima),
+        incomplete_years=left_out,
+        years_with_missing_days=gaps,
+        source=source,
+        unit=unit,
     )
-    return OperationOutput(result, [*notices, *year_notices, *numeric])
+    return OperationOutput(result, [*notices, *numeric])
 
 
 _THRESHOLD_METHODS: tuple[str, ...] = ("value", "mean_annual_minimum", "exceedance")
@@ -885,12 +882,13 @@ def _low_flow_threshold(
     threshold: float | None,
     threshold_method: str,
     exceedance_percent: float,
+    min_year_days: int,
 ) -> tuple[float, list[int] | None, list[Notice]]:
     """Return the low-flow threshold: the given one or one from the series.
 
     With it the years whose minima the threshold ``mean_annual_minimum`` averages
-    (``None`` for the other methods) and the notices about the years of ``series``
-    that ``record`` cuts and that have days without a value.
+    (``None`` for the other methods) and the notices about the years left out and used
+    (:func:`extremes_of_years`).
     """
     if threshold_method == "value":
         if threshold is None:
@@ -913,13 +911,14 @@ def _low_flow_threshold(
             )
         return float(threshold), None, []
     if threshold_method == "mean_annual_minimum":
-        cut, notices = cut_years_of(record, series)
-        characteristic = calculate_characteristic_values(
-            series.values, _dates_of(series), cut_years=cut
-        )
-        years = [row.year for row in characteristic.years]
-        notices = [*notices, *_missing_days_notices(characteristic)]
-        return float(characteristic.snx), years, notices
+        extremes, notices = extremes_of_years(record, series, "min", min_year_days)
+        if not len(extremes.years):
+            days_of_usable_years(  # raises: no year has an annual minimum
+                _dates_of(series)[~np.isnan(series.values)],
+                min_year_days=min_year_days,
+                cut_years=[item.year for item in extremes.left_out if item.cut],
+            )
+        return float(np.mean(extremes.values)), extremes.years.tolist(), notices
     known = ~np.isnan(series.values)
     level = exceedance_values(series.values[known], [exceedance_percent])[0]
     return float(level), None, []
@@ -940,6 +939,7 @@ def stats_low_flow_sequences(
     max_gap_days: int = 4,
     first_year: int | None = None,
     last_year: int | None = None,
+    min_year_days: int = MIN_YEAR_DAYS,
     attribution: list[str] | None = None,
 ) -> OperationOutput:
     """Low-flow sequences by the threshold level method (``stats low-flow-sequences``).
@@ -951,8 +951,8 @@ def stats_low_flow_sequences(
     Lanen, 2004). The series may have gaps (missing values, absent dates): a day
     without a value is never below the threshold and counts as a gap day. The
     threshold is given, or the mean of the annual minima of the period (SNQ, SNW:
-    ``snx`` of :func:`hydrolog.statistics.calculate_characteristic_values`, without the
-    years that the record begins or ends inside), or the
+    :func:`statystyk.annual_extremes`, of the years that count by ``min_year_days``), or
+    the
     value of the duration curve exceeded on ``exceedance_percent`` % of the days
     (Q70, Q90: :func:`statystyk.exceedance_values`). The yearly summary
     counts a sequence in the hydrological year in which it starts.
@@ -987,6 +987,12 @@ def stats_low_flow_sequences(
     first_year, last_year : int, optional
         First and last hydrological year of the period, by default those of the
         record.
+    min_year_days : int, optional
+        The least number of days with a value of a hydrological year of a daily series
+        that has annual values, 1 to 366, by default 300, which is wider than the
+        limits in use (ADR-0087); 366 asks for every day. A year that the record
+        begins or ends inside has none. Only for ``threshold_method``
+        ``mean_annual_minimum``.
     attribution : list of str, optional
         Lines of the providers of the series (ADR-0028); the envelope carries them,
         with those of ``input_file``.
@@ -998,7 +1004,8 @@ def stats_low_flow_sequences(
         series, the notices report a period shorter than 30 years
         (``short_reference_period``) and a discharge threshold of 0, below which no
         day lies (``zero_flow_threshold``); for the mean annual minimum also the years
-        the record cuts (``record_cuts_years``) and those with missing days
+        left out (``record_cuts_years``, ``short_years_left_out``,
+        ``extreme_left_out``) and those used with missing days
         (``years_with_missing_days``).
 
     Raises
@@ -1014,8 +1021,7 @@ def stats_low_flow_sequences(
         If the file does not exist or cannot be read.
     CalculationError
         If every value is missing, the period has no value, or the mean annual minimum
-        is asked for and the record cuts every year (``details.reason``
-        ``no_whole_year``).
+        is asked for and no year has one (``details.reason`` ``no_whole_year``).
     """
     cite(attribution)
     check_choice("threshold_method", threshold_method, _THRESHOLD_METHODS)
@@ -1053,7 +1059,12 @@ def stats_low_flow_sequences(
     record, series = series, select_years(series, first_year, last_year)
     dates_array = _dates_of(series)
     level, threshold_years, year_notices = _low_flow_threshold(
-        record, series, threshold, threshold_method, exceedance_percent
+        record,
+        series,
+        threshold,
+        threshold_method,
+        exceedance_percent,
+        min_year_days,
     )
     if threshold_method == "value" and series.declared_unit and series.unit:
         # the given threshold is in the unit of the series, as its values were read
@@ -1312,6 +1323,7 @@ def stats_regime(
     date_column: str | None = None,
     first_year: int | None = None,
     last_year: int | None = None,
+    min_year_days: int = MIN_YEAR_DAYS,
     attribution: list[str] | None = None,
 ) -> OperationOutput:
     """Flow regime of a daily discharge series (``stats regime``).
@@ -1320,9 +1332,9 @@ def stats_regime(
     Pardé's coefficients, Dynowska's (1997) regime type by the criteria of
     Wrzesiński (2018), the March–April share of the annual volume and Walsh and
     Lawler's (1981) seasonality index of the monthly volumes
-    (:func:`hydrolog.statistics.flow_regime`). The means are those of whole years: a
-    year that the record begins or ends inside is left out (``hydrological_years``
-    lists the years used).
+    (:func:`hydrolog.statistics.flow_regime`). The means are those of the
+    hydrological years that count (``min_year_days``; ``hydrological_years`` lists
+    them).
 
     Parameters
     ----------
@@ -1339,6 +1351,11 @@ def stats_regime(
     first_year, last_year : int, optional
         First and last hydrological year of the period, by default those of the
         record.
+    min_year_days : int, optional
+        The least number of days with a value of a hydrological year of a daily series
+        that has annual values, 1 to 366, by default 300, which is wider than the
+        limits in use (ADR-0087); 366 asks for every day. A year that the record
+        begins or ends inside has none.
     attribution : list of str, optional
         Lines of the providers of the discharges (ADR-0028); the envelope carries
         them, with those of ``input_file``.
@@ -1347,8 +1364,10 @@ def stats_regime(
     -------
     OperationOutput
         ``result`` is a :class:`~hydrolog.statistics.FlowRegime`; the notices report
-        removed missing values, the years the record cuts (``record_cuts_years``) and a
-        period shorter than 30 years (``short_reference_period``).
+        removed missing values, the years left out (``record_cuts_years``,
+        ``short_years_left_out``) and used with missing days
+        (``years_with_missing_days``) and a period shorter than 30 years
+        (``short_reference_period``).
 
     Raises
     ------
@@ -1358,8 +1377,8 @@ def stats_regime(
     NotFoundError, InputDataError
         If the file does not exist or cannot be read.
     CalculationError
-        If every value is missing, the period has no value, the record cuts each of
-        its years (``details.reason`` ``no_whole_year``), a calendar month of the
+        If every value is missing, the period has no value, none of its years
+        counts (``details.reason`` ``no_whole_year``), a calendar month of the
         years used has no value (``missing_months``) or the mean flow is not positive
         (``non_positive_mean``).
     """
@@ -1377,8 +1396,16 @@ def stats_regime(
     record, series = series, select_years(series, first_year, last_year)
     cut, cut_notices = cut_years_of(record, series)
     notices += cut_notices
-    whole, _ = days_of_whole_years(_dates_of(series), cut)
-    series = series.select(whole)
+    counted = days_of_usable_years(
+        _dates_of(series), min_year_days=min_year_days, cut_years=cut
+    )
+    notices += year_notices(
+        short_years=counted.years[~counted.cut & ~counted.used].tolist(),
+        with_missing_days=counted.with_missing_days(),
+        used=int(counted.used.sum()),
+        min_year_days=min_year_days,
+    )
+    series = series.select(counted.holds(_dates_of(series)))
     dates_array = _dates_of(series)
     months = dates_array.astype("datetime64[M]").astype(np.int64) % 12 + 1
     absent = [month for month in range(1, 13) if not (months == month).any()]
@@ -1397,7 +1424,9 @@ def stats_regime(
             details={"reason": "non_positive_mean", "mean": mean},
             hint="Give a discharge series.",
         )
-    result: FlowRegime = flow_regime(series.values, dates_array, cut_years=[])
+    result: FlowRegime = flow_regime(
+        series.values, dates_array, min_year_days=min_year_days, cut_years=[]
+    )
     notices.extend(
         reference_period_notices(
             result.period_years, result.first_year, result.last_year

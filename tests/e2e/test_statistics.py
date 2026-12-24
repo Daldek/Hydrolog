@@ -964,7 +964,7 @@ def test_the_guides_station_file_gives_what_statystyk_reads_through_its_api(
         page.locator(f'{RIGHT} .notes li[data-code="missing_values_removed"]')
     ).to_contain_text("Usunięto 10 z 1821 wartości bez danych (pierwsza: 2021-03-10).")
     expect(page.locator(".crumb-context")).to_have_text(
-        "hydrolog_station-series_example.csv · 3 lata (2019–2023)"
+        "hydrolog_station-series_example.csv · 5 lat (2019–2023)"
     )
     # Nothing but the APIs of hydrolog server (its catalog) and of Statystyk (the runs),
     # the deployment and the daily totals
