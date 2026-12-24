@@ -255,8 +255,9 @@ COMMANDS: tuple[Command, ...] = (
                 exclusive_minimum=0,
             ),
             Option(
-                name="lutz_urban_pct",
+                name="lutz_urban_percent",
                 type="number",
+                deprecated_names=("lutz_urban_pct",),
                 description_pl=(
                     "Lutz: udział terenów zurbanizowanych U [%]; 0–100; domyślnie 0."
                 ),
@@ -266,8 +267,9 @@ COMMANDS: tuple[Command, ...] = (
                 unit="%",
             ),
             Option(
-                name="lutz_forest_pct",
+                name="lutz_forest_percent",
                 type="number",
+                deprecated_names=("lutz_forest_pct",),
                 description_pl=(
                     "Lutz: udział terenów leśnych W [%]; 0–100; domyślnie 0."
                 ),
@@ -350,7 +352,7 @@ COMMANDS: tuple[Command, ...] = (
                 "rejected."
             ),
             "Lutz needs lutz_centroid_length_km <= lutz_length_km.",
-            "Lutz needs lutz_urban_pct + lutz_forest_pct <= 100.",
+            "Lutz needs lutz_urban_percent + lutz_forest_percent <= 100.",
             "Check `notices` in the result.",
         ),
         rules_pl=(
@@ -359,7 +361,7 @@ COMMANDS: tuple[Command, ...] = (
                 "odrzucane."
             ),
             "Lutz wymaga lutz_centroid_length_km <= lutz_length_km.",
-            "Lutz wymaga lutz_urban_pct + lutz_forest_pct <= 100.",
+            "Lutz wymaga lutz_urban_percent + lutz_forest_percent <= 100.",
             "Sprawdź `notices` w wyniku.",
         ),
         errors=("validation_error",),
@@ -399,8 +401,8 @@ COMMANDS: tuple[Command, ...] = (
                 "lutz_centroid_length_km": 4.5,
                 "lutz_slope_m_per_m": 0.023,
                 "lutz_manning_n": 0.035,
-                "lutz_forest_pct": 30.0,
-                "lutz_urban_pct": 5.0,
+                "lutz_forest_percent": 30.0,
+                "lutz_urban_percent": 5.0,
             },
             {
                 "area_km2": 1.3,

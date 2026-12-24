@@ -6,8 +6,8 @@ of ``stats``, ``hydrometrics`` and ``network`` need:
 * loading a series from inline values or a file, dropping its missing values with a
   notice (:func:`load_valid_series`) and requiring a minimum number of observations
   (:func:`require_count`) or a value at all (:func:`require_values`);
-* the reference period of a dated series: the hydrological years ``first_year`` to
-  ``  last_year`` (:func:`check_years`, :func:`select_years`), the years of it that the
+* the reference period of a dated series: its hydrological years
+  (:func:`select_years`), the years of it that the
   record cuts (:func:`cut_years_of`), the annual extremes of those that count
   (:func:`extremes_of_years`), what to tell of the years used and left out
   (:func:`year_notices`) and the notice of a period shorter than the
@@ -46,7 +46,6 @@ __all__ = [
     "check_choice",
     "cut_years_of",
     "check_open_unit_interval",
-    "check_years",
     "drop_missing",
     "extremes_of_years",
     "half_year_notices",
@@ -83,7 +82,7 @@ def check_choice(option: str, value: str, allowed: Sequence[str]) -> str:
     Raises
     ------
     InvalidParameterError
-        If ``value`` is not allowed (``details``: ``option``, ``reason="choice"``,
+        If ``value`` is not allowed (``details``: ``option``, ``reason="not_allowed"``,
         ``allowed``, ``value``).
     """
     if value not in allowed:
@@ -92,7 +91,7 @@ def check_choice(option: str, value: str, allowed: Sequence[str]) -> str:
             f"Option {option!r}: {value!r} is not one of: {listed}",
             details={
                 "option": option,
-                "reason": "choice",
+                "reason": "not_allowed",
                 "allowed": list(allowed),
                 "value": str(value),
             },
@@ -130,7 +129,7 @@ def check_open_unit_interval(option: str, value: float) -> float:
         raise InvalidParameterError(
             f"Option {option!r}: must be a number in the open interval (0, 1), "
             f"got {value!r}",
-            details={"option": option, "reason": "range", "value": str(value)},
+            details={"option": option, "reason": "out_of_range", "value": str(value)},
         )
     return number
 
@@ -292,28 +291,6 @@ def require_values(series: Series) -> Series:
     return series
 
 
-def check_years(first_year: int | None, last_year: int | None) -> None:
-    """Require ``first_year`` not after ``last_year`` when both are given.
-
-    Raises
-    ------
-    InvalidParameterError
-        If ``first_year > last_year`` (``details``: ``option`` ``first_year``,
-        ``reason`` ``range``, ``first_year``, ``last_year``).
-    """
-    if first_year is not None and last_year is not None and first_year > last_year:
-        raise InvalidParameterError(
-            f"Option 'first_year' ({first_year}) is after 'last_year' ({last_year})",
-            details={
-                "option": "first_year",
-                "reason": "range",
-                "first_year": first_year,
-                "last_year": last_year,
-            },
-            hint="Give the first hydrological year of the period, then the last.",
-        )
-
-
 def select_years(
     series: Series, first_year: int | None, last_year: int | None
 ) -> Series:
@@ -336,18 +313,15 @@ def select_years(
 
     Raises
     ------
-    InvalidParameterError
-        If ``first_year`` is after ``last_year``.
     CalculationError
         If no day of those years has a value (``details.reason``
         ``no_values_in_period``, ``first_year``, ``last_year`` and ``available``,
         the first and last year with a value).
     """
-    check_years(first_year, last_year)
     if series.dates is None:
         raise InvalidParameterError(
             "The series has no dates",
-            details={"option": "dates", "reason": "required"},
+            details={"option": "dates", "reason": "missing_option"},
         )
     years = hydrological_year(series.dates)
     keep = np.ones(len(series), dtype=bool)

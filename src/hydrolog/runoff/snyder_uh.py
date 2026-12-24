@@ -1646,7 +1646,7 @@ class SnyderUH:
         ------
         InvalidParameterError
             If ``percent`` is neither 50 nor 75 (``details``: ``option="percent"``,
-            ``reason="choice"``, ``allowed=[50, 75]``, ``value``), or the spec
+            ``reason="not_allowed"``, ``allowed=[50, 75]``, ``value``), or the spec
             refuses an input.
 
         Notes
@@ -1662,7 +1662,7 @@ class SnyderUH:
                 f"got {percent}",
                 details={
                     "option": "percent",
-                    "reason": "choice",
+                    "reason": "not_allowed",
                     "allowed": [50, 75],
                     "value": str(percent),
                 },

@@ -136,7 +136,7 @@ def check_rating(
     for name, values in columns:
         if values.ndim != 1:
             return TableProblem(
-                name, "type", f"{name} must be a flat list of numbers", {}
+                name, "wrong_type", f"{name} must be a flat list of numbers", {}
             )
     rows = len(storage_m3)
     for name, values in columns[1:]:
@@ -219,8 +219,8 @@ def rating_arrays(
     ------
     InvalidParameterError
         With ``details.option`` the column (``storage_m3``, ``outflow_m3s`` or
-        ``stage_m``) and ``details.reason`` ``type`` when it holds no numbers, or the
-        rule of :func:`check_rating` that the table breaks.
+        ``stage_m``) and ``details.reason`` ``wrong_type`` when it holds no numbers, or
+        the rule of :func:`check_rating` that the table breaks.
     """
     storage = as_array(storage_m3, "storage_m3")
     outflow = as_array(outflow_m3s, "outflow_m3s")
@@ -421,7 +421,7 @@ class LevelPoolReach(Reach):
                 f"the table ({lowest:g} m3/s)",
                 details={
                     "option": "initial_outflow_m3s",
-                    "reason": "minimum",
+                    "reason": "out_of_range",
                     "minimum": lowest,
                     "value": initial_outflow_m3s,
                 },
@@ -434,7 +434,7 @@ class LevelPoolReach(Reach):
                 f"the table ({highest:g} m3/s)",
                 details={
                     "option": "initial_outflow_m3s",
-                    "reason": "maximum",
+                    "reason": "out_of_range",
                     "maximum": highest,
                     "value": initial_outflow_m3s,
                 },

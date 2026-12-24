@@ -33,7 +33,8 @@ subcatchment    ``times_min`` with ``discharge_m3s`` (inline), or ``value_column
                 checked by the library, with the errors of its classes)
 reach           ``method`` (``lag``, ``muskingum``, ``muskingum-cunge``, ``cascade`` or
                 ``level-pool``), the options of ``route <method>`` that describe the
-                element (:func:`hydrolog.catalog.groups.route.model_options`, validated
+                element under the names of the document
+                (:func:`hydrolog.catalog.groups.route.model_options`, validated
                 by their catalog declaration), ``initial_outflow_m3s``, ``extend_min``
 reservoir       the options of ``route level-pool``, ``initial_outflow_m3s``,
                 ``extend_min``
@@ -59,9 +60,9 @@ What is wrong with the document is an :class:`~hydrolog.exceptions.InputDataErro
 ``details.path`` when it comes from a file and an
 :class:`~hydrolog.exceptions.InvalidParameterError` with ``details.option`` ``network``
 when it is inline. ``details.reason`` says what: ``shape``, ``unknown_schema``,
-``unknown_field``, ``unknown_method``, ``missing_field``, ``type``, ``conflict``,
+``unknown_field``, ``unknown_method``, ``missing_field``, ``wrong_type``, ``conflict``,
 ``inline_file``, ``path_outside``, the reason of the option that breaks its declaration
-(``minimum``, ``choice``...) or of the element that refuses it (``one_of``,
+(``out_of_range``, ``not_allowed``...) or of the element that refuses it (``one_of``,
 ``unstable_timestep``...), and the structure reasons of
 :class:`~hydrolog.routing.RoutingNetwork` (``unknown_upstream``, ``cycle``,
 ``several_downstream``, ``no_outlet``...) and the refusal of an id that names a file
@@ -84,13 +85,14 @@ from szkarpawa import Option, cite
 
 from hydrolog._attribution import lines_of_document
 from hydrolog.catalog.groups.route import (
-    DISCHARGE_M3S,
+    DISCHARGE_M3_PER_S,
     EXTEND_MIN,
-    INITIAL_OUTFLOW_M3S,
+    INITIAL_OUTFLOW_M3_PER_S,
     MODEL_METHODS,
     NETWORK,
     TIMES_MIN,
     VALUE_COLUMN,
+    as_field,
     model_options,
 )
 from hydrolog.catalog.inputs import (
@@ -110,8 +112,10 @@ __all__ = ["LoadedNetwork", "load_network", "load_structure"]
 
 _COMMON: Final = ("id", "type", "from", "description", "position")
 """The fields of every node; the library checks the description and the position."""
-_RUN_FIELDS: Final = (INITIAL_OUTFLOW_M3S.name, EXTEND_MIN.name)
-_SOURCE_FIELDS: Final = (TIMES_MIN.name, DISCHARGE_M3S.name, VALUE_COLUMN.name)
+_DISCHARGE: Final = as_field(DISCHARGE_M3_PER_S)
+_INITIAL_OUTFLOW: Final = as_field(INITIAL_OUTFLOW_M3_PER_S)
+_RUN_FIELDS: Final = (_INITIAL_OUTFLOW.name, EXTEND_MIN.name)
+_SOURCE_FIELDS: Final = (TIMES_MIN.name, _DISCHARGE.name, VALUE_COLUMN.name)
 _MADE_FIELDS: Final = ("watershed", "runoff", "rainfall")
 _KEPT: Final = frozenset({"timestep_mismatch", "start_mismatch"})
 """Reasons of :class:`RoutingNetwork` that stay ``validation_error`` (data facts)."""
@@ -219,7 +223,7 @@ class _Reader:
             if method is not None:
                 fields["method"] = method
             fields.update(self._element(node_id, method or "level-pool", entry))
-            for option in (INITIAL_OUTFLOW_M3S, EXTEND_MIN):
+            for option in (_INITIAL_OUTFLOW, EXTEND_MIN):
                 value = entry.get(option.name)
                 if value is not None:
                     fields[option.name] = float(self._normalize(node_id, option, value))
@@ -337,10 +341,10 @@ class _Reader:
     def _hydrograph(self, node_id: str, entry: Mapping[str, Any]) -> dict[str, Any]:
         """Return the discharges of a subcatchment, inline: from the node or a file."""
         times = entry.get(TIMES_MIN.name)
-        values = entry.get(DISCHARGE_M3S.name)
+        values = entry.get(_DISCHARGE.name)
         column = entry.get(VALUE_COLUMN.name)
         if times is not None or values is not None:
-            absent = TIMES_MIN.name if times is None else DISCHARGE_M3S.name
+            absent = TIMES_MIN.name if times is None else _DISCHARGE.name
             if times is None or values is None:
                 self.where.fail(
                     f"Node {node_id!r} needs '{absent}' next to the other inline list",
@@ -357,19 +361,19 @@ class _Reader:
                     field=VALUE_COLUMN.name,
                 )
             minutes = self._normalize(node_id, TIMES_MIN, times)
-            flows = self._normalize(node_id, DISCHARGE_M3S, values)
+            flows = self._normalize(node_id, _DISCHARGE, values)
             if len(minutes) == len(flows):  # the library refuses the others
                 try:
                     refuse_gaps(
                         np.asarray(flows, dtype=np.float64),
                         "Q",
-                        option=DISCHARGE_M3S.name,
+                        option=_DISCHARGE.name,
                         at=np.asarray(minutes, dtype=np.float64),
                         at_name="first_time_min",
                     )
                 except InvalidParameterError as exc:
                     self.where.convert(exc, node_id)
-            return {TIMES_MIN.name: minutes, DISCHARGE_M3S.name: flows}
+            return {TIMES_MIN.name: minutes, _DISCHARGE.name: flows}
         table = self._inflows(node_id)
         name = (
             node_id
@@ -386,7 +390,7 @@ class _Reader:
             ) from exc
         return {
             TIMES_MIN.name: hydrograph.times_min.tolist(),
-            DISCHARGE_M3S.name: hydrograph.discharge_m3s.tolist(),
+            _DISCHARGE.name: hydrograph.discharge_m3s.tolist(),
         }
 
     def _element(

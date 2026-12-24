@@ -825,7 +825,7 @@ def annual_extremes_from_half_years(
     if kind not in ("max", "min"):
         raise InvalidParameterError(
             f"kind must be 'max' or 'min', got {kind!r}",
-            details={"option": "kind", "reason": "choice", "value": str(kind)},
+            details={"option": "kind", "reason": "not_allowed", "value": str(kind)},
         )
     winter, summer = half_years.winter, half_years.summer
     if kind == "max":

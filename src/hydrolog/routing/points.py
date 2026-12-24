@@ -123,8 +123,8 @@ class ControlPoint:
     Raises
     ------
     InvalidParameterError
-        With ``details.reason`` ``type`` if the id is not a string or the subcatchment
-        is not a :class:`~hydrolog.routing.Subcatchment`.
+        With ``details.reason`` ``wrong_type`` if the id is not a string or the
+        subcatchment is not a :class:`~hydrolog.routing.Subcatchment`.
     """
 
     id: str
@@ -135,7 +135,7 @@ class ControlPoint:
         if not isinstance(self.id, str):
             fail(
                 f"The id of a point must be a string, not {type(self.id).__name__}",
-                reason="type",
+                reason="wrong_type",
                 field="id",
             )
         if self.subcatchment is not None and not isinstance(
@@ -144,7 +144,7 @@ class ControlPoint:
             fail(
                 f"Point {self.id!r}: the subcatchment must be a Subcatchment, not "
                 f"{type(self.subcatchment).__name__}",
-                reason="type",
+                reason="wrong_type",
                 field="subcatchment",
                 point_id=self.id,
             )
@@ -184,7 +184,7 @@ def _channel(value: object, owner: str, field: str) -> Channel:
     fail(
         f"The {field} of {owner!r} must be a Channel or a Reach, not "
         f"{type(value).__name__}",
-        reason="type",
+        reason="wrong_type",
         field=field,
         point_id=owner,
         hint="A Reach is wrapped in a channel; a Channel is used as it is.",
@@ -251,10 +251,11 @@ class ControlPointNetwork:
     Raises
     ------
     InvalidParameterError
-        With ``details.reason`` ``type`` if ``outlet`` is not an :class:`OutletPoint`;
-        ``no_inflow`` if the outlet has no subcatchment; the reasons of a network
-        (:class:`~hydrolog.routing.RoutingNetwork`) for a subcatchment that cannot be
-        routed (``missing_field`` for a rain that is nowhere, ``invalid_id``...).
+        With ``details.reason`` ``wrong_type`` if ``outlet`` is not an
+        :class:`OutletPoint`; ``no_inflow`` if the outlet has no subcatchment; the
+        reasons of a network (:class:`~hydrolog.routing.RoutingNetwork`) for a
+        subcatchment that cannot be routed (``missing_field`` for a rain that is
+        nowhere, ``invalid_id``...).
 
     Notes
     -----
@@ -303,7 +304,7 @@ class ControlPointNetwork:
         if not isinstance(outlet, OutletPoint):
             fail(
                 f"The network starts with an OutletPoint, not {type(outlet).__name__}",
-                reason="type",
+                reason="wrong_type",
                 field="outlet",
                 hint="The outlet is the first point: OutletPoint(id, subcatchment).",
             )
@@ -458,14 +459,15 @@ class ControlPointNetwork:
         Raises
         ------
         InvalidParameterError
-            With ``details.reason`` ``type``, ``unknown_point``, ``duplicate_node``,
-            ``not_upstream`` (a place of ``upstream`` that does not flow into
-            ``downstream``), ``no_inflow`` and the reasons of a network (see the class).
+            With ``details.reason`` ``wrong_type``, ``unknown_point``,
+            ``duplicate_node``, ``not_upstream`` (a place of ``upstream`` that does not
+            flow into ``downstream``), ``no_inflow`` and the reasons of a network (see
+            the class).
         """
         if isinstance(point, OutletPoint) or not isinstance(point, ControlPoint):
             fail(
                 f"A point is a ControlPoint, not {type(point).__name__}",
-                reason="type",
+                reason="wrong_type",
                 field="point",
                 hint="The outlet is given when the network is made.",
             )
@@ -528,9 +530,9 @@ class ControlPointNetwork:
         Raises
         ------
         InvalidParameterError
-            With ``details.reason`` ``type``, ``unknown_point``, ``duplicate_node``,
-            ``no_channel`` (``on_channel_of`` is the outlet) and the reasons of a
-            network.
+            With ``details.reason`` ``wrong_type``, ``unknown_point``,
+            ``duplicate_node``, ``no_channel`` (``on_channel_of`` is the outlet) and the
+            reasons of a network.
         """
         above = self._place(on_channel_of, "on_channel_of")
         if above.downstream is None:
@@ -575,8 +577,8 @@ class ControlPointNetwork:
         Raises
         ------
         InvalidParameterError
-            With ``details.reason`` ``unknown_point``, ``type``, ``not_a_point`` (a
-            confluence has no area), ``no_inflow`` and the reasons of a network.
+            With ``details.reason`` ``unknown_point``, ``wrong_type``, ``not_a_point``
+            (a confluence has no area), ``no_inflow`` and the reasons of a network.
         """
         place = self._place(point_id)
         if place.kind == "confluence":
@@ -590,7 +592,7 @@ class ControlPointNetwork:
             fail(
                 f"The subcatchment of {point_id!r} must be a Subcatchment, not "
                 f"{type(subcatchment).__name__}",
-                reason="type",
+                reason="wrong_type",
                 field="subcatchment",
                 point_id=point_id,
             )
@@ -693,7 +695,7 @@ class ControlPointNetwork:
         if not isinstance(new_id, str):
             fail(
                 f"An id must be a string, not {type(new_id).__name__}",
-                reason="type",
+                reason="wrong_type",
                 field="id",
             )
         check_unique([*self._places, new_id])

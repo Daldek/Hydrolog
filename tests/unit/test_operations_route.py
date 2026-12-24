@@ -8,6 +8,7 @@ import numpy as np
 import pytest
 from szkarpawa import Notice, OperationOutput
 
+from hydrolog.catalog.groups.route import FIELD_NAMES
 from hydrolog.catalog.inputs import load_hydrograph
 from hydrolog.exceptions import (
     CalculationError,
@@ -69,7 +70,18 @@ FLOOD = [0.0, 10.0, 40.0, 90.0, 60.0, 30.0, 10.0, 0.0]
 
 def inline(**options):
     """The options of ``route lag`` for the inline flood."""
-    return {"lag_min": 25.0, "times_min": TIMES, "discharge_m3s": FLOOD, **options}
+    return {"lag_min": 25.0, "times_min": TIMES, "discharge_m3_per_s": FLOOD, **options}
+
+
+def fields_of(options):
+    """The options under the names of the arguments of the class."""
+    return {FIELD_NAMES.get(name, name): value for name, value in options.items()}
+
+
+def assert_the_same_words(via_command, via_class):
+    command, by_class = via_command.value.details, via_class.value.details
+    assert by_class["reason"] == command["reason"]
+    assert by_class["option"] == FIELD_NAMES.get(command["option"], command["option"])
 
 
 def run(**options) -> OperationOutput:
@@ -119,7 +131,7 @@ class TestResult:
         ]
 
     def test_the_run_options_reach_the_model(self):
-        result = run(initial_outflow_m3s=5.0, extend_min=0.0).result
+        result = run(initial_outflow_m3_per_s=5.0, extend_min=0.0).result
 
         assert result.extension_min == 0.0
         assert result.outflow_m3s[0] == 5.0
@@ -131,18 +143,18 @@ class TestResult:
         inline_lists = route_lag(
             lag_min=30.0,
             times_min=hydrograph.times_min.tolist(),
-            discharge_m3s=hydrograph.discharge_m3s.tolist(),
+            discharge_m3_per_s=hydrograph.discharge_m3s.tolist(),
         ).result
 
         assert from_file.to_dict() == inline_lists.to_dict()
 
     def test_a_bad_parameter_or_table_is_a_validation_error(self):
         with pytest.raises(InvalidParameterError) as caught:
-            route_lag(lag_min=0.0, times_min=TIMES, discharge_m3s=FLOOD)
+            route_lag(lag_min=0.0, times_min=TIMES, discharge_m3_per_s=FLOOD)
         assert caught.value.details["option"] == "lag_min"
 
         with pytest.raises(InvalidParameterError) as caught:
-            route_lag(lag_min=10.0, times_min=[0, 10, 25], discharge_m3s=[1, 2, 3])
+            route_lag(lag_min=10.0, times_min=[0, 10, 25], discharge_m3_per_s=[1, 2, 3])
         assert caught.value.details["reason"] == "irregular_step"
 
     def test_a_bad_file_is_a_data_error(self, tmp_path):
@@ -222,7 +234,7 @@ class TestOutputFile:
             route_lag(
                 lag_min=10.0,
                 times_min=[0, 10, 25],
-                discharge_m3s=[1, 2, 3],
+                discharge_m3_per_s=[1, 2, 3],
                 output=target,
             )
 
@@ -299,10 +311,10 @@ class TestRouteMuskingum:
     def iowa(self, **options) -> OperationOutput:
         return route_muskingum(
             k_min=IOWA_K_MIN,
-            x=IOWA_X,
+            muskingum_x=IOWA_X,
             subreaches=1,
             times_min=IOWA_TIMES_MIN,
-            discharge_m3s=IOWA_INFLOW,
+            discharge_m3_per_s=IOWA_INFLOW,
             extend_min=0.0,
             **options,
         )
@@ -340,7 +352,9 @@ class TestRouteMuskingum:
 
     def test_the_notices_of_a_divided_step_become_catalog_notices(self):
         # K = 0.4 steps: no whole number of sub-reaches fits, the step is halved
-        output = route_muskingum(k_min=4.0, x=0.2, times_min=TIMES, discharge_m3s=FLOOD)
+        output = route_muskingum(
+            k_min=4.0, muskingum_x=0.2, times_min=TIMES, discharge_m3_per_s=FLOOD
+        )
 
         assert output.result.parameters["substeps"] == 2
         assert all(isinstance(notice, Notice) for notice in output.notices)
@@ -352,7 +366,11 @@ class TestRouteMuskingum:
     def test_a_number_of_sub_reaches_outside_the_window_is_a_validation_error(self):
         with pytest.raises(InvalidParameterError) as caught:
             route_muskingum(
-                k_min=60.0, x=0.2, subreaches=2, times_min=TIMES, discharge_m3s=FLOOD
+                k_min=60.0,
+                muskingum_x=0.2,
+                subreaches=2,
+                times_min=TIMES,
+                discharge_m3_per_s=FLOOD,
             )
 
         details = caught.value.details
@@ -365,16 +383,18 @@ class TestRouteMuskingum:
     def test_the_outflow_file_is_the_inflow_of_the_next_reach(self, tmp_path):
         target = tmp_path / "upstream.csv"
         first = route_muskingum(
-            k_min=40.0, x=0.2, input_file=FLOOD_INFLOW, output=target
+            k_min=40.0, muskingum_x=0.2, input_file=FLOOD_INFLOW, output=target
         )
         series = load_hydrograph(input_file=target)
 
-        from_file = route_muskingum(k_min=30.0, x=0.1, input_file=target).result
+        from_file = route_muskingum(
+            k_min=30.0, muskingum_x=0.1, input_file=target
+        ).result
         from_memory = route_muskingum(
             k_min=30.0,
-            x=0.1,
+            muskingum_x=0.1,
             times_min=series.times_min.tolist(),
-            discharge_m3s=series.discharge_m3s.tolist(),
+            discharge_m3_per_s=series.discharge_m3s.tolist(),
         ).result
 
         assert first.result.outflow_m3s is None
@@ -384,8 +404,8 @@ class TestRouteMuskingum:
     @pytest.mark.parametrize(
         ("name", "value"),
         [
-            ("x", 0.51),
-            ("x", -0.01),
+            ("muskingum_x", 0.51),
+            ("muskingum_x", -0.01),
             ("k_min", 0.0),
             ("k_min", -5.0),
             ("subreaches", 0),
@@ -395,25 +415,24 @@ class TestRouteMuskingum:
     def test_the_command_and_the_class_refuse_a_value_in_the_same_words(
         self, name, value
     ):
-        options = {"k_min": 60.0, "x": 0.2, **{name: value}}
+        options = {"k_min": 60.0, "muskingum_x": 0.2, **{name: value}}
 
         with pytest.raises(InvalidParameterError) as via_command:
             TOOL.run_command(
                 "route muskingum",
-                {**options, "times_min": TIMES, "discharge_m3s": FLOOD},
+                {**options, "times_min": TIMES, "discharge_m3_per_s": FLOOD},
             )
         with pytest.raises(InvalidParameterError) as via_class:
-            MuskingumReach(**options)
+            MuskingumReach(**fields_of(options))
 
-        for key in ("option", "reason"):
-            assert via_class.value.details[key] == via_command.value.details[key]
+        assert_the_same_words(via_command, via_class)
 
     def test_an_example_option_set_gives_a_valid_envelope(self, tmp_path):
         envelope = TOOL.run_command(
             "route muskingum",
             {
                 "k_min": 40.0,
-                "x": 0.2,
+                "muskingum_x": 0.2,
                 "input_file": str(FLOOD_INFLOW),
                 "output": str(tmp_path / "outflow.csv"),
             },
@@ -453,7 +472,7 @@ class TestRouteMuskingumCunge:
             "times_min": [
                 NEH17_4_START_MIN + NEH17_4_STEP_MIN * i for i in range(count)
             ],
-            "discharge_m3s": [q * CFS_M3S for q in NEH17_4_INFLOW_CFS],
+            "discharge_m3_per_s": [q * CFS_M3S for q in NEH17_4_INFLOW_CFS],
             "extend_min": 0.0,
             **options,
         }
@@ -489,7 +508,7 @@ class TestRouteMuskingumCunge:
             bottom_width_m=15.0 * FT_M,
             side_slope_m_per_m=2.0,
             times_min=[NEH17_4_START_MIN + NEH17_4_STEP_MIN * i for i in range(37)],
-            discharge_m3s=[q * CFS_M3S for q in NEH17_4_INFLOW_CFS],
+            discharge_m3_per_s=[q * CFS_M3S for q in NEH17_4_INFLOW_CFS],
             extend_min=0.0,
         )
 
@@ -518,11 +537,12 @@ class TestRouteMuskingumCunge:
         with pytest.raises(InvalidParameterError) as caught:
             TOOL.run_command(
                 "route muskingum-cunge",
-                {**options, "times_min": TIMES, "discharge_m3s": FLOOD},
+                {**options, "times_min": TIMES, "discharge_m3_per_s": FLOOD},
             )
 
         details = caught.value.details
-        assert details["reason"] == "one_of"
+        reason = "one_of" if given is None else "missing_option"
+        assert details["reason"] == reason
         assert details["groups"] == [
             ["manning_n", "bottom_width_m"],
             ["celerity_m_per_s", "top_width_m"],
@@ -540,7 +560,7 @@ class TestRouteMuskingumCunge:
             (SECTION, "side_slope_m_per_m", -0.5),
             (WAVE, "celerity_m_per_s", 0.0),
             (WAVE, "top_width_m", -3.0),
-            (WAVE, "reference_discharge_m3s", 0.0),
+            (WAVE, "reference_discharge_m3_per_s", 0.0),
         ],
     )
     def test_the_command_and_the_class_refuse_a_value_in_the_same_words(
@@ -551,13 +571,12 @@ class TestRouteMuskingumCunge:
         with pytest.raises(InvalidParameterError) as via_command:
             TOOL.run_command(
                 "route muskingum-cunge",
-                {**options, "times_min": TIMES, "discharge_m3s": FLOOD},
+                {**options, "times_min": TIMES, "discharge_m3_per_s": FLOOD},
             )
         with pytest.raises(InvalidParameterError) as via_class:
-            MuskingumCungeReach(**options)
+            MuskingumCungeReach(**fields_of(options))
 
-        for key in ("option", "reason"):
-            assert via_class.value.details[key] == via_command.value.details[key]
+        assert_the_same_words(via_command, via_class)
 
     def test_a_short_flat_reach_is_routed_as_a_reservoir_with_a_warning(self):
         # D = 200 / (60 * 0.0002 * 1) = 16,667 m against a 100 m reach: no grid
@@ -568,9 +587,9 @@ class TestRouteMuskingumCunge:
                 "slope_m_per_m": 0.0002,
                 "celerity_m_per_s": 1.0,
                 "top_width_m": 60.0,
-                "reference_discharge_m3s": 200.0,
+                "reference_discharge_m3_per_s": 200.0,
                 "times_min": TIMES,
-                "discharge_m3s": FLOOD,
+                "discharge_m3_per_s": FLOOD,
             },
         ).to_dict()
 
@@ -611,7 +630,7 @@ class TestRouteCascade:
             n=1,
             k_min=10.0,
             times_min=[0, 10, 20, 30, 40, 50],
-            discharge_m3s=[0.0, 1.0, 0.0, 0.0, 0.0, 0.0],
+            discharge_m3_per_s=[0.0, 1.0, 0.0, 0.0, 0.0, 0.0],
             extend_min=0.0,
         )
 
@@ -634,7 +653,9 @@ class TestRouteCascade:
     def test_a_step_far_longer_than_the_storage_constant_is_routed_as_it_is(self):
         # TIMES has a step of 10 min: ten storage constants, where a recurrence would
         # be unstable or would have to divide the step
-        output = route_cascade(n=2, k_min=1.0, times_min=TIMES, discharge_m3s=FLOOD)
+        output = route_cascade(
+            n=2, k_min=1.0, times_min=TIMES, discharge_m3_per_s=FLOOD
+        )
 
         result = output.result
         assert result.parameters["timestep_over_k"] == 10.0
@@ -650,10 +671,10 @@ class TestRouteCascade:
             length_km=12.0,
             celerity_m_per_s=2.0,
             times_min=TIMES,
-            discharge_m3s=FLOOD,
+            discharge_m3_per_s=FLOOD,
         ).result
         by_storage = route_cascade(
-            n=4, k_min=25.0, times_min=TIMES, discharge_m3s=FLOOD
+            n=4, k_min=25.0, times_min=TIMES, discharge_m3_per_s=FLOOD
         ).result
 
         np.testing.assert_allclose(
@@ -689,11 +710,12 @@ class TestRouteCascade:
         with pytest.raises(InvalidParameterError) as caught:
             TOOL.run_command(
                 "route cascade",
-                {**options, "times_min": TIMES, "discharge_m3s": FLOOD},
+                {**options, "times_min": TIMES, "discharge_m3_per_s": FLOOD},
             )
 
         details = caught.value.details
-        assert details["reason"] == "one_of"
+        reason = "one_of" if given is None else "missing_option"
+        assert details["reason"] == reason
         assert details["groups"] == [["k_min"], ["length_km", "celerity_m_per_s"]]
         if given is not None:
             assert details["given"] == given
@@ -716,7 +738,7 @@ class TestRouteCascade:
         with pytest.raises(InvalidParameterError) as via_command:
             TOOL.run_command(
                 "route cascade",
-                {**options, "times_min": TIMES, "discharge_m3s": FLOOD},
+                {**options, "times_min": TIMES, "discharge_m3_per_s": FLOOD},
             )
         with pytest.raises(InvalidParameterError) as via_class:
             CascadeReach(**options)
@@ -781,9 +803,9 @@ class TestRouteLevelPool:
 
         result = route_level_pool(
             storage_m3=table["storage_m3"],
-            outflow_m3s=table["outflow_m3s"],
+            outflow_m3_per_s=table["outflow_m3s"],
             times_min=[30.0 * i for i in range(len(ordinates))],
-            discharge_m3s=[cfs * CFS_M3S for cfs in ordinates],
+            discharge_m3_per_s=[cfs * CFS_M3S for cfs in ordinates],
             extend_min=0.0,
         ).result
 
@@ -801,9 +823,9 @@ class TestRouteLevelPool:
         from_file = route_level_pool(rating_file=NEH_RATING, input_file=NEH_INFLOW)
         inline_lists = route_level_pool(
             storage_m3=table["storage_m3"],
-            outflow_m3s=table["outflow_m3s"],
+            outflow_m3_per_s=table["outflow_m3s"],
             times_min=inflow["time_min"],
-            discharge_m3s=inflow["discharge_m3s"],
+            discharge_m3_per_s=inflow["discharge_m3s"],
         )
 
         assert from_file.result.to_dict() == inline_lists.result.to_dict()
@@ -834,9 +856,9 @@ class TestRouteLevelPool:
         # K = dS/dO = 3,600 s, so the step may be 2 K = 120 min: 300 min takes 3 parts
         output = route_level_pool(
             storage_m3=[0.0, 3600.0],
-            outflow_m3s=[0.0, 1.0],
+            outflow_m3_per_s=[0.0, 1.0],
             times_min=[0.0, 300.0, 600.0, 900.0],
-            discharge_m3s=[0.0, 0.5, 0.5, 0.0],
+            discharge_m3_per_s=[0.0, 0.5, 0.5, 0.0],
         )
 
         assert output.result.parameters["substeps"] == 3
@@ -846,19 +868,19 @@ class TestRouteLevelPool:
     @pytest.mark.parametrize(
         ("options", "given", "missing"),
         [
-            ({}, [], ["storage_m3", "outflow_m3s"]),
-            ({"storage_m3": [0.0, 1.0]}, ["storage_m3"], ["outflow_m3s"]),
-            ({"outflow_m3s": [0.0, 1.0]}, ["outflow_m3s"], ["storage_m3"]),
+            ({}, [], ["storage_m3", "outflow_m3_per_s"]),
+            ({"storage_m3": [0.0, 1.0]}, ["storage_m3"], ["outflow_m3_per_s"]),
+            ({"outflow_m3_per_s": [0.0, 1.0]}, ["outflow_m3_per_s"], ["storage_m3"]),
             (
                 {
                     "storage_m3": [0.0, 1.0],
-                    "outflow_m3s": [0.0, 1.0],
+                    "outflow_m3_per_s": [0.0, 1.0],
                     "rating_file": str(NEH_RATING),
                 },
-                ["storage_m3", "outflow_m3s", "rating_file"],
+                ["storage_m3", "outflow_m3_per_s", "rating_file"],
                 None,
             ),
-            ({"stage_m": [0.0, 1.0]}, [], ["storage_m3", "outflow_m3s"]),
+            ({"stage_m": [0.0, 1.0]}, [], ["storage_m3", "outflow_m3_per_s"]),
         ],
         ids=["none", "storage only", "outflow only", "both", "stage only"],
     )
@@ -866,12 +888,16 @@ class TestRouteLevelPool:
         with pytest.raises(InvalidParameterError) as caught:
             TOOL.run_command(
                 "route level-pool",
-                {**options, "times_min": TIMES, "discharge_m3s": FLOOD},
+                {**options, "times_min": TIMES, "discharge_m3_per_s": FLOOD},
             )
 
         details = caught.value.details
-        assert details["reason"] == "one_of"
-        assert details["groups"] == [["storage_m3", "outflow_m3s"], ["rating_file"]]
+        reason = "one_of" if missing is None else "missing_option"
+        assert details["reason"] == reason
+        assert details["groups"] == [
+            ["storage_m3", "outflow_m3_per_s"],
+            ["rating_file"],
+        ]
         assert details["given"] == given
         assert details.get("missing") == missing
 
@@ -886,13 +912,13 @@ class TestRouteLevelPool:
     @pytest.mark.parametrize(
         "table",
         [
-            {"storage_m3": [0, 10, 5], "outflow_m3s": [0, 1, 2]},
-            {"storage_m3": [0, 10, 20], "outflow_m3s": [0, 2, 1]},
-            {"storage_m3": [0, 10, 10], "outflow_m3s": [0, 1, 1]},
-            {"storage_m3": [0, 10, 20], "outflow_m3s": [0, 1]},
-            {"storage_m3": [0], "outflow_m3s": [0]},
-            {"storage_m3": [0, 10], "outflow_m3s": [0, 1], "stage_m": [1, 0]},
-            {"storage_m3": [0, 10], "outflow_m3s": [0, 1], "subreaches": 0},
+            {"storage_m3": [0, 10, 5], "outflow_m3_per_s": [0, 1, 2]},
+            {"storage_m3": [0, 10, 20], "outflow_m3_per_s": [0, 2, 1]},
+            {"storage_m3": [0, 10, 10], "outflow_m3_per_s": [0, 1, 1]},
+            {"storage_m3": [0, 10, 20], "outflow_m3_per_s": [0, 1]},
+            {"storage_m3": [0], "outflow_m3_per_s": [0]},
+            {"storage_m3": [0, 10], "outflow_m3_per_s": [0, 1], "stage_m": [1, 0]},
+            {"storage_m3": [0, 10], "outflow_m3_per_s": [0, 1], "subreaches": 0},
         ],
         ids=[
             "storage decreasing",
@@ -908,13 +934,12 @@ class TestRouteLevelPool:
         with pytest.raises(InvalidParameterError) as via_command:
             TOOL.run_command(
                 "route level-pool",
-                {**table, "times_min": TIMES, "discharge_m3s": FLOOD},
+                {**table, "times_min": TIMES, "discharge_m3_per_s": FLOOD},
             )
         with pytest.raises(InvalidParameterError) as via_class:
-            LevelPoolReach(**table)
+            LevelPoolReach(**fields_of(table))
 
-        for key in ("option", "reason"):
-            assert via_class.value.details[key] == via_command.value.details[key]
+        assert_the_same_words(via_command, via_class)
 
     def test_a_bad_rating_file_is_a_data_error_that_names_the_row(self, tmp_path):
         path = tmp_path / "rating.csv"
@@ -967,9 +992,9 @@ class TestRouteLevelPool:
         with pytest.raises(CalculationError) as caught:
             route_level_pool(
                 storage_m3=[0.0, 36000.0],
-                outflow_m3s=[0.0, 10.0],
+                outflow_m3_per_s=[0.0, 10.0],
                 times_min=[0.0, 60.0, 120.0, 180.0, 240.0, 300.0],
-                discharge_m3s=[0.0, 20.0, 20.0, 20.0, 20.0, 0.0],
+                discharge_m3_per_s=[0.0, 20.0, 20.0, 20.0, 20.0, 0.0],
                 output=target,
             )
 

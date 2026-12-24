@@ -322,7 +322,7 @@ polecenia `precip areal`. Polecenia uruchamia się z katalogu głównego repozyt
 **Średnia arytmetyczna** pięciu posterunków:
 
 ```sh
-hydrolog precip areal --method arithmetic --stations-file docs/podrecznik/dane/kamiennik_opad_umowny.csv
+hydrolog precip areal --method arithmetic --gauges-file docs/podrecznik/dane/kamiennik_opad_umowny.csv
 ```
 
 daje 67,20 mm.
@@ -332,7 +332,7 @@ Hydrograf (37,2234 km²): wielobok B obejmuje 20,8510 km², A 9,7839 km², C 4,5
 za daleko, by jego wielobok sięgał zlewni.
 
 ```sh
-hydrolog precip areal --method thiessen --stations-file docs/podrecznik/dane/kamiennik_opad_umowny.csv --polygon-areas-km2 '{"A":9.7839,"B":20.851,"C":4.5257,"D":2.0628,"E":0}'
+hydrolog precip areal --method thiessen --gauges-file docs/podrecznik/dane/kamiennik_opad_umowny.csv --polygon-areas-km2 '{"A":9.7839,"B":20.851,"C":4.5257,"D":2.0628,"E":0}'
 ```
 
 Wynik: 74,57 mm; waga posterunku B wynosi 56,0 %, A 26,3 %, C 12,2 %, D 5,5 %.
@@ -341,14 +341,14 @@ Wynik: 74,57 mm; waga posterunku B wynosi 56,0 %, A 26,3 %, C 12,2 %, D 5,5 %.
 domyślny (ramka):
 
 ```sh
-hydrolog precip areal --method idw --stations-file docs/podrecznik/dane/kamiennik_opad_umowny.csv --grid-x 290500,287500,288500,289500,290500,284500,285500,286500,287500,288500,289500,290500,282500,283500,284500,285500,286500,287500,288500,289500,290500,291500,292500,283500,284500,285500,286500,287500,288500,289500,290500,291500,292500,283500,284500,285500,286500,292500,284500 --grid-y 351500,352500,352500,352500,352500,353500,353500,353500,353500,353500,353500,353500,354500,354500,354500,354500,354500,354500,354500,354500,354500,354500,354500,355500,355500,355500,355500,355500,355500,355500,355500,355500,355500,356500,356500,356500,356500,356500,357500
+hydrolog precip areal --method idw --gauges-file docs/podrecznik/dane/kamiennik_opad_umowny.csv --grid-x 290500,287500,288500,289500,290500,284500,285500,286500,287500,288500,289500,290500,282500,283500,284500,285500,286500,287500,288500,289500,290500,291500,292500,283500,284500,285500,286500,287500,288500,289500,290500,291500,292500,283500,284500,285500,286500,292500,284500 --grid-y 351500,352500,352500,352500,352500,353500,353500,353500,353500,353500,353500,353500,354500,354500,354500,354500,354500,354500,354500,354500,354500,354500,354500,355500,355500,355500,355500,355500,355500,355500,355500,355500,355500,356500,356500,356500,356500,356500,357500
 ```
 
 Wynik: 71,93 mm. Z wykładnikiem 1 (`--power 1`) ten sam rachunek daje 70,08 mm, z wykładnikiem 4 —
 73,11 mm. W samym środku ciężkości zlewni (x = 287 695 m, y = 354 663 m):
 
 ```sh
-hydrolog precip areal --method idw --stations-file docs/podrecznik/dane/kamiennik_opad_umowny.csv --target-x 287695 --target-y 354663
+hydrolog precip areal --method idw --gauges-file docs/podrecznik/dane/kamiennik_opad_umowny.csv --target-x 287695 --target-y 354663
 ```
 
 IDW daje 75,08 mm, a posterunek B ma w nim wagę 57,3 %.

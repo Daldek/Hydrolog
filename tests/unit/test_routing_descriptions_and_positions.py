@@ -289,7 +289,7 @@ class Half(Node):
 
 
 DESCRIPTIONS = [
-    pytest.param(12, "type", {}, id="not-text"),
+    pytest.param(12, "wrong_type", {}, id="not-text"),
     pytest.param("", "empty", {}, id="empty"),
     pytest.param(" \n\u00a0", "empty", {}, id="blank"),
     pytest.param(
@@ -305,8 +305,8 @@ DESCRIPTIONS = [
 ]
 
 POSITIONS = [
-    pytest.param("0,0", "type", "position", {}, id="text"),
-    pytest.param([1, 2], "type", "position", {}, id="list"),
+    pytest.param("0,0", "wrong_type", "position", {}, id="text"),
+    pytest.param([1, 2], "wrong_type", "position", {}, id="list"),
     pytest.param({"y": 1}, "missing_field", "position.x", {}, id="no-x"),
     pytest.param({"x": 1, "y": None}, "missing_field", "position.y", {}, id="null-y"),
     pytest.param(
@@ -316,19 +316,19 @@ POSITIONS = [
         {"allowed": ["x", "y"]},
         id="third-key",
     ),
-    pytest.param({"x": 1.5, "y": 0}, "type", "position.x", {}, id="fraction"),
-    pytest.param({"x": True, "y": 0}, "type", "position.x", {}, id="boolean"),
-    pytest.param({"x": "1", "y": 0}, "type", "position.x", {}, id="string"),
+    pytest.param({"x": 1.5, "y": 0}, "wrong_type", "position.x", {}, id="fraction"),
+    pytest.param({"x": True, "y": 0}, "wrong_type", "position.x", {}, id="boolean"),
+    pytest.param({"x": "1", "y": 0}, "wrong_type", "position.x", {}, id="string"),
     pytest.param(
         {"x": -1001, "y": 0},
-        "minimum",
+        "out_of_range",
         "position.x",
         {"minimum": -1000, "value": -1001},
         id="minimum",
     ),
     pytest.param(
         {"x": 0, "y": 1001},
-        "maximum",
+        "out_of_range",
         "position.y",
         {"maximum": 1000, "value": 1001},
         id="maximum",
@@ -366,11 +366,11 @@ class TestTheReasons:
     @pytest.mark.parametrize(
         ("value", "reason", "field"),
         [
-            ((1,), "type", "position"),
-            ((1, 2, 3), "type", "position"),
-            ("12", "type", "position"),
-            ((1.5, 0), "type", "position.x"),
-            ((0, -1001), "minimum", "position.y"),
+            ((1,), "wrong_type", "position"),
+            ((1, 2, 3), "wrong_type", "position"),
+            ("12", "wrong_type", "position"),
+            ((1.5, 0), "wrong_type", "position.x"),
+            ((0, -1001), "out_of_range", "position.y"),
         ],
     )
     def test_a_position_given_to_a_node(self, value, reason, field):

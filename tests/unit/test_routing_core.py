@@ -44,7 +44,7 @@ class TestHydrographTable:
             ([0, 10, 20], [1, -2, 3], "discharge_m3s", "negative", 1),
             ([0, 10, 20], [1, float("nan"), 3], "discharge_m3s", "not_finite", 1),
             ([0, float("inf"), 20], [1, 2, 3], "times_min", "not_finite", 1),
-            ([0, 10, 20], [1, "x", 3], "discharge_m3s", "type", None),
+            ([0, 10, 20], [1, "x", 3], "discharge_m3s", "wrong_type", None),
         ],
     )
     def test_a_table_that_breaks_a_rule_names_the_option_and_the_reason(
@@ -248,12 +248,12 @@ class TestLagReach:
     @pytest.mark.parametrize(
         ("lag", "reason"),
         [
-            (0.0, "exclusive_minimum"),
-            (-5.0, "exclusive_minimum"),
+            (0.0, "out_of_range"),
+            (-5.0, "out_of_range"),
             (float("inf"), "not_finite"),
-            (float("nan"), "type"),
-            (True, "type"),
-            ("10", "type"),
+            (float("nan"), "wrong_type"),
+            (True, "wrong_type"),
+            ("10", "wrong_type"),
         ],
     )
     def test_the_lag_must_be_a_finite_positive_number(self, lag, reason):
@@ -266,14 +266,14 @@ class TestLagReach:
     @pytest.mark.parametrize(
         ("options", "option", "reason"),
         [
-            ({"initial_outflow_m3s": -1.0}, "initial_outflow_m3s", "minimum"),
+            ({"initial_outflow_m3s": -1.0}, "initial_outflow_m3s", "out_of_range"),
             (
                 {"initial_outflow_m3s": float("nan")},
                 "initial_outflow_m3s",
                 "not_finite",
             ),
-            ({"extend_min": -10.0}, "extend_min", "minimum"),
-            ({"extend_min": 10.0 * MAX_ORDINATES}, "extend_min", "maximum"),
+            ({"extend_min": -10.0}, "extend_min", "out_of_range"),
+            ({"extend_min": 10.0 * MAX_ORDINATES}, "extend_min", "out_of_range"),
         ],
     )
     def test_the_run_options_are_validated(self, options, option, reason):

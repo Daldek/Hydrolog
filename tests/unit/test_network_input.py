@@ -227,8 +227,8 @@ class TestBadDocuments:
                 {"field": "color"},
             ),
             ({"schema": SCHEMA, "name": "x"}, "missing_field", {"field": "nodes"}),
-            ({"schema": SCHEMA, "nodes": {"A": 1}}, "type", {"field": "nodes"}),
-            ({**stream(), "name": ""}, "type", {"field": "name"}),
+            ({"schema": SCHEMA, "nodes": {"A": 1}}, "wrong_type", {"field": "nodes"}),
+            ({**stream(), "name": ""}, "wrong_type", {"field": "name"}),
             ({"schema": SCHEMA, "nodes": [5]}, "shape", {"index": 0}),
             (document({"type": "outlet"}), "missing_field", {"field": "id"}),
             (document({"id": 7, "type": "outlet"}), "invalid_id", {"index": 0}),
@@ -283,16 +283,24 @@ class TestBadDocuments:
                 "missing_field",
                 {"node_id": "R", "field": "lag_min"},
             ),
-            (stream(lag_min="long"), "type", {"node_id": "R", "field": "lag_min"}),
             (
-                stream(lag_min=0),
-                "exclusive_minimum",
+                stream(lag_min="long"),
+                "wrong_type",
                 {"node_id": "R", "field": "lag_min"},
             ),
-            (stream(extend_min=-1), "minimum", {"node_id": "R", "field": "extend_min"}),
+            (
+                stream(lag_min=0),
+                "out_of_range",
+                {"node_id": "R", "field": "lag_min"},
+            ),
+            (
+                stream(extend_min=-1),
+                "out_of_range",
+                {"node_id": "R", "field": "extend_min"},
+            ),
             (
                 stream(**{"from": "A"}),
-                "type",
+                "wrong_type",
                 {"node_id": "R", "field": "from"},
             ),
             (
@@ -306,7 +314,7 @@ class TestBadDocuments:
                     reach("R", "A"),
                     outlet("R"),
                 ),
-                "minimum",
+                "out_of_range",
                 {"node_id": "A", "field": "discharge_m3s"},
             ),
             (
@@ -316,7 +324,7 @@ class TestBadDocuments:
             ),
             (
                 document(source("A", position={"x": 1001, "y": 0}), outlet("A")),
-                "maximum",
+                "out_of_range",
                 {"node_id": "A", "field": "position.x", "maximum": 1000},
             ),
             (

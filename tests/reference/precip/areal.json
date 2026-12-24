@@ -6,7 +6,7 @@
       "name": "example-1",
       "options": {
         "method": "arithmetic",
-        "stations": [
+        "gauges": [
           {
             "name": "Balice",
             "x": 555500,
@@ -49,7 +49,7 @@
       "name": "example-2",
       "options": {
         "method": "thiessen",
-        "stations": [
+        "gauges": [
           {
             "name": "Balice",
             "x": 555500,
@@ -105,7 +105,7 @@
       "name": "example-3",
       "options": {
         "method": "idw",
-        "stations": [
+        "gauges": [
           {
             "name": "Balice",
             "x": 555500,
@@ -198,7 +198,7 @@
       "name": "stations-file",
       "options": {
         "method": "arithmetic",
-        "stations_file": "stations.csv"
+        "gauges_file": "stations.csv"
       },
       "canonical": {
         "status": "ok",
@@ -222,7 +222,7 @@
       "name": "thiessen-station-without-polygon",
       "options": {
         "method": "thiessen",
-        "stations": [
+        "gauges": [
           {
             "name": "Balice",
             "x": 555500,
@@ -285,7 +285,7 @@
       "name": "idw-grid",
       "options": {
         "method": "idw",
-        "stations": [
+        "gauges": [
           {
             "name": "Balice",
             "x": 555500,
@@ -338,7 +338,7 @@
       "name": "idw-max-distance",
       "options": {
         "method": "idw",
-        "stations": [
+        "gauges": [
           {
             "name": "Balice",
             "x": 555500,
@@ -386,7 +386,7 @@
       "name": "error-thiessen-without-areas",
       "options": {
         "method": "thiessen",
-        "stations": [
+        "gauges": [
           {
             "name": "Balice",
             "x": 555500,
@@ -412,17 +412,17 @@
           "code": "validation_error",
           "details": {
             "option": "polygon_areas_km2",
-            "reason": "required"
+            "reason": "missing_option"
           }
         }
       },
-      "sha256": "b2ff84ddc4b7de73ab6639fdba2afd8d5c5918fa73386019aec8973316ba6432"
+      "sha256": "4c2edd0aba75a3d6cd9a6d916e0f48fbdf3851c2615d6fbf59e9835506c96dc4"
     },
     {
       "name": "error-malformed-stations-file",
       "options": {
         "method": "arithmetic",
-        "stations_file": "stations_malformed.csv"
+        "gauges_file": "stations_malformed.csv"
       },
       "canonical": {
         "error": {

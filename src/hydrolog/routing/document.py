@@ -82,12 +82,12 @@ Errors
 ------
 What is wrong with the document is an
 :class:`~hydrolog.exceptions.InvalidParameterError`. ``details.reason`` says what:
-``shape``, ``unknown_schema``, ``unknown_field``, ``missing_field``, ``type``,
+``shape``, ``unknown_schema``, ``unknown_field``, ``missing_field``, ``wrong_type``,
 ``unknown_type``, ``unknown_method``, ``unknown_kind``, ``unknown_model``,
 ``unknown_hyetograph_type``, ``conflict``, the reasons of the nodes and of the reaches
 (``invalid_id``, ``reserved_name``, ``upstream_count``, ``duplicate_upstream``,
 ``reservoir_model``...), those of a description (``empty``, ``too_long``,
-``control_character``) and of a position (``minimum``, ``maximum``), and the structure
+``control_character``) and of a position (``out_of_range``), and the structure
 reasons of :class:`~hydrolog.routing.RoutingNetwork` (``unknown_upstream``, ``cycle``,
 ``several_downstream``, ``no_outlet``...); ``details.node_id`` names the node and
 ``details.field`` the field (``rainfall.total_mm`` for a field of an object inside a
@@ -163,7 +163,7 @@ def _check_lines(top: Mapping[str, Any], key: str) -> None:
     ):
         _fail(
             f"{key} must be a list of non-empty strings, got {shown(lines)!r}",
-            reason="type",
+            reason="wrong_type",
             field=key,
             value=shown(lines),
         )
@@ -266,7 +266,7 @@ def _entries(document: Mapping[str, Any]) -> list[Any]:
     if not isinstance(entries, list):
         _fail(
             f"'nodes' must be a list, not {type(entries).__name__}",
-            reason="type",
+            reason="wrong_type",
             field="nodes",
         )
     return entries
@@ -312,7 +312,7 @@ def read_network(document: object, *, prepare: Prepare | None = None) -> Routing
     if name is not None and (not isinstance(name, str) or not name.strip()):
         _fail(
             "the name of the network must be a non-blank string",
-            reason="type",
+            reason="wrong_type",
             field="name",
             value=shown(name),
         )
@@ -423,13 +423,14 @@ def read_structure(document: object) -> NetworkStructure:
     ------
     InvalidParameterError
         With ``details.reason`` ``shape``, ``missing_field`` (``schema``, ``nodes``, a
-        node's ``id`` or ``type``), ``unknown_schema``, ``type`` (``nodes``, a node's
-        ``from``), ``unknown_type`` and the reasons of the structure: ``invalid_id``,
-        ``reserved_name``, ``upstream_count``, ``duplicate_upstream``, ``empty``,
-        ``duplicate_node``, ``unknown_upstream``, ``cycle``, ``several_downstream``,
-        ``no_outlet``, ``several_outlets``, ``outlet_has_downstream`` and
-        ``disconnected_node``, with ``details.node_id``. A document whose other fields
-        are right gets from :func:`read_network` the same reason for the same node.
+        node's ``id`` or ``type``), ``unknown_schema``, ``wrong_type`` (``nodes``,
+        a node's ``from``), ``unknown_type`` and the reasons of the structure:
+        ``invalid_id``, ``reserved_name``, ``upstream_count``, ``duplicate_upstream``,
+        ``empty``, ``duplicate_node``, ``unknown_upstream``, ``cycle``,
+        ``several_downstream``, ``no_outlet``, ``several_outlets``,
+        ``outlet_has_downstream`` and ``disconnected_node``, with ``details.node_id``. A
+        document whose other fields are right gets from :func:`read_network` the same
+        reason for the same node.
 
     Examples
     --------

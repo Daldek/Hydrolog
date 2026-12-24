@@ -233,8 +233,8 @@
         "lutz_centroid_length_km": 4.5,
         "lutz_slope_m_per_m": 0.023,
         "lutz_manning_n": 0.035,
-        "lutz_forest_pct": 30.0,
-        "lutz_urban_pct": 5.0
+        "lutz_forest_percent": 30.0,
+        "lutz_urban_percent": 5.0
       },
       "canonical": {
         "status": "ok",

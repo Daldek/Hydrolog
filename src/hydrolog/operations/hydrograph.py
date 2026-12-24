@@ -23,6 +23,7 @@ from szkarpawa import (
     cite,
 )
 
+from hydrolog._former_names import takes_former_names
 from hydrolog.catalog.inputs import load_watershed
 from hydrolog.catalog.notices import notice
 from hydrolog.morphometry.watershed_params import WatershedParameters
@@ -334,7 +335,7 @@ def _uh_parameters(
         if nash_n is None:
             raise option_error(
                 "nash_n",
-                "required",
+                "missing_option",
                 f"Option 'nash_n' is required when {when}, unless nash_estimation "
                 "is given",
                 hint="Give nash_n and nash_k_min, or nash_estimation (lutz) to "
@@ -388,6 +389,7 @@ def _public_uh_parameters(
     return {"tc_min": tc_min}
 
 
+@takes_former_names("hydrograph generate")
 def compute_hydrograph(
     *,
     watershed: dict[str, Any] | None = None,
@@ -406,7 +408,7 @@ def compute_hydrograph(
     peak_position: float | None = None,
     depth_duration_mm: dict[str, Any] | None = None,
     depth_duration_file: str | None = None,
-    values: list[float] | None = None,
+    depths_mm: list[float] | None = None,
     input_file: str | None = None,
     value_column: str | None = None,
     timestep_min: float = 5.0,
@@ -483,7 +485,7 @@ def compute_hydrograph(
         if catchment.cn is None:
             raise option_error(
                 "cn",
-                "required",
+                "missing_option",
                 "Option 'cn' is required: the watershed has no 'cn'",
                 hint="Give cn or add it to the watershed parameters.",
             )
@@ -507,7 +509,7 @@ def compute_hydrograph(
     if needs_tc and tc_min is None and catchment is None:
         raise option_error(
             "tc_min",
-            "required",
+            "missing_option",
             f"Option 'tc_min' is required for the {model} model unless a watershed "
             "is given",
             hint="Give tc_min, or a watershed (with tc_method) to compute it.",
@@ -548,13 +550,13 @@ def compute_hydrograph(
             "peak_position": peak_position,
             "depth_duration_mm": depth_duration_mm,
             "depth_duration_file": depth_duration_file,
-            "values": values,
+            "depths_mm": depths_mm,
             "input_file": input_file,
             "value_column": value_column,
         },
         {
             "design": ("hyetograph_type", "duration_min"),
-            "values": ("values",),
+            "steps": ("depths_mm",),
             "file": ("input_file",),
         },
         extra={
@@ -615,7 +617,9 @@ def compute_hydrograph(
             generated: str | None = hyetograph_type
         else:
             depths, read = load_precipitation_depths(
-                values=values, input_file=input_file, value_column=value_column
+                depths_mm=depths_mm,
+                input_file=input_file,
+                value_column=value_column,
             )
             notices.extend(read)
             steps = len(depths)
@@ -658,6 +662,7 @@ def compute_hydrograph(
     )
 
 
+@takes_former_names("hydrograph generate")
 def hydrograph_generate(
     *,
     watershed: dict[str, Any] | None = None,
@@ -676,7 +681,7 @@ def hydrograph_generate(
     peak_position: float | None = None,
     depth_duration_mm: dict[str, Any] | None = None,
     depth_duration_file: str | None = None,
-    values: list[float] | None = None,
+    depths_mm: list[float] | None = None,
     input_file: str | None = None,
     value_column: str | None = None,
     timestep_min: float = 5.0,
@@ -697,7 +702,7 @@ def hydrograph_generate(
     Exactly one catchment source is required: ``watershed``, ``watershed_file`` or
     ``area_km2`` with ``cn``; and exactly one precipitation source: a design
     hyetograph (``hyetograph_type``, ``duration_min`` with ``total_mm``, or for
-    ``euler_ii`` its depth-duration curve) or a series (``values`` or
+    ``euler_ii`` its depth-duration curve) or a series (``depths_mm`` or
     ``input_file``).
 
     Parameters
@@ -742,7 +747,7 @@ def hydrograph_generate(
         object key) -> depth [mm] of one probability.
     depth_duration_file : str, optional
         A file with that curve instead (CSV ``duration_min,depth_mm`` or JSON).
-    values : list of float, optional
+    depths_mm : list of float, optional
         Precipitation depths per step [mm], each >= 0.
     input_file : str, optional
         CSV or JSON file with the depths per step.
@@ -800,13 +805,13 @@ def hydrograph_generate(
         given (``reason = "not_applicable"``, also ``nash_estimation`` without a
         watershed), ``tc_min`` with ``tc_method`` or ``nash_estimation`` with
         ``nash_n`` or ``nash_k_min`` (``reason = "conflict"``), ``cn``, ``tc_min``
-        or a model parameter is missing (``reason = "required"``; Nash without n
+        or a model parameter is missing (``reason = "missing_option"``; Nash without n
         and K or an estimation on ``nash_n``), a watershed lacks the fields of
         ``tc_method`` or ``nash_estimation`` (``reason = "missing_field"``,
         ``details.option`` the first missing field, ``details.missing`` all of
         them; for an estimation also ``details.method``), or a value is invalid
         (``details.option`` the option or the field of the watershed; Lutz's
-        ``Lc_km`` longer than ``flow_path_length_km`` is ``"maximum"``).
+        ``Lc_km`` longer than ``flow_path_length_km`` is ``"out_of_range"``).
     NotFoundError
         If ``watershed_file``, ``input_file`` or ``depth_duration_file`` does not
         exist.
@@ -830,7 +835,7 @@ def hydrograph_generate(
         peak_position=peak_position,
         depth_duration_mm=depth_duration_mm,
         depth_duration_file=depth_duration_file,
-        values=values,
+        depths_mm=depths_mm,
         input_file=input_file,
         value_column=value_column,
         timestep_min=timestep_min,

@@ -60,8 +60,8 @@ podobne z roku na rok. Dzięki temu opady zimy i wywołany nimi odpływ roztopow
 
 <!-- /spec:hydrological_year -->
 
-W wynikach poleceń `stats` miesiące następują w kolejności roku hydrologicznego (pole `months`), a opcje
-`--first-year` i `--last-year` wskazują lata hydrologiczne, nazwane tak jak u IMGW-PIB.
+W wynikach poleceń `stats` miesiące następują w kolejności roku hydrologicznego (pole `months`), a opcja
+`--years` (np. `1991-2020`) wskazuje lata hydrologiczne, nazwane tak jak u IMGW-PIB.
 
 Kalendarz roku hydrologicznego opisują jeszcze trzy proste reguły. Rok zaczyna się 1 listopada roku
 kalendarzowego poprzedzającego jego nazwę:
@@ -340,10 +340,10 @@ Okres z długą przerwą w danych bez sprawdzenia, które miesiące ta przerwa o
 ### Przykład: reżim Vidnavki w Vidnavie w czterech okresach
 
 ```bash
-hydrolog stats regime --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --value-column Q --date-column date --first-year 1956 --last-year 1985
-hydrolog stats regime --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --value-column Q --date-column date --first-year 1971 --last-year 2015
-hydrolog stats regime --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --value-column Q --date-column date --first-year 1991 --last-year 2020
-hydrolog stats regime --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --value-column Q --date-column date --first-year 1956 --last-year 2025
+hydrolog stats regime --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --value-column Q --date-column date --years 1956-1985
+hydrolog stats regime --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --value-column Q --date-column date --years 1971-2015
+hydrolog stats regime --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --value-column Q --date-column date --years 1991-2020
+hydrolog stats regime --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --value-column Q --date-column date --years 1956-2025
 ```
 
 Współczynniki Pardégo (pole `parde`), średni przepływ z wielolecia (`annual_mean`), udział marca i kwietnia
@@ -1131,7 +1131,7 @@ Traktowanie przepływów dobowych policzonych z krzywej jak pomiarów.
 ### Przykład 1: krzywa jednego roku w Vidnavie
 
 ```bash
-hydrolog hydrometrics rating-curve --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --level-column H --discharge-column Q --date-column date --first-year 2010 --last-year 2010
+hydrolog hydrometrics rating-curve --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --level-column H --discharge-column Q --date-column date --years 2010
 ```
 
 Z 365 par dobowych roku hydrologicznego 2010 (najniższy stan 72 cm):
@@ -1141,7 +1141,7 @@ $a = 0{,}00163$ m³/s na cm$^b$, $b = 2{,}10$, $H_0 = 58{,}1$ cm, $R^2 = 0{,}993
 Z odrzucaniem pomiarów odstających (próg domyślny, 2 odchylenia standardowe):
 
 ```bash
-hydrolog hydrometrics rating-curve --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --level-column H --discharge-column Q --date-column date --first-year 2010 --last-year 2010 --remove-outliers
+hydrolog hydrometrics rating-curve --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --level-column H --discharge-column Q --date-column date --years 2010 --remove-outliers
 ```
 
 Hydrolog pomija 12 par i z pozostałych 353 dopasowuje $b = 2{,}20$, $H_0 = 55{,}7$ cm, $R^2 = 0{,}996$ i odchylenie
@@ -1156,7 +1156,7 @@ zmieniała się w czasie.
 ### Przykład 2: przesuwanie się krzywej w ciągu 35 lat
 
 ```bash
-hydrolog hydrometrics rating-curve --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --level-column H --discharge-column Q --date-column date --first-year 1991 --last-year 2025 --years-per-period 10
+hydrolog hydrometrics rating-curve --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --level-column H --discharge-column Q --date-column date --years 1991-2025 --years-per-period 10
 ```
 
 Hydrolog dopasowuje krzywą każdego dziesięciolecia (pole `periods`) i odczytuje ją przy medianach stanu (82 cm) i

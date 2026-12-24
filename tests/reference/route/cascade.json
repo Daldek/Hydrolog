@@ -69,7 +69,7 @@
           300,
           360
         ],
-        "discharge_m3s": [
+        "discharge_m3_per_s": [
           5.0,
           20.0,
           60.0,
@@ -170,7 +170,7 @@
           60,
           70
         ],
-        "discharge_m3s": [
+        "discharge_m3_per_s": [
           0,
           10,
           40,
@@ -216,7 +216,7 @@
           60,
           70
         ],
-        "discharge_m3s": [
+        "discharge_m3_per_s": [
           0,
           10,
           40,

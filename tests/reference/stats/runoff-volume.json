@@ -1837,8 +1837,7 @@
         "input_file": "tests/fixtures/station_daily.csv",
         "value_column": "Q",
         "date_column": "date",
-        "first_year": 2020,
-        "last_year": 2022
+        "years": "2020-2022"
       },
       "canonical": {
         "status": "ok",
@@ -2873,13 +2872,13 @@
           "code": "validation_error",
           "details": {
             "option": "cumulative_year",
-            "reason": "range",
+            "reason": "out_of_range",
             "minimum": 2019,
             "maximum": 2023
           }
         }
       },
-      "sha256": "315821e1055cab8434ca31a2cfccb1da03ba64d171df3f9e6ed21c547cb25d16"
+      "sha256": "0005cfd8b1e663ba7795f0d0c816982364680aebb08a262c1ffe82c8ce6e817d"
     },
     {
       "name": "record-cuts-years",

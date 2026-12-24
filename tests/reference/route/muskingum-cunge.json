@@ -180,7 +180,7 @@
           345,
           360
         ],
-        "discharge_m3s": [
+        "discharge_m3_per_s": [
           4.0,
           4.61,
           6.41,
@@ -385,7 +385,7 @@
         "manning_n": 0.035,
         "bottom_width_m": 12.0,
         "side_slope_m_per_m": 2.0,
-        "reference_discharge_m3s": 50.0,
+        "reference_discharge_m3_per_s": 50.0,
         "times_min": [
           0,
           10,
@@ -396,7 +396,7 @@
           60,
           70
         ],
-        "discharge_m3s": [
+        "discharge_m3_per_s": [
           0,
           10,
           40,
@@ -533,7 +533,7 @@
           60,
           70
         ],
-        "discharge_m3s": [
+        "discharge_m3_per_s": [
           0,
           10,
           40,
@@ -549,7 +549,7 @@
           "code": "validation_error",
           "details": {
             "option": "bottom_width_m",
-            "reason": "one_of",
+            "reason": "missing_option",
             "groups": [
               [
                 "manning_n",
@@ -569,7 +569,7 @@
           }
         }
       },
-      "sha256": "f2cb85afb77ea6462ea2f429f208cc2ea88127d50fa6bccec684a0d1168c2be9"
+      "sha256": "b70759197b1fc1410b8ccd215235b1e86f28b992c7dd5190cf241a3b1357b642"
     },
     {
       "name": "celerity-input-file-output",

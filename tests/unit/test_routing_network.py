@@ -405,7 +405,7 @@ class TestStructure:
         with pytest.raises(InvalidParameterError) as caught:
             RoutingNetwork(["A"])  # type: ignore[list-item]
 
-        assert caught.value.details["reason"] == "type"
+        assert caught.value.details["reason"] == "wrong_type"
 
 
 class TestNode:
@@ -510,7 +510,7 @@ class TestNode:
         with pytest.raises(InvalidParameterError) as caught:
             Junction("J", inflows=["A"])  # type: ignore[list-item]
 
-        assert caught.value.details["reason"] == "type"
+        assert caught.value.details["reason"] == "wrong_type"
         assert caught.value.details["field"] == "inflows"
 
     @pytest.mark.parametrize(
@@ -524,7 +524,7 @@ class TestNode:
         with pytest.raises(InvalidParameterError) as caught:
             build()
 
-        assert caught.value.details["reason"] == "type"
+        assert caught.value.details["reason"] == "wrong_type"
         assert caught.value.details["field"] == field
 
     def test_a_reservoir_routes_with_a_level_pool_only(self):
@@ -540,10 +540,10 @@ class TestNode:
     @pytest.mark.parametrize(
         ("options", "option", "reason"),
         [
-            ({"initial_outflow_m3s": -1.0}, "initial_outflow_m3s", "minimum"),
-            ({"extend_min": -5.0}, "extend_min", "minimum"),
+            ({"initial_outflow_m3s": -1.0}, "initial_outflow_m3s", "out_of_range"),
+            ({"extend_min": -5.0}, "extend_min", "out_of_range"),
             ({"extend_min": float("inf")}, "extend_min", "not_finite"),
-            ({"initial_outflow_m3s": "5"}, "initial_outflow_m3s", "type"),
+            ({"initial_outflow_m3s": "5"}, "initial_outflow_m3s", "wrong_type"),
         ],
     )
     def test_an_invalid_run_option_names_its_node(self, options, option, reason):

@@ -607,8 +607,7 @@
         "input_file": "tests/fixtures/daily_flows_15y.csv",
         "value_column": "Q",
         "date_column": "date",
-        "first_year": 2012,
-        "last_year": 2020,
+        "years": "2012-2020",
         "return_periods": [
           2,
           10
@@ -749,14 +748,14 @@
           "code": "validation_error",
           "details": {
             "option": "return_periods",
-            "reason": "exclusive_minimum",
+            "reason": "out_of_range",
             "index": 0,
             "exclusive_minimum": 1,
             "value": 0.5
           }
         }
       },
-      "sha256": "093320c0d55b5d227711ec67ab6235f27fb0e43ea99de19e462d0ed9625187be"
+      "sha256": "42c5359f8c003d766e517169127779399cc878a978b2d32533e85ee1b446ce2a"
     },
     {
       "name": "error-too-few-minima",

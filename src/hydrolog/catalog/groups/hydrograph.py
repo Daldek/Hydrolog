@@ -195,8 +195,9 @@ GENERATE_OPTIONS: tuple[Option, ...] = (
     _SHAPE["depth_duration_mm"],
     _SHAPE["depth_duration_file"],
     Option(
-        name="values",
+        name="depths_mm",
         type="number_list",
+        deprecated_names=("values",),
         description_pl=(
             "Szereg opadu zamiast hietogramu projektowego: wysokości opadu w "
             "kolejnych krokach `timestep_min` [mm]; każda ≥ 0."
@@ -213,11 +214,12 @@ GENERATE_OPTIONS: tuple[Option, ...] = (
         type="path",
         path_role="input",
         description_pl=(
-            "Plik CSV lub JSON z wysokościami opadu w krokach [mm] (zamiast `values`)."
+            "Plik CSV lub JSON z wysokościami opadu w krokach [mm] (zamiast "
+            "`depths_mm`)."
         ),
         description=(
             "CSV or JSON file with the precipitation depths per step [mm] "
-            "(instead of `values`)."
+            "(instead of `depths_mm`)."
         ),
     ),
     Option(
@@ -580,7 +582,7 @@ COMMANDS: tuple[Command, ...] = (
             {
                 "area_km2": 45.0,
                 "cn": 72,
-                "values": [5.0, 10.0, 15.0, 10.0, 5.0, 3.0],
+                "depths_mm": [5.0, 10.0, 15.0, 10.0, 5.0, 3.0],
                 "timestep_min": 10.0,
                 "uh_model": "nash",
                 "nash_n": 3.0,

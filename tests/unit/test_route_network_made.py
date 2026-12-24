@@ -224,7 +224,7 @@ class TestBadDocuments:
             ),
             (
                 stream(rainfall={**RAIN, "total_mm": -5}),
-                "exclusive_minimum",
+                "out_of_range",
                 {"node_id": "A", "field": "rainfall.total_mm"},
             ),
             (
@@ -234,7 +234,7 @@ class TestBadDocuments:
             ),
             (
                 stream(runoff={"model": "curve-number", "uh_model": "nash"}),
-                "required",
+                "missing_option",
                 {"node_id": "A", "field": "runoff.nash_n"},
             ),
             (
@@ -261,7 +261,7 @@ class TestBadDocuments:
             ),
             (
                 {**stream(), "timestep_min": -1},
-                "exclusive_minimum",
+                "out_of_range",
                 {"field": "timestep_min"},
             ),
         ],

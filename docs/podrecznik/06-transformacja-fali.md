@@ -403,12 +403,12 @@ $K$ = 59 min ($L/c$), $X$ = 0,2 — wartość często przyjmowana dla rzek natu
 kalibracji (Baláž i in. 2010):
 
 ```sh
-hydrolog route muskingum --k-min 59 --x 0.2 --input-file kamiennik/hydrolog_node-hydrograph_KAMIENNIK.csv
+hydrolog route muskingum --k-min 59 --muskingum-x 0.2 --input-file kamiennik/hydrolog_node-hydrograph_KAMIENNIK.csv
 ```
 
 Hydrolog przyjmuje $N$ = 6 pododcinków (dopuszczalne 3–9), wagi pododcinka 0,2358 (dopływ bieżący),
 0,5415 (dopływ poprzedni) i 0,2228 (odpływ poprzedni). Kulminacja odpływu wynosi 49,78 m³/s po
-470 min, o 1,09 % mniej niż dopływu. Dla $X$ = 0 (polecenie z `--x 0`) — 49,40 m³/s (−1,84 %).
+470 min, o 1,09 % mniej niż dopływu. Dla $X$ = 0 (polecenie z `--muskingum-x 0`) — 49,40 m³/s (−1,84 %).
 Przykład 6.5 pokazuje, że na tym odcinku oba wyniki zawyżają spłaszczenie.
 
 ## 6.4. Przekrój koryta, wzór Manninga i prędkość fali
@@ -680,7 +680,7 @@ nieujemnych wagach mieści się w tej granicy ([ADR-0008](../decisions/0008-rout
 
 **Przepływ odniesienia** to domyślnie kulminacja dopływu (NRCS); USACE (1994) zaleca przepływ
 bazowy plus połowę przyrostu do kulminacji, bo kulminacja zawyża prędkość fali, a przepływ bazowy ją
-zaniża. Można go podać opcją `--reference-discharge-m3s`.
+zaniża. Można go podać opcją `--reference-discharge-m3-per-s`.
 
 **Odstępstwa od NEH 630** ([ADR-0062](../decisions/0062-the-deviations-of-the-routing-from-neh-630-declared.md), konwencje ramki): Hydrolog liczy tylko na siatkach o
 nieujemnych wagach, choć NEH dopuszcza ujemną wagę (przykład 17-5; tam wynik Hydrologu leży między
@@ -722,7 +722,7 @@ Plik `tests/fixtures/neh17_4_inflow.csv` zawiera dopływ przykładu 17-4 NEH 630
 fali 4,297 ft/s i szerokość zwierciadła 44,6 ft podane w źródle):
 
 ```sh
-hydrolog route muskingum-cunge --length-km 0.79248 --slope-m-per-m 0.00091 --celerity-m-per-s 1.3097256 --top-width-m 13.59408 --reference-discharge-m3s 19.374 --input-file tests/fixtures/neh17_4_inflow.csv
+hydrolog route muskingum-cunge --length-km 0.79248 --slope-m-per-m 0.00091 --celerity-m-per-s 1.3097256 --top-width-m 13.59408 --reference-discharge-m3-per-s 19.374 --input-file tests/fixtures/neh17_4_inflow.csv
 ```
 
 Hydrolog liczy jeden krok drogi o $K$ = 10,08 min (605,1 s), $X$ = −0,254, $C_g$ = 0,595,
@@ -974,7 +974,7 @@ stoi wtedy na początku pełny do progu.
 
 Ta sama zasada dotyczy stanu początkowego. Zbiorniki startują w stanie ustalonym z odpływem
 początkowym obliczenia (ramka `routing_initial_state` w p. 6.1), a retencję początkową odczytuje się
-z tabeli przy tym odpływie, jak w HEC-HMS. Odpływ początkowy (`--initial-outflow-m3s`) spoza tabeli
+z tabeli przy tym odpływie, jak w HEC-HMS. Odpływ początkowy (`--initial-outflow-m3-per-s`) spoza tabeli
 Hydrolog odrzuca; przyjmuje go na końcu tabeli tylko wtedy, gdy wykracza poza nią o wielkość rzędu
 zaokrągleń:
 
@@ -1035,7 +1035,7 @@ rzeczywistego obiektu):
 | Odpływ [m³/s] | 0 | 2,47 | 3,50 | 4,95 | 6,06 | 7,00 | 7,83 | 8,57 | 17,94 | 34,76 | 56,43 | 82,02 | 143,00 |
 
 ```sh
-hydrolog route level-pool --storage-m3 0,15000,35000,90000,165000,260000,375000,510000,585000,665000,750000,840000,1035000 --outflow-m3s 0,2.47,3.5,4.95,6.06,7,7.83,8.57,17.94,34.76,56.43,82.02,143 --stage-m 0,0.5,1,2,3,4,5,6,6.5,7,7.5,8,9 --input-file kamiennik/hydrolog_node-hydrograph_KAMIENNIK.csv
+hydrolog route level-pool --storage-m3 0,15000,35000,90000,165000,260000,375000,510000,585000,665000,750000,840000,1035000 --outflow-m3-per-s 0,2.47,3.5,4.95,6.06,7,7.83,8.57,17.94,34.76,56.43,82.02,143 --stage-m 0,0.5,1,2,3,4,5,6,6.5,7,7.5,8,9 --input-file kamiennik/hydrolog_node-hydrograph_KAMIENNIK.csv
 ```
 
 Kulminacja odpływu wynosi 22,07 m³/s po 600 min — o 56,1 % mniej niż dopływu i o 3 h 10 min później. Woda
@@ -1147,7 +1147,7 @@ narastania fali.
 Ten sam odcinek co w przykładzie 6.3, ale z jednym pododcinkiem podanym przez użytkownika:
 
 ```sh
-hydrolog route muskingum --k-min 59 --x 0.2 --subreaches 1 --input-file kamiennik/hydrolog_node-hydrograph_KAMIENNIK.csv
+hydrolog route muskingum --k-min 59 --muskingum-x 0.2 --subreaches 1 --input-file kamiennik/hydrolog_node-hydrograph_KAMIENNIK.csv
 ```
 
 Hydrolog odmawia (`validation_error`, `details.reason` = `unstable_timestep`): przy kroku 10 min wagi

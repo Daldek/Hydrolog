@@ -277,7 +277,7 @@ class _Noisy(Share):
 class TestRouting:
     def test_the_notices_of_a_routing_model_keep_its_text_without_details(self):
         output = route_lag(
-            lag_min=12.0, times_min=[0, 10, 20, 30], discharge_m3s=[0, 5, 2, 0]
+            lag_min=12.0, times_min=[0, 10, 20, 30], discharge_m3_per_s=[0, 5, 2, 0]
         )
         assert [n.code for n in output.notices] == ["lag_interpolated", "tail_extended"]
         assert all(n.details is None for n in output.notices)

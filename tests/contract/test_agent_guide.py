@@ -373,7 +373,7 @@ def test_every_flow_runs_on_fixtures(number, tmp_path):
         files = results["report generate"]["result"]["files"]
         assert [item["path"] for item in files] == [str(report)]
     if number == 3:  # hsg-stats reads the raster that hsg wrote
-        assert results["soil hsg-stats"]["inputs"]["hsg_path"] == str(
+        assert results["soil hsg-stats"]["inputs"]["hsg_file"] == str(
             (tmp_path / "hsg.tif").resolve()
         )
 

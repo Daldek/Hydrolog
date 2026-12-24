@@ -819,10 +819,14 @@ def hyetograph_envelope(
 
 
 def _hyetograph_text(**options: Any) -> str:
+    """Return the envelope as the command line prints it: compact JSON."""
     from hydrolog import run_command
 
     given = {name: value for name, value in options.items() if value is not None}
-    return run_command("precip hyetograph", **given).to_json()
+    envelope = run_command("precip hyetograph", **given).to_dict()
+    return json.dumps(
+        envelope, ensure_ascii=False, allow_nan=False, separators=(",", ":")
+    )
 
 
 def write_hyetograph_envelope(

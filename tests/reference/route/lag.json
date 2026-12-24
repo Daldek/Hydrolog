@@ -65,7 +65,7 @@
           60,
           70
         ],
-        "discharge_m3s": [
+        "discharge_m3_per_s": [
           0,
           10,
           40,
@@ -152,7 +152,7 @@
           60,
           70
         ],
-        "discharge_m3s": [
+        "discharge_m3_per_s": [
           0,
           10,
           40,
@@ -195,7 +195,7 @@
           60,
           70
         ],
-        "discharge_m3s": [
+        "discharge_m3_per_s": [
           0,
           10,
           40,
@@ -206,7 +206,7 @@
           0
         ],
         "extend_min": 0,
-        "initial_outflow_m3s": 5.0
+        "initial_outflow_m3_per_s": 5.0
       },
       "canonical": {
         "status": "ok",
@@ -274,7 +274,7 @@
           60,
           70
         ],
-        "discharge_m3s": [
+        "discharge_m3_per_s": [
           0,
           10,
           40,
@@ -290,13 +290,13 @@
           "code": "validation_error",
           "details": {
             "option": "lag_min",
-            "reason": "exclusive_minimum",
+            "reason": "out_of_range",
             "exclusive_minimum": 0,
             "value": -5.0
           }
         }
       },
-      "sha256": "6297cff39c36ecdbf9faed09bd4266bc905b02eb6c4a7b7e877b48f16c2d5818"
+      "sha256": "b046b0c74cb6cfdc6a58e060f5333e9a87f92066f53e46664059a8073c261adb"
     },
     {
       "name": "error-malformed-file",

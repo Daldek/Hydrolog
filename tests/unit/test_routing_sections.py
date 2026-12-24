@@ -131,10 +131,10 @@ class TestParameters:
     @pytest.mark.parametrize(
         ("arguments", "option", "reason"),
         [
-            ((-1.0, 1.0, 0.03), "bottom_width_m", "minimum"),
-            ((4.0, -0.5, 0.03), "side_slope_m_per_m", "minimum"),
-            ((4.0, 1.0, 0.0), "manning_n", "exclusive_minimum"),
-            ((4.0, 1.0, float("nan")), "manning_n", "type"),
+            ((-1.0, 1.0, 0.03), "bottom_width_m", "out_of_range"),
+            ((4.0, -0.5, 0.03), "side_slope_m_per_m", "out_of_range"),
+            ((4.0, 1.0, 0.0), "manning_n", "out_of_range"),
+            ((4.0, 1.0, float("nan")), "manning_n", "wrong_type"),
             ((float("inf"), 1.0, 0.03), "bottom_width_m", "not_finite"),
             ((0.0, 0.0, 0.03), "bottom_width_m", "degenerate_section"),
         ],

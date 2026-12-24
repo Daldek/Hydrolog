@@ -6,7 +6,7 @@
       "name": "example-1",
       "options": {
         "k_min": 40.0,
-        "x": 0.2,
+        "muskingum_x": 0.2,
         "input_file": "tests/fixtures/flood_inflow.csv",
         "output": "outflow.csv"
       },
@@ -63,7 +63,7 @@
       "name": "example-2",
       "options": {
         "k_min": 1200.0,
-        "x": 0.25,
+        "muskingum_x": 0.25,
         "subreaches": 1,
         "times_min": [
           720,
@@ -77,7 +77,7 @@
           6480,
           7200
         ],
-        "discharge_m3s": [
+        "discharge_m3_per_s": [
           100,
           300,
           680,
@@ -158,7 +158,7 @@
       "name": "subreaches",
       "options": {
         "k_min": 40.0,
-        "x": 0.2,
+        "muskingum_x": 0.2,
         "subreaches": 3,
         "times_min": [
           0,
@@ -170,7 +170,7 @@
           60,
           70
         ],
-        "discharge_m3s": [
+        "discharge_m3_per_s": [
           0,
           10,
           40,
@@ -266,7 +266,7 @@
       "name": "check",
       "options": {
         "k_min": 40.0,
-        "x": 0.2,
+        "muskingum_x": 0.2,
         "times_min": [
           0,
           10,
@@ -277,7 +277,7 @@
           60,
           70
         ],
-        "discharge_m3s": [
+        "discharge_m3_per_s": [
           0,
           10,
           40,
@@ -310,7 +310,7 @@
       "name": "error-x-above-half",
       "options": {
         "k_min": 40.0,
-        "x": 0.6,
+        "muskingum_x": 0.6,
         "times_min": [
           0,
           10,
@@ -321,7 +321,7 @@
           60,
           70
         ],
-        "discharge_m3s": [
+        "discharge_m3_per_s": [
           0,
           10,
           40,
@@ -336,20 +336,20 @@
         "error": {
           "code": "validation_error",
           "details": {
-            "option": "x",
-            "reason": "maximum",
+            "option": "muskingum_x",
+            "reason": "out_of_range",
             "maximum": 0.5,
             "value": 0.6
           }
         }
       },
-      "sha256": "2fa1ca4043b6dce3340d7d16ca164f4a4793aa6ca4e5de7509a53297f2139eee"
+      "sha256": "e01c70a8d5bd60b299a418cecad88981ce58c792090471e56baedb825cd236d7"
     },
     {
       "name": "error-irregular-file",
       "options": {
         "k_min": 40.0,
-        "x": 0.2,
+        "muskingum_x": 0.2,
         "input_file": "inflow_irregular.csv"
       },
       "canonical": {

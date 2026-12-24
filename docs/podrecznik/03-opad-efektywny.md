@@ -268,7 +268,7 @@ Niedźwiadka do km 3+450 (7,2 km²) z CN = 79,4 i dobowego opadu 100 mm o praw
 1 %, rozłożonego na godziny. Hietogram z tabeli 6.3 tej metodyki:
 
 ```bash
-hydrolog scs effective --cn 79.4 --values 0,0,0,0.01,0.05,0.13,0.27,0.49,0.82,1.28,1.86,2.58,3.44,4.41,5.48,6.59,7.7,8.72,9.56,10.1,10.19,9.67,8.34,5.98,2.33
+hydrolog scs effective --cn 79.4 --depths-mm 0,0,0,0.01,0.05,0.13,0.27,0.49,0.82,1.28,1.86,2.58,3.44,4.41,5.48,6.59,7.7,8.72,9.56,10.1,10.19,9.67,8.34,5.98,2.33
 ```
 
 Hydrolog daje retencję 65,90 mm, straty początkowe 13,18 mm i opad efektywny 49,36 mm
@@ -1031,8 +1031,8 @@ Polski ok. 2,5 raza większe od rzeczywistego, w EPSG:2180 różni się od niego
 <!-- /spec:texture_hsg_codes -->
 
 ```bash
-hydrolog soil hsg --clay-path clay.tif --sand-path sand.tif --silt-path silt.tif --output hsg.tif
-hydrolog soil hsg-stats --hsg-path hsg.tif
+hydrolog soil hsg --clay-file clay.tif --sand-file sand.tif --silt-file silt.tif --output hsg.tif
+hydrolog soil hsg-stats --hsg-file hsg.tif
 ```
 
 Grupa z samego uziarnienia nie uwzględnia wody gruntowej, warstw nieprzepuszczalnych, szkieletu

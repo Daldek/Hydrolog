@@ -78,7 +78,7 @@ def _finite_number(name: str, value: object) -> float:
             f"{name} must be a number, got {value!r}",
             details={
                 "option": name,
-                "reason": "type",
+                "reason": "wrong_type",
                 "expected": "number",
                 "got": type(value).__name__,
             },
@@ -100,7 +100,7 @@ def _finite_positive(name: str, value: object) -> float:
             f"{name} must be positive, got {number:g}",
             details={
                 "option": name,
-                "reason": "exclusive_minimum",
+                "reason": "out_of_range",
                 "exclusive_minimum": 0,
                 "value": number,
             },
@@ -117,8 +117,9 @@ def _storm_steps(
     ------
     InvalidParameterError
         If a value is not a finite number above zero (``details.option`` names it),
-        the step exceeds the duration (``reason`` ``maximum``) or the duration is not
-        a whole number of steps (``reason`` ``not_multiple``, with ``timestep_min``).
+        the step exceeds the duration (``reason`` ``out_of_range``) or the duration is
+        not a whole number of steps (``reason`` ``not_multiple``, with
+        ``timestep_min``).
     """
     duration = _finite_positive("duration_min", duration_min)
     step = _finite_positive("timestep_min", timestep_min)
@@ -127,7 +128,7 @@ def _storm_steps(
             f"timestep_min ({step:g}) cannot exceed duration_min ({duration:g})",
             details={
                 "option": "timestep_min",
-                "reason": "maximum",
+                "reason": "out_of_range",
                 "maximum": duration,
                 "value": step,
             },
@@ -260,8 +261,8 @@ class Hyetograph(ABC):
         ------
         InvalidParameterError
             If a value is not a finite number above zero (``details.option`` names
-            it, ``reason`` ``type``, ``not_finite`` or ``exclusive_minimum``), the
-            step exceeds the duration (``reason`` ``maximum``) or the duration is
+            it, ``reason`` ``wrong_type``, ``not_finite`` or ``out_of_range``), the
+            step exceeds the duration (``reason`` ``out_of_range``) or the duration is
             not a whole number of steps (``reason`` ``not_multiple``).
         """
         return _storm(total_mm, duration_min, timestep_min)[3]
@@ -1827,7 +1828,7 @@ class TriangularHyetograph(Hyetograph):
                 f"peak_position must be in range (0, 1), got {position:g}",
                 details={
                     "option": "peak_position",
-                    "reason": bound,
+                    "reason": "out_of_range",
                     bound: 0 if position <= 0 else 1,
                     "value": position,
                 },
@@ -2008,7 +2009,7 @@ def _curve_depth(duration: float, value: object) -> float:
     if isinstance(value, bool) or not isinstance(value, numbers.Real):
         raise _curve_error(
             f"the depth of {duration:g} min must be a number, got {value!r}",
-            "type",
+            "wrong_type",
             duration_min=duration,
         )
     depth = float(value)
@@ -2022,7 +2023,7 @@ def _curve_depth(duration: float, value: object) -> float:
     if depth < 0:
         raise _curve_error(
             f"the depth of {duration:g} min is negative ({depth:g} mm)",
-            "minimum",
+            "out_of_range",
             duration_min=duration,
             minimum=0,
             value=depth,
@@ -2047,7 +2048,7 @@ def _curve_points(
         raise _curve_error(
             f"expected a mapping of duration [min] to depth [mm], got "
             f"{type(curve).__name__}",
-            "type",
+            "wrong_type",
         )
     if not curve:
         raise _curve_error("the curve has no point", "empty")

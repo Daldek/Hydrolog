@@ -20,13 +20,13 @@ Python >= 3.12: `uv pip install "hydrolog @ git+https://github.com/Daldek/Hydrol
 ## Interfaces
 
 - Python: <!-- hydrolog:python_example --> (keyword arguments are the options). Also `check_command`, `validate_command`, `list_commands`, `command_schema` of `hydrolog`. `run_command` returns the envelope (`to_dict()`, `to_json()`); errors raise `HydrologError` subclasses (`code`, `hint`, `details`).
-- CLI: `hydrolog <group> <verb> --option value --json`, e.g. <!-- hydrolog:cli_example -->. A flag is `--` and the option name with `-` for `_`; lists are comma-separated (`--return-periods 10,50,100`), objects JSON text, booleans `--flag` or `--no-flag`. `--json` prints the envelope on one line of stdout; `--lang pl|en` only changes human output.
+- CLI: `hydrolog <group> <verb> --option value --json`, e.g. <!-- hydrolog:cli_example -->. A flag is `--` and the option name with `-` for `_`; lists are comma-separated (`--return-periods 10,50,100`) or the flag again, objects JSON text, booleans `--flag` or `--no-flag`. `--json` prints the envelope on one line of stdout; `--lang pl|en` only changes human output.
 - MCP: `hydrolog mcp --allow-dir DIR [--allow-writes] [--tools FAMILIES]` (console script `hydrolog-mcp`). `--allow-dir` can be repeated; `--tools` selects families (a command group or `core`). A tool is named like the `operation_id`, its arguments are the options; writing needs `--allow-writes`; the path rule is below.
 - Settings: `hydrolog config show` prints each setting with its source.
 
 ## Workflow rules
 
-Discover (`hydrolog commands list`, then `hydrolog commands schema --command "<name>"`), check (`--check` first for a command that writes a file: `report generate`, `soil hsg`, `commands guide`, `commands batch`, `route` with `output`, `output_dir` or `schematic`), run, read `result`, `notices` and `result.files`.
+Discover (`hydrolog commands list`, then `hydrolog commands schema --command "<name>"`), check (`--check` first for a command that writes a file: `report generate`, `soil hsg`, `commands guide`, `commands batch`, `route` with `output`, `output_dir` or `schematic_output`), run, read `result`, `notices` and `result.files`.
 
 Rules:
 
@@ -43,7 +43,7 @@ A command returns `hydrolog-result/1`: `schema`, `tool` (`hydrolog`), `version`,
 
 ## Error codes
 
-Errors are `hydrolog-error/1` documents (`schema`, `code`, `title`, `message`, `hint`, `details`, `exit_code`, `command`; with `--json` the last line of stderr). The code is the same in Python, the CLI exit code and MCP. Registry: https://github.com/Daldek/Nogat/blob/main/standards/ERROR_REGISTRY.md
+Errors are `hydrolog-error/1` documents (`schema`, `code`, `title`, `message`, `hint`, `details`, `exit_code`, `command`; the last line of stderr). The code is the same in Python, the CLI exit code and MCP. Registry: https://github.com/Daldek/Nogat/blob/main/standards/ERROR_REGISTRY.md
 
 <!-- hydrolog:errors -->
 

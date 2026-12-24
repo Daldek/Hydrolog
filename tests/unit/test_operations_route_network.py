@@ -308,7 +308,9 @@ class TestTheTables:
         single = tmp_path / "lag.csv"
 
         route_network(network=stream(), output_dir=out)
-        route_lag(lag_min=25.0, times_min=TIMES, discharge_m3s=FLOOD, output=single)
+        route_lag(
+            lag_min=25.0, times_min=TIMES, discharge_m3_per_s=FLOOD, output=single
+        )
 
         assert (
             out / "hydrolog_node-hydrograph_OUT.csv"
@@ -374,7 +376,7 @@ class TestTheTables:
         assert not out.exists()
 
     @pytest.mark.parametrize(
-        ("nodes", "reason"), [("OUT", "type"), ([], "empty"), ([1], "type")]
+        ("nodes", "reason"), [("OUT", "wrong_type"), ([], "empty"), ([1], "wrong_type")]
     )
     def test_nodes_must_be_a_list_of_ids(self, nodes, reason):
         with pytest.raises(InvalidParameterError) as caught:
@@ -383,7 +385,7 @@ class TestTheTables:
         assert caught.value.details == {
             "option": "nodes",
             "reason": reason,
-            **({"expected": "array of strings"} if reason == "type" else {}),
+            **({"expected": "array of strings"} if reason == "wrong_type" else {}),
         }
 
     def test_a_node_named_twice_is_a_conflict(self, tmp_path):
@@ -517,10 +519,10 @@ class TestTheTables:
         # extension keeps the cut of the settling tail out of the comparison
         single = route_muskingum(
             k_min=60.0,
-            x=0.2,
+            muskingum_x=0.2,
             subreaches=3,
             times_min=TIMES,
-            discharge_m3s=FLOOD,
+            discharge_m3_per_s=FLOOD,
             extend_min=600,
         ).result
 
@@ -907,10 +909,13 @@ class TestTheCommand:
         assert len(envelope["result"]["targets"]) == 3
 
     def test_both_sources_or_none_are_refused_by_the_catalog(self):
-        for options in ({}, {"network": stream(), "network_file": "x.json"}):
+        for options, reason in (
+            ({}, "missing_option"),
+            ({"network": stream(), "network_file": "x.json"}, "one_of"),
+        ):
             with pytest.raises(InvalidParameterError) as caught:
                 TOOL.run_command("route network", options)
-            assert caught.value.details["reason"] == "one_of"
+            assert caught.value.details["reason"] == reason
 
 
 def _json_run(capsys, *argv):

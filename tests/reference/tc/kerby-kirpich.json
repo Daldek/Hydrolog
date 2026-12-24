@@ -135,13 +135,13 @@
           "code": "validation_error",
           "details": {
             "option": "flow_path_slope_m_per_m",
-            "reason": "exclusive_minimum",
+            "reason": "out_of_range",
             "exclusive_minimum": 0,
             "value": 0.0
           }
         }
       },
-      "sha256": "b10ec0700d20ca64048515e55a195af9c47a058d4e7e6d1baadcf6530a74030c"
+      "sha256": "834090ef29007197af3fff54ccfcb06b5d35bbd1f5556939f6f235bc38910081"
     }
   ]
 }
