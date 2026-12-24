@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Date: 2026-10-24
-- Amended by [ADR-0091](0091-the-present-field-names-are-written.md) (2026-12-25): the column is `discharge_m3_per_s` and
+- Amended by [ADR-0091](0091-the-present-field-names-are-written.md) (2026-12-24): the column is `discharge_m3_per_s` and
   the lines end in CRLF.
 - Amended by [ADR-0026](0026-a-reach-without-a-muskingum-cunge-grid.md) (2026-11-11): a Muskingum-Cunge reach for
   which no division of the step into at most 100 parts gives a window is routed as `n = L / D` linear reservoirs of
