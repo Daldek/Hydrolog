@@ -41,12 +41,15 @@ classifiers = [
 # The framework of the computation tools (Nogat ECO-106) and Statystyk, on whose public
 # API the hydrological statistics and the GUI's statistics run (ECO-108, ADR-0081):
 # Git dependencies pinned by their release tags (REL-5.1, REL-5.3); not on PyPI.
+# While their next releases are pending, and Meteorolog's of the `dev` group: their
+# commits in Nogat's release set candidate-29 (REL-5.3); the release pull request puts
+# the tags back (REL-2.1).
 dependencies = [
     "numpy>=1.24",
     "scipy>=1.10",
     "platformdirs>=4.0",
-    "szkarpawa @ git+https://github.com/Daldek/Szkarpawa@v0.6.0",
-    "statystyk @ git+https://github.com/Daldek/Statystyk@v0.3.0",
+    "szkarpawa @ git+https://github.com/Daldek/Szkarpawa@783857e0d5419bad8da8d17c48b12d6de1e98059",
+    "statystyk @ git+https://github.com/Daldek/Statystyk@5af5d041a0281df53e07a1ad61c41345c9621c41",
 ]
 
 [project.optional-dependencies]
@@ -129,8 +132,12 @@ dev = [
     "mutmut>=3.8.1",
     # The handbook docs/podrecznik/ shows Meteorolog's formulas from their specs
     # (scripts/generate_handbook.py, Nogat DOC-1.2); nothing Hydrolog installs needs it.
-    "meteorolog @ git+https://github.com/Daldek/Meteorolog@v0.2.0",
+    "meteorolog @ git+https://github.com/Daldek/Meteorolog@5f6a51110a3e074fa4be583fa704c478c68c014c",
 ]
+
+[tool.uv]
+# The build backends' versions of Nogat's current release set candidate (DEV-6.3).
+build-constraint-dependencies = ["hatchling==1.33.0", "setuptools==84.2.1"]
 
 [tool.ruff]
 target-version = "py312"
