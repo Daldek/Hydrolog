@@ -120,6 +120,9 @@ dev = [
     # Szkarpawa's contract suite (tests/contract/test_tool_contract.py) validates the
     # OpenAPI document of `hydrolog server` with it.
     "openapi-spec-validator>=0.7",
+    # Tuga's conformance suite of a server, which that suite runs too (Nogat AGI-6.13),
+    # asks with it.
+    "httpx>=0.27",
     # Starlette's TestClient (tests/integration/gui), which uses httpx2 (httpx is
     # deprecated there), and the browser tests (tests/e2e; Chromium:
     # `uv run --no-sync playwright install chromium`).

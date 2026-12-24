@@ -257,12 +257,18 @@ export const notices = {
     },
     extreme_left_out: {
       text: "W pominiętych latach hydrologicznych ({years}) jest wartość {statistic} niż w każdym roku użytym: {values} ({dates}; dni z danymi w roku: {days_with_data}). Wartości roczne i dopasowane do nich rozkłady jej nie obejmują. Rok pominięty z braku dni wejdzie do obliczeń przy mniejszej wymaganej liczbie dni z danymi.",
+      partial: ["W pominiętych latach hydrologicznych ({years}) jest wartość {statistic} niż w każdym roku użytym: {values} ({dates}). Wartości roczne i dopasowane do nich rozkłady jej nie obejmują."],
       plain: "W pominiętym roku hydrologicznym jest wartość bardziej skrajna niż w każdym roku użytym.",
       names: { statistic: { max: "większa", min: "mniejsza" } },
     },
     short_years_left_out: {
       text: "{count} lat hydrologicznych okresu ma mniej niż {minimum} dni z danymi do obliczeń i nie ma własnych wartości: {years}.",
       plain: "Niektóre lata mają za mało dni z danymi, by mieć własne wartości.",
+    },
+    years_with_one_half_left_out: {
+      text: "{count} lat hydrologicznych okresu ma {statistic} tylko z jednego półrocza (zimowego, XI–IV, albo letniego, V–X), więc nie ma wartości rocznej i ich pominięto: {years}.",
+      plain: "Pominięto lata, które mają dane tylko z jednego półrocza.",
+      names: { statistic: { max: "maksimum", min: "minimum" } },
     },
     years_without_fit: {
       text: "{count} lat hydrologicznych okresu ma dość dni z danymi, ale nie ma własnego dopasowania {harmonics} harmonik: ich wartości są wszystkie równe albo mają lukę co najmniej {max_gap_days} dni: {years}.",

@@ -43,7 +43,8 @@ other gauges put into them. The error of a value against the complete record (ro
    never counts (ADR-0085, point 3).
 2. **The rule, its words and its default are Statystyk's**: `usable_years`, `annual_extremes`
    and `record_cut_years` of `statystyk`, its notices `record_cuts_years`,
-   `short_years_left_out`, `years_with_missing_days` and `extreme_left_out`, and the text of its
+   `short_years_left_out`, `years_with_one_half_left_out` (IMGW-PIB's half-years),
+   `years_with_missing_days` and `extreme_left_out`, and the text of its
    option. Hydrolog keeps no copy of them.
 3. **The default is wider than the limits in use**, by the test and not by a source, and every
    text that names it says so. A study that must rest only on maxima known to be the highest of

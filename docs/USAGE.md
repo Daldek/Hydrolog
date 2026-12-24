@@ -1051,7 +1051,8 @@ homogeneity` and `series seasonality`) also read Obserwator's export of IMGW-PIB
 characteristics (`--half-year-file`, `pl.imgw.hydro_semiannual`; the
 columns of `--parameter` Q or H): the annual maximum is the larger of the winter and summer
 maxima of a year with both (the minimum the smaller of the minima), a year with one half-year
-only is named in `incomplete_years`, and `result.source` says where the values come from.
+only is left out, listed in `incomplete_years` and named by the notice `years_with_one_half_left_out`
+(`extreme_left_out` when its known half-year goes beyond every year used), and `result.source` says where the values come from.
 `--first-year` and `--last-year` choose the hydrological years of a daily series or of the file.
 
 ```bash

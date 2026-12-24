@@ -66,6 +66,7 @@ from hydrolog.operations._analysis import (
     check_years,
     cut_years_of,
     extremes_of_years,
+    half_year_notices,
     load_valid_series,
     reference_period_notices,
     require_count,
@@ -772,8 +773,9 @@ def stats_low_flow(
         ``result`` is a :class:`LowFlowFrequencyAnalysis`; its ``fisher_tippett``
         block carries ``intervals``, one per level in the order asked (delta
         method). The notices report removed missing values, the years left out
-        (``record_cuts_years``, ``short_years_left_out``; ``extreme_left_out`` when one
-        had a lower minimum than every year used), the years used with missing days
+        (``record_cuts_years``, ``short_years_left_out``, for the half-years
+        ``years_with_one_half_left_out``; ``extreme_left_out`` when one had a lower
+        minimum than every year used), the years used with missing days
         (``years_with_missing_days``) and the warnings of the fit (fewer than 10 years:
         ``small_sample``; quantiles that would be negative discharges, null:
         ``negative_quantiles``; intervals or bounds that are not computed, null:
@@ -818,7 +820,8 @@ def stats_low_flow(
             value_column=value_column,
             date_column=date_column,
         )
-        minima, notices = half.values, []
+        minima = half.values
+        notices = half_year_notices(half.left_out, minima, "min")
         years, left_out = half.years, half.incomplete_years
         gaps: list[YearDays] = []
         source, discharge = "half_years", parameter == "Q"

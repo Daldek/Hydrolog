@@ -89,6 +89,45 @@ class TestBatch:
 
 
 class TestHalfYearsInTheFrequencyCommands:
+    def test_a_year_left_out_for_a_missing_half_is_told_with_its_low_flow(self):
+        """2017 has no winter; its summer has the lowest flow of the nine years."""
+        summer = [1.05, 0.71, 0.93, 0.01, 1.3, 0.82, 1.52, 1.01, 1.12]
+        rows = [
+            {
+                "year": year,
+                "period": part,
+                "Q_min": 1.6 if part == "winter" else low,
+                "Q_min_start": f"{year}-{month}-20",
+                "Q_mean": 5.0,
+                "Q_max": 20.0,
+            }
+            for year, low in enumerate(summer, 2014)
+            for part, month in (("winter", "01"), ("summer", "08"))
+        ]
+        del rows[6]
+        output = run("stats low-flow", half_years=rows)
+
+        assert output.result.incomplete_years == [2017]
+        assert min(output.result.annual_minima) == 0.71
+        told = {item.code: item.details for item in output.notices}
+        assert told["years_with_one_half_left_out"] == {
+            "count": 1,
+            "statistic": "min",
+            "years": [2017],
+        }
+        assert told["extreme_left_out"] == {
+            "statistic": "min",
+            "years": [2017],
+            "values": [0.01],
+            "dates": ["2017-08-20"],
+            "days_with_data": None,
+        }
+
+        rows[6]["Q_min"] = 1.5
+        milder = run("stats low-flow", half_years=rows).notices
+        assert "extreme_left_out" not in {item.code for item in milder}
+        assert "years_with_one_half_left_out" in {item.code for item in milder}
+
     def test_a_missing_maximum_keeps_the_years_minima(self, station):
         path = station / HALF_YEARS_15Y
         rows = path.read_text(encoding="utf-8").splitlines()
