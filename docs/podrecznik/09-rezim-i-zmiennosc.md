@@ -826,7 +826,7 @@ hydrologicznego z dniami roku kalendarzowego.
 ### Przykład: cykl roczny temperatury powietrza w Šumperku
 
 ```bash
-statystyk series harmonics --input-file docs/podrecznik/dane/sumperk_Tmean_dobowe_1991_2020.csv --value-column Tmean --date-column date --first-year 1991 --last-year 2020
+statystyk series harmonics --input-file docs/podrecznik/dane/sumperk_Tmean_dobowe_1991_2020.csv --value-column Tmean --date-column date --years 1991-2020
 ```
 
 Wynik dla całego okresu (pole `period`, 10 958 dni, 30 lat):
@@ -848,7 +848,7 @@ dla roku hydrologicznego 1992 (drugi element listy `years`) amplituda pierwszej 
 Dla porównania przepływ Vidnavki:
 
 ```bash
-statystyk series harmonics --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --value-column Q --date-column date --first-year 1991 --last-year 2020
+statystyk series harmonics --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --value-column Q --date-column date --years 1991-2020
 ```
 
 Pierwsza harmonika ma amplitudę 0,75 m³/s i maksimum w drugiej połowie maja (dzień 204,4), ale obie harmoniki
@@ -886,7 +886,7 @@ zależność ta jest bliska funkcji potęgowej (WMO 2010, równ. 1.4; ISO 1100-2
 >
 > | Symbol | Wynik | Znaczenie | Jednostka | Zakres fizyczny |
 > |---|---|---|---|---|
-> | $Q$ | `discharge_m3s` (ciąg) | Przepływ przy każdym stanie | m³/s | [0; ∞) |
+> | $Q$ | `discharge_m3_per_s` (ciąg) | Przepływ przy każdym stanie | m³/s | [0; ∞) |
 >
 > **Warunki**
 >
@@ -948,7 +948,7 @@ obejmowały cały zakres stanów (WMO 2010, s. II.1-3).
 > | Symbol | Argument | Znaczenie | Jednostka | Zakres fizyczny | Zakres stosowalności | Zakres typowy |
 > |---|---|---|---|---|---|---|
 > | $H$ | `water_levels` (ciąg) | Stan wody H każdego pomiaru przepływu, w jednej jednostce stanów | cm | (−∞; ∞) | nie podano w źródłach | [−10; 330] (źr. 5) |
-> | $Q$ | `discharges_m3s` (ciąg) | Przepływ zmierzony przy każdym stanie | m³/s | [0; ∞) | nie podano w źródłach | [0,5; 125] (źr. 6) |
+> | $Q$ | `discharges_m3_per_s` (ciąg) | Przepływ zmierzony przy każdym stanie | m³/s | [0; ∞) | nie podano w źródłach | [0,5; 125] (źr. 6) |
 > | $H_{0,start}$ | `h0_initial` | Punkt startowy poszukiwania H0, poniżej każdego stanu | cm | (−∞; ∞) | nie podano w źródłach | [−30; 60] (źr. 7) |
 >
 > **Wyniki**

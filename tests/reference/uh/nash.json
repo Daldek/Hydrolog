@@ -1,6 +1,6 @@
 {
   "command": "uh nash",
-  "computation_version": 2,
+  "computation_version": 3,
   "cases": [
     {
       "name": "example-1",
@@ -21,7 +21,7 @@
           "duration_min": 5.0,
           "lag_time_min": 90.0,
           "time_to_peak_min": 65.0,
-          "peak_discharge_m3s_per_mm": 6.796763554341886,
+          "peak_discharge_m3_per_s_per_mm": 6.796763554341886,
           "time_base_min": null,
           "parameters": {
             "n": 3.0,
@@ -126,7 +126,7 @@
             450.0,
             455.0
           ],
-          "ordinates_m3s_per_mm": [
+          "ordinates_m3_per_s_per_mm": [
             0.0,
             0.10287584762456049,
             0.624585407039083,
@@ -223,7 +223,7 @@
         },
         "notices": []
       },
-      "sha256": "5851d568f2e2930f83f069f6642863d758913779b6041429f606883602266f17"
+      "sha256": "51a02da3fea88528d613aabce68600586ecda2e0a817a79f5407f2ef852f5f79"
     },
     {
       "name": "example-2",
@@ -247,7 +247,7 @@
           "duration_min": 5.0,
           "lag_time_min": 158.71234707421004,
           "time_to_peak_min": 120.0,
-          "peak_discharge_m3s_per_mm": 4.137683918032223,
+          "peak_discharge_m3_per_s_per_mm": 4.137683918032223,
           "time_base_min": null,
           "parameters": {
             "n": 3.756585655867969,
@@ -262,17 +262,17 @@
             "Lc_km": 4.5,
             "slope": 0.023,
             "manning_n": 0.035,
-            "urban_pct": 5.0,
-            "forest_pct": 30.0,
+            "urban_percent": 5.0,
+            "forest_percent": 30.0,
             "P1": 0.16761500000000001,
             "geometric_factor": 11.126357219423003,
             "urban_factor": 0.9231163463866358,
             "forest_factor": 1.1274968515793757,
-            "tp_hours": 1.9410541887085828,
+            "tp_h": 1.9410541887085828,
             "up_per_hour": 0.33111950894287273,
             "f_N_target": 0.6427209097966922,
             "n": 3.756585655867969,
-            "k_hours": 0.7041515958615844,
+            "k_h": 0.7041515958615844,
             "k_min": 42.249095751695066
           },
           "times_min": [
@@ -438,7 +438,7 @@
             795.0,
             800.0
           ],
-          "ordinates_m3s_per_mm": [
+          "ordinates_m3_per_s_per_mm": [
             0.0,
             0.0026909909196091435,
             0.030455156372659622,
@@ -604,7 +604,7 @@
         },
         "notices": []
       },
-      "sha256": "eaeb2529910a68db95e5278e42698039822a778fa6ad8347bbaaa26a972124b5",
+      "sha256": "886b081d3a3f4a9dbe9224e139f588cc63adf831c89ab9e1716a7696cf0b90fe",
       "iterative": "scipy.optimize.brentq (xtol 1e-6 on N): the Nash shape N of the Lutz method (runoff.nash_iuh.lutz_parameters)"
     },
     {
@@ -627,7 +627,7 @@
           "duration_min": 2.0,
           "lag_time_min": 38.35227950874685,
           "time_to_peak_min": 16.0,
-          "peak_discharge_m3s_per_mm": 0.40832564911877384,
+          "peak_discharge_m3_per_s_per_mm": 0.40832564911877384,
           "time_base_min": null,
           "parameters": {
             "n": 1.6213280452927208,
@@ -738,7 +738,7 @@
             192.0,
             194.0
           ],
-          "ordinates_m3s_per_mm": [
+          "ordinates_m3_per_s_per_mm": [
             0.0,
             0.12894968592902317,
             0.24782585729565873,
@@ -851,7 +851,7 @@
           }
         ]
       },
-      "sha256": "e68b76fe8d6ca6bbc745536fcf80fe566b7869557252123d047140f40218e891"
+      "sha256": "54280392d5a309e4be19075e0099d2430c481df9e0b24cc04b9d68a3864a11fb"
     },
     {
       "name": "durations",
@@ -874,7 +874,7 @@
           "duration_min": 25.0,
           "lag_time_min": 90.0,
           "time_to_peak_min": 70.0,
-          "peak_discharge_m3s_per_mm": 6.693156292468879,
+          "peak_discharge_m3_per_s_per_mm": 6.693156292468879,
           "time_base_min": null,
           "parameters": {
             "n": 3.0,
@@ -918,7 +918,7 @@
             290.0,
             300.0
           ],
-          "ordinates_m3s_per_mm": [
+          "ordinates_m3_per_s_per_mm": [
             0.0,
             0.14549225093272872,
             0.9124056765185835,
@@ -964,7 +964,7 @@
           }
         ]
       },
-      "sha256": "4c98d87d1f47830c097793fe89469b06cc72e6d027a6621e4aad7fcea5fb1949"
+      "sha256": "ce7a969c5e7bde89cb2d0d0829096d160cd6e961351309671c96c8bfc247e255"
     },
     {
       "name": "outside-unverified-range",
@@ -984,7 +984,7 @@
           "duration_min": 5.0,
           "lag_time_min": 60.0,
           "time_to_peak_min": 60.0,
-          "peak_discharge_m3s_per_mm": 17.768083908572233,
+          "peak_discharge_m3_per_s_per_mm": 17.768083908572233,
           "time_base_min": null,
           "parameters": {
             "n": 12.0,
@@ -1059,7 +1059,7 @@
             300.0,
             305.0
           ],
-          "ordinates_m3s_per_mm": [
+          "ordinates_m3_per_s_per_mm": [
             0.0,
             1.2557322214592312e-07,
             0.00020593131587974824,
@@ -1157,7 +1157,7 @@
           }
         ]
       },
-      "sha256": "558efbc8ef9404dda419547976d5f9c4d0349b2066db0605d985910f18fce6f0"
+      "sha256": "a75b645cdcc10e40ff7b4ca8255abe3a631b133173166a05c79c065adcd8eaa3"
     },
     {
       "name": "error-centroid-above-length",
@@ -1245,7 +1245,7 @@
           "duration_min": 10.0,
           "lag_time_min": 60.0,
           "time_to_peak_min": 10.0,
-          "peak_discharge_m3s_per_mm": 11.590629770758635,
+          "peak_discharge_m3_per_s_per_mm": 11.590629770758635,
           "time_base_min": null,
           "parameters": {
             "n": 1.0,
@@ -1290,7 +1290,7 @@
             300.0,
             310.0
           ],
-          "ordinates_m3s_per_mm": [
+          "ordinates_m3_per_s_per_mm": [
             0.0,
             11.590629770758635,
             9.81125628092028,
@@ -1337,7 +1337,7 @@
           }
         ]
       },
-      "sha256": "30dafab8ee113d9e88d98b12fa0be9232cb086136d9a2fcab090e95f222e5873"
+      "sha256": "63fb849991380b34dadae028e44a253f2192f1eeee42b1dd945c3a3cd0fb2662"
     }
   ]
 }

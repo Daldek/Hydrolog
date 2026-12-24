@@ -545,14 +545,14 @@ class FormulaRenderer:
     def scs_uh_peak_discharge(
         area_km2: float,
         tp_min: float,
-        qp_m3s: float,
+        qp_m3_per_s: float,
     ) -> str:
         """Render SCS peak discharge formula: qp = 0.208 * A / tp."""
         tp_h = tp_min / 60
         return (
             "$$q_p = \\frac{0.208 \\cdot A}{t_p} = "
             f"\\frac{{0.208 \\cdot {area_km2:.2f}}}{{{tp_h:.3f}}} = "
-            f"{qp_m3s:.3f} \\text{{ m³/s/mm}}$$"
+            f"{qp_m3_per_s:.3f} \\text{{ m³/s/mm}}$$"
         )
 
     @staticmethod
@@ -575,10 +575,10 @@ class FormulaRenderer:
         Lc_km: float,
         slope: float,
         manning_n: float,
-        urban_pct: float,
-        forest_pct: float,
+        urban_percent: float,
+        forest_percent: float,
         P1: float,
-        tp_hours: float,
+        tp_h: float,
         up_per_hour: float,
         f_N: float,
         n: float,
@@ -599,13 +599,13 @@ class FormulaRenderer:
             longest flow path).
         manning_n : float
             Manning's roughness coefficient [-].
-        urban_pct : float
+        urban_percent : float
             Urbanized area [%].
-        forest_pct : float
+        forest_percent : float
             Forested area [%].
         P1 : float
             Lutz P1 coefficient.
-        tp_hours : float
+        tp_h : float
             Time to peak [hours].
         up_per_hour : float
             Peak IUH ordinate [1/hour].
@@ -622,8 +622,8 @@ class FormulaRenderer:
             LaTeX formulas with substituted values for all six steps.
         """
         k_h = k_min / 60
-        tp_min = tp_hours * 60
-        slope_pct = slope * 100
+        tp_min = tp_h * 60
+        slope_percent = slope * 100
 
         return (
             "**Metoda Lutza — wyznaczanie parametrów n i K:**\n\n"
@@ -641,15 +641,15 @@ class FormulaRenderer:
             f"- $L$ = {L_km:.3f} km (długość cieku głównego od działu wodnego)\n"
             f"- $L_c$ = {Lc_km:.3f} km (odległość do centroidu zlewni)\n"
             f"- $J_g$ = {slope:.5f} (spadek wyrównany profilu cieku głównego, "
-            f"{slope_pct:.3f}%)\n"
-            f"- $U$ = {urban_pct:.1f}% (tereny zurbanizowane)\n"
-            f"- $W$ = {forest_pct:.1f}% (tereny leśne)\n\n"
+            f"{slope_percent:.3f}%)\n"
+            f"- $U$ = {urban_percent:.1f}% (tereny zurbanizowane)\n"
+            f"- $W$ = {forest_percent:.1f}% (tereny leśne)\n\n"
             f"$$t_p = {P1:.4f} \\cdot \\left(\\frac{{{L_km:.3f} \\cdot {Lc_km:.3f}}}"
             f"{{{slope:.4f}^{{{_LUTZ_SLOPE_EXPONENT}}}}}\\right)"
             f"^{{{_LUTZ_GEOMETRIC_EXPONENT}}}"
-            f" \\cdot e^{{{_LUTZ_URBAN} \\cdot {urban_pct:.1f}}}"
-            f" \\cdot e^{{{_LUTZ_FOREST} \\cdot {forest_pct:.1f}}}"
-            f" = {tp_hours:.4f} \\text{{ h}} = {tp_min:.1f} \\text{{ min}}$$\n\n"
+            f" \\cdot e^{{{_LUTZ_URBAN} \\cdot {urban_percent:.1f}}}"
+            f" \\cdot e^{{{_LUTZ_FOREST} \\cdot {forest_percent:.1f}}}"
+            f" = {tp_h:.4f} \\text{{ h}} = {tp_min:.1f} \\text{{ min}}$$\n\n"
             "**Krok 3: Szczytowa rzędna IUH**\n\n"
             f"$$u_p = \\frac{{{_LUTZ_PEAK}}}{{t_p^{{{_LUTZ_PEAK_EXPONENT}}}}}"
             " \\quad [\\text{h}^{-1}]$$\n\n"
@@ -657,18 +657,18 @@ class FormulaRenderer:
             "chwilowego hydrogramu jednostkowego, który hydrogram jednostkowy "
             "uśrednia dokładnie w kroku $\\Delta t$.\n\n"
             f"$$u_p = \\frac{{{_LUTZ_PEAK}}}"
-            f"{{{tp_hours:.4f}^{{{_LUTZ_PEAK_EXPONENT}}}}}"
+            f"{{{tp_h:.4f}^{{{_LUTZ_PEAK_EXPONENT}}}}}"
             f" = {up_per_hour:.4f} \\text{{ h}}^{{-1}}$$\n\n"
             "**Krok 4: Funkcja kształtu f(N)**\n\n"
             "$$f(N) = t_p \\cdot u_p$$\n\n"
-            f"$$f(N) = {tp_hours:.4f} \\cdot {up_per_hour:.4f} = {f_N:.4f}$$\n\n"
+            f"$$f(N) = {tp_h:.4f} \\cdot {up_per_hour:.4f} = {f_N:.4f}$$\n\n"
             "**Krok 5: Wyznaczenie parametru n**\n\n"
             "Rozwiązanie równania:\n\n"
             "$$f(N) = \\frac{(N-1)^N \\cdot e^{-(N-1)}}{\\Gamma(N)}$$\n\n"
             f"Dla $f(N) = {f_N:.4f}$ otrzymano: $n = {n:.3f}$\n\n"
             "**Krok 6: Stała zbiornika K**\n\n"
             "$$K = \\frac{t_p}{n - 1} \\quad [\\text{h}]$$\n\n"
-            f"$$K = \\frac{{{tp_hours:.4f}}}{{{n:.3f} - 1}}"
+            f"$$K = \\frac{{{tp_h:.4f}}}{{{n:.3f} - 1}}"
             f" = {k_h:.4f} \\text{{ h}} = {k_min:.1f} \\text{{ min}}$$\n\n"
             "*Źródło: Lutz, W. (1984). Berechnung von Hochwasserabflüssen "
             "unter Anwendung von Gebietskenngrößen. Universität Karlsruhe.*"
@@ -861,7 +861,7 @@ class FormulaRenderer:
         tL_min: float,
         tD_min: float,
         tp_min: float,
-        qp_m3s: float,
+        qp_m3_per_s: float,
         area_km2: float,
         tb_min: float,
         w50_h: float,
@@ -869,7 +869,7 @@ class FormulaRenderer:
         duration_min: float | None = None,
         tLR_min: float | None = None,
         tpR_min: float | None = None,
-        qpR_m3s: float | None = None,
+        qpR_m3_per_s: float | None = None,
     ) -> str:
         """
         Render Snyder UH formulas with substituted values.
@@ -895,7 +895,7 @@ class FormulaRenderer:
             Standard rainfall duration tD = tL/5.5 [min].
         tp_min : float
             Time to peak for standard duration [min].
-        qp_m3s : float
+        qp_m3_per_s : float
             Peak discharge for standard duration [m³/s/mm].
         area_km2 : float
             Watershed area [km²].
@@ -911,7 +911,7 @@ class FormulaRenderer:
             Adjusted lag time tLR [min] (for non-standard duration).
         tpR_min : float, optional
             Adjusted time to peak tpR [min] (for non-standard duration).
-        qpR_m3s : float, optional
+        qpR_m3_per_s : float, optional
             Adjusted peak discharge qpR [m³/s/mm] (for non-standard duration).
 
         Returns
@@ -923,13 +923,13 @@ class FormulaRenderer:
         tD_h = tD_min / 60
         tp_h = tp_min / 60
         tb_h = tb_min / 60
-        qp_per_area = qp_m3s / area_km2
+        qp_per_area = qp_m3_per_s / area_km2
 
         is_non_standard = (
             duration_min is not None
             and tLR_min is not None
             and tpR_min is not None
-            and qpR_m3s is not None
+            and qpR_m3_per_s is not None
             and abs(duration_min - tD_min) > 0.5
         )
 
@@ -968,8 +968,8 @@ class FormulaRenderer:
             f"$$q_p = "
             f"\\frac{{0{{,}}275 \\cdot {cp:.2f} \\cdot {area_km2:.2f}}}"
             f"{{{tL_h:.3f}}} = "
-            f"{qp_m3s:.4f} \\text{{ m³/s/mm}}$$\n\n"
-            f"$$t_b = \\frac{{0{{,}}556 \\cdot {area_km2:.2f}}}{{{qp_m3s:.4f}}} = "
+            f"{qp_m3_per_s:.4f} \\text{{ m³/s/mm}}$$\n\n"
+            f"$$t_b = \\frac{{0{{,}}556 \\cdot {area_km2:.2f}}}{{{qp_m3_per_s:.4f}}} = "
             f"{tb_h:.3f} \\text{{ h}} = {tb_min:.1f} \\text{{ min}}$$\n\n"
             f"$$W_{{50}} = \\frac{{0{{,}}1783}}{{{qp_per_area:.5f}^{{1{{,}}08}}}} = "
             f"{w50_h:.3f} \\text{{ h}}, \\quad "
@@ -981,7 +981,7 @@ class FormulaRenderer:
             assert duration_min is not None
             assert tLR_min is not None
             assert tpR_min is not None
-            assert qpR_m3s is not None
+            assert qpR_m3_per_s is not None
             dt_h = duration_min / 60
             tLR_h = tLR_min / 60
             tpR_h = tpR_min / 60
@@ -1004,7 +1004,7 @@ class FormulaRenderer:
                 f"{tpR_h:.3f} \\text{{ h}} = {tpR_min:.1f} \\text{{ min}}$$\n\n"
                 f"$$q_{{pR}} = \\frac{{0{{,}}275 \\cdot {cp:.2f} \\cdot "
                 f"{area_km2:.2f}}}{{{tLR_h:.3f}}} = "
-                f"{qpR_m3s:.4f} \\text{{ m³/s/mm}}$$"
+                f"{qpR_m3_per_s:.4f} \\text{{ m³/s/mm}}$$"
             )
 
         return "\n\n".join(parts)

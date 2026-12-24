@@ -237,22 +237,22 @@ ERROR_TEXTS_PL: Final[Mapping[str, Sequence[tuple[str, str]]]] = {
     ),
     "working_curve": (
         (
-            "Tabela pojemność–odpływ ma dla przepływów od {minimum_outflow_m3s} do "
-            "{maximum_outflow_m3s} m3/s odcinek bez pojemności",
+            "Tabela pojemność–odpływ ma dla przepływów od {minimum_outflow_m3_per_s} "
+            "do {maximum_outflow_m3_per_s} m3/s odcinek bez pojemności",
             "Popraw pojemności tabeli",
         ),
     ),
     "table_exceeded": (
         (
             "Wezbranie przekracza tabelę po {time_min} min: jej ostatni wiersz to "
-            "{maximum_storage_m3} m3 i {maximum_outflow_m3s} m3/s",
+            "{maximum_storage_m3} m3 i {maximum_outflow_m3_per_s} m3/s",
             "Dodaj do tabeli wyższe stany",
         ),
     ),
     "table_emptied": (
         (
             "Zbiornik opróżnia się poniżej tabeli po {time_min} min: jej pierwszy "
-            "wiersz to {minimum_storage_m3} m3 i {minimum_outflow_m3s} m3/s",
+            "wiersz to {minimum_storage_m3} m3 i {minimum_outflow_m3_per_s} m3/s",
             "Dodaj do tabeli niższe stany",
         ),
     ),
@@ -294,6 +294,12 @@ ERROR_TEXTS_PL: Final[Mapping[str, Sequence[tuple[str, str]]]] = {
     "unknown_model": (("Nieznany model odpływu {value}", "Dozwolone: {allowed}"),),
     "unknown_hyetograph_type": (
         ("Nieznany typ hietogramu {value}", "Dozwolone: {allowed}"),
+    ),
+    "former_name": (
+        (
+            "Pole {field} ma dziś nazwę {replacement}",
+            "Zmień nazwę pola na {replacement}",
+        ),
     ),
     "unknown_node": (("W sieci nie ma węzła {node_id}", ""),),
     "unknown_upstream": (

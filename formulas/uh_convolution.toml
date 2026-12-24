@@ -21,7 +21,7 @@ symmetries = []
 
 [properties.monotonic]
 effective_precip_mm = 1
-unit_hydrograph_m3s = 1
+unit_hydrograph_m3_per_s = 1
 
 [[properties.scalings]]
 name = "rainfall"
@@ -30,9 +30,9 @@ name = "rainfall"
 effective_precip_mm = 1.0
 
 [properties.scalings.outputs]
-peak_discharge_m3s = 1.0
+peak_discharge_m3_per_s = 1.0
 total_volume_m3 = 1.0
-discharge_m3s = 1.0
+discharge_m3_per_s = 1.0
 
 [properties.scalings.tolerance]
 reason = "doubling every depth doubles every product and sum exactly in binary, but for subnormal values"
@@ -43,12 +43,12 @@ rel = 1e-14
 name = "unit_hydrograph"
 
 [properties.scalings.inputs]
-unit_hydrograph_m3s = 1.0
+unit_hydrograph_m3_per_s = 1.0
 
 [properties.scalings.outputs]
-peak_discharge_m3s = 1.0
+peak_discharge_m3_per_s = 1.0
 total_volume_m3 = 1.0
-discharge_m3s = 1.0
+discharge_m3_per_s = 1.0
 
 [properties.scalings.tolerance]
 reason = "doubling every ordinate doubles every product and sum exactly in binary, but for subnormal values"
@@ -125,7 +125,7 @@ locator = "examples 6.1, 6.2 and 6.4, tables 6.1, 6.3 and 6.4, pp. 94-110: effec
 url = "https://kzgw.gov.pl/files/zam-pub/20170402-przeglad-i-aktualizacja-map/zal-2-do-OPZ-ujednolicony-1.pdf"
 
 [[variables]]
-name = "unit_hydrograph_m3s"
+name = "unit_hydrograph_m3_per_s"
 symbol = "U_k"
 unit = "m3/s per mm"
 kind = "real_array"
@@ -190,7 +190,7 @@ access = "open"
 locator = "a million ordinates: the routing of a hydrograph refuses a longer one"
 
 [[outputs]]
-name = "peak_discharge_m3s"
+name = "peak_discharge_m3_per_s"
 unit = "m3/s"
 kind = "real"
 symbol = "Q_{max}"
@@ -223,7 +223,7 @@ low = 0.0
 low_inclusive = true
 
 [[outputs]]
-name = "discharge_m3s"
+name = "discharge_m3_per_s"
 unit = "m3/s"
 kind = "real_array"
 symbol = "Q_n"
@@ -254,7 +254,7 @@ test = "limit exact_sums: 200 steps of 0.001 mm against the sums in exact ration
 [[traps]]
 name = "gap_propagation"
 description = "A gap (NaN) that propagates through a sum, a convolution or a moving window."
-test = "type cases effective_precip_mm-nan_element and unit_hydrograph_m3s-nan_element: a gap is refused before it spreads"
+test = "type cases effective_precip_mm-nan_element and unit_hydrograph_m3_per_s-nan_element: a gap is refused before it spreads"
 
 [[oracles]]
 kind = "exact"

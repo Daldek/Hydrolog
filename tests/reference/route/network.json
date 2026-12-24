@@ -1,6 +1,6 @@
 {
   "command": "route network",
-  "computation_version": 4,
+  "computation_version": 5,
   "cases": [
     {
       "name": "example-1-without-output-dir",
@@ -28,7 +28,7 @@
               "id": "A",
               "type": "subcatchment",
               "from": [],
-              "peak_m3s": 24.0,
+              "peak_m3_per_s": 24.0,
               "time_to_peak_min": 60.0,
               "volume_m3": 143706.0,
               "times_min": [
@@ -64,7 +64,7 @@
                 290.0,
                 300.0
               ],
-              "discharge_m3s": [
+              "discharge_m3_per_s": [
                 1.2,
                 2.48,
                 7.44,
@@ -102,7 +102,7 @@
               "id": "B",
               "type": "subcatchment",
               "from": [],
-              "peak_m3s": 6.8,
+              "peak_m3_per_s": 6.8,
               "time_to_peak_min": 40.0,
               "volume_m3": 53169.0,
               "times_min": [
@@ -138,7 +138,7 @@
                 290.0,
                 300.0
               ],
-              "discharge_m3s": [
+              "discharge_m3_per_s": [
                 0.8,
                 3.98,
                 5.75,
@@ -178,14 +178,14 @@
               "from": [
                 "A"
               ],
-              "peak_m3s": 22.23188918773083,
+              "peak_m3_per_s": 22.23188918773083,
               "time_to_peak_min": 120.0,
               "volume_m3": 147287.14844327734,
               "model": "muskingum-cunge",
               "parameters": {
                 "length_km": 6.0,
                 "slope_m_per_m": 0.002,
-                "reference_discharge_m3s": 12.0,
+                "reference_discharge_m3_per_s": 12.0,
                 "celerity_m_per_s": 1.656784685890931,
                 "top_width_m": 12.196289546008988,
                 "k_min": 60.35787320560927,
@@ -201,7 +201,7 @@
                 "grid_reynolds_number": 0.7918194854645482,
                 "grid_reynolds_limit": 21.08335406036415
               },
-              "peak_attenuation_pct": 7.36712838445488,
+              "peak_attenuation_percent": 7.36712838445488,
               "peak_delay_min": 60.0,
               "balance_error_m3": 0.392153497669824,
               "times_min": [
@@ -242,7 +242,7 @@
                 340.0,
                 350.0
               ],
-              "discharge_m3s": [
+              "discharge_m3_per_s": [
                 1.2,
                 1.2000012505956663,
                 1.20013169713191,
@@ -288,7 +288,7 @@
                 "R1",
                 "B"
               ],
-              "peak_m3s": 25.47188918773083,
+              "peak_m3_per_s": 25.47188918773083,
               "time_to_peak_min": 120.0,
               "volume_m3": 203066.14844327734,
               "times_min": [
@@ -329,7 +329,7 @@
                 340.0,
                 350.0
               ],
-              "discharge_m3s": [
+              "discharge_m3_per_s": [
                 2.0,
                 5.180001250595666,
                 6.95013169713191,
@@ -374,7 +374,7 @@
               "from": [
                 "J1"
               ],
-              "peak_m3s": 13.863880195745784,
+              "peak_m3_per_s": 13.863880195745784,
               "time_to_peak_min": 170.0,
               "volume_m3": 299026.4875857269,
               "model": "level-pool",
@@ -387,7 +387,7 @@
                 "stage_peak_m": 102.40553046488071,
                 "stage_peak_time_min": 170.0
               },
-              "peak_attenuation_pct": 45.57184159538639,
+              "peak_attenuation_percent": 45.57184159538639,
               "peak_delay_min": 50.0,
               "balance_error_m3": -1.4551915228366852e-10,
               "times_min": [
@@ -505,7 +505,7 @@
                 1110.0,
                 1120.0
               ],
-              "discharge_m3s": [
+              "discharge_m3_per_s": [
                 2.0,
                 2.101548946146755,
                 2.3546878578993646,
@@ -627,7 +627,7 @@
               "from": [
                 "D"
               ],
-              "peak_m3s": 13.863880195745784,
+              "peak_m3_per_s": 13.863880195745784,
               "time_to_peak_min": 170.0,
               "volume_m3": 299026.4875857269,
               "times_min": [
@@ -745,7 +745,7 @@
                 1110.0,
                 1120.0
               ],
-              "discharge_m3s": [
+              "discharge_m3_per_s": [
                 2.0,
                 2.101548946146755,
                 2.3546878578993646,
@@ -900,7 +900,7 @@
                 "B"
               ],
               "added_volume_m3": 2610.0000000000073,
-              "added_pct": 1.3020304042899205
+              "added_percent": 1.3020304042899205
             }
           },
           {
@@ -913,7 +913,7 @@
           }
         ]
       },
-      "sha256": "d899707e3c77386e7a00fc4f7394c4a8452f6e57878450ebbf3273e257e17c6c",
+      "sha256": "722a6e987ec9433ad4e066ef2cfda5f60efcb82e3c9c2027b0cba17a5645b4ed",
       "iterative": "scipy.optimize.brentq (xtol and rtol 4 eps on ln y): the normal depth of the Muskingum-Cunge reach by Manning's equation (routing.formulas.manning._log_depth)"
     },
     {
@@ -1019,7 +1019,7 @@
               "id": "A",
               "type": "subcatchment",
               "from": [],
-              "peak_m3s": 90.0,
+              "peak_m3_per_s": 90.0,
               "time_to_peak_min": 30.0,
               "volume_m3": 144000.0
             },
@@ -1027,7 +1027,7 @@
               "id": "B",
               "type": "subcatchment",
               "from": [],
-              "peak_m3s": 12.0,
+              "peak_m3_per_s": 12.0,
               "time_to_peak_min": 20.0,
               "volume_m3": 16200.0
             },
@@ -1037,7 +1037,7 @@
               "from": [
                 "A"
               ],
-              "peak_m3s": 75.0,
+              "peak_m3_per_s": 75.0,
               "time_to_peak_min": 60.0,
               "volume_m3": 144000.0,
               "model": "lag",
@@ -1045,7 +1045,7 @@
                 "lag_min": 25.0,
                 "lag_steps": 2.5
               },
-              "peak_attenuation_pct": 16.666666666666664,
+              "peak_attenuation_percent": 16.666666666666664,
               "peak_delay_min": 30.0,
               "balance_error_m3": 0.0
             },
@@ -1056,7 +1056,7 @@
                 "R1",
                 "B"
               ],
-              "peak_m3s": 75.0,
+              "peak_m3_per_s": 75.0,
               "time_to_peak_min": 60.0,
               "volume_m3": 160200.0
             },
@@ -1066,7 +1066,7 @@
               "from": [
                 "J1"
               ],
-              "peak_m3s": 75.0,
+              "peak_m3_per_s": 75.0,
               "time_to_peak_min": 60.0,
               "volume_m3": 160200.0,
               "times_min": [
@@ -1082,7 +1082,7 @@
                 90.0,
                 100.0
               ],
-              "discharge_m3s": [
+              "discharge_m3_per_s": [
                 0.0,
                 4.0,
                 12.0,
@@ -1121,7 +1121,7 @@
           }
         ]
       },
-      "sha256": "853fd16d327a634f0a52e1fc86e722fea993177f01ae3ad6e7aed5442eaa7c96"
+      "sha256": "8b18a0799453f1501907d3b5d1d5351b5e71a423efdd5e5e0c5deff76a355ebb"
     },
     {
       "name": "example-3",
@@ -1233,7 +1233,7 @@
               "id": "A",
               "type": "subcatchment",
               "from": [],
-              "peak_m3s": 13.411756395929999,
+              "peak_m3_per_s": 13.411756395929999,
               "time_to_peak_min": 90.0,
               "volume_m3": 67641.4258286004,
               "parameters": {
@@ -1254,7 +1254,7 @@
               "id": "B",
               "type": "subcatchment",
               "from": [],
-              "peak_m3s": 1.1929432947968102,
+              "peak_m3_per_s": 1.1929432947968102,
               "time_to_peak_min": 80.0,
               "volume_m3": 2889.2471915167052,
               "parameters": {
@@ -1277,7 +1277,7 @@
               "from": [
                 "A"
               ],
-              "peak_m3s": 13.411756395929999,
+              "peak_m3_per_s": 13.411756395929999,
               "time_to_peak_min": 120.0,
               "volume_m3": 67637.89372534945,
               "model": "lag",
@@ -1285,7 +1285,7 @@
                 "lag_min": 30.0,
                 "lag_steps": 6.0
               },
-              "peak_attenuation_pct": 0.0,
+              "peak_attenuation_percent": 0.0,
               "peak_delay_min": 30.0,
               "balance_error_m3": -7.238654120556021e-14
             },
@@ -1296,7 +1296,7 @@
                 "R1",
                 "B"
               ],
-              "peak_m3s": 13.621164449656588,
+              "peak_m3_per_s": 13.621164449656588,
               "time_to_peak_min": 120.0,
               "volume_m3": 70527.14091686615,
               "times_min": [
@@ -1372,7 +1372,7 @@
                 345.0,
                 350.0
               ],
-              "discharge_m3s": [
+              "discharge_m3_per_s": [
                 0.0,
                 0.0,
                 0.0,
@@ -1452,7 +1452,7 @@
               "from": [
                 "J1"
               ],
-              "peak_m3s": 13.621164449656588,
+              "peak_m3_per_s": 13.621164449656588,
               "time_to_peak_min": 120.0,
               "volume_m3": 70527.14091686615
             }
@@ -1492,7 +1492,7 @@
           }
         ]
       },
-      "sha256": "65569633ef7409eb3bd0b53472f525fef811575da496feeac502078efd774dc4"
+      "sha256": "03f5aa24beda73802723f7be7ff8469e4ebc4277638cf8471e79f198197177e5"
     },
     {
       "name": "example-4",
@@ -1598,7 +1598,7 @@
               "id": "A",
               "type": "subcatchment",
               "from": [],
-              "peak_m3s": 90.0,
+              "peak_m3_per_s": 90.0,
               "time_to_peak_min": 30.0,
               "volume_m3": 144000.0,
               "times_min": [
@@ -1611,7 +1611,7 @@
                 60.0,
                 70.0
               ],
-              "discharge_m3s": [
+              "discharge_m3_per_s": [
                 0.0,
                 10.0,
                 40.0,
@@ -1626,7 +1626,7 @@
               "id": "B",
               "type": "subcatchment",
               "from": [],
-              "peak_m3s": 12.0,
+              "peak_m3_per_s": 12.0,
               "time_to_peak_min": 20.0,
               "volume_m3": 16200.0,
               "times_min": [
@@ -1639,7 +1639,7 @@
                 60.0,
                 70.0
               ],
-              "discharge_m3s": [
+              "discharge_m3_per_s": [
                 0.0,
                 4.0,
                 12.0,
@@ -1656,7 +1656,7 @@
               "from": [
                 "A"
               ],
-              "peak_m3s": 75.0,
+              "peak_m3_per_s": 75.0,
               "time_to_peak_min": 60.0,
               "volume_m3": 144000.0,
               "model": "lag",
@@ -1664,7 +1664,7 @@
                 "lag_min": 25.0,
                 "lag_steps": 2.5
               },
-              "peak_attenuation_pct": 16.666666666666664,
+              "peak_attenuation_percent": 16.666666666666664,
               "peak_delay_min": 30.0,
               "balance_error_m3": 0.0,
               "times_min": [
@@ -1680,7 +1680,7 @@
                 90.0,
                 100.0
               ],
-              "discharge_m3s": [
+              "discharge_m3_per_s": [
                 0.0,
                 0.0,
                 0.0,
@@ -1701,7 +1701,7 @@
                 "R1",
                 "B"
               ],
-              "peak_m3s": 75.0,
+              "peak_m3_per_s": 75.0,
               "time_to_peak_min": 60.0,
               "volume_m3": 160200.0,
               "times_min": [
@@ -1717,7 +1717,7 @@
                 90.0,
                 100.0
               ],
-              "discharge_m3s": [
+              "discharge_m3_per_s": [
                 0.0,
                 4.0,
                 12.0,
@@ -1737,7 +1737,7 @@
               "from": [
                 "J1"
               ],
-              "peak_m3s": 75.0,
+              "peak_m3_per_s": 75.0,
               "time_to_peak_min": 60.0,
               "volume_m3": 160200.0,
               "times_min": [
@@ -1753,7 +1753,7 @@
                 90.0,
                 100.0
               ],
-              "discharge_m3s": [
+              "discharge_m3_per_s": [
                 0.0,
                 4.0,
                 12.0,
@@ -1810,7 +1810,7 @@
                   "side": "n"
                 },
                 "parameters": [],
-                "peak_m3s": 90.0,
+                "peak_m3_per_s": 90.0,
                 "time_to_peak_min": 30.0,
                 "volume_m3": 144000.0,
                 "notices": []
@@ -1826,7 +1826,7 @@
                   "side": "n"
                 },
                 "parameters": [],
-                "peak_m3s": 12.0,
+                "peak_m3_per_s": 12.0,
                 "time_to_peak_min": 20.0,
                 "volume_m3": 16200.0,
                 "notices": []
@@ -1855,7 +1855,7 @@
                     "source": "computed"
                   },
                   {
-                    "name": "initial_outflow_m3s",
+                    "name": "initial_outflow_m3_per_s",
                     "value": 0.0,
                     "unit": "m3/s",
                     "source": "default"
@@ -1867,7 +1867,7 @@
                     "source": "default"
                   }
                 ],
-                "peak_m3s": 75.0,
+                "peak_m3_per_s": 75.0,
                 "time_to_peak_min": 60.0,
                 "volume_m3": 144000.0,
                 "notices": [
@@ -1894,7 +1894,7 @@
                   "side": "s"
                 },
                 "parameters": [],
-                "peak_m3s": 75.0,
+                "peak_m3_per_s": 75.0,
                 "time_to_peak_min": 60.0,
                 "volume_m3": 160200.0,
                 "notices": []
@@ -1910,7 +1910,7 @@
                   "side": "n"
                 },
                 "parameters": [],
-                "peak_m3s": 75.0,
+                "peak_m3_per_s": 75.0,
                 "time_to_peak_min": 60.0,
                 "volume_m3": 160200.0,
                 "notices": []
@@ -1983,8 +1983,8 @@
           "files": [
             {
               "path": "$CASE/network.svg",
-              "size_bytes": 6708,
-              "sha256": "8cf8fb2f9b44cf8e0cf98956880ea5d233e6e559c7c81b6274d803601a641522",
+              "size_bytes": 6713,
+              "sha256": "439aed64325114e48d6b7fb615dd07f3a00fe4c64ec70d339a5930817a5b9e3d",
               "status": "written"
             }
           ]
@@ -2010,7 +2010,7 @@
           }
         ]
       },
-      "sha256": "cc014a5bfbbdc836f7afacb1e99bc0d02956b6ce2ff553c04ff70a6596a5f995"
+      "sha256": "5719f249cb135dc9b8b23dfe5e114a916bc95125c3d650f3f1c24421bd5bc209"
     },
     {
       "name": "example-5",
@@ -2119,7 +2119,7 @@
               "id": "A",
               "type": "subcatchment",
               "from": [],
-              "peak_m3s": 90.0,
+              "peak_m3_per_s": 90.0,
               "time_to_peak_min": 30.0,
               "volume_m3": 144000.0
             },
@@ -2127,7 +2127,7 @@
               "id": "B",
               "type": "subcatchment",
               "from": [],
-              "peak_m3s": 12.0,
+              "peak_m3_per_s": 12.0,
               "time_to_peak_min": 20.0,
               "volume_m3": 16200.0
             },
@@ -2137,7 +2137,7 @@
               "from": [
                 "A"
               ],
-              "peak_m3s": 75.0,
+              "peak_m3_per_s": 75.0,
               "time_to_peak_min": 60.0,
               "volume_m3": 144000.0,
               "model": "lag",
@@ -2145,7 +2145,7 @@
                 "lag_min": 25.0,
                 "lag_steps": 2.5
               },
-              "peak_attenuation_pct": 16.666666666666664,
+              "peak_attenuation_percent": 16.666666666666664,
               "peak_delay_min": 30.0,
               "balance_error_m3": 0.0
             },
@@ -2156,7 +2156,7 @@
                 "R1",
                 "B"
               ],
-              "peak_m3s": 75.0,
+              "peak_m3_per_s": 75.0,
               "time_to_peak_min": 60.0,
               "volume_m3": 160200.0
             },
@@ -2166,7 +2166,7 @@
               "from": [
                 "J1"
               ],
-              "peak_m3s": 75.0,
+              "peak_m3_per_s": 75.0,
               "time_to_peak_min": 60.0,
               "volume_m3": 160200.0,
               "times_min": [
@@ -2182,7 +2182,7 @@
                 90.0,
                 100.0
               ],
-              "discharge_m3s": [
+              "discharge_m3_per_s": [
                 0.0,
                 4.0,
                 12.0,
@@ -2239,7 +2239,7 @@
                   "side": "n"
                 },
                 "parameters": [],
-                "peak_m3s": 90.0,
+                "peak_m3_per_s": 90.0,
                 "time_to_peak_min": 30.0,
                 "volume_m3": 144000.0,
                 "notices": []
@@ -2255,7 +2255,7 @@
                   "side": "s"
                 },
                 "parameters": [],
-                "peak_m3s": 12.0,
+                "peak_m3_per_s": 12.0,
                 "time_to_peak_min": 20.0,
                 "volume_m3": 16200.0,
                 "notices": []
@@ -2284,7 +2284,7 @@
                     "source": "computed"
                   },
                   {
-                    "name": "initial_outflow_m3s",
+                    "name": "initial_outflow_m3_per_s",
                     "value": 0.0,
                     "unit": "m3/s",
                     "source": "default"
@@ -2296,7 +2296,7 @@
                     "source": "default"
                   }
                 ],
-                "peak_m3s": 75.0,
+                "peak_m3_per_s": 75.0,
                 "time_to_peak_min": 60.0,
                 "volume_m3": 144000.0,
                 "notices": [
@@ -2323,7 +2323,7 @@
                   "side": "s"
                 },
                 "parameters": [],
-                "peak_m3s": 75.0,
+                "peak_m3_per_s": 75.0,
                 "time_to_peak_min": 60.0,
                 "volume_m3": 160200.0,
                 "notices": []
@@ -2339,7 +2339,7 @@
                   "side": "n"
                 },
                 "parameters": [],
-                "peak_m3s": 75.0,
+                "peak_m3_per_s": 75.0,
                 "time_to_peak_min": 60.0,
                 "volume_m3": 160200.0,
                 "notices": []
@@ -2408,7 +2408,7 @@
               }
             ]
           },
-          "schematic_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-labelledby=\"title desc\" width=\"610\" height=\"405.84\" viewBox=\"0 0 610 405.84\" font-family=\"Helvetica, Arial, sans-serif\">\n<title id=\"title\">Network schematic</title>\n<desc id=\"desc\">hydrolog-network-schematic/1: 5 nodes, outlet OUT</desc>\n<rect width=\"610\" height=\"405.84\" fill=\"#ffffff\"/>\n<polyline points=\"73.6,106.92 225.6,106.92\" fill=\"none\" stroke=\"#d1495b\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n<polyline points=\"225.6,106.92 377.6,258.92\" fill=\"none\" stroke=\"#d1495b\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n<polyline points=\"225.6,258.92 377.6,258.92\" fill=\"none\" stroke=\"#1f5fa8\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n<polyline points=\"377.6,258.92 529.6,258.92\" fill=\"none\" stroke=\"#1f5fa8\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n<g><title>A (subcatchment)\nQp 90.0 m3/s at 30 min\nV 144 000 m3</title>\n<polygon points=\"73.6,95.67 84.85,106.92 73.6,118.17 62.35,106.92\" fill=\"#d1495b\" stroke=\"#ffffff\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/>\n</g>\n<g><title>B (subcatchment)\nQp 12.0 m3/s at 20 min\nV 16 200 m3</title>\n<polygon points=\"225.6,247.67 236.85,258.92 225.6,270.17 214.35,258.92\" fill=\"#1f5fa8\" stroke=\"#ffffff\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/>\n</g>\n<g><title>R1 (reach)\nQp 75.0 m3/s at 60 min\nV 144 000 m3\nlag_min = 25 min (given)\nlag_steps = 2.5 (computed)\ninitial_outflow_m3s = 0 m3/s (default)\nextend_min = 30 min (default)\n[info] lag_interpolated: The lag of 25 min is 2.5 time steps of 10 min, not a whole number: the shifted ordinates are interpolated linearly, which flattens sharp peaks.\n[info] tail_extended: The time axis was extended by 30 min after the last inflow ordinate, which is held, for the outflow to settle.</title>\n<circle cx=\"225.6\" cy=\"106.92\" r=\"7.2\" fill=\"#ffffff\" stroke=\"#d1495b\" stroke-width=\"3.5\"/>\n</g>\n<g><title>J1 (junction)\nQp 75.0 m3/s at 60 min\nV 160 200 m3</title>\n<circle cx=\"377.6\" cy=\"258.92\" r=\"10.35\" fill=\"#ffffff\" stroke=\"#222222\" stroke-width=\"3.5\"/>\n</g>\n<g><title>OUT (outlet)\nQp 75.0 m3/s at 60 min\nV 160 200 m3</title>\n<circle cx=\"529.6\" cy=\"258.92\" r=\"12.6\" fill=\"#222222\"/><circle cx=\"529.6\" cy=\"258.92\" r=\"7.65\" fill=\"#ffffff\"/><circle cx=\"529.6\" cy=\"258.92\" r=\"4.05\" fill=\"#222222\"/>\n</g>\n<text x=\"73.6\" y=\"40.61\" font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#222222\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linejoin=\"round\" paint-order=\"stroke\">A</text>\n<text x=\"73.6\" y=\"54.53\" font-size=\"11\" text-anchor=\"middle\" fill=\"#222222\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linejoin=\"round\" paint-order=\"stroke\">Qp 90.0 m³/s</text>\n<text x=\"73.6\" y=\"67.95\" font-size=\"11\" text-anchor=\"middle\" fill=\"#222222\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linejoin=\"round\" paint-order=\"stroke\">tp 30 min</text>\n<text x=\"73.6\" y=\"81.37\" font-size=\"11\" text-anchor=\"middle\" fill=\"#222222\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linejoin=\"round\" paint-order=\"stroke\">V 144 000 m³</text>\n<text x=\"225.6\" y=\"294.33\" font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#222222\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linejoin=\"round\" paint-order=\"stroke\">B</text>\n<text x=\"225.6\" y=\"308.25\" font-size=\"11\" text-anchor=\"middle\" fill=\"#222222\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linejoin=\"round\" paint-order=\"stroke\">Qp 12.0 m³/s</text>\n<text x=\"225.6\" y=\"321.67\" font-size=\"11\" text-anchor=\"middle\" fill=\"#222222\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linejoin=\"round\" paint-order=\"stroke\">tp 20 min</text>\n<text x=\"225.6\" y=\"335.09\" font-size=\"11\" text-anchor=\"middle\" fill=\"#222222\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linejoin=\"round\" paint-order=\"stroke\">V 16 200 m³</text>\n<text x=\"225.6\" y=\"40.61\" font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#222222\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linejoin=\"round\" paint-order=\"stroke\">R1</text>\n<text x=\"225.6\" y=\"54.53\" font-size=\"11\" text-anchor=\"middle\" fill=\"#222222\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linejoin=\"round\" paint-order=\"stroke\">Qp 75.0 m³/s</text>\n<text x=\"225.6\" y=\"67.95\" font-size=\"11\" text-anchor=\"middle\" fill=\"#222222\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linejoin=\"round\" paint-order=\"stroke\">tp 60 min</text>\n<text x=\"225.6\" y=\"81.37\" font-size=\"11\" text-anchor=\"middle\" fill=\"#222222\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linejoin=\"round\" paint-order=\"stroke\">V 144 000 m³</text>\n<text x=\"377.6\" y=\"294.33\" font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#222222\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linejoin=\"round\" paint-order=\"stroke\">J1</text>\n<text x=\"377.6\" y=\"308.25\" font-size=\"11\" text-anchor=\"middle\" fill=\"#222222\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linejoin=\"round\" paint-order=\"stroke\">Qp 75.0 m³/s</text>\n<text x=\"377.6\" y=\"321.67\" font-size=\"11\" text-anchor=\"middle\" fill=\"#222222\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linejoin=\"round\" paint-order=\"stroke\">tp 60 min</text>\n<text x=\"377.6\" y=\"335.09\" font-size=\"11\" text-anchor=\"middle\" fill=\"#222222\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linejoin=\"round\" paint-order=\"stroke\">V 160 200 m³</text>\n<text x=\"529.6\" y=\"192.61\" font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#222222\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linejoin=\"round\" paint-order=\"stroke\">OUT</text>\n<text x=\"529.6\" y=\"206.53\" font-size=\"11\" text-anchor=\"middle\" fill=\"#222222\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linejoin=\"round\" paint-order=\"stroke\">Qp 75.0 m³/s</text>\n<text x=\"529.6\" y=\"219.95\" font-size=\"11\" text-anchor=\"middle\" fill=\"#222222\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linejoin=\"round\" paint-order=\"stroke\">tp 60 min</text>\n<text x=\"529.6\" y=\"233.37\" font-size=\"11\" text-anchor=\"middle\" fill=\"#222222\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linejoin=\"round\" paint-order=\"stroke\">V 160 200 m³</text>\n<polygon points=\"40,348.59 51.25,359.84 40,371.09 28.75,359.84\" fill=\"#5c6b73\" stroke=\"#ffffff\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/>\n<text x=\"64\" y=\"363.84\" font-size=\"11\" fill=\"#222222\">subcatchment</text>\n<circle cx=\"178.5\" cy=\"359.84\" r=\"7.2\" fill=\"#ffffff\" stroke=\"#5c6b73\" stroke-width=\"3.5\"/>\n<text x=\"202.5\" y=\"363.84\" font-size=\"11\" fill=\"#222222\">reach</text>\n<circle cx=\"317\" cy=\"359.84\" r=\"10.35\" fill=\"#ffffff\" stroke=\"#222222\" stroke-width=\"3.5\"/>\n<text x=\"341\" y=\"363.84\" font-size=\"11\" fill=\"#222222\">junction</text>\n<circle cx=\"455.5\" cy=\"359.84\" r=\"12.6\" fill=\"#222222\"/><circle cx=\"455.5\" cy=\"359.84\" r=\"7.65\" fill=\"#ffffff\"/><circle cx=\"455.5\" cy=\"359.84\" r=\"4.05\" fill=\"#222222\"/>\n<text x=\"479.5\" y=\"363.84\" font-size=\"11\" fill=\"#222222\">outlet</text>\n</svg>\n"
+          "schematic_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-labelledby=\"title desc\" width=\"610\" height=\"405.84\" viewBox=\"0 0 610 405.84\" font-family=\"Helvetica, Arial, sans-serif\">\n<title id=\"title\">Network schematic</title>\n<desc id=\"desc\">hydrolog-network-schematic/1: 5 nodes, outlet OUT</desc>\n<rect width=\"610\" height=\"405.84\" fill=\"#ffffff\"/>\n<polyline points=\"73.6,106.92 225.6,106.92\" fill=\"none\" stroke=\"#d1495b\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n<polyline points=\"225.6,106.92 377.6,258.92\" fill=\"none\" stroke=\"#d1495b\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n<polyline points=\"225.6,258.92 377.6,258.92\" fill=\"none\" stroke=\"#1f5fa8\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n<polyline points=\"377.6,258.92 529.6,258.92\" fill=\"none\" stroke=\"#1f5fa8\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n<g><title>A (subcatchment)\nQp 90.0 m3/s at 30 min\nV 144 000 m3</title>\n<polygon points=\"73.6,95.67 84.85,106.92 73.6,118.17 62.35,106.92\" fill=\"#d1495b\" stroke=\"#ffffff\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/>\n</g>\n<g><title>B (subcatchment)\nQp 12.0 m3/s at 20 min\nV 16 200 m3</title>\n<polygon points=\"225.6,247.67 236.85,258.92 225.6,270.17 214.35,258.92\" fill=\"#1f5fa8\" stroke=\"#ffffff\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/>\n</g>\n<g><title>R1 (reach)\nQp 75.0 m3/s at 60 min\nV 144 000 m3\nlag_min = 25 min (given)\nlag_steps = 2.5 (computed)\ninitial_outflow_m3_per_s = 0 m3/s (default)\nextend_min = 30 min (default)\n[info] lag_interpolated: The lag of 25 min is 2.5 time steps of 10 min, not a whole number: the shifted ordinates are interpolated linearly, which flattens sharp peaks.\n[info] tail_extended: The time axis was extended by 30 min after the last inflow ordinate, which is held, for the outflow to settle.</title>\n<circle cx=\"225.6\" cy=\"106.92\" r=\"7.2\" fill=\"#ffffff\" stroke=\"#d1495b\" stroke-width=\"3.5\"/>\n</g>\n<g><title>J1 (junction)\nQp 75.0 m3/s at 60 min\nV 160 200 m3</title>\n<circle cx=\"377.6\" cy=\"258.92\" r=\"10.35\" fill=\"#ffffff\" stroke=\"#222222\" stroke-width=\"3.5\"/>\n</g>\n<g><title>OUT (outlet)\nQp 75.0 m3/s at 60 min\nV 160 200 m3</title>\n<circle cx=\"529.6\" cy=\"258.92\" r=\"12.6\" fill=\"#222222\"/><circle cx=\"529.6\" cy=\"258.92\" r=\"7.65\" fill=\"#ffffff\"/><circle cx=\"529.6\" cy=\"258.92\" r=\"4.05\" fill=\"#222222\"/>\n</g>\n<text x=\"73.6\" y=\"40.61\" font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#222222\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linejoin=\"round\" paint-order=\"stroke\">A</text>\n<text x=\"73.6\" y=\"54.53\" font-size=\"11\" text-anchor=\"middle\" fill=\"#222222\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linejoin=\"round\" paint-order=\"stroke\">Qp 90.0 m³/s</text>\n<text x=\"73.6\" y=\"67.95\" font-size=\"11\" text-anchor=\"middle\" fill=\"#222222\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linejoin=\"round\" paint-order=\"stroke\">tp 30 min</text>\n<text x=\"73.6\" y=\"81.37\" font-size=\"11\" text-anchor=\"middle\" fill=\"#222222\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linejoin=\"round\" paint-order=\"stroke\">V 144 000 m³</text>\n<text x=\"225.6\" y=\"294.33\" font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#222222\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linejoin=\"round\" paint-order=\"stroke\">B</text>\n<text x=\"225.6\" y=\"308.25\" font-size=\"11\" text-anchor=\"middle\" fill=\"#222222\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linejoin=\"round\" paint-order=\"stroke\">Qp 12.0 m³/s</text>\n<text x=\"225.6\" y=\"321.67\" font-size=\"11\" text-anchor=\"middle\" fill=\"#222222\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linejoin=\"round\" paint-order=\"stroke\">tp 20 min</text>\n<text x=\"225.6\" y=\"335.09\" font-size=\"11\" text-anchor=\"middle\" fill=\"#222222\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linejoin=\"round\" paint-order=\"stroke\">V 16 200 m³</text>\n<text x=\"225.6\" y=\"40.61\" font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#222222\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linejoin=\"round\" paint-order=\"stroke\">R1</text>\n<text x=\"225.6\" y=\"54.53\" font-size=\"11\" text-anchor=\"middle\" fill=\"#222222\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linejoin=\"round\" paint-order=\"stroke\">Qp 75.0 m³/s</text>\n<text x=\"225.6\" y=\"67.95\" font-size=\"11\" text-anchor=\"middle\" fill=\"#222222\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linejoin=\"round\" paint-order=\"stroke\">tp 60 min</text>\n<text x=\"225.6\" y=\"81.37\" font-size=\"11\" text-anchor=\"middle\" fill=\"#222222\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linejoin=\"round\" paint-order=\"stroke\">V 144 000 m³</text>\n<text x=\"377.6\" y=\"294.33\" font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#222222\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linejoin=\"round\" paint-order=\"stroke\">J1</text>\n<text x=\"377.6\" y=\"308.25\" font-size=\"11\" text-anchor=\"middle\" fill=\"#222222\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linejoin=\"round\" paint-order=\"stroke\">Qp 75.0 m³/s</text>\n<text x=\"377.6\" y=\"321.67\" font-size=\"11\" text-anchor=\"middle\" fill=\"#222222\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linejoin=\"round\" paint-order=\"stroke\">tp 60 min</text>\n<text x=\"377.6\" y=\"335.09\" font-size=\"11\" text-anchor=\"middle\" fill=\"#222222\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linejoin=\"round\" paint-order=\"stroke\">V 160 200 m³</text>\n<text x=\"529.6\" y=\"192.61\" font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\" fill=\"#222222\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linejoin=\"round\" paint-order=\"stroke\">OUT</text>\n<text x=\"529.6\" y=\"206.53\" font-size=\"11\" text-anchor=\"middle\" fill=\"#222222\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linejoin=\"round\" paint-order=\"stroke\">Qp 75.0 m³/s</text>\n<text x=\"529.6\" y=\"219.95\" font-size=\"11\" text-anchor=\"middle\" fill=\"#222222\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linejoin=\"round\" paint-order=\"stroke\">tp 60 min</text>\n<text x=\"529.6\" y=\"233.37\" font-size=\"11\" text-anchor=\"middle\" fill=\"#222222\" stroke=\"#ffffff\" stroke-width=\"3\" stroke-linejoin=\"round\" paint-order=\"stroke\">V 160 200 m³</text>\n<polygon points=\"40,348.59 51.25,359.84 40,371.09 28.75,359.84\" fill=\"#5c6b73\" stroke=\"#ffffff\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/>\n<text x=\"64\" y=\"363.84\" font-size=\"11\" fill=\"#222222\">subcatchment</text>\n<circle cx=\"178.5\" cy=\"359.84\" r=\"7.2\" fill=\"#ffffff\" stroke=\"#5c6b73\" stroke-width=\"3.5\"/>\n<text x=\"202.5\" y=\"363.84\" font-size=\"11\" fill=\"#222222\">reach</text>\n<circle cx=\"317\" cy=\"359.84\" r=\"10.35\" fill=\"#ffffff\" stroke=\"#222222\" stroke-width=\"3.5\"/>\n<text x=\"341\" y=\"363.84\" font-size=\"11\" fill=\"#222222\">junction</text>\n<circle cx=\"455.5\" cy=\"359.84\" r=\"12.6\" fill=\"#222222\"/><circle cx=\"455.5\" cy=\"359.84\" r=\"7.65\" fill=\"#ffffff\"/><circle cx=\"455.5\" cy=\"359.84\" r=\"4.05\" fill=\"#222222\"/>\n<text x=\"479.5\" y=\"363.84\" font-size=\"11\" fill=\"#222222\">outlet</text>\n</svg>\n"
         },
         "notices": [
           {
@@ -2431,7 +2431,7 @@
           }
         ]
       },
-      "sha256": "ed1a8ea07f914775eb27674b5fde5d866c2bcdd8104c1840d34f6a081dd709cc"
+      "sha256": "32f1623e61d70abb2070edfa53bcbf340267dacba0ab9ef8db9f606976bac1e1"
     },
     {
       "name": "methods-muskingum-cascade-level-pool",
@@ -2569,7 +2569,7 @@
               "id": "A",
               "type": "subcatchment",
               "from": [],
-              "peak_m3s": 90.0,
+              "peak_m3_per_s": 90.0,
               "time_to_peak_min": 30.0,
               "volume_m3": 144000.0
             },
@@ -2577,7 +2577,7 @@
               "id": "B",
               "type": "subcatchment",
               "from": [],
-              "peak_m3s": 12.0,
+              "peak_m3_per_s": 12.0,
               "time_to_peak_min": 20.0,
               "volume_m3": 16200.0
             },
@@ -2587,7 +2587,7 @@
               "from": [
                 "A"
               ],
-              "peak_m3s": 62.80577292368519,
+              "peak_m3_per_s": 62.80577292368519,
               "time_to_peak_min": 50.0,
               "volume_m3": 143982.4639145533,
               "model": "muskingum",
@@ -2602,7 +2602,7 @@
                 "subreaches_min": 1,
                 "subreaches_max": 3
               },
-              "peak_attenuation_pct": 30.215807862572007,
+              "peak_attenuation_percent": 30.215807862572007,
               "peak_delay_min": 20.0,
               "balance_error_m3": 1.481481604059809e-11
             },
@@ -2612,7 +2612,7 @@
               "from": [
                 "B"
               ],
-              "peak_m3s": 6.83558478181516,
+              "peak_m3_per_s": 6.83558478181516,
               "time_to_peak_min": 40.0,
               "volume_m3": 16192.862760560947,
               "model": "cascade",
@@ -2622,7 +2622,7 @@
                 "lag_min": 20.0,
                 "timestep_over_k": 1.0
               },
-              "peak_attenuation_pct": 43.03679348487367,
+              "peak_attenuation_percent": 43.03679348487367,
               "peak_delay_min": 20.0,
               "balance_error_m3": 0.44764082557481544
             },
@@ -2633,7 +2633,7 @@
                 "R1",
                 "R2"
               ],
-              "peak_m3s": 68.11272218499957,
+              "peak_m3_per_s": 68.11272218499957,
               "time_to_peak_min": 50.0,
               "volume_m3": 160175.32667511422,
               "times_min": [
@@ -2652,7 +2652,7 @@
                 120.0,
                 130.0
               ],
-              "discharge_m3s": [
+              "discharge_m3_per_s": [
                 0.0,
                 0.9470976727555329,
                 7.441092154473063,
@@ -2675,7 +2675,7 @@
               "from": [
                 "J1"
               ],
-              "peak_m3s": 36.16165709577548,
+              "peak_m3_per_s": 36.16165709577548,
               "time_to_peak_min": 70.0,
               "volume_m3": 160585.22832608438,
               "model": "level-pool",
@@ -2686,7 +2686,7 @@
                 "storage_peak_m3": 82323.31419155098,
                 "storage_peak_time_min": 70.0
               },
-              "peak_attenuation_pct": 46.90910018607457,
+              "peak_attenuation_percent": 46.90910018607457,
               "peak_delay_min": 20.0,
               "balance_error_m3": 6.713207767461427e-11
             },
@@ -2696,7 +2696,7 @@
               "from": [
                 "D"
               ],
-              "peak_m3s": 36.16165709577548,
+              "peak_m3_per_s": 36.16165709577548,
               "time_to_peak_min": 70.0,
               "volume_m3": 160585.22832608438,
               "times_min": [
@@ -2741,7 +2741,7 @@
                 380.0,
                 390.0
               ],
-              "discharge_m3s": [
+              "discharge_m3_per_s": [
                 0.0,
                 0.08609978843232116,
                 0.8330079930108624,
@@ -2815,7 +2815,7 @@
           }
         ]
       },
-      "sha256": "73628f72d2e5b01ce78f25f323377b350f67b740af458ef8a8b110385e6c21ce"
+      "sha256": "b7a08241280ba5ee616ed61fd7a8df3b7641e54926593e8d7f6c93adf3bd6cee"
     },
     {
       "name": "rainfall-series",
@@ -2879,7 +2879,7 @@
               "id": "A",
               "type": "subcatchment",
               "from": [],
-              "peak_m3s": 6.629951676252132,
+              "peak_m3_per_s": 6.629951676252132,
               "time_to_peak_min": 80.0,
               "volume_m3": 30750.19951797063,
               "parameters": {
@@ -2934,7 +2934,7 @@
                 340.0,
                 350.0
               ],
-              "discharge_m3s": [
+              "discharge_m3_per_s": [
                 0.0,
                 0.0,
                 0.0,
@@ -2979,7 +2979,7 @@
               "from": [
                 "A"
               ],
-              "peak_m3s": 6.629951676252132,
+              "peak_m3_per_s": 6.629951676252132,
               "time_to_peak_min": 80.0,
               "volume_m3": 30750.19951797063,
               "times_min": [
@@ -3020,7 +3020,7 @@
                 340.0,
                 350.0
               ],
-              "discharge_m3s": [
+              "discharge_m3_per_s": [
                 0.0,
                 0.0,
                 0.0,
@@ -3065,7 +3065,7 @@
         },
         "notices": []
       },
-      "sha256": "5863e1f4817470a0e570d2282db11c008c5cd2b12060ff56482ab9a3535357e4"
+      "sha256": "5d996c2e4267210339e608467bceae630bbad554d46b5b2e0dc73483462bfee1"
     },
     {
       "name": "check",
@@ -3109,12 +3109,17 @@
               "option": "output_dir",
               "path": "$CASE/network_out/hydrolog_node-hydrograph_OUT.csv",
               "action": "write"
+            },
+            {
+              "option": "output_dir",
+              "path": "$CASE/network_out/PROVENANCE.json",
+              "action": "write"
             }
           ]
         },
         "notices": []
       },
-      "sha256": "5e715d75fe7caab0efa795e1095c0b3fc64a7c1a8447aaaab7afd1f37925cf49"
+      "sha256": "82b4cfb3b0f37cadda62ac88f5802de27db01ed9c086fccdb54bb2d4218761b7"
     },
     {
       "name": "error-unknown-method",
@@ -3304,7 +3309,7 @@
               "id": "A",
               "type": "subcatchment",
               "from": [],
-              "peak_m3s": 90.0,
+              "peak_m3_per_s": 90.0,
               "time_to_peak_min": 30.0,
               "volume_m3": 144000.0
             },
@@ -3312,7 +3317,7 @@
               "id": "B",
               "type": "subcatchment",
               "from": [],
-              "peak_m3s": 12.0,
+              "peak_m3_per_s": 12.0,
               "time_to_peak_min": 20.0,
               "volume_m3": 16200.0
             },
@@ -3322,7 +3327,7 @@
               "from": [
                 "A"
               ],
-              "peak_m3s": 75.0,
+              "peak_m3_per_s": 75.0,
               "time_to_peak_min": 60.0,
               "volume_m3": 144000.0,
               "model": "lag",
@@ -3330,7 +3335,7 @@
                 "lag_min": 25.0,
                 "lag_steps": 2.5
               },
-              "peak_attenuation_pct": 16.666666666666664,
+              "peak_attenuation_percent": 16.666666666666664,
               "peak_delay_min": 30.0,
               "balance_error_m3": 0.0
             },
@@ -3341,7 +3346,7 @@
                 "R1",
                 "B"
               ],
-              "peak_m3s": 75.0,
+              "peak_m3_per_s": 75.0,
               "time_to_peak_min": 60.0,
               "volume_m3": 160200.0
             },
@@ -3351,7 +3356,7 @@
               "from": [
                 "J1"
               ],
-              "peak_m3s": 75.0,
+              "peak_m3_per_s": 75.0,
               "time_to_peak_min": 60.0,
               "volume_m3": 160200.0
             }
@@ -3361,32 +3366,32 @@
           "files": [
             {
               "path": "$CASE/network_out/hydrolog_node-hydrograph_A.csv",
-              "size_bytes": 100,
-              "sha256": "594e1389ebaa4a19d997e1f62fe7f1e4821b45810b0c80a967d5c7744fcafd41",
+              "size_bytes": 114,
+              "sha256": "0e9a7ed9046f30ecae27b6cdebbd809ff82b930e72abc28ed476dcf6b71f592f",
               "status": "written"
             },
             {
               "path": "$CASE/network_out/hydrolog_node-hydrograph_B.csv",
-              "size_bytes": 95,
-              "sha256": "ed5b4c12a1b1c2495052e328c7c397720bf1db524725137234a0cc44aa0f4c98",
+              "size_bytes": 109,
+              "sha256": "1e92a5290ffba759675dee8e00ac3367235ed7a1c998882194aa14c75fabfb32",
               "status": "written"
             },
             {
               "path": "$CASE/network_out/hydrolog_node-hydrograph_R1.csv",
-              "size_bytes": 127,
-              "sha256": "8d4486298b700022c99001a609a99af0922eeacef01ee862dd8c1cdd4f281be1",
+              "size_bytes": 144,
+              "sha256": "567a6506461a3b19524bf936843fbb86586fc88ed3fcff6ee36665461f5e5e17",
               "status": "written"
             },
             {
               "path": "$CASE/network_out/hydrolog_node-hydrograph_J1.csv",
-              "size_bytes": 129,
-              "sha256": "4c0255471bebb6265bfd8b2988a242ac012a3065e9661fe64436711d2f9d633d",
+              "size_bytes": 146,
+              "sha256": "1755c88a29fbe0e48ff46d2f1729d47f12b65dc5a76d6683cb9c942664326ac1",
               "status": "written"
             },
             {
               "path": "$CASE/network_out/hydrolog_node-hydrograph_OUT.csv",
-              "size_bytes": 129,
-              "sha256": "4c0255471bebb6265bfd8b2988a242ac012a3065e9661fe64436711d2f9d633d",
+              "size_bytes": 146,
+              "sha256": "1755c88a29fbe0e48ff46d2f1729d47f12b65dc5a76d6683cb9c942664326ac1",
               "status": "written"
             }
           ]
@@ -3412,7 +3417,7 @@
           }
         ]
       },
-      "sha256": "254ae3ff55f83a27433a6216f23d75f362791d1b261ed45eb16aef46fff23172"
+      "sha256": "6e2a63522f6cbdcad02f00bf4bb0da9f92941ef5d7accde95ccf2915fb7d5144"
     },
     {
       "name": "junction-tail-held",
@@ -3500,7 +3505,7 @@
               "id": "A",
               "type": "subcatchment",
               "from": [],
-              "peak_m3s": 11.951614585029242,
+              "peak_m3_per_s": 11.951614585029242,
               "time_to_peak_min": 20.0,
               "volume_m3": 66939.36714387016,
               "parameters": {
@@ -3557,7 +3562,7 @@
                 360.0,
                 370.0
               ],
-              "discharge_m3s": [
+              "discharge_m3_per_s": [
                 0.0,
                 10.820162073678354,
                 11.951614585029242,
@@ -3602,7 +3607,7 @@
               "id": "B",
               "type": "subcatchment",
               "from": [],
-              "peak_m3s": 12.621634072089051,
+              "peak_m3_per_s": 12.621634072089051,
               "time_to_peak_min": 250.0,
               "volume_m3": 335920.68129122193,
               "parameters": {
@@ -3803,7 +3808,7 @@
                 1800.0,
                 1810.0
               ],
-              "discharge_m3s": [
+              "discharge_m3_per_s": [
                 0.0,
                 0.05073648544871607,
                 0.33071423742693945,
@@ -3995,7 +4000,7 @@
                 "A",
                 "B"
               ],
-              "peak_m3s": 13.209769243054813,
+              "peak_m3_per_s": 13.209769243054813,
               "time_to_peak_min": 220.0,
               "volume_m3": 408613.24877152586,
               "times_min": [
@@ -4182,7 +4187,7 @@
                 1800.0,
                 1810.0
               ],
-              "discharge_m3s": [
+              "discharge_m3_per_s": [
                 0.0,
                 10.87089855912707,
                 12.282328822456181,
@@ -4373,7 +4378,7 @@
               "from": [
                 "J"
               ],
-              "peak_m3s": 13.209769243054813,
+              "peak_m3_per_s": 13.209769243054813,
               "time_to_peak_min": 220.0,
               "volume_m3": 408613.24877152586,
               "times_min": [
@@ -4560,7 +4565,7 @@
                 1800.0,
                 1810.0
               ],
-              "discharge_m3s": [
+              "discharge_m3_per_s": [
                 0.0,
                 10.87089855912707,
                 12.282328822456181,
@@ -4766,12 +4771,12 @@
                 "A"
               ],
               "added_volume_m3": 5753.200336433758,
-              "added_pct": 1.4280890743031078
+              "added_percent": 1.4280890743031078
             }
           }
         ]
       },
-      "sha256": "0dbe38707ca10bc6457f417f7a2762939ee07bcf3c98b3014ff39e8f98d70ba4"
+      "sha256": "de7477e8120b7915d2276ca5d8fcdce6118a214cb44a771d207c5ac12e9f11f7"
     }
   ]
 }

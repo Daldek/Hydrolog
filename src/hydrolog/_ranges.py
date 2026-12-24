@@ -408,8 +408,8 @@ NASH_INPUTS: Final[Mapping[str, Mapping[str, tuple[str, ...]]]] = {
         "Lc_km": ("Lc_km",),
         "slope": ("flow_path_equal_area_slope_m_per_m",),
         "manning_n": ("manning_n",),
-        "urban_pct": ("urban_pct",),
-        "forest_pct": ("forest_pct",),
+        "urban_percent": ("urban_percent",),
+        "forest_percent": ("forest_percent",),
         "area_km2": ("area_km2",),
     },
 }

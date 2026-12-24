@@ -15,7 +15,6 @@ import numpy as np
 from numpy.typing import NDArray
 from szkarpawa import JsonResultMixin, Notice, OperationOutput, cite
 
-from hydrolog._former_names import takes_former_names
 from hydrolog.catalog.inputs import load_depth_duration, load_stations
 from hydrolog.catalog.notices import notice
 from hydrolog.operations._common import (
@@ -372,7 +371,6 @@ def _areas_by_station(areas: dict[str, Any]) -> dict[str, float]:
     return parsed
 
 
-@takes_former_names("precip areal")
 def precip_areal(
     *,
     method: ArealMethod,

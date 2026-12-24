@@ -67,7 +67,7 @@ def by_uh_nash(watershed: dict[str, Any], timestep_min: float) -> dict[str, floa
         "lutz_manning_n": watershed["manning_n"],
         "timestep_min": timestep_min,
     }
-    for share in ("urban_pct", "forest_pct"):
+    for share in ("urban_percent", "forest_percent"):
         if share in watershed:
             options[f"lutz_{share}"] = watershed[share]
     parameters: dict[str, float] = run_command("uh nash", **options).to_dict()[
@@ -105,8 +105,8 @@ class TestTheFieldsOfTheWatershed:
             "Lc_km": 6.76,
             "slope": 0.00848,
             "manning_n": 0.035,
-            "urban_pct": 1.0,
-            "forest_pct": 57.4,
+            "urban_percent": 1.0,
+            "forest_percent": 57.4,
             "area_km2": 37.22,
         }
 
@@ -114,12 +114,12 @@ class TestTheFieldsOfTheWatershed:
         bare = {
             key: value
             for key, value in KAMIENNIK.items()
-            if key not in ("urban_pct", "forest_pct")
+            if key not in ("urban_percent", "forest_percent")
         }
 
         parameters = WatershedParameters.from_dict(bare).nash_parameters()
 
-        assert (parameters["urban_pct"], parameters["forest_pct"]) == (0.0, 0.0)
+        assert (parameters["urban_percent"], parameters["forest_percent"]) == (0.0, 0.0)
 
     @pytest.mark.parametrize(
         "lacking",
@@ -194,16 +194,19 @@ class TestTheCommand:
         assert reference["nash_estimation"] is None
         assert result["uh_parameters"] == pytest.approx(parameters, rel=1e-12)
         np.testing.assert_allclose(
-            result["discharge_m3s"], reference["discharge_m3s"], rtol=1e-9, atol=0
-        )
-        np.testing.assert_allclose(
-            result["uh_discharge_m3s_per_mm"],
-            reference["uh_discharge_m3s_per_mm"],
+            result["discharge_m3_per_s"],
+            reference["discharge_m3_per_s"],
             rtol=1e-9,
             atol=0,
         )
-        assert result["peak_discharge_m3s"] == pytest.approx(
-            reference["peak_discharge_m3s"], rel=1e-9
+        np.testing.assert_allclose(
+            result["uh_discharge_m3_per_s_per_mm"],
+            reference["uh_discharge_m3_per_s_per_mm"],
+            rtol=1e-9,
+            atol=0,
+        )
+        assert result["peak_discharge_m3_per_s"] == pytest.approx(
+            reference["peak_discharge_m3_per_s"], rel=1e-9
         )
         assert result["time_to_peak_min"] == reference["time_to_peak_min"]
 
@@ -335,8 +338,8 @@ class TestTheReport:
 
         text = output.read_text(encoding="utf-8")
         parameters = by_uh_nash(KAMIENNIK, 10.0)
-        assert envelope["result"]["peak_discharge_m3s"] == pytest.approx(
-            generated(KAMIENNIK, **LUTZ)["result"]["peak_discharge_m3s"], rel=1e-12
+        assert envelope["result"]["peak_discharge_m3_per_s"] == pytest.approx(
+            generated(KAMIENNIK, **LUTZ)["result"]["peak_discharge_m3_per_s"], rel=1e-12
         )
         assert "**Dane wejściowe metody Lutza:**" in text
         assert "**Krok 1: Współczynnik P1**" in text
@@ -370,7 +373,7 @@ class TestTheNetwork:
 
         node = routed.to_dict()["result"]["nodes"][0]
         np.testing.assert_allclose(
-            node["discharge_m3s"], command["discharge_m3s"], rtol=1e-9, atol=0
+            node["discharge_m3_per_s"], command["discharge_m3_per_s"], rtol=1e-9, atol=0
         )
         assert node["parameters"]["nash_n"] == pytest.approx(
             command["uh_parameters"]["n"], rel=1e-12

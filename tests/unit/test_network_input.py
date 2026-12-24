@@ -85,8 +85,8 @@ class TestTheFixture:
         by_id = network.node("A").hydrograph
         by_column = network.node("B").hydrograph
         assert by_id is not None and by_column is not None
-        assert by_id.discharge_m3s[:3].tolist() == [1.2, 2.48, 7.44]
-        assert by_column.discharge_m3s[:3].tolist() == [0.8, 3.98, 5.75]
+        assert by_id.discharge_m3_per_s[:3].tolist() == [1.2, 2.48, 7.44]
+        assert by_column.discharge_m3_per_s[:3].tolist() == [0.8, 3.98, 5.75]
         assert by_id.timestep_min == 10.0 and len(by_id) == 31
 
 
@@ -108,9 +108,9 @@ class TestAnInlineNetwork:
         assert network.order == ("A", "B", "R", "J", "OUT")
         result = network.route()
         lagged = LagReach(lag_min=25).route(Hydrograph(TIMES, FLOOD))
-        expected = lagged.outflow.discharge_m3s.copy()
+        expected = lagged.outflow.discharge_m3_per_s.copy()
         expected[: len(SMALL)] += SMALL
-        np.testing.assert_allclose(result.hydrographs["J"].discharge_m3s, expected)
+        np.testing.assert_allclose(result.hydrographs["J"].discharge_m3_per_s, expected)
 
     def test_the_schema_is_required_and_must_be_the_one_this_reads(self, tmp_path):
         assert (
@@ -141,14 +141,14 @@ class TestAnInlineNetwork:
                     "slope_m_per_m": 0.001,
                     "celerity_m_per_s": 1.2,
                     "top_width_m": 25,
-                    "reference_discharge_m3s": 10,
+                    "reference_discharge_m3_per_s": 10,
                 },
                 MuskingumCungeReach,
             ),
             ("cascade", {"n": 3, "k_min": 20}, CascadeReach),
             (
                 "level-pool",
-                {"storage_m3": [0, 30000, 90000], "outflow_m3s": [0, 10, 40]},
+                {"storage_m3": [0, 30000, 90000], "outflow_m3_per_s": [0, 10, 40]},
                 LevelPoolReach,
             ),
         ],
@@ -170,10 +170,10 @@ class TestAnInlineNetwork:
             "type": "reservoir",
             "from": ["A"],
             "storage_m3": [0, 30000, 90000, 180000],
-            "outflow_m3s": [0, 10, 40, 100],
+            "outflow_m3_per_s": [0, 10, 40, 100],
             "stage_m": [0, 0.8, 1.9, 3.4],
             "subreaches": 2,
-            "initial_outflow_m3s": 1.5,
+            "initial_outflow_m3_per_s": 1.5,
             "extend_min": 0,
         }
 
@@ -183,24 +183,24 @@ class TestAnInlineNetwork:
         assert isinstance(pool.reach, LevelPoolReach)
         assert pool.reach.subreaches == 2
         assert pool.reach.stage_m is not None
-        assert (pool.initial_outflow_m3s, pool.extend_min) == (1.5, 0.0)
+        assert (pool.initial_outflow_m3_per_s, pool.extend_min) == (1.5, 0.0)
 
     def test_the_run_options_of_a_reach_reach_its_node(self):
         node = load_network(
-            network=stream(initial_outflow_m3s=2.5, extend_min=30)
+            network=stream(initial_outflow_m3_per_s=2.5, extend_min=30)
         ).network.node("R")
 
-        assert (node.initial_outflow_m3s, node.extend_min) == (2.5, 30.0)
+        assert (node.initial_outflow_m3_per_s, node.extend_min) == (2.5, 30.0)
 
     def test_a_null_is_a_field_that_is_not_given(self):
         network = load_network(
             network={
-                **stream(initial_outflow_m3s=None, extend_min=None),
+                **stream(initial_outflow_m3_per_s=None, extend_min=None),
                 "name": None,
             }
         ).network
 
-        assert network.node("R").initial_outflow_m3s is None
+        assert network.node("R").initial_outflow_m3_per_s is None
         assert network.name is None
 
     def test_the_order_of_the_nodes_changes_nothing(self):
@@ -211,8 +211,8 @@ class TestAnInlineNetwork:
 
         assert forward.order == backward.order == ("A", "B", "R", "J", "OUT")
         np.testing.assert_array_equal(
-            forward.route().hydrographs["OUT"].discharge_m3s,
-            backward.route().hydrographs["OUT"].discharge_m3s,
+            forward.route().hydrographs["OUT"].discharge_m3_per_s,
+            backward.route().hydrographs["OUT"].discharge_m3_per_s,
         )
 
 
@@ -281,7 +281,7 @@ class TestBadDocuments:
             (
                 document(source("A", discharge=None), reach("R", "A"), outlet("R")),
                 "missing_field",
-                {"node_id": "A", "field": "discharge_m3s"},
+                {"node_id": "A", "field": "discharge_m3_per_s"},
             ),
             (
                 document(
@@ -290,7 +290,7 @@ class TestBadDocuments:
                     outlet("R"),
                 ),
                 "out_of_range",
-                {"node_id": "A", "field": "discharge_m3s"},
+                {"node_id": "A", "field": "discharge_m3_per_s"},
             ),
             (
                 document(source("A", value_column="A"), reach("R", "A"), outlet("R")),
@@ -506,8 +506,8 @@ class TestInflows:
             network=self.stream_of_columns(), inflows_file=self.inflows(tmp_path)
         ).network
 
-        assert network.node("A").hydrograph.discharge_m3s.tolist() == [1, 3, 5]
-        assert network.node("B").hydrograph.discharge_m3s.tolist() == [2, 4, 6]
+        assert network.node("A").hydrograph.discharge_m3_per_s.tolist() == [1, 3, 5]
+        assert network.node("B").hydrograph.discharge_m3_per_s.tolist() == [2, 4, 6]
         assert network.node("A").hydrograph.times_min.tolist() == [0, 10, 20]
 
     def test_the_time_column_is_named_by_an_option(self, tmp_path):
@@ -534,7 +534,7 @@ class TestInflows:
             network=self.stream_of_columns(), inflows_file=path
         ).network
 
-        assert network.node("B").hydrograph.discharge_m3s.tolist() == [2, 4, 6]
+        assert network.node("B").hydrograph.discharge_m3_per_s.tolist() == [2, 4, 6]
 
     def test_a_column_with_a_unit_is_found_by_its_name(self, tmp_path):
         inflows = self.inflows(tmp_path, header="time_min,A [m3/s],tributary")
@@ -543,7 +543,7 @@ class TestInflows:
             network=self.stream_of_columns(), inflows_file=inflows
         ).network
 
-        assert network.node("A").hydrograph.discharge_m3s.tolist() == [1, 3, 5]
+        assert network.node("A").hydrograph.discharge_m3_per_s.tolist() == [1, 3, 5]
 
     def test_a_missing_column_names_the_node_and_the_file(self, tmp_path):
         inflows = self.inflows(tmp_path, header="time_min,A,other")
@@ -614,12 +614,12 @@ class TestInflows:
 
         network = load_network(network=mixed, inflows_file=inflows).network
 
-        assert network.node("B").hydrograph.discharge_m3s.tolist() == SMALL
-        assert network.node("A").hydrograph.discharge_m3s.tolist() == FLOOD
+        assert network.node("B").hydrograph.discharge_m3_per_s.tolist() == SMALL
+        assert network.node("A").hydrograph.discharge_m3_per_s.tolist() == FLOOD
 
 
 class TestRatingFiles:
-    TABLE = "storage_m3,outflow_m3s\n0,0\n30000,10\n90000,40\n180000,100\n"
+    TABLE = "storage_m3,outflow_m3_per_s\n0,0\n30000,10\n90000,40\n180000,100\n"
 
     def pond(self, **fields) -> dict:
         return document(
@@ -731,7 +731,7 @@ class TestRatingFiles:
         self, tmp_path
     ):
         (tmp_path / "pond.csv").write_text(
-            "storage_m3,outflow_m3s\n0,0\n30000,10\n20000,40\n", encoding="utf-8"
+            "storage_m3,outflow_m3_per_s\n0,0\n30000,10\n20000,40\n", encoding="utf-8"
         )
 
         with pytest.raises(InputDataError) as caught:
@@ -745,7 +745,9 @@ class TestRatingFiles:
 
     def test_a_table_and_a_file_together_are_refused(self, tmp_path):
         (tmp_path / "pond.csv").write_text(self.TABLE, encoding="utf-8")
-        both = self.pond(rating_file="pond.csv", storage_m3=[0, 1], outflow_m3s=[0, 1])
+        both = self.pond(
+            rating_file="pond.csv", storage_m3=[0, 1], outflow_m3_per_s=[0, 1]
+        )
 
         with pytest.raises(InputDataError) as caught:
             load_network(network_file=written(tmp_path, both))
@@ -769,7 +771,7 @@ class TestRatingFiles:
     def test_a_broken_inline_table_is_the_error_of_the_option(self):
         with pytest.raises(InvalidParameterError) as caught:
             load_network(
-                network=self.pond(storage_m3=[0, 100, 50], outflow_m3s=[0, 1, 2])
+                network=self.pond(storage_m3=[0, 100, 50], outflow_m3_per_s=[0, 1, 2])
             )
 
         details = caught.value.details

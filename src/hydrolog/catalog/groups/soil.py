@@ -109,7 +109,6 @@ COMMANDS: tuple[Command, ...] = (
             Option(
                 name="clay_file",
                 type="path",
-                deprecated_names=("clay_path",),
                 path_role="input",
                 description_pl=(
                     "Raster zawartości iłu (pierwsze pasmo), np. z SoilGrids."
@@ -120,7 +119,6 @@ COMMANDS: tuple[Command, ...] = (
             Option(
                 name="sand_file",
                 type="path",
-                deprecated_names=("sand_path",),
                 path_role="input",
                 description_pl=(
                     "Raster zawartości piasku (pierwsze pasmo), ta sama siatka co "
@@ -134,7 +132,6 @@ COMMANDS: tuple[Command, ...] = (
             Option(
                 name="silt_file",
                 type="path",
-                deprecated_names=("silt_path",),
                 path_role="input",
                 description_pl=(
                     "Raster zawartości pyłu (pierwsze pasmo), ta sama siatka co "
@@ -229,7 +226,6 @@ COMMANDS: tuple[Command, ...] = (
             Option(
                 name="hsg_file",
                 type="path",
-                deprecated_names=("hsg_path",),
                 path_role="input",
                 description_pl=(
                     "Raster HSG (GeoTIFF): kody 1–4 = A–D, 0 = brak danych; np. wynik "
@@ -258,17 +254,10 @@ COMMANDS: tuple[Command, ...] = (
             Option(
                 name="crs",
                 type="string",
-                deprecated_names=("bbox_crs",),
                 description_pl=(
-                    "Układ współrzędnych `bbox`, np. `EPSG:2180`; podawaj go zawsze "
-                    "z `bbox`. Bez niego `bbox` jest na razie w układzie rastra, z "
-                    "ostrzeżeniem."
+                    "Układ współrzędnych `bbox`, np. `EPSG:2180`; wymagany z `bbox`."
                 ),
-                description=(
-                    "CRS of `bbox`, e.g. `EPSG:2180`; give it whenever you give "
-                    "`bbox`. Without it `bbox` is for now in the CRS of the raster, "
-                    "with a warning."
-                ),
+                description=("CRS of `bbox`, e.g. `EPSG:2180`; required with `bbox`."),
             ),
         ),
         examples=(
@@ -314,6 +303,6 @@ COMMANDS: tuple[Command, ...] = (
                 "valid_area_m2": 1251751.8,
             },
         ),
-        computation_version=2,
+        computation_version=3,
     ),
 )

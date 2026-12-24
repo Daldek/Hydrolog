@@ -289,7 +289,7 @@ class TestRatingCurvePeriods:
         rated, flat = result["periods"]
         assert rated["level_at_reference_discharge"] is not None
         assert flat["reason"] is None and flat["b"] < 1e-3
-        assert flat["a"] < result["reference_discharge_m3s"]
+        assert flat["a"] < result["reference_discharge_m3_per_s"]
         assert flat["level_at_reference_discharge"] is None
         notice = next(
             n
@@ -298,7 +298,7 @@ class TestRatingCurvePeriods:
         )
         assert notice["details"] == {
             "periods": ["2002-2002"],
-            "reference_discharge_m3s": result["reference_discharge_m3s"],
+            "reference_discharge_m3_per_s": result["reference_discharge_m3_per_s"],
         }
 
     def test_a_period_that_mixes_two_stage_regimes_is_implausible(self):

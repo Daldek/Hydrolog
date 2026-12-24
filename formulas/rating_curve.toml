@@ -31,7 +31,7 @@ name = "discharge"
 a = 1.0
 
 [properties.scalings.outputs]
-discharge_m3s = 1.0
+discharge_m3_per_s = 1.0
 
 [properties.scalings.tolerance]
 reason = "a doubled doubles every product exactly, but one below the smallest normal float, which keeps fewer digits"
@@ -188,7 +188,7 @@ locator = "float64: the largest number 1.7976931348623157e+308"
 url = "https://numpy.org/doc/stable/reference/generated/numpy.finfo.html"
 
 [[outputs]]
-name = "discharge_m3s"
+name = "discharge_m3_per_s"
 unit = "m3/s"
 kind = "real_array"
 symbol = "Q"

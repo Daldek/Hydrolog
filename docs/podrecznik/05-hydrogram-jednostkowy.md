@@ -82,17 +82,17 @@ ramka.
 > | Symbol | Argument | Znaczenie | Jednostka | Zakres fizyczny | Zakres stosowalności | Zakres typowy |
 > |---|---|---|---|---|---|---|
 > | $P_{e,m}$ | `effective_precip_mm` (ciąg) | Opad efektywny w każdym kroku | mm | [0; ∞) | nie podano w źródłach | [0; 20] (źr. 3) |
-> | $U_k$ | `unit_hydrograph_m3s` (ciąg) | Rzędne hydrogramu jednostkowego dla czasu trwania równego krokowi, pierwsza w t = 0 | m³/s na mm | [0; ∞) | nie podano w źródłach | [0; 15] (źr. 4) |
+> | $U_k$ | `unit_hydrograph_m3_per_s` (ciąg) | Rzędne hydrogramu jednostkowego dla czasu trwania równego krokowi, pierwsza w t = 0 | m³/s na mm | [0; ∞) | nie podano w źródłach | [0; 15] (źr. 4) |
 > | $\Delta t$ | `timestep_min` | Krok czasowy opadu i hydrogramu jednostkowego | min | (0; ∞) | nie podano w źródłach | [5; 60] (źr. 5) |
 >
 > **Wyniki**
 >
 > | Symbol | Wynik | Znaczenie | Jednostka | Zakres fizyczny |
 > |---|---|---|---|---|
-> | $Q_{max}$ | `peak_discharge_m3s` | Największa rzędna hydrogramu | m³/s | [0; ∞) |
+> | $Q_{max}$ | `peak_discharge_m3_per_s` | Największa rzędna hydrogramu | m³/s | [0; ∞) |
 > | $t_{max}$ | `time_to_peak_min` | Chwila pierwszej największej rzędnej | min | [0; ∞) |
 > | $V$ | `total_volume_m3` | Objętość hydrogramu, sum(Q_n) dt | m³ | [0; ∞) |
-> | $Q_n$ | `discharge_m3s` (ciąg) | Odpływ bezpośredni w chwili t_n | m³/s | [0; ∞) |
+> | $Q_n$ | `discharge_m3_per_s` (ciąg) | Odpływ bezpośredni w chwili t_n | m³/s | [0; ∞) |
 > | $t_n$ | `times_min` (ciąg) | Chwile rzędnych | min | [0; ∞) |
 >
 > **Warunki**
@@ -199,12 +199,12 @@ metodzie stałym ułamkiem czasu koncentracji, przeciętną zależnością z NEH
 >
 > | Symbol | Wynik | Znaczenie | Jednostka | Zakres fizyczny |
 > |---|---|---|---|---|
-> | $q_p$ | `peak_discharge_m3s` | Przepływ kulminacyjny ze wzoru dla czasu trwania D | m³/s na mm | [0; ∞) |
+> | $q_p$ | `peak_discharge_m3_per_s` | Przepływ kulminacyjny ze wzoru dla czasu trwania D | m³/s na mm | [0; ∞) |
 > | $T_p$ | `time_to_peak_min` | Czas do kulminacji od początku jednostkowego opadu efektywnego | min | (0; ∞) |
 > | $t_{lag}$ | `lag_time_min` | Czas opóźnienia zlewni, od środka jednostkowego opadu efektywnego do Tp | min | (0; ∞) |
 > | $T_b$ | `time_base_min` | Czas podstawy hydrogramu: koniec tab. 16-1 | min | (0; ∞) |
 > | $k D$ | `times_min` (ciąg) | Chwile rzędnych liczone od początku opadu efektywnego | min | [0; ∞) |
-> | $q_k$ | `ordinates_m3s` (ciąg) | Rzędne hydrogramu jednostkowego dla czasu trwania D | m³/s na mm | [0; ∞) |
+> | $q_k$ | `ordinates_m3_per_s` (ciąg) | Rzędne hydrogramu jednostkowego dla czasu trwania D | m³/s na mm | [0; ∞) |
 >
 > **Warunki**
 >
@@ -419,8 +419,8 @@ niekontrolowanych.
 > | $t_D$ | `standard_duration_min` | Standardowy czas trwania opadu | min | (0; ∞) |
 > | $t_{LR}$ | `adjusted_lag_time_min` | Czas opóźnienia dla czasu trwania D | min | (0; ∞) |
 > | $t_{pR}$ | `time_to_peak_min` | Czas do kulminacji dla czasu trwania D liczony od początku opadu | min | (0; ∞) |
-> | $q_p$ | `standard_peak_discharge_m3s` | Kulminacja dla standardowego czasu trwania | m³/s na mm | (0; ∞) |
-> | $q_{pR}$ | `peak_discharge_m3s` | Kulminacja dla czasu trwania D | m³/s na mm | (0; ∞) |
+> | $q_p$ | `standard_peak_discharge_m3_per_s` | Kulminacja dla standardowego czasu trwania | m³/s na mm | (0; ∞) |
+> | $q_{pR}$ | `peak_discharge_m3_per_s` | Kulminacja dla czasu trwania D | m³/s na mm | (0; ∞) |
 > | $t_b$ | `time_base_min` | Podstawa trójkąta o wierzchołku qpR i objętości 1 mm | min | (0; ∞) |
 > | $W_{50}$ | `width_50_min` | Szerokość hydrogramu jednostkowego na wysokości 50 % kulminacji qpR | min | (0; ∞) |
 > | $W_{75}$ | `width_75_min` | Szerokość hydrogramu jednostkowego na wysokości 75 % kulminacji qpR | min | (0; ∞) |
@@ -525,7 +525,7 @@ punkt $(t_{pR}, q_{pR})$ krzywą gamma o objętości 1 mm (Asquith i Roussel 20
 > |---|---|---|---|---|---|---|
 > | $A$ | `area_km2` | Powierzchnia zlewni | km² | (0; ∞) | nie podano w źródłach | [0,0003; 250] (źr. 3) |
 > | $t_{pR}$ | `time_to_peak_min` | Czas do kulminacji od początku opadu (specyfikacja `snyder`) | min | (0; ∞) | nie podano w źródłach | [16; 760] (źr. 4) |
-> | $q_{pR}$ | `peak_discharge_m3s` | Kulminacja hydrogramu jednostkowego (specyfikacja `snyder`) | m³/s na mm | (0; ∞) | nie podano w źródłach | [2,7·10⁻⁶; 235] (źr. 5) |
+> | $q_{pR}$ | `peak_discharge_m3_per_s` | Kulminacja hydrogramu jednostkowego (specyfikacja `snyder`) | m³/s na mm | (0; ∞) | nie podano w źródłach | [2,7·10⁻⁶; 235] (źr. 5) |
 > | $\Delta t$ | `timestep_min` | Krok czasowy rzędnych | min | (0; ∞) | nie podano w źródłach | [5; 60] (źr. 6) |
 > | $T$ | `total_duration_min` | Długość hydrogramu: krzywa poza nią jest odcinana | min | (0; ∞) | nie podano w źródłach | [60; 7610] (źr. 7) |
 >
@@ -535,7 +535,7 @@ punkt $(t_{pR}, q_{pR})$ krzywą gamma o objętości 1 mm (Asquith i Roussel 20
 > |---|---|---|---|---|
 > | $K$ | `shape_exponent` | Wykładnik krzywej | – | (0; ∞) |
 > | $k \Delta t$ | `times_min` (ciąg) | Chwile rzędnych liczone od początku opadu | min | [0; ∞) |
-> | $q_k$ | `ordinates_m3s` (ciąg) | Rzędne hydrogramu jednostkowego | m³/s na mm | [0; ∞) |
+> | $q_k$ | `ordinates_m3_per_s` (ciąg) | Rzędne hydrogramu jednostkowego | m³/s na mm | [0; ∞) |
 >
 > **Warunki**
 >
@@ -662,10 +662,10 @@ kaskadę zbiorników w korycie (rozdz. 6, ramka `linear_reservoir_cascade`).
 > |---|---|---|---|---|
 > | $i \Delta t$ | `times_min` (ciąg) | Chwile rzędnych liczone od początku opadu | min | [0; ∞) |
 > | $u(i \Delta t)$ | `iuh_ordinates_per_min` (ciąg) | Rzędne hydrogramu jednostkowego chwilowego w tych chwilach | 1/min | [0; ∞) |
-> | $q_i$ | `ordinates_m3s` (ciąg) | Rzędne hydrogramu jednostkowego dla czasu trwania D | m³/s na mm | [0; ∞) |
+> | $q_i$ | `ordinates_m3_per_s` (ciąg) | Rzędne hydrogramu jednostkowego dla czasu trwania D | m³/s na mm | [0; ∞) |
 > | $t_{lag}$ | `lag_time_min` | Czas opóźnienia, pierwszy moment hydrogramu jednostkowego chwilowego | min | (0; ∞) |
 > | $t_p$ | `time_to_peak_min` | Chwila największej rzędnej hydrogramu jednostkowego | min | [0; ∞) |
-> | $q_p$ | `peak_discharge_m3s` | Największa rzędna hydrogramu jednostkowego | m³/s na mm | [0; ∞) |
+> | $q_p$ | `peak_discharge_m3_per_s` | Największa rzędna hydrogramu jednostkowego | m³/s na mm | [0; ∞) |
 >
 > **Warunki**
 >
@@ -820,8 +820,8 @@ rzędną kulminacyjną IUH $u_p$, a z nich $n$ i $K$:
 > | $Lc$ | `centroid_length_km` | Długość wzdłuż cieku głównego od przekroju zamykającego do jego punktu najbliższego środkowi ciężkości zlewni | km | (0; ∞) | nie podano w źródłach | [0,004; 15] (źr. 4) |
 > | $Jg$ | `slope_m_per_m` | Spadek profilu podłużnego cieku głównego uśredniony metodą równych pól (specyfikacja `equal_area_slope`), a nie spadek między jego końcami | m/m | (0; ∞) | nie podano w źródłach | [0,002; 0,11] (źr. 5) |
 > | $nM$ | `manning_n` | Współczynnik szorstkości Manninga koryta głównego | $\mathrm{s\,m^{-1/3}}$ | (0; ∞) | nie podano w źródłach | [0,025; 0,035] (źr. 6) |
-> | $U$ | `urban_pct` | Udział terenów zurbanizowanych w powierzchni zlewni | % | [0; 100] | nie podano w źródłach | [0; 10] (źr. 7) |
-> | $W$ | `forest_pct` | Udział lasów w powierzchni zlewni | % | [0; 100] | nie podano w źródłach | [0; 100] (źr. 8) |
+> | $U$ | `urban_percent` | Udział terenów zurbanizowanych w powierzchni zlewni | % | [0; 100] | nie podano w źródłach | [0; 10] (źr. 7) |
+> | $W$ | `forest_percent` | Udział lasów w powierzchni zlewni | % | [0; 100] | nie podano w źródłach | [0; 100] (źr. 8) |
 >
 > **Wyniki**
 >
@@ -1010,7 +1010,7 @@ hydrogramu jednostkowego Hydrologu jest o 28 % wyższa. Dla długiego opadu z t
 różnica maleje: splot z parametrami Lutza Hydrologu
 
 ```sh
-hydrolog hydrograph generate --watershed '{"name":"Niedźwiadka km 3+450","area_km2":7.2,"flow_path_length_km":4.3,"flow_path_equal_area_slope_m_per_m":0.03,"Lc_km":2.7,"manning_n":0.025,"forest_pct":33.6}' --cn 100 --depths-mm 0,0,0,0,0,0,0,0,0,0,0,0,0.07,0.73,1.73,2.95,4.25,5.51,6.54,7.18,7.23,6.5,4.79,1.89 --timestep-min 60 --uh-model nash --nash-estimation lutz
+hydrolog hydrograph generate --watershed '{"name":"Niedźwiadka km 3+450","area_km2":7.2,"flow_path_length_km":4.3,"flow_path_equal_area_slope_m_per_m":0.03,"Lc_km":2.7,"manning_n":0.025,"forest_percent":33.6}' --cn 100 --depths-mm 0,0,0,0,0,0,0,0,0,0,0,0,0.07,0.73,1.73,2.95,4.25,5.51,6.54,7.18,7.23,6.5,4.79,1.89 --timestep-min 60 --uh-model nash --nash-estimation lutz
 ```
 
 daje kulminację 14,03 m³/s po 21 h, o 2,7 % więcej niż 13,66 m³/s źródła. Hydrolog świadomie
@@ -1154,9 +1154,9 @@ kroku $\Delta t$ powstaje z krzywej S.
 > | Symbol | Wynik | Znaczenie | Jednostka | Zakres fizyczny |
 > |---|---|---|---|---|
 > | $i \Delta t$ | `times_min` (ciąg) | Chwile rzędnych liczone od początku opadu | min | [0; ∞) |
-> | $q_i$ | `ordinates_m3s` (ciąg) | Rzędne hydrogramu jednostkowego dla czasu trwania D | m³/s na mm | [0; ∞) |
+> | $q_i$ | `ordinates_m3_per_s` (ciąg) | Rzędne hydrogramu jednostkowego dla czasu trwania D | m³/s na mm | [0; ∞) |
 > | $t_p$ | `time_to_peak_min` | Chwila największej rzędnej | min | [0; ∞) |
-> | $q_p$ | `peak_discharge_m3s` | Największa rzędna | m³/s na mm | [0; ∞) |
+> | $q_p$ | `peak_discharge_m3_per_s` | Największa rzędna | m³/s na mm | [0; ∞) |
 >
 > **Warunki**
 >

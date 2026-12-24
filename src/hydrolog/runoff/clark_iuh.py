@@ -47,7 +47,7 @@ from szkarpawa.nogat_formulas import (
     convert,
 )
 
-from hydrolog._field_names import PresentName
+from hydrolog._field_names import FormerName
 from hydrolog._ranges import warn_if_outside
 from hydrolog._warnings import UhDurationRaised
 from hydrolog.routing._kernels import route_linear_reservoir
@@ -130,7 +130,7 @@ class ClarkUHResult(JsonResultMixin):
     ----------
     times_min : NDArray[np.float64]
         Time values [min].
-    ordinates_m3s : NDArray[np.float64]
+    ordinates_m3_per_s : NDArray[np.float64]
         Unit hydrograph ordinates [m³/s per mm].
     duration_min : float
         Rainfall duration D of the ordinates [min]: the time step for a shorter one.
@@ -142,20 +142,20 @@ class ClarkUHResult(JsonResultMixin):
         Storage coefficient [min].
     time_to_peak_min : float
         Time of the largest ordinate [min].
-    peak_discharge_m3s : float
+    peak_discharge_m3_per_s : float
         Largest ordinate [m³/s per mm].
     """
 
     times_min: NDArray[np.float64]
-    ordinates_m3s: NDArray[np.float64]
+    ordinates_m3_per_s: NDArray[np.float64]
     duration_min: float
     area_km2: float
     tc_min: float
     r_min: float
     time_to_peak_min: float
-    peak_discharge_m3s: float
+    peak_discharge_m3_per_s: float
 
-    peak_discharge_m3_per_s = PresentName("peak_discharge_m3s")
+    peak_discharge_m3s = FormerName("peak_discharge_m3_per_s")
 
     @property
     def n_steps(self) -> int:
@@ -258,9 +258,9 @@ def _hydrograph(x: Values) -> dict[str, object]:
     peak = int(np.argmax(rise))  # the shape's: subnormal ordinates round to ties
     return {
         "times_min": times,
-        "ordinates_m3s": ordinates,
+        "ordinates_m3_per_s": ordinates,
         "time_to_peak_min": float(times[peak]),
-        "peak_discharge_m3s": float(ordinates[peak]),
+        "peak_discharge_m3_per_s": float(ordinates[peak]),
     }
 
 
@@ -305,7 +305,7 @@ def _hec_form(run: Callable[..., Values]) -> None:
         step = point["timestep_min"]
         total = point["tc_min"] + 5.0 * point["r_min"] + step
         out = run(**point, duration_min=step, total_duration_min=total, area_km2=1.0)
-        ordinates = out.array("ordinates_m3s")
+        ordinates = out.array("ordinates_m3_per_s")
         units = ordinates / (_volume_m3(1.0) / convert(1.0, "min", "s"))
         expected = _hec_recursion(point["tc_min"], point["r_min"], step, ordinates.size)
         assert_within(
@@ -337,7 +337,7 @@ def _hec_truncation(run: Callable[..., Values]) -> None:
     expected = kept[peak] * _volume_m3(45.3) / convert(1.0, "min", "s")
     assert out.real("time_to_peak_min") == peak * 10.0
     assert_within(
-        out.real("peak_discharge_m3s"),
+        out.real("peak_discharge_m3_per_s"),
         expected,
         rel=5e-3,
         reason="tc 120 min, R 60 min, dt 10 min, A 45.3 km2: HEC-HMS ends the "
@@ -351,7 +351,7 @@ def _volume_of_the_default_length(run: Callable[..., Values]) -> None:
         total = 120.0 + 5.0 * 60.0 + duration
         out = run(duration_min=duration, total_duration_min=total, area_km2=45.3)
         seconds = convert(10.0, "min", "s")
-        depth = math.fsum(out.array("ordinates_m3s")) * seconds / _volume_m3(45.3)
+        depth = math.fsum(out.array("ordinates_m3_per_s")) * seconds / _volume_m3(45.3)
         assert_within(
             depth,
             1.0,
@@ -486,7 +486,7 @@ CLARK: Final = FormulaSpec(
             physical=Range(low=0.0),
         ),
         Output(
-            name="ordinates_m3s",
+            name="ordinates_m3_per_s",
             unit="m3/s per mm",
             kind="real_array",
             symbol="q_i",
@@ -501,7 +501,7 @@ CLARK: Final = FormulaSpec(
             physical=Range(low=0.0),
         ),
         Output(
-            name="peak_discharge_m3s",
+            name="peak_discharge_m3_per_s",
             unit="m3/s per mm",
             symbol="q_p",
             description="Largest ordinate.",
@@ -588,9 +588,9 @@ CLARK: Final = FormulaSpec(
                 },
                 outputs={
                     "times_min": 1,
-                    "ordinates_m3s": -1,
+                    "ordinates_m3_per_s": -1,
                     "time_to_peak_min": 1,
-                    "peak_discharge_m3s": -1,
+                    "peak_discharge_m3_per_s": -1,
                 },
                 tolerance=Tolerance(
                     rel=1e-14,
@@ -603,7 +603,7 @@ CLARK: Final = FormulaSpec(
             Scaling(
                 name="area",
                 inputs={"area_km2": 1},
-                outputs={"ordinates_m3s": 1, "peak_discharge_m3s": 1},
+                outputs={"ordinates_m3_per_s": 1, "peak_discharge_m3_per_s": 1},
                 tolerance=Tolerance(
                     rel=1e-14,
                     abs=1e-300,
@@ -766,13 +766,13 @@ def clark_unit_hydrograph(
     out = checked_outputs(CLARK, _hydrograph(x))
     return ClarkUHResult(
         times_min=out.array("times_min"),
-        ordinates_m3s=out.array("ordinates_m3s"),
+        ordinates_m3_per_s=out.array("ordinates_m3_per_s"),
         duration_min=max(x.real("duration_min"), x.real("timestep_min")),
         area_km2=x.real("area_km2"),
         tc_min=x.real("tc_min"),
         r_min=x.real("r_min"),
         time_to_peak_min=out.real("time_to_peak_min"),
-        peak_discharge_m3s=out.real("peak_discharge_m3s"),
+        peak_discharge_m3_per_s=out.real("peak_discharge_m3_per_s"),
     )
 
 
@@ -800,7 +800,7 @@ def _unit_hydrograph_centroid(run: Callable[..., Values]) -> None:
     step = 0.25
     for tc, r in ((120.0, 60.0), (90.0, 10.0), (30.0, 45.0), (450.0, 1050.0)):
         shape = clark_unit_hydrograph(tc, r, 1.0, step, step, tc + 40.0 * r)
-        times, ordinates = shape.times_min, shape.ordinates_m3s
+        times, ordinates = shape.times_min, shape.ordinates_m3_per_s
         centroid = math.fsum((times * ordinates).tolist()) / math.fsum(
             ordinates.tolist()
         )
@@ -1146,7 +1146,7 @@ class ClarkIUH:
         >>> # With area - returns dimensional UH
         >>> clark = ClarkIUH(tc_min=60.0, r_min=30.0, area_km2=45.0)
         >>> result = clark.generate(timestep_min=5.0)
-        >>> print(f"Peak: {result.peak_discharge_m3s:.2f} m³/s per mm")
+        >>> print(f"Peak: {result.peak_discharge_m3_per_s:.2f} m³/s per mm")
         Peak: 11.60 m³/s per mm
         """
         if self.area_km2 is not None:
@@ -1207,14 +1207,14 @@ class ClarkIUH:
         )
         self._warn_ratio()
         per_unit = _volume_m3(_UNIT_AREA_KM2) / convert(1.0, "min", "s")
-        ordinates = shape.ordinates_m3s / per_unit
+        ordinates = shape.ordinates_m3_per_s / per_unit
         return ClarkIUHResult(
             times_min=shape.times_min,
             ordinates_per_min=ordinates,
             tc_min=shape.tc_min,
             r_min=shape.r_min,
             time_to_peak_min=shape.time_to_peak_min,
-            peak_ordinate_per_min=shape.peak_discharge_m3s / per_unit,
+            peak_ordinate_per_min=shape.peak_discharge_m3_per_s / per_unit,
         )
 
     def to_unit_hydrograph(
@@ -1298,13 +1298,13 @@ class ClarkIUH:
         --------
         >>> iuh = ClarkIUH(tc_min=60.0, r_min=30.0)
         >>> uh = iuh.to_unit_hydrograph(area_km2=45.0, duration_min=30.0)
-        >>> print(f"Peak: {uh.peak_discharge_m3s:.2f} m³/s per mm")
+        >>> print(f"Peak: {uh.peak_discharge_m3_per_s:.2f} m³/s per mm")
         Peak: 10.87 m³/s per mm
 
         D need not be a multiple of the time step (volume is still 1 mm):
 
         >>> uh = iuh.to_unit_hydrograph(area_km2=45.0, duration_min=7.5)
-        >>> print(f"Depth: {uh.ordinates_m3s.sum() * 5.0 * 60.0 / 45000.0:.3f} mm")
+        >>> print(f"Depth: {uh.ordinates_m3_per_s.sum() * 5.0 * 60.0 / 45000.0:.3f} mm")
         Depth: 1.000 mm
         """
         total = (

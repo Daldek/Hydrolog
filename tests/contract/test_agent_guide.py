@@ -395,7 +395,7 @@ def test_the_check_step_of_a_flow_plans_and_writes_nothing(tmp_path):
     [
         (
             "hydrograph generate",
-            ("peak_discharge_m3s", "time_to_peak_min", "total_volume_m3"),
+            ("peak_discharge_m3_per_s", "time_to_peak_min", "total_volume_m3"),
         ),
         ("tc watershed", ("tc_min",)),
         (

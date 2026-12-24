@@ -197,7 +197,7 @@ class TestHsgFromRasters:
         grams = _soil(tmp_path, 450, 200, 350)
         percent = [
             _write_raster(
-                tmp_path / f"{n}_pct.tif", np.full((4, 5), v, dtype=np.float32)
+                tmp_path / f"{n}_percent.tif", np.full((4, 5), v, dtype=np.float32)
             )
             for n, v in (("clay", 45.0), ("sand", 20.0), ("silt", 35.0))
         ]
@@ -897,9 +897,9 @@ class TestConcurrentWriters:
     def test_soil_hsg(self, tmp_path):
         def options(target):
             return {
-                "clay_path": str(FIXTURES / "hsg_clay.tif"),
-                "sand_path": str(FIXTURES / "hsg_sand.tif"),
-                "silt_path": str(FIXTURES / "hsg_silt.tif"),
+                "clay_file": str(FIXTURES / "hsg_clay.tif"),
+                "sand_file": str(FIXTURES / "hsg_sand.tif"),
+                "silt_file": str(FIXTURES / "hsg_silt.tif"),
                 "output": str(target.with_suffix(".tif")),
                 "force": True,
             }

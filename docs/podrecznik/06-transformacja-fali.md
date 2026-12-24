@@ -28,7 +28,7 @@ Przejście przez odcinek lub zbiornik zmienia falę na dwa sposoby:
 Objętość fali się nie zmienia: metody nie uwzględniają strat (parowania, infiltracji w korycie) ani
 dopływu bocznego, który dodaje się osobno jako zlewnię cząstkową (p. 6.8).
 
-**Wspólne zasady Hydrologa** ([ADR-0008](../decisions/0008-routing-conventions.md)). Hydrogram to tabela `time_min`, `discharge_m3s` o stałym
+**Wspólne zasady Hydrologa** ([ADR-0008](../decisions/0008-routing-conventions.md)). Hydrogram to tabela `time_min`, `discharge_m3_per_s` o stałym
 kroku, bez braków; Hydrolog niczego nie przepróbkowuje, a tabelę nieregularną odrzuca. Jednostki:
 minuty, m³/s, m³ i km. Na początku odcinek jest w stanie ustalonym:
 
@@ -208,16 +208,16 @@ czas $\tau$ (ang. *lag*). Retencja odcinka to woda „w drodze”.
 >
 > | Symbol | Argument | Znaczenie | Jednostka | Zakres fizyczny | Zakres stosowalności | Zakres typowy |
 > |---|---|---|---|---|---|---|
-> | $I_t$ | `inflow_m3s` (ciąg) | Dopływ w chwilach t = 0, dt, 2 dt, ...: hydrogram wpływający do odcinka, liniowy między rzędnymi | m³/s | [0; ∞) | nie podano w źródłach | [0; 100] (źr. 2) |
+> | $I_t$ | `inflow_m3_per_s` (ciąg) | Dopływ w chwilach t = 0, dt, 2 dt, ...: hydrogram wpływający do odcinka, liniowy między rzędnymi | m³/s | [0; ∞) | nie podano w źródłach | [0; 100] (źr. 2) |
 > | $\Delta t$ | `timestep_min` | Krok czasowy dopływu i odpływu | min | (0; ∞) | nie podano w źródłach | [5; 720] (źr. 3) |
 > | $\tau$ | `lag_min` | Przesunięcie, czas przepływu przez odcinek | min | (0; ∞) | nie podano w źródłach | [5; 60] (źr. 4) |
-> | $O_0$ | `initial_outflow_m3s` | Odpływ w pierwszej rzędnej; odcinek startuje z nim w stanie ustalonym | m³/s | [0; ∞) | nie podano w źródłach | [0; 100] (źr. 2) |
+> | $O_0$ | `initial_outflow_m3_per_s` | Odpływ w pierwszej rzędnej; odcinek startuje z nim w stanie ustalonym | m³/s | [0; ∞) | nie podano w źródłach | [0; 100] (źr. 2) |
 >
 > **Wyniki**
 >
 > | Symbol | Wynik | Znaczenie | Jednostka | Zakres fizyczny |
 > |---|---|---|---|---|
-> | $O_t$ | `outflow_m3s` (ciąg) | Odpływ w rzędnych dopływu | m³/s | [0; ∞) |
+> | $O_t$ | `outflow_m3_per_s` (ciąg) | Odpływ w rzędnych dopływu | m³/s | [0; ∞) |
 > | $S$ | `storage_start_m3` | Objętość wody w drodze przez odcinek w pierwszej rzędnej, lag O0 | m³ | [0; ∞) |
 > | $S$ | `storage_end_m3` | Objętość wody w drodze przez odcinek w ostatniej rzędnej, dopływ z ostatnich lag minut | m³ | [0; ∞) |
 > | $S$ | `storage_steady_m3` | Objętość wody w drodze przez odcinek w stanie ustalonym przy ostatnim dopływie, lag I[-1] | m³ | [0; ∞) |
@@ -300,18 +300,18 @@ wzorem trapezów daje rekurencję o trzech wagach:
 >
 > | Symbol | Argument | Znaczenie | Jednostka | Zakres fizyczny | Zakres stosowalności | Zakres typowy |
 > |---|---|---|---|---|---|---|
-> | $I_t$ | `inflow_m3s` (ciąg) | Dopływ w chwilach t = 0, dt, 2 dt, ...: hydrogram wpływający do odcinka, liniowy między rzędnymi | m³/s | [0; ∞) | nie podano w źródłach | [0; 100] (źr. 5) |
+> | $I_t$ | `inflow_m3_per_s` (ciąg) | Dopływ w chwilach t = 0, dt, 2 dt, ...: hydrogram wpływający do odcinka, liniowy między rzędnymi | m³/s | [0; ∞) | nie podano w źródłach | [0; 100] (źr. 5) |
 > | $\Delta t$ | `timestep_min` | Krok czasowy dopływu i odpływu | min | (0; ∞) | nie podano w źródłach | [5; 720] (źr. 6) |
 > | $K$ | `k_min` | Czas przepływu przez cały odcinek, stała retencji K | min | (0; ∞) | nie podano w źródłach | [10; 1200] (źr. 7) |
 > | $X$ | `x` | Waga dopływu w retencji: 0 — zbiornik liniowy, 0,5 — fala nietłumiona | – | [0; 0,5] | [0; 0,5] (źr. 1) | [0,1; 0,3] (źr. 8) |
 > | $N$ | `subreaches` (liczba całkowita) | Liczba jednakowych pododcinków o stałej K / N połączonych szeregowo | – | [1; ∞) | nie podano w źródłach | [1; 10] (źr. 9) |
-> | $O_0$ | `initial_outflow_m3s` | Odpływ w pierwszej rzędnej; odcinek startuje z nim w stanie ustalonym | m³/s | [0; ∞) | nie podano w źródłach | [0; 100] (źr. 5) |
+> | $O_0$ | `initial_outflow_m3_per_s` | Odpływ w pierwszej rzędnej; odcinek startuje z nim w stanie ustalonym | m³/s | [0; ∞) | nie podano w źródłach | [0; 100] (źr. 5) |
 >
 > **Wyniki**
 >
 > | Symbol | Wynik | Znaczenie | Jednostka | Zakres fizyczny |
 > |---|---|---|---|---|
-> | $O_t$ | `outflow_m3s` (ciąg) | Odpływ w rzędnych dopływu | m³/s | [0; ∞) |
+> | $O_t$ | `outflow_m3_per_s` (ciąg) | Odpływ w rzędnych dopływu | m³/s | [0; ∞) |
 > | $c_0$ | `c_current` | Waga I[t] w jednym pododcinku | – | [0; 1] |
 > | $c_1$ | `c_previous` | Waga I[t-1] w jednym pododcinku | – | [0; 1] |
 > | $c_2$ | `c_outflow` | Waga O[t-1] w jednym pododcinku | – | [0; 1] |
@@ -432,7 +432,7 @@ zwierciadła** $T$ (ang. *top width*) przy przepływie odniesienia. Dla koryta p
 >
 > | Symbol | Argument | Znaczenie | Jednostka | Zakres fizyczny | Zakres stosowalności | Zakres typowy |
 > |---|---|---|---|---|---|---|
-> | $Q$ | `discharge_m3s` | Przepływ, dla którego wyznacza się przepływ normalny | m³/s | (0; ∞) | nie podano w źródłach | [1; 300] (źr. 6) |
+> | $Q$ | `discharge_m3_per_s` | Przepływ, dla którego wyznacza się przepływ normalny | m³/s | (0; ∞) | nie podano w źródłach | [1; 300] (źr. 6) |
 > | $S$ | `slope_m_per_m` | Spadek dna, równy spadkowi linii energii przy przepływie jednostajnym | m/m | (0; ∞) | nie podano w źródłach | [0,0002; 0,02] (źr. 7) |
 > | $b$ | `bottom_width_m` | Szerokość dna przekroju; zero dla trójkąta | m | [0; ∞) | nie podano w źródłach | [0; 30] (źr. 8) |
 > | $z$ | `side_slope_m_per_m` | Odległość pozioma w metrach na metr wysokości obu skarp; zero dla prostokąta | m/m | [0; ∞) | nie podano w źródłach | [0; 2] (źr. 9) |
@@ -547,21 +547,21 @@ dopasowania dyfuzji.
 >
 > | Symbol | Argument | Znaczenie | Jednostka | Zakres fizyczny | Zakres stosowalności | Zakres typowy |
 > |---|---|---|---|---|---|---|
-> | $I_t$ | `inflow_m3s` (ciąg) | Dopływ w chwilach t = 0, dt, 2 dt, ...: hydrogram wpływający do odcinka, liniowy między rzędnymi | m³/s | [0; ∞) | nie podano w źródłach | [0; 100] (źr. 5) |
+> | $I_t$ | `inflow_m3_per_s` (ciąg) | Dopływ w chwilach t = 0, dt, 2 dt, ...: hydrogram wpływający do odcinka, liniowy między rzędnymi | m³/s | [0; ∞) | nie podano w źródłach | [0; 100] (źr. 5) |
 > | $\Delta t$ | `timestep_min` | Krok czasowy dopływu i odpływu | min | (0; ∞) | nie podano w źródłach | [5; 720] (źr. 6) |
 > | $L$ | `length_km` | Długość odcinka | km | (0; ∞) | nie podano w źródłach | [0,1; 23,4] (źr. 7) |
 > | $S_0$ | `slope_m_per_m` | Spadek dna odcinka | m/m | (0; ∞) | nie podano w źródłach | [0,0002; 0,02] (źr. 8) |
 > | $c$ | `celerity_m_per_s` | Prędkość fali wezbraniowej przy przepływie odniesienia | m/s | (0; ∞) | nie podano w źródłach | [0,2; 5] (źr. 9) |
 > | $T$ | `top_width_m` | Szerokość zwierciadła wody przy przepływie odniesienia | m | (0; ∞) | nie podano w źródłach | [10; 225] (źr. 10) |
-> | $Q$ | `reference_discharge_m3s` | Przepływ odniesienia, przy którym przyjmuje się prędkość fali i szerokość zwierciadła, wspólny dla całego obliczenia | m³/s | (0; ∞) | nie podano w źródłach | [1; 300] (źr. 11) |
+> | $Q$ | `reference_discharge_m3_per_s` | Przepływ odniesienia, przy którym przyjmuje się prędkość fali i szerokość zwierciadła, wspólny dla całego obliczenia | m³/s | (0; ∞) | nie podano w źródłach | [1; 300] (źr. 11) |
 > | $N$ | `subreaches` (liczba całkowita) | Liczba jednakowych kroków przestrzennych dx = L / N | – | [1; ∞) | nie podano w źródłach | [1; 4] (źr. 12) |
-> | $O_0$ | `initial_outflow_m3s` | Odpływ w pierwszej rzędnej; odcinek startuje z nim w stanie ustalonym | m³/s | [0; ∞) | nie podano w źródłach | [0; 100] (źr. 5) |
+> | $O_0$ | `initial_outflow_m3_per_s` | Odpływ w pierwszej rzędnej; odcinek startuje z nim w stanie ustalonym | m³/s | [0; ∞) | nie podano w źródłach | [0; 100] (źr. 5) |
 >
 > **Wyniki**
 >
 > | Symbol | Wynik | Znaczenie | Jednostka | Zakres fizyczny |
 > |---|---|---|---|---|
-> | $O_t$ | `outflow_m3s` (ciąg) | Odpływ w rzędnych dopływu | m³/s | [0; ∞) |
+> | $O_t$ | `outflow_m3_per_s` (ciąg) | Odpływ w rzędnych dopływu | m³/s | [0; ∞) |
 > | $K$ | `k_min` | Czas przepływu L / c przez cały odcinek | min | (0; ∞) |
 > | $X$ | `x` | Współczynnik wagowy każdego kroku przestrzennego, (1 - Dg) / 2 | – | (−∞; 0,5] |
 > | $c_0$ | `c_current` | Waga I[t] w jednym kroku przestrzennego | – | [0; 1] |
@@ -752,17 +752,17 @@ przesunięcie.
 >
 > | Symbol | Argument | Znaczenie | Jednostka | Zakres fizyczny | Zakres stosowalności | Zakres typowy |
 > |---|---|---|---|---|---|---|
-> | $I_t$ | `inflow_m3s` (ciąg) | Dopływ w chwilach t = 0, dt, 2 dt, ...: hydrogram wpływający do odcinka, liniowy między rzędnymi | m³/s | [0; ∞) | nie podano w źródłach | [0; 100] (źr. 3) |
+> | $I_t$ | `inflow_m3_per_s` (ciąg) | Dopływ w chwilach t = 0, dt, 2 dt, ...: hydrogram wpływający do odcinka, liniowy między rzędnymi | m³/s | [0; ∞) | nie podano w źródłach | [0; 100] (źr. 3) |
 > | $\Delta t$ | `timestep_min` | Krok czasowy dopływu i odpływu | min | (0; ∞) | nie podano w źródłach | [5; 720] (źr. 4) |
 > | $n$ | `n` | Liczba jednakowych zbiorników połączonych szeregowo; nie musi być całkowita | – | (0; ∞) | nie podano w źródłach | [1; 8] (źr. 5) |
 > | $K$ | `k_min` | Stała retencji jednego zbiornika | min | (0; ∞) | nie podano w źródłach | [5; 80] (źr. 6) |
-> | $O_0$ | `initial_outflow_m3s` | Odpływ w pierwszej rzędnej; odcinek startuje z nim w stanie ustalonym | m³/s | [0; ∞) | nie podano w źródłach | [0; 100] (źr. 3) |
+> | $O_0$ | `initial_outflow_m3_per_s` | Odpływ w pierwszej rzędnej; odcinek startuje z nim w stanie ustalonym | m³/s | [0; ∞) | nie podano w źródłach | [0; 100] (źr. 3) |
 >
 > **Wyniki**
 >
 > | Symbol | Wynik | Znaczenie | Jednostka | Zakres fizyczny |
 > |---|---|---|---|---|
-> | $O_t$ | `outflow_m3s` (ciąg) | Odpływ w rzędnych dopływu | m³/s | [0; ∞) |
+> | $O_t$ | `outflow_m3_per_s` (ciąg) | Odpływ w rzędnych dopływu | m³/s | [0; ∞) |
 > | $S$ | `storage_start_m3` | Objętość wody w zbiornikach w pierwszej rzędnej | m³ | [0; ∞) |
 > | $S$ | `storage_end_m3` | Objętość wody w zbiornikach w ostatniej rzędnej | m³ | [0; ∞) |
 > | $S$ | `storage_steady_m3` | Objętość wody w zbiornikach w stanie ustalonym przy ostatnim dopływie, n K I[-1] | m³ | [0; ∞) |
@@ -875,18 +875,18 @@ się z **krzywej roboczej** zbudowanej z tabeli: to **metoda Pulsa** w odmianie 
 >
 > | Symbol | Argument | Znaczenie | Jednostka | Zakres fizyczny | Zakres stosowalności | Zakres typowy |
 > |---|---|---|---|---|---|---|
-> | $I_t$ | `inflow_m3s` (ciąg) | Dopływ w chwilach t = 0, dt, 2 dt, ...: hydrogram wpływający do odcinka, liniowy między rzędnymi | m³/s | [0; ∞) | nie podano w źródłach | [0; 100] (źr. 4) |
+> | $I_t$ | `inflow_m3_per_s` (ciąg) | Dopływ w chwilach t = 0, dt, 2 dt, ...: hydrogram wpływający do odcinka, liniowy między rzędnymi | m³/s | [0; ∞) | nie podano w źródłach | [0; 100] (źr. 4) |
 > | $\Delta t$ | `timestep_min` | Krok czasowy dopływu i odpływu | min | (0; ∞) | nie podano w źródłach | [5; 720] (źr. 5) |
 > | $S_i$ | `table_storage_m3` (ciąg) | Retencja w każdym wierszu tabeli retencja–odpływ, niemalejąca; do odpływu wchodzą tylko jej różnice, więc jej poziom odniesienia jest dowolny | m³ | [0; ∞) | nie podano w źródłach | [0; 3 000 000] (źr. 6) |
-> | $O_i$ | `table_outflow_m3s` (ciąg) | Odpływ w każdym wierszu tabeli, niemalejący; zero poniżej korony przelewu | m³/s | [0; ∞) | nie podano w źródłach | [0; 300] (źr. 7) |
+> | $O_i$ | `table_outflow_m3_per_s` (ciąg) | Odpływ w każdym wierszu tabeli, niemalejący; zero poniżej korony przelewu | m³/s | [0; ∞) | nie podano w źródłach | [0; 300] (źr. 7) |
 > | $N$ | `subreaches` (liczba całkowita) | Liczba zbiorników połączonych szeregowo, z których każdy mieści S / N z tabeli przy tym samym odpływie | – | [1; ∞) | nie podano w źródłach | [1; 6] (źr. 8) |
-> | $O_0$ | `initial_outflow_m3s` | Odpływ w pierwszej rzędnej; odcinek startuje z nim w stanie ustalonym | m³/s | [0; ∞) | nie podano w źródłach | [0; 100] (źr. 4) |
+> | $O_0$ | `initial_outflow_m3_per_s` | Odpływ w pierwszej rzędnej; odcinek startuje z nim w stanie ustalonym | m³/s | [0; ∞) | nie podano w źródłach | [0; 100] (źr. 4) |
 >
 > **Wyniki**
 >
 > | Symbol | Wynik | Znaczenie | Jednostka | Zakres fizyczny |
 > |---|---|---|---|---|
-> | $O_t$ | `outflow_m3s` (ciąg) | Odpływ w rzędnych dopływu | m³/s | [0; ∞) |
+> | $O_t$ | `outflow_m3_per_s` (ciąg) | Odpływ w rzędnych dopływu | m³/s | [0; ∞) |
 > | $S_t$ | `storage_m3` (ciąg) | Objętość wody we wszystkich zbiornikach w każdej rzędnej | m³ | [0; ∞) |
 > | $s_t$ | `last_pool_storage_m3` (ciąg) | Objętość wody w ostatnim zbiorniku w każdej rzędnej, cała objętość przy N = 1 | m³ | [0; ∞) |
 > | $S$ | `storage_peak_m3` | Największa objętość wody we wszystkich zbiornikach | m³ | [0; ∞) |
@@ -984,7 +984,7 @@ zaokrągleń:
 
 > **Odpływ początkowy w metodzie zbiornikowej** · Hydrolog, wzór grupy B [`level_pool_initial_outflow`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
-> **Definicja:** odpływ, z którym zbiorniki startują w stanie ustalonym: odpływ początkowy obliczenia (`routing_initial_state`), przyjmowany na końcu tabeli, gdy leży poza nią o co najwyżej 1e-9 największego odpływu z tabeli (co najmniej 1e-9 m³/s); dalej poza tabelą jest odrzucany (`initial_outflow_m3s`, minimum lub maksimum) (źr. 1)
+> **Definicja:** odpływ, z którym zbiorniki startują w stanie ustalonym: odpływ początkowy obliczenia (`routing_initial_state`), przyjmowany na końcu tabeli, gdy leży poza nią o co najwyżej 1e-9 największego odpływu z tabeli (co najmniej 1e-9 m³/s); dalej poza tabelą jest odrzucany (`initial_outflow_m3_per_s`, minimum lub maksimum) (źr. 1)
 >
 > **Konwencja:** tabela obejmuje obliczenie, nigdy nie stosuje się ekstrapolacji; wyjście poza tabelę wynika z zaokrągleń, a nie z danych
 >

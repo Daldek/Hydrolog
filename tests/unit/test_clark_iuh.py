@@ -288,7 +288,7 @@ class TestClarkIUHToUnitHydrograph:
         )
 
         # Volume = sum of ordinates * timestep in seconds
-        volume_m3 = np.sum(result.ordinates_m3s) * 5.0 * 60.0
+        volume_m3 = np.sum(result.ordinates_m3_per_s) * 5.0 * 60.0
 
         # Expected volume for 1 mm over 45 km²
         expected_volume_m3 = 45.0 * 1e6 * 0.001  # 45000 m³
@@ -319,7 +319,7 @@ class TestClarkIUHToUnitHydrograph:
             area_km2=45.0, duration_min=30.0, timestep_min=5.0
         )
 
-        assert result.peak_discharge_m3s > 0
+        assert result.peak_discharge_m3_per_s > 0
 
     def test_to_unit_hydrograph_n_steps(self):
         """Test n_steps property."""
@@ -467,7 +467,7 @@ class TestClarkIUHWithArea:
 
         result = iuh.generate(timestep_min=5.0)
 
-        assert np.all(result.ordinates_m3s >= 0)
+        assert np.all(result.ordinates_m3_per_s >= 0)
 
     def test_generate_with_area_volume_conservation(self):
         """Test that UH preserves volume (1 mm over area)."""
@@ -477,7 +477,7 @@ class TestClarkIUHWithArea:
 
         # Volume = integral of Q(t) dt
         # Q in m³/s, t in min -> convert to seconds
-        volume_m3 = np.trapezoid(result.ordinates_m3s, result.times_min * 60.0)
+        volume_m3 = np.trapezoid(result.ordinates_m3_per_s, result.times_min * 60.0)
 
         # Expected volume: 1 mm over 45 km² = 45 × 1000 m³
         expected_volume = 45.0 * 1000.0
@@ -519,7 +519,7 @@ class TestClarkIUHGenerateIUH:
 def _depth_mm(result, timestep_min):
     """Depth [mm] under a unit hydrograph over its catchment (1 mm expected)."""
     return (
-        float(np.sum(result.ordinates_m3s))
+        float(np.sum(result.ordinates_m3_per_s))
         * timestep_min
         * 60.0
         / (result.area_km2 * 1000.0)
@@ -567,8 +567,8 @@ class TestClarkUHDurationNotWholeSteps:
         )
 
         assert _depth_mm(result, 5.0) == pytest.approx(1.0, abs=1e-9)
-        assert np.all(np.isfinite(result.ordinates_m3s))
-        assert np.all(result.ordinates_m3s >= 0.0)
+        assert np.all(np.isfinite(result.ordinates_m3_per_s))
+        assert np.all(result.ordinates_m3_per_s >= 0.0)
 
     @pytest.mark.parametrize("ratio", [0.3, 1.5, 2.5, 7.77])
     def test_volume_with_the_default_length_of_the_result(self, ratio):
@@ -598,7 +598,7 @@ class TestClarkUHDurationNotWholeSteps:
             area_km2=45.0, duration_min=duration, timestep_min=step
         )
 
-        np.testing.assert_allclose(result.ordinates_m3s, expected, rtol=1e-12)
+        np.testing.assert_allclose(result.ordinates_m3_per_s, expected, rtol=1e-12)
 
     def test_ordinates_change_continuously_with_the_duration(self):
         """D = 12.49 and 12.51 min differ slightly (a rounded shift jumped a step)."""
@@ -608,8 +608,8 @@ class TestClarkUHDurationNotWholeSteps:
         below = clark.to_unit_hydrograph(duration_min=12.49, **kwargs)
         above = clark.to_unit_hydrograph(duration_min=12.51, **kwargs)
 
-        gap = np.max(np.abs(below.ordinates_m3s - above.ordinates_m3s))
-        assert gap < 0.005 * below.peak_discharge_m3s
+        gap = np.max(np.abs(below.ordinates_m3_per_s - above.ordinates_m3_per_s))
+        assert gap < 0.005 * below.peak_discharge_m3_per_s
 
     @pytest.mark.parametrize("duration", [3.0, 5.0, 7.0])
     def test_matches_the_exact_clark_model(self, duration):
@@ -637,8 +637,8 @@ class TestClarkUHDurationNotWholeSteps:
             / 60.0
         )
         peak = float(np.max(exact))
-        assert np.max(np.abs(result.ordinates_m3s - exact)) < 0.01 * peak
-        assert result.peak_discharge_m3s == pytest.approx(peak, rel=0.005)
+        assert np.max(np.abs(result.ordinates_m3_per_s - exact)) < 0.01 * peak
+        assert result.peak_discharge_m3_per_s == pytest.approx(peak, rel=0.005)
 
     @pytest.mark.parametrize("bad", [float("nan"), float("inf"), -1.0, 0.0])
     def test_unusable_duration_or_step_raises(self, bad):

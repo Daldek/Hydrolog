@@ -26,6 +26,9 @@
             },
             "type": "array"
           },
+          "provenance": {
+            "type": "object"
+          },
           "result": {},
           "schema": {
             "const": "hydrolog-result/1"
@@ -1416,7 +1419,7 @@
                       "flow_path_equal_area_slope_m_per_m": 0.0185,
                       "flow_path_length_km": 12.5,
                       "flow_path_slope_m_per_m": 0.025,
-                      "forest_pct": 40.0,
+                      "forest_percent": 40.0,
                       "length_km": 12.5,
                       "manning_n": 0.035,
                       "mean_slope_m_per_m": 0.025,
@@ -1525,7 +1528,7 @@
                     "type": "number"
                   },
                   "nash_estimation": {
-                    "description": "Nash: how n and K are estimated from the watershed instead of being given (`nash_n`, `nash_k_min`); lutz: the Lutz method (1984, after KZGW 2017) from the watershed fields: the length L of the longest flow path (`flow_path_length_km`), the equal-area slope Jg of its longitudinal profile (`flow_path_equal_area_slope_m_per_m`), `Lc_km`, `manning_n`, and `urban_pct` and `forest_pct` (0 without them). Needs `watershed` or `watershed_file`.",
+                    "description": "Nash: how n and K are estimated from the watershed instead of being given (`nash_n`, `nash_k_min`); lutz: the Lutz method (1984, after KZGW 2017) from the watershed fields: the length L of the longest flow path (`flow_path_length_km`), the equal-area slope Jg of its longitudinal profile (`flow_path_equal_area_slope_m_per_m`), `Lc_km`, `manning_n`, and `urban_percent` and `forest_percent` (0 without them). Needs `watershed` or `watershed_file`.",
                     "enum": [
                       "lutz"
                     ],
@@ -3365,7 +3368,7 @@
                     "type": "integer"
                   },
                   "nash_estimation": {
-                    "description": "Nash: how n and K are estimated from the watershed instead of being given (`nash_n`, `nash_k_min`); lutz: the Lutz method (1984, after KZGW 2017) from the watershed fields: the length L of the longest flow path (`flow_path_length_km`), the equal-area slope Jg of its longitudinal profile (`flow_path_equal_area_slope_m_per_m`), `Lc_km`, `manning_n`, and `urban_pct` and `forest_pct` (0 without them). Needs `watershed` or `watershed_file`.",
+                    "description": "Nash: how n and K are estimated from the watershed instead of being given (`nash_n`, `nash_k_min`); lutz: the Lutz method (1984, after KZGW 2017) from the watershed fields: the length L of the longest flow path (`flow_path_length_km`), the equal-area slope Jg of its longitudinal profile (`flow_path_equal_area_slope_m_per_m`), `Lc_km`, `manning_n`, and `urban_percent` and `forest_percent` (0 without them). Needs `watershed` or `watershed_file`.",
                     "enum": [
                       "lutz"
                     ],
@@ -3678,7 +3681,7 @@
                     "type": "array"
                   },
                   "value_column": {
-                    "description": "Name of the discharge column [m3/s] in `input_file`; default `discharge_m3s`.",
+                    "description": "Name of the discharge column [m3/s] in `input_file`; default `discharge_m3_per_s`.",
                     "minLength": 1,
                     "type": "string"
                   }
@@ -3889,7 +3892,7 @@
                     "type": "array"
                   },
                   "value_column": {
-                    "description": "Name of the discharge column [m3/s] in `input_file`; default `discharge_m3s`.",
+                    "description": "Name of the discharge column [m3/s] in `input_file`; default `discharge_m3_per_s`.",
                     "minLength": 1,
                     "type": "string"
                   }
@@ -4142,7 +4145,7 @@
                     "type": "array"
                   },
                   "value_column": {
-                    "description": "Name of the discharge column [m3/s] in `input_file`; default `discharge_m3s`.",
+                    "description": "Name of the discharge column [m3/s] in `input_file`; default `discharge_m3_per_s`.",
                     "minLength": 1,
                     "type": "string"
                   }
@@ -4381,7 +4384,7 @@
                     "type": "array"
                   },
                   "value_column": {
-                    "description": "Name of the discharge column [m3/s] in `input_file`; default `discharge_m3s`.",
+                    "description": "Name of the discharge column [m3/s] in `input_file`; default `discharge_m3_per_s`.",
                     "minLength": 1,
                     "type": "string"
                   }
@@ -4669,7 +4672,7 @@
                     "type": "number"
                   },
                   "value_column": {
-                    "description": "Name of the discharge column [m3/s] in `input_file`; default `discharge_m3s`.",
+                    "description": "Name of the discharge column [m3/s] in `input_file`; default `discharge_m3_per_s`.",
                     "minLength": 1,
                     "type": "string"
                   }
@@ -4801,7 +4804,7 @@
                     "network": {
                       "nodes": [
                         {
-                          "discharge_m3s": [
+                          "discharge_m3_per_s": [
                             0,
                             10,
                             40,
@@ -4825,7 +4828,7 @@
                           "type": "subcatchment"
                         },
                         {
-                          "discharge_m3s": [
+                          "discharge_m3_per_s": [
                             0,
                             4,
                             12,
@@ -4975,7 +4978,7 @@
                     "network": {
                       "nodes": [
                         {
-                          "discharge_m3s": [
+                          "discharge_m3_per_s": [
                             0,
                             10,
                             40,
@@ -4999,7 +5002,7 @@
                           "type": "subcatchment"
                         },
                         {
-                          "discharge_m3s": [
+                          "discharge_m3_per_s": [
                             0,
                             4,
                             12,
@@ -5058,7 +5061,7 @@
                     "network": {
                       "nodes": [
                         {
-                          "discharge_m3s": [
+                          "discharge_m3_per_s": [
                             0,
                             10,
                             40,
@@ -5082,7 +5085,7 @@
                           "type": "subcatchment"
                         },
                         {
-                          "discharge_m3s": [
+                          "discharge_m3_per_s": [
                             0,
                             4,
                             12,
@@ -5172,7 +5175,7 @@
                     "type": "array"
                   },
                   "network": {
-                    "description": "The network inline, as a JSON object `hydrolog-network/1`: `schema`, `name`, `timestep_min`, `rainfall` (the rain of the subcatchments that have none of their own) and `nodes`, a list of nodes with `id` (part of the file name `hydrolog_node-hydrograph_<id>.csv`; not con, prn, aux, nul, com1-9, lpt1-9), `type` (subcatchment, reach, reservoir, junction, outlet) and `from` (the ids of the nodes upstream). A subcatchment has `times_min` with `discharge_m3s`, or a `value_column` of `inflows_file` (default its `id`), or makes its own hydrograph: `watershed` (WatershedParameters as in `hydrograph generate`), `runoff` (`model` curve-number with the options of `hydrograph generate`: `tc_min` or `tc_method`, `uh_model`, `ia_coefficient`, `amc`...) and `rainfall` (`kind` design: `hyetograph_type`, `total_mm`, `duration_min` and the shape; or series: `depths_mm`, `timestep_min`); a reach has `method` (lag, muskingum, muskingum-cunge, cascade, level-pool) and the options of `route <method>`, a reservoir those of `route level-pool` (here named `x`, `outflow_m3s` and `reference_discharge_m3s`), both also `initial_outflow_m3s` and `extend_min`; a junction adds the nodes that flow into it; there is exactly one outlet. An inline network names no files: a `rating_file` needs `network_file`.",
+                    "description": "The network inline, as a JSON object `hydrolog-network/1`: `schema`, `name`, `timestep_min`, `rainfall` (the rain of the subcatchments that have none of their own) and `nodes`, a list of nodes with `id` (part of the file name `hydrolog_node-hydrograph_<id>.csv`; not con, prn, aux, nul, com1-9, lpt1-9), `type` (subcatchment, reach, reservoir, junction, outlet) and `from` (the ids of the nodes upstream). A subcatchment has `times_min` with `discharge_m3_per_s`, or a `value_column` of `inflows_file` (default its `id`), or makes its own hydrograph: `watershed` (WatershedParameters as in `hydrograph generate`), `runoff` (`model` curve-number with the options of `hydrograph generate`: `tc_min` or `tc_method`, `uh_model`, `ia_coefficient`, `amc`...) and `rainfall` (`kind` design: `hyetograph_type`, `total_mm`, `duration_min` and the shape; or series: `depths_mm`, `timestep_min`); a reach has `method` (lag, muskingum, muskingum-cunge, cascade, level-pool) and the options of `route <method>`, a reservoir those of `route level-pool` (here named `x`, `outflow_m3_per_s` and `reference_discharge_m3_per_s`), both also `initial_outflow_m3_per_s` and `extend_min`; a junction adds the nodes that flow into it; there is exactly one outlet. An inline network names no files: a `rating_file` needs `network_file`.",
                     "type": "object"
                   },
                   "nodes": {
@@ -5299,7 +5302,7 @@
     },
     "/route/schematic": {
       "post": {
-        "description": "Reads a network `hydrolog-network/1` as `route network` does and returns its schematic `hydrolog-network-schematic/1`: nodes on a grid, the lines, polylines of the edges and the given parameters of each node, without values. Routes nothing and writes no file.\n\nRules: Give `network` or `network_file`; subcatchments that read a file need `inflows_file`. The layout is that of `route network` with `schematic_output`; run it for the values. `structure_only` lays out a draft by its ids, types and links alone.\n\nExample: hydrolog route schematic --network '{\"schema\":\"hydrolog-network/1\",\"nodes\":[{\"id\":\"A\",\"type\":\"subcatchment\",\"times_min\":[0,10,20,30,40,50,60,70],\"discharge_m3s\":[0,10,40,90,60,30,10,0]},{\"id\":\"B\",\"type\":\"subcatchment\",\"times_min\":[0,10,20,30,40,50,60,70],\"discharge_m3s\":[0,4,12,8,3,0,0,0]},{\"id\":\"R1\",\"type\":\"reach\",\"from\":[\"A\"],\"method\":\"lag\",\"lag_min\":25.0},{\"id\":\"J1\",\"type\":\"junction\",\"from\":[\"R1\",\"B\"]},{\"id\":\"OUT\",\"type\":\"outlet\",\"from\":[\"J1\"]}]}' --main-stem A",
+        "description": "Reads a network `hydrolog-network/1` as `route network` does and returns its schematic `hydrolog-network-schematic/1`: nodes on a grid, the lines, polylines of the edges and the given parameters of each node, without values. Routes nothing and writes no file.\n\nRules: Give `network` or `network_file`; subcatchments that read a file need `inflows_file`. The layout is that of `route network` with `schematic_output`; run it for the values. `structure_only` lays out a draft by its ids, types and links alone.\n\nExample: hydrolog route schematic --network '{\"schema\":\"hydrolog-network/1\",\"nodes\":[{\"id\":\"A\",\"type\":\"subcatchment\",\"times_min\":[0,10,20,30,40,50,60,70],\"discharge_m3_per_s\":[0,10,40,90,60,30,10,0]},{\"id\":\"B\",\"type\":\"subcatchment\",\"times_min\":[0,10,20,30,40,50,60,70],\"discharge_m3_per_s\":[0,4,12,8,3,0,0,0]},{\"id\":\"R1\",\"type\":\"reach\",\"from\":[\"A\"],\"method\":\"lag\",\"lag_min\":25.0},{\"id\":\"J1\",\"type\":\"junction\",\"from\":[\"R1\",\"B\"]},{\"id\":\"OUT\",\"type\":\"outlet\",\"from\":[\"J1\"]}]}' --main-stem A",
         "operationId": "hydrolog_route_schematic",
         "requestBody": {
           "content": {
@@ -5314,7 +5317,7 @@
                     "network": {
                       "nodes": [
                         {
-                          "discharge_m3s": [
+                          "discharge_m3_per_s": [
                             0,
                             10,
                             40,
@@ -5338,7 +5341,7 @@
                           "type": "subcatchment"
                         },
                         {
-                          "discharge_m3s": [
+                          "discharge_m3_per_s": [
                             0,
                             4,
                             12,
@@ -5440,7 +5443,7 @@
                     "type": "array"
                   },
                   "network": {
-                    "description": "The network inline, as a JSON object `hydrolog-network/1`: `schema`, `name`, `timestep_min`, `rainfall` (the rain of the subcatchments that have none of their own) and `nodes`, a list of nodes with `id` (part of the file name `hydrolog_node-hydrograph_<id>.csv`; not con, prn, aux, nul, com1-9, lpt1-9), `type` (subcatchment, reach, reservoir, junction, outlet) and `from` (the ids of the nodes upstream). A subcatchment has `times_min` with `discharge_m3s`, or a `value_column` of `inflows_file` (default its `id`), or makes its own hydrograph: `watershed` (WatershedParameters as in `hydrograph generate`), `runoff` (`model` curve-number with the options of `hydrograph generate`: `tc_min` or `tc_method`, `uh_model`, `ia_coefficient`, `amc`...) and `rainfall` (`kind` design: `hyetograph_type`, `total_mm`, `duration_min` and the shape; or series: `depths_mm`, `timestep_min`); a reach has `method` (lag, muskingum, muskingum-cunge, cascade, level-pool) and the options of `route <method>`, a reservoir those of `route level-pool` (here named `x`, `outflow_m3s` and `reference_discharge_m3s`), both also `initial_outflow_m3s` and `extend_min`; a junction adds the nodes that flow into it; there is exactly one outlet. An inline network names no files: a `rating_file` needs `network_file`.",
+                    "description": "The network inline, as a JSON object `hydrolog-network/1`: `schema`, `name`, `timestep_min`, `rainfall` (the rain of the subcatchments that have none of their own) and `nodes`, a list of nodes with `id` (part of the file name `hydrolog_node-hydrograph_<id>.csv`; not con, prn, aux, nul, com1-9, lpt1-9), `type` (subcatchment, reach, reservoir, junction, outlet) and `from` (the ids of the nodes upstream). A subcatchment has `times_min` with `discharge_m3_per_s`, or a `value_column` of `inflows_file` (default its `id`), or makes its own hydrograph: `watershed` (WatershedParameters as in `hydrograph generate`), `runoff` (`model` curve-number with the options of `hydrograph generate`: `tc_min` or `tc_method`, `uh_model`, `ia_coefficient`, `amc`...) and `rainfall` (`kind` design: `hyetograph_type`, `total_mm`, `duration_min` and the shape; or series: `depths_mm`, `timestep_min`); a reach has `method` (lag, muskingum, muskingum-cunge, cascade, level-pool) and the options of `route <method>`, a reservoir those of `route level-pool` (here named `x`, `outflow_m3_per_s` and `reference_discharge_m3_per_s`), both also `initial_outflow_m3_per_s` and `extend_min`; a junction adds the nodes that flow into it; there is exactly one outlet. An inline network names no files: a `rating_file` needs `network_file`.",
                     "type": "object"
                   },
                   "structure_only": {

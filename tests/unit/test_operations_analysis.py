@@ -1477,7 +1477,7 @@ class TestWaterLevelZones:
         ).result
         assert result.n_observations == 25
         assert result.frequency.counts.tolist() == [2, 3, 10, 5, 3, 2]
-        assert result.frequency.duration_pct.tolist() == pytest.approx(
+        assert result.frequency.duration_percent.tolist() == pytest.approx(
             [100, 92, 80, 40, 20, 8]
         )
         # NTW ends at the centre of the modal class, STW where the classes above last
@@ -1507,8 +1507,8 @@ class TestWaterLevelZones:
         result = run(
             "hydrometrics water-level-zones", values=self.LEVELS, bin_width=10
         ).result
-        assert result.frequency.frequency_pct.sum() == pytest.approx(100.0)
-        assert result.frequency.cumulative_frequency_pct[-1] == pytest.approx(100.0)
+        assert result.frequency.frequency_percent.sum() == pytest.approx(100.0)
+        assert result.frequency.cumulative_frequency_percent[-1] == pytest.approx(100.0)
 
     def test_the_zones_are_ordered_for_a_real_series(self):
         series = _daily()
@@ -1669,7 +1669,7 @@ def soil_rasters(tmp_path):
             nodata=-32768,
         ) as target:
             target.write(data, 1)
-        paths[f"{name}_path"] = str(path)
+        paths[f"{name}_file"] = str(path)
     return paths
 
 
@@ -1694,9 +1694,9 @@ class TestSoilHsg:
         from hydrolog.soil import hsg_from_rasters
 
         direct = hsg_from_rasters(
-            soil_rasters["clay_path"],
-            soil_rasters["sand_path"],
-            soil_rasters["silt_path"],
+            soil_rasters["clay_file"],
+            soil_rasters["sand_file"],
+            soil_rasters["silt_file"],
             tmp_path / "direct.tif",
         )
         result = run("soil hsg", output=str(tmp_path / "op.tif"), **soil_rasters)
@@ -1722,9 +1722,9 @@ class TestSoilHsg:
         gugik = "Źródło: Główny Urząd Geodezji i Kartografii – GUGiK, NMT"
         other = "Dane przygotował zespół projektu"
         sidecars = {
-            "clay_path": {"dataset": "global.isric.soilgrids", "provider": "ISRIC"},
-            "sand_path": {"dataset": "global.isric.soilgrids", "attribution": [other]},
-            "silt_path": {
+            "clay_file": {"dataset": "global.isric.soilgrids", "provider": "ISRIC"},
+            "sand_file": {"dataset": "global.isric.soilgrids", "attribution": [other]},
+            "silt_file": {
                 "dataset": "global.isric.soilgrids",
                 "attribution": [CHMU_SOURCE, gugik],
             },
@@ -1773,7 +1773,7 @@ class TestSoilHsg:
     def test_a_missing_input_is_not_found_and_nothing_is_written(
         self, soil_rasters, tmp_path
     ):
-        soil_rasters["silt_path"] = str(tmp_path / "none.tif")
+        soil_rasters["silt_file"] = str(tmp_path / "none.tif")
         output = tmp_path / "hsg.tif"
         with pytest.raises(NotFoundError):
             run("soil hsg", output=str(output), **soil_rasters)
@@ -1783,7 +1783,7 @@ class TestSoilHsg:
         with pytest.raises(InvalidParameterError):
             run(
                 "soil hsg",
-                output=soil_rasters["clay_path"],
+                output=soil_rasters["clay_file"],
                 force=True,
                 **dict(soil_rasters.items()),
             )
@@ -1871,8 +1871,8 @@ class TestSoilHsg:
         [
             {"bbox": [1.0, 2.0, 3.0]},
             {"bbox": [5.0, 5.0, 1.0, 1.0]},
-            {"bbox_crs": "EPSG:2180"},
-            {"bbox": [1.0, 1.0, 2.0, 2.0], "bbox_crs": "EPSG:00"},
+            {"crs": "EPSG:2180"},
+            {"bbox": [1.0, 1.0, 2.0, 2.0], "crs": "EPSG:00"},
         ],
     )
     def test_invalid_areas_are_parameter_errors(self, soil_rasters, tmp_path, options):
@@ -2019,7 +2019,7 @@ class TestReportGenerate:
         result, text = _report(tmp_path, **options)
         computed = compute_hydrograph(**options).result
         summary = result.result
-        assert summary.peak_discharge_m3s == computed.peak_discharge_m3s
+        assert summary.peak_discharge_m3_per_s == computed.peak_discharge_m3_per_s
         assert summary.time_to_peak_min == computed.time_to_peak_min
         assert summary.total_volume_m3 == computed.total_volume_m3
         assert summary.total_precipitation_mm == 50.0
@@ -2027,7 +2027,7 @@ class TestReportGenerate:
         assert summary.runoff_coefficient == computed.runoff_coefficient
         assert summary.cn_used == computed.cn_used == 72
         # the same numbers, formatted, are in the Markdown
-        assert f"| {computed.peak_discharge_m3s:.2f} | m³/s |" in text
+        assert f"| {computed.peak_discharge_m3_per_s:.2f} | m³/s |" in text
         assert f"| {computed.total_volume_m3:,.0f} | m³ |" in text
         assert f"{computed.total_effective_mm:.2f} mm" in text
         assert "CN = 72" in text
@@ -2358,7 +2358,7 @@ class TestReportGenerate:
         unit = compute_hydrograph(**inputs).result.unit_hydrograph_result
         assert _ordinate_rows(text) == [
             (f"{t:.1f}", f"{q:.4f}")
-            for t, q in zip(unit.times_min, unit.ordinates_m3s, strict=False)
+            for t, q in zip(unit.times_min, unit.ordinates_m3_per_s, strict=False)
         ]
 
     @pytest.mark.parametrize(

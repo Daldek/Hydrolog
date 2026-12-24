@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Any, cast
 
 from szkarpawa import typical_range_fields
 
-from hydrolog._field_names import PresentName, by_written_names
+from hydrolog._field_names import FormerName, by_present_names, with_former_arguments
 from hydrolog._ranges import NASH_INPUTS, TC_INPUTS, typical_ranges, warn_if_outside
 from hydrolog.exceptions import InvalidParameterError
 
@@ -78,7 +78,7 @@ _NASH_REQUIRED_FIELDS: dict[str, tuple[str, ...]] = {
         "manning_n",
     ),
 }
-_NASH_DEFAULTS: dict[str, float] = {"urban_pct": 0.0, "forest_pct": 0.0}
+_NASH_DEFAULTS: dict[str, float] = {"urban_percent": 0.0, "forest_percent": 0.0}
 _NASH_METHOD_LABELS = {"lutz": "the Lutz estimation of Nash's n and K"}
 _LUTZ_HINT = (
     "Lutz takes the main stream from the divide to the outlet: its length L is that "
@@ -108,7 +108,7 @@ _NON_NEGATIVE_FIELDS = (
     "overland_slope_m_per_m",
     "flow_path_slope_m_per_m",
 )
-_PERCENT_FIELDS = ("cn", "urban_pct", "forest_pct")
+_PERCENT_FIELDS = ("cn", "urban_percent", "forest_percent")
 
 
 def _field_error(
@@ -136,6 +136,7 @@ def _missing_error(
     )
 
 
+@with_former_arguments
 @dataclass
 class WatershedParameters:
     """
@@ -207,10 +208,10 @@ class WatershedParameters:
         Manning's roughness coefficient for main channel.
         Typical values: 0.025-0.050 for natural streams.
         Lutz's n_M (:meth:`nash_parameters`).
-    urban_pct : float, optional
+    urban_percent : float, optional
         Percentage of urbanized area [%] (0-100).
         Lutz's U (:meth:`nash_parameters`; 0 when not set).
-    forest_pct : float, optional
+    forest_percent : float, optional
         Percentage of forested area [%] (0-100).
         Lutz's W (:meth:`nash_parameters`; 0 when not set).
     flow_path_length_km : float, optional
@@ -302,8 +303,8 @@ class WatershedParameters:
     # Nash Lutz / Snyder unit hydrograph
     Lc_km: float | None = None
     manning_n: float | None = None
-    urban_pct: float | None = None
-    forest_pct: float | None = None
+    urban_percent: float | None = None
+    forest_percent: float | None = None
 
     # Longest flow path (Kirpich, NRCS lag, Kerby-Kirpich concentration time; Lutz)
     flow_path_length_km: float | None = None
@@ -314,8 +315,8 @@ class WatershedParameters:
     vertical_crs: str | None = None
     vertical_epoch: str | None = None
 
-    urban_percent = PresentName("urban_pct")
-    forest_percent = PresentName("forest_pct")
+    urban_pct = FormerName("urban_percent")
+    forest_pct = FormerName("forest_percent")
 
     def __post_init__(self) -> None:
         """Validate parameters after initialization."""
@@ -439,10 +440,11 @@ class WatershedParameters:
             elevation_max_m, name, elevation_mean_m, mean_slope_m_per_m,
             channel_length_km, channel_slope_m_per_m, cn, source, crs,
             runoff_coeff, retardance, overland_length_km,
-            overland_slope_m_per_m, Lc_km, manning_n, urban_pct, forest_pct,
+            overland_slope_m_per_m, Lc_km, manning_n, urban_percent, forest_percent,
             flow_path_length_km, flow_path_slope_m_per_m,
             flow_path_equal_area_slope_m_per_m, vertical_crs, vertical_epoch.
-            urban_percent and forest_percent are read as urban_pct and forest_pct.
+            urban_percent and forest_percent are read as urban_percent and
+            forest_percent.
 
         Returns
         -------
@@ -484,15 +486,15 @@ class WatershedParameters:
             "overland_slope_m_per_m",
             "Lc_km",
             "manning_n",
-            "urban_pct",
-            "forest_pct",
+            "urban_percent",
+            "forest_percent",
             "flow_path_length_km",
             "flow_path_slope_m_per_m",
             "flow_path_equal_area_slope_m_per_m",
             "vertical_crs",
             "vertical_epoch",
         }
-        fields = by_written_names(data)
+        fields = by_present_names(data)
         return cls(**{k: v for k, v in fields.items() if k in known_fields})
 
     @classmethod
@@ -869,8 +871,8 @@ class WatershedParameters:
         -------
         dict of str to float
             ``L_km`` (``flow_path_length_km``), ``Lc_km``, ``slope``
-            (``flow_path_equal_area_slope_m_per_m``), ``manning_n``, ``urban_pct``
-            and ``forest_pct`` (0 when the watershed has none) and ``area_km2``.
+            (``flow_path_equal_area_slope_m_per_m``), ``manning_n``, ``urban_percent``
+            and ``forest_percent`` (0 when the watershed has none) and ``area_km2``.
 
         Raises
         ------
@@ -892,15 +894,15 @@ class WatershedParameters:
         ``flow_path_equal_area_slope_m_per_m`` (ADR-0053), not the slope between
         its ends, ``flow_path_slope_m_per_m``, which no watershed substitutes for
         it. Lc is ``Lc_km``, the Manning coefficient of the channel n_M
-        ``manning_n``, the urbanized and forested shares U and W ``urban_pct`` and
-        ``forest_pct``.
+        ``manning_n``, the urbanized and forested shares U and W ``urban_percent`` and
+        ``forest_percent``.
 
         Examples
         --------
         >>> params = WatershedParameters(area_km2=37.22, flow_path_length_km=15.88,
         ...     flow_path_slope_m_per_m=0.0114,
         ...     flow_path_equal_area_slope_m_per_m=0.00848, Lc_km=6.76,
-        ...     manning_n=0.035, forest_pct=57.4, urban_pct=1.0)
+        ...     manning_n=0.035, forest_percent=57.4, urban_percent=1.0)
         >>> params.nash_parameters("lutz")["slope"]
         0.00848
         """

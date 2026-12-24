@@ -50,7 +50,7 @@ def neh_pool(**options) -> LevelPoolReach:
     """The channel reach of example 17-1 (Table 17-4) in SI."""
     return LevelPoolReach(
         storage_m3=[s * CFS_H for s in NEH17_1_TABLE_STORAGE_CFS_H],
-        outflow_m3s=[q * CFS_M3S for q in NEH17_1_TABLE_OUTFLOW_CFS],
+        outflow_m3_per_s=[q * CFS_M3S for q in NEH17_1_TABLE_OUTFLOW_CFS],
         **options,
     )
 
@@ -69,13 +69,13 @@ class TestNehExample171:
         result = route_neh()
 
         np.testing.assert_allclose(
-            result.outflow.discharge_m3s / CFS_M3S,
+            result.outflow.discharge_m3_per_s / CFS_M3S,
             NEH17_1_OUTFLOW_CFS,
             rtol=0,
             atol=NEH17_1_TOLERANCE_CFS,
         )
         assert result.outflow.time_to_peak_min == 180.0
-        assert result.outflow.peak_discharge_m3s / CFS_M3S == pytest.approx(
+        assert result.outflow.peak_discharge_m3_per_s / CFS_M3S == pytest.approx(
             3827.0, abs=NEH17_1_TOLERANCE_CFS
         )
 
@@ -91,7 +91,7 @@ class TestNehExample171:
         result = route_neh(ordinates)
 
         np.testing.assert_allclose(
-            result.outflow.discharge_m3s / CFS_M3S,
+            result.outflow.discharge_m3_per_s / CFS_M3S,
             NEH17_1_OUTFLOW_CFS,
             rtol=0,
             atol=NEH17_1_ROUNDING_CFS,
@@ -137,18 +137,18 @@ class TestLinearReservoirIdentity:
         inflow = Hydrograph.from_step(rng.uniform(2.0, 45.0, 30), 10.0)
         pool = LevelPoolReach(
             storage_m3=[0.0, k_min * 60.0 * 50.0],
-            outflow_m3s=[0.0, 50.0],
+            outflow_m3_per_s=[0.0, 50.0],
             subreaches=subreaches,
         )
 
-        by_table = pool.route(inflow, initial_outflow_m3s=5.0, extend_min=0.0)
+        by_table = pool.route(inflow, initial_outflow_m3_per_s=5.0, extend_min=0.0)
         by_scheme = MuskingumReach(k_min=k_min, x=0.0, subreaches=subreaches).route(
-            inflow, initial_outflow_m3s=5.0, extend_min=0.0
+            inflow, initial_outflow_m3_per_s=5.0, extend_min=0.0
         )
 
         np.testing.assert_allclose(
-            by_table.outflow.discharge_m3s,
-            by_scheme.outflow.discharge_m3s,
+            by_table.outflow.discharge_m3_per_s,
+            by_scheme.outflow.discharge_m3_per_s,
             rtol=1e-12,
         )
         assert by_table.storage_start_m3 == pytest.approx(by_scheme.storage_start_m3)
@@ -171,13 +171,13 @@ class TestOracles:
         for step_min in (10.0, 5.0, 2.5):
             dry = Hydrograph.from_step(np.zeros(int(120 / step_min) + 1), step_min)
             result = self.pool().route(
-                dry, initial_outflow_m3s=self.WEIR * start**1.5, extend_min=0.0
+                dry, initial_outflow_m3_per_s=self.WEIR * start**1.5, extend_min=0.0
             )
             seconds = dry.times_min * 60.0
             exact = self.WEIR * (
                 start**-0.5 + self.WEIR * seconds / (2.0 * self.AREA)
             ) ** (-3.0)
-            errors.append(np.abs(result.outflow.discharge_m3s - exact).max())
+            errors.append(np.abs(result.outflow.discharge_m3_per_s - exact).max())
 
         # second order in the step, and small: 0.04 m3/s of 56.6 at the 2.5 min step
         assert errors[-1] < 0.05
@@ -207,7 +207,7 @@ class TestOracles:
                 max_step=30.0,
             )
             reference = self.WEIR * np.maximum(solved.y[0], 0.0) ** 1.5
-            errors.append(np.abs(result.outflow.discharge_m3s - reference).max())
+            errors.append(np.abs(result.outflow.discharge_m3_per_s - reference).max())
 
         assert errors[-1] < 0.03
         for coarse, fine in zip(errors, errors[1:], strict=False):
@@ -242,15 +242,15 @@ class TestMonotoneScheme:
             storage,
             outflow,
             subreaches=subreaches,
-            outflow_floor_m3s=flows.min(),
-            outflow_cap_m3s=flows.max(),
+            outflow_floor_m3_per_s=flows.min(),
+            outflow_cap_m3_per_s=flows.max(),
         )
         step = min(120.0, fraction * limit) if math.isfinite(limit) else 60.0
         pool = LevelPoolReach(storage, outflow, subreaches=subreaches)
 
         result = pool.route(Hydrograph.from_step(flows, step))
 
-        routed = result.outflow.discharge_m3s
+        routed = result.outflow.discharge_m3_per_s
         assert "timestep_refined" not in codes(result)
         assert routed.min() >= flows.min() - 1e-9
         assert routed.max() <= flows.max() + 1e-9
@@ -264,8 +264,8 @@ class TestMonotoneScheme:
         limit = timestep_limit_min(
             storage,
             outflow,
-            outflow_floor_m3s=flows.min(),
-            outflow_cap_m3s=flows.max(),
+            outflow_floor_m3_per_s=flows.min(),
+            outflow_cap_m3_per_s=flows.max(),
         )
         if not math.isfinite(limit) or limit > 40.0:
             pytest.skip("the table allows any step of the test")
@@ -273,7 +273,7 @@ class TestMonotoneScheme:
 
         result = pool.route(Hydrograph.from_step(flows, 2.5 * limit))
 
-        routed = result.outflow.discharge_m3s
+        routed = result.outflow.discharge_m3_per_s
         assert "timestep_refined" in codes(result)
         assert result.parameters["substeps"] == 3
         assert routed.min() >= flows.min() - 1e-9
@@ -292,7 +292,7 @@ class TestMonotoneScheme:
 
         result = pool.route(rise, extend_min=0.0)
 
-        routed = result.outflow.discharge_m3s
+        routed = result.outflow.discharge_m3_per_s
         assert result.parameters["timestep_limit_min"] == pytest.approx(10.0 / 60.0)
         assert result.parameters["substeps"] == 6
         assert "timestep_refined" in codes(result)
@@ -313,12 +313,12 @@ class TestStepRule:
         ("options", "seconds"),
         [
             ({}, 2.0),  # K of the first segment, 100 m3 per 100 m3/s
-            ({"outflow_cap_m3s": 50.0}, 2.0),
-            ({"outflow_floor_m3s": 150.0}, 18.0),  # starts in the segment of 9 s
-            ({"outflow_floor_m3s": 150.0, "outflow_cap_m3s": 150.0}, 18.0),
-            ({"outflow_floor_m3s": 250.0, "outflow_cap_m3s": 300.0}, 40.0),
-            ({"outflow_floor_m3s": 300.0}, math.inf),  # at the last row
-            ({"outflow_cap_m3s": 0.0}, math.inf),  # the pool never moves
+            ({"outflow_cap_m3_per_s": 50.0}, 2.0),
+            ({"outflow_floor_m3_per_s": 150.0}, 18.0),  # starts in the segment of 9 s
+            ({"outflow_floor_m3_per_s": 150.0, "outflow_cap_m3_per_s": 150.0}, 18.0),
+            ({"outflow_floor_m3_per_s": 250.0, "outflow_cap_m3_per_s": 300.0}, 40.0),
+            ({"outflow_floor_m3_per_s": 300.0}, math.inf),  # at the last row
+            ({"outflow_cap_m3_per_s": 0.0}, math.inf),  # the pool never moves
         ],
     )
     def test_only_the_segments_between_the_flows_of_the_run_count(
@@ -340,7 +340,7 @@ class TestStepRule:
     def test_a_segment_without_storage_is_a_limit_of_zero_and_refuses_the_run(self):
         storage, outflow = [0.0, 100.0, 100.0], [0.0, 10.0, 20.0]
         assert timestep_limit_min(storage, outflow) == 0.0
-        assert timestep_limit_min(storage, outflow, outflow_cap_m3s=10.0) > 0.0
+        assert timestep_limit_min(storage, outflow, outflow_cap_m3_per_s=10.0) > 0.0
         pool = LevelPoolReach(storage, outflow)
 
         with pytest.raises(InvalidParameterError) as caught:
@@ -376,8 +376,8 @@ class TestTimeStepDivision:
 
         assert "timestep_refined" not in codes(fine)
         np.testing.assert_allclose(
-            divided.outflow.discharge_m3s,
-            fine.outflow.discharge_m3s[::3],
+            divided.outflow.discharge_m3_per_s,
+            fine.outflow.discharge_m3_per_s[::3],
             rtol=1e-12,
         )
         assert divided.storage_end_m3 == pytest.approx(fine.storage_end_m3)
@@ -418,14 +418,14 @@ class TestTimeStepDivision:
 
 
 class TestInitialState:
-    TABLE = {"storage_m3": [0.0, 1000.0, 5000.0], "outflow_m3s": [0.0, 10.0, 30.0]}
+    TABLE = {"storage_m3": [0.0, 1000.0, 5000.0], "outflow_m3_per_s": [0.0, 10.0, 30.0]}
 
     def test_a_steady_inflow_is_kept_and_its_storage_read_from_the_table(self):
         pool = LevelPoolReach(**self.TABLE)
 
         result = pool.route(Hydrograph.from_step([20.0] * 6, 1.0))
 
-        np.testing.assert_allclose(result.outflow.discharge_m3s, 20.0, rtol=1e-12)
+        np.testing.assert_allclose(result.outflow.discharge_m3_per_s, 20.0, rtol=1e-12)
         # 1,000 m3 at 10 m3/s and 5,000 at 30: 3,000 at 20
         assert result.storage_start_m3 == pytest.approx(3000.0)
         assert result.storage_end_m3 == pytest.approx(3000.0)
@@ -435,10 +435,10 @@ class TestInitialState:
         pool = LevelPoolReach(**self.TABLE)
 
         result = pool.route(
-            Hydrograph.from_step([5.0] * 12, 1.0), initial_outflow_m3s=25.0
+            Hydrograph.from_step([5.0] * 12, 1.0), initial_outflow_m3_per_s=25.0
         )
 
-        routed = result.outflow.discharge_m3s
+        routed = result.outflow.discharge_m3_per_s
         assert routed[0] == 25.0
         assert (np.diff(routed) < 0.0).all()
         assert routed[-1] > 5.0
@@ -454,7 +454,7 @@ class TestInitialState:
 
         assert result.storage_start_m3 == pytest.approx(2e5)
         assert result.storage_end_m3 == pytest.approx(2e5, abs=1e-3 * flood.volume_m3)
-        assert result.outflow.peak_discharge_m3s < flood.peak_discharge_m3s
+        assert result.outflow.peak_discharge_m3_per_s < flood.peak_discharge_m3_per_s
         assert abs(result.balance_error_m3) < 1e-9 * flood.volume_m3
         assert "tail_truncated" not in codes(result)
 
@@ -469,10 +469,13 @@ class TestInitialState:
         flood = Hydrograph.from_step([10.0, 12.0, 10.0], 1.0)
 
         with pytest.raises(InvalidParameterError) as caught:
-            pool.route(flood, initial_outflow_m3s=initial)
+            pool.route(flood, initial_outflow_m3_per_s=initial)
 
         details = caught.value.details
-        assert (details["option"], details["reason"]) == ("initial_outflow_m3s", reason)
+        assert (details["option"], details["reason"]) == (
+            "initial_outflow_m3_per_s",
+            reason,
+        )
         assert details[bound] in (1.0, 30.0)
 
     def test_the_first_inflow_ordinate_is_the_default_initial_outflow(self):
@@ -481,7 +484,7 @@ class TestInitialState:
         with pytest.raises(InvalidParameterError) as caught:
             pool.route(Hydrograph.from_step([40.0, 12.0, 10.0], 1.0))
 
-        assert caught.value.details["option"] == "initial_outflow_m3s"
+        assert caught.value.details["option"] == "initial_outflow_m3_per_s"
         assert caught.value.details["value"] == 40.0
 
 
@@ -499,14 +502,14 @@ class TestTableRange:
         error = caught.value
         assert error.code == "calculation_error"
         assert error.details["reason"] == "table_exceeded"
-        assert error.details["maximum_outflow_m3s"] == 10.0
+        assert error.details["maximum_outflow_m3_per_s"] == 10.0
         assert 0.0 < error.details["time_min"] <= flood.duration_min
         assert "Extend the table" in error.hint
 
     def test_a_flow_that_just_fills_the_table_is_routed(self):
         result = self.POOL.route(Hydrograph.from_step([10.0] * 5, 60.0))
 
-        np.testing.assert_allclose(result.outflow.discharge_m3s, 10.0, rtol=1e-12)
+        np.testing.assert_allclose(result.outflow.discharge_m3_per_s, 10.0, rtol=1e-12)
         assert result.storage_end_m3 == pytest.approx(36_000.0)
 
     def test_an_inflow_that_lets_the_pool_drain_below_the_table_is_a_calculation_error(
@@ -520,7 +523,7 @@ class TestTableRange:
             pool.route(flood, extend_min=0.0)
 
         assert caught.value.details["reason"] == "table_emptied"
-        assert caught.value.details["minimum_outflow_m3s"] == 5.0
+        assert caught.value.details["minimum_outflow_m3_per_s"] == 5.0
 
     def test_the_sub_reach_that_fails_is_named(self):
         flood = Hydrograph.from_step([0.0, 30.0, 30.0, 30.0, 0.0], 60.0)
@@ -536,9 +539,9 @@ class TestSubreaches:
         peaks = []
         for subreaches in (1, 2, 3):
             result = neh_pool(subreaches=subreaches).route(
-                neh_flood(), initial_outflow_m3s=100.0 * CFS_M3S, extend_min=0.0
+                neh_flood(), initial_outflow_m3_per_s=100.0 * CFS_M3S, extend_min=0.0
             )
-            peaks.append(result.outflow.peak_discharge_m3s)
+            peaks.append(result.outflow.peak_discharge_m3_per_s)
             # the storage at rest is the table's, whatever the division
             assert result.storage_start_m3 == pytest.approx(
                 (71.8 + (100.0 - 50.0) / 100.0 * (136.9 - 71.8)) * CFS_H
@@ -565,7 +568,10 @@ class TestSubreaches:
 
 class TestDatum:
     def test_the_datum_of_the_storage_changes_nothing_but_the_storage(self):
-        table = {"storage_m3": [0.0, 1.8e4, 9.0e4], "outflow_m3s": [0.0, 10.0, 40.0]}
+        table = {
+            "storage_m3": [0.0, 1.8e4, 9.0e4],
+            "outflow_m3_per_s": [0.0, 10.0, 40.0],
+        }
         shifted = {**table, "storage_m3": [s + 5e6 for s in table["storage_m3"]]}
         flood = Hydrograph.from_step([2.0, 12.0, 30.0, 18.0, 8.0, 3.0, 2.0], 30.0)
 
@@ -573,7 +579,7 @@ class TestDatum:
         moved = LevelPoolReach(**shifted).route(flood)
 
         np.testing.assert_allclose(
-            moved.outflow.discharge_m3s, base.outflow.discharge_m3s, rtol=1e-9
+            moved.outflow.discharge_m3_per_s, base.outflow.discharge_m3_per_s, rtol=1e-9
         )
         assert moved.storage_start_m3 - base.storage_start_m3 == pytest.approx(5e6)
         assert moved.storage_end_m3 - base.storage_end_m3 == pytest.approx(5e6)
@@ -585,7 +591,7 @@ class TestDatum:
 class TestStage:
     TABLE = {
         "storage_m3": [0.0, 4e4, 1.2e5, 2.4e5],
-        "outflow_m3s": [0.0, 5.0, 20.0, 60.0],
+        "outflow_m3_per_s": [0.0, 5.0, 20.0, 60.0],
         "stage_m": [100.0, 101.0, 102.0, 103.0],
     }
 
@@ -633,8 +639,8 @@ class TestReachContract:
         long = pool.route(neh_flood(NEH17_1_INFLOW_CFS), extend_min=0.0)
 
         np.testing.assert_allclose(
-            long.outflow.discharge_m3s[:14],
-            short.outflow.discharge_m3s,
+            long.outflow.discharge_m3_per_s[:14],
+            short.outflow.discharge_m3_per_s,
             rtol=1e-12,
             atol=1e-12,
         )
@@ -646,7 +652,7 @@ class TestReachContract:
 
         assert "tail_extended" in codes(result)
         assert "tail_truncated" not in codes(result)
-        routed = result.outflow.discharge_m3s
+        routed = result.outflow.discharge_m3_per_s
         assert routed[-1] == pytest.approx(0.0, abs=1e-3 * routed.max())
         assert abs(result.balance_error_m3) < 1e-9 * result.inflow.volume_m3
 
@@ -656,67 +662,71 @@ class TestTable:
         ("columns", "option", "reason"),
         [
             (
-                {"storage_m3": [0, 10], "outflow_m3s": [0, 1, 2]},
-                "outflow_m3s",
+                {"storage_m3": [0, 10], "outflow_m3_per_s": [0, 1, 2]},
+                "outflow_m3_per_s",
                 "length_mismatch",
             ),
             (
                 {
                     "storage_m3": [0, 10, 20],
-                    "outflow_m3s": [0, 1, 2],
+                    "outflow_m3_per_s": [0, 1, 2],
                     "stage_m": [1, 2],
                 },
                 "stage_m",
                 "length_mismatch",
             ),
-            ({"storage_m3": [0], "outflow_m3s": [0]}, "storage_m3", "too_short"),
+            ({"storage_m3": [0], "outflow_m3_per_s": [0]}, "storage_m3", "too_short"),
             (
-                {"storage_m3": [0, math.nan], "outflow_m3s": [0, 1]},
+                {"storage_m3": [0, math.nan], "outflow_m3_per_s": [0, 1]},
                 "storage_m3",
                 "not_finite",
             ),
             (
-                {"storage_m3": [0, 10], "outflow_m3s": [0, math.inf]},
-                "outflow_m3s",
+                {"storage_m3": [0, 10], "outflow_m3_per_s": [0, math.inf]},
+                "outflow_m3_per_s",
                 "not_finite",
             ),
-            ({"storage_m3": [-1, 10], "outflow_m3s": [0, 1]}, "storage_m3", "negative"),
             (
-                {"storage_m3": [0, 10], "outflow_m3s": [-1, 1]},
-                "outflow_m3s",
+                {"storage_m3": [-1, 10], "outflow_m3_per_s": [0, 1]},
+                "storage_m3",
                 "negative",
             ),
             (
-                {"storage_m3": [0, 10, 5], "outflow_m3s": [0, 1, 2]},
+                {"storage_m3": [0, 10], "outflow_m3_per_s": [-1, 1]},
+                "outflow_m3_per_s",
+                "negative",
+            ),
+            (
+                {"storage_m3": [0, 10, 5], "outflow_m3_per_s": [0, 1, 2]},
                 "storage_m3",
                 "decreasing",
             ),
             (
-                {"storage_m3": [0, 10, 20], "outflow_m3s": [0, 2, 1]},
-                "outflow_m3s",
+                {"storage_m3": [0, 10, 20], "outflow_m3_per_s": [0, 2, 1]},
+                "outflow_m3_per_s",
                 "decreasing",
             ),
             (
                 {
                     "storage_m3": [0, 10, 20],
-                    "outflow_m3s": [0, 1, 2],
+                    "outflow_m3_per_s": [0, 1, 2],
                     "stage_m": [5, 6, 4],
                 },
                 "stage_m",
                 "decreasing",
             ),
             (
-                {"storage_m3": [0, 10, 10], "outflow_m3s": [0, 1, 1]},
-                "outflow_m3s",
+                {"storage_m3": [0, 10, 10], "outflow_m3_per_s": [0, 1, 1]},
+                "outflow_m3_per_s",
                 "repeated_row",
             ),
             (
-                {"storage_m3": [[0, 1], [2, 3]], "outflow_m3s": [[0, 1], [2, 3]]},
+                {"storage_m3": [[0, 1], [2, 3]], "outflow_m3_per_s": [[0, 1], [2, 3]]},
                 "storage_m3",
                 "wrong_type",
             ),
             (
-                {"storage_m3": ["a", "b"], "outflow_m3s": [0, 1]},
+                {"storage_m3": ["a", "b"], "outflow_m3_per_s": [0, 1]},
                 "storage_m3",
                 "wrong_type",
             ),
@@ -758,5 +768,5 @@ class TestTable:
     def test_the_table_is_kept_read_only(self):
         pool = LevelPoolReach([0.0, 1.0], [0.0, 1.0], stage_m=[5.0, 6.0])
 
-        for column in (pool.storage_m3, pool.outflow_m3s, pool.stage_m):
+        for column in (pool.storage_m3, pool.outflow_m3_per_s, pool.stage_m):
             assert not column.flags.writeable

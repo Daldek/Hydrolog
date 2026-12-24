@@ -24,8 +24,8 @@ from szkarpawa import (
 )
 
 from hydrolog._attribution import lines_of_kartograf
-from hydrolog._former_names import REMOVED_IN, takes_former_names
 from hydrolog.catalog.notices import notice
+from hydrolog.exceptions import InvalidParameterError
 from hydrolog.operations._common import option_error, option_names
 from hydrolog.soil import (
     HSG_CODES,
@@ -122,7 +122,6 @@ def soil_texture(*, clay: float, sand: float, silt: float) -> SoilTextureResult:
     )
 
 
-@takes_former_names("soil hsg")
 def soil_hsg(
     *,
     clay_file: str | os.PathLike[str],
@@ -196,7 +195,6 @@ def soil_hsg(
     return OperationOutput(result, files=(result.output_path,), replaced=plan.replaced)
 
 
-@takes_former_names("soil hsg-stats")
 def soil_hsg_stats(
     *,
     hsg_file: str | os.PathLike[str],
@@ -218,16 +216,13 @@ def soil_hsg_stats(
         Area of interest ``(min_x, min_y, max_x, max_y)``; x is easting or longitude,
         y is northing or latitude. Default: the whole raster.
     crs : str, optional
-        CRS of ``bbox`` (e.g. ``"EPSG:2180"``), to be given with it. Without it, until
-        :data:`~hydrolog._former_names.REMOVED_IN`, ``bbox`` is in the CRS of the
-        raster, with the notice ``crs_assumed``.
+        CRS of ``bbox`` (e.g. ``"EPSG:2180"``); required with it.
 
     Returns
     -------
     OperationOutput
         ``result`` is a :class:`~hydrolog.soil.HsgStatistics`; a notice reports a
-        ``bbox`` that does not overlap the raster (all areas are then zero), another a
-        ``bbox`` without ``crs``.
+        ``bbox`` that does not overlap the raster (all areas are then zero).
 
     Raises
     ------
@@ -239,15 +234,20 @@ def soil_hsg_stats(
         If the file cannot be read or is not an HSG raster, or its CRS gives its cells
         no true area (``details.reason`` ``no_true_area``; a raster without a CRS).
     InvalidParameterError
-        If ``bbox`` or ``crs`` is invalid, or ``crs`` is given without ``bbox``.
+        If ``bbox`` or ``crs`` is invalid, or one is given without the other
+        (``details.reason`` ``missing_option`` for ``crs``).
     """
+    if bbox is not None and crs is None:
+        raise InvalidParameterError(
+            "Option 'bbox' needs 'crs', the CRS of its coordinates",
+            details={"option": "crs", "reason": "missing_option"},
+            hint="Give 'crs', for example EPSG:2180.",
+        )
     with option_names({"bbox_crs": "crs"}):
         result: HsgStatistics = hsg_statistics(
             Path(os.fspath(hsg_file)), bbox=bbox, bbox_crs=crs
         )
     notices: list[Notice] = []
-    if bbox is not None and crs is None:
-        notices.append(notice("crs_assumed", removed_in=REMOVED_IN))
     if bbox is not None and result.total_area_m2 == 0:
         notices.append(notice("empty_area"))
     return OperationOutput(result, notices)

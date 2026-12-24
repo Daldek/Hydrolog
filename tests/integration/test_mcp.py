@@ -188,7 +188,10 @@ class TestInstructions:
 class TestRouteWithoutAnOutput:
     """A routing tool computes on a read-only server unless it has a file to plan."""
 
-    inflow = {"times_min": [0, 10, 20, 30, 40], "discharge_m3s": [0, 10, 40, 20, 0]}
+    inflow = {
+        "times_min": [0, 10, 20, 30, 40],
+        "discharge_m3_per_s": [0, 10, 40, 20, 0],
+    }
 
     def test_a_read_only_server_returns_the_routed_hydrograph(self):
         result = call("hydrolog_route_lag", {"lag_min": 20, **self.inflow})
@@ -197,7 +200,7 @@ class TestRouteWithoutAnOutput:
         assert result.is_error is False
         assert document["check"] is False
         assert document["result"]["schema"] == "hydrolog-route-lag/1"
-        assert document["result"]["outflow_m3s"][:6] == [0, 0, 0, 10, 40, 20]
+        assert document["result"]["outflow_m3_per_s"][:6] == [0, 0, 0, 10, 40, 20]
         assert "files" not in document["result"]
 
     def test_a_read_only_server_plans_the_output_file(self, tmp_path):
@@ -226,9 +229,11 @@ class TestRouteWithoutAnOutput:
 
         document = assert_valid_envelope(result)
         assert document["check"] is False
-        assert document["result"]["outflow_m3s"] is None
+        assert document["result"]["outflow_m3_per_s"] is None
         assert document["result"]["files"][0]["status"] == "written"
-        assert target.read_text(encoding="utf-8").startswith("time_min,discharge_m3s")
+        assert target.read_text(encoding="utf-8").startswith(
+            "time_min,discharge_m3_per_s"
+        )
 
 
 class TestRouteNetwork:
@@ -241,7 +246,7 @@ class TestRouteNetwork:
                 "id": "A",
                 "type": "subcatchment",
                 "times_min": [0, 10, 20, 30, 40],
-                "discharge_m3s": [0, 10, 40, 20, 0],
+                "discharge_m3_per_s": [0, 10, 40, 20, 0],
             },
             {"id": "R", "type": "reach", "from": ["A"], "method": "lag", "lag_min": 20},
             {"id": "OUT", "type": "outlet", "from": ["R"]},
@@ -259,7 +264,7 @@ class TestRouteNetwork:
         assert document["result"]["outlet"] == "OUT"
         outlet = document["result"]["nodes"][-1]
         assert outlet["id"] == "OUT"
-        assert outlet["discharge_m3s"][:6] == [0, 0, 0, 10, 40, 20]
+        assert outlet["discharge_m3_per_s"][:6] == [0, 0, 0, 10, 40, 20]
         assert "files" not in document["result"]
 
     def test_a_read_only_server_plans_the_directory(self, tmp_path):
@@ -274,7 +279,7 @@ class TestRouteNetwork:
         document = envelope_of(result)
         assert document["check"] is True
         assert document["result"]["schema"] == "hydrolog-plan/1"
-        assert [t["action"] for t in document["result"]["targets"]] == ["write"] * 3
+        assert [t["action"] for t in document["result"]["targets"]] == ["write"] * 4
         assert not out.exists()
 
     def test_a_server_with_writes_writes_a_table_per_node(self, tmp_path):
@@ -296,6 +301,7 @@ class TestRouteNetwork:
             "hydrolog_node-hydrograph_OUT.csv": "written",
         }
         assert sorted(path.name for path in out.iterdir()) == [
+            "PROVENANCE.json",
             "hydrolog_node-hydrograph_A.csv",
             "hydrolog_node-hydrograph_OUT.csv",
             "hydrolog_node-hydrograph_R.csv",
@@ -321,7 +327,7 @@ class TestRouteNetwork:
         allowed = tmp_path / "allowed"
         allowed.mkdir()
         (tmp_path / "secret.csv").write_text(
-            "storage_m3,outflow_m3s\n0,0\n100,1\n", encoding="utf-8"
+            "storage_m3,outflow_m3_per_s\n0,0\n100,1\n", encoding="utf-8"
         )
         network = json.loads(json.dumps(self.network))
         network["nodes"][1] = {

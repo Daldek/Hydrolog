@@ -53,7 +53,7 @@ import numpy as np
 from numpy.typing import NDArray
 from szkarpawa.nogat_formulas import FormulaSpec, Source, TierBSpec, convert
 
-from hydrolog._field_names import PresentName
+from hydrolog._field_names import FormerName, takes_former_fields
 from hydrolog._warnings import (
     AccuracyLimit,
     DiffusionDominated,
@@ -100,7 +100,7 @@ _SECTION = ("manning_n", "bottom_width_m")
 _WAVE = ("celerity_m_per_s", "top_width_m")
 
 
-def rise_steps(discharge_m3s: NDArray[np.float64]) -> int:
+def rise_steps(discharge_m3_per_s: NDArray[np.float64]) -> int:
     """Return the number of time steps from 5 % of the peak to the peak.
 
     NEH-630 chapter 17, step 1 of the Muskingum-Cunge method: the start is the ordinate
@@ -109,7 +109,7 @@ def rise_steps(discharge_m3s: NDArray[np.float64]) -> int:
 
     Parameters
     ----------
-    discharge_m3s : numpy.ndarray
+    discharge_m3_per_s : numpy.ndarray
         The hydrograph ordinates, not negative.
 
     Returns
@@ -118,7 +118,7 @@ def rise_steps(discharge_m3s: NDArray[np.float64]) -> int:
         The number of steps; 0 for a hydrograph without a positive ordinate or one that
         starts at its peak.
     """
-    values = np.asarray(discharge_m3s, dtype=np.float64)
+    values = np.asarray(discharge_m3_per_s, dtype=np.float64)
     peak = float(values.max())
     if peak <= 0.0:
         return 0
@@ -158,7 +158,7 @@ def _nrcs_steps(length: float, wave: float, diffusion: float) -> int:
 class _Plan:
     """How the reach is routed: reference, distance steps and time sub-steps."""
 
-    reference_m3s: float
+    reference_m3_per_s: float
     celerity_m_per_s: float
     top_width_m: float
     diffusion_length_m: float
@@ -172,7 +172,7 @@ class _Plan:
 class _Reservoirs:
     """How a reach without a grid is routed: ``count`` linear reservoirs (ADR-0026)."""
 
-    reference_m3s: float
+    reference_m3_per_s: float
     celerity_m_per_s: float
     top_width_m: float
     diffusion_length_m: float
@@ -232,16 +232,16 @@ class MuskingumCungeReach(Reach):
     (for example from a hydraulic model or from NEH-630 ``c = m Q / A``).
 
     The reference discharge is the peak of the inflow unless
-    ``reference_discharge_m3s`` is given (EM 1110-2-1417 takes the base flow plus half
-    of the rise). The routing distance step is the NRCS one,
+    ``reference_discharge_m3_per_s`` is given (EM 1110-2-1417 takes the base flow plus
+    half of the rise). The routing distance step is the NRCS one,
     ``dx_c = (c dt + Q / (T S0 c)) / 2``, and the reach is divided into
     ``ceil(L / dx_c)`` equal steps. Where the weights of that scheme would not all be
     non-negative, that is unless ``|c dt - D| <= dx <= c dt + D`` with
     ``D = Q / (T S0 c)``, the number of steps is changed (notice
     ``subreaches_adjusted``) or the time step is divided (``substeps_added``). When no
     such combination exists, the reach is routed as ``n = L / D`` (rounded, at least 1)
-    linear reservoirs of ``K = L / (n c)`` with the exact kernel of the cascade, and
-    the warning ``diffusion_dominated`` says that the attenuation is approximate; the
+    linear reservoirs of ``K = L / (n c)`` with the exact kernel of the cascade, and the
+    warning ``diffusion_dominated`` says that the attenuation is approximate; the
     ``parameters`` of the run then hold ``scheme`` ``linear_reservoir``, ``n``,
     ``k_min`` (of one reservoir), ``lag_min`` (``L / c``) and ``diffusion_length_m``
     instead of those of the grid (ADR-0026). A rise of fewer than 10 steps from 5 % of
@@ -268,7 +268,7 @@ class MuskingumCungeReach(Reach):
     top_width_m : float, optional
         Width of the water surface at the reference discharge [m], > 0; with
         ``celerity_m_per_s``.
-    reference_discharge_m3s : float, optional
+    reference_discharge_m3_per_s : float, optional
         Reference discharge [m3/s], > 0; default the inflow peak.
 
     Raises
@@ -282,8 +282,9 @@ class MuskingumCungeReach(Reach):
 
     model = "muskingum-cunge"
 
-    reference_discharge_m3_per_s = PresentName("reference_discharge_m3s")
+    reference_discharge_m3s = FormerName("reference_discharge_m3_per_s")
 
+    @takes_former_fields
     def __init__(
         self,
         length_km: float,
@@ -294,7 +295,7 @@ class MuskingumCungeReach(Reach):
         side_slope_m_per_m: float = 0.0,
         celerity_m_per_s: float | None = None,
         top_width_m: float | None = None,
-        reference_discharge_m3s: float | None = None,
+        reference_discharge_m3_per_s: float | None = None,
     ) -> None:
         """Create the element."""
         self.length_km = positive(length_km, "length_km")
@@ -318,10 +319,10 @@ class MuskingumCungeReach(Reach):
                 positive(cast(float, celerity_m_per_s), "celerity_m_per_s"),
                 positive(cast(float, top_width_m), "top_width_m"),
             )
-        self.reference_discharge_m3s = (
+        self.reference_discharge_m3_per_s = (
             None
-            if reference_discharge_m3s is None
-            else positive(reference_discharge_m3s, "reference_discharge_m3s")
+            if reference_discharge_m3_per_s is None
+            else positive(reference_discharge_m3_per_s, "reference_discharge_m3_per_s")
         )
 
     def options(self) -> dict[str, Any]:
@@ -329,7 +330,7 @@ class MuskingumCungeReach(Reach):
 
         The two groups of hydraulics options are exclusive: the section (``manning_n``,
         ``bottom_width_m``, ``side_slope_m_per_m``) or the wave (``celerity_m_per_s``,
-        ``top_width_m``); ``reference_discharge_m3s`` is in it when it was given.
+        ``top_width_m``); ``reference_discharge_m3_per_s`` is in it when it was given.
         """
         options: dict[str, Any] = {
             "length_km": self.length_km,
@@ -341,8 +342,8 @@ class MuskingumCungeReach(Reach):
             options["side_slope_m_per_m"] = self._source.side_slope_m_per_m
         else:
             options["celerity_m_per_s"], options["top_width_m"] = self._source
-        if self.reference_discharge_m3s is not None:
-            options["reference_discharge_m3s"] = self.reference_discharge_m3s
+        if self.reference_discharge_m3_per_s is not None:
+            options["reference_discharge_m3_per_s"] = self.reference_discharge_m3_per_s
         return options
 
     def _hydraulics(self, reference: float) -> tuple[float, float]:
@@ -354,24 +355,24 @@ class MuskingumCungeReach(Reach):
 
     def _plan(self, inflow: Hydrograph) -> _Plan | _Reservoirs:
         step_min = inflow.timestep_min
-        reference = self.reference_discharge_m3s or inflow.peak_discharge_m3s
+        reference = self.reference_discharge_m3_per_s or inflow.peak_discharge_m3_per_s
         if reference <= 0.0:
             raise InvalidParameterError(
-                "Option 'reference_discharge_m3s': the inflow is zero everywhere, so "
-                "there is no discharge to take the reference from",
+                "Option 'reference_discharge_m3_per_s': the inflow is zero "
+                "everywhere, so there is no discharge to take the reference from",
                 details={
-                    "option": "reference_discharge_m3s",
+                    "option": "reference_discharge_m3_per_s",
                     "reason": "missing_option",
                     "value": 0.0,
                 },
-                hint="Give reference_discharge_m3s, a discharge above zero.",
+                hint="Give reference_discharge_m3_per_s, a discharge above zero.",
             )
         celerity, top_width = self._hydraulics(reference)
         diffusion = reference / (top_width * self.slope_m_per_m * celerity)
         length = convert(self.length_km, "km", "m")
         notices: list[RoutingNotice] = []
 
-        rise = rise_steps(inflow.discharge_m3s)
+        rise = rise_steps(inflow.discharge_m3_per_s)
         first = 1
         if 0 < rise < MIN_RISE_STEPS:
             first = min(math.ceil(MIN_RISE_STEPS / rise), MAX_SUBSTEPS)
@@ -508,30 +509,30 @@ class MuskingumCungeReach(Reach):
             return int(min(max(preferred, fewest), highest)), substeps, preferred
         return None
 
-    def _run(self, inflow: Hydrograph, initial_outflow_m3s: float) -> ReachRun:
+    def _run(self, inflow: Hydrograph, initial_outflow_m3_per_s: float) -> ReachRun:
         plan = self._plan(inflow)
         if isinstance(plan, _Reservoirs):
-            return self._run_reservoirs(plan, inflow, initial_outflow_m3s)
+            return self._run_reservoirs(plan, inflow, initial_outflow_m3_per_s)
         run = muskingum_cunge_route(
-            inflow.refined(plan.substeps).discharge_m3s,
+            inflow.refined(plan.substeps).discharge_m3_per_s,
             inflow.timestep_min / plan.substeps,
             self.length_km,
             self.slope_m_per_m,
             plan.celerity_m_per_s,
             plan.top_width_m,
-            plan.reference_m3s,
+            plan.reference_m3_per_s,
             plan.steps,
-            initial_outflow_m3s,
+            initial_outflow_m3_per_s,
         )
         return ReachRun(
-            outflow_m3s=run.outflow_m3s[:: plan.substeps],
+            outflow_m3_per_s=run.outflow_m3_per_s[:: plan.substeps],
             storage_start_m3=run.storage_start_m3,
             storage_end_m3=run.storage_end_m3,
             storage_steady_m3=run.storage_steady_m3,
             parameters={
                 "length_km": self.length_km,
                 "slope_m_per_m": self.slope_m_per_m,
-                "reference_discharge_m3s": plan.reference_m3s,
+                "reference_discharge_m3_per_s": plan.reference_m3_per_s,
                 "celerity_m_per_s": plan.celerity_m_per_s,
                 "top_width_m": plan.top_width_m,
                 "k_min": run.k_min,
@@ -551,7 +552,7 @@ class MuskingumCungeReach(Reach):
         )
 
     def _run_reservoirs(
-        self, plan: _Reservoirs, inflow: Hydrograph, initial_outflow_m3s: float
+        self, plan: _Reservoirs, inflow: Hydrograph, initial_outflow_m3_per_s: float
     ) -> ReachRun:
         """Route the reach as the linear reservoirs of the plan (ADR-0026).
 
@@ -559,13 +560,13 @@ class MuskingumCungeReach(Reach):
         ``parameters`` are those of the cascade with the hydraulics of the reach.
         """
         cascade = CascadeReach(plan.count, k_min=plan.k_min)
-        run = cascade._run(inflow, initial_outflow_m3s)
+        run = cascade._run(inflow, initial_outflow_m3_per_s)
         return replace(
             run,
             parameters={
                 "length_km": self.length_km,
                 "slope_m_per_m": self.slope_m_per_m,
-                "reference_discharge_m3s": plan.reference_m3s,
+                "reference_discharge_m3_per_s": plan.reference_m3_per_s,
                 "celerity_m_per_s": plan.celerity_m_per_s,
                 "top_width_m": plan.top_width_m,
                 "diffusion_length_m": plan.diffusion_length_m,

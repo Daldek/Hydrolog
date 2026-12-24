@@ -61,7 +61,7 @@ _COMPACT_GROUPS: Final[Mapping[str, str]] = {
         "watershed"
     ),
     "route": (
-        "route a hydrograph (`time_min`, `discharge_m3s`) through a reach, a "
+        "route a hydrograph (`time_min`, `discharge_m3_per_s`) through a reach, a "
         "reservoir or a river network, or lay a network out"
     ),
     "stats": (
@@ -142,7 +142,7 @@ _FLOWS: Final[tuple[Flow, ...]] = (
             ),
             Step(
                 "direct runoff (Beta hyetograph, SCS-CN with `cn` from the file, SCS "
-                "unit hydrograph): `peak_discharge_m3s`, `time_to_peak_min`, "
+                "unit hydrograph): `peak_discharge_m3_per_s`, `time_to_peak_min`, "
                 "`total_volume_m3`.",
                 "hydrograph generate",
                 _HYDROGRAPH,

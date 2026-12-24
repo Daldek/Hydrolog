@@ -6,8 +6,8 @@ Every command of the group takes a discharge hydrograph at a regular time step
 model used, peaks, volumes, the storage at both ends, the balance error and the
 extension of the time axis (ADR-0008). The outflow series is in the result unless
 ``output`` names a file; the file holds the same series as a hydrograph table
-(``time_min``, ``discharge_m3s``), a valid input of every ``route`` command, and, when
-the inflow carries data of IMGW-PIB or ČHMÚ, the columns ``attribution`` and
+(``time_min``, ``discharge_m3_per_s``), a valid input of every ``route`` command, and,
+when the inflow carries data of IMGW-PIB or ČHMÚ, the columns ``attribution`` and
 ``terms_notice`` of their lines (Nogat DEV-20.5, ADR-0028).
 
 Without ``output`` a command has nothing to plan, so ``check`` computes as usual: a
@@ -45,7 +45,6 @@ from typing import Any
 import numpy as np
 from numpy.typing import NDArray
 from szkarpawa import (
-    Deprecated,
     JsonResultMixin,
     Notice,
     OperationOutput,
@@ -68,8 +67,7 @@ from hydrolog._attribution import (
     attribution_text,
     csv_with_attribution,
 )
-from hydrolog._field_names import PresentName
-from hydrolog._former_names import takes_former_names
+from hydrolog._field_names import FormerName
 from hydrolog.catalog.groups.route import FIELD_NAMES
 from hydrolog.catalog.inputs import load_hydrograph, load_rating
 from hydrolog.catalog.notices import NOTICES, notice
@@ -131,11 +129,11 @@ class RouteResult(JsonResultMixin):
         Time step of the hydrograph [min].
     extension_min : float
         Time added after the last inflow ordinate [min]; 0 when none was needed.
-    inflow_peak_m3s, inflow_time_to_peak_min : float
+    inflow_peak_m3_per_s, inflow_time_to_peak_min : float
         Peak of the inflow [m3/s] and its time [min].
-    outflow_peak_m3s, outflow_time_to_peak_min : float
+    outflow_peak_m3_per_s, outflow_time_to_peak_min : float
         Peak of the outflow [m3/s] and its time [min].
-    peak_attenuation_pct : float
+    peak_attenuation_percent : float
         Reduction of the peak, in percent of the inflow peak.
     peak_delay_min : float
         Time of the outflow peak minus time of the inflow peak [min].
@@ -148,7 +146,7 @@ class RouteResult(JsonResultMixin):
         unless the scheme ran on a refined time step.
     times_min : numpy.ndarray or None
         Times of the outflow ordinates [min]; ``None`` when ``output`` was given.
-    outflow_m3s : numpy.ndarray or None
+    outflow_m3_per_s : numpy.ndarray or None
         Outflow ordinates [m3/s]; ``None`` when ``output`` was given.
     """
 
@@ -156,11 +154,11 @@ class RouteResult(JsonResultMixin):
     parameters: dict[str, ParameterValue]
     timestep_min: float
     extension_min: float
-    inflow_peak_m3s: float
+    inflow_peak_m3_per_s: float
     inflow_time_to_peak_min: float
-    outflow_peak_m3s: float
+    outflow_peak_m3_per_s: float
     outflow_time_to_peak_min: float
-    peak_attenuation_pct: float
+    peak_attenuation_percent: float
     peak_delay_min: float
     inflow_volume_m3: float
     outflow_volume_m3: float
@@ -168,12 +166,12 @@ class RouteResult(JsonResultMixin):
     storage_end_m3: float
     balance_error_m3: float
     times_min: NDArray[np.float64] | None = None
-    outflow_m3s: NDArray[np.float64] | None = None
+    outflow_m3_per_s: NDArray[np.float64] | None = None
 
-    inflow_peak_m3_per_s = PresentName("inflow_peak_m3s")
-    outflow_peak_m3_per_s = PresentName("outflow_peak_m3s")
-    peak_attenuation_percent = PresentName("peak_attenuation_pct")
-    outflow_m3_per_s = PresentName("outflow_m3s")
+    inflow_peak_m3s = FormerName("inflow_peak_m3_per_s")
+    outflow_peak_m3s = FormerName("outflow_peak_m3_per_s")
+    peak_attenuation_pct = FormerName("peak_attenuation_percent")
+    outflow_m3s = FormerName("outflow_m3_per_s")
 
     @classmethod
     def from_routing(cls, run: RoutingResult, *, with_series: bool) -> RouteResult:
@@ -196,11 +194,11 @@ class RouteResult(JsonResultMixin):
             parameters=run.parameters,
             timestep_min=run.inflow.timestep_min,
             extension_min=run.extension_min,
-            inflow_peak_m3s=run.inflow.peak_discharge_m3s,
+            inflow_peak_m3_per_s=run.inflow.peak_discharge_m3_per_s,
             inflow_time_to_peak_min=run.inflow.time_to_peak_min,
-            outflow_peak_m3s=run.outflow.peak_discharge_m3s,
+            outflow_peak_m3_per_s=run.outflow.peak_discharge_m3_per_s,
             outflow_time_to_peak_min=run.outflow.time_to_peak_min,
-            peak_attenuation_pct=run.peak_attenuation_pct,
+            peak_attenuation_percent=run.peak_attenuation_percent,
             peak_delay_min=run.peak_delay_min,
             inflow_volume_m3=run.volume_in_m3,
             outflow_volume_m3=run.volume_out_m3,
@@ -208,7 +206,7 @@ class RouteResult(JsonResultMixin):
             storage_end_m3=run.storage_end_m3,
             balance_error_m3=run.balance_error_m3,
             times_min=run.outflow.times_min if with_series else None,
-            outflow_m3s=run.outflow.discharge_m3s if with_series else None,
+            outflow_m3_per_s=run.outflow.discharge_m3_per_s if with_series else None,
         )
 
 
@@ -229,16 +227,16 @@ class NetworkRouteResult(JsonResultMixin):
         among the nodes that are ready, whatever the order of the document.
     nodes : list of dict
         One entry per node, in that order. Every entry has ``id``, ``type``, ``from``
-        (the ids of the nodes upstream), and ``peak_m3s``, ``time_to_peak_min`` and
+        (the ids of the nodes upstream), and ``peak_m3_per_s``, ``time_to_peak_min`` and
         ``volume_m3`` of the hydrograph that leaves the node (a trapezoid sum). The
         entry of a ``reach`` or ``reservoir`` adds what :class:`RouteResult` reports of
-        its run: ``model``, ``parameters``, ``peak_attenuation_pct``,
+        its run: ``model``, ``parameters``, ``peak_attenuation_percent``,
         ``peak_delay_min`` and ``balance_error_m3``. The entry of a subcatchment that
         makes its hydrograph from a watershed adds ``parameters``, the numbers that its
         rainfall and runoff model used (``total_mm``, ``area_km2``, ``cn``, ``tc_min``
         as given or computed, ``total_effective_mm``...). Without ``output_dir`` the
         entry of a selected node adds its hydrograph as ``times_min`` [min] and
-        ``discharge_m3s`` [m3/s].
+        ``discharge_m3_per_s`` [m3/s].
     schematic : dict or None
         The schematic of the network, the document ``hydrolog-network-schematic/1``
         (:meth:`~hydrolog.routing.RoutingNetwork.schematic`) with the values of this
@@ -394,11 +392,11 @@ def _route(
     reach: Reach | Callable[[], Reach],
     *,
     times_min: Sequence[float] | None,
-    discharge_m3s: Sequence[float] | None,
+    discharge_m3_per_s: Sequence[float] | None,
     input_file: str | os.PathLike[str] | None,
     time_column: str | None,
     value_column: str | None,
-    initial_outflow_m3s: float | None,
+    initial_outflow_m3_per_s: float | None,
     extend_min: float | None,
     output: str | os.PathLike[str] | None,
     force: bool,
@@ -435,13 +433,13 @@ def _route(
     element = reach() if callable(reach) else reach
     inflow = load_hydrograph(
         times_min=times_min,
-        discharge_m3s=discharge_m3s,
+        discharge_m3_per_s=discharge_m3_per_s,
         input_file=input_file,
         time_column=time_column,
         value_column=value_column,
     )
     run = element.route(
-        inflow, initial_outflow_m3s=initial_outflow_m3s, extend_min=extend_min
+        inflow, initial_outflow_m3_per_s=initial_outflow_m3_per_s, extend_min=extend_min
     )
     notices = tuple(_routing_notice(item) for item in run.notices)
     result = RouteResult.from_routing(run, with_series=target is None)
@@ -453,7 +451,6 @@ def _route(
     return OperationOutput(result, notices, files=(target,), replaced=plan.replaced)
 
 
-@takes_former_names("route lag")
 @option_names(_OPTIONS)
 def route_lag(
     *,
@@ -488,7 +485,7 @@ def route_lag(
     input_file : str or os.PathLike, optional
         CSV or JSON file with the hydrograph, instead of the inline lists.
     time_column, value_column : str, optional
-        Columns of ``input_file``; default ``time_min`` and ``discharge_m3s``.
+        Columns of ``input_file``; default ``time_min`` and ``discharge_m3_per_s``.
     initial_outflow_m3_per_s : float, optional
         Outflow at the first ordinate [m3/s], >= 0; default the first inflow ordinate.
     extend_min : float, optional
@@ -496,8 +493,8 @@ def route_lag(
         Default: until the outflow has settled.
     output : str or os.PathLike, optional
         CSV file to write with the outflow hydrograph (``time_min``,
-        ``discharge_m3s``); an existing file is replaced only with ``force``. It must
-        not be ``input_file``. Without it the series is in the result.
+        ``discharge_m3_per_s``); an existing file is replaced only with ``force``. It
+        must not be ``input_file``. Without it the series is in the result.
     force : bool, optional
         Replace an existing ``output`` file, by default ``False``.
     check : bool, optional
@@ -533,11 +530,11 @@ def route_lag(
     return _route(
         LagReach(lag_min=lag_min),
         times_min=times_min,
-        discharge_m3s=discharge_m3_per_s,
+        discharge_m3_per_s=discharge_m3_per_s,
         input_file=input_file,
         time_column=time_column,
         value_column=value_column,
-        initial_outflow_m3s=initial_outflow_m3_per_s,
+        initial_outflow_m3_per_s=initial_outflow_m3_per_s,
         extend_min=extend_min,
         output=output,
         force=force,
@@ -546,7 +543,6 @@ def route_lag(
     )
 
 
-@takes_former_names("route muskingum")
 @option_names(_OPTIONS)
 def route_muskingum(
     *,
@@ -592,7 +588,7 @@ def route_muskingum(
     input_file : str or os.PathLike, optional
         CSV or JSON file with the hydrograph, instead of the inline lists.
     time_column, value_column : str, optional
-        Columns of ``input_file``; default ``time_min`` and ``discharge_m3s``.
+        Columns of ``input_file``; default ``time_min`` and ``discharge_m3_per_s``.
     initial_outflow_m3_per_s : float, optional
         Outflow at the first ordinate [m3/s], >= 0, the same in every sub-reach;
         default the first inflow ordinate.
@@ -601,8 +597,8 @@ def route_muskingum(
         Default: until the outflow has settled.
     output : str or os.PathLike, optional
         CSV file to write with the outflow hydrograph (``time_min``,
-        ``discharge_m3s``); an existing file is replaced only with ``force``. It must
-        not be ``input_file``. Without it the series is in the result.
+        ``discharge_m3_per_s``); an existing file is replaced only with ``force``. It
+        must not be ``input_file``. Without it the series is in the result.
     force : bool, optional
         Replace an existing ``output`` file, by default ``False``.
     check : bool, optional
@@ -641,11 +637,11 @@ def route_muskingum(
     return _route(
         MuskingumReach(k_min=k_min, x=muskingum_x, subreaches=subreaches),
         times_min=times_min,
-        discharge_m3s=discharge_m3_per_s,
+        discharge_m3_per_s=discharge_m3_per_s,
         input_file=input_file,
         time_column=time_column,
         value_column=value_column,
-        initial_outflow_m3s=initial_outflow_m3_per_s,
+        initial_outflow_m3_per_s=initial_outflow_m3_per_s,
         extend_min=extend_min,
         output=output,
         force=force,
@@ -654,7 +650,6 @@ def route_muskingum(
     )
 
 
-@takes_former_names("route muskingum-cunge")
 @option_names(_OPTIONS)
 def route_muskingum_cunge(
     *,
@@ -726,7 +721,7 @@ def route_muskingum_cunge(
     input_file : str or os.PathLike, optional
         CSV or JSON file with the hydrograph, instead of the inline lists.
     time_column, value_column : str, optional
-        Columns of ``input_file``; default ``time_min`` and ``discharge_m3s``.
+        Columns of ``input_file``; default ``time_min`` and ``discharge_m3_per_s``.
     initial_outflow_m3_per_s : float, optional
         Outflow at the first ordinate [m3/s], >= 0, the same in every step of the
         reach; default the first inflow ordinate.
@@ -735,8 +730,8 @@ def route_muskingum_cunge(
         Default: until the outflow has settled.
     output : str or os.PathLike, optional
         CSV file to write with the outflow hydrograph (``time_min``,
-        ``discharge_m3s``); an existing file is replaced only with ``force``. It must
-        not be ``input_file``. Without it the series is in the result.
+        ``discharge_m3_per_s``); an existing file is replaced only with ``force``. It
+        must not be ``input_file``. Without it the series is in the result.
     force : bool, optional
         Replace an existing ``output`` file, by default ``False``.
     check : bool, optional
@@ -782,14 +777,14 @@ def route_muskingum_cunge(
             side_slope_m_per_m=side_slope_m_per_m,
             celerity_m_per_s=celerity_m_per_s,
             top_width_m=top_width_m,
-            reference_discharge_m3s=reference_discharge_m3_per_s,
+            reference_discharge_m3_per_s=reference_discharge_m3_per_s,
         ),
         times_min=times_min,
-        discharge_m3s=discharge_m3_per_s,
+        discharge_m3_per_s=discharge_m3_per_s,
         input_file=input_file,
         time_column=time_column,
         value_column=value_column,
-        initial_outflow_m3s=initial_outflow_m3_per_s,
+        initial_outflow_m3_per_s=initial_outflow_m3_per_s,
         extend_min=extend_min,
         output=output,
         force=force,
@@ -798,7 +793,6 @@ def route_muskingum_cunge(
     )
 
 
-@takes_former_names("route cascade")
 @option_names(_OPTIONS)
 def route_cascade(
     *,
@@ -848,7 +842,7 @@ def route_cascade(
     input_file : str or os.PathLike, optional
         CSV or JSON file with the hydrograph, instead of the inline lists.
     time_column, value_column : str, optional
-        Columns of ``input_file``; default ``time_min`` and ``discharge_m3s``.
+        Columns of ``input_file``; default ``time_min`` and ``discharge_m3_per_s``.
     initial_outflow_m3_per_s : float, optional
         Outflow at the first ordinate [m3/s], >= 0, held by every reservoir; default
         the first inflow ordinate.
@@ -857,8 +851,8 @@ def route_cascade(
         Default: until the outflow has settled.
     output : str or os.PathLike, optional
         CSV file to write with the outflow hydrograph (``time_min``,
-        ``discharge_m3s``); an existing file is replaced only with ``force``. It must
-        not be ``input_file``. Without it the series is in the result.
+        ``discharge_m3_per_s``); an existing file is replaced only with ``force``. It
+        must not be ``input_file``. Without it the series is in the result.
     force : bool, optional
         Replace an existing ``output`` file, by default ``False``.
     check : bool, optional
@@ -901,11 +895,11 @@ def route_cascade(
             celerity_m_per_s=celerity_m_per_s,
         ),
         times_min=times_min,
-        discharge_m3s=discharge_m3_per_s,
+        discharge_m3_per_s=discharge_m3_per_s,
         input_file=input_file,
         time_column=time_column,
         value_column=value_column,
-        initial_outflow_m3s=initial_outflow_m3_per_s,
+        initial_outflow_m3_per_s=initial_outflow_m3_per_s,
         extend_min=extend_min,
         output=output,
         force=force,
@@ -914,7 +908,6 @@ def route_cascade(
     )
 
 
-@takes_former_names("route level-pool")
 @option_names(_OPTIONS)
 def route_level_pool(
     *,
@@ -960,7 +953,7 @@ def route_level_pool(
         Water level of each row [m], not decreasing; with the inline table only (a
         ``rating_file`` brings its own column), it is reported at the peak.
     rating_file : str or os.PathLike, optional
-        CSV or JSON file with the columns ``storage_m3``, ``outflow_m3s`` and
+        CSV or JSON file with the columns ``storage_m3``, ``outflow_m3_per_s`` and
         optionally ``stage_m``, one row per state of the reservoir, instead of the
         inline table.
     subreaches : int, optional
@@ -972,7 +965,7 @@ def route_level_pool(
     input_file : str or os.PathLike, optional
         CSV or JSON file with the hydrograph, instead of the inline lists.
     time_column, value_column : str, optional
-        Columns of ``input_file``; default ``time_min`` and ``discharge_m3s``.
+        Columns of ``input_file``; default ``time_min`` and ``discharge_m3_per_s``.
     initial_outflow_m3_per_s : float, optional
         Outflow at the first ordinate [m3/s], >= 0, inside the table; the reservoir
         starts at rest with it. Default the first inflow ordinate.
@@ -981,8 +974,8 @@ def route_level_pool(
         Default: until the outflow has settled.
     output : str or os.PathLike, optional
         CSV file to write with the outflow hydrograph (``time_min``,
-        ``discharge_m3s``); an existing file is replaced only with ``force``. It must
-        not be ``input_file`` or ``rating_file``. Without it the series is in the
+        ``discharge_m3_per_s``); an existing file is replaced only with ``force``. It
+        must not be ``input_file`` or ``rating_file``. Without it the series is in the
         result.
     force : bool, optional
         Replace an existing ``output`` file, by default ``False``.
@@ -1033,13 +1026,13 @@ def route_level_pool(
     def build() -> Reach:
         rating = load_rating(
             storage_m3=storage_m3,
-            outflow_m3s=outflow_m3_per_s,
+            outflow_m3_per_s=outflow_m3_per_s,
             stage_m=stage_m,
             rating_file=rating_file,
         )
         return LevelPoolReach(
             storage_m3=rating.storage_m3,
-            outflow_m3s=rating.outflow_m3s,
+            outflow_m3_per_s=rating.outflow_m3_per_s,
             stage_m=rating.stage_m,
             subreaches=subreaches,
         )
@@ -1047,11 +1040,11 @@ def route_level_pool(
     return _route(
         build,
         times_min=times_min,
-        discharge_m3s=discharge_m3_per_s,
+        discharge_m3_per_s=discharge_m3_per_s,
         input_file=input_file,
         time_column=time_column,
         value_column=value_column,
-        initial_outflow_m3s=initial_outflow_m3_per_s,
+        initial_outflow_m3_per_s=initial_outflow_m3_per_s,
         extend_min=extend_min,
         output=output,
         force=force,
@@ -1182,7 +1175,6 @@ def _write_schematic(text: str, target: Path, written: Sequence[Path]) -> None:
         ) from exc
 
 
-@takes_former_names("route network")
 def route_network(
     *,
     network: Mapping[str, Any] | None = None,
@@ -1213,11 +1205,11 @@ def route_network(
     axis until its outflow has settled (ADR-0008) and a junction holds the shorter
     hydrographs at their last value.
 
-    The hydrograph that leaves each node is a table (``time_min``, ``discharge_m3s``)
-    that every ``route`` command reads: ``output_dir`` receives one file
-    ``hydrolog_node-hydrograph_<id>.csv`` per selected node, which is also the hand-off
-    to a hydraulic model; without it the hydrographs of the selected nodes are in the
-    result (``nodes`` limits them).
+    The hydrograph that leaves each node is a table (``time_min``,
+    ``discharge_m3_per_s``) that every ``route`` command reads: ``output_dir`` receives
+    one file ``hydrolog_node-hydrograph_<id>.csv`` per selected node, which is also the
+    hand-off to a hydraulic model; without it the hydrographs of the selected nodes are
+    in the result (``nodes`` limits them).
 
     Parameters
     ----------
@@ -1325,13 +1317,12 @@ def route_network(
             details={"option": "main_stem", "reason": "conflict"},
             hint="Give schematic_output or include_schematic, or leave out main_stem.",
         )
-    with capture_warnings((Deprecated,)) as renamed:  # a former field (ADR-0077)
-        loaded = load_network(
-            network=network,
-            network_file=network_file,
-            inflows_file=inflows_file,
-            time_column=time_column,
-        )
+    loaded = load_network(
+        network=network,
+        network_file=network_file,
+        inflows_file=inflows_file,
+        time_column=time_column,
+    )
     graph = loaded.network
     selected = _selection(graph, nodes)
     if drawn:
@@ -1364,14 +1355,14 @@ def route_network(
         run = graph.route()
     returned = set(selected) if directory is None else set()
     summaries: list[dict[str, Any]] = []
-    notices: list[Notice] = [*renamed]
+    notices: list[Notice] = []
     for node in graph.nodes:
         hydrograph = run.hydrographs[node.id]
         entry: dict[str, Any] = {
             "id": node.id,
             "type": node.kind,
             "from": list(node.upstream),
-            "peak_m3s": hydrograph.peak_discharge_m3s,
+            "peak_m3_per_s": hydrograph.peak_discharge_m3_per_s,
             "time_to_peak_min": hydrograph.time_to_peak_min,
             "volume_m3": hydrograph.volume_m3,
         }
@@ -1379,7 +1370,7 @@ def route_network(
         if routed is not None:
             entry["model"] = routed.model
             entry["parameters"] = routed.parameters
-            entry["peak_attenuation_pct"] = routed.peak_attenuation_pct
+            entry["peak_attenuation_percent"] = routed.peak_attenuation_percent
             entry["peak_delay_min"] = routed.peak_delay_min
             entry["balance_error_m3"] = routed.balance_error_m3
         elif node.id in run.rainfall:
@@ -1395,7 +1386,7 @@ def route_network(
         )
         if node.id in returned:
             entry["times_min"] = hydrograph.times_min
-            entry["discharge_m3s"] = hydrograph.discharge_m3s
+            entry["discharge_m3_per_s"] = hydrograph.discharge_m3_per_s
         summaries.append(entry)
     notices.extend(warned)
     result = NetworkRouteResult(
@@ -1535,12 +1526,11 @@ def route_schematic(
         except InvalidParameterError as exc:
             raise _of_main_stem(exc) from exc
         return OperationOutput(RouteSchematicResult(drawn), [])
-    with capture_warnings((Deprecated,)) as renamed:  # a former field (ADR-0077)
-        loaded = load_network(
-            network=network,
-            network_file=network_file,
-            inflows_file=inflows_file,
-            time_column=time_column,
-        )
+    loaded = load_network(
+        network=network,
+        network_file=network_file,
+        inflows_file=inflows_file,
+        time_column=time_column,
+    )
     document, notices = _schematic_of(loaded.network, main_stem)
-    return OperationOutput(RouteSchematicResult(document), [*renamed, *notices])
+    return OperationOutput(RouteSchematicResult(document), notices)

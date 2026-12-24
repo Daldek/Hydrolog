@@ -23,9 +23,9 @@ def generate_uh_section(
     model: str,
     area_km2: float,
     times_min: NDArray[np.float64],
-    ordinates_m3s: NDArray[np.float64],
+    ordinates_m3_per_s: NDArray[np.float64],
     time_to_peak_min: float,
-    peak_discharge_m3s: float,
+    peak_discharge_m3_per_s: float,
     model_params: dict[str, Any] | None = None,
     tc_min: float | None = None,
     duration_min: float | None = None,
@@ -44,11 +44,11 @@ def generate_uh_section(
         Watershed area [km²].
     times_min : NDArray[np.float64]
         Time values [min].
-    ordinates_m3s : NDArray[np.float64]
+    ordinates_m3_per_s : NDArray[np.float64]
         UH ordinates [m³/s/mm].
     time_to_peak_min : float
         Time to peak [min].
-    peak_discharge_m3s : float
+    peak_discharge_m3_per_s : float
         Peak discharge [m³/s/mm].
     model_params : dict, optional
         Model-specific parameters.
@@ -89,7 +89,7 @@ def generate_uh_section(
                 tc_min=tc_min,
                 duration_min=duration_min,
                 time_to_peak_min=time_to_peak_min,
-                peak_discharge_m3s=peak_discharge_m3s,
+                peak_discharge_m3_per_s=peak_discharge_m3_per_s,
                 model_params=model_params,
                 include_formulas=include_formulas,
             )
@@ -99,7 +99,7 @@ def generate_uh_section(
             _generate_nash_section(
                 area_km2=area_km2,
                 time_to_peak_min=time_to_peak_min,
-                peak_discharge_m3s=peak_discharge_m3s,
+                peak_discharge_m3_per_s=peak_discharge_m3_per_s,
                 model_params=model_params,
                 include_formulas=include_formulas,
             )
@@ -110,7 +110,7 @@ def generate_uh_section(
                 area_km2=area_km2,
                 tc_min=tc_min,
                 time_to_peak_min=time_to_peak_min,
-                peak_discharge_m3s=peak_discharge_m3s,
+                peak_discharge_m3_per_s=peak_discharge_m3_per_s,
                 model_params=model_params,
                 include_formulas=include_formulas,
             )
@@ -120,7 +120,7 @@ def generate_uh_section(
             _generate_snyder_section(
                 area_km2=area_km2,
                 time_to_peak_min=time_to_peak_min,
-                peak_discharge_m3s=peak_discharge_m3s,
+                peak_discharge_m3_per_s=peak_discharge_m3_per_s,
                 model_params=model_params,
                 include_formulas=include_formulas,
             )
@@ -135,7 +135,7 @@ def generate_uh_section(
                 "",
                 TableGenerator.uh_ordinates_table(
                     times=times_min,
-                    ordinates=ordinates_m3s,
+                    ordinates=ordinates_m3_per_s,
                     max_rows=max_table_rows,
                 ),
                 "",
@@ -150,7 +150,7 @@ def generate_uh_section(
             "| Parametr | Wartość |",
             "|:---------|--------:|",
             f"| Czas do szczytu tp | {time_to_peak_min:.1f} min |",
-            f"| Przepływ szczytowy qp | {peak_discharge_m3s:.4f} m³/s/mm |",
+            f"| Przepływ szczytowy qp | {peak_discharge_m3_per_s:.4f} m³/s/mm |",
             f"| Powierzchnia zlewni A | {area_km2:.2f} km² |",
         ]
     )
@@ -163,7 +163,7 @@ def _generate_scs_section(
     tc_min: float | None,
     duration_min: float | None,
     time_to_peak_min: float,
-    peak_discharge_m3s: float,
+    peak_discharge_m3_per_s: float,
     model_params: dict[str, Any],
     include_formulas: bool,
 ) -> list[str]:
@@ -219,7 +219,7 @@ def _generate_scs_section(
                 "**Przepływ szczytowy jednostkowy:**",
                 "",
                 FormulaRenderer.scs_uh_peak_discharge(
-                    area_km2, time_to_peak_min, peak_discharge_m3s
+                    area_km2, time_to_peak_min, peak_discharge_m3_per_s
                 ),
             ]
         )
@@ -241,7 +241,7 @@ def _generate_scs_section(
 def _generate_nash_section(
     area_km2: float,
     time_to_peak_min: float,
-    peak_discharge_m3s: float,
+    peak_discharge_m3_per_s: float,
     model_params: dict[str, Any],
     include_formulas: bool,
 ) -> list[str]:
@@ -282,9 +282,9 @@ def _generate_nash_section(
         )
         lines.append(f"- n_M = {lutz_params.manning_n:.3f} (współczynnik Manninga)")
         lines.append(
-            f"- U = {lutz_params.urban_pct:.1f}% (udział terenów zurbanizowanych)"
+            f"- U = {lutz_params.urban_percent:.1f}% (udział terenów zurbanizowanych)"
         )
-        lines.append(f"- W = {lutz_params.forest_pct:.1f}% (lesistość)")
+        lines.append(f"- W = {lutz_params.forest_percent:.1f}% (lesistość)")
         lines.append("")
         lines.append("---")
         lines.append("")
@@ -319,9 +319,9 @@ def _generate_nash_section(
             f"\\left(\\frac{{{lutz_params.L_km:.2f} \\cdot {lutz_params.Lc_km:.2f}}}"
             f"{{{lutz_params.slope:.4f}^{{{slope_exponent}}}}}\\right)"
             f"^{{{geometric_exponent}}} \\cdot "
-            f"e^{{{urban} \\cdot {lutz_params.urban_pct:.1f}}} \\cdot "
-            f"e^{{{forest} \\cdot {lutz_params.forest_pct:.1f}}} = "
-            f"{lutz_params.tp_hours:.3f} \\text{{ h}} = {lutz_params.tp_min:.1f} "
+            f"e^{{{urban} \\cdot {lutz_params.urban_percent:.1f}}} \\cdot "
+            f"e^{{{forest} \\cdot {lutz_params.forest_percent:.1f}}} = "
+            f"{lutz_params.tp_h:.3f} \\text{{ h}} = {lutz_params.tp_min:.1f} "
             f"\\text{{ min}}$$"
         )
         lines.append("")
@@ -331,7 +331,7 @@ def _generate_nash_section(
         lines.append("")
         lines.append(
             f"$$u_p = \\frac{{{peak}}}{{t_p^{{{peak_exponent}}}}} = "
-            f"\\frac{{{peak}}}{{{lutz_params.tp_hours:.3f}^{{{peak_exponent}}}}} = "
+            f"\\frac{{{peak}}}{{{lutz_params.tp_h:.3f}^{{{peak_exponent}}}}} = "
             f"{lutz_params.up_per_hour:.3f} \\text{{ [1/h]}}$$"
         )
         lines.append("")
@@ -347,7 +347,7 @@ def _generate_nash_section(
         lines.append("")
         lines.append(
             f"$$f(N)_{{target}} = t_p \\cdot u_p = "
-            f"{lutz_params.tp_hours:.3f} \\cdot {lutz_params.up_per_hour:.3f} = "
+            f"{lutz_params.tp_h:.3f} \\cdot {lutz_params.up_per_hour:.3f} = "
             f"{lutz_params.f_N_target:.3f}$$"
         )
         lines.append("")
@@ -368,9 +368,9 @@ def _generate_nash_section(
         lines.append("")
         lines.append(
             f"$$K = \\frac{{t_p}}{{N - 1}} = "
-            f"\\frac{{{lutz_params.tp_hours:.3f}}}{{{lutz_params.n:.3f} - 1}} = "
-            f"\\frac{{{lutz_params.tp_hours:.3f}}}{{{lutz_params.n - 1:.3f}}} = "
-            f"{lutz_params.k_hours:.3f} \\text{{ h}} = {lutz_params.k_min:.2f} "
+            f"\\frac{{{lutz_params.tp_h:.3f}}}{{{lutz_params.n:.3f} - 1}} = "
+            f"\\frac{{{lutz_params.tp_h:.3f}}}{{{lutz_params.n - 1:.3f}}} = "
+            f"{lutz_params.k_h:.3f} \\text{{ h}} = {lutz_params.k_min:.2f} "
             f"\\text{{ min}}$$"
         )
         lines.append("")
@@ -435,10 +435,10 @@ def _generate_nash_section(
             if val is not None:
                 suffix = f" {unit}" if unit else ""
                 lines.append(f"- {label} = {val:{fmt}}{suffix}")
-        urban_pct = model_params.get("urban_pct", 0.0)
-        forest_pct = model_params.get("forest_pct", 0.0)
-        lines.append(f"- Tereny zurbanizowane U = {urban_pct:.1f}%")
-        lines.append(f"- Tereny leśne W = {forest_pct:.1f}%")
+        urban_percent = model_params.get("urban_percent", 0.0)
+        forest_percent = model_params.get("forest_percent", 0.0)
+        lines.append(f"- Tereny zurbanizowane U = {urban_percent:.1f}%")
+        lines.append(f"- Tereny leśne W = {forest_percent:.1f}%")
 
     if include_formulas:
         lines.extend(
@@ -452,7 +452,7 @@ def _generate_nash_section(
         # Estimation method formulas (rendered BEFORE model formula)
         if estimation_method == "from_lutz":
             P1 = model_params.get("P1")
-            tp_hours = model_params.get("tp_hours")
+            tp_h = model_params.get("tp_h")
             up_per_hour = model_params.get("up_per_hour")
             f_N = model_params.get("f_N")
             L_km = model_params.get("L_km")
@@ -461,10 +461,10 @@ def _generate_nash_section(
             manning_n = model_params.get("manning_n")
             if all(
                 v is not None
-                for v in (P1, tp_hours, up_per_hour, f_N, L_km, Lc_km, slope, manning_n)
+                for v in (P1, tp_h, up_per_hour, f_N, L_km, Lc_km, slope, manning_n)
             ):
                 assert P1 is not None
-                assert tp_hours is not None
+                assert tp_h is not None
                 assert up_per_hour is not None
                 assert f_N is not None
                 assert L_km is not None
@@ -478,10 +478,10 @@ def _generate_nash_section(
                             Lc_km=Lc_km,
                             slope=slope,
                             manning_n=manning_n,
-                            urban_pct=model_params.get("urban_pct", 0.0),
-                            forest_pct=model_params.get("forest_pct", 0.0),
+                            urban_percent=model_params.get("urban_percent", 0.0),
+                            forest_percent=model_params.get("forest_percent", 0.0),
                             P1=P1,
-                            tp_hours=tp_hours,
+                            tp_h=tp_h,
                             up_per_hour=up_per_hour,
                             f_N=f_N,
                             n=n,
@@ -543,7 +543,7 @@ def _generate_clark_section(
     area_km2: float,
     tc_min: float | None,
     time_to_peak_min: float,
-    peak_discharge_m3s: float,
+    peak_discharge_m3_per_s: float,
     model_params: dict[str, Any],
     include_formulas: bool,
 ) -> list[str]:
@@ -655,7 +655,7 @@ def _generate_clark_section(
 def _generate_snyder_section(
     area_km2: float,
     time_to_peak_min: float,
-    peak_discharge_m3s: float,
+    peak_discharge_m3_per_s: float,
     model_params: dict[str, Any],
     include_formulas: bool,
 ) -> list[str]:
@@ -676,7 +676,7 @@ def _generate_snyder_section(
     - duration_min      : actual rainfall duration used [min]
     - adjusted_lag_time_min : adjusted lag tLR [min]      (non-standard case)
     - adjusted_tp_min   : adjusted time to peak tpR [min] (non-standard case)
-    - adjusted_qp_m3s   : adjusted peak discharge qpR [m³/s/mm] (non-standard)
+    - adjusted_qp_m3_per_s   : adjusted peak discharge qpR [m³/s/mm] (non-standard)
     """
     lines = []
 
@@ -694,7 +694,7 @@ def _generate_snyder_section(
     duration_min: float | None = model_params.get("duration_min")
     tLR_min: float | None = model_params.get("adjusted_lag_time_min")
     tpR_min: float | None = model_params.get("adjusted_tp_min")
-    qpR_m3s: float | None = model_params.get("adjusted_qp_m3s")
+    qpR_m3_per_s: float | None = model_params.get("adjusted_qp_m3_per_s")
 
     lines.extend(
         [
@@ -723,8 +723,8 @@ def _generate_snyder_section(
         [
             f"- Czas do szczytu: tp = {time_to_peak_min:.1f} min",
             (
-                f"- Przepływ szczytowy (standardowy): qp = {peak_discharge_m3s:.4f} "
-                f"m³/s/mm"
+                "- Przepływ szczytowy (standardowy): qp = "
+                f"{peak_discharge_m3_per_s:.4f} m³/s/mm"
             ),
             f"- Czas bazowy: tb = {tb_min:.1f} min",
             f"- Szerokość W50 = {w50_h:.3f} h, W75 = {w75_h:.3f} h",
@@ -745,7 +745,7 @@ def _generate_snyder_section(
                     tL_min=tL_min,
                     tD_min=tD_min,
                     tp_min=time_to_peak_min,
-                    qp_m3s=peak_discharge_m3s,
+                    qp_m3_per_s=peak_discharge_m3_per_s,
                     area_km2=area_km2,
                     tb_min=tb_min,
                     w50_h=w50_h,
@@ -753,7 +753,7 @@ def _generate_snyder_section(
                     duration_min=duration_min,
                     tLR_min=tLR_min,
                     tpR_min=tpR_min,
-                    qpR_m3s=qpR_m3s,
+                    qpR_m3_per_s=qpR_m3_per_s,
                 ),
             ]
         )

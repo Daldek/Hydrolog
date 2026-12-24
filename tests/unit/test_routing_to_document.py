@@ -77,7 +77,7 @@ EULER = {
 }
 POND = {
     "storage_m3": [0.0, 30000.0, 90000.0, 180000.0],
-    "outflow_m3s": [0.0, 10.0, 40.0, 100.0],
+    "outflow_m3_per_s": [0.0, 10.0, 40.0, 100.0],
 }
 
 # every kind of node, a rain of its own and the default of the network, in the order
@@ -88,7 +88,12 @@ CANONICAL = {
     "timestep_min": 10.0,
     "rainfall": BLOCK,
     "nodes": [
-        {"id": "A", "type": "subcatchment", "times_min": TIMES, "discharge_m3s": FLOOD},
+        {
+            "id": "A",
+            "type": "subcatchment",
+            "times_min": TIMES,
+            "discharge_m3_per_s": FLOOD,
+        },
         {
             "id": "B",
             "type": "subcatchment",
@@ -109,7 +114,7 @@ CANONICAL = {
             "type": "reservoir",
             "from": ["J1"],
             **POND,
-            "initial_outflow_m3s": 1.0,
+            "initial_outflow_m3_per_s": 1.0,
         },
         {"id": "OUT", "type": "outlet", "from": ["D"]},
     ],
@@ -150,7 +155,12 @@ UNTIDY = {
                 "depth_duration_mm": {"60": 45, "5": 15, "10": 22, "20": 30, "30": 35},
             },
         },
-        {"id": "A", "type": "subcatchment", "times_min": TIMES, "discharge_m3s": FLOOD},
+        {
+            "id": "A",
+            "type": "subcatchment",
+            "times_min": TIMES,
+            "discharge_m3_per_s": FLOOD,
+        },
     ],
 }
 
@@ -169,8 +179,8 @@ def assert_same_results(first: RoutingNetwork, second: RoutingNetwork) -> None:
             one.hydrographs[node_id].times_min, other.hydrographs[node_id].times_min
         )
         np.testing.assert_array_equal(
-            one.hydrographs[node_id].discharge_m3s,
-            other.hydrographs[node_id].discharge_m3s,
+            one.hydrographs[node_id].discharge_m3_per_s,
+            other.hydrographs[node_id].discharge_m3_per_s,
         )
         assert one.nodes[node_id].parameters == other.nodes[node_id].parameters
 
@@ -184,7 +194,7 @@ def single(reach_fields: dict, **run) -> dict:
                 "id": "A",
                 "type": "subcatchment",
                 "times_min": TIMES,
-                "discharge_m3s": FLOOD,
+                "discharge_m3_per_s": FLOOD,
             },
             {"id": "R", "type": "reach", "from": ["A"], **reach_fields, **run},
             {"id": "OUT", "type": "outlet", "from": ["R"]},
@@ -272,7 +282,7 @@ ELEMENTS = {
         "slope_m_per_m": 0.001,
         "celerity_m_per_s": 1.2,
         "top_width_m": 25,
-        "reference_discharge_m3s": 10,
+        "reference_discharge_m3_per_s": 10,
     },
     "muskingum-cunge from a section": {
         "method": "muskingum-cunge",
@@ -324,11 +334,11 @@ class TestEveryElement:
 
         plain = RoutingNetwork.from_document(single(fields)).to_document()["nodes"][1]
         run = RoutingNetwork.from_document(
-            single(fields, initial_outflow_m3s=0, extend_min=0)
+            single(fields, initial_outflow_m3_per_s=0, extend_min=0)
         ).to_document()["nodes"][1]
 
-        assert "initial_outflow_m3s" not in plain and "extend_min" not in plain
-        assert run["initial_outflow_m3s"] == 0.0 and run["extend_min"] == 0.0
+        assert "initial_outflow_m3_per_s" not in plain and "extend_min" not in plain
+        assert run["initial_outflow_m3_per_s"] == 0.0 and run["extend_min"] == 0.0
 
     def test_a_reservoir_is_written_without_a_method(self):
         network = RoutingNetwork.from_document(
@@ -339,7 +349,7 @@ class TestEveryElement:
                         "id": "A",
                         "type": "subcatchment",
                         "times_min": TIMES,
-                        "discharge_m3s": FLOOD,
+                        "discharge_m3_per_s": FLOOD,
                     },
                     {"id": "D", "type": "reservoir", "from": ["A"], **POND},
                     {"id": "OUT", "type": "outlet", "from": ["D"]},
@@ -523,7 +533,7 @@ class UnlistedReach(Reach):
     def options(self):
         return {}
 
-    def _run(self, inflow, initial_outflow_m3s):
+    def _run(self, inflow, initial_outflow_m3_per_s):
         raise NotImplementedError
 
 

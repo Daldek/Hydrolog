@@ -55,7 +55,6 @@ COMMANDS: tuple[Command, ...] = (
             Option(
                 name="depths_mm",
                 type="number_list",
-                deprecated_names=("values",),
                 description_pl=(
                     "Wysokości opadu w kolejnych krokach czasowych (hietogram) "
                     "[mm]; każda ≥ 0."

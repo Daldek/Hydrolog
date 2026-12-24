@@ -261,7 +261,7 @@ def _stream(*nodes: dict[str, Any], **top: Any) -> dict[str, Any]:
                 "id": "A",
                 "type": "subcatchment",
                 "times_min": [0, 10],
-                "discharge_m3s": [1, 2],
+                "discharge_m3_per_s": [1, 2],
             },
             {"id": "R", "type": "reach", "from": ["A"], "method": "lag", "lag_min": 10},
             {"id": "OUT", "type": "outlet", "from": ["R"]},
@@ -293,7 +293,7 @@ def _estimated(estimation: object) -> dict[str, Any]:
     return _edited(
         0,
         times_min=None,
-        discharge_m3s=None,
+        discharge_m3_per_s=None,
         watershed=testing.watershed(
             flow_path_equal_area_slope_m_per_m=0.02, Lc_km=3.0, manning_n=0.04
         ),
@@ -307,7 +307,7 @@ def _estimated(estimation: object) -> dict[str, Any]:
 
 
 STORM = {"kind": "design", "total_mm": 30.0, "duration_min": 60.0}
-"""A design storm without its shape: ``hyetograph_type`` or ``hietogram_type``."""
+"""A design storm without its shape, ``hyetograph_type``."""
 
 # documents that the schema and the loader both refuse: field names, types and counts
 REFUSED = {
@@ -323,10 +323,10 @@ REFUSED = {
     "unknown type": _edited(0, type="river"),
     "bad id": _edited(0, id="a b"),
     "id too long": _edited(0, id="x" * 65),
-    "times without discharges": _edited(0, discharge_m3s=None),
+    "times without discharges": _edited(0, discharge_m3_per_s=None),
     "column with inline discharges": _edited(0, value_column="A"),
     "a source with an upstream node": _edited(0, **{"from": ["R"]}),
-    "negative discharge": _edited(0, discharge_m3s=[1, -2]),
+    "negative discharge": _edited(0, discharge_m3_per_s=[1, -2]),
     "a reach without a method": _edited(1, method=None),
     "an unknown method": _edited(1, method="kinematic"),
     "a reach without its parameter": _edited(1, lag_min=None),
@@ -349,8 +349,11 @@ REFUSED = {
     # Nash's n and K estimated from the watershed (ADR-0024)
     "an estimation of Nash that is not lutz": _estimated("urban_regression"),
     "an estimation of Nash that is not a string": _estimated(1),
-    # the shape of a design storm, under either name (ADR-0077)
     "a design storm without its shape": _stream(rainfall=STORM),
+    # the name before Hydrolog 0.11.1 (ADR-0091)
+    "a shape under its former name": _stream(
+        rainfall={**STORM, "hietogram_type": "block"}
+    ),
 }
 
 
@@ -358,10 +361,10 @@ def _placed_every_kind() -> dict[str, Any]:
     """A network of every kind of node, each with a description and a position."""
     from hydrolog import testing
 
-    pond = {"storage_m3": [0, 30000, 90000], "outflow_m3s": [0, 10, 40]}
+    pond = {"storage_m3": [0, 30000, 90000], "outflow_m3_per_s": [0, 10, 40]}
     nodes = [
         testing.subcatchment(
-            "A", times_min=[0, 10, 20, 30], discharge_m3s=[0, 5, 2, 0]
+            "A", times_min=[0, 10, 20, 30], discharge_m3_per_s=[0, 5, 2, 0]
         ),
         testing.subcatchment(
             "B",
@@ -379,7 +382,7 @@ def _placed_every_kind() -> dict[str, Any]:
             slope_m_per_m=0.001,
             celerity_m_per_s=1.2,
             top_width_m=25,
-            reference_discharge_m3s=10,
+            reference_discharge_m3_per_s=10,
         ),
         testing.reach("R4", "R3", method="cascade", n=3, k_min=20),
         testing.reach("R5", "R4", method="level-pool", **pond),
@@ -415,7 +418,7 @@ def test_the_network_schema_and_the_loader_accept_the_same_documents():
         _stream(),
         _stream(name="Upper catchment"),
         _edited(1, method="muskingum", lag_min=None, k_min=20, x=0.2, subreaches=2),
-        _edited(1, extend_min=0, initial_outflow_m3s=1.5),
+        _edited(1, extend_min=0, initial_outflow_m3_per_s=1.5),
         _edited(2, id="console"),
         _edited(2, id="com10"),
         _edited(2, id="com0"),
@@ -424,8 +427,7 @@ def test_the_network_schema_and_the_loader_accept_the_same_documents():
         _edited(0, position={"x": 2.0, "y": -1000}, description="a\nb"),
         _edited(0, position={"x": 1000, "y": 0}, description="é" * 500),
         _estimated("lutz"),
-        # hietogram_type, the name before Hydrolog 0.11.1, alone or beside its new one
-        _stream(rainfall={**STORM, "hietogram_type": "block"}),
+        # hietogram_type beside its present name is a field that is passed over
         _stream(
             rainfall={**STORM, "hietogram_type": "beta", "hyetograph_type": "beta"}
         ),

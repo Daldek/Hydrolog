@@ -125,7 +125,11 @@ SAMPLES: dict[type[SzkarpawaWarning], dict[str, object]] = {
     },
     IuhPeakUndefined: {"n": 0.5, "k_min": 30.0},
     PositionsIgnored: {"reason": "partial", "node_id": "R3"},
-    JunctionTailHeld: {"inflows": ["A", "B"], "added_volume_m3": 2400, "added_pct": 5},
+    JunctionTailHeld: {
+        "inflows": ["A", "B"],
+        "added_volume_m3": 2400,
+        "added_percent": 5,
+    },
     TailExtended: {"extension_min": 90.0},
     TailTruncated: {"duration_min": 6480.0},
     LagInterpolated: {"lag_min": 25.0, "lag_steps": 2.5, "timestep_min": 10.0},

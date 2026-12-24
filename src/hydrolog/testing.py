@@ -1,4 +1,4 @@
-"""Offline builders of the documents and files that other projects read from Hydrolog.
+r"""Offline builders of the documents and files that other projects read from Hydrolog.
 
 Projects that read Hydrolog's files (Hydraulik reads the hydrograph tables of ``route
 network --output-dir`` and the envelope of ``precip hyetograph``; Hydrograf writes
@@ -35,12 +35,12 @@ in memory.
 
 Files
 -----
-:func:`hydrograph_table` is the text of a hydrograph table (``time_min,discharge_m3s``),
-:func:`network_tables` the tables ``hydrolog_node-hydrograph_<id>.csv`` that
-``route network --output-dir`` writes for an inline network and
-:func:`write_network_tables` writes them into a
-directory. :func:`build_network_fixture` writes a small complete case (the network
-document, its inflows and the tables the command makes of them) for a test that calls
+:func:`hydrograph_table` is the text of a hydrograph table
+(``time_min,discharge_m3_per_s``), :func:`network_tables` the tables
+``hydrolog_node-hydrograph_<id>.csv`` that ``route network --output-dir`` writes for an
+inline network and :func:`write_network_tables` writes them into a directory.
+:func:`build_network_fixture` writes a small complete case (the network document, its
+inflows and the tables the command makes of them) for a test that calls
 ``hydrolog route network`` itself or reads its tables.
 
 Envelopes
@@ -52,11 +52,8 @@ hyetograph`` (what ``hydrolog precip hyetograph --json`` prints) and
 Examples
 --------
 >>> from hydrolog.testing import hydrograph_table
->>> print(hydrograph_table([0, 5, 10], [0.0, 0.5, 0.0]), end="")
-time_min,discharge_m3s
-0.0,0.0
-5.0,0.5
-10.0,0.0
+>>> hydrograph_table([0, 5], [0.0, 0.5])
+'time_min,discharge_m3_per_s\r\n0.0,0.0\r\n5.0,0.5\r\n'
 """
 
 from __future__ import annotations
@@ -68,6 +65,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Final
 
+from hydrolog._field_names import takes_former_fields
 from hydrolog.operations._network_input import load_network
 from hydrolog.routing import Hydrograph, RoutingNetwork
 from hydrolog.routing.document import SCHEMA as NETWORK_SCHEMA
@@ -120,11 +118,12 @@ column of the inflows table."""
 # --- network documents --------------------------------------------------------------
 
 
+@takes_former_fields
 def subcatchment(
     node_id: str,
     *,
     times_min: Sequence[float] | None = None,
-    discharge_m3s: Sequence[float] | None = None,
+    discharge_m3_per_s: Sequence[float] | None = None,
     value_column: str | None = None,
     watershed: Mapping[str, Any] | None = None,
     runoff: Mapping[str, Any] | None = None,
@@ -132,15 +131,15 @@ def subcatchment(
 ) -> dict[str, Any]:
     """Return a ``subcatchment`` node.
 
-    A subcatchment is given its hydrograph (``times_min`` with ``discharge_m3s``, or a
-    column of the inflows file) or makes it (``watershed``, ``runoff`` and, unless the
-    network has a ``rainfall`` for it, ``rainfall``).
+    A subcatchment is given its hydrograph (``times_min`` with ``discharge_m3_per_s``,
+    or a column of the inflows file) or makes it (``watershed``, ``runoff`` and, unless
+    the network has a ``rainfall`` for it, ``rainfall``).
 
     Parameters
     ----------
     node_id : str
         Id of the node (it names the table ``hydrolog_node-hydrograph_<id>.csv``).
-    times_min, discharge_m3s : sequence of float, optional
+    times_min, discharge_m3_per_s : sequence of float, optional
         The hydrograph inline, both together.
     value_column : str, optional
         Column of the inflows file that holds the discharges; without it and without
@@ -158,8 +157,8 @@ def subcatchment(
     node: dict[str, Any] = {"id": node_id, "type": "subcatchment"}
     if times_min is not None:
         node["times_min"] = list(times_min)
-    if discharge_m3s is not None:
-        node["discharge_m3s"] = list(discharge_m3s)
+    if discharge_m3_per_s is not None:
+        node["discharge_m3_per_s"] = list(discharge_m3_per_s)
     if value_column is not None:
         node["value_column"] = value_column
     for field, value in (
@@ -187,7 +186,7 @@ def reach(
         ``lag``, ``muskingum``, ``muskingum-cunge``, ``cascade`` or ``level-pool``.
     **options
         The options of ``route <method>`` that describe the element (``lag_min``;
-        ``k_min`` and ``x``; ...), ``initial_outflow_m3s`` and ``extend_min``.
+        ``k_min`` and ``x``; ...), ``initial_outflow_m3_per_s`` and ``extend_min``.
     """
     return {
         "id": node_id,
@@ -450,7 +449,7 @@ def _checkable(document: Mapping[str, Any]) -> dict[str, Any]:
     step = document.get("timestep_min", 5)
     axis: list[float] = [0, step, 2 * step]
     for node in nodes:
-        if "times_min" in node and "discharge_m3s" in node:
+        if "times_min" in node and "discharge_m3_per_s" in node:
             axis = list(node["times_min"])
             break
     checked: list[dict[str, Any]] = []
@@ -460,7 +459,7 @@ def _checkable(document: Mapping[str, Any]) -> dict[str, Any]:
             field in copy
             for field in (
                 "times_min",
-                "discharge_m3s",
+                "discharge_m3_per_s",
                 "watershed",
                 "runoff",
                 "rainfall",
@@ -468,7 +467,7 @@ def _checkable(document: Mapping[str, Any]) -> dict[str, Any]:
         ):
             copy.pop("value_column", None)
             copy["times_min"] = axis
-            copy["discharge_m3s"] = [0.0] * len(axis)
+            copy["discharge_m3_per_s"] = [0.0] * len(axis)
         checked.append(copy)
     return {**document, "nodes": checked}
 
@@ -616,28 +615,30 @@ def example_network() -> RoutingNetwork:
 # --- hydrograph tables --------------------------------------------------------------
 
 
-def hydrograph_table(times_min: Sequence[float], discharge_m3s: Sequence[float]) -> str:
+def hydrograph_table(
+    times_min: Sequence[float], discharge_m3_per_s: Sequence[float]
+) -> str:
     r"""Return the text of a hydrograph table, as Hydrolog writes it.
 
     Parameters
     ----------
     times_min : sequence of float
         Time [min], strictly increasing at a regular step.
-    discharge_m3s : sequence of float
+    discharge_m3_per_s : sequence of float
         Discharge [m3/s], finite and not negative.
 
     Returns
     -------
     str
-        ``time_min,discharge_m3s`` and a row per ordinate; every number in its shortest
-        exact form (``0.0``, ``6.29e-05``), ``"\n"`` line ends.
+        ``time_min,discharge_m3_per_s`` and a row per ordinate; every number in its
+        shortest exact form (``0.0``, ``6.29e-05``), ``"\n"`` line ends.
 
     Raises
     ------
     hydrolog.InvalidParameterError
         If the table is not a hydrograph (different lengths, an irregular step...).
     """
-    return Hydrograph(times_min, discharge_m3s).to_table()
+    return Hydrograph(times_min, discharge_m3_per_s).to_table()
 
 
 def network_tables(network: Mapping[str, Any]) -> dict[str, str]:

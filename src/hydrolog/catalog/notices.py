@@ -99,12 +99,12 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         "reference_level_not_computed",
         "warning",
         "The curve of period(s) {periods} gives no finite water level at the reference "
-        "discharge of {reference_discharge_m3s:g} m³/s: their "
+        "discharge of {reference_discharge_m3_per_s:g} m³/s: their "
         "level_at_reference_discharge is null",
-        ("periods", "reference_discharge_m3s"),
+        ("periods", "reference_discharge_m3_per_s"),
         template_pl=(
             "Krzywa okresów {periods} nie daje skończonego stanu wody przy przepływie "
-            "odniesienia {reference_discharge_m3s:g} m³/s: ich "
+            "odniesienia {reference_discharge_m3_per_s:g} m³/s: ich "
             "level_at_reference_discharge jest puste (null)"
         ),
     ),
@@ -204,17 +204,6 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         template_pl=(
             "Prostokąt bbox nie zachodzi na raster: wszystkie liczby i powierzchnie są "
             "zerowe"
-        ),
-    ),
-    NoticeSpec(
-        "crs_assumed",
-        "warning",
-        "bbox came without crs and was read in the CRS of the raster; version "
-        "{removed_in} needs crs with it",
-        ("removed_in",),
-        template_pl=(
-            "Prostokąt bbox podano bez crs, więc odczytano go w układzie rastra; "
-            "wersja {removed_in} będzie wymagać crs"
         ),
     ),
     warning_spec(IncompleteYears),

@@ -35,13 +35,13 @@ _TWO_SOURCES: dict[str, object] = {
             "id": "A",
             "type": "subcatchment",
             "times_min": [0, 10, 20, 30, 40, 50, 60, 70],
-            "discharge_m3s": [0, 10, 40, 90, 60, 30, 10, 0],
+            "discharge_m3_per_s": [0, 10, 40, 90, 60, 30, 10, 0],
         },
         {
             "id": "B",
             "type": "subcatchment",
             "times_min": [0, 10, 20, 30, 40, 50, 60, 70],
-            "discharge_m3s": [0, 4, 12, 8, 3, 0, 0, 0],
+            "discharge_m3_per_s": [0, 4, 12, 8, 3, 0, 0, 0],
         },
         {"id": "R1", "type": "reach", "from": ["A"], "method": "lag", "lag_min": 25.0},
         {"id": "J1", "type": "junction", "from": ["R1", "B"]},
@@ -79,7 +79,6 @@ TIMES_MIN = Option(
 DISCHARGE_M3_PER_S = Option(
     name="discharge_m3_per_s",
     type="number_list",
-    deprecated_names=("discharge_m3s",),
     description_pl=(
         "Przepływ dopływający w każdej chwili [m3/s], nieujemny; tyle wartości co "
         "`times_min`."
@@ -116,16 +115,17 @@ VALUE_COLUMN = Option(
     name="value_column",
     type="string",
     description_pl=(
-        "Nazwa kolumny z przepływem [m3/s] w `input_file`; domyślnie `discharge_m3s`."
+        "Nazwa kolumny z przepływem [m3/s] w `input_file`; domyślnie "
+        "`discharge_m3_per_s`."
     ),
     description=(
-        "Name of the discharge column [m3/s] in `input_file`; default `discharge_m3s`."
+        "Name of the discharge column [m3/s] in `input_file`; default "
+        "`discharge_m3_per_s`."
     ),
 )
 INITIAL_OUTFLOW_M3_PER_S = Option(
     name="initial_outflow_m3_per_s",
     type="number",
-    deprecated_names=("initial_outflow_m3s",),
     description_pl=(
         "Odpływ w pierwszej rzędnej [m3/s], nieujemny; domyślnie pierwsza rzędna "
         "dopływu (stan ustalony)."
@@ -159,14 +159,15 @@ OUTPUT = Option(
     type="path",
     path_role="output",
     description_pl=(
-        "Plik CSV z hydrogramem odpływu (`time_min`, `discharge_m3s`), który czyta "
-        "każda komenda `route`; bez niego szereg jest w wyniku. Istniejący plik jest "
-        "zastępowany tylko z `force`; nie może być `input_file`."
+        "Plik CSV z hydrogramem odpływu (`time_min`, `discharge_m3_per_s`), który "
+        "czyta każda komenda `route`; bez niego szereg jest w wyniku. Istniejący plik "
+        "jest zastępowany tylko z `force`; nie może być `input_file`."
     ),
     description=(
-        "CSV file to write with the outflow hydrograph (`time_min`, `discharge_m3s`), "
-        "which every `route` command reads; without it the series is in the result. "
-        "An existing file is replaced only with `force`; it must not be `input_file`."
+        "CSV file to write with the outflow hydrograph (`time_min`, "
+        "`discharge_m3_per_s`), which every `route` command reads; without it the "
+        "series is in the result. An existing file is replaced only with `force`; it "
+        "must not be `input_file`."
     ),
 )
 CHECK = Option(
@@ -214,41 +215,40 @@ NETWORK = Option(
         "`timestep_min`, `rainfall` (opad zlewni, które nie mają własnego) i `nodes`, "
         "lista węzłów z `id` (część nazwy pliku `hydrolog_node-hydrograph_<id>.csv`; "
         "nie con, prn, aux, nul, com1-9, lpt1-9), `type` (subcatchment, reach, "
-        "reservoir, junction, outlet) i "
-        "`from` (id węzłów powyżej). Zlewnia (subcatchment) ma `times_min` z "
-        "`discharge_m3s` albo `value_column` z `inflows_file` (domyślnie jej `id`), "
-        "albo sama liczy hydrogram: `watershed` (WatershedParameters jak w "
-        "`hydrograph generate`), `runoff` (`model` curve-number i opcje `hydrograph "
-        "generate`: `tc_min` albo `tc_method`, `uh_model`, `ia_coefficient`, `amc`...) "
-        "i `rainfall` (`kind` design: `hyetograph_type`, `total_mm`, `duration_min` i "
-        "kształt; albo series: `depths_mm`, `timestep_min`); odcinek (reach) ma "
-        "`method` (lag, muskingum, muskingum-cunge, cascade, level-pool) i opcje "
-        "`route <method>`, zbiornik (reservoir) opcje `route level-pool` (tu pod "
-        "nazwami `x`, `outflow_m3s` i `reference_discharge_m3s`), oba także "
-        "`initial_outflow_m3s` i `extend_min`; złącze (junction) dodaje dopływające "
-        "węzły; jest dokładnie jeden outlet. Sieć w treści nie wskazuje plików: "
-        "`rating_file` wymaga `network_file`."
+        "reservoir, junction, outlet) i `from` (id węzłów powyżej). Zlewnia "
+        "(subcatchment) ma `times_min` z `discharge_m3_per_s` albo `value_column` z "
+        "`inflows_file` (domyślnie jej `id`), albo sama liczy hydrogram: `watershed` "
+        "(WatershedParameters jak w `hydrograph generate`), `runoff` (`model` "
+        "curve-number i opcje `hydrograph generate`: `tc_min` albo `tc_method`, "
+        "`uh_model`, `ia_coefficient`, `amc`...) i `rainfall` (`kind` design: "
+        "`hyetograph_type`, `total_mm`, `duration_min` i kształt; albo series: "
+        "`depths_mm`, `timestep_min`); odcinek (reach) ma `method` (lag, muskingum, "
+        "muskingum-cunge, cascade, level-pool) i opcje `route <method>`, zbiornik "
+        "(reservoir) opcje `route level-pool` (tu pod nazwami `x`, `outflow_m3_per_s` "
+        "i `reference_discharge_m3_per_s`), oba także `initial_outflow_m3_per_s` i "
+        "`extend_min`; złącze (junction) dodaje dopływające węzły; jest dokładnie "
+        "jeden outlet. Sieć w treści nie wskazuje plików: `rating_file` wymaga "
+        "`network_file`."
     ),
     description=(
         "The network inline, as a JSON object `hydrolog-network/1`: `schema`, `name`, "
         "`timestep_min`, `rainfall` (the rain of the subcatchments that have none of "
         "their own) and `nodes`, a list of nodes with `id` (part of the file name "
-        "`hydrolog_node-hydrograph_<id>.csv`; not con, prn, aux, nul, com1-9, "
-        "lpt1-9), `type` (subcatchment, reach, reservoir, junction, outlet) and "
-        "`from` (the ids of the nodes "
-        "upstream). A subcatchment has `times_min` with `discharge_m3s`, or a "
-        "`value_column` of `inflows_file` (default its `id`), or makes its own "
-        "hydrograph: `watershed` (WatershedParameters as in `hydrograph generate`), "
-        "`runoff` (`model` curve-number with the options of `hydrograph generate`: "
-        "`tc_min` or `tc_method`, `uh_model`, `ia_coefficient`, `amc`...) and "
-        "`rainfall` (`kind` design: `hyetograph_type`, `total_mm`, `duration_min` and "
-        "the shape; or series: `depths_mm`, `timestep_min`); a reach has `method` "
-        "(lag, muskingum, muskingum-cunge, cascade, level-pool) and the options of "
-        "`route <method>`, a reservoir those of `route level-pool` (here "
-        "named `x`, `outflow_m3s` and `reference_discharge_m3s`), both also "
-        "`initial_outflow_m3s` and `extend_min`; a junction adds the nodes that flow "
-        "into it; there is exactly one outlet. An inline network names no files: a "
-        "`rating_file` needs `network_file`."
+        "`hydrolog_node-hydrograph_<id>.csv`; not con, prn, aux, nul, com1-9, lpt1-9), "
+        "`type` (subcatchment, reach, reservoir, junction, outlet) and `from` (the ids "
+        "of the nodes upstream). A subcatchment has `times_min` with "
+        "`discharge_m3_per_s`, or a `value_column` of `inflows_file` (default its "
+        "`id`), or makes its own hydrograph: `watershed` (WatershedParameters as in "
+        "`hydrograph generate`), `runoff` (`model` curve-number with the options of "
+        "`hydrograph generate`: `tc_min` or `tc_method`, `uh_model`, `ia_coefficient`, "
+        "`amc`...) and `rainfall` (`kind` design: `hyetograph_type`, `total_mm`, "
+        "`duration_min` and the shape; or series: `depths_mm`, `timestep_min`); a "
+        "reach has `method` (lag, muskingum, muskingum-cunge, cascade, level-pool) and "
+        "the options of `route <method>`, a reservoir those of `route level-pool` "
+        "(here named `x`, `outflow_m3_per_s` and `reference_discharge_m3_per_s`), both "
+        "also `initial_outflow_m3_per_s` and `extend_min`; a junction adds the nodes "
+        "that flow into it; there is exactly one outlet. An inline network names no "
+        "files: a `rating_file` needs `network_file`."
     ),
 )
 NETWORK_FILE = Option(
@@ -308,7 +308,7 @@ OUTPUT_DIR = Option(
     path_role="output",
     description_pl=(
         "Katalog na hydrogram każdego wybranego węzła, "
-        "`hydrolog_node-hydrograph_<id>.csv` (`time_min`, `discharge_m3s`), który "
+        "`hydrolog_node-hydrograph_<id>.csv` (`time_min`, `discharge_m3_per_s`), który "
         "czyta każda komenda `route`; tworzony, jeśli go "
         "brak. Bez niego hydrogramy są w wyniku. Istniejący plik jest zastępowany "
         "tylko z `force`; żaden plik nie może być plikiem wejściowym, a katalog nie "
@@ -316,7 +316,7 @@ OUTPUT_DIR = Option(
     ),
     description=(
         "Directory for the hydrograph of each selected node, "
-        "`hydrolog_node-hydrograph_<id>.csv` (`time_min`, `discharge_m3s`), which "
+        "`hydrolog_node-hydrograph_<id>.csv` (`time_min`, `discharge_m3_per_s`), which "
         "every `route` command reads; created if missing. "
         "Without it the hydrographs are in the result. An existing file is replaced "
         "only with `force`; no file may be an input file and the directory must not "
@@ -327,7 +327,6 @@ SCHEMATIC_OUTPUT = Option(
     name="schematic_output",
     type="path",
     path_role="output",
-    deprecated_names=("schematic",),
     description_pl=(
         "Plik SVG ze schematem sieci w stylu mapy metra: linia główna prosto, "
         "dopływy pod kątem 45° na przemian z obu stron, każdy węzeł z id i, po "
@@ -460,14 +459,10 @@ STRUCTURE_ONLY = Option(
 
 FIELD_NAMES: Mapping[str, str] = MappingProxyType(
     {
-        "discharge_m3_per_s": "discharge_m3s",
-        "initial_outflow_m3_per_s": "initial_outflow_m3s",
-        "outflow_m3_per_s": "outflow_m3s",
-        "reference_discharge_m3_per_s": "reference_discharge_m3s",
         "muskingum_x": "x",
     }
 )
-"""The options that a node of ``hydrolog-network/1`` and the classes of
+"""The option that a node of ``hydrolog-network/1`` and the classes of
 :mod:`hydrolog.routing` name otherwise: the option -> the field, which is also the
 argument of the class."""
 
@@ -569,7 +564,7 @@ COMMANDS: tuple[Command, ...] = (
                 "parameters": {"lag_min": 30.0, "lag_steps": 3.0},
                 "timestep_min": 10.0,
                 "extension_min": 10.0,
-                "outflow_peak_m3s": 40.0,
+                "outflow_peak_m3_per_s": 40.0,
                 "outflow_time_to_peak_min": 90.0,
                 "peak_delay_min": 30.0,
             },
@@ -577,14 +572,14 @@ COMMANDS: tuple[Command, ...] = (
                 "model": "lag",
                 "parameters": {"lag_min": 25.0, "lag_steps": 2.5},
                 "extension_min": 30.0,
-                "inflow_peak_m3s": 90.0,
-                "outflow_peak_m3s": 75.0,
+                "inflow_peak_m3_per_s": 90.0,
+                "outflow_peak_m3_per_s": 75.0,
                 "outflow_time_to_peak_min": 60.0,
-                "peak_attenuation_pct": 16.6667,
-                "outflow_m3s": [0.0, 0.0, 0.0, 5.0, 25.0, 65.0, 75.0, 45.0, 20.0],
+                "peak_attenuation_percent": 16.6667,
+                "outflow_m3_per_s": [0.0, 0.0, 0.0, 5.0, 25.0, 65.0, 75.0, 45.0, 20.0],
             },
         ),
-        computation_version=4,
+        computation_version=5,
     ),
     Command(
         name="route muskingum",
@@ -628,7 +623,6 @@ COMMANDS: tuple[Command, ...] = (
             Option(
                 name="muskingum_x",
                 type="number",
-                deprecated_names=("x",),
                 description_pl=(
                     "Współczynnik wagowy X, od 0 do 0,5: 0 to zbiornik liniowy "
                     "(największe tłumienie), 0,5 przenosi falę bez tłumienia."
@@ -712,7 +706,7 @@ COMMANDS: tuple[Command, ...] = (
                 "parameters": {"k_min": 40.0, "x": 0.2, "subreaches": 4},
                 "timestep_min": 10.0,
                 "extension_min": 30.0,
-                "outflow_peak_m3s": 36.437015,
+                "outflow_peak_m3_per_s": 36.437015,
                 "outflow_time_to_peak_min": 100.0,
                 "peak_delay_min": 40.0,
             },
@@ -726,10 +720,10 @@ COMMANDS: tuple[Command, ...] = (
                     "c_previous": 0.52381,
                     "c_outflow": 0.428571,
                 },
-                "outflow_peak_m3s": 487.241427,
+                "outflow_peak_m3_per_s": 487.241427,
                 "outflow_time_to_peak_min": 3600.0,
-                "peak_attenuation_pct": 28.346849,
-                "outflow_m3s": [
+                "peak_attenuation_percent": 28.346849,
+                "outflow_m3_per_s": [
                     100.0,
                     109.52381,
                     236.462585,
@@ -743,7 +737,7 @@ COMMANDS: tuple[Command, ...] = (
                 ],
             },
         ),
-        computation_version=4,
+        computation_version=5,
     ),
     Command(
         name="route muskingum-cunge",
@@ -865,7 +859,6 @@ COMMANDS: tuple[Command, ...] = (
             Option(
                 name="reference_discharge_m3_per_s",
                 type="number",
-                deprecated_names=("reference_discharge_m3s",),
                 description_pl=(
                     "Przepływ odniesienia [m3/s], przy którym liczone są prędkość "
                     "fali i szerokość; > 0; domyślnie szczyt dopływu."
@@ -975,7 +968,7 @@ COMMANDS: tuple[Command, ...] = (
             {
                 "model": "muskingum-cunge",
                 "parameters": {
-                    "reference_discharge_m3s": 40.0,
+                    "reference_discharge_m3_per_s": 40.0,
                     "celerity_m_per_s": 1.74409,
                     "top_width_m": 20.188973,
                     "k_min": 76.448665,
@@ -984,7 +977,7 @@ COMMANDS: tuple[Command, ...] = (
                     "substeps": 2,
                 },
                 "extension_min": 80.0,
-                "outflow_peak_m3s": 30.863841,
+                "outflow_peak_m3_per_s": 30.863841,
                 "outflow_time_to_peak_min": 140.0,
                 "peak_delay_min": 80.0,
             },
@@ -999,11 +992,11 @@ COMMANDS: tuple[Command, ...] = (
                     "substeps": 1,
                 },
                 "extension_min": 510.0,
-                "outflow_peak_m3s": 28.487838,
+                "outflow_peak_m3_per_s": 28.487838,
                 "outflow_time_to_peak_min": 420.0,
-                "peak_attenuation_pct": 28.780406,
+                "peak_attenuation_percent": 28.780406,
                 "peak_delay_min": 240.0,
-                "outflow_m3s": [
+                "outflow_m3_per_s": [
                     4.0,
                     4.000002,
                     4.000025,
@@ -1015,7 +1008,7 @@ COMMANDS: tuple[Command, ...] = (
                 ],
             },
         ),
-        computation_version=4,
+        computation_version=5,
     ),
     Command(
         name="route cascade",
@@ -1148,7 +1141,7 @@ COMMANDS: tuple[Command, ...] = (
                 },
                 "timestep_min": 10.0,
                 "extension_min": 90.0,
-                "outflow_peak_m3s": 29.15152,
+                "outflow_peak_m3_per_s": 29.15152,
                 "outflow_time_to_peak_min": 120.0,
                 "peak_delay_min": 60.0,
             },
@@ -1163,11 +1156,11 @@ COMMANDS: tuple[Command, ...] = (
                     "celerity_m_per_s": 1.5,
                 },
                 "extension_min": 660.0,
-                "outflow_peak_m3s": 26.544046,
+                "outflow_peak_m3_per_s": 26.544046,
                 "outflow_time_to_peak_min": 300.0,
-                "peak_attenuation_pct": 55.759923,
+                "peak_attenuation_percent": 55.759923,
                 "peak_delay_min": 180.0,
-                "outflow_m3s": [
+                "outflow_m3_per_s": [
                     5.0,
                     5.419436,
                     8.949596,
@@ -1179,7 +1172,7 @@ COMMANDS: tuple[Command, ...] = (
                 ],
             },
         ),
-        computation_version=4,
+        computation_version=5,
     ),
     Command(
         name="route level-pool",
@@ -1229,7 +1222,6 @@ COMMANDS: tuple[Command, ...] = (
             Option(
                 name="outflow_m3_per_s",
                 type="number_list",
-                deprecated_names=("outflow_m3s",),
                 description_pl=(
                     "Odpływ w kolejnych wierszach tabeli [m3/s], niemalejący, "
                     "nieujemny; 0 poniżej korony. Tyle wartości co `storage_m3`."
@@ -1262,13 +1254,13 @@ COMMANDS: tuple[Command, ...] = (
                 path_role="input",
                 description_pl=(
                     "Plik CSV albo JSON z tabelą pojemność-odpływ: kolumny "
-                    "`storage_m3`, `outflow_m3s` i opcjonalnie `stage_m`, wiersze od "
-                    "stanu najniższego do najwyższego. Zamiast tabeli w treści."
+                    "`storage_m3`, `outflow_m3_per_s` i opcjonalnie `stage_m`, wiersze "
+                    "od stanu najniższego do najwyższego. Zamiast tabeli w treści."
                 ),
                 description=(
                     "CSV or JSON file with the storage-outflow table: columns "
-                    "`storage_m3`, `outflow_m3s` and optionally `stage_m`, rows from "
-                    "the empty to the full state. Instead of the inline table."
+                    "`storage_m3`, `outflow_m3_per_s` and optionally `stage_m`, rows "
+                    "from the empty to the full state. Instead of the inline table."
                 ),
             ),
             Option(
@@ -1344,10 +1336,10 @@ COMMANDS: tuple[Command, ...] = (
                 },
                 "timestep_min": 10.0,
                 "extension_min": 770.0,
-                "inflow_peak_m3s": 40.0,
-                "outflow_peak_m3s": 18.935635,
+                "inflow_peak_m3_per_s": 40.0,
+                "outflow_peak_m3_per_s": 18.935635,
                 "outflow_time_to_peak_min": 120.0,
-                "peak_attenuation_pct": 52.660912,
+                "peak_attenuation_percent": 52.660912,
                 "peak_delay_min": 60.0,
             },
             {
@@ -1362,12 +1354,12 @@ COMMANDS: tuple[Command, ...] = (
                     "stage_peak_time_min": 50.0,
                 },
                 "extension_min": 300.0,
-                "inflow_peak_m3s": 90.0,
-                "outflow_peak_m3s": 36.480814,
+                "inflow_peak_m3_per_s": 90.0,
+                "outflow_peak_m3_per_s": 36.480814,
                 "outflow_time_to_peak_min": 50.0,
-                "peak_attenuation_pct": 59.465762,
+                "peak_attenuation_percent": 59.465762,
                 "peak_delay_min": 20.0,
-                "outflow_m3s": [
+                "outflow_m3_per_s": [
                     0.0,
                     0.909091,
                     5.289256,
@@ -1379,7 +1371,7 @@ COMMANDS: tuple[Command, ...] = (
                 ],
             },
         ),
-        computation_version=4,
+        computation_version=5,
     ),
     Command(
         name="route network",
@@ -1540,27 +1532,27 @@ COMMANDS: tuple[Command, ...] = (
                 "outlet": "OUT",
                 "order": ["A", "B", "R1", "J1", "D", "OUT"],
                 "nodes": [
-                    {"id": "A", "peak_m3s": 24.0, "time_to_peak_min": 60.0},
-                    {"id": "B", "peak_m3s": 6.8, "time_to_peak_min": 40.0},
+                    {"id": "A", "peak_m3_per_s": 24.0, "time_to_peak_min": 60.0},
+                    {"id": "B", "peak_m3_per_s": 6.8, "time_to_peak_min": 40.0},
                     {
                         "id": "R1",
                         "type": "reach",
                         "from": ["A"],
-                        "peak_m3s": 22.231889,
+                        "peak_m3_per_s": 22.231889,
                         "time_to_peak_min": 120.0,
                         "model": "muskingum-cunge",
-                        "peak_attenuation_pct": 7.367128,
+                        "peak_attenuation_percent": 7.367128,
                         "peak_delay_min": 60.0,
                     },
-                    {"id": "J1", "peak_m3s": 25.471889, "time_to_peak_min": 120.0},
+                    {"id": "J1", "peak_m3_per_s": 25.471889, "time_to_peak_min": 120.0},
                     {
                         "id": "D",
                         "type": "reservoir",
                         "from": ["J1"],
-                        "peak_m3s": 13.86388,
+                        "peak_m3_per_s": 13.86388,
                         "time_to_peak_min": 170.0,
                         "model": "level-pool",
-                        "peak_attenuation_pct": 45.571842,
+                        "peak_attenuation_percent": 45.571842,
                         "peak_delay_min": 50.0,
                     },
                 ],
@@ -1570,23 +1562,23 @@ COMMANDS: tuple[Command, ...] = (
                 "outlet": "OUT",
                 "order": ["A", "B", "R1", "J1", "OUT"],
                 "nodes": [
-                    {"id": "A", "peak_m3s": 90.0, "time_to_peak_min": 30.0},
-                    {"id": "B", "peak_m3s": 12.0, "time_to_peak_min": 20.0},
+                    {"id": "A", "peak_m3_per_s": 90.0, "time_to_peak_min": 30.0},
+                    {"id": "B", "peak_m3_per_s": 12.0, "time_to_peak_min": 20.0},
                     {
                         "id": "R1",
                         "model": "lag",
-                        "peak_m3s": 75.0,
-                        "peak_attenuation_pct": 16.666667,
+                        "peak_m3_per_s": 75.0,
+                        "peak_attenuation_percent": 16.666667,
                         "peak_delay_min": 30.0,
                     },
-                    {"id": "J1", "peak_m3s": 75.0, "volume_m3": 160200.0},
+                    {"id": "J1", "peak_m3_per_s": 75.0, "volume_m3": 160200.0},
                     {
                         "id": "OUT",
                         "type": "outlet",
-                        "peak_m3s": 75.0,
+                        "peak_m3_per_s": 75.0,
                         "time_to_peak_min": 60.0,
                         "times_min": [0.0, 10.0, 20.0],
-                        "discharge_m3s": [0.0, 4.0, 12.0],
+                        "discharge_m3_per_s": [0.0, 4.0, 12.0],
                     },
                 ],
             },
@@ -1599,7 +1591,7 @@ COMMANDS: tuple[Command, ...] = (
                     {
                         "id": "A",
                         "type": "subcatchment",
-                        "peak_m3s": 13.411756,
+                        "peak_m3_per_s": 13.411756,
                         "time_to_peak_min": 90.0,
                         "parameters": {
                             "total_mm": 41.77,
@@ -1611,23 +1603,23 @@ COMMANDS: tuple[Command, ...] = (
                     },
                     {
                         "id": "B",
-                        "peak_m3s": 1.192943,
+                        "peak_m3_per_s": 1.192943,
                         "parameters": {"total_mm": 30.0, "tc_min": 44.64767},
                     },
                     {
                         "id": "R1",
                         "type": "reach",
                         "model": "lag",
-                        "peak_m3s": 13.411756,
+                        "peak_m3_per_s": 13.411756,
                         "peak_delay_min": 30.0,
                     },
                     {
                         "id": "J1",
                         "type": "junction",
-                        "peak_m3s": 13.621164,
+                        "peak_m3_per_s": 13.621164,
                         "time_to_peak_min": 120.0,
                         "times_min": [0.0, 5.0, 10.0],
-                        "discharge_m3s": [0.0, 0.0, 0.0],
+                        "discharge_m3_per_s": [0.0, 0.0, 0.0],
                     },
                 ],
             },
@@ -1671,7 +1663,7 @@ COMMANDS: tuple[Command, ...] = (
                 },
             },
         ),
-        computation_version=4,
+        computation_version=5,
     ),
     Command(
         name="route schematic",
@@ -1819,7 +1811,7 @@ COMMANDS: tuple[Command, ...] = (
                 ],
             },
         ),
-        computation_version=2,
+        computation_version=3,
     ),
 )
 
@@ -1828,7 +1820,7 @@ def as_field(option: Option) -> Option:
     """Return the option as the field of a node that holds its value.
 
     A node of ``hydrolog-network/1`` keeps the names of the document
-    (:data:`FIELD_NAMES`), and a former name of an option is no name of a field.
+    (:data:`FIELD_NAMES`).
 
     Parameters
     ----------
@@ -1848,7 +1840,6 @@ def as_field(option: Option) -> Option:
         name=FIELD_NAMES.get(option.name, option.name),
         description=texts[0],
         description_pl=texts[1],
-        deprecated_names=(),
     )
 
 
@@ -1857,7 +1848,7 @@ def model_options(method: str) -> tuple[Option, ...]:
 
     These are the fields a reach of a network takes next to ``method``
     (``hydrolog-network/1``, :func:`as_field`): the options of the command
-    without the inflow, the run (``initial_outflow_m3s`` and ``extend_min``, which
+    without the inflow, the run (``initial_outflow_m3_per_s`` and ``extend_min``, which
     every reach and reservoir of a network takes) and the output, which the network
     supplies itself.
 

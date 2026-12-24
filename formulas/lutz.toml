@@ -25,8 +25,8 @@ length_km = 1
 centroid_length_km = 1
 slope_m_per_m = -1
 manning_n = 1
-urban_pct = -1
-forest_pct = 1
+urban_percent = -1
+forest_percent = 1
 
 [[properties.limits]]
 name = "decimal_steps"
@@ -154,7 +154,7 @@ locator = "KZGW Ex. 6.2, p. 99: n = 0.025 for the Niedźwiadka; tests/fixtures/k
 url = "https://kzgw.gov.pl/files/zam-pub/20170402-przeglad-i-aktualizacja-map/zal-2-do-OPZ-ujednolicony-1.pdf"
 
 [[variables]]
-name = "urban_pct"
+name = "urban_percent"
 symbol = "U"
 unit = "%"
 kind = "real"
@@ -179,7 +179,7 @@ access = "open"
 locator = "tests/fixtures/handoff_hydrograf*.json and tests/fixtures/kamiennik.json: urbanized shares of 0 to 9 %"
 
 [[variables]]
-name = "forest_pct"
+name = "forest_percent"
 symbol = "W"
 unit = "%"
 kind = "real"
@@ -395,7 +395,7 @@ test = "range cases slope_m_per_m-physical_low_*: tp grows without bound as Jg t
 [[traps]]
 name = "exp_overflow"
 description = "exp of a scaled input at its test bound."
-test = "range cases urban_pct-physical_high and forest_pct-physical_high: exp(-0.016 U) and exp(0.004 W) at 100 % are 0.2019 and 1.4918"
+test = "range cases urban_percent-physical_high and forest_percent-physical_high: exp(-0.016 U) and exp(0.004 W) at 100 % are 0.2019 and 1.4918"
 
 [[oracles]]
 kind = "exact"

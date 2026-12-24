@@ -66,7 +66,7 @@ def neh_reach(**options) -> MuskingumCungeReach:
 
 
 def neh_outflow_cfs(result) -> np.ndarray:
-    return result.outflow.discharge_m3s / CFS_M3S
+    return result.outflow.discharge_m3_per_s / CFS_M3S
 
 
 def triangle(peak: float, rise: int, fall: int, step_min: float) -> Hydrograph:
@@ -143,7 +143,7 @@ class TestPublishedExample:
     def test_a_routed_hydrograph_that_rises_in_twelve_steps_needs_no_refinement(self):
         result = neh_reach().route(neh_inflow(), extend_min=0.0)
 
-        assert rise_steps(neh_inflow().discharge_m3s) >= MIN_RISE_STEPS
+        assert rise_steps(neh_inflow().discharge_m3_per_s) >= MIN_RISE_STEPS
         assert codes(result) == ["tail_truncated"]
 
     def test_the_volume_balance_closes(self):
@@ -182,7 +182,7 @@ class TestIdentities:
             slope_m_per_m=0.001,
             celerity_m_per_s=2.0,
             top_width_m=10.0,
-            reference_discharge_m3s=20.0,
+            reference_discharge_m3_per_s=20.0,
         )
         inflow = triangle(20.0, 14, 30, 20.0)
 
@@ -197,8 +197,8 @@ class TestIdentities:
         assert parameters["x"] == pytest.approx(0.2)
         assert parameters["subreaches"] == 1
         np.testing.assert_allclose(
-            routed.outflow.discharge_m3s,
-            muskingum.outflow.discharge_m3s,
+            routed.outflow.discharge_m3_per_s,
+            muskingum.outflow.discharge_m3_per_s,
             rtol=1e-12,
             atol=1e-14,
         )
@@ -226,9 +226,9 @@ class TestIdentities:
             slope_m_per_m=0.001,
             celerity_m_per_s=1.0,
             top_width_m=10.0,
-            reference_discharge_m3s=10.0,
+            reference_discharge_m3_per_s=10.0,
         )
-        values = triangle(10.0, 12, 12, 20.0).discharge_m3s
+        values = triangle(10.0, 12, 12, 20.0).discharge_m3_per_s
         step_min, storage_min = 20.0, 1000.0 / 60.0
         c = step_min / (2.0 * storage_min + step_min)
         clark = np.zeros_like(values)
@@ -239,14 +239,14 @@ class TestIdentities:
 
         result = reach.route(
             Hydrograph.from_step(values, step_min),
-            initial_outflow_m3s=0.0,
+            initial_outflow_m3_per_s=0.0,
             extend_min=0.0,
         )
 
         assert result.parameters["x"] == pytest.approx(0.0, abs=1e-15)
         assert result.parameters["subreaches"] == 1
         np.testing.assert_allclose(
-            result.outflow.discharge_m3s, clark, rtol=1e-12, atol=1e-14
+            result.outflow.discharge_m3_per_s, clark, rtol=1e-12, atol=1e-14
         )
         assert linear_reservoir_coefficients(storage_min, step_min) == pytest.approx(
             (result.parameters["c_current"],) * 2 + (result.parameters["c_outflow"],)
@@ -258,25 +258,28 @@ class TestIdentities:
             slope_m_per_m=0.002,
             celerity_m_per_s=1.5,
             top_width_m=20.0,
-            reference_discharge_m3s=50.0,
+            reference_discharge_m3_per_s=50.0,
         )
         size = 60
         shapes = (triangle(30.0, 12, 24, 10.0), triangle(12.0, 15, 15, 10.0))
-        first, second = (np.pad(s.discharge_m3s, (0, size - len(s))) for s in shapes)
+        first, second = (
+            np.pad(s.discharge_m3_per_s, (0, size - len(s))) for s in shapes
+        )
 
         def route(values):
             return reach.route(Hydrograph.from_step(values, 10.0), extend_min=100.0)
 
         np.testing.assert_allclose(
-            route(first + second).outflow.discharge_m3s,
-            route(first).outflow.discharge_m3s + route(second).outflow.discharge_m3s,
+            route(first + second).outflow.discharge_m3_per_s,
+            route(first).outflow.discharge_m3_per_s
+            + route(second).outflow.discharge_m3_per_s,
             atol=1e-10,
         )
         late = route(np.concatenate([np.zeros(4), first]))
         early = route(first)
         np.testing.assert_allclose(
-            late.outflow.discharge_m3s,
-            np.concatenate([np.zeros(4), early.outflow.discharge_m3s]),
+            late.outflow.discharge_m3_per_s,
+            np.concatenate([np.zeros(4), early.outflow.discharge_m3_per_s]),
             atol=1e-10,
         )
 
@@ -288,30 +291,33 @@ class TestIdentities:
         long = reach.route(neh_inflow(), extend_min=300.0)
 
         np.testing.assert_array_equal(
-            long.outflow.discharge_m3s[: len(short.outflow)],
-            short.outflow.discharge_m3s,
+            long.outflow.discharge_m3_per_s[: len(short.outflow)],
+            short.outflow.discharge_m3_per_s,
         )
         assert long.parameters == short.parameters
 
     def test_the_reference_discharge_is_the_inflow_peak_unless_given(self):
         default = neh_reach().route(neh_inflow(), extend_min=0.0)
-        peak = neh_inflow().peak_discharge_m3s
-        explicit = neh_reach(reference_discharge_m3s=peak).route(
+        peak = neh_inflow().peak_discharge_m3_per_s
+        explicit = neh_reach(reference_discharge_m3_per_s=peak).route(
             neh_inflow(), extend_min=0.0
         )
-        higher = neh_reach(reference_discharge_m3s=0.95 * peak).route(
+        higher = neh_reach(reference_discharge_m3_per_s=0.95 * peak).route(
             neh_inflow(), extend_min=0.0
         )
 
-        assert default.parameters["reference_discharge_m3s"] == pytest.approx(peak)
+        assert default.parameters["reference_discharge_m3_per_s"] == pytest.approx(peak)
         np.testing.assert_array_equal(
-            default.outflow.discharge_m3s, explicit.outflow.discharge_m3s
+            default.outflow.discharge_m3_per_s, explicit.outflow.discharge_m3_per_s
         )
         # a lower reference means less diffusion: a larger X and a sharper peak (the
         # reach stays one distance step, dx = L, in both)
         assert higher.parameters["subreaches"] == default.parameters["subreaches"] == 1
         assert higher.parameters["x"] > default.parameters["x"]
-        assert higher.outflow.peak_discharge_m3s > default.outflow.peak_discharge_m3s
+        assert (
+            higher.outflow.peak_discharge_m3_per_s
+            > default.outflow.peak_discharge_m3_per_s
+        )
 
     def test_a_steady_state_is_kept(self):
         result = MuskingumCungeReach(
@@ -321,7 +327,7 @@ class TestIdentities:
             top_width_m=15.0,
         ).route(Hydrograph.from_step([6.0] * 12, 30.0))
 
-        np.testing.assert_allclose(result.outflow.discharge_m3s, 6.0, rtol=1e-12)
+        np.testing.assert_allclose(result.outflow.discharge_m3_per_s, 6.0, rtol=1e-12)
         assert "tail_extended" not in codes(result)
 
 
@@ -354,7 +360,7 @@ class TestRiseTime:
             slope_m_per_m=0.002,
             celerity_m_per_s=1.0,
             top_width_m=25.0,
-            reference_discharge_m3s=40.0,
+            reference_discharge_m3_per_s=40.0,
         )
 
         result = reach.route(inflow)
@@ -362,7 +368,7 @@ class TestRiseTime:
         assert result.parameters["substeps"] >= 4  # ceil(10 / 3)
         assert codes(result)[0] == "timestep_refined"
         assert "3 time step" in result.notices[0].message
-        assert result.outflow.discharge_m3s.min() >= 0.0
+        assert result.outflow.discharge_m3_per_s.min() >= 0.0
         # the outflow is read at the original ordinates
         assert len(result.outflow) >= len(inflow)
 
@@ -373,7 +379,7 @@ class TestRiseTime:
             "slope_m_per_m": 0.002,
             "celerity_m_per_s": 1.0,
             "top_width_m": 25.0,
-            "reference_discharge_m3s": 40.0,
+            "reference_discharge_m3_per_s": 40.0,
         }
         coarse = MuskingumCungeReach(**options).route(inflow, extend_min=60.0)
         substeps = coarse.parameters["substeps"]
@@ -384,8 +390,8 @@ class TestRiseTime:
 
         assert fine.parameters["substeps"] == 1
         np.testing.assert_allclose(
-            coarse.outflow.discharge_m3s,
-            fine.outflow.discharge_m3s[::substeps],
+            coarse.outflow.discharge_m3_per_s,
+            fine.outflow.discharge_m3_per_s[::substeps],
             rtol=1e-12,
             atol=1e-12,
         )
@@ -403,7 +409,7 @@ class TestGrid:
             slope_m_per_m=0.0002,
             celerity_m_per_s=1.0,
             top_width_m=60.0,
-            reference_discharge_m3s=200.0,
+            reference_discharge_m3_per_s=200.0,
         )
         inflow = triangle(200.0, 12, 24, 60.0)
 
@@ -413,7 +419,7 @@ class TestGrid:
         assert codes(result)[:1] == ["subreaches_adjusted"]
         assert "2 step(s)" in result.notices[0].message
         assert result.parameters["c_previous"] >= 0.0
-        assert result.outflow.discharge_m3s.min() >= 0.0
+        assert result.outflow.discharge_m3_per_s.min() >= 0.0
 
     def test_the_nrcs_grid_beyond_the_accuracy_limit_is_replaced_and_reported(self):
         # D = 2000 m, c dt = 120 m, L = 4 km: the NRCS step 1060 m gives 4 steps with
@@ -423,7 +429,7 @@ class TestGrid:
             slope_m_per_m=0.001,
             celerity_m_per_s=0.2,
             top_width_m=10.0,
-            reference_discharge_m3s=4.0,
+            reference_discharge_m3_per_s=4.0,
         )
 
         result = reach.route(triangle(4.0, 20, 40, 10.0))
@@ -444,7 +450,7 @@ class TestGrid:
             slope_m_per_m=0.001,
             celerity_m_per_s=5.0,
             top_width_m=20.0,
-            reference_discharge_m3s=50.0,
+            reference_discharge_m3_per_s=50.0,
         )
 
         result = reach.route(triangle(50.0, 12, 24, 10.0))
@@ -454,7 +460,7 @@ class TestGrid:
         assert "substeps_added" in codes(result)
         assert "accuracy_limit" not in codes(result)
         assert result.parameters["c_outflow"] >= 0.0
-        assert result.outflow.discharge_m3s.min() >= 0.0
+        assert result.outflow.discharge_m3_per_s.min() >= 0.0
 
     def test_a_divided_series_beyond_the_ordinate_limit_is_refused(self):
         reach = MuskingumCungeReach(
@@ -462,7 +468,7 @@ class TestGrid:
             slope_m_per_m=0.001,
             celerity_m_per_s=5.0,
             top_width_m=20.0,
-            reference_discharge_m3s=50.0,
+            reference_discharge_m3_per_s=50.0,
         )
         long = Hydrograph.from_step(np.full(600_000, 50.0), 10.0)
 
@@ -488,7 +494,7 @@ class TestGrid:
                 slope_m_per_m=slope,
                 celerity_m_per_s=celerity,
                 top_width_m=top_width,
-                reference_discharge_m3s=reference,
+                reference_discharge_m3_per_s=reference,
             )
             inflow = triangle(
                 10.0,
@@ -500,7 +506,7 @@ class TestGrid:
             result = reach.route(inflow, extend_min=0.0)
 
             parameters = result.parameters
-            assert result.outflow.discharge_m3s.min() >= 0.0
+            assert result.outflow.discharge_m3_per_s.min() >= 0.0
             diffusion = reference / (top_width * slope * celerity)
             exists = has_grid(length_km * 1000.0, celerity, diffusion, inflow)
             assert ("scheme" not in parameters) == exists, parameters
@@ -531,7 +537,7 @@ def has_grid(length_m: float, celerity: float, diffusion: float, inflow) -> bool
     the division of the NEH-630 rise rule to ``MAX_SUBSTEPS``), against the window
     ``|c dt - D| <= dx <= c dt + D`` to rounding.
     """
-    rise = rise_steps(inflow.discharge_m3s)
+    rise = rise_steps(inflow.discharge_m3_per_s)
     first = 1
     if 0 < rise < MIN_RISE_STEPS:
         first = min(math.ceil(MIN_RISE_STEPS / rise), MAX_SUBSTEPS)
@@ -547,7 +553,7 @@ def has_grid(length_m: float, celerity: float, diffusion: float, inflow) -> bool
 
 def moments(hydrograph: Hydrograph) -> tuple[float, float]:
     """The centroid [min] and the variance [min2] of the ordinates in time."""
-    times, flows = hydrograph.times_min, hydrograph.discharge_m3s
+    times, flows = hydrograph.times_min, hydrograph.discharge_m3_per_s
     centroid = float((times * flows).sum() / flows.sum())
     return centroid, float(((times - centroid) ** 2 * flows).sum() / flows.sum())
 
@@ -562,7 +568,7 @@ class TestWithoutAGrid:
             slope_m_per_m=0.0002,
             celerity_m_per_s=1.0,
             top_width_m=60.0,
-            reference_discharge_m3s=200.0,
+            reference_discharge_m3_per_s=200.0,
         )
 
         result = reach.route(triangle(200.0, 12, 24, 60.0))
@@ -586,7 +592,7 @@ class TestWithoutAGrid:
             slope_m_per_m=0.001,
             celerity_m_per_s=2.0,
             top_width_m=10.0,
-            reference_discharge_m3s=100.0,
+            reference_discharge_m3_per_s=100.0,
         )
         inflow = triangle(100.0, 30, 60, 2.0)
 
@@ -617,7 +623,7 @@ class TestWithoutAGrid:
             slope_m_per_m=0.001,
             celerity_m_per_s=0.5,
             top_width_m=40.0,
-            reference_discharge_m3s=100.0,
+            reference_discharge_m3_per_s=100.0,
         )
 
         result = reach.route(triangle(100.0, 20, 40, 0.5), extend_min=0.0)
@@ -640,7 +646,7 @@ class TestWithoutAGrid:
         settled = reach.route(inflow)
 
         assert released.parameters["scheme"] == "linear_reservoir"
-        assert released.outflow.discharge_m3s.min() >= 0.0
+        assert released.outflow.discharge_m3_per_s.min() >= 0.0
         assert released.volume_out_m3 == pytest.approx(released.volume_in_m3, rel=1e-9)
         assert abs(released.balance_error_m3) <= 1e-9 * released.volume_in_m3
         assert abs(settled.balance_error_m3) <= 1e-6 * settled.volume_in_m3
@@ -652,7 +658,7 @@ class TestWithoutAGrid:
             slope_m_per_m=0.0002,
             celerity_m_per_s=1.0,
             top_width_m=60.0,
-            reference_discharge_m3s=200.0,
+            reference_discharge_m3_per_s=200.0,
         )
         inflow = triangle(200.0, 3, 24, 60.0)
 
@@ -706,7 +712,7 @@ class TestParameters:
             ("slope_m_per_m", float("nan"), "wrong_type"),
             ("celerity_m_per_s", -1.0, "out_of_range"),
             ("top_width_m", 0.0, "out_of_range"),
-            ("reference_discharge_m3s", 0.0, "out_of_range"),
+            ("reference_discharge_m3_per_s", 0.0, "out_of_range"),
         ],
     )
     def test_the_numbers_must_be_positive(self, name, value, reason):
@@ -739,8 +745,8 @@ class TestParameters:
         with pytest.raises(InvalidParameterError) as caught:
             neh_reach().route(Hydrograph.from_step([0.0] * 5, 6.0))
 
-        assert caught.value.details["option"] == "reference_discharge_m3s"
-        assert "Give reference_discharge_m3s" in caught.value.hint
+        assert caught.value.details["option"] == "reference_discharge_m3_per_s"
+        assert "Give reference_discharge_m3_per_s" in caught.value.hint
 
     def test_a_huge_courant_number_does_not_overflow_the_accuracy_limit(self):
         # a 1 m reach, c dt = 3000 m and D = 3000.5 m: one step is inside the window,
@@ -750,7 +756,7 @@ class TestParameters:
             slope_m_per_m=0.001,
             celerity_m_per_s=5.0,
             top_width_m=20.0,
-            reference_discharge_m3s=300.05,
+            reference_discharge_m3_per_s=300.05,
         )
 
         result = reach.route(triangle(300.05, 12, 12, 10.0), extend_min=0.0)

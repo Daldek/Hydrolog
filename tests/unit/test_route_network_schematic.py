@@ -67,7 +67,7 @@ class TestTheFileAndTheDocument:
         result = output.result
         nodes = {entry["id"]: entry for entry in result.nodes}  # type: ignore[union-attr]
         for node in result.schematic["nodes"]:  # type: ignore[union-attr]
-            assert node["peak_m3s"] == nodes[node["id"]]["peak_m3s"]
+            assert node["peak_m3_per_s"] == nodes[node["id"]]["peak_m3_per_s"]
             assert node["time_to_peak_min"] == nodes[node["id"]]["time_to_peak_min"]
             assert node["volume_m3"] == nodes[node["id"]]["volume_m3"]
 
@@ -320,7 +320,7 @@ class TestThePlan:
         )
 
         targets = plan.result["targets"]  # type: ignore[index]
-        assert [item["option"] for item in targets] == ["output_dir"] * 5 + [
+        assert [item["option"] for item in targets] == ["output_dir"] * 6 + [
             "schematic_output"
         ]
         assert targets[-1] == {
@@ -351,7 +351,8 @@ class TestThePlan:
         assert targets[-1]["reason"] == "duplicate_output_name"
         assert caught.value.details["reason"] == "duplicate_output_name"
         assert caught.value.details["paths"] == [
-            str(out / "hydrolog_node-hydrograph_A.csv")
+            str(out / "hydrolog_node-hydrograph_A.csv"),
+            str(out / "PROVENANCE.json"),
         ]
         assert not out.exists()
 
@@ -384,7 +385,7 @@ class TestThePlan:
                 "type": "reservoir",
                 "from": ["A"],
                 "storage_m3": [0, 1000, 2000],
-                "outflow_m3s": [0, 1, 2],
+                "outflow_m3_per_s": [0, 1, 2],
             },
             outlet("D"),
         )
@@ -477,7 +478,14 @@ class TestTheEnvelopeAndTheCommandLine:
         target = tmp_path / "net.svg"
 
         code = main(
-            [*self.BASE, "--schematic", str(target), "--main-stem", "B", "--json"]
+            [
+                *self.BASE,
+                "--schematic-output",
+                str(target),
+                "--main-stem",
+                "B",
+                "--json",
+            ]
         )
 
         out = capsys.readouterr()
@@ -506,7 +514,15 @@ class TestTheEnvelopeAndTheCommandLine:
         target = tmp_path / "net.svg"
 
         code = main(
-            [*self.BASE, "--schematic", str(target), "--nodes", "OUT", "--lang", lang]
+            [
+                *self.BASE,
+                "--schematic-output",
+                str(target),
+                "--nodes",
+                "OUT",
+                "--lang",
+                lang,
+            ]
         )
 
         text = capsys.readouterr().out
@@ -520,10 +536,10 @@ class TestTheEnvelopeAndTheCommandLine:
         self, capsys, tmp_path
     ):
         target = tmp_path / "net.svg"
-        main([*self.BASE, "--schematic", str(target), "--json"])
+        main([*self.BASE, "--schematic-output", str(target), "--json"])
         capsys.readouterr()
 
-        code = main([*self.BASE, "--schematic", str(target), "--lang", "en"])
+        code = main([*self.BASE, "--schematic-output", str(target), "--lang", "en"])
 
         assert code == 4
         assert str(target) in capsys.readouterr().err
@@ -531,7 +547,9 @@ class TestTheEnvelopeAndTheCommandLine:
     def test_check_prints_the_plan_of_the_drawing(self, capsys, tmp_path):
         target = tmp_path / "net.svg"
 
-        code = main([*self.BASE, "--schematic", str(target), "--check", "--lang", "en"])
+        code = main(
+            [*self.BASE, "--schematic-output", str(target), "--check", "--lang", "en"]
+        )
 
         assert code == 0
         assert "schematic" in capsys.readouterr().out
@@ -554,7 +572,9 @@ class TestTheEnvelopeAndTheCommandLine:
         self, capsys, tmp_path, lang, summary
     ):
         target = tmp_path / "net.svg"
-        main([*self.BASE, "--schematic", str(target), "--nodes", "OUT", "--json"])
+        main(
+            [*self.BASE, "--schematic-output", str(target), "--nodes", "OUT", "--json"]
+        )
         capsys.readouterr()
 
         code = main([*self.BASE, "--include-schematic", "--nodes", "OUT", "--json"])
@@ -595,7 +615,9 @@ class TestThePositionsOfTheNodes:
         source_file = self.placed(tmp_path, self.CELLS)
         target = tmp_path / "placed.svg"
 
-        code = self.run("--network-file", str(source_file), "--schematic", str(target))
+        code = self.run(
+            "--network-file", str(source_file), "--schematic-output", str(target)
+        )
 
         out = capsys.readouterr()
         assert (code, out.err) == (0, "")
@@ -619,7 +641,7 @@ class TestThePositionsOfTheNodes:
         code = self.run(
             "--network-file",
             str(source_file),
-            "--schematic",
+            "--schematic-output",
             str(tmp_path / "placed.svg"),
         )
 

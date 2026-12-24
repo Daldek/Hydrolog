@@ -413,7 +413,7 @@ distance_not_decreasing = "x[i+1] >= x[i]: profil biegnie od przekroju w górę;
 positive_area = "0 < 2 A / L**2 < inf: profil jako całość leży powyżej przekroju (A > 0) na długości L > 0, a float64 mieści obie wartości"
 
 [formulas.lutz]
-en_sha256 = "850e732c5a947b40458278e9fc46205e3a228385bd342fe57162b44d0b543cbe"
+en_sha256 = "730d8396aa37e887dce6fff9f14fd84288be38dd750d3d261bf4a2c488cbefab"
 title = "Parametry n i K kaskady Nasha dla zlewni niekontrolowanej metodą Lutza (KZGW 2017)"
 validation = "Lutz (1984) dopasował zależności do 75 zlewni południowo-zachodnich Niemiec o powierzchni do 250 km² (Sikorska i in. 2012, s. 1225); KZGW (2017, rys. 6.3) podaje R² = 0,9974 dla zależności P1 od współczynnika n Manninga; żadne źródło dostępne dla Hydrologu nie podaje błędów tp, up ani przepływów kulminacyjnych względem obserwacji"
 conventions = [
@@ -433,8 +433,8 @@ length_km = "Długość wzdłuż cieku głównego od przekroju zamykającego do 
 centroid_length_km = "Długość wzdłuż cieku głównego od przekroju zamykającego do jego punktu najbliższego środkowi ciężkości zlewni"
 slope_m_per_m = "Spadek profilu podłużnego cieku głównego uśredniony metodą równych pól (specyfikacja `equal_area_slope`), a nie spadek między jego końcami"
 manning_n = "Współczynnik szorstkości Manninga koryta głównego"
-urban_pct = "Udział terenów zurbanizowanych w powierzchni zlewni"
-forest_pct = "Udział lasów w powierzchni zlewni"
+urban_percent = "Udział terenów zurbanizowanych w powierzchni zlewni"
+forest_percent = "Udział lasów w powierzchni zlewni"
 
 [formulas.lutz.outputs]
 time_to_peak_h = "Czas do kulminacji chwilowego hydrogramu jednostkowego"
@@ -496,7 +496,7 @@ k_depth_exponent = "Wykładnik wysokości opadu efektywnego w zależności stał
 k_duration_exponent = "Wykładnik czasu trwania opadu efektywnego w zależności stałej retencji"
 
 [formulas.nash_iuh]
-en_sha256 = "2d222f70e212aa8b357e4b0f73a11bbcea365e3e498dc20b50bc6d8fa6ab0032"
+en_sha256 = "bf3e6c07485255d959d825e27ec8d5b905e60ec44a550530d30958d85dfffbf3"
 title = "Hydrogram jednostkowy chwilowy Nasha i jego hydrogram jednostkowy dla czasu trwania opadu"
 validation = "brak: Nash (1957) podaje model; n i K dopasowuje się do wezbrań obserwowanych lub szacuje (specyfikacje `lutz` i `nash_urban_regression`), a źródła nie podają żadnej statystyki błędu kształtu"
 conventions = [
@@ -523,10 +523,10 @@ total_duration_min = "Długość hydrogramu; `NashIUH` przyjmuje 5 n K + D"
 [formulas.nash_iuh.outputs]
 times_min = "Chwile rzędnych liczone od początku opadu"
 iuh_ordinates_per_min = "Rzędne hydrogramu jednostkowego chwilowego w tych chwilach"
-ordinates_m3s = "Rzędne hydrogramu jednostkowego dla czasu trwania D"
+ordinates_m3_per_s = "Rzędne hydrogramu jednostkowego dla czasu trwania D"
 lag_time_min = "Czas opóźnienia, pierwszy moment hydrogramu jednostkowego chwilowego"
 time_to_peak_min = "Chwila największej rzędnej hydrogramu jednostkowego"
-peak_discharge_m3s = "Największa rzędna hydrogramu jednostkowego"
+peak_discharge_m3_per_s = "Największa rzędna hydrogramu jednostkowego"
 
 [formulas.nash_iuh.constraints]
 length_bounded = "siatka ma najwyżej milion rzędnych"
@@ -557,7 +557,7 @@ peak_defined = "n > 1: dla n <= 1 hydrogram chwilowy maleje od t = 0, gdzie wyno
 representable = "K jest liczbą znormalizowaną, a float64 przedstawia 1 / K, ograniczenie szczytu"
 
 [formulas.scs]
-en_sha256 = "ce3489830c4ef1d268dcf31235d0ab7169c42be7440cdc256f353b6a88b813f4"
+en_sha256 = "075616d371821b72fea7b432621404d973b9275a2f9edeafffa40058916b5890"
 title = "Bezwymiarowy hydrogram jednostkowy SCS (NRCS) dla jednostkowego czasu trwania opadu"
 validation = "Mockus (1957) wyprowadził bezwymiarowy hydrogram jednostkowy z wielu naturalnych hydrogramów jednostkowych zlewni bardzo zróżnicowanych pod względem wielkości i położenia geograficznego (NEH 630-16, s. 16-2; HEC-HMS 2000, s. 55: małe zlewnie rolnicze); źródła nie podają żadnej statystyki błędu jego kształtu ani kulminacji"
 conventions = [
@@ -580,12 +580,12 @@ tc_min = "Czas koncentracji zlewni"
 timestep_min = "Krok czasowy hydrogramu i czas trwania jego jednostkowego opadu efektywnego"
 
 [formulas.scs.outputs]
-peak_discharge_m3s = "Przepływ kulminacyjny ze wzoru dla czasu trwania D"
+peak_discharge_m3_per_s = "Przepływ kulminacyjny ze wzoru dla czasu trwania D"
 time_to_peak_min = "Czas do kulminacji od początku jednostkowego opadu efektywnego"
 lag_time_min = "Czas opóźnienia zlewni, od środka jednostkowego opadu efektywnego do Tp"
 time_base_min = "Czas podstawy hydrogramu: koniec tab. 16-1"
 times_min = "Chwile rzędnych liczone od początku opadu efektywnego"
-ordinates_m3s = "Rzędne hydrogramu jednostkowego dla czasu trwania D"
+ordinates_m3_per_s = "Rzędne hydrogramu jednostkowego dla czasu trwania D"
 
 [formulas.scs.constants]
 lag_ratio = "Stosunek czasu opóźnienia do czasu koncentracji"
@@ -596,7 +596,7 @@ step_share = "Największy zalecany stosunek kroku czasowego do czasu do kulminac
 steps_representable = "float64 przedstawia tlag, Tp, podkrok i kulminacje jako liczby znormalizowane, podkroków jest najwyżej 2**53, a siatki kroku i podkroku mają każda najwyżej milion rzędnych"
 
 [formulas.snyder]
-en_sha256 = "194f32e2664d607ae6837c64c70a5a6ed6e13616bbcfebbb5890369fc87964b4"
+en_sha256 = "1c7930cb8032f513f102e5df07cdee1eb696ab063ce33633bd7dd7982f022ef2"
 title = "Syntetyczny hydrogram jednostkowy Snydera: czas opóźnienia, kulminacja, czas podstawy i szerokości"
 validation = "Snyder (1938) wyprowadził zależności dla zlewni w Appalachach o powierzchni od 10 do 10 000 mil kwadratowych (Chow i in. 1988 za notatkami Rajagopalana, s. 76); Ct i Cp są regionalne i najlepiej wyznaczać je przez kalibrację (HEC-HMS); źródła nie podają żadnej statystyki błędu"
 conventions = [
@@ -625,8 +625,8 @@ lag_time_min = "Czas opóźnienia zlewni, od środka opadu o czasie trwania tD d
 standard_duration_min = "Standardowy czas trwania opadu"
 adjusted_lag_time_min = "Czas opóźnienia dla czasu trwania D"
 time_to_peak_min = "Czas do kulminacji dla czasu trwania D liczony od początku opadu"
-standard_peak_discharge_m3s = "Kulminacja dla standardowego czasu trwania"
-peak_discharge_m3s = "Kulminacja dla czasu trwania D"
+standard_peak_discharge_m3_per_s = "Kulminacja dla standardowego czasu trwania"
+peak_discharge_m3_per_s = "Kulminacja dla czasu trwania D"
 time_base_min = "Podstawa trójkąta o wierzchołku qpR i objętości 1 mm"
 width_50_min = "Szerokość hydrogramu jednostkowego na wysokości 50 % kulminacji qpR"
 width_75_min = "Szerokość hydrogramu jednostkowego na wysokości 75 % kulminacji qpR"
@@ -645,7 +645,7 @@ width_exponent = "Wykładnik kulminacji na jednostkę powierzchni w zależności
 representable = "float64 przedstawia czas opóźnienia, kulminacje, czas podstawy i szerokości jako liczby znormalizowane"
 
 [formulas.snyder_shape]
-en_sha256 = "9f45775d530e71ddde3d8fb51c3bd4271334b793fe94f9efb0dbc5e226f4a8a5"
+en_sha256 = "60960b5ad24620ec3c621444736ab0e9e402ae42d81ab4014facfd534257294b"
 title = "Hydrogram jednostkowy Snydera jako krzywa gamma o objętości 1 mm przechodząca przez kulminację"
 validation = "brak: metoda Snydera daje kulminację, szerokości i czas podstawy, a nie krzywą (KZGW 2017, rys. 6.1; HEC-HMS dopasowuje zamiast tego hydrogram jednostkowy Clarka); Asquith i Roussel (2007) podają krzywą i jej objętość"
 conventions = [
@@ -660,21 +660,21 @@ assumptions = [
 [formulas.snyder_shape.variables]
 area_km2 = "Powierzchnia zlewni"
 time_to_peak_min = "Czas do kulminacji od początku opadu (specyfikacja `snyder`)"
-peak_discharge_m3s = "Kulminacja hydrogramu jednostkowego (specyfikacja `snyder`)"
+peak_discharge_m3_per_s = "Kulminacja hydrogramu jednostkowego (specyfikacja `snyder`)"
 timestep_min = "Krok czasowy rzędnych"
 total_duration_min = "Długość hydrogramu: krzywa poza nią jest odcinana"
 
 [formulas.snyder_shape.outputs]
 shape_exponent = "Wykładnik krzywej"
 times_min = "Chwile rzędnych liczone od początku opadu"
-ordinates_m3s = "Rzędne hydrogramu jednostkowego"
+ordinates_m3_per_s = "Rzędne hydrogramu jednostkowego"
 
 [formulas.snyder_shape.constraints]
 root_bracketed = "wykładnik K krzywej o objętości 1 mm leży między 1e-12 a 1e12: qpR tpR / (A x 1 mm) między około 1e-12 a 4e5"
 grid_representable = "siatka ma najwyżej milion rzędnych, a float64 przedstawia (T + dt) / tpR oraz, jako liczbę znormalizowaną, rzędną odpowiadającą 1 mm w jednym kroku, A x 1 mm / dt"
 
 [formulas.clark]
-en_sha256 = "b734f4743eaca1b25d4dcd97f002d8785037644afe70ac5a0cef9f70294f4a0c"
+en_sha256 = "39d888cc82bfdc8be1291b589b1cc6859718091e38443d6530a285ed57918e5d"
 title = "Hydrogram jednostkowy Clarka dla czasu trwania opadu: krzywa czas–powierzchnia i zbiornik liniowy"
 validation = "brak: Clark (1945) i HEC-HMS podają model; jego parametry tc i R kalibruje się na wezbraniach obserwowanych (HEC-HMS), a źródła nie podają żadnej statystyki błędu"
 conventions = [
@@ -700,9 +700,9 @@ total_duration_min = "Długość hydrogramu; `ClarkIUH` przyjmuje tc + 5 R + D"
 
 [formulas.clark.outputs]
 times_min = "Chwile rzędnych liczone od początku opadu"
-ordinates_m3s = "Rzędne hydrogramu jednostkowego dla czasu trwania D"
+ordinates_m3_per_s = "Rzędne hydrogramu jednostkowego dla czasu trwania D"
 time_to_peak_min = "Chwila największej rzędnej"
-peak_discharge_m3s = "Największa rzędna"
+peak_discharge_m3_per_s = "Największa rzędna"
 
 [formulas.clark.constants]
 time_area_factor = "Współczynnik krzywej czas–powierzchnia zlewni eliptycznej"
@@ -736,7 +736,7 @@ lag_time_min = "Czas opóźnienia, pierwszy moment hydrogramu jednostkowego chwi
 centroid_share = "Względne położenie środka ciężkości krzywej czas–powierzchnia, ułamek tc"
 
 [formulas.uh_convolution]
-en_sha256 = "5823a28edc36af513cb73cd927569a9c8bb3b8e7b8b3b580b76ebc50a67cb47b"
+en_sha256 = "187110fcb79ed723ecbe61f2880e1275bd4868945727a20d7a1b492259ddcb8a"
 title = "Odpływ bezpośredni z opadu efektywnego przez splot dyskretny z hydrogramem jednostkowym"
 validation = "brak: splot jest superpozycją, którą zakłada hydrogram jednostkowy; jego źródła nie podają własnej oceny zgodności z obserwacjami"
 conventions = [
@@ -751,21 +751,21 @@ assumptions = [
 
 [formulas.uh_convolution.variables]
 effective_precip_mm = "Opad efektywny w każdym kroku"
-unit_hydrograph_m3s = "Rzędne hydrogramu jednostkowego dla czasu trwania równego krokowi, pierwsza w t = 0"
+unit_hydrograph_m3_per_s = "Rzędne hydrogramu jednostkowego dla czasu trwania równego krokowi, pierwsza w t = 0"
 timestep_min = "Krok czasowy opadu i hydrogramu jednostkowego"
 
 [formulas.uh_convolution.outputs]
-peak_discharge_m3s = "Największa rzędna hydrogramu"
+peak_discharge_m3_per_s = "Największa rzędna hydrogramu"
 time_to_peak_min = "Chwila pierwszej największej rzędnej"
 total_volume_m3 = "Objętość hydrogramu, sum(Q_n) dt"
-discharge_m3s = "Odpływ bezpośredni w chwili t_n"
+discharge_m3_per_s = "Odpływ bezpośredni w chwili t_n"
 times_min = "Chwile rzędnych"
 
 [formulas.uh_convolution.constraints]
 length_bounded = "hydrogram ma najwyżej milion rzędnych, M + K - 1"
 
 [formulas.muskingum]
-en_sha256 = "b25d4b2dc0a699e43050a6e2ae1f327759bfb323c9c5e1e87ec07a36772ae461"
+en_sha256 = "1046bbb5df2dfe27010815d0bead7b17e0ae8bd61304bd6f8a584b76e6a24337"
 title = "Transformacja fali metodą Muskingum w N jednakowych pododcinkach (retencja McCarthy'ego, ciągłość wzorem trapezów)"
 validation = "brak: K i X kalibruje się na wezbraniach obserwowanych na odcinku (HEC-HMS TRM, model Muskingum; EM 1110-2-1417 rozdz. 9); źródła nie podają oceny zgodności samego schematu z obserwacjami"
 conventions = [
@@ -782,15 +782,15 @@ assumptions = [
 ]
 
 [formulas.muskingum.variables]
-inflow_m3s = "Dopływ w chwilach t = 0, dt, 2 dt, ...: hydrogram wpływający do odcinka, liniowy między rzędnymi"
+inflow_m3_per_s = "Dopływ w chwilach t = 0, dt, 2 dt, ...: hydrogram wpływający do odcinka, liniowy między rzędnymi"
 timestep_min = "Krok czasowy dopływu i odpływu"
 k_min = "Czas przepływu przez cały odcinek, stała retencji K"
 x = "Waga dopływu w retencji: 0 — zbiornik liniowy, 0,5 — fala nietłumiona"
 subreaches = "Liczba jednakowych pododcinków o stałej K / N połączonych szeregowo"
-initial_outflow_m3s = "Odpływ w pierwszej rzędnej; odcinek startuje z nim w stanie ustalonym"
+initial_outflow_m3_per_s = "Odpływ w pierwszej rzędnej; odcinek startuje z nim w stanie ustalonym"
 
 [formulas.muskingum.outputs]
-outflow_m3s = "Odpływ w rzędnych dopływu"
+outflow_m3_per_s = "Odpływ w rzędnych dopływu"
 c_current = "Waga I[t] w jednym pododcinku"
 c_previous = "Waga I[t-1] w jednym pododcinku"
 c_outflow = "Waga O[t-1] w jednym pododcinku"
@@ -803,7 +803,7 @@ representable = "dt, K / N i dt / (K / N) >= 2,2e-308, najmniejsza liczba znorma
 nonnegative_weights = "2 K X / N <= dt <= 2 K (1 - X) / N, każdy koniec z dokładnością do 1e-9 swojej wartości: każda waga jest nieujemna, więc nieujemny dopływ daje nieujemny odpływ"
 
 [formulas.linear_reservoir_cascade]
-en_sha256 = "093fe776e06ff87714542323cf35650ccaf565c5b5ef1cdb0297aaa1bd0d82a4"
+en_sha256 = "064d932485b38f3aa173cf8e78ce20972ffaf13451f191900fa71e7dcabcc042"
 title = "Kaskada n jednakowych zbiorników liniowych, ścisła dla dopływu liniowego między rzędnymi (Nash)"
 validation = "brak: n i K kalibruje się na obserwowanych wezbraniach lub wyznacza z cech odcinka (Kalinin–Milukow); źródła nie podają oceny zgodności samej kaskady z obserwacjami"
 conventions = [
@@ -820,14 +820,14 @@ assumptions = [
 ]
 
 [formulas.linear_reservoir_cascade.variables]
-inflow_m3s = "Dopływ w chwilach t = 0, dt, 2 dt, ...: hydrogram wpływający do odcinka, liniowy między rzędnymi"
+inflow_m3_per_s = "Dopływ w chwilach t = 0, dt, 2 dt, ...: hydrogram wpływający do odcinka, liniowy między rzędnymi"
 timestep_min = "Krok czasowy dopływu i odpływu"
 n = "Liczba jednakowych zbiorników połączonych szeregowo; nie musi być całkowita"
 k_min = "Stała retencji jednego zbiornika"
-initial_outflow_m3s = "Odpływ w pierwszej rzędnej; odcinek startuje z nim w stanie ustalonym"
+initial_outflow_m3_per_s = "Odpływ w pierwszej rzędnej; odcinek startuje z nim w stanie ustalonym"
 
 [formulas.linear_reservoir_cascade.outputs]
-outflow_m3s = "Odpływ w rzędnych dopływu"
+outflow_m3_per_s = "Odpływ w rzędnych dopływu"
 storage_start_m3 = "Objętość wody w zbiornikach w pierwszej rzędnej"
 storage_end_m3 = "Objętość wody w zbiornikach w ostatniej rzędnej"
 storage_steady_m3 = "Objętość wody w zbiornikach w stanie ustalonym przy ostatnim dopływie, n K I[-1]"
@@ -836,7 +836,7 @@ storage_steady_m3 = "Objętość wody w zbiornikach w stanie ustalonym przy osta
 representable = "n >= 2,2e-308, 0 < dt / K, a siatka N dt / K, największy przepływ podzielony przez dt / K i retencja n K max(I, O0) są skończone w float64"
 
 [formulas.lag]
-en_sha256 = "da694affce24dc5c03c738967739d52ac556dc872e7e322ca2f6c5d5611f43c2"
+en_sha256 = "d777e1dffd2f7c240484186822e4a9bd6a6bb6c08792409e75aa7c11f9f4171c"
 title = "Przesunięcie w czasie (lag): dopływ przesunięty o stały czas, liniowy między rzędnymi"
 validation = "brak: przesunięcie to czas przepływu przez odcinek, ustalany z jego długości i prędkości fali albo kalibrowany (HEC-HMS TRM, model Lag); źródło nie podaje oceny zgodności z obserwacjami"
 conventions = [
@@ -852,13 +852,13 @@ assumptions = [
 ]
 
 [formulas.lag.variables]
-inflow_m3s = "Dopływ w chwilach t = 0, dt, 2 dt, ...: hydrogram wpływający do odcinka, liniowy między rzędnymi"
+inflow_m3_per_s = "Dopływ w chwilach t = 0, dt, 2 dt, ...: hydrogram wpływający do odcinka, liniowy między rzędnymi"
 timestep_min = "Krok czasowy dopływu i odpływu"
 lag_min = "Przesunięcie, czas przepływu przez odcinek"
-initial_outflow_m3s = "Odpływ w pierwszej rzędnej; odcinek startuje z nim w stanie ustalonym"
+initial_outflow_m3_per_s = "Odpływ w pierwszej rzędnej; odcinek startuje z nim w stanie ustalonym"
 
 [formulas.lag.outputs]
-outflow_m3s = "Odpływ w rzędnych dopływu"
+outflow_m3_per_s = "Odpływ w rzędnych dopływu"
 storage_start_m3 = "Objętość wody w drodze przez odcinek w pierwszej rzędnej, lag O0"
 storage_end_m3 = "Objętość wody w drodze przez odcinek w ostatniej rzędnej, dopływ z ostatnich lag minut"
 storage_steady_m3 = "Objętość wody w drodze przez odcinek w stanie ustalonym przy ostatnim dopływie, lag I[-1]"
@@ -869,7 +869,7 @@ lag_fraction = "Waga wcześniejszej rzędnej: część kroku, o którą przesuni
 representable = "lag / dt i objętość wody w drodze lag max(I, O0) są skończone w float64"
 
 [formulas.manning_normal_flow]
-en_sha256 = "03cfb9c14b76e3d8d8c1de2df091eb7cc81a59b01b88dea63d32b331f9c09b79"
+en_sha256 = "429eace3463cb0d8d0cb9bf4191979f0a69d241046c1a580b36664936e83ad41"
 title = "Przepływ normalny w korycie trapezowym, prostokątnym lub trójkątnym ze wzoru Manninga, z kinematyczną prędkością fali dQ/dA"
 validation = "brak: źródła podają wzór Manninga jako praktykę obliczeń ustalonego przepływu jednostajnego w korytach otwartych i nie podają własnej oceny zgodności z obserwacjami; n dobiera się z tabel albo kalibruje (USGS WSP 2339)"
 conventions = [
@@ -886,7 +886,7 @@ assumptions = [
 ]
 
 [formulas.manning_normal_flow.variables]
-discharge_m3s = "Przepływ, dla którego wyznacza się przepływ normalny"
+discharge_m3_per_s = "Przepływ, dla którego wyznacza się przepływ normalny"
 slope_m_per_m = "Spadek dna, równy spadkowi linii energii przy przepływie jednostajnym"
 bottom_width_m = "Szerokość dna przekroju; zero dla trójkąta"
 side_slope_m_per_m = "Odległość pozioma w metrach na metr wysokości obu skarp; zero dla prostokąta"
@@ -908,7 +908,7 @@ has_width = "b + z > 0: przekrój ma dno lub skarpy; bez żadnego z nich nie mie
 representable_flow = "2,2e-308 <= y, A, T, V, c < inf: float64 przechowuje przepływ normalny z dokładnością do szesnastu cyfr; przekrój tak wąski, płaski lub szorstki albo przepływ tak duży lub mały, że któraś z tych wielkości przekracza zakres lub trafia między liczby subnormalne, nie ma przepływu normalnego"
 
 [formulas.muskingum_cunge]
-en_sha256 = "6cac6856b5f5830a000b172a34dca9de394d99f30d15b4d44764375b0b395634"
+en_sha256 = "0b4801bc98ce8c528325f1f428e92373e06932dbc4b10338be4a9ebb4bd1690e"
 title = "Transformacja fali metodą Muskingum-Cunge ze stałymi współczynnikami na N jednakowych krokach przestrzennych (K i X według Cunge'a)"
 validation = "brak: źródła porównują schemat z modelami przepływu nieustalonego, a nie z obserwacjami (NEH 630 przykłady 17-4 i 17-5 w porównaniu z HEC-RAS: kulminacje zgodne w granicach 0,2 i 2,5 %); NRCS dopasował swoją granicę dokładności do 140 testowych transformacji (NEH 630 załącznik 17B)"
 conventions = [
@@ -927,18 +927,18 @@ assumptions = [
 ]
 
 [formulas.muskingum_cunge.variables]
-inflow_m3s = "Dopływ w chwilach t = 0, dt, 2 dt, ...: hydrogram wpływający do odcinka, liniowy między rzędnymi"
+inflow_m3_per_s = "Dopływ w chwilach t = 0, dt, 2 dt, ...: hydrogram wpływający do odcinka, liniowy między rzędnymi"
 timestep_min = "Krok czasowy dopływu i odpływu"
 length_km = "Długość odcinka"
 slope_m_per_m = "Spadek dna odcinka"
 celerity_m_per_s = "Prędkość fali wezbraniowej przy przepływie odniesienia"
 top_width_m = "Szerokość zwierciadła wody przy przepływie odniesienia"
-reference_discharge_m3s = "Przepływ odniesienia, przy którym przyjmuje się prędkość fali i szerokość zwierciadła, wspólny dla całego obliczenia"
+reference_discharge_m3_per_s = "Przepływ odniesienia, przy którym przyjmuje się prędkość fali i szerokość zwierciadła, wspólny dla całego obliczenia"
 subreaches = "Liczba jednakowych kroków przestrzennych dx = L / N"
-initial_outflow_m3s = "Odpływ w pierwszej rzędnej; odcinek startuje z nim w stanie ustalonym"
+initial_outflow_m3_per_s = "Odpływ w pierwszej rzędnej; odcinek startuje z nim w stanie ustalonym"
 
 [formulas.muskingum_cunge.outputs]
-outflow_m3s = "Odpływ w rzędnych dopływu"
+outflow_m3_per_s = "Odpływ w rzędnych dopływu"
 k_min = "Czas przepływu L / c przez cały odcinek"
 x = "Współczynnik wagowy każdego kroku przestrzennego, (1 - Dg) / 2"
 c_current = "Waga I[t] w jednym kroku przestrzennego"
@@ -961,7 +961,7 @@ nonnegative_weights = "|c dt - D| <= L / N <= c dt + D przy D = Q / (T S0 c), ka
 finite_grid = "L / c, c dt / dx, D / dx i N K (1 + 2|X|) max(I, O0) są skończone: float64 mieści siatkę i objętość wody, jaką może ona zatrzymać; fala tak powolna, krok tak krótki albo wezbranie tak duże, że któraś z tych wielkości przekracza zakres, nie ma siatki"
 
 [formulas.level_pool]
-en_sha256 = "8946791291e738c61179f802ee307c16213b618a3bc9acbec5de0173f43ce788"
+en_sha256 = "5a1c6a3199d5fc17ee7beee308ed487e0d7d84b6fe89fee6a6ad07267ad9c31f"
 title = "Transformacja fali metodą zbiornikową z krzywą roboczą (zmodyfikowana metoda Pulsa) przez N jednakowych zbiorników"
 validation = "brak: zależność retencja–odpływ odcinka lub zbiornika pochodzi z profili zwierciadła wody, topografii zbiornika lub obserwowanych wezbrań (HEC-HMS TRM, Modified Puls; NEH 630 rozdz. 17); źródła nie podają oceny zgodności samego schematu z obserwacjami"
 conventions = [
@@ -980,15 +980,15 @@ assumptions = [
 ]
 
 [formulas.level_pool.variables]
-inflow_m3s = "Dopływ w chwilach t = 0, dt, 2 dt, ...: hydrogram wpływający do odcinka, liniowy między rzędnymi"
+inflow_m3_per_s = "Dopływ w chwilach t = 0, dt, 2 dt, ...: hydrogram wpływający do odcinka, liniowy między rzędnymi"
 timestep_min = "Krok czasowy dopływu i odpływu"
 table_storage_m3 = "Retencja w każdym wierszu tabeli retencja–odpływ, niemalejąca; do odpływu wchodzą tylko jej różnice, więc jej poziom odniesienia jest dowolny"
-table_outflow_m3s = "Odpływ w każdym wierszu tabeli, niemalejący; zero poniżej korony przelewu"
+table_outflow_m3_per_s = "Odpływ w każdym wierszu tabeli, niemalejący; zero poniżej korony przelewu"
 subreaches = "Liczba zbiorników połączonych szeregowo, z których każdy mieści S / N z tabeli przy tym samym odpływie"
-initial_outflow_m3s = "Odpływ w pierwszej rzędnej; odcinek startuje z nim w stanie ustalonym"
+initial_outflow_m3_per_s = "Odpływ w pierwszej rzędnej; odcinek startuje z nim w stanie ustalonym"
 
 [formulas.level_pool.outputs]
-outflow_m3s = "Odpływ w rzędnych dopływu"
+outflow_m3_per_s = "Odpływ w rzędnych dopływu"
 storage_m3 = "Objętość wody we wszystkich zbiornikach w każdej rzędnej"
 last_pool_storage_m3 = "Objętość wody w ostatnim zbiorniku w każdej rzędnej, cała objętość przy N = 1"
 storage_peak_m3 = "Największa objętość wody we wszystkich zbiornikach"
@@ -1655,7 +1655,7 @@ si = "Wskaźnik: 0 dla równych miesięcy, 11/6 dla jednego miesiąca z opadem"
 a_positive_total = "suma dwunastu miesięcy jest dodatnia"
 
 [formulas.rating_curve]
-en_sha256 = "d39e85975fce59a49b3f67bfac2193c7a6e2349a641606a1124dc42f702f231d"
+en_sha256 = "3a5573cfb631cfc38b1f16dbfeeac4acd0905213cfbfd8bfc4b3eb4b5083d5a4"
 title = "Przepływ przy danym stanie wody z potęgowej krzywej natężenia przepływu"
 validation = "brak: WMO-No. 1044 przedstawia równanie jako krzywą natężenia przepływu dla kontroli przekrojowych i korytowych (rozdz. 1.3 oraz 1.5.4 do 1.5.6) i nie podaje żadnej miary jego zgodności z pomiarami przepływu; dopasowanie krzywej do jej pomiarów opisuje specyfikacja `rating_curve_fit`"
 conventions = [
@@ -1674,13 +1674,13 @@ b = "Wykładnik wysokości nad stanem przepływu zerowego (beta według WMO)"
 h0 = "Stan przepływu zerowego albo efektywnego przepływu zerowego (e według WMO)"
 
 [formulas.rating_curve.outputs]
-discharge_m3s = "Przepływ przy każdym stanie"
+discharge_m3_per_s = "Przepływ przy każdym stanie"
 
 [formulas.rating_curve.constraints]
 finite_discharge = "a (max(H) - H0)**b < 1.8e308: przepływ przy każdym stanie jest liczbą float64"
 
 [formulas.rating_curve_fit]
-en_sha256 = "8ce8ff2376b7013a776649efe43e23e70d28e94a634f261b95d562100bbd7fe9"
+en_sha256 = "69cf4d2baa1322c7c55cdba2191ebac725b03512dd4f80a4ff420b403c129cc8"
 title = "Krzywa natężenia przepływu Q = a (H - H0)^b dopasowana do par stan–przepływ metodą najmniejszych kwadratów na Q"
 validation = "brak: metoda najmniejszych kwadratów daje krzywą najbliższą pomiarom przepływu w wartościach Q; WMO-No. 1044 (rozdz. 1.12.2) nie podaje żadnej miary zgodności takiego dopasowania, a otwarty przykład obliczeniowy z pomiarami przepływu i dopasowanymi parametrami nie jest znany (WMO-No. 1044, Rantz 1982, Kennedy 1984)"
 conventions = [
@@ -1697,7 +1697,7 @@ assumptions = [
 
 [formulas.rating_curve_fit.variables]
 water_levels = "Stan wody H każdego pomiaru przepływu, w jednej jednostce stanów"
-discharges_m3s = "Przepływ zmierzony przy każdym stanie"
+discharges_m3_per_s = "Przepływ zmierzony przy każdym stanie"
 h0_initial = "Punkt startowy poszukiwania H0, poniżej każdego stanu"
 
 [formulas.rating_curve_fit.outputs]
@@ -2924,7 +2924,7 @@ wet_to = "Górna granica klasy wilgotnej (`wet`)"
 very_wet_to = "Górna granica klasy bardzo wilgotnej (`very_wet`)"
 
 [formulas.threshold_days]
-en_sha256 = "78cf16a0a700b0f575a0c70af4e68d57f764a091508636b589007182878e9723"
+en_sha256 = "1f4a6feaa97c48525dc225fe1e85c86e8598495754b891901f98731ef85d7ae1"
 title = "Dzień FD, przymrozkowy, mroźny, gorący i upalny oraz noc tropikalna dla jednej doby"
 validation = "brak: klasyfikacja doby"
 conventions = [
@@ -2934,13 +2934,13 @@ conventions = [
 ]
 
 [formulas.threshold_days.variables]
-tmax_c = "Maksymalna dobowa temperatura powietrza; NaN w dniu z brakiem danych"
-tmin_c = "Minimalna dobowa temperatura powietrza z tych samych dni; NaN w dniu z brakiem danych"
-frost_tmin_c = "Próg: dzień FD ma Tmin poniżej tej wartości"
-ice_tmax_c = "Próg: dzień mroźny ma Tmax poniżej tej wartości, a dzień przymrozkowy powyżej niej"
-summer_tmax_c = "Próg: dzień gorący ma Tmax powyżej tej wartości"
-hot_tmax_c = "Próg: dzień upalny ma Tmax powyżej tej wartości"
-tropical_tmin_c = "Próg: noc tropikalna ma Tmin powyżej tej wartości"
+tmax_degc = "Maksymalna dobowa temperatura powietrza; NaN w dniu z brakiem danych"
+tmin_degc = "Minimalna dobowa temperatura powietrza z tych samych dni; NaN w dniu z brakiem danych"
+frost_tmin_degc = "Próg: dzień FD ma Tmin poniżej tej wartości"
+ice_tmax_degc = "Próg: dzień mroźny ma Tmax poniżej tej wartości, a dzień przymrozkowy powyżej niej"
+summer_tmax_degc = "Próg: dzień gorący ma Tmax powyżej tej wartości"
+hot_tmax_degc = "Próg: dzień upalny ma Tmax powyżej tej wartości"
+tropical_tmin_degc = "Próg: noc tropikalna ma Tmin powyżej tej wartości"
 
 [formulas.threshold_days.outputs]
 frost = "1 w dniu FD"
@@ -2954,7 +2954,7 @@ tropical = "1 w przypadku nocy tropikalnej"
 the_same_days = "`tmax_c` i `tmin_c` obejmują te same dni, po jednej wartości każdej z nich na dzień"
 
 [formulas.degree_days]
-en_sha256 = "d58ce1bf307a881ec619174a6327a73aca9034798c262deffc0141ead30ac99f"
+en_sha256 = "a753b0a8348537216972cdfea79e3be94f04b56575670cb8718b103f545e2450"
 title = "Stopniodni wzrostu i grzania dla każdej doby"
 validation = "brak: wskaźnik średniej dobowej temperatury"
 conventions = [
@@ -2964,10 +2964,10 @@ conventions = [
 ]
 
 [formulas.degree_days.variables]
-tmean_c = "Średnia dobowa temperatura powietrza; NaN w dniu z brakiem danych"
-growing_base_c = "Temperatura bazowa stopniodni wzrostu"
-heating_base_c = "Temperatura odniesienia stopniodni grzania (polska „temperatura bazowa”)"
-heating_limit_c = "Próg grzania: doba jest dniem grzewczym, gdy Tm nie przekracza tej wartości (angielska „base temperature” Eurostatu, polska „temperatura graniczna”)"
+tmean_degc = "Średnia dobowa temperatura powietrza; NaN w dniu z brakiem danych"
+growing_base_degc = "Temperatura bazowa stopniodni wzrostu"
+heating_base_degc = "Temperatura odniesienia stopniodni grzania (polska „temperatura bazowa”)"
+heating_limit_degc = "Próg grzania: doba jest dniem grzewczym, gdy Tm nie przekracza tej wartości (angielska „base temperature” Eurostatu, polska „temperatura graniczna”)"
 
 [formulas.degree_days.outputs]
 growing_degree_days = "Stopniodni wzrostu każdej doby"
@@ -3270,9 +3270,9 @@ definition = "najdłuższy krok, na jaki tabela retencja–odpływ pozwala w dan
 convention = "warunek dla każdego odcinka tabeli jest ostrzejszy niż warunek NEH 630 dla całej krzywej, dt <= 2 S/O w każdym wierszu (krzywa robocza na prawo od linii równych wartości), który pozwala odpływowi przekroczyć kulminację dopływu przy tabeli o gwałtownie zmieniającym się nachyleniu (ADR-0008); ponad 100 podkroków lub więcej rzędnych niż limit jest odrzucane (`unstable_timestep`), podobnie jak odcinek bez retencji, do którego dochodzi obliczenie (`working_curve`)"
 
 [rules.level_pool_initial_outflow]
-en_sha256 = "a642cb9c306ee5cb46da32958f4f1046a4a7384df4458068347a664663c1f59b"
+en_sha256 = "5e2981f12526c4437f5d29267026521c0e4c4e055b7ce51058a024c5b859f4a9"
 title = "Odpływ początkowy w metodzie zbiornikowej"
-definition = "odpływ, z którym zbiorniki startują w stanie ustalonym: odpływ początkowy obliczenia (`routing_initial_state`), przyjmowany na końcu tabeli, gdy leży poza nią o co najwyżej 1e-9 największego odpływu z tabeli (co najmniej 1e-9 m³/s); dalej poza tabelą jest odrzucany (`initial_outflow_m3s`, minimum lub maksimum)"
+definition = "odpływ, z którym zbiorniki startują w stanie ustalonym: odpływ początkowy obliczenia (`routing_initial_state`), przyjmowany na końcu tabeli, gdy leży poza nią o co najwyżej 1e-9 największego odpływu z tabeli (co najmniej 1e-9 m³/s); dalej poza tabelą jest odrzucany (`initial_outflow_m3_per_s`, minimum lub maksimum)"
 convention = "tabela obejmuje obliczenie, nigdy nie stosuje się ekstrapolacji; wyjście poza tabelę wynika z zaokrągleń, a nie z danych"
 
 [rules.level_pool_stage]
@@ -3551,7 +3551,7 @@ definition = "`lag_one_correlation` szeregu po odjęciu zmiany, którą wskazał
 convention = "sprawdza założenie testu: nie zmienia żadnej wartości p ani decyzji; nie jest podawany, gdy reszta jest stała albo wynika tylko z zaokrąglenia wartości"
 
 [rules.duration_curve_days]
-en_sha256 = "02a06196d021b5d796b0ef82cca7e8490c24475aac6bcab49ee88873ee2edced"
+en_sha256 = "51854030cbe6fb5afeacf31309124d1af66fe7a3b400e477fe6d9a38a94d5352"
 title = "Dni ujęte w krzywej sum czasów trwania"
 definition = "dni, z których liczy się krzywą i klasy: wszystkie dni z wartością albo tylko dni jednego miesiąca kalendarzowego (`month`); ich liczba `n_values`, minimum, maksimum, średnia i mediana, krzywa w punktach `CURVE_PERCENTS` i tabela dla `exceedance_percents` (specyfikacja `exceedance_values`) oraz lata hydrologiczne tych dni (1 listopada – 31 października, nazwane rokiem ich końca): `first_year`, `last_year` i `period_years`"
 convention = "krzywa z całego okresu, ze wszystkich dni zapisu (Searcy 1959, s. 3; WMO-No. 1029, § 6.1); dzień, którego wartość jest NaN lub nie jest liczbą skończoną, nie ma wartości i jest pomijany, a nie uzupełniany; krzywa miesiąca obejmuje ten miesiąc kalendarzowy z każdego roku; daty ściśle rosną, jedna wartość na dobę"

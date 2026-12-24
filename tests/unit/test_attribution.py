@@ -214,20 +214,20 @@ class TestRecognition:
 class TestFiles:
     """The CSV columns and ``ATTRIBUTION.txt`` of DEV-20.5."""
 
-    TABLE = "time_min,discharge_m3s\n0,0.5\n10,2.5\n20,1.0\n"
+    TABLE = "time_min,discharge_m3_per_s\n0,0.5\n10,2.5\n20,1.0\n"
 
     def test_a_line_per_cell_from_the_first_data_row_down(self):
         text = csv_with_attribution(self.TABLE, Attribution.of("imgw"))
 
         assert text.splitlines() == [
-            "time_min,discharge_m3s,attribution,terms_notice",
+            "time_min,discharge_m3_per_s,attribution,terms_notice",
             f"0,0.5,{IMGW_SOURCE},{TERMS_DANEPUBLICZNE}",
             f"10,2.5,{IMGW_PROCESSED},",
             "20,1.0,,",
         ]
 
     def test_a_short_table_joins_the_rest_into_its_last_cell(self, tmp_path):
-        two_rows = "time_min,discharge_m3s\n0,0.5\n10,2.5\n"
+        two_rows = "time_min,discharge_m3_per_s\n0,0.5\n10,2.5\n"
         path = tmp_path / "short.csv"
         path.write_text(
             csv_with_attribution(two_rows, Attribution.of("imgw") | ATLAS),
@@ -236,7 +236,7 @@ class TestFiles:
 
         table = read_table(path)
 
-        assert table.data["discharge_m3s"] == ["0.5", "2.5"]
+        assert table.data["discharge_m3_per_s"] == ["0.5", "2.5"]
         merged = Attribution.of("imgw") | ATLAS
         assert table.attribution.to_dict() == merged.to_dict()
 
@@ -251,7 +251,7 @@ class TestFiles:
 
         table = read_table(path)
 
-        assert table.columns == ("time_min", "discharge_m3s")
+        assert table.columns == ("time_min", "discharge_m3_per_s")
         assert table.attribution.lines == (IMGW_SOURCE, IMGW_PROCESSED)
 
     def test_attribution_txt_merges_with_the_file_already_there(self):
@@ -571,7 +571,7 @@ class TestFilesOfCommands:
         inflow = tmp_path / "inflow.csv"
         inflow.write_text(
             csv_with_attribution(
-                "time_min,discharge_m3s\n0,0\n10,5\n20,12\n30,6\n40,2\n50,0\n",
+                "time_min,discharge_m3_per_s\n0,0\n10,5\n20,12\n30,6\n40,2\n50,0\n",
                 ATLAS,
             ),
             encoding="utf-8",

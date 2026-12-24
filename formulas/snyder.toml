@@ -413,7 +413,7 @@ low = 0.0
 low_inclusive = false
 
 [[outputs]]
-name = "standard_peak_discharge_m3s"
+name = "standard_peak_discharge_m3_per_s"
 unit = "m3/s per mm"
 kind = "real"
 symbol = "q_p"
@@ -424,7 +424,7 @@ low = 0.0
 low_inclusive = false
 
 [[outputs]]
-name = "peak_discharge_m3s"
+name = "peak_discharge_m3_per_s"
 unit = "m3/s per mm"
 kind = "real"
 symbol = "q_{pR}"

@@ -99,7 +99,7 @@ def test_properties_of_the_routing(inputs):
 @given(inputs=strategies(MANNING_NORMAL_FLOW))
 @example(  # a subnormal depth, which representable_flow refuses: no scaling then
     inputs={
-        "discharge_m3s": 5e-324,
+        "discharge_m3_per_s": 5e-324,
         "slope_m_per_m": 0.015625,
         "bottom_width_m": 1.0,
         "side_slope_m_per_m": 0.0,
@@ -126,30 +126,30 @@ def grids(draw) -> dict[str, object]:
     slope = draw(st.floats(min_value=1e-4, max_value=0.05))
     width = draw(st.floats(min_value=1.0, max_value=1000.0))
     return {
-        "inflow_m3s": draw(arrays(np.float64, count, elements=flows)),
+        "inflow_m3_per_s": draw(arrays(np.float64, count, elements=flows)),
         "timestep_min": convert(courant * dx / celerity, "s", "min"),
         "length_km": convert(dx * subreaches, "m", "km"),
         "slope_m_per_m": slope,
         "celerity_m_per_s": celerity,
         "top_width_m": width,
-        "reference_discharge_m3s": reynolds * dx * width * slope * celerity,
+        "reference_discharge_m3_per_s": reynolds * dx * width * slope * celerity,
         "subreaches": subreaches,
-        "initial_outflow_m3s": draw(flows),
+        "initial_outflow_m3_per_s": draw(flows),
     }
 
 
 @given(inputs=grids())
 @example(  # subnormal volumes: the residual's floor of the smallest normal float
     inputs={
-        "inflow_m3s": np.array([5e-324, 5e-324]),
+        "inflow_m3_per_s": np.array([5e-324, 5e-324]),
         "timestep_min": 0.5333333333333333,
         "length_km": 0.001,
         "slope_m_per_m": 0.03125,
         "celerity_m_per_s": 0.0625,
         "top_width_m": 1.0,
-        "reference_discharge_m3s": 0.001953125,
+        "reference_discharge_m3_per_s": 0.001953125,
         "subreaches": 1,
-        "initial_outflow_m3s": 0.0,
+        "initial_outflow_m3_per_s": 0.0,
     }
 )
 def test_properties_inside_the_window(inputs):
@@ -179,12 +179,12 @@ def test_a_border_of_the_window_rounds_to_zero_weights():
     run = muskingum_cunge_route(inflow, 5.0, 0.3, 0.001, 0.3, 10.0, 0.63, 1, 0.0)
 
     assert run.c_current == 0.0
-    assert run.outflow_m3s.min() >= 0.0
+    assert run.outflow_m3_per_s.min() >= 0.0
     expected = [0.0]
     for previous in inflow[:-1]:
         expected.append(0.3 * previous + 0.7 * expected[-1])
     assert_within(
-        run.outflow_m3s,
+        run.outflow_m3_per_s,
         expected,
         rel=1e-14,
         abs=1e-12,
@@ -226,7 +226,7 @@ def test_a_wave_as_long_as_its_diffusion_length_has_no_top():
         reason="Ponce's weights (C + D - 1, 1 + C - D, 1 - C + D) / (1 + C + D) at C = "
         "D = 200, computed from K and X = -99.5 with a few roundings",
     )
-    assert run.outflow_m3s.min() >= 0.0
+    assert run.outflow_m3_per_s.min() >= 0.0
 
 
 def test_a_long_steady_inflow_stays_steady():
@@ -236,7 +236,7 @@ def test_a_long_steady_inflow_stays_steady():
     run = muskingum_cunge_route(inflow, 10.0, 3.0, 0.001, 1.0, 20.0, 30.0, 3, 0.001)
 
     assert_within(
-        run.outflow_m3s,
+        run.outflow_m3_per_s,
         inflow,
         rel=1e-14,
         reason="the weights sum to 1 to rounding and c_outflow < 1 damps the error of "
@@ -269,7 +269,7 @@ def test_a_wider_section_or_flatter_banks_carry_the_flow_shallower(narrow, wide)
     the conveyance below the root finder's resolution, so the spec declares no
     monotonicity in them and the typical range is checked here."""
     base = {
-        "discharge_m3s": 10.0,
+        "discharge_m3_per_s": 10.0,
         "slope_m_per_m": 0.001,
         "bottom_width_m": 4.0,
         "side_slope_m_per_m": 2.0,
@@ -358,13 +358,13 @@ def test_the_reach_routes_through_the_formulas():
     parameters = result.parameters
     step = inflow.timestep_min / parameters["substeps"]
     run = muskingum_cunge_route(
-        inflow.refined(parameters["substeps"]).discharge_m3s,
+        inflow.refined(parameters["substeps"]).discharge_m3_per_s,
         step,
         6.0,
         0.001,
         parameters["celerity_m_per_s"],
         parameters["top_width_m"],
-        parameters["reference_discharge_m3s"],
+        parameters["reference_discharge_m3_per_s"],
         parameters["subreaches"],
         0.0,
     )
@@ -374,8 +374,8 @@ def test_the_reach_routes_through_the_formulas():
         "manning_normal_flow": MANNING_NORMAL_FLOW.formula_version,
     }
     assert (
-        result.outflow.discharge_m3s.tolist()
-        == run.outflow_m3s[:: parameters["substeps"]].tolist()
+        result.outflow.discharge_m3_per_s.tolist()
+        == run.outflow_m3_per_s[:: parameters["substeps"]].tolist()
     )
     assert result.storage_end_m3 == run.storage_end_m3
     assert (parameters["x"], parameters["k_min"]) == (run.x, run.k_min)

@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Names of fields: the present ones are written ([ADR-0091](decisions/0091-the-present-field-names-are-written.md), Nogat DAT)
+
+| Before | Now | Where |
+|---|---|---|
+| `…_m3s` (`discharge_m3s`, `outflow_m3s`, `peak_m3s`, `inflow_peak_m3s`, `peak_discharge_m3s`…) | `…_m3_per_s` | results of `hydrograph`, `report`, `route`, `hydrometrics rating-curve`; `hydrolog-network/1`; the tables of `route` |
+| `ordinates_m3s_per_mm`, `peak_discharge_m3s_per_mm`, `uh_discharge_m3s_per_mm`, `uh_peak_discharge_m3s_per_mm` | `…_m3_per_s_per_mm` | results of `uh`, `hydrograph generate` |
+| `peak_attenuation_pct`, `frequency_pct`, `cumulative_frequency_pct`, `forest_pct`, `urban_pct`, `added_pct` | `…_percent` | results and notices of `route`; `hydrometrics water-level-zones`; a watershed |
+| `tp_hours`, `k_hours` | `tp_h`, `k_h` | `LutzCalculationResult` |
+
+- **Migration:** read the new field first and the old one of a stored result after it. Hydrolog reads the old names of networks, watersheds, hydrograph tables and rating files for good. In Python the old attributes and arguments work until 0.23.0, with the warning `Deprecated`.
+- **BREAKING: the options replaced by the convention of the command line are gone** (the table below: `--first-year`, `--values`, `--x`…), in the command line, `run_command`, `hydrolog.operations`, MCP and REST. `--bbox` of `soil hsg-stats` needs `--crs`.
+- **BREAKING: a network with `hietogram_type` is refused** (`former_name`); rename the field to `hyetograph_type`.
+- The envelope of a run that read files has `provenance.inputs`, and `PROVENANCE.json` stands beside every CSV a `route` command writes (DAT-7.1). The lines of such a CSV end in CRLF (DAT-6.2).
+- `computation_version`: `route lag`, `muskingum`, `muskingum-cunge`, `cascade`, `level-pool` and `network` 5, `route schematic` 3; `uh scs` 2, `uh nash`, `uh clark` and `uh snyder` 3; `hydrograph generate`, `report generate`, `hydrometrics rating-curve` and `water-level-zones` 4; `soil hsg-stats` 3. No number of a result changed.
+
 ### Names of options: one convention (Nogat AGI §3, DEV-8.2)
 
 | Old | New | Commands |

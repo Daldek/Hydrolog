@@ -482,7 +482,7 @@ def csv_with_attribution(text: str, attribution: AttributionLike) -> str:
     Parameters
     ----------
     text : str
-        The table: a header and at least one data row, comma separated, LF line ends
+        The table: a header and at least one data row, comma separated, CRLF line ends
         (Hydrolog's tables, ``Hydrograph.to_table``).
     attribution : AttributionLike
         The lines of the table's data.
@@ -490,7 +490,7 @@ def csv_with_attribution(text: str, attribution: AttributionLike) -> str:
     Returns
     -------
     str
-        The table with the two columns, LF line ends and a final one.
+        The table with the two columns, CRLF line ends and a final one.
 
     Raises
     ------
@@ -510,7 +510,7 @@ def csv_with_attribution(text: str, attribution: AttributionLike) -> str:
         f"{row},{_cell(line)},{_cell(term)}"
         for row, line, term in zip(data, lines, terms, strict=True)
     ]
-    return "\n".join(out) + "\n"
+    return "\r\n".join(out) + "\r\n"
 
 
 def lines_of_columns(columns: Mapping[str, Sequence[object]]) -> Attribution:

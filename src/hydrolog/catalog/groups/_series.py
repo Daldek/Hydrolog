@@ -12,7 +12,7 @@ This module is not a command group: it is not listed in
 
 from __future__ import annotations
 
-from szkarpawa import MergedOptions, Option, year_range
+from szkarpawa import Option
 
 VALUES = Option(
     name="values",
@@ -113,34 +113,6 @@ DATED_ONE_OF: tuple[tuple[str, ...], ...] = (
 )
 """Exactly one of: inline values with dates, or a file with its two columns."""
 
-_FIRST_YEAR = Option(
-    name="first_year",
-    type="integer",
-    description_pl=(
-        "Pierwszy rok hydrologiczny okresu (XI–X, nazwany rokiem, w którym się "
-        "kończy); domyślnie pierwszy rok z danymi. Zalecany okres to co najmniej 30 "
-        "lat."
-    ),
-    description=(
-        "First hydrological year of the period (Nov–Oct, named after the year in "
-        "which it ends); by default the first year with a value. At least 30 years "
-        "are recommended."
-    ),
-    minimum=1,
-)
-
-_LAST_YEAR = Option(
-    name="last_year",
-    type="integer",
-    description_pl=(
-        "Ostatni rok hydrologiczny okresu; domyślnie ostatni rok z danymi."
-    ),
-    description=(
-        "Last hydrological year of the period; by default the last year with a value."
-    ),
-    minimum=1,
-)
-
 YEARS = Option(
     name="years",
     type="years",
@@ -154,10 +126,9 @@ YEARS = Option(
         "they end): `1991-2020`, `1991-`, `-2020` or `2024`; by default every year "
         "with a value. At least 30 years are recommended."
     ),
-    merges=MergedOptions((_FIRST_YEAR, _LAST_YEAR), year_range),
 )
 """The reference period of a dated series, one range of hydrological years; the whole
-record by default. It replaces ``first_year`` and ``last_year`` (Nogat AGI-3.13)."""
+record by default (Nogat AGI-3.13)."""
 
 MIN_YEAR_DAYS_OPTION = Option(
     name="min_year_days",

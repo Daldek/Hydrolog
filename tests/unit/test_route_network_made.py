@@ -91,9 +91,11 @@ class TestTheSummary:
         entry = {node["id"]: node for node in result.nodes}["A"]
         expected = reference().hydrograph
         assert result.timestep_min == 5.0
-        np.testing.assert_array_equal(entry["discharge_m3s"], expected.discharge_m3s)
+        np.testing.assert_array_equal(
+            entry["discharge_m3_per_s"], expected.discharge_m3_per_s
+        )
         np.testing.assert_array_equal(entry["times_min"], expected.times_min)
-        assert entry["peak_m3s"] == expected.peak_discharge_m3s
+        assert entry["peak_m3_per_s"] == expected.peak_discharge_m3_per_s
         used = entry["parameters"]
         assert used["total_mm"] == 45.0 and used["area_km2"] == 12.0
         assert used["cn"] == 75 and used["tc_min"] == 90.0
@@ -102,7 +104,7 @@ class TestTheSummary:
             isinstance(value, int | float) and not isinstance(value, bool)
             for value in used.values()
         ), "numbers only: the names of the model and of the shape are in the document"
-        assert "model" not in entry and "peak_attenuation_pct" not in entry
+        assert "model" not in entry and "peak_attenuation_percent" not in entry
 
     def test_a_given_source_and_a_made_one_share_a_document_and_a_step(self):
         content = document(
@@ -198,10 +200,9 @@ class TestTheTables:
         output = route_network(network=stream(), output_dir=directory)
 
         expected = reference().hydrograph
-        table = Hydrograph(expected.times_min, expected.discharge_m3s).to_table()
-        assert (directory / "hydrolog_node-hydrograph_A.csv").read_text(
-            encoding="utf-8"
-        ) == table
+        table = Hydrograph(expected.times_min, expected.discharge_m3_per_s).to_table()
+        written = directory / "hydrolog_node-hydrograph_A.csv"
+        assert written.read_bytes() == table.encode()
         assert sorted(path.name for path in output.files) == [
             "hydrolog_node-hydrograph_A.csv",
             "hydrolog_node-hydrograph_OUT.csv",
@@ -214,7 +215,7 @@ class TestBadDocuments:
         ("content", "reason", "facts"),
         [
             (
-                stream(times_min=[0, 10], discharge_m3s=[0, 1]),
+                stream(times_min=[0, 10], discharge_m3_per_s=[0, 1]),
                 "conflict",
                 {"node_id": "A", "field": "times_min"},
             ),

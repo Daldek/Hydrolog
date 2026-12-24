@@ -524,7 +524,7 @@ cala). Hydrolog liczy odpływ z CN ważonego.
 <!-- TODO spec: the weighted runoff of NEH 630 ch. 10 (p. 10-11), the area-weighted mean of the runoff of each soil-cover complex; not computed by Hydrolog -->
 
 **Przykład: jak bardzo CN zależy od gleby (dane umowne).** W zlewni Kamiennika lasy zajmują
-57,4 %, a zabudowa 1 % powierzchni (pola `forest_pct` i `urban_pct` pliku przykładu). Przyjmijmy
+57,4 %, a zabudowa 1 % powierzchni (pola `forest_percent` i `urban_percent` pliku przykładu). Przyjmijmy
 dla ilustracji, że pozostałe 41,6 % to zboża w dobrym stanie, a zabudowa to działki ¼ akra, i
 policzmy CN zlewni dla dwóch wariantów gleb: wszystkie w grupie B albo wszystkie w grupie C (CN
 części z tabeli w podrozdziale 3.5).

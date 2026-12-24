@@ -129,7 +129,7 @@ class TestItIsTheGenerator:
         )
         assert isinstance(flood, Hydrograph)
         np.testing.assert_array_equal(
-            flood.discharge_m3s, expected.hydrograph.discharge_m3s
+            flood.discharge_m3_per_s, expected.hydrograph.discharge_m3_per_s
         )
         np.testing.assert_array_equal(flood.times_min, expected.hydrograph.times_min)
         assert flood.start_min == 0.0 and flood.timestep_min == 5.0
@@ -457,7 +457,7 @@ class TestTheDocument:
             uh_params={"n": 3.0, "k": 48.0, "k_unit": "min"},
         ).generate(RAIN, amc=AMC.III)
         np.testing.assert_array_equal(
-            flood.discharge_m3s, expected.hydrograph.discharge_m3s
+            flood.discharge_m3_per_s, expected.hydrograph.discharge_m3_per_s
         )
 
     @pytest.mark.parametrize(

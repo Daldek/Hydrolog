@@ -130,14 +130,14 @@ def test_scs_properties(inputs):
 @example(  # subnormal products: 0.5 x 5e-324 rounds to 0, the volume to none
     inputs={
         "effective_precip_mm": np.array([0.5]),
-        "unit_hydrograph_m3s": np.array([5e-324, 5e-324]),
+        "unit_hydrograph_m3_per_s": np.array([5e-324, 5e-324]),
         "timestep_min": 5.0,
     }
 )
 @example(  # subnormal products: 5e-324 x 1.5 rounds up to 1e-323, the volume by 1/3
     inputs={
         "effective_precip_mm": np.array([5e-324]),
-        "unit_hydrograph_m3s": np.array([1.5, 1.5]),
+        "unit_hydrograph_m3_per_s": np.array([1.5, 1.5]),
         "timestep_min": 5.0,
     }
 )
@@ -159,7 +159,7 @@ def test_snyder_properties(inputs):
     inputs={
         "area_km2": 5e-324,
         "time_to_peak_min": 16.0,
-        "peak_discharge_m3s": 5e-324,
+        "peak_discharge_m3_per_s": 5e-324,
         "timestep_min": 5.0,
         "total_duration_min": 60.0,
     }
@@ -199,7 +199,10 @@ def test_the_scs_table_read_is_the_data_file():
 
 def _volume_mm(result, area_km2: float) -> float:
     return float(
-        np.sum(result.ordinates_m3s) * result.timestep_min * 60.0 / (area_km2 * 1000.0)
+        np.sum(result.ordinates_m3_per_s)
+        * result.timestep_min
+        * 60.0
+        / (area_km2 * 1000.0)
     )
 
 
@@ -221,7 +224,7 @@ def test_scs_steps_at_and_beyond_the_neh_bound():
         left=0.0,
         right=0.0,
     )
-    assert np.array_equal(on.ordinates_m3s, sampled * on.peak_discharge_m3s)
+    assert np.array_equal(on.ordinates_m3_per_s, sampled * on.peak_discharge_m3_per_s)
 
     with pytest.warns(UhSubsteps) as caught:
         beyond = scs_unit_hydrograph(45.3, 69.9, 12.0)
@@ -239,7 +242,7 @@ def test_scs_steps_at_and_beyond_the_neh_bound():
         abs=0.003,
         reason="the conservation unit_volume of the spec scs",
     )
-    assert beyond.ordinates_m3s[0] == beyond.ordinates_m3s[-1] == 0.0
+    assert beyond.ordinates_m3_per_s[0] == beyond.ordinates_m3_per_s[-1] == 0.0
     assert_within(
         beyond.time_to_peak_min,
         6.0 + 0.6 * 69.9,
@@ -270,7 +273,7 @@ def test_the_scs_wrapper_computes_through_the_spec():
     unit = SCSUnitHydrograph(area_km2=45.0, tc_min=90.0)
     result = unit.generate(10.0)
 
-    assert result.peak_discharge_m3s == unit.peak_discharge(10.0)
+    assert result.peak_discharge_m3_per_s == unit.peak_discharge(10.0)
     assert result.time_to_peak_min == unit.time_to_peak(10.0)
     assert result.time_base_min == unit.time_base(10.0)
     assert result.lag_time_min == unit.lag_time_min
@@ -295,7 +298,7 @@ def test_snyder_shape_refuses_an_exponent_outside_its_bracket(peak):
 
     assert caught.value.details["reason"] == "precondition_failed"
     assert caught.value.details["constraint"] == "root_bracketed"
-    assert caught.value.details["option"] == "peak_discharge_m3s"
+    assert caught.value.details["option"] == "peak_discharge_m3_per_s"
 
 
 def test_snyder_shape_a_million_ordinates_hold_their_volume():
@@ -307,8 +310,10 @@ def test_snyder_shape_a_million_ordinates_hold_their_volume():
     step = 2.0**-10
     result = snyder_shape(45.3, 426.0, 1.0664561043776108, step, 999_999 * step)
 
-    assert result.ordinates_m3s.size == 1_000_000
-    depth_mm = math.fsum(result.ordinates_m3s.tolist()) * step * 60.0 / (45.3 * 1000.0)
+    assert result.ordinates_m3_per_s.size == 1_000_000
+    depth_mm = (
+        math.fsum(result.ordinates_m3_per_s.tolist()) * step * 60.0 / (45.3 * 1000.0)
+    )
     assert_within(
         depth_mm,
         1.0,
@@ -327,7 +332,7 @@ def test_the_snyder_wrapper_computes_through_the_specs():
         result = unit.generate(timestep_min=30.0)
     found = snyder_parameters(100.0, 15.0, 8.0, 1.5, 0.6, unit.standard_duration_min)
     shape = snyder_shape(
-        100.0, found.time_to_peak_min, found.peak_discharge_m3s, 30.0, 1.0
+        100.0, found.time_to_peak_min, found.peak_discharge_m3_per_s, 30.0, 1.0
     )
     end = gamma(
         a=shape.shape_exponent + 1.0,
@@ -371,7 +376,7 @@ def test_clark_steps_at_and_beyond_the_stability_bound():
     every ordinate is the mean of two inflows; a hundredth more makes it negative.
     """
     on = clark_unit_hydrograph(90.0, 10.0, 45.3, 20.0, 20.0, 160.0)
-    assert on.ordinates_m3s.min() >= 0.0
+    assert on.ordinates_m3_per_s.min() >= 0.0
 
     for step in (20.0 * (1.0 + 2e-9), 20.2):
         with pytest.raises(InvalidParameterError) as caught:
@@ -389,8 +394,10 @@ def test_clark_a_million_ordinates_hold_their_volume():
     step = 2.0**-10
     result = clark_unit_hydrograph(120.0, 60.0, 45.3, step, 3.0 * step, 999_999 * step)
 
-    assert result.ordinates_m3s.size == 1_000_000
-    depth_mm = math.fsum(result.ordinates_m3s.tolist()) * step * 60.0 / (45.3 * 1000.0)
+    assert result.ordinates_m3_per_s.size == 1_000_000
+    depth_mm = (
+        math.fsum(result.ordinates_m3_per_s.tolist()) * step * 60.0 / (45.3 * 1000.0)
+    )
     assert_within(
         depth_mm,
         1.0,
@@ -412,7 +419,7 @@ def test_the_clark_wrapper_computes_through_the_spec():
     found = clark_unit_hydrograph(60.0, 30.0, 45.0, 5.0, 30.0, 60.0 + 150.0 + 30.0)
 
     assert used == {"clark": CLARK.formula_version}
-    assert np.array_equal(result.ordinates_m3s, found.ordinates_m3s)
+    assert np.array_equal(result.ordinates_m3_per_s, found.ordinates_m3_per_s)
     with pytest.warns(OutsideUnverifiedRange):
         ClarkIUH(tc_min=60.0, r_min=6.0).generate_iuh(timestep_min=5.0)
 
@@ -472,8 +479,10 @@ def test_nash_a_million_ordinates_hold_their_volume():
     end = 999_999 * step
     result = nash_unit_hydrograph(2.55, 42.0, 45.3, step, step, end)
 
-    assert result.ordinates_m3s.size == 1_000_000
-    depth_mm = math.fsum(result.ordinates_m3s.tolist()) * step * 60.0 / (45.3 * 1000.0)
+    assert result.ordinates_m3_per_s.size == 1_000_000
+    depth_mm = (
+        math.fsum(result.ordinates_m3_per_s.tolist()) * step * 60.0 / (45.3 * 1000.0)
+    )
     assert_within(
         depth_mm,
         float(gammainc(2.55, end / 42.0)),
@@ -530,7 +539,7 @@ def test_the_nash_wrapper_computes_through_the_spec():
         "nash_iuh": NASH_IUH.formula_version,
         "nash_iuh_peak": NASH_IUH_PEAK.formula_version,
     }
-    assert np.array_equal(result.ordinates_m3s, found.ordinates_m3s)
+    assert np.array_equal(result.ordinates_m3_per_s, found.ordinates_m3_per_s)
     assert result.lag_time_min == cascade.lag_time_min == 90.0
     assert iuh.times_min[-1] == 450.0
     assert iuh.ordinates_per_min[12] == cascade.ordinate(60.0)

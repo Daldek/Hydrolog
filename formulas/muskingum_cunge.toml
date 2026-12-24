@@ -19,18 +19,18 @@ units = "homogeneous"
 symmetries = []
 
 [properties.monotonic]
-inflow_m3s = 1
-initial_outflow_m3s = 1
+inflow_m3_per_s = 1
+initial_outflow_m3_per_s = 1
 
 [[properties.scalings]]
 name = "discharge"
 
 [properties.scalings.inputs]
-inflow_m3s = 1.0
-initial_outflow_m3s = 1.0
+inflow_m3_per_s = 1.0
+initial_outflow_m3_per_s = 1.0
 
 [properties.scalings.outputs]
-outflow_m3s = 1.0
+outflow_m3_per_s = 1.0
 storage_start_m3 = 1.0
 storage_end_m3 = 1.0
 storage_steady_m3 = 1.0
@@ -44,14 +44,14 @@ rel = 0.0
 name = "time"
 
 [properties.scalings.inputs]
-inflow_m3s = -1.0
+inflow_m3_per_s = -1.0
 timestep_min = 1.0
 celerity_m_per_s = -1.0
-reference_discharge_m3s = -1.0
-initial_outflow_m3s = -1.0
+reference_discharge_m3_per_s = -1.0
+initial_outflow_m3_per_s = -1.0
 
 [properties.scalings.outputs]
-outflow_m3s = -1.0
+outflow_m3_per_s = -1.0
 k_min = 1.0
 
 [properties.scalings.tolerance]
@@ -63,15 +63,15 @@ rel = 0.0
 name = "length"
 
 [properties.scalings.inputs]
-inflow_m3s = 3.0
+inflow_m3_per_s = 3.0
 length_km = 1.0
 celerity_m_per_s = 1.0
 top_width_m = 1.0
-reference_discharge_m3s = 3.0
-initial_outflow_m3s = 3.0
+reference_discharge_m3_per_s = 3.0
+initial_outflow_m3_per_s = 3.0
 
 [properties.scalings.outputs]
-outflow_m3s = 3.0
+outflow_m3_per_s = 3.0
 dx_m = 1.0
 storage_start_m3 = 3.0
 storage_end_m3 = 3.0
@@ -87,7 +87,7 @@ name = "discharge_per_width"
 
 [properties.scalings.inputs]
 top_width_m = 1.0
-reference_discharge_m3s = 1.0
+reference_discharge_m3_per_s = 1.0
 
 [properties.scalings.outputs]
 
@@ -147,7 +147,7 @@ citation = "Cunge, J.A. (1969). On the subject of a flood propagation computatio
 access = "author-provided"
 
 [[variables]]
-name = "inflow_m3s"
+name = "inflow_m3_per_s"
 symbol = "I_t"
 unit = "m3/s"
 kind = "real_array"
@@ -301,7 +301,7 @@ access = "open"
 locator = "10 to 200 m in the tests of the reach and of the networks (tests/unit/test_routing_cunge.py, tests/unit/test_operations_route_network.py); NEH 630 examples 17-4 and 17-5, 44.6 and 738.3 ft (13.6 and 225 m)"
 
 [[variables]]
-name = "reference_discharge_m3s"
+name = "reference_discharge_m3_per_s"
 symbol = "Q"
 unit = "m3/s"
 kind = "real"
@@ -351,7 +351,7 @@ access = "open"
 locator = "1 to 4 distance steps in the tests of the reach (tests/unit/test_routing_cunge.py); 1 and 2 in NEH 630 examples 17-4 and 17-5"
 
 [[variables]]
-name = "initial_outflow_m3s"
+name = "initial_outflow_m3_per_s"
 symbol = "O_0"
 unit = "m3/s"
 kind = "real"
@@ -418,7 +418,7 @@ access = "open"
 locator = "the grid's scalars and the water it holds must be among them; exp(700), about 1.0e304, is one"
 
 [[outputs]]
-name = "outflow_m3s"
+name = "outflow_m3_per_s"
 unit = "m3/s"
 kind = "real_array"
 symbol = "O_t"
@@ -578,7 +578,7 @@ test = "the window |c dt - D| <= dx <= c dt + D: constraint nonnegative_weights 
 [[traps]]
 name = "gap_propagation"
 description = "A gap (NaN) that propagates through a sum, a convolution or a moving window."
-test = "type cases inflow_m3s-nan_element and inflow_m3s-inf_element: a gap is refused, the recurrence would carry it to every later ordinate"
+test = "type cases inflow_m3_per_s-nan_element and inflow_m3_per_s-inf_element: a gap is refused, the recurrence would carry it to every later ordinate"
 
 [[traps]]
 name = "many_small_terms"

@@ -206,7 +206,7 @@ class TestExamples:
                 if Path(r["path"]).parent == directory
             }
             assert here, "a directory output lists the files it received"
-            assert set(os.listdir(directory)) == here, "nothing else is left there"
+            assert set(os.listdir(directory)) == {*here, "PROVENANCE.json"}
         if not outputs:
             assert listed == []
 

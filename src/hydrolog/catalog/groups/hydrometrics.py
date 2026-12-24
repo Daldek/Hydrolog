@@ -93,13 +93,13 @@ COMMANDS: tuple[Command, ...] = (
                 "first_year": 2020,
                 "last_year": 2023,
                 "reference_level": 75.0,
-                "reference_discharge_m3s": 4.345,
+                "reference_discharge_m3_per_s": 4.345,
                 "periods": [
                     {
                         "first_year": 2020,
                         "last_year": 2020,
                         "n_pairs": 366,
-                        "discharge_at_reference_m3s": 4.33883,
+                        "discharge_at_reference_m3_per_s": 4.33883,
                     }
                 ],
             },
@@ -121,7 +121,6 @@ COMMANDS: tuple[Command, ...] = (
             Option(
                 name="discharges_m3_per_s",
                 type="number_list",
-                deprecated_names=("discharges",),
                 description_pl="Przepływy Q zmierzone przy stanach `water_levels`.",
                 description="Discharges Q measured at the levels `water_levels`.",
                 unit="m3/s",
@@ -294,7 +293,7 @@ COMMANDS: tuple[Command, ...] = (
                 "years_per_period": 2,
             },
         ),
-        computation_version=3,
+        computation_version=4,
     ),
     Command(
         name="hydrometrics water-level-zones",
@@ -410,6 +409,6 @@ COMMANDS: tuple[Command, ...] = (
                 "bin_width": 10,
             },
         ),
-        computation_version=3,
+        computation_version=4,
     ),
 )

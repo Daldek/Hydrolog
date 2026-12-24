@@ -1,6 +1,6 @@
 {
   "command": "route schematic",
-  "computation_version": 2,
+  "computation_version": 3,
   "cases": [
     {
       "name": "example-1",
@@ -361,7 +361,7 @@
                   "source": "given"
                 },
                 {
-                  "name": "reference_discharge_m3s",
+                  "name": "reference_discharge_m3_per_s",
                   "value": 12.0,
                   "unit": "m3/s",
                   "source": "given"
@@ -404,7 +404,7 @@
                   "source": "computed"
                 },
                 {
-                  "name": "outflow_max_m3s",
+                  "name": "outflow_max_m3_per_s",
                   "value": 27.17,
                   "unit": "m3/s",
                   "source": "computed"
@@ -504,7 +504,7 @@
         },
         "notices": []
       },
-      "sha256": "0c97f3d75a16df7c71023676394ca6772e09bd4b621f5a89b9d57ff2e6030653"
+      "sha256": "88e6ec192a6a67bbe31a2fa632d82d95c95da40980912f80f531a4b820b119e0"
     },
     {
       "name": "example-3",
@@ -927,7 +927,7 @@
                   "source": "computed"
                 },
                 {
-                  "name": "outflow_max_m3s",
+                  "name": "outflow_max_m3_per_s",
                   "value": 100.0,
                   "unit": "m3/s",
                   "source": "computed"
@@ -1027,7 +1027,7 @@
         },
         "notices": []
       },
-      "sha256": "e9570751ff6580379b58b33d5296874f1a3009d79f6cd35e30bb4c43892bcb3d"
+      "sha256": "eb1ed6521ce1517d32121a59c6169dbdaa55e91e24fe3d6acdaf02d20f6a4d72"
     },
     {
       "name": "error-no-outlet",

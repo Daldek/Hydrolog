@@ -53,7 +53,7 @@ from szkarpawa.nogat_formulas import (
     convert,
 )
 
-from hydrolog._field_names import PresentName
+from hydrolog._field_names import FormerName
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.runoff._uh_specs import (
     AREA,
@@ -111,9 +111,9 @@ class SnyderParameters(JsonResultMixin):
         Lag tLR of the duration D [min] (tL for D = tD).
     time_to_peak_min : float
         Time to peak tpR = tLR + D / 2 from the beginning of the rainfall [min].
-    standard_peak_discharge_m3s : float
+    standard_peak_discharge_m3_per_s : float
         Peak qp of the standard duration [m³/s per mm].
-    peak_discharge_m3s : float
+    peak_discharge_m3_per_s : float
         Peak qpR of the duration D [m³/s per mm].
     time_base_min : float
         Base tb of the triangle of the peak qpR that holds 1 mm [min].
@@ -125,13 +125,13 @@ class SnyderParameters(JsonResultMixin):
     standard_duration_min: float
     adjusted_lag_time_min: float
     time_to_peak_min: float
-    standard_peak_discharge_m3s: float
-    peak_discharge_m3s: float
+    standard_peak_discharge_m3_per_s: float
+    peak_discharge_m3_per_s: float
     time_base_min: float
     width_50_min: float
     width_75_min: float
 
-    peak_discharge_m3_per_s = PresentName("peak_discharge_m3s")
+    peak_discharge_m3s = FormerName("peak_discharge_m3_per_s")
 
 
 @dataclass(frozen=True)
@@ -144,13 +144,13 @@ class SnyderShape(JsonResultMixin):
         Exponent K of the curve [-].
     times_min : NDArray[np.float64]
         Times of the ordinates, from the beginning of the rainfall [min].
-    ordinates_m3s : NDArray[np.float64]
+    ordinates_m3_per_s : NDArray[np.float64]
         Ordinates [m³/s per mm], holding 1 mm over the watershed.
     """
 
     shape_exponent: float
     times_min: NDArray[np.float64]
-    ordinates_m3s: NDArray[np.float64]
+    ordinates_m3_per_s: NDArray[np.float64]
 
 
 @dataclass
@@ -162,7 +162,7 @@ class SnyderUHResult(JsonResultMixin):
     ----------
     times_min : NDArray[np.float64]
         Time values [min].
-    ordinates_m3s : NDArray[np.float64]
+    ordinates_m3_per_s : NDArray[np.float64]
         Unit hydrograph ordinates [m³/s per mm].
     area_km2 : float
         Watershed area [km²].
@@ -176,7 +176,7 @@ class SnyderUHResult(JsonResultMixin):
         Adjusted lag time tLR [min] of the rainfall duration.
     time_to_peak_min : float
         Time to peak tpR [min] of the rainfall duration (tp for tD).
-    peak_discharge_m3s : float
+    peak_discharge_m3_per_s : float
         Largest ordinate [m³/s per mm]: qpR up to the sampling of the curve at the
         time step.
     time_base_min : float
@@ -194,21 +194,21 @@ class SnyderUHResult(JsonResultMixin):
     """
 
     times_min: NDArray[np.float64]
-    ordinates_m3s: NDArray[np.float64]
+    ordinates_m3_per_s: NDArray[np.float64]
     area_km2: float
     length_km: float
     centroid_length_km: float
     lag_time_min: float
     adjusted_lag_time_min: float
     time_to_peak_min: float
-    peak_discharge_m3s: float
+    peak_discharge_m3_per_s: float
     time_base_min: float
     duration_min: float
     standard_duration_min: float
     ct: float
     cp: float
 
-    peak_discharge_m3_per_s = PresentName("peak_discharge_m3s")
+    peak_discharge_m3s = FormerName("peak_discharge_m3_per_s")
 
     @property
     def n_steps(self) -> int:
@@ -254,8 +254,8 @@ def _parameters(x: Values) -> dict[str, float]:
         "standard_duration_min": convert(standard, "h", "min"),
         "adjusted_lag_time_min": convert(adjusted, "h", "min"),
         "time_to_peak_min": convert(adjusted + duration / 2.0, "h", "min"),
-        "standard_peak_discharge_m3s": peak,
-        "peak_discharge_m3s": adjusted_peak,
+        "standard_peak_discharge_m3_per_s": peak,
+        "peak_discharge_m3_per_s": adjusted_peak,
         "time_base_min": convert(base, "h", "min"),
         "width_50_min": convert(SNYDER.constant("width_50") / per_area, "h", "min"),
         "width_75_min": convert(SNYDER.constant("width_75") / per_area, "h", "min"),
@@ -292,7 +292,7 @@ def _standard_duration_min(
 def _triangle_volume(x: Values, out: Values) -> float:
     """Return the depth of the triangle of qpR and tb, less 1 mm."""
     seconds = convert(out.real("time_base_min"), "min", "s")
-    volume_m3 = out.real("peak_discharge_m3s") * seconds / 2.0
+    volume_m3 = out.real("peak_discharge_m3_per_s") * seconds / 2.0
     per_mm_m3 = convert(x.real("area_km2"), "km2", "m2") * convert(1.0, "mm", "m")
     return volume_m3 / per_mm_m3 - 1.0
 
@@ -315,8 +315,8 @@ def _standard_duration(run: Callable[..., Values]) -> None:
             at.real("time_to_peak_min"), tl + td / 2.0, rel=1e-14, reason=reason
         )
         assert_within(
-            at.real("peak_discharge_m3s"),
-            out.real("standard_peak_discharge_m3s"),
+            at.real("peak_discharge_m3_per_s"),
+            out.real("standard_peak_discharge_m3_per_s"),
             rel=1e-14,
             reason=reason,
         )
@@ -348,8 +348,8 @@ def _decimal_parameters(inputs: dict[str, float]) -> dict[str, float]:
             "width_75_min": 440 * widths,
         }
         found = {name: float(value * 60) for name, value in hours.items()}
-        found["standard_peak_discharge_m3s"] = float(peak)
-        found["peak_discharge_m3s"] = float(adjusted_peak)
+        found["standard_peak_discharge_m3_per_s"] = float(peak)
+        found["peak_discharge_m3_per_s"] = float(adjusted_peak)
     return found
 
 
@@ -569,14 +569,14 @@ SNYDER: Final = FormulaSpec(
             physical=Range(low=0.0, low_inclusive=False),
         ),
         Output(
-            name="standard_peak_discharge_m3s",
+            name="standard_peak_discharge_m3_per_s",
             unit="m3/s per mm",
             symbol="q_p",
             description="Peak of the standard duration.",
             physical=Range(low=0.0, low_inclusive=False),
         ),
         Output(
-            name="peak_discharge_m3s",
+            name="peak_discharge_m3_per_s",
             unit="m3/s per mm",
             symbol="q_{pR}",
             description="Peak of the duration D.",
@@ -887,7 +887,7 @@ def _volume_log(exponent: float) -> float:
     return float(gammaln(exponent)) + exponent * (1.0 - math.log(exponent))
 
 
-def _target(area_km2: float, time_to_peak_min: float, peak_m3s: float) -> float:
+def _target(area_km2: float, time_to_peak_min: float, peak_m3_per_s: float) -> float:
     """Return -ln(qpR tpR / (A x 1 mm)), the value of the volume's logarithm for K.
 
     One quotient, so that scaling the area and the peak, or the times and the peak,
@@ -900,27 +900,27 @@ def _target(area_km2: float, time_to_peak_min: float, peak_m3s: float) -> float:
     """
     volume_m3 = convert(area_km2, "km2", "m2") * convert(1.0, "mm", "m")
     seconds = convert(time_to_peak_min, "min", "s")
-    return math.log(volume_m3 / (peak_m3s * seconds))
+    return math.log(volume_m3 / (peak_m3_per_s * seconds))
 
 
-def _bracketed(area_km2: float, time_to_peak_min: float, peak_m3s: float) -> bool:
+def _bracketed(area_km2: float, time_to_peak_min: float, peak_m3_per_s: float) -> bool:
     """Return whether the root K of the volume lies in the bracket of its search."""
     try:
-        target = _target(area_km2, time_to_peak_min, peak_m3s)
+        target = _target(area_km2, time_to_peak_min, peak_m3_per_s)
     except (ArithmeticError, ValueError):  # a quotient float64 cannot hold
         return False
     lowest, highest = _EXPONENTS
     return _volume_log(highest) <= target <= _volume_log(lowest)
 
 
-def _exponent(area_km2: float, time_to_peak_min: float, peak_m3s: float) -> float:
+def _exponent(area_km2: float, time_to_peak_min: float, peak_m3_per_s: float) -> float:
     """Return the exponent K of the curve that holds 1 mm, of bracketed inputs.
 
     The logarithm of Γ(K) (e / K)^K falls from +∞ to -∞ as K grows (its derivative
     is ψ(K) - ln K < 0), so a bracketed volume has one root; Brent's method finds it
     in ln K.
     """
-    target = _target(area_km2, time_to_peak_min, peak_m3s)
+    target = _target(area_km2, time_to_peak_min, peak_m3_per_s)
     lowest, highest = (math.log(e) for e in _EXPONENTS)
     found = brentq(
         lambda log_k: _volume_log(math.exp(log_k)) - target,
@@ -934,7 +934,9 @@ def _exponent(area_km2: float, time_to_peak_min: float, peak_m3s: float) -> floa
 def _root_bracketed(x: Values) -> bool:
     """Return whether the precondition root_bracketed holds."""
     return _bracketed(
-        x.real("area_km2"), x.real("time_to_peak_min"), x.real("peak_discharge_m3s")
+        x.real("area_km2"),
+        x.real("time_to_peak_min"),
+        x.real("peak_discharge_m3_per_s"),
     )
 
 
@@ -968,7 +970,7 @@ def _shape(x: Values) -> dict[str, object]:
     narrower than the step from vanishing in underflow.
     """
     area, step = x.real("area_km2"), x.real("timestep_min")
-    tp, peak = x.real("time_to_peak_min"), x.real("peak_discharge_m3s")
+    tp, peak = x.real("time_to_peak_min"), x.real("peak_discharge_m3_per_s")
     exponent = _exponent(area, tp, peak)
     times = np.arange(cast(int, _count(x)), dtype=np.float64) * step
     ratio = times[1:] / tp
@@ -980,14 +982,14 @@ def _shape(x: Values) -> dict[str, object]:
     return {
         "shape_exponent": exponent,
         "times_min": times,
-        "ordinates_m3s": weights * scale,
+        "ordinates_m3_per_s": weights * scale,
     }
 
 
 def _shape_volume(x: Values, out: Values) -> float:
     """Return the depth the ordinates hold over the watershed, less 1 mm."""
     seconds = convert(x.real("timestep_min"), "min", "s")
-    volume_m3 = math.fsum(out.array("ordinates_m3s")) * seconds
+    volume_m3 = math.fsum(out.array("ordinates_m3_per_s")) * seconds
     per_mm_m3 = convert(x.real("area_km2"), "km2", "m2") * convert(1.0, "mm", "m")
     return volume_m3 / per_mm_m3 - 1.0
 
@@ -995,7 +997,7 @@ def _shape_volume(x: Values, out: Values) -> float:
 _KZGW_SHAPE: Final = {
     "area_km2": 45.3,
     "time_to_peak_min": 425.99309176111075,
-    "peak_discharge_m3s": 1.0664561043776108,
+    "peak_discharge_m3_per_s": 1.0664561043776108,
     "timestep_min": 60.0,
     "total_duration_min": 2640.0,
 }
@@ -1003,13 +1005,13 @@ _KZGW_SHAPE: Final = {
 
 
 def _volume_identity(run: Callable[..., Values]) -> None:
-    for point in ({}, _KZGW_SHAPE, {"peak_discharge_m3s": 0.1}):
+    for point in ({}, _KZGW_SHAPE, {"peak_discharge_m3_per_s": 0.1}):
         out = run(**point)
         exponent = out.real("shape_exponent")
         inputs = {**SNYDER_SHAPE.base_point(), **point}
         seconds = convert(cast(float, inputs["time_to_peak_min"]), "min", "s")
         volume = (
-            cast(float, inputs["peak_discharge_m3s"])
+            cast(float, inputs["peak_discharge_m3_per_s"])
             * seconds
             * math.gamma(exponent)
             * (math.e / exponent) ** exponent
@@ -1029,7 +1031,7 @@ def _gamma_density(run: Callable[..., Values]) -> None:
         exponent = out.real("shape_exponent")
         inputs = {**SNYDER_SHAPE.base_point(), **point}
         tp = cast(float, inputs["time_to_peak_min"])
-        times, ordinates = out.array("times_min"), out.array("ordinates_m3s")
+        times, ordinates = out.array("times_min"), out.array("ordinates_m3_per_s")
         density = gamma(a=exponent + 1.0, scale=tp / exponent).pdf(times)
         assert_within(
             ordinates / ordinates.max(),
@@ -1044,7 +1046,7 @@ def _gamma_density(run: Callable[..., Values]) -> None:
 
 def _peak_at_its_time(run: Callable[..., Values]) -> None:
     out = run(time_to_peak_min=420.0, timestep_min=30.0)
-    ordinates = out.array("ordinates_m3s")
+    ordinates = out.array("ordinates_m3_per_s")
     assert out.array("times_min")[int(np.argmax(ordinates))] == 420.0
 
 
@@ -1106,7 +1108,7 @@ SNYDER_SHAPE: Final = FormulaSpec(
             ),
         ),
         Variable(
-            name="peak_discharge_m3s",
+            name="peak_discharge_m3_per_s",
             symbol="q_{pR}",
             unit="m3/s per mm",
             description="Peak of the unit hydrograph (the spec snyder).",
@@ -1171,7 +1173,7 @@ SNYDER_SHAPE: Final = FormulaSpec(
             physical=Range(low=0.0),
         ),
         Output(
-            name="ordinates_m3s",
+            name="ordinates_m3_per_s",
             unit="m3/s per mm",
             kind="real_array",
             symbol="q_k",
@@ -1205,8 +1207,8 @@ SNYDER_SHAPE: Final = FormulaSpec(
                 citation="Hydrolog's bracket of the root of the volume of the curve",
                 locator="Brent's method on ln K from 1e-12 to 1e12",
             ),
-            satisfied={"peak_discharge_m3s": 1.0664561043776108},
-            violated={"peak_discharge_m3s": 1.0e-12},
+            satisfied={"peak_discharge_m3_per_s": 1.0664561043776108},
+            violated={"peak_discharge_m3_per_s": 1.0e-12},
         ),
         Constraint(
             name="grid_representable",
@@ -1227,11 +1229,11 @@ SNYDER_SHAPE: Final = FormulaSpec(
                 name="time",
                 inputs={
                     "time_to_peak_min": 1,
-                    "peak_discharge_m3s": -1,
+                    "peak_discharge_m3_per_s": -1,
                     "timestep_min": 1,
                     "total_duration_min": 1,
                 },
-                outputs={"times_min": 1, "ordinates_m3s": -1},
+                outputs={"times_min": 1, "ordinates_m3_per_s": -1},
                 tolerance=Tolerance(
                     rel=1e-14,
                     abs=1e-300,
@@ -1242,8 +1244,8 @@ SNYDER_SHAPE: Final = FormulaSpec(
             ),
             Scaling(
                 name="area",
-                inputs={"area_km2": 1, "peak_discharge_m3s": 1},
-                outputs={"ordinates_m3s": 1},
+                inputs={"area_km2": 1, "peak_discharge_m3_per_s": 1},
+                outputs={"ordinates_m3_per_s": 1},
                 tolerance=Tolerance(
                     rel=1e-14,
                     abs=1e-300,
@@ -1348,7 +1350,7 @@ SNYDER_SHAPE: Final = FormulaSpec(
 def snyder_shape(
     area_km2: float,
     time_to_peak_min: float,
-    peak_discharge_m3s: float,
+    peak_discharge_m3_per_s: float,
     timestep_min: float,
     total_duration_min: float,
 ) -> SnyderShape:
@@ -1385,7 +1387,7 @@ def snyder_shape(
         SNYDER_SHAPE,
         area_km2=area_km2,
         time_to_peak_min=time_to_peak_min,
-        peak_discharge_m3s=peak_discharge_m3s,
+        peak_discharge_m3_per_s=peak_discharge_m3_per_s,
         timestep_min=timestep_min,
         total_duration_min=total_duration_min,
     )
@@ -1393,7 +1395,7 @@ def snyder_shape(
     return SnyderShape(
         shape_exponent=out.real("shape_exponent"),
         times_min=out.array("times_min"),
-        ordinates_m3s=out.array("ordinates_m3s"),
+        ordinates_m3_per_s=out.array("ordinates_m3_per_s"),
     )
 
 
@@ -1401,7 +1403,7 @@ SPECS: Final = (SNYDER, SNYDER_SHAPE)
 """The Tier A formulas of the module."""
 
 # The refusal of the precondition names the option it is about (``details.option``)
-constraint_option(SNYDER_SHAPE, "root_bracketed", "peak_discharge_m3s")
+constraint_option(SNYDER_SHAPE, "root_bracketed", "peak_discharge_m3_per_s")
 
 
 # --- the interface of earlier versions ------------------------------------------------
@@ -1444,7 +1446,7 @@ class SnyderUH:
     --------
     >>> uh = SnyderUH(area_km2=100.0, L_km=15.0, Lc_km=8.0)
     >>> result = uh.generate(timestep_min=30.0)
-    >>> print(f"Peak: {result.peak_discharge_m3s:.2f} m³/s per mm")
+    >>> print(f"Peak: {result.peak_discharge_m3_per_s:.2f} m³/s per mm")
     Peak: 2.62 m³/s per mm
     """
 
@@ -1595,7 +1597,7 @@ class SnyderUH:
         float
             Peak qp, or qpR of another duration [m³/s per mm].
         """
-        return self.parameters(duration_min).peak_discharge_m3s
+        return self.parameters(duration_min).peak_discharge_m3_per_s
 
     def time_base_hours(self, duration_min: float | None = None) -> float:
         """
@@ -1708,17 +1710,17 @@ class SnyderUH:
         InvalidParameterError
             If a spec refuses an input (``details.reason``), or no unit hydrograph
             of 1 mm has the peak qpR at tpR (precondition ``root_bracketed`` of
-            ``snyder_shape``, ``details.option`` ``peak_discharge_m3s``).
+            ``snyder_shape``, ``details.option`` ``peak_discharge_m3_per_s``).
 
         Examples
         --------
         >>> uh = SnyderUH(area_km2=100.0, L_km=15.0, Lc_km=8.0)
         >>> result = uh.generate(timestep_min=30.0)
-        >>> print(f"Peak: {result.peak_discharge_m3s:.2f} m³/s per mm")
+        >>> print(f"Peak: {result.peak_discharge_m3_per_s:.2f} m³/s per mm")
         Peak: 2.62 m³/s per mm
         """
         found = self.parameters(duration_min)
-        tp, qp = found.time_to_peak_min, found.peak_discharge_m3s
+        tp, qp = found.time_to_peak_min, found.peak_discharge_m3_per_s
         if total_duration_min is None:
             # In x = t / tpR the curve is proportional to x^K exp(-K x), the density
             # of the gamma distribution of the shape K + 1 and the rate K: the share
@@ -1732,14 +1734,14 @@ class SnyderUH:
         duration = found.standard_duration_min if duration_min is None else duration_min
         return SnyderUHResult(
             times_min=shape.times_min,
-            ordinates_m3s=shape.ordinates_m3s,
+            ordinates_m3_per_s=shape.ordinates_m3_per_s,
             area_km2=self.area_km2,
             length_km=self.L_km,
             centroid_length_km=self.Lc_km,
             lag_time_min=found.lag_time_min,
             adjusted_lag_time_min=found.adjusted_lag_time_min,
             time_to_peak_min=tp,
-            peak_discharge_m3s=float(np.max(shape.ordinates_m3s)),
+            peak_discharge_m3_per_s=float(np.max(shape.ordinates_m3_per_s)),
             time_base_min=found.time_base_min,
             duration_min=duration,
             standard_duration_min=found.standard_duration_min,

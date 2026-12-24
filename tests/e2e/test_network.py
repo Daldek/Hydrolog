@@ -430,7 +430,7 @@ def test_a_network_file_with_its_files_opens_every_node_type(tab: Tab) -> None:
     rating = load_rating(rating_file=FIXTURES / "pond_rating.csv")
     assert "rating_file" not in nodes["D"]
     assert nodes["D"]["storage_m3"] == rating.storage_m3.tolist()
-    assert nodes["D"]["outflow_m3s"] == rating.outflow_m3s.tolist()
+    assert nodes["D"]["outflow_m3_per_s"] == rating.outflow_m3_per_s.tolist()
     assert rating.stage_m is not None
     assert nodes["D"]["stage_m"] == rating.stage_m.tolist()
     inflows = read_table(FIXTURES / "network_inflows.csv")

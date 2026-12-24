@@ -61,7 +61,7 @@ hyetograph = BetaHyetograph(alpha=2.0, beta=5.0).generate(
 generator = HydrographGenerator(area_km2=45.3, cn=72, tc_min=68.5)
 result = generator.generate(hyetograph)
 
-print(f"Qmax: {result.peak_discharge_m3s:.2f} m³/s")
+print(f"Qmax: {result.peak_discharge_m3_per_s:.2f} m³/s")
 print(f"Time to peak: {result.time_to_peak_min} min")
 print(f"Volume: {result.total_volume_m3:.0f} m³")
 ```
@@ -367,7 +367,7 @@ print(f"tc = {tc:.1f} min")
 
 **Acceptance criteria:**
 - [x] `hydrolog.routing`: `Hydrograph` (regular-step discharge table) and `Reach`, the template of a routing element (steady-state or given initial outflow, extension of the time axis until the outflow has settled, volume balance with the storage of the reach)
-- [x] Hydrograph in and out as a table `time_min`, `discharge_m3s` (inline lists or a file; `--output` writes the outflow, with `--check` and `--force`)
+- [x] Hydrograph in and out as a table `time_min`, `discharge_m3_per_s` (inline lists or a file; `--output` writes the outflow, with `--check` and `--force`)
 - [x] Lag: `LagReach`, command `route lag`
 - [x] Muskingum with sub-reaches inside the positivity window: `MuskingumReach`, command `route muskingum`
 - [x] Muskingum-Cunge with constant coefficients (the NRCS form, section or celerity, accuracy and rise-time rules): `MuskingumCungeReach`, command `route muskingum-cunge`
@@ -389,7 +389,7 @@ print(f"tc = {tc:.1f} min")
 - [ ] Section „Hydrogram zlewni” in three steps (Zlewnia: the watershed with CN, also read from a `WatershedParameters` JSON; Hietogram: the rainfall; Hydrogram: the UH model with the tc method it needs, then the SCS-CN losses); a valid change recomputes after 250 ms through `hydrograph generate`, and only the newest response is shown
 - [ ] The section starts empty; the guide's worked example (Kamiennik at Świerzawa, a typed depth of 100 mm in 12 h) shows 52,15 m³/s at 6:40 and 938 146 m³; switching the tc method, the AMC and the UH model gives the runs of the mockup
 - [ ] The depth of a design hyetograph is typed, and for Euler II the depth-duration curve of one probability; no hydrograph is computed until it is given ([ADR-0083](decisions/0083-a-design-rainfall-takes-a-typed-depth.md))
-- [ ] Charts: the hydrograph with the hyetograph, the cumulative P, F and Pe, and the unit hydrograph of the run (`uh_times_min`, `uh_discharge_m3s_per_mm`); a table, the balance, the parameters and the notices in Polish
+- [ ] Charts: the hydrograph with the hyetograph, the cumulative P, F and Pe, and the unit hydrograph of the run (`uh_times_min`, `uh_discharge_m3_per_s_per_mm`); a table, the balance, the parameters and the notices in Polish
 - [ ] An invalid value (e.g. CN 150) shows on its field and keeps the last result, marked; ten fast edits send at most two runs and show the last
 - [ ] The CLI line shown under the result, run by the CLI, gives the same peak
 
@@ -467,7 +467,7 @@ print(f"tc = {tc:.1f} min")
 - [x] `format_command` and `parse_command` (in `hydrolog`; Szkarpawa's since 0.13.0, [ADR-0080](decisions/0080-hydrolog-on-szkarpawa.md)): every catalog example survives `format_command(parse_command(call))` and runs
 - [x] Every notice code in the registry `NOTICES` with its level, English template and `details` keys; no notice of any catalog example is `user_warning`
 - [x] `route schematic` returns `hydrolog-network-schematic/1` without values, equal to `RoutingNetwork.schematic()`
-- [x] `hydrograph generate` returns `uh_times_min` and `uh_discharge_m3s_per_mm`; the UH ordinates convolved with Pe give Q
+- [x] `hydrograph generate` returns `uh_times_min` and `uh_discharge_m3_per_s_per_mm`; the UH ordinates convolved with Pe give Q
 - [x] `gui serve` is in `commands list` and `commands schema`, absent from MCP `tools/list` and from the index of `AGENTS.md`, which stays within 16 KiB
 
 #### US-G09: Building a network as in HEC-HMS

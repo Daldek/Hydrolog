@@ -332,7 +332,6 @@ COMMANDS: tuple[Command, ...] = (
             Option(
                 name="gauges",
                 type="object_list",
-                deprecated_names=("stations",),
                 description_pl=(
                     'Posterunki opadowe jako obiekty `{"name": ..., "x": ..., '
                     '"y": ..., "precipitation_mm": ...}` (opcjonalnie '
@@ -347,7 +346,6 @@ COMMANDS: tuple[Command, ...] = (
             Option(
                 name="gauges_file",
                 type="path",
-                deprecated_names=("stations_file",),
                 path_role="input",
                 description_pl=(
                     "Plik CSV (nagłówek `name,x,y,precipitation_mm[,elevation_m]`) "

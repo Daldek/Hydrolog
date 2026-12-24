@@ -37,7 +37,7 @@ studium. Każdy krok używa innej części pliku:
 | `cn` | 65 (AMC II) | straty SCS-CN (rozdz. 3, p. 3.11) |
 | `flow_path_length_km`, `flow_path_slope_m_per_m` | 15,88 km; 0,0114 m/m | czas koncentracji: Kirpich, część korytowa Kerby’ego–Kirpicha (rozdz. 4) |
 | `overland_length_km`, `overland_slope_m_per_m`, `retardance` | 0,3 km; 0,082 m/m; 0,4 | spływ po stoku w metodzie Kerby’ego–Kirpicha (rozdz. 4) |
-| `flow_path_equal_area_slope_m_per_m`, `Lc_km`, `manning_n`, `urban_pct`, `forest_pct` | 0,00848 m/m; 6,76 km; 0,035; 1 %; 57,4 % | parametry Nasha metodą Lutza (rozdz. 5, p. 5.6) |
+| `flow_path_equal_area_slope_m_per_m`, `Lc_km`, `manning_n`, `urban_percent`, `forest_percent` | 0,00848 m/m; 6,76 km; 0,035; 1 %; 57,4 % | parametry Nasha metodą Lutza (rozdz. 5, p. 5.6) |
 
 Wartości geometryczne pochodzą z Hydrografu (granica zlewni, droga spływu i spadki z NMT GUGiK);
 pozostałe są przyjęciami omówionymi w poprzednich rozdziałach: CN 65 dla warunków przeciętnych w
@@ -270,7 +270,7 @@ przepływów dobowych (rozdziały 7 i 10):
 
 ```sh
 statystyk series homogeneity --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --value-column Q --date-column date
-statystyk series trend --values 9.5,7.5,26.3,37.0,13.8,5.05,22.0,8.62,9.85,24.9,33.4,64.7,17.6,11.2,13.3,26.2,11.2,8.3,13.7,28.6,18.2,94.9,6.68,6.7,24.5,13.1,13.4,3.74,9.9,42.2,15.5,9.0,8.98,6.43,3.18,15.5,6.73,8.4,11.4,17.5,26.9,112.0,6.15,32.3,5.65,24.6,4.08,5.65,16.8,11.6,19.5,69.0,18.0,56.5,23.7,9.05,9.06,25.3,29.0,2.15,8.37,12.0,5.01,12.0,30.6,9.72,19.3,10.2,108.0,14.1 --years 1956,1957,1958,1959,1960,1961,1962,1963,1964,1965,1966,1967,1968,1969,1970,1971,1972,1973,1974,1975,1976,1977,1978,1979,1980,1981,1982,1983,1984,1985,1986,1987,1988,1989,1990,1991,1992,1993,1994,1995,1996,1997,1998,1999,2000,2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025
+statystyk series trend --values 9.5,7.5,26.3,37.0,13.8,5.05,22.0,8.62,9.85,24.9,33.4,64.7,17.6,11.2,13.3,26.2,11.2,8.3,13.7,28.6,18.2,94.9,6.68,6.7,24.5,13.1,13.4,3.74,9.9,42.2,15.5,9.0,8.98,6.43,3.18,15.5,6.73,8.4,11.4,17.5,26.9,112.0,6.15,32.3,5.65,24.6,4.08,5.65,16.8,11.6,19.5,69.0,18.0,56.5,23.7,9.05,9.06,25.3,29.0,2.15,8.37,12.0,5.01,12.0,30.6,9.72,19.3,10.2,108.0,14.1 --value-years 1956,1957,1958,1959,1960,1961,1962,1963,1964,1965,1966,1967,1968,1969,1970,1971,1972,1973,1974,1975,1976,1977,1978,1979,1980,1981,1982,1983,1984,1985,1986,1987,1988,1989,1990,1991,1992,1993,1994,1995,1996,1997,1998,1999,2000,2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025
 ```
 
 Połowy ciągu (1956–1990 i 1991–2025) nie różnią się istotnie: test Manna–Whitneya $p$ = 0,765,

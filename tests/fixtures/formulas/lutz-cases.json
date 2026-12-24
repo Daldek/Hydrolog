@@ -13,8 +13,8 @@
    "centroid_length_km": 2.7,
    "slope_m_per_m": 0.03,
    "manning_n": 0.025,
-   "urban_pct": 0.0,
-   "forest_pct": 33.6
+   "urban_percent": 0.0,
+   "forest_percent": 33.6
   },
   "expected": {
    "p1": 0.128,
@@ -58,8 +58,8 @@
    "centroid_length_km": 2.7,
    "slope_m_per_m": 0.03,
    "manning_n": 0.025,
-   "urban_pct": 0.0,
-   "forest_pct": 33.6
+   "urban_percent": 0.0,
+   "forest_percent": 33.6
   },
   "expected": {
    "peak_ordinate_per_h": 0.433,

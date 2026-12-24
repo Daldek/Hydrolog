@@ -34,7 +34,7 @@ Examples
 >>> storm = BlockHyetograph()
 >>> rain = storm.generate(total_mm=40.0, duration_min=60.0, timestep_min=10.0)
 >>> flood = CurveNumberRunoff(tc_min=90.0).hydrograph(rain, area, timestep_min=10.0)
->>> round(flood.peak_discharge_m3s, 2)
+>>> round(flood.peak_discharge_m3_per_s, 2)
 12.1
 """
 
@@ -56,7 +56,7 @@ from typing import (
     runtime_checkable,
 )
 
-from hydrolog._field_names import as_given, by_written_names
+from hydrolog._field_names import as_given, by_present_names
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.morphometry.watershed_params import (
     NASH_ESTIMATIONS,
@@ -263,7 +263,7 @@ def watershed_from_document(document: object) -> WatershedParameters:
         (``details.missing``) or the reason of the value, and ``details.field``.
     """
     given = as_object(document, "The watershed")
-    fields = by_written_names(given)
+    fields = by_present_names(given)
     with as_given(given):
         return _watershed(fields)
 
@@ -405,8 +405,8 @@ class CurveNumberRunoff:
         watershed; ``lutz`` is the Lutz method (Lutz 1984, after KZGW 2017) with the
         fields of :meth:`~hydrolog.morphometry.WatershedParameters.nash_parameters`:
         the length L of the longest flow path and the equal-area slope Jg of its
-        profile, ``Lc_km``, ``manning_n``, and ``urban_pct`` and ``forest_pct`` (0
-        when not set).
+        profile, ``Lc_km``, ``manning_n``, and ``urban_percent`` and ``forest_percent``
+        (0 when not set).
     clark_r_min : float, optional
         Clark storage constant ``R`` [min], > 0; for ``clark``, exactly one of it and
         ``clark_r_tc_ratio``.
@@ -758,7 +758,9 @@ class CurveNumberRunoff:
             uh_params=self._uh_params(tc_min, watershed),
         )
         result = generator.generate(rainfall, amc=self._moisture())
-        return Hydrograph(result.hydrograph.times_min, result.hydrograph.discharge_m3s)
+        return Hydrograph(
+            result.hydrograph.times_min, result.hydrograph.discharge_m3_per_s
+        )
 
     def _moisture(self) -> AMC:
         """Return the antecedent moisture condition as the enum of the library."""

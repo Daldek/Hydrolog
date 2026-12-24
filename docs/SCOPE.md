@@ -144,8 +144,8 @@ Their equations, ranges and sources are those of the specs ([`docs/FORMULAS.md`]
 - `overland_slope_m_per_m` - overland slope [m/m] (FAA, Kerby, Kerby-Kirpich)
 - `Lc_km` - distance to the catchment centroid [km] (Nash/Snyder)
 - `manning_n` - Manning coefficient (Nash)
-- `urban_pct` - percentage of built-up area [%] (Nash)
-- `forest_pct` - percentage of forest cover [%] (Nash)
+- `urban_percent` - percentage of built-up area [%] (Nash)
+- `forest_percent` - percentage of forest cover [%] (Nash)
 
 **WatershedParameters - fields added in v0.8.0 ([ADR-0019](decisions/0019-tc-from-the-inputs-its-source-defines.md)):**
 - `flow_path_length_km` - length of the longest flow path, from the hydraulically most distant point of the watershed to the outlet [km] (Kirpich, NRCS, Kerby-Kirpich)
@@ -312,7 +312,7 @@ The general statistics of a series moved to Statystyk in v0.14.0 (Nogat ECO-108,
 Lumped hydrologic routing of discharge hydrographs (storage and translation); water levels,
 inundation, backwater and structures stay with Hydraulik, HEC-RAS and IMGW HD.
 
-- `Hydrograph`: a discharge table at a regular time step (`time_min`, `discharge_m3s`), checked
+- `Hydrograph`: a discharge table at a regular time step (`time_min`, `discharge_m3_per_s`), checked
   as in [ADR-0008](decisions/0008-routing-conventions.md) (no resampling), with the volume under it; read from inline lists or a CSV/JSON
   file (`hydrolog.catalog.inputs.load_hydrograph`)
 - `Reach`: the template of a routing element (initial condition, extension of the time axis until
@@ -606,7 +606,7 @@ generator = HydrographGenerator(
 )
 result = generator.generate(precip)
 
-print(f"Qmax: {result.peak_discharge_m3s:.2f} m³/s")
+print(f"Qmax: {result.peak_discharge_m3_per_s:.2f} m³/s")
 print(f"Time to peak: {result.time_to_peak_min} min")
 ```
 

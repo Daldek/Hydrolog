@@ -1,6 +1,6 @@
 {
   "command": "route level-pool",
-  "computation_version": 4,
+  "computation_version": 5,
   "cases": [
     {
       "name": "example-1",
@@ -25,11 +25,11 @@
           },
           "timestep_min": 10.0,
           "extension_min": 770.0,
-          "inflow_peak_m3s": 40.0,
+          "inflow_peak_m3_per_s": 40.0,
           "inflow_time_to_peak_min": 60.0,
-          "outflow_peak_m3s": 18.935635310795124,
+          "outflow_peak_m3_per_s": 18.935635310795124,
           "outflow_time_to_peak_min": 120.0,
-          "peak_attenuation_pct": 52.66091172301219,
+          "peak_attenuation_percent": 52.66091172301219,
           "peak_delay_min": 60.0,
           "inflow_volume_m3": 239517.0,
           "outflow_volume_m3": 332800.3163474147,
@@ -37,12 +37,12 @@
           "storage_end_m3": 99213.70727463247,
           "balance_error_m3": 7.275957614183426e-11,
           "times_min": null,
-          "outflow_m3s": null,
+          "outflow_m3_per_s": null,
           "files": [
             {
               "path": "$CASE/outflow.csv",
-              "size_bytes": 2646,
-              "sha256": "beacd11e52d16b87431a4de170e60b5c461cdbeec294efe83b2328231bc377db",
+              "size_bytes": 2760,
+              "sha256": "9ae9b313f244a5188bdf58e60c4183992d3329a3b2a7dd046308378ef9dc745c",
               "status": "written"
             }
           ]
@@ -57,7 +57,7 @@
           }
         ]
       },
-      "sha256": "b87dc1b8b00da221cab79944fac0703df36af292209d79920a6d314a6742809d"
+      "sha256": "1778a343ff988bfb801f5f4320bd10704e7cf2c2fbc2cb16b4ab6dcf3a7ed31d"
     },
     {
       "name": "example-2",
@@ -117,11 +117,11 @@
           },
           "timestep_min": 10.0,
           "extension_min": 300.0,
-          "inflow_peak_m3s": 90.0,
+          "inflow_peak_m3_per_s": 90.0,
           "inflow_time_to_peak_min": 30.0,
-          "outflow_peak_m3s": 36.48081417898433,
+          "outflow_peak_m3_per_s": 36.48081417898433,
           "outflow_time_to_peak_min": 50.0,
-          "peak_attenuation_pct": 59.46576202335074,
+          "peak_attenuation_percent": 59.46576202335074,
           "peak_delay_min": 20.0,
           "inflow_volume_m3": 144000.0,
           "outflow_volume_m3": 143865.83215888584,
@@ -168,7 +168,7 @@
             360.0,
             370.0
           ],
-          "outflow_m3s": [
+          "outflow_m3_per_s": [
             0.0,
             0.9090909090909092,
             5.289256198347108,
@@ -219,7 +219,7 @@
           }
         ]
       },
-      "sha256": "b8db22e8e1ad72ad4cd2ac248d5ab5ce757d2b7be4de1dd0f36f9480357abff9"
+      "sha256": "2bd3a110d513284016a743662c3fd465f62c06a6e12043b9bba8af824d00cf93"
     },
     {
       "name": "subreaches",
@@ -272,11 +272,11 @@
           },
           "timestep_min": 10.0,
           "extension_min": 190.0,
-          "inflow_peak_m3s": 90.0,
+          "inflow_peak_m3_per_s": 90.0,
           "inflow_time_to_peak_min": 30.0,
-          "outflow_peak_m3s": 40.01226620556009,
+          "outflow_peak_m3_per_s": 40.01226620556009,
           "outflow_time_to_peak_min": 60.0,
-          "peak_attenuation_pct": 55.541926438266565,
+          "peak_attenuation_percent": 55.541926438266565,
           "peak_delay_min": 30.0,
           "inflow_volume_m3": 144000.0,
           "outflow_volume_m3": 143890.75371850823,
@@ -312,7 +312,7 @@
             250.0,
             260.0
           ],
-          "outflow_m3s": [
+          "outflow_m3_per_s": [
             0.0,
             0.2777777777777778,
             2.0370370370370368,
@@ -352,7 +352,7 @@
           }
         ]
       },
-      "sha256": "b9c9cfae6d1afb8112f14997c796c179bc0e5fb2c2926c26234a362d5aa1d3a4"
+      "sha256": "7017661f848948930ae59ab3f2b951ee24368f40bd3ea2c39c94220ae8340d45"
     },
     {
       "name": "without-stage",
@@ -404,11 +404,11 @@
           },
           "timestep_min": 10.0,
           "extension_min": 300.0,
-          "inflow_peak_m3s": 90.0,
+          "inflow_peak_m3_per_s": 90.0,
           "inflow_time_to_peak_min": 30.0,
-          "outflow_peak_m3s": 36.48081417898433,
+          "outflow_peak_m3_per_s": 36.48081417898433,
           "outflow_time_to_peak_min": 50.0,
-          "peak_attenuation_pct": 59.46576202335074,
+          "peak_attenuation_percent": 59.46576202335074,
           "peak_delay_min": 20.0,
           "inflow_volume_m3": 144000.0,
           "outflow_volume_m3": 143865.83215888584,
@@ -455,7 +455,7 @@
             360.0,
             370.0
           ],
-          "outflow_m3s": [
+          "outflow_m3_per_s": [
             0.0,
             0.9090909090909092,
             5.289256198347108,
@@ -506,7 +506,7 @@
           }
         ]
       },
-      "sha256": "4d0b923552df8b841c5dff6654b0f1831ef96027ba818b0f091cc7fee7fc46cc"
+      "sha256": "ff925613c39302f742458276911192a5f86e7a3c17a9708be7e585b42c057484"
     },
     {
       "name": "error-decreasing-storage-file",
