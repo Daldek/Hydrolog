@@ -1,6 +1,6 @@
 {
   "command": "stats regime",
-  "computation_version": 3,
+  "computation_version": 4,
   "cases": [
     {
       "name": "example-1",
@@ -83,6 +83,18 @@
             2021,
             2022,
             2023
+          ],
+          "years_with_missing_days": [
+            {
+              "year": 2021,
+              "days_with_data": 355,
+              "days_in_year": 365
+            },
+            {
+              "year": 2022,
+              "days_with_data": 360,
+              "days_in_year": 365
+            }
           ]
         },
         "notices": [
@@ -93,6 +105,23 @@
               "missing": 10,
               "total": 1821,
               "first_date": "2021-03-10"
+            }
+          },
+          {
+            "level": "warning",
+            "code": "years_with_missing_days",
+            "details": {
+              "count": 2,
+              "total": 5,
+              "years": [
+                2021,
+                2022
+              ],
+              "days_with_data": [
+                355,
+                360
+              ],
+              "fewest_days": 355
             }
           },
           {
@@ -107,7 +136,7 @@
           }
         ]
       },
-      "sha256": "d52fc18944188f7ca2873dc0fdec7328b69aeafa21d584c84ec7946bbea93329"
+      "sha256": "2e345a2d550850cd31d3a17b2c393361b15e7afcb90bf871c560b0683e98cd0c"
     },
     {
       "name": "inline-sparse",
@@ -163,7 +192,8 @@
           "2023-09-15",
           "2023-10-01",
           "2023-10-31"
-        ]
+        ],
+        "min_year_days": 1
       },
       "canonical": {
         "status": "ok",
@@ -235,6 +265,13 @@
           "seasonality_index": 0.3697051990276957,
           "hydrological_years": [
             2023
+          ],
+          "years_with_missing_days": [
+            {
+              "year": 2023,
+              "days_with_data": 24,
+              "days_in_year": 365
+            }
           ]
         },
         "notices": [
@@ -244,6 +281,21 @@
             "details": {
               "unit": "m3/s",
               "column": null
+            }
+          },
+          {
+            "level": "warning",
+            "code": "years_with_missing_days",
+            "details": {
+              "count": 1,
+              "total": 1,
+              "years": [
+                2023
+              ],
+              "days_with_data": [
+                24
+              ],
+              "fewest_days": 24
             }
           },
           {
@@ -258,7 +310,7 @@
           }
         ]
       },
-      "sha256": "d2d4571e6841dc5d69c16ba3b60c5aaec4e66e03f1e8e3e22858ff27bf1aa08b"
+      "sha256": "67bf6565a91cdb6f1ec866e089ff3645c984d43633055aded2addc95d902681b"
     },
     {
       "name": "period",
@@ -341,6 +393,18 @@
             2020,
             2021,
             2022
+          ],
+          "years_with_missing_days": [
+            {
+              "year": 2021,
+              "days_with_data": 355,
+              "days_in_year": 365
+            },
+            {
+              "year": 2022,
+              "days_with_data": 360,
+              "days_in_year": 365
+            }
           ]
         },
         "notices": [
@@ -351,6 +415,23 @@
               "missing": 10,
               "total": 1821,
               "first_date": "2021-03-10"
+            }
+          },
+          {
+            "level": "warning",
+            "code": "years_with_missing_days",
+            "details": {
+              "count": 2,
+              "total": 3,
+              "years": [
+                2021,
+                2022
+              ],
+              "days_with_data": [
+                355,
+                360
+              ],
+              "fewest_days": 355
             }
           },
           {
@@ -365,7 +446,7 @@
           }
         ]
       },
-      "sha256": "fdded4f3edbff95ad5d88993c0951fe7e5055c6403f624e15294d9bc2d0277b0"
+      "sha256": "fc179f5df52b2eaf1f5a9528eb28ba10a5d41619c19383319c96dadb03f388eb"
     },
     {
       "name": "error-missing-months",
@@ -379,7 +460,8 @@
           "2022-11-01",
           "2022-12-01",
           "2023-10-31"
-        ]
+        ],
+        "min_year_days": 1
       },
       "canonical": {
         "error": {
@@ -481,6 +563,18 @@
             2020,
             2021,
             2022
+          ],
+          "years_with_missing_days": [
+            {
+              "year": 2021,
+              "days_with_data": 355,
+              "days_in_year": 365
+            },
+            {
+              "year": 2022,
+              "days_with_data": 360,
+              "days_in_year": 365
+            }
           ]
         },
         "notices": [
@@ -506,6 +600,23 @@
             }
           },
           {
+            "level": "warning",
+            "code": "years_with_missing_days",
+            "details": {
+              "count": 2,
+              "total": 3,
+              "years": [
+                2021,
+                2022
+              ],
+              "days_with_data": [
+                355,
+                360
+              ],
+              "fewest_days": 355
+            }
+          },
+          {
             "level": "info",
             "code": "short_reference_period",
             "details": {
@@ -517,7 +628,7 @@
           }
         ]
       },
-      "sha256": "1e53891c425c8bf4fd1cc32105895f39b87b231bc064a58e5b826a69bb698c59"
+      "sha256": "89eeb2f4df1d7cedcdea76f2432a23a4c5c9401719b4c97a58e52fd3ee937b43"
     },
     {
       "name": "error-no-whole-year",
@@ -654,15 +765,136 @@
           "code": "calculation_error",
           "details": {
             "reason": "no_whole_year",
+            "min_year_days": 300,
             "cut_years": [
               2023
             ],
+            "short_years": [],
             "first_date": "2022-11-01",
             "last_date": "2022-12-31"
           }
         }
       },
-      "sha256": "ac97d2f4b879a5ccddf281820c907f5ac5edd0bab06ace4b11204b8e0baff24c"
+      "sha256": "7b60aa0b8d7bed59cf9f567fed9ce20003d18bcc15f82d61d34fff7473454c15"
+    },
+    {
+      "name": "every-day-of-a-year",
+      "options": {
+        "input_file": "tests/fixtures/station_daily.csv",
+        "value_column": "Q",
+        "date_column": "date",
+        "min_year_days": 366
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-stats-regime/1",
+          "first_year": 2019,
+          "last_year": 2023,
+          "period_years": 3,
+          "n_values": 1096,
+          "months": [
+            11,
+            12,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "monthly_mean": [
+            2.215222222222222,
+            3.3727956989247314,
+            4.699677419354838,
+            8.439294117647059,
+            12.67548387096774,
+            6.943333333333333,
+            9.218817204301075,
+            10.161555555555555,
+            4.224193548387097,
+            1.9036559139784945,
+            3.914222222222222,
+            1.4027956989247312
+          ],
+          "annual_mean": 5.744242700729926,
+          "parde": [
+            0.3856421703666406,
+            0.5871610714665916,
+            0.8181543963589223,
+            1.4691743641985513,
+            2.206641420174857,
+            1.2087465128259705,
+            1.6048794740392205,
+            1.7689982970713123,
+            0.7353786684274891,
+            0.33140241684714944,
+            0.6814165811143109,
+            0.24420898837482558
+          ],
+          "regime_type": {
+            "code": 4,
+            "criteria": {
+              "spring_month": 3,
+              "spring_coefficient": 2.206641420174857,
+              "summer_month": 6,
+              "summer_coefficient": 1.7689982970713123,
+              "nival_limits": [
+                1.3,
+                1.8
+              ],
+              "summer_rise": 1.0,
+              "nearly_equal": 0.95
+            }
+          },
+          "spring_share": 0.28659680967336437,
+          "seasonality_index": 0.5302276466355822,
+          "hydrological_years": [
+            2019,
+            2020,
+            2023
+          ],
+          "years_with_missing_days": []
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "missing_values_removed",
+            "details": {
+              "missing": 10,
+              "total": 1821,
+              "first_date": "2021-03-10"
+            }
+          },
+          {
+            "level": "info",
+            "code": "short_years_left_out",
+            "details": {
+              "count": 2,
+              "minimum": 366,
+              "years": [
+                2021,
+                2022
+              ]
+            }
+          },
+          {
+            "level": "info",
+            "code": "short_reference_period",
+            "details": {
+              "years": 3,
+              "first_year": 2019,
+              "last_year": 2023,
+              "minimum": 30
+            }
+          }
+        ]
+      },
+      "sha256": "40893b22181168756a998afe425fc8815f01dac8d321964364004a53d1103f98"
     }
   ]
 }

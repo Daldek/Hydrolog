@@ -6080,7 +6080,7 @@
     },
     "/stats/characteristic": {
       "post": {
-        "description": "First degree: min, mean and max of each hydrological year (Nov–Oct) and half-year; second degree: their highest, mean, median and lowest over the period (WWQ…NNQ, WWW…NNW). A daily series gives extremes of daily values, milder than IMGW-PIB's, of whole years. Flood quantiles: `statystyk series frequency`.\n\nRules: Give a daily series with dates, or `half_year_file` for IMGW-PIB's values. The period is the whole record unless `first_year`/`last_year` are given. Read `notices` and `labels`; results are in the series' unit.\n\nExample: hydrolog stats characteristic --input-file tests/fixtures/station_daily.csv --value-column Q --date-column date --parameter Q",
+        "description": "First degree: min, mean and max of each hydrological year (Nov–Oct) and half-year; second degree: their highest, mean, median and lowest over the period (WWQ…NNQ, WWW…NNW). A daily series gives extremes of daily values, milder than IMGW-PIB's, of years that count. Flood quantiles: `statystyk series frequency`.\n\nRules: Give a daily series with dates, or `half_year_file` for IMGW-PIB's values. The period is the whole record unless `first_year`/`last_year` are given. Read `notices` and `labels`; results are in the series' unit.\n\nExample: hydrolog stats characteristic --input-file tests/fixtures/station_daily.csv --value-column Q --date-column date --parameter Q",
         "operationId": "hydrolog_stats_characteristic",
         "requestBody": {
           "content": {
@@ -6160,6 +6160,13 @@
                   },
                   "last_year": {
                     "description": "Last hydrological year of the period; by default the last year with a value.",
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "min_year_days": {
+                    "default": 300,
+                    "description": "The least number of days with a value of a hydrological year of a daily series that has annual values. The default 300 is Statystyk's own limit, wider than those in use (329 to 350). 366 asks for every day: when a maximum must be known to be the highest of its year (KZGW 2017), or as in IMGW-PIB's characteristics. A year that the record begins or ends inside never has them.",
+                    "maximum": 366,
                     "minimum": 1,
                     "type": "integer"
                   },
@@ -6283,7 +6290,7 @@
     },
     "/stats/low-flow": {
       "post": {
-        "description": "Fits the Fisher–Tippett (GEV for minima) distribution to annual minima and gives low-flow quantiles (flow reached or undercut once in T years) with `intervals`. Use for low-flow frequency; floods: `statystyk series frequency`; drought events: `stats low-flow-sequences`.\n\nRules: Give a daily series with dates or `half_year_file`; years with a missing day are skipped. Check `notices`: `incomplete_years`, samples under 10 years, `negative_quantiles`, `interval_not_computed` (null). At least 4 complete hydrological years are required.\n\nExample: hydrolog stats low-flow --input-file tests/fixtures/daily_flows_15y.csv --value-column Q --date-column date --return-periods 2,10,50",
+        "description": "Fits the Fisher–Tippett (GEV for minima) distribution to annual minima and gives low-flow quantiles (flow reached or undercut once in T years) with `intervals`. Use for low-flow frequency; floods: `statystyk series frequency`; drought events: `stats low-flow-sequences`.\n\nRules: Give a daily series with dates or `half_year_file`. Check `notices`: years left out or with missing days, samples under 10 years, `negative_quantiles`, `interval_not_computed` (null). At least 4 years that count (`min_year_days`) are required.\n\nExample: hydrolog stats low-flow --input-file tests/fixtures/daily_flows_15y.csv --value-column Q --date-column date --return-periods 2,10,50",
         "operationId": "hydrolog_stats_low_flow",
         "requestBody": {
           "content": {
@@ -6384,6 +6391,13 @@
                   },
                   "last_year": {
                     "description": "Last hydrological year of the period; by default the last year with a value.",
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "min_year_days": {
+                    "default": 300,
+                    "description": "The least number of days with a value of a hydrological year of a daily series that has annual values. The default 300 is Statystyk's own limit, wider than those in use (329 to 350). 366 asks for every day: when a maximum must be known to be the highest of its year (KZGW 2017), or as in IMGW-PIB's characteristics. A year that the record begins or ends inside never has them.",
+                    "maximum": 366,
                     "minimum": 1,
                     "type": "integer"
                   },
@@ -6598,6 +6612,13 @@
                     "minimum": 1,
                     "type": "integer"
                   },
+                  "min_year_days": {
+                    "default": 300,
+                    "description": "The least number of days with a value of a hydrological year of a daily series that has annual values. The default 300 is Statystyk's own limit, wider than those in use (329 to 350). 366 asks for every day: when a maximum must be known to be the highest of its year (KZGW 2017), or as in IMGW-PIB's characteristics. A year that the record begins or ends inside never has them.",
+                    "maximum": 366,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
                   "parameter": {
                     "default": "Q",
                     "description": "The variable of the series.",
@@ -6780,6 +6801,13 @@
                   },
                   "last_year": {
                     "description": "Last hydrological year of the period; by default the last year with a value.",
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "min_year_days": {
+                    "default": 300,
+                    "description": "The least number of days with a value of a hydrological year of a daily series that has annual values. The default 300 is Statystyk's own limit, wider than those in use (329 to 350). 366 asks for every day: when a maximum must be known to be the highest of its year (KZGW 2017), or as in IMGW-PIB's characteristics. A year that the record begins or ends inside never has them.",
+                    "maximum": 366,
                     "minimum": 1,
                     "type": "integer"
                   },

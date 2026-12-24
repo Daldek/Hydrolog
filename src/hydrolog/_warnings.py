@@ -186,15 +186,15 @@ class IntervalNotComputed(HydrologWarning):
 
 
 class IncompleteYears(HydrologWarning):
-    """Hydrological years with a day without a value were skipped.
+    """Hydrological years without annual values were left out.
 
-    Details: ``skipped`` and ``total`` years, the skipped ``years`` and, for each of
+    Details: ``skipped`` and ``total`` years, the ``years`` left out and, for each of
     them, ``days_with_data`` and ``days_in_year`` (lists in the order of ``years``).
     """
 
     template = (
-        "Skipped {skipped} of {total} hydrological year(s) that are incomplete (a "
-        "value is needed for every day of the year): {years}"
+        "Left out {skipped} of {total} hydrological year(s), which have too few days "
+        "with a value or are cut by the ends of the record: {years}"
     )
     keys = ("skipped", "total", "years", "days_with_data", "days_in_year")
 

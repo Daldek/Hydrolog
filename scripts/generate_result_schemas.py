@@ -81,7 +81,7 @@ _ADDED_FIELDS: dict[str, tuple[str, ...]] = {
         # hietogram_type before Hydrolog 0.11.1 (ADR-0077)
         "hyetograph_type",
     ),
-    "hydrolog-stats-low-flow/1": ("source", "unit"),
+    "hydrolog-stats-low-flow/1": ("source", "unit", "years_with_missing_days"),
     "hydrolog-stats-characteristic/1": (
         "labels",
         "first_degree_labels",
@@ -94,9 +94,11 @@ _ADDED_FIELDS: dict[str, tuple[str, ...]] = {
         "incomplete_years",
         "cut_years",
         "partial_year_extremes",
+        "years_with_missing_days",
+        "short_years",
         "unit",
     ),
-    "hydrolog-stats-regime/1": ("hydrological_years",),
+    "hydrolog-stats-regime/1": ("hydrological_years", "years_with_missing_days"),
     "hydrolog-stats-low-flow-sequences/1": (
         "threshold_method",
         "exceedance_percent",

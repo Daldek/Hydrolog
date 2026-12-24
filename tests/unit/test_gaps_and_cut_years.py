@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
+import statystyk
 
 from hydrolog.catalog.inputs import GAP_CODES, load_series
 from hydrolog.exceptions import CalculationError, InvalidParameterError
@@ -19,7 +20,7 @@ from hydrolog.operations import (
     stats_runoff_volume,
 )
 from hydrolog.statistics import CHARACTERISTIC_KEYS
-from hydrolog.statistics._hydrological_year import record_cut_years
+from hydrolog.tool import TOOL
 
 
 def _daily(first: str, last: str, seed: int = 1) -> dict[str, list]:
@@ -128,22 +129,6 @@ class TestRefusedValues:
 
 
 class TestYearsTheRecordCuts:
-    @pytest.mark.parametrize(
-        ("first", "last", "cut"),
-        [
-            ("2015-11-01", "2018-10-31", []),
-            ("2015-11-02", "2018-10-31", [2016]),
-            ("2015-11-01", "2018-10-30", [2018]),
-            ("2016-01-01", "2018-12-31", [2016, 2019]),
-            ("2016-02-01", "2016-03-01", [2016]),
-        ],
-    )
-    def test_the_years_at_the_ends(self, first, last, cut):
-        days = np.arange(
-            np.datetime64(first), np.datetime64(last) + np.timedelta64(1, "D")
-        )
-        assert record_cut_years(days) == cut
-
     def test_the_values_are_those_of_the_whole_years(self):
         cut = _daily("2016-01-01", "2020-12-31")
         inside = slice(
@@ -263,3 +248,91 @@ def test_the_low_flow_error_names_a_river_that_runs_dry():
         8,
     )
     assert "runs dry" in str(caught.value)
+
+
+class TestYearsWithMissingDays:
+    """One rule of the four commands (ADR-0087): 300 days, or `min_year_days`."""
+
+    @staticmethod
+    def _with_gaps() -> dict[str, list]:
+        """Ten years; 2015 lacks 60 days and 2017 its last 100, with a deep minimum."""
+        series = _daily("2010-11-01", "2020-10-31")
+        years = np.array(series["dates"], dtype="datetime64[M]").astype(int) + 2
+        low = 0.1 * np.array([5, 7, 4, 8, 6, 9, 5, 7, 6, 8])[years // 12 - 41]
+        series["values"] = (np.array(series["values"]) + low).round(3).tolist()
+        for first, length in (("2015-01-01", 60), ("2017-07-24", 100)):
+            at = series["dates"].index(first)
+            series["values"][at : at + length] = [None] * length
+        series["values"][series["dates"].index("2017-05-01")] = 0.001
+        return series
+
+    @pytest.mark.parametrize(
+        ("command", "options", "used"),
+        [
+            (stats_characteristic, {}, lambda r: [y.year for y in r.years]),
+            (stats_regime, {}, lambda r: r.hydrological_years),
+            (stats_low_flow, {}, lambda r: r.hydrological_years),
+            (
+                stats_low_flow_sequences,
+                {"threshold_method": "mean_annual_minimum"},
+                lambda r: r.threshold_years,
+            ),
+        ],
+    )
+    def test_the_years_used_and_what_is_told_of_them(self, command, options, used):
+        series, years = self._with_gaps(), set(range(2011, 2021))
+        output = command(**series, **options)
+        assert set(used(output.result)) == years - {2017}
+        told = {notice.code: notice.details for notice in output.notices}
+        assert told["years_with_missing_days"] == {
+            "count": 1,
+            "total": 9,
+            "years": [2015],
+            "days_with_data": [305],
+            "fewest_days": 305,
+        }
+        assert told["short_years_left_out"]["years"] == [2017]
+        assert set(used(command(**series, **options, min_year_days=366).result)) == (
+            years - {2015, 2017}
+        )
+        lower = command(**series, **options, min_year_days=265)
+        assert set(used(lower.result)) == years
+        assert "short_years_left_out" not in _codes(lower)
+
+    def test_the_minimum_of_a_year_left_out_is_named_and_is_the_nnq(self):
+        series = self._with_gaps()
+        [told] = [
+            notice
+            for notice in stats_low_flow(**series).notices
+            if notice.code == "extreme_left_out"
+        ]
+        assert told.details == {
+            "statistic": "min",
+            "years": [2017],
+            "values": [0.001],
+            "dates": ["2017-05-01"],
+            "days_with_data": [265],
+        }
+        result = stats_characteristic(**series).result
+        assert (result.nnx, result.short_years) == (0.001, [2017])
+        assert result.nwx > 0.001
+        [low] = [i for i in result.partial_year_extremes if i.part == "annual"]
+        assert (low.key, low.year) == ("nnx", 2017)
+
+    @pytest.mark.parametrize(
+        "command",
+        [
+            "stats characteristic",
+            "stats low-flow",
+            "stats low-flow-sequences",
+            "stats regime",
+        ],
+    )
+    def test_the_option_is_the_one_of_statystyk(self, command):
+        """A person reads one rule, in one wording, in both tools."""
+
+        def option(tool, name):
+            [found] = [item for item in tool.commands() if item.name == name]
+            return next(item for item in found.options if item.name == "min_year_days")
+
+        assert option(TOOL, command) == option(statystyk.TOOL, "series frequency")

@@ -8,7 +8,9 @@ of ``stats``, ``hydrometrics`` and ``network`` need:
   (:func:`require_count`) or a value at all (:func:`require_values`);
 * the reference period of a dated series: the hydrological years ``first_year`` to
   ``  last_year`` (:func:`check_years`, :func:`select_years`), the years of it that the
-  record cuts (:func:`cut_years_of`) and the notice of a period shorter than the
+  record cuts (:func:`cut_years_of`), the annual extremes of those that count
+  (:func:`extremes_of_years`), what to tell of the years used and left out
+  (:func:`year_notices`) and the notice of a period shorter than the
   recommended 30 years (:func:`reference_period_notices`);
 * the checks the catalog applies to options (:func:`check_choice`,
   :func:`check_open_unit_interval`), repeated here because the operations are also
@@ -20,16 +22,17 @@ from __future__ import annotations
 import math
 import os
 from collections.abc import Sequence
-from typing import Any
+from typing import Any, Literal
 
 import numpy as np
 from numpy.typing import NDArray
+from statystyk import AnnualExtremes, YearDays, annual_extremes, record_cut_years
 from szkarpawa import Notice
 
 from hydrolog.catalog.inputs import HydroVariable, Series, load_series
 from hydrolog.catalog.notices import notice
 from hydrolog.exceptions import CalculationError, InvalidParameterError
-from hydrolog.statistics._hydrological_year import hydrological_year, record_cut_years
+from hydrolog.statistics._hydrological_year import hydrological_year
 
 __all__ = [
     "MIN_REFERENCE_YEARS",
@@ -38,11 +41,13 @@ __all__ = [
     "check_open_unit_interval",
     "check_years",
     "drop_missing",
+    "extremes_of_years",
     "load_valid_series",
     "reference_period_notices",
     "require_count",
     "require_values",
     "select_years",
+    "year_notices",
 ]
 
 MIN_REFERENCE_YEARS = 30
@@ -376,7 +381,7 @@ def cut_years_of(record: Series, chosen: Series) -> tuple[list[int], list[Notice
     list of int
         The hydrological years of ``chosen`` that the first or the last day of
         ``record`` with a value cuts
-        (:func:`~hydrolog.statistics._hydrological_year.record_cut_years`).
+        (:func:`statystyk.record_cut_years`).
     list of Notice
         One ``record_cuts_years`` notice when there are any, else none.
     """
@@ -395,6 +400,115 @@ def cut_years_of(record: Series, chosen: Series) -> tuple[list[int], list[Notice
             last_date=str(days.max()),
         )
     ]
+
+
+def year_notices(
+    *,
+    short_years: Sequence[int],
+    with_missing_days: Sequence[YearDays],
+    used: int,
+    min_year_days: int,
+) -> list[Notice]:
+    """Return the notices of the years left out for their days and used without some.
+
+    Parameters
+    ----------
+    short_years : sequence of int
+        The years with fewer than ``min_year_days`` days with a value
+        (``short_years_left_out``).
+    with_missing_days : sequence of statystyk.YearDays
+        The years used that have days without a value (``years_with_missing_days``).
+    used : int
+        The number of years used.
+    min_year_days : int
+        The least number of days with a value of a year that counts.
+
+    Returns
+    -------
+    list of Notice
+        At most one of each.
+    """
+    notices: list[Notice] = []
+    if short_years:
+        notices.append(
+            notice(
+                "short_years_left_out",
+                count=len(short_years),
+                minimum=min_year_days,
+                years=list(short_years),
+            )
+        )
+    if with_missing_days:
+        notices.append(
+            notice(
+                "years_with_missing_days",
+                count=len(with_missing_days),
+                total=used,
+                years=[item.year for item in with_missing_days],
+                days_with_data=[item.days_with_data for item in with_missing_days],
+                fewest_days=min(item.days_with_data for item in with_missing_days),
+            )
+        )
+    return notices
+
+
+def extremes_of_years(
+    record: Series, chosen: Series, statistic: Literal["max", "min"], min_year_days: int
+) -> tuple[AnnualExtremes, list[Notice]]:
+    """Return the annual extremes of the chosen years and what the user must know.
+
+    Parameters
+    ----------
+    record : Series
+        The dated series as loaded, with every year it has.
+    chosen : Series
+        Its years to take (:func:`select_years`).
+    statistic : {"max", "min"}
+        The annual maximum or minimum.
+    min_year_days : int
+        The least number of days with a value of a year that counts.
+
+    Returns
+    -------
+    statystyk.AnnualExtremes
+        The years that count with their extremes, and those left out
+        (:func:`statystyk.annual_extremes`).
+    list of Notice
+        The years the record cuts (:func:`cut_years_of`), those of
+        :func:`year_notices`, and the years left out whose extreme goes beyond every
+        year used (``extreme_left_out``).
+    """
+    cut, notices = cut_years_of(record, chosen)
+    assert chosen.dates is not None  # the commands with annual extremes require dates
+    extremes = annual_extremes(
+        chosen.values,
+        chosen.dates,
+        statistic,
+        min_year_days=min_year_days,
+        cut_years=cut,
+    )
+    notices += year_notices(
+        short_years=[item.year for item in extremes.left_out if not item.cut],
+        with_missing_days=extremes.with_missing_days,
+        used=len(extremes.years),
+        min_year_days=min_year_days,
+    )
+    if len(extremes.years):
+        sign = 1.0 if statistic == "max" else -1.0
+        beyond = float(np.max(sign * extremes.values))
+        found = [item for item in extremes.left_out if sign * item.value > beyond]
+        if found:
+            notices.append(
+                notice(
+                    "extreme_left_out",
+                    statistic=statistic,
+                    years=[item.year for item in found],
+                    values=[item.value for item in found],
+                    dates=[item.date for item in found],
+                    days_with_data=[item.days_with_data for item in found],
+                )
+            )
+    return extremes, notices
 
 
 def reference_period_notices(

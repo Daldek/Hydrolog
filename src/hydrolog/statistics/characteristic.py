@@ -60,6 +60,7 @@ from typing import Any, Final, Literal, NamedTuple
 
 import numpy as np
 from numpy.typing import NDArray
+from statystyk import MIN_YEAR_DAYS, UsableYears, YearDays
 from szkarpawa import JsonResultMixin
 from szkarpawa.nogat_formulas import Constant, FormulaSpec, Source, TierBSpec
 
@@ -67,7 +68,7 @@ from hydrolog.exceptions import InvalidParameterError
 from hydrolog.statistics._hydrological_year import (
     FIRST_MONTH,
     SUMMER_FIRST_MONTH,
-    days_of_whole_years,
+    days_of_usable_years,
     hydrological_year,
     hydrological_year_start,
 )
@@ -347,13 +348,18 @@ class CharacteristicValues(JsonResultMixin):
     incomplete_years : list of int
         Years of ``years`` with a day without a value (a daily series); their extremes
         are in the values above and may be milder than the true ones.
+    years_with_missing_days : list of statystyk.YearDays
+        The same years with their days with a value.
+    short_years : list of int
+        Years with fewer than ``min_year_days`` days with a value (a daily series), left
+        out as the cut ones.
     cut_years : list of int
         Years that the record begins or ends inside (a daily series), left out of
         ``years`` and of every value above but the highest and the lowest of the period.
     partial_year_extremes : list of PartialYearExtreme
         The highest and lowest values above (``wwx``, ``nnx`` of the year and the
-        half-years) that lie in a year without that annual value: a cut year, or a
-        year of which the half-year file has one half-year only.
+        half-years) that lie in a year without that annual value: a cut or a short
+        year, or a year of which the half-year file has one half-year only.
     unit : str or None
         The unit of the values, the one their input declares (``stats
         characteristic`` sets it); ``None`` when it is not known.
@@ -384,6 +390,8 @@ class CharacteristicValues(JsonResultMixin):
     incomplete_years: list[int] = field(default_factory=list)
     cut_years: list[int] = field(default_factory=list)
     partial_year_extremes: list[PartialYearExtreme] = field(default_factory=list)
+    years_with_missing_days: list[YearDays] = field(default_factory=list)
+    short_years: list[int] = field(default_factory=list)
     unit: str | None = None
 
 
@@ -472,11 +480,13 @@ def _characteristic_result(
     rows: list[FirstDegreeValues],
     parameter: str,
     source: str,
-    incomplete_years: list[int],
-    cut_years: list[int],
     partial: Sequence[FirstDegreeValues],
+    counted: UsableYears | None = None,
 ) -> CharacteristicValues:
-    """Build the result of ``rows``; ``partial`` are the years without annual values."""
+    """Build the result of ``rows``; ``partial`` are the years without annual values.
+
+    ``counted`` holds the days of the years of a daily series.
+    """
     degree: dict[str, Any] = dict(_second_degree([row.annual for row in rows]))
     result = CharacteristicValues(
         **degree,
@@ -490,10 +500,14 @@ def _characteristic_result(
         winter=_half_year_degree([row.winter for row in rows]),
         summer=_half_year_degree([row.summer for row in rows]),
         years=rows,
-        incomplete_years=incomplete_years,
-        cut_years=cut_years,
         unit=None,  # the values come without one; a command sets the series'
     )
+    if counted is not None:
+        gaps = counted.with_missing_days()
+        result.years_with_missing_days = gaps
+        result.incomplete_years = [item.year for item in gaps]
+        result.cut_years = counted.years[counted.cut].tolist()
+        result.short_years = counted.years[~counted.cut & ~counted.used].tolist()
     labels = result.labels
     result.partial_year_extremes = _take_partial_years(
         result, "annual", partial, labels
@@ -511,6 +525,7 @@ def calculate_characteristic_values(
     dates: NDArray[np.datetime64],
     parameter: str = "Q",
     *,
+    min_year_days: int = MIN_YEAR_DAYS,
     cut_years: Sequence[int] | None = None,
 ) -> CharacteristicValues:
     """Calculate the characteristic values of the first and second degree.
@@ -524,8 +539,9 @@ def calculate_characteristic_values(
     its half-years and listed in ``cut_years``. Only the highest and the lowest value of
     the period (WWQ, NNQ) are taken of all days, those of a cut year too, and
     ``partial_year_extremes`` lists the ones that lie there. A year inside the record
-    with days without a value takes part with the days it has and is listed in
-    ``incomplete_years``.
+    with days without a value takes part with the days it has when they are at least
+    ``min_year_days`` (``years_with_missing_days`` gives them); with fewer it is left
+    out as a cut one (``short_years``).
 
     Parameters
     ----------
@@ -536,6 +552,10 @@ def calculate_characteristic_values(
     parameter : str, optional
         Parameter identifier, ``"Q"``, ``"H"`` or ``"T"``, by default ``"Q"``; it
         names the labels.
+    min_year_days : int, optional
+        The least number of days with a value of a year that has annual values, 1 to
+        366, by default 300, which is wider than the limits in use (ADR-0087); 366 asks
+        for every day, as IMGW-PIB does for its characteristics.
     cut_years : sequence of int, optional
         The hydrological years the record cuts, when the values are chosen years of a
         longer record; by default the first year unless its first day with a value is
@@ -551,8 +571,7 @@ def calculate_characteristic_values(
     InvalidParameterError
         If arrays are empty, have mismatched lengths or hold no value.
     CalculationError
-        If the record cuts every year with a value (``details.reason``
-        ``no_whole_year``).
+        If no year has annual values (``details.reason`` ``no_whole_year``).
 
     Notes
     -----
@@ -561,7 +580,7 @@ def calculate_characteristic_values(
     These are not IMGW-PIB's characteristic values. IMGW-PIB takes the extremes of
     a half-year and year from all observations (Rocznik Hydrologiczny 2022, p. 7)
     and publishes none for a period with a break in observations; here the extremes
-    are those of the daily values and a year with days missing inside the record stays.
+    are those of the daily values and a year with some days missing stays.
     The maxima are as a rule lower and the minima higher than IMGW-PIB's (Kłodzko
     150160180, hydrological year 2010: WQ 96.0 against 145 m³/s, winter WQ 62.6
     against 77.4 m³/s, NQ 4.93 against 4.17 m³/s), while the means agree (19.14
@@ -582,15 +601,16 @@ def calculate_characteristic_values(
     if not known.any():
         raise InvalidParameterError("The series has no value.")
     values, days = values[known], days[known]
-    _, cut = days_of_whole_years(days, cut_years)
+    counted = days_of_usable_years(
+        days, min_year_days=min_year_days, cut_years=cut_years
+    )
 
     hydro_years = hydrological_year(days)
     months = days.astype("datetime64[M]").astype(np.int64) % 12 + 1
     in_summer = (months >= SUMMER_FIRST_MONTH) & (months < FIRST_MONTH)
     rows: list[FirstDegreeValues] = []
     partial: list[FirstDegreeValues] = []
-    incomplete: list[int] = []
-    for year in np.unique(hydro_years).tolist():
+    for year, used in zip(counted.years.tolist(), counted.used.tolist(), strict=True):
         start = hydrological_year_start(year)
         middle = np.datetime64(f"{year:04d}-{SUMMER_FIRST_MONTH:02d}-01", "D")
         winter_days = int((middle - start).astype(np.int64))
@@ -604,13 +624,8 @@ def calculate_characteristic_values(
             summer=_period_values(values[summer], days[summer], summer_days),
             annual=_period_values(values[mine], days[mine], winter_days + summer_days),
         )
-        if year in cut:
-            partial.append(row)
-            continue
-        if int(mine.sum()) < winter_days + summer_days:
-            incomplete.append(int(year))
-        rows.append(row)
-    return _characteristic_result(rows, parameter, "daily", incomplete, cut, partial)
+        (rows if used else partial).append(row)
+    return _characteristic_result(rows, parameter, "daily", partial, counted)
 
 
 def _published(part: HalfYearPart, at: int) -> PeriodValues:
@@ -717,7 +732,7 @@ def characteristic_values_from_half_years(
             partial.append(FirstDegreeValues(int(year), winter, summer, one))
     if not rows:
         raise InvalidParameterError("The half-year characteristics hold no value.")
-    return _characteristic_result(rows, parameter, "half_years", [], [], partial)
+    return _characteristic_result(rows, parameter, "half_years", partial)
 
 
 class HalfYearExtremes(NamedTuple):
@@ -838,11 +853,11 @@ TIER_B: Final[tuple[TierBSpec, ...]] = (
         "each extreme dated by the first day it occurs.",
         convention="Winter XI-IV, summer V-X, year XI-X. The extremes are those of "
         "the daily values, as a rule milder than IMGW-PIB's extremes of all "
-        "observations (Kłodzko 2010: WQ 96.0 against 145 m3/s). A year the ends of "
-        "the record cut (record_cut_years) has no annual value: it is left out with "
-        "its half-years and listed in cut_years; a year with days without a value "
-        "inside the record stays, with the days it has, and is listed in "
-        "incomplete_years. IMGW-PIB publishes no characteristic of either.",
+        "observations (Kłodzko 2010: WQ 96.0 against 145 m3/s). A year without annual "
+        "values (days_of_usable_years) is left out with its half-years: cut by the "
+        "record (cut_years) or with too few days (short_years). A year with some days "
+        "missing stays with the days it has, given in years_with_missing_days. "
+        "IMGW-PIB publishes no characteristic of any of them.",
         source=_ROCZNIK,
         constants=(_SUMMER_FIRST_MONTH,),
     ),
@@ -855,9 +870,9 @@ TIER_B: Final[tuple[TierBSpec, ...]] = (
         "highest and the lowest value of the whole period, of all its days.",
         convention="The yearbook (p. 6) calls WWW and NNW the largest and the "
         "smallest value in the period, and SWW, SSW and SNW means of the annual ones: "
-        "a flood of a year that the record cuts happened and counts in WWQ, but that "
-        "year has no annual maximum for SWQ. An extreme that lies in a year without "
-        "the annual value (a cut year, or one with one published half-year) is listed "
+        "a flood of a year left out happened and counts in WWQ, but that year has no "
+        "annual maximum for SWQ. An extreme that lies in a year without the annual "
+        "value (a cut or a short year, or one with one published half-year) is listed "
         "in partial_year_extremes. SWQ is the mean of the annual maxima, never of the "
         "pooled half-year maxima; the medians (ZWQ, ZSQ, ZNQ) and WSQ, NSQ, WNQ, NWQ "
         "follow the pattern of Byczkowski (1996, author-provided); W, S, N of a stage "

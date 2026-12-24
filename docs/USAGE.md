@@ -919,7 +919,7 @@ The `stats` commands read a daily series from CSV: `--input-file`, the discharge
 unit, so `Q` finds `Q [m3/s]`. The CSV that Obserwator writes loads without preprocessing
 ([Exchange](#7-exchange-with-kartograf-obserwator-and-hydrograf)). Hydrological years run from
 November to October. A series shorter than the method needs is refused or adds a notice
-(low-flow quantiles need at least 4 complete years).
+(low-flow quantiles need at least 4 years that count).
 
 **The unit of a column.** A column states its unit in square brackets (`Q [m3/s]`,
 `spring_yield [l/s]`, as Obserwator writes them) and a `hydrolog-series/1` in its `unit`. A
@@ -941,24 +941,38 @@ water-level-zones`) convert nothing and state that unit in the result's `unit` (
 in `level_unit` of `hydrometrics rating-curve`), `null` when the input declares none.
 
 - `stats low-flow`: low-flow quantiles from annual minima, the Fisher-Tippett distribution by
-  maximum likelihood (Statystyk's search) from at least 4 complete years, with their confidence
+  maximum likelihood (Statystyk's search) from at least 4 years that count, with their confidence
   interval; a quantile of a discharge below 0 is `null`, with the notice `negative_quantiles`.
   `stats low-flow-sequences`: drought sequences below a threshold.
 - `stats characteristic`: first- and second-degree characteristic values (WQ ... NQ of each year
   and half-year, WWQ ... NNQ of the period; from a daily series the extremes of the daily values,
   milder than IMGW-PIB's published ones, which `--half-year-file` gives); `stats runoff-volume`:
   annual and monthly runoff volumes.
+- **Which years count** ([ADR-0087](decisions/0087-how-complete-a-year-must-be-to-count.md),
+  Statystyk's rule): in `stats characteristic`, `stats low-flow`, `stats regime` and the threshold
+  `mean_annual_minimum` of `stats low-flow-sequences` a hydrological year of a daily series has
+  annual values when at least 300 of its days have a value. `--min-year-days` (1 to 366) moves the
+  limit. The notice and the field `years_with_missing_days` give each year used with missing days
+  and its number of days; `short_years_left_out` names the years with too few, and
+  `extreme_left_out` one of them with a lower minimum than every year used in `stats low-flow` and
+  the threshold.
+  **The default is wider than what is in use.** KZGW (2017, pp. 6-9) takes the highest discharge of
+  each year and has no rule for a year with missing days; WMO-No. 1029 (p. 27) reports limits of 5
+  or 10 % of missing days (347 or 329 days with a value) and leaves the choice to the study;
+  IMGW-PIB publishes no characteristic of a period with a break. In a study by these sources set
+  `--min-year-days` yourself: `366` when each annual value must be known to be the true one, or
+  `347` or `329`. Against 366 the default gains years and measured floods and low flows, and gave
+  smaller errors in Statystyk's test on 40 complete records; it loses that certainty.
 - **Years the record cuts** ([ADR-0085](decisions/0085-values-that-are-no-measurement-and-years-the-record-cuts.md)):
   a hydrological year that the record begins after 1 November or ends before 31 October has no
-  annual value. `stats characteristic`, the threshold `mean_annual_minimum` of `stats
-  low-flow-sequences` and `stats regime` leave it out of every mean, median and fit over the
-  years. WWQ and NNQ, the highest and the lowest value of the period, are of all its days; one
+  annual value, however many days it has. `stats characteristic`, `stats low-flow`, the threshold
+  `mean_annual_minimum` of `stats low-flow-sequences` and `stats regime` leave it out of every
+  mean, median and fit over the years. WWQ and NNQ, the highest and the lowest value of the period, are of all its days; one
   that lies in a cut year is listed in `partial_year_extremes` with the notice
   `extremes_of_partial_years`. The result lists the years used (`years`,
   `threshold_years`, `hydrological_years`) and the notice `record_cuts_years` names the cut ones,
-  also for `stats runoff-volume`, where the year has `complete` false. A record without a whole
-  year is a `calculation_error` (`no_whole_year`). A year with days missing inside the record stays
-  (`years_with_missing_days`).
+  also for `stats runoff-volume`, where the year has `complete` false. A record without a
+  year that counts is a `calculation_error` (`no_whole_year`).
 - **Values that are no measurement**: a negative discharge (`outside_physical_range`) and a
   provider's code of a gap (`gap_code`: IMGW-PIB's 99999.999, 9999 for a stage in cm and 99.9 for a
   water temperature, GRDC's -999 for a discharge) are a `validation_error` with `count`, the first

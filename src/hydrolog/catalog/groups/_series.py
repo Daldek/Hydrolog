@@ -12,6 +12,7 @@ This module is not a command group: it is not listed in
 
 from __future__ import annotations
 
+from statystyk import MIN_YEAR_DAYS
 from szkarpawa import Option
 
 VALUES = Option(
@@ -144,6 +145,32 @@ LAST_YEAR = Option(
 PERIOD_OPTIONS: tuple[Option, ...] = (FIRST_YEAR, LAST_YEAR)
 """The reference period of a dated series: hydrological years, the whole record by
 default."""
+
+MIN_YEAR_DAYS_OPTION = Option(
+    name="min_year_days",
+    type="integer",
+    description_pl=(
+        "Najmniejsza liczba dni z wartością, przy której rok hydrologiczny szeregu "
+        "dobowego ma wartości roczne. Domyślne 300 to granica Statystyka, "
+        "łagodniejsza od zwykle stosowanych (329–350). 366 oznacza każdy dzień: tak, "
+        "gdy maksimum ma być na pewno najwyższe w roku (KZGW 2017) albo jak w "
+        "charakterystykach IMGW-PIB. Rok, w którym zapis się zaczyna lub kończy, nie "
+        "ma ich nigdy."
+    ),
+    description=(
+        "The least number of days with a value of a hydrological year of a daily "
+        "series that has annual values. The default 300 is Statystyk's own limit, "
+        "wider than those in use (329 to 350). 366 asks for every day: when a maximum "
+        "must be known to be the highest of its year (KZGW 2017), or as in IMGW-PIB's "
+        "characteristics. A year that the record begins or ends inside never has "
+        "them."
+    ),
+    minimum=1,
+    maximum=366,
+    default=MIN_YEAR_DAYS,
+)
+"""How complete a hydrological year must be to have annual values, in the words of
+Statystyk's option (ADR-0087)."""
 
 HALF_YEAR_FILE = Option(
     name="half_year_file",

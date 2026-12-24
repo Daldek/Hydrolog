@@ -1,6 +1,6 @@
 {
   "command": "stats low-flow-sequences",
-  "computation_version": 3,
+  "computation_version": 4,
   "cases": [
     {
       "name": "example-1",
@@ -299,7 +299,12 @@
               "years": [
                 2021,
                 2022
-              ]
+              ],
+              "days_with_data": [
+                355,
+                360
+              ],
+              "fewest_days": 355
             }
           },
           {
@@ -314,7 +319,7 @@
           }
         ]
       },
-      "sha256": "53c6cfc3b8b9ec1395f132c9a62af194e1fb5cb1833ba824832a126bdbed047d"
+      "sha256": "aee55c189940f808ce4f4781a0552fb3f1335266645b4c1ce8d358b99ef4a472"
     },
     {
       "name": "threshold-exceedance",
@@ -1041,7 +1046,12 @@
               "years": [
                 2021,
                 2022
-              ]
+              ],
+              "days_with_data": [
+                355,
+                360
+              ],
+              "fewest_days": 355
             }
           },
           {
@@ -1056,7 +1066,7 @@
           }
         ]
       },
-      "sha256": "b545bf5c049a3e3c494127cbd1f44fd34c347ce10c5f6cbeccf2199f4023b56f"
+      "sha256": "29dc440af41e52ec7a6b581553e41402b5782721d0e77590ede0540506d59ae9"
     },
     {
       "name": "error-gap-code",
@@ -1090,6 +1100,166 @@
         }
       },
       "sha256": "9b2ee092953b93f35abca5edd02246d175d54ec48c1c7f363f6a3fe765bc39fc"
+    },
+    {
+      "name": "every-day-of-a-year",
+      "options": {
+        "input_file": "tests/fixtures/station_daily.csv",
+        "value_column": "Q",
+        "date_column": "date",
+        "threshold_method": "mean_annual_minimum",
+        "min_year_days": 366
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-stats-low-flow-sequences/1",
+          "threshold": 1.0233333333333334,
+          "min_duration_days": 5,
+          "max_gap_days": 4,
+          "n_days": 1826,
+          "n_events": 2,
+          "total_deficit": 43.87000000000002,
+          "max_duration_days": 67,
+          "sequences": [
+            {
+              "start_date": "2019-08-20",
+              "end_date": "2019-10-13",
+              "start_index": 292,
+              "end_index": 346,
+              "duration_days": 55,
+              "min_flow": 0.54,
+              "mean_flow": 0.6743636363636364,
+              "deficit_volume": 19.193333333333342,
+              "missing_days": 0,
+              "deficit_volume_m3": 1658304.0000000007,
+              "hydrological_year": 2019,
+              "open_start": false,
+              "open_end": false
+            },
+            {
+              "start_date": "2022-08-14",
+              "end_date": "2022-10-19",
+              "start_index": 1377,
+              "end_index": 1443,
+              "duration_days": 67,
+              "min_flow": 0.52,
+              "mean_flow": 0.6553731343283582,
+              "deficit_volume": 24.676666666666673,
+              "missing_days": 0,
+              "deficit_volume_m3": 2132064.0000000005,
+              "hydrological_year": 2022,
+              "open_start": false,
+              "open_end": false
+            }
+          ],
+          "threshold_method": "mean_annual_minimum",
+          "exceedance_percent": null,
+          "parameter": "Q",
+          "first_year": 2019,
+          "last_year": 2023,
+          "period_years": 5,
+          "n_missing_days": 15,
+          "total_deficit_volume_m3": 3790368.0000000014,
+          "years": [
+            {
+              "year": 2019,
+              "n_events": 1,
+              "duration_days": 55,
+              "max_duration_days": 55,
+              "deficit": 19.193333333333342,
+              "deficit_volume_m3": 1658304.0000000007,
+              "missing_days": 0
+            },
+            {
+              "year": 2020,
+              "n_events": 0,
+              "duration_days": 0,
+              "max_duration_days": 0,
+              "deficit": 0.0,
+              "deficit_volume_m3": 0.0,
+              "missing_days": 0
+            },
+            {
+              "year": 2021,
+              "n_events": 0,
+              "duration_days": 0,
+              "max_duration_days": 0,
+              "deficit": 0.0,
+              "deficit_volume_m3": 0.0,
+              "missing_days": 10
+            },
+            {
+              "year": 2022,
+              "n_events": 1,
+              "duration_days": 67,
+              "max_duration_days": 67,
+              "deficit": 24.676666666666673,
+              "deficit_volume_m3": 2132064.0000000005,
+              "missing_days": 5
+            },
+            {
+              "year": 2023,
+              "n_events": 0,
+              "duration_days": 0,
+              "max_duration_days": 0,
+              "deficit": 0.0,
+              "deficit_volume_m3": 0.0,
+              "missing_days": 0
+            }
+          ],
+          "threshold_years": [
+            2019,
+            2020,
+            2023
+          ],
+          "unit": "m3/s"
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "short_years_left_out",
+            "details": {
+              "count": 2,
+              "minimum": 366,
+              "years": [
+                2021,
+                2022
+              ]
+            }
+          },
+          {
+            "level": "warning",
+            "code": "extreme_left_out",
+            "details": {
+              "statistic": "min",
+              "years": [
+                2022
+              ],
+              "values": [
+                0.52
+              ],
+              "dates": [
+                "2022-08-25"
+              ],
+              "days_with_data": [
+                360
+              ]
+            }
+          },
+          {
+            "level": "info",
+            "code": "short_reference_period",
+            "details": {
+              "years": 3,
+              "first_year": 2019,
+              "last_year": 2023,
+              "minimum": 30
+            }
+          }
+        ]
+      },
+      "sha256": "ff1cae79e9b0c85447dbb1bc99bb81b6aa587c7ec6e310619b9bd41944331297"
     }
   ]
 }

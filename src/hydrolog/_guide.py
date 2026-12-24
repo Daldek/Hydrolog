@@ -169,9 +169,10 @@ _FLOWS: Final[tuple[Flow, ...]] = (
                 ),
             ),
             Step(
-                "annual minima of complete hydrological years (Nov-Oct); `Q` finds "
+                "annual minima of the hydrological years (Nov-Oct) with 300 days or "
+                "more (`min_year_days`); `Q` finds "
                 "the column `Q [m3/s]`; result: `fisher_tippett.quantiles` with "
-                "`intervals`; skipped years in `incomplete_years`.",
+                "`intervals`; years left out in `incomplete_years`.",
                 "stats low-flow",
                 {
                     "input_file": _SERIES,
