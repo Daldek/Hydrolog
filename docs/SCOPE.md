@@ -2,9 +2,9 @@
 
 ## Hydrological Toolkit Library
 
-**Version:** 1.11
-**Date:** 2026-12-17
-**Status:** v0.14.2 released (Nogat release set v0.9.0, standard 1.9); v0.15.0 implemented for the next release round, with the fifteen aliases removed, the input-unit fix and the inherited health and API page
+**Version:** 1.12
+**Date:** 2026-12-24
+**Status:** v0.16.0 released (2026-12-23)
 
 ---
 
@@ -176,7 +176,7 @@ Their equations, ranges and sources are those of the specs ([`docs/FORMULAS.md`]
 
 #### 2.1.6 Module `cli` - CLI (v0.4.0, rebuilt in v0.8.0) ✅
 
-Since v0.8.0 the CLI is generated from the command catalog (`hydrolog.catalog.groups`): 48 commands in 17 groups (list: `hydrolog commands list`), since v0.13.0 by Szkarpawa (`szkarpawa`, the framework of the Nogat computation tools) from Hydrolog's declaration `hydrolog.tool.TOOL` ([ADR-0080](decisions/0080-hydrolog-on-szkarpawa.md)). Syntax: `hydrolog <group> <command> --option value`; global flags `--json`, `--schema`, `--lang pl|en`, `-v`, `-q`, `-V`. The former CLI syntax (v0.4.0-v0.7.0) was removed without aliases.
+Since v0.8.0 the CLI is generated from the command catalog (`hydrolog.catalog.groups`): 47 commands in 17 groups (list: `hydrolog commands list`), since v0.13.0 by Szkarpawa (`szkarpawa`, the framework of the Nogat computation tools) from Hydrolog's declaration `hydrolog.tool.TOOL` ([ADR-0080](decisions/0080-hydrolog-on-szkarpawa.md)). Syntax: `hydrolog <group> <command> --option value`; global flags `--json`, `--schema`, `--lang pl|en`, `-v`, `-q`, `-V`. The former CLI syntax (v0.4.0-v0.7.0) was removed without aliases.
 
 
 ```bash
@@ -356,7 +356,7 @@ inundation, backwater and structures stay with Hydraulik, HEC-RAS and IMGW HD.
 #### 2.1.12 Module `gui` - Web GUI (v0.8.0, ADR-0014)
 
 A browser GUI in Polish and in Nogat's visual identity for people who compute with Hydrolog,
-started with `hydrolog gui serve` (extra `hydrolog[gui]`: Starlette, uvicorn and Obserwator;
+started with `hydrolog gui serve` (extra `hydrolog[gui]`: Starlette and uvicorn;
 127.0.0.1:8070 by default). The entry point group `nogat.gui`, through which Nogat's GUI platform
 was to host it, is removed: Latarnik reaches each tool's own server.
 
@@ -570,6 +570,7 @@ hydrolog/
 **Optional (extras, `"hydrolog[...] @ git+https://github.com/Daldek/Hydrolog.git@v<version>"`):**
 - `raster`: rasterio >= 1.3 + pyproj >= 3.6 (commands `soil hsg` and `soil hsg-stats`, `hydrolog.soil.raster`)
 - `mcp`: mcp >= 2.3, < 3 (MCP server `hydrolog mcp`)
+- `server`: starlette >= 1.10, < 2 + uvicorn >= 0.54, < 1 (REST server `hydrolog server`, [ADR-0075](decisions/0075-hydrolog-server-rest-from-the-catalog-jobs-and-nogat-server.md))
 - `gui`: starlette >= 1.10, < 2 + uvicorn >= 0.54, < 1 (web GUI `hydrolog gui serve`, [ADR-0014](decisions/0014-web-gui-enters-the-scope.md))
 - `viz`: matplotlib >= 3.7 + seaborn >= 0.12 (module `visualization`)
 - `all`: all of the above
@@ -638,7 +639,8 @@ print(f"Time to peak: {result.time_to_peak_min} min")
 | **v0.12.0** | The parts of the homogeneity tests, the short months of a winter; the deprecated names of 0.11.x removed | `statistics`, `catalog` | ✅ Released ([ADR-0079](decisions/0079-the-parts-of-the-homogeneity-tests-and-the-short-months-of-a-winter.md)) |
 | **v0.13.0** | Hydrolog on Szkarpawa: the framework a dependency, `computation_version` and the reference corpus | `tool`, `catalog`, `operations`, every group module | ✅ Released ([ADR-0080](decisions/0080-hydrolog-on-szkarpawa.md)) |
 | **v0.14.0** | The general statistics moved to Statystyk and the meteorological statistics to Meteorolog, with deprecated aliases (patches v0.14.1, v0.14.2: a test tolerance and Obserwator's pin `v3.9.8`) | `statistics`, `catalog`, `operations`, `gui` | ✅ Released ([ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)) |
-| **v0.15.0** | The fifteen aliases and the dependency on Meteorolog removed | `catalog`, `operations` | 🔄 Implemented, not yet released ([ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)) |
+| **v0.15.0** | The fifteen aliases and the dependency on Meteorolog removed | `catalog`, `operations` | ✅ Released ([ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)) |
+| **v0.16.0** | The library names in `hydrolog.__all__`, the interface snapshot `interface/` | `hydrolog`, `interface` | ✅ Released |
 
 ---
 
@@ -706,6 +708,6 @@ print(f"Time to peak: {result.time_to_peak_min} min")
 
 ---
 
-**Document version:** 1.11
-**Last updated:** 2026-12-17
-**Status:** v0.14.2 released (Nogat release set v0.9.0, standard 1.9); v0.15.0 implemented for the next release round
+**Document version:** 1.12
+**Last updated:** 2026-12-24
+**Status:** v0.16.0 released (2026-12-23)
