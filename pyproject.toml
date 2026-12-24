@@ -135,7 +135,7 @@ dev = [
     "mutmut>=3.8.1",
     # The handbook docs/podrecznik/ shows Meteorolog's formulas from their specs
     # (scripts/generate_handbook.py, Nogat DOC-1.2); nothing Hydrolog installs needs it.
-    "meteorolog @ git+https://github.com/Daldek/Meteorolog@e625b8966d5846fa5d7beb1c4046f9f14012b371",
+    "meteorolog @ git+https://github.com/Daldek/Meteorolog@06081c683c04c2c77298b0f92362d108a046cc03",
 ]
 
 [tool.uv]
