@@ -1942,7 +1942,7 @@ computes every value.
 ### Starting it
 
 ```sh
-pip install "hydrolog[gui] @ git+https://github.com/Daldek/Hydrolog.git@v0.16.0"
+uv tool install "hydrolog[gui] @ git+https://github.com/Daldek/Hydrolog.git@v0.16.0"
 hydrolog gui serve                              # http://127.0.0.1:8070/, opened in the browser
 hydrolog gui serve --no-browser --port 8071     # another port, no browser (a service)
 ```
@@ -2318,7 +2318,7 @@ Latarnik, of Obserwator's analyses on request and of other programs; agents may 
 MCP or Python alike.
 
 ```sh
-pip install "hydrolog[server] @ git+https://github.com/Daldek/Hydrolog.git@v0.16.0"
+uv tool install "hydrolog[server] @ git+https://github.com/Daldek/Hydrolog.git@v0.16.0"
 hydrolog server                     # http://127.0.0.1:8070/, until Ctrl+C or SIGTERM
 hydrolog server --port 8071         # another port; --host 0.0.0.0 listens on every address
 ```
