@@ -313,11 +313,11 @@ given n and K (a watershed above Lutz's 236 km2 gives `outside_applicability`). 
 the steps of the estimation.
 
 ```bash
-hydrolog hydrograph generate --watershed-file tests/fixtures/kamiennik.json --uh-model nash --nash-estimation lutz --hyetograph-type beta --total-mm 101.82 --duration-min 720 --timestep-min 10 --json
+hydrolog hydrograph generate --watershed-file tests/fixtures/kamiennik.json --uh-model nash --nash-estimation lutz --hyetograph-type beta --total-mm 100 --duration-min 720 --timestep-min 10 --json
 ```
 
 ```json output
-{"result": {"schema": "hydrolog-hydrograph-generate/1", "peak_discharge_m3s": 32.16743953158132, "time_to_peak_min": 580.0, "uh_model": "nash", "nash_estimation": "lutz", "uh_parameters": {"n": 3.5874242939910337, "k_min": 104.30248837604633}}}
+{"result": {"schema": "hydrolog-hydrograph-generate/1", "peak_discharge_m3s": 30.904116781502665, "time_to_peak_min": 590.0, "uh_model": "nash", "nash_estimation": "lutz", "uh_parameters": {"n": 3.5874242939910337, "k_min": 104.30248837604633}}}
 ```
 
 ### Flood routing
@@ -659,9 +659,9 @@ kamiennik = WatershedParameters(
 )
 model = CurveNumberRunoff(uh_model="nash", nash_estimation="lutz")
 print(model.to_document())   # {'model': 'curve-number', 'uh_model': 'nash', 'nash_estimation': 'lutz'}
-rain = BetaHyetograph().generate(total_mm=101.82, duration_min=720.0, timestep_min=10.0)
+rain = BetaHyetograph().generate(total_mm=100.0, duration_min=720.0, timestep_min=10.0)
 flood = model.hydrograph(rain, kamiennik, timestep_min=10.0)
-print(round(flood.peak_discharge_m3s, 2))   # 32.17 m3/s, as hydrograph generate --nash-estimation lutz
+print(round(flood.peak_discharge_m3s, 2))   # 30.9 m3/s, as hydrograph generate --nash-estimation lutz
 estimate = {p.name: p.value for p in model.describe(kamiennik) if p.source == "computed"}
 print(round(estimate["nash_n"], 3), round(estimate["nash_k_min"], 2))   # 3.587 104.3: Lutz's n and K [min]
 ```

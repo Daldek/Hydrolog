@@ -1296,43 +1296,38 @@ minucie, objętość 1,0000 mm. Wpływ $R$ na hydrogram projektowy pokazuje tab
 
 Łańcuch obliczeń dla Kamiennika w Świerzawie:
 
-- opad: maksymalny opad o czasie trwania 12 h (720 min) i prawdopodobieństwie przewyższenia
-  $p$ = 1 % z PMAXTP IMGW-PIB (metoda POT), 101,82 mm (rozdz. 2, przykład 2.3); hietogram Beta
-  o parametrach domyślnych (2; 5), krok 10 min;
+- opad: umowne 100 mm w ciągu 12 h (720 min) dla prawdopodobieństwa przewyższenia $p$ = 1 %
+  (rozdz. 2, przykład 2.3); hietogram Beta o parametrach domyślnych (2; 5), krok 10 min;
 - opad efektywny: SCS-CN, CN = 65, AMC II, $\lambda$ = 0,2; retencja maksymalna $S$ = 136,77 mm,
-  straty początkowe 27,35 mm, opad efektywny 26,25 mm, współczynnik odpływu 0,258 (rozdz. 3);
+  straty początkowe 27,35 mm, opad efektywny 25,20 mm, współczynnik odpływu 0,252 (rozdz. 3);
 - czas koncentracji (modele SCS i Clarka): Kerby–Kirpich, 208,63 min (rozdz. 4);
 - hydrogram jednostkowy: cztery modele z poprzednich punktów.
-
-Wysokość opadu pochodzi z PMAXTP: „Źródłem pochodzenia danych jest Instytut Meteorologii i
-Gospodarki Wodnej – Państwowy Instytut Badawczy. Dane Instytutu Meteorologii i Gospodarki Wodnej –
-Państwowego Instytutu Badawczego zostały przetworzone”.
 
 Polecenie dla modelu SCS (pozostałe różnią się opcjami modelu podanymi w tabeli):
 
 ```sh
-hydrolog hydrograph generate --watershed-file tests/fixtures/kamiennik.json --tc-method kerby_kirpich --hyetograph-type beta --total-mm 101.82 --duration-min 720 --timestep-min 10 --uh-model scs
+hydrolog hydrograph generate --watershed-file tests/fixtures/kamiennik.json --tc-method kerby_kirpich --hyetograph-type beta --total-mm 100 --duration-min 720 --timestep-min 10 --uh-model scs
 ```
 
 | Model hydrogramu jednostkowego | Opcje modelu | Kulminacja [m³/s] | Czas kulminacji od początku opadu | Objętość [m³] |
 |---|---|---|---|---|
-| SCS, $t_c$ Kerby–Kirpich | `--tc-method kerby_kirpich --uh-model scs` | 52,36 | 410 min (6 h 50 min) | 977 269 |
-| SCS, $t_c$ Kirpich (187,13 min) | `--tc-method kirpich --uh-model scs` | 54,23 | 400 min | 977 249 |
-| Snyder, $C_t$ 1,5, $C_p$ 0,6 | `--uh-model snyder --snyder-length-km 15.88 --snyder-centroid-length-km 6.76` | 25,20 | 670 min (11 h 10 min) | 977 074 |
-| Nash, parametry Lutza | `--uh-model nash --nash-estimation lutz` | 32,17 | 580 min (9 h 40 min) | 977 067 |
-| Clark, $R/t_c$ = 0,5 | `--tc-method kerby_kirpich --uh-model clark --clark-r-tc-ratio 0.5` | 47,14 | 450 min | 977 074 |
-| Clark, $R/t_c$ = 1 | `--tc-method kerby_kirpich --uh-model clark --clark-r-tc-ratio 1` | 35,82 | 490 min | 977 074 |
-| Clark, $R/t_c$ = 2 | `--tc-method kerby_kirpich --uh-model clark --clark-r-tc-ratio 2` | 24,15 | 540 min | 977 074 |
+| SCS, $t_c$ Kerby–Kirpich | `--tc-method kerby_kirpich --uh-model scs` | 50,33 | 410 min (6 h 50 min) | 938 166 |
+| SCS, $t_c$ Kirpich (187,13 min) | `--tc-method kirpich --uh-model scs` | 52,15 | 400 min | 938 146 |
+| Snyder, $C_t$ 1,5, $C_p$ 0,6 | `--uh-model snyder --snyder-length-km 15.88 --snyder-centroid-length-km 6.76` | 24,21 | 670 min (11 h 10 min) | 937 979 |
+| Nash, parametry Lutza | `--uh-model nash --nash-estimation lutz` | 30,90 | 590 min (9 h 50 min) | 937 972 |
+| Clark, $R/t_c$ = 0,5 | `--tc-method kerby_kirpich --uh-model clark --clark-r-tc-ratio 0.5` | 45,31 | 450 min | 937 979 |
+| Clark, $R/t_c$ = 1 | `--tc-method kerby_kirpich --uh-model clark --clark-r-tc-ratio 1` | 34,41 | 490 min | 937 979 |
+| Clark, $R/t_c$ = 2 | `--tc-method kerby_kirpich --uh-model clark --clark-r-tc-ratio 2` | 23,20 | 540 min | 937 979 |
 
-**Bilans objętości.** Opad efektywny 26,25 mm na 37,22 km² to 977 073 m³. Objętości odpływu różnią
+**Bilans objętości.** Opad efektywny 25,20 mm na 37,22 km² to 937 979 m³. Objętości odpływu różnią
 się od tej liczby najwyżej o 0,02 % (SCS: hydrogram jednostkowy zachowuje objętość 1,0002 mm, p. 5.3).
 Wszystkie modele dzielą więc tę samą wodę, a różnią się tylko tym, jak rozkładają ją w czasie.
-Wariant z czasem koncentracji Kirpicha daje uwagi `outside_applicability`: Kamiennik leży poza
-danymi, z których wyprowadzono ten wzór (rozdz. 4); Clark z $R/t_c$ = 2 — uwagę
-`outside_unverified_range`.
+Warianty z czasem koncentracji dają uwagi `outside_applicability`: Kamiennik leży poza danymi, z których
+wyprowadzono wzór Kirpicha, a jego stok jest stromszy niż stoki Kerby’ego (rozdz. 4); Clark z
+$R/t_c$ = 2 — uwagę `outside_unverified_range`.
 
-**Interpretacja.** Kulminacje różnią się dwukrotnie: od 24–25 m³/s (Snyder, Clark z dużym $R$) do
-52–54 m³/s (SCS). Rozstrzyga czas opóźnienia, który każdy model wyznacza inaczej: w modelu SCS
+**Interpretacja.** Kulminacje różnią się dwukrotnie: od 23–24 m³/s (Snyder, Clark z dużym $R$) do
+50–52 m³/s (SCS). Rozstrzyga czas opóźnienia, który każdy model wyznacza inaczej: w modelu SCS
 125 min ze wzoru na czas koncentracji, w modelu Clarka połowa $t_c$ plus $R$ (od 209 do 522 min
 zależnie od $R$), u Snydera 366 min, a w metodzie Lutza 374 min, oba z regionalnych regresji
 geometrii zlewni (Appalachy, południowo-zachodnie Niemcy). Dla zlewni niekontrolowanej żaden z
@@ -1348,16 +1343,16 @@ projektanta. Dobrą praktyką jest:
 
 **Czas trwania opadu.** Najwyższą kulminację daje opad o **czasie trwania krytycznym**, który
 znajduje się, licząc hydrogramy dla kilku czasów trwania tego samego prawdopodobieństwa (rozdz. 2,
-p. 2.5, pokazuje taki przegląd dla modelu SCS, także dla opadów krótszych niż 3 h). Wysokości opadu
-PMAXTP dla $p$ = 1 % i polecenia z odpowiednimi `--total-mm` i `--duration-min` dają:
+p. 2.5, pokazuje taki przegląd dla modelu SCS, także dla opadów krótszych niż 3 h). Wysokości umownej
+krzywej z przykładu 2.3 i polecenia z odpowiednimi `--total-mm` i `--duration-min` dają:
 
 | Czas trwania opadu [min] | Opad [mm] | Opad efektywny [mm] | SCS: kulminacja [m³/s] (czas [min]) | Nash–Lutz: kulminacja [m³/s] (czas [min]) |
 |---|---|---|---|---|
-| 180 | 65,58 | 8,35 | 28,23 (210) | 11,82 (350) |
-| 360 | 81,50 | 15,36 | 44,37 (280) | 21,12 (430) |
-| 720 | 101,82 | 26,25 | 52,36 (410) | 32,17 (580) |
-| 1080 | 116,56 | 35,22 | 51,97 (530) | 37,19 (730) |
-| 1440 | 128,58 | 43,05 | 49,86 (640) | 39,18 (850) |
+| 180 | 63,0 | 7,37 | 24,95 (210) | 10,43 (350) |
+| 360 | 79,4 | 14,35 | 41,50 (280) | 19,73 (430) |
+| 720 | 100,0 | 25,20 | 50,33 (410) | 30,90 (590) |
+| 1080 | 114,5 | 33,92 | 50,12 (530) | 35,86 (730) |
+| 1440 | 126,0 | 41,34 | 47,96 (650) | 37,66 (860) |
 
 Dla modelu SCS opad 12-godzinny daje największą kulminację spośród sprawdzonych czasów trwania —
 jest praktycznie krytyczny; dla metody Lutza kulminacja rośnie jeszcze przy 24 h. Czas krytyczny zależy

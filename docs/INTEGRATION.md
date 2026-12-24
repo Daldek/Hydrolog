@@ -271,9 +271,9 @@ def residual(point_id, watershed, rain):
     )
 
 
-# Euler II from the PMAXTP depths of one probability at the pick (`obserwator pmaxtp fetch`;
-# here Warsaw, POT, p = 1 %): its depth is the curve's depth at the duration
-euler = EulerIIHyetograph({5: 21.82, 10: 25.68, 15: 28.22, 30: 33.23, 45: 36.58, 60: 39.16})
+# Euler II from the depths of one probability at the pick (here assumed; an atlas gives them,
+# in Poland `obserwator pmaxtp fetch`): its depth is the curve's depth at the duration
+euler = EulerIIHyetograph({5: 20.0, 10: 25.0, 15: 28.0, 30: 33.0, 45: 36.0, 60: 38.0})
 design = DesignStorm(euler.depth_mm(60.0), 60.0, euler)
 record = RainfallSeries([0.0, 2.0, 5.0, 10.0, 12.0, 6.0, 3.0], timestep_min=5.0)
 whole = {"area_km2": 30.0, "perimeter_km": 25.0, "length_km": 8.0,
@@ -487,8 +487,9 @@ Hydrolog does not fetch design depths ([ADR-0083](decisions/0083-a-design-rainfa
 
 ```bash
 obserwator pmaxtp fetch --latitude 51.01544 --longitude 15.88984 --method POT --json
+# 100 mm stands for the depth you read in the table
 hydrolog hydrograph generate --watershed-file kamiennik.json --tc-method kirpich \
-    --hyetograph-type beta --total-mm 101.82 --duration-min 720 --timestep-min 10
+    --hyetograph-type beta --total-mm 100 --duration-min 720 --timestep-min 10
 # the depths of one probability saved as curve.csv (duration_min,depth_mm) are the curve of an Euler II storm
 hydrolog hydrograph generate --watershed-file kamiennik.json --tc-method kirpich \
     --hyetograph-type euler_ii --depth-duration-file curve.csv --duration-min 120 --timestep-min 5

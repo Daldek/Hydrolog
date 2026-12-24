@@ -107,7 +107,7 @@ wyniku, nigdy błędami.
 
 Objętości w bilansie, w wyniku i w przykładach tego rozdziału to pola pod hydrogramem liczone metodą
 trapezów, przy przepływie zmieniającym się liniowo między rzędnymi; tak policzono też objętość
-977 269 m³ hydrogramu Kamiennika w przykładzie 6.1.
+938 166 m³ hydrogramu Kamiennika w przykładzie 6.1.
 
 <!-- spec:hydrograph_volume -->
 
@@ -175,22 +175,19 @@ przepływie niezerowym, zakłada, że ten przepływ trwa dalej:
 ### Przykład 6.1. Dopływ: hydrogram projektowy Kamiennika
 
 Przykłady tego rozdziału przeprowadzają przez odcinek koryta i zbiornik hydrogram projektowy
-Kamiennika w Świerzawie z rozdz. 5 (model SCS, czas koncentracji Kerby’ego–Kirpicha, maksymalny
-opad o czasie trwania 12 h i prawdopodobieństwie przewyższenia 1 % z PMAXTP, 101,82 mm, hietogram
+Kamiennika w Świerzawie z rozdz. 5 (model SCS, czas koncentracji Kerby’ego–Kirpicha, umowny opad
+100 mm w ciągu 12 h dla prawdopodobieństwa przewyższenia 1 %, hietogram
 Beta, krok 10 min). Polecenie `route network` z siecią złożoną z jednej zlewni zapisuje ten
 hydrogram w pliku `kamiennik/hydrolog_node-hydrograph_KAMIENNIK.csv`, który czytają wszystkie
 polecenia `route`:
 
 ```sh
-hydrolog route network --network '{"schema":"hydrolog-network/1","name":"Kamiennik — Świerzawa, p = 1 %","timestep_min":10,"rainfall":{"kind":"design","hyetograph_type":"beta","total_mm":101.82,"duration_min":720},"nodes":[{"id":"KAMIENNIK","type":"subcatchment","watershed":{"name":"Kamiennik — Świerzawa","area_km2":37.22,"cn":65,"flow_path_length_km":15.88,"flow_path_slope_m_per_m":0.0114,"overland_length_km":0.3,"overland_slope_m_per_m":0.082,"retardance":0.4},"runoff":{"model":"curve-number","tc_method":"kerby_kirpich","uh_model":"scs"}},{"id":"OUT","type":"outlet","from":["KAMIENNIK"]}]}' --nodes KAMIENNIK --output-dir kamiennik
+hydrolog route network --network '{"schema":"hydrolog-network/1","name":"Kamiennik — Świerzawa, p = 1 %","timestep_min":10,"rainfall":{"kind":"design","hyetograph_type":"beta","total_mm":100,"duration_min":720},"nodes":[{"id":"KAMIENNIK","type":"subcatchment","watershed":{"name":"Kamiennik — Świerzawa","area_km2":37.22,"cn":65,"flow_path_length_km":15.88,"flow_path_slope_m_per_m":0.0114,"overland_length_km":0.3,"overland_slope_m_per_m":0.082,"retardance":0.4},"runoff":{"model":"curve-number","tc_method":"kerby_kirpich","uh_model":"scs"}},{"id":"OUT","type":"outlet","from":["KAMIENNIK"]}]}' --nodes KAMIENNIK --output-dir kamiennik
 ```
 
 Zlewnia sieci liczy hydrogram tą samą drogą co `hydrograph generate` ([ADR-0012](../decisions/0012-network-objects-rainfall-and-runoff.md)): kulminacja
-52,36 m³/s po 410 min, objętość 977 269 m³, 138 rzędnych od 0 do 1370 min. Hydrogram zaczyna się od
-zera, więc stan początkowy każdego odcinka to brak przepływu. Wysokość opadu pochodzi z PMAXTP:
-„Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut
-Badawczy. Dane Instytutu Meteorologii i Gospodarki Wodnej – Państwowego Instytutu Badawczego zostały
-przetworzone”.
+50,33 m³/s po 410 min, objętość 938 166 m³, 138 rzędnych od 0 do 1370 min. Hydrogram zaczyna się od
+zera, więc stan początkowy każdego odcinka to brak przepływu.
 
 ## 6.2. Przesunięcie w czasie
 
@@ -271,14 +268,14 @@ przyjmuje dopływ równy odpływowi początkowemu (stan ustalony), a HEC-HMS —
 Kamiennik uchodzi do Kaczawy w Świerzawie. Odcinek R8 sieci Hydrografa (p. 6.8) prowadzi Kaczawą od
 ujścia Kamiennika (węzeł J7) do ujścia Wilczy (J8): 11,6591 km, spadek 4,258 ‰ z NMT. Aby pokazać
 samą transformację, przepuszczamy przez ten odcinek wyłącznie falę Kamiennika. Czas przepływu fali
-$L/c$ = 11 659 m / 3,351 m/s ≈ 58 min (prędkość fali z przykładu 6.5):
+$L/c$ = 11 659 m / 3,315 m/s ≈ 59 min (prędkość fali z przykładu 6.5):
 
 ```sh
-hydrolog route lag --lag-min 58 --input-file kamiennik/hydrolog_node-hydrograph_KAMIENNIK.csv
+hydrolog route lag --lag-min 59 --input-file kamiennik/hydrolog_node-hydrograph_KAMIENNIK.csv
 ```
 
-Kulminacja 52,345 m³/s przychodzi po 470 min, o 60 min później. Jest o 0,02 % niższa od kulminacji
-dopływu tylko dlatego, że opóźnienie 58 min to 5,8 kroku i rzędne zostały zinterpolowane.
+Kulminacja 50,328 m³/s przychodzi po 470 min, o 60 min później. Jest o 0,005 % niższa od kulminacji
+dopływu tylko dlatego, że opóźnienie 59 min to 5,9 kroku i rzędne zostały zinterpolowane.
 
 ## 6.3. Metoda Muskingum
 
@@ -402,16 +399,16 @@ $X$ przy innej liczbie pododcinków dają inny wynik.
 
 ### Przykład 6.3. Muskingum na odcinku R8
 
-$K$ = 58 min ($L/c$), $X$ = 0,2 — wartość często przyjmowana dla rzek naturalnych, gdy brak
+$K$ = 59 min ($L/c$), $X$ = 0,2 — wartość często przyjmowana dla rzek naturalnych, gdy brak
 kalibracji (Baláž i in. 2010):
 
 ```sh
-hydrolog route muskingum --k-min 58 --x 0.2 --input-file kamiennik/hydrolog_node-hydrograph_KAMIENNIK.csv
+hydrolog route muskingum --k-min 59 --x 0.2 --input-file kamiennik/hydrolog_node-hydrograph_KAMIENNIK.csv
 ```
 
-Hydrolog przyjmuje $N$ = 6 pododcinków (dopuszczalne 3–9), wagi pododcinka 0,2408 (dopływ bieżący),
-0,5445 (dopływ poprzedni) i 0,2147 (odpływ poprzedni). Kulminacja odpływu wynosi 51,82 m³/s po
-470 min, o 1,04 % mniej niż dopływu. Dla $X$ = 0 (polecenie z `--x 0`) — 51,44 m³/s (−1,75 %).
+Hydrolog przyjmuje $N$ = 6 pododcinków (dopuszczalne 3–9), wagi pododcinka 0,2358 (dopływ bieżący),
+0,5415 (dopływ poprzedni) i 0,2228 (odpływ poprzedni). Kulminacja odpływu wynosi 49,78 m³/s po
+470 min, o 1,09 % mniej niż dopływu. Dla $X$ = 0 (polecenie z `--x 0`) — 49,40 m³/s (−1,84 %).
 Przykład 6.5 pokazuje, że na tym odcinku oba wyniki zawyżają spłaszczenie.
 
 ## 6.4. Przekrój koryta, wzór Manninga i prędkość fali
@@ -513,18 +510,18 @@ który zawiera czynnik przeliczeniowy (ramka, konwencje), z wzorem w jednostkach
 ### Przykład 6.4. Przekrój odcinka R8
 
 Hydrograf podaje długość i spadek odcinka, ale nie jego przekrój. Do przykładów przyjęto trapez o
-szerokości dna 10 m, skarpach 1:1,5 i $n$ = 0,035. Przy przepływie 52,36 m³/s funkcja `normal_flow`
+szerokości dna 10 m, skarpach 1:1,5 i $n$ = 0,035. Przy przepływie 50,33 m³/s funkcja `normal_flow`
 biblioteki (polecenie `route muskingum-cunge` podaje z niej $c$ i $T$) daje:
 
 ```python
 from hydrolog.routing.formulas.manning import normal_flow
 
-print(normal_flow(52.356786579415235, 0.004258, 10.0, 1.5, 0.035))
-# NormalFlow(depth_m=1.78776..., area_m2=22.6717..., top_width_m=15.3632..., velocity_m_per_s=2.30933..., celerity_m_per_s=3.35079...)
+print(normal_flow(50.3304227306542, 0.004258, 10.0, 1.5, 0.035))
+# NormalFlow(depth_m=1.74803..., area_m2=22.0638..., top_width_m=15.2441..., velocity_m_per_s=2.28112..., celerity_m_per_s=3.31508...)
 ```
 
-Głębokość normalna wynosi 1,79 m, pole przekroju 22,67 m², szerokość zwierciadła 15,36 m, prędkość
-wody 2,31 m/s, a prędkość fali 3,35 m/s — 1,45 raza większa.
+Głębokość normalna wynosi 1,75 m, pole przekroju 22,06 m², szerokość zwierciadła 15,24 m, prędkość
+wody 2,28 m/s, a prędkość fali 3,32 m/s — 1,45 raza większa.
 
 ## 6.5. Metoda Muskingum–Cunge
 
@@ -704,17 +701,17 @@ hydrolog route muskingum-cunge --length-km 11.6591 --slope-m-per-m 0.004258 --ma
 
 | Wielkość | Wartość |
 |---|---|
-| przepływ odniesienia (kulminacja dopływu) | 52,36 m³/s |
-| prędkość fali $c$, szerokość zwierciadła $T$ | 3,351 m/s; 15,36 m |
-| krok drogi NRCS → przyjęty | 1124,7 m (11 kroków) → 1943,2 m (6 kroków) |
-| $K$ odcinka, $X$ | 57,99 min; 0,439 |
-| wagi kroku drogi (dopływ bieżący, dopływ poprzedni, odpływ poprzedni) | 0,0730; 0,8861; 0,0409 |
-| $C_g$, $D_g$, granica NRCS | 1,035; 0,123; 10,8 |
-| kulminacja odpływu | 52,26 m³/s po 470 min (−0,19 %, opóźnienie 60 min) |
+| przepływ odniesienia (kulminacja dopływu) | 50,33 m³/s |
+| prędkość fali $c$, szerokość zwierciadła $T$ | 3,315 m/s; 15,24 m |
+| krok drogi NRCS → przyjęty | 1111,5 m (11 kroków) → 1943,2 m (6 kroków) |
+| $K$ odcinka, $X$ | 58,62 min; 0,440 |
+| wagi kroku drogi (dopływ bieżący, dopływ poprzedni, odpływ poprzedni) | 0,0672; 0,8877; 0,0451 |
+| $C_g$, $D_g$, granica NRCS | 1,024; 0,120; 10,5 |
+| kulminacja odpływu | 50,24 m³/s po 470 min (−0,19 %, opóźnienie 60 min) |
 
-Długość dyfuzji $D = D_g\,\Delta x$ ≈ 239 m jest krótka wobec 11,66 km odcinka, a $X$ bliskie górnej
+Długość dyfuzji $D = D_g\,\Delta x$ ≈ 234 m jest krótka wobec 11,66 km odcinka, a $X$ bliskie górnej
 granicy: na stromym odcinku Kaczawy fala Kamiennika, narastająca przez kilka godzin, prawie się nie
-spłaszcza, tylko przesuwa o godzinę. Muskingum z „typowym” $X$ = 0,2 (przykład 6.3) dał pięć razy
+spłaszcza, tylko przesuwa o godzinę. Muskingum z „typowym” $X$ = 0,2 (przykład 6.3) dał prawie sześć razy
 większe spłaszczenie. Gdy brak danych do kalibracji, parametry z fizyki koryta są bezpieczniejsze od
 wartości przyjętych z podręcznika.
 
@@ -842,17 +839,17 @@ utożsamianie $nK$ (środka ciężkości odpowiedzi) z opóźnieniem kulminacji.
 
 ### Przykład 6.7. Kaskada na odcinku R8
 
-Długość dyfuzji odcinka R8 wynosi około 239 m (przykład 6.5), więc według Kalinina–Milukowa $n$ =
-11 659 / 239 ≈ 48,8, a czas przepływu $nK$ = $L/c$:
+Długość dyfuzji odcinka R8 wynosi około 234 m (przykład 6.5), więc według Kalinina–Milukowa $n$ =
+11 659 / 234 ≈ 49,8, a czas przepływu $nK$ = $L/c$:
 
 ```sh
-hydrolog route cascade --n 48.8 --length-km 11.6591 --celerity-m-per-s 3.351 --input-file kamiennik/hydrolog_node-hydrograph_KAMIENNIK.csv
+hydrolog route cascade --n 49.8 --length-km 11.6591 --celerity-m-per-s 3.315 --input-file kamiennik/hydrolog_node-hydrograph_KAMIENNIK.csv
 ```
 
-Hydrolog liczy $K$ = 1,188 min, a kulminację odpływu 52,23 m³/s po 470 min (−0,24 %) — prawie tyle
-co Muskingum–Cunge. Jeden zbiornik o tym samym czasie przepływu (`--n 1`, $K$ = 57,99 min) daje
-47,76 m³/s, o 8,8 % mniej: przeszacowuje spłaszczenie, bo jego rozrzut jest kilkadziesiąt razy
-większy od rozrzutu fali dyfuzyjnej. Błąd bilansu wynosi tu 0,016 m³ przy 977 269 m³ — to błąd
+Hydrolog liczy $K$ = 1,177 min, a kulminację odpływu 50,21 m³/s po 470 min (−0,24 %) — prawie tyle
+co Muskingum–Cunge. Jeden zbiornik o tym samym czasie przepływu (`--n 1`, $K$ = 58,62 min) daje
+45,83 m³/s, o 8,9 % mniej: przeszacowuje spłaszczenie, bo jego rozrzut jest kilkadziesiąt razy
+większy od rozrzutu fali dyfuzyjnej. Błąd bilansu wynosi tu 0,016 m³ przy 938 166 m³ — to błąd
 całkowania metodą trapezów (p. 6.1).
 
 ## 6.7. Zbiornik: metoda Pulsa
@@ -1041,10 +1038,10 @@ rzeczywistego obiektu):
 hydrolog route level-pool --storage-m3 0,15000,35000,90000,165000,260000,375000,510000,585000,665000,750000,840000,1035000 --outflow-m3s 0,2.47,3.5,4.95,6.06,7,7.83,8.57,17.94,34.76,56.43,82.02,143 --stage-m 0,0.5,1,2,3,4,5,6,6.5,7,7.5,8,9 --input-file kamiennik/hydrolog_node-hydrograph_KAMIENNIK.csv
 ```
 
-Kulminacja odpływu wynosi 24,67 m³/s po 590 min — o 52,9 % mniej niż dopływu i o 3 h później. Woda
-wznosi się do 6,70 m, 0,70 m ponad próg przelewu, a zbiornik gromadzi najwyżej 616 985 m³. Kulminacja
-odpływu leży na opadającej gałęzi dopływu, w chwili, gdy dopływ spadł do wartości odpływu (24,71 m³/s
-po 590 min): w zbiorniku o poziomym zwierciadle retencja i odpływ są największe właśnie wtedy.
+Kulminacja odpływu wynosi 22,07 m³/s po 600 min — o 56,1 % mniej niż dopływu i o 3 h 10 min później. Woda
+wznosi się do 6,62 m, 0,62 m ponad próg przelewu, a zbiornik gromadzi najwyżej 604 646 m³. Kulminacja
+odpływu leży na opadającej gałęzi dopływu, w chwili, gdy dopływ spadł do wartości odpływu (22,07 m³/s
+po 600 min): w zbiorniku o poziomym zwierciadle retencja i odpływ są największe właśnie wtedy.
 Najdłuższy krok, na jaki pozwala ta tabela, to 130,7 min, więc krok 10 min nie wymaga podziału.
 Zbiornik opróżnia się długo: oś czasu wydłużono o 1210 min po końcu dopływu (uwaga `tail_extended`).
 
@@ -1092,7 +1089,7 @@ powierzchni 747,3 km², 9 odcinków o długościach i spadkach z NMT, 9 węzł�
 Szalona, druga — Kaczawa z dopływami, w tym z Kamiennikiem (zlewnia Z15, 37,23 km²; w tym
 przekazaniu CN = 61,2 i inne charakterystyki niż w rozdz. 5, stąd niższa kulminacja). Przekazanie
 zapisano w pliku `tests/fixtures/handoff_hydrograf_network_nysa_szalona.json`. Do przykładu dodano
-(plik `docs/podrecznik/dane/nysa_szalona_siec.json`): opad projektowy Kamiennika jednakowy w całej
+(plik `docs/podrecznik/dane/nysa_szalona_siec.json`): umowny opad projektowy z rozdz. 2, jednakowy w całej
 sieci, przekrój każdego odcinka jak w przykładzie 6.4, współczynnik Kerby’ego $N$ = 0,4 i czas
 koncentracji metodą Kerby’ego–Kirpicha w każdej zlewni.
 
@@ -1102,18 +1099,18 @@ hydrolog route network --network-file docs/podrecznik/dane/nysa_szalona_siec.jso
 
 | Węzeł | Opis | Kulminacja [m³/s] | Czas kulminacji [min] |
 |---|---|---|---|
-| Z15 | zlewnia Kamiennika | 42,64 | 420 |
-| J7 | Kaczawa poniżej ujścia Kamiennika | 157,83 | 400 |
-| R8 | koniec odcinka R8 (11,66 km) | 157,52 | 450 |
-| J8 | Kaczawa poniżej ujścia Wilczy | 265,14 | 430 |
-| R9 | koniec odcinka R9 (23,36 km) | 263,25 | 520 |
-| J5 | Nysa Szalona, punkt P1 | 610,58 | 540 |
-| OUT | punkt A | 1011,67 | 530 |
+| Z15 | zlewnia Kamiennika | 40,83 | 420 |
+| J7 | Kaczawa poniżej ujścia Kamiennika | 151,13 | 400 |
+| R8 | koniec odcinka R8 (11,66 km) | 150,90 | 450 |
+| J8 | Kaczawa poniżej ujścia Wilczy | 254,31 | 440 |
+| R9 | koniec odcinka R9 (23,36 km) | 252,41 | 520 |
+| J5 | Nysa Szalona, punkt P1 | 588,94 | 540 |
+| OUT | punkt A | 974,35 | 530 |
 
-Objętość fali w punkcie A wynosi 22 408 503 m³, tyle co suma objętości 18 zlewni: transformacja
-zachowuje objętość. Odcinki na tych stromych rzekach spłaszczają kulminacje o ułamki procenta i
-opóźniają je o 0–90 min. Suma kulminacji wszystkich zlewni wynosi 1092,8 m³/s, a kulminacja w
-punkcie A — 1011,67 m³/s: 7 % mniej, głównie dlatego, że kulminacje zlewni przychodzą w różnych
+Objętość fali w punkcie A wynosi 21,57 mln m³, tyle co suma objętości 18 zlewni: transformacja
+zachowuje objętość. Odcinki na tych stromych rzekach spłaszczają kulminacje o mniej niż procent i
+opóźniają je o 0–80 min. Suma kulminacji wszystkich zlewni wynosi 1053,0 m³/s, a kulminacja w
+punkcie A — 974,35 m³/s: o 7 % mniej, głównie dlatego, że kulminacje zlewni przychodzą w różnych
 chwilach (od 310 do 570 min), a nie z powodu spłaszczenia w korytach.
 
 Uwagi wyniku warto przeczytać: dla odcinków R5 (7,1 m), R6 i R7 Hydrolog podzielił krok na kroki
@@ -1150,11 +1147,11 @@ narastania fali.
 Ten sam odcinek co w przykładzie 6.3, ale z jednym pododcinkiem podanym przez użytkownika:
 
 ```sh
-hydrolog route muskingum --k-min 58 --x 0.2 --subreaches 1 --input-file kamiennik/hydrolog_node-hydrograph_KAMIENNIK.csv
+hydrolog route muskingum --k-min 59 --x 0.2 --subreaches 1 --input-file kamiennik/hydrolog_node-hydrograph_KAMIENNIK.csv
 ```
 
 Hydrolog odmawia (`validation_error`, `details.reason` = `unstable_timestep`): przy kroku 10 min wagi
-są nieujemne tylko dla 3–9 pododcinków; jeden pododcinek wymagałby kroku od 23,2 do 92,8 min. Bez
+są nieujemne tylko dla 3–9 pododcinków; jeden pododcinek wymagałby kroku od 23,6 do 94,4 min. Bez
 opcji `--subreaches` Hydrolog sam wybiera 6 pododcinków (przykład 6.3).
 
 ### Przykład 6.11. Odcinek bez siatki Muskingum–Cunge
@@ -1168,9 +1165,9 @@ $n$ = 0,035:
 hydrolog route muskingum-cunge --length-km 1 --slope-m-per-m 0.0003 --manning-n 0.035 --bottom-width-m 40 --side-slope-m-per-m 1.5 --input-file kamiennik/hydrolog_node-hydrograph_KAMIENNIK.csv
 ```
 
-Prędkość fali wynosi 1,09 m/s, a długość dyfuzji 3541 m, więcej niż długość odcinka ($X$ wyniosłoby
-−1,27). Hydrolog nie odmawia, lecz liczy odcinek jako kaskadę zbiorników liniowych ([ADR-0026](../decisions/0026-a-reach-without-a-muskingum-cunge-grid.md)):
-tutaj jeden zbiornik o $K$ = 15,34 min, kulminacja 51,95 m³/s po 430 min (−0,79 %), z ostrzeżeniem
+Prędkość fali wynosi 1,07 m/s, a długość dyfuzji 3459 m, więcej niż długość odcinka ($X$ wyniosłoby
+−1,23). Hydrolog nie odmawia, lecz liczy odcinek jako kaskadę zbiorników liniowych ([ADR-0026](../decisions/0026-a-reach-without-a-muskingum-cunge-grid.md)):
+tutaj jeden zbiornik o $K$ = 15,54 min, kulminacja 49,94 m³/s po 430 min (−0,78 %), z ostrzeżeniem
 `diffusion_dominated`, że spłaszczenie jest przybliżone:
 
 <!-- spec:muskingum_cunge_fallback -->
@@ -1204,7 +1201,7 @@ tutaj jeden zbiornik o $K$ = 15,34 min, kulminacja 51,95 m³/s po 430 min (�
 Czytając wynik, warto sprawdzić: bilans objętości (`balance_error_m3`), uwagi o zmianie siatki i
 wydłużeniu osi czasu, parametry, które Hydrolog dobrał sam ($N$, $\Delta x$, $X$, liczba kroków
 pośrednich), oraz to, czy spłaszczenie wynika z fizyki odcinka, czy z przyjętych parametrów —
-przykłady 6.3, 6.5 i 6.7 dają na tym samym odcinku spłaszczenie od 0,2 % do 8,8 %.
+przykłady 6.3, 6.5 i 6.7 dają na tym samym odcinku spłaszczenie od 0,2 % do 8,9 %.
 
 ## Źródła
 
