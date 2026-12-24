@@ -227,8 +227,8 @@ def scs_effective(
     ia_coefficient : float, optional
         Initial abstraction ratio, 0 < ratio <= 1, by default 0.2.
     attribution : list of str, optional
-        Lines of the providers of the precipitation (ADR-0028), e.g. those of
-        ``precip pmaxtp``; the envelope carries them, with those of ``input_file``.
+        Lines of the providers of the precipitation (ADR-0028); the envelope carries
+        them, with those of ``input_file``.
 
     Returns
     -------

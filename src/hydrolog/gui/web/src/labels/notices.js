@@ -49,6 +49,10 @@ export const notices = {
     diffusion_dominated:
       "Metoda Muskingum-Cunge nie daje przy tym kroku nieujemnych wag dla żadnego podziału odcinka: odcinek trasowano jako " +
       "zbiorniki liniowe (ich liczba n i stała K są w parametrach odcinka); wynik jest przybliżony.",
+    junction_tail_held: {
+      text: "Hydrogramy dopływów {inflows} kończą się przepływem większym od zera przed najdłuższym dopływem węzła i utrzymano ich ostatnie rzędne: dodało to {added_volume_m3} m³ wody ({added_pct} % objętości dopływów).",
+      plain: "Hydrogram dopływu węzła kończy się przepływem większym od zera i utrzymano jego ostatnią rzędną: dodało to wody.",
+    },
     // Operations
     missing_values_removed: {
       text: "Usunięto {missing} z {total} wartości bez danych (pierwsza: {first_date}).",
@@ -94,10 +98,6 @@ export const notices = {
     stations_without_polygon: {
       text: "Pominięto posterunki bez wieloboku Thiessena: {stations}.",
       plain: "Pominięto posterunki bez wieloboku Thiessena.",
-    },
-    pmaxtp_attribution: {
-      text: "Wysokość opadu pochodzi z atlasu PMAXTP IMGW-PIB: jej źródło i warunki korzystania z danych są w części „Źródła danych” pod wynikiem (regulamin: {terms_url}).",
-      plain: "Wysokość opadu pochodzi z atlasu PMAXTP IMGW-PIB: jej źródło i warunki korzystania z danych są w części „Źródła danych” pod wynikiem.",
     },
     ia_coefficient_nonstandard: {
       text: "λ = {ia_coefficient} różni się od 0,2, wartości, dla której skalibrowano tablice CN.",
@@ -151,7 +151,6 @@ export const notices = {
       names: {
         formula: {
           rating_curve_plausibility: "Ocena wiarygodności krzywej przepływu (reguła Hydrologa, ADR-0041)",
-          rybczynski_zones: "Strefy stanów wody wg Rybczyńskiego (źródła nie otwarto)",
         },
       },
     },
@@ -163,15 +162,25 @@ export const notices = {
       text: "Liczba lat w szeregu: {years}; KZGW (2017) wymaga co najmniej {minimum} lat danych do analizy częstości wezbrań.",
       plain: "Szereg jest krótszy, niż KZGW (2017) wymaga do analizy częstości wezbrań.",
     },
-    ks_test_approximate: "Wartości krytyczne testu Kołmogorowa-Smirnowa są nieważne, gdy parametry szacuje się z tych samych danych; wybieraj rozkład wg AIC albo A² z wartością krytyczną jego dopasowania (tylko L-momenty).",
+    ks_test_approximate: "Wartości krytyczne testu Kołmogorowa-Smirnowa są nieważne, gdy parametry szacuje się z tych samych danych; wybieraj rozkład wg AIC. A² powyżej wartości krytycznej swojego dopasowania (tylko L-momenty) świadczy przeciw rozkładowi; A² poniżej niej przemawia za nim tylko na poziomach istotności, na których wartość krytyczna nie jest zawyżona, a dla Pearsona III i Weibulla często nie ma takiego poziomu.",
     distribution_left_out: {
       text: "Rozkład {distribution} pominięty: metoda {fit_method} nie daje jego parametrów dla tej próby ({reason}).",
       plain: "Wybrana metoda nie daje parametrów jednego z rozkładów; pominięto go.",
       names: FREQUENCY_NAMES,
     },
     outside_support: {
-      text: "Rozkład {distribution} dopasowany metodą {fit_method} nie obejmuje maksimów {values}: jego AIC jest nieokreślone, rozkład jest na końcu rankingu.",
-      plain: "Dopasowany rozkład nie obejmuje wszystkich maksimów: jego AIC jest nieokreślone.",
+      text: "Rozkład {distribution} dopasowany metodą {fit_method} nie obejmuje maksimów {values}: według niego nie mogłyby wystąpić. Jego AIC jest nieokreślone, rozkład jest na końcu rankingu, a niska statystyka K-S albo A² nie świadczy o zgodności.",
+      plain: "Dopasowany rozkład nie obejmuje wszystkich maksimów: jego AIC jest nieokreślone, a niska statystyka K-S albo A² nie świadczy o zgodności.",
+      names: FREQUENCY_NAMES,
+    },
+    ad_critical_values_inflated: {
+      text: "Rozkład {distribution}: dopasowany ponownie do prób z niego wylosowanych nie obejmuje części ich wartości (udział takich prób: {share}), co zawyża wartości krytyczne A² na poziomach istotności {levels}. A² poniżej nich nie świadczy o zgodności; porównuj rozkłady wg AIC i z położeniem maksimów na wykresie.",
+      plain: "Wartości krytyczne A² są zawyżone: A² poniżej nich nie świadczy o zgodności rozkładu.",
+      names: FREQUENCY_NAMES,
+    },
+    narrow_intervals: {
+      text: "Rozkład {distribution} dopasowany metodą największej wiarygodności: przy {years} wartościach (mniej niż {minimum}) przedziały ufności są za wąskie, najbardziej dla długich okresów powtarzalności. W symulacjach przedział 95 % obejmował prawdziwy kwantyl w 82–93 % prób po 30 wartości i w 68–93 % prób po 15; przedziały L-momentów w 88–94 % przy 30 wartościach.",
+      plain: "Przedziały ufności metody największej wiarygodności są za wąskie dla tak krótkiego szeregu.",
       names: FREQUENCY_NAMES,
     },
     negative_quantiles: {
@@ -211,6 +220,18 @@ export const notices = {
       plain: "Test odrzuca jednorodność ciągu.",
       names: { tests: { mann_whitney: "Mann-Whitney", kolmogorov_smirnov: "Kołmogorow-Smirnow", pettitt: "Pettitt" } },
     },
+    pettitt_cannot_reject: {
+      text: "Szereg jest za krótki na test Pettitta: przy {values} wartościach i α = {alpha} test nie wykryje żadnej zmiany, nawet bardzo dużej (najmniejsza możliwa wartość p to {smallest_p_value}). To, że nie odrzucił jednorodności, o niczym tu nie świadczy.",
+      plain: "Szereg jest za krótki na test Pettitta: test nie wykryje w nim żadnej zmiany, nawet bardzo dużej.",
+    },
+    serial_correlation: {
+      text: "Kolejne wartości szeregu zależą od siebie (autokorelacja z krokiem 1 wynosi {lag_one_correlation}, a dla wartości niezależnych najwyżej {upper_limit}) albo szereg ma zmianę innego rodzaju niż ta, której szuka test. Test zakłada wartości niezależne; przy zależnych zbyt często wykrywa trend albo zmianę, których nie ma. Weź wartości roczne zamiast dobowych i miesięcznych albo nie opieraj decyzji na samym wyniku testu.",
+      plain: "Kolejne wartości szeregu zależą od siebie: test zbyt często wykrywa wtedy trend albo zmianę, których nie ma.",
+    },
+    directions_in_tens: {
+      text: "Wszystkie kierunki są podane co 10°, a przy {sectors} sektorach na jeden sektor przypada od {fewest} do {most} takich kierunków. Sektory, na które przypada ich więcej, mają zawyżone udziały; dotyczy to też kierunku przeważającego. Podziel różę na 12, 18 albo 36 sektorów: wtedy każdy obejmuje tyle samo kierunków.",
+      plain: "Wszystkie kierunki są podane co 10° i rozkładają się na sektory nierówno; 12, 18 albo 36 sektorów usuwa to zniekształcenie.",
+    },
     short_reference_period: {
       text: "Okres odniesienia {first_year}–{last_year} ma {years} lat z danymi; zalecane jest co najmniej {minimum} lat.",
       plain: "Okres odniesienia jest krótszy niż zalecane 30 lat.",
@@ -222,13 +243,32 @@ export const notices = {
         threshold_method: { mean_annual_minimum: "SNQ, średni z minimów rocznych", exceedance: "przepływ przekraczany przez p % dni" },
       },
     },
+    record_cuts_years: {
+      text: "Dane są od {first_date} do {last_date}: lata hydrologiczne {years} (1 listopada – 31 października) są ucięte i nie mają wartości rocznych. Średnie, mediany i dopasowania z wielolecia je pomijają; jeśli wynik podaje WWQ i NNQ, są one ze wszystkich dni.",
+      plain: "Lata hydrologiczne ucięte na końcach zapisu nie weszły do średnich z wielolecia.",
+    },
+    extremes_of_partial_years: {
+      text: "{extremes} okresu przypada w latach hydrologicznych {years}, z których dane obejmują tylko część. To wartości zmierzone, więc zostają, ale średnie, mediany i dopasowania z wielolecia ich nie obejmują.",
+      plain: "Skrajna wartość okresu przypada w roku, z którego jest tylko część danych.",
+    },
     years_with_missing_days: {
       text: "{count} z {total} lat hydrologicznych ma dni bez danych; ich wartości skrajne weszły do obliczeń i mogą być łagodniejsze od rzeczywistych: {years}.",
       plain: "Niektóre lata mają dni bez danych; ich wartości skrajne mogą być łagodniejsze od rzeczywistych.",
     },
+    extreme_left_out: {
+      text: "W pominiętych latach hydrologicznych ({years}) jest wartość {statistic} niż w każdym roku użytym: {values} ({dates}; dni z danymi w roku: {days_with_data}). Wartości roczne i dopasowane do nich rozkłady jej nie obejmują. Rok pominięty z braku dni wejdzie do obliczeń przy mniejszej wymaganej liczbie dni z danymi.",
+      partial: ["W pominiętych latach hydrologicznych ({years}) jest wartość {statistic} niż w każdym roku użytym: {values} ({dates}). Wartości roczne i dopasowane do nich rozkłady jej nie obejmują."],
+      plain: "W pominiętym roku hydrologicznym jest wartość bardziej skrajna niż w każdym roku użytym.",
+      names: { statistic: { max: "większa", min: "mniejsza" } },
+    },
     short_years_left_out: {
       text: "{count} lat hydrologicznych okresu ma mniej niż {minimum} dni z danymi do obliczeń i nie ma własnych wartości: {years}.",
       plain: "Niektóre lata mają za mało dni z danymi, by mieć własne wartości.",
+    },
+    years_with_one_half_left_out: {
+      text: "{count} lat hydrologicznych okresu ma {statistic} tylko z jednego półrocza (zimowego, XI–IV, albo letniego, V–X), więc nie ma wartości rocznej i ich pominięto: {years}.",
+      plain: "Pominięto lata, które mają dane tylko z jednego półrocza.",
+      names: { statistic: { max: "maksimum", min: "minimum" } },
     },
     years_without_fit: {
       text: "{count} lat hydrologicznych okresu ma dość dni z danymi, ale nie ma własnego dopasowania {harmonics} harmonik: ich wartości są wszystkie równe albo mają lukę co najmniej {max_gap_days} dni: {years}.",
@@ -249,6 +289,14 @@ export const notices = {
     uh_substeps: {
       text: "Krok czasowy {timestep_min} min jest dłuższy niż {maximum_min} min, typowy zakres hydrogramu jednostkowego SCS: hydrogram policzono na {substeps} krokach pośrednich po {substep_min} min, z opadem każdego kroku rozłożonym na nie równo, i odczytano w chwilach kroków, więc zachowuje objętość 1 mm.",
       plain: "Krok czasowy jest dłuższy niż typowy zakres hydrogramu jednostkowego SCS: hydrogram policzono na krokach pośrednich, więc zachowuje objętość 1 mm.",
+    },
+    uh_duration_raised: {
+      text: "Opad jednostkowy o czasie trwania {duration_min} min jest krótszy od kroku czasowego: hydrogram jednostkowy dotyczy opadu trwającego jeden krok, {timestep_min} min.",
+      plain: "Opad jednostkowy jest krótszy od kroku czasowego: hydrogram jednostkowy dotyczy opadu trwającego jeden krok.",
+    },
+    uh_volume_incomplete: {
+      text: "Rzędne hydrogramu jednostkowego, do {end_min} min, zawierają {volume_mm} mm z 1 mm opadu jednostkowego (utracono {lost_volume_mm} mm): brakuje odpływu po ostatniej rzędnej, a czas trwania opadu, który nie jest wielokrotnością kroku, jest tylko próbkowany. Dłuższy hydrogram obejmie więcej.",
+      plain: "Rzędne hydrogramu jednostkowego nie zawierają całego 1 mm opadu jednostkowego.",
     },
     iuh_peak_undefined: {
       text: "Hydrogram jednostkowy chwilowy Nasha dla n = {n} zbiorników (K = {k_min} min) maleje od chwili opadu: dla n ≤ 1 nie ma szczytu po niej, więc czas do szczytu i rzędna szczytowa są nieokreślone (brak wartości).",

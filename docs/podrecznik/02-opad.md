@@ -68,7 +68,7 @@ jest płaski; nie bierze pod uwagę ani położenia posterunków względem zlewn
 
 <a id="spec-areal_mean_precipitation"></a>
 
-> **Opad obszarowy jako średnia arytmetyczna z posterunków** · specyfikacja [`areal_mean_precipitation`](../FORMULAS.md#areal_mean_precipitation) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Opad obszarowy jako średnia arytmetyczna z posterunków** · Hydrolog, specyfikacja [`areal_mean_precipitation`](../FORMULAS.md#areal_mean_precipitation) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > \bar{P} = \frac{1}{n}\sum_{i=1}^{n} P_i
@@ -96,7 +96,7 @@ jest płaski; nie bierze pod uwagę ani położenia posterunków względem zlewn
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
 > 1. Chow, V.T., Maidment, D.R. and Mays, L.W. (1988). Applied Hydrology. McGraw-Hill, New York, sec. 3.4, Fig. 3.4.3(a), p. 78: the arithmetic mean of the gauges within the watershed <https://ponce.sdsu.edu/Applied_Hydrology_Chow_1988.pdf>
-> 2. Hydrograf's areal PMAXTP depth (Thiessen cells of the PMAXTP grid points of a catchment) over the depths of Hydrolog's PMAXTP fixtures for Kamiennik and Warsaw (POT, recorded in November 2026), tests/fixtures/pmaxtp_kamiennik_pot.json and pmaxtp_warszawa_pot.json: 6.96 to 341.27 mm
+> 2. Ozga-Zieliński, B. (ed.) (2022). Modele probabilistyczne opadów maksymalnych o określonym czasie trwania i prawdopodobieństwie przewyższenia. IMGW-PIB, Warszawa, ISBN 978-83-64979-48-4: the depths Hydrograf averages over a catchment (Thiessen cells of the atlas's grid points), the tables (POT) of Kamiennik (51.015 N, 15.890 E) and Warsaw (52.23 N, 21.01 E), read in November 2026: 6.96 to 341.27 mm <https://klimat.imgw.pl/opady-maksymalne/>
 >
 > Funkcja `hydrolog.precipitation.interpolation.areal_mean_precipitation`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
@@ -116,7 +116,7 @@ zrezygnował z niej przy mapach PMAXTP, bo wiele punktów pomiarowych leży w te
 
 <a id="spec-thiessen_precipitation"></a>
 
-> **Opad obszarowy metodą wieloboków Thiessena** · specyfikacja [`thiessen_precipitation`](../FORMULAS.md#thiessen_precipitation) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Opad obszarowy metodą wieloboków Thiessena** · Hydrolog, specyfikacja [`thiessen_precipitation`](../FORMULAS.md#thiessen_precipitation) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > \bar{P} = \frac{\sum_i A_i P_i}{\sum_i A_i},\quad w_i = \frac{A_i}{\sum_j A_j}
@@ -156,7 +156,7 @@ zrezygnował z niej przy mapach PMAXTP, bo wiele punktów pomiarowych leży w te
 > 1. Chow, V.T., Maidment, D.R. and Mays, L.W. (1988). Applied Hydrology. McGraw-Hill, New York, sec. 3.4, eq. 3.4.1 and Fig. 3.4.3(b), pp. 78-79: the polygons of the example, 0.22 to 4.02 km2 <https://ponce.sdsu.edu/Applied_Hydrology_Chow_1988.pdf>
 > 2. KZGW (2017). Aktualizacja metodyki obliczania przepływów i opadów maksymalnych o określonym prawdopodobieństwie przewyższenia dla zlewni kontrolowanych i niekontrolowanych, załącznik 2 do OPZ (wersja ujednolicona), ch. II.1, eq. 2.1, pp. 15-16: metoda wieloboków równego opadu (after Byczkowski 1996) <https://kzgw.gov.pl/files/zam-pub/20170402-przeglad-i-aktualizacja-map/zal-2-do-OPZ-ujednolicony-1.pdf>
 > 3. Thiessen, A.H. (1911). Precipitation averages for large areas. Monthly Weather Review 39(7), 1082-1084 — *źródło niedostępne publicznie (dostarczone przez autora)*
-> 4. Hydrograf's areal PMAXTP depth (Thiessen cells of the PMAXTP grid points of a catchment) over the depths of Hydrolog's PMAXTP fixtures for Kamiennik and Warsaw (POT, recorded in November 2026), tests/fixtures/pmaxtp_kamiennik_pot.json and pmaxtp_warszawa_pot.json: 6.96 to 341.27 mm
+> 4. Ozga-Zieliński, B. (ed.) (2022). Modele probabilistyczne opadów maksymalnych o określonym czasie trwania i prawdopodobieństwie przewyższenia. IMGW-PIB, Warszawa, ISBN 978-83-64979-48-4: the depths Hydrograf averages over a catchment (Thiessen cells of the atlas's grid points), the tables (POT) of Kamiennik (51.015 N, 15.890 E) and Warsaw (52.23 N, 21.01 E), read in November 2026: 6.96 to 341.27 mm <https://klimat.imgw.pl/opady-maksymalne/>
 >
 > Funkcja `hydrolog.precipitation.interpolation.thiessen_precipitation`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
@@ -174,7 +174,7 @@ a pojedynczy punkt w `--target-x` i `--target-y`.
 
 <a id="spec-idw_precipitation"></a>
 
-> **Opad w punkcie metodą odwrotnych odległości (IDW) z posterunków** · specyfikacja [`idw_precipitation`](../FORMULAS.md#idw_precipitation) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Opad w punkcie metodą odwrotnych odległości (IDW) z posterunków** · Hydrolog, specyfikacja [`idw_precipitation`](../FORMULAS.md#idw_precipitation) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > P = \sum_i w_i P_i,\quad w_i = \frac{d_i^{-p}}{\sum_j d_j^{-p}},\quad d_i = \sqrt{(x_i - x)^2 + (y_i - y)^2}
@@ -219,7 +219,7 @@ a pojedynczy punkt w `--target-x` i `--target-y`.
 > 3. Chow, V.T., Maidment, D.R. and Mays, L.W. (1988). Applied Hydrology. McGraw-Hill, New York, p. 79: the reciprocal-distance-squared method (Wei and McGuinness 1973); HEC-HMS's inverse distance gage weighting and Hydrolog's default use p = 2 <https://ponce.sdsu.edu/Applied_Hydrology_Chow_1988.pdf>
 > 4. Shepard, D. (1968). A two-dimensional interpolation function for irregularly-spaced data. Proceedings of the 1968 23rd ACM National Conference, 517-524 — *źródło niedostępne publicznie (dostarczone przez autora)*
 > 5. Hydrolog's catalog example of precip areal: three gauges near Kraków in EPSG:2180, src/hydrolog/catalog/groups/precip.py, the examples of precip areal: x 545,900 to 562,900 m, y 229,400 to 249,700 m
-> 6. Hydrograf's areal PMAXTP depth (Thiessen cells of the PMAXTP grid points of a catchment) over the depths of Hydrolog's PMAXTP fixtures for Kamiennik and Warsaw (POT, recorded in November 2026), tests/fixtures/pmaxtp_kamiennik_pot.json and pmaxtp_warszawa_pot.json: 6.96 to 341.27 mm
+> 6. Ozga-Zieliński, B. (ed.) (2022). Modele probabilistyczne opadów maksymalnych o określonym czasie trwania i prawdopodobieństwie przewyższenia. IMGW-PIB, Warszawa, ISBN 978-83-64979-48-4: the depths Hydrograf averages over a catchment (Thiessen cells of the atlas's grid points), the tables (POT) of Kamiennik (51.015 N, 15.890 E) and Warsaw (52.23 N, 21.01 E), read in November 2026: 6.96 to 341.27 mm <https://klimat.imgw.pl/opady-maksymalne/>
 >
 > Funkcja `hydrolog.precipitation.interpolation.idw_precipitation`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
@@ -229,7 +229,7 @@ a pojedynczy punkt w `--target-x` i `--target-y`.
 
 <a id="spec-idw_grid_mean"></a>
 
-> **Opad obszarowy jako średnia oszacowań IDW w węzłach siatki** · wzór grupy B `idw_grid_mean` (Tier B, CMP-2.2)
+> **Opad obszarowy jako średnia oszacowań IDW w węzłach siatki** · Hydrolog, wzór grupy B [`idw_grid_mean`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
 > **Definicja:** opad obszarowy zlewni jako średnia arytmetyczna oszacowań IDW (`idw_precipitation`) w punktach siatki (źr. 1)
 >
@@ -256,7 +256,7 @@ umowną, dla której średnia granic równa się oszacowanemu opadowi pasa ([ADR
 
 <a id="spec-isohyet_precipitation"></a>
 
-> **Opad obszarowy metodą izohiet** · specyfikacja [`isohyet_precipitation`](../FORMULAS.md#isohyet_precipitation) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Opad obszarowy metodą izohiet** · Hydrolog, specyfikacja [`isohyet_precipitation`](../FORMULAS.md#isohyet_precipitation) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > \bar{P} = \frac{\sum_i A_i \frac{v_i + v_{i+1}}{2}}{\sum_i A_i}
@@ -365,12 +365,8 @@ zmniejszają dopiero dane radarowe, dodatkowe posterunki albo — w obliczeniach
 który podaje wartości dla każdego punktu kraju (p. 2.3).
 
 Dla porównania z wartościami projektowymi: dobowa suma w Świerzawie (105,5 mm) leży w PMAXTP (metoda POT,
-punkt przekroju Kamiennika, 1440 min) między wartością dla 3 % (104,27 mm) a dla 2 % (113,32 mm):
-
-```sh
-hydrolog precip pmaxtp --latitude 51.01544 --longitude 15.88984 --duration-min 1440 --probability-percent 3
-hydrolog precip pmaxtp --latitude 51.01544 --longitude 15.88984 --duration-min 1440 --probability-percent 2
-```
+punkt przekroju Kamiennika, 1440 min) między wartością dla 3 % (104,27 mm) a dla 2 % (113,32 mm). Obie
+wartości są w tablicy punktu, którą pobiera polecenie z przykładu 2.3.
 
 Ponieważ doba stała obejmuje nie więcej opadu niż najbardziej deszczowe 24 godziny tego zdarzenia, jego
 największa suma 24-godzinna była zapewne rzadsza.
@@ -450,50 +446,32 @@ kwantyl PMAXTP dla stacji Warszawa-Okęcie wyniósł 16,32 mm, formuła Bogdanow
 dawny model Błaszczyka 11,88 mm. Autorzy zalecają zaprzestać projektowania kanalizacji modelem Błaszczyka na
 rzecz PMAXTP.
 
-### PMAXTP w Hydrologu
+### PMAXTP w obliczeniach Hydrologa
 
-Polecenie `precip pmaxtp` pobiera z IMGW-PIB (przez dodatek `pmaxtp` Obserwatora) wysokość opadu dla punktu,
-czasu trwania i prawdopodobieństwa, metodą POT albo AMP, oraz wysokości wszystkich 16 czasów trwania przy tym
-prawdopodobieństwie (`depth_duration_mm`) — krzywą potrzebną deszczowi Eulera typu II (p. 2.4). To jedyne
-polecenie Hydrologa, które korzysta z sieci ([ADR-0018](../decisions/0018-pmaxtp-through-obserwator.md),
-[ADR-0042](../decisions/0042-the-euler-type-ii-storm-from-a-depth-duration-curve.md)). Wynik podaje kwantyl
-`ks`; błędu estymacji i granicy przedziału ufności nie podaje. Wynik niesie też wiersze przypisania, które
-regulamin danych PMAXTP każe umieścić w każdym produkcie: źródło danych, informację o ich przetworzeniu i
-monografię; trzeba je przenieść do obliczeń, w których wysokość zostanie użyta (opcja `--attribution`).
-
-<!-- spec:pmaxtp_depth -->
-
-<a id="spec-pmaxtp_depth"></a>
-
-> **Wysokość opadu z tablic PMAXTP** · wzór grupy B `pmaxtp_depth` (Tier B, CMP-2.2)
->
-> **Definicja:** wysokość z tablicy PMAXTP IMGW-PIB dla punktu, czasu trwania i prawdopodobieństwa przewyższenia z tablic, metodą POT albo AMP, wraz z wysokościami 16 czasów trwania przy tym prawdopodobieństwie: krzywa wysokość–czas trwania dla `euler_ii_hyetograph`; nic nie jest liczone ani interpolowane (źr. 1)
->
-> **Konwencja:** p to prawdopodobieństwo przewyższenia w procentach (w praktyce odczytuje się T = 100 / p lat; IMGW-PIB nie dokumentuje przeliczenia POT na prawdopodobieństwa roczne); wysokość zwracana jest tak, jak podaje ją IMGW-PIB (0,01 mm); tylko czasy trwania i prawdopodobieństwa z tablic; domyślnie POT, które IMGW-PIB zaleca dla p >= 50 % i poniżej uznaje za równoważne AMP (s. 23). Wiersz jest zadeklarowany tutaj: hydrolog._pmaxtp nie importuje żadnej biblioteki numerycznej
->
-> **Źródła** (opisy w brzmieniu specyfikacji)
->
-> 1. Ozga-Zieliński, B. (ed.) (2022). Modele probabilistyczne opadów maksymalnych o określonym czasie trwania i prawdopodobieństwie przewyższenia - projekt PMAXTP. IMGW-PIB, Warszawa, p. 10 (16 durations of 5 min to 72 h, 27 probabilities of 0.01 to 99.9 %), p. 23 (POT and AMP) <https://klimat.imgw.pl/opady-maksymalne/>
->
-> Funkcja `hydrolog._pmaxtp.fetch_depth`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
-
-<!-- /spec:pmaxtp_depth -->
+Hydrolog nie pobiera opadów projektowych: przyjmuje wysokość, którą podaje użytkownik
+([ADR-0083](../decisions/0083-a-design-rainfall-takes-a-typed-depth.md)). Tablicę PMAXTP punktu pobiera
+Obserwator poleceniem `obserwator pmaxtp fetch`, metodą POT albo AMP: kwantyle `ks`, górne granice przedziału
+ufności `sg` i błędy estymacji `rb` dla 16 czasów trwania i 27 prawdopodobieństw. Kwantyl dla wybranego czasu
+trwania i prawdopodobieństwa to `--total-mm` hietogramu, a kwantyle kolejnych czasów trwania przy jednym
+prawdopodobieństwie to krzywa `--depth-duration-mm` potrzebna deszczowi Eulera typu II (p. 2.4). Wynik
+Obserwatora niesie też wiersze przypisania, które regulamin danych PMAXTP każe umieścić w każdym produkcie:
+źródło danych, informację o ich przetworzeniu i monografię; trzeba je przenieść do obliczeń, w których
+wysokość zostanie użyta (opcja `--attribution`).
 
 ### Przykład 2.3. Opady projektowe w przekroju Kamiennika
 
-Punkt przekroju zamykającego (51,01544° N, 15,88984° E), czas trwania 720 min, $p$ = 1 %, metoda POT:
+Punkt przekroju zamykającego (51,01544° N, 15,88984° E), metoda POT:
 
 ```sh
-hydrolog precip pmaxtp --latitude 51.01544 --longitude 15.88984 --duration-min 720 --probability-percent 1
+obserwator pmaxtp fetch --latitude 51.01544 --longitude 15.88984 --method POT --json
 ```
 
-Hydrolog daje 101,82 mm. Ta sama wartość jest w tablicy IMGW-PIB zapisanej w repozytorium Hydrologa w
-listopadzie 2026 r. (`tests/fixtures/pmaxtp_kamiennik_pot.json`); błąd estymacji `rb` wynosi w niej
-28,08 mm, a górna granica `sg` — 129,90 mm. Wartość projektowa jest więc obarczona niepewnością rzędu
-jednej czwartej. IMGW-PIB może przeliczać atlas, więc pobrana dziś wartość może się nieznacznie różnić.
+Dla czasu trwania 720 min i $p$ = 1 % tablica pobrana w listopadzie 2026 r. podaje kwantyl 101,82 mm; błąd
+estymacji `rb` wynosi w niej 28,08 mm, a górna granica `sg` — 129,90 mm. Wartość projektowa jest więc
+obarczona niepewnością rzędu jednej czwartej. IMGW-PIB może przeliczać atlas, więc pobrana dziś wartość może
+się nieznacznie różnić.
 
-Pozostałe wartości tabeli to `depth_mm` i `depth_duration_mm` z tego samego polecenia z innymi
-prawdopodobieństwami i metodą (`--probability-percent 50`, `--probability-percent 99`, `--method AMP`):
+Pozostałe wartości tabeli to kwantyle z tej samej tablicy i z tablicy metody AMP (`--method AMP`):
 
 | $p$ | Metoda | 15 min | 60 min | 180 min | 720 min | 1440 min |
 |---|---|---|---|---|---|---|
@@ -567,7 +545,7 @@ zwykle niższe kulminacje niż deszcze ze szczytem.
 
 <a id="spec-block_hyetograph"></a>
 
-> **Blokowy hietogram projektowy (o stałym natężeniu)** · specyfikacja [`block_hyetograph`](../FORMULAS.md#block_hyetograph) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
+> **Blokowy hietogram projektowy (o stałym natężeniu)** · Hydrolog, specyfikacja [`block_hyetograph`](../FORMULAS.md#block_hyetograph) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
 >
 > $$
 > P_j = \frac{P}{n},\quad n = \frac{T_d}{\Delta t},\quad t_j = j\,\Delta t
@@ -607,9 +585,9 @@ zwykle niższe kulminacje niż deszcze ze szczytem.
 >
 > 1. Wachulec, K., Licznar, P., Zaleski, J. and Wójcik, R. (2016). Przegląd Naukowy Inżynieria i Kształtowanie Środowiska 71, p. 74: the block rain of constant intensity, the design rain most often taken by designers of drainage systems
 > 2. Chow, V.T., Maidment, D.R. and Mays, L.W. (1988). Applied Hydrology. McGraw-Hill, New York, sec. 14.4, p. 466: a design hyetograph gives the depth of n successive intervals of duration dt over the total duration Td = n dt <https://ponce.sdsu.edu/Applied_Hydrology_Chow_1988.pdf>
-> 3. Hydrolog's test fixtures: the PMAXTP depths of IMGW-PIB for Kamiennik (51.015 N, 15.890 E) and Warsaw (52.23 N, 21.01 E), POT, recorded in November 2026, tests/fixtures/pmaxtp_kamiennik_pot.json and pmaxtp_warszawa_pot.json: 6.96 to 341.27 mm over durations of 5 min to 72 h and probabilities of 0.01 to 99.9 %
-> 4. Ozga-Zieliński, B. (ed.) (2022). Modele probabilistyczne opadów maksymalnych o określonym czasie trwania i prawdopodobieństwie przewyższenia - projekt PMAXTP. IMGW-PIB, Warszawa, ISBN 978-83-64979-48-4, p. 10: the tables give 16 durations, 5 min to 72 h <https://klimat.imgw.pl/opady-maksymalne/>
-> 5. The steps of the design storms of the sources: 5 min (DWD, Malitz 2009, slide 17; the shortest duration of the PMAXTP tables) to 1 h (KZGW 2017, example 6.1, p. 92), Malitz 2009 slide 17; KZGW 2017 p. 92
+> 3. Ozga-Zieliński, B. (ed.) (2022). Modele probabilistyczne opadów maksymalnych o określonym czasie trwania i prawdopodobieństwie przewyższenia. IMGW-PIB, Warszawa, ISBN 978-83-64979-48-4, the tables (POT) of Kamiennik (51.015 N, 15.890 E) and Warsaw (52.23 N, 21.01 E), read in November 2026: 6.96 to 341.27 mm over durations of 5 min to 72 h and probabilities of 0.01 to 99.9 % <https://klimat.imgw.pl/opady-maksymalne/>
+> 4. Ozga-Zieliński, B. (ed.) (2022). Modele probabilistyczne opadów maksymalnych o określonym czasie trwania i prawdopodobieństwie przewyższenia. IMGW-PIB, Warszawa, ISBN 978-83-64979-48-4, p. 10: the tables give 16 durations, 5 min to 72 h <https://klimat.imgw.pl/opady-maksymalne/>
+> 5. The steps of the design storms of the sources: 5 min (DWD, Malitz 2009, slide 17; the shortest duration of the atlas of Ozga-Zieliński 2022) to 1 h (KZGW 2017, example 6.1, p. 92), Malitz 2009 slide 17; KZGW 2017 p. 92
 > 6. Hydrolog, ADR-0067: the precipitation formulas by specs, docs/decisions/0067-the-precipitation-formulas-by-specs.md, point 3
 >
 > Funkcja `hydrolog.precipitation.hyetograph.block_hyetograph`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
@@ -639,7 +617,7 @@ zawsze 1/2, 1 i 1/2, niezależnie od $r$.
 
 <a id="spec-triangular_hyetograph"></a>
 
-> **Trójkątny hietogram projektowy Yena i Chowa: całki trójkąta w blokach** · specyfikacja [`triangular_hyetograph`](../FORMULAS.md#triangular_hyetograph) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Trójkątny hietogram projektowy Yena i Chowa: całki trójkąta w blokach** · Hydrolog, specyfikacja [`triangular_hyetograph`](../FORMULAS.md#triangular_hyetograph) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > h = \frac{2P}{T_d},\quad t_a = r\,T_d,\quad F(u) = \begin{cases} u^2/r & u \le r \\ 1 - (1-u)^2/(1-r) & u > r \end{cases},\quad P_j = P\left[F\left(\tfrac{j}{n}\right) - F\left(\tfrac{j-1}{n}\right)\right]
@@ -684,9 +662,9 @@ zawsze 1/2, 1 i 1/2, niezależnie od $r$.
 >
 > 1. Chow, V.T., Maidment, D.R. and Mays, L.W. (1988). Applied Hydrology. McGraw-Hill, New York, sec. 14.3 Triangular hyetograph method, eqs. 14.3.1 to 14.3.3, Example 14.3.1, pp. 462-465 (after Yen and Chow 1980) <https://ponce.sdsu.edu/Applied_Hydrology_Chow_1988.pdf>
 > 2. Yen, B.C. and Chow, V.T. (1980). Design hyetographs for small drainage structures. Journal of the Hydraulics Division, ASCE 106(HY6), 1055-1076 — *źródło niedostępne publicznie (dostarczone przez autora)*
-> 3. Hydrolog's test fixtures: the PMAXTP depths of IMGW-PIB for Kamiennik (51.015 N, 15.890 E) and Warsaw (52.23 N, 21.01 E), POT, recorded in November 2026, tests/fixtures/pmaxtp_kamiennik_pot.json and pmaxtp_warszawa_pot.json: 6.96 to 341.27 mm over durations of 5 min to 72 h and probabilities of 0.01 to 99.9 %
-> 4. Ozga-Zieliński, B. (ed.) (2022). Modele probabilistyczne opadów maksymalnych o określonym czasie trwania i prawdopodobieństwie przewyższenia - projekt PMAXTP. IMGW-PIB, Warszawa, ISBN 978-83-64979-48-4, p. 10: the tables give 16 durations, 5 min to 72 h <https://klimat.imgw.pl/opady-maksymalne/>
-> 5. The steps of the design storms of the sources: 5 min (DWD, Malitz 2009, slide 17; the shortest duration of the PMAXTP tables) to 1 h (KZGW 2017, example 6.1, p. 92), Malitz 2009 slide 17; KZGW 2017 p. 92
+> 3. Ozga-Zieliński, B. (ed.) (2022). Modele probabilistyczne opadów maksymalnych o określonym czasie trwania i prawdopodobieństwie przewyższenia. IMGW-PIB, Warszawa, ISBN 978-83-64979-48-4, the tables (POT) of Kamiennik (51.015 N, 15.890 E) and Warsaw (52.23 N, 21.01 E), read in November 2026: 6.96 to 341.27 mm over durations of 5 min to 72 h and probabilities of 0.01 to 99.9 % <https://klimat.imgw.pl/opady-maksymalne/>
+> 4. Ozga-Zieliński, B. (ed.) (2022). Modele probabilistyczne opadów maksymalnych o określonym czasie trwania i prawdopodobieństwie przewyższenia. IMGW-PIB, Warszawa, ISBN 978-83-64979-48-4, p. 10: the tables give 16 durations, 5 min to 72 h <https://klimat.imgw.pl/opady-maksymalne/>
+> 5. The steps of the design storms of the sources: 5 min (DWD, Malitz 2009, slide 17; the shortest duration of the atlas of Ozga-Zieliński 2022) to 1 h (KZGW 2017, example 6.1, p. 92), Malitz 2009 slide 17; KZGW 2017 p. 92
 > 6. Chow, V.T., Maidment, D.R. and Mays, L.W. (1988). Applied Hydrology. McGraw-Hill, New York, Table 14.3.2, p. 464: storm advancement coefficients r of 0.294 to 0.480 for cities of the USA, India and Canada; Hydrolog's default 0.5 puts the peak at the centre <https://ponce.sdsu.edu/Applied_Hydrology_Chow_1988.pdf>
 > 7. Chow, V.T., Maidment, D.R. and Mays, L.W. (1988). Applied Hydrology. McGraw-Hill, New York, sec. 14.4, p. 466: a design hyetograph gives the depth of n successive intervals of duration dt over the total duration Td = n dt <https://ponce.sdsu.edu/Applied_Hydrology_Chow_1988.pdf>
 > 8. Hydrolog, ADR-0067: the precipitation formulas by specs, docs/decisions/0067-the-precipitation-formulas-by-specs.md, point 3
@@ -726,7 +704,7 @@ nie ma źródła.
 
 <a id="spec-beta_hyetograph"></a>
 
-> **Hietogram projektowy Beta: całki gęstości rozkładu beta w blokach** · specyfikacja [`beta_hyetograph`](../FORMULAS.md#beta_hyetograph) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
+> **Hietogram projektowy Beta: całki gęstości rozkładu beta w blokach** · Hydrolog, specyfikacja [`beta_hyetograph`](../FORMULAS.md#beta_hyetograph) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
 >
 > $$
 > P_j = P\left[I_{j/n}(\alpha, \beta) - I_{(j-1)/n}(\alpha, \beta)\right],\quad I_u(\alpha, \beta) = \frac{1}{B(\alpha, \beta)}\int_0^u s^{\alpha - 1}(1 - s)^{\beta - 1}\,ds
@@ -773,9 +751,9 @@ nie ma źródła.
 >
 > 1. KZGW (2017). Aktualizacja metodyki obliczania przepływów i opadów maksymalnych o określonym prawdopodobieństwie przewyższenia dla zlewni kontrolowanych i niekontrolowanych, załącznik 2 do OPZ (wersja ujednolicona), ch. II.3, eqs. 2.20-2.22, p. 25 (after Węglarczyk 1993); Fig. 2.7, p. 26 <https://kzgw.gov.pl/files/zam-pub/20170402-przeglad-i-aktualizacja-map/zal-2-do-OPZ-ujednolicony-1.pdf>
 > 2. Węglarczyk, S. (1993), as cited by KZGW (2017) — *źródło niedostępne publicznie (dostarczone przez autora)*
-> 3. Hydrolog's test fixtures: the PMAXTP depths of IMGW-PIB for Kamiennik (51.015 N, 15.890 E) and Warsaw (52.23 N, 21.01 E), POT, recorded in November 2026, tests/fixtures/pmaxtp_kamiennik_pot.json and pmaxtp_warszawa_pot.json: 6.96 to 341.27 mm over durations of 5 min to 72 h and probabilities of 0.01 to 99.9 %
-> 4. Ozga-Zieliński, B. (ed.) (2022). Modele probabilistyczne opadów maksymalnych o określonym czasie trwania i prawdopodobieństwie przewyższenia - projekt PMAXTP. IMGW-PIB, Warszawa, ISBN 978-83-64979-48-4, p. 10: the tables give 16 durations, 5 min to 72 h <https://klimat.imgw.pl/opady-maksymalne/>
-> 5. The steps of the design storms of the sources: 5 min (DWD, Malitz 2009, slide 17; the shortest duration of the PMAXTP tables) to 1 h (KZGW 2017, example 6.1, p. 92), Malitz 2009 slide 17; KZGW 2017 p. 92
+> 3. Ozga-Zieliński, B. (ed.) (2022). Modele probabilistyczne opadów maksymalnych o określonym czasie trwania i prawdopodobieństwie przewyższenia. IMGW-PIB, Warszawa, ISBN 978-83-64979-48-4, the tables (POT) of Kamiennik (51.015 N, 15.890 E) and Warsaw (52.23 N, 21.01 E), read in November 2026: 6.96 to 341.27 mm over durations of 5 min to 72 h and probabilities of 0.01 to 99.9 % <https://klimat.imgw.pl/opady-maksymalne/>
+> 4. Ozga-Zieliński, B. (ed.) (2022). Modele probabilistyczne opadów maksymalnych o określonym czasie trwania i prawdopodobieństwie przewyższenia. IMGW-PIB, Warszawa, ISBN 978-83-64979-48-4, p. 10: the tables give 16 durations, 5 min to 72 h <https://klimat.imgw.pl/opady-maksymalne/>
+> 5. The steps of the design storms of the sources: 5 min (DWD, Malitz 2009, slide 17; the shortest duration of the atlas of Ozga-Zieliński 2022) to 1 h (KZGW 2017, example 6.1, p. 92), Malitz 2009 slide 17; KZGW 2017 p. 92
 > 6. KZGW (2017). Aktualizacja metodyki obliczania przepływów i opadów maksymalnych o określonym prawdopodobieństwie przewyższenia dla zlewni kontrolowanych i niekontrolowanych, załącznik 2 do OPZ (wersja ujednolicona), Fig. 2.7, p. 26: typical Beta shapes (1, 10), (2, 10), (6, 6) and (10, 2); Hydrolog's default (2, 5) <https://kzgw.gov.pl/files/zam-pub/20170402-przeglad-i-aktualizacja-map/zal-2-do-OPZ-ujednolicony-1.pdf>
 > 7. Chow, V.T., Maidment, D.R. and Mays, L.W. (1988). Applied Hydrology. McGraw-Hill, New York, sec. 14.4, p. 466: a design hyetograph gives the depth of n successive intervals of duration dt over the total duration Td = n dt <https://ponce.sdsu.edu/Applied_Hydrology_Chow_1988.pdf>
 > 8. Hydrolog, ADR-0067: the precipitation formulas by specs, docs/decisions/0067-the-precipitation-formulas-by-specs.md, point 3
@@ -818,7 +796,7 @@ polskiej normy rozstrzygającej ten wybór nie znaleziono. Sposób interpolacji 
 
 <a id="spec-euler_ii_hyetograph"></a>
 
-> **Deszcz modelowy Eulera typu II według ATV-DVWK-A 118 z krzywej wysokość–czas trwania** · specyfikacja [`euler_ii_hyetograph`](../FORMULAS.md#euler_ii_hyetograph) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Deszcz modelowy Eulera typu II według ATV-DVWK-A 118 z krzywej wysokość–czas trwania** · Hydrolog, specyfikacja [`euler_ii_hyetograph`](../FORMULAS.md#euler_ii_hyetograph) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > \Delta h_j = h(j\,\Delta t) - h((j-1)\,\Delta t),\quad k = \lfloor 0{,}3\,n \rfloor,\quad P_{k-i} = \Delta h_{i+1}\ (i = 0..k),\quad P_{i-1} = \Delta h_i\ (i = k+2..n)
@@ -864,7 +842,7 @@ polskiej normy rozstrzygającej ten wybór nie znaleziono. Sposób interpolacji 
 >
 > - wysokości w mm na krok; t_j to koniec kroku j
 > - przyrosty zachowują kolejność swoich czasów trwania i nie są sortowane, więc m kroków kończących się szczytem zawiera h(m dt) także tam, gdzie interpolacja sprawia, że przyrost rośnie (ADR-0042, jak program itwh); dla krzywej o malejących przyrostach jest to posortowany układ z A 118 i DWD
-> - szczyt zaczyna się w 0,3 Td zaokrąglonym w dół do całego kroku (A 118 w cytowanej postaci: do wielokrotności 5 min); program itwh umieszcza szczyt deszczu 15-minutowego w drugim kroku, a Kaźmierczak i Kotowski (2012) kończą go w Td / 3, krok później dla Td równego 165 i 180 min
+> - od wersji 0.9.0 szczyt zaczyna się w 0,3 Td zaokrąglonym w dół do całego kroku (A 118 w cytowanej postaci: do wielokrotności 5 min); Kaźmierczak i Kotowski (2012, s. 31) zaokrąglają 0,3 Td do 5 min, więc szczyt zaczyna się u nich krok później dla Td równego 165 i 180 min (ich tab. 4.6), a program itwh umieszcza szczyt deszczu 15-minutowego w drugim kroku
 > - suma to h(Td) krzywej; krzywa dotyczy jednego prawdopodobieństwa
 > - deszcz składa się z całych kroków: Td = n dt (ADR-0046)
 >
@@ -879,9 +857,9 @@ polskiej normy rozstrzygającej ten wybór nie znaleziono. Sposób interpolacji 
 > 1. ATV-DVWK (2001). Arbeitsblatt ATV-DVWK-A 118, Kap. 5.2.2.1, as quoted by Thewes, K. (2005). Diplomarbeit, Fachhochschule Trier, p. 10: the interval of the highest intensity begins at 0.3 of the duration rounded down to a multiple of 5 min; the next lower intervals follow to the left back to t = 0, the others to the right <https://www.hochschule-trier.de/fileadmin/Hauptcampus/Fachbereich_BL/BI/Personen/Erzmann/Abschlussarbeiten/DA-Thewes.pdf>
 > 2. Malitz, G. (2009). Stark- und Extremniederschlag im Kurzzeitbereich. Deutscher Wetterdienst, Hydrometeorologie; slides of the 2. Trierer Workshop zur Niederschlag-Abfluss-Modellierung, slide 17: the highest 5-min value at position 4, the three next higher to its left, the rest decreasing to its right, the sum of the three largest the depth of 15 min; slides 18 and 19: two storms of 60 min <https://www.uni-trier.de/fileadmin/fb6/prof/PHY/PDF-Dateien/AG_ModSim/N-A-Workshop_2009/Malitz.pdf>
 > 3. Kaźmierczak, B. and Kotowski, A. (2012). Weryfikacja przepustowości kanalizacji deszczowej w modelowaniu hydrodynamicznym. Oficyna Wydawnicza Politechniki Wrocławskiej, Wrocław, pp. 31-32 (the construction); Tab. 4.6, pp. 65-66 (eight storms of 75 to 180 min) <https://www.dbc.wroc.pl/Content/19608/PDF/kazmierczak_weryfikacja.pdf>
-> 4. Ozga-Zieliński, B. (ed.) (2022). Modele probabilistyczne opadów maksymalnych o określonym czasie trwania i prawdopodobieństwie przewyższenia - projekt PMAXTP. IMGW-PIB, Warszawa, ISBN 978-83-64979-48-4, p. 10: the tables give 16 durations, 5 min to 72 h <https://klimat.imgw.pl/opady-maksymalne/>
-> 5. Hydrolog's test fixtures: the PMAXTP depths of IMGW-PIB for Kamiennik (51.015 N, 15.890 E) and Warsaw (52.23 N, 21.01 E), POT, recorded in November 2026, tests/fixtures/pmaxtp_kamiennik_pot.json and pmaxtp_warszawa_pot.json: 6.96 to 341.27 mm over durations of 5 min to 72 h and probabilities of 0.01 to 99.9 %
-> 6. The steps of the design storms of the sources: 5 min (DWD, Malitz 2009, slide 17; the shortest duration of the PMAXTP tables) to 1 h (KZGW 2017, example 6.1, p. 92), Malitz 2009 slide 17; KZGW 2017 p. 92
+> 4. Ozga-Zieliński, B. (ed.) (2022). Modele probabilistyczne opadów maksymalnych o określonym czasie trwania i prawdopodobieństwie przewyższenia. IMGW-PIB, Warszawa, ISBN 978-83-64979-48-4, p. 10: the tables give 16 durations, 5 min to 72 h <https://klimat.imgw.pl/opady-maksymalne/>
+> 5. Ozga-Zieliński, B. (ed.) (2022). Modele probabilistyczne opadów maksymalnych o określonym czasie trwania i prawdopodobieństwie przewyższenia. IMGW-PIB, Warszawa, ISBN 978-83-64979-48-4, the tables (POT) of Kamiennik (51.015 N, 15.890 E) and Warsaw (52.23 N, 21.01 E), read in November 2026: 6.96 to 341.27 mm over durations of 5 min to 72 h and probabilities of 0.01 to 99.9 % <https://klimat.imgw.pl/opady-maksymalne/>
+> 6. The steps of the design storms of the sources: 5 min (DWD, Malitz 2009, slide 17; the shortest duration of the atlas of Ozga-Zieliński 2022) to 1 h (KZGW 2017, example 6.1, p. 92), Malitz 2009 slide 17; KZGW 2017 p. 92
 > 7. Chow, V.T., Maidment, D.R. and Mays, L.W. (1988). Applied Hydrology. McGraw-Hill, New York, sec. 14.4, p. 466: a design hyetograph gives the depth of n successive intervals of duration dt over the total duration Td = n dt <https://ponce.sdsu.edu/Applied_Hydrology_Chow_1988.pdf>
 > 8. Hydrolog, ADR-0067: the precipitation formulas by specs, docs/decisions/0067-the-precipitation-formulas-by-specs.md, point 3
 >
@@ -893,7 +871,7 @@ polskiej normy rozstrzygającej ten wybór nie znaleziono. Sposób interpolacji 
 
 <a id="spec-depth_duration_interpolation"></a>
 
-> **Interpolacja krzywej wysokość–czas trwania** · wzór grupy B `depth_duration_interpolation` (Tier B, CMP-2.2)
+> **Interpolacja krzywej wysokość–czas trwania** · Hydrolog, wzór grupy B [`depth_duration_interpolation`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
 > **Definicja:** wysokość krzywej wysokość–czas trwania dla czasu trwania między dwoma jej punktami D_i <= D <= D_(i+1): h = h_i + (h_(i+1) - h_i) ln(D / D_i) / ln(D_(i+1) / D_i); czas trwania odległy od punktu o mniej niż 1e-9 przyjmuje jego wysokość; poza krzywą wartości nie ma (źr. 1)
 >
@@ -947,8 +925,8 @@ hydrolog precip hyetograph --hyetograph-type euler_ii --duration-min 60 --timest
 Suma to $h(60)$ = 46,28 mm, blok szczytowy to $h(5)$ = 21,02 mm (252,24 mm/h), a trzy bloki kończące się
 szczytem zawierają $h(15)$ = 29,80 mm. Blok 30–35 min jest nieco większy od bloku 25–30 min: na granicy
 punktów tablicy (30 min) zmienia się nachylenie interpolowanej krzywej, a Hydrolog nie sortuje przyrostów.
-Krzywą można też podać plikiem: `--depth-duration-file` przyjmuje wynik `precip pmaxtp --json` razem z jego
-wierszami przypisania.
+Krzywą można też podać plikiem: `--depth-duration-file` przyjmuje CSV z kolumnami `duration_min` i `depth_mm`
+albo JSON; wiersze przypisania zapisane w pliku przechodzą do wyniku.
 
 ### Inne rozkłady
 
@@ -1067,7 +1045,7 @@ IMGW-PIB, przez magazyn Obserwatora; [dane/README.md](dane/README.md)); IMGW-PIB
 2025, rozdz. 1.1 (doba opadowa; plik PDF w katalogu „Roczniki” serwisu https://danepubliczne.imgw.pl);
 PMAXTP (wyżej).
 
-Dokumenty Hydrologa: [ADR-0018](../decisions/0018-pmaxtp-through-obserwator.md) (PMAXTP przez Obserwatora),
+Dokumenty Hydrologa: [ADR-0083](../decisions/0083-a-design-rainfall-takes-a-typed-depth.md) (wysokość opadu projektowego podaje użytkownik),
 [ADR-0042](../decisions/0042-the-euler-type-ii-storm-from-a-depth-duration-curve.md) (deszcz Eulera typu II),
 [ADR-0046](../decisions/0046-design-hyetographs-of-whole-steps-and-exact-blocks.md) (całe kroki, dokładne
 bloki trójkąta i rozkładu beta, izohiety), [COMPUTATION_PATHS](../COMPUTATION_PATHS.md), p. 3.15–3.16.

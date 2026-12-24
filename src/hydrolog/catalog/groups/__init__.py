@@ -21,7 +21,7 @@ from __future__ import annotations
 
 from typing import Final
 
-from szkarpawa.tool import CONFIG_GROUP, META_GROUP
+from szkarpawa import CONFIG_GROUP, META_GROUP
 
 __all__ = ["GROUP_MODULES"]
 

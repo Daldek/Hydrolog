@@ -33,7 +33,7 @@ WORDS = {
     "giandotti": "poza zakresem",
     "faa": "nie dla zlewni",
     "kerby": "nie dla zlewni",
-    "kerby_kirpich": "w zakresie",
+    "kerby_kirpich": "poza zakresem",
 }
 """The range words for Kamiennik: Hydrolog's notices and the overland flow."""
 
@@ -108,7 +108,7 @@ def test_the_tc_comparison_lists_six_methods_with_their_range_words(tab: Tab) ->
         "A = 37,22 poza 170–70\u00a0000 km²"
     )
     expect(rows.nth(3).locator(".kc-range")).to_have_text(
-        "tylko spływ powierzchniowy, L 0,3 km"
+        "tylko spływ powierzchniowy, L 0,3 km; S = 0,082 poza 0,005–0,025"
     )
 
     # The bars: the watershed's methods by tc, then those of the overland flow; the
@@ -122,7 +122,7 @@ def test_the_tc_comparison_lists_six_methods_with_their_range_words(tab: Tab) ->
     )
     assert classes == [
         "hbar warn used",
-        "hbar ok",
+        "hbar warn",
         "hbar warn",
         "hbar warn",
         "hbar bad",
@@ -131,7 +131,7 @@ def test_the_tc_comparison_lists_six_methods_with_their_range_words(tab: Tab) ->
 
     # Hydrolog's notices in Polish, once each; the loop of the calls
     notices = page.locator(f'{RIGHT} .notes li[data-code="outside_applicability"]')
-    expect(notices).to_have_count(7)
+    expect(notices).to_have_count(9)
     expect(notices.first).to_contain_text(
         "kirpich: area_km2 = 37,22 poza zakresem stosowania od 0,005 do 0,45."
     )

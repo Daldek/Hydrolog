@@ -356,10 +356,11 @@ COMMANDS: tuple[Command, ...] = (
                 type="number",
                 description_pl=(
                     "Spadek powierzchni spływu powierzchniowego [m/m] (nie w "
-                    "procentach); > 0."
+                    f"procentach); > 0 ({typically('faa', 'slope_m_per_m', 'pl')})."
                 ),
                 description=(
-                    "Slope of the overland flow surface [m/m] (not percent); > 0."
+                    "Slope of the overland flow surface [m/m] (not percent); > 0 "
+                    f"({typically('faa', 'slope_m_per_m')})."
                 ),
                 required=True,
                 exclusive_minimum=0,
@@ -410,7 +411,7 @@ COMMANDS: tuple[Command, ...] = (
                 },
             },
         ),
-        computation_version=1,
+        computation_version=2,
     ),
     Command(
         name="tc kerby",
@@ -536,10 +537,12 @@ COMMANDS: tuple[Command, ...] = (
                 name="overland_slope_m_per_m",
                 type="number",
                 description_pl=(
-                    "Spadek terenu, po którym spływa woda po stoku [m/m]; > 0."
+                    "Spadek terenu, po którym spływa woda po stoku [m/m]; > 0 "
+                    f"({typically('kerby_kirpich', 'overland_slope_m_per_m', 'pl')})."
                 ),
                 description=(
-                    "Slope of the terrain the overland flow runs on [m/m]; > 0."
+                    "Slope of the terrain the overland flow runs on [m/m]; > 0 "
+                    f"({typically('kerby_kirpich', 'overland_slope_m_per_m')})."
                 ),
                 required=True,
                 exclusive_minimum=0,
@@ -632,7 +635,7 @@ COMMANDS: tuple[Command, ...] = (
                 },
             },
         ),
-        computation_version=1,
+        computation_version=2,
     ),
     Command(
         name="tc watershed",
@@ -801,6 +804,6 @@ COMMANDS: tuple[Command, ...] = (
                 "parameters": {"length_km": 12.5, "slope_m_per_m": 0.025, "cn": 72.0},
             },
         ),
-        computation_version=1,
+        computation_version=2,
     ),
 )

@@ -2,9 +2,9 @@
 
 ## Hydrological Toolkit Library
 
-**Version:** 1.11
-**Date:** 2026-12-17
-**Status:** v0.14.2 released (Nogat release set v0.9.0, standard 1.9); v0.15.0 implemented for the next release round, with the fifteen aliases removed, the input-unit fix and the inherited health and API page
+**Version:** 1.12
+**Date:** 2026-12-24
+**Status:** v0.16.0 released (2026-12-23)
 
 ---
 
@@ -30,7 +30,7 @@
 
 ### 1.3 Analogy
 
-Hydrolog is analogous to **Kartograf** (spatial data download) and **Obserwator** (IMGW data download) - a modular Python library with a clean API that can be used as a dependency in other projects. Since v0.8.0, like them, it exposes a single command catalog (CLI + MCP + AGENTS.md/llms.txt). It does not depend on Kartograf and depends on Obserwator only through the optional extra `pmaxtp`: Hydrolog downloads nothing but the PMAXTP depth of `precip pmaxtp`, which it fetches through Obserwator ([ADR-0018](decisions/0018-pmaxtp-through-obserwator.md)), and other data files are supplied by external tools.
+Hydrolog is analogous to **Kartograf** (spatial data download) and **Obserwator** (IMGW data download) - a modular Python library with a clean API that can be used as a dependency in other projects. Since v0.8.0, like them, it exposes a single command catalog (CLI + MCP + AGENTS.md/llms.txt). It depends on neither Kartograf nor Obserwator and downloads nothing: data files are supplied by external tools, and a design rainfall takes the depth the person gives ([ADR-0083](decisions/0083-a-design-rainfall-takes-a-typed-depth.md)).
 
 ---
 
@@ -65,9 +65,9 @@ Hydrolog is analogous to **Kartograf** (spatial data download) and **Obserwator*
 - Time series: time vs discharge
 
 **Hydrologic soil groups (HSG) - module `soil` (v0.8.0):**
-- USDA texture class from clay, sand and silt content (12 classes) and its assignment to HSG A-D (rules from Kartograf 0.8.0, Kartograf ADR-025)
+- USDA texture class from clay, sand and silt content (12 classes; rules from Kartograf 0.8.0, Kartograf ADR-025) and its assignment to HSG A-D (NEH 630 ch. 7, [ADR-0088](decisions/0088-loam-silt-loam-and-silt-are-soil-group-c.md))
 - HSG raster (GeoTIFF `uint8`: 0 - no data, 1-4 are A-D) from clay, sand and silt rasters (e.g. SoilGrids in g/kg) and group areas over the whole catchment or within a bbox rectangle (extra `hydrolog[raster]`)
-- USDA-NRCS CN tables for HSG + land cover combinations (`runoff.cn_lookup`) and area-weighted CN (`cn weighted`)
+- USDA-NRCS CN tables for HSG + land cover combinations (`runoff.cn_lookup`), the CN of the land cover classes of BDOT10k (`runoff.cover_cn`, read by other tools) and area-weighted CN (`cn weighted`)
 - Downloading soil rasters remains out of scope (Kartograf `download_soil`)
 
 ---
@@ -87,9 +87,8 @@ Hydrolog is analogous to **Kartograf** (spatial data download) and **Obserwator*
 - Arithmetic mean (`arithmetic_mean`)
 - Kriging (optional - not implemented)
 
-**PMAXTP design depth ([ADR-0018](decisions/0018-pmaxtp-through-obserwator.md)):** ✅
-- `precip pmaxtp` fetches the PMAXTP depth (IMGW-PIB's atlas of maximum precipitation) of a point in Poland, for one of its 16 durations (5 min to 72 h) and 27 probabilities (0.01 % to 99.9 %), by POT or AMP, from IMGW-PIB through Obserwator (extra `pmaxtp`), with the depths of all 16 durations at the probability (`depth_duration_mm`); the only command that uses the network
-- The depth is the `total_mm` of `precip hyetograph` and `hydrograph generate`, and the depths are the curve of their Euler II storm (`depth_duration_mm`, [ADR-0042](decisions/0042-the-euler-type-ii-storm-from-a-depth-duration-curve.md)); those commands do not fetch them, and a depth or a curve from elsewhere is still given as `total_mm` or `depth_duration_mm`
+**Design depth ([ADR-0083](decisions/0083-a-design-rainfall-takes-a-typed-depth.md)):** ✅
+- The depth is given as the `total_mm` of `precip hyetograph` and `hydrograph generate`, or the depths of all durations at one probability as the curve of their Euler II storm (`depth_duration_mm`, [ADR-0042](decisions/0042-the-euler-type-ii-storm-from-a-depth-duration-curve.md)); Hydrolog fetches neither (PMAXTP → `obserwator pmaxtp fetch`)
 
 ---
 
@@ -177,7 +176,7 @@ Their equations, ranges and sources are those of the specs ([`docs/FORMULAS.md`]
 
 #### 2.1.6 Module `cli` - CLI (v0.4.0, rebuilt in v0.8.0) ✅
 
-Since v0.8.0 the CLI is generated from the command catalog (`hydrolog.catalog.groups`): 48 commands in 17 groups (list: `hydrolog commands list`), since v0.13.0 by Szkarpawa (`szkarpawa`, the framework of the Nogat computation tools) from Hydrolog's declaration `hydrolog.tool.TOOL` ([ADR-0080](decisions/0080-hydrolog-on-szkarpawa.md)). Syntax: `hydrolog <group> <command> --option value`; global flags `--json`, `--schema`, `--lang pl|en`, `-v`, `-q`, `-V`. The former CLI syntax (v0.4.0-v0.7.0) was removed without aliases.
+Since v0.8.0 the CLI is generated from the command catalog (`hydrolog.catalog.groups`): 47 commands in 17 groups (list: `hydrolog commands list`), since v0.13.0 by Szkarpawa (`szkarpawa`, the framework of the Nogat computation tools) from Hydrolog's declaration `hydrolog.tool.TOOL` ([ADR-0080](decisions/0080-hydrolog-on-szkarpawa.md)). Syntax: `hydrolog <group> <command> --option value`; global flags `--json`, `--schema`, `--lang pl|en`, `-v`, `-q`, `-V`. The former CLI syntax (v0.4.0-v0.7.0) was removed without aliases.
 
 
 ```bash
@@ -253,7 +252,7 @@ Other groups: `precip`, `hydrograph`, `route`, `morphometry`, `network`, `stats`
 
 #### 2.1.8 Module `visualization` - Plots (v0.5.0)
 
-The module requires the extra `viz`: `pip install "hydrolog[viz] @ git+https://github.com/Daldek/Hydrolog.git@v0.9.0"`
+The module requires the extra `viz` (`hydrolog[viz]`).
 
 **Hyetographs:**
 - `plot_hyetograph()` - rainfall intensity plot with an optional cumulative line
@@ -357,7 +356,7 @@ inundation, backwater and structures stay with Hydraulik, HEC-RAS and IMGW HD.
 #### 2.1.12 Module `gui` - Web GUI (v0.8.0, ADR-0014)
 
 A browser GUI in Polish and in Nogat's visual identity for people who compute with Hydrolog,
-started with `hydrolog gui serve` (extra `hydrolog[gui]`: Starlette, uvicorn and Obserwator;
+started with `hydrolog gui serve` (extra `hydrolog[gui]`: Starlette and uvicorn;
 127.0.0.1:8070 by default). The entry point group `nogat.gui`, through which Nogat's GUI platform
 was to host it, is removed: Latarnik reaches each tool's own server.
 
@@ -391,20 +390,19 @@ was to host it, is removed: Latarnik reaches each tool's own server.
 - „Zgłoś uwagę”: a text and the context the page adds, no contact field, kept in SQLite
   `<data_dir>/hydrolog/feedback.sqlite3`; the operator's admin panel `admin/` is Nogat's kit
   panel `<nogat-admin>` (kit 1.1.0) with „Zgłoszenia”, „Statystyki” and „Stan”, signed in with
-  the key of `HYDROLOG_ADMIN_API_KEY` or `HYDROLOG_ADMIN_API_KEY_FILE` ([ADR-0038](decisions/0038-nogats-admin-panel.md))
+  the key of `keys/hydrolog-admin-api.key` or `HYDROLOG_ADMIN_API_KEY_FILE` ([ADR-0038](decisions/0038-nogats-admin-panel.md))
 - `gui serve` keeps Nogat's logs (`nogat-log/1`: access, application and lifecycle, no IP
   address) in `<state_dir>/hydrolog/logs/` and deletes each file 14 days after its date
   ([ADR-0037](decisions/0037-nogats-logs-in-gui-serve.md))
 - Each view shows the providers' lines of its data once, in Nogat's strip `<nogat-sources>`,
   whose „Źródła i warunki” opens every line ([ADR-0035](decisions/0035-one-strip-of-the-providers-lines-per-gui-view.md))
-- Hydrogram zlewni and Sieć under PMAXTP fetch the depth for the given point, probability,
-  duration and method through `precip pmaxtp` (the server runs it; the browser never calls
-  IMGW-PIB) and keep it with the inputs ([ADR-0018](decisions/0018-pmaxtp-through-obserwator.md))
+- Hydrogram zlewni and Sieć take a design hyetograph of a typed depth, an Euler II storm of a
+  typed depth-duration curve, or a series ([ADR-0083](decisions/0083-a-design-rainfall-takes-a-typed-depth.md))
 - Not in scope: an English UI (later), saved variants or projects, a PDF output, downloading
   series; in the network editor a background map, diversions and withdrawals, and choosing,
   copying or moving several nodes at once; in
   Sieć a live hydrograph of the chosen subcatchment, an areal reduction of the network's
-  rainfall or a PMAXTP point per subcatchment beyond its own rainfall, and urban regression as a
+  rainfall, and urban regression as a
   way of estimating Nash's n and K
 
 ---
@@ -427,7 +425,7 @@ was to host it, is removed: Latarnik reaches each tool's own server.
 - ❌ Downloading the digital elevation model (DEM, Polish NMT) (→ Kartograf)
 - ❌ Downloading land cover (→ Kartograf)
 - ❌ Downloading soil rasters (→ Kartograf `download_soil`); computing HSG from already downloaded texture rasters is in scope (module `soil`, since v0.8.0)
-- ❌ Downloading IMGW data (→ Obserwator); Hydrolog reads a ready-made CSV/JSON file from the export. The one exception is the PMAXTP depth of a point, which `precip pmaxtp` fetches through Obserwator ([ADR-0018](decisions/0018-pmaxtp-through-obserwator.md))
+- ❌ Downloading IMGW data (→ Obserwator); Hydrolog reads a ready-made CSV/JSON file from the export, and a design depth is given (`obserwator pmaxtp fetch`, [ADR-0083](decisions/0083-a-design-rainfall-takes-a-typed-depth.md))
 - ❌ Writing or reading files on a server: `hydrolog server` takes the data inline and writes nothing ([ADR-0075](decisions/0075-hydrolog-server-rest-from-the-catalog-jobs-and-nogat-server.md))
 - ❌ Database operations (the GUI's own file of „Zgłoś uwagę” aside)
 
@@ -473,7 +471,8 @@ hydrolog/
 │   ├── nash_iuh.py         # Nash Cascade IUH
 │   ├── clark_iuh.py        # Clark IUH
 │   ├── snyder_uh.py        # Snyder Synthetic UH
-│   └── cn_lookup.py        # CN Lookup Tables (TR-55)
+│   ├── cn_lookup.py        # CN Lookup Tables (TR-55)
+│   └── cover_cn.py         # CN of the land cover classes of BDOT10k (ADR-0086)
 ├── morphometry/             # Physiographic parameters
 │   ├── __init__.py
 │   ├── geometric.py        # Area, perimeter, length
@@ -504,7 +503,6 @@ hydrolog/
 ├── tool.py                  # TOOL: Hydrolog declared to Szkarpawa, which makes the CLI, MCP, REST and guides (v0.13.0, ADR-0080)
 ├── cli.py, mcp.py           # Console scripts `hydrolog` and `hydrolog-mcp` over TOOL (v0.13.0)
 ├── _warnings.py             # HydrologWarning: library warnings with stable codes and details (ADR-0015)
-├── _pmaxtp.py               # PMAXTP of IMGW-PIB through Obserwator, imported lazily ([pmaxtp] extra, ADR-0018)
 ├── _attribution.py          # The providers' lines of every product (Nogat DEV §20, ADR-0028)
 ├── _guide.py                # The agent guide of TOOL: templates and flows of AGENTS.md / llms.txt (v0.13.0)
 ├── _data/agents/            # Agent guide templates (English)
@@ -569,15 +567,15 @@ hydrolog/
 - platformdirs >= 4.0 (the user config, data and state directories)
 - szkarpawa 0.6.0 and statystyk 0.3.0 (Git dependencies pinned by their release tags; [ADR-0080](decisions/0080-hydrolog-on-szkarpawa.md), [ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)); meteorolog 0.1.1 through 0.14.x only
 
-**Optional (extras, `"hydrolog[...] @ git+https://github.com/Daldek/Hydrolog.git@v0.14.2"` for the current release):**
+**Optional (extras, `"hydrolog[...] @ git+https://github.com/Daldek/Hydrolog.git@v<version>"`):**
 - `raster`: rasterio >= 1.3 + pyproj >= 3.6 (commands `soil hsg` and `soil hsg-stats`, `hydrolog.soil.raster`)
 - `mcp`: mcp >= 2.3, < 3 (MCP server `hydrolog mcp`)
-- `gui`: starlette >= 1.10, < 2 + uvicorn >= 0.54, < 1 + obserwator >= 3.12.0, < 4 (web GUI `hydrolog gui serve`, [ADR-0014](decisions/0014-web-gui-enters-the-scope.md))
-- `pmaxtp`: obserwator >= 3.12.0, < 4 (the PMAXTP depth of `precip pmaxtp`, [ADR-0018](decisions/0018-pmaxtp-through-obserwator.md))
+- `server`: starlette >= 1.10, < 2 + uvicorn >= 0.54, < 1 (REST server `hydrolog server`, [ADR-0075](decisions/0075-hydrolog-server-rest-from-the-catalog-jobs-and-nogat-server.md))
+- `gui`: starlette >= 1.10, < 2 + uvicorn >= 0.54, < 1 (web GUI `hydrolog gui serve`, [ADR-0014](decisions/0014-web-gui-enters-the-scope.md))
 - `viz`: matplotlib >= 3.7 + seaborn >= 0.12 (module `visualization`)
 - `all`: all of the above
 
-Hydrolog does not depend on Kartograf, and on Obserwator only through the extras `pmaxtp`, `gui` and `all`; the former `spatial` extra (Kartograf) was removed in v0.8.0.
+Hydrolog depends on neither Kartograf nor Obserwator; the former `spatial` extra (Kartograf) was removed in v0.8.0.
 
 ### 3.3 API Design
 
@@ -641,7 +639,8 @@ print(f"Time to peak: {result.time_to_peak_min} min")
 | **v0.12.0** | The parts of the homogeneity tests, the short months of a winter; the deprecated names of 0.11.x removed | `statistics`, `catalog` | ✅ Released ([ADR-0079](decisions/0079-the-parts-of-the-homogeneity-tests-and-the-short-months-of-a-winter.md)) |
 | **v0.13.0** | Hydrolog on Szkarpawa: the framework a dependency, `computation_version` and the reference corpus | `tool`, `catalog`, `operations`, every group module | ✅ Released ([ADR-0080](decisions/0080-hydrolog-on-szkarpawa.md)) |
 | **v0.14.0** | The general statistics moved to Statystyk and the meteorological statistics to Meteorolog, with deprecated aliases (patches v0.14.1, v0.14.2: a test tolerance and Obserwator's pin `v3.9.8`) | `statistics`, `catalog`, `operations`, `gui` | ✅ Released ([ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)) |
-| **v0.15.0** | The fifteen aliases and the dependency on Meteorolog removed | `catalog`, `operations` | 🔄 Implemented, not yet released ([ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)) |
+| **v0.15.0** | The fifteen aliases and the dependency on Meteorolog removed | `catalog`, `operations` | ✅ Released ([ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)) |
+| **v0.16.0** | The library names in `hydrolog.__all__`, the interface snapshot `interface/` | `hydrolog`, `interface` | ✅ Released |
 
 ---
 
@@ -670,12 +669,12 @@ print(f"Time to peak: {result.time_to_peak_min} min")
 | szkarpawa | The framework of the Nogat computation tools: catalog model, envelope, error registry, CLI, MCP and REST servers (Nogat ECO-106, [ADR-0080](decisions/0080-hydrolog-on-szkarpawa.md)); pinned by its tag `v0.6.0` | Yes (since v0.13.0; its extras `mcp` and `server` follow Hydrolog's) |
 | SciPy | Gamma function (Nash IUH), statistical distributions (`statistics`) | Yes (since v0.7.0) |
 | statystyk | The general statistics that the hydrological statistics and the GUI's statistics use (Nogat ECO-108, [ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)); pinned by its tag `v0.3.0` | Yes (since v0.14.0) |
-| Obserwator | IMGW data: measurement series (Hydrolog reads its CSV export) and the PMAXTP depth of `precip pmaxtp` | No (extra `[pmaxtp]`, repeated in `[server]`, `[gui]` and `[all]`; `obserwator>=3.12.0,<4`, pinned by its tag `v3.12.0`) |
+| Obserwator | IMGW data: measurement series (Hydrolog reads its CSV export) | No (files only; not a Python dependency) |
 | rasterio, pyproj | GeoTIFF rasters for HSG | No (extra `[raster]`) |
 | mcp | MCP server (Szkarpawa's) | No (extra `[mcp]`) |
-| starlette, uvicorn | `hydrolog server` and the web GUI server (Szkarpawa's server) | No (extras `[server]` and `[gui]`, both also bringing Obserwator) |
+| starlette, uvicorn | `hydrolog server` and the web GUI server (Szkarpawa's server) | No (extras `[server]` and `[gui]`) |
 
-**Hydrolog contains one data download function, `precip pmaxtp` (the PMAXTP depth of a point, through Obserwator, [ADR-0018](decisions/0018-pmaxtp-through-obserwator.md)); everything else comes as files:**
+**Hydrolog contains no data download function; data comes as files or values:**
 - Measurement series → Obserwator (`series export` to CSV)
 - Rasters (DEM, land cover, soil) → Kartograf; Hydrolog does not depend on Kartograf
 
@@ -709,6 +708,6 @@ print(f"Time to peak: {result.time_to_peak_min} min")
 
 ---
 
-**Document version:** 1.11
-**Last updated:** 2026-12-17
-**Status:** v0.14.2 released (Nogat release set v0.9.0, standard 1.9); v0.15.0 implemented for the next release round
+**Document version:** 1.12
+**Last updated:** 2026-12-24
+**Status:** v0.16.0 released (2026-12-23)

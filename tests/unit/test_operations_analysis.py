@@ -557,6 +557,15 @@ class TestNetworkStats:
                 ],
                 "duplicate_upstream",
             ),
+            (
+                [
+                    {"segment_id": 1, "length_km": 1.0},
+                    {"segment_id": 2, "upstream_ids": [1], "length_km": 1.0},
+                    {"segment_id": 3, "upstream_ids": [1], "length_km": 1.0},
+                    {"segment_id": 4, "upstream_ids": [2, 3], "length_km": 1.0},
+                ],
+                "divides",
+            ),
             ([{"segment_id": 1, "length_km": -1.0}], "bad_number"),
             ([{"segment_id": 1.5, "length_km": 1.0}], "bad_number"),
             ([{"segment_id": True, "length_km": 1.0}], "bad_number"),
@@ -631,58 +640,43 @@ class TestObserwatorExport:
     # 14 days from 2023-11-01 (hydrological year 2024); 2023-11-08 and -09 are missing.
     VALID_Q = [2.5, 2.7, 3.0, 3.6, 4.8, 7.1, 11.4, 7.9, 5.6, 4.4, 3.5, 3.0]
 
-    def test_characteristic_values(self):
+    def test_runoff_volume(self):
         result = run(
-            "stats characteristic",
+            "stats runoff-volume",
             input_file=str(OBSERWATOR_EXPORT),
             value_column="Q",
             date_column="date",
         )
-        values = result.result
-        assert values.period_years == 1
-        assert values.parameter == "Q"
-        assert values.wwx == values.nwx == 11.4
-        assert values.nnx == 2.5
-        assert values.ssx == pytest.approx(np.mean(self.VALID_Q))
+        [year] = result.result.years
+        assert (year.year, year.complete) == (2024, False)
+        assert year.volume_m3 == pytest.approx(sum(self.VALID_Q) * 86400.0)
         assert [n.code for n in result.notices] == [
-            "missing_values_removed",
-            "years_with_missing_days",
+            "record_cuts_years",
             "short_reference_period",
         ]
-        assert "2 of 14" in result.notices[0].message
-        assert result.notices[0].details == {
-            "missing": 2,
-            "total": 14,
-            "first_date": "2023-11-08",
-        }
 
     def test_the_column_name_may_carry_its_unit(self):
-        plain = run(
-            "stats characteristic",
-            input_file=str(OBSERWATOR_EXPORT),
-            value_column="Q",
-            date_column="date",
-        )
-        full = run(
-            "stats characteristic",
-            input_file=str(OBSERWATOR_EXPORT),
-            value_column="Q [m3/s]",
-            date_column="date",
-            parameter="Q",
+        plain, full = (
+            run(
+                "stats runoff-volume",
+                input_file=str(OBSERWATOR_EXPORT),
+                value_column=column,
+                date_column="date",
+            )
+            for column in ("Q", "Q [m3/s]")
         )
         assert plain.result.to_dict() == full.result.to_dict()
 
-    def test_stage_column_with_the_stage_label(self):
-        result = run(
-            "stats characteristic",
-            input_file=str(OBSERWATOR_EXPORT),
-            value_column="H",
-            date_column="date",
-            parameter="H",
-        ).result
-        assert result.parameter == "H"
-        assert result.wwx == 203.0
-        assert result.nnx == 150.0
+    def test_two_weeks_have_no_characteristic_values(self):
+        with pytest.raises(CalculationError) as caught:
+            run(
+                "stats characteristic",
+                input_file=str(OBSERWATOR_EXPORT),
+                value_column="H",
+                date_column="date",
+                parameter="H",
+            )
+        assert caught.value.details["reason"] == "no_whole_year"
 
     def test_water_level_zones_of_the_stage_column(self):
         result = run(
@@ -723,14 +717,13 @@ class TestSeriesInput:
             encoding="utf-8",
         )
         result = run(
-            "stats characteristic",
+            "stats runoff-volume",
             input_file=str(path),
             value_column="Przepływ",
             date_column="Data",
         ).result
-        assert result.wwx == 4.0
-        assert result.nnx == 1.5
-        assert result.ssx == pytest.approx(8.0 / 3.0)
+        [year] = result.years
+        assert year.volume_m3 == pytest.approx(8.0 * 86400.0)
 
     def test_dates_are_required_for_dated_statistics(self):
         with pytest.raises(InvalidParameterError) as caught:
@@ -839,7 +832,7 @@ class TestLowFlow:
         assert result.hydrological_years == [2020, 2021, 2022, 2023]
         assert result.annual_minima == [1.0, 0.5, 0.8, 0.9]
 
-    def test_a_calendar_year_series_uses_complete_hydrological_years_only(self):
+    def test_a_calendar_year_series_leaves_out_the_years_the_record_cuts(self):
         """Regression: 1991-2020 gave 31 "years", the last holding Nov-Dec 2020 only.
 
         The last "annual minimum" was the baseline 5.0 of November-December 2020
@@ -858,15 +851,12 @@ class TestLowFlow:
         assert sample.n_years == 29
         assert sample.incomplete_years == [1991, 2021]
         codes = [n.code for n in result.notices if n.code != "interval_not_computed"]
-        assert codes == ["incomplete_years"]
+        assert codes == ["record_cuts_years"]
         assert result.notices[0].level == "warning"
-        assert result.notices[0].message.endswith("every day of the year): 1991, 2021")
         assert result.notices[0].details == {
-            "skipped": 2,
-            "total": 31,
             "years": [1991, 2021],
-            "days_with_data": [304, 61],
-            "days_in_year": [365, 365],
+            "first_date": "1991-01-01",
+            "last_date": "2020-12-31",
         }
         day = np.array(dates, dtype="datetime64[D]")
         whole_years = (day >= np.datetime64("1991-11-01")) & (
@@ -878,7 +868,7 @@ class TestLowFlow:
         assert sample.fisher_tippett.to_dict() == direct.fit_fisher_tippett().to_dict()
 
     @pytest.mark.parametrize("how", ["absent date", "nan value"])
-    def test_one_missing_day_costs_its_hydrological_year(self, how):
+    def test_a_year_with_one_missing_day_counts_and_is_named(self, how):
         values, dates = _calendar_year_series()
         day = dates.index("2005-04-02")
         if how == "absent date":
@@ -886,13 +876,14 @@ class TestLowFlow:
         else:
             values[day] = float("nan")
         result = stats.stats_low_flow(values=values, dates=dates)
-        assert 2005 not in result.result.hydrological_years
-        assert result.result.n_years == 28
-        assert result.result.incomplete_years == [1991, 2005, 2021]
+        assert result.result.n_years == 29
+        assert result.result.incomplete_years == [1991, 2021]
+        [gap] = result.result.years_with_missing_days
+        assert (gap.year, gap.days_with_data) == (2005, 364)
         notices = {n.code: n for n in result.notices}
-        details = notices["incomplete_years"].details
-        assert details["years"] == [1991, 2005, 2021]
-        assert details["days_with_data"][1] == 364  # 2005 lacks one day
+        assert notices["years_with_missing_days"].details["years"] == [2005]
+        whole = stats.stats_low_flow(values=values, dates=dates, min_year_days=366)
+        assert whole.result.incomplete_years == [1991, 2005, 2021]
         assert ("missing_values_removed" in notices) == (how == "nan value")
 
     def test_the_empirical_block_uses_the_convention_of_the_fitted_quantiles(self):
@@ -952,11 +943,19 @@ class TestLowFlow:
     @pytest.mark.parametrize(
         ("path", "details"),
         [
-            (DAILY_FLOWS, {"count": 3, "minimum": 4}),
-            (OBSERWATOR_EXPORT, {"count": 0, "minimum": 4, "incomplete_years": [2024]}),
+            (DAILY_FLOWS, {"count": 3, "minimum": 4, "min_year_days": 300}),
+            (
+                OBSERWATOR_EXPORT,
+                {
+                    "count": 0,
+                    "minimum": 4,
+                    "min_year_days": 300,
+                    "incomplete_years": [2024],
+                },
+            ),
         ],
     )
-    def test_fewer_than_four_complete_years_are_a_calculation_error(
+    def test_fewer_than_four_years_that_count_are_a_calculation_error(
         self, path, details
     ):
         """Maximum likelihood needs more annual minima than its three parameters."""
@@ -1474,12 +1473,13 @@ class TestWaterLevelZones:
         assert result.frequency.duration_pct.tolist() == pytest.approx(
             [100, 92, 80, 40, 20, 8]
         )
-        # NTW ends at the centre of the modal class, STW where the duration < 50 %
+        # NTW ends at the centre of the modal class, STW where the classes above last
+        # less than the average class of 25 / 6 levels
         assert result.zones.ntw_upper == 125.0
-        assert result.zones.stw_upper == 135.0
+        assert result.zones.stw_upper == 140.0
         assert result.zones.ntw_range == (100.0, 125.0)
-        assert result.zones.stw_range == (125.0, 135.0)
-        assert result.zones.wtw_range == (135.0, 160.0)
+        assert result.zones.stw_range == (125.0, 140.0)
+        assert result.zones.wtw_range == (140.0, 160.0)
 
     def test_equals_the_library(self):
         levels = np.array(self.LEVELS, dtype=float) + np.linspace(0.0, 8.0, 25)
@@ -1549,9 +1549,9 @@ class TestSoilTexture:
             (5, 90, 5, "sand", "A"),
             (8, 82, 10, "loamy_sand", "A"),
             (10, 65, 25, "sandy_loam", "B"),
-            (20, 40, 40, "loam", "B"),
-            (15, 20, 65, "silt_loam", "B"),
-            (5, 10, 85, "silt", "B"),
+            (20, 40, 40, "loam", "C"),
+            (15, 20, 65, "silt_loam", "C"),
+            (5, 10, 85, "silt", "C"),
             (25, 60, 15, "sandy_clay_loam", "C"),
             (33, 33, 34, "clay_loam", "C"),
             (33, 10, 57, "silty_clay_loam", "C"),
@@ -1577,10 +1577,31 @@ class TestSoilTexture:
         grams_per_kg = run("soil texture", clay=200, sand=400, silt=400).result
         assert percent == grams_per_kg
 
-    def test_amounts_need_not_sum_to_one_hundred(self):
-        assert (
-            run("soil texture", clay=2, sand=4, silt=4).result.texture_class == "loam"
-        )
+    @pytest.mark.parametrize(
+        "amounts",
+        [(33, 33, 33), (190, 380, 380), (210, 420, 420)],  # 99, 950 and 1050
+    )
+    def test_rounded_amounts_are_taken(self, amounts):
+        clay, sand, silt = amounts
+        result = run("soil texture", clay=clay, sand=sand, silt=silt).result
+        assert result.texture_class == classify_usda_texture(clay, sand, silt)
+
+    @pytest.mark.parametrize(
+        ("amounts", "total"),
+        [
+            ((100, 60, 30), 190),  # clay in g/kg, the others in percent
+            ((10, 600, 300), 910),  # clay in percent, the others in g/kg
+            ((0.2, 0.4, 0.4), 1),  # shares of one
+            ((20, 40, 0), 60),  # a fraction left out
+            ((200, 400, 451), 1051),
+        ],
+    )
+    def test_amounts_not_in_one_unit_are_refused(self, amounts, total):
+        clay, sand, silt = amounts
+        with pytest.raises(InvalidParameterError, match=f"sum to {total}$") as caught:
+            soil.soil_texture(clay=clay, sand=sand, silt=silt)
+        assert caught.value.details["reason"] == "texture_sum"
+        assert caught.value.details["sum"] == pytest.approx(total)
 
     def test_result_is_json(self):
         document = _json_roundtrip(run("soil texture", clay=45, sand=20, silt=35))
@@ -1612,14 +1633,14 @@ class TestSoilTexture:
 def soil_rasters(tmp_path):
     """Clay, sand and silt rasters (g/kg, EPSG:2180, 100 m cells) of 2 x 3 cells.
 
-    Cells: sand (A), loam (B), clay loam (C) / clay (D), nodata tag, all zero.
+    Cells: sand (A), sandy loam (B), clay loam (C) / clay (D), nodata tag, all zero.
     """
     rasterio = pytest.importorskip("rasterio")
     pytest.importorskip("pyproj")
     from rasterio.transform import from_origin  # type: ignore[import-untyped]
 
     cells = [
-        [(60, 880, 60), (200, 400, 400), (330, 330, 340)],
+        [(60, 880, 60), (100, 650, 250), (330, 330, 340)],
         [(500, 200, 300), (-32768, -32768, -32768), (0, 0, 0)],
     ]
     paths = {}
@@ -1801,8 +1822,9 @@ class TestSoilHsg:
         result = run("soil hsg-stats", hsg_path=str(output))
         assert result.result == direct
         assert result.notices == ()
-        assert result.result.total_area_m2 == 6 * 100.0 * 100.0
-        assert result.result.groups["A"].area_m2 == 10_000.0
+        # the plane areas, 6 cells of 1 ha, by the areal scale of EPSG:2180 there
+        assert result.result.total_area_m2 == pytest.approx(60_084.1, abs=0.1)
+        assert result.result.groups["A"].area_m2 == pytest.approx(10_014.0, abs=0.1)
         assert result.result.nodata.count == 2
 
     def test_statistics_in_a_bbox_count_cut_cells_by_their_share(
@@ -1815,9 +1837,15 @@ class TestSoilHsg:
         result = run(
             "soil hsg-stats", hsg_path=str(output), bbox=bbox, bbox_crs="EPSG:2180"
         )
-        assert result.result.total_area_m2 == pytest.approx(150.0 * 200.0)
-        assert result.result.groups["A"].area_m2 == pytest.approx(50.0 * 100.0)
-        assert result.result.groups["B"].area_m2 == pytest.approx(100.0 * 100.0)
+        assert result.result.total_area_m2 == pytest.approx(
+            1.0014 * 150 * 200, rel=1e-5
+        )
+        assert result.result.groups["A"].area_m2 == pytest.approx(
+            1.0014 * 50 * 100, rel=1e-5
+        )
+        assert result.result.groups["B"].area_m2 == pytest.approx(
+            1.0014 * 100 * 100, rel=1e-5
+        )
 
     def test_a_bbox_outside_the_raster_gives_zero_areas_and_a_notice(
         self, soil_rasters, tmp_path

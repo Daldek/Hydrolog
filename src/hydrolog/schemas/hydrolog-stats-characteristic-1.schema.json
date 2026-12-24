@@ -94,6 +94,18 @@
     "incomplete_years": {
       "type": "array"
     },
+    "cut_years": {
+      "type": "array"
+    },
+    "partial_year_extremes": {
+      "type": "array"
+    },
+    "years_with_missing_days": {
+      "type": "array"
+    },
+    "short_years": {
+      "type": "array"
+    },
     "unit": {
       "type": [
         "null",

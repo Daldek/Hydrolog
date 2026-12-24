@@ -16,6 +16,7 @@ import json
 import re
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -32,9 +33,9 @@ CONTEXT_KEYS = {"view", "station", "parameters", "app_version"}
 
 
 @pytest.fixture
-def admin_key(monkeypatch: pytest.MonkeyPatch) -> str:
+def admin_key(key_file: Callable[[str, str], Path]) -> str:
     """Give the live server (a thread of this process) its admin key."""
-    monkeypatch.setenv("HYDROLOG_ADMIN_API_KEY", KEY)
+    key_file("hydrolog-admin-api.key", KEY)
     return KEY
 
 

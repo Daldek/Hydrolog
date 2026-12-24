@@ -85,7 +85,6 @@ export const network = {
     noNetworkRain: "Sieć nie ma opadu („Brak” w kroku 1): ustaw opad sieci albo własny opad zlewni.",
     noRainfall: "Brak opadu: ustaw opad sieci w kroku 1 albo własny opad zlewni",
     noModel: "Wybierz model hydrogramu jednostkowego w kroku 3 panelu zlewni",
-    noDepth: "Wysokość opadu PMAXTP zlewni pobierze się po otwarciu jej panelu",
     inPanel: "Dane zlewni z opadu (zlewnia, hietogram i hydrogram) są w jej panelu obok, w trzech krokach jak w Hydrogramie zlewni.",
     openPanel: "Dane zlewni →",
     openPanelTitle: "Pokaż panel zlewni {id}: jej dane w trzech krokach",
@@ -114,7 +113,6 @@ export const network = {
     calc: {
       model: "Wybierz model w kroku 3",
       invalid: "Dane niepełne: {field}",
-      fetching: "Pobieranie wysokości opadu z IMGW-PIB…",
       noRainfall: "Brak opadu: ustaw opad sieci albo własny",
       ok: "Dane kompletne · wynik po „Oblicz sieć”",
       computed: "Dane kompletne · w panelu wartości ostatniego obliczenia sieci",

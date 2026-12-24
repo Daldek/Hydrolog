@@ -370,7 +370,12 @@ def _routing_notice(item: RoutingNotice, node_id: str | None = None) -> Notice:
     code = item.code if item.code in NOTICES else "user_warning"
     if node_id is None:
         return Notice(item.level, code, item.message)
-    return Notice(item.level, code, f"{node_id}: {item.message}", {"node_id": node_id})
+    return Notice(
+        item.level,
+        code,
+        f"{node_id}: {item.message}",
+        {"node_id": node_id, **(item.details or {})},
+    )
 
 
 def _route(
@@ -1237,8 +1242,8 @@ def route_network(
         ``hydrolog-plan/1`` document of the files. Without either there is nothing to
         plan and the result is computed as usual.
     attribution : list of str, optional
-        Lines of the providers of the network's data (ADR-0028), e.g. those of
-        ``precip pmaxtp`` whose depth is a rainfall's ``total_mm``; the envelope, the
+        Lines of the providers of the network's data (ADR-0028), e.g. those of the
+        source of a rainfall's ``total_mm``; the envelope, the
         tables and the schematic carry them, with those of the document
         (``attribution`` and ``terms_notice`` at its top) and of ``inflows_file``.
 

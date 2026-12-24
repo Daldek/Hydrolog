@@ -1,6 +1,6 @@
 {
   "command": "uh snyder",
-  "computation_version": 1,
+  "computation_version": 2,
   "cases": [
     {
       "name": "example-1",
@@ -1148,6 +1148,92 @@
         }
       },
       "sha256": "f0bc77b071010487257c5f50f99db15f1242a56a3779474a9e2878dbc7a3f92c"
+    },
+    {
+      "name": "step-too-long",
+      "options": {
+        "area_km2": 100.0,
+        "length_km": 15.0,
+        "centroid_length_km": 8.0,
+        "timestep_min": 180.0
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-uh-snyder/1",
+          "model": "snyder",
+          "estimation": "direct",
+          "area_km2": 100.0,
+          "timestep_min": 180.0,
+          "duration_min": 68.80724887376572,
+          "lag_time_min": 378.43986880571146,
+          "time_to_peak_min": 412.84349324259426,
+          "peak_discharge_m3s_per_mm": 2.5457769401913284,
+          "time_base_min": 1275.2276791271247,
+          "parameters": {
+            "length_km": 15.0,
+            "centroid_length_km": 8.0,
+            "ct": 1.5,
+            "cp": 0.6
+          },
+          "derived": {
+            "standard_duration_min": 68.80724887376572,
+            "adjusted_lag_time_min": 378.43986880571146
+          },
+          "lutz": null,
+          "times_min": [
+            0.0,
+            180.0,
+            360.0,
+            540.0,
+            720.0,
+            900.0,
+            1080.0,
+            1260.0,
+            1440.0,
+            1620.0,
+            1800.0,
+            1980.0,
+            2160.0,
+            2340.0
+          ],
+          "ordinates_m3s_per_mm": [
+            0.0,
+            1.2393117105721234,
+            2.5457769401913284,
+            2.337196439746862,
+            1.5430110412699964,
+            0.8503088100963422,
+            0.4179773922835996,
+            0.18987974904692037,
+            0.08142082534326847,
+            0.03340761262025905,
+            0.01323890409666152,
+            0.005100812922603799,
+            0.0019201583270386194,
+            0.00070886274225479
+          ]
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "outside_unverified_range",
+            "details": {
+              "method": "snyder",
+              "parameter": "timestep_min",
+              "field": "timestep_min",
+              "value": 180.0,
+              "minimum": 0.0,
+              "maximum": 103.21087331064857,
+              "constraint": null,
+              "condition": null,
+              "source": null
+            }
+          }
+        ]
+      },
+      "sha256": "def3c46072fe8be24de095545751262fb7552764aab2c9f54228b37af3ace571",
+      "iterative": "scipy.optimize.brentq (xtol 1e-12 on ln K): the exponent K of the Snyder unit hydrograph's curve that holds 1 mm (runoff.snyder_uh._exponent)"
     }
   ]
 }

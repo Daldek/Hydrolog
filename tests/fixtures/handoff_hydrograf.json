@@ -13,7 +13,7 @@
       "longitude": 15.889229228459445
     },
     "rainfall": {
-      "source": "pmaxtp",
+      "source": "atlas",
       "method": "POT",
       "probability_percent": 1.0,
       "duration_min": 360.0,

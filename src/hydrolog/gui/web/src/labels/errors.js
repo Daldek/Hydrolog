@@ -45,6 +45,10 @@ export const errors = {
     choice: "Dozwolone wartości: {allowed}",
     outside_physical_range: "Wartość {value} jest poza zakresem fizycznym {range}",
     outside_physical_constraint: "Niespełniony warunek fizyczny: {text}",
+    negative_discharge: "Ujemny przepływ: {count} wart., pierwsza {value} ({where}); brak danych to pusta komórka",
+    gap_code: "Wartość {value} to kod braku danych ({provider}): {count} wart., pierwsza {where}; brak danych to pusta komórka",
+    no_whole_year: "Dane od {first_date} do {last_date} nie mają roku hydrologicznego (1 listopada – 31 października), który się liczy: co najmniej {min_year_days} dni z danymi, bez ucięcia na początku ani końcu zapisu",
+    zero_minima: "W {zero_minima} z {minima} lat minimum roczne wynosi 0: rzeka wysycha, a rozkładu ciągłego nie da się dopasować do powtarzających się zer",
     precondition_failed: "Niespełniony warunek stosowalności wzoru: {text}",
     empty: "Nie może być puste",
     invalid_path: "Nieprawidłowa ścieżka pliku",
@@ -69,11 +73,9 @@ export const errors = {
     invalid_json: "Nieprawidłowy JSON żądania",
     too_long: "Za długie: najwięcej {max_length} znaków",
     feedback_store_failed: "Nie udało się zapisać zgłoszenia. Spróbuj ponownie później.",
-    outside_pmaxtp: "Punkt poza atlasem PMAXTP: podaj punkt w Polsce, nie na morzu",
-    timeout: "{source} nie odpowiedział na czas: spróbuj ponownie później",
-    network: "Brak połączenia z {source}: sprawdź sieć i spróbuj ponownie",
-    http_status: "{source} odpowiedział błędem HTTP {status}: spróbuj ponownie później",
     not_multiple: "Czas trwania musi być wielokrotnością kroku Δt = {timestep} min: hietogram składa się z całych kroków",
+    texture_sum:
+      "Podaj ił, piasek i pył wszystkie w % albo wszystkie w g/kg: ich suma to {sum}, a powinna być bliska 100 albo 1000",
     total_mismatch: "Euler II ma sumę równą wysokości krzywej wysokość–czas trwania dla {duration} min: {depth} mm",
   },
   /** The sentences of the refused constraints of the formulas, by `details.constraint`. */
@@ -103,7 +105,8 @@ export const errors = {
   },
   /** The sentences of the errors of Euler II's depth-duration curve, by `details.reason`. */
   curve: {
-    required: "Euler II buduje się z krzywej wysokość–czas trwania jednego p (np. wysokości PMAXTP kolejnych czasów trwania), a jej nie podano",
+    required: "Euler II buduje się z krzywej wysokość–czas trwania jednego p, a jej nie podano",
+    row: "Krzywa wysokość–czas trwania: wiersz „{value}” to nie para liczb; podaj w wierszu czas trwania [min] i wysokość [mm], rozdzielone spacją albo średnikiem",
     type: "Krzywa wysokość–czas trwania to obiekt: czas trwania [min] → wysokość [mm]",
     depthType: "Krzywa wysokość–czas trwania: wysokość dla {duration} min nie jest liczbą",
     empty: "Krzywa wysokość–czas trwania nie ma żadnego punktu",
@@ -116,8 +119,6 @@ export const errors = {
       "Krzywa wysokość–czas trwania zaczyna się od {first} min, a pierwszy blok potrzebuje wysokości dla {duration} min: krok Δt nie może być krótszy (nic nie jest ekstrapolowane)",
     after: "Krzywa wysokość–czas trwania kończy się na {last} min, a opad trwa {duration} min: nic nie jest ekstrapolowane",
   },
-  /** The sources of data an error of `source_unavailable` names (`details.source`). */
-  sources: { "imgw-pmaxtp": "IMGW-PIB" },
   kinds: { object: "obiektu", array: "listy" },
   statuses: {
     0: "Brak połączenia z serwerem Hydrologa",
@@ -173,6 +174,24 @@ function physicalRange(range) {
 }
 
 /**
+ * What a refusal of values that are no measurement names: how many there are, the first
+ * and where it stands, its date or time or its row.
+ *
+ * @param {object} details the error's details
+ * @returns {{count: string, value: string, where: string}} the texts
+ */
+function measured(details) {
+  const time = details.first_time_min;
+  return {
+    count: shown(details.count ?? "–"),
+    value: shown(details.value ?? "–"),
+    where: typeof details.first_date === "string"
+      ? details.first_date
+      : typeof time === "number" ? `${shown(time)} min` : `wiersz ${shown(details.first_row ?? "–")}`,
+  };
+}
+
+/**
  * A list of option names or groups in a message.
  *
  * @param {unknown} items names, or groups of names
@@ -223,15 +242,7 @@ export function reasonText(reason, details = {}) {
     case "content_type":
     case "invalid_json":
     case "feedback_store_failed":
-    case "outside_pmaxtp":
       text = r[reason];
-      break;
-    case "timeout":
-    case "network":
-    case "http_status":
-      // A source the GUI does not name keeps the English message
-      if (!Object.hasOwn(errors.sources, details.source)) return null;
-      text = t(r[reason], { source: errors.sources[details.source], status: shown(details.status ?? "–") });
       break;
     case "too_long":
       text = t(r.too_long, { max_length: shown(details.max_length) });
@@ -251,9 +262,21 @@ export function reasonText(reason, details = {}) {
     case "choice":
       text = t(r.choice, { allowed: listed(details.allowed) });
       break;
+    case "gap_code":
+      text = t(r.gap_code, { ...measured(details), provider: String(details.provider ?? "–") });
+      break;
+    case "no_whole_year":
+      text = t(r.no_whole_year, {
+        first_date: String(details.first_date ?? "–"),
+        last_date: String(details.last_date ?? "–"),
+        min_year_days: String(details.min_year_days ?? "–"),
+      });
+      break;
     case "outside_physical_range":
       text =
-        typeof details.constraint === "string"
+        details.variable === "Q" && typeof details.count === "number"
+          ? t(r.negative_discharge, measured(details))
+          : typeof details.constraint === "string"
           ? constraintText(details, r.outside_physical_constraint)
           : t(r.outside_physical_range, {
               value: typeof details.value === "number" ? shown(details.value) : String(details.value ?? "–"),
@@ -261,7 +284,9 @@ export function reasonText(reason, details = {}) {
             });
       break;
     case "precondition_failed":
-      text = constraintText(details, r.precondition_failed);
+      text = typeof details.zero_minima === "number"
+        ? t(r.zero_minima, { zero_minima: details.zero_minima, minima: String(details.minima ?? "–") })
+        : constraintText(details, r.precondition_failed);
       break;
     case "type": {
       const expected = String(details.expected || "");
@@ -344,8 +369,9 @@ function curveText(reason, details) {
       return c.empty;
     case "type":
       return typeof details.duration_min === "number" ? t(c.depthType, { duration }) : c.type;
+    case "row":
     case "invalid_duration":
-      return t(c.invalid_duration, { value: String(details.value ?? "–") });
+      return t(c[reason], { value: String(details.value ?? "–") });
     case "duplicate_duration":
     case "not_finite":
     case "minimum":

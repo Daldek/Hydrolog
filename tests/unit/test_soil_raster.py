@@ -109,14 +109,30 @@ def _graticule_area_m2(west, south, east, north):
     return _WGS84_A**2 / 2 * math.radians(east - west) * (q(north) - q(south))
 
 
-def _assert_close(actual, expected):
+def _equal_area_m2(crs, west, south, east, north, equal_area="EPSG:3035"):
+    """Area (m2) of a rectangle of ``crs``, from its outline in an equal-area CRS."""
+    steps = np.linspace(0, 1, 2001)[:-1]
+    x = np.concatenate(
+        [west + steps * (east - west), np.full(2000, east)]
+        + [east - steps * (east - west), np.full(2000, west)]
+    )
+    y = np.concatenate(
+        [np.full(2000, south), south + steps * (north - south)]
+        + [np.full(2000, north), north - steps * (north - south)]
+    )
+    x, y = pyproj.Transformer.from_crs(crs, equal_area, always_xy=True).transform(x, y)
+    x, y = x - x.mean(), y - y.mean()
+    return abs(np.dot(x, np.roll(y, 1)) - np.dot(y, np.roll(x, 1))) / 2
+
+
+def _assert_close(actual, expected, rel=1e-6):
     """Compare two ``to_dict()`` documents, floats approximately."""
     assert actual.keys() == expected.keys()
     for key, value in expected.items():
         if isinstance(value, dict):
-            _assert_close(actual[key], value)
+            _assert_close(actual[key], value, rel)
         else:
-            assert actual[key] == pytest.approx(value), key
+            assert actual[key] == pytest.approx(value, rel=rel), key
 
 
 class TestHsgFromRasters:
@@ -160,9 +176,9 @@ class TestHsgFromRasters:
 
     def test_every_group_and_no_data_in_one_raster(self, tmp_path):
         """Test the classes of a mixed raster and the counts per class."""
-        clay = np.array([[50, 200, 300], [450, 0, 100]], dtype=np.int16)
-        sand = np.array([[900, 400, 300], [200, 0, 300]], dtype=np.int16)
-        silt = np.array([[50, 400, 400], [350, 0, 600]], dtype=np.int16)
+        clay = np.array([[50, 100, 300], [450, 0, 100]], dtype=np.int16)
+        sand = np.array([[900, 650, 300], [200, 0, 300]], dtype=np.int16)
+        silt = np.array([[50, 250, 400], [350, 0, 600]], dtype=np.int16)
         paths = [
             _write_raster(tmp_path / f"{n}.tif", a)
             for n, a in (("clay", clay), ("sand", sand), ("silt", silt))
@@ -171,9 +187,9 @@ class TestHsgFromRasters:
 
         result = hsg_from_rasters(*paths, out)
 
-        # sand A, loam B, clay loam C / clay D, all-zero gap, silt loam B
-        assert _read(out).tolist() == [[1, 2, 3], [4, 0, 2]]
-        assert result.counts == {"A": 1, "B": 2, "C": 1, "D": 1, "nodata": 1}
+        # sand A, sandy loam B, clay loam C / clay D, all-zero gap, silt loam C
+        assert _read(out).tolist() == [[1, 2, 3], [4, 0, 3]]
+        assert result.counts == {"A": 1, "B": 1, "C": 2, "D": 1, "nodata": 1}
         assert result.shape == (2, 3)
 
     def test_unit_of_the_inputs_does_not_matter(self, tmp_path):
@@ -428,7 +444,7 @@ class TestHsgFromRasters:
         for group in "ABCD":
             assert stats.groups[group].count == result.counts[group]
             assert stats.groups[group].area_m2 == pytest.approx(
-                result.counts[group] * 250 * 250
+                result.counts[group] * 250 * 250, rel=2e-3
             )
         assert stats.nodata.count == result.counts["nodata"] == 1
 
@@ -447,23 +463,118 @@ class TestHsgStatistics:
         stats = hsg_statistics(path)
 
         assert [stats.groups[g].count for g in "ABCD"] == [2, 1, 1, 0]
-        assert stats.groups["A"].percent == pytest.approx(50.0)
-        assert stats.groups["B"].percent == pytest.approx(25.0)
+        assert stats.groups["A"].percent == pytest.approx(50.0, rel=1e-4)
+        assert stats.groups["B"].percent == pytest.approx(25.0, rel=1e-4)
 
-    def test_projected_crs_uses_the_affine_cell_area(self, tmp_path):
-        """Test a metric CRS: 2x2 raster over 10x10 km -> 5x5 km cells = 2500 ha
-        each."""
+    @pytest.mark.parametrize(
+        ("crs", "west", "north", "cell"),
+        [
+            ("EPSG:2180", 290000, 380000, 500),
+            ("EPSG:2180", 820000, 640000, 500),
+            ("EPSG:3857", 1781000, 6660000, 1000),  # plane area 2.5 times the true one
+            ("EPSG:32633", 900000, 5800000, 500),  # beyond the edge of its zone
+            ("EPSG:3035", 4600000, 3200000, 500),
+        ],
+    )
+    def test_areas_are_true_in_every_projection(self, tmp_path, crs, west, north, cell):
+        """Test the areas against the outlines in an equal-area projection."""
+        data = np.array([[1] * 60] * 25 + [[4] * 60] * 35, dtype=np.uint8)
         path = _hsg_raster(
-            tmp_path,
-            [[1, 1], [2, 3]],
-            transform=from_origin(450000, 560000, 5000, 5000),
+            tmp_path, data, crs=crs, transform=from_origin(west, north, cell, cell)
         )
 
         stats = hsg_statistics(path)
 
-        assert stats.groups["A"].area_ha == pytest.approx(5000.0)
-        assert stats.groups["B"].area_ha == pytest.approx(2500.0)
-        assert stats.total_area_m2 == pytest.approx(100e6)
+        east, middle, south = west + 60 * cell, north - 25 * cell, north - 60 * cell
+        upper = _equal_area_m2(crs, west, middle, east, north)
+        lower = _equal_area_m2(crs, west, south, east, middle)
+        assert stats.groups["A"].area_m2 == pytest.approx(upper, rel=1e-5)
+        assert stats.groups["D"].area_m2 == pytest.approx(lower, rel=1e-5)
+        assert stats.total_area_m2 == pytest.approx(upper + lower, rel=1e-5)
+
+    def test_the_last_digit_of_a_coordinate_does_not_show(self, tmp_path, monkeypatch):
+        """Test the corners of the scale's squares one last digit further out.
+
+        Machines differ in that digit; the reference corpus holds areas to 1e-12.
+        """
+        path = _hsg_raster(tmp_path, [[1, 2], [3, 4]])
+        whole = hsg_statistics(path)
+        from_crs = pyproj.Transformer.from_crs
+
+        class Outwards:
+            def __init__(self, *crs, **options):
+                self.exact = from_crs(*crs, **options)
+
+            def transform(self, x, y):
+                lon, lat = self.exact.transform(x, y)
+                east, north = np.array([-1, 1, 1, -1]), np.array([-1, -1, 1, 1])
+                return lon + east * np.spacing(lon), lat + north * np.spacing(lat)
+
+        monkeypatch.setattr(pyproj.Transformer, "from_crs", Outwards)
+        moved = hsg_statistics(path)
+
+        assert moved.total_area_m2 != whole.total_area_m2
+        assert moved.total_area_m2 == pytest.approx(whole.total_area_m2, rel=1e-12)
+
+    def test_a_rotated_projected_raster_has_the_same_total(self, tmp_path):
+        """Test that a rotation about the raster's centre keeps its area."""
+        data = np.full((40, 40), 2, dtype=np.uint8)
+        straight = from_origin(450000, 560000, 100, 100)
+        turned = straight * Affine.rotation(30, pivot=(20, 20))
+
+        areas = [
+            hsg_statistics(
+                _hsg_raster(tmp_path, data, name=name, transform=transform)
+            ).total_area_m2
+            for name, transform in (("s.tif", straight), ("t.tif", turned))
+        ]
+
+        assert areas[1] == pytest.approx(areas[0], rel=1e-6)
+
+    def test_blocks_of_rows_do_not_change_the_result(self, tmp_path, monkeypatch):
+        """Test a raster read row by row against the raster read at once."""
+        codes = np.random.default_rng(3).integers(0, 5, size=(30, 40), dtype=np.uint8)
+        path = _hsg_raster(tmp_path, codes, crs="EPSG:3857")
+        bbox = (450333, 550123, 453777, 552456)
+        whole = [hsg_statistics(path), hsg_statistics(path, bbox=bbox)]
+
+        monkeypatch.setattr("hydrolog.soil.raster._MAX_BLOCK_CELLS", 1)
+        by_row = [hsg_statistics(path), hsg_statistics(path, bbox=bbox)]
+
+        for one, other in zip(by_row, whole, strict=True):
+            _assert_close(one.to_dict(), other.to_dict())
+
+    @pytest.mark.parametrize(
+        ("crs", "transform", "why"),
+        [
+            (
+                'LOCAL_CS["site",UNIT["metre",1]]',
+                from_origin(0, 0, 100, 100),
+                "does not say where on the Earth",
+            ),
+            (
+                'GEOGCS["Moon",DATUM["Moon",SPHEROID["Moon",1737400,0]],'
+                'PRIMEM["Reference",0],UNIT["degree",0.0174532925199433]]',
+                from_origin(10, 10, 0.01, 0.01),
+                "is not of the Earth",
+            ),
+            (
+                "+proj=ortho +lat_0=52 +lon_0=19 +datum=WGS84 +units=m",
+                from_origin(6300000, 6300000, 1000, 1000),
+                "outside the domain",
+            ),
+        ],
+    )
+    def test_a_raster_without_a_true_area_is_refused(
+        self, tmp_path, crs, transform, why
+    ):
+        """Test a local system, another body and cells off the projection's domain."""
+        path = _hsg_raster(tmp_path, np.full((4, 4), 1), crs=crs, transform=transform)
+
+        with pytest.raises(InputDataError, match=why) as caught:
+            hsg_statistics(path)
+
+        assert caught.value.details["reason"] == "no_true_area"
 
     def test_no_data_entry(self, tmp_path):
         """Test that the groups use the cells with data and no data uses all cells."""
@@ -474,7 +585,7 @@ class TestHsgStatistics:
         assert stats.groups["B"].percent == 100.0
         assert stats.groups["B"].count == 2
         assert stats.nodata.count == 6
-        assert stats.nodata.percent == 75.0
+        assert stats.nodata.percent == pytest.approx(75.0)
         assert stats.nodata.area_ha == pytest.approx(3 * stats.groups["B"].area_ha)
 
     def test_geographic_crs_area_is_geodetic_not_square_degrees(self, tmp_path):
@@ -521,7 +632,9 @@ class TestHsgStatistics:
 
         stats = hsg_statistics(path)
 
-        assert stats.total_area_m2 == pytest.approx(100 * 1e4 * 0.3048006096012192**2)
+        # the plane area; the zone's areal scale here is 1.0004
+        plane_m2 = 100 * 1e4 * 0.3048006096012192**2
+        assert stats.total_area_m2 == pytest.approx(plane_m2, rel=1e-3)
 
     def test_not_an_hsg_raster_raises_input_data_error(self, tmp_path):
         """Test that a float raster or codes above 4 are not an HSG raster."""
@@ -599,14 +712,17 @@ class TestHsgStatisticsBbox:
 
         stats = hsg_statistics(path, bbox=bbox, bbox_crs="EPSG:2180")
 
-        assert stats.nodata.area_ha == pytest.approx(1.5)  # 50 x 300 m
-        assert stats.groups["A"].area_ha == pytest.approx(0.25)  # 50 x 50 m
-        assert stats.groups["B"].area_ha == pytest.approx(7.25)
+        # plane areas; the areal scale of EPSG:2180 is within 0.2 % of 1
+        assert stats.nodata.area_ha == pytest.approx(1.5, rel=2e-3)  # 50 x 300 m
+        assert stats.groups["A"].area_ha == pytest.approx(0.25, rel=2e-3)  # 50 x 50 m
+        assert stats.groups["B"].area_ha == pytest.approx(7.25, rel=2e-3)
         everything = [*stats.groups.values(), stats.nodata]
-        assert sum(s.area_ha for s in everything) == pytest.approx(9.0)
-        assert stats.total_area_m2 == pytest.approx(90000.0)
-        assert stats.nodata.percent == pytest.approx(100 / 6)
-        assert stats.groups["A"].percent == pytest.approx(2500 / 75000 * 100)
+        assert sum(s.area_ha for s in everything) == pytest.approx(9.0, rel=2e-3)
+        assert stats.total_area_m2 == pytest.approx(
+            _equal_area_m2("EPSG:2180", *bbox), rel=1e-5
+        )
+        assert stats.nodata.percent == pytest.approx(100 / 6, rel=1e-5)
+        assert stats.groups["A"].percent == pytest.approx(10 / 3, rel=1e-5)
         assert (stats.groups["A"].count, stats.groups["B"].count) == (1, 11)
 
     def test_bbox_crs_defaults_to_the_crs_of_the_raster(self, tmp_path):
@@ -662,8 +778,10 @@ class TestHsgStatisticsBbox:
 
         stats = hsg_statistics(path, bbox=bbox, bbox_crs="EPSG:2180")
 
-        expected = hsg_statistics_array(codes, 100.0**2, share=shares)
-        _assert_close(stats.to_dict(), expected.to_dict())
+        # one areal scale over 1.5 km: 1.00138 at these cells, to 1e-5
+        cell_m2 = _equal_area_m2("EPSG:2180", 450000, 558800, 451500, 560000) / 180
+        expected = hsg_statistics_array(codes, cell_m2, share=shares)
+        _assert_close(stats.to_dict(), expected.to_dict(), rel=1e-5)
 
     def test_bbox_outside_the_raster_gives_zero_areas(self, tmp_path):
         """Test that a disjoint bbox, or one only touching the raster, counts
@@ -717,7 +835,7 @@ class TestHsgStatisticsBbox:
         assert stats.total_area_m2 == stats.valid_area_m2
 
     def test_bbox_in_a_projected_crs_on_a_geographic_raster(self, tmp_path):
-        """Test an EPSG:2180 bbox on an EPSG:4326 raster against its plane area."""
+        """Test an EPSG:2180 bbox on an EPSG:4326 raster against its true area."""
         res = 0.0022457
         path = _hsg_raster(
             tmp_path,
@@ -791,6 +909,7 @@ class TestConcurrentWriters:
         assert errors == []
         with rasterio.open(FIXTURES / "hsg_result.tif") as reference:
             expected = reference.read(1)
+        expected[expected == 2] = 3  # the loam of version 1 of the table (ADR-0088)
         for output in outputs:
             raster = output.with_suffix(".tif")
             with rasterio.open(raster) as written:

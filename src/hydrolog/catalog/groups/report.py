@@ -8,8 +8,7 @@ operation is in :mod:`hydrolog.operations.report`.
 
 from __future__ import annotations
 
-from szkarpawa import Command, Option
-from szkarpawa.catalog.options import CHECK, FORCE
+from szkarpawa import CHECK, FORCE, Command, Option
 
 from hydrolog.catalog.groups.hydrograph import (
     GENERATE_ONE_OF,
@@ -183,6 +182,6 @@ COMMANDS: tuple[Command, ...] = (
                 "cn_used": 75.0,
             },
         ),
-        computation_version=2,
+        computation_version=3,
     ),
 )

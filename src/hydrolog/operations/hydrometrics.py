@@ -26,7 +26,13 @@ from szkarpawa import (
     cite,
 )
 
-from hydrolog.catalog.inputs import parse_dates, read_table, unit_assumed_notice
+from hydrolog.catalog.inputs import (
+    HydroVariable,
+    parse_dates,
+    read_table,
+    refuse_gaps,
+    unit_assumed_notice,
+)
 from hydrolog.catalog.notices import notice
 from hydrolog.exceptions import CalculationError, InvalidParameterError
 from hydrolog.hydrometrics import (
@@ -163,8 +169,8 @@ class WaterLevelAnalysis(JsonResultMixin):
     bin_width : float
         Width of the histogram classes, in the unit of the levels.
     zones : WaterLevelZones
-        Upper limit of the low (NTW) and medium (STW) background water and the range
-        of each zone, in the unit of the levels.
+        Upper limit of the low (NTW) and medium (STW) stages and the range of each
+        zone, in the unit of the levels.
     frequency : FrequencyDistributionResult
         Histogram of the levels: class edges and centres, counts, relative and
         cumulative frequency [%] and the duration (exceedance) curve [%].
@@ -263,6 +269,20 @@ def _rating_pairs(
             notices.append(unit_assumed_notice("m3/s", named))
         if date_column is not None:
             days = table.dates(date_column, option="date_column")
+        measured: tuple[tuple[str, str, HydroVariable], ...] = (
+            (level_column, "level_column", "H"),
+            (discharge_column, "discharge_column", "Q"),
+        )
+        for name, option, variable in measured:
+            refuse_gaps(
+                table.numbers(name, option=option),
+                variable,
+                option=option,
+                unit=table.unit_of(name, option=option),
+                path=table.source,
+                column=table.resolve_column(name, option=option),
+                at=days,
+            )
     else:
         for option, column in (
             ("level_column", level_column),
@@ -305,6 +325,8 @@ def _rating_pairs(
                         "water_levels": len(levels),
                     },
                 )
+        refuse_gaps(levels, "H", option="water_levels", at=days)
+        refuse_gaps(flows, "Q", option="discharges", at=days)
     keep = ~(np.isnan(levels) | np.isnan(flows))
     removed = int(keep.size - np.count_nonzero(keep))
     if removed:
@@ -666,14 +688,14 @@ def hydrometrics_water_level_zones(
 ) -> OperationOutput:
     """Rybczyński water level zones (``hydrometrics water-level-zones``).
 
-    Builds the histogram of the water levels (classes of ``bin_width`` starting at the
-    lowest level rounded down), its duration curve, and delimits the zones of low (NTW),
-    medium (STW) and high (WTW) background water
+    Builds the histogram of the water levels (classes of ``bin_width`` between
+    whole multiples of the width), its duration curve, and delimits the zones of low
+    (NTW), medium (STW) and high (WTW) stages by Rybczyński's method
     (:class:`hydrolog.hydrometrics.WaterLevelFrequency`, spec ``rybczynski_zones``):
-    NTW ends at the centre of the most frequent class, STW at the centre of the first
-    class at whose lower edge the duration curve falls below 50 %. Rybczyński's source
-    has not been opened, so the rule is Hydrolog's reading of it and every result
-    carries the notice ``unreferenced_formula`` (Nogat CMP-5.1).
+    NTW ends at the centre of the most frequent class, STW at the class limit where the
+    line parallel to the chord of the duration curve touches the curve (Pomianowski,
+    Rybczyński and Wóycicki 1939). The highest stage of the series is an end of the
+    chord, so one extraordinary flood raises the limit of STW.
 
     Parameters
     ----------
@@ -694,8 +716,7 @@ def hydrometrics_water_level_zones(
     -------
     OperationOutput
         ``result`` is a :class:`WaterLevelAnalysis`; the notices report removed
-        missing values and the unreferenced rule of the zones
-        (``unreferenced_formula``, info).
+        missing values.
 
     Raises
     ------
@@ -718,7 +739,7 @@ def hydrometrics_water_level_zones(
             },
         )
     series, notices = load_valid_series(
-        values=values, input_file=input_file, value_column=value_column
+        values=values, input_file=input_file, value_column=value_column, variable="H"
     )
     span = float(np.max(series.values)) - float(np.min(series.values))
     if span / bin_width > _MAX_BINS:

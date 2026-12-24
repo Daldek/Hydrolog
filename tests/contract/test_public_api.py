@@ -2,11 +2,10 @@
 
 ``hydrolog.__all__`` is the public API: the error classes, the registry, the
 functions of AGI-2.1 on Hydrolog's tool (:data:`hydrolog.tool.TOOL`) and the library
-(tested at work in ``test_library_api.py``); importing the
-package loads no numerical library and no catalog, and a consumer of the functions
-type-checks under ``mypy --strict``. Hydrograf and Hydraulik import Hydrolog's modules
-by their names, which Hydrolog 0.13.0 keeps: every module
-they import and every name they take from it is tested below, as they import it.
+(tested at work in ``test_library_api.py``). That each name imports, that the import
+is cheap and that consumers type-check is ``test_tool_contract.py``'s. Hydrograf and
+Hydraulik import Hydrolog's modules by their names, which Hydrolog 0.13.0 keeps: every
+module they import and every name they take from it is tested below, as they import it.
 """
 
 from __future__ import annotations
@@ -24,25 +23,6 @@ import szkarpawa.nogat_formulas
 
 import hydrolog
 from hydrolog.exceptions import InvalidParameterError
-
-CONSUMER = """
-import hydrolog
-
-result = hydrolog.run_command('cn lookup', hsg='B', land_cover='forest').to_dict()
-plan = hydrolog.check_command('report generate', output='r.md').to_dict()
-options = hydrolog.validate_command('cn lookup', hsg='B', land_cover='forest')
-listing = hydrolog.list_commands().to_json()
-schema = hydrolog.command_schema('tc kirpich').to_dict()
-page = hydrolog.list_commands(limit=3).to_dict()
-line = hydrolog.format_command('cn lookup', {'hsg': 'B'}, run={'json': True})
-call = hydrolog.parse_command(line)
-reveal_type(result)
-reveal_type(options)
-reveal_type(listing)
-reveal_type(schema)
-reveal_type(line)
-reveal_type(call.options)
-"""
 
 KEPT_PATHS: dict[str, tuple[str, ...]] = {
     "hydrolog": (
@@ -166,11 +146,6 @@ def _imported(module: str, name: str) -> Any:
 class TestAll:
     """``hydrolog.__all__`` is the public API."""
 
-    @pytest.mark.parametrize("name", hydrolog.__all__)
-    def test_every_name_is_importable(self, name):
-        module = importlib.import_module("hydrolog")
-        assert getattr(module, name) is not None
-
     def test_the_five_functions_of_the_interface_are_exported(self):
         assert {
             "list_commands",
@@ -241,23 +216,7 @@ class TestKeptPaths:
 
 
 class TestImport:
-    """Importing the package is cheap: no numerical library, no file, no network."""
-
-    HEAVY = ("numpy", "scipy", "rasterio", "matplotlib")
-
-    def test_import_hydrolog_loads_no_numerical_library(self):
-        code = textwrap.dedent(
-            f"""
-            import sys
-            import hydrolog
-            loaded = [m for m in {self.HEAVY!r} if m in sys.modules]
-            assert not loaded, loaded
-            """
-        )
-        done = subprocess.run(
-            [sys.executable, "-c", code], capture_output=True, text=True, check=False
-        )
-        assert done.returncode == 0, done.stderr
+    """Importing the package loads no catalog; the first call does."""
 
     def test_calling_a_function_loads_the_catalog_lazily(self):
         code = textwrap.dedent(
@@ -273,64 +232,6 @@ class TestImport:
             [sys.executable, "-c", code], capture_output=True, text=True, check=False
         )
         assert done.returncode == 0, done.stderr
-
-
-class TestTypes:
-    """A consumer that calls the functions of the API type-checks under ``--strict``."""
-
-    def test_consumer_snippet_passes_mypy_strict(self, tmp_path):
-        from mypy import api
-
-        snippet = tmp_path / "consumer.py"
-        snippet.write_text(textwrap.dedent(CONSUMER), encoding="utf-8")
-        stdout, stderr, status = api.run(
-            [
-                "--strict",
-                "--no-incremental",
-                "--cache-dir",
-                str(tmp_path / "mypy-cache"),
-                "--config-file",
-                "",
-                str(snippet),
-            ]
-        )
-        errors = [line for line in stdout.splitlines() if ": error:" in line]
-        assert errors == [], stdout + stderr
-        revealed = [line for line in stdout.splitlines() if "Revealed type" in line]
-        assert [line.split('"')[1] for line in revealed] == [
-            "dict[str, Any]",
-            "dict[str, Any]",
-            "str",
-            "dict[str, Any]",
-            "str",
-            "dict[str, Any]",
-        ]
-        assert status == 0
-
-    def test_a_wrong_call_is_rejected_by_mypy(self, tmp_path):
-        """The check is real: misuse of the API is a type error."""
-        from mypy import api
-
-        snippet = tmp_path / "wrong.py"
-        snippet.write_text(
-            "import hydrolog\n"
-            "hydrolog.command_schema(3)\n"
-            "hydrolog.list_commands(limit='x')\n",
-            encoding="utf-8",
-        )
-        stdout, _, status = api.run(
-            [
-                "--strict",
-                "--no-incremental",
-                "--cache-dir",
-                str(tmp_path / "mypy-cache"),
-                "--config-file",
-                "",
-                str(snippet),
-            ]
-        )
-        assert status == 1
-        assert stdout.count("error:") == 2
 
 
 class TestBehaviour:

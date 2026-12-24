@@ -23,11 +23,11 @@ pytest.importorskip("starlette")
 
 from starlette.applications import Starlette
 from starlette.routing import Mount
-from starlette.testclient import TestClient
 from szkarpawa.nogat_logging import ServerLog
 from szkarpawa.schemas import validator
 
 import hydrolog
+from tests.integration._client import local_client
 
 ADDRESS = "203.0.113.7"
 OTHER_ADDRESS = "198.51.100.2"
@@ -93,7 +93,7 @@ def visitor():
     """Return ``visitor(app, address=ADDRESS, user_agent=...)``: a page's client."""
 
     def make(app, address=ADDRESS, user_agent="Browser/1.0"):
-        return TestClient(
+        return local_client(
             app, client=(address, 50000), headers={"user-agent": user_agent}
         )
 
@@ -151,13 +151,13 @@ def test_the_regulamin_is_the_kits_template_filled_for_the_deployment(
         "Ruch do serwisu przechodzi przez Cloudflare, Inc.",
         "na licencji MIT",
         "https://github.com/Daldek/Hydrolog",
-        "<h3>IMGW-PIB: opady maksymalne PMAXTP</h3>",
         "<h3>IMGW-PIB: dane publiczne</h3>",
         "https://danepubliczne.imgw.pl",
         "<h3>ČHMÚ</h3>",
     ):
         assert expected in page, expected
     for absent in (
+        "opady maksymalne",
         "Copernicus",
         "GUGiK",
         "OpenStreetMap",
@@ -201,7 +201,7 @@ def test_a_public_deployment_names_its_regulamin_and_operator(make_app, visitor)
         "gui": {"hydrolog": SERVICE_URL},
     }
     assert service["terms"] == TERMS
-    regulamin = urllib.parse.urljoin("http://testserver/api/v1/server", TERMS["url"])
+    regulamin = urllib.parse.urljoin("http://localhost/api/v1/server", TERMS["url"])
     assert client.get(regulamin).text.startswith("<!doctype html>")
     page = client.get("/terms.html").text
     assert f"<p>Wersja {TERMS['version']}, obowiązuje od 2026-11-20</p>" in page
@@ -513,11 +513,11 @@ def test_an_unknown_event_is_not_a_total(make_app, visitor):
 
 
 def test_the_admin_panel_is_no_visitor_but_stays_under_the_limit(
-    make_app, visitor, monkeypatch
+    make_app, visitor, key_file
 ):
     """DEV-15.11 and DEV-15.13: the operator's requests count in no total, and the
     request limit holds for them too (DEV-15.9)."""
-    monkeypatch.setenv("HYDROLOG_ADMIN_API_KEY", "klucz")
+    key_file("hydrolog-admin-api.key", "klucz")
     app = make_app(config=settings(limit=4, window=60))
     operator = visitor(app, address=OTHER_ADDRESS)
     key = {"X-Admin-Key": "klucz"}
@@ -541,9 +541,9 @@ def test_the_admin_panel_is_no_visitor_but_stays_under_the_limit(
 
 
 def test_the_admin_stats_give_the_current_day_as_counted_so_far(
-    make_app, visitor, monkeypatch, tmp_path
+    make_app, visitor, key_file, tmp_path
 ):
-    monkeypatch.setenv("HYDROLOG_ADMIN_API_KEY", "klucz")
+    key_file("hydrolog-admin-api.key", "klucz")
     today = datetime.now(UTC).date().isoformat()
     stored = {
         "date": today,
@@ -606,7 +606,7 @@ def test_health_answers_ok_and_moves_no_total_and_no_limit(
         assert answer.status_code == 200
         assert answer.headers["cache-control"] == "no-store"
         assert answer.headers["content-type"] == "application/json"
-        assert_secure(answer)
+        assert answer.headers["x-content-type-options"] == "nosniff"
     assert answers[0].json() == {
         "status": "ok",
         "app": "hydrolog",

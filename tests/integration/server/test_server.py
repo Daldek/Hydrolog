@@ -1,11 +1,10 @@
 """``hydrolog server`` serves Hydrolog's catalog (AGI §6, ADR-0075).
 
 Every command of the catalog has its route (or answers ``not_served``) and its answer
-validates against Nogat's ``result-1`` and Hydrolog's schema of its result; ``route
-network`` answers its schematic inline as the CLI writes it to a file, and ``precip
-pmaxtp``, the one command that uses the network, answers from the cache of a day. The
-server itself (OpenAPI, ``nogat-server/1``, the command list, the key, the refusals,
-caching, jobs) is Szkarpawa's and tested there (``tests/integration/server``).
+validates against Nogat's ``result-1`` and Hydrolog's schema of its result, and ``route
+network`` answers its schematic inline as the CLI writes it to a file. The server itself
+(OpenAPI, ``nogat-server/1``, the command list, the key, the refusals, caching, jobs) is
+Szkarpawa's and tested there (``tests/integration/server``).
 """
 
 import json
@@ -19,15 +18,14 @@ pytest.importorskip("starlette")
 
 from starlette.applications import Starlette  # noqa: E402
 from starlette.routing import Mount  # noqa: E402
-from starlette.testclient import TestClient  # noqa: E402
 from szkarpawa.schemas import validator  # noqa: E402
-from szkarpawa.server._app import build_app  # noqa: E402
+from szkarpawa.server import create_app  # noqa: E402
 
 from hydrolog.tool import TOOL  # noqa: E402
+from tests.integration._client import local_client  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]
 KEY = "test-key"
-PMAXTP = "tests.integration.server._pmaxtp_worker"
 
 NOGAT_DOCUMENTS = {
     "hydrolog-commands/1": "commands-1",
@@ -63,16 +61,24 @@ def _result_validator(schema_id):
 
 
 @pytest.fixture(scope="module")
-def client():
+def client(tmp_path_factory):
+    """A client of a server with a run key, which it reads once, at its start."""
+    config = tmp_path_factory.mktemp("config")
+    key = config / "api.key"
+    key.write_text(KEY, encoding="utf-8")
+    key.chmod(0o600)
     with pytest.MonkeyPatch.context() as patch:
         patch.setenv("PYTHONPATH", str(ROOT))
-        app = build_app(TOOL, workers=2, key=lambda: KEY, worker_module=PMAXTP)
-        with TestClient(app) as made:
+        for name in ("XDG_CONFIG_HOME", "LOCALAPPDATA"):  # the other key files
+            patch.setenv(name, str(config))
+        patch.setenv("HYDROLOG_API_KEY_FILE", str(key))
+        app = create_app(TOOL, workers=2, request_limit=10_000)
+        with local_client(app) as made:
             yield made
 
 
 def test_server_health_and_api_page_survive_a_mount(client):
-    mounted = TestClient(Starlette(routes=[Mount("/hydrolog", app=client.app)]))
+    mounted = local_client(Starlette(routes=[Mount("/hydrolog", app=client.app)]))
 
     response = mounted.get("/hydrolog/health")
     assert response.status_code == 200
@@ -123,7 +129,7 @@ def test_every_command_has_its_route_and_its_answer_matches_its_schema(client):
         assert envelope["command"] == command.name
         _result_validator(command.result_schema).validate(envelope["result"])
         answered += 1
-    assert answered >= 38  # the commands with an inline example, all of them
+    assert answered >= 37  # the commands with an inline example, all of them
 
 
 def test_route_network_answers_its_schematic_inline_as_the_file_of_the_cli(
@@ -142,18 +148,3 @@ def test_route_network_answers_its_schematic_inline_as_the_file_of_the_cli(
     result = answer.json()["result"]
     _result_validator(command.result_schema).validate(result)
     assert result["schematic_svg"] == target.read_text(encoding="utf-8")
-
-
-def test_pmaxtp_answers_from_the_cache_of_a_day(client):
-    options = {
-        "latitude": 52.2297,
-        "longitude": 21.0122,
-        "duration_min": 60,
-        "probability_percent": 1,
-    }
-    first = client.get("/api/v1/precip/pmaxtp", params=options)
-    assert first.status_code == 200, first.text[:300]
-    second = client.get("/api/v1/precip/pmaxtp", params=options)
-    assert second.json() == first.json()
-    assert second.headers["cache-control"].startswith("public, max-age=")
-    assert 86_000 < int(second.headers["cache-control"].split("=")[1]) <= 86_400

@@ -14,9 +14,9 @@ Nogat's ``design/README.md`` says, in two steps (reference: ``fill`` of Nogat's
 2. Fields. Every ``{{name}}`` becomes its value, HTML-escaped. Every field needs a
    value, non-empty but for :data:`OPTIONAL`.
 
-Hydrolog's data sources (ADR-0034): the PMAXTP depth that Hydrogram zlewni fetches
-(``pmaxtp``) and the station series of IMGW-PIB and ČHMÚ that Archiwista hands off and
-Obserwator exports (``imgw``, ``chmu``). The GUI draws no map, so no basemap block.
+Hydrolog's data sources (ADR-0034): the station series of IMGW-PIB and ČHMÚ that
+Archiwista hands off and Obserwator exports (``imgw``, ``chmu``). The GUI fetches no
+provider's data and draws no map, so no basemap block.
 
 A missing operator field or a value that cannot be used is a :class:`TermsError`: the
 GUI then serves no page and no link, as the kit's README asks.
@@ -50,7 +50,7 @@ TEMPLATE: Final = WEB_DIR / "nogat" / "nogat-terms.html"
 """The kit's template of the regulamin (Nogat kit 1.4.0, regulamin 1.1)."""
 PAGE: Final = "terms.html"
 """The address of the filled regulamin, relative to the GUI's page."""
-BLOCKS: Final[tuple[str, ...]] = ("imgw", "pmaxtp", "chmu")
+BLOCKS: Final[tuple[str, ...]] = ("imgw", "chmu")
 """The blocks of Hydrolog's data sources (Nogat ``design/README.md``)."""
 OPTIONAL: Final = frozenset({"processor_transfer", "processor_cookie", "mail_transfer"})
 """The fields whose value may be empty (each is a whole sentence or nothing)."""

@@ -6,7 +6,7 @@
 
 Hydrolog is a Python library, the `hydrolog` CLI and an MCP server for watershed hydrology: SCS-CN and curve numbers (TR-55), design hyetographs, time of concentration, unit and runoff hydrographs, lumped flood routing, morphometry, flow statistics, rating curves, hydrologic soil groups (HSG) from soil rasters and a calculation report. All interfaces come from one command catalog.
 
-Use it on numbers or local CSV/JSON/GeoTIFF files, with no keys; only `precip pmaxtp` goes online (IMGW-PIB via Obserwator). Not for:
+Use it on numbers or local CSV/JSON/GeoTIFF files, with no keys; no command goes online. A design rainfall takes the depth the user gives (`total_mm`, or a depth-duration curve). Not for:
 
 - spatial data (DEM, land cover, SoilGrids rasters): use Kartograf (`kartograf soil download`);
 - IMGW/CHMU measurement series: use Obserwator (`obserwator series export`);
@@ -15,7 +15,7 @@ Use it on numbers or local CSV/JSON/GeoTIFF files, with no keys; only `precip pm
 
 ## Install
 
-Python >= 3.12: `pip install "hydrolog @ git+https://github.com/Daldek/Hydrolog.git@v0.14.2"`. Extras: `raster` (rasterio, pyproj; `soil hsg`, `soil hsg-stats`), `mcp` (the MCP server), `pmaxtp` (`precip pmaxtp`), `server` (the REST server `hydrolog server`), `gui` (the web GUI), `viz` (plots in Python, outside the catalog), `all`.
+Python >= 3.12: `uv pip install "hydrolog @ git+https://github.com/Daldek/Hydrolog.git@v0.16.0"`. Extras: `raster` (rasterio, pyproj; `soil hsg`, `soil hsg-stats`), `mcp` (the MCP server), `server` (the REST server `hydrolog server`), `gui` (the web GUI), `viz` (plots in Python, outside the catalog), `all`.
 
 ## Interfaces
 

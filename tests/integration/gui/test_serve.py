@@ -22,6 +22,7 @@ pytest.importorskip("uvicorn")
 
 from szkarpawa.schemas import validator
 
+from hydrolog._install import install_command
 from hydrolog.exceptions import MissingDependencyError
 from hydrolog.gui import create_app
 from hydrolog.gui.server import serve
@@ -124,8 +125,8 @@ def test_the_server_answers_and_a_signal_stops_it_with_exit_0(
     server = Started([sys.executable, "-c", SERVE], tmp_path, state_dir)
     process, url = server.process, server.url
     try:
-        status, headers, body = get(url + "api/v1/server")
-        page, _, _ = get(url)
+        status, _, body = get(url + "api/v1/server")
+        page, headers, _ = get(url)
     finally:
         out = server.stop(stop)
 
@@ -235,5 +236,5 @@ def test_without_the_extra_the_gui_says_how_to_install_it(monkeypatch, module):
     ):
         with pytest.raises(MissingDependencyError) as raised:
             start()
-        assert raised.value.hint == 'pip install "hydrolog[gui]"'
+        assert raised.value.hint == install_command("gui")
         assert raised.value.details == {"extra": "gui", "module": module}

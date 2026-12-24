@@ -10,11 +10,11 @@
 
 export const rainInfo = {
   "rain-source": {
-    title: "Źródło opadu: PMAXTP, hietogram albo własna seria",
+    title: "Źródło opadu: hietogram albo własna seria",
     intro:
       "<p>Opad, z którego liczy się odpływ: suma P o czasie trwania D rozłożona hietogramem projektowym " +
-      "albo własna seria wysokości w krokach Δt. Sumę P podaje atlas PMAXTP IMGW-PIB dla punktu zlewni, " +
-      "p i D albo wpisuje się ją wprost.</p>",
+      "albo własna seria wysokości w krokach Δt. Sumę P wpisujesz: dla wybranego p i D podaje ją atlas " +
+      "opadów maksymalnych dla punktu zlewni albo wzór.</p>",
     formula:
       "<math display='block'><mi>T</mi><mo>=</mo><mfrac><mn>100</mn><mi>p</mi></mfrac>" +
       "<mspace width='1.5em'></mspace><mi>P</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi>" +
@@ -28,7 +28,7 @@ export const rainInfo = {
       { symbol: "<math><mi>T</mi></math>", text: "okres powtarzalności", unit: "lata" },
       {
         symbol: "<math><mi>P</mi></math>",
-        text: "suma opadu: z atlasu, podana albo suma serii",
+        text: "suma opadu: podana albo suma serii",
         unit: "mm",
       },
       {
@@ -52,7 +52,7 @@ export const rainInfo = {
       "samym p. Własna seria daje hydrogram jednego zdarzenia, bez prawdopodobieństwa.</p>",
     guide: "method-rain-source",
     sources:
-      "IMGW-PIB 2022 (PMAXTP, red. B. Ozga-Zieliński, s. 23); DVWK 1984 (za KZGW 2017); KZGW 2017; USGS 2018",
+      "IMGW-PIB 2022 (red. B. Ozga-Zieliński, s. 23); DVWK 1984 (za KZGW 2017); KZGW 2017; USGS 2018",
   },
 
   "rain-block": {
@@ -197,7 +197,7 @@ export const rainInfo = {
     title: "Deszcz Eulera typu II (ATV-DVWK-A 118)",
     intro:
       "<p>Deszcz modelowy zbudowany z krzywej wysokość–czas trwania h(D) jednego prawdopodobieństwa: " +
-      "w tym GUI z tablicy PMAXTP IMGW-PIB dla wybranego p i metody. Bloki to przyrosty tej krzywej w " +
+      "podajesz ją wierszami, czas trwania i wysokość. Bloki to przyrosty tej krzywej w " +
       "krokach Δt; największy leży w przedziale od 0,3·D, kolejne przed nim, reszta po nim.</p>",
     formula:
       "<math display='block'><mi>n</mi><mo>=</mo><mfrac><mi>D</mi><mi>Δt</mi></mfrac>" +
@@ -217,8 +217,8 @@ export const rainInfo = {
       {
         symbol: "<math><mi>h</mi><mo>(</mo><mi>D</mi><mo>)</mo></math>",
         text:
-          "wysokość opadu o czasie trwania D przy wybranym p (PMAXTP); czasy między punktami tablicy " +
-          "(20, 25, 35, 40, 50, 55 min…) interpolowane liniowo względem ln D, bez ekstrapolacji",
+          "wysokość opadu o czasie trwania D przy wybranym p; czasy między punktami krzywej " +
+          "interpolowane liniowo względem ln D, bez ekstrapolacji",
         unit: "mm",
       },
       {
@@ -243,15 +243,15 @@ export const rainInfo = {
       },
       {
         symbol: "<math><mi>Δt</mi></math>",
-        text: "krok czasowy; krzywa musi sięgać od Δt do D, a PMAXTP zaczyna się od 5 min, więc Δt ≥ 5 min",
+        text: "krok czasowy; krzywa musi sięgać od Δt do D (tablice atlasów zaczynają się zwykle od 5 min)",
         unit: "min",
       },
     ],
     note:
       "<p>Przyrosty idą w kolejności czasów trwania: dla krzywej IDF maleją, więc największy leży w " +
       "szczycie, kolejne co do wielkości przed nim (rosnąco), a reszta po nim (malejąco). Każde m bloków " +
-      "wokół szczytu ma wysokość h(m·Δt): np. 15 min wokół szczytu ma wysokość PMAXTP dla 15 min, a cały " +
-      "deszcz h(D), wysokość PMAXTP dla D. Położenia maksimum się nie podaje.</p>",
+      "wokół szczytu ma wysokość h(m·Δt): np. 15 min wokół szczytu ma wysokość krzywej dla 15 min, a cały " +
+      "deszcz h(D). Położenia maksimum się nie podaje.</p>",
     guide: "method-rain-euler-ii",
     sources:
       "ATV-DVWK-A 118 (2001), kap. 5.2.2.1, za Thewes 2005 (praca dyplomowa, FH Trier, s. 10); Malitz 2009 " +

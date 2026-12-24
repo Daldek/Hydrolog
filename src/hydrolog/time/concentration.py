@@ -244,6 +244,16 @@ _OVERLAND_SLOPE_TYPICAL = Range(
     high=0.19,
     source=_from_handoffs("overland slopes of 0.00594 to 0.1804 m/m"),
 )
+_KERBY_SLOPE = Range(
+    low=0.0,
+    high=0.01,
+    source=Source(
+        citation=_ROUSSEL,
+        locator="p. 5: the watersheds of Kerby (1959) have dimensionless slopes less "
+        "than 0.01",
+        url=_ROUSSEL_URL,
+    ),
+)
 _KERBY_LENGTH = Range(
     low=0.0,
     high=0.366,
@@ -1125,7 +1135,19 @@ FAA: Final = FormulaSpec(
     r"\ S\ [\%]",
     variables=(
         _overland_length("length_km", None),
-        _overland_slope("slope_m_per_m", None),
+        _overland_slope(
+            "slope_m_per_m",
+            Range(
+                low=0.005,
+                high=0.025,
+                source=Source(
+                    citation=_FAA,
+                    locator="figure 7, p. 11: the curves are drawn for slopes of 0.5 "
+                    "to 2.5 percent",
+                    url=_FAA_URL,
+                ),
+            ),
+        ),
         Variable(
             name="runoff_coeff",
             symbol="C",
@@ -1219,6 +1241,10 @@ FAA: Final = FormulaSpec(
             "curves end at 800 ft and the formula serves longer paths; the later "
             "circulars AC 150/5320-5C (2006) and 5D (2013) time the flow with the "
             "NRCS segment method instead"
+        ),
+        (
+            "slopes of 0.5 to 2.5 percent, those of the curves of figure 7; the C of "
+            "the soils in table I (p. 10) is given for slopes of 1 to 2 percent"
         ),
     ),
     traps={
@@ -1365,19 +1391,7 @@ KERBY: Final = FormulaSpec(
     ),
     variables=(
         _overland_length("length_km", _KERBY_LENGTH),
-        _overland_slope(
-            "slope_m_per_m",
-            Range(
-                low=0.0,
-                high=0.01,
-                source=Source(
-                    citation=_ROUSSEL,
-                    locator="p. 5: the watersheds of Kerby (1959) have dimensionless "
-                    "slopes less than 0.01",
-                    url=_ROUSSEL_URL,
-                ),
-            ),
-        ),
+        _overland_slope("slope_m_per_m", _KERBY_SLOPE),
         _retardance(),
     ),
     outputs=(_tc_output(),),
@@ -1558,7 +1572,7 @@ KERBY_KIRPICH: Final = FormulaSpec(
     ),
     variables=(
         _overland_length("overland_length_km", _KERBY_LENGTH),
-        _overland_slope("overland_slope_m_per_m", None),
+        _overland_slope("overland_slope_m_per_m", _KERBY_SLOPE),
         _retardance(),
         Variable(
             name="flow_path_length_km",
@@ -1697,8 +1711,9 @@ KERBY_KIRPICH: Final = FormulaSpec(
         ),
         (
             "the overland segment up to 1,200 ft, Kerby's upper limit (supplement, p. "
-            "29); the method states no range of the overland slope, and its own "
-            "example takes 2 %"
+            "29), and its slope below 1 %, that of Kerby's watersheds (p. 5), as in "
+            "the spec kerby; the method states no range of its own for that slope, "
+            "and its example takes 2 %"
         ),
     ),
     traps={

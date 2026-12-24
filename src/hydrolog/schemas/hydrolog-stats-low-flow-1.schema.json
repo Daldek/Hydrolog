@@ -35,6 +35,9 @@
     "incomplete_years": {
       "type": "array"
     },
+    "years_with_missing_days": {
+      "type": "array"
+    },
     "source": {
       "type": "string"
     },

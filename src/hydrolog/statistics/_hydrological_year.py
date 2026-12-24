@@ -8,11 +8,17 @@ Hydrologická ročenka counts the year alike). These conventions are the Tier B
 formulas of :data:`TIER_B` (Nogat's computation standard, CMP-2.2), shown with their
 sources in ``docs/FORMULAS.md``.
 
-Annual extremes (:func:`annual_extremes`) use complete hydrological years only: a
-year in which a day has no value may have lost its maximum or minimum, and the
-annual maxima and minima of frequency analysis are extremes of whole years of
-observations (KZGW, 2017, for floods; WMO No. 1029, 2009, for low flows); IMGW-PIB
-publishes no characteristic of a period with a break in observations.
+Which years have annual values is Statystyk's rule (:func:`statystyk.usable_years`,
+ADR-0087), one for every command: a year with a value on at least
+:data:`statystyk.MIN_YEAR_DAYS` days, unless the record begins or ends inside it.
+:func:`days_of_usable_years` applies it to a series and refuses one without such a year.
+
+The default is wider than what the sources use. KZGW (2017, pp. 6-9) defines the annual
+maximum as the highest value in the year and asks for 30 of them, without a rule for a
+year with missing days; WMO-No. 1029 (2009, p. 27) reports limits of 5 or 10 % of
+missing days (347 or 329 days with a value) and leaves the choice to the study; IMGW-PIB
+publishes no characteristic of a period with a break. 366 takes only years with every
+day.
 
 Examples
 --------
@@ -32,13 +38,14 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from fractions import Fraction
-from typing import Any, Final, Literal, NamedTuple
+from typing import Final
 
 import numpy as np
 from numpy.typing import NDArray
+from statystyk import MIN_YEAR_DAYS, UsableYears, usable_years
 from szkarpawa.nogat_formulas import Constant, FormulaSpec, Source, TierBSpec
 
-_MAX_LISTED_YEARS = 10
+from hydrolog.exceptions import CalculationError
 
 FIRST_MONTH: Final = 11
 """November, the first month of the hydrological year."""
@@ -55,18 +62,18 @@ _IMGW_INFO: Final = Source(
     url="https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/"
     "dane_hydrologiczne/hydrologia_info_ogolne.txt",
 )
-_IMGW_BREAKS: Final = Source(
-    citation="IMGW-PIB, public hydrological data: POLR_publiczne_format.txt (file of "
-    "2026-04-29)",
-    locator="'Wartość stanu wody/przepływu/temperatury wody równa 99999.999 albo NULL "
-    "oznacza przerwy w obserwacjach': no characteristic of a period with a break",
-    url="https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/"
-    "dane_hydrologiczne/polroczne_i_roczne/POLR_publiczne_format.txt",
-)
 _STATION_ANALYSES: Final = Source(
     citation="Hydrolog, ADR-0029: station analyses for Obserwator",
     locator="docs/decisions/0029-station-analyses-for-obserwator.md: a day whose date "
     "is absent or whose value is empty has no value",
+)
+_ADR_0087: Final = Source(
+    citation="Hydrolog, ADR-0087: how complete a year must be to count",
+    locator="docs/decisions/0087-how-complete-a-year-must-be-to-count.md, points 1 and "
+    "2, after Statystyk's ADR-005 with the test on 40 complete records",
+)
+_MIN_YEAR_DAYS: Final = Constant(
+    name="min_year_days", value=Fraction(MIN_YEAR_DAYS), unit="day", source=_ADR_0087
 )
 _FIRST_MONTH: Final = Constant(
     name="first_month",
@@ -130,13 +137,20 @@ TIER_B: Final[tuple[TierBSpec, ...]] = (
         source=_STATION_ANALYSES,
     ),
     TierBSpec(
-        name="complete_year_extremes",
-        function="hydrolog.statistics._hydrological_year.annual_extremes",
-        definition="The maximum or the minimum of each complete hydrological year, "
-        "one with a value on each of its 365 or 366 days.",
-        convention="A year with a day without a value is skipped and reported (its "
-        "extreme may fall on that day); a date given twice counts once.",
-        source=_IMGW_BREAKS,
+        name="days_of_usable_years",
+        function="hydrolog.statistics._hydrological_year.days_of_usable_years",
+        definition="The hydrological years of a daily series that have an annual "
+        "minimum, mean and maximum: a value on at least min_year_days of their days, "
+        "and not the year the record begins or ends inside (unless its first day is 1 "
+        "November, its last 31 October).",
+        convention="Statystyk's rule (usable_years). The record is the whole input, "
+        "whatever years of it are asked for: the days a cut year lacks are a season, "
+        "not a chance gap. The limit counts days, wherever in the year the missing "
+        "ones lie. It is wider than those in use: 5 or 10 % of missing days (WMO-No. "
+        "1029, p. 27), no gap at all in IMGW-PIB's characteristics; KZGW (2017, pp. "
+        "6-9) has no rule for a year with missing days. 366 asks for every day.",
+        source=_ADR_0087,
+        constants=(_MIN_YEAR_DAYS,),
     ),
 )
 """The calendar of the hydrological year (CMP-2.2)."""
@@ -224,6 +238,57 @@ def hydrological_year_start(year: int) -> np.datetime64:
     return np.datetime64(f"{year - 1:04d}-{FIRST_MONTH:02d}-01", "D")
 
 
+def days_of_usable_years(
+    days: NDArray[np.datetime64],
+    *,
+    min_year_days: int = MIN_YEAR_DAYS,
+    cut_years: Sequence[int] | None = None,
+) -> UsableYears:
+    """Tell which hydrological years of a series have annual values; refuse none.
+
+    Parameters
+    ----------
+    days : NDArray
+        The days with a value (``datetime64[D]``), at least one.
+    min_year_days : int, optional
+        The least number of days with a value, 1 to 366, by default 300; 366 asks for
+        every day.
+    cut_years : sequence of int, optional
+        The years the record cuts, when ``days`` are a part of it; by default those
+        of ``days`` (:func:`statystyk.record_cut_years`).
+
+    Returns
+    -------
+    statystyk.UsableYears
+        The years with a value, their days and which of them count.
+
+    Raises
+    ------
+    CalculationError
+        If no year has annual values (``details.reason`` ``no_whole_year``, with
+        ``min_year_days``, ``cut_years``, ``short_years``, ``first_date`` and
+        ``last_date``).
+    """
+    years = usable_years(days, min_year_days=min_year_days, cut_years=cut_years)
+    if not years.used.any():
+        first, last = str(days.min()), str(days.max())
+        raise CalculationError(
+            f"The days with a value, {first} to {last}, hold no hydrological year (1 "
+            f"November - 31 October) with at least {min_year_days} of them that the "
+            "record neither begins nor ends inside, so there are no annual values",
+            details={
+                "reason": "no_whole_year",
+                "min_year_days": min_year_days,
+                "cut_years": years.years[years.cut].tolist(),
+                "short_years": years.years[~years.cut].tolist(),
+                "first_date": first,
+                "last_date": last,
+            },
+            hint="Give a longer record, or lower min_year_days for years with gaps.",
+        )
+    return years
+
+
 def on_daily_calendar(
     values: NDArray[np.float64], dates: NDArray[np.datetime64]
 ) -> tuple[NDArray[np.datetime64], NDArray[np.float64]]:
@@ -249,161 +314,3 @@ def on_daily_calendar(
     daily[(days - first).astype(np.int64)] = np.asarray(values, dtype=np.float64)
     calendar: NDArray[np.datetime64] = first + np.arange(count)
     return calendar, daily
-
-
-class IncompleteYear(NamedTuple):
-    """A hydrological year in which some days have no value.
-
-    Attributes
-    ----------
-    year : int
-        Hydrological year, named after the calendar year in which it ends.
-    days_with_data : int
-        Days of the year that have a value (not ``NaN``).
-    days_in_year : int
-        Calendar days of the year: 365, or 366 when it contains 29 February.
-    """
-
-    year: int
-    days_with_data: int
-    days_in_year: int
-
-
-class AnnualExtremes(NamedTuple):
-    """Annual maxima or minima of the complete hydrological years of a series.
-
-    Attributes
-    ----------
-    years : NDArray[np.int_]
-        Complete hydrological years, in ascending order.
-    values : NDArray[np.float64]
-        Extreme (maximum or minimum) of each year of ``years``.
-    incomplete : tuple of IncompleteYear
-        Hydrological years of the series that were skipped, in ascending order.
-    """
-
-    years: NDArray[np.int_]
-    values: NDArray[np.float64]
-    incomplete: tuple[IncompleteYear, ...]
-
-    @property
-    def incomplete_years(self) -> list[int]:
-        """List of int: the skipped hydrological years, in ascending order."""
-        return [item.year for item in self.incomplete]
-
-
-def annual_extremes(
-    values: NDArray[np.float64],
-    dates: NDArray[np.datetime64],
-    kind: Literal["max", "min"],
-) -> AnnualExtremes:
-    """Annual maximum or minimum of every complete hydrological year of a series.
-
-    A hydrological year (1 November - 31 October) is *complete* when the series has
-    a value for every day of it: 365 days, or 366 when it contains 29 February. A
-    day without a value (its date is absent or its value is ``NaN``) makes the year
-    incomplete, and an incomplete year is skipped. The extreme of a year with
-    missing days may be milder than the true one (a lower maximum, a higher
-    minimum), and the annual maxima and minima of a frequency analysis are extremes
-    of whole years of observations (KZGW, 2017; WMO No. 1029, 2009). A calendar-year
-    export (1 January - 31 December) therefore loses its first and last hydrological
-    year: the first lacks November and December, the last holds only those two
-    months.
-
-    Parameters
-    ----------
-    values : NDArray[np.float64]
-        Daily values; ``NaN`` marks a missing day.
-    dates : NDArray
-        Dates of the values (``datetime64``), one per value.
-    kind : {"max", "min"}
-        Take the annual maximum or the annual minimum.
-
-    Returns
-    -------
-    AnnualExtremes
-        The complete years with their extremes and the years that were skipped
-        (no complete year gives empty ``years`` and ``values``).
-    """
-    flows = np.asarray(values, dtype=np.float64)
-    days = np.asarray(dates).astype("datetime64[D]")
-    day_years = hydrological_year(days)
-    labels = np.unique(day_years)  # every hydrological year the dates touch
-    has_value = ~np.isnan(flows)
-
-    # Distinct days with a value, per year: duplicated dates count once.
-    valued_days = np.unique(days[has_value])
-    with_data = np.bincount(
-        np.searchsorted(labels, hydrological_year(valued_days)), minlength=len(labels)
-    )
-    expected = days_in_hydrological_year(labels)
-    complete = with_data == expected
-
-    # Extreme of every complete year: sort the values of those years by year and
-    # reduce each run (one pass, however many years the series spans).
-    reduce = np.maximum if kind == "max" else np.minimum
-    used = has_value & np.isin(day_years, labels[complete])
-    order = np.argsort(day_years[used], kind="stable")
-    used_years = day_years[used][order]
-    first = np.flatnonzero(np.diff(used_years, prepend=used_years[:1] - 1))
-    extremes = reduce.reduceat(flows[used][order], first)
-    skipped = tuple(
-        IncompleteYear(int(year), int(present), int(total))
-        for year, present, total in zip(
-            labels[~complete], with_data[~complete], expected[~complete], strict=False
-        )
-    )
-    return AnnualExtremes(labels[complete], extremes, skipped)
-
-
-def describe_incomplete_years(extremes: AnnualExtremes) -> str:
-    """List the hydrological years skipped by :func:`annual_extremes`.
-
-    Parameters
-    ----------
-    extremes : AnnualExtremes
-        Result of :func:`annual_extremes`.
-
-    Returns
-    -------
-    str
-        Each skipped year with its days that have a value, for example
-        ``"1991 (304 of 365 days), 2021 (61 of 365 days)"``; at most 10 years are
-        listed, the rest is counted (``", and 3 more"``).
-    """
-    skipped: Sequence[IncompleteYear] = extremes.incomplete
-    listed = ", ".join(
-        f"{item.year} ({item.days_with_data} of {item.days_in_year} days)"
-        for item in skipped[:_MAX_LISTED_YEARS]
-    )
-    hidden = len(skipped) - _MAX_LISTED_YEARS
-    if hidden > 0:
-        listed += f", and {hidden} more"
-    return listed
-
-
-def incomplete_years_details(extremes: AnnualExtremes) -> dict[str, Any]:
-    """Return the details of a warning about the years that were skipped.
-
-    Parameters
-    ----------
-    extremes : AnnualExtremes
-        Result of :func:`annual_extremes` with at least one incomplete year.
-
-    Returns
-    -------
-    dict
-        The details of :class:`~hydrolog._warnings.IncompleteYears` (notice code
-        ``incomplete_years``): ``skipped`` and ``total`` years, the skipped ``years``
-        and, in their order, ``days_with_data`` and ``days_in_year``; for example
-        ``{"skipped": 2, "total": 31, "years": [1991, 2021], "days_with_data":
-        [304, 61], "days_in_year": [365, 365]}``.
-    """
-    skipped = extremes.incomplete
-    return {
-        "skipped": len(skipped),
-        "total": len(extremes.years) + len(skipped),
-        "years": [item.year for item in skipped],
-        "days_with_data": [item.days_with_data for item in skipped],
-        "days_in_year": [item.days_in_year for item in skipped],
-    }

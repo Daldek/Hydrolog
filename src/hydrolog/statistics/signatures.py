@@ -8,7 +8,7 @@ standard here, each declared by its spec:
 * :data:`FDC_SLOPE` (:func:`fdc_slope`): the slope of the duration curve between two
   exceedance percentages in log space, S = [ln Q(p₁) − ln Q(p₂)] / [(p₂ − p₁)/100],
   33 and 66 % by Sawicz et al. (2011, eq. 3), on Statystyk's duration curve
-  (:func:`statystyk.duration.exceedance_values`, spec ``exceedance_values``);
+  (:func:`statystyk.exceedance_values`, spec ``exceedance_values``);
 * :data:`HIGH_FLOW_DAYS` (:func:`high_flow_days`): the days per year with a flow above
   nine times the median and the mean length of their runs (Clausen and Biggs, 2000, as
   Westerberg and McMillan, 2015, and Addor et al., 2017, take them);
@@ -80,7 +80,7 @@ from typing import Final
 
 import numpy as np
 from numpy.typing import NDArray
-from statystyk.duration import exceedance_values
+from statystyk import exceedance_values
 from szkarpawa import JsonResultMixin, checked_inputs, checked_outputs
 from szkarpawa.nogat_formulas import (
     Constant,
@@ -336,7 +336,7 @@ def _normalised(data: NDArray[np.float64]) -> tuple[NDArray[np.float64], int]:
 
     The division is exact, so a curve of the scaled values, multiplied back, is the
     curve of the values. A copy of the scaling of Statystyk's duration curve
-    (:mod:`statystyk.duration`), which keeps it private.
+    (:func:`statystyk.exceedance_values`), which keeps it private.
     """
     largest = float(np.max(np.abs(data)))
     exponent = math.frexp(largest)[1] if largest > 0.0 else 0

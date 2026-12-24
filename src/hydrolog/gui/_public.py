@@ -61,10 +61,10 @@ from szkarpawa import (
     API_BASE,
     config_path,
     gui_addresses,
+    load_config,
     operator_table,
     resolve_setting,
 )
-from szkarpawa._settings import load_file
 
 from hydrolog.gui._terms import Terms, TermsError, load_terms
 
@@ -600,7 +600,7 @@ def load_public(file_data: Mapping[str, Any] | None) -> Public | None:
         missing) and the request limit (``request_limit``, ``request_window``:
         environment, ``[hydrolog]``, ``[nogat]``, default 300 in 60 s).
     """
-    data = load_file(config_path()) if file_data is None else file_data
+    data = load_config(config_path()) if file_data is None else file_data
     operator = operator_table(file_data=data)
     if operator is None:
         return None

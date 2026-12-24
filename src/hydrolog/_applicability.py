@@ -101,6 +101,18 @@ APPLICABILITY: Final[tuple[Applicability, ...]] = (
     ),
     Applicability(
         method="faa",
+        parameter="slope_m_per_m",
+        minimum=0.005,
+        maximum=0.025,
+        unit="m/m",
+        source=(
+            "Federal Aviation Agency (1970). Airport Drainage. Advisory Circular AC"
+            " 150/5320-5B, figure 7, p. 11: the curves are drawn for slopes of 0.5 "
+            "to 2.5 percent"
+        ),
+    ),
+    Applicability(
+        method="faa",
         parameter="runoff_coeff",
         minimum=0.0,
         maximum=0.95,
@@ -167,6 +179,20 @@ APPLICABILITY: Final[tuple[Applicability, ...]] = (
             "supplement, p. 29: in the development of Kerby's equation the length "
             "of overland flow was as much as about 1,200 feet (366 meters), an "
             "upper limit"
+        ),
+    ),
+    Applicability(
+        method="kerby_kirpich",
+        parameter="overland_slope_m_per_m",
+        minimum=0.0,
+        maximum=0.01,
+        unit="m/m",
+        source=(
+            "Roussel, M.C., Thompson, D.B., Fang, X., Cleveland, T.G. and Garcia, "
+            "C.A. (2005). Time-parameter estimation for applicable Texas "
+            "watersheds. TxDOT Research Report 0-4696-2, Lamar University, p. 5: "
+            "the watersheds of Kerby (1959) have dimensionless slopes less than "
+            "0.01"
         ),
     ),
     Applicability(

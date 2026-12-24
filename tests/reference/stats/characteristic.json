@@ -1,11 +1,11 @@
 {
   "command": "stats characteristic",
-  "computation_version": 2,
+  "computation_version": 4,
   "cases": [
     {
       "name": "example-1",
       "options": {
-        "input_file": "tests/fixtures/obserwator_series_export.csv",
+        "input_file": "tests/fixtures/station_daily.csv",
         "value_column": "Q",
         "date_column": "date",
         "parameter": "Q"
@@ -14,19 +14,19 @@
         "status": "ok",
         "result": {
           "schema": "hydrolog-stats-characteristic/1",
-          "wwx": 11.4,
-          "swx": 11.4,
-          "zwx": 11.4,
-          "nwx": 11.4,
-          "wsx": 4.958333333333333,
-          "ssx": 4.958333333333333,
-          "zsx": 4.958333333333333,
-          "nsx": 4.958333333333333,
-          "wnx": 2.5,
-          "snx": 2.5,
-          "znx": 2.5,
-          "nnx": 2.5,
-          "period_years": 1,
+          "wwx": 122.34,
+          "swx": 78.63199999999999,
+          "zwx": 70.88,
+          "nwx": 38.14,
+          "wsx": 6.244507042253522,
+          "ssx": 5.6016427376420115,
+          "zsx": 5.5951506849315065,
+          "nsx": 4.532027777777777,
+          "wnx": 1.54,
+          "snx": 1.014,
+          "znx": 0.99,
+          "nnx": 0.52,
+          "period_years": 5,
           "parameter": "Q",
           "labels": {
             "wwx": "WWQ",
@@ -48,73 +48,209 @@
             "min": "NQ"
           },
           "source": "daily",
-          "first_year": 2024,
-          "last_year": 2024,
+          "first_year": 2019,
+          "last_year": 2023,
           "winter": {
-            "wwx": 11.4,
-            "swx": 11.4,
-            "zwx": 11.4,
-            "nwx": 11.4,
-            "wsx": 4.958333333333333,
-            "ssx": 4.958333333333333,
-            "zsx": 4.958333333333333,
-            "nsx": 4.958333333333333,
-            "wnx": 2.5,
-            "snx": 2.5,
-            "znx": 2.5,
-            "nnx": 2.5,
-            "period_years": 1
+            "wwx": 54.65,
+            "swx": 44.282,
+            "zwx": 44.62,
+            "nwx": 32.52,
+            "wsx": 7.173157894736843,
+            "ssx": 6.493625629096115,
+            "zsx": 6.411104972375691,
+            "nsx": 6.0903846153846155,
+            "wnx": 1.88,
+            "snx": 1.6960000000000002,
+            "znx": 1.71,
+            "nnx": 1.51,
+            "period_years": 5
           },
           "summer": {
-            "wwx": null,
-            "swx": null,
-            "zwx": null,
-            "nwx": null,
-            "wsx": null,
-            "ssx": null,
-            "zsx": null,
-            "nsx": null,
-            "wnx": null,
-            "snx": null,
-            "znx": null,
-            "nnx": null,
-            "period_years": 0
+            "wwx": 122.34,
+            "swx": 72.438,
+            "zwx": 70.88,
+            "nwx": 7.17,
+            "wsx": 6.163641304347825,
+            "ssx": 4.725440672820014,
+            "zsx": 4.622228260869565,
+            "nsx": 2.895083798882682,
+            "wnx": 1.54,
+            "snx": 1.014,
+            "znx": 0.99,
+            "nnx": 0.52,
+            "period_years": 5
           },
           "years": [
             {
-              "year": 2024,
+              "year": 2019,
               "winter": {
-                "min": 2.5,
-                "mean": 4.958333333333333,
-                "max": 11.4,
-                "min_date": "2023-11-01",
-                "max_date": "2023-11-07",
-                "days_with_data": 12,
-                "days": 182
+                "min": 1.71,
+                "mean": 6.411104972375691,
+                "max": 44.62,
+                "min_date": "2018-11-02",
+                "max_date": "2019-03-14",
+                "days_with_data": 181,
+                "days": 181
               },
               "summer": {
-                "min": null,
-                "mean": null,
-                "max": null,
-                "min_date": null,
-                "max_date": null,
-                "days_with_data": 0,
+                "min": 0.54,
+                "mean": 4.622228260869565,
+                "max": 66.83,
+                "min_date": "2019-09-21",
+                "max_date": "2019-05-22",
+                "days_with_data": 184,
                 "days": 184
               },
               "annual": {
-                "min": 2.5,
-                "mean": 4.958333333333333,
-                "max": 11.4,
-                "min_date": "2023-11-01",
-                "max_date": "2023-11-07",
-                "days_with_data": 12,
+                "min": 0.54,
+                "mean": 5.509315068493151,
+                "max": 66.83,
+                "min_date": "2019-09-21",
+                "max_date": "2019-05-22",
+                "days_with_data": 365,
+                "days": 365
+              }
+            },
+            {
+              "year": 2020,
+              "winter": {
+                "min": 1.59,
+                "mean": 6.0903846153846155,
+                "max": 32.52,
+                "min_date": "2019-11-03",
+                "max_date": "2020-02-03",
+                "days_with_data": 182,
+                "days": 182
+              },
+              "summer": {
+                "min": 1.54,
+                "mean": 6.163641304347825,
+                "max": 122.34,
+                "min_date": "2020-10-06",
+                "max_date": "2020-06-24",
+                "days_with_data": 184,
+                "days": 184
+              },
+              "annual": {
+                "min": 1.54,
+                "mean": 6.1272131147541,
+                "max": 122.34,
+                "min_date": "2020-10-06",
+                "max_date": "2020-06-24",
+                "days_with_data": 366,
                 "days": 366
+              }
+            },
+            {
+              "year": 2021,
+              "winter": {
+                "min": 1.79,
+                "mean": 7.173157894736843,
+                "max": 51.48,
+                "min_date": "2020-11-03",
+                "max_date": "2021-01-30",
+                "days_with_data": 171,
+                "days": 181
+              },
+              "summer": {
+                "min": 1.48,
+                "mean": 5.381467391304347,
+                "max": 94.97,
+                "min_date": "2021-10-09",
+                "max_date": "2021-07-18",
+                "days_with_data": 184,
+                "days": 184
+              },
+              "annual": {
+                "min": 1.48,
+                "mean": 6.244507042253522,
+                "max": 94.97,
+                "min_date": "2021-10-09",
+                "max_date": "2021-07-18",
+                "days_with_data": 355,
+                "days": 365
+              }
+            },
+            {
+              "year": 2022,
+              "winter": {
+                "min": 1.88,
+                "mean": 6.150883977900552,
+                "max": 38.14,
+                "min_date": "2021-11-04",
+                "max_date": "2022-04-02",
+                "days_with_data": 181,
+                "days": 181
+              },
+              "summer": {
+                "min": 0.52,
+                "mean": 2.895083798882682,
+                "max": 7.17,
+                "min_date": "2022-08-25",
+                "max_date": "2022-05-06",
+                "days_with_data": 179,
+                "days": 184
+              },
+              "annual": {
+                "min": 0.52,
+                "mean": 4.532027777777777,
+                "max": 38.14,
+                "min_date": "2022-08-25",
+                "max_date": "2022-04-02",
+                "days_with_data": 360,
+                "days": 365
+              }
+            },
+            {
+              "year": 2023,
+              "winter": {
+                "min": 1.51,
+                "mean": 6.642596685082872,
+                "max": 54.65,
+                "min_date": "2022-11-01",
+                "max_date": "2023-03-09",
+                "days_with_data": 181,
+                "days": 181
+              },
+              "summer": {
+                "min": 0.99,
+                "mean": 4.564782608695652,
+                "max": 70.88,
+                "min_date": "2023-09-11",
+                "max_date": "2023-09-15",
+                "days_with_data": 184,
+                "days": 184
+              },
+              "annual": {
+                "min": 0.99,
+                "mean": 5.5951506849315065,
+                "max": 70.88,
+                "min_date": "2023-09-11",
+                "max_date": "2023-09-15",
+                "days_with_data": 365,
+                "days": 365
               }
             }
           ],
           "incomplete_years": [
-            2024
+            2021,
+            2022
           ],
+          "cut_years": [],
+          "partial_year_extremes": [],
+          "years_with_missing_days": [
+            {
+              "year": 2021,
+              "days_with_data": 355,
+              "days_in_year": 365
+            },
+            {
+              "year": 2022,
+              "days_with_data": 360,
+              "days_in_year": 365
+            }
+          ],
+          "short_years": [],
           "unit": "m3/s"
         },
         "notices": [
@@ -122,35 +258,41 @@
             "level": "warning",
             "code": "missing_values_removed",
             "details": {
-              "missing": 2,
-              "total": 14,
-              "first_date": "2023-11-08"
+              "missing": 10,
+              "total": 1821,
+              "first_date": "2021-03-10"
             }
           },
           {
             "level": "warning",
             "code": "years_with_missing_days",
             "details": {
-              "count": 1,
-              "total": 1,
+              "count": 2,
+              "total": 5,
               "years": [
-                2024
-              ]
+                2021,
+                2022
+              ],
+              "days_with_data": [
+                355,
+                360
+              ],
+              "fewest_days": 355
             }
           },
           {
             "level": "info",
             "code": "short_reference_period",
             "details": {
-              "years": 1,
-              "first_year": 2024,
-              "last_year": 2024,
+              "years": 5,
+              "first_year": 2019,
+              "last_year": 2023,
               "minimum": 30
             }
           }
         ]
       },
-      "sha256": "4f6c5bb17a776eaaf99c8cc059e80a9b1797f723ce6dd9139ee9c71aa9f37457"
+      "sha256": "c14807bf78f93e50d5dbe242a6beeb7a18d17e40186ff80afc538aa55098d955"
     },
     {
       "name": "example-2",
@@ -322,6 +464,10 @@
             }
           ],
           "incomplete_years": [],
+          "cut_years": [],
+          "partial_year_extremes": [],
+          "years_with_missing_days": [],
+          "short_years": [],
           "unit": "m3/s"
         },
         "notices": [
@@ -337,7 +483,7 @@
           }
         ]
       },
-      "sha256": "cf78dd298bbb027958d14ba9c2a1ef4b5b44271b5c1241dce08b9b36b74fee22"
+      "sha256": "5d6820593fa03784a599aa8a94d317718b098f06c51491919aa1925500f13ca5"
     },
     {
       "name": "example-3",
@@ -545,6 +691,21 @@
             2021,
             2022
           ],
+          "cut_years": [],
+          "partial_year_extremes": [],
+          "years_with_missing_days": [
+            {
+              "year": 2021,
+              "days_with_data": 355,
+              "days_in_year": 365
+            },
+            {
+              "year": 2022,
+              "days_with_data": 360,
+              "days_in_year": 365
+            }
+          ],
+          "short_years": [],
           "unit": "cm"
         },
         "notices": [
@@ -566,7 +727,12 @@
               "years": [
                 2021,
                 2022
-              ]
+              ],
+              "days_with_data": [
+                355,
+                360
+              ],
+              "fewest_days": 355
             }
           },
           {
@@ -581,7 +747,7 @@
           }
         ]
       },
-      "sha256": "cf4902434023fd8bd9039aba69916fd07bacbef09ab0b7801872be0023eacb1e"
+      "sha256": "1b92ebb54b45cdaa4ea8a8e9f2e84f81cb534609e9aab6d6a9963152377e9090"
     },
     {
       "name": "example-4",
@@ -812,6 +978,10 @@
             }
           ],
           "incomplete_years": [],
+          "cut_years": [],
+          "partial_year_extremes": [],
+          "years_with_missing_days": [],
+          "short_years": [],
           "unit": "m3/s"
         },
         "notices": [
@@ -827,7 +997,7 @@
           }
         ]
       },
-      "sha256": "4c346d4107b54f40043adb0127317b27b2bfb9e3bedca85b1e381437b60d3c28"
+      "sha256": "e62762f539a16e2bf3e1012e969e5fa74835427208365ddfda1595e6f7b4d6b5"
     },
     {
       "name": "parameter-t",
@@ -1063,6 +1233,21 @@
             2021,
             2022
           ],
+          "cut_years": [],
+          "partial_year_extremes": [],
+          "years_with_missing_days": [
+            {
+              "year": 2021,
+              "days_with_data": 355,
+              "days_in_year": 365
+            },
+            {
+              "year": 2022,
+              "days_with_data": 360,
+              "days_in_year": 365
+            }
+          ],
+          "short_years": [],
           "unit": "degC"
         },
         "notices": [
@@ -1084,7 +1269,12 @@
               "years": [
                 2021,
                 2022
-              ]
+              ],
+              "days_with_data": [
+                355,
+                360
+              ],
+              "fewest_days": 355
             }
           },
           {
@@ -1099,10 +1289,10 @@
           }
         ]
       },
-      "sha256": "d7c7c8f0651ec9d90d8c17689915cafa071dc4fd2ac2fc4062ca53e1782ddd1a"
+      "sha256": "3ee2af2fccaeded8bdf1444575aca924da62123673212bf0100fffa58bdfcf5c"
     },
     {
-      "name": "inline-daily",
+      "name": "error-no-whole-year",
       "options": {
         "values": [
           0.94,
@@ -1232,137 +1422,21 @@
         ]
       },
       "canonical": {
-        "status": "ok",
-        "result": {
-          "schema": "hydrolog-stats-characteristic/1",
-          "wwx": 1.24,
-          "swx": 1.24,
-          "zwx": 1.24,
-          "nwx": 1.24,
-          "wsx": 1.002950819672131,
-          "ssx": 1.002950819672131,
-          "zsx": 1.002950819672131,
-          "nsx": 1.002950819672131,
-          "wnx": 0.8,
-          "snx": 0.8,
-          "znx": 0.8,
-          "nnx": 0.8,
-          "period_years": 1,
-          "parameter": "Q",
-          "labels": {
-            "wwx": "WWQ",
-            "swx": "SWQ",
-            "zwx": "ZWQ",
-            "nwx": "NWQ",
-            "wsx": "WSQ",
-            "ssx": "SSQ",
-            "zsx": "ZSQ",
-            "nsx": "NSQ",
-            "wnx": "WNQ",
-            "snx": "SNQ",
-            "znx": "ZNQ",
-            "nnx": "NNQ"
-          },
-          "first_degree_labels": {
-            "max": "WQ",
-            "mean": "SQ",
-            "min": "NQ"
-          },
-          "source": "daily",
-          "first_year": 2023,
-          "last_year": 2023,
-          "winter": {
-            "wwx": 1.24,
-            "swx": 1.24,
-            "zwx": 1.24,
-            "nwx": 1.24,
-            "wsx": 1.002950819672131,
-            "ssx": 1.002950819672131,
-            "zsx": 1.002950819672131,
-            "nsx": 1.002950819672131,
-            "wnx": 0.8,
-            "snx": 0.8,
-            "znx": 0.8,
-            "nnx": 0.8,
-            "period_years": 1
-          },
-          "summer": {
-            "wwx": null,
-            "swx": null,
-            "zwx": null,
-            "nwx": null,
-            "wsx": null,
-            "ssx": null,
-            "zsx": null,
-            "nsx": null,
-            "wnx": null,
-            "snx": null,
-            "znx": null,
-            "nnx": null,
-            "period_years": 0
-          },
-          "years": [
-            {
-              "year": 2023,
-              "winter": {
-                "min": 0.8,
-                "mean": 1.002950819672131,
-                "max": 1.24,
-                "min_date": "2022-12-04",
-                "max_date": "2022-12-31",
-                "days_with_data": 61,
-                "days": 181
-              },
-              "summer": {
-                "min": null,
-                "mean": null,
-                "max": null,
-                "min_date": null,
-                "max_date": null,
-                "days_with_data": 0,
-                "days": 184
-              },
-              "annual": {
-                "min": 0.8,
-                "mean": 1.002950819672131,
-                "max": 1.24,
-                "min_date": "2022-12-04",
-                "max_date": "2022-12-31",
-                "days_with_data": 61,
-                "days": 365
-              }
-            }
-          ],
-          "incomplete_years": [
-            2023
-          ],
-          "unit": null
-        },
-        "notices": [
-          {
-            "level": "warning",
-            "code": "years_with_missing_days",
-            "details": {
-              "count": 1,
-              "total": 1,
-              "years": [
-                2023
-              ]
-            }
-          },
-          {
-            "level": "info",
-            "code": "short_reference_period",
-            "details": {
-              "years": 1,
-              "first_year": 2023,
-              "last_year": 2023,
-              "minimum": 30
-            }
+        "error": {
+          "code": "calculation_error",
+          "details": {
+            "reason": "no_whole_year",
+            "min_year_days": 300,
+            "cut_years": [
+              2023
+            ],
+            "short_years": [],
+            "first_date": "2022-11-01",
+            "last_date": "2022-12-31"
           }
-        ]
+        }
       },
-      "sha256": "a177f6c8358167d2f5573ccf17471425adfd0673a71ae7c8ad7b58c38d3d13cc"
+      "sha256": "7b60aa0b8d7bed59cf9f567fed9ce20003d18bcc15f82d61d34fff7473454c15"
     },
     {
       "name": "half-years-inline",
@@ -1635,6 +1709,10 @@
             }
           ],
           "incomplete_years": [],
+          "cut_years": [],
+          "partial_year_extremes": [],
+          "years_with_missing_days": [],
+          "short_years": [],
           "unit": null
         },
         "notices": [
@@ -1650,7 +1728,7 @@
           }
         ]
       },
-      "sha256": "bc719f8e4a60a273458584643880c2f2a7771ce418e0db0e1d916e42449cb1ce"
+      "sha256": "ed6878e63ac203f00e6ad9df5abccc9656a0eff7d23a9206d9fe62de7ae654c3"
     },
     {
       "name": "error-first-year-after-last",
@@ -1673,6 +1751,803 @@
         }
       },
       "sha256": "51bba2d08ad9d400b425b794f5dc0ef759c5cc4cc35e7a817a1525cb8421e23c"
+    },
+    {
+      "name": "record-cuts-years",
+      "options": {
+        "input_file": "calendar_years.csv",
+        "value_column": "Q",
+        "date_column": "date"
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-stats-characteristic/1",
+          "wwx": 122.34,
+          "swx": 85.14999999999999,
+          "zwx": 94.97,
+          "nwx": 38.14,
+          "wsx": 6.244507042253522,
+          "ssx": 5.634582644928467,
+          "zsx": 6.1272131147541,
+          "nsx": 4.532027777777777,
+          "wnx": 1.54,
+          "snx": 1.18,
+          "znx": 1.48,
+          "nnx": 0.52,
+          "period_years": 3,
+          "parameter": "Q",
+          "labels": {
+            "wwx": "WWQ",
+            "swx": "SWQ",
+            "zwx": "ZWQ",
+            "nwx": "NWQ",
+            "wsx": "WSQ",
+            "ssx": "SSQ",
+            "zsx": "ZSQ",
+            "nsx": "NSQ",
+            "wnx": "WNQ",
+            "snx": "SNQ",
+            "znx": "ZNQ",
+            "nnx": "NNQ"
+          },
+          "first_degree_labels": {
+            "max": "WQ",
+            "mean": "SQ",
+            "min": "NQ"
+          },
+          "source": "daily",
+          "first_year": 2020,
+          "last_year": 2022,
+          "winter": {
+            "wwx": 51.48,
+            "swx": 40.71333333333333,
+            "zwx": 38.14,
+            "nwx": 32.52,
+            "wsx": 7.173157894736843,
+            "ssx": 6.471475496007336,
+            "zsx": 6.150883977900552,
+            "nsx": 6.0903846153846155,
+            "wnx": 1.88,
+            "snx": 1.7533333333333332,
+            "znx": 1.79,
+            "nnx": 1.51,
+            "period_years": 3
+          },
+          "summer": {
+            "wwx": 122.34,
+            "swx": 74.82666666666667,
+            "zwx": 94.97,
+            "nwx": 7.17,
+            "wsx": 6.163641304347825,
+            "ssx": 4.8133974981782846,
+            "zsx": 5.381467391304347,
+            "nsx": 2.895083798882682,
+            "wnx": 1.54,
+            "snx": 1.18,
+            "znx": 1.48,
+            "nnx": 0.52,
+            "period_years": 3
+          },
+          "years": [
+            {
+              "year": 2020,
+              "winter": {
+                "min": 1.59,
+                "mean": 6.0903846153846155,
+                "max": 32.52,
+                "min_date": "2019-11-03",
+                "max_date": "2020-02-03",
+                "days_with_data": 182,
+                "days": 182
+              },
+              "summer": {
+                "min": 1.54,
+                "mean": 6.163641304347825,
+                "max": 122.34,
+                "min_date": "2020-10-06",
+                "max_date": "2020-06-24",
+                "days_with_data": 184,
+                "days": 184
+              },
+              "annual": {
+                "min": 1.54,
+                "mean": 6.1272131147541,
+                "max": 122.34,
+                "min_date": "2020-10-06",
+                "max_date": "2020-06-24",
+                "days_with_data": 366,
+                "days": 366
+              }
+            },
+            {
+              "year": 2021,
+              "winter": {
+                "min": 1.79,
+                "mean": 7.173157894736843,
+                "max": 51.48,
+                "min_date": "2020-11-03",
+                "max_date": "2021-01-30",
+                "days_with_data": 171,
+                "days": 181
+              },
+              "summer": {
+                "min": 1.48,
+                "mean": 5.381467391304347,
+                "max": 94.97,
+                "min_date": "2021-10-09",
+                "max_date": "2021-07-18",
+                "days_with_data": 184,
+                "days": 184
+              },
+              "annual": {
+                "min": 1.48,
+                "mean": 6.244507042253522,
+                "max": 94.97,
+                "min_date": "2021-10-09",
+                "max_date": "2021-07-18",
+                "days_with_data": 355,
+                "days": 365
+              }
+            },
+            {
+              "year": 2022,
+              "winter": {
+                "min": 1.88,
+                "mean": 6.150883977900552,
+                "max": 38.14,
+                "min_date": "2021-11-04",
+                "max_date": "2022-04-02",
+                "days_with_data": 181,
+                "days": 181
+              },
+              "summer": {
+                "min": 0.52,
+                "mean": 2.895083798882682,
+                "max": 7.17,
+                "min_date": "2022-08-25",
+                "max_date": "2022-05-06",
+                "days_with_data": 179,
+                "days": 184
+              },
+              "annual": {
+                "min": 0.52,
+                "mean": 4.532027777777777,
+                "max": 38.14,
+                "min_date": "2022-08-25",
+                "max_date": "2022-04-02",
+                "days_with_data": 360,
+                "days": 365
+              }
+            }
+          ],
+          "incomplete_years": [
+            2021,
+            2022
+          ],
+          "cut_years": [
+            2019,
+            2023
+          ],
+          "partial_year_extremes": [
+            {
+              "part": "winter",
+              "key": "nnx",
+              "label": "NNQ",
+              "value": 1.51,
+              "date": "2022-11-01",
+              "year": 2023
+            }
+          ],
+          "years_with_missing_days": [
+            {
+              "year": 2021,
+              "days_with_data": 355,
+              "days_in_year": 365
+            },
+            {
+              "year": 2022,
+              "days_with_data": 360,
+              "days_in_year": 365
+            }
+          ],
+          "short_years": [],
+          "unit": "m3/s"
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "missing_values_removed",
+            "details": {
+              "missing": 10,
+              "total": 1456,
+              "first_date": "2021-03-10"
+            }
+          },
+          {
+            "level": "warning",
+            "code": "record_cuts_years",
+            "details": {
+              "years": [
+                2019,
+                2023
+              ],
+              "first_date": "2019-01-01",
+              "last_date": "2022-12-31"
+            }
+          },
+          {
+            "level": "warning",
+            "code": "years_with_missing_days",
+            "details": {
+              "count": 2,
+              "total": 3,
+              "years": [
+                2021,
+                2022
+              ],
+              "days_with_data": [
+                355,
+                360
+              ],
+              "fewest_days": 355
+            }
+          },
+          {
+            "level": "info",
+            "code": "extremes_of_partial_years",
+            "details": {
+              "extremes": [
+                "NNQ (XI-IV)"
+              ],
+              "years": [
+                2023
+              ]
+            }
+          },
+          {
+            "level": "info",
+            "code": "short_reference_period",
+            "details": {
+              "years": 3,
+              "first_year": 2020,
+              "last_year": 2022,
+              "minimum": 30
+            }
+          }
+        ]
+      },
+      "sha256": "d42a6cc10fa18ec817e6f36ae688c842ab9b4878d1869bf1975a2f47b5ed303e"
+    },
+    {
+      "name": "error-gap-code-of-a-stage",
+      "options": {
+        "values": [
+          61,
+          9999,
+          9999
+        ],
+        "dates": [
+          "2022-11-01",
+          "2022-11-02",
+          "2022-11-03"
+        ],
+        "parameter": "H"
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "values",
+            "reason": "gap_code",
+            "variable": "H",
+            "value": 9999.0,
+            "count": 2,
+            "first_row": 2,
+            "first_date": "2022-11-02",
+            "provider": "IMGW-PIB",
+            "source": "https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/dane_hydrologiczne/dobowe/CODZ_publiczne_format.txt"
+          }
+        }
+      },
+      "sha256": "189ab5eafe406d082dc7715e122f071259ccc380aa1ea2f0b0b6b3bd5dc6435b"
+    },
+    {
+      "name": "error-gap-code-of-half-years",
+      "options": {
+        "half_years": [
+          {
+            "year": 2019,
+            "period": "winter",
+            "Q_min": 1.7,
+            "Q_mean": 6.4,
+            "Q_max": 99999.999
+          },
+          {
+            "year": 2019,
+            "period": "summer",
+            "Q_min": 0.9,
+            "Q_mean": 4.6,
+            "Q_max": 72.2
+          }
+        ]
+      },
+      "canonical": {
+        "error": {
+          "code": "validation_error",
+          "details": {
+            "option": "half_years",
+            "reason": "gap_code",
+            "variable": "Q",
+            "value": 99999.999,
+            "count": 1,
+            "first_row": 1,
+            "column": "Q_max",
+            "first_date": "2018-11-01",
+            "provider": "IMGW-PIB",
+            "source": "https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/dane_hydrologiczne/polroczne_i_roczne/POLR_publiczne_format.txt"
+          }
+        }
+      },
+      "sha256": "246b9665623dddfabafb115f1cf9b6b1e84444c71856480904d5f542e7eaac90"
+    },
+    {
+      "name": "half-years-one-missing",
+      "options": {
+        "half_years": [
+          {
+            "year": 2019,
+            "period": "winter",
+            "Q_min": 1.7,
+            "Q_mean": 6.4,
+            "Q_max": 40.0
+          },
+          {
+            "year": 2019,
+            "period": "summer",
+            "Q_min": 0.9,
+            "Q_mean": 4.6,
+            "Q_max": 32.2
+          },
+          {
+            "year": 2020,
+            "period": "winter",
+            "Q_min": 0.4,
+            "Q_mean": 7.1,
+            "Q_max": 96.5
+          }
+        ]
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-stats-characteristic/1",
+          "wwx": 96.5,
+          "swx": 40.0,
+          "zwx": 40.0,
+          "nwx": 40.0,
+          "wsx": null,
+          "ssx": null,
+          "zsx": null,
+          "nsx": null,
+          "wnx": 0.9,
+          "snx": 0.9,
+          "znx": 0.9,
+          "nnx": 0.4,
+          "period_years": 2,
+          "parameter": "Q",
+          "labels": {
+            "wwx": "WWQ",
+            "swx": "SWQ",
+            "zwx": "ZWQ",
+            "nwx": "NWQ",
+            "wsx": "WSQ",
+            "ssx": "SSQ",
+            "zsx": "ZSQ",
+            "nsx": "NSQ",
+            "wnx": "WNQ",
+            "snx": "SNQ",
+            "znx": "ZNQ",
+            "nnx": "NNQ"
+          },
+          "first_degree_labels": {
+            "max": "WQ",
+            "mean": "SQ",
+            "min": "NQ"
+          },
+          "source": "half_years",
+          "first_year": 2019,
+          "last_year": 2020,
+          "winter": {
+            "wwx": 96.5,
+            "swx": 68.25,
+            "zwx": 68.25,
+            "nwx": 40.0,
+            "wsx": 7.1,
+            "ssx": 6.75,
+            "zsx": 6.75,
+            "nsx": 6.4,
+            "wnx": 1.7,
+            "snx": 1.05,
+            "znx": 1.05,
+            "nnx": 0.4,
+            "period_years": 2
+          },
+          "summer": {
+            "wwx": 32.2,
+            "swx": 32.2,
+            "zwx": 32.2,
+            "nwx": 32.2,
+            "wsx": 4.6,
+            "ssx": 4.6,
+            "zsx": 4.6,
+            "nsx": 4.6,
+            "wnx": 0.9,
+            "snx": 0.9,
+            "znx": 0.9,
+            "nnx": 0.9,
+            "period_years": 1
+          },
+          "years": [
+            {
+              "year": 2019,
+              "winter": {
+                "min": 1.7,
+                "mean": 6.4,
+                "max": 40.0,
+                "min_date": null,
+                "max_date": null,
+                "days_with_data": null,
+                "days": null
+              },
+              "summer": {
+                "min": 0.9,
+                "mean": 4.6,
+                "max": 32.2,
+                "min_date": null,
+                "max_date": null,
+                "days_with_data": null,
+                "days": null
+              },
+              "annual": {
+                "min": 0.9,
+                "mean": null,
+                "max": 40.0,
+                "min_date": null,
+                "max_date": null,
+                "days_with_data": null,
+                "days": null
+              }
+            },
+            {
+              "year": 2020,
+              "winter": {
+                "min": 0.4,
+                "mean": 7.1,
+                "max": 96.5,
+                "min_date": null,
+                "max_date": null,
+                "days_with_data": null,
+                "days": null
+              },
+              "summer": {
+                "min": null,
+                "mean": null,
+                "max": null,
+                "min_date": null,
+                "max_date": null,
+                "days_with_data": null,
+                "days": null
+              },
+              "annual": {
+                "min": null,
+                "mean": null,
+                "max": null,
+                "min_date": null,
+                "max_date": null,
+                "days_with_data": null,
+                "days": null
+              }
+            }
+          ],
+          "incomplete_years": [],
+          "cut_years": [],
+          "partial_year_extremes": [
+            {
+              "part": "annual",
+              "key": "wwx",
+              "label": "WWQ",
+              "value": 96.5,
+              "date": null,
+              "year": 2020
+            },
+            {
+              "part": "annual",
+              "key": "nnx",
+              "label": "NNQ",
+              "value": 0.4,
+              "date": null,
+              "year": 2020
+            }
+          ],
+          "years_with_missing_days": [],
+          "short_years": [],
+          "unit": null
+        },
+        "notices": [
+          {
+            "level": "info",
+            "code": "extremes_of_partial_years",
+            "details": {
+              "extremes": [
+                "WWQ",
+                "NNQ"
+              ],
+              "years": [
+                2020
+              ]
+            }
+          },
+          {
+            "level": "info",
+            "code": "short_reference_period",
+            "details": {
+              "years": 2,
+              "first_year": 2019,
+              "last_year": 2020,
+              "minimum": 30
+            }
+          }
+        ]
+      },
+      "sha256": "0196646aa99c4c0befbb11cabe1a50f13518a8c6fc8cf05d1baf17d6b61cdb3a"
+    },
+    {
+      "name": "every-day-of-a-year",
+      "options": {
+        "input_file": "tests/fixtures/station_daily.csv",
+        "value_column": "Q",
+        "date_column": "date",
+        "parameter": "Q",
+        "min_year_days": 366
+      },
+      "canonical": {
+        "status": "ok",
+        "result": {
+          "schema": "hydrolog-stats-characteristic/1",
+          "wwx": 122.34,
+          "swx": 86.68333333333334,
+          "zwx": 70.88,
+          "nwx": 66.83,
+          "wsx": 6.1272131147541,
+          "ssx": 5.743892956059586,
+          "zsx": 5.5951506849315065,
+          "nsx": 5.509315068493151,
+          "wnx": 1.54,
+          "snx": 1.0233333333333334,
+          "znx": 0.99,
+          "nnx": 0.52,
+          "period_years": 3,
+          "parameter": "Q",
+          "labels": {
+            "wwx": "WWQ",
+            "swx": "SWQ",
+            "zwx": "ZWQ",
+            "nwx": "NWQ",
+            "wsx": "WSQ",
+            "ssx": "SSQ",
+            "zsx": "ZSQ",
+            "nsx": "NSQ",
+            "wnx": "WNQ",
+            "snx": "SNQ",
+            "znx": "ZNQ",
+            "nnx": "NNQ"
+          },
+          "first_degree_labels": {
+            "max": "WQ",
+            "mean": "SQ",
+            "min": "NQ"
+          },
+          "source": "daily",
+          "first_year": 2019,
+          "last_year": 2023,
+          "winter": {
+            "wwx": 54.65,
+            "swx": 43.93,
+            "zwx": 44.62,
+            "nwx": 32.52,
+            "wsx": 6.642596685082872,
+            "ssx": 6.381362090947726,
+            "zsx": 6.411104972375691,
+            "nsx": 6.0903846153846155,
+            "wnx": 1.71,
+            "snx": 1.6033333333333333,
+            "znx": 1.59,
+            "nnx": 1.51,
+            "period_years": 3
+          },
+          "summer": {
+            "wwx": 122.34,
+            "swx": 86.68333333333334,
+            "zwx": 70.88,
+            "nwx": 66.83,
+            "wsx": 6.163641304347825,
+            "ssx": 5.1168840579710135,
+            "zsx": 4.622228260869565,
+            "nsx": 4.564782608695652,
+            "wnx": 1.54,
+            "snx": 1.0233333333333334,
+            "znx": 0.99,
+            "nnx": 0.52,
+            "period_years": 3
+          },
+          "years": [
+            {
+              "year": 2019,
+              "winter": {
+                "min": 1.71,
+                "mean": 6.411104972375691,
+                "max": 44.62,
+                "min_date": "2018-11-02",
+                "max_date": "2019-03-14",
+                "days_with_data": 181,
+                "days": 181
+              },
+              "summer": {
+                "min": 0.54,
+                "mean": 4.622228260869565,
+                "max": 66.83,
+                "min_date": "2019-09-21",
+                "max_date": "2019-05-22",
+                "days_with_data": 184,
+                "days": 184
+              },
+              "annual": {
+                "min": 0.54,
+                "mean": 5.509315068493151,
+                "max": 66.83,
+                "min_date": "2019-09-21",
+                "max_date": "2019-05-22",
+                "days_with_data": 365,
+                "days": 365
+              }
+            },
+            {
+              "year": 2020,
+              "winter": {
+                "min": 1.59,
+                "mean": 6.0903846153846155,
+                "max": 32.52,
+                "min_date": "2019-11-03",
+                "max_date": "2020-02-03",
+                "days_with_data": 182,
+                "days": 182
+              },
+              "summer": {
+                "min": 1.54,
+                "mean": 6.163641304347825,
+                "max": 122.34,
+                "min_date": "2020-10-06",
+                "max_date": "2020-06-24",
+                "days_with_data": 184,
+                "days": 184
+              },
+              "annual": {
+                "min": 1.54,
+                "mean": 6.1272131147541,
+                "max": 122.34,
+                "min_date": "2020-10-06",
+                "max_date": "2020-06-24",
+                "days_with_data": 366,
+                "days": 366
+              }
+            },
+            {
+              "year": 2023,
+              "winter": {
+                "min": 1.51,
+                "mean": 6.642596685082872,
+                "max": 54.65,
+                "min_date": "2022-11-01",
+                "max_date": "2023-03-09",
+                "days_with_data": 181,
+                "days": 181
+              },
+              "summer": {
+                "min": 0.99,
+                "mean": 4.564782608695652,
+                "max": 70.88,
+                "min_date": "2023-09-11",
+                "max_date": "2023-09-15",
+                "days_with_data": 184,
+                "days": 184
+              },
+              "annual": {
+                "min": 0.99,
+                "mean": 5.5951506849315065,
+                "max": 70.88,
+                "min_date": "2023-09-11",
+                "max_date": "2023-09-15",
+                "days_with_data": 365,
+                "days": 365
+              }
+            }
+          ],
+          "incomplete_years": [],
+          "cut_years": [],
+          "partial_year_extremes": [
+            {
+              "part": "annual",
+              "key": "nnx",
+              "label": "NNQ",
+              "value": 0.52,
+              "date": "2022-08-25",
+              "year": 2022
+            },
+            {
+              "part": "summer",
+              "key": "nnx",
+              "label": "NNQ",
+              "value": 0.52,
+              "date": "2022-08-25",
+              "year": 2022
+            }
+          ],
+          "years_with_missing_days": [],
+          "short_years": [
+            2021,
+            2022
+          ],
+          "unit": "m3/s"
+        },
+        "notices": [
+          {
+            "level": "warning",
+            "code": "missing_values_removed",
+            "details": {
+              "missing": 10,
+              "total": 1821,
+              "first_date": "2021-03-10"
+            }
+          },
+          {
+            "level": "info",
+            "code": "short_years_left_out",
+            "details": {
+              "count": 2,
+              "minimum": 366,
+              "years": [
+                2021,
+                2022
+              ]
+            }
+          },
+          {
+            "level": "info",
+            "code": "extremes_of_partial_years",
+            "details": {
+              "extremes": [
+                "NNQ",
+                "NNQ (V-X)"
+              ],
+              "years": [
+                2022
+              ]
+            }
+          },
+          {
+            "level": "info",
+            "code": "short_reference_period",
+            "details": {
+              "years": 3,
+              "first_year": 2019,
+              "last_year": 2023,
+              "minimum": 30
+            }
+          }
+        ]
+      },
+      "sha256": "1016844fd6564e5796ed5c2bf9c48036d33d04ecefb61bf52e90c0b9b45d7225"
     }
   ]
 }

@@ -739,11 +739,9 @@ def hydrograph_generate(
         Peak position of the ``triangular`` hyetograph.
     depth_duration_mm : dict, optional
         The depth-duration curve of the ``euler_ii`` storm: duration [min] (an
-        object key) -> depth [mm] of one probability, e.g. the
-        ``depth_duration_mm`` of ``precip pmaxtp``.
+        object key) -> depth [mm] of one probability.
     depth_duration_file : str, optional
-        A file with that curve instead (CSV ``duration_min,depth_mm`` or JSON, also
-        what ``precip pmaxtp --json`` prints).
+        A file with that curve instead (CSV ``duration_min,depth_mm`` or JSON).
     values : list of float, optional
         Precipitation depths per step [mm], each >= 0.
     input_file : str, optional
@@ -778,9 +776,8 @@ def hydrograph_generate(
         for rainfall of the duration of the time step (adjusted lag tLR, time to
         peak tpR and peak qpR), as the convolution requires.
     attribution : list of str, optional
-        Lines of the providers of the rainfall (ADR-0028), e.g. those of
-        ``precip pmaxtp`` whose depth is ``total_mm``; the envelope carries them,
-        with those of ``input_file``.
+        Lines of the providers of the rainfall (ADR-0028), e.g. those of the source
+        of ``total_mm``; the envelope carries them, with those of ``input_file``.
 
     Returns
     -------

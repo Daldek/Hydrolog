@@ -1,6 +1,7 @@
 # 0064. Notices of applicability constraints and of unreferenced formulas
 
 - Status: accepted
+- Amended 2026-12-23: the zones of Rybczyński are `referenced` ([ADR-0063](0063-the-station-statistics-by-specs.md)) and give no `unreferenced_formula`; the plausibility rule of a rating curve still does
 - Date: 2026-11-19
 - Amended by [ADR-0070](0070-the-notice-outside-applicability.md) (2026-11-21): point 4, the notice's code is `outside_applicability`
 - Builds on: [ADR-0050](0050-formulas-declared-by-specs.md) (formulas declared by specs) and Nogat's computation

@@ -1,0 +1,53 @@
+# tool: Hydrograf (git commit 56ac012b), scripts.import_landcover and core.cn_tables
+# packages: hydrolog 0.16.0, python 3.15.0
+# platform: Linux-6.12.94+deb13-amd64-x86_64-with-glibc2.41
+# date: 2026-12-24
+# script: tests/oracles/hydrograf_cover_oracle.py
+# contents: the category, the source (bdot_class), the TR-55 cover and the curve numbers of every BDOT10k class Hydrograf names; an empty value is a polygon without the attribute
+layer,value,category,bdot_class,land_cover,condition,A,B,C,D
+KUKO,lotnisko lub lądowisko,inny,KUKO:lotnisko,open_space,good,39,61,74,80
+KUPG,atomowa,zabudowa_przemysłowa,KUPG:el. atomowa,industrial,,81,88,91,93
+KUPG,baza paliw,zabudowa_przemysłowa,KUPG:baza paliw,industrial,,81,88,91,93
+KUPG,cieplna,zabudowa_przemysłowa,KUPG:el. cieplna,industrial,,81,88,91,93
+KUPG,elektrociepłownia,zabudowa_przemysłowa,KUPG:elektrociepł.,industrial,,81,88,91,93
+KUPG,gazownia,zabudowa_przemysłowa,KUPG:gazownia,industrial,,81,88,91,93
+KUPG,huta,zabudowa_przemysłowa,KUPG:huta,industrial,,81,88,91,93
+KUPG,rafineria,zabudowa_przemysłowa,KUPG:rafineria,industrial,,81,88,91,93
+KUPG,zakład metalurgiczny,zabudowa_przemysłowa,KUPG:zakład metal.,industrial,,81,88,91,93
+KUPG,"zakład produkcyjny, usługowy lub remontowy",zabudowa_przemysłowa,KUPG:zakład prod.,industrial,,81,88,91,93
+KUPG,zakład utylizacji,zabudowa_przemysłowa,KUPG:zakład utyliz.,industrial,,81,88,91,93
+KUSK,kompleks sportowo-rekreacyjny,inny,KUSK:kompl. sport.,open_space,good,39,61,74,80
+KUSK,ogród botaniczny,inny,KUSK:ogród botan.,open_space,good,39,61,74,80
+KUSK,ogród zoologiczny,inny,KUSK:ogród zoolog.,open_space,good,39,61,74,80
+KUSK,park lub skwer,inny,KUSK:park,open_space,good,39,61,74,80
+PTGN,,inny,PTGN,open_space,fair,49,69,79,84
+PTKM,,droga,PTKM,paved_road_open_ditches,,83,89,92,93
+PTLZ,,las,PTLZ,forest,good,30,55,70,77
+PTNZ,,inny,PTNZ,open_space,fair,49,69,79,84
+PTNZ,teren pod urządzeniami technicznymi lub budowlami,inny,PTNZ:urządzenia,open_space,fair,49,69,79,84
+PTNZ,teren przemysłowo-składowy,zabudowa_przemysłowa,PTNZ:przem.-skład.,industrial,,81,88,91,93
+PTPL,,droga,PTPL,paved,,98,98,98,98
+PTPL,beton,droga,PTPL:utwardzony,paved,,98,98,98,98
+PTPL,bruk,droga,PTPL:utwardzony,paved,,98,98,98,98
+PTPL,grunt naturalny,inny,PTPL:nieutwardzony,dirt,,72,82,87,89
+PTPL,inny,droga,PTPL,paved,,98,98,98,98
+PTPL,kostka kamienna,droga,PTPL:utwardzony,paved,,98,98,98,98
+PTPL,kostka prefabrykowana,droga,PTPL:utwardzony,paved,,98,98,98,98
+PTPL,masa bitumiczna,droga,PTPL:utwardzony,paved,,98,98,98,98
+PTPL,płyty betonowe,droga,PTPL:utwardzony,paved,,98,98,98,98
+PTPL,tłuczeń,inny,PTPL:nieutwardzony,dirt,,72,82,87,89
+PTPL,żwir,inny,PTPL:nieutwardzony,dirt,,72,82,87,89
+PTRK,,łąka,PTRK,meadow,,30,58,71,78
+PTSO,,inny,PTSO,open_space,fair,49,69,79,84
+PTTR,,grunt_orny,PTTR,small_grain,good,63,75,83,87
+PTTR,roślinność trawiasta,łąka,PTTR:trawiasta,meadow,,30,58,71,78
+PTTR,uprawa na gruntach ornych,grunt_orny,PTTR:grunty orne,small_grain,good,63,75,83,87
+PTUT,,łąka,PTUT,meadow,,30,58,71,78
+PTWP,,woda,PTWP,water,,98,98,98,98
+PTWZ,,inny,PTWZ,fallow,,77,86,91,94
+PTZB,,zabudowa_mieszkaniowa,PTZB,residential_medium,,57,72,81,86
+PTZB,handlowo-usługowa,zabudowa_przemysłowa,PTZB:handl.-usług.,commercial,,89,92,94,95
+PTZB,jednorodzinna,zabudowa_mieszkaniowa,PTZB:jednorodzinna,residential_medium,,57,72,81,86
+PTZB,pozostała zabudowa,zabudowa_mieszkaniowa,PTZB:pozostała,residential_medium,,57,72,81,86
+PTZB,przemysłowo-składowa,zabudowa_przemysłowa,PTZB:przem.-skład.,industrial,,81,88,91,93
+PTZB,wielorodzinna,zabudowa_mieszkaniowa,PTZB:wielorodzinna,residential_high,,77,85,90,92

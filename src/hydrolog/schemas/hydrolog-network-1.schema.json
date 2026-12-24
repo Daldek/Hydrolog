@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/Daldek/Hydrolog/blob/main/src/hydrolog/schemas/hydrolog-network-1.schema.json",
   "title": "hydrolog-network/1",
-  "description": "River network read by `route network` (ADR-0010, ADR-0012): subcatchments (with their discharges, or making them from a watershed, a runoff model and a rainfall), reaches and reservoirs, junctions and one outlet, linked by `from`. A reach has a `method` and the options of `route <method>`. `schema` is required. A `rainfall` at the top is the rain of the subcatchments that have none; `timestep_min` fixes the time step of the network. Every node may have a `description` and a `position` in the grid of the schematic, and the network a `description` (ADR-0023); they change no calculation. A network of data of IMGW-PIB or ČHMÚ (a PMAXTP depth) may carry `attribution` and `terms_notice`, the lines their terms require (ADR-0028), which `route network` carries into its result and files.",
+  "description": "River network read by `route network` (ADR-0010, ADR-0012): subcatchments (with their discharges, or making them from a watershed, a runoff model and a rainfall), reaches and reservoirs, junctions and one outlet, linked by `from`. A reach has a `method` and the options of `route <method>`. `schema` is required. A `rainfall` at the top is the rain of the subcatchments that have none; `timestep_min` fixes the time step of the network. Every node may have a `description` and a `position` in the grid of the schematic, and the network a `description` (ADR-0023); they change no calculation. A network of data of a provider (IMGW-PIB, ČHMÚ) may carry `attribution` and `terms_notice`, the lines their terms require (ADR-0028), which `route network` carries into its result and files.",
   "type": "object",
   "required": [
     "schema",
@@ -259,7 +259,7 @@
                 "minLength": 1
               },
               "minItems": 1,
-              "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it."
+              "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it."
             },
             "description": {
               "$ref": "#/$defs/description"
@@ -334,7 +334,7 @@
                 "minLength": 1
               },
               "minItems": 1,
-              "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it."
+              "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it."
             },
             "description": {
               "$ref": "#/$defs/description"
@@ -433,7 +433,7 @@
                 "minLength": 1
               },
               "minItems": 1,
-              "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it."
+              "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it."
             },
             "description": {
               "$ref": "#/$defs/description"
@@ -511,7 +511,7 @@
                 "minLength": 1
               },
               "minItems": 1,
-              "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it."
+              "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it."
             },
             "description": {
               "$ref": "#/$defs/description"
@@ -605,7 +605,7 @@
                 "minLength": 1
               },
               "minItems": 1,
-              "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it."
+              "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it."
             },
             "description": {
               "$ref": "#/$defs/description"
@@ -695,7 +695,7 @@
                 "minLength": 1
               },
               "minItems": 1,
-              "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it."
+              "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it."
             },
             "description": {
               "$ref": "#/$defs/description"
@@ -1049,7 +1049,7 @@
             },
             "depth_duration_mm": {
               "type": "object",
-              "description": "Depth-duration curve of one probability for `euler_ii`: an object of duration [min] to depth [mm], e.g. `{\"5\": 8.48, \"10\": 12.16, ...}` or the `depth_duration_mm` of `precip pmaxtp`; not decreasing, from the time step to `duration_min`. Durations between its points are interpolated linearly in ln D. The blocks are its increments in the order of the durations: the first in the peak interval, the next before it back to t = 0, the rest after it (as itwh does; for an IDF curve the increments sorted from the largest)."
+              "description": "Depth-duration curve of one probability for `euler_ii`: an object of duration [min] to depth [mm], e.g. `{\"5\": 8.48, \"10\": 12.16, ...}`; not decreasing, from the time step to `duration_min`. Durations between its points are interpolated linearly in ln D. The blocks are its increments in the order of the durations: the first in the peak interval, the next before it back to t = 0, the rest after it (as itwh does; for an IDF curve the increments sorted from the largest)."
             }
           },
           "additionalProperties": false

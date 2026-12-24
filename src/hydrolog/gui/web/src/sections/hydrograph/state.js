@@ -5,27 +5,20 @@
 // and the options of `hydrograph generate` (toOptions). A first visit starts empty: no
 // watershed, no storm, no model.
 //
-// PMAXTP (ADR-0018): the person gives the point (latitude and longitude, WGS84), the
-// probability and the duration of IMGW-PIB's atlas and its method; the depth is never typed.
-// `precip pmaxtp` fetches it (pmaxtpOptions), and what it gave is kept with the inputs as
-// `pmaxtp_fetched` (the options it was fetched for, `depth_mm`, the depths of every duration
-// at that probability, `depth_duration_mm`, and the providers' lines of the answer,
-// `attribution` and `terms_notice`), so a reload shows it without fetching again; the depth
-// is the `total_mm` of a run while the options are the same (pmaxtpDepth), and its lines go
-// with the run (pmaxtpLines: a depth kept before the lines came, or handed off without them,
-// takes PMAXTP's set of the page's document, session.js).
+// The rainfall is the person's (ADR-0083): a design hyetograph spreads the depth and the
+// duration typed, a series is the depths of its steps; Hydrolog fetches no depth and does
+// not know where a typed one came from.
 //
 // Euler II (the Euler type II storm of ATV-DVWK-A 118) is built from the depth-duration
-// curve of one probability, sent as `depth_duration_mm` (rainCurve): under PMAXTP the
-// fetched one (a fetch kept without it, from before it came or handed off without one, is
-// fetched again for Euler II); „Hietogram”, a total typed by hand, has none and offers Euler
-// II only with the curve its document's design rainfall came with (offeredShapes; a network
-// of Sieć saved with PMAXTP's Euler II opens so). Euler II has no `peak_position`.
+// curve of one probability, sent as `depth_duration_mm`: the inputs keep it as typed, a row
+// per duration with its depth (readCurve), as a document's curve is written into them
+// (curveRows). Its total is the curve's depth at the duration, so a depth typed beside the
+// curve is optional (rainTotal). Euler II has no `peak_position`.
 //
 // Nothing is required until a model is chosen in step 3; a value that is not a number or
 // leaves the bounds of `watershed` of hydrolog-network-1.schema.json or of the catalog
-// entries of `hydrograph generate` and `precip pmaxtp` (forms/model.js words them) is an
-// error at once. Once a model is chosen, an empty field the model, its tc method or its
+// entry of `hydrograph generate` (forms/model.js words them) is an error at once. Once a
+// model is chosen, an empty field the model, its tc method or its
 // rainfall reads is an error; Hydrolog's notices of a value outside its typical range
 // stand on the field they name (`details.field`) as warnings, which never stop a run.
 //
@@ -41,11 +34,10 @@
 // detail, label, mark, values}; a field that differs from `origin.values` is marked
 // „zmieniono” with „przywróć”.
 
-import { NO_LINES, hasLines, linesFields, linesOf, providerLines } from "../../attribution.js";
 import { inputText, parseNumber } from "../../format.js";
-import { commandEntry, fieldModel, parseSeries, validate, withReason } from "../../forms/model.js";
+import { fieldModel, parseSeries, seriesTokens, validate, withReason } from "../../forms/model.js";
 import { t } from "../../labels/common.js";
-import { errorOptionOf } from "../../labels/errors.js";
+import { describeError, errorOptionOf } from "../../labels/errors.js";
 import { hydrograph as texts } from "../../labels/hydrograph.js";
 import { describeNotice, isRangeNotice, noticeValue } from "../../labels/notices.js";
 
@@ -172,7 +164,7 @@ export const SLOPE_FIELDS = new Set([
   "overland_slope_m_per_m",
 ]);
 
-/** Options sent as texts; every other option is a number (the curve, an object, as it is). */
+/** Options sent as texts; every other option is a number (the curve an object of numbers). */
 const TEXT_OPTIONS = new Set(["tc_method", "amc", "hyetograph_type", "uh_model", "nash_estimation"]);
 
 /** The option of the depth-duration curve Euler II is built from: depth [mm] by duration [min]. */
@@ -180,8 +172,8 @@ const CURVE = "depth_duration_mm";
 
 /**
  * Options of `hydrograph generate` the section gives in another way: the watershed, and
- * the curve of Euler II, which comes with PMAXTP's depth or with a document (the form
- * offers no option naming a file: forms/model.js).
+ * the curve of Euler II, which the inputs keep as rows of text and readCurve checks (the
+ * form offers no option naming a file: forms/model.js).
  */
 const HIDDEN_OPTIONS = Object.freeze(["watershed", "area_km2", "cn", CURVE]);
 
@@ -209,9 +201,6 @@ export const UNITS = Object.freeze({
   cn: "–",
   tc_min: "min",
   total_mm: "mm",
-  pmaxtp_latitude: "°",
-  pmaxtp_longitude: "°",
-  pmaxtp_depth: "mm",
   duration_min: "min",
   alpha: "–",
   beta: "–",
@@ -238,74 +227,11 @@ export const SHAPES = Object.freeze(["block", "triangular", "beta", "euler_ii"])
 /** The antecedent moisture conditions (`amc`). */
 export const AMC = Object.freeze(["I", "II", "III"]);
 
-/** The command that fetches the depth of PMAXTP for a point (ADR-0018). */
-export const PMAXTP_COMMAND = "precip pmaxtp";
-
-/** The channel of the PMAXTP fetches: a newer fetch replaces an older one, never a run. */
-export const PMAXTP_CHANNEL = "hydrograph-pmaxtp";
-
-/** Probabilities of PMAXTP [%], those of IMGW-PIB's tables (`precip pmaxtp`). */
-export const PMAXTP_PROBABILITIES = Object.freeze([
-  "0.01",
-  "0.02",
-  "0.03",
-  "0.05",
-  "0.1",
-  "0.2",
-  "0.3",
-  "0.5",
-  "1",
-  "2",
-  "3",
-  "5",
-  "10",
-  "20",
-  "30",
-  "40",
-  "50",
-  "60",
-  "70",
-  "80",
-  "90",
-  "95",
-  "98",
-  "98.5",
-  "99",
-  "99.5",
-  "99.9",
-]);
-
-/** Durations of PMAXTP [min], those of IMGW-PIB's tables (5 min to 72 h). */
-export const PMAXTP_DURATIONS = Object.freeze([
-  "5",
-  "10",
-  "15",
-  "30",
-  "45",
-  "60",
-  "90",
-  "120",
-  "180",
-  "360",
-  "720",
-  "1080",
-  "1440",
-  "2160",
-  "2880",
-  "4320",
-]);
-
-/** The methods of PMAXTP: POT (Hydrolog's default; IMGW-PIB recommends it for p ≥ 50 %) and AMP. */
-export const PMAXTP_METHODS = Object.freeze(["POT", "AMP"]);
-
-/** The field of the panel that holds each option of `precip pmaxtp`. */
-export const PMAXTP_FIELDS = Object.freeze({
-  latitude: "pmaxtp_latitude",
-  longitude: "pmaxtp_longitude",
-  probability_percent: "pmaxtp_probability_pct",
-  duration_min: "pmaxtp_duration_min",
-  method: "pmaxtp_method",
-});
+/**
+ * The sources of a rainfall (`rain_source`): „Brak” of Sieć's network, „Jak w sieci” of a
+ * subcatchment in it, a design hyetograph and a series.
+ */
+const RAIN_SOURCES = Object.freeze(["none", "network", "design", "series"]);
 
 /**
  * The defaults of `peak_position` by hyetograph type (the catalog's description): the
@@ -314,21 +240,7 @@ export const PMAXTP_FIELDS = Object.freeze({
 export const PEAK_DEFAULTS = Object.freeze({ triangular: 0.5 });
 
 /** The fields of step 2 (Hietogram); every other field that is not the watershed's is step 3's. */
-const RAIN_FIELDS = new Set([
-  "pmaxtp_latitude",
-  "pmaxtp_longitude",
-  "pmaxtp_probability_pct",
-  "pmaxtp_duration_min",
-  "pmaxtp_method",
-  "pmaxtp_depth",
-  "total_mm",
-  "duration_min",
-  "values",
-  "alpha",
-  "beta",
-  "peak_position",
-  "timestep_min",
-]);
+const RAIN_FIELDS = new Set(["total_mm", "duration_min", "values", "alpha", "beta", "peak_position", CURVE, "timestep_min"]);
 
 /** The parts of the inputs a warning of a run belongs to: it stands while they are the run's. */
 const SETTING = Object.freeze(["uh_model", "tc_manual", "tc_method", "nash_source", "clark_kind", "rain_source", "hyetograph_type"]);
@@ -370,28 +282,22 @@ export function initialState() {
 }
 
 /**
- * The inputs of step 2 (Hietogram) of a first visit, and of a new network in Sieć: PMAXTP
- * with POT and nothing fetched, the Beta shape, every number empty, no depth-duration curve
- * of a document, and the time step.
+ * The inputs of step 2 (Hietogram) of a first visit, and of a new network in Sieć: a design
+ * hyetograph of the Beta shape, every number, the depth-duration curve and the time step
+ * empty.
  *
  * @returns {object} the inputs of the rainfall and the time step
  */
 export function initialRain() {
   return {
-    rain_source: "pmaxtp",
-    pmaxtp_latitude: "",
-    pmaxtp_longitude: "",
-    pmaxtp_probability_pct: "",
-    pmaxtp_duration_min: "",
-    pmaxtp_method: "POT",
-    pmaxtp_fetched: null,
+    rain_source: "design",
     total_mm: "",
     duration_min: "",
     hyetograph_type: "beta",
     alpha: "",
     beta: "",
     peak_position: "",
-    depth_duration_mm: null,
+    depth_duration_mm: "",
     values: "",
     timestep_min: "",
   };
@@ -408,27 +314,75 @@ function isPlainObject(value) {
 }
 
 /**
- * Whether a value is a depth-duration curve as `precip pmaxtp` and a document give it: an
- * object of at least one duration [min] (its keys) with its depth [mm]. Hydrolog checks its
- * points when it builds the storm.
+ * A depth-duration curve of a document as the inputs keep it: a row per duration [min] with
+ * its depth [mm], as a person types them.
  *
- * @param {unknown} value the value
- * @returns {boolean} true for a curve
+ * @param {object} curve the depth by duration (`depth_duration_mm`)
+ * @returns {string} the rows, „5 12,3” each
  */
-function isCurve(value) {
-  return isPlainObject(value) && Object.keys(value).length > 0;
+export function curveRows(curve) {
+  return Object.entries(curve)
+    .map(([duration, depth]) => `${duration.replace(".", ",")} ${typeof depth === "number" ? inputText(depth) : String(depth)}`)
+    .join("\n");
 }
 
 /**
- * Stored inputs completed with the first visit's for keys they lack. Snyder's L and Lc of
- * earlier visits (own fields then) move to the watershed's flow_path_length_km and Lc_km
- * when those are empty, else are dropped.
+ * Read a depth-duration curve typed or pasted: a row per duration, its duration [min] and
+ * depth [mm] separated by a space, a tab or a semicolon (a comma too beside a decimal dot).
+ * Hydrolog checks what the points must hold together (never decreasing, reaching from the
+ * time step to the duration).
+ *
+ * @param {unknown} text the rows
+ * @returns {{curve: object|null, details: object|null}} the depth by duration, null without
+ *   a row or with one that cannot be read; then what is wrong with it, as the `details` of
+ *   Hydrolog's error of the curve (labels/errors.js; `row` for a row that is not a pair)
+ */
+export function readCurve(text) {
+  const curve = {};
+  const wrong = (reason, more) => ({ curve: null, details: { option: CURVE, reason, ...more } });
+  for (const line of String(text ?? "").split(/\r?\n/)) {
+    const row = line.trim();
+    if (!row) continue;
+    const tokens = seriesTokens(row);
+    if (tokens.length !== 2) return wrong("row", { value: row });
+    const [duration, depth] = tokens.map(numberOf);
+    if (duration === null || duration <= 0) return wrong("invalid_duration", { value: tokens[0] });
+    if (Object.hasOwn(curve, duration)) return wrong("duplicate_duration", { duration_min: duration });
+    if (depth === null) return wrong("type", { duration_min: duration });
+    curve[duration] = depth;
+  }
+  return { curve: Object.keys(curve).length ? curve : null, details: null };
+}
+
+/**
+ * The inputs of a rainfall as this version of the page reads them: a source it does not
+ * offer (kept in the browser by an earlier version, which fetched the depth) becomes a
+ * design hyetograph whose depth and duration are to be typed (those kept beside it belong
+ * to an earlier choice, never to the fetched depth), and a depth-duration curve kept as an
+ * object its rows.
+ *
+ * @param {object} inputs the inputs of a rainfall (initialRain), of Hydrogram zlewni, of a
+ *   network or of its subcatchment
+ * @returns {object} the inputs, the same object when nothing changes
+ */
+export function readableRain(inputs) {
+  const found = {};
+  if (!RAIN_SOURCES.includes(inputs.rain_source)) Object.assign(found, { rain_source: "design", total_mm: "", duration_min: "" });
+  const curve = inputs[CURVE];
+  if (typeof curve !== "string") found[CURVE] = isPlainObject(curve) ? curveRows(curve) : "";
+  return Object.keys(found).length ? { ...inputs, ...found } : inputs;
+}
+
+/**
+ * Stored inputs completed with the first visit's for keys they lack, their rainfall
+ * readable (readableRain). Snyder's L and Lc of earlier visits (own fields then) move to
+ * the watershed's flow_path_length_km and Lc_km when those are empty, else are dropped.
  *
  * @param {object|null} stored the stored inputs
  * @returns {object} the inputs
  */
 export function normalize(stored) {
-  const inputs = { ...initialState(), ...(isPlainObject(stored) ? stored : {}) };
+  const inputs = readableRain({ ...initialState(), ...(isPlainObject(stored) ? stored : {}) });
   if (!isPlainObject(inputs.watershed)) inputs.watershed = {};
   for (const [option, name] of Object.entries(SNYDER_LENGTHS)) {
     if (!Object.hasOwn(inputs, option)) continue;
@@ -439,9 +393,6 @@ export function normalize(stored) {
   }
   if (!isPlainObject(inputs.origin)) inputs.origin = null;
   if (!UH_MODELS.includes(inputs.uh_model)) inputs.uh_model = null;
-  if (!PMAXTP_METHODS.includes(inputs.pmaxtp_method)) inputs.pmaxtp_method = "POT";
-  if (!isPlainObject(inputs.pmaxtp_fetched)) inputs.pmaxtp_fetched = null;
-  if (!isCurve(inputs.depth_duration_mm)) inputs.depth_duration_mm = null;
   return inputs;
 }
 
@@ -477,41 +428,58 @@ export function usesLutz(inputs) {
 }
 
 /**
- * Whether the inputs make a rainfall of their own: PMAXTP, a design hyetograph or a series
- * of depths; not „Brak” of Sieć's network or „Jak w sieci” of a subcatchment in it.
+ * Whether the inputs make a rainfall of their own: a design hyetograph or a series of
+ * depths; not „Brak” of Sieć's network or „Jak w sieci” of a subcatchment in it.
  *
  * @param {object} inputs the inputs
- * @returns {boolean} true when `rain_source` is "pmaxtp", "design" or "series"
+ * @returns {boolean} true when `rain_source` is "design" or "series"
  */
 export function hasOwnRainfall(inputs) {
-  return inputs.rain_source === "pmaxtp" || inputs.rain_source === "design" || inputs.rain_source === "series";
+  return inputs.rain_source === "design" || inputs.rain_source === "series";
 }
 
 /**
- * The duration of the design rainfall as typed or chosen [min], as text.
+ * The depth of a curve at a duration, as Hydrolog reads it: linear in ln D between two
+ * points, nothing outside them.
  *
- * @param {object} inputs the inputs
- * @returns {string} the duration
+ * @param {object} curve the depth [mm] by duration [min] (readCurve)
+ * @param {number} duration the duration [min]
+ * @returns {number|null} the depth [mm], null outside the curve
  */
-export function rainDuration(inputs) {
-  return inputs.rain_source === "pmaxtp" ? inputs.pmaxtp_duration_min : inputs.duration_min;
+function curveDepth(curve, duration) {
+  if (Object.hasOwn(curve, duration)) return curve[duration];
+  const durations = Object.keys(curve)
+    .map(Number)
+    .sort((a, b) => a - b);
+  const next = durations.findIndex((value) => value > duration);
+  if (next < 1) return null;
+  const [from, to] = [durations[next - 1], durations[next]];
+  return curve[from] + ((curve[to] - curve[from]) * Math.log(duration / from)) / Math.log(to / from);
 }
 
 /**
- * The field of the panel that holds an option of `hydrograph generate`: under PMAXTP the
- * duration is its select, and the depth and the depth-duration curve fetched with it the
- * row of the fetched depth.
+ * The depth of the design rainfall of the inputs: the typed one, else, for Euler II, the
+ * depth its curve gives at the duration.
  *
  * @param {object} inputs the inputs
+ * @returns {number|null} the depth [mm], null while it is not known
+ */
+export function rainTotal(inputs) {
+  const total = numberOf(inputs.total_mm);
+  if (total !== null || inputs.hyetograph_type !== "euler_ii") return total;
+  const duration = numberOf(inputs.duration_min);
+  const { curve } = readCurve(inputs[CURVE]);
+  return curve && duration !== null ? curveDepth(curve, duration) : null;
+}
+
+/**
+ * The field of the panel that holds an option of `hydrograph generate`.
+ *
  * @param {string} option the option's name
  * @returns {string} the field
  */
-export function optionField(inputs, option) {
-  if (Object.hasOwn(SNYDER_LENGTHS, option)) return SNYDER_LENGTHS[option];
-  if (inputs.rain_source !== "pmaxtp") return option;
-  if (option === "duration_min") return "pmaxtp_duration_min";
-  if (option === "total_mm" || option === CURVE) return "pmaxtp_depth";
-  return option;
+export function optionField(option) {
+  return Object.hasOwn(SNYDER_LENGTHS, option) ? SNYDER_LENGTHS[option] : option;
 }
 
 /**
@@ -529,134 +497,6 @@ export function errorOption(details) {
   if (option !== CURVE || details.reason !== "not_covered") return option;
   const first = Array.isArray(details.durations_min) ? details.durations_min[0] : null;
   return typeof first === "number" && typeof details.duration_min === "number" && details.duration_min < first ? "timestep_min" : "duration_min";
-}
-
-/**
- * The options of `precip pmaxtp` the inputs give: the point, the probability and the
- * duration as numbers once all four are given (their bounds are checkInputs'), and the
- * method.
- *
- * @param {object} inputs the inputs
- * @returns {{latitude: number, longitude: number, duration_min: number,
- *   probability_percent: number, method: string}|null} the options, null unless the rainfall
- *   is PMAXTP with its point, probability and duration given as numbers
- */
-export function pmaxtpOptions(inputs) {
-  if (inputs.rain_source !== "pmaxtp") return null;
-  const latitude = numberOf(inputs.pmaxtp_latitude);
-  const longitude = numberOf(inputs.pmaxtp_longitude);
-  const duration = numberOf(inputs.pmaxtp_duration_min);
-  const probability = numberOf(inputs.pmaxtp_probability_pct);
-  if (latitude === null || longitude === null || duration === null || probability === null) return null;
-  const method = PMAXTP_METHODS.includes(inputs.pmaxtp_method) ? inputs.pmaxtp_method : "POT";
-  return { latitude, longitude, duration_min: duration, probability_percent: probability, method };
-}
-
-/**
- * The options of a PMAXTP fetch as one text, which tells two fetches apart.
- *
- * @param {object|null} options the options of `precip pmaxtp`, or a remembered fetch
- * @returns {string|null} the text, null without options
- */
-export function pmaxtpKey(options) {
-  if (!options) return null;
-  const { latitude, longitude, duration_min: duration, probability_percent: probability, method } = options;
-  return JSON.stringify([latitude, longitude, duration, probability, method || "POT"]);
-}
-
-/**
- * The PMAXTP fetch the inputs use: the one remembered with them (`pmaxtp_fetched`) while it
- * was fetched for the same point, probability, duration and method and holds what the
- * shape needs: the depth, and for Euler II the depth-duration curve too (a fetch kept
- * without it is to be fetched again).
- *
- * @param {object} inputs the inputs
- * @returns {object|null} the record (pmaxtpRecord), null when it is to be fetched or the
- *   rainfall is not PMAXTP
- */
-function pmaxtpFetched(inputs) {
-  const fetched = inputs.pmaxtp_fetched;
-  if (!isPlainObject(fetched) || typeof fetched.depth_mm !== "number" || !Number.isFinite(fetched.depth_mm)) return null;
-  if (inputs.hyetograph_type === "euler_ii" && !isCurve(fetched[CURVE])) return null;
-  const key = pmaxtpKey(pmaxtpOptions(inputs));
-  return key !== null && pmaxtpKey(fetched) === key ? fetched : null;
-}
-
-/**
- * The PMAXTP depth of the inputs: the one remembered with them (`pmaxtp_fetched`) while it
- * was fetched for the same point, probability, duration and method, under Euler II with
- * its depth-duration curve (pmaxtpFetched).
- *
- * @param {object} inputs the inputs
- * @returns {number|null} the depth [mm], null when it is to be fetched or the rainfall is
- *   not PMAXTP
- */
-export function pmaxtpDepth(inputs) {
-  const fetched = pmaxtpFetched(inputs);
-  return fetched ? fetched.depth_mm : null;
-}
-
-/**
- * The depth-duration curve Euler II of the inputs is built from: PMAXTP's fetched one
- * (pmaxtpFetched), under „Hietogram” the one its document's rainfall came with.
- *
- * @param {object} inputs the inputs
- * @returns {object|null} the depth [mm] by duration [min], as it came; null without one
- */
-export function rainCurve(inputs) {
-  if (inputs.rain_source === "pmaxtp") {
-    const fetched = pmaxtpFetched(inputs);
-    return fetched && isCurve(fetched[CURVE]) ? fetched[CURVE] : null;
-  }
-  return inputs.rain_source === "design" && isCurve(inputs[CURVE]) ? inputs[CURVE] : null;
-}
-
-/**
- * The hyetograph types the rainfall of the inputs offers: every one under PMAXTP, whose
- * fetch gives Euler II its depth-duration curve; „Hietogram” (a total typed by hand) Euler
- * II only with the curve its document came with (rainCurve).
- *
- * @param {object} inputs the inputs
- * @returns {readonly string[]} the types, in the order of SHAPES
- */
-export function offeredShapes(inputs) {
-  return inputs.rain_source === "design" && rainCurve(inputs) === null ? SHAPES.filter((shape) => shape !== "euler_ii") : SHAPES;
-}
-
-/**
- * What the inputs keep of a fetched depth (`pmaxtp_fetched`): the options it was fetched
- * for, the depth, the depth-duration curve of that probability (none in an answer from
- * before it came, or in a rainfall handed off without one) and the providers' lines of the
- * answer.
- *
- * @param {object} options the options of `precip pmaxtp`
- * @param {{depth_mm: number, depth_duration_mm?: object|null}} answer the depth [mm] and the
- *   depth [mm] by duration [min] of the answer of `precip pmaxtp`, or of a rainfall handed off
- * @param {{attribution: string[], terms_notice: string[]}} [lines] the `attribution` and
- *   `terms_notice` of the answer (none for a depth handed off)
- * @returns {object} the record
- */
-export function pmaxtpRecord(options, answer, lines = NO_LINES) {
-  const record = { ...options, depth_mm: answer.depth_mm };
-  if (isCurve(answer[CURVE])) record[CURVE] = { ...answer[CURVE] };
-  return { ...record, ...linesFields(lines) };
-}
-
-/**
- * The providers' lines of the PMAXTP depth the inputs use (Nogat DEV-20.2): the lines
- * kept with it, else PMAXTP's set of the page's document (a depth kept before the lines
- * came, or handed off).
- *
- * @param {object} inputs the inputs
- * @param {object|null} session the page's document (session.js), null while it has not
- *   arrived
- * @returns {{attribution: string[], terms_notice: string[]}|null} the lines, none when the
- *   rainfall uses no PMAXTP depth, null while the document they need is not known
- */
-export function pmaxtpLines(inputs, session) {
-  if (pmaxtpDepth(inputs) === null) return NO_LINES;
-  const kept = linesOf(inputs.pmaxtp_fetched);
-  return hasLines(kept) ? kept : providerLines(session, "pmaxtp");
 }
 
 /**
@@ -757,10 +597,9 @@ export function panelFields(inputs) {
   if (inputs.rain_source === "series") {
     names.push("values");
   } else {
-    if (inputs.rain_source === "pmaxtp") {
-      names.push("pmaxtp_latitude", "pmaxtp_longitude", "pmaxtp_probability_pct", "pmaxtp_duration_min", "pmaxtp_method", "pmaxtp_depth");
-    } else names.push("total_mm", "duration_min");
+    names.push("total_mm", "duration_min");
     if (inputs.hyetograph_type === "beta") names.push("alpha", "beta");
+    else if (inputs.hyetograph_type === "euler_ii") names.push(CURVE);
     else if (Object.hasOwn(PEAK_DEFAULTS, inputs.hyetograph_type)) names.push("peak_position");
   }
   names.push("timestep_min");
@@ -860,8 +699,9 @@ export function requirements(inputs) {
 }
 
 /**
- * What the rainfall of the chosen source needs: a series its depths, PMAXTP the point, p and
- * the duration, a design hyetograph its depth and duration; „Brak” and „Jak w sieci” nothing.
+ * What the rainfall of the chosen source needs: a series its depths, a design hyetograph its
+ * depth and duration, Euler II its duration and depth-duration curve, whose depth at the
+ * duration is the total; „Brak” and „Jak w sieci” nothing.
  *
  * @param {object} inputs the inputs
  * @returns {Object<string, {purpose: string}>} the fields, with whom they are needed for (a
@@ -871,7 +711,7 @@ export function rainRequirements(inputs) {
   const source = inputs.rain_source;
   const needs = (names, purpose) => Object.fromEntries(names.map((name) => [name, { purpose }]));
   if (source === "series") return needs(["values"], "series");
-  if (source === "pmaxtp") return needs(["pmaxtp_latitude", "pmaxtp_longitude", "pmaxtp_probability_pct", "pmaxtp_duration_min"], "pmaxtp");
+  if (source === "design" && inputs.hyetograph_type === "euler_ii") return needs(["duration_min", CURVE], "euler_ii");
   if (source === "design") return needs(["total_mm", "duration_min"], "hyetograph");
   return {};
 }
@@ -923,33 +763,18 @@ function watershedEntry(schema) {
 }
 
 /**
- * The model that checks the fields of PMAXTP: the catalog entry of `precip pmaxtp` (the
- * bounds of the point), none of them required here: what a run needs comes from
- * requirements().
- *
- * @param {object} commandDoc the catalog document of `precip pmaxtp`
- * @returns {object} the field model
- */
-function pmaxtpModel(commandDoc) {
-  const entry = commandEntry(commandDoc);
-  return fieldModel({ ...entry, options: (entry.options || []).map((option) => ({ ...option, required: false })) });
-}
-
-/**
- * The models that check the inputs: the watershed's (from the network schema), the
+ * The models that check the inputs: the watershed's (from the network schema) and the
  * options' (the catalog entry of `hydrograph generate`, without the options the section
- * gives in another way) and PMAXTP's (pmaxtpModel).
+ * gives in another way).
  *
  * @param {object} commandDoc the catalog document of `hydrograph generate`
  * @param {object} schema hydrolog-network-1.schema.json
- * @param {object} pmaxtpDoc the catalog document of `precip pmaxtp`
- * @returns {{watershed: object, options: object, pmaxtp: object}} the field models
+ * @returns {{watershed: object, options: object}} the field models
  */
-export function inputModels(commandDoc, schema, pmaxtpDoc) {
+export function inputModels(commandDoc, schema) {
   return {
     watershed: fieldModel(watershedEntry(schema)),
     options: fieldModel(commandDoc, { hide: [...HIDDEN_OPTIONS] }),
-    pmaxtp: pmaxtpModel(pmaxtpDoc),
   };
 }
 
@@ -976,8 +801,8 @@ export function rangeInfoId(range) {
  * sends `nash_estimation` instead of n and K.
  *
  * @param {object} inputs the inputs
- * @returns {Object<string, string|object>} the typed values by option name (Euler II's
- *   depth-duration curve the object it came as)
+ * @returns {Object<string, string>} the typed values by option name (Euler II's
+ *   depth-duration curve its rows)
  */
 export function usedTexts(inputs) {
   const used = { amc: inputs.amc, ia_coefficient: inputs.ia_coefficient };
@@ -1007,33 +832,29 @@ export function usedTexts(inputs) {
 
 /**
  * The options of `hydrograph generate` that make the rainfall of the inputs, as typed: a
- * series of depths, or the shape, the depth (PMAXTP's is the fetched one, never typed) and
- * the duration of a design storm with the shape's own parameters (Euler II's the
- * depth-duration curve it is built from, rainCurve: none to send, Hydrolog says it needs
- * one); nothing for „Brak” and „Jak w sieci”. The time step is not among them: it is the
- * run's, or the network's.
+ * series of depths, or the shape, the depth and the duration of a design storm with the
+ * shape's own parameters (Euler II's the depth-duration curve it is built from); nothing
+ * for „Brak” and „Jak w sieci”. The time step is not among them: it is the run's, or the
+ * network's.
  *
  * @param {object} inputs the inputs
- * @returns {Object<string, string|object>} the typed values by option name (the curve the
- *   object it came as)
+ * @returns {Object<string, string>} the typed values by option name (the curve its rows)
  */
 export function rainTexts(inputs) {
   const used = {};
   if (inputs.rain_source === "series") {
     used.values = inputs.values;
-  } else if (inputs.rain_source === "pmaxtp" || inputs.rain_source === "design") {
+  } else if (inputs.rain_source === "design") {
     used.hyetograph_type = inputs.hyetograph_type;
-    // PMAXTP's depth is the fetched one, never typed
-    used.total_mm = inputs.rain_source === "pmaxtp" ? inputText(pmaxtpDepth(inputs)) : inputs.total_mm;
-    used.duration_min = rainDuration(inputs);
-    const curve = inputs.hyetograph_type === "euler_ii" ? rainCurve(inputs) : null;
+    used.total_mm = inputs.total_mm;
+    used.duration_min = inputs.duration_min;
     if (inputs.hyetograph_type === "beta") {
       used.alpha = inputs.alpha;
       used.beta = inputs.beta;
     } else if (Object.hasOwn(PEAK_DEFAULTS, inputs.hyetograph_type)) {
       used.peak_position = inputs.peak_position;
-    } else if (curve) {
-      used[CURVE] = curve;
+    } else if (inputs.hyetograph_type === "euler_ii") {
+      used[CURVE] = inputs[CURVE];
     }
   }
   return used;
@@ -1092,25 +913,25 @@ function noticeWarnings(notices) {
 
 /**
  * Check the inputs of the three steps: the watershed's fields in the
- * panel against the network schema, the options in use against the catalog and the point
- * of PMAXTP against `precip pmaxtp` (all at once, model or not), and, once a model is
+ * panel against the network schema and the options in use against the catalog, Euler II's
+ * curve by its rows (all at once, model or not), and, once a model is
  * chosen, every field it needs (requirements) and the relations Hydrolog refuses without
  * naming a field (the highest elevation above the lowest; Lutz's Lc not longer than L, the
  * longest flow path). The warnings are those of the newest run's notices on the fields
  * that still hold the run's values under the run's setting.
  *
  * @param {object} inputs the inputs
- * @param {{watershed: object, options: object, pmaxtp: object}} models from inputModels
+ * @param {{watershed: object, options: object}} models from inputModels
  * @param {{inputs: object, notices: object[]}|null} [last] the newest run shown: its
  *   inputs and the notices of its result
  * @returns {{errors: Object<string, string>, warnings: Object<string, string>}} the
  *   messages by field name, in the order of the panel; no error means the inputs can run
- *   once a model is chosen (and, under PMAXTP, the depth is fetched: pmaxtpDepth)
+ *   once a model is chosen
  */
 export function checkInputs(inputs, models, last = null) {
   const shown = panelFields(inputs);
-  const found = { ...watershedErrors(inputs.watershed, models, sentFields(inputs)), ...pmaxtpErrors(inputs, models) };
-  addOptionErrors(found, inputs, models, usedTexts(inputs));
+  const found = watershedErrors(inputs.watershed, models, sentFields(inputs));
+  addOptionErrors(found, models, usedTexts(inputs));
   const { required } = requirements(inputs);
   const quoted = (other, name) => {
     const step = stepOf(other);
@@ -1148,52 +969,44 @@ export function checkInputs(inputs, models, last = null) {
 }
 
 /**
- * The errors of PMAXTP's point, probability, duration and method against the catalog entry
- * of `precip pmaxtp`, when the rainfall is PMAXTP.
- *
- * @param {object} inputs the inputs
- * @param {{pmaxtp: object}} models from inputModels
- * @returns {Object<string, string>} a message by field name
- */
-function pmaxtpErrors(inputs, models) {
-  const found = {};
-  if (inputs.rain_source !== "pmaxtp") return found;
-  const typed = Object.fromEntries(Object.entries(PMAXTP_FIELDS).map(([option, name]) => [option, inputs[name]]));
-  for (const [option, message] of Object.entries(validate(models.pmaxtp, typed))) found[PMAXTP_FIELDS[option]] = message;
-  return found;
-}
-
-/**
  * Add the errors of options as typed, checked against the catalog entry of `hydrograph
- * generate`, to the fields of the panel that hold them (optionField), where those have
- * none yet.
+ * generate` and, for Euler II's curve, by its rows (readCurve) and whether it reaches the
+ * duration, to the fields of the panel that hold them (optionField), where those have none
+ * yet.
  *
  * @param {Object<string, string>} found the messages by field name so far, extended
- * @param {object} inputs the inputs
  * @param {{options: object}} models from inputModels
  * @param {Object<string, string>} used the typed values by option name
  */
-function addOptionErrors(found, inputs, models, used) {
-  for (const [option, message] of Object.entries(validate(models.options, used))) {
-    const name = optionField(inputs, option);
+function addOptionErrors(found, models, used) {
+  const messages = validate(models.options, used);
+  const { curve, details } = readCurve(used[CURVE]);
+  if (details) messages[CURVE] = withReason(describeError({ details }).text, details.reason);
+  const duration = numberOf(used.duration_min);
+  if (curve && duration !== null && !messages.duration_min && curveDepth(curve, duration) === null) {
+    const ends = Object.keys(curve).map(Number);
+    const uncovered = { option: CURVE, reason: "not_covered", duration_min: duration, durations_min: [Math.min(...ends), Math.max(...ends)] };
+    messages.duration_min = withReason(describeError({ details: uncovered }).text, uncovered.reason);
+  }
+  for (const [option, message] of Object.entries(messages)) {
+    const name = optionField(option);
     if (!found[name]) found[name] = message;
   }
 }
 
 /**
- * Check a rainfall alone with checkInputs' rules (Sieć's network): PMAXTP's point, p,
- * duration and method against `precip
- * pmaxtp`, the options of the rainfall against `hydrograph generate`, and every field the
+ * Check a rainfall alone with checkInputs' rules (Sieć's network): the options of the
+ * rainfall against `hydrograph generate`, and every field the
  * chosen source needs (rainRequirements), at once: no model is waited for. The time step is
  * the host's own field.
  *
  * @param {object} inputs the inputs of the rainfall (initialRain)
- * @param {{options: object, pmaxtp: object}} models from inputModels
+ * @param {{options: object}} models from inputModels
  * @returns {Object<string, string>} a message by field name, in the order of step 2
  */
 export function rainChecks(inputs, models) {
-  const found = pmaxtpErrors(inputs, models);
-  addOptionErrors(found, inputs, models, rainTexts(inputs));
+  const found = {};
+  addOptionErrors(found, models, rainTexts(inputs));
   for (const [name, { purpose }] of Object.entries(rainRequirements(inputs))) {
     if (!found[name] && isEmpty(inputs[name])) found[name] = withReason(t(texts.required, { what: purposeText(purpose) }), "required");
   }
@@ -1225,10 +1038,10 @@ export function rainOptions(inputs) {
 
 /**
  * Typed options as a run sends them: numbers parsed, a series as its numbers, the texts of
- * choices as they are, Euler II's depth-duration curve as the object it came as, and
- * nothing for an empty one.
+ * choices as they are, Euler II's depth-duration curve as the object of its rows, and
+ * nothing for an empty one or a curve that cannot be read.
  *
- * @param {Object<string, string|object>} typed the typed values by option name
+ * @param {Object<string, string>} typed the typed values by option name
  * @returns {object} the options
  */
 function parsedOptions(typed) {
@@ -1236,8 +1049,10 @@ function parsedOptions(typed) {
   for (const [name, text] of Object.entries(typed)) {
     if (isEmpty(text)) continue;
     if (name === "values") options.values = parseSeries(text).values;
-    else if (name === CURVE) options[CURVE] = { ...text };
-    else if (TEXT_OPTIONS.has(name)) options[name] = String(text);
+    else if (name === CURVE) {
+      const { curve } = readCurve(text);
+      if (curve) options[CURVE] = curve;
+    } else if (TEXT_OPTIONS.has(name)) options[name] = String(text);
     else options[name] = parseNumber(text);
   }
   return options;

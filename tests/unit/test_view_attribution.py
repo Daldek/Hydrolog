@@ -10,7 +10,6 @@ import pytest
 from hydrolog._attribution import (
     CHMU_SOURCE,
     IMGW_SOURCE,
-    PMAXTP_SOURCE,
     PROVIDERS,
     SOILGRIDS_SOURCE,
 )
@@ -22,7 +21,6 @@ RETIRED_HYDRO = "Dane pochodzą z serwisu hydrologicznego IMGW-PIB https://hydro
 A_LINE_OF = {
     "imgw": IMGW_SOURCE,
     "imgw_hydro": RETIRED_HYDRO,
-    "pmaxtp": PMAXTP_SOURCE,
     "chmu": CHMU_SOURCE,
     "soilgrids": SOILGRIDS_SOURCE,
 }

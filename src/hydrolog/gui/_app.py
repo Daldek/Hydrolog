@@ -1,4 +1,4 @@
-"""The GUI's page as a :class:`~szkarpawa.server._app.Page` of ``hydrolog server``.
+"""The GUI's page as a :class:`~szkarpawa.server.Page` of ``hydrolog server``.
 
 ``hydrolog gui serve`` is ``hydrolog server`` with this page (ADR-0075). The page,
 ``web/`` at the app's root, computes nothing: it calls the
@@ -7,7 +7,7 @@ app at any prefix, and the server keeps nothing of a visitor's, no session and n
 The statistics the page offers are Statystyk's (Nogat ECO-108): the app also serves
 Statystyk's API at ``statystyk/api/v1/``
 (:data:`~hydrolog.gui._public.STATYSTYK_PREFIX`, Szkarpawa's server of
-:data:`statystyk.tool.TOOL`, :func:`statystyk_server`), with the app's number of workers
+:data:`statystyk.TOOL`, :func:`statystyk_server`), with the app's number of workers
 and run timeout; its workers start with the page's lifespan (or with its first run) and
 end with it. Its runs count in a public GUI's daily totals, and the access log,
 the proxy headers, the security headers, the request limit and the refusals of
@@ -23,9 +23,9 @@ not. After the APIs the page answers its own routes:
   the context the page adds, in ``<data_dir>/hydrolog/feedback.sqlite3``;
 * the admin panel (Nogat DEV-15.13), Nogat's kit shell at ``admin/`` (``admin`` answers
   ``308`` to it), on the core API ``api/admin/feedback``, ``api/admin/stats`` and
-  ``api/admin/status``, which answers only the key of ``HYDROLOG_ADMIN_API_KEY`` or
-  ``HYDROLOG_ADMIN_API_KEY_FILE`` in ``X-Admin-Key`` and refuses everything (``401
-  unauthorized``) when neither is set;
+  ``api/admin/status``, which answers only the key of the file
+  ``keys/hydrolog-admin-api.key``, else of the one ``HYDROLOG_ADMIN_API_KEY_FILE``
+  names, in ``X-Admin-Key`` and refuses everything (``401 unauthorized``) without one;
 * ``GET schemas/{file}``: a JSON Schema of the package, a file of the page;
 * ``GET`` and ``HEAD health``: Szkarpawa's uptime check of Nogat DEV-15.21,
   ``{"status": "ok", "app": "hydrolog", "version"}`` with ``no-store``, read from
@@ -47,10 +47,13 @@ that is also ``hydrolog-error/1``, its ``title`` in the language of
 ``Accept-Language``); any other path under ``api/`` is ``404 not_found``, ``405
 method_not_allowed`` for another method of one of them; under ``api/admin`` the admin
 key is checked first, so without it such a path is ``401`` like every admin route
-(Nogat DEV-15.13). Every answer has the security
-headers of :data:`SECURITY_HEADERS`, and a write from another site is refused (``403
-forbidden``, ``cross_site``; at Statystyk's API ``statystyk-error/1``, as every
-refusal of this module there); ``Cache-Control`` is the API's own under ``api/v1/`` and
+(Nogat DEV-15.13). Before the page the server's layer (Tuga's) answers ``health`` and
+``api/v1/server`` and refuses a host the server does not answer for (``403 forbidden``,
+``invalid_host``), a write from another site (``cross_site``) and a ``POST`` body that
+is not JSON (``content_type``). Every other answer has the security headers of
+:data:`SECURITY_HEADERS`, and a write from another port of the same host is refused
+(``cross_site``; at Statystyk's API ``statystyk-error/1``, as every refusal of this
+module there); ``Cache-Control`` is the API's own under ``api/v1/`` and
 ``statystyk/api/v1/``, ``no-store`` for the page's other ``api/`` routes, ``health`` and
 the admin panel, ``no-cache`` for the page's files.
 
@@ -98,12 +101,19 @@ from starlette.responses import (
 from starlette.routing import BaseRoute, Match, Mount, Route
 from starlette.staticfiles import StaticFiles
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
-from statystyk.tool import TOOL as STATYSTYK
-from szkarpawa import API_BASE, gui_addresses, secret
+from statystyk import TOOL as STATYSTYK
+from szkarpawa import API_BASE, credential, gui_addresses, resolve_setting
 from szkarpawa.nogat_logging import ServerLog
-from szkarpawa.server._app import Page, ServerState, _error_response, _problem_response
-from szkarpawa.server._app import build_app as build_server
-from szkarpawa.server._problems import language_of, problem, rest_problem
+from szkarpawa.server import (
+    Page,
+    ServerState,
+    error_response,
+    language_of,
+    problem,
+    problem_response,
+    rest_problem,
+)
+from szkarpawa.server import create_app as create_server
 
 import hydrolog
 from hydrolog.exceptions import HydrologError, InvalidParameterError, NotFoundError
@@ -135,7 +145,7 @@ from hydrolog.gui._public import (
     route_path,
     stats_report,
 )
-from hydrolog.tool import ADMIN_API_KEY, ADMIN_API_KEY_FILE, TOOL
+from hydrolog.tool import ADMIN_API_KEY, TOOL
 
 # The page's own types, whatever the host's registry says: on Windows it may map
 # ``.js`` to ``text/plain``, and a browser refuses a module script of that type.
@@ -188,7 +198,7 @@ SECURITY_HEADERS: Final[tuple[tuple[str, str], ...]] = (
     ("cross-origin-resource-policy", "same-origin"),
     ("permissions-policy", "camera=(), microphone=(), geolocation=()"),
 )
-"""Headers of every response; ``Cache-Control`` depends on the path."""
+"""Headers of the page's responses; ``Cache-Control`` depends on the path."""
 ADMIN_PAGE: Final = "/admin"
 """The admin page's path without its slash, which answers ``308`` to the page."""
 SCHEMAS_DIR: Final = Path(hydrolog.__file__).resolve().parent / "schemas"
@@ -252,7 +262,20 @@ def _refusal(
         lang=lang,
         hint=hint,
     )
-    return _problem_response(body, lang, headers)
+    return problem_response(body, lang, headers)
+
+
+def _admin_key() -> str | None:
+    """Return the admin key now; ``None`` without one or with a file spoilt since.
+
+    A file that cannot be used stops the start (:func:`build_app`); later the log gives
+    the reason and the panel is shut, so that no answer and no log names the file.
+    """
+    try:
+        return credential(TOOL.name, ADMIN_API_KEY)
+    except HydrologError as error:
+        _LOG.warning("The admin panel is shut: %s", (error.details or {}).get("reason"))
+        return None
 
 
 def _admin_refusal(request: Request) -> Response | None:
@@ -262,12 +285,15 @@ def _admin_refusal(request: Request) -> Response | None:
     compared in constant time with the bytes of ``X-Admin-Key``; without a key on the
     server the admin routes refuse every request.
     """
-    expected = secret(ADMIN_API_KEY, ADMIN_API_KEY_FILE)
+    expected = _admin_key()
     supplied = request.headers.get("x-admin-key")
     if expected is None:
         reason = "admin_key_not_configured"
         message = "No admin key is set on the server"
-        hint = f"Start the server with {ADMIN_API_KEY} or {ADMIN_API_KEY_FILE}."
+        hint = (
+            "Put it in keys/hydrolog-admin-api.key of nogat's configuration directory "
+            f"or in the file {ADMIN_API_KEY}_FILE names."
+        )
     elif not supplied:
         reason = "admin_key_missing"
         message = "The admin API key is missing"
@@ -413,7 +439,7 @@ def _endpoint(handler: _Handler) -> _Handler:
         try:
             return await handler(request)
         except (HydrologError, OSError) as error:
-            return _error_response(error, request, tool=TOOL.name)
+            return error_response(error, request, tool=TOOL.name)
         except ClientDisconnect:  # nobody reads the answer
             return Response(status_code=400)
 
@@ -460,7 +486,7 @@ def _unknown_route(routes: Sequence[BaseRoute]) -> _Handler:
         missing = NotFoundError(
             f"No route {path!r}", details={"reason": "unknown_route", "route": path}
         )
-        return _error_response(missing, request, tool=TOOL.name)
+        return error_response(missing, request, tool=TOOL.name)
 
     return endpoint
 
@@ -505,7 +531,7 @@ def _failure(scope: Scope, error: Exception) -> Response:
     request = Request(scope)
     lang = language_of(request.headers.get("accept-language"))
     body = problem(error, tool=_tool_of(scope), instance=request.url.path, lang=lang)
-    return _problem_response(body, lang)
+    return problem_response(body, lang)
 
 
 class _Guard:
@@ -538,7 +564,7 @@ class _Guard:
                 code="forbidden",
                 details={"reason": "cross_site", "sec_fetch_site": site},
             )
-            refusal = _error_response(refused, Request(scope), tool=_tool_of(scope))
+            refusal = error_response(refused, Request(scope), tool=_tool_of(scope))
             await refusal(scope, receive, guarded)
             return
         try:
@@ -903,22 +929,41 @@ def _flush(stats: DailyStats | None) -> None:
         stats.flush()
 
 
-def statystyk_server(gui: _Gui, *, workers: int, run_timeout_s: float) -> Starlette:
+def _answered_hosts(gui: _Gui, hosts: Sequence[str]) -> list[str]:
+    """Return the names both servers of the app answer for beside this computer's.
+
+    Those of the caller, of Hydrolog's setting ``hosts`` and of the addresses of
+    ``[nogat] gui`` (an entry that is a path of the same origin names none).
+    """
+    setting = resolve_setting("hosts", tool=TOOL, file_data=gui.config).value
+    addresses = (gui.gui_table() or {}).values()
+    return [
+        *hosts,
+        *filter(None, setting.split(",")),
+        *(address for address in addresses if "://" in address),
+    ]
+
+
+def statystyk_server(
+    gui: _Gui, *, workers: int, run_timeout_s: float, hosts: Sequence[str]
+) -> Starlette:
     """Return Statystyk's server, which the GUI's app mounts (Nogat ECO-108).
 
     It is mounted at :data:`~hydrolog.gui._public.STATYSTYK_PREFIX`: Szkarpawa's app of
-    :data:`statystyk.tool.TOOL`, where the page's statistics run:
+    :data:`statystyk.TOOL`, where the page's statistics run:
     ``workers`` workers of its requests, each run within ``run_timeout_s``, as
     Hydrolog's. Its ``nogat-server/1`` names the page beside it
     (:data:`STATYSTYK_GUI_ADDRESS`) and a public GUI's regulamin, and each of its runs
     answered ``ok`` counts in the GUI's daily totals (:meth:`_Gui.computed`). The GUI's
     app around it applies the proxy headers (it trusts no proxy itself), writes the
-    access log and guards the requests; it keeps no job on disk.
+    access log and guards the requests; it answers for the same ``hosts`` and keeps no
+    job on disk.
     """
-    return build_server(
+    return create_server(
         STATYSTYK,
         workers=workers,
         run_timeout_s=run_timeout_s,
+        hosts=hosts,
         trusted_proxies=(),
         page=Page(
             routes=(),
@@ -937,12 +982,17 @@ def build_app(
     data_dir: Path,
     config: Mapping[str, Any] | None = None,
     log: ServerLog | None = None,
-    jobs_file: Path | None = None,
+    state_dir: Path | None = None,
     trusted_proxies: str | Sequence[str] | None = None,
+    hosts: Sequence[str] = (),
 ) -> Starlette:
     """Build the app; see :func:`hydrolog.gui.create_app`."""
+    credential(TOOL.name, ADMIN_API_KEY)  # an unusable key file stops the start
     gui = _Gui(data_dir=data_dir, config=config)
-    statystyk = statystyk_server(gui, workers=workers, run_timeout_s=run_timeout_s)
+    answered = _answered_hosts(gui, hosts)
+    statystyk = statystyk_server(
+        gui, workers=workers, run_timeout_s=run_timeout_s, hosts=answered
+    )
     gui.statystyk = statystyk.state.server
     report = "/api/admin/feedback/{feedback_id:int}"
     api: list[BaseRoute] = [
@@ -997,12 +1047,13 @@ def build_app(
         state=gui,
         quiet=QUIET,
     )
-    return build_server(
+    return create_server(
         TOOL,
         workers=workers,
         run_timeout_s=run_timeout_s,
-        jobs_file=jobs_file,
+        state_dir=state_dir,
         trusted_proxies=trusted_proxies,
+        hosts=answered,
         page=page,
         log=log,
     )

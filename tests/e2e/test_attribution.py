@@ -3,13 +3,14 @@
 Against the real server of ``gui_server``: Statystyka przepływów opened from
 Archiwista's hand-off of a station's series shows IMGW-PIB's lines in the view's one
 strip, from the hand-off's own lines and, for an older hand-off without them, from the
-provider its provenance names; Hydrogram zlewni with a PMAXTP depth shows PMAXTP's lines
-in its strip, carries them in full into the CSV (DEV-20.5's two columns), the hand-off,
-the print view and the PNG (taller by its footer), and the welcome dialog lists them; a
+provider its provenance names; Hydrogram zlewni opened from a hand-off whose depth came
+from an atlas shows the atlas's lines in its strip as they were given, carries them in
+full into the CSV (DEV-20.5's two columns), the hand-off, the print view and the PNG
+(taller by its footer), and the welcome dialog lists them; a
 result without provider data has no strip, a CSV without those columns and a welcome
 dialog of its sentences alone. The strip shows the short lines (S, P, PS, PP) and
 „Źródła i warunki”, whose dialog lists every line; no full block stands on screen. The
-lines come from ``hydrolog._attribution``, the one source of them.
+lines of the providers Hydrolog knows come from ``hydrolog._attribution``.
 """
 
 import csv
@@ -24,14 +25,12 @@ from playwright.sync_api import Page, expect
 from hydrolog._attribution import provider_lines
 from tests.e2e.conftest import (
     Tab,
-    kamiennik_inputs,
     open_part,
-    seed_hydrograph,
     sources_listed,
     sources_shown,
 )
-from tests.e2e.test_exports import download, handoff_button
-from tests.e2e.test_hydrograph import MOCKUP, shows
+from tests.e2e.test_exports import D15, download, handoff_button, load_file
+from tests.e2e.test_hydrograph import MOCKUP, open_hydrograph, shows
 from tests.e2e.test_statistics import (
     MAXIMA,
     RIGHT,
@@ -45,7 +44,22 @@ from tests.e2e.test_statistics import (
 HG = 'section.section[data-section="hydrograph"]'
 SETS = provider_lines()
 IMGW = SETS["imgw"]
-PMAXTP = SETS["pmaxtp"]
+ATLAS = {
+    "attribution": [
+        f"{IMGW['attribution'][0]}, dane pochodzą ze strony "
+        "https://klimat.imgw.pl/opady-maksymalne",
+        "Dane Instytutu Meteorologii i Gospodarki Wodnej – Państwowego Instytutu "
+        "Badawczego pochodzące ze strony https://klimat.imgw.pl/opady-maksymalne "
+        "zostały przetworzone",
+        "„Modele probabilistyczne opadów maksymalnych”, Warszawa 2022",
+    ],
+    "terms_notice": [
+        "Regulamin danych atlasu: https://klimat.imgw.pl/opady-maksymalne"
+    ],
+}
+"""The lines of a depth read from IMGW-PIB's atlas (DEV-20.4: its source, that it was
+processed, its monograph and its terms), as a hand-off brings them: Hydrolog does not
+know them and carries them verbatim (DEV-20.6)."""
 
 
 def maxima_payload() -> dict[str, Any]:
@@ -193,24 +207,25 @@ def png_height(data: bytes) -> int:
     return int(struct.unpack(">I", data[20:24])[0])
 
 
-def test_hydrograph_with_pmaxtp_shows_and_carries_pmaxtps_lines(
-    new_tab: Any, tmp_path: Path
+def test_hydrograph_of_a_handoff_shows_and_carries_the_lines_of_its_depth(
+    tab: Tab, tmp_path: Path
 ) -> None:
-    expected = [*PMAXTP["attribution"], *PMAXTP["terms_notice"]]
-    tab = new_tab()
-    # The depth kept before the lines came: the page's document (view attribution)
-    # gives them
-    seed_hydrograph(tab)
-    with tab.page.expect_request(
-        lambda request: "/api/v1/hydrograph/generate" in request.url
+    expected = [*ATLAS["attribution"], *ATLAS["terms_notice"]]
+    handed = tmp_path / "atlas.handoff.json"
+    handed.write_text(json.dumps({**D15, **ATLAS}), encoding="utf-8")
+    page = open_hydrograph(tab)
+    with page.expect_request(
+        lambda request: (
+            "/api/v1/hydrograph/generate" in request.url
+            and "attribution" in (request.post_data_json or {})
+        )
     ) as sent:
-        tab.open("#hydrograph")
-    page = tab.page
+        load_file(page, HG, handed)
     shows(page, *MOCKUP[("scs", "kirpich", "II")])
     assert (sent.value.post_data_json or {})["attribution"] == expected
     right = f"{HG} .view-panel.right"
-    # The strip shows PS and PP; the monograph and the terms are in its dialog
-    assert sources_shown(page, HG) == PMAXTP["attribution"][:2]
+    # The strip shows the source and that it was processed; every line is in its dialog
+    assert sources_shown(page, HG) == ATLAS["attribution"][:2]
     assert sources_listed(page, HG) == expected
     strip = page.locator(f"{HG} .view-center nogat-sources")
     expect(
@@ -232,8 +247,8 @@ def test_hydrograph_with_pmaxtp_shows_and_carries_pmaxtps_lines(
         "attribution",
         "terms_notice",
     ]
-    assert [row[4] for row in rows[1:4]] == PMAXTP["attribution"]
-    assert [row[5] for row in rows[1:3] if row[5]] == PMAXTP["terms_notice"]
+    assert [row[4] for row in rows[1:4]] == ATLAS["attribution"]
+    assert [row[5] for row in rows[1:3] if row[5]] == ATLAS["terms_notice"]
     assert {row[4] for row in rows[4:]} == {""}
 
     # PNG: the chart with the lines drawn below, so taller than the chart alone
@@ -245,17 +260,16 @@ def test_hydrograph_with_pmaxtp_shows_and_carries_pmaxtps_lines(
     assert png_height(image) > 2 * drawn
 
     # The hand-off carries both arrays
-    _, handed = download(page, handoff_button(page, HG, "file"))
-    doc = json.loads(handed)
-    assert doc["attribution"] == PMAXTP["attribution"]
-    assert doc["terms_notice"] == PMAXTP["terms_notice"]
+    _, written = download(page, handoff_button(page, HG, "file"))
+    doc = json.loads(written)
+    assert doc["attribution"] == ATLAS["attribution"]
+    assert doc["terms_notice"] == ATLAS["terms_notice"]
 
-    # On paper: the full lines, at the end of the results and under the depth; no strip
+    # On paper: the full lines at the end of the results; no strip
     page.emulate_media(media="print")
     expect(page.locator(f"{right} footer.attribution")).to_be_visible()
     printed = page.locator(f'{right} footer.attribution[data-attribution="result"] p')
     expect(printed).to_have_text(expected)
-    expect(page.locator(f'{HG} [data-attribution="pmaxtp"]')).to_be_visible()
     expect(strip).to_be_hidden()
     page.emulate_media(media="screen")
 
@@ -265,34 +279,6 @@ def test_hydrograph_with_pmaxtp_shows_and_carries_pmaxtps_lines(
     expect(welcome).to_be_visible()
     listed = welcome.locator("[data-welcome-sources] li")
     expect(listed).to_have_text(expected)
-
-
-def test_a_depth_kept_with_retired_lines_shows_the_current_ones(new_tab: Any) -> None:
-    """A depth the browser kept before Nogat ECO-065 holds N and „Regulamin: …”."""
-    expected = [*PMAXTP["attribution"], *PMAXTP["terms_notice"]]
-    kept = {
-        **kamiennik_inputs()["pmaxtp_fetched"],
-        "attribution": PMAXTP["attribution"],
-        "terms_notice": [
-            "Dane IMGW-PIB można wykorzystywać nieodpłatnie do celów prywatnych "
-            "(niezarobkowych). Wykorzystanie w działalności gospodarczej, na "
-            "stronach z reklamami lub do celów wymienionych w regulaminie (m.in. "
-            "planowanie w gospodarowaniu wodami, art. 317 Prawa wodnego) wymaga "
-            "umowy z IMGW-PIB.",
-            "Regulamin: https://klimat.imgw.pl/opady-maksymalne",
-        ],
-    }
-    tab = new_tab()
-    seed_hydrograph(tab, kamiennik_inputs(pmaxtp_fetched=kept))
-    tab.open("#hydrograph")
-    page = tab.page
-    shows(page, *MOCKUP[("scs", "kirpich", "II")])
-
-    assert sources_listed(page, HG) == expected
-    page.emulate_media(media="print")
-    printed = page.locator(f'{HG} [data-attribution="pmaxtp"] p')
-    expect(printed).to_have_text(expected)
-    page.emulate_media(media="screen")
 
 
 def test_the_welcome_of_a_first_visit_has_its_sentences_alone(

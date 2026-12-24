@@ -2,8 +2,7 @@
 
 ``commands batch`` is the framework's (Szkarpawa's
 ``tests/unit/test_batch.py``); here only the calls of Hydrolog's commands that a batch
-refuses: one that goes online (``precip pmaxtp``), one that writes a file and Hydrolog's
-server (``gui serve``).
+refuses: one that writes a file and Hydrolog's server (``gui serve``).
 """
 
 from __future__ import annotations
@@ -66,17 +65,10 @@ def batch(calls: Path, **options: object) -> tuple[dict, list[dict]]:
 
 
 class TestBatch:
-    def test_a_call_that_goes_online_writes_a_file_or_serves_is_refused(self, station):
+    def test_a_call_that_writes_a_file_or_serves_is_refused(self, station):
         hydrograph = {"times_min": [0, 10, 20, 30], "discharge_m3s": [0, 5, 2, 0]}
         path = write_calls(
             station,
-            call(
-                "precip pmaxtp",
-                latitude=51.0,
-                longitude=16.0,
-                duration_min=60,
-                probability_percent=1,
-            ),
             call("route lag", lag_min=10, output="routed.csv", **hydrograph),
             call("gui serve"),
             call("route lag", lag_min=10, **hydrograph),
@@ -86,19 +78,56 @@ class TestBatch:
         assert [item["status"] for item in envelope["items"]] == [
             "failed",
             "failed",
-            "failed",
             "ok",
         ]
-        assert [d["details"]["reason"] for d in documents[:3]] == [
-            "not_in_batch",
+        assert [d["details"]["reason"] for d in documents[:2]] == [
             "not_in_batch",
             "not_in_batch",
         ]
         assert not (station / "routed.csv").exists()
-        assert documents[3]["result"]["outflow_peak_m3s"] > 0
+        assert documents[2]["result"]["outflow_peak_m3s"] > 0
 
 
 class TestHalfYearsInTheFrequencyCommands:
+    def test_a_year_left_out_for_a_missing_half_is_told_with_its_low_flow(self):
+        """2017 has no winter; its summer has the lowest flow of the nine years."""
+        summer = [1.05, 0.71, 0.93, 0.01, 1.3, 0.82, 1.52, 1.01, 1.12]
+        rows = [
+            {
+                "year": year,
+                "period": part,
+                "Q_min": 1.6 if part == "winter" else low,
+                "Q_min_start": f"{year}-{month}-20",
+                "Q_mean": 5.0,
+                "Q_max": 20.0,
+            }
+            for year, low in enumerate(summer, 2014)
+            for part, month in (("winter", "01"), ("summer", "08"))
+        ]
+        del rows[6]
+        output = run("stats low-flow", half_years=rows)
+
+        assert output.result.incomplete_years == [2017]
+        assert min(output.result.annual_minima) == 0.71
+        told = {item.code: item.details for item in output.notices}
+        assert told["years_with_one_half_left_out"] == {
+            "count": 1,
+            "statistic": "min",
+            "years": [2017],
+        }
+        assert told["extreme_left_out"] == {
+            "statistic": "min",
+            "years": [2017],
+            "values": [0.01],
+            "dates": ["2017-08-20"],
+            "days_with_data": None,
+        }
+
+        rows[6]["Q_min"] = 1.5
+        milder = run("stats low-flow", half_years=rows).notices
+        assert "extreme_left_out" not in {item.code for item in milder}
+        assert "years_with_one_half_left_out" in {item.code for item in milder}
+
     def test_a_missing_maximum_keeps_the_years_minima(self, station):
         path = station / HALF_YEARS_15Y
         rows = path.read_text(encoding="utf-8").splitlines()

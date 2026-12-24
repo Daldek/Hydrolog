@@ -2625,7 +2625,7 @@
           },
           "limit": {
             "default": 5,
-            "description": "Number of commands on one page.",
+            "description": "Most commands on one page; a page also ends before 20,000 characters.",
             "maximum": 50,
             "minimum": 1,
             "type": "integer"
@@ -2952,7 +2952,7 @@
         "readOnlyHint": true,
         "title": "Show the effective settings of the tool and the source of each."
       },
-      "description": "Show the effective settings of the tool and the source of each.\n\nReports each setting (`lang`, `log_level`, `data_dir`, `state_dir`, `request_limit`, `request_window`) with its value and source (command line, environment, nogat.toml or default), the settings file, whether each credential variable is set (never its value) and the store root (none: the tool has no store). Use it to explain a setting; it changes nothing.\n\nRead `settings[].source` to see why a value applies. The tool has no store: `store` is null. A credential shows `present`, never its value.",
+      "description": "Show the effective settings of the tool and the source of each.\n\nReports each setting (`lang`, `log_level`, `data_dir`, `state_dir` and the server's) with its value and source (command line, environment, nogat.toml or default), the settings file, the key file each credential comes from (never its value) and the store root (none: the tool has no store). Use it to explain a setting; it changes nothing.\n\nRead `settings[].source` to see why a value applies. The tool has no store: `store` is null. A credential shows its `state` and `files`, the two places it is read from, never its value.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -3409,7 +3409,7 @@
             "type": "number"
           },
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -3439,13 +3439,13 @@
             "type": "number"
           },
           "depth_duration_file": {
-            "description": "File with the curve for `euler_ii` instead of `depth_duration_mm`: CSV `duration_min,depth_mm` or JSON (such an object, a table, or what `precip pmaxtp --json` prints, whose attribution the result carries).",
+            "description": "File with the curve for `euler_ii` instead of `depth_duration_mm`: CSV `duration_min,depth_mm` or JSON (such an object, alone or as `depth_duration_mm`, or a table); the result carries the attribution lines of the file.",
             "minLength": 1,
             "type": "string",
             "x-hydrolog-type": "path"
           },
           "depth_duration_mm": {
-            "description": "Depth-duration curve of one probability for `euler_ii`: an object of duration [min] to depth [mm], e.g. `{\"5\": 8.48, \"10\": 12.16, ...}` or the `depth_duration_mm` of `precip pmaxtp`; not decreasing, from the time step to `duration_min`. Durations between its points are interpolated linearly in ln D. The blocks are its increments in the order of the durations: the first in the peak interval, the next before it back to t = 0, the rest after it (as itwh does; for an IDF curve the increments sorted from the largest).",
+            "description": "Depth-duration curve of one probability for `euler_ii`: an object of duration [min] to depth [mm], e.g. `{\"5\": 8.48, \"10\": 12.16, ...}`; not decreasing, from the time step to `duration_min`. Durations between its points are interpolated linearly in ln D. The blocks are its increments in the order of the durations: the first in the peak interval, the next before it back to t = 0, the rest after it (as itwh does; for an IDF curve the increments sorted from the largest).",
             "type": "object"
           },
           "duration_min": {
@@ -3968,7 +3968,7 @@
         ],
         "properties": {
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -4374,7 +4374,7 @@
         "readOnlyHint": true,
         "title": "Delimit Rybczyński water level zones (NTW, STW, WTW) from level series"
       },
-      "description": "Delimit Rybczyński water level zones (NTW, STW, WTW) from level series\n\nZone limits from the histogram and the duration curve of water levels (classes of `bin_width`): NTW low, STW medium, WTW high background water. Use for level zones of a gauge; for a stage–discharge relation use `hydrometrics rating-curve`. Limits are in the unit of the levels. Rybczyński's source is not opened: notice unreferenced_formula.\n\nGive water levels in one unit (cm or m) and set `bin_width` in the same unit. Check `notices` for skipped missing values. Limits are `zones.ntw_upper` and `zones.stw_upper`.",
+      "description": "Delimit Rybczyński water level zones (NTW, STW, WTW) from level series\n\nLimits of the low (NTW), medium (STW) and high (WTW) stages from classes of `bin_width`: NTW to the most frequent stage, STW to where a parallel to the chord of the duration curve touches it. For a stage–discharge relation use `hydrometrics rating-curve`. Limits are in the unit of the levels.\n\nGive water levels in one unit (cm or m) and set `bin_width` in the same unit. Check `notices` for skipped missing values. Limits are `zones.ntw_upper` and `zones.stw_upper`. Use many years: the highest flood moves `zones.stw_upper`.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -4387,7 +4387,7 @@
         ],
         "properties": {
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -4397,7 +4397,7 @@
           },
           "bin_width": {
             "default": 10.0,
-            "description": "Width of the histogram class of the levels, in the unit of the levels (cm or m), positive.",
+            "description": "Width of the histogram class of the levels, in the unit of the levels (cm or m), positive; the class limits are its multiples.",
             "exclusiveMinimum": 0,
             "type": "number"
           },
@@ -5096,7 +5096,7 @@
         "readOnlyHint": true,
         "title": "Compute the order statistics of a river network (Strahler or Shreve)."
       },
-      "description": "Compute the order statistics of a river network (Strahler or Shreve).\n\nOrder river network segments (Strahler or Shreve) and give per order the number and lengths of streams, not segments (a stream ends at a junction with an equal or higher order), and Horton's bifurcation and length ratios (Strahler only); with `area_km2` also drainage density and stream frequency (Strahler streams per km2). Cycles and unknown ids are errors.\n\nGive `segments` or `segments_file`, exactly one. Use `upstream_ids` with ids of segments flowing in; empty for a source. Give `area_km2` in km2 to get drainage density.",
+      "description": "Compute the order statistics of a river network (Strahler or Shreve).\n\nOrder river network segments (Strahler or Shreve) and give per order the number and lengths of streams, not segments (a stream ends at a junction with an equal or higher order), and Horton's bifurcation and length ratios (Strahler only); with `area_km2` drainage density and stream frequency (Strahler streams/km2). Cycles, unknown ids and braids are errors.\n\nGive `segments` or `segments_file`, exactly one. Use `upstream_ids` with ids of segments flowing in; empty for a source. Give `area_km2` in km2 to get drainage density.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -5591,7 +5591,7 @@
             "type": "array"
           },
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -5995,7 +5995,7 @@
         "readOnlyHint": true,
         "title": "Compute a design hyetograph: block, triangular, Beta or Euler type II."
       },
-      "description": "Compute a design hyetograph: block, triangular, Beta or Euler type II.\n\nHyetograph of a duration and step: depth and intensity per step. Block, triangular and Beta spread `total_mm`; Euler II (ATV-DVWK-A 118) is built from the depth-duration curve of one probability (e.g. `precip pmaxtp`). Design rainfall for `scs effective` or `hydrograph generate`. Parameters of another type are rejected.\n\nPass duration_min as a whole multiple of timestep_min. Use alpha and beta only for beta, peak_position for triangular, depth_duration_mm or depth_duration_file for euler_ii. Read depths_mm in mm per step.",
+      "description": "Compute a design hyetograph: block, triangular, Beta or Euler type II.\n\nHyetograph of a duration and step: depth and intensity per step. Block, triangular and Beta spread `total_mm`; Euler II (ATV-DVWK-A 118) is built from the depth-duration curve of one probability. Design rainfall for `scs effective` or `hydrograph generate`. Parameters of another type are rejected.\n\nPass duration_min as a whole multiple of timestep_min. Use alpha and beta only for beta, peak_position for triangular, depth_duration_mm or depth_duration_file for euler_ii. Read depths_mm in mm per step.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -6028,7 +6028,7 @@
             "type": "number"
           },
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -6042,13 +6042,13 @@
             "type": "number"
           },
           "depth_duration_file": {
-            "description": "File with the curve for `euler_ii` instead of `depth_duration_mm`: CSV `duration_min,depth_mm` or JSON (such an object, a table, or what `precip pmaxtp --json` prints, whose attribution the result carries).",
+            "description": "File with the curve for `euler_ii` instead of `depth_duration_mm`: CSV `duration_min,depth_mm` or JSON (such an object, alone or as `depth_duration_mm`, or a table); the result carries the attribution lines of the file.",
             "minLength": 1,
             "type": "string",
             "x-hydrolog-type": "path"
           },
           "depth_duration_mm": {
-            "description": "Depth-duration curve of one probability for `euler_ii`: an object of duration [min] to depth [mm], e.g. `{\"5\": 8.48, \"10\": 12.16, ...}` or the `depth_duration_mm` of `precip pmaxtp`; not decreasing, from the time step to `duration_min`. Durations between its points are interpolated linearly in ln D. The blocks are its increments in the order of the durations: the first in the peak interval, the next before it back to t = 0, the rest after it (as itwh does; for an IDF curve the increments sorted from the largest).",
+            "description": "Depth-duration curve of one probability for `euler_ii`: an object of duration [min] to depth [mm], e.g. `{\"5\": 8.48, \"10\": 12.16, ...}`; not decreasing, from the time step to `duration_min`. Durations between its points are interpolated linearly in ln D. The blocks are its increments in the order of the durations: the first in the peak interval, the next before it back to t = 0, the rest after it (as itwh does; for an IDF curve the increments sorted from the largest).",
             "type": "object"
           },
           "duration_min": {
@@ -6091,380 +6091,6 @@
         "type": "object"
       },
       "name": "hydrolog_precip_hyetograph",
-      "outputSchema": {
-        "$defs": {
-          "code": {
-            "enum": [
-              "internal_error",
-              "validation_error",
-              "not_found",
-              "conflict",
-              "source_unavailable",
-              "missing_dependency",
-              "data_error",
-              "store_unavailable",
-              "io_error",
-              "forbidden",
-              "calculation_error",
-              "no_data",
-              "unsupported",
-              "cancelled",
-              "terminated",
-              "unauthorized",
-              "method_not_allowed",
-              "rate_limited"
-            ]
-          },
-          "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
-            "type": "string"
-          },
-          "computation_version": {
-            "description": "The version of the command's computation, raised whenever its result or error for the same input and options can change (CMP-2.9); published beside `formula_versions`",
-            "minimum": 1,
-            "type": "integer"
-          },
-          "document": {
-            "properties": {
-              "schema": {
-                "pattern": "^[a-z][a-z0-9]*-[a-z0-9-]+/[1-9][0-9]*$",
-                "type": "string"
-              }
-            },
-            "required": [
-              "schema"
-            ],
-            "type": "object"
-          },
-          "item": {
-            "description": "Outcome of one unit of a batch",
-            "if": {
-              "properties": {
-                "status": {
-                  "const": "failed"
-                }
-              }
-            },
-            "properties": {
-              "code": {
-                "$ref": "#/$defs/code"
-              },
-              "id": {
-                "type": [
-                  "string",
-                  "integer"
-                ]
-              },
-              "message": {
-                "type": "string"
-              },
-              "reason": {
-                "$ref": "#/$defs/reason"
-              },
-              "status": {
-                "enum": [
-                  "ok",
-                  "failed"
-                ]
-              }
-            },
-            "required": [
-              "id",
-              "status"
-            ],
-            "then": {
-              "required": [
-                "code"
-              ]
-            },
-            "type": "object"
-          },
-          "notice": {
-            "properties": {
-              "code": {
-                "pattern": "^[a-z][a-z0-9_]*$",
-                "type": "string"
-              },
-              "level": {
-                "enum": [
-                  "info",
-                  "warning"
-                ]
-              },
-              "message": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "level",
-              "code",
-              "message"
-            ],
-            "type": "object"
-          },
-          "page": {
-            "if": {
-              "properties": {
-                "truncated": {
-                  "const": true
-                }
-              }
-            },
-            "properties": {
-              "next_cursor": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "total": {
-                "minimum": 0,
-                "type": "integer"
-              },
-              "truncated": {
-                "description": "true when more results exist than this page holds",
-                "type": "boolean"
-              }
-            },
-            "required": [
-              "truncated"
-            ],
-            "then": {
-              "properties": {
-                "next_cursor": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "next_cursor"
-              ]
-            },
-            "type": "object"
-          },
-          "reason": {
-            "pattern": "^[a-z][a-z0-9_]*$",
-            "type": "string"
-          }
-        },
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "allOf": [
-          {
-            "if": {
-              "properties": {
-                "status": {
-                  "const": "partial"
-                }
-              },
-              "required": [
-                "status"
-              ]
-            },
-            "then": {
-              "properties": {
-                "items": {
-                  "allOf": [
-                    {
-                      "contains": {
-                        "properties": {
-                          "status": {
-                            "const": "ok"
-                          }
-                        }
-                      }
-                    },
-                    {
-                      "contains": {
-                        "properties": {
-                          "status": {
-                            "const": "failed"
-                          }
-                        }
-                      }
-                    }
-                  ]
-                }
-              },
-              "required": [
-                "items"
-              ]
-            }
-          },
-          {
-            "if": {
-              "properties": {
-                "status": {
-                  "const": "failed"
-                }
-              },
-              "required": [
-                "status"
-              ]
-            },
-            "then": {
-              "properties": {
-                "items": {
-                  "minItems": 1,
-                  "not": {
-                    "contains": {
-                      "properties": {
-                        "status": {
-                          "const": "ok"
-                        }
-                      }
-                    }
-                  }
-                }
-              },
-              "required": [
-                "items"
-              ]
-            }
-          }
-        ],
-        "description": "Result envelope of every command (AGI-4.2). Unknown fields are allowed: adding optional fields keeps the version (AGI-4.1).",
-        "properties": {
-          "check": {
-            "description": "true when the run was a plan without effects",
-            "type": "boolean"
-          },
-          "command": {
-            "$ref": "#/$defs/command_name"
-          },
-          "computation_version": {
-            "$ref": "#/$defs/computation_version",
-            "description": "The computation version of the command that produced the result (CMP-2.9)"
-          },
-          "items": {
-            "items": {
-              "$ref": "#/$defs/item"
-            },
-            "type": "array"
-          },
-          "notices": {
-            "items": {
-              "$ref": "#/$defs/notice"
-            },
-            "type": "array"
-          },
-          "page": {
-            "$ref": "#/$defs/page"
-          },
-          "result": {
-            "description": "Domain document, a list of them, or null when nothing was produced",
-            "oneOf": [
-              {
-                "$ref": "#/$defs/document"
-              },
-              {
-                "items": {
-                  "$ref": "#/$defs/document"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "schema": {
-            "pattern": "^[a-z][a-z0-9]*-result/1$",
-            "type": "string"
-          },
-          "status": {
-            "enum": [
-              "ok",
-              "partial",
-              "failed",
-              "cancelled"
-            ]
-          },
-          "tool": {
-            "pattern": "^[a-z][a-z0-9]*$",
-            "type": "string"
-          },
-          "version": {
-            "minLength": 1,
-            "type": "string"
-          }
-        },
-        "required": [
-          "schema",
-          "tool",
-          "version",
-          "command",
-          "check",
-          "status",
-          "result"
-        ],
-        "title": "hydrolog-result/1",
-        "type": "object"
-      }
-    },
-    {
-      "annotations": {
-        "destructiveHint": false,
-        "idempotentHint": true,
-        "openWorldHint": true,
-        "readOnlyHint": true,
-        "title": "Fetch the PMAXTP depth of IMGW-PIB for a point, a duration and a probability."
-      },
-      "description": "Fetch the PMAXTP depth of IMGW-PIB for a point, a duration and a probability.\n\nMaximum rainfall depth [mm] of `duration_min` at exceedance probability `probability_percent` from the PMAXTP atlas of IMGW-PIB (POT or AMP), with the depths of all its durations. Uses the network (Obserwator, extra `pmaxtp`). Give the depth as `total_mm`, the depths as the curve `depth_duration_mm` of euler_ii.\n\nGive a point in Poland (WGS84). Pick duration_min and probability_percent from their descriptions. Show attribution and terms_notice with the depth; give them as attribution to the command that takes it.",
-      "inputSchema": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "additionalProperties": false,
-        "examples": [
-          {
-            "duration_min": 60.0,
-            "latitude": 52.23,
-            "longitude": 21.01,
-            "probability_percent": 1.0
-          }
-        ],
-        "properties": {
-          "duration_min": {
-            "description": "Rainfall duration [min], one of the values of the PMAXTP tables: 5, 10, 15, 30, 45, 60, 90, 120, 180, 360, 720, 1080, 1440, 2160, 2880, 4320.",
-            "maximum": 4320,
-            "minimum": 5,
-            "type": "number"
-          },
-          "latitude": {
-            "description": "Latitude of the point (WGS84, decimal degrees); PMAXTP covers Poland. [deg]",
-            "maximum": 55.0,
-            "minimum": 49.0,
-            "type": "number"
-          },
-          "longitude": {
-            "description": "Longitude of the point (WGS84, decimal degrees). [deg]",
-            "maximum": 24.5,
-            "minimum": 14.0,
-            "type": "number"
-          },
-          "method": {
-            "default": "POT",
-            "description": "Estimation method of PMAXTP; default POT.",
-            "enum": [
-              "POT",
-              "AMP"
-            ],
-            "type": "string"
-          },
-          "probability_percent": {
-            "description": "Probability of exceedance [%], one of the values of the PMAXTP tables: 0.01, 0.02, 0.03, 0.05, 0.1, 0.2, 0.3, 0.5, 1, 2, 3, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 98, 98.5, 99, 99.5, 99.9.",
-            "maximum": 99.9,
-            "minimum": 0.01,
-            "type": "number"
-          }
-        },
-        "required": [
-          "latitude",
-          "longitude",
-          "duration_min",
-          "probability_percent"
-        ],
-        "type": "object"
-      },
-      "name": "hydrolog_precip_pmaxtp",
       "outputSchema": {
         "$defs": {
           "code": {
@@ -6848,7 +6474,7 @@
             "type": "number"
           },
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -6883,13 +6509,13 @@
             "type": "number"
           },
           "depth_duration_file": {
-            "description": "File with the curve for `euler_ii` instead of `depth_duration_mm`: CSV `duration_min,depth_mm` or JSON (such an object, a table, or what `precip pmaxtp --json` prints, whose attribution the result carries).",
+            "description": "File with the curve for `euler_ii` instead of `depth_duration_mm`: CSV `duration_min,depth_mm` or JSON (such an object, alone or as `depth_duration_mm`, or a table); the result carries the attribution lines of the file.",
             "minLength": 1,
             "type": "string",
             "x-hydrolog-type": "path"
           },
           "depth_duration_mm": {
-            "description": "Depth-duration curve of one probability for `euler_ii`: an object of duration [min] to depth [mm], e.g. `{\"5\": 8.48, \"10\": 12.16, ...}` or the `depth_duration_mm` of `precip pmaxtp`; not decreasing, from the time step to `duration_min`. Durations between its points are interpolated linearly in ln D. The blocks are its increments in the order of the durations: the first in the peak interval, the next before it back to t = 0, the rest after it (as itwh does; for an IDF curve the increments sorted from the largest).",
+            "description": "Depth-duration curve of one probability for `euler_ii`: an object of duration [min] to depth [mm], e.g. `{\"5\": 8.48, \"10\": 12.16, ...}`; not decreasing, from the time step to `duration_min`. Durations between its points are interpolated linearly in ln D. The blocks are its increments in the order of the durations: the first in the peak interval, the next before it back to t = 0, the rest after it (as itwh does; for an IDF curve the increments sorted from the largest).",
             "type": "object"
           },
           "duration_min": {
@@ -7418,7 +7044,7 @@
         ],
         "properties": {
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -7867,7 +7493,7 @@
         ],
         "properties": {
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -8318,7 +7944,7 @@
         ],
         "properties": {
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -8790,7 +8416,7 @@
         ],
         "properties": {
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -9277,7 +8903,7 @@
         ],
         "properties": {
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -10064,7 +9690,7 @@
         ],
         "properties": {
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -10989,7 +10615,7 @@
             "type": "string"
           },
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -11736,7 +11362,7 @@
         "readOnlyHint": true,
         "title": "Compute areas and shares of the HSG groups A-D from an HSG raster."
       },
-      "description": "Compute areas and shares of the HSG groups A-D from an HSG raster.\n\nCount cells, area [m2, ha] and share [%] of each group in an HSG raster (`soil hsg` or Kartograf), optionally inside `bbox`. The group areas are the weights of `cn weighted`. Needs [raster]; a box outside the raster adds a warning to `notices`.\n\nGive `bbox_crs` when `bbox` is not in the raster CRS. Read `notices` for a box outside the raster. Use `groups` areas as weights in `cn weighted`.",
+      "description": "Compute areas and shares of the HSG groups A-D from an HSG raster.\n\nCount cells, area [m2, ha] and share [%] of each group in an HSG raster (`soil hsg` or Kartograf), optionally inside `bbox`. The areas are true areas (on the ellipsoid) in every projection, the weights of `cn weighted`. Needs [raster]; a box outside the raster adds a warning to `notices`.\n\nGive `bbox_crs` when `bbox` is not in the raster CRS. Read `notices` for a box outside the raster. Use `groups` areas as weights in `cn weighted`.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -12100,7 +11726,7 @@
         "readOnlyHint": true,
         "title": "Compute the USDA soil texture class and Hydrologic Soil Group A-D of one soil sample."
       },
-      "description": "Compute the USDA soil texture class and Hydrologic Soil Group A-D of one soil sample.\n\nClassify clay, sand and silt contents with the USDA texture triangle (12 classes), then map the class to the SCS-CN group HSG. Use for one sample; for rasters use `soil hsg`. Amounts may be in any shared unit; all zeros is an error. Groups: TR-55 App. A, but sandy loam B (TR-55 A, stricter), clay loam and silty clay loam C (TR-55 D, milder), as NEH 630 ch. 7; silt B.\n\nGive clay, sand and silt in one shared unit; they need not sum to 100. Pass the resulting `hsg` to `cn lookup` or `cn weighted`.",
+      "description": "Compute the USDA soil texture class and Hydrologic Soil Group A-D of one soil sample.\n\nClassify clay, sand and silt contents with the USDA texture triangle (12 classes), then map the class to the SCS-CN group HSG. Use for one sample; for rasters use `soil hsg`. Give the amounts in % or in g/kg; another sum is an error. Groups by NEH 630 ch. 7; TR-55 App. A differs for sandy loam A (here B), loam and silt loam B (here C), clay loam and silty clay loam D (here C).\n\nGive clay, sand and silt all in % or all in g/kg. Pass the resulting `hsg` to `cn lookup` or `cn weighted`.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -12118,17 +11744,17 @@
         ],
         "properties": {
           "clay": {
-            "description": "Amount of clay (fraction < 0.002 mm), not negative, in any unit shared by `clay`, `sand` and `silt` (%, g/kg); the three need not sum to 100.",
+            "description": "Amount of clay (fraction < 0.002 mm), not negative; `clay`, `sand` and `silt` all in % or all in g/kg (their sum about 100 or about 1000, within 5%).",
             "minimum": 0,
             "type": "number"
           },
           "sand": {
-            "description": "Amount of sand (0.05–2 mm), not negative, in any unit shared by `clay`, `sand` and `silt` (%, g/kg); the three need not sum to 100.",
+            "description": "Amount of sand (0.05–2 mm), not negative; `clay`, `sand` and `silt` all in % or all in g/kg (their sum about 100 or about 1000, within 5%).",
             "minimum": 0,
             "type": "number"
           },
           "silt": {
-            "description": "Amount of silt (0.002–0.05 mm), not negative, in any unit shared by `clay`, `sand` and `silt` (%, g/kg); the three need not sum to 100.",
+            "description": "Amount of silt (0.002–0.05 mm), not negative; `clay`, `sand` and `silt` all in % or all in g/kg (their sum about 100 or about 1000, within 5%).",
             "minimum": 0,
             "type": "number"
           }
@@ -12479,7 +12105,7 @@
             "type": "number"
           },
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -12863,14 +12489,14 @@
         "readOnlyHint": true,
         "title": "Compute first- and second-degree characteristic values (WQ…NQ, WWQ…NNQ)"
       },
-      "description": "Compute first- and second-degree characteristic values (WQ…NQ, WWQ…NNQ)\n\nFirst degree: min, mean and max of each hydrological year (Nov–Oct) and half-year; second degree: their highest, mean, median and lowest over the period (WWQ…NNQ, WWW…NNW). A daily series gives extremes of daily values, milder than IMGW-PIB's, and keeps incomplete years. Flood quantiles: `statystyk series frequency`.\n\nGive a daily series with dates, or `half_year_file` for IMGW-PIB's values. The period is the whole record unless `first_year`/`last_year` are given. Read `notices` and `labels`; results are in the series' unit.",
+      "description": "Compute first- and second-degree characteristic values (WQ…NQ, WWQ…NNQ)\n\nFirst degree: min, mean and max of each hydrological year (Nov–Oct) and half-year; second degree: their highest, mean, median and lowest over the period (WWQ…NNQ, WWW…NNW). A daily series gives extremes of daily values, milder than IMGW-PIB's, of years that count. Flood quantiles: `statystyk series frequency`.\n\nGive a daily series with dates, or `half_year_file` for IMGW-PIB's values. The period is the whole record unless `first_year`/`last_year` are given. Read `notices` and `labels`; results are in the series' unit.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
         "examples": [
           {
             "date_column": "date",
-            "input_file": "tests/fixtures/obserwator_series_export.csv",
+            "input_file": "tests/fixtures/station_daily.csv",
             "parameter": "Q",
             "value_column": "Q"
           },
@@ -12894,7 +12520,7 @@
         ],
         "properties": {
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -12943,6 +12569,13 @@
           },
           "last_year": {
             "description": "Last hydrological year of the period; by default the last year with a value.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "min_year_days": {
+            "default": 300,
+            "description": "The least number of days with a value of a hydrological year of a daily series that has annual values. The default 300 is Statystyk's own limit, wider than those in use (329 to 350). 366 asks for every day: when a maximum must be known to be the highest of its year (KZGW 2017), or as in IMGW-PIB's characteristics. A year that the record begins or ends inside never has them.",
+            "maximum": 366,
             "minimum": 1,
             "type": "integer"
           },
@@ -13291,7 +12924,7 @@
         "readOnlyHint": true,
         "title": "Compute low-flow quantiles for return periods from annual minima"
       },
-      "description": "Compute low-flow quantiles for return periods from annual minima\n\nFits the Fisher–Tippett (GEV for minima) distribution to annual minima and gives low-flow quantiles (flow reached or undercut once in T years) with `intervals`. Use for low-flow frequency; floods: `statystyk series frequency`; drought events: `stats low-flow-sequences`.\n\nGive a daily series with dates or `half_year_file`; years with a missing day are skipped. Check `notices`: `incomplete_years`, samples under 10 years, `negative_quantiles`, `interval_not_computed` (null). At least 4 complete hydrological years are required.",
+      "description": "Compute low-flow quantiles for return periods from annual minima\n\nFits the Fisher–Tippett (GEV for minima) distribution to annual minima and gives low-flow quantiles (flow reached or undercut once in T years) with `intervals`. Use for low-flow frequency; floods: `statystyk series frequency`; drought events: `stats low-flow-sequences`.\n\nGive a daily series with dates or `half_year_file`. Check `notices`: years left out or with missing days, samples under 10 years, `negative_quantiles`, `interval_not_computed` (null). At least 4 years that count (`min_year_days`) are required.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -13320,7 +12953,7 @@
         ],
         "properties": {
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -13390,6 +13023,13 @@
           },
           "last_year": {
             "description": "Last hydrological year of the period; by default the last year with a value.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "min_year_days": {
+            "default": 300,
+            "description": "The least number of days with a value of a hydrological year of a daily series that has annual values. The default 300 is Statystyk's own limit, wider than those in use (329 to 350). 366 asks for every day: when a maximum must be known to be the highest of its year (KZGW 2017), or as in IMGW-PIB's characteristics. A year that the record begins or ends inside never has them.",
+            "maximum": 366,
             "minimum": 1,
             "type": "integer"
           },
@@ -13778,7 +13418,7 @@
         ],
         "properties": {
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -13831,6 +13471,13 @@
           "min_duration_days": {
             "default": 5,
             "description": "Shortest low-flow sequence reported, in days, at least 1. [d]",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "min_year_days": {
+            "default": 300,
+            "description": "The least number of days with a value of a hydrological year of a daily series that has annual values. The default 300 is Statystyk's own limit, wider than those in use (329 to 350). 366 asks for every day: when a maximum must be known to be the highest of its year (KZGW 2017), or as in IMGW-PIB's characteristics. A year that the record begins or ends inside never has them.",
+            "maximum": 366,
             "minimum": 1,
             "type": "integer"
           },
@@ -14206,7 +13853,7 @@
         ],
         "properties": {
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -14241,6 +13888,13 @@
           },
           "last_year": {
             "description": "Last hydrological year of the period; by default the last year with a value.",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "min_year_days": {
+            "default": 300,
+            "description": "The least number of days with a value of a hydrological year of a daily series that has annual values. The default 300 is Statystyk's own limit, wider than those in use (329 to 350). 366 asks for every day: when a maximum must be known to be the highest of its year (KZGW 2017), or as in IMGW-PIB's characteristics. A year that the record begins or ends inside never has them.",
+            "maximum": 366,
             "minimum": 1,
             "type": "integer"
           },
@@ -14593,7 +14247,7 @@
         ],
         "properties": {
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the `attribution` and `terms_notice` of the `precip pmaxtp` result whose depth is given, or of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -14995,7 +14649,7 @@
             "type": "number"
           },
           "slope_m_per_m": {
-            "description": "Slope of the overland flow surface [m/m] (not percent); > 0.",
+            "description": "Slope of the overland flow surface [m/m] (not percent); > 0 (typically 0.005-0.025).",
             "exclusiveMinimum": 0,
             "type": "number"
           }
@@ -16064,7 +15718,7 @@
             "type": "number"
           },
           "overland_slope_m_per_m": {
-            "description": "Slope of the terrain the overland flow runs on [m/m]; > 0.",
+            "description": "Slope of the terrain the overland flow runs on [m/m]; > 0 (typically <= 0.01).",
             "exclusiveMinimum": 0,
             "type": "number"
           },
@@ -19028,7 +18682,7 @@
         "readOnlyHint": true,
         "title": "List the lines each data provider's terms require, and the retired lines."
       },
-      "description": "List the lines each data provider's terms require, and the retired lines.\n\nThe attribution and terms lines that the terms of each data provider Hydrolog knows require on a product of its data (Nogat DEV-20): `imgw`, `imgw_hydro` (IMGW-PIB), `pmaxtp`, `chmu`, `soilgrids`; and the lines Nogat retired, each with the line that replaces it (null: dropped). For a client that shows a provider's data without a run; a run carries its own lines.\n\nShow a provider's `attribution`, then its `terms_notice`, verbatim with its data. A kept line found in `retired_lines` becomes its value; null drops it.",
+      "description": "List the lines each data provider's terms require, and the retired lines.\n\nThe attribution and terms lines that the terms of each data provider Hydrolog knows require on a product of its data (Nogat DEV-20): `imgw`, `imgw_hydro` (IMGW-PIB), `chmu`, `soilgrids`; and the lines Nogat retired, each with the line that replaces it (null: dropped). For a client that shows a provider's data without a run; a run carries its own lines.\n\nShow a provider's `attribution`, then its `terms_notice`, verbatim with its data. A kept line found in `retired_lines` becomes its value; null drops it.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,

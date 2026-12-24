@@ -2,9 +2,9 @@
 
 ## Hydrolog - Hydrological Toolkit Library
 
-**Version:** 0.15.0 (implemented, not yet released)
-**Date:** 2026-12-17
-**Status:** v0.14.2 released (Nogat release set v0.9.0, standard 1.9); v0.15.0 implemented for the next release round
+**Version:** 0.16.0
+**Date:** 2026-12-24
+**Status:** v0.16.0 released (2026-12-23)
 
 ---
 
@@ -341,7 +341,7 @@ print(f"tc = {tc:.1f} min")
 #### US-M01: MCP server
 **As** a user of an MCP client (e.g. Claude Code)
 **I want** to call Hydrolog commands as tools
-**So that** the agent computes hydrology locally, without keys and without network access except for `precip pmaxtp`, whose tool fetches the PMAXTP depth of IMGW-PIB through Obserwator and says so (`openWorldHint`, [ADR-0018](decisions/0018-pmaxtp-through-obserwator.md))
+**So that** the agent computes hydrology locally, without keys and without network access
 
 **Acceptance criteria:**
 - [x] `hydrolog mcp [--allow-dir DIR]... [--allow-writes] [--tools FAMILIES]` (extra `hydrolog[mcp]`); the server output is always English
@@ -356,7 +356,7 @@ print(f"tc = {tc:.1f} min")
 **Acceptance criteria:**
 - [x] `hydrolog.soil`: USDA texture class and HSG (NumPy only), `hsg_from_rasters`, `hsg_statistics` (extra `hydrolog[raster]`)
 - [x] Commands `soil texture`, `soil hsg`, `soil hsg-stats`
-- [x] Rules consistent with Kartograf 0.8.0 (Kartograf ADR-025); Hydrolog does not depend on Kartograf
+- [x] Texture rules consistent with Kartograf 0.8.0 (Kartograf ADR-025), groups by NEH 630 ch. 7 ([ADR-0088](decisions/0088-loam-silt-loam-and-silt-are-soil-group-c.md)), the table that Kartograf keeps a copy of; Hydrolog does not depend on Kartograf
 
 ### 2.15 Flood routing (ADR-0007)
 
@@ -387,8 +387,8 @@ print(f"tc = {tc:.1f} min")
 
 **Acceptance criteria:**
 - [ ] Section „Hydrogram zlewni” in three steps (Zlewnia: the watershed with CN, also read from a `WatershedParameters` JSON; Hietogram: the rainfall; Hydrogram: the UH model with the tc method it needs, then the SCS-CN losses); a valid change recomputes after 250 ms through `hydrograph generate`, and only the newest response is shown
-- [ ] The section starts empty; the guide's worked example (Kamiennik at Świerzawa: Hydrograf's outlet 51,01544 / 15,88984, p 1 %, 12 h, POT) fetched 101,82 mm on 2026-11-04 and shows 56,39 m³/s at 6:20 and 976 759 m³; switching the tc method, the AMC and the UH model gives the runs of the mockup ([ADR-0018](decisions/0018-pmaxtp-through-obserwator.md))
-- [ ] Under PMAXTP the depth comes from `precip pmaxtp` for the point, p, the duration and the method, read-only and kept with the inputs, so a reload does not fetch again; no hydrograph is computed until it is known ([ADR-0018](decisions/0018-pmaxtp-through-obserwator.md))
+- [ ] The section starts empty; the guide's worked example (Kamiennik at Świerzawa, a typed depth of 100 mm in 12 h) shows 52,15 m³/s at 6:40 and 938 146 m³; switching the tc method, the AMC and the UH model gives the runs of the mockup
+- [ ] The depth of a design hyetograph is typed, and for Euler II the depth-duration curve of one probability; no hydrograph is computed until it is given ([ADR-0083](decisions/0083-a-design-rainfall-takes-a-typed-depth.md))
 - [ ] Charts: the hydrograph with the hyetograph, the cumulative P, F and Pe, and the unit hydrograph of the run (`uh_times_min`, `uh_discharge_m3s_per_mm`); a table, the balance, the parameters and the notices in Polish
 - [ ] An invalid value (e.g. CN 150) shows on its field and keeps the last result, marked; ten fast edits send at most two runs and show the last
 - [ ] The CLI line shown under the result, run by the CLI, gives the same peak
@@ -400,7 +400,7 @@ print(f"tc = {tc:.1f} min")
 
 **Acceptance criteria:**
 - [ ] Section „Sieć i trasowanie”: the schematic drawn vertically with the outlet at the bottom by the page from its own inputs, also for an incomplete network and before the first run; a document with a `position` for every node opens as placed, one without takes Hydrolog's layout of its structure (`route schematic --structure-only`) as soon as the structure has no problem, whatever values the nodes miss ([ADR-0023](decisions/0023-positions-and-descriptions-in-the-network.md), [ADR-0025](decisions/0025-the-structure-alone-in-the-schematic.md))
-- [ ] The network's time step and rainfall come first, in step 1 „Sieć” (Hydrogram zlewni's step 2: PMAXTP fetched for a point and kept, a design hyetograph or a series); a subcatchment takes it („Jak w sieci”) unless it has its own, and one with neither is the problem „Brak opadu” of its node
+- [ ] The network's time step and rainfall come first, in step 1 „Sieć” (Hydrogram zlewni's step 2: a design hyetograph or a series); a subcatchment takes it („Jak w sieci”) unless it has its own, and one with neither is the problem „Brak opadu” of its node
 - [ ] A node is chosen by a click, the arrow keys and Enter or Space, in the node list or in the node table (with „Opis” and „Odpływa do”), and opens its settings in „Dane”: a reach or a reservoir the form of its type and method (from `hydrolog-network-1.schema.json`), with a rating table editor; a subcatchment made from rainfall its panel beside „Dane”, Hydrogram zlewni's three steps with the same fields, order, checks and (i) explanations, mapped to the node by the one mapping of Hydrogram zlewni's hand-off
 - [ ] „Oblicz sieć” runs `route network`; the example's outlet values equal those of `route network`; a changed reach method shows its options and marks the results stale, and so do a link and a rename, while a move and a description do not
 - [ ] Results per node (chart and parameters); the SVG schematic draws the picture of the canvas, and the exported network document keeps the positions and descriptions
@@ -452,10 +452,10 @@ print(f"tc = {tc:.1f} min")
 **So that** I get the same GUI on my own machine and in a deployment
 
 **Acceptance criteria:**
-- [ ] `hydrolog gui serve` (extra `hydrolog[gui]`) answers on 127.0.0.1:8070, `--no-browser` does not open a browser, and Ctrl+C or SIGTERM stops it with exit 0; without the extra it ends with `missing_dependency` and the hint `pip install "hydrolog[gui]"`
+- [ ] `hydrolog gui serve` (extra `hydrolog[gui]`) answers on 127.0.0.1:8070, `--no-browser` does not open a browser, and Ctrl+C or SIGTERM stops it with exit 0; without the extra it ends with `missing_dependency`, and the hint is the command that installs the extra from the tag of the running version
 - [x] `hydrolog gui serve --check` returns the plan (`hydrolog-plan/1` with `targets: []`, `url`, `port_free`) without serving; a host other than loopback adds the notice `exposed_without_auth`
 - [ ] The app of `hydrolog.gui.create_app` mounted at `/m/hydrolog/` serves the page and the API (the entry point `nogat.gui` and `gui_module()` were removed)
-- [ ] Every response carries the CSP and security headers of [ADR-0014](decisions/0014-web-gui-enters-the-scope.md); cross-site writes are refused; the page keeps no session and the server keeps no file of the person's ([ADR-0075](decisions/0075-hydrolog-server-rest-from-the-catalog-jobs-and-nogat-server.md))
+- [ ] Every response but the server's own documents and refusals (`health`, `api/v1/server`) carries the CSP and security headers of [ADR-0014](decisions/0014-web-gui-enters-the-scope.md); cross-site writes are refused; the page keeps no session and the server keeps no file of the person's ([ADR-0075](decisions/0075-hydrolog-server-rest-from-the-catalog-jobs-and-nogat-server.md))
 - [ ] Both themes and the phone layout (390 px) work without console errors or CSP violations
 
 #### US-G08: The catalog behind the GUI
@@ -535,7 +535,6 @@ print(f"tc = {tc:.1f} min")
 - rasterio >= 1.3, pyproj >= 3.6 (optional, extra `[raster]`: HSG from rasters)
 - mcp >= 2.3, < 3 (optional, extra `[mcp]`: MCP server)
 - starlette >= 1.10, < 2, uvicorn >= 0.54, < 1 (optional, extras `[server]` and `[gui]`: `hydrolog server` and the web GUI)
-- obserwator >= 3.12.0, < 4 (optional, extras `[pmaxtp]`, `[server]` and `[gui]`: the PMAXTP depth of `precip pmaxtp`; `[tool.uv.sources]` pins its tag `v3.12.0`)
 - No dependency on GeoPandas/Shapely in the core
 
 ---
@@ -554,7 +553,7 @@ print(f"tc = {tc:.1f} min")
 - Input data: NumPy arrays, basic Python types
 - Thread-safe (no global state)
 - Input/output operations (CSV/JSON files) only in the operations/catalog layer and in the CLI, MCP server and GUI, apart from GeoTIFF in `hydrolog.soil.raster` and a report's file in `HydrologyReportGenerator`; calculation classes do not read files
-- No data downloading and no network access, except `precip pmaxtp`, which fetches the PMAXTP depth of a point from IMGW-PIB through Obserwator (extra `pmaxtp`, [ADR-0018](decisions/0018-pmaxtp-through-obserwator.md)); other data is supplied as files by Obserwator and Kartograf
+- No data downloading and no network access; data is supplied as files by Obserwator and Kartograf
 
 ---
 
@@ -590,7 +589,7 @@ print(f"tc = {tc:.1f} min")
 - [x] `precipitation.interpolation` - IDW, Thiessen, isohyets, arithmetic mean
 - [x] `network.classification` - Strahler, Shreve
 - [x] `network.parameters` - network indices (drainage density, bifurcation ratio)
-- [ ] `precipitation.scenarios` - PMAXTP integration (since v0.8.0 the PMAXTP depth of a point is `precip pmaxtp`, fetched through Obserwator, [ADR-0018](decisions/0018-pmaxtp-through-obserwator.md))
+- [ ] `precipitation.scenarios` - design rainfall scenarios from given depths (PMAXTP comes from `obserwator pmaxtp fetch`, [ADR-0083](decisions/0083-a-design-rainfall-takes-a-typed-depth.md))
 - [x] Tests and documentation (210 tests)
 
 ### v0.4.0 - CLI + advanced UH models *(completed)*
@@ -684,10 +683,10 @@ print(f"tc = {tc:.1f} min")
 - [x] Fifteen `stats` and `meteo` commands are deprecated aliases of `statystyk` and `meteorolog` commands, removed in 0.15.0; `hydrolog.statistics` keeps the hydrological statistics on Statystyk's library
 - [x] v0.14.1 and v0.14.2: the subnormal tolerance of two scaling properties, Obserwator's pin `v3.9.7` and then `v3.9.8`
 
-### v0.15.0 - The aliases removed *(not yet released, ADR-0081)*
+### v0.15.0 - The aliases removed *(released 2026-12-19, ADR-0081)*
 - [x] The fifteen deprecated aliases of 0.14.x (`stats flood-frequency`, `meteo spi`, …) and the dependency on Meteorolog removed (Nogat ECO-108): a call of a removed name is an unknown command
 
 ---
 
-**Document version:** 0.15.0 (implemented, not yet released)
-**Last updated:** 2026-12-17
+**Document version:** 0.16.0
+**Last updated:** 2026-12-24
