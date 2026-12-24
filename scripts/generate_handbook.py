@@ -57,8 +57,8 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
-import meteorolog.tool
-import statystyk.tool
+import meteorolog
+import statystyk
 from szkarpawa import Tool
 
 import hydrolog.tool
@@ -78,8 +78,8 @@ POLISH = "_specs_pl.toml"
 SCRIPT = "scripts/generate_handbook.py"
 TOOLS: tuple[Tool, ...] = (
     hydrolog.tool.TOOL,
-    statystyk.tool.TOOL,
-    meteorolog.tool.TOOL,
+    statystyk.TOOL,
+    meteorolog.TOOL,
 )
 """The tools whose formulas the handbook teaches; Hydrolog, its home, is the first."""
 
