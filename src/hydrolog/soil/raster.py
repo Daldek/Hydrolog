@@ -50,8 +50,10 @@ _SUBCELLS = 10
 _MAX_BLOCK_SUBCELLS = 50_000_000
 # The areal scale of a projection is measured on squares of the plane of this side [m],
 # at nodes at most this far apart [m], and is bilinear between them: the areas are
-# within 1e-5 of those on the ellipsoid.
-_SCALE_SQUARE_M = 1_000.0
+# within 1e-5 of those on the ellipsoid. The last digit of a longitude or a latitude is
+# some 1e-9 m, so the area of a square of 1 km is known to 1e-11 only and differs from
+# one machine to another; that of a square of 10 km is known to 1e-12.
+_SCALE_SQUARE_M = 10_000.0
 _SCALE_STEP_M = 10_000.0
 # Cells whose areas and codes are held at once.
 _MAX_BLOCK_CELLS = 4_000_000

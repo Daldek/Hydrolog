@@ -492,6 +492,30 @@ class TestHsgStatistics:
         assert stats.groups["D"].area_m2 == pytest.approx(lower, rel=1e-5)
         assert stats.total_area_m2 == pytest.approx(upper + lower, rel=1e-5)
 
+    def test_the_last_digit_of_a_coordinate_does_not_show(self, tmp_path, monkeypatch):
+        """Test the corners of the scale's squares one last digit further out.
+
+        Machines differ in that digit; the reference corpus holds areas to 1e-12.
+        """
+        path = _hsg_raster(tmp_path, [[1, 2], [3, 4]])
+        whole = hsg_statistics(path)
+        from_crs = pyproj.Transformer.from_crs
+
+        class Outwards:
+            def __init__(self, *crs, **options):
+                self.exact = from_crs(*crs, **options)
+
+            def transform(self, x, y):
+                lon, lat = self.exact.transform(x, y)
+                east, north = np.array([-1, 1, 1, -1]), np.array([-1, -1, 1, 1])
+                return lon + east * np.spacing(lon), lat + north * np.spacing(lat)
+
+        monkeypatch.setattr(pyproj.Transformer, "from_crs", Outwards)
+        moved = hsg_statistics(path)
+
+        assert moved.total_area_m2 != whole.total_area_m2
+        assert moved.total_area_m2 == pytest.approx(whole.total_area_m2, rel=1e-12)
+
     def test_a_rotated_projected_raster_has_the_same_total(self, tmp_path):
         """Test that a rotation about the raster's centre keeps its area."""
         data = np.full((40, 40), 2, dtype=np.uint8)
