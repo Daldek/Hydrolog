@@ -814,11 +814,11 @@ Declared by the spec `texture_hsg` (`hydrolog.soil.texture.TEXTURE_HSG`, card in
 | HSG | Texture classes |
 |-----|-----------------|
 | A | `sand`, `loamy_sand` |
-| B | `sandy_loam`, `loam`, `silt_loam`, `silt` |
-| C | `sandy_clay_loam`, `clay_loam`, `silty_clay_loam` |
+| B | `sandy_loam` |
+| C | `loam`, `silt_loam`, `silt`, `sandy_clay_loam`, `clay_loam`, `silty_clay_loam` |
 | D | `sandy_clay`, `silty_clay`, `clay` |
 
-The table is TR-55's (USDA-SCS 1986, appendix A, p. A-1, for disturbed soil profiles) for eight classes. Three follow the textures NEH 630 ch. 7 (2009, p. 7-2) names as typical of a group instead: `sandy_loam` = B, **stricter** than TR-55's A (a higher CN), and `clay_loam` and `silty_clay_loam` = C, **milder** than TR-55's D (a lower CN); `silt`, which TR-55 does not list, takes the B of `silt_loam` (Kartograf ADR-025, decision b). NEH 630 ch. 7 would also put `loam` and `silt_loam` in C; the table keeps TR-55's B for them (an open question of [ADR-0066](decisions/0066-the-soil-texture-and-hsg-tables-as-data.md)). `loamy_sand` is A, in `soil texture` and in the words of `cn lookup`: by NEH 630 table 7-1 its conductivity is B only over a denser layer or a water table within 100 cm. Changing the `TEXTURE_TO_HSG` table changes CN for every user.
+Each class has the group that NEH 630 ch. 7 (2009, table 7-1, p. 7-4) gives its saturated hydraulic conductivity (Rawls et al. 1982) in a soil deeper than 100 cm to rock and water: A above 10 µm/s, B above 4.0, C above 0.40, D up to 0.40; `silt`, which has no value, is taken as `silt_loam` ([ADR-0088](decisions/0088-loam-silt-loam-and-silt-are-soil-group-c.md)). TR-55 (USDA-SCS 1986, appendix A, p. A-1, for disturbed soil profiles) has the same group for six classes. The table is **stricter** (a higher CN) for `sandy_loam` (TR-55: A) and for `loam` and `silt_loam` (TR-55: B), **milder** for `clay_loam` and `silty_clay_loam` (TR-55: D). Up to 0.16.0 `loam`, `silt_loam` and `silt` were B: compute the soil rasters and curve numbers made with version 1 of the table again. A texture does not show structure: NEH 630 (p. 7-2) allows B for a loam, a silt loam or a silt that is well aggregated, of low bulk density or stony. `loamy_sand` is A, in `soil texture` and in the words of `cn lookup`: by NEH 630 table 7-1 its conductivity is B only over a denser layer or a water table within 100 cm. Changing the `TEXTURE_TO_HSG` table changes CN for every user.
 
 #### 3.5.4 Land Cover of BDOT10k → CN
 
@@ -1557,7 +1557,7 @@ print(round(fdc_slope(np.exp(-2.0 * np.arange(1, 100) / 100.0)), 12))   # 2.0
 
 23. **USDA** (2017). Soil Survey Manual. Handbook No. 18. Soil Science Division Staff, USDA-NRCS (ch. 3, "Definitions of Soil Texture Classes and Subclasses", pp. 122-124; textural triangle Fig. 3-7, p. 125).
 
-24. **USDA-NRCS** (2007). National Engineering Handbook, Part 630 Hydrology, Chapter 7: Hydrologic Soil Groups.
+24. **USDA-NRCS** (2009). National Engineering Handbook, Part 630 Hydrology, Chapter 7: Hydrologic Soil Groups (210-VI-NEH, January 2009).
 
 25. **Chow, V.T., Maidment, D.R. & Mays, L.W.** (1988). *Applied Hydrology*. McGraw-Hill (S-curve method for unit hydrographs, synthetic hydrographs including Snyder's).
 

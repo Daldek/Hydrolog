@@ -53,7 +53,8 @@ class TestClassifyHsg:
         ("clay", "sand", "silt", "expected"),
         [
             (50, 900, 50, 1),  # sand -> A
-            (200, 400, 400, 2),  # loam -> B
+            (100, 650, 250, 2),  # sandy loam -> B
+            (200, 400, 400, 3),  # loam -> C
             (300, 300, 400, 3),  # clay loam -> C
             (450, 200, 350, 4),  # clay -> D
         ],
@@ -89,9 +90,9 @@ class TestClassifyHsg:
 
     def test_scalar_amounts(self):
         """Test that plain numbers give a 0-d result."""
-        assert int(classify_hsg(200, 400, 400)) == 2
+        assert int(classify_hsg(200, 400, 400)) == 3
 
-    def test_texture_mapping_deviates_from_tr55_as_in_adr_025(self):
+    def test_texture_mapping_deviates_from_tr55_as_neh_630(self):
         """Test sandy_loam -> B and clay_loam / silty_clay_loam -> C (TR-55: A, D)."""
         sandy_loam = classify_hsg([10], [65], [25])
         clay_loam = classify_hsg([35], [30], [35])
@@ -119,23 +120,19 @@ class TestClassifyHsg:
         ]
         assert result.tolist() == expected
 
-    def test_clay_20_and_27_percent_lines_are_group_c(self):
-        """Test the HSG on the clay lines that close sandy loam and loam.
+    def test_the_clay_20_percent_line_is_group_c(self):
+        """Test the HSG on the clay line that closes sandy loam.
 
         Soil Survey Manual (2017), ch. 3, pp. 123-124: sandy loams have "7 to less
-        than 20 percent clay" and loam "7 to less than 27 percent clay". Clay 20 %
-        with more than 52 % sand is sandy clay loam ("20 to less than 35 percent
-        clay, less than 28 percent silt, and more than 45 percent sand") and clay
-        27 % with 28 to less than 50 % silt is clay loam ("27 to less than 40
-        percent clay and more than 20 to 45 percent sand"): group C. One percent
-        less clay at the same silt is sandy loam or loam: group B.
+        than 20 percent clay". Clay 20 % with more than 52 % sand is sandy clay loam
+        ("20 to less than 35 percent clay, less than 28 percent silt, and more than
+        45 percent sand"): group C. One percent less clay at the same silt is sandy
+        loam: group B.
         """
-        on_the_lines = [(20, sand, 80 - sand) for sand in range(53, 81)] + [
-            (27, 73 - silt, silt) for silt in range(28, 50)
-        ]
-        below = [(clay - 1, sand + 1, silt) for clay, sand, silt in on_the_lines]
+        on_the_line = [(20, sand, 80 - sand) for sand in range(53, 81)]
+        below = [(clay - 1, sand + 1, silt) for clay, sand, silt in on_the_line]
 
-        for points, group in ((on_the_lines, 3), (below, 2)):
+        for points, group in ((on_the_line, 3), (below, 2)):
             percent = np.array(points, dtype=np.float64).T
             grams_per_kg = 10 * np.array(points, dtype=np.int16).T  # SoilGrids
 
@@ -167,7 +164,7 @@ class TestClassifyHsg:
 
         pure_sand, pure_silt, gap = classify_hsg(clay, sand, silt)[0].tolist()
 
-        assert (pure_sand, pure_silt, gap) == (1, 2, 0)  # sand -> A, silt -> B
+        assert (pure_sand, pure_silt, gap) == (1, 3, 0)  # sand -> A, silt -> C
 
     def test_tagged_nodata_masks_only_its_own_input(self):
         """Test that a nodata tag applies to its input, not to the others."""
@@ -178,7 +175,7 @@ class TestClassifyHsg:
         clay_tagged = classify_hsg(clay, sand, silt, nodata=(300.0, None, None))
         sand_tagged = classify_hsg(clay, sand, silt, nodata=(None, 300.0, None))
 
-        assert clay_tagged.tolist() == [0, 2]  # only clay 300 is masked
+        assert clay_tagged.tolist() == [0, 3]  # only clay 300 is masked
         assert sand_tagged.tolist() == [0, 0]  # sand 300 occurs in both cells
 
     def test_negative_nodata_fill_is_masked_before_validation(self):
@@ -442,7 +439,7 @@ class TestRasterExtraIsOptional:
             "import sys\n"
             "import hydrolog.soil\n"
             "from hydrolog.soil import classify_hsg\n"
-            "assert classify_hsg([200], [400], [400]).tolist() == [2]\n"
+            "assert classify_hsg([200], [400], [400]).tolist() == [3]\n"
             "assert 'rasterio' not in sys.modules and 'pyproj' not in sys.modules\n"
         )
         env = {**os.environ, "PYTHONPATH": str(REPO_ROOT / "src")}

@@ -11726,7 +11726,7 @@
         "readOnlyHint": true,
         "title": "Compute the USDA soil texture class and Hydrologic Soil Group A-D of one soil sample."
       },
-      "description": "Compute the USDA soil texture class and Hydrologic Soil Group A-D of one soil sample.\n\nClassify clay, sand and silt contents with the USDA texture triangle (12 classes), then map the class to the SCS-CN group HSG. Use for one sample; for rasters use `soil hsg`. Give the amounts in % or in g/kg; another sum is an error. Groups: TR-55 App. A, but sandy loam B (TR-55 A, stricter), clay loam and silty clay loam C (TR-55 D, milder), as NEH 630 ch. 7; silt B.\n\nGive clay, sand and silt all in % or all in g/kg. Pass the resulting `hsg` to `cn lookup` or `cn weighted`.",
+      "description": "Compute the USDA soil texture class and Hydrologic Soil Group A-D of one soil sample.\n\nClassify clay, sand and silt contents with the USDA texture triangle (12 classes), then map the class to the SCS-CN group HSG. Use for one sample; for rasters use `soil hsg`. Give the amounts in % or in g/kg; another sum is an error. Groups by NEH 630 ch. 7; TR-55 App. A differs for sandy loam A (here B), loam and silt loam B (here C), clay loam and silty clay loam D (here C).\n\nGive clay, sand and silt all in % or all in g/kg. Pass the resulting `hsg` to `cn lookup` or `cn weighted`.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,

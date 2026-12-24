@@ -45,17 +45,17 @@ COMMANDS: tuple[Command, ...] = (
             "Klasyfikuje zawartości iłu, piasku i pyłu trójkątem uziarnienia USDA (12 "
             "klas), po czym przypisuje klasie grupę HSG metody SCS-CN. Dla jednej "
             "próbki; dla rastrów użyj `soil hsg`. Zawartości podaj w % albo w g/kg; "
-            "inna suma to błąd. Grupy: TR-55 zał. A, ale glina "
-            "piaszczysta B (TR-55 A, ostrzej), glina ilasta i pylasto-ilasta C (TR-55 "
-            "D, łagodniej), jak NEH 630 rozdz. 7; pył B."
+            "inna suma to błąd. Grupy wg NEH 630 rozdz. 7; TR-55 zał. A ma inne dla: "
+            "glina piaszczysta A (tu B), glina i pył gliniasty B (tu C), glina ilasta "
+            "i pylasto-ilasta D (tu C)."
         ),
         description=(
             "Classify clay, sand and silt contents with the USDA texture triangle (12 "
             "classes), then map the class to the SCS-CN group HSG. Use for one sample; "
             "for rasters use `soil hsg`. Give the amounts in % or in g/kg; another sum "
-            "is an error. Groups: TR-55 App. A, but sandy loam B (TR-55 A, stricter), "
-            "clay loam and silty clay loam C (TR-55 D, milder), as NEH 630 ch. 7; silt "
-            "B."
+            "is an error. Groups by NEH 630 ch. 7; TR-55 App. A differs for sandy loam "
+            "A (here B), loam and silt loam B (here C), clay loam and silty clay loam "
+            "D (here C)."
         ),
         function="hydrolog.operations.soil_texture",
         options=(
@@ -78,10 +78,10 @@ COMMANDS: tuple[Command, ...] = (
         ),
         errors=("validation_error",),
         example_results=(
-            {"texture_class": "loam", "texture_code": 4, "hsg": "B", "hsg_code": 2},
+            {"texture_class": "loam", "texture_code": 4, "hsg": "C", "hsg_code": 3},
             {"texture_class": "clay", "texture_code": 12, "hsg": "D", "hsg_code": 4},
         ),
-        computation_version=2,
+        computation_version=3,
     ),
     Command(
         name="soil hsg",
@@ -193,10 +193,10 @@ COMMANDS: tuple[Command, ...] = (
             {
                 "shape": [6, 8],
                 "crs": "EPSG:2180",
-                "counts": {"A": 12, "B": 12, "C": 12, "D": 11, "nodata": 1},
+                "counts": {"A": 12, "B": 0, "C": 24, "D": 11, "nodata": 1},
             },
         ),
-        computation_version=1,
+        computation_version=2,
     ),
     Command(
         name="soil hsg-stats",

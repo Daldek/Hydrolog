@@ -622,6 +622,8 @@ Decyzje projektowe (ADR) z katalogu `docs/decisions/` repozytorium Hydrologa, pr
   przeniesionych do Statystyka i Meteorologa). Rozdz. 12.
 - [ADR-0083](../decisions/0083-a-design-rainfall-takes-a-typed-depth.md): wysokość opadu projektowego
   podaje użytkownik. Rozdz. 2.
+- [ADR-0088](../decisions/0088-loam-silt-loam-and-silt-are-soil-group-c.md): glina, pył gliniasty i pył
+  w grupie C. Rozdz. 3.
 
 Inne dokumenty przywołane na listach źródeł:
 

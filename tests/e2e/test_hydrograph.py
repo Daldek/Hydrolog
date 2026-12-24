@@ -507,9 +507,10 @@ def test_the_tc_method_amc_and_model_reproduce_the_mockups_runs(tab: Tab) -> Non
             for name in ["overland_length_km", "overland_slope_m_per_m", "retardance"]
         },
     }
-    # Kamiennik lies inside every range of Kerby–Kirpich: no notice, no warning
-    expect(notices).to_have_count(0)
-    expect(page.locator(f"{LEFT} [data-field] .warn")).to_have_count(0)
+    # Kamiennik's overland flow is steeper than Kerby's data: one notice, one warning
+    expect(notices).to_have_text(re.compile(r"overland_slope_m_per_m = 0,082 poza"))
+    expect(page.locator(f"{LEFT} [data-field] .warn")).to_have_count(1)
+    expect(warning(page, "overland_slope_m_per_m")).to_be_visible()
     method.select_option("kirpich")
     choose(page, "hg-amc-label", "III")
     check("scs", "kirpich", "III")
@@ -1596,14 +1597,12 @@ def test_the_explanations_show_exactly_the_ranges_the_programs_serve(tab: Tab) -
         found for found in shown["uh-nash"]["ranges"] if found["method"] == "lutz"
     ]
 
-    # One row per range, with its source in Polish; the time step has two ranges, each
-    # listed once: NEH 630's of the SCS unit hydrograph and the rule of thumb of Nash,
-    # Clark and Snyder, to be verified (ADR-0058)
+    # One row per range, with its source in Polish; the time step has four: NEH 630's of
+    # the SCS unit hydrograph and the rule of thumb of Nash, Clark and Snyder, each with
+    # its own source
     rows = {info: len(entry["rows"]) for info, entry in shown.items()}
-    assert rows == {
-        **{info: len(entry["ranges"]) for info, entry in shown.items()},
-        "rain-timestep": 2,
-    }
+    assert rows == {info: len(entry["ranges"]) for info, entry in shown.items()}
+    assert rows["rain-timestep"] == 4
     for info, entry in shown.items():
         sources = {
             f"{found['method']}.{found['parameter']}": found.get("i18n", {})
@@ -1618,7 +1617,7 @@ def test_the_explanations_show_exactly_the_ranges_the_programs_serve(tab: Tab) -
     }
     assert "A: od 0,005 do 0,45 km²" in words["kirpich.area_km2"]
     assert "A: od 170 do 70\u00a0000 km²" in words["giandotti.area_km2"]
-    # two ranges of the time step: each names its method
+    # the ranges of the time step: each names its method
     assert "Δt (scs): najwyżej 0,25·tp (" in words["scs.timestep_min"]
     assert "Długość szeregu N: co najmniej 30 lat" in words["flood_frequency.years"]
     assert "X: najwyżej 0,5" in words["muskingum.x"]
@@ -1653,7 +1652,7 @@ def test_the_explanations_check_hydrologs_ranges_against_the_watershed(
     # hydrograph, checked, and the rule of thumb of the other models (ADR-0058)
     notes.nth(2).get_by_role("button", name="objaśnienie").click()
     expect(title).to_have_text("Krok czasowy Δt")
-    expect(rows).to_have_count(2)
+    expect(rows).to_have_count(4)
     expect(rows.nth(0)).to_have_attribute("data-range", "scs.timestep_min")
     expect(rows.nth(0)).to_have_attribute("data-field", "timestep_min")
     expect(rows.nth(0)).to_have_class("ok")
@@ -1666,7 +1665,8 @@ def test_the_explanations_check_hydrologs_ranges_against_the_watershed(
     page.keyboard.press("Escape")
     expect(popover).to_be_hidden()
 
-    # Kerby–Kirpich: each of its ranges checked on the field it reads, all inside
+    # Kerby–Kirpich: each of its ranges checked on the field it reads, the slope of the
+    # overland flow outside
     field(page, "tc_method").select_option("kerby_kirpich")
     shows(page, *MOCKUP[("scs", "kerby_kirpich", "II")])
     page.locator(f"{LEFT} [data-block=tc] .info-btn").click()
@@ -1681,16 +1681,15 @@ def test_the_explanations_check_hydrologs_ranges_against_the_watershed(
         "items => items.map((item) => [item.dataset.range, item.dataset.field,"
         " item.className])"
     ) == [
-        [f"kerby_kirpich.{found['parameter']}", checked_field(found, EXAMPLE), "ok"]
+        [
+            f"kerby_kirpich.{found['parameter']}",
+            name := checked_field(found, EXAMPLE),
+            "warn" if name and leaves(found, EXAMPLE[name]) else "ok",
+        ]
         for found in ranges
     ]
-    page.keyboard.press("Escape")
-    expect(popover).to_be_hidden()
-    # Its confirmation in Wyniki opens the same explanation
-    note = notes.filter(has_text="Kerby–Kirpich:")
-    expect(note).to_contain_text("w zakresie stosowania.")
-    note.get_by_role("button", name="objaśnienie").click()
-    expect(title).to_have_text("Kerby–Kirpich: spływ po stoku i korytem")
+    # Hydrolog's notice puts it outside, so Wyniki confirms nothing of it
+    expect(notes.filter(has_text="Kerby–Kirpich:")).to_have_count(0)
 
 
 def test_the_fields_the_explanation_and_wyniki_agree_on_the_example(tab: Tab) -> None:

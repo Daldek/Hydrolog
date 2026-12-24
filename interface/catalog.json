@@ -120,11 +120,11 @@
               "value": "A"
             },
             {
-              "meaning": "Moderately low: typically sandy loam, loam, silt loam or silt.",
+              "meaning": "Moderately low: typically sandy loam.",
               "value": "B"
             },
             {
-              "meaning": "Moderately high: typically sandy clay loam, clay loam or silty clay loam.",
+              "meaning": "Moderately high: typically loam, silt loam, silt, sandy clay loam, clay loam or silty clay loam.",
               "value": "C"
             },
             {
@@ -141,8 +141,8 @@
               "description": "Hydrologiczna grupa gleby (HSG) wg USDA; HSG z danych glebowych liczą komendy grupy `soil`.",
               "enum": {
                 "A": "Mały potencjał odpływu: zwykle żwir, piasek lub piasek gliniasty bez gęstszej warstwy pod spodem.",
-                "B": "Umiarkowanie mały: zwykle glina piaszczysta, glina, pył gliniasty lub pył.",
-                "C": "Umiarkowanie duży: zwykle glina piaszczysto-ilasta, glina ilasta lub glina pylasto-ilasta.",
+                "B": "Umiarkowanie mały: zwykle glina piaszczysta.",
+                "C": "Umiarkowanie duży: zwykle glina, pył gliniasty, pył, glina piaszczysto-ilasta, glina ilasta lub glina pylasto-ilasta.",
                 "D": "Duży: zwykle ił piaszczysty, ił pylasty lub ił, albo płytka warstwa nieprzepuszczalna lub woda gruntowa (NEH 630 rozdz. 7)."
               }
             }
@@ -8608,7 +8608,7 @@
     },
     {
       "check": "soil hsg",
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "Classify each cell with the USDA texture triangle into HSG codes 1-4 = A-D, 0 = no data. Use for SoilGrids-like rasters; for one sample use `soil texture`. Inputs must share one grid (no resampling). Needs [raster]; data download is Kartograf.",
       "effects": {
         "destructive": true,
@@ -8632,8 +8632,8 @@
           "result": {
             "counts": {
               "A": 12,
-              "B": 12,
-              "C": 12,
+              "B": 0,
+              "C": 24,
               "D": 11,
               "nodata": 1
             },
@@ -8888,8 +8888,8 @@
     },
     {
       "check": null,
-      "computation_version": 2,
-      "description": "Classify clay, sand and silt contents with the USDA texture triangle (12 classes), then map the class to the SCS-CN group HSG. Use for one sample; for rasters use `soil hsg`. Give the amounts in % or in g/kg; another sum is an error. Groups: TR-55 App. A, but sandy loam B (TR-55 A, stricter), clay loam and silty clay loam C (TR-55 D, milder), as NEH 630 ch. 7; silt B.",
+      "computation_version": 3,
+      "description": "Classify clay, sand and silt contents with the USDA texture triangle (12 classes), then map the class to the SCS-CN group HSG. Use for one sample; for rasters use `soil hsg`. Give the amounts in % or in g/kg; another sum is an error. Groups by NEH 630 ch. 7; TR-55 App. A differs for sandy loam A (here B), loam and silt loam B (here C), clay loam and silty clay loam D (here C).",
       "effects": {
         "destructive": false,
         "idempotent": true,
@@ -8904,8 +8904,8 @@
         {
           "call": "hydrolog soil texture --clay 200 --sand 400 --silt 400",
           "result": {
-            "hsg": "B",
-            "hsg_code": 2,
+            "hsg": "C",
+            "hsg_code": 3,
             "texture_class": "loam",
             "texture_code": 4
           }
@@ -8926,7 +8926,7 @@
       "function": "hydrolog.operations.soil_texture",
       "i18n": {
         "pl": {
-          "description": "Klasyfikuje zawartości iłu, piasku i pyłu trójkątem uziarnienia USDA (12 klas), po czym przypisuje klasie grupę HSG metody SCS-CN. Dla jednej próbki; dla rastrów użyj `soil hsg`. Zawartości podaj w % albo w g/kg; inna suma to błąd. Grupy: TR-55 zał. A, ale glina piaszczysta B (TR-55 A, ostrzej), glina ilasta i pylasto-ilasta C (TR-55 D, łagodniej), jak NEH 630 rozdz. 7; pył B.",
+          "description": "Klasyfikuje zawartości iłu, piasku i pyłu trójkątem uziarnienia USDA (12 klas), po czym przypisuje klasie grupę HSG metody SCS-CN. Dla jednej próbki; dla rastrów użyj `soil hsg`. Zawartości podaj w % albo w g/kg; inna suma to błąd. Grupy wg NEH 630 rozdz. 7; TR-55 zał. A ma inne dla: glina piaszczysta A (tu B), glina i pył gliniasty B (tu C), glina ilasta i pylasto-ilasta D (tu C).",
           "rules": [
             "Podaj ił, piasek i pył wszystkie w % albo wszystkie w g/kg.",
             "Przekaż wynikowe `hsg` do `cn lookup` lub `cn weighted`."

@@ -4,6 +4,7 @@
 - Date: 2026-12-24
 - Builds on: [ADR-0051](0051-the-tr55-table-as-data-no-invented-fair-rows.md) (the TR-55 table as data)
 - Amends: [ADR-0066](0066-the-soil-texture-and-hsg-tables-as-data.md) (the group of loamy sand, the rows of `texture_hsg.csv`)
+- Amended by: [ADR-0088](0088-loam-silt-loam-and-silt-are-soil-group-c.md) (point 6: loam, silt loam and silt are group C)
 
 ## Context
 

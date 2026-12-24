@@ -176,9 +176,9 @@ class TestHsgFromRasters:
 
     def test_every_group_and_no_data_in_one_raster(self, tmp_path):
         """Test the classes of a mixed raster and the counts per class."""
-        clay = np.array([[50, 200, 300], [450, 0, 100]], dtype=np.int16)
-        sand = np.array([[900, 400, 300], [200, 0, 300]], dtype=np.int16)
-        silt = np.array([[50, 400, 400], [350, 0, 600]], dtype=np.int16)
+        clay = np.array([[50, 100, 300], [450, 0, 100]], dtype=np.int16)
+        sand = np.array([[900, 650, 300], [200, 0, 300]], dtype=np.int16)
+        silt = np.array([[50, 250, 400], [350, 0, 600]], dtype=np.int16)
         paths = [
             _write_raster(tmp_path / f"{n}.tif", a)
             for n, a in (("clay", clay), ("sand", sand), ("silt", silt))
@@ -187,9 +187,9 @@ class TestHsgFromRasters:
 
         result = hsg_from_rasters(*paths, out)
 
-        # sand A, loam B, clay loam C / clay D, all-zero gap, silt loam B
-        assert _read(out).tolist() == [[1, 2, 3], [4, 0, 2]]
-        assert result.counts == {"A": 1, "B": 2, "C": 1, "D": 1, "nodata": 1}
+        # sand A, sandy loam B, clay loam C / clay D, all-zero gap, silt loam C
+        assert _read(out).tolist() == [[1, 2, 3], [4, 0, 3]]
+        assert result.counts == {"A": 1, "B": 1, "C": 2, "D": 1, "nodata": 1}
         assert result.shape == (2, 3)
 
     def test_unit_of_the_inputs_does_not_matter(self, tmp_path):
@@ -885,6 +885,7 @@ class TestConcurrentWriters:
         assert errors == []
         with rasterio.open(FIXTURES / "hsg_result.tif") as reference:
             expected = reference.read(1)
+        expected[expected == 2] = 3  # the loam of version 1 of the table (ADR-0088)
         for output in outputs:
             raster = output.with_suffix(".tif")
             with rasterio.open(raster) as written:

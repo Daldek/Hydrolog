@@ -186,20 +186,18 @@ COMMANDS: tuple[Command, ...] = (
                 meanings={
                     "A": "Low runoff potential: typically gravel, sand, or loamy sand "
                     "without a denser layer below.",
-                    "B": "Moderately low: typically sandy loam, loam, silt loam or "
-                    "silt.",
-                    "C": "Moderately high: typically sandy clay loam, clay loam or "
-                    "silty clay loam.",
+                    "B": "Moderately low: typically sandy loam.",
+                    "C": "Moderately high: typically loam, silt loam, silt, sandy "
+                    "clay loam, clay loam or silty clay loam.",
                     "D": "High: typically sandy clay, silty clay or clay, or a shallow "
                     "restriction or water table (NEH 630 ch. 7).",
                 },
                 meanings_pl={
                     "A": "Mały potencjał odpływu: zwykle żwir, piasek lub piasek "
                     "gliniasty bez gęstszej warstwy pod spodem.",
-                    "B": "Umiarkowanie mały: zwykle glina piaszczysta, glina, pył "
-                    "gliniasty lub pył.",
-                    "C": "Umiarkowanie duży: zwykle glina piaszczysto-ilasta, glina "
-                    "ilasta lub glina pylasto-ilasta.",
+                    "B": "Umiarkowanie mały: zwykle glina piaszczysta.",
+                    "C": "Umiarkowanie duży: zwykle glina, pył gliniasty, pył, glina "
+                    "piaszczysto-ilasta, glina ilasta lub glina pylasto-ilasta.",
                     "D": "Duży: zwykle ił piaszczysty, ił pylasty lub ił, albo płytka "
                     "warstwa nieprzepuszczalna lub woda gruntowa (NEH 630 rozdz. 7).",
                 },

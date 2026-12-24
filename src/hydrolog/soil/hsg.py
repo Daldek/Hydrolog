@@ -51,8 +51,8 @@ __all__ = [
 #: Polish descriptions of the Hydrologic Soil Groups (as in Kartograf).
 HSG_DESCRIPTIONS: dict[str, str] = {
     "A": "Duża infiltracja - gleby piaszczyste, mały potencjał spływu",
-    "B": "Umiarkowana infiltracja - gleby gliniaste, umiarkowany spływ",
-    "C": "Mała infiltracja - gliny ilaste, duży spływ",
+    "B": "Umiarkowana infiltracja - gliny piaszczyste, umiarkowany spływ",
+    "C": "Mała infiltracja - gliny, pyły i gliny ilaste, duży spływ",
     "D": "Bardzo mała infiltracja - gleby ilaste, bardzo duży spływ",
 }
 
