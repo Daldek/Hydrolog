@@ -294,26 +294,33 @@ class TestFiles:
 
 
 def _observer_export(
-    path: Path, *, lines: list[str], terms: list[str], legacy: bool = False
+    path: Path,
+    *,
+    lines: list[str],
+    terms: list[str],
+    legacy: bool = False,
+    line_columns: bool = True,
 ) -> Path:
     """Write a daily series as Obserwator's ``series export`` does, with its lines.
 
     The values are ``daily_flows_3y.csv`` (three hydrological years); the columns
     ``attribution`` and ``terms_notice`` hold one line per row (DEV-20.5). ``legacy``
     writes an export of Obserwator 3.0.x, whose columns ``attribution_source`` and
-    ``attribution_processed`` before them hold the first two lines in the first row.
+    ``attribution_processed`` before them hold the first two lines in the first row;
+    without ``line_columns`` it has these two only, as before DEV-20.5.
     """
     rows = (FIXTURES / "daily_flows_3y.csv").read_text(encoding="utf-8").splitlines()
     old = ["attribution_source", "attribution_processed"] if legacy else []
-    out = [",".join(["date", "year", "Q [m3/s]", "Q_flag", *old, "attribution"])]
-    out[0] += ",terms_notice"
+    new = ["attribution", "terms_notice"] if line_columns else []
+    out = [",".join(["date", "year", "Q [m3/s]", "Q_flag", *old, *new])]
     for number, row in enumerate(rows[1:]):
         date, value = row.split(",")
         year = int(date[:4]) + (1 if date[5:7] in ("11", "12") else 0)
         pair = (lines[:2] if number == 0 else ["", ""]) if legacy else []
         line = lines[number] if number < len(lines) else ""
         term = terms[number] if number < len(terms) else ""
-        cells = [date, str(year), value, "value", *pair, line, term]
+        cells = [date, str(year), value, "value", *pair]
+        cells += [line, term] if line_columns else []
         out.append(",".join(f'"{cell}"' if "," in cell else cell for cell in cells))
     path.write_text("\r\n".join(out) + "\r\n", encoding="utf-8")
     return path
@@ -344,11 +351,19 @@ class TestResults:
         assert envelope["attribution"] == [IMGW_SOURCE, IMGW_PROCESSED]
         assert envelope["terms_notice"] == [TERMS_DANEPUBLICZNE]
 
-    def test_an_export_with_obserwators_two_columns_only_gets_the_terms(self):
+    def test_an_export_with_obserwators_two_columns_only_gets_the_terms(self, tmp_path):
         """An export made before the columns of DEV-20.5: S and P, the terms added."""
+        export = _observer_export(
+            tmp_path / "q_daily.csv",
+            lines=[IMGW_SOURCE, IMGW_PROCESSED],
+            terms=[],
+            legacy=True,
+            line_columns=False,
+        )
+
         envelope = hydrolog.run_command(
             "stats characteristic",
-            input_file=str(FIXTURES / "obserwator_series_export.csv"),
+            input_file=str(export),
             value_column="Q",
             date_column="date",
         ).to_dict()
@@ -426,13 +441,21 @@ class TestResults:
         assert envelope["attribution"] == [ATLAS_SOURCE]
         assert envelope["inputs"]["attribution"] == [ATLAS_SOURCE]
 
-    def test_the_human_output_prints_the_lines_before_the_notices(self, capsys):
+    def test_the_human_output_prints_the_lines_before_the_notices(
+        self, capsys, tmp_path
+    ):
+        export = _observer_export(
+            tmp_path / "q_daily.csv",
+            lines=[IMGW_SOURCE, IMGW_PROCESSED],
+            terms=[TERMS_DANEPUBLICZNE],
+        )
+
         code = main(
             [
                 "stats",
                 "characteristic",
                 "--input-file",
-                str(FIXTURES / "obserwator_series_export.csv"),
+                str(export),
                 "--value-column",
                 "Q",
                 "--date-column",
