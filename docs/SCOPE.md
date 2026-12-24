@@ -564,7 +564,7 @@ hydrolog/
 - NumPy >= 1.24
 - SciPy >= 1.10 (statistical distributions, gamma function, optimization - required since v0.7.0)
 - platformdirs >= 4.0 (the user config, data and state directories)
-- szkarpawa 0.5.0 and statystyk's next patch release (Git dependencies pinned at their candidate-26 commits before their release tags; [ADR-0080](decisions/0080-hydrolog-on-szkarpawa.md), [ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)); meteorolog 0.1.1 through 0.14.x only
+- szkarpawa 0.6.0 and statystyk 0.3.0 (Git dependencies pinned by their release tags; [ADR-0080](decisions/0080-hydrolog-on-szkarpawa.md), [ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)); meteorolog 0.1.1 through 0.14.x only
 
 **Optional (extras, `"hydrolog[...] @ git+https://github.com/Daldek/Hydrolog.git@v<version>"`):**
 - `raster`: rasterio >= 1.3 + pyproj >= 3.6 (commands `soil hsg` and `soil hsg-stats`, `hydrolog.soil.raster`)
@@ -663,9 +663,9 @@ print(f"Time to peak: {result.time_to_peak_min} min")
 | Library | Purpose | Required |
 |------------|-----|----------|
 | NumPy | Numerical computation | Yes |
-| szkarpawa | The framework of the Nogat computation tools: catalog model, envelope, error registry, CLI, MCP and REST servers (Nogat ECO-106, [ADR-0080](decisions/0080-hydrolog-on-szkarpawa.md)); pinned at a candidate-26 commit until the 0.5.0 release tag | Yes (since v0.13.0; its extras `mcp` and `server` follow Hydrolog's) |
+| szkarpawa | The framework of the Nogat computation tools: catalog model, envelope, error registry, CLI, MCP and REST servers (Nogat ECO-106, [ADR-0080](decisions/0080-hydrolog-on-szkarpawa.md)); pinned by its tag `v0.6.0` | Yes (since v0.13.0; its extras `mcp` and `server` follow Hydrolog's) |
 | SciPy | Gamma function (Nash IUH), statistical distributions (`statistics`) | Yes (since v0.7.0) |
-| statystyk | The general statistics that the hydrological statistics and the GUI's statistics use (Nogat ECO-108, [ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)); pinned at a candidate-26 commit until its next release tag | Yes (since v0.14.0) |
+| statystyk | The general statistics that the hydrological statistics and the GUI's statistics use (Nogat ECO-108, [ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)); pinned by its tag `v0.3.0` | Yes (since v0.14.0) |
 | Obserwator | IMGW data: measurement series (Hydrolog reads its CSV export) | No (files only; not a Python dependency) |
 | rasterio, pyproj | GeoTIFF rasters for HSG | No (extra `[raster]`) |
 | mcp | MCP server (Szkarpawa's) | No (extra `[mcp]`) |
