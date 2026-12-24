@@ -340,9 +340,10 @@ def _weights_from_parts(
         if part.get("cn") is None:
             raise option_error(
                 "parts",
-                "missing_option",
+                "missing_field",
                 f"Option 'parts[{index}]' needs 'cn'",
                 index=index,
+                field="cn",
             )
         kind = [key for key in ("area", "fraction") if part.get(key) is not None]
         if len(kind) != 1:

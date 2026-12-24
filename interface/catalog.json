@@ -9581,7 +9581,7 @@
       ],
       "examples": [
         {
-          "call": "hydrolog stats low-flow --input-file tests/fixtures/daily_flows_15y.csv --value-column Q --date-column date --return-periods 2,10,50",
+          "call": "hydrolog stats low-flow --input-file tests/fixtures/daily_flows_15y.csv --value-column Q --date-column date --return-periods-years 2,10,50",
           "result": {
             "hydrological_years": [
               2009,
@@ -9606,7 +9606,7 @@
           }
         },
         {
-          "call": "hydrolog stats low-flow --half-year-file tests/fixtures/station_half_years_15y.csv --return-periods 2,10 --confidence-level 0.95,0.68",
+          "call": "hydrolog stats low-flow --half-year-file tests/fixtures/station_half_years_15y.csv --return-periods-years 2,10 --confidence-level 0.95,0.68",
           "result": {
             "fisher_tippett": {
               "intervals": [
@@ -9834,9 +9834,10 @@
             }
           },
           "items": "number",
-          "name": "return_periods",
+          "name": "return_periods_years",
           "required": false,
-          "type": "array"
+          "type": "array",
+          "unit": "a"
         },
         {
           "description": "The hydrological years of the period (Nov–Oct, named after the year in which they end): `1991-2020`, `1991-`, `-2020` or `2024`; by default every year with a value. At least 30 years are recommended.",

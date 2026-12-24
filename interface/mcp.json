@@ -45,8 +45,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -434,8 +434,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -797,8 +797,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -1203,8 +1203,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -1593,8 +1593,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -1962,8 +1962,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -2307,8 +2307,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -2659,8 +2659,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -2988,8 +2988,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -3611,8 +3611,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -4076,8 +4076,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -4444,8 +4444,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -4798,8 +4798,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -5184,8 +5184,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -5697,8 +5697,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -6111,8 +6111,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -6709,8 +6709,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -7159,8 +7159,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -7593,8 +7593,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -8074,8 +8074,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -8528,8 +8528,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -9039,8 +9039,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -9790,8 +9790,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -10278,8 +10278,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -10688,8 +10688,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -11064,8 +11064,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -11428,8 +11428,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -11787,8 +11787,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -12186,8 +12186,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -12615,8 +12615,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -12916,7 +12916,7 @@
           {
             "date_column": "date",
             "input_file": "tests/fixtures/daily_flows_15y.csv",
-            "return_periods": [
+            "return_periods_years": [
               2,
               10,
               50
@@ -12929,7 +12929,7 @@
               0.68
             ],
             "half_year_file": "tests/fixtures/station_half_years_15y.csv",
-            "return_periods": [
+            "return_periods_years": [
               2,
               10
             ]
@@ -13016,7 +13016,7 @@
             ],
             "type": "string"
           },
-          "return_periods": {
+          "return_periods_years": {
             "default": [
               2.0,
               5.0,
@@ -13027,7 +13027,7 @@
               500.0,
               1000.0
             ],
-            "description": "Return periods T [years], each greater than 1; default 2, 5, 10, 20, 50, 100, 500, 1000.",
+            "description": "Return periods T [years], each greater than 1; default 2, 5, 10, 20, 50, 100, 500, 1000. [a]",
             "items": {
               "exclusiveMinimum": 1,
               "type": "number"
@@ -13082,8 +13082,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -13521,8 +13521,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -13909,8 +13909,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -14296,8 +14296,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -14651,8 +14651,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -15005,8 +15005,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -15359,8 +15359,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -15727,8 +15727,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -16074,8 +16074,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -16429,8 +16429,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -16796,8 +16796,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -17176,8 +17176,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -17609,8 +17609,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -17963,8 +17963,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -18353,8 +18353,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -18682,8 +18682,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {

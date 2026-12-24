@@ -8,7 +8,7 @@
         "input_file": "tests/fixtures/daily_flows_15y.csv",
         "value_column": "Q",
         "date_column": "date",
-        "return_periods": [
+        "return_periods_years": [
           2,
           10,
           50
@@ -163,7 +163,7 @@
       "name": "example-2",
       "options": {
         "half_year_file": "tests/fixtures/station_half_years_15y.csv",
-        "return_periods": [
+        "return_periods_years": [
           2,
           10
         ],
@@ -330,7 +330,7 @@
       "options": {
         "half_year_file": "half_years_stage.csv",
         "parameter": "H",
-        "return_periods": [
+        "return_periods_years": [
           2,
           10
         ]
@@ -580,7 +580,7 @@
             "Q_max_start": "2022-06-09"
           }
         ],
-        "return_periods": [
+        "return_periods_years": [
           2,
           10
         ]
@@ -608,7 +608,7 @@
         "value_column": "Q",
         "date_column": "date",
         "years": "2012-2020",
-        "return_periods": [
+        "return_periods_years": [
           2,
           10
         ],
@@ -739,7 +739,7 @@
         "input_file": "tests/fixtures/daily_flows_15y.csv",
         "value_column": "Q",
         "date_column": "date",
-        "return_periods": [
+        "return_periods_years": [
           0.5
         ]
       },
@@ -747,7 +747,7 @@
         "error": {
           "code": "validation_error",
           "details": {
-            "option": "return_periods",
+            "option": "return_periods_years",
             "reason": "out_of_range",
             "index": 0,
             "exclusive_minimum": 1,
@@ -755,7 +755,7 @@
           }
         }
       },
-      "sha256": "42c5359f8c003d766e517169127779399cc878a978b2d32533e85ee1b446ce2a"
+      "sha256": "c70bbb54ca7b42abf75c75f02db3f93627aa5754ae6fa4593f1c1dce9f68352d"
     },
     {
       "name": "error-too-few-minima",
@@ -1184,7 +1184,7 @@
             "Q_min_start": "2022-08-22"
           }
         ],
-        "return_periods": [
+        "return_periods_years": [
           2,
           10
         ]

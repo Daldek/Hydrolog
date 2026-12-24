@@ -8,7 +8,7 @@ każdego użytku, podręcznik nie rozpowszechnia: podaje polecenie, którym czyt
 
 Plik `kamiennik_opad_umowny.csv`: **dane umowne**. Położenia posterunków A–E (`x` na wschód, `y` na północ, układ
 PL-1992, EPSG:2180, w metrach) i sumy opadu `precipitation_mm` [mm] przyjęto do przykładu; nie są to pomiary ani
-położenia istniejących posterunków. Format opcji `--stations-file` polecenia `hydrolog precip areal`.
+położenia istniejących posterunków. Format opcji `--gauges-file` polecenia `hydrolog precip areal`.
 
 Pola wieloboków Thiessena i siatka IDW z przykładu 2.1 pochodzą z granicy zlewni Kamiennika po Świerzawę,
 wyznaczonej przez Hydrograf z numerycznego modelu terenu (37,2234 km², PL-1992). Wielobok posterunku to część zlewni

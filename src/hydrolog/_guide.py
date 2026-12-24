@@ -178,7 +178,7 @@ _FLOWS: Final[tuple[Flow, ...]] = (
                     "input_file": _SERIES,
                     "value_column": "Q",
                     "date_column": "date",
-                    "return_periods": [10, 50, 100],
+                    "return_periods_years": [10, 50, 100],
                 },
             ),
         ),

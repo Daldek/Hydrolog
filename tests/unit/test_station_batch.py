@@ -148,7 +148,7 @@ class TestHalfYearsInTheFrequencyCommands:
         envelope = run(
             "stats low-flow",
             half_year_file=str(station / HALF_YEARS_15Y),
-            return_periods=[2, 10],
+            return_periods_years=[2, 10],
         ).to_dict()
         result = envelope["result"]
         fitted = fit_fisher_tippett_minima(np.array(Q_MINIMA_15Y), np.array([2.0, 10]))

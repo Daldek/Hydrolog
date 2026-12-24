@@ -24,6 +24,7 @@ PROGRAM = Program(
     single=("--length-km", "8.2"),
     missing_file=("route", "lag", "--lag-min", "30", "--input-file", "none.csv"),
     write=("route", "lag", "--lag-min", "30", *INFLOW, "--output", "outflow.csv"),
+    box=("soil", "hsg-stats", "--hsg-file", RASTER, "--bbox", "1,2,3,4"),
 )
 
 
@@ -36,6 +37,7 @@ GONE = {
     "stats regime": ("first_year", "last_year"),
     "hydrometrics rating-curve": ("discharges",),
     "scs effective": ("values",),
+    "stats low-flow": ("return_periods",),
     "route lag": ("discharge_m3s", "initial_outflow_m3s"),
     "route level-pool": ("outflow_m3s",),
     "route muskingum-cunge": ("reference_discharge_m3s",),
