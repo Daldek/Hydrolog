@@ -25,6 +25,7 @@ from typing import Any, Final
 
 from szkarpawa.nogat_formulas import FormulaSpec, TierBSpec
 
+from hydrolog._warnings import SubstepsAdded
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.routing._checks import in_range, positive, whole_number
 from hydrolog.routing.formulas._shared import hec_hms
@@ -247,17 +248,15 @@ class MuskingumReach(Reach):
                 hint="Use a shorter hydrograph, a shorter time step or a longer K.",
             )
         count = _rule_of_thumb(self.k_min, step_min / substeps)
-        reaches = _reaches(count)
-        notice = RoutingNotice(
-            "substeps_added",
-            f"No whole number of sub-reaches keeps the weights of K = "
-            f"{self.k_min:g} min and X = {self.x:g} non-negative on a "
-            f"{step_min:g} min step. Each step was divided into {substeps} sub-steps "
-            f"of {step_min / substeps:g} min, with {reaches} of K / N: the inflow is "
-            "interpolated linearly and the outflow is read at the original ordinates, "
-            "so the volume balance has a sampling error.",
+        observation = SubstepsAdded(
+            timestep_min=step_min,
+            substeps=substeps,
+            substep_min=step_min / substeps,
+            k_min=self.k_min,
+            muskingum_x=self.x,
+            subreaches=count,
         )
-        return _Plan(count, substeps, (notice,))
+        return _Plan(count, substeps, (RoutingNotice.of(observation),))
 
     def _run(self, inflow: Hydrograph, initial_outflow_m3s: float) -> ReachRun:
         plan = self._plan(inflow.timestep_min, len(inflow))

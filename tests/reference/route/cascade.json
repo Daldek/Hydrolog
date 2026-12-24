@@ -1,6 +1,6 @@
 {
   "command": "route cascade",
-  "computation_version": 3,
+  "computation_version": 4,
   "cases": [
     {
       "name": "example-1",
@@ -48,11 +48,14 @@
         "notices": [
           {
             "level": "info",
-            "code": "tail_extended"
+            "code": "tail_extended",
+            "details": {
+              "extension_min": 90.0
+            }
           }
         ]
       },
-      "sha256": "da7e13df4506dfda5ef213c4c32e4cd14ad46a419c9f8e98143c475bd485dad7"
+      "sha256": "40b0409d449f7733bbccd6d24969c02be29260c8050f9f6c47d0f627a86250b2"
     },
     {
       "name": "example-2",
@@ -149,11 +152,14 @@
         "notices": [
           {
             "level": "info",
-            "code": "tail_extended"
+            "code": "tail_extended",
+            "details": {
+              "extension_min": 660.0
+            }
           }
         ]
       },
-      "sha256": "1b1006bd3a92c759b12f7e9c89d48e3d42aee4478db8308b3adbe3762591972d"
+      "sha256": "5054586f8fdc2adc668f52dfae8387acba3cf101f23f3e134175094cfbf92b4a"
     },
     {
       "name": "check",

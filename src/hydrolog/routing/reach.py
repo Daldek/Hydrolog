@@ -24,9 +24,10 @@ from typing import Any, ClassVar, Final, Literal
 
 import numpy as np
 from numpy.typing import NDArray
-from szkarpawa import JsonResultMixin
+from szkarpawa import JsonResultMixin, SzkarpawaWarning
 from szkarpawa.nogat_formulas import Constant, FormulaSpec, Source, TierBSpec
 
+from hydrolog._warnings import TailExtended, TailTruncated
 from hydrolog.exceptions import CalculationError, InvalidParameterError
 from hydrolog.routing._reading import constructor_defaults
 from hydrolog.routing._registry import Registry
@@ -77,14 +78,23 @@ class RoutingNotice:
     level : {"info", "warning"}
         ``"warning"`` when the result may not be what the caller wants.
     details : dict or None
-        The values in the message by name, for a notice that has them
-        (``junction_tail_held``).
+        The values in the message by name; ``None`` for a warning of another library.
     """
 
     code: str
     message: str
     level: NoticeLevel = "info"
     details: dict[str, Any] | None = None
+
+    @classmethod
+    def of(cls, observation: SzkarpawaWarning) -> RoutingNotice:
+        """Return the notice of an observation: its code, message, level and details."""
+        return cls(
+            observation.code(),
+            str(observation),
+            observation.level,
+            observation.details or None,
+        )
 
 
 @dataclass(frozen=True)
@@ -402,21 +412,10 @@ class Reach(ABC):
         notices = list(run.notices)
         step = inflow.timestep_min
         if steps > 0:
-            notices.append(
-                RoutingNotice(
-                    "tail_extended",
-                    f"The time axis was extended by {steps * step:g} min after the "
-                    "last inflow ordinate, which is held, for the outflow to settle.",
-                )
-            )
+            notices.append(RoutingNotice.of(TailExtended(extension_min=steps * step)))
         if truncated:
             notices.append(
-                RoutingNotice(
-                    "tail_truncated",
-                    "The outflow had not settled to within 0.1 % of the inflow peak "
-                    f"at the end of the series ({extended.duration_min:g} min).",
-                    "warning",
-                )
+                RoutingNotice.of(TailTruncated(duration_min=extended.duration_min))
             )
         return RoutingResult(
             model=self.model,
