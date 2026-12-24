@@ -59,7 +59,7 @@ Regulamin danych IMGW-PIB: https://danepubliczne.imgw.pl/regulations
 
 ## Kaczawa — Świerzawa (IMGW-PIB 151150170)
 
-Pliki (rozdziały 7 i 8):
+Pliki (rozdziały 8 i 12):
 
 - `kaczawa_swierzawa_Q_dobowe_1961_2025.csv` — przepływ średni dobowy Q [m³/s], kolumny `date`, `year`
   (rok hydrologiczny), `Q [m3/s]`, `Q_flag` i kolumny atrybucji; lata hydrologiczne 1961–2025

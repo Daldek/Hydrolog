@@ -68,7 +68,7 @@ jest płaski; nie bierze pod uwagę ani położenia posterunków względem zlewn
 
 <a id="spec-areal_mean_precipitation"></a>
 
-> **Opad obszarowy jako średnia arytmetyczna z posterunków** · specyfikacja [`areal_mean_precipitation`](../FORMULAS.md#areal_mean_precipitation) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Opad obszarowy jako średnia arytmetyczna z posterunków** · Hydrolog, specyfikacja [`areal_mean_precipitation`](../FORMULAS.md#areal_mean_precipitation) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > \bar{P} = \frac{1}{n}\sum_{i=1}^{n} P_i
@@ -116,7 +116,7 @@ zrezygnował z niej przy mapach PMAXTP, bo wiele punktów pomiarowych leży w te
 
 <a id="spec-thiessen_precipitation"></a>
 
-> **Opad obszarowy metodą wieloboków Thiessena** · specyfikacja [`thiessen_precipitation`](../FORMULAS.md#thiessen_precipitation) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Opad obszarowy metodą wieloboków Thiessena** · Hydrolog, specyfikacja [`thiessen_precipitation`](../FORMULAS.md#thiessen_precipitation) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > \bar{P} = \frac{\sum_i A_i P_i}{\sum_i A_i},\quad w_i = \frac{A_i}{\sum_j A_j}
@@ -174,7 +174,7 @@ a pojedynczy punkt w `--target-x` i `--target-y`.
 
 <a id="spec-idw_precipitation"></a>
 
-> **Opad w punkcie metodą odwrotnych odległości (IDW) z posterunków** · specyfikacja [`idw_precipitation`](../FORMULAS.md#idw_precipitation) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Opad w punkcie metodą odwrotnych odległości (IDW) z posterunków** · Hydrolog, specyfikacja [`idw_precipitation`](../FORMULAS.md#idw_precipitation) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > P = \sum_i w_i P_i,\quad w_i = \frac{d_i^{-p}}{\sum_j d_j^{-p}},\quad d_i = \sqrt{(x_i - x)^2 + (y_i - y)^2}
@@ -229,7 +229,7 @@ a pojedynczy punkt w `--target-x` i `--target-y`.
 
 <a id="spec-idw_grid_mean"></a>
 
-> **Opad obszarowy jako średnia oszacowań IDW w węzłach siatki** · wzór grupy B `idw_grid_mean` (Tier B, CMP-2.2)
+> **Opad obszarowy jako średnia oszacowań IDW w węzłach siatki** · Hydrolog, wzór grupy B [`idw_grid_mean`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
 > **Definicja:** opad obszarowy zlewni jako średnia arytmetyczna oszacowań IDW (`idw_precipitation`) w punktach siatki (źr. 1)
 >
@@ -256,7 +256,7 @@ umowną, dla której średnia granic równa się oszacowanemu opadowi pasa ([ADR
 
 <a id="spec-isohyet_precipitation"></a>
 
-> **Opad obszarowy metodą izohiet** · specyfikacja [`isohyet_precipitation`](../FORMULAS.md#isohyet_precipitation) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Opad obszarowy metodą izohiet** · Hydrolog, specyfikacja [`isohyet_precipitation`](../FORMULAS.md#isohyet_precipitation) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > \bar{P} = \frac{\sum_i A_i \frac{v_i + v_{i+1}}{2}}{\sum_i A_i}
@@ -545,7 +545,7 @@ zwykle niższe kulminacje niż deszcze ze szczytem.
 
 <a id="spec-block_hyetograph"></a>
 
-> **Blokowy hietogram projektowy (o stałym natężeniu)** · specyfikacja [`block_hyetograph`](../FORMULAS.md#block_hyetograph) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
+> **Blokowy hietogram projektowy (o stałym natężeniu)** · Hydrolog, specyfikacja [`block_hyetograph`](../FORMULAS.md#block_hyetograph) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
 >
 > $$
 > P_j = \frac{P}{n},\quad n = \frac{T_d}{\Delta t},\quad t_j = j\,\Delta t
@@ -617,7 +617,7 @@ zawsze 1/2, 1 i 1/2, niezależnie od $r$.
 
 <a id="spec-triangular_hyetograph"></a>
 
-> **Trójkątny hietogram projektowy Yena i Chowa: całki trójkąta w blokach** · specyfikacja [`triangular_hyetograph`](../FORMULAS.md#triangular_hyetograph) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Trójkątny hietogram projektowy Yena i Chowa: całki trójkąta w blokach** · Hydrolog, specyfikacja [`triangular_hyetograph`](../FORMULAS.md#triangular_hyetograph) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > h = \frac{2P}{T_d},\quad t_a = r\,T_d,\quad F(u) = \begin{cases} u^2/r & u \le r \\ 1 - (1-u)^2/(1-r) & u > r \end{cases},\quad P_j = P\left[F\left(\tfrac{j}{n}\right) - F\left(\tfrac{j-1}{n}\right)\right]
@@ -704,7 +704,7 @@ nie ma źródła.
 
 <a id="spec-beta_hyetograph"></a>
 
-> **Hietogram projektowy Beta: całki gęstości rozkładu beta w blokach** · specyfikacja [`beta_hyetograph`](../FORMULAS.md#beta_hyetograph) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
+> **Hietogram projektowy Beta: całki gęstości rozkładu beta w blokach** · Hydrolog, specyfikacja [`beta_hyetograph`](../FORMULAS.md#beta_hyetograph) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
 >
 > $$
 > P_j = P\left[I_{j/n}(\alpha, \beta) - I_{(j-1)/n}(\alpha, \beta)\right],\quad I_u(\alpha, \beta) = \frac{1}{B(\alpha, \beta)}\int_0^u s^{\alpha - 1}(1 - s)^{\beta - 1}\,ds
@@ -796,7 +796,7 @@ polskiej normy rozstrzygającej ten wybór nie znaleziono. Sposób interpolacji 
 
 <a id="spec-euler_ii_hyetograph"></a>
 
-> **Deszcz modelowy Eulera typu II według ATV-DVWK-A 118 z krzywej wysokość–czas trwania** · specyfikacja [`euler_ii_hyetograph`](../FORMULAS.md#euler_ii_hyetograph) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Deszcz modelowy Eulera typu II według ATV-DVWK-A 118 z krzywej wysokość–czas trwania** · Hydrolog, specyfikacja [`euler_ii_hyetograph`](../FORMULAS.md#euler_ii_hyetograph) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > \Delta h_j = h(j\,\Delta t) - h((j-1)\,\Delta t),\quad k = \lfloor 0{,}3\,n \rfloor,\quad P_{k-i} = \Delta h_{i+1}\ (i = 0..k),\quad P_{i-1} = \Delta h_i\ (i = k+2..n)
@@ -871,7 +871,7 @@ polskiej normy rozstrzygającej ten wybór nie znaleziono. Sposób interpolacji 
 
 <a id="spec-depth_duration_interpolation"></a>
 
-> **Interpolacja krzywej wysokość–czas trwania** · wzór grupy B `depth_duration_interpolation` (Tier B, CMP-2.2)
+> **Interpolacja krzywej wysokość–czas trwania** · Hydrolog, wzór grupy B [`depth_duration_interpolation`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
 > **Definicja:** wysokość krzywej wysokość–czas trwania dla czasu trwania między dwoma jej punktami D_i <= D <= D_(i+1): h = h_i + (h_(i+1) - h_i) ln(D / D_i) / ln(D_(i+1) / D_i); czas trwania odległy od punktu o mniej niż 1e-9 przyjmuje jego wysokość; poza krzywą wartości nie ma (źr. 1)
 >

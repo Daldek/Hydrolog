@@ -31,6 +31,7 @@ In the GUI, choose **Hydrogram zlewni** for a watershed hydrograph or **Kalkulat
 
 - [Usage guide](https://github.com/Daldek/Hydrolog/blob/main/docs/USAGE.md): tasks, command catalog, Python, MCP, REST and the web GUI.
 - [In-app guide](https://github.com/Daldek/Hydrolog/blob/main/src/hydrolog/gui/web/guide/index.html) (Polish): „Instrukcja” in the GUI's top bar.
+- [Handbook of applied hydrology](https://github.com/Daldek/Hydrolog/blob/main/docs/podrecznik/README.md) (Polish, CC BY 4.0): the methods, formulas and commands of Hydrolog, Statystyk and Meteorolog.
 - [Changelog](https://github.com/Daldek/Hydrolog/blob/main/docs/CHANGELOG.md).
 - [Licence](https://github.com/Daldek/Hydrolog/blob/main/LICENSE).
 

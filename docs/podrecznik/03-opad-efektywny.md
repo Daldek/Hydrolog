@@ -83,7 +83,7 @@ milimetrach przez dokładne przeliczenie cala.
 
 <a id="spec-scs_cn_retention"></a>
 
-> **Retencja maksymalna S w metodzie SCS-CN** · specyfikacja [`scs_cn_retention`](../FORMULAS.md#scs_cn_retention) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Retencja maksymalna S w metodzie SCS-CN** · Hydrolog, specyfikacja [`scs_cn_retention`](../FORMULAS.md#scs_cn_retention) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > S = 25{,}4\left(\frac{1000}{CN} - 10\right)
@@ -145,7 +145,7 @@ jej nie przekraczając (NEH 630, rozdz. 10, wzór 10-16).
 
 <a id="spec-scs_cn_runoff"></a>
 
-> **Odpływ bezpośredni z opadu według metody SCS-CN** · specyfikacja [`scs_cn_runoff`](../FORMULAS.md#scs_cn_runoff) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Odpływ bezpośredni z opadu według metody SCS-CN** · Hydrolog, specyfikacja [`scs_cn_runoff`](../FORMULAS.md#scs_cn_runoff) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > Q(P) = \begin{cases} \dfrac{(P - I_a)^2}{P - I_a + S} & P > I_a \\ 0 & P \le I_a \end{cases},\quad I_a = \lambda S,\quad q_i = Q(P_i) - Q(P_{i-1}),\quad C = \frac{Q}{P}
@@ -325,7 +325,7 @@ CN.
 
 <a id="spec-tr55_cn"></a>
 
-> **Liczba CN kompleksu glebowo-roślinnego z tablic TR-55** · specyfikacja [`tr55_cn`](../FORMULAS.md#tr55_cn) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Liczba CN kompleksu glebowo-roślinnego z tablic TR-55** · Hydrolog, specyfikacja [`tr55_cn`](../FORMULAS.md#tr55_cn) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > CN = T(\text{pokrycie terenu}, \text{stan hydrologiczny}, \text{HSG})
@@ -502,7 +502,7 @@ ułamkowy i tak przekazuje się go dalej, bez zaokrąglania.
 
 <a id="spec-weighted_cn"></a>
 
-> **Liczba CN ważona powierzchnią** · wzór grupy B `weighted_cn` (Tier B, CMP-2.2)
+> **Liczba CN ważona powierzchnią** · Hydrolog, wzór grupy B [`weighted_cn`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
 > **Definicja:** CN_w = sum(A_j CN_j) / sum(A_j), średnia ważona powierzchnią liczb CN części zlewni (źr. 1)
 >
@@ -579,7 +579,7 @@ do retencji w warunkach II, i zaokrągla wynik do liczby całkowitej, jak tabela
 
 <a id="spec-scs_cn_amc"></a>
 
-> **Liczba CN dla warunków wilgotnościowych poprzedzających I lub III (Hawkins i in. 1985)** · specyfikacja [`scs_cn_amc`](../FORMULAS.md#scs_cn_amc) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Liczba CN dla warunków wilgotnościowych poprzedzających I lub III (Hawkins i in. 1985)** · Hydrolog, specyfikacja [`scs_cn_amc`](../FORMULAS.md#scs_cn_amc) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > CN_x = \operatorname{round}\frac{CN}{k_x + (1 - k_x)\,CN/100},\quad k_{I} = 2{,}281,\ k_{III} = 0{,}427
@@ -740,7 +740,7 @@ granicą włączoną albo wyłączoną tak, jak brzmi tekst podręcznika ([ADR-0
 
 <a id="spec-usda_texture"></a>
 
-> **Klasa uziarnienia gleby USDA według zawartości iłu, piasku i pyłu** · specyfikacja [`usda_texture`](../FORMULAS.md#usda_texture) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Klasa uziarnienia gleby USDA według zawartości iłu, piasku i pyłu** · Hydrolog, specyfikacja [`usda_texture`](../FORMULAS.md#usda_texture) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > \mathrm{class} = C \iff \exists j\ \forall (a, b, c, \sim, k) \in T_{C,j}:\ 100\,(a\,m_\mathrm{clay} + b\,m_\mathrm{sand} + c\,m_\mathrm{silt}) \sim k\,(m_\mathrm{clay} + m_\mathrm{sand} + m_\mathrm{silt})
@@ -895,7 +895,7 @@ przekształconych (np. przy urbanizacji), uzupełniona o typowe uziarnienie grup
 
 <a id="spec-texture_hsg"></a>
 
-> **Grupa hydrologiczna gleby według klasy uziarnienia USDA** · specyfikacja [`texture_hsg`](../FORMULAS.md#texture_hsg) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Grupa hydrologiczna gleby według klasy uziarnienia USDA** · Hydrolog, specyfikacja [`texture_hsg`](../FORMULAS.md#texture_hsg) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > \mathrm{HSG} = G(\mathrm{class})
@@ -978,7 +978,7 @@ Polski ok. 2,5 raza większe od rzeczywistego, w EPSG:2180 różni się od niego
 
 <a id="spec-hsg_of_amounts"></a>
 
-> **Grupa hydrologiczna gleby z zawartości iłu, piasku i pyłu** · wzór grupy B `hsg_of_amounts` (Tier B, CMP-2.2)
+> **Grupa hydrologiczna gleby z zawartości iłu, piasku i pyłu** · Hydrolog, wzór grupy B [`hsg_of_amounts`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
 > **Definicja:** grupa ze specyfikacji `texture_hsg` dla klasy ze specyfikacji `usda_texture`, komórka po komórce, w postaci kodu rastra 1-4 dla A-D (źr. 1)
 >
@@ -996,7 +996,7 @@ Polski ok. 2,5 raza większe od rzeczywistego, w EPSG:2180 różni się od niego
 
 <a id="spec-usda_texture_codes"></a>
 
-> **Kody klas uziarnienia USDA w rastrze** · wzór grupy B `usda_texture_codes` (Tier B, CMP-2.2)
+> **Kody klas uziarnienia USDA w rastrze** · Hydrolog, wzór grupy B [`usda_texture_codes`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
 > **Definicja:** klasa ze specyfikacji `usda_texture`, komórka po komórce, w postaci jej kodu 1-12 (`TEXTURE_CLASSES`) (źr. 1)
 >
@@ -1014,7 +1014,7 @@ Polski ok. 2,5 raza większe od rzeczywistego, w EPSG:2180 różni się od niego
 
 <a id="spec-texture_hsg_codes"></a>
 
-> **Kody grup hydrologicznych gleby z kodów klas uziarnienia** · wzór grupy B `texture_hsg_codes` (Tier B, CMP-2.2)
+> **Kody grup hydrologicznych gleby z kodów klas uziarnienia** · Hydrolog, wzór grupy B [`texture_hsg_codes`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
 > **Definicja:** grupa ze specyfikacji `texture_hsg` dla każdego kodu uziarnienia, w postaci kodu rastra 1-4 dla A-D (źr. 1)
 >

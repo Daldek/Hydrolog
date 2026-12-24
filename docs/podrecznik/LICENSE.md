@@ -24,7 +24,7 @@ Przy każdym wykorzystaniu podaj:
 
 ## Czego licencja nie obejmuje
 
-Kod Hydrologa, w tym specyfikacje wzorów, z których powstają ramki generowane, i skrypt
-`scripts/generate_handbook.py`, pozostaje na licencji MIT ([LICENSE](../../LICENSE)).
+Kod Hydrologa, Statystyka i Meteorologa, w tym specyfikacje wzorów, z których powstają ramki generowane, i
+skrypt `scripts/generate_handbook.py`, pozostaje na licencji MIT ([LICENSE](../../LICENSE)).
 Prawa do cytowanych prac pozostają przy ich autorach i wydawcach; podręcznik podaje je
 w bibliografii.

@@ -50,10 +50,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Dependencies
 
+- Meteorolog joins the development group, for the handbook's frames; installing Hydrolog does not bring it.
 - **BREAKING: Obserwator is no longer a dependency** of the extras `server`, `gui` and `all`, nor are the packages only it brought (`httpx`, `pydantic-settings`, …); install Obserwator to fetch PMAXTP.
 
 ### Documentation
 
+- **The Polish handbook ([podrecznik](podrecznik/README.md)) is whole again**: the chapters on flood frequency, on homogeneity and trend and on the meteorological indices, and the sections on the duration curve, seasonality and harmonics, are back with the formulas and commands of Statystyk and Meteorolog that compute them now; since 0.14.0 they pointed at the handbook of 0.13.0. The text follows today's rules: a year counts from 300 days with a value, a code of a gap is refused, and the notices say when a test or a fit proves nothing. Each frame names its tool. The numerical examples of chapters 7, 10 and 11 are not part of it yet.
 - [USAGE](USAGE.md#running-it-as-a-service-behind-a-proxy) says what the web GUI needs as a service in a few sentences; the ready-made systemd unit, the commands that update a checkout and the check of a started service are removed.
 - The Euler type II spec gives Kaźmierczak and Kotowski's rule as they state it (the peak starts at 0.3 of the duration rounded to 5 min) and says that Hydrolog has rounded down since 0.9.0; errata in [ADR-0052](decisions/0052-the-time-of-concentration-formulas-by-specs.md) (the two ranges of slopes) and [ADR-0066](decisions/0066-the-soil-texture-and-hsg-tables-as-data.md) (the group of loamy sand by NEH 630 table 7-1). The handbook's comparison of the methods for Kamiennik (4.10) shows the new notices.
 

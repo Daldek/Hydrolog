@@ -127,6 +127,9 @@ dev = [
     # versions of Nogat's release set (CMP-8.3).
     "hypothesis>=6.170.15",
     "mutmut>=3.8.1",
+    # The handbook docs/podrecznik/ shows Meteorolog's formulas from their specs
+    # (scripts/generate_handbook.py, Nogat DOC-1.2); nothing Hydrolog installs needs it.
+    "meteorolog @ git+https://github.com/Daldek/Meteorolog@v0.2.0",
 ]
 
 [tool.ruff]

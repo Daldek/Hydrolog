@@ -1,21 +1,26 @@
 """Fill the generated fragments of the handbook from the formula specs (Nogat CMP-2.7).
 
 The handbook ``docs/podrecznik/`` (Polish, CC BY 4.0) reproduces the equations,
-constants and ranges of Hydrolog's formulas only through fragments generated from their
-specs. A fragment lies between two markers, each alone on its line and outside a code
+constants and ranges of the formulas of Hydrolog, Statystyk and Meteorolog only through
+fragments generated from the specs of the tool that computes them (Nogat DOC-1.2). A
+fragment lies between two markers, each alone on its line and outside a code
 fence; an author writes the pair empty and this script fills it:
 
 ``<!-- spec:NAME -->`` ... ``<!-- /spec:NAME -->``
     The formula ``NAME``: a Tier A spec (``formulas/<NAME>.toml``) with its equation,
     inputs, outputs, constraints, constants, conventions, assumptions, validation,
     ``formula_version``, status and sources; or a Tier B formula of
-    ``docs/FORMULAS.md`` with its definition, convention, constants and source.
+    ``docs/FORMULAS.md`` with its definition, convention, constants and source. The
+    frame names its tool and links that tool's ``docs/FORMULAS.md``. A name that two
+    tools have is the formula of the first of them in ``TOOLS``; the other's is
+    ``TOOL/NAME``, for example ``meteorolog/seasonality_index``.
 ``<!-- spec-table:NAME -->`` ... ``<!-- /spec-table:NAME -->``
-    The published tables of the spec ``NAME`` (CMP-2.5), row by row from their files.
+    The published tables of Hydrolog's spec ``NAME`` (CMP-2.5), row by row from their
+    files.
 ``<!-- generated:KIND -->`` ... ``<!-- /generated:KIND -->``
     An index of the handbook: the ``symbols`` and ``units`` of the formulas it shows,
-    those ``formulas`` with their status and evidence, and the catalog's ``commands``
-    with the chapters whose text runs them.
+    those ``formulas`` with their status and evidence, and the ``commands`` of the
+    tools' catalogs with the chapters whose text runs them.
 
 The Polish texts are kept in ``docs/podrecznik/_specs_pl.toml``: per formula a title
 and the meaning of each input, output, constant and constraint, the conventions,
@@ -52,6 +57,11 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
+import meteorolog.tool
+import statystyk.tool
+from szkarpawa import Tool
+
+import hydrolog.tool
 from hydrolog.nogat_formulas import (
     Constant,
     FormulaSpec,
@@ -61,16 +71,25 @@ from hydrolog.nogat_formulas import (
     TierBSpec,
     Variable,
 )
-from hydrolog.tool import TOOL
 
 ROOT = Path(__file__).resolve().parent.parent
 HANDBOOK = ROOT / "docs" / "podrecznik"
 POLISH = "_specs_pl.toml"
 SCRIPT = "scripts/generate_handbook.py"
+TOOLS: tuple[Tool, ...] = (
+    hydrolog.tool.TOOL,
+    statystyk.tool.TOOL,
+    meteorolog.tool.TOOL,
+)
+"""The tools whose formulas the handbook teaches; Hydrolog, its home, is the first."""
+
 INDEXES = ("symbols", "units", "formulas", "commands")
 """The kinds of ``<!-- generated:KIND -->`` fragments."""
 
-_MARKER = re.compile(r"<!--\s*(/?)(spec|spec-table|generated):([a-z][a-z0-9_]*)\s*-->")
+_MARKER = re.compile(
+    r"<!--\s*(/?)(spec|spec-table|generated):"
+    r"([a-z][a-z0-9_]*(?:/[a-z][a-z0-9_]*)?)\s*-->"
+)
 _LIKE_MARKER = re.compile(r"<!--\s*/?\s*(spec|spec-table|generated)\s*:")
 _FENCE = re.compile(r"`{3,}|~{3,}")
 _DIGITS = re.compile(r"[0-9]+")
@@ -297,11 +316,21 @@ def _value_problems(where: str, english: object, polish: object) -> list[str]:
     return problems
 
 
-def entry_problems(item: FormulaSpec | TierBSpec, entry: object) -> list[str]:
+def _section(name: str, item: FormulaSpec | TierBSpec) -> str:
+    """Return the table of ``_specs_pl.toml`` that holds a formula's Polish entry."""
+    section = "rules" if isinstance(item, TierBSpec) else "formulas"
+    return f'{section}."{name}"' if "/" in name else f"{section}.{name}"
+
+
+def entry_problems(
+    name: str, item: FormulaSpec | TierBSpec, entry: object
+) -> list[str]:
     """Return what is missing, unknown or stale in a formula's Polish entry.
 
     Parameters
     ----------
+    name : str
+        The name a fragment shows the formula by.
     item : FormulaSpec or TierBSpec
         The formula.
     entry : object
@@ -313,8 +342,7 @@ def entry_problems(item: FormulaSpec | TierBSpec, entry: object) -> list[str]:
         Empty when the entry translates every text of the formula, keeps their
         numbers and carries the fingerprint of the formula's English texts.
     """
-    section = "rules" if isinstance(item, TierBSpec) else "formulas"
-    where = f"{POLISH} [{section}.{item.name}]"
+    where = f"{POLISH} [{_section(name, item)}]"
     if not isinstance(entry, dict):
         return [f"{where}: not a table"]
     expected = _expected(item)
@@ -330,20 +358,20 @@ def entry_problems(item: FormulaSpec | TierBSpec, entry: object) -> list[str]:
         problems.append(
             f"{where}: translated from other English texts of the spec (en_sha256 "
             f"{entry.get('en_sha256')!r}); review the Polish texts against "
-            f"formulas/{item.name}.toml or docs/FORMULAS.md and set "
+            f"formulas/{item.name}.toml or docs/FORMULAS.md of the tool of "
+            f"{item.function} and set "
             f'en_sha256 = "{wanted}"'
         )
     return problems
 
 
-def template(item: FormulaSpec | TierBSpec) -> str:
+def template(name: str, item: FormulaSpec | TierBSpec) -> str:
     """Return the entry of ``_specs_pl.toml`` to fill for a formula.
 
     Each key comes with its English text as a comment; the fingerprint is the one of
     the spec as it is.
     """
-    section = "rules" if isinstance(item, TierBSpec) else "formulas"
-    head = f"{section}.{item.name}"
+    head = _section(name, item)
     lines = [f"[{head}]", f'en_sha256 = "{fingerprint(item)}"']
     tables: list[str] = []
     hints = _hints(item)
@@ -493,31 +521,45 @@ class Handbook:
         The text of each Markdown file of the handbook.
     polish : Mapping[str, Any]
         The Polish texts, ``_specs_pl.toml``.
-    formulas, rules : Mapping
-        The Tier A specs and the Tier B formulas by name.
-    commands : sequence of (str, str)
-        The catalog's commands: the name and its Polish summary.
+    tools : sequence of Tool
+        The tools whose formulas and commands the handbook shows.
     root : Path
-        The project, where the specs' table files are.
+        The project of the first tool, where its specs' table files are.
+    formulas, rules : Mapping
+        The Tier A specs and the Tier B formulas of the tools by the name a fragment
+        shows them by: ``TOOL/NAME`` where an earlier tool has ``NAME``.
     """
 
     files: Mapping[Path, str]
     polish: Mapping[str, Any]
-    formulas: Mapping[str, FormulaSpec]
-    rules: Mapping[str, TierBSpec]
-    commands: Sequence[tuple[str, str]]
+    tools: Sequence[Tool]
     root: Path = ROOT
+    formulas: dict[str, FormulaSpec] = field(init=False)
+    rules: dict[str, TierBSpec] = field(init=False)
+    _tools: dict[str, Tool] = field(init=False, repr=False)
     _fragments: dict[Path, list[Fragment]] = field(init=False, repr=False)
     _marker_problems: list[str] = field(init=False, repr=False)
 
     def __post_init__(self) -> None:
-        """Find the fragments of every file."""
+        """Name the formulas of the tools and find the fragments of every file."""
+        self.formulas, self.rules, self._tools = {}, {}, {}
+        for tool in self.tools:
+            for spec in tool.formula_specs():
+                self.formulas[self._claim(spec.name, tool)] = spec
+            for rule in tool.tier_b():
+                self.rules[self._claim(rule.name, tool)] = rule
         self._fragments = {}
         self._marker_problems = []
         for path, text in self.files.items():
             found, problems = fragments(path, text)
             self._fragments[path] = found
             self._marker_problems += problems
+
+    def _claim(self, name: str, tool: Tool) -> str:
+        """Return the name a formula of a tool is shown by, and note its tool."""
+        shown = f"{tool.name}/{name}" if name in self._tools else name
+        self._tools[shown] = tool
+        return shown
 
     # --- what the fragments name -------------------------------------------------
 
@@ -539,8 +581,16 @@ class Handbook:
         if item.kind == "spec":
             return item.name in self.formulas or item.name in self.rules
         if item.kind == "spec-table":
-            return bool(item.name in self.formulas and self.formulas[item.name].tables)
+            return item.name in self._tabled()
         return item.name in INDEXES
+
+    def _tabled(self) -> list[str]:
+        """Return the specs with published tables, whose files are in this project."""
+        return [
+            name
+            for name, spec in self.formulas.items()
+            if spec.tables and self._tools[name] is self.tools[0]
+        ]
 
     def name_problems(self) -> list[str]:
         """Return the fragments whose name is no formula, table or index."""
@@ -551,11 +601,13 @@ class Handbook:
             if item.kind == "spec":
                 problems.append(
                     f"{item.where()}: no formula {item.name!r}: neither a Tier A spec "
-                    "(formulas/<name>.toml) nor a Tier B formula of docs/FORMULAS.md"
+                    "(formulas/<name>.toml) nor a Tier B formula of docs/FORMULAS.md "
+                    f"of {', '.join(tool.title for tool in self.tools)}"
                 )
             elif item.kind == "spec-table":
                 problems.append(
-                    f"{item.where()}: {item.name!r} is no spec with published tables"
+                    f"{item.where()}: {item.name!r} is no spec of "
+                    f"{self.tools[0].title} with published tables"
                 )
             else:
                 problems.append(
@@ -629,7 +681,7 @@ class Handbook:
                 if name not in known:
                     problems.append(f"{POLISH} [{section}.{name}]: no such formula")
                 elif name in shown:
-                    problems += entry_problems(known[name], entry)
+                    problems += entry_problems(name, known[name], entry)
         for name, paths in shown.items():
             section = "formulas" if name in self.formulas else "rules"
             if name not in data.get(section, {}):
@@ -650,7 +702,7 @@ class Handbook:
             (
                 "columns",
                 self._columns_of(tables),
-                self._columns_of(n for n in self.formulas if self.formulas[n].tables),
+                self._columns_of(self._tabled()),
             ),
         ):
             entries = data.get(key, {})
@@ -738,9 +790,9 @@ class Handbook:
                 "commands": self._commands,
             }[item.name]()
         elif item.name in self.formulas:
-            body = self._formula(self.formulas[item.name])
+            body = self._formula(item.name)
         else:
-            body = self._rule(self.rules[item.name])
+            body = self._rule(item.name)
         return ["", *body, ""]
 
     def _equation(self, latex: str) -> str:
@@ -760,14 +812,22 @@ class Handbook:
             return "jedna z: " + ", ".join(f"`{c}`" for c in item.choices)
         return interval(item.physical) if item.physical is not None else "–"
 
-    def _formula(self, spec: FormulaSpec) -> list[str]:
-        polish = self.polish["formulas"][spec.name]
+    def _catalog(self, name: str) -> str:
+        """Return the link of the formula catalog of the tool of a formula."""
+        tool = self._tools[name]
+        if tool is self.tools[0]:
+            return "../FORMULAS.md"
+        return f"https://github.com/Daldek/{tool.title}/blob/main/docs/FORMULAS.md"
+
+    def _formula(self, name: str) -> list[str]:
+        spec = self.formulas[name]
+        polish = self.polish["formulas"][name]
         sources = _Sources()
         for source in spec.sources:
             sources.cite(source)
         lines = [
-            f"**{_cell(polish['title'])}** · specyfikacja "
-            f"[`{spec.name}`](../FORMULAS.md#{spec.name}) · wersja wzoru "
+            f"**{_cell(polish['title'])}** · {self._tools[name].title}, specyfikacja "
+            f"[`{spec.name}`]({self._catalog(name)}#{spec.name}) · wersja wzoru "
             f"{spec.formula_version} · {_STATUS[spec.status]}",
             "",
             "$$",
@@ -857,7 +917,7 @@ class Handbook:
             "",
             f"Funkcja `{spec.function}`. {_GENERATED}",
         ]
-        return [f'<a id="spec-{spec.name}"></a>', "", *_quote(lines)]
+        return [f'<a id="{_anchor(name)}"></a>', "", *_quote(lines)]
 
     def _constants(
         self,
@@ -887,13 +947,14 @@ class Handbook:
         ]
         return lines
 
-    def _rule(self, rule: TierBSpec) -> list[str]:
-        polish = self.polish["rules"][rule.name]
+    def _rule(self, name: str) -> list[str]:
+        rule = self.rules[name]
+        polish = self.polish["rules"][name]
         sources = _Sources()
         cited = sources.cite(rule.source)
         lines = [
-            f"**{_cell(polish['title'])}** · wzór grupy B `{rule.name}` "
-            "(Tier B, CMP-2.2)",
+            f"**{_cell(polish['title'])}** · {self._tools[name].title}, wzór grupy B "
+            f"[`{rule.name}`]({self._catalog(name)}#tier-b) (Tier B, CMP-2.2)",
             "",
             f"**Definicja:** {_cell(polish['definition'])} {cited}",
             "",
@@ -906,7 +967,7 @@ class Handbook:
             "",
             f"Funkcja `{rule.function}`. {_GENERATED}",
         ]
-        return [f'<a id="spec-{rule.name}"></a>', "", *_quote(lines)]
+        return [f'<a id="{_anchor(name)}"></a>', "", *_quote(lines)]
 
     def _tables(self, spec: FormulaSpec) -> list[str]:
         columns = self.polish["columns"]
@@ -938,11 +999,12 @@ class Handbook:
 
     def _link(self, name: str) -> str:
         path = self.shown()[name][0]
-        return f"[`{name}`]({path.name}#spec-{name})"
+        return f"[`{name}`]({path.name}#{_anchor(name)})"
 
     def _chapter_links(self, name: str) -> str:
         return ", ".join(
-            f"[{_label(path)}]({path.name}#spec-{name})" for path in self.shown()[name]
+            f"[{_label(path)}]({path.name}#{_anchor(name)})"
+            for path in self.shown()[name]
         )
 
     def _symbols(self) -> list[str]:
@@ -992,7 +1054,7 @@ class Handbook:
         if not units:
             return ["Podręcznik nie pokazuje jeszcze żadnego wzoru."]
         names = self.polish["units"]
-        lines = ["| Jednostka | Zapis w Hydrologu | Nazwa |", "|---|---|---|"]
+        lines = ["| Jednostka | Zapis w specyfikacji | Nazwa |", "|---|---|---|"]
         lines += [
             _row(self._unit(unit), f"`{_cell(unit)}`", _cell(names[unit]["name"]))
             for unit in units
@@ -1004,9 +1066,9 @@ class Handbook:
         if not shown:
             return ["Podręcznik nie pokazuje jeszcze żadnego wzoru."]
         lines = [
-            "| Wzór | Specyfikacja | Wersja | Status | Przypadki referencyjne | "
-            "Wyrocznie | Ramka |",
-            "|---|---|---|---|---|---|---|",
+            "| Wzór | Narzędzie | Specyfikacja | Wersja | Status | "
+            "Przypadki referencyjne | Wyrocznie | Ramka |",
+            "|---|---|---|---|---|---|---|---|",
         ]
         for name in sorted(shown):
             spec = self.formulas[name]
@@ -1014,7 +1076,8 @@ class Handbook:
             lines.append(
                 _row(
                     _cell(self.polish["formulas"][name]["title"]),
-                    f"[`{name}`](../FORMULAS.md#{name})",
+                    self._tools[name].title,
+                    f"[`{spec.name}`]({self._catalog(name)}#{spec.name})",
                     str(spec.formula_version),
                     f"`{spec.status}`",
                     str(len(spec.reference_cases)) if spec.reference_cases else "–",
@@ -1031,17 +1094,26 @@ class Handbook:
             if _CHAPTER.fullmatch(path.name)
         ]
         lines = ["| Polecenie | Co robi | Rozdziały |", "|---|---|---|"]
-        for name, summary in self.commands:
-            used = re.compile(rf"(?<![\w/-])hydrolog {re.escape(name)}(?![\w-])")
-            links = [
-                f"[{_label(path)}]({path.name})"
-                for path, text in chapters
-                if used.search(text)
-            ]
-            lines.append(
-                _row(f"`hydrolog {name}`", _cell(summary), ", ".join(links) or "–")
-            )
+        for tool in self.tools:
+            for command in tool.commands():
+                call = f"{tool.name} {command.name}"
+                used = re.compile(rf"(?<![\w/-]){re.escape(call)}(?![\w-])")
+                links = [
+                    f"[{_label(path)}]({path.name})"
+                    for path, text in chapters
+                    if used.search(text)
+                ]
+                lines.append(
+                    _row(
+                        f"`{call}`", _cell(command.summary_pl), ", ".join(links) or "–"
+                    )
+                )
         return lines
+
+
+def _anchor(name: str) -> str:
+    """Return the anchor of the frame of a formula."""
+    return "spec-" + name.replace("/", "-")
 
 
 def _label(path: Path) -> str:
@@ -1063,21 +1135,14 @@ def _table_cell(value: str) -> str:
 
 
 def handbook(root: Path = ROOT) -> Handbook:
-    """Return the handbook of the project at ``root`` with its specs and catalog."""
+    """Return the handbook of the project at ``root`` with the tools' specs."""
     directory = root / "docs" / "podrecznik"
     files = {
         path: path.read_text(encoding="utf-8")
         for path in sorted(directory.glob("*.md"))
     }
     polish = tomllib.loads((directory / POLISH).read_text(encoding="utf-8"))
-    return Handbook(
-        files=files,
-        polish=polish,
-        formulas={spec.name: spec for spec in TOOL.formula_specs()},
-        rules={rule.name: rule for rule in TOOL.tier_b()},
-        commands=[(c.name, c.summary_pl) for c in TOOL.commands()],
-        root=root,
-    )
+    return Handbook(files=files, polish=polish, tools=TOOLS, root=root)
 
 
 def _stale() -> list[str]:
@@ -1104,15 +1169,13 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
     if args.template:
-        known: dict[str, FormulaSpec | TierBSpec] = {
-            s.name: s for s in TOOL.formula_specs()
-        }
-        known |= {rule.name: rule for rule in TOOL.tier_b()}
+        book = handbook()
+        known: dict[str, FormulaSpec | TierBSpec] = {**book.formulas, **book.rules}
         unknown = [name for name in args.template if name not in known]
         if unknown:
             print(f"no formula {', '.join(unknown)}", file=sys.stderr)
             return 1
-        print("\n".join(template(known[name]) for name in args.template), end="")
+        print("\n".join(template(name, known[name]) for name in args.template), end="")
         return 0
     try:
         book = handbook()
