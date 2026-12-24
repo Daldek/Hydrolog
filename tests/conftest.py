@@ -39,7 +39,10 @@ def _isolated_environment(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> No
         if name.startswith(("HYDROLOG_", "NOGAT_")):
             monkeypatch.delenv(name)
     monkeypatch.setenv("NOGAT_CONFIG", str(tmp_path / "absent.toml"))
-    for name in ("XDG_CONFIG_HOME", "LOCALAPPDATA"):  # the key files
+    # The key files. On Windows, Tuga reads LOCALAPPDATA and platformdirs asks the
+    # system unless its own variable is set: both have to name the same directory.
+    homes = ("XDG_CONFIG_HOME", "LOCALAPPDATA", "WIN_PD_OVERRIDE_LOCAL_APPDATA")
+    for name in homes:
         monkeypatch.setenv(name, str(tmp_path / "config"))
 
 
