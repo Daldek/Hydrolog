@@ -27,11 +27,14 @@ released Hydrolog 0.14.2 used standard 1.8):
 - Generated files (`AGENTS.md`, `llms.txt`, `interface/`) are never edited by hand:
   regenerate them with `hydrolog commands guide` and Szkarpawa's snapshot command (see
   Commands); a contract test compares them with the generator (DEV-10.4, AGI-4.5).
-- The frames of the handbook `docs/podrecznik/` (Polish) are generated from the formula
-  specs by `uv run scripts/generate_handbook.py`, with the Polish texts of
-  `docs/podrecznik/_specs_pl.toml`; a changed text of a spec the handbook shows stops it
-  until its Polish entry is reviewed (the error gives the new `en_sha256`), and
-  `--template NAME` prints the entry of a new formula.
+- The handbook `docs/podrecznik/` (Polish, CC BY 4.0, Nogat DOC-1.2) teaches the formulas
+  of Hydrolog, Statystyk and Meteorolog, which is a development dependency for it alone.
+  Its frames are generated from the specs of the three by
+  `uv run scripts/generate_handbook.py`, with the Polish texts of
+  `docs/podrecznik/_specs_pl.toml`; a changed text of a spec the handbook shows, also one
+  that a new pin of Statystyk or Meteorolog brings, stops it until its Polish entry is
+  reviewed (the error gives the new `en_sha256`), and `--template NAME` prints the entry of
+  a new formula. A name that two tools have is Hydrolog's; the other's is `TOOL/NAME`.
 - The catalog (`src/hydrolog/catalog/groups/`) is the single source of truth for the
   library API, CLI, MCP tools and guides (AGI-1.1). Add a command there, not in the CLI.
   `src/hydrolog/tool.py` declares Hydrolog (`TOOL`) to Szkarpawa, which makes every

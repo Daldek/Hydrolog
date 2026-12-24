@@ -4,8 +4,8 @@ Reżim rzeczny (*river regime*) to powtarzający się z roku na rok rytm zasilan
 najwięcej wody, kiedy najmniej i jak wyraźne są te pory. W Polsce rytm ten kształtują przede wszystkim roztopy
 (zasilanie śnieżne, niwalne) i deszcze (zasilanie deszczowe, pluwialne). Rozdział opisuje miary, którymi Hydrolog
 charakteryzuje reżim: współczynniki Pardégo, typ reżimu według Dynowskiej i wskaźnik sezonowości Walsha i Lawlera, oraz
-statystykę kołową terminów wezbrań i niżówek i analizę harmoniczną cyklu rocznego, które od wersji 0.14.0 liczy
-Statystyk. Podrozdziały 9.7 i 9.8 dotyczą stanów wody: krzywej natężenia przepływu, która zamienia stany na
+statystykę kołową terminów wezbrań i niżówek i analizę harmoniczną cyklu rocznego, które liczy
+[Statystyk](https://github.com/Daldek/Statystyk). Podrozdziały 9.7 i 9.8 dotyczą stanów wody: krzywej natężenia przepływu, która zamienia stany na
 przepływy, i stref stanów wody Rybczyńskiego. Ostatni, 9.9, przelicza przepływy dobowe na objętości odpływu miesięcy i
 lat hydrologicznych.
 
@@ -48,7 +48,7 @@ podobne z roku na rok. Dzięki temu opady zimy i wywołany nimi odpływ roztopow
 
 <a id="spec-hydrological_year"></a>
 
-> **Rok hydrologiczny daty** · wzór grupy B `hydrological_year` (Tier B, CMP-2.2)
+> **Rok hydrologiczny daty** · Hydrolog, wzór grupy B [`hydrological_year`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
 > **Definicja:** Rok hydrologiczny daty: jej rok kalendarzowy, a dla listopada i grudnia rok następny. (źr. 1)
 >
@@ -78,7 +78,7 @@ kalendarzowego poprzedzającego jego nazwę:
 
 <a id="spec-hydrological_year_start"></a>
 
-> **Początek roku hydrologicznego** · wzór grupy B `hydrological_year_start` (Tier B, CMP-2.2)
+> **Początek roku hydrologicznego** · Hydrolog, wzór grupy B [`hydrological_year_start`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
 > **Definicja:** Pierwszy dzień roku hydrologicznego: 1 listopada roku kalendarzowego poprzedzającego rok jego nazwy. (źr. 1)
 >
@@ -105,7 +105,7 @@ hydrologiczny 2016 ma 366 dni, choć zaczyna się w 2015 r.):
 
 <a id="spec-days_in_hydrological_year"></a>
 
-> **Liczba dni roku hydrologicznego** · wzór grupy B `days_in_hydrological_year` (Tier B, CMP-2.2)
+> **Liczba dni roku hydrologicznego** · Hydrolog, wzór grupy B [`days_in_hydrological_year`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
 > **Definicja:** Liczba dni kalendarzowych roku hydrologicznego: 366, gdy jego nazwa jest rokiem przestępnym, w przeciwnym razie 365. (źr. 1)
 >
@@ -127,7 +127,7 @@ pamiętać (p. 9.9):
 
 <a id="spec-hydrological_day_of_year"></a>
 
-> **Numer dnia w roku hydrologicznym** · wzór grupy B `hydrological_day_of_year` (Tier B, CMP-2.2)
+> **Numer dnia w roku hydrologicznym** · Hydrolog, wzór grupy B [`hydrological_day_of_year`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
 > **Definicja:** Numer dnia daty w jej roku hydrologicznym: liczba dni od 1 listopada plus jeden. (źr. 1)
 >
@@ -156,7 +156,7 @@ z takim dniem za niepełny:
 
 <a id="spec-daily_calendar"></a>
 
-> **Szereg na pełnym kalendarzu dobowym** · wzór grupy B `daily_calendar` (Tier B, CMP-2.2)
+> **Szereg na pełnym kalendarzu dobowym** · Hydrolog, wzór grupy B [`daily_calendar`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
 > **Definicja:** Każdy dzień od pierwszej do ostatniej daty szeregu, z jego wartością. (źr. 1)
 >
@@ -187,7 +187,7 @@ przeciętnego, mniejsza – uboższy. Polskie prace podają te współczynniki w
 
 <a id="spec-parde_coefficients"></a>
 
-> **Współczynniki Pardégo: średni przepływ każdego miesiąca do średniego przepływu rocznego** · specyfikacja [`parde_coefficients`](../FORMULAS.md#parde_coefficients) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Współczynniki Pardégo: średni przepływ każdego miesiąca do średniego przepływu rocznego** · Hydrolog, specyfikacja [`parde_coefficients`](../FORMULAS.md#parde_coefficients) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > K_m = \frac{\bar{Q}_m}{\bar{Q}},\quad \bar{Q}_m = \frac{1}{n_m}\sum_{d \in m} Q_d,\quad \bar{Q} = \frac{1}{N}\sum_{d} Q_d
@@ -256,7 +256,7 @@ polecenie `stats regime` układa szereg dobowy na kalendarzu, opisuje ramka:
 
 <a id="spec-flow_regime_of_a_daily_series"></a>
 
-> **Reżim odpływu szeregu dobowego** · wzór grupy B `flow_regime_of_a_daily_series` (Tier B, CMP-2.2)
+> **Reżim odpływu szeregu dobowego** · Hydrolog, wzór grupy B [`flow_regime_of_a_daily_series`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
 > **Definicja:** Miesiąc kalendarzowy każdej daty; współczynniki Pardégo, udział wiosenny i typ reżimu szeregu według Dynowskiej (specyfikacje `parde_coefficients`, `spring_share`, `dynowska_regime_type`), wskaźnik Walsha i Lawlera objętości miesięcznych (średnie razy liczba dni miesiąca, luty 28,25 dnia) oraz pierwszy i ostatni rok hydrologiczny z wartością i liczba takich lat (źr. 1)
 >
@@ -285,7 +285,7 @@ rzek z wyraźnym wezbraniem roztopowym.
 
 <a id="spec-spring_share"></a>
 
-> **Udział marca i kwietnia w rocznej objętości średnich przepływów miesięcznych** · specyfikacja [`spring_share`](../FORMULAS.md#spring_share) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
+> **Udział marca i kwietnia w rocznej objętości średnich przepływów miesięcznych** · Hydrolog, specyfikacja [`spring_share`](../FORMULAS.md#spring_share) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
 >
 > $$
 > s = \frac{V_{III} + V_{IV}}{\sum_{m} V_m},\quad V_m = \bar{Q}_m\,d_m
@@ -390,7 +390,7 @@ s. 253–254).
 
 <a id="spec-dynowska_regime_type"></a>
 
-> **Typ reżimu odpływu rzeki polskiej według Dynowskiej ze współczynników Pardégo** · specyfikacja [`dynowska_regime_type`](../FORMULAS.md#dynowska_regime_type) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Typ reżimu odpływu rzeki polskiej według Dynowskiej ze współczynników Pardégo** · Hydrolog, specyfikacja [`dynowska_regime_type`](../FORMULAS.md#dynowska_regime_type) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > S = \max(K_{III}, K_{IV}),\ L = \max(K_{VI}, K_{VII}, K_{VIII});\ \text{typ} = \begin{cases} 5 & L \ge 0{,}95\,S \\ 4 & L \ge 1{,}00 \\ 1 & S \le 1{,}30 \\ 2 & S \le 1{,}80 \\ 3 & \text{w pozostałych przypadkach} \end{cases}
@@ -476,7 +476,7 @@ stopniowo, a typ przeskoczył, gdy jeden współczynnik przekroczył próg.
 ## 9.4. Wskaźnik sezonowości Walsha i Lawlera
 
 **Idea.** Wskaźnik sezonowości (*seasonality index*, SI) opisuje jedną liczbą, jak nierówno rozkłada się objętość
-roczna na miesiące. Walsh i Lawler (1981) zaproponowali go dla opadów (dla opadu liczy go dziś Meteorolog); Hydrolog
+roczna na miesiące. Walsh i Lawler (1981) zaproponowali go dla opadów (rozdział 11; dla opadu liczy go Meteorolog); Hydrolog
 stosuje ten sam wzór do miesięcznych objętości odpływu przeciętnego roku ([ADR-0031](../decisions/0031-regime-seasonality-harmonics-sens-slope-and-baseflow.md)). Wskaźnik jest najmniejszy, gdy
 wszystkie miesiące są równe, a największy, gdy całość przypada na jeden miesiąc (zakres w ramce).
 
@@ -484,7 +484,7 @@ wszystkie miesiące są równe, a największy, gdy całość przypada na jeden m
 
 <a id="spec-seasonality_index"></a>
 
-> **Wskaźnik sezonowości Walsha i Lawlera z dwunastu sum miesięcznych** · specyfikacja [`seasonality_index`](../FORMULAS.md#seasonality_index) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Wskaźnik sezonowości Walsha i Lawlera z dwunastu sum miesięcznych** · Hydrolog, specyfikacja [`seasonality_index`](../FORMULAS.md#seasonality_index) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > \mathrm{SI} = \frac{1}{R}\sum_{n=1}^{12}\left|x_n - \frac{R}{12}\right|,\quad R = \sum_{n=1}^{12} x_n
@@ -526,7 +526,7 @@ wszystkie miesiące są równe, a największy, gdy całość przypada na jeden m
 
 <!-- /spec:seasonality_index -->
 
-**Jak czytać.** Klasy Walsha i Lawlera (`si_class` Meteorologa) opisano dla opadów, dlatego dla odpływu Hydrolog
+**Jak czytać.** Klasy Walsha i Lawlera (`si_class`, rozdział 11) opisano dla opadów, dlatego dla odpływu Hydrolog
 podaje tylko liczbę. Wskaźnik policzony z miesięcy przeciętnego roku jest mniejszy od średniej wskaźników
 poszczególnych lat, bo uśrednianie wygładza różnice między latami (Sumner i in. 2001); `stats regime` podaje ten
 pierwszy.
@@ -545,21 +545,134 @@ wskazuje średni termin, a jego długość $r$ – koncentrację (skupienie) ter
 równomiernie w roku, do jedności, gdy wszystkie przypadają na ten sam dzień (Bayliss i Jones 1993; Burn 1997; Robson
 i Reed 1999; Hall i Blöschl 2018).
 
-Od wersji 0.14.0 sezonowość ekstremów liczy [Statystyk](https://github.com/Daldek/Statystyk), narzędzie rodziny Nogat
-do statystyk szeregów czasowych, poleceniem `statystyk series seasonality`. Średni kierunek i koncentrację liczy wzór
-`circular_mean` Statystyka, a daty ekstremów, ich przeliczenie na dzień roku i udziały półroczy – jego reguły grupy B
-`extremes_of_complete_years`, `extremes_of_half_years`, `circular_mean_of_dates` i `seasonality_of_extremes`; wzory,
-stałe, zakresy i źródła podaje katalog wzorów Statystyka
-([`docs/FORMULAS.md`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#circular_mean)). Polecenie
-`hydrolog stats seasonality` działa w wersjach 0.14.x jako przestarzała nazwa polecenia `statystyk series seasonality`
-i zniknie w wersji 0.15.0. Pełny tekst tego podrozdziału zawiera podręcznik Hydrologa 0.13.0:
-[09-rezim-i-zmiennosc.md](https://github.com/Daldek/Hydrolog/blob/v0.13.0/docs/podrecznik/09-rezim-i-zmiennosc.md#95-sezonowość-wezbrań-i-niżówek-statystyka-kołowa).
+<!-- spec:circular_mean -->
 
-**Które daty.** Z szeregu dobowego Statystyk bierze maksimum (albo minimum) każdego pełnego roku hydrologicznego,
-datowane pierwszym dniem, w którym wystąpiło; rok z brakującym dniem pomija i wymienia w uwadze. Z pliku półrocznego
-IMGW-PIB (`--half-year-file`) bierze opublikowane ekstrema półroczy, które IMGW-PIB wyznacza ze wszystkich obserwacji,
-a nie z wartości dobowych. Kąt każdej daty liczy na roku kalendarzowym, do którego data należy (środek dnia, rok 365
-albo 366 dni), a udziały półroczy – według półroczy roku hydrologicznego.
+<a id="spec-circular_mean"></a>
+
+> **Średni kierunek i koncentracja terminów na okręgach ich lat (Bayliss i Jones)** · Statystyk, specyfikacja [`circular_mean`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#circular_mean) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
+>
+> $$
+> \theta_i = \frac{2\pi t_i}{L_i},\quad \bar{x} = \frac{1}{n}\sum_i \cos\theta_i,\quad \bar{y} = \frac{1}{n}\sum_i \sin\theta_i,\quad f = \frac{\operatorname{atan2}(\bar{y}, \bar{x}) \bmod 2\pi}{2\pi},\quad r = \sqrt{\bar{x}^2 + \bar{y}^2}
+> $$
+>
+> **Dane wejściowe**
+>
+> | Symbol | Argument | Znaczenie | Jednostka | Zakres fizyczny | Zakres stosowalności | Zakres typowy |
+> |---|---|---|---|---|---|---|
+> | $t_i$ | `elapsed_days` (ciąg) | Czas każdej daty od początku jej roku: dzień roku minus połowa, czyli środek dnia | d | [0; ∞) | nie podano w źródłach | [2,5; 336,5] (źr. 5) |
+> | $L_i$ | `year_days` (ciąg) | Długość roku każdej daty, w jednostce terminów | d | (0; ∞) | nie podano w źródłach | [365; 366] (źr. 6) |
+>
+> **Wyniki**
+>
+> | Symbol | Wynik | Znaczenie | Jednostka | Zakres fizyczny |
+> |---|---|---|---|---|
+> | $f$ | `mean_fraction` | Kierunek średniego wektora jako ułamek roku | – | [0; 1] |
+> | $r$ | `concentration` | Długość średniego wektora: 1 dla jednego terminu, bliska 0, gdy terminy rozkładają się na cały rok | – | [0; 1] |
+>
+> **Warunki**
+>
+> | Warunek | Nazwa | Gdy nie jest spełniony | Źródło |
+> |---|---|---|---|
+> | jedna długość roku na każdy termin | `same_length` | odmowa obliczeń: wartości niemożliwe fizycznie | (źr. 2) |
+> | 0 <= t_i < L_i: każdy termin leży w swoim roku | `within_its_year` | odmowa obliczeń: wartości niemożliwe fizycznie | (źr. 2) |
+>
+> **Konwencje**
+>
+> - terminy i długości ich lat w jednej jednostce czasu, w dniach dla dat; kąt 2 pi t / L terminu t liczonego od początku jego roku o długości L
+> - dla dat t to dzień roku minus połowa, czyli środek dnia, a L to 365 lub 366 (ADJUST u Baylissa i Jonesa, w FEH nr dnia - 0,5); Hall i Blöschl (2018) przyjmują sam dzień, D 2 pi / m_i
+> - średni kierunek atan2(ybar, xbar) sprowadzony do [0, 2 pi): Bayliss i Jones oraz FEH dodają pi lub 2 pi do arctan(ybar / xbar) zależnie od znaków, co daje ten sam kąt; przy xbar = ybar = 0 kierunek jest nieokreślony (Hall i Blöschl), a wzór daje 0, tak jak scipy.stats.circmean
+> - w pobliżu r = 0 kierunek jest źle uwarunkowany: przesuwa go zaokrąglenie; średnią należy odczytywać razem z r (Bayliss i Jones, rozdz. 3.3; FEH)
+>
+> **Założenia**
+>
+> - terminy są datami niezależnych zdarzeń, jednego ekstremum rocznego na rok; Hall i Blöschl zachowują stacje, w których test Rayleigha odrzuca równomierny rozkład dat, czego Statystyk nie oblicza
+>
+> **Zgodność z obserwacjami według źródeł:** brak: opis terminów wezbrań; Bayliss i Jones (1992) oraz FEH przedstawiają go na mapach dla rzek brytyjskich, Hall i Blöschl (2018) dla Europy
+>
+> **Źródła** (opisy w brzmieniu specyfikacji)
+>
+> 1. Bayliss, A.C. and Jones, R.C. (1992). The peaks-over-threshold database at the Institute of Hydrology. Report to MAFF, Institute of Hydrology, Wallingford, March 1992 (published as IH Report No. 121, 1993), section 3.2, pp. 18-19: theta_i = day 2 pi / LENYR - ADJUST with ADJUST = (1/2)(2 pi / 365) for the middle of the day, LENYR 365 or 366; xbar, ybar the means of cos and sin; tan(thetabar) = ybar / xbar with pi or 2 pi added by their signs; MPD = thetabar 365 / (2 pi) + 0.5; section 3.3, p. 21: r = sqrt(xbar^2 + ybar^2), MPD less meaningful when r is close to zero <https://nora.nerc.ac.uk/id/eprint/14407/>
+> 2. Robson, A. and Reed, D. (1999). Flood Estimation Handbook, Volume 3: Statistical procedures for flood frequency estimation. Institute of Hydrology, Wallingford, Additional Note 16.1, pp. 177-179: theta = (day no. - 0.5) 2 pi / LENYR, LENYR 365 or 366, the 0.5 for the middle of the day; XFLOOD and YFLOOD the means of cos theta and sin theta; thetabar by their quadrant, r their length; when r is small the direction is less meaningful <https://www.ceh.ac.uk/sites/default/files/2021-11/Flood-Estimation-Handbook-3-Statistical-Procedures-For-Flood-Frequency-Estimation_Alice-Robson_Duncan-Reed.pdf>
+> 3. Hall, J. and Blöschl, G. (2018). Spatial patterns and characteristics of flood seasonality in Europe. Hydrology and Earth System Sciences 22, 3883-3901, eqs. 1-5: theta_i = D_i 2 pi / m_i (D_i = 1 on 1 January, m_i 365 or 366); the mean date by the quadrant rules times m / (2 pi), m the mean number of days per year, undefined for xbar = ybar = 0; R = sqrt(xbar^2 + ybar^2) <https://hess.copernicus.org/articles/22/3883/2018/hess-22-3883-2018.pdf>
+> 4. Burn, D.H. (1997). Catchment similarity for regional flood frequency analysis using seasonality measures. Journal of Hydrology 202, 212-230, the seasonality measures of flood dates; not opened — *źródło niedostępne publicznie (dostarczone przez autora)*
+> 5. IMGW-PIB, public hydrological data: the half-year characteristics of discharge at station 150160180 Kłodzko on the Nysa Kłodzka, hydrological years 1971-2015 but 1997, the dates of the 44 annual maxima, the larger of the half-year maxima: days 3 to 337 of their calendar years <https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/dane_hydrologiczne/>
+> 6. Robson, A. and Reed, D. (1999). Flood Estimation Handbook, Volume 3: Statistical procedures for flood frequency estimation. Institute of Hydrology, Wallingford, Additional Note 16.1: LENYR, 365 or 366 days <https://www.ceh.ac.uk/sites/default/files/2021-11/Flood-Estimation-Handbook-3-Statistical-Procedures-For-Flood-Frequency-Estimation_Alice-Robson_Duncan-Reed.pdf>
+>
+> Funkcja `statystyk.seasonality.circular_mean`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
+
+<!-- /spec:circular_mean -->
+
+**Które daty.** Sezonowość liczy polecenie `statystyk series seasonality`. Z szeregu dobowego bierze maksimum (albo
+minimum) każdego roku hydrologicznego, który się liczy, datowane pierwszym dniem, w którym wystąpiło (ramka
+[`annual_extremes`](07-przeplywy-maksymalne.md#spec-annual_extremes)). Liczy się rok z wartością w co najmniej 300 dniach
+(`--min-year-days`), nieucięty na końcach zapisu. Rok pominięty podają uwagi `short_years_left_out` i `record_cuts_years`,
+a użyty rok z brakami `years_with_missing_days` (rozdział 7, p. 7.2). Z pliku półrocznego IMGW-PIB (`--half-year-file`)
+polecenie bierze opublikowane ekstrema półroczy, które IMGW-PIB wyznacza ze wszystkich obserwacji, a nie z wartości
+dobowych:
+
+<!-- spec:extremes_of_half_years -->
+
+<a id="spec-extremes_of_half_years"></a>
+
+> **Ekstrema roczne z ekstremów półroczy** · Statystyk, wzór grupy B [`extremes_of_half_years`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+>
+> **Definicja:** Maksimum roczne według IMGW-PIB, czyli większe z maksimów półrocznych (zimowe, gdy są równe), lub minimum, czyli mniejsze z minimów, z datą ekstremum tego półrocza (źr. 1)
+>
+> **Konwencja:** rok bez obu półroczy nie ma ekstremum; rok, którego ekstremum nie ma daty, jest pomijany i wymieniany
+>
+> **Źródła** (opisy w brzmieniu specyfikacji)
+>
+> 1. IMGW-PIB, Rocznik Hydrologiczny 2022 and hydrologia_info_ogolne.txt of the public data, the winter half-year 1 November to 30 April, the summer one 1 May to 31 October; the hydrological year named after the year of its end; no characteristic for a period with a break in the observations <https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/dane_hydrologiczne/>
+>
+> Funkcja `statystyk.seasonality.half_year_extremes`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
+
+<!-- /spec:extremes_of_half_years -->
+
+Kąt każdej daty liczy się na roku kalendarzowym, do którego data należy, a udziały półroczy – według półroczy roku
+hydrologicznego:
+
+<!-- spec:circular_mean_of_dates -->
+
+<a id="spec-circular_mean_of_dates"></a>
+
+> **Średni termin i koncentracja dat** · Statystyk, wzór grupy B [`circular_mean_of_dates`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+>
+> **Definicja:** Czas każdej daty, czyli jej dzień roku kalendarzowego (1 = 1 stycznia) minus połowa, i długość jej roku, 365 lub 366 dni; ich `circular_mean`; średni dzień 365,25 f + 0,5 i jego MM-DD w roku zwykłym 2001 (źr. 1)
+>
+> **Konwencja:** lata przestępne według reguły gregoriańskiej; kierunek przeliczany z powrotem na dzień w roku średnim 365,25 dnia (m u Halla i Blöschla; Bayliss i Jones przyjmują 365, co pod koniec roku daje termin wcześniejszy nawet o ćwierć dnia); data średniego dnia zaokrąglana funkcją round Pythona (połowa do dnia parzystego), dzień powyżej 365 przypada na 31 grudnia; daty wyłącznie z lat przestępnych, od 1 marca do 31 sierpnia, wracają o dzień późniejsze (1 marca 2024 r. jako 03-02), bo numer dnia w roku o 366 dniach odczytuje się w roku zwykłym
+>
+> **Stałe**
+>
+> | Symbol | Stała | Znaczenie | Wartość | Jednostka | Źródło |
+> |---|---|---|---|---|---|
+> | $m$ | `mean_year_days` | Średnia liczba dni w roku | 1461/4 | d | (źr. 2) |
+>
+> **Źródła** (opisy w brzmieniu specyfikacji)
+>
+> 1. Bayliss, A.C. and Jones, R.C. (1992). The peaks-over-threshold database at the Institute of Hydrology. Report to MAFF, Institute of Hydrology, Wallingford, March 1992 (published as IH Report No. 121, 1993), section 3.2, pp. 18-19: theta_i = day 2 pi / LENYR - ADJUST with ADJUST = (1/2)(2 pi / 365) for the middle of the day, LENYR 365 or 366; xbar, ybar the means of cos and sin; tan(thetabar) = ybar / xbar with pi or 2 pi added by their signs; MPD = thetabar 365 / (2 pi) + 0.5; section 3.3, p. 21: r = sqrt(xbar^2 + ybar^2), MPD less meaningful when r is close to zero <https://nora.nerc.ac.uk/id/eprint/14407/>
+> 2. Hall, J. and Blöschl, G. (2018). Spatial patterns and characteristics of flood seasonality in Europe. Hydrology and Earth System Sciences 22, 3883-3901, eq. 2: m, the mean number of days per year, taken as 365.25, the mean of 1901-2099; Bayliss and Jones (1992, p. 19) take 365 <https://hess.copernicus.org/articles/22/3883/2018/hess-22-3883-2018.pdf>
+>
+> Funkcja `statystyk.seasonality.circular_mean_date`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
+
+<!-- /spec:circular_mean_of_dates -->
+
+<!-- spec:seasonality_of_extremes -->
+
+<a id="spec-seasonality_of_extremes"></a>
+
+> **Sezonowość ekstremów rocznych** · Statystyk, wzór grupy B [`seasonality_of_extremes`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+>
+> **Definicja:** Kołowy średni termin i koncentracja datowanych ekstremów rocznych oraz ich udziały w półroczu zimowym (listopad–kwiecień) i letnim (maj–październik) (źr. 1)
+>
+> **Konwencja:** półrocza IMGW-PIB według miesiąca kalendarzowego każdej daty
+>
+> **Źródła** (opisy w brzmieniu specyfikacji)
+>
+> 1. IMGW-PIB, Rocznik Hydrologiczny 2022 and hydrologia_info_ogolne.txt of the public data, the winter half-year 1 November to 30 April, the summer one 1 May to 31 October; the hydrological year named after the year of its end; no characteristic for a period with a break in the observations <https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/dane_hydrologiczne/>
+>
+> Funkcja `statystyk.seasonality.extreme_seasonality`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
+
+<!-- /spec:seasonality_of_extremes -->
 
 **Założenia i zakres.** Jedno ekstremum na rok i niezależne zdarzenia. Przy małym $r$ średni termin traci sens:
 gdy wezbrania mają dwie pory, średni kierunek może wskazać miesiąc, w którym wezbrań prawie nie ma. Hall i Blöschl
@@ -609,19 +722,112 @@ się przybliżyć sumą średniej i kilku fal sinusoidalnych o okresach roku, p�
 harmonika ma amplitudę (połowę rozpiętości jej wahań), fazę (termin maksimum) i udział w wariancji szeregu.
 Współczynniki dopasowuje się metodą najmniejszych kwadratów do wartości dobowych (Wilks 2011, rozdz. 9.4).
 
-Od wersji 0.14.0 harmoniki dopasowuje Statystyk poleceniem `statystyk series harmonics`: wzór `harmonic_fit` (średnia,
-amplituda, dzień maksimum i udział w wariancji każdej harmoniki oraz $R^2$ dopasowania) i reguła grupy B
-`annual_cycle_of_a_daily_series` (średni cykl całego okresu i osobno każdy rok hydrologiczny z co najmniej 300 dniami
-z wartością); wzory, stałe, zakresy i źródła podaje katalog wzorów Statystyka
-([`docs/FORMULAS.md`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#harmonic_fit)). Dzień maksimum
-harmoniki jest dniem roku hydrologicznego (1 = 1 listopada). Polecenie `hydrolog stats harmonics` działa w wersjach
-0.14.x jako przestarzała nazwa polecenia `statystyk series harmonics` i zniknie w wersji 0.15.0. Pełny tekst tego
-podrozdziału zawiera podręcznik Hydrologa 0.13.0:
-[09-rezim-i-zmiennosc.md](https://github.com/Daldek/Hydrolog/blob/v0.13.0/docs/podrecznik/09-rezim-i-zmiennosc.md#96-analiza-harmoniczna-cyklu-rocznego).
+<!-- spec:harmonic_fit -->
+
+<a id="spec-harmonic_fit"></a>
+
+> **Dopasowanie średniej i harmonik cyklu rocznego metodą najmniejszych kwadratów** · Statystyk, specyfikacja [`harmonic_fit`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#harmonic_fit) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
+>
+> $$
+> x(t) = A_0 + \sum_{k=1}^{K}\left(a_k \cos\frac{2\pi k t}{P} + b_k \sin\frac{2\pi k t}{P}\right),\quad C_k = \sqrt{a_k^2 + b_k^2},\quad d_k = \frac{(\operatorname{atan2}(b_k, a_k) \bmod 2\pi)\,P}{2\pi k} + 1
+> $$
+>
+> **Dane wejściowe**
+>
+> | Symbol | Argument | Znaczenie | Jednostka | Zakres fizyczny | Zakres stosowalności | Zakres typowy |
+> |---|---|---|---|---|---|---|
+> | $d$ | `day_of_year` (ciąg) | Dzień roku hydrologicznego każdej wartości, 1 = 1 listopada | d | [1; 366] | nie podano w źródłach | [1; 366] (źr. 4) |
+> | $x$ | `values` (ciąg) | Wartości dobowe w dowolnej jednostce, najczęściej temperatura wody lub powietrza; NaN oznacza dzień bez wartości | °C | (−∞; ∞) | nie podano w źródłach | [−22,2; 29,3] (źr. 5) |
+> | $K$ | `n_harmonics` (liczba całkowita) | Liczba dopasowywanych harmonik | – | [1; 4] | nie podano w źródłach | [1; 4] (źr. 6) |
+>
+> **Wyniki**
+>
+> | Symbol | Wynik | Znaczenie | Jednostka | Zakres fizyczny |
+> |---|---|---|---|---|
+> | $A_0$ | `mean` | Średnia dopasowanego cyklu, w jednostce wartości | °C | (−∞; ∞) |
+> | $C_k$ | `amplitudes` (ciąg) | Amplituda każdej harmoniki, w jednostce wartości | °C | [0; ∞) |
+> | $d_k$ | `phase_days` (ciąg) | Dzień roku hydrologicznego pierwszego maksimum każdej harmoniki | d | [1; 366,25] |
+> | – | `explained_variances` (ciąg) | Udział w wariancji, który każda harmonika dodaje do dopasowania harmonik poprzednich | – | [0; 1] |
+> | $R^2$ | `r_squared` | Udział wariancji wyjaśnionej przez całe dopasowanie | – | [0; 1] |
+>
+> **Warunki**
+>
+> | Warunek | Nazwa | Gdy nie jest spełniony | Źródło |
+> |---|---|---|---|
+> | jeden dzień na każdą wartość | `same_length` | odmowa obliczeń: wartości niemożliwe fizycznie | (źr. 1) |
+> | co najmniej 4 K + 2 wartości: dwukrotność liczby 2 K + 1 współczynników (reguła Hydrologa) | `enough_values` | odmowa obliczeń: wzór jest nieokreślony | (źr. 7) |
+> | najdłuższa przerwa między dniami z wartością, na okręgu roku, jest krótsza niż P / (2 K): harmoniki są rozdzielone | `year_covered` | odmowa obliczeń: wzór jest nieokreślony | (źr. 2) |
+> | 0 < sum((x - mean)^2) < inf: wartości nie są wszystkie równe, a float64 mieści ich wariancję, więc istnieją R² i fazy | `values_not_all_equal` | odmowa obliczeń: wzór jest nieokreślony | (źr. 1) |
+>
+> **Stałe**
+>
+> | Symbol | Stała | Znaczenie | Wartość | Jednostka | Źródło |
+> |---|---|---|---|---|---|
+> | $P$ | `period_days` | Okres cyklu rocznego, długość roku średniego | 1461/4 | d | (źr. 8) |
+>
+> **Konwencje**
+>
+> - t to dzień roku hydrologicznego minus jeden (1 listopada = 0), P = 365,25 dnia: od 31 października do 1 listopada kąt przesuwa się o 1,25 dnia po roku zwykłym (t = 364) i o 0,25 dnia po roku przestępnym (t = 365)
+> - dzień fazy to dzień roku hydrologicznego, w którego wartości harmonika osiąga maksimum: wartość dnia leży w t = dzień - 1, a dzień fazy to t + 1
+> - udział harmoniki w wariancji to przyrost R² po dołączeniu jej do dopasowania metodą najmniejszych kwadratów harmonik poprzednich (dopasowania zagnieżdżone, dodatkowa suma kwadratów Drapera i Smitha); dla całkowitej liczby lat równo rozmieszczonych dni harmoniki są ortogonalne, a udział jest równy (n/2) C_k^2 / ((n - 1) s^2) Wilksa; Hydrolog 0.8 wycinał zamiast tego współczynniki z całego dopasowania, co w latach z lukami dawało ujemne udziały
+> - R² = 1 - SSR / SST, gdzie SST to suma kwadratów odchyleń wartości od ich średniej
+> - wartości w dowolnej jednostce (°C w dokumentach): średnia i amplitudy są w tej jednostce
+>
+> **Założenia**
+>
+> - cykl roczny jest okresowy o okresie roku średniego; trend lub zmiana reżimu w okresie rozkłada się na harmoniki
+> - harmonika o zerowej amplitudzie nie ma fazy: jej dzień fazy jest wtedy szumem zaokrągleń, należy go odczytywać tylko razem z amplitudą
+>
+> **Zgodność z obserwacjami według źródeł:** brak: opis średniego cyklu rocznego; Wilks (2011) nie podaje miary jego zgodności z obserwacjami
+>
+> **Źródła** (opisy w brzmieniu specyfikacji)
+>
+> 1. Wilks, D.S. (2011). Statistical Methods in the Atmospheric Sciences, 3rd ed. Academic Press, Oxford, section 9.4: the harmonic functions of a periodic series, their amplitude, phase and share of the variance, fitted by regression; not opened — *źródło niedostępne publicznie (dostarczone przez autora)*
+> 2. Feichtinger, H.G., Gröchenig, K. and Strohmer, T. (1995). Efficient numerical methods in non-uniform sampling theory. Numerische Mathematik 69, 423-440, section 4, Propositions 1 and 2, pp. 429-430: a trigonometric polynomial of degree M on a period of 1 sampled with a largest gap delta < 1/(2M) (on the circle) is a stable sampling set, its condition number at most ((1 + 2 delta M) / (1 - 2 delta M))^2; for larger gaps no estimate is known (after Gröchenig 1992, Math. Comp. 59, 181-194) <http://www.math.ucdavis.edu/~strohmer/papers/1995/fgs0195.ps.gz>
+> 3. Draper, N.R. and Smith, H. (1998). Applied Regression Analysis, 3rd ed. Wiley, New York, section 6.1: the extra sum of squares of terms added to a fitted model, which never increases the residual sum of squares; not opened — *źródło niedostępne publicznie (dostarczone przez autora)*
+> 4. IMGW-PIB, hydrologia_info_ogolne.txt of the public hydrological data, the hydrological year from 1 November to 31 October: days 1 to 365, or 366 when it ends in a leap year <https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/dane_hydrologiczne/>
+> 5. IMGW-PIB, synoptic station Warszawa-Okęcie (352200375), daily data 1991-2020 (a fixture of Hydrolog's tests, warszawa_okecie_1991_2020.csv.gz), the daily mean air temperature, -22.2 to 29.3 degC <https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/>
+> 6. Hydrolog, ADR-0031 (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/), restated in ADR-0063, point 3: harmonics 1 to 4 (default 2: the annual and the half-year one), as the option of series harmonics
+> 7. Hydrolog, ADR-0031 (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/), restated in ADR-0063, point 3: too_few_values
+> 8. Hydrolog, ADR-0031 (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/), restated in ADR-0063, point 3: the period P = 365.25 d, the mean year of 1901-2099, in which every fourth year is a leap year (the Julian year)
+>
+> Funkcja `statystyk.harmonics.harmonic_fit`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
+
+<!-- /spec:harmonic_fit -->
+
+Dzień maksimum harmoniki jest dniem roku hydrologicznego (1 = 1 listopada). Polecenie `statystyk series harmonics`
+dopasowuje harmoniki do średniego cyklu całego okresu i osobno do każdego roku hydrologicznego z wystarczającą liczbą
+wartości:
+
+<!-- spec:annual_cycle_of_a_daily_series -->
+
+<a id="spec-annual_cycle_of_a_daily_series"></a>
+
+> **Cykl roczny szeregu dobowego** · Statystyk, wzór grupy B [`annual_cycle_of_a_daily_series`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+>
+> **Definicja:** Dzień roku hydrologicznego każdej daty (1 = 1 listopada); `harmonic_fit` wszystkich dni okresu, czyli średni cykl roczny, oraz każdego roku hydrologicznego z co najmniej 300 dniami z wartością, który spełnia warunki wstępne dopasowania (źr. 1)
+>
+> **Konwencja:** rok hydrologiczny trwa od listopada do października i nosi numer roku, w którym się kończy (IMGW-PIB); rok, którego wartości dopasowanie odrzuca (wszystkie równe albo luka zbyt długa dla harmonik), nie ma własnego dopasowania
+>
+> **Stałe**
+>
+> | Symbol | Stała | Znaczenie | Wartość | Jednostka | Źródło |
+> |---|---|---|---|---|---|
+> | – | `min_year_values` | Najmniejsza liczba wartości w roku hydrologicznym, który ma własne dopasowanie | 300 | d | (źr. 2) |
+>
+> **Źródła** (opisy w brzmieniu specyfikacji)
+>
+> 1. Hydrolog, ADR-0031 (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/), restated in ADR-0063, point 3: the result of series harmonics
+> 2. Hydrolog, ADR-0031 (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/), restated in ADR-0063, point 3: each hydrological year with at least 300 values has a fit of its own
+>
+> Funkcja `statystyk.harmonics.annual_cycle`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
+
+<!-- /spec:annual_cycle_of_a_daily_series -->
 
 **Zakres stosowania.** Metoda zakłada cykl okresowy o długości przeciętnego roku. Opisuje dobrze przebieg temperatury;
 przepływu – słabo, bo wezbrania są nieregularne. Trend w danych rozkłada się na harmoniki i zniekształca ich
-amplitudy. Rok, którego luki nie pozwalają wyznaczyć cyklu, Statystyk pomija i wymienia w uwadze `years_without_fit`.
+amplitudy. Rok, który ma za mało wartości, Statystyk pomija i wymienia w uwadze `short_years_left_out`, a rok, którego
+luki nie pozwalają wyznaczyć cyklu, w uwadze `years_without_fit`.
 
 **Typowe błędy.** Odczytywanie fazy harmoniki o pomijalnej amplitudzie (jej termin maksimum to szum zaokrągleń).
 Dopasowanie harmonik do szeregu z wyraźnym trendem bez komentarza. Porównywanie dni maksimum liczonych od początku roku
@@ -643,8 +849,8 @@ Wynik dla całego okresu (pole `period`, 10 593 dni; 29 lat, uwaga `short_refer
 | Dzień maksimum (roku hydrologicznego) | 258,9 (około 17 lipca) | 76,7 |
 | Udział w wariancji | 0,782 | 0,00003 |
 
-Średnia okresu wynosi 9,04 °C (lata hydrologiczne 1992–2020, więc nieco inny okres niż norma 1991–2020 z rozdziału
-11), a obie harmoniki wyjaśniają razem 78,2% zmienności temperatur dobowych ($R^2 = 0{,}782$). Cykl jest prawie
+Średnia okresu wynosi 9,04 °C (lata hydrologiczne 1992–2020, więc nieco inny okres niż standardowa norma 1991–2020,
+rozdział 11), a obie harmoniki wyjaśniają razem 78,2% zmienności temperatur dobowych ($R^2 = 0{,}782$). Cykl jest prawie
 sinusoidą: druga harmonika ma pomijalną amplitudę, więc jej termin nic nie znaczy. Maksimum cyklu przypada niespełna
 cztery tygodnie po przesileniu letnim – to skutek bezwładności cieplnej podłoża i atmosfery. Pozostałe
 22% zmienności to zmiany pogody z dnia na dzień, których cykl roczny nie opisuje. Pojedynczy rok jest mniej regularny:
@@ -673,7 +879,7 @@ zależność ta jest bliska funkcji potęgowej (WMO 2010, równ. 1.4; ISO 1100-2
 
 <a id="spec-rating_curve"></a>
 
-> **Przepływ przy danym stanie wody z potęgowej krzywej natężenia przepływu** · specyfikacja [`rating_curve`](../FORMULAS.md#rating_curve) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
+> **Przepływ przy danym stanie wody z potęgowej krzywej natężenia przepływu** · Hydrolog, specyfikacja [`rating_curve`](../FORMULAS.md#rating_curve) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
 >
 > $$
 > Q = \begin{cases} a\,(H - H_0)^{b} & H > H_0 \\ 0 & H \le H_0 \end{cases}
@@ -743,7 +949,7 @@ obejmowały cały zakres stanów (WMO 2010, s. II.1-3).
 
 <a id="spec-rating_curve_fit"></a>
 
-> **Krzywa natężenia przepływu Q = a (H - H0)^b dopasowana do par stan–przepływ metodą najmniejszych kwadratów na Q** · specyfikacja [`rating_curve_fit`](../FORMULAS.md#rating_curve_fit) · wersja wzoru 2 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
+> **Krzywa natężenia przepływu Q = a (H - H0)^b dopasowana do par stan–przepływ metodą najmniejszych kwadratów na Q** · Hydrolog, specyfikacja [`rating_curve_fit`](../FORMULAS.md#rating_curve_fit) · wersja wzoru 2 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
 >
 > $$
 > (\hat a, \hat b, \hat H_0) = \arg\min_{a \ge 0,\, 0 \le b < 100,\, \min H - 1024\,(\max H - \min H) < H_0 < \min H} \sum_{i=1}^{n} \left(Q_i - a\,(H_i - H_0)^{b}\right)^2,\quad R^2 = 1 - \frac{SS_{res}}{SS_{tot}}
@@ -824,7 +1030,7 @@ stanu dawały to samo minimum ([`docs/COMPUTATION_PATHS.md`](../COMPUTATION_PATH
 
 <a id="spec-rating_curve_start"></a>
 
-> **Punkt startowy poszukiwania stanu przepływu zerowego krzywej natężenia przepływu** · wzór grupy B `rating_curve_start` (Tier B, CMP-2.2)
+> **Punkt startowy poszukiwania stanu przepływu zerowego krzywej natężenia przepływu** · Hydrolog, wzór grupy B [`rating_curve_start`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
 > **Definicja:** Bez `h0_initial` poszukiwanie zaczyna się od H0 = min(H) - max(1, 0.1 (max(H) - min(H))), poniżej każdego stanu niezależnie od znaku stanów. (źr. 1)
 >
@@ -854,7 +1060,7 @@ kontrolny, gdy pomiar odbiega od krzywej o ponad 5 %:
 
 <a id="spec-rating_curve_outlier_screening"></a>
 
-> **Odrzucanie pomiarów odstających przy dopasowaniu krzywej natężenia przepływu** · wzór grupy B `rating_curve_outlier_screening` (Tier B, CMP-2.2)
+> **Odrzucanie pomiarów odstających przy dopasowaniu krzywej natężenia przepływu** · Hydrolog, wzór grupy B [`rating_curve_outlier_screening`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
 > **Definicja:** Przy `remove_outliers` pary, których reszta z pierwszego dopasowania przekracza `outlier_std` odchyleń standardowych reszt (n - 1), są pomijane, a krzywa jest dopasowywana ponownie do pozostałych, jeden raz, gdy zostają co najmniej 3 pary. (źr. 1)
 >
@@ -878,7 +1084,7 @@ literaturze, dlatego wynik zawiera uwagę `unreferenced_formula`. Przykład z AD
 
 <a id="spec-rating_curve_plausibility"></a>
 
-> **Wiarygodność krzywej natężenia przepływu jako krzywej jednej zależności stan–przepływ (reguła Hydrologa z ADR-0041)** · specyfikacja [`rating_curve_plausibility`](../FORMULAS.md#rating_curve_plausibility) · wersja wzoru 1 · status: **bez przypadku referencyjnego i wyroczni** (`unreferenced`)
+> **Wiarygodność krzywej natężenia przepływu jako krzywej jednej zależności stan–przepływ (reguła Hydrologa z ADR-0041)** · Hydrolog, specyfikacja [`rating_curve_plausibility`](../FORMULAS.md#rating_curve_plausibility) · wersja wzoru 1 · status: **bez przypadku referencyjnego i wyroczni** (`unreferenced`)
 >
 > $$
 > b \notin [1, 4] \Rightarrow \text{b\_out\_of\_range},\quad \min H - H_0 > \max H - \min H \Rightarrow \text{h0\_too\_low}
@@ -1011,7 +1217,7 @@ Hydrologu.
 
 <a id="spec-water_level_frequency"></a>
 
-> **Rozkład częstości i czasu trwania stanów wody** · wzór grupy B `water_level_frequency` (Tier B, CMP-2.2)
+> **Rozkład częstości i czasu trwania stanów wody** · Hydrolog, wzór grupy B [`water_level_frequency`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
 > **Definicja:** Klasy o szerokości `bin_width`, których granice są całkowitymi wielokrotnościami tej szerokości, od wielokrotności równej najniższemu stanowi lub niższej do pierwszej wyższej od najwyższego stanu; liczebność każdej klasy, jej częstość 100 n_i / n %, częstość skumulowana od najniższej klasy i czas trwania D_i = 100 - częstość skumulowana poniżej klasy i, czyli udział stanów równych dolnej granicy klasy lub wyższych. (źr. 1)
 >
@@ -1029,7 +1235,7 @@ Hydrologu.
 
 <a id="spec-rybczynski_zones"></a>
 
-> **Strefy stanów niskich, średnich i wysokich według Rybczyńskiego (NTW, STW, WTW)** · specyfikacja [`rybczynski_zones`](../FORMULAS.md#rybczynski_zones) · wersja wzoru 2 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Strefy stanów niskich, średnich i wysokich według Rybczyńskiego (NTW, STW, WTW)** · Hydrolog, specyfikacja [`rybczynski_zones`](../FORMULAS.md#rybczynski_zones) · wersja wzoru 2 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > D_i = 1 - \frac{\sum_{j<i} n_j}{\sum_j n_j},\quad h_i = \frac{e_i - e_a}{e_b - e_a},\quad H_{STW} = e_u,\ u = \max \arg\min_i (D_i + h_i),\quad H_{NTW} = \frac{e_m + e_{m+1}}{2},\ m = \arg\max_{j<u} n_j
@@ -1132,7 +1338,7 @@ każdego dnia; zestawiona z krzywą średnią z wielolecia od razu pokazuje, czy
 
 <a id="spec-runoff_volumes"></a>
 
-> **Objętości odpływu dobowe, miesięczne i roczne** · wzór grupy B `runoff_volumes` (Tier B, CMP-2.2)
+> **Objętości odpływu dobowe, miesięczne i roczne** · Hydrolog, wzór grupy B [`runoff_volumes`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
 > **Definicja:** objętość dnia V = Q x 86 400 s [m³] dla jego średniego przepływu Q [m³/s]; objętość miesiąca i roku hydrologicznego: suma objętości jego dni z wartością; kompletny: każdy jego dzień ma wartość; średnia objętość roczna z lat kompletnych i średnia objętość każdego miesiąca (od listopada do października) z jego kompletnych miesięcy; objętość skumulowana roku na koniec każdego jego dnia oraz średnia objętości skumulowanych lat kompletnych z ich pierwszych 365 dni (źr. 1)
 >

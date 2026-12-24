@@ -104,7 +104,7 @@ podaje ją jako `width_km`; Baścik (2006, s. 21) dzieli przez długość doliny
 
 <a id="spec-mean_width"></a>
 
-> **Średnia szerokość zlewni** · wzór grupy B `mean_width` (Tier B, CMP-2.2)
+> **Średnia szerokość zlewni** · Hydrolog, wzór grupy B [`mean_width`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
 > **Definicja:** W = A / L, średnia szerokość zlewni [km] (źr. 1)
 >
@@ -141,7 +141,7 @@ PWr). Im mniejszy, tym zlewnia bardziej wydłużona.
 
 <a id="spec-form_factor"></a>
 
-> **Wskaźnik formy zlewni według Hortona** · specyfikacja [`form_factor`](../FORMULAS.md#form_factor) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
+> **Wskaźnik formy zlewni według Hortona** · Hydrolog, specyfikacja [`form_factor`](../FORMULAS.md#form_factor) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
 >
 > $$
 > C_f = \frac{A}{L^2}
@@ -199,7 +199,7 @@ nieregularności jej granicy.
 
 <a id="spec-compactness_coefficient"></a>
 
-> **Wskaźnik zwartości zlewni według Graveliusa** · specyfikacja [`compactness_coefficient`](../FORMULAS.md#compactness_coefficient) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
+> **Wskaźnik zwartości zlewni według Graveliusa** · Hydrolog, specyfikacja [`compactness_coefficient`](../FORMULAS.md#compactness_coefficient) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
 >
 > $$
 > C_z = \frac{P}{2\sqrt{\pi A}}
@@ -255,7 +255,7 @@ której koło ma wartość największą.
 
 <a id="spec-circularity_ratio"></a>
 
-> **Wskaźnik kolistości zlewni według Millera** · specyfikacja [`circularity_ratio`](../FORMULAS.md#circularity_ratio) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
+> **Wskaźnik kolistości zlewni według Millera** · Hydrolog, specyfikacja [`circularity_ratio`](../FORMULAS.md#circularity_ratio) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
 >
 > $$
 > C_k = \frac{4\pi A}{P^2}
@@ -309,7 +309,7 @@ $L_m$). Im mniejszy, tym zlewnia bardziej wydłużona.
 
 <a id="spec-elongation_ratio"></a>
 
-> **Wskaźnik wydłużenia zlewni według Schumma** · specyfikacja [`elongation_ratio`](../FORMULAS.md#elongation_ratio) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
+> **Wskaźnik wydłużenia zlewni według Schumma** · Hydrolog, specyfikacja [`elongation_ratio`](../FORMULAS.md#elongation_ratio) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
 >
 > $$
 > C_e = \frac{2}{L}\sqrt{\frac{A}{\pi}}
@@ -366,7 +366,7 @@ właśnie ten wariant; wersja 0.9.0 liczy wskaźnik Chorleya, tak jak Hydrograf.
 
 <a id="spec-lemniscate_ratio"></a>
 
-> **Wskaźnik lemniskaty k zlewni według Chorleya** · specyfikacja [`lemniscate_ratio`](../FORMULAS.md#lemniscate_ratio) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
+> **Wskaźnik lemniskaty k zlewni według Chorleya** · Hydrolog, specyfikacja [`lemniscate_ratio`](../FORMULAS.md#lemniscate_ratio) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
 >
 > $$
 > k = \frac{\pi L^2}{4A}
@@ -493,7 +493,7 @@ wzór 1.2.5).
 
 <a id="spec-midpoint_elevation"></a>
 
-> **Średnia wysokość zlewni jako średnia wysokości skrajnych** · wzór grupy B `midpoint_elevation` (Tier B, CMP-2.2)
+> **Średnia wysokość zlewni jako średnia wysokości skrajnych** · Hydrolog, wzór grupy B [`midpoint_elevation`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
 > **Definicja:** H_mean = (Hmin + Hmax) / 2, średnia wysokość przyjmowana przez `TerrainAnalysis`, gdy nie podano żadnej [m n.p.m.] (źr. 1)
 >
@@ -516,7 +516,7 @@ go bezwymiarowo (m/m), Baścik i Wartalska w m/km, czyli w promilach.
 
 <a id="spec-relief_ratio"></a>
 
-> **Wskaźnik rzeźby: deniwelacja zlewni podzielona przez długość (Schumm)** · specyfikacja [`relief_ratio`](../FORMULAS.md#relief_ratio) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Wskaźnik rzeźby: deniwelacja zlewni podzielona przez długość (Schumm)** · Hydrolog, specyfikacja [`relief_ratio`](../FORMULAS.md#relief_ratio) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > R_h = \frac{H_{max} - H_{min}}{L}
@@ -637,7 +637,7 @@ wymaga metoda Lutza szacowania parametrów modelu Nasha (rozdział 5), opisana w
 
 <a id="spec-equal_area_slope"></a>
 
-> **Spadek uśredniony profilu podłużnego metodą równych pól (prosta przez przekrój z równymi polami nad nią i pod nią)** · specyfikacja [`equal_area_slope`](../FORMULAS.md#equal_area_slope) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
+> **Spadek uśredniony profilu podłużnego metodą równych pól (prosta przez przekrój z równymi polami nad nią i pod nią)** · Hydrolog, specyfikacja [`equal_area_slope`](../FORMULAS.md#equal_area_slope) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
 >
 > $$
 > S = \frac{2A}{L^2},\quad A = \sum_{i} \frac{(x_{i+1} - x_i)\,(h_i + h_{i+1})}{2},\quad h_i = z_i - z_0,\quad L = x_n - x_0
@@ -735,7 +735,7 @@ porównywać.
 
 <a id="spec-hypsometric_curve"></a>
 
-> **Krzywa hipsometryczna zlewni** · wzór grupy B `hypsometric_curve` (Tier B, CMP-2.2)
+> **Krzywa hipsometryczna zlewni** · Hydrolog, wzór grupy B [`hypsometric_curve`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
 > **Definicja:** wysokości względne h/H = (t - min) / (max - min) na n równo rozmieszczonych progach t oraz względne powierzchnie a/A komórek położonych na wysokości każdego progu lub powyżej (źr. 1)
 >
@@ -761,7 +761,7 @@ pytaniem [ADR-0065](../decisions/0065-morphometry-and-network-indices-by-specs.m
 
 <a id="spec-hypsometric_integral"></a>
 
-> **Całka hipsometryczna zlewni obliczana metodą trapezów z krzywej hipsometrycznej (Strahler)** · specyfikacja [`hypsometric_integral`](../FORMULAS.md#hypsometric_integral) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
+> **Całka hipsometryczna zlewni obliczana metodą trapezów z krzywej hipsometrycznej (Strahler)** · Hydrolog, specyfikacja [`hypsometric_integral`](../FORMULAS.md#hypsometric_integral) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
 >
 > $$
 > HI = \sum_{i=0}^{n-2} \frac{a_i + a_{i+1}}{2\,(n-1)},\quad a_i = \frac{\sum_{z_j \ge t_i} A_j}{\sum_j A_j},\quad t_i = z_{min} + \frac{i}{n-1}(z_{max} - z_{min})
@@ -815,7 +815,7 @@ Krzywa daje też wysokości charakterystyczne: **wysokość średnią** (ważon�
 
 <a id="spec-area_weighted_mean_elevation"></a>
 
-> **Średnia wysokość zlewni ważona powierzchnią** · wzór grupy B `area_weighted_mean_elevation` (Tier B, CMP-2.2)
+> **Średnia wysokość zlewni ważona powierzchnią** · Hydrolog, wzór grupy B [`area_weighted_mean_elevation`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
 > **Definicja:** średnia wysokość komórek ważona ich powierzchniami [m n.p.m.] (źr. 1)
 >
@@ -833,7 +833,7 @@ Krzywa daje też wysokości charakterystyczne: **wysokość średnią** (ważon�
 
 <a id="spec-elevation_above_share"></a>
 
-> **Wysokość, powyżej której leży zadany udział powierzchni zlewni** · wzór grupy B `elevation_above_share` (Tier B, CMP-2.2)
+> **Wysokość, powyżej której leży zadany udział powierzchni zlewni** · Hydrolog, wzór grupy B [`elevation_above_share`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
 > **Definicja:** wysokość pierwszej komórki, licząc od najwyższej w dół, przy której skumulowany udział powierzchni osiąga zadany procent [m n.p.m.] (źr. 1)
 >
@@ -929,7 +929,7 @@ ramce). Dopływ niższego rzędu nie przerywa więc cieku: ciek rzędu 2, do kt�
 
 <a id="spec-strahler_order"></a>
 
-> **Rząd cieku poniżej węzła według Strahlera** · specyfikacja [`strahler_order`](../FORMULAS.md#strahler_order) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Rząd cieku poniżej węzła według Strahlera** · Hydrolog, specyfikacja [`strahler_order`](../FORMULAS.md#strahler_order) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > u = \begin{cases} 1 & \text{brak cieków powyżej} \\ \max u_i + 1 & \text{co najmniej dwa } u_i = \max u_i \\ \max u_i & \text{w pozostałych przypadkach} \end{cases}
@@ -984,7 +984,7 @@ obliczeniem zostaw w sieci koryto główne i usuń boczne ramiona.
 
 <a id="spec-shreve_magnitude"></a>
 
-> **Magnituda odcinka cieku poniżej węzła według Shreve'a** · specyfikacja [`shreve_magnitude`](../FORMULAS.md#shreve_magnitude) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Magnituda odcinka cieku poniżej węzła według Shreve'a** · Hydrolog, specyfikacja [`shreve_magnitude`](../FORMULAS.md#shreve_magnitude) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > M = \begin{cases} 1 & \text{brak odcinka powyżej} \\ \sum_i M_i & \text{w pozostałych przypadkach} \end{cases}
@@ -1042,7 +1042,7 @@ Strahlera; dla magnitud Shreve'a Hydrolog ich nie podaje.
 
 <a id="spec-streams_of_each_order"></a>
 
-> **Liczba i długości cieków każdego rzędu** · wzór grupy B `streams_of_each_order` (Tier B, CMP-2.2)
+> **Liczba i długości cieków każdego rzędu** · Hydrolog, wzór grupy B [`streams_of_each_order`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
 > **Definicja:** liczba cieków każdego rzędu według Strahlera, ich łączne i średnie długości [km] oraz łączna długość sieci [km] (źr. 1)
 >
@@ -1060,7 +1060,7 @@ Strahlera; dla magnitud Shreve'a Hydrolog ich nie podaje.
 
 <a id="spec-bifurcation_ratio"></a>
 
-> **Wskaźnik bifurkacji Hortona dla cieków dwóch kolejnych rzędów** · specyfikacja [`bifurcation_ratio`](../FORMULAS.md#bifurcation_ratio) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
+> **Wskaźnik bifurkacji Hortona dla cieków dwóch kolejnych rzędów** · Hydrolog, specyfikacja [`bifurcation_ratio`](../FORMULAS.md#bifurcation_ratio) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
 >
 > $$
 > R_b = \frac{N_u}{N_{u+1}}
@@ -1109,7 +1109,7 @@ Strahlera; dla magnitud Shreve'a Hydrolog ich nie podaje.
 
 <a id="spec-length_ratio"></a>
 
-> **Wskaźnik długości cieków Hortona dla dwóch kolejnych rzędów** · specyfikacja [`length_ratio`](../FORMULAS.md#length_ratio) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
+> **Wskaźnik długości cieków Hortona dla dwóch kolejnych rzędów** · Hydrolog, specyfikacja [`length_ratio`](../FORMULAS.md#length_ratio) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
 >
 > $$
 > R_l = \frac{\bar L_{u+1}}{\bar L_u}
@@ -1168,7 +1168,7 @@ gęstość sieci oznacza krótką drogę wody po stoku do koryta i zwykle szybsz
 
 <a id="spec-drainage_density"></a>
 
-> **Gęstość sieci rzecznej: długość cieków podzielona przez powierzchnię zlewni** · specyfikacja [`drainage_density`](../FORMULAS.md#drainage_density) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
+> **Gęstość sieci rzecznej: długość cieków podzielona przez powierzchnię zlewni** · Hydrolog, specyfikacja [`drainage_density`](../FORMULAS.md#drainage_density) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
 >
 > $$
 > D_d = \frac{\sum L}{A}
@@ -1214,7 +1214,7 @@ gęstość sieci oznacza krótką drogę wody po stoku do koryta i zwykle szybsz
 
 <a id="spec-stream_frequency"></a>
 
-> **Wskaźnik częstości cieków: liczba cieków podzielona przez powierzchnię zlewni** · specyfikacja [`stream_frequency`](../FORMULAS.md#stream_frequency) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
+> **Wskaźnik częstości cieków: liczba cieków podzielona przez powierzchnię zlewni** · Hydrolog, specyfikacja [`stream_frequency`](../FORMULAS.md#stream_frequency) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
 >
 > $$
 > F_s = \frac{\sum_u N_u}{A}

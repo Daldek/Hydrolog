@@ -151,7 +151,7 @@ ramki.
 
 <a id="spec-kirpich"></a>
 
-> **Czas koncentracji według wzoru Kirpicha (postać z Tennessee)** · specyfikacja [`kirpich`](../FORMULAS.md#kirpich) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Czas koncentracji według wzoru Kirpicha (postać z Tennessee)** · Hydrolog, specyfikacja [`kirpich`](../FORMULAS.md#kirpich) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > t_c = 0{,}0078\,L^{0{,}77}\,S^{-0{,}385},\quad L\ \mathrm{[ft]}
@@ -268,7 +268,7 @@ TR-55 (1986) tych równań nie zawiera
 
 <a id="spec-nrcs"></a>
 
-> **Czas koncentracji z równania opóźnienia zlewni NRCS (Mockus 1961)** · specyfikacja [`nrcs`](../FORMULAS.md#nrcs) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Czas koncentracji z równania opóźnienia zlewni NRCS (Mockus 1961)** · Hydrolog, specyfikacja [`nrcs`](../FORMULAS.md#nrcs) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > T_c = \frac{\ell^{0{,}8}\,(S + 1)^{0{,}7}}{1140\,Y^{0{,}5}},\quad S = \frac{1000}{CN} - 10,\quad \ell\ \mathrm{[ft]},\ S\ \mathrm{[in]},\ Y\ [\%]
@@ -401,7 +401,7 @@ Padu o wezbraniu projektowym (Autorità di bacino del fiume Po 2001, §6.1).
 
 <a id="spec-giandotti"></a>
 
-> **Czas koncentracji według wzoru Giandottiego (1934)** · specyfikacja [`giandotti`](../FORMULAS.md#giandotti) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Czas koncentracji według wzoru Giandottiego (1934)** · Hydrolog, specyfikacja [`giandotti`](../FORMULAS.md#giandotti) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > t_c = \frac{4\sqrt{A} + 1{,}5\,L}{0{,}8\sqrt{H}}
@@ -504,7 +504,7 @@ NRCS (ramka, założenia).
 
 <a id="spec-faa"></a>
 
-> **Czas spływu po stoku według wzoru FAA (AC 150/5320-5B, 1970)** · specyfikacja [`faa`](../FORMULAS.md#faa) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Czas spływu po stoku według wzoru FAA (AC 150/5320-5B, 1970)** · Hydrolog, specyfikacja [`faa`](../FORMULAS.md#faa) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > T = \frac{1{,}8\,(1{,}1 - C)\,\sqrt{D}}{\sqrt[3]{S}},\quad D\ \mathrm{[ft]},\ S\ [\%]
@@ -599,7 +599,7 @@ o projektowaniu urządzeń odwadniających (Fang i in. 2005, s. 22).
 
 <a id="spec-kerby"></a>
 
-> **Czas spływu po stoku według wzoru Kerby'ego (1959)** · specyfikacja [`kerby`](../FORMULAS.md#kerby) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Czas spływu po stoku według wzoru Kerby'ego (1959)** · Hydrolog, specyfikacja [`kerby`](../FORMULAS.md#kerby) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > t_c = \left(\frac{0{,}67\,N\,L}{\sqrt{S}}\right)^{0{,}467},\quad L\ \mathrm{[ft]},\quad S \to S + 0{,}0005\ \text{dla}\ S < 0{,}002
@@ -708,7 +708,7 @@ sprawdzili metodę na zlewniach Teksasu, z dobrą zgodnością z czasami wyznacz
 
 <a id="spec-kerby_kirpich"></a>
 
-> **Czas koncentracji metodą Kerby'ego–Kirpicha (Roussel i in. 2005)** · specyfikacja [`kerby_kirpich`](../FORMULAS.md#kerby_kirpich) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Czas koncentracji metodą Kerby'ego–Kirpicha (Roussel i in. 2005)** · Hydrolog, specyfikacja [`kerby_kirpich`](../FORMULAS.md#kerby_kirpich) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > t_c = \left(\frac{0{,}67\,N\,L_{ov}}{\sqrt{S_{ov}}}\right)^{0{,}467} + 0{,}0078\,(L_{fp} - L_{ov})^{0{,}77}\,S_{fp}^{-0{,}385},\quad L\ \mathrm{[ft]}

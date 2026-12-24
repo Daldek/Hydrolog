@@ -1,9 +1,10 @@
 """The handbook's fragments come from the formula specs (Nogat CMP-2.7, DEV-10.4).
 
-``docs/podrecznik/`` shows the equations, constants and ranges of the formulas only in
-fragments that ``scripts/generate_handbook.py`` generates from the specs: they are
-fresh, each names a formula, table or index that exists and none is left empty, and the
-Polish texts of every formula shown are complete and translate the spec as it is.
+``docs/podrecznik/`` shows the equations, constants and ranges of the formulas of
+Hydrolog, Statystyk and Meteorolog only in fragments that
+``scripts/generate_handbook.py`` generates from their specs: they are fresh, each names
+a formula, table or index that exists and none is left empty, and the Polish texts of
+every formula shown are complete and translate the spec as it is.
 """
 
 import copy
@@ -18,7 +19,6 @@ from typing import Any
 import pytest
 
 from hydrolog.nogat_formulas import Range
-from hydrolog.tool import TOOL
 
 ROOT = Path(__file__).resolve().parents[2]
 HANDBOOK = ROOT / "docs" / "podrecznik"
@@ -35,6 +35,8 @@ def _generator() -> ModuleType:
 
 
 GENERATOR = _generator()
+SPECS = [spec for tool in GENERATOR.TOOLS for spec in tool.formula_specs()]
+RULES = [rule for tool in GENERATOR.TOOLS for rule in tool.tier_b()]
 
 
 def _polish() -> dict[str, Any]:
@@ -42,13 +44,11 @@ def _polish() -> dict[str, Any]:
 
 
 def _book(text: str, polish: dict[str, Any] | None = None) -> Any:
-    """Return a handbook of one chapter with the project's specs and Polish texts."""
+    """Return a handbook of one chapter with the tools' specs and Polish texts."""
     return GENERATOR.Handbook(
         files={HANDBOOK / "01-proba.md": text},
         polish=_polish() if polish is None else polish,
-        formulas={spec.name: spec for spec in TOOL.formula_specs()},
-        rules={rule.name: rule for rule in TOOL.tier_b()},
-        commands=[],
+        tools=GENERATOR.TOOLS,
     )
 
 
@@ -93,7 +93,7 @@ def test_the_polish_texts_are_complete_and_translate_the_specs_as_they_are():
 
 def test_every_number_a_frame_prints_reads_back_as_the_specs_value():
     values: list[float | Fraction] = []
-    for spec in TOOL.formula_specs():
+    for spec in SPECS:
         for holder in (*spec.variables, *spec.outputs):
             for rng in (holder.physical, getattr(holder, "applicability", None)):
                 if isinstance(rng, Range):
@@ -102,7 +102,7 @@ def test_every_number_a_frame_prints_reads_back_as_the_specs_value():
             if typical is not None:
                 values += [typical.low, typical.high]
         values += [constant.value for constant in spec.constants]
-    values += [c.value for rule in TOOL.tier_b() for c in rule.constants]
+    values += [c.value for rule in RULES for c in rule.constants]
 
     wrong = [v for v in values if _read_back(GENERATOR.number(v)) != v]
 
@@ -114,6 +114,25 @@ def test_an_unknown_formula_stops_the_generator():
 
     with pytest.raises(GENERATOR.HandbookError, match="no_such_formula"):
         book.documents()
+
+
+def test_a_frame_shows_the_formula_of_the_tool_its_marker_names():
+    text = (
+        "<!-- spec:seasonality_index -->\n<!-- /spec:seasonality_index -->\n"
+        "<!-- spec:meteorolog/seasonality_index -->\n"
+        "<!-- /spec:meteorolog/seasonality_index -->\n"
+    )
+    done = _book(text).documents()[HANDBOOK / "01-proba.md"]
+    own, other = done.split("<!-- /spec:seasonality_index -->")
+
+    assert '<a id="spec-seasonality_index"></a>' in own
+    assert "· Hydrolog, specyfikacja [`seasonality_index`](../FORMULAS.md#" in own
+    assert '<a id="spec-meteorolog-seasonality_index"></a>' in other
+    assert (
+        "· Meteorolog, specyfikacja [`seasonality_index`](https://github.com/Daldek/"
+        "Meteorolog/blob/main/docs/FORMULAS.md#seasonality_index)"
+    ) in other
+    assert "Funkcja `meteorolog.seasonality_index.seasonality_index`" in other
 
 
 def test_a_formula_without_polish_texts_stops_the_generator():
@@ -181,9 +200,9 @@ def test_every_unit_a_frame_prints_reads_back_as_the_specs_unit():
     words = {u for u, entry in _polish()["units"].items() if "symbol" in entry}
     units = {
         item.unit
-        for spec in TOOL.formula_specs()
+        for spec in SPECS
         for item in (*spec.variables, *spec.outputs, *spec.constants)
-    } | {c.unit for rule in TOOL.tier_b() for c in rule.constants}
+    } | {c.unit for rule in RULES for c in rule.constants}
 
     wrong = [
         unit

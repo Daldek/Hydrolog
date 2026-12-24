@@ -71,7 +71,7 @@ ramka.
 
 <a id="spec-uh_convolution"></a>
 
-> **Odpływ bezpośredni z opadu efektywnego przez splot dyskretny z hydrogramem jednostkowym** · specyfikacja [`uh_convolution`](../FORMULAS.md#uh_convolution) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Odpływ bezpośredni z opadu efektywnego przez splot dyskretny z hydrogramem jednostkowym** · Hydrolog, specyfikacja [`uh_convolution`](../FORMULAS.md#uh_convolution) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > Q_n = \sum_{m} P_{e,m}\,U_{n-m},\quad t_n = n\,\Delta t,\quad V = \Delta t \sum_n Q_n
@@ -181,7 +181,7 @@ metodzie stałym ułamkiem czasu koncentracji, przeciętną zależnością z NEH
 
 <a id="spec-scs"></a>
 
-> **Bezwymiarowy hydrogram jednostkowy SCS (NRCS) dla jednostkowego czasu trwania opadu** · specyfikacja [`scs`](../FORMULAS.md#scs) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Bezwymiarowy hydrogram jednostkowy SCS (NRCS) dla jednostkowego czasu trwania opadu** · Hydrolog, specyfikacja [`scs`](../FORMULAS.md#scs) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > t_{lag} = 0{,}6\,t_c,\quad T_p = \frac{D}{2} + t_{lag},\quad q_p = \frac{C\,A}{T_p},\quad q_k = q_p\,f\!\left(\frac{k\,D}{T_p}\right),\quad T_b = 5\,T_p
@@ -394,7 +394,7 @@ niekontrolowanych.
 
 <a id="spec-snyder"></a>
 
-> **Syntetyczny hydrogram jednostkowy Snydera: czas opóźnienia, kulminacja, czas podstawy i szerokości** · specyfikacja [`snyder`](../FORMULAS.md#snyder) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Syntetyczny hydrogram jednostkowy Snydera: czas opóźnienia, kulminacja, czas podstawy i szerokości** · Hydrolog, specyfikacja [`snyder`](../FORMULAS.md#snyder) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > t_L = C_t\,(L\,L_c)^{0{,}3},\quad t_D = \frac{t_L}{5{,}5},\quad t_{LR} = t_L + \frac{D - t_D}{4},\quad t_{pR} = t_{LR} + \frac{D}{2},\quad q_{pR} = \frac{0{,}275\,C_p\,A}{t_{LR}},\quad t_b = \frac{0{,}556\,A}{q_{pR}},\quad W_{50} = 770 \left(\frac{q_{pR}}{A}\right)^{-1{,}08}
@@ -513,7 +513,7 @@ punkt $(t_{pR}, q_{pR})$ krzywą gamma o objętości 1 mm (Asquith i Roussel 20
 
 <a id="spec-snyder_shape"></a>
 
-> **Hydrogram jednostkowy Snydera jako krzywa gamma o objętości 1 mm przechodząca przez kulminację** · specyfikacja [`snyder_shape`](../FORMULAS.md#snyder_shape) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
+> **Hydrogram jednostkowy Snydera jako krzywa gamma o objętości 1 mm przechodząca przez kulminację** · Hydrolog, specyfikacja [`snyder_shape`](../FORMULAS.md#snyder_shape) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
 >
 > $$
 > q(t) = q_{pR}\left[\frac{t}{t_{pR}}\,e^{1 - t/t_{pR}}\right]^K,\quad q_{pR}\,t_{pR}\,\Gamma(K)\left(\frac{e}{K}\right)^K = A \cdot 1\,\mathrm{mm},\quad \sum_k q_k\,\Delta t = A \cdot 1\,\mathrm{mm}
@@ -639,7 +639,7 @@ kaskadę zbiorników w korycie (rozdz. 6, ramka `linear_reservoir_cascade`).
 
 <a id="spec-nash_iuh"></a>
 
-> **Hydrogram jednostkowy chwilowy Nasha i jego hydrogram jednostkowy dla czasu trwania opadu** · specyfikacja [`nash_iuh`](../FORMULAS.md#nash_iuh) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Hydrogram jednostkowy chwilowy Nasha i jego hydrogram jednostkowy dla czasu trwania opadu** · Hydrolog, specyfikacja [`nash_iuh`](../FORMULAS.md#nash_iuh) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > u(t) = \frac{1}{K\,\Gamma(n)}\left(\frac{t}{K}\right)^{n-1} e^{-t/K};\quad t_{lag} = n K;\quad S(t) = P\!\left(n, \frac{t}{K}\right);\quad U_D(t) = \frac{S(t) - S(t - D)}{D}
@@ -711,7 +711,7 @@ kaskadę zbiorników w korycie (rozdz. 6, ramka `linear_reservoir_cascade`).
 
 <a id="spec-nash_iuh_peak"></a>
 
-> **Czas do szczytu i rzędna szczytowa hydrogramu jednostkowego chwilowego Nasha** · specyfikacja [`nash_iuh_peak`](../FORMULAS.md#nash_iuh_peak) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Czas do szczytu i rzędna szczytowa hydrogramu jednostkowego chwilowego Nasha** · Hydrolog, specyfikacja [`nash_iuh_peak`](../FORMULAS.md#nash_iuh_peak) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > t_p = (n - 1) K;\quad u_p = \frac{(n-1)^{n-1} e^{-(n-1)}}{K\,\Gamma(n)}
@@ -806,7 +806,7 @@ rzędną kulminacyjną IUH $u_p$, a z nich $n$ i $K$:
 
 <a id="spec-lutz"></a>
 
-> **Parametry n i K kaskady Nasha dla zlewni niekontrolowanej metodą Lutza (KZGW 2017)** · specyfikacja [`lutz`](../FORMULAS.md#lutz) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Parametry n i K kaskady Nasha dla zlewni niekontrolowanej metodą Lutza (KZGW 2017)** · Hydrolog, specyfikacja [`lutz`](../FORMULAS.md#lutz) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > t_p = P_1 \left(\frac{L\,L_c}{J_g^{1{,}5}}\right)^{0{,}26} e^{-0{,}016\,U} e^{0{,}004\,W},\quad P_1 = 3{,}989\,n_M + 0{,}028,\quad u_p = \frac{0{,}66}{t_p^{1{,}04}},\quad \frac{(N-1)^N e^{-(N-1)}}{\Gamma(N)} = t_p\,u_p,\quad K = \frac{t_p}{N-1}
@@ -913,7 +913,7 @@ poniżej prostej są równe — w literaturze niemieckiej *gewogenes Gefälle*, 
 
 <a id="spec-equal_area_slope"></a>
 
-> **Spadek uśredniony profilu podłużnego metodą równych pól (prosta przez przekrój z równymi polami nad nią i pod nią)** · specyfikacja [`equal_area_slope`](../FORMULAS.md#equal_area_slope) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
+> **Spadek uśredniony profilu podłużnego metodą równych pól (prosta przez przekrój z równymi polami nad nią i pod nią)** · Hydrolog, specyfikacja [`equal_area_slope`](../FORMULAS.md#equal_area_slope) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
 >
 > $$
 > S = \frac{2A}{L^2},\quad A = \sum_{i} \frac{(x_{i+1} - x_i)\,(h_i + h_{i+1})}{2},\quad h_i = z_i - z_0,\quad L = x_n - x_0
@@ -1030,7 +1030,7 @@ nieprzepuszczalnych.
 
 <a id="spec-nash_urban_regression"></a>
 
-> **Parametry n i K modelu Nasha dla zlewni zurbanizowanej z regresji Rao, Delleura i Sarmy (1972)** · specyfikacja [`nash_urban_regression`](../FORMULAS.md#nash_urban_regression) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
+> **Parametry n i K modelu Nasha dla zlewni zurbanizowanej z regresji Rao, Delleura i Sarmy (1972)** · Hydrolog, specyfikacja [`nash_urban_regression`](../FORMULAS.md#nash_urban_regression) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
 >
 > $$
 > LAG = 1{,}28\,A^{0{,}46}(1+U)^{-1{,}66}H^{-0{,}27}D^{0{,}37},\quad k = 0{,}56\,A^{0{,}39}(1+U)^{-0{,}62}H^{-0{,}11}D^{0{,}22},\quad N = \frac{LAG}{k}
@@ -1132,7 +1132,7 @@ kroku $\Delta t$ powstaje z krzywej S.
 
 <a id="spec-clark"></a>
 
-> **Hydrogram jednostkowy Clarka dla czasu trwania opadu: krzywa czas–powierzchnia i zbiornik liniowy** · specyfikacja [`clark`](../FORMULAS.md#clark) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
+> **Hydrogram jednostkowy Clarka dla czasu trwania opadu: krzywa czas–powierzchnia i zbiornik liniowy** · Hydrolog, specyfikacja [`clark`](../FORMULAS.md#clark) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
 >
 > $$
 > \frac{A_t}{A} = 1{,}414\left(\frac{t}{t_c}\right)^{1{,}5},\ t \le \frac{t_c}{2};\quad O_i = O_{i-1} + \frac{\Delta t}{2R + \Delta t}\,(I_i + I_{i-1} - 2\,O_{i-1});\quad U_D(t) = \frac{S(t) - S(t - D)}{D}
@@ -1216,7 +1216,7 @@ spłaszcza i wydłuża hydrogram, większe $t_c$ przesuwa kulminację.
 
 <a id="spec-clark_lag"></a>
 
-> **Czas opóźnienia modelu Clarka: środek ciężkości krzywej czas–powierzchnia plus R** · specyfikacja [`clark_lag`](../FORMULAS.md#clark_lag) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
+> **Czas opóźnienia modelu Clarka: środek ciężkości krzywej czas–powierzchnia plus R** · Hydrolog, specyfikacja [`clark_lag`](../FORMULAS.md#clark_lag) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
 >
 > $$
 > t_{lag} = \frac{t_c}{2} + R
