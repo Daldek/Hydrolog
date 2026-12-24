@@ -15,17 +15,17 @@ puts the whole total into them, so the duration D must be a whole number of step
 its mean intensity is the total over D.
 
 Chow, Maidment and Mays (1988), Example 14.3.1 (1.07 in = 27.178 mm in 15 min, r =
-0.38) in steps of 5 min, and the Euler type II storm of a depth-duration curve of
-Warsaw (p = 1 %, the atlas of Ozga-Zieliński 2022):
+0.38) in steps of 5 min, and the Euler type II storm of an assumed depth-duration
+curve:
 
 >>> chow = triangular_hyetograph(27.178, 15.0, 5.0, 0.38)
 >>> chow.intensities_mm.round(3).tolist(), round(chow.peak_intensity_mm_per_h, 2)
 ([7.947, 14.361, 4.871], 217.42)
->>> warsaw = euler_ii_hyetograph(
-...     [5, 10, 15, 30, 45, 60], [21.82, 25.68, 28.22, 33.23, 36.58, 39.16], 60, 5
+>>> euler = euler_ii_hyetograph(
+...     [5, 10, 15, 30, 45, 60], [20.0, 25.0, 28.0, 33.0, 36.0, 38.0], 60, 5
 ... )
->>> warsaw.peak_start_min, warsaw.intensities_mm[:4].round(2).tolist()
-(15.0, [2.08, 2.54, 3.86, 21.82])
+>>> euler.peak_start_min, euler.intensities_mm[:4].round(2).tolist()
+(15.0, [2.08, 3.0, 5.0, 20.0])
 """
 
 from __future__ import annotations
@@ -1313,12 +1313,12 @@ _DECREASING_CURVES: Final = (
     ),
     (
         [5.0, 10.0, 15.0, 30.0, 45.0, 60.0],
-        [21.82, 25.68, 28.22, 33.23, 36.58, 39.16],
+        [20.0, 25.0, 28.0, 33.0, 36.0, 38.0],
         60.0,
     ),
 )
 """Curves whose increments decrease at steps of 5 min: KOSTRA-DWD of Göllheim (T = 5 a,
-from its rain rates) and Warsaw (POT, p = 1 %; Ozga-Zieliński 2022)."""
+from its rain rates) and an assumed one."""
 
 
 def _a118_sorted(run: Callable[..., Values]) -> None:
@@ -1493,8 +1493,8 @@ EULER_II: Final = FormulaSpec(
             check=_depths_not_decreasing,
             text="h_(i+1) >= h_i: the depth of a longer duration is never smaller",
             source=_MALITZ,
-            satisfied={"depths_mm": [21.82, 25.68, 28.22, 33.23, 36.58, 39.16]},
-            violated={"depths_mm": [21.82, 25.68, 28.22, 33.23, 36.58, 36.0]},
+            satisfied={"depths_mm": [20.0, 25.0, 28.0, 33.0, 36.0, 38.0]},
+            violated={"depths_mm": [20.0, 25.0, 28.0, 33.0, 36.0, 35.0]},
         ),
         Constraint(
             name="curve_lengths",
@@ -1502,8 +1502,8 @@ EULER_II: Final = FormulaSpec(
             check=_curve_lengths,
             text="one depth for each duration of the curve",
             source=_A118,
-            satisfied={"depths_mm": [21.82, 25.68, 28.22, 33.23, 36.58, 39.16]},
-            violated={"depths_mm": [21.82, 25.68]},
+            satisfied={"depths_mm": [20.0, 25.0, 28.0, 33.0, 36.0, 38.0]},
+            violated={"depths_mm": [20.0, 25.0]},
         ),
         Constraint(
             name="durations_increasing",
@@ -1637,7 +1637,7 @@ EULER_II: Final = FormulaSpec(
     ),
     base={
         "durations_min": [5.0, 10.0, 15.0, 30.0, 45.0, 60.0],
-        "depths_mm": [21.82, 25.68, 28.22, 33.23, 36.58, 39.16],
+        "depths_mm": [20.0, 25.0, 28.0, 33.0, 36.0, 38.0],
         "duration_min": 60.0,
         "timestep_min": 5.0,
     },
@@ -2275,10 +2275,10 @@ class EulerIIHyetograph(Hyetograph):
 
         Examples
         --------
-        >>> curve = {5: 21.82, 10: 25.68, 15: 28.22, 30: 33.23, 45: 36.58, 60: 39.16}
-        >>> storm = EulerIIHyetograph(curve).generate(39.16, 60.0)
+        >>> curve = {5: 20.0, 10: 25.0, 15: 28.0, 30: 33.0, 45: 36.0, 60: 38.0}
+        >>> storm = EulerIIHyetograph(curve).generate(38.0, 60.0)
         >>> int(storm.intensities_mm.argmax()), float(storm.intensities_mm.max())
-        (3, 21.82)
+        (3, 20.0)
         """
         duration, step, _ = _storm_steps(duration_min, timestep_min)
         self._check_covers(step, duration)

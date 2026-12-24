@@ -14,28 +14,20 @@ reżim się zmienia; do tego służą testy trendu i jednorodności z rozdziału
 
 ## Dane przykładów
 
-Przykłady korzystają z dwóch szeregów stacji IMGW-PIB:
+Przykłady korzystają z dwóch szeregów otwartych danych ČHMÚ:
 
-- **Nysa Kłodzka – Kłodzko** (150160180): dobowe stany wody i przepływy z lat hydrologicznych 1951–2025, wyeksportowane
-  z Obserwatora do pliku `docs/podrecznik/dane/klodzko_1951_2025.csv.gz` (opis pliku, polecenie eksportu i atrybucja:
-  [`docs/podrecznik/dane/README.md`](dane/README.md)). W publicznych danych IMGW-PIB brakuje całego roku hydrologicznego 1997, czyli
-  roku powodzi lipcowej. Hydrolog zgłasza to uwagą `missing_values_removed` i liczy z pozostałych dni.
-- **Warszawa-Okęcie** (352200375): dobowe temperatury powietrza i opady z lat 1991–2020, plik testowy Hydrologa
-  `tests/fixtures/warszawa_okecie_1991_2020.csv.gz`.
+- **Vidnavka – Vidnava** (0-203-1-309000): dobowe przepływy z lat hydrologicznych 1956–2025 i stany wody z lat 1991–1994
+  i 2005–2025, wyeksportowane z Obserwatora do pliku `docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv`.
+  To ten sam wodowskaz, na którym liczy rozdział 8: prawy dopływ Nysy Kłodzkiej, przy granicy z Polską.
+- **Šumperk** (0-203-0-11705, 328 m n.p.m.): średnie dobowe temperatury powietrza z lat hydrologicznych 1991–2020, plik
+  `docs/podrecznik/dane/sumperk_Tmean_dobowe_1991_2020.csv`.
 
-Hydrolog czyta pliki tekstowe, więc oba pliki trzeba najpierw rozpakować (polecenia uruchamiamy z katalogu głównego
-repozytorium Hydrologa):
+Pochodzenie, polecenia eksportu i atrybucję plików podaje [`docs/podrecznik/dane/README.md`](dane/README.md). Polecenia
+uruchamiamy z katalogu głównego repozytorium Hydrologa. Każde wypisuje podsumowanie wyniku; z opcją `--json` wypisuje
+cały wynik jako dokument JSON.
 
-```bash
-gzip -dk docs/podrecznik/dane/klodzko_1951_2025.csv.gz
-gzip -dk tests/fixtures/warszawa_okecie_1991_2020.csv.gz
-```
-
-Każde polecenie z tego rozdziału wypisuje podsumowanie wyniku; z opcją `--json` wypisuje cały wynik jako dokument JSON.
-
-Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy. Dane
-Instytutu Meteorologii i Gospodarki Wodnej – Państwowego Instytutu Badawczego zostały przetworzone. Regulamin danych
-IMGW-PIB: https://danepubliczne.imgw.pl/regulations
+Źródło danych: Český hydrometeorologický ústav (ČHMÚ), https://opendata.chmi.cz, licencja CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/). Dane ČHMÚ zostały przetworzone.
 
 ## 9.1. Rok hydrologiczny
 
@@ -345,13 +337,13 @@ zmian rytmu odpływu między okresami, wskazanie miesięcy krytycznych dla pobor
 Porównywanie z publikacjami współczynników liczonych od średniej dwunastu miesięcy, a nie od średniej wszystkich dni.
 Okres z długą przerwą w danych bez sprawdzenia, które miesiące ta przerwa objęła.
 
-### Przykład: reżim Nysy Kłodzkiej w Kłodzku w czterech okresach
+### Przykład: reżim Vidnavki w Vidnavie w czterech okresach
 
 ```bash
-hydrolog stats regime --input-file docs/podrecznik/dane/klodzko_1951_2025.csv --value-column Q --date-column date --first-year 1951 --last-year 1980
-hydrolog stats regime --input-file docs/podrecznik/dane/klodzko_1951_2025.csv --value-column Q --date-column date --first-year 1971 --last-year 2015
-hydrolog stats regime --input-file docs/podrecznik/dane/klodzko_1951_2025.csv --value-column Q --date-column date --first-year 1991 --last-year 2020
-hydrolog stats regime --input-file docs/podrecznik/dane/klodzko_1951_2025.csv --value-column Q --date-column date --first-year 1951 --last-year 2025
+hydrolog stats regime --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --value-column Q --date-column date --first-year 1956 --last-year 1985
+hydrolog stats regime --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --value-column Q --date-column date --first-year 1971 --last-year 2015
+hydrolog stats regime --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --value-column Q --date-column date --first-year 1991 --last-year 2020
+hydrolog stats regime --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --value-column Q --date-column date --first-year 1956 --last-year 2025
 ```
 
 Współczynniki Pardégo (pole `parde`), średni przepływ z wielolecia (`annual_mean`), udział marca i kwietnia
@@ -359,20 +351,17 @@ Współczynniki Pardégo (pole `parde`), średni przepływ z wielolecia (`annual
 
 | Okres | XI | XII | I | II | III | IV | V | VI | VII | VIII | IX | X | $\bar Q$ [m³/s] | udział III–IV | SI |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1951–1980 | 0,744 | 0,920 | 0,767 | 0,841 | 1,178 | 1,599 | 1,371 | 1,059 | 1,213 | 0,968 | 0,708 | 0,621 | 12,77 | 0,231 | 0,242 |
-| 1971–2015 | 0,739 | 0,933 | 1,015 | 0,936 | 1,457 | 1,569 | 1,138 | 1,000 | 0,992 | 0,829 | 0,749 | 0,639 | 12,77 | 0,253 | 0,206 |
-| 1991–2020 | 0,698 | 0,812 | 1,046 | 1,093 | 1,636 | 1,611 | 1,106 | 0,986 | 0,854 | 0,660 | 0,787 | 0,722 | 12,50 | 0,271 | 0,243 |
-| 1951–2025 | 0,735 | 0,901 | 0,938 | 0,996 | 1,374 | 1,563 | 1,212 | 1,004 | 0,978 | 0,829 | 0,806 | 0,666 | 12,44 | 0,245 | 0,196 |
+| 1956–1985 | 0,668 | 0,765 | 0,691 | 0,692 | 1,024 | 1,527 | 1,436 | 1,238 | 1,340 | 1,250 | 0,736 | 0,612 | 1,880 | 0,212 | 0,311 |
+| 1971–2015 | 0,661 | 0,707 | 0,692 | 0,728 | 1,176 | 1,530 | 1,315 | 1,264 | 1,400 | 1,040 | 0,834 | 0,639 | 1,736 | 0,225 | 0,296 |
+| 1991–2020 | 0,634 | 0,604 | 0,649 | 0,761 | 1,251 | 1,588 | 1,367 | 1,318 | 1,441 | 0,724 | 0,897 | 0,760 | 1,650 | 0,237 | 0,333 |
+| 1956–2025 | 0,659 | 0,703 | 0,681 | 0,749 | 1,108 | 1,545 | 1,370 | 1,270 | 1,308 | 1,009 | 0,908 | 0,680 | 1,719 | 0,221 | 0,276 |
 
-Okresy 1971–2015, 1991–2020 i 1951–2025 obejmują rok 1997 bez danych, więc liczą 44, 29 i 74 lata; dla 29 lat
-Hydrolog zgłasza uwagę `short_reference_period`.
-
-**Jak czytać wynik.** W latach 1951–1980 najzasobniejszy w wodę był kwiecień, a lipiec miał drugie, letnie maksimum.
-W latach 1991–2020 największy współczynnik ma marzec, wzrosły współczynniki stycznia i lutego, a lato jest uboższe w
-wodę (lipiec 0,854, sierpień 0,660). Średni przepływ z wielolecia zmienił się niewiele (12,77 i 12,50 m³/s), więc
-zmieniło się przede wszystkim rozłożenie odpływu w roku. Czy jest to trwała zmiana, czy wynik kilku nietypowych lat,
-rozstrzygają testy z rozdziału 10. Przyczyn trzeba szukać w danych klimatycznych i w historii zlewni; współczynniki
-ich nie wskazują.
+**Jak czytać wynik.** W każdym okresie rok ma dwa maksima: kwietniowe, z roztopów, i lipcowe, z deszczów, a najuboższe
+są miesiące od października do lutego. Zmieniły się szczegóły: w latach 1991–2020 marzec jest zasobniejszy niż w latach
+1956–1985 (1,251 wobec 1,024), a sierpień znacznie uboższy (0,724 wobec 1,250). Średni przepływ z wielolecia zmalał o
+12 % (z 1,880 do 1,650 m³/s); współczynniki tego nie pokazują, bo dzieli się przez niego. Czy jest to trwała zmiana, czy
+wynik kilku nietypowych lat, rozstrzygają testy z rozdziału 10. Przyczyn trzeba szukać w danych klimatycznych i w
+historii zlewni; współczynniki ich nie wskazują.
 
 ## 9.3. Typy reżimu według Dynowskiej
 
@@ -455,23 +444,23 @@ inaczej, typ niektórych rzek się zmieni; to otwarta kwestia źródłowa.
 **Interpretacja.** Typ jest skrótem współczynników. Podawaj go zawsze razem z nimi: gdy współczynnik leży blisko
 progu klasyfikacji, typ zależy od zaokrągleń danych i od wyboru lat.
 
-### Przykład: typ reżimu Nysy Kłodzkiej w Kłodzku
+### Przykład: typ reżimu Vidnavki w Vidnavie
 
 Te same cztery wywołania `stats regime` co w p. 9.2 (pole `regime_type`):
 
 | Okres | Miesiąc wiosenny | Współczynnik | Miesiąc letni | Współczynnik | Typ |
 |---|---|---|---|---|---|
-| 1951–1980 | IV | 1,599 | VII | 1,213 | 4 – niwalno-pluwialny |
-| 1971–2015 | IV | 1,569 | VI | 1,00013 | 4 – niwalno-pluwialny |
-| 1991–2020 | III | 1,636 | VI | 0,986 | 2 – niwalny średnio wykształcony |
-| 1951–2025 | IV | 1,563 | VI | 1,004 | 4 – niwalno-pluwialny |
+| 1956–1985 | IV | 1,527 | VII | 1,340 | 4 – niwalno-pluwialny |
+| 1971–2015 | IV | 1,530 | VII | 1,400 | 4 – niwalno-pluwialny |
+| 1991–2020 | IV | 1,588 | VII | 1,441 | 4 – niwalno-pluwialny |
+| 1956–2025 | IV | 1,545 | VII | 1,308 | 4 – niwalno-pluwialny |
 
-Wynik dla lat 1971–2015 zgadza się z oceną Perza (2019, s. 79), który zalicza Nysę Kłodzką poniżej Międzylesia w tym
-okresie do typu niwalno-pluwialnego. Czerwcowy współczynnik (1,00013) przekracza jednak próg wzrostu letniego
-zaledwie o 0,00013 – znacznie mniej, niż wynosi dokładność przepływów dobowych (trzy cyfry znaczące). Przy minimalnie
-mniejszym przepływie czerwca typ byłby niwalny średnio wykształcony, jak w latach 1991–2020. Zmiana typu między
-okresami nie dowodzi więc sama zmiany reżimu: w tabeli z p. 9.2 widać, że kształt rocznego rytmu zmieniał się
-stopniowo, a typ przeskoczył, gdy jeden współczynnik przekroczył próg.
+Typ jest ten sam we wszystkich okresach i nie zależy od zaokrągleń: współczynnik lipca leży daleko powyżej progu
+wzrostu letniego (1,00), a zarazem poniżej 0,95 współczynnika kwietnia, od którego zaczyna się typ pluwialno-niwalny.
+W latach 1991–2020 stosunek obu wynosi 0,91, więc ta druga granica jest bliżej. Gdy któryś współczynnik leży przy progu,
+typ potrafi się zmienić z okresu na okres, choć kształt rocznego rytmu zmienia się stopniowo; sama zmiana typu nie
+dowodzi wtedy zmiany reżimu. Perz (2019, s. 79) zalicza do typu niwalno-pluwialnego także pobliską Nysę Kłodzką poniżej
+Międzylesia.
 
 ## 9.4. Wskaźnik sezonowości Walsha i Lawlera
 
@@ -531,10 +520,10 @@ podaje tylko liczbę. Wskaźnik policzony z miesięcy przeciętnego roku jest mn
 poszczególnych lat, bo uśrednianie wygładza różnice między latami (Sumner i in. 2001); `stats regime` podaje ten
 pierwszy.
 
-**Przykład.** Wskaźniki z tabeli w p. 9.2: 0,242 w latach 1951–1980 i 0,243 w latach 1991–2020. Liczby są prawie
-równe, choć rytm odpływu w obu okresach jest inny: w pierwszym dwa maksima (kwiecień i lipiec), w drugim jedno,
-marcowe. SI mówi, jak nierówny jest rozkład odpływu w roku, ale nie mówi, kiedy przypadają miesiące zasobne; czytaj go
-razem ze współczynnikami Pardégo.
+**Przykład.** Wskaźniki z tabeli w p. 9.2: 0,311 w latach 1956–1985, 0,333 w latach 1991–2020 i 0,276 w całym zapisie.
+Najdłuższy okres ma wskaźnik najmniejszy, bo uśrednia miesiące obu trzydziestoleci, w których inne miesiące były
+zasobne (sierpień i marzec). SI mówi, jak nierówny jest rozkład odpływu w roku, ale nie mówi, kiedy przypadają miesiące
+zasobne; czytaj go razem ze współczynnikami Pardégo.
 
 ## 9.5. Sezonowość wezbrań i niżówek: statystyka kołowa
 
@@ -683,37 +672,38 @@ wszystkich obserwacji i może wystąpić innego dnia (rozdział 8).
 **Typowe błędy.** Średnia arytmetyczna numerów dni. Podawanie średniego terminu bez koncentracji $r$. Wybieranie
 maksimów w latach kalendarzowych, gdy wezbrania zimowe przechodzą przez przełom roku.
 
-### Przykład: terminy maksimów i minimów rocznych w Kłodzku
+### Przykład: terminy maksimów i minimów rocznych w Vidnavie
 
 ```bash
-statystyk series seasonality --input-file docs/podrecznik/dane/klodzko_1951_2025.csv --value-column Q --date-column date --parameter Q --statistic max
-statystyk series seasonality --input-file docs/podrecznik/dane/klodzko_1951_2025.csv --value-column Q --date-column date --parameter Q --statistic min
+statystyk series seasonality --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --value-column Q --date-column date --parameter Q --statistic max
+statystyk series seasonality --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --value-column Q --date-column date --parameter Q --statistic min
 ```
 
 | Wielkość (pole wyniku) | Maksima roczne | Minima roczne |
 |---|---|---|
-| Liczba lat (`years`) | 74 | 74 |
-| Średni termin (`mean_date`, `mean_day`) | 9 maja (dzień 129,4) | 11 października (dzień 283,9) |
-| Koncentracja $r$ (`concentration`) | 0,213 | 0,478 |
-| Udział półrocza zimowego (`winter_share`) | 0,459 | 0,419 |
-| Udział półrocza letniego (`summer_share`) | 0,541 | 0,581 |
+| Liczba lat (`years`) | 70 | 70 |
+| Średni termin (`mean_date`, `mean_day`) | 15 czerwca (dzień 165,9) | 3 października (dzień 276,1) |
+| Koncentracja $r$ (`concentration`) | 0,595 | 0,524 |
+| Udział półrocza zimowego (`winter_share`) | 0,214 | 0,371 |
+| Udział półrocza letniego (`summer_share`) | 0,786 | 0,629 |
 
 Liczba maksimów rocznych w poszczególnych miesiącach (policzona z listy `years` wyniku):
 
 | I | II | III | IV | V | VI | VII | VIII | IX | X | XI | XII |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 9 | 6 | 12 | 2 | 8 | 8 | 10 | 8 | 4 | 2 | 2 | 3 |
+| 3 | 0 | 5 | 7 | 14 | 13 | 15 | 7 | 5 | 1 | 0 | 0 |
 
-**Jak czytać wynik.** Wezbrania w Kłodzku mają dwie pory: zimowo-wiosenną (roztopy i odwilże, styczeń–marzec) i
-letnią (deszcze, maj–sierpień). Średni termin, 9 maja, wypada między nimi, a mała koncentracja ($r = 0{,}213$)
-ostrzega, że nie jest to typowy termin wezbrania. Największe przepływy dobowe wielolecia to 707 m³/s
-(15 września 2024 r.), 424 m³/s (27 czerwca 2009 r.) oraz po 298 m³/s (3 sierpnia 1977 r. i 23 lipca 1998 r.) –
-wszystkie letnie; wezbrania z lipca 1997 r. w danych nie ma. Warto zauważyć, że kwiecień, najzasobniejszy w wodę
-miesiąc reżimu (p. 9.2), ma tylko dwa maksima roczne: roztopy podnoszą przepływ na wiele tygodni, a deszcze letnie
-dają krótkie, wysokie kulminacje. Reżim i sezonowość ekstremów to różne cechy rzeki.
+**Jak czytać wynik.** Wezbrania w Vidnavie mają jedną porę: 42 z 70 maksimów przypada na maj, czerwiec i lipiec, a tylko
+co piąte na półrocze zimowe. Średni termin, 15 czerwca, wypada w środku tej pory, a koncentracja ($r = 0{,}595$) mówi,
+że jest to termin typowy, choć rozrzut wynosi kilka miesięcy. Gdyby maksima dzieliły się po równo między roztopy i
+letnie deszcze, $r$ byłoby małe, a średni termin wypadłby między porami i nie opisywał żadnej. Największe przepływy
+dobowe wielolecia to 112 m³/s (7 lipca 1997 r.), 108 m³/s (15 września 2024 r.), 94,9 m³/s (2 sierpnia 1977 r.) i
+69,0 m³/s (6 września 2007 r.) – wszystkie letnie. Kwiecień, najzasobniejszy w wodę miesiąc reżimu (p. 9.2), ma tylko
+siedem maksimów rocznych: roztopy podnoszą przepływ na wiele tygodni, a deszcze letnie dają krótkie, wysokie kulminacje.
+Reżim i sezonowość ekstremów to różne cechy rzeki.
 
-Minima roczne są skupione silniej ($r = 0{,}478$): 55 z 74 przypada na lipiec–listopad, a druga, mniejsza grupa na
-styczeń (10 lat) – to niżówki zimowe, gdy mróz zatrzymuje wodę w śniegu i lodzie.
+Minima roczne przypadają głównie na sierpień–listopad (48 z 70), a mniejsza grupa na grudzień–marzec (14 lat) – to
+niżówki zimowe, gdy mróz zatrzymuje wodę w śniegu i lodzie.
 
 ## 9.6. Analiza harmoniczna cyklu rocznego
 
@@ -833,38 +823,36 @@ luki nie pozwalają wyznaczyć cyklu, w uwadze `years_without_fit`.
 Dopasowanie harmonik do szeregu z wyraźnym trendem bez komentarza. Porównywanie dni maksimum liczonych od początku roku
 hydrologicznego z dniami roku kalendarzowego.
 
-### Przykład: cykl roczny temperatury powietrza w Warszawie
-
-Dane zaczynają się 1 stycznia 1991 r., więc pierwszym pełnym rokiem hydrologicznym jest rok 1992:
+### Przykład: cykl roczny temperatury powietrza w Šumperku
 
 ```bash
-statystyk series harmonics --input-file tests/fixtures/warszawa_okecie_1991_2020.csv --value-column Tmean --date-column date --first-year 1992 --last-year 2020
+statystyk series harmonics --input-file docs/podrecznik/dane/sumperk_Tmean_dobowe_1991_2020.csv --value-column Tmean --date-column date --first-year 1991 --last-year 2020
 ```
 
-Wynik dla całego okresu (pole `period`, 10 593 dni; 29 lat, uwaga `short_reference_period`):
+Wynik dla całego okresu (pole `period`, 10 958 dni, 30 lat):
 
 | Wielkość | Harmonika 1 (roczna) | Harmonika 2 (półroczna) |
 |---|---|---|
-| Amplituda | 10,86 °C | 0,07 °C |
-| Dzień maksimum (roku hydrologicznego) | 258,9 (około 17 lipca) | 76,7 |
-| Udział w wariancji | 0,782 | 0,00003 |
+| Amplituda | 10,50 °C | 0,15 °C |
+| Dzień maksimum (roku hydrologicznego) | 258,9 (około 17 lipca) | 171,3 |
+| Udział w wariancji | 0,793 | 0,00016 |
 
-Średnia okresu wynosi 9,04 °C (lata hydrologiczne 1992–2020, więc nieco inny okres niż standardowa norma 1991–2020,
-rozdział 11), a obie harmoniki wyjaśniają razem 78,2% zmienności temperatur dobowych ($R^2 = 0{,}782$). Cykl jest prawie
+Średnia okresu wynosi 8,41 °C (lata hydrologiczne 1991–2020, więc nieco inny okres niż standardowa norma 1991–2020,
+rozdział 11), a obie harmoniki wyjaśniają razem 79,3% zmienności temperatur dobowych ($R^2 = 0{,}793$). Cykl jest prawie
 sinusoidą: druga harmonika ma pomijalną amplitudę, więc jej termin nic nie znaczy. Maksimum cyklu przypada niespełna
 cztery tygodnie po przesileniu letnim – to skutek bezwładności cieplnej podłoża i atmosfery. Pozostałe
-22% zmienności to zmiany pogody z dnia na dzień, których cykl roczny nie opisuje. Pojedynczy rok jest mniej regularny:
-dla roku hydrologicznego 1992 (pierwszy element listy `years`) amplituda pierwszej harmoniki wynosi 10,99 °C, drugiej
-1,59 °C, a $R^2 = 0{,}862$.
+21% zmienności to zmiany pogody z dnia na dzień, których cykl roczny nie opisuje. Pojedynczy rok jest mniej regularny:
+dla roku hydrologicznego 1992 (drugi element listy `years`) amplituda pierwszej harmoniki wynosi 11,13 °C, drugiej
+1,64 °C, a $R^2 = 0{,}872$.
 
-Dla porównania przepływ Nysy Kłodzkiej:
+Dla porównania przepływ Vidnavki:
 
 ```bash
-statystyk series harmonics --input-file docs/podrecznik/dane/klodzko_1951_2025.csv --value-column Q --date-column date --first-year 1991 --last-year 2020
+statystyk series harmonics --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --value-column Q --date-column date --first-year 1991 --last-year 2020
 ```
 
-Pierwsza harmonika ma amplitudę 4,97 m³/s i maksimum na przełomie marca i kwietnia (dzień 151,6), ale obie harmoniki
-wyjaśniają tylko 7,7% zmienności przepływów dobowych ($R^2 = 0{,}077$). Wezbrań nie da się opisać falą sinusoidalną; do
+Pierwsza harmonika ma amplitudę 0,75 m³/s i maksimum w drugiej połowie maja (dzień 204,4), ale obie harmoniki
+wyjaśniają tylko 4,0% zmienności przepływów dobowych ($R^2 = 0{,}040$). Wezbrań nie da się opisać falą sinusoidalną; do
 opisu rytmu odpływu służą współczynniki Pardégo (p. 9.2).
 
 ## 9.7. Krzywa natężenia przepływu
@@ -1138,60 +1126,56 @@ literaturze, dlatego wynik zawiera uwagę `unreferenced_formula`. Przykład z AD
 
 **Typowe błędy.** Podawanie $a$ bez jednostki stanu. Mylenie $H_0$ z zerem wodowskazu. Ekstrapolacja krzywej poza
 zakres pomiarów, zwłaszcza na wezbrania. Jedna krzywa dla okresu, w którym zmieniło się koryto albo zero wodowskazu.
-Traktowanie przepływów dobowych IMGW-PIB jak pomiarów.
+Traktowanie przepływów dobowych policzonych z krzywej jak pomiarów.
 
-### Przykład 1: krzywa jednego roku w Kłodzku
+### Przykład 1: krzywa jednego roku w Vidnavie
 
 ```bash
-hydrolog hydrometrics rating-curve --input-file docs/podrecznik/dane/klodzko_1951_2025.csv --level-column H --discharge-column Q --date-column date --first-year 2010 --last-year 2010
+hydrolog hydrometrics rating-curve --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --level-column H --discharge-column Q --date-column date --first-year 2010 --last-year 2010
 ```
 
-Z 365 par dobowych roku hydrologicznego 2010 (najniższy stan 96 cm):
-$a = 0{,}000320$ m³/s na cm$^b$, $b = 2{,}49$, $H_0 = 44{,}6$ cm, $R^2 = 0{,}949$, odchylenie standardowe reszt
-3,26 m³/s; krzywa jest wiarygodna według reguły Hydrologa (`plausible`).
+Z 365 par dobowych roku hydrologicznego 2010 (najniższy stan 72 cm):
+$a = 0{,}00163$ m³/s na cm$^b$, $b = 2{,}10$, $H_0 = 58{,}1$ cm, $R^2 = 0{,}993$, odchylenie standardowe reszt
+0,29 m³/s; krzywa jest wiarygodna według reguły Hydrologa (`plausible`).
 
 Z odrzucaniem pomiarów odstających (próg domyślny, 2 odchylenia standardowe):
 
 ```bash
-hydrolog hydrometrics rating-curve --input-file docs/podrecznik/dane/klodzko_1951_2025.csv --level-column H --discharge-column Q --date-column date --first-year 2010 --last-year 2010 --remove-outliers
+hydrolog hydrometrics rating-curve --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --level-column H --discharge-column Q --date-column date --first-year 2010 --last-year 2010 --remove-outliers
 ```
 
-Hydrolog pomija 14 par i z pozostałych 351 dopasowuje $b = 2{,}24$, $H_0 = 52{,}4$ cm, $R^2 = 0{,}976$ i odchylenie
-standardowe reszt 2,25 m³/s. Wyższy $R^2$ nie dowodzi lepszej krzywej: liczy się go już bez par, które do krzywej
+Hydrolog pomija 12 par i z pozostałych 353 dopasowuje $b = 2{,}20$, $H_0 = 55{,}7$ cm, $R^2 = 0{,}996$ i odchylenie
+standardowe reszt 0,22 m³/s. Wyższy $R^2$ nie dowodzi lepszej krzywej: liczy się go już bez par, które do krzywej
 pasowały najgorzej. Zanim pominie się pary, warto sprawdzić, z których dni pochodzą.
 
-**Zastrzeżenie.** Pary dobowe nie są pomiarami hydrometrycznymi: przepływy dobowe IMGW-PIB obliczono ze stanów wody
-krzywą natężenia przepływu (z poprawkami w okresach zjawisk lodowych). Dopasowana krzywa odtwarza więc krzywą, której
-IMGW-PIB użył w danym roku, a nie niezależny pomiar. Do tego jednak dobrze służy: pozwala śledzić, jak ta krzywa
+**Zastrzeżenie.** Pary dobowe nie są pomiarami hydrometrycznymi: przepływy dobowe służba hydrologiczna oblicza ze stanów
+wody krzywą natężenia przepływu (z poprawkami w okresach zjawisk lodowych). Dopasowana krzywa odtwarza więc krzywą,
+której użyto w danym roku, a nie niezależny pomiar. Do tego jednak dobrze służy: pozwala śledzić, jak ta krzywa
 zmieniała się w czasie.
 
-### Przykład 2: przesuwanie się krzywej w ciągu 75 lat
+### Przykład 2: przesuwanie się krzywej w ciągu 35 lat
 
 ```bash
-hydrolog hydrometrics rating-curve --input-file docs/podrecznik/dane/klodzko_1951_2025.csv --level-column H --discharge-column Q --date-column date --years-per-period 10
+hydrolog hydrometrics rating-curve --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --level-column H --discharge-column Q --date-column date --first-year 1991 --last-year 2025 --years-per-period 10
 ```
 
-Hydrolog dopasowuje krzywą każdego dziesięciolecia (pole `periods`) i odczytuje ją przy medianach stanu (95 cm) i
-przepływu (8,79 m³/s) wszystkich par:
+Hydrolog dopasowuje krzywą każdego dziesięciolecia (pole `periods`) i odczytuje ją przy medianach stanu (82 cm) i
+przepływu (1,03 m³/s) wszystkich par. Stanów z lat 1995–2004 w pliku nie ma (uwaga `missing_pairs_removed`), więc
+pierwszy okres to w istocie lata 1991–1994, a drugi 2005–2010:
 
-| Okres | $b$ | $H_0$ [cm] | $R^2$ | $Q$ przy $H$ = 95 cm [m³/s] | $H$ przy $Q$ = 8,79 m³/s [cm] |
-|---|---|---|---|---|---|
-| 1951–1960 | 2,14 | 0,3 | 0,981 | 12,93 | 79,4 |
-| 1961–1970 | 1,95 | 19,1 | 0,950 | 13,06 | 81,1 |
-| 1971–1980 | 1,96 | 24,7 | 0,971 | 11,73 | 85,4 |
-| 1981–1990 | 1,58 | 47,4 | 0,957 | 10,87 | 89,0 |
-| 1991–2000 | 1,86 | 43,1 | 0,922 | 8,67 | 95,4 |
-| 2001–2010 | 1,94 | 56,0 | 0,937 | 5,71 | 104,7 |
-| 2011–2020 | 1,62 | 63,4 | 0,963 | 7,00 | 99,8 |
-| 2021–2025 | 2,06 | 26,0 | 0,867 | 7,29 | 101,6 |
+| Okres | Liczba par | $b$ | $H_0$ [cm] | $R^2$ | $Q$ przy $H$ = 82 cm [m³/s] | $H$ przy $Q$ = 1,03 m³/s [cm] |
+|---|---|---|---|---|---|---|
+| 1991–2000 | 1461 | 2,91 | 15,9 | 0,924 | 3,59 | 59,0 |
+| 2001–2010 | 2191 | 2,00 | 55,4 | 0,977 | 1,63 | 76,6 |
+| 2011–2020 | 3653 | 1,90 | 64,9 | 0,921 | 0,94 | 82,8 |
+| 2021–2025 | 1826 | 1,96 | 55,9 | 0,953 | 0,94 | 83,2 |
 
-Wszystkie krzywe są wiarygodne według reguły Hydrologa, a jednak ten sam przepływ 8,79 m³/s odpowiadał w latach
-1951–1960 stanowi 79 cm, a w latach 2001–2010 – stanowi 105 cm. Zależność stan–przepływ w Kłodzku przesunęła się o
+Wszystkie krzywe są wiarygodne według reguły Hydrologa, a jednak ten sam przepływ 1,03 m³/s odpowiadał w latach
+1991–1994 stanowi 59 cm, a od 2011 r. – stanowi 83 cm. Zależność stan–przepływ w Vidnavie przesunęła się o
 ponad dwadzieścia centymetrów. Przyczyną może być zmiana koryta w profilu wodowskazowym, zmiana samego wodowskazu albo
-kolejne korekty krzywej przez IMGW-PIB; z danych tego nie odczytamy. Krzywa całego wielolecia ma $R^2 = 0{,}880$, mniej
-niż krzywa któregokolwiek dziesięciolecia, bo łączy kilka różnych zależności. W latach 2001–2010 (i dla całego
-wielolecia) dopasowane $H_0$ leży tuż pod najniższym stanem okresu (56 cm; dla wielolecia 30 cm), czyli na granicy
-dopuszczalnego obszaru: to sygnał, że jedna krzywa potęgowa słabo opisuje pary tego okresu.
+nowa krzywa służby hydrologicznej; z danych tego nie odczytamy. Krzywa wszystkich par ma $R^2 = 0{,}801$, mniej
+niż krzywa któregokolwiek okresu, bo łączy kilka różnych zależności, a jej $H_0$ leży tuż pod najniższym stanem
+(32 cm), czyli na granicy dopuszczalnego obszaru: to sygnał, że jedna krzywa potęgowa słabo opisuje te pary.
 
 Wniosek praktyczny: szereg stanów wody z wielu dziesięcioleci nie musi być jednorodny, nawet gdy szereg przepływów
 jest. Przed analizą stanów (strefy stanów w p. 9.8, trendy stanów w rozdziale 10) sprawdź, czy zależność stan–przepływ
@@ -1303,27 +1287,28 @@ Hydrologu.
 
 <!-- /spec:rybczynski_zones -->
 
-### Przykład: strefy stanów w Kłodzku
+### Przykład: strefy stanów w Vidnavie
 
 ```bash
-hydrolog hydrometrics water-level-zones --input-file docs/podrecznik/dane/klodzko_1951_2025.csv --value-column H
+hydrolog hydrometrics water-level-zones --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --value-column H
 ```
 
-Z 27 029 stanów dobowych z lat 1951–2025 w klasach co 10 cm Hydrolog wyznacza: NTW do 95 cm, STW od 95 do 160 cm i
-WTW powyżej 160 cm (do 670 cm). Najliczniejsza jest klasa 90–100 cm. Stany wysokie trwają tu średnio 9 dni w roku.
+Z 9131 stanów dobowych (lata 1991–1994 i 2005–2025; dni bez stanu wymienia uwaga `missing_values_removed`) w klasach co
+10 cm Hydrolog wyznacza: NTW do 85 cm, STW od 85 do 100 cm i WTW powyżej 100 cm (do 340 cm). Najliczniejsza jest klasa
+80–90 cm. Stany wysokie trwają tu średnio 21 dni w roku.
 
-**Wpływ długości szeregu.** Najwyższy stan szeregu jest końcem cięciwy, więc o granicy stanów wysokich decyduje też
-jedno największe wezbranie. W Kłodzku lata 1951–1980 dają granicę 140 cm, lata 1981–2010 150 cm, a lata
-2016–2025, z wezbraniem z września 2024 r., 160 cm; pojedyncze lata od 90 cm (1973) do 160 cm (2009). Podawaj szereg
+**Wpływ okresu.** Najwyższy stan szeregu jest końcem cięciwy, więc o granicy stanów wysokich decyduje też
+jedno największe wezbranie. W Vidnavie lata 2005–2014 dają granicę 100 cm, a lata 2005–2025, z wezbraniem z września
+2024 r., 110 cm; pojedyncze lata od 60 cm (1993) do 110 cm (2009, 2024). Podawaj szereg
 wieloletni i porównuj strefy wodowskazów tylko z tego samego okresu i przy tej samej szerokości klasy.
 
 **Klasy.** Granice klas są wielokrotnościami ich szerokości, przy 10 cm pełnymi decymetrami, jak w podręczniku z
 1939 r. Stany w metrach z klasami o szerokości 0,1 dają więc te same strefy co stany w centymetrach.
 
-**Zastrzeżenie.** Polecenie bierze wszystkie stany pliku. Tymczasem w Kłodzku ten sam przepływ odpowiadał w latach
-1951–1960 stanowi o ponad dwadzieścia centymetrów niższemu niż w latach 2001–2010 (p. 9.7), więc strefy całego
-wielolecia mieszają stany z różnych warunków koryta. Do opisu współczesnych stref przygotuj plik ze stanami jednego,
-jednorodnego okresu.
+**Zastrzeżenie.** Polecenie bierze wszystkie stany pliku. Tymczasem w Vidnavie ten sam przepływ odpowiadał w latach
+1991–1994 stanowi o ponad dwadzieścia centymetrów niższemu niż od 2011 r. (p. 9.7), więc strefy całego
+zapisu mieszają stany z różnych warunków koryta: same lata 1991–1994 dają granice 55 i 70 cm zamiast 85 i 100 cm. Do
+opisu współczesnych stref przygotuj plik ze stanami jednego, jednorodnego okresu.
 
 ## 9.9. Objętości odpływu
 
@@ -1370,28 +1355,25 @@ którym żaden dzień nie ma wartości, nie pojawia się w wyniku wcale.
 kalendarzowych i porównywanie jej z rocznikami IMGW-PIB (p. 9.1). Podawanie stanów wody zamiast przepływów: polecenie
 przyjmuje przepływy w m³/s.
 
-### Przykład: objętości odpływu Nysy Kłodzkiej w Kłodzku
+### Przykład: objętości odpływu Vidnavki w Vidnavie
 
 ```bash
-hydrolog stats runoff-volume --input-file docs/podrecznik/dane/klodzko_1951_2025.csv --value-column Q --date-column date
+hydrolog stats runoff-volume --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --value-column Q --date-column date
 ```
 
-Wynik obejmuje 74 lata hydrologiczne z lat 1951–2025 (pole `period_years`), wszystkie pełne. Roku 1997, którego w
-danych nie ma wcale (p. „Dane przykładów”), nie ma też w wyniku: nie jest wykazany jako niepełny, nie wchodzi do
-średnich, a polecenie nie zgłasza go uwagą; brakujący rok widać tylko po tym, że lat jest 74, a nie 75. Wybranie go
-jako roku krzywej sumowej (`--cumulative-year 1997`) kończy się błędem `validation_error`: „1997 has no value in the
-period”.
+Wynik obejmuje 70 lat hydrologicznych 1956–2025 (pole `period_years`), wszystkie pełne.
 
-Średnia objętość roczna wynosi 392,5 mln m³. Najwięcej wody odpłynęło w latach 1967 (650,4 mln m³), 1965
-(632,6 mln m³) i 2024 (621,4 mln m³), najmniej w latach 1984 (224,5 mln m³) i 2025 (228,5 mln m³). W roku 2024 sam
-wrzesień, z największym przepływem dobowym wielolecia (p. 9.5), dał 180,1 mln m³, blisko połowę średniej objętości
-rocznej. Średnio najwięcej wody odpływa w kwietniu (50,4 mln m³) i marcu (45,8 mln m³), najmniej w październiku
-(22,2 mln m³): to ten sam rytm roztopów, który opisują współczynniki Pardégo (p. 9.2).
+Średnia objętość roczna wynosi 54,2 mln m³. Najwięcej wody odpłynęło w latach 1977 (130,3 mln m³), 2010
+(98,5 mln m³) i 1997 (93,4 mln m³), najmniej w latach 1990 (21,5 mln m³) i 2015 (27,5 mln m³). W roku 1977 sam
+sierpień dał 46,0 mln m³, a we wrześniu 2024 r. odpłynęło 29,1 z 71,9 mln m³ całego roku, ponad połowa średniej
+objętości rocznej. Średnio najwięcej wody odpływa w kwietniu (6,88 mln m³), maju (6,31 mln m³) i lipcu
+(6,02 mln m³), najmniej w listopadzie (2,94 mln m³): to ten sam rytm roztopów i letnich deszczów, który opisują
+współczynniki Pardégo (p. 9.2).
 
 Krzywa sumowa dotyczy domyślnie ostatniego pełnego roku, 2025; pełne ciągi obu krzywych wypisuje opcja `--json`. Do
-końca kwietnia odpłynęło w nim 146,3 mln m³ wobec 211,0 mln m³ średnio (69 %), a do końca roku 228,5 mln m³ wobec
-392,3 mln m³ średniej krzywej sumowej. Ta ostatnia wartość jest nieco mniejsza od średniej objętości rocznej, bo nie
-zawiera 366. dnia lat przestępnych.
+końca kwietnia odpłynęło w nim 17,9 mln m³ wobec 24,4 mln m³ średnio (73 %), a do końca roku 31,69 mln m³ wobec
+54,21 mln m³ średniej krzywej sumowej. Ta ostatnia wartość jest nieco mniejsza od średniej objętości rocznej
+(54,24 mln m³), bo nie zawiera 366. dnia lat przestępnych.
 
 ## Źródła
 

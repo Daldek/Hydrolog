@@ -17,14 +17,8 @@ opad oraz grupy hydrologiczne gleb, a w przykładach liczy opad efektywny zlewni
 
 > **Przykład przewodni.** Zlewnia Kamiennika po Świerzawę (37,22 km², rozdział 1) ma w pliku
 > `tests/fixtures/kamiennik.json` liczbę CN = 65 dla przeciętnych warunków wilgotnościowych.
-> Opad projektowy to opad o czasie trwania 12 h i prawdopodobieństwie przewyższenia 1 % z atlasu
-> PMAXTP IMGW-PIB dla ujścia zlewni (metoda POT): 101,82 mm, pobrany w listopadzie 2026 r.
-> (rozdział 2, przykład 2.3). Źródłem pochodzenia danych
-> jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy, dane pochodzą ze
-> strony https://klimat.imgw.pl/opady-maksymalne; dane IMGW-PIB zostały przetworzone. Monografia
-> projektu: „Modele probabilistyczne opadów maksymalnych o określonym czasie trwania i
-> prawdopodobieństwie przewyższenia – Projekt PMAXTP”, red. Bogdan Ozga-Zieliński, IMGW-PIB,
-> Warszawa 2022.
+> Opad projektowy to umowne 100 mm w ciągu 12 h o prawdopodobieństwie przewyższenia 1 %
+> (rozdział 2, przykład 2.3).
 
 ## 3.1. Idea metody
 
@@ -235,7 +229,7 @@ odtworzenia jego zaokrągleń pośrednich (podręczniki często zaokrąglają $S
 ### Przykład 1: Kamiennik, opad 12-godzinny o prawdopodobieństwie 1 %
 
 ```bash
-hydrolog scs effective --cn 65 --precipitation-mm 101.82
+hydrolog scs effective --cn 65 --precipitation-mm 100
 ```
 
 ```text
@@ -246,25 +240,25 @@ Wynik:
   ia_coefficient:         0.2
   retention_mm:           136.769
   initial_abstraction_mm: 27.3538
-  total_precipitation_mm: 101.82
-  total_effective_mm:     26.2513
-  runoff_coefficient:     0.257821
+  total_precipitation_mm: 100
+  total_effective_mm:     25.2009
+  runoff_coefficient:     0.252009
   effective_mm:           brak
 ```
 
 Retencja potencjalna zlewni wynosi 136,77 mm, a straty początkowe 27,35 mm: dopiero po
-27,35 mm deszczu zaczyna się odpływ. Ze 101,82 mm opadu odpływa 26,25 mm, czyli ok. jedna
-czwarta (współczynnik odpływu 0,258); 75,57 mm zostaje w zlewni. W rozdziałach 5 i 12 ten sam
+27,35 mm deszczu zaczyna się odpływ. Ze 100 mm opadu odpływa 25,20 mm, czyli ok. jedna
+czwarta (współczynnik odpływu 0,252); 74,80 mm zostaje w zlewni. W rozdziałach 5 i 12 ten sam
 opad, rozłożony w czasie hietogramem, przechodzi przez hydrogram jednostkowy; suma opadu
 efektywnego jest ta sama, bo równanie liczy się z sumy narastającej.
 
 Ten sam CN z mniejszym współczynnikiem strat początkowych:
 
 ```bash
-hydrolog scs effective --cn 65 --precipitation-mm 101.82 --ia-coefficient 0.05
+hydrolog scs effective --cn 65 --precipitation-mm 100 --ia-coefficient 0.05
 ```
 
-daje 38,93 mm (współczynnik odpływu 0,382) i uwagę `ia_coefficient_nonstandard`: prawie o połowę
+daje 37,75 mm (współczynnik odpływu 0,377) i uwagę `ia_coefficient_nonstandard`: o połowę
 więcej odpływu z tej samej zlewni, tylko dlatego, że zmieniono $\lambda$, a nie przeliczono CN.
 
 ### Przykład 2: hietogram godzinowy, potok Niedźwiadka (KZGW 2017)
@@ -538,16 +532,16 @@ części z tabeli w podrozdziale 3.5).
 ```bash
 hydrolog cn weighted --cn-values 55,75,75 --fractions 0.574,0.01,0.416
 hydrolog cn weighted --cn-values 70,83,83 --fractions 0.574,0.01,0.416
-hydrolog scs effective --cn 63.52 --precipitation-mm 101.82
-hydrolog scs effective --cn 75.54 --precipitation-mm 101.82
+hydrolog scs effective --cn 63.52 --precipitation-mm 100
+hydrolog scs effective --cn 75.54 --precipitation-mm 100
 ```
 
-| Gleby | CN ważony | Opad efektywny z 101,82 mm | Współczynnik odpływu |
+| Gleby | CN ważony | Opad efektywny ze 100 mm | Współczynnik odpływu |
 |---|---|---|---|
-| grupa B | 63,52 | 24,15 mm | 0,237 |
-| grupa C | 75,54 | 43,48 mm | 0,427 |
+| grupa B | 63,52 | 23,15 mm | 0,231 |
+| grupa C | 75,54 | 42,10 mm | 0,421 |
 
-Ta sama zlewnia i to samo pokrycie dają o 80 % więcej opadu efektywnego, gdy gleby zaliczy się do
+Ta sama zlewnia i to samo pokrycie dają o ok. 80 % więcej opadu efektywnego, gdy gleby zaliczy się do
 grupy C zamiast B. Przypisanie grupy glebom (podrozdział 3.8) jest więc w metodzie SCS-CN równie
 ważne jak mapa pokrycia terenu.
 
@@ -659,19 +653,19 @@ hydrolog scs effective --cn 74.6 --precipitation-mm 50 --amc I
 **Przykład 2: Kamiennik w trzech stanach wilgotności.**
 
 ```bash
-hydrolog scs effective --cn 65 --precipitation-mm 101.82 --amc I
-hydrolog scs effective --cn 65 --precipitation-mm 101.82
-hydrolog scs effective --cn 65 --precipitation-mm 101.82 --amc III
+hydrolog scs effective --cn 65 --precipitation-mm 100 --amc I
+hydrolog scs effective --cn 65 --precipitation-mm 100
+hydrolog scs effective --cn 65 --precipitation-mm 100 --amc III
 ```
 
 | Warunki | CN | Retencja $S$ [mm] | Straty początkowe [mm] | Opad efektywny [mm] | Współczynnik odpływu |
 |---|---|---|---|---|---|
-| I (sucho) | 45 | 310,44 | 62,09 | 4,51 | 0,044 |
-| II (przeciętnie) | 65 | 136,77 | 27,35 | 26,25 | 0,258 |
-| III (mokro) | 81 | 59,58 | 11,92 | 54,07 | 0,531 |
+| I (sucho) | 45 | 310,44 | 62,09 | 4,13 | 0,041 |
+| II (przeciętnie) | 65 | 136,77 | 27,35 | 25,20 | 0,252 |
+| III (mokro) | 81 | 59,58 | 11,92 | 52,54 | 0,525 |
 
-Ten sam opad o prawdopodobieństwie przewyższenia 1 % daje po suchym okresie 4,5 mm odpływu, a po
-mokrym 54,1 mm: dwanaście razy więcej. W przykładach tego rozdziału warunki wilgotnościowe
+Ten sam opad o prawdopodobieństwie przewyższenia 1 % daje po suchym okresie 4,1 mm odpływu, a po
+mokrym 52,5 mm: prawie trzynaście razy więcej. W przykładach tego rozdziału warunki wilgotnościowe
 zmieniają wynik bardziej niż jakikolwiek inny wybór, a nie wynikają z żadnego wzoru; przyjęte
 warunki trzeba zawsze podać razem z wynikiem.
 
@@ -1050,16 +1044,16 @@ podaje; Hydrograf przypisuje grupę D glebom pod mokradłami z BDOT10k. Mapy glo
 
 ## 3.11. Podsumowanie: opad efektywny Kamiennika
 
-| Wariant | CN | Opad efektywny z 101,82 mm | Współczynnik odpływu |
+| Wariant | CN | Opad efektywny ze 100 mm | Współczynnik odpływu |
 |---|---|---|---|
-| warunki przeciętne (II), tablicowe $\lambda$ | 65 | 26,25 mm | 0,258 |
-| warunki suche (I) | 45 | 4,51 mm | 0,044 |
-| warunki mokre (III) | 81 | 54,07 mm | 0,531 |
-| warunki II, $\lambda$ = 0,05 bez przeliczenia CN | 65 | 38,93 mm | 0,382 |
-| warunki II, gleby B, pokrycie umowne | 63,52 | 24,15 mm | 0,237 |
-| warunki II, gleby C, pokrycie umowne | 75,54 | 43,48 mm | 0,427 |
+| warunki przeciętne (II), tablicowe $\lambda$ | 65 | 25,20 mm | 0,252 |
+| warunki suche (I) | 45 | 4,13 mm | 0,041 |
+| warunki mokre (III) | 81 | 52,54 mm | 0,525 |
+| warunki II, $\lambda$ = 0,05 bez przeliczenia CN | 65 | 37,75 mm | 0,377 |
+| warunki II, gleby B, pokrycie umowne | 63,52 | 23,15 mm | 0,231 |
+| warunki II, gleby C, pokrycie umowne | 75,54 | 42,10 mm | 0,421 |
 
-Opad efektywny w warunkach przeciętnych, 26,25 mm, jest daną wejściową hydrogramu
+Opad efektywny w warunkach przeciętnych, 25,20 mm, jest daną wejściową hydrogramu
 jednostkowego (rozdział 5) i studium przypadku (rozdział 12). Rozrzut wariantów pokazuje, że w
 metodzie SCS-CN najwięcej niepewności wnoszą warunki wilgotnościowe i grupy gleb, a nie samo
 równanie.
@@ -1102,9 +1096,6 @@ równanie.
   Resources Congress*, ASCE. http://ruby.fgcu.edu/courses/twimberley/EnviroPol/CurveNumber.pdf
 - ISRIC — World Soil Information. SoilGrids, dokumentacja (FAQ).
   https://docs.isric.org/globaldata/soilgrids/SoilGrids_faqs_01.html
-- IMGW-PIB. Atlas PMAXTP, https://klimat.imgw.pl/opady-maksymalne; monografia: Ozga-Zieliński B.
-  (red.) (2022), *Modele probabilistyczne opadów maksymalnych o określonym czasie trwania i
-  prawdopodobieństwie przewyższenia – Projekt PMAXTP*, IMGW-PIB, Warszawa.
 - Hydrolog: [ADR-0050](../decisions/0050-formulas-declared-by-specs.md) (wzory deklarowane specyfikacjami), [ADR-0051](../decisions/0051-the-tr55-table-as-data-no-invented-fair-rows.md) (tablica TR-55 jako dane),
   [ADR-0066](../decisions/0066-the-soil-texture-and-hsg-tables-as-data.md) (tablice uziarnienia i HSG jako dane), [ADR-0088](../decisions/0088-loam-silt-loam-and-silt-are-soil-group-c.md)
   (glina, pył gliniasty i pył w grupie C), `docs/decisions/` w repozytorium.

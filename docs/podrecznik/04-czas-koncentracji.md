@@ -342,7 +342,7 @@ dla przeciętnych warunków wilgotnościowych AMC II (rozdz. 3); ułamkowe CN, n
 koncentracji nadal z CN 65:
 
 ```sh
-hydrolog hydrograph generate --watershed-file tests/fixtures/kamiennik.json --tc-method nrcs --amc III --hyetograph-type beta --total-mm 101.82 --duration-min 720 --timestep-min 10
+hydrolog hydrograph generate --watershed-file tests/fixtures/kamiennik.json --tc-method nrcs --amc III --hyetograph-type beta --total-mm 100 --duration-min 720 --timestep-min 10
 ```
 
 W wyniku `tc_min` = 399,39 min, tyle samo co przy AMC II, a `cn_adjusted` = 81: wilgotność zmienia opad
@@ -887,25 +887,25 @@ zlewni”.
 - Wynik Kerby'ego–Kirpicha (208,63 min) jest dłuższy od wyniku Kirpicha o 21,50 min, bo po stoku woda płynie
   wolniej niż w korycie. Dalsze rozdziały przyjmują dla Kamiennika właśnie ten czas.
 
-**Jak wybór metody zmienia hydrogram.** Ten sam opad projektowy — PMAXTP, metoda POT, prawdopodobieństwo
-przewyższenia 1 %, czas trwania 720 min, 101,82 mm, hietogram Beta (2; 5) z krokiem 10 min (rozdz. 2) — i te
+**Jak wybór metody zmienia hydrogram.** Ten sam umowny opad projektowy — $p$ = 1 %, czas trwania
+720 min, 100 mm, hietogram Beta (2; 5) z krokiem 10 min (rozdz. 2, przykład 2.3) — i te
 same straty SCS-CN (CN 65, AMC II, rozdz. 3) dają z hydrogramem jednostkowym SCS (rozdz. 5) różne kulminacje
 zależnie od tego, którą metodą policzono $t_c$:
 
 ```sh
-hydrolog hydrograph generate --watershed-file tests/fixtures/kamiennik.json --tc-method kerby_kirpich --hyetograph-type beta --total-mm 101.82 --duration-min 720 --timestep-min 10
+hydrolog hydrograph generate --watershed-file tests/fixtures/kamiennik.json --tc-method kerby_kirpich --hyetograph-type beta --total-mm 100 --duration-min 720 --timestep-min 10
 ```
 
 (z `--tc-method kirpich`, `giandotti` i `nrcs` dla pozostałych wierszy):
 
 | Metoda $t_c$ | $t_c$ [min] | $Q_{max}$ [m³/s] | Czas do kulminacji [h:min] |
 |---|---|---|---|
-| Kirpich | 187,13 | 54,23 | 6:40 |
-| Kerby–Kirpich | 208,63 | 52,36 | 6:50 |
-| Giandotti | 339,43 | 42,62 | 8:20 |
-| NRCS | 399,39 | 38,96 | 9:00 |
+| Kirpich | 187,13 | 52,15 | 6:40 |
+| Kerby–Kirpich | 208,63 | 50,33 | 6:50 |
+| Giandotti | 339,43 | 40,96 | 8:20 |
+| NRCS | 399,39 | 37,44 | 9:00 |
 
-Opad efektywny (26,25 mm) i objętość odpływu bezpośredniego (ok. 977 tys. m³) są we wszystkich wierszach te
+Opad efektywny (25,20 mm) i objętość odpływu bezpośredniego (ok. 938 tys. m³) są we wszystkich wierszach te
 same; czas koncentracji przesuwa i spłaszcza falę. Kulminacja z czasem Kirpicha jest o 39 % wyższa niż z
 czasem NRCS, choć opad i straty są te same. Dlatego wybór metody $t_c$ trzeba uzasadnić, a nie zostawić
 domyślnym.
@@ -913,11 +913,6 @@ domyślnym.
 Krytyczny czas trwania deszczu mieści się według DVWK (1984, za KZGW 2017) między $t_c$ a $2\,t_c$, czyli dla
 czasu Kerby'ego–Kirpicha między ok. 3,5 a 7 h. Dwunastogodzinny deszcz z przykładu instrukcji Hydrologa jest
 dłuższy; jak sprawdzić, który czas trwania daje największą kulminację, pokazuje rozdz. 2.
-
-Dane PMAXTP: „Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut
-Badawczy, dane pochodzą ze strony https://klimat.imgw.pl/opady-maksymalne”; „Dane Instytutu Meteorologii i
-Gospodarki Wodnej – Państwowego Instytutu Badawczego pochodzące ze strony
-https://klimat.imgw.pl/opady-maksymalne zostały przetworzone” (Ozga-Zieliński red. 2022).
 
 ## 4.11 Jak wybrać metodę
 
@@ -968,9 +963,6 @@ https://klimat.imgw.pl/opady-maksymalne zostały przetworzone” (Ozga-Zielińsk
 - Mota A.A., Kobiyama M. (2015). Reconsiderações sobre a fórmula de Kirpich para o cálculo de tempo de
   concentração. *Revista Brasileira de Recursos Hídricos* 20(1), 55–59.
   https://revistas.abrhidro.org.br/article.php?Article=5027
-- Ozga-Zieliński B. (red.) (2022). *Modele probabilistyczne opadów maksymalnych o określonym czasie trwania i
-  prawdopodobieństwie przewyższenia – Projekt PMAXTP*. Instytut Meteorologii i Gospodarki Wodnej – Państwowy
-  Instytut Badawczy, Warszawa. https://klimat.imgw.pl/opady-maksymalne/
 - Roussel M.C., Thompson D.B., Fang X., Cleveland T.G., Garcia C.A. (2005). *Time-Parameter Estimation for
   Applicable Texas Watersheds*. TxDOT Research Report 0-4696-2, Lamar University (z suplementem *Guidance for
   estimation of time of concentration in Texas*). https://rosap.ntl.bts.gov/view/dot/88540/dot_88540_DS1.pdf

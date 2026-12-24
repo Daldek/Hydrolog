@@ -189,8 +189,8 @@ niej lata i zmierzone wezbrania, a traci tę pewność (rozdział 8, p. 8.1).
 
 Średnia dobowa spłaszcza kulminację, tym bardziej, im szybciej reaguje zlewnia. Polska metodyka
 (KZGW 2017) definiuje przepływ maksymalny roczny jako najwyższą w roku wartość przepływu chwilowego lub
-dobowego, a w praktyce posługuje się kulminacjami. W małych zlewniach różnica jest duża; na Kaczawie
-w Świerzawie pokazuje ją rozdział 12 (p. 12.2). Polecenia Statystyka czytają oba rodzaje danych:
+dobowego, a w praktyce posługuje się kulminacjami. W małych zlewniach różnica jest duża; na Vidnavce
+w Vidnavie pokazuje ją rozdział 12 (p. 12.2). Polecenia Statystyka czytają oba rodzaje danych:
 `--half-year-file` (charakterystyki półroczne IMGW-PIB w eksporcie Obserwatora), `--input-file`
 z `--date-column` (szereg dobowy), a także gotowe maksima roczne (`--values` albo `--input-file` bez
 `--date-column`).
