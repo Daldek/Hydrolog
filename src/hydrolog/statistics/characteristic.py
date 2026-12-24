@@ -735,6 +735,25 @@ def characteristic_values_from_half_years(
     return _characteristic_result(rows, parameter, "half_years", partial)
 
 
+class HalfYearLeftOut(NamedTuple):
+    """A hydrological year with the value of one half-year only.
+
+    Attributes
+    ----------
+    year : int
+        The hydrological year.
+    value : float
+        The maximum (minimum) of its known half-year.
+    date : str
+        ISO date of ``value``; where the file gives none, the ISO 8601 interval of the
+        half-year (``"2018-11-01/2019-04-30"``).
+    """
+
+    year: int
+    value: float
+    date: str
+
+
 class HalfYearExtremes(NamedTuple):
     """Annual maxima or minima of the years that have both half-year values.
 
@@ -747,14 +766,30 @@ class HalfYearExtremes(NamedTuple):
     dates : tuple of str or None
         ISO date of each value, from the half-year it comes from; ``None`` where the
         file gives none.
-    incomplete_years : list of int
-        Years with the value of one half-year only, left out.
+    left_out : tuple of HalfYearLeftOut
+        The years with the value of one half-year only, ascending.
     """
 
     years: NDArray[np.int64]
     values: NDArray[np.float64]
     dates: tuple[str | None, ...]
-    incomplete_years: list[int]
+    left_out: tuple[HalfYearLeftOut, ...]
+
+    @property
+    def incomplete_years(self) -> list[int]:
+        """List of int: the hydrological years left out, in ascending order."""
+        return [item.year for item in self.left_out]
+
+
+def _known_half(
+    year: int, winter: bool, value: float, date: str | None
+) -> HalfYearLeftOut:
+    """Return the year left out with the value of its winter or its summer."""
+    if date is None:
+        date = (
+            f"{year - 1}-11-01/{year}-04-30" if winter else f"{year}-05-01/{year}-10-31"
+        )
+    return HalfYearLeftOut(year, value, date)
 
 
 def annual_extremes_from_half_years(
@@ -766,7 +801,7 @@ def annual_extremes_from_half_years(
     maximum, the winter one when they are equal; the annual minimum the smaller of
     the minima. A year needs both half-year values: with one only, its annual
     extreme is unknown (the other half-year may hold it), so the year is left out and
-    named in ``incomplete_years``. These are the annual values of
+    given in ``left_out`` with the value it has. These are the annual values of
     :func:`characteristic_values_from_half_years`.
 
     Parameters
@@ -810,9 +845,15 @@ def annual_extremes_from_half_years(
         dates=tuple(
             first_dates[row] if pick_first[row] else second_dates[row] for row in rows
         ),
-        incomplete_years=[
-            int(year) for year in half_years.years[known_first ^ known_second]
-        ],
+        left_out=tuple(
+            _known_half(
+                int(half_years.years[row]),
+                bool(known_first[row]),
+                float(first[row] if known_first[row] else second[row]),
+                first_dates[row] if known_first[row] else second_dates[row],
+            )
+            for row in np.flatnonzero(known_first ^ known_second).tolist()
+        ),
     )
 
 

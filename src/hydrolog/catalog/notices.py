@@ -170,6 +170,7 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         for code in (
             "record_cuts_years",
             "short_years_left_out",
+            "years_with_one_half_left_out",
             "years_with_missing_days",
             "extreme_left_out",
         )

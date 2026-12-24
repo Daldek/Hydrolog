@@ -9600,7 +9600,7 @@
     },
     {
       "check": null,
-      "computation_version": 4,
+      "computation_version": 5,
       "description": "Fits the Fisher–Tippett (GEV for minima) distribution to annual minima and gives low-flow quantiles (flow reached or undercut once in T years) with `intervals`. Use for low-flow frequency; floods: `statystyk series frequency`; drought events: `stats low-flow-sequences`.",
       "effects": {
         "destructive": false,

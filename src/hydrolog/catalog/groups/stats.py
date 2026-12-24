@@ -606,7 +606,7 @@ COMMANDS: tuple[Command, ...] = (
                 "confidence_level": [0.95, 0.68],
             },
         ),
-        computation_version=4,
+        computation_version=5,
     ),
     Command(
         name="stats low-flow-sequences",
