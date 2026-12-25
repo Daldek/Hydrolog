@@ -46,6 +46,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The command that installs a missing extra (`gui`, `raster`, `viz`) is right in a development version too: it
   names the commit that is installed, or `uv sync --all-extras` in a checkout; it named the
   tag of a release that did not exist.
+- `route network --output-dir` waits up to a second for a program that holds an old table open on Windows, as every other output does, before it reports `output_unwritable`.
 
 ## [0.17.1] - Unreleased
 

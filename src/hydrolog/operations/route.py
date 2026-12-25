@@ -335,8 +335,10 @@ def _write_directory(
     :func:`~szkarpawa.staging_directory` (in ``.hydrolog-incoming``) first, so a
     failure before the moves leaves no partial target. The targets are planned again
     just before the moves: a file that appeared during the computation is a conflict,
-    not silently replaced. A move is ``os.replace`` on one file system, one file at a
-    time; the staging directory is removed whatever the outcome.
+    not silently replaced. The files are moved one at a time, on one file system, each
+    through :func:`~szkarpawa.atomic_output`, whose replacement waits out a reader that
+    holds the table open on Windows; the staging directory is removed whatever the
+    outcome.
     """
     placed: list[str] = []
     try:
@@ -347,7 +349,8 @@ def _write_directory(
             if (error := conflict_error(again)) is not None:
                 raise error
             for name in tables:
-                os.replace(staging / name, directory / name)
+                with atomic_output(directory / name) as temporary:
+                    os.replace(staging / name, temporary)
                 placed.append(str(directory / name))
     except OSError as exc:
         details: dict[str, Any] = {
