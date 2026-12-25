@@ -832,7 +832,8 @@ class TestFailures:
         calls = []
 
         def flaky(source, target):
-            calls.append(target)
+            if Path(target).suffix == ".csv":  # the table itself, not its way there
+                calls.append(target)
             if len(calls) == 3:
                 raise OSError(errno.EIO, "disk error")
             replace(source, target)
@@ -854,6 +855,32 @@ class TestFailures:
             "hydrolog_node-hydrograph_A.csv",
             "hydrolog_node-hydrograph_R.csv",
         ], "staging is removed"
+
+    def test_a_table_that_windows_holds_for_a_moment_is_replaced(
+        self, tmp_path, monkeypatch
+    ):
+        """A program reading the old table delays the new one, it does not fail it."""
+        out = tmp_path / "out"
+        route_network(network=stream(), output_dir=out)
+        table = out / "hydrolog_node-hydrograph_A.csv"
+        whole = table.read_text(encoding="utf-8")
+        table.write_text("old", encoding="utf-8")
+        replace = os.replace
+        refused = []
+
+        def held(source, target):
+            if Path(target) == table and len(refused) < 2:
+                refused.append(target)
+                raise PermissionError(errno.EACCES, "Access is denied")
+            replace(source, target)
+
+        monkeypatch.setattr("szkarpawa._atomic._WINDOWS", True)
+        monkeypatch.setattr(os, "replace", held)
+
+        route_network(network=stream(), output_dir=out, force=True)
+
+        assert len(refused) == 2
+        assert table.read_text(encoding="utf-8") == whole
 
     def test_a_directory_that_cannot_be_made_is_an_output_error(self, tmp_path):
         blocker = tmp_path / "blocker"

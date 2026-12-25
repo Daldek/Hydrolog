@@ -47,6 +47,10 @@ What a file says against its use is no longer passed over ([ADR-0092](decisions/
 - A column with decimal points and a number such as `1,234` is refused (`thousands_separator`); it was read as 1.234.
 - A known unit in parentheses is read like one in brackets: `t (h)` was taken as minutes, `Q (l/s)` as m³/s.
 - `computation_version` rises by one for every other command that reads a table (`stats`, `hydrometrics`, `hydrograph generate`, `report generate`, `precip`, `scs effective`, `network stats`); no other result changes.
+- The command that installs a missing extra (`gui`, `raster`, `viz`) is right in a development version too: it
+  names the commit that is installed, or `uv sync --all-extras` in a checkout; it named the
+  tag of a release that did not exist.
+- `route network --output-dir` waits up to a second for a program that holds an old table open on Windows, as every other output does, before it reports `output_unwritable`.
 
 ### Documentation
 
@@ -55,6 +59,12 @@ What a file says against its use is no longer passed over ([ADR-0092](decisions/
 - **Numbers of the documentation compared with the program's.** Corrected in the handbook: chapter 12, the retention at AMC I and III (310 and 60 mm; 326 and 59 were of the formulas of Chow et al., which Hydrolog does not use), chapter 3, by how much the CN of the soils moved to group C rises (7 to 15, not 8 to 15) and what `cn lookup` prints, chapter 6, when the peaks of the subcatchments come. In USAGE: the peaks of the network example, the parts of the example of `cn weighted` after `soil hsg-stats`. In INTEGRATION: `stats characteristic` on a hand-off needs `--date-column date`, and the schema of `WatershedParameters` has `flow_path_equal_area_slope_m_per_m`.
 - The handbook calls Statystyk and Meteorolog with the new names of their options (`--years 1991-2020`, `--value-years`, `--reference-years`, `--summer-tmax-degc`...).
 - The guide of the GUI describes the field „Lata” of the station analyses, and which years with missing days count.
+
+### Changed
+
+- The code between two releases carries the development version `0.18.0.dev0` (Nogat REL-1.1); it
+  called itself 0.17.1, a release it is not. The install commands of the documents name the
+  last release until the next one.
 
 ## [0.17.1] - 2026-12-25
 
