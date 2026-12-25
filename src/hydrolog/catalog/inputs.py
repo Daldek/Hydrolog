@@ -814,6 +814,26 @@ class Table:
         )
         return converted, declared
 
+    def numbers_or_as_read(
+        self, name: str, unit: str, *, option: str
+    ) -> NDArray[np.float64]:
+        """Read a column as :meth:`numbers_in`, beside a text that is no unit as it is.
+
+        For a column whose brackets may hold another remark: the system of the levels
+        (``stage_m [m a.s.l.]``) or of the times (``time_min [UTC]``). The notice
+        ``unit_not_read`` names it.
+        """
+        declared = self.unit_of(name, option=option)
+        if declared is None or _unit(declared) is not None:
+            return self.numbers_in(name, unit, option=option)[0]
+        column = self.resolve_column(name, option=option)
+        notify(
+            UnitNotRead(
+                path=str(self.source), column=column, declared=declared, unit=unit
+            )
+        )
+        return self.numbers(column, option=option)
+
     def dates(self, name: str, *, option: str | None = None) -> NDArray[np.datetime64]:
         """Read a column as ISO dates.
 
@@ -2051,7 +2071,8 @@ def table_hydrograph(
         A table that is already read (:func:`read_table`); it may hold many discharge
         columns, one per hydrograph.
     time_column : str, optional
-        Column of the times [min]; default ``time_min``.
+        Column of the times [min]; default ``time_min``. A column that declares another
+        unit of time (``t [h]``) is converted.
     value_column : str, optional
         Column of the discharges [m3/s]; default ``discharge_m3_per_s``, or
         ``discharge_m3s`` in a table without it. A column that
@@ -2080,7 +2101,7 @@ def table_hydrograph(
     values_name = table.resolve_column(
         value_column or table.given_name(DISCHARGE_COLUMN), option="value_column"
     )
-    times = table.numbers(times_name, option="time_column")
+    times = table.numbers_or_as_read(times_name, "min", option="time_column")
     values, _ = table.numbers_in(values_name, "m3/s", option="value_column")
     problem = check_table(times, values)
     if problem is not None:
@@ -2131,7 +2152,8 @@ def load_hydrograph(
         CSV or JSON file (see :func:`read_table`); the file that a ``route`` command
         writes with ``output`` is one.
     time_column : str, optional
-        Column of the times [min]; default ``time_min``.
+        Column of the times [min]; default ``time_min``. A column that declares another
+        unit of time (``t [h]``) is converted.
     value_column : str, optional
         Column of the discharges [m3/s]; default ``discharge_m3_per_s``, or
         ``discharge_m3s`` in a file without it.
@@ -2231,21 +2253,6 @@ def _stage_column(table: Table) -> str | None:
         return None
 
 
-def _numbers_or_as_read(table: Table, column: str, unit: str) -> NDArray[np.float64]:
-    """Return a column of a rating file in ``unit``, or as it is with a notice.
-
-    A text that is no unit of Nogat's table, such as the system of heights of a stage
-    (``stage_m [m a.s.l.]``), converts nothing.
-    """
-    declared = table.unit_of(column)
-    if declared is None or _unit(declared) is not None:
-        return table.numbers_in(column, unit, option="rating_file")[0]
-    notify(
-        UnitNotRead(path=str(table.source), column=column, declared=declared, unit=unit)
-    )
-    return table.numbers(column, option="rating_file")
-
-
 def _rating_from_table(table: Table) -> Rating:
     columns = {
         "storage_m3": table.resolve_column("storage_m3", option="rating_file"),
@@ -2257,13 +2264,17 @@ def _rating_from_table(table: Table) -> Rating:
     if stage_name is not None:
         columns["stage_m"] = stage_name
     values = {
-        "storage_m3": _numbers_or_as_read(table, columns["storage_m3"], "m3"),
+        "storage_m3": table.numbers_or_as_read(
+            columns["storage_m3"], "m3", option="rating_file"
+        ),
         "outflow_m3s": table.numbers_in(
             columns["outflow_m3s"], "m3/s", option="rating_file"
         )[0],
     }
     if stage_name is not None:
-        values["stage_m"] = _numbers_or_as_read(table, stage_name, "m")
+        values["stage_m"] = table.numbers_or_as_read(
+            stage_name, "m", option="rating_file"
+        )
     problem = check_rating(
         values["storage_m3"], values["outflow_m3s"], values.get("stage_m")
     )
@@ -2673,8 +2684,9 @@ def _curve_of_document(path: Path, document: object) -> Mapping[Any, Any] | None
 def _curve_of_table(table: Table) -> dict[float, float]:
     """Return the curve of the columns ``duration_min`` and ``depth_mm`` of a table."""
     source = _Source(path=table.source)
-    durations = table.numbers(DURATION_COLUMN)
-    depths = table.numbers(DEPTH_COLUMN)
+    option = "depth_duration_file"
+    durations = table.numbers_or_as_read(DURATION_COLUMN, "min", option=option)
+    depths, _ = table.numbers_in(DEPTH_COLUMN, "mm", option=option)
     if not len(durations):
         source.fail("the curve has no point", reason="empty")
     curve: dict[float, float] = {}
@@ -2718,7 +2730,8 @@ def load_depth_duration(
     depth_duration_mm : Mapping, optional
         Inline curve: duration [min] (a JSON object key) -> depth [mm].
     depth_duration_file : str or os.PathLike, optional
-        CSV with the columns ``duration_min`` and ``depth_mm``, or JSON: such a table
+        CSV with the columns ``duration_min`` and ``depth_mm`` (converted from the
+        units they declare, ``depth_mm [cm]``), or JSON: such a table
         (records or columns), an object of duration -> depth, or an object with that
         object as ``depth_duration_mm`` or ``result.depth_duration_mm`` (a result
         envelope). The providers' lines of the file (attribution columns or fields)

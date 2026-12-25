@@ -22,6 +22,7 @@
 // (counted from 1 after the header, as Hydrolog counts it).
 
 import { LINE_COLUMNS } from "./attribution.js";
+import { declaredUnit } from "./column-units.js";
 import { t } from "./labels/common.js";
 import { seriesFile as texts } from "./labels/series-file.js";
 
@@ -491,7 +492,7 @@ function tableFromSeries(payload, lines) {
       [variable, [...values]],
     ]),
     lines,
-    series: { value: variable, date: step === "day" ? key : null, year: step === "year" ? key : null },
+    series: { value: variable, unit: payload.unit.trim() || null, date: step === "day" ? key : null, year: step === "year" ? key : null },
   };
 }
 
@@ -557,7 +558,8 @@ function isJson(name, text) {
  *   JSON) or `json` for a document read as JSON whatever its name (a hand-off)
  * @returns {{columns: string[], rows: number, cells: (column: string) => unknown[],
  *   lines: {attribution: string[], terms_notice: string[]},
- *   series: {value: string, date: string|null, year: string|null}|null}} the data columns
+ *   series: {value: string, unit: string|null, date: string|null, year:
+ *   string|null}|null}} the data columns
  *   in file order (the columns of lines left out), the count of data rows, the cells of a
  *   column (texts of a CSV, JSON values of a JSON document), the file's own lines, and the
  *   columns of a station's series (null for another file)
@@ -592,6 +594,18 @@ export function readSeriesFile(text, { name = "", json = false } = {}) {
  */
 function withoutUnit(name) {
   return String(name).replace(UNIT, "");
+}
+
+/**
+ * The unit the numbers of a column are in (Table.unit_of): that of a station's series, else
+ * the one in square brackets at the end of its name.
+ *
+ * @param {{series: object|null}} table the table
+ * @param {string} column the column
+ * @returns {string|null} the unit, null when the file declares none
+ */
+export function unitOf(table, column) {
+  return table.series && column === table.series.value ? table.series.unit : declaredUnit(column);
 }
 
 /**
