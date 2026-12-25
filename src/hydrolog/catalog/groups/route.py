@@ -1663,7 +1663,7 @@ COMMANDS: tuple[Command, ...] = (
                 },
             },
         ),
-        computation_version=6,
+        computation_version=7,
     ),
     Command(
         name="route schematic",

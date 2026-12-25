@@ -1611,13 +1611,13 @@ february_days = "Liczba dni lutego w roku średnim"
 positive_volume = "0 < sum(V_m) < inf: któryś miesiąc ma dodatnią średnią, a float64 mieści objętości"
 
 [formulas.dynowska_regime_type]
-en_sha256 = "edcfc9061cb469392286e0ac3978e4e452c7cf0bbd756def3e451cb562a97ff3"
+en_sha256 = "d8215dea3824e9be1b9d0b23639335e6587c039228433e3f98f7ed3318144342"
 title = "Typ reżimu odpływu rzeki polskiej według Dynowskiej ze współczynników Pardégo"
 validation = "brak: typologia; Wrzesiński (2017, 2018) sklasyfikował według niej 516 posterunków z lat 1971-2010, a Perz (2019) rzeki Kotliny Kłodzkiej, bez miary zgodności"
 conventions = [
     "współczynniki to współczynniki Pardégo miesięcy od listopada do października, np. 1,30 dla 130 % średniego przepływu rocznego",
     "miesiąc wiosenny to większy z marca i kwietnia (Perz 2019, s. 79), miesiąc letni to największy z miesięcy od czerwca do sierpnia (interpretacja Hydrologa); przy równych współczynnikach wybiera się wcześniejszy miesiąc",
-    "typy są badane w kolejności 5, 4, potem od 1 do 3: „wyższy lub prawie równy” oznacza co najmniej 0,95 współczynnika wiosennego (interpretacja Hydrologa, żadne źródło nie podaje liczby); podane w źródłach „na ogół 130-180 %” dla typów 4 i 5 nie jest sprawdzane",
+    "typy są badane w kolejności 5, 4, potem od 1 do 3: „wyższy lub prawie równy” oznacza co najmniej 0,95 współczynnika wiosennego (interpretacja Hydrologa, żadne źródło nie podaje liczby) i co najmniej 100 %, jak letni wzrost typu 4 (interpretacja Hydrologa, żadne źródło nie wymaga tego dla typu 5): bez miesiąca powyżej średniego przepływu nie ma letniego wezbrania; warunek rozstrzyga tylko przy wiośnie poniżej 1,053; podane w źródłach „na ogół 130-180 %” dla typów 4 i 5 nie jest sprawdzane",
     "granice domknięte tak, jak je formułują źródła: „co najwyżej 130 %” to typ 1, „powyżej 180 %” typ 3, więc 180 % to typ 2, „co najmniej 100 %” typ 4; granice porównuje się jako liczby zmiennoprzecinkowe 1,3, 1,8 i 1,0, a miesiąc letni z liczbą zmiennoprzecinkową 0,95 razy wiosenny, dzięki czemu każdy przypadek równości z granicą, drukowany z trzema miejscami po przecinku, pozostaje w swojej klasie",
 ]
 assumptions = [
@@ -1721,7 +1721,7 @@ least_squares_minimum = "suma kwadratów ma minimum przy b < 100 i H0 powyżej 1
 enough_gaugings = "n >= 12: co najmniej 12 do 15 pomiarów przepływu z okresu analizy"
 
 [formulas.rating_curve_plausibility]
-en_sha256 = "d86fcc8d528882f890467d6d6bf59795ca313810d4c282bfadeae615b360988f"
+en_sha256 = "cb7ba8e1720d63c079a74a7da728d90bdc6ce947549b8c4e0dad3b8483163ae2"
 title = "Wiarygodność krzywej natężenia przepływu jako krzywej jednej zależności stan–przepływ (reguła Hydrologa z ADR-0041)"
 validation = "brak: heurystyka Hydrologa (ADR-0041), niesprawdzona na obserwacjach; WMO-No. 1044 pokazuje rzeczywistą kontrolę przekrojową, której krzywa ma nachylenie około 4,3 poniżej 1,4 m (rys. II.1.5, s. II.1-9), a reguła oznacza ją jako `b_out_of_range`"
 conventions = [
@@ -1745,6 +1745,9 @@ zero_flow_stage = "Czy H0 leży poniżej najniższego stanu co najwyżej o rozst
 [formulas.rating_curve_plausibility.constants]
 lowest_exponent = "Dolna granica wiarygodnego wykładnika b"
 highest_exponent = "Górna granica wiarygodnego wykładnika b"
+
+[formulas.rating_curve_plausibility.constraints]
+zero_flow_below_a_level = "H0 < max(H): krzywa, która przy żadnym ze stanów nie daje przepływu, nie jest krzywą tych par; stan nie wyższy od H0 może być wartością odstającą"
 
 [formulas.rybczynski_zones]
 en_sha256 = "77b4e0156ebeec8979c8b84445aa104555853e175e8797d91426510bb718bcd7"
@@ -1948,7 +1951,7 @@ steps_representable = "Td / dt <= 1 000 000: najwyżej milion kroków"
 whole_steps = "Td = n dt dla całkowitego n, z dokładnością do 1e-9 Td: deszcz składa się z całych kroków"
 
 [formulas.euler_ii_hyetograph]
-en_sha256 = "755fbc9860d5f35e6cc08f7141a2c35b4078c1f359ad946c31f867d6ccd432ea"
+en_sha256 = "d15e6ea85e4b2739d0a90c53b2a949b74c49baaaa409054acd2686dd87b2343d"
 title = "Deszcz modelowy Eulera typu II według ATV-DVWK-A 118 z krzywej wysokość–czas trwania"
 validation = "brak: deszcz projektowy do wymiarowania odwodnienia (A 118); Licznar i Szeląg (2014, streszczenie) stwierdzają, że jego kształt odbiega od deszczy obserwowanych powyżej 180 min"
 conventions = [
@@ -1985,6 +1988,7 @@ step_within_duration = "dt <= Td: deszcz obejmuje co najmniej jeden krok"
 steps_representable = "Td / dt <= 1 000 000: najwyżej milion kroków"
 whole_steps = "Td = n dt dla całkowitego n, z dokładnością do 1e-9 Td: deszcz składa się z całych kroków"
 curve_covers = "D_1 <= dt i D_m >= Td: krzywa sięga od kroku do czasu trwania deszczu, niczego się nie ekstrapoluje"
+peak_is_first = "dh_j <= dh_1: żaden późniejszy krok krzywej nie ma większej wysokości niż pierwszy, który jest przedziałem największego natężenia"
 
 # Statystyk
 

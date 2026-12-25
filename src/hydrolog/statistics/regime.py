@@ -893,10 +893,8 @@ def _regime_type(parde: NDArray[np.float64]) -> tuple[int, int, float, int, floa
     spring = by_month[spring_month]
     summer = by_month[summer_month]
     constant = DYNOWSKA_REGIME_TYPE.constant
-    if summer >= constant("nearly_equal") * spring:
-        code = 5
-    elif summer >= constant("summer_rise"):
-        code = 4
+    if summer >= constant("summer_rise"):
+        code = 5 if summer >= constant("nearly_equal") * spring else 4
     elif spring <= constant("weakly_nival"):
         code = 1
     elif spring <= constant("moderately_nival"):
@@ -930,6 +928,9 @@ _CLASS_LIMITS: Final = (
     # the printed 142.0 % and 134.9 % = 0.95 x 142.0 %, then 134.8 %
     (1.42, 1.349, 5),
     (1.42, 1.348, 4),
+    # a summer nearly equal to the spring, but below 100 %, then at it
+    (1.04, 0.99, 1),
+    (1.04, 1.0, 5),
 )
 """(spring, summer, type) at each limit of the classes and just beyond it."""
 
@@ -952,10 +953,8 @@ def _decimal_type(parde: Sequence[float]) -> int:
     }
     spring = max(value[month] for month in _SPRING_MONTHS)
     summer = max(value[month] for month in _SUMMER_MONTHS)
-    if 20 * summer >= 19 * spring:
-        return 5
     if summer >= 1:
-        return 4
+        return 5 if 20 * summer >= 19 * spring else 4
     if spring <= Fraction(13, 10):
         return 1
     return 2 if spring <= Fraction(9, 5) else 3
@@ -989,10 +988,11 @@ DYNOWSKA_REGIME_TYPE: Final[FormulaSpec] = FormulaSpec(
     title="Dynowska's type of a Polish river regime from Pardé's coefficients",
     function="hydrolog.statistics.regime.dynowska_regime_type",
     family="classification",
-    equation="S = max(K_III, K_IV), L = max(K_VI, K_VII, K_VIII); type 5 if L >= 0.95 "
-    "S, else 4 if L >= 1.00, else 1 if S <= 1.30, 2 if S <= 1.80, 3 otherwise",
+    equation="S = max(K_III, K_IV), L = max(K_VI, K_VII, K_VIII); type 5 if L >= "
+    "max(1.00, 0.95 S), else 4 if L >= 1.00, else 1 if S <= 1.30, 2 if S <= 1.80, "
+    "3 otherwise",
     latex=r"S = \max(K_{III}, K_{IV}),\ L = \max(K_{VI}, K_{VII}, K_{VIII});\ "
-    r"\text{type} = \begin{cases} 5 & L \ge 0.95\,S \\ 4 & L \ge 1.00 \\ "
+    r"\text{type} = \begin{cases} 5 & L \ge \max(1.00,\ 0.95\,S) \\ 4 & L \ge 1.00 \\ "
     r"1 & S \le 1.30 \\ 2 & S \le 1.80 \\ 3 & \text{otherwise} \end{cases}",
     variables=(
         Variable(
@@ -1095,7 +1095,7 @@ DYNOWSKA_REGIME_TYPE: Final[FormulaSpec] = FormulaSpec(
     validation="none: a typology; Wrzesiński (2017, 2018) classified 516 gauges of "
     "1971-2010 and Perz (2019) the rivers of the Kłodzko basin by it, without a "
     "measure of agreement",
-    formula_version=1,
+    formula_version=2,
     status="referenced",
     conventions=(
         "the coefficients are Pardé's of the months November to October, as 1.30 for "
@@ -1105,8 +1105,10 @@ DYNOWSKA_REGIME_TYPE: Final[FormulaSpec] = FormulaSpec(
         "coefficients the earlier month",
         "the types are tested in the order 5, 4, then 1 to 3: 'higher than or nearly "
         "equal' reads as at least 0.95 of the spring coefficient (Hydrolog's reading, "
-        "no source gives a number); the sources' 'as a rule 130-180 %' of types 4 and "
-        "5 is not tested",
+        "no source gives a number), and at least 100 % like the summer rise of type 4 "
+        "(Hydrolog's reading, no source asks it of type 5): without a month above the "
+        "mean flow there is no summer flood; it decides only for a spring below 1.053; "
+        "the sources' 'as a rule 130-180 %' of types 4 and 5 is not tested",
         "inclusive limits as the sources word them: 'at most 130 %' is type 1, 'above "
         "180 %' type 3, so 180 % is type 2, 'at least 100 %' type 4; the limits are "
         "compared as the floats 1.3, 1.8 and 1.0, and summer with the float 0.95 "
