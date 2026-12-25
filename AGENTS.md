@@ -122,7 +122,7 @@ One line per command: name, `operation_id`, summary.
 CLI lines; in MCP call the tool `operation_id` with the same options as arguments. Paths under `/data/` are examples: give your own (absolute, inside an allowed directory). `obserwator` and `kartograf` lines are other tools.
 
 ### 1. Design hydrograph of a watershed described by a JSON file
-The watershed file has the `WatershedParameters` format: only `area_km2` is required; the shape needs `perimeter_km`, `length_km`, Kirpich `flow_path_length_km`, `flow_path_slope_m_per_m`, the runoff `cn`.
+The watershed file has the `WatershedParameters` format: only `area_km2` is required; the shape needs `perimeter_km`, `length_km`, Kirpich `flow_path_length_km`, `flow_path_slope_m_per_m`, the runoff `cn`. Without a file: Hydrograf's `python -m scripts.delineate_dem` writes it and the outline from a terrain raster (no server); `hydraulik model build` of the outline with `--landcover-file` and `--hsg-file` gives the CN (`--cn`).
 1. `hydrolog morphometry watershed --watershed-file /data/hydrolog/watershed.json` - geometric, shape and relief indicators; a bad file is a `data_error` with `details.path`.
 2. `hydrolog tc watershed --watershed-file /data/hydrolog/watershed.json --method kirpich` - time of concentration (`result.tc_min`); a field the method needs and the file lacks is a `validation_error`.
 3. `hydrolog hydrograph generate --watershed-file /data/hydrolog/watershed.json --tc-method kirpich --hyetograph-type beta --total-mm 50 --duration-min 60` - direct runoff (Beta hyetograph, SCS-CN with `cn` from the file, SCS unit hydrograph): `peak_discharge_m3_per_s`, `time_to_peak_min`, `total_volume_m3`.
