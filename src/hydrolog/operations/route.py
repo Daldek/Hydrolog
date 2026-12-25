@@ -1270,7 +1270,7 @@ def route_network(
         ``result`` is a :class:`NetworkRouteResult`; the written tables and the
         schematic are listed in ``files`` and every notice of a node (a reach, the
         library warnings of a runoff model) starts with the id of its node and has it
-        in ``details.node_id`` (the routing models give no other details). With
+        in ``details.node_id`` beside the details of its code. With
         ``check`` and a file to write the result is the plan. Without ``output_dir`` a
         result of more than :data:`PAGE_CHARS` characters (all the hydrographs of a
         large network) carries the warning ``large_result``, which suggests ``nodes``

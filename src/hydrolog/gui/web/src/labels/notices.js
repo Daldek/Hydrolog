@@ -2,7 +2,7 @@
  * Notices of results in Polish: one text per stable code of the NOTICES
  * registries of Hydrolog and of Statystyk, whose analyses the page runs (Nogat ECO-108),
  * filled from the notice's `details`. A text with values has a plain form for a
- * notice without them (`route network` gives its nodes' notices only `node_id`), may
+ * notice without them (a node's in a result kept from an older `route network`), may
  * have partial forms for a notice that lacks some of them (a range with one end, whose
  * other end is null: the first form whose values are all there is used), may name the
  * codes a detail holds (`names`: detail -> code -> Polish name), may word a list

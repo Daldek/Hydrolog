@@ -34,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `--attribution` takes a line per flag and never splits it at commas.
 - A person at the command line reads the errors and the notices in Polish or English (`--lang`). Notices go to stderr.
 - **The notices of the routing models have their numbers in `details`**: `tail_extended` (`extension_min`), `tail_truncated`, `lag_interpolated`, `timestep_refined`, `substeps_added`, `subreaches_adjusted`, `accuracy_limit` and `diffusion_dominated`. In `route network` a warning of Hydrolog of a node has its details beside `node_id`. A few messages are worded anew. `computation_version` 5 of `route lag`, `muskingum`, `muskingum-cunge`, `cascade`, `level-pool` and `network`; the hydrographs are the same. `--json` is one compact line.
+- **A range warning of a node in `route network` says in `details` what is out of range**: `method`, `parameter`, `field`, `value`, `minimum` and `maximum` beside `node_id`, for `outside_applicability` and `outside_unverified_range`. They were in the English `message` alone, so a page could not name the parameter and `--lang pl` showed English. `computation_version` 6 of `route network`; no value of a hydrograph changes.
 - No result changes: every value of the reference corpus is the one recorded before.
 
 ### Documentation

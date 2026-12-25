@@ -1,6 +1,6 @@
 {
   "command": "route network",
-  "computation_version": 5,
+  "computation_version": 6,
   "cases": [
     {
       "name": "example-1-without-output-dir",
@@ -1465,21 +1465,48 @@
             "level": "warning",
             "code": "outside_applicability",
             "details": {
-              "node_id": "B"
+              "node_id": "B",
+              "method": "kirpich",
+              "parameter": "area_km2",
+              "field": "area_km2",
+              "value": 5.0,
+              "minimum": 0.005,
+              "maximum": 0.45,
+              "constraint": null,
+              "condition": null,
+              "source": null
             }
           },
           {
             "level": "warning",
             "code": "outside_applicability",
             "details": {
-              "node_id": "B"
+              "node_id": "B",
+              "method": "kirpich",
+              "parameter": "length_km",
+              "field": "flow_path_length_km",
+              "value": 3.5,
+              "minimum": 0.10668,
+              "maximum": 1.2192,
+              "constraint": null,
+              "condition": null,
+              "source": null
             }
           },
           {
             "level": "warning",
             "code": "outside_applicability",
             "details": {
-              "node_id": "B"
+              "node_id": "B",
+              "method": "kirpich",
+              "parameter": "slope_m_per_m",
+              "field": "flow_path_slope_m_per_m",
+              "value": 0.0229,
+              "minimum": 0.025,
+              "maximum": 0.1,
+              "constraint": null,
+              "condition": null,
+              "source": null
             }
           },
           {
@@ -1492,7 +1519,7 @@
           }
         ]
       },
-      "sha256": "65569633ef7409eb3bd0b53472f525fef811575da496feeac502078efd774dc4"
+      "sha256": "e85cf602d7fe7f1db76218bfbe5cb1f7485ca32f24da1b3297c048ce3ecd54ef"
     },
     {
       "name": "example-4",
@@ -4754,7 +4781,16 @@
             "level": "warning",
             "code": "outside_unverified_range",
             "details": {
-              "node_id": "A"
+              "node_id": "A",
+              "method": "nash",
+              "parameter": "timestep_min",
+              "field": "timestep_min",
+              "value": 10.0,
+              "minimum": 0.0,
+              "maximum": 5.0,
+              "constraint": null,
+              "condition": null,
+              "source": null
             }
           },
           {
@@ -4771,7 +4807,7 @@
           }
         ]
       },
-      "sha256": "0dbe38707ca10bc6457f417f7a2762939ee07bcf3c98b3014ff39e8f98d70ba4"
+      "sha256": "c3debc7572dea9d983923eda05b2fd0cb22ea4e7cb4c33d7d5ac64383a565d74"
     }
   ]
 }
