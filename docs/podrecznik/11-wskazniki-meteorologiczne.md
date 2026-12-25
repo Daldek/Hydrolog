@@ -64,7 +64,7 @@ liczy się z tylu dni, ile jest. Progi tych reguł podają ramki:
 >
 > **Definicja:** średnia wartości dobowych miesiąca, w którym brakuje mniej niż 11 dni i mniej niż 5 kolejnych, a co najmniej jedna wartość istnieje (źr. 1)
 >
-> **Konwencja:** dzień siatki dat bez rekordu z tą datą liczy się jako brakujący
+> **Konwencja:** dzień kalendarza, którego nie ma w danych, liczy się jako brakujący
 >
 > **Stałe**
 >
@@ -125,7 +125,7 @@ liczy się z tylu dni, ile jest. Progi tych reguł podają ramki:
 >
 > **Definicja:** suma oznaczona jako opad zbiorczy zastępuje brakujące dni bezpośrednio ją poprzedzające, gdy wraz z jej własnym dniem jest ich mniej niż 5; suma miesięczna uwzględnia takie opady zbiorcze, gdy obejmują mniej niż 11 dni miesiąca (źr. 1)
 >
-> **Konwencja:** blok obejmujący początek miesiąca ocenia się według całej jego długości; opad zbiorczy wlicza się do miesiąca swojego dnia
+> **Konwencja:** blok obejmujący początek miesiąca ocenia się według całej jego długości; opad zbiorczy wlicza się do miesiąca, w którym leży dzień jego zapisu
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
@@ -252,7 +252,7 @@ anomalie i klasy ([ADR-0033](../decisions/0033-review-of-the-station-analyses.md
 >
 > **Definicja:** norma miesiąca kalendarzowego: średnia jego sum z lat okresu odniesienia, w których suma istnieje, o ile stanowią one co najmniej 80 % lat okresu; norma półrocza, pory roku lub roku: suma norm miesięcy, które obejmuje (źr. 1)
 >
-> **Konwencja:** okresem odniesienia są domyślnie lata analizy; jego lata bez danych liczą się do jego lat
+> **Konwencja:** okresem odniesienia są domyślnie analizowane lata; do liczby jego lat wliczają się także lata bez danych
 >
 > **Stałe**
 >
@@ -277,7 +277,7 @@ anomalie i klasy ([ADR-0033](../decisions/0033-review-of-the-station-analyses.md
 >
 > **Definicja:** norma Tmean miesiąca kalendarzowego: średnia z jego średnich miesięcznych w tych latach okresu odniesienia, w których one istnieją, o ile stanowią co najmniej 80 % jego lat; norma roczna – średnia z dwunastu norm miesięcznych; anomalia – średnia pomniejszona o swoją normę (źr. 1)
 >
-> **Konwencja:** okresem odniesienia są domyślnie analizowane lata; jego lata bez danych wliczają się do jego lat
+> **Konwencja:** okresem odniesienia są domyślnie analizowane lata; do liczby jego lat wliczają się także lata bez danych
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
@@ -312,7 +312,7 @@ procentach normy (opad względny, wskaźnik względnego opadu, *relative precipi
 
 > **Sumy opadu miesięczne, półroczne, sezonowe i roczne** · Meteorolog, wzór grupy B [`precipitation_sums`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
-> **Definicja:** suma opadu dobowego miesiąca, wymagająca kompletu dni albo opadów zbiorczych obejmujących brakujące dni; suma półrocza (XI–IV, V–X), pory roku (DJF z poprzedzającym grudniem, MAM, JJA, SON) i roku jako suma sum miesięcznych wchodzących w ich skład, wymagająca każdej z nich; suma w % swojej normy, 100 P / N (źr. 1)
+> **Definicja:** suma opadu dobowego miesiąca, wymagająca kompletu dni albo opadów zbiorczych obejmujących brakujące dni; suma półrocza (XI–IV, V–X), pory roku (zima DJF z poprzedzającym grudniem, wiosna MAM, lato JJA, jesień SON) i roku jako suma sum miesięcznych wchodzących w ich skład, wymagająca każdej z nich; suma w % swojej normy, 100 P / N (źr. 1)
 >
 > **Konwencja:** każda suma opadu dobowego zaokrąglona do 1e-6 mm (`round_sums`); brak odsetka, gdy brak normy lub norma wynosi 0
 >
@@ -1102,7 +1102,7 @@ McKee 1997; Naresh Kumar i in. 2009).
 
 > **SPI k-miesięcznych sum opadu** · Meteorolog, wzór grupy B [`spi_k_month_sums`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
-> **Definicja:** k-miesięczna suma danego miesiąca to suma sum miesięcznych k miesięcy, które się w nim kończą; jest brakiem, jeśli nie wszystkie k sum są znane; sumy każdego miesiąca kalendarzowego z okresu odniesienia są dopasowywane (`spi_gamma_fit`), gdy są znane w co najmniej 80 % jego lat, wliczając lata bez danych (źr. 1)
+> **Definicja:** k-miesięczna suma danego miesiąca to suma sum miesięcznych k miesięcy, które się w nim kończą; nie ma jej, jeśli choć jedna z k sum jest nieznana; sumy każdego miesiąca kalendarzowego z okresu odniesienia są dopasowywane (`spi_gamma_fit`), gdy są znane w co najmniej 80 % jego lat, wliczając lata bez danych (źr. 1)
 >
 > **Konwencja:** k-miesięczne sumy okresu odniesienia pozostają w obrębie jego lat (climate_indices 3.2.0 pozwala sumom jego pierwszych k - 1 miesięcy sięgać przed ten okres); każdy analizowany miesiąc otrzymuje SPI własnej sumy według dopasowania dla swojego miesiąca kalendarzowego; miesiąc, którego sum dopasowanie nie przyjmuje, nie ma SPI (komunikat `spi_not_fitted`)
 >
@@ -1354,7 +1354,7 @@ opcją.
 
 <a id="spec-threshold_days"></a>
 
-> **Dzień FD, przymrozkowy, mroźny, gorący i upalny oraz noc tropikalna dla jednej doby** · Meteorolog, specyfikacja [`threshold_days`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#threshold_days) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Dzień z przymrozkiem (FD), przymrozkowy, mroźny, gorący i upalny oraz noc tropikalna dla jednej doby** · Meteorolog, specyfikacja [`threshold_days`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#threshold_days) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > \mathrm{FD} = [T_{n} < T_f],\ \mathrm{FT} = [T_{n} < T_f][T_{x} > T_i],\ \mathrm{ID} = [T_{x} < T_i],\ \mathrm{SU} = [T_{x} > T_s],\ \mathrm{HD} = [T_{x} > T_h],\ \mathrm{TR} = [T_{n} > T_t]
@@ -1366,7 +1366,7 @@ opcją.
 > |---|---|---|---|---|---|---|
 > | $T_x$ | `tmax_degc` (ciąg) | Maksymalna dobowa temperatura powietrza; NaN w dniu z brakiem danych | °C | [−273,15; ∞) | nie podano w źródłach | [−16,7; 37] (źr. 4) |
 > | $T_n$ | `tmin_degc` (ciąg) | Minimalna dobowa temperatura powietrza z tych samych dni; NaN w dniu z brakiem danych | °C | [−273,15; ∞) | nie podano w źródłach | [−27,1; 22,8] (źr. 5) |
-> | $T_f$ | `frost_tmin_degc` | Próg: dzień FD ma Tmin poniżej tej wartości | °C | [−273,15; ∞) | nie podano w źródłach | [0; 0] (źr. 1) |
+> | $T_f$ | `frost_tmin_degc` | Próg: dzień z przymrozkiem (FD) ma Tmin poniżej tej wartości | °C | [−273,15; ∞) | nie podano w źródłach | [0; 0] (źr. 1) |
 > | $T_i$ | `ice_tmax_degc` | Próg: dzień mroźny ma Tmax poniżej tej wartości, a dzień przymrozkowy powyżej niej | °C | [−273,15; ∞) | nie podano w źródłach | [0; 0] (źr. 1) |
 > | $T_s$ | `summer_tmax_degc` | Próg: dzień gorący ma Tmax powyżej tej wartości | °C | [−273,15; ∞) | nie podano w źródłach | [25; 25] (źr. 1) |
 > | $T_h$ | `hot_tmax_degc` | Próg: dzień upalny ma Tmax powyżej tej wartości | °C | [−273,15; ∞) | nie podano w źródłach | [30; 30] (źr. 2) |
@@ -1376,7 +1376,7 @@ opcją.
 >
 > | Symbol | Wynik | Znaczenie | Jednostka | Zakres fizyczny |
 > |---|---|---|---|---|
-> | – | `frost` (ciąg) | 1 w dniu FD | – | [0; 1] |
+> | – | `frost` (ciąg) | 1 w dniu z przymrozkiem (FD) | – | [0; 1] |
 > | – | `freeze_thaw` (ciąg) | 1 w dniu przymrozkowym; NaN, gdy brakuje którejkolwiek z obu temperatur | – | [0; 1] |
 > | – | `ice` (ciąg) | 1 w dniu mroźnym | – | [0; 1] |
 > | – | `summer` (ciąg) | 1 w dniu gorącym | – | [0; 1] |
@@ -1387,12 +1387,12 @@ opcją.
 >
 > | Warunek | Nazwa | Gdy nie jest spełniony | Źródło |
 > |---|---|---|---|
-> | `tmax_c` i `tmin_c` obejmują te same dni, po jednej wartości każdej z nich na dzień | `the_same_days` | odmowa obliczeń: wzór jest nieokreślony | (źr. 1) |
+> | `tmax_degc` i `tmin_degc` obejmują te same dni, po jednej wartości każdej z nich na dzień | `the_same_days` | odmowa obliczeń: wzór jest nieokreślony | (źr. 1) |
 >
 > **Konwencje**
 >
 > - nierówności ostre jak w ETCCDI: dzień dokładnie na progu nie jest żadnym z tych dni; roczniki IMGW-PIB liczą Tmin <= 0 oraz Tmax >= 25 lub 30 °C
-> - dzień przymrozkowy (ang. freeze-thaw day) to „dzień przymrozkowy” w rozumieniu Słownika meteorologicznego i norm IMGW-PIB (PRZYMROZKI); dzień z ujemną temperaturą minimalną (ang. frost day) to FD
+> - dzień przymrozkowy (ang. freeze-thaw day) to „dzień przymrozkowy” w rozumieniu Słownika meteorologicznego i norm IMGW-PIB (PRZYMROZKI); dzień z ujemną temperaturą minimalną (ang. frost day) to dzień z przymrozkiem, FD
 > - wskaźnik ma wartość brakującą (NaN) tam, gdzie brakuje potrzebnej mu temperatury; funkcja dla serii zwraca serię samych braków dla wskaźnika, którego temperatury nie ma
 >
 > **Zgodność z obserwacjami według źródeł:** brak: klasyfikacja doby
@@ -1486,7 +1486,7 @@ temperatury granicznej i opisują zapotrzebowanie na ogrzewanie (Eurostat 2024; 
 >
 > | Warunek | Nazwa | Gdy nie jest spełniony | Źródło |
 > |---|---|---|---|
-> | `heating_limit_c <= heating_base_c`: dzień grzewczy leży poniżej temperatury odniesienia, więc jego stopniodni nie są ujemne | `heating_limit_not_above_base` | odmowa obliczeń: wzór jest nieokreślony | (źr. 1) |
+> | `heating_limit_degc <= heating_base_degc`: dzień grzewczy leży poniżej temperatury odniesienia, więc jego stopniodni nie są ujemne | `heating_limit_not_above_base` | odmowa obliczeń: wzór jest nieokreślony | (źr. 1) |
 >
 > **Konwencje**
 >

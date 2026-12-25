@@ -93,7 +93,7 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         ("unit", "column"),
         template_pl=(
             "Szereg nie podaje jednostki: jego wartości przyjęto w {unit}, jednostce "
-            "komendy"
+            "polecenia"
         ),
     ),
     NoticeSpec(

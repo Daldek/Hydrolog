@@ -40,7 +40,7 @@ minuty, m³/s, m³ i km. Na początku odcinek jest w stanie ustalonym:
 >
 > **Definicja:** odpływ w chwili pierwszej rzędnej: podany odpływ początkowy, a w przeciwnym razie pierwsza rzędna dopływu; każdy pododcinek, zbiornik lub zbiornik liniowy elementu startuje z tym odpływem w stanie ustalonym (spoczynku) (źr. 1)
 >
-> **Konwencja:** stan ustalony na początku (HEC-HMS inicjalizuje odcinek jego dopływem); podany odpływ początkowy jest skończony i nieujemny
+> **Konwencja:** stan ustalony na początku (tak samo HEC-HMS: stan początkowy odcinka wyznacza jego dopływ); podany odpływ początkowy jest skończony i nieujemny
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
@@ -232,7 +232,7 @@ czas $\tau$ (ang. *lag*). Retencja odcinka to woda „w drodze”.
 >
 > **Konwencje**
 >
-> - jednostki SI: przepływ w m³/s, czas w min, retencja w m³ (przesunięcie w min razy przepływ w m³/s razy 60 s minuty z tabeli jednostek)
+> - jednostki SI: przepływ w m³/s, czas w min, retencja w m³ (przesunięcie w min razy przepływ w m³/s razy przelicznik 60 s/min z tabeli jednostek)
 > - przed pierwszą rzędną dopływ jest równy odpływowi początkowemu (odcinek w stanie ustalonym, ADR-0008); HEC-HMS TRM, model Lag, wzór 1 przyjmuje zamiast tego O_t = I_t dla t < lag
 > - przesunięcie niebędące całkowitą liczbą kroków interpoluje dopływ liniowo między dwiema rzędnymi otaczającymi t - lag, co spłaszcza ostre kulminacje; jeden krok przed pierwszą rzędną dopływ wynosi O0, więc rzędne odpływu odpowiadają dopływowi rosnącemu liniowo od O0 do I[0] w tym kroku, podczas gdy objętości retencji przyjmują O0 aż do pierwszej rzędnej
 > - przesunięcie różniące się od całkowitej liczby kroków o nie więcej niż 1e-9 kroku liczy się jako całkowite (`LAG_ROUNDING`); objętości retencji zachowują przesunięcie w podanej postaci
@@ -328,7 +328,7 @@ wzorem trapezów daje rekurencję o trzech wagach:
 >
 > **Konwencje**
 >
-> - jednostki SI: przepływ w m³/s, czas w min, retencja w m³ (K w min razy przepływ w m³/s razy 60 s minuty z tabeli jednostek)
+> - jednostki SI: przepływ w m³/s, czas w min, retencja w m³ (K w min razy przepływ w m³/s razy przelicznik 60 s/min z tabeli jednostek)
 > - wagi nazwano według tego, co mnożą: `c_current` — I[t], `c_previous` — I[t-1], `c_outflow` — O[t-1]; NEH 630 i HEC-HMS nazywają je C2, C1 i C3, przykłady z Iowa i NPTEL — C1, C2 i C3
 > - ciągłość wzorem trapezów, (S[t] - S[t-1]) / dt = (I[t] + I[t-1]) / 2 - (O[t] + O[t-1]) / 2, przy S = k [X I + (1 - X) O] w każdym pododcinku
 > - N jednakowych pododcinków o stałej K / N połączonych szeregowo, z tym samym X (HEC-HMS); każdy pododcinek startuje w stanie ustalonym z odpływem O0, więc w pierwszej rzędnej wszystkie poza pierwszym są zasilane przez O0
@@ -432,7 +432,7 @@ zwierciadła** $T$ (ang. *top width*) przy przepływie odniesienia. Dla koryta p
 >
 > | Symbol | Argument | Znaczenie | Jednostka | Zakres fizyczny | Zakres stosowalności | Zakres typowy |
 > |---|---|---|---|---|---|---|
-> | $Q$ | `discharge_m3_per_s` | Przepływ, dla którego wyznacza się przepływ normalny | m³/s | (0; ∞) | nie podano w źródłach | [1; 300] (źr. 6) |
+> | $Q$ | `discharge_m3_per_s` | Przepływ, dla którego wyznacza się głębokość normalną i pozostałe parametry ruchu jednostajnego | m³/s | (0; ∞) | nie podano w źródłach | [1; 300] (źr. 6) |
 > | $S$ | `slope_m_per_m` | Spadek dna, równy spadkowi linii energii przy przepływie jednostajnym | m/m | (0; ∞) | nie podano w źródłach | [0,0002; 0,02] (źr. 7) |
 > | $b$ | `bottom_width_m` | Szerokość dna przekroju; zero dla trójkąta | m | [0; ∞) | nie podano w źródłach | [0; 30] (źr. 8) |
 > | $z$ | `side_slope_m_per_m` | Odległość pozioma w metrach na metr wysokości obu skarp; zero dla prostokąta | m/m | [0; ∞) | nie podano w źródłach | [0; 2] (źr. 9) |
@@ -564,9 +564,9 @@ dopasowania dyfuzji.
 > | $O_t$ | `outflow_m3_per_s` (ciąg) | Odpływ w rzędnych dopływu | m³/s | [0; ∞) |
 > | $K$ | `k_min` | Czas przepływu L / c przez cały odcinek | min | (0; ∞) |
 > | $X$ | `x` | Współczynnik wagowy każdego kroku przestrzennego, (1 - Dg) / 2 | – | (−∞; 0,5] |
-> | $c_0$ | `c_current` | Waga I[t] w jednym kroku przestrzennego | – | [0; 1] |
-> | $c_1$ | `c_previous` | Waga I[t-1] w jednym kroku przestrzennego | – | [0; 1] |
-> | $c_2$ | `c_outflow` | Waga O[t-1] w jednym kroku przestrzennego | – | [0; 1] |
+> | $c_0$ | `c_current` | Waga I[t] w jednym kroku przestrzennym | – | [0; 1] |
+> | $c_1$ | `c_previous` | Waga I[t-1] w jednym kroku przestrzennym | – | [0; 1] |
+> | $c_2$ | `c_outflow` | Waga O[t-1] w jednym kroku przestrzennym | – | [0; 1] |
 > | $\Delta x$ | `dx_m` | Krok przestrzenny L / N | m | (0; ∞) |
 > | $C_g$ | `courant_number` | Liczba Couranta siatki, c dt / dx | – | (0; ∞) |
 > | $D_g$ | `grid_reynolds_number` | Siatkowa liczba Reynoldsa D / dx = 1 - 2X | – | (0; ∞) |
@@ -660,7 +660,7 @@ gałąź Hydrolog zagęszcza krokami pośrednimi (uwaga `timestep_refined`):
 
 > **Czas wznoszenia fali w metodzie Muskingum-Cunge** · Hydrolog, wzór grupy B [`muskingum_cunge_rise`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
-> **Definicja:** liczba kroków od rzędnej poprzedzającej pierwszą rzędną powyżej 5 % kulminacji dopływu do pierwszej kulminacji wynoszącej co najmniej połowę kulminacji dopływu; wznoszenie trwające od 1 do 9 kroków powoduje podział każdego kroku siatki na ceil(10 / wznoszenie) jednakowych podkroków (co najwyżej 100), przy dopływie liniowym między rzędnymi (uwaga `timestep_refined`) (źr. 1)
+> **Definicja:** liczba kroków od rzędnej poprzedzającej pierwszą rzędną powyżej 5 % kulminacji dopływu do pierwszego lokalnego maksimum, które sięga co najmniej połowy tej kulminacji; wznoszenie trwające od 1 do 9 kroków powoduje podział każdego kroku siatki na ceil(10 / wznoszenie) jednakowych podkroków (co najwyżej 100), przy dopływie liniowym między rzędnymi (uwaga `timestep_refined`) (źr. 1)
 >
 > **Konwencja:** NEH 630 ponownie interpoluje hydrogram do dokładnie 10 przedziałów na wznoszeniu; Hydrolog dzieli krok na całkowitą liczbę podkroków, dając 10 przedziałów lub więcej, i zachowuje oryginalne rzędne; zbiorniki odcinka bez siatki są ścisłe przy każdym kroku i nie są zagęszczane
 >
@@ -683,7 +683,7 @@ bazowy plus połowę przyrostu do kulminacji, bo kulminacja zawyża prędkość 
 zaniża. Można go podać opcją `--reference-discharge-m3-per-s`.
 
 **Odstępstwa od NEH 630** ([ADR-0062](../decisions/0062-the-deviations-of-the-routing-from-neh-630-declared.md), konwencje ramki): Hydrolog liczy tylko na siatkach o
-nieujemnych wagach, choć NEH dopuszcza ujemną wagę (przykład 17-5; tam wynik Hydrologu leży między
+nieujemnych wagach, choć NEH dopuszcza ujemną wagę (przykład 17-5; tam wynik Hydrologa leży między
 wynikiem NEH a rozwiązaniem nieustalonym HEC-RAS), przyjmuje jeden przepływ odniesienia dla
 wszystkich kroków drogi, a współczynniki są stałe przez całą falę.
 
@@ -775,7 +775,7 @@ przesunięcie.
 >
 > **Konwencje**
 >
-> - jednostki SI: przepływ w m³/s, czas w min, retencja w m³ (K w min razy przepływ w m³/s razy 60 s minuty z tabeli jednostek)
+> - jednostki SI: przepływ w m³/s, czas w min, retencja w m³ (K w min razy przepływ w m³/s razy przelicznik 60 s/min z tabeli jednostek)
 > - dopływ jest liniowy między rzędnymi, a przed pierwszą z nich równy odpływowi początkowemu: każdy zbiornik startuje w stanie ustalonym z odpływem O0, a w pierwszej rzędnej dopływ skacze do I[0]
 > - odpływ w rzędnej jest ścisłą odpowiedzią na taki dopływ, a nie krokiem metody trapezów czy Eulera; między rzędnymi nie jest liniowy, więc objętość odpływu liczona wzorem trapezów różni się od jego całki
 > - waga, którą zaokrąglenie sprowadza poniżej zera, jest zerowana; tak samo reszta n - V i odpływ, które zaokrąglenie sprowadza poniżej zera
@@ -908,7 +908,7 @@ się z **krzywej roboczej** zbudowanej z tabeli: to **metoda Pulsa** w odmianie 
 >
 > **Konwencje**
 >
-> - jednostki SI: przepływ w m³/s, retencja w m³, krok w min (S / dt z 60 s minuty z tabeli jednostek)
+> - jednostki SI: przepływ w m³/s, retencja w m³, krok w min (S / dt z przelicznikiem 60 s/min z tabeli jednostek)
 > - odpływ odczytuje się z krzywej roboczej S / (N dt) + O / 2 interpolacją liniową między wierszami tabeli, bo tabela jest między nimi liniowa (NEH 630 interpoluje swoją tabelę roboczą, HEC-HMS rozwiązuje to samo równanie metodą prób i błędów)
 > - każdy z N zbiorników połączonych szeregowo mieści S / N przy tym samym odpływie (pododcinki HEC-HMS); każdy zbiornik startuje w stanie ustalonym z odpływem O0, przy największej retencji, dla której tabela daje ten odpływ, więc zbiornik ze strefą martwą poniżej korony przelewu startuje napełniony do korony
 > - poziom odniesienia kolumny retencji jest dowolny: do odpływu wchodzą tylko różnice retencji, a podawane retencje mierzy się od tego poziomu
@@ -1062,7 +1062,7 @@ gotowy hydrogram albo liczy go z opadu metodą SCS-CN i hydrogramem jednostkowym
 >
 > **Definicja:** hydrogram węzła: suma jego dopływów rzędna po rzędnej na najdłuższej z ich osi czasu, przy czym krótszy hydrogram przedłuża się jego ostatnią wartością (źr. 1)
 >
-> **Konwencja:** jeden krok czasowy i jeden początek dla wszystkich źródeł sieci, bez przepróbkowania; hydrogram, który kończy się przepływem większym od zera (obcięty odpływ, odpływ bezpośredni z hydrogramu jednostkowego Nasha albo Clarka, podany szereg z przepływem podstawowym), przedłużony dodaje objętość; uwaga `junction_tail_held` podaje ją w m3 i w procentach objętości dopływów, gdy przekracza 0,1 % tej objętości
+> **Konwencja:** jeden krok czasowy i jeden początek dla wszystkich źródeł sieci, bez przepróbkowania; hydrogram, który kończy się przepływem większym od zera (obcięty odpływ, odpływ bezpośredni z hydrogramu jednostkowego Nasha albo Clarka, podany szereg z przepływem podstawowym), przedłużony dodaje objętość; uwaga `junction_tail_held` podaje ją w m³ i w procentach objętości dopływów, gdy przekracza 0,1 % tej objętości
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >

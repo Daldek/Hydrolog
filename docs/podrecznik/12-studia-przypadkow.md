@@ -39,7 +39,7 @@ studium. Każdy krok używa innej części pliku:
 | `overland_length_km`, `overland_slope_m_per_m`, `retardance` | 0,3 km; 0,082 m/m; 0,4 | spływ po stoku w metodzie Kerby’ego–Kirpicha (rozdz. 4) |
 | `flow_path_equal_area_slope_m_per_m`, `Lc_km`, `manning_n`, `urban_percent`, `forest_percent` | 0,00848 m/m; 6,76 km; 0,035; 1 %; 57,4 % | parametry Nasha metodą Lutza (rozdz. 5, p. 5.6) |
 
-Wartości geometryczne pochodzą z Hydrografu (granica zlewni, droga spływu i spadki z NMT GUGiK);
+Wartości geometryczne pochodzą z Hydrografa (granica zlewni, droga spływu i spadki z NMT GUGiK);
 pozostałe są przyjęciami omówionymi w poprzednich rozdziałach: CN 65 dla warunków przeciętnych w
 rozdziale 3, współczynnik Kerby’ego 0,4 w rozdziale 4 (p. 4.8), $n$ Manninga 0,035 w rozdziale 5
 (przykład 5.7). Błąd w tym pliku przenosi się na każdy dalszy krok, dlatego przed obliczeniami warto

@@ -266,7 +266,7 @@ Statystyk daje je w bloku `empirical` wyniku `series frequency`.
 >
 > - prawdopodobieństwo przewyższenia i-tej co do wielkości wartości, ranga 1 to wartość największa (WMO-No. 168, § 5.6.1; KZGW 2017, wzór 3.7, polskie p_i = i / (N + 1)); okres powtarzalności T = 1 / p, jak dla kwantyli maksimów
 > - postać ogólna (i - a) / (n + 1 - 2a) z WMO-No. 1029, wzór 7.3, z wartościami a z WMO-No. 168, § 5.6.1; bez wzoru Gringortena
-> - wartości wiązane otrzymują kolejne rangi, każda z własną pozycją, tak jak w KZGW 2017, tab. 3.13, kolejne rangi mają dwie wartości 10,3 i dwie wartości 7,88 m³/s
+> - wartości wiązane otrzymują kolejne rangi, każda z własną pozycją, tak jak w KZGW 2017, tab. 3.13, gdzie kolejne rangi mają dwie wartości 10,3 i dwie wartości 7,88 m³/s
 > - próba w dowolnej jednostce: pozycje zależą tylko od rang
 >
 > **Zgodność z obserwacjami według źródeł:** brak: oszacowanie prawdopodobieństwa każdej wartości uporządkowanej próby
@@ -329,7 +329,7 @@ Rozkład dopasowuje się do kilku liczb opisujących próbę. Momenty zwykłe (a
 > **Konwencje**
 >
 > - odchylenie standardowe z dzielnikiem n - 1 (Bulletin 17B, wzór 3a; WMO-No. 1029, wzór 7.8)
-> - skośność G z Bulletin 17B, wzór 4a, N sum((X - mean)**3) / ((N - 1)(N - 2) S**3), czyli skorygowany współczynnik Fishera–Pearsona G1 funkcji scipy.stats.skew z bias=False; WMO-No. 1029, wzór 7.9, podaje obciążony m3 / m2**1.5, czyli G (n - 2) / sqrt(n (n - 1))
+> - skośność G z Bulletin 17B, wzór 4a, N sum((X - mean)**3) / ((N - 1)(N - 2) S**3), czyli skorygowany współczynnik Fishera–Pearsona G1 funkcji scipy.stats.skew z bias=False; WMO-No. 1029, wzór 7.9, podaje obciążony m3 / m2**1,5, czyli G (n - 2) / sqrt(n (n - 1))
 > - próba w dowolnej jednostce: średnia i odchylenie standardowe w jej jednostce, skośność bezwymiarowa
 > - momenty odchyleń od średniej (wzory 3a i 4a, które według Bulletin 17B, s. 10, są mniej wrażliwe na liczbę zachowanych cyfr niż sumy potęg ze wzorów 3b i 4b), centrowane dwukrotnie, na próbie podzielonej przez potęgę dwójki
 >
@@ -1266,9 +1266,9 @@ niepewność parametrów przyjętego rozkładu, a nie niepewność wyboru rozkł
 > - dwustronny i centralny przy każdym poziomie ufności c, każdy ogon (1 - c) / 2; górna granica przy c = 0,68 to jednostronna górna granica KZGW przy beta = 84 % (c = 2 beta - 1); wszystkie poziomy jednego wywołania z jednego obliczenia
 > - bootstrap parametryczny, przedział percentylowy Efrona i Tibshiraniego (1993, rozdz. 13): B = 999 prób po n wartości z dopasowanego rozkładu, default_rng biblioteki numpy z ziarnem 20261118, te same próby i ponowne dopasowania co wartości krytyczne A² dopasowania (ADR-0048)
 > - kwantyl empiryczny typu 6 Hyndmana i Fana (1996), pozycje i / (K + 1): metoda 'weibull' biblioteki numpy, typ 6 funkcji quantile w R (empiryczne granice lmomco); przy K = 999 granice przy c = 0,95 to 25. ponowne dopasowanie od każdego końca, a przy 0,68 — 160., wartość ((B + 1) alfa)-ta Efrona i Tibshiraniego; poziom poza zasięgiem K dopasowań, (K + 1)(1 - c) / 2 < 1, przyjmuje najmniejsze i największe
-> - próbę, której L-momentów rozkład nie może przyjąć, pomija się, a nie losuje ponownie (qua2ci.simple pakietu lmomco losuje ponownie), i liczy: samples to liczba K zachowanych; mniej niż 990 oznacza odmowę (enough_refits)
+> - próbę, której L-momentów rozkład nie może przyjąć, pomija się, a nie losuje ponownie (qua2ci.simple pakietu lmomco losuje ponownie), i liczy: `samples` to liczba K zachowanych prób; mniej niż 990 oznacza odmowę (enough_refits)
 > - ponowne dopasowania funkcją fit_l_moments, kwantyle z isf biblioteki scipy przy prawdopodobieństwie przewyższenia 1/T, jak w specyfikacjach kwantyli; parametry w konwencji scipy (c rozkładu GEV to -xi Colesa)
-> - variable discharge (przepływ albo inna wielkość nigdy poniżej 0, np. wysokość opadu): granica poniżej 0 jest luką, z komunikatem interval_not_computed (below_physical_range), który podaje jej okresy powtarzalności i poziomy; stage: bez tej reguły
+> - gdy `variable` to `discharge` (przepływ albo inna wielkość nigdy poniżej 0, np. wysokość opadu), granica poniżej 0 jest luką, z komunikatem `interval_not_computed` (`below_physical_range`), który podaje jej okresy powtarzalności i poziomy; dla stanu wody (`stage`) tej reguły nie ma
 >
 > **Założenia**
 >
@@ -1351,11 +1351,11 @@ niepewność parametrów przyjętego rozkładu, a nie niepewność wyboru rozkł
 > - parametry z fit_maximum_likelihood: s rozkładu logarytmiczno-normalnego z dzielnikiem N (wzór 2.6 KZGW dzieli przez N - 1); N to liczba wartości
 > - u_beta = 0,994 KZGW przy beta = 84 % to z przy c = 0,68, bez zaokrąglenia 0,99446
 > - wzór 3.27 dla rozkładu Pearsona III przekształcony tak, by uniknąć skracania się wyrazów rzędu lambda przy G -> 0: dK/dG z różnic centralnych pearson3.isf biblioteki scipy względem G, z krokami 1e-3 i 5e-4 połączonymi ekstrapolacją Richardsona, dla \|G\| >= 0,01, a poniżej z rozwinięcia Cornisha–Fishera kwantyla rozkładu gamma do G**3; lambda (lambda psi'(lambda) - 1) z szeregu asymptotycznego powyżej lambda = 10; ujemne G przez rozkład lustrzany, tym samym wyrażeniem
-> - wzór 3.57 dla rozkładu Weibulla zastosowany do kwantyla powyżej granicy, Q_T - loc (kwantyla dwuparametrowego, dla którego go wyprowadzono); przykład 3.4 KZGW stosuje go do Q_T (5,24 wobec 4,88 m3/s przy p = 10 %), więc przykład 3.4 nie jest przypadkiem referencyjnym, dopóki nie zostanie przeczytana praca Heo i in. (2001), źródło wzoru 3.57 (CMP-5.2; źródło niedostępne publicznie 2026-11-25)
+> - wzór 3.57 dla rozkładu Weibulla zastosowany do kwantyla powyżej granicy, Q_T - loc (kwantyla dwuparametrowego, dla którego go wyprowadzono); przykład 3.4 KZGW stosuje go do Q_T (5,24 wobec 4,88 m³/s przy p = 10 %), więc przykład 3.4 nie jest przypadkiem referencyjnym, dopóki nie zostanie przeczytana praca Heo i in. (2001), źródło wzoru 3.57 (CMP-5.2; źródło niedostępne publicznie 2026-11-25)
 > - informacja obserwowana rozkładu GEV z różnic centralnych logarytmu wiarygodności próby standaryzowanej (tej, na której szuka fit_maximum_likelihood), z krokami 1e-4 dla c i loc oraz 1e-4 razy scale dla parametru skali, 19 obliczeń; genextreme biblioteki scipy z c = -xi; regularna, gdy c < 0,5, a macierz informacji jest dodatnio określona (Smith 1985), w przeciwnym razie odmowa (regular_likelihood)
-> - tam, gdzie KZGW odczytuje granicę z wykresu (przykłady 3.2, 3.4) albo ze swojego wzoru na kwantyl (wzór 3.36), Statystyk ustala własne oszacowanie; wzory 2.9 i 3.41 KZGW mnożą cały kwantyl jego trójparametrowego rozkładu logarytmiczno-normalnego (granica 19,6 mm w tabeli 2.3, 0,384 m3/s w przykładzie 3.3), a rozkład logarytmiczno-normalny Statystyka ma granicę 0, przy której oba się zgadzają (przypadki referencyjne przyjmują loc 0 i skalę drukowanego kwantyla)
+> - tam, gdzie KZGW odczytuje granicę z wykresu (przykłady 3.2, 3.4) albo ze swojego wzoru na kwantyl (wzór 3.36), Statystyk ustala własne oszacowanie; wzory 2.9 i 3.41 KZGW mnożą cały kwantyl jego trójparametrowego rozkładu logarytmiczno-normalnego (granica 19,6 mm w tabeli 2.3, 0,384 m³/s w przykładzie 3.3), a rozkład logarytmiczno-normalny Statystyka ma granicę 0, przy której oba się zgadzają (przypadki referencyjne przyjmują loc 0 i skalę drukowanego kwantyla)
 > - minima (`stats low-flow` Hydrologa): rozkład GEV zanegowanych minimów z parametrem położenia z fisher_tippett_minima, kwantyl minimów przy prawdopodobieństwie nieprzewyższenia 1/T
-> - variable discharge (przepływ albo inna wielkość nigdy poniżej 0, np. wysokość opadu): granica poniżej 0 jest luką, z komunikatem interval_not_computed (below_physical_range), który podaje jej okresy powtarzalności i poziomy; stage: bez tej reguły
+> - gdy `variable` to `discharge` (przepływ albo inna wielkość nigdy poniżej 0, np. wysokość opadu), granica poniżej 0 jest luką, z komunikatem `interval_not_computed` (`below_physical_range`), który podaje jej okresy powtarzalności i poziomy; dla stanu wody (`stage`) tej reguły nie ma
 >
 > **Założenia**
 >

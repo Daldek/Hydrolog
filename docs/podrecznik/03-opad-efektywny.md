@@ -329,7 +329,7 @@ CN.
 >
 > | Symbol | Argument | Znaczenie | Jednostka | Zakres fizyczny | Zakres stosowalności | Zakres typowy |
 > |---|---|---|---|---|---|---|
-> | $\text{HSG}$ | `hsg` (wybór) | Hydrologiczna grupa gleby | – | jedna z: `A`, `B`, `C`, `D` | – | – |
+> | $\text{HSG}$ | `hsg` (wybór) | Grupa hydrologiczna gleby (HSG) | – | jedna z: `A`, `B`, `C`, `D` | – | – |
 > | $\text{pokrycie terenu}$ | `land_cover` (wybór) | Klasa pokrycia terenu w Hydrologu | – | jedna z: `fallow`, `row_crops`, `small_grain`, `pasture`, `meadow`, `brush`, `forest`, `herbaceous`, `woods_grass`, `farmstead`, `residential_low`, `residential_medium`, `residential_quarter_acre`, `residential_high`, `commercial`, `industrial`, `open_space`, `paved`, `paved_road_open_ditches`, `gravel`, `dirt`, `water` | – | – |
 > | $\text{stan hydrologiczny}$ | `condition` (wybór) | Stan hydrologiczny; brak dla pokrycia o jednym wierszu | – | jedna z: `poor`, `fair`, `good`, `none` | – | – |
 >
@@ -348,7 +348,7 @@ CN.
 > **Konwencje**
 >
 > - ARC (AMC) II i Ia = 0,2 S (TR-55, tab. 2-2a do 2-2c, przypis 1)
-> - `herbaceous` to wiersz „pastwisko, łąka lub wypas ekstensywny” (pasture, grassland or range) z tab. 2-2c, jak każe przypis 1 tab. 2-2d dla wypasu ekstensywnego w regionach wilgotnych; samej tab. 2-2d (pastwiska ekstensywne obszarów suchych i półsuchych) się nie używa
+> - pokrycie `herbaceous` (roślinność zielna) to wiersz „pastwisko, łąka lub wypas ekstensywny” (pasture, grassland or range) z tab. 2-2c, jak każe przypis 1 tab. 2-2d dla wypasu ekstensywnego w regionach wilgotnych; samej tab. 2-2d (pastwiska ekstensywne obszarów suchych i półsuchych) się nie używa
 > - uprawy rzędowe i zboża to wiersze „rzędy proste” (straight row) z tab. 2-2b, tylko w stanie złym i dobrym: TR-55 nie ma dla nich stanu średniego
 > - woda ma CN 98 (NEH 630-9 s. 9-1), a nie 100 jak w niektórych opracowaniach
 >
@@ -412,7 +412,7 @@ CN.
 
 <!-- /spec-table:tr55_cn -->
 
-Kilka zasad tablicy Hydrologu:
+Kilka zasad tablicy Hydrologa:
 
 - **Uprawy rzędowe i zboża** (`row_crops`, `small_grain`) mają w TR-55 tylko stan zły i dobry, w
   rzędach prostych. Hydrolog do wersji 0.8.1 miał dla nich także stan średni, bez źródła (średnia
@@ -604,7 +604,7 @@ do retencji w warunkach II, i zaokrągla wynik do liczby całkowitej, jak tabela
 > **Konwencje**
 >
 > - dopasowanie Hawkinsa i in. (1985) do krzywych NRCS, a nie sama tab. 10-1 NEH 630-10 (NEH 630-10 s. 10-6; podaje tę tablicę) ani wzory 5.5.7-5.5.8 Chowa i in. (1988), będące innym dopasowaniem
-> - zaokrąglana do najbliższej liczby całkowitej, tak jak drukuje je tab. 10-1, połowa do liczby parzystej; co najmniej 1
+> - zaokrąglana do najbliższej liczby całkowitej, tak jak drukuje ją tab. 10-1, połowa do liczby parzystej; co najmniej 1
 > - dla ARC II CN pozostaje taka, jak podano: bez wzoru
 >
 > **Założenia**
@@ -629,7 +629,7 @@ do retencji w warunkach II, i zaokrągla wynik do liczby całkowitej, jak tabela
 
 Konwencji przeliczania jest kilka: tabela NRCS, dopasowanie Hawkinsa i in. (1985), inne
 dopasowanie Chow i in. (1988, wzory 5.5.7–5.5.8) i czeskie (Janeček i Kovář 2010, za Stehlík i
-in. 2016). Różnią się o pojedyncze jednostki CN (różnice wzorów Hydrologu względem tabeli NRCS
+in. 2016). Różnią się o pojedyncze jednostki CN (różnice wzorów Hydrologa względem tabeli NRCS
 podaje ramka), a przy warunkach suchych zmienia to odpływ nawet o kilkanaście procent. Zawsze
 podawaj, której użyłeś.
 
@@ -711,7 +711,7 @@ gleby. Klasyfikacja Polskiego Towarzystwa Gleboznawczego z 2008 r. (PTG 2009) pr
 frakcji amerykańskiego Departamentu Rolnictwa (USDA, ramka niżej) i dzieli część klas USDA na
 podgrupy:
 
-| Klasa USDA (kod Hydrologu) | Grupa granulometryczna PTG 2008 |
+| Klasa USDA (kod Hydrologa) | Grupa granulometryczna PTG 2008 |
 |---|---|
 | sand (`sand`) | piasek luźny (pl), piasek słabogliniasty (ps) |
 | loamy sand (`loamy_sand`) | piasek gliniasty (pg) |
@@ -759,7 +759,7 @@ granicą włączoną albo wyłączoną tak, jak brzmi tekst podręcznika ([ADR-0
 >
 > | Warunek | Nazwa | Gdy nie jest spełniony | Źródło |
 > |---|---|---|---|
-> | clay + sand + silt > 0 | `positive_total` | odmowa obliczeń: wzór jest nieokreślony | (źr. 1) |
+> | suma iłu, piasku i pyłu większa od zera (`clay + sand + silt > 0`) | `positive_total` | odmowa obliczeń: wzór jest nieokreślony | (źr. 1) |
 >
 > **Konwencje**
 >
@@ -768,7 +768,7 @@ granicą włączoną albo wyłączoną tak, jak brzmi tekst podręcznika ([ADR-0
 > - „od X do mniej niż Y procent” to X <= udział < Y, „więcej niż X” to > X, „X lub więcej” to >= X, „X lub mniej” to <= X, „więcej niż 20 do 45 procent piasku” (glina ilasta) to 20 < sand <= 45, zgodnie z brzmieniem opisu każdej klasy w Soil Survey Manual
 > - zakresy piasku, które Soil Survey Manual podaje także słownie — piaski „więcej niż 85 procent piasku” i piaski gliniaste „od 70 do 90 procent piasku” — wynikają z pozostałych nierówności tych klas (silt + 1,5 clay < 15 daje sand > 85; silt + 1,5 clay >= 15 oraz silt + 2 clay < 30 dają 70 < sand <= 90) i nie są wierszami tabeli
 > - obliczenia w całości we float64, po wcześniejszym przeskalowaniu zawartości przez jedną potęgę dwójki; udział odległy od granicy klasy o nie więcej niż 2**-48, a gdy któraś zawartość jest typu float32, o 2**-22, leży na granicy, więc liczba dziesiętna, np. 5,4 %, jest klasyfikowana tak, jak ją zapisano, a nie według zaokrąglenia jej wartości dwójkowej; wynik dokładny dla zawartości całkowitych (suma poniżej 10**11, we float32 10**4); gdy w narożu spełnione są dwie klasy, przyjmowana jest pierwsza w kolejności tabeli
-> - wersja 1 nie uznawała za równy granicy udziału, który mijał ją przez zaokrąglenie: wśród składów w dziesiątych częściach procentu 36 z 501 501 miało klasę z drugiej strony granicy
+> - wersja 1 nie uznawała udziału za równy granicy, gdy różnił się od niej tylko błędem zaokrąglenia: wśród składów w dziesiątych częściach procentu 36 z 501 501 miało klasę z drugiej strony granicy
 > - zerowa suma nie ma uziarnienia i jest odrzucana (warunek wstępny `positive_total`); wariant tablicowy przypisuje jej glinę jako brak danych (wzór Tier B `usda_texture_codes`)
 >
 > **Założenia**
@@ -956,7 +956,7 @@ Tablica TR-55 (aneks A, s. A-1), sporządzona dla gleb przekształconych, np. pr
 samą grupę dla sześciu klas. Hydrolog jest od niej surowszy dla gliny piaszczystej, gliny i pyłu
 gliniastego, a łagodniejszy dla glin ilastych i pylasto-ilastych (ramka).
 
-**Glina, pył gliniasty i pył należą do grupy C od wersji 2 tablicy; do Hydrologu 0.16.0 włącznie
+**Glina, pył gliniasty i pył należą do grupy C od wersji 2 tablicy; do Hydrologa 0.16.0 włącznie
 miały grupę B** ([ADR-0088](../decisions/0088-loam-silt-loam-and-silt-are-soil-group-c.md)). To gleby
 Karpat, lessów i części glin zwałowych, według SoilGrids ok. 22 % powierzchni Polski. CN rośnie tam
 o 7–15 na polach, łąkach i w lasach; ile to znaczy dla odpływu, pokazuje przykład z podrozdziału 3.6.

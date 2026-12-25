@@ -166,7 +166,7 @@ title = "Liczba CN dla warunków wilgotnościowych poprzedzających I lub III (H
 validation = "Ponce i Hawkins (1996, s. 15) podają dopasowania S_I = 2,281 S_II (r2 0,999, błąd standardowy 0,206 cala) i S_III = 0,427 S_II (r2 0,994, 0,088 cala) do tab. 10-1 NEH oraz błędy standardowe 1,0 CN (wzór 15) i 0,7 CN (wzór 16); względem tej tablicy przy CN od 55 do 95 zaokrąglone przeliczenie różni się najwyżej o 2 CN dla ARC I i o 1 CN dla ARC III (bez zaokrąglenia najwyżej 2,45 CN dla ARC I przy CN 92 i 1,19 CN dla ARC III przy CN 79)"
 conventions = [
     "dopasowanie Hawkinsa i in. (1985) do krzywych NRCS, a nie sama tab. 10-1 NEH 630-10 (NEH 630-10 s. 10-6; podaje tę tablicę) ani wzory 5.5.7-5.5.8 Chowa i in. (1988), będące innym dopasowaniem",
-    "zaokrąglana do najbliższej liczby całkowitej, tak jak drukuje je tab. 10-1, połowa do liczby parzystej; co najmniej 1",
+    "zaokrąglana do najbliższej liczby całkowitej, tak jak drukuje ją tab. 10-1, połowa do liczby parzystej; co najmniej 1",
     "dla ARC II CN pozostaje taka, jak podano: bez wzoru",
 ]
 assumptions = [
@@ -191,13 +191,13 @@ title = "Liczba CN kompleksu glebowo-roślinnego z tablic TR-55"
 validation = "NEH 630-9 (s. 9-1) wyprowadza CN swoich kompleksów z rocznych wezbrań małych zlewni rolniczych o jednej grupie glebowej i jednym pokryciu; tablica nie podaje żadnej miary błędu"
 conventions = [
     "ARC (AMC) II i Ia = 0,2 S (TR-55, tab. 2-2a do 2-2c, przypis 1)",
-    "`herbaceous` to wiersz „pastwisko, łąka lub wypas ekstensywny” (pasture, grassland or range) z tab. 2-2c, jak każe przypis 1 tab. 2-2d dla wypasu ekstensywnego w regionach wilgotnych; samej tab. 2-2d (pastwiska ekstensywne obszarów suchych i półsuchych) się nie używa",
+    "pokrycie `herbaceous` (roślinność zielna) to wiersz „pastwisko, łąka lub wypas ekstensywny” (pasture, grassland or range) z tab. 2-2c, jak każe przypis 1 tab. 2-2d dla wypasu ekstensywnego w regionach wilgotnych; samej tab. 2-2d (pastwiska ekstensywne obszarów suchych i półsuchych) się nie używa",
     "uprawy rzędowe i zboża to wiersze „rzędy proste” (straight row) z tab. 2-2b, tylko w stanie złym i dobrym: TR-55 nie ma dla nich stanu średniego",
     "woda ma CN 98 (NEH 630-9 s. 9-1), a nie 100 jak w niektórych opracowaniach",
 ]
 
 [formulas.tr55_cn.variables]
-hsg = "Hydrologiczna grupa gleby"
+hsg = "Grupa hydrologiczna gleby (HSG)"
 land_cover = "Klasa pokrycia terenu w Hydrologu"
 condition = "Stan hydrologiczny; brak dla pokrycia o jednym wierszu"
 
@@ -212,14 +212,14 @@ en_sha256 = "ddac9a62c12346874ad7b8e6195e6a221f358a6f4c00f7d01f30a08d3a75ef0a"
 title = "Czas koncentracji według wzoru Kirpicha (postać z Tennessee)"
 validation = "Kirpich (1940) opublikował krzywe dla sześciu zlewni Ramsera (1927) koło Jackson w stanie Tennessee (z siedmiu pominięto zlewnię 2), a nie wzór; Mota i Kobiyama (2015, s. 57-58) otrzymują z własnego dopasowania do tych danych wyniki odbiegające od wzoru o 2 do 9 % w zakresie L 350-4 000 ft i S 0,025-0,1, a poza nim do 30 %"
 conventions = [
-    "postać z Tennessee w jednostkach źródła: L w stopach przez dokładny przelicznik 0,3048 m/ft z tabeli jednostek, tc w minutach; stałe SI 0,0195 (L w m; Roussel i in. 2005, TxDOT 2019) i 0,01947 (WR-D-71-1, 2023) są zaokrągleniami 0,0078 (1/0,3048)^0,77 = 0,019472, a stała Hydrologu 3,981 (L w km) do wersji 0.8.1 była o 0,136 % większa od dokładnej 3,97560",
+    "postać z Tennessee w jednostkach źródła: L w stopach przez dokładny przelicznik 0,3048 m/ft z tabeli jednostek, tc w minutach; stałe SI 0,0195 (L w m; Roussel i in. 2005, TxDOT 2019) i 0,01947 (WR-D-71-1, 2023) są zaokrągleniami 0,0078 (1/0,3048)^0,77 = 0,019472, a stała Hydrologa 3,981 (L w km) do wersji 0.8.1 była o 0,136 % większa od dokładnej 3,97560",
     "L wzdłuż cieku od przekroju do najdalszego punktu zlewni, czyli najdłuższa droga spływu, a S to różnica wysokości jej końców podzielona przez L (Fang i in. 2005, wzór 3.14) — ani koryto do jego początku, ani średni spadek zlewni; Kirpich (1940) mierzył L do najwyższego punktu zlewni (Mota i Kobiyama 2015, s. 56)",
     "S w m/m (ft/ft), nie w procentach",
     "sam wzór nie ma poprawki małych spadków; Kerby–Kirpich stosuje ją w swojej części korytowej (Cleveland i in. 2012)",
 ]
 assumptions = [
     "małe zlewnie wiejskie z wyraźnymi korytami, 1,25-112 akrów (0,005-0,45 km², sprawdzane przez `WatershedParameters.calculate_tc`), a więc głównie przepływ korytem; Kirpich stosował wzór do ok. 200 akrów (Roussel i in. 2005, s. 5); mnożniki 0,4 dla spływu po stoku po betonie lub asfalcie i 0,2 dla koryt betonowych z praktyki amerykańskiej (Fang i in. 2005, s. 22) nie są stosowane",
-    "zlewnie Hydrografu (drogi spływu 0,05-30 km) leżą w większości poza zakresem danych Kirpicha (0,107-1,22 km): ich wyniki są ekstrapolacją, z uwagą",
+    "zlewnie Hydrografa (drogi spływu 0,05-30 km) leżą w większości poza zakresem danych Kirpicha (0,107-1,22 km): ich wyniki są ekstrapolacją, z uwagą",
 ]
 
 [formulas.kirpich.variables]
@@ -240,13 +240,13 @@ title = "Czas koncentracji z równania opóźnienia zlewni NRCS (Mockus 1961)"
 validation = "NEH 630-15 (s. 15-6) podaje dane równania: 24 zlewnie od 1,3 akra do 9,2 mili kwadratowej, w większości poniżej 2 000 akrów (Mockus 1961), oraz to, że Folmar i Miller (2000) uznali za rozsądną górną granicę do 19 mil kwadratowych; tab. 15-4 pokazuje, że opóźnienie jednej zlewni zmienia się od opadu do opadu (Jones Falls, Maryland: od 4,16 do 6,91 h)"
 conventions = [
     "wzór 15-4b w jednostkach źródła: l w stopach i S w calach przez dokładne przeliczniki 0,3048 m/ft i 25,4 mm/cal z tabeli jednostek, Y w procentach (100 na m/m), Tc w godzinach, przeliczany na minuty; w SI ma postać 100 l[m]^0,8 (S[mm] + 25,4)^0,7 / (7068,86 Y^0,5), gdzie 100/7068,86 = 0,0141466, podczas gdy Hydrolog do wersji 0.8.1 stosował 0,01416 (+0,095 %)",
-    "Tc = lag / 0,6 (wzór 15-3, Mockus 1957; Simas 1996); hydrogram jednostkowy przyjmuje tp = D/2 + 0,6 Tc (USACE HEC-HMS Technical Reference Manual, hydrogram jednostkowy SCS, wzory 1 i 3); TR-55 (1986) nie podaje zależności dla opóźnienia",
+    "Tc = czas opóźnienia / 0,6 (wzór 15-3, Mockus 1957; Simas 1996); hydrogram jednostkowy przyjmuje tp = D/2 + 0,6 Tc (USACE HEC-HMS Technical Reference Manual, hydrogram jednostkowy SCS, wzory 1 i 3); TR-55 (1986) nie podaje zależności dla czasu opóźnienia",
     "l to najdłuższa droga spływu od działu wodnego do przekroju (s. 15-5); Y to średni spadek terenu zlewni, „nie mylić ze spadkiem drogi spływu” (s. 15-5)",
     "współczynnik oporu cn' to CN dla AMC II (s. 15-6: CN służy jako zamiennik cn'); S = 0 przy CN 100; ułamkowa CN, będąca średnią ważoną, jest używana bez zmian",
 ]
 assumptions = [
     "przeciętne naturalne warunki zlewni z w przybliżeniu równomiernym rozkładem odpływu (wzór 15-3); powierzchnię 24 zlewni, 0,005-24 km², sprawdza `WatershedParameters.calculate_tc`",
-    "drogi spływu Hydrografu (0,05-30 km) i CN jego zlewni (51,8-81,4) leżą w zakresie CN równania; CN poniżej 50 lub powyżej 95 daje uwagę",
+    "drogi spływu Hydrografa (0,05-30 km) i CN jego zlewni (51,8-81,4) leżą w zakresie CN równania; CN poniżej 50 lub powyżej 95 daje uwagę",
 ]
 
 [formulas.nrcs.variables]
@@ -276,7 +276,7 @@ conventions = [
     "L to ciek główny, pole `channel_length_km`, za Grimaldim i in. (2012, wzór 5); Autorità di bacino del Po (2001, §6.1: „percorso idraulicamente più lungo”) i Michailidi i in. (2018) przyjmują najdłuższą drogę spływu, dłuższą o odcinek spływu po stoku (Kamiennik: 14,78 wobec 15,88 km, +3,5 % w tc)",
 ]
 assumptions = [
-    "zlewnie środkowych i północnych Włoch o powierzchni 170-70 000 km² (Almeida i in. 2014, tab. 1); zlewnie Hydrografu, do 250 km², leżą w większości poniżej tego zakresu: ich wyniki są ekstrapolacją, z uwagą",
+    "zlewnie środkowych i północnych Włoch o powierzchni 170-70 000 km² (Almeida i in. 2014, tab. 1); zlewnie Hydrografa, do 250 km², leżą w większości poniżej tego zakresu: ich wyniki są ekstrapolacją, z uwagą",
 ]
 
 [formulas.giandotti.variables]
@@ -297,13 +297,13 @@ en_sha256 = "f6cfd69dfff8491067a0e076e8abbe944baa4801eb4cb6f7e678b3517d40a80c"
 title = "Czas spływu po stoku według wzoru FAA (AC 150/5320-5B, 1970)"
 validation = "brak w źródle"
 conventions = [
-    "rys. 7 w jednostkach źródła: D w stopach przez dokładny przelicznik 0,3048 m/ft z tabeli jednostek, S w procentach (100 na m/m; krzywe opisano w procentach), T w minutach; stała Hydrologu 22,213 dla L w km i S w m/m do wersji 0.8.1 była zaokrągleniem 22,2125",
+    "rys. 7 w jednostkach źródła: D w stopach przez dokładny przelicznik 0,3048 m/ft z tabeli jednostek, S w procentach (100 na m/m; krzywe opisano w procentach), T w minutach; stała Hydrologa 22,213 dla L w km i S w m/m do wersji 0.8.1 była zaokrągleniem 22,2125",
     "czas dopływu do wpustu: spływ po stoku „od najdalszego punktu zlewni cząstkowej do wpustu” (§6b), a nie czas koncentracji zlewni z korytem",
     "C z tab. I w przedziale (0, 1]: C = 0, które tablica podaje dla umiarkowanie przepuszczalnych gleb z darnią (0,00-0,10), jest odrzucane",
 ]
 assumptions = [
     "„Wzoru należy używać dla odległości większych niż 800 stóp” (rys. 7): krzywe kończą się na 800 ft, a wzór służy dłuższym drogom; późniejsze okólniki AC 150/5320-5C (2006) i 5D (2013) liczą zamiast tego czas spływu metodą odcinków NRCS",
-    "spadki od 0,5 do 2,5 procent, takie jak krzywych rys. 7; współczynnik C gruntów w tab. I (s. 10) podano dla spadków od 1 do 2 procent",
+    "spadki od 0,5 do 2,5 procent, takie jak na krzywych rys. 7; współczynnik C gruntów w tab. I (s. 10) podano dla spadków od 1 do 2 procent",
 ]
 
 [formulas.faa.variables]
@@ -324,7 +324,7 @@ en_sha256 = "b33f84851b47741629e3142f925b5681acb33e8d506ce500ab97b5470061ec9b"
 title = "Czas spływu po stoku według wzoru Kerby'ego (1959)"
 validation = "brak w otwartych źródłach (Kerby 1959 nie jest dostępny otwarcie)"
 conventions = [
-    "postać Kerby'ego w jednostkach źródła: L w stopach przez dokładny przelicznik 0,3048 m/ft z tabeli jednostek, tc w minutach; postaci K (L N)^0,467 S^-0,235 z TxDOT (K 0,828 dla ft, 1,44 dla m) zaokrąglają 0,67^0,467 i wykładnik 0,467/2 = 0,2335; stała Hydrologu 36,37 dla L w km do wersji 0.8.1 była zaokrągleniem 36,3699",
+    "postać Kerby'ego w jednostkach źródła: L w stopach przez dokładny przelicznik 0,3048 m/ft z tabeli jednostek, tc w minutach; postaci K (L N)^0,467 S^-0,235 z TxDOT (K 0,828 dla ft, 1,44 dla m) zaokrąglają 0,67^0,467 i wykładnik 0,467/2 = 0,2335; stała Hydrologa 36,37 dla L w km do wersji 0.8.1 była zaokrągleniem 36,3699",
     "N to współczynnik oporu (retardacji) Kerby'ego dla powierzchni stoku (Roussel i in. 2005, suplement, s. 29), a nie współczynnik Manninga n; NEH 630-15, załącznik 15A, wzór 15A-2 drukuje (2,2 n l / S^0,5)^0,324, co jest błędnym zapisem tego wzoru",
     "poprawka małych spadków Clevelanda i in. (2012, wzory 1-2): spadek poniżej 0,002 przyjmuje się jako S + 0,0005; sam wzór rozstrzyga o niej według własnego spadku, podczas gdy Cleveland i in. rozstrzygają według spadku cieku głównego, którego sam spływ po stoku nie ma; przy 0,002 poprawka znika, więc tc rośnie o 5,35 %, gdy S dochodzi do 0,002 od dołu, i jest monotoniczny względem S tylko po każdej stronie 0,002",
 ]
@@ -382,7 +382,7 @@ kirpich_length_exponent = "Wykładnik długości drogi spływu we wzorze Kirpich
 kirpich_slope_exponent = "Wykładnik spadku drogi spływu we wzorze Kirpicha"
 
 [formulas.kerby_kirpich.constraints]
-flow_path_longer_than_overland = "flow_path_length_km > overland_length_km"
+flow_path_longer_than_overland = "droga spływu dłuższa od odcinka spływu po stoku (`flow_path_length_km > overland_length_km`)"
 
 [formulas.equal_area_slope]
 en_sha256 = "17286e217232f36c19f39ea38a1edf24a6ee453f0806ae364730b1e29e39e414"
@@ -415,7 +415,7 @@ positive_area = "0 < 2 A / L**2 < inf: profil jako całość leży powyżej prze
 [formulas.lutz]
 en_sha256 = "730d8396aa37e887dce6fff9f14fd84288be38dd750d3d261bf4a2c488cbefab"
 title = "Parametry n i K kaskady Nasha dla zlewni niekontrolowanej metodą Lutza (KZGW 2017)"
-validation = "Lutz (1984) dopasował zależności do 75 zlewni południowo-zachodnich Niemiec o powierzchni do 250 km² (Sikorska i in. 2012, s. 1225); KZGW (2017, rys. 6.3) podaje R² = 0,9974 dla zależności P1 od współczynnika n Manninga; żadne źródło dostępne dla Hydrologu nie podaje błędów tp, up ani przepływów kulminacyjnych względem obserwacji"
+validation = "Lutz (1984) dopasował zależności do 75 zlewni południowo-zachodnich Niemiec o powierzchni do 250 km² (Sikorska i in. 2012, s. 1225); KZGW (2017, rys. 6.3) podaje R² = 0,9974 dla zależności P1 od współczynnika n Manninga; żadne źródło dostępne dla Hydrologa nie podaje błędów tp, up ani przepływów kulminacyjnych względem obserwacji"
 conventions = [
     "up = 0,66 / tp**1,04 to zależność Lutza dla dt -> 0 (KZGW 2017, wzór 6.19, s. 98), czyli kulminacja chwilowego hydrogramu jednostkowego; hydrogram jednostkowy dla kroku dt uśrednia ten chwilowy hydrogram dokładnie na przedziale dt (`NashIUH.to_unit_hydrograph`). Przykład 6.2 KZGW (s. 100) przyjmuje natomiast zależność dla dt = 1 h, up = 0,464 / tp**0,824, a Sikorska i in. (2012, tab. 1) stwierdzają, że P2 i P3 zależą od przedziału czasu: tamto podejście daje N 2,55 i k 0,70 h, podczas gdy przyjęte tutaj daje N 3,88 i K 0,377 h (przypadek `kzgw2017-ex6-2-n-k`, rozbieżność)",
     "P1 = 3,989 nM + 0,028: wzór 6.18 (KZGW 2017, s. 97) podaje „- 0,028”, co jest błędem druku, jak pokazują rys. 6.3 (P1 = 3,9886 n + 0,0284) i przykład 6.2 (P1 = 0,128 dla n = 0,025)",
@@ -465,7 +465,7 @@ validation = "Rao i in. (1972) dopasowali zależności do opadów w urbanizując
 conventions = [
     "A w km², H w mm, D w h, U bezwymiarowe; LAG i k w h, K zwracane w min przez dokładne 60 min/h: stałe 1,28 i 0,56 obowiązują tylko dla tych jednostek (KZGW 2017, s. 107)",
     "U to udział powierzchni nieprzepuszczalnych (KZGW 2017, s. 107; Sikorska i in. 2012, tab. 1), a nie udział terenów zabudowanych",
-    "iloczyn potęg A, H i D: wyrażają to własności skalowania, a jednostki niosą stałe (tą własnością nie jest jednorodność wymiarowa)",
+    "wzór jest iloczynem potęg A, H i D, co wyrażają własności skalowania; nie jest jednorodny wymiarowo: jednostki wyniku wynikają z jednostek stałych",
     "H i D dotyczą danego opadu: parametry zmieniają się z każdym opadem",
 ]
 assumptions = [
@@ -497,14 +497,14 @@ k_duration_exponent = "Wykładnik czasu trwania opadu efektywnego w zależności
 
 [formulas.nash_iuh]
 en_sha256 = "bf3e6c07485255d959d825e27ec8d5b905e60ec44a550530d30958d85dfffbf3"
-title = "Hydrogram jednostkowy chwilowy Nasha i jego hydrogram jednostkowy dla czasu trwania opadu"
+title = "Chwilowy hydrogram jednostkowy Nasha i jego hydrogram jednostkowy dla czasu trwania opadu"
 validation = "brak: Nash (1957) podaje model; n i K dopasowuje się do wezbrań obserwowanych lub szacuje (specyfikacje `lutz` i `nash_urban_regression`), a źródła nie podają żadnej statystyki błędu kształtu"
 conventions = [
     "czasy w min od początku opadu; hydrogram chwilowy w 1/min; rzędne w m³/s na mm",
     "hydrogram chwilowy w t = 0 ma na siatce wartość 0, także dla n <= 1, gdzie gęstość wynosi 1 / K (n = 1) lub jest nieograniczona (n < 1), gdy t dąży do 0",
     "hydrogram jednostkowy dla D to hydrogram chwilowy uśredniony w czasie D za pomocą dokładnej krzywej S, czyli wzory 6.22-6.23 KZGW dla D = dt: D nie musi być całkowitą wielokrotnością kroku; D dużo krótsze niż dt traci cyfry znaczące w różnicy S(t) - S(t - D)",
     "S(t) - S(t - D) to różnica P tam, gdzie S(t) <= 1/2, a dalej różnica Q = 1 - P, regularyzowanej górnej niekompletnej funkcji gamma: P z SciPy nie jest monotoniczna względem t dla n rzędu 1e-12 i mniejszych (i przekracza 1 poniżej 1e-14), a jej Q jest",
-    "siatka kończy się w T (`NashIUH`: 5 n K + D, a dla samego hydrogramu chwilowego max(5 n K, 10 K)): rzędne mieszczą S(T) jednostki, mniej niż 1 mm o ogon poza T",
+    "siatka kończy się w T (`NashIUH`: 5 n K + D, a dla samego hydrogramu chwilowego max(5 n K, 10 K)): rzędne obejmują część S(T) opadu jednostkowego, czyli mniej niż 1 mm o ogon, który odpływa po chwili T",
     "n poza przedziałem od 1 do 10 lub K poza przedziałem od 10 do 200 min podane klasie `NashIUH` dają uwagę `outside_unverified_range` (`nash.n`, `nash.k_min`): żadne źródło nie publikuje tych przedziałów",
 ]
 assumptions = [
@@ -530,11 +530,11 @@ peak_discharge_m3_per_s = "Największa rzędna hydrogramu jednostkowego"
 
 [formulas.nash_iuh.constraints]
 length_bounded = "siatka ma najwyżej milion rzędnych"
-representable = "float64 przedstawia T / K, 1 / K oraz 1 mm nad zlewnią na sekundę czasu D, A x 1 mm / D, a n, K i D są liczbami znormalizowanymi (niekompletna funkcja gamma SciPy dla n podnormalnego nie jest monotoniczna)"
+representable = "float64 przedstawia T / K, 1 / K oraz 1 mm nad zlewnią na sekundę czasu D, A x 1 mm / D, a n, K i D są liczbami znormalizowanymi (niekompletna funkcja gamma SciPy dla n subnormalnego nie jest monotoniczna)"
 
 [formulas.nash_iuh_peak]
 en_sha256 = "e77ff743ab38914c2b339736ec03be4b98930a3b0d71db9cf998aa01e145ce18"
-title = "Czas do szczytu i rzędna szczytowa hydrogramu jednostkowego chwilowego Nasha"
+title = "Czas do kulminacji i rzędna kulminacyjna chwilowego hydrogramu jednostkowego Nasha"
 validation = "brak: dokładne własności gęstości gamma Nasha (1957); źródła nie podają żadnej statystyki błędu"
 conventions = [
     "tp w min od chwili opadu, up w 1/min",
@@ -609,7 +609,7 @@ conventions = [
 ]
 assumptions = [
     "współczynniki Ct i Cp są właściwe dla regionu i najlepiej kalibrować je na zlewniach kontrolowanych tego regionu (HEC-HMS); KZGW 2017 podaje od 1,35 do 1,65 i od 0,4 do 0,8",
-    "większość zlewni ekosystemu (powierzchnie w przekazaniach danych do 250 km²) jest mniejsza od zlewni Snydera, od 30 do 30 000 km²: otrzymują one uwagę `outside_applicability` dla `snyder.area_km2`",
+    "większość zlewni, z którymi pracują narzędzia rodziny Nogat (w przekazywanych plikach do 250 km²), jest mniejsza od zlewni Snydera, od 30 do 30 000 km²: otrzymują one uwagę `outside_applicability` dla `snyder.area_km2`",
 ]
 
 [formulas.snyder.variables]
@@ -769,7 +769,7 @@ en_sha256 = "1046bbb5df2dfe27010815d0bead7b17e0ae8bd61304bd6f8a584b76e6a24337"
 title = "Transformacja fali metodą Muskingum w N jednakowych pododcinkach (retencja McCarthy'ego, ciągłość wzorem trapezów)"
 validation = "brak: K i X kalibruje się na wezbraniach obserwowanych na odcinku (HEC-HMS TRM, model Muskingum; EM 1110-2-1417 rozdz. 9); źródła nie podają oceny zgodności samego schematu z obserwacjami"
 conventions = [
-    "jednostki SI: przepływ w m³/s, czas w min, retencja w m³ (K w min razy przepływ w m³/s razy 60 s minuty z tabeli jednostek)",
+    "jednostki SI: przepływ w m³/s, czas w min, retencja w m³ (K w min razy przepływ w m³/s razy przelicznik 60 s/min z tabeli jednostek)",
     "wagi nazwano według tego, co mnożą: `c_current` — I[t], `c_previous` — I[t-1], `c_outflow` — O[t-1]; NEH 630 i HEC-HMS nazywają je C2, C1 i C3, przykłady z Iowa i NPTEL — C1, C2 i C3",
     "ciągłość wzorem trapezów, (S[t] - S[t-1]) / dt = (I[t] + I[t-1]) / 2 - (O[t] + O[t-1]) / 2, przy S = k [X I + (1 - X) O] w każdym pododcinku",
     "N jednakowych pododcinków o stałej K / N połączonych szeregowo, z tym samym X (HEC-HMS); każdy pododcinek startuje w stanie ustalonym z odpływem O0, więc w pierwszej rzędnej wszystkie poza pierwszym są zasilane przez O0",
@@ -807,7 +807,7 @@ en_sha256 = "064d932485b38f3aa173cf8e78ce20972ffaf13451f191900fa71e7dcabcc042"
 title = "Kaskada n jednakowych zbiorników liniowych, ścisła dla dopływu liniowego między rzędnymi (Nash)"
 validation = "brak: n i K kalibruje się na obserwowanych wezbraniach lub wyznacza z cech odcinka (Kalinin–Milukow); źródła nie podają oceny zgodności samej kaskady z obserwacjami"
 conventions = [
-    "jednostki SI: przepływ w m³/s, czas w min, retencja w m³ (K w min razy przepływ w m³/s razy 60 s minuty z tabeli jednostek)",
+    "jednostki SI: przepływ w m³/s, czas w min, retencja w m³ (K w min razy przepływ w m³/s razy przelicznik 60 s/min z tabeli jednostek)",
     "dopływ jest liniowy między rzędnymi, a przed pierwszą z nich równy odpływowi początkowemu: każdy zbiornik startuje w stanie ustalonym z odpływem O0, a w pierwszej rzędnej dopływ skacze do I[0]",
     "odpływ w rzędnej jest ścisłą odpowiedzią na taki dopływ, a nie krokiem metody trapezów czy Eulera; między rzędnymi nie jest liniowy, więc objętość odpływu liczona wzorem trapezów różni się od jego całki",
     "waga, którą zaokrąglenie sprowadza poniżej zera, jest zerowana; tak samo reszta n - V i odpływ, które zaokrąglenie sprowadza poniżej zera",
@@ -840,7 +840,7 @@ en_sha256 = "d777e1dffd2f7c240484186822e4a9bd6a6bb6c08792409e75aa7c11f9f4171c"
 title = "Przesunięcie w czasie (lag): dopływ przesunięty o stały czas, liniowy między rzędnymi"
 validation = "brak: przesunięcie to czas przepływu przez odcinek, ustalany z jego długości i prędkości fali albo kalibrowany (HEC-HMS TRM, model Lag); źródło nie podaje oceny zgodności z obserwacjami"
 conventions = [
-    "jednostki SI: przepływ w m³/s, czas w min, retencja w m³ (przesunięcie w min razy przepływ w m³/s razy 60 s minuty z tabeli jednostek)",
+    "jednostki SI: przepływ w m³/s, czas w min, retencja w m³ (przesunięcie w min razy przepływ w m³/s razy przelicznik 60 s/min z tabeli jednostek)",
     "przed pierwszą rzędną dopływ jest równy odpływowi początkowemu (odcinek w stanie ustalonym, ADR-0008); HEC-HMS TRM, model Lag, wzór 1 przyjmuje zamiast tego O_t = I_t dla t < lag",
     "przesunięcie niebędące całkowitą liczbą kroków interpoluje dopływ liniowo między dwiema rzędnymi otaczającymi t - lag, co spłaszcza ostre kulminacje; jeden krok przed pierwszą rzędną dopływ wynosi O0, więc rzędne odpływu odpowiadają dopływowi rosnącemu liniowo od O0 do I[0] w tym kroku, podczas gdy objętości retencji przyjmują O0 aż do pierwszej rzędnej",
     "przesunięcie różniące się od całkowitej liczby kroków o nie więcej niż 1e-9 kroku liczy się jako całkowite (`LAG_ROUNDING`); objętości retencji zachowują przesunięcie w podanej postaci",
@@ -886,7 +886,7 @@ assumptions = [
 ]
 
 [formulas.manning_normal_flow.variables]
-discharge_m3_per_s = "Przepływ, dla którego wyznacza się przepływ normalny"
+discharge_m3_per_s = "Przepływ, dla którego wyznacza się głębokość normalną i pozostałe parametry ruchu jednostajnego"
 slope_m_per_m = "Spadek dna, równy spadkowi linii energii przy przepływie jednostajnym"
 bottom_width_m = "Szerokość dna przekroju; zero dla trójkąta"
 side_slope_m_per_m = "Odległość pozioma w metrach na metr wysokości obu skarp; zero dla prostokąta"
@@ -941,9 +941,9 @@ initial_outflow_m3_per_s = "Odpływ w pierwszej rzędnej; odcinek startuje z nim
 outflow_m3_per_s = "Odpływ w rzędnych dopływu"
 k_min = "Czas przepływu L / c przez cały odcinek"
 x = "Współczynnik wagowy każdego kroku przestrzennego, (1 - Dg) / 2"
-c_current = "Waga I[t] w jednym kroku przestrzennego"
-c_previous = "Waga I[t-1] w jednym kroku przestrzennego"
-c_outflow = "Waga O[t-1] w jednym kroku przestrzennego"
+c_current = "Waga I[t] w jednym kroku przestrzennym"
+c_previous = "Waga I[t-1] w jednym kroku przestrzennym"
+c_outflow = "Waga O[t-1] w jednym kroku przestrzennym"
 dx_m = "Krok przestrzenny L / N"
 courant_number = "Liczba Couranta siatki, c dt / dx"
 grid_reynolds_number = "Siatkowa liczba Reynoldsa D / dx = 1 - 2X"
@@ -965,7 +965,7 @@ en_sha256 = "5a1c6a3199d5fc17ee7beee308ed487e0d7d84b6fe89fee6a6ad07267ad9c31f"
 title = "Transformacja fali metodą zbiornikową z krzywą roboczą (zmodyfikowana metoda Pulsa) przez N jednakowych zbiorników"
 validation = "brak: zależność retencja–odpływ odcinka lub zbiornika pochodzi z profili zwierciadła wody, topografii zbiornika lub obserwowanych wezbrań (HEC-HMS TRM, Modified Puls; NEH 630 rozdz. 17); źródła nie podają oceny zgodności samego schematu z obserwacjami"
 conventions = [
-    "jednostki SI: przepływ w m³/s, retencja w m³, krok w min (S / dt z 60 s minuty z tabeli jednostek)",
+    "jednostki SI: przepływ w m³/s, retencja w m³, krok w min (S / dt z przelicznikiem 60 s/min z tabeli jednostek)",
     "odpływ odczytuje się z krzywej roboczej S / (N dt) + O / 2 interpolacją liniową między wierszami tabeli, bo tabela jest między nimi liniowa (NEH 630 interpoluje swoją tabelę roboczą, HEC-HMS rozwiązuje to samo równanie metodą prób i błędów)",
     "każdy z N zbiorników połączonych szeregowo mieści S / N przy tym samym odpływie (pododcinki HEC-HMS); każdy zbiornik startuje w stanie ustalonym z odpływem O0, przy największej retencji, dla której tabela daje ten odpływ, więc zbiornik ze strefą martwą poniżej korony przelewu startuje napełniony do korony",
     "poziom odniesienia kolumny retencji jest dowolny: do odpływu wchodzą tylko różnice retencji, a podawane retencje mierzy się od tego poziomu",
@@ -1006,11 +1006,11 @@ flood_below_table_top = "żaden zbiornik nie napełnia się powyżej ostatniego 
 flood_above_table_bottom = "żaden zbiornik nie opróżnia się poniżej pierwszego wiersza (jego krzywa robocza nie spada poniżej wartości pierwszego wiersza o więcej niż 1e-9 wartości ostatniego wiersza): dopływ mniejszy niż pierwszy odpływ z tabeli nie może opróżnić zbiornika"
 
 [formulas.form_factor]
-en_sha256 = "e8f066d5a4ff3d3e2334bf5afc753239ba5f1a81b1edfba6092f43ff90f0515d"
+en_sha256 = "17118686f53b923181e3bb64aba1dc2a61defe400904dcc92fdc62059b21aa3a"
 title = "Wskaźnik formy zlewni według Hortona"
 validation = "brak: wskaźnik geometryczny, którego źródła nie porównują z żadnymi obserwacjami"
 conventions = [
-    "L to odcinek prosty od ujścia do najdalszego punktu działu wodnego (Baścik 2006, s. 21), tak jak `WatershedGeometry` opisuje `length_km`; Hydrograf przekazuje najdłuższą drogę spływu, która nie jest krótsza, więc przy niej wskaźnik wydłużenia jest mniejszy (k większy) niż przy odcinku prostym; L Schumma (1956), czyli największy wymiar równoległy do głównej linii odpływu, oraz Lm Baścika, czyli długość doliny, to inne konwencje",
+    "L to odcinek prosty od ujścia do najdalszego punktu działu wodnego (Baścik 2006, s. 21), tak jak `WatershedGeometry` opisuje `length_km`; Hydrograf przekazuje najdłuższą drogę spływu, która nie jest krótsza, więc przy niej wskaźniki formy i wydłużenia są mniejsze, a wskaźnik lemniskaty większy niż przy odcinku prostym; L Schumma (1956), czyli największy wymiar równoległy do głównej linii odpływu, oraz Lm Baścika, czyli długość doliny, to inne konwencje",
     "to, że A mieści się w kole o promieniu L wokół ujścia, ogranicza Cf z góry przez pi; przy L równym największemu wymiarowi zlewni (nierówność izodiametryczna) — przez pi/4, wartość dla koła",
 ]
 
@@ -1063,11 +1063,11 @@ circularity_ratio = "Wskaźnik kolistości: powierzchnia zlewni podzielona przez
 isoperimetric = "P^2 >= 4 pi A: żaden obwód nie jest krótszy od obwodu koła o tej samej powierzchni (nierówność izoperymetryczna); krótszy oznacza, że A i P zmierzono na różnych obrysach"
 
 [formulas.elongation_ratio]
-en_sha256 = "519f4facc7a3484118325e7ff14d2891bf57ba58b545cf675fe31f4f35412618"
+en_sha256 = "9f0a19c50af393d5f41661dfb9caa6dc3f1625631f98ae1fd8db468779d220e1"
 title = "Wskaźnik wydłużenia zlewni według Schumma"
 validation = "brak: wskaźnik geometryczny, którego źródła nie porównują z żadnymi obserwacjami"
 conventions = [
-    "L to odcinek prosty od ujścia do najdalszego punktu działu wodnego (Baścik 2006, s. 21), tak jak `WatershedGeometry` opisuje `length_km`; Hydrograf przekazuje najdłuższą drogę spływu, która nie jest krótsza, więc przy niej wskaźnik wydłużenia jest mniejszy (k większy) niż przy odcinku prostym; L Schumma (1956), czyli największy wymiar równoległy do głównej linii odpływu, oraz Lm Baścika, czyli długość doliny, to inne konwencje",
+    "L to odcinek prosty od ujścia do najdalszego punktu działu wodnego (Baścik 2006, s. 21), tak jak `WatershedGeometry` opisuje `length_km`; Hydrograf przekazuje najdłuższą drogę spływu, która nie jest krótsza, więc przy niej wskaźniki formy i wydłużenia są mniejsze, a wskaźnik lemniskaty większy niż przy odcinku prostym; L Schumma (1956), czyli największy wymiar równoległy do głównej linii odpływu, oraz Lm Baścika, czyli długość doliny, to inne konwencje",
     "to, że A mieści się w kole o promieniu L wokół ujścia, ogranicza Ce z góry przez 2; przy L równym największemu wymiarowi zlewni — przez 1, wartość dla koła",
 ]
 
@@ -1082,11 +1082,11 @@ elongation_ratio = "Wskaźnik wydłużenia: średnica koła o tej samej powierzc
 within_reach = "A <= pi L^2: zlewnia leży w kole o promieniu L wokół swojego ujścia, gdzie L to odcinek prosty do najdalszego punktu działu wodnego albo najdłuższa droga spływu, która nie jest krótsza"
 
 [formulas.lemniscate_ratio]
-en_sha256 = "f1a32f189a893cf8a3015e7e696600f3c6268051f3e3a5da396b28a20f3b00af"
+en_sha256 = "c0747876e9aaf8c8b605ae99465cd0c464870d52c7945df6c6d4d8b2951f7837"
 title = "Wskaźnik lemniskaty k zlewni według Chorleya"
 validation = "brak: wskaźnik geometryczny, którego źródła nie porównują z żadnymi obserwacjami"
 conventions = [
-    "L to odcinek prosty od ujścia do najdalszego punktu działu wodnego (Baścik 2006, s. 21), tak jak `WatershedGeometry` opisuje `length_km`; Hydrograf przekazuje najdłuższą drogę spływu, która nie jest krótsza, więc przy niej wskaźnik wydłużenia jest mniejszy (k większy) niż przy odcinku prostym; L Schumma (1956), czyli największy wymiar równoległy do głównej linii odpływu, oraz Lm Baścika, czyli długość doliny, to inne konwencje",
+    "L to odcinek prosty od ujścia do najdalszego punktu działu wodnego (Baścik 2006, s. 21), tak jak `WatershedGeometry` opisuje `length_km`; Hydrograf przekazuje najdłuższą drogę spływu, która nie jest krótsza, więc przy niej wskaźniki formy i wydłużenia są mniejsze, a wskaźnik lemniskaty większy niż przy odcinku prostym; L Schumma (1956), czyli największy wymiar równoległy do głównej linii odpływu, oraz Lm Baścika, czyli długość doliny, to inne konwencje",
     "k Chorleya z pi (pętla lemniskaty), a nie wariant L^2 / (4A) z niektórych źródeł wtórnych, który Hydrolog obliczał do wersji 0.8.1",
     "to, że A mieści się w kole o promieniu L wokół ujścia, ogranicza k z dołu przez 1/4; przy L równym największemu wymiarowi zlewni — przez 1, wartość dla koła",
 ]
@@ -1155,7 +1155,7 @@ en_sha256 = "c2e2ec2e7394a33cbae9fce02069e1fa9f2a65f13241b61bee1431defbd43fc1"
 title = "Rząd cieku poniżej węzła według Strahlera"
 validation = "brak: klasyfikacja cieków sieci rzecznej"
 conventions = [
-    "ciek wpływa do jednego cieku: StreamNetwork odmawia dla sieci roztokowej, w której odcinek się rozdziela, tak samo jak dla magnitudy Shreve'a; Gleyzer i in. (2004, JAWRA 40(4): 937-946) rozszerzają rząd na takie sieci, czego Hydrolog nie liczy",
+    "ciek wpływa do jednego cieku: `StreamNetwork` odrzuca sieć roztokową, w której odcinek się rozdziela, tak samo jak dla magnitudy Shreve'a; Gleyzer i in. (2004, JAWRA 40(4): 937-946) rozszerzają rząd na takie sieci, czego Hydrolog nie liczy",
     "węzeł trzech lub więcej cieków podnosi rząd, gdy co najmniej dwa z nich mają rząd najwyższy",
     "innym uporządkowaniem jest magnituda Shreve'a, czyli suma magnitud cieków powyżej węzła (specyfikacja `shreve_magnitude`)",
 ]
@@ -1174,7 +1174,7 @@ en_sha256 = "c40e179322ee71f43ecbe2fd206ae4460fe5c8b7691fa04ebb6d89f131fd954b"
 title = "Magnituda odcinka cieku poniżej węzła według Shreve'a"
 validation = "brak: klasyfikacja odcinków sieci rzecznej"
 conventions = [
-    "odcinek wpływa do jednego odcinka: sieć roztokowa, w której odcinek się rozdziela, nie jest siecią cieków (Shreve 1967, s. 178) i StreamNetwork odmawia, bo każde źródło powyżej rozdziału liczyłoby się raz na każde ramię",
+    "odcinek wpływa do jednego odcinka: sieć roztokowa, w której odcinek się rozdziela, nie jest siecią cieków (Shreve 1967, s. 178) i `StreamNetwork` ją odrzuca, bo każde źródło powyżej rozdziału liczyłoby się raz na każde ramię",
     "magnitudy odcinków, czyli fragmentów cieków między węzłami, takich jak odcinki `StreamNetwork`",
     "`network stats --method shreve` liczy odcinki każdej magnitudy i nie podaje wskaźników Hortona, zdefiniowanych dla rzędów Strahlera",
 ]
@@ -1274,7 +1274,7 @@ conventions = [
     "„od X do mniej niż Y procent” to X <= udział < Y, „więcej niż X” to > X, „X lub więcej” to >= X, „X lub mniej” to <= X, „więcej niż 20 do 45 procent piasku” (glina ilasta) to 20 < sand <= 45, zgodnie z brzmieniem opisu każdej klasy w Soil Survey Manual",
     "zakresy piasku, które Soil Survey Manual podaje także słownie — piaski „więcej niż 85 procent piasku” i piaski gliniaste „od 70 do 90 procent piasku” — wynikają z pozostałych nierówności tych klas (silt + 1,5 clay < 15 daje sand > 85; silt + 1,5 clay >= 15 oraz silt + 2 clay < 30 dają 70 < sand <= 90) i nie są wierszami tabeli",
     "obliczenia w całości we float64, po wcześniejszym przeskalowaniu zawartości przez jedną potęgę dwójki; udział odległy od granicy klasy o nie więcej niż 2**-48, a gdy któraś zawartość jest typu float32, o 2**-22, leży na granicy, więc liczba dziesiętna, np. 5,4 %, jest klasyfikowana tak, jak ją zapisano, a nie według zaokrąglenia jej wartości dwójkowej; wynik dokładny dla zawartości całkowitych (suma poniżej 10**11, we float32 10**4); gdy w narożu spełnione są dwie klasy, przyjmowana jest pierwsza w kolejności tabeli",
-    "wersja 1 nie uznawała za równy granicy udziału, który mijał ją przez zaokrąglenie: wśród składów w dziesiątych częściach procentu 36 z 501 501 miało klasę z drugiej strony granicy",
+    "wersja 1 nie uznawała udziału za równy granicy, gdy różnił się od niej tylko błędem zaokrąglenia: wśród składów w dziesiątych częściach procentu 36 z 501 501 miało klasę z drugiej strony granicy",
     "zerowa suma nie ma uziarnienia i jest odrzucana (warunek wstępny `positive_total`); wariant tablicowy przypisuje jej glinę jako brak danych (wzór Tier B `usda_texture_codes`)",
 ]
 assumptions = [
@@ -1290,7 +1290,7 @@ silt = "Zawartość pyłu (0,002 do 0,05 mm) w częściach ziemistych, w dowolne
 texture_class = "Klasa uziarnienia USDA, jedna z dwunastu klas Soil Survey Manual"
 
 [formulas.usda_texture.constraints]
-positive_total = "clay + sand + silt > 0"
+positive_total = "suma iłu, piasku i pyłu większa od zera (`clay + sand + silt > 0`)"
 
 [formulas.texture_hsg]
 en_sha256 = "5cbd5952f860913644db11b190be1a3b9fcbe3183fea788ebf336d0f6a7e29b2"
@@ -1349,12 +1349,12 @@ en_sha256 = "ad8a9bdd862dfdf9a4a8bff629f17a7b5caaeaebaa9736814e3b354979defe14"
 title = "Przepływ podstawowy szeregu dobowego z filtru Lyne'a i Hollicka (standard Ladsona i in. 2013)"
 validation = "Ladson i in. (2013, rozdz. 2.5, tab. 2, rys. 2): w 9 zlewniach australijskich BFI przy alfa 0,98 lepiej niż przy 0,925 zgadzał się z oszacowaniami opartymi na znacznikach chemicznych, przy dużym rozrzucie; Nathan i McMahon (1990) uznali alfa od 0,9 do 0,95 za zadowalające w porównaniu z ręcznym rozdzieleniem hydrogramu w 122 zlewniach o powierzchni od 4,2 do 210 km² (według Ladsona i in.)"
 conventions = [
-    "standard w postaci, w jakiej Ladson i in. opracowali go w swoim arkuszu, tab. 4 i BFI.R: przepływ szybki jest zachowywany bez obcinania, także ujemny, jako stan następnego dnia (tab. 4, przypisy d–f), a nie ustawiany na 0, jak wynikałoby z drukowanego wzoru 1 („q_f = 0 otherwise”) i wzoru 7 Murphy'ego i in. (2009) („subject to q_f(i) >= 0”)",
+    "standard w postaci, w jakiej Ladson i in. opracowali go w swoim arkuszu, tab. 4 i BFI.R: przepływ szybki jest zachowywany bez obcinania, także ujemny, jako stan następnego dnia (tab. 4, przypisy d–f), a nie ustawiany na 0, jak wynikałoby z drukowanego wzoru 1 („w pozostałych przypadkach q_f = 0”) i wzoru 7 Murphy'ego i in. (2009) („pod warunkiem q_f(i) >= 0”)",
     "30 wartości odbitych lustrzanie na każdym końcu bez powtarzania wartości końcowej: Q_31, ..., Q_2 przed szeregiem i Q_(n-1), ..., Q_(n-30) po nim (rozdz. 2.1)",
     "przepływ szybki każdego przejścia zaczyna się od pierwszej wartości jego danych wejściowych: Q_31 w pierwszym przejściu, ostatniej wartości przepływu podstawowego z poprzedniego przejścia w przejściu wstecz i pierwszej w przejściu naprzód (rozdz. 2.2)",
     "nieparzysta liczba przejść, na przemian naprzód i wstecz, tak aby ostatnie biegło naprzód (rozdz. 2.3: trzy dla danych dobowych, dziewięć dla godzinowych)",
     "przepływ podstawowy poniżej 0 jest po ostatnim przejściu zastępowany przez 0, a wartości odbite są odrzucane (BFI.R, BFI.calc)",
-    "szereg w dowolnej jednostce, przepływ podstawowy w tej samej (rozdz. 2: „In general the units of flow are not important”)",
+    "szereg w dowolnej jednostce, przepływ podstawowy w tej samej (rozdz. 2: „na ogół jednostki przepływu nie mają znaczenia”)",
     "dane dobowe bez luk: luka jest odrzucana; `baseflow_separation` filtruje osobno każdy odcinek bez luk szeregu z lukami (Tier B `baseflow_spans`)",
 ]
 assumptions = [
@@ -1375,7 +1375,7 @@ reflected_values = "Liczba wartości odbitych lustrzanie na każdym końcu szere
 
 [formulas.lyne_hollick.constraints]
 longer_than_reflection = "n > 30"
-odd_passes = "passes nieparzyste i passes >= 3"
+odd_passes = "liczba przejść filtru `passes` nieparzysta i nie mniejsza niż 3"
 
 [formulas.baseflow_index]
 en_sha256 = "2304c8f9d5dbe97079f10a28a8099fcf630bfe611504444e01d66c31e2b957c5"
@@ -1396,7 +1396,7 @@ bfi = "Udział przepływu podstawowego w objętości przepływu"
 
 [formulas.baseflow_index.constraints]
 baseflow_not_above_flow = "b_t <= Q_t w każdym dniu z obiema wartościami"
-same_days = "len(b) = len(Q)"
+same_days = "szeregi b i Q mają tyle samo dni (`len(b) = len(Q)`)"
 positive_flow_volume = "sum(Q_t) > 0"
 
 [formulas.recession_constant]
@@ -1433,10 +1433,10 @@ title = "Nachylenie krzywej sum czasów trwania między dwoma procentami przewy�
 validation = "brak: statystyka opisowa obserwowanego szeregu; Sawicz i in. (2011) oraz Addor i in. (2017) wiążą ją z cechami zlewni, a nie z obserwacją tej samej wielkości"
 conventions = [
     "Q(p) to krzywa sum czasów trwania Statystyka (specyfikacja exceedance_values): wartość osiągana lub przekraczana w p % dni z wartością, pozycje Weibulla m / (n + 1) i interpolacja liniowa; Sawicz i in. (2011) odczytują przepływy przekraczane w 33 i 66 % dni, czyli wartości domyślne",
-    "Addor i in. (2017) oraz kody CAMELS-DE i CAMELS-PL biorą kwantyle nieprzekroczenia 0,33 i 0,66, czyli przepływy przekraczane w 67 i 34 % dni („slightly different”, jak zaznacza kod CAMELS-US): from_percent 34 i to_percent 67 dają ich nachylenie",
+    "Addor i in. (2017) oraz kody CAMELS-DE i CAMELS-PL biorą kwantyle nieprzekroczenia 0,33 i 0,66, czyli przepływy przekraczane w 67 i 34 % dni („nieco inne”, jak zaznacza kod CAMELS-US): `from_percent` 34 i `to_percent` 67 dają ich nachylenie",
     "zera są wartościami krzywej, jak u Sawicza i in. i w kodzie CAMELS-US: krzywa równa 0 w p_2 jest odrzucana (warunek flow_at_both_points); kody CAMELS-DE i CAMELS-PL najpierw pomijają dni bez przepływu, co wywołujący uzyskuje, podając tylko przepływy większe od 0",
     "krzywa jest liczona na wartościach podzielonych przez potęgę dwójki, która sprowadza największą do [1/2, 1), a ln Q(p_1) - ln Q(p_2) z ich mantys i wykładników: nachylenie nie zależy od jednostki szeregu i nie powoduje przepełnienia",
-    "Q(p_2) jest ograniczane do co najwyżej Q(p_1): zaokrąglenie interpolacji mogłoby inaczej dać wartość o jednostkę ostatniego miejsca większą od wyższej",
+    "Q(p_2) jest ograniczane do co najwyżej Q(p_1): inaczej zaokrąglenie interpolacji mogłoby dać wartość większą od tamtej o jednostkę ostatniej cyfry",
     "dzień bez wartości (NaN) jest pomijany, n liczy dni z wartością",
 ]
 assumptions = [
@@ -1458,13 +1458,13 @@ ordered_percents = "p_1 < p_2"
 flow_at_both_points = "Q(p_2) > 0"
 
 [formulas.high_flow_days]
-en_sha256 = "55338de88fbaf0ce350b9e309f5b96c9ef90fbf43333e5129184801d97188f42"
+en_sha256 = "d26cae86a13b8d2679c509be68106947cda43fe2be41f339d25e7b18ab1f1f4d"
 title = "Dni przepływów wysokich: ich częstość i średni czas trwania ich ciągów"
 validation = "brak: statystyka opisowa obserwowanego szeregu; Westerberg i McMillan (2015) szacują jej niepewność z niepewności danych"
 conventions = [
     "dzień przepływu wysokiego ma przepływ ściśle większy od 9-krotności mediany dni z wartością (Addor i in. 2017, tab. 3; Westerberg i McMillan 2015, tab. 2); mediana parzystej liczby wartości to średnia dwóch środkowych",
     "gdy mediana wynosi 0, każdy dzień z przepływem jest dniem przepływu wysokiego (zaznacza to kod CAMELS-US)",
-    "częstość liczy się na dzień z wartością, razy 365,25 dnia: kod Addora i in. (sum(hf) / sum(avail_data) * 365.25); kody CAMELS-DE i CAMELS-PL dzielą przez wszystkie dni swojej ramki, także dni bez wartości",
+    "częstość liczy się na dzień z wartością, razy 365,25 dnia: kod Addora i in. (`sum(hf) / sum(avail_data) * 365.25`, a dla przepływów niskich z `lf`); kody CAMELS-DE i CAMELS-PL dzielą przez wszystkie dni swojej ramki, także dni bez wartości",
     "zdarzenie to ciąg kolejnych dni poza progiem, a dzień bez wartości go kończy, jak w kodzie CAMELS-DE; kod Addora i in. pomija takie dni i łączy ciągi po obu ich stronach",
     "średni czas trwania to liczba dni poza progiem przez liczbę zdarzeń; szereg bez takiego dnia ma częstość 0 i czas trwania 0, tak jak w kodach CAMELS-US, CAMELS-DE i CAMELS-PL",
     "porównania wykonuje się na wartościach podzielonych przez potęgę dwójki, która sprowadza największą do [1/2, 1): te same liczby dla szeregu w dowolnej jednostce",
@@ -1477,8 +1477,8 @@ assumptions = [
 values = "Przepływ dobowy w porządku czasowym; NaN w dniu bez wartości"
 
 [formulas.high_flow_days.outputs]
-days_per_year = "Liczba dni poza progiem na rok dni z wartością"
-mean_duration_days = "Średnia długość ciągów takich dni, 0 bez żadnego"
+days_per_year = "Liczba dni poza progiem w przeliczeniu na rok złożony z dni z wartością"
+mean_duration_days = "Średnia długość ciągów takich dni; 0, gdy nie ma żadnego"
 
 [formulas.high_flow_days.constants]
 high_flow_multiple = "Krotność mediany przepływu dobowego, powyżej której dzień jest dniem przepływu wysokiego"
@@ -1488,13 +1488,13 @@ days_per_year = "Liczba dni roku, na który przelicza się częstość"
 has_values = "n >= 1: co najmniej jeden dzień z wartością"
 
 [formulas.low_flow_days]
-en_sha256 = "3e75f0f82f45cd89a72185af63cd24e89cadd2c2ddfa31a027e43b08977b0be0"
+en_sha256 = "1d2febf3b7f30c40ae1a107f7b5bede26145a8fc33fc4aa6910412d41a20627a"
 title = "Dni przepływów niskich: ich częstość i średni czas trwania ich ciągów"
 validation = "brak: statystyka opisowa obserwowanego szeregu; Westerberg i McMillan (2015) szacują jej niepewność z niepewności danych"
 conventions = [
-    "dzień przepływu niskiego ma przepływ ściśle mniejszy od 0,2 średniej dni z wartością (Addor i in. 2017, tab. 3, oraz kody CAMELS-DE i CAMELS-PL; Westerberg i McMillan 2015, tab. 2: „lower than”); kod CAMELS-US przyjmuje <=",
+    "dzień przepływu niskiego ma przepływ ściśle mniejszy od 0,2 średniej dni z wartością (Addor i in. 2017, tab. 3, oraz kody CAMELS-DE i CAMELS-PL; Westerberg i McMillan 2015, tab. 2: „mniejszy niż”); kod CAMELS-US przyjmuje <=",
     "średnia to suma dni z wartością, zaokrąglona dokładnie raz (math.fsum), przez ich liczbę",
-    "częstość liczy się na dzień z wartością, razy 365,25 dnia: kod Addora i in. (sum(hf) / sum(avail_data) * 365.25); kody CAMELS-DE i CAMELS-PL dzielą przez wszystkie dni swojej ramki, także dni bez wartości",
+    "częstość liczy się na dzień z wartością, razy 365,25 dnia: kod Addora i in. (`sum(hf) / sum(avail_data) * 365.25`, a dla przepływów niskich z `lf`); kody CAMELS-DE i CAMELS-PL dzielą przez wszystkie dni swojej ramki, także dni bez wartości",
     "zdarzenie to ciąg kolejnych dni poza progiem, a dzień bez wartości go kończy, jak w kodzie CAMELS-DE; kod Addora i in. pomija takie dni i łączy ciągi po obu ich stronach",
     "średni czas trwania to liczba dni poza progiem przez liczbę zdarzeń; szereg bez takiego dnia ma częstość 0 i czas trwania 0, tak jak w kodach CAMELS-US, CAMELS-DE i CAMELS-PL",
     "porównania wykonuje się na wartościach podzielonych przez potęgę dwójki, która sprowadza największą do [1/2, 1): te same liczby dla szeregu w dowolnej jednostce",
@@ -1507,8 +1507,8 @@ assumptions = [
 values = "Przepływ dobowy w porządku czasowym; NaN w dniu bez wartości"
 
 [formulas.low_flow_days.outputs]
-days_per_year = "Liczba dni poza progiem na rok dni z wartością"
-mean_duration_days = "Średnia długość ciągów takich dni, 0 bez żadnego"
+days_per_year = "Liczba dni poza progiem w przeliczeniu na rok złożony z dni z wartością"
+mean_duration_days = "Średnia długość ciągów takich dni; 0, gdy nie ma żadnego"
 
 [formulas.low_flow_days.constants]
 low_flow_multiple = "Krotność średniego przepływu dobowego, poniżej której dzień jest dniem przepływu niskiego"
@@ -1542,7 +1542,7 @@ title = "Data połowy odpływu: dzień, w którym upłynęła połowa odpływu r
 validation = "brak: statystyka terminu w obserwowanym szeregu; Court (1962) i Addor i in. (2017) porównują nią terminy odpływu"
 conventions = [
     "wartości to kolejne dni jednego roku, dzień 1 jest jego pierwszym: rok hydrologiczny IMGW-PIB od 1 listopada (CAMELS-PL), rok CAMELS-US od 1 października; średnia data połowy odpływu zapisu to średnia dat jego lat",
-    "datą jest pierwszy dzień, w którym przepływ zsumowany od początku roku przekracza połowę sumy roku (ściśle, jak w kodach CAMELS-US i CAMELS-DE; tab. 3 Addora i in. mówi „reaches”)",
+    "datą jest pierwszy dzień, w którym przepływ zsumowany od początku roku przekracza połowę sumy roku (ściśle, jak w kodach CAMELS-US i CAMELS-DE; tab. 3 Addora i in. mówi „osiąga”)",
     "dzień bez wartości (NaN) nie dodaje nic do żadnej z sum, więc nigdy nie jest datą (kod CAMELS-US go pomija i zachowuje numery dni)",
     "sumy są dokładne dla podanych wartości dwójkowych, całkowitych wielokrotności ich najmniejszej potęgi dwójki: o dacie nie decyduje żadne zaokrąglenie, a suma równa połowie sumy roku (remis) nie jest jej przekroczeniem; wartości równe w drukowanych cyfrach dziesiętnych mogą dawać remis w zapisie dziesiętnym, a w dwójkowym nie",
 ]
@@ -1564,7 +1564,7 @@ en_sha256 = "d6c9ffc4b5db732caaec74674ee0ab56cb03c71a9c84b6447fe905db03b9d964"
 title = "Współczynniki Pardégo: średni przepływ każdego miesiąca do średniego przepływu rocznego"
 validation = "brak: współczynniki Pardégo opisują średni cykl roczny przepływu; ich źródła nie porównują ich z obserwacjami"
 conventions = [
-    "Qbar_m to średnia z dni z wartością miesiąca kalendarzowego m w całym okresie (dni tego miesiąca ze wszystkich lat łącznie), Qbar to średnia ze wszystkich dni z wartością, tak jak średnie miesięczne i roczne roku w IMGW-PIB: dwanaście współczynników ważonych liczbą dni ich miesięcy daje średnio jeden, a sumuje się do 12 tylko wtedy, gdy każdy miesiąc ma tyle samo dni (rok bez luk: około 11,96 przy silnym wezbraniu wiosennym); średnia z dwunastu średnich miesięcznych dawałaby sumę 12",
+    "Qbar_m to średnia z dni z wartością miesiąca kalendarzowego m w całym okresie (dni tego miesiąca ze wszystkich lat łącznie), Qbar to średnia ze wszystkich dni z wartością, tak jak średnie miesięczne i średnia roczna danego roku w IMGW-PIB: dwanaście współczynników ważonych liczbą dni ich miesięcy daje średnio jeden, a sumuje się do 12 tylko wtedy, gdy każdy miesiąc ma tyle samo dni (rok bez luk: około 11,96 przy silnym wezbraniu wiosennym); średnia z dwunastu średnich miesięcznych dawałaby sumę 12",
     "dzień bez wartości (NaN) nie wchodzi do żadnej średniej; gdy luki skupiają się w niektórych miesiącach, Qbar przesuwa się ku miesiącom lepiej obserwowanym",
     "miesiące wejściowe są kalendarzowe (styczeń = 1), wyniki są uporządkowane od listopada do października, według miesięcy roku hydrologicznego",
     "przepływ w m³/s lub dowolnej jednostce (współczynniki są bezwymiarowe); tabele Wrzesińskiego podają je w % średniego przepływu rocznego",
@@ -1678,7 +1678,7 @@ h0 = "Stan przepływu zerowego albo efektywnego przepływu zerowego (e według W
 discharge_m3_per_s = "Przepływ przy każdym stanie"
 
 [formulas.rating_curve.constraints]
-finite_discharge = "a (max(H) - H0)**b < 1.8e308: przepływ przy każdym stanie jest liczbą float64"
+finite_discharge = "a (max(H) - H0)**b < 1,8e308: przepływ przy każdym stanie jest liczbą float64"
 
 [formulas.rating_curve_fit]
 en_sha256 = "69cf4d2baa1322c7c55cdba2191ebac725b03512dd4f80a4ff420b403c129cc8"
@@ -1687,7 +1687,7 @@ validation = "brak: metoda najmniejszych kwadratów daje krzywą najbliższą po
 conventions = [
     "najmniejsze kwadraty na Q, reszty arytmetyczne wszystkich par z jednakową wagą; WMO-No. 1044 (rozdz. 1.12.2) dopasowuje prostą na papierze logarytmicznym, log Q względem log(H - H0), co daje inną krzywą (sześć pomiarów przepływu z katalogu: b = 1,640 na Q, 1,820 w logarytmach)",
     "ograniczenia a >= 0, b od 0 do 100 (25 razy więcej niż największy wykładnik wiarygodnej krzywej, ADR-0041) i H0 od 1024 rozstępów stanów poniżej najniższego stanu do 2^-30 skali stanów poniżej niego (potęgi dwójki, która sprowadza największe |H| do [1/2, 1)), czyli około 5e-7 cm dla stanów rzędu kilku metrów; koniec poszukiwania odległy o mniej niż 10^-3 od ograniczenia b albo, względnie, o mniej niż 10^-3 od najgłębszego ograniczenia H0 nie jest minimum: najmniejsze kwadraty par, w których przepływ rośnie jak funkcja wykładnicza H (pary z dwóch krzywych, kontrola złożona), zmierzają do Q = C exp(k H), granicy krzywej, gdy H0 dąży do minus nieskończoności, a b do plus nieskończoności, i osiągają ograniczenia",
-    "poszukiwanie na stanach i przepływach podzielonych dokładnie przez potęgi dwójki sprowadzające ich największe wartości bezwzględne do [1/2, 1) (krzywa jest następnie przeskalowana z powrotem, więc stany w cm albo m i przepływy przeskalowane przez potęgę dwójki dają tę samą krzywą): wartości próbne H0 według WMO-No. 1044 (rozdz. 1.5.4), czyli ograniczenie, `h0_initial` oraz rozstęp stanów razy 2^j poniżej najniższego stanu dla j = -20 do 10; dla każdej z nich najlepsze b, przy a w postaci jawnej, na siatce od 0 do 8 co 0,25 i dalej z mnożnikiem 1,13 do 100, uściślone między sąsiadami najlepszego punktu przez `minimize_scalar` z SciPy (ograniczona metoda Brenta, xatol 1e-12); ln głębokości H0 uściślony tak samo między sąsiadami najlepszej wartości próbnej; następnie `curve_fit` z SciPy od tego końca, metoda trust region reflective w granicach ograniczeń z ftol, xtol i gtol równymi 1e-12 i co najwyżej 10 000 obliczeń funkcji, której koniec zachowuje się tam, gdzie nie jest wyższy",
+    "poszukiwanie na stanach i przepływach podzielonych dokładnie przez potęgi dwójki sprowadzające ich największe wartości bezwzględne do [1/2, 1) (krzywa jest następnie przeskalowana z powrotem, więc stany w cm albo m i przepływy przeskalowane przez potęgę dwójki dają tę samą krzywą): wartości próbne H0 według WMO-No. 1044 (rozdz. 1.5.4), czyli ograniczenie, `h0_initial` oraz rozstęp stanów razy 2^j poniżej najniższego stanu dla j = -20 do 10; dla każdej z nich najlepsze b, przy a w postaci jawnej, na siatce od 0 do 8 co 0,25 i dalej z mnożnikiem 1,13 do 100, uściślone między sąsiadami najlepszego punktu przez `minimize_scalar` z SciPy (ograniczona metoda Brenta, xatol 1e-12); ln głębokości H0 uściślony tak samo między sąsiadami najlepszej wartości próbnej; następnie `curve_fit` z SciPy od tego końca, metoda obszaru zaufania z odbiciem (*trust region reflective*) w granicach ograniczeń z ftol, xtol i gtol równymi 1e-12 i co najwyżej 10 000 obliczeń funkcji, której wynik przyjmuje się tylko wtedy, gdy nie ma większej sumy kwadratów reszt niż punkt wyjścia",
     "R2 = 1 - SS_res / SS_tot na Q; s to odchylenie standardowe reszt z dzielnikiem n - 1 (numpy.std, ddof 1)",
     "H, H0 i `h0_initial` w jednej jednostce stanów (cm albo m); a w m³/s na (jednostkę H)^b; Q w m³/s",
 ]
@@ -1759,7 +1759,7 @@ conventions = [
     "NTW kończy się w środku najczęstszej klasy, czyli na stanie modalnym (Piątek 1996, s. 98), pierwszej z równych, spośród klas pod punktem styczności; źródło mówi o najdłużej trwającym stanie niskim, a przy histogramie o kilku maksimach o najniższym przegięciu krzywej czasu trwania (s. 94), które może leżeć przy niższym maksimum",
     "górna granica jest granicą klasy, więc jest znana z dokładnością do jednej klasy; źródło bierze klasy co 10 cm, a klasy co 25 cm już zmieniają krzywą (s. 81)",
     "cięciwa kończy się na najwyższym stanie szeregu, więc jedno wyjątkowe wezbranie podnosi górną granicę; źródło brało od 20 do 25 lat (s. 96) i nie podaje najmniejszej długości szeregu",
-    "źródło mówi o stanach niskich, średnich i wysokich; nazwy NTW, STW i WTW są Hydrologu",
+    "źródło mówi o stanach niskich, średnich i wysokich; nazwy NTW, STW i WTW wprowadza Hydrolog",
     "klasy i liczebności ze specyfikacji `water_level_frequency` (Tier B), stany w cm albo m",
 ]
 assumptions = [
@@ -1777,7 +1777,7 @@ ntw_upper = "Górna granica stanów niskich (NTW)"
 stw_upper = "Górna granica stanów średnich (STW)"
 
 [formulas.rybczynski_zones.constants]
-touch_tolerance = "Różnica sum D + h, poniżej której punkty krzywej są styczne razem"
+touch_tolerance = "Różnica sum D + h, poniżej której punkty krzywej uznaje się za styczne jednocześnie"
 
 [formulas.rybczynski_zones.constraints]
 one_count_per_class = "jedna liczebność na każdą klasę między dwiema granicami"
@@ -1804,7 +1804,7 @@ en_sha256 = "8cd0e612b90b9dd8b366ac6bcc2bfafe56425c9dbd392549869b2aae0e56b3b0"
 title = "Opad obszarowy metodą wieloboków Thiessena"
 validation = "brak: Chow i in. (1988, s. 78) opisują metodę jako dokładniejszą od średniej arytmetycznej, gdy posterunki są rozmieszczone nierównomiernie, ale nie podają statystyki błędu"
 conventions = [
-    "wysokości w mm, powierzchnie w km² (każda jedna jednostka daje tę samą średnią)",
+    "wysokości w mm, powierzchnie w km² (dowolna wspólna jednostka daje tę samą średnią)",
     "wagi to powierzchnie podzielone przez ich sumę: KZGW (2017, wzór 2.1) dzieli przez powierzchnię zlewni, co daje to samo, gdy wieloboki pokrywają zlewnię",
     "wieloboki są dane; ich wyznaczenie nie należy do wzoru",
 ]
@@ -1826,8 +1826,8 @@ en_sha256 = "8d89afe8bb41f2cf48ea24c3f9e8cf14008dbc97f9e0c605b6e504c59cfdbeb4"
 title = "Opad w punkcie metodą odwrotnych odległości (IDW) z posterunków"
 validation = "brak: źródła podają metodę bez statystyki błędu; HEC-HMS stosuje ją w prognozach w czasie rzeczywistym"
 conventions = [
-    "współrzędne w metrach jednego układu odwzorowania (w Polsce EPSG:2180); wagi zależą tylko od stosunków odległości, więc każda jedna jednostka daje to samo oszacowanie, z wyjątkiem progu, poniżej którego posterunek leży w punkcie, 1e-10 jednostki",
-    "używa się każdego podanego posterunku: najbliższy posterunek w każdej ćwiartce i największa odległość z HEC-HMS to wybory wywołującego; posterunki leżące w punkcie dzielą go między siebie po równo",
+    "współrzędne w metrach jednego układu odwzorowania (w Polsce EPSG:2180); wagi zależą tylko od stosunków odległości, więc dowolna wspólna jednostka daje to samo oszacowanie, z wyjątkiem progu, poniżej którego posterunek leży w punkcie, 1e-10 jednostki",
+    "używa się każdego podanego posterunku: najbliższy posterunek w każdej ćwiartce i największa odległość z HEC-HMS to wybory wywołującego; posterunki leżące w tym samym miejscu co punkt mają w nim równe wagi",
     "wagi liczy się z ln d względem najbliższego posterunku, więc d**-p ani nie przekracza zakresu float, ani nie zanika do sumy zerowej",
 ]
 
@@ -1851,7 +1851,7 @@ en_sha256 = "94dd0bad622bc41ce5198b97a4d3c2e39a27b6939835196adef72a5b055527c7"
 title = "Opad obszarowy metodą izohiet"
 validation = "brak: Chow i in. (1988, s. 80) nazywają metodę najdokładniejszą z trzech, gdy izohiety kreśli się zgodnie z rzeźbą terenu; brak statystyki błędu"
 conventions = [
-    "wysokości w mm, powierzchnie w km² (każda jedna jednostka daje tę samą średnią, więc także udziały w powierzchni zlewni)",
+    "wysokości w mm, powierzchnie w km² (dowolna wspólna jednostka daje tę samą średnią, więc także udziały w powierzchni zlewni)",
     "opad pasa to średnia jego dwóch izohiet (KZGW 2017, wzór 2.2); pas skrajny dostaje granicę umowną, dla której ta średnia równa się oszacowanemu dla niego opadowi (Chow i in. 1988, rys. 3.4.3c: granice 0 i 56 mm dla 5 i 53 mm)",
     "powierzchnie dzieli się przez ich sumę, czyli powierzchnię zlewni, gdy pasy ją pokrywają",
 ]
@@ -1994,7 +1994,7 @@ title = "Średnia, odchylenie standardowe i skośność próby (momenty zwykłe)
 validation = "brak: definicje statystyk z próby"
 conventions = [
     "odchylenie standardowe z dzielnikiem n - 1 (Bulletin 17B, wzór 3a; WMO-No. 1029, wzór 7.8)",
-    "skośność G z Bulletin 17B, wzór 4a, N sum((X - mean)**3) / ((N - 1)(N - 2) S**3), czyli skorygowany współczynnik Fishera–Pearsona G1 funkcji scipy.stats.skew z bias=False; WMO-No. 1029, wzór 7.9, podaje obciążony m3 / m2**1.5, czyli G (n - 2) / sqrt(n (n - 1))",
+    "skośność G z Bulletin 17B, wzór 4a, N sum((X - mean)**3) / ((N - 1)(N - 2) S**3), czyli skorygowany współczynnik Fishera–Pearsona G1 funkcji scipy.stats.skew z bias=False; WMO-No. 1029, wzór 7.9, podaje obciążony m3 / m2**1,5, czyli G (n - 2) / sqrt(n (n - 1))",
     "próba w dowolnej jednostce: średnia i odchylenie standardowe w jej jednostce, skośność bezwymiarowa",
     "momenty odchyleń od średniej (wzory 3a i 4a, które według Bulletin 17B, s. 10, są mniej wrażliwe na liczbę zachowanych cyfr niż sumy potęg ze wzorów 3b i 4b), centrowane dwukrotnie, na próbie podzielonej przez potęgę dwójki",
 ]
@@ -2311,9 +2311,9 @@ conventions = [
     "dwustronny i centralny przy każdym poziomie ufności c, każdy ogon (1 - c) / 2; górna granica przy c = 0,68 to jednostronna górna granica KZGW przy beta = 84 % (c = 2 beta - 1); wszystkie poziomy jednego wywołania z jednego obliczenia",
     "bootstrap parametryczny, przedział percentylowy Efrona i Tibshiraniego (1993, rozdz. 13): B = 999 prób po n wartości z dopasowanego rozkładu, default_rng biblioteki numpy z ziarnem 20261118, te same próby i ponowne dopasowania co wartości krytyczne A² dopasowania (ADR-0048)",
     "kwantyl empiryczny typu 6 Hyndmana i Fana (1996), pozycje i / (K + 1): metoda 'weibull' biblioteki numpy, typ 6 funkcji quantile w R (empiryczne granice lmomco); przy K = 999 granice przy c = 0,95 to 25. ponowne dopasowanie od każdego końca, a przy 0,68 — 160., wartość ((B + 1) alfa)-ta Efrona i Tibshiraniego; poziom poza zasięgiem K dopasowań, (K + 1)(1 - c) / 2 < 1, przyjmuje najmniejsze i największe",
-    "próbę, której L-momentów rozkład nie może przyjąć, pomija się, a nie losuje ponownie (qua2ci.simple pakietu lmomco losuje ponownie), i liczy: samples to liczba K zachowanych; mniej niż 990 oznacza odmowę (enough_refits)",
+    "próbę, której L-momentów rozkład nie może przyjąć, pomija się, a nie losuje ponownie (qua2ci.simple pakietu lmomco losuje ponownie), i liczy: `samples` to liczba K zachowanych prób; mniej niż 990 oznacza odmowę (enough_refits)",
     "ponowne dopasowania funkcją fit_l_moments, kwantyle z isf biblioteki scipy przy prawdopodobieństwie przewyższenia 1/T, jak w specyfikacjach kwantyli; parametry w konwencji scipy (c rozkładu GEV to -xi Colesa)",
-    "variable discharge (przepływ albo inna wielkość nigdy poniżej 0, np. wysokość opadu): granica poniżej 0 jest luką, z komunikatem interval_not_computed (below_physical_range), który podaje jej okresy powtarzalności i poziomy; stage: bez tej reguły",
+    "gdy `variable` to `discharge` (przepływ albo inna wielkość nigdy poniżej 0, np. wysokość opadu), granica poniżej 0 jest luką, z komunikatem `interval_not_computed` (`below_physical_range`), który podaje jej okresy powtarzalności i poziomy; dla stanu wody (`stage`) tej reguły nie ma",
 ]
 assumptions = [
     "dopasowany rozkład zastępuje rozkład populacji: przedział to rozrzut estymatora L-momentów w próbach po n wartości z tego rozkładu",
@@ -2356,11 +2356,11 @@ conventions = [
     "parametry z fit_maximum_likelihood: s rozkładu logarytmiczno-normalnego z dzielnikiem N (wzór 2.6 KZGW dzieli przez N - 1); N to liczba wartości",
     "u_beta = 0,994 KZGW przy beta = 84 % to z przy c = 0,68, bez zaokrąglenia 0,99446",
     "wzór 3.27 dla rozkładu Pearsona III przekształcony tak, by uniknąć skracania się wyrazów rzędu lambda przy G -> 0: dK/dG z różnic centralnych pearson3.isf biblioteki scipy względem G, z krokami 1e-3 i 5e-4 połączonymi ekstrapolacją Richardsona, dla |G| >= 0,01, a poniżej z rozwinięcia Cornisha–Fishera kwantyla rozkładu gamma do G**3; lambda (lambda psi'(lambda) - 1) z szeregu asymptotycznego powyżej lambda = 10; ujemne G przez rozkład lustrzany, tym samym wyrażeniem",
-    "wzór 3.57 dla rozkładu Weibulla zastosowany do kwantyla powyżej granicy, Q_T - loc (kwantyla dwuparametrowego, dla którego go wyprowadzono); przykład 3.4 KZGW stosuje go do Q_T (5,24 wobec 4,88 m3/s przy p = 10 %), więc przykład 3.4 nie jest przypadkiem referencyjnym, dopóki nie zostanie przeczytana praca Heo i in. (2001), źródło wzoru 3.57 (CMP-5.2; źródło niedostępne publicznie 2026-11-25)",
+    "wzór 3.57 dla rozkładu Weibulla zastosowany do kwantyla powyżej granicy, Q_T - loc (kwantyla dwuparametrowego, dla którego go wyprowadzono); przykład 3.4 KZGW stosuje go do Q_T (5,24 wobec 4,88 m³/s przy p = 10 %), więc przykład 3.4 nie jest przypadkiem referencyjnym, dopóki nie zostanie przeczytana praca Heo i in. (2001), źródło wzoru 3.57 (CMP-5.2; źródło niedostępne publicznie 2026-11-25)",
     "informacja obserwowana rozkładu GEV z różnic centralnych logarytmu wiarygodności próby standaryzowanej (tej, na której szuka fit_maximum_likelihood), z krokami 1e-4 dla c i loc oraz 1e-4 razy scale dla parametru skali, 19 obliczeń; genextreme biblioteki scipy z c = -xi; regularna, gdy c < 0,5, a macierz informacji jest dodatnio określona (Smith 1985), w przeciwnym razie odmowa (regular_likelihood)",
-    "tam, gdzie KZGW odczytuje granicę z wykresu (przykłady 3.2, 3.4) albo ze swojego wzoru na kwantyl (wzór 3.36), Statystyk ustala własne oszacowanie; wzory 2.9 i 3.41 KZGW mnożą cały kwantyl jego trójparametrowego rozkładu logarytmiczno-normalnego (granica 19,6 mm w tabeli 2.3, 0,384 m3/s w przykładzie 3.3), a rozkład logarytmiczno-normalny Statystyka ma granicę 0, przy której oba się zgadzają (przypadki referencyjne przyjmują loc 0 i skalę drukowanego kwantyla)",
+    "tam, gdzie KZGW odczytuje granicę z wykresu (przykłady 3.2, 3.4) albo ze swojego wzoru na kwantyl (wzór 3.36), Statystyk ustala własne oszacowanie; wzory 2.9 i 3.41 KZGW mnożą cały kwantyl jego trójparametrowego rozkładu logarytmiczno-normalnego (granica 19,6 mm w tabeli 2.3, 0,384 m³/s w przykładzie 3.3), a rozkład logarytmiczno-normalny Statystyka ma granicę 0, przy której oba się zgadzają (przypadki referencyjne przyjmują loc 0 i skalę drukowanego kwantyla)",
     "minima (`stats low-flow` Hydrologa): rozkład GEV zanegowanych minimów z parametrem położenia z fisher_tippett_minima, kwantyl minimów przy prawdopodobieństwie nieprzewyższenia 1/T",
-    "variable discharge (przepływ albo inna wielkość nigdy poniżej 0, np. wysokość opadu): granica poniżej 0 jest luką, z komunikatem interval_not_computed (below_physical_range), który podaje jej okresy powtarzalności i poziomy; stage: bez tej reguły",
+    "gdy `variable` to `discharge` (przepływ albo inna wielkość nigdy poniżej 0, np. wysokość opadu), granica poniżej 0 jest luką, z komunikatem `interval_not_computed` (`below_physical_range`), który podaje jej okresy powtarzalności i poziomy; dla stanu wody (`stage`) tej reguły nie ma",
 ]
 assumptions = [
     "estymator ma rozkład bliski normalnemu z wariancją z teorii asymptotycznej: przybliżenie dla 30–60 wartości, którego pokrycie się symuluje (CMP-6.11)",
@@ -2401,7 +2401,7 @@ validation = "brak: oszacowanie prawdopodobieństwa każdej wartości uporządko
 conventions = [
     "prawdopodobieństwo przewyższenia i-tej co do wielkości wartości, ranga 1 to wartość największa (WMO-No. 168, § 5.6.1; KZGW 2017, wzór 3.7, polskie p_i = i / (N + 1)); okres powtarzalności T = 1 / p, jak dla kwantyli maksimów",
     "postać ogólna (i - a) / (n + 1 - 2a) z WMO-No. 1029, wzór 7.3, z wartościami a z WMO-No. 168, § 5.6.1; bez wzoru Gringortena",
-    "wartości wiązane otrzymują kolejne rangi, każda z własną pozycją, tak jak w KZGW 2017, tab. 3.13, kolejne rangi mają dwie wartości 10,3 i dwie wartości 7,88 m³/s",
+    "wartości wiązane otrzymują kolejne rangi, każda z własną pozycją, tak jak w KZGW 2017, tab. 3.13, gdzie kolejne rangi mają dwie wartości 10,3 i dwie wartości 7,88 m³/s",
     "próba w dowolnej jednostce: pozycje zależą tylko od rang",
 ]
 
@@ -2426,7 +2426,7 @@ validation = "brak: oszacowanie prawdopodobieństwa każdej wartości uporządko
 conventions = [
     "prawdopodobieństwo nieprzewyższenia i-tej od najmniejszej wartości, ranga 1 to wartość najmniejsza (WMO-No. 1029, wzór 7.3 i § 7.8, krok I); okres powtarzalności T = 1 / F przepływu niskiego, od którego niższy przepływ występuje raz na T lat (WMO-No. 1029, wzór 7.14), jak dla kwantyli `fisher_tippett_minima`",
     "postać ogólna (i - a) / (n + 1 - 2a) z WMO-No. 1029, wzór 7.3, z wartościami a z WMO-No. 168, § 5.6.1; bez wzoru Gringortena",
-    "wartości wiązane otrzymują kolejne rangi, każda z własną pozycją, tak jak w KZGW 2017, tab. 3.13, kolejne rangi mają dwie wartości 10,3 i dwie wartości 7,88 m³/s",
+    "wartości wiązane otrzymują kolejne rangi, każda z własną pozycją, tak jak w KZGW 2017, tab. 3.13, gdzie kolejne rangi mają dwie wartości 10,3 i dwie wartości 7,88 m³/s",
     "próba w dowolnej jednostce: pozycje zależą tylko od rang",
 ]
 
@@ -2485,7 +2485,7 @@ conventions = [
     "nachylenia tylko par o różnych czasach: kilka wartości z jednego czasu (przypadek wzoru 16.5 Gilberta) nie daje nachylenia między sobą",
     "na jednostkę podanych czasów: na rok przy latach, na krok przy krokach 0, 1, 2 … szeregu; pakiety R trend i modifiedmk liczą nachylenia na krok indeksu, co daje to samo, gdy lata następują po sobie",
     "mediana parzystej liczby nachyleń jest średnią dwóch środkowych",
-    "wyraz wolny Conovera median(x) - b median(t) (Helsel i in. 2020, wzór 10.3), czyli wartość prostej w t = 0; alternatywą w winiecie pakietu trend jest mediana reszt",
+    "wyraz wolny Conovera median(x) - b median(t) (Helsel i in. 2020, wzór 10.3), czyli wartość prostej w t = 0; opis pakietu R trend (*vignette*) podaje inną możliwość: medianę reszt",
     "co najwyżej 5 000 wartości: wszystkie nachylenia są przechowywane w pamięci, po osiem bajtów każde, 100 MB przy 5 000 wartości; estymator jest przeznaczony dla wartości niezależnych, rocznych lub miesięcznych, których najdłuższe serie liczą kilkaset lat",
 ]
 assumptions = [
@@ -2493,7 +2493,7 @@ assumptions = [
 ]
 
 [formulas.sen_slope.variables]
-values = "Szereg, po jednej wartości na każdy czas z times, w dowolnej jednostce; nachylenie ma jednostkę szeregu na jednostkę czasu"
+values = "Szereg, po jednej wartości na każdą chwilę z `times`, w dowolnej jednostce; nachylenie ma jednostkę szeregu na jednostkę czasu"
 times = "Czas każdej kolejnej wartości: jej rok albo krok 0, 1, 2 … szeregu; kilka wartości może mieć ten sam czas. Nachylenie jest wyrażone na jednostkę tych czasów"
 
 [formulas.sen_slope.outputs]
@@ -2523,7 +2523,7 @@ assumptions = [
 ]
 
 [formulas.sen_interval.variables]
-values = "Szereg, po jednej wartości na każdy czas z times, w dowolnej jednostce"
+values = "Szereg, po jednej wartości na każdą chwilę z `times`, w dowolnej jednostce"
 times = "Czas każdej kolejnej wartości: jej rok albo krok 0, 1, 2 … szeregu; kilka wartości może mieć ten sam czas. Nachylenie jest wyrażone na jednostkę tych czasów"
 var_s = "Wariancja statystyki S Kendalla, na której opiera się przedział: wariancja z testu Manna–Kendalla tych wartości, z poprawką na wiązania (wzór 16.3 Gilberta albo wzór 16.5 przy kilku wartościach z jednego czasu)"
 alpha = "Poziom istotności: przedział ufności obejmuje 1 - alpha"
@@ -2617,7 +2617,7 @@ normal_quantile = "Kwantyl rozkładu normalnego dla testu dwustronnego"
 
 [formulas.lag_one_correlation.constraints]
 enough_values = "n >= 3: granica wymaga sqrt(n - 2) powyżej 0"
-values_not_all_equal = "min(x) < max(x): przez wariancję dzieli się współczynnik"
+values_not_all_equal = "min(x) < max(x): współczynnik powstaje z dzielenia przez wariancję, a ta przy równych wartościach jest zerowa"
 
 [formulas.exceedance_values]
 en_sha256 = "5e47ced5044c96f9db78a729c97fd024104ca024027eac9ac521ab65e875aa71"
@@ -2626,7 +2626,7 @@ validation = "brak: estymacja nieparametryczna z samego obserwowanego szeregu; V
 conventions = [
     "p to procent przewyższenia: udział dni z wartością, w których wartość jest osiągana lub przekraczana (krzywa sum czasów trwania wraz z wyższymi); Q_p to (100 - p)-ty percentyl wartości",
     "pozycja wykreślna Weibulla m / (n + 1) wartości o randze m liczonej od największej, z interpolacją liniową między pozycjami: Q_p,2 Vogela i Fennesseya (1994, wzór 3), metoda R6 Hyndmana i Fana (NIST e-Handbook 7.2.6.2), metoda 'weibull' w numpy i typ 6 funkcji quantile w R",
-    "poza skrajnymi pozycjami 100 / (n + 1) i 100 n / (n + 1) % przyjmuje się wartości skrajne, tak jak R6 przypisuje k = 0 minimum, a k >= N maksimum; Vogel i Fennessey nie definiują Q_p,2 przed pierwszą pozycją i zalecają interpolację do q(n+1) = 0 za ostatnią, czego Statystyk nie robi",
+    "poza skrajnymi pozycjami 100 / (n + 1) i 100 n / (n + 1) % przyjmuje się wartości skrajne, tak jak R6 przyjmuje minimum dla k = 0, a maksimum dla k >= N; Vogel i Fennessey nie definiują Q_p,2 przed pierwszą pozycją i zalecają interpolację do q(n+1) = 0 za ostatnią, czego Statystyk nie robi",
     "nie jest to metoda klas Searcy'ego (1959) i WMO-No. 1029 (§ 6.1), w której udział klasy wynosi i / N, ani Qxx z pakietu lfstat (typ 7 funkcji quantile w R)",
     "wartości równe (wiązane) zachowują każda swoją pozycję, a zera są wartościami; dzień bez wartości (NaN) jest pomijany, n liczy dni z wartością",
     "szereg w dowolnej jednostce: wartości krzywej w tej samej jednostce (m³/s w dokumentach, cm dla stanów wody)",
@@ -2654,12 +2654,12 @@ validation = "brak: przedział estymatora; jego pokrycie, symulowane z wartości
 conventions = [
     "dwustronny i centralny przy każdym poziomie ufności c: statystyki pozycyjne Q_p(k) i Q_p(N + 1 - k) N wartości rocznych danego procentu, k-ta od każdego końca, z największym k >= 1, którego pokrycie 1 - 2 F(k - 1) wynosi co najmniej c, F to dystrybuanta rozkładu dwumianowego N prób z prawdopodobieństwem 1/2 (lata poniżej prawdziwej mediany): każdy ogon najwyżej (1 - c) / 2 (Helsel i Hirsch 2002, wzory 3.2–3.3)",
     "statystyki pozycyjne, niezależne od rozkładu: pokrycie jest dokładne dla ciągłego rozkładu wartości rocznych; nie jest to wzór (10) Vogela i Fennesseya (1994, s. 497), którego granice, kwantyle alfa/2 i 1 - alfa/2 Q_p,2 n wartości rocznych, obejmują wartość jednego roku, a nie medianę, i nie zwężają się wraz ze wzrostem n",
-    "pokrycie porównuje się z c dokładnie, w liczbach całkowitych: poziom równy pokryciu przyjmuje jego parę (c = 0,75 przy N = 3: wartość najmniejsza i największa); Helsel i Hirsch (2002, s. 71) biorą ogon najbliższy (1 - c) / 2, co może zostawić pokrycie poniżej c",
+    "pokrycie porównuje się z c dokładnie, w liczbach całkowitych: dla poziomu równego pokryciu pewnej pary bierze się tę parę (c = 0,75 przy N = 3: wartość najmniejsza i największa); Helsel i Hirsch (2002, s. 71) biorą ogon najbliższy (1 - c) / 2, co może zostawić pokrycie poniżej c",
     "poziom, którego nie osiąga nawet k = 1, 1 - 2^(1 - N) < c (mniej niż 6 lat przy c = 0,95, 5 przy 0,90, 3 przy 0,68), nie ma granic: jego wiersze lower i upper są lukami, a duration_curve podaje jego przedział jako niewyznaczony, z komunikatem interval_not_computed (too_few_complete_years)",
-    "mediana nieparzystej liczby wartości to wartość środkowa, parzystej — średnia dwóch środkowych, liczona jako suma ich połówek, tak aby wartości bliskie największej liczbie zmiennoprzecinkowej nie powodowały przepełnienia: Q_0.5,2 ze wzoru (3) Vogela i Fennesseya i numpy.median",
+    "mediana nieparzystej liczby wartości to wartość środkowa, parzystej — średnia dwóch środkowych, liczona jako suma ich połówek, tak aby wartości bliskie największej liczbie zmiennoprzecinkowej nie powodowały przepełnienia: Q_(0,5; 2) ze wzoru (3) Vogela i Fennesseya i numpy.median",
     "wartości równe: równe wartości roczne zachowują każda swoją rangę; przy wartościach równych pokrycie wynosi co najmniej dwumianowe, bo P(Q < M) <= 1/2 <= P(Q <= M) w medianie M",
     "luki: brak; wartości roczne to krzywe pełnych lat hydrologicznych (Tier B annual_duration_curves), a luka jest odrzucana",
-    "wartości w dowolnej jednostce: mediana i granice w tej samej jednostce (m3/s w dokumentach, cm dla stanów wody)",
+    "wartości w dowolnej jednostce: mediana i granice w tej samej jednostce (m³/s w dokumentach, cm dla stanów wody)",
     "wszystkie poziomy jednego wywołania z jednego sortowania wartości każdego procentu; wiersze lower i upper następują w podanej kolejności poziomów",
 ]
 assumptions = [
@@ -2711,7 +2711,7 @@ title = "Dopasowanie średniej i harmonik cyklu rocznego metodą najmniejszych k
 validation = "brak: opis średniego cyklu rocznego; Wilks (2011) nie podaje miary jego zgodności z obserwacjami"
 conventions = [
     "t to dzień roku hydrologicznego minus jeden (1 listopada = 0), P = 365,25 dnia: od 31 października do 1 listopada kąt przesuwa się o 1,25 dnia po roku zwykłym (t = 364) i o 0,25 dnia po roku przestępnym (t = 365)",
-    "dzień fazy to dzień roku hydrologicznego, w którego wartości harmonika osiąga maksimum: wartość dnia leży w t = dzień - 1, a dzień fazy to t + 1",
+    "dzień fazy to dzień roku hydrologicznego, w którym harmonika osiąga maksimum: wartość dnia leży w t = dzień - 1, a dzień fazy to t + 1",
     "udział harmoniki w wariancji to przyrost R² po dołączeniu jej do dopasowania metodą najmniejszych kwadratów harmonik poprzednich (dopasowania zagnieżdżone, dodatkowa suma kwadratów Drapera i Smitha); dla całkowitej liczby lat równo rozmieszczonych dni harmoniki są ortogonalne, a udział jest równy (n/2) C_k^2 / ((n - 1) s^2) Wilksa; Hydrolog 0.8 wycinał zamiast tego współczynniki z całego dopasowania, co w latach z lukami dawało ujemne udziały",
     "R² = 1 - SSR / SST, gdzie SST to suma kwadratów odchyleń wartości od ich średniej",
     "wartości w dowolnej jednostce (°C w dokumentach): średnia i amplitudy są w tej jednostce",
@@ -2926,25 +2926,25 @@ very_wet_to = "Górna granica klasy bardzo wilgotnej (`very_wet`)"
 
 [formulas.threshold_days]
 en_sha256 = "1f4a6feaa97c48525dc225fe1e85c86e8598495754b891901f98731ef85d7ae1"
-title = "Dzień FD, przymrozkowy, mroźny, gorący i upalny oraz noc tropikalna dla jednej doby"
+title = "Dzień z przymrozkiem (FD), przymrozkowy, mroźny, gorący i upalny oraz noc tropikalna dla jednej doby"
 validation = "brak: klasyfikacja doby"
 conventions = [
     "nierówności ostre jak w ETCCDI: dzień dokładnie na progu nie jest żadnym z tych dni; roczniki IMGW-PIB liczą Tmin <= 0 oraz Tmax >= 25 lub 30 °C",
-    "dzień przymrozkowy (ang. freeze-thaw day) to „dzień przymrozkowy” w rozumieniu Słownika meteorologicznego i norm IMGW-PIB (PRZYMROZKI); dzień z ujemną temperaturą minimalną (ang. frost day) to FD",
+    "dzień przymrozkowy (ang. freeze-thaw day) to „dzień przymrozkowy” w rozumieniu Słownika meteorologicznego i norm IMGW-PIB (PRZYMROZKI); dzień z ujemną temperaturą minimalną (ang. frost day) to dzień z przymrozkiem, FD",
     "wskaźnik ma wartość brakującą (NaN) tam, gdzie brakuje potrzebnej mu temperatury; funkcja dla serii zwraca serię samych braków dla wskaźnika, którego temperatury nie ma",
 ]
 
 [formulas.threshold_days.variables]
 tmax_degc = "Maksymalna dobowa temperatura powietrza; NaN w dniu z brakiem danych"
 tmin_degc = "Minimalna dobowa temperatura powietrza z tych samych dni; NaN w dniu z brakiem danych"
-frost_tmin_degc = "Próg: dzień FD ma Tmin poniżej tej wartości"
+frost_tmin_degc = "Próg: dzień z przymrozkiem (FD) ma Tmin poniżej tej wartości"
 ice_tmax_degc = "Próg: dzień mroźny ma Tmax poniżej tej wartości, a dzień przymrozkowy powyżej niej"
 summer_tmax_degc = "Próg: dzień gorący ma Tmax powyżej tej wartości"
 hot_tmax_degc = "Próg: dzień upalny ma Tmax powyżej tej wartości"
 tropical_tmin_degc = "Próg: noc tropikalna ma Tmin powyżej tej wartości"
 
 [formulas.threshold_days.outputs]
-frost = "1 w dniu FD"
+frost = "1 w dniu z przymrozkiem (FD)"
 freeze_thaw = "1 w dniu przymrozkowym; NaN, gdy brakuje którejkolwiek z obu temperatur"
 ice = "1 w dniu mroźnym"
 summer = "1 w dniu gorącym"
@@ -2952,7 +2952,7 @@ hot = "1 w dniu upalnym"
 tropical = "1 w przypadku nocy tropikalnej"
 
 [formulas.threshold_days.constraints]
-the_same_days = "`tmax_c` i `tmin_c` obejmują te same dni, po jednej wartości każdej z nich na dzień"
+the_same_days = "`tmax_degc` i `tmin_degc` obejmują te same dni, po jednej wartości każdej z nich na dzień"
 
 [formulas.degree_days]
 en_sha256 = "a753b0a8348537216972cdfea79e3be94f04b56575670cb8718b103f545e2450"
@@ -2975,7 +2975,7 @@ growing_degree_days = "Stopniodni wzrostu każdej doby"
 heating_degree_days = "Stopniodni grzania każdej doby"
 
 [formulas.degree_days.constraints]
-heating_limit_not_above_base = "`heating_limit_c <= heating_base_c`: dzień grzewczy leży poniżej temperatury odniesienia, więc jego stopniodni nie są ujemne"
+heating_limit_not_above_base = "`heating_limit_degc <= heating_base_degc`: dzień grzewczy leży poniżej temperatury odniesienia, więc jego stopniodni nie są ujemne"
 
 [formulas.spell_lengths]
 en_sha256 = "57a23d7cf770cf72dec590cf7640efe323055f6a63bc72c0d5e198336cb0d894"
@@ -3216,7 +3216,7 @@ convention = "dopływ po końcu zapisu jest równy jego ostatniej wartości, jak
 en_sha256 = "10161232ced36cdfb3db40ea3a7c36e293dbf2058347c5fb79fa87cc4f1a7359"
 title = "Stan początkowy transformacji fali"
 definition = "odpływ w chwili pierwszej rzędnej: podany odpływ początkowy, a w przeciwnym razie pierwsza rzędna dopływu; każdy pododcinek, zbiornik lub zbiornik liniowy elementu startuje z tym odpływem w stanie ustalonym (spoczynku)"
-convention = "stan ustalony na początku (HEC-HMS inicjalizuje odcinek jego dopływem); podany odpływ początkowy jest skończony i nieujemny"
+convention = "stan ustalony na początku (tak samo HEC-HMS: stan początkowy odcinka wyznacza jego dopływ); podany odpływ początkowy jest skończony i nieujemny"
 
 [rules.routing_tail]
 en_sha256 = "dcae128c1aad4a9ec7e4af206d78ba1261b11b12755cb0a9f4d5640550a9282b"
@@ -3249,7 +3249,7 @@ convention = "K podaje się wprost albo wyznacza z L i c, nigdy oba naraz (`deta
 [rules.muskingum_cunge_rise]
 en_sha256 = "b15858da0ecf54e6da325b3f95b1e04e6acb144ea99250b52680974855bbb138"
 title = "Czas wznoszenia fali w metodzie Muskingum-Cunge"
-definition = "liczba kroków od rzędnej poprzedzającej pierwszą rzędną powyżej 5 % kulminacji dopływu do pierwszej kulminacji wynoszącej co najmniej połowę kulminacji dopływu; wznoszenie trwające od 1 do 9 kroków powoduje podział każdego kroku siatki na ceil(10 / wznoszenie) jednakowych podkroków (co najwyżej 100), przy dopływie liniowym między rzędnymi (uwaga `timestep_refined`)"
+definition = "liczba kroków od rzędnej poprzedzającej pierwszą rzędną powyżej 5 % kulminacji dopływu do pierwszego lokalnego maksimum, które sięga co najmniej połowy tej kulminacji; wznoszenie trwające od 1 do 9 kroków powoduje podział każdego kroku siatki na ceil(10 / wznoszenie) jednakowych podkroków (co najwyżej 100), przy dopływie liniowym między rzędnymi (uwaga `timestep_refined`)"
 convention = "NEH 630 ponownie interpoluje hydrogram do dokładnie 10 przedziałów na wznoszeniu; Hydrolog dzieli krok na całkowitą liczbę podkroków, dając 10 przedziałów lub więcej, i zachowuje oryginalne rzędne; zbiorniki odcinka bez siatki są ścisłe przy każdym kroku i nie są zagęszczane"
 
 [rules.muskingum_cunge_grid]
@@ -3286,7 +3286,7 @@ convention = "stan wody jest tylko raportowany i nie wchodzi do transformacji: d
 en_sha256 = "612b234069b51a2822fdc087e5f1aa7560fc213af52e79865996cd2257bc4a97"
 title = "Sumowanie hydrogramów w węźle sieci"
 definition = "hydrogram węzła: suma jego dopływów rzędna po rzędnej na najdłuższej z ich osi czasu, przy czym krótszy hydrogram przedłuża się jego ostatnią wartością"
-convention = "jeden krok czasowy i jeden początek dla wszystkich źródeł sieci, bez przepróbkowania; hydrogram, który kończy się przepływem większym od zera (obcięty odpływ, odpływ bezpośredni z hydrogramu jednostkowego Nasha albo Clarka, podany szereg z przepływem podstawowym), przedłużony dodaje objętość; uwaga `junction_tail_held` podaje ją w m3 i w procentach objętości dopływów, gdy przekracza 0,1 % tej objętości"
+convention = "jeden krok czasowy i jeden początek dla wszystkich źródeł sieci, bez przepróbkowania; hydrogram, który kończy się przepływem większym od zera (obcięty odpływ, odpływ bezpośredni z hydrogramu jednostkowego Nasha albo Clarka, podany szereg z przepływem podstawowym), przedłużony dodaje objętość; uwaga `junction_tail_held` podaje ją w m³ i w procentach objętości dopływów, gdy przekracza 0,1 % tej objętości"
 
 [rules.mean_width]
 en_sha256 = "6d7458189ea4576863019cee73b8517e0333495d66930d92451ecce1fb3a02d1"
@@ -3346,12 +3346,12 @@ convention = "0 (brak danych) dla komórki z wartością NaN lub z nieskończon�
 en_sha256 = "4e35c18d8c4432dc79df90a174b4cda6f917d409b3489f682a6973ac9af573a8"
 title = "Niżówki wyznaczane metodą progową"
 definition = "przepływy umieszczone w kalendarzu ich dat; ciągi dni z wartością poniżej progu T, Q < T (`threshold_runs`, domyślnie `min_duration_days` 5 i `max_gap_days` 4); dla każdej niżówki: czas trwania w dniach kalendarzowych (łącznie z dniami przerw), minimum i średnia z jej dni z wartością, niedobór (deficyt) sum(max(T - Q, 0)) po jej dniach z wartością w jednostce szeregu pomnożonej przez dobę, jej dni bez wartości oraz to, czy dzień przed nią (po niej) nie ma wartości; suma niedoborów, najdłuższy czas trwania i liczba niżówek"
-convention = "poniżej oznacza Q < T, jak podają WMO-No. 1029 (s. 71) i słownik IMGW-PIB (hasło 29, „niższe od”), a nie Q <= T według Yevjevicha u Tokarczyka (2010, s. 33) ani według lfstat; niedobór połączonej niżówki jest sumą niedoborów jej ciągów, bez odejmowania nadwyżki dni między nimi (Fleig i in. 2006, wzór 2; WMO-No. 1029, wzór 8.1(b); vbt w lfstat, podczas gdy volume w lfstat ją odejmuje); dzień bez wartości nie dodaje niedoboru i jest dniem przerwy; wartości domyślne to minimum 5 dni programu NIŻÓWKA i łączenie przez 3 dni (Tokarczyk 2010, s. 34); dowolny skończony próg, a więc także stan wody poniżej zera wodowskazu"
+convention = "poniżej oznacza Q < T, jak podają WMO-No. 1029 (s. 71) i słownik IMGW-PIB (hasło 29, „niższe od”), a nie Q <= T według Yevjevicha u Tokarczyka (2010, s. 33) ani według lfstat; niedobór połączonej niżówki jest sumą niedoborów jej ciągów, bez odejmowania nadwyżki dni między nimi (Fleig i in. 2006, wzór 2; WMO-No. 1029, wzór 8.1(b); `vbt` w pakiecie lfstat, podczas gdy `volume` tego pakietu ją odejmuje); dzień bez wartości nie dodaje niedoboru i jest dniem przerwy; wartości domyślne to minimum 5 dni programu NIŻÓWKA i łączenie niżówek przedzielonych 3 dniami (Tokarczyk 2010, s. 34); dowolny skończony próg, a więc także stan wody poniżej zera wodowskazu"
 
 [rules.low_flow_deficit_volumes]
 en_sha256 = "e14618c082305c8d6bf064488f0432672b5da9b4caba8cbece58ab50efd498b1"
 title = "Objętość niedoboru odpływu w niżówkach"
-definition = "niedobór szeregu przepływów w m³/s wyrażony jako objętość, `deficit_volume_m3` = deficit x 86 400 s/d [m³], dla każdej niżówki, każdego roku hydrologicznego i całego okresu; None dla stanów wody (parametr H); niżówka liczy się w roku hydrologicznym swojego pierwszego dnia, z całym czasem trwania i niedoborem"
+definition = "niedobór szeregu przepływów w m³/s wyrażony jako objętość, `deficit_volume_m3` = deficit x 86 400 s/d [m³], dla każdej niżówki, każdego roku hydrologicznego i całego okresu; dla stanów wody (parametr H) objętości się nie podaje; niżówka liczy się w roku hydrologicznym swojego pierwszego dnia, z całym czasem trwania i niedoborem"
 convention = "doba trwająca 86 400 s (jednostka spoza SI akceptowana do użytku z SI, BIPM 2019, tab. 8, z tabeli jednostek `nogat_formulas`): dobowe niedobory [m³/s] pomnożone przez dni dają m³, objętość niedoboru według WMO-No. 1029 (§ 8.3 (c)(iii), „suma dobowych przepływów niedoboru pomnożona przez czas trwania w dniach”); Tokarczyk (2010, s. 34, wzór 1) sumuje (Q0 - Q_t) Δt, gdzie Δt to doba"
 
 [rules.low_flow_deficit_volumes.constants]
@@ -3360,7 +3360,7 @@ day = "Liczba sekund w dobie"
 [rules.runoff_volumes]
 en_sha256 = "7b3c30cce627793e9f24f983feec37adb234074c78506f5c7b9003db03d935c5"
 title = "Objętości odpływu dobowe, miesięczne i roczne"
-definition = "objętość dnia V = Q x 86 400 s [m³] dla jego średniego przepływu Q [m³/s]; objętość miesiąca i roku hydrologicznego: suma objętości jego dni z wartością; kompletny: każdy jego dzień ma wartość; średnia objętość roczna z lat kompletnych i średnia objętość każdego miesiąca (od listopada do października) z jego kompletnych miesięcy; objętość skumulowana roku na koniec każdego jego dnia oraz średnia objętości skumulowanych lat kompletnych z ich pierwszych 365 dni"
+definition = "objętość dnia V = Q x 86 400 s [m³] dla jego średniego przepływu Q [m³/s]; objętość miesiąca i roku hydrologicznego: suma objętości jego dni z wartością; miesiąc lub rok jest kompletny, gdy każdy jego dzień ma wartość; średnia objętość roczna z lat kompletnych i średnia objętość każdego miesiąca (od listopada do października) z jego kompletnych miesięcy; objętość skumulowana roku na koniec każdego jego dnia oraz średnia objętości skumulowanych lat kompletnych z ich pierwszych 365 dni"
 convention = "doba trwająca 86 400 s (BIPM 2019, tab. 8, z tabeli jednostek `nogat_formulas`); rok hydrologiczny 1 listopada – 31 października, nazwany rokiem jego końca, liczy 366 dni, gdy obejmuje 29 lutego; dzień, którego wartość jest NaN lub nie jest liczbą skończoną albo którego daty brak, nic nie dodaje i czyni swój miesiąc i rok niekompletnymi; 366. dzień roku przestępnego nie wchodzi do średniej objętości skumulowanej; daty ściśle rosną"
 
 [rules.runoff_volumes.constants]
@@ -3483,7 +3483,7 @@ convention = "Klasy [dolna, górna): stan równy granicy należy do klasy powyż
 [rules.rating_curve_start]
 en_sha256 = "0d9456ace60de99a8a8a4681141a752faa88bf7f1be477a709d5ebe41e311625"
 title = "Punkt startowy poszukiwania stanu przepływu zerowego krzywej natężenia przepływu"
-definition = "Bez `h0_initial` poszukiwanie zaczyna się od H0 = min(H) - max(1, 0.1 (max(H) - min(H))), poniżej każdego stanu niezależnie od znaku stanów."
+definition = "Bez `h0_initial` poszukiwanie zaczyna się od H0 = min(H) - max(1; 0,1 (max(H) - min(H))), poniżej każdego stanu niezależnie od znaku stanów."
 convention = "Co najmniej jedna jednostka stanów (1 cm albo 1 m), więc punkt startowy zależy od jednostki; w teście porównawczym Hydrologa na syntetycznych krzywych starty od 0,1 do 1 rozstępu poniżej najniższego stanu prowadziły do tego samego minimum metody najmniejszych kwadratów."
 
 [rules.rating_curve_start.constants]
@@ -3530,7 +3530,7 @@ convention = "`split_year` oraz `change_point_year` testu Pettitta wskazują rok
 [rules.homogeneity_parts]
 en_sha256 = "2ffda4997433ac0d28bf3ce2ee80e040be6a5dadb69d8af672f1af5edddb7b54"
 title = "Części szeregu w testach jednorodności"
-definition = "każda część podziału, `before` i `after`, ma lata swojej pierwszej i ostatniej wartości, liczbę wartości n, ich średnią arytmetyczną i medianę"
+definition = "każda część podziału, `before` (przed punktem podziału) i `after` (po nim), ma lata swojej pierwszej i ostatniej wartości, liczbę wartości n, ich średnią arytmetyczną i medianę"
 convention = "mediana parzystej liczby wartości to średnia dwóch środkowych (mediana numpy); bez lat pola lat mają wartość null"
 
 [rules.pettitt_smallest_p_value]
@@ -3560,7 +3560,7 @@ convention = "krzywa z całego okresu, ze wszystkich dni zapisu (Searcy 1959, s.
 [rules.duration_classes]
 en_sha256 = "d3ef4c23e03bc50b59adb993fc02060cd2bbb06d59cd2180f87fa1e0994571d9"
 title = "Klasy wartości i liczby dni w klasach krzywej sum czasów trwania"
-definition = "klasy o równej szerokości w, [k w, (k + 1) w), od wielokrotności w równej najmniejszej wartości lub leżącej poniżej niej do klasy wartości największej, albo `bin_count` klas o równych krokach log10 między najmniejszą wartością dodatnią a największą, których skrajnymi granicami są te wartości i które liczą tylko wartości dodatnie; wartość v należy do klasy, dla której lower <= v < upper, przy czym klasa najwyższa obejmuje też swoją górną granicę; dla każdej klasy, od najwyższej w dół: jej dni, ich udział w liczonych dniach [%], dni tej klasy i wszystkich wyższych (wraz z wyższymi) oraz tej klasy i wszystkich niższych (wraz z niższymi), a także jej dni w poszczególnych miesiącach hydrologicznych, od listopada do października; klasa modalna ma najwięcej dni, a przy równych liczebnościach jest nią najniższa z nich"
+definition = "klasy o równej szerokości w, [k w, (k + 1) w), od wielokrotności w równej najmniejszej wartości lub leżącej poniżej niej do klasy wartości największej, albo `bin_count` klas o równych krokach log10 między najmniejszą wartością dodatnią a największą, których skrajnymi granicami są te wartości i które liczą tylko wartości dodatnie; wartość v należy do klasy, dla której dolna granica <= v < górna granica, przy czym klasa najwyższa obejmuje też swoją górną granicę; dla każdej klasy, od najwyższej w dół: jej dni, ich udział w liczonych dniach [%], dni tej klasy i wszystkich wyższych (wraz z wyższymi) oraz tej klasy i wszystkich niższych (wraz z niższymi), a także jej dni w poszczególnych miesiącach hydrologicznych, od listopada do października; klasa modalna ma najwięcej dni, a przy równych liczebnościach jest nią najniższa z nich"
 convention = "dni liczone od klasy najwyższej w dół, przy czym klasa obejmuje dni równe jej dolnej granicy lub większe od niej i mniejsze od granicy następnej (Searcy 1959, rys. 4–5); granice klas o równej szerokości oblicza się w arytmetyce dziesiętnej na najkrótszych zapisach dziesiętnych wartości i szerokości, tak że wartość zapisana na granicy klasy rozpoczyna swoją klasę (0,3 przy szerokości 0,1 należy do [0,3; 0,4); ADR-0048); granicami są liczby zmiennoprzecinkowe najbliższe tym granicom"
 
 [rules.annual_duration_curves]
@@ -3573,13 +3573,13 @@ convention = "roczne krzywe czasów trwania przepływów Vogela i Fennesseya (19
 en_sha256 = "89e285769a86914d8781a7fc72d0f061734b384692f447bc774560d865f598b9"
 title = "Ciągi dni poza progiem i ich łączenie"
 definition = "ciągi kolejnych dni oznaczonych jako leżące poza progiem; dwa ciągi rozdzielone mniej niż `max_gap_days` dniami (bez wartości lub nieleżącymi poza progiem) łączy się w jeden, razem z dniami między nimi; ciągi krótsze niż `min_duration_days`, liczone z dołączonymi dniami, są odrzucane; każdy ciąg to pozycje jego pierwszego i ostatniego dnia, włącznie, w porządku czasowym"
-convention = "łączenie metodą czasu między zdarzeniami (inter-event time): ciągi łączy się, gdy przerwa jest krótsza niż t_min = `max_gap_days` dni (WMO-No. 1029, s. 72; `pool_it` z pakietu lfstat, 'inter-event time is less than tmin'), podczas gdy Fleig i in. (2006) piszą tau_i <= t_c we wzorze, wbrew „mniej niż” w tekście; `max_gap_days` 4 łączy przerwy od 1 do 3 dni, tak jak program NIŻÓWKA łączy niżówki przedzielone 3 dniami (Tokarczyk 2010, s. 34), a Tomaszewski (2012, s. 68–69) przerwy co najwyżej 3-dniowe; czas trwania połączonego ciągu obejmuje przerwę, jak pełny czas trwania suszy u Fleiga i in. (2006, wzór 1) i duration w lfstat, natomiast WMO-No. 1029 (wzór 8.1(a)), NIŻÓWKA (Tokarczyk 2010, s. 34) i Tomaszewski (2012, rys. 14) sumują czasy trwania ciągów bez przerwy (rzeczywisty czas trwania, `days_beyond` w `threshold_events`); minimalny czas trwania stosuje się do pełnego czasu trwania po połączeniu (Fleig i in. stosują d_min do rzeczywistego); 0 nie łączy niczego"
+convention = "łączenie metodą czasu między zdarzeniami (inter-event time): ciągi łączy się, gdy przerwa jest krótsza niż t_min = `max_gap_days` dni (WMO-No. 1029, s. 72; `pool_it` z pakietu lfstat, „czas między zdarzeniami jest krótszy niż tmin”), podczas gdy Fleig i in. (2006) piszą tau_i <= t_c we wzorze, wbrew „mniej niż” w tekście; `max_gap_days` 4 łączy przerwy od 1 do 3 dni, tak jak program NIŻÓWKA łączy niżówki przedzielone 3 dniami (Tokarczyk 2010, s. 34), a Tomaszewski (2012, s. 68–69) przerwy co najwyżej 3-dniowe; czas trwania połączonego ciągu obejmuje przerwę, jak pełny czas trwania suszy u Fleiga i in. (2006, wzór 1) i `duration` w lfstat, natomiast WMO-No. 1029 (wzór 8.1(a)), NIŻÓWKA (Tokarczyk 2010, s. 34) i Tomaszewski (2012, rys. 14) sumują czasy trwania ciągów bez przerwy (rzeczywisty czas trwania, `days_beyond` w `threshold_events`); minimalny czas trwania stosuje się do pełnego czasu trwania po połączeniu (Fleig i in. stosują d_min do rzeczywistego); 0 nie łączy niczego"
 
 [rules.threshold_events]
 en_sha256 = "b994a9b726b7625336d2c27c768afdafb677594996c0437fcd38a307085f2557"
 title = "Zdarzenia progowe w szeregu dobowym"
-definition = "szereg umieszczony w kalendarzu jego dni; dzień leży poza progiem, gdy jego wartość jest >= threshold (above, powyżej) lub < threshold (below, poniżej); zdarzenia to `threshold_runs` tych dni; dla każdego zdarzenia: jego pierwszy i ostatni dzień, czas trwania w dniach kalendarzowych (łącznie z dniami dołączonymi), dni poza progiem, dni bez wartości, ekstremum (największa wartość dla above, najmniejsza dla below, datowane pierwszym dniem jego wystąpienia), rok hydrologiczny jego pierwszego dnia oraz to, czy dzień przed nim (po nim) nie ma wartości; dla każdego roku hydrologicznego z wartością: jego dni poza progiem, zdarzenia rozpoczynające się w nim, dni z wartością i dni kalendarzowe (365 lub 366); sumy dla całego okresu"
-convention = "dzień równy progowi leży poza nim dla above, a nie dla below; dzień, którego daty brak lub którego wartość jest NaN lub nie jest liczbą skończoną, nie ma wartości i nigdy nie leży poza progiem; zdarzenie liczy się w roku hydrologicznym (1 listopada – 31 października, nazwanym rokiem jego końca), w którym się zaczyna; daty ściśle rosną"
+definition = "szereg umieszczony w kalendarzu jego dni; dzień leży poza progiem, gdy jego wartość jest >= progu (`above`, powyżej) lub < progu (`below`, poniżej); zdarzenia to `threshold_runs` tych dni; dla każdego zdarzenia: jego pierwszy i ostatni dzień, czas trwania w dniach kalendarzowych (łącznie z dniami dołączonymi), dni poza progiem, dni bez wartości, ekstremum (największa wartość dla `above`, najmniejsza dla `below`, datowane pierwszym dniem jego wystąpienia), rok hydrologiczny jego pierwszego dnia oraz to, czy dzień przed nim (po nim) nie ma wartości; dla każdego roku hydrologicznego z wartością: jego dni poza progiem, zdarzenia rozpoczynające się w nim, dni z wartością i dni kalendarzowe (365 lub 366); sumy dla całego okresu"
+convention = "dzień o wartości równej progowi leży poza nim dla `above`, a nie dla `below`; dzień, którego daty brak lub którego wartość jest NaN lub nie jest liczbą skończoną, nie ma wartości i nigdy nie leży poza progiem; zdarzenie liczy się w roku hydrologicznym (1 listopada – 31 października, nazwanym rokiem jego końca), w którym się zaczyna; daty ściśle rosną"
 
 [rules.circular_mean_of_dates]
 en_sha256 = "2aa091d6c4adefb5a6cf892bcc43f1b664c867d3fa887ee6d58a667beafb15ad"
@@ -3621,7 +3621,7 @@ convention = "Dni liczone od 1 listopada (Tier B `hydrological_day_of_year`): po
 en_sha256 = "fc990cb071602f68c08bf2725757e1a0410ee286745bff9aaf440659c3caa13d"
 title = "Statystyki miesięcy kalendarzowych"
 definition = "Maksimum, średnia, mediana i minimum wszystkich wartości każdego miesiąca kalendarzowego; ich odchylenie standardowe, współczynnik zmienności i skośność według odpowiednich specyfikacji; przedział średniej wieloletniej miesiąca: jego średnia +- połowa szerokości ze specyfikacji `mean_interval_half_width`, obliczona ze średnich rocznych tego miesiąca."
-convention = "Miesiące i lata kalendarzowe; oszacowanie, którego specyfikacja odrzuca wartości miesiąca, to NaN; przedział jest wyśrodkowany na średniej wszystkich wartości miesiąca (ADR-0049) i nie jest obcinany."
+convention = "Miesiące i lata kalendarzowe; oszacowanie, którego nie można obliczyć z wartości danego miesiąca (odrzuca je specyfikacja), ma wartość NaN; przedział jest wyśrodkowany na średniej wszystkich wartości miesiąca (ADR-0049) i nie jest obcinany."
 
 [rules.record_cut_years]
 en_sha256 = "6434b90c79eb11744191b32cb8d63b7c50aeb77a20f7c9d4d95b939adb96a45b"
@@ -3652,7 +3652,7 @@ convention = "Rok pominięty jest podawany z liczbą swoich dni i z ekstremum ty
 [rules.spi_k_month_sums]
 en_sha256 = "f436f706edeca4f8a046c5504e6fcb434086b5020d1058ddb533c06fc8f63a66"
 title = "SPI k-miesięcznych sum opadu"
-definition = "k-miesięczna suma danego miesiąca to suma sum miesięcznych k miesięcy, które się w nim kończą; jest brakiem, jeśli nie wszystkie k sum są znane; sumy każdego miesiąca kalendarzowego z okresu odniesienia są dopasowywane (`spi_gamma_fit`), gdy są znane w co najmniej 80 % jego lat, wliczając lata bez danych"
+definition = "k-miesięczna suma danego miesiąca to suma sum miesięcznych k miesięcy, które się w nim kończą; nie ma jej, jeśli choć jedna z k sum jest nieznana; sumy każdego miesiąca kalendarzowego z okresu odniesienia są dopasowywane (`spi_gamma_fit`), gdy są znane w co najmniej 80 % jego lat, wliczając lata bez danych"
 convention = "k-miesięczne sumy okresu odniesienia pozostają w obrębie jego lat (climate_indices 3.2.0 pozwala sumom jego pierwszych k - 1 miesięcy sięgać przed ten okres); każdy analizowany miesiąc otrzymuje SPI własnej sumy według dopasowania dla swojego miesiąca kalendarzowego; miesiąc, którego sum dopasowanie nie przyjmuje, nie ma SPI (komunikat `spi_not_fitted`)"
 
 [rules.spi_k_month_sums.constants]
@@ -3674,7 +3674,7 @@ convention = "dwanaście miesięcy ma jednakową wagę (WMO-No. 1203, 4.3.3 a, p
 en_sha256 = "7fc5ab099e9c1b7267f4a5f85fc08a996b9e177d8bb497730cccfdfa8f5e2a47"
 title = "Normy i anomalie temperatury powietrza"
 definition = "norma Tmean miesiąca kalendarzowego: średnia z jego średnich miesięcznych w tych latach okresu odniesienia, w których one istnieją, o ile stanowią co najmniej 80 % jego lat; norma roczna – średnia z dwunastu norm miesięcznych; anomalia – średnia pomniejszona o swoją normę"
-convention = "okresem odniesienia są domyślnie analizowane lata; jego lata bez danych wliczają się do jego lat"
+convention = "okresem odniesienia są domyślnie analizowane lata; do liczby jego lat wliczają się także lata bez danych"
 
 [rules.temperature_extremes]
 en_sha256 = "0a66e7f62045c76e0fe496be131fa91a07b3feee1965e25b5d012cbab1d99a6f"
@@ -3715,14 +3715,14 @@ convention = "rok wymaga każdego dnia (climdex.pcic dopuszcza do 15 brakującyc
 [rules.precipitation_sums]
 en_sha256 = "77cfa3d39b5eab19317835691d7edf52025ebb74492a8febf7edd7d249be1ef4"
 title = "Sumy opadu miesięczne, półroczne, sezonowe i roczne"
-definition = "suma opadu dobowego miesiąca, wymagająca kompletu dni albo opadów zbiorczych obejmujących brakujące dni; suma półrocza (XI–IV, V–X), pory roku (DJF z poprzedzającym grudniem, MAM, JJA, SON) i roku jako suma sum miesięcznych wchodzących w ich skład, wymagająca każdej z nich; suma w % swojej normy, 100 P / N"
+definition = "suma opadu dobowego miesiąca, wymagająca kompletu dni albo opadów zbiorczych obejmujących brakujące dni; suma półrocza (XI–IV, V–X), pory roku (zima DJF z poprzedzającym grudniem, wiosna MAM, lato JJA, jesień SON) i roku jako suma sum miesięcznych wchodzących w ich skład, wymagająca każdej z nich; suma w % swojej normy, 100 P / N"
 convention = "każda suma opadu dobowego zaokrąglona do 1e-6 mm (`round_sums`); brak odsetka, gdy brak normy lub norma wynosi 0"
 
 [rules.precipitation_normals]
 en_sha256 = "c7530f8645ea93e498dd38597b173541e85efca86075c1add2c389195fc710f0"
 title = "Normy opadu miesięczne, półroczne, sezonowe i roczne"
 definition = "norma miesiąca kalendarzowego: średnia jego sum z lat okresu odniesienia, w których suma istnieje, o ile stanowią one co najmniej 80 % lat okresu; norma półrocza, pory roku lub roku: suma norm miesięcy, które obejmuje"
-convention = "okresem odniesienia są domyślnie lata analizy; jego lata bez danych liczą się do jego lat"
+convention = "okresem odniesienia są domyślnie analizowane lata; do liczby jego lat wliczają się także lata bez danych"
 
 [rules.precipitation_normals.constants]
 normal_share = "Najmniejszy udział lat okresu odniesienia z wartością"
@@ -3806,7 +3806,7 @@ convention = "29 lutego liczy się jako 28 lutego, więc data jest tym samym dni
 en_sha256 = "b9d268886efb3f17deb0b15bebf655948959a503dd8d8a50618b4340a2b9eae0"
 title = "Średnia miesięczna według reguły WMO"
 definition = "średnia wartości dobowych miesiąca, w którym brakuje mniej niż 11 dni i mniej niż 5 kolejnych, a co najmniej jedna wartość istnieje"
-convention = "dzień siatki dat bez rekordu z tą datą liczy się jako brakujący"
+convention = "dzień kalendarza, którego nie ma w danych, liczy się jako brakujący"
 
 [rules.wmo_monthly_mean.constants]
 missing_days = "Liczba brakujących dni, od której nie liczy się średniej miesięcznej"
@@ -3828,7 +3828,7 @@ convention = "miesiąc z brakującym dniem nie ma sumy"
 en_sha256 = "7198974dd8346d0c052d61c5d700ca13f0bee4363914f033a30a10c843036a43"
 title = "Opady zbiorcze w sumach miesięcznych"
 definition = "suma oznaczona jako opad zbiorczy zastępuje brakujące dni bezpośrednio ją poprzedzające, gdy wraz z jej własnym dniem jest ich mniej niż 5; suma miesięczna uwzględnia takie opady zbiorcze, gdy obejmują mniej niż 11 dni miesiąca"
-convention = "blok obejmujący początek miesiąca ocenia się według całej jego długości; opad zbiorczy wlicza się do miesiąca swojego dnia"
+convention = "blok obejmujący początek miesiąca ocenia się według całej jego długości; opad zbiorczy wlicza się do miesiąca, w którym leży dzień jego zapisu"
 
 [rules.wmo_normal]
 en_sha256 = "ddf7e57230d56638159ad64807d33a89593f8373f268741b9234804b21e95ac4"

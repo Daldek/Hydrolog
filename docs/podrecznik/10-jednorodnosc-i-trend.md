@@ -72,7 +72,7 @@ wartości jest współczynnik autokorelacji pierwszego rzędu (*lag-one serial c
 > | Warunek | Nazwa | Gdy nie jest spełniony | Źródło |
 > |---|---|---|---|
 > | n >= 3: granica wymaga sqrt(n - 2) powyżej 0 | `enough_values` | odmowa obliczeń: wzór jest nieokreślony | (źr. 2) |
-> | min(x) < max(x): przez wariancję dzieli się współczynnik | `values_not_all_equal` | odmowa obliczeń: wzór jest nieokreślony | (źr. 1) |
+> | min(x) < max(x): współczynnik powstaje z dzielenia przez wariancję, a ta przy równych wartościach jest zerowa | `values_not_all_equal` | odmowa obliczeń: wzór jest nieokreślony | (źr. 1) |
 >
 > **Stałe**
 >
@@ -300,7 +300,7 @@ regresji liniowej. Wyraz wolny prostej to wyraz Conovera (Conover 1980), czyli w
 >
 > | Symbol | Argument | Znaczenie | Jednostka | Zakres fizyczny | Zakres stosowalności | Zakres typowy |
 > |---|---|---|---|---|---|---|
-> | $x_i$ | `values` (ciąg) | Szereg, po jednej wartości na każdy czas z times, w dowolnej jednostce; nachylenie ma jednostkę szeregu na jednostkę czasu | m³/s | (−∞; ∞) | nie podano w źródłach | [0,81; 111] (źr. 5) |
+> | $x_i$ | `values` (ciąg) | Szereg, po jednej wartości na każdą chwilę z `times`, w dowolnej jednostce; nachylenie ma jednostkę szeregu na jednostkę czasu | m³/s | (−∞; ∞) | nie podano w źródłach | [0,81; 111] (źr. 5) |
 > | $t_i$ | `times` (ciąg) | Czas każdej kolejnej wartości: jej rok albo krok 0, 1, 2 … szeregu; kilka wartości może mieć ten sam czas. Nachylenie jest wyrażone na jednostkę tych czasów | a | (−∞; ∞) | nie podano w źródłach | [1965; 2005] (źr. 6) |
 >
 > **Wyniki**
@@ -325,7 +325,7 @@ regresji liniowej. Wyraz wolny prostej to wyraz Conovera (Conover 1980), czyli w
 > - nachylenia tylko par o różnych czasach: kilka wartości z jednego czasu (przypadek wzoru 16.5 Gilberta) nie daje nachylenia między sobą
 > - na jednostkę podanych czasów: na rok przy latach, na krok przy krokach 0, 1, 2 … szeregu; pakiety R trend i modifiedmk liczą nachylenia na krok indeksu, co daje to samo, gdy lata następują po sobie
 > - mediana parzystej liczby nachyleń jest średnią dwóch środkowych
-> - wyraz wolny Conovera median(x) - b median(t) (Helsel i in. 2020, wzór 10.3), czyli wartość prostej w t = 0; alternatywą w winiecie pakietu trend jest mediana reszt
+> - wyraz wolny Conovera median(x) - b median(t) (Helsel i in. 2020, wzór 10.3), czyli wartość prostej w t = 0; opis pakietu R trend (*vignette*) podaje inną możliwość: medianę reszt
 > - co najwyżej 5 000 wartości: wszystkie nachylenia są przechowywane w pamięci, po osiem bajtów każde, 100 MB przy 5 000 wartości; estymator jest przeznaczony dla wartości niezależnych, rocznych lub miesięcznych, których najdłuższe serie liczą kilkaset lat
 >
 > **Założenia**
@@ -368,7 +368,7 @@ $n_0$ wartości nie jest podawany, bo opiera się na przybliżeniu normalnym $S$
 >
 > | Symbol | Argument | Znaczenie | Jednostka | Zakres fizyczny | Zakres stosowalności | Zakres typowy |
 > |---|---|---|---|---|---|---|
-> | $x_i$ | `values` (ciąg) | Szereg, po jednej wartości na każdy czas z times, w dowolnej jednostce | m³/s | (−∞; ∞) | nie podano w źródłach | [0,81; 111] (źr. 4) |
+> | $x_i$ | `values` (ciąg) | Szereg, po jednej wartości na każdą chwilę z `times`, w dowolnej jednostce | m³/s | (−∞; ∞) | nie podano w źródłach | [0,81; 111] (źr. 4) |
 > | $t_i$ | `times` (ciąg) | Czas każdej kolejnej wartości: jej rok albo krok 0, 1, 2 … szeregu; kilka wartości może mieć ten sam czas. Nachylenie jest wyrażone na jednostkę tych czasów | a | (−∞; ∞) | nie podano w źródłach | [1965; 2005] (źr. 5) |
 > | $\operatorname{Var}(S)$ | `var_s` | Wariancja statystyki S Kendalla, na której opiera się przedział: wariancja z testu Manna–Kendalla tych wartości, z poprawką na wiązania (wzór 16.3 Gilberta albo wzór 16.5 przy kilku wartościach z jednego czasu) | – | [0; ∞) | nie podano w źródłach | [3139; 7921] (źr. 6) |
 > | $\alpha$ | `alpha` | Poziom istotności: przedział ufności obejmuje 1 - alpha | – | (0; 1) | nie podano w źródłach | [0,05; 0,05] (źr. 7) |
@@ -472,7 +472,7 @@ wartości, liczbę wartości, średnią i medianę każdej z nich, by było wida
 
 > **Części szeregu w testach jednorodności** · Statystyk, wzór grupy B [`homogeneity_parts`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
-> **Definicja:** każda część podziału, `before` i `after`, ma lata swojej pierwszej i ostatniej wartości, liczbę wartości n, ich średnią arytmetyczną i medianę (źr. 1)
+> **Definicja:** każda część podziału, `before` (przed punktem podziału) i `after` (po nim), ma lata swojej pierwszej i ostatniej wartości, liczbę wartości n, ich średnią arytmetyczną i medianę (źr. 1)
 >
 > **Konwencja:** mediana parzystej liczby wartości to średnia dwóch środkowych (mediana numpy); bez lat pola lat mają wartość null
 >

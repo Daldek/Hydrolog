@@ -3132,7 +3132,7 @@ Plain text: `Cf = A / L**2`
 
 **Conventions (CMP-2.3)**
 
-- L the straight line from the outlet to the farthest point of the divide (Baścik 2006, p. 21), as WatershedGeometry describes length_km; Hydrograf hands over the longest flow path, which is not shorter, so with it the index of elongation is smaller (k larger) than with the straight line; Schumm's (1956) L, the longest dimension parallel to the main drainage line, and Baścik's Lm, the valley length, are other conventions
+- L the straight line from the outlet to the farthest point of the divide (Baścik 2006, p. 21), as WatershedGeometry describes length_km; Hydrograf hands over the longest flow path, which is not shorter, so with it the form factor and the elongation ratio are smaller, and the lemniscate ratio larger, than with the straight line; Schumm's (1956) L, the longest dimension parallel to the main drainage line, and Baścik's Lm, the valley length, are other conventions
 - A within the circle of radius L about the outlet bounds Cf by pi; with L the longest dimension of the watershed (the isodiametric inequality) by pi/4, the circle's value
 
 **Assumptions**
@@ -3348,7 +3348,7 @@ Plain text: `Ce = (2 / L) * sqrt(A / pi)`
 
 **Conventions (CMP-2.3)**
 
-- L the straight line from the outlet to the farthest point of the divide (Baścik 2006, p. 21), as WatershedGeometry describes length_km; Hydrograf hands over the longest flow path, which is not shorter, so with it the index of elongation is smaller (k larger) than with the straight line; Schumm's (1956) L, the longest dimension parallel to the main drainage line, and Baścik's Lm, the valley length, are other conventions
+- L the straight line from the outlet to the farthest point of the divide (Baścik 2006, p. 21), as WatershedGeometry describes length_km; Hydrograf hands over the longest flow path, which is not shorter, so with it the form factor and the elongation ratio are smaller, and the lemniscate ratio larger, than with the straight line; Schumm's (1956) L, the longest dimension parallel to the main drainage line, and Baścik's Lm, the valley length, are other conventions
 - A within the circle of radius L about the outlet bounds Ce by 2; with L the longest dimension of the watershed by 1, the circle's value
 
 **Assumptions**
@@ -3421,7 +3421,7 @@ Plain text: `k = pi * L**2 / (4 * A)`
 
 **Conventions (CMP-2.3)**
 
-- L the straight line from the outlet to the farthest point of the divide (Baścik 2006, p. 21), as WatershedGeometry describes length_km; Hydrograf hands over the longest flow path, which is not shorter, so with it the index of elongation is smaller (k larger) than with the straight line; Schumm's (1956) L, the longest dimension parallel to the main drainage line, and Baścik's Lm, the valley length, are other conventions
+- L the straight line from the outlet to the farthest point of the divide (Baścik 2006, p. 21), as WatershedGeometry describes length_km; Hydrograf hands over the longest flow path, which is not shorter, so with it the form factor and the elongation ratio are smaller, and the lemniscate ratio larger, than with the straight line; Schumm's (1956) L, the longest dimension parallel to the main drainage line, and Baścik's Lm, the valley length, are other conventions
 - Chorley's k with pi (the loop of the lemniscate), not the variant L^2 / (4A) of some secondary texts, which Hydrolog computed up to 0.8.1
 - A within the circle of radius L about the outlet bounds k below by 1/4; with L the longest dimension of the watershed by 1, the circle's value
 
@@ -4635,7 +4635,7 @@ Plain text: `a high-flow day has Q_t > 9 median(Q); F = 365.25 N_h / n, n the da
 
 - a high-flow day has a flow strictly above 9 times the median of the days with a value (Addor et al. 2017, Table 3; Westerberg and McMillan 2015, Table 2); the median of an even count is the mean of the two middle values
 - where the median is 0, every day with flow is a high-flow day (the code of CAMELS-US notes it)
-- the frequency counts per day with a value, times 365.25 days: Addor et al.'s code (sum(hf) / sum(avail_data) * 365.25); the codes of CAMELS-DE and CAMELS-PL divide by every day of their frame, the days without a value too
+- the frequency counts per day with a value, times 365.25 days: Addor et al.'s code (sum(hf) / sum(avail_data) * 365.25, with lf for the low flows); the codes of CAMELS-DE and CAMELS-PL divide by every day of their frame, the days without a value too
 - an event is a run of consecutive days beyond the threshold, and a day without a value ends it, as in the code of CAMELS-DE; Addor et al.'s code drops such days and joins the runs around them
 - the mean duration is the days beyond the threshold over the events; a series without such a day has the frequency 0 and the duration 0, as the codes of CAMELS-US, CAMELS-DE and CAMELS-PL give them
 - the comparisons run on the values divided by the power of two that brings the largest into [1/2, 1): the same numbers for a series in any unit
@@ -4719,7 +4719,7 @@ Plain text: `a low-flow day has Q_t < 0.2 mean(Q); F = 365.25 N_l / n, n the day
 
 - a low-flow day has a flow strictly below 0.2 times the mean of the days with a value (Addor et al. 2017, Table 3, and the codes of CAMELS-DE and CAMELS-PL; Westerberg and McMillan 2015, Table 2: 'lower than'); the code of CAMELS-US takes <=
 - the mean is the sum of the days with a value, exactly rounded once (math.fsum), over their number
-- the frequency counts per day with a value, times 365.25 days: Addor et al.'s code (sum(hf) / sum(avail_data) * 365.25); the codes of CAMELS-DE and CAMELS-PL divide by every day of their frame, the days without a value too
+- the frequency counts per day with a value, times 365.25 days: Addor et al.'s code (sum(hf) / sum(avail_data) * 365.25, with lf for the low flows); the codes of CAMELS-DE and CAMELS-PL divide by every day of their frame, the days without a value too
 - an event is a run of consecutive days beyond the threshold, and a day without a value ends it, as in the code of CAMELS-DE; Addor et al.'s code drops such days and joins the runs around them
 - the mean duration is the days beyond the threshold over the events; a series without such a day has the frequency 0 and the duration 0, as the codes of CAMELS-US, CAMELS-DE and CAMELS-PL give them
 - the comparisons run on the values divided by the power of two that brings the largest into [1/2, 1): the same numbers for a series in any unit
