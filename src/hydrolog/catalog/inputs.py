@@ -798,6 +798,19 @@ class Table:
         )
         return converted, declared
 
+    def numbers_or_as_read(
+        self, name: str, unit: str, *, option: str
+    ) -> NDArray[np.float64]:
+        """Read a column as :meth:`numbers_in`, beside a text that is no unit as it is.
+
+        For a column whose brackets may hold another remark: the system of the levels
+        (``stage_m [m a.s.l.]``) or of the times (``time_min [UTC]``).
+        """
+        declared = self.unit_of(name, option=option)
+        if declared is None or _unit(declared) is not None:
+            return self.numbers_in(name, unit, option=option)[0]
+        return self.numbers(name, option=option)
+
     def dates(self, name: str, *, option: str | None = None) -> NDArray[np.datetime64]:
         """Read a column as ISO dates.
 
@@ -2027,7 +2040,8 @@ def table_hydrograph(
         A table that is already read (:func:`read_table`); it may hold many discharge
         columns, one per hydrograph.
     time_column : str, optional
-        Column of the times [min]; default ``time_min``.
+        Column of the times [min]; default ``time_min``. A column that declares another
+        unit of time (``t [h]``) is converted.
     value_column : str, optional
         Column of the discharges [m3/s]; default ``discharge_m3s``. A column that
         declares another unit (``Q [l/s]``) is converted to m3/s, or refused when it
@@ -2055,7 +2069,7 @@ def table_hydrograph(
     values_name = table.resolve_column(
         value_column or DISCHARGE_COLUMN, option="value_column"
     )
-    times = table.numbers(times_name, option="time_column")
+    times = table.numbers_or_as_read(times_name, "min", option="time_column")
     values, _ = table.numbers_in(values_name, "m3/s", option="value_column")
     problem = check_table(times, values)
     if problem is not None:
@@ -2106,7 +2120,8 @@ def load_hydrograph(
         CSV or JSON file (see :func:`read_table`); the file that a ``route`` command
         writes with ``output`` is one.
     time_column : str, optional
-        Column of the times [min]; default ``time_min``.
+        Column of the times [min]; default ``time_min``. A column that declares another
+        unit of time (``t [h]``) is converted.
     value_column : str, optional
         Column of the discharges [m3/s]; default ``discharge_m3s``.
 
@@ -2205,6 +2220,29 @@ def _stage_column(table: Table) -> str | None:
         return None
 
 
+def _storage_numbers(table: Table, column: str) -> NDArray[np.float64]:
+    """Return the storage of a rating file, refused in another unit than m3.
+
+    Nogat's units table of this release has no unit of volume to convert from.
+    """
+    declared = table.unit_of(column)
+    if declared not in (None, "m3", "m³"):
+        raise InvalidParameterError(
+            f"{table.source}: the column {column!r} is in {declared}; the storage is "
+            "read in m3",
+            details={
+                "option": "rating_file",
+                "reason": "unit_mismatch",
+                "unit": declared,
+                "expected": "m3",
+                "path": str(table.source),
+                "column": column,
+            },
+            hint="Give the storage in m3.",
+        )
+    return table.numbers(column, option="rating_file")
+
+
 def _rating_from_table(table: Table) -> Rating:
     columns = {
         "storage_m3": table.resolve_column("storage_m3", option="rating_file"),
@@ -2214,9 +2252,15 @@ def _rating_from_table(table: Table) -> Rating:
     if stage_name is not None:
         columns["stage_m"] = stage_name
     values = {
-        name: table.numbers(column, option="rating_file")
-        for name, column in columns.items()
+        "storage_m3": _storage_numbers(table, columns["storage_m3"]),
+        "outflow_m3s": table.numbers_in(
+            columns["outflow_m3s"], "m3/s", option="rating_file"
+        )[0],
     }
+    if stage_name is not None:
+        values["stage_m"] = table.numbers_or_as_read(
+            stage_name, "m", option="rating_file"
+        )
     problem = check_rating(
         values["storage_m3"], values["outflow_m3s"], values.get("stage_m")
     )
@@ -2271,7 +2315,9 @@ def load_rating(
         If the source is ambiguous or incomplete (``details.reason`` ``one_of``),
         ``stage_m`` is given with ``rating_file`` (``details.reason`` ``conflict``),
         or the inline table breaks a rule (``details.option`` the column,
-        ``details.reason`` as in :func:`~hydrolog.routing.level_pool.check_rating`).
+        ``details.reason`` as in :func:`~hydrolog.routing.level_pool.check_rating`),
+        or a column of the file declares a unit that does not convert to m3, m3/s or m
+        (``unit_mismatch``).
     NotFoundError
         If ``rating_file`` does not exist.
     InputDataError
@@ -2624,8 +2670,9 @@ def _curve_of_document(path: Path, document: object) -> Mapping[Any, Any] | None
 def _curve_of_table(table: Table) -> dict[float, float]:
     """Return the curve of the columns ``duration_min`` and ``depth_mm`` of a table."""
     source = _Source(path=table.source)
-    durations = table.numbers(DURATION_COLUMN)
-    depths = table.numbers(DEPTH_COLUMN)
+    option = "depth_duration_file"
+    durations = table.numbers_or_as_read(DURATION_COLUMN, "min", option=option)
+    depths, _ = table.numbers_in(DEPTH_COLUMN, "mm", option=option)
     if not len(durations):
         source.fail("the curve has no point", reason="empty")
     curve: dict[float, float] = {}
@@ -2669,7 +2716,8 @@ def load_depth_duration(
     depth_duration_mm : Mapping, optional
         Inline curve: duration [min] (a JSON object key) -> depth [mm].
     depth_duration_file : str or os.PathLike, optional
-        CSV with the columns ``duration_min`` and ``depth_mm``, or JSON: such a table
+        CSV with the columns ``duration_min`` and ``depth_mm`` (converted from the
+        units they declare, ``depth_mm [cm]``), or JSON: such a table
         (records or columns), an object of duration -> depth, or an object with that
         object as ``depth_duration_mm`` or ``result.depth_duration_mm`` (a result
         envelope). The providers' lines of the file (attribution columns or fields)

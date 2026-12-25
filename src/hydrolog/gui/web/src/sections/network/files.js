@@ -15,9 +15,12 @@
 // The section keeps each file's text by its name (state.js `files`), so a reload computes
 // as before; a node names its rating file by the name, or a path whose last part it is.
 
+import { declaredUnit, toUnit } from "../../column-units.js";
 import { exact, inputText, plural } from "../../format.js";
 import { t } from "../../labels/common.js";
 import { network as texts } from "../../labels/network.js";
+import { formTexts } from "../../labels/options.js";
+import { unitLabel } from "../../labels/units.js";
 
 /** A number of a cell as Hydrolog reads it (catalog/inputs.py `_NUMBER`). */
 const NUMBER = /^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:[eE][+-]?\d+)?$/;
@@ -523,6 +526,23 @@ function numbers(table, column) {
 }
 
 /**
+ * A column of a table as numbers in a unit (Table.numbers_in): converted from the unit its
+ * name declares, refused when that is none of the quantity.
+ *
+ * @param {{data: object}} table the table
+ * @param {string} column the column's name in the file
+ * @param {"m3/s"|"m"|"m3"|"min"} unit the unit
+ * @returns {number[]} the numbers, NaN for a missing cell
+ * @throws {FileProblem} when a cell is not a number or the unit does not convert
+ */
+function numbersIn(table, column, unit) {
+  const values = numbers(table, column);
+  const convert = toUnit(declaredUnit(column), unit);
+  if (!convert) throw problem("unit_mismatch", formTexts.unitMismatch, { column, unit: declaredUnit(column), expected: unitLabel(unit) });
+  return values.map(convert);
+}
+
+/**
  * The index of the first item that is true.
  *
  * @param {number} length the count of items
@@ -548,7 +568,8 @@ export function ratingOf(table) {
   const columns = { storage_m3: resolveColumn(table, "storage_m3"), outflow_m3s: resolveColumn(table, "outflow_m3s") };
   // a table without a stage column has none; one whose name matches several columns is refused
   if (matchingColumns(table, "stage_m").length) columns.stage_m = resolveColumn(table, "stage_m");
-  const values = Object.fromEntries(Object.entries(columns).map(([name, column]) => [name, numbers(table, column)]));
+  const units = { storage_m3: "m3", outflow_m3s: "m3/s", stage_m: "m" };
+  const values = Object.fromEntries(Object.entries(columns).map(([name, column]) => [name, numbersIn(table, column, units[name])]));
   const names = Object.keys(values);
   const rows = values.storage_m3.length;
   if (rows < 2) throw problem("too_short", texts.read.tooShortRating, { column: columns.storage_m3 });
@@ -592,8 +613,8 @@ export function ratingOf(table) {
 export function hydrographOf(table, timeColumn, valueColumn) {
   const timeName = resolveColumn(table, timeColumn || "time_min");
   const valueName = resolveColumn(table, valueColumn || "discharge_m3s");
-  const times = numbers(table, timeName);
-  const values = numbers(table, valueName);
+  const times = numbersIn(table, timeName, "min");
+  const values = numbersIn(table, valueName, "m3/s");
   const count = times.length;
   if (count < 2) throw problem("too_short", texts.read.tooShortHydrograph, { column: timeName });
   for (const [column, list] of [
