@@ -5,6 +5,34 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.17.1] - 2026-12-25
+
+A patch for those who compute from files whose columns are in other units than Hydrolog's own, for example a rating file in l/s or a hydrograph with its times in hours. Hydrolog took such numbers as if they were in its own unit, most often without a word, and the result was wrong.
+
+**After the upgrade, compute again** each result that came from:
+
+- a rating file (`route level-pool`, a reservoir of `route network`) whose discharges are not in m³/s, whose stages are not in m or whose storages are not in m³;
+- a hydrograph or inflows file of a `route` command whose times are not in minutes, for example `t [h]`;
+- a depth-duration file whose durations are not in minutes or whose depths are not in mm;
+- a segments file of `network stats` whose lengths are not in km;
+- a file opened in the web GUI whose column names another unit than the field, for example `Q [l/s]`.
+
+A file without units in its header, or in Hydrolog's own units, gives the same result as before. Storages in another unit than m³ are refused now: convert them in the file. The table below gives the units and the commands.
+
+### Fixed
+
+**The unit in the header of a column is heeded in every file with columns.** Some readers passed it over without a notice and took the numbers in their own unit. **Compute again what was computed from a file whose header has another unit than the one in the table.** A file without units, or in these, gives the same result.
+
+| File | Column, its unit | Read wrongly, for example | `computation_version` |
+|---|---|---|---|
+| `--rating-file`, `rating_file` of a node | `storage_m3` m3, `outflow_m3s` m3/s, `stage_m` m | `outflow_m3s [l/s]` a thousand times too much, since 0.8.0 | `route level-pool`, `route network` 4 |
+| `--input-file` of `route`, `--inflows-file` | the times, min | `t [h]` as minutes, since 0.8.0 | `route lag`, `muskingum`, `muskingum-cunge`, `cascade`, `level-pool`, `network` 4 |
+| `--depth-duration-file` | `duration_min` min, `depth_mm` mm | `depth_mm [cm]` ten times too little, since 0.9.0 | `precip hyetograph` 2, `hydrograph generate`, `report generate` 4 |
+| `--segments-file` | `length_km` km | `length_km [m]` a thousand times too much, since 0.8.0 | `network stats` 3 |
+
+- A unit of the same quantity is converted. One of another quantity is refused (`validation_error`, `details.reason` `unit_mismatch`), and so is a text that is no known unit, but beside a stage, a time or a duration (`stage_m [m a.s.l.]`, `time_min [UTC]`), where it changes nothing, as before. A storage is read in m3 alone: `storage_m3 [dam3]` is refused.
+- **The web GUI heeds the units of the columns it reads itself**, by the same rules. It sends the numbers without the name of their column, so `Q [l/s]` was taken as m3/s: in „Sieć” (a rating file, an inflows file, the table of a node), in „Wszystkie polecenia” and „Hydrogram” (every list read from a CSV file, a station's file) and in „Statystyka”, whose charts and quantiles are in m³/s; also the `unit` of a series document or a hand-off. `hydrometrics rating-curve` gave a curve a thousand times too high without a notice; `stats runoff-volume`, `regime`, `baseflow` and `low-flow-sequences` only said that the series has no unit. The form names a station's column it converted.
+
 ## [0.17.0] - 2026-12-24
 
 ### Added
@@ -1945,3 +1973,4 @@ Requires optional dependencies: `pip install hydrolog[visualization]`
 | **0.15.0** | 2026-12-19 | BREAKING: the fifteen `stats` and `meteo` aliases of 0.14.x and the dependency on Meteorolog removed (Nogat ECO-108, [ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)); a series read in the unit it declares, `health` of the GUI and the server; Szkarpawa 0.5.0, Statystyk 0.2.2 and Obserwator 3.11.1 pinned by tag, Obserwator's range `>=3.11.1,<4`; Nogat release set candidate-26 |
 | **0.16.0** | 2026-12-23 | The library as public API; the interface snapshot `interface/`; Szkarpawa 0.6.0, Statystyk 0.3.0 and Obserwator 3.12.0 pinned by tag, Obserwator's range `>=3.12.0,<4` |
 | **0.17.0** | 2026-12-24 | BREAKING: loam, silt loam and silt in soil group C, a hydrological year from 300 days with a value, `precip pmaxtp` and the dependency on Obserwator removed, keys from files only; Szkarpawa 0.7.0 and Statystyk 0.4.0 pinned by tag |
+| **0.17.1** | 2026-12-25 | The unit in the header of a column heeded in every file with columns: results from files in other units are to be computed again |

@@ -12,7 +12,7 @@
 
 import { ChoiceField, CheckField } from "../../controls/choice-field.js";
 import { NumberField } from "../../controls/number-field.js";
-import { readTable, SeriesField } from "../../controls/series-field.js";
+import { columnConversion, readTable, SeriesField } from "../../controls/series-field.js";
 import { TextField } from "../../controls/text-field.js";
 import { splitReason } from "../../controls/field.js";
 import { inputText, parseNumber } from "../../format.js";
@@ -250,7 +250,12 @@ function TableEditor({ table, rows, onRows, error, prefix, label }) {
         setNote({ error: true, text: t(texts.table.noColumns, { columns: table.columns.slice(0, 2).map((column) => column.name).join(", ") }) });
         return;
       }
-      onRows(read.rows.map((row) => indices.map((index) => (index >= 0 && row[index] !== undefined ? inputText(parseNumber(row[index])) || row[index] : ""))));
+      const converts = indices.map((index, at) => (index >= 0 ? columnConversion(read, index, table.columns[at].field.unit) : null));
+      const cellText = (cell, convert) => {
+        const number = parseNumber(cell);
+        return (number === null ? "" : inputText(convert(number))) || cell;
+      };
+      onRows(read.rows.map((row) => indices.map((index, at) => (index >= 0 && row[index] !== undefined ? cellText(row[index], converts[at]) : ""))));
       setNote({ text: t(texts.table.read, { name: file.name, rows: read.rows.length }) });
     } catch (failure) {
       setNote({ error: true, text: t(texts.table.readFailed, { message: String((failure && failure.message) || failure) }) });
