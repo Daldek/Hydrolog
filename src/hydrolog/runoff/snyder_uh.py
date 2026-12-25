@@ -933,9 +933,37 @@ def _root_bracketed(x: Values) -> bool:
     )
 
 
-def _count(x: Values) -> int | None:
-    """Return the number of ordinates, or None where float64 cannot hold the grid."""
-    step, total = x.real("timestep_min"), x.real("total_duration_min")
+def _whole_length(
+    area_km2: float, time_to_peak_min: float, peak_m3_per_s: float
+) -> float:
+    """Return the time by which 99.99 % of the curve's volume has passed [min].
+
+    In x = t / tpR the curve is proportional to x^K exp(-K x), the density of the
+    gamma distribution of the shape K + 1 and the rate K: the share of the volume
+    before x is P(K + 1, K x). tpR where no curve of 1 mm has the peak.
+    """
+    if not _bracketed(area_km2, time_to_peak_min, peak_m3_per_s):
+        return time_to_peak_min
+    exponent = _exponent(area_km2, time_to_peak_min, peak_m3_per_s)
+    quantile = float(gammaincinv(exponent + 1.0, 1.0 - _TAIL_VOLUME))
+    return time_to_peak_min * quantile / exponent
+
+
+def _volume_length(x: Values) -> float:
+    """Return the length the volume is counted to: T, at least the recession's end."""
+    return max(
+        x.real("total_duration_min"),
+        _whole_length(
+            x.real("area_km2"),
+            x.real("time_to_peak_min"),
+            x.real("peak_discharge_m3s"),
+        ),
+    )
+
+
+def _count(x: Values, total: float) -> int | None:
+    """Return the ordinates of a length, or None where float64 cannot hold the grid."""
+    step = x.real("timestep_min")
     try:
         count = max(math.ceil(total / step), 1) + 1
     except OverflowError:  # a quotient of inf
@@ -952,7 +980,7 @@ def _count(x: Values) -> int | None:
 
 def _grid_representable(x: Values) -> bool:
     """Return whether the precondition grid_representable holds."""
-    return _count(x) is not None
+    return _count(x, _volume_length(x)) is not None
 
 
 def _shape(x: Values) -> dict[str, object]:
@@ -965,26 +993,33 @@ def _shape(x: Values) -> dict[str, object]:
     area, step = x.real("area_km2"), x.real("timestep_min")
     tp, peak = x.real("time_to_peak_min"), x.real("peak_discharge_m3s")
     exponent = _exponent(area, tp, peak)
-    times = np.arange(cast(int, _count(x)), dtype=np.float64) * step
+    whole = cast(int, _count(x, _volume_length(x)))
+    times = np.arange(whole, dtype=np.float64) * step
     ratio = times[1:] / tp
     log_shape = exponent * (np.log(ratio) + 1.0 - ratio)
     weights = np.zeros_like(times)
     weights[1:] = np.exp(log_shape - log_shape.max())
     volume_m3 = convert(area, "km2", "m2") * convert(1.0, "mm", "m")
     scale = volume_m3 / (convert(step, "min", "s") * math.fsum(weights))
+    count = cast(int, _count(x, x.real("total_duration_min")))
     return {
         "shape_exponent": exponent,
-        "times_min": times,
-        "ordinates_m3s": weights * scale,
+        "times_min": times[:count],
+        "ordinates_m3s": weights[:count] * scale,
     }
 
 
 def _shape_volume(x: Values, out: Values) -> float:
-    """Return the depth the ordinates hold over the watershed, less 1 mm."""
+    """Return the depth the ordinates hold over the watershed, less 1 mm.
+
+    Of a hydrograph cut before the end of its recession, only what exceeds 1 mm.
+    """
     seconds = convert(x.real("timestep_min"), "min", "s")
     volume_m3 = math.fsum(out.array("ordinates_m3s")) * seconds
     per_mm_m3 = convert(x.real("area_km2"), "km2", "m2") * convert(1.0, "mm", "m")
-    return volume_m3 / per_mm_m3 - 1.0
+    excess = volume_m3 / per_mm_m3 - 1.0
+    whole = x.real("total_duration_min") >= _volume_length(x)
+    return excess if whole else max(excess, 0.0)
 
 
 _KZGW_SHAPE: Final = {
@@ -1207,9 +1242,9 @@ SNYDER_SHAPE: Final = FormulaSpec(
             name="grid_representable",
             cls="precondition",
             check=_grid_representable,
-            text="the grid has at most a million ordinates, and float64 holds (T + "
-            "dt) / tpR and, as a normal number, the ordinate of 1 mm on one step, A x "
-            "1 mm / dt",
+            text="the grid, to T and at least to 99.99 % of the curve's volume, has at "
+            "most a million ordinates, and float64 holds its length over tpR and, as a "
+            "normal number, the ordinate of 1 mm on one step, A x 1 mm / dt",
             source=ORDINATES_SOURCE,
             satisfied={"timestep_min": 60.0},
             violated={"timestep_min": 1.0e-3},
@@ -1251,7 +1286,7 @@ SNYDER_SHAPE: Final = FormulaSpec(
             Conservation(
                 name="unit_volume",
                 text="the ordinates hold 1 mm over the watershed, sum(q_k) dt = A x 1 "
-                "mm",
+                "mm, and less when T ends before 99.99 % of the curve's volume",
                 residual=_shape_volume,
                 tolerance=Tolerance(
                     abs=1e-12,
@@ -1285,13 +1320,14 @@ SNYDER_SHAPE: Final = FormulaSpec(
         "curve (KZGW 2017 fig. 6.1; HEC-HMS fits a Clark unit hydrograph instead); "
         "Asquith and Roussel (2007) give the curve and its volume"
     ),
-    formula_version=1,
+    formula_version=2,
     status="oracle only",
     conventions=(
         "times from the beginning of the rainfall, in min; ordinates in m3/s per mm",
         (
             "the ordinates are the curve at the step times, rescaled to hold exactly 1 "
-            "mm: the sampling and the part beyond T would change the volume"
+            "mm to T and at least to 99.99 % of the curve's volume: the sampling would "
+            "change it; a shorter T cuts the hydrograph and does not raise it"
         ),
         (
             "SnyderUH takes tpR and qpR of the spec snyder for the duration, and T, "
@@ -1715,14 +1751,7 @@ class SnyderUH:
         found = self.parameters(duration_min)
         tp, qp = found.time_to_peak_min, found.peak_discharge_m3s
         if total_duration_min is None:
-            # In x = t / tpR the curve is proportional to x^K exp(-K x), the density
-            # of the gamma distribution of the shape K + 1 and the rate K: the share
-            # of the volume before x is P(K + 1, K x)
-            total_duration_min = tp
-            if _bracketed(self.area_km2, tp, qp):
-                exponent = _exponent(self.area_km2, tp, qp)
-                quantile = gammaincinv(exponent + 1.0, 1.0 - _TAIL_VOLUME)
-                total_duration_min = tp * float(quantile) / exponent
+            total_duration_min = _whole_length(self.area_km2, tp, qp)
         shape = snyder_shape(self.area_km2, tp, qp, timestep_min, total_duration_min)
         duration = found.standard_duration_min if duration_min is None else duration_min
         return SnyderUHResult(

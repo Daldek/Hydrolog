@@ -42,9 +42,11 @@ from hydrolog.soil.hsg import (
 
 __all__ = ["HsgRasterResult", "hsg_from_rasters", "hsg_statistics"]
 
-# Statistics area: each cell is split into _SUBCELLS x _SUBCELLS parts to measure its
-# share inside the bbox (precision 1 % of a cell).
+# Statistics area: where the bbox is not along the cells, each cell is cut into
+# _SUBCELLS x _SUBCELLS parts to measure its share inside (in steps of 1 % of a cell).
 _SUBCELLS = 10
+# A bbox edge this close to a cell's edge lies on it [cells]: the last digits of metres.
+_ON_EDGE = 1e-9
 # Upper bound of the sub-cell mask of one block of rows [pixels]; the bbox window is
 # processed in blocks so that a large raster does not need one huge mask.
 _MAX_BLOCK_SUBCELLS = 50_000_000
@@ -577,6 +579,15 @@ def _bbox_outline(
     return xs, ys
 
 
+def _parts_inside(
+    first: int, last: int, low: float, high: float
+) -> NDArray[np.float64]:
+    """Return the part of each cell of an axis that lies from ``low`` to ``high``."""
+    edges = np.arange(first, last + 1, dtype=np.float64)
+    inside = np.minimum(edges[1:], high) - np.maximum(edges[:-1], low)
+    return np.asarray(np.clip(inside, 0.0, 1.0), dtype=np.float64)
+
+
 def _bbox_shares(
     src: Any,
     pyproj: Any,
@@ -586,7 +597,9 @@ def _bbox_shares(
     """
     Share (0-1) of every raster cell inside ``bbox``, for the cells it can touch.
 
-    The bbox outline (densified edges) is transformed to the raster CRS and
+    A bbox in the raster's CRS, on a raster that is not rotated, runs along the cells:
+    the share is the product of the parts of the row and of the column inside.
+    Otherwise the bbox outline (densified edges) is transformed to the raster CRS and
     rasterized on a grid ``_SUBCELLS`` times finer; the share of a cell is the part
     of its sub-cells inside. Only the window of the raster that the outline can
     touch is evaluated (in blocks of rows), so the work and memory depend on the
@@ -625,12 +638,29 @@ def _bbox_shares(
         )
 
     cols, rows = ~src.transform * (xs, ys)
+    along = src.transform.b == src.transform.d == 0.0 and (
+        bbox_crs is None
+        or pyproj.CRS.from_user_input(bbox_crs).equals(
+            pyproj.CRS.from_wkt(src.crs.to_wkt()), ignore_axis_order=True
+        )
+    )
+    if along:
+        cols, rows = (
+            np.where(np.abs(x - np.round(x)) <= _ON_EDGE, np.round(x), x)
+            for x in (cols, rows)
+        )
     first_col = max(math.floor(float(cols.min())), 0)
     last_col = min(math.ceil(float(cols.max())), src.width)
     first_row = max(math.floor(float(rows.min())), 0)
     last_row = min(math.ceil(float(rows.max())), src.height)
     if first_col >= last_col or first_row >= last_row:
         return (0, 0, 0, 0), np.zeros((0, 0), dtype=np.float64)
+
+    if along:
+        return (first_row, last_row, first_col, last_col), np.outer(
+            _parts_inside(first_row, last_row, float(rows.min()), float(rows.max())),
+            _parts_inside(first_col, last_col, float(cols.min()), float(cols.max())),
+        )
 
     n_cols = last_col - first_col
     ring = [(float(x), float(y)) for x, y in zip(xs, ys, strict=True)]

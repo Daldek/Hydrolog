@@ -40,6 +40,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`uh clark` and `uh snyder` with a `--total-duration-min` shorter than the response cut the hydrograph instead of raising it.** The ordinates were rescaled to hold 1 mm within the given length, whatever it was: Clark's peak for tc 60 min and R 30 min rose from 11.6 to 19.7 m³/s per mm at 60 min (+70 %), Snyder's with a lag of 354 min from 1.37 to 37 (27 times). They now keep the ordinates of the whole hydrograph, as `uh nash` does, with its notice `uh_volume_incomplete`. The default length and every length beyond the response give the numbers they gave; `hydrograph generate` always took the whole response. Recompute a result stored with a shorter length. `formula_version` 2 of `clark` and `snyder_shape`, `computation_version` 3 of the two commands. Releases up to 0.17.3 are affected.
+- **`urban_fraction` of `uh nash` is the fraction of impervious area.** The help of the option called it the built-up share of the area, which is larger: with 0.64 built up where 0.32 is impervious the lag comes out 30 % and K 13 % too short. The equations and the formula reference had the right definition; the numbers for a given U do not change. The report says it too.
+- **`soil hsg-stats` with a `--bbox` along the cells of the raster gives the exact areas.** The share of a cell cut by an edge was counted in steps of 10 %, so a box of 10 by 10 cells was up to 2 % and one of 2 by 2 cells up to 11 % off. A box in another CRS is measured as before. `computation_version` 3.
 - The JSON of Obserwator's `series export --format json` (`obserwator-series-export/1`) loads
   as its CSV does, with the units and the providers' lines. The options said „CSV or JSON” of
   that export, but its JSON was refused (`data_error`, `shape`).

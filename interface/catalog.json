@@ -8645,7 +8645,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Count cells, area [m2, ha] and share [%] of each group in an HSG raster (`soil hsg` or Kartograf), optionally inside `bbox`. The areas are true areas (on the ellipsoid) in every projection, the weights of `cn weighted`. Needs [raster]; a box outside the raster adds a warning to `notices`.",
       "effects": {
         "destructive": false,
@@ -11981,7 +11981,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Clark (1945) unit hydrograph: time-area translation plus a linear reservoir, in m3/s per mm. Use with tc from a `tc` command and R. Not for Nash or Snyder shapes. A rainfall D shorter than the step acts as D = step.",
       "effects": {
         "destructive": false,
@@ -12492,13 +12492,13 @@
           "unit": "h"
         },
         {
-          "description": "Urban regression: urbanization index U [-] (built-up share of the area, 0 <= U < 1); default 0.",
+          "description": "Urban regression: fraction of impervious area U [-], not the share of built-up land; 0 <= U < 1; default 0.",
           "examples": [
             0.05
           ],
           "i18n": {
             "pl": {
-              "description": "Regresja miejska: wskaźnik urbanizacji U [-] (udział powierzchni zabudowanej, 0 ≤ U < 1); domyślnie 0."
+              "description": "Regresja miejska: udział powierzchni nieprzepuszczalnych U [-], nie terenów zabudowanych; 0 ≤ U < 1; domyślnie 0."
             }
           },
           "max": 1,
@@ -12757,7 +12757,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Snyder (1938) synthetic unit hydrograph in m3/s per mm with its own lag equation. Use for ungauged catchments with known stream lengths. Does not use tc: do not feed it `tc` results; for tc-based shapes use `uh scs`.",
       "effects": {
         "destructive": false,
