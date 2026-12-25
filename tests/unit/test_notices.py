@@ -204,6 +204,7 @@ class TestLibraryWarnings:
             "negative_quantiles",
             "interval_not_computed",
             "incomplete_years",
+            "unit_not_read",
             "unknown_hyetograph_type",
             "uh_model_mismatch",
             "uh_substeps",
