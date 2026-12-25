@@ -48,6 +48,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   tag of a release that did not exist.
 - `route network --output-dir` waits up to a second for a program that holds an old table open on Windows, as every other output does, before it reports `output_unwritable`.
 
+### Changed
+
+- The code between two releases carries the development version `0.18.0.dev0` (Nogat REL-1.1); it
+  called itself 0.17.0, a release it is not. The install commands of the documents name the
+  last release until the next one.
+
 ## [0.17.1] - Unreleased
 
 ### Fixed
