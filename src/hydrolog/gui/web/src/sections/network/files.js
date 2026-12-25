@@ -25,6 +25,16 @@ const NUMBER = /^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:[eE][+-]?\d+)?$/;
 /** The `[unit]` a column's name may end with (`_UNIT_SUFFIX`). */
 const UNIT_SUFFIX = /\s*\[[^\]]*\]\s*$/;
 
+/** The text of that unit (`_DECLARED_UNIT`). */
+const DECLARED_UNIT = /\[([^\]]*)\]\s*$/;
+
+/** The units these columns convert from, as Hydrolog does: times the first number, over the second. */
+const UNITS = {
+  "m3/s": { "m3/s": [1, 1], "m³/s": [1, 1], "l/s": [1, 1000], "L/s": [1, 1000], "ft3/s": [28316846592, 1e12] },
+  m: { m: [1, 1], mm: [1, 1000], cm: [1, 100], km: [1000, 1], in: [254, 10000], ft: [3048, 10000], mi: [1609344, 1000] },
+  m3: { m3: [1, 1], "m³": [1, 1] },
+};
+
 /** The cells Hydrolog reads as a missing value (`_MISSING_TOKENS`, compared in lower case). */
 const MISSING = new Set(["", "nan", "na", "n/a", "null", "none"]);
 
@@ -523,6 +533,30 @@ function numbers(table, column) {
 }
 
 /**
+ * A column of a table as numbers in a unit (Table.numbers_in): converted from the unit its
+ * name declares, refused when that is none of the quantity.
+ *
+ * @param {{data: object}} table the table
+ * @param {string} column the column's name in the file
+ * @param {"m3/s"|"m"|"m3"} unit the unit
+ * @returns {number[]} the numbers, NaN for a missing cell
+ * @throws {FileProblem} when a cell is not a number or the unit does not convert
+ */
+function numbersIn(table, column, unit) {
+  const values = numbers(table, column);
+  const match = DECLARED_UNIT.exec(column);
+  const declared = match ? strip(match[1]) : "";
+  if (declared === "") return values;
+  if (!Object.hasOwn(UNITS[unit], declared)) {
+    // a text beside the stage that is no unit names the system of the levels
+    if (unit === "m" && !Object.hasOwn(UNITS["m3/s"], declared)) return values;
+    throw problem("unit_mismatch", texts.read.unitMismatch, { column, unit: declared, expected: unit });
+  }
+  const [times, over] = UNITS[unit][declared];
+  return values.map((value) => (value * times) / over);
+}
+
+/**
  * The index of the first item that is true.
  *
  * @param {number} length the count of items
@@ -548,7 +582,8 @@ export function ratingOf(table) {
   const columns = { storage_m3: resolveColumn(table, "storage_m3"), outflow_m3s: resolveColumn(table, "outflow_m3s") };
   // a table without a stage column has none; one whose name matches several columns is refused
   if (matchingColumns(table, "stage_m").length) columns.stage_m = resolveColumn(table, "stage_m");
-  const values = Object.fromEntries(Object.entries(columns).map(([name, column]) => [name, numbers(table, column)]));
+  const units = { storage_m3: "m3", outflow_m3s: "m3/s", stage_m: "m" };
+  const values = Object.fromEntries(Object.entries(columns).map(([name, column]) => [name, numbersIn(table, column, units[name])]));
   const names = Object.keys(values);
   const rows = values.storage_m3.length;
   if (rows < 2) throw problem("too_short", texts.read.tooShortRating, { column: columns.storage_m3 });
@@ -593,7 +628,7 @@ export function hydrographOf(table, timeColumn, valueColumn) {
   const timeName = resolveColumn(table, timeColumn || "time_min");
   const valueName = resolveColumn(table, valueColumn || "discharge_m3s");
   const times = numbers(table, timeName);
-  const values = numbers(table, valueName);
+  const values = numbersIn(table, valueName, "m3/s");
   const count = times.length;
   if (count < 2) throw problem("too_short", texts.read.tooShortHydrograph, { column: timeName });
   for (const [column, list] of [

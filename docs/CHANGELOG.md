@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - **`route level-pool` and `route network` heed the units in the header of a rating file; since 0.8.0 they were passed over.** `outflow_m3s [l/s]` was read as m3/s, a thousand times too much, and `storage_m3 [dam3]` as m3, a thousand times too little, without a warning; `stage_m [cm]` gave the peak stage in cm. The outflow and the stage are now converted. A storage in another unit than m3, an outflow in a unit that does not convert and a stage in a unit of another quantity are refused (`validation_error`, `details.reason` `unit_mismatch`). A text that is no unit beside the stage (`stage_m [m a.s.l.]`) changes nothing, as before. **Compute again what was routed with a rating file whose header has another unit than m3, m3/s and m.** Files without units, or in these, give the same results. `computation_version` 4 of both commands.
+- **The section „Sieć” of the web GUI heeds the units of the files it reads itself**, by the same rules: the rating file of a reservoir and the inflows file, whose column `A [l/s]` was read as m3/s too (since 0.11.0). The command line converts an inflows file since 0.15.0.
 
 ## [0.17.0] - 2026-12-24
 
