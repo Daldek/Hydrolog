@@ -944,7 +944,9 @@ command that computes in a unit of its own reads it: `stats runoff-volume`, `sta
 `stats baseflow` and `stats low-flow-sequences` with `--parameter Q` (discharge in m³/s; a
 `--threshold` is given in the series' unit and converted with it), the discharges of
 `hydrometrics rating-curve` (m³/s), the precipitation depths of `scs effective`, `hydrograph
-generate` and `report generate` (mm) and the hydrographs of the `route` commands (m³/s). A unit
+generate` and `report generate` (mm), the hydrographs of the `route` commands (the discharges in m³/s
+and the times in min), a rating file (m³, m³/s, m), a depth-duration file (min, mm) and the lengths of
+`network stats` (km). A unit
 that converts is converted by Nogat's units table (`l/s` to m³/s, `cm` or `m` to mm); one that
 does not is refused with `validation_error`, `details.reason` `unit_mismatch` (`unit`, the
 declared one, and `expected`); a column without a unit, and the inline `values` of these stats
@@ -952,8 +954,8 @@ commands, are taken in the command's unit with the warning `unit_assumed` (`deta
 `details.column`, null inline). A column named with the suffix of the unit (`discharge_m3s` or
 `discharge_m3_per_s`, `precipitation_mm`), inline values whose option has a unit (`scs effective
 --depths-mm`, `--discharges-m3-per-s`) and the hydrograph columns of the `route` commands, which they declare in
-m³/s, need no warning. In a rating file a text of the storage or the stage
-that is no known unit (`stage_m [m a.s.l.]`) converts nothing and has the notice `unit_not_read`. The commands whose results are in the series' own unit (`stats
+m³/s, need no warning. A text beside a storage, a stage, a time or a duration
+that is no known unit (`stage_m [m a.s.l.]`, `time_min [UTC]`) converts nothing and has the notice `unit_not_read`. The commands whose results are in the series' own unit (`stats
 characteristic`, `stats low-flow`, `stats low-flow-sequences --parameter H`, `hydrometrics
 water-level-zones`) convert nothing and state that unit in the result's `unit` (the levels'
 in `level_unit` of `hydrometrics rating-curve`), `null` when the input declares none.

@@ -33,7 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `--bbox` of `soil hsg-stats` without `--crs` is still read in the CRS of the raster, with the notice `crs_assumed`; 0.20.0 needs `--crs` with it.
 - `--attribution` takes a line per flag and never splits it at commas.
 - A person at the command line reads the errors and the notices in Polish or English (`--lang`). Notices go to stderr.
-- **The notices of the routing models have their numbers in `details`**: `tail_extended` (`extension_min`), `tail_truncated`, `lag_interpolated`, `timestep_refined`, `substeps_added`, `subreaches_adjusted`, `accuracy_limit` and `diffusion_dominated`. In `route network` a warning of Hydrolog of a node has its details beside `node_id`. A few messages are worded anew. `computation_version` 4 of `route lag`, `muskingum`, `muskingum-cunge`, `cascade`, `level-pool` and `network`; the hydrographs are the same. `--json` is one compact line.
+- **The notices of the routing models have their numbers in `details`**: `tail_extended` (`extension_min`), `tail_truncated`, `lag_interpolated`, `timestep_refined`, `substeps_added`, `subreaches_adjusted`, `accuracy_limit` and `diffusion_dominated`. In `route network` a warning of Hydrolog of a node has its details beside `node_id`. A few messages are worded anew. `computation_version` 5 of `route lag`, `muskingum`, `muskingum-cunge`, `cascade`, `level-pool` and `network`; the hydrographs are the same. `--json` is one compact line.
 - No result changes: every value of the reference corpus is the one recorded before.
 
 ### Names of fields: read by the old and the new ones ([ADR-0090](decisions/0090-documents-are-open-and-read-by-both-names.md), Nogat DAT)
@@ -47,13 +47,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- **The units in the header of a rating file are heeded**: `outflow_m3s [l/s]`, `storage_m3 [dam3]` and `stage_m [cm]` are converted, and a unit of another quantity is refused (`unit_mismatch`). A text of the storage or the stage that is no known unit (`stage_m [m a.s.l.]`) leaves the numbers as they are, with the new notice `unit_not_read`. The numbers were taken in m3, m3/s and m whatever the header said, since 0.8.0: **compute again what was routed with a rating file that has another unit in its header.**
+- **A storage in another unit of volume is converted** (`storage_m3 [dam3]`, `[hm3]`; 0.17.1 refuses it), in the command line and in the web GUI. **A text beside a storage, a stage, a time or a duration that is no known unit** (`stage_m [m a.s.l.]`, `time_min [UTC]`) leaves the numbers as they are, with the new notice `unit_not_read`. The other units are heeded since 0.17.1, below.
 - **`soil texture`, `soil hsg` and the functions of `hydrolog.soil`: percent with decimals on a limit of the texture classes have the class of the Soil Survey Manual** (`usda_texture`, `formula_version` 1 → 2; `computation_version` of `soil texture` 3 → 4, of `soil hsg` 2 → 3). 5.4 % clay with 87.7 % sand and 6.9 % silt lies on the limit and is loamy sand („15 or more”); some such samples fell on the other side by the rounding of their binary values: of the 501,501 compositions in tenths of a percent 36 (30 in another soil group), and 794 (412) in a `float32` raster. **Whole amounts, the g/kg of SoilGrids among them, keep their class.** Compute again samples and rasters given in percent with decimals ([ADR-0066](decisions/0066-the-soil-texture-and-hsg-tables-as-data.md), erratum of 2026-12-25).
 
 ### Documentation
 
 - **The handbook's examples hold only open and assumed data.** The files of IMGW-PIB (Kaczawa, Czarna Woda, Nysa Kłodzka, the rain of September 2024) and the depths of the PMAXTP atlas are gone from [`docs/podrecznik/dane/`](podrecznik/dane/README.md) and from chapters 2 to 6, 8, 9 and 12: their providers do not release them for every use, and the handbook is CC BY 4.0. The gauges are now ČHMÚ's Vidnava on the Vidnavka, a tributary of the Nysa Kłodzka, and Mírovka on the Šlapanka, the temperatures those of Šumperk (CC BY 4.0). The design rain is an assumed 100 mm in 12 h with an assumed depth-duration curve, marked as such: the design hydrograph of Kamiennik now peaks at 50.33 m³/s, not 52.36. Every number was computed again. To repeat an old example, fetch its data with Obserwator (`series export`, `pmaxtp fetch`) on the provider's terms; the commands read them as before.
 - The Euler type II examples of USAGE, INTEGRATION and the docstrings use an assumed depth-duration curve in place of the atlas's for Warsaw.
+
+## [0.17.1] - Unreleased
+
+### Fixed
+
+**The unit in the header of a column is heeded in every file with columns.** Some readers passed it over without a notice and took the numbers in their own unit. **Compute again what was computed from a file whose header has another unit than the one in the table.** A file without units, or in these, gives the same result.
+
+| File | Column, its unit | Read wrongly, for example | `computation_version` |
+|---|---|---|---|
+| `--rating-file`, `rating_file` of a node | `storage_m3` m3, `outflow_m3s` m3/s, `stage_m` m | `outflow_m3s [l/s]` a thousand times too much, since 0.8.0 | `route level-pool`, `route network` 4 |
+| `--input-file` of `route`, `--inflows-file` | the times, min | `t [h]` as minutes, since 0.8.0 | `route lag`, `muskingum`, `muskingum-cunge`, `cascade`, `level-pool`, `network` 4 |
+| `--depth-duration-file` | `duration_min` min, `depth_mm` mm | `depth_mm [cm]` ten times too little, since 0.9.0 | `precip hyetograph` 2, `hydrograph generate`, `report generate` 4 |
+| `--segments-file` | `length_km` km | `length_km [m]` a thousand times too much, since 0.8.0 | `network stats` 3 |
+
+- A unit of the same quantity is converted. One of another quantity is refused (`validation_error`, `details.reason` `unit_mismatch`), and so is a text that is no known unit, but beside a stage, a time or a duration (`stage_m [m a.s.l.]`, `time_min [UTC]`), where it changes nothing, as before. A storage is read in m3 alone: `storage_m3 [dam3]` is refused.
+- **The web GUI heeds the units of the columns it reads itself**, by the same rules. It sends the numbers without the name of their column, so `Q [l/s]` was taken as m3/s: in „Sieć” (a rating file, an inflows file, the table of a node), in „Wszystkie polecenia” and „Hydrogram” (every list read from a CSV file, a station's file) and in „Statystyka”, whose charts and quantiles are in m³/s; also the `unit` of a series document or a hand-off. `hydrometrics rating-curve` gave a curve a thousand times too high without a notice; `stats runoff-volume`, `regime`, `baseflow` and `low-flow-sequences` only said that the series has no unit. The form names a station's column it converted.
 
 ## [0.17.0] - 2026-12-24
 
