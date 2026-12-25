@@ -98,7 +98,7 @@ where = ["src"]
 include = ["hydrolog*"]
 
 [tool.setuptools.package-data]
-hydrolog = ["py.typed", "_data/agents/*.md", "_data/tables/*.csv", "schemas/*.json"]
+hydrolog = ["py.typed", "_data/*.json", "_data/agents/*.md", "_data/tables/*.csv", "schemas/*.json"]
 
 [tool.setuptools.dynamic]
 version = {attr = "hydrolog.__version__"}
