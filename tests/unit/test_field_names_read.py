@@ -134,14 +134,59 @@ class TestTheNetwork:
             assert new.to_dict()["result"] == old.to_dict()["result"]
             assert unknown(new) == []
 
-    def test_the_present_name_counts_where_both_stand(self):
+    @pytest.mark.parametrize("empty", ["discharge_m3_per_s", "discharge_m3s", None])
+    def test_two_names_with_one_value_or_a_null_are_one_field(self, empty):
         document = copy.deepcopy(NETWORK)
-        document["nodes"][0]["discharge_m3_per_s"] = [2, 18, 8, 2]
+        node = document["nodes"][0]
+        flows = node["discharge_m3s"]
+        node["discharge_m3_per_s"] = list(flows)
+        if empty is not None:
+            node[empty] = None
 
         network = RoutingNetwork.from_document(document)
 
-        flows = network.node("A").hydrograph.discharge_m3s
-        np.testing.assert_array_equal(flows, [2.0, 18.0, 8.0, 2.0])
+        read = network.node("A").hydrograph.discharge_m3s
+        np.testing.assert_array_equal(read, np.asarray(flows, dtype=float))
+
+    def test_two_names_with_different_values_are_refused(self, tmp_path):
+        document = copy.deepcopy(NETWORK)
+        document["nodes"][0]["discharge_m3_per_s"] = [2, 18, 8, 2]
+
+        for refused in (
+            lambda: RoutingNetwork.from_document(document),
+            lambda: route(document, tmp_path),
+        ):
+            with pytest.raises((InvalidParameterError, InputDataError)) as caught:
+                refused()
+            details = caught.value.details
+            assert details["reason"] == "names_disagree"
+            assert (details["field"], details["former"]) == (
+                "discharge_m3_per_s",
+                "discharge_m3s",
+            )
+
+    @pytest.mark.parametrize("epoch", [2000.0, 2023, "1986-2005"])
+    def test_the_epoch_of_the_heights_is_a_year_or_a_span_of_years(self, epoch):
+        document = copy.deepcopy(NETWORK)
+        area = next(
+            node["watershed"] for node in document["nodes"] if "watershed" in node
+        )
+        area.update(vertical_crs="EPSG:9651", vertical_epoch=epoch)
+
+        schema("hydrolog-network-1.schema.json").validate(
+            {**document, "nodes": renamed(document["nodes"])}
+        )
+        written = RoutingNetwork.from_document(document).to_document()
+
+        assert epoch in [
+            node["watershed"]["vertical_epoch"]
+            for node in written["nodes"]
+            if "watershed" in node
+        ]
+        area["vertical_epoch"] = [2000]
+        with pytest.raises(InvalidParameterError) as caught:
+            RoutingNetwork.from_document(document)
+        assert caught.value.details["reason"] == "wrong_type"
 
     def test_the_document_is_still_written_in_the_old_names(self):
         network = RoutingNetwork.from_document(renamed(NETWORK))

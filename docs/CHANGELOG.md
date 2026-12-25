@@ -40,7 +40,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **A field or column whose unit suffix changed is read by both names**: `discharge_m3_per_s` or `discharge_m3s`, `outflow_m3_per_s`, `initial_outflow_m3_per_s`, `reference_discharge_m3_per_s`, `forest_percent`, `urban_percent`, in a network, a watershed, a hydrograph table and a rating file. The new name counts where both stand. Hydrolog writes the old ones still, and its schemas name both, the old one `deprecated`.
 - **BREAKING: an unknown field of `hydrolog-network/1` and `hydrolog-series/1` is passed over**, with the notice `unknown_field`, which names it with its node; it was an error. **Migration:** a program that looked for the error reads the notice.
-- `hydrolog-series/1` may name `provider`, `station_code` (or `station`), `dataset`, `interval` and `provider_year`; a watershed `vertical_crs` and `vertical_epoch`, the system of its elevations.
+- `hydrolog-series/1` may name `provider`, `station_code` (or `station`), `dataset`, `interval` and `provider_year`; a watershed `vertical_crs` and `vertical_epoch` (`2000.0`, or the years `"1986-2005"`), the system of its elevations.
+- A field of a document under both names holds one value; two different ones are an error, `names_disagree`.
 - The objects of the library have the new names beside the old ones: `Hydrograph.discharge_m3_per_s`, `RouteResult.outflow_peak_m3_per_s`, `WatershedParameters.forest_percent`.
 - The hydrological year, its start and its length are Statystyk's functions; the results are the same.
 

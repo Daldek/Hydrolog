@@ -993,7 +993,10 @@
           "type": "string"
         },
         "vertical_epoch": {
-          "type": "string"
+          "type": [
+            "number",
+            "string"
+          ]
         }
       }
     },
