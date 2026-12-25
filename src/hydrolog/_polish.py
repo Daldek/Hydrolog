@@ -113,6 +113,13 @@ ERROR_TEXTS_PL: Final[Mapping[str, Sequence[tuple[str, str]]]] = {
         ),
         ("Kolumny pliku {path} mają różne jednostki: {units}", ""),
     ),
+    "thousands_separator": (
+        (
+            "Plik {path}, kolumna {column}: liczby mają i kropki, i przecinki, więc "
+            "{value} w wierszu {row} może mieć separator tysięcy",
+            "Zapisz liczby bez separatora tysięcy",
+        ),
+    ),
     "texture_sum": (
         (
             "Ił, piasek i pył dają razem {sum}, a powinny około 100 (procent) albo "

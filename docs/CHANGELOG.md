@@ -36,6 +36,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The notices of the routing models have their numbers in `details`**: `tail_extended` (`extension_min`), `tail_truncated`, `lag_interpolated`, `timestep_refined`, `substeps_added`, `subreaches_adjusted`, `accuracy_limit` and `diffusion_dominated`. In `route network` a warning of Hydrolog of a node has its details beside `node_id`. A few messages are worded anew. `computation_version` 5 of `route lag`, `muskingum`, `muskingum-cunge`, `cascade`, `level-pool` and `network`; the hydrographs are the same. `--json` is one compact line.
 - No result changes: every value of the reference corpus is the one recorded before.
 
+### Fixed
+
+What a file says against its use is no longer passed over ([ADR-0092](decisions/0092-what-a-file-says-against-its-use.md)). Every release so far did:
+
+- **A rain file whose rows are not `--timestep-min` apart** (`hydrograph generate`, `report generate`): the depths of an hourly file were taken as steps of 5 minutes, the default. The notice `step_not_of_the_file` tells it when the file has a column `time_min`, `time`, `date` or `datetime`, also for a gap in the rows. **Compute again what came from such a file without the step in the option.**
+- **A series in a unit of another quantity** is refused (`unit_mismatch`): `H [cm]` in `stats low-flow` and in `stats characteristic` without `--parameter H`, a discharge given as levels to `hydrometrics`.
+- A column with decimal points and a number such as `1,234` is refused (`thousands_separator`); it was read as 1.234.
+- A known unit in parentheses is read like one in brackets: `t (h)` was taken as minutes, `Q (l/s)` as m³/s.
+- `computation_version` rises by one for every other command that reads a table (`stats`, `hydrometrics`, `hydrograph generate`, `report generate`, `precip`, `scs effective`, `network stats`); no other result changes.
+
 ### Documentation
 
 - **The handbook's examples hold only open and assumed data.** The files of IMGW-PIB (Kaczawa, Czarna Woda, Nysa Kłodzka, the rain of September 2024) and the depths of the PMAXTP atlas are gone from [`docs/podrecznik/dane/`](podrecznik/dane/README.md) and from chapters 2 to 6, 8, 9 and 12: their providers do not release them for every use, and the handbook is CC BY 4.0. The gauges are now ČHMÚ's Vidnava on the Vidnavka, a tributary of the Nysa Kłodzka, and Mírovka on the Šlapanka, the temperatures those of Šumperk (CC BY 4.0). The design rain is an assumed 100 mm in 12 h with an assumed depth-duration curve, marked as such: the design hydrograph of Kamiennik now peaks at 50.33 m³/s, not 52.36. Every number was computed again. To repeat an old example, fetch its data with Obserwator (`series export`, `pmaxtp fetch`) on the provider's terms; the commands read them as before.
