@@ -13,16 +13,18 @@
 // LINE_COLUMNS: DEV-20.5's `attribution` and `terms_notice`, and Obserwator 3.0.x's
 // `attribution_source` and `attribution_processed`) and the fields `attribution` and
 // `terms_notice` of a JSON object or a hand-off are not data: they are the file's lines. A
-// column is named exactly or, when only one matches, without its unit in square brackets
-// ("Q" finds "Q [m3/s]"); a number takes a decimal dot or comma; an empty cell, NaN, NA,
+// column is named exactly or, when only one matches, without its unit in brackets
+// ("Q" finds "Q [m3/s]" and "Q (l/s)"); a number takes a decimal dot or comma; an empty cell, NaN, NA,
 // N/A, null and none are missing values, which the page leaves out with their dates and
 // years (the catalog's `values` holds numbers only), as Hydrolog leaves them out before an
 // analysis; dates are ISO YYYY-MM-DD (a midnight time ignored) and years whole numbers, both
 // strictly increasing. A problem is Polish (labels/series-file.js) and names the data row
 // (counted from 1 after the header, as Hydrolog counts it).
 
+import { isTime } from "./column-times.js";
+import { bareName, statedUnit } from "./column-units.js";
 import { LINE_COLUMNS } from "./attribution.js";
-import { declaredUnit } from "./column-units.js";
+import { thousandsCell } from "./format.js";
 import { t } from "./labels/common.js";
 import { seriesFile as texts } from "./labels/series-file.js";
 
@@ -51,9 +53,6 @@ const NUMBER = /^[+-]?(?:[0-9]+(?:[.,][0-9]*)?|[.,][0-9]+)(?:[eE][+-]?[0-9]+)?$/
 
 /** An ISO date, a midnight time part allowed. */
 const DATE = /^([0-9]{4})-([0-9]{2})-([0-9]{2})(?:[T ]00:00(?::00(?:\.0+)?)?)?$/;
-
-/** A unit in square brackets at the end of a column name. */
-const UNIT = /\s*\[[^\]]*\]\s*$/;
 
 /** The cells Hydrolog reads as missing values (lower case). */
 const MISSING = new Set(["", "nan", "na", "n/a", "null", "none"]);
@@ -195,7 +194,7 @@ const EOL = null;
  * @returns {string[][]} the records
  * @throws {SeriesFileError} when a cell is longer than Python's csv reads (FIELD_LIMIT)
  */
-function csvRecords(text, delimiter) {
+export function csvRecords(text, delimiter) {
   const records = [];
   let fields = [];
   let field = "";
@@ -326,7 +325,7 @@ function cellLines(cells) {
  *
  * @param {string} text the text
  * @returns {object} the table (readSeriesFile)
- * @throws {SeriesFileError} an empty file, duplicate names, a ragged row
+ * @throws {SeriesFileError} an empty file, no header, duplicate names, a ragged row
  */
 function tableFromCsv(text) {
   const lines = splitLines(text).filter((line) => strip(line));
@@ -336,6 +335,9 @@ function tableFromCsv(text) {
   if (!rows.length) throw new SeriesFileError(texts.empty, "empty");
   const header = rows[0].map(strip);
   const named = header.filter(Boolean);
+  if (named.length && named.every((name) => NUMBER.test(name) || isTime(name))) {
+    throw new SeriesFileError(texts.noHeader, "no_header", { details: { values: named } });
+  }
   const duplicates = [...new Set(named.filter((name, index) => named.indexOf(name) !== index))].sort();
   if (duplicates.length) {
     throw new SeriesFileError(t(texts.duplicateColumns, { columns: duplicates.join(", ") }), "duplicate_column", { details: { columns: duplicates } });
@@ -492,7 +494,12 @@ function tableFromSeries(payload, lines) {
       [variable, [...values]],
     ]),
     lines,
-    series: { value: variable, unit: payload.unit.trim() || null, date: step === "day" ? key : null, year: step === "year" ? key : null },
+    series: {
+      value: variable,
+      unit: payload.unit.trim() || null,
+      date: step === "day" ? key : null,
+      year: step === "year" ? key : null,
+    },
   };
 }
 
@@ -587,25 +594,18 @@ export function readSeriesFile(text, { name = "", json = false } = {}) {
 // --- columns and cells -------------------------------------------------------------------
 
 /**
- * A column's name without its unit in square brackets: "Qmax [m3/s]" gives "Qmax".
+ * The unit the numbers of a column are in (Table.unit_for): that of a station's series, else
+ * the one the column or the table states (column-units.js statedUnit).
  *
- * @param {string} name the name
- * @returns {string} the name without the unit
- */
-function withoutUnit(name) {
-  return String(name).replace(UNIT, "");
-}
-
-/**
- * The unit the numbers of a column are in (Table.unit_of): that of a station's series, else
- * the one in square brackets at the end of its name.
- *
- * @param {{series: object|null}} table the table
+ * @param {{series: object|null, columns: string[], cells: (column: string) => unknown[]}}
+ *   table the table
  * @param {string} column the column
- * @returns {string|null} the unit, null when the file declares none
+ * @param {string|null} unit the unit the numbers are needed in
+ * @returns {string|null} the unit, null when the file states none
  */
-export function unitOf(table, column) {
-  return table.series && column === table.series.value ? table.series.unit : declaredUnit(column);
+export function unitOf(table, column, unit) {
+  if (table.series && column === table.series.value) return table.series.unit;
+  return statedUnit(table.columns, table.cells, column, unit);
 }
 
 /**
@@ -619,7 +619,7 @@ export function unitOf(table, column) {
 function matching(name, columns) {
   if (columns.includes(name)) return [name];
   const wanted = strip(name);
-  return columns.filter((column) => column === wanted || withoutUnit(column) === wanted);
+  return columns.filter((column) => column === wanted || bareName(column) === wanted);
 }
 
 /**
@@ -643,7 +643,7 @@ export function resolveColumn(name, columns) {
  * @returns {string} the name, e.g. "Qmax" for "Qmax [m3/s]"
  */
 export function columnOption(column, columns) {
-  const short = withoutUnit(column);
+  const short = bareName(column);
   return short && short !== column && resolveColumn(short, columns) === column ? short : column;
 }
 
@@ -789,7 +789,13 @@ export function seriesOf(table, { valueColumn = null, dateColumn = null, yearCol
     value = table.columns[0];
   }
   const column = findColumn(table, value, "value_column");
-  const numbers = table.cells(column).map((cell, index) => {
+  const cells = table.cells(column);
+  const parted = thousandsCell(cells);
+  if (parted >= 0) {
+    const details = { column, row: parted + 1, value: strip(cells[parted]) };
+    throw new SeriesFileError(t(texts.thousands, { ...details, value: quoted(details.value) }), "thousands_separator", { option: "value_column", details });
+  }
+  const numbers = cells.map((cell, index) => {
     const number = cellNumber(cell);
     if (number === null) {
       const details = { column, row: index + 1, value: cell };

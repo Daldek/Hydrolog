@@ -563,6 +563,10 @@ export const formTexts = {
   columnN: "kolumna {n}",
   readFailed: "Nie udało się odczytać pliku: {message}",
   noNumbers: "Plik nie ma kolumny z liczbami",
+  unitConverted: "kolumna {column} przeliczona na {unit}",
+  unitNotRead: "kolumna {column}: „{declared}” to nie jest znana jednostka, wartości przyjęto w {unit}",
+  thousands: "kolumna „{column}” ma w liczbach i przecinki, i kropki, więc „{value}” w wierszu {row} może być zapisem z separatorem tysięcy; zapisz liczby bez niego",
+  missingCell: "kolumna „{column}” nie ma liczby w wierszu {row}; uzupełnij ją albo wybierz inną kolumnę",
   unitMismatch: "kolumna „{column}” jest w {unit}, a potrzebna jest jednostka przeliczalna na {expected}",
   noColumn: "— nie z pliku —",
   dateForms: ["data", "daty", "dat"],
@@ -570,7 +574,6 @@ export const formTexts = {
   stationDates: "{dates} z kolumny {column} pliku {file}",
   stationFile: "z pliku {file}",
   stationMissing: "pominięto {rows} bez wartości",
-  stationConverted: "kolumna {column} przeliczona na {unit}",
   effects: {
     offline: "bez sieci",
     network: "korzysta z sieci",

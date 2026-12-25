@@ -39,6 +39,7 @@ import math
 import random
 from typing import Any
 
+import numpy as np
 import pytest
 from szkarpawa.schemas import load
 
@@ -51,7 +52,7 @@ from hydrolog.routing import (
     structure_schematic,
 )
 from hydrolog.routing._layout import edge_route, layout
-from hydrolog.testing import example_network_document
+from hydrolog.testing import example_network_document, file_forms
 from tests.e2e.conftest import FIXTURES, Tab, kamiennik_inputs
 from tests.e2e.test_network import as_written
 from tests.e2e.test_network_subcatchment import CHOICES, RUNOFF_VALUES
@@ -3263,6 +3264,11 @@ SIEC_FILES: list[tuple[str, str, tuple[str, str] | None]] = [
     ("named.csv", "t,A\n0,1\n10,2\n", ("t", "A")),
     ("unnamed_time.csv", "t,A\n0,1\n10,2\n", ("", "A")),
     ("single.csv", "time_min,A\n0,1\n", ("", "A")),
+    ("headerless.csv", "0,1\n10,2\n20,3\n", ("0", "1")),
+    ("ends.csv", "czas_h,A_l_per_s\n0,1\n1,2\n", ("czas_h", "A_l_per_s")),
+    ("clock.csv", "time,A\n01:00,1\n02:00,2\n", ("time", "A")),
+    ("long.csv", "time_min,value,unit\n0,1,l/s\n10,2,l/s\n", ("", "value")),
+    ("mixed_rows.csv", "time_min,value,unit\n0,1,l/s\n10,2,m3/s\n", ("", "value")),
     ("token.csv", "time_min,A\n0,nan\n10,1\n", ("", "A")),
 ]
 """Rating and inflows files as a person may have them (`,` or `;`, a decimal comma, a
@@ -3270,6 +3276,55 @@ BOM, CRLF or CR, `[unit]`s, quoting, blank lines and rows, the attribution colum
 fields, JSON records, columns or numbers, a series) and the files Hydrolog refuses, one
 reason each; the pair names the columns a subcatchment reads (`time_column`, "" for
 time_min, and its value column)."""
+
+
+def test_the_forms_of_a_time_are_read_as_hydrolog_reads_them(page: Any) -> None:
+    forms = file_forms()["rain_times"]
+    got = page.evaluate(
+        """async (forms) => {
+          const {rowsInTime} = await import('./src/column-times.js');
+          const {parseNumber} = await import('./src/format.js');
+          return forms.map(({columns}) => {
+            const names = Object.keys(columns);
+            const numbers = (name) => {
+              const read = columns[name].map((cell) => parseNumber(String(cell)));
+              return read.every(Number.isFinite) ? read : null;
+            };
+            const found = rowsInTime(names, (name) => columns[name], numbers);
+            return found && found.minutes;
+          });
+        }""",
+        forms,
+    )
+    for form, minutes in zip(forms, got, strict=True):
+        steps = [] if minutes is None else sorted(np.diff(minutes))
+        median = round(steps[(len(steps) - 1) // 2], 3) if steps else 0
+        if "refused" in form:
+            assert steps and steps[0] < 0, form
+        else:
+            assert (median or None) == form["step_min"], form
+
+
+def test_the_forms_of_a_unit_are_read_as_hydrolog_reads_them(page: Any) -> None:
+    forms = file_forms()["units"]
+    got = page.evaluate(
+        """async (forms) => {
+          const {reading, statedUnit} = await import('./src/column-units.js');
+          return forms.map(({column, needed, beside = {}}) => {
+            const names = [column, ...Object.keys(beside)];
+            const stated = statedUnit(names, (name) => [beside[name]], column, needed);
+            const read = reading(stated, needed, column);
+            return [read && read.convert(3), stated !== null];
+          });
+        }""",
+        forms,
+    )
+    for form, (value, stated) in zip(forms, got, strict=True):
+        if "refused" in form:
+            assert value is None, form
+        else:
+            assert value == pytest.approx(3 * form["factor"]), form
+            assert stated == form["stated"], form
 
 
 def test_network_reads_its_files_as_hydrolog_reads_them(

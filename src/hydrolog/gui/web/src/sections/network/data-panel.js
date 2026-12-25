@@ -265,6 +265,7 @@ function NetworkStep({ state, forms, problems, summary, files, note, actions, on
           })}
         </ul>`
       : null}
+    ${files.use.notes.map((note) => html`<p class="note warn-note" data-note="unit">${note}</p>`)}
     <p class="note">${ratings.length || showInflows ? texts.files.browser : texts.files.none}</p>
   `;
 }

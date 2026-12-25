@@ -8,6 +8,8 @@
 // the JSON of records, columns or numbers; resolve_column, a name matching a column with
 // its `[unit]` too; load_rating and table_hydrograph with the rules of check_rating and
 // check_table), so a file Hydrolog refuses is refused here for the same reason, in Polish.
+// The numbers of a column that declares its unit (column-units.js) are converted: the run sends
+// them without it, so nothing after this module could.
 // A run sends their tables inline: a node's `storage_m3`, `outflow_m3s` (and `stage_m`)
 // instead of its `rating_file`, a subcatchment's `times_min` and `discharge_m3s` instead
 // of its column (inlineDocument); the providers' lines of a file in use (its attribution
@@ -15,18 +17,14 @@
 // The section keeps each file's text by its name (state.js `files`), so a reload computes
 // as before; a node names its rating file by the name, or a path whose last part it is.
 
-import { declaredUnit, toUnit } from "../../column-units.js";
-import { exact, inputText, plural } from "../../format.js";
+import { isTime } from "../../column-times.js";
+import { bareName, reading, statedUnit, unitsLike } from "../../column-units.js";
+import { exact, inputText, plural, thousandsCell } from "../../format.js";
 import { t } from "../../labels/common.js";
 import { network as texts } from "../../labels/network.js";
-import { formTexts } from "../../labels/options.js";
-import { unitLabel } from "../../labels/units.js";
 
 /** A number of a cell as Hydrolog reads it (catalog/inputs.py `_NUMBER`). */
 const NUMBER = /^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:[eE][+-]?\d+)?$/;
-
-/** The `[unit]` a column's name may end with (`_UNIT_SUFFIX`). */
-const UNIT_SUFFIX = /\s*\[[^\]]*\]\s*$/;
 
 /** The cells Hydrolog reads as a missing value (`_MISSING_TOKENS`, compared in lower case). */
 const MISSING = new Set(["", "nan", "na", "n/a", "null", "none"]);
@@ -361,6 +359,7 @@ function csvTable(text) {
   if (!rows.length) throw problem("empty", texts.read.empty);
   const header = rows[0].map(strip);
   const named = header.filter(Boolean);
+  if (named.length && named.every((name) => NUMBER.test(name) || isTime(name))) throw problem("no_header", texts.read.noHeader);
   const duplicates = [...new Set(named.filter((name, index) => named.indexOf(name) !== index))].sort();
   if (duplicates.length) throw problem("duplicate_column", texts.read.duplicateColumns, { columns: duplicates.join(", ") });
   const keep = header.map((name, index) => (name ? index : -1)).filter((index) => index >= 0);
@@ -463,7 +462,7 @@ export function readTable(text, name) {
 
 /**
  * The columns of a table a name matches: the same name, else every column whose name
- * without its `[unit]` is the name.
+ * without its unit in brackets is the name.
  *
  * @param {{columns: string[], data: object}} table the table
  * @param {string} name the name
@@ -472,12 +471,12 @@ export function readTable(text, name) {
 function matchingColumns(table, name) {
   if (Object.hasOwn(table.data, name)) return [name];
   const wanted = strip(name);
-  return table.columns.filter((column) => column === wanted || column.replace(UNIT_SUFFIX, "") === wanted);
+  return table.columns.filter((column) => column === wanted || bareName(column) === wanted);
 }
 
 /**
  * A column of a table by its name: the same name, else the one column whose name without
- * its `[unit]` is the name (Table.resolve_column).
+ * its unit in brackets is the name (Table.resolve_column).
  *
  * @param {{columns: string[], data: object}} table the table
  * @param {string} name the name
@@ -515,9 +514,13 @@ function cellNumber(cell) {
  * @param {{data: object}} table the table
  * @param {string} column the column's name in the file
  * @returns {number[]} the numbers, NaN for a missing cell
- * @throws {FileProblem} when a cell is not a number
+ * @throws {FileProblem} when a cell is not a number, or its mark may part thousands
  */
 function numbers(table, column) {
+  const parted = thousandsCell(table.data[column]);
+  if (parted >= 0) {
+    throw problem("thousands_separator", texts.read.thousands, { row: parted + 1, column, value: strip(table.data[column][parted]) });
+  }
   return table.data[column].map((cell, row) => {
     const value = cellNumber(cell);
     if (value === null) throw problem("bad_number", texts.read.badNumber, { row: row + 1, column, value: shown(cell) });
@@ -526,20 +529,24 @@ function numbers(table, column) {
 }
 
 /**
- * A column of a table as numbers in a unit (Table.numbers_in): converted from the unit its
- * name declares, refused when that is none of the quantity.
+ * A column of a table as numbers in a unit (Table.numbers_in): those of a column in
+ * another unit of the same quantity are converted, one of another quantity is refused.
  *
- * @param {{data: object}} table the table
+ * @param {{columns: string[], data: object}} table the table
  * @param {string} column the column's name in the file
- * @param {"m3/s"|"m"|"m3"|"min"} unit the unit
+ * @param {string} unit the unit needed ("m3/s")
+ * @param {string[]} notes where a remark that is no known unit is said, the numbers taken
+ *   as they are
  * @returns {number[]} the numbers, NaN for a missing cell
- * @throws {FileProblem} when a cell is not a number or the unit does not convert
+ * @throws {FileProblem} when a cell is not a number, or the unit does not convert
  */
-function numbersIn(table, column, unit) {
+function numbersIn(table, column, unit, notes) {
   const values = numbers(table, column);
-  const convert = toUnit(declaredUnit(column), unit);
-  if (!convert) throw problem("unit_mismatch", formTexts.unitMismatch, { column, unit: declaredUnit(column), expected: unitLabel(unit) });
-  return values.map(convert);
+  const declared = statedUnit(table.columns, (name) => table.data[name], column, unit);
+  const read = reading(declared, unit, column);
+  if (!read) throw problem("unit_mismatch", texts.read.unitMismatch, { column, declared, unit, units: unitsLike(unit).join(", ") });
+  if (read.unread) notes.push(t(texts.read.unitNotRead, { column, declared, unit }));
+  return read.changed ? values.map(read.convert) : values;
 }
 
 /**
@@ -558,18 +565,22 @@ function first(length, test) {
  * Read a rating table as Hydrolog's load_rating reads a `rating_file`: the columns
  * storage_m3 and outflow_m3s and, when the table has one, stage_m, checked by the rules of
  * check_rating (at least two rows, finite values, storage and outflow not negative, no
- * column decreasing, no row repeating the one before it).
+ * column decreasing, no row repeating the one before it), each column in its own unit.
  *
  * @param {{columns: string[], data: object}} table the table (readTable)
+ * @param {string[]} [notes] where a unit of the storage or the stage that is not known is said
  * @returns {{storage_m3: number[], outflow_m3s: number[], stage_m?: number[]}} the table
  * @throws {FileProblem} when Hydrolog would refuse it
  */
-export function ratingOf(table) {
+export function ratingOf(table, notes = []) {
   const columns = { storage_m3: resolveColumn(table, "storage_m3"), outflow_m3s: resolveColumn(table, "outflow_m3s") };
   // a table without a stage column has none; one whose name matches several columns is refused
   if (matchingColumns(table, "stage_m").length) columns.stage_m = resolveColumn(table, "stage_m");
-  const units = { storage_m3: "m3", outflow_m3s: "m3/s", stage_m: "m" };
-  const values = Object.fromEntries(Object.entries(columns).map(([name, column]) => [name, numbersIn(table, column, units[name])]));
+  const values = {
+    storage_m3: numbersIn(table, columns.storage_m3, "m3", notes),
+    outflow_m3s: numbersIn(table, columns.outflow_m3s, "m3/s", notes),
+    ...(columns.stage_m ? { stage_m: numbersIn(table, columns.stage_m, "m", notes) } : {}),
+  };
   const names = Object.keys(values);
   const rows = values.storage_m3.length;
   if (rows < 2) throw problem("too_short", texts.read.tooShortRating, { column: columns.storage_m3 });
@@ -602,19 +613,20 @@ export function ratingOf(table) {
  * Read a hydrograph from two columns of a table as Hydrolog's table_hydrograph reads a
  * subcatchment's column of an `inflows_file`, checked by the rules of check_table (at
  * least two ordinates, finite values, times strictly increasing at a regular step,
- * discharges not negative).
+ * discharges not negative). A time in another unit than the minute is converted too.
  *
  * @param {{columns: string[], data: object}} table the table (readTable)
  * @param {string} timeColumn the column of the times [min] ("" for time_min)
  * @param {string} valueColumn the column of the discharges [m³/s]
+ * @param {string[]} [notes] where a unit of the times that is not known is said
  * @returns {{times_min: number[], discharge_m3s: number[]}} the hydrograph
  * @throws {FileProblem} when Hydrolog would refuse it
  */
-export function hydrographOf(table, timeColumn, valueColumn) {
+export function hydrographOf(table, timeColumn, valueColumn, notes = []) {
   const timeName = resolveColumn(table, timeColumn || "time_min");
   const valueName = resolveColumn(table, valueColumn || "discharge_m3s");
-  const times = numbersIn(table, timeName, "min");
-  const values = numbersIn(table, valueName, "m3/s");
+  const times = numbersIn(table, timeName, "min", notes);
+  const values = numbersIn(table, valueName, "m3/s", notes);
   const count = times.length;
   if (count < 2) throw problem("too_short", texts.read.tooShortHydrograph, { column: timeName });
   for (const [column, list] of [
@@ -703,7 +715,8 @@ function attempt(reader) {
  * subcatchment's hydrograph from its column of the inflows file, the problems of the
  * files that are missing or that Hydrolog would refuse (in Polish: `problem` names its
  * node and file, for the lists; `reason` is the reader's own, for the file's field, null
- * for a file not read), and the providers' lines of the files in use.
+ * for a file not read), the units it could not read (`notes`), and the providers' lines of
+ * the files in use.
  *
  * @param {{skeleton: object[], nodes: object, files?: Object<string, string>,
  *   inflowsFile?: string, timeColumn?: string}} state the section's state
@@ -712,13 +725,16 @@ function attempt(reader) {
  *   string|null, reason: string|null, rating: object|null}>, inflows: {nodes: string[],
  *   file: string|null, problem: string|null, reason: string|null, columns: Object<string,
  *   {column: string, problem: string|null, reason: string|null, series: object|null}>},
- *   problems: string[], lines: {attribution: string[], terms_notice: string[]}}} the use
+ *   problems: string[], notes: string[], lines: {attribution: string[], terms_notice:
+ *   string[]}}} the use
  *   of the files
  */
 export function fileUse(state, read) {
   const files = isObject(state.files) ? state.files : {};
   const needed = neededFiles(state);
   const problems = [];
+  const notes = new Set();
+  const note = (name, told) => told.forEach((message) => notes.add(t(texts.files.fileProblem, { name, message })));
   const used = new Set();
   const ratings = needed.ratings.map(({ node, name }) => {
     const file = fileOf(files, name);
@@ -726,7 +742,9 @@ export function fileUse(state, read) {
     const item = { node, name, file: found ? file : null, problem: null, reason: null, rating: null };
     if (!found) item.problem = t(texts.files.ratingMissing, { node, name });
     else {
-      const outcome = found.problem ? { value: null, problem: found.problem } : attempt(() => ratingOf(found.table));
+      const told = [];
+      const outcome = found.problem ? { value: null, problem: found.problem } : attempt(() => ratingOf(found.table, told));
+      if (!outcome.problem) note(file, told);
       item.rating = outcome.value;
       item.reason = outcome.problem;
       if (outcome.problem) item.problem = t(texts.files.ratingBroken, { node, name: file, message: outcome.problem });
@@ -751,7 +769,9 @@ export function fileUse(state, read) {
       const column = strip(values.value_column ?? "") || id;
       const item = { column, problem: null, reason: null, series: null };
       if (found && found.table) {
-        const outcome = attempt(() => hydrographOf(found.table, timeColumn, column));
+        const told = [];
+        const outcome = attempt(() => hydrographOf(found.table, timeColumn, column, told));
+        if (!outcome.problem) note(chosen, told);
         item.series = outcome.value;
         item.reason = outcome.problem;
         if (outcome.problem) {
@@ -768,7 +788,7 @@ export function fileUse(state, read) {
     attribution: [...new Set(sets.flatMap((set) => set.attribution))],
     terms_notice: [...new Set(sets.flatMap((set) => set.terms_notice))],
   };
-  return { ratings, inflows, problems, lines };
+  return { ratings, inflows, problems, notes: [...notes], lines };
 }
 
 /**

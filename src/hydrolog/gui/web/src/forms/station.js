@@ -6,7 +6,8 @@
 // goes with its date, as a run of Hydrolog reading the file leaves it out). The file is
 // read as Hydrolog reads it (series-file.js); its providers' lines go into `attribution`.
 
-import { toUnit } from "../column-units.js";
+import { reading } from "../column-units.js";
+import { unitNote } from "../controls/series-field.js";
 import { inputText } from "../format.js";
 import { t } from "../labels/common.js";
 import { formTexts } from "../labels/options.js";
@@ -33,24 +34,23 @@ const EXPORT_COLUMNS = Object.freeze({
 const IN_M3_PER_S = new Set(["stats baseflow", "stats low-flow-sequences", "stats regime", "stats runoff-volume"]);
 
 /**
- * What gives the numbers of a column of a station's file as an option takes them.
+ * How an option takes the numbers of a column of a station's file.
  *
  * @param {string} command the command's name
  * @param {{name: string, unit: string|null}} field the option
  * @param {object} table the file's table
  * @param {string} column the column's name in the file
- * @returns {{convert: (value: number) => number, unit: string|null}} the conversion, and
- *   the unit it gives when that is not the declared one
+ * @returns {{convert: (value: number) => number, note: string|null}} the conversion, and
+ *   what the form says of the column's unit
  * @throws {Error} when the unit the column declares does not convert to the option's
  */
-function reading(command, field, table, column) {
-  const declared = unitOf(table, column);
+function columnReading(command, field, table, column) {
   // `values` has no unit of its own: they are discharges only when their column says so
   const unit = field.unit || (field.name === "values" && IN_M3_PER_S.has(command) ? "m3/s" : null);
-  const convert = toUnit(declared, unit);
-  if (!convert && field.unit) throw new Error(t(formTexts.unitMismatch, { column, unit: declared, expected: unitLabel(unit) }));
-  const changes = Boolean(convert) && convert(1) !== 1;
-  return { convert: convert || ((value) => value), unit: changes ? unit : null };
+  const declared = unitOf(table, column, unit);
+  const read = reading(declared, unit, column) || (field.unit ? null : reading(null, unit));
+  if (!read) throw new Error(t(formTexts.unitMismatch, { column, unit: declared, expected: unitLabel(unit) }));
+  return { convert: read.convert, note: unitNote(column, declared, unit, read) };
 }
 
 /**
@@ -99,10 +99,10 @@ export function openStation(name, table, option, before) {
  * @param {string} command the command's name
  * @param {Map<string, {name: string, unit: string|null}>} fields the form's fields by name
  * @returns {{values: Object<string, string>, dates: string|null, rows: number, missing: number,
- *   converted: Array<{column: string, unit: string}>,
+ *   notes: string[],
  *   lines: {attribution: string[], terms_notice: string[]}}} the series as texts by option,
  *   the dates as text (null without a date column), the count of rows kept and of rows
- *   left out for a missing value, and the columns converted, each with its unit now
+ *   left out for a missing value, and what the form says of the columns' units
  * @throws {SeriesFileError} when Hydrolog could not read a column (series-file.js seriesOf)
  * @throws {Error} when the unit of a column does not convert to its option's
  */
@@ -110,10 +110,10 @@ export function stationValues(station, command, fields) {
   const { table, dateColumn } = station;
   const taken = Object.entries(station.columns);
   for (const [, column] of taken) seriesOf(table, { valueColumn: column, dateColumn });
-  const converted = [];
+  const notes = [];
   const numbers = taken.map(([option, column]) => {
-    const { convert, unit } = reading(command, fields.get(option), table, column);
-    if (unit) converted.push({ column, unit: unitLabel(unit) });
+    const { convert, note } = columnReading(command, fields.get(option), table, column);
+    if (note) notes.push(note);
     return [option, table.cells(column).map((cell) => convert(cellNumber(cell)))];
   });
   const rows = [];
@@ -127,7 +127,7 @@ export function stationValues(station, command, fields) {
     dates: dateCells && taken.length ? rows.map((row) => cellDate(dateCells[row])).join("; ") : null,
     rows: rows.length,
     missing: taken.length ? table.rows - rows.length : 0,
-    converted,
+    notes,
     lines: table.lines,
   };
 }

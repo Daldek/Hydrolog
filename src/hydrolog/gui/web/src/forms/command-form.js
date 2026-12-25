@@ -51,7 +51,7 @@ function stationNote(station, read) {
       ? t(formTexts.stationFile, { file: station.name })
       : t(formTexts.stationDates, { dates: plural(read.rows, formTexts.dateForms), column: station.dateColumn, file: station.name }),
   ];
-  for (const item of read.converted) parts.push(t(formTexts.stationConverted, item));
+  parts.push(...read.notes);
   if (read.missing) parts.push(t(formTexts.stationMissing, { rows: plural(read.missing, formTexts.rowForms) }));
   return parts.join(" · ");
 }
