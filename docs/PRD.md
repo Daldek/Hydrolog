@@ -2,9 +2,9 @@
 
 ## Hydrolog - Hydrological Toolkit Library
 
-**Version:** 0.17.0
+**Version:** 0.17.1
 **Date:** 2026-12-24
-**Status:** v0.17.0 released (2026-12-24)
+**Status:** v0.17.1 released (2026-12-25)
 
 ---
 
@@ -688,5 +688,5 @@ print(f"tc = {tc:.1f} min")
 
 ---
 
-**Document version:** 0.17.0
+**Document version:** 0.17.1
 **Last updated:** 2026-12-24

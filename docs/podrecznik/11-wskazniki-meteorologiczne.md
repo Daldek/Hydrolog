@@ -240,7 +240,7 @@ Tę regułę stosuje Meteorolog ([ADR-0044](../decisions/0044-normals-spells-fro
 
 <!-- /spec:multimonth_normal -->
 
-Okres normy wybierają opcje `--reference-first-year` i `--reference-last-year`; domyślnie jest nim analizowany okres.
+Okres normy wybiera opcja `--reference-years` (np. `1991-2020`); domyślnie jest nim analizowany okres.
 Lata analizy zachowują własne wartości, a z okresu normy pochodzą tylko punkty odniesienia: normy, opad względny,
 anomalie i klasy ([ADR-0033](../decisions/0033-review-of-the-station-analyses.md)).
 
@@ -1537,7 +1537,7 @@ się więc trochę od liczonej ściśle według dyrektywy
 **Typowy błąd.** Liczenie HDD jako sumy różnic temperatury odniesienia i temperatury dnia po wszystkich dniach roku:
 latem różnice są ujemne i wynik nie odpowiada statystyce Eurostatu.
 
-**Polecenie.** Temperatury zmieniają opcje `--growing-base-c`, `--heating-base-c` i `--heating-limit-c`:
+**Polecenie.** Temperatury zmieniają opcje `--growing-base-degc`, `--heating-base-degc` i `--heating-limit-degc`:
 
 ```bash
 meteorolog climate temperature --index degree_days --input-file meteo_dobowe.csv
