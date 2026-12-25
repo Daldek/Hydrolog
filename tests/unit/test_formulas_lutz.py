@@ -13,7 +13,7 @@ import pytest
 from hypothesis import given
 from scipy.optimize import brentq
 from szkarpawa import recording_formulas
-from szkarpawa.testing.formulas import ERRORS, as_standard
+from szkarpawa.testing.formulas import ERRORS, as_standard, strategies
 
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.nogat_formulas import (
@@ -27,7 +27,6 @@ from hydrolog.nogat_formulas import (
     load_cases,
     range_cases,
     run_case,
-    strategies,
     type_cases,
 )
 from hydrolog.runoff import NashIUH

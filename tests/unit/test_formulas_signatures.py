@@ -25,6 +25,7 @@ from fractions import Fraction
 from functools import cache
 from itertools import accumulate
 from pathlib import Path
+from typing import cast
 
 import hypothesis.strategies as st
 import numpy as np
@@ -33,7 +34,7 @@ from hypothesis import given
 from numpy.typing import NDArray
 from statystyk import exceedance_values
 from szkarpawa import recording_formulas
-from szkarpawa.testing.formulas import ERRORS
+from szkarpawa.testing.formulas import ERRORS, realistic, strategies
 
 from hydrolog.nogat_formulas import (
     Case,
@@ -46,7 +47,6 @@ from hydrolog.nogat_formulas import (
     load_cases,
     range_cases,
     run_case,
-    strategies,
     type_cases,
 )
 from hydrolog.statistics._hydrological_year import (
@@ -152,7 +152,10 @@ def daily_series(draw, max_days: int = 60) -> NDArray[np.float64]:
         st.floats(min_value=0.0, max_value=7000.0),
     )
     count = draw(st.integers(min_value=1, max_value=max_days))
-    return np.array(draw(st.lists(value, min_size=count, max_size=count)))
+    values = draw(st.lists(value, min_size=count, max_size=count))
+    return cast(
+        "NDArray[np.float64]", realistic(HIGH_FLOW_DAYS, {"values": values})["values"]
+    )
 
 
 @given(values=daily_series())

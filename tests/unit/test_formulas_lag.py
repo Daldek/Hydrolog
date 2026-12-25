@@ -15,7 +15,7 @@ import numpy as np
 import pytest
 from hypothesis import example, given
 from szkarpawa import recording_formulas
-from szkarpawa.testing.formulas import ERRORS, as_standard
+from szkarpawa.testing.formulas import ERRORS, as_standard, strategies
 
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.nogat_formulas import (
@@ -26,7 +26,6 @@ from hydrolog.nogat_formulas import (
     assert_within,
     range_cases,
     run_case,
-    strategies,
     type_cases,
 )
 from hydrolog.routing import Hydrograph, LagReach
