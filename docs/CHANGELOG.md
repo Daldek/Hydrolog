@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Guide
+
+- Flow 1 of `AGENTS.md` says where a watershed file and its CN come from without Hydrograf's server.
+
 ### Names of fields: the present ones are written ([ADR-0091](decisions/0091-the-present-field-names-are-written.md), Nogat DAT)
 
 | Before | Now | Where |
