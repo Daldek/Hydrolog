@@ -460,7 +460,7 @@ each row of the table is a state of the pool, the storage `S` [m3] it holds whil
 outflow `O` [m3/s], both not decreasing from the lowest state (only differences of storage count). Give the table inline
 (`--storage-m3` with `--outflow-m3-per-s`, and `--stage-m` for the water level of each row) or as a CSV
 or JSON `--rating-file` with the columns `storage_m3`, `outflow_m3s` (or `outflow_m3_per_s`; a unit in the
-header, `outflow_m3s [l/s]`, is converted) and, if the table has one,
+header, `outflow_m3s [l/s]` or `storage_m3 [dam3]`, is converted) and, if the table has one,
 `stage_m` (the file brings its own stage, so `--stage-m` next to it is an error); both sources
 (`details.reason` `one_of`) or neither (`missing_option`) is an error, and so is a table that decreases or repeats a row (a
 file names the row and the column). The table has to cover the flood: one that fills the reservoir
@@ -952,7 +952,8 @@ commands, are taken in the command's unit with the warning `unit_assumed` (`deta
 `details.column`, null inline). A column named with the suffix of the unit (`discharge_m3s` or
 `discharge_m3_per_s`, `precipitation_mm`), inline values whose option has a unit (`scs effective
 --depths-mm`, `--discharges-m3-per-s`) and the hydrograph columns of the `route` commands, which they declare in
-m³/s, need no warning. The commands whose results are in the series' own unit (`stats
+m³/s, need no warning. In a rating file a text of the storage or the stage
+that is no known unit (`stage_m [m a.s.l.]`) converts nothing and has the notice `unit_not_read`. The commands whose results are in the series' own unit (`stats
 characteristic`, `stats low-flow`, `stats low-flow-sequences --parameter H`, `hydrometrics
 water-level-zones`) convert nothing and state that unit in the result's `unit` (the levels'
 in `level_unit` of `hydrometrics rating-curve`), `null` when the input declares none.

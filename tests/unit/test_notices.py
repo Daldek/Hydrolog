@@ -47,6 +47,7 @@ from hydrolog._warnings import (
     UhModelMismatch,
     UhSubsteps,
     UhVolumeIncomplete,
+    UnitNotRead,
     UnknownHyetographType,
 )
 from hydrolog.catalog.notices import NOTICES
@@ -105,6 +106,12 @@ SAMPLES: dict[type[SzkarpawaWarning], dict[str, object]] = {
         "years": [1991, 2021],
         "days_with_data": [304, 61],
         "days_in_year": [365, 365],
+    },
+    UnitNotRead: {
+        "path": "pond.csv",
+        "column": "stage_m [m a.s.l.]",
+        "declared": "m a.s.l.",
+        "unit": "m",
     },
     UnknownHyetographType: {
         "hyetograph_type": "gamma",
@@ -197,6 +204,7 @@ class TestLibraryWarnings:
             "negative_quantiles",
             "interval_not_computed",
             "incomplete_years",
+            "unit_not_read",
             "unknown_hyetograph_type",
             "uh_model_mismatch",
             "uh_substeps",
