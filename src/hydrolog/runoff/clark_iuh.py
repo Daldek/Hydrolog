@@ -555,7 +555,7 @@ CLARK: Final = FormulaSpec(
             "negative weight (2 R - dt) / (2 R + dt) and the ordinates oscillate "
             "below 0",
             source=Source(
-                citation="Hydrolog ADR-0008, the conventions of routing: the window of "
+                citation="Hydrolog (2026), the conventions of routing: the window of "
                 "non-negative weights of the Muskingum scheme",
                 locator="dt <= 2 K (1 - X), here X = 0 and K = R",
             ),

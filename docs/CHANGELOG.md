@@ -20,6 +20,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   low flows quoted Addor et al.'s code for high flows without saying so.
 - Errors in Polish: „polecenie” everywhere (it was „komenda” in half of them), a node's „dopływ” instead of „węzeł powyżej”. A step that
   gives over a million ordinates asked for a shorter step; it asks for a shorter hydrograph, which is what helps.
+- The handbook no longer prints the numbers of design decisions and of the rules of the Nogat standard, nor the dates of audits. The lists
+  of sources name each decision by what it decides, with a link; the frames keep the conditions and drop the numbers. Appendix D still
+  explains the groups A and B of the formulas. The title of the rule for implausible rating curves in a notice's `details` loses its
+  number too, so `hydrometrics rating-curve` has `computation_version` 6; no number of a result changes.
+- One name of the baseflow, as in the glossary: „przepływ podstawowy” and „wskaźnik przepływu podstawowego (BFI)” in the handbook,
+  `stats baseflow` and the web GUI, where it was also „przepływ podziemny”, „odpływ podstawowy” and „przepływ bazowy”.
+- Web GUI: Polish labels of the options and result fields with their present names (`discharge_m3_per_s`, `depths_mm`, `gauges`, …) and
+  Polish texts of the notices `assumed_utc`, `settings_file_ignored`, `short_months_left_out`, `unit_not_read` and `unknown_field`.
 
 ### Names of fields: the present ones are written ([ADR-0091](decisions/0091-the-present-field-names-are-written.md), Nogat DAT)
 
@@ -34,7 +42,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **BREAKING: the options replaced by the convention of the command line are gone** (the table below: `--first-year`, `--values`, `--x`…), in the command line, `run_command`, `hydrolog.operations`, MCP and REST. `--bbox` of `soil hsg-stats` needs `--crs`.
 - **BREAKING: a network with `hietogram_type` is refused** (`former_name`); rename the field to `hyetograph_type`.
 - The envelope of a run that read files has `provenance.inputs`, and `PROVENANCE.json` stands beside every CSV a `route` command writes (DAT-7.1). The lines of such a CSV end in CRLF (DAT-6.2).
-- `computation_version`: `route lag`, `muskingum`, `muskingum-cunge`, `cascade`, `level-pool` and `network` 6, `route schematic` 3; `uh scs` 2, `uh nash`, `uh clark` and `uh snyder` 3; `hydrograph generate` and `report generate` 6, `hydrometrics rating-curve` and `water-level-zones` 5; `soil hsg-stats` 3. No number of a result changed.
+- `computation_version`: `route lag`, `muskingum`, `muskingum-cunge`, `cascade`, `level-pool` and `network` 6, `route schematic` 3; `uh scs` 2, `uh nash`, `uh clark` and `uh snyder` 3; `hydrograph generate` and `report generate` 6, `hydrometrics rating-curve` 6 and `water-level-zones` 5; `soil hsg-stats` 3. No number of a result changed.
 
 ### The unit at the end of a column's name
 

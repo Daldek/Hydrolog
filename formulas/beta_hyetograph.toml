@@ -8,7 +8,7 @@ status = "oracle only"
 equation = "P_j = P (I_(j / n)(alpha, beta) - I_((j - 1) / n)(alpha, beta)), n = Td / dt, I the regularised incomplete Beta function: the integral of the density u**(alpha - 1) (1 - u)**(beta - 1) / B(alpha, beta) over the step, u = t / Td"
 latex = "P_j = P\\left[I_{j/n}(\\alpha, \\beta) - I_{(j-1)/n}(\\alpha, \\beta)\\right],\\quad I_u(\\alpha, \\beta) = \\frac{1}{B(\\alpha, \\beta)}\\int_0^u s^{\\alpha - 1}(1 - s)^{\\beta - 1}\\,ds"
 validation = "KZGW (2017, p. 26) fits alpha and beta so that the peak of the hydrograph of the storm equals the flow of the same probability; the sources give no error statistic of the shape against observed storms"
-conventions = ["depths in mm per step; t_j the end of step j", "each step holds the integral of the density over it (ADR-0046); KZGW (2017, eq. 2.20) evaluates the density at the ends of the steps, which shifts the storm by half a step and is not followed", "the storm is made of whole steps: Td = n dt (ADR-0046)"]
+conventions = ["depths in mm per step; t_j the end of step j", "each step holds the integral of the density over it; KZGW (2017, eq. 2.20) evaluates the density at the ends of the steps, which shifts the storm by half a step and is not followed", "the storm is made of whole steps: Td = n dt"]
 assumptions = ["KZGW (2017) splits a daily total into hourly steps of a hypothetical flood; Hydrolog takes any duration and step"]
 notices = []
 reference_cases = []
@@ -230,7 +230,7 @@ class = "precondition"
 text = "Td / dt <= 1,000,000: at most a million steps"
 
 [constraints.source]
-citation = "Hydrolog, ADR-0067: the precipitation formulas by specs"
+citation = "Hydrolog (2026): the precipitation formulas by specs"
 access = "open"
 locator = "docs/decisions/0067-the-precipitation-formulas-by-specs.md, point 3"
 

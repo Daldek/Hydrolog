@@ -700,12 +700,12 @@
             "constraint": "step_stable",
             "class": "precondition",
             "text": "the time step is at most twice the storage constant, dt <= 2 R (to 1e-9 of 2 R for its rounding): beyond it the previous outflow has the negative weight (2 R - dt) / (2 R + dt) and the ordinates oscillate below 0",
-            "source": "Hydrolog ADR-0008, the conventions of routing: the window of non-negative weights of the Muskingum scheme, dt <= 2 K (1 - X), here X = 0 and K = R",
+            "source": "Hydrolog (2026), the conventions of routing: the window of non-negative weights of the Muskingum scheme, dt <= 2 K (1 - X), here X = 0 and K = R",
             "option": "timestep_min"
           }
         }
       },
-      "sha256": "cd98664f7815a827eea041a039233fa4176498340f365a4e51967326afbf417a"
+      "sha256": "80a12b96748b74adba8830b280a2c4b8fbc9eaad299b1098926c9dc5f9aa0ede"
     },
     {
       "name": "duration-below-step",

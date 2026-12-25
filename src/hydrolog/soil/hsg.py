@@ -226,7 +226,7 @@ TIER_B: Final = (
         "equal to its input's nodata tag, or all three amounts zero (the SoilGrids "
         "gap); a negative amount in a cell with data is refused",
         source=Source(
-            citation="Kartograf ADR-025 (HSG from SoilGrids clay, sand and silt), "
+            citation="Kartograf (HSG from SoilGrids clay, sand and silt), "
             "ported to Hydrolog 0.8.0",
             locator="raster codes uint8, 0 no data, 1-4 the groups A-D",
         ),

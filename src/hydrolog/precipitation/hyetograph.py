@@ -326,7 +326,7 @@ _STEPS_OF_CHOW = Source(
     url=_CHOW_URL,
 )
 _HYDROLOG_BOUND = Source(
-    citation="Hydrolog, ADR-0067: the precipitation formulas by specs",
+    citation="Hydrolog (2026): the precipitation formulas by specs",
     locator="docs/decisions/0067-the-precipitation-formulas-by-specs.md, point 3",
 )
 _ATLAS = (
@@ -621,7 +621,7 @@ BLOCK: Final = FormulaSpec(
     conventions=(
         "depths in mm per step; t_j the end of step j, step j covers ((j - 1) dt, "
         "j dt]",
-        "the storm is made of whole steps: Td = n dt (ADR-0046)",
+        "the storm is made of whole steps: Td = n dt",
     ),
     traps={
         "many_small_terms": "conservation steps_add_up and "
@@ -874,10 +874,10 @@ TRIANGULAR: Final = FormulaSpec(
         "table",
         (
             "each step holds the depth the continuous triangle gives it, the "
-            "difference of the cumulative share at its ends (ADR-0046); the triangle "
+            "difference of the cumulative share at its ends; the triangle "
             "is not sampled"
         ),
-        "the storm is made of whole steps: Td = n dt (ADR-0046)",
+        "the storm is made of whole steps: Td = n dt",
     ),
     traps={
         "difference_denominator": "range cases peak_position-physical_low_inside and "
@@ -1147,11 +1147,11 @@ BETA: Final = FormulaSpec(
     conventions=(
         "depths in mm per step; t_j the end of step j",
         (
-            "each step holds the integral of the density over it (ADR-0046); KZGW "
+            "each step holds the integral of the density over it; KZGW "
             "(2017, eq. 2.20) evaluates the density at the ends of the steps, which "
             "shifts the storm by half a step and is not followed"
         ),
-        "the storm is made of whole steps: Td = n dt (ADR-0046)",
+        "the storm is made of whole steps: Td = n dt",
     ),
     assumptions=(
         (
@@ -1620,7 +1620,7 @@ EULER_II: Final = FormulaSpec(
         (
             "the increments keep the order of their durations and are not sorted, so "
             "the m steps that end with the peak hold h(m dt) also where interpolation "
-            "makes an increment grow (ADR-0042, as the itwh software); for a curve "
+            "makes an increment grow (as the itwh software does); for a curve "
             "whose increments decrease this is the sorted arrangement of A 118 and DWD"
         ),
         (
@@ -1631,7 +1631,7 @@ EULER_II: Final = FormulaSpec(
             "15 min in the second step"
         ),
         "the total is h(Td) of the curve; the curve is of one probability",
-        "the storm is made of whole steps: Td = n dt (ADR-0046)",
+        "the storm is made of whole steps: Td = n dt",
     ),
     assumptions=(
         (
@@ -1724,7 +1724,7 @@ TIER_B: Final = (
         "its points D_i <= D <= D_(i+1): h = h_i + (h_(i+1) - h_i) ln(D / D_i) / "
         "ln(D_(i+1) / D_i); a duration within 1e-9 of a point takes its depth; none "
         "outside the curve",
-        convention="linear in ln D (ADR-0042): it reproduces the itwh KOSTRA-DWD 2010R "
+        convention="linear in ln D: it reproduces the itwh KOSTRA-DWD 2010R "
         "printouts of Göllheim to 0.07 mm from their depths printed to 0.1 mm, where "
         "linear in D misses by 0.16 mm; the DWA MDMS tool interpolates linearly in D "
         "and HEC-HMS in log-log; nothing is extrapolated",

@@ -56,14 +56,14 @@ _IMGW_INFO: Final = Source(
     "dane_hydrologiczne/hydrologia_info_ogolne.txt",
 )
 _STATION_ANALYSES: Final = Source(
-    citation="Hydrolog, ADR-0029: station analyses for Obserwator",
+    citation="Hydrolog (2026): station analyses for Obserwator",
     locator="docs/decisions/0029-station-analyses-for-obserwator.md: a day whose date "
     "is absent or whose value is empty has no value",
 )
 _ADR_0087: Final = Source(
-    citation="Hydrolog, ADR-0087: how complete a year must be to count",
+    citation="Hydrolog (2026): how complete a year must be to count",
     locator="docs/decisions/0087-how-complete-a-year-must-be-to-count.md, points 1 and "
-    "2, after Statystyk's ADR-005 with the test on 40 complete records",
+    "2, after Statystyk's rule with the test on 40 complete records",
 )
 _MIN_YEAR_DAYS: Final = Constant(
     name="min_year_days", value=Fraction(MIN_YEAR_DAYS), unit="day", source=_ADR_0087

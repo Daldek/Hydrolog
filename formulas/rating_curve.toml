@@ -98,7 +98,7 @@ high = 330.0
 high_inclusive = true
 
 [variables.typical.source]
-citation = "Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics rating-curve and IMGW-PIB 150170070 in ADR-0041"
+citation = "Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics rating-curve and the gauge IMGW-PIB 150170070"
 access = "open"
 locator = "stages of -10 cm (below the gauge zero, the catalog's example) to 329 cm (station_daily.csv); 6 to 161 cm at 150170070"
 
@@ -123,7 +123,7 @@ high = 0.04
 high_inclusive = true
 
 [variables.typical.source]
-citation = "Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics rating-curve and IMGW-PIB 150170070 in ADR-0041"
+citation = "Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics rating-curve and the gauge IMGW-PIB 150170070"
 access = "open"
 locator = "the curves fitted to them with levels in cm: a 0.0049 to 0.035, b 1.28 to 3.02 (all the pairs of 150170070), H0 -25.2 to 52.6 cm"
 
@@ -139,7 +139,7 @@ applicability = "unstated"
 low = 0.0
 low_inclusive = true
 test_high = 20.0
-test_reason = "five times the largest exponent of a plausible curve (4, ADR-0041), three times the exponent of the curve of two relations at IMGW-PIB 150170070 (6.6)"
+test_reason = "five times the largest exponent of a plausible curve (4), three times the exponent of the curve of two relations at IMGW-PIB 150170070 (6.6)"
 
 [variables.typical]
 low = 1.2
@@ -148,7 +148,7 @@ high = 3.1
 high_inclusive = true
 
 [variables.typical.source]
-citation = "Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics rating-curve and IMGW-PIB 150170070 in ADR-0041"
+citation = "Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics rating-curve and the gauge IMGW-PIB 150170070"
 access = "open"
 locator = "the curves fitted to them with levels in cm: a 0.0049 to 0.035, b 1.28 to 3.02 (all the pairs of 150170070), H0 -25.2 to 52.6 cm"
 
@@ -172,7 +172,7 @@ high = 55.0
 high_inclusive = true
 
 [variables.typical.source]
-citation = "Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics rating-curve and IMGW-PIB 150170070 in ADR-0041"
+citation = "Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics rating-curve and the gauge IMGW-PIB 150170070"
 access = "open"
 locator = "the curves fitted to them with levels in cm: a 0.0049 to 0.035, b 1.28 to 3.02 (all the pairs of 150170070), H0 -25.2 to 52.6 cm"
 

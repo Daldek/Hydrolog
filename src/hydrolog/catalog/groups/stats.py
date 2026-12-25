@@ -410,7 +410,7 @@ COMMANDS: tuple[Command, ...] = (
         name="stats baseflow",
         operation_id="hydrolog_stats_baseflow",
         summary_pl=(
-            "Wydziel przepływ podziemny filtrem Lyne'a i Hollicka: wskaźnik BFI i "
+            "Wydziel przepływ podstawowy filtrem Lyne'a i Hollicka: wskaźnik BFI i "
             "stała recesji"
         ),
         summary=(
@@ -423,7 +423,7 @@ COMMANDS: tuple[Command, ...] = (
             "najmniej 60 dni przepływów dobowych: wskaźnik BFI = ΣQb/ΣQ okresu i lat z "
             "300 dniami, stała recesji k przepływu całkowitego (mediana Q(t+1)/Q(t) "
             "spadków od 5 dni, z odpływem po szczycie; nie krzywa recesji WMO) i "
-            "dobowy przepływ podziemny jednego roku."
+            "dobowy przepływ podstawowy (zasilanie podziemne) jednego roku."
         ),
         description=(
             "Lyne and Hollick's digital filter (3 passes, 30 days reflected at each "
@@ -494,7 +494,7 @@ COMMANDS: tuple[Command, ...] = (
                 name="series_year",
                 type="integer",
                 description_pl=(
-                    "Rok hydrologiczny dobowego przepływu podziemnego w wyniku; "
+                    "Rok hydrologiczny dobowego przepływu podstawowego w wyniku; "
                     "domyślnie ostatni pełny rok okresu."
                 ),
                 description=(

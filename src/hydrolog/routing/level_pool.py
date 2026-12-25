@@ -676,7 +676,7 @@ TIER_B: Final = (
         convention="the rule per segment is stricter than NEH 630's for the whole "
         "curve, dt <= 2 S/O at every row (the working curve right of the line of equal "
         "values), which lets the outflow overshoot the inflow peak on a table whose "
-        "slope changes sharply (ADR-0008); more than 100 sub-steps or more ordinates "
+        "slope changes sharply; more than 100 sub-steps or more ordinates "
         "than the limit are refused (unstable_timestep), and so is a segment the run "
         "reaches without storage (working_curve)",
         source=neh630_17(

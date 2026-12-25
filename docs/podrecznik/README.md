@@ -51,7 +51,7 @@ Kod narzędzi pozostaje na licencji MIT.
    (L-momenty, momenty, największa wiarygodność, najmniejsze kwadraty), ocena dopasowania,
    przedziały ufności, przepływ miarodajny i kontrolny.
 8. Przepływy charakterystyczne i niżówki: WWQ…NNQ, krzywe czasu trwania (Statystyk), niżówki
-   i deficyty, rozkład minimów rocznych, przepływ bazowy (filtr Lyne’a–Hollicka, BFI), recesja,
+   i deficyty, rozkład minimów rocznych, przepływ podstawowy (filtr Lyne’a–Hollicka, BFI), recesja,
    sygnatury hydrologiczne (CAMELS-PL).
 9. Reżim i zmienność: współczynniki Pardégo, typy reżimu według Dynowskiej, wskaźnik sezonowości,
    sezonowość ekstremów i analiza harmoniczna (Statystyk), krzywa natężenia przepływu, strefy

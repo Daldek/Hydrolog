@@ -124,6 +124,10 @@ export const notices = {
       text: "Miesiące z jedną wartością, bez przedziału ufności: {months}.",
       plain: "Niektóre miesiące mają jedną wartość: bez przedziału ufności.",
     },
+    short_months_left_out: {
+      text: "Przedział ufności średniej miesięcy {months} pomija miesiące pojedynczych lat ({left_out}), w których brakuje co najmniej 11 dni albo 5 kolejnych (WMO-No. 1203); gdy zostaje mniej niż dwa lata, przedziału nie ma. Pozostałe statystyki liczą każdą wartość.",
+      plain: "Przedział ufności średniej miesiąca pomija lata, w których temu miesiącowi brakuje zbyt wielu dni.",
+    },
     single_year_month: {
       text: "Miesiące z wartościami tylko jednego roku, bez przedziału ufności średniej (liczonego ze średnich miesiąca w kolejnych latach): {months}.",
       plain: "Niektóre miesiące mają wartości tylko z jednego roku: bez przedziału ufności.",
@@ -162,7 +166,7 @@ export const notices = {
       plain: "Źródła nie podają przykładu z wynikiem tej metody: wyniku nie zweryfikowano.",
       names: {
         formula: {
-          rating_curve_plausibility: "Ocena wiarygodności krzywej przepływu (reguła Hydrologa, ADR-0041)",
+          rating_curve_plausibility: "Ocena wiarygodności krzywej przepływu (własna reguła Hydrologa)",
         },
       },
     },
@@ -327,6 +331,19 @@ export const notices = {
     deprecated: {
       text: "{name} to nazwa przestarzała: użyj {replacement}; Hydrolog {removed_in} jej nie przyjmie.",
       plain: "Użyto przestarzałej nazwy, którą następna wersja Hydrologa usunie.",
+    },
+    settings_file_ignored: "Program pominął swój plik ustawień i liczył z ustawieniami domyślnymi: pliku nie da się odczytać. Zawiadom osobę, która prowadzi tę stronę.",
+    assumed_utc: {
+      text: "Czasy bez strefy w „{column}” ({count}) odczytano jako UTC.",
+      plain: "Czasy bez strefy odczytano jako UTC.",
+    },
+    unknown_field: {
+      text: "Pominięto pola dokumentu, których Hydrolog nie zna: {fields}. Sprawdź, czy nie ma w nich literówki.",
+      plain: "Pominięto pola dokumentu, których Hydrolog nie zna.",
+    },
+    unit_not_read: {
+      text: "Kolumna „{column}” podaje jednostkę „{declared}”, której Hydrolog nie zna: jej wartości przyjęto w {unit}.",
+      plain: "Jednostki kolumny Hydrolog nie zna: jej wartości przyjęto bez przeliczenia.",
     },
     exposed_without_auth: {
       text: "Serwer słucha na {host} bez logowania: udostępniaj {url} tylko za bramką z uwierzytelnianiem.",

@@ -954,7 +954,7 @@ class Handbook:
         cited = sources.cite(rule.source)
         lines = [
             f"**{_cell(polish['title'])}** · {self._tools[name].title}, wzór grupy B "
-            f"[`{rule.name}`]({self._catalog(name)}#tier-b) (Tier B, CMP-2.2)",
+            f"[`{rule.name}`]({self._catalog(name)}#tier-b)",
             "",
             f"**Definicja:** {_cell(polish['definition'])} {cited}",
             "",

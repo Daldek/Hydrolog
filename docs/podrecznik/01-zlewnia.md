@@ -94,7 +94,7 @@ jako największy wymiar zlewni równoległy do głównej linii odpływu. Hydrolo
 jako odcinek prosty, a Hydrograf przekazuje w tym polu najdłuższą drogę spływu, która nie bywa
 krótsza. Dla Kamiennika różnica jest duża: najdłuższa droga spływu ma 16,05 km, a odcinek prosty
 od przekroju do najdalszego punktu działu wodnego 10,88 km (zmierzony na granicy zlewni z
-Hydrografa). Którą długość przyjąć we wskaźnikach kształtu, pozostaje otwartym pytaniem [ADR-0065](../decisions/0065-morphometry-and-network-indices-by-specs.md)
+Hydrografa). Którą długość przyjąć we wskaźnikach kształtu, pozostaje [otwartym pytaniem](../decisions/0065-morphometry-and-network-indices-by-specs.md)
 Hydrologa; zawsze trzeba podać, którą się przyjęło.
 
 **Średnia szerokość** zlewni (ang. *mean width*) to szerokość prostokąta o powierzchni i długości zlewni. Hydrolog
@@ -104,7 +104,7 @@ podaje ją jako `width_km`; Baścik (2006, s. 21) dzieli przez długość doliny
 
 <a id="spec-mean_width"></a>
 
-> **Średnia szerokość zlewni** · Hydrolog, wzór grupy B [`mean_width`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Średnia szerokość zlewni** · Hydrolog, wzór grupy B [`mean_width`](../FORMULAS.md#tier-b)
 >
 > **Definicja:** W = A / L, średnia szerokość zlewni [km] (źr. 1)
 >
@@ -493,7 +493,7 @@ wzór 1.2.5).
 
 <a id="spec-midpoint_elevation"></a>
 
-> **Średnia wysokość zlewni jako średnia wysokości skrajnych** · Hydrolog, wzór grupy B [`midpoint_elevation`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Średnia wysokość zlewni jako średnia wysokości skrajnych** · Hydrolog, wzór grupy B [`midpoint_elevation`](../FORMULAS.md#tier-b)
 >
 > **Definicja:** H_mean = (Hmin + Hmax) / 2, średnia wysokość przyjmowana przez `TerrainAnalysis`, gdy nie podano żadnej [m n.p.m.] (źr. 1)
 >
@@ -699,7 +699,7 @@ nierówno rozmieszczonych.
 
 **Typowe błędy.** Podstawianie spadku między końcami cieku w miejsce spadku wyrównanego (Hydrolog
 nie robi tego za użytkownika: metoda Lutza bez pola spadku wyrównanego kończy się błędem
-`missing_field`, [ADR-0053](../decisions/0053-lutz-jg-is-the-equal-area-slope.md)); liczenie spadku z profilu innego niż profil najdłuższej drogi spływu;
+`missing_field`); liczenie spadku z profilu innego niż profil najdłuższej drogi spływu;
 profil z NMT nieprzygotowanego hydrologicznie, z zagłębieniami poniżej przekroju (zmniejszają pole
 nad przekrojem, a więc i spadek).
 
@@ -735,7 +735,7 @@ porównywać.
 
 <a id="spec-hypsometric_curve"></a>
 
-> **Krzywa hipsometryczna zlewni** · Hydrolog, wzór grupy B [`hypsometric_curve`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Krzywa hipsometryczna zlewni** · Hydrolog, wzór grupy B [`hypsometric_curve`](../FORMULAS.md#tier-b)
 >
 > **Definicja:** wysokości względne h/H = (t - min) / (max - min) na n równo rozmieszczonych progach t oraz względne powierzchnie a/A komórek położonych na wysokości każdego progu lub powyżej (źr. 1)
 >
@@ -754,8 +754,8 @@ jaka część „bryły” między najniższym a najwyższym punktem jest jeszcz
 równa ilorazowi wysokości średniej nad najniższym punktem i deniwelacji (wskaźnik Pike'a i
 Wilsona 1971, ang. *elevation-relief ratio*; równość wynika wprost z definicji krzywej). Hydrolog
 całkuje krzywą metodą trapezów na równo rozmieszczonych wysokościach względnych; różnicę względem
-wartości dokładnej i jej granicę podaje ramka. Czy liczyć wartość dokładną, pozostaje otwartym
-pytaniem [ADR-0065](../decisions/0065-morphometry-and-network-indices-by-specs.md).
+wartości dokładnej i jej granicę podaje ramka. Czy liczyć wartość dokładną, pozostaje
+[otwartym pytaniem](../decisions/0065-morphometry-and-network-indices-by-specs.md).
 
 <!-- spec:hypsometric_integral -->
 
@@ -815,7 +815,7 @@ Krzywa daje też wysokości charakterystyczne: **wysokość średnią** (ważon�
 
 <a id="spec-area_weighted_mean_elevation"></a>
 
-> **Średnia wysokość zlewni ważona powierzchnią** · Hydrolog, wzór grupy B [`area_weighted_mean_elevation`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Średnia wysokość zlewni ważona powierzchnią** · Hydrolog, wzór grupy B [`area_weighted_mean_elevation`](../FORMULAS.md#tier-b)
 >
 > **Definicja:** średnia wysokość komórek ważona ich powierzchniami [m n.p.m.] (źr. 1)
 >
@@ -833,7 +833,7 @@ Krzywa daje też wysokości charakterystyczne: **wysokość średnią** (ważon�
 
 <a id="spec-elevation_above_share"></a>
 
-> **Wysokość, powyżej której leży zadany udział powierzchni zlewni** · Hydrolog, wzór grupy B [`elevation_above_share`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Wysokość, powyżej której leży zadany udział powierzchni zlewni** · Hydrolog, wzór grupy B [`elevation_above_share`](../FORMULAS.md#tier-b)
 >
 > **Definicja:** wysokość pierwszej komórki, licząc od najwyższej w dół, przy której skumulowany udział powierzchni osiąga zadany procent [m n.p.m.] (źr. 1)
 >
@@ -1042,7 +1042,7 @@ Strahlera; dla magnitud Shreve'a Hydrolog ich nie podaje.
 
 <a id="spec-streams_of_each_order"></a>
 
-> **Liczba i długości cieków każdego rzędu** · Hydrolog, wzór grupy B [`streams_of_each_order`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Liczba i długości cieków każdego rzędu** · Hydrolog, wzór grupy B [`streams_of_each_order`](../FORMULAS.md#tier-b)
 >
 > **Definicja:** liczba cieków każdego rzędu według Strahlera, ich łączne i średnie długości [km] oraz łączna długość sieci [km] (źr. 1)
 >
@@ -1398,8 +1398,8 @@ literaturą potrzebna jest ta sama mapa albo ten sam próg co w porównywanych p
   https://pdfcoffee.com/strahler-1952-hypsometry-pdf-pdf-free.html).
 - Wartalska K. *Hydrologia i ochrona wód, ćwiczenia, cz. 2: Podstawowe wskaźniki charakteryzujące
   zlewnię*. Politechnika Wrocławska, materiały dydaktyczne.
-- Hydrolog: [ADR-0053](../decisions/0053-lutz-jg-is-the-equal-area-slope.md) (spadek wyrównany jako $J_g$ metody Lutza), [ADR-0065](../decisions/0065-morphometry-and-network-indices-by-specs.md) (wskaźniki
-  morfometryczne i sieci w specyfikacjach), `docs/decisions/` w repozytorium.
+- Hydrolog: [spadek wyrównany jako $J_g$ metody Lutza](../decisions/0053-lutz-jg-is-the-equal-area-slope.md), [wskaźniki
+  morfometryczne i sieci w specyfikacjach](../decisions/0065-morphometry-and-network-indices-by-specs.md), `docs/decisions/` w repozytorium.
 
 Cytowane za źródłami wtórnymi (oryginałów nie otwierano; nie wszystkie są w otwartym dostępie):
 Chorley R.J., Malm D.E.G., Pogorzelski H.A. (1957), *American Journal of Science* 255, 138–141;

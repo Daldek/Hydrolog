@@ -1059,8 +1059,8 @@ def test_notices_in_polish(page: Any) -> None:
             "english": False,
         },
         {
-            "text": "Ocena wiarygodności krzywej przepływu (reguła Hydrologa, "
-            "ADR-0041) (wersja 1): źródła nie podają przykładu z wynikiem "
+            "text": "Ocena wiarygodności krzywej przepływu (własna reguła "
+            "Hydrologa) (wersja 1): źródła nie podają przykładu z wynikiem "
             "tej metody i nie ma "
             "niezależnego sposobu jej sprawdzenia, więc wyniku nie zweryfikowano.",
             "english": False,

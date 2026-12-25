@@ -59,7 +59,7 @@ i wiosny należy wtedy w całości do jednego roku.
 
 <a id="spec-hydrological_year"></a>
 
-> **Rok hydrologiczny daty** · Statystyk, wzór grupy B [`hydrological_year`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Rok hydrologiczny daty** · Statystyk, wzór grupy B [`hydrological_year`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** Rok hydrologiczny daty: jej rok kalendarzowy, a dla listopada i grudnia rok następny. (źr. 1)
 >
@@ -88,7 +88,7 @@ półrocze mogło zawierać wezbranie:
 
 <a id="spec-half_year_annual_extremes"></a>
 
-> **Ekstrema roczne z charakterystyk półroczy** · Hydrolog, wzór grupy B [`half_year_annual_extremes`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Ekstrema roczne z charakterystyk półroczy** · Hydrolog, wzór grupy B [`half_year_annual_extremes`](../FORMULAS.md#tier-b)
 >
 > **Definicja:** Maksima (minima) roczne z charakterystyk półroczy IMGW-PIB: większa (mniejsza) z wartości półrocza zimowego i letniego każdego roku, który ma obie. (źr. 1)
 >
@@ -109,7 +109,7 @@ datowanym pierwszym dniem, w którym wystąpił:
 
 <a id="spec-annual_extremes"></a>
 
-> **Ekstrema roczne szeregu dobowego** · Statystyk, wzór grupy B [`annual_extremes`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Ekstrema roczne szeregu dobowego** · Statystyk, wzór grupy B [`annual_extremes`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** Maksimum albo minimum z dni z wartością każdego roku hydrologicznego, który się liczy (`usable_years`), datowane pierwszym dniem, w którym wystąpiło. (źr. 1)
 >
@@ -117,7 +117,7 @@ datowanym pierwszym dniem, w którym wystąpił:
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
-> 1. Statystyk, ADR-005: how complete a year must be to count, points 1 and 2; ECA&D and Gudmundsson et al. (2018, Earth Syst. Sci. Data 10, 787-804, sect. 3.1.3) ask for 350 days, 'very conservative rules which may be relaxed'; WMO-No. 1203, 4.4.1, sets no limit for an extreme
+> 1. Statystyk (2026): how complete a year must be to count, points 1 and 2; ECA&D and Gudmundsson et al. (2018, Earth Syst. Sci. Data 10, 787-804, sect. 3.1.3) ask for 350 days, 'very conservative rules which may be relaxed'; WMO-No. 1203, 4.4.1, sets no limit for an extreme
 >
 > Funkcja `statystyk._hydrological_year.annual_extremes`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
@@ -129,7 +129,7 @@ Liczy się rok, który ma wartość w co najmniej 300 dniach (opcja `--min-year-
 
 <a id="spec-usable_years"></a>
 
-> **Lata hydrologiczne, które się liczą** · Statystyk, wzór grupy B [`usable_years`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Lata hydrologiczne, które się liczą** · Statystyk, wzór grupy B [`usable_years`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** Lata hydrologiczne, które mają roczne minimum, średnią i maksimum: z wartością w co najmniej `min_year_days` dniach i nieucięte na końcach zapisu. (źr. 1)
 >
@@ -143,7 +143,7 @@ Liczy się rok, który ma wartość w co najmniej 300 dniach (opcja `--min-year-
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
-> 1. Statystyk, ADR-005: how complete a year must be to count, points 1 and 2; ECA&D and Gudmundsson et al. (2018, Earth Syst. Sci. Data 10, 787-804, sect. 3.1.3) ask for 350 days, 'very conservative rules which may be relaxed'; WMO-No. 1203, 4.4.1, sets no limit for an extreme
+> 1. Statystyk (2026): how complete a year must be to count, points 1 and 2; ECA&D and Gudmundsson et al. (2018, Earth Syst. Sci. Data 10, 787-804, sect. 3.1.3) ask for 350 days, 'very conservative rules which may be relaxed'; WMO-No. 1203, 4.4.1, sets no limit for an extreme
 >
 > Funkcja `statystyk._hydrological_year.usable_years`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
@@ -156,7 +156,7 @@ bo brakuje mu pory roku, a nie przypadkowych dni:
 
 <a id="spec-record_cut_years"></a>
 
-> **Lata hydrologiczne ucięte na końcach zapisu** · Statystyk, wzór grupy B [`record_cut_years`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Lata hydrologiczne ucięte na końcach zapisu** · Statystyk, wzór grupy B [`record_cut_years`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** Lata hydrologiczne ucięte na końcach zapisu: rok pierwszego dnia z wartością, chyba że tym dniem jest 1 listopada, i rok ostatniego dnia z wartością, chyba że tym dniem jest 31 października. (źr. 1)
 >
@@ -728,7 +728,7 @@ Parametry dobiera się tak, by L-momenty rozkładu były równe L-momentom prób
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
 > 1. Hosking, J.R.M. lmom: L-moments, R package version 3.3, CRAN (the Fortran routines of Hosking and Wallis 1997), lmoments.f, routines PELGEV (the GEV of the L-moments), PELPE3 (Pearson III: alpha from \|t3\| by rational approximations, relative accuracy better than 3e-5) and PELLN3 (the log-normal of a given bound); R pelwei, the GEV of the negated L-moments <https://cran.r-project.org/package=lmom>
-> 2. Hosking, J.R.M. and Wallis, J.R. (1997). Regional Frequency Analysis: An Approach Based on L-Moments. Cambridge University Press, appendix A.5 (GEV), A.8 (log-normal), A.9 (Pearson type III, the rational approximations of alpha from \|t3\|) — *źródło niedostępne publicznie (dostarczone przez autora)*
+> 2. Hosking, J.R.M. and Wallis, J.R. (1997). Regional Frequency Analysis: An Approach Based on L-Moments. Cambridge University Press, appendix A.6 (GEV), A.8 (log-normal), A.9 (Pearson type III, the rational approximations of alpha from \|t3\|) — *źródło niedostępne publicznie (dostarczone przez autora)*
 > 3. Hosking, J.R.M. (1990). L-moments: analysis and estimation of distributions using linear combinations of order statistics. Journal of the Royal Statistical Society, Series B 52(1), 105-124, sect. 2: probability-weighted moments and the sample L-moments of their unbiased estimators — *źródło niedostępne publicznie (dostarczone przez autora)*
 > 4. KZGW (2017). Aktualizacja metodyki obliczania przepływów i opadów maksymalnych o określonym prawdopodobieństwie przewyższenia dla zlewni kontrolowanych i niekontrolowanych, załącznik 2 do OPZ (wersja ujednolicona), examples 3.2 to 3.4, tables 3.5, 3.10 and 3.13 (pp. 39-55): annual maxima of 0.81 m3/s (Rypienica at Rypin) to 111 m3/s (Czarna at Polana) <https://kzgw.gov.pl/files/zam-pub/20170402-przeglad-i-aktualizacja-map/zal-2-do-OPZ-ujednolicony-1.pdf>
 > 5. Hosking, J.R.M. lmom: L-moments, R package version 3.3, CRAN (the Fortran routines of Hosking and Wallis 1997), samlmu: t3 needs 3 values <https://cran.r-project.org/package=lmom>
@@ -878,7 +878,7 @@ Parametry maksymalizują logarytm funkcji wiarygodności (ang. *maximum likeliho
 > 2. Smith, R.L. (1985). Maximum likelihood estimation in a class of nonregular cases. Biometrika 72(1), 67-90, the likelihood of a three-parameter distribution has no maximum where its density is infinite at the bound of its support — *źródło niedostępne publicznie (dostarczone przez autora)*
 > 3. WMO (2009). Guide to Hydrological Practices, 6th ed., Volume II: Management of Water Resources and Application of Hydrological Practices, WMO-No. 168, sect. 5.5, p. II.5-11: the method of maximum likelihood; sect. 5.3.2.3: the Weibull density goes to infinity at its bound for k < 1 <https://www.hydrology.nl/images/docs/hwrp/WMO_Guide_168_Vol_II_en.pdf>
 > 4. KZGW (2017). Aktualizacja metodyki obliczania przepływów i opadów maksymalnych o określonym prawdopodobieństwie przewyższenia dla zlewni kontrolowanych i niekontrolowanych, załącznik 2 do OPZ (wersja ujednolicona), examples 3.2 to 3.4, tables 3.5, 3.10 and 3.13 (pp. 39-55): annual maxima of 0.81 m3/s (Rypienica at Rypin) to 111 m3/s (Czarna at Polana) <https://kzgw.gov.pl/files/zam-pub/20170402-przeglad-i-aktualizacja-map/zal-2-do-OPZ-ujednolicony-1.pdf>
-> 5. Smith, R.L. (1985). Maximum likelihood estimation in a class of nonregular cases. Biometrika 72(1), 67-90, n values fit n parameters exactly, where the likelihood has no maximum — *źródło niedostępne publicznie (dostarczone przez autora)*
+> 5. Smith, R.L. (1985). Maximum likelihood estimation in a class of nonregular cases. Biometrika 72(1), 67-90, the likelihood of a three-parameter distribution has no maximum where the bound of its support can lie on a value; a value more than the parameters is Statystyk's rule, for the log-normal too — *źródło niedostępne publicznie (dostarczone przez autora)*
 > 6. WMO (2009). Guide to Hydrological Practices, 6th ed., Volume II: Management of Water Resources and Application of Hydrological Practices, WMO-No. 168, sect. 5.5: the likelihood of values all equal grows without limit as the scale falls to 0 <https://www.hydrology.nl/images/docs/hwrp/WMO_Guide_168_Vol_II_en.pdf>
 > 7. Hosking, J.R.M. lmom: L-moments, R package version 3.3, CRAN (the Fortran routines of Hosking and Wallis 1997), pelln3 with bound 0: the distribution of ln(x - 0), defined for x > 0 <https://cran.r-project.org/package=lmom>
 > 8. Smith, R.L. (1985). Maximum likelihood estimation in a class of nonregular cases. Biometrika 72(1), 67-90, the bound placed at the closest value makes the likelihood grow without limit — *źródło niedostępne publicznie (dostarczone przez autora)*
@@ -1024,7 +1024,7 @@ z większą wagą w ogonach niż test Kołmogorowa–Smirnowa.
 > **Konwencje**
 >
 > - statystyka dla rozkładu zadanego z góry (przypadek 0 u Stephensa 1974), tu liczona przy parametrach oszacowanych z tej samej próby: jej wartości krytyczne nie są wartościami przypadku 0
-> - wartości krytyczne, które FrequencyAnalysis podaje dla dopasowania metodą L-momentów, pochodzą z parametrycznego bootstrapu tego dopasowania (ADR-0048): 999 prób po n wartości wylosowanych z niego z ziarnem 20261118, każda dopasowana ponownie metodą L-momentów; dopasowanie inną metodą nie ma wartości krytycznych
+> - wartości krytyczne, które FrequencyAnalysis podaje dla dopasowania metodą L-momentów, pochodzą z parametrycznego bootstrapu tego dopasowania: 999 prób po n wartości wylosowanych z niego z ziarnem 20261118, każda dopasowana ponownie metodą L-momentów; dopasowanie inną metodą nie ma wartości krytycznych
 > - F obcięte do [cdf_clip, 1 - cdf_clip], więc wartość poza nośnikiem rozkładu dodaje duży skończony składnik zamiast nieskończonego
 > - F z scipy.stats przy parametrach jego rozkładów lognorm, genextreme, pearson3 lub weibull_min
 > - próba w dowolnej jednostce, w tej samej jednostce loc i scale: A² jest bezwymiarowe
@@ -1039,7 +1039,7 @@ z większą wagą w ogonach niż test Kołmogorowa–Smirnowa.
 > 4. KZGW (2017). Aktualizacja metodyki obliczania przepływów i opadów maksymalnych o określonym prawdopodobieństwie przewyższenia dla zlewni kontrolowanych i niekontrolowanych, załącznik 2 do OPZ (wersja ujednolicona), examples 3.2 to 3.4, tables 3.5, 3.10 and 3.13 (pp. 39-55): annual maxima of 0.81 m3/s (Rypienica at Rypin) to 111 m3/s (Czarna at Polana) <https://kzgw.gov.pl/files/zam-pub/20170402-przeglad-i-aktualizacja-map/zal-2-do-OPZ-ujednolicony-1.pdf>
 > 5. KZGW (2017). Aktualizacja metodyki obliczania przepływów i opadów maksymalnych o określonym prawdopodobieństwie przewyższenia dla zlewni kontrolowanych i niekontrolowanych, załącznik 2 do OPZ (wersja ujednolicona), examples 3.2 to 3.4 (the Czarna at Polana, the Rypienica at Rypin, the Świślina at Rzepin, tables 3.5, 3.10 and 3.13): the parameters Statystyk's four estimators give their annual maxima, with the log-normal and Weibull parameters the examples print (pp. 47-48 and 53-54) <https://kzgw.gov.pl/files/zam-pub/20170402-przeglad-i-aktualizacja-map/zal-2-do-OPZ-ujednolicony-1.pdf>
 > 6. Virtanen, P. et al. (2020). SciPy 1.0: fundamental algorithms for scientific computing in Python. Nature Methods 17, 261-272, scipy.stats.lognorm, shape s > 0, and scipy.stats.weibull_min, shape c > 0 <https://docs.scipy.org/doc/scipy/reference/stats.html>
-> 7. Hydrolog (2026). ADR-0048: Anderson-Darling critical values by a parametric bootstrap, decision 1: A² keeps its form, F clipped to [1e-10, 1 - 1e-10] <https://github.com/Daldek/Hydrolog/blob/main/docs/decisions/0048-anderson-darling-critical-values-by-a-parametric-bootstrap.md>
+> 7. Hydrolog (2026). Anderson-Darling critical values by a parametric bootstrap, decision 1: A² keeps its form, F clipped to [1e-10, 1 - 1e-10] <https://github.com/Daldek/Hydrolog/blob/main/docs/decisions/0048-anderson-darling-critical-values-by-a-parametric-bootstrap.md>
 >
 > Funkcja `statystyk.frequency.anderson_darling`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
@@ -1081,7 +1081,7 @@ dystrybuant w pozycjach Weibulla) z inną wartością krytyczną; Statystyk go n
 
 <a id="spec-akaike_information_criterion"></a>
 
-> **Kryterium informacyjne Akaikego dla rozkładu dopasowanego do próby** · Statystyk, specyfikacja [`akaike_information_criterion`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#akaike_information_criterion) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Kryterium informacyjne Akaikego dla rozkładu dopasowanego do próby** · Statystyk, specyfikacja [`akaike_information_criterion`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#akaike_information_criterion) · wersja wzoru 2 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > \mathrm{AIC} = 2k - 2\sum_{i=1}^{n} \ln f(x_i; k, \xi, \alpha)
@@ -1112,8 +1112,8 @@ dystrybuant w pozycjach Weibulla) z inną wartością krytyczną; Statystyk go n
 >
 > **Konwencje**
 >
-> - wiarygodność przy parametrach z metody, która je wyznaczyła, maksymalna tylko w metodzie największej wiarygodności (ADR-0021, pkt 7): ranking według AIC porównuje wiarygodność parametrów każdego dopasowania
-> - k to liczba dopasowywanych parametrów: 2 dla rozkładu logarytmiczno-normalnego, którego parametr położenia jest ustalony na 0, 3 dla pozostałych
+> - wiarygodność przy parametrach z metody, która je wyznaczyła, maksymalna tylko w metodzie największej wiarygodności: ranking według AIC porównuje wiarygodność parametrów każdego dopasowania
+> - k to liczba dopasowywanych parametrów: 2 dla rozkładu logarytmiczno-normalnego o parametrze położenia 0, jaki dopasowuje Statystyk, 3 dla takiego rozkładu o innym położeniu i dla pozostałych
 > - dopasowanie, które pozostawia wartość poza swoim nośnikiem, nie ma skończonego AIC: FrequencyAnalysis nadaje mu nieskończone AIC bez użycia wzoru, z komunikatem `outside_support`, i umieszcza je na ostatnim miejscu
 > - ln f z scipy.stats przy parametrach jego rozkładów lognorm, genextreme, pearson3 lub weibull_min, sumowane z dokładnym zaokrągleniem (math.fsum)
 > - logarytm naturalny; AIC zależy od jednostki próby
@@ -1264,7 +1264,7 @@ niepewność parametrów przyjętego rozkładu, a nie niepewność wyboru rozkł
 > **Konwencje**
 >
 > - dwustronny i centralny przy każdym poziomie ufności c, każdy ogon (1 - c) / 2; górna granica przy c = 0,68 to jednostronna górna granica KZGW przy beta = 84 % (c = 2 beta - 1); wszystkie poziomy jednego wywołania z jednego obliczenia
-> - bootstrap parametryczny, przedział percentylowy Efrona i Tibshiraniego (1993, rozdz. 13): B = 999 prób po n wartości z dopasowanego rozkładu, default_rng biblioteki numpy z ziarnem 20261118, te same próby i ponowne dopasowania co wartości krytyczne A² dopasowania (ADR-0048)
+> - bootstrap parametryczny, przedział percentylowy Efrona i Tibshiraniego (1993, rozdz. 13): B = 999 prób po n wartości z dopasowanego rozkładu, default_rng biblioteki numpy z ziarnem 20261118, te same próby i ponowne dopasowania co wartości krytyczne A² dopasowania
 > - kwantyl empiryczny typu 6 Hyndmana i Fana (1996), pozycje i / (K + 1): metoda 'weibull' biblioteki numpy, typ 6 funkcji quantile w R (empiryczne granice lmomco); przy K = 999 granice przy c = 0,95 to 25. ponowne dopasowanie od każdego końca, a przy 0,68 — 160., wartość ((B + 1) alfa)-ta Efrona i Tibshiraniego; poziom poza zasięgiem K dopasowań, (K + 1)(1 - c) / 2 < 1, przyjmuje najmniejsze i największe
 > - próbę, której L-momentów rozkład nie może przyjąć, pomija się, a nie losuje ponownie (qua2ci.simple pakietu lmomco losuje ponownie), i liczy: `samples` to liczba K zachowanych prób; mniej niż 990 oznacza odmowę (enough_refits)
 > - ponowne dopasowania funkcją fit_l_moments, kwantyle z isf biblioteki scipy przy prawdopodobieństwie przewyższenia 1/T, jak w specyfikacjach kwantyli; parametry w konwencji scipy (c rozkładu GEV to -xi Colesa)
@@ -1275,21 +1275,21 @@ niepewność parametrów przyjętego rozkładu, a nie niepewność wyboru rozkł
 > - dopasowany rozkład zastępuje rozkład populacji: przedział to rozrzut estymatora L-momentów w próbach po n wartości z tego rozkładu
 > - ekstrema roczne są niezależne i mają jednakowy rozkład
 >
-> **Zgodność z obserwacjami według źródeł:** brak: przedział estymatora; jego pokrycie, symulowane z rozkładów, które dopasowuje, przy 30 i 60 wartościach, podaje się pod wzorem (CMP-6.11)
+> **Zgodność z obserwacjami według źródeł:** brak: przedział estymatora; jego pokrycie, symulowane z rozkładów, które dopasowuje, przy 30 i 60 wartościach, podaje się pod wzorem
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
 > 1. Efron, B. and Tibshirani, R.J. (1993). An Introduction to the Bootstrap. Chapman and Hall, ch. 6 (the parametric bootstrap), ch. 13 (the percentile interval, the empirical (B + 1) alpha-th value of the B replications) — *źródło niedostępne publicznie (dostarczone przez autora)*
-> 2. Hosking, J.R.M. and Wallis, J.R. (1997). Regional Frequency Analysis: An Approach Based on L-Moments. Cambridge University Press, appendix A.5 (GEV), A.8 (log-normal), A.9 (Pearson type III, the rational approximations of alpha from \|t3\|) — *źródło niedostępne publicznie (dostarczone przez autora)*
+> 2. Hosking, J.R.M. and Wallis, J.R. (1997). Regional Frequency Analysis: An Approach Based on L-Moments. Cambridge University Press, appendix A.6 (GEV), A.8 (log-normal), A.9 (Pearson type III, the rational approximations of alpha from \|t3\|) — *źródło niedostępne publicznie (dostarczone przez autora)*
 > 3. Kyselý, J. (2008). A cautionary note on the use of nonparametric bootstrap for estimating uncertainties in extreme-value models. Journal of Applied Meteorology and Climatology 47, 3236-3251, the parametric bootstrap before the nonparametric one for short samples of extremes <https://doi.org/10.1175/2008JAMC1763.1> — *źródło niedostępne publicznie (dostarczone przez autora)*
 > 4. R Core Team. R: A Language and Environment for Statistical Computing, stats::quantile, Sample Quantiles (Hyndman and Fan 1996, types 1 to 9), type 6: m = p, p_k = k / (n + 1), the plotting position of Weibull <https://stat.ethz.ch/R-manual/R-devel/library/stats/html/quantile.html>
-> 5. Hydrolog (2026). ADR-0048: Anderson-Darling critical values by a parametric bootstrap, decision 1: 999 samples of n values drawn from the fitted distribution, each refitted by the same method, seed 20261118; a sample the method cannot fit is left out <https://github.com/Daldek/Hydrolog/blob/main/docs/decisions/0048-anderson-darling-critical-values-by-a-parametric-bootstrap.md>
+> 5. Hydrolog (2026). Anderson-Darling critical values by a parametric bootstrap, decision 1: 999 samples of n values drawn from the fitted distribution, each refitted by the same method, seed 20261118; a sample the method cannot fit is left out <https://github.com/Daldek/Hydrolog/blob/main/docs/decisions/0048-anderson-darling-critical-values-by-a-parametric-bootstrap.md>
 > 6. KZGW (2017). Aktualizacja metodyki obliczania przepływów i opadów maksymalnych o określonym prawdopodobieństwie przewyższenia dla zlewni kontrolowanych i niekontrolowanych, załącznik 2 do OPZ (wersja ujednolicona), examples 3.2 to 3.4 (the Czarna at Polana, the Rypienica at Rypin, the Świślina at Rzepin, tables 3.5, 3.10 and 3.13): the parameters Statystyk's four estimators give their annual maxima, with the log-normal and Weibull parameters the examples print (pp. 47-48 and 53-54) <https://kzgw.gov.pl/files/zam-pub/20170402-przeglad-i-aktualizacja-map/zal-2-do-OPZ-ujednolicony-1.pdf>
-> 7. Nogat (2026). Computations: formulas, their limits and their verification, standard 1.3, CMP-6.11: the sample sizes of the ecosystem's use, 30 and 60 values for annual series <https://github.com/Daldek/Nogat/blob/main/standards/COMPUTATIONS.md>
+> 7. Nogat (2026). Computations: formulas, their limits and their verification, standard 1.3, the sample sizes of the ecosystem's use, 30 and 60 values for annual series <https://github.com/Daldek/Nogat/blob/main/standards/COMPUTATIONS.md>
 > 8. Rozporządzenie Ministra Środowiska z dnia 20 kwietnia 2007 r. w sprawie warunków technicznych, jakim powinny odpowiadać budowle hydrotechniczne i ich usytuowanie (Dz.U. 2007 nr 86 poz. 579); Dz.U. 2026 poz. 692 repeats its values, załącznik nr 4: the control flood of a structure of class I at p = 0.02 %, 5,000 years; Statystyk's default return periods start at 2 years <https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU20070860579>
-> 9. Nogat (2026). Decisions of the ecosystem, ECO-091: Intervals beside point estimates, computed by Hydrolog, shown by Obserwator, two-sided and central at each confidence_level asked; Obserwator stores 0.95 and 0.68 <https://github.com/Daldek/Nogat/blob/main/standards/DECISIONS.md>
+> 9. Nogat (2026). Decisions of the ecosystem: Intervals beside point estimates, computed by Hydrolog, shown by Obserwator, two-sided and central at each confidence_level asked; Obserwator stores 0.95 and 0.68 <https://github.com/Daldek/Nogat/blob/main/standards/DECISIONS.md>
 > 10. Virtanen, P. et al. (2020). SciPy 1.0: fundamental algorithms for scientific computing in Python. Nature Methods 17, 261-272, scipy.stats.lognorm, shape s > 0, and scipy.stats.weibull_min, shape c > 0 <https://docs.scipy.org/doc/scipy/reference/stats.html>
-> 11. Hydrolog (2026). ADR-0074: Intervals of the quantiles and of the median annual flow-duration curve, decisions 1 and 2: the refits of ADR-0048 give the percentile interval, fewer than 990 kept give none; the delta method of KZGW for maximum likelihood <https://github.com/Daldek/Hydrolog/blob/main/docs/decisions/0074-intervals-of-the-quantiles-and-of-the-median-annual-flow-duration-curve.md>
+> 11. Hydrolog (2026). Intervals of the quantiles and of the median annual flow-duration curve, decisions 1 and 2: the refits of the critical values of A² give the percentile interval, fewer than 990 kept give none; the delta method of KZGW for maximum likelihood <https://github.com/Daldek/Hydrolog/blob/main/docs/decisions/0074-intervals-of-the-quantiles-and-of-the-median-annual-flow-duration-curve.md>
 >
 > Funkcja `statystyk.intervals.quantile_interval_bootstrap`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
@@ -1351,18 +1351,18 @@ niepewność parametrów przyjętego rozkładu, a nie niepewność wyboru rozkł
 > - parametry z fit_maximum_likelihood: s rozkładu logarytmiczno-normalnego z dzielnikiem N (wzór 2.6 KZGW dzieli przez N - 1); N to liczba wartości
 > - u_beta = 0,994 KZGW przy beta = 84 % to z przy c = 0,68, bez zaokrąglenia 0,99446
 > - wzór 3.27 dla rozkładu Pearsona III przekształcony tak, by uniknąć skracania się wyrazów rzędu lambda przy G -> 0: dK/dG z różnic centralnych pearson3.isf biblioteki scipy względem G, z krokami 1e-3 i 5e-4 połączonymi ekstrapolacją Richardsona, dla \|G\| >= 0,01, a poniżej z rozwinięcia Cornisha–Fishera kwantyla rozkładu gamma do G**3; lambda (lambda psi'(lambda) - 1) z szeregu asymptotycznego powyżej lambda = 10; ujemne G przez rozkład lustrzany, tym samym wyrażeniem
-> - wzór 3.57 dla rozkładu Weibulla zastosowany do kwantyla powyżej granicy, Q_T - loc (kwantyla dwuparametrowego, dla którego go wyprowadzono); przykład 3.4 KZGW stosuje go do Q_T (5,24 wobec 4,88 m³/s przy p = 10 %), więc przykład 3.4 nie jest przypadkiem referencyjnym, dopóki nie zostanie przeczytana praca Heo i in. (2001), źródło wzoru 3.57 (CMP-5.2; źródło niedostępne publicznie 2026-11-25)
-> - informacja obserwowana rozkładu GEV z różnic centralnych logarytmu wiarygodności próby standaryzowanej (tej, na której szuka fit_maximum_likelihood), z krokami 1e-4 dla c i loc oraz 1e-4 razy scale dla parametru skali, 19 obliczeń; genextreme biblioteki scipy z c = -xi; regularna, gdy c < 0,5, a macierz informacji jest dodatnio określona (Smith 1985), w przeciwnym razie odmowa (regular_likelihood)
+> - wzór 3.57 dla rozkładu Weibulla zastosowany do kwantyla powyżej granicy, Q_T - loc (kwantyla dwuparametrowego, dla którego go wyprowadzono); przykład 3.4 KZGW stosuje go do Q_T (5,24 wobec 4,88 m³/s przy p = 10 %), więc przykład 3.4 nie jest przypadkiem referencyjnym; praca Heo i in. (2001), źródło wzoru 3.57, nie jest dostępna publicznie i nie została przeczytana
+> - informacja obserwowana rozkładu GEV z różnic centralnych logarytmu wiarygodności próby standaryzowanej (tej, na której szuka fit_maximum_likelihood), z krokami 1e-4 dla c oraz 1e-4 razy scale dla loc i parametru skali, 19 obliczeń; genextreme biblioteki scipy z c = -xi; regularna, gdy c < 0,5, a macierz informacji jest dodatnio określona (Smith 1985), w przeciwnym razie odmowa (regular_likelihood)
 > - tam, gdzie KZGW odczytuje granicę z wykresu (przykłady 3.2, 3.4) albo ze swojego wzoru na kwantyl (wzór 3.36), Statystyk ustala własne oszacowanie; wzory 2.9 i 3.41 KZGW mnożą cały kwantyl jego trójparametrowego rozkładu logarytmiczno-normalnego (granica 19,6 mm w tabeli 2.3, 0,384 m³/s w przykładzie 3.3), a rozkład logarytmiczno-normalny Statystyka ma granicę 0, przy której oba się zgadzają (przypadki referencyjne przyjmują loc 0 i skalę drukowanego kwantyla)
 > - minima (`stats low-flow` Hydrologa): rozkład GEV zanegowanych minimów z parametrem położenia z fisher_tippett_minima, kwantyl minimów przy prawdopodobieństwie nieprzewyższenia 1/T
 > - gdy `variable` to `discharge` (przepływ albo inna wielkość nigdy poniżej 0, np. wysokość opadu), granica poniżej 0 jest luką, z komunikatem `interval_not_computed` (`below_physical_range`), który podaje jej okresy powtarzalności i poziomy; dla stanu wody (`stage`) tej reguły nie ma
 >
 > **Założenia**
 >
-> - estymator ma rozkład bliski normalnemu z wariancją z teorii asymptotycznej: przybliżenie dla 30–60 wartości, którego pokrycie się symuluje (CMP-6.11)
+> - estymator ma rozkład bliski normalnemu z wariancją z teorii asymptotycznej: przybliżenie dla 30–60 wartości, którego pokrycie się symuluje
 > - ekstrema roczne są niezależne i mają jednakowy rozkład
 >
-> **Zgodność z obserwacjami według źródeł:** brak: przedział estymatora; jego pokrycie, symulowane z rozkładów, które dopasowuje, przy 30 i 60 wartościach, podaje się pod wzorem (CMP-6.11)
+> **Zgodność z obserwacjami według źródeł:** brak: przedział estymatora; jego pokrycie, symulowane z rozkładów, które dopasowuje, przy 30 i 60 wartościach, podaje się pod wzorem
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
@@ -1373,9 +1373,9 @@ niepewność parametrów przyjętego rozkładu, a nie niepewność wyboru rozkł
 > 5. KZGW (2017). Aktualizacja metodyki obliczania przepływów i opadów maksymalnych o określonym prawdopodobieństwie przewyższenia dla zlewni kontrolowanych i niekontrolowanych, załącznik 2 do OPZ (wersja ujednolicona), examples 3.2 to 3.4, tables 3.5, 3.10 and 3.13 (pp. 39-55): annual maxima of 0.81 m3/s (Rypienica at Rypin) to 111 m3/s (Czarna at Polana) <https://kzgw.gov.pl/files/zam-pub/20170402-przeglad-i-aktualizacja-map/zal-2-do-OPZ-ujednolicony-1.pdf>
 > 6. KZGW (2017). Aktualizacja metodyki obliczania przepływów i opadów maksymalnych o określonym prawdopodobieństwie przewyższenia dla zlewni kontrolowanych i niekontrolowanych, załącznik 2 do OPZ (wersja ujednolicona), examples 3.2 to 3.4 (the Czarna at Polana, the Rypienica at Rypin, the Świślina at Rzepin, tables 3.5, 3.10 and 3.13): the parameters Statystyk's four estimators give their annual maxima, with the log-normal and Weibull parameters the examples print (pp. 47-48 and 53-54) <https://kzgw.gov.pl/files/zam-pub/20170402-przeglad-i-aktualizacja-map/zal-2-do-OPZ-ujednolicony-1.pdf>
 > 7. Rozporządzenie Ministra Środowiska z dnia 20 kwietnia 2007 r. w sprawie warunków technicznych, jakim powinny odpowiadać budowle hydrotechniczne i ich usytuowanie (Dz.U. 2007 nr 86 poz. 579); Dz.U. 2026 poz. 692 repeats its values, załącznik nr 4: the control flood of a structure of class I at p = 0.02 %, 5,000 years; Statystyk's default return periods start at 2 years <https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU20070860579>
-> 8. Nogat (2026). Decisions of the ecosystem, ECO-091: Intervals beside point estimates, computed by Hydrolog, shown by Obserwator, two-sided and central at each confidence_level asked; Obserwator stores 0.95 and 0.68 <https://github.com/Daldek/Nogat/blob/main/standards/DECISIONS.md>
+> 8. Nogat (2026). Decisions of the ecosystem: Intervals beside point estimates, computed by Hydrolog, shown by Obserwator, two-sided and central at each confidence_level asked; Obserwator stores 0.95 and 0.68 <https://github.com/Daldek/Nogat/blob/main/standards/DECISIONS.md>
 > 9. Virtanen, P. et al. (2020). SciPy 1.0: fundamental algorithms for scientific computing in Python. Nature Methods 17, 261-272, scipy.stats.lognorm, shape s > 0, and scipy.stats.weibull_min, shape c > 0 <https://docs.scipy.org/doc/scipy/reference/stats.html>
-> 10. Smith, R.L. (1985). Maximum likelihood estimation in a class of nonregular cases. Biometrika 72(1), 67-90, n values fit n parameters exactly, where the likelihood has no maximum — *źródło niedostępne publicznie (dostarczone przez autora)*
+> 10. Smith, R.L. (1985). Maximum likelihood estimation in a class of nonregular cases. Biometrika 72(1), 67-90, the likelihood of a three-parameter distribution has no maximum where the bound of its support can lie on a value; a value more than the parameters is Statystyk's rule, for the log-normal too — *źródło niedostępne publicznie (dostarczone przez autora)*
 > 11. WMO (2009). Guide to Hydrological Practices, 6th ed., Volume II: Management of Water Resources and Application of Hydrological Practices, WMO-No. 168, sect. 5.5: the likelihood of values all equal grows without limit as the scale falls to 0 <https://www.hydrology.nl/images/docs/hwrp/WMO_Guide_168_Vol_II_en.pdf>
 > 12. Smith, R.L. (1985). Maximum likelihood estimation in a class of nonregular cases. Biometrika 72(1), 67-90, the density infinite at the bound of the support (GEV c >= 1, Pearson III \|G\| >= 2, Weibull k <= 1) leaves the likelihood without a maximum — *źródło niedostępne publicznie (dostarczone przez autora)*
 > 13. WMO (2008). Manual on Low-flow Estimation and Prediction, Operational Hydrology Report No. 50, WMO-No. 1029, sect. 7.5: the GEV of minima, min(x) = -max(-x) <https://library.wmo.int/idurl/4/32176>

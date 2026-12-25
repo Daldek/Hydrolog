@@ -493,8 +493,8 @@ USDA_TEXTURE: Final = FormulaSpec(
         ),
         (
             "a zero total has no texture and is refused (precondition "
-            "positive_total); the array variant pins it to loam as no data (Tier B "
-            "usda_texture_codes)"
+            "positive_total); the array variant pins it to loam as no data "
+            "(usda_texture_codes)"
         ),
     ),
     assumptions=(
@@ -716,7 +716,7 @@ TEXTURE_HSG: Final = FormulaSpec(
         ),
         (
             "version 1 (Hydrolog up to 0.16.0) had loam and silt loam in B, as TR-55, "
-            "and silt with them (ADR-0088)"
+            "and silt with them"
         ),
     ),
     assumptions=(

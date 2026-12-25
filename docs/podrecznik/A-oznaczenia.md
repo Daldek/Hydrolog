@@ -9,7 +9,7 @@
 - Wielkości mają jednostki układu SI z jednostkami dopuszczonymi do stosowania razem z nim
   (minuta, godzina, doba, rok). Wzory wyprowadzone w jednostkach anglosaskich Hydrolog liczy w
   jednostkach ich źródła, przeliczając dane dokładnymi przelicznikami tabeli jednostek
-  standardu Nogat (CMP-4.3; BIPM 2019); stąd złożone jednostki niektórych stałych.
+  standardu Nogat (BIPM 2019); stąd złożone jednostki niektórych stałych.
 - Nazwa argumentu w Hydrologu i Meteorologu zawiera jednostkę: `area_km2` (km²), `slope_m_per_m` (m/m),
   `duration_min` (min); opcja wiersza poleceń to ta sama nazwa z łącznikiem zamiast
   podkreślenia (`--area-km2`). Statystyk liczy w jednostce podanego szeregu, więc jego argumenty jej
@@ -585,4 +585,4 @@ obejmują jednostki i symbole tych wzorów i odsyłają do ramek.
 - BIPM (2019). *The International System of Units (SI)*, 9th edition.
   <https://www.bipm.org/documents/20126/41483022/SI-Brochure-9-EN.pdf>.
 - Nogat (2026). Standard 1.9, *Computations: formulas, their limits and their verification*
-  (`standards/COMPUTATIONS.md`, wymaganie CMP-4.3). <https://github.com/Daldek/Nogat>.
+  (`standards/COMPUTATIONS.md`). <https://github.com/Daldek/Nogat>.

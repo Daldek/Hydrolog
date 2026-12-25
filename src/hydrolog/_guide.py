@@ -128,8 +128,8 @@ _FLOWS: Final[tuple[Flow, ...]] = (
         "is required; the shape needs `perimeter_km`, `length_km`, Kirpich "
         "`flow_path_length_km`, `flow_path_slope_m_per_m`, the runoff `cn`. Without a "
         "file: Hydrograf's `python -m scripts.delineate_dem` writes it and the outline "
-        "from a terrain raster (no server); `hydraulik model build` of the outline with "
-        "`--landcover-file` and `--hsg-file` gives the CN (`--cn`).",
+        "from a terrain raster (no server); `hydraulik model build` of the outline "
+        "with `--landcover-file` and `--hsg-file` gives the CN (`--cn`).",
         (
             Step(
                 "geometric, shape and relief indicators; a bad file is a "

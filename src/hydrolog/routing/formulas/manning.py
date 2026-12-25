@@ -754,7 +754,7 @@ MANNING_NORMAL_FLOW: Final = FormulaSpec(
         ),
         (
             "the normal depth is found by Brent's method in ln y (scipy.optimize."
-            "brentq, delegated, CMP-1.2) in a bracket from the slope of ln K in ln y, "
+            "brentq) in a bracket from the slope of ln K in ln y, "
             "between 1 and 10/3, to four units of 1e-16 of max(1, |ln y|)"
         ),
     ),

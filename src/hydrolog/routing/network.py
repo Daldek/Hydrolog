@@ -2430,7 +2430,7 @@ TIER_B: Final = (
         "base flow) adds volume when it is held, which the notice junction_tail_held "
         "gives in m3 and in percent of the volume of the inflows above 0.1 % of it",
         source=Source(
-            citation="Hydrolog's computation paths, section 3.9.7, and ADR-0008",
+            citation="Hydrolog's computation paths, section 3.9.7",
             locator="docs/COMPUTATION_PATHS.md, Time axes: a junction holds a shorter "
             "hydrograph at its last value; one step, nothing resampled",
         ),

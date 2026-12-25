@@ -306,7 +306,7 @@ TIER_B: Final = (
         "that have one, the inflow linear between the ordinates",
         convention="the travel time of a sub-reach is about one time step (HEC-HMS); "
         "a number of sub-reaches the caller gives is never changed: outside the window "
-        "it is refused (unstable_timestep, ADR-0008)",
+        "it is refused (unstable_timestep)",
         source=hec_hms(
             "Muskingum Model",
             "muskingum-model",
