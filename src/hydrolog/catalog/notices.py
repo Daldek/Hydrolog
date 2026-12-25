@@ -20,12 +20,14 @@ is the ``notices`` of Hydrolog's :class:`~szkarpawa.Tool`:
   :mod:`hydrolog._warnings` too (:meth:`hydrolog.routing.RoutingNotice.of`).
 
 ``route network`` starts the message of a node's notice with ``"<node id>: "`` and
-gives it ``details.node_id`` beside the details of its code. A warning of the
-framework or of another library that a node caught has no other details there.
+gives it ``details.node_id`` beside the details of its code. A warning of another
+library that a node caught has no other details there.
 """
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+from dataclasses import dataclass, fields
 from typing import Any, Final
 
 from statystyk import NOTICES as STATYSTYK_NOTICES
@@ -61,6 +63,23 @@ from hydrolog._warnings import (
 )
 
 __all__ = ["NOTICES", "notice"]
+
+
+@dataclass(frozen=True)
+class _FrameworkSpec(NoticeSpec):
+    """A code of the framework, whose Polish message starts with its node, if any.
+
+    The English message of a notice of a network's node has the node already; the
+    Polish one is made from the details, and the framework knows no ``node_id``.
+    """
+
+    def message_pl(self, details: Mapping[str, Any]) -> str:
+        """Return the message in Polish, with the node it is about."""
+        wording = super().message_pl(details)
+        if "node_id" in details:
+            return f"{details['node_id']}: {wording}"
+        return wording
+
 
 _SPECS: Final[tuple[NoticeSpec, ...]] = (
     NoticeSpec(
@@ -324,7 +343,17 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
     warning_spec(DiffusionDominated),
 )
 
-NOTICES: Final[NoticeRegistry] = FRAMEWORK_NOTICES.extended(_SPECS)
+NOTICES: Final[NoticeRegistry] = NoticeRegistry(
+    (
+        *(
+            _FrameworkSpec(
+                **{item.name: getattr(spec, item.name) for item in fields(spec)}
+            )
+            for spec in FRAMEWORK_NOTICES.values()
+        ),
+        *_SPECS,
+    )
+)
 """Every notice code of Hydrolog and its :class:`~szkarpawa.NoticeSpec` (read-only).
 
 The framework's codes come first (:data:`szkarpawa.FRAMEWORK_NOTICES`), then those of
