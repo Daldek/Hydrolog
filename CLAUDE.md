@@ -122,7 +122,7 @@ The browser tests of the GUI (`tests/e2e`, Playwright) run in the gate and need 
 ```
 src/hydrolog/
 ├── tool.py       # TOOL: Hydrolog declared to Szkarpawa (groups, notices, ranges, formulas, lines, guide, renderers)
-├── catalog/      # groups/<group>.py declarations (+ GROUP_MODULES), notices.py (NOTICES), inputs.py (series, stations)
+├── catalog/      # groups/<group>.py declarations (+ GROUP_MODULES), notices.py (NOTICES), labels.py (OPTION_LABELS), inputs.py (series, stations)
 ├── operations/   # one public function per Hydrolog command (the framework's commands are Szkarpawa's)
 ├── cli.py, mcp.py                  # the console scripts `hydrolog` and `hydrolog-mcp`: main() over TOOL
 ├── _render.py                      # the CLI's own layouts: view attribution, report generate, a schematic in one line

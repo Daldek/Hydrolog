@@ -359,6 +359,15 @@ class TestCatalogDocument:
 class TestInvariants:
     """Rules that every declaration of the catalog obeys."""
 
+    def test_every_option_has_a_label_in_both_languages(self):
+        """A form shows it in place of the option's name (Nogat AGI-2.3)."""
+        assert [
+            f"{command.name} {option.name}"
+            for command in COMMANDS
+            for option in command.options
+            if TOOL.option_label(command.name, option.name) is None
+        ] == []
+
     def test_operation_ids_are_unique_prefixed_and_short(self):
         ids = [command.operation_id for command in COMMANDS]
         assert len(set(ids)) == len(ids)

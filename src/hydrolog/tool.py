@@ -25,6 +25,7 @@ from hydrolog._polish import ERROR_TEXTS_PL
 from hydrolog._ranges import TYPICAL_RANGES
 from hydrolog._render import RENDERERS, result_view
 from hydrolog.catalog.groups import GROUP_MODULES
+from hydrolog.catalog.labels import OPTION_LABELS
 from hydrolog.catalog.notices import NOTICES
 
 __all__ = ["ADMIN_API_KEY", "TOOL"]
@@ -105,6 +106,7 @@ TOOL: Final = Tool(
     ),
     groups=GROUP_MODULES,
     notices=NOTICES,
+    option_labels=OPTION_LABELS,
     ranges=TYPICAL_RANGES,
     formula_modules=FORMULA_MODULES,
     attribution=Attribution.from_lines,
