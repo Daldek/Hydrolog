@@ -5,6 +5,31 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.17.2] - 2026-12-25
+
+A patch for those who compute from their own files. Five kinds of files gave a wrong result, most often without a word, in every release since 0.8.0.
+
+**After the upgrade, compute again** each result that came from:
+
+- a file of rain depths given to `hydrograph generate` or `report generate` without `--timestep-min`, when its rows are not 5 minutes apart: the depths of an hourly file were taken as steps of 5 minutes. A storm of 46 mm in four hours gave a peak of 11.9 m³/s, with its own step it gives 4.7;
+- a file of rain depths with the newest row first (`scs effective` too): the storm was computed backwards;
+- a file with decimal points and a number such as `1,234`: it was read as 1.234;
+- a file with a unit in parentheses, `Q (l/s)` or `t (h)`: the numbers were taken in Hydrolog's own unit, so 9000 l/s was 9000 m³/s;
+- a column `H [cm]` given to `stats characteristic` without `--parameter H`: the water levels were analysed as discharges.
+
+A file with none of these gives the same result as before.
+
+**The web GUI is not repaired yet.** It reads files itself: it takes an hourly rain file with 5 minutes unless you type its step, keeps the rows in the order of the file, reads `1,234` as 1.234, passes over a unit in parentheses, and may take the column beside the right one when a cell is empty. Compute such files on the command line.
+
+### Fixed
+
+- **A rain file gives its own time step** when `--timestep-min` is not given and it has a column `time_min`, `time`, `date` or `datetime`: the median step of its rows, with the notice `step_of_the_file` when it is not 5 minutes. A step that is given still decides, and a file without times and a design storm have 5 minutes as before. Rows that are not all as far apart as the step used give the notice `step_not_of_the_file`. In the catalog `timestep_min` of `hydrograph generate` and `report generate` has no default any more: `inputs` holds `null` when it is not given, and the result says which step was used.
+- **A rain file with a row earlier than the one before it is refused** (`data_error`, `details.reason` `times_not_increasing`): sort the rows by time.
+- **A column with decimal points and a number such as `1,234`, or with decimal commas and `1.234`, is refused** (`thousands_separator`): write the numbers without a separator of thousands. A column of whole numbers with `1,234` and no point is read as 1.234 as before, for nothing tells one comma from the other.
+- **A unit of Hydrolog's table in parentheses is read as one in brackets**: `Q (l/s)` is converted. `Q (mean)` declares no unit.
+- **A series in a unit of another quantity than its variable is refused** (`unit_mismatch`) where the series keeps its own unit: `H [cm]` in `stats characteristic`, or a discharge with `--parameter H`. Give `--parameter H` for a water level.
+- `computation_version` rises by one for every command that reads a table.
+
 ## [0.17.1] - 2026-12-25
 
 A patch for those who compute from files whose columns are in other units than Hydrolog's own, for example a rating file in l/s or a hydrograph with its times in hours. Hydrolog took such numbers as if they were in its own unit, most often without a word, and the result was wrong.
@@ -1974,3 +1999,4 @@ Requires optional dependencies: `pip install hydrolog[visualization]`
 | **0.16.0** | 2026-12-23 | The library as public API; the interface snapshot `interface/`; Szkarpawa 0.6.0, Statystyk 0.3.0 and Obserwator 3.12.0 pinned by tag, Obserwator's range `>=3.12.0,<4` |
 | **0.17.0** | 2026-12-24 | BREAKING: loam, silt loam and silt in soil group C, a hydrological year from 300 days with a value, `precip pmaxtp` and the dependency on Obserwator removed, keys from files only; Szkarpawa 0.7.0 and Statystyk 0.4.0 pinned by tag |
 | **0.17.1** | 2026-12-25 | The unit in the header of a column heeded in every file with columns: results from files in other units are to be computed again |
+| **0.17.2** | 2026-12-25 | The time step and the order of a rain file, `1,234`, units in parentheses, a water level given for a discharge: results from such files are to be computed again |

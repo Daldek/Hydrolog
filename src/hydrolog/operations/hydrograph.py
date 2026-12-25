@@ -39,6 +39,7 @@ from hydrolog.operations.scs import (
     Amc,
     ia_coefficient_notices,
     load_precipitation_depths,
+    rain_step,
     to_amc,
 )
 from hydrolog.operations.tc import TC_METHODS, TcMethod, watershed_concentration_time
@@ -409,7 +410,7 @@ def compute_hydrograph(
     values: list[float] | None = None,
     input_file: str | None = None,
     value_column: str | None = None,
-    timestep_min: float = 5.0,
+    timestep_min: float | None = None,
     uh_model: UhModel = "scs",
     nash_n: float | None = None,
     nash_k_min: float | None = None,
@@ -601,11 +602,12 @@ def compute_hydrograph(
         )
         if chosen == "design":
             assert hyetograph_type is not None and duration_min is not None
+            step, _ = rain_step(timestep_min, None)
             hyetograph, _ = build_hyetograph(
                 hyetograph_type,
                 total_mm,
                 duration_min,
-                timestep_min,
+                step,
                 alpha=alpha,
                 beta=beta,
                 peak_position=peak_position,
@@ -614,17 +616,18 @@ def compute_hydrograph(
             )
             generated: str | None = hyetograph_type
         else:
-            depths, read = load_precipitation_depths(
+            depths, times, read = load_precipitation_depths(
                 values=values, input_file=input_file, value_column=value_column
             )
-            notices.extend(read)
+            step, told = rain_step(timestep_min, times)
+            notices.extend([*read, *told])
             steps = len(depths)
             hyetograph = HyetographResult(
-                times_min=np.arange(1, steps + 1, dtype=np.float64) * timestep_min,
+                times_min=np.arange(1, steps + 1, dtype=np.float64) * step,
                 intensities_mm=depths,
                 total_mm=float(np.sum(depths)),
-                duration_min=steps * timestep_min,
-                timestep_min=timestep_min,
+                duration_min=steps * step,
+                timestep_min=step,
             )
             generated = None
         with option_names(_model_options(model, clark_r_tc_ratio)):
@@ -679,7 +682,7 @@ def hydrograph_generate(
     values: list[float] | None = None,
     input_file: str | None = None,
     value_column: str | None = None,
-    timestep_min: float = 5.0,
+    timestep_min: float | None = None,
     uh_model: UhModel = "scs",
     nash_n: float | None = None,
     nash_k_min: float | None = None,
@@ -749,7 +752,9 @@ def hydrograph_generate(
     value_column : str, optional
         Column of ``input_file`` with the depths.
     timestep_min : float, optional
-        Time step [min], > 0, by default 5.
+        Time step [min], > 0; by default the step of the rows of ``input_file`` when a
+        column of it gives their times (:func:`hydrolog.operations.scs.rain_step`),
+        else 5.
     uh_model : {"scs", "nash", "clark", "snyder"}, optional
         Unit hydrograph model, by default ``"scs"``.
     nash_n, nash_k_min : float, optional
@@ -811,7 +816,8 @@ def hydrograph_generate(
         If ``watershed_file``, ``input_file`` or ``depth_duration_file`` does not
         exist.
     InputDataError
-        If a file is malformed or a precipitation value is missing or negative.
+        If a file is malformed, a precipitation value is missing or negative, or the
+        rows of ``input_file`` are not in the order of time.
     """
     run = compute_hydrograph(
         watershed=watershed,

@@ -78,6 +78,22 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         ("unit", "column"),
     ),
     NoticeSpec(
+        "step_not_of_the_file",
+        "warning",
+        "The depths were taken as steps of {timestep_min:g} min, but by the column "
+        "{column} the rows of the file are not all so far apart (median step "
+        "{file_step_min:g} min): check `timestep_min` and that the file has a row for "
+        "each step",
+        ("column", "file_step_min", "timestep_min"),
+    ),
+    NoticeSpec(
+        "step_of_the_file",
+        "info",
+        "The depths were taken as steps of {timestep_min:g} min, the step of the rows "
+        "of the file by the column {column}",
+        ("column", "timestep_min"),
+    ),
+    NoticeSpec(
         "reference_level_not_computed",
         "warning",
         "The curve of period(s) {periods} gives no finite water level at the reference "
