@@ -9,9 +9,6 @@ bug reports, fixes, features, and documentation — are welcome.
 # Install the locked development environment (uv: https://docs.astral.sh/uv/)
 uv sync --locked
 
-# Once: Chromium for the browser tests of the web GUI, which the gate runs
-uv run --no-sync playwright install chromium
-
 # Run the gate before opening a pull request: ruff, mypy, tests with coverage
 # and the commit check (contributors keep their own identity, so skip the
 # author check)

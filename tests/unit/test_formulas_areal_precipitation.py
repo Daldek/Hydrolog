@@ -6,6 +6,7 @@ cases are those of ``tests/fixtures/formulas/areal-precipitation-cases.json``
 assertions through :func:`as_standard` (ADR-0050, point 3).
 """
 
+from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -13,7 +14,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 from szkarpawa import recording_formulas
-from szkarpawa.testing.formulas import ERRORS, as_standard
+from szkarpawa.testing.formulas import ERRORS, as_standard, realistic, strategies
 
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.nogat_formulas import (
@@ -28,7 +29,6 @@ from hydrolog.nogat_formulas import (
     load_cases,
     range_cases,
     run_case,
-    strategies,
     type_cases,
 )
 from hydrolog.precipitation import (
@@ -144,7 +144,7 @@ def test_gauges_that_agree_keep_their_properties(spec: FormulaSpec, function):
     formula of several arrays fails the precondition on their lengths; here they
     agree and the properties are exercised."""
 
-    @given(inputs=_gauges(spec))
+    @given(inputs=_gauges(spec).map(partial(realistic, spec)))
     def check(inputs):
         assert_property_contract(spec, as_standard(function), inputs, ERRORS)
         assert_properties(spec, as_standard(function), inputs, ERRORS)

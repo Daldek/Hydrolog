@@ -1,8 +1,8 @@
 # Hydrolog usage guide
 
 Task-oriented guide to Hydrolog for the command line, Python, MCP and HTTP clients
-([9. The REST server](#9-the-rest-server-hydrolog-server)), and for people who use its web GUI
-([8. The web GUI](#8-the-web-gui)). Options, units, ranges and allowed values are
+([9. The REST server](#9-the-rest-server-hydrolog-server)); where its web page is now is in
+[8. The web page](#8-the-web-page). Options, units, ranges and allowed values are
 not repeated here: they come from the command catalog, the single source of truth of every
 interface (see [Finding options](#finding-options)). Installation is in [Installation details](#installation-details);
 MCP client configuration is in [5. The MCP server](#5-the-mcp-server); scope is in [SCOPE.md](SCOPE.md); which time-of-concentration method
@@ -525,8 +525,7 @@ character but the line feed `\n` (`details.reason` `wrong_type`, `empty`, `too_l
 `{"x": ..., "y": ...}` with whole numbers from −1000 to 1000: `x` grows downstream
 and `y` sideways (`wrong_type`, `missing_field`, `out_of_range`, with
 `details.field` `position.x` or `position.y`). Neither changes a computation: the result and the
-tables are the same with and without them. The GUI's editor of the network writes both: the cell
-each node is placed on and the description typed in „Opis” ([section 8](#building-a-network-in-sieć)). A node with both:
+tables are the same with and without them. A node with both:
 
 ```json
 {"id": "ZB1", "type": "reservoir", "from": ["R1"],
@@ -961,9 +960,12 @@ water-level-zones`) convert nothing and state that unit in the result's `unit` (
 in `level_unit` of `hydrometrics rating-curve`), `null` when the input declares none; a unit of
 another quantity than the variable (`H [cm]` with `--parameter Q`) is refused (`unit_mismatch`).
 A unit in parentheses (`Q (l/s)`) counts like one in brackets. A column with decimal points and a
-number such as `1,234` is refused (`thousands_separator`). A rain file whose column `time_min`,
-`time`, `date` or `datetime` shows another step than `--timestep-min`, or a gap, gives the notice
-`step_not_of_the_file` (`hydrograph generate`, `report generate`)
+number such as `1,234` is refused (`thousands_separator`). A rain file with a column `time_min`,
+`time`, `date` or `datetime` gives its own step to `hydrograph generate` and `report generate`
+when `--timestep-min` is not given (notice `step_of_the_file`; 5 min without such a column). Rows
+that are not all as far apart as the step used give the notice `step_not_of_the_file`: another
+`--timestep-min`, or a gap, where the step is the median one. A row earlier than the one before it
+is refused (`times_not_increasing`), in `scs effective` too
 ([ADR-0092](decisions/0092-what-a-file-says-against-its-use.md)).
 
 - `stats low-flow`: low-flow quantiles from annual minima, the Fisher-Tippett distribution by
@@ -1111,11 +1113,7 @@ leaf of the command's `result`, named by its JSON Pointer in the column `path`, 
 `stats low-flow` arrive as the rows `/fisher_tippett/intervals/<j>/ci_lower/<k>` and
 `…/ci_upper/<k>` (level j in the order asked, return period k as in
 `/fisher_tippett/return_periods/<k>`), `…/confidence_level`, `…/ci_method` and `…/ci_samples`. A
-`null` (a bound not computed) is an empty `value`. The CSV that the GUI's Statystyka przepływów
-saves has the columns `<distribution>_<fit_method>_ci95_lower_m3s` and `…_ci95_upper_m3s` per level
-beside each combination's `<distribution>_<fit_method>_m3s` (`ci68` at 0.68, `ci68.3` at 0.683),
-and Wszystkie polecenia's CSV of `stats low-flow` or `statystyk series duration-curve` the columns
-`ci95_lower` and `ci95_upper` beside `quantiles` or `annual_median_values`.
+`null` (a bound not computed) is an empty `value`.
 
 ### Many calls in one process: `commands batch`
 
@@ -1125,7 +1123,7 @@ line i of `--output` is what `--json` prints for call i alone: its `hydrolog-res
 or its `hydrolog-error/1` document. A failed call does not stop the others; relative paths are
 taken from the directory of the input file. A batch writes only its output: a
 call that gives an output option (`output`,
-`output_dir`, `schematic_output`, `inject`) and a call of `commands batch` or `gui serve` get a
+`output_dir`, `schematic_output`, `inject`) and a call of `commands batch` get a
 `validation_error` line (`not_in_batch`). The batch's own envelope counts the calls
 (`n_calls`, `n_ok`, `n_failed`, `failed`) and lists each line in `items`; with a failed call its
 `status` is `partial` (exit 10), with every call failed `failed` (exit 11). The calls of
@@ -1540,7 +1538,7 @@ functions include `plot_hyetograph`, `plot_hydrograph`, `plot_rainfall_runoff`,
 `plot_uh_comparison` and `plot_hypsometric_curve`.
 
 ```sh
-pip install "hydrolog[viz] @ git+https://github.com/Daldek/Hydrolog.git@v0.17.1"
+pip install "hydrolog[viz] @ git+https://github.com/Daldek/Hydrolog.git@v0.17.2"
 ```
 
 ```python
@@ -1595,7 +1593,7 @@ its numbers is in
 
 ## 5. The MCP server
 
-The server (extra `mcp`) exposes every catalog command but `gui serve` as a tool over standard
+The server (extra `mcp`) exposes every catalog command as a tool over standard
 input and output. The console script `hydrolog-mcp` and the command `hydrolog mcp` start the same
 server, Szkarpawa's MCP server made from Hydrolog's declaration `hydrolog.tool.TOOL`; in Python,
 `szkarpawa.mcp.create_server(TOOL, allowed_dirs=[...], allow_writes=False, families=None)`
@@ -1605,7 +1603,7 @@ returns it (`run_stdio` with the same arguments serves it).
 hydrolog mcp --allow-dir ~/hydrolog-data
 hydrolog mcp --allow-dir ~/hydrolog-data --allow-writes
 hydrolog mcp --tools tc,cn,core
-uvx --from "hydrolog[mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.17.1" hydrolog-mcp --allow-dir ~/hydrolog-data
+uvx --from "hydrolog[mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.17.2" hydrolog-mcp --allow-dir ~/hydrolog-data
 ```
 
 - **`--allow-dir DIR`** (repeatable) is the only place tools may read files from and, with
@@ -1676,7 +1674,7 @@ Client configuration for Claude Code, Cursor, Codex and VS Code (replace `/path/
 Claude Code:
 
 ```sh
-claude mcp add hydrolog -- uvx --from "hydrolog[mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.17.1" hydrolog-mcp --allow-dir /path/to/data
+claude mcp add hydrolog -- uvx --from "hydrolog[mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.17.2" hydrolog-mcp --allow-dir /path/to/data
 ```
 
 Cursor, `.cursor/mcp.json`:
@@ -1687,7 +1685,7 @@ Cursor, `.cursor/mcp.json`:
     "hydrolog": {
       "command": "uvx",
       "args": [
-        "--from", "hydrolog[mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.17.1",
+        "--from", "hydrolog[mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.17.2",
         "hydrolog-mcp", "--allow-dir", "/path/to/data"
       ]
     }
@@ -1698,7 +1696,7 @@ Cursor, `.cursor/mcp.json`:
 Codex:
 
 ```sh
-codex mcp add hydrolog -- uvx --from "hydrolog[mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.17.1" hydrolog-mcp --allow-dir /path/to/data
+codex mcp add hydrolog -- uvx --from "hydrolog[mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.17.2" hydrolog-mcp --allow-dir /path/to/data
 ```
 
 VS Code, `.vscode/mcp.json` (key `servers`):
@@ -1710,7 +1708,7 @@ VS Code, `.vscode/mcp.json` (key `servers`):
       "type": "stdio",
       "command": "uvx",
       "args": [
-        "--from", "hydrolog[mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.17.1",
+        "--from", "hydrolog[mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.17.2",
         "hydrolog-mcp", "--allow-dir", "/path/to/data"
       ]
     }
@@ -1723,16 +1721,13 @@ VS Code, `.vscode/mcp.json` (key `servers`):
 Hydrolog's settings are `lang` (language of human-readable output, `pl` or `en`; default `pl`),
 `log_level` (verbosity of the log on stderr; default `warning`; `-v` and `-q` change it for one
 call), `data_dir` (the data directory the Nogat tools share; default the user data directory
-of `nogat`, `~/.local/share/nogat` on Linux), `state_dir` (the state directory they share;
-default the user state directory of `nogat`, `~/.local/state/nogat` on Linux), and those of the
-servers: `port` (of `hydrolog server`, default 8070; only `HYDROLOG_PORT` or `[hydrolog]` gives it),
-`hosts` (the names a server answers for, [section 9](#9-the-rest-server-hydrolog-server); none by
-default), `request_limit` and `request_window` (the requests `hydrolog server` and a public web GUI
-answer per client in a window of that many seconds; default 300 and 60) and `job_limit` (the active
-jobs of one client; default 2). Only the web GUI uses `data_dir` and
-`state_dir`: it keeps the reports of „Zgłoś uwagę” in `<data_dir>/hydrolog/feedback.sqlite3`
-and, public, its daily totals in `<data_dir>/hydrolog/stats.jsonl`, and `gui serve` writes its
-logs to `<state_dir>/hydrolog/logs/` ([section 8](#logs)).
+of `nogat`, `~/.local/share/nogat` on Linux; Hydrolog keeps nothing there), `state_dir` (the state
+directory they share; default the user state directory of `nogat`, `~/.local/state/nogat` on Linux;
+`hydrolog server` writes its [logs](#logs) and the ids of its active jobs there), and those of
+`hydrolog server`: `port` (default 8070; only `HYDROLOG_PORT` or `[hydrolog]` gives it),
+`hosts` (the names it answers for, [section 9](#9-the-rest-server-hydrolog-server); none by
+default), `request_limit` and `request_window` (the requests it answers per client in a window of
+that many seconds; default 300 and 60) and `job_limit` (the active jobs of one client; default 2).
 Hydrolog has no store or cache. Its credentials stand in key files of mode `0600`, never in a
 variable or `nogat.toml` (Nogat DEV-13.1): the fixed file in nogat's configuration directory
 (`~/.config/nogat` on Linux), else the one the variable names. `config show` gives each one's
@@ -1740,13 +1735,12 @@ variable or `nogat.toml` (Nogat DEV-13.1): the fixed file in nogat's configurati
 
 | Key | Fixed file | Else named by |
 |---|---|---|
-| of the GUI's admin page ([section 8](#8-the-web-gui)) | `keys/hydrolog-admin-api.key` | `HYDROLOG_ADMIN_API_KEY_FILE` |
 | of `commands batch` and `config show` over HTTP ([section 9](#9-the-rest-server-hydrolog-server)) | `keys/hydrolog-api.key` | `HYDROLOG_API_KEY_FILE` |
 | of the clients of `hydrolog server` | `keys/hydrolog-front.key` | `HYDROLOG_FRONT_KEY_FILE` |
 
-A key in `HYDROLOG_ADMIN_API_KEY`, `HYDROLOG_API_KEY` or `HYDROLOG_FRONT_KEY` stops the servers and
+A key in `HYDROLOG_API_KEY` or `HYDROLOG_FRONT_KEY` stops the server and
 `config show` (`validation_error`, `credential_in_environment`); so do a `*_FILE` variable that is
-set and blank and, for the servers, a file that is empty or open to others.
+set and blank and, for the server, a file that is empty or open to others.
 
 ```bash
 hydrolog config show --json
@@ -1773,10 +1767,7 @@ applies to that call only and is not reported. A setting comes from the first of
 
 `nogat.toml` is the settings file the Nogat tools share. Its path is `NOGAT_CONFIG`, else
 `nogat.toml` in the user configuration directory of `nogat` (`config show` prints it). A missing,
-broken or non-UTF-8 file is ignored, so it never stops a calculation. Besides the settings, the web
-GUI reads its table `gui` of `[nogat]`, the addresses of the deployment's GUIs for „Aplikacje”, and
-Hydrolog's own entry for the start page's link preview ([section 8](#the-other-guis-aplikacje)); it
-is no setting of Hydrolog, so `config show` leaves it out.
+broken or non-UTF-8 file is ignored, so it never stops a calculation.
 
 ```toml
 [nogat]
@@ -1829,524 +1820,20 @@ obserwator series export --dataset pl.imgw.hydro_daily --station CODE --variable
 
 The agent-facing summary of these flows is in [AGENTS.md](../AGENTS.md).
 
-## 8. The web GUI
+## 8. The web page
 
-In plain words: the GUI is a web page, in Polish, on which a person computes with Hydrolog without
-a command line. Each of its five sections starts empty: enter or load the data in the panel
-„Dane” (data) on the left and read the result in „Wyniki” (results) on the right, with the charts
-between them; the guide has a worked example for each section. The page itself computes nothing.
-Every value is a run of a catalog command at its route of `hydrolog server` (`api/v1/<group>/<verb>`),
-the same as `hydrolog <group> <command>`, and every result shows that call for the CLI, Python and
-MCP. The results are estimates of simplified methods, not a forecast and not an official flood
-hazard map. The guide for users, in Polish and also starting in plain words, is part of the page:
-„Instrukcja” in the top bar opens a short welcome that links it (`guide/` under the GUI's
-address; `instrukcja/` of releases before 0.11.1 answers `308` to it, and the guide's
-Polish ids of then still lead to their parts). The hydrology behind the methods is explained in the
-[hydrology handbook](podrecznik/README.md) (Polish).
+Hydrolog has no web page of its own. Its page, in Polish, is served by Latarnik, the front of a
+deployment of the Nogat tools (its entry in the
+[registry](https://github.com/Daldek/Nogat/blob/main/ecosystem.yaml)): design hydrographs, river
+networks, flow statistics, calculators and a form for each command, with its user guide, „Zgłoś
+uwagę” and the regulamin. The page computes nothing itself: every value is a run of `hydrolog server`
+([section 9](#9-the-rest-server-hydrolog-server)) or, for the general statistics, of Statystyk's
+server, and each result shows the same call for the command line, Python and MCP. A deployment that
+had Hydrolog's own page keeps its public address and the addresses under it.
 
-| Section | What it does | Commands |
-|---|---|---|
-| Hydrogram zlewni | the design hydrograph of one watershed in three steps (watershed, hyetograph, model): empty on a first visit, checked for what the chosen model needs (an empty required field is an error, a value outside its applicability range a warning on its field), then recomputed after every change; the rainfall is a design hyetograph of a typed depth (Euler II: of a typed depth-duration curve) or a series; Nash by Lutz estimates n and K in the same run; the guide's worked example is Kamiennik at Świerzawa | `hydrograph generate` (with `nash_estimation` for Nash by Lutz) |
-| Sieć i trasowanie | a network of subcatchments, reaches, reservoirs, junctions and an outlet, built on a canvas as in HEC-HMS's basin model editor or opened from a file or a hand-off: the network's rainfall first, then the elements, then each subcatchment in Hydrogram zlewni's three steps; checked as it is edited and routed by „Oblicz sieć” ([below](#building-a-network-in-sieć)); the guide's worked example is `hydrolog.testing.example_network_document()` | `route schematic` (the layout of the structure and Hydrolog's check), `route network` |
-| Statystyka przepływów | flood frequency of annual maxima or of a daily series (the example: 26 annual maxima, 1998 to 2023), with the 95 % confidence interval of the quantiles as „[dolna–górna]” in the tiles and a band under the active curve, and the homogeneity of the series, computed by Statystyk at `statystyk/api/v1/` (below) | `statystyk series frequency`, `statystyk series homogeneity` |
-| Kalkulatory | the time of concentration by six methods for the watershed of Hydrogram zlewni, and fifteen single calculators | `tc watershed` and fifteen others |
-| Wszystkie polecenia | a form for every listed command of the catalog and for Statystyk's analyses (`series *`, `aggregate *`), named as their command line starts (`statystyk series trend`); no meteorology | Statystyk's analyses, and all of Hydrolog's listed commands but `gui serve`, `config show`, `commands guide`, `commands batch`, `view attribution`, and `soil hsg` and `soil hsg-stats`, whose rasters the server does not take |
-
-A result leaves the page as CSV, JSON or PNG; from Hydrogram zlewni also as a Markdown report
-(`report generate`), and from Hydrogram zlewni and Sieć through a print view on A4 (a PDF by the
-browser's „Zapisz jako PDF”) and as a hand-off `nogat-handoff/1`. „Wczytaj z Hydrografa” opens a
-watershed or a network handed over that way, with the producer's result beside Hydrolog's
-([INTEGRATION.md](INTEGRATION.md#web-gui-the-hand-off-with-hydrograf-nogat-handoff1)), and
-„Wczytaj z Archiwisty” in Statystyka przepływów opens a station's daily series or annual maxima
-handed over by Archiwista
-([INTEGRATION.md](INTEGRATION.md#web-gui-a-stations-series-from-archiwista-hydrolog-series1)). „Zgłoś
-uwagę” in the top bar sends a report on a problem or an idea to whoever runs the server, who
-reads it on the admin page `admin/` ([below](#reports-of-users-zgłoś-uwagę)), and „Aplikacje”
-leads to the other GUIs of the deployment ([below](#the-other-guis-aplikacje)).
-
-**Charts.** Every chart is drawn by Nogat's kit chart module (`nogat/nogat-chart.js` and
-`.css`, Nogat DEV-15.16, [ADR-0076](decisions/0076-the-charts-are-nogats-kit-chart-module.md)),
-in its Polish words. Pointing at a chart, or the arrows (Shift or Page Up and Page Down for ten
-steps, Home and End) once it has focus, read the values of its lines at one x; Esc hides the
-readout. A chart whose x is a time or a value (Hydrogram zlewni's hydrograph, a node's
-hydrograph in Sieć, Statystyka przepływów' density and distribution function, the chart of a
-result over time or steps) shows a range of x: a drag over the plot selects it, Ctrl with the
-wheel or a trackpad's pinch zooms around the cursor while the wheel alone scrolls the page,
-Shift with a drag or a drag with the middle button pans, and a double click, the key `0` or
-„Cały zakres” (full range) show the whole again. Under a chart not yet zoomed a lone „+”
-(„Przybliż”, zoom in) zooms around the readout or the middle; under a zoomed one „−”
-(„Oddal”, zoom out), „+”, „Cały zakres” and the range shown, the y axis fitted to the values
-shown unless „Zakres osi” fixes it. On a touch screen two fingers pinch and pan, one finger
-scrolls the page and reads the values, and up to 860 px such a chart is drawn at the page's
-width. The probability plot on Gumbel paper, a chart of the months of a year and the
-comparison of the times of concentration do not zoom. A PNG is the chart as shown, with the
-providers' lines under it; a CSV holds the whole series.
-
-The page names the files it saves by Nogat DEV-19.21, `hydrolog_<content>_<qualifiers>.<ext>`:
-the content in English, a name the person gave (the watershed's, the series file's, the
-network file's) in lower-case ASCII with `-` (the kit's `nameSlug`), a node id as it is.
-Hydrogram zlewni saves `hydrolog_hydrograph_kamiennik-swierzawa.csv` and `.png`,
-`hydrolog_hydrograph-result_kamiennik-swierzawa.json` and
-`hydrolog_report_kamiennik-swierzawa.md`; Statystyka przepływów
-`hydrolog_quantiles_<series>.csv` (a pasted series without its part); Kalkulatory and Wszystkie
-polecenia `hydrolog_<command>.csv` (`hydrolog_tc-kirpich.csv`, `hydrolog_tc-kirpich-result.json`)
-and the tc comparison `hydrolog_tc-comparison.csv`; Sieć `hydrolog_network_<network>.json`,
-`hydrolog_network-result_<network>.json`, `hydrolog_network-nodes_<network>.csv`,
-`hydrolog_node-hydrograph_<network>_<node id>.csv` and `hydrolog_network-schematic_<network>.png`
-and `.svg`, without `_<network>` for the default `network.json`, and a document it saved
-(`hydrolog_network_kamiennik.json`) keeps that name when saved again; the hand-off is
-`hydrolog_handoff_<subject>.json` and the admin page's statistics
-`hydrolog_stats_<first>_<last>.csv` (Nogat's kit).
-
-### Building a network in Sieć
-
-„Schemat sieci” in the centre of Sieć i trasowanie is an editor of `hydrolog-network/1`, after
-the basin model editor of HEC-HMS
-([ADR-0023](decisions/0023-positions-and-descriptions-in-the-network.md)), and the network is
-entered in the order a hydrologist thinks of it: its rainfall first, then the elements on the
-canvas, then each subcatchment's data in the order its method needs them. The browser draws the network from its own inputs
-and never waits for the library, so an incomplete network has a picture too; Hydrolog still
-computes every value.
-
-- **The network first.** Step 1 „Sieć” of „Dane” holds the network's name and description,
-  then its time step („Krok czasowy Δt”, `timestep_min`) and „Opad sieci”, Hydrogram zlewni's
-  step 2 bound to the network: „Brak” (a network of given hydrographs needs none), a design
-  hyetograph of a typed depth, or a series at Δt. It is the document's top `rainfall`, as
-  a run of `hydrograph generate` takes it. „Nowa sieć” opens this step, and the empty canvas
-  asks for the rainfall first and the elements then; nothing is locked.
-- **Elements.** The palette has Hydrolog's five node types: „Zlewnia” (`subcatchment`, also
-  HEC-HMS's source when it is given its hydrograph or reads a column of the inflows file),
-  „Odcinek” (`reach`), „Zbiornik” (`reservoir`), „Złącze” (`junction`) and „Wylot” (`outlet`).
-  HEC-HMS's diversion has no counterpart: a node flows into one node below it ([ADR-0010](decisions/0010-route-network-document-and-output-directory.md)). A new
-  element takes the id `Z1`, `R1`, `ZB1` or `J1` with the first free number, the outlet `OUT`.
-- **Editing.** An element is placed by a drag from the palette or a click and a cell; a node is
-  linked to the node below it by a drag from its handle, by `P` and the arrow keys, by „Połącz z…”
-  of the node menu or by „Odpływa do” in „Dane”. Nodes are moved, removed („Usuń i połącz” links
-  a removed node's one inflow to the node below it), renamed (the id is checked as the library
-  checks it, and every `from` follows) and described (`description`, plain text of up to 500
-  characters). „Cofnij” and „Ponów” go through up to 100 steps in memory. Every action has keys
-  and a way without dragging; the guide lists the keys.
-- **Checks.** After every edit the browser checks the structure with the library's reasons
-  (`empty`, `invalid_id`, `reserved_name`, `duplicate_node`, `unknown_upstream`,
-  `duplicate_upstream`, `upstream_count` by the `from` bounds of the schema, `several_downstream`,
-  `cycle`, `no_outlet`, `several_outlets`, `outlet_has_downstream`, `disconnected_node`), marks
-  each node at fault and lists every problem in „Problemy sieci”; a link that would make a cycle,
-  an inflow into a subcatchment or an outflow from the outlet is refused with its reason, and a
-  second inflow into a reach, a reservoir or the outlet offers „Wstaw złącze”. Once the structure
-  and the values are complete, `route schematic` confirms the network 300 ms after the last
-  change, and its refusal joins the list.
-- **Subcatchments.** Choosing a subcatchment made from rainfall opens its panel beside „Dane”
-  („Zlewnia Z1”, the second left panel of the layout; ✕ closes it and keeps the node chosen,
-  Enter on the node moves the focus into it): Hydrogram zlewni's own three steps, with the same
-  fields, order, checks and (i) explanations. „Zlewnia” has the watershed, „Plik zlewni…” and
-  „Wczytaj z Hydrografa”, which reads a hand-off of one watershed into the chosen node (its id,
-  links and place stay); „Hietogram” starts at „Jak w sieci”, the network's rainfall in words,
-  and takes a design hyetograph or a series as the node's own `rainfall`, at the
-  network's Δt; „Hydrogram” asks for the unit hydrograph model first and then shows only its
-  fields (Nash by Lutz writes `nash_estimation`). One mapping turns these inputs into the node
-  and back (`subcatchmentNode`, `subcatchmentInputs` in `web/src/handoff/mapping.js`), the same
-  that makes Hydrogram zlewni's hand-off, and a field that the choice does not show is neither
-  saved nor sent. A subcatchment without a model, or with neither its own rainfall nor the
-  network's („Brak opadu”), is a problem of its node. After „Oblicz sieć” the panel shows the
-  values of that run (tc, the CN after AMC, the unit hydrograph's parameters) while the node is
-  unchanged. A subcatchment given its hydrograph („Podany”) or reading its column of the inflows
-  file („Z pliku”) keeps its small form in „Dane”, and so do the other nodes. On a phone the
-  panel and „Dane” alternate („Dane zlewni →”, „← Dane”).
-- **Positions.** Each node stands on a cell of [ADR-0013](decisions/0013-network-schematic.md)'s grid, kept as its `position`. A
-  document with a position for every node opens as placed; one without positions takes
-  Hydrolog's layout of its structure (`route schematic --structure-only`, [ADR-0025](decisions/0025-the-structure-alone-in-the-schematic.md)) as soon as
-  the structure has no problem, whatever values the nodes still miss, and until then stands in
-  provisional rows. „Uporządkuj” puts every node where Hydrolog lays the structure out, also in
-  a network built from „Nowa sieć” before any value is given. A move or a description never
-  marks a result stale; a structural edit or a rename does.
-- **Files.** „Zapisz sieć” downloads the document with every `position` and `description` and
-  the network's own `description`; `route network --schematic` draws the same picture from it,
-  and the GUI reopens it as it was placed. A network with problems is saved by „Zapisz szkic”,
-  the same file, which `route network` refuses until the problems are fixed. „Dodaj zlewnię z
-  Hydrografa” adds the subcatchments of a hand-off to the open network
-  ([INTEGRATION.md](INTEGRATION.md#web-gui-the-hand-off-with-hydrograf-nogat-handoff1)).
-- **Hand-offs and the origin of each node.** A hand-off of a network, such as one Hydrograf
-  delineates at control points, opens laid out: its top rainfall as the network's, each
-  subcatchment through the mapping above, and every node with its origin by Nogat's precedence
-  (the node's own entry of `node_provenance`, else the hand-off's `provenance`; a key that names
-  no node is left out and named in the load's note). A subcatchment's panel shows the origin of
-  its watershed in step 1 (Hydrograf's element, such as „przyrzecze odcinka R1”, with the
-  fields changed since), of its rainfall in step 2 and of its runoff in step 3; a reach, a
-  junction or the outlet shows its origin in step 3 of „Dane” (how the length and the slope
-  were measured, the NMT at the ends, the check length of the vector line). A reach handed
-  over without its section is marked until Manning's n and the width are given. The origins
-  follow a node through a rename, and Sieć's own hand-off writes them again as `node_provenance`
-  under the current ids, with `changed` for the edited fields of a watershed or a reach and
-  `{"source": "user"}` for an edited rainfall or runoff and for a node made in Sieć.
-
-### Starting it
-
-```sh
-uv tool install "hydrolog[gui] @ git+https://github.com/Daldek/Hydrolog.git@v0.17.1"
-hydrolog gui serve                              # http://127.0.0.1:8070/, opened in the browser
-hydrolog gui serve --no-browser --port 8071     # another port, no browser (a service)
-```
-
-The server writes its record `start`, with the address in `url`, on stderr once it listens
-([Logs](#logs)) and serves until Ctrl+C or SIGTERM, which stop it gracefully: the command ends
-with exit code 0, and with `--json` it prints `hydrolog-gui-serve/1` (`url`, `started_at`,
-`stopped_at`). Without the extra `gui` it ends with `missing_dependency`. `--check` serves
-nothing and reports the address and whether the port is free:
-
-```bash
-hydrolog gui serve --check --json
-```
-
-```json output
-{"command": "gui serve", "check": true, "result": {"schema": "hydrolog-plan/1", "targets": [], "url": "http://127.0.0.1:8070/", "port_free": "..."}}
-```
-
-`hydrolog gui serve` is `hydrolog server` with the page
-([ADR-0075](decisions/0075-hydrolog-server-rest-from-the-catalog-jobs-and-nogat-server.md)): one
-process answers the page and, under `api/v1/` relative to it, the catalog's routes, which the page
-calls and scripts may call as well (`api/v1/server`, `api/v1/openapi.json` and the jobs included).
-
-**Statystyk beside the page** ([ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)).
-The general statistics are Statystyk's, and `hydrolog gui serve` also serves Statystyk's REST API
-under `statystyk/api/v1/` relative to the page (`statystyk/api/v1/series/frequency`,
-`statystyk/api/v1/server`, `statystyk/api/v1/openapi.json`, …), answering `statystyk-result/1` and
-`statystyk-error/1`; `hydrolog server` alone does not serve it. It has its own two request workers
-(`workers`, the same run timeout), started and stopped with the GUI; a job worker starts only with
-a first job. Its runs count in the daily totals (`analyses_run`) and in a public GUI's request
-limit, and each request has one access-log record, as Hydrolog's. Its `nogat-server/1` names the
-page as its `gui` (`../../../`) and, on a public GUI, the regulamin. Meteorology is no longer in
-Hydrolog's GUI: it is Meteorolog's. An old address of a moved command opens its replacement
-(`#commands/stats/mann-kendall` opens `statystyk series trend`), an old `#commands/meteo/…` says
-that Meteorolog computes it now, and the stored inputs of „Wszystkie polecenia”
-(`hydrolog-gui/commands/1`) move once to the replacements, the meteorological ones dropped. The
-page keeps these old addresses although Hydrolog 0.15.0 has no command of those names.
-
-### The other GUIs („Aplikacje”)
-
-„Aplikacje” in the top bar, left of the theme switch, is Nogat's app menu (DEV-15.4): it lists the
-GUIs of the ecosystem that the deployment names in the table `gui` of `[nogat]` in `nogat.toml`
-([section 6](#6-settings)), one key per GUI in lower case (`archiwista`, `hydrograf`, `hydrolog`,
-`obserwator`) with its address, absolute or a path on the page's own origin. An entry opens its
-GUI in a tab of its own, named `nogat-<name>`, and Hydrolog is marked as the current one.
-Without the table, or with Hydrolog alone in it, the button is not drawn; there is no default.
-The server reads the file at every page load, so a changed address needs no restart.
-
-```toml
-[nogat]
-gui = { hydrolog = "http://127.0.0.1:8070/", hydrograf = "http://127.0.0.1:8080/", archiwista = "http://127.0.0.1:8090/" }
-```
-
-Hydrolog's own entry is also the address the page publishes to link previews (Nogat DEV-15.18,
-[ADR-0078](decisions/0078-the-start-pages-open-graph-tags-from-nogat-gui.md)). The start page (`/`,
-`index.html`) always carries a `description`, `og:type`, `og:site_name`, `og:title`,
-`og:description` and `twitter:card`; with the entry `hydrolog` the server adds `og:url` (the
-address with the page's path and the request's query) and `og:image` (`nogat/og-image.png` under
-the address, `image/png`, 1200 × 630, with `og:image:type`, `og:image:width`, `og:image:height`
-and `og:image:alt`), so a link to the page on LinkedIn shows Hydrolog's card. Without the entry
-both are left out; the request's `Host` is never used. Check it as a crawler does:
-
-```sh
-curl -s -A 'LinkedInBot/1.0' https://hydrolog.example.org/ | grep -E 'og:|twitter:'
-curl -sI https://hydrolog.example.org/nogat/og-image.png | grep -i content-type   # image/png
-```
-
-### Your data in the GUI
-
-- **Inputs stay in the browser.** Each section keeps its inputs, never its results, in the
-  browser's `localStorage` under `hydrolog-gui/<section>/1` until „Wyczyść” (every stored shape
-  is version 1 until the first release, Nogat REL-1.4: inputs kept under an earlier id, e.g.
-  Sieć's `hydrolog-gui/siec/3`, move to version 1 when the section opens, and an older shape is
-  dropped; those kept under a section's id before 0.11.1, e.g. `hydrolog-gui/siec/1`, move
-  to its id since, `hydrolog-gui/network/1`, the newer key winning when both are there); with them Sieć keeps the positions,
-  descriptions and origins of its nodes (its history of
-  „Cofnij” stays in the page's memory). The widths of the panels are `hydrolog-gui/layout/1`,
-  the choice „Nie pokazuj ponownie” of the welcome dialog `hydrolog-gui/welcome/1` and the theme
-  `nogat-theme`, which Nogat's other pages on the same address share.
-- **Files stay on the computer.** The page reads a file a person gives (a series, a network, its
-  rating tables and inflows, a hand-off) in the browser and sends its data inline with the run:
-  Statystyka przepływów a series' values with their dates (or the years of annual maxima) and
-  providers' lines, Sieć the network with each rating table as `storage_m3` and `outflow_m3s` and
-  each subcatchment's column of the inflows file as `times_min` and `discharge_m3s`. Nothing of a
-  person's is kept on the server: there is no session, no cookie and no upload, and a run writes
-  no file there. What the page saves it builds itself: the CSVs (Sieć's node tables with the
-  columns and providers' lines of `hydrolog_node-hydrograph_<id>.csv`), the JSON, the schematic SVG
-  that `route network --include-schematic` returns, the report that `report generate` returns as
-  `markdown`, and the CLI line. „Wszystkie polecenia” therefore offers no option that names a file
-  and no `force` or `check` of written files; a series or JSON field still reads a file in the
-  browser. A request's JSON is at most 20 MiB.
-- **Runs go to two worker processes.** The server's two workers run the page's requests (and
-  Statystyk's own two its statistics), and a run longer than 30 seconds is stopped (the notice `timeout`). A newer run of the same kind aborts
-  the older one's request, which ends `cancelled` with the notice `superseded`.
-- **Nothing goes out.** No command uses the network, and the page itself calls only its server.
-- **The page loads nothing from other sites.** The server sends a Content-Security-Policy of
-  `'self'` without inline scripts or styles, `X-Frame-Options: DENY` and `no-store` for the page's
-  own routes (the routes of `api/v1` say how long their answer may be kept).
-- **A report goes to whoever runs the server, and only when it is sent** (below).
-
-### Reports of users („Zgłoś uwagę”)
-
-„Zgłoś uwagę” in the top bar opens a dialog with one text field (1 to 5,000 characters, with a
-counter) and, under it, „Nie wpisuj danych osobowych.”, in a public GUI followed by „Jeśli chcesz
-odpowiedzi, napisz na <the operator's address>” (Nogat DEV-15.12); then „Anuluj” or „Wyślij”, and
-the dialog thanks and closes after 2 seconds. There is no contact field. With the text the page
-sends a context it adds itself, at most 100,000 bytes of JSON: `view` (the section and its route,
-for example `polecenia/uh/nash`), `station` (the station of a station's series opened in
-Statystyka przepływów, else `null`), `parameters` (the inputs the section keeps in the browser, a
-text longer than 200 characters or with lines and the rest of a list longer than 50 replaced by
-their size) and `app_version` (the server's). Never the contents of files, the page's address, the
-browser's `User-Agent` or the client's IP address: the server refuses any other field.
-
-**Where reports are kept.** In the SQLite file `<data_dir>/hydrolog/feedback.sqlite3`
-([section 6](#6-settings); `hydrolog config show` prints `data_dir`), which the first report
-makes, with its directory (mode 0700, the file 0600). One table, `feedback`: `id`, `created_at`
-(UTC), `message`, `context` (JSON text) and `is_read`, with the limits as checks; `PRAGMA
-user_version` is 1, and a deleted report is overwritten in the file (`secure_delete`). The file
-is in WAL mode, so the server, the admin page and `sqlite3` can read it at the same time. A host
-that mounts the GUI chooses the directory with `create_app(data_dir=...)`. A file of this table
-with `user_version` 2 (its id before Nogat REL-1.4, when every format went back to version 1
-until the first release) is read as it is and set to 1 when the server opens it.
-
-**Reports of the earlier form.** A file of the earlier form (the dialog with a name or e-mail,
-the page's address, the browser and diagnostics; `user_version` 1 or 0), recognised by its
-columns `contact`, `page_url`, `user_agent` and `diagnostics`, is copied whole, with the sqlite
-backup API, to `feedback-v1-<UTC time>.sqlite3` beside it (mode 0600) the first time the server
-opens it; then its reports keep their ids, dates, texts and read flags, get the context their
-page's address and diagnostics give (`view`, `parameters`), and the rest leaves the file (it is
-vacuumed). The copy still holds the contacts, addresses and browsers: it is the operator's to
-read and delete once its reports are handled.
-
-**The admin panel** (Nogat DEV-15.13, ECO-067). `admin/` under the GUI's address
-(`http://127.0.0.1:8070/admin/`; `admin` without the slash answers `308` to it) is Nogat's kit
-panel `<nogat-admin>` (kit 1.4.0) with Hydrolog's `admin.js` only: no footer, regulamin link or
-menu „Aplikacje”, and `noindex`. It asks for the key and keeps it in the browser tab only
-(`sessionStorage`, `hydrolog/admin-key/1`, until „Wyloguj”), then shows three sections:
-
-- „Zgłoszenia”: the reports, 50 a page and newest first, with the count of unread ones; each
-  shows its text and, folded under „Kontekst”, its context (view, station, version and the
-  view's parameters); „Oznacz jako przeczytane” and back, and „Usuń” after a question.
-- „Statystyki”: the daily totals of `stats.jsonl` (a public GUI's, below) for 7, 30 or 90 days
-  or the whole record, with their sum, and „Pobierz CSV”; folded under the table, „Co liczą
-  kolumny” says what each total counts (as „Daily totals” below): why a visitor may have no page
-  view (a tab opened the day before, or restored by the browser from its cache, which the
-  server never sees) and why the computations outnumber the page views (each section computes
-  when the page opens and at every change).
-- „Stan”: the version, when the server started and for how long, the data directory
-  `<data_dir>/hydrolog`, the free space of its disk, and the checks `data_dir` (the directory
-  can be written; before the first report, the directory above it, where the first write makes
-  it) and `feedback_db` (the reports' file can be read, with its counts), each `ok` or `failed`.
-
-The key is that of `~/.config/nogat/keys/hydrolog-admin-api.key`, else of the file that
-`HYDROLOG_ADMIN_API_KEY_FILE` names ([section 6](#6-settings)); the server reads it at every
-request, so a new key in the file applies at once. Without either, every admin route refuses
-everyone (`401 unauthorized`, `details.reason` `admin_key_not_configured`): no key is generated, and
-none is logged. A file that cannot be used stops the start; spoilt later it shuts the panel, and the
-`app` log says why. A long random key does it:
-
-```sh
-install -d -m 700 ~/.config/nogat/keys
-(umask 077; openssl rand -hex 32 > ~/.config/nogat/keys/hydrolog-admin-api.key)
-```
-
-No answer of the panel, its page or its API, is
-stored by the browser (`Cache-Control: no-store`).
-
-The page's own routes, for scripts as well (paths relative to the GUI's address), beside the
-catalog's routes under `api/v1/` and `GET api/terms` (`{"terms", "operator_email", "gui"}`: the
-regulamin, the operator's address and the table `gui` of `[nogat]`, read at every request); the
-routes under `api/admin/` are Nogat's core admin API, the same in every GUI:
-
-| Route | Request | Answer |
-|---|---|---|
-| `GET health`, `HEAD health` | none | `{"status": "ok", "app": "hydrolog", "version"}`, the installed version (`Cache-Control: no-store`): the uptime check of Nogat DEV-15.21 (standard 1.11), which reads no data and calls no provider; a public GUI neither limits nor counts it ([below](#a-public-gui-regulamin-limit-logs-totals)) |
-| `POST api/feedback` | `{"message", "context": {"view", "station", "parameters", "app_version"}}` (JSON, at most 256 KiB); any other field is refused | `{"id": 7, "status": "ok"}` |
-| `GET api/admin/feedback?limit=50&offset=0` | `X-Admin-Key`; `limit` 1 to 200 | `{"items": [...], "total", "unread_count"}`, newest first |
-| `PATCH api/admin/feedback/{id}` | `X-Admin-Key`; `{"is_read": true}` | the report, as listed |
-| `DELETE api/admin/feedback/{id}` | `X-Admin-Key` | `{"status": "deleted"}` |
-| `GET api/admin/stats?from=2026-11-01&to=2026-11-30` | `X-Admin-Key`; UTC days, both included; by default the last 30 days up to today | `{"days": [...], "totals": {...}}`: the lines of `stats.jsonl` in the period, today's as counted so far, with the keys of the file (a missing total is 0); `totals` sums every key but `visitors` |
-| `GET api/admin/status` | `X-Admin-Key` | `{"app": "Hydrolog", "version", "started_at", "uptime_s", "data_dir", "disk": {"free_bytes", "total_bytes"}, "checks": [{"name", "status", "detail"}]}` |
-
-An error is a problem document (`application/problem+json`) that is also `hydrolog-error/1`:
-`validation_error` (400; `details.parameter` and `details.reason`, for example `unknown_field`
-for a field outside the form, `too_long` with `max_length`, `too_large` for a context over
-100,000 bytes, `format` for a day that is not
-`YYYY-MM-DD`, or `maximum` for `from` after `to`), `unauthorized` (401; `admin_key_missing`,
-`admin_key_invalid` or `admin_key_not_configured`), `not_found` (404; `feedback_not_found`) or
-`io_error` (500; the file could not be used, `feedback_store_failed` and the like, without its
-path).
-
-**Reading and backing up.** Besides the admin panel, `curl` with the key or `sqlite3` on the file
-read the reports; SQLite's `.backup` copies the file consistently while the server runs (a plain
-copy of the file alone can miss what is still in `feedback.sqlite3-wal`). To restore, stop the
-server and put the copy in the file's place.
-
-```sh
-curl -s -H "X-Admin-Key: $(cat ~/.config/nogat/keys/hydrolog-admin-api.key)" "http://127.0.0.1:8070/api/admin/feedback?limit=50"
-sqlite3 -header -column ~/.local/share/nogat/hydrolog/feedback.sqlite3 \
-  "SELECT id, created_at, is_read, substr(message, 1, 60) AS message FROM feedback ORDER BY created_at DESC"
-sqlite3 ~/.local/share/nogat/hydrolog/feedback.sqlite3 \
-  "SELECT json_extract(context, '$.view') FROM feedback WHERE id = 7"
-sqlite3 ~/.local/share/nogat/hydrolog/feedback.sqlite3 ".backup feedback-$(date +%F).sqlite3"
-```
-
-### Running it as a service behind a proxy
-
-The GUI has no accounts and no sign-in: anyone who reaches it can compute within the limits above.
-Keep it on `127.0.0.1` and let an authenticating reverse proxy publish it, for
-example a Cloudflare Tunnel whose public hostname points at `http://127.0.0.1:8070` together with a
-Cloudflare Access application on that hostname, or a web server that asks for a sign-in. Another
-address (`--host 0.0.0.0`) exposes the GUI without a sign-in; the command warns with
-`exposed_without_auth`. The page uses relative URLs only, so a proxy may also publish it under a
-path prefix.
-
-The GUI answers for `localhost`, the loopback addresses, `--host`, the addresses of `[nogat] gui` and
-the names in the setting `hosts` (`HYDROLOG_HOSTS`, or a list in `[hydrolog]`), read at the start; a
-request for another `Host` is `403 forbidden`, `invalid_host`. So behind a proxy that keeps `Host`,
-as `cloudflared` does, name the public address in `[nogat] gui` or `hosts`, and behind
-`--host 0.0.0.0` the computer's name or address. Keep no `keys/hydrolog-front.key` and no
-`keys/statystyk-front.key` in the account that runs the GUI: they are the keys of a server's
-clients, and with one of them the page or its statistics answer `401` to every browser.
-
-Run it under an account of its own: `hydrolog gui serve --no-browser --host 127.0.0.1 --port 8070`.
-The admin key is that account's own fixed file, `~/.config/nogat/keys/hydrolog-admin-api.key`.
-SIGTERM stops the server and its worker processes.
-`curl -s http://127.0.0.1:8070/health` answers `200` with `{"status": "ok", "app": "hydrolog",
-"version": …}` when the server runs (under a proxy's prefix, `<prefix>/health`); Szkarpawa
-serves this route for both `gui serve` and `hydrolog server`. The GUI also mounts Statystyk's
-`GET` and `HEAD statystyk/health` (`<prefix>/statystyk/health` under a host's prefix).
-Point uptime monitors at these paths, not at the page: a public GUI counts neither
-health check in its daily totals or request limit (Nogat DEV-15.21), while the page
-would count the monitor as a visitor and a page view. Mounting the GUI's app inside
-another application is in
-[INTEGRATION.md](INTEGRATION.md#web-gui-the-page-and-its-app).
-
-Install a server from a release tag. In a checkout installed with `uv sync --locked --no-editable`
-add `--reinstall-package hydrolog` after every new commit: uv decides by the version whether the
-installed project is current, and commits between releases share one version (`X.Y.Z.devN`), so
-without the option it keeps the old code without a word.
-
-### Logs
-
-`hydrolog gui serve` keeps Nogat's three logs (DEV-12.4 to DEV-12.9,
-[ADR-0037](decisions/0037-nogats-logs-in-gui-serve.md)) in every run, public or not, through
-Nogat's reference module, which Szkarpawa copies unchanged (`szkarpawa.nogat_logging`). Each record
-is one line of JSON valid against `nogat-log/1` (Nogat's `schemas/log/record-1.schema.json`) in
-`<state_dir>/hydrolog/logs/<kind>-YYYY-MM-DD.jsonl`, by the UTC date of its `time`:
-
-- `access`: one record per request (`method`, `path` with its query, `status`, `bytes`,
-  `duration_ms`, `agent`, a random `request_id`), the answers of the request limit included. The
-  page's files (`css/`, `src/`, `vendor/`, `nogat/`, `schemas/`, `theme-init.js`) and the reads of
-  the catalog (`api/v1/commands/list`, `api/v1/commands/schema`, `api/v1/view/…`, `api/v1/server`,
-  `api/v1/openapi.json`) are logged only when answered with 400 or more. A query parameter that may
-  hold personal data or a secret (`q`, `name`, `email`, `key`, `token`…) keeps its name only:
-  `?q=&lat=51.2`.
-- `app`: warnings, errors and exceptions of the server, the exception's type, message and stack
-  with every IP address written `[ip]`.
-- `lifecycle`: `start` with the settings `url` and `public`, `stop`, and `prune` when old files
-  are deleted.
-
-No log holds the client's address, a cookie, a header, a request body or a file's name; of the
-`User-Agent` only its kind is kept (`agent`: `browser`, `bot`, `script` or `none`), and the
-`request_id` is never sent to the client. The server deletes a file once its date is 14 days old,
-at the start and at every midnight UTC, so no setting of journald, root or a cron job is needed.
-Standard error, and so the journal of a service, gets only the lifecycle records and errors
-reduced to their type (`request_id` and `message` `null`); the warnings of the start
-(`exposed_without_auth`, `No regulamin: …`) are held until the record `start` and then go to the
-`app` log. uvicorn's own access log is off.
-Read the last 14 days without the requests answered below 500 with `jq` (`apt install jq`, or its
-static release binary in `~/.local/bin`):
-
-```sh
-jq -cs 'sort_by(.time)[] | select(.kind != "access" or .status >= 500)' ~/.local/state/nogat/hydrolog/logs/*.jsonl
-jq -r 'select(.kind == "access") | "\(.status) \(.agent)"' ~/.local/state/nogat/hydrolog/logs/access-*.jsonl | sort | uniq -c
-```
-
-Use is counted only by the daily totals of a public GUI (below), never from the logs. A proxy in
-front keeps its own logs: `cloudflared` at its default level (`info`) logs no client address; do
-not run it with `--loglevel debug`.
-
-### A public GUI (regulamin, limit, logs, totals)
-
-A deployment that opens the GUI to anyone without signing in sets the table `operator` of
-`[nogat]` in `nogat.toml` (Nogat DEV-15.7, DEV-18.1) and Hydrolog's public address in
-`[nogat] gui`. The server reads them at the start ([ADR-0034](decisions/0034-a-public-gui-regulamin-limit-logs-totals.md)):
-
-```toml
-[nogat]
-gui = { hydrolog = "https://hydrolog.example.org/" }
-
-[nogat.operator]          # a deployment open to others
-name = "…"
-email = "…"
-terms_effective = 2026-11-20
-processor = "Cloudflare, Inc."
-processor_transfer = "Dane mogą być przekazywane do USA na podstawie decyzji Komisji Europejskiej w sprawie EU-U.S. Data Privacy Framework."
-processor_cookie = ""
-mail_provider = "iCloud Mail (Apple)"
-mail_transfer = "Mogą być przetwarzane poza Europejskim Obszarem Gospodarczym."
-
-[hydrolog]                # optional: the request limit per client address
-request_limit = 300
-request_window = 60
-```
-
-- **The regulamin.** The server fills the regulamin of Nogat's GUI kit (`web/nogat/nogat-terms.html`,
-  kit 1.4.0, regulamin 1.1) with these values and the blocks of Hydrolog's sources
-  (IMGW-PIB, ČHMÚ), serves it at `terms.html` beside the page (`regulamin.html` answers `308` to it) and links it without a footer
-  ([ADR-0039](decisions/0039-the-regulamin-in-the-rail-and-the-welcome-no-footer.md)): the small
-  link „Regulamin” at the bottom of the rail of the sections (not in a phone's bottom bar), the
-  welcome dialog's „Regulamin serwisu”, the last entry of the menu „Aplikacje” and the end of the
-  guide's contents; the dialog „Źródła i warunki” of a view's strip of the providers' lines links
-  it as „Regulamin serwisu” too; every such link opens a new tab. A key missing
-  or empty (only `processor_transfer`, `processor_cookie` and `mail_transfer` may be empty)
-  leaves no page and no link, with the warning `No regulamin: missing values: …` on standard
-  error, before the record `start` ([Logs](#logs)). A change needs a restart. The kit publishes a
-  corrected or new text of the regulamin (1.1 since kit 1.4.0: the base map among the settings the
-  browser keeps, the API and the programs that use it, such as the QGIS plugin Goniec, among the
-  ways to use the service); the operator sets a new `terms_effective` only when the terms change.
-- **The request limit.** At most `request_limit` requests of one client address in
-  `request_window` seconds; the address stays in the server's memory for its window only. Static
-  files and the reads of the catalog (`api/v1/commands/list`, `api/v1/commands/schema`,
-  `api/v1/view/…`, `api/v1/server`, `api/v1/openapi.json`) are not counted, nor
-  `health` or the mounted Statystyk server's `statystyk/health`; a page load costs about
-  two requests (the page and `api/terms`) and a computation
-  one. Over it: `429` with
-  `Retry-After`, for an API route the error `rate_limited`, for a page „Zbyt wiele żądań.
-  Spróbuj ponownie za <n> s.”. Behind a
-  proxy, the client's address is the last one the proxy adds to `X-Forwarded-For`, trusted only
-  from the addresses in uvicorn's `FORWARDED_ALLOW_IPS` (default `127.0.0.1`: `cloudflared` on the
-  same machine); a proxy on another machine needs its address there.
-- **Logs.** The same as in every run ([Logs](#logs)): the requests over the limit are in the access
-  log with `429`, `health` like any request, and no log names the client.
-- **Daily totals** in `<data_dir>/hydrolog/stats.jsonl`, one JSON line per UTC day, rewritten
-  every five minutes, at midnight UTC and at the stop; a restart adds to the day's line:
-
-  ```json
-  {"date": "2026-11-20", "visitors": 41, "page_views": 77, "stations_opened": 6, "analyses_run": 512, "downloads": 19}
-  ```
-
-  `visitors`: distinct HMAC-SHA-256 of the client address and the `User-Agent` of the counted
-  requests but the admin panel's, under a 32-byte salt drawn at the start and at every midnight
-  UTC, kept in memory only (after a restart a visitor counts again); `page_views`: the app (`/`),
-  its guide (`guide/`) and the regulamin served (200 or 304), not the admin panel, not a
-  section opened inside the page and not a page the browser shows from its own cache (a tab it
-  restores), so a visitor may have computations and no page view; `stations_opened`: stations'
-  series from a hand-off opened in Statystyka przepływów; `analyses_run`: computations the server
-  answered `ok` (the routes of `api/v1` and their jobs, not the plans of `check`, the catalog's
-  documents of the group `commands` or the views of `view`), about six at each page load, since
-  every section computes its stored inputs; `downloads`: files the page saved on the person's
-  disk (exports, the report, hand-off files). The page tells the server of the last two
-  (`POST api/stats/station`, `POST api/stats/download`, no body). Either uptime check,
-  `health` or `statystyk/health` (`GET` or `HEAD`, an uptime monitor's), counts in none
-  of the totals, not as a visitor and not as a page view (Nogat DEV-15.21, standard 1.11).
-  The admin panel's „Statystyki” shows the totals and says what each counts.
-- **The admin panel is the operator's.** Put it behind a sign-in, for example a Cloudflare Access
-  application on exactly the paths `/admin`, `/admin/*` and `/api*/admin/*` of the GUI's
-  hostname (Nogat DEV-15.13, ECO-098: the third pattern covers `/api/admin/` and the admin API
-  of every later version); the rest stays public. The admin key still guards the API, and the panel's
-  requests stay under the request limit.
-
-After a start `api/terms` under the public address answers with `"terms": "terms.html"` when the GUI
-is public, and `terms.html` with `200`.
+Earlier releases served the page themselves (`hydrolog gui serve`, the extra `gui`;
+[ADR-0089](decisions/0089-the-web-gui-leaves-hydrolog.md)). On one computer without Latarnik, use the
+command line, Python, MCP or `hydrolog server`.
 
 ## 9. The REST server (`hydrolog server`)
 
@@ -2358,14 +1845,14 @@ Latarnik, of Obserwator's analyses on request and of other programs; agents may 
 MCP or Python alike.
 
 ```sh
-uv tool install "hydrolog[server] @ git+https://github.com/Daldek/Hydrolog.git@v0.17.1"
+uv tool install "hydrolog[server] @ git+https://github.com/Daldek/Hydrolog.git@v0.17.2"
 hydrolog server                     # http://127.0.0.1:8070/, until Ctrl+C or SIGTERM
 hydrolog server --port 8071         # another port; --host 0.0.0.0 listens on every address
 ```
 
-It listens on `127.0.0.1` and the setting `port`, 8070 by default, the port of `hydrolog gui serve`,
-so run one of the two on a port. Like `gui serve` it writes its record `start` with the address on stderr once it
-listens and keeps its logs in `<state_dir>/hydrolog/logs` ([Logs](#logs)); a port in use is a
+It listens on `127.0.0.1` and the setting `port`, 8070 by default. It writes its record `start` with
+the address on stderr once it listens and keeps its logs in `<state_dir>/hydrolog/logs`
+([Logs](#logs)); a port in use is a
 `conflict` (`port_in_use`) and a missing extra `missing_dependency`. It has no `--lang`: its
 documents are English and only the titles of its errors follow `Accept-Language`.
 
@@ -2374,8 +1861,7 @@ The server also inherits Szkarpawa's `GET` and `HEAD /health`: both answer `200`
 `Cache-Control: no-store`, without consulting files or providers. Its API page is at
 `/api/v1/docs/`, with `/api/v1/docs/nogat-api-docs.js`,
 `/api/v1/docs/nogat-api-docs.css` and `/api/v1/openapi.json`; each path is relative
-to the server's mount prefix. These are served by Szkarpawa, not separate routes
-of Hydrolog's GUI.
+to the server's mount prefix. These are served by Szkarpawa.
 
 **The routes** come from the catalog's `rest` (`{method, path, key}`), which `hydrolog commands
 list --json` gives for every command:
@@ -2408,9 +1894,8 @@ the request, where it has them: `values` and `dates` or `half_years` for a serie
 a network, `watershed` or `area_km2` and `cn` for a watershed, `calls` of `commands batch`. An
 output option is left out, so the writing commands are read-only here: `report generate` without
 `output` answers the report's text in `markdown`, `commands batch` with `calls` its envelopes in
-`results`. Three commands are not served, their path answering `403 forbidden`, reason
-`not_served`: `gui serve` (it starts a server) and `soil hsg`, `soil hsg-stats` (their inputs are
-rasters, which have no inline form).
+`results`. Two commands are not served, their path answering `403 forbidden`, reason
+`not_served`: `soil hsg` and `soil hsg-stats` (their inputs are rasters, which have no inline form).
 
 **The key.** A command whose `rest.key` is true, `commands batch` and `config show`, needs the
 server's key in the header `X-API-Key`: that of `keys/hydrolog-api.key`, else of the file
@@ -2422,7 +1907,7 @@ has no key, `api_key_not_configured`. Every other route is open.
 (a line `<client> <64 hexadecimal digits>` per key, two for a client whose key changes), every
 request but `/health` needs `Authorization: Bearer <key>` (`401`, `front_key_missing` or
 `front_key_invalid`), each key has the limits for itself, and the commands of the run key answer
-`403 forbidden`, `public_read_only`. It is for a front such as Latarnik, not for the GUI.
+`403 forbidden`, `public_read_only`. It is for a front such as Latarnik; a browser sends no such key.
 
 **Hosts and limits.** The server answers for `localhost`, the loopback addresses and `--host`;
 name in `hosts` a public name, a container's name or the address behind `--host 0.0.0.0`, or the
@@ -2477,11 +1962,46 @@ proxy) and the scheme from `X-Forwarded-Proto` only when they come from a truste
 `FORWARDED_ALLOW_IPS` (uvicorn's variable: addresses or networks, comma-separated, `*` for any),
 `127.0.0.1` without it. The client's address is the one whose active jobs are counted.
 Links and `Location` are relative, so the proxy may publish the server under a path prefix
-(Latarnik's `/hydrolog/v1/`).
+(Latarnik's `/hydrolog/v1/`). Point an uptime monitor at `/health`.
+
+**As a service.** Run it under an account of its own, `hydrolog server --host 127.0.0.1 --port 8070`,
+installed from a release tag; SIGTERM stops it and its worker processes. In a checkout installed with
+`uv sync --locked --no-editable` add `--reinstall-package hydrolog` after every new commit: uv decides
+by the version whether the installed project is current, and commits between releases share one version
+(`X.Y.Z.devN`), so without the option it keeps the old code without a word.
+
+### Logs
+
+`hydrolog server` keeps Nogat's three logs (DEV-12.4 to DEV-12.9) through Nogat's reference module,
+which Szkarpawa copies unchanged (`szkarpawa.nogat_logging`). Each record is one line of JSON valid
+against `nogat-log/1` (Nogat's `schemas/log/record-1.schema.json`) in
+`<state_dir>/hydrolog/logs/<kind>-YYYY-MM-DD.jsonl`, by the UTC date of its `time`:
+
+- `access`: one record per request (`method`, `path` with its query, `status`, `bytes`,
+  `duration_ms`, `agent`, a random `request_id`), the answers of the request limit included. A query
+  parameter that may hold personal data or a secret (`q`, `name`, `email`, `key`, `token`…) keeps its
+  name only: `?q=&lat=51.2`.
+- `app`: warnings, errors and exceptions of the server, the exception's type, message and stack
+  with every IP address written `[ip]`.
+- `lifecycle`: `start` with the setting `url`, `stop`, and `prune` when old files are deleted.
+
+No log holds the client's address, a cookie, a header, a request body or a file's name; of the
+`User-Agent` only its kind is kept (`agent`: `browser`, `bot`, `script` or `none`), and the
+`request_id` is never sent to the client. The server deletes a file once its date is 14 days old,
+at the start and at every midnight UTC, so no setting of journald, root or a cron job is needed.
+Standard error, and so the journal of a service, gets only the lifecycle records and errors
+reduced to their type (`request_id` and `message` `null`); the warnings of the start
+(`exposed_without_auth`) are held until the record `start` and then go to the `app` log. uvicorn's
+own access log is off. Read the last 14 days without the requests answered below 500 with `jq`:
+
+```sh
+jq -cs 'sort_by(.time)[] | select(.kind != "access" or .status >= 500)' ~/.local/state/nogat/hydrolog/logs/*.jsonl
+jq -r 'select(.kind == "access") | "\(.status) \(.agent)"' ~/.local/state/nogat/hydrolog/logs/access-*.jsonl | sort | uniq -c
+```
 
 ## Capabilities
 
-47 commands in 17 groups, all computed offline. The MCP tool is `hydrolog_` plus the command name with `_`; every command is also available as `hydrolog.run_command("<command>", **options)`. The commands Hydrolog 0.14.x kept as deprecated aliases of Statystyk's and Meteorolog's (`stats flood-frequency`, `meteo spi`, …; Nogat ECO-108, [ADR-0081](https://github.com/Daldek/Hydrolog/blob/main/docs/decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)) were removed in 0.15.0: call `statystyk` and `meteorolog`.
+46 commands in 16 groups, all computed offline. The MCP tool is `hydrolog_` plus the command name with `_`; every command is also available as `hydrolog.run_command("<command>", **options)`. The commands Hydrolog 0.14.x kept as deprecated aliases of Statystyk's and Meteorolog's (`stats flood-frequency`, `meteo spi`, …; Nogat ECO-108, [ADR-0081](https://github.com/Daldek/Hydrolog/blob/main/docs/decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)) were removed in 0.15.0: call `statystyk` and `meteorolog`.
 
 | Group | Task | CLI command | MCP tool | Python (`hydrolog.operations`, else the module named) |
 |---|---|---|---|---|
@@ -2527,7 +2047,6 @@ Links and `Location` are relative, so the proxy may publish the server under a p
 | Report | Markdown calculation report (writes a file) | `report generate` | `hydrolog_report_generate` | `report_generate` |
 | Views | The lines each data provider's terms require, and the retired lines, for a client that shows the data without a run | `view attribution` | `hydrolog_view_attribution` | `view_attribution` |
 | Settings | Effective settings and their sources | `config show` | `hydrolog_config_show` | `szkarpawa.catalog.config.config_show` |
-| Web GUI | The web GUI, served on this computer until it is stopped (for a person, so no MCP tool) | `gui serve` | none (`hydrolog_gui_serve` is not a tool) | `gui_serve` |
 | Catalog and guides | Run the catalog calls of a JSON Lines file in one process (writes a file) | `commands batch` | `hydrolog_commands_batch` | `szkarpawa.catalog.meta.commands_batch` |
 | | Render AGENTS.md, llms.txt or a block (writes a file) | `commands guide` | `hydrolog_commands_guide` | `szkarpawa.catalog.meta.commands_guide` |
 | | List the commands | `commands list` | `hydrolog_commands_list` | `szkarpawa.catalog.meta.commands_list` |
@@ -2545,7 +2064,7 @@ Hydrolog computes the standard quantities of watershed hydrology:
 - hydrological statistics of daily flow series: characteristic flows (Polish WWQ to NNQ), low-flow frequency and low-flow (drought) sequences, runoff volumes, the flow regime, baseflow, rating curves, water level zones;
 - a Markdown calculation report of a design hydrograph.
 
-The same commands run from Python, from a shell or a CI job, from an AI agent over MCP and, for a person, in the web GUI; results are JSON documents.
+The same commands run from Python, from a shell or a CI job, from an AI agent over MCP, over HTTP and, for a person, on the [page](#8-the-web-page) that Latarnik serves; results are JSON documents.
 
 ## When not to use
 
@@ -2560,7 +2079,7 @@ The same commands run from Python, from a shell or a CI job, from an AI agent ov
 
 - [Kartograf](https://github.com/Daldek/Kartograf) downloads Polish and Czech geodata (elevation, land cover, soils); the `files[].path` values in the `--json` result of `kartograf soil download --output-dir DIR` are the clay, sand and silt rasters of `soil hsg`.
 - [Obserwator](https://github.com/Daldek/Obserwator) provides IMGW-PIB and CHMU series: `obserwator series export --output FILE` writes the CSV that `--input-file` of the `stats` and `hydrometrics` commands (and of Statystyk's and Meteorolog's) reads; `obserwator pmaxtp fetch` fetches the PMAXTP table of a point, whose depths are typed as the `--total-mm` of a design storm or, for all durations at one probability, as the curve of an Euler II storm.
-- [Statystyk](https://github.com/Daldek/Statystyk) computes the general statistics of a series (frequency, trend, homogeneity, duration curves, seasonality, harmonics, threshold events, daily and monthly aggregates); Hydrolog's hydrological statistics and its GUI use it. [Meteorolog](https://github.com/Daldek/Meteorolog) computes the climatology of a weather station. Both are Nogat computation tools on [Szkarpawa](https://github.com/Daldek/Szkarpawa), as Hydrolog is.
+- [Statystyk](https://github.com/Daldek/Statystyk) computes the general statistics of a series (frequency, trend, homogeneity, duration curves, seasonality, harmonics, threshold events, daily and monthly aggregates); Hydrolog's hydrological statistics use it. [Meteorolog](https://github.com/Daldek/Meteorolog) computes the climatology of a weather station. Both are Nogat computation tools on [Szkarpawa](https://github.com/Daldek/Szkarpawa), as Hydrolog is.
 - [Hydrograf](https://github.com/Daldek/Hydrograf) is a web app for watershed delineation and design hydrographs built on Hydrolog; watersheds travel as `WatershedParameters` JSON, and watersheds and the networks it delineates at control points as hand-offs `nogat-handoff/1` with the origin of each node ([docs/INTEGRATION.md](https://github.com/Daldek/Hydrolog/blob/main/docs/INTEGRATION.md)).
 - [Retman](https://github.com/Daldek/Retman) is a Polish natural-language command layer over the ecosystem tools; it is designed to drive Hydrolog through the command layer (`hydrolog.operations`).
 - [Hydraulik](https://github.com/Daldek/Hydraulik) screens 2D floods (research stage) and uses the Beta and Euler type II hyetograph classes of Hydrolog; [Nogat](https://github.com/Daldek/Nogat) holds the shared standards and the registry of these tools.
@@ -2587,15 +2106,14 @@ hydrolog commands guide --format llms --output guide.txt --check --json
 
 ## Installation details
 
-Hydrolog needs Python 3.12 or newer, Git and [uv](https://docs.astral.sh/uv/getting-started/installation/); it is not on PyPI and is installed from a release tag of its Git repository. `uv tool install "hydrolog[gui] @ git+https://github.com/Daldek/Hydrolog.git@v0.17.1"` installs the CLI and the web GUI (the `gui` extra adds Starlette and uvicorn); `uv tool install "git+https://github.com/Daldek/Hydrolog.git@v0.17.1"` installs the CLI without the GUI, and `uv add "hydrolog @ git+https://github.com/Daldek/Hydrolog.git@v0.17.1"` adds the Python library to a uv project. `hydrolog --version` prints the installed version. `hydrolog gui serve` opens <http://127.0.0.1:8070/> (open it yourself if the browser does not); Ctrl+C stops it, and it has no sign-in ([Running it as a service behind a proxy](#running-it-as-a-service-behind-a-proxy)). MCP client setup: [5. The MCP server](#5-the-mcp-server).
+Hydrolog needs Python 3.12 or newer, Git and [uv](https://docs.astral.sh/uv/getting-started/installation/); it is not on PyPI and is installed from a release tag of its Git repository. `uv tool install "git+https://github.com/Daldek/Hydrolog.git@v0.17.2"` installs the CLI, `uv tool install "hydrolog[server] @ git+https://github.com/Daldek/Hydrolog.git@v0.17.2"` the CLI with the REST server, and `uv add "hydrolog @ git+https://github.com/Daldek/Hydrolog.git@v0.17.2"` adds the Python library to a uv project. `hydrolog --version` prints the installed version. MCP client setup: [5. The MCP server](#5-the-mcp-server).
 
-Optional dependencies are extras; add them in brackets, for example `"hydrolog[raster,mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.17.1"`. Without extras, the library, the CLI and every command except the two raster commands, `gui serve` and `hydrolog server` run on NumPy, SciPy, platformdirs and [Szkarpawa](https://github.com/Daldek/Szkarpawa) (`szkarpawa`, the framework of the Nogat computation tools that makes Hydrolog's CLI, MCP and REST interfaces from its catalog, installed from its Git tag).
+Optional dependencies are extras; add them in brackets, for example `"hydrolog[raster,mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.17.2"`. Without extras, the library, the CLI and every command except the two raster commands and `hydrolog server` run on NumPy, SciPy, platformdirs and [Szkarpawa](https://github.com/Daldek/Szkarpawa) (`szkarpawa`, the framework of the Nogat computation tools that makes Hydrolog's CLI, MCP and REST interfaces from its catalog, installed from its Git tag).
 
 | Extra | Brings | Needed for |
 |---|---|---|
 | `raster` | rasterio, pyproj | `soil hsg` and `soil hsg-stats` (GeoTIFF rasters) |
 | `mcp` | mcp >= 2.3, < 3 | the MCP server |
 | `server` | starlette, uvicorn | the REST server (`hydrolog server`) |
-| `gui` | starlette, uvicorn | the web GUI (`hydrolog gui serve`) |
 | `viz` | matplotlib, seaborn | plots in `hydrolog.visualization` (Python only, outside the command catalog) |
 | `all` | all of the above | everything |

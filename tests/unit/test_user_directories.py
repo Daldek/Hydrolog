@@ -56,6 +56,7 @@ def test_a_program_that_inherits_the_environment_has_the_sessions_directories():
         [sys.executable, "-c", code], capture_output=True, text=True, check=True
     )
 
-    # On Windows one directory holds all four kinds.
-    session = Path(os.environ["XDG_DATA_HOME"]).parent
-    assert Path(printed.stdout.strip()).is_relative_to(session)
+    # On Windows one directory holds all four kinds; platformdirs reads its place here.
+    windows = sys.platform == "win32"
+    place = "WIN_PD_OVERRIDE_LOCAL_APPDATA" if windows else "XDG_DATA_HOME"
+    assert Path(printed.stdout.strip()).is_relative_to(os.environ[place])

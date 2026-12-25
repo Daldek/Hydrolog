@@ -2,7 +2,7 @@
 
 Every notice that Hydrolog puts in a ``hydrolog-result/1`` envelope has a code listed
 here with its level, its English template and the keys of its ``details``, so that a
-client can word each notice by its code (the GUI in Polish) and fall back to the
+client can word each notice by its code (a page in Polish) and fall back to the
 English ``message``, which is :meth:`~szkarpawa.NoticeSpec.message` of the details.
 :data:`NOTICES` is the framework's registry (:data:`szkarpawa.FRAMEWORK_NOTICES`: the
 warnings of Nogat's computation standard, ``deprecated``, the notices of the REST
@@ -20,12 +20,14 @@ is the ``notices`` of Hydrolog's :class:`~szkarpawa.Tool`:
   :mod:`hydrolog._warnings` too (:meth:`hydrolog.routing.RoutingNotice.of`).
 
 ``route network`` starts the message of a node's notice with ``"<node id>: "`` and
-gives it ``details.node_id`` beside the details of its code. A warning of the
-framework or of another library that a node caught has no other details there.
+gives it ``details.node_id`` beside the details of its code. A warning of another
+library that a node caught has no other details there.
 """
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+from dataclasses import dataclass, fields
 from typing import Any, Final
 
 from statystyk import NOTICES as STATYSTYK_NOTICES
@@ -63,6 +65,23 @@ from hydrolog._warnings import (
 
 __all__ = ["NOTICES", "notice"]
 
+
+@dataclass(frozen=True)
+class _FrameworkSpec(NoticeSpec):
+    """A code of the framework, whose Polish message starts with its node, if any.
+
+    The English message of a notice of a network's node has the node already; the
+    Polish one is made from the details, and the framework knows no ``node_id``.
+    """
+
+    def message_pl(self, details: Mapping[str, Any]) -> str:
+        """Return the message in Polish, with the node it is about."""
+        wording = super().message_pl(details)
+        if "node_id" in details:
+            return f"{details['node_id']}: {wording}"
+        return wording
+
+
 _SPECS: Final[tuple[NoticeSpec, ...]] = (
     NoticeSpec(
         "missing_values_removed",
@@ -99,16 +118,27 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
     NoticeSpec(
         "step_not_of_the_file",
         "warning",
-        "By the column {column} the rows of the file are not all {timestep_min:g} min "
-        "apart (median step {file_step_min:g} min), but the depths were taken as "
-        "steps of {timestep_min:g} min: give the step of the file as `timestep_min`, "
-        "and a row for each step",
+        "The depths were taken as steps of {timestep_min:g} min, but by the column "
+        "{column} the rows of the file are not all so far apart (median step "
+        "{file_step_min:g} min): check `timestep_min` and that the file has a row for "
+        "each step",
         ("column", "file_step_min", "timestep_min"),
         template_pl=(
-            "Według kolumny {column} wiersze pliku nie są co {timestep_min:g} min "
-            "(mediana kroku {file_step_min:g} min), a opad przyjęto w krokach po "
-            "{timestep_min:g} min: podaj krok pliku jako `timestep_min` i wiersz na "
-            "każdy krok"
+            "Opad przyjęto w krokach po {timestep_min:g} min, ale według kolumny "
+            "{column} nie wszystkie wiersze pliku są tak odległe (mediana kroku "
+            "{file_step_min:g} min): sprawdź `timestep_min` i to, czy plik ma wiersz "
+            "na każdy krok"
+        ),
+    ),
+    NoticeSpec(
+        "step_of_the_file",
+        "info",
+        "The depths were taken as steps of {timestep_min:g} min, the step of the rows "
+        "of the file by the column {column}",
+        ("column", "timestep_min"),
+        template_pl=(
+            "Opad przyjęto w krokach po {timestep_min:g} min: takie odstępy mają "
+            "wiersze pliku według kolumny {column}"
         ),
     ),
     NoticeSpec(
@@ -315,7 +345,17 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
     warning_spec(DiffusionDominated),
 )
 
-NOTICES: Final[NoticeRegistry] = FRAMEWORK_NOTICES.extended(_SPECS)
+NOTICES: Final[NoticeRegistry] = NoticeRegistry(
+    (
+        *(
+            _FrameworkSpec(
+                **{item.name: getattr(spec, item.name) for item in fields(spec)}
+            )
+            for spec in FRAMEWORK_NOTICES.values()
+        ),
+        *_SPECS,
+    )
+)
 """Every notice code of Hydrolog and its :class:`~szkarpawa.NoticeSpec` (read-only).
 
 The framework's codes come first (:data:`szkarpawa.FRAMEWORK_NOTICES`), then those of

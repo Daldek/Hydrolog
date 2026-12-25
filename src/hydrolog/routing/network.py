@@ -93,7 +93,7 @@ from szkarpawa import JsonResultMixin, SzkarpawaWarning
 from szkarpawa.nogat_formulas import FormulaSpec, Source, TierBSpec
 
 from hydrolog._field_names import PresentName, by_written_names
-from hydrolog._warnings import HydrologWarning, JunctionTailHeld
+from hydrolog._warnings import JunctionTailHeld
 from hydrolog.exceptions import CalculationError, InvalidParameterError
 from hydrolog.morphometry.watershed_params import WatershedParameters
 from hydrolog.precipitation.hyetograph import HyetographResult
@@ -533,9 +533,10 @@ def _observed() -> Iterator[list[RoutingNotice]]:
     :class:`szkarpawa.OutsideApplicability`, ``user_warning`` for a plain
     ``UserWarning``), once for the same text, of the level of a
     :class:`~szkarpawa.SzkarpawaWarning`, Hydrolog's own included (``uh_substeps`` is
-    ``"info"``), else ``"warning"``. A warning of Hydrolog's own keeps its details,
-    whose class words them in Polish with the node. A warning of another category is
-    issued again when the block ends. The list is filled then.
+    ``"info"``), else ``"warning"``. A :class:`~szkarpawa.SzkarpawaWarning` keeps its
+    details, the method, the parameter, the value and the range of
+    ``outside_applicability`` included. A warning of another category is issued again
+    when the block ends. The list is filled then.
     """
     notices: list[RoutingNotice] = []
     with warnings.catch_warnings(record=True) as caught:
@@ -555,7 +556,7 @@ def _observed() -> Iterator[list[RoutingNotice]]:
                 )
                 details = (
                     item.message.details or None
-                    if isinstance(item.message, HydrologWarning)
+                    if isinstance(item.message, SzkarpawaWarning)
                     else None
                 )
                 notices.append(RoutingNotice(code, text, level, details))

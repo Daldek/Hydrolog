@@ -41,7 +41,7 @@ nasypach. Zlewnia **topograficzna** wyznaczona w ten sposób może się różni�
 której dopływa woda gruntowa; w obliczeniach wezbrań opadowych przyjmuje się topograficzną.
 
 Hydrolog nie wyznacza zlewni. Przyjmuje jej parametry jako obiekt `WatershedParameters`: z pliku
-JSON (na przykład z przekazania Hydrografu), z formularza w GUI albo wpisane ręcznie z map.
+JSON (na przykład z przekazania Hydrografu) albo wpisane ręcznie z map, w poleceniu lub na stronie.
 Wszystkie wzory tego rozdziału działają więc na liczbach, które ktoś wcześniej zmierzył; wynik
 zależy od tego, jak je zmierzono, i dlatego każda część rozdziału mówi, na co przy pomiarze
 uważać.

@@ -11,7 +11,9 @@ import warnings
 
 import numpy as np
 import pytest
+from szkarpawa import OutsideApplicability
 
+from hydrolog.catalog.notices import NOTICES
 from hydrolog.exceptions import InputDataError, InvalidParameterError
 from hydrolog.operations import route_network
 from hydrolog.operations._network_input import load_network
@@ -186,7 +188,24 @@ class TestTheNotices:
             "A: kirpich: length_km=12.0",
             f"A: kirpich: slope_m_per_m={10.0 / 12000.0}",
         ]
-        assert [n.details for n in warned] == [{"node_id": "A"}] * 3
+        ranges = [
+            ("area_km2", "area_km2", 12.0),
+            ("length_km", "flow_path_length_km", 12.0),
+            ("slope_m_per_m", "flow_path_slope_m_per_m", 10.0 / 12000.0),
+        ]
+        assert [
+            tuple(n.details[key] for key in ("parameter", "field", "value"))
+            for n in warned
+        ] == ranges
+        for item in warned:
+            details = dict(item.details)
+            assert (details.pop("node_id"), details["method"]) == ("A", "kirpich")
+            assert details["minimum"] < details["maximum"]
+            # The same words as of the warning alone, in both languages, after the node
+            alone = OutsideApplicability(**details)
+            assert item.message == f"A: {alone}"
+            polish = NOTICES[item.code].message_pl(item.details)
+            assert polish == f"A: {OutsideApplicability.message_pl_of(details)}"
 
 
 class TestTheTables:

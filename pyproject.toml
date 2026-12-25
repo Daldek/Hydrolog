@@ -39,14 +39,16 @@ classifiers = [
     "Typing :: Typed",
 ]
 # The framework of the computation tools (Nogat ECO-106) and Statystyk, on whose public
-# API the hydrological statistics and the GUI's statistics run (ECO-108, ADR-0081):
-# Git dependencies pinned by their release tags (REL-5.1, REL-5.3); not on PyPI.
+# API the hydrological statistics run (ECO-108, ADR-0081): Git dependencies pinned by
+# their release tags (REL-5.1, REL-5.3); not on PyPI.
+# While their next releases are pending, and Meteorolog's of the `dev` group: their
+# commits in Nogat's release set candidate-33 (REL-5.3).
 dependencies = [
     "numpy>=1.24",
     "scipy>=1.10",
     "platformdirs>=4.0",
-    "szkarpawa @ git+https://github.com/Daldek/Szkarpawa@v0.7.0",
-    "statystyk @ git+https://github.com/Daldek/Statystyk@v0.4.0",
+    "szkarpawa @ git+https://github.com/Daldek/Szkarpawa@23a2eec70ca2d88092d506695e1d23740f0c0790",
+    "statystyk @ git+https://github.com/Daldek/Statystyk@f82613a4b4023d3938a07a717adca8f0e96e244a",
 ]
 
 [project.optional-dependencies]
@@ -65,14 +67,8 @@ viz = [
     "seaborn>=0.12",
 ]
 # `hydrolog server`, the REST interface of the catalog (ADR-0075): Starlette's routing
-# and TestClient, served by uvicorn. The "gui" and "all" extras repeat it.
+# and TestClient, served by uvicorn. The "all" extra repeats it.
 server = [
-    "starlette>=1.10,<2",
-    "uvicorn>=0.54,<1",
-]
-# The web GUI (`hydrolog gui serve`): the server of the "server" extra with the page
-# (its StaticFiles).
-gui = [
     "starlette>=1.10,<2",
     "uvicorn>=0.54,<1",
 ]
@@ -102,7 +98,7 @@ where = ["src"]
 include = ["hydrolog*"]
 
 [tool.setuptools.package-data]
-hydrolog = ["py.typed", "_data/agents/*.md", "_data/tables/*.csv", "schemas/*.json", "gui/web/**/*"]
+hydrolog = ["py.typed", "_data/agents/*.md", "_data/tables/*.csv", "schemas/*.json"]
 
 [tool.setuptools.dynamic]
 version = {attr = "hydrolog.__version__"}
@@ -120,11 +116,9 @@ dev = [
     # Tuga's conformance suite of a server, which that suite runs too (Nogat AGI-6.13),
     # asks with it.
     "httpx>=0.27",
-    # Starlette's TestClient (tests/integration/gui), which uses httpx2 (httpx is
-    # deprecated there), and the browser tests (tests/e2e; Chromium:
-    # `uv run --no-sync playwright install chromium`).
+    # Starlette's TestClient (tests/integration/server), which uses httpx2 (httpx is
+    # deprecated there).
     "httpx2>=2.16,<3",
-    "playwright>=1.64,<2",
     # The generated range, type and property tests of the formulas (Hypothesis,
     # Nogat CMP-6.5, CMP-6.9) and their mutation testing (mutmut, CMP-7.1), at the
     # versions of Nogat's release set (CMP-8.3).
@@ -132,7 +126,7 @@ dev = [
     "mutmut>=3.8.1",
     # The handbook docs/podrecznik/ shows Meteorolog's formulas from their specs
     # (scripts/generate_handbook.py, Nogat DOC-1.2); nothing Hydrolog installs needs it.
-    "meteorolog @ git+https://github.com/Daldek/Meteorolog@v0.3.0",
+    "meteorolog @ git+https://github.com/Daldek/Meteorolog@14e26137b3cafaac4d5c41fcdc446a8a83c3b927",
 ]
 
 [tool.uv]

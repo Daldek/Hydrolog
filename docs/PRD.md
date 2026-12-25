@@ -2,9 +2,9 @@
 
 ## Hydrolog - Hydrological Toolkit Library
 
-**Version:** 0.17.1
+**Version:** 0.17.2
 **Date:** 2026-12-24
-**Status:** v0.17.1 released (2026-12-25)
+**Status:** v0.17.2 released (2026-12-25)
 
 ---
 
@@ -12,7 +12,7 @@
 
 ### 1.1 Vision
 
-Hydrolog is a Python library, a CLI, an MCP server and a web GUI that provide a set of tools for hydrological calculations - from generating runoff hydrographs to analysing catchment morphometric parameters, flow statistics and determining hydrologic soil groups. All interfaces are built from a single command catalog, so the same command works in code, in the terminal, in AI agent tools and in the browser.
+Hydrolog is a Python library, a CLI, an MCP server and a REST server that provide a set of tools for hydrological calculations - from generating runoff hydrographs to analysing catchment morphometric parameters, flow statistics and determining hydrologic soil groups. All interfaces are built from a single command catalog, so the same command works in code, in the terminal, in AI agent tools and over HTTP.
 
 ### 1.2 Business Goals
 
@@ -378,88 +378,12 @@ print(f"tc = {tc:.1f} min")
 - [x] Control points for an application that picks points on the streams: `ControlPointNetwork` (outlet first; `add_point`, `update_subcatchment`, `add_confluence`, `remove_point`; residual areas and channels given by the application) ([ADR-0012](decisions/0012-network-objects-rainfall-and-runoff.md))
 - [x] Hydraulics (levels, inundation, backwater, structures) stays out of scope; the documentation names Hydraulik, HEC-RAS and IMGW HD
 
-### 2.16 Web GUI (ADR-0014)
+### 2.16 A page and other clients of the catalog
 
-#### US-G01: Hydrograph of one watershed that follows every change
-**As** a hydrologist without code or an agent
-**I want** to enter a watershed, a design rainfall, the losses and a unit hydrograph in a browser form and see the hydrograph at once
-**So that** I can try parameters and see their effect without a compute button
+The requirements of Hydrolog's web page are Latarnik's, which serves it ([ADR-0089](decisions/0089-the-web-gui-leaves-hydrolog.md)); Hydrolog keeps those of a client.
 
-**Acceptance criteria:**
-- [ ] Section „Hydrogram zlewni” in three steps (Zlewnia: the watershed with CN, also read from a `WatershedParameters` JSON; Hietogram: the rainfall; Hydrogram: the UH model with the tc method it needs, then the SCS-CN losses); a valid change recomputes after 250 ms through `hydrograph generate`, and only the newest response is shown
-- [ ] The section starts empty; the guide's worked example (Kamiennik at Świerzawa, a typed depth of 100 mm in 12 h) shows 52,15 m³/s at 6:40 and 938 146 m³; switching the tc method, the AMC and the UH model gives the runs of the mockup
-- [ ] The depth of a design hyetograph is typed, and for Euler II the depth-duration curve of one probability; no hydrograph is computed until it is given ([ADR-0083](decisions/0083-a-design-rainfall-takes-a-typed-depth.md))
-- [ ] Charts: the hydrograph with the hyetograph, the cumulative P, F and Pe, and the unit hydrograph of the run (`uh_times_min`, `uh_discharge_m3s_per_mm`); a table, the balance, the parameters and the notices in Polish
-- [ ] An invalid value (e.g. CN 150) shows on its field and keeps the last result, marked; ten fast edits send at most two runs and show the last
-- [ ] The CLI line shown under the result, run by the CLI, gives the same peak
-
-#### US-G02: A river network drawn and routed
-**As** a hydrologist
-**I want** to open a network document or build one, see its schematic, change the settings of a node and route it
-**So that** I get the hydrograph of every node without editing JSON by hand
-
-**Acceptance criteria:**
-- [ ] Section „Sieć i trasowanie”: the schematic drawn vertically with the outlet at the bottom by the page from its own inputs, also for an incomplete network and before the first run; a document with a `position` for every node opens as placed, one without takes Hydrolog's layout of its structure (`route schematic --structure-only`) as soon as the structure has no problem, whatever values the nodes miss ([ADR-0023](decisions/0023-positions-and-descriptions-in-the-network.md), [ADR-0025](decisions/0025-the-structure-alone-in-the-schematic.md))
-- [ ] The network's time step and rainfall come first, in step 1 „Sieć” (Hydrogram zlewni's step 2: a design hyetograph or a series); a subcatchment takes it („Jak w sieci”) unless it has its own, and one with neither is the problem „Brak opadu” of its node
-- [ ] A node is chosen by a click, the arrow keys and Enter or Space, in the node list or in the node table (with „Opis” and „Odpływa do”), and opens its settings in „Dane”: a reach or a reservoir the form of its type and method (from `hydrolog-network-1.schema.json`), with a rating table editor; a subcatchment made from rainfall its panel beside „Dane”, Hydrogram zlewni's three steps with the same fields, order, checks and (i) explanations, mapped to the node by the one mapping of Hydrogram zlewni's hand-off
-- [ ] „Oblicz sieć” runs `route network`; the example's outlet values equal those of `route network`; a changed reach method shows its options and marks the results stale, and so do a link and a rename, while a move and a description do not
-- [ ] Results per node (chart and parameters); the SVG schematic draws the picture of the canvas, and the exported network document keeps the positions and descriptions
-
-#### US-G03: Flow statistics
-**As** a hydrologist
-**I want** to compute the flood frequency of a series of annual maxima in the browser
-**So that** I can read design discharges and compare them with a design hydrograph
-
-**Acceptance criteria:**
-- [ ] Section „Statystyka przepływów”: a file (columns from its header, `date_column` for daily series) or pasted values; distributions and return periods; the probability plot and tables
-- [ ] The guide's annual maxima 1998–2023, pasted, give GEV by maximum likelihood „Q 1% = 307,3 m³/s” (the default fit is the L-moments, [ADR-0021](decisions/0021-fit-methods-of-flood-frequency.md)) and the KZGW notice in Polish (from the notice code `short_record`)
-- [ ] „Do porównania” draws a chosen quantile on the hydrograph of „Hydrogram zlewni”
-
-#### US-G04: Calculators
-**As** an engineer
-**I want** single calculations (time of concentration, CN, effective rainfall, unit hydrographs...) prefilled from my watershed
-**So that** I can check one step without building the whole hydrograph
-
-**Acceptance criteria:**
-- [ ] Section „Kalkulatory”: 16 calculators, catalog forms prefilled from the watershed of „Hydrogram zlewni”
-- [ ] The tc comparison lists six methods with the words of their applicability notices (`outside_applicability`)
-- [ ] A calculator's CLI line and result match the CLI's
-
-#### US-G05: Every command as a generated form
-**As** a user of Hydrolog
-**I want** a form for every catalog command
-**So that** I can run any calculation in the browser, also a command added after the GUI
-
-**Acceptance criteria:**
-- [ ] Section „Wszystkie polecenia” lists the 56 commands of the GUI (the served commands but `config show`, `commands guide`, `commands batch` and the group `view`) under Polish group titles, with search
-- [ ] Fields from `commands-1`: units, bounds, allowed values with their meanings, `one_of` groups, series, files; the `scs effective` and `uh nash` forms reproduce the mockup's validation and run
-- [ ] Errors placed on their field by `details.option` and worded in Polish from `code` and `reason`; an error without an option stands above the form
-- [ ] No file option and no file on the server: a series is read from the person's file in the browser and sent inline; results download as exports built in the page
-
-#### US-G06: Exports and the hand-off with Hydrograf
-**As** a hydrologist who works with Hydrograf
-**I want** to take a result out of the GUI and to pass a watershed or a network between Hydrograf and Hydrolog
-**So that** I can document it and continue in the other tool without retyping
-
-**Acceptance criteria:**
-- [ ] CSV (the hydrograph table that every `route` command and Hydraulik read), JSON (the envelope), the Markdown report (`report generate`), a print view on A4 (PDF from the browser), PNG of the chart shown and the CLI line (`format_command`)
-- [ ] A hand-off from „Hydrogram zlewni” is `nogat-handoff/1` carrying `hydrolog-network/1`, validates against Nogat's schema and reopens with the same values; its payload through `route network` gives the same outlet peak
-- [ ] A hand-off with two subcatchments opens in „Sieć i trasowanie”; the producer's version and result are shown beside Hydrolog's
-
-#### US-G07: Running the GUI standalone
-**As** the user of one computer, or the operator of a deployment
-**I want** to start the GUI with one command, or mount its app in another application
-**So that** I get the same GUI on my own machine and in a deployment
-
-**Acceptance criteria:**
-- [ ] `hydrolog gui serve` (extra `hydrolog[gui]`) answers on 127.0.0.1:8070, `--no-browser` does not open a browser, and Ctrl+C or SIGTERM stops it with exit 0; without the extra it ends with `missing_dependency`, and the hint is the command that installs the extra from the tag of the running version
-- [x] `hydrolog gui serve --check` returns the plan (`hydrolog-plan/1` with `targets: []`, `url`, `port_free`) without serving; a host other than loopback adds the notice `exposed_without_auth`
-- [ ] The app of `hydrolog.gui.create_app` mounted at `/m/hydrolog/` serves the page and the API (the entry point `nogat.gui` and `gui_module()` were removed)
-- [ ] Every response but the server's own documents and refusals (`health`, `api/v1/server`) carries the CSP and security headers of [ADR-0014](decisions/0014-web-gui-enters-the-scope.md); cross-site writes are refused; the page keeps no session and the server keeps no file of the person's ([ADR-0075](decisions/0075-hydrolog-server-rest-from-the-catalog-jobs-and-nogat-server.md))
-- [ ] Both themes and the phone layout (390 px) work without console errors or CSP violations
-
-#### US-G08: The catalog behind the GUI
-**As** the GUI, or any other client of the catalog
+#### US-G08: The catalog behind a page
+**As** a web page, or any other client of the catalog
 **I want** the CLI line of a call, stable notice codes with their values, the layout of a network and the unit hydrograph of a run
 **So that** I show and word everything from the catalog and compute nothing myself ([ADR-0015](decisions/0015-catalog-additions-for-the-gui.md))
 
@@ -468,33 +392,6 @@ print(f"tc = {tc:.1f} min")
 - [x] Every notice code in the registry `NOTICES` with its level, English template and `details` keys; no notice of any catalog example is `user_warning`
 - [x] `route schematic` returns `hydrolog-network-schematic/1` without values, equal to `RoutingNetwork.schematic()`
 - [x] `hydrograph generate` returns `uh_times_min` and `uh_discharge_m3s_per_mm`; the UH ordinates convolved with Pe give Q
-- [x] `gui serve` is in `commands list` and `commands schema`, absent from MCP `tools/list` and from the index of `AGENTS.md`, which stays within 16 KiB
-
-#### US-G09: Building a network as in HEC-HMS
-**As** a hydrologist who knows the basin model editor of HEC-HMS
-**I want** to place the elements of a network, connect each to the one below it, name and describe them and give their parameters in the browser
-**So that** I build a network for `route network` without writing `hydrolog-network/1` by hand ([ADR-0023](decisions/0023-positions-and-descriptions-in-the-network.md))
-
-**Acceptance criteria:**
-- [ ] „Nowa sieć” opens step 1 with the time step and „Opad sieci” first and an empty canvas that asks for the rainfall before the elements; its palette adds „Zlewnia”, „Odcinek”, „Zbiornik”, „Złącze” and „Wylot” (Hydrolog's five node types; HEC-HMS's source is a subcatchment given its hydrograph, its diversion has no counterpart)
-- [ ] The guide's three-subcatchment network built from empty by the mouse, by the keyboard alone and without any drag, each subcatchment in its panel, gives the outlet values of the guide's file; „Uporządkuj” lays its structure out before any value is given ([ADR-0025](decisions/0025-the-structure-alone-in-the-schematic.md))
-- [ ] After every edit the structure is checked with the library's reasons (`cycle`, `upstream_count`, `no_outlet`, `disconnected_node`...), every problem at once, marked on its node and listed in „Problemy sieci”; a refused link says its reason, a second inflow into a reach, a reservoir or the outlet offers „Wstaw złącze”, and Hydrolog confirms every complete network (`route schematic`)
-- [ ] Ids are checked as the library checks them and every `from` follows a rename; a description is plain text of up to 500 characters; „Usuń i połącz” bridges a removed node; „Cofnij” and „Ponów” go through 100 steps
-- [ ] „Zapisz sieć” (or „Zapisz szkic” for a network with problems) downloads `hydrolog-network/1` with the positions and descriptions; it reopens as placed and `route network --schematic` draws the same picture
-- [ ] „Dodaj zlewnię z Hydrografa” adds the subcatchments of a hand-off to the open network (`Z1` becomes `Z2`); the hand-off written from Sieć validates against Nogat's schema and `/1` and reopens with its positions
-- [ ] WCAG 2.2 AA: every action by the keyboard and by a single pointer without dragging, the keys listed by „Skróty”; a 390 px phone, on which the subcatchment's panel and „Dane” alternate, and both themes without console errors
-
-#### US-G10: A network delineated by Hydrograf opens ready
-**As** a hydrologist who delineates a network at control points in Hydrograf
-**I want** it to open in Sieć laid out, with the origin of each node, and to keep those origins when I hand it on
-**So that** I give only what Hydrograf leaves to Hydrolog (the network's rainfall, the section of each reach) and still know where every value came from (Nogat's `node_provenance`)
-
-**Acceptance criteria:**
-- [ ] A hand-off of a network opens in Sieć at the structure's layout, its subcatchments through the mapping of Hydrogram zlewni's inputs, every node with its origin by Nogat's precedence (the node's own `node_provenance` entry, else the hand-off's `provenance`); a key that names no node is left out, named in the load's note, and the network still opens
-- [ ] A subcatchment's panel names its watershed's element in Hydrograf's words (a tributary, the headwater too, at a point or at its mouth; the reach of an intermediate subcatchment) with its outlet's place and the fields changed since, and the origins of its rainfall and runoff; a reach, a junction and the outlet show theirs in „Dane” (how the length and the slope were measured, the check length of the vector line)
-- [ ] A reach handed over without its section is marked until Manning's n and the width are given; then the network computes
-- [ ] The hand-off written from Sieć carries `node_provenance` under the current ids, with `changed` for edited fields and `{"source": "user"}` for an edited rainfall or runoff and for nodes made in Sieć; it validates against Nogat's schema and reopens with the same origins
-- [ ] Hydrograf's own hand-off of a network, as its `POST /api/delineate-network` writes it (`tests/fixtures/handoff_hydrograf_network.json`), opens so
 
 ---
 
@@ -529,12 +426,12 @@ print(f"tc = {tc:.1f} min")
 - NumPy >= 1.24
 - SciPy >= 1.10 (required since v0.7.0; statistical distributions, gamma function, optimization)
 - platformdirs >= 4.0
-- szkarpawa 0.7.0 (since v0.13.0, the framework of the Nogat computation tools, [ADR-0080](decisions/0080-hydrolog-on-szkarpawa.md)) and statystyk 0.4.0 (since v0.14.0, the general statistics Hydrolog's hydrological statistics and its GUI use, [ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)): Git dependencies pinned by their release tags; meteorolog 0.1.1 was one through 0.14.x only (the `meteo` aliases)
+- szkarpawa 0.7.0 (since v0.13.0, the framework of the Nogat computation tools, [ADR-0080](decisions/0080-hydrolog-on-szkarpawa.md)) and statystyk 0.4.0 (since v0.14.0, the general statistics Hydrolog's hydrological statistics use, [ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)): Git dependencies pinned by their release tags; meteorolog 0.1.1 was one through 0.14.x only (the `meteo` aliases)
 - Matplotlib >= 3.7 (optional, visualization module)
 - Seaborn >= 0.12 (optional, visualization module)
 - rasterio >= 1.3, pyproj >= 3.6 (optional, extra `[raster]`: HSG from rasters)
 - mcp >= 2.3, < 3 (optional, extra `[mcp]`: MCP server)
-- starlette >= 1.10, < 2, uvicorn >= 0.54, < 1 (optional, extras `[server]` and `[gui]`: `hydrolog server` and the web GUI)
+- starlette >= 1.10, < 2, uvicorn >= 0.54, < 1 (optional, extra `[server]`: `hydrolog server`)
 - No dependency on GeoPandas/Shapely in the core
 
 ---
@@ -552,7 +449,7 @@ print(f"tc = {tc:.1f} min")
 
 - Input data: NumPy arrays, basic Python types
 - Thread-safe (no global state)
-- Input/output operations (CSV/JSON files) only in the operations/catalog layer and in the CLI, MCP server and GUI, apart from GeoTIFF in `hydrolog.soil.raster` and a report's file in `HydrologyReportGenerator`; calculation classes do not read files
+- Input/output operations (CSV/JSON files) only in the operations/catalog layer and in the CLI and MCP server, apart from GeoTIFF in `hydrolog.soil.raster` and a report's file in `HydrologyReportGenerator`; calculation classes do not read files
 - No data downloading and no network access; data is supplied as files by Obserwator and Kartograf
 
 ---
@@ -648,7 +545,7 @@ print(f"tc = {tc:.1f} min")
 - [x] Result serialization (`JsonResultMixin`), `ERROR_CODES` error registry
 - [x] Calculation fixes: Fisher-Tippett for minima, Clark UH for D that is not a multiple of the step, calculation report, StreamNetwork, RatingCurve (details: [CHANGELOG](CHANGELOG.md))
 - [x] Station analyses for Obserwator's series: the groups `stats`, `hydrometrics` and `meteo` ([ADR-0029](decisions/0029-station-analyses-for-obserwator.md) to [ADR-0033](decisions/0033-review-of-the-station-analyses.md))
-- [x] `gui` - the web GUI (`hydrolog gui serve`, extra `[gui]`, [ADR-0014](decisions/0014-web-gui-enters-the-scope.md); section 2.16)
+- [x] `gui` - the web GUI (`hydrolog gui serve`, extra `[gui]`, [ADR-0014](decisions/0014-web-gui-enters-the-scope.md); removed since, [ADR-0089](decisions/0089-the-web-gui-leaves-hydrolog.md))
 - [ ] Empirical peak flow formulas (Punzet, Bogdanowicz-Stachy) - after v0.9.0
 - [ ] Complete API documentation (MkDocs/Sphinx) - after v0.9.0
 - [ ] Publication on PyPI - with the rename to `nogat-hydrolog`; until then a release installs from its Git tag
@@ -688,5 +585,5 @@ print(f"tc = {tc:.1f} min")
 
 ---
 
-**Document version:** 0.17.1
+**Document version:** 0.17.2
 **Last updated:** 2026-12-24
