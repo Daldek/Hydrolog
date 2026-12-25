@@ -278,7 +278,7 @@ Kołmogorowa–Smirnowa $p$ = 0,977, Pettitta $p$ = 0,908. Test Manna–Kendalla
 brak trendu. Ciąg można analizować jako jednorodny. Dopasowanie metodą L-momentów:
 
 ```sh
-statystyk series frequency --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --value-column Q --date-column date --return-periods 2,10,50,100,200,1000
+statystyk series frequency --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --value-column Q --date-column date --return-periods-years 2,10,50,100,200,1000
 ```
 
 | Rozkład (L-momenty) | $Q_{50\%}$ | $Q_{10\%}$ | $Q_{2\%}$ | $Q_{1\%}$ | $Q_{0{,}5\%}$ | $Q_{0{,}1\%}$ | $A^2$ (krytyczne 5 %) | AIC |
