@@ -1292,6 +1292,17 @@ def _curve_covers(x: Values) -> bool:
     )
 
 
+def _peak_is_first(x: Values) -> bool:
+    step = x.real("timestep_min")
+    cumulative = _interpolated_depths(
+        x.array("durations_min"),
+        x.array("depths_mm"),
+        _step_ends(_step_count(x.real("duration_min"), step), step),
+    )
+    largest = np.max(np.diff(cumulative), initial=0.0)
+    return bool(largest <= cumulative[0] * (1.0 + _SAME_DURATION))
+
+
 def _ln_depth(durations: list[float], depths: list[float], at: Fraction) -> Decimal:
     """Return h at a duration, linear in ln D, at 40 digits (the oracle's own form)."""
     with localcontext() as context:
@@ -1525,6 +1536,16 @@ EULER_II: Final = FormulaSpec(
             source=_HYDROLOG_BOUND,
             satisfied={"duration_min": 60.0},
             violated={"duration_min": 90.0},
+        ),
+        Constraint(
+            name="peak_is_first",
+            cls="precondition",
+            check=_peak_is_first,
+            text="dh_j <= dh_1: no later step of the curve holds more than its first, "
+            "which is the interval of the highest intensity",
+            source=_A118,
+            satisfied={"depths_mm": [20.0, 25.0, 28.0, 33.0, 36.0, 38.0]},
+            violated={"depths_mm": [5.0, 12.0, 15.0, 33.0, 36.0, 38.0]},
         ),
     ),
     properties=Properties(
@@ -2271,8 +2292,10 @@ class EulerIIHyetograph(Hyetograph):
             If a value is not a finite number above zero (``details.option`` names
             it), the step exceeds the duration, the duration is not a whole number of
             steps (``reason`` ``not_multiple``), the curve does not reach from the
-            step to the duration (``reason`` ``not_covered``) or ``total_mm`` is not
-            h(D) (``reason`` ``total_mismatch``, ``details.depth_mm`` h(D)).
+            step to the duration (``reason`` ``not_covered``), a later step of the
+            curve holds more than its first (``reason`` ``peak_not_first``) or
+            ``total_mm`` is not h(D) (``reason`` ``total_mismatch``,
+            ``details.depth_mm`` h(D)).
 
         Examples
         --------
@@ -2283,7 +2306,19 @@ class EulerIIHyetograph(Hyetograph):
         """
         duration, step, _ = _storm_steps(duration_min, timestep_min)
         self._check_covers(step, duration)
-        storm = euler_ii_hyetograph(self._durations, self._depths, duration, step)
+        try:
+            storm = euler_ii_hyetograph(self._durations, self._depths, duration, step)
+        except InvalidParameterError as exc:
+            if exc.details.get("constraint") != "peak_is_first":
+                raise
+            raise _curve_error(
+                f"a later step of {step:g} min holds more rain than the first, "
+                f"{self.depth_mm(step):g} mm; the shortest duration of a curve has its "
+                "highest intensity",
+                "peak_not_first",
+                timestep_min=step,
+                depth_mm=self.depth_mm(step),
+            ) from exc
         depth = storm.total_mm
         total = _finite_positive("total_mm", total_mm)
         if not abs(total - depth) <= self.TOTAL_TOLERANCE_MM:

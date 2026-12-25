@@ -68,7 +68,7 @@ def test_the_payload_gives_the_recorded_result(index: int) -> None:
     outlet = _outlet(example["payload"])
 
     peak = read_field(example["result"], "peak_discharge_m3_per_s", project="Hydrolog")
-    assert math.isclose(outlet["peak_m3s"], peak, abs_tol=5e-5)
+    assert math.isclose(outlet["peak_m3_per_s"], peak, abs_tol=5e-5)
     assert outlet["time_to_peak_min"] == example["result"]["time_to_peak_min"]
     assert math.isclose(
         outlet["volume_m3"], example["result"]["total_volume_m3"], abs_tol=0.05
@@ -109,7 +109,7 @@ def test_one_subcatchment_computes_as_hydrograph_generate() -> None:
     outlet = _outlet(payload)
 
     assert math.isclose(
-        generated["peak_discharge_m3s"], outlet["peak_m3s"], rel_tol=1e-9
+        generated["peak_discharge_m3_per_s"], outlet["peak_m3_per_s"], rel_tol=1e-9
     )
     assert generated["time_to_peak_min"] == outlet["time_to_peak_min"]
     assert math.isclose(generated["total_volume_m3"], outlet["volume_m3"], rel_tol=1e-9)
@@ -127,4 +127,4 @@ def test_the_network_example_names_its_nodes_and_lacks_a_section() -> None:
     assert caught.value.details["missing"] == ["manning_n", "bottom_width_m"]
     reach = next(node for node in payload["nodes"] if node["id"] == "R1")
     reach.update(manning_n=0.035, bottom_width_m=8.0)
-    assert _outlet(payload)["peak_m3s"] > 0
+    assert _outlet(payload)["peak_m3_per_s"] > 0

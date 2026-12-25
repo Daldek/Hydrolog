@@ -290,6 +290,17 @@ citation = "Hydrolog (2026): the precipitation formulas by specs"
 access = "open"
 locator = "docs/decisions/0067-the-precipitation-formulas-by-specs.md, point 3"
 
+[[constraints]]
+name = "peak_is_first"
+class = "precondition"
+text = "dh_j <= dh_1: no later step of the curve holds more than its first, which is the interval of the highest intensity"
+
+[constraints.source]
+citation = "ATV-DVWK (2001). Arbeitsblatt ATV-DVWK-A 118, Kap. 5.2.2.1, as quoted by Thewes, K. (2005). Diplomarbeit, Fachhochschule Trier"
+access = "open"
+locator = "p. 10: the interval of the highest intensity begins at 0.3 of the duration rounded down to a multiple of 5 min; the next lower intervals follow to the left back to t = 0, the others to the right"
+url = "https://www.hochschule-trier.de/fileadmin/Hauptcampus/Fachbereich_BL/BI/Personen/Erzmann/Abschlussarbeiten/DA-Thewes.pdf"
+
 [[constants]]
 name = "peak_start_share"
 value = 0.3

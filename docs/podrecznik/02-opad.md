@@ -806,6 +806,7 @@ polskiej normy rozstrzygającej ten wybór nie znaleziono. Sposób interpolacji 
 > | Td / dt <= 1 000 000: najwyżej milion kroków | `steps_representable` | odmowa obliczeń: wzór jest nieokreślony | (źr. 8) |
 > | Td = n dt dla całkowitego n, z dokładnością do 1e-9 Td: deszcz składa się z całych kroków | `whole_steps` | odmowa obliczeń: wzór jest nieokreślony | (źr. 7) |
 > | D_1 <= dt i D_m >= Td: krzywa sięga od kroku do czasu trwania deszczu, niczego się nie ekstrapoluje | `curve_covers` | odmowa obliczeń: wzór jest nieokreślony | (źr. 8) |
+> | dh_j <= dh_1: żaden późniejszy krok krzywej nie ma większej wysokości niż pierwszy, który jest przedziałem największego natężenia | `peak_is_first` | odmowa obliczeń: wzór jest nieokreślony | (źr. 1) |
 >
 > **Stałe**
 >

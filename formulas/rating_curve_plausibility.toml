@@ -12,7 +12,6 @@ conventions = ["b from 1 to 4, bounds included: section controls 1.5 to 2.5 and 
 assumptions = ["a curve fitted to the pairs of two relations (a gauge zero moved, a channel changed within the period) has a steep b and an H0 far below every level"]
 notices = ["unreferenced_formula"]
 reference_cases = []
-constraints = []
 oracles = []
 tables = []
 
@@ -150,6 +149,16 @@ high_inclusive = true
 citation = "Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics rating-curve and the gauge IMGW-PIB 150170070"
 access = "open"
 locator = "the curves fitted to them with levels in cm: a 0.0049 to 0.035, b 1.28 to 3.02 (all the pairs of 150170070), H0 -25.2 to 52.6 cm"
+
+[[constraints]]
+name = "zero_flow_below_a_level"
+class = "precondition"
+text = "H0 < max(H): a curve that gives no discharge at any of the levels is not one of these pairs; a level at or below H0 may be an outlier"
+
+[constraints.source]
+citation = "Hydrolog (2026). Implausible rating curves: flagged, not refused, docs/decisions/0041-implausible-rating-curves-flagged-not-refused.md"
+access = "open"
+locator = "decision 1: b from 1 to 4, H0 below the lowest stage by at most the range of the stages; Hydrolog's own rule, published by no source"
 
 [[constants]]
 name = "lowest_exponent"

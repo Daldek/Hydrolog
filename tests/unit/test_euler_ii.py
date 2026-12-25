@@ -322,6 +322,26 @@ def test_whole_steps_are_counted_without_the_float_trap() -> None:
 # --- validation -----------------------------------------------------------------------
 
 
+def test_a_curve_whose_intensity_grows_is_refused_for_its_peak() -> None:
+    """The highest intensity of A 118 is the first step of the curve; here 7 > 5 mm."""
+    hyetograph = EulerIIHyetograph({5: 5.0, 10: 12.0, 15: 15.0})
+    with pytest.raises(InvalidParameterError) as caught:
+        hyetograph.generate(total_mm=15.0, duration_min=15.0, timestep_min=5.0)
+
+    assert details(caught) == {
+        "option": "depth_duration_mm",
+        "reason": "peak_not_first",
+        "timestep_min": 5.0,
+        "depth_mm": 5.0,
+    }
+
+
+def test_a_curve_of_one_intensity_is_a_storm() -> None:
+    hyetograph = EulerIIHyetograph({5: 5.0, 10: 10.0, 15: 15.0})
+    storm = hyetograph.generate(total_mm=15.0, duration_min=15.0, timestep_min=5.0)
+    assert storm.intensities_mm.tolist() == [5.0, 5.0, 5.0]
+
+
 def test_a_decreasing_curve_is_refused_naming_its_durations() -> None:
     """A depth-duration curve never decreases."""
     with pytest.raises(InvalidParameterError) as caught:
