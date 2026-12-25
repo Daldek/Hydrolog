@@ -192,7 +192,7 @@ OPTION_LABELS: Final[dict[str, tuple[str, str]]] = {
     "uh_model": ("Unit hydrograph model", "Model hydrogramu jednostkowego"),
     "urban_duration_h": ("Effective rainfall duration D", "Czas opadu efektywnego D"),
     "urban_effective_precip_mm": ("Effective precipitation H", "Opad efektywny H"),
-    "urban_fraction": ("Urbanization index U", "Wskaźnik urbanizacji U"),
+    "urban_fraction": ("Impervious area U", "Powierzchnia nieprzepuszczalna U"),
     "value_column": ("Value column", "Kolumna wartości"),
     "values": ("Values", "Wartości"),
     "water_levels": ("Water levels H", "Stany wody H"),

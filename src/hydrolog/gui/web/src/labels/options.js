@@ -207,7 +207,7 @@ export const options = {
   uh_model: "Model hydrogramu jednostkowego",
   urban_duration_h: "Czas opadu efektywnego D",
   urban_effective_precip_mm: "Opad efektywny H",
-  urban_fraction: "Wskaźnik urbanizacji U",
+  urban_fraction: "Powierzchnia nieprzepuszczalna U",
   value_column: "Kolumna wartości",
   values: "Wartości",
   water_levels: "Stany wody H",

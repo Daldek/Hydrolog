@@ -28,7 +28,7 @@
 "d" = { name = "doba" }
 "d/yr" = { name = "doba na rok (liczba dni w roku)", symbol = "d/rok" }
 "day" = { name = "doba", symbol = "d" }
-"ft^0.8 in^0.7 h^-1 %^0.5" = { name = "jednostka stałej wzoru w stopach, calach, godzinach i procentach" }
+"ft^0.8 in^0.7 h^-1 %^-0.5" = { name = "jednostka stałej wzoru w stopach, calach, godzinach i procentach" }
 "h" = { name = "godzina" }
 "h (ft3 s^-1 mi^-2 in^-1)^1.08" = { name = "jednostka stałej wzoru w jednostkach anglosaskich: godziny, stopy sześcienne na sekundę, mile kwadratowe i cale" }
 "h km^-0.52" = { name = "jednostka parametru empirycznego w godzinach i kilometrach" }
@@ -320,13 +320,13 @@ c_offset = "Składnik, od którego odejmuje się współczynnik spływu"
 percent = "Przelicznik spadku z m/m na procenty"
 
 [formulas.kerby]
-en_sha256 = "b33f84851b47741629e3142f925b5681acb33e8d506ce500ab97b5470061ec9b"
+en_sha256 = "450b9e5ecb33045f2e32ca3df12305babd09dda8deb69bd7a51ad89903d807fb"
 title = "Czas spływu po stoku według wzoru Kerby'ego (1959)"
 validation = "brak w otwartych źródłach (Kerby 1959 nie jest dostępny otwarcie)"
 conventions = [
-    "postać Kerby'ego w jednostkach źródła: L w stopach przez dokładny przelicznik 0,3048 m/ft z tabeli jednostek, tc w minutach; postaci K (L N)^0,467 S^-0,235 z TxDOT (K 0,828 dla ft, 1,44 dla m) zaokrąglają 0,67^0,467 i wykładnik 0,467/2 = 0,2335; stała Hydrologu 36,37 dla L w km do wersji 0.8.1 była zaokrągleniem 36,3699",
+    "postać Kerby'ego w jednostkach źródła: L w stopach przez dokładny przelicznik 0,3048 m/ft z tabeli jednostek, tc w minutach; TxDOT drukuje K (L N)^0,467 S^-0,235 z K 0,828 dla ft i 1,44 dla m, a ta postać ma 0,67^0,467 = 0,8294 i wykładnik 0,467/2 = 0,2335: czas według TxDOT jest o 0,3-1 % dłuższy przy spadkach od 0,05 do 0,0005; stała Hydrologu 36,37 dla L w km do wersji 0.8.1 była zaokrągleniem 36,3699",
     "N to współczynnik oporu (retardacji) Kerby'ego dla powierzchni stoku (Roussel i in. 2005, suplement, s. 29), a nie współczynnik Manninga n; NEH 630-15, załącznik 15A, wzór 15A-2 drukuje (2,2 n l / S^0,5)^0,324, co jest błędnym zapisem tego wzoru",
-    "poprawka małych spadków Clevelanda i in. (2012, wzory 1-2): spadek poniżej 0,002 przyjmuje się jako S + 0,0005; sam wzór rozstrzyga o niej według własnego spadku, podczas gdy Cleveland i in. rozstrzygają według spadku cieku głównego, którego sam spływ po stoku nie ma; przy 0,002 poprawka znika, więc tc rośnie o 5,35 %, gdy S dochodzi do 0,002 od dołu, i jest monotoniczny względem S tylko po każdej stronie 0,002",
+    "poprawka małych spadków Clevelanda i in. (2012, wzory 1-2): spadek poniżej 0,002 przyjmuje się jako S + 0,0005; podają oni ten zmodyfikowany wzór Kerby'ego także osobno, dla małych zlewni, ze spadkiem terenu, po którym płynie woda; sam wzór rozstrzyga o poprawce według tego spadku, podczas gdy ich procedura rozstrzyga według spadku cieku głównego, którego sam spływ po stoku nie ma; przy 0,002 poprawka znika, więc tc rośnie o 5,35 %, gdy S dochodzi do 0,002 od dołu, i jest monotoniczny względem S tylko po każdej stronie 0,002",
 ]
 assumptions = [
     "dane Kerby'ego: zlewnie poniżej 10 akrów (0,04 km², sprawdzane przez `WatershedParameters.calculate_tc`), spływ po stoku do 1 200 ft, spadki poniżej 1 %, N do 0,8 (Roussel i in. 2005, s. 5); tylko spływ po stoku (warstwą)",
@@ -645,12 +645,12 @@ width_exponent = "Wykładnik kulminacji na jednostkę powierzchni w zależności
 representable = "float64 przedstawia czas opóźnienia, kulminacje, czas podstawy i szerokości jako liczby znormalizowane"
 
 [formulas.snyder_shape]
-en_sha256 = "60960b5ad24620ec3c621444736ab0e9e402ae42d81ab4014facfd534257294b"
+en_sha256 = "d76adc8881fbe87e3719862249e952ae5d718b28ae9476f95c6d98dd788e3fc5"
 title = "Hydrogram jednostkowy Snydera jako krzywa gamma o objętości 1 mm przechodząca przez kulminację"
 validation = "brak: metoda Snydera daje kulminację, szerokości i czas podstawy, a nie krzywą (KZGW 2017, rys. 6.1; HEC-HMS dopasowuje zamiast tego hydrogram jednostkowy Clarka); Asquith i Roussel (2007) podają krzywą i jej objętość"
 conventions = [
     "czasy od początku opadu, w min; rzędne w m³/s na mm",
-    "rzędne to wartości krzywej w chwilach kroków, przeskalowane tak, by zawierały dokładnie 1 mm: próbkowanie i część poza T zmieniałyby objętość",
+    "rzędne to wartości krzywej w chwilach kroków, przeskalowane tak, by zawierały dokładnie 1 mm do T, a co najmniej do 99,99 % objętości krzywej: próbkowanie zmieniałoby objętość; krótsze T ucina hydrogram, a nie podnosi go",
     "`SnyderUH` przyjmuje tpR i qpR ze specyfikacji `snyder` dla danego czasu trwania, a T, jeśli nie zostało podane, w chwili, w której krzywa osiąga 99,99 % swojej objętości, T = tpR P^-1(K + 1; 0,9999) / K, gdzie P to regularyzowana dolna niekompletna funkcja gamma",
 ]
 assumptions = [
@@ -671,17 +671,17 @@ ordinates_m3_per_s = "Rzędne hydrogramu jednostkowego"
 
 [formulas.snyder_shape.constraints]
 root_bracketed = "wykładnik K krzywej o objętości 1 mm leży między 1e-12 a 1e12: qpR tpR / (A x 1 mm) między około 1e-12 a 4e5"
-grid_representable = "siatka ma najwyżej milion rzędnych, a float64 przedstawia (T + dt) / tpR oraz, jako liczbę znormalizowaną, rzędną odpowiadającą 1 mm w jednym kroku, A x 1 mm / dt"
+grid_representable = "siatka, do T, a co najmniej do 99,99 % objętości krzywej, ma najwyżej milion rzędnych, a float64 przedstawia jej długość podzieloną przez tpR oraz, jako liczbę znormalizowaną, rzędną odpowiadającą 1 mm w jednym kroku, A x 1 mm / dt"
 
 [formulas.clark]
-en_sha256 = "39d888cc82bfdc8be1291b589b1cc6859718091e38443d6530a285ed57918e5d"
+en_sha256 = "ba1be6f3763f2073cd165fa5d4e116d24a5058113a028f34e479a7d2a159ab02"
 title = "Hydrogram jednostkowy Clarka dla czasu trwania opadu: krzywa czas–powierzchnia i zbiornik liniowy"
 validation = "brak: Clark (1945) i HEC-HMS podają model; jego parametry tc i R kalibruje się na wezbraniach obserwowanych (HEC-HMS), a źródła nie podają żadnej statystyki błędu"
 conventions = [
     "czasy w min od początku opadu; rzędne w m³/s na mm",
     "krzywa czas–powierzchnia zlewni eliptycznej z HEC-HMS, z 1,414 zamiast pierwiastka z 2 (połówki spotykają się w 0,49992 i 0,50008, uskok 1,6e-4)",
     "zbiornik liczony metodą trapezów, O_i = O_i-1 + C (I_i + I_i-1 - 2 O_i-1), gdzie C = dt / (2 R + dt): to równanie HEC-HMS O_t = CA I_t + CB O_t-1 wraz z jego średnią z dwóch odpływów, z uśrednianiem przeniesionym z odpływu na dopływ, co daje ten sam wynik dla zbiornika startującego ze stanu spoczynku",
-    "siatka kończy się w T (`ClarkIUH`: tc + 5 R + D), podczas gdy HEC-HMS zatrzymuje się przy 0,995 objętości; oba dzielą rzędne po transformacji przez ich objętość, sprowadzając ją do jednej jednostki",
+    "siatka kończy się w T (`ClarkIUH`: tc + 5 R + D), podczas gdy HEC-HMS zatrzymuje się przy 0,995 objętości; oba dzielą rzędne po transformacji przez ich objętość, sprowadzając ją do jednej jednostki, tutaj liczoną do T, a co najmniej do tc + 5 R: krótsze T ucina hydrogram, a nie podnosi go",
     "hydrogram jednostkowy dla D z krzywej S, z S(t - D) interpolowanym liniowo między węzłami siatki: D nie musi być całkowitą wielokrotnością kroku, a D krótsze niż dt daje hydrogram dla D = dt",
     "R/tc poza przedziałem od 0,2 do 1,5 daje uwagę `outside_unverified_range` klasy `ClarkIUH` (`clark.r_tc_ratio`): żadne źródło nie publikuje tego przedziału, a polskie kalibracje dla Stobnicy dają od 1,7 do 2,3 (Wałęga i Cupak 2013)",
 ]
@@ -710,7 +710,7 @@ time_area_exponent = "Wykładnik krzywej czas–powierzchnia zlewni eliptycznej"
 
 [formulas.clark.constraints]
 step_stable = "krok czasowy wynosi najwyżej dwukrotność stałej retencji, dt <= 2 R (z tolerancją 1e-9 · 2 R na zaokrąglenia): powyżej tej granicy poprzedni odpływ ma ujemną wagę (2 R - dt) / (2 R + dt), a rzędne oscylują poniżej 0"
-length_bounded = "siatka ma najwyżej milion rzędnych"
+length_bounded = "siatka, do T, a co najmniej do tc + 5 R, ma najwyżej milion rzędnych"
 representable = "float64 przedstawia jako liczby znormalizowane pierwszy odpływ ze zbiornika, C A(dt) / A, oraz 1 mm nad zlewnią na sekundę czasu D, A x 1 mm / D"
 
 [formulas.clark_lag]

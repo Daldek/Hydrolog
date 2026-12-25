@@ -547,3 +547,20 @@ class TestStreamStatistics:
         with pytest.raises(InvalidParameterError) as caught:
             _ = _links([(1, []), (2, [1, 3]), (3, [2])]).n_streams
         assert caught.value.details["reason"] == "cycle"
+
+
+@pytest.mark.parametrize(
+    "segments, reason",
+    [
+        (
+            [StreamSegment(1, [], 1.0), StreamSegment(2, [1, 1], 2.0)],
+            "duplicate_upstream",
+        ),
+        ([StreamSegment(1, [], 2.0), StreamSegment(2, [], -1.0)], "out_of_range"),
+        ([StreamSegment(1, [], float("nan"))], "out_of_range"),
+    ],
+)
+def test_a_network_that_would_count_wrongly_is_refused(segments, reason):
+    with pytest.raises(InvalidParameterError) as caught:
+        StreamNetwork(segments).classify()
+    assert caught.value.details["reason"] == reason

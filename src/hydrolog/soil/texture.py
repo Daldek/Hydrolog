@@ -292,7 +292,21 @@ def _texture_codes(
     _, exponent = np.frexp(np.maximum(np.maximum(clay, sand), silt))
     clay, sand, silt = (np.ldexp(x, -exponent) for x in (clay, sand, silt))
     total = clay + sand + silt
-    margin = 100 * on_limit * total
+    codes = _codes_of_scaled(clay, sand, silt, 100 * on_limit * total)
+    # where "<" of two classes meets "<=" of a third, the margin takes a sliver as wide
+    # as itself from all three: there the limits are compared as they are
+    lost = (codes == 0) & (total > 0)
+    if lost.any():
+        parts = clay[lost], sand[lost], silt[lost]
+        codes[lost] = _codes_of_scaled(*parts, np.zeros_like(parts[0]))
+    return codes
+
+
+def _codes_of_scaled(
+    clay: _Amounts, sand: _Amounts, silt: _Amounts, margin: _Amounts
+) -> NDArray[np.uint8]:
+    """Class codes of scaled amounts; an excess within the margin counts as none."""
+    total = clay + sand + silt
     holds = []
     for alternatives in _CLASSES.values():
         found = np.zeros(total.shape, dtype=np.bool_)

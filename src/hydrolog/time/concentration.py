@@ -736,7 +736,7 @@ NRCS: Final = FormulaSpec(
         Constant(
             name="tc_denominator",
             value=1140.0,
-            unit="ft^0.8 in^0.7 h^-1 %^0.5",
+            unit="ft^0.8 in^0.7 h^-1 %^-0.5",
             symbol="1140",
             source=_neh("eq. 15-4b, p. 15-5: eq. 15-4a (1,900) with L = 0.6 Tc"),
         ),
@@ -1435,10 +1435,11 @@ KERBY: Final = FormulaSpec(
     conventions=(
         (
             "Kerby's form in its source units: L in feet by the exact 0.3048 m/ft of "
-            "the units table, tc in minutes; the forms K (L N)^0.467 S^-0.235 of "
-            "TxDOT (K 0.828 for ft, 1.44 for m) round 0.67^0.467 and the exponent "
-            "0.467/2 = 0.2335; Hydrolog's 36.37 for L in km up to 0.8.1 rounded "
-            "36.3699"
+            "the units table, tc in minutes; TxDOT prints K (L N)^0.467 S^-0.235 "
+            "with K 0.828 for ft and 1.44 for m, where this form has 0.67^0.467 = "
+            "0.8294 and the exponent 0.467/2 = 0.2335: TxDOT's time is 0.3 to 1 % "
+            "longer for slopes of 0.05 to 0.0005; Hydrolog's 36.37 for L in km up to "
+            "0.8.1 rounded 36.3699"
         ),
         (
             "N Kerby's retardance of the overland surface (Roussel et al. 2005, "
@@ -1447,8 +1448,10 @@ KERBY: Final = FormulaSpec(
         ),
         (
             "the low-slope offset of Cleveland et al. (2012, eqs. 1-2): a slope "
-            "below 0.002 is taken as S + 0.0005; the formula alone decides it by its "
-            "own slope, where Cleveland et al. decide by the main-channel slope, "
+            "below 0.002 is taken as S + 0.0005; they give this modified Kerby "
+            "equation on its own, for small watersheds, with the slope of the terrain "
+            "of the overland flow; the formula alone decides the offset by that "
+            "slope, where their procedure decides by the main-channel slope, "
             "which overland flow alone does not have; at 0.002 the offset is "
             "dropped, so tc rises by 5.35 % as S reaches 0.002 from below and is "
             "monotonic in S only on each side of 0.002"
