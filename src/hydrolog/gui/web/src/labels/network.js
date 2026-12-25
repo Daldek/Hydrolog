@@ -211,7 +211,6 @@ export const network = {
     missingColumn: "brak kolumny „{column}” (są: {columns})",
     ambiguousColumn: "nazwa „{column}” pasuje do kilku kolumn ({columns}): podaj pełną nazwę",
     badNumber: "wiersz {row}, kolumna „{column}”: „{value}” nie jest liczbą",
-    unitMismatch: "kolumna „{column}” jest w {unit}, a potrzebna jest jednostka przeliczalna na {expected}",
     tooShortRating: "tabela pojemność–odpływ ma mniej niż dwa wiersze",
     tooShortHydrograph: "hydrogram ma mniej niż dwie rzędne",
     notFinite: "wiersz {row}, kolumna „{column}”: brak liczby",

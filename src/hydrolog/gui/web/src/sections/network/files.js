@@ -15,25 +15,18 @@
 // The section keeps each file's text by its name (state.js `files`), so a reload computes
 // as before; a node names its rating file by the name, or a path whose last part it is.
 
+import { declaredUnit, toUnit } from "../../column-units.js";
 import { exact, inputText, plural } from "../../format.js";
 import { t } from "../../labels/common.js";
 import { network as texts } from "../../labels/network.js";
+import { formTexts } from "../../labels/options.js";
+import { unitLabel } from "../../labels/units.js";
 
 /** A number of a cell as Hydrolog reads it (catalog/inputs.py `_NUMBER`). */
 const NUMBER = /^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:[eE][+-]?\d+)?$/;
 
 /** The `[unit]` a column's name may end with (`_UNIT_SUFFIX`). */
 const UNIT_SUFFIX = /\s*\[[^\]]*\]\s*$/;
-
-/** The text of that unit (`_DECLARED_UNIT`). */
-const DECLARED_UNIT = /\[([^\]]*)\]\s*$/;
-
-/** The units these columns convert from, as Hydrolog does: times the first number, over the second. */
-const UNITS = {
-  "m3/s": { "m3/s": [1, 1], "m³/s": [1, 1], "l/s": [1, 1000], "L/s": [1, 1000], "ft3/s": [28316846592, 1e12] },
-  m: { m: [1, 1], mm: [1, 1000], cm: [1, 100], km: [1000, 1], in: [254, 10000], ft: [3048, 10000], mi: [1609344, 1000] },
-  m3: { m3: [1, 1], "m³": [1, 1] },
-};
 
 /** The cells Hydrolog reads as a missing value (`_MISSING_TOKENS`, compared in lower case). */
 const MISSING = new Set(["", "nan", "na", "n/a", "null", "none"]);
@@ -538,22 +531,15 @@ function numbers(table, column) {
  *
  * @param {{data: object}} table the table
  * @param {string} column the column's name in the file
- * @param {"m3/s"|"m"|"m3"} unit the unit
+ * @param {"m3/s"|"m"|"m3"|"min"} unit the unit
  * @returns {number[]} the numbers, NaN for a missing cell
  * @throws {FileProblem} when a cell is not a number or the unit does not convert
  */
 function numbersIn(table, column, unit) {
   const values = numbers(table, column);
-  const match = DECLARED_UNIT.exec(column);
-  const declared = match ? strip(match[1]) : "";
-  if (declared === "") return values;
-  if (!Object.hasOwn(UNITS[unit], declared)) {
-    // a text beside the stage that is no unit names the system of the levels
-    if (unit === "m" && !Object.hasOwn(UNITS["m3/s"], declared)) return values;
-    throw problem("unit_mismatch", texts.read.unitMismatch, { column, unit: declared, expected: unit });
-  }
-  const [times, over] = UNITS[unit][declared];
-  return values.map((value) => (value * times) / over);
+  const convert = toUnit(declaredUnit(column), unit);
+  if (!convert) throw problem("unit_mismatch", formTexts.unitMismatch, { column, unit: declaredUnit(column), expected: unitLabel(unit) });
+  return values.map(convert);
 }
 
 /**
@@ -627,7 +613,7 @@ export function ratingOf(table) {
 export function hydrographOf(table, timeColumn, valueColumn) {
   const timeName = resolveColumn(table, timeColumn || "time_min");
   const valueName = resolveColumn(table, valueColumn || "discharge_m3s");
-  const times = numbers(table, timeName);
+  const times = numbersIn(table, timeName, "min");
   const values = numbersIn(table, valueName, "m3/s");
   const count = times.length;
   if (count < 2) throw problem("too_short", texts.read.tooShortHydrograph, { column: timeName });

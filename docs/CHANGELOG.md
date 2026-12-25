@@ -9,8 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- **`route level-pool` and `route network` heed the units in the header of a rating file; since 0.8.0 they were passed over.** `outflow_m3s [l/s]` was read as m3/s, a thousand times too much, and `storage_m3 [dam3]` as m3, a thousand times too little, without a warning; `stage_m [cm]` gave the peak stage in cm. The outflow and the stage are now converted. A storage in another unit than m3, an outflow in a unit that does not convert and a stage in a unit of another quantity are refused (`validation_error`, `details.reason` `unit_mismatch`). A text that is no unit beside the stage (`stage_m [m a.s.l.]`) changes nothing, as before. **Compute again what was routed with a rating file whose header has another unit than m3, m3/s and m.** Files without units, or in these, give the same results. `computation_version` 4 of both commands.
-- **The section „Sieć” of the web GUI heeds the units of the files it reads itself**, by the same rules: the rating file of a reservoir and the inflows file, whose column `A [l/s]` was read as m3/s too (since 0.11.0). The command line converts an inflows file since 0.15.0.
+**The unit in the header of a column is heeded in every file with columns.** Some readers passed it over without a notice and took the numbers in their own unit. **Compute again what was computed from a file whose header has another unit than the one in the table.** A file without units, or in these, gives the same result.
+
+| File | Column, its unit | Read wrongly, for example | `computation_version` |
+|---|---|---|---|
+| `--rating-file`, `rating_file` of a node | `storage_m3` m3, `outflow_m3s` m3/s, `stage_m` m | `outflow_m3s [l/s]` a thousand times too much, since 0.8.0 | `route level-pool`, `route network` 4 |
+| `--input-file` of `route`, `--inflows-file` | the times, min | `t [h]` as minutes, since 0.8.0 | `route lag`, `muskingum`, `muskingum-cunge`, `cascade`, `level-pool`, `network` 4 |
+| `--depth-duration-file` | `duration_min` min, `depth_mm` mm | `depth_mm [cm]` ten times too little, since 0.9.0 | `precip hyetograph` 2, `hydrograph generate`, `report generate` 4 |
+| `--segments-file` | `length_km` km | `length_km [m]` a thousand times too much, since 0.8.0 | `network stats` 3 |
+
+- A unit of the same quantity is converted. One of another quantity is refused (`validation_error`, `details.reason` `unit_mismatch`), and so is a text that is no known unit, but beside a stage, a time or a duration (`stage_m [m a.s.l.]`, `time_min [UTC]`), where it changes nothing, as before. A storage is read in m3 alone: `storage_m3 [dam3]` is refused.
+- **The web GUI heeds the units of the columns it reads itself**, by the same rules. It sends the numbers without the name of their column, so `Q [l/s]` was taken as m3/s: in „Sieć” (a rating file, an inflows file, the table of a node), in „Wszystkie polecenia” and „Hydrogram” (every list read from a CSV file, a station's file) and in „Statystyka”, whose charts and quantiles are in m³/s; also the `unit` of a series document or a hand-off. `hydrometrics rating-curve` gave a curve a thousand times too high without a notice; `stats runoff-volume`, `regime`, `baseflow` and `low-flow-sequences` only said that the series has no unit. The form names a station's column it converted.
 
 ## [0.17.0] - 2026-12-24
 
