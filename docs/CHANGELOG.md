@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.17.2] - 2026-12-25
 
 A patch for those who compute from their own files. Five kinds of files gave a wrong result, most often without a word, in every release since 0.8.0.
 
@@ -18,6 +18,8 @@ A patch for those who compute from their own files. Five kinds of files gave a w
 - a column `H [cm]` given to `stats characteristic` without `--parameter H`: the water levels were analysed as discharges.
 
 A file with none of these gives the same result as before.
+
+**The web GUI is not repaired yet.** It reads files itself: it takes an hourly rain file with 5 minutes unless you type its step, keeps the rows in the order of the file, reads `1,234` as 1.234, passes over a unit in parentheses, and may take the column beside the right one when a cell is empty. Compute such files on the command line.
 
 ### Fixed
 
@@ -1997,3 +1999,4 @@ Requires optional dependencies: `pip install hydrolog[visualization]`
 | **0.16.0** | 2026-12-23 | The library as public API; the interface snapshot `interface/`; Szkarpawa 0.6.0, Statystyk 0.3.0 and Obserwator 3.12.0 pinned by tag, Obserwator's range `>=3.12.0,<4` |
 | **0.17.0** | 2026-12-24 | BREAKING: loam, silt loam and silt in soil group C, a hydrological year from 300 days with a value, `precip pmaxtp` and the dependency on Obserwator removed, keys from files only; Szkarpawa 0.7.0 and Statystyk 0.4.0 pinned by tag |
 | **0.17.1** | 2026-12-25 | The unit in the header of a column heeded in every file with columns: results from files in other units are to be computed again |
+| **0.17.2** | 2026-12-25 | The time step and the order of a rain file, `1,234`, units in parentheses, a water level given for a discharge: results from such files are to be computed again |
