@@ -40,7 +40,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 What a file says against its use is no longer passed over ([ADR-0092](decisions/0092-what-a-file-says-against-its-use.md)). Every release so far did:
 
-- **A rain file whose rows are not `--timestep-min` apart** (`hydrograph generate`, `report generate`): the depths of an hourly file were taken as steps of 5 minutes, the default. The notice `step_not_of_the_file` tells it when the file has a column `time_min`, `time`, `date` or `datetime`, also for a gap in the rows. **Compute again what came from such a file without the step in the option.**
+- **The step of a rain file** (`hydrograph generate`, `report generate`): the depths of an hourly file were taken as steps of 5 minutes, the default. Without `--timestep-min` the step is now that of the rows, when the file has a column `time_min`, `time`, `date` or `datetime` (notice `step_of_the_file`); `timestep_min` in `inputs` is then `null`, and the result says which step was used. Rows with another step than the one used, or with a gap, give the notice `step_not_of_the_file`. A file of 5-minute steps, a file without times and a design storm give the same results. **Compute again what came from a file with another step without the step in the option.**
+- **A rain file with the newest row first** was read as the storm backwards; a row earlier than the one before it is refused (`times_not_increasing`; `scs effective` too).
 - **A series in a unit of another quantity** is refused (`unit_mismatch`): `H [cm]` in `stats low-flow` and in `stats characteristic` without `--parameter H`, a discharge given as levels to `hydrometrics`.
 - A column with decimal points and a number such as `1,234` is refused (`thousands_separator`); it was read as 1.234.
 - A known unit in parentheses is read like one in brackets: `t (h)` was taken as minutes, `Q (l/s)` as m³/s.

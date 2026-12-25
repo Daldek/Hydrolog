@@ -68,8 +68,12 @@ export const notices = {
       plain: "Szereg nie podaje jednostki: jego wartości przyjęto w jednostce polecenia.",
     },
     step_not_of_the_file: {
-      text: "Według kolumny {column} wiersze pliku nie są co {timestep_min} min (mediana kroku {file_step_min} min), a opad przyjęto w krokach po {timestep_min} min.",
-      plain: "Wiersze pliku mają inny krok niż podany krok czasowy albo przerwę, a opad przyjęto w podanym kroku.",
+      text: "Opad przyjęto w krokach po {timestep_min} min, ale według kolumny {column} nie wszystkie wiersze pliku są tak odległe (mediana kroku {file_step_min} min).",
+      plain: "Wiersze pliku mają inny krok niż przyjęty krok czasowy albo przerwę.",
+    },
+    step_of_the_file: {
+      text: "Opad przyjęto w krokach po {timestep_min} min: takie odstępy mają wiersze pliku według kolumny {column}.",
+      plain: "Krok opadu wzięto z odstępu wierszy pliku.",
     },
     several_values_a_year: {
       text: "Plik ma {rows} wierszy z tylu lat: {years} (kolumna {column}), a każdą wartość przyjęto jako maksimum roczne.",

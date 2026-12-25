@@ -259,7 +259,7 @@ def report_generate(
     depths_mm: list[float] | None = None,
     input_file: str | None = None,
     value_column: str | None = None,
-    timestep_min: float = 5.0,
+    timestep_min: float | None = None,
     uh_model: UhModel = "scs",
     nash_n: float | None = None,
     nash_k_min: float | None = None,
@@ -330,7 +330,8 @@ def report_generate(
         A precipitation series instead of the design hyetograph: depths [mm] per
         step, inline or from a file column.
     timestep_min : float, optional
-        Time step of the hyetograph or series [min], by default 5.
+        Time step of the hyetograph or series [min]; by default the step of the rows
+        of ``input_file`` when a column of it gives their times, else 5.
     uh_model : {"scs", "nash", "clark", "snyder"}, optional
         Unit hydrograph model, by default ``"scs"``.
     nash_n, nash_k_min : float, optional

@@ -955,9 +955,12 @@ water-level-zones`) convert nothing and state that unit in the result's `unit` (
 in `level_unit` of `hydrometrics rating-curve`), `null` when the input declares none; a unit of
 another quantity than the variable (`H [cm]` with `--parameter Q`) is refused (`unit_mismatch`).
 A unit in parentheses (`Q (l/s)`) counts like one in brackets. A column with decimal points and a
-number such as `1,234` is refused (`thousands_separator`). A rain file whose column `time_min`,
-`time`, `date` or `datetime` shows another step than `--timestep-min`, or a gap, gives the notice
-`step_not_of_the_file` (`hydrograph generate`, `report generate`)
+number such as `1,234` is refused (`thousands_separator`). A rain file with a column `time_min`,
+`time`, `date` or `datetime` gives its own step to `hydrograph generate` and `report generate`
+when `--timestep-min` is not given (notice `step_of_the_file`; 5 min without such a column). Rows
+that are not all as far apart as the step used give the notice `step_not_of_the_file`: another
+`--timestep-min`, or a gap, where the step is the median one. A row earlier than the one before it
+is refused (`times_not_increasing`), in `scs effective` too
 ([ADR-0092](decisions/0092-what-a-file-says-against-its-use.md)).
 
 - `stats low-flow`: low-flow quantiles from annual minima, the Fisher-Tippett distribution by
