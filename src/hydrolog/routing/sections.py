@@ -16,6 +16,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from hydrolog._field_names import takes_former_fields
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.routing._checks import in_range, positive
 from hydrolog.routing.formulas.manning import normal_flow
@@ -96,6 +97,7 @@ class TrapezoidalSection:
                 },
             )
 
+    @takes_former_fields
     def flow(self, discharge_m3_per_s: float, slope_m_per_m: float) -> FlowState:
         """Return the flow at the normal depth of a discharge.
 

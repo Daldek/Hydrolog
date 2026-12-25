@@ -19,6 +19,7 @@ import re
 import warnings
 from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
+from types import MappingProxyType
 from typing import Any, Final, cast
 
 import numpy as np
@@ -40,6 +41,14 @@ REMOVED_IN: Final = "0.23.0"
 
 _NAMING: Final = frozenset({"option", "field", "given", "missing", "groups"})
 """The details of an error that name fields."""
+
+_LIBRARY_ARGUMENTS: Final[Mapping[str, str]] = MappingProxyType(
+    {
+        "discharges_m3s": "discharges_m3_per_s",
+        "unit_hydrograph_m3s": "unit_hydrograph_m3_per_s",
+    }
+)
+"""The renamed arguments of functions that no document has as fields."""
 
 
 @functools.cache
@@ -164,7 +173,12 @@ def takes_former_fields[**P, R](function: Callable[P, R]) -> Callable[P, R]:
     The signature stays that of the present names.
     """
     arguments = inspect.signature(function).parameters
-    former = {old: new for old, new in present_names().items() if new in arguments}
+    former = {
+        old: new
+        for names in (present_names(), _LIBRARY_ARGUMENTS)
+        for old, new in names.items()
+        if new in arguments
+    }
 
     @functools.wraps(function)
     def call(*args: P.args, **kwargs: P.kwargs) -> R:

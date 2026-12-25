@@ -953,6 +953,20 @@ def test_a_reach_refused_at_its_step_takes_a_typed_lag_or_a_storage(tab: Tab) ->
     expect(form.locator('[data-key="#method"] select')).to_have_value("level-pool")
     expect(error).to_have_count(0)
     expect(page.locator(BADGE)).to_have_attribute("data-state", "invalid")
+    # The table read from a file is taken in the units of its columns
+    table = form.locator(".table-edit")
+    table.locator('input[type="file"]').set_input_files(
+        {
+            "name": "pond.csv",
+            "mimeType": "text/csv",
+            "buffer": b"storage_m3,outflow_m3s [l/s],stage_m [cm]\n"
+            b"0,0,0\n6000,5000,250\n",
+        }
+    )
+    cells = table.locator("tbody tr").nth(1).locator("input")
+    expect(cells.nth(0)).to_have_value("6000")
+    expect(cells.nth(1)).to_have_value("5")
+    expect(cells.nth(2)).to_have_value("2,5")
 
 
 def test_a_lag_clicked_right_after_a_render_computes_the_fixed_network(

@@ -12,6 +12,7 @@ from szkarpawa import Deprecated
 
 from hydrolog._field_names import REMOVED_IN, present_names
 from hydrolog.exceptions import InvalidParameterError
+from hydrolog.hydrometrics import fit_rating_curve
 from hydrolog.morphometry import WatershedParameters
 from hydrolog.routing import (
     Channel,
@@ -21,12 +22,17 @@ from hydrolog.routing import (
     MuskingumCungeReach,
     RoutingNetwork,
 )
-from hydrolog.runoff import NashIUH
+from hydrolog.runoff import NashIUH, convolve_discrete
+from hydrolog.runoff.clark_iuh import ClarkUHResult
+from hydrolog.runoff.nash_iuh import NashUHResult
+from hydrolog.runoff.snyder_uh import SnyderParameters, SnyderShape, SnyderUHResult
+from hydrolog.runoff.unit_hydrograph import UnitHydrographResult
 from hydrolog.tool import TOOL
 
 OLD = frozenset(present_names())
 TIMES = [0, 10, 20, 30]
 FLOWS = [1, 9, 4, 1]
+LEVELS = [float(h) for h in range(40, 100, 4)]
 
 
 def old(**arguments: Any) -> dict[str, Any]:
@@ -173,6 +179,24 @@ class TestTheOldNamesInPython:
         assert caught[0].filename == __file__
 
     @pytest.mark.parametrize(
+        ("kind", "former"),
+        [
+            (ClarkUHResult, "ordinates_m3s"),
+            (NashUHResult, "ordinates_m3s"),
+            (SnyderParameters, "standard_peak_discharge_m3s"),
+            (SnyderShape, "ordinates_m3s"),
+            (SnyderUHResult, "ordinates_m3s"),
+            (UnitHydrographResult, "ordinates_m3s"),
+        ],
+    )
+    def test_the_attributes_of_the_unit_hydrographs(self, kind, former):
+        made = object.__new__(kind)
+        object.__setattr__(made, former.replace("m3s", "m3_per_s"), 1.5)
+
+        with pytest.warns(Deprecated):
+            assert getattr(made, former) == 1.5
+
+    @pytest.mark.parametrize(
         ("build", "attribute", "value"),
         [
             (
@@ -212,6 +236,29 @@ class TestTheOldNamesInPython:
                 ),
                 "model",
                 "lag",
+            ),
+            (
+                lambda: Hydrograph.from_step(
+                    timestep_min=10, **old(discharge_m3s=FLOWS)
+                ),
+                "timestep_min",
+                10.0,
+            ),
+            (
+                lambda: convolve_discrete(
+                    [2.0], timestep_min=10, **old(unit_hydrograph_m3s=[0.5])
+                ),
+                "peak_discharge_m3_per_s",
+                1.0,
+            ),
+            (
+                lambda: fit_rating_curve(
+                    LEVELS,
+                    h0_initial=0.0,
+                    **old(discharges_m3s=[h * h / 1000 for h in LEVELS]),
+                ),
+                "b",
+                pytest.approx(2.0, abs=1e-6),
             ),
         ],
     )

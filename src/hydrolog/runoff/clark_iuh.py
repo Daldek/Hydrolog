@@ -155,6 +155,7 @@ class ClarkUHResult(JsonResultMixin):
     time_to_peak_min: float
     peak_discharge_m3_per_s: float
 
+    ordinates_m3s = FormerName("ordinates_m3_per_s")
     peak_discharge_m3s = FormerName("peak_discharge_m3_per_s")
 
     @property

@@ -51,6 +51,7 @@ function stationNote(station, read) {
       ? t(formTexts.stationFile, { file: station.name })
       : t(formTexts.stationDates, { dates: plural(read.rows, formTexts.dateForms), column: station.dateColumn, file: station.name }),
   ];
+  for (const item of read.converted) parts.push(t(formTexts.stationConverted, item));
   if (read.missing) parts.push(t(formTexts.stationMissing, { rows: plural(read.missing, formTexts.rowForms) }));
   return parts.join(" · ");
 }
@@ -139,7 +140,7 @@ export function CommandForm({
   // A form with `dates` takes a person's series file for its series (forms/station.js)
   const datesField = model.fields.find((field) => field.kind === "dates" && isActive(model, field)) || null;
   const takeStation = (next) => {
-    const read = stationValues(next);
+    const read = stationValues(next, entry.name, byName);
     const updates = { ...values, ...read.values };
     if (read.dates !== null) updates[datesField.name] = read.dates;
     const lines = [...read.lines.attribution, ...read.lines.terms_notice];
@@ -160,7 +161,14 @@ export function CommandForm({
         const table = readSeriesFile(await readFileText(file), { name: file.name });
         const next = openStation(file.name, table, field.name, station);
         if (!next.columns[field.name]) throw new Error(formTexts.noNumbers);
-        takeStation(next);
+        try {
+          takeStation(next);
+        } catch (failure) {
+          // the file stays, so another of its columns can be taken
+          const { [field.name]: _, ...columns } = next.columns;
+          takeStation({ ...next, columns });
+          throw failure;
+        }
       },
       choose: (column) => {
         const columns = { ...station.columns };

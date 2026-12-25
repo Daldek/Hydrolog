@@ -131,6 +131,7 @@ class SnyderParameters(JsonResultMixin):
     width_50_min: float
     width_75_min: float
 
+    standard_peak_discharge_m3s = FormerName("standard_peak_discharge_m3_per_s")
     peak_discharge_m3s = FormerName("peak_discharge_m3_per_s")
 
 
@@ -151,6 +152,8 @@ class SnyderShape(JsonResultMixin):
     shape_exponent: float
     times_min: NDArray[np.float64]
     ordinates_m3_per_s: NDArray[np.float64]
+
+    ordinates_m3s = FormerName("ordinates_m3_per_s")
 
 
 @dataclass
@@ -208,6 +211,7 @@ class SnyderUHResult(JsonResultMixin):
     ct: float
     cp: float
 
+    ordinates_m3s = FormerName("ordinates_m3_per_s")
     peak_discharge_m3s = FormerName("peak_discharge_m3_per_s")
 
     @property
