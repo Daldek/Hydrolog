@@ -961,7 +961,8 @@ characteristic`, `stats low-flow`, `stats low-flow-sequences --parameter H`, `hy
 water-level-zones`) convert nothing and state that unit in the result's `unit` (the levels'
 in `level_unit` of `hydrometrics rating-curve`), `null` when the input declares none; a unit of
 another quantity than the variable (`H [cm]` with `--parameter Q`) is refused (`unit_mismatch`).
-A unit in parentheses (`Q (l/s)`) counts like one in brackets. A column with decimal points and a
+A unit in parentheses (`Q (l/s)`) counts like one in brackets, and in these commands so does the end
+of a name (`Q_l_per_s`, `P_cm`, `time_h`; not `P_m` and `P_in`, which may be a mean and an inlet). A column with decimal points and a
 number such as `1,234` is refused (`thousands_separator`). A rain file whose column `time_min`,
 `time`, `date` or `datetime` shows another step than `--timestep-min`, or a gap, gives the notice
 `step_not_of_the_file` (`hydrograph generate`, `report generate`)

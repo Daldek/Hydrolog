@@ -27,7 +27,10 @@ other ways, and Hydrolog passed over them:
    commas and a `1.234`, is refused (`thousands_separator`). A column of whole numbers with
    `1,234` and no point stays 1.234: nothing in it tells one comma from the other.
 4. **A unit of the table in parentheses is a unit** (`t (h)`, `Q (l/s)`); `Q (mean)` declares
-   none.
+   none. The end of a name declares one too, as Nogat's names do (DEV-8.2): `Q_l_per_s` was
+   taken as m³/s with the notice `unit_assumed`, and in the `route` commands without a word. It
+   counts when it is a unit of the command's quantity, or a rate (`P_mm_per_h`, refused). `_in`
+   and, but for a time, a single letter (`_m`) do not count: `P_m` may be a mean.
 5. `computation_version` rises by one for the 14 other commands that read a table; the six
    `route` commands have risen since the last release already. The result of a file without
    such a contradiction does not change.
