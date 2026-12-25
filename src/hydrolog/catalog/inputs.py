@@ -1782,9 +1782,7 @@ def _series_from_table(
             column=column,
             at=dates,
         )
-    describe_input(
-        table.source, variable=bare_name(column), unit=declared or unit
-    )
+    describe_input(table.source, variable=bare_name(column), unit=declared or unit)
     return Series(
         values=values,
         dates=dates,
