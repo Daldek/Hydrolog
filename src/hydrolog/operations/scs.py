@@ -2,7 +2,7 @@
 
 Computes with :func:`~hydrolog.runoff.scs_cn.runoff_depths` (spec ``scs_cn_runoff``)
 and the AMC conversion of :class:`~hydrolog.runoff.SCSCN` (spec ``scs_cn_amc``). The
-helpers :func:`to_amc`, :func:`load_precipitation_depths` and
+helpers :func:`to_amc`, :func:`load_precipitation_depths`, :func:`rain_step` and
 :func:`ia_coefficient_notices` are shared with ``hydrograph generate``.
 """
 
@@ -40,6 +40,7 @@ __all__ = [
     "ScsEffectiveResult",
     "ia_coefficient_notices",
     "load_precipitation_depths",
+    "rain_step",
     "scs_effective",
     "to_amc",
 ]
@@ -49,6 +50,7 @@ AMC_CLASSES: tuple[str, ...] = get_args(Amc)
 
 _AMC = {"I": AMC.I, "II": AMC.II, "III": AMC.III}
 _STANDARD_IA = 0.2
+_DEFAULT_STEP_MIN = 5.0
 
 
 @dataclass
@@ -136,8 +138,7 @@ def load_precipitation_depths(
     depths_mm: list[float] | None,
     input_file: str | None,
     value_column: str | None,
-    timestep_min: float | None = None,
-) -> tuple[NDArray[np.float64], list[Notice]]:
+) -> tuple[NDArray[np.float64], tuple[str, NDArray[np.float64]] | None, list[Notice]]:
     """Precipitation depths per step from inline values or a file.
 
     The depths of a file are in mm: converted from the unit their column declares
@@ -153,17 +154,16 @@ def load_precipitation_depths(
         CSV or JSON file (see :func:`hydrolog.catalog.inputs.load_series`).
     value_column : str, optional
         Column of ``input_file`` holding the depths.
-    timestep_min : float, optional
-        The step the depths are taken to have [min], compared with the times of the
-        file's rows; ``None`` when the step does not matter.
 
     Returns
     -------
     numpy.ndarray
         Depths [mm], one per step.
+    tuple of (str, numpy.ndarray) or None
+        The column of ``input_file`` with the times of the rows, and the times [min]
+        (:meth:`hydrolog.catalog.inputs.Table.times_of_rows`); see :func:`rain_step`.
     list of Notice
-        The warnings ``unit_assumed`` of a column without a unit and
-        ``step_not_of_the_file`` of rows with another step than ``timestep_min``.
+        The warning ``unit_assumed`` of a column without a unit.
 
     Raises
     ------
@@ -171,7 +171,8 @@ def load_precipitation_depths(
         If neither or both sources are given, an inline value is missing or
         negative, or the column's unit is not one of length.
     InputDataError
-        If the file is malformed or holds a missing or negative value.
+        If the file is malformed, holds a missing or negative value, or a row
+        earlier than the one before it (``details.reason`` ``times_not_increasing``).
     NotFoundError
         If ``input_file`` does not exist.
     """
@@ -207,20 +208,70 @@ def load_precipitation_depths(
                     "row": row,
                 },
             )
-    notices = series.unit_notices()
-    if timestep_min is not None and series.unnamed_times is not None:
+    if series.unnamed_times is not None:
         column, times = series.unnamed_times
-        steps = np.diff(times)
-        if steps.size and not np.allclose(steps, timestep_min, rtol=1e-6, atol=1e-6):
-            notices.append(
-                notice(
-                    "step_not_of_the_file",
-                    column=column,
-                    file_step_min=float(np.median(steps)),
-                    timestep_min=float(timestep_min),
-                )
+        back = np.flatnonzero(np.diff(times) < 0)
+        if back.size:
+            row = int(back[0]) + 2
+            raise InputDataError(
+                f"{series.source}: row {row} is earlier than the row before it "
+                f"(column {column!r})",
+                details={
+                    "path": str(series.source),
+                    "reason": "times_not_increasing",
+                    "row": row,
+                    "column": column,
+                },
+                hint="Sort the rows by time, the oldest first.",
             )
-    return depths, notices
+    return depths, series.unnamed_times, series.unit_notices()
+
+
+def rain_step(
+    timestep_min: float | None, times: tuple[str, NDArray[np.float64]] | None
+) -> tuple[float, list[Notice]]:
+    """Choose the time step of a precipitation series and tell what the file says.
+
+    A step that is given is used. Without one it is the step of the file's rows (their
+    median step, one that occurs in the file), and 5 min when the file has no times.
+
+    Parameters
+    ----------
+    timestep_min : float or None
+        The step given [min].
+    times : tuple of (str, numpy.ndarray) or None
+        The column with the times of the rows and the times [min], not decreasing.
+
+    Returns
+    -------
+    float
+        The step [min].
+    list of Notice
+        ``step_not_of_the_file`` when the rows are not all that far apart;
+        ``step_of_the_file`` when they are and the step was read from them and is not
+        the default.
+    """
+    used = _DEFAULT_STEP_MIN if timestep_min is None else timestep_min
+    if times is None or len(times[1]) < 2:
+        return used, []
+    column, minutes = times
+    steps = np.sort(np.diff(minutes))
+    # times in hours or days are rounded: 0.333333 h is 20 min
+    file_step = round(float(steps[(len(steps) - 1) // 2]), 3)
+    if timestep_min is None and file_step > 0:
+        used = file_step
+    if not np.allclose(steps, used, rtol=1e-3, atol=1e-3):
+        return used, [
+            notice(
+                "step_not_of_the_file",
+                column=column,
+                file_step_min=file_step,
+                timestep_min=float(used),
+            )
+        ]
+    if timestep_min is None and used != _DEFAULT_STEP_MIN:
+        return used, [notice("step_of_the_file", column=column, timestep_min=used)]
+    return used, []
 
 
 @takes_former_names("scs effective")
@@ -301,7 +352,7 @@ def scs_effective(
         storm = [precipitation_mm]
         total = float(precipitation_mm)
     else:
-        storm, read = load_precipitation_depths(
+        storm, _, read = load_precipitation_depths(
             depths_mm=depths_mm, input_file=input_file, value_column=value_column
         )
         total = float(np.sum(storm))

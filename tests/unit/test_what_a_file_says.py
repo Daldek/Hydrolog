@@ -68,32 +68,80 @@ def test_discharges_are_no_levels(tmp_path):
     assert caught.value.details["reason"] == "unit_mismatch"
 
 
+HOURS = ["2024-07-01T00:00Z", "2024-07-01T01:00Z", "2024-07-01T02:00Z"]
+
+
 @pytest.mark.parametrize(
-    ("header", "rows", "timestep", "told"),
+    ("header", "rows", "given", "used", "told"),
     [
-        ("time_min,P [mm]", ["10,4", "20,20", "30,6"], None, 10.0),
-        ("time_min,P [mm]", ["10,4", "20,20", "30,6"], 10.0, None),
-        ("time_min [h],P [mm]", ["1,4", "2,20", "3,6"], 10.0, 60.0),
+        ("time_min,P", ["5,4", "10,20", "15,6"], None, 5.0, []),
+        ("time_min,P", ["10,4", "20,20", "30,6"], None, 10.0, ["step_of_the_file"]),
+        ("time_min,P", ["10,4", "20,20", "30,6"], 10.0, 10.0, []),
         (
-            "time,P [mm]",
-            ["2024-07-01T00:00Z,4", "2024-07-01T01:00Z,20", "2024-07-01T02:00Z,6"],
-            5.0,
-            60.0,
+            "time_min [h],P",
+            ["1,4", "2,20", "3,6"],
+            10.0,
+            10.0,
+            ["step_not_of_the_file"],
         ),
-        ("date,P [mm]", ["2024-07-01,4", "2024-07-02,20"], None, 1440.0),
-        ("time_min,P [mm]", ["5,4", "10,20", "15,6", "25,2"], 5.0, 5.0),
-        ("station,P [mm]", ["1,4", "2,20", "3,6"], None, None),
+        (
+            "time_min [h],P",
+            ["0,4", "0.333333,20", "0.666667,6", "1,2"],
+            None,
+            20.0,
+            ["step_of_the_file"],
+        ),
+        (
+            "time,P",
+            [f"{at},{depth}" for at, depth in zip(HOURS, (4, 20, 6), strict=True)],
+            None,
+            60.0,
+            ["step_of_the_file"],
+        ),
+        (
+            "date,P",
+            ["2024-07-01,4", "2024-07-02,20"],
+            None,
+            1440.0,
+            ["step_of_the_file"],
+        ),
+        # a gap: the step of the other rows, and the notice
+        (
+            "time_min,P",
+            ["10,4", "20,20", "30,6", "60,2"],
+            None,
+            10.0,
+            ["step_not_of_the_file"],
+        ),
+        # a date without its hour has no step
+        (
+            "date,P",
+            ["2024-07-01,4", "2024-07-01,20", "2024-07-01,6"],
+            None,
+            5.0,
+            ["step_not_of_the_file"],
+        ),
+        ("station,P", ["1,4", "2,20", "3,6"], None, 5.0, []),
     ],
 )
-def test_the_step_of_a_rain_file(tmp_path, header, rows, timestep, told):
-    path = _file(tmp_path / "a.csv", header, rows)
-    step = {} if timestep is None else {"timestep_min": timestep}
+def test_the_step_of_a_rain_file(tmp_path, header, rows, given, used, told):
+    path = _file(tmp_path / "a.csv", f"{header} [mm]", rows)
+    step = {} if given is None else {"timestep_min": given}
     found = _run("hydrograph generate", input_file=path, **STORM, **step)
-    notices = [n for n in found["notices"] if n["code"] == "step_not_of_the_file"]
-    if told is None:
-        assert not notices
-        return
-    assert [n["details"]["file_step_min"] for n in notices] == [told]
+    assert [code for code in _codes(found) if code.startswith("step_")] == told
+    storm = {name: value for name, value in STORM.items() if name != "value_column"}
+    depths = [float(row.split(",")[1]) for row in rows]
+    inline = _run("hydrograph generate", depths_mm=depths, timestep_min=used, **storm)
+    assert found["result"] == inline["result"]
+
+
+@pytest.mark.parametrize("command", ["hydrograph generate", "scs effective"])
+def test_rain_with_the_newest_row_first_is_refused(tmp_path, command):
+    path = _file(tmp_path / "a.csv", "time_min,P [mm]", ["30,6", "20,20", "10,4"])
+    options = STORM if command == "hydrograph generate" else {"cn": 75}
+    with pytest.raises(InputDataError) as caught:
+        _run(command, input_file=path, **{"value_column": "P", **options})
+    assert caught.value.details["reason"] == "times_not_increasing"
 
 
 def test_a_unit_in_parentheses(tmp_path):

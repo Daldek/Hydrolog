@@ -98,16 +98,27 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
     NoticeSpec(
         "step_not_of_the_file",
         "warning",
-        "By the column {column} the rows of the file are not all {timestep_min:g} min "
-        "apart (median step {file_step_min:g} min), but the depths were taken as "
-        "steps of {timestep_min:g} min: give the step of the file as `timestep_min`, "
-        "and a row for each step",
+        "The depths were taken as steps of {timestep_min:g} min, but by the column "
+        "{column} the rows of the file are not all so far apart (median step "
+        "{file_step_min:g} min): check `timestep_min` and that the file has a row for "
+        "each step",
         ("column", "file_step_min", "timestep_min"),
         template_pl=(
-            "Według kolumny {column} wiersze pliku nie są co {timestep_min:g} min "
-            "(mediana kroku {file_step_min:g} min), a opad przyjęto w krokach po "
-            "{timestep_min:g} min: podaj krok pliku jako `timestep_min` i wiersz na "
-            "każdy krok"
+            "Opad przyjęto w krokach po {timestep_min:g} min, ale według kolumny "
+            "{column} nie wszystkie wiersze pliku są tak odległe (mediana kroku "
+            "{file_step_min:g} min): sprawdź `timestep_min` i to, czy plik ma wiersz "
+            "na każdy krok"
+        ),
+    ),
+    NoticeSpec(
+        "step_of_the_file",
+        "info",
+        "The depths were taken as steps of {timestep_min:g} min, the step of the rows "
+        "of the file by the column {column}",
+        ("column", "timestep_min"),
+        template_pl=(
+            "Opad przyjęto w krokach po {timestep_min:g} min: takie odstępy mają "
+            "wiersze pliku według kolumny {column}"
         ),
     ),
     NoticeSpec(

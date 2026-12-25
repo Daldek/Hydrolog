@@ -237,17 +237,19 @@ GENERATE_OPTIONS: tuple[Option, ...] = (
         name="timestep_min",
         type="number",
         description_pl=(
-            "Krok czasowy [min]; > 0; domyślnie 5. Krok hietogramu "
-            "projektowego, szeregu opadu, hydrogramu jednostkowego i wyniku."
+            "Krok czasowy [min]; > 0; domyślnie krok wierszy `input_file`, gdy plik ma "
+            "kolumnę czasu (`time_min`, `time`, `date`, `datetime`), a bez niej 5. "
+            "Krok hietogramu projektowego, szeregu opadu, hydrogramu jednostkowego "
+            "i wyniku."
         ),
         description=(
-            "Time step [min]; > 0; default 5. The step of the design "
-            "hyetograph, the precipitation series, the unit hydrograph and the "
-            "result."
+            "Time step [min]; > 0; default the step of the rows of `input_file` when "
+            "the file has a column of times (`time_min`, `time`, `date`, `datetime`), "
+            "else 5. The step of the design hyetograph, the precipitation series, the "
+            "unit hydrograph and the result."
         ),
         exclusive_minimum=0,
         unit="min",
-        default=5.0,
     ),
     Option(
         name="uh_model",
