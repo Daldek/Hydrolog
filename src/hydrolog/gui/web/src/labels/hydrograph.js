@@ -179,6 +179,12 @@ export const hydrograph = {
     timestepNetwork: "{key} · krok sieci",
     designNote:
       "Hietogram projektowy (`precip hyetograph`) z wysokości i czasu trwania, które podajesz: wysokość opadu o wybranym p odczytaj z atlasu opadów maksymalnych albo ze wzoru. Hydrolog jej nie pobiera i nie zna jej źródła: opisz je przy wyniku.",
+    /** The step of the rows of a file with depths, by its column of times. */
+    fileStep: "krok {step} min z kolumny {column}",
+    fileStepUneven: "krok {step} min z kolumny {column}, ale nie wszystkie wiersze pliku są tak odległe",
+    fileStepUnknown: "plik nie mówi, co ile minut są jego wiersze: przyjęto {step} min; sprawdź krok czasowy",
+    fileStepNetwork: "według kolumny {column} wiersze pliku nie są co {network} min, a taki jest krok sieci",
+    fileBackwards: "wiersz {row} jest wcześniejszy od poprzedniego (kolumna {column}); ułóż wiersze od najstarszego",
     seriesNote:
       "Wysokości opadu w kolejnych krokach `timestep_min` [mm]: wklej je z arkusza albo wczytaj kolumnę pliku CSV.",
     shape: "Rozkład w czasie",

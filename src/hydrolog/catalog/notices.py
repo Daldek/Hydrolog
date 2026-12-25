@@ -94,6 +94,14 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         ("column", "timestep_min"),
     ),
     NoticeSpec(
+        "timestep_assumed",
+        "warning",
+        "The depths say nothing of their time step: they were taken as steps of "
+        "{timestep_min:g} min. Give `timestep_min`, or a file with the time of each "
+        "row (`time_min`, `t [h]`, or a date with its hour)",
+        ("timestep_min",),
+    ),
+    NoticeSpec(
         "reference_level_not_computed",
         "warning",
         "The curve of period(s) {periods} gives no finite water level at the reference "

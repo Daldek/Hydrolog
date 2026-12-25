@@ -91,6 +91,23 @@ export function parseNumber(text) {
   return Number(compact);
 }
 
+/** A number whose comma or dot may part its thousands: "1,234", "12.345". */
+const MAYBE_THOUSANDS = /^[+-]?[1-9]\d{0,2}[.,]\d{3}$/;
+
+/**
+ * The first cell of a column whose mark may part thousands: a column with decimal points
+ * and a "1,234", or with decimal commas and a "1.234", as Hydrolog refuses it
+ * (`thousands_separator`).
+ *
+ * @param {readonly unknown[]} cells the cells of the column
+ * @returns {number} the index of the cell, -1 when the column has one mark
+ */
+export function thousandsCell(cells) {
+  const texts = cells.map((cell) => (typeof cell === "string" ? cell.trim() : ""));
+  if (!texts.some((text) => text.includes(",")) || !texts.some((text) => text.includes("."))) return -1;
+  return texts.findIndex((text) => MAYBE_THOUSANDS.test(text));
+}
+
 /**
  * Write a number into an input field: the shortest exact form with a decimal comma and
  * no grouping, inputText(0.0142) gives "0,0142".

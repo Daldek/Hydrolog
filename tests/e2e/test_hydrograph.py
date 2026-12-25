@@ -42,6 +42,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+import pytest
 from playwright.sync_api import Locator, Page, Request, Route, expect
 from statystyk import TOOL as STATYSTYK
 
@@ -1356,6 +1357,96 @@ def test_errors_stand_on_their_field_before_or_after_the_run_or_above(tab: Tab) 
     field(page, "duration_min").fill("720")
     expect(message(page, "duration_min")).to_have_count(0)
     shows(page, "57,90", "6:40", "1 046 738")
+
+
+# --- a file of depths ----------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("header", "rows", "step", "said"),
+    [
+        (
+            "time,P [mm]",
+            ["2024-07-01T00:00Z,4", "2024-07-01T01:00Z,20", "2024-07-01T02:00Z,16"],
+            60,
+            "krok 60 min z kolumny time",
+        ),
+        (
+            "time_min [h],P [mm]",
+            ["0.5,4", "1,20", "1.5,16", "3,2"],
+            30,
+            "nie wszystkie wiersze pliku są tak odległe",
+        ),
+        (
+            "P [cm],t (h)",
+            ["0.4,0", "2,1", "1.6,2"],
+            60,
+            "kolumna P [cm] przeliczona na mm · krok 60 min z kolumny t (h)",
+        ),
+        (
+            "Data,P [mm]",
+            ["01.07.2024 23:00,4", "02.07.2024 0:00,20", "02.07.2024 1:00,16"],
+            60,
+            "krok 60 min z kolumny Data",
+        ),
+        ("no,P [mm]", ["1,4", "2,20", "3,16"], 10, "przyjęto 10 min"),
+        # no header: the first row is a value too
+        (
+            None,
+            ["2024-07-01 00:00,4", "2024-07-01 01:00,20"],
+            60,
+            "krok 60 min z kolumny kolumna 1",
+        ),
+    ],
+)
+def test_a_file_of_depths_gives_the_step_of_its_rows(
+    tab: Tab, tmp_path: Path, header: str | None, rows: list[str], step: int, said: str
+) -> None:
+    page = open_hydrograph(tab)
+    choose(page, "hg-rain-source-label", "Własna seria")
+    path = tmp_path / "rain.csv"
+    names = [] if header is None else [header]
+    path.write_text("\n".join([*names, *rows]) + "\n", encoding="utf-8")
+    depths = page.locator(f'{LEFT} [data-option="values"]')
+
+    cm = header == "P [cm],t (h)"
+    values = [
+        float(row.split(",")[0]) * 10 if cm else float(row.split(",")[1])
+        for row in rows
+    ]
+    with run_of(page, values=values, timestep_min=step):
+        depths.locator('input[type="file"]').set_input_files(path)
+
+    expect(field(page, "timestep_min")).to_have_value(str(step))
+    expect(depths.locator(".file-state")).to_contain_text(said)
+
+
+@pytest.mark.parametrize(
+    ("text", "said"),
+    [
+        (
+            'time_min,P [mm]\n10,987.5\n20,"1,234"\n30,990.1\n',
+            "„1,234” w wierszu 2 może być zapisem z separatorem tysięcy",
+        ),
+        # not the times of the rows in place of the depths
+        ("time_min,P [mm]\n10,4\n20,\n30,6\n", "nie ma liczby w wierszu 2"),
+        ("time_min,P [mm]\n30,6\n20,20\n10,4\n", "wiersz 2 jest wcześniejszy"),
+    ],
+)
+def test_a_file_of_depths_that_would_be_read_wrong_is_refused(
+    tab: Tab, tmp_path: Path, text: str, said: str
+) -> None:
+    page = open_hydrograph(tab)
+    choose(page, "hg-rain-source-label", "Własna seria")
+    path = tmp_path / "rain.csv"
+    path.write_text(text, encoding="utf-8")
+    depths = page.locator(f'{LEFT} [data-option="values"]')
+
+    depths.locator('input[type="file"]').set_input_files(path)
+
+    expect(depths).to_contain_text(said)
+    expect(depths.locator("textarea")).to_have_value("")
+    expect(field(page, "timestep_min")).to_have_value("10")
 
 
 # --- the watershed -------------------------------------------------------------

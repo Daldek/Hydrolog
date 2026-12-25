@@ -71,6 +71,10 @@ export const notices = {
       text: "Opad przyjęto w krokach po {timestep_min} min, ale według kolumny {column} nie wszystkie wiersze pliku są tak odległe (mediana kroku {file_step_min} min).",
       plain: "Wiersze pliku mają inny krok niż przyjęty krok czasowy albo przerwę.",
     },
+    timestep_assumed: {
+      text: "Nie podano kroku czasowego opadu, a dane go nie mówią: przyjęto {timestep_min} min. Podaj krok albo plik z czasem każdego wiersza.",
+      plain: "Nie podano kroku czasowego opadu, więc przyjęto 5 minut.",
+    },
     step_of_the_file: {
       text: "Opad przyjęto w krokach po {timestep_min} min: takie odstępy mają wiersze pliku według kolumny {column}.",
       plain: "Krok opadu wzięto z odstępu wierszy pliku.",
