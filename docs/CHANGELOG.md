@@ -22,6 +22,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The envelope of a run that read files has `provenance.inputs`, and `PROVENANCE.json` stands beside every CSV a `route` command writes (DAT-7.1). The lines of such a CSV end in CRLF (DAT-6.2).
 - `computation_version`: `route lag`, `muskingum`, `muskingum-cunge`, `cascade`, `level-pool` and `network` 6, `route schematic` 3; `uh scs` 2, `uh nash`, `uh clark` and `uh snyder` 3; `hydrograph generate` and `report generate` 6, `hydrometrics rating-curve` and `water-level-zones` 5; `soil hsg-stats` 3. No number of a result changed.
 
+### Catalog
+
+- **Every option has a `label`**, its name for a person, in `commands schema`: English in `label` and Polish in `i18n.pl.label` (Nogat AGI-2.3). `tc_min` is "Time of concentration tc" and „Czas koncentracji tc”. A form shows it in place of the name, which stays the key. Needs the Szkarpawa that has `Tool.option_labels`.
+
 ### Names of options: one convention (Nogat AGI §3, DEV-8.2)
 
 | Old | New | Commands |
