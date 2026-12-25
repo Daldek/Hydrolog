@@ -280,19 +280,19 @@ def _unit_of_name(column: str, unit: str) -> str | None:
         return unit
     target = _unit(unit)
     quantity = None if target is None else target.quantity
-    ends = [
-        item
+    ends = {
+        item.suffix: item
         for item in UNITS.values()
-        if name.endswith(f"_{item.name.lower()}")
-        and item.name != "in"
-        and (len(item.name) > 1 or quantity == "time")
-    ]
+        if item.suffix is not None
+        and name.endswith(f"_{item.suffix}")
+        and (len(item.suffix) > 1 or quantity == "time")
+    }
     if not ends:
         return None
-    found = max(ends, key=lambda item: len(item.name))
-    if found.quantity != quantity and "_per_" not in found.name:
+    end = max(ends, key=len)
+    if ends[end].quantity != quantity and "_per_" not in end:
         return None
-    return found.text
+    return ends[end].text
 
 
 def to_unit(
