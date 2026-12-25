@@ -41,6 +41,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The handbook's examples hold only open and assumed data.** The files of IMGW-PIB (Kaczawa, Czarna Woda, Nysa Kłodzka, the rain of September 2024) and the depths of the PMAXTP atlas are gone from [`docs/podrecznik/dane/`](podrecznik/dane/README.md) and from chapters 2 to 6, 8, 9 and 12: their providers do not release them for every use, and the handbook is CC BY 4.0. The gauges are now ČHMÚ's Vidnava on the Vidnavka, a tributary of the Nysa Kłodzka, and Mírovka on the Šlapanka, the temperatures those of Šumperk (CC BY 4.0). The design rain is an assumed 100 mm in 12 h with an assumed depth-duration curve, marked as such: the design hydrograph of Kamiennik now peaks at 50.33 m³/s, not 52.36. Every number was computed again. To repeat an old example, fetch its data with Obserwator (`series export`, `pmaxtp fetch`) on the provider's terms; the commands read them as before.
 - The Euler type II examples of USAGE, INTEGRATION and the docstrings use an assumed depth-duration curve in place of the atlas's for Warsaw.
 
+### Fixed
+
+- The command that installs a missing extra (`gui`, `raster`, `viz`) is right in a development version too: it
+  names the commit that is installed, or `uv sync --all-extras` in a checkout; it named the
+  tag of a release that did not exist.
+
 ## [0.17.1] - Unreleased
 
 ### Fixed

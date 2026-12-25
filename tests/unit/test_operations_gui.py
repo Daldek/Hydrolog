@@ -7,6 +7,7 @@ import types
 import pytest
 
 import hydrolog
+from hydrolog._install import install_command
 from hydrolog.exceptions import InvalidParameterError, MissingDependencyError
 from hydrolog.gui.server import url_of
 from hydrolog.tool import TOOL
@@ -94,10 +95,7 @@ def test_without_the_extra_it_is_a_missing_dependency(monkeypatch):
         TOOL.run_command("gui serve", {"check": True})
 
     assert caught.value.details == {"extra": "gui", "module": "uvicorn"}
-    assert caught.value.hint == (
-        'pip install "hydrolog[gui] @ git+https://github.com/Daldek/Hydrolog.git'
-        f'@v{hydrolog.__version__}"'
-    )
+    assert caught.value.hint == install_command("gui")
 
 
 def test_serving_returns_where_and_when_it_served(monkeypatch):
