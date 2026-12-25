@@ -231,9 +231,12 @@ def _choice(option: str, value: object, allowed: Sequence[str]) -> str:
 
 
 def _base_type(hint: object) -> object:
-    """Return the base type of an optional field: ``float`` for ``float | None``."""
+    """Return the base type of an optional field: ``float`` for ``float | None``.
+
+    A field of several types keeps them; its class checks the value.
+    """
     arguments = [item for item in typing.get_args(hint) if item is not type(None)]
-    return arguments[0] if arguments else hint
+    return arguments[0] if len(arguments) == 1 else hint
 
 
 def watershed_from_document(document: object) -> WatershedParameters:
@@ -292,6 +295,8 @@ def _watershed(fields: Mapping[str, Any]) -> WatershedParameters:
     known = {name: fields[name] for name in names if fields.get(name) is not None}
     for name, value in known.items():
         kind = _base_type(hints[name])
+        if typing.get_args(kind):
+            continue
         valid = (
             isinstance(value, str)
             if kind is str

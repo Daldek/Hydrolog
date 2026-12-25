@@ -11,6 +11,7 @@ from jsonschema import Draft202012Validator
 from szkarpawa import Deprecated
 
 from hydrolog._field_names import REMOVED_IN, present_names
+from hydrolog.exceptions import InvalidParameterError
 from hydrolog.morphometry import WatershedParameters
 from hydrolog.routing import (
     Channel,
@@ -220,6 +221,22 @@ class TestTheOldNamesInPython:
 
         assert getattr(made, attribute) == value
         assert [item.filename for item in caught] == [__file__]
+
+    def test_an_argument_under_both_names_has_one_value(self):
+        with pytest.warns(Deprecated):
+            made = WatershedParameters(
+                area_km2=3.0, forest_percent=40.0, **old(forest_pct=None)
+            )
+        assert made.forest_percent == 40.0
+
+        both = {"forest_percent": 40.0, "forest_pct": 4.0}
+        for order in (both, dict(reversed(both.items()))):
+            with (
+                pytest.warns(Deprecated),
+                pytest.raises(InvalidParameterError) as caught,
+            ):
+                WatershedParameters(area_km2=3.0, **old(**order))
+            assert caught.value.details["reason"] == "names_disagree"
 
     def test_the_estimation_of_lutz(self):
         fields = {"L_km": 8.2, "Lc_km": 4.5, "slope": 0.023, "manning_n": 0.035}

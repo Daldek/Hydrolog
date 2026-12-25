@@ -106,8 +106,8 @@ The same code is the CLI exit status, `HydrologError.code` in Python and the err
 
 **Names of fields** ([ADR-0091](decisions/0091-the-present-field-names-are-written.md)). A field, a
 column and an option end in their unit (`discharge_m3_per_s`, `forest_percent`). Older documents and
-tables, with `discharge_m3s` or `forest_pct`, are read for good; the present name counts where both
-stand. In Python the old attributes and arguments (`hydrograph.discharge_m3s`) work until 0.23.0 and
+tables, with `discharge_m3s` or `forest_pct`, are read for good; under both names a field
+holds one value. In Python the old attributes and arguments (`hydrograph.discharge_m3s`) work until 0.23.0 and
 warn with `szkarpawa.Deprecated`. The [CHANGELOG](CHANGELOG.md) lists the names.
 
 **Where a result comes from.** A run that read files has `provenance.inputs` in its envelope: the

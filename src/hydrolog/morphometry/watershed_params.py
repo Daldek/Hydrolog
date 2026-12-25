@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import numbers
 from dataclasses import asdict, dataclass
 from typing import TYPE_CHECKING, Any, cast
 
@@ -313,7 +314,7 @@ class WatershedParameters:
 
     # What the elevations are above (Nogat DAT-5.2)
     vertical_crs: str | None = None
-    vertical_epoch: str | None = None
+    vertical_epoch: float | str | None = None  # a decimal year, or "1986-2005"
 
     urban_pct = FormerName("urban_percent")
     forest_pct = FormerName("forest_percent")
@@ -327,6 +328,16 @@ class WatershedParameters:
 
         Every error names its field in ``details.option``.
         """
+        epoch = self.vertical_epoch
+        if epoch is not None and (
+            isinstance(epoch, bool) or not isinstance(epoch, str | numbers.Real)
+        ):
+            raise _field_error(
+                "vertical_epoch",
+                "vertical_epoch must be a decimal year or a text of years, got "
+                f"{epoch!r}",
+                "wrong_type",
+            )
         for name in _POSITIVE_FIELDS:
             value = getattr(self, name)
             if value is not None and value <= 0:

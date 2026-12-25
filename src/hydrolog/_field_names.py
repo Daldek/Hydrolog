@@ -1,8 +1,8 @@
 """The fields of Hydrolog that changed their unit suffix (Nogat DAT-4.1, DAT-10.2).
 
 Hydrolog writes such a field by its present name (``discharge_m3_per_s``) and reads the
-old one (``discharge_m3s``) of a stored document or table for good (DAT-1.2); the
-present one counts where both stand. A reader rewrites the old names once
+old one (``discharge_m3s``) of a stored document or table for good (DAT-1.2); two
+different values are an error. A reader rewrites the old names once
 (:func:`by_present_names`), and an error names a field as the document does
 (:func:`as_given`). The pairs are Nogat's (:func:`szkarpawa.schemas.vocabulary`).
 
@@ -21,7 +21,8 @@ from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
 from typing import Any, Final, cast
 
-from szkarpawa import Deprecated, SzkarpawaError
+import numpy as np
+from szkarpawa import Deprecated, InvalidParameterError, SzkarpawaError
 from szkarpawa.schemas import vocabulary
 
 __all__ = [
@@ -52,19 +53,43 @@ def present_names() -> Mapping[str, str]:
     }
 
 
+def _one_value(fields: Mapping[str, Any], present: str, old: str) -> Any:
+    """Return the value of a renamed field that has either name, or both.
+
+    ``None`` hides nothing: the other name counts.
+
+    Raises
+    ------
+    InvalidParameterError
+        If the names hold different values (``details.reason`` ``names_disagree``).
+    """
+    value, former = fields.get(present), fields.get(old)
+    if value is None:
+        return former
+    if former is not None and not np.array_equal(value, former):
+        raise InvalidParameterError(
+            f"The fields {present!r} and {old!r} are one field and hold different "
+            "values",
+            details={"reason": "names_disagree", "field": present, "former": old},
+            hint=f"Keep {present!r} alone.",
+        )
+    return value
+
+
 def by_present_names(fields: Mapping[str, Any]) -> Mapping[str, Any]:
     """Return an object of a document with its fields under their present names.
 
-    The present name counts where both stand (DAT-1.1). Objects inside it are left as
-    they are, and an object without an old name is returned itself.
+    Either name counts, and both where they hold the same (DAT-1.1). Objects inside it
+    are left as they are, and an object without an old name is returned itself.
     """
     names = present_names()
     if names.keys().isdisjoint(fields):
         return fields
+    old_of = {new: old for old, new in names.items() if old in fields}
+    present = {name: names.get(name, name) for name in fields}
     return {
-        names.get(name, name): value
-        for name, value in fields.items()
-        if names.get(name) not in fields
+        new: _one_value(fields, new, old_of[new]) if new in old_of else fields[name]
+        for name, new in present.items()
     }
 
 
@@ -145,9 +170,12 @@ def takes_former_fields[**P, R](function: Callable[P, R]) -> Callable[P, R]:
     def call(*args: P.args, **kwargs: P.kwargs) -> R:
         if former.keys().isdisjoint(kwargs):
             return function(*args, **kwargs)
-        for name in former.keys() & kwargs.keys():
-            _warn(name, former[name], stacklevel=2)
-        renamed = {former.get(name, name): value for name, value in kwargs.items()}
+        renamed: dict[str, Any] = dict(kwargs)
+        for old, new in former.items():
+            if old in kwargs:
+                _warn(old, new, stacklevel=2)
+                renamed[new] = _one_value(kwargs, new, old)
+                del renamed[old]
         return cast(Callable[..., R], function)(*args, **renamed)
 
     return call
