@@ -50,7 +50,7 @@ COMMANDS: tuple[Command, ...] = (
                 path_role="input",
                 description_pl=(
                     "Plik JSON z parametrami zlewni (format `WatershedParameters."
-                    "to_json()`, np. z Hydrografu); zamiast `watershed`."
+                    "to_json()`, np. z Hydrografa); zamiast `watershed`."
                 ),
                 description=(
                     "JSON file with the watershed parameters (the "

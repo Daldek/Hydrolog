@@ -93,9 +93,9 @@ COMMANDS: tuple[Command, ...] = (
         ),
         description_pl=(
             "Bezwymiarowy hydrogram jednostkowy SCS (NRCS, NEH 630 rozdz. 16) w m3/s "
-            "na mm. Stosuj, gdy znany jest czas koncentracji tc (z komendy `tc`). Nie "
-            "do hydrogramu odpływu (`hydrograph generate`). Kształt z tablicy; krok "
-            "jest zarazem czasem trwania opadu jednostkowego."
+            "na mm. Stosuj, gdy znany jest czas koncentracji tc (z polecenia `tc`). "
+            "Nie do hydrogramu odpływu (`hydrograph generate`). Kształt z tablicy; "
+            "krok jest zarazem czasem trwania opadu jednostkowego."
         ),
         description=(
             "Dimensionless SCS (NRCS, NEH 630 ch. 16) unit hydrograph in m3/s per mm. "
@@ -121,7 +121,7 @@ COMMANDS: tuple[Command, ...] = (
             "Check `notices` in the result.",
         ),
         rules_pl=(
-            "Podaj tc_min w minutach, z komendy `tc`.",
+            "Podaj tc_min w minutach, z polecenia `tc`.",
             "Rzędne odczytuj w m3/s na mm opadu efektywnego.",
             "Sprawdź `notices` w wyniku.",
         ),
@@ -425,7 +425,7 @@ COMMANDS: tuple[Command, ...] = (
         ),
         description_pl=(
             "Hydrogram jednostkowy Clarka (1945): translacja czas–powierzchnia i "
-            "zbiornik liniowy, w m3/s na mm. Stosuj z tc z komendy `tc` i R. Nie do "
+            "zbiornik liniowy, w m3/s na mm. Stosuj z tc z polecenia `tc` i R. Nie do "
             "kształtów Nasha ani Snydera. Opad D krótszy od kroku działa jak D = krok."
         ),
         description=(
@@ -492,7 +492,7 @@ COMMANDS: tuple[Command, ...] = (
         ),
         rules_pl=(
             "Podaj dokładnie jedną z opcji r_min i r_tc_ratio.",
-            "Podaj tc_min w minutach, z komendy `tc`.",
+            "Podaj tc_min w minutach, z polecenia `tc`.",
             "Krok timestep_min najwyżej 2 R, inaczej validation_error.",
             "Sprawdź `notices` w wyniku.",
         ),

@@ -18,7 +18,7 @@ modelach przez długości, spadki i czas koncentracji.
 > **Przykład przewodni.** Kamiennik w dorzeczu Kaczawy, po przekrój w Świerzawie
 > (51,01544° N, 15,88984° E): 37,22 km². Powierzchnię, długości, wysokości i spadki zlewni
 > wyznaczył Hydrograf z numerycznego modelu terenu (NMT) Głównego Urzędu Geodezji i Kartografii
-> o oczkach 5 m; zapisano je w pliku `tests/fixtures/kamiennik.json` repozytorium Hydrologu, a
+> o oczkach 5 m; zapisano je w pliku `tests/fixtures/kamiennik.json` repozytorium Hydrologa, a
 > profil podłużny najdłuższej drogi spływu w `tests/fixtures/kamiennik_flow_path_profile.json`.
 > Dane NMT i sieci cieków użyte w przykładach tego rozdziału są w katalogu [`dane/`](dane/)
 > podręcznika.
@@ -41,7 +41,7 @@ nasypach. Zlewnia **topograficzna** wyznaczona w ten sposób może się różni�
 której dopływa woda gruntowa; w obliczeniach wezbrań opadowych przyjmuje się topograficzną.
 
 Hydrolog nie wyznacza zlewni. Przyjmuje jej parametry jako obiekt `WatershedParameters`: z pliku
-JSON (na przykład z przekazania Hydrografu), z formularza w GUI albo wpisane ręcznie z map.
+JSON (na przykład z przekazania Hydrografa), z formularza w GUI albo wpisane ręcznie z map.
 Wszystkie wzory tego rozdziału działają więc na liczbach, które ktoś wcześniej zmierzył; wynik
 zależy od tego, jak je zmierzono, i dlatego każda część rozdziału mówi, na co przy pomiarze
 uważać.
@@ -94,8 +94,8 @@ jako największy wymiar zlewni równoległy do głównej linii odpływu. Hydrolo
 jako odcinek prosty, a Hydrograf przekazuje w tym polu najdłuższą drogę spływu, która nie bywa
 krótsza. Dla Kamiennika różnica jest duża: najdłuższa droga spływu ma 16,05 km, a odcinek prosty
 od przekroju do najdalszego punktu działu wodnego 10,88 km (zmierzony na granicy zlewni z
-Hydrografu). Którą długość przyjąć we wskaźnikach kształtu, pozostaje otwartym pytaniem [ADR-0065](../decisions/0065-morphometry-and-network-indices-by-specs.md)
-Hydrologu; zawsze trzeba podać, którą się przyjęło.
+Hydrografa). Którą długość przyjąć we wskaźnikach kształtu, pozostaje otwartym pytaniem [ADR-0065](../decisions/0065-morphometry-and-network-indices-by-specs.md)
+Hydrologa; zawsze trzeba podać, którą się przyjęło.
 
 **Średnia szerokość** zlewni (ang. *mean width*) to szerokość prostokąta o powierzchni i długości zlewni. Hydrolog
 podaje ją jako `width_km`; Baścik (2006, s. 21) dzieli przez długość doliny $L_m$.
@@ -168,7 +168,7 @@ PWr). Im mniejszy, tym zlewnia bardziej wydłużona.
 >
 > **Konwencje**
 >
-> - L to odcinek prosty od ujścia do najdalszego punktu działu wodnego (Baścik 2006, s. 21), tak jak `WatershedGeometry` opisuje `length_km`; Hydrograf przekazuje najdłuższą drogę spływu, która nie jest krótsza, więc przy niej wskaźnik wydłużenia jest mniejszy (k większy) niż przy odcinku prostym; L Schumma (1956), czyli największy wymiar równoległy do głównej linii odpływu, oraz Lm Baścika, czyli długość doliny, to inne konwencje
+> - L to odcinek prosty od ujścia do najdalszego punktu działu wodnego (Baścik 2006, s. 21), tak jak `WatershedGeometry` opisuje `length_km`; Hydrograf przekazuje najdłuższą drogę spływu, która nie jest krótsza, więc przy niej wskaźniki formy i wydłużenia są mniejsze, a wskaźnik lemniskaty większy niż przy odcinku prostym; L Schumma (1956), czyli największy wymiar równoległy do głównej linii odpływu, oraz Lm Baścika, czyli długość doliny, to inne konwencje
 > - to, że A mieści się w kole o promieniu L wokół ujścia, ogranicza Cf z góry przez pi; przy L równym największemu wymiarowi zlewni (nierówność izodiametryczna) — przez pi/4, wartość dla koła
 >
 > **Zgodność z obserwacjami według źródeł:** brak: wskaźnik geometryczny, którego źródła nie porównują z żadnymi obserwacjami
@@ -336,7 +336,7 @@ $L_m$). Im mniejszy, tym zlewnia bardziej wydłużona.
 >
 > **Konwencje**
 >
-> - L to odcinek prosty od ujścia do najdalszego punktu działu wodnego (Baścik 2006, s. 21), tak jak `WatershedGeometry` opisuje `length_km`; Hydrograf przekazuje najdłuższą drogę spływu, która nie jest krótsza, więc przy niej wskaźnik wydłużenia jest mniejszy (k większy) niż przy odcinku prostym; L Schumma (1956), czyli największy wymiar równoległy do głównej linii odpływu, oraz Lm Baścika, czyli długość doliny, to inne konwencje
+> - L to odcinek prosty od ujścia do najdalszego punktu działu wodnego (Baścik 2006, s. 21), tak jak `WatershedGeometry` opisuje `length_km`; Hydrograf przekazuje najdłuższą drogę spływu, która nie jest krótsza, więc przy niej wskaźniki formy i wydłużenia są mniejsze, a wskaźnik lemniskaty większy niż przy odcinku prostym; L Schumma (1956), czyli największy wymiar równoległy do głównej linii odpływu, oraz Lm Baścika, czyli długość doliny, to inne konwencje
 > - to, że A mieści się w kole o promieniu L wokół ujścia, ogranicza Ce z góry przez 2; przy L równym największemu wymiarowi zlewni — przez 1, wartość dla koła
 >
 > **Zgodność z obserwacjami według źródeł:** brak: wskaźnik geometryczny, którego źródła nie porównują z żadnymi obserwacjami
@@ -394,7 +394,7 @@ właśnie ten wariant; wersja 0.9.0 liczy wskaźnik Chorleya, tak jak Hydrograf.
 >
 > **Konwencje**
 >
-> - L to odcinek prosty od ujścia do najdalszego punktu działu wodnego (Baścik 2006, s. 21), tak jak `WatershedGeometry` opisuje `length_km`; Hydrograf przekazuje najdłuższą drogę spływu, która nie jest krótsza, więc przy niej wskaźnik wydłużenia jest mniejszy (k większy) niż przy odcinku prostym; L Schumma (1956), czyli największy wymiar równoległy do głównej linii odpływu, oraz Lm Baścika, czyli długość doliny, to inne konwencje
+> - L to odcinek prosty od ujścia do najdalszego punktu działu wodnego (Baścik 2006, s. 21), tak jak `WatershedGeometry` opisuje `length_km`; Hydrograf przekazuje najdłuższą drogę spływu, która nie jest krótsza, więc przy niej wskaźniki formy i wydłużenia są mniejsze, a wskaźnik lemniskaty większy niż przy odcinku prostym; L Schumma (1956), czyli największy wymiar równoległy do głównej linii odpływu, oraz Lm Baścika, czyli długość doliny, to inne konwencje
 > - k Chorleya z pi (pętla lemniskaty), a nie wariant L^2 / (4A) z niektórych źródeł wtórnych, który Hydrolog obliczał do wersji 0.8.1
 > - to, że A mieści się w kole o promieniu L wokół ujścia, ogranicza k z dołu przez 1/4; przy L równym największemu wymiarowi zlewni — przez 1, wartość dla koła
 >
@@ -460,7 +460,7 @@ hydrolog morphometry watershed --watershed '{"name":"Kamiennik — Świerzawa (L
 ```
 
 a z obwodem zmierzonym po schodkowej granicy komórek NMT (51,12 km zamiast 40,89 km wygładzonej
-granicy Hydrografu):
+granicy Hydrografa):
 
 ```bash
 hydrolog morphometry watershed --watershed '{"name":"Kamiennik — Świerzawa (obwód z komórek NMT)","area_km2":37.22,"perimeter_km":51.12,"length_km":16.05,"elevation_min_m":257.3,"elevation_max_m":475.1}'
@@ -703,7 +703,7 @@ nie robi tego za użytkownika: metoda Lutza bez pola spadku wyrównanego kończy
 profil z NMT nieprzygotowanego hydrologicznie, z zagłębieniami poniżej przekroju (zmniejszają pole
 nad przekrojem, a więc i spadek).
 
-**Przykład: Kamiennik.** Profil najdłuższej drogi spływu z NMT Hydrografu (wypełnionego) ma
+**Przykład: Kamiennik.** Profil najdłuższej drogi spływu z NMT Hydrografa (wypełnionego) ma
 15 878,29 m od przekroju (258,72 m n.p.m.) do punktu najdalszego hydraulicznie (440,16 m n.p.m.);
 w pliku zostało 1593 z 2645 komórek, bo wnętrza odcinków o stałej wysokości nie zmieniają pola.
 
@@ -955,7 +955,7 @@ ramce). Dopływ niższego rzędu nie przerywa więc cieku: ciek rzędu 2, do kt�
 >
 > **Konwencje**
 >
-> - ciek wpływa do jednego cieku: StreamNetwork odmawia dla sieci roztokowej, w której odcinek się rozdziela, tak samo jak dla magnitudy Shreve'a; Gleyzer i in. (2004, JAWRA 40(4): 937-946) rozszerzają rząd na takie sieci, czego Hydrolog nie liczy
+> - ciek wpływa do jednego cieku: `StreamNetwork` odrzuca sieć roztokową, w której odcinek się rozdziela, tak samo jak dla magnitudy Shreve'a; Gleyzer i in. (2004, JAWRA 40(4): 937-946) rozszerzają rząd na takie sieci, czego Hydrolog nie liczy
 > - węzeł trzech lub więcej cieków podnosi rząd, gdy co najmniej dwa z nich mają rząd najwyższy
 > - innym uporządkowaniem jest magnituda Shreve'a, czyli suma magnitud cieków powyżej węzła (specyfikacja `shreve_magnitude`)
 >
@@ -1011,7 +1011,7 @@ obliczeniem zostaw w sieci koryto główne i usuń boczne ramiona.
 >
 > **Konwencje**
 >
-> - odcinek wpływa do jednego odcinka: sieć roztokowa, w której odcinek się rozdziela, nie jest siecią cieków (Shreve 1967, s. 178) i StreamNetwork odmawia, bo każde źródło powyżej rozdziału liczyłoby się raz na każde ramię
+> - odcinek wpływa do jednego odcinka: sieć roztokowa, w której odcinek się rozdziela, nie jest siecią cieków (Shreve 1967, s. 178) i `StreamNetwork` ją odrzuca, bo każde źródło powyżej rozdziału liczyłoby się raz na każde ramię
 > - magnitudy odcinków, czyli fragmentów cieków między węzłami, takich jak odcinki `StreamNetwork`
 > - `network stats --method shreve` liczy odcinki każdej magnitudy i nie podaje wskaźników Hortona, zdefiniowanych dla rzędów Strahlera
 >
@@ -1269,7 +1269,7 @@ gęstości sieci z map w różnych skalach albo z NMT przy różnych progach.
 
 ### Przykład: sieć Kamiennika z NMT i z mapy
 
-Sieć z NMT zbudowano z kierunków odpływu D8 i akumulacji przepływu Hydrografu (przebieg z
+Sieć z NMT zbudowano z kierunków odpływu D8 i akumulacji przepływu Hydrografa (przebieg z
 17 listopada 2026 r. na NMT GUGiK o oczku 5 m): ciekiem jest każda komórka zlewni, do której
 spływa woda z co najmniej progowej powierzchni. Odcinek biegnie od źródła albo od węzła do
 komórki poprzedzającej następny węzeł; jego długość to suma kroków D8 (5 m wzdłuż boku komórki,

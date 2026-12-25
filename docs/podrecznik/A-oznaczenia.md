@@ -148,12 +148,12 @@ obejmują jednostki i symbole tych wzorów i odsyłają do ramek.
 | $C$ | Stosunek odpływu bezpośredniego do opadu | – | [`scs_cn_runoff`](03-opad-efektywny.md#spec-scs_cn_runoff) |
 | $C$ | Współczynnik przepływu kulminacyjnego (współczynnik szczytu) | $\mathrm{m^{3}\,s^{-1}\,km^{-2}\,cm^{-1}\,h}$ | [`scs`](05-hydrogram-jednostkowy.md#spec-scs) |
 | $C$ | Współczynnik spływu metody racjonalnej | – | [`faa`](04-czas-koncentracji.md#spec-faa) |
-| $c_0$ | Waga I[t] w jednym kroku przestrzennego | – | [`muskingum_cunge`](06-transformacja-fali.md#spec-muskingum_cunge) |
+| $c_0$ | Waga I[t] w jednym kroku przestrzennym | – | [`muskingum_cunge`](06-transformacja-fali.md#spec-muskingum_cunge) |
 | $c_0$ | Waga I[t] w jednym pododcinku | – | [`muskingum`](06-transformacja-fali.md#spec-muskingum) |
-| $c_1$ | Waga I[t-1] w jednym kroku przestrzennego | – | [`muskingum_cunge`](06-transformacja-fali.md#spec-muskingum_cunge) |
+| $c_1$ | Waga I[t-1] w jednym kroku przestrzennym | – | [`muskingum_cunge`](06-transformacja-fali.md#spec-muskingum_cunge) |
 | $c_1$ | Waga I[t-1] w jednym pododcinku | – | [`muskingum`](06-transformacja-fali.md#spec-muskingum) |
 | $C_1$ | Współczynnik liniowy mianownika aproksymacji wymiernej parametru alfa rozkładu Pearsona III przy dużej L-skośności | – | [`fit_l_moments`](07-przeplywy-maksymalne.md#spec-fit_l_moments) |
-| $c_2$ | Waga O[t-1] w jednym kroku przestrzennego | – | [`muskingum_cunge`](06-transformacja-fali.md#spec-muskingum_cunge) |
+| $c_2$ | Waga O[t-1] w jednym kroku przestrzennym | – | [`muskingum_cunge`](06-transformacja-fali.md#spec-muskingum_cunge) |
 | $c_2$ | Waga O[t-1] w jednym pododcinku | – | [`muskingum`](06-transformacja-fali.md#spec-muskingum) |
 | $C_2$ | Współczynnik kwadratowy mianownika aproksymacji wymiernej parametru alfa rozkładu Pearsona III przy dużej L-skośności | – | [`fit_l_moments`](07-przeplywy-maksymalne.md#spec-fit_l_moments) |
 | $C_3$ | Współczynnik sześcienny mianownika aproksymacji wymiernej parametru alfa rozkładu Pearsona III przy dużej L-skośności | – | [`fit_l_moments`](07-przeplywy-maksymalne.md#spec-fit_l_moments) |
@@ -185,11 +185,11 @@ obejmują jednostki i symbole tych wzorów i odsyłają do ramek.
 | $\Delta t$ | Krok czasowy: długość każdego bloku deszczu | min | [`block_hyetograph`](02-opad.md#spec-block_hyetograph), [`triangular_hyetograph`](02-opad.md#spec-triangular_hyetograph), [`beta_hyetograph`](02-opad.md#spec-beta_hyetograph), [`euler_ii_hyetograph`](02-opad.md#spec-euler_ii_hyetograph) |
 | $\Delta x$ | Krok przestrzenny L / N | m | [`muskingum_cunge`](06-transformacja-fali.md#spec-muskingum_cunge) |
 | $D_g$ | Siatkowa liczba Reynoldsa D / dx = 1 - 2X | – | [`muskingum_cunge`](06-transformacja-fali.md#spec-muskingum_cunge) |
-| $D_h$ | Średnia długość ciągów takich dni, 0 bez żadnego | d | [`high_flow_days`](08-przeplywy-charakterystyczne-nizowki.md#spec-high_flow_days) |
+| $D_h$ | Średnia długość ciągów takich dni; 0, gdy nie ma żadnego | d | [`high_flow_days`](08-przeplywy-charakterystyczne-nizowki.md#spec-high_flow_days) |
 | $D_i$ | Czasy trwania punktów krzywej wysokość–czas trwania, rosnące | min | [`euler_ii_hyetograph`](02-opad.md#spec-euler_ii_hyetograph) |
 | $d_{II}$ | Liczba dni lutego w roku średnim | d | [`spring_share`](09-rezim-i-zmiennosc.md#spec-spring_share) |
 | $d_k$ | Dzień roku hydrologicznego pierwszego maksimum każdej harmoniki | d | [`harmonic_fit`](09-rezim-i-zmiennosc.md#spec-harmonic_fit) |
-| $D_l$ | Średnia długość ciągów takich dni, 0 bez żadnego | d | [`low_flow_days`](08-przeplywy-charakterystyczne-nizowki.md#spec-low_flow_days) |
+| $D_l$ | Średnia długość ciągów takich dni; 0, gdy nie ma żadnego | d | [`low_flow_days`](08-przeplywy-charakterystyczne-nizowki.md#spec-low_flow_days) |
 | $e$ | Granice klas stanów, rosnące | cm | [`rybczynski_zones`](09-rezim-i-zmiennosc.md#spec-rybczynski_zones) |
 | $e$ | Maksima albo minima dopasowane jako rozkład GEV zanegowanych minimów (fisher_tippett_minima: jego parametr położenia odnosi się do minimów) | – | [`quantile_interval_delta`](07-przeplywy-maksymalne.md#spec-quantile_interval_delta) |
 | $e^{2{,}3 C_g}$ | Granica dokładności siatkowej liczby Reynoldsa według NEH, exp(2,3 Cg), ograniczona do exp(700) | – | [`muskingum_cunge`](06-transformacja-fali.md#spec-muskingum_cunge) |
@@ -202,9 +202,9 @@ obejmują jednostki i symbole tych wzorów i odsyłają do ramek.
 | $F$ | Rozkład: logarytmiczno-normalny o parametrze położenia 0, GEV, Pearsona typu III lub trójparametrowy rozkład Weibulla z scipy.stats | – | [`fit_l_moments`](07-przeplywy-maksymalne.md#spec-fit_l_moments), [`fit_moments`](07-przeplywy-maksymalne.md#spec-fit_moments), [`fit_maximum_likelihood`](07-przeplywy-maksymalne.md#spec-fit_maximum_likelihood), [`fit_least_squares`](07-przeplywy-maksymalne.md#spec-fit_least_squares), [`anderson_darling`](07-przeplywy-maksymalne.md#spec-anderson_darling), [`akaike_information_criterion`](07-przeplywy-maksymalne.md#spec-akaike_information_criterion), [`quantile_interval_bootstrap`](07-przeplywy-maksymalne.md#spec-quantile_interval_bootstrap), [`quantile_interval_delta`](07-przeplywy-maksymalne.md#spec-quantile_interval_delta) |
 | $f$ | Waga wcześniejszej rzędnej: część kroku, o którą przesunięcie odbiega od całkowitej liczby kroków | – | [`lag`](06-transformacja-fali.md#spec-lag) |
 | $f_0$ | Udział dni bez przepływu wśród dni z wartością | – | [`zero_flow_fraction`](08-przeplywy-charakterystyczne-nizowki.md#spec-zero_flow_fraction) |
-| $F_h$ | Liczba dni poza progiem na rok dni z wartością | d/rok | [`high_flow_days`](08-przeplywy-charakterystyczne-nizowki.md#spec-high_flow_days) |
+| $F_h$ | Liczba dni poza progiem w przeliczeniu na rok złożony z dni z wartością | d/rok | [`high_flow_days`](08-przeplywy-charakterystyczne-nizowki.md#spec-high_flow_days) |
 | $F_i$ | Prawdopodobieństwo nieprzewyższenia każdej wartości | – | [`non_exceedance_positions`](08-przeplywy-charakterystyczne-nizowki.md#spec-non_exceedance_positions) |
-| $F_l$ | Liczba dni poza progiem na rok dni z wartością | d/rok | [`low_flow_days`](08-przeplywy-charakterystyczne-nizowki.md#spec-low_flow_days) |
+| $F_l$ | Liczba dni poza progiem w przeliczeniu na rok złożony z dni z wartością | d/rok | [`low_flow_days`](08-przeplywy-charakterystyczne-nizowki.md#spec-low_flow_days) |
 | $F_s$ | Wskaźnik częstości cieków | 1/km² | [`stream_frequency`](01-zlewnia.md#spec-stream_frequency) |
 | $G$ | Skorygowany współczynnik skośności Fishera–Pearsona | – | [`sample_moments`](07-przeplywy-maksymalne.md#spec-sample_moments) |
 | $\gamma$ | Skośność rozkładu | – | [`pearson3_quantiles`](07-przeplywy-maksymalne.md#spec-pearson3_quantiles) |
@@ -348,7 +348,7 @@ obejmują jednostki i symbole tych wzorów i odsyłają do ramek.
 | $Q$ | Przepływ odniesienia, przy którym przyjmuje się prędkość fali i szerokość zwierciadła, wspólny dla całego obliczenia | m³/s | [`muskingum_cunge`](06-transformacja-fali.md#spec-muskingum_cunge) |
 | $Q$ | Przepływ przy każdym stanie | m³/s | [`rating_curve`](09-rezim-i-zmiennosc.md#spec-rating_curve) |
 | $Q$ | Przepływ zmierzony przy każdym stanie | m³/s | [`rating_curve_fit`](09-rezim-i-zmiennosc.md#spec-rating_curve_fit) |
-| $Q$ | Przepływ, dla którego wyznacza się przepływ normalny | m³/s | [`manning_normal_flow`](06-transformacja-fali.md#spec-manning_normal_flow) |
+| $Q$ | Przepływ, dla którego wyznacza się głębokość normalną i pozostałe parametry ruchu jednostajnego | m³/s | [`manning_normal_flow`](06-transformacja-fali.md#spec-manning_normal_flow) |
 | $q$ | Udział sum zerowych | – | [`spi_gamma_fit`](11-wskazniki-meteorologiczne.md#spec-spi_gamma_fit) |
 | $q$ | Wartości dobowe szeregu, w dowolnej kolejności; NaN w dniu bez wartości, który jest pomijany | m³/s | [`exceedance_values`](08-przeplywy-charakterystyczne-nizowki.md#spec-exceedance_values) |
 | $Q_d$ | Średni przepływ dobowy, w m³/s lub dowolnej jednostce; NaN oznacza dzień bez wartości | m³/s | [`parde_coefficients`](09-rezim-i-zmiennosc.md#spec-parde_coefficients) |
@@ -454,9 +454,9 @@ obejmują jednostki i symbole tych wzorów i odsyłają do ramek.
 | $t_D$ | Standardowy czas trwania opadu | min | [`snyder`](05-hydrogram-jednostkowy.md#spec-snyder) |
 | $\text{stan hydrologiczny}$ | Stan hydrologiczny; brak dla pokrycia o jednym wierszu | – | [`tr55_cn`](03-opad-efektywny.md#spec-tr55_cn) |
 | $\text{pokrycie terenu}$ | Klasa pokrycia terenu w Hydrologu | – | [`tr55_cn`](03-opad-efektywny.md#spec-tr55_cn) |
-| $\text{HSG}$ | Hydrologiczna grupa gleby | – | [`tr55_cn`](03-opad-efektywny.md#spec-tr55_cn) |
+| $\text{HSG}$ | Grupa hydrologiczna gleby (HSG) | – | [`tr55_cn`](03-opad-efektywny.md#spec-tr55_cn) |
 | $\text{rodzaj}$ | Ciągi dni bezopadowych (poniżej progu) albo ciągi dni z opadem (na progu lub powyżej) | – | [`spell_lengths`](11-wskazniki-meteorologiczne.md#spec-spell_lengths) |
-| $T_f$ | Próg: dzień FD ma Tmin poniżej tej wartości | °C | [`threshold_days`](11-wskazniki-meteorologiczne.md#spec-threshold_days) |
+| $T_f$ | Próg: dzień z przymrozkiem (FD) ma Tmin poniżej tej wartości | °C | [`threshold_days`](11-wskazniki-meteorologiczne.md#spec-threshold_days) |
 | $T_h$ | Próg: dzień upalny ma Tmax powyżej tej wartości | °C | [`threshold_days`](11-wskazniki-meteorologiczne.md#spec-threshold_days) |
 | $t_i$ | Czas każdej daty od początku jej roku: dzień roku minus połowa, czyli środek dnia | d | [`circular_mean`](09-rezim-i-zmiennosc.md#spec-circular_mean) |
 | $t_i$ | Czas każdej kolejnej wartości: jej rok albo krok 0, 1, 2 … szeregu; kilka wartości może mieć ten sam czas. Nachylenie jest wyrażone na jednostkę tych czasów | a | [`sen_slope`](10-jednorodnosc-i-trend.md#spec-sen_slope), [`sen_interval`](10-jednorodnosc-i-trend.md#spec-sen_interval) |
@@ -525,8 +525,8 @@ obejmują jednostki i symbole tych wzorów i odsyłają do ramek.
 | $x_i$ | Sumy opadu jednego miesiąca kalendarzowego i jednej skali czasowej, po jednej na każdy rok okresu odniesienia | mm | [`spi_gamma_fit`](11-wskazniki-meteorologiczne.md#spec-spi_gamma_fit) |
 | $x_i$ | Szereg uporządkowany w czasie, np. maksima roczne, w dowolnej jednostce | m³/s | [`pettitt`](10-jednorodnosc-i-trend.md#spec-pettitt) |
 | $x_i$ | Szereg uporządkowany w czasie, po jednej wartości na krok czasowy: maksima, średnie lub minima roczne, sumy lub liczebności, w dowolnej jednostce | m³/s | [`mann_kendall`](10-jednorodnosc-i-trend.md#spec-mann_kendall) |
-| $x_i$ | Szereg, po jednej wartości na każdy czas z times, w dowolnej jednostce | m³/s | [`sen_interval`](10-jednorodnosc-i-trend.md#spec-sen_interval) |
-| $x_i$ | Szereg, po jednej wartości na każdy czas z times, w dowolnej jednostce; nachylenie ma jednostkę szeregu na jednostkę czasu | m³/s | [`sen_slope`](10-jednorodnosc-i-trend.md#spec-sen_slope) |
+| $x_i$ | Szereg, po jednej wartości na każdą chwilę z `times`, w dowolnej jednostce | m³/s | [`sen_interval`](10-jednorodnosc-i-trend.md#spec-sen_interval) |
+| $x_i$ | Szereg, po jednej wartości na każdą chwilę z `times`, w dowolnej jednostce; nachylenie ma jednostkę szeregu na jednostkę czasu | m³/s | [`sen_slope`](10-jednorodnosc-i-trend.md#spec-sen_slope) |
 | $x_i$ | Współrzędna wschodnia (easting) każdego posterunku | m | [`idw_precipitation`](02-opad.md#spec-idw_precipitation) |
 | $x_n$ | Dwanaście sum miesięcznych w dowolnej kolejności: opadu lub objętości odpływu w dowolnej jednostce (wskaźnik jest bezwymiarowy) | mm | [`seasonality_index`](09-rezim-i-zmiennosc.md#spec-seasonality_index), [`meteorolog/seasonality_index`](11-wskazniki-meteorologiczne.md#spec-meteorolog-seasonality_index) |
 | $x_t$ | Szereg w kolejności czasowej, po jednej wartości na krok, w dowolnej jednostce | m³/s | [`lag_one_correlation`](10-jednorodnosc-i-trend.md#spec-lag_one_correlation) |
@@ -549,9 +549,13 @@ obejmują jednostki i symbole tych wzorów i odsyłają do ramek.
 |---|---|
 | AIC | kryterium informacyjne Akaikego (*Akaike information criterion*) |
 | AMC, ARC | warunki wilgotnościowe poprzedzające (*antecedent moisture condition*, *antecedent runoff condition*) metody SCS-CN, klasy I, II i III |
-| BFI | wskaźnik odpływu podziemnego (*baseflow index*) |
+| BDOT10k | Baza Danych Obiektów Topograficznych w szczegółowości mapy 1:10 000 (GUGiK) |
+| BFI | wskaźnik przepływu podstawowego, zwany też wskaźnikiem odpływu podziemnego (*baseflow index*) |
 | CDD, CWD | najdłuższy w roku ciąg dni suchych i dni mokrych (*consecutive dry days*, *consecutive wet days*) |
 | CN | parametr krzywej odpływu metody SCS (*curve number*) |
+| ČHMÚ | Czeski Instytut Hydrometeorologiczny (*Český hydrometeorologický ústav*) |
+| D8 | kierunek spływu z komórki NMT do jednej z ośmiu sąsiednich |
+| DJF, MAM, JJA, SON | pory roku klimatyczne: zima (grudzień–luty), wiosna (marzec–maj), lato (czerwiec–sierpień), jesień (wrzesień–listopad) |
 | ETCCDI | zespół ekspertów WMO do spraw wykrywania zmian klimatu i ich wskaźników (*Expert Team on Climate Change Detection and Indices*) |
 | GDD, HDD | stopniodni wzrostu i stopniodni grzania (*growing degree days*, *heating degree days*) |
 | GEV | uogólniony rozkład wartości ekstremalnych (*generalized extreme value*) |
@@ -562,10 +566,13 @@ obejmują jednostki i symbole tych wzorów i odsyłają do ramek.
 | KZGW | Krajowy Zarząd Gospodarki Wodnej |
 | MNK, MNW | metoda najmniejszych kwadratów i metoda największej wiarygodności |
 | NEH | *National Engineering Handbook* (USDA-NRCS), część 630 *Hydrology* |
+| NMT | numeryczny model terenu: siatka wysokości powierzchni terenu |
 | NRCS | *Natural Resources Conservation Service* (USDA), dawniej SCS |
 | PCI | wskaźnik koncentracji opadów (*precipitation concentration index*) |
 | PMAXTP | maksymalne opady o określonym czasie trwania i prawdopodobieństwie przewyższenia (IMGW-PIB) |
 | PMP | opad maksymalny prawdopodobny (*probable maximum precipitation*); nie mylić z PMAXTP |
+| PRCPTOT | suma opadu dni z opadem (*total wet-day precipitation*) |
+| R95p, R95pTOT | opad dni bardzo mokrych, powyżej 95. percentyla, i jego udział w opadzie (*very wet days*) |
 | SCS | *Soil Conservation Service* (USDA), dziś NRCS |
 | SDII | wskaźnik intensywności opadu (*simple daily intensity index*) |
 | SI | wskaźnik sezonowości (*seasonality index*) |

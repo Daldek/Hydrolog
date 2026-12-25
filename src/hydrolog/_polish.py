@@ -14,6 +14,7 @@ __all__ = ["ERROR_TEXTS_PL"]
 
 _DAILY: Final = "Przekaż wartości dobowe stacji"
 _CURVE: Final = "Krzywa wysokość–czas trwania"
+_LATER: Final = "Każdy czas ma być późniejszy od poprzedniego"
 
 ERROR_TEXTS_PL: Final[Mapping[str, Sequence[tuple[str, str]]]] = {
     # --- values and formulas ----------------------------------------------------------
@@ -68,12 +69,12 @@ ERROR_TEXTS_PL: Final[Mapping[str, Sequence[tuple[str, str]]]] = {
     "one_of": (
         (
             "Opcja {flag}, element {index} (licząc od 0): potrzeba dokładnie jednego "
-            "z pól area i fraction",
+            "z pól area (powierzchnia) i fraction (udział)",
             "Podaj w każdym elemencie area albo fraction",
         ),
     ),
     "missing_field": (
-        ("Metoda {method} wymaga pól zlewni: {missing}", "Dodaj je do zlewni"),
+        ("Metoda {method} wymaga pól zlewni: {missing}", "Dodaj je do opisu zlewni"),
         ("Węzeł {node_id} nie ma pola {field}", ""),
         ("Wiersz {row}: brakuje pól: {missing}", ""),
         (
@@ -101,17 +102,20 @@ ERROR_TEXTS_PL: Final[Mapping[str, Sequence[tuple[str, str]]]] = {
     ),
     "unit_mismatch": (
         (
-            "Kolumna {column} pliku {path} jest w jednostce {unit}, a komenda "
+            "Kolumna {column} pliku {path} jest w jednostce {unit}, a polecenie "
             "potrzebuje {expected}",
             "Podaj wartości w {expected} albo w jednostce, którą da się na nią "
             "przeliczyć",
         ),
         (
-            "Opcja {flag}: wartości są w jednostce {unit}, a komenda potrzebuje "
+            "Opcja {flag}: wartości są w jednostce {unit}, a polecenie potrzebuje "
             "{expected}",
             "",
         ),
-        ("Kolumny pliku {path} mają różne jednostki: {units}", ""),
+        (
+            "Kolumny pliku {path} mają różne jednostki: {units}",
+            "Podaj minimum, średnią i maksimum w jednej jednostce",
+        ),
     ),
     "thousands_separator": (
         (
@@ -127,8 +131,18 @@ ERROR_TEXTS_PL: Final[Mapping[str, Sequence[tuple[str, str]]]] = {
             "Podaj wszystkie trzy zawartości w jednej jednostce",
         ),
     ),
-    "fraction_sum": (("Udziały mają dać razem 1, a dają {sum}", ""),),
-    "unknown_key": (("Opcja {flag}, element {index}: nieznane klucze: {keys}", ""),),
+    "fraction_sum": (
+        (
+            "Udziały mają dać razem 1, a dają {sum}",
+            "Możesz podać powierzchnie albo procenty w polu area",
+        ),
+    ),
+    "unknown_key": (
+        (
+            "Opcja {flag}, element {index} (licząc od 0): nieznane pola: {keys}",
+            "Dozwolone pola: cn, area, fraction",
+        ),
+    ),
     "zero_total": (
         ("Łączna powierzchnia części musi być większa od 0", "Podaj choć jedną część"),
     ),
@@ -141,8 +155,8 @@ ERROR_TEXTS_PL: Final[Mapping[str, Sequence[tuple[str, str]]]] = {
     ),
     "total_mismatch": (
         (
-            "Suma opadu Euler II to wysokość krzywej dla {duration_min} min: "
-            "{depth_mm} mm",
+            "Suma opadu Euler II musi być równa wysokości opadu z krzywej dla "
+            "{duration_min} min: {depth_mm} mm",
             "Podaj tę wartość albo pomiń --total-mm",
         ),
     ),
@@ -163,8 +177,8 @@ ERROR_TEXTS_PL: Final[Mapping[str, Sequence[tuple[str, str]]]] = {
     ),
     "not_covered": (
         (
-            _CURVE + " ma krańce {durations_min} min, a opad potrzebuje wysokości dla "
-            "{duration_min} min",
+            _CURVE + " ma skrajne czasy {durations_min} min, a potrzebna jest wysokość "
+            "opadu dla {duration_min} min",
             "Podaj krzywą od kroku czasowego do czasu trwania opadu",
         ),
     ),
@@ -175,11 +189,16 @@ ERROR_TEXTS_PL: Final[Mapping[str, Sequence[tuple[str, str]]]] = {
     # --- series and their years -------------------------------------------------------
     "annual_series": (
         (
-            "Plik {path} ma wartości roczne, a komenda potrzebuje dobowych z datami",
+            "Plik {path} ma wartości roczne, a polecenie potrzebuje dobowych z datami",
             _DAILY,
         ),
     ),
-    "handoff_payload": (("Przekazanie {path} nie niesie szeregu, lecz {value}", ""),),
+    "handoff_payload": (
+        (
+            "Plik przekazania {path} nie zawiera szeregu, lecz {value}",
+            "Podaj plik przekazania z szeregiem stacji; sieć czyta route network",
+        ),
+    ),
     "bad_year": (
         (
             "Plik {path}, wiersz {row}, kolumna {column}: {value} to nie jest rok",
@@ -192,32 +211,48 @@ ERROR_TEXTS_PL: Final[Mapping[str, Sequence[tuple[str, str]]]] = {
     ),
     "bad_period": (
         (
-            "Wiersz {row}, kolumna {column}: {value} to nie jest winter, summer ani "
-            "annual",
-            "",
+            "Wiersz {row}, kolumna {column}: {value} to nie jest nazwa okresu",
+            "Dozwolone: winter (półrocze zimowe), summer (półrocze letnie), annual "
+            "(cały rok)",
         ),
     ),
     "duplicate_period": (("Wiersz {row}: okres {value} jest już w tabeli", ""),),
     "no_whole_year": (
         (
-            "Dane od {first_date} do {last_date} nie mają roku hydrologicznego "
-            "(1 listopada – 31 października) z co najmniej {min_year_days} dniami z "
-            "wartością, nieuciętego na końcach zapisu",
+            "Dane od {first_date} do {last_date} nie obejmują żadnego całego roku "
+            "hydrologicznego (1 listopada – 31 października), który ma co najmniej "
+            "{min_year_days} dni z wartością",
             "Podaj dłuższy szereg albo zmniejsz --min-year-days",
         ),
     ),
-    "missing_months": (("Miesiące bez ani jednej wartości: {months}", ""),),
-    "non_positive_mean": (("Średni przepływ nie jest większy od 0: {mean}", ""),),
+    "missing_months": (
+        (
+            "Miesiące bez ani jednej wartości: {months}",
+            "Podaj szereg obejmujący co najmniej jeden pełny rok",
+        ),
+    ),
+    "non_positive_mean": (
+        ("Średni przepływ nie jest większy od 0: {mean}", "Podaj szereg przepływów"),
+    ),
     "no_gapless_span": (
         (
             "Najdłuższy okres bez luk ma {longest_days} dni, a potrzeba {minimum}",
             "Uzupełnij luki szeregu albo wybierz inne lata",
         ),
     ),
-    "odd": (("Opcja {flag}: {value} to nie jest liczba nieparzysta", ""),),
+    "odd": (
+        (
+            "Opcja {flag}: {value} to nie jest liczba nieparzysta równa co najmniej 3",
+            "Podaj 3, 5, 7…",
+        ),
+    ),
     # --- hydrographs and routing ------------------------------------------------------
     "too_short": (
-        ("Hydrogram potrzebuje co najmniej dwóch rzędnych, a ma {ordinates}", ""),
+        (
+            "Hydrogram potrzebuje co najmniej dwóch rzędnych (wartości przepływu), a "
+            "ma {ordinates}",
+            "",
+        ),
         ("Tabela pojemność–odpływ potrzebuje co najmniej dwóch wierszy", ""),
     ),
     "irregular_step": (
@@ -227,11 +262,8 @@ ERROR_TEXTS_PL: Final[Mapping[str, Sequence[tuple[str, str]]]] = {
         ),
     ),
     "not_increasing": (
-        ("Plik {path}, wiersz {row}: czas nie rośnie", "Czasy mają ściśle rosnąć"),
-        (
-            "Opcja {flag}, element {index} (licząc od 0): czas nie rośnie",
-            "Czasy mają ściśle rosnąć",
-        ),
+        ("Plik {path}, wiersz {row}: czas nie rośnie", _LATER),
+        ("Opcja {flag}, element {index} (licząc od 0): czas nie rośnie", _LATER),
     ),
     "repeated_row": (
         ("Plik {path}, wiersz {row}: taki sam jak poprzedni", "Usuń go"),
@@ -239,9 +271,14 @@ ERROR_TEXTS_PL: Final[Mapping[str, Sequence[tuple[str, str]]]] = {
     ),
     "unstable_timestep": (
         (
-            "Przy kroku {timestep_min} min liczba pododcinków {value} leży poza oknem "
-            "od {minimum} do {maximum}",
-            "Pomiń {flag}: komenda dobierze liczbę sama",
+            "Krok {timestep_min} min trzeba podzielić na {substeps} części, a wtedy "
+            "hydrogram ma więcej rzędnych niż dozwolone {maximum}",
+            "Podaj krótszy hydrogram",
+        ),
+        (
+            "Przy kroku {timestep_min} min liczba pododcinków {value} leży poza "
+            "dozwolonym zakresem od {minimum} do {maximum}",
+            "Pomiń {flag}: polecenie dobierze liczbę samo",
         ),
         (
             "Krok {timestep_min} min jest za długi dla tej tabeli: może mieć najwyżej "
@@ -255,23 +292,24 @@ ERROR_TEXTS_PL: Final[Mapping[str, Sequence[tuple[str, str]]]] = {
     ),
     "working_curve": (
         (
-            "Tabela pojemność–odpływ ma dla przepływów od {minimum_outflow_m3_per_s} "
-            "do {maximum_outflow_m3_per_s} m3/s odcinek bez pojemności",
-            "Popraw pojemności tabeli",
+            "W tabeli pojemność–odpływ są wiersze między przepływami "
+            "{minimum_outflow_m3_per_s} a {maximum_outflow_m3_per_s} m3/s, w których "
+            "odpływ rośnie, a pojemność nie",
+            "Podaj w tych wierszach rosnącą pojemność",
         ),
     ),
     "table_exceeded": (
         (
-            "Wezbranie przekracza tabelę po {time_min} min: jej ostatni wiersz to "
+            "Wezbranie wykracza poza tabelę po {time_min} min: jej ostatni wiersz to "
             "{maximum_storage_m3} m3 i {maximum_outflow_m3_per_s} m3/s",
-            "Dodaj do tabeli wyższe stany",
+            "Dodaj do tabeli wiersze o większej pojemności i odpływie",
         ),
     ),
     "table_emptied": (
         (
             "Zbiornik opróżnia się poniżej tabeli po {time_min} min: jej pierwszy "
             "wiersz to {minimum_storage_m3} m3 i {minimum_outflow_m3_per_s} m3/s",
-            "Dodaj do tabeli niższe stany",
+            "Zacznij tabelę od pustego zbiornika, czyli od odpływu 0",
         ),
     ),
     "degenerate_section": (
@@ -289,13 +327,23 @@ ERROR_TEXTS_PL: Final[Mapping[str, Sequence[tuple[str, str]]]] = {
         ("Szereg opadu ma krok {expected} min, a obliczenie {value} min", ""),
     ),
     "start_mismatch": (
-        ("Hydrogramy węzłów {nodes} zaczynają się o różnych czasach: {starts_min}", ""),
+        (
+            "Hydrogramy węzłów {nodes} zaczynają się w różnych chwilach: "
+            "{starts_min} min",
+            "Podaj wszystkie hydrogramy z tym samym pierwszym czasem",
+        ),
     ),
     # --- networks ---------------------------------------------------------------------
     "shape": (
         ("Wiersz {row}: oczekiwano obiektu JSON", ""),
-        ("Plik {path} ma inną budowę, niż komenda czyta", "Budowę opisuje --help"),
-        ("Opcja {flag}: inna budowa, niż komenda czyta", "Budowę opisuje --help"),
+        (
+            "Plik {path} ma inną budowę niż ta, którą czyta polecenie",
+            "Budowę opisuje --help",
+        ),
+        (
+            "Opcja {flag}: inna budowa niż ta, którą czyta polecenie",
+            "Budowę opisuje --help",
+        ),
     ),
     "unknown_schema": (("Schemat dokumentu to {value}, a potrzebny {expected}", ""),),
     "unknown_field": (
@@ -321,16 +369,24 @@ ERROR_TEXTS_PL: Final[Mapping[str, Sequence[tuple[str, str]]]] = {
     ),
     "unknown_node": (("W sieci nie ma węzła {node_id}", ""),),
     "unknown_upstream": (
-        ("Węzeł {node_id} wymienia powyżej węzeł {upstream_id}, którego nie ma", ""),
-        ("Odcinek {segment_id} wymienia powyżej {upstream_id}, którego nie ma", ""),
-        ("Wiersz {row}: odcinka {value} powyżej nie ma w sieci", ""),
+        (
+            "Węzeł {node_id} ma jako dopływ węzeł {upstream_id}, którego nie ma w "
+            "sieci",
+            "",
+        ),
+        (
+            "Odcinek {segment_id} ma jako dopływ odcinek {upstream_id}, którego nie "
+            "ma w sieci",
+            "",
+        ),
+        ("Wiersz {row}: odcinka {value}, podanego jako dopływ, nie ma w sieci", ""),
     ),
     "upstream_count": (
-        ("Węzeł {node_id} ({type}) ma złą liczbę węzłów powyżej: {found}", ""),
+        ("Węzeł {node_id} ({type}) ma złą liczbę dopływów: {found}", ""),
     ),
     "duplicate_upstream": (
-        ("Węzeł {node_id} wymienia ten sam węzeł powyżej dwa razy", ""),
-        ("Wiersz {row}: ten sam odcinek powyżej podano dwa razy", ""),
+        ("Węzeł {node_id} ma ten sam węzeł jako dopływ dwa razy", "Usuń jeden"),
+        ("Wiersz {row}: ten sam odcinek podano jako dopływ dwa razy", "Usuń jeden"),
     ),
     "duplicate_node": (("Dwa węzły mają to samo id: {node_id}", ""),),
     "duplicate_segment": (("Wiersz {row}: odcinek {value} jest już w tabeli", ""),),
@@ -341,7 +397,7 @@ ERROR_TEXTS_PL: Final[Mapping[str, Sequence[tuple[str, str]]]] = {
     "divides": (
         (
             "Odcinek {segment_id} wpływa do kilku odcinków ({downstream_ids}): sieć "
-            "rozdzielona nie ma rzędów Strahlera ani wielkości Shreve'a",
+            "roztokowa nie ma rzędów Strahlera ani magnitud Shreve'a",
             "Pomiń ramiona boczne",
         ),
     ),
@@ -362,14 +418,14 @@ ERROR_TEXTS_PL: Final[Mapping[str, Sequence[tuple[str, str]]]] = {
     ),
     "inline_file": (
         (
-            "Węzeł {node_id} wskazuje plik ({field}), a sieć podano w treści",
-            "Podaj sieć jako --network-file, a plik połóż obok niej",
+            "Węzeł {node_id} wskazuje plik ({field}), a sieci nie podano jako pliku",
+            "Podaj sieć jako --network-file, a wskazany plik umieść obok niej",
         ),
     ),
     "path_outside": (
         (
             "Plik {value} węzła {node_id} leży poza katalogiem pliku sieci",
-            "Połóż go w tym katalogu albo niżej",
+            "Umieść go w tym katalogu albo w jego podkatalogu",
         ),
     ),
     "invalid_id": (("Id węzła {node_id} nie nadaje się na nazwę pliku", ""),),
@@ -382,8 +438,10 @@ ERROR_TEXTS_PL: Final[Mapping[str, Sequence[tuple[str, str]]]] = {
     # --- rasters ----------------------------------------------------------------------
     "no_true_area": (
         (
-            "Układ współrzędnych rastra {path} nie daje rzeczywistych powierzchni",
-            "Użyj rastra z układem, który umieszcza go na Ziemi",
+            "Z układu współrzędnych rastra {path} nie da się policzyć rzeczywistych "
+            "powierzchni",
+            "Użyj układu odniesionego do powierzchni Ziemi, a obszar ogranicz opcją "
+            "--bbox",
         ),
     ),
 }

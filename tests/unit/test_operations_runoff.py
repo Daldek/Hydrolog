@@ -667,7 +667,10 @@ class TestWeightedCurveNumber:
         ("parts", "said"),
         [
             ('[{"area": 3}]', "brakuje pola cn"),
-            ('[{"cn": 60}]', "potrzeba dokładnie jednego z pól area i fraction"),
+            (
+                '[{"cn": 60}]',
+                "potrzeba dokładnie jednego z pól area (powierzchnia) i fraction",
+            ),
         ],
     )
     def test_an_incomplete_part_is_named_in_polish(self, capsys, parts, said):

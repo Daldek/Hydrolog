@@ -11,6 +11,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Flow 1 of `AGENTS.md` says where a watershed file and its CN come from without Hydrograf's server.
 
+### Polish texts
+
+- The frames of the handbook read more plainly: the conditions of the formulas in words, no English quotations, the present field names
+  (`tmax_degc`, `heating_limit_degc`), decimal commas and m³. Appendix A.3 explains `D8`, `NMT`, `BDOT10k`, `ČHMÚ`, `PRCPTOT`, `R95p`
+  and the seasons `DJF` to `SON`.
+- The card of the form factor said what the longest flow path does to the elongation ratio; it names all three indices. The card of the
+  low flows quoted Addor et al.'s code for high flows without saying so.
+- Errors in Polish: „polecenie” everywhere (it was „komenda” in half of them), a node's „dopływ” instead of „węzeł powyżej”. A step that
+  gives over a million ordinates asked for a shorter step; it asks for a shorter hydrograph, which is what helps.
+
 ### Names of fields: the present ones are written ([ADR-0091](decisions/0091-the-present-field-names-are-written.md), Nogat DAT)
 
 | Before | Now | Where |

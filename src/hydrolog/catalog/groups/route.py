@@ -96,7 +96,7 @@ INPUT_FILE = Option(
     path_role="input",
     description_pl=(
         "Plik CSV (przecinek lub średnik, wiersz nagłówka) albo JSON z hydrogramem "
-        "dopływu: `output` komendy `route` albo dowolna tabela z kolumną czasu i "
+        "dopływu: `output` polecenia `route` albo dowolna tabela z kolumną czasu i "
         "przepływu. Kolumny wskazują `time_column` i `value_column`."
     ),
     description=(
@@ -160,8 +160,8 @@ OUTPUT = Option(
     path_role="output",
     description_pl=(
         "Plik CSV z hydrogramem odpływu (`time_min`, `discharge_m3_per_s`), który "
-        "czyta każda komenda `route`; bez niego szereg jest w wyniku. Istniejący plik "
-        "jest zastępowany tylko z `force`; nie może być `input_file`."
+        "czyta każde polecenie `route`; bez niego szereg jest w wyniku. Istniejący "
+        "plik jest zastępowany tylko z `force`; nie może być `input_file`."
     ),
     description=(
         "CSV file to write with the outflow hydrograph (`time_min`, "
@@ -309,7 +309,7 @@ OUTPUT_DIR = Option(
     description_pl=(
         "Katalog na hydrogram każdego wybranego węzła, "
         "`hydrolog_node-hydrograph_<id>.csv` (`time_min`, `discharge_m3_per_s`), który "
-        "czyta każda komenda `route`; tworzony, jeśli go "
+        "czyta każde polecenie `route`; tworzony, jeśli go "
         "brak. Bez niego hydrogramy są w wyniku. Istniejący plik jest zastępowany "
         "tylko z `force`; żaden plik nie może być plikiem wejściowym, a katalog nie "
         "może leżeć w magazynie innego narzędzia Nogat."
@@ -553,7 +553,7 @@ COMMANDS: tuple[Command, ...] = (
         ),
         rules_pl=(
             "Podaj hydrogram w treści albo jako `input_file`, w stałym kroku.",
-            "Dodaj `output`, by zapisać odpływ jako CSV czytany przez każdą komendę "
+            "Dodaj `output`, by zapisać odpływ jako CSV czytany przez każde polecenie "
             "`route`.",
             "Czytaj `notices`: `tail_extended` to czas dodany po dopływie.",
         ),

@@ -169,7 +169,7 @@ Rozwinięcia skrótów (AMC, HSG, NRCS, PMAXTP…) podaje dodatek A, A.3.
 | uogólniony rozkład wartości ekstremalnych (GEV) | *generalized extreme value* | [7](07-przeplywy-maksymalne.md) |
 | uziarnienie | *soil texture* | [3](03-opad-efektywny.md) |
 | walidacja | *validation* | [D](D-weryfikacja.md) |
-| wartości równe | *ties* | [10](10-jednorodnosc-i-trend.md) |
+| wartości równe (wiązane) | *ties* | [10](10-jednorodnosc-i-trend.md) |
 | warunki odpływu poprzedzające (ARC) | *antecedent runoff condition* | [3](03-opad-efektywny.md) |
 | warunki wilgotnościowe poprzedzające (AMC) | *antecedent moisture condition* | [3](03-opad-efektywny.md) |
 | ważony odpływ | *weighted runoff* | [3](03-opad-efektywny.md) |

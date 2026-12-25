@@ -468,7 +468,7 @@ export const network = {
   exports: {
     node: "Węzeł {id}",
     nodeNone: "Węzeł",
-    nodeTitle: "Hydrogram wybranego węzła jako CSV time_min,discharge_m3s (czyta go każda komenda route)",
+    nodeTitle: "Hydrogram wybranego węzła jako CSV time_min,discharge_m3s (czyta go każde polecenie route)",
     all: "Wszystkie węzły",
     allTitle: "Hydrogramy wszystkich węzłów jako kolumny jednego pliku CSV (np. inflows_file innej sieci)",
     network: "Dokument sieci",

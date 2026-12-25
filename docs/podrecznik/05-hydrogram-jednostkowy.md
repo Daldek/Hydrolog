@@ -456,7 +456,7 @@ niekontrolowanych.
 > **Założenia**
 >
 > - współczynniki Ct i Cp są właściwe dla regionu i najlepiej kalibrować je na zlewniach kontrolowanych tego regionu (HEC-HMS); KZGW 2017 podaje od 1,35 do 1,65 i od 0,4 do 0,8
-> - większość zlewni ekosystemu (powierzchnie w przekazaniach danych do 250 km²) jest mniejsza od zlewni Snydera, od 30 do 30 000 km²: otrzymują one uwagę `outside_applicability` dla `snyder.area_km2`
+> - większość zlewni, z którymi pracują narzędzia rodziny Nogat (w przekazywanych plikach do 250 km²), jest mniejsza od zlewni Snydera, od 30 do 30 000 km²: otrzymują one uwagę `outside_applicability` dla `snyder.area_km2`
 >
 > **Zgodność z obserwacjami według źródeł:** Snyder (1938) wyprowadził zależności dla zlewni w Appalachach o powierzchni od 10 do 10 000 mil kwadratowych (Chow i in. 1988 za notatkami Rajagopalana, s. 76); Ct i Cp są regionalne i najlepiej wyznaczać je przez kalibrację (HEC-HMS); źródła nie podają żadnej statystyki błędu
 >
@@ -496,7 +496,7 @@ niekontrolowanych.
   amerykańskich trzeba przeliczyć.
 - Stałe wzorów na $q_{pR}$ i $t_b$ w ramce dotyczą rzędnych na 1 mm; u Chowa i in. (1988) te same
   stałe są dziesięciokrotnie większe, bo dotyczą 1 cm.
-- $L$ mierzy się do **działu wodnego**, nie do początku koryta. W danych zlewni Hydrologu
+- $L$ mierzy się do **działu wodnego**, nie do początku koryta. W danych zlewni Hydrologa
   odpowiada mu najdłuższa droga spływu `flow_path_length_km` ([ADR-0043](../decisions/0043-snyder-l-from-the-longest-flow-path.md)), a nie długość koryta
   `channel_length_km`, która jest krótsza i skraca czas opóźnienia.
 - $C_t$ i $C_p$ są regionalne. Najlepiej wyznaczyć je ze zlewni kontrolowanej o podobnych cechach;
@@ -639,7 +639,7 @@ kaskadę zbiorników w korycie (rozdz. 6, ramka `linear_reservoir_cascade`).
 
 <a id="spec-nash_iuh"></a>
 
-> **Hydrogram jednostkowy chwilowy Nasha i jego hydrogram jednostkowy dla czasu trwania opadu** · Hydrolog, specyfikacja [`nash_iuh`](../FORMULAS.md#nash_iuh) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Chwilowy hydrogram jednostkowy Nasha i jego hydrogram jednostkowy dla czasu trwania opadu** · Hydrolog, specyfikacja [`nash_iuh`](../FORMULAS.md#nash_iuh) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > u(t) = \frac{1}{K\,\Gamma(n)}\left(\frac{t}{K}\right)^{n-1} e^{-t/K};\quad t_{lag} = n K;\quad S(t) = P\!\left(n, \frac{t}{K}\right);\quad U_D(t) = \frac{S(t) - S(t - D)}{D}
@@ -672,7 +672,7 @@ kaskadę zbiorników w korycie (rozdz. 6, ramka `linear_reservoir_cascade`).
 > | Warunek | Nazwa | Gdy nie jest spełniony | Źródło |
 > |---|---|---|---|
 > | siatka ma najwyżej milion rzędnych | `length_bounded` | odmowa obliczeń: wzór jest nieokreślony | (źr. 9) |
-> | float64 przedstawia T / K, 1 / K oraz 1 mm nad zlewnią na sekundę czasu D, A x 1 mm / D, a n, K i D są liczbami znormalizowanymi (niekompletna funkcja gamma SciPy dla n podnormalnego nie jest monotoniczna) | `representable` | odmowa obliczeń: wzór jest nieokreślony | (źr. 10) |
+> | float64 przedstawia T / K, 1 / K oraz 1 mm nad zlewnią na sekundę czasu D, A x 1 mm / D, a n, K i D są liczbami znormalizowanymi (niekompletna funkcja gamma SciPy dla n subnormalnego nie jest monotoniczna) | `representable` | odmowa obliczeń: wzór jest nieokreślony | (źr. 10) |
 >
 > **Konwencje**
 >
@@ -680,7 +680,7 @@ kaskadę zbiorników w korycie (rozdz. 6, ramka `linear_reservoir_cascade`).
 > - hydrogram chwilowy w t = 0 ma na siatce wartość 0, także dla n <= 1, gdzie gęstość wynosi 1 / K (n = 1) lub jest nieograniczona (n < 1), gdy t dąży do 0
 > - hydrogram jednostkowy dla D to hydrogram chwilowy uśredniony w czasie D za pomocą dokładnej krzywej S, czyli wzory 6.22-6.23 KZGW dla D = dt: D nie musi być całkowitą wielokrotnością kroku; D dużo krótsze niż dt traci cyfry znaczące w różnicy S(t) - S(t - D)
 > - S(t) - S(t - D) to różnica P tam, gdzie S(t) <= 1/2, a dalej różnica Q = 1 - P, regularyzowanej górnej niekompletnej funkcji gamma: P z SciPy nie jest monotoniczna względem t dla n rzędu 1e-12 i mniejszych (i przekracza 1 poniżej 1e-14), a jej Q jest
-> - siatka kończy się w T (`NashIUH`: 5 n K + D, a dla samego hydrogramu chwilowego max(5 n K, 10 K)): rzędne mieszczą S(T) jednostki, mniej niż 1 mm o ogon poza T
+> - siatka kończy się w T (`NashIUH`: 5 n K + D, a dla samego hydrogramu chwilowego max(5 n K, 10 K)): rzędne obejmują część S(T) opadu jednostkowego, czyli mniej niż 1 mm o ogon, który odpływa po chwili T
 > - n poza przedziałem od 1 do 10 lub K poza przedziałem od 10 do 200 min podane klasie `NashIUH` dają uwagę `outside_unverified_range` (`nash.n`, `nash.k_min`): żadne źródło nie publikuje tych przedziałów
 >
 > **Założenia**
@@ -711,7 +711,7 @@ kaskadę zbiorników w korycie (rozdz. 6, ramka `linear_reservoir_cascade`).
 
 <a id="spec-nash_iuh_peak"></a>
 
-> **Czas do szczytu i rzędna szczytowa hydrogramu jednostkowego chwilowego Nasha** · Hydrolog, specyfikacja [`nash_iuh_peak`](../FORMULAS.md#nash_iuh_peak) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Czas do kulminacji i rzędna kulminacyjna chwilowego hydrogramu jednostkowego Nasha** · Hydrolog, specyfikacja [`nash_iuh_peak`](../FORMULAS.md#nash_iuh_peak) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > t_p = (n - 1) K;\quad u_p = \frac{(n-1)^{n-1} e^{-(n-1)}}{K\,\Gamma(n)}
@@ -867,7 +867,7 @@ rzędną kulminacyjną IUH $u_p$, a z nich $n$ i $K$:
 > - zlewnie o powierzchni do 236 km² z zabudową rozmieszczoną dość równomiernie (KZGW 2017, s. 97); `NashIUH.from_lutz` ostrzega przy większej powierzchni; dane Lutza obejmowały 75 zlewni o powierzchni do 250 km² (Sikorska i in. 2012, s. 1225)
 > - zlewnia zbliżona do naturalnej: KZGW (2017, s. 96) stosuje model Nasha z parametrami Lutza przy udziale powierzchni nieprzepuszczalnych poniżej 5 %
 >
-> **Zgodność z obserwacjami według źródeł:** Lutz (1984) dopasował zależności do 75 zlewni południowo-zachodnich Niemiec o powierzchni do 250 km² (Sikorska i in. 2012, s. 1225); KZGW (2017, rys. 6.3) podaje R² = 0,9974 dla zależności P1 od współczynnika n Manninga; żadne źródło dostępne dla Hydrologu nie podaje błędów tp, up ani przepływów kulminacyjnych względem obserwacji
+> **Zgodność z obserwacjami według źródeł:** Lutz (1984) dopasował zależności do 75 zlewni południowo-zachodnich Niemiec o powierzchni do 250 km² (Sikorska i in. 2012, s. 1225); KZGW (2017, rys. 6.3) podaje R² = 0,9974 dla zależności P1 od współczynnika n Manninga; żadne źródło dostępne dla Hydrologa nie podaje błędów tp, up ani przepływów kulminacyjnych względem obserwacji
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
@@ -1006,8 +1006,8 @@ hydrolog uh nash --area-km2 7.2 --lutz-length-km 4.3 --lutz-centroid-length-km 2
 | kulminacja hydrogramu jednostkowego | 0,771 m³/(s·mm) | 0,989 m³/(s·mm) |
 
 Czas $t_p$ jest zgodny; cała różnica pochodzi z postaci zależności $u_p(t_p)$. Kulminacja
-hydrogramu jednostkowego Hydrologu jest o 28 % wyższa. Dla długiego opadu z tabeli 6.3 źródła
-różnica maleje: splot z parametrami Lutza Hydrologu
+hydrogramu jednostkowego Hydrologa jest o 28 % wyższa. Dla długiego opadu z tabeli 6.3 źródła
+różnica maleje: splot z parametrami Lutza Hydrologa
 
 ```sh
 hydrolog hydrograph generate --watershed '{"name":"Niedźwiadka km 3+450","area_km2":7.2,"flow_path_length_km":4.3,"flow_path_equal_area_slope_m_per_m":0.03,"Lc_km":2.7,"manning_n":0.025,"forest_percent":33.6}' --cn 100 --depths-mm 0,0,0,0,0,0,0,0,0,0,0,0,0.07,0.73,1.73,2.95,4.25,5.51,6.54,7.18,7.23,6.5,4.79,1.89 --timestep-min 60 --uh-model nash --nash-estimation lutz
@@ -1072,7 +1072,7 @@ nieprzepuszczalnych.
 >
 > - A w km², H w mm, D w h, U bezwymiarowe; LAG i k w h, K zwracane w min przez dokładne 60 min/h: stałe 1,28 i 0,56 obowiązują tylko dla tych jednostek (KZGW 2017, s. 107)
 > - U to udział powierzchni nieprzepuszczalnych (KZGW 2017, s. 107; Sikorska i in. 2012, tab. 1), a nie udział terenów zabudowanych
-> - iloczyn potęg A, H i D: wyrażają to własności skalowania, a jednostki niosą stałe (tą własnością nie jest jednorodność wymiarowa)
+> - wzór jest iloczynem potęg A, H i D, co wyrażają własności skalowania; nie jest jednorodny wymiarowo: jednostki wyniku wynikają z jednostek stałych
 > - H i D dotyczą danego opadu: parametry zmieniają się z każdym opadem
 >
 > **Założenia**
@@ -1272,7 +1272,7 @@ krótszym największa rzędna odbiega najwyżej o 2,5 %, gdy krok nie przekracza
 i nawet o 13 %, gdy sięga jego połowy; powyżej 0,25 polecenie zgłasza `outside_unverified_range`.
 Czas trwania opadu krótszy od kroku nie zmienia hydrogramu: wynik podaje wtedy czas równy krokowi.
 
-**Wybór $R$.** Podręcznik HEC-HMS nie podaje liczbowego stosunku $R/t_c$. Zakres typowy Hydrologu
+**Wybór $R$.** Podręcznik HEC-HMS nie podaje liczbowego stosunku $R/t_c$. Zakres typowy Hydrologa
 (ramka) nie ma opublikowanego źródła i daje uwagę `outside_unverified_range`. Wałęga i Cupak (2013)
 skalibrowali hydrogram Clarka dla zlewni Stobnicy (335,84 km², Pogórze Dynowskie) na dwóch
 wezbraniach i otrzymali $t_c$ = 10 h, $R$ = 17,4 h oraz $t_c$ = 5,3 h, $R$ = 12,14 h — w obu

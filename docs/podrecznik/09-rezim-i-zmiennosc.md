@@ -211,7 +211,7 @@ przeciętnego, mniejsza – uboższy. Polskie prace podają te współczynniki w
 >
 > **Konwencje**
 >
-> - Qbar_m to średnia z dni z wartością miesiąca kalendarzowego m w całym okresie (dni tego miesiąca ze wszystkich lat łącznie), Qbar to średnia ze wszystkich dni z wartością, tak jak średnie miesięczne i roczne roku w IMGW-PIB: dwanaście współczynników ważonych liczbą dni ich miesięcy daje średnio jeden, a sumuje się do 12 tylko wtedy, gdy każdy miesiąc ma tyle samo dni (rok bez luk: około 11,96 przy silnym wezbraniu wiosennym); średnia z dwunastu średnich miesięcznych dawałaby sumę 12
+> - Qbar_m to średnia z dni z wartością miesiąca kalendarzowego m w całym okresie (dni tego miesiąca ze wszystkich lat łącznie), Qbar to średnia ze wszystkich dni z wartością, tak jak średnie miesięczne i średnia roczna danego roku w IMGW-PIB: dwanaście współczynników ważonych liczbą dni ich miesięcy daje średnio jeden, a sumuje się do 12 tylko wtedy, gdy każdy miesiąc ma tyle samo dni (rok bez luk: około 11,96 przy silnym wezbraniu wiosennym); średnia z dwunastu średnich miesięcznych dawałaby sumę 12
 > - dzień bez wartości (NaN) nie wchodzi do żadnej średniej; gdy luki skupiają się w niektórych miesiącach, Qbar przesuwa się ku miesiącom lepiej obserwowanym
 > - miesiące wejściowe są kalendarzowe (styczeń = 1), wyniki są uporządkowane od listopada do października, według miesięcy roku hydrologicznego
 > - przepływ w m³/s lub dowolnej jednostce (współczynniki są bezwymiarowe); tabele Wrzesińskiego podają je w % średniego przepływu rocznego
@@ -758,7 +758,7 @@ Współczynniki dopasowuje się metodą najmniejszych kwadratów do wartości do
 > **Konwencje**
 >
 > - t to dzień roku hydrologicznego minus jeden (1 listopada = 0), P = 365,25 dnia: od 31 października do 1 listopada kąt przesuwa się o 1,25 dnia po roku zwykłym (t = 364) i o 0,25 dnia po roku przestępnym (t = 365)
-> - dzień fazy to dzień roku hydrologicznego, w którego wartości harmonika osiąga maksimum: wartość dnia leży w t = dzień - 1, a dzień fazy to t + 1
+> - dzień fazy to dzień roku hydrologicznego, w którym harmonika osiąga maksimum: wartość dnia leży w t = dzień - 1, a dzień fazy to t + 1
 > - udział harmoniki w wariancji to przyrost R² po dołączeniu jej do dopasowania metodą najmniejszych kwadratów harmonik poprzednich (dopasowania zagnieżdżone, dodatkowa suma kwadratów Drapera i Smitha); dla całkowitej liczby lat równo rozmieszczonych dni harmoniki są ortogonalne, a udział jest równy (n/2) C_k^2 / ((n - 1) s^2) Wilksa; Hydrolog 0.8 wycinał zamiast tego współczynniki z całego dopasowania, co w latach z lukami dawało ujemne udziały
 > - R² = 1 - SSR / SST, gdzie SST to suma kwadratów odchyleń wartości od ich średniej
 > - wartości w dowolnej jednostce (°C w dokumentach): średnia i amplitudy są w tej jednostce
@@ -892,7 +892,7 @@ zależność ta jest bliska funkcji potęgowej (WMO 2010, równ. 1.4; ISO 1100-2
 >
 > | Warunek | Nazwa | Gdy nie jest spełniony | Źródło |
 > |---|---|---|---|
-> | a (max(H) - H0)**b < 1.8e308: przepływ przy każdym stanie jest liczbą float64 | `finite_discharge` | odmowa obliczeń: wzór jest nieokreślony | (źr. 5) |
+> | a (max(H) - H0)**b < 1,8e308: przepływ przy każdym stanie jest liczbą float64 | `finite_discharge` | odmowa obliczeń: wzór jest nieokreślony | (źr. 5) |
 >
 > **Konwencje**
 >
@@ -983,7 +983,7 @@ obejmowały cały zakres stanów (WMO 2010, s. II.1-3).
 >
 > - najmniejsze kwadraty na Q, reszty arytmetyczne wszystkich par z jednakową wagą; WMO-No. 1044 (rozdz. 1.12.2) dopasowuje prostą na papierze logarytmicznym, log Q względem log(H - H0), co daje inną krzywą (sześć pomiarów przepływu z katalogu: b = 1,640 na Q, 1,820 w logarytmach)
 > - ograniczenia a >= 0, b od 0 do 100 (25 razy więcej niż największy wykładnik wiarygodnej krzywej, ADR-0041) i H0 od 1024 rozstępów stanów poniżej najniższego stanu do 2^-30 skali stanów poniżej niego (potęgi dwójki, która sprowadza największe \|H\| do [1/2, 1)), czyli około 5e-7 cm dla stanów rzędu kilku metrów; koniec poszukiwania odległy o mniej niż 10^-3 od ograniczenia b albo, względnie, o mniej niż 10^-3 od najgłębszego ograniczenia H0 nie jest minimum: najmniejsze kwadraty par, w których przepływ rośnie jak funkcja wykładnicza H (pary z dwóch krzywych, kontrola złożona), zmierzają do Q = C exp(k H), granicy krzywej, gdy H0 dąży do minus nieskończoności, a b do plus nieskończoności, i osiągają ograniczenia
-> - poszukiwanie na stanach i przepływach podzielonych dokładnie przez potęgi dwójki sprowadzające ich największe wartości bezwzględne do [1/2, 1) (krzywa jest następnie przeskalowana z powrotem, więc stany w cm albo m i przepływy przeskalowane przez potęgę dwójki dają tę samą krzywą): wartości próbne H0 według WMO-No. 1044 (rozdz. 1.5.4), czyli ograniczenie, `h0_initial` oraz rozstęp stanów razy 2^j poniżej najniższego stanu dla j = -20 do 10; dla każdej z nich najlepsze b, przy a w postaci jawnej, na siatce od 0 do 8 co 0,25 i dalej z mnożnikiem 1,13 do 100, uściślone między sąsiadami najlepszego punktu przez `minimize_scalar` z SciPy (ograniczona metoda Brenta, xatol 1e-12); ln głębokości H0 uściślony tak samo między sąsiadami najlepszej wartości próbnej; następnie `curve_fit` z SciPy od tego końca, metoda trust region reflective w granicach ograniczeń z ftol, xtol i gtol równymi 1e-12 i co najwyżej 10 000 obliczeń funkcji, której koniec zachowuje się tam, gdzie nie jest wyższy
+> - poszukiwanie na stanach i przepływach podzielonych dokładnie przez potęgi dwójki sprowadzające ich największe wartości bezwzględne do [1/2, 1) (krzywa jest następnie przeskalowana z powrotem, więc stany w cm albo m i przepływy przeskalowane przez potęgę dwójki dają tę samą krzywą): wartości próbne H0 według WMO-No. 1044 (rozdz. 1.5.4), czyli ograniczenie, `h0_initial` oraz rozstęp stanów razy 2^j poniżej najniższego stanu dla j = -20 do 10; dla każdej z nich najlepsze b, przy a w postaci jawnej, na siatce od 0 do 8 co 0,25 i dalej z mnożnikiem 1,13 do 100, uściślone między sąsiadami najlepszego punktu przez `minimize_scalar` z SciPy (ograniczona metoda Brenta, xatol 1e-12); ln głębokości H0 uściślony tak samo między sąsiadami najlepszej wartości próbnej; następnie `curve_fit` z SciPy od tego końca, metoda obszaru zaufania z odbiciem (*trust region reflective*) w granicach ograniczeń z ftol, xtol i gtol równymi 1e-12 i co najwyżej 10 000 obliczeń funkcji, której wynik przyjmuje się tylko wtedy, gdy nie ma większej sumy kwadratów reszt niż punkt wyjścia
 > - R2 = 1 - SS_res / SS_tot na Q; s to odchylenie standardowe reszt z dzielnikiem n - 1 (numpy.std, ddof 1)
 > - H, H0 i `h0_initial` w jednej jednostce stanów (cm albo m); a w m³/s na (jednostkę H)^b; Q w m³/s
 >
@@ -1020,7 +1020,7 @@ stanu dawały to samo minimum ([`docs/COMPUTATION_PATHS.md`](../COMPUTATION_PATH
 
 > **Punkt startowy poszukiwania stanu przepływu zerowego krzywej natężenia przepływu** · Hydrolog, wzór grupy B [`rating_curve_start`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
-> **Definicja:** Bez `h0_initial` poszukiwanie zaczyna się od H0 = min(H) - max(1, 0.1 (max(H) - min(H))), poniżej każdego stanu niezależnie od znaku stanów. (źr. 1)
+> **Definicja:** Bez `h0_initial` poszukiwanie zaczyna się od H0 = min(H) - max(1; 0,1 (max(H) - min(H))), poniżej każdego stanu niezależnie od znaku stanów. (źr. 1)
 >
 > **Konwencja:** Co najmniej jedna jednostka stanów (1 cm albo 1 m), więc punkt startowy zależy od jednostki; w teście porównawczym Hydrologa na syntetycznych krzywych starty od 0,1 do 1 rozstępu poniżej najniższego stanu prowadziły do tego samego minimum metody najmniejszych kwadratów.
 >
@@ -1251,7 +1251,7 @@ Hydrologu.
 >
 > | Symbol | Stała | Znaczenie | Wartość | Jednostka | Źródło |
 > |---|---|---|---|---|---|
-> | – | `touch_tolerance` | Różnica sum D + h, poniżej której punkty krzywej są styczne razem | 1·10⁻¹² | – | (źr. 6) |
+> | – | `touch_tolerance` | Różnica sum D + h, poniżej której punkty krzywej uznaje się za styczne jednocześnie | 1·10⁻¹² | – | (źr. 6) |
 >
 > **Konwencje**
 >
@@ -1263,7 +1263,7 @@ Hydrologu.
 > - NTW kończy się w środku najczęstszej klasy, czyli na stanie modalnym (Piątek 1996, s. 98), pierwszej z równych, spośród klas pod punktem styczności; źródło mówi o najdłużej trwającym stanie niskim, a przy histogramie o kilku maksimach o najniższym przegięciu krzywej czasu trwania (s. 94), które może leżeć przy niższym maksimum
 > - górna granica jest granicą klasy, więc jest znana z dokładnością do jednej klasy; źródło bierze klasy co 10 cm, a klasy co 25 cm już zmieniają krzywą (s. 81)
 > - cięciwa kończy się na najwyższym stanie szeregu, więc jedno wyjątkowe wezbranie podnosi górną granicę; źródło brało od 20 do 25 lat (s. 96) i nie podaje najmniejszej długości szeregu
-> - źródło mówi o stanach niskich, średnich i wysokich; nazwy NTW, STW i WTW są Hydrologu
+> - źródło mówi o stanach niskich, średnich i wysokich; nazwy NTW, STW i WTW wprowadza Hydrolog
 > - klasy i liczebności ze specyfikacji `water_level_frequency` (Tier B), stany w cm albo m
 >
 > **Założenia**
@@ -1325,7 +1325,7 @@ każdego dnia; zestawiona z krzywą średnią z wielolecia od razu pokazuje, czy
 
 > **Objętości odpływu dobowe, miesięczne i roczne** · Hydrolog, wzór grupy B [`runoff_volumes`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
-> **Definicja:** objętość dnia V = Q x 86 400 s [m³] dla jego średniego przepływu Q [m³/s]; objętość miesiąca i roku hydrologicznego: suma objętości jego dni z wartością; kompletny: każdy jego dzień ma wartość; średnia objętość roczna z lat kompletnych i średnia objętość każdego miesiąca (od listopada do października) z jego kompletnych miesięcy; objętość skumulowana roku na koniec każdego jego dnia oraz średnia objętości skumulowanych lat kompletnych z ich pierwszych 365 dni (źr. 1)
+> **Definicja:** objętość dnia V = Q x 86 400 s [m³] dla jego średniego przepływu Q [m³/s]; objętość miesiąca i roku hydrologicznego: suma objętości jego dni z wartością; miesiąc lub rok jest kompletny, gdy każdy jego dzień ma wartość; średnia objętość roczna z lat kompletnych i średnia objętość każdego miesiąca (od listopada do października) z jego kompletnych miesięcy; objętość skumulowana roku na koniec każdego jego dnia oraz średnia objętości skumulowanych lat kompletnych z ich pierwszych 365 dni (źr. 1)
 >
 > **Konwencja:** doba trwająca 86 400 s (BIPM 2019, tab. 8, z tabeli jednostek `nogat_formulas`); rok hydrologiczny 1 listopada – 31 października, nazwany rokiem jego końca, liczy 366 dni, gdy obejmuje 29 lutego; dzień, którego wartość jest NaN lub nie jest liczbą skończoną albo którego daty brak, nic nie dodaje i czyni swój miesiąc i rok niekompletnymi; 366. dzień roku przestępnego nie wchodzi do średniej objętości skumulowanej; daty ściśle rosną
 >

@@ -344,10 +344,10 @@ def _isoperimetric() -> Constraint:
 _LENGTH_CONVENTION = (
     "L the straight line from the outlet to the farthest point of the divide (Baścik "
     "2006, p. 21), as WatershedGeometry describes length_km; Hydrograf hands over the "
-    "longest flow path, which is not shorter, so with it the index of elongation is "
-    "smaller (k larger) than with the straight line; Schumm's (1956) L, the longest "
-    "dimension parallel to the main drainage line, and Baścik's Lm, the valley "
-    "length, are other conventions"
+    "longest flow path, which is not shorter, so with it the form factor and the "
+    "elongation ratio are smaller, and the lemniscate ratio larger, than with the "
+    "straight line; Schumm's (1956) L, the longest dimension parallel to the main "
+    "drainage line, and Baścik's Lm, the valley length, are other conventions"
 )
 _PERIMETER_CONVENTION = (
     "P the length of the divide as traced: it grows with the resolution of the map or "

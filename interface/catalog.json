@@ -138,7 +138,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Hydrologiczna grupa gleby (HSG) wg USDA; HSG z danych glebowych liczą komendy grupy `soil`.",
+              "description": "Hydrologiczna grupa gleby (HSG) wg USDA; HSG z danych glebowych liczą polecenia grupy `soil`.",
               "enum": {
                 "A": "Mały potencjał odpływu: zwykle żwir, piasek lub piasek gliniasty bez gęstszej warstwy pod spodem.",
                 "B": "Umiarkowanie mały: zwykle glina piaszczysta.",
@@ -970,7 +970,7 @@
       "function": "szkarpawa.catalog.meta.commands_guide",
       "i18n": {
         "pl": {
-          "description": "Generuje z katalogu angielski przewodnik dla agentów: `agents` to AGENTS.md, `llms` to llms.txt, `agents-md-block` to zwarty blok, który `inject` wstawia do AGENTS.md projektu korzystającego. `output` lub `inject` zapisują plik; opcje jednej komendy daje `commands schema`.",
+          "description": "Generuje z katalogu angielski przewodnik dla agentów: `agents` to AGENTS.md, `llms` to llms.txt, `agents-md-block` to zwarty blok, który `inject` wstawia do AGENTS.md projektu korzystającego. `output` lub `inject` zapisują plik; opcje jednego polecenia daje `commands schema`.",
           "rules": [
             "Pobierz przewodnik raz na sesję; `agents` jest duży.",
             "Dla krótkiego przeglądu użyj `format=llms`.",
@@ -1127,13 +1127,13 @@
       "function": "szkarpawa.catalog.meta.commands_list",
       "i18n": {
         "pl": {
-          "description": "Wylicza komendy narzędzia: nazwę, `operation_id`, opis, rodziny narzędzi MCP, informację, czy komenda tylko czyta, i jej wersję obliczeń. Użyj jej najpierw, by znaleźć komendę; opcje jednej komendy daje `commands schema`, cały przewodnik `commands guide`.",
+          "description": "Wymienia polecenia narzędzia: nazwę, `operation_id`, opis, rodziny narzędzi MCP, informację, czy polecenie tylko czyta, i jego wersję obliczeń. Użyj go najpierw, by znaleźć polecenie; opcje jednego polecenia daje `commands schema`, cały przewodnik `commands guide`.",
           "rules": [
-            "Wywołaj ją najpierw, by wybrać komendę.",
+            "Wywołaj je najpierw, by wybrać polecenie.",
             "Potem wywołaj `commands schema` z `command`, by poznać opcje.",
             "Idź za `page.next_cursor`, dopóki `page.truncated` jest prawdą."
           ],
-          "summary": "Wylistuj komendy katalogu: nazwa, operation_id i opis."
+          "summary": "Wymień polecenia katalogu: nazwa, operation_id i opis."
         }
       },
       "name": "commands list",
@@ -1147,7 +1147,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Liczba komend na jednej stronie.",
+              "description": "Liczba poleceń na jednej stronie.",
               "label": "Liczba pozycji na stronie"
             }
           },
@@ -1223,12 +1223,12 @@
       "function": "szkarpawa.catalog.meta.commands_schema",
       "i18n": {
         "pl": {
-          "description": "Zwraca dokument `hydrolog-commands/1`: opcje z typami, jednostkami, zakresami i znaczeniami wartości, schemat wyniku, wersję obliczeń, skutki, zasady, przykłady i błędy. Z `command` dotyczy jednej komendy i podaje sprawdzane przez nią zakresy typowe (`typical_ranges`); bez niego katalog jest podzielony na strony (`limit`, `cursor`). Do wyboru komendy służy `commands list`.",
+          "description": "Zwraca dokument `hydrolog-commands/1`: opcje z typami, jednostkami, zakresami i znaczeniami wartości, schemat wyniku, wersję obliczeń, skutki, zasady, przykłady i błędy. Z `command` dotyczy jednego polecenia i podaje sprawdzane przez nie zakresy typowe (`typical_ranges`); bez `command` katalog jest podzielony na strony (`limit`, `cursor`). Do wyboru polecenia służy `commands list`.",
           "rules": [
-            "Podaj `command`, by dostać jedną komendę zamiast strony katalogu.",
+            "Podaj `command`, by dostać jedno polecenie zamiast strony katalogu.",
             "Nazwy opcji, jednostki, zakresy i znaczenia wartości czytaj z `options`."
           ],
-          "summary": "Zwróć opcje, wynik i zasady jednej komendy albo strony katalogu."
+          "summary": "Zwróć opcje, wynik i zasady jednego polecenia albo strony katalogu."
         }
       },
       "name": "commands schema",
@@ -1242,7 +1242,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Nazwa komendy (`commands list`) albo jej operation_id (`hydrolog_commands_list`); pominięta: strona całego katalogu.",
+              "description": "Nazwa polecenia (`commands list`) albo jego operation_id (`hydrolog_commands_list`); pominięta: strona całego katalogu.",
               "label": "Polecenie"
             }
           },
@@ -1256,7 +1256,7 @@
           "description": "Most commands on one page; a page also ends before 20,000 characters.",
           "i18n": {
             "pl": {
-              "description": "Najwięcej komend na jednej stronie; strona kończy się też przed 20 tys. znaków.",
+              "description": "Najwięcej poleceń na jednej stronie; strona kończy się też przed 20 tys. znaków.",
               "label": "Liczba pozycji na stronie"
             }
           },
@@ -3498,7 +3498,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Plik JSON z parametrami zlewni (format `WatershedParameters.to_json()`, np. z Hydrografu); zamiast `watershed`.",
+              "description": "Plik JSON z parametrami zlewni (format `WatershedParameters.to_json()`, np. z Hydrografa); zamiast `watershed`.",
               "label": "Plik zlewni"
             }
           },
@@ -5984,7 +5984,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Plik CSV (przecinek lub średnik, wiersz nagłówka) albo JSON z hydrogramem dopływu: `output` komendy `route` albo dowolna tabela z kolumną czasu i przepływu. Kolumny wskazują `time_column` i `value_column`.",
+              "description": "Plik CSV (przecinek lub średnik, wiersz nagłówka) albo JSON z hydrogramem dopływu: `output` polecenia `route` albo dowolna tabela z kolumną czasu i przepływu. Kolumny wskazują `time_column` i `value_column`.",
               "label": "Plik wejściowy"
             }
           },
@@ -6058,7 +6058,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Plik CSV z hydrogramem odpływu (`time_min`, `discharge_m3_per_s`), który czyta każda komenda `route`; bez niego szereg jest w wyniku. Istniejący plik jest zastępowany tylko z `force`; nie może być `input_file`.",
+              "description": "Plik CSV z hydrogramem odpływu (`time_min`, `discharge_m3_per_s`), który czyta każde polecenie `route`; bez niego szereg jest w wyniku. Istniejący plik jest zastępowany tylko z `force`; nie może być `input_file`.",
               "label": "Plik wynikowy"
             }
           },
@@ -6198,7 +6198,7 @@
           "description": "Metoda lagu (jak w HEC-HMS): odpływ to dopływ po `lag_min`, bez tłumienia; dla krótkich odcinków o znanym czasie przepływu. Dopływ to hydrogram w stałym kroku; oś czasu jest wydłużana, aż odpływ się ustabilizuje. Zwraca szczyty, objętości, bilans i szereg.",
           "rules": [
             "Podaj hydrogram w treści albo jako `input_file`, w stałym kroku.",
-            "Dodaj `output`, by zapisać odpływ jako CSV czytany przez każdą komendę `route`.",
+            "Dodaj `output`, by zapisać odpływ jako CSV czytany przez każde polecenie `route`.",
             "Czytaj `notices`: `tail_extended` to czas dodany po dopływie."
           ],
           "summary": "Przeprowadź hydrogram metodą lagu: odpływ to dopływ przesunięty w czasie."
@@ -6299,7 +6299,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Plik CSV (przecinek lub średnik, wiersz nagłówka) albo JSON z hydrogramem dopływu: `output` komendy `route` albo dowolna tabela z kolumną czasu i przepływu. Kolumny wskazują `time_column` i `value_column`.",
+              "description": "Plik CSV (przecinek lub średnik, wiersz nagłówka) albo JSON z hydrogramem dopływu: `output` polecenia `route` albo dowolna tabela z kolumną czasu i przepływu. Kolumny wskazują `time_column` i `value_column`.",
               "label": "Plik wejściowy"
             }
           },
@@ -6373,7 +6373,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Plik CSV z hydrogramem odpływu (`time_min`, `discharge_m3_per_s`), który czyta każda komenda `route`; bez niego szereg jest w wyniku. Istniejący plik jest zastępowany tylko z `force`; nie może być `input_file`.",
+              "description": "Plik CSV z hydrogramem odpływu (`time_min`, `discharge_m3_per_s`), który czyta każde polecenie `route`; bez niego szereg jest w wyniku. Istniejący plik jest zastępowany tylko z `force`; nie może być `input_file`.",
               "label": "Plik wynikowy"
             }
           },
@@ -6711,7 +6711,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Plik CSV (przecinek lub średnik, wiersz nagłówka) albo JSON z hydrogramem dopływu: `output` komendy `route` albo dowolna tabela z kolumną czasu i przepływu. Kolumny wskazują `time_column` i `value_column`.",
+              "description": "Plik CSV (przecinek lub średnik, wiersz nagłówka) albo JSON z hydrogramem dopływu: `output` polecenia `route` albo dowolna tabela z kolumną czasu i przepływu. Kolumny wskazują `time_column` i `value_column`.",
               "label": "Plik wejściowy"
             }
           },
@@ -6785,7 +6785,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Plik CSV z hydrogramem odpływu (`time_min`, `discharge_m3_per_s`), który czyta każda komenda `route`; bez niego szereg jest w wyniku. Istniejący plik jest zastępowany tylko z `force`; nie może być `input_file`.",
+              "description": "Plik CSV z hydrogramem odpływu (`time_min`, `discharge_m3_per_s`), który czyta każde polecenie `route`; bez niego szereg jest w wyniku. Istniejący plik jest zastępowany tylko z `force`; nie może być `input_file`.",
               "label": "Plik wynikowy"
             }
           },
@@ -7070,7 +7070,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Plik CSV (przecinek lub średnik, wiersz nagłówka) albo JSON z hydrogramem dopływu: `output` komendy `route` albo dowolna tabela z kolumną czasu i przepływu. Kolumny wskazują `time_column` i `value_column`.",
+              "description": "Plik CSV (przecinek lub średnik, wiersz nagłówka) albo JSON z hydrogramem dopływu: `output` polecenia `route` albo dowolna tabela z kolumną czasu i przepływu. Kolumny wskazują `time_column` i `value_column`.",
               "label": "Plik wejściowy"
             }
           },
@@ -7147,7 +7147,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Plik CSV z hydrogramem odpływu (`time_min`, `discharge_m3_per_s`), który czyta każda komenda `route`; bez niego szereg jest w wyniku. Istniejący plik jest zastępowany tylko z `force`; nie może być `input_file`.",
+              "description": "Plik CSV z hydrogramem odpływu (`time_min`, `discharge_m3_per_s`), który czyta każde polecenie `route`; bez niego szereg jest w wyniku. Istniejący plik jest zastępowany tylko z `force`; nie może być `input_file`.",
               "label": "Plik wynikowy"
             }
           },
@@ -7552,7 +7552,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Plik CSV (przecinek lub średnik, wiersz nagłówka) albo JSON z hydrogramem dopływu: `output` komendy `route` albo dowolna tabela z kolumną czasu i przepływu. Kolumny wskazują `time_column` i `value_column`.",
+              "description": "Plik CSV (przecinek lub średnik, wiersz nagłówka) albo JSON z hydrogramem dopływu: `output` polecenia `route` albo dowolna tabela z kolumną czasu i przepływu. Kolumny wskazują `time_column` i `value_column`.",
               "label": "Plik wejściowy"
             }
           },
@@ -7626,7 +7626,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Plik CSV z hydrogramem odpływu (`time_min`, `discharge_m3_per_s`), który czyta każda komenda `route`; bez niego szereg jest w wyniku. Istniejący plik jest zastępowany tylko z `force`; nie może być `input_file`.",
+              "description": "Plik CSV z hydrogramem odpływu (`time_min`, `discharge_m3_per_s`), który czyta każde polecenie `route`; bez niego szereg jest w wyniku. Istniejący plik jest zastępowany tylko z `force`; nie może być `input_file`.",
               "label": "Plik wynikowy"
             }
           },
@@ -8235,7 +8235,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Katalog na hydrogram każdego wybranego węzła, `hydrolog_node-hydrograph_<id>.csv` (`time_min`, `discharge_m3_per_s`), który czyta każda komenda `route`; tworzony, jeśli go brak. Bez niego hydrogramy są w wyniku. Istniejący plik jest zastępowany tylko z `force`; żaden plik nie może być plikiem wejściowym, a katalog nie może leżeć w magazynie innego narzędzia Nogat.",
+              "description": "Katalog na hydrogram każdego wybranego węzła, `hydrolog_node-hydrograph_<id>.csv` (`time_min`, `discharge_m3_per_s`), który czyta każde polecenie `route`; tworzony, jeśli go brak. Bez niego hydrogramy są w wyniku. Istniejący plik jest zastępowany tylko z `force`; żaden plik nie może być plikiem wejściowym, a katalog nie może leżeć w magazynie innego narzędzia Nogat.",
               "label": "Katalog wyników"
             }
           },
@@ -12821,10 +12821,10 @@
       "function": "hydrolog.operations.uh_clark",
       "i18n": {
         "pl": {
-          "description": "Hydrogram jednostkowy Clarka (1945): translacja czas–powierzchnia i zbiornik liniowy, w m3/s na mm. Stosuj z tc z komendy `tc` i R. Nie do kształtów Nasha ani Snydera. Opad D krótszy od kroku działa jak D = krok.",
+          "description": "Hydrogram jednostkowy Clarka (1945): translacja czas–powierzchnia i zbiornik liniowy, w m3/s na mm. Stosuj z tc z polecenia `tc` i R. Nie do kształtów Nasha ani Snydera. Opad D krótszy od kroku działa jak D = krok.",
           "rules": [
             "Podaj dokładnie jedną z opcji r_min i r_tc_ratio.",
-            "Podaj tc_min w minutach, z komendy `tc`.",
+            "Podaj tc_min w minutach, z polecenia `tc`.",
             "Krok timestep_min najwyżej 2 R, inaczej validation_error.",
             "Sprawdź `notices` w wyniku."
           ],
@@ -13494,9 +13494,9 @@
       "function": "hydrolog.operations.uh_scs",
       "i18n": {
         "pl": {
-          "description": "Bezwymiarowy hydrogram jednostkowy SCS (NRCS, NEH 630 rozdz. 16) w m3/s na mm. Stosuj, gdy znany jest czas koncentracji tc (z komendy `tc`). Nie do hydrogramu odpływu (`hydrograph generate`). Kształt z tablicy; krok jest zarazem czasem trwania opadu jednostkowego.",
+          "description": "Bezwymiarowy hydrogram jednostkowy SCS (NRCS, NEH 630 rozdz. 16) w m3/s na mm. Stosuj, gdy znany jest czas koncentracji tc (z polecenia `tc`). Nie do hydrogramu odpływu (`hydrograph generate`). Kształt z tablicy; krok jest zarazem czasem trwania opadu jednostkowego.",
           "rules": [
-            "Podaj tc_min w minutach, z komendy `tc`.",
+            "Podaj tc_min w minutach, z polecenia `tc`.",
             "Rzędne odczytuj w m3/s na mm opadu efektywnego.",
             "Sprawdź `notices` w wyniku."
           ],

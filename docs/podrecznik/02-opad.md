@@ -145,7 +145,7 @@ zrezygnował z niej przy mapach PMAXTP, bo wiele punktów pomiarowych leży w te
 >
 > **Konwencje**
 >
-> - wysokości w mm, powierzchnie w km² (każda jedna jednostka daje tę samą średnią)
+> - wysokości w mm, powierzchnie w km² (dowolna wspólna jednostka daje tę samą średnią)
 > - wagi to powierzchnie podzielone przez ich sumę: KZGW (2017, wzór 2.1) dzieli przez powierzchnię zlewni, co daje to samo, gdy wieloboki pokrywają zlewnię
 > - wieloboki są dane; ich wyznaczenie nie należy do wzoru
 >
@@ -206,8 +206,8 @@ a pojedynczy punkt w `--target-x` i `--target-y`.
 >
 > **Konwencje**
 >
-> - współrzędne w metrach jednego układu odwzorowania (w Polsce EPSG:2180); wagi zależą tylko od stosunków odległości, więc każda jedna jednostka daje to samo oszacowanie, z wyjątkiem progu, poniżej którego posterunek leży w punkcie, 1e-10 jednostki
-> - używa się każdego podanego posterunku: najbliższy posterunek w każdej ćwiartce i największa odległość z HEC-HMS to wybory wywołującego; posterunki leżące w punkcie dzielą go między siebie po równo
+> - współrzędne w metrach jednego układu odwzorowania (w Polsce EPSG:2180); wagi zależą tylko od stosunków odległości, więc dowolna wspólna jednostka daje to samo oszacowanie, z wyjątkiem progu, poniżej którego posterunek leży w punkcie, 1e-10 jednostki
+> - używa się każdego podanego posterunku: najbliższy posterunek w każdej ćwiartce i największa odległość z HEC-HMS to wybory wywołującego; posterunki leżące w tym samym miejscu co punkt mają w nim równe wagi
 > - wagi liczy się z ln d względem najbliższego posterunku, więc d**-p ani nie przekracza zakresu float, ani nie zanika do sumy zerowej
 >
 > **Zgodność z obserwacjami według źródeł:** brak: źródła podają metodę bez statystyki błędu; HEC-HMS stosuje ją w prognozach w czasie rzeczywistym
@@ -284,7 +284,7 @@ umowną, dla której średnia granic równa się oszacowanemu opadowi pasa ([ADR
 >
 > **Konwencje**
 >
-> - wysokości w mm, powierzchnie w km² (każda jedna jednostka daje tę samą średnią, więc także udziały w powierzchni zlewni)
+> - wysokości w mm, powierzchnie w km² (dowolna wspólna jednostka daje tę samą średnią, więc także udziały w powierzchni zlewni)
 > - opad pasa to średnia jego dwóch izohiet (KZGW 2017, wzór 2.2); pas skrajny dostaje granicę umowną, dla której ta średnia równa się oszacowanemu dla niego opadowi (Chow i in. 1988, rys. 3.4.3c: granice 0 i 56 mm dla 5 i 53 mm)
 > - powierzchnie dzieli się przez ich sumę, czyli powierzchnię zlewni, gdy pasy ją pokrywają
 >
