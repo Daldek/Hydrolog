@@ -316,7 +316,7 @@ export default function Statistics() {
     // file's, the hand-off's subject; none pasted), the missing values left out and the
     // years of a file's maxima
     const series = {
-      call: callOptions(sent, file, state.values),
+      call: callOptions(sent, file, state.values, read ? read.series : null),
       name: file ? file.name : null,
       handoff: Boolean(file && file.kind === "handoff"),
       missing: read ? read.series.missing : null,

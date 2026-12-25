@@ -1419,7 +1419,7 @@
     },
     {
       "check": null,
-      "computation_version": 3,
+      "computation_version": 4,
       "description": "Design hydrograph from a hyetograph or rainfall series, SCS-CN and a unit hydrograph (`uh_model`). Catchment: a watershed or `area_km2` + `cn`. Not for observed series (Obserwator) or losses only (`scs effective`). Returns peak, volume, balance, series.",
       "effects": {
         "destructive": false,
@@ -3372,7 +3372,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Order river network segments (Strahler or Shreve) and give per order the number and lengths of streams, not segments (a stream ends at a junction with an equal or higher order), and Horton's bifurcation and length ratios (Strahler only); with `area_km2` drainage density and stream frequency (Strahler streams/km2). Cycles, unknown ids and braids are errors.",
       "effects": {
         "destructive": false,
@@ -3897,7 +3897,7 @@
     },
     {
       "check": null,
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "Hyetograph of a duration and step: depth and intensity per step. Block, triangular and Beta spread `total_mm`; Euler II (ATV-DVWK-A 118) is built from the depth-duration curve of one probability. Design rainfall for `scs effective` or `hydrograph generate`. Parameters of another type are rejected.",
       "effects": {
         "destructive": false,
@@ -4151,7 +4151,7 @@
     },
     {
       "check": "report generate",
-      "computation_version": 3,
+      "computation_version": 4,
       "description": "Compute the hydrograph exactly like `hydrograph generate` (same options) and write a Polish Markdown report with formulas, tables and the water balance to `output`; without `output` the result carries its text as `markdown`. Use for documentation; for the numbers only use `hydrograph generate`. Tables are cut to `max_table_rows`.",
       "effects": {
         "destructive": true,
@@ -5472,7 +5472,7 @@
     },
     {
       "check": "route cascade",
-      "computation_version": 4,
+      "computation_version": 5,
       "description": "Cascade of n equal linear reservoirs S = K O. The outflow is the exact response to the inflow, linear between ordinates, for any time step and without sub-steps; n need not be whole. Time scale: `k_min`, or `length_km` with `celerity_m_per_s` (K = L/(n c)). Returns peaks, volumes, balance and the series.",
       "effects": {
         "destructive": true,
@@ -5813,7 +5813,7 @@
     },
     {
       "check": "route lag",
-      "computation_version": 4,
+      "computation_version": 5,
       "description": "Lag routing (as in HEC-HMS): the outflow is the inflow `lag_min` later, without attenuation; for short reaches with a known travel time. The inflow is a regular-step hydrograph; the time axis is extended until the outflow has settled. Returns peaks, volumes, balance and the series.",
       "effects": {
         "destructive": true,
@@ -6104,7 +6104,7 @@
     },
     {
       "check": "route level-pool",
-      "computation_version": 4,
+      "computation_version": 5,
       "description": "Level-pool routing (modified Puls, NEH-630 ch. 17) through a reservoir or reach given by a storage-outflow table, inline (`storage_m3`, `outflow_m3_per_s`, `stage_m`) or `rating_file`; `subreaches` sets sub-reaches. A step above 2·min(dS/dO)/subreaches is divided. Returns peaks, volumes, balance, series.",
       "effects": {
         "destructive": true,
@@ -6484,7 +6484,7 @@
     },
     {
       "check": "route muskingum",
-      "computation_version": 4,
+      "computation_version": 5,
       "description": "Muskingum routing (as in HEC-HMS): S = K[X I + (1-X) O] over `subreaches` equal sub-reaches of K/N. Default N = K/step; the weights must stay non-negative, |2KX| <= step <= 2K(1-X), else the step is divided (`substeps_added`). Returns peaks, volumes, balance and the series.",
       "effects": {
         "destructive": true,
@@ -6818,7 +6818,7 @@
     },
     {
       "check": "route muskingum-cunge",
-      "computation_version": 4,
+      "computation_version": 5,
       "description": "Muskingum-Cunge with constant coefficients (NRCS NEH-630 ch. 17): K = dx/c, X = (1 - Q/(T S0 c dx))/2 over ceil(L/dx_c) steps, X may be negative. Q is the inflow peak unless `reference_discharge_m3_per_s` is given.",
       "effects": {
         "destructive": true,
@@ -7258,7 +7258,7 @@
     },
     {
       "check": "route network",
-      "computation_version": 4,
+      "computation_version": 5,
       "description": "Routes subcatchment discharges down reaches (lag, Muskingum, Muskingum-Cunge, cascade, level pool), reservoirs and junctions to one outlet. The network is `hydrolog-network/1`; discharges are inline, in `inflows_file` or made from rain. Gives peaks and volumes per node.",
       "effects": {
         "destructive": true,
