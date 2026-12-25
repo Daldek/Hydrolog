@@ -67,6 +67,14 @@ export const notices = {
       partial: ["Szereg nie podaje jednostki: jego wartości przyjęto w {unit}, jednostce polecenia."],
       plain: "Szereg nie podaje jednostki: jego wartości przyjęto w jednostce polecenia.",
     },
+    step_not_of_the_file: {
+      text: "Opad przyjęto w krokach po {timestep_min} min, ale według kolumny {column} nie wszystkie wiersze pliku są tak odległe (mediana kroku {file_step_min} min).",
+      plain: "Wiersze pliku mają inny krok niż przyjęty krok czasowy albo przerwę.",
+    },
+    step_of_the_file: {
+      text: "Opad przyjęto w krokach po {timestep_min} min: takie odstępy mają wiersze pliku według kolumny {column}.",
+      plain: "Krok opadu wzięto z odstępu wierszy pliku.",
+    },
     reference_level_not_computed: {
       text: "Krzywa okresów {periods} nie daje skończonego stanu wody przy przepływie odniesienia {reference_discharge_m3s} m³/s: ich stan przy przepływie odniesienia jest pusty.",
       plain: "Krzywa niektórych okresów nie daje skończonego stanu wody przy przepływie odniesienia: ich stan przy tym przepływie jest pusty.",

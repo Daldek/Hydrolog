@@ -3537,8 +3537,7 @@
             "type": "number"
           },
           "timestep_min": {
-            "default": 5.0,
-            "description": "Time step [min]; > 0; default 5. The step of the design hyetograph, the precipitation series, the unit hydrograph and the result.",
+            "description": "Time step [min]; > 0; default the step of the rows of `input_file` when the file has a column of times (`time_min`, `time`, `date`, `datetime`), else 5. The step of the design hyetograph, the precipitation series, the unit hydrograph and the result.",
             "exclusiveMinimum": 0,
             "type": "number"
           },
@@ -6635,8 +6634,7 @@
             "type": "number"
           },
           "timestep_min": {
-            "default": 5.0,
-            "description": "Time step [min]; > 0; default 5. The step of the design hyetograph, the precipitation series, the unit hydrograph and the result.",
+            "description": "Time step [min]; > 0; default the step of the rows of `input_file` when the file has a column of times (`time_min`, `time`, `date`, `datetime`), else 5. The step of the design hyetograph, the precipitation series, the unit hydrograph and the result.",
             "exclusiveMinimum": 0,
             "type": "number"
           },

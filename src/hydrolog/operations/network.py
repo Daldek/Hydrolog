@@ -276,6 +276,7 @@ def _file_records(path: str | os.PathLike[str]) -> tuple[Path, list[dict[str, An
         field: table.resolve_column(field, option="segments_file")
         for field in ("segment_id", "upstream_ids", "length_km")
     }
+    table.refuse_thousands(names["length_km"])
     records = [
         {field: table.data[column][row] for field, column in names.items()}
         for row in range(table.n_rows)

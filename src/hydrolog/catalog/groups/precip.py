@@ -275,7 +275,7 @@ COMMANDS: tuple[Command, ...] = (
                 },
             },
         ),
-        computation_version=2,
+        computation_version=3,
     ),
     Command(
         name="precip areal",
@@ -598,6 +598,6 @@ COMMANDS: tuple[Command, ...] = (
                 "area_fractions": [0.3, 0.5, 0.2],
             },
         ),
-        computation_version=1,
+        computation_version=2,
     ),
 )
