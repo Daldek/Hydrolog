@@ -209,7 +209,7 @@ liniowy.
 
 <!-- /spec:mann_kendall -->
 
-**Polecenie.** Szereg podaje się w pliku albo wprost (`--values`, z latami w `--years`):
+**Polecenie.** Szereg podaje się w pliku albo wprost (`--values`, z latami w `--value-years`):
 
 ```bash
 statystyk series trend --input-file wartosci_roczne.csv --value-column Qmax --year-column year --alpha 0.05
@@ -247,7 +247,7 @@ wartości z przybliżenia normalnego z poprawką na ciągłość (Gilbert 1987, 
 <!-- /spec:trend_decision -->
 
 **Zakres stosowania.** Wartości roczne, niezależne, w kolejności czasowej, po jednej na rok; brakujące lata nie
-zmieniają testu (liczy się tylko kolejność), ale z latami (`--years` albo `--year-column`) nachylenie Sena jest liczone
+zmieniają testu (liczy się tylko kolejność), ale z latami (`--value-years` albo `--year-column`) nachylenie Sena jest liczone
 na rok, a bez nich na krok szeregu:
 
 <!-- spec:trend_times -->

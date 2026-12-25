@@ -461,8 +461,8 @@ hydrolog cn lookup --hsg B --land-cover pasture
   cn:                69
   ...
   condition_applied: fair
-Uwagi:
-  [informacja] condition_defaulted: No hydrologic condition given for 'pasture': 'fair' was used.
+
+Informacja (condition_defaulted): Nie podano stanu hydrologicznego dla 'pasture': przyjęto 'fair'.
 ```
 
 a uprawy rzędowe bez stanu są odrzucane, bo TR-55 nie ma dla nich stanu średniego:
@@ -473,7 +473,8 @@ hydrolog cn lookup --hsg B --land-cover row_crops
 
 ```text
 Błąd (validation_error): Nieprawidłowe dane wejściowe
-  TR-55 gives 'row_crops' in the conditions ['poor', 'good'] only: give one of them
+  Brak wymaganej opcji --condition
+Podpowiedź: Podaj --condition; wszystkie opcje: --help
 ```
 
 Rozrzut CN jednego pokrycia między stanami pokazuje `cn range`; dla lasu:
@@ -957,7 +958,7 @@ gliniastego, a łagodniejszy dla glin ilastych i pylasto-ilastych (ramka).
 **Glina, pył gliniasty i pył należą do grupy C od wersji 2 tablicy; do Hydrologu 0.16.0 włącznie
 miały grupę B** ([ADR-0088](../decisions/0088-loam-silt-loam-and-silt-are-soil-group-c.md)). To gleby
 Karpat, lessów i części glin zwałowych, według SoilGrids ok. 22 % powierzchni Polski. CN rośnie tam
-o 8–15 na polach, łąkach i w lasach; ile to znaczy dla odpływu, pokazuje przykład z podrozdziału 3.6.
+o 7–15 na polach, łąkach i w lasach; ile to znaczy dla odpływu, pokazuje przykład z podrozdziału 3.6.
 Rastry grup i liczby CN policzone wcześniej trzeba policzyć od nowa.
 
 Samo uziarnienie nie mówi o strukturze gleby. NEH 630 (s. 7-2) dopuszcza grupę B dla gliny, pyłu
