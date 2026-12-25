@@ -35,6 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A person at the command line reads the errors and the notices in Polish or English (`--lang`). Notices go to stderr.
 - **The notices of the routing models have their numbers in `details`**: `tail_extended` (`extension_min`), `tail_truncated`, `lag_interpolated`, `timestep_refined`, `substeps_added`, `subreaches_adjusted`, `accuracy_limit` and `diffusion_dominated`. In `route network` a warning of Hydrolog of a node has its details beside `node_id`. A few messages are worded anew. `computation_version` 5 of `route lag`, `muskingum`, `muskingum-cunge`, `cascade`, `level-pool` and `network`; the hydrographs are the same. `--json` is one compact line.
 - **A range warning of a node in `route network` says in `details` what is out of range**: `method`, `parameter`, `field`, `value`, `minimum` and `maximum` beside `node_id`, for `outside_applicability` and `outside_unverified_range`. They were in the English `message` alone, so a page could not name the parameter and `--lang pl` showed English. `computation_version` 6 of `route network`; no value of a hydrograph changes.
+- `computation_version` of the six commands of `route` is 6: their notices changed, no value did.
 - No result changes: every value of the reference corpus is the one recorded before.
 
 ### Fixed
@@ -42,8 +43,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The JSON of Obserwator's `series export --format json` (`obserwator-series-export/1`) loads
   as its CSV does, with the units and the providers' lines. The options said „CSV or JSON” of
   that export, but its JSON was refused (`data_error`, `shape`).
-What a file says against its use is no longer passed over ([ADR-0092](decisions/0092-what-a-file-says-against-its-use.md)). Every release so far did:
-
 - The command that installs a missing extra (`raster`, `viz`, …) is right in a development version too: it
   names the commit that is installed, or `uv sync --all-extras` in a checkout; it named the
   tag of a release that did not exist.
