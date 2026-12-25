@@ -1,15 +1,15 @@
-"""The hand-off envelope ``nogat-handoff/1`` the GUI writes and reads.
+"""The payloads of the hand-off envelope ``nogat-handoff/1`` compute as recorded.
 
 ``handoff-1`` is Nogat's schema, which Szkarpawa ships unchanged
 (:mod:`szkarpawa.schemas`); Hydrolog never defines the envelope. Its examples
 validate, and so do their payloads against ``hydrolog-network/1``, which the envelope
 leaves to its owner. The first, the complete form, gives the result it
 records, and its one subcatchment computes as ``hydrograph generate`` computes the
-options it maps to: the equivalence by which Hydrogram zlewni writes and reads a
-hand-off. The second, a network of Hydrograf with the origin of each node
-(``node_provenance``), names only nodes of its
-payload, and its payload lacks only the section of its reach, which Hydrograf leaves to
-the person in Sieć (Manning's n and the bottom width).
+options it maps to: the equivalence by which a page of one watershed writes and reads
+a hand-off. The second, a network of Hydrograf with the origin of each node
+(``node_provenance``), names only nodes of its payload, and its payload lacks only the
+section of its reach, which Hydrograf leaves to the person (Manning's n and the bottom
+width).
 """
 
 import json
@@ -30,8 +30,8 @@ SCHEMA: dict[str, Any] = load("handoff-1")
 EXAMPLES: list[dict[str, Any]] = SCHEMA["examples"]
 # The options of `hydrograph generate` a subcatchment's `runoff` and `rainfall` hold.
 NOT_OPTIONS = {"model", "kind"}
-# A network written before Hydrolog 0.11.1 names the shape `hietogram_type`, which the
-# GUI reads as the option `hyetograph_type` (`web/src/handoff/mapping.js`, ADR-0077).
+# A network written before Hydrolog 0.11.1 names the shape `hietogram_type`, today the
+# option `hyetograph_type` (ADR-0077).
 FORMER_OPTIONS = {"hietogram_type": "hyetograph_type"}
 
 

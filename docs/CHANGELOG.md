@@ -66,6 +66,11 @@ What a file says against its use is no longer passed over ([ADR-0092](decisions/
   called itself 0.17.1, a release it is not. The install commands of the documents name the
   last release until the next one.
 
+### Removed
+
+- **BREAKING: the web GUI** ([ADR-0089](decisions/0089-the-web-gui-leaves-hydrolog.md)): the command `gui serve` with its operation `gui_serve` and `hydrolog-gui-serve/1`, the package `hydrolog.gui` with `create_app`, the page and its guide, its routes beside `/api/v1` (`api/terms`, `api/feedback`, `api/stats/…`, `api/admin/…`, `terms.html`, `statystyk/api/v1/…`), the reports, the daily totals, the admin panel, the regulamin and the credential `HYDROLOG_ADMIN_API_KEY`. The CLI, Python, MCP and `hydrolog server` with its routes are unchanged. **Migration:** the page is served by Latarnik, the front of a deployment, at the public address it had; it calls `hydrolog server` and `statystyk server` ([USAGE](USAGE.md#8-the-web-page)). A deployment runs `hydrolog server` in place of `hydrolog gui serve`, moves the reports and totals (`feedback.sqlite3`, `stats.jsonl` in `<data_dir>/hydrolog/`) to Latarnik before the upgrade and then deletes them with `keys/hydrolog-admin-api.key`; `[nogat] gui` and `[nogat.operator]` are no longer read. A program that mounted `hydrolog.gui.create_app` calls `hydrolog server`. On one computer, use the command line, Python or MCP.
+- **BREAKING: the extra `gui`**: install `hydrolog[server]` for `hydrolog server`.
+
 ## [0.17.1] - 2026-12-25
 
 A patch for those who compute from files whose columns are in other units than Hydrolog's own, for example a rating file in l/s or a hydrograph with its times in hours. Hydrolog took such numbers as if they were in its own unit, most often without a word, and the result was wrong.

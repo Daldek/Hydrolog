@@ -66,7 +66,6 @@ katalogu oraz rozdziały, których przykłady je uruchamiają. Kreska oznacza po
 | `hydrolog report generate` | Utwórz raport obliczeniowy hydrogramu projektowego w Markdown. | [12](12-studia-przypadkow.md) |
 | `hydrolog view attribution` | Podaj wiersze, których wymagają regulaminy dostawców danych, i wiersze wycofane. | – |
 | `hydrolog config show` | Pokaż obowiązujące ustawienia narzędzia i źródło każdego. | – |
-| `hydrolog gui serve` | Uruchom przeglądarkowy interfejs Hydrologa na tym komputerze. | – |
 | `hydrolog commands batch` | Uruchom wywołania katalogu (plik JSON Lines albo podane wprost) w jednym procesie. | [12](12-studia-przypadkow.md) |
 | `hydrolog commands guide` | Wygeneruj z katalogu przewodnik (AGENTS.md, llms.txt, blok) dla agentów. | – |
 | `hydrolog commands list` | Wylistuj komendy katalogu: nazwa, operation_id i opis. | – |

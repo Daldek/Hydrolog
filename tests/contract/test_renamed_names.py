@@ -4,8 +4,7 @@ Hydrolog 0.11.1 renamed every public name that held the Polish word ``hietogram`
 (ADR-0077; Nogat ECO-101) and 0.12.0 removed the old names, all but the field
 ``hietogram_type`` of a design rainfall in ``hydrolog-network/1``: people keep their
 network documents, so it is read as ``hyetograph_type`` with the notice ``deprecated``,
-which names no version that removes it, and Hydrolog writes only the new name. The
-GUI's old addresses are tested in ``tests/e2e``.
+which names no version that removes it, and Hydrolog writes only the new name.
 """
 
 from __future__ import annotations

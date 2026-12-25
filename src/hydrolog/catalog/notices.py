@@ -2,7 +2,7 @@
 
 Every notice that Hydrolog puts in a ``hydrolog-result/1`` envelope has a code listed
 here with its level, its English template and the keys of its ``details``, so that a
-client can word each notice by its code (the GUI in Polish) and fall back to the
+client can word each notice by its code (a page in Polish) and fall back to the
 English ``message``, which is :meth:`~szkarpawa.NoticeSpec.message` of the details.
 :data:`NOTICES` is the framework's registry (:data:`szkarpawa.FRAMEWORK_NOTICES`: the
 warnings of Nogat's computation standard, ``deprecated``, the notices of the REST
