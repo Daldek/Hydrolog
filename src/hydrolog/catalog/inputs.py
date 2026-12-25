@@ -69,7 +69,8 @@ Numbers are read from ``12.5`` or ``12,5`` (decimal comma); an empty cell, ``NaN
 ``NA``, ``N/A``, ``null`` and ``none`` are missing values (``NaN``). A column name is
 matched exactly or, when unique, by its name without the ``[unit]`` suffix (``Q``
 finds ``Q [m3/s]``). A default column whose unit suffix changed is found by its present
-name (``discharge_m3_per_s``) or by the old one (``discharge_m3s``). Dates are ISO
+name (``discharge_m3_per_s``) or by the old one (``discharge_m3s``), with its unit or
+without it (``discharge_m3_per_s [m3/s]``). Dates are ISO
 ``YYYY-MM-DD`` (a midnight time part is ignored) and must be strictly increasing in a
 series; so must the years of annual values without dates, whole numbers.
 
@@ -698,11 +699,12 @@ class Table:
     def given_name(self, name: str) -> str:
         """Return the name a renamed column has here: the present one, else ``name``.
 
-        ``discharge_m3s`` is ``discharge_m3_per_s`` in a table that has that column
-        (Nogat DAT-1.1).
+        ``discharge_m3s`` is ``discharge_m3_per_s`` in a table that has that column,
+        with a ``[unit]`` suffix or without one (Nogat DAT-1.1).
         """
         present = present_names().get(name)
-        return present if present in self.data else name
+        bare = {_UNIT_SUFFIX.sub("", column) for column in self.columns}
+        return present if present in bare else name
 
     def numbers(self, name: str, *, option: str | None = None) -> NDArray[np.float64]:
         """Read a column as numbers.
@@ -2242,6 +2244,9 @@ def _rating_from_table(table: Table) -> Rating:
         name: table.numbers(column, option="rating_file")
         for name, column in columns.items()
     }
+    values["outflow_m3s"], _ = table.numbers_in(
+        columns["outflow_m3s"], "m3/s", option="rating_file"
+    )
     problem = check_rating(
         values["storage_m3"], values["outflow_m3s"], values.get("stage_m")
     )
@@ -2296,7 +2301,9 @@ def load_rating(
         If the source is ambiguous or incomplete (``details.reason`` ``one_of``),
         ``stage_m`` is given with ``rating_file`` (``details.reason`` ``conflict``),
         or the inline table breaks a rule (``details.option`` the column,
-        ``details.reason`` as in :func:`~hydrolog.routing.level_pool.check_rating`).
+        ``details.reason`` as in :func:`~hydrolog.routing.level_pool.check_rating`),
+        or the outflow column of the file declares a unit that is not one of
+        discharge (``unit_mismatch``).
     NotFoundError
         If ``rating_file`` does not exist.
     InputDataError
