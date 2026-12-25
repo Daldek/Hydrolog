@@ -13,12 +13,15 @@
 
 import { richText } from "../../controls/field.js";
 import { SeriesField } from "../../controls/series-field.js";
-import { inputText, num, plural } from "../../format.js";
+import { inputText, num, parseNumber, plural, thousandsCell } from "../../format.js";
 import { seriesTokens } from "../../forms/model.js";
+import { DEFAULT_TIMESTEP_MIN } from "../../handoff/mapping.js";
 import { html } from "../../html.js";
 import { t } from "../../labels/common.js";
 import { hydrograph as texts } from "../../labels/hydrograph.js";
 import { rainInfo } from "../../labels/info/rain.js";
+import { formTexts } from "../../labels/options.js";
+import { rowsInTime } from "../../column-times.js";
 import { InfoButton } from "../../ui/info-button.js";
 import { registerInfo } from "../../ui/info.js";
 import { Seg } from "../../ui/seg.js";
@@ -117,6 +120,51 @@ function ShapeFields({ prefix, inputs, errors, set, infoValues, row }) {
 }
 
 /**
+ * The step of the rows of a file with depths, as Hydrolog reads it when it gets the file
+ * (`hydrograph generate`): the median step of the rows, one that occurs in the file.
+ *
+ * @param {{header: string[]|null, rows: string[][]}} table a table of readTable
+ * @param {number} depths the column of the depths
+ * @returns {{column: string, step: number, steps: number[]}|null} the column of the times,
+ *   the step and every step [min]; null when the file does not tell it
+ * @throws {Error} when a row is earlier than the one before it
+ */
+function stepOfRows(table, depths) {
+  const width = table.header ? table.header.length : (table.rows[0] || []).length;
+  const names = Array.from({ length: width }, (_, index) => (table.header && table.header[index]) || t(formTexts.columnN, { n: index + 1 }));
+  const cells = (name) => table.rows.map((row) => row[names.indexOf(name)] ?? "");
+  const numbers = (name) => {
+    const texts = cells(name);
+    const values = texts.map(parseNumber);
+    return thousandsCell(texts) >= 0 || values.some((value) => value === null || Number.isNaN(value)) ? null : values;
+  };
+  const found = rowsInTime(
+    names.filter((_, index) => index !== depths),
+    cells,
+    numbers,
+  );
+  if (!found || table.rows.length < 2) return null;
+  const { column, minutes } = found;
+  const steps = minutes.slice(1).map((time, row) => time - minutes[row]);
+  const back = steps.findIndex((step) => step < 0);
+  if (back >= 0) throw new Error(t(texts.rain.fileBackwards, { row: back + 2, column }));
+  const median = [...steps].sort((a, b) => a - b)[Math.floor((steps.length - 1) / 2)];
+  const step = Number(median.toFixed(3));
+  return step > 0 ? { column, step, steps } : null;
+}
+
+/**
+ * Whether the rows of a file are all so far apart.
+ *
+ * @param {number[]} steps the steps of the rows [min]
+ * @param {number} step the step [min]
+ * @returns {boolean} false for a gap or another step
+ */
+function areApart(steps, step) {
+  return steps.every((item) => Math.abs(item - step) <= 0.001 * (1 + step));
+}
+
+/**
  * The rainfall: the source among `kinds`, then its fields, the shape of a design storm and
  * the time step; a numbered step („2 Hietogram”) when given `number`, otherwise a part of the
  * host's step titled `title` („Opad sieci”).
@@ -165,6 +213,19 @@ export function RainStep(props) {
       info: html`<${InfoButton} id="rain-timestep" values=${infoValues} />`,
     });
   }
+  // The network's step is the one its subcatchments compute with; elsewhere a file sets it
+  const fixed = timestep && typeof timestep.network === "string" ? (numberOf(timestep.network) ?? DEFAULT_TIMESTEP_MIN) : null;
+  const fileNote = (table, index) => {
+    const found = stepOfRows(table, index);
+    if (!found) return t(texts.rain.fileStepUnknown, { step: inputText(fixed ?? numberOf(inputs.timestep_min) ?? DEFAULT_TIMESTEP_MIN) });
+    const { column, step: own, steps } = found;
+    if (fixed !== null) return areApart(steps, fixed) ? null : t(texts.rain.fileStepNetwork, { column, network: inputText(fixed) });
+    return t(areApart(steps, own) ? texts.rain.fileStep : texts.rain.fileStepUneven, { column, step: inputText(own) });
+  };
+  const onDepths = (text, table, index) => {
+    const found = table && fixed === null ? stepOfRows(table, index) : null;
+    set(found ? { values: text, timestep_min: inputText(found.step) } : { values: text });
+  };
   const body = html`
     ${origin || null}
     <div class="field">
@@ -205,7 +266,8 @@ export function RainStep(props) {
                 value=${inputs.values}
                 error=${errors.values}
                 required=${Boolean(required.values)}
-                onInput=${(text) => set({ values: text })}
+                onInput=${onDepths}
+                fileNote=${fileNote}
               />`
             : null}
         `

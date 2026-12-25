@@ -5,41 +5,48 @@
 // file through the form (`source`: forms/station.js): a column of the file, the dates
 // beside it.
 
-import { declaredUnit, toUnit } from "../column-units.js";
-import { auto, inputText, parseNumber, plural } from "../format.js";
+import { isTime, namesTime } from "../column-times.js";
+import { reading, statedUnit } from "../column-units.js";
+import { auto, inputText, parseNumber, plural, thousandsCell } from "../format.js";
 import { html, useRef, useState } from "../html.js";
 import { t } from "../labels/common.js";
 import { formTexts } from "../labels/options.js";
 import { unitLabel } from "../labels/units.js";
 import { dateTokens, parseSeries } from "../forms/model.js";
+import { csvRecords } from "../series-file.js";
 import { describedBy, FieldLabel, FieldNotes } from "./field.js";
 
 /**
  * Read a delimited text file: the delimiter from the first line (semicolon, tab or
- * comma), a header when the first row is not all numbers.
+ * comma), cells quoted or not, a header when the first row is neither all numbers nor has
+ * a time.
  *
  * @param {string} text the file's text
  * @returns {{header: string[]|null, rows: string[][]}} the header and the data rows
  */
 export function readTable(text) {
-  const lines = String(text || "")
-    .replace(/^\ufeff/, "")
-    .split(/\r?\n/)
-    .filter((line) => line.trim() !== "");
-  if (!lines.length) return { header: null, rows: [] };
-  const first = lines[0];
+  const body = String(text || "").replace(/^\ufeff/, "").trimStart();
+  const first = body.split(/\r?\n/, 1)[0];
   const delimiter = first.includes(";") ? ";" : first.includes("\t") ? "\t" : ",";
-  const rows = lines.map((line) => line.split(delimiter).map((cell) => cell.trim().replace(/^"(.*)"$/, "$1")));
+  const rows = csvRecords(body, delimiter)
+    .map((row) => row.map((cell) => cell.trim()))
+    .filter((row) => row.some(Boolean));
+  if (!rows.length) return { header: null, rows: [] };
   const isNumber = (cell) => {
     const value = parseNumber(cell);
     return value !== null && !Number.isNaN(value);
   };
-  const header = rows[0].every(isNumber) ? null : rows[0];
+  const header = rows[0].every(isNumber) || rows[0].some(isTime) ? null : rows[0];
   return { header, rows: header ? rows.slice(1) : rows };
 }
 
+/** A cell without a value (Hydrolog's own words for one). */
+const MISSING = /^(nan|na|n\/a|null|none)?$/i;
+
 /**
- * The columns of a table that hold numbers in every row.
+ * The columns of a table that hold numbers, and no other text. One with a number missing
+ * is among them, or its neighbour (the times of the rows) would be taken in its place
+ * without a word; columnConversion refuses it.
  *
  * @param {{header: string[]|null, rows: string[][]}} table a table of readTable
  * @returns {Array<{index: number, name: string}>} the columns
@@ -48,11 +55,8 @@ function numericColumns(table) {
   const width = Math.max(0, ...table.rows.map((row) => row.length));
   const columns = [];
   for (let index = 0; index < width; index += 1) {
-    const numeric = table.rows.length > 0 && table.rows.every((row) => {
-      const value = parseNumber(row[index]);
-      return value !== null && !Number.isNaN(value);
-    });
-    if (numeric) {
+    const cells = table.rows.map((row) => row[index] ?? "").filter((cell) => !MISSING.test(cell));
+    if (cells.length && cells.every((cell) => !Number.isNaN(parseNumber(cell)))) {
       const name = table.header && table.header[index] ? table.header[index] : t(formTexts.columnN, { n: index + 1 });
       columns.push({ index, name });
     }
@@ -61,19 +65,42 @@ function numericColumns(table) {
 }
 
 /**
- * What gives the numbers of a column of a table in a unit (column-units.js).
+ * How the numbers of a column of a table are taken in a unit (column-units.js).
  *
  * @param {{header: string[]|null}} table a table of readTable
  * @param {number} index the column
  * @param {string|null} unit the unit of the option
- * @returns {(value: number) => number} the conversion
- * @throws {Error} when the unit the column declares does not convert
+ * @returns {{convert: (value: number) => number, note: string|null}} the conversion, and
+ *   what the page says of it: the column converted, or a unit it does not know
+ * @throws {Error} when the unit the column declares does not convert, or the mark of a
+ *   number may part its thousands
  */
 export function columnConversion(table, index, unit) {
   const name = (table.header && table.header[index]) || "";
-  const convert = toUnit(declaredUnit(name), unit);
-  if (!convert) throw new Error(t(formTexts.unitMismatch, { column: name, unit: declaredUnit(name), expected: unitLabel(unit) }));
-  return convert;
+  const parted = thousandsCell(table.rows.map((row) => row[index]));
+  if (parted >= 0) {
+    const column = name || t(formTexts.columnN, { n: index + 1 });
+    throw new Error(t(formTexts.thousands, { column, row: parted + 1, value: table.rows[parted][index] }));
+  }
+  const names = table.header || [];
+  const declared = statedUnit(names, (other) => table.rows.map((row) => row[names.indexOf(other)]), name, unit);
+  const read = reading(declared, unit, name);
+  if (!read) throw new Error(t(formTexts.unitMismatch, { column: name, unit: declared, expected: unitLabel(unit) }));
+  return { convert: read.convert, note: unitNote(name, declared, unit, read) };
+}
+
+/**
+ * What a form says of the unit of a column it took.
+ *
+ * @param {string} column the column's name
+ * @param {string|null} declared the unit it declares
+ * @param {string|null} unit the unit of the option
+ * @param {{changed: boolean, unread: boolean}} read how it was taken (column-units.js reading)
+ * @returns {string|null} the note, null when the numbers are the file's
+ */
+export function unitNote(column, declared, unit, read) {
+  if (read.changed) return t(formTexts.unitConverted, { column, unit: unitLabel(unit) });
+  return read.unread ? t(formTexts.unitNotRead, { column, declared, unit: unitLabel(unit) }) : null;
 }
 
 /**
@@ -82,12 +109,18 @@ export function columnConversion(table, index, unit) {
  * @param {{header: string[]|null, rows: string[][]}} table a table of readTable
  * @param {number} index the column
  * @param {string|null} unit the unit of the option
- * @returns {string} the series text
- * @throws {Error} when the unit the column declares does not convert
+ * @returns {{text: string, note: string|null}} the series text, and what the page says of
+ *   the column's unit
+ * @throws {Error} when the column cannot be taken (columnConversion) or misses a number
  */
 function columnText(table, index, unit) {
-  const convert = columnConversion(table, index, unit);
-  return table.rows.map((row) => inputText(convert(parseNumber(row[index])))).join("; ");
+  const { convert, note } = columnConversion(table, index, unit);
+  const missing = table.rows.findIndex((row) => MISSING.test(row[index] ?? ""));
+  if (missing >= 0) {
+    const column = (table.header && table.header[index]) || t(formTexts.columnN, { n: index + 1 });
+    throw new Error(t(formTexts.missingCell, { column, row: missing + 1 }));
+  }
+  return { text: table.rows.map((row) => inputText(convert(parseNumber(row[index])))).join("; "), note };
 }
 
 /**
@@ -120,17 +153,21 @@ function eachBound(field) {
  * @param {{field: object, id: string, value?: string, error?: string, required: boolean,
  *   disabled?: boolean, onInput: (text: string) => void, source?: {columns: string[],
  *   column: string, note: string|null, read: (file: File) => Promise<void>, choose:
- *   (column: string) => void}|null}} props the field, the control's id, the series as text,
- *   the message of a check, whether a value is required now, the change handler, and the
+ *   (column: string) => void}|null, fileNote?: (table: object, index: number) =>
+ *   string|null}} props the field, the control's id, the series as text,
+ *   the message of a check, whether a value is required now, the change handler (given the
+ *   table of readTable and the column too when a file filled the field), and the
  *   form's file: the columns a series can take, the one this field takes ("" none), what
- *   the form says of the file, and what reads a file and takes a column for this field
+ *   the form says of the file, and what reads a file and takes a column for this field;
+ *   and what the host says of a file without `source`, or throws to refuse it
  * @returns {object} the field
  */
-export function SeriesField({ field, id, value, error, required, disabled, onInput, source = null }) {
+export function SeriesField({ field, id, value, error, required, disabled, onInput, source = null, fileNote = null }) {
   const fileInput = useRef(null);
   const [table, setTable] = useState(null);
   const [column, setColumn] = useState(null);
   const [problem, setProblem] = useState(null);
+  const [note, setNote] = useState(null);
   const parsed = parseSeries(value);
   const count = parsed.bad ? null : parsed.values.length;
   const bound = eachBound(field);
@@ -147,6 +184,15 @@ export function SeriesField({ field, id, value, error, required, disabled, onInp
   }
   if (bound) summary.push(bound);
 
+  // The column of the file as the field's text, with what was done to its unit
+  const take = (from, index) => {
+    setNote(null);
+    const taken = columnText(from, index, field.unit);
+    const said = fileNote ? fileNote(from, index) : null;
+    setProblem(null);
+    setNote([taken.note, said].filter(Boolean).join(" · ") || null);
+    onInput(taken.text, from, index);
+  };
   const onFile = async (event) => {
     const file = event.currentTarget.files && event.currentTarget.files[0];
     event.currentTarget.value = "";
@@ -163,11 +209,14 @@ export function SeriesField({ field, id, value, error, required, disabled, onInp
         setProblem(formTexts.noNumbers);
         return;
       }
-      const chosen = columns[columns.length - 1].index;
+      // the last column that is the time of the rows for a time, and that is not for a value
+      const inTime = field.unit === "min";
+      const own = columns.filter(({ index }) => read.header && namesTime(read.header[index] || "") === inTime);
+      const chosen = (own.length ? own : columns).at(-1).index;
       setProblem(null);
       setTable(columns.length > 1 ? read : null);
       setColumn(chosen);
-      onInput(columnText(read, chosen, field.unit));
+      take(read, chosen);
     } catch (failure) {
       setProblem(t(formTexts.readFailed, { message: failure.message }));
     }
@@ -221,8 +270,7 @@ export function SeriesField({ field, id, value, error, required, disabled, onInp
                 const index = Number(event.currentTarget.value);
                 setColumn(index);
                 try {
-                  onInput(columnText(table, index, field.unit));
-                  setProblem(null);
+                  take(table, index);
                 } catch (failure) {
                   setProblem(t(formTexts.readFailed, { message: failure.message }));
                 }
@@ -234,6 +282,7 @@ export function SeriesField({ field, id, value, error, required, disabled, onInp
         <span class="series-sum">${summary.join(" · ")}</span>
       </div>
       ${problem ? html`<span class="err" role="alert">${problem}</span>` : null}
+      ${note && !source ? html`<span class="file-state" role="status">${note}</span>` : null}
       ${source && source.column && source.note ? html`<span class="file-state" role="status">${source.note}</span>` : null}
       <${FieldNotes} field=${field} id=${id} error=${error} />
     </div>

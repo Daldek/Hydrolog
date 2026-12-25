@@ -23,7 +23,7 @@
 // first visit, whatever series, periods, distribution and method it held.
 
 import { api } from "../../api.js";
-import { conversion } from "../../column-units.js";
+import { reading } from "../../column-units.js";
 import { exact, num, parseNumber } from "../../format.js";
 import { useEffect, useState } from "../../html.js";
 import { describeError } from "../../labels/errors.js";
@@ -414,9 +414,8 @@ export function fileSeries(table, values) {
       }
     }
     // The section's axes, tiles and tables are in m³/s: a discharge in another unit converts
-    const { known, convert } = conversion(unitOf(table, series.column) || "m3/s", "m3/s");
-    const converted = known && convert !== null && convert(1) !== 1;
-    return { series: converted ? { ...series, values: series.values.map(convert), converted } : series, years: shown };
+    const read = reading(unitOf(table, series.column, "m3/s"), "m3/s");
+    return { series: read && read.changed ? { ...series, values: series.values.map(read.convert), converted: true } : series, years: shown };
   } catch (error) {
     if (!(error instanceof SeriesFileError)) throw error;
     return { problem: { option: error.option || FILE_FIELD, message: error.message } };

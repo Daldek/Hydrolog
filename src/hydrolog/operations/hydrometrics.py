@@ -260,7 +260,7 @@ def _rating_pairs(
             raise _required_with_file("discharge_column")
         table = read_table(input_file)
         levels = table.numbers(level_column, option="level_column")
-        level_unit = table.unit_of(level_column, option="level_column")
+        level_unit = table.unit_for(level_column, "cm", option="level_column")
         flows, declared = table.numbers_in(
             discharge_column, "m3/s", option="discharge_column"
         )

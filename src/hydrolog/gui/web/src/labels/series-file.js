@@ -8,6 +8,8 @@ export const seriesFile = {
   empty: "Plik jest pusty.",
   json: "Nieprawidłowy JSON: {message}",
   fieldLimit: "Komórka pliku CSV ma ponad {limit} znaków: czy cudzysłów nie jest niezamknięty?",
+  noHeader: "Pierwszy wiersz pliku ma wartości zamiast nazw kolumn; dodaj wiersz z nazwami, bo te wartości przepadłyby.",
+  thousands: "Kolumna „{column}” ma w liczbach i przecinki, i kropki, więc {value} w wierszu danych {row} może być zapisem z separatorem tysięcy. Zapisz liczby bez niego.",
   duplicateColumns: "Powtórzone nazwy kolumn: {columns}; nadaj kolumnom różne nazwy.",
   raggedRow: "Wiersz danych {row} ma {cells} komórek, a nagłówek {expected}.",
   emptyList: "Lista JSON jest pusta.",

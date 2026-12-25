@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+import csv
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import pytest
 
+from hydrolog.catalog.inputs import read_table
 from hydrolog.exceptions import InputDataError, InvalidParameterError
+from hydrolog.testing import file_forms
 from hydrolog.tool import TOOL
 
 DAYS = np.arange("2010-11-01", "2016-11-01", dtype="datetime64[D]").astype(str)
@@ -59,6 +62,56 @@ def test_a_stage_keeps_its_unit(tmp_path, unit):
         parameter="H",
     )
     assert found["result"]["unit"] == unit
+
+
+def _columns(path: Path, columns: dict[str, list[object]]) -> str:
+    with path.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(columns)
+        writer.writerows(zip(*columns.values(), strict=True))
+    return str(path)
+
+
+@pytest.mark.parametrize("form", file_forms()["rain_times"], ids=lambda f: str(f))
+def test_every_form_of_a_time(tmp_path, form):
+    depths = {"P [mm]": [1, 20, 6, 2]}
+    options = {**STORM, "value_column": "P [mm]"}
+    for columns in ({**form["columns"], **depths}, {**depths, **form["columns"]}):
+        path = _columns(tmp_path / "a.csv", columns)
+        if "refused" in form:
+            with pytest.raises(InputDataError) as caught:
+                _run("hydrograph generate", input_file=path, **options)
+            assert caught.value.details["reason"] == form["refused"]
+            continue
+        found = _run("hydrograph generate", input_file=path, **options)
+        assert found["result"]["timestep_min"] == (form["step_min"] or 5.0)
+        assumed = "timestep_assumed" in _codes(found)
+        assert assumed == (form["step_min"] is None)
+
+
+@pytest.mark.parametrize("form", file_forms()["units"], ids=lambda f: str(f))
+def test_every_form_of_a_unit(tmp_path, form):
+    columns = {
+        form["column"]: ["3"],
+        **{k: [v] for k, v in form.get("beside", {}).items()},
+    }
+    table = read_table(_columns(tmp_path / "a.csv", columns))
+    remarks = form["needed"] in ("min", "m")
+
+    def read() -> Any:
+        if remarks:
+            name = form["column"]
+            return table.numbers_or_as_read(name, form["needed"], option="x")[0]
+        values, stated = table.numbers_in(form["column"], form["needed"], option="x")
+        assert (stated is not None) == form["stated"]
+        return values[0]
+
+    if "refused" in form:
+        with pytest.raises(InvalidParameterError) as caught:
+            read()
+        assert caught.value.details["reason"] == form["refused"]
+    else:
+        assert read() == pytest.approx(3 * form["factor"])
 
 
 HOURS = ["2024-07-01T00:00Z", "2024-07-01T01:00Z", "2024-07-01T02:00Z"]
@@ -112,7 +165,7 @@ HOURS = ["2024-07-01T00:00Z", "2024-07-01T01:00Z", "2024-07-01T02:00Z"]
             ["2024-07-01,4", "2024-07-01,20", "2024-07-01,6"],
             None,
             5.0,
-            ["step_not_of_the_file"],
+            [],
         ),
         ("station,P", ["1,4", "2,20", "3,6"], None, 5.0, []),
     ],

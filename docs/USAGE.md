@@ -923,7 +923,11 @@ November to October. A series shorter than the method needs is refused or adds a
 (low-flow quantiles need at least 4 years that count).
 
 **The unit of a column.** A column states its unit in square brackets (`Q [m3/s]`,
-`spring_yield [l/s]`, as Obserwator writes them) and a `hydrolog-series/1` in its `unit`. A
+`spring_yield [l/s]`, as Obserwator writes them), in parentheses (`Q (l/s)`; `Q (mean)` states
+none) or at the end of its name (`Q_l_per_s`, `Q l/s`, `P_cm`, `czas_h`; not `P_m` and `P_in`,
+which may be a mean and an inlet), else the table's column `unit` states it for every row, and a
+`hydrolog-series/1` has its `unit`. Usual spellings count: `dm3/s`, `m^3/s`, `m³ s⁻¹`, `cfs`,
+`godz.`, `hours`. A
 command that computes in a unit of its own reads it: `stats runoff-volume`, `stats regime`,
 `stats baseflow` and `stats low-flow-sequences` with `--parameter Q` (discharge in m³/s; a
 `--threshold` is given in the series' unit and converted with it), the discharges of
@@ -938,19 +942,28 @@ commands, are taken in the command's unit with the warning `unit_assumed` (`deta
 `details.column`, null inline). A column named with the suffix of the unit (`discharge_m3s`,
 `precipitation_mm`), inline values whose option has a unit (`scs effective --values` [mm],
 `--discharges` [m³/s]) and the hydrograph columns of the `route` commands, which they declare in
-m³/s, need no warning. A text beside a stage, a time or a duration that is no unit
-(`stage_m [m a.s.l.]`, `time_min [UTC]`) changes nothing. The commands whose results are in the series' own unit (`stats
+m³/s, need no warning. Beside a stage, a time or a duration the brackets may hold a remark: the
+unit is their first word (`stage_m [cm a.s.l.]`) or the end of the name (`time_min [UTC]`), and a
+text with neither (`t [weeks]`) is refused. The commands whose results are in the series' own unit (`stats
 characteristic`, `stats low-flow`, `stats low-flow-sequences --parameter H`, `hydrometrics
 water-level-zones`) convert nothing and state that unit in the result's `unit` (the levels'
 in `level_unit` of `hydrometrics rating-curve`), `null` when the input declares none; in
 `stats` a unit of another quantity than the variable (`H [cm]` with `--parameter Q`) is refused
-(`unit_mismatch`). A unit in parentheses (`Q (l/s)`) counts like one in brackets. A column with
-decimal points and a number such as `1,234` is refused (`thousands_separator`). A rain file with a
-column `time_min`, `time`, `date` or `datetime` gives its own step to `hydrograph generate` and
-`report generate` when `--timestep-min` is not given (notice `step_of_the_file`; 5 min without
-such a column). Rows that are not all as far apart as the step used give the notice
-`step_not_of_the_file`: another `--timestep-min`, or a gap, where the step is the median one. A
-row earlier than the one before it is refused (`times_not_increasing`), in `scs effective` too.
+(`unit_mismatch`). A column with decimal points and a number such as `1,234` is refused
+(`thousands_separator`), and so is a CSV whose first row holds values in place of names
+(`no_header`).
+
+**The time step of a rain file.** Without `--timestep-min`, `hydrograph generate` and
+`report generate` take the step from the rows of the file (notice `step_of_the_file` when it is not
+5 min). The time of a row is a column with a unit of time (`time_min`, `t [h]`, `czas_h`, `hours`),
+of dates (`2024-07-01 06:00`, also with a zone, `01.07.2024 6:00`, `2024/07/01`, `20240701`;
+`13/07/2024` when the day and the month can be told apart) or of hours of the clock (`23:00`, which
+go on over midnight), alone or beside a column of days. When nothing gives the time, 5 min are
+assumed with the warning `timestep_assumed`, also for inline `--values`. Rows that are not all as far
+apart as the step used give the notice `step_not_of_the_file`: another `--timestep-min`, or a gap,
+where the step is the median one. A row earlier than the one before it is refused
+(`times_not_increasing`), in `scs effective` too. The dates of a series (`--date-column`) are ISO
+dates only; others are refused (`bad_date`).
 
 - `stats low-flow`: low-flow quantiles from annual minima, the Fisher-Tippett distribution by
   maximum likelihood (Statystyk's search) from at least 4 years that count, with their confidence
