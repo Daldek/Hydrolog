@@ -734,7 +734,7 @@ granicą włączoną albo wyłączoną tak, jak brzmi tekst podręcznika ([ADR-0
 
 <a id="spec-usda_texture"></a>
 
-> **Klasa uziarnienia gleby USDA według zawartości iłu, piasku i pyłu** · Hydrolog, specyfikacja [`usda_texture`](../FORMULAS.md#usda_texture) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Klasa uziarnienia gleby USDA według zawartości iłu, piasku i pyłu** · Hydrolog, specyfikacja [`usda_texture`](../FORMULAS.md#usda_texture) · wersja wzoru 2 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > \mathrm{class} = C \iff \exists j\ \forall (a, b, c, \sim, k) \in T_{C,j}:\ 100\,(a\,m_\mathrm{clay} + b\,m_\mathrm{sand} + c\,m_\mathrm{silt}) \sim k\,(m_\mathrm{clay} + m_\mathrm{sand} + m_\mathrm{silt})
@@ -766,7 +766,8 @@ granicą włączoną albo wyłączoną tak, jak brzmi tekst podręcznika ([ADR-0
 > - frakcje USDA: piasek 0,05 do 2 mm, pył 0,002 do 0,05 mm, ił poniżej 0,002 mm (polska klasyfikacja PTG 2008 przyjmuje te same granice); dwanaście klas pokrywa każdy skład w trójkącie, więc żadna zawartość nie ma zakresu stosowalności (niepodany)
 > - „od X do mniej niż Y procent” to X <= udział < Y, „więcej niż X” to > X, „X lub więcej” to >= X, „X lub mniej” to <= X, „więcej niż 20 do 45 procent piasku” (glina ilasta) to 20 < sand <= 45, zgodnie z brzmieniem opisu każdej klasy w Soil Survey Manual
 > - zakresy piasku, które Soil Survey Manual podaje także słownie — piaski „więcej niż 85 procent piasku” i piaski gliniaste „od 70 do 90 procent piasku” — wynikają z pozostałych nierówności tych klas (silt + 1,5 clay < 15 daje sand > 85; silt + 1,5 clay >= 15 oraz silt + 2 clay < 30 dają 70 < sand <= 90) i nie są wierszami tabeli
-> - obliczenia w całości we float64, po wcześniejszym przeskalowaniu zawartości przez jedną potęgę dwójki; wynik dokładny dla zawartości całkowitych (suma poniżej 10**13); inne zawartości odległe od granicy klasy o kilka jednostek na ostatnim miejscu mogą trafić po dowolnej jej stronie, a gdy zaokrąglenie dopuszcza dwie klasy, przyjmowana jest pierwsza w kolejności tabeli
+> - obliczenia w całości we float64, po wcześniejszym przeskalowaniu zawartości przez jedną potęgę dwójki; udział odległy od granicy klasy o nie więcej niż 2**-48, a gdy któraś zawartość jest typu float32, o 2**-22, leży na granicy, więc liczba dziesiętna, np. 5,4 %, jest klasyfikowana tak, jak ją zapisano, a nie według zaokrąglenia jej wartości dwójkowej; wynik dokładny dla zawartości całkowitych (suma poniżej 10**11, we float32 10**4); gdy w narożu spełnione są dwie klasy, przyjmowana jest pierwsza w kolejności tabeli
+> - wersja 1 nie uznawała za równy granicy udziału, który mijał ją przez zaokrąglenie: wśród składów w dziesiątych częściach procentu 36 z 501 501 miało klasę z drugiej strony granicy
 > - zerowa suma nie ma uziarnienia i jest odrzucana (warunek wstępny `positive_total`); wariant tablicowy przypisuje jej glinę jako brak danych (wzór Tier B `usda_texture_codes`)
 >
 > **Założenia**

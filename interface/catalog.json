@@ -8598,7 +8598,7 @@
     },
     {
       "check": "soil hsg",
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Classify each cell with the USDA texture triangle into HSG codes 1-4 = A-D, 0 = no data. Use for SoilGrids-like rasters; for one sample use `soil texture`. Inputs must share one grid (no resampling). Needs [raster]; data download is Kartograf.",
       "effects": {
         "destructive": true,
@@ -8878,7 +8878,7 @@
     },
     {
       "check": null,
-      "computation_version": 3,
+      "computation_version": 4,
       "description": "Classify clay, sand and silt contents with the USDA texture triangle (12 classes), then map the class to the SCS-CN group HSG. Use for one sample; for rasters use `soil hsg`. Give the amounts in % or in g/kg; another sum is an error. Groups by NEH 630 ch. 7; TR-55 App. A differs for sandy loam A (here B), loam and silt loam B (here C), clay loam and silty clay loam D (here C).",
       "effects": {
         "destructive": false,
