@@ -1511,6 +1511,10 @@ def _plausibility(x: Values) -> RatingPlausibility:
     return RatingPlausibility(exponent, "h0_too_low" if deep else _PLAUSIBLE)
 
 
+def _zero_flow_below_a_level(x: Values) -> bool:
+    return x.real("h0") < float(x.array("water_levels").max())
+
+
 def _class_limits(run: Callable[..., Values]) -> None:
     levels = [100.0, 150.0, 200.0]
     for b, verdict in (
@@ -1591,6 +1595,18 @@ RATING_CURVE_PLAUSIBILITY: Final = FormulaSpec(
             value=_HIGHEST_EXPONENT,
             unit="-",
             source=_ADR_0041,
+        ),
+    ),
+    constraints=(
+        Constraint(
+            name="zero_flow_below_a_level",
+            cls="precondition",
+            check=_zero_flow_below_a_level,
+            text="H0 < max(H): a curve that gives no discharge at any of the levels is "
+            "not one of these pairs; a level at or below H0 may be an outlier",
+            source=_ADR_0041,
+            satisfied={"h0": 32.0},
+            violated={"h0": 1000.0},
         ),
     ),
     properties=Properties(

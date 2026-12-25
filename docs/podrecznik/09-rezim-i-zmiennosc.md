@@ -379,10 +379,10 @@ s. 253–254).
 
 <a id="spec-dynowska_regime_type"></a>
 
-> **Typ reżimu odpływu rzeki polskiej według Dynowskiej ze współczynników Pardégo** · Hydrolog, specyfikacja [`dynowska_regime_type`](../FORMULAS.md#dynowska_regime_type) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Typ reżimu odpływu rzeki polskiej według Dynowskiej ze współczynników Pardégo** · Hydrolog, specyfikacja [`dynowska_regime_type`](../FORMULAS.md#dynowska_regime_type) · wersja wzoru 2 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
-> S = \max(K_{III}, K_{IV}),\ L = \max(K_{VI}, K_{VII}, K_{VIII});\ \text{typ} = \begin{cases} 5 & L \ge 0{,}95\,S \\ 4 & L \ge 1{,}00 \\ 1 & S \le 1{,}30 \\ 2 & S \le 1{,}80 \\ 3 & \text{w pozostałych przypadkach} \end{cases}
+> S = \max(K_{III}, K_{IV}),\ L = \max(K_{VI}, K_{VII}, K_{VIII});\ \text{typ} = \begin{cases} 5 & L \ge \max(1{,}00,\ 0{,}95\,S) \\ 4 & L \ge 1{,}00 \\ 1 & S \le 1{,}30 \\ 2 & S \le 1{,}80 \\ 3 & \text{w pozostałych przypadkach} \end{cases}
 > $$
 >
 > **Dane wejściowe**
@@ -410,7 +410,7 @@ s. 253–254).
 >
 > - współczynniki to współczynniki Pardégo miesięcy od listopada do października, np. 1,30 dla 130 % średniego przepływu rocznego
 > - miesiąc wiosenny to większy z marca i kwietnia (Perz 2019, s. 79), miesiąc letni to największy z miesięcy od czerwca do sierpnia (interpretacja Hydrologa); przy równych współczynnikach wybiera się wcześniejszy miesiąc
-> - typy są badane w kolejności 5, 4, potem od 1 do 3: „wyższy lub prawie równy” oznacza co najmniej 0,95 współczynnika wiosennego (interpretacja Hydrologa, żadne źródło nie podaje liczby); podane w źródłach „na ogół 130-180 %” dla typów 4 i 5 nie jest sprawdzane
+> - typy są badane w kolejności 5, 4, potem od 1 do 3: „wyższy lub prawie równy” oznacza co najmniej 0,95 współczynnika wiosennego (interpretacja Hydrologa, żadne źródło nie podaje liczby) i co najmniej 100 %, jak letni wzrost typu 4 (interpretacja Hydrologa, żadne źródło nie wymaga tego dla typu 5): bez miesiąca powyżej średniego przepływu nie ma letniego wezbrania; warunek rozstrzyga tylko przy wiośnie poniżej 1,053; podane w źródłach „na ogół 130-180 %” dla typów 4 i 5 nie jest sprawdzane
 > - granice domknięte tak, jak je formułują źródła: „co najwyżej 130 %” to typ 1, „powyżej 180 %” typ 3, więc 180 % to typ 2, „co najmniej 100 %” typ 4; granice porównuje się jako liczby zmiennoprzecinkowe 1,3, 1,8 i 1,0, a miesiąc letni z liczbą zmiennoprzecinkową 0,95 razy wiosenny, dzięki czemu każdy przypadek równości z granicą, drukowany z trzema miejscami po przecinku, pozostaje w swojej klasie
 >
 > **Założenia**
@@ -436,7 +436,8 @@ s. 253–254).
 **Co Hydrolog dopowiada do źródeł.** Źródła nie mówią jednoznacznie, który miesiąc jest „wiosenny”, a który „letni”,
 nie podają liczby dla słów „prawie równy” i nie ustalają kolejności sprawdzania kryteriów. Hydrolog przyjmuje własne
 odczytanie ([ADR-0031](../decisions/0031-regime-seasonality-harmonics-sens-slope-and-baseflow.md), [ADR-0063](../decisions/0063-the-station-statistics-by-specs.md)), opisane w ramce: miesiąc wiosenny to większy z marca i kwietnia, miesiąc letni –
-największy z czerwca, lipca i sierpnia, a kryteria są sprawdzane od typu pluwialno-niwalnego. Zastrzeżenia „na ogół”
+największy z czerwca, lipca i sierpnia, a kryteria są sprawdzane od typu pluwialno-niwalnego, który wymaga też lata
+co najmniej równego średniemu przepływowi rocznemu (1,00). Zastrzeżenia „na ogół”
 w opisie typów niwalno-pluwialnego i pluwialno-niwalnego Hydrolog nie sprawdza. Pole `regime_type.criteria` wyniku
 pokazuje, które miesiące i które współczynniki zdecydowały o typie. Gdyby arkusz Atlasu rozstrzygał te kwestie
 inaczej, typ niektórych rzek się zmieni; to otwarta kwestia źródłowa.
@@ -1092,6 +1093,12 @@ literaturze, dlatego wynik zawiera uwagę `unreferenced_formula`. Przykład z AD
 > |---|---|---|---|---|
 > | – | `exponent` (wybór) | Czy b leży w przedziale od 1 do 4 | – | jedna z: `plausible`, `b_out_of_range` |
 > | – | `zero_flow_stage` (wybór) | Czy H0 leży poniżej najniższego stanu co najwyżej o rozstęp stanów | – | jedna z: `plausible`, `h0_too_low` |
+>
+> **Warunki**
+>
+> | Warunek | Nazwa | Gdy nie jest spełniony | Źródło |
+> |---|---|---|---|
+> | H0 < max(H): krzywa, która przy żadnym ze stanów nie daje przepływu, nie jest krzywą tych par; stan nie wyższy od H0 może być wartością odstającą | `zero_flow_below_a_level` | odmowa obliczeń: wzór jest nieokreślony | (źr. 1) |
 >
 > **Stałe**
 >
