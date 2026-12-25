@@ -99,7 +99,7 @@ a person reads the error and the notices in the language of `--lang`, Polish by 
 
 ```console
 $ hydrolog tc kirpich --length-km -1 --slope-m-per-m 0.023 --json
-{"schema": "hydrolog-error/1", "code": "validation_error", "title": "Invalid input", "message": "Option 'length_km': must be > 0, got -1", "details": {"option": "length_km", "reason": "out_of_range", "exclusive_minimum": 0, "value": -1.0, "flag": "--length-km"}, "exit_code": 2, "command": "tc kirpich"}
+{"schema": "hydrolog-error/1", "code": "validation_error", "title": "Invalid input", "message": "Option 'length_km': must be > 0, got -1", "hint": "Give a value above 0.", "details": {"option": "length_km", "reason": "out_of_range", "exclusive_minimum": 0, "value": -1.0, "flag": "--length-km"}, "exit_code": 2, "command": "tc kirpich"}
 ```
 
 The same code is the CLI exit status, `HydrologError.code` in Python and the error `code` over MCP.
@@ -640,10 +640,10 @@ network = RoutingNetwork(
 result = network.route()
 print(network.order)       # ('A', 'B', 'C', 'R_A', 'J1', 'R_J1', 'J2', 'OUT')
 print({node: round(h.peak_discharge_m3s, 2) for node, h in result.hydrographs.items()})
-# {'A': 15.76, 'B': 4.36, 'C': 1.19, 'R_A': 15.76, 'J1': 16.18, 'R_J1': 15.07, 'J2': 15.14, 'OUT': 15.14}
+# {'A': 15.78, 'B': 4.36, 'C': 1.19, 'R_A': 15.78, 'J1': 16.19, 'R_J1': 15.09, 'J2': 15.15, 'OUT': 15.15}
 print({node: rain.total_mm for node, rain in result.rainfall.items()})   # A 41.77, B 38, C 30 (the default)
 tc = next(p for p in result.nodes["A"].parameters if p.name == "tc_min")
-print(tc.name, round(tc.value, 1), tc.unit, tc.source)                   # tc_min 71.3 min computed
+print(tc.name, round(tc.value, 1), tc.unit, tc.source)                   # tc_min 71.2 min computed
 
 document = network.to_document()           # hydrolog-network/1, JSON-native
 again = RoutingNetwork.from_document(document).route()
@@ -1197,7 +1197,7 @@ each class in a soil deeper than 100 cm to rock and water ([FORMULAS.md](FORMULA
 | D | sandy clay, silty clay, clay | the same |
 
 **Loam, silt loam and silt were B up to 0.16.0.** On such a soil the curve number of fields, meadows
-and forest rises by 8 to 15 (forest in good condition 55 → 70, small grain 75 → 83), that of built-up
+and forest rises by 7 to 15 (forest in good condition 55 → 70, row crops 78 → 85), that of built-up
 land by less. Compute the soil rasters and the curve numbers made before again; do not mix the two in
 one study.
 
@@ -1221,7 +1221,7 @@ hydrolog soil hsg-stats --hsg-file hsg.tif --json
 
 The HSG is not the CN: the CN also needs the land cover. Intersecting the HSG raster with a land
 cover layer happens outside Hydrolog; the area of each group from `soil hsg-stats` then feeds
-`cn weighted` (`--parts '[{"cn":30,"area":75.105},{"cn":58,"area":75.105}]'`).
+`cn weighted` (all of it meadow: `--parts '[{"cn":30,"area":75.105},{"cn":71,"area":150.210},{"cn":78,"area":68.846}]'`).
 
 ```python
 import hydrolog

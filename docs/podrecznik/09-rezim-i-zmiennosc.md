@@ -826,7 +826,7 @@ hydrologicznego z dniami roku kalendarzowego.
 ### Przykład: cykl roczny temperatury powietrza w Šumperku
 
 ```bash
-statystyk series harmonics --input-file docs/podrecznik/dane/sumperk_Tmean_dobowe_1991_2020.csv --value-column Tmean --date-column date --first-year 1991 --last-year 2020
+statystyk series harmonics --input-file docs/podrecznik/dane/sumperk_Tmean_dobowe_1991_2020.csv --value-column Tmean --date-column date --years 1991-2020
 ```
 
 Wynik dla całego okresu (pole `period`, 10 958 dni, 30 lat):
@@ -848,7 +848,7 @@ dla roku hydrologicznego 1992 (drugi element listy `years`) amplituda pierwszej 
 Dla porównania przepływ Vidnavki:
 
 ```bash
-statystyk series harmonics --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --value-column Q --date-column date --first-year 1991 --last-year 2020
+statystyk series harmonics --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --value-column Q --date-column date --years 1991-2020
 ```
 
 Pierwsza harmonika ma amplitudę 0,75 m³/s i maksimum w drugiej połowie maja (dzień 204,4), ale obie harmoniki

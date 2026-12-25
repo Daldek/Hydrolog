@@ -90,7 +90,8 @@ Enable easy data exchange between Hydrograf (GIS spatial analysis) and Hydrolog 
 
     "__comment_v100": "Optional fields added in v0.8.0 (ADR-0019)",
     "flow_path_length_km": {"type": "number", "exclusiveMinimum": 0, "description": "Length of the longest flow path, from the hydraulically most distant point of the watershed (usually on the divide, possibly on a ridge inside the watershed) to the outlet [km] (Kirpich, NRCS, Kerby-Kirpich)"},
-    "flow_path_slope_m_per_m": {"type": "number", "minimum": 0, "description": "Slope of the longest flow path: (elevation of its head - outlet elevation) / its length [m/m] (Kirpich, Kerby-Kirpich)"}
+    "flow_path_slope_m_per_m": {"type": "number", "minimum": 0, "description": "Slope of the longest flow path: (elevation of its head - outlet elevation) / its length [m/m] (Kirpich, Kerby-Kirpich)"},
+    "flow_path_equal_area_slope_m_per_m": {"type": "number", "exclusiveMinimum": 0, "description": "Equal-area slope of the longitudinal profile of the longest flow path [m/m] (Nash by Lutz: Jg; ADR-0053)"}
   }
 }
 ```
@@ -167,7 +168,7 @@ relief = params.relief_m   # max - min
 **Status:** ✅ Implemented, in Hydrograf's own way (its repository; its account of the integration is `docs/integrations/HYDROLOG.md`)
 
 - `POST /api/delineate-watershed` returns `watershed.morphometry`, the Pydantic model `MorphometricParameters` (`backend/models/schemas.py`) built by `build_morph_dict_from_graph()` (`backend/core/watershed_service.py`): the keys of `WatershedParameters` and Hydrograf's own (e.g. `hydraulic_length_km`, the value of `flow_path_length_km`), which `WatershedParameters.from_dict()` ignores.
-- Hydrograf depends on `hydrolog>=0.11.0,<0.15` (`backend/pyproject.toml`, Nogat REL-5.6; its release 0.8.4 pins Hydrolog's tag `v0.14.2` in `[tool.uv.sources]`, beside Obserwator's `v3.10.0`) and computes its design hydrograph with it.
+- Hydrograf depends on `hydrolog>=0.17.0,<0.18` (`backend/pyproject.toml`, Nogat REL-5.6; its release 0.12.0 pins Hydrolog's tag `v0.17.0` in `[tool.uv.sources]`) and computes its design hydrograph with it.
 - It hands a watershed or a delineated network to Hydrolog's GUI as `nogat-handoff/1` (`backend/core/handoff.py`; see "Web GUI: the hand-off with Hydrograf" below).
 
 ---
@@ -218,7 +219,7 @@ print(f"Qmax: {result.peak_discharge_m3s:.2f} m³/s")
 
 ## Hydrolog 0.8.0: operations layer, command catalog and files
 
-Since v0.8.0 Hydrolog has a single command catalog (`hydrolog.catalog.groups`, 63 commands in 18 groups, list: `hydrolog commands list`) from which the following are generated: the Python operations layer (`hydrolog.operations`), the `hydrolog` CLI, the MCP server (`hydrolog mcp`) and the agent guides (`AGENTS.md`, `llms.txt`). Since v0.13.0 Szkarpawa (`szkarpawa`, the framework of the Nogat computation tools) generates them from Hydrolog's declaration `hydrolog.tool.TOOL` ([ADR-0080](decisions/0080-hydrolog-on-szkarpawa.md)). The library classes (`HydrographGenerator`, `WatershedParameters`, ...) work as before; the sections below describe the new ways of integrating.
+Since v0.8.0 Hydrolog has a single command catalog (`hydrolog.catalog.groups`, 47 commands in 17 groups since 0.15.0, list: `hydrolog commands list`) from which the following are generated: the Python operations layer (`hydrolog.operations`), the `hydrolog` CLI, the MCP server (`hydrolog mcp`) and the agent guides (`AGENTS.md`, `llms.txt`). Since v0.13.0 Szkarpawa (`szkarpawa`, the framework of the Nogat computation tools) generates them from Hydrolog's declaration `hydrolog.tool.TOOL` ([ADR-0080](decisions/0080-hydrolog-on-szkarpawa.md)). The library classes (`HydrographGenerator`, `WatershedParameters`, ...) work as before; the sections below describe the new ways of integrating.
 
 ### Flood routing over a network: Hydrograf and Hydraulik
 
@@ -321,7 +322,7 @@ Retman calls Hydrolog through the command layer, not through the library classes
 - **Catalog and envelope:** `hydrolog.run_command("<group> <command>", **options)` (also `hydrolog.tool.TOOL.run_command("<group> <command>", {options})`) validates the options, runs the operation and returns a `hydrolog-result/1` envelope (`schema`, `tool`, `version`, `command`, `check`, `status`, `result`, `notices`, `inputs`, `attribution` and `terms_notice`, the providers' lines of Nogat DEV §20, when the run has them, `computation_version`, the command's computation version, raised whenever its result for the same input and options can change, by which a store keeps a result across Hydrolog's releases (Nogat CMP-2.9, ECO-107), and `formula_versions`, the `formula_version` of each formula with a spec behind the result, which a store keeps with `version` to find the results of a formula that changes, Nogat CMP-2.8; the files written are in `result.files[]` with SHA-256; `to_dict()`, `to_json()`). Option schema (JSON Schema): `hydrolog.command_schema()`, `hydrolog commands schema`. Errors are `HydrologError` exceptions with `code`, `hint` and `details` (registry `ERROR_CODES`; document `hydrolog-error/1`).
 - **`catchment_characteristics`:** the proposed format is `WatershedParameters` JSON (`WatershedParameters.to_json()`; only `area_km2` is required, a command that needs a missing field names it in `details.option` with `details.reason` `missing_field`). The file is passed to commands as `watershed_file`, and `WatershedParameters.from_dict()` ignores the extra `schema` key (e.g. `"hydrolog-catchment/1"`) added by the catalog tools.
 - **File inputs and outputs:** series (`input_file` + `value_column`/`date_column`), rain gauges (`gauges_file`), network segments (`segments_file`) and the watershed (`watershed_file`) as CSV/JSON; results that write files (`soil hsg` - GeoTIFF, `report generate` - Markdown, the `route` commands - hydrograph tables, `commands batch` and `commands guide`; one file given by `--output`, or `route network --output-dir` and `--schematic-output`; an existing file needs `--force`) list them in `result.files[]`. Retman does not need to paste series into arguments.
-- **Versions:** In 0.y a minor release may change options, command names and envelope shapes incompatibly, from 1.0.0 only a major one (Nogat REL-1.1), so a consumer declares a range that ends before the next minor it has not checked (REL-5.6; Hydrograf 0.8.4: `>=0.11.0,<0.15`) and pins a release tag, `git+https://github.com/Daldek/Hydrolog.git@v<version>` (REL-5.1). 0.9.0 broke 0.8.x callers in several places, among them the notice `outside_applicability` (was `outside_typical_range`) and the table names of `route network --output-dir`; 0.12.0 removed the deprecated names of 0.11.x and 0.15.0 the aliases of 0.14.x (below); [CHANGELOG.md](CHANGELOG.md) gives each with its migration. Retman's tool manifest still says `supported_versions=">=0.8.0.dev0,<0.9"` (its `4329dba`, 2026-11-14) and its `pyproject.toml` pins Hydrolog's commit `e5df06d`, a 0.8.0.dev0.
+- **Versions:** In 0.y a minor release may change options, command names and envelope shapes incompatibly, from 1.0.0 only a major one (Nogat REL-1.1), so a consumer declares a range that ends before the next minor it has not checked (REL-5.6; Hydrograf 0.12.0: `>=0.17.0,<0.18`) and pins a release tag, `git+https://github.com/Daldek/Hydrolog.git@v<version>` (REL-5.1). 0.9.0 broke 0.8.x callers in several places, among them the notice `outside_applicability` (was `outside_typical_range`) and the table names of `route network --output-dir`; 0.12.0 removed the deprecated names of 0.11.x and 0.15.0 the aliases of 0.14.x (below); [CHANGELOG.md](CHANGELOG.md) gives each with its migration. Retman's tool manifest still says `supported_versions=">=0.8.0.dev0,<0.9"` (its `4329dba`, 2026-11-14) and its `pyproject.toml` pins Hydrolog's commit `e5df06d`, a 0.8.0.dev0.
 
 ```python
 import hydrolog
@@ -428,7 +429,7 @@ The commands read the same file as an `input_file` ([ADR-0068](decisions/0068-a-
 
 ```bash
 archiwista stations handoff 149190310 --variable Q > archiwista_handoff_raba.json
-hydrolog stats characteristic --input-file archiwista_handoff_raba.json --value-column Q
+hydrolog stats characteristic --input-file archiwista_handoff_raba.json --value-column Q --date-column date
 statystyk series frequency --input-file archiwista_handoff_raba.json --value-column Q --distribution all
 archiwista stations handoff 149190310 --variable Q --resolution annual > archiwista_handoff_raba-maksima.json
 statystyk series homogeneity --input-file archiwista_handoff_raba-maksima.json --value-column Q --split-year 1990
@@ -560,7 +561,7 @@ cn = calculate_weighted_cn(parts)
 - The equivalent Kartograf CLI call is `kartograf soil download ... --output-dir DIR` (plain files); `--root` would select a versioned store instead, which Hydrolog does not read directly.
 - The same path in the CLI: `hydrolog soil hsg --clay-file ... --sand-file ... --silt-file ... --output hsg.tif`, `hydrolog soil hsg-stats --hsg-file hsg.tif`, `hydrolog cn weighted --parts '[{"cn": 30, "area": 75.105}, ...]'`.
 - HSG is only one of the two CN factors: with several land covers the parts are (HSG × cover) pairs, and the intersection of the HSG and land-cover rasters is done by Hydrograf (Hydrolog does not do it).
-- Removing HSG from Kartograf and rewiring Hydrograf (`get_hsg_from_soilgrids`, `bootstrap.py`) are separate changes in those repositories; until they are done, Hydrograf (which requires Hydrolog `>=0.11.0,<0.15` in 0.8.4) keeps Kartograf's path.
+- Removing HSG from Kartograf and rewiring Hydrograf (`get_hsg_from_soilgrids`, `bootstrap.py`) are separate changes in those repositories; until they are done, Hydrograf (0.12.0) keeps Kartograf's path.
 
 ---
 
@@ -584,7 +585,7 @@ cn = calculate_weighted_cn(parts)
 | `backend/core/watershed_service.py` | `build_morph_dict_from_graph()` | ✅ |
 | `backend/models/schemas.py` | + `MorphometricParameters` | ✅ |
 | `backend/api/endpoints/watershed.py` | Return `morphometry` | ✅ |
-| `backend/pyproject.toml` | + `hydrolog>=0.9.0,<0.10` (0.8.4: `>=0.11.0,<0.15`, the tag `v0.14.2`) | ✅ |
+| `backend/pyproject.toml` | + `hydrolog>=0.9.0,<0.10` (0.12.0: `>=0.17.0,<0.18`, the tag `v0.17.0`) | ✅ |
 | `backend/core/handoff.py` | Hand-off `nogat-handoff/1` of a watershed or a network | ✅ |
 
 ---
@@ -601,7 +602,7 @@ cn = calculate_weighted_cn(parts)
 | HydrographGenerator | ✅ | SCS bug fixed in v0.5.1 (constant 0.208) |
 | Unit tests | ✅ | 88 tests (`tests/unit/test_watershed_params.py`) |
 | Integration tests | ✅ | 16 tests (`tests/integration/test_hydrograf_integration.py`) |
-| Operations layer, command catalog, CLI, MCP (v0.8.0) | ✅ | 63 commands in 18 groups; `hydrolog.operations`, `hydrolog mcp` |
+| Operations layer, command catalog, CLI, MCP (v0.8.0) | ✅ | 47 commands in 17 groups; `hydrolog.operations`, `hydrolog mcp` |
 | `routing` module (v0.8.0, [ADR-0007](decisions/0007-flood-routing-enters-the-scope.md)) | ✅ | `Hydrograph`, `Reach`, `LagReach`, `MuskingumReach`, `MuskingumCungeReach`, `CascadeReach`, `LevelPoolReach`, `RoutingNetwork`, `ControlPointNetwork`, `route lag`, `route muskingum`, `route muskingum-cunge`, `route cascade`, `route level-pool`, `route network`, `route schematic` |
 | `soil` module (HSG, v0.8.0) | ✅ | `hsg_from_rasters`, `hsg_statistics`, `soil *` commands |
 | Result serialization (v0.8.0) | ✅ | `to_dict()`/`to_json()` in all result classes |
@@ -615,7 +616,7 @@ cn = calculate_weighted_cn(parts)
 | MorphometricParameters schema | ✅ | Pydantic model |
 | build_morph_dict_from_graph() | ✅ | Calculation function |
 | `watershed.morphometry` of `POST /api/delineate-watershed` | ✅ | API extension |
-| Hydrolog integration | ✅ | `hydrolog>=0.11.0,<0.15` (Hydrograf 0.8.4, the tag `v0.14.2`); HSG still through Kartograf: section "Hydrograf: migrating HSG from Kartograf to Hydrolog" |
+| Hydrolog integration | ✅ | `hydrolog>=0.17.0,<0.18` (Hydrograf 0.12.0, the tag `v0.17.0`); HSG still through Kartograf: section "Hydrograf: migrating HSG from Kartograf to Hydrolog" |
 | Hand-off to Hydrolog's GUI | ✅ | `nogat-handoff/1`: a watershed or a network |
 
 ### Tested scenarios
