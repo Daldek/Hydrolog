@@ -240,7 +240,7 @@ Tę regułę stosuje Meteorolog ([ADR-0044](../decisions/0044-normals-spells-fro
 
 <!-- /spec:multimonth_normal -->
 
-Okres normy wybierają opcje `--reference-first-year` i `--reference-last-year`; domyślnie jest nim analizowany okres.
+Okres normy wybiera opcja `--reference-years` (np. `1991-2020`); domyślnie jest nim analizowany okres.
 Lata analizy zachowują własne wartości, a z okresu normy pochodzą tylko punkty odniesienia: normy, opad względny,
 anomalie i klasy ([ADR-0033](../decisions/0033-review-of-the-station-analyses.md)).
 
@@ -293,8 +293,8 @@ rocznej z lat, które mają komplet miesięcy, gdy WMO każe sumować normy mies
 **Polecenia.** Normy podają pola `period.normal_mm`, `period.months[].normal_mm` i `period.normal_c`:
 
 ```bash
-meteorolog climate precipitation --index sums --input-file meteo_dobowe.csv --reference-first-year 1991 --reference-last-year 2020
-meteorolog climate temperature --index means --input-file meteo_dobowe.csv --reference-first-year 1991 --reference-last-year 2020
+meteorolog climate precipitation --index sums --input-file meteo_dobowe.csv --reference-years 1991-2020
+meteorolog climate temperature --index means --input-file meteo_dobowe.csv --reference-years 1991-2020
 ```
 
 Okres krótszy niż 30 lat wywołuje uwagę `short_reference_period`, a norma, której nie można policzyć, jest pusta
@@ -1261,7 +1261,7 @@ przypadkiem referencyjnym obu wzorów (dodatek D).
 `period.scales[].fits[]`:
 
 ```bash
-meteorolog climate spi --scales-months 1,3,6,12 --input-file meteo_dobowe.csv --reference-first-year 1991 --reference-last-year 2020
+meteorolog climate spi --scales-months 1,3,6,12 --input-file meteo_dobowe.csv --reference-years 1991-2020
 ```
 
 Skale czytaj razem, bo mówią różne rzeczy: jeden miesiąc prawie bez opadu może dać SPI-1 na granicy przedziału, gdy
@@ -1446,7 +1446,7 @@ podajesz liczbę dni przymrozkowych, zawsze dopisz warunek.
 
 ```bash
 meteorolog climate temperature --index days --input-file meteo_dobowe.csv
-meteorolog climate temperature --index days --input-file meteo_dobowe.csv --summer-tmax-c 24.95 --hot-tmax-c 29.95
+meteorolog climate temperature --index days --input-file meteo_dobowe.csv --summer-tmax-degc 24.95 --hot-tmax-degc 29.95
 ```
 
 ## 11.12. Stopniodni
@@ -1537,7 +1537,7 @@ się więc trochę od liczonej ściśle według dyrektywy
 **Typowy błąd.** Liczenie HDD jako sumy różnic temperatury odniesienia i temperatury dnia po wszystkich dniach roku:
 latem różnice są ujemne i wynik nie odpowiada statystyce Eurostatu.
 
-**Polecenie.** Temperatury zmieniają opcje `--growing-base-c`, `--heating-base-c` i `--heating-limit-c`:
+**Polecenie.** Temperatury zmieniają opcje `--growing-base-degc`, `--heating-base-degc` i `--heating-limit-degc`:
 
 ```bash
 meteorolog climate temperature --index degree_days --input-file meteo_dobowe.csv

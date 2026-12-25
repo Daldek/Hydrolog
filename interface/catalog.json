@@ -1419,7 +1419,7 @@
     },
     {
       "check": null,
-      "computation_version": 4,
+      "computation_version": 5,
       "description": "Design hydrograph from a hyetograph or rainfall series, SCS-CN and a unit hydrograph (`uh_model`). Catchment: a watershed or `area_km2` + `cn`. Not for observed series (Obserwator) or losses only (`scs effective`). Returns peak, volume, balance, series.",
       "effects": {
         "destructive": false,
@@ -2737,7 +2737,7 @@
     },
     {
       "check": null,
-      "computation_version": 3,
+      "computation_version": 4,
       "description": "Power-law rating curve by least squares on Q from levels H (cm or m) and discharges Q [m³/s], optional outlier removal; dated pairs also for chosen years and periods. Zones: `hydrometrics water-level-zones`. Needs 3+ pairs (NaN pairs skipped); under 12 give a notice (WMO-No. 1044); pairs without a least-squares minimum are refused.",
       "effects": {
         "destructive": false,
@@ -3081,7 +3081,7 @@
     },
     {
       "check": null,
-      "computation_version": 3,
+      "computation_version": 4,
       "description": "Limits of the low (NTW), medium (STW) and high (WTW) stages from classes of `bin_width`: NTW to the most frequent stage, STW to where a parallel to the chord of the duration curve touches it. For a stage–discharge relation use `hydrometrics rating-curve`. Limits are in the unit of the levels.",
       "effects": {
         "destructive": false,
@@ -3372,7 +3372,7 @@
     },
     {
       "check": null,
-      "computation_version": 3,
+      "computation_version": 4,
       "description": "Order river network segments (Strahler or Shreve) and give per order the number and lengths of streams, not segments (a stream ends at a junction with an equal or higher order), and Horton's bifurcation and length ratios (Strahler only); with `area_km2` drainage density and stream frequency (Strahler streams/km2). Cycles, unknown ids and braids are errors.",
       "effects": {
         "destructive": false,
@@ -3564,7 +3564,7 @@
     },
     {
       "check": null,
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "Areal precipitation [mm] from point gauges by `method`: arithmetic, thiessen (needs polygon areas), idw (point or grid) or isohyet. Not for downloading gauge data (Obserwator) or design rainfall (`precip hyetograph`).",
       "effects": {
         "destructive": false,
@@ -3897,7 +3897,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Hyetograph of a duration and step: depth and intensity per step. Block, triangular and Beta spread `total_mm`; Euler II (ATV-DVWK-A 118) is built from the depth-duration curve of one probability. Design rainfall for `scs effective` or `hydrograph generate`. Parameters of another type are rejected.",
       "effects": {
         "destructive": false,
@@ -4151,7 +4151,7 @@
     },
     {
       "check": "report generate",
-      "computation_version": 4,
+      "computation_version": 5,
       "description": "Compute the hydrograph exactly like `hydrograph generate` (same options) and write a Polish Markdown report with formulas, tables and the water balance to `output`; without `output` the result carries its text as `markdown`. Use for documentation; for the numbers only use `hydrograph generate`. Tables are cut to `max_table_rows`.",
       "effects": {
         "destructive": true,
@@ -8319,7 +8319,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "SCS-CN effective precipitation from `precipitation_mm` or a series (`depths_mm`, `input_file`); CN is for AMC II, `amc` adjusts it. Not for CN lookup or weighting (`cn lookup`, `cn weighted`) or the hydrograph (`hydrograph generate`). Standard Ia = 0.2·S.",
       "effects": {
         "destructive": false,
@@ -8993,7 +8993,7 @@
     },
     {
       "check": null,
-      "computation_version": 3,
+      "computation_version": 4,
       "description": "Lyne and Hollick's digital filter (3 passes, 30 days reflected at each end; Nathan and McMahon 1990, Ladson et al. 2013) on each gapless span of 60 or more days of daily discharge: the baseflow index BFI = ΣQb/ΣQ of the period and of each year with 300 days, the recession constant k of the total flow (median Q(t+1)/Q(t) on 5+ day falls, quickflow included; not WMO's recession curve) and the daily baseflow of a year.",
       "effects": {
         "destructive": false,
@@ -9236,7 +9236,7 @@
     },
     {
       "check": null,
-      "computation_version": 4,
+      "computation_version": 5,
       "description": "First degree: min, mean and max of each hydrological year (Nov–Oct) and half-year; second degree: their highest, mean, median and lowest over the period (WWQ…NNQ, WWW…NNW). A daily series gives extremes of daily values, milder than IMGW-PIB's, of years that count. Flood quantiles: `statystyk series frequency`.",
       "effects": {
         "destructive": false,
@@ -9563,7 +9563,7 @@
     },
     {
       "check": null,
-      "computation_version": 5,
+      "computation_version": 6,
       "description": "Fits the Fisher–Tippett (GEV for minima) distribution to annual minima and gives low-flow quantiles (flow reached or undercut once in T years) with `intervals`. Use for low-flow frequency; floods: `statystyk series frequency`; drought events: `stats low-flow-sequences`.",
       "effects": {
         "destructive": false,
@@ -9916,7 +9916,7 @@
     },
     {
       "check": null,
-      "computation_version": 4,
+      "computation_version": 5,
       "description": "Threshold level method: runs of days below the threshold (given, SNQ of the period, or the flow exceeded on p % of days), merged across short gaps, with dates, duration, minimum, mean, deficit and a summary per hydrological year. Gaps in the record are allowed. For annual minima frequency use `stats low-flow`.",
       "effects": {
         "destructive": false,
@@ -10246,7 +10246,7 @@
     },
     {
       "check": null,
-      "computation_version": 4,
+      "computation_version": 5,
       "description": "Mean flow of each month (Nov–Oct) over the mean annual flow (Pardé's coefficients), Dynowska's (1997) regime type 1–5 by Wrzesiński's (2018) criteria, the March–April share of the annual volume and Walsh and Lawler's (1981) seasonality index. Needs daily discharge with dates and values in every month; for monthly statistics use `statystyk aggregate monthly`.",
       "effects": {
         "destructive": false,
@@ -10450,7 +10450,7 @@
     },
     {
       "check": null,
-      "computation_version": 3,
+      "computation_version": 4,
       "description": "Volumes V = ΣQ·86,400 s [m³] of each hydrological year (Nov–Oct) and its months, their means over the complete years and months of the period, and the cumulative volume of one year beside the mean one. Needs daily discharge in m³/s with dates; a day without a value adds nothing and makes its year incomplete.",
       "effects": {
         "destructive": false,
@@ -13207,5 +13207,5 @@
   ],
   "schema": "hydrolog-commands/1",
   "tool": "hydrolog",
-  "version": "0.17.0"
+  "version": "0.17.1"
 }

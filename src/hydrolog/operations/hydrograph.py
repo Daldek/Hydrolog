@@ -626,6 +626,7 @@ def compute_hydrograph(
                 depths_mm=depths_mm,
                 input_file=input_file,
                 value_column=value_column,
+                timestep_min=timestep_min,
             )
             notices.extend(read)
             steps = len(depths)
