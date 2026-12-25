@@ -749,7 +749,7 @@ class NashIUH:
         duration_h : float
             Effective rainfall duration [h]. Must be positive.
         urban_fraction : float, optional
-            Urbanization index [-], by default 0.0.
+            Fraction of impervious area [-], by default 0.0.
             Range [0, 1), where 0 = natural, 0.5 = 50% urbanized.
             Defined as ratio of built-up area to total watershed area.
 
@@ -784,7 +784,7 @@ class NashIUH:
         .. math::
             N = t_L / k
 
-        where A is catchment area [km²], U is urbanization index [-],
+        where A is catchment area [km²], U is the fraction of impervious area [-],
         H is effective precipitation [mm], and D is rainfall duration [h].
 
         **Imperial origin and metric conversion:**

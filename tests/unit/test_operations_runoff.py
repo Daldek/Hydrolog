@@ -1806,6 +1806,35 @@ class TestUnitHydrographs:
             last = result.times_min[-1]
             assert lost == pytest.approx(np.exp(-last / 60.0), rel=0.1)
 
+    @pytest.mark.parametrize("length_min", [60.0, 120.0, 200.0])
+    @pytest.mark.parametrize(
+        "command, given",
+        [
+            (ops.uh_clark, {"tc_min": 60.0, "r_min": 30.0}),
+            (ops.uh_nash, {"n": 3.0, "k_min": 30.0}),
+            (ops.uh_snyder, {"length_km": 12.0, "centroid_length_km": 6.0}),
+        ],
+        ids=["clark", "nash", "snyder"],
+    )
+    def test_a_shorter_result_is_the_beginning_of_the_whole_one(
+        self, command, given, length_min
+    ):
+        """A cut keeps the ordinates (HEC-HMS's recursion does not know the length)."""
+        whole, _ = unwrap(command(area_km2=45.0, timestep_min=5.0, **given))
+        cut, notices = unwrap(
+            command(
+                area_km2=45.0, timestep_min=5.0, total_duration_min=length_min, **given
+            )
+        )
+        assert cut.times_min[-1] == length_min
+        np.testing.assert_allclose(
+            cut.ordinates_m3s_per_mm,
+            whole.ordinates_m3s_per_mm[: len(cut.times_min)],
+            rtol=5e-4,  # Clark's volume is counted to tc + 5 R, by default D further
+        )
+        (lost,) = [n.details for n in notices if n.code == "uh_volume_incomplete"]
+        assert lost["volume_mm"] == pytest.approx(volume_in_mm(cut), rel=1e-12)
+
     def test_clark_needs_exactly_one_of_r_and_ratio(self):
         """Neither of ``r_min`` / ``r_tc_ratio`` is missing_option, both are one_of."""
         for given, reason in (

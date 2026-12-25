@@ -262,8 +262,9 @@ ones you leave out.
 `times_min`) with `time_to_peak_min` and `peak_discharge_m3s_per_mm`. Nash takes `--n` and
 `--k-min`, the Lutz method (`--lutz-...`) or the urban regression (`--urban-...`); Clark takes
 `--r-min` or `--r-tc-ratio`. Nash's result states the volume its ordinates hold and lose (`derived`:
-`volume_mm`, `lost_volume_mm`), with the notice `uh_volume_incomplete` above 0.1 %. Clark and Snyder
-miss their peak with a long step: above 0.25 of the time to peak they give `outside_unverified_range`,
+`volume_mm`, `lost_volume_mm`), with the notice `uh_volume_incomplete` above 0.1 %, which Clark and
+Snyder give too: a `--total-duration-min` before the end of the recession cuts their hydrograph and
+does not raise it. Clark and Snyder miss their peak with a long step: above 0.25 of the time to peak they give `outside_unverified_range`,
 and Clark's `duration_min` is the step when a shorter rainfall was asked for (`uh_duration_raised`).
 
 ```bash

@@ -3,12 +3,12 @@ name = "snyder_shape"
 title = "Snyder's unit hydrograph as the gamma curve of 1 mm through its peak"
 function = "hydrolog.runoff.snyder_uh.snyder_shape"
 family = "scheme"
-formula_version = 1
+formula_version = 2
 status = "oracle only"
 equation = "q(t) = qpR [(t / tpR) exp(1 - t / tpR)]^K with K > 0 the root of qpR tpR Gamma(K) (e / K)^K = A x 1 mm, the curve that holds 1 mm over A; the ordinates are q(k dt) for k = 0 to max(1, ceil(T / dt)), rescaled so that the sum of q_k dt is A x 1 mm"
 latex = "q(t) = q_{pR}\\left[\\frac{t}{t_{pR}}\\,e^{1 - t/t_{pR}}\\right]^K,\\quad q_{pR}\\,t_{pR}\\,\\Gamma(K)\\left(\\frac{e}{K}\\right)^K = A \\cdot 1\\,\\mathrm{mm},\\quad \\sum_k q_k\\,\\Delta t = A \\cdot 1\\,\\mathrm{mm}"
 validation = "none: Snyder's method gives the peak, the widths and the time base, not a curve (KZGW 2017 fig. 6.1; HEC-HMS fits a Clark unit hydrograph instead); Asquith and Roussel (2007) give the curve and its volume"
-conventions = ["times from the beginning of the rainfall, in min; ordinates in m3/s per mm", "the ordinates are the curve at the step times, rescaled to hold exactly 1 mm: the sampling and the part beyond T would change the volume", "SnyderUH takes tpR and qpR of the spec snyder for the duration, and T, unless given, at 99.99 % of the curve's volume, T = tpR P^-1(K + 1, 0.9999) / K with P the regularized lower incomplete gamma function"]
+conventions = ["times from the beginning of the rainfall, in min; ordinates in m3/s per mm", "the ordinates are the curve at the step times, rescaled to hold exactly 1 mm to T and at least to 99.99 % of the curve's volume: the sampling would change it; a shorter T cuts the hydrograph and does not raise it", "SnyderUH takes tpR and qpR of the spec snyder for the duration, and T, unless given, at 99.99 % of the curve's volume, T = tpR P^-1(K + 1, 0.9999) / K with P the regularized lower incomplete gamma function"]
 assumptions = ["the shape of the unit hydrograph between its points of Snyder's method is the gamma curve; KZGW 2017 example 6.1 draws straight lines (its table 6.1, a peak 6.9 % lower)"]
 notices = []
 reference_cases = ["tests/fixtures/formulas/unit-hydrographs-cases.json"]
@@ -68,7 +68,7 @@ text = "a step that divides tpR puts the largest ordinate at tpR"
 
 [[properties.conservation]]
 name = "unit_volume"
-text = "the ordinates hold 1 mm over the watershed, sum(q_k) dt = A x 1 mm"
+text = "the ordinates hold 1 mm over the watershed, sum(q_k) dt = A x 1 mm, and less when T ends before 99.99 % of the curve's volume"
 
 [properties.conservation.tolerance]
 reason = "the ordinates are rescaled to 1 mm by a sum of math.fsum; the products round by a few units in the last place"
@@ -225,7 +225,7 @@ locator = "Brent's method on ln K from 1e-12 to 1e12"
 [[constraints]]
 name = "grid_representable"
 class = "precondition"
-text = "the grid has at most a million ordinates, and float64 holds (T + dt) / tpR and, as a normal number, the ordinate of 1 mm on one step, A x 1 mm / dt"
+text = "the grid, to T and at least to 99.99 % of the curve's volume, has at most a million ordinates, and float64 holds its length over tpR and, as a normal number, the ordinate of 1 mm on one step, A x 1 mm / dt"
 
 [constraints.source]
 citation = "Hydrolog's bound of a hydrograph's length (hydrolog.routing.reach.MAX_ORDINATES)"
