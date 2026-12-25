@@ -227,6 +227,7 @@ class NashUHResult(JsonResultMixin):
     iuh_ordinates_per_min: NDArray[np.float64]
     lag_time_min: float
 
+    ordinates_m3s = FormerName("ordinates_m3_per_s")
     peak_discharge_m3s = FormerName("peak_discharge_m3_per_s")
 
     @property

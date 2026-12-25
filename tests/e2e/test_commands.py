@@ -882,6 +882,129 @@ def test_a_station_file_read_in_the_browser_gives_what_its_program_reads(
     assert one_line(call(right, "cli")) == tool.format_command(name, options)
 
 
+LITRES = "date,H [cm],Q [l/s]\n" + "".join(
+    f"2020-{month:02d}-{day:02d},{level},{level * level // 4}\n"
+    for month in range(1, 13)
+    for day in range(1, 29)
+    for level in [40 + 5 * month + 3 * day]
+)
+"""A year of a stream: levels in cm and discharges in l/s."""
+
+
+@pytest.mark.parametrize(
+    ("command", "taken", "columns"),
+    [
+        (
+            "hydrometrics rating-curve",
+            {"discharges": "Q [l/s]", "water_levels": "H [cm]"},
+            {"discharge_column": "Q [l/s]", "level_column": "H [cm]"},
+        ),
+        ("stats runoff-volume", {"values": "Q [l/s]"}, {"value_column": "Q [l/s]"}),
+    ],
+)
+def test_a_station_file_in_litres_gives_what_the_command_reads(
+    tab: Tab,
+    tmp_path: Path,
+    command: str,
+    taken: dict[str, str],
+    columns: dict[str, str],
+) -> None:
+    file = tmp_path / "stream.csv"
+    file.write_text(LITRES, encoding="utf-8")
+    page = open_section(tab, command)
+    first, *others = taken
+    option(page, first).locator('input[type="file"]').set_input_files(file)
+    for name in taken:
+        option(page, name).get_by_label("Kolumna pliku").select_option(taken[name])
+
+    response = run(page)
+
+    assert response.ok
+    read = TOOL.run_command(
+        command, {"input_file": str(file), "date_column": "date", **columns}
+    ).to_dict()["result"]
+    found = response.json()["result"]
+    if command == "hydrometrics rating-curve":
+        assert (read.pop("level_unit"), found.pop("level_unit")) == ("cm", None)
+    assert found == read
+    expect(option(page, first).locator(".file-state")).to_contain_text(
+        "kolumna Q [l/s] przeliczona na m³/s"
+    )
+
+
+def test_the_unit_of_a_station_series_document_is_heeded(
+    tab: Tab, tmp_path: Path
+) -> None:
+    file = tmp_path / "series.json"
+    file.write_text(
+        json.dumps(
+            {
+                "schema": "hydrolog-series/1",
+                "name": "Potok",
+                "variable": "Q",
+                "unit": "l/s",
+                "step": "day",
+                "dates": ["2021-01-01", "2021-01-02"],
+                "values": [1500, 2500],
+            }
+        ),
+        encoding="utf-8",
+    )
+    page = open_section(tab, "stats runoff-volume")
+    values = option(page, "values")
+
+    values.locator('input[type="file"]').set_input_files(file)
+
+    expect(values.locator("textarea")).to_have_value("1,5; 2,5")
+
+
+@pytest.mark.parametrize(
+    ("command", "name", "column", "values"),
+    [
+        ("route lag", "discharge_m3s", "A [l/s]", "1; 9; 2,5"),
+        ("scs effective", "values", "P [m]", "1000000; 9000000; 2500000"),
+        ("route level-pool", "stage_m", "H [m n.p.m.]", "1000; 9000; 2500"),
+    ],
+)
+def test_a_column_of_a_file_is_taken_in_the_unit_of_the_option(
+    tab: Tab, tmp_path: Path, command: str, name: str, column: str, values: str
+) -> None:
+    file = tmp_path / "column.csv"
+    file.write_text(f"no,{column}\n1,1000\n2,9000\n3,2500\n", encoding="utf-8")
+    page = open_section(tab, command)
+    shown_options(page)
+    field = option(page, name)
+    pane = 0
+    while not field.is_visible():
+        pane += 1
+        panes(page).nth(pane).click()
+
+    field.locator('input[type="file"]').set_input_files(file)
+
+    expect(field.locator("textarea")).to_have_value(values)
+
+
+def test_a_column_in_a_unit_that_does_not_convert_is_refused(
+    tab: Tab, tmp_path: Path
+) -> None:
+    file = tmp_path / "column.csv"
+    file.write_text("A,Q [m3/h]\n1,1000\n2,9000\n", encoding="utf-8")
+    page = open_section(tab, "route lag")
+    field = option(page, "discharge_m3s")
+
+    field.locator('input[type="file"]').set_input_files(file)
+
+    expect(field.get_by_role("alert")).to_contain_text(
+        "kolumna „Q [m3/h]” jest w m3/h, a potrzebna jest jednostka przeliczalna na "
+        "m³/s"
+    )
+    expect(field.locator("textarea")).to_have_value("")
+    # another column of the file can be taken still
+    field.get_by_label("Kolumna pliku").select_option("A")
+    expect(field.locator("textarea")).to_have_value("1; 2")
+    expect(field.get_by_role("alert")).to_have_count(0)
+
+
 def test_an_old_address_of_a_meteo_command_says_meteorolog_computes_it(
     tab: Tab,
 ) -> None:

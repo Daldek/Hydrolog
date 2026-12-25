@@ -280,6 +280,10 @@ def _file_records(path: str | os.PathLike[str]) -> tuple[Path, list[dict[str, An
         {field: table.data[column][row] for field, column in names.items()}
         for row in range(table.n_rows)
     ]
+    if table.unit_of(names["length_km"]) is not None:
+        lengths, _ = table.numbers_in(names["length_km"], "km", option="segments_file")
+        for record, length in zip(records, lengths.tolist(), strict=True):
+            record["length_km"] = None if math.isnan(length) else length
     return table.source, records
 
 

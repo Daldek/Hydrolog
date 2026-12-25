@@ -83,7 +83,7 @@ from szkarpawa.nogat_formulas import (
     assert_within,
 )
 
-from hydrolog._field_names import FormerName
+from hydrolog._field_names import FormerName, takes_former_fields
 from hydrolog.exceptions import InvalidParameterError
 
 __all__ = [
@@ -1424,6 +1424,7 @@ GAUGINGS: Final = constraint_range(
 bounds: fewer than 12 give the notice ``outside_applicability`` of ``gaugings``."""
 
 
+@takes_former_fields
 def fit_rating_curve(
     water_levels: Levels,
     discharges_m3_per_s: Levels,

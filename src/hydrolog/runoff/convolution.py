@@ -41,7 +41,7 @@ from szkarpawa.nogat_formulas import (
     convert,
 )
 
-from hydrolog._field_names import FormerName
+from hydrolog._field_names import FormerName, takes_former_fields
 from hydrolog.runoff._uh_specs import (
     MAX_ORDINATES,
     ORDINATES_SOURCE,
@@ -417,6 +417,7 @@ CONVOLUTION: Final = FormulaSpec(
 )
 
 
+@takes_former_fields
 def convolve_discrete(
     effective_precip_mm: NDArray[np.float64] | list[float],
     unit_hydrograph_m3_per_s: NDArray[np.float64] | list[float],

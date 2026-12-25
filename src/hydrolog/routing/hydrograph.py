@@ -221,6 +221,7 @@ class Hydrograph(JsonResultMixin):
         object.__setattr__(self, "discharge_m3_per_s", discharge)
 
     @classmethod
+    @takes_former_fields
     def from_step(
         cls, discharge_m3_per_s: ArrayLike, timestep_min: float, start_min: float = 0.0
     ) -> Hydrograph:

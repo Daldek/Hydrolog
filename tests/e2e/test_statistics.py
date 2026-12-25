@@ -57,6 +57,7 @@ elsewhere than ``api/v1`` (Hydrolog's catalog), ``statystyk/api/v1`` (the runs),
 that Statystyk or Meteorolog took over (``REMOVED_ROUTE``).
 """
 
+import csv
 import json
 import math
 import re
@@ -211,6 +212,27 @@ def rerun(page: Page, change: Callable[[], None]) -> Response:
     with page.expect_request(lambda request: channel_of(request) == "statistics"):
         change()
     return compute(page)
+
+
+def test_the_discharges_of_a_file_in_litres_are_analysed_in_cubic_metres(
+    tab: Tab, tmp_path: Path
+) -> None:
+    with MAXIMA.open(encoding="utf-8", newline="") as file:
+        rows = list(csv.reader(file))
+    column = next(at for at, name in enumerate(rows[0]) if name.startswith("Q"))
+    values = [float(row[column].replace(",", ".")) for row in rows[1:]]
+    path = tmp_path / "litres.csv"
+    path.write_text(
+        "Q [l/s]\n" + "".join(f"{value * 1000:.0f}\n" for value in values), "utf-8"
+    )
+    page = visit(tab)
+
+    upload(page, path)
+
+    options = compute(page).request.post_data_json or {}
+    assert options["values"] == pytest.approx(values)
+    # The call has the values sent: the file has them in litres
+    expect(page.locator(f"{SECTION} .cli pre")).not_to_contain_text("--input-file")
 
 
 def sent(response: Response) -> dict[str, Any]:

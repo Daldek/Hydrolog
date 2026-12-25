@@ -23,6 +23,7 @@
 // first visit, whatever series, periods, distribution and method it held.
 
 import { api } from "../../api.js";
+import { conversion } from "../../column-units.js";
 import { exact, num, parseNumber } from "../../format.js";
 import { useEffect, useState } from "../../html.js";
 import { describeError } from "../../labels/errors.js";
@@ -36,6 +37,7 @@ import {
   resolveColumn,
   SeriesFileError,
   seriesOf,
+  unitOf,
   yearColumn,
   yearsOfColumn,
 } from "../../series-file.js";
@@ -411,7 +413,10 @@ export function fileSeries(table, values) {
         shown = series.rows.map((row) => all[row]);
       }
     }
-    return { series, years: shown };
+    // The section's axes, tiles and tables are in m³/s: a discharge in another unit converts
+    const { known, convert } = conversion(unitOf(table, series.column) || "m3/s", "m3/s");
+    const converted = known && convert !== null && convert(1) !== 1;
+    return { series: converted ? { ...series, values: series.values.map(convert), converted } : series, years: shown };
   } catch (error) {
     if (!(error instanceof SeriesFileError)) throw error;
     return { problem: { option: error.option || FILE_FIELD, message: error.message } };
@@ -455,10 +460,12 @@ export function homogeneityOptions(sent, series) {
  * @param {object} sent the options of the run
  * @param {object|null} file what the section keeps of the file, null for pasted values
  * @param {{value_column?: string, date_column?: string}} values the columns chosen
+ * @param {{converted?: boolean}|null} [series] the file's series (fileSeries): one converted
+ *   to m³/s is shown as sent, since the file has it in another unit
  * @returns {object} the options of the call
  */
-export function callOptions(sent, file, values) {
-  if (!file || file.kind === "handoff") return sent;
+export function callOptions(sent, file, values, series = null) {
+  if (!file || file.kind === "handoff" || (series && series.converted)) return sent;
   const call = { input_file: file.name, value_column: values.value_column };
   if (values.date_column) call.date_column = values.date_column;
   for (const [name, value] of Object.entries(sent)) {

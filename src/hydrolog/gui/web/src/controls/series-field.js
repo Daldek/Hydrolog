@@ -5,10 +5,12 @@
 // file through the form (`source`: forms/station.js): a column of the file, the dates
 // beside it.
 
+import { declaredUnit, toUnit } from "../column-units.js";
 import { auto, inputText, parseNumber, plural } from "../format.js";
 import { html, useRef, useState } from "../html.js";
 import { t } from "../labels/common.js";
 import { formTexts } from "../labels/options.js";
+import { unitLabel } from "../labels/units.js";
 import { dateTokens, parseSeries } from "../forms/model.js";
 import { describedBy, FieldLabel, FieldNotes } from "./field.js";
 
@@ -59,14 +61,33 @@ function numericColumns(table) {
 }
 
 /**
+ * What gives the numbers of a column of a table in a unit (column-units.js).
+ *
+ * @param {{header: string[]|null}} table a table of readTable
+ * @param {number} index the column
+ * @param {string|null} unit the unit of the option
+ * @returns {(value: number) => number} the conversion
+ * @throws {Error} when the unit the column declares does not convert
+ */
+export function columnConversion(table, index, unit) {
+  const name = (table.header && table.header[index]) || "";
+  const convert = toUnit(declaredUnit(name), unit);
+  if (!convert) throw new Error(t(formTexts.unitMismatch, { column: name, unit: declaredUnit(name), expected: unitLabel(unit) }));
+  return convert;
+}
+
+/**
  * A column of a table as the text of a series field ("0,2954; 0,8376; …").
  *
- * @param {{rows: string[][]}} table a table of readTable
+ * @param {{header: string[]|null, rows: string[][]}} table a table of readTable
  * @param {number} index the column
+ * @param {string|null} unit the unit of the option
  * @returns {string} the series text
+ * @throws {Error} when the unit the column declares does not convert
  */
-function columnText(table, index) {
-  return table.rows.map((row) => inputText(parseNumber(row[index]))).join("; ");
+function columnText(table, index, unit) {
+  const convert = columnConversion(table, index, unit);
+  return table.rows.map((row) => inputText(convert(parseNumber(row[index])))).join("; ");
 }
 
 /**
@@ -146,7 +167,7 @@ export function SeriesField({ field, id, value, error, required, disabled, onInp
       setProblem(null);
       setTable(columns.length > 1 ? read : null);
       setColumn(chosen);
-      onInput(columnText(read, chosen));
+      onInput(columnText(read, chosen, field.unit));
     } catch (failure) {
       setProblem(t(formTexts.readFailed, { message: failure.message }));
     }
@@ -199,7 +220,12 @@ export function SeriesField({ field, id, value, error, required, disabled, onInp
               onChange=${(event) => {
                 const index = Number(event.currentTarget.value);
                 setColumn(index);
-                onInput(columnText(table, index));
+                try {
+                  onInput(columnText(table, index, field.unit));
+                  setProblem(null);
+                } catch (failure) {
+                  setProblem(t(formTexts.readFailed, { message: failure.message }));
+                }
               }}
             >
               ${numericColumns(table).map((item) => html`<option value=${String(item.index)}>${item.name}</option>`)}
