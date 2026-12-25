@@ -209,7 +209,7 @@ Standard dzieli błędy wzorów na dwie klasy (CMP-9.1):
 Błąd poważny jest poprawiany od razu i wydawany poza planem wydań; wpis w dzienniku zmian
 ([`docs/CHANGELOG.md`](../CHANGELOG.md)) podaje wzór, jego wersje przed poprawką i po niej, zakres danych, których
 dotyczy, wielkość błędu i sposób odnalezienia oraz przeliczenia zapisanych wyników (CMP-9.2).
-Wzory Hydrologa przechodzą w listopadzie 2026 r. przegląd literatury, rodzina po rodzinie;
+Wzory Hydrologa przeszły w listopadzie 2026 r. przegląd literatury, rodzina po rodzinie;
 poprawione błędy wymienia dziennik zmian, a uzasadnienia rozstrzygnięć — decyzje projektowe
 (`docs/decisions/`).
 
