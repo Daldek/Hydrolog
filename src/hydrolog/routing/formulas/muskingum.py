@@ -297,8 +297,8 @@ _MCCARTHY = Source(
     access="author-provided",
 )
 _POSITIVITY = Source(
-    citation="the signs of the numerators of the weights (Hydrolog ADR-0008); "
-    "Ponce's form |C - D| <= 1 <= C + D",
+    citation="the signs of the numerators of the weights (Hydrolog's conventions of "
+    "routing); Ponce's form |C - D| <= 1 <= C + D",
     locator="c_current >= 0 iff dt >= 2KX/N, c_previous >= 0 iff dt >= -2KX/N, "
     "c_outflow >= 0 iff dt <= 2K(1 - X)/N",
 )
@@ -597,7 +597,7 @@ MUSKINGUM: Final = FormulaSpec(
         (
             "only the given ordinates are routed: MuskingumReach chooses N (K / dt "
             "rounded) and the sub-steps of a step without a window, interpolates the "
-            "inflow linearly between them, and extends the time axis (Tier B, ADR-0008)"
+            "inflow linearly between them, and extends the time axis"
         ),
     ),
     assumptions=(

@@ -500,7 +500,7 @@ LAG: Final = FormulaSpec(
         "discharge in m3/s times the 60 s of a minute of the units table)",
         (
             "before the first ordinate the inflow is the initial outflow (the reach at "
-            "rest, ADR-0008); HEC-HMS TRM Lag model eq. 1 writes O_t = I_t for "
+            "rest); HEC-HMS TRM Lag model eq. 1 writes O_t = I_t for "
             "t < lag instead"
         ),
         (
@@ -516,7 +516,7 @@ LAG: Final = FormulaSpec(
         ),
         (
             "only the given ordinates are routed: LagReach extends the time axis by "
-            "the lag (Tier B, ADR-0008) and adds the notice lag_interpolated for a "
+            "the lag and adds the notice lag_interpolated for a "
             "lag that is not a whole number of steps"
         ),
     ),

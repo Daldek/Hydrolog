@@ -310,7 +310,7 @@ _REAL_SECTION_CONTROL = Source(
     url=_WMO_URL,
 )
 _ADR_0041 = Source(
-    citation="Hydrolog ADR-0041 (2026). Implausible rating curves: flagged, not "
+    citation="Hydrolog (2026). Implausible rating curves: flagged, not "
     "refused, docs/decisions/0041-implausible-rating-curves-flagged-not-refused.md",
     locator="decision 1: b from 1 to 4, H0 below the lowest stage by at most the range "
     "of the stages; Hydrolog's own rule, published by no source",
@@ -323,7 +323,7 @@ _FLOAT64 = Source(
 _PROJECT = (
     "Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, "
     "tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics "
-    "rating-curve and IMGW-PIB 150170070 in ADR-0041"
+    "rating-curve and the gauge IMGW-PIB 150170070"
 )
 _LEVELS_SOURCE = Source(
     citation=_PROJECT,
@@ -356,7 +356,7 @@ _COEFFICIENT_REASON = (
 )
 _EXPONENT_TEST = 20.0
 _EXPONENT_REASON = (
-    "five times the largest exponent of a plausible curve (4, ADR-0041), three times "
+    "five times the largest exponent of a plausible curve (4), three times "
     "the exponent of the curve of two relations at IMGW-PIB 150170070 (6.6)"
 )
 _PLAUSIBLE: Final = "plausible"
@@ -1319,7 +1319,7 @@ RATING_CURVE_FIT: Final = FormulaSpec(
         ),
         (
             "bounds a >= 0, b from 0 to 100 (25 times the largest exponent of a "
-            "plausible curve, ADR-0041) and H0 from 1024 ranges of the levels below "
+            "plausible curve) and H0 from 1024 ranges of the levels below "
             "the lowest level to 2^-30 of the levels' scale below it (the power of two "
             "that brings the largest |H| into [1/2, 1)), about 5e-7 cm for stages of a "
             "few metres; an end within 10^-3 of b's bound or within 10^-3 relative of "
@@ -1546,7 +1546,7 @@ def _levels_in_metres(run: Callable[..., Values]) -> None:
 RATING_CURVE_PLAUSIBILITY: Final = FormulaSpec(
     name="rating_curve_plausibility",
     title="Plausibility of a rating curve as the curve of one stage-discharge relation "
-    "(Hydrolog's rule of ADR-0041)",
+    "(Hydrolog's own rule)",
     function="hydrolog.hydrometrics.rating_curve.rating_curve_plausibility",
     family="classification",
     equation=(
@@ -1632,7 +1632,7 @@ RATING_CURVE_PLAUSIBILITY: Final = FormulaSpec(
         ),
     ),
     validation=(
-        "none: a heuristic of Hydrolog (ADR-0041), checked against no observations; "
+        "none: a heuristic of Hydrolog, checked against no observations; "
         "WMO-No. 1044 shows a real section control whose rating has a slope of about "
         "4.3 below 1.4 m (fig. II.1.5, p. II.1-9), which the rule flags b_out_of_range"
     ),
@@ -1651,7 +1651,7 @@ RATING_CURVE_PLAUSIBILITY: Final = FormulaSpec(
             "included: Hydrolog's own bound; the levels are those of the pairs given "
             "to the fit, before outliers are removed"
         ),
-        "a verdict, not a refusal: the curve is still given (ADR-0041)",
+        "a verdict, not a refusal: the curve is still given",
     ),
     assumptions=(
         "a curve fitted to the pairs of two relations (a gauge zero moved, a channel "
@@ -2054,7 +2054,7 @@ RYBCZYNSKI_ZONES: Final = FormulaSpec(
             "wysokie); the names NTW, STW and WTW are Hydrolog's"
         ),
         (
-            "the classes and counts of spec water_level_frequency (Tier B), levels in "
+            "the classes and counts of the formula water_level_frequency, levels in "
             "cm or m"
         ),
     ),

@@ -3,10 +3,10 @@
 Wynik obliczeń hydrologicznych jest tyle wart, ile wzór, który go dał. Zły wykładnik, stała
 przepisana z błędem, pomylona jednostka albo wzór użyty po cichu poza warunkami, dla których
 go wyprowadzono, psują każdy wynik, który od nich zależy. Hydrolog stosuje się do standardu
-obliczeń ekosystemu Nogat (wymagania o identyfikatorach `CMP-…`, Nogat 2026), który mówi, jak
+obliczeń ekosystemu Nogat (Nogat 2026), który mówi, jak
 wzór się deklaruje, jak zachowuje się na granicach danych wejściowych, jak się go sprawdza i
 co się dzieje, gdy okaże się błędny. Jak Hydrolog ten standard wdraża, opisuje decyzja
-projektowa [ADR-0050](../decisions/0050-formulas-declared-by-specs.md) (Hydrolog 2026a). Ten sam standard
+projektowa [Hydrolog 2026a](../decisions/0050-formulas-declared-by-specs.md). Ten sam standard
 stosują [Statystyk](https://github.com/Daldek/Statystyk) i [Meteorolog](https://github.com/Daldek/Meteorolog), których wzory
 pokazują rozdziały 7–11, więc wszystko, co dodatek mówi o specyfikacjach, zakresach, dowodach i testach
 Hydrologa, dotyczy też ich; każde z nich ma własny katalog wzorów, przypadki referencyjne i wersje.
@@ -22,8 +22,7 @@ Standard rozróżnia dwie rzeczy, które w hydrologii często się myli (Refsgaa
 
 ## D.1. Specyfikacja: jedna deklaracja wzoru
 
-Hydrolog dzieli funkcje, które zwracają wielkości fizyczne lub statystyczne, na dwie grupy
-(CMP-1.1):
+Hydrolog dzieli funkcje, które zwracają wielkości fizyczne lub statystyczne, na dwie grupy:
 
 - **wzory grupy A** (*Tier A*): równania empiryczne, modele i schematy numeryczne, estymatory
   statystyczne, testy i dopasowania rozkładów, wskaźniki, klasyfikacje według opublikowanych
@@ -34,20 +33,19 @@ Hydrolog dzieli funkcje, które zwracają wielkości fizyczne lub statystyczne, 
 
 Każdy wzór grupy A jest zadeklarowany dokładnie raz, w kodzie, obok swojej funkcji, przez
 specyfikację (`FormulaSpec`) modułu referencyjnego `hydrolog.nogat_formulas`, skopiowanego
-bajt po bajcie ze standardu Nogat (CMP-2.1, CMP-8.1). Specyfikacja podaje: równanie (tekstem i w
+bajt po bajcie ze standardu Nogat. Specyfikacja podaje: równanie (tekstem i w
 LaTeX), każdą zmienną z symbolem, jednostką, typem i trzema zakresami (D.2), warunki między
 zmiennymi, nazwane stałe z wartościami i źródłami, wyniki z jednostkami i zakresem
 fizycznym, źródła, konwencje (na przykład prawdopodobieństwo przewyższenia czy
 nieprzewyższenia, znak parametru kształtu rozkładu GEV, współczynnik λ metody SCS-CN, rok
 hydrologiczny), założenia, ostrzeżenia, pułapki numeryczne, własności, pliki przypadków
 referencyjnych, to, co źródło mówi o zgodności z obserwacjami, oraz wersję wzoru. Wzór grupy B
-ma wiersz w tabeli swojego modułu (`TierBSpec`): definicję, konwencję, źródło i stałe
-(CMP-2.2). Obliczenia powierzone bibliotekom zewnętrznym (na przykład wyszukiwanie pierwiastka
+ma wiersz w tabeli swojego modułu (`TierBSpec`): definicję, konwencję, źródło i stałe. Obliczenia powierzone bibliotekom zewnętrznym (na przykład wyszukiwanie pierwiastka
 w SciPy) nie są wzorami standardu; katalog wzorów wymienia je z wersją biblioteki i jednym
-przypadkiem kontrolnym (CMP-1.2).
+przypadkiem kontrolnym.
 
 Ze specyfikacji powstaje wszystko, co o wzorze mówi dokumentacja, i nic nie jest przepisywane
-ręcznie (CMP-2.6, CMP-2.7):
+ręcznie:
 
 - katalog wzorów [`docs/FORMULAS.md`](../FORMULAS.md) i karta każdego wzoru `formulas/<nazwa>.toml` (po
   angielsku), generowane przez `scripts/generate_formulas.py`;
@@ -56,19 +54,18 @@ ręcznie (CMP-2.6, CMP-2.7):
   interfejs).
 
 Opis funkcji w kodzie (docstring) podaje tylko jej cel i nazwę specyfikacji; test kontraktowy
-odrzuca w nim każdą cyfrę, więc opis nie może przeczyć kodowi (CMP-2.7). Testy kontraktowe
-sprawdzają też, że wygenerowane dokumenty są aktualne, a karty zgodne ze schematem standardu
-([ADR-0050](../decisions/0050-formulas-declared-by-specs.md)).
+odrzuca w nim każdą cyfrę, więc opis nie może przeczyć kodowi. Testy kontraktowe
+sprawdzają też, że wygenerowane dokumenty są aktualne, a karty zgodne ze schematem standardu.
 
 Każdy wzór ma **wersję** (`formula_version`), liczbę całkowitą zwiększaną przy każdej zmianie
-jego wyników (CMP-2.8). Wynik polecenia Hydrologa (koperta `hydrolog-result/1`) niesie pole
+jego wyników. Wynik polecenia Hydrologa (koperta `hydrolog-result/1`) niesie pole
 `formula_versions` z wersją każdego wzoru, który dał wynik, a w bibliotece wersję odczytuje
 się ze specyfikacji (na przykład `hydrolog.time.concentration.KIRPICH.formula_version`). Gdy
 we wzorze znajdzie się błąd, zapisane wyniki, których dotyczy, da się odnaleźć po wersji.
 
 ## D.2. Trzy zakresy i zachowanie na ich granicach
 
-Każda zmienna wejściowa ma w specyfikacji trzy zakresy (CMP-1.3 do CMP-1.5):
+Każda zmienna wejściowa ma w specyfikacji trzy zakresy:
 
 - **zakres fizyczny**: wartości, które mogą istnieć (powierzchnia zlewni nie może być ujemna,
   a udział nie może przekroczyć całości). Koniec nieograniczony ma granicę testową z
@@ -82,52 +79,52 @@ Każda zmienna wejściowa ma w specyfikacji trzy zakresy (CMP-1.3 do CMP-1.5):
   rolniczych, a w Polsce stosuje się go do zlewni znacznie większych; wynik musi o tym
   informować.
 
-Warunki między zmiennymi (CMP-1.6) mają jedną z trzech klas: fizyczny, konieczny (bez niego
+Warunki między zmiennymi mają jedną z trzech klas: fizyczny, konieczny (bez niego
 wzór jest nieokreślony: za mała próba, ujemny argument logarytmu, krok czasowy poza granicą
 stateczności schematu) albo stosowalności. Przykładem jest warunek stateczności metody
 Muskingum wiążący krok czasowy z parametrami K i X.
 
 Zachowanie na granicach jest takie samo dla wszystkich wzorów, bo sprawdza je jeden moduł
-referencyjny, a nie każdy wzór osobno (CMP-3.5):
+referencyjny, a nie każdy wzór osobno:
 
 | Sytuacja | Skutek |
 |---|---|
-| wartość spoza zakresu fizycznego, niespełniony warunek fizyczny, wartość nieskończona lub NaN tam, gdzie potrzebna jest liczba | odmowa obliczeń: błąd `validation_error`, `details.reason` = `outside_physical_range` (CMP-3.1) |
-| niespełniony warunek konieczny | odmowa obliczeń: `validation_error`, `details.reason` = `precondition_failed` (CMP-3.2) |
-| wartość niewłaściwego typu (wartość logiczna, `None`, napis zamiast liczby) | odmowa obliczeń: `validation_error` (CMP-4.2) |
-| wartość spoza zakresu stosowalności albo niespełniony warunek stosowalności | wynik z ostrzeżeniem, które podaje zmienną, jej wartość, zakres i jego źródło (CMP-3.3) |
-| wynik nieskończony albo spoza zakresu fizycznego wyniku | błąd `calculation_error` zamiast cichego złego wyniku (CMP-3.4) |
+| wartość spoza zakresu fizycznego, niespełniony warunek fizyczny, wartość nieskończona lub NaN tam, gdzie potrzebna jest liczba | odmowa obliczeń: błąd `validation_error`, `details.reason` = `outside_physical_range` |
+| niespełniony warunek konieczny | odmowa obliczeń: `validation_error`, `details.reason` = `precondition_failed` |
+| wartość niewłaściwego typu (wartość logiczna, `None`, napis zamiast liczby) | odmowa obliczeń: `validation_error` |
+| wartość spoza zakresu stosowalności albo niespełniony warunek stosowalności | wynik z ostrzeżeniem, które podaje zmienną, jej wartość, zakres i jego źródło |
+| wynik nieskończony albo spoza zakresu fizycznego wyniku | błąd `calculation_error` zamiast cichego złego wyniku |
 
 Ostrzeżenie o wyjściu poza zakres stosowalności ma w standardzie i w Hydrologu kod
 `outside_applicability`; do wersji 0.8.1 Hydrolog wydawał je pod kodem `outside_typical_range`, a
-wersja 0.9.0 zmieniła kod jednocześnie dla wszystkich użytkowników ([ADR-0050](../decisions/0050-formulas-declared-by-specs.md), [ADR-0064](../decisions/0064-notices-of-applicability-constraints-and-unreferenced-formulas.md), [ADR-0070](../decisions/0070-the-notice-outside-applicability.md)).
+wersja 0.9.0 zmieniła kod jednocześnie dla wszystkich użytkowników.
 Inżynier może więc liczyć poza zakresem wzoru świadomie, ale nigdy nieświadomie.
 
 ## D.3. Dowody poprawności i status wzoru
 
 Każdy wzór grupy A ma co najmniej dwa z trzech rodzajów dowodów: przypadek referencyjny,
-wyrocznię i własności sprawdzane testami generowanymi (CMP-5.1). Od dowodów zależy jego
-**status** (CMP-2.6), który ramka podaje w pierwszym wierszu:
+wyrocznię i własności sprawdzane testami generowanymi. Od dowodów zależy jego
+**status**, który ramka podaje w pierwszym wierszu:
 
 - `referenced` (*sprawdzony na przypadkach referencyjnych*): przechodzi co najmniej jeden
   przypadek referencyjny ze źródła;
 - `oracle only` (*sprawdzony tylko wyroczniami*): żadne źródło nie publikuje przykładu dość
   dokładnego, by go użyć, ale wzór zgadza się z niezależną wyrocznią;
 - `unreferenced` (*bez przypadku referencyjnego i wyroczni*): każdy wynik takiego wzoru niesie
-  informację `unreferenced_formula` ([ADR-0064](../decisions/0064-notices-of-applicability-constraints-and-unreferenced-formulas.md)).
+  informację `unreferenced_formula`.
 
-**Przypadek referencyjny** (CMP-6.1) to dane wejściowe razem z wynikiem, który źródło dla nich
+**Przypadek referencyjny** to dane wejściowe razem z wynikiem, który źródło dla nich
 publikuje, zapisane z cytatem w plikach `tests/fixtures/formulas/<rodzina>-cases.json`.
 Tolerancja porównania nie jest dobierana na oko: to połowa jednostki ostatniej drukowanej cyfry
 wyniku, plus wpływ połowy jednostki ostatniej cyfry każdej danej wejściowej (moduł
 referencyjny oblicza go w narożnikach przedziałów zaokrągleń), plus każde pośrednie
 zaokrąglenie, które źródło wykonało, wypisane krok po kroku. Jeśli to możliwe, przypadki
 pokrywają cały zakres typowy. Zanim różnica z przykładem źródła zostanie uznana za błąd wzoru,
-przykład sprawdza się w drugim źródle (CMP-5.2): błędny przykład jest błędem testu, a różnica,
+przykład sprawdza się w drugim źródle: błędny przykład jest błędem testu, a różnica,
 którą potwierdzają oba źródła, zostaje zapisana przy przypadku jako rozbieżność z jej
 prawdopodobną przyczyną.
 
-**Wyrocznia** (CMP-1.7, CMP-6.2 do CMP-6.4) to niezależna droga do wyniku:
+**Wyrocznia** to niezależna droga do wyniku:
 
 - rozwiązanie dokładne albo inny algorytm, na przykład obliczenie w arytmetyce wymiernej
   (moduł `fractions`) lub z dużą liczbą cyfr (`mpmath`); obliczenie „ręczne” liczy się tylko
@@ -139,7 +136,7 @@ prawdopodobną przyczyną.
   `tests/oracles/` i zapisane w pliku CSV z wersjami narzędzi, platformą i datą; nigdy nie są
   generowane ponownie do tego samego pliku.
 
-**Tablice opublikowane** (CMP-2.5), na przykład tablice CN z TR-55 czy bezwymiarowy hydrogram
+**Tablice opublikowane**, na przykład tablice CN z TR-55 czy bezwymiarowy hydrogram
 jednostkowy SCS, są plikami danych ze źródłem, wydaniem i stroną, a specyfikacja zapisuje ich
 skrót SHA-256. Każdą tablicę przepisano dwa razy niezależnie, a porównanie obu przepisań
 przechowuje się w `tests/oracles/`; tablica nigdy nie jest wpisana w kod. W podręczniku tablice
@@ -148,13 +145,13 @@ pokazują ramki `spec-table`, czytane wprost z tych plików.
 ## D.4. Testy generowane ze specyfikacji
 
 Moduł referencyjny generuje testy ze specyfikacji, więc nowy zakres czy warunek dostaje testy
-bez pisania ich ręcznie (CMP-6.5):
+bez pisania ich ręcznie:
 
 - **testy zakresów**: dla każdej zmiennej, warunku i warunku koniecznego punkty zakresu
   typowego, krańce zakresu stosowalności i zakresu fizycznego (albo granicy testowej), każda
   granica dokładnie i tuż za nią (najbliższa liczba zmiennoprzecinkowa i jeden procent
   wartości granicy dalej), a każdy test oczekuje skutku z tabeli w D.2;
-- **testy typów**: każda zmienna dostaje każdy rodzaj wartości z CMP-4.2 (liczba całkowita i
+- **testy typów**: każda zmienna dostaje każdy rodzaj wartości (liczba całkowita i
   zmiennoprzecinkowa Pythona i NumPy, wartość logiczna, `None`, napis, liczba zespolona, tablica
   złego wymiaru, długości lub typu, element nieskończony);
 - **testy własności** (biblioteka Hypothesis, MacIver i in. 2019): losowane dane z zakresu
@@ -166,12 +163,12 @@ bez pisania ich ręcznie (CMP-6.5):
   (oznaczony jako zależny od jednostek) ma zamiast tego przypadek referencyjny w każdym układzie
   jednostek, w którym źródła go publikują.
 
-Testy własności mają trzy profile modułu referencyjnego (CMP-6.9): `gate` (deterministyczny,
+Testy własności mają trzy profile modułu referencyjnego: `gate` (deterministyczny,
 50 przykładów, w każdym przebiegu bramki jakości), `ci` (1000 przykładów) i `nightly` (20 000
 przykładów); profil wybiera zmienna środowiskowa `HYPOTHESIS_PROFILE`. Każdy znaleziony
 kontrprzykład zostaje przypięty w teście dekoratorem `@example`.
 
-Ponadto (CMP-6.6 do CMP-6.8):
+Ponadto:
 
 - moduł referencyjny ma listę **pułapek numerycznych** każdej rodziny wzorów: mianownik będący
   różnicą danych, logarytm lub pierwiastek na granicy dziedziny, funkcja wykładnicza
@@ -188,16 +185,15 @@ Ponadto (CMP-6.6 do CMP-6.8):
 
 Testy, które przechodzą przy luźnych tolerancjach, niewiele dowodzą. Dlatego siłę testów mierzy
 się mutacjami (Jia i Harman 2011): program `mutmut` wprowadza do modułów wzorów drobne zmiany
-(inny operator, inną stałą, odwrócony warunek) i sprawdza, czy testy wzorów je wykryją
-(CMP-7.1). Każda zmiana, która przetrwa w funkcji wzoru grupy A, wymaga nowego testu albo
+(inny operator, inną stałą, odwrócony warunek) i sprawdza, czy testy wzorów je wykryją. Każda zmiana, która przetrwa w funkcji wzoru grupy A, wymaga nowego testu albo
 adnotacji `# pragma: no mutate` z uzasadnieniem, a wydanie nie może się ukazać, dopóki przetrwa
-choć jedna zmiana bez adnotacji (CMP-9.3). Testowanie mutacyjne trwa długo, więc działa nocą i
+choć jedna zmiana bez adnotacji. Testowanie mutacyjne trwa długo, więc działa nocą i
 przed wydaniem, nie w bramce jakości. Katalog [`docs/FORMULAS.md`](../FORMULAS.md) podaje wynik dla każdego
 modułu; dopóki pomiaru nie wykonano, podaje „not measured”.
 
 ## D.6. Błędy we wzorach
 
-Standard dzieli błędy wzorów na dwie klasy (CMP-9.1):
+Standard dzieli błędy wzorów na dwie klasy:
 
 - **błąd poważny**: wynik dla danych z zakresu typowego błędny ponad tolerancję (zła stała,
   wykładnik, jednostka, wpis tablicy, konwencja kalendarza lub kodów), wynik nieskończony albo
@@ -208,7 +204,7 @@ Standard dzieli błędy wzorów na dwie klasy (CMP-9.1):
 
 Błąd poważny jest poprawiany od razu i wydawany poza planem wydań; wpis w dzienniku zmian
 ([`docs/CHANGELOG.md`](../CHANGELOG.md)) podaje wzór, jego wersje przed poprawką i po niej, zakres danych, których
-dotyczy, wielkość błędu i sposób odnalezienia oraz przeliczenia zapisanych wyników (CMP-9.2).
+dotyczy, wielkość błędu i sposób odnalezienia oraz przeliczenia zapisanych wyników.
 Wzory Hydrologa przeszły w listopadzie 2026 r. przegląd literatury, rodzina po rodzinie;
 poprawione błędy wymienia dziennik zmian, a uzasadnienia rozstrzygnięć — decyzje projektowe
 (`docs/decisions/`).
@@ -317,7 +313,7 @@ i Meteorologa ([`docs/FORMULAS.md`](https://github.com/Daldek/Meteorolog/blob/ma
 | Kryterium informacyjne Akaikego dla rozkładu dopasowanego do próby | Statystyk | [`akaike_information_criterion`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#akaike_information_criterion) | 1 | `referenced` | 1 | niezależny algorytm | [7](07-przeplywy-maksymalne.md#spec-akaike_information_criterion) |
 | Statystyka A² Andersona–Darlinga dla próby względem dopasowanego rozkładu | Statystyk | [`anderson_darling`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#anderson_darling) | 1 | `oracle only` | – | rozwiązanie dokładne, uznana implementacja | [7](07-przeplywy-maksymalne.md#spec-anderson_darling) |
 | Opad obszarowy jako średnia arytmetyczna z posterunków | Hydrolog | [`areal_mean_precipitation`](../FORMULAS.md#areal_mean_precipitation) | 1 | `referenced` | 1 | rozwiązanie dokładne | [2](02-opad.md#spec-areal_mean_precipitation) |
-| Wskaźnik odpływu podziemnego BFI: objętość przepływu podstawowego do objętości przepływu | Hydrolog | [`baseflow_index`](../FORMULAS.md#baseflow_index) | 1 | `referenced` | 2 | rozwiązanie dokładne, zamrożona wyrocznia | [8](08-przeplywy-charakterystyczne-nizowki.md#spec-baseflow_index) |
+| Wskaźnik przepływu podstawowego BFI: objętość przepływu podstawowego do objętości przepływu | Hydrolog | [`baseflow_index`](../FORMULAS.md#baseflow_index) | 1 | `referenced` | 2 | rozwiązanie dokładne, zamrożona wyrocznia | [8](08-przeplywy-charakterystyczne-nizowki.md#spec-baseflow_index) |
 | Hietogram projektowy Beta: całki gęstości rozkładu beta w blokach | Hydrolog | [`beta_hyetograph`](../FORMULAS.md#beta_hyetograph) | 1 | `oracle only` | – | rozwiązanie dokładne | [2](02-opad.md#spec-beta_hyetograph) |
 | Wskaźnik bifurkacji Hortona dla cieków dwóch kolejnych rzędów | Hydrolog | [`bifurcation_ratio`](../FORMULAS.md#bifurcation_ratio) | 1 | `oracle only` | – | niezależny algorytm, rozwiązanie dokładne | [1](01-zlewnia.md#spec-bifurcation_ratio) |
 | Blokowy hietogram projektowy (o stałym natężeniu) | Hydrolog | [`block_hyetograph`](../FORMULAS.md#block_hyetograph) | 1 | `oracle only` | – | rozwiązanie dokładne | [2](02-opad.md#spec-block_hyetograph) |
@@ -387,7 +383,7 @@ i Meteorologa ([`docs/FORMULAS.md`](https://github.com/Daldek/Meteorolog/blob/ma
 | Przedział ufności kwantyli dopasowania metodą największej wiarygodności, wyznaczany metodą delta (KZGW 2017) | Statystyk | [`quantile_interval_delta`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#quantile_interval_delta) | 1 | `referenced` | 1 | rozwiązanie dokładne, zamrożona wyrocznia | [7](07-przeplywy-maksymalne.md#spec-quantile_interval_delta) |
 | Przepływ przy danym stanie wody z potęgowej krzywej natężenia przepływu | Hydrolog | [`rating_curve`](../FORMULAS.md#rating_curve) | 1 | `oracle only` | – | rozwiązanie dokładne | [9](09-rezim-i-zmiennosc.md#spec-rating_curve) |
 | Krzywa natężenia przepływu Q = a (H - H0)^b dopasowana do par stan–przepływ metodą najmniejszych kwadratów na Q | Hydrolog | [`rating_curve_fit`](../FORMULAS.md#rating_curve_fit) | 2 | `oracle only` | – | niezależny algorytm, rozwiązanie dokładne, zamrożona wyrocznia | [9](09-rezim-i-zmiennosc.md#spec-rating_curve_fit) |
-| Wiarygodność krzywej natężenia przepływu jako krzywej jednej zależności stan–przepływ (reguła Hydrologa z ADR-0041) | Hydrolog | [`rating_curve_plausibility`](../FORMULAS.md#rating_curve_plausibility) | 1 | `unreferenced` | – | – | [9](09-rezim-i-zmiennosc.md#spec-rating_curve_plausibility) |
+| Wiarygodność krzywej natężenia przepływu jako krzywej jednej zależności stan–przepływ (własna reguła Hydrologa) | Hydrolog | [`rating_curve_plausibility`](../FORMULAS.md#rating_curve_plausibility) | 1 | `unreferenced` | – | – | [9](09-rezim-i-zmiennosc.md#spec-rating_curve_plausibility) |
 | Stała recesji przepływu całkowitego: mediana dobowych ilorazów w ciągach malejącego przepływu | Hydrolog | [`recession_constant`](../FORMULAS.md#recession_constant) | 1 | `oracle only` | – | rozwiązanie dokładne | [8](08-przeplywy-charakterystyczne-nizowki.md#spec-recession_constant) |
 | Wskaźnik rzeźby: deniwelacja zlewni podzielona przez długość (Schumm) | Hydrolog | [`relief_ratio`](../FORMULAS.md#relief_ratio) | 1 | `referenced` | 1 | rozwiązanie dokładne | [1](01-zlewnia.md#spec-relief_ratio) |
 | Strefy stanów niskich, średnich i wysokich według Rybczyńskiego (NTW, STW, WTW) | Hydrolog | [`rybczynski_zones`](../FORMULAS.md#rybczynski_zones) | 2 | `referenced` | 1 | – | [9](09-rezim-i-zmiennosc.md#spec-rybczynski_zones) |
@@ -428,9 +424,9 @@ i Meteorologa ([`docs/FORMULAS.md`](https://github.com/Daldek/Meteorolog/blob/ma
 
 ## Źródła
 
-- Hydrolog (2026a). ADR-0050: Formulas declared by specs: Nogat's reference module,
+- Hydrolog (2026a). Formulas declared by specs: Nogat's reference module,
   `formula_versions` in the envelope. [`docs/decisions/0050-formulas-declared-by-specs.md`](../decisions/0050-formulas-declared-by-specs.md).
-- Hydrolog (2026b). ADR-0064: Notices of applicability constraints and unreferenced formulas.
+- Hydrolog (2026b). Notices of applicability constraints and unreferenced formulas.
   [`docs/decisions/0064-notices-of-applicability-constraints-and-unreferenced-formulas.md`](../decisions/0064-notices-of-applicability-constraints-and-unreferenced-formulas.md).
 - Jia Y., Harman M. (2011). An analysis and survey of the development of mutation testing.
   IEEE Transactions on Software Engineering, 37(5), 649–678.
@@ -438,7 +434,7 @@ i Meteorologa ([`docs/FORMULAS.md`](https://github.com/Daldek/Meteorolog/blob/ma
 - MacIver D. R., Hatfield-Dodds Z. i in. (2019). Hypothesis: A new approach to property-based
   testing. Journal of Open Source Software, 4(43), 1891. <https://doi.org/10.21105/joss.01891>.
 - Nogat (2026). Standard 1.9, *Computations: formulas, their limits and their verification*
-  (`standards/COMPUTATIONS.md`, wymagania CMP-1.1 do CMP-9.3). <https://github.com/Daldek/Nogat>.
+  (`standards/COMPUTATIONS.md`). <https://github.com/Daldek/Nogat>.
 - Refsgaard J. C., Henriksen H. J. (2004). Modelling guidelines – terminology and guiding
   principles. Advances in Water Resources, 27(1), 71–82.
   <https://doi.org/10.1016/j.advwatres.2003.08.006> (dostęp płatny).

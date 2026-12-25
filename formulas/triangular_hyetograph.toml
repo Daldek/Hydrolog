@@ -8,7 +8,7 @@ status = "referenced"
 equation = "h = 2 P / Td, ta = r Td; cumulative share F(u) = u**2 / r for u <= r, else 1 - (1 - u)**2 / (1 - r), u = t / Td; P_j = P (F(j / n) - F((j - 1) / n)), n = Td / dt"
 latex = "h = \\frac{2P}{T_d},\\quad t_a = r\\,T_d,\\quad F(u) = \\begin{cases} u^2/r & u \\le r \\\\ 1 - (1-u)^2/(1-r) & u > r \\end{cases},\\quad P_j = P\\left[F\\left(\\tfrac{j}{n}\\right) - F\\left(\\tfrac{j-1}{n}\\right)\\right]"
 validation = "Chow et al. (1988, p. 464) tabulate r fitted to storms of cities of the USA, India and Canada; the triangle itself is a design shape and the sources give no error statistic of it"
-conventions = ["depths in mm per step; t_j the end of step j; h in mm/h through the units table", "each step holds the depth the continuous triangle gives it, the difference of the cumulative share at its ends (ADR-0046); the triangle is not sampled", "the storm is made of whole steps: Td = n dt (ADR-0046)"]
+conventions = ["depths in mm per step; t_j the end of step j; h in mm/h through the units table", "each step holds the depth the continuous triangle gives it, the difference of the cumulative share at its ends; the triangle is not sampled", "the storm is made of whole steps: Td = n dt"]
 assumptions = []
 notices = []
 reference_cases = ["tests/fixtures/formulas/hyetographs-cases.json"]
@@ -203,7 +203,7 @@ class = "precondition"
 text = "Td / dt <= 1,000,000: at most a million steps"
 
 [constraints.source]
-citation = "Hydrolog, ADR-0067: the precipitation formulas by specs"
+citation = "Hydrolog (2026): the precipitation formulas by specs"
 access = "open"
 locator = "docs/decisions/0067-the-precipitation-formulas-by-specs.md, point 3"
 
@@ -224,7 +224,7 @@ class = "precondition"
 text = "2 P / Td is a finite intensity in float64 (a storm of a fraction of a second of 1e-300 mm or more is beyond it)"
 
 [constraints.source]
-citation = "Hydrolog, ADR-0067: the precipitation formulas by specs"
+citation = "Hydrolog (2026): the precipitation formulas by specs"
 access = "open"
 locator = "docs/decisions/0067-the-precipitation-formulas-by-specs.md, point 3"
 

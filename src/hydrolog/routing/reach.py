@@ -489,7 +489,7 @@ REACH_METHODS: Registry[Reach] = Registry(
 is a new :class:`Reach` that is registered here (``@REACH_METHODS.register``)."""
 
 
-_CONVENTIONS = "Hydrolog ADR-0008: routing conventions"
+_CONVENTIONS = "Hydrolog (2026): routing conventions"
 
 SPECS: Final[tuple[FormulaSpec, ...]] = ()
 """The routing formulas are declared in :mod:`hydrolog.routing.formulas`."""

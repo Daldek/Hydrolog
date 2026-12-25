@@ -355,7 +355,7 @@ class Hydrograph(JsonResultMixin):
 
 
 _CONVENTIONS = Source(
-    citation="Hydrolog ADR-0008: routing conventions",
+    citation="Hydrolog (2026): routing conventions",
     locator="docs/decisions/0008-routing-conventions.md, Hydrograph table, Balance "
     "and Stability",
 )

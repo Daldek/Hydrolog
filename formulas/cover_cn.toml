@@ -29,7 +29,7 @@ name = "groups_in_order"
 text = "CN does not fall from group A to D in any class"
 
 [[sources]]
-citation = "Hydrograf (2026). ADR-0074, ADR-0075 and ADR-0078: the land cover from the BDOT10k partition, the CN of the soil-cover complexes, lawns as open space"
+citation = "Hydrograf (2026). The land cover from the BDOT10k partition, the CN of the soil-cover complexes, lawns as open space"
 access = "open"
 locator = "docs/decisions, the sections 'Decision' of the three records"
 url = "https://github.com/Daldek/Hydrograf/tree/develop/docs/decisions"
@@ -76,7 +76,7 @@ class = "precondition"
 text = "the table has the value in the layer"
 
 [constraints.source]
-citation = "Hydrograf (2026). ADR-0074, ADR-0075 and ADR-0078: the land cover from the BDOT10k partition, the CN of the soil-cover complexes, lawns as open space"
+citation = "Hydrograf (2026). The land cover from the BDOT10k partition, the CN of the soil-cover complexes, lawns as open space"
 access = "open"
 locator = "docs/decisions, the sections 'Decision' of the three records"
 url = "https://github.com/Daldek/Hydrograf/tree/develop/docs/decisions"
@@ -106,7 +106,7 @@ sha256 = "2638f74fe0c4c190455bb2e9c0db307aba8d652def34871312dc52e6c3c06ebc"
 comparison = "tests/oracles/hydrograf_56ac012b_cover_cn.csv (Hydrograf's code run on every class), compared with the data file by tests/unit/test_formulas_cover_cn.py"
 
 [tables.source]
-citation = "Hydrograf (2026). ADR-0074, ADR-0075 and ADR-0078: the land cover from the BDOT10k partition, the CN of the soil-cover complexes, lawns as open space"
+citation = "Hydrograf (2026). The land cover from the BDOT10k partition, the CN of the soil-cover complexes, lawns as open space"
 access = "open"
 locator = "docs/decisions, the sections 'Decision' of the three records"
 url = "https://github.com/Daldek/Hydrograf/tree/develop/docs/decisions"

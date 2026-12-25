@@ -685,7 +685,7 @@ LINEAR_RESERVOIR_CASCADE: Final = FormulaSpec(
         (
             "only the given ordinates are routed: CascadeReach takes K or K = L / "
             "(n c) from the length and the celerity of a reach, and extends the time "
-            "axis (Tier B, ADR-0008)"
+            "axis"
         ),
     ),
     assumptions=(

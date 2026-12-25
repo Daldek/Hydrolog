@@ -162,7 +162,7 @@ export const notices = {
       plain: "Źródła nie podają przykładu z wynikiem tej metody: wyniku nie zweryfikowano.",
       names: {
         formula: {
-          rating_curve_plausibility: "Ocena wiarygodności krzywej przepływu (reguła Hydrologa, ADR-0041)",
+          rating_curve_plausibility: "Ocena wiarygodności krzywej przepływu (własna reguła Hydrologa)",
         },
       },
     },
@@ -327,6 +327,19 @@ export const notices = {
     deprecated: {
       text: "{name} to nazwa przestarzała: użyj {replacement}; Hydrolog {removed_in} jej nie przyjmie.",
       plain: "Użyto przestarzałej nazwy, którą następna wersja Hydrologa usunie.",
+    },
+    settings_file_ignored: "Program pominął swój plik ustawień i liczył z ustawieniami domyślnymi: pliku nie da się odczytać. Zawiadom osobę, która prowadzi tę stronę.",
+    assumed_utc: {
+      text: "Czasy bez strefy w „{column}” ({count}) odczytano jako UTC.",
+      plain: "Czasy bez strefy odczytano jako UTC.",
+    },
+    unknown_field: {
+      text: "Pominięto pola dokumentu, których Hydrolog nie zna: {fields}. Sprawdź, czy nie ma w nich literówki.",
+      plain: "Pominięto pola dokumentu, których Hydrolog nie zna.",
+    },
+    unit_not_read: {
+      text: "Kolumna „{column}” podaje jednostkę „{declared}”, której Hydrolog nie zna: jej wartości przyjęto w {unit}.",
+      plain: "Jednostki kolumny Hydrolog nie zna: jej wartości przyjęto bez przeliczenia.",
     },
     exposed_without_auth: {
       text: "Serwer słucha na {host} bez logowania: udostępniaj {url} tylko za bramką z uwierzytelnianiem.",

@@ -294,7 +294,7 @@ _DAILY_FLOWS: Final = Source(
     "dane_hydrologiczne/",
 )
 _ADR_0031: Final = Source(
-    citation="Hydrolog's own rules, ADR-0031: Regime, seasonality, harmonics, Sen's "
+    citation="Hydrolog's own rules (2026): regime, seasonality, harmonics, Sen's "
     "slope and baseflow of a station",
     locator="point 5: the filter on each gapless span of at least 60 days, a year's "
     "index from 300 days with a baseflow (no published source; Ladson et al. 2013 "
@@ -572,7 +572,7 @@ LYNE_HOLLICK: Final = FormulaSpec(
         "the series in any unit, the baseflow in the same (sect. 2: 'In general the "
         "units of flow are not important')",
         "daily data without a gap: a gap is refused; baseflow_separation filters each "
-        "gapless span of a series with gaps (Tier B baseflow_spans)",
+        "gapless span of a series with gaps (baseflow_spans)",
     ),
     assumptions=(
         "the quickflow is the high-frequency part of the hydrograph and the baseflow "

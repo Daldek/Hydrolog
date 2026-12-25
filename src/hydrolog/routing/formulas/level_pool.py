@@ -716,7 +716,7 @@ _HEC_HMS_TABLE = hec_hms(
 )
 _EM = em_1110_2_1417("chapter 9, modified Puls, eq. 9-12")
 _ADR_0008 = Source(
-    citation="Hydrolog ADR-0008: routing conventions",
+    citation="Hydrolog (2026): routing conventions",
     locator="docs/decisions/0008-routing-conventions.md, Stability: a level-pool step "
     "of at most twice the shortest dS/dO of the segments between the lowest and the "
     "highest flow of the run, over the number of sub-reaches; NEH's rule for the "
@@ -1126,7 +1126,7 @@ LEVEL_POOL: Final = FormulaSpec(
         (
             "only the given ordinates are routed: LevelPoolReach divides a longer step "
             "into sub-steps, the inflow linear between the ordinates, extends the time "
-            "axis and reads the stage of the last pool (Tier B, ADR-0008)"
+            "axis and reads the stage of the last pool"
         ),
     ),
     assumptions=(

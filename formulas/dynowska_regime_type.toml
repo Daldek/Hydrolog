@@ -62,9 +62,9 @@ access = "author-provided"
 locator = "the five types of the river regime; not opened: as Wrzesiński (2017, 2018) and Perz (2019) quote them"
 
 [[sources]]
-citation = "Hydrolog, ADR-0031 (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/), restated in ADR-0063"
+citation = "Hydrolog (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/)"
 access = "open"
-locator = "point 1: where the sources name no month and no number, the spring month is the larger of March and April, the summer month the largest of June to August and 'nearly equal' at least 0.95 of the spring coefficient (the mockup's REGIME_RULE)"
+locator = "point 1: where the sources name no month and no number, the spring month is the larger of March and April, the summer month the largest of June to August and 'nearly equal' at least 0.95 of the spring coefficient"
 
 [[variables]]
 name = "parde"
@@ -143,9 +143,9 @@ symbol = "r"
 exact = "19/20"
 
 [constants.source]
-citation = "Hydrolog, ADR-0031 (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/), restated in ADR-0063"
+citation = "Hydrolog (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/)"
 access = "open"
-locator = "point 1: where the sources name no month and no number, the spring month is the larger of March and April, the summer month the largest of June to August and 'nearly equal' at least 0.95 of the spring coefficient (the mockup's REGIME_RULE)"
+locator = "point 1: where the sources name no month and no number, the spring month is the larger of March and April, the summer month the largest of June to August and 'nearly equal' at least 0.95 of the spring coefficient"
 
 [[outputs]]
 name = "code"

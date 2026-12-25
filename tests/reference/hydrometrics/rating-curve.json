@@ -1,6 +1,6 @@
 {
   "command": "hydrometrics rating-curve",
-  "computation_version": 5,
+  "computation_version": 6,
   "cases": [
     {
       "name": "example-1",
@@ -37,13 +37,13 @@
             "code": "unreferenced_formula",
             "details": {
               "formula": "rating_curve_plausibility",
-              "title": "Plausibility of a rating curve as the curve of one stage-discharge relation (Hydrolog's rule of ADR-0041)",
+              "title": "Plausibility of a rating curve as the curve of one stage-discharge relation (Hydrolog's own rule)",
               "formula_version": 1
             }
           }
         ]
       },
-      "sha256": "d1323041d25d4c5c907467d2895b334f0f74355ca60d1ad6a66cfe874a941888",
+      "sha256": "097a382c324d85cc6e2378a89728a05bb39b556fec458720b91073ec47df863b",
       "iterative": "scipy.optimize.minimize_scalar (Brent's bounded method, xatol 1e-12) over b and ln(depth of H0), then scipy.optimize.curve_fit (least_squares, trust region reflective, ftol/xtol/gtol 1e-12): the rating curve fit (hydrometrics.rating_curve.fit_rating_curve)"
     },
     {
@@ -112,13 +112,13 @@
             "code": "unreferenced_formula",
             "details": {
               "formula": "rating_curve_plausibility",
-              "title": "Plausibility of a rating curve as the curve of one stage-discharge relation (Hydrolog's rule of ADR-0041)",
+              "title": "Plausibility of a rating curve as the curve of one stage-discharge relation (Hydrolog's own rule)",
               "formula_version": 1
             }
           }
         ]
       },
-      "sha256": "d62e760c44fd7ad65329aa9f4e9ccf2511f4380aacf9b4084747ade9c149c225",
+      "sha256": "3b4d104a6176f6f6b734ce999ba8202bf19aa906bfce1cd373fc2a8079d1853c",
       "iterative": "scipy.optimize.minimize_scalar (Brent's bounded method, xatol 1e-12) over b and ln(depth of H0), then scipy.optimize.curve_fit (least_squares, trust region reflective, ftol/xtol/gtol 1e-12): the rating curve fit (hydrometrics.rating_curve.fit_rating_curve)"
     },
     {
@@ -182,13 +182,13 @@
             "code": "unreferenced_formula",
             "details": {
               "formula": "rating_curve_plausibility",
-              "title": "Plausibility of a rating curve as the curve of one stage-discharge relation (Hydrolog's rule of ADR-0041)",
+              "title": "Plausibility of a rating curve as the curve of one stage-discharge relation (Hydrolog's own rule)",
               "formula_version": 1
             }
           }
         ]
       },
-      "sha256": "791fe7a63c62710dfe8abee1daed126d0fdd062dc3e7ad5ac025d83c8c577d4f",
+      "sha256": "ff23f0ae57db9e9fb57e0f9f15438cd5054832bec75bfe6447215c7b70f042e2",
       "iterative": "scipy.optimize.minimize_scalar (Brent's bounded method, xatol 1e-12) over b and ln(depth of H0), then scipy.optimize.curve_fit (least_squares, trust region reflective, ftol/xtol/gtol 1e-12): the rating curve fit (hydrometrics.rating_curve.fit_rating_curve)"
     },
     {
@@ -287,13 +287,13 @@
             "code": "unreferenced_formula",
             "details": {
               "formula": "rating_curve_plausibility",
-              "title": "Plausibility of a rating curve as the curve of one stage-discharge relation (Hydrolog's rule of ADR-0041)",
+              "title": "Plausibility of a rating curve as the curve of one stage-discharge relation (Hydrolog's own rule)",
               "formula_version": 1
             }
           }
         ]
       },
-      "sha256": "9a09ed04653968364bdf12ec56cb8b698eb6df82dcd1152117dc1166219a8750",
+      "sha256": "724a4dec8664334af1e90b163d3b57f7266c1807dc9fae8cfc5038ab7bd44a66",
       "iterative": "scipy.optimize.minimize_scalar (Brent's bounded method, xatol 1e-12) over b and ln(depth of H0), then scipy.optimize.curve_fit (least_squares, trust region reflective, ftol/xtol/gtol 1e-12): the rating curve fit (hydrometrics.rating_curve.fit_rating_curve)"
     },
     {
@@ -383,13 +383,13 @@
             "code": "unreferenced_formula",
             "details": {
               "formula": "rating_curve_plausibility",
-              "title": "Plausibility of a rating curve as the curve of one stage-discharge relation (Hydrolog's rule of ADR-0041)",
+              "title": "Plausibility of a rating curve as the curve of one stage-discharge relation (Hydrolog's own rule)",
               "formula_version": 1
             }
           }
         ]
       },
-      "sha256": "83897985c917f7c4e464e6aac10338d6e9b67b1a99a82fc6e6ecab223a8492f9",
+      "sha256": "d49ac8d93a50735dfd2682202ba08fc59dc4f6bc8f8bece9dd8e6b17bf6ffa9a",
       "iterative": "scipy.optimize.minimize_scalar (Brent's bounded method, xatol 1e-12) over b and ln(depth of H0), then scipy.optimize.curve_fit (least_squares, trust region reflective, ftol/xtol/gtol 1e-12): the rating curve fit (hydrometrics.rating_curve.fit_rating_curve)"
     },
     {

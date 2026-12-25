@@ -186,9 +186,8 @@ Rozwinięcia skrótów (AMC, HSG, NRCS, PMAXTP…) podaje dodatek A, A.3.
 | wskaźnik koncentracji opadów (PCI) | *precipitation concentration index* | [11](11-wskazniki-meteorologiczne.md) |
 | wskaźnik lemniskaty (Chorleya) | *lemniscate ratio* | [1](01-zlewnia.md) |
 | wskaźnik Meltona | *Melton ruggedness ratio* | [1](01-zlewnia.md) |
-| wskaźnik odpływu podziemnego (BFI) | *baseflow index* | [A](A-oznaczenia.md) |
 | wskaźnik Pike'a i Wilsona | *elevation-relief ratio* | [1](01-zlewnia.md) |
-| wskaźnik przepływu podstawowego (BFI) | *baseflow index* | [8](08-przeplywy-charakterystyczne-nizowki.md) |
+| wskaźnik przepływu podstawowego (BFI), zwany też wskaźnikiem odpływu podziemnego | *baseflow index* | [8](08-przeplywy-charakterystyczne-nizowki.md) |
 | wskaźnik rzeźby (Schumma) | *relief ratio* | [1](01-zlewnia.md) |
 | wskaźnik sezonowości (SI) | *seasonality index* | [9](09-rezim-i-zmiennosc.md) |
 | wskaźnik wydłużenia (Schumma) | *elongation ratio* | [1](01-zlewnia.md) |

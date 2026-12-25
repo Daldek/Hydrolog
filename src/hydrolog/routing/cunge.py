@@ -614,7 +614,7 @@ TIER_B: Final = (
         "reports an NRCS grid whose Dg = D / dx exceeds exp(2.3 Cg)",
         convention="one reference for every distance step, where WinTR-20 takes the "
         "peak at the upstream end of each; a grid with a negative weight, which NEH "
-        "accepts (example 17-5), is replaced (ADR-0008); a grid that needs more than "
+        "accepts (example 17-5), is replaced; a grid that needs more than "
         "a million ordinates is refused (unstable_timestep)",
         source=neh630_17(
             "steps 2 to 4 of the Muskingum-Cunge method and eqs. 17-21 and 17-36, "
@@ -632,7 +632,7 @@ TIER_B: Final = (
         "variance D L / c^2 = 2 mu L / c^3 with mu = Q / (2 T S0) (HEC-HMS TRM, "
         "Muskingum-Cunge model, eq. 5)",
         source=Source(
-            citation="Hydrolog ADR-0026: a reach without a Muskingum-Cunge grid, "
+            citation="Hydrolog (2026): a reach without a Muskingum-Cunge grid, "
             "linear reservoirs with a warning, not a refusal",
             locator="Decision, points 1 and 2 "
             "(docs/decisions/0026-a-reach-without-a-muskingum-cunge-grid.md)",

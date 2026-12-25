@@ -116,8 +116,8 @@ COVER_ROWS: Final[tuple[CoverRow, ...]] = _read_rows()
 _BY_CLASS: Final = {(row.layer, row.value or _NONE): row for row in COVER_ROWS}
 
 _HYDROGRAF = Source(
-    citation="Hydrograf (2026). ADR-0074, ADR-0075 and ADR-0078: the land cover from "
-    "the BDOT10k partition, the CN of the soil-cover complexes, lawns as open space",
+    citation="Hydrograf (2026). The land cover from the BDOT10k partition, the CN of "
+    "the soil-cover complexes, lawns as open space",
     locator="docs/decisions, the sections 'Decision' of the three records",
     url="https://github.com/Daldek/Hydrograf/tree/develop/docs/decisions",
 )

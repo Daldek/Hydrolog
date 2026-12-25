@@ -256,7 +256,7 @@ metodzie stałym ułamkiem czasu koncentracji, przeciętną zależnością z NEH
 <!-- /spec:scs -->
 
 Tablicę kształtu (NEH 630, tab. 16-1) Hydrolog przechowuje jako plik danych, przepisany dwukrotnie
-i niezależnie ([ADR-0057](../decisions/0057-the-unit-hydrographs-declared-by-specs.md)); między wierszami interpoluje liniowo, jak NEH w tabeli 16-2:
+i niezależnie; między wierszami interpoluje liniowo, jak NEH w tabeli 16-2:
 
 <!-- spec-table:scs -->
 
@@ -321,7 +321,7 @@ słabo odwzorowuje kształt, a próbkowanie tablicy w chwilach $k\,D$ gubiłoby 
 liczy wtedy hydrogram na krokach pośrednich i uśrednia go, zachowując objętość 1 mm, oraz dodaje
 uwagę `uh_substeps`. Podawany przepływ $q_p$ jest zawsze wartością ze wzoru dla czasu trwania $D$:
 gdy $T_p$ wypada między chwilami kroku, największa rzędna jest od niego trochę mniejsza, a przy
-krokach pośrednich — wyraźnie mniejsza ([ADR-0057](../decisions/0057-the-unit-hydrographs-declared-by-specs.md)). Czy wynik powinien podawać największą rzędną,
+krokach pośrednich — wyraźnie mniejsza. Czy wynik powinien podawać największą rzędną,
 pozostaje pytaniem otwartym.
 
 **Zakres stosowania.** NEH 630 (s. 16-4) zaleca, by zlewnia cząstkowa nie przekraczała powierzchni
@@ -497,7 +497,7 @@ niekontrolowanych.
 - Stałe wzorów na $q_{pR}$ i $t_b$ w ramce dotyczą rzędnych na 1 mm; u Chowa i in. (1988) te same
   stałe są dziesięciokrotnie większe, bo dotyczą 1 cm.
 - $L$ mierzy się do **działu wodnego**, nie do początku koryta. W danych zlewni Hydrologa
-  odpowiada mu najdłuższa droga spływu `flow_path_length_km` ([ADR-0043](../decisions/0043-snyder-l-from-the-longest-flow-path.md)), a nie długość koryta
+  odpowiada mu najdłuższa droga spływu `flow_path_length_km`, a nie długość koryta
   `channel_length_km`, która jest krótsza i skraca czas opóźnienia.
 - $C_t$ i $C_p$ są regionalne. Najlepiej wyznaczyć je ze zlewni kontrolowanej o podobnych cechach;
   większe $C_t$ i mniejsze $C_p$ przyjmuje się dla zlewni o większej retencji i mniejszym spadku
@@ -573,7 +573,7 @@ punkt $(t_{pR}, q_{pR})$ krzywą gamma o objętości 1 mm (Asquith i Roussel 20
 <!-- /spec:snyder_shape -->
 
 Większe $C_p$ daje krzywą węższą i wyższą. Podawany przepływ kulminacyjny jest największą rzędną
-krzywej, a czas $t_{pR}$ — wartością ze wzoru ([ADR-0057](../decisions/0057-the-unit-hydrographs-declared-by-specs.md)). Podstawa $t_b$ dotyczy trójkąta o
+krzywej, a czas $t_{pR}$ — wartością ze wzoru. Podstawa $t_b$ dotyczy trójkąta o
 kulminacji $q_{pR}$ i objętości 1 mm, a nie końca krzywej, który Hydrolog wyznacza tak, by krzywa
 objęła prawie całą objętość (ramka, konwencje).
 
@@ -596,7 +596,7 @@ hydrolog uh snyder --area-km2 45.3 --length-km 14.9 --centroid-length-km 7 --ct 
 | $t_b$ | 23,0 h | 1417,04 min = 23,617 h |
 
 Dwie ostatnie wartości źródła to pomyłki rachunkowe: z wydrukowanych w nim składników wychodzi
-$t_{pR}$ = 6,60 + 1,0/2 = 7,10 h oraz $t_b$ ≈ 23,5 h ([ADR-0058](../decisions/0058-snyder-and-clark-declared-by-specs.md)). Hydrogram hipotetyczny z tabeli 6.1
+$t_{pR}$ = 6,60 + 1,0/2 = 7,10 h oraz $t_b$ ≈ 23,5 h. Hydrogram hipotetyczny z tabeli 6.1
 źródła (opad efektywny z opadu dobowego o prawdopodobieństwie 1 %) można powtórzyć tak samo jak w
 przykładzie 5.1:
 
@@ -776,7 +776,7 @@ względem czasu kulminacji. $K$ przy stałym $n$ rozciąga hydrogram w czasie. H
 typowe wartości $n$ i $K$ podane w opisie polecenia `uh nash`, ale te zakresy nie mają
 opublikowanego źródła i czekają na weryfikację; tak samo granica kroku czasowego, która dla modelu
 SCS pochodzi z NEH 630, a dla modeli Nasha, Clarka i Snydera jest tylko praktyczną regułą (uwaga
-`outside_unverified_range`, [ADR-0058](../decisions/0058-snyder-and-clark-declared-by-specs.md)).
+`outside_unverified_range`).
 
 ### Przykład 5.6. Potok Niedźwiadka z parametrami KZGW
 
@@ -895,7 +895,7 @@ rzędną kulminacyjną IUH $u_p$, a z nich $n$ i $K$:
 Zmienne wejściowe:
 
 - $L$ — długość cieku głównego od przekroju do **działu wodnego**: w Hydrologu najdłuższa droga
-  spływu `flow_path_length_km` ([ADR-0024](../decisions/0024-nash-by-lutz-from-the-watershed.md));
+  spływu `flow_path_length_km`;
 - $L_c$ — długość wzdłuż cieku od przekroju do punktu najbliższego środkowi ciężkości zlewni;
 - $J_g$ — **spadek wyrównany** cieku głównego (p. niżej);
 - $n_M$ — współczynnik szorstkości Manninga koryta głównego;
@@ -907,7 +907,7 @@ skracają.
 **Spadek wyrównany $J_g$.** KZGW (2017, s. 97) definiuje $J_g$ jako spadek prostej wychodzącej z
 najniższego punktu profilu podłużnego cieku, dla której pola między prostą a profilem powyżej i
 poniżej prostej są równe — w literaturze niemieckiej *gewogenes Gefälle*, po angielsku
-*equal-area slope*. Hydrolog liczy go z profilu najdłuższej drogi spływu ([ADR-0053](../decisions/0053-lutz-jg-is-the-equal-area-slope.md)):
+*equal-area slope*. Hydrolog liczy go z profilu najdłuższej drogi spływu:
 
 <!-- spec:equal_area_slope -->
 
@@ -1198,7 +1198,7 @@ kroku $\Delta t$ powstaje z krzywej S.
 > 5. Hydrograf's watersheds handed to Hydrolog (Hydrograf 0.5.0.dev0, November 2026): the hand-offs recorded in Hydrolog's tests, Kamiennik to Świerzawa (134.97 km2), a network of 8 subcatchments and the Nysa Szalona network of 18, and the guide's Kamiennik to Świerzawa (37.22 km2), tests/fixtures/handoff_hydrograf*.json and tests/fixtures/kamiennik.json: areas of 0.00035 to 135 km2; Hydrograf computes hydrographs of watersheds up to 250 km2 (backend/api/endpoints/hydrograph.py)
 > 6. Hydrograf's watersheds handed to Hydrolog (Hydrograf 0.5.0.dev0, November 2026): the hand-offs recorded in Hydrolog's tests, Kamiennik to Świerzawa (134.97 km2), a network of 8 subcatchments and the Nysa Szalona network of 18, and the guide's Kamiennik to Świerzawa (37.22 km2); and KZGW (2017). Aktualizacja metodyki obliczania przepływów i opadów maksymalnych o określonym prawdopodobieństwie przewyższenia dla zlewni kontrolowanych i niekontrolowanych, załącznik 2 do OPZ (wersja ujednolicona), tests/fixtures/handoff_hydrograf*.json and tests/fixtures/kamiennik.json: 5 min; KZGW 2017, annex 2, ex. 6.1 and 6.2 (1 h) and 6.4 (0.5 h), pp. 92-110 <https://kzgw.gov.pl/files/zam-pub/20170402-przeglad-i-aktualizacja-map/zal-2-do-OPZ-ujednolicony-1.pdf>
 > 7. Hydrolog: the default length tc + 5 R + D over the typical ranges of tc, R and D, 1 + 5 x 0.2 + 5 = 7 to 450 + 5 x 1050 + 60 = 5,760 min
-> 8. Hydrolog ADR-0008, the conventions of routing: the window of non-negative weights of the Muskingum scheme, dt <= 2 K (1 - X), here X = 0 and K = R
+> 8. Hydrolog (2026), the conventions of routing: the window of non-negative weights of the Muskingum scheme, dt <= 2 K (1 - X), here X = 0 and K = R
 > 9. Hydrolog's bound of a hydrograph's length (hydrolog.routing.reach.MAX_ORDINATES), a million ordinates: the routing of a hydrograph refuses a longer one
 > 10. IEEE 754 double precision (float64), normal numbers from 2.2e-308 to 1.8e308
 > 11. USACE-HEC (2000). Hydrologic Modeling System HEC-HMS, Technical Reference Manual (CPD-74B, March 2000), Clark's unit hydrograph model, eq. 50, p. 59: At / A = 1.414 (t / tc)^1.5 for t <= tc / 2 and 1 - 1.414 (1 - t / tc)^1.5 for t >= tc / 2 <https://www.hec.usace.army.mil/software/hec-hms/documentation/HEC-HMS_Technical%20Reference%20Manual_%28CPD-74B%29.pdf>
@@ -1266,7 +1266,7 @@ spłaszcza i wydłuża hydrogram, większe $t_c$ przesuwa kulminację.
 
 **Krok obliczeń.** Zbiornik liniowy liczony wzorem trapezów ma wagę poprzedniego odpływu, która
 staje się ujemna, gdy krok przekracza $2R$; rzędne zaczęłyby wtedy oscylować. Hydrolog odrzuca taki
-krok (warunek `step_stable` w ramce, [ADR-0058](../decisions/0058-snyder-and-clark-declared-by-specs.md)).
+krok (warunek `step_stable` w ramce).
 Krok dopuszczalny może być jednak za długi, by trafić w kulminację. W porównaniu z krokiem 40 razy
 krótszym największa rzędna odbiega najwyżej o 2,5 %, gdy krok nie przekracza 0,25 czasu do kulminacji,
 i nawet o 13 %, gdy sięga jego połowy; powyżej 0,25 polecenie zgłasza `outside_unverified_range`.
@@ -1427,6 +1427,6 @@ rozkładu opadu w czasie.
   ekstremalnych w zlewniach kontrolowanych i niekontrolowanych*. Monografie Komitetu Gospodarki
   Wodnej PAN 35, 145–151. https://kgw.pan.pl/files/35_Praca_zbiorowa_red_Stanisaw_Wglarczyk.pdf
 
-Decyzje projektowe Hydrologa przywołane w rozdziale: [ADR-0024](../decisions/0024-nash-by-lutz-from-the-watershed.md) (Nash metodą Lutza ze zlewni),
-[ADR-0043](../decisions/0043-snyder-l-from-the-longest-flow-path.md) (długość $L$ Snydera), [ADR-0053](../decisions/0053-lutz-jg-is-the-equal-area-slope.md) (spadek wyrównany $J_g$), [ADR-0057](../decisions/0057-the-unit-hydrographs-declared-by-specs.md) (hydrogram SCS i splot
-w specyfikacjach), [ADR-0058](../decisions/0058-snyder-and-clark-declared-by-specs.md) (Snyder i Clark w specyfikacjach) w katalogu `docs/decisions/`.
+Decyzje projektowe Hydrologa przywołane w rozdziale: [Nash metodą Lutza ze zlewni](../decisions/0024-nash-by-lutz-from-the-watershed.md),
+[długość $L$ Snydera](../decisions/0043-snyder-l-from-the-longest-flow-path.md), [spadek wyrównany $J_g$](../decisions/0053-lutz-jg-is-the-equal-area-slope.md), [hydrogram SCS i splot
+w specyfikacjach](../decisions/0057-the-unit-hydrographs-declared-by-specs.md), [Snyder i Clark w specyfikacjach](../decisions/0058-snyder-and-clark-declared-by-specs.md) w katalogu `docs/decisions/`.

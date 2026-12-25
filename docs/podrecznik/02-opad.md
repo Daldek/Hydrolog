@@ -229,7 +229,7 @@ a pojedynczy punkt w `--target-x` i `--target-y`.
 
 <a id="spec-idw_grid_mean"></a>
 
-> **Opad obszarowy jako średnia oszacowań IDW w węzłach siatki** · Hydrolog, wzór grupy B [`idw_grid_mean`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Opad obszarowy jako średnia oszacowań IDW w węzłach siatki** · Hydrolog, wzór grupy B [`idw_grid_mean`](../FORMULAS.md#tier-b)
 >
 > **Definicja:** opad obszarowy zlewni jako średnia arytmetyczna oszacowań IDW (`idw_precipitation`) w punktach siatki (źr. 1)
 >
@@ -250,7 +250,7 @@ zgodnie z rzeźbą terenu (KZGW 2017, s. 16–17). Opad średni to średnia z pa
 ważona ich udziałem w powierzchni zlewni; za opad pasa przyjmuje się zwykle średnią jego granic. Pasy
 skrajne, ograniczone jedną izohietą i granicą zlewni, wymagają oszacowania. Hydrolog przyjmuje wartości
 izohiet (`--isohyet-values-mm`) i udziały pasów (`--area-fractions`); pas skrajny zapisuje się granicą
-umowną, dla której średnia granic równa się oszacowanemu opadowi pasa ([ADR-0046](../decisions/0046-design-hyetographs-of-whole-steps-and-exact-blocks.md), za Chow i in. 1988).
+umowną, dla której średnia granic równa się oszacowanemu opadowi pasa (za Chow i in. 1988).
 
 <!-- spec:isohyet_precipitation -->
 
@@ -438,8 +438,7 @@ rzecz PMAXTP.
 
 ### PMAXTP w obliczeniach Hydrologa
 
-Hydrolog nie pobiera opadów projektowych: przyjmuje wysokość, którą podaje użytkownik
-([ADR-0083](../decisions/0083-a-design-rainfall-takes-a-typed-depth.md)). Tablicę PMAXTP punktu pobiera
+Hydrolog nie pobiera opadów projektowych: przyjmuje wysokość, którą podaje użytkownik. Tablicę PMAXTP punktu pobiera
 Obserwator poleceniem `obserwator pmaxtp fetch`, metodą POT albo AMP: kwantyle `ks`, górne granice przedziału
 ufności `sg` i błędy estymacji `rb` dla 16 czasów trwania i 27 prawdopodobieństw. Kwantyl dla wybranego czasu
 trwania i prawdopodobieństwa to `--total-mm` hietogramu, a kwantyle kolejnych czasów trwania przy jednym
@@ -493,8 +492,7 @@ sumy, co ma znaczenie dla deszczu Eulera typu II.
 Hietogram projektowy dzieli wysokość opadu (np. z PMAXTP) na kroki. W Hydrologu (polecenie
 `precip hyetograph`, a w obliczeniu hydrogramu opcje `hydrograph generate`) każdy hietogram składa się z
 **całych kroków**: czas trwania musi być całkowitą wielokrotnością kroku, deszcz trwa cały czas trwania i
-zawiera całą sumę
-([ADR-0046](../decisions/0046-design-hyetographs-of-whole-steps-and-exact-blocks.md)). Czas trwania 45 min z
+zawiera całą sumę. Czas trwania 45 min z
 krokiem 10 min zostanie odrzucony:
 
 ```sh
@@ -556,7 +554,7 @@ zwykle niższe kulminacje niż deszcze ze szczytem.
 > **Konwencje**
 >
 > - wysokości w mm na krok; t_j to koniec kroku j, krok j obejmuje ((j - 1) dt, j dt]
-> - deszcz składa się z całych kroków: Td = n dt (ADR-0046)
+> - deszcz składa się z całych kroków: Td = n dt
 >
 > **Zgodność z obserwacjami według źródeł:** brak: deszcz blokowy jest konwencją projektową, nie modelem deszczy obserwowanych
 >
@@ -567,7 +565,7 @@ zwykle niższe kulminacje niż deszcze ze szczytem.
 > 3. Ozga-Zieliński, B. (ed.) (2022). Modele probabilistyczne opadów maksymalnych o określonym czasie trwania i prawdopodobieństwie przewyższenia. IMGW-PIB, Warszawa, ISBN 978-83-64979-48-4, the tables (POT) of Kamiennik (51.015 N, 15.890 E) and Warsaw (52.23 N, 21.01 E), read in November 2026: 6.96 to 341.27 mm over durations of 5 min to 72 h and probabilities of 0.01 to 99.9 % <https://klimat.imgw.pl/opady-maksymalne/>
 > 4. Ozga-Zieliński, B. (ed.) (2022). Modele probabilistyczne opadów maksymalnych o określonym czasie trwania i prawdopodobieństwie przewyższenia. IMGW-PIB, Warszawa, ISBN 978-83-64979-48-4, p. 10: the tables give 16 durations, 5 min to 72 h <https://klimat.imgw.pl/opady-maksymalne/>
 > 5. The steps of the design storms of the sources: 5 min (DWD, Malitz 2009, slide 17; the shortest duration of the atlas of Ozga-Zieliński 2022) to 1 h (KZGW 2017, example 6.1, p. 92), Malitz 2009 slide 17; KZGW 2017 p. 92
-> 6. Hydrolog, ADR-0067: the precipitation formulas by specs, docs/decisions/0067-the-precipitation-formulas-by-specs.md, point 3
+> 6. Hydrolog (2026): the precipitation formulas by specs, docs/decisions/0067-the-precipitation-formulas-by-specs.md, point 3
 >
 > Funkcja `hydrolog.precipitation.hyetograph.block_hyetograph`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
@@ -588,7 +586,7 @@ Maidment i Mays 1988, rozdz. 14.3). Położenie maksimum opisuje **współczynni
 *storm advancement coefficient*), czyli czas do maksimum jako ułamek czasu trwania: $r$ = 0,5 to maksimum w
 środku, mniejsze $r$ — wcześniej. Analizy deszczy w miastach USA, Indii i Kanady dały wartości mniejsze od
 0,5 (Chow i in. 1988, tab. 14.3.2). W Hydrologu (`--peak-position`) każdy krok dostaje dokładną całkę
-trójkąta po swoim przedziale ([ADR-0046](../decisions/0046-design-hyetographs-of-whole-steps-and-exact-blocks.md));
+trójkąta po swoim przedziale;
 do wersji 0.8.1 wagi kroków liczono z wartości trójkąta na ich końcach, przez co przy trzech krokach wynosiły
 zawsze 1/2, 1 i 1/2, niezależnie od $r$.
 
@@ -632,8 +630,8 @@ zawsze 1/2, 1 i 1/2, niezależnie od $r$.
 > **Konwencje**
 >
 > - wysokości w mm na krok; t_j to koniec kroku j; h w mm/h według tabeli jednostek
-> - każdy krok zawiera wysokość, jaką przypisuje mu ciągły trójkąt, czyli różnicę udziału skumulowanego na jego końcach (ADR-0046); trójkąta się nie próbkuje
-> - deszcz składa się z całych kroków: Td = n dt (ADR-0046)
+> - każdy krok zawiera wysokość, jaką przypisuje mu ciągły trójkąt, czyli różnicę udziału skumulowanego na jego końcach; trójkąta się nie próbkuje
+> - deszcz składa się z całych kroków: Td = n dt
 >
 > **Zgodność z obserwacjami według źródeł:** Chow i in. (1988, s. 464) podają w tabeli r dopasowane do deszczy w miastach USA, Indii i Kanady; sam trójkąt jest kształtem projektowym, a źródła nie podają dla niego statystyki błędu
 >
@@ -646,7 +644,7 @@ zawsze 1/2, 1 i 1/2, niezależnie od $r$.
 > 5. The steps of the design storms of the sources: 5 min (DWD, Malitz 2009, slide 17; the shortest duration of the atlas of Ozga-Zieliński 2022) to 1 h (KZGW 2017, example 6.1, p. 92), Malitz 2009 slide 17; KZGW 2017 p. 92
 > 6. Chow, V.T., Maidment, D.R. and Mays, L.W. (1988). Applied Hydrology. McGraw-Hill, New York, Table 14.3.2, p. 464: storm advancement coefficients r of 0.294 to 0.480 for cities of the USA, India and Canada; Hydrolog's default 0.5 puts the peak at the centre <https://ponce.sdsu.edu/Applied_Hydrology_Chow_1988.pdf>
 > 7. Chow, V.T., Maidment, D.R. and Mays, L.W. (1988). Applied Hydrology. McGraw-Hill, New York, sec. 14.4, p. 466: a design hyetograph gives the depth of n successive intervals of duration dt over the total duration Td = n dt <https://ponce.sdsu.edu/Applied_Hydrology_Chow_1988.pdf>
-> 8. Hydrolog, ADR-0067: the precipitation formulas by specs, docs/decisions/0067-the-precipitation-formulas-by-specs.md, point 3
+> 8. Hydrolog (2026): the precipitation formulas by specs, docs/decisions/0067-the-precipitation-formulas-by-specs.md, point 3
 >
 > Funkcja `hydrolog.precipitation.hyetograph.triangular_hyetograph`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
@@ -673,8 +671,7 @@ prawdopodobieństwie była równa przepływowi maksymalnemu rocznemu o tym samym
 
 Hydrolog daje każdemu krokowi dokładną całkę gęstości rozkładu beta po jego przedziale (różnicę dystrybuanty
 na jego końcach). KZGW (2017) liczy gęstość na końcach przedziałów, co przesuwa deszcz o pół kroku; to
-odstępstwo od polskiego źródła jest świadome
-([ADR-0046](../decisions/0046-design-hyetographs-of-whole-steps-and-exact-blocks.md)): całki są dokładne dla
+odstępstwo od polskiego źródła jest świadome: całki są dokładne dla
 każdego kroku i zbiegają do gęstości, gdy krok maleje. Parametry (2; 5), domyślne w Hydrologu, dają
 maksimum w jednej piątej czasu trwania. To tylko kształt: nazywanie go „deszczem konwekcyjnym” bez kalibracji
 nie ma źródła.
@@ -717,8 +714,8 @@ nie ma źródła.
 > **Konwencje**
 >
 > - wysokości w mm na krok; t_j to koniec kroku j
-> - każdy krok zawiera całkę gęstości po swoim przedziale (ADR-0046); KZGW (2017, wzór 2.20) liczy gęstość na końcach kroków, co przesuwa deszcz o pół kroku, i tego Hydrolog nie naśladuje
-> - deszcz składa się z całych kroków: Td = n dt (ADR-0046)
+> - każdy krok zawiera całkę gęstości po swoim przedziale; KZGW (2017, wzór 2.20) liczy gęstość na końcach kroków, co przesuwa deszcz o pół kroku, i tego Hydrolog nie naśladuje
+> - deszcz składa się z całych kroków: Td = n dt
 >
 > **Założenia**
 >
@@ -735,7 +732,7 @@ nie ma źródła.
 > 5. The steps of the design storms of the sources: 5 min (DWD, Malitz 2009, slide 17; the shortest duration of the atlas of Ozga-Zieliński 2022) to 1 h (KZGW 2017, example 6.1, p. 92), Malitz 2009 slide 17; KZGW 2017 p. 92
 > 6. KZGW (2017). Aktualizacja metodyki obliczania przepływów i opadów maksymalnych o określonym prawdopodobieństwie przewyższenia dla zlewni kontrolowanych i niekontrolowanych, załącznik 2 do OPZ (wersja ujednolicona), Fig. 2.7, p. 26: typical Beta shapes (1, 10), (2, 10), (6, 6) and (10, 2); Hydrolog's default (2, 5) <https://kzgw.gov.pl/files/zam-pub/20170402-przeglad-i-aktualizacja-map/zal-2-do-OPZ-ujednolicony-1.pdf>
 > 7. Chow, V.T., Maidment, D.R. and Mays, L.W. (1988). Applied Hydrology. McGraw-Hill, New York, sec. 14.4, p. 466: a design hyetograph gives the depth of n successive intervals of duration dt over the total duration Td = n dt <https://ponce.sdsu.edu/Applied_Hydrology_Chow_1988.pdf>
-> 8. Hydrolog, ADR-0067: the precipitation formulas by specs, docs/decisions/0067-the-precipitation-formulas-by-specs.md, point 3
+> 8. Hydrolog (2026): the precipitation formulas by specs, docs/decisions/0067-the-precipitation-formulas-by-specs.md, point 3
 >
 > Funkcja `hydrolog.precipitation.hyetograph.beta_hyetograph`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
@@ -765,8 +762,7 @@ Pierwszy przyrost, czyli $h(\Delta t)$, dla typowej krzywej największy, trafia 
 po upływie ustalonego ułamka czasu trwania, zaokrąglonego w dół do wielokrotności kroku (ramka). Następne
 przyrosty wypełniają czas przed nim, wstecz do początku deszczu, a pozostałe stoją po nim. Hydrolog układa
 przyrosty w kolejności ich czasów trwania i ich nie sortuje: gdy interpolacja między punktami tablicy
-sprawia, że przyrost rośnie, okna kończące się szczytem nadal zawierają dokładnie $h(d)$
-([ADR-0042](../decisions/0042-the-euler-type-ii-storm-from-a-depth-duration-curve.md)). Między punktami
+sprawia, że przyrost rośnie, okna kończące się szczytem nadal zawierają dokładnie $h(d)$. Między punktami
 krzywej Hydrolog interpoluje liniowo względem $\ln D$; tak odtwarza wydruki programu itwh KOSTRA-DWD, a
 polskiej normy rozstrzygającej ten wybór nie znaleziono. Sposób interpolacji między punktami PMAXTP (5, 10,
 15, 30, 45, 60 … min) pozostaje pytaniem otwartym w dokumentacji Hydrologa.
@@ -820,10 +816,10 @@ polskiej normy rozstrzygającej ten wybór nie znaleziono. Sposób interpolacji 
 > **Konwencje**
 >
 > - wysokości w mm na krok; t_j to koniec kroku j
-> - przyrosty zachowują kolejność swoich czasów trwania i nie są sortowane, więc m kroków kończących się szczytem zawiera h(m dt) także tam, gdzie interpolacja sprawia, że przyrost rośnie (ADR-0042, jak program itwh); dla krzywej o malejących przyrostach jest to posortowany układ z A 118 i DWD
+> - przyrosty zachowują kolejność swoich czasów trwania i nie są sortowane, więc m kroków kończących się szczytem zawiera h(m dt) także tam, gdzie interpolacja sprawia, że przyrost rośnie (jak w programie itwh); dla krzywej o malejących przyrostach jest to posortowany układ z A 118 i DWD
 > - od wersji 0.9.0 szczyt zaczyna się w 0,3 Td zaokrąglonym w dół do całego kroku (A 118 w cytowanej postaci: do wielokrotności 5 min); Kaźmierczak i Kotowski (2012, s. 31) zaokrąglają 0,3 Td do 5 min, więc szczyt zaczyna się u nich krok później dla Td równego 165 i 180 min (ich tab. 4.6), a program itwh umieszcza szczyt deszczu 15-minutowego w drugim kroku
 > - suma to h(Td) krzywej; krzywa dotyczy jednego prawdopodobieństwa
-> - deszcz składa się z całych kroków: Td = n dt (ADR-0046)
+> - deszcz składa się z całych kroków: Td = n dt
 >
 > **Założenia**
 >
@@ -840,7 +836,7 @@ polskiej normy rozstrzygającej ten wybór nie znaleziono. Sposób interpolacji 
 > 5. Ozga-Zieliński, B. (ed.) (2022). Modele probabilistyczne opadów maksymalnych o określonym czasie trwania i prawdopodobieństwie przewyższenia. IMGW-PIB, Warszawa, ISBN 978-83-64979-48-4, the tables (POT) of Kamiennik (51.015 N, 15.890 E) and Warsaw (52.23 N, 21.01 E), read in November 2026: 6.96 to 341.27 mm over durations of 5 min to 72 h and probabilities of 0.01 to 99.9 % <https://klimat.imgw.pl/opady-maksymalne/>
 > 6. The steps of the design storms of the sources: 5 min (DWD, Malitz 2009, slide 17; the shortest duration of the atlas of Ozga-Zieliński 2022) to 1 h (KZGW 2017, example 6.1, p. 92), Malitz 2009 slide 17; KZGW 2017 p. 92
 > 7. Chow, V.T., Maidment, D.R. and Mays, L.W. (1988). Applied Hydrology. McGraw-Hill, New York, sec. 14.4, p. 466: a design hyetograph gives the depth of n successive intervals of duration dt over the total duration Td = n dt <https://ponce.sdsu.edu/Applied_Hydrology_Chow_1988.pdf>
-> 8. Hydrolog, ADR-0067: the precipitation formulas by specs, docs/decisions/0067-the-precipitation-formulas-by-specs.md, point 3
+> 8. Hydrolog (2026): the precipitation formulas by specs, docs/decisions/0067-the-precipitation-formulas-by-specs.md, point 3
 >
 > Funkcja `hydrolog.precipitation.hyetograph.euler_ii_hyetograph`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
@@ -850,11 +846,11 @@ polskiej normy rozstrzygającej ten wybór nie znaleziono. Sposób interpolacji 
 
 <a id="spec-depth_duration_interpolation"></a>
 
-> **Interpolacja krzywej wysokość–czas trwania** · Hydrolog, wzór grupy B [`depth_duration_interpolation`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Interpolacja krzywej wysokość–czas trwania** · Hydrolog, wzór grupy B [`depth_duration_interpolation`](../FORMULAS.md#tier-b)
 >
 > **Definicja:** wysokość krzywej wysokość–czas trwania dla czasu trwania między dwoma jej punktami D_i <= D <= D_(i+1): h = h_i + (h_(i+1) - h_i) ln(D / D_i) / ln(D_(i+1) / D_i); czas trwania odległy od punktu o mniej niż 1e-9 przyjmuje jego wysokość; poza krzywą wartości nie ma (źr. 1)
 >
-> **Konwencja:** liniowo względem ln D (ADR-0042): tak odtwarza się wydruki itwh KOSTRA-DWD 2010R dla Göllheim z dokładnością 0,07 mm z wysokości drukowanych z dokładnością 0,1 mm, a interpolacja liniowa względem D chybia o 0,16 mm; narzędzie DWA MDMS interpoluje liniowo względem D, a HEC-HMS w skali log-log; niczego się nie ekstrapoluje
+> **Konwencja:** liniowo względem ln D: tak odtwarza się wydruki itwh KOSTRA-DWD 2010R dla Göllheim z dokładnością 0,07 mm z wysokości drukowanych z dokładnością 0,1 mm, a interpolacja liniowa względem D chybia o 0,16 mm; narzędzie DWA MDMS interpoluje liniowo względem D, a HEC-HMS w skali log-log; niczego się nie ekstrapoluje
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
@@ -875,8 +871,7 @@ deszcz pochodzi.
 
 **Do wersji 0.8.1** typ `euler_ii` Hydrologa nie był deszczem Eulera typu II: rozkładał samą sumę stałymi
 wagami, niezależnie od miejsca, prawdopodobieństwa i czasu trwania, a jego blok szczytowy był 1,3–2,9 raza
-niższy niż w opublikowanych deszczach Eulera II
-([ADR-0042](../decisions/0042-the-euler-type-ii-storm-from-a-depth-duration-curve.md)). Wyniki obliczone nim
+niższy niż w opublikowanych deszczach Eulera II. Wyniki obliczone nim
 wcześniej trzeba policzyć ponownie, z krzywą $h(D)$ ich prawdopodobieństwa.
 
 **Przykład 2.4. Wrocław (Kaźmierczak i Kotowski 2012, tab. 4.6, s. 65).** Monografia podaje krzywą $h(d)$ z
@@ -1020,10 +1015,10 @@ Dane: posterunki i wysokości opadu w przykładach 2.1, 2.3 i 2.5 są umowne ([d
 opadowa: IMGW-PIB, Rocznik Meteorologiczny 2025, rozdz. 1.1 (plik PDF w katalogu „Roczniki” serwisu
 https://danepubliczne.imgw.pl).
 
-Dokumenty Hydrologa: [ADR-0083](../decisions/0083-a-design-rainfall-takes-a-typed-depth.md) (wysokość opadu projektowego podaje użytkownik),
-[ADR-0042](../decisions/0042-the-euler-type-ii-storm-from-a-depth-duration-curve.md) (deszcz Eulera typu II),
-[ADR-0046](../decisions/0046-design-hyetographs-of-whole-steps-and-exact-blocks.md) (całe kroki, dokładne
-bloki trójkąta i rozkładu beta, izohiety), [COMPUTATION_PATHS](../COMPUTATION_PATHS.md), p. 3.15–3.16.
+Dokumenty Hydrologa: [wysokość opadu projektowego podaje użytkownik](../decisions/0083-a-design-rainfall-takes-a-typed-depth.md),
+[deszcz Eulera typu II](../decisions/0042-the-euler-type-ii-storm-from-a-depth-duration-curve.md),
+[całe kroki, dokładne
+bloki trójkąta i rozkładu beta, izohiety](../decisions/0046-design-hyetographs-of-whole-steps-and-exact-blocks.md), [COMPUTATION_PATHS](../COMPUTATION_PATHS.md), p. 3.15–3.16.
 
 Źródła niedostępne w otwartym dostępie, cytowane za źródłami powyżej: ATV-DVWK-A 118 (DWA-A 118) (za Thewes
 2005 i Kaźmierczak i Kotowski 2012); DVWK (1984) (za KZGW 2017); Bogdanowicz E., Stachý J. (1998) *Maksymalne

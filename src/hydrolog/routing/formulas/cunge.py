@@ -577,8 +577,8 @@ _CUNGE = Source(
     access="author-provided",
 )
 _POSITIVITY = Source(
-    citation="the signs of the numerators of the weights (Hydrolog ADR-0008); "
-    "Ponce's form |C - D| <= 1 <= C + D",
+    citation="the signs of the numerators of the weights (Hydrolog's conventions of "
+    "routing); Ponce's form |C - D| <= 1 <= C + D",
     locator="c_current >= 0 iff dx <= c dt + D, c_previous >= 0 iff dx >= D - c dt, "
     "c_outflow >= 0 iff dx >= c dt - D",
 )
@@ -1007,7 +1007,7 @@ MUSKINGUM_CUNGE: Final = FormulaSpec(
         (
             "X may be negative (NEH 630 example 17-4, X = -0.254); a grid with a "
             "negative weight, which NEH accepts (example 17-5, C1 = -0.187), is "
-            "refused by the precondition nonnegative_weights (Hydrolog ADR-0008)"
+            "refused by the precondition nonnegative_weights"
         ),
         (
             "within the window's slack a weight that rounding puts below zero is set "
@@ -1025,7 +1025,7 @@ MUSKINGUM_CUNGE: Final = FormulaSpec(
             "as the reference unless one is given, chooses N and the sub-steps of a "
             "step by NEH 630's rules inside the window, interpolates the inflow "
             "linearly between them and falls back to linear reservoirs where no grid "
-            "exists (Tier B, ADR-0008, ADR-0026)"
+            "exists"
         ),
     ),
     assumptions=(

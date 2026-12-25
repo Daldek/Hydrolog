@@ -101,7 +101,7 @@ _HYDROLOG_CN_TABLE = Source(
     "(impervious and water)",
 )
 _HYDROGRAF_CATCHMENTS = Source(
-    citation="Hydrograf ADR-0075 (2026-11-08), the CN of soil-cover complexes of the "
+    citation="Hydrograf (2026), the CN of soil-cover complexes of the "
     "223 catchments of the Hydroni run h07 (2,941 km2)",
     locator="Consequences: CN of AMC II 51.8 to 81.4, median 70.8",
     url="https://github.com/Daldek/Hydrograf/blob/develop/docs/decisions/"

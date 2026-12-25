@@ -286,16 +286,15 @@ _DYNOWSKA = Source(
     access="author-provided",
 )
 _REGIME_RULE = Source(
-    citation="Hydrolog, ADR-0031 (2026): regime, seasonality, harmonics, Sen's slope "
-    "and baseflow (docs/decisions/), restated in ADR-0063",
+    citation="Hydrolog (2026): regime, seasonality, harmonics, Sen's slope "
+    "and baseflow (docs/decisions/)",
     locator="point 1: where the sources name no month and no number, the spring month "
     "is the larger of March and April, the summer month the largest of June to "
-    "August and 'nearly equal' at least 0.95 of the spring coefficient (the "
-    "mockup's REGIME_RULE)",
+    "August and 'nearly equal' at least 0.95 of the spring coefficient",
 )
 _SPRING_SHARE_RULE = Source(
-    citation="Hydrolog, ADR-0031 (2026): regime, seasonality, harmonics, Sen's slope "
-    "and baseflow (docs/decisions/), restated in ADR-0063",
+    citation="Hydrolog (2026): regime, seasonality, harmonics, Sen's slope "
+    "and baseflow (docs/decisions/)",
     locator="point 1: spring_share, the March-April share of the annual volume, the "
     "monthly means times the days of the month",
 )
@@ -686,7 +685,8 @@ _FEBRUARY_DAYS: Final = Constant(
     unit="day",
     symbol="d_{II}",
     source=Source(
-        citation="Hydrolog, ADR-0031 (2026), restated in ADR-0063",
+        citation="Hydrolog (2026): regime, seasonality, harmonics, Sen's slope and "
+        "baseflow (docs/decisions/)",
         locator="February of the mean year of 1901-2099, in which every fourth year is "
         "a leap year: 28 + 1/4 days, so the twelve months make 365.25 days; the other "
         "months have their days of a common year",
@@ -839,7 +839,7 @@ SPRING_SHARE: Final[FormulaSpec] = FormulaSpec(
             ),
         ),
     ),
-    validation="none: Hydrolog's descriptive index of the regime (ADR-0031)",
+    validation="none: Hydrolog's descriptive index of the regime",
     formula_version=1,
     status="oracle only",
     conventions=(
@@ -1353,7 +1353,7 @@ TIER_B: Final[tuple[TierBSpec, ...]] = (
         "the means are those of a period of whole years, in which every month counts "
         "as often, so a year without annual values (days_of_usable_years) is left out",
         source=Source(
-            citation="Hydrolog, ADR-0031 (2026): regime, seasonality, harmonics, Sen's "
+            citation="Hydrolog (2026): regime, seasonality, harmonics, Sen's "
             "slope and baseflow (docs/decisions/)",
             locator="point 1: the result of stats regime",
         ),

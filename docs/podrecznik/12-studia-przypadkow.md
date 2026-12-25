@@ -228,7 +228,7 @@ Rozdział 8 policzył je dla lat 1991–2020 z przepływów dobowych (przykłady
 | mediana przepływu dobowego $Q_{50\%}$; $Q_{70\%}$; $Q_{95\%}$ | 1,06; 0,74; 0,35 m³/s | `statystyk series duration-curve`, przykład 8.2 |
 | niżówki poniżej $SNQ$ | 25 zdarzeń w 12 z 30 lat; najdłuższa 73 dni (2015) | `stats low-flow-sequences`, przykład 8.3 |
 | minimum roczne o okresie powtarzalności 100 lat | 0,118 m³/s (95 %: 0,062–0,175) | `stats low-flow`, przykład 8.4 |
-| wskaźnik odpływu podziemnego BFI | 0,619 ($\alpha$ = 0,925); 0,520 ($\alpha$ = 0,98) | `stats baseflow`, przykład 8.6 |
+| wskaźnik przepływu podstawowego BFI | 0,619 ($\alpha$ = 0,925); 0,520 ($\alpha$ = 0,98) | `stats baseflow`, przykład 8.6 |
 
 Mediana jest niższa od średniej, a średnia jest przekraczana przez mniej niż 30 % dni: odpływ niosą w
 dużej części krótkie wezbrania. Ok. 60 % objętości odpływu to składowa wolna (BFI 0,619).
@@ -386,5 +386,5 @@ studium nie ma.
   https://kzgw.gov.pl/files/zam-pub/20170402-przeglad-i-aktualizacja-map/zal-2-do-OPZ-ujednolicony-1.pdf
 
 Metody, wzory i ich źródła: rozdziały 1–10 i ramki generowane ze specyfikacji; decyzja o przeniesieniu
-analiz częstości, trendu i jednorodności do Statystyka: ADR-0081
-([`docs/decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md`](../decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)).
+analiz częstości, trendu i jednorodności do Statystyka jest
+[w repozytorium Hydrologa](../decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md).
