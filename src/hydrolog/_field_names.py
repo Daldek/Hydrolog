@@ -1,10 +1,11 @@
 """The fields of Hydrolog that changed their unit suffix (Nogat DAT-4.1, DAT-10.2).
 
 Hydrolog writes such a field by its present name (``discharge_m3_per_s``) and reads the
-old one (``discharge_m3s``) of a stored document or table for good (DAT-1.2); two
-different values are an error. A reader rewrites the old names once
-(:func:`by_present_names`), and an error names a field as the document does
-(:func:`as_given`). The pairs are Nogat's (:func:`szkarpawa.schemas.vocabulary`).
+old one (``discharge_m3s``) of a stored document or table for good (DAT-1.2). Two
+different values in a document are an error; in a table the present column counts. A
+reader rewrites the old names once (:func:`by_present_names`), and an error names a
+field as the document does (:func:`as_given`). The pairs are Nogat's
+(:func:`szkarpawa.schemas.vocabulary`).
 
 An object of the library has the old attribute too, until :data:`REMOVED_IN`
 (:class:`FormerName`), and its constructor the old argument
