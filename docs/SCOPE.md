@@ -4,7 +4,7 @@
 
 **Version:** 1.12
 **Date:** 2026-12-24
-**Status:** v0.17.1 released (2026-12-25)
+**Status:** v0.17.2 released (2026-12-25)
 
 ---
 
@@ -643,6 +643,7 @@ print(f"Time to peak: {result.time_to_peak_min} min")
 | **v0.16.0** | The library names in `hydrolog.__all__`, the interface snapshot `interface/` | `hydrolog`, `interface` | ✅ Released |
 | **v0.17.0** | Soil groups by NEH 630, years counted from 300 days with a value, keys from files, Tuga's server layer; PMAXTP and the dependency on Obserwator removed | `soil`, `statistics`, `catalog`, `gui` | ✅ Released |
 | **v0.17.1** | The unit in the header of a column heeded in every file with columns, on the command line and in the web GUI | `catalog`, `gui` | ✅ Released |
+| **v0.17.2** | The time step and the order of a rain file, a separator of thousands, units in parentheses and a water level given for a discharge, on the command line, in the library, REST and MCP | `catalog`, `operations` | ✅ Released |
 
 ---
 
@@ -712,4 +713,4 @@ print(f"Time to peak: {result.time_to_peak_min} min")
 
 **Document version:** 1.12
 **Last updated:** 2026-12-24
-**Status:** v0.17.1 released (2026-12-25)
+**Status:** v0.17.2 released (2026-12-25)
