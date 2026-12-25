@@ -454,8 +454,8 @@ class WatershedParameters:
             overland_slope_m_per_m, Lc_km, manning_n, urban_percent, forest_percent,
             flow_path_length_km, flow_path_slope_m_per_m,
             flow_path_equal_area_slope_m_per_m, vertical_crs, vertical_epoch.
-            urban_percent and forest_percent are read as urban_percent and
-            forest_percent.
+            urban_percent and forest_percent are read by their old names, urban_pct
+            and forest_pct, too.
 
         Returns
         -------
