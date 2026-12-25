@@ -1,7 +1,7 @@
 """The fields of Hydrolog that change their unit suffix (Nogat DAT-4.1, DAT-10.2).
 
 A document or a table may name such a field by its present name (``discharge_m3_per_s``)
-or by the old one (``discharge_m3s``); the present one counts where both stand. Hydrolog
+or by the old one (``discharge_m3s``); two different values are an error. Hydrolog
 still writes the old ones and names its fields and arguments by them, so a reader
 rewrites the present names once (:func:`by_written_names`), and an error names a field
 as the document does (:func:`as_given`). The pairs are Nogat's
@@ -18,7 +18,8 @@ from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from typing import Any
 
-from szkarpawa import SzkarpawaError
+import numpy as np
+from szkarpawa import InvalidParameterError, SzkarpawaError
 from szkarpawa.schemas import vocabulary
 
 __all__ = ["PresentName", "as_given", "by_written_names", "present_names"]
@@ -35,20 +36,45 @@ def present_names() -> Mapping[str, str]:
     }
 
 
+def _one_value(fields: Mapping[str, Any], present: str, old: str) -> Any:
+    """Return the value of a renamed field that has either name, or both.
+
+    ``None`` hides nothing: the other name counts.
+
+    Raises
+    ------
+    InvalidParameterError
+        If the names hold different values (``details.reason`` ``names_disagree``).
+    """
+    value, former = fields.get(present), fields.get(old)
+    if value is None:
+        return former
+    if former is not None and not np.array_equal(value, former):
+        raise InvalidParameterError(
+            f"The fields {present!r} and {old!r} are one field and hold different "
+            "values",
+            details={"reason": "names_disagree", "field": present, "former": old},
+            hint=f"Keep {present!r} alone.",
+        )
+    return value
+
+
 def by_written_names(fields: Mapping[str, Any]) -> Mapping[str, Any]:
     """Return an object of a document with its fields under the names Hydrolog writes.
 
-    The present name counts where both stand (DAT-1.1). Objects inside it are left as
-    they are, and an object without a present name is returned itself.
+    Either name counts, and both where they hold the same (DAT-1.1). Objects inside it
+    are left as they are, and an object without a present name is returned itself.
     """
     given = {old: new for old, new in present_names().items() if new in fields}
     if not given:
         return fields
     old_of = {new: old for old, new in given.items()}
+    names = {name: old_of.get(name, name) for name in fields}
     return {
-        old_of.get(name, name): value
-        for name, value in fields.items()
-        if name not in given
+        written: _one_value(fields, given[written], written)
+        if written in given
+        else fields[name]
+        for name, written in names.items()
     }
 
 
@@ -66,7 +92,11 @@ def as_given(fields: Mapping[str, Any]) -> Iterator[None]:
     try:
         yield
     except SzkarpawaError as exc:
-        names = {old: new for old, new in present_names().items() if new in fields}
+        names = {
+            old: new
+            for old, new in present_names().items()
+            if new in fields and old not in fields
+        }
         if not names:
             raise
         details = {

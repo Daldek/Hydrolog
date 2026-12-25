@@ -22,7 +22,8 @@ every network that has one. Nogat's data model gives fields new names (`discharg
    `unknown_field` names them all by their place (`R1.lenght_m`), so a misspelt one is still
    seen. A series inside a hand-off gives none: a program wrote it.
 2. **A field whose unit suffix changed is read by either name**, in a document and as a column of
-   a hydrograph or rating table; the new one counts where both stand. The pairs are those of
+   a hydrograph or rating table. In a document both may stand with one value; two different values
+   are an error (`names_disagree`), and a `null` hides nothing. The pairs are those of
    Nogat's `vocabulary.json`, which Szkarpawa holds. An error names the field as the document
    does.
 3. **Hydrolog writes the old names still.** The schemas of the package name both, the old one
