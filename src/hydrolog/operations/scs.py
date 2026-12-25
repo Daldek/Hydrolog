@@ -22,6 +22,7 @@ from szkarpawa import (
 )
 
 from hydrolog._former_names import takes_former_names
+from hydrolog.catalog._columns import Times
 from hydrolog.catalog.inputs import load_series
 from hydrolog.catalog.notices import notice
 from hydrolog.exceptions import InputDataError
@@ -36,6 +37,7 @@ from hydrolog.runoff.scs_cn import runoff_depths
 
 __all__ = [
     "AMC_CLASSES",
+    "DEFAULT_STEP_MIN",
     "Amc",
     "ScsEffectiveResult",
     "ia_coefficient_notices",
@@ -50,7 +52,8 @@ AMC_CLASSES: tuple[str, ...] = get_args(Amc)
 
 _AMC = {"I": AMC.I, "II": AMC.II, "III": AMC.III}
 _STANDARD_IA = 0.2
-_DEFAULT_STEP_MIN = 5.0
+DEFAULT_STEP_MIN = 5.0
+"""The time step [min] of a storm when nothing gives another."""
 
 
 @dataclass
@@ -138,7 +141,7 @@ def load_precipitation_depths(
     depths_mm: list[float] | None,
     input_file: str | None,
     value_column: str | None,
-) -> tuple[NDArray[np.float64], tuple[str, NDArray[np.float64]] | None, list[Notice]]:
+) -> tuple[NDArray[np.float64], Times | None, list[Notice]]:
     """Precipitation depths per step from inline values or a file.
 
     The depths of a file are in mm: converted from the unit their column declares
@@ -159,8 +162,8 @@ def load_precipitation_depths(
     -------
     numpy.ndarray
         Depths [mm], one per step.
-    tuple of (str, numpy.ndarray) or None
-        The column of ``input_file`` with the times of the rows, and the times [min]
+    Times or None
+        The times of the rows of ``input_file``, when a column gives them
         (:meth:`hydrolog.catalog.inputs.Table.times_of_rows`); see :func:`rain_step`.
     list of Notice
         The warning ``unit_assumed`` of a column without a unit.
@@ -183,6 +186,7 @@ def load_precipitation_depths(
             value_column=value_column,
             unit="mm",
             inline_unit="mm",
+            with_times=True,
         )
     depths = series.values
     for problem, mask in (
@@ -208,8 +212,8 @@ def load_precipitation_depths(
                     "row": row,
                 },
             )
-    if series.unnamed_times is not None:
-        column, times = series.unnamed_times
+    if series.times is not None:
+        column, times = series.times
         back = np.flatnonzero(np.diff(times) < 0)
         if back.size:
             row = int(back[0]) + 2
@@ -224,41 +228,46 @@ def load_precipitation_depths(
                 },
                 hint="Sort the rows by time, the oldest first.",
             )
-    return depths, series.unnamed_times, series.unit_notices()
+    return depths, series.times, series.unit_notices()
 
 
 def rain_step(
-    timestep_min: float | None, times: tuple[str, NDArray[np.float64]] | None
+    timestep_min: float | None, times: Times | None
 ) -> tuple[float, list[Notice]]:
     """Choose the time step of a precipitation series and tell what the file says.
 
     A step that is given is used. Without one it is the step of the file's rows (their
-    median step, one that occurs in the file), and 5 min when the file has no times.
+    median step, one that occurs in the file), and 5 min when the depths have no times.
 
     Parameters
     ----------
     timestep_min : float or None
         The step given [min].
-    times : tuple of (str, numpy.ndarray) or None
-        The column with the times of the rows and the times [min], not decreasing.
+    times : Times or None
+        The times of the rows, not decreasing.
 
     Returns
     -------
     float
         The step [min].
     list of Notice
-        ``step_not_of_the_file`` when the rows are not all that far apart;
+        ``timestep_assumed`` when 5 min were taken for want of a time;
+        ``step_not_of_the_file`` when the rows are not all as far apart as the step;
         ``step_of_the_file`` when they are and the step was read from them and is not
         the default.
     """
-    used = _DEFAULT_STEP_MIN if timestep_min is None else timestep_min
-    if times is None or len(times[1]) < 2:
+    used = DEFAULT_STEP_MIN if timestep_min is None else timestep_min
+    if times is None or len(times.minutes) < 2:
+        if timestep_min is None:
+            return used, [notice("timestep_assumed", timestep_min=used)]
         return used, []
     column, minutes = times
     steps = np.sort(np.diff(minutes))
     # times in hours or days are rounded: 0.333333 h is 20 min
     file_step = round(float(steps[(len(steps) - 1) // 2]), 3)
-    if timestep_min is None and file_step > 0:
+    if timestep_min is None:
+        if file_step <= 0:  # most rows have the time of the one before them
+            return used, [notice("timestep_assumed", timestep_min=used)]
         used = file_step
     if not np.allclose(steps, used, rtol=1e-3, atol=1e-3):
         return used, [
@@ -269,7 +278,7 @@ def rain_step(
                 timestep_min=float(used),
             )
         ]
-    if timestep_min is None and used != _DEFAULT_STEP_MIN:
+    if timestep_min is None and used != DEFAULT_STEP_MIN:
         return used, [notice("step_of_the_file", column=column, timestep_min=used)]
     return used, []
 
