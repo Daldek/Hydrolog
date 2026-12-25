@@ -1478,6 +1478,49 @@ class TestLoadRating:
         assert rating.stage_m is not None
         assert rating.stage_m.tolist() == [100.0, 100.5, 101.25]
 
+    def test_the_units_of_the_outflow_and_the_stage_are_converted(self, tmp_path):
+        path = write(
+            tmp_path,
+            "r.csv",
+            "storage_m3 [m³],outflow_m3s [l/s],stage_m [cm]\n0,0,0\n6000,5000,200\n",
+        )
+
+        assert [column[1] for column in load_rating(rating_file=path)] == [6000, 5, 2]
+
+    def test_a_text_beside_the_stage_that_is_no_unit_changes_nothing(self, tmp_path):
+        path = write(
+            tmp_path,
+            "r.csv",
+            "storage_m3,outflow_m3s,stage_m [m a.s.l.]\n0,0,101\n6000,5,103\n",
+        )
+
+        assert [column[1] for column in load_rating(rating_file=path)] == [6000, 5, 103]
+
+    @pytest.mark.parametrize(
+        ("header", "unit", "expected"),
+        [
+            ("storage_m3 [dam3],outflow_m3s,stage_m", "dam3", "m3"),
+            ("storage_m3,outflow_m3s [m3/h],stage_m", "m3/h", "m3/s"),
+            ("storage_m3,outflow_m3s,stage_m [l/s]", "l/s", "m"),
+        ],
+    )
+    def test_a_unit_that_does_not_convert_is_refused(
+        self, tmp_path, header, unit, expected
+    ):
+        path = write(tmp_path, "r.csv", f"{header}\n0,0,0\n6000,5,2\n")
+
+        error = failure(lambda: load_rating(rating_file=path), InvalidParameterError)
+
+        assert {
+            key: error.details[key] for key in ("option", "reason", "unit", "expected")
+        } == {
+            "option": "rating_file",
+            "reason": "unit_mismatch",
+            "unit": unit,
+            "expected": expected,
+        }
+        assert error.details["path"] == str(path)
+
     def test_a_json_file_of_columns_without_a_stage(self, tmp_path):
         path = write(
             tmp_path,

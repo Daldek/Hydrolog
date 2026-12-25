@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.17.1] - Unreleased
+
+### Fixed
+
+- **`route level-pool` and `route network` heed the units in the header of a rating file; since 0.8.0 they were passed over.** `outflow_m3s [l/s]` was read as m3/s, a thousand times too much, and `storage_m3 [dam3]` as m3, a thousand times too little, without a warning; `stage_m [cm]` gave the peak stage in cm. The outflow and the stage are now converted. A storage in another unit than m3, an outflow in a unit that does not convert and a stage in a unit of another quantity are refused (`validation_error`, `details.reason` `unit_mismatch`). A text that is no unit beside the stage (`stage_m [m a.s.l.]`) changes nothing, as before. **Compute again what was routed with a rating file whose header has another unit than m3, m3/s and m.** Files without units, or in these, give the same results. `computation_version` 4 of both commands.
+
 ## [0.17.0] - 2026-12-24
 
 ### Added

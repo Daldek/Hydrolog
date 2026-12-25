@@ -2217,6 +2217,41 @@ def _stage_column(table: Table) -> str | None:
         return None
 
 
+def _storage_numbers(table: Table, column: str) -> NDArray[np.float64]:
+    """Return the storage of a rating file, refused in another unit than m3.
+
+    Nogat's units table of this release has no unit of volume to convert from.
+    """
+    declared = table.unit_of(column)
+    if declared not in (None, "m3", "m³"):
+        raise InvalidParameterError(
+            f"{table.source}: the column {column!r} is in {declared}; the storage is "
+            "read in m3",
+            details={
+                "option": "rating_file",
+                "reason": "unit_mismatch",
+                "unit": declared,
+                "expected": "m3",
+                "path": str(table.source),
+                "column": column,
+            },
+            hint="Give the storage in m3.",
+        )
+    return table.numbers(column, option="rating_file")
+
+
+def _stage_numbers(table: Table, column: str) -> NDArray[np.float64]:
+    """Return the stage of a rating file in m.
+
+    A text that is no unit of Nogat's table names the system of the levels
+    (``stage_m [m a.s.l.]``): the values are read as they are.
+    """
+    declared = table.unit_of(column)
+    if declared is None or _unit_name(declared) is not None:
+        return table.numbers_in(column, "m", option="rating_file")[0]
+    return table.numbers(column, option="rating_file")
+
+
 def _rating_from_table(table: Table) -> Rating:
     columns = {
         "storage_m3": table.resolve_column("storage_m3", option="rating_file"),
@@ -2226,9 +2261,13 @@ def _rating_from_table(table: Table) -> Rating:
     if stage_name is not None:
         columns["stage_m"] = stage_name
     values = {
-        name: table.numbers(column, option="rating_file")
-        for name, column in columns.items()
+        "storage_m3": _storage_numbers(table, columns["storage_m3"]),
+        "outflow_m3s": table.numbers_in(
+            columns["outflow_m3s"], "m3/s", option="rating_file"
+        )[0],
     }
+    if stage_name is not None:
+        values["stage_m"] = _stage_numbers(table, stage_name)
     problem = check_rating(
         values["storage_m3"], values["outflow_m3s"], values.get("stage_m")
     )
@@ -2283,7 +2322,9 @@ def load_rating(
         If the source is ambiguous or incomplete (``details.reason`` ``one_of``),
         ``stage_m`` is given with ``rating_file`` (``details.reason`` ``conflict``),
         or the inline table breaks a rule (``details.option`` the column,
-        ``details.reason`` as in :func:`~hydrolog.routing.level_pool.check_rating`).
+        ``details.reason`` as in :func:`~hydrolog.routing.level_pool.check_rating`),
+        or a column of the file declares a unit that does not convert to m3, m3/s or m
+        (``unit_mismatch``).
     NotFoundError
         If ``rating_file`` does not exist.
     InputDataError

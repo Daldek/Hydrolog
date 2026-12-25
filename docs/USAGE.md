@@ -450,7 +450,8 @@ storage-outflow table, by storage indication (the modified Puls method of NEH-63
 each row of the table is a state of the pool, the storage `S` [m3] it holds while it releases the
 outflow `O` [m3/s], both not decreasing from the lowest state (only differences of storage count). Give the table inline
 (`--storage-m3` with `--outflow-m3s`, and `--stage-m` for the water level of each row) or as a CSV
-or JSON `--rating-file` with the columns `storage_m3`, `outflow_m3s` and, if the table has one,
+or JSON `--rating-file` with the columns `storage_m3` in m3, `outflow_m3s` (a unit in its header, as
+`outflow_m3s [l/s]`, is converted) and, if the table has one,
 `stage_m` (the file brings its own stage, so `--stage-m` next to it is an error); neither source or
 both is an error (`details.reason` `one_of`), and so is a table that decreases or repeats a row (a
 file names the row and the column). The table has to cover the flood: one that fills the reservoir
