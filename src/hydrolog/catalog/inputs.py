@@ -70,7 +70,8 @@ Numbers are read from ``12.5`` or ``12,5`` (decimal comma); an empty cell, ``NaN
 ``NA``, ``N/A``, ``null`` and ``none`` are missing values (``NaN``). A column name is
 matched exactly or, when unique, by its name without the ``[unit]`` suffix (``Q``
 finds ``Q [m3/s]``). A default column whose unit suffix changed is found by its present
-name (``discharge_m3_per_s``) or by the old one (``discharge_m3_per_s``). Dates are ISO
+name (``discharge_m3_per_s``) or by the old one (``discharge_m3s``), with its unit or
+without it (``discharge_m3_per_s [m3/s]``). Dates are ISO
 ``YYYY-MM-DD`` (a midnight time part is ignored) and must be strictly increasing in a
 series; so must the years of annual values without dates, whole numbers.
 
@@ -240,10 +241,10 @@ _UNITS_BY_TEXT: Final[Mapping[str, Unit]] = MappingProxyType(
 """Nogat's units table by the texts of its units (``m3/s``, ``l/s``, ``mm``), which is
 how Obserwator declares them (``Q [m3/s]``, ``spring_yield [l/s]``)."""
 _UNIT_NAME_SUFFIXES: Final[Mapping[str, tuple[str, ...]]] = MappingProxyType(
-    {"m3/s": ("_m3_per_s", "_m3_per_s"), "mm": ("_mm",)}
+    {"m3/s": ("_m3_per_s", "_m3s"), "mm": ("_mm",)}
 )
 """The ends of a column name that state the unit a command computes in (Nogat DEV-8.2:
-``discharge_m3_per_s``, ``precipitation_mm``; ``discharge_m3_per_s`` as Hydrolog writes
+``discharge_m3_per_s``, ``precipitation_mm``; ``discharge_m3s`` as Hydrolog wrote
 it)."""
 
 
@@ -708,12 +709,13 @@ class Table:
         """Return the name a renamed column has here: ``name``, else an old one.
 
         ``discharge_m3_per_s`` is ``discharge_m3s`` in a table that has that column
-        alone (Nogat DAT-1.2).
+        alone, with a ``[unit]`` suffix or without one (Nogat DAT-1.2).
         """
-        if name in self.data:
+        bare = {_UNIT_SUFFIX.sub("", column) for column in self.columns}
+        if name in bare:
             return name
         for old, present in present_names().items():
-            if present == name and old in self.data:
+            if present == name and old in bare:
                 return old
         return name
 
@@ -2286,6 +2288,9 @@ def _rating_from_table(table: Table) -> Rating:
         name: table.numbers(column, option="rating_file")
         for name, column in columns.items()
     }
+    values["outflow_m3_per_s"], _ = table.numbers_in(
+        columns["outflow_m3_per_s"], "m3/s", option="rating_file"
+    )
     problem = check_rating(
         values["storage_m3"], values["outflow_m3_per_s"], values.get("stage_m")
     )
@@ -2342,7 +2347,9 @@ def load_rating(
         If the source is ambiguous or incomplete (``details.reason`` ``one_of``),
         ``stage_m`` is given with ``rating_file`` (``details.reason`` ``conflict``),
         or the inline table breaks a rule (``details.option`` the column,
-        ``details.reason`` as in :func:`~hydrolog.routing.level_pool.check_rating`).
+        ``details.reason`` as in :func:`~hydrolog.routing.level_pool.check_rating`),
+        or the outflow column of the file declares a unit that is not one of
+        discharge (``unit_mismatch``).
     NotFoundError
         If ``rating_file`` does not exist.
     InputDataError
