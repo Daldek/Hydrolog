@@ -67,6 +67,18 @@ export const notices = {
       partial: ["Szereg nie podaje jednostki: jego wartości przyjęto w {unit}, jednostce polecenia."],
       plain: "Szereg nie podaje jednostki: jego wartości przyjęto w jednostce polecenia.",
     },
+    step_not_of_the_file: {
+      text: "Według kolumny {column} wiersze pliku nie są co {timestep_min} min (mediana kroku {file_step_min} min), a opad przyjęto w krokach po {timestep_min} min.",
+      plain: "Wiersze pliku mają inny krok niż podany krok czasowy albo przerwę, a opad przyjęto w podanym kroku.",
+    },
+    several_values_a_year: {
+      text: "Plik ma {rows} wierszy z tylu lat: {years} (kolumna {column}), a każdą wartość przyjęto jako maksimum roczne.",
+      plain: "Plik ma więcej wierszy niż lat, a każdą wartość przyjęto jako maksimum roczne.",
+    },
+    rows_not_in_time_order: {
+      text: "Wiersz {row} pliku jest wcześniejszy od poprzedniego (kolumna {column}), a wartości wzięto w kolejności wierszy.",
+      plain: "Wiersze pliku nie są w kolejności czasu, a wartości wzięto w kolejności wierszy.",
+    },
     reference_level_not_computed: {
       text: "Krzywa okresów {periods} nie daje skończonego stanu wody przy przepływie odniesienia {reference_discharge_m3s} m³/s: ich stan przy przepływie odniesienia jest pusty.",
       plain: "Krzywa niektórych okresów nie daje skończonego stanu wody przy przepływie odniesienia: ich stan przy tym przepływie jest pusty.",
