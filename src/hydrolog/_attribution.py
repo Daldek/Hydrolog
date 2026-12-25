@@ -3,9 +3,9 @@
 Hydrolog computes with data of IMGW-PIB, ČHMÚ and ISRIC: the station series that
 Obserwator exports or Archiwista hands off and the SoilGrids rasters that Kartograf
 downloads for ``soil hsg``. Their terms bind every product made with the data, so a
-result, a file Hydrolog writes and every view of the GUI carry, verbatim, the lines
-below (Nogat's standard, DEV-20.1 to DEV-20.10, decisions ECO-060, ECO-065 and
-ECO-068). This module is their one source in Hydrolog.
+result and a file Hydrolog writes carry, verbatim, the lines below (Nogat's standard,
+DEV-20.1 to DEV-20.10, decisions ECO-060, ECO-065 and ECO-068). This module is their
+one source in Hydrolog.
 
 Attribution lines, in the order of DEV-20.4:
 

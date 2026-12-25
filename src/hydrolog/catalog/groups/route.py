@@ -579,7 +579,7 @@ COMMANDS: tuple[Command, ...] = (
                 "outflow_m3_per_s": [0.0, 0.0, 0.0, 5.0, 25.0, 65.0, 75.0, 45.0, 20.0],
             },
         ),
-        computation_version=6,
+        computation_version=7,
     ),
     Command(
         name="route muskingum",
@@ -737,7 +737,7 @@ COMMANDS: tuple[Command, ...] = (
                 ],
             },
         ),
-        computation_version=6,
+        computation_version=7,
     ),
     Command(
         name="route muskingum-cunge",
@@ -1008,7 +1008,7 @@ COMMANDS: tuple[Command, ...] = (
                 ],
             },
         ),
-        computation_version=6,
+        computation_version=7,
     ),
     Command(
         name="route cascade",
@@ -1172,7 +1172,7 @@ COMMANDS: tuple[Command, ...] = (
                 ],
             },
         ),
-        computation_version=6,
+        computation_version=7,
     ),
     Command(
         name="route level-pool",
@@ -1371,7 +1371,7 @@ COMMANDS: tuple[Command, ...] = (
                 ],
             },
         ),
-        computation_version=6,
+        computation_version=7,
     ),
     Command(
         name="route network",
@@ -1663,7 +1663,7 @@ COMMANDS: tuple[Command, ...] = (
                 },
             },
         ),
-        computation_version=6,
+        computation_version=7,
     ),
     Command(
         name="route schematic",

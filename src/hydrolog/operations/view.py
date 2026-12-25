@@ -42,7 +42,7 @@ class ViewAttribution(JsonResultMixin):
 def view_attribution() -> ViewAttribution:
     """Give the lines that the data providers' terms require (``view attribution``).
 
-    For a client that shows a provider's data without a run, such as the GUI with an
+    For a client that shows a provider's data without a run, such as a page with an
     older hand-off: a run's envelope carries the lines of its own data
     (``attribution`` and ``terms_notice``), this view those of every provider, and the
     lines Nogat retired with the lines that replace them.

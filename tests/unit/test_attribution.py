@@ -198,7 +198,7 @@ class TestRecognition:
         assert not attribution
         assert attribution.to_dict() == {}
 
-    def test_every_provider_has_its_complete_lines_for_the_gui(self):
+    def test_every_provider_has_its_complete_lines(self):
         lines = provider_lines()
 
         assert lines["imgw"] == {
@@ -404,7 +404,7 @@ class TestResults:
         assert "terms_notice" not in envelope
 
     def test_lines_given_with_a_depth_go_into_the_hydrograph(self):
-        """The GUI and an agent pass the lines of a depth's source with the depth."""
+        """A page and an agent pass the lines of a depth's source with the depth."""
         envelope = hydrolog.run_command(
             "hydrograph generate",
             area_km2=37.22,

@@ -116,7 +116,7 @@ def test_the_result_of_every_example_obeys_its_schema(command, index, tmp_path):
     except MissingDependencyError as exc:
         pytest.skip(f"optional extra not installed: {exc}")
 
-    # an example with `check` is a plan (`gui serve`): its document is the plan
+    # an example with `check` is a plan: its document is the plan
     schema = "hydrolog-plan/1" if example.get("check") else command.result_schema
     assert result["schema"] == schema
     assert _violations(schema, result) == []

@@ -19,10 +19,14 @@ other ways, and Hydrolog passed over them:
 1. **A unit of another quantity than the variable is refused** (`unit_mismatch`) also where the
    series keeps its own unit: a discharge, a stage or a water temperature by `parameter`, the
    levels of `hydrometrics`. A text that is no unit of Nogat's table changes nothing.
-2. **Another step in the file is told, not used**: the notice `step_not_of_the_file` of
-   `hydrograph generate` and `report generate`, when the file has a column `time_min`, `time`,
-   `date` or `datetime` and its rows are not all `timestep_min` apart. A gap in the rows is
-   told too. The option still decides.
+2. **A rain file gives its own step** to `hydrograph generate` and `report generate` when it
+   has a column `time_min`, `time`, `date` or `datetime` and `timestep_min` is not given: the
+   median step of its rows, so a gap does not change it. The notice `step_of_the_file` says so
+   when it is not 5 minutes, the step of a file without times and of a design storm. A
+   `timestep_min` that is given still decides. Rows that are not all as far apart as the step
+   used are told: `step_not_of_the_file`. A row earlier than the one before it is refused
+   (`times_not_increasing`), also in `scs effective`: the retention depends on the order of the
+   depths, and a file with the newest row first gave the storm backwards.
 3. **Numbers with both marks**: a column with decimal points and a `1,234`, or with decimal
    commas and a `1.234`, is refused (`thousands_separator`). A column of whole numbers with
    `1,234` and no point stays 1.234: nothing in it tells one comma from the other.

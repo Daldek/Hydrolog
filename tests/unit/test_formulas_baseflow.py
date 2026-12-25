@@ -30,7 +30,7 @@ from hypothesis import given
 from hypothesis.extra.numpy import arrays
 from scipy.signal import lfilter
 from szkarpawa import OutsideApplicability, recording_formulas
-from szkarpawa.testing.formulas import ERRORS, as_standard
+from szkarpawa.testing.formulas import ERRORS, as_standard, strategies
 
 from hydrolog._formulas import DELEGATED
 from hydrolog.exceptions import InvalidParameterError
@@ -47,7 +47,6 @@ from hydrolog.nogat_formulas import (
     range_cases,
     read_frozen_oracle,
     run_case,
-    strategies,
     type_cases,
 )
 from hydrolog.statistics.baseflow import (

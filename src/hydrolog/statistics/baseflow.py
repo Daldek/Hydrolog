@@ -287,7 +287,7 @@ _ARR_P7: Final = Source(
 _DAILY_FLOWS: Final = Source(
     citation="IMGW-PIB, public hydrological data: daily discharge of the Nysa Kłodzka "
     "at Kłodzko (station 150160180) in 2010, files codz_2010_01 to codz_2010_12; and "
-    "Hydrolog's synthetic station of the GUI guide, tests/fixtures/station_daily.csv",
+    "Hydrolog's synthetic station, tests/fixtures/station_daily.csv",
     locator="Kłodzko 2010: 4.93 to 96.0 m3/s; station_daily.csv, 2018-11 to 2023-10: "
     "0.52 to 122.34 m3/s",
     url="https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/"

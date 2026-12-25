@@ -41,7 +41,6 @@ from hydrolog.operations.cn import (
     cn_range,
     cn_weighted,
 )
-from hydrolog.operations.gui import GuiServeResult, gui_serve
 from hydrolog.operations.hydrograph import (
     HydrographGenerateResult,
     HydrographRun,
@@ -193,7 +192,4 @@ __all__ = [
     # view
     "ViewAttribution",
     "view_attribution",
-    # gui
-    "GuiServeResult",
-    "gui_serve",
 ]

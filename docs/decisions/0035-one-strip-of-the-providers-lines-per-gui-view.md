@@ -1,6 +1,6 @@
 # 0035. One strip of the providers' lines per GUI view, the full lines in a dialog and the welcome
 
-- Status: accepted
+- Status: superseded by [ADR-0089](0089-the-web-gui-leaves-hydrolog.md) (2026-12-24): the page is Latarnik's
 - Date: 2026-11-13
 - Builds on: Nogat DEV-20.5 and ECO-064, Nogat's GUI kit 0.5.1 (`<nogat-sources>`, Nogat `5406e5c`, `cbe9f4e`)
 - Amends: [ADR-0028](0028-the-providers-lines-in-every-product.md) (point 7: what the GUI shows on screen) and

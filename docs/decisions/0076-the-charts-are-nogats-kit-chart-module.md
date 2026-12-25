@@ -1,6 +1,6 @@
 # 0076. The charts are Nogat's kit chart module
 
-- Status: accepted
+- Status: superseded by [ADR-0089](0089-the-web-gui-leaves-hydrolog.md) (2026-12-24): the page is Latarnik's
 - Date: 2026-11-30
 - Amends: [ADR-0014](0014-web-gui-enters-the-scope.md) (the GUI's own chart module and the PNG of its charts), and
   [ADR-0074](0074-intervals-of-the-quantiles-and-of-the-median-annual-flow-duration-curve.md), decision 8 (its `band`

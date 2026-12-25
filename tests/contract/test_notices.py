@@ -69,8 +69,6 @@ def _problems(command: str, notice: dict[str, Any]) -> list[str]:
         if not message.startswith(f"{node_id}: "):
             problems.append(f"{code}: the message does not start with {node_id!r}")
         message = message.removeprefix(f"{node_id}: ")
-        if not details:  # the text of a routing model or of a caught warning
-            return problems
     if spec.own_text:
         if details:
             problems.append(f"{code}: carries the details {sorted(details)}")
