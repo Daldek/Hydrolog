@@ -294,8 +294,11 @@ def _watershed_schema() -> dict[str, Any]:
         kinds = [
             kind for kind in typing.get_args(hints[item.name]) if kind is not type(None)
         ]
-        text = (kinds[0] if kinds else hints[item.name]) is str
-        properties[item.name] = {"type": "string" if text else "number"}
+        types = {
+            "string" if kind is str else "number"
+            for kind in kinds or [hints[item.name]]
+        }
+        properties[item.name] = {"type": _merge_types(types)}
         if item.default is dataclasses.MISSING:
             required.append(item.name)
     for name in ("area_km2", "perimeter_km", "length_km"):
