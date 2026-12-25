@@ -139,8 +139,8 @@ przy Kirpichu powierzchni, długości i spadku, przy NRCS powierzchni. Wariant N
 - Najwięcej zmieniają wilgotność zlewni przed opadem i wysokość opadu: od 9 do 100 m³/s przy tym
   samym deszczu projektowym i do 80 m³/s przy górnej granicy przedziału ufności. Obie wielkości działają przez
   straty SCS-CN, czyli przez objętość odpływu. Asymetria (−81 % wobec +98 %) wynika z samego
-  przeliczenia AMC: retencja $S$ rośnie przy AMC I ze 137 do 326 mm (2,4 raza), a przy AMC III maleje
-  do 59 mm (0,43 raza). AMC II nie jest więc wartością środkową, tylko umową; dla wezbrania
+  przeliczenia AMC: retencja $S$ rośnie przy AMC I ze 137 do 310 mm (2,3 raza), a przy AMC III maleje
+  do 60 mm (0,44 raza). AMC II nie jest więc wartością środkową, tylko umową; dla wezbrania
   projektowego bronić trzeba raczej wiersza AMC III niż wariantu podstawowego.
 - Wybór hydrogramu jednostkowego zmienia kulminację o ok. jedną trzecią, a wybór metody czasu
   koncentracji o jedną czwartą; obie decyzje przesuwają też kulminację w czasie, ale nie zmieniają

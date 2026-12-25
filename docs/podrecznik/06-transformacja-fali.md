@@ -1111,7 +1111,8 @@ Objętość fali w punkcie A wynosi 21,57 mln m³, tyle co suma objętości 18 
 zachowuje objętość. Odcinki na tych stromych rzekach spłaszczają kulminacje o mniej niż procent i
 opóźniają je o 0–80 min. Suma kulminacji wszystkich zlewni wynosi 1053,0 m³/s, a kulminacja w
 punkcie A — 974,35 m³/s: o 7 % mniej, głównie dlatego, że kulminacje zlewni przychodzą w różnych
-chwilach (od 310 do 570 min), a nie z powodu spłaszczenia w korytach.
+chwilach (od 310 do 570 min, a w zlewni Z10 o powierzchni 0,00035 km² po 240 min), a nie z powodu
+spłaszczenia w korytach.
 
 Uwagi wyniku warto przeczytać: dla odcinków R5 (7,1 m), R6 i R7 Hydrolog podzielił krok na kroki
 pośrednie (`substeps_added`), dla pięciu odcinków zmienił liczbę kroków drogi NRCS
