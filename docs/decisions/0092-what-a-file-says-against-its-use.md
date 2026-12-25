@@ -1,0 +1,33 @@
+# ADR-0092: What a file says against its use
+
+Status: accepted · Date: 2026-12-25
+
+## Context
+
+The unit of a column is converted or refused since 0.17.1. A file may contradict its use in
+other ways, and Hydrolog passed over them:
+
+- a rain file with the times of its rows, 10 minutes or an hour apart, was read in steps of
+  `timestep_min`, 5 minutes by default;
+- a stage (`H [cm]`) given to `stats low-flow`, or to `stats characteristic` with the default
+  `--parameter Q`, was analysed as a discharge;
+- `1,234` in a column with decimal points was read as 1.234;
+- a unit in parentheses (`t (h)`) was no unit.
+
+## Decision
+
+1. **A unit of another quantity than the variable is refused** (`unit_mismatch`) also where the
+   series keeps its own unit: a discharge, a stage or a water temperature by `parameter`, the
+   levels of `hydrometrics`. A text that is no unit of Nogat's table changes nothing.
+2. **Another step in the file is told, not used**: the notice `step_not_of_the_file` of
+   `hydrograph generate` and `report generate`, when the file has a column `time_min`, `time`,
+   `date` or `datetime` and its rows are not all `timestep_min` apart. A gap in the rows is
+   told too. The option still decides.
+3. **Numbers with both marks**: a column with decimal points and a `1,234`, or with decimal
+   commas and a `1.234`, is refused (`thousands_separator`). A column of whole numbers with
+   `1,234` and no point stays 1.234: nothing in it tells one comma from the other.
+4. **A unit of the table in parentheses is a unit** (`t (h)`, `Q (l/s)`); `Q (mean)` declares
+   none.
+5. `computation_version` rises by one for the 14 other commands that read a table; the six
+   `route` commands have risen since the last release already. The result of a file without
+   such a contradiction does not change.

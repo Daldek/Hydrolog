@@ -136,6 +136,7 @@ def load_precipitation_depths(
     depths_mm: list[float] | None,
     input_file: str | None,
     value_column: str | None,
+    timestep_min: float | None = None,
 ) -> tuple[NDArray[np.float64], list[Notice]]:
     """Precipitation depths per step from inline values or a file.
 
@@ -152,13 +153,17 @@ def load_precipitation_depths(
         CSV or JSON file (see :func:`hydrolog.catalog.inputs.load_series`).
     value_column : str, optional
         Column of ``input_file`` holding the depths.
+    timestep_min : float, optional
+        The step the depths are taken to have [min], compared with the times of the
+        file's rows; ``None`` when the step does not matter.
 
     Returns
     -------
     numpy.ndarray
         Depths [mm], one per step.
     list of Notice
-        The warning ``unit_assumed`` of a column without a unit, else empty.
+        The warnings ``unit_assumed`` of a column without a unit and
+        ``step_not_of_the_file`` of rows with another step than ``timestep_min``.
 
     Raises
     ------
@@ -202,7 +207,20 @@ def load_precipitation_depths(
                     "row": row,
                 },
             )
-    return depths, series.unit_notices()
+    notices = series.unit_notices()
+    if timestep_min is not None and series.unnamed_times is not None:
+        column, times = series.unnamed_times
+        steps = np.diff(times)
+        if steps.size and not np.allclose(steps, timestep_min, rtol=1e-6, atol=1e-6):
+            notices.append(
+                notice(
+                    "step_not_of_the_file",
+                    column=column,
+                    file_step_min=float(np.median(steps)),
+                    timestep_min=float(timestep_min),
+                )
+            )
+    return depths, notices
 
 
 @takes_former_names("scs effective")

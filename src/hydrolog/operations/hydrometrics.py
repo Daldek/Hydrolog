@@ -33,6 +33,7 @@ from hydrolog.catalog.inputs import (
     parse_dates,
     read_table,
     refuse_gaps,
+    refuse_other_quantity,
     unit_assumed_notice,
 )
 from hydrolog.catalog.notices import notice
@@ -263,6 +264,13 @@ def _rating_pairs(
         table = read_table(input_file)
         levels = table.numbers(level_column, option="level_column")
         level_unit = table.unit_of(level_column, option="level_column")
+        refuse_other_quantity(
+            level_unit,
+            "H",
+            option="level_column",
+            path=table.source,
+            column=table.resolve_column(level_column, option="level_column"),
+        )
         flows, declared = table.numbers_in(
             discharge_column, "m3/s", option="discharge_column"
         )
