@@ -6,8 +6,12 @@
 // goes with its date, as a run of Hydrolog reading the file leaves it out). The file is
 // read as Hydrolog reads it (series-file.js); its providers' lines go into `attribution`.
 
+import { toUnit } from "../column-units.js";
 import { inputText } from "../format.js";
-import { cellDate, cellNumber, guessDateColumn, guessValueColumn, resolveColumn, seriesOf } from "../series-file.js";
+import { t } from "../labels/common.js";
+import { formTexts } from "../labels/options.js";
+import { unitLabel } from "../labels/units.js";
+import { cellDate, cellNumber, guessDateColumn, guessValueColumn, resolveColumn, seriesOf, unitOf } from "../series-file.js";
 
 /**
  * The column of an Obserwator series export a series option takes first: the columns
@@ -24,6 +28,30 @@ const EXPORT_COLUMNS = Object.freeze({
   water_levels: "H",
   discharges: "Q",
 });
+
+/** The commands that compute their `values` in m3/s when these are discharges. */
+const IN_M3_PER_S = new Set(["stats baseflow", "stats low-flow-sequences", "stats regime", "stats runoff-volume"]);
+
+/**
+ * What gives the numbers of a column of a station's file as an option takes them.
+ *
+ * @param {string} command the command's name
+ * @param {{name: string, unit: string|null}} field the option
+ * @param {object} table the file's table
+ * @param {string} column the column's name in the file
+ * @returns {{convert: (value: number) => number, unit: string|null}} the conversion, and
+ *   the unit it gives when that is not the declared one
+ * @throws {Error} when the unit the column declares does not convert to the option's
+ */
+function reading(command, field, table, column) {
+  const declared = unitOf(table, column);
+  // `values` has no unit of its own: they are discharges only when their column says so
+  const unit = field.unit || (field.name === "values" && IN_M3_PER_S.has(command) ? "m3/s" : null);
+  const convert = toUnit(declared, unit);
+  if (!convert && field.unit) throw new Error(t(formTexts.unitMismatch, { column, unit: declared, expected: unitLabel(unit) }));
+  const changes = Boolean(convert) && convert(1) !== 1;
+  return { convert: convert || ((value) => value), unit: changes ? unit : null };
+}
 
 /**
  * The columns of a file a series can take: numbers, missing values allowed, one number at
@@ -63,22 +91,31 @@ export function openStation(name, table, option, before) {
 }
 
 /**
- * What a station gives the form: the text of each series option taken from the file, the
- * dates of the rows kept and the file's providers' lines.
+ * What a station gives the form: the text of each series option taken from the file, in
+ * the unit of the option, the dates of the rows kept and the file's providers' lines.
  *
  * @param {{table: object, dateColumn: string|null, columns: Object<string, string>}} station
  *   the station (openStation)
+ * @param {string} command the command's name
+ * @param {Map<string, {name: string, unit: string|null}>} fields the form's fields by name
  * @returns {{values: Object<string, string>, dates: string|null, rows: number, missing: number,
+ *   converted: Array<{column: string, unit: string}>,
  *   lines: {attribution: string[], terms_notice: string[]}}} the series as texts by option,
  *   the dates as text (null without a date column), the count of rows kept and of rows
- *   left out for a missing value
+ *   left out for a missing value, and the columns converted, each with its unit now
  * @throws {SeriesFileError} when Hydrolog could not read a column (series-file.js seriesOf)
+ * @throws {Error} when the unit of a column does not convert to its option's
  */
-export function stationValues(station) {
+export function stationValues(station, command, fields) {
   const { table, dateColumn } = station;
   const taken = Object.entries(station.columns);
   for (const [, column] of taken) seriesOf(table, { valueColumn: column, dateColumn });
-  const numbers = taken.map(([option, column]) => [option, table.cells(column).map(cellNumber)]);
+  const converted = [];
+  const numbers = taken.map(([option, column]) => {
+    const { convert, unit } = reading(command, fields.get(option), table, column);
+    if (unit) converted.push({ column, unit: unitLabel(unit) });
+    return [option, table.cells(column).map((cell) => convert(cellNumber(cell)))];
+  });
   const rows = [];
   for (let row = 0; row < table.rows; row += 1) {
     if (numbers.every(([, cells]) => !Number.isNaN(cells[row]))) rows.push(row);
@@ -90,6 +127,7 @@ export function stationValues(station) {
     dates: dateCells && taken.length ? rows.map((row) => cellDate(dateCells[row])).join("; ") : null,
     rows: rows.length,
     missing: taken.length ? table.rows - rows.length : 0,
+    converted,
     lines: table.lines,
   };
 }
