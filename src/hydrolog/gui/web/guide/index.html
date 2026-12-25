@@ -485,9 +485,9 @@
 
   <h3 id="station-analyses-period">Okres, 30 lat i normy</h3>
   <ul>
-    <li><strong>Cały szereg</strong>: domyślnie polecenie liczy od pierwszego do ostatniego roku z danymi. „Pierwszy rok” i „Ostatni rok” (<code>first_year</code>, <code>last_year</code>) w „Opcjach dodatkowych” zawężają okres. Lata są hydrologiczne, od listopada do października, nazwane rokiem, w którym się kończą. Wynik podaje okres i liczbę lat z danymi.</li>
+    <li><strong>Cały szereg</strong>: domyślnie polecenie liczy od pierwszego do ostatniego roku z danymi. „Lata” (<code>years</code>, np. <code>1991-2020</code>) w „Opcjach dodatkowych” zawężają okres. Lata są hydrologiczne, od listopada do października, nazwane rokiem, w którym się kończą. Wynik podaje okres i liczbę lat z danymi.</li>
     <li><strong>30 lat</strong>: gdy okres ma mniej niż 30 lat z danymi, wynik jest policzony, ale uwaga przypomina, że zalecane jest co najmniej 30 lat: z krótkiego okresu normy, wartości II stopnia i krzywa czasu trwania są mniej pewne.</li>
-    <li><strong>Braki</strong>: dzień bez wartości nie jest uzupełniany, a rok z brakami zostaje i jest wymieniony w uwadze.</li>
+    <li><strong>Braki</strong>: dzień bez wartości nie jest uzupełniany. Rok z wartością w co najmniej 300 dniach (<code>min_year_days</code>) zostaje i jest wymieniony w uwadze; rok z mniejszą liczbą dni i rok ucięty na początku albo końcu zapisu nie mają wartości rocznych.</li>
   </ul>
 
   <h3 id="example-station">Przykład: reżim odpływu</h3>
