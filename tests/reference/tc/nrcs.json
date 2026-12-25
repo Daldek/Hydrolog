@@ -80,13 +80,13 @@
           "code": "validation_error",
           "details": {
             "option": "slope_m_per_m",
-            "reason": "exclusive_minimum",
+            "reason": "out_of_range",
             "exclusive_minimum": 0,
             "value": 0.0
           }
         }
       },
-      "sha256": "a87b5424898b46b50d053ebe51b7162eca8bab3446acc527c035c9a70b47cc7e"
+      "sha256": "1fa541ae2ac446e331d732975bb6eaf7aa801976b1c1d26369af5a5a070789f2"
     }
   ]
 }

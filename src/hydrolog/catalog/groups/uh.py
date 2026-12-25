@@ -255,8 +255,9 @@ COMMANDS: tuple[Command, ...] = (
                 exclusive_minimum=0,
             ),
             Option(
-                name="lutz_urban_pct",
+                name="lutz_urban_percent",
                 type="number",
+                deprecated_names=("lutz_urban_pct",),
                 description_pl=(
                     "Lutz: udział terenów zurbanizowanych U [%]; 0–100; domyślnie 0."
                 ),
@@ -266,8 +267,9 @@ COMMANDS: tuple[Command, ...] = (
                 unit="%",
             ),
             Option(
-                name="lutz_forest_pct",
+                name="lutz_forest_percent",
                 type="number",
+                deprecated_names=("lutz_forest_pct",),
                 description_pl=(
                     "Lutz: udział terenów leśnych W [%]; 0–100; domyślnie 0."
                 ),
@@ -308,12 +310,12 @@ COMMANDS: tuple[Command, ...] = (
                 name="urban_fraction",
                 type="number",
                 description_pl=(
-                    "Regresja miejska: wskaźnik urbanizacji U [-] (udział "
-                    "powierzchni zabudowanej, 0 ≤ U < 1); domyślnie 0."
+                    "Regresja miejska: udział powierzchni nieprzepuszczalnych U [-], "
+                    "nie terenów zabudowanych; 0 ≤ U < 1; domyślnie 0."
                 ),
                 description=(
-                    "Urban regression: urbanization index U [-] (built-up share "
-                    "of the area, 0 <= U < 1); default 0."
+                    "Urban regression: fraction of impervious area U [-], not the "
+                    "share of built-up land; 0 <= U < 1; default 0."
                 ),
                 minimum=0,
                 maximum=1,
@@ -350,7 +352,7 @@ COMMANDS: tuple[Command, ...] = (
                 "rejected."
             ),
             "Lutz needs lutz_centroid_length_km <= lutz_length_km.",
-            "Lutz needs lutz_urban_pct + lutz_forest_pct <= 100.",
+            "Lutz needs lutz_urban_percent + lutz_forest_percent <= 100.",
             "Check `notices` in the result.",
         ),
         rules_pl=(
@@ -359,7 +361,7 @@ COMMANDS: tuple[Command, ...] = (
                 "odrzucane."
             ),
             "Lutz wymaga lutz_centroid_length_km <= lutz_length_km.",
-            "Lutz wymaga lutz_urban_pct + lutz_forest_pct <= 100.",
+            "Lutz wymaga lutz_urban_percent + lutz_forest_percent <= 100.",
             "Sprawdź `notices` w wyniku.",
         ),
         errors=("validation_error",),
@@ -399,8 +401,8 @@ COMMANDS: tuple[Command, ...] = (
                 "lutz_centroid_length_km": 4.5,
                 "lutz_slope_m_per_m": 0.023,
                 "lutz_manning_n": 0.035,
-                "lutz_forest_pct": 30.0,
-                "lutz_urban_pct": 5.0,
+                "lutz_forest_percent": 30.0,
+                "lutz_urban_percent": 5.0,
             },
             {
                 "area_km2": 1.3,
@@ -521,7 +523,7 @@ COMMANDS: tuple[Command, ...] = (
             {"area_km2": 45.3, "tc_min": 120.0, "r_min": 60.0, "timestep_min": 10.0},
             {"area_km2": 45.3, "tc_min": 120.0, "r_tc_ratio": 0.5},
         ),
-        computation_version=2,
+        computation_version=3,
     ),
     Command(
         name="uh snyder",
@@ -664,6 +666,6 @@ COMMANDS: tuple[Command, ...] = (
                 "timestep_min": 10.0,
             },
         ),
-        computation_version=2,
+        computation_version=3,
     ),
 )

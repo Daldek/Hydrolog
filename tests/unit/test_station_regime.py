@@ -104,9 +104,7 @@ class TestRegime:
     def test_the_period_and_its_notice(self):
         dates = days("2019-11-01", 731)  # hydrological years 2020 and 2021
         values = [1.0 + (index % 365) / 365 for index in range(731)]
-        result = envelope(
-            "stats regime", values=values, dates=dates, first_year=2021, last_year=2021
-        )
+        result = envelope("stats regime", values=values, dates=dates, years="2021")
         document = result["result"]
         assert (document["first_year"], document["last_year"]) == (2021, 2021)
         assert document["period_years"] == 1

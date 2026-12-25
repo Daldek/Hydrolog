@@ -15,18 +15,18 @@ Use it on numbers or local CSV/JSON/GeoTIFF files, with no keys; no command goes
 
 ## Install
 
-Python >= 3.12: `uv pip install "hydrolog @ git+https://github.com/Daldek/Hydrolog.git@v0.17.3"`. Extras: `raster` (rasterio, pyproj; `soil hsg`, `soil hsg-stats`), `mcp` (the MCP server), `server` (the REST server `hydrolog server`), `gui` (the web GUI), `viz` (plots in Python, outside the catalog), `all`.
+Python >= 3.12: `uv pip install "hydrolog @ git+https://github.com/Daldek/Hydrolog.git@v0.18.0"`. Extras: `raster` (rasterio, pyproj; `soil hsg`, `soil hsg-stats`), `mcp` (the MCP server), `server` (the REST server `hydrolog server`), `viz` (plots in Python, outside the catalog), `all`.
 
 ## Interfaces
 
 - Python: `hydrolog.run_command("tc kirpich", length_km=8.2, slope_m_per_m=0.023)` (keyword arguments are the options). Also `check_command`, `validate_command`, `list_commands`, `command_schema` of `hydrolog`. `run_command` returns the envelope (`to_dict()`, `to_json()`); errors raise `HydrologError` subclasses (`code`, `hint`, `details`).
-- CLI: `hydrolog <group> <verb> --option value --json`, e.g. `hydrolog tc kirpich --length-km 8.2 --slope-m-per-m 0.023 --json`. A flag is `--` and the option name with `-` for `_`; lists are comma-separated (`--return-periods 10,50,100`), objects JSON text, booleans `--flag` or `--no-flag`. `--json` prints the envelope on one line of stdout; `--lang pl|en` only changes human output.
+- CLI: `hydrolog <group> <verb> --option value --json`, e.g. `hydrolog tc kirpich --length-km 8.2 --slope-m-per-m 0.023 --json`. A flag is `--` and the option name with `-` for `_`; lists are comma-separated (`--return-periods-years 10,50,100`) or the flag again, objects JSON text, booleans `--flag` or `--no-flag`. `--json` prints the envelope on one line of stdout; `--lang pl|en` only changes human output.
 - MCP: `hydrolog mcp --allow-dir DIR [--allow-writes] [--tools FAMILIES]` (console script `hydrolog-mcp`). `--allow-dir` can be repeated; `--tools` selects families (a command group or `core`). A tool is named like the `operation_id`, its arguments are the options; writing needs `--allow-writes`; the path rule is below.
 - Settings: `hydrolog config show` prints each setting with its source.
 
 ## Workflow rules
 
-Discover (`hydrolog commands list`, then `hydrolog commands schema --command "<name>"`), check (`--check` first for a command that writes a file: `report generate`, `soil hsg`, `commands guide`, `commands batch`, `route` with `output`, `output_dir` or `schematic`), run, read `result`, `notices` and `result.files`.
+Discover (`hydrolog commands list`, then `hydrolog commands schema --command "<name>"`), check (`--check` first for a command that writes a file: `report generate`, `soil hsg`, `commands guide`, `commands batch`, `route` with `output`, `output_dir` or `schematic_output`), run, read `result`, `notices` and `result.files`.
 
 Rules:
 
@@ -50,13 +50,13 @@ A command returns `hydrolog-result/1`: `schema`, `tool` (`hydrolog`), `version`,
 
 ## Error codes
 
-Errors are `hydrolog-error/1` documents (`schema`, `code`, `title`, `message`, `hint`, `details`, `exit_code`, `command`; with `--json` the last line of stderr). The code is the same in Python, the CLI exit code and MCP. Registry: https://github.com/Daldek/Nogat/blob/main/standards/ERROR_REGISTRY.md
+Errors are `hydrolog-error/1` documents (`schema`, `code`, `title`, `message`, `hint`, `details`, `exit_code`, `command`; the last line of stderr). The code is the same in Python, the CLI exit code and MCP. Registry: https://github.com/Daldek/Nogat/blob/main/standards/ERROR_REGISTRY.md
 
 | Code | Exit | What to do |
 |---|---|---|
 | `internal_error` | 1 | bug in Hydrolog: report command, options, version |
-| `validation_error` | 2 | wrong or missing option: fix `details.option` (`hint`) |
-| `not_found` | 3 | unknown command (`details.suggestions`) or input file |
+| `validation_error` | 2 | wrong or missing option, unknown command: see `hint` |
+| `not_found` | 3 | a missing input file (`path_missing`) |
 | `conflict` | 4 | output file exists: another `output` or `force` |
 | `missing_dependency` | 6 | optional extra missing: install it (`hint`) |
 | `data_error` | 7 | malformed input file: see `details.path`, `details.reason` |
@@ -130,12 +130,12 @@ The watershed file has the `WatershedParameters` format: only `area_km2` is requ
 ### 2. Low-flow frequency from an Obserwator CSV export
 Obserwator's daily discharge CSV (`Q [m3/s]`, `date`) loads as it is; flood quantiles of the file are Statystyk's (`statystyk series frequency`).
 1. `obserwator series export --dataset pl.imgw.hydro_daily --station CODE --variables Q --format csv --output /data/hydrolog/q_daily.csv` - Obserwator: export one station (`CODE` from `obserwator stations find`).
-2. `hydrolog stats low-flow --input-file /data/hydrolog/q_daily.csv --value-column Q --date-column date --return-periods 10,50,100` - annual minima of the hydrological years (Nov-Oct) with 300 days or more (`min_year_days`); `Q` finds the column `Q [m3/s]`; result: `fisher_tippett.quantiles` with `intervals`; years left out in `incomplete_years`.
+2. `hydrolog stats low-flow --input-file /data/hydrolog/q_daily.csv --value-column Q --date-column date --return-periods-years 10,50,100` - annual minima of the hydrological years (Nov-Oct) with 300 days or more (`min_year_days`); `Q` finds the column `Q [m3/s]`; result: `fisher_tippett.quantiles` with `intervals`; years left out in `incomplete_years`.
 ### 3. Hydrologic soil groups (HSG) from SoilGrids rasters and the weighted CN
 Kartograf downloads clay, sand and silt (g/kg); Hydrolog computes the HSG (extra `raster`).
-1. `kartograf soil download --property clay --depth 0-5cm --stat mean --bbox 626000,480000,628000,482000 --bbox-crs EPSG:2180 --output-dir /data/kartograf --json` - Kartograf: repeat with `--property sand` and `silt`; its `files[].path` are the rasters of the next step.
-2. `hydrolog soil hsg --clay-path /data/kartograf/soil/clay.tif --sand-path /data/kartograf/soil/sand.tif --silt-path /data/kartograf/soil/silt.tif --output /data/hydrolog/hsg.tif` - HSG raster (GeoTIFF `uint8`: 0 no data, 1-4 A-D) from three rasters of one grid (CRS, extent, size).
-3. `hydrolog soil hsg-stats --hsg-path /data/hydrolog/hsg.tif` - area (`area_ha`) and share of each group (`groups.A` ... `groups.D`) and the `nodata` cells.
+1. `kartograf soil download --property clay --depth 0-5cm --stat mean --bbox 626000,480000,628000,482000 --crs EPSG:2180 --output-dir /data/kartograf --json` - Kartograf: repeat with `--property sand` and `silt`; its `files[].path` are the rasters of the next step.
+2. `hydrolog soil hsg --clay-file /data/kartograf/soil/clay.tif --sand-file /data/kartograf/soil/sand.tif --silt-file /data/kartograf/soil/silt.tif --output /data/hydrolog/hsg.tif` - HSG raster (GeoTIFF `uint8`: 0 no data, 1-4 A-D) from three rasters of one grid (CRS, extent, size).
+3. `hydrolog soil hsg-stats --hsg-file /data/hydrolog/hsg.tif` - area (`area_ha`) and share of each group (`groups.A` ... `groups.D`) and the `nodata` cells.
 4. `hydrolog cn weighted --parts '[{"cn":30,"area":75.105},{"cn":58,"area":75.105},{"cn":71,"area":75.105},{"cn":78,"area":68.846}]'` - area-weighted CN (`result.cn`): a part is a CN (`cn list`, `cn lookup`) and the `area_ha` of a group from `soil hsg-stats`.
 
 ## Things not to do

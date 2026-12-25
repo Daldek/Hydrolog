@@ -39,13 +39,13 @@
           "code": "validation_error",
           "details": {
             "option": "length_km",
-            "reason": "exclusive_minimum",
+            "reason": "out_of_range",
             "exclusive_minimum": 0,
             "value": 0.0
           }
         }
       },
-      "sha256": "fc9562e33fe8fbcd4df18be3ad7bf22f5c0a983345b8f95d2a785532744191ee"
+      "sha256": "21dc89633497917b15772fb86c55539e610f189347ed198739bc72f46edf13c2"
     },
     {
       "name": "slope-outside-the-curves",

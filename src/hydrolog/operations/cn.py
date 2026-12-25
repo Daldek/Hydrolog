@@ -322,7 +322,7 @@ def _weights_from_parts(
         if not isinstance(part, dict):
             raise option_error(
                 "parts",
-                "type",
+                "wrong_type",
                 f"Option 'parts[{index}]' must be an object with 'cn' and "
                 "'area' or 'fraction'",
                 index=index,
@@ -339,7 +339,11 @@ def _weights_from_parts(
             )
         if part.get("cn") is None:
             raise option_error(
-                "parts", "required", f"Option 'parts[{index}]' needs 'cn'", index=index
+                "parts",
+                "missing_field",
+                f"Option 'parts[{index}]' needs 'cn'",
+                index=index,
+                field="cn",
             )
         kind = [key for key in ("area", "fraction") if part.get(key) is not None]
         if len(kind) != 1:
@@ -446,7 +450,7 @@ def cn_weighted(
         if not 1 <= cn <= 100:
             raise option_error(
                 name if parts is not None else "cn_values",
-                "minimum" if cn < 1 else "maximum",
+                "out_of_range",
                 f"CN must be 1-100, got {cn} (part {index})",
                 index=index,
                 value=cn,
@@ -456,7 +460,7 @@ def cn_weighted(
             limits = "within 0-1" if shares else "non-negative"
             raise option_error(
                 name,
-                "minimum" if weight < 0 else "maximum",
+                "out_of_range",
                 f"{kind} of part {index} must be {limits}, got {weight}",
                 index=index,
                 value=weight,

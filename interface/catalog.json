@@ -740,7 +740,7 @@
     },
     {
       "check": "commands batch",
-      "computation_version": 1,
+      "computation_version": 2,
       "description": "Runs each call, {\"command\": ..., \"options\": {...}}, of `input_file` or `calls` in one process; result i is the envelope of call i or its error document, as `--json` prints them: line i of `output`, or item i of `results` without `output`. A failed call does not stop the rest.",
       "effects": {
         "destructive": true,
@@ -1150,7 +1150,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Returns the `hydrolog-commands/1` document: options with types, units, bounds and enum meanings, result schema, computation version, effects, rules, examples and errors. Give `command` for one command, with the typical ranges it checks (`typical_ranges`); without it the catalog is paged (`limit`, `cursor`). Not for choosing a command: use `commands list`.",
       "effects": {
         "destructive": false,
@@ -1160,8 +1160,7 @@
         "writes": "none"
       },
       "errors": [
-        "validation_error",
-        "not_found"
+        "validation_error"
       ],
       "examples": [
         {
@@ -1253,8 +1252,8 @@
     },
     {
       "check": null,
-      "computation_version": 2,
-      "description": "Reports each setting (`lang`, `log_level`, `data_dir`, `state_dir` and the server's) with its value and source (command line, environment, nogat.toml or default), the settings file, the key file each credential comes from (never its value) and the store root (none: the tool has no store). Use it to explain a setting; it changes nothing.",
+      "computation_version": 3,
+      "description": "Reports each setting (`lang`, `log_level`, `data_dir`, `state_dir` and the server's) with its value and source (command line, environment, nogat.toml or default), the settings file, the key file each credential comes from (never its value) and the store: its root, whether it exists and its size. Use it to explain a setting.",
       "effects": {
         "destructive": false,
         "idempotent": true,
@@ -1277,8 +1276,7 @@
               {
                 "name": "HYDROLOG_API_KEY"
               }
-            ],
-            "store": null
+            ]
           }
         }
       ],
@@ -1288,10 +1286,10 @@
       "function": "szkarpawa.catalog.config.config_show",
       "i18n": {
         "pl": {
-          "description": "Podaje każde ustawienie (`lang`, `log_level`, `data_dir`, `state_dir` i ustawienia serwera) z wartością i źródłem (linia poleceń, środowisko, nogat.toml albo domyślne), plik ustawień, plik klucza, z którego pochodzą każde dane uwierzytelniające (nigdy ich wartość), i katalog magazynu (brak: narzędzie nie ma magazynu). Wyjaśnia ustawienie; niczego nie zmienia.",
+          "description": "Podaje każde ustawienie (`lang`, `log_level`, `data_dir`, `state_dir` i ustawienia serwera) z wartością i źródłem (linia poleceń, środowisko, nogat.toml albo domyślne), plik ustawień, plik klucza, z którego pochodzą każde dane uwierzytelniające (nigdy ich wartość), i magazyn: jego katalog, czy istnieje i ile zajmuje. Wyjaśnia ustawienie; niczego nie zmienia.",
           "rules": [
             "Z `settings[].source` odczytasz, skąd wynika wartość.",
-            "Narzędzie nie ma magazynu: `store` to null. Dane uwierzytelniające mają `state` i `files`, dwa miejsca odczytu, nigdy wartości."
+            "`store` to null, gdy narzędzie nie ma magazynu. Dane uwierzytelniające mają `state` i `files`, dwa miejsca odczytu, nigdy wartości."
           ],
           "summary": "Pokaż obowiązujące ustawienia narzędzia i źródło każdego."
         }
@@ -1310,114 +1308,9 @@
       },
       "rules": [
         "Read `settings[].source` to see why a value applies.",
-        "The tool has no store: `store` is null. A credential shows its `state` and `files`, the two places it is read from, never its value."
+        "`store` is null for a tool without a store. A credential shows its `state` and `files`, the two places it is read from, never its value."
       ],
       "summary": "Show the effective settings of the tool and the source of each."
-    },
-    {
-      "check": "gui serve",
-      "computation_version": 1,
-      "description": "Starts the web server of the GUI (extra `gui`) on `host` and `port`, 127.0.0.1:8070 by default, opens the page in a browser and serves until Ctrl+C or SIGTERM. For a person: an agent runs the commands themselves. There is no sign-in: on an address beyond this computer anyone who reaches it can use it.",
-      "effects": {
-        "destructive": false,
-        "idempotent": true,
-        "network": false,
-        "read_only": true,
-        "writes": "none"
-      },
-      "errors": [
-        "validation_error",
-        "conflict",
-        "missing_dependency"
-      ],
-      "examples": [
-        {
-          "call": "hydrolog gui serve --check",
-          "result": {
-            "targets": [],
-            "url": "http://127.0.0.1:8070/"
-          }
-        }
-      ],
-      "families": [],
-      "function": "hydrolog.operations.gui_serve",
-      "i18n": {
-        "pl": {
-          "description": "Uruchamia serwer interfejsu (dodatek `gui`) pod adresem `host` i portem `port`, domyślnie 127.0.0.1:8070, otwiera stronę w przeglądarce i działa do Ctrl+C albo SIGTERM. Dla człowieka: agent wywołuje polecenia sam. Nie ma logowania: pod adresem dostępnym spoza tego komputera może z niego korzystać każdy, kto do niego dotrze.",
-          "rules": [
-            "Działa do zatrzymania; `check` podaje adres i `port_free`.",
-            "Poza 127.0.0.1 udostępniaj go tylko za pośrednikiem z uwierzytelnianiem."
-          ],
-          "summary": "Uruchom przeglądarkowy interfejs Hydrologa na tym komputerze."
-        }
-      },
-      "name": "gui serve",
-      "operation_id": "hydrolog_gui_serve",
-      "options": [
-        {
-          "default": "127.0.0.1",
-          "description": "Address to listen on; by default 127.0.0.1, this computer only. Another address (0.0.0.0, an address in a network) lets others in without a sign-in: put the server behind an authenticating proxy.",
-          "i18n": {
-            "pl": {
-              "description": "Adres, na którym serwer nasłuchuje; domyślnie 127.0.0.1, tylko ten komputer. Inny adres (0.0.0.0, adres w sieci) wpuszcza innych bez logowania: postaw serwer za pośrednikiem z uwierzytelnianiem."
-            }
-          },
-          "name": "host",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "default": 8070,
-          "description": "TCP port to listen on.",
-          "i18n": {
-            "pl": {
-              "description": "Port TCP, na którym serwer nasłuchuje."
-            }
-          },
-          "max": 65535,
-          "min": 1,
-          "name": "port",
-          "required": false,
-          "type": "integer"
-        },
-        {
-          "default": false,
-          "description": "Do not open the page in a web browser (a service, a remote computer); the address is printed on stderr.",
-          "i18n": {
-            "pl": {
-              "description": "Nie otwieraj strony w przeglądarce (usługa, zdalny komputer); adres jest wypisywany na stderr."
-            }
-          },
-          "name": "no_browser",
-          "required": false,
-          "type": "boolean"
-        },
-        {
-          "default": false,
-          "description": "Plan without serving: return the address (`url`) and whether the port is free (`port_free`).",
-          "examples": [
-            true
-          ],
-          "i18n": {
-            "pl": {
-              "description": "Plan bez uruchamiania: zwróć adres (`url`) i to, czy port jest wolny (`port_free`)."
-            }
-          },
-          "name": "check",
-          "required": false,
-          "type": "boolean"
-        }
-      ],
-      "rest": null,
-      "result": {
-        "cardinality": "single",
-        "schema": "hydrolog-gui-serve/1"
-      },
-      "rules": [
-        "It blocks until stopped; `check` gives the address and `port_free`.",
-        "Beyond 127.0.0.1 expose it only behind an authenticating proxy."
-      ],
-      "summary": "Serve the web GUI of Hydrolog on this computer until it is stopped."
     },
     {
       "check": null,
@@ -1458,7 +1351,7 @@
           }
         },
         {
-          "call": "hydrolog hydrograph generate --area-km2 45 --cn 72 --values 5,10,15,10,5,3 --timestep-min 10 --uh-model nash --nash-n 3 --nash-k-min 48",
+          "call": "hydrolog hydrograph generate --area-km2 45 --cn 72 --depths-mm 5,10,15,10,5,3 --timestep-min 10 --uh-model nash --nash-n 3 --nash-k-min 48",
           "result": {
             "peak_discharge_m3s": 26.245,
             "runoff_coefficient": 0.130841,
@@ -1867,7 +1760,8 @@
           },
           "name": "depth_duration_mm",
           "required": false,
-          "type": "object"
+          "type": "object",
+          "unit": "mm"
         },
         {
           "description": "File with the curve for `euler_ii` instead of `depth_duration_mm`: CSV `duration_min,depth_mm` or JSON (such an object, alone or as `depth_duration_mm`, or a table); the result carries the attribution lines of the file.",
@@ -1900,16 +1794,16 @@
           },
           "items": "number",
           "min": 0,
-          "name": "values",
+          "name": "depths_mm",
           "required": false,
           "type": "array",
           "unit": "mm"
         },
         {
-          "description": "CSV or JSON file with the precipitation depths per step [mm] (instead of `values`).",
+          "description": "CSV or JSON file with the precipitation depths per step [mm] (instead of `depths_mm`).",
           "i18n": {
             "pl": {
-              "description": "Plik CSV lub JSON z wysokościami opadu w krokach [mm] (zamiast `values`)."
+              "description": "Plik CSV lub JSON z wysokościami opadu w krokach [mm] (zamiast `depths_mm`)."
             }
           },
           "name": "input_file",
@@ -2125,10 +2019,10 @@
           "type": "number"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń jeden wiersz na flagę. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -2766,7 +2660,7 @@
           }
         },
         {
-          "call": "hydrolog hydrometrics rating-curve --water-levels 62,88,115,142,170,200,235,270 --discharges 1.05,3.4,6.32,10.48,15.7,20.5,26.63,34.92 --h0-initial 40",
+          "call": "hydrolog hydrometrics rating-curve --water-levels 62,88,115,142,170,200,235,270 --discharges-m3-per-s 1.05,3.4,6.32,10.48,15.7,20.5,26.63,34.92 --h0-initial 40",
           "result": {
             "a": 0.0152929,
             "b": 1.42498,
@@ -2777,7 +2671,7 @@
           }
         },
         {
-          "call": "hydrolog hydrometrics rating-curve --water-levels=-10,5,20,40,80,120 --discharges 0.5,1.2,2.5,4.8,10.1,17.3",
+          "call": "hydrolog hydrometrics rating-curve --water-levels=-10,5,20,40,80,120 --discharges-m3-per-s 0.5,1.2,2.5,4.8,10.1,17.3",
           "result": {
             "a": 0.00491733,
             "b": 1.64014,
@@ -2788,7 +2682,7 @@
           }
         },
         {
-          "call": "hydrolog hydrometrics rating-curve --input-file tests/fixtures/station_daily.csv --level-column H --discharge-column Q --date-column date --first-year 2020 --years-per-period 2",
+          "call": "hydrolog hydrometrics rating-curve --input-file tests/fixtures/station_daily.csv --level-column H --discharge-column Q --date-column date --years 2020- --years-per-period 2",
           "result": {
             "a": 0.0121598,
             "b": 1.62512,
@@ -2828,7 +2722,7 @@
       "one_of": [
         [
           "water_levels",
-          "discharges"
+          "discharges_m3_per_s"
         ],
         [
           "input_file",
@@ -2839,7 +2733,7 @@
       "operation_id": "hydrolog_hydrometrics_rating_curve",
       "options": [
         {
-          "description": "Water levels H of the successive discharge measurements (cm or m, as for `h0_initial`); as many as `discharges`.",
+          "description": "Water levels H of the successive discharge measurements (cm or m, as for `h0_initial`); as many as `discharges_m3_per_s`.",
           "examples": [
             [
               62,
@@ -2862,7 +2756,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Stany wody H z kolejnych pomiarów przepływu (cm albo m, tak samo jak `h0_initial`); tyle samo co `discharges`."
+              "description": "Stany wody H z kolejnych pomiarów przepływu (cm albo m, tak samo jak `h0_initial`); tyle samo co `discharges_m3_per_s`."
             }
           },
           "items": "number",
@@ -2899,17 +2793,17 @@
             }
           },
           "items": "number",
-          "name": "discharges",
+          "name": "discharges_m3_per_s",
           "one_of": "alternatives",
           "required": false,
           "type": "array",
           "unit": "m3/s"
         },
         {
-          "description": "Dates of the pairs in ISO format `YYYY-MM-DD`, as many as `water_levels`; needed by `first_year`, `last_year` and `years_per_period`.",
+          "description": "Dates of the pairs in ISO format `YYYY-MM-DD`, as many as `water_levels`; needed by `years` and `years_per_period`.",
           "i18n": {
             "pl": {
-              "description": "Daty par w formacie ISO `RRRR-MM-DD`, tyle samo co `water_levels`; potrzebne do `first_year`, `last_year` i `years_per_period`."
+              "description": "Daty par w formacie ISO `RRRR-MM-DD`, tyle samo co `water_levels`; potrzebne do `years` i `years_per_period`."
             }
           },
           "items": "string",
@@ -2918,14 +2812,14 @@
           "type": "array"
         },
         {
-          "description": "CSV or JSON file with stage–discharge pairs (instead of the lists `water_levels` and `discharges`); the columns are named by `level_column` and `discharge_column`.",
+          "description": "CSV or JSON file with stage–discharge pairs (instead of the lists `water_levels` and `discharges_m3_per_s`); the columns are named by `level_column` and `discharge_column`.",
           "examples": [
             "tests/fixtures/rating_curve_pairs.csv",
             "tests/fixtures/station_daily.csv"
           ],
           "i18n": {
             "pl": {
-              "description": "Plik CSV albo JSON z parami stan–przepływ (zamiast list `water_levels` i `discharges`); kolumny wskazują `level_column` i `discharge_column`."
+              "description": "Plik CSV albo JSON z parami stan–przepływ (zamiast list `water_levels` i `discharges_m3_per_s`); kolumny wskazują `level_column` i `discharge_column`."
             }
           },
           "name": "input_file",
@@ -3021,31 +2915,19 @@
           "type": "number"
         },
         {
-          "description": "First hydrological year of the period (Nov–Oct, named after the year in which it ends); by default the first year with a value. At least 30 years are recommended.",
+          "description": "The hydrological years of the period (Nov–Oct, named after the year in which they end): `1991-2020`, `1991-`, `-2020` or `2024`; by default every year with a value. At least 30 years are recommended.",
           "examples": [
-            2020
+            "2020-"
           ],
           "i18n": {
             "pl": {
-              "description": "Pierwszy rok hydrologiczny okresu (XI–X, nazwany rokiem, w którym się kończy); domyślnie pierwszy rok z danymi. Zalecany okres to co najmniej 30 lat."
+              "description": "Lata hydrologiczne okresu (XI–X, nazwane rokiem, w którym się kończą): `1991-2020`, `1991-`, `-2020` albo `2024`; domyślnie wszystkie lata z danymi. Zalecany okres to co najmniej 30 lat."
             }
           },
-          "min": 1,
-          "name": "first_year",
+          "name": "years",
+          "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
           "required": false,
-          "type": "integer"
-        },
-        {
-          "description": "Last hydrological year of the period; by default the last year with a value.",
-          "i18n": {
-            "pl": {
-              "description": "Ostatni rok hydrologiczny okresu; domyślnie ostatni rok z danymi."
-            }
-          },
-          "min": 1,
-          "name": "last_year",
-          "required": false,
-          "type": "integer"
+          "type": "string"
         },
         {
           "description": "Also fit the curve of each period of this many hydrological years (periods start at the years y with (y − 1) mod n = 0, e.g. 1951–1960); a period with fewer than 30 pairs has no curve. Needs dates.",
@@ -3063,10 +2945,10 @@
           "type": "integer"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń jeden wiersz na flagę. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -3211,10 +3093,10 @@
           "type": "number"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń jeden wiersz na flagę. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -3593,7 +3475,7 @@
       ],
       "examples": [
         {
-          "call": "hydrolog precip areal --method arithmetic --stations '[{\"name\":\"Balice\",\"x\":555500,\"y\":244300,\"precipitation_mm\":31.2},{\"name\":\"Krzeszowice\",\"x\":545900,\"y\":249700,\"precipitation_mm\":36.8},{\"name\":\"Skawina\",\"x\":562900,\"y\":229400,\"precipitation_mm\":28.4}]'",
+          "call": "hydrolog precip areal --method arithmetic --gauges '[{\"name\":\"Balice\",\"x\":555500,\"y\":244300,\"precipitation_mm\":31.2},{\"name\":\"Krzeszowice\",\"x\":545900,\"y\":249700,\"precipitation_mm\":36.8},{\"name\":\"Skawina\",\"x\":562900,\"y\":229400,\"precipitation_mm\":28.4}]'",
           "result": {
             "areal_precipitation_mm": 32.1333,
             "method": "arithmetic",
@@ -3601,7 +3483,7 @@
           }
         },
         {
-          "call": "hydrolog precip areal --method thiessen --stations '[{\"name\":\"Balice\",\"x\":555500,\"y\":244300,\"precipitation_mm\":31.2},{\"name\":\"Krzeszowice\",\"x\":545900,\"y\":249700,\"precipitation_mm\":36.8},{\"name\":\"Skawina\",\"x\":562900,\"y\":229400,\"precipitation_mm\":28.4}]' --polygon-areas-km2 '{\"Balice\":18.5,\"Krzeszowice\":14.2,\"Skawina\":12.6}'",
+          "call": "hydrolog precip areal --method thiessen --gauges '[{\"name\":\"Balice\",\"x\":555500,\"y\":244300,\"precipitation_mm\":31.2},{\"name\":\"Krzeszowice\",\"x\":545900,\"y\":249700,\"precipitation_mm\":36.8},{\"name\":\"Skawina\",\"x\":562900,\"y\":229400,\"precipitation_mm\":28.4}]' --polygon-areas-km2 '{\"Balice\":18.5,\"Krzeszowice\":14.2,\"Skawina\":12.6}'",
           "result": {
             "areal_precipitation_mm": 32.1766,
             "method": "thiessen",
@@ -3613,7 +3495,7 @@
           }
         },
         {
-          "call": "hydrolog precip areal --method idw --stations '[{\"name\":\"Balice\",\"x\":555500,\"y\":244300,\"precipitation_mm\":31.2},{\"name\":\"Krzeszowice\",\"x\":545900,\"y\":249700,\"precipitation_mm\":36.8},{\"name\":\"Skawina\",\"x\":562900,\"y\":229400,\"precipitation_mm\":28.4}]' --target-x 553000 --target-y 240000 --power 2",
+          "call": "hydrolog precip areal --method idw --gauges '[{\"name\":\"Balice\",\"x\":555500,\"y\":244300,\"precipitation_mm\":31.2},{\"name\":\"Krzeszowice\",\"x\":545900,\"y\":249700,\"precipitation_mm\":36.8},{\"name\":\"Skawina\",\"x\":562900,\"y\":229400,\"precipitation_mm\":28.4}]' --target-x 553000 --target-y 240000 --power 2",
           "result": {
             "areal_precipitation_mm": 31.6884,
             "method": "idw",
@@ -3721,18 +3603,18 @@
             }
           },
           "items": "object",
-          "name": "stations",
+          "name": "gauges",
           "required": false,
           "type": "array"
         },
         {
-          "description": "CSV file (header `name,x,y,precipitation_mm[,elevation_m]`) or JSON file with the gauges; alternative to `stations`.",
+          "description": "CSV file (header `name,x,y,precipitation_mm[,elevation_m]`) or JSON file with the gauges; alternative to `gauges`.",
           "i18n": {
             "pl": {
-              "description": "Plik CSV (nagłówek `name,x,y,precipitation_mm[,elevation_m]`) lub JSON z posterunkami; alternatywa dla `stations`."
+              "description": "Plik CSV (nagłówek `name,x,y,precipitation_mm[,elevation_m]`) lub JSON z posterunkami; alternatywa dla `gauges`."
             }
           },
-          "name": "stations_file",
+          "name": "gauges_file",
           "path_role": "input",
           "required": false,
           "type": "string"
@@ -3753,7 +3635,8 @@
           },
           "name": "polygon_areas_km2",
           "required": false,
-          "type": "object"
+          "type": "object",
+          "unit": "km2"
         },
         {
           "description": "For idw: X coordinate of the target point (same unit as the gauge coordinates); together with `target_y`.",
@@ -3878,10 +3761,10 @@
           "type": "array"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń jeden wiersz na flagę. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -4116,7 +3999,8 @@
           },
           "name": "depth_duration_mm",
           "required": false,
-          "type": "object"
+          "type": "object",
+          "unit": "mm"
         },
         {
           "description": "File with the curve for `euler_ii` instead of `depth_duration_mm`: CSV `duration_min,depth_mm` or JSON (such an object, alone or as `depth_duration_mm`, or a table); the result carries the attribution lines of the file.",
@@ -4131,10 +4015,10 @@
           "type": "string"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń jeden wiersz na flagę. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -4190,7 +4074,7 @@
           }
         },
         {
-          "call": "hydrolog report generate --output raport.md --watershed-name 'Zlewnia testowa' --area-km2 45 --cn 72 --values 5,10,15,10,5,3 --timestep-min 10 --uh-model nash --nash-n 3 --nash-k-min 48 --max-table-rows 20",
+          "call": "hydrolog report generate --output raport.md --watershed-name 'Zlewnia testowa' --area-km2 45 --cn 72 --depths-mm 5,10,15,10,5,3 --timestep-min 10 --uh-model nash --nash-n 3 --nash-k-min 48 --max-table-rows 20",
           "result": {
             "cn_used": 72.0,
             "peak_discharge_m3s": 26.245,
@@ -4559,7 +4443,8 @@
           },
           "name": "depth_duration_mm",
           "required": false,
-          "type": "object"
+          "type": "object",
+          "unit": "mm"
         },
         {
           "description": "File with the curve for `euler_ii` instead of `depth_duration_mm`: CSV `duration_min,depth_mm` or JSON (such an object, alone or as `depth_duration_mm`, or a table); the result carries the attribution lines of the file.",
@@ -4592,16 +4477,16 @@
           },
           "items": "number",
           "min": 0,
-          "name": "values",
+          "name": "depths_mm",
           "required": false,
           "type": "array",
           "unit": "mm"
         },
         {
-          "description": "CSV or JSON file with the precipitation depths per step [mm] (instead of `values`).",
+          "description": "CSV or JSON file with the precipitation depths per step [mm] (instead of `depths_mm`).",
           "i18n": {
             "pl": {
-              "description": "Plik CSV lub JSON z wysokościami opadu w krokach [mm] (zamiast `values`)."
+              "description": "Plik CSV lub JSON z wysokościami opadu w krokach [mm] (zamiast `depths_mm`)."
             }
           },
           "name": "input_file",
@@ -4804,10 +4689,10 @@
           "type": "number"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń jeden wiersz na flagę. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -5480,7 +5365,7 @@
     },
     {
       "check": "route cascade",
-      "computation_version": 6,
+      "computation_version": 7,
       "description": "Cascade of n equal linear reservoirs S = K O. The outflow is the exact response to the inflow, linear between ordinates, for any time step and without sub-steps; n need not be whole. Time scale: `k_min`, or `length_km` with `celerity_m_per_s` (K = L/(n c)). Returns peaks, volumes, balance and the series.",
       "effects": {
         "destructive": true,
@@ -5516,7 +5401,7 @@
           }
         },
         {
-          "call": "hydrolog route cascade --n 2.5 --length-km 18 --celerity-m-per-s 1.5 --times-min 0,60,120,180,240,300,360 --discharge-m3s 5,20,60,35,15,8,5",
+          "call": "hydrolog route cascade --n 2.5 --length-km 18 --celerity-m-per-s 1.5 --times-min 0,60,120,180,240,300,360 --discharge-m3-per-s 5,20,60,35,15,8,5",
           "result": {
             "extension_min": 660.0,
             "model": "cascade",
@@ -5564,7 +5449,7 @@
       "one_of": [
         [
           "times_min",
-          "discharge_m3s"
+          "discharge_m3_per_s"
         ],
         [
           "input_file"
@@ -5637,7 +5522,7 @@
           "unit": "m/s"
         },
         {
-          "description": "Times of the inflow ordinates [min], strictly increasing at a regular step (at least two). Give long hydrographs in `input_file`. Use with `discharge_m3s`.",
+          "description": "Times of the inflow ordinates [min], strictly increasing at a regular step (at least two). Give long hydrographs in `input_file`. Use with `discharge_m3_per_s`.",
           "examples": [
             [
               0,
@@ -5651,7 +5536,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Czasy rzędnych dopływu [min], ściśle rosnące w stałym kroku (co najmniej dwie). Długie hydrogramy podawaj w `input_file`. Razem z `discharge_m3s`."
+              "description": "Czasy rzędnych dopływu [min], ściśle rosnące w stałym kroku (co najmniej dwie). Długie hydrogramy podawaj w `input_file`. Razem z `discharge_m3_per_s`."
             }
           },
           "items": "number",
@@ -5681,7 +5566,7 @@
           },
           "items": "number",
           "min": 0,
-          "name": "discharge_m3s",
+          "name": "discharge_m3_per_s",
           "one_of": "alternatives",
           "required": false,
           "type": "array",
@@ -5733,7 +5618,7 @@
             }
           },
           "min": 0,
-          "name": "initial_outflow_m3s",
+          "name": "initial_outflow_m3_per_s",
           "required": false,
           "type": "number",
           "unit": "m3/s"
@@ -5791,10 +5676,10 @@
           "type": "boolean"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń jeden wiersz na flagę. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -5821,7 +5706,7 @@
     },
     {
       "check": "route lag",
-      "computation_version": 6,
+      "computation_version": 7,
       "description": "Lag routing (as in HEC-HMS): the outflow is the inflow `lag_min` later, without attenuation; for short reaches with a known travel time. The inflow is a regular-step hydrograph; the time axis is extended until the outflow has settled. Returns peaks, volumes, balance and the series.",
       "effects": {
         "destructive": true,
@@ -5855,7 +5740,7 @@
           }
         },
         {
-          "call": "hydrolog route lag --lag-min 25 --times-min 0,10,20,30,40,50,60,70 --discharge-m3s 0,10,40,90,60,30,10,0",
+          "call": "hydrolog route lag --lag-min 25 --times-min 0,10,20,30,40,50,60,70 --discharge-m3-per-s 0,10,40,90,60,30,10,0",
           "result": {
             "extension_min": 30.0,
             "inflow_peak_m3s": 90.0,
@@ -5900,7 +5785,7 @@
       "one_of": [
         [
           "times_min",
-          "discharge_m3s"
+          "discharge_m3_per_s"
         ],
         [
           "input_file"
@@ -5926,7 +5811,7 @@
           "unit": "min"
         },
         {
-          "description": "Times of the inflow ordinates [min], strictly increasing at a regular step (at least two). Give long hydrographs in `input_file`. Use with `discharge_m3s`.",
+          "description": "Times of the inflow ordinates [min], strictly increasing at a regular step (at least two). Give long hydrographs in `input_file`. Use with `discharge_m3_per_s`.",
           "examples": [
             [
               0,
@@ -5941,7 +5826,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Czasy rzędnych dopływu [min], ściśle rosnące w stałym kroku (co najmniej dwie). Długie hydrogramy podawaj w `input_file`. Razem z `discharge_m3s`."
+              "description": "Czasy rzędnych dopływu [min], ściśle rosnące w stałym kroku (co najmniej dwie). Długie hydrogramy podawaj w `input_file`. Razem z `discharge_m3_per_s`."
             }
           },
           "items": "number",
@@ -5972,7 +5857,7 @@
           },
           "items": "number",
           "min": 0,
-          "name": "discharge_m3s",
+          "name": "discharge_m3_per_s",
           "one_of": "alternatives",
           "required": false,
           "type": "array",
@@ -6024,7 +5909,7 @@
             }
           },
           "min": 0,
-          "name": "initial_outflow_m3s",
+          "name": "initial_outflow_m3_per_s",
           "required": false,
           "type": "number",
           "unit": "m3/s"
@@ -6082,10 +5967,10 @@
           "type": "boolean"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń jeden wiersz na flagę. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -6112,8 +5997,8 @@
     },
     {
       "check": "route level-pool",
-      "computation_version": 6,
-      "description": "Level-pool routing (modified Puls, NEH-630 ch. 17) through a reservoir or reach given by a storage-outflow table, inline (`storage_m3`, `outflow_m3s`, `stage_m`) or `rating_file`; `subreaches` sets sub-reaches. A step above 2·min(dS/dO)/subreaches is divided. Returns peaks, volumes, balance and the series.",
+      "computation_version": 7,
+      "description": "Level-pool routing (modified Puls, NEH-630 ch. 17) through a reservoir or reach given by a storage-outflow table, inline (`storage_m3`, `outflow_m3_per_s`, `stage_m`) or `rating_file`; `subreaches` sets sub-reaches. A step above 2·min(dS/dO)/subreaches is divided. Returns peaks, volumes, balance, series.",
       "effects": {
         "destructive": true,
         "idempotent": true,
@@ -6154,7 +6039,7 @@
           }
         },
         {
-          "call": "hydrolog route level-pool --storage-m3 0,30000,90000,180000 --outflow-m3s 0,10,40,100 --stage-m 0,0.8,1.9,3.4 --times-min 0,10,20,30,40,50,60,70 --discharge-m3s 0,10,40,90,60,30,10,0",
+          "call": "hydrolog route level-pool --storage-m3 0,30000,90000,180000 --outflow-m3-per-s 0,10,40,100 --stage-m 0,0.8,1.9,3.4 --times-min 0,10,20,30,40,50,60,70 --discharge-m3-per-s 0,10,40,90,60,30,10,0",
           "result": {
             "extension_min": 300.0,
             "inflow_peak_m3s": 90.0,
@@ -6191,7 +6076,7 @@
       "function": "hydrolog.operations.route_level_pool",
       "i18n": {
         "pl": {
-          "description": "Metoda zbiornika (zmodyfikowana metoda Pulsa, NEH-630 rozdz. 17) dla zbiornika lub odcinka z tabelą pojemność-odpływ: w treści (`storage_m3`, `outflow_m3s`, `stage_m`) albo `rating_file`; `subreaches` to pododcinki. Krok dłuższy niż 2·min(dS/dO)/subreaches jest dzielony. Zwraca szczyty, objętości, bilans i szereg.",
+          "description": "Metoda zbiornika (zmodyfikowana metoda Pulsa, NEH-630 rozdz. 17) dla zbiornika lub odcinka z tabelą pojemność-odpływ: w treści (`storage_m3`, `outflow_m3_per_s`, `stage_m`) albo `rating_file`; `subreaches` to pododcinki. Krok dłuższy niż 2·min(dS/dO)/subreaches jest dzielony. Zwraca szczyty, objętości, bilans i szereg.",
           "rules": [
             "Podaj tabelę w treści albo jako `rating_file`, wiersze rosnące od stanu najniższego.",
             "Wezbranie poza tabelą to `table_exceeded`, nigdy ekstrapolacja.",
@@ -6204,7 +6089,7 @@
       "one_of": [
         [
           "times_min",
-          "discharge_m3s"
+          "discharge_m3_per_s"
         ],
         [
           "input_file"
@@ -6213,7 +6098,7 @@
       "operation_id": "hydrolog_route_level_pool",
       "options": [
         {
-          "description": "Storage of each row of the table [m3], not decreasing, not negative; from the lowest state. With `outflow_m3s`, instead of `rating_file`.",
+          "description": "Storage of each row of the table [m3], not decreasing, not negative; from the lowest state. With `outflow_m3_per_s`, instead of `rating_file`.",
           "examples": [
             [
               0,
@@ -6224,7 +6109,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Pojemność (woda w zbiorniku) w kolejnych wierszach tabeli [m3], niemalejąca, nieujemna; od stanu najniższego. Razem z `outflow_m3s`, zamiast `rating_file`."
+              "description": "Pojemność (woda w zbiorniku) w kolejnych wierszach tabeli [m3], niemalejąca, nieujemna; od stanu najniższego. Razem z `outflow_m3_per_s`, zamiast `rating_file`."
             }
           },
           "items": "number",
@@ -6251,7 +6136,7 @@
           },
           "items": "number",
           "min": 0,
-          "name": "outflow_m3s",
+          "name": "outflow_m3_per_s",
           "required": false,
           "type": "array",
           "unit": "m3/s"
@@ -6306,7 +6191,7 @@
           "type": "integer"
         },
         {
-          "description": "Times of the inflow ordinates [min], strictly increasing at a regular step (at least two). Give long hydrographs in `input_file`. Use with `discharge_m3s`.",
+          "description": "Times of the inflow ordinates [min], strictly increasing at a regular step (at least two). Give long hydrographs in `input_file`. Use with `discharge_m3_per_s`.",
           "examples": [
             [
               0,
@@ -6321,7 +6206,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Czasy rzędnych dopływu [min], ściśle rosnące w stałym kroku (co najmniej dwie). Długie hydrogramy podawaj w `input_file`. Razem z `discharge_m3s`."
+              "description": "Czasy rzędnych dopływu [min], ściśle rosnące w stałym kroku (co najmniej dwie). Długie hydrogramy podawaj w `input_file`. Razem z `discharge_m3_per_s`."
             }
           },
           "items": "number",
@@ -6352,7 +6237,7 @@
           },
           "items": "number",
           "min": 0,
-          "name": "discharge_m3s",
+          "name": "discharge_m3_per_s",
           "one_of": "alternatives",
           "required": false,
           "type": "array",
@@ -6404,7 +6289,7 @@
             }
           },
           "min": 0,
-          "name": "initial_outflow_m3s",
+          "name": "initial_outflow_m3_per_s",
           "required": false,
           "type": "number",
           "unit": "m3/s"
@@ -6462,10 +6347,10 @@
           "type": "boolean"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń jeden wiersz na flagę. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -6492,7 +6377,7 @@
     },
     {
       "check": "route muskingum",
-      "computation_version": 6,
+      "computation_version": 7,
       "description": "Muskingum routing (as in HEC-HMS): S = K[X I + (1-X) O] over `subreaches` equal sub-reaches of K/N. Default N = K/step; the weights must stay non-negative, |2KX| <= step <= 2K(1-X), else the step is divided (`substeps_added`). Returns peaks, volumes, balance and the series.",
       "effects": {
         "destructive": true,
@@ -6511,7 +6396,7 @@
       ],
       "examples": [
         {
-          "call": "hydrolog route muskingum --k-min 40 --x 0.2 --input-file tests/fixtures/flood_inflow.csv --output outflow.csv",
+          "call": "hydrolog route muskingum --k-min 40 --muskingum-x 0.2 --input-file tests/fixtures/flood_inflow.csv --output outflow.csv",
           "result": {
             "extension_min": 30.0,
             "model": "muskingum",
@@ -6527,7 +6412,7 @@
           }
         },
         {
-          "call": "hydrolog route muskingum --k-min 1200 --x 0.25 --subreaches 1 --times-min 720,1440,2160,2880,3600,4320,5040,5760,6480,7200 --discharge-m3s 100,300,680,500,400,310,230,180,100,50 --extend-min 0",
+          "call": "hydrolog route muskingum --k-min 1200 --muskingum-x 0.25 --subreaches 1 --times-min 720,1440,2160,2880,3600,4320,5040,5760,6480,7200 --discharge-m3-per-s 100,300,680,500,400,310,230,180,100,50 --extend-min 0",
           "result": {
             "model": "muskingum",
             "outflow_m3s": [
@@ -6565,7 +6450,7 @@
           "description": "Metoda Muskingum (jak w HEC-HMS): S = K[X I + (1-X) O] na `subreaches` równych pododcinkach o K/N. Domyślnie N = K/krok; wagi muszą być nieujemne: |2KX| <= krok <= 2K(1-X), inaczej krok jest dzielony (`substeps_added`). Zwraca szczyty, objętości, bilans i szereg.",
           "rules": [
             "Podaj hydrogram w treści albo jako `input_file`, w stałym kroku.",
-            "`x` od 0 (zbiornik liniowy) do 0,5 (bez tłumienia); więcej `subreaches` tłumi mniej.",
+            "`muskingum_x` od 0 (zbiornik liniowy) do 0,5 (bez tłumienia); więcej `subreaches` tłumi mniej.",
             "`subreaches` poza oknem to `unstable_timestep`; błąd podaje okno."
           ],
           "summary": "Przeprowadź hydrogram metodą Muskingum: retencja K[XI + (1-X)O] na pododcinkach."
@@ -6575,7 +6460,7 @@
       "one_of": [
         [
           "times_min",
-          "discharge_m3s"
+          "discharge_m3_per_s"
         ],
         [
           "input_file"
@@ -6613,7 +6498,7 @@
           },
           "max": 0.5,
           "min": 0,
-          "name": "x",
+          "name": "muskingum_x",
           "required": true,
           "type": "number"
         },
@@ -6633,7 +6518,7 @@
           "type": "integer"
         },
         {
-          "description": "Times of the inflow ordinates [min], strictly increasing at a regular step (at least two). Give long hydrographs in `input_file`. Use with `discharge_m3s`.",
+          "description": "Times of the inflow ordinates [min], strictly increasing at a regular step (at least two). Give long hydrographs in `input_file`. Use with `discharge_m3_per_s`.",
           "examples": [
             [
               720,
@@ -6650,7 +6535,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Czasy rzędnych dopływu [min], ściśle rosnące w stałym kroku (co najmniej dwie). Długie hydrogramy podawaj w `input_file`. Razem z `discharge_m3s`."
+              "description": "Czasy rzędnych dopływu [min], ściśle rosnące w stałym kroku (co najmniej dwie). Długie hydrogramy podawaj w `input_file`. Razem z `discharge_m3_per_s`."
             }
           },
           "items": "number",
@@ -6683,7 +6568,7 @@
           },
           "items": "number",
           "min": 0,
-          "name": "discharge_m3s",
+          "name": "discharge_m3_per_s",
           "one_of": "alternatives",
           "required": false,
           "type": "array",
@@ -6735,7 +6620,7 @@
             }
           },
           "min": 0,
-          "name": "initial_outflow_m3s",
+          "name": "initial_outflow_m3_per_s",
           "required": false,
           "type": "number",
           "unit": "m3/s"
@@ -6796,10 +6681,10 @@
           "type": "boolean"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń jeden wiersz na flagę. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -6819,15 +6704,15 @@
       },
       "rules": [
         "Give the hydrograph inline or as `input_file`, at a regular step.",
-        "`x` is 0 (linear reservoir) to 0.5 (no attenuation); more `subreaches` attenuate less.",
+        "`muskingum_x` is 0 (linear reservoir) to 0.5 (no attenuation); more `subreaches` attenuate less.",
         "A `subreaches` outside the window is `unstable_timestep`; the error gives the window."
       ],
       "summary": "Route a hydrograph by Muskingum: storage K[XI + (1-X)O] over sub-reaches."
     },
     {
       "check": "route muskingum-cunge",
-      "computation_version": 6,
-      "description": "Muskingum-Cunge with constant coefficients (NRCS NEH-630 ch. 17): K = dx/c, X = (1 - Q/(T S0 c dx))/2 over ceil(L/dx_c) steps, X may be negative. Q is the inflow peak unless `reference_discharge_m3s` is given.",
+      "computation_version": 7,
+      "description": "Muskingum-Cunge with constant coefficients (NRCS NEH-630 ch. 17): K = dx/c, X = (1 - Q/(T S0 c dx))/2 over ceil(L/dx_c) steps, X may be negative. Q is the inflow peak unless `reference_discharge_m3_per_s` is given.",
       "effects": {
         "destructive": true,
         "idempotent": true,
@@ -6864,7 +6749,7 @@
           }
         },
         {
-          "call": "hydrolog route muskingum-cunge --length-km 15 --slope-m-per-m 0.0008 --celerity-m-per-s 1 --top-width-m 30 --times-min 0,15,30,45,60,75,90,105,120,135,150,165,180,195,210,225,240,255,270,285,300,315,330,345,360 --discharge-m3s 4,4.61,6.41,9.27,13,17.34,22,26.66,31,34.73,37.59,39.39,40,39.39,37.59,34.73,31,26.66,22,17.34,13,9.27,6.41,4.61,4",
+          "call": "hydrolog route muskingum-cunge --length-km 15 --slope-m-per-m 0.0008 --celerity-m-per-s 1 --top-width-m 30 --times-min 0,15,30,45,60,75,90,105,120,135,150,165,180,195,210,225,240,255,270,285,300,315,330,345,360 --discharge-m3-per-s 4,4.61,6.41,9.27,13,17.34,22,26.66,31,34.73,37.59,39.39,40,39.39,37.59,34.73,31,26.66,22,17.34,13,9.27,6.41,4.61,4",
           "result": {
             "extension_min": 510.0,
             "model": "muskingum-cunge",
@@ -6899,7 +6784,7 @@
       "function": "hydrolog.operations.route_muskingum_cunge",
       "i18n": {
         "pl": {
-          "description": "Muskingum-Cunge o stałych współczynnikach (NRCS NEH-630 rozdz. 17): K = dx/c, X = (1 - Q/(T S0 c dx))/2 na ceil(L/dx_c) krokach, X może być ujemne. Q to szczyt dopływu, chyba że podano `reference_discharge_m3s`.",
+          "description": "Muskingum-Cunge o stałych współczynnikach (NRCS NEH-630 rozdz. 17): K = dx/c, X = (1 - Q/(T S0 c dx))/2 na ceil(L/dx_c) krokach, X może być ujemne. Q to szczyt dopływu, chyba że podano `reference_discharge_m3_per_s`.",
           "rules": [
             "Podaj jedną grupę: `manning_n` z `bottom_width_m` albo `celerity_m_per_s` z `top_width_m`.",
             "Czytaj `notices`: `subreaches_adjusted`, `substeps_added`, `timestep_refined`, `accuracy_limit`; `diffusion_dominated` (odcinek bez siatki, trasowany jako zbiorniki liniowe: `parameters.scheme`)."
@@ -6911,7 +6796,7 @@
       "one_of": [
         [
           "times_min",
-          "discharge_m3s"
+          "discharge_m3_per_s"
         ],
         [
           "input_file"
@@ -7041,13 +6926,13 @@
               "description": "Przepływ odniesienia [m3/s], przy którym liczone są prędkość fali i szerokość; > 0; domyślnie szczyt dopływu."
             }
           },
-          "name": "reference_discharge_m3s",
+          "name": "reference_discharge_m3_per_s",
           "required": false,
           "type": "number",
           "unit": "m3/s"
         },
         {
-          "description": "Times of the inflow ordinates [min], strictly increasing at a regular step (at least two). Give long hydrographs in `input_file`. Use with `discharge_m3s`.",
+          "description": "Times of the inflow ordinates [min], strictly increasing at a regular step (at least two). Give long hydrographs in `input_file`. Use with `discharge_m3_per_s`.",
           "examples": [
             [
               0,
@@ -7079,7 +6964,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Czasy rzędnych dopływu [min], ściśle rosnące w stałym kroku (co najmniej dwie). Długie hydrogramy podawaj w `input_file`. Razem z `discharge_m3s`."
+              "description": "Czasy rzędnych dopływu [min], ściśle rosnące w stałym kroku (co najmniej dwie). Długie hydrogramy podawaj w `input_file`. Razem z `discharge_m3_per_s`."
             }
           },
           "items": "number",
@@ -7127,7 +7012,7 @@
           },
           "items": "number",
           "min": 0,
-          "name": "discharge_m3s",
+          "name": "discharge_m3_per_s",
           "one_of": "alternatives",
           "required": false,
           "type": "array",
@@ -7179,7 +7064,7 @@
             }
           },
           "min": 0,
-          "name": "initial_outflow_m3s",
+          "name": "initial_outflow_m3_per_s",
           "required": false,
           "type": "number",
           "unit": "m3/s"
@@ -7237,10 +7122,10 @@
           "type": "boolean"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń jeden wiersz na flagę. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -7266,8 +7151,8 @@
     },
     {
       "check": "route network",
-      "computation_version": 6,
-      "description": "Routes subcatchment discharges down reaches (lag, Muskingum, Muskingum-Cunge, cascade, level pool), reservoirs and junctions to one outlet. The network is a document `hydrolog-network/1`; discharges are inline, in `inflows_file` or made from rain. Gives peaks and volumes per node.",
+      "computation_version": 7,
+      "description": "Routes subcatchment discharges down reaches (lag, Muskingum, Muskingum-Cunge, cascade, level pool), reservoirs and junctions to one outlet. The network is `hydrolog-network/1`; discharges are inline, in `inflows_file` or made from rain. Gives peaks and volumes per node.",
       "effects": {
         "destructive": true,
         "idempotent": true,
@@ -7458,7 +7343,7 @@
           }
         },
         {
-          "call": "hydrolog route network --network '{\"schema\":\"hydrolog-network/1\",\"nodes\":[{\"id\":\"A\",\"type\":\"subcatchment\",\"times_min\":[0,10,20,30,40,50,60,70],\"discharge_m3s\":[0,10,40,90,60,30,10,0]},{\"id\":\"B\",\"type\":\"subcatchment\",\"times_min\":[0,10,20,30,40,50,60,70],\"discharge_m3s\":[0,4,12,8,3,0,0,0]},{\"id\":\"R1\",\"type\":\"reach\",\"from\":[\"A\"],\"method\":\"lag\",\"lag_min\":25.0},{\"id\":\"J1\",\"type\":\"junction\",\"from\":[\"R1\",\"B\"]},{\"id\":\"OUT\",\"type\":\"outlet\",\"from\":[\"J1\"]}]}' --schematic network.svg --main-stem A",
+          "call": "hydrolog route network --network '{\"schema\":\"hydrolog-network/1\",\"nodes\":[{\"id\":\"A\",\"type\":\"subcatchment\",\"times_min\":[0,10,20,30,40,50,60,70],\"discharge_m3s\":[0,10,40,90,60,30,10,0]},{\"id\":\"B\",\"type\":\"subcatchment\",\"times_min\":[0,10,20,30,40,50,60,70],\"discharge_m3s\":[0,4,12,8,3,0,0,0]},{\"id\":\"R1\",\"type\":\"reach\",\"from\":[\"A\"],\"method\":\"lag\",\"lag_min\":25.0},{\"id\":\"J1\",\"type\":\"junction\",\"from\":[\"R1\",\"B\"]},{\"id\":\"OUT\",\"type\":\"outlet\",\"from\":[\"J1\"]}]}' --schematic-output network.svg --main-stem A",
           "result": {
             "outlet": "OUT",
             "schematic": {
@@ -7533,7 +7418,7 @@
           "description": "Przeprowadza przepływy zlewni w dół sieci odcinków (lag, Muskingum, Muskingum-Cunge, kaskada, zbiornik), zbiorników i złączy do jednego wylotu. Sieć to dokument `hydrolog-network/1`; przepływy są w treści, w `inflows_file` albo zlewnia liczy je z opadu. Zwraca szczyty i objętości każdego węzła.",
           "rules": [
             "Podaj `network` albo `network_file`; `rating_file` leży obok pliku.",
-            "`output_dir` zapisuje `hydrolog_node-hydrograph_<id>.csv` każdego węzła (`nodes` wybiera), `schematic` mapę w SVG; `check` planuje oba.",
+            "`output_dir` zapisuje `hydrolog_node-hydrograph_<id>.csv` każdego węzła (`nodes` wybiera), `schematic_output` mapę w SVG; `check` planuje oba.",
             "Uwagi zaczynają się od id węzła."
           ],
           "summary": "Przeprowadź hydrogramy przez sieć rzeczną: zlewnie, odcinki, zbiorniki, złącza."
@@ -7552,7 +7437,7 @@
       "operation_id": "hydrolog_route_network",
       "options": [
         {
-          "description": "The network inline, as a JSON object `hydrolog-network/1`: `schema`, `name`, `timestep_min`, `rainfall` (the rain of the subcatchments that have none of their own) and `nodes`, a list of nodes with `id` (part of the file name `hydrolog_node-hydrograph_<id>.csv`; not con, prn, aux, nul, com1-9, lpt1-9), `type` (subcatchment, reach, reservoir, junction, outlet) and `from` (the ids of the nodes upstream). A subcatchment has `times_min` with `discharge_m3s`, or a `value_column` of `inflows_file` (default its `id`), or makes its own hydrograph: `watershed` (WatershedParameters as in `hydrograph generate`), `runoff` (`model` curve-number with the options of `hydrograph generate`: `tc_min` or `tc_method`, `uh_model`, `ia_coefficient`, `amc`...) and `rainfall` (`kind` design: `hyetograph_type`, `total_mm`, `duration_min` and the shape; or series: `depths_mm`, `timestep_min`); a reach has `method` (lag, muskingum, muskingum-cunge, cascade, level-pool) and the options of `route <method>`, a reservoir those of `route level-pool`, both also `initial_outflow_m3s` and `extend_min`; a junction adds the nodes that flow into it; there is exactly one outlet. An inline network names no files: a `rating_file` needs `network_file`.",
+          "description": "The network inline, as a JSON object `hydrolog-network/1`: `schema`, `name`, `timestep_min`, `rainfall` (the rain of the subcatchments that have none of their own) and `nodes`, a list of nodes with `id` (part of the file name `hydrolog_node-hydrograph_<id>.csv`; not con, prn, aux, nul, com1-9, lpt1-9), `type` (subcatchment, reach, reservoir, junction, outlet) and `from` (the ids of the nodes upstream). A subcatchment has `times_min` with `discharge_m3s`, or a `value_column` of `inflows_file` (default its `id`), or makes its own hydrograph: `watershed` (WatershedParameters as in `hydrograph generate`), `runoff` (`model` curve-number with the options of `hydrograph generate`: `tc_min` or `tc_method`, `uh_model`, `ia_coefficient`, `amc`...) and `rainfall` (`kind` design: `hyetograph_type`, `total_mm`, `duration_min` and the shape; or series: `depths_mm`, `timestep_min`); a reach has `method` (lag, muskingum, muskingum-cunge, cascade, level-pool) and the options of `route <method>`, a reservoir those of `route level-pool` (here named `x`, `outflow_m3s` and `reference_discharge_m3s`), both also `initial_outflow_m3s` and `extend_min`; a junction adds the nodes that flow into it; there is exactly one outlet. An inline network names no files: a `rating_file` needs `network_file`.",
           "examples": [
             {
               "nodes": [
@@ -7718,7 +7603,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Sieć w treści, jako obiekt JSON `hydrolog-network/1`: `schema`, `name`, `timestep_min`, `rainfall` (opad zlewni, które nie mają własnego) i `nodes`, lista węzłów z `id` (część nazwy pliku `hydrolog_node-hydrograph_<id>.csv`; nie con, prn, aux, nul, com1-9, lpt1-9), `type` (subcatchment, reach, reservoir, junction, outlet) i `from` (id węzłów powyżej). Zlewnia (subcatchment) ma `times_min` z `discharge_m3s` albo `value_column` z `inflows_file` (domyślnie jej `id`), albo sama liczy hydrogram: `watershed` (WatershedParameters jak w `hydrograph generate`), `runoff` (`model` curve-number i opcje `hydrograph generate`: `tc_min` albo `tc_method`, `uh_model`, `ia_coefficient`, `amc`...) i `rainfall` (`kind` design: `hyetograph_type`, `total_mm`, `duration_min` i kształt; albo series: `depths_mm`, `timestep_min`); odcinek (reach) ma `method` (lag, muskingum, muskingum-cunge, cascade, level-pool) i opcje `route <method>`, zbiornik (reservoir) opcje `route level-pool`, oba także `initial_outflow_m3s` i `extend_min`; złącze (junction) dodaje dopływające węzły; jest dokładnie jeden outlet. Sieć w treści nie wskazuje plików: `rating_file` wymaga `network_file`."
+              "description": "Sieć w treści, jako obiekt JSON `hydrolog-network/1`: `schema`, `name`, `timestep_min`, `rainfall` (opad zlewni, które nie mają własnego) i `nodes`, lista węzłów z `id` (część nazwy pliku `hydrolog_node-hydrograph_<id>.csv`; nie con, prn, aux, nul, com1-9, lpt1-9), `type` (subcatchment, reach, reservoir, junction, outlet) i `from` (id węzłów powyżej). Zlewnia (subcatchment) ma `times_min` z `discharge_m3s` albo `value_column` z `inflows_file` (domyślnie jej `id`), albo sama liczy hydrogram: `watershed` (WatershedParameters jak w `hydrograph generate`), `runoff` (`model` curve-number i opcje `hydrograph generate`: `tc_min` albo `tc_method`, `uh_model`, `ia_coefficient`, `amc`...) i `rainfall` (`kind` design: `hyetograph_type`, `total_mm`, `duration_min` i kształt; albo series: `depths_mm`, `timestep_min`); odcinek (reach) ma `method` (lag, muskingum, muskingum-cunge, cascade, level-pool) i opcje `route <method>`, zbiornik (reservoir) opcje `route level-pool` (tu pod nazwami `x`, `outflow_m3s` i `reference_discharge_m3s`), oba także `initial_outflow_m3s` i `extend_min`; złącze (junction) dodaje dopływające węzły; jest dokładnie jeden outlet. Sieć w treści nie wskazuje plików: `rating_file` wymaga `network_file`."
             }
           },
           "name": "network",
@@ -7813,20 +7698,20 @@
               "description": "Plik SVG ze schematem sieci w stylu mapy metra: linia główna prosto, dopływy pod kątem 45° na przemian z obu stron, każdy węzeł z id i, po obliczeniu, ze szczytem (Qp), czasem do szczytu (tp) i objętością (V). Z plikiem wynik ma dokument `hydrolog-network-schematic/1` jako `schematic` (węzły na siatce, łamane krawędzi, parametry i wartości węzłów), z którego aplikacja narysuje ten sam obraz. Schemat pokazuje wszystkie węzły (`nodes` go nie zawęża). Istniejący plik jest zastępowany tylko z `force`; nie może być plikiem wejściowym."
             }
           },
-          "name": "schematic",
+          "name": "schematic_output",
           "path_role": "output",
           "required": false,
           "type": "string"
         },
         {
           "default": false,
-          "description": "Return the schematic of the network in the result: `schematic` holds the document `hydrolog-network-schematic/1` and `schematic_svg` the SVG drawing, the one `schematic` writes (with the providers' lines under it), whether or not a file is written. It writes nothing itself, so a server, which takes no path, serves it too.",
+          "description": "Return the schematic of the network in the result: `schematic` holds the document `hydrolog-network-schematic/1` and `schematic_svg` the SVG drawing, the one `schematic_output` writes (with the providers' lines under it), whether or not a file is written. It writes nothing itself, so a server, which takes no path, serves it too.",
           "examples": [
             true
           ],
           "i18n": {
             "pl": {
-              "description": "Zwróć schemat sieci w wyniku: `schematic` z dokumentem `hydrolog-network-schematic/1` i `schematic_svg` z rysunkiem SVG, tym samym, który zapisuje `schematic` (z wierszami dostawców pod nim), czy plik jest zapisywany, czy nie. Sama niczego nie zapisuje, więc działa też na serwerze, który nie przyjmuje ścieżek."
+              "description": "Zwróć schemat sieci w wyniku: `schematic` z dokumentem `hydrolog-network-schematic/1` i `schematic_svg` z rysunkiem SVG, tym samym, który zapisuje `schematic_output` (z wierszami dostawców pod nim), czy plik jest zapisywany, czy nie. Sama niczego nie zapisuje, więc działa też na serwerze, który nie przyjmuje ścieżek."
             }
           },
           "name": "include_schematic",
@@ -7834,7 +7719,7 @@
           "type": "boolean"
         },
         {
-          "description": "Ids of the nodes that the main stem of the schematic must pass (the head of the main river, or points along it); they must lie on one path to the outlet. By default the stem follows, from the outlet, the branch that drains the larger area (without areas: that has more nodes). Only with `schematic` or `include_schematic`.",
+          "description": "Ids of the nodes that the main stem of the schematic must pass (the head of the main river, or points along it); they must lie on one path to the outlet. By default the stem follows, from the outlet, the branch that drains the larger area (without areas: that has more nodes). Only with `schematic_output` or `include_schematic`.",
           "examples": [
             [
               "A"
@@ -7845,7 +7730,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Id węzłów, przez które ma przejść linia główna schematu (źródło głównej rzeki albo punkty wzdłuż niej); muszą leżeć na jednej ścieżce do wylotu. Domyślnie linia główna idzie od wylotu przez gałąź o największej odwadnianej powierzchni (bez powierzchni: o największej liczbie węzłów). Tylko z `schematic` albo `include_schematic`."
+              "description": "Id węzłów, przez które ma przejść linia główna schematu (źródło głównej rzeki albo punkty wzdłuż niej); muszą leżeć na jednej ścieżce do wylotu. Domyślnie linia główna idzie od wylotu przez gałąź o największej odwadnianej powierzchni (bez powierzchni: o największej liczbie węzłów). Tylko z `schematic_output` albo `include_schematic`."
             }
           },
           "items": "string",
@@ -7855,10 +7740,10 @@
         },
         {
           "default": false,
-          "description": "Replace the `hydrolog_node-hydrograph_<id>.csv` files that exist in `output_dir` and the `schematic` file if it exists; without it nothing is overwritten.",
+          "description": "Replace the `hydrolog_node-hydrograph_<id>.csv` files that exist in `output_dir` and the `schematic_output` file if it exists; without it nothing is overwritten.",
           "i18n": {
             "pl": {
-              "description": "Zastąp pliki `hydrolog_node-hydrograph_<id>.csv`, które istnieją w `output_dir`, i plik `schematic`, jeśli istnieje; bez tej opcji nic nie jest nadpisywane."
+              "description": "Zastąp pliki `hydrolog_node-hydrograph_<id>.csv`, które istnieją w `output_dir`, i plik `schematic_output`, jeśli istnieje; bez tej opcji nic nie jest nadpisywane."
             }
           },
           "name": "force",
@@ -7867,10 +7752,10 @@
         },
         {
           "default": false,
-          "description": "With `output_dir` or `schematic`: plan without effects, return each file with its action (`write`, `replace` or `conflict`) and write nothing. Without them there is nothing to plan and the result is computed as usual.",
+          "description": "With `output_dir` or `schematic_output`: plan without effects, return each file with its action (`write`, `replace` or `conflict`) and write nothing. Without them there is nothing to plan and the result is computed as usual.",
           "i18n": {
             "pl": {
-              "description": "Z `output_dir` lub `schematic`: plan bez skutków, zwróć każdy plik z jego działaniem (`write`, `replace` lub `conflict`), niczego nie zapisując. Bez nich nie ma czego planować i wynik jest liczony jak zwykle."
+              "description": "Z `output_dir` lub `schematic_output`: plan bez skutków, zwróć każdy plik z jego działaniem (`write`, `replace` lub `conflict`), niczego nie zapisując. Bez nich nie ma czego planować i wynik jest liczony jak zwykle."
             }
           },
           "name": "check",
@@ -7878,10 +7763,10 @@
           "type": "boolean"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń jeden wiersz na flagę. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -7901,7 +7786,7 @@
       },
       "rules": [
         "Give `network` or `network_file`; a `rating_file` lies beside the file.",
-        "`output_dir` writes `hydrolog_node-hydrograph_<id>.csv` per node (`nodes` selects), `schematic` an SVG map; `check` plans both.",
+        "`output_dir` writes `hydrolog_node-hydrograph_<id>.csv` per node (`nodes` selects), `schematic_output` an SVG map; `check` plans both.",
         "Notices begin with the node id."
       ],
       "summary": "Route hydrographs down a river network: catchments, reaches, reservoirs, junctions."
@@ -8091,7 +7976,7 @@
           "description": "Czyta sieć `hydrolog-network/1` tak jak `route network` i zwraca jej schemat `hydrolog-network-schematic/1`: węzły na siatce, linie, łamane krawędzi i podane parametry węzłów, bez wartości. Niczego nie oblicza i nie zapisuje pliku.",
           "rules": [
             "Podaj `network` albo `network_file`; zlewnie czytające plik wymagają `inflows_file`.",
-            "Układ jest ten sam co w `route network` ze `schematic`; wartości daje tamto polecenie.",
+            "Układ jest ten sam co w `route network` ze `schematic_output`; wartości daje tamto polecenie.",
             "`structure_only` układa szkic z samych id, typów i połączeń węzłów."
           ],
           "summary": "Rozmieść sieć rzeczną na schemacie w stylu mapy metra, bez obliczania przepływów."
@@ -8109,7 +7994,7 @@
       "operation_id": "hydrolog_route_schematic",
       "options": [
         {
-          "description": "The network inline, as a JSON object `hydrolog-network/1`: `schema`, `name`, `timestep_min`, `rainfall` (the rain of the subcatchments that have none of their own) and `nodes`, a list of nodes with `id` (part of the file name `hydrolog_node-hydrograph_<id>.csv`; not con, prn, aux, nul, com1-9, lpt1-9), `type` (subcatchment, reach, reservoir, junction, outlet) and `from` (the ids of the nodes upstream). A subcatchment has `times_min` with `discharge_m3s`, or a `value_column` of `inflows_file` (default its `id`), or makes its own hydrograph: `watershed` (WatershedParameters as in `hydrograph generate`), `runoff` (`model` curve-number with the options of `hydrograph generate`: `tc_min` or `tc_method`, `uh_model`, `ia_coefficient`, `amc`...) and `rainfall` (`kind` design: `hyetograph_type`, `total_mm`, `duration_min` and the shape; or series: `depths_mm`, `timestep_min`); a reach has `method` (lag, muskingum, muskingum-cunge, cascade, level-pool) and the options of `route <method>`, a reservoir those of `route level-pool`, both also `initial_outflow_m3s` and `extend_min`; a junction adds the nodes that flow into it; there is exactly one outlet. An inline network names no files: a `rating_file` needs `network_file`.",
+          "description": "The network inline, as a JSON object `hydrolog-network/1`: `schema`, `name`, `timestep_min`, `rainfall` (the rain of the subcatchments that have none of their own) and `nodes`, a list of nodes with `id` (part of the file name `hydrolog_node-hydrograph_<id>.csv`; not con, prn, aux, nul, com1-9, lpt1-9), `type` (subcatchment, reach, reservoir, junction, outlet) and `from` (the ids of the nodes upstream). A subcatchment has `times_min` with `discharge_m3s`, or a `value_column` of `inflows_file` (default its `id`), or makes its own hydrograph: `watershed` (WatershedParameters as in `hydrograph generate`), `runoff` (`model` curve-number with the options of `hydrograph generate`: `tc_min` or `tc_method`, `uh_model`, `ia_coefficient`, `amc`...) and `rainfall` (`kind` design: `hyetograph_type`, `total_mm`, `duration_min` and the shape; or series: `depths_mm`, `timestep_min`); a reach has `method` (lag, muskingum, muskingum-cunge, cascade, level-pool) and the options of `route <method>`, a reservoir those of `route level-pool` (here named `x`, `outflow_m3s` and `reference_discharge_m3s`), both also `initial_outflow_m3s` and `extend_min`; a junction adds the nodes that flow into it; there is exactly one outlet. An inline network names no files: a `rating_file` needs `network_file`.",
           "examples": [
             {
               "nodes": [
@@ -8226,7 +8111,7 @@
           ],
           "i18n": {
             "pl": {
-              "description": "Sieć w treści, jako obiekt JSON `hydrolog-network/1`: `schema`, `name`, `timestep_min`, `rainfall` (opad zlewni, które nie mają własnego) i `nodes`, lista węzłów z `id` (część nazwy pliku `hydrolog_node-hydrograph_<id>.csv`; nie con, prn, aux, nul, com1-9, lpt1-9), `type` (subcatchment, reach, reservoir, junction, outlet) i `from` (id węzłów powyżej). Zlewnia (subcatchment) ma `times_min` z `discharge_m3s` albo `value_column` z `inflows_file` (domyślnie jej `id`), albo sama liczy hydrogram: `watershed` (WatershedParameters jak w `hydrograph generate`), `runoff` (`model` curve-number i opcje `hydrograph generate`: `tc_min` albo `tc_method`, `uh_model`, `ia_coefficient`, `amc`...) i `rainfall` (`kind` design: `hyetograph_type`, `total_mm`, `duration_min` i kształt; albo series: `depths_mm`, `timestep_min`); odcinek (reach) ma `method` (lag, muskingum, muskingum-cunge, cascade, level-pool) i opcje `route <method>`, zbiornik (reservoir) opcje `route level-pool`, oba także `initial_outflow_m3s` i `extend_min`; złącze (junction) dodaje dopływające węzły; jest dokładnie jeden outlet. Sieć w treści nie wskazuje plików: `rating_file` wymaga `network_file`."
+              "description": "Sieć w treści, jako obiekt JSON `hydrolog-network/1`: `schema`, `name`, `timestep_min`, `rainfall` (opad zlewni, które nie mają własnego) i `nodes`, lista węzłów z `id` (część nazwy pliku `hydrolog_node-hydrograph_<id>.csv`; nie con, prn, aux, nul, com1-9, lpt1-9), `type` (subcatchment, reach, reservoir, junction, outlet) i `from` (id węzłów powyżej). Zlewnia (subcatchment) ma `times_min` z `discharge_m3s` albo `value_column` z `inflows_file` (domyślnie jej `id`), albo sama liczy hydrogram: `watershed` (WatershedParameters jak w `hydrograph generate`), `runoff` (`model` curve-number i opcje `hydrograph generate`: `tc_min` albo `tc_method`, `uh_model`, `ia_coefficient`, `amc`...) i `rainfall` (`kind` design: `hyetograph_type`, `total_mm`, `duration_min` i kształt; albo series: `depths_mm`, `timestep_min`); odcinek (reach) ma `method` (lag, muskingum, muskingum-cunge, cascade, level-pool) i opcje `route <method>`, zbiornik (reservoir) opcje `route level-pool` (tu pod nazwami `x`, `outflow_m3s` i `reference_discharge_m3s`), oba także `initial_outflow_m3s` i `extend_min`; złącze (junction) dodaje dopływające węzły; jest dokładnie jeden outlet. Sieć w treści nie wskazuje plików: `rating_file` wymaga `network_file`."
             }
           },
           "name": "network",
@@ -8320,7 +8205,7 @@
       },
       "rules": [
         "Give `network` or `network_file`; subcatchments that read a file need `inflows_file`.",
-        "The layout is that of `route network` with `schematic`; run it for the values.",
+        "The layout is that of `route network` with `schematic_output`; run it for the values.",
         "`structure_only` lays out a draft by its ids, types and links alone."
       ],
       "summary": "Lay a river network out as a schematic in the style of a metro map, without routing it."
@@ -8328,7 +8213,7 @@
     {
       "check": null,
       "computation_version": 4,
-      "description": "SCS-CN effective precipitation from `precipitation_mm` or a series (`values`, `input_file`); CN is for AMC II, `amc` adjusts it. Not for CN lookup or weighting (`cn lookup`, `cn weighted`) or the hydrograph (`hydrograph generate`). Standard Ia = 0.2·S.",
+      "description": "SCS-CN effective precipitation from `precipitation_mm` or a series (`depths_mm`, `input_file`); CN is for AMC II, `amc` adjusts it. Not for CN lookup or weighting (`cn lookup`, `cn weighted`) or the hydrograph (`hydrograph generate`). Standard Ia = 0.2·S.",
       "effects": {
         "destructive": false,
         "idempotent": true,
@@ -8364,7 +8249,7 @@
           }
         },
         {
-          "call": "hydrolog scs effective --cn 72 --values 2.5,5,12.5,15,8,4,3",
+          "call": "hydrolog scs effective --cn 72 --depths-mm 2.5,5,12.5,15,8,4,3",
           "result": {
             "cn_adjusted": 72.0,
             "initial_abstraction_mm": 19.7556,
@@ -8381,9 +8266,9 @@
       "function": "hydrolog.operations.scs_effective",
       "i18n": {
         "pl": {
-          "description": "Opad efektywny SCS-CN z `precipitation_mm` lub szeregu (`values`, `input_file`); CN dla AMC II, `amc` go koryguje. Nie do doboru i ważenia CN (`cn lookup`, `cn weighted`) ani hydrogramu (`hydrograph generate`). Standardowo Ia = 0,2·S.",
+          "description": "Opad efektywny SCS-CN z `precipitation_mm` lub szeregu (`depths_mm`, `input_file`); CN dla AMC II, `amc` go koryguje. Nie do doboru i ważenia CN (`cn lookup`, `cn weighted`) ani hydrogramu (`hydrograph generate`). Standardowo Ia = 0,2·S.",
           "rules": [
-            "Podaj dokładnie jedno z: precipitation_mm, values, input_file.",
+            "Podaj dokładnie jedno z: precipitation_mm, depths_mm, input_file.",
             "Podaj CN dla AMC II; amc je koryguje.",
             "Sprawdź `notices` przy niestandardowym ia_coefficient."
           ],
@@ -8396,7 +8281,7 @@
           "precipitation_mm"
         ],
         [
-          "values"
+          "depths_mm"
         ],
         [
           "input_file"
@@ -8459,7 +8344,7 @@
           },
           "items": "number",
           "min": 0,
-          "name": "values",
+          "name": "depths_mm",
           "one_of": "alternatives",
           "required": false,
           "type": "array",
@@ -8538,10 +8423,10 @@
           "type": "number"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń jeden wiersz na flagę. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -8560,7 +8445,7 @@
         "schema": "hydrolog-scs-effective/1"
       },
       "rules": [
-        "Give exactly one of precipitation_mm, values, input_file.",
+        "Give exactly one of precipitation_mm, depths_mm, input_file.",
         "Pass CN for AMC II; amc adjusts it.",
         "Check `notices` for a non-standard ia_coefficient."
       ],
@@ -8626,7 +8511,7 @@
       ],
       "examples": [
         {
-          "call": "hydrolog soil hsg --clay-path tests/fixtures/hsg_clay.tif --sand-path tests/fixtures/hsg_sand.tif --silt-path tests/fixtures/hsg_silt.tif --output hsg.tif",
+          "call": "hydrolog soil hsg --clay-file tests/fixtures/hsg_clay.tif --sand-file tests/fixtures/hsg_sand.tif --silt-file tests/fixtures/hsg_silt.tif --output hsg.tif",
           "result": {
             "counts": {
               "A": 12,
@@ -8671,37 +8556,37 @@
               "description": "Raster zawartości iłu (pierwsze pasmo), np. z SoilGrids."
             }
           },
-          "name": "clay_path",
+          "name": "clay_file",
           "path_role": "input",
           "required": true,
           "type": "string"
         },
         {
-          "description": "Sand amount raster (first band), on the same grid as `clay_path`.",
+          "description": "Sand amount raster (first band), on the same grid as `clay_file`.",
           "examples": [
             "tests/fixtures/hsg_sand.tif"
           ],
           "i18n": {
             "pl": {
-              "description": "Raster zawartości piasku (pierwsze pasmo), ta sama siatka co `clay_path`."
+              "description": "Raster zawartości piasku (pierwsze pasmo), ta sama siatka co `clay_file`."
             }
           },
-          "name": "sand_path",
+          "name": "sand_file",
           "path_role": "input",
           "required": true,
           "type": "string"
         },
         {
-          "description": "Silt amount raster (first band), on the same grid as `clay_path`.",
+          "description": "Silt amount raster (first band), on the same grid as `clay_file`.",
           "examples": [
             "tests/fixtures/hsg_silt.tif"
           ],
           "i18n": {
             "pl": {
-              "description": "Raster zawartości pyłu (pierwsze pasmo), ta sama siatka co `clay_path`."
+              "description": "Raster zawartości pyłu (pierwsze pasmo), ta sama siatka co `clay_file`."
             }
           },
-          "name": "silt_path",
+          "name": "silt_file",
           "path_role": "input",
           "required": true,
           "type": "string"
@@ -8760,7 +8645,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Count cells, area [m2, ha] and share [%] of each group in an HSG raster (`soil hsg` or Kartograf), optionally inside `bbox`. The areas are true areas (on the ellipsoid) in every projection, the weights of `cn weighted`. Needs [raster]; a box outside the raster adds a warning to `notices`.",
       "effects": {
         "destructive": false,
@@ -8778,7 +8663,7 @@
       ],
       "examples": [
         {
-          "call": "hydrolog soil hsg-stats --hsg-path tests/fixtures/hsg_result.tif",
+          "call": "hydrolog soil hsg-stats --hsg-file tests/fixtures/hsg_result.tif",
           "result": {
             "nodata": {
               "area_ha": 6.25876,
@@ -8791,7 +8676,7 @@
           }
         },
         {
-          "call": "hydrolog soil hsg-stats --hsg-path tests/fixtures/hsg_result.tif --bbox 500250,598750,501250,600000 --bbox-crs EPSG:2180",
+          "call": "hydrolog soil hsg-stats --hsg-file tests/fixtures/hsg_result.tif --bbox 500250,598750,501250,600000 --crs EPSG:2180",
           "result": {
             "nodata": {
               "area_ha": 0.0,
@@ -8812,7 +8697,7 @@
         "pl": {
           "description": "Liczy komórki, powierzchnię [m2, ha] i udział [%] każdej grupy rastra HSG (`soil hsg` lub Kartograf), opcjonalnie w `bbox`. Powierzchnie są rzeczywiste (na elipsoidzie) w każdym odwzorowaniu i są wagami dla `cn weighted`. Wymaga [raster]; prostokąt poza rastrem dodaje ostrzeżenie w `notices`.",
           "rules": [
-            "Podaj `bbox_crs`, gdy `bbox` nie jest w układzie rastra.",
+            "Podaj `crs` razem z `bbox`.",
             "Sprawdź `notices` pod kątem prostokąta poza rastrem.",
             "Użyj powierzchni z `groups` jako wag w `cn weighted`."
           ],
@@ -8832,7 +8717,7 @@
               "description": "Raster HSG (GeoTIFF): kody 1–4 = A–D, 0 = brak danych; np. wynik `soil hsg`."
             }
           },
-          "name": "hsg_path",
+          "name": "hsg_file",
           "path_role": "input",
           "required": true,
           "type": "string"
@@ -8858,16 +8743,16 @@
           "type": "array"
         },
         {
-          "description": "CRS of `bbox`, e.g. `EPSG:2180`; default: the CRS of the raster. Needs `bbox`.",
+          "description": "CRS of `bbox`, e.g. `EPSG:2180`; give it whenever you give `bbox`. Without it `bbox` is for now in the CRS of the raster, with a warning.",
           "examples": [
             "EPSG:2180"
           ],
           "i18n": {
             "pl": {
-              "description": "Układ współrzędnych `bbox`, np. `EPSG:2180`; domyślnie układ rastra. Wymaga `bbox`."
+              "description": "Układ współrzędnych `bbox`, np. `EPSG:2180`; podawaj go zawsze z `bbox`. Bez niego `bbox` jest na razie w układzie rastra, z ostrzeżeniem."
             }
           },
-          "name": "bbox_crs",
+          "name": "crs",
           "required": false,
           "type": "string"
         }
@@ -8878,7 +8763,7 @@
         "schema": "hydrolog-soil-hsg-stats/1"
       },
       "rules": [
-        "Give `bbox_crs` when `bbox` is not in the raster CRS.",
+        "Give `crs` with `bbox`.",
         "Read `notices` for a box outside the raster.",
         "Use `groups` areas as weights in `cn weighted`."
       ],
@@ -9144,28 +9029,16 @@
           "type": "string"
         },
         {
-          "description": "First hydrological year of the period (Nov–Oct, named after the year in which it ends); by default the first year with a value. At least 30 years are recommended.",
+          "description": "The hydrological years of the period (Nov–Oct, named after the year in which they end): `1991-2020`, `1991-`, `-2020` or `2024`; by default every year with a value. At least 30 years are recommended.",
           "i18n": {
             "pl": {
-              "description": "Pierwszy rok hydrologiczny okresu (XI–X, nazwany rokiem, w którym się kończy); domyślnie pierwszy rok z danymi. Zalecany okres to co najmniej 30 lat."
+              "description": "Lata hydrologiczne okresu (XI–X, nazwane rokiem, w którym się kończą): `1991-2020`, `1991-`, `-2020` albo `2024`; domyślnie wszystkie lata z danymi. Zalecany okres to co najmniej 30 lat."
             }
           },
-          "min": 1,
-          "name": "first_year",
+          "name": "years",
+          "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
           "required": false,
-          "type": "integer"
-        },
-        {
-          "description": "Last hydrological year of the period; by default the last year with a value.",
-          "i18n": {
-            "pl": {
-              "description": "Ostatni rok hydrologiczny okresu; domyślnie ostatni rok z danymi."
-            }
-          },
-          "min": 1,
-          "name": "last_year",
-          "required": false,
-          "type": "integer"
+          "type": "string"
         },
         {
           "default": 0.925,
@@ -9207,10 +9080,10 @@
           "type": "integer"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń jeden wiersz na flagę. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -9300,7 +9173,7 @@
           }
         },
         {
-          "call": "hydrolog stats characteristic --input-file tests/fixtures/station_daily.csv --value-column H --date-column date --parameter H --first-year 2020 --last-year 2023",
+          "call": "hydrolog stats characteristic --input-file tests/fixtures/station_daily.csv --value-column H --date-column date --parameter H --years 2020-2023",
           "result": {
             "first_year": 2020,
             "incomplete_years": [
@@ -9359,7 +9232,7 @@
           "description": "I stopień: minimum, średnia i maksimum każdego roku hydrologicznego (XI–X) i półrocza; II stopień: ich największa, średnia, mediana i najmniejsza w okresie (WWQ…NNQ, WWW…NNW). Szereg dobowy daje ekstrema wartości dobowych, łagodniejsze od publikowanych przez IMGW-PIB, i pomija lata ucięte i zbyt niepełne. Kwantyle wezbrań: `statystyk series frequency`.",
           "rules": [
             "Podaj szereg dobowy z datami albo `half_year_file` dla wartości IMGW-PIB.",
-            "Okres to całe wielolecie, chyba że podasz `first_year`/`last_year`.",
+            "Okres to całe wielolecie, chyba że podasz `years`.",
             "Czytaj `notices` i `labels`; wyniki są w jednostce szeregu."
           ],
           "summary": "Oblicz wartości charakterystyczne I i II stopnia (WQ…NQ, WWQ…NNQ, WWW…NNW)"
@@ -9524,34 +9397,19 @@
           "type": "string"
         },
         {
-          "description": "First hydrological year of the period (Nov–Oct, named after the year in which it ends); by default the first year with a value. At least 30 years are recommended.",
+          "description": "The hydrological years of the period (Nov–Oct, named after the year in which they end): `1991-2020`, `1991-`, `-2020` or `2024`; by default every year with a value. At least 30 years are recommended.",
           "examples": [
-            2020
+            "2020-2023"
           ],
           "i18n": {
             "pl": {
-              "description": "Pierwszy rok hydrologiczny okresu (XI–X, nazwany rokiem, w którym się kończy); domyślnie pierwszy rok z danymi. Zalecany okres to co najmniej 30 lat."
+              "description": "Lata hydrologiczne okresu (XI–X, nazwane rokiem, w którym się kończą): `1991-2020`, `1991-`, `-2020` albo `2024`; domyślnie wszystkie lata z danymi. Zalecany okres to co najmniej 30 lat."
             }
           },
-          "min": 1,
-          "name": "first_year",
+          "name": "years",
+          "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
           "required": false,
-          "type": "integer"
-        },
-        {
-          "description": "Last hydrological year of the period; by default the last year with a value.",
-          "examples": [
-            2023
-          ],
-          "i18n": {
-            "pl": {
-              "description": "Ostatni rok hydrologiczny okresu; domyślnie ostatni rok z danymi."
-            }
-          },
-          "min": 1,
-          "name": "last_year",
-          "required": false,
-          "type": "integer"
+          "type": "string"
         },
         {
           "default": 300,
@@ -9568,10 +9426,10 @@
           "type": "integer"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń jeden wiersz na flagę. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -9591,7 +9449,7 @@
       },
       "rules": [
         "Give a daily series with dates, or `half_year_file` for IMGW-PIB's values.",
-        "The period is the whole record unless `first_year`/`last_year` are given.",
+        "The period is the whole record unless `years` are given.",
         "Read `notices` and `labels`; results are in the series' unit."
       ],
       "summary": "Compute first- and second-degree characteristic values (WQ…NQ, WWQ…NNQ)"
@@ -9616,7 +9474,7 @@
       ],
       "examples": [
         {
-          "call": "hydrolog stats low-flow --input-file tests/fixtures/daily_flows_15y.csv --value-column Q --date-column date --return-periods 2,10,50",
+          "call": "hydrolog stats low-flow --input-file tests/fixtures/daily_flows_15y.csv --value-column Q --date-column date --return-periods-years 2,10,50",
           "result": {
             "hydrological_years": [
               2009,
@@ -9641,7 +9499,7 @@
           }
         },
         {
-          "call": "hydrolog stats low-flow --half-year-file tests/fixtures/station_half_years_15y.csv --return-periods 2,10 --confidence-level 0.95,0.68",
+          "call": "hydrolog stats low-flow --half-year-file tests/fixtures/station_half_years_15y.csv --return-periods-years 2,10 --confidence-level 0.95,0.68",
           "result": {
             "fisher_tippett": {
               "intervals": [
@@ -9869,33 +9727,22 @@
             }
           },
           "items": "number",
-          "name": "return_periods",
+          "name": "return_periods_years",
           "required": false,
-          "type": "array"
+          "type": "array",
+          "unit": "a"
         },
         {
-          "description": "First hydrological year of the period (Nov–Oct, named after the year in which it ends); by default the first year with a value. At least 30 years are recommended.",
+          "description": "The hydrological years of the period (Nov–Oct, named after the year in which they end): `1991-2020`, `1991-`, `-2020` or `2024`; by default every year with a value. At least 30 years are recommended.",
           "i18n": {
             "pl": {
-              "description": "Pierwszy rok hydrologiczny okresu (XI–X, nazwany rokiem, w którym się kończy); domyślnie pierwszy rok z danymi. Zalecany okres to co najmniej 30 lat."
+              "description": "Lata hydrologiczne okresu (XI–X, nazwane rokiem, w którym się kończą): `1991-2020`, `1991-`, `-2020` albo `2024`; domyślnie wszystkie lata z danymi. Zalecany okres to co najmniej 30 lat."
             }
           },
-          "min": 1,
-          "name": "first_year",
+          "name": "years",
+          "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
           "required": false,
-          "type": "integer"
-        },
-        {
-          "description": "Last hydrological year of the period; by default the last year with a value.",
-          "i18n": {
-            "pl": {
-              "description": "Ostatni rok hydrologiczny okresu; domyślnie ostatni rok z danymi."
-            }
-          },
-          "min": 1,
-          "name": "last_year",
-          "required": false,
-          "type": "integer"
+          "type": "string"
         },
         {
           "default": 300,
@@ -9932,10 +9779,10 @@
           "type": "number"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń jeden wiersz na flagę. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -10236,28 +10083,16 @@
           "unit": "d"
         },
         {
-          "description": "First hydrological year of the period (Nov–Oct, named after the year in which it ends); by default the first year with a value. At least 30 years are recommended.",
+          "description": "The hydrological years of the period (Nov–Oct, named after the year in which they end): `1991-2020`, `1991-`, `-2020` or `2024`; by default every year with a value. At least 30 years are recommended.",
           "i18n": {
             "pl": {
-              "description": "Pierwszy rok hydrologiczny okresu (XI–X, nazwany rokiem, w którym się kończy); domyślnie pierwszy rok z danymi. Zalecany okres to co najmniej 30 lat."
+              "description": "Lata hydrologiczne okresu (XI–X, nazwane rokiem, w którym się kończą): `1991-2020`, `1991-`, `-2020` albo `2024`; domyślnie wszystkie lata z danymi. Zalecany okres to co najmniej 30 lat."
             }
           },
-          "min": 1,
-          "name": "first_year",
+          "name": "years",
+          "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
           "required": false,
-          "type": "integer"
-        },
-        {
-          "description": "Last hydrological year of the period; by default the last year with a value.",
-          "i18n": {
-            "pl": {
-              "description": "Ostatni rok hydrologiczny okresu; domyślnie ostatni rok z danymi."
-            }
-          },
-          "min": 1,
-          "name": "last_year",
-          "required": false,
-          "type": "integer"
+          "type": "string"
         },
         {
           "default": 300,
@@ -10274,10 +10109,10 @@
           "type": "integer"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń jeden wiersz na flagę. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -10453,28 +10288,16 @@
           "type": "string"
         },
         {
-          "description": "First hydrological year of the period (Nov–Oct, named after the year in which it ends); by default the first year with a value. At least 30 years are recommended.",
+          "description": "The hydrological years of the period (Nov–Oct, named after the year in which they end): `1991-2020`, `1991-`, `-2020` or `2024`; by default every year with a value. At least 30 years are recommended.",
           "i18n": {
             "pl": {
-              "description": "Pierwszy rok hydrologiczny okresu (XI–X, nazwany rokiem, w którym się kończy); domyślnie pierwszy rok z danymi. Zalecany okres to co najmniej 30 lat."
+              "description": "Lata hydrologiczne okresu (XI–X, nazwane rokiem, w którym się kończą): `1991-2020`, `1991-`, `-2020` albo `2024`; domyślnie wszystkie lata z danymi. Zalecany okres to co najmniej 30 lat."
             }
           },
-          "min": 1,
-          "name": "first_year",
+          "name": "years",
+          "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
           "required": false,
-          "type": "integer"
-        },
-        {
-          "description": "Last hydrological year of the period; by default the last year with a value.",
-          "i18n": {
-            "pl": {
-              "description": "Ostatni rok hydrologiczny okresu; domyślnie ostatni rok z danymi."
-            }
-          },
-          "min": 1,
-          "name": "last_year",
-          "required": false,
-          "type": "integer"
+          "type": "string"
         },
         {
           "default": 300,
@@ -10491,10 +10314,10 @@
           "type": "integer"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń jeden wiersz na flagę. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -10660,28 +10483,16 @@
           "type": "string"
         },
         {
-          "description": "First hydrological year of the period (Nov–Oct, named after the year in which it ends); by default the first year with a value. At least 30 years are recommended.",
+          "description": "The hydrological years of the period (Nov–Oct, named after the year in which they end): `1991-2020`, `1991-`, `-2020` or `2024`; by default every year with a value. At least 30 years are recommended.",
           "i18n": {
             "pl": {
-              "description": "Pierwszy rok hydrologiczny okresu (XI–X, nazwany rokiem, w którym się kończy); domyślnie pierwszy rok z danymi. Zalecany okres to co najmniej 30 lat."
+              "description": "Lata hydrologiczne okresu (XI–X, nazwane rokiem, w którym się kończą): `1991-2020`, `1991-`, `-2020` albo `2024`; domyślnie wszystkie lata z danymi. Zalecany okres to co najmniej 30 lat."
             }
           },
-          "min": 1,
-          "name": "first_year",
+          "name": "years",
+          "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
           "required": false,
-          "type": "integer"
-        },
-        {
-          "description": "Last hydrological year of the period; by default the last year with a value.",
-          "i18n": {
-            "pl": {
-              "description": "Ostatni rok hydrologiczny okresu; domyślnie ostatni rok z danymi."
-            }
-          },
-          "min": 1,
-          "name": "last_year",
-          "required": false,
-          "type": "integer"
+          "type": "string"
         },
         {
           "description": "Hydrological year of the cumulative volume; by default the last complete year of the period.",
@@ -10699,10 +10510,10 @@
           "type": "integer"
         },
         {
-          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+          "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
           "i18n": {
             "pl": {
-              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń tablica JSON. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
+              "description": "Wiersze przypisania dostawców danych podanych w innych opcjach (Nogat DEV-20), np. wiersze źródła wpisanej wysokości opadu projektowego albo `attribution` i `terms_notice` przekazania, z którego pochodzi szereg; w wierszu poleceń jeden wiersz na flagę. Przenoszą je pola `attribution` i `terms_notice` wyniku oraz pliki zapisane przez polecenie, z wierszami, które regulaminy dostawców dodają po przetworzeniu danych. Wiersze pliku wejściowego Hydrolog czyta sam."
             }
           },
           "items": "string",
@@ -12170,7 +11981,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Clark (1945) unit hydrograph: time-area translation plus a linear reservoir, in m3/s per mm. Use with tc from a `tc` command and R. Not for Nash or Snyder shapes. A rainfall D shorter than the step acts as D = step.",
       "effects": {
         "destructive": false,
@@ -12433,7 +12244,7 @@
           }
         },
         {
-          "call": "hydrolog uh nash --area-km2 45 --lutz-length-km 8.2 --lutz-centroid-length-km 4.5 --lutz-slope-m-per-m 0.023 --lutz-manning-n 0.035 --lutz-urban-pct 5 --lutz-forest-pct 30",
+          "call": "hydrolog uh nash --area-km2 45 --lutz-length-km 8.2 --lutz-centroid-length-km 4.5 --lutz-slope-m-per-m 0.023 --lutz-manning-n 0.035 --lutz-urban-percent 5 --lutz-forest-percent 30",
           "result": {
             "estimation": "lutz",
             "lag_time_min": 158.712,
@@ -12469,7 +12280,7 @@
           "rules": [
             "Podaj dokładnie jedną z trzech grup parametrów; pozostałe opcje są odrzucane.",
             "Lutz wymaga lutz_centroid_length_km <= lutz_length_km.",
-            "Lutz wymaga lutz_urban_pct + lutz_forest_pct <= 100.",
+            "Lutz wymaga lutz_urban_percent + lutz_forest_percent <= 100.",
             "Sprawdź `notices` w wyniku."
           ],
           "summary": "Oblicz hydrogram jednostkowy Nasha z n i K, metodą Lutza lub regresją miejską."
@@ -12624,7 +12435,7 @@
           },
           "max": 100,
           "min": 0,
-          "name": "lutz_urban_pct",
+          "name": "lutz_urban_percent",
           "required": false,
           "type": "number",
           "unit": "%"
@@ -12641,7 +12452,7 @@
           },
           "max": 100,
           "min": 0,
-          "name": "lutz_forest_pct",
+          "name": "lutz_forest_percent",
           "required": false,
           "type": "number",
           "unit": "%"
@@ -12681,13 +12492,13 @@
           "unit": "h"
         },
         {
-          "description": "Urban regression: urbanization index U [-] (built-up share of the area, 0 <= U < 1); default 0.",
+          "description": "Urban regression: fraction of impervious area U [-], not the share of built-up land; 0 <= U < 1; default 0.",
           "examples": [
             0.05
           ],
           "i18n": {
             "pl": {
-              "description": "Regresja miejska: wskaźnik urbanizacji U [-] (udział powierzchni zabudowanej, 0 ≤ U < 1); domyślnie 0."
+              "description": "Regresja miejska: udział powierzchni nieprzepuszczalnych U [-], nie terenów zabudowanych; 0 ≤ U < 1; domyślnie 0."
             }
           },
           "max": 1,
@@ -12753,7 +12564,7 @@
       "rules": [
         "Give exactly one of the three parameter groups; other options are rejected.",
         "Lutz needs lutz_centroid_length_km <= lutz_length_km.",
-        "Lutz needs lutz_urban_pct + lutz_forest_pct <= 100.",
+        "Lutz needs lutz_urban_percent + lutz_forest_percent <= 100.",
         "Check `notices` in the result."
       ],
       "summary": "Compute the Nash cascade unit hydrograph from n and K, the Lutz method or urban regression.",
@@ -12946,7 +12757,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Snyder (1938) synthetic unit hydrograph in m3/s per mm with its own lag equation. Use for ungauged catchments with known stream lengths. Does not use tc: do not feed it `tc` results; for tc-based shapes use `uh scs`.",
       "effects": {
         "destructive": false,
@@ -13289,5 +13100,5 @@
   ],
   "schema": "hydrolog-commands/1",
   "tool": "hydrolog",
-  "version": "0.17.3"
+  "version": "0.18.0"
 }

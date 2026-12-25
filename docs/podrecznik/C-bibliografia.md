@@ -256,7 +256,7 @@ Bibliografia łączy listy „Źródła” rozdziałów 1–12 oraz dodatków A 
   prawdopodobieństwie przewyższenia – Projekt PMAXTP*. Seria Publikacji Naukowo-Badawczych IMGW-PIB, Instytut
   Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy, Warszawa, ISBN 978-83-64979-48-4, licencja
   CC BY 4.0. Monografia (PDF), aplikacja, słowniczek i regulamin danych:
-  https://klimat.imgw.pl/opady-maksymalne/. Rozdz. 2 (s. 8–10, 13, 23, 32, 43), 3, 4, 12.
+  https://klimat.imgw.pl/opady-maksymalne/. Rozdz. 2 (s. 8–10, 13, 23, 32, 43), 3.
 - Ozga-Zieliński B., Walczykiewicz T. (red.) (2022). *Metody obliczania przepływu średniego niskiego
   SNQ*. IMGW-PIB, Warszawa.
   https://www.imgw.pl/sites/default/files/2022-01/imgw-pib-monografia-2022.01-metody-obliczania-przeplywu-sredniego-niskiego-sqn-calosc-min.pdf.
@@ -520,29 +520,23 @@ rozdział podaje, za którym źródłem z C.1 cytuje pracę, podano je w nawiasi
 - Brzezińska W., Marcinkowski P., Dolich A., Perz A.E., Maharjan A., Piniewski M., Kardel I., Loritz R.,
   Wrzesiński D. (2026). *CAMELS-PL: hydro-meteorological time series and landscape attributes for 869
   catchments in Poland*, wersja 2.1.0 [zbiór danych]. Zenodo, rekord 23275336, CC BY 4.0.
-  https://doi.org/10.5281/zenodo.23275336. Rozdz. 8 (przykład 8.8; przypisy pochodzenia danych
-  podaje rozdział pod listą źródeł).
+  https://doi.org/10.5281/zenodo.23275336. Rozdz. 8 (porównanie sygnatur, p. 8.7).
+- ČHMÚ. Otwarte dane (https://opendata.chmi.cz): przepływy i stany dobowe oraz przepływy godzinne wodowskazów
+  Vidnava (0-203-1-309000) i Mírovka (0-203-1-156000), temperatury dobowe stacji Šumperk (0-203-0-11705),
+  licencja CC BY 4.0 ([dane/README.md](dane/README.md)). Rozdz. 8, 9, 12.
 - GUGiK. Numeryczny model terenu (oczko 5 m, PL-1992, EVRF2007) i Baza Danych Obiektów
   Topograficznych BDOT10k, zasób Głównego Urzędu Geodezji i Kartografii, pobrane przez Hydrograf
   w październiku i listopadzie 2026 r.; dane przetworzone. Rozdz. 1, 12 (granica zlewni, drogi
   spływu i sieć rzeczna).
 - IMGW-PIB. Atlas PMAXTP (aplikacja, słowniczek i regulamin danych),
   https://klimat.imgw.pl/opady-maksymalne/; monografię atlasu podaje C.1 (Ozga-Zieliński red. 2022).
-  Rozdz. 2, 3.
+  Rozdz. 2, 12.
 - IMGW-PIB. Dane publiczne, dane hydrologiczne, opis `hydrologia_info_ogolne.txt` (rok hydrologiczny
   i półrocza) i opisy formatów.
   https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/dane_hydrologiczne/ (rozdział 9:
-  https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/). Dane przykładów: źródłem
-  pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy;
-  dane IMGW-PIB zostały przetworzone (regulamin: https://danepubliczne.imgw.pl/regulations).
-  Rozdz. 7, 8, 9.
+  https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/). Rozdz. 7, 8, 9.
 - IMGW-PIB. Jednolite serie danych (portal Klimat). https://klimat.imgw.pl. Rozdz. 11.
 - IMGW-PIB. Normy klimatyczne 1991–2020. https://klimat.imgw.pl. Rozdz. 11.
-- IMGW-PIB. Dane publiczne: dane hydrologiczne dobowe i półroczne wodowskazu Świerzawa na Kaczawie
-  (151150170), eksport Obserwatora z 19 listopada 2026 r. ([dane/README.md](dane/README.md)).
-  https://danepubliczne.imgw.pl/. Rozdz. 12.
-- IMGW-PIB. Dobowe sumy opadu posterunków opadowych i stacji synoptycznej Jelenia Góra (publiczne dane
-  IMGW-PIB, przez magazyn Obserwatora; [dane/README.md](dane/README.md)). Rozdz. 2.
 - IMGW-PIB. Rocznik Meteorologiczny 2025, rozdz. 1.1 (doba opadowa; plik PDF w katalogu „Roczniki”
   serwisu https://danepubliczne.imgw.pl). Rozdz. 2.
 

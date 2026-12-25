@@ -99,12 +99,16 @@ def test_the_catalog_is_not_empty():
 @pytest.mark.parametrize(("command", "index"), EXAMPLES)
 def test_human_summary_of_every_example(command, index, lang, capsys, tmp_path):
     example = _scratch_outputs(command, command.examples[index], tmp_path)
-    result = _api_envelope(command, example)["result"]
+    envelope = _api_envelope(command, example)
+    result = envelope["result"]
 
     code = main([*_arguments(command, example), "--lang", lang])
     out, err = capsys.readouterr()
 
-    assert (code, err) == (0, "")
+    assert code == 0
+    # stderr has the notices (AGI-1.4) and a batch's progress, nothing else
+    if command.name != "commands batch":
+        assert bool(err) == bool(envelope["notices"])
     assert out.endswith("\n") and not out.endswith("\n\n")
     lines = out.splitlines()
     schema = result.get("schema") if isinstance(result, dict) else None
@@ -115,8 +119,8 @@ def test_human_summary_of_every_example(command, index, lang, capsys, tmp_path):
         # The guide is the text itself, ready to be redirected into a file.
         assert out == result["text"].rstrip("\n") + "\n"
     elif schema == "hydrolog-report-generate/1" and result.get("markdown"):
-        # A report without a file is the text itself (the notices may follow it).
-        assert out.startswith(result["markdown"].rstrip("\n") + "\n")
+        # A report without a file is the text itself.
+        assert out == result["markdown"].rstrip("\n") + "\n"
     else:
         assert lines[0] == f"{command.name}: {command.summarize(lang)}"
     if schema == "hydrolog-view-attribution/1":

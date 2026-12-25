@@ -416,7 +416,7 @@ def test_a_main_stem_can_be_declared_for_the_network():
     with pytest.raises(InvalidParameterError) as kind:
         network.schematic(main_stem=[1])  # type: ignore[list-item]
     assert unknown.value.details["reason"] == "unknown_node"
-    assert kind.value.details["reason"] == "type"
+    assert kind.value.details["reason"] == "wrong_type"
 
 
 @pytest.mark.parametrize(("size", "seed", "fan_in", "deep"), SHAPES[::11])

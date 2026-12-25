@@ -150,7 +150,7 @@ opad efektywny, podaje się CN = 100. Wtedy retencja maksymalna i straty począt
 efektywny jest równy podanemu (rozdz. 3).
 
 ```sh
-hydrolog hydrograph generate --area-km2 7.2 --cn 100 --values 0,0,0,0,0,0,0,0,0,0,0,0,0.07,0.73,1.73,2.95,4.25,5.51,6.54,7.18,7.23,6.5,4.79,1.89 --timestep-min 60 --uh-model nash --nash-n 2.55 --nash-k-min 42
+hydrolog hydrograph generate --area-km2 7.2 --cn 100 --depths-mm 0,0,0,0,0,0,0,0,0,0,0,0,0.07,0.73,1.73,2.95,4.25,5.51,6.54,7.18,7.23,6.5,4.79,1.89 --timestep-min 60 --uh-model nash --nash-n 2.55 --nash-k-min 42
 ```
 
 | Czas od początku opadu [h] | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 |
@@ -513,7 +513,7 @@ punkt $(t_{pR}, q_{pR})$ krzywą gamma o objętości 1 mm (Asquith i Roussel 20
 
 <a id="spec-snyder_shape"></a>
 
-> **Hydrogram jednostkowy Snydera jako krzywa gamma o objętości 1 mm przechodząca przez kulminację** · Hydrolog, specyfikacja [`snyder_shape`](../FORMULAS.md#snyder_shape) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
+> **Hydrogram jednostkowy Snydera jako krzywa gamma o objętości 1 mm przechodząca przez kulminację** · Hydrolog, specyfikacja [`snyder_shape`](../FORMULAS.md#snyder_shape) · wersja wzoru 2 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
 >
 > $$
 > q(t) = q_{pR}\left[\frac{t}{t_{pR}}\,e^{1 - t/t_{pR}}\right]^K,\quad q_{pR}\,t_{pR}\,\Gamma(K)\left(\frac{e}{K}\right)^K = A \cdot 1\,\mathrm{mm},\quad \sum_k q_k\,\Delta t = A \cdot 1\,\mathrm{mm}
@@ -542,12 +542,12 @@ punkt $(t_{pR}, q_{pR})$ krzywą gamma o objętości 1 mm (Asquith i Roussel 20
 > | Warunek | Nazwa | Gdy nie jest spełniony | Źródło |
 > |---|---|---|---|
 > | wykładnik K krzywej o objętości 1 mm leży między 1e-12 a 1e12: qpR tpR / (A x 1 mm) między około 1e-12 a 4e5 | `root_bracketed` | odmowa obliczeń: wzór jest nieokreślony | (źr. 8) |
-> | siatka ma najwyżej milion rzędnych, a float64 przedstawia (T + dt) / tpR oraz, jako liczbę znormalizowaną, rzędną odpowiadającą 1 mm w jednym kroku, A x 1 mm / dt | `grid_representable` | odmowa obliczeń: wzór jest nieokreślony | (źr. 9) |
+> | siatka, do T, a co najmniej do 99,99 % objętości krzywej, ma najwyżej milion rzędnych, a float64 przedstawia jej długość podzieloną przez tpR oraz, jako liczbę znormalizowaną, rzędną odpowiadającą 1 mm w jednym kroku, A x 1 mm / dt | `grid_representable` | odmowa obliczeń: wzór jest nieokreślony | (źr. 9) |
 >
 > **Konwencje**
 >
 > - czasy od początku opadu, w min; rzędne w m³/s na mm
-> - rzędne to wartości krzywej w chwilach kroków, przeskalowane tak, by zawierały dokładnie 1 mm: próbkowanie i część poza T zmieniałyby objętość
+> - rzędne to wartości krzywej w chwilach kroków, przeskalowane tak, by zawierały dokładnie 1 mm do T, a co najmniej do 99,99 % objętości krzywej: próbkowanie zmieniałoby objętość; krótsze T ucina hydrogram, a nie podnosi go
 > - `SnyderUH` przyjmuje tpR i qpR ze specyfikacji `snyder` dla danego czasu trwania, a T, jeśli nie zostało podane, w chwili, w której krzywa osiąga 99,99 % swojej objętości, T = tpR P^-1(K + 1; 0,9999) / K, gdzie P to regularyzowana dolna niekompletna funkcja gamma
 >
 > **Założenia**
@@ -601,7 +601,7 @@ $t_{pR}$ = 6,60 + 1,0/2 = 7,10 h oraz $t_b$ ≈ 23,5 h ([ADR-0058](../decision
 przykładzie 5.1:
 
 ```sh
-hydrolog hydrograph generate --area-km2 45.3 --cn 100 --values 0,0,0,0,0,0,0,0,0,0,0,0,0,0.8,4,8.5,12.8,15.3,15,12,7.4,3.1,0.7,0 --timestep-min 60 --uh-model snyder --snyder-length-km 14.9 --snyder-centroid-length-km 7 --snyder-ct 1.65 --snyder-cp 0.565
+hydrolog hydrograph generate --area-km2 45.3 --cn 100 --depths-mm 0,0,0,0,0,0,0,0,0,0,0,0,0,0.8,4,8.5,12.8,15.3,15,12,7.4,3.1,0.7,0 --timestep-min 60 --uh-model snyder --snyder-length-km 14.9 --snyder-centroid-length-km 7 --snyder-ct 1.65 --snyder-cp 0.565
 ```
 
 Hydrolog daje kulminację 78,27 m³/s po 25 h, o 6,9 % wyższą niż 73,24 m³/s po 26 h w KZGW. Różnica
@@ -993,7 +993,7 @@ współczynniki zależą od kroku obliczeń. Dla potoku Niedźwiadka obie drogi 
 parametry:
 
 ```sh
-hydrolog uh nash --area-km2 7.2 --lutz-length-km 4.3 --lutz-centroid-length-km 2.7 --lutz-slope-m-per-m 0.03 --lutz-manning-n 0.025 --lutz-forest-pct 33.6 --timestep-min 60
+hydrolog uh nash --area-km2 7.2 --lutz-length-km 4.3 --lutz-centroid-length-km 2.7 --lutz-slope-m-per-m 0.03 --lutz-manning-n 0.025 --lutz-forest-percent 33.6 --timestep-min 60
 ```
 
 | Wielkość | KZGW (2017), przykład 6.2 | Hydrolog |
@@ -1010,7 +1010,7 @@ hydrogramu jednostkowego Hydrologu jest o 28 % wyższa. Dla długiego opadu z t
 różnica maleje: splot z parametrami Lutza Hydrologu
 
 ```sh
-hydrolog hydrograph generate --watershed '{"name":"Niedźwiadka km 3+450","area_km2":7.2,"flow_path_length_km":4.3,"flow_path_equal_area_slope_m_per_m":0.03,"Lc_km":2.7,"manning_n":0.025,"forest_pct":33.6}' --cn 100 --values 0,0,0,0,0,0,0,0,0,0,0,0,0.07,0.73,1.73,2.95,4.25,5.51,6.54,7.18,7.23,6.5,4.79,1.89 --timestep-min 60 --uh-model nash --nash-estimation lutz
+hydrolog hydrograph generate --watershed '{"name":"Niedźwiadka km 3+450","area_km2":7.2,"flow_path_length_km":4.3,"flow_path_equal_area_slope_m_per_m":0.03,"Lc_km":2.7,"manning_n":0.025,"forest_pct":33.6}' --cn 100 --depths-mm 0,0,0,0,0,0,0,0,0,0,0,0,0.07,0.73,1.73,2.95,4.25,5.51,6.54,7.18,7.23,6.5,4.79,1.89 --timestep-min 60 --uh-model nash --nash-estimation lutz
 ```
 
 daje kulminację 14,03 m³/s po 21 h, o 2,7 % więcej niż 13,66 m³/s źródła. Hydrolog świadomie
@@ -1109,7 +1109,7 @@ Kamiennik: $L$ = 15,88 km, $L_c$ = 6,76 km, $J_g$ = 0,00848, $n_M$ = 0,035, $U
 $W$ = 57,4 %:
 
 ```sh
-hydrolog uh nash --area-km2 37.22 --lutz-length-km 15.88 --lutz-centroid-length-km 6.76 --lutz-slope-m-per-m 0.00848 --lutz-manning-n 0.035 --lutz-urban-pct 1 --lutz-forest-pct 57.4 --timestep-min 10
+hydrolog uh nash --area-km2 37.22 --lutz-length-km 15.88 --lutz-centroid-length-km 6.76 --lutz-slope-m-per-m 0.00848 --lutz-manning-n 0.035 --lutz-urban-percent 1 --lutz-forest-percent 57.4 --timestep-min 10
 ```
 
 Hydrolog podaje $P_1$ = 0,1676, $t_p$ = 4,498 h, $u_p$ = 0,1382 1/h, $n$ = 3,587 i $K$ = 104,30 min
@@ -1132,7 +1132,7 @@ kroku $\Delta t$ powstaje z krzywej S.
 
 <a id="spec-clark"></a>
 
-> **Hydrogram jednostkowy Clarka dla czasu trwania opadu: krzywa czas–powierzchnia i zbiornik liniowy** · Hydrolog, specyfikacja [`clark`](../FORMULAS.md#clark) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
+> **Hydrogram jednostkowy Clarka dla czasu trwania opadu: krzywa czas–powierzchnia i zbiornik liniowy** · Hydrolog, specyfikacja [`clark`](../FORMULAS.md#clark) · wersja wzoru 2 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
 >
 > $$
 > \frac{A_t}{A} = 1{,}414\left(\frac{t}{t_c}\right)^{1{,}5},\ t \le \frac{t_c}{2};\quad O_i = O_{i-1} + \frac{\Delta t}{2R + \Delta t}\,(I_i + I_{i-1} - 2\,O_{i-1});\quad U_D(t) = \frac{S(t) - S(t - D)}{D}
@@ -1163,7 +1163,7 @@ kroku $\Delta t$ powstaje z krzywej S.
 > | Warunek | Nazwa | Gdy nie jest spełniony | Źródło |
 > |---|---|---|---|
 > | krok czasowy wynosi najwyżej dwukrotność stałej retencji, dt <= 2 R (z tolerancją 1e-9 · 2 R na zaokrąglenia): powyżej tej granicy poprzedni odpływ ma ujemną wagę (2 R - dt) / (2 R + dt), a rzędne oscylują poniżej 0 | `step_stable` | odmowa obliczeń: wzór jest nieokreślony | (źr. 8) |
-> | siatka ma najwyżej milion rzędnych | `length_bounded` | odmowa obliczeń: wzór jest nieokreślony | (źr. 9) |
+> | siatka, do T, a co najmniej do tc + 5 R, ma najwyżej milion rzędnych | `length_bounded` | odmowa obliczeń: wzór jest nieokreślony | (źr. 9) |
 > | float64 przedstawia jako liczby znormalizowane pierwszy odpływ ze zbiornika, C A(dt) / A, oraz 1 mm nad zlewnią na sekundę czasu D, A x 1 mm / D | `representable` | odmowa obliczeń: wzór jest nieokreślony | (źr. 10) |
 >
 > **Stałe**
@@ -1178,7 +1178,7 @@ kroku $\Delta t$ powstaje z krzywej S.
 > - czasy w min od początku opadu; rzędne w m³/s na mm
 > - krzywa czas–powierzchnia zlewni eliptycznej z HEC-HMS, z 1,414 zamiast pierwiastka z 2 (połówki spotykają się w 0,49992 i 0,50008, uskok 1,6e-4)
 > - zbiornik liczony metodą trapezów, O_i = O_i-1 + C (I_i + I_i-1 - 2 O_i-1), gdzie C = dt / (2 R + dt): to równanie HEC-HMS O_t = CA I_t + CB O_t-1 wraz z jego średnią z dwóch odpływów, z uśrednianiem przeniesionym z odpływu na dopływ, co daje ten sam wynik dla zbiornika startującego ze stanu spoczynku
-> - siatka kończy się w T (`ClarkIUH`: tc + 5 R + D), podczas gdy HEC-HMS zatrzymuje się przy 0,995 objętości; oba dzielą rzędne po transformacji przez ich objętość, sprowadzając ją do jednej jednostki
+> - siatka kończy się w T (`ClarkIUH`: tc + 5 R + D), podczas gdy HEC-HMS zatrzymuje się przy 0,995 objętości; oba dzielą rzędne po transformacji przez ich objętość, sprowadzając ją do jednej jednostki, tutaj liczoną do T, a co najmniej do tc + 5 R: krótsze T ucina hydrogram, a nie podnosi go
 > - hydrogram jednostkowy dla D z krzywej S, z S(t - D) interpolowanym liniowo między węzłami siatki: D nie musi być całkowitą wielokrotnością kroku, a D krótsze niż dt daje hydrogram dla D = dt
 > - R/tc poza przedziałem od 0,2 do 1,5 daje uwagę `outside_unverified_range` klasy `ClarkIUH` (`clark.r_tc_ratio`): żadne źródło nie publikuje tego przedziału, a polskie kalibracje dla Stobnicy dają od 1,7 do 2,3 (Wałęga i Cupak 2013)
 >
@@ -1296,43 +1296,38 @@ minucie, objętość 1,0000 mm. Wpływ $R$ na hydrogram projektowy pokazuje tab
 
 Łańcuch obliczeń dla Kamiennika w Świerzawie:
 
-- opad: maksymalny opad o czasie trwania 12 h (720 min) i prawdopodobieństwie przewyższenia
-  $p$ = 1 % z PMAXTP IMGW-PIB (metoda POT), 101,82 mm (rozdz. 2, przykład 2.3); hietogram Beta
-  o parametrach domyślnych (2; 5), krok 10 min;
+- opad: umowne 100 mm w ciągu 12 h (720 min) dla prawdopodobieństwa przewyższenia $p$ = 1 %
+  (rozdz. 2, przykład 2.3); hietogram Beta o parametrach domyślnych (2; 5), krok 10 min;
 - opad efektywny: SCS-CN, CN = 65, AMC II, $\lambda$ = 0,2; retencja maksymalna $S$ = 136,77 mm,
-  straty początkowe 27,35 mm, opad efektywny 26,25 mm, współczynnik odpływu 0,258 (rozdz. 3);
+  straty początkowe 27,35 mm, opad efektywny 25,20 mm, współczynnik odpływu 0,252 (rozdz. 3);
 - czas koncentracji (modele SCS i Clarka): Kerby–Kirpich, 208,63 min (rozdz. 4);
 - hydrogram jednostkowy: cztery modele z poprzednich punktów.
-
-Wysokość opadu pochodzi z PMAXTP: „Źródłem pochodzenia danych jest Instytut Meteorologii i
-Gospodarki Wodnej – Państwowy Instytut Badawczy. Dane Instytutu Meteorologii i Gospodarki Wodnej –
-Państwowego Instytutu Badawczego zostały przetworzone”.
 
 Polecenie dla modelu SCS (pozostałe różnią się opcjami modelu podanymi w tabeli):
 
 ```sh
-hydrolog hydrograph generate --watershed-file tests/fixtures/kamiennik.json --tc-method kerby_kirpich --hyetograph-type beta --total-mm 101.82 --duration-min 720 --timestep-min 10 --uh-model scs
+hydrolog hydrograph generate --watershed-file tests/fixtures/kamiennik.json --tc-method kerby_kirpich --hyetograph-type beta --total-mm 100 --duration-min 720 --timestep-min 10 --uh-model scs
 ```
 
 | Model hydrogramu jednostkowego | Opcje modelu | Kulminacja [m³/s] | Czas kulminacji od początku opadu | Objętość [m³] |
 |---|---|---|---|---|
-| SCS, $t_c$ Kerby–Kirpich | `--tc-method kerby_kirpich --uh-model scs` | 52,36 | 410 min (6 h 50 min) | 977 269 |
-| SCS, $t_c$ Kirpich (187,13 min) | `--tc-method kirpich --uh-model scs` | 54,23 | 400 min | 977 249 |
-| Snyder, $C_t$ 1,5, $C_p$ 0,6 | `--uh-model snyder --snyder-length-km 15.88 --snyder-centroid-length-km 6.76` | 25,20 | 670 min (11 h 10 min) | 977 074 |
-| Nash, parametry Lutza | `--uh-model nash --nash-estimation lutz` | 32,17 | 580 min (9 h 40 min) | 977 067 |
-| Clark, $R/t_c$ = 0,5 | `--tc-method kerby_kirpich --uh-model clark --clark-r-tc-ratio 0.5` | 47,14 | 450 min | 977 074 |
-| Clark, $R/t_c$ = 1 | `--tc-method kerby_kirpich --uh-model clark --clark-r-tc-ratio 1` | 35,82 | 490 min | 977 074 |
-| Clark, $R/t_c$ = 2 | `--tc-method kerby_kirpich --uh-model clark --clark-r-tc-ratio 2` | 24,15 | 540 min | 977 074 |
+| SCS, $t_c$ Kerby–Kirpich | `--tc-method kerby_kirpich --uh-model scs` | 50,33 | 410 min (6 h 50 min) | 938 166 |
+| SCS, $t_c$ Kirpich (187,13 min) | `--tc-method kirpich --uh-model scs` | 52,15 | 400 min | 938 146 |
+| Snyder, $C_t$ 1,5, $C_p$ 0,6 | `--uh-model snyder --snyder-length-km 15.88 --snyder-centroid-length-km 6.76` | 24,21 | 670 min (11 h 10 min) | 937 979 |
+| Nash, parametry Lutza | `--uh-model nash --nash-estimation lutz` | 30,90 | 590 min (9 h 50 min) | 937 972 |
+| Clark, $R/t_c$ = 0,5 | `--tc-method kerby_kirpich --uh-model clark --clark-r-tc-ratio 0.5` | 45,31 | 450 min | 937 979 |
+| Clark, $R/t_c$ = 1 | `--tc-method kerby_kirpich --uh-model clark --clark-r-tc-ratio 1` | 34,41 | 490 min | 937 979 |
+| Clark, $R/t_c$ = 2 | `--tc-method kerby_kirpich --uh-model clark --clark-r-tc-ratio 2` | 23,20 | 540 min | 937 979 |
 
-**Bilans objętości.** Opad efektywny 26,25 mm na 37,22 km² to 977 073 m³. Objętości odpływu różnią
+**Bilans objętości.** Opad efektywny 25,20 mm na 37,22 km² to 937 979 m³. Objętości odpływu różnią
 się od tej liczby najwyżej o 0,02 % (SCS: hydrogram jednostkowy zachowuje objętość 1,0002 mm, p. 5.3).
 Wszystkie modele dzielą więc tę samą wodę, a różnią się tylko tym, jak rozkładają ją w czasie.
-Wariant z czasem koncentracji Kirpicha daje uwagi `outside_applicability`: Kamiennik leży poza
-danymi, z których wyprowadzono ten wzór (rozdz. 4); Clark z $R/t_c$ = 2 — uwagę
-`outside_unverified_range`.
+Warianty z czasem koncentracji dają uwagi `outside_applicability`: Kamiennik leży poza danymi, z których
+wyprowadzono wzór Kirpicha, a jego stok jest stromszy niż stoki Kerby’ego (rozdz. 4); Clark z
+$R/t_c$ = 2 — uwagę `outside_unverified_range`.
 
-**Interpretacja.** Kulminacje różnią się dwukrotnie: od 24–25 m³/s (Snyder, Clark z dużym $R$) do
-52–54 m³/s (SCS). Rozstrzyga czas opóźnienia, który każdy model wyznacza inaczej: w modelu SCS
+**Interpretacja.** Kulminacje różnią się dwukrotnie: od 23–24 m³/s (Snyder, Clark z dużym $R$) do
+50–52 m³/s (SCS). Rozstrzyga czas opóźnienia, który każdy model wyznacza inaczej: w modelu SCS
 125 min ze wzoru na czas koncentracji, w modelu Clarka połowa $t_c$ plus $R$ (od 209 do 522 min
 zależnie od $R$), u Snydera 366 min, a w metodzie Lutza 374 min, oba z regionalnych regresji
 geometrii zlewni (Appalachy, południowo-zachodnie Niemcy). Dla zlewni niekontrolowanej żaden z
@@ -1348,16 +1343,16 @@ projektanta. Dobrą praktyką jest:
 
 **Czas trwania opadu.** Najwyższą kulminację daje opad o **czasie trwania krytycznym**, który
 znajduje się, licząc hydrogramy dla kilku czasów trwania tego samego prawdopodobieństwa (rozdz. 2,
-p. 2.5, pokazuje taki przegląd dla modelu SCS, także dla opadów krótszych niż 3 h). Wysokości opadu
-PMAXTP dla $p$ = 1 % i polecenia z odpowiednimi `--total-mm` i `--duration-min` dają:
+p. 2.5, pokazuje taki przegląd dla modelu SCS, także dla opadów krótszych niż 3 h). Wysokości umownej
+krzywej z przykładu 2.3 i polecenia z odpowiednimi `--total-mm` i `--duration-min` dają:
 
 | Czas trwania opadu [min] | Opad [mm] | Opad efektywny [mm] | SCS: kulminacja [m³/s] (czas [min]) | Nash–Lutz: kulminacja [m³/s] (czas [min]) |
 |---|---|---|---|---|
-| 180 | 65,58 | 8,35 | 28,23 (210) | 11,82 (350) |
-| 360 | 81,50 | 15,36 | 44,37 (280) | 21,12 (430) |
-| 720 | 101,82 | 26,25 | 52,36 (410) | 32,17 (580) |
-| 1080 | 116,56 | 35,22 | 51,97 (530) | 37,19 (730) |
-| 1440 | 128,58 | 43,05 | 49,86 (640) | 39,18 (850) |
+| 180 | 63,0 | 7,37 | 24,95 (210) | 10,43 (350) |
+| 360 | 79,4 | 14,35 | 41,50 (280) | 19,73 (430) |
+| 720 | 100,0 | 25,20 | 50,33 (410) | 30,90 (590) |
+| 1080 | 114,5 | 33,92 | 50,12 (530) | 35,86 (730) |
+| 1440 | 126,0 | 41,34 | 47,96 (650) | 37,66 (860) |
 
 Dla modelu SCS opad 12-godzinny daje największą kulminację spośród sprawdzonych czasów trwania —
 jest praktycznie krytyczny; dla metody Lutza kulminacja rośnie jeszcze przy 24 h. Czas krytyczny zależy

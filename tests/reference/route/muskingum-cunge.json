@@ -1,6 +1,6 @@
 {
   "command": "route muskingum-cunge",
-  "computation_version": 6,
+  "computation_version": 7,
   "cases": [
     {
       "name": "example-1-without-output",
@@ -135,15 +135,30 @@
         "notices": [
           {
             "level": "info",
-            "code": "timestep_refined"
+            "code": "timestep_refined",
+            "details": {
+              "timestep_min": 10.0,
+              "substeps": 2,
+              "substep_min": 5.0,
+              "rise_steps": 6,
+              "minimum_rise_steps": 10,
+              "subreaches": null,
+              "storage_constant_min": null,
+              "maximum_timestep_min": null,
+              "minimum_flow_m3_per_s": null,
+              "maximum_flow_m3_per_s": null
+            }
           },
           {
             "level": "info",
-            "code": "tail_extended"
+            "code": "tail_extended",
+            "details": {
+              "extension_min": 80.0
+            }
           }
         ]
       },
-      "sha256": "4ea3728bb09b8511421dd1270a8989c3800000bbc29f8518d1b4bd540f09bd2e",
+      "sha256": "978239eb4ae4d9e519e8f4bb71b17d9a68d55f75f10ddc707e1bf67940287849",
       "iterative": "scipy.optimize.brentq (xtol and rtol 4 eps on ln y): the normal depth of the Muskingum-Cunge reach by Manning's equation (routing.formulas.manning._log_depth)"
     },
     {
@@ -180,7 +195,7 @@
           345,
           360
         ],
-        "discharge_m3s": [
+        "discharge_m3_per_s": [
           4.0,
           4.61,
           6.41,
@@ -371,11 +386,14 @@
         "notices": [
           {
             "level": "info",
-            "code": "tail_extended"
+            "code": "tail_extended",
+            "details": {
+              "extension_min": 510.0
+            }
           }
         ]
       },
-      "sha256": "b8a1fd53cb07282a70d65f6d8fef7521a1b4e6ef58907217de608eff247eca3b"
+      "sha256": "be3a9685b5ee85460bd2e3a88e05a66ed866efd8fbdac4468a90c6d1feff2224"
     },
     {
       "name": "geometry-reference-discharge",
@@ -385,7 +403,7 @@
         "manning_n": 0.035,
         "bottom_width_m": 12.0,
         "side_slope_m_per_m": 2.0,
-        "reference_discharge_m3s": 50.0,
+        "reference_discharge_m3_per_s": 50.0,
         "times_min": [
           0,
           10,
@@ -396,7 +414,7 @@
           60,
           70
         ],
-        "discharge_m3s": [
+        "discharge_m3_per_s": [
           0,
           10,
           40,
@@ -502,19 +520,41 @@
         "notices": [
           {
             "level": "info",
-            "code": "timestep_refined"
+            "code": "timestep_refined",
+            "details": {
+              "timestep_min": 10.0,
+              "substeps": 4,
+              "substep_min": 2.5,
+              "rise_steps": 3,
+              "minimum_rise_steps": 10,
+              "subreaches": null,
+              "storage_constant_min": null,
+              "maximum_timestep_min": null,
+              "minimum_flow_m3_per_s": null,
+              "maximum_flow_m3_per_s": null
+            }
           },
           {
             "level": "info",
-            "code": "subreaches_adjusted"
+            "code": "subreaches_adjusted",
+            "details": {
+              "length_m": 8000.0,
+              "preferred_step_m": 774.2319467115244,
+              "preferred_subreaches": 11,
+              "subreaches": 8,
+              "step_m": 1000.0
+            }
           },
           {
             "level": "info",
-            "code": "tail_extended"
+            "code": "tail_extended",
+            "details": {
+              "extension_min": 170.0
+            }
           }
         ]
       },
-      "sha256": "01b57ea677824ca621b27e93d794b48a90960d4bc7e71ee1fc8246adea1425bd",
+      "sha256": "75f578fa7556883b4b5bbb908d1f91f854b639f5dcfa7b138c97d527dd645caf",
       "iterative": "scipy.optimize.brentq (xtol and rtol 4 eps on ln y): the normal depth of the Muskingum-Cunge reach by Manning's equation (routing.formulas.manning._log_depth)"
     },
     {
@@ -533,7 +573,7 @@
           60,
           70
         ],
-        "discharge_m3s": [
+        "discharge_m3_per_s": [
           0,
           10,
           40,
@@ -549,7 +589,7 @@
           "code": "validation_error",
           "details": {
             "option": "bottom_width_m",
-            "reason": "one_of",
+            "reason": "missing_option",
             "groups": [
               [
                 "manning_n",
@@ -569,7 +609,7 @@
           }
         }
       },
-      "sha256": "f2cb85afb77ea6462ea2f429f208cc2ea88127d50fa6bccec684a0d1168c2be9"
+      "sha256": "b70759197b1fc1410b8ccd215235b1e86f28b992c7dd5190cf241a3b1357b642"
     },
     {
       "name": "celerity-input-file-output",
@@ -632,19 +672,41 @@
         "notices": [
           {
             "level": "info",
-            "code": "timestep_refined"
+            "code": "timestep_refined",
+            "details": {
+              "timestep_min": 10.0,
+              "substeps": 2,
+              "substep_min": 5.0,
+              "rise_steps": 6,
+              "minimum_rise_steps": 10,
+              "subreaches": null,
+              "storage_constant_min": null,
+              "maximum_timestep_min": null,
+              "minimum_flow_m3_per_s": null,
+              "maximum_flow_m3_per_s": null
+            }
           },
           {
             "level": "info",
-            "code": "subreaches_adjusted"
+            "code": "subreaches_adjusted",
+            "details": {
+              "length_m": 15000.0,
+              "preferred_step_m": 983.3333333333334,
+              "preferred_subreaches": 16,
+              "subreaches": 10,
+              "step_m": 1500.0
+            }
           },
           {
             "level": "info",
-            "code": "tail_extended"
+            "code": "tail_extended",
+            "details": {
+              "extension_min": 420.0
+            }
           }
         ]
       },
-      "sha256": "57c6bdcc968977556a073608b25021bc76be1990b1482a4e450312f154650aac"
+      "sha256": "a31487aaf6094e835b96d5d048e82c57b868b932de08f55eda858e109359e66f"
     }
   ]
 }

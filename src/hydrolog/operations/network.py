@@ -359,7 +359,7 @@ def network_stats(
         path, records = _file_records(segments_file)
     else:
         if isinstance(segments, str) or not isinstance(segments, Sequence):
-            _fail(None, "expected a list of segment objects", reason="type")
+            _fail(None, "expected a list of segment objects", reason="wrong_type")
         records = segments
     segment_list, rows = _build_segments(records, path)
     network = StreamNetwork(segment_list, area_km2=area_km2)

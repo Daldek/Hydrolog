@@ -379,7 +379,7 @@ class TestInvariants:
             assert command.effects.network is False, command.name  # ADR-0083
 
     def test_a_command_with_check_is_its_own_check_and_the_others_have_none(self):
-        """Every writing command plans itself; ``gui serve`` plans where it serves."""
+        """Every writing command plans itself, and no other command plans."""
         for command in COMMANDS:
             options = {o.name for o in command.options}
             if command.writes:
@@ -392,8 +392,7 @@ class TestInvariants:
                 assert command.option("check").type == "boolean"
             else:
                 assert command.check is None
-        planning = [c.name for c in COMMANDS if c.check and not c.writes]
-        assert planning == ["gui serve"]
+        assert [c.name for c in COMMANDS if c.check and not c.writes] == []
 
     def test_errors_are_the_registry_codes_that_hydrolog_uses(self):
         assert set(ERROR_CODES) <= REGISTRY_CODES
@@ -479,6 +478,8 @@ def test_a_command_removed_in_0_15_0_is_an_unknown_command(capsys):
     code = main(["stats", "flood-frequency", "--values", "1,2,3", "--json"])
 
     document = json.loads(capsys.readouterr().err)
-    assert code == 3
-    assert (document["schema"], document["code"]) == ("hydrolog-error/1", "not_found")
+    assert code == 2
+    assert document["schema"] == "hydrolog-error/1"
+    assert document["code"] == "validation_error"
+    assert document["details"]["reason"] == "unknown_command"
     assert document["details"]["command"] == "stats flood-frequency"

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from hydrolog._warnings import LagInterpolated
 from hydrolog.routing._checks import positive
 from hydrolog.routing.formulas.lag import lag_route
 from hydrolog.routing.hydrograph import Hydrograph
@@ -66,11 +67,12 @@ class LagReach(Reach):
         notices: list[RoutingNotice] = []
         if run.lag_fraction > 0.0:
             notices.append(
-                RoutingNotice(
-                    "lag_interpolated",
-                    f"The lag of {self.lag_min:g} min is {run.lag_steps:g} time steps "
-                    f"of {inflow.timestep_min:g} min, not a whole number: the shifted "
-                    "ordinates are interpolated linearly, which flattens sharp peaks.",
+                RoutingNotice.of(
+                    LagInterpolated(
+                        lag_min=self.lag_min,
+                        lag_steps=run.lag_steps,
+                        timestep_min=inflow.timestep_min,
+                    )
                 )
             )
         return ReachRun(

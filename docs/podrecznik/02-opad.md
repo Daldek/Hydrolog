@@ -301,75 +301,65 @@ umowną, dla której średnia granic równa się oszacowanemu opadowi pasa ([ADR
 
 Krigingu (metody geostatystycznej) Hydrolog nie liczy.
 
-### Przykład 2.1. Kamiennik, doba opadowa 13 września 2024 r.
+### Przykład 2.1. Opad dobowy w zlewni Kamiennika (dane umowne)
 
-W połowie września 2024 r. niż genueński „Boris” przyniósł na Dolny Śląsk wielodniowe ulewy. Doba opadowa
-z datą 13 września (od 13 IX 06 UTC do 14 IX 06 UTC) dała na posterunkach wokół zlewni Kamiennika wysokości
-z tabeli. Posterunek Świerzawa leży przy przekroju zamykającym; pozostałe — 9–15 km od granicy zlewni.
-Posterunek Kaczorów nie ma wartości z tej doby i nie wchodzi do obliczeń.
+Pięć posterunków A–E i ich wysokości opadu z jednej doby przyjęto do przykładu: nie są to pomiary. Rzeczywiste są
+granica i położenie zlewni. Posterunek A leży przy przekroju zamykającym, B w zlewni, a pozostałe do 6,5 km od jej
+granicy. Szósty posterunek, F, nie ma wartości z tej doby i nie wchodzi do obliczeń.
 
-| Posterunek lub stacja (kod IMGW-PIB) | x [m] | y [m] | $P$ [mm] |
+| Posterunek | x [m] | y [m] | $P$ [mm] |
 |---|---|---|---|
-| Świerzawa (251150360) | 281 862 | 354 619 | 105,5 |
-| Bolków (250160030) | 296 162 | 343 800 | 87,4 |
-| Jawor (251160290) | 302 720 | 358 943 | 85,0 |
-| Twardocice (251150280) | 272 312 | 363 228 | 78,6 |
-| Ciechanowice (250150130) | 287 372 | 337 721 | 84,8 |
-| Jelenia Góra, stacja synoptyczna (350150500) | 274 287 | 341 954 | 81,3 |
+| A | 281 900 | 354 600 | 60 |
+| B | 289 500 | 352 500 | 84 |
+| C | 292 500 | 357 500 | 72 |
+| D | 284 000 | 360 000 | 54 |
+| E | 296 000 | 347 500 | 66 |
 
 Współrzędne są w układzie PL-1992 (x — na wschód, y — na północ). Plik
-[`dane/kamiennik_opad_2024-09-13.csv`](dane/kamiennik_opad_2024-09-13.csv) zawiera te wartości w formacie
-polecenia `precip areal`; jego pochodzenie opisuje [`dane/README.md`](dane/README.md). Polecenia uruchamia się
-z katalogu głównego repozytorium Hydrologa.
+[`dane/kamiennik_opad_umowny.csv`](dane/kamiennik_opad_umowny.csv) zawiera te wartości w formacie
+polecenia `precip areal`. Polecenia uruchamia się z katalogu głównego repozytorium Hydrologa.
 
-**Średnia arytmetyczna** sześciu posterunków:
+**Średnia arytmetyczna** pięciu posterunków:
 
 ```sh
-hydrolog precip areal --method arithmetic --stations-file docs/podrecznik/dane/kamiennik_opad_2024-09-13.csv
+hydrolog precip areal --method arithmetic --gauges-file docs/podrecznik/dane/kamiennik_opad_umowny.csv
 ```
 
-daje 87,10 mm.
+daje 67,20 mm.
 
 **Wieloboki Thiessena.** Pola wieloboków w zlewni policzono w GIS z granicy zlewni wyznaczonej przez
-Hydrograf (37,2234 km²): wielobok Świerzawy obejmuje 37,0004 km², Jaworu 0,2161 km², Bolkowa 0,0069 km²,
-pozostałe posterunki leżą za daleko, by ich wieloboki sięgały zlewni.
+Hydrograf (37,2234 km²): wielobok B obejmuje 20,8510 km², A 9,7839 km², C 4,5257 km², D 2,0628 km²; E leży
+za daleko, by jego wielobok sięgał zlewni.
 
 ```sh
-hydrolog precip areal --method thiessen --stations-file docs/podrecznik/dane/kamiennik_opad_2024-09-13.csv --polygon-areas-km2 '{"Świerzawa":37.0004,"Jawor":0.2161,"Bolków":0.0069,"Twardocice":0,"Ciechanowice":0,"Jelenia Góra":0}'
+hydrolog precip areal --method thiessen --gauges-file docs/podrecznik/dane/kamiennik_opad_umowny.csv --polygon-areas-km2 '{"A":9.7839,"B":20.851,"C":4.5257,"D":2.0628,"E":0}'
 ```
 
-Wynik: 105,38 mm; waga Świerzawy wynosi 99,4 %, Jaworu 0,6 %.
+Wynik: 74,57 mm; waga posterunku B wynosi 56,0 %, A 26,3 %, C 12,2 %, D 5,5 %.
 
 **IDW na siatce.** Środki 39 kwadratów siatki kilometrowej układu PL-1992 leżące w zlewni, wykładnik
 domyślny (ramka):
 
 ```sh
-hydrolog precip areal --method idw --stations-file docs/podrecznik/dane/kamiennik_opad_2024-09-13.csv --grid-x 290500,287500,288500,289500,290500,284500,285500,286500,287500,288500,289500,290500,282500,283500,284500,285500,286500,287500,288500,289500,290500,291500,292500,283500,284500,285500,286500,287500,288500,289500,290500,291500,292500,283500,284500,285500,286500,292500,284500 --grid-y 351500,352500,352500,352500,352500,353500,353500,353500,353500,353500,353500,353500,354500,354500,354500,354500,354500,354500,354500,354500,354500,354500,354500,355500,355500,355500,355500,355500,355500,355500,355500,355500,355500,356500,356500,356500,356500,356500,357500
+hydrolog precip areal --method idw --gauges-file docs/podrecznik/dane/kamiennik_opad_umowny.csv --grid-x 290500,287500,288500,289500,290500,284500,285500,286500,287500,288500,289500,290500,282500,283500,284500,285500,286500,287500,288500,289500,290500,291500,292500,283500,284500,285500,286500,287500,288500,289500,290500,291500,292500,283500,284500,285500,286500,292500,284500 --grid-y 351500,352500,352500,352500,352500,353500,353500,353500,353500,353500,353500,353500,354500,354500,354500,354500,354500,354500,354500,354500,354500,354500,354500,355500,355500,355500,355500,355500,355500,355500,355500,355500,355500,356500,356500,356500,356500,356500,357500
 ```
 
-Wynik: 97,14 mm. Z wykładnikiem 1 (`--power 1`) ten sam rachunek daje 92,21 mm, z wykładnikiem 4 —
-101,70 mm. W samym środku ciężkości zlewni (x = 287 695 m, y = 354 663 m):
+Wynik: 71,93 mm. Z wykładnikiem 1 (`--power 1`) ten sam rachunek daje 70,08 mm, z wykładnikiem 4 —
+73,11 mm. W samym środku ciężkości zlewni (x = 287 695 m, y = 354 663 m):
 
 ```sh
-hydrolog precip areal --method idw --stations-file docs/podrecznik/dane/kamiennik_opad_2024-09-13.csv --target-x 287695 --target-y 354663
+hydrolog precip areal --method idw --gauges-file docs/podrecznik/dane/kamiennik_opad_umowny.csv --target-x 287695 --target-y 354663
 ```
 
-IDW daje 97,05 mm, a Świerzawa ma w nim wagę 60,7 %.
+IDW daje 75,08 mm, a posterunek B ma w nim wagę 57,3 %.
 
-**Jak czytać wyniki.** Trzy metody dały dla tej samej doby od 87,10 do 105,38 mm, czyli różnią się o 21 %.
-Rozrzut nie mówi, która metoda jest lepsza, tylko jak rzadka jest sieć: jedyny posterunek przy zlewni stoi w
-jej najniższym punkcie, a pozostałe leżą poza nią. Wieloboki Thiessena oddają całą zlewnię Świerzawie,
-średnia arytmetyczna równo traktuje posterunki odległe o kilkanaście kilometrów, a IDW leży między nimi i
-zależy od wykładnika. Opadu w górnej części zlewni, wyżej położonej, żadna z metod nie zna. Taką niepewność
-zmniejszają dopiero dane radarowe, dodatkowe posterunki albo — w obliczeniach projektowych — atlas PMAXTP,
-który podaje wartości dla każdego punktu kraju (p. 2.3).
-
-Dla porównania z wartościami projektowymi: dobowa suma w Świerzawie (105,5 mm) leży w PMAXTP (metoda POT,
-punkt przekroju Kamiennika, 1440 min) między wartością dla 3 % (104,27 mm) a dla 2 % (113,32 mm). Obie
-wartości są w tablicy punktu, którą pobiera polecenie z przykładu 2.3.
-
-Ponieważ doba stała obejmuje nie więcej opadu niż najbardziej deszczowe 24 godziny tego zdarzenia, jego
-największa suma 24-godzinna była zapewne rzadsza.
+**Jak czytać wyniki.** Trzy metody dały dla tej samej doby od 67,20 do 74,57 mm, czyli różnią się o 11 %.
+Rozrzut nie mówi, która metoda jest lepsza, tylko jak rzadka jest sieć. Średnia arytmetyczna traktuje równo
+posterunek w zlewni i posterunek E, odległy od niej o 6,5 km. Wieloboki Thiessena oddają ponad połowę zlewni
+posterunkowi B, a IDW leży między nimi i zależy od wykładnika. Opadu w częściach zlewni bez posterunku żadna
+z metod nie zna. Taką niepewność zmniejszają dopiero dane radarowe albo dodatkowe posterunki. W obliczeniach
+projektowych nie liczy się opadu jednej doby, tylko bierze wysokość o zadanym prawdopodobieństwie z atlasu, który
+podaje ją dla każdego punktu kraju (p. 2.3).
 
 ### Przykład 2.2. Izohiety (Chow, Maidment i Mays 1988, rys. 3.4.3c)
 
@@ -388,7 +378,7 @@ Hydrolog daje 27,91 mm; podręcznik — 27,9 mm.
 
 - **Współrzędne w stopniach** zamiast w układzie metrycznym: odległości IDW i wieloboki Thiessena są wtedy
   zniekształcone (stopień długości geograficznej jest w Polsce o ok. 35–40 % krótszy od stopnia szerokości).
-- **Brak wartości wzięty za zero**: posterunek bez pomiaru (Kaczorów w przykładzie 2.1) trzeba pominąć i
+- **Brak wartości wzięty za zero**: posterunek bez pomiaru (F w przykładzie 2.1) trzeba pominąć i
   przeliczyć wieloboki bez niego, a nie wpisywać 0 mm.
 - **Pola wieloboków, które nie sumują się do pola zlewni**, np. z pominiętym wielobokiem posterunku spoza
   zlewni. Hydrolog dzieli przez sumę podanych pól, więc pominięty wielobok po cichu zmienia wagi pozostałych.
@@ -458,45 +448,34 @@ Obserwatora niesie też wiersze przypisania, które regulamin danych PMAXTP każ
 źródło danych, informację o ich przetworzeniu i monografię; trzeba je przenieść do obliczeń, w których
 wysokość zostanie użyta (opcja `--attribution`).
 
-### Przykład 2.3. Opady projektowe w przekroju Kamiennika
+### Przykład 2.3. Opady projektowe Kamiennika (wysokości umowne)
 
-Punkt przekroju zamykającego (51,01544° N, 15,88984° E), metoda POT:
+Tablicę własnego punktu pobierzesz tak (tu przekrój zamykający Kamiennika, metoda POT):
 
 ```sh
 obserwator pmaxtp fetch --latitude 51.01544 --longitude 15.88984 --method POT --json
 ```
 
-Dla czasu trwania 720 min i $p$ = 1 % tablica pobrana w listopadzie 2026 r. podaje kwantyl 101,82 mm; błąd
-estymacji `rb` wynosi w niej 28,08 mm, a górna granica `sg` — 129,90 mm. Wartość projektowa jest więc
-obarczona niepewnością rzędu jednej czwartej. IMGW-PIB może przeliczać atlas, więc pobrana dziś wartość może
-się nieznacznie różnić.
+Podręcznik nie przedrukowuje wartości atlasu: korzysta się z nich na warunkach IMGW-PIB, a edycje atlasu się
+zmieniają. Dalsze przykłady używają wysokości umownych, dobranych tak, żeby rachunek dał się powtórzyć bez
+atlasu. **Nie są to opady projektowe Kamiennika i nie nadają się do projektu.** Dla $p$ = 1 % krzywa
+wysokość–czas trwania to $h(D) = 100\,(D/720)^{1/3}$, zaokrąglone do 0,1 mm:
 
-Pozostałe wartości tabeli to kwantyle z tej samej tablicy i z tablicy metody AMP (`--method AMP`):
+| $D$ [min] | 5 | 10 | 15 | 30 | 45 | 60 | 90 | 120 | 180 | 360 | 720 | 1080 | 1440 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| $h$ [mm] | 19,1 | 24,0 | 27,5 | 34,7 | 39,7 | 43,7 | 50,0 | 55,0 | 63,0 | 79,4 | 100,0 | 114,5 | 126,0 |
 
-| $p$ | Metoda | 15 min | 60 min | 180 min | 720 min | 1440 min |
-|---|---|---|---|---|---|---|
-| 99 % | POT | 9,67 | 14,57 | 20,24 | 30,67 | 37,68 |
-| 99 % | AMP | 4,33 | 6,52 | 9,79 | 16,30 | 20,29 |
-| 50 % | POT | 12,65 | 18,55 | 26,04 | 39,92 | 49,53 |
-| 50 % | AMP | 10,07 | 15,94 | 22,70 | 35,93 | 44,86 |
-| 1 % | POT | 29,80 | 46,28 | 65,58 | 101,82 | 128,58 |
-| 1 % | AMP | 28,50 | 43,99 | 63,04 | 99,10 | 124,27 |
+Dla czasu trwania 720 min i kilku prawdopodobieństw, z umowną górną granicą przedziału ufności:
 
-**Jak czytać tabelę.** Przy $p$ = 1 % metody różnią się o kilka procent (720 min: 101,82 i 99,10 mm), przy
-50 % — o 10–20 %, a przy 99 % wartości AMP są mniej więcej o połowę mniejsze. Wynika to z budowy ciągów: ciąg AMP ma
-jedną wartość z każdego roku, także z lat bez dużych opadów, więc jego dolny ogon schodzi nisko; ciąg POT
-zbiera wszystkie duże opady. Dla prawdopodobieństw bliskich 100 % (opady występujące prawie co roku) różnica
-jest więc największa, co tłumaczy zalecenie IMGW-PIB. Stosunek $h(5)/h(60)$ dla $p$ = 1 % wynosi tu
-21,02/46,28 = 0,45: pięciominutowy fragment deszczu godzinnego niesie prawie połowę jego sumy, co ma
-znaczenie dla deszczu Eulera typu II.
+| $p$ | 10 % | 2 % | 1 % | 0,5 % | 0,1 % |
+|---|---|---|---|---|---|
+| kwantyl [mm] | 60 | 88 | 100 | 112 | 140 |
+| górna granica [mm] | 66 | 106 | 125 | 146 | 185 |
 
-Dane PMAXTP: „Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut
-Badawczy, dane pochodzą ze strony https://klimat.imgw.pl/opady-maksymalne”; „Dane Instytutu Meteorologii i
-Gospodarki Wodnej – Państwowego Instytutu Badawczego pochodzące ze strony
-https://klimat.imgw.pl/opady-maksymalne zostały przetworzone”; „Modele probabilistyczne opadów maksymalnych o
-określonym czasie trwania i prawdopodobieństwie przewyższenia – Projekt PMAXTP”, red. Bogdan Ozga-Zieliński,
-Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy, Warszawa 2022. Regulamin danych
-PMAXTP: https://klimat.imgw.pl/opady-maksymalne.
+**Jak czytać tabelę.** Kwantyl 100 mm z górną granicą 125 mm ma niepewność rzędu jednej czwartej; w tablicy
+atlasu odpowiadają im `ks` i `sg`. Im mniejsze prawdopodobieństwo, tym szerszy przedział. Stosunek
+$h(5)/h(60)$ wynosi tu 19,1/43,7 = 0,44: pięciominutowy fragment deszczu godzinnego niesie prawie połowę jego
+sumy, co ma znaczenie dla deszczu Eulera typu II.
 
 ### Typowe błędy
 
@@ -519,7 +498,7 @@ zawiera całą sumę
 krokiem 10 min zostanie odrzucony:
 
 ```sh
-hydrolog precip hyetograph --hyetograph-type block --total-mm 36.58 --duration-min 45 --timestep-min 10
+hydrolog precip hyetograph --hyetograph-type block --total-mm 39.7 --duration-min 45 --timestep-min 10
 ```
 
 kończy się błędem `validation_error` z powodem `not_multiple`. Do wersji 0.8.1 Hydrolog mieścił wtedy całą
@@ -594,13 +573,13 @@ zwykle niższe kulminacje niż deszcze ze szczytem.
 
 <!-- /spec:block_hyetograph -->
 
-**Przykład.** Deszcz projektowy Kamiennika (101,82 mm, 720 min) z krokiem 10 min:
+**Przykład.** Deszcz projektowy Kamiennika (umowne 100 mm, 720 min, p. 2.3) z krokiem 10 min:
 
 ```sh
-hydrolog precip hyetograph --hyetograph-type block --total-mm 101.82 --duration-min 720 --timestep-min 10
+hydrolog precip hyetograph --hyetograph-type block --total-mm 100 --duration-min 720 --timestep-min 10
 ```
 
-daje 72 kroki po 1,4142 mm, czyli 8,485 mm/h.
+daje 72 kroki po 1,3889 mm, czyli 8,333 mm/h.
 
 ### Hietogram trójkątny (Yen i Chow)
 
@@ -765,10 +744,10 @@ nie ma źródła.
 **Przykład.** Deszcz projektowy Kamiennika:
 
 ```sh
-hydrolog precip hyetograph --hyetograph-type beta --total-mm 101.82 --duration-min 720 --timestep-min 10 --alpha 2 --beta 5
+hydrolog precip hyetograph --hyetograph-type beta --total-mm 100 --duration-min 720 --timestep-min 10 --alpha 2 --beta 5
 ```
 
-Największy krok (140–150 min) zawiera 3,47 mm, czyli 20,85 mm/h; po 12 godzinach ostatnie kroki są
+Największy krok (140–150 min) zawiera 3,41 mm, czyli 20,47 mm/h; po 12 godzinach ostatnie kroki są
 praktycznie zerowe.
 
 ### Deszcz Eulera typu II (ATV-DVWK-A 118)
@@ -912,18 +891,18 @@ Bloki [mm]: 1,74; 2,33; 3,68; **8,48**; 1,41; 1,18; 1,03; 0,91; 0,82; 0,75; 0,69
 (15–20 min) to $h(5)$ = 8,48 mm, czyli 101,76 mm/h; monografia liczy natężenie z niezaokrągloną wysokością i
 podaje 101,71 mm/h. Przyrosty krzywej (kolumna Δh tabeli 4.6) są te same.
 
-**Przykład 2.5. Kamiennik, 60 min, $p$ = 1 %.** Krzywa z PMAXTP (przykład 2.3) do 60 min:
+**Przykład 2.5. Kamiennik, 60 min, $p$ = 1 %.** Umowna krzywa z przykładu 2.3 do 60 min:
 
 ```sh
-hydrolog precip hyetograph --hyetograph-type euler_ii --duration-min 60 --timestep-min 5 --depth-duration-mm '{"5":21.02,"10":26.19,"15":29.8,"30":37.13,"45":42.24,"60":46.28}'
+hydrolog precip hyetograph --hyetograph-type euler_ii --duration-min 60 --timestep-min 5 --depth-duration-mm '{"5":19.1,"10":24,"15":27.5,"30":34.7,"45":39.7,"60":43.7}'
 ```
 
 | Krok [min] | 0–5 | 5–10 | 10–15 | **15–20** | 20–25 | 25–30 | 30–35 | 35–40 | 40–45 | 45–50 | 50–55 | 55–60 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| $P_j$ [mm] | 3,04 | 3,61 | 5,17 | **21,02** | 2,36 | 1,93 | 1,94 | 1,68 | 1,48 | 1,48 | 1,34 | 1,22 |
+| $P_j$ [mm] | 2,99 | 3,50 | 4,90 | **19,10** | 2,32 | 1,89 | 1,90 | 1,65 | 1,45 | 1,46 | 1,33 | 1,21 |
 
-Suma to $h(60)$ = 46,28 mm, blok szczytowy to $h(5)$ = 21,02 mm (252,24 mm/h), a trzy bloki kończące się
-szczytem zawierają $h(15)$ = 29,80 mm. Blok 30–35 min jest nieco większy od bloku 25–30 min: na granicy
+Suma to $h(60)$ = 43,7 mm, blok szczytowy to $h(5)$ = 19,1 mm (229,2 mm/h), a trzy bloki kończące się
+szczytem zawierają $h(15)$ = 27,5 mm. Blok 30–35 min jest nieco większy od bloku 25–30 min: na granicy
 punktów tablicy (30 min) zmienia się nachylenie interpolowanej krzywej, a Hydrolog nie sortuje przyrostów.
 Krzywą można też podać plikiem: `--depth-duration-file` przyjmuje CSV z kolumnami `duration_min` i `depth_mm`
 albo JSON; wiersze przypisania zapisane w pliku przechodzą do wyniku.
@@ -940,26 +919,26 @@ przed szczytem.
 
 ### Porównanie kształtów na Kamienniku
 
-Ten sam deszcz (101,82 mm, 720 min, krok 10 min), czas koncentracji metodą Kerby'ego–Kirpicha (208,63 min,
+Ten sam deszcz (100 mm, 720 min, krok 10 min), czas koncentracji metodą Kerby'ego–Kirpicha (208,63 min,
 rozdz. 4), straty SCS-CN dla CN 65 (rozdz. 3) i hydrogram jednostkowy SCS (rozdz. 5):
 
 ```sh
-hydrolog hydrograph generate --watershed-file tests/fixtures/kamiennik.json --tc-method kerby_kirpich --hyetograph-type beta --total-mm 101.82 --duration-min 720 --alpha 2 --beta 5 --timestep-min 10
-hydrolog hydrograph generate --watershed-file tests/fixtures/kamiennik.json --tc-method kerby_kirpich --hyetograph-type block --total-mm 101.82 --duration-min 720 --timestep-min 10
-hydrolog hydrograph generate --watershed-file tests/fixtures/kamiennik.json --tc-method kerby_kirpich --hyetograph-type triangular --total-mm 101.82 --duration-min 720 --peak-position 0.5 --timestep-min 10
-hydrolog hydrograph generate --watershed-file tests/fixtures/kamiennik.json --tc-method kerby_kirpich --hyetograph-type euler_ii --duration-min 720 --depth-duration-mm '{"5":21.02,"10":26.19,"15":29.8,"30":37.13,"45":42.24,"60":46.28,"90":52.64,"120":57.68,"180":65.58,"360":81.5,"720":101.82}' --timestep-min 10
+hydrolog hydrograph generate --watershed-file tests/fixtures/kamiennik.json --tc-method kerby_kirpich --hyetograph-type beta --total-mm 100 --duration-min 720 --alpha 2 --beta 5 --timestep-min 10
+hydrolog hydrograph generate --watershed-file tests/fixtures/kamiennik.json --tc-method kerby_kirpich --hyetograph-type block --total-mm 100 --duration-min 720 --timestep-min 10
+hydrolog hydrograph generate --watershed-file tests/fixtures/kamiennik.json --tc-method kerby_kirpich --hyetograph-type triangular --total-mm 100 --duration-min 720 --peak-position 0.5 --timestep-min 10
+hydrolog hydrograph generate --watershed-file tests/fixtures/kamiennik.json --tc-method kerby_kirpich --hyetograph-type euler_ii --duration-min 720 --depth-duration-mm '{"5":19.1,"10":24,"15":27.5,"30":34.7,"45":39.7,"60":43.7,"90":50,"120":55,"180":63,"360":79.4,"720":100}' --timestep-min 10
 ```
 
 | Hietogram | $Q_{max}$ [m³/s] | Czas do kulminacji [h:min] |
 |---|---|---|
-| Beta (2; 5) | 52,36 | 6:50 |
-| trójkątny, $r$ = 0,5 | 48,34 | 10:10 |
-| Euler typu II | 45,62 | 5:50 |
-| blokowy | 42,21 | 12:40 |
+| Beta (2; 5) | 50,33 | 6:50 |
+| trójkątny, $r$ = 0,5 | 46,54 | 10:10 |
+| Euler typu II | 42,07 | 6:00 |
+| blokowy | 40,80 | 12:40 |
 
-Opad efektywny (26,25 mm) i objętość odpływu bezpośredniego (ok. 977 tys. m³) są te same: przy stratach
-SCS-CN zależą od sumy, nie od kształtu. Kulminacja zmienia się o ok. 24 % (od 42,21 do 52,36 m³/s), a czas
-do niej — o prawie siedem godzin. Deszcz blokowy rozkłada opad równo na 12 godzin i daje najniższą,
+Opad efektywny (25,20 mm) i objętość odpływu bezpośredniego (ok. 938 tys. m³) są te same: przy stratach
+SCS-CN zależą od sumy, nie od kształtu. Kulminacja zmienia się o ok. 23 % (od 40,80 do 50,33 m³/s), a czas
+do niej — o ponad sześć i pół godziny. Deszcz blokowy rozkłada opad równo na 12 godzin i daje najniższą,
 najpóźniejszą falę. Deszcz Eulera typu II ma najwyższe natężenie, ale w jednym kroku (koło czwartej
 godziny), po którym zostają już tylko małe bloki; zlewnia o czasie koncentracji ok. 3,5 h rozkłada tak
 krótki impuls na kilka godzin. Beta (2; 5) daje przez kilka godzin natężenia bliskie maksimum i przy
@@ -970,39 +949,36 @@ stratach SCS-CN to ona tworzy tu najwyższą falę.
 Krytyczny czas trwania to ten, który daje największą kulminację (rozdz. 4, p. 4.1). Metodyka KZGW (2017,
 s. 105) podaje za DVWK (1984) przedział od $t_c$ do $2\,t_c$, co dla Kamiennika (Kerby–Kirpich, 208,63 min)
 oznacza ok. 3,5–7 h. Ten przedział zakłada jednak stały współczynnik odpływu. Przy stratach SCS-CN trzeba go
-sprawdzić obliczeniem: hydrogram dla kolejnych czasów trwania PMAXTP przy $p$ = 1 % (POT, przykład 2.3),
+sprawdzić obliczeniem: hydrogram dla kolejnych czasów trwania umownej krzywej $p$ = 1 % (przykład 2.3),
 z tym samym kształtem Beta (2; 5) i krokiem 10 min, np.
 
 ```sh
-hydrolog hydrograph generate --watershed-file tests/fixtures/kamiennik.json --tc-method kerby_kirpich --hyetograph-type beta --total-mm 81.5 --duration-min 360 --alpha 2 --beta 5 --timestep-min 10
+hydrolog hydrograph generate --watershed-file tests/fixtures/kamiennik.json --tc-method kerby_kirpich --hyetograph-type beta --total-mm 79.4 --duration-min 360 --alpha 2 --beta 5 --timestep-min 10
 ```
 
 (z `--total-mm` i `--duration-min` z kolejnych wierszy tabeli):
 
 | $D$ [min] | $P$ [mm] | Opad efektywny [mm] | $Q_{max}$ [m³/s] | Czas do kulminacji [h:min] |
 |---|---|---|---|---|
-| 60 | 46,28 | 2,30 | 8,16 | 2:40 |
-| 90 | 52,64 | 3,95 | 13,92 | 2:50 |
-| 120 | 57,68 | 5,50 | 19,22 | 3:00 |
-| 180 | 65,58 | 8,35 | 28,23 | 3:30 |
-| 360 | 81,50 | 15,36 | 44,37 | 4:40 |
-| 720 | 101,82 | 26,25 | 52,36 | 6:50 |
-| 1080 | 116,56 | 35,22 | 51,97 | 8:50 |
-| 1440 | 128,58 | 43,05 | 49,86 | 10:40 |
+| 60 | 43,7 | 1,75 | 6,20 | 2:40 |
+| 90 | 50,0 | 3,22 | 11,36 | 2:50 |
+| 120 | 55,0 | 4,65 | 16,24 | 3:00 |
+| 180 | 63,0 | 7,37 | 24,95 | 3:30 |
+| 360 | 79,4 | 14,35 | 41,50 | 4:40 |
+| 720 | 100,0 | 25,20 | 50,33 | 6:50 |
+| 1080 | 114,5 | 33,92 | 50,12 | 8:50 |
+| 1440 | 126,0 | 41,34 | 47,96 | 10:50 |
 
 Największą kulminację daje deszcz 720-minutowy, a 1080-minutowy niewiele mniejszą. Przyczyną są straty
 początkowe metody SCS-CN (rozdz. 3): przy CN 65 pierwsze 27,35 mm deszczu nie daje odpływu, więc deszcz
-godzinny o wysokości 46,28 mm daje tylko 2,30 mm opadu efektywnego. Dłuższy deszcz ma większą sumę i
+godzinny o wysokości 43,7 mm daje tylko 1,75 mm opadu efektywnego. Dłuższy deszcz ma większą sumę i
 większą jej część ponad stratami. Dopóki opad efektywny rośnie szybciej, niż rozciąga się w czasie,
 kulminacja rośnie; powyżej ok. 12 h przeważa rozciągnięcie deszczu i kulminacja maleje. Przedział DVWK jest
 więc punktem wyjścia, nie wynikiem: krytyczny czas trwania trzeba sprawdzić w tym samym modelu, w którym
 liczy się wezbranie.
 
-**Deszcz projektowy dalszych rozdziałów** to zatem: PMAXTP, metoda POT, punkt przekroju Kamiennika,
-$p$ = 1 %, czas trwania 720 min, 101,82 mm, hietogram Beta (2; 5) z krokiem 10 min, bez redukcji obszarowej.
-To ten sam deszcz, którego używa przykład z instrukcji Hydrologa.
-
-Dane PMAXTP: jak w przykładzie 2.3.
+**Deszcz projektowy dalszych rozdziałów** to zatem umowna wysokość 100 mm dla $p$ = 1 % i czasu trwania 720 min
+(przykład 2.3), hietogram Beta (2; 5) z krokiem 10 min, bez redukcji obszarowej.
 
 ## Źródła
 
@@ -1040,10 +1016,9 @@ Dane PMAXTP: jak w przykładzie 2.3.
 - WMO (2009). *Manual on Estimation of Probable Maximum Precipitation (PMP)*. WMO-No. 1045, Geneva.
   https://library.wmo.int/viewer/35708
 
-Dane: IMGW-PIB, dobowe sumy opadu posterunków opadowych i stacji synoptycznej Jelenia Góra (publiczne dane
-IMGW-PIB, przez magazyn Obserwatora; [dane/README.md](dane/README.md)); IMGW-PIB, Rocznik Meteorologiczny
-2025, rozdz. 1.1 (doba opadowa; plik PDF w katalogu „Roczniki” serwisu https://danepubliczne.imgw.pl);
-PMAXTP (wyżej).
+Dane: posterunki i wysokości opadu w przykładach 2.1, 2.3 i 2.5 są umowne ([dane/README.md](dane/README.md)). Doba
+opadowa: IMGW-PIB, Rocznik Meteorologiczny 2025, rozdz. 1.1 (plik PDF w katalogu „Roczniki” serwisu
+https://danepubliczne.imgw.pl).
 
 Dokumenty Hydrologa: [ADR-0083](../decisions/0083-a-design-rainfall-takes-a-typed-depth.md) (wysokość opadu projektowego podaje użytkownik),
 [ADR-0042](../decisions/0042-the-euler-type-ii-storm-from-a-depth-duration-curve.md) (deszcz Eulera typu II),

@@ -1,6 +1,7 @@
 # 0034. A public GUI: the regulamin, the request limit, the access log, daily totals, „Zgłoś uwagę” without contact, sessions without a cookie
 
-- Status: accepted
+- Status: superseded by [ADR-0089](0089-the-web-gui-leaves-hydrolog.md) (2026-12-24): the page and what a public one
+  needs are Latarnik's
 - Date: 2026-11-13
 - Amends: [ADR-0004](0004-settings-and-config-show.md) (two settings), [ADR-0014](0014-web-gui-enters-the-scope.md)
   (the session of the private API), [ADR-0016](0016-gui-feedback-and-data-dir.md) (the report and its file),

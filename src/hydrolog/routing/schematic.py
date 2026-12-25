@@ -136,7 +136,7 @@ def _declared(main_stem: str | Sequence[str] | None) -> list[str]:
     if not all(isinstance(item, str) for item in main_stem):
         raise InvalidParameterError(
             "The main stem is a node id or a list of node ids",
-            details={"reason": "type", "field": "main_stem"},
+            details={"reason": "wrong_type", "field": "main_stem"},
         )
     return list(main_stem)
 
@@ -284,8 +284,8 @@ def network_schematic(
     InvalidParameterError
         With ``details.reason`` ``result_mismatch`` (``result`` is not the result of
         this network), ``unknown_node`` or ``main_stem_not_a_path``
-        (``details.node_id``), or ``type`` (``main_stem`` is not a string or a list of
-        strings).
+        (``details.node_id``), or ``wrong_type`` (``main_stem`` is not a string or a
+        list of strings).
 
     Warns
     -----
@@ -417,8 +417,8 @@ def structure_schematic(
         If the structure is wrong, with the reasons of
         :func:`~hydrolog.routing.document.read_structure` and ``details.node_id``;
         with ``details.reason`` ``unknown_node`` or ``main_stem_not_a_path``
-        (``details.node_id``), or ``type`` (``main_stem`` is not a string or a list of
-        strings).
+        (``details.node_id``), or ``wrong_type`` (``main_stem`` is not a string or a
+        list of strings).
 
     Examples
     --------

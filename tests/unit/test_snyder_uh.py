@@ -208,7 +208,7 @@ class TestSnyderUHWidth:
             uh.width_at_percent(percent)
 
         assert caught.value.details["option"] == "percent"
-        assert caught.value.details["reason"] == "choice"
+        assert caught.value.details["reason"] == "not_allowed"
         assert caught.value.details["allowed"] == [50, 75]
 
 

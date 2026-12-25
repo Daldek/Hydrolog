@@ -46,7 +46,7 @@ class TableProblem:
     option : str
         The option the problem belongs to: ``"times_min"`` or ``"discharge_m3s"``.
     reason : str
-        ``type``, ``length_mismatch``, ``too_short``, ``not_finite``,
+        ``wrong_type``, ``length_mismatch``, ``too_short``, ``not_finite``,
         ``not_increasing``, ``irregular_step`` or ``negative``.
     message : str
         English description.
@@ -82,11 +82,14 @@ def check_table(
     """
     if times_min.ndim != 1:
         return TableProblem(
-            "times_min", "type", "times_min must be a flat list of numbers", {}
+            "times_min", "wrong_type", "times_min must be a flat list of numbers", {}
         )
     if discharge_m3s.ndim != 1:
         return TableProblem(
-            "discharge_m3s", "type", "discharge_m3s must be a flat list of numbers", {}
+            "discharge_m3s",
+            "wrong_type",
+            "discharge_m3s must be a flat list of numbers",
+            {},
         )
     n_times, n_values = len(times_min), len(discharge_m3s)
     if n_times != n_values:

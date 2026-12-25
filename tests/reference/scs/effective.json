@@ -57,7 +57,7 @@
       "name": "example-3",
       "options": {
         "cn": 72,
-        "values": [
+        "depths_mm": [
           2.5,
           5.0,
           12.5,
@@ -258,7 +258,7 @@
       "name": "error-negative-value",
       "options": {
         "cn": 72,
-        "values": [
+        "depths_mm": [
           2.5,
           -5.0,
           12.5
@@ -268,15 +268,15 @@
         "error": {
           "code": "validation_error",
           "details": {
-            "option": "values",
-            "reason": "minimum",
+            "option": "depths_mm",
+            "reason": "out_of_range",
             "index": 1,
             "minimum": 0,
             "value": -5.0
           }
         }
       },
-      "sha256": "cebe6e37b75287b53c470bd395e90b7de1ff102c59c32e4605ab7cbbaa8e3379"
+      "sha256": "7a329669f84eae76dd881ccb42dd1eb4bf03850c12814b1d855dfbe7433dfee6"
     },
     {
       "name": "error-file-negative-value",

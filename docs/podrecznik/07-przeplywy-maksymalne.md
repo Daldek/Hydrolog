@@ -18,7 +18,7 @@ Analizę liczy [Statystyk](https://github.com/Daldek/Statystyk), narzędzie rodz
 szeregów czasowych, poleceniem `statystyk series frequency`:
 
 ```sh
-statystyk series frequency --half-year-file polrocza.csv --return-periods 2,10,50,100,200,1000
+statystyk series frequency --half-year-file polrocza.csv --return-periods-years 2,10,50,100,200,1000
 statystyk series frequency --input-file przeplywy_dobowe.csv --value-column Q --date-column date --min-year-days 366
 statystyk series frequency --input-file maksima.csv --value-column Qmax --fit-method all --confidence-level 0.95,0.68
 ```
@@ -189,8 +189,8 @@ niej lata i zmierzone wezbrania, a traci tę pewność (rozdział 8, p. 8.1).
 
 Średnia dobowa spłaszcza kulminację, tym bardziej, im szybciej reaguje zlewnia. Polska metodyka
 (KZGW 2017) definiuje przepływ maksymalny roczny jako najwyższą w roku wartość przepływu chwilowego lub
-dobowego, a w praktyce posługuje się kulminacjami. W małych zlewniach różnica jest duża; na Kaczawie
-w Świerzawie pokazuje ją rozdział 12 (p. 12.2). Polecenia Statystyka czytają oba rodzaje danych:
+dobowego, a w praktyce posługuje się kulminacjami. W małych zlewniach różnica jest duża; na Vidnavce
+w Vidnavie pokazuje ją rozdział 12 (p. 12.2). Polecenia Statystyka czytają oba rodzaje danych:
 `--half-year-file` (charakterystyki półroczne IMGW-PIB w eksporcie Obserwatora), `--input-file`
 z `--date-column` (szereg dobowy), a także gotowe maksima roczne (`--values` albo `--input-file` bez
 `--date-column`).

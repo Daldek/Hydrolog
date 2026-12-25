@@ -173,10 +173,17 @@ def _time_area(ratio: NDArray[np.float64]) -> NDArray[np.float64]:
     return np.where(tau <= 0.5, rising, falling)
 
 
-def _count(x: Values) -> int | None:
-    """Return the number of ordinates, or None beyond a million or float64."""
+def _whole_length(x: Values) -> float:
+    """Return the length the volume is counted to: T, at least tc + 5 R."""
+    return max(
+        x.real("total_duration_min"), _default_length(x.real("tc_min"), x.real("r_min"))
+    )
+
+
+def _count(x: Values, length_min: float) -> int | None:
+    """Return the ordinates of a length, or None beyond a million or float64."""
     try:
-        count = max(math.ceil(x.real("total_duration_min") / x.real("timestep_min")), 1)
+        count = max(math.ceil(length_min / x.real("timestep_min")), 1)
     except OverflowError:  # a quotient of inf
         return None
     return count + 1 if count < MAX_ORDINATES else None
@@ -190,7 +197,7 @@ def _step_stable(x: Values) -> bool:
 
 def _length_bounded(x: Values) -> bool:
     """Return whether the precondition length_bounded holds."""
-    return _count(x) is not None
+    return _count(x, _whole_length(x)) is not None
 
 
 def _volume_m3(area_km2: float) -> float:
@@ -214,10 +221,12 @@ def _iuh(x: Values) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
 
     The translation hydrograph is the increment of the time-area curve over each step,
     routed through the linear reservoir on the trapezoid rule and divided by its
-    volume: the response to one unit of rainfall in one step [1/min].
+    volume: the response to one unit of rainfall in one step [1/min], to the length
+    the volume is counted to.
     """
     step = x.real("timestep_min")
-    times = np.arange(cast(int, _count(x)), dtype=np.float64) * step
+    count = cast(int, _count(x, _whole_length(x)))
+    times = np.arange(count, dtype=np.float64) * step
     inflow = np.diff(_time_area(times / x.real("tc_min")), prepend=0.0)
     # a step accepted within 1e-9 above 2 R weighs the reservoir as 2 R: no negative
     # weight of the previous outflow from the rounding of 2 R
@@ -236,11 +245,13 @@ def _hydrograph(x: Values) -> dict[str, object]:
         S(t_i) - S(t_i - D) = dt (c_i+1 - c_i-m+1) + rem u_i-m,
 
     with c and u 0 before the grid: the D-hour unit hydrograph is that over D, in
-    m³/s per mm. Written so, a D much shorter than the step loses no digits.
+    m³/s per mm. Written so, a D much shorter than the step loses no digits. A T
+    before the end of the response cuts the ordinates, which keep their values.
     """
     times, units = _iuh(x)
     step, duration = x.real("timestep_min"), x.real("duration_min")
-    count = times.size
+    count = cast(int, _count(x, x.real("total_duration_min")))
+    times, units = times[:count], units[:count]
     ratio = duration / step
     whole = count if not ratio < count else math.floor(ratio)
     remainder = duration - whole * step if whole < count else 0.0
@@ -552,7 +563,8 @@ CLARK: Final = FormulaSpec(
             name="length_bounded",
             cls="precondition",
             check=_length_bounded,
-            text="the grid has at most a million ordinates",
+            text="the grid, to T and at least to tc + 5 R, has at most a million "
+            "ordinates",
             source=ORDINATES_SOURCE,
             satisfied={"timestep_min": 10.0},
             violated={"timestep_min": 1.0e-4},
@@ -636,7 +648,7 @@ CLARK: Final = FormulaSpec(
         "calibrated on gauged floods (HEC-HMS), and the sources give no error "
         "statistic"
     ),
-    formula_version=1,
+    formula_version=2,
     status="oracle only",
     conventions=(
         "times in min from the beginning of the rainfall; ordinates in m3/s per mm",
@@ -653,7 +665,9 @@ CLARK: Final = FormulaSpec(
         ),
         (
             "the grid ends at T (ClarkIUH: tc + 5 R + D), where HEC-HMS stops at 0.995 "
-            "of the volume; both divide the routed ordinates by their volume, one unit"
+            "of the volume; both divide the routed ordinates by their volume, one "
+            "unit, here to T and at least to tc + 5 R: a shorter T cuts the hydrograph "
+            "and does not raise it"
         ),
         (
             "the unit hydrograph of D from the S-curve, S(t - D) read linearly between "

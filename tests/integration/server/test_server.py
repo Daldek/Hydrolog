@@ -139,7 +139,8 @@ def test_route_network_answers_its_schematic_inline_as_the_file_of_the_cli(
     example = next(dict(e) for e in command.examples if e.get("include_schematic"))
     target = tmp_path / "net.svg"
     TOOL.run_command(
-        command, {**example, "include_schematic": False, "schematic": str(target)}
+        command,
+        {**example, "include_schematic": False, "schematic_output": str(target)},
     )
 
     answer = client.post(command.rest.path, json=example)

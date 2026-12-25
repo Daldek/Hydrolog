@@ -269,10 +269,10 @@ def rainfall_from_document(document: object) -> RainfallSource:
     Raises
     ------
     InvalidParameterError
-        With ``details.reason`` ``type`` (not an object), ``missing_field`` (no
+        With ``details.reason`` ``wrong_type`` (not an object), ``missing_field`` (no
         ``kind``), ``unknown_kind`` (``value`` and ``allowed``), or the reason that
-        the class gives (``unknown_field``, ``missing_field``, ``minimum``...), with
-        ``details.field``.
+        the class gives (``unknown_field``, ``missing_field``, ``out_of_range``...),
+        with ``details.field``.
     """
     fields = as_object(document, "The rainfall")
     kind = required(
@@ -359,7 +359,7 @@ class DesignStorm:
             raise InvalidParameterError(
                 "The shape of a design storm must be a Hyetograph, not "
                 f"{type(hyetograph).__name__}",
-                details={"option": "hyetograph", "reason": "type"},
+                details={"option": "hyetograph", "reason": "wrong_type"},
             )
         self._hyetograph = hyetograph
 
@@ -580,7 +580,7 @@ class RainfallSeries:
     Raises
     ------
     InvalidParameterError
-        If a depth is not valid (``details.reason`` ``too_short``, ``type``,
+        If a depth is not valid (``details.reason`` ``too_short``, ``wrong_type``,
         ``not_finite``, ``negative``, with ``details.index``) or the step is not.
 
     Examples

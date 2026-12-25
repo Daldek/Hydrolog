@@ -1,17 +1,31 @@
 """Pytest configuration and shared fixtures."""
 
 import os
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import pytest
 from szkarpawa import config_path
 
 from hydrolog.nogat_formulas import register_profiles
+from tests import user_directories
+
+# The directories of this machine's user, whose server may run beside the tests, are out
+# of the reach of the tests and of the programs they start.
+user_directories.isolate("HYDROLOG")
 
 # The Hypothesis profiles of Nogat CMP-6.9: `gate` (50 derandomized examples) unless
 # HYPOTHESIS_PROFILE names `ci` (1,000) or `nightly` (20,000).
 register_profiles()
+
+
+@pytest.fixture(autouse=True)
+def user_directories_untouched() -> Iterator[None]:
+    """Fail the test that reached for the user's own directories, even caught."""
+    yield
+    found = user_directories.touched[:]
+    user_directories.touched.clear()
+    assert found == []
 
 
 @pytest.fixture
@@ -39,8 +53,13 @@ def _isolated_environment(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> No
         if name.startswith(("HYDROLOG_", "NOGAT_")):
             monkeypatch.delenv(name)
     monkeypatch.setenv("NOGAT_CONFIG", str(tmp_path / "absent.toml"))
-    for name in ("XDG_CONFIG_HOME", "LOCALAPPDATA"):  # the key files
+    # The key files. On Windows, Tuga reads LOCALAPPDATA and platformdirs asks the
+    # system unless its own variable is set: both have to name the same directory.
+    homes = ("XDG_CONFIG_HOME", "LOCALAPPDATA", "WIN_PD_OVERRIDE_LOCAL_APPDATA")
+    for name in homes:
         monkeypatch.setenv(name, str(tmp_path / "config"))
+    for kind in ("data", "cache", "state"):
+        monkeypatch.setenv(f"XDG_{kind.upper()}_HOME", str(tmp_path / "user" / kind))
 
 
 @pytest.fixture

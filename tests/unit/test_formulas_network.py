@@ -17,7 +17,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 from szkarpawa import recording_formulas
-from szkarpawa.testing.formulas import ERRORS
+from szkarpawa.testing.formulas import ERRORS, strategies
 
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.network import OrderingMethod, StreamNetwork, StreamSegment
@@ -44,7 +44,6 @@ from hydrolog.nogat_formulas import (
     load_cases,
     range_cases,
     run_case,
-    strategies,
     type_cases,
 )
 from hydrolog.tool import TOOL

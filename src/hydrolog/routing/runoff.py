@@ -221,7 +221,7 @@ def _choice(option: str, value: object, allowed: Sequence[str]) -> str:
     if not isinstance(value, str) or value not in allowed:
         raise _option_error(
             option,
-            "choice",
+            "not_allowed",
             f"Option {option!r}: {shown(value)} is not one of {', '.join(allowed)}",
             allowed=list(allowed),
             value=shown(value),
@@ -257,7 +257,7 @@ def watershed_from_document(document: object) -> WatershedParameters:
     Raises
     ------
     InvalidParameterError
-        With ``details.reason`` ``type``, ``unknown_field``, ``missing_field``
+        With ``details.reason`` ``wrong_type``, ``unknown_field``, ``missing_field``
         (``details.missing``) or the reason of the value, and ``details.field``.
     """
     fields = as_object(document, "The watershed")
@@ -297,7 +297,7 @@ def watershed_from_document(document: object) -> WatershedParameters:
             fail(
                 f"{name} must be {'a string' if kind is str else 'a finite number'}, "
                 f"got {shown(value)}",
-                reason="type",
+                reason="wrong_type",
                 field=name,
                 value=shown(value),
             )
@@ -322,7 +322,7 @@ def runoff_from_document(document: object) -> RunoffModel:
     Raises
     ------
     InvalidParameterError
-        With ``details.reason`` ``type`` (not an object), ``missing_field`` (no
+        With ``details.reason`` ``wrong_type`` (not an object), ``missing_field`` (no
         ``model``), ``unknown_model`` (``value`` and ``allowed``), or the reason that
         the class gives, with ``details.field``.
     """
@@ -414,14 +414,13 @@ class CurveNumberRunoff:
     Raises
     ------
     InvalidParameterError
-        With ``details.option`` and ``details.reason``: ``choice`` (``uh_model``,
+        With ``details.option`` and ``details.reason``: ``not_allowed`` (``uh_model``,
         ``amc``, ``tc_method``, ``nash_estimation``), ``conflict`` (``tc_min`` with
         ``tc_method``, ``nash_estimation`` with ``nash_n`` or ``nash_k_min``),
         ``not_applicable`` (a field of another ``uh_model``, or a time of concentration
-        for a model that has none), ``required`` (a field that the model needs; for
-        ``nash`` without an estimation ``nash_n`` first), ``one_of`` (the two Clark
-        fields), or the reason of a value (``type``, ``exclusive_minimum``,
-        ``maximum``...).
+        for a model that has none), ``missing_option`` (a field that the model needs;
+        for ``nash`` without an estimation ``nash_n`` first), ``one_of`` (the two Clark
+        fields), or the reason of a value (``wrong_type``, ``out_of_range``...).
 
     Examples
     --------
@@ -550,7 +549,7 @@ class CurveNumberRunoff:
                 if name not in self._uh:
                     raise _option_error(
                         name,
-                        "required",
+                        "missing_option",
                         f"Option {name!r} is required when uh_model is {model!r}",
                         "Give nash_n and nash_k_min, or nash_estimation (lutz) to "
                         "estimate them from the watershed."
@@ -612,17 +611,17 @@ class CurveNumberRunoff:
         Raises
         ------
         InvalidParameterError
-            With ``details.reason`` ``type`` (not a ``WatershedParameters``),
+            With ``details.reason`` ``wrong_type`` (not a ``WatershedParameters``),
             ``missing_field`` (``details.field`` ``cn``, or ``details.missing`` the
             fields of the formula or of the estimation, which also gives
-            ``details.method``), ``minimum`` (a CN below 1), or the reason of a field
-            that the estimation refuses (``maximum`` on ``Lc_km`` longer than the
-            flow path).
+            ``details.method``), ``out_of_range`` (a CN below 1), or the reason of a
+            field that the estimation refuses (``out_of_range`` on ``Lc_km`` longer than
+            the flow path).
         """
         if not isinstance(watershed, WatershedParameters):
             raise _option_error(
                 "watershed",
-                "type",
+                "wrong_type",
                 "The watershed must be a WatershedParameters, not "
                 f"{type(watershed).__name__}",
             )
@@ -636,7 +635,7 @@ class CurveNumberRunoff:
             raise InvalidParameterError(
                 f"The curve number must be at least 1, got {watershed.cn:g}",
                 details={
-                    "reason": "minimum",
+                    "reason": "out_of_range",
                     "field": "cn",
                     "minimum": 1,
                     "value": watershed.cn,

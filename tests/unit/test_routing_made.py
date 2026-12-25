@@ -267,7 +267,7 @@ class TestTheRainBelongsToTheSubcatchment:
 
         error = refused(lambda: RoutingNetwork(outlet, rainfall="heavy"))
         assert (error.details["reason"], error.details["field"]) == (
-            "type",
+            "wrong_type",
             "rainfall",
         )
         for value in (0.0, -5.0):
@@ -276,7 +276,7 @@ class TestTheRainBelongsToTheSubcatchment:
             )
             assert (error.details["option"], error.details["reason"]) == (
                 "timestep_min",
-                "exclusive_minimum",
+                "out_of_range",
             )
 
 
@@ -513,13 +513,16 @@ class TestWhatItRefuses:
 
         error = refused(lambda: Subcatchment("A", **arguments))
 
-        assert (error.details["reason"], error.details["field"]) == ("type", field)
+        assert (error.details["reason"], error.details["field"]) == (
+            "wrong_type",
+            field,
+        )
 
     def test_a_hydrograph_of_another_class_is_refused(self):
         error = refused(lambda: Subcatchment("A", [0.0, 1.0]))
 
         assert (error.details["reason"], error.details["field"]) == (
-            "type",
+            "wrong_type",
             "hydrograph",
         )
 
@@ -662,7 +665,7 @@ class TestTheDocument:
             (
                 {},
                 made_node("A", rainfall={**RAIN, "total_mm": -5}),
-                "exclusive_minimum",
+                "out_of_range",
                 {"node_id": "A", "option": "rainfall.total_mm"},
             ),
             (
@@ -680,7 +683,7 @@ class TestTheDocument:
             (
                 {},
                 made_node("A", runoff={"model": "curve-number", "tc_min": -1}),
-                "exclusive_minimum",
+                "out_of_range",
                 {"node_id": "A", "option": "runoff.tc_min"},
             ),
             (
@@ -712,13 +715,13 @@ class TestTheDocument:
             (
                 {"timestep_min": -2},
                 made_node("A", rainfall=RAIN),
-                "exclusive_minimum",
+                "out_of_range",
                 {"option": "timestep_min"},
             ),
             (
                 {"timestep_min": "fast"},
                 made_node("A", rainfall=RAIN),
-                "type",
+                "wrong_type",
                 {"option": "timestep_min"},
             ),
             (

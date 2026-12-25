@@ -154,23 +154,23 @@ class TestWhatItRefuses:
     @pytest.mark.parametrize(
         ("fields", "option", "reason"),
         [
-            ({"uh_model": "gamma"}, "uh_model", "choice"),
-            ({"amc": "IV"}, "amc", "choice"),
-            ({"tc_method": "rule-of-thumb"}, "tc_method", "choice"),
-            ({"tc_min": 0.0}, "tc_min", "exclusive_minimum"),
-            ({"tc_min": "long"}, "tc_min", "type"),
-            ({"ia_coefficient": 0.0}, "ia_coefficient", "exclusive_minimum"),
-            ({"ia_coefficient": 1.5}, "ia_coefficient", "maximum"),
+            ({"uh_model": "gamma"}, "uh_model", "not_allowed"),
+            ({"amc": "IV"}, "amc", "not_allowed"),
+            ({"tc_method": "rule-of-thumb"}, "tc_method", "not_allowed"),
+            ({"tc_min": 0.0}, "tc_min", "out_of_range"),
+            ({"tc_min": "long"}, "tc_min", "wrong_type"),
+            ({"ia_coefficient": 0.0}, "ia_coefficient", "out_of_range"),
+            ({"ia_coefficient": 1.5}, "ia_coefficient", "out_of_range"),
             ({"tc_min": 10.0, "tc_method": "kirpich"}, "tc_method", "conflict"),
             (
                 {"uh_model": "nash", "nash_n": 3.0},
                 "nash_k_min",
-                "required",
+                "missing_option",
             ),
             (
                 {"uh_model": "nash", "nash_n": 3.0, "nash_k_min": -1.0},
                 "nash_k_min",
-                "exclusive_minimum",
+                "out_of_range",
             ),
             (
                 {"uh_model": "nash", "nash_n": 3.0, "nash_k_min": 50.0, "tc_min": 60.0},
@@ -180,14 +180,14 @@ class TestWhatItRefuses:
             (
                 {"uh_model": "snyder", "snyder_length_km": 9.0},
                 "snyder_centroid_length_km",
-                "required",
+                "missing_option",
             ),
             ({"tc_min": 60.0, "nash_n": 3.0}, "nash_n", "not_applicable"),
             ({"tc_min": 60.0, "snyder_ct": 1.5}, "snyder_ct", "not_applicable"),
             (
                 {"uh_model": "clark", "tc_min": 60.0},
                 "clark_r_min",
-                "one_of",
+                "missing_option",
             ),
             (
                 {
@@ -237,7 +237,10 @@ class TestWhatItRefuses:
 
         error = refused(lambda: CurveNumberRunoff(tc_min=90.0).validate(wet))
 
-        assert (error.details["reason"], error.details["field"]) == ("minimum", "cn")
+        assert (error.details["reason"], error.details["field"]) == (
+            "out_of_range",
+            "cn",
+        )
 
     def test_a_formula_that_the_watershed_cannot_feed_is_refused_naming_what_it_lacks(
         self,
@@ -266,7 +269,7 @@ class TestWhatItRefuses:
 
         assert (error.details["option"], error.details["reason"]) == (
             "watershed",
-            "type",
+            "wrong_type",
         )
 
 
@@ -460,7 +463,7 @@ class TestTheDocument:
     @pytest.mark.parametrize(
         ("document", "reason", "facts"),
         [
-            ([FIELDS], "type", {}),
+            ([FIELDS], "wrong_type", {}),
             ({}, "missing_field", {"field": "model"}),
             (
                 {"model": "gr4j"},
@@ -468,8 +471,8 @@ class TestTheDocument:
                 {"field": "model", "value": "gr4j", "allowed": ["curve-number"]},
             ),
             ({**FIELDS, "color": 1}, "unknown_field", {"field": "color"}),
-            ({**FIELDS, "tc_min": "long"}, "type", {"option": "tc_min"}),
-            ({**FIELDS, "amc": "IV"}, "choice", {"option": "amc"}),
+            ({**FIELDS, "tc_min": "long"}, "wrong_type", {"option": "tc_min"}),
+            ({**FIELDS, "amc": "IV"}, "not_allowed", {"option": "amc"}),
             ({**FIELDS, "nash_n": 3.0}, "not_applicable", {"option": "nash_n"}),
         ],
     )
@@ -503,17 +506,21 @@ class TestTheWatershedDocument:
     @pytest.mark.parametrize(
         ("document", "reason", "facts"),
         [
-            ("area", "type", {}),
+            ("area", "wrong_type", {}),
             (
                 {"cn": 70},
                 "missing_field",
                 {"field": "area_km2", "missing": ["area_km2"]},
             ),
             ({**COMPLETE, "colour": "green"}, "unknown_field", {"field": "colour"}),
-            ({**COMPLETE, "area_km2": "12"}, "type", {"field": "area_km2"}),
-            ({**COMPLETE, "area_km2": True}, "type", {"field": "area_km2"}),
-            ({**COMPLETE, "area_km2": float("inf")}, "type", {"field": "area_km2"}),
-            ({**COMPLETE, "name": 12}, "type", {"field": "name"}),
+            ({**COMPLETE, "area_km2": "12"}, "wrong_type", {"field": "area_km2"}),
+            ({**COMPLETE, "area_km2": True}, "wrong_type", {"field": "area_km2"}),
+            (
+                {**COMPLETE, "area_km2": float("inf")},
+                "wrong_type",
+                {"field": "area_km2"},
+            ),
+            ({**COMPLETE, "name": 12}, "wrong_type", {"field": "name"}),
         ],
     )
     def test_a_document_that_is_wrong_says_what_and_where(

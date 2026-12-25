@@ -201,7 +201,7 @@ class TestWhatOnlyADocumentCanGetWrong:
 
     @pytest.mark.parametrize(
         ("listed", "reason"),
-        [("b/c", "invalid_id"), ("nul", "reserved_name"), (7, "type")],
+        [("b/c", "invalid_id"), ("nul", "reserved_name"), (7, "wrong_type")],
     )
     def test_an_id_in_from_is_checked_like_an_id(self, listed, reason):
         nodes = [source("A"), junction("J", "A", listed), outlet("J")]
@@ -316,7 +316,7 @@ class TestTheFieldsOfAType:
                 document(source("A"), reach("R", "A", **{"from": "A"}), outlet("R"))
             )
 
-        assert caught.value.details["reason"] == "type"
+        assert caught.value.details["reason"] == "wrong_type"
         assert caught.value.details["field"] == "from"
 
     @pytest.mark.parametrize(
@@ -326,7 +326,7 @@ class TestTheFieldsOfAType:
             ({"schema": "hydrolog-network/1"}, "missing_field", {"field": "nodes"}),
             (
                 {"schema": "hydrolog-network/1", "nodes": {"A": 1}},
-                "type",
+                "wrong_type",
                 {"field": "nodes"},
             ),
             (
@@ -347,7 +347,7 @@ class TestTheFieldsOfAType:
             ),
             (
                 {"schema": "hydrolog-network/1", "name": " ", "nodes": []},
-                "type",
+                "wrong_type",
                 {"field": "name"},
             ),
             ({"schema": "hydrolog-network/1", "nodes": []}, "empty", {}),

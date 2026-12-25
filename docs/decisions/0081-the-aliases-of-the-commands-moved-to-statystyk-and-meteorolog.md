@@ -2,6 +2,8 @@
 
 - Status: accepted
 - Date: 2026-12-08
+- Amended by [ADR-0089](0089-the-web-gui-leaves-hydrolog.md) (2026-12-24): Hydrolog no longer serves Statystyk's REST
+  API; Latarnik calls `statystyk server`
 - Builds on: the decision of 2026-12-06 on the computation tools; Nogat ECO-108 (Hydrolog's deprecated aliases of
   the moved commands through `0.14.x`, a bounded exception
   to principle 12), CMP-2.9 (`computation_version` and the reference corpus) and CMP-6.11 (the simulated coverage of

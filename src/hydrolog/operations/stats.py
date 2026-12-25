@@ -10,10 +10,10 @@ re-exported by :mod:`hydrolog.operations`.
 
 Years are the Polish hydrological years (1 November - 31 October, named after the
 calendar year in which they end), the same convention as
-:func:`hydrolog.statistics.calculate_characteristic_values`. ``first_year`` and
-``last_year`` choose the hydrological years of a daily series (by default the whole
-record); a result that describes the period as a whole carries the notice
-``short_reference_period`` when it has fewer than 30 years with values.
+:func:`hydrolog.statistics.calculate_characteristic_values`. ``years`` chooses
+the hydrological years of a daily series (by default the whole record); a result that
+describes the period as a whole carries the notice ``short_reference_period`` when it
+has fewer than 30 years with values.
 
 A hydrological year of a daily series has annual values when at least ``min_year_days``
 of its days have one, unless the record begins or ends inside it (ADR-0087, Statystyk's
@@ -49,8 +49,10 @@ from szkarpawa import (
     OperationOutput,
     capture_warnings,
     cite,
+    year_bounds,
 )
 
+from hydrolog._former_names import takes_former_names
 from hydrolog.catalog.inputs import (
     HydroVariable,
     Series,
@@ -63,7 +65,6 @@ from hydrolog.exceptions import CalculationError, HydrologError, InvalidParamete
 from hydrolog.operations._analysis import (
     check_choice,
     check_open_unit_interval,
-    check_years,
     cut_years_of,
     extremes_of_years,
     half_year_notices,
@@ -350,7 +351,7 @@ def _dates_of(series: Series) -> NDArray[np.datetime64]:
     if series.dates is None:
         raise InvalidParameterError(
             "The series has no dates",
-            details={"option": "dates", "reason": "required"},
+            details={"option": "dates", "reason": "missing_option"},
         )
     return series.dates
 
@@ -358,8 +359,8 @@ def _dates_of(series: Series) -> NDArray[np.datetime64]:
 def _return_periods(return_periods: Sequence[float]) -> NDArray[np.float64]:
     """Return periods as an array; each must be a finite number above 1 year."""
     problem = {
-        "option": "return_periods",
-        "reason": "range",
+        "option": "return_periods_years",
+        "reason": "out_of_range",
         "value": str(return_periods),
     }
     try:
@@ -373,8 +374,8 @@ def _return_periods(return_periods: Sequence[float]) -> NDArray[np.float64]:
         or np.any(periods <= 1.0)
     ):
         raise InvalidParameterError(
-            "Option 'return_periods': must be a non-empty list of finite numbers "
-            "greater than 1 (years)",
+            "Option 'return_periods_years': must be a non-empty list of finite "
+            "numbers greater than 1",
             details=problem,
         )
     return periods
@@ -550,6 +551,7 @@ def _half_year_extremes(
     return annual_extremes_from_half_years(half, kind), half.unit
 
 
+@takes_former_names("stats characteristic")
 def stats_characteristic(
     *,
     values: Sequence[float] | None = None,
@@ -560,8 +562,7 @@ def stats_characteristic(
     half_year_file: str | os.PathLike[str] | None = None,
     half_years: Sequence[Mapping[str, Any]] | None = None,
     parameter: Literal["Q", "H", "T"] = "Q",
-    first_year: int | None = None,
-    last_year: int | None = None,
+    years: str | None = None,
     min_year_days: int = MIN_YEAR_DAYS,
     attribution: list[str] | None = None,
 ) -> OperationOutput:
@@ -604,9 +605,9 @@ def stats_characteristic(
         The variable: discharge ``"Q"``, stage ``"H"`` or water temperature ``"T"``,
         by default ``"Q"``. It names the labels and the columns of
         ``half_year_file`` or ``half_years``.
-    first_year, last_year : int, optional
-        First and last hydrological year of the period, by default those of the
-        record.
+    years : str, optional
+        The hydrological years of the period, ``"1991-2020"``, ``"1991-"``,
+        ``"-2020"`` or ``"2024"``, by default those of the record.
     min_year_days : int, optional
         The least number of days with a value of a hydrological year of a daily series
         that has annual values, 1 to 366, by default 300, which is wider than the limits
@@ -630,7 +631,7 @@ def stats_characteristic(
     InvalidParameterError
         If the series options are inconsistent (a daily series with
         ``half_year_file`` or ``half_years``), ``parameter`` is not allowed,
-        ``first_year`` is after ``last_year`` or a value is no measurement of
+        ``years`` are not one period or a value is no measurement of
         ``parameter`` (``gap_code``, ``outside_physical_range``).
     NotFoundError, InputDataError
         If the file does not exist or cannot be read.
@@ -639,8 +640,8 @@ def stats_characteristic(
         annual values (``details.reason`` ``no_whole_year``).
     """
     cite(attribution)
+    first_year, last_year = year_bounds(years)
     check_choice("parameter", parameter, _PARAMETERS)
-    check_years(first_year, last_year)
     notices: list[Notice]
     result: CharacteristicValues
     if half_year_file is not None or half_years is not None:
@@ -698,6 +699,7 @@ def stats_characteristic(
 # --- low flows ------------------------------------------------------------------------
 
 
+@takes_former_names("stats low-flow")
 def stats_low_flow(
     *,
     values: Sequence[float] | None = None,
@@ -708,9 +710,8 @@ def stats_low_flow(
     half_year_file: str | os.PathLike[str] | None = None,
     half_years: Sequence[Mapping[str, Any]] | None = None,
     parameter: Literal["Q", "H"] = "Q",
-    return_periods: Sequence[float] = DEFAULT_RETURN_PERIODS,
-    first_year: int | None = None,
-    last_year: int | None = None,
+    return_periods_years: Sequence[float] = DEFAULT_RETURN_PERIODS,
+    years: str | None = None,
     min_year_days: int = MIN_YEAR_DAYS,
     confidence_level: float | Sequence[float] = 0.95,
     attribution: list[str] | None = None,
@@ -750,11 +751,12 @@ def stats_low_flow(
     parameter : {"Q", "H"}, optional
         The variable of the half-years (their columns), by default ``"Q"``; a daily
         series is taken as discharges.
-    return_periods : sequence of float, optional
+    return_periods_years : sequence of float, optional
         Return periods [years], each greater than 1, by default
         ``DEFAULT_RETURN_PERIODS``.
-    first_year, last_year : int, optional
-        First and last hydrological year, by default those of the record.
+    years : str, optional
+        The hydrological years of the period, ``"1991-2020"``, ``"1991-"``,
+        ``"-2020"`` or ``"2024"``, by default those of the record.
     confidence_level : float or sequence of float, optional
         Confidence level of the intervals of the quantiles, in (0, 1), or a list of
         distinct levels, by default 0.95.
@@ -785,15 +787,15 @@ def stats_low_flow(
     ------
     InvalidParameterError
         If the series options are inconsistent, ``parameter`` is not allowed, a
-        return period is not greater than 1, ``first_year`` is after ``last_year``,
+        return period is not greater than 1, ``years`` are not one period,
         ``confidence_level`` is not a level in (0, 1) or a list of distinct levels
-        (``details.reason`` ``type``, ``empty``, ``range``, ``duplicate_level``),
-        or the annual minima are refused by the spec ``fisher_tippett_minima``:
-        ``details.reason`` ``precondition_failed`` with ``details.constraint``
-        ``values_not_all_equal`` or ``likelihood_has_a_maximum`` (no maximum of the
-        likelihood inside the shapes searched), with ``details.zero_minima`` when
-        annual minima of 0 are among them; or a value is no measurement of the
-        variable (``gap_code``, ``outside_physical_range``).
+        (``details.reason`` ``wrong_type``, ``empty``, ``out_of_range``,
+        ``duplicate_level``), or the annual minima are refused by the spec
+        ``fisher_tippett_minima``: ``details.reason`` ``precondition_failed`` with
+        ``details.constraint`` ``values_not_all_equal`` or ``likelihood_has_a_maximum``
+        (no maximum of the likelihood inside the shapes searched), with
+        ``details.zero_minima`` when annual minima of 0 are among them; or a value is no
+        measurement of the variable (``gap_code``, ``outside_physical_range``).
     NotFoundError, InputDataError
         If a file does not exist or cannot be read.
     CalculationError
@@ -801,9 +803,9 @@ def stats_low_flow(
         fails.
     """
     cite(attribution)
+    first_year, last_year = year_bounds(years)
     check_choice("parameter", parameter, _FREQUENCY_PARAMETERS)
-    check_years(first_year, last_year)
-    periods = _return_periods(return_periods)
+    periods = _return_periods(return_periods_years)
     levels = confidence_levels(confidence_level)
     notices: list[Notice]
     if half_year_file is not None or half_years is not None:
@@ -822,7 +824,7 @@ def stats_low_flow(
         )
         minima = half.values
         notices = half_year_notices(half.left_out, minima, "min")
-        years, left_out = half.years, half.incomplete_years
+        used, left_out = half.years, half.incomplete_years
         gaps: list[YearDays] = []
         source, discharge = "half_years", parameter == "Q"
         require_count(
@@ -852,7 +854,7 @@ def stats_low_flow(
         )
         notices += found
         minima, unit = extremes.values, series.unit
-        years, left_out = extremes.years, extremes.incomplete_years
+        used, left_out = extremes.years, extremes.incomplete_years
         gaps = list(extremes.with_missing_days)
         source, discharge = "daily", True
     with capture_warnings(_NUMERIC_WARNINGS) as numeric:
@@ -864,7 +866,7 @@ def stats_low_flow(
         )
     result = LowFlowFrequencyAnalysis(
         n_years=len(minima),
-        hydrological_years=[int(year) for year in years],
+        hydrological_years=[int(year) for year in used],
         annual_minima=[float(value) for value in minima],
         fisher_tippett=fitted,
         empirical=compute_non_exceedance_positions(minima),
@@ -897,7 +899,7 @@ def _low_flow_threshold(
         if threshold is None:
             raise InvalidParameterError(
                 "Option 'threshold' is required with threshold_method 'value'",
-                details={"option": "threshold", "reason": "required"},
+                details={"option": "threshold", "reason": "missing_option"},
                 hint=(
                     "Give threshold, or threshold_method mean_annual_minimum or "
                     "exceedance to take it from the series."
@@ -908,7 +910,7 @@ def _low_flow_threshold(
                 f"Option 'threshold': must be a positive number, got {threshold!r}",
                 details={
                     "option": "threshold",
-                    "reason": "exclusive_minimum",
+                    "reason": "out_of_range",
                     "value": str(threshold),
                 },
             )
@@ -927,6 +929,7 @@ def _low_flow_threshold(
     return float(level), None, []
 
 
+@takes_former_names("stats low-flow-sequences")
 def stats_low_flow_sequences(
     *,
     values: Sequence[float] | None = None,
@@ -940,8 +943,7 @@ def stats_low_flow_sequences(
     parameter: Literal["Q", "H"] = "Q",
     min_duration_days: int = 5,
     max_gap_days: int = 4,
-    first_year: int | None = None,
-    last_year: int | None = None,
+    years: str | None = None,
     min_year_days: int = MIN_YEAR_DAYS,
     attribution: list[str] | None = None,
 ) -> OperationOutput:
@@ -987,9 +989,9 @@ def stats_low_flow_sequences(
         Shortest sequence reported [days], at least 1, by default 5.
     max_gap_days : int, optional
         Gaps shorter than this [days] between two runs are bridged, by default 4.
-    first_year, last_year : int, optional
-        First and last hydrological year of the period, by default those of the
-        record.
+    years : str, optional
+        The hydrological years of the period, ``"1991-2020"``, ``"1991-"``,
+        ``"-2020"`` or ``"2024"``, by default those of the record.
     min_year_days : int, optional
         The least number of days with a value of a hydrological year of a daily series
         that has annual values, 1 to 366, by default 300, which is wider than the
@@ -1018,7 +1020,7 @@ def stats_low_flow_sequences(
         positive, a choice is not allowed, ``threshold`` or ``exceedance_percent`` is
         given with another method (``details.reason`` ``not_applicable``),
         ``exceedance_percent`` is not in (0, 100), ``min_duration_days`` is below 1,
-        ``max_gap_days`` below 0, ``first_year`` after ``last_year`` or a value is no
+        ``max_gap_days`` below 0, ``years`` not one period or a value is no
         measurement of ``parameter`` (``gap_code``, ``outside_physical_range``).
     NotFoundError, InputDataError
         If the file does not exist or cannot be read.
@@ -1027,6 +1029,7 @@ def stats_low_flow_sequences(
         is asked for and no year has one (``details.reason`` ``no_whole_year``).
     """
     cite(attribution)
+    first_year, last_year = year_bounds(years)
     check_choice("threshold_method", threshold_method, _THRESHOLD_METHODS)
     check_choice("parameter", parameter, ("Q", "H"))
     if threshold_method == "exceedance":
@@ -1113,11 +1116,11 @@ def stats_low_flow_sequences(
     calendar, daily = on_daily_calendar(series.values, dates_array)
     calendar_years = hydrological_year(calendar)
     known = ~np.isnan(daily)
-    years: list[LowFlowYear] = []
+    yearly: list[LowFlowYear] = []
     for year in np.unique(calendar_years[known]).tolist():
         mine = [event for event in events if event.hydrological_year == year]
         deficit = float(sum(event.deficit_volume for event in mine))
-        years.append(
+        yearly.append(
             LowFlowYear(
                 year=int(year),
                 n_events=len(mine),
@@ -1144,12 +1147,12 @@ def stats_low_flow_sequences(
             float(exceedance_percent) if threshold_method == "exceedance" else None
         ),
         parameter=parameter,
-        first_year=years[0].year,
-        last_year=years[-1].year,
-        period_years=len(years),
+        first_year=yearly[0].year,
+        last_year=yearly[-1].year,
+        period_years=len(yearly),
         n_missing_days=int((~known).sum()),
         total_deficit_volume_m3=volume(found.total_deficit),
-        years=years,
+        years=yearly,
         threshold_years=threshold_years,
         unit=series.unit,
     )
@@ -1157,7 +1160,7 @@ def stats_low_flow_sequences(
     if parameter == "Q" and level == 0:
         notices.append(notice("zero_flow_threshold", threshold_method=threshold_method))
     if threshold_method != "value":
-        reference = threshold_years or [row.year for row in years]
+        reference = threshold_years or [row.year for row in yearly]
         notices += reference_period_notices(len(reference), reference[0], reference[-1])
     return OperationOutput(result, notices)
 
@@ -1168,7 +1171,7 @@ def _check_percent(option: str, value: float) -> float:
         raise InvalidParameterError(
             f"Option {option!r}: must be a percentage in the open interval (0, 100), "
             f"got {value!r}",
-            details={"option": option, "reason": "range", "value": str(value)},
+            details={"option": option, "reason": "out_of_range", "value": str(value)},
         )
     return float(value)
 
@@ -1184,7 +1187,7 @@ def _check_days(min_duration_days: int, max_gap_days: int) -> None:
                 f"Option {option!r}: must be at least {minimum}, got {value}",
                 details={
                     "option": option,
-                    "reason": "minimum",
+                    "reason": "out_of_range",
                     "minimum": minimum,
                     "value": str(value),
                 },
@@ -1194,6 +1197,7 @@ def _check_days(min_duration_days: int, max_gap_days: int) -> None:
 # --- runoff volumes -------------------------------------------------------------------
 
 
+@takes_former_names("stats runoff-volume")
 def stats_runoff_volume(
     *,
     values: Sequence[float] | None = None,
@@ -1201,8 +1205,7 @@ def stats_runoff_volume(
     input_file: str | os.PathLike[str] | None = None,
     value_column: str | None = None,
     date_column: str | None = None,
-    first_year: int | None = None,
-    last_year: int | None = None,
+    years: str | None = None,
     cumulative_year: int | None = None,
     attribution: list[str] | None = None,
 ) -> OperationOutput:
@@ -1228,9 +1231,9 @@ def stats_runoff_volume(
         Column of ``input_file`` with the discharges.
     date_column : str, optional
         Column of ``input_file`` with the dates.
-    first_year, last_year : int, optional
-        First and last hydrological year of the period, by default those of the
-        record.
+    years : str, optional
+        The hydrological years of the period, ``"1991-2020"``, ``"1991-"``,
+        ``"-2020"`` or ``"2024"``, by default those of the record.
     cumulative_year : int, optional
         The hydrological year of the cumulative volume, by default the last complete
         year of the period.
@@ -1248,14 +1251,15 @@ def stats_runoff_volume(
     Raises
     ------
     InvalidParameterError
-        If the series options are inconsistent, ``first_year`` is after
-        ``last_year`` or ``cumulative_year`` has no value in the period.
+        If the series options are inconsistent, ``years`` are not one
+        period or ``cumulative_year`` has no value in the period.
     NotFoundError, InputDataError
         If the file does not exist or cannot be read.
     CalculationError
         If every value is missing or the period has no value.
     """
     cite(attribution)
+    first_year, last_year = year_bounds(years)
     series = require_values(
         load_series(
             values=values,
@@ -1279,7 +1283,7 @@ def stats_runoff_volume(
                 "period",
                 details={
                     "option": "cumulative_year",
-                    "reason": "range",
+                    "reason": "out_of_range",
                     "minimum": int(known.min()),
                     "maximum": int(known.max()),
                 },
@@ -1317,6 +1321,7 @@ def _years_left_out(series: Series, kept: Sequence[int], minimum: int) -> list[N
     ]
 
 
+@takes_former_names("stats regime")
 def stats_regime(
     *,
     values: Sequence[float] | None = None,
@@ -1324,8 +1329,7 @@ def stats_regime(
     input_file: str | os.PathLike[str] | None = None,
     value_column: str | None = None,
     date_column: str | None = None,
-    first_year: int | None = None,
-    last_year: int | None = None,
+    years: str | None = None,
     min_year_days: int = MIN_YEAR_DAYS,
     attribution: list[str] | None = None,
 ) -> OperationOutput:
@@ -1351,9 +1355,9 @@ def stats_regime(
         Column of ``input_file`` with the discharges.
     date_column : str, optional
         Column of ``input_file`` with the dates.
-    first_year, last_year : int, optional
-        First and last hydrological year of the period, by default those of the
-        record.
+    years : str, optional
+        The hydrological years of the period, ``"1991-2020"``, ``"1991-"``,
+        ``"-2020"`` or ``"2024"``, by default those of the record.
     min_year_days : int, optional
         The least number of days with a value of a hydrological year of a daily series
         that has annual values, 1 to 366, by default 300, which is wider than the
@@ -1375,8 +1379,7 @@ def stats_regime(
     Raises
     ------
     InvalidParameterError
-        If the series options are inconsistent or ``first_year`` is after
-        ``last_year``.
+        If the series options are inconsistent or ``years`` are not one period.
     NotFoundError, InputDataError
         If the file does not exist or cannot be read.
     CalculationError
@@ -1386,6 +1389,7 @@ def stats_regime(
         (``non_positive_mean``).
     """
     cite(attribution)
+    first_year, last_year = year_bounds(years)
     series, notices = load_valid_series(
         values=values,
         dates=dates,
@@ -1438,6 +1442,7 @@ def stats_regime(
     return OperationOutput(result, notices)
 
 
+@takes_former_names("stats baseflow")
 def stats_baseflow(
     *,
     values: Sequence[float] | None = None,
@@ -1445,8 +1450,7 @@ def stats_baseflow(
     input_file: str | os.PathLike[str] | None = None,
     value_column: str | None = None,
     date_column: str | None = None,
-    first_year: int | None = None,
-    last_year: int | None = None,
+    years: str | None = None,
     alpha: float = BASEFLOW_ALPHA,
     passes: int = BASEFLOW_PASSES,
     series_year: int | None = None,
@@ -1474,9 +1478,9 @@ def stats_baseflow(
         Column of ``input_file`` with the discharges.
     date_column : str, optional
         Column of ``input_file`` with the dates.
-    first_year, last_year : int, optional
-        First and last hydrological year of the period, by default those of the
-        record.
+    years : str, optional
+        The hydrological years of the period, ``"1991-2020"``, ``"1991-"``,
+        ``"-2020"`` or ``"2024"``, by default those of the record.
     alpha : float, optional
         Filter parameter in (0, 1), by default 0.925.
     passes : int, optional
@@ -1501,8 +1505,8 @@ def stats_baseflow(
     ------
     InvalidParameterError
         If the series options are inconsistent, ``alpha`` is outside (0, 1),
-        ``passes`` is not an odd number of at least 3, ``first_year`` is after
-        ``last_year`` or ``series_year`` has no value in the period; if a
+        ``passes`` is not an odd number of at least 3, ``years`` are not one
+        period or ``series_year`` has no value in the period; if a
         discharge is negative (``outside_physical_range``) or no water flowed on
         the days with a baseflow (``precondition_failed``, constraint
         ``positive_flow_volume``).
@@ -1513,6 +1517,7 @@ def stats_baseflow(
         days (``details.reason`` ``no_gapless_span``).
     """
     cite(attribution)
+    first_year, last_year = year_bounds(years)
     level = check_open_unit_interval("alpha", alpha)
     if isinstance(passes, bool) or passes < 3 or passes % 2 == 0:
         raise InvalidParameterError(
@@ -1541,7 +1546,7 @@ def stats_baseflow(
                 f"Option 'series_year': {series_year} has no value in the period",
                 details={
                     "option": "series_year",
-                    "reason": "range",
+                    "reason": "out_of_range",
                     "minimum": int(known.min()),
                     "maximum": int(known.max()),
                 },

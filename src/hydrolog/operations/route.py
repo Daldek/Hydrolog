@@ -19,18 +19,18 @@ and returns a :class:`NetworkRouteResult`, the summary of every node. The hydrog
 each node is in the result or, with ``output_dir``, in its own table
 ``hydrolog_node-hydrograph_<id>.csv`` (``node_table_name``); the tables are written
 through a staging directory (DEV-19.7, ADR-0010) and carry the providers' lines like the
-table of ``output``. With ``schematic``
-it also draws the network as an SVG map (ADR-0013), the providers' lines under it, and
-returns the document that the drawing is made of; ``include_schematic`` returns that
-document and the drawing itself (``schematic_svg``) in the result, writing nothing, for
-a client that takes no file (``hydrolog server``). :func:`route_schematic` reads a
-network the same way and returns
-that document without values (:class:`RouteSchematicResult`), routing nothing and
-writing nothing; with ``structure_only`` it reads the structure alone, a draft whose
-values may be missing, and lays it out (ADR-0025). A schematic is drawn at the positions
-of the nodes when every node has one of its own (ADR-0023); positions on some nodes
-only, or two nodes on one cell, give the notice ``positions_ignored`` and the computed
-layout. The functions are re-exported by :mod:`hydrolog.operations`.
+table of ``output``. With
+``schematic_output`` it also draws the network as an SVG map (ADR-0013), the providers'
+lines under it, and returns the document that the drawing is made of;
+``include_schematic`` returns that document and the drawing itself (``schematic_svg``)
+in the result, writing nothing, for a client that takes no file (``hydrolog server``).
+:func:`route_schematic` reads a network the same way and returns that document without
+values (:class:`RouteSchematicResult`), routing nothing and writing nothing; with
+``structure_only`` it reads the structure alone, a draft whose values may be missing,
+and lays it out (ADR-0025). A schematic is drawn at the positions of the nodes when
+every node has one of its own (ADR-0023); positions on some nodes only, or two nodes on
+one cell, give the notice ``positions_ignored`` and the computed layout. The functions
+are re-exported by :mod:`hydrolog.operations`.
 """
 
 from __future__ import annotations
@@ -68,9 +68,12 @@ from hydrolog._attribution import (
     attribution_text,
     csv_with_attribution,
 )
+from hydrolog._former_names import takes_former_names
+from hydrolog.catalog.groups.route import FIELD_NAMES
 from hydrolog.catalog.inputs import load_hydrograph, load_rating
 from hydrolog.catalog.notices import NOTICES, notice
 from hydrolog.exceptions import InvalidParameterError, OutputError
+from hydrolog.operations._common import option_names
 from hydrolog.operations._network_input import load_network, load_structure
 from hydrolog.routing import (
     CascadeReach,
@@ -100,6 +103,10 @@ __all__ = [
     "route_network",
     "route_schematic",
 ]
+
+_OPTIONS = {field: option for option, field in FIELD_NAMES.items()}
+"""Arguments of the classes of :mod:`hydrolog.routing` and of the loaders, and the
+options of the ``route`` commands they come from."""
 
 
 @dataclass
@@ -229,12 +236,12 @@ class NetworkRouteResult(JsonResultMixin):
     schematic : dict or None
         The schematic of the network, the document ``hydrolog-network-schematic/1``
         (:meth:`~hydrolog.routing.RoutingNetwork.schematic`) with the values of this
-        run, when ``schematic`` named a file or ``include_schematic`` was given;
+        run, when ``schematic_output`` named a file or ``include_schematic`` was given;
         ``None`` otherwise.
     schematic_svg : str or None
-        The SVG drawing of :attr:`schematic`, exactly the text that ``schematic``
-        writes for the same network (the providers' lines of the run under it), when
-        ``include_schematic`` was given; ``None`` otherwise.
+        The SVG drawing of :attr:`schematic`, exactly the text that
+        ``schematic_output`` writes for the same network (the providers' lines of the
+        run under it), when ``include_schematic`` was given; ``None`` otherwise.
     """
 
     name: str | None
@@ -328,8 +335,10 @@ def _write_directory(
     :func:`~szkarpawa.staging_directory` (in ``.hydrolog-incoming``) first, so a
     failure before the moves leaves no partial target. The targets are planned again
     just before the moves: a file that appeared during the computation is a conflict,
-    not silently replaced. A move is ``os.replace`` on one file system, one file at a
-    time; the staging directory is removed whatever the outcome.
+    not silently replaced. The files are moved one at a time, on one file system, each
+    through :func:`~szkarpawa.atomic_output`, whose replacement waits out a reader that
+    holds the table open on Windows; the staging directory is removed whatever the
+    outcome.
     """
     placed: list[str] = []
     try:
@@ -340,7 +349,8 @@ def _write_directory(
             if (error := conflict_error(again)) is not None:
                 raise error
             for name in tables:
-                os.replace(staging / name, directory / name)
+                with atomic_output(directory / name) as temporary:
+                    os.replace(staging / name, temporary)
                 placed.append(str(directory / name))
     except OSError as exc:
         details: dict[str, Any] = {
@@ -361,15 +371,14 @@ def _write_directory(
 def _routing_notice(item: RoutingNotice, node_id: str | None = None) -> Notice:
     """Return the notice of a routing notice, of a network node when ``node_id``.
 
-    It keeps the level, code and English text of the routing model (an ``own_text``
-    code of :data:`~hydrolog.catalog.notices.NOTICES`; the models carry no details).
-    A notice of a node starts with ``"<node id>: "`` and has the detail
-    ``node_id``. A code that is not in the registry (a warning of another library
-    that the network caught) becomes ``user_warning``.
+    It keeps the level, code, English text and details of the routing model. A notice
+    of a node starts with ``"<node id>: "`` and has the detail ``node_id`` too. A code
+    that is not in the registry (a warning of another library that the network caught)
+    becomes ``user_warning``.
     """
     code = item.code if item.code in NOTICES else "user_warning"
     if node_id is None:
-        return Notice(item.level, code, item.message)
+        return Notice(item.level, code, item.message, item.details)
     return Notice(
         item.level,
         code,
@@ -441,15 +450,17 @@ def _route(
     return OperationOutput(result, notices, files=(target,), replaced=plan.replaced)
 
 
+@takes_former_names("route lag")
+@option_names(_OPTIONS)
 def route_lag(
     *,
     lag_min: float,
     times_min: Sequence[float] | None = None,
-    discharge_m3s: Sequence[float] | None = None,
+    discharge_m3_per_s: Sequence[float] | None = None,
     input_file: str | os.PathLike[str] | None = None,
     time_column: str | None = None,
     value_column: str | None = None,
-    initial_outflow_m3s: float | None = None,
+    initial_outflow_m3_per_s: float | None = None,
     extend_min: float | None = None,
     output: str | os.PathLike[str] | None = None,
     force: bool = False,
@@ -468,14 +479,14 @@ def route_lag(
     ----------
     lag_min : float
         Lag [min], > 0.
-    times_min, discharge_m3s : sequence of float, optional
+    times_min, discharge_m3_per_s : sequence of float, optional
         The inflow hydrograph inline: times [min] at a regular step and discharges
         [m3/s], not negative.
     input_file : str or os.PathLike, optional
         CSV or JSON file with the hydrograph, instead of the inline lists.
     time_column, value_column : str, optional
         Columns of ``input_file``; default ``time_min`` and ``discharge_m3s``.
-    initial_outflow_m3s : float, optional
+    initial_outflow_m3_per_s : float, optional
         Outflow at the first ordinate [m3/s], >= 0; default the first inflow ordinate.
     extend_min : float, optional
         Time added after the last inflow ordinate [min], >= 0; ``0`` adds nothing.
@@ -519,11 +530,11 @@ def route_lag(
     return _route(
         LagReach(lag_min=lag_min),
         times_min=times_min,
-        discharge_m3s=discharge_m3s,
+        discharge_m3s=discharge_m3_per_s,
         input_file=input_file,
         time_column=time_column,
         value_column=value_column,
-        initial_outflow_m3s=initial_outflow_m3s,
+        initial_outflow_m3s=initial_outflow_m3_per_s,
         extend_min=extend_min,
         output=output,
         force=force,
@@ -532,17 +543,19 @@ def route_lag(
     )
 
 
+@takes_former_names("route muskingum")
+@option_names(_OPTIONS)
 def route_muskingum(
     *,
     k_min: float,
-    x: float,
+    muskingum_x: float,
     subreaches: int | None = None,
     times_min: Sequence[float] | None = None,
-    discharge_m3s: Sequence[float] | None = None,
+    discharge_m3_per_s: Sequence[float] | None = None,
     input_file: str | os.PathLike[str] | None = None,
     time_column: str | None = None,
     value_column: str | None = None,
-    initial_outflow_m3s: float | None = None,
+    initial_outflow_m3_per_s: float | None = None,
     extend_min: float | None = None,
     output: str | os.PathLike[str] | None = None,
     force: bool = False,
@@ -564,20 +577,20 @@ def route_muskingum(
     ----------
     k_min : float
         Travel time ``K`` of the reach [min], > 0.
-    x : float
+    muskingum_x : float
         Weighting factor ``X``, 0 (linear reservoir, maximum attenuation) to 0.5 (no
         attenuation).
     subreaches : int, optional
         Number of equal sub-reaches, >= 1; default ``K / dt`` rounded. A number outside
         the window of the time step is refused.
-    times_min, discharge_m3s : sequence of float, optional
+    times_min, discharge_m3_per_s : sequence of float, optional
         The inflow hydrograph inline: times [min] at a regular step and discharges
         [m3/s], not negative.
     input_file : str or os.PathLike, optional
         CSV or JSON file with the hydrograph, instead of the inline lists.
     time_column, value_column : str, optional
         Columns of ``input_file``; default ``time_min`` and ``discharge_m3s``.
-    initial_outflow_m3s : float, optional
+    initial_outflow_m3_per_s : float, optional
         Outflow at the first ordinate [m3/s], >= 0, the same in every sub-reach;
         default the first inflow ordinate.
     extend_min : float, optional
@@ -623,13 +636,13 @@ def route_muskingum(
         If the output cannot be written.
     """
     return _route(
-        MuskingumReach(k_min=k_min, x=x, subreaches=subreaches),
+        MuskingumReach(k_min=k_min, x=muskingum_x, subreaches=subreaches),
         times_min=times_min,
-        discharge_m3s=discharge_m3s,
+        discharge_m3s=discharge_m3_per_s,
         input_file=input_file,
         time_column=time_column,
         value_column=value_column,
-        initial_outflow_m3s=initial_outflow_m3s,
+        initial_outflow_m3s=initial_outflow_m3_per_s,
         extend_min=extend_min,
         output=output,
         force=force,
@@ -638,6 +651,8 @@ def route_muskingum(
     )
 
 
+@takes_former_names("route muskingum-cunge")
+@option_names(_OPTIONS)
 def route_muskingum_cunge(
     *,
     length_km: float,
@@ -647,13 +662,13 @@ def route_muskingum_cunge(
     side_slope_m_per_m: float = 0.0,
     celerity_m_per_s: float | None = None,
     top_width_m: float | None = None,
-    reference_discharge_m3s: float | None = None,
+    reference_discharge_m3_per_s: float | None = None,
     times_min: Sequence[float] | None = None,
-    discharge_m3s: Sequence[float] | None = None,
+    discharge_m3_per_s: Sequence[float] | None = None,
     input_file: str | os.PathLike[str] | None = None,
     time_column: str | None = None,
     value_column: str | None = None,
-    initial_outflow_m3s: float | None = None,
+    initial_outflow_m3_per_s: float | None = None,
     extend_min: float | None = None,
     output: str | os.PathLike[str] | None = None,
     force: bool = False,
@@ -670,16 +685,16 @@ def route_muskingum_cunge(
     Manning's equation gives the celerity and the top width at the reference
     discharge) or directly by ``celerity_m_per_s`` with ``top_width_m``; exactly one
     of the two groups. The reference discharge is the inflow peak unless
-    ``reference_discharge_m3s`` is given. The reach is divided into ``L / dx_c`` steps
-    with ``dx_c = (c dt + Q / (T S0 c)) / 2``, changed (notice ``subreaches_adjusted``)
-    where its weights would be negative; a rise from 5 % of the peak to the peak in
-    fewer than 10 time steps divides the time step (notice ``timestep_refined``); the
-    notice ``accuracy_limit`` says that the NRCS grid was beyond the accuracy limit of
-    NEH-630 and was replaced. A reach with no grid of non-negative weights is routed as
-    ``n = L / D`` (rounded, at least 1) linear reservoirs of ``K = L / (n c)`` with the
-    warning ``diffusion_dominated``; ``parameters`` then have ``scheme``
-    ``linear_reservoir``, ``n``, ``k_min``, ``lag_min`` and ``diffusion_length_m``
-    (ADR-0026).
+    ``reference_discharge_m3_per_s`` is given. The reach is divided into ``L / dx_c``
+    steps with ``dx_c = (c dt + Q / (T S0 c)) / 2``, changed (notice
+    ``subreaches_adjusted``) where its weights would be negative; a rise from 5 % of the
+    peak to the peak in fewer than 10 time steps divides the time step (notice
+    ``timestep_refined``); the notice ``accuracy_limit`` says that the NRCS grid was
+    beyond the accuracy limit of NEH-630 and was replaced. A reach with no grid of
+    non-negative weights is routed as ``n = L / D`` (rounded, at least 1) linear
+    reservoirs of ``K = L / (n c)`` with the warning ``diffusion_dominated``;
+    ``parameters`` then have ``scheme`` ``linear_reservoir``, ``n``, ``k_min``,
+    ``lag_min`` and ``diffusion_length_m`` (ADR-0026).
 
     Parameters
     ----------
@@ -700,16 +715,16 @@ def route_muskingum_cunge(
     top_width_m : float, optional
         Width of the water surface at the reference discharge [m], > 0; with
         ``celerity_m_per_s``.
-    reference_discharge_m3s : float, optional
+    reference_discharge_m3_per_s : float, optional
         Reference discharge [m3/s], > 0; default the inflow peak.
-    times_min, discharge_m3s : sequence of float, optional
+    times_min, discharge_m3_per_s : sequence of float, optional
         The inflow hydrograph inline: times [min] at a regular step and discharges
         [m3/s], not negative.
     input_file : str or os.PathLike, optional
         CSV or JSON file with the hydrograph, instead of the inline lists.
     time_column, value_column : str, optional
         Columns of ``input_file``; default ``time_min`` and ``discharge_m3s``.
-    initial_outflow_m3s : float, optional
+    initial_outflow_m3_per_s : float, optional
         Outflow at the first ordinate [m3/s], >= 0, the same in every step of the
         reach; default the first inflow ordinate.
     extend_min : float, optional
@@ -741,8 +756,8 @@ def route_muskingum_cunge(
         If a parameter or the inline hydrograph is not valid, both or neither source
         of the hydrograph is given, not exactly one group of hydraulics options is
         given (``details.reason`` ``one_of``), ``output`` is ``input_file``, the
-        inflow is zero everywhere and no ``reference_discharge_m3s`` is given, or the
-        grid needs so many sub-steps that the hydrograph would have more than a
+        inflow is zero everywhere and no ``reference_discharge_m3_per_s`` is given, or
+        the grid needs so many sub-steps that the hydrograph would have more than a
         million ordinates (``details.reason`` ``unstable_timestep``).
     NotFoundError
         If ``input_file`` does not exist.
@@ -764,14 +779,14 @@ def route_muskingum_cunge(
             side_slope_m_per_m=side_slope_m_per_m,
             celerity_m_per_s=celerity_m_per_s,
             top_width_m=top_width_m,
-            reference_discharge_m3s=reference_discharge_m3s,
+            reference_discharge_m3s=reference_discharge_m3_per_s,
         ),
         times_min=times_min,
-        discharge_m3s=discharge_m3s,
+        discharge_m3s=discharge_m3_per_s,
         input_file=input_file,
         time_column=time_column,
         value_column=value_column,
-        initial_outflow_m3s=initial_outflow_m3s,
+        initial_outflow_m3s=initial_outflow_m3_per_s,
         extend_min=extend_min,
         output=output,
         force=force,
@@ -780,6 +795,8 @@ def route_muskingum_cunge(
     )
 
 
+@takes_former_names("route cascade")
+@option_names(_OPTIONS)
 def route_cascade(
     *,
     n: float,
@@ -787,11 +804,11 @@ def route_cascade(
     length_km: float | None = None,
     celerity_m_per_s: float | None = None,
     times_min: Sequence[float] | None = None,
-    discharge_m3s: Sequence[float] | None = None,
+    discharge_m3_per_s: Sequence[float] | None = None,
     input_file: str | os.PathLike[str] | None = None,
     time_column: str | None = None,
     value_column: str | None = None,
-    initial_outflow_m3s: float | None = None,
+    initial_outflow_m3_per_s: float | None = None,
     extend_min: float | None = None,
     output: str | os.PathLike[str] | None = None,
     force: bool = False,
@@ -822,14 +839,14 @@ def route_cascade(
         Length of the reach [km], > 0; with ``celerity_m_per_s``, instead of ``k_min``.
     celerity_m_per_s : float, optional
         Celerity of the flood wave [m/s], > 0; with ``length_km``.
-    times_min, discharge_m3s : sequence of float, optional
+    times_min, discharge_m3_per_s : sequence of float, optional
         The inflow hydrograph inline: times [min] at a regular step and discharges
         [m3/s], not negative.
     input_file : str or os.PathLike, optional
         CSV or JSON file with the hydrograph, instead of the inline lists.
     time_column, value_column : str, optional
         Columns of ``input_file``; default ``time_min`` and ``discharge_m3s``.
-    initial_outflow_m3s : float, optional
+    initial_outflow_m3_per_s : float, optional
         Outflow at the first ordinate [m3/s], >= 0, held by every reservoir; default
         the first inflow ordinate.
     extend_min : float, optional
@@ -881,11 +898,11 @@ def route_cascade(
             celerity_m_per_s=celerity_m_per_s,
         ),
         times_min=times_min,
-        discharge_m3s=discharge_m3s,
+        discharge_m3s=discharge_m3_per_s,
         input_file=input_file,
         time_column=time_column,
         value_column=value_column,
-        initial_outflow_m3s=initial_outflow_m3s,
+        initial_outflow_m3s=initial_outflow_m3_per_s,
         extend_min=extend_min,
         output=output,
         force=force,
@@ -894,19 +911,21 @@ def route_cascade(
     )
 
 
+@takes_former_names("route level-pool")
+@option_names(_OPTIONS)
 def route_level_pool(
     *,
     storage_m3: Sequence[float] | None = None,
-    outflow_m3s: Sequence[float] | None = None,
+    outflow_m3_per_s: Sequence[float] | None = None,
     stage_m: Sequence[float] | None = None,
     rating_file: str | os.PathLike[str] | None = None,
     subreaches: int = 1,
     times_min: Sequence[float] | None = None,
-    discharge_m3s: Sequence[float] | None = None,
+    discharge_m3_per_s: Sequence[float] | None = None,
     input_file: str | os.PathLike[str] | None = None,
     time_column: str | None = None,
     value_column: str | None = None,
-    initial_outflow_m3s: float | None = None,
+    initial_outflow_m3_per_s: float | None = None,
     extend_min: float | None = None,
     output: str | os.PathLike[str] | None = None,
     force: bool = False,
@@ -931,8 +950,8 @@ def route_level_pool(
     ----------
     storage_m3 : sequence of float, optional
         Storage of each row of the table [m3], not decreasing, not negative; with
-        ``outflow_m3s``, instead of ``rating_file``.
-    outflow_m3s : sequence of float, optional
+        ``outflow_m3_per_s``, instead of ``rating_file``.
+    outflow_m3_per_s : sequence of float, optional
         Outflow of each row [m3/s], not decreasing, not negative; ``0`` below a crest.
     stage_m : sequence of float, optional
         Water level of each row [m], not decreasing; with the inline table only (a
@@ -944,14 +963,14 @@ def route_level_pool(
     subreaches : int, optional
         Number of sub-reaches in series, each holding ``S / N`` of the storage for the
         same outflow; at least 1, by default 1 (a pond or a reservoir).
-    times_min, discharge_m3s : sequence of float, optional
+    times_min, discharge_m3_per_s : sequence of float, optional
         The inflow hydrograph inline: times [min] at a regular step and discharges
         [m3/s], not negative.
     input_file : str or os.PathLike, optional
         CSV or JSON file with the hydrograph, instead of the inline lists.
     time_column, value_column : str, optional
         Columns of ``input_file``; default ``time_min`` and ``discharge_m3s``.
-    initial_outflow_m3s : float, optional
+    initial_outflow_m3_per_s : float, optional
         Outflow at the first ordinate [m3/s], >= 0, inside the table; the reservoir
         starts at rest with it. Default the first inflow ordinate.
     extend_min : float, optional
@@ -1011,7 +1030,7 @@ def route_level_pool(
     def build() -> Reach:
         rating = load_rating(
             storage_m3=storage_m3,
-            outflow_m3s=outflow_m3s,
+            outflow_m3s=outflow_m3_per_s,
             stage_m=stage_m,
             rating_file=rating_file,
         )
@@ -1025,11 +1044,11 @@ def route_level_pool(
     return _route(
         build,
         times_min=times_min,
-        discharge_m3s=discharge_m3s,
+        discharge_m3s=discharge_m3_per_s,
         input_file=input_file,
         time_column=time_column,
         value_column=value_column,
-        initial_outflow_m3s=initial_outflow_m3s,
+        initial_outflow_m3s=initial_outflow_m3_per_s,
         extend_min=extend_min,
         output=output,
         force=force,
@@ -1052,7 +1071,7 @@ def _selection(network: RoutingNetwork, nodes: Sequence[str] | None) -> list[str
             "Option 'nodes' must be a list of node ids",
             details={
                 "option": "nodes",
-                "reason": "type",
+                "reason": "wrong_type",
                 "expected": "array of strings",
             },
         )
@@ -1160,6 +1179,7 @@ def _write_schematic(text: str, target: Path, written: Sequence[Path]) -> None:
         ) from exc
 
 
+@takes_former_names("route network")
 def route_network(
     *,
     network: Mapping[str, Any] | None = None,
@@ -1168,7 +1188,7 @@ def route_network(
     time_column: str | None = None,
     nodes: Sequence[str] | None = None,
     output_dir: str | os.PathLike[str] | None = None,
-    schematic: str | os.PathLike[str] | None = None,
+    schematic_output: str | os.PathLike[str] | None = None,
     include_schematic: bool = False,
     main_stem: Sequence[str] | None = None,
     force: bool = False,
@@ -1217,7 +1237,7 @@ def route_network(
         missing). An existing table is replaced only with ``force``; no table may be an
         input file and the directory must not be, or lie in, the store of another Nogat
         tool.
-    schematic : str or os.PathLike, optional
+    schematic_output : str or os.PathLike, optional
         SVG file for the schematic of the network, a drawing in the style of a metro
         map (:meth:`~hydrolog.routing.RoutingNetwork.schematic`, ADR-0013), written
         through a temporary file beside it; the result then holds the document
@@ -1227,20 +1247,20 @@ def route_network(
     include_schematic : bool, optional
         Return the schematic in the result whether or not a file is written: the
         document as ``schematic`` and its drawing as ``schematic_svg``, the text that
-        ``schematic`` writes for the same network, the providers' lines under it. It
-        writes nothing, so a client that takes no file (``hydrolog server``) has the
-        picture; by default ``False``.
+        ``schematic_output`` writes for the same network, the providers' lines under
+        it. It writes nothing, so a client that takes no file (``hydrolog server``) has
+        the picture; by default ``False``.
     main_stem : sequence of str, optional
         Ids of nodes that the main stem of the schematic must pass (the head of the main
         river, or points along it); they must lie on one path to the outlet. Only with
-        ``schematic`` or ``include_schematic``.
+        ``schematic_output`` or ``include_schematic``.
     force : bool, optional
-        Replace existing tables in ``output_dir`` and an existing ``schematic`` file, by
-        default ``False``.
+        Replace existing tables in ``output_dir`` and an existing ``schematic_output``
+        file, by default ``False``.
     check : bool, optional
-        With ``output_dir`` or ``schematic``: plan without effects and return the
-        ``hydrolog-plan/1`` document of the files. Without either there is nothing to
-        plan and the result is computed as usual.
+        With ``output_dir`` or ``schematic_output``: plan without effects and return
+        the ``hydrolog-plan/1`` document of the files. Without either there is nothing
+        to plan and the result is computed as usual.
     attribution : list of str, optional
         Lines of the providers of the network's data (ADR-0028), e.g. those of the
         source of a rainfall's ``total_mm``; the envelope, the
@@ -1253,7 +1273,7 @@ def route_network(
         ``result`` is a :class:`NetworkRouteResult`; the written tables and the
         schematic are listed in ``files`` and every notice of a node (a reach, the
         library warnings of a runoff model) starts with the id of its node and has it
-        in ``details.node_id`` (the routing models give no other details). With
+        in ``details.node_id`` beside the details of its code. With
         ``check`` and a file to write the result is the plan. Without ``output_dir`` a
         result of more than :data:`PAGE_CHARS` characters (all the hydrographs of a
         large network) carries the warning ``large_result``, which suggests ``nodes``
@@ -1272,9 +1292,9 @@ def route_network(
         routed (``unstable_timestep``, an initial outflow outside a table...;
         ``details.node_id``), ``nodes`` names a node the network does not have
         (``unknown_node``), a table or the schematic would overwrite an input file
-        (``details.option`` ``output_dir`` or ``schematic``), ``main_stem`` is given
-        without ``schematic`` or ``include_schematic`` (``conflict``) or names nodes
-        that are not on one path to the outlet (``unknown_node``,
+        (``details.option`` ``output_dir`` or ``schematic_output``), ``main_stem`` is
+        given without ``schematic_output`` or ``include_schematic`` (``conflict``) or
+        names nodes that are not on one path to the outlet (``unknown_node``,
         ``main_stem_not_a_path``; ``details.option`` ``main_stem``).
     NotFoundError
         If a file does not exist.
@@ -1294,13 +1314,13 @@ def route_network(
     OutputError
         If the tables or the schematic cannot be written.
     """
-    drawn = schematic is not None or include_schematic
+    drawn = schematic_output is not None or include_schematic
     if main_stem is not None and not drawn:
         raise InvalidParameterError(
-            "Option 'main_stem' applies to 'schematic' or 'include_schematic', "
-            "neither of which is given",
+            "Option 'main_stem' applies to 'schematic_output' or "
+            "'include_schematic', neither of which is given",
             details={"option": "main_stem", "reason": "conflict"},
-            hint="Give schematic or include_schematic, or leave out main_stem.",
+            hint="Give schematic_output or include_schematic, or leave out main_stem.",
         )
     with capture_warnings((Deprecated,)) as renamed:  # a former field (ADR-0077)
         loaded = load_network(
@@ -1314,7 +1334,7 @@ def route_network(
     if drawn:
         _schematic_of(graph, main_stem)  # refuse a bad main stem before any effect
     directory = None if output_dir is None else Path(os.fspath(output_dir))
-    target = None if schematic is None else Path(os.fspath(schematic))
+    target = None if schematic_output is None else Path(os.fspath(schematic_output))
     inputs = _input_files(network_file, inflows_file, loaded.rating_files)
     plans = []
     if directory is not None:
@@ -1327,9 +1347,9 @@ def route_network(
             inputs,
             hint="Give another file name for the schematic: it must not replace a "
             "file the network is read from.",
-            option="schematic",
+            option="schematic_output",
         )
-        plans.append(plan_outputs({"schematic": target}, force=force))
+        plans.append(plan_outputs({"schematic_output": target}, force=force))
     plan = join_plans(*plans) if plans else None
     if plan is not None:
         if check:
@@ -1435,7 +1455,8 @@ def route_schematic(
     its nodes when every node has one of its own (ADR-0023), else in the style of a
     metro map (ADR-0013). Nothing is routed and nothing is written: the nodes carry the
     parameters that are given, not the values of a run, and the layout is the one that
-    ``route network`` with ``schematic`` draws for the same network and ``main_stem``.
+    ``route network`` with ``schematic_output`` draws for the same network and
+    ``main_stem``.
     With ``structure_only`` only the structure is read and laid out
     (:func:`~hydrolog.routing.structure_schematic`, ADR-0025): a draft whose nodes miss
     values is laid out as soon as its structure is right.

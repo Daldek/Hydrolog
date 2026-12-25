@@ -116,7 +116,7 @@ Każda zmienna w ramce ma trzy zakresy (standard obliczeń Nogat, CMP-1.3–1.5)
 
 - **Zakres fizyczny** (ang. *physical range*): wartości, które mogą istnieć, np. dodatnia długość i dodatni
   spadek. Poza nim Hydrolog odmawia obliczenia: spadek 0 kończy się błędem `validation_error` z powodem
-  `exclusive_minimum`, a droga spływu nie dłuższa od odcinka po stoku w metodzie Kerby'ego–Kirpicha —
+  `out_of_range`, a droga spływu nie dłuższa od odcinka po stoku w metodzie Kerby'ego–Kirpicha —
   błędem z powodem `outside_physical_range` i nazwą naruszonego ograniczenia.
 - **Zakres stosowania** (ang. *applicability range*): wartości z danych, na których wzór wyprowadzono lub
   sprawdzono, wraz ze źródłem, które je podaje. Poza nim Hydrolog liczy, ale dodaje ostrzeżenie o kodzie
@@ -342,7 +342,7 @@ dla przeciętnych warunków wilgotnościowych AMC II (rozdz. 3); ułamkowe CN, n
 koncentracji nadal z CN 65:
 
 ```sh
-hydrolog hydrograph generate --watershed-file tests/fixtures/kamiennik.json --tc-method nrcs --amc III --hyetograph-type beta --total-mm 101.82 --duration-min 720 --timestep-min 10
+hydrolog hydrograph generate --watershed-file tests/fixtures/kamiennik.json --tc-method nrcs --amc III --hyetograph-type beta --total-mm 100 --duration-min 720 --timestep-min 10
 ```
 
 W wyniku `tc_min` = 399,39 min, tyle samo co przy AMC II, a `cn_adjusted` = 81: wilgotność zmienia opad
@@ -653,7 +653,7 @@ o projektowaniu urządzeń odwadniających (Fang i in. 2005, s. 22).
 > 7. Roussel, M.C., Thompson, D.B., Fang, X., Cleveland, T.G. and Garcia, C.A. (2005). Time-parameter estimation for applicable Texas watersheds. TxDOT Research Report 0-4696-2, Lamar University, p. 5: the watersheds of Kerby (1959) have dimensionless slopes less than 0.01 <https://rosap.ntl.bts.gov/view/dot/88540/dot_88540_DS1.pdf>
 > 8. Hydrograf's watersheds handed to Hydrolog (Hydrograf 0.5.0.dev0, November 2026): the hand-offs recorded in Hydrolog's tests, Kamiennik to Świerzawa (134.97 km2), a network of 8 subcatchments and the Nysa Szalona network of 18, and the guide's Kamiennik to Świerzawa (37.22 km2), tests/fixtures/handoff_hydrograf*.json and tests/fixtures/kamiennik.json: overland slopes of 0.00594 to 0.1804 m/m
 > 9. Roussel, M.C., Thompson, D.B., Fang, X., Cleveland, T.G. and Garcia, C.A. (2005). Time-parameter estimation for applicable Texas watersheds. TxDOT Research Report 0-4696-2, Lamar University, supplement, p. 29: Kerby's table of the retardance N, pavement 0.02 to dense grass, coniferous forest or deciduous forest with deep litter 0.80 <https://rosap.ntl.bts.gov/view/dot/88540/dot_88540_DS1.pdf>
-> 10. Hydrolog's catalog and GUI: Kerby's table of N (Roussel et al. 2005, supplement, p. 29), from which their users take N, option retardance of tc kerby and tc kerby-kirpich: 0.02 (pavement) to 0.80 (dense grass, coniferous forest)
+> 10. Hydrolog's catalog: Kerby's table of N (Roussel et al. 2005, supplement, p. 29), from which their users take N, option retardance of tc kerby and tc kerby-kirpich: 0.02 (pavement) to 0.80 (dense grass, coniferous forest)
 > 11. Fang, X., Cleveland, T.G., Garcia, C.A., Thompson, D.B. and Malla, R. (2005). Literature review on timing parameters for hydrographs. TxDOT Research Report 0-4696-1, Lamar University, eq. 3.12, p. 22, (0.67 N L / S^0.5)^0.467 with L in ft; the same in Roussel et al. (2005) eq. 3 <https://rosap.ntl.bts.gov/view/dot/88539/dot_88539_DS1.pdf>
 > 12. Fang, X., Cleveland, T.G., Garcia, C.A., Thompson, D.B. and Malla, R. (2005). Literature review on timing parameters for hydrographs. TxDOT Research Report 0-4696-1, Lamar University, eq. 3.12, p. 22; INDOT eq. 29-7.14 and TxDOT (2019) take the same exponent of L N <https://rosap.ntl.bts.gov/view/dot/88539/dot_88539_DS1.pdf>
 > 13. Cleveland, T.G., Thompson, D.B., Fang, X. and Li, M.-H. (2012). Guidance for estimation of time of concentration in Texas for low-slope conditions. TxDOT Product 0-6382-P1, Texas Tech University, low slope procedures, step 2(c), p. 2: a main channel slope less than 0.002 is low slope; TxDOT (2019), section 11 <https://rosap.ntl.bts.gov/view/dot/66537/dot_66537_DS1.pdf>
@@ -771,7 +771,7 @@ sprawdzili metodę na zlewniach Teksasu, z dobrą zgodnością z czasami wyznacz
 > 6. Roussel, M.C., Thompson, D.B., Fang, X., Cleveland, T.G. and Garcia, C.A. (2005). Time-parameter estimation for applicable Texas watersheds. TxDOT Research Report 0-4696-2, Lamar University, p. 5: the watersheds of Kerby (1959) have dimensionless slopes less than 0.01 <https://rosap.ntl.bts.gov/view/dot/88540/dot_88540_DS1.pdf>
 > 7. Hydrograf's watersheds handed to Hydrolog (Hydrograf 0.5.0.dev0, November 2026): the hand-offs recorded in Hydrolog's tests, Kamiennik to Świerzawa (134.97 km2), a network of 8 subcatchments and the Nysa Szalona network of 18, and the guide's Kamiennik to Świerzawa (37.22 km2), tests/fixtures/handoff_hydrograf*.json and tests/fixtures/kamiennik.json: overland slopes of 0.00594 to 0.1804 m/m
 > 8. Roussel, M.C., Thompson, D.B., Fang, X., Cleveland, T.G. and Garcia, C.A. (2005). Time-parameter estimation for applicable Texas watersheds. TxDOT Research Report 0-4696-2, Lamar University, supplement, p. 29: Kerby's table of the retardance N, pavement 0.02 to dense grass, coniferous forest or deciduous forest with deep litter 0.80 <https://rosap.ntl.bts.gov/view/dot/88540/dot_88540_DS1.pdf>
-> 9. Hydrolog's catalog and GUI: Kerby's table of N (Roussel et al. 2005, supplement, p. 29), from which their users take N, option retardance of tc kerby and tc kerby-kirpich: 0.02 (pavement) to 0.80 (dense grass, coniferous forest)
+> 9. Hydrolog's catalog: Kerby's table of N (Roussel et al. 2005, supplement, p. 29), from which their users take N, option retardance of tc kerby and tc kerby-kirpich: 0.02 (pavement) to 0.80 (dense grass, coniferous forest)
 > 10. Roussel, M.C., Thompson, D.B., Fang, X., Cleveland, T.G. and Garcia, C.A. (2005). Time-parameter estimation for applicable Texas watersheds. TxDOT Research Report 0-4696-2, Lamar University, supplement, p. 29: main channel lengths of the 92 Texas watersheds approximately 1 to 50 miles, from the outlet to the divide <https://rosap.ntl.bts.gov/view/dot/88540/dot_88540_DS1.pdf>
 > 11. Hydrograf's watersheds handed to Hydrolog (Hydrograf 0.5.0.dev0, November 2026): the hand-offs recorded in Hydrolog's tests, Kamiennik to Świerzawa (134.97 km2), a network of 8 subcatchments and the Nysa Szalona network of 18, and the guide's Kamiennik to Świerzawa (37.22 km2), tests/fixtures/handoff_hydrograf*.json and tests/fixtures/kamiennik.json: flow paths of 0.0566 to 28.88 km
 > 12. Roussel, M.C., Thompson, D.B., Fang, X., Cleveland, T.G. and Garcia, C.A. (2005). Time-parameter estimation for applicable Texas watersheds. TxDOT Research Report 0-4696-2, Lamar University, supplement, p. 29: dimensionless main channel slopes approximately 0.002 to 0.02, from the divide to the outlet <https://rosap.ntl.bts.gov/view/dot/88540/dot_88540_DS1.pdf>
@@ -860,7 +860,7 @@ hydrolog tc watershed --watershed-file tests/fixtures/kamiennik.json --method ke
 hydrolog tc watershed --watershed-file tests/fixtures/kamiennik.json --method kerby_kirpich
 ```
 
-To samo porównanie pokazują „Kalkulatory” interfejsu graficznego Hydrologa dla zlewni z „Hydrogramu
+To samo porównanie pokazują „Kalkulatory” strony Hydrologa w Latarniku dla zlewni z „Hydrogramu
 zlewni”.
 
 | Metoda | Dane zlewni | $t_c$ [min] | $t_c$ [h] | Uwagi `tc watershed` (zmienne poza zakresem stosowania) | Co oznacza wynik |
@@ -887,25 +887,25 @@ zlewni”.
 - Wynik Kerby'ego–Kirpicha (208,63 min) jest dłuższy od wyniku Kirpicha o 21,50 min, bo po stoku woda płynie
   wolniej niż w korycie. Dalsze rozdziały przyjmują dla Kamiennika właśnie ten czas.
 
-**Jak wybór metody zmienia hydrogram.** Ten sam opad projektowy — PMAXTP, metoda POT, prawdopodobieństwo
-przewyższenia 1 %, czas trwania 720 min, 101,82 mm, hietogram Beta (2; 5) z krokiem 10 min (rozdz. 2) — i te
+**Jak wybór metody zmienia hydrogram.** Ten sam umowny opad projektowy — $p$ = 1 %, czas trwania
+720 min, 100 mm, hietogram Beta (2; 5) z krokiem 10 min (rozdz. 2, przykład 2.3) — i te
 same straty SCS-CN (CN 65, AMC II, rozdz. 3) dają z hydrogramem jednostkowym SCS (rozdz. 5) różne kulminacje
 zależnie od tego, którą metodą policzono $t_c$:
 
 ```sh
-hydrolog hydrograph generate --watershed-file tests/fixtures/kamiennik.json --tc-method kerby_kirpich --hyetograph-type beta --total-mm 101.82 --duration-min 720 --timestep-min 10
+hydrolog hydrograph generate --watershed-file tests/fixtures/kamiennik.json --tc-method kerby_kirpich --hyetograph-type beta --total-mm 100 --duration-min 720 --timestep-min 10
 ```
 
 (z `--tc-method kirpich`, `giandotti` i `nrcs` dla pozostałych wierszy):
 
 | Metoda $t_c$ | $t_c$ [min] | $Q_{max}$ [m³/s] | Czas do kulminacji [h:min] |
 |---|---|---|---|
-| Kirpich | 187,13 | 54,23 | 6:40 |
-| Kerby–Kirpich | 208,63 | 52,36 | 6:50 |
-| Giandotti | 339,43 | 42,62 | 8:20 |
-| NRCS | 399,39 | 38,96 | 9:00 |
+| Kirpich | 187,13 | 52,15 | 6:40 |
+| Kerby–Kirpich | 208,63 | 50,33 | 6:50 |
+| Giandotti | 339,43 | 40,96 | 8:20 |
+| NRCS | 399,39 | 37,44 | 9:00 |
 
-Opad efektywny (26,25 mm) i objętość odpływu bezpośredniego (ok. 977 tys. m³) są we wszystkich wierszach te
+Opad efektywny (25,20 mm) i objętość odpływu bezpośredniego (ok. 938 tys. m³) są we wszystkich wierszach te
 same; czas koncentracji przesuwa i spłaszcza falę. Kulminacja z czasem Kirpicha jest o 39 % wyższa niż z
 czasem NRCS, choć opad i straty są te same. Dlatego wybór metody $t_c$ trzeba uzasadnić, a nie zostawić
 domyślnym.
@@ -913,11 +913,6 @@ domyślnym.
 Krytyczny czas trwania deszczu mieści się według DVWK (1984, za KZGW 2017) między $t_c$ a $2\,t_c$, czyli dla
 czasu Kerby'ego–Kirpicha między ok. 3,5 a 7 h. Dwunastogodzinny deszcz z przykładu instrukcji Hydrologa jest
 dłuższy; jak sprawdzić, który czas trwania daje największą kulminację, pokazuje rozdz. 2.
-
-Dane PMAXTP: „Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut
-Badawczy, dane pochodzą ze strony https://klimat.imgw.pl/opady-maksymalne”; „Dane Instytutu Meteorologii i
-Gospodarki Wodnej – Państwowego Instytutu Badawczego pochodzące ze strony
-https://klimat.imgw.pl/opady-maksymalne zostały przetworzone” (Ozga-Zieliński red. 2022).
 
 ## 4.11 Jak wybrać metodę
 
@@ -968,9 +963,6 @@ https://klimat.imgw.pl/opady-maksymalne zostały przetworzone” (Ozga-Zielińsk
 - Mota A.A., Kobiyama M. (2015). Reconsiderações sobre a fórmula de Kirpich para o cálculo de tempo de
   concentração. *Revista Brasileira de Recursos Hídricos* 20(1), 55–59.
   https://revistas.abrhidro.org.br/article.php?Article=5027
-- Ozga-Zieliński B. (red.) (2022). *Modele probabilistyczne opadów maksymalnych o określonym czasie trwania i
-  prawdopodobieństwie przewyższenia – Projekt PMAXTP*. Instytut Meteorologii i Gospodarki Wodnej – Państwowy
-  Instytut Badawczy, Warszawa. https://klimat.imgw.pl/opady-maksymalne/
 - Roussel M.C., Thompson D.B., Fang X., Cleveland T.G., Garcia C.A. (2005). *Time-Parameter Estimation for
   Applicable Texas Watersheds*. TxDOT Research Report 0-4696-2, Lamar University (z suplementem *Guidance for
   estimation of time of concentration in Texas*). https://rosap.ntl.bts.gov/view/dot/88540/dot_88540_DS1.pdf

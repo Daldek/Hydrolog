@@ -4,7 +4,7 @@
 
 **Version:** 1.12
 **Date:** 2026-12-24
-**Status:** v0.17.3 released (2026-12-25)
+**Status:** v0.18.0 released (2026-12-26)
 
 ---
 
@@ -12,7 +12,7 @@
 
 ### 1.1 Project Purpose
 
-**Hydrolog** is a Python library, a CLI (`hydrolog`), an MCP server and a web GUI (`hydrolog gui serve`, [ADR-0014](decisions/0014-web-gui-enters-the-scope.md)) that provide tools for hydrological calculations. It is designed as an external dependency for the Hydrograf project and for other systems that need hydrological functions (including Retman and AI agents).
+**Hydrolog** is a Python library, a CLI (`hydrolog`), an MCP server and a REST server (`hydrolog server`) that provide tools for hydrological calculations. It is designed as an external dependency for the Hydrograf project and for other systems that need hydrological functions (including Retman and AI agents).
 
 ### 1.2 Main Goals
 
@@ -24,9 +24,8 @@
 - Determining hydrologic soil groups (HSG) from soil texture rasters
 - Hydrological flow statistics and hydrometry (the general statistics of a series are Statystyk's and the meteorological statistics Meteorolog's since v0.14.0, [ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md))
 - Lumped hydrologic flood routing: lag, Muskingum, Muskingum-Cunge, cascade of linear reservoirs, level-pool reservoir, river network ([ADR-0007](decisions/0007-flood-routing-enters-the-scope.md))
-- A single command catalog as the source of truth for the library, the CLI, the MCP server, the REST server, the web GUI and the agent guides
+- A single command catalog as the source of truth for the library, the CLI, the MCP server, the REST server and the agent guides
 - A REST server of the catalog, `hydrolog server` at `/api/v1`, for Latarnik and other services (Nogat AGI §6, [ADR-0075](decisions/0075-hydrolog-server-rest-from-the-catalog-jobs-and-nogat-server.md))
-- A browser GUI in Polish, its own process, that computes through the catalog ([ADR-0014](decisions/0014-web-gui-enters-the-scope.md))
 
 ### 1.3 Analogy
 
@@ -208,7 +207,7 @@ hydrolog uh snyder --area-km2 100 --length-km 15 --centroid-length-km 8 --timest
 hydrolog uh scs --area-km2 45 --tc-min 90 --json
 ```
 
-Other groups: `precip`, `hydrograph`, `route`, `morphometry`, `network`, `stats`, `hydrometrics`, `soil`, `report`, `view`, `config`, `gui`, `commands` (the `meteo` aliases of 0.14.x were removed in 0.15.0, [ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)).
+Other groups: `precip`, `hydrograph`, `route`, `morphometry`, `network`, `stats`, `hydrometrics`, `soil`, `report`, `view`, `config`, `commands` (the `meteo` aliases of 0.14.x were removed in 0.15.0, [ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)).
 
 
 ---
@@ -221,7 +220,7 @@ Other groups: `precip`, `hydrograph`, `route`, `morphometry`, `network`, `stats`
 - **Result envelope** `hydrolog-result/1` and error document `hydrolog-error/1` with a closed `ERROR_CODES` registry (CLI exit codes: 1, 2, 3, 4, 5, 6, 7, 9, 12, 13, and 130 after Ctrl-C, 143 after SIGTERM; a batch with failed calls ends with 10 or 11)
 - **Serialization** - all result classes have `to_dict()` and `to_json()` (`JsonResultMixin`)
 - **Data from files** - series, stations, network segments and catchments as CSV/JSON (including the Obserwator `export_series` export, read without conversion); `WatershedParameters` JSON is the `catchment_characteristics` format in Retman
-- **MCP server** (`hydrolog mcp`, extra `hydrolog[mcp]`) - every catalog command is a tool except `gui serve` (`agent_tool=False`, [ADR-0015](decisions/0015-catalog-additions-for-the-gui.md)); file access is restricted to `--allow-dir` directories and writing needs `--allow-writes`
+- **MCP server** (`hydrolog mcp`, extra `hydrolog[mcp]`) - every catalog command is a tool; file access is restricted to `--allow-dir` directories and writing needs `--allow-writes`
 - **Agent guides** - `AGENTS.md` and `llms.txt` generated from the catalog (`hydrolog commands guide`), enforced by a byte-for-byte consistency test
 - Plots (`hydrolog.visualization`) remain Python-only, outside the command catalog
 
@@ -347,63 +346,11 @@ inundation, backwater and structures stay with Hydraulik, HEC-RAS and IMGW HD.
   `route network` writes one such table per node into `--output-dir`
 - Schematic: `RoutingNetwork.schematic()` lays a network out as a metro-style map, the document
   `hydrolog-network-schematic/1` ([ADR-0013](decisions/0013-network-schematic.md)), or draws the cells that the `position` of every node
-  gives ([ADR-0023](decisions/0023-positions-and-descriptions-in-the-network.md)); `route network --schematic` draws it as SVG with the values of the run,
+  gives ([ADR-0023](decisions/0023-positions-and-descriptions-in-the-network.md)); `route network --schematic-output` draws it as SVG with the values of the run,
   `route schematic` returns the layout without values and computes nothing ([ADR-0015](decisions/0015-catalog-additions-for-the-gui.md)), also of
   the structure alone of a draft whose nodes miss their values (`--structure-only`, [ADR-0025](decisions/0025-the-structure-alone-in-the-schematic.md))
 - Not in scope: variable-parameter Muskingum-Cunge and compound sections, kinematic and dynamic
   waves, reservoir operation (gates and release rules: the outflow is the one the table gives)
-
-#### 2.1.12 Module `gui` - Web GUI (v0.8.0, ADR-0014)
-
-A browser GUI in Polish and in Nogat's visual identity for people who compute with Hydrolog,
-started with `hydrolog gui serve` (extra `hydrolog[gui]`: Starlette and uvicorn;
-127.0.0.1:8070 by default). The entry point group `nogat.gui`, through which Nogat's GUI platform
-was to host it, is removed: Latarnik reaches each tool's own server.
-
-- Five sections: Hydrogram zlewni (one watershed, recomputed after every change), Sieć i trasowanie
-  (an editor of the network after HEC-HMS's basin model editor: elements placed on a canvas,
-  linked, renamed, described and given their parameters, with undo; the network's rainfall first,
-  then the elements, then each subcatchment in Hydrogram zlewni's three steps in a panel beside
-  the data; a network handed over by Hydrograf opens laid out, with the origin of each node; the
-  network document keeps the positions and descriptions; `route network`), Statystyka
-  przepływów (computed by Statystyk, whose REST API the GUI serves at `statystyk/api/v1/`,
-  [ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)), Kalkulatory and Wszystkie polecenia (a form generated from the catalog for every
-  listed command but `gui serve`, `config show`, `commands guide`, `commands batch`, `view
-  attribution`, `soil hsg` and `soil hsg-stats`, and for Statystyk's analyses)
-- Every value comes from the catalog through `hydrolog server`, whose routes `api/v1/<group>/<verb>`
-  the page calls (`run_command` in warm worker processes; [ADR-0075](decisions/0075-hydrolog-server-rest-from-the-catalog-jobs-and-nogat-server.md)); the browser reads a person's
-  files, formats, sums series for display, draws, and checks the structure of a network while it
-  is edited with the library's rules and reasons (Hydrolog confirms every complete network), and
-  computes nothing else
-- Exports: CSV, JSON, the Markdown report (`report generate`), a print view (PDF from the browser),
-  PNG and the CLI line (written in the browser); the hand-off with Hydrograf as `nogat-handoff/1`
-  carrying `hydrolog-network/1`
-- `hydrolog gui serve` is `hydrolog server` with the page ([ADR-0075](decisions/0075-hydrolog-server-rest-from-the-catalog-jobs-and-nogat-server.md)); beside `/api/v1` the page
-  has a few routes of its own (`api/terms`, `api/feedback`, `api/stats/{event}`, `api/admin/...`,
-  `terms.html`, `schemas/`), which serve it only and have no stability promise
-- No session, no cookie and no upload: the page reads a person's files in the browser and sends
-  their data inline, and the server keeps nothing of theirs; no sign-in to the page: beyond
-  loopback the server is shared behind an authenticating
-  proxy, or opened to everyone as a public GUI (`[nogat.operator]` in `nogat.toml`, [ADR-0034](decisions/0034-a-public-gui-regulamin-limit-logs-totals.md):
-  the regulamin at `terms.html`, a request limit per client address, daily totals in
-  `<data_dir>/hydrolog/stats.jsonl`)
-- „Zgłoś uwagę”: a text and the context the page adds, no contact field, kept in SQLite
-  `<data_dir>/hydrolog/feedback.sqlite3`; the operator's admin panel `admin/` is Nogat's kit
-  panel `<nogat-admin>` (kit 1.1.0) with „Zgłoszenia”, „Statystyki” and „Stan”, signed in with
-  the key of `keys/hydrolog-admin-api.key` or `HYDROLOG_ADMIN_API_KEY_FILE` ([ADR-0038](decisions/0038-nogats-admin-panel.md))
-- `gui serve` keeps Nogat's logs (`nogat-log/1`: access, application and lifecycle, no IP
-  address) in `<state_dir>/hydrolog/logs/` and deletes each file 14 days after its date
-  ([ADR-0037](decisions/0037-nogats-logs-in-gui-serve.md))
-- Each view shows the providers' lines of its data once, in Nogat's strip `<nogat-sources>`,
-  whose „Źródła i warunki” opens every line ([ADR-0035](decisions/0035-one-strip-of-the-providers-lines-per-gui-view.md))
-- Hydrogram zlewni and Sieć take a design hyetograph of a typed depth, an Euler II storm of a
-  typed depth-duration curve, or a series ([ADR-0083](decisions/0083-a-design-rainfall-takes-a-typed-depth.md))
-- Not in scope: an English UI (later), saved variants or projects, a PDF output, downloading
-  series; in the network editor a background map, diversions and withdrawals, and choosing,
-  copying or moving several nodes at once; in
-  Sieć a live hydrograph of the chosen subcatchment, an areal reduction of the network's
-  rainfall, and urban regression as a
-  way of estimating Nash's n and K
 
 ---
 
@@ -427,13 +374,13 @@ was to host it, is removed: Latarnik reaches each tool's own server.
 - ❌ Downloading soil rasters (→ Kartograf `download_soil`); computing HSG from already downloaded texture rasters is in scope (module `soil`, since v0.8.0)
 - ❌ Downloading IMGW data (→ Obserwator); Hydrolog reads a ready-made CSV/JSON file from the export, and a design depth is given (`obserwator pmaxtp fetch`, [ADR-0083](decisions/0083-a-design-rainfall-takes-a-typed-depth.md))
 - ❌ Writing or reading files on a server: `hydrolog server` takes the data inline and writes nothing ([ADR-0075](decisions/0075-hydrolog-server-rest-from-the-catalog-jobs-and-nogat-server.md))
-- ❌ Database operations (the GUI's own file of „Zgłoś uwagę” aside)
+- ❌ Database operations
 
 **Visualizations and reports:**
 - ✅ Static plots (matplotlib) - module `visualization` (since v0.5.0)
 - ✅ Markdown/LaTeX reports - module `reports` (since v0.6.0)
-- ❌ PDF export (→ external tools, e.g. Pandoc); the web GUI's print view leaves the PDF to the browser
-- ✅ Interactive charts in the web GUI (inline SVG drawn in the browser from command results, PNG export) - module `gui` ([ADR-0014](decisions/0014-web-gui-enters-the-scope.md))
+- ❌ PDF export (→ external tools, e.g. Pandoc)
+- ❌ A web GUI and its users' data: reports, daily totals, a regulamin (→ Latarnik, whose page of Hydrolog computes through `hydrolog server`, [ADR-0089](decisions/0089-the-web-gui-leaves-hydrolog.md))
 - ❌ Interactive maps (→ client application)
 
 ---
@@ -512,8 +459,6 @@ hydrolog/
 │   └── groups/              # One module per command group (COMMANDS), GROUP_MODULES
 ├── operations/              # One public function per Hydrolog command (v0.8.0)
 ├── (server, MCP)            # `hydrolog server` and `hydrolog mcp` are Szkarpawa's (szkarpawa.server, szkarpawa.mcp; ADR-0075, ADR-0080)
-├── gui/                     # Web GUI server (v0.8.0, [gui] extra, ADR-0014)
-│   └── web/                 # Static files of the page (Preact and htm without a build), Nogat's GUI kit (nogat/), the admin panel (admin/)
 ├── soil/                    # HSG from soil texture (v0.8.0)
 │   ├── texture.py           # USDA texture triangle, texture → HSG (NumPy only)
 │   ├── hsg.py               # classify_hsg(), hsg_statistics_array()
@@ -571,7 +516,6 @@ hydrolog/
 - `raster`: rasterio >= 1.3 + pyproj >= 3.6 (commands `soil hsg` and `soil hsg-stats`, `hydrolog.soil.raster`)
 - `mcp`: mcp >= 2.3, < 3 (MCP server `hydrolog mcp`)
 - `server`: starlette >= 1.10, < 2 + uvicorn >= 0.54, < 1 (REST server `hydrolog server`, [ADR-0075](decisions/0075-hydrolog-server-rest-from-the-catalog-jobs-and-nogat-server.md))
-- `gui`: starlette >= 1.10, < 2 + uvicorn >= 0.54, < 1 (web GUI `hydrolog gui serve`, [ADR-0014](decisions/0014-web-gui-enters-the-scope.md))
 - `viz`: matplotlib >= 3.7 + seaborn >= 0.12 (module `visualization`)
 - `all`: all of the above
 
@@ -645,6 +589,7 @@ print(f"Time to peak: {result.time_to_peak_min} min")
 | **v0.17.1** | The unit in the header of a column heeded in every file with columns, on the command line and in the web GUI | `catalog`, `gui` | ✅ Released |
 | **v0.17.2** | The time step and the order of a rain file, a separator of thousands, units in parentheses and a water level given for a discharge, on the command line, in the library, REST and MCP | `catalog`, `operations` | ✅ Released |
 | **v0.17.3** | Every form in which a file states a time or a unit: read, refused or answered with a notice, on the command line and in the web GUI | `catalog`, `operations`, `gui` | ✅ Released |
+| **v0.18.0** | One convention of option names, units of files, the checks of formulas; the web GUI leaves Hydrolog | `catalog`, `operations`, `server` | ✅ Released |
 
 ---
 
@@ -672,11 +617,11 @@ print(f"Time to peak: {result.time_to_peak_min} min")
 | NumPy | Numerical computation | Yes |
 | szkarpawa | The framework of the Nogat computation tools: catalog model, envelope, error registry, CLI, MCP and REST servers (Nogat ECO-106, [ADR-0080](decisions/0080-hydrolog-on-szkarpawa.md)); pinned by its tag `v0.7.0` | Yes (since v0.13.0; its extras `mcp` and `server` follow Hydrolog's) |
 | SciPy | Gamma function (Nash IUH), statistical distributions (`statistics`) | Yes (since v0.7.0) |
-| statystyk | The general statistics that the hydrological statistics and the GUI's statistics use (Nogat ECO-108, [ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)); pinned by its tag `v0.4.0` | Yes (since v0.14.0) |
+| statystyk | The general statistics that the hydrological statistics use (Nogat ECO-108, [ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)); pinned by its tag `v0.4.0` | Yes (since v0.14.0) |
 | Obserwator | IMGW data: measurement series (Hydrolog reads its CSV export) | No (files only; not a Python dependency) |
 | rasterio, pyproj | GeoTIFF rasters for HSG | No (extra `[raster]`) |
 | mcp | MCP server (Szkarpawa's) | No (extra `[mcp]`) |
-| starlette, uvicorn | `hydrolog server` and the web GUI server (Szkarpawa's server) | No (extras `[server]` and `[gui]`) |
+| starlette, uvicorn | `hydrolog server` (Szkarpawa's server) | No (extra `[server]`) |
 
 **Hydrolog contains no data download function; data comes as files or values:**
 - Measurement series → Obserwator (`series export` to CSV)
@@ -714,4 +659,4 @@ print(f"Time to peak: {result.time_to_peak_min} min")
 
 **Document version:** 1.12
 **Last updated:** 2026-12-24
-**Status:** v0.17.3 released (2026-12-25)
+**Status:** v0.18.0 released (2026-12-26)

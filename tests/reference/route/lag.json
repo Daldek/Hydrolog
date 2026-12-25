@@ -1,6 +1,6 @@
 {
   "command": "route lag",
-  "computation_version": 6,
+  "computation_version": 7,
   "cases": [
     {
       "name": "example-1",
@@ -45,11 +45,14 @@
         "notices": [
           {
             "level": "info",
-            "code": "tail_extended"
+            "code": "tail_extended",
+            "details": {
+              "extension_min": 10.0
+            }
           }
         ]
       },
-      "sha256": "4ef6d95bf743ed7c29afb3c6362fabf6df072d99f0f97e2205cb5cb45449d101"
+      "sha256": "c3ea0bf96283700f9b2cf958fa6bdb11c83d7f87db3e2f274fb42bd37a7a6040"
     },
     {
       "name": "example-2",
@@ -65,7 +68,7 @@
           60,
           70
         ],
-        "discharge_m3s": [
+        "discharge_m3_per_s": [
           0,
           10,
           40,
@@ -128,15 +131,23 @@
         "notices": [
           {
             "level": "info",
-            "code": "lag_interpolated"
+            "code": "lag_interpolated",
+            "details": {
+              "lag_min": 25.0,
+              "lag_steps": 2.5,
+              "timestep_min": 10.0
+            }
           },
           {
             "level": "info",
-            "code": "tail_extended"
+            "code": "tail_extended",
+            "details": {
+              "extension_min": 30.0
+            }
           }
         ]
       },
-      "sha256": "96db08bb0a891c71c8ef7aac54fe01e3ea6ed331a843e998f3321a8bf92a3071"
+      "sha256": "2ba9b5d5bb9d9c2579d72555d42e5939e6b7135e41c04ec5b8f8c9e19dbc8fd8"
     },
     {
       "name": "check",
@@ -152,7 +163,7 @@
           60,
           70
         ],
-        "discharge_m3s": [
+        "discharge_m3_per_s": [
           0,
           10,
           40,
@@ -195,7 +206,7 @@
           60,
           70
         ],
-        "discharge_m3s": [
+        "discharge_m3_per_s": [
           0,
           10,
           40,
@@ -206,7 +217,7 @@
           0
         ],
         "extend_min": 0,
-        "initial_outflow_m3s": 5.0
+        "initial_outflow_m3_per_s": 5.0
       },
       "canonical": {
         "status": "ok",
@@ -254,11 +265,14 @@
         "notices": [
           {
             "level": "warning",
-            "code": "tail_truncated"
+            "code": "tail_truncated",
+            "details": {
+              "duration_min": 70.0
+            }
           }
         ]
       },
-      "sha256": "3cf3b7dded4c0ec8fabb3b89f6fb82a76111db24a9c96d196acdc9ab2fffb1e3"
+      "sha256": "001abbefc5b7d266e183c2bddfbf82c7a42642b1df2f38792690afdf7aff0d92"
     },
     {
       "name": "error-negative-lag",
@@ -274,7 +288,7 @@
           60,
           70
         ],
-        "discharge_m3s": [
+        "discharge_m3_per_s": [
           0,
           10,
           40,
@@ -290,13 +304,13 @@
           "code": "validation_error",
           "details": {
             "option": "lag_min",
-            "reason": "exclusive_minimum",
+            "reason": "out_of_range",
             "exclusive_minimum": 0,
             "value": -5.0
           }
         }
       },
-      "sha256": "6297cff39c36ecdbf9faed09bd4266bc905b02eb6c4a7b7e877b48f16c2d5818"
+      "sha256": "b046b0c74cb6cfdc6a58e060f5333e9a87f92066f53e46664059a8073c261adb"
     },
     {
       "name": "error-malformed-file",

@@ -18,6 +18,7 @@ from szkarpawa import OperationOutput
 
 from hydrolog import operations as ops
 from hydrolog.catalog.groups.hydrograph import GENERATE_ONE_OF, GENERATE_OPTIONS
+from hydrolog.cli import main
 from hydrolog.exceptions import InputDataError, InvalidParameterError, NotFoundError
 from hydrolog.morphometry import WatershedParameters
 from hydrolog.morphometry.watershed_params import (
@@ -384,7 +385,7 @@ class TestTimeOfConcentration:
         """Both, neither and a missing file are reported by the input loader."""
         with pytest.raises(InvalidParameterError) as neither:
             ops.tc_watershed()
-        assert neither.value.details["reason"] == "one_of"
+        assert neither.value.details["reason"] == "missing_option"
         with pytest.raises(NotFoundError):
             ops.tc_watershed(watershed_file=str(tmp_path / "brak.json"))
 
@@ -393,7 +394,7 @@ class TestTimeOfConcentration:
         watershed = WatershedParameters.from_dict(FULL_WATERSHED)
         with pytest.raises(InvalidParameterError) as caught:
             watershed_concentration_time(watershed, "bogus")
-        assert caught.value.details["reason"] == "choice"
+        assert caught.value.details["reason"] == "not_allowed"
         assert caught.value.details["allowed"] == list(TC_METHODS)
 
     def test_formula_rejection_is_a_validation_error(self):
@@ -411,7 +412,7 @@ class TestTimeOfConcentration:
         """A non-positive length never reaches the library."""
         with pytest.raises(InvalidParameterError) as caught:
             TOOL.run_command("tc kirpich", {"length_km": -1, "slope_m_per_m": 0.01})
-        assert caught.value.details["reason"] == "exclusive_minimum"
+        assert caught.value.details["reason"] == "out_of_range"
 
     def test_run_command_envelope(self):
         """End to end: inputs, result, notices and strict JSON."""
@@ -523,7 +524,7 @@ class TestCurveNumberTables:
         with pytest.raises(InvalidParameterError) as caught:
             ops.cn_lookup(**arguments)
         assert caught.value.details["option"] == option
-        assert caught.value.details["reason"] == "choice"
+        assert caught.value.details["reason"] == "not_allowed"
 
     def test_list_is_the_whole_table(self):
         """``cn list`` has one entry per table row with all four groups."""
@@ -610,8 +611,8 @@ class TestWeightedCurveNumber:
     @pytest.mark.parametrize(
         "arguments, option, reason",
         [
-            ({}, "parts", "one_of"),
-            ({"cn_values": [60, 80]}, "cn_values", "one_of"),
+            ({}, "parts", "missing_option"),
+            ({"cn_values": [60, 80]}, "cn_values", "missing_option"),
             (
                 {"cn_values": [60], "areas": [1.0], "fractions": [1.0]},
                 "cn_values",
@@ -623,22 +624,26 @@ class TestWeightedCurveNumber:
                 "not_applicable",
             ),
             ({"cn_values": [60, 80], "areas": [1.0]}, "areas", "length_mismatch"),
-            ({"cn_values": [160], "areas": [1.0]}, "cn_values", "maximum"),
-            ({"cn_values": [0.5], "areas": [1.0]}, "cn_values", "minimum"),
-            ({"cn_values": [60], "areas": [-1.0]}, "areas", "minimum"),
-            ({"cn_values": [60, 70], "fractions": [-0.2, 1.2]}, "fractions", "minimum"),
+            ({"cn_values": [160], "areas": [1.0]}, "cn_values", "out_of_range"),
+            ({"cn_values": [0.5], "areas": [1.0]}, "cn_values", "out_of_range"),
+            ({"cn_values": [60], "areas": [-1.0]}, "areas", "out_of_range"),
+            (
+                {"cn_values": [60, 70], "fractions": [-0.2, 1.2]},
+                "fractions",
+                "out_of_range",
+            ),
             ({"cn_values": [60, 70], "areas": [0.0, 0.0]}, "areas", "zero_total"),
             ({"parts": [{"cn": 60}]}, "parts", "one_of"),
             ({"parts": [{"cn": 60, "area": 1, "fraction": 0.5}]}, "parts", "one_of"),
-            ({"parts": [{"area": 1}]}, "parts", "required"),
+            ({"parts": [{"area": 1}]}, "parts", "missing_field"),
             ({"parts": [{"cn": 60, "area": 1, "pct": 5}]}, "parts", "unknown_key"),
             (
                 {"parts": [{"cn": 60, "area": 1}, {"cn": 70, "fraction": 0.5}]},
                 "parts",
                 "conflict",
             ),
-            ({"parts": [{"cn": "60", "area": 1}]}, "parts", "type"),
-            ({"parts": [{"cn": True, "area": 1}]}, "parts", "type"),
+            ({"parts": [{"cn": "60", "area": 1}]}, "parts", "wrong_type"),
+            ({"parts": [{"cn": True, "area": 1}]}, "parts", "wrong_type"),
         ],
     )
     def test_invalid_inputs(self, arguments, option, reason):
@@ -657,6 +662,20 @@ class TestWeightedCurveNumber:
         expected = calculate_weighted_cn([(55, 27.2), (69, 13.6)])
         assert envelope.result.cn == pytest.approx(expected)
         assert json.loads(envelope.to_json())["result"]["n_parts"] == 2
+
+    @pytest.mark.parametrize(
+        ("parts", "said"),
+        [
+            ('[{"area": 3}]', "brakuje pola cn"),
+            ('[{"cn": 60}]', "potrzeba dokładnie jednego z pól area i fraction"),
+        ],
+    )
+    def test_an_incomplete_part_is_named_in_polish(self, capsys, parts, said):
+        """The option is there, so the text names the part and its field."""
+        assert main(["cn", "weighted", "--parts", parts]) == 2
+        assert f"Opcja --parts, element 0 (licząc od 0): {said}" in (
+            capsys.readouterr().err
+        )
 
     def test_run_command_rejects_two_complete_groups(self):
         """The catalog ``one_of`` refuses areas and fractions together."""
@@ -716,7 +735,7 @@ class TestScsEffective:
 
     def test_series_matches_scscn_per_step(self):
         """A hyetograph gives the library's incremental effective precipitation."""
-        result, _ = unwrap(ops.scs_effective(cn=72, values=HYETOGRAPH))
+        result, _ = unwrap(ops.scs_effective(cn=72, depths_mm=HYETOGRAPH))
         expected = SCSCN(cn=72).effective_precipitation(HYETOGRAPH)
         assert_arrays(result.effective_mm, expected.effective_mm)
         assert result.total_effective_mm == pytest.approx(expected.total_effective_mm)
@@ -724,7 +743,7 @@ class TestScsEffective:
 
     def test_series_total_equals_the_total_depth_result(self):
         """SCS-CN works on cumulative depth: steps add up to the one-shot total."""
-        series, _ = unwrap(ops.scs_effective(cn=72, values=HYETOGRAPH))
+        series, _ = unwrap(ops.scs_effective(cn=72, depths_mm=HYETOGRAPH))
         total, _ = unwrap(ops.scs_effective(cn=72, precipitation_mm=sum(HYETOGRAPH)))
         assert series.effective_mm.sum() == pytest.approx(total.total_effective_mm)
         assert series.total_effective_mm == pytest.approx(total.total_effective_mm)
@@ -739,7 +758,7 @@ class TestScsEffective:
         from_file, _ = unwrap(
             ops.scs_effective(cn=72, input_file=str(path), value_column="P")
         )
-        inline, _ = unwrap(ops.scs_effective(cn=72, values=HYETOGRAPH))
+        inline, _ = unwrap(ops.scs_effective(cn=72, depths_mm=HYETOGRAPH))
         assert_arrays(from_file.effective_mm, inline.effective_mm)
 
     def test_fractional_cn(self):
@@ -774,16 +793,24 @@ class TestScsEffective:
     @pytest.mark.parametrize(
         "arguments, option, reason",
         [
-            ({}, "precipitation_mm", "one_of"),
-            ({"precipitation_mm": 5.0, "values": [1.0]}, "precipitation_mm", "one_of"),
+            ({}, "precipitation_mm", "missing_option"),
+            (
+                {"precipitation_mm": 5.0, "depths_mm": [1.0]},
+                "precipitation_mm",
+                "one_of",
+            ),
             (
                 {"precipitation_mm": 5.0, "value_column": "P"},
                 "value_column",
                 "not_applicable",
             ),
-            ({"values": [1.0], "value_column": "P"}, "value_column", "not_applicable"),
-            ({"values": [1.0, -2.0]}, "values", "negative_value"),
-            ({"values": [1.0], "amc": "IV"}, "amc", "choice"),
+            (
+                {"depths_mm": [1.0], "value_column": "P"},
+                "value_column",
+                "not_applicable",
+            ),
+            ({"depths_mm": [1.0, -2.0]}, "depths_mm", "negative_value"),
+            ({"depths_mm": [1.0], "amc": "IV"}, "amc", "not_allowed"),
         ],
     )
     def test_invalid_inputs(self, arguments, option, reason):
@@ -824,7 +851,9 @@ class TestScsEffective:
 
     def test_run_command_series(self):
         """End to end with the catalog defaults recorded in the inputs."""
-        envelope = TOOL.run_command("scs effective", {"cn": 72, "values": HYETOGRAPH})
+        envelope = TOOL.run_command(
+            "scs effective", {"cn": 72, "depths_mm": HYETOGRAPH}
+        )
         assert envelope.inputs["amc"] == "II"
         assert envelope.inputs["ia_coefficient"] == 0.2
         document = json.loads(envelope.to_json())
@@ -1016,7 +1045,7 @@ class TestHyetograph:
     @pytest.mark.parametrize(
         "given, option, reason",
         [
-            ({}, "depth_duration_mm", "required"),
+            ({}, "depth_duration_mm", "missing_option"),
             (
                 {"depth_duration_mm": CURVE, "depth_duration_file": "curve.csv"},
                 "depth_duration_file",
@@ -1037,7 +1066,10 @@ class TestHyetograph:
         """Only Euler II takes its total from a curve."""
         with pytest.raises(InvalidParameterError) as caught:
             ops.precip_hyetograph(hyetograph_type="beta", duration_min=60.0)
-        assert caught.value.details == {"option": "total_mm", "reason": "required"}
+        assert caught.value.details == {
+            "option": "total_mm",
+            "reason": "missing_option",
+        }
 
     @pytest.mark.parametrize(
         "kind, given",
@@ -1158,7 +1190,7 @@ class TestHyetograph:
             ops.precip_hyetograph(
                 hyetograph_type="gauss", total_mm=30.0, duration_min=60.0
             )
-        assert caught.value.details["reason"] == "choice"
+        assert caught.value.details["reason"] == "not_allowed"
         assert caught.value.details["allowed"] == list(HYETOGRAPH_TYPES)
 
     def test_run_command_strict_json(self):
@@ -1181,9 +1213,7 @@ class TestArealPrecipitation:
 
     def test_arithmetic_mean(self):
         """The mean of the gauges."""
-        result, notices = unwrap(
-            ops.precip_areal(method="arithmetic", stations=STATIONS)
-        )
+        result, notices = unwrap(ops.precip_areal(method="arithmetic", gauges=STATIONS))
         assert result.areal_precipitation_mm == pytest.approx(arithmetic_mean(GAUGES))
         assert result.areal_precipitation_mm == pytest.approx((31.2 + 36.8 + 28.4) / 3)
         assert result.n_stations == 3
@@ -1194,7 +1224,7 @@ class TestArealPrecipitation:
         """Weights and contributions are the library's."""
         result, notices = unwrap(
             ops.precip_areal(
-                method="thiessen", stations=STATIONS, polygon_areas_km2=POLYGONS
+                method="thiessen", gauges=STATIONS, polygon_areas_km2=POLYGONS
             )
         )
         expected = thiessen_polygons(GAUGES, POLYGONS)
@@ -1213,7 +1243,7 @@ class TestArealPrecipitation:
         result, notices = unwrap(
             ops.precip_areal(
                 method="thiessen",
-                stations=STATIONS,
+                gauges=STATIONS,
                 polygon_areas_km2={"Balice": 18.5, "Skawina": 12.6},
             )
         )
@@ -1227,7 +1257,7 @@ class TestArealPrecipitation:
             result, _ = unwrap(
                 ops.precip_areal(
                     method="idw",
-                    stations=STATIONS,
+                    gauges=STATIONS,
                     target_x=553000.0,
                     target_y=240000.0,
                     power=power,
@@ -1248,7 +1278,7 @@ class TestArealPrecipitation:
         result, _ = unwrap(
             ops.precip_areal(
                 method="idw",
-                stations=STATIONS,
+                gauges=STATIONS,
                 target_x=553000.0,
                 target_y=240000.0,
                 max_distance=12000.0,
@@ -1266,7 +1296,7 @@ class TestArealPrecipitation:
         grid_y = [238000.0, 240000.0, 242000.0]
         result, _ = unwrap(
             ops.precip_areal(
-                method="idw", stations=STATIONS, grid_x=grid_x, grid_y=grid_y
+                method="idw", gauges=STATIONS, grid_x=grid_x, grid_y=grid_y
             )
         )
         expected = areal_precipitation_idw(
@@ -1301,12 +1331,12 @@ class TestArealPrecipitation:
         path.write_text("\n".join(lines) + "\n", encoding="utf-8")
         from_file, _ = unwrap(
             ops.precip_areal(
-                method="thiessen", stations_file=str(path), polygon_areas_km2=POLYGONS
+                method="thiessen", gauges_file=str(path), polygon_areas_km2=POLYGONS
             )
         )
         inline, _ = unwrap(
             ops.precip_areal(
-                method="thiessen", stations=STATIONS, polygon_areas_km2=POLYGONS
+                method="thiessen", gauges=STATIONS, polygon_areas_km2=POLYGONS
             )
         )
         assert from_file.areal_precipitation_mm == pytest.approx(
@@ -1316,58 +1346,58 @@ class TestArealPrecipitation:
     @pytest.mark.parametrize(
         "arguments, option, reason",
         [
-            ({"method": "arithmetic"}, "stations", "one_of"),
+            ({"method": "arithmetic"}, "gauges", "missing_option"),
             (
-                {"method": "thiessen", "stations": STATIONS},
+                {"method": "thiessen", "gauges": STATIONS},
                 "polygon_areas_km2",
-                "required",
+                "missing_option",
             ),
             (
                 {
                     "method": "thiessen",
-                    "stations": STATIONS,
+                    "gauges": STATIONS,
                     "polygon_areas_km2": {"Balice": -1},
                 },
                 "polygon_areas_km2",
-                "minimum",
+                "out_of_range",
             ),
             (
                 {
                     "method": "thiessen",
-                    "stations": STATIONS,
+                    "gauges": STATIONS,
                     "polygon_areas_km2": {"Balice": "x"},
                 },
                 "polygon_areas_km2",
-                "type",
+                "wrong_type",
             ),
             (
                 {
                     "method": "arithmetic",
-                    "stations": STATIONS,
+                    "gauges": STATIONS,
                     "polygon_areas_km2": POLYGONS,
                 },
                 "polygon_areas_km2",
                 "not_applicable",
             ),
             (
-                {"method": "arithmetic", "stations": STATIONS, "power": 2.0},
+                {"method": "arithmetic", "gauges": STATIONS, "power": 2.0},
                 "power",
                 "not_applicable",
             ),
             (
-                {"method": "idw", "stations": STATIONS},
+                {"method": "idw", "gauges": STATIONS},
                 "target_x",
-                "one_of",
+                "missing_option",
             ),
             (
-                {"method": "idw", "stations": STATIONS, "target_x": 1.0},
+                {"method": "idw", "gauges": STATIONS, "target_x": 1.0},
                 "target_x",
-                "one_of",
+                "missing_option",
             ),
             (
                 {
                     "method": "idw",
-                    "stations": STATIONS,
+                    "gauges": STATIONS,
                     "target_x": 1.0,
                     "target_y": 1.0,
                     "grid_x": [1.0],
@@ -1379,7 +1409,7 @@ class TestArealPrecipitation:
             (
                 {
                     "method": "idw",
-                    "stations": STATIONS,
+                    "gauges": STATIONS,
                     "grid_x": [1.0],
                     "grid_y": [1.0],
                     "max_distance": 5.0,
@@ -1390,7 +1420,7 @@ class TestArealPrecipitation:
             (
                 {
                     "method": "idw",
-                    "stations": STATIONS,
+                    "gauges": STATIONS,
                     "target_x": 1.0,
                     "target_y": 1.0,
                     "polygon_areas_km2": POLYGONS,
@@ -1401,28 +1431,28 @@ class TestArealPrecipitation:
             (
                 {"method": "isohyet", "isohyet_values_mm": [10.0, 20.0]},
                 "area_fractions",
-                "required",
+                "missing_option",
             ),
             (
                 {
                     "method": "isohyet",
                     "isohyet_values_mm": [10.0, 20.0],
                     "area_fractions": [1.0],
-                    "stations": STATIONS,
+                    "gauges": STATIONS,
                 },
-                "stations",
+                "gauges",
                 "not_applicable",
             ),
             (
                 {
                     "method": "arithmetic",
-                    "stations": STATIONS,
+                    "gauges": STATIONS,
                     "isohyet_values_mm": [1.0, 2.0],
                 },
                 "isohyet_values_mm",
                 "not_applicable",
             ),
-            ({"method": "kriging", "stations": STATIONS}, "method", "choice"),
+            ({"method": "kriging", "gauges": STATIONS}, "method", "not_allowed"),
         ],
     )
     def test_invalid_inputs(self, arguments, option, reason):
@@ -1441,7 +1471,7 @@ class TestArealPrecipitation:
         with pytest.raises(InvalidParameterError):
             ops.precip_areal(
                 method="thiessen",
-                stations=STATIONS,
+                gauges=STATIONS,
                 polygon_areas_km2={"Nieznany": 5.0},
             )
 
@@ -1536,8 +1566,8 @@ class TestUnitHydrographs:
                 lutz_centroid_length_km=4.5,
                 lutz_slope_m_per_m=0.023,
                 lutz_manning_n=0.035,
-                lutz_urban_pct=5.0,
-                lutz_forest_pct=30.0,
+                lutz_urban_percent=5.0,
+                lutz_forest_percent=30.0,
             )
         )
         cascade = NashIUH.from_lutz(
@@ -1597,16 +1627,16 @@ class TestUnitHydrographs:
     @pytest.mark.parametrize(
         "arguments, option, reason",
         [
-            ({}, "n", "one_of"),
-            ({"n": 3.0}, "n", "one_of"),
+            ({}, "n", "missing_option"),
+            ({"n": 3.0}, "n", "missing_option"),
             (
                 {"n": 3.0, "k_min": 30.0, "lutz_length_km": 8.0},
                 "lutz_length_km",
                 "not_applicable",
             ),
             (
-                {"n": 3.0, "k_min": 30.0, "lutz_urban_pct": 5.0},
-                "lutz_urban_pct",
+                {"n": 3.0, "k_min": 30.0, "lutz_urban_percent": 5.0},
+                "lutz_urban_percent",
                 "not_applicable",
             ),
             (
@@ -1670,12 +1700,12 @@ class TestUnitHydrographs:
                 lutz_centroid_length_km=4.5,
                 lutz_slope_m_per_m=0.023,
                 lutz_manning_n=0.035,
-                lutz_urban_pct=40.0,
-                lutz_forest_pct=61.0,
+                lutz_urban_percent=40.0,
+                lutz_forest_percent=61.0,
             )
         details = caught.value.details
         assert (details["option"], details["constraint"]) == (
-            "lutz_forest_pct",
+            "lutz_forest_percent",
             "shares_within_catchment",
         )
 
@@ -1776,12 +1806,44 @@ class TestUnitHydrographs:
             last = result.times_min[-1]
             assert lost == pytest.approx(np.exp(-last / 60.0), rel=0.1)
 
+    @pytest.mark.parametrize("length_min", [60.0, 120.0, 200.0])
+    @pytest.mark.parametrize(
+        "command, given",
+        [
+            (ops.uh_clark, {"tc_min": 60.0, "r_min": 30.0}),
+            (ops.uh_nash, {"n": 3.0, "k_min": 30.0}),
+            (ops.uh_snyder, {"length_km": 12.0, "centroid_length_km": 6.0}),
+        ],
+        ids=["clark", "nash", "snyder"],
+    )
+    def test_a_shorter_result_is_the_beginning_of_the_whole_one(
+        self, command, given, length_min
+    ):
+        """A cut keeps the ordinates (HEC-HMS's recursion does not know the length)."""
+        whole, _ = unwrap(command(area_km2=45.0, timestep_min=5.0, **given))
+        cut, notices = unwrap(
+            command(
+                area_km2=45.0, timestep_min=5.0, total_duration_min=length_min, **given
+            )
+        )
+        assert cut.times_min[-1] == length_min
+        np.testing.assert_allclose(
+            cut.ordinates_m3s_per_mm,
+            whole.ordinates_m3s_per_mm[: len(cut.times_min)],
+            rtol=5e-4,  # Clark's volume is counted to tc + 5 R, by default D further
+        )
+        (lost,) = [n.details for n in notices if n.code == "uh_volume_incomplete"]
+        assert lost["volume_mm"] == pytest.approx(volume_in_mm(cut), rel=1e-12)
+
     def test_clark_needs_exactly_one_of_r_and_ratio(self):
-        """Both or neither of ``r_min`` / ``r_tc_ratio`` is a one_of error."""
-        for given in ({}, {"r_min": 60.0, "r_tc_ratio": 0.5}):
+        """Neither of ``r_min`` / ``r_tc_ratio`` is missing_option, both are one_of."""
+        for given, reason in (
+            ({}, "missing_option"),
+            ({"r_min": 60.0, "r_tc_ratio": 0.5}, "one_of"),
+        ):
             with pytest.raises(InvalidParameterError) as caught:
                 ops.uh_clark(area_km2=45.3, tc_min=120.0, **given)
-            assert caught.value.details["reason"] == "one_of"
+            assert caught.value.details["reason"] == reason
 
     def test_clark_refuses_a_step_above_twice_the_storage_constant(self):
         """A step longer than 2 R fails the precondition step_stable on its option."""
@@ -2123,7 +2185,7 @@ class TestHydrographGenerate:
             ops.hydrograph_generate(
                 area_km2=45.0,
                 cn=72,
-                values=SERIES,
+                depths_mm=SERIES,
                 timestep_min=10.0,
                 uh_model="nash",
                 nash_n=3.0,
@@ -2148,7 +2210,7 @@ class TestHydrographGenerate:
         from_file, _ = unwrap(
             ops.hydrograph_generate(**common, input_file=str(path), value_column="opad")
         )
-        inline, _ = unwrap(ops.hydrograph_generate(**common, values=SERIES))
+        inline, _ = unwrap(ops.hydrograph_generate(**common, depths_mm=SERIES))
         assert_arrays(from_file.discharge_m3s, inline.discharge_m3s)
 
     def test_water_balance_of_the_volume_conserving_clark_model(self):
@@ -2292,7 +2354,7 @@ class TestHydrographGenerate:
                 watershed=OVERRIDE_WATERSHED, tc_method="nrcs", **OVERRIDE_STORM
             )
         assert caught.value.details["option"] == "cn"
-        assert caught.value.details["reason"] == "required"
+        assert caught.value.details["reason"] == "missing_option"
 
     def test_a_watershed_cn_is_used_without_an_override(self):
         """Without ``cn`` the watershed value is the CN of runoff and of tc."""
@@ -2437,7 +2499,7 @@ class TestHydrographGenerate:
             )
         assert caught.value.details["option"] == "elevation_max_m"
         assert caught.value.details["field"] == "elevation_max_m"
-        assert caught.value.details["reason"] == "exclusive_minimum"
+        assert caught.value.details["reason"] == "out_of_range"
 
     @pytest.mark.parametrize(
         "arguments, parameter, field",
@@ -2521,9 +2583,9 @@ class TestHydrographGenerate:
         "arguments, option, reason",
         [
             # catchment source
-            ({"area_km2": 45.3, **STORM}, "area_km2", "one_of"),
-            ({"cn": 72, **STORM}, "cn", "one_of"),
-            ({}, "watershed", "one_of"),
+            ({"area_km2": 45.3, **STORM}, "area_km2", "missing_option"),
+            ({"cn": 72, **STORM}, "cn", "missing_option"),
+            ({}, "watershed", "missing_option"),
             (
                 {"watershed": WATERSHED, "watershed_file": "x.json", **STORM},
                 "watershed",
@@ -2537,10 +2599,10 @@ class TestHydrographGenerate:
             (
                 {"watershed": without(WATERSHED, "cn"), "tc_min": 90.0, **STORM},
                 "cn",
-                "required",
+                "missing_option",
             ),
             # time of concentration
-            ({"area_km2": 45.3, "cn": 72, **STORM}, "tc_min", "required"),
+            ({"area_km2": 45.3, "cn": 72, **STORM}, "tc_min", "missing_option"),
             (
                 {
                     "area_km2": 45.3,
@@ -2565,17 +2627,27 @@ class TestHydrographGenerate:
             (
                 {"watershed": WATERSHED, "tc_method": "bogus", **STORM},
                 "tc_method",
-                "choice",
+                "not_allowed",
             ),
             # precipitation source
-            ({"area_km2": 45.3, "cn": 72, "tc_min": 90.0}, "hyetograph_type", "one_of"),
+            (
+                {"area_km2": 45.3, "cn": 72, "tc_min": 90.0},
+                "hyetograph_type",
+                "missing_option",
+            ),
             (
                 {"area_km2": 45.3, "cn": 72, "tc_min": 90.0, "total_mm": 50.0},
                 "total_mm",
-                "one_of",
+                "missing_option",
             ),
             (
-                {"area_km2": 45.3, "cn": 72, "tc_min": 90.0, "values": SERIES, **STORM},
+                {
+                    "area_km2": 45.3,
+                    "cn": 72,
+                    "tc_min": 90.0,
+                    "depths_mm": SERIES,
+                    **STORM,
+                },
                 "hyetograph_type",
                 "one_of",
             ),
@@ -2584,7 +2656,7 @@ class TestHydrographGenerate:
                     "area_km2": 45.3,
                     "cn": 72,
                     "tc_min": 90.0,
-                    "values": SERIES,
+                    "depths_mm": SERIES,
                     "alpha": 2.0,
                 },
                 "alpha",
@@ -2595,7 +2667,7 @@ class TestHydrographGenerate:
                     "area_km2": 45.3,
                     "cn": 72,
                     "tc_min": 90.0,
-                    "values": SERIES,
+                    "depths_mm": SERIES,
                     "value_column": "P",
                 },
                 "value_column",
@@ -2613,8 +2685,8 @@ class TestHydrographGenerate:
                 "not_applicable",
             ),
             (
-                {"area_km2": 45.3, "cn": 72, "tc_min": 90.0, "values": [1.0, -1.0]},
-                "values",
+                {"area_km2": 45.3, "cn": 72, "tc_min": 90.0, "depths_mm": [1.0, -1.0]},
+                "depths_mm",
                 "negative_value",
             ),
             # unit hydrograph model
@@ -2632,7 +2704,7 @@ class TestHydrographGenerate:
                     **STORM,
                 },
                 "nash_n",
-                "required",
+                "missing_option",
             ),
             (
                 {
@@ -2644,7 +2716,7 @@ class TestHydrographGenerate:
                     **STORM,
                 },
                 "nash_k_min",
-                "required",
+                "missing_option",
             ),
             (
                 {
@@ -2669,7 +2741,7 @@ class TestHydrographGenerate:
                     **STORM,
                 },
                 "clark_r_min",
-                "one_of",
+                "missing_option",
             ),
             (
                 {
@@ -2693,7 +2765,7 @@ class TestHydrographGenerate:
                     **STORM,
                 },
                 "snyder_centroid_length_km",
-                "required",
+                "missing_option",
             ),
             (
                 {
@@ -2704,12 +2776,12 @@ class TestHydrographGenerate:
                     **STORM,
                 },
                 "uh_model",
-                "choice",
+                "not_allowed",
             ),
             (
                 {"area_km2": 45.3, "cn": 72, "tc_min": 90.0, "amc": "IV", **STORM},
                 "amc",
-                "choice",
+                "not_allowed",
             ),
         ],
     )
@@ -2781,7 +2853,7 @@ class TestHydrographGenerate:
         run = compute_hydrograph(
             area_km2=45.0,
             cn=72,
-            values=SERIES,
+            depths_mm=SERIES,
             timestep_min=10.0,
             uh_model="nash",
             nash_n=3.0,
@@ -2988,7 +3060,7 @@ class TestTypicalRangesOfTheModels:
                 area_km2=45.3,
                 cn=72,
                 tc_min=90.7,
-                values=[40.0, 10.0, 0.0, 25.0],
+                depths_mm=[40.0, 10.0, 0.0, 25.0],
                 timestep_min=1440.0,
             )
         )
@@ -3128,7 +3200,7 @@ class TestSelectGroup:
     def test_partial_group_is_not_complete(self):
         with pytest.raises(InvalidParameterError) as caught:
             select_group({"x": 1, "y": None, "z": None}, self.GROUPS)
-        assert caught.value.details["reason"] == "one_of"
+        assert caught.value.details["reason"] == "missing_option"
         assert caught.value.details["given"] == ["x"]
 
     def test_two_complete_groups_are_ambiguous(self):
@@ -3161,7 +3233,7 @@ class TestSelectGroup:
             check_choice("amc", 2, AMC_CLASSES)
         assert caught.value.details == {
             "option": "amc",
-            "reason": "choice",
+            "reason": "not_allowed",
             "allowed": ["I", "II", "III"],
             "value": 2,
         }

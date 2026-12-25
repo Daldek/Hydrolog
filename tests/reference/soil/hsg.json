@@ -5,9 +5,9 @@
     {
       "name": "example-1",
       "options": {
-        "clay_path": "tests/fixtures/hsg_clay.tif",
-        "sand_path": "tests/fixtures/hsg_sand.tif",
-        "silt_path": "tests/fixtures/hsg_silt.tif",
+        "clay_file": "tests/fixtures/hsg_clay.tif",
+        "sand_file": "tests/fixtures/hsg_sand.tif",
+        "silt_file": "tests/fixtures/hsg_silt.tif",
         "output": "hsg.tif"
       },
       "canonical": {
@@ -43,9 +43,9 @@
     {
       "name": "check",
       "options": {
-        "clay_path": "tests/fixtures/hsg_clay.tif",
-        "sand_path": "tests/fixtures/hsg_sand.tif",
-        "silt_path": "tests/fixtures/hsg_silt.tif",
+        "clay_file": "tests/fixtures/hsg_clay.tif",
+        "sand_file": "tests/fixtures/hsg_sand.tif",
+        "silt_file": "tests/fixtures/hsg_silt.tif",
         "output": "hsg.tif",
         "check": true
       },
@@ -68,9 +68,9 @@
     {
       "name": "error-output-is-input",
       "options": {
-        "clay_path": "tests/fixtures/hsg_clay.tif",
-        "sand_path": "tests/fixtures/hsg_sand.tif",
-        "silt_path": "tests/fixtures/hsg_silt.tif",
+        "clay_file": "tests/fixtures/hsg_clay.tif",
+        "sand_file": "tests/fixtures/hsg_sand.tif",
+        "silt_file": "tests/fixtures/hsg_silt.tif",
         "output": "tests/fixtures/hsg_clay.tif",
         "force": true
       },

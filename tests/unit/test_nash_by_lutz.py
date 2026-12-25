@@ -150,7 +150,7 @@ class TestTheFieldsOfTheWatershed:
 
         assert {key: error.details[key] for key in ("option", "reason")} == {
             "option": "Lc_km",
-            "reason": "maximum",
+            "reason": "out_of_range",
         }
         assert (error.details["maximum"], error.details["value"]) == (15.88, 16.0)
 
@@ -163,7 +163,7 @@ class TestTheFieldsOfTheWatershed:
 
         assert (error.details["option"], error.details["reason"]) == (
             "flow_path_equal_area_slope_m_per_m",
-            "exclusive_minimum",
+            "out_of_range",
         )
 
     def test_an_unknown_estimation_is_a_choice(self):
@@ -172,7 +172,7 @@ class TestTheFieldsOfTheWatershed:
         error = refused(lambda: watershed.nash_parameters("urban_regression"))
 
         assert (error.details["reason"], error.details["allowed"]) == (
-            "choice",
+            "not_allowed",
             ["lutz"],
         )
 
@@ -265,10 +265,10 @@ class TestTheCommand:
             ({"uh_model": "scs", "nash_estimation": "lutz"}, "nash_estimation", None),
             ({**LUTZ, "nash_n": 3.0}, "nash_estimation", "conflict"),
             ({**LUTZ, "nash_k_min": 60.0}, "nash_estimation", "conflict"),
-            ({"uh_model": "nash"}, "nash_n", "required"),
-            ({"uh_model": "nash", "nash_k_min": 60.0}, "nash_n", "required"),
-            ({"uh_model": "nash", "nash_n": 3.0}, "nash_k_min", "required"),
-            ({**LUTZ, "nash_estimation": "urban"}, "nash_estimation", "choice"),
+            ({"uh_model": "nash"}, "nash_n", "missing_option"),
+            ({"uh_model": "nash", "nash_k_min": 60.0}, "nash_n", "missing_option"),
+            ({"uh_model": "nash", "nash_n": 3.0}, "nash_k_min", "missing_option"),
+            ({**LUTZ, "nash_estimation": "urban"}, "nash_estimation", "not_allowed"),
         ],
     )
     def test_a_misplaced_option_is_refused_with_the_reason_of_tc_method(
@@ -417,8 +417,8 @@ class TestTheNetwork:
             ({"nash_estimation": "lutz"}, "nash_estimation", "not_applicable"),
             ({**LUTZ, "nash_n": 3.0}, "nash_estimation", "conflict"),
             ({**LUTZ, "nash_k_min": 30.0}, "nash_estimation", "conflict"),
-            ({**LUTZ, "nash_estimation": "urban"}, "nash_estimation", "choice"),
-            ({"uh_model": "nash"}, "nash_n", "required"),
+            ({**LUTZ, "nash_estimation": "urban"}, "nash_estimation", "not_allowed"),
+            ({"uh_model": "nash"}, "nash_n", "missing_option"),
         ],
     )
     def test_a_misplaced_field_is_refused_with_the_reason_of_the_command(

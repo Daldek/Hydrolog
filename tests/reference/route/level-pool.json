@@ -1,6 +1,6 @@
 {
   "command": "route level-pool",
-  "computation_version": 6,
+  "computation_version": 7,
   "cases": [
     {
       "name": "example-1",
@@ -50,11 +50,14 @@
         "notices": [
           {
             "level": "info",
-            "code": "tail_extended"
+            "code": "tail_extended",
+            "details": {
+              "extension_min": 770.0
+            }
           }
         ]
       },
-      "sha256": "ba62d7f2442e369f10d4d3323fbb0c88454610792382e6a5c2ed0704a4c8e25a"
+      "sha256": "b87dc1b8b00da221cab79944fac0703df36af292209d79920a6d314a6742809d"
     },
     {
       "name": "example-2",
@@ -65,7 +68,7 @@
           90000,
           180000
         ],
-        "outflow_m3s": [
+        "outflow_m3_per_s": [
           0,
           10,
           40,
@@ -87,7 +90,7 @@
           60,
           70
         ],
-        "discharge_m3s": [
+        "discharge_m3_per_s": [
           0,
           10,
           40,
@@ -209,11 +212,14 @@
         "notices": [
           {
             "level": "info",
-            "code": "tail_extended"
+            "code": "tail_extended",
+            "details": {
+              "extension_min": 300.0
+            }
           }
         ]
       },
-      "sha256": "93053ce0fef8ae65c8e1c44f37fec9e32e8b22f9c24d732cd094c67f13a023cb"
+      "sha256": "b8db22e8e1ad72ad4cd2ac248d5ab5ce757d2b7be4de1dd0f36f9480357abff9"
     },
     {
       "name": "subreaches",
@@ -224,7 +230,7 @@
           90000,
           180000
         ],
-        "outflow_m3s": [
+        "outflow_m3_per_s": [
           0,
           10,
           40,
@@ -240,7 +246,7 @@
           60,
           70
         ],
-        "discharge_m3s": [
+        "discharge_m3_per_s": [
           0,
           10,
           40,
@@ -339,11 +345,14 @@
         "notices": [
           {
             "level": "info",
-            "code": "tail_extended"
+            "code": "tail_extended",
+            "details": {
+              "extension_min": 190.0
+            }
           }
         ]
       },
-      "sha256": "1a1481d8a6e46461aabcb01566bf4a7e24f5b5b70e77af52729b9cdf4e68b2fc"
+      "sha256": "b9c9cfae6d1afb8112f14997c796c179bc0e5fb2c2926c26234a362d5aa1d3a4"
     },
     {
       "name": "without-stage",
@@ -354,7 +363,7 @@
           90000,
           180000
         ],
-        "outflow_m3s": [
+        "outflow_m3_per_s": [
           0,
           10,
           40,
@@ -370,7 +379,7 @@
           60,
           70
         ],
-        "discharge_m3s": [
+        "discharge_m3_per_s": [
           0,
           10,
           40,
@@ -490,11 +499,14 @@
         "notices": [
           {
             "level": "info",
-            "code": "tail_extended"
+            "code": "tail_extended",
+            "details": {
+              "extension_min": 300.0
+            }
           }
         ]
       },
-      "sha256": "9d8f5ca93f22d669b82eb83685bdd55ce2a4e526df0dc55b096c9c5791a8b5e6"
+      "sha256": "4d0b923552df8b841c5dff6654b0f1831ef96027ba818b0f091cc7fee7fc46cc"
     },
     {
       "name": "error-decreasing-storage-file",
@@ -510,7 +522,7 @@
           60,
           70
         ],
-        "discharge_m3s": [
+        "discharge_m3_per_s": [
           0,
           10,
           40,
@@ -542,7 +554,7 @@
           30000,
           90000
         ],
-        "outflow_m3s": [
+        "outflow_m3_per_s": [
           0,
           10
         ],
@@ -556,7 +568,7 @@
           60,
           70
         ],
-        "discharge_m3s": [
+        "discharge_m3_per_s": [
           0,
           10,
           40,
@@ -571,14 +583,14 @@
         "error": {
           "code": "validation_error",
           "details": {
-            "option": "outflow_m3s",
+            "option": "outflow_m3_per_s",
             "reason": "length_mismatch",
             "rows": 3,
             "values": 2
           }
         }
       },
-      "sha256": "48fd55837431e6b47a1c3716b9a48c403622a462ee810c29185936368156a69d"
+      "sha256": "43ebf78940f42bcad8c7b942cb2ea0d9abefe760dfccb143f7ddba5d01d93316"
     }
   ]
 }

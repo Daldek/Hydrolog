@@ -84,13 +84,13 @@ class TestADesignStorm:
     @pytest.mark.parametrize(
         ("total", "duration", "shape", "option", "reason"),
         [
-            (0.0, 60.0, BlockHyetograph(), "total_mm", "exclusive_minimum"),
-            (-3.0, 60.0, BlockHyetograph(), "total_mm", "exclusive_minimum"),
-            (45.0, 0.0, BlockHyetograph(), "duration_min", "exclusive_minimum"),
-            ("45", 60.0, BlockHyetograph(), "total_mm", "type"),
+            (0.0, 60.0, BlockHyetograph(), "total_mm", "out_of_range"),
+            (-3.0, 60.0, BlockHyetograph(), "total_mm", "out_of_range"),
+            (45.0, 0.0, BlockHyetograph(), "duration_min", "out_of_range"),
+            ("45", 60.0, BlockHyetograph(), "total_mm", "wrong_type"),
             (float("inf"), 60.0, BlockHyetograph(), "total_mm", "not_finite"),
-            (45.0, 60.0, "euler_ii", "hyetograph", "type"),
-            (45.0, 60.0, EulerIIHyetograph, "hyetograph", "type"),
+            (45.0, 60.0, "euler_ii", "hyetograph", "wrong_type"),
+            (45.0, 60.0, EulerIIHyetograph, "hyetograph", "wrong_type"),
         ],
     )
     def test_a_value_that_is_not_valid_is_refused_by_its_option(
@@ -176,7 +176,10 @@ class TestASeries:
         assert error.details.get("index") == index
 
     def test_the_depths_must_be_numbers_and_the_step_positive(self):
-        assert refused(lambda: RainfallSeries(["wet"], 5.0)).details["reason"] == "type"
+        assert (
+            refused(lambda: RainfallSeries(["wet"], 5.0)).details["reason"]
+            == "wrong_type"
+        )
         error = refused(lambda: RainfallSeries([1.0], timestep_min=0.0))
         assert error.details["option"] == "timestep_min"
 
@@ -247,7 +250,7 @@ class TestTheDocument:
     @pytest.mark.parametrize(
         ("document", "reason", "facts"),
         [
-            ([1, 2], "type", {}),
+            ([1, 2], "wrong_type", {}),
             ({}, "missing_field", {"field": "kind"}),
             (
                 {"kind": "radar"},
@@ -294,10 +297,10 @@ class TestTheDocument:
                 "missing_field",
                 {"field": "total_mm"},
             ),
-            ({**DESIGN, "total_mm": -1}, "exclusive_minimum", {"option": "total_mm"}),
+            ({**DESIGN, "total_mm": -1}, "out_of_range", {"option": "total_mm"}),
             (
                 {**TRIANGLE, "hyetograph_type": "beta", "alpha": -1},
-                "exclusive_minimum",
+                "out_of_range",
                 {"field": "alpha", "option": "alpha"},
             ),
             (

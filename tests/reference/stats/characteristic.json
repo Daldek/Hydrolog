@@ -492,8 +492,7 @@
         "value_column": "H",
         "date_column": "date",
         "parameter": "H",
-        "first_year": 2020,
-        "last_year": 2023
+        "years": "2020-2023"
       },
       "canonical": {
         "status": "ok",
@@ -1736,21 +1735,20 @@
         "input_file": "tests/fixtures/station_daily.csv",
         "value_column": "Q",
         "date_column": "date",
-        "first_year": 2023,
-        "last_year": 2020
+        "years": "2023-2020"
       },
       "canonical": {
         "error": {
           "code": "validation_error",
           "details": {
-            "option": "first_year",
-            "reason": "range",
-            "first_year": 2023,
-            "last_year": 2020
+            "option": "years",
+            "reason": "out_of_range",
+            "expected": "string (years: 2024, 1991-2020, 1991-, or a list of them)",
+            "value": "2023-2020"
           }
         }
       },
-      "sha256": "51bba2d08ad9d400b425b794f5dc0ef759c5cc4cc35e7a817a1525cb8421e23c"
+      "sha256": "07865dc762a275dcebf053dbd8e85d73d25125958c28e5a47c2f61bf36b34030"
     },
     {
       "name": "record-cuts-years",

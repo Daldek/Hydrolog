@@ -20,18 +20,15 @@ from szkarpawa import Tool
 
 from hydrolog import __version__
 from hydrolog._attribution import Attribution
+from hydrolog._former_names import REMOVED_IN
 from hydrolog._guide import GUIDE
+from hydrolog._polish import ERROR_TEXTS_PL
 from hydrolog._ranges import TYPICAL_RANGES
 from hydrolog._render import RENDERERS, result_view
 from hydrolog.catalog.groups import GROUP_MODULES
 from hydrolog.catalog.notices import NOTICES
 
-__all__ = ["ADMIN_API_KEY", "TOOL"]
-
-ADMIN_API_KEY: Final = "HYDROLOG_ADMIN_API_KEY"
-"""The credential of the GUI's admin panel (Nogat DEV-15.13, DEV-13.1): the key in
-``keys/hydrolog-admin-api.key``, else in the file ``HYDROLOG_ADMIN_API_KEY_FILE``
-names."""
+__all__ = ["TOOL"]
 
 _PROVENANCE: Final = (
     "Input data come from files you are given, usually produced by Kartograf "
@@ -107,14 +104,14 @@ TOOL: Final = Tool(
     ranges=TYPICAL_RANGES,
     formula_modules=FORMULA_MODULES,
     attribution=Attribution.from_lines,
-    credentials=(ADMIN_API_KEY,),
     port=8070,
     guide=GUIDE,
     renderers=RENDERERS,
     interval_estimates=("quantiles",),
     result_view=result_view,
     mcp_instructions=_PROVENANCE,
-    batch_refused=("gui serve",),
     public_modules=("hydrolog.testing",),
+    removed_in=REMOVED_IN,
+    error_texts_pl=ERROR_TEXTS_PL,
 )
 """Hydrolog as a tool of Szkarpawa."""

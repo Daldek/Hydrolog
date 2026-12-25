@@ -26,7 +26,9 @@ from core.cn_tables import (  # type: ignore[import-not-found]
     complex_cn,
     cover_for,
 )
-from scripts.import_landcover import (  # type: ignore[import-not-found]
+
+# mypy on Windows finds the virtual environment's `Scripts` directory under this name.
+from scripts.import_landcover import (  # type: ignore[import-not-found,import-untyped]
     INDUSTRIAL_COMPLEX_CLASSES,
     INDUSTRIAL_POWER_PLANT_CLASSES,
     OPEN_SPACE_COMPLEX_CLASSES,

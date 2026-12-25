@@ -692,7 +692,7 @@ class FormulaRenderer:
         area_km2 : float
             Watershed area [km²].
         urban_fraction : float
-            Urbanization index [-] (0 = natural).
+            Fraction of impervious area [-] (0 = natural).
         effective_precip_mm : float
             Total effective precipitation depth [mm].
         duration_h : float
@@ -719,7 +719,7 @@ class FormulaRenderer:
             "| Parametr | Wartość | Jednostka |\n"
             "|:---------|--------:|:---------:|\n"
             f"| Powierzchnia zlewni A | {area_km2:.3f} | km² |\n"
-            f"| Wskaźnik urbanizacji U | {urban_fraction:.3f} | - |\n"
+            f"| Udział powierzchni nieprzepuszczalnych U | {urban_fraction:.3f} | - |\n"
             f"| Opad efektywny H | {effective_precip_mm:.3f} | mm |\n"
             f"| Czas trwania opadu D | {duration_h:.4f} | h |\n\n"
             "**Krok 1: Czas opóźnienia $t_L$**\n\n"

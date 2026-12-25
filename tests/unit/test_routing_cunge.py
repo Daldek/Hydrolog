@@ -668,7 +668,7 @@ class TestParameters:
             MuskingumCungeReach(length_km=5.0, slope_m_per_m=0.001)
 
         details = caught.value.details
-        assert details["reason"] == "one_of"
+        assert details["reason"] == "missing_option"
         assert details["groups"] == [
             ["manning_n", "bottom_width_m"],
             ["celerity_m_per_s", "top_width_m"],
@@ -700,13 +700,13 @@ class TestParameters:
     @pytest.mark.parametrize(
         ("name", "value", "reason"),
         [
-            ("length_km", 0.0, "exclusive_minimum"),
-            ("length_km", -2.0, "exclusive_minimum"),
-            ("slope_m_per_m", 0.0, "exclusive_minimum"),
-            ("slope_m_per_m", float("nan"), "type"),
-            ("celerity_m_per_s", -1.0, "exclusive_minimum"),
-            ("top_width_m", 0.0, "exclusive_minimum"),
-            ("reference_discharge_m3s", 0.0, "exclusive_minimum"),
+            ("length_km", 0.0, "out_of_range"),
+            ("length_km", -2.0, "out_of_range"),
+            ("slope_m_per_m", 0.0, "out_of_range"),
+            ("slope_m_per_m", float("nan"), "wrong_type"),
+            ("celerity_m_per_s", -1.0, "out_of_range"),
+            ("top_width_m", 0.0, "out_of_range"),
+            ("reference_discharge_m3s", 0.0, "out_of_range"),
         ],
     )
     def test_the_numbers_must_be_positive(self, name, value, reason):

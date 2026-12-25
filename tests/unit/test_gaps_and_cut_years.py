@@ -116,11 +116,11 @@ class TestRefusedValues:
             hydrometrics_water_level_zones(values=[100, 120, 9999, 130])
         with pytest.raises(InvalidParameterError, match="gap in Q"):
             hydrometrics_rating_curve(
-                water_levels=[100, 120, 130, 140], discharges=[1, 2, -999, 4]
+                water_levels=[100, 120, 130, 140], discharges_m3_per_s=[1, 2, -999, 4]
             )
         with pytest.raises(InvalidParameterError) as caught:
             route_lag(
-                times_min=[0, 10, 20], discharge_m3s=[1, 99999.999, 1], lag_min=10
+                times_min=[0, 10, 20], discharge_m3_per_s=[1, 99999.999, 1], lag_min=10
             )
         assert caught.value.details["first_time_min"] == 10.0
 
@@ -173,7 +173,7 @@ class TestYearsTheRecordCuts:
         assert told.details["years"] == [2016, 2021]
         assert "WWQ" in told.details["extremes"]
 
-        whole = stats_characteristic(**series, first_year=2017, last_year=2020)
+        whole = stats_characteristic(**series, years="2017-2020")
         assert whole.result.wwx < 10.0
         assert whole.result.partial_year_extremes == []
 
@@ -213,7 +213,7 @@ class TestYearsTheRecordCuts:
         """The first chosen year lacks its first day: a gap inside the record."""
         series = _daily("2015-11-01", "2020-10-31")
         series["values"][series["dates"].index("2016-11-01")] = None
-        output = stats_characteristic(**series, first_year=2017)
+        output = stats_characteristic(**series, years="2017-")
         assert output.result.cut_years == []
         assert output.result.incomplete_years == [2017]
 

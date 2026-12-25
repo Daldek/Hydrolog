@@ -139,7 +139,7 @@ _SPEC_MODULES: dict[str, str] = {
     "unit_hydrograph": "hydrolog.runoff.unit_hydrograph",
 }
 
-__version__ = "0.17.3"
+__version__ = "0.18.0"
 __author__ = "Piotr de Bever"
 __all__ = [
     "AMC",
@@ -436,7 +436,7 @@ def parse_command(line: str | Sequence[str]) -> ParsedCommand:
     NotFoundError
         If the line names a group or a command that does not exist.
     InvalidParameterError
-        If the line cannot be read (``details.reason`` ``usage``, ``type``...).
+        If the line cannot be read (``details.reason`` ``usage``, ``wrong_type``...).
 
     Examples
     --------

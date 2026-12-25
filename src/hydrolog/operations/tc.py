@@ -360,7 +360,7 @@ def watershed_concentration_time(
     Raises
     ------
     InvalidParameterError
-        If ``method`` is unknown (``details.reason = "choice"``), the watershed
+        If ``method`` is unknown (``details.reason = "not_allowed"``), the watershed
         lacks the fields the method needs (``details.reason = "missing_field"``,
         ``details.option`` the first of them, ``details.missing`` all of them), or
         the formula rejects a value (``details.option`` the field it came from).
@@ -370,7 +370,7 @@ def watershed_concentration_time(
             f"Unknown method {method!r}; allowed: {', '.join(TC_METHODS)}",
             details={
                 "option": "method",
-                "reason": "choice",
+                "reason": "not_allowed",
                 "allowed": list(TC_METHODS),
                 "value": method,
             },

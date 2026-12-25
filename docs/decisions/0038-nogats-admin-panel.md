@@ -1,6 +1,6 @@
 # 0038. Nogat's admin panel: the kit shell at `admin/`, `api/admin/stats` and `api/admin/status`
 
-- Status: accepted
+- Status: superseded by [ADR-0089](0089-the-web-gui-leaves-hydrolog.md) (2026-12-24): the panel is Latarnik's
 - Date: 2026-11-14
 - Builds on: Nogat DEV-15.13 and ECO-067, kit 0.7.0 (Nogat `develop` `229ade3`)
 - Amends: [ADR-0016](0016-gui-feedback-and-data-dir.md) (the admin page and the answer of `PATCH`) and

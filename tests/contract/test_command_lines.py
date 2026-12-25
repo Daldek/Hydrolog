@@ -1,7 +1,7 @@
 """The example calls of the catalog are canonical lines that read back and run.
 
-A consumer stores and passes on the lines of the catalog (Nogat ECO-054, the CLI line
-of the GUI): :func:`hydrolog.parse_command` must read every one into a call that
+A consumer stores and passes on the lines of the catalog (Nogat ECO-054):
+:func:`hydrolog.parse_command` must read every one into a call that
 :func:`hydrolog.format_command` writes as the same line, and that call must run.
 """
 

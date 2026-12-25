@@ -7,9 +7,10 @@ rocznych, przepływ podstawowy i recesję oraz sygnatury hydrologiczne zbiorów 
 wielkości liczy się z szeregu przepływów dobowych (albo z charakterystyk półrocznych IMGW-PIB)
 w ustalonym okresie odniesienia, zwykle 30-letnim.
 
-Przykłady dotyczą lat hydrologicznych 1991–2020 wodowskazu IMGW-PIB Świerzawa na Kaczawie (151150170),
-w miejscowości, w której zamyka się zlewnia Kamiennika, oraz wodowskazu Bukowna na Czarnej Wodzie
-(151160040) w dorzeczu Kaczawy. Pliki danych i warunki korzystania z nich opisuje
+Przykłady dotyczą lat hydrologicznych 1991–2020 wodowskazu Vidnava na Vidnavce (ČHMÚ 0-203-1-309000,
+151,88 km²), prawym dopływie Nysy Kłodzkiej płynącym z Sudetów Wschodnich, przy granicy z Polską (w Polsce rzeka
+nazywa się Widna), oraz wodowskazu Mírovka na Šlapance (0-203-1-156000, 252,88 km²) na Wyżynie
+Czesko-Morawskiej. Dane ČHMÚ są otwarte (CC BY 4.0); pliki opisuje
 [`docs/podrecznik/dane/README.md`](dane/README.md). Rok hydrologiczny (XI–X) i sposób wyznaczania ekstremów rocznych
 omawia rozdział 7 (p. 7.2).
 
@@ -113,8 +114,8 @@ liczonych z lat ani do progu $SNQ$ niżówek (p. 8.3). Największa i najmniejsza
 wartościami zmierzonymi i pochodzą ze wszystkich dni: lat, które się liczą, wymagają tylko średnie, mediany i dopasowania
 z wartości rocznych. Tak rozróżnia je Rocznik Hydrologiczny (IMGW-PIB 2023, s. 6): $WWW$ to „największa
 w wieloleciu wartość stanu wody”, a $SWW$ to „średnia z największych”. Wezbranie z uciętego roku zdarzyło się
-i liczy się w $WWQ$, choć ten rok nie ma maksimum rocznego. Odra w Gozdowicach od 1.01.2011 do 31.12.2020 ma
-więc $WWQ$ 1780 m³/s, z roku 2011, a największe maksimum lat nieuciętych wynosi 1260 m³/s. Uwaga
+i liczy się w $WWQ$, choć ten rok nie ma maksimum rocznego. Vidnavka w Vidnavie od 1.01.1997 do 31.12.2006 ma
+więc $WWQ$ 112 m³/s, z roku 1997, a największe maksimum lat nieuciętych wynosi 32,3 m³/s. Uwaga
 `extremes_of_partial_years` i pole `partial_year_extremes` wskazują takie wartości.
 
 Rok wewnątrz zapisu może mieć braki. Liczy się, gdy ma wartość w co najmniej 300 dniach. Granicę zmienia
@@ -151,8 +152,8 @@ podaje jako często stosowane granice 5 albo 10 % dni bez danych, czyli 347 albo
 wybór autorowi opracowania. IMGW-PIB nie publikuje charakterystyk okresu z przerwą. W opracowaniu według tych
 źródeł podaje się własną granicę: 366, gdy każda wartość roczna ma być na pewno prawdziwa, albo 347 lub 329.
 
-Ile to znaczy, pokazuje Świerzawa z danymi od 1.01.2016 do 31.12.2020: z uciętymi latami $SNQ$ wyniósłby
-0,280 m³/s, a z czterech nieuciętych wynosi 0,208 m³/s. Gdy żaden rok się nie liczy, polecenie odmawia obliczeń
+Ile to znaczy, pokazuje Vidnava z danymi od 1.01.2016 do 31.12.2020: z uciętymi latami $SNQ$ wyniósłby
+0,306 m³/s, a z czterech nieuciętych wynosi 0,253 m³/s. Gdy żaden rok się nie liczy, polecenie odmawia obliczeń
 (`no_whole_year`).
 
 Kody braku danych (99999,999, 9999 i 99,9 IMGW-PIB, −999 GRDC) i ujemne przepływy są odrzucane z podaniem
@@ -163,43 +164,48 @@ $SWQ$ ze wszystkich maksimów półroczy zamiast z maksimów rocznych; pozostawi
 z brakami bez sprawdzenia, czy brak nie objął wezbrania albo niżówki; okres odniesienia krótszy niż
 30 lat bez zaznaczenia (Hydrolog dołącza wtedy uwagę `short_reference_period`).
 
-### Przykład 8.1: Kaczawa — Świerzawa, 1991–2020
+### Przykład 8.1: Vidnavka — Vidnava, przepływy dobowe i godzinne
 
 Charakterystyki z przepływów średnich dobowych:
 
 ```sh
-hydrolog stats characteristic --input-file docs/podrecznik/dane/kaczawa_swierzawa_Q_dobowe_1961_2025.csv --value-column Q --date-column date --first-year 1991 --last-year 2020
+hydrolog stats characteristic --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --value-column Q --date-column date --years 1991-2020
 ```
 
-i z charakterystyk półrocznych IMGW-PIB:
+ČHMÚ nie publikuje charakterystyk półroczy. Żeby pokazać, ile gubi średnia dobowa, policzono je dla lat
+2005–2025 z przepływów godzinnych ČHMÚ i zapisano w układzie pliku półrocznego (sposób podaje
+[`dane/README.md`](dane/README.md)):
 
 ```sh
-hydrolog stats characteristic --half-year-file docs/podrecznik/dane/kaczawa_swierzawa_Q_polroczne_1961_2025.csv --first-year 1991 --last-year 2020
+hydrolog stats characteristic --half-year-file docs/podrecznik/dane/vidnavka_vidnava_Q_polroczne_2005_2025.csv
 ```
 
-| Przepływ [m³/s] | z przepływów dobowych | z charakterystyk IMGW-PIB |
-|---|---|---|
-| $WWQ$ | 92,7 (20.07.1997) | 152 (20.07.1997) |
-| $SWQ$ | 18,69 | 31,38 |
-| $ZWQ$ | 11,7 | 15,0 |
-| $NWQ$ | 4,71 | 7,18 |
-| $WSQ$ | 2,01 | 2,01 |
-| $SSQ$ | 1,162 | 1,161 |
-| $ZSQ$ | 1,119 | 1,12 |
-| $NSQ$ | 0,612 | 0,61 |
-| $WNQ$ | 0,63 | 0,58 |
-| $SNQ$ | 0,323 | 0,292 |
-| $ZNQ$ | 0,28 | 0,25 |
-| $NNQ$ | 0,10 (27.07.1993) | 0,08 (3.08.1993) |
+Do porównania z nimi trzeba tego samego okresu z przepływów dobowych (`--years 2005-2025`):
 
-Przepływy średnie obu źródeł są prawie równe, ekstrema nie: kulminacja z lipca 1997 r. wynosiła 152 m³/s,
-a największa średnia dobowa 92,7 m³/s; $SWQ$ z kulminacji jest o dwie trzecie większe niż z dobowych.
-Minima IMGW-PIB są niższe od minimów dobowych, więc $SNQ$ z charakterystyk IMGW-PIB jest o 10 % mniejszy.
-Do porównań z publikacjami IMGW-PIB i do celów prawnych właściwe są charakterystyki IMGW-PIB.
+| Przepływ [m³/s] | dobowe 1991–2020 | dobowe 2005–2025 | półrocza z godzinnych 2005–2025 |
+|---|---|---|---|
+| $WWQ$ | 112 (7.07.1997) | 108 (15.09.2024) | 316 (15.09.2024) |
+| $SWQ$ | 21,15 | 23,91 | 50,32 |
+| $ZWQ$ | 13,75 | 14,1 | 23,4 |
+| $NWQ$ | 2,15 | 2,15 | 2,31 |
+| $WSQ$ | 3,12 | 3,12 | 3,12 |
+| $SSQ$ | 1,650 | 1,663 | 1,663 |
+| $ZSQ$ | 1,496 | 1,585 | 1,585 |
+| $NSQ$ | 0,873 | 0,873 | 0,873 |
+| $WNQ$ | 0,675 | 0,675 | 0,675 |
+| $SNQ$ | 0,364 | 0,385 | 0,359 |
+| $ZNQ$ | 0,365 | 0,394 | 0,369 |
+| $NNQ$ | 0,113 (1.12.2019) | 0,113 (1.12.2019) | 0,080 (1.12.2019) |
 
-Charakterystyki półroczy pokazują reżim: średnia maksimów letnich (dobowe: $SWQ$ = 15,9 m³/s) jest
-prawie dwukrotnie większa niż zimowych (8,75 m³/s), a $SNQ$ lata (0,343 m³/s) mniejszy niż zimy
-(0,441 m³/s). Największe wezbrania i najgłębsze niżówki zdarzają się tu latem.
+Przepływy średnie z obu źródeł są równe, ekstrema nie: 15 września 2024 r. rzeka osiągnęła 316 m³/s, a średnia tej
+doby wyniosła 108 m³/s. $SWQ$ z wartości godzinnych jest ponad dwa razy większy niż z dobowych, a $SNQ$ o 7 %
+mniejszy. Tak samo różnią się od przepływów dobowych charakterystyki IMGW-PIB, wyznaczane ze wszystkich
+obserwacji; do porównań z publikacjami IMGW-PIB i do celów prawnych w Polsce właściwe są właśnie one.
+
+Charakterystyki półroczy pokazują reżim: średnia maksimów letnich (dobowe 1991–2020: $SWQ$ = 19,5 m³/s) jest
+prawie trzykrotnie większa niż zimowych (7,23 m³/s), a $SNQ$ lata (0,437 m³/s) mniejszy niż zimy
+(0,552 m³/s). Największe wezbrania zdarzają się tu latem, głębokie niżówki także zimą: najmniejszy przepływ
+okresu wystąpił w grudniu.
 
 ## 8.2. Krzywa sum czasów trwania przepływów
 
@@ -419,21 +425,21 @@ rozrzut wartości jednego roku, a nie niepewność mediany, i nie zwężają si�
 
 <!-- /spec:duration_curve_annual_median_interval -->
 
-### Przykład 8.2: krzywa czasu trwania, Świerzawa 1991–2020
+### Przykład 8.2: krzywa czasu trwania, Vidnava 1991–2020
 
 ```sh
-statystyk series duration-curve --input-file docs/podrecznik/dane/kaczawa_swierzawa_Q_dobowe_1961_2025.csv --value-column Q --date-column date --first-year 1991 --last-year 2020 --bin-method log
+statystyk series duration-curve --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --value-column Q --date-column date --years 1991-2020 --bin-method log
 ```
 
 | $p$ [% dni] | 1 | 5 | 10 | 30 | 50 | 70 | 90 | 95 | 99 |
 |---|---|---|---|---|---|---|---|---|---|
-| $Q_{p\%}$ [m³/s] | 8,26 | 3,12 | 2,10 | 1,06 | 0,70 | 0,55 | 0,32 | 0,26 | 0,18 |
+| $Q_{p\%}$ [m³/s] | 11,24 | 4,53 | 2,95 | 1,56 | 1,06 | 0,74 | 0,45 | 0,35 | 0,25 |
 
-Krzywa obejmuje 10 958 dni. Mediana przepływu (0,70 m³/s) jest znacznie niższa od średniej (1,162 m³/s),
+Krzywa obejmuje 10 958 dni. Mediana przepływu (1,06 m³/s) jest znacznie niższa od średniej (1,650 m³/s),
 a średnia jest przekraczana przez mniej niż 30 % dni: kilka wezbrań w roku przenosi dużą część odpływu.
-$Q_{70\%}$ = 0,55 m³/s posłuży jako próg niżówki w p. 8.3. Najliczniejsza z 40 klas logarytmicznych
-obejmuje przepływy od 0,655 do 0,776 m³/s (1356 dni, 12,4 %). To samo polecenie bez `--bin-method log`
-tworzy klasy szerokości 10 m³/s, z których najniższa obejmuje 99,3 % dni — tabela klas jest wtedy
+$Q_{70\%}$ = 0,74 m³/s posłuży jako próg niżówki w p. 8.3. Najliczniejsza z 40 klas logarytmicznych
+obejmuje przepływy od 0,895 do 1,064 m³/s (1113 dni, 10,2 %). To samo polecenie bez `--bin-method log`
+tworzy klasy szerokości 10 m³/s, z których najniższa obejmuje 98,7 % dni — tabela klas jest wtedy
 bezużyteczna, choć wartości krzywej są te same.
 
 Medianowa krzywa roczna tych 30 lat (to samo polecenie z `--confidence-level 0.95,0.68`; pola
@@ -441,13 +447,13 @@ Medianowa krzywa roczna tych 30 lat (to samo polecenie z `--confidence-level 0.9
 
 | $p$ [% dni] | 1 | 5 | 10 | 30 | 50 | 70 | 90 | 95 | 99 |
 |---|---|---|---|---|---|---|---|---|---|
-| mediana roczna [m³/s] | 8,31 | 2,92 | 2,06 | 1,10 | 0,70 | 0,53 | 0,40 | 0,35 | 0,31 |
-| przedział 95 % [m³/s] | 5,15–10,20 | 2,56–3,38 | 1,66–2,33 | 0,92–1,20 | 0,61–0,79 | 0,40–0,63 | 0,31–0,53 | 0,26–0,50 | 0,23–0,46 |
+| mediana roczna [m³/s] | 9,81 | 4,19 | 2,77 | 1,40 | 0,97 | 0,73 | 0,50 | 0,45 | 0,39 |
+| przedział 95 % [m³/s] | 5,79–13,17 | 3,09–5,20 | 2,47–3,31 | 1,26–1,79 | 0,90–1,29 | 0,66–0,86 | 0,44–0,59 | 0,35–0,51 | 0,31–0,44 |
 
-W środkowym zakresie (10–70 %) medianowa krzywa roczna prawie pokrywa się z krzywą z całego okresu;
-w niskich przepływach jest wyraźnie wyższa ($Q_{95\%}$ typowego roku 0,35 m³/s wobec 0,26 m³/s), bo krzywa
+W środkowym zakresie (10–70 %) medianowa krzywa roczna leży blisko krzywej z całego okresu;
+w niskich przepływach jest wyraźnie wyższa ($Q_{95\%}$ typowego roku 0,45 m³/s wobec 0,35 m³/s), bo krzywa
 z całego okresu zbiera dni najsuchszych lat, których typowy rok nie ma. Przy 30 latach granicami
-przedziału 95 % są 10. i 21. wartość roczna (pokrycie 0,957), a przedziału 68 % 12. i 19. (pokrycie 0,800).
+przedziału 95 % są 10. i 21. wartość roczna (pokrycie 0,957), a przedziału 68 % 12. i 19. (pokrycie 0,800).
 
 ## 8.3. Niżówki: metoda progowa, czas trwania i deficyt
 
@@ -535,39 +541,40 @@ Czas trwania zdarzenia połączonego obejmuje dni przerwy (pełny czas trwania w
 a deficyt sumuje tylko dni poniżej progu. Niżówka jest zaliczana do roku hydrologicznego, w którym się
 zaczęła, nawet gdy trwa do następnego.
 
-### Przykład 8.3: niżówki Kaczawy w Świerzawie, 1991–2020
+### Przykład 8.3: niżówki Vidnavki w Vidnavie, 1991–2020
 
-Próg $SNQ$ okresu (z przepływów dobowych 0,323 m³/s, por. przykład 8.1):
+Próg $SNQ$ okresu (z przepływów dobowych 0,364 m³/s, por. przykład 8.1):
 
 ```sh
-hydrolog stats low-flow-sequences --input-file docs/podrecznik/dane/kaczawa_swierzawa_Q_dobowe_1961_2025.csv --value-column Q --date-column date --threshold-method mean_annual_minimum --first-year 1991 --last-year 2020
+hydrolog stats low-flow-sequences --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --value-column Q --date-column date --threshold-method mean_annual_minimum --years 1991-2020
 ```
 
-Wynik (domyślne `min_duration_days` = 5 i `max_gap_days` = 4): 37 niżówek w 15 z 30 lat, łączny deficyt
-75,95 m³/s·d, czyli 6,56 mln m³. Największe zdarzenia:
+Wynik (domyślne `min_duration_days` = 5 i `max_gap_days` = 4): 25 niżówek w 12 z 30 lat, łączny deficyt
+40,85 m³/s·d, czyli 3,53 mln m³. Największe zdarzenia:
 
-| Początek | Koniec | Czas trwania [d] | $Q_{min}$ [m³/s] | Deficyt [mln m³] |
+| Początek | Koniec | Czas trwania [d] | $Q_{min}$ [m³/s] | Deficyt [mln m³] |
 |---|---|---|---|---|
-| 25.05.2018 | 3.12.2018 | 193 | 0,15 | 1,419 |
-| 25.06.2019 | 8.11.2019 | 137 | 0,19 | 0,941 |
-| 11.05.1993 | 10.07.1993 | 61 | 0,14 | 0,732 |
-| 22.07.1993 | 31.08.1993 | 41 | 0,10 | 0,593 |
-| 2.07.2015 | 14.10.2015 | 105 | 0,23 | 0,529 |
+| 3.08.2015 | 14.10.2015 | 73 | 0,20 | 0,564 |
+| 8.09.1992 | 17.10.1992 | 40 | 0,20 | 0,331 |
+| 22.11.2015 | 22.01.2016 | 62 | 0,27 | 0,316 |
+| 26.08.2016 | 3.10.2016 | 39 | 0,20 | 0,306 |
+| 3.07.1994 | 8.08.1994 | 37 | 0,22 | 0,295 |
 
-Najdłuższa niżówka (2018) nie dała największego rocznego deficytu: w roku 1993 pięć niżówek (razem
-163 dni, w tym dwie letnie z tabeli i trzy zimowe) dało 1,456 mln m³, więcej niż jedna niżówka roku
-2018 (1,419 mln m³).
+Dłuższa niżówka nie musi mieć większego deficytu: 62 dni na przełomie lat 2015 i 2016 dały 0,316 mln m³, mniej
+niż 40 dni jesienią 1992 r. (0,331 mln m³), bo przepływ leżał bliżej progu. Trzy niżówki od sierpnia 2015 do stycznia
+2016 r. są osobnymi zdarzeniami, bo między nimi przepływ wracał powyżej progu.
 
-Próg $Q_{70\%}$ (0,55 m³/s, przykład 8.2):
+Próg $Q_{70\%}$ (0,74 m³/s, przykład 8.2):
 
 ```sh
-hydrolog stats low-flow-sequences --input-file docs/podrecznik/dane/kaczawa_swierzawa_Q_dobowe_1961_2025.csv --value-column Q --date-column date --threshold-method exceedance --exceedance-percent 70 --first-year 1991 --last-year 2020
+hydrolog stats low-flow-sequences --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --value-column Q --date-column date --threshold-method exceedance --exceedance-percent 70 --years 1991-2020
 ```
 
-daje 82 niżówki w 27 z 30 lat i łączny deficyt 48,8 mln m³. Najdłuższa trwała 247 dni, od 10.07.1992 do
-13.03.1993, i jest zaliczona do roku 1992; największy deficyt jednego zdarzenia, 5,70 mln m³, miała
-niżówka od 21.04 do 21.12.2018 (245 dni). Przy wyższym progu niżówki są częstsze, dłuższe i zlewają się
-w zdarzenia wielomiesięczne; o tym, który próg jest właściwy, decyduje cel analizy.
+daje 87 niżówek, co najmniej jedną w każdym z 30 lat, i łączny deficyt 62,7 mln m³. Najdłuższa trwała 248 dni, od
+11.07.2004 do 15.03.2005, i jest zaliczona do roku 2004; największy deficyt jednego zdarzenia, 7,54 mln m³, miała
+niżówka od 28.05.2015 do 23.01.2016 (241 dni), która objęła wszystkie trzy niżówki z niższego progu. Przy wyższym
+progu niżówki są częstsze, dłuższe i zlewają się w zdarzenia wielomiesięczne; o tym, który próg jest właściwy,
+decyduje cel analizy.
 
 ## 8.4. Minima roczne: rozkład Fishera–Tippetta
 
@@ -714,8 +721,8 @@ największej wiarygodności w rozdziale 7 (ramka `quantile_interval_delta` z `ex
 granice zanegowanej próby neguje się i zamienia miejscami. Granica przepływu poniżej zera jest pusta
 (`null`, uwaga `interval_not_computed`, przyczyna `below_physical_range`), tak jak kwantyl
 (`negative_quantiles`). Metoda delta wymaga regularnej wiarygodności: przy $c \ge 0{,}5$, czyli przy
-minimach z wyraźnym dolnym ograniczeniem, przedziału nie ma (przyczyna `nonregular_fit`). Tak jest
-w obu przykładach tego podrozdziału.
+minimach z wyraźnym dolnym ograniczeniem, przedziału nie ma (przyczyna `nonregular_fit`). W obu
+przykładach tego podrozdziału kształt jest mniejszy od 0,5 i przedział jest.
 
 ### Rzeka, która wysycha
 
@@ -738,68 +745,67 @@ w analizie częstości wezbrań (rozdział 7), tylko znaczenie orientacyjne (`ks
 
 <!-- TODO spec: test Kołmogorowa–Smirnowa rozkładu minimów (scipy.stats.kstest, obliczenie delegowane, CMP-1.2) -->
 
-### Przykład 8.4: minima roczne Kaczawy w Świerzawie, 1991–2020
+### Przykład 8.4: minima roczne Vidnavki w Vidnavie, 1991–2020
 
 Najpierw trend minimów, poleceniem Statystyka (rozdział 10):
 
 ```sh
-statystyk series trend --values 0.28,0.18,0.1,0.22,0.13,0.31,0.42,0.56,0.6,0.43,0.43,0.63,0.28,0.21,0.32,0.21,0.34,0.24,0.24,0.42,0.51,0.38,0.45,0.48,0.23,0.27,0.28,0.15,0.19,0.21 --years 1991,1992,1993,1994,1995,1996,1997,1998,1999,2000,2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020
+statystyk series trend --values 0.437,0.181,0.232,0.218,0.6,0.31,0.54,0.462,0.342,0.322,0.317,0.356,0.306,0.295,0.39,0.488,0.374,0.471,0.388,0.611,0.381,0.399,0.675,0.42,0.202,0.202,0.394,0.273,0.233,0.113 --value-years 1991,1992,1993,1994,1995,1996,1997,1998,1999,2000,2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020
 ```
 
-$S = -6$, $p = 0{,}929$: brak trendu. Dopasowanie:
+$S = -12$, $p = 0{,}844$: brak trendu. Dopasowanie:
 
 ```sh
-hydrolog stats low-flow --input-file docs/podrecznik/dane/kaczawa_swierzawa_Q_dobowe_1961_2025.csv --value-column Q --date-column date --first-year 1991 --last-year 2020
+hydrolog stats low-flow --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --value-column Q --date-column date --years 1991-2020
 ```
 
-Parametry: $c = 0{,}566$, położenie 0,3527 m³/s, skala 0,1527 m³/s; kształt dodatni, więc minima mają
-dolne ograniczenie. Kształt przekracza 0,5, więc wynik nie ma przedziału ufności (uwaga
-`interval_not_computed`, przyczyna `nonregular_fit`); to samo dotyczy całego zapisu 1961–2025
-($c = 0{,}595$) i charakterystyk półrocznych z lat 1991–2020 ($c = 0{,}540$).
+Parametry: $c = 0{,}424$, położenie 0,4019 m³/s, skala 0,1401 m³/s; kształt dodatni, więc minima mają
+dolne ograniczenie.
 
 | $T$ [lata] | 2 | 5 | 10 | 20 | 50 | 100 | 500 | 1000 |
 |---|---|---|---|---|---|---|---|---|
-| $Q_T$ [m³/s] | 0,302 | 0,198 | 0,158 | 0,133 | 0,113 | 0,103 | 0,091 | 0,089 |
+| $Q_T$ [m³/s] | 0,354 | 0,246 | 0,199 | 0,165 | 0,135 | 0,118 | 0,095 | 0,089 |
+| przedział 95 % [m³/s] | 0,302–0,407 | 0,198–0,295 | 0,153–0,244 | 0,120–0,210 | 0,084–0,185 | 0,062–0,175 | 0,023–0,167 | 0,012–0,167 |
 
-Najgłębsze minimum okresu, 0,10 m³/s w 1993 r., ma prawdopodobieństwo empiryczne 1/31 i okres
-powtarzalności 31 lat (blok `empirical`). Kwantyle powyżej 100 lat zmieniają się już niewiele, bo
-zbliżają się do dolnego ograniczenia rozkładu. Z charakterystyk półrocznych IMGW-PIB (`--half-year-file`,
-te same lata) minima są niższe i $Q_{100}$ wynosi 0,084 m³/s.
+Najgłębsze minimum okresu, 0,113 m³/s w roku 2020, ma prawdopodobieństwo empiryczne 1/31 i okres
+powtarzalności 31 lat (blok `empirical`), a z dopasowania ponad 100 lat: z 30 lat nie da się tego rozstrzygnąć.
+Kwantyle powyżej 100 lat zmieniają się już niewiele, bo zbliżają się do dolnego ograniczenia rozkładu.
 
-### Przykład 8.5: puste kwantyle, Czarna Woda — Bukowna
+Z pliku półrocznego z przepływów godzinnych (`--half-year-file`, lata 2005–2025) minima są niższe i $Q_{100}$
+wynosi 0,073 m³/s, ale z 21 lat. Cały zapis dobowy 1956–2025 daje więcej, 0,136 m³/s (0,102–0,171), i ma istotny
+trend malejący ($p = 0{,}025$): dłuższy okres nie jest tu lepszy, bo obejmuje dawne, wilgotniejsze warunki.
 
-Charakterystyki półroczne IMGW-PIB wodowskazu Bukowna na Czarnej Wodzie w latach 1991–2020 (dane
-publiczne nie mają lat 1992–1994, zostaje 27 lat):
+### Przykład 8.5: puste kwantyle, Šlapanka — Mírovka
 
 ```sh
-hydrolog stats low-flow --half-year-file docs/podrecznik/dane/czarna_woda_bukowna_Q_polroczne_1973_2025.csv --first-year 1991 --last-year 2020
+hydrolog stats low-flow --input-file docs/podrecznik/dane/slapanka_mirovka_Q_dobowe_1956_2025.csv --value-column Q --date-column date --years 1991-2020
 ```
 
 | $T$ [lata] | 2 | 5 | 10 | 20 | 50 | 100 | 500 | 1000 |
 |---|---|---|---|---|---|---|---|---|
-| $Q_T$ [m³/s] | 0,217 | 0,109 | 0,064 | 0,035 | 0,0095 | `null` | `null` | `null` |
+| $Q_T$ [m³/s] | 0,204 | 0,121 | 0,080 | 0,048 | 0,017 | `null` | `null` | `null` |
 
-Uwaga `negative_quantiles` podaje, że dopasowany rozkład osiąga przepływ 0 średnio raz na 82,6 roku, więc
+Uwaga `negative_quantiles` podaje, że dopasowany rozkład osiąga przepływ 0 średnio raz na 92,7 roku, więc
 kwantyle 100, 500 i 1000 lat byłyby ujemne i zostały pominięte. Najniższe minima roczne okresu są
-bardzo bliskie zera: 0,004 m³/s w 2018 r. i 0,023 m³/s w 2006 r. Kształt $c = 0{,}501$ leży tuż powyżej
-0,5, więc przedziału ufności nie ma (`nonregular_fit`).
+bardzo bliskie zera: 0,0068 m³/s w 2018 r. i 0,0274 m³/s w 2015 r. Kształt wynosi 0,307, więc przedział ufności
+jest, ale od $T$ = 20 lat jego dolna granica spada poniżej zera i pozostaje pusta (`interval_not_computed`,
+przyczyna `below_physical_range`).
 
-Cały zapis 1973–2025 (50 lat):
-
-```sh
-hydrolog stats low-flow --half-year-file docs/podrecznik/dane/czarna_woda_bukowna_Q_polroczne_1973_2025.csv
-```
-
-daje $Q_{100} = 0{,}0089$ m³/s, a puste są tylko kwantyle 500 i 1000 lat (zero raz na 348,7 roku), znów bez
-przedziału ufności ($c = 0{,}641$). Wynik zależy więc mocno od okresu. Przyczynę pokazuje test trendu
-minimów całego zapisu:
+Cały zapis 1956–2025 (70 lat):
 
 ```sh
-statystyk series trend --values 0.82,0.4,0.18,0.27,0.43,0.35,0.21,0.78,0.28,0.22,0.1,0.47,0.25,0.32,0.62,0.51,0.18,0.26,0.48,0.2,0.35,0.25,0.25,0.2,0.25,0.56,0.23,0.05,0.2,0.31,0.023,0.21,0.15,0.22,0.33,0.44,0.38,0.28,0.24,0.07,0.38,0.13,0.004,0.06,0.07,0.18,0.03,0.021,0.16,0.14 --years 1973,1974,1975,1976,1977,1978,1979,1980,1981,1982,1983,1984,1985,1986,1987,1988,1989,1990,1991,1995,1996,1997,1998,1999,2000,2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025
+hydrolog stats low-flow --input-file docs/podrecznik/dane/slapanka_mirovka_Q_dobowe_1956_2025.csv --value-column Q --date-column date
 ```
 
-$S = -453$, $Z = -3{,}78$, $p = 0{,}00015$: istotny trend malejący, według nachylenia Sena
-−0,0051 m³/s na rok (przedział ufności 95 % od −0,0081 do −0,0026 m³/s na rok). Minima nie mają więc
+daje $Q_{100} = 0{,}0185$ m³/s, a puste są tylko kwantyle 500 i 1000 lat (zero raz na 276,2 roku). Wynik zależy
+więc mocno od okresu. Przyczynę pokazuje test trendu minimów całego zapisu:
+
+```sh
+statystyk series trend --values 0.15,0.12,0.24,0.23,0.18,0.21,0.12,0.29,0.38,0.56,0.49,0.48,0.42,0.33,0.26,0.33,0.4,0.29,0.32,0.37,0.28,0.388,0.388,0.36,0.44,0.25,0.42,0.15,0.2,0.26,0.306,0.311,0.356,0.33,0.22,0.262,0.229,0.253,0.264,0.307,0.327,0.322,0.413,0.232,0.142,0.302,0.362,0.161,0.144,0.203,0.148,0.14,0.141,0.194,0.305,0.231,0.139,0.222,0.194,0.0274,0.08,0.0691,0.0068,0.0988,0.208,0.242,0.0836,0.102,0.0711,0.0778 --value-years 1956,1957,1958,1959,1960,1961,1962,1963,1964,1965,1966,1967,1968,1969,1970,1971,1972,1973,1974,1975,1976,1977,1978,1979,1980,1981,1982,1983,1984,1985,1986,1987,1988,1989,1990,1991,1992,1993,1994,1995,1996,1997,1998,1999,2000,2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025
+```
+
+$S = -935$, $Z = -4{,}74$, $p = 0{,}000002$: istotny trend malejący, według nachylenia Sena
+−0,0036 m³/s na rok (przedział ufności 95 % od −0,0049 do −0,0022 m³/s na rok). Minima nie mają więc
 jednego rozkładu w czasie, a założenie analizy częstości (niezależne minima o jednakowym rozkładzie)
 nie jest spełnione. Puste kwantyle i silna zależność wyniku od okresu są tu objawami tej
 niestacjonarności: zanim poda się „przepływ minimalny stuletni”, trzeba wyjaśnić przyczynę trendu (np.
@@ -875,7 +881,7 @@ i opublikowali kod i arkusz z przykładem; Hydrolog odtwarza ich wyniki.
 > 2. Ladson, A.R. (2013). BFI.R and BFI_example.R, the code of Ladson et al. (2013), github.com/TonyLadson/BaseflowSeparation_LyneHollick, commit 8d09646 (2014-02-12), copied into tests/oracles/baseflow/, BFI.R: FirstPass, BackwardPass, ForwardPass and BFI.calc <https://github.com/TonyLadson/BaseflowSeparation_LyneHollick>
 > 3. Nathan, R.J. and McMahon, T.A. (1990). Evaluation of automated techniques for base flow and recession analyses. Water Resources Research 26(7), 1465-1473, the filter with three passes and alpha 0.925 for daily flows, as quoted by Ladson et al. (2013), sect. 1.1 and 2.5, and by Murphy et al. (2009), p. 16 <https://doi.org/10.1029/WR026i007p01465> — *źródło niedostępne publicznie (dostarczone przez autora)*
 > 4. Murphy, R., Graszkiewicz, Z., Hill, P., Neal, B., Nathan, R. and Ladson, T. (2009). Australian Rainfall and Runoff Revision Project 7: Baseflow for Catchment Simulation, Stage 1 report, P7/S1/004, Engineers Australia, p. 15, eq. 7 (the filter); p. 16 (three passes, forward, backward and forward; alpha 0.925 of Nathan and McMahon 1990 for daily data) <https://www.arr-software.org/pdfs/ARR_Project07_Stage1_Final%20Report.pdf>
-> 5. IMGW-PIB, public hydrological data: daily discharge of the Nysa Kłodzka at Kłodzko (station 150160180) in 2010, files codz_2010_01 to codz_2010_12; and Hydrolog's synthetic station of the GUI guide, tests/fixtures/station_daily.csv, Kłodzko 2010: 4.93 to 96.0 m3/s; station_daily.csv, 2018-11 to 2023-10: 0.52 to 122.34 m3/s <https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/dane_hydrologiczne/>
+> 5. IMGW-PIB, public hydrological data: daily discharge of the Nysa Kłodzka at Kłodzko (station 150160180) in 2010, files codz_2010_01 to codz_2010_12; and Hydrolog's synthetic station, tests/fixtures/station_daily.csv, Kłodzko 2010: 4.93 to 96.0 m3/s; station_daily.csv, 2018-11 to 2023-10: 0.52 to 122.34 m3/s <https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/dane_hydrologiczne/>
 > 6. Ladson, A.R., Brown, R., Neal, B. and Nathan, R. (2013). A standard approach to baseflow separation using the Lyne and Hollick filter. Australasian Journal of Water Resources 17(1), 25-34 (the authors' accepted manuscript), sect. 2.5, pp. 9-10: Nathan and McMahon (1990) found 0.9, 0.925 and 0.95 satisfactory against manual separation, and 0.98 matched chemical tracers better than 0.925 in 9 catchments; sect. 3.1, p. 16: alpha 'anywhere in the range 0.9 to 0.98' <https://tonyladson.wordpress.com/2013/10/01/a-standard-approach-to-baseflow-separation-using-the-lyne-and-hollick-filter/>
 > 7. Hydrolog's catalog and tests: the defaults of stats baseflow (alpha 0.925, passes 3, recession segments of 5 days), with which Obserwator calls it, and alpha 0.98 of the worked example of Ladson et al. (2013) in its verification, src/hydrolog/catalog/groups/stats.py (stats baseflow); tests/unit/test_station_regime.py (TestBaseflow)
 > 8. Ladson, A.R., Brown, R., Neal, B. and Nathan, R. (2013). A standard approach to baseflow separation using the Lyne and Hollick filter. Australasian Journal of Water Resources 17(1), 25-34 (the authors' accepted manuscript), sect. 2.1, p. 7: 'the data set must be longer than the amount of reflection'; BFI.R, l. 297 <https://tonyladson.wordpress.com/2013/10/01/a-standard-approach-to-baseflow-separation-using-the-lyne-and-hollick-filter/>
@@ -967,7 +973,7 @@ do objętości całego przepływu w okresie albo w roku (WMO 2008, § 5.2):
 > 1. Ladson, A.R., Brown, R., Neal, B. and Nathan, R. (2013). A standard approach to baseflow separation using the Lyne and Hollick filter. Australasian Journal of Water Resources 17(1), 25-34 (the authors' accepted manuscript), sect. 1.1, p. 5: 'the ratio of the baseflow volume (calculated from q_b) to the volume of streamflow (q) over a specified period'; sect. 2.4, p. 9: 'the sum of baseflow divided by the sum of total flow over the period of available raw data segments' <https://tonyladson.wordpress.com/2013/10/01/a-standard-approach-to-baseflow-separation-using-the-lyne-and-hollick-filter/>
 > 2. Ladson, A.R. (2013). BFI.R and BFI_example.R, the code of Ladson et al. (2013), github.com/TonyLadson/BaseflowSeparation_LyneHollick, commit 8d09646 (2014-02-12), copied into tests/oracles/baseflow/, BFI.R, BFI.calc: BFI.value <- sum(Qbase)/sum(Qin) <https://github.com/TonyLadson/BaseflowSeparation_LyneHollick>
 > 3. WMO (2008). Manual on Low-flow Estimation and Prediction, Operational Hydrology Report No. 50, WMO-No. 1029, sect. 5.2, pp. 43-44: 'BFI = V_baseflow/V_total'; annual BFI from the volumes of each year <https://library.wmo.int/idurl/4/32176>
-> 4. IMGW-PIB, public hydrological data: daily discharge of the Nysa Kłodzka at Kłodzko (station 150160180) in 2010, files codz_2010_01 to codz_2010_12; and Hydrolog's synthetic station of the GUI guide, tests/fixtures/station_daily.csv, Kłodzko 2010: 4.93 to 96.0 m3/s; station_daily.csv, 2018-11 to 2023-10: 0.52 to 122.34 m3/s <https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/dane_hydrologiczne/>
+> 4. IMGW-PIB, public hydrological data: daily discharge of the Nysa Kłodzka at Kłodzko (station 150160180) in 2010, files codz_2010_01 to codz_2010_12; and Hydrolog's synthetic station, tests/fixtures/station_daily.csv, Kłodzko 2010: 4.93 to 96.0 m3/s; station_daily.csv, 2018-11 to 2023-10: 0.52 to 122.34 m3/s <https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/dane_hydrologiczne/>
 > 5. Ladson, A.R., Brown, R., Neal, B. and Nathan, R. (2013). A standard approach to baseflow separation using the Lyne and Hollick filter. Australasian Journal of Water Resources 17(1), 25-34 (the authors' accepted manuscript), sect. 1.1, eq. 2: q_b = q - q_f with q_f >= 0 <https://tonyladson.wordpress.com/2013/10/01/a-standard-approach-to-baseflow-separation-using-the-lyne-and-hollick-filter/>
 > 6. Ladson, A.R., Brown, R., Neal, B. and Nathan, R. (2013). A standard approach to baseflow separation using the Lyne and Hollick filter. Australasian Journal of Water Resources 17(1), 25-34 (the authors' accepted manuscript), sect. 2.4, p. 9: baseflow statistics 'only from time steps in which raw data were available' <https://tonyladson.wordpress.com/2013/10/01/a-standard-approach-to-baseflow-separation-using-the-lyne-and-hollick-filter/>
 > 7. Ladson, A.R., Brown, R., Neal, B. and Nathan, R. (2013). A standard approach to baseflow separation using the Lyne and Hollick filter. Australasian Journal of Water Resources 17(1), 25-34 (the authors' accepted manuscript), sect. 1.1, p. 5: a ratio to the volume of streamflow, undefined without flow <https://tonyladson.wordpress.com/2013/10/01/a-standard-approach-to-baseflow-separation-using-the-lyne-and-hollick-filter/>
@@ -1005,21 +1011,21 @@ BFI bliskie 1 oznacza rzekę zasilaną głównie wodami podziemnymi, o wyrównan
 rzekę „nerwową”, w której większość odpływu przychodzi z wezbraniami. W suchych latach BFI rośnie, bo
 przepływu szybkiego jest mało; w latach wezbrań maleje.
 
-### Przykład 8.6: przepływ podstawowy Kaczawy w Świerzawie, 1991–2020
+### Przykład 8.6: przepływ podstawowy Vidnavki w Vidnavie, 1991–2020
 
 ```sh
-hydrolog stats baseflow --input-file docs/podrecznik/dane/kaczawa_swierzawa_Q_dobowe_1961_2025.csv --value-column Q --date-column date --first-year 1991 --last-year 2020
+hydrolog stats baseflow --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --value-column Q --date-column date --years 1991-2020
 ```
 
-Z domyślnym filtrem ($\alpha$ = 0,925, trzy przejścia; jeden odcinek bez luk, 10 958 dni) BFI okresu
-wynosi 0,604: ok. 60 % objętości odpływu przypada na składową wolną. Wskaźniki roczne wahają się od 0,411
-w roku 1997 (powódź lipcowa) do 0,782 w suchym roku 2018. Ten sam okres z $\alpha$ = 0,98:
+Z domyślnym filtrem ($\alpha$ = 0,925, trzy przejścia; jeden odcinek bez luk, 10 958 dni) BFI okresu
+wynosi 0,619: ok. 60 % objętości odpływu przypada na składową wolną. Wskaźniki roczne wahają się od 0,465
+w roku 1997 (powódź lipcowa) do 0,831 w suchym roku 2015. Ten sam okres z $\alpha$ = 0,98:
 
 ```sh
-hydrolog stats baseflow --input-file docs/podrecznik/dane/kaczawa_swierzawa_Q_dobowe_1961_2025.csv --value-column Q --date-column date --first-year 1991 --last-year 2020 --alpha 0.98
+hydrolog stats baseflow --input-file docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv --value-column Q --date-column date --years 1991-2020 --alpha 0.98
 ```
 
-daje BFI 0,529. Różnica 0,074 wynika tylko z parametru filtru; dlatego wartość $\alpha$ jest częścią
+daje BFI 0,520. Różnica 0,100 wynika tylko z parametru filtru; dlatego wartość $\alpha$ jest częścią
 wyniku. Pole `series_baseflow` zawiera przepływ podstawowy każdego dnia ostatniego roku okresu (tu 2020;
 inny rok wybiera `--series-year`), do wykresu na tle hydrogramu.
 
@@ -1079,7 +1085,7 @@ przepływ maleje o połowę.
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
 > 1. WMO (2008). Manual on Low-flow Estimation and Prediction, Operational Hydrology Report No. 50, WMO-No. 1029, sect. 5.3, p. 45, eqs. 5.1 to 5.3: Q_t = Q_0 exp(-t/C), k = Q_t/Q_(t-1), C = -dt/ln(k); 'A minimum length in the order of five to seven days is, however, commonly used' <https://library.wmo.int/idurl/4/32176>
-> 2. IMGW-PIB, public hydrological data: daily discharge of the Nysa Kłodzka at Kłodzko (station 150160180) in 2010, files codz_2010_01 to codz_2010_12; and Hydrolog's synthetic station of the GUI guide, tests/fixtures/station_daily.csv, Kłodzko 2010: 4.93 to 96.0 m3/s; station_daily.csv, 2018-11 to 2023-10: 0.52 to 122.34 m3/s <https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/dane_hydrologiczne/>
+> 2. IMGW-PIB, public hydrological data: daily discharge of the Nysa Kłodzka at Kłodzko (station 150160180) in 2010, files codz_2010_01 to codz_2010_12; and Hydrolog's synthetic station, tests/fixtures/station_daily.csv, Kłodzko 2010: 4.93 to 96.0 m3/s; station_daily.csv, 2018-11 to 2023-10: 0.52 to 122.34 m3/s <https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/dane_hydrologiczne/>
 > 3. Hydrolog's catalog and tests: the defaults of stats baseflow (alpha 0.925, passes 3, recession segments of 5 days), with which Obserwator calls it, and alpha 0.98 of the worked example of Ladson et al. (2013) in its verification, src/hydrolog/catalog/groups/stats.py (stats baseflow); tests/unit/test_station_regime.py (TestBaseflow)
 > 4. WMO (2008). Manual on Low-flow Estimation and Prediction, Operational Hydrology Report No. 50, WMO-No. 1029, sect. 5.3, p. 45: the recession is analysed on segments of a minimum length <https://library.wmo.int/idurl/4/32176>
 >
@@ -1113,10 +1119,10 @@ opadanie przepływu szybkiego zaraz po wezbraniu, a jego $k$ opisuje recesję pr
 mniejsze (recesja szybsza) niż stała recesji przepływu podstawowego według WMO; porównanie na przykładzie
 WMO podaje ramka. Wartości $k$ z Hydrologu i z metody WMO nie są zamienne.
 
-### Przykład 8.7: recesja Kaczawy w Świerzawie, 1991–2020
+### Przykład 8.7: recesja Vidnavki w Vidnavie, 1991–2020
 
-Polecenie `stats baseflow` z przykładu 8.6 podaje też stałą recesji (blok `recession`): $k = 0{,}9125$
-z 282 odcinków spadku, czyli czas połowicznego spadku przepływu 7,57 doby. Ze względu na metodę jest to
+Polecenie `stats baseflow` z przykładu 8.6 podaje też stałą recesji (blok `recession`): $k = 0{,}938$
+z 498 odcinków spadku, czyli czas połowicznego spadku przepływu 10,9 doby. Ze względu na metodę jest to
 recesja przepływu całkowitego po wezbraniach; recesja przepływu podstawowego w długich okresach bez opadu
 jest wolniejsza.
 
@@ -1497,51 +1503,44 @@ Przypadki BFI są więc zapisane jako rozbieżność (Nogat CMP-5.2) z jej przyc
 źródłem, a nie ukryte. Zgodnie z podrozdziałem 8.5 porównuje się tylko BFI liczone tym samym filtrem:
 BFI z CAMELS-PL i z Hydrologa nie są zamienne.
 
-### Przykład 8.8: sygnatury Nysy Kłodzkiej w Kłodzku, 1952–2025
+### Przykład 8.8: sygnatury Vidnavki w Vidnavie, 1956–2025
 
-Wodowskaz Kłodzko (150160180, 1083 km²) ma w CAMELS-PL 2.1.0 pełny zapis bez brakujących dni, więc
-próbą CAMELS-PL są wszystkie dni 74 lat hydrologicznych 1952–2025 (rok 1951 nie ma listopada i grudnia).
-Przepływ jednostkowy [mm/d] tego wodowskazu z CAMELS-PL jest w pliku
-`tests/fixtures/camels_pl/camels_pl_150160180.csv.gz` (opis i atrybucja:
-`tests/fixtures/camels_pl/CAMELS_PL_ATTRIBUTION.txt`):
+Zapis Vidnavy nie ma brakujących dni, więc próbą są wszystkie dni 70 lat hydrologicznych. Zbiory CAMELS podają
+przepływ jednostkowy, dlatego przepływ [m³/s] dzieli się przez powierzchnię zlewni (151,88 km²):
 
 ```python
-import csv, gzip
+import csv
 import numpy as np
 from statystyk.duration import exceedance_values
 from hydrolog.statistics import (fdc_slope, half_flow_date, high_flow_days, low_flow_days,
                                  zero_flow_fraction)
 
-with gzip.open("tests/fixtures/camels_pl/camels_pl_150160180.csv.gz", "rt") as plik:
-    wiersze = [w for w in csv.DictReader(plik) if w["date"] >= "1951-11-01"]
-q = np.array([float(w["discharge_spec_obs"]) for w in wiersze])     # 27 029 dni, mm/d
+with open("docs/podrecznik/dane/vidnavka_vidnava_HQ_dobowe_1956_2025.csv") as plik:
+    wiersze = list(csv.DictReader(plik))
+q = np.array([float(w["Q [m3/s]"]) for w in wiersze]) * 86.4 / 151.88     # 25 568 dni, mm/d
 rok = np.array([int(w["date"][:4]) + (w["date"][5:7] in ("11", "12")) for w in wiersze])
 
-print(exceedance_values(q, [95.0, 5.0]))          # [0.265 2.672]
-print(fdc_slope(q[q > 0], 34, 67))                # 1.788204805673388
-print(high_flow_days(q))                          # 1.554 d/rok, 1.620 d (115 dni, 71 zdarzeń)
-print(low_flow_days(q))                           # 3.486 d/rok, 3.686 d (258 dni, 70 zdarzeń)
+print(exceedance_values(q, [95.0, 5.0]))          # [0.239 2.566]
+print(fdc_slope(q[q > 0], 34, 67))                # 1.7780...
+print(high_flow_days(q))                          # 3.571 d/rok, 2.688 d (250 dni, 93 zdarzenia)
+print(low_flow_days(q))                           # 9.200 d/rok, 7.236 d (644 dni, 89 zdarzeń)
 print(zero_flow_fraction(q))                      # 0.0
-print(np.mean([half_flow_date(q[rok == r]) for r in np.unique(rok)]))   # 174.2027...
+print(np.mean([half_flow_date(q[rok == r]) for r in np.unique(rok)]))   # 191.8857...
 ```
 
-| Sygnatura CAMELS-PL | CAMELS-PL 2.1.0 | Hydrolog (`Q5`, `Q95`: Statystyk) |
+| Sygnatura | Wartość | Co mówi |
 |---|---|---|
-| `Q5` [mm/d] | 0,27 | 0,265 |
-| `Q95` [mm/d] | 2,67 | 2,672 |
-| `slope_fdc` | 1,79 | 1,788 |
-| `high_q_freq` [d/rok] / `high_q_dur` [d] | 1,55 / 1,62 | 1,554 / 1,620 |
-| `low_q_freq` [d/rok] / `low_q_dur` [d] | 3,49 / 3,69 | 3,486 / 3,686 |
-| `zero_q_freq` | 0,0 | 0 |
-| `hfd_mean` [dzień roku] | 174,2 | 174,20 |
-| `baseflow_index` | 0,65 | 0,661 |
+| `Q5`; `Q95` [mm/d] | 0,239; 2,566 | przepływ przekraczany w 95 i w 5 % dni |
+| `slope_fdc` | 1,78 | umiarkowanie zmienne przepływy średnie |
+| `high_q_freq` [d/rok]; `high_q_dur` [d] | 3,57; 2,69 | wezbrania krótkie |
+| `low_q_freq` [d/rok]; `low_q_dur` [d] | 9,20; 7,24 | niżówki dłuższe od wezbrań |
+| `zero_q_freq` | 0 | rzeka nie wysycha |
+| `hfd_mean` [dzień roku] | 191,9 | połowa odpływu do ok. 11 maja |
 
-Bez luk mianowniki częstości są te same, a statystyki pozycyjne wokół pozycji Weibulla i najbliższej
-są równe, więc sygnatury zgadzają się co do ostatniej drukowanej cyfry. Połowa odpływu przypada średnio
-na 174. dzień roku hydrologicznego, czyli około 23 kwietnia: wezbrania roztopowe z Sudetów przesuwają
-ją na wiosnę. BFI Hydrologa (`baseflow_index(okno, lyne_hollick_filter(okno))` na 26 663 dniach od
-1951-01-01 do 2023-12-31, oknie CAMELS-PL) wynosi 0,661 wobec 0,65 z CAMELS-PL; filtr dwuprzejściowy
-daje 0,650.
+Połowa odpływu przypada średnio na 192. dzień roku hydrologicznego: wezbrania roztopowe z Sudetów przesuwają ją na
+wiosnę, a letnie ulewy opóźniają. BFI tego zapisu z podrozdziału 8.5 (`stats baseflow` bez wyboru lat) wynosi 0,642.
+Kto porówna te liczby z sygnaturami zbioru CAMELS, powinien odtworzyć próbę i konwencje zbioru, tak jak wyżej dla
+CAMELS-PL.
 
 ## 8.8. Podsumowanie
 
@@ -1623,13 +1622,7 @@ daje 0,650.
   separation in the contiguous United States. *Journal of Hydrology* 583, 124628. Niedostępne
   w otwartym dostępie; pakiet `baseflow`: https://github.com/xiejx5/baseflow
 
-Dane przykładów: źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy
-Instytut Badawczy; dane IMGW-PIB zostały przetworzone (regulamin:
-https://danepubliczne.imgw.pl/regulations).
+Dane przykładów 8.1–8.8 (opis plików: [`docs/podrecznik/dane/README.md`](dane/README.md)):
 
-Dane przykładu 8.8 (CAMELS-PL 2.1.0, wybór wierszy i kolumn):
-
-- Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy
-- Dane Instytutu Meteorologii i Gospodarki Wodnej – Państwowego Instytutu Badawczego zostały przetworzone
-- Źródło danych: CAMELS-PL 2.1.0 (Brzezińska i in., 2026), https://doi.org/10.5281/zenodo.23275336, licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
-- Dane CAMELS-PL zostały przetworzone
+- Źródło danych: Český hydrometeorologický ústav (ČHMÚ), https://opendata.chmi.cz, licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+- Dane ČHMÚ zostały przetworzone

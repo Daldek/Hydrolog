@@ -151,6 +151,7 @@ HYETOGRAPH_OPTIONS: tuple[Option, ...] = (
     Option(
         name="depth_duration_mm",
         type="object",
+        unit="mm",
         description_pl=(
             "Krzywa wysokość–czas trwania jednego prawdopodobieństwa dla `euler_ii`: "
             'obiekt czas trwania [min] → wysokość [mm], np. `{"5": 8.48, "10": '
@@ -329,8 +330,9 @@ COMMANDS: tuple[Command, ...] = (
                 },
             ),
             Option(
-                name="stations",
+                name="gauges",
                 type="object_list",
+                deprecated_names=("stations",),
                 description_pl=(
                     'Posterunki opadowe jako obiekty `{"name": ..., "x": ..., '
                     '"y": ..., "precipitation_mm": ...}` (opcjonalnie '
@@ -343,21 +345,23 @@ COMMANDS: tuple[Command, ...] = (
                 ),
             ),
             Option(
-                name="stations_file",
+                name="gauges_file",
                 type="path",
+                deprecated_names=("stations_file",),
                 path_role="input",
                 description_pl=(
                     "Plik CSV (nagłówek `name,x,y,precipitation_mm[,elevation_m]`) "
-                    "lub JSON z posterunkami; alternatywa dla `stations`."
+                    "lub JSON z posterunkami; alternatywa dla `gauges`."
                 ),
                 description=(
                     "CSV file (header `name,x,y,precipitation_mm[,elevation_m]`) "
-                    "or JSON file with the gauges; alternative to `stations`."
+                    "or JSON file with the gauges; alternative to `gauges`."
                 ),
             ),
             Option(
                 name="polygon_areas_km2",
                 type="object",
+                unit="km2",
                 description_pl=(
                     "Dla thiessen: powierzchnie wieloboków Thiessena w zlewni "
                     "[km²] jako obiekt nazwa posterunku → powierzchnia (≥ 0), np. "
@@ -517,7 +521,7 @@ COMMANDS: tuple[Command, ...] = (
         examples=(
             {
                 "method": "arithmetic",
-                "stations": [
+                "gauges": [
                     {
                         "name": "Balice",
                         "x": 555500,
@@ -540,7 +544,7 @@ COMMANDS: tuple[Command, ...] = (
             },
             {
                 "method": "thiessen",
-                "stations": [
+                "gauges": [
                     {
                         "name": "Balice",
                         "x": 555500,
@@ -568,7 +572,7 @@ COMMANDS: tuple[Command, ...] = (
             },
             {
                 "method": "idw",
-                "stations": [
+                "gauges": [
                     {
                         "name": "Balice",
                         "x": 555500,
