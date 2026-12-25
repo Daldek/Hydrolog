@@ -1,6 +1,6 @@
 {
   "command": "route network",
-  "computation_version": 6,
+  "computation_version": 7,
   "cases": [
     {
       "name": "example-1-without-output-dir",
@@ -1519,7 +1519,7 @@
           }
         ]
       },
-      "sha256": "03f5aa24beda73802723f7be7ff8469e4ebc4277638cf8471e79f198197177e5"
+      "sha256": "16eda5c746fe969a9cd67c36e2603f614dd88a41dea24e346189fcc2ce897112"
     },
     {
       "name": "example-4",
@@ -4812,7 +4812,7 @@
           }
         ]
       },
-      "sha256": "de7477e8120b7915d2276ca5d8fcdce6118a214cb44a771d207c5ac12e9f11f7"
+      "sha256": "9708f4ecece0c32518efbe452823c788cd07dbb7041384e142326d4d00cf15cd"
     }
   ]
 }
