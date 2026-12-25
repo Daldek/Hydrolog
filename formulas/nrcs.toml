@@ -136,7 +136,7 @@ url = "https://github.com/Daldek/Hydrograf/blob/develop/docs/decisions/0075-cn-o
 [[constants]]
 name = "tc_denominator"
 value = 1140.0
-unit = "ft^0.8 in^0.7 h^-1 %^0.5"
+unit = "ft^0.8 in^0.7 h^-1 %^-0.5"
 symbol = "1140"
 
 [constants.source]

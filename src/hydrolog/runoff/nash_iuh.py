@@ -18,9 +18,6 @@ Lutz, W. (1984). Berechnung von Hochwasserabflüssen unter Anwendung
 von Gebietskenngrößen. Mitteilungen des Instituts für Hydrologie
 und Wasserwirtschaft, H. 24, Universität Karlsruhe.
 
-Rosso, R. (1984). Nash model relation to Horton order ratios.
-Water Resources Research, 20(7), 914-920.
-
 KZGW (2017). Aktualizacja metodyki obliczania przepływów i opadów
 maksymalnych. Załącznik 2, Tabela C.2.
 """
@@ -759,9 +756,8 @@ class NashIUH:
         duration_h : float
             Effective rainfall duration [h]. Must be positive.
         urban_fraction : float, optional
-            Urbanization index [-], by default 0.0.
-            Range [0, 1), where 0 = natural, 0.5 = 50% urbanized.
-            Defined as ratio of built-up area to total watershed area.
+            Fraction of impervious area of the watershed [-], 0 to below 1, by default
+            0.0: not the share of built-up land, which is larger.
 
         Returns
         -------
@@ -775,49 +771,9 @@ class NashIUH:
 
         Notes
         -----
-        The method uses power-law regression equations in metric units:
-
-        1. Lag time:
-
-        .. math::
-            t_L = 1.28 \cdot A^{0.46} \cdot (1+U)^{-1.66}
-                  \cdot H^{-0.27} \cdot D^{0.37}
-
-        2. Storage coefficient:
-
-        .. math::
-            k = 0.56 \cdot A^{0.39} \cdot (1+U)^{-0.62}
-                \cdot H^{-0.11} \cdot D^{0.22}
-
-        3. Number of reservoirs:
-
-        .. math::
-            N = t_L / k
-
-        where A is catchment area [km²], U is urbanization index [-],
-        H is effective precipitation [mm], and D is rainfall duration [h].
-
-        **Imperial origin and metric conversion:**
-
-        The original regression (Sarma, Delleur, Rao 1969 [2]) was
-        developed at Purdue University on watersheds near Indianapolis,
-        Indiana ("between 5 and 20 square miles"). The original
-        imperial constants are 0.831 (tL) and ~0.569 (k) for inputs
-        in mi² and inches.
-
-        The metric constants 1.28 and 0.56 already incorporate the
-        unit conversions and appear in the 1972 ASCE paper [1]::
-
-            c_tL = 0.831 × (1/2.58999)^0.46 × (25.4)^0.27 = 1.285 ≈ 1.28
-            c_k  = 0.569 × (1/2.58999)^0.39 × (25.4)^0.11 = 0.560 ≈ 0.56
-
-        Verification: for the same physical watershed, the imperial
-        formula (0.831, mi², in) and the metric formula (1.28, km², mm)
-        produce identical lag times (difference < 0.4%).
-
-        These metric constants are consistent with Polish hydrological
-        literature — see e.g. Kołodziejczyk (2017) [3], Banasik (2009)
-        [4].
+        The equations, their constants and their sources are those of the spec
+        ``nash_urban_regression`` (``docs/FORMULAS.md``), in metric units as KZGW
+        (2017) and Sikorska et al. (2012) print them.
 
         The regression was derived from analysis of ~200 storms on
         watersheds with varying degrees of urbanization, relating

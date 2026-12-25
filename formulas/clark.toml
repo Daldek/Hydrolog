@@ -3,12 +3,12 @@ name = "clark"
 title = "Clark's unit hydrograph of a duration: time-area curve and linear reservoir"
 function = "hydrolog.runoff.clark_iuh.clark_unit_hydrograph"
 family = "scheme"
-formula_version = 1
+formula_version = 2
 status = "oracle only"
 equation = "A(t) / A = 1.414 (t / tc)^1.5 for t <= tc / 2 and 1 - 1.414 (1 - t / tc)^1.5 for tc / 2 < t < tc, 1 from tc; I_i = A(i dt) / A - A((i - 1) dt) / A; O_i = O_i-1 + C (I_i + I_i-1 - 2 O_i-1), C = dt / (2 R + dt), O and I 0 before the grid; u_i = O_i / (dt sum O); S(t) the S-curve of u, U_D(t) = (S(t) - S(t - D)) / D with S between grid points linear; q_i = U_D(i dt) A x 1 mm per s; i = 0 to max(1, ceil(T / dt))"
 latex = "\\frac{A_t}{A} = 1.414\\left(\\frac{t}{t_c}\\right)^{1.5},\\ t \\le \\frac{t_c}{2};\\quad O_i = O_{i-1} + \\frac{\\Delta t}{2R + \\Delta t}\\,(I_i + I_{i-1} - 2\\,O_{i-1});\\quad U_D(t) = \\frac{S(t) - S(t - D)}{D}"
 validation = "none: Clark (1945) and HEC-HMS give the model; its parameters tc and R are calibrated on gauged floods (HEC-HMS), and the sources give no error statistic"
-conventions = ["times in min from the beginning of the rainfall; ordinates in m3/s per mm", "the time-area curve of HEC-HMS's elliptical watershed, 1.414 for the square root of 2 (the halves meet at 0.49992 and 0.50008, a step of 1.6e-4)", "the reservoir on the trapezoid rule, O_i = O_i-1 + C (I_i + I_i-1 - 2 O_i-1) with C = dt / (2 R + dt): HEC-HMS's O_t = CA I_t + CB O_t-1 and its mean of two outflows, the averaging moved from the outflow to the inflow, the same for a reservoir at rest", "the grid ends at T (ClarkIUH: tc + 5 R + D), where HEC-HMS stops at 0.995 of the volume; both divide the routed ordinates by their volume, one unit", "the unit hydrograph of D from the S-curve, S(t - D) read linearly between the grid points: D need not be a whole number of steps, and a D shorter than dt gives the hydrograph of D = dt", "R/tc outside 0.2 to 1.5 gives the notice outside_unverified_range of ClarkIUH (clark.r_tc_ratio): no source publishes that range, and the Polish calibrations of the Stobnica give 1.7 to 2.3 (Wałęga and Cupak 2013)"]
+conventions = ["times in min from the beginning of the rainfall; ordinates in m3/s per mm", "the time-area curve of HEC-HMS's elliptical watershed, 1.414 for the square root of 2 (the halves meet at 0.49992 and 0.50008, a step of 1.6e-4)", "the reservoir on the trapezoid rule, O_i = O_i-1 + C (I_i + I_i-1 - 2 O_i-1) with C = dt / (2 R + dt): HEC-HMS's O_t = CA I_t + CB O_t-1 and its mean of two outflows, the averaging moved from the outflow to the inflow, the same for a reservoir at rest", "the grid ends at T (ClarkIUH: tc + 5 R + D), where HEC-HMS stops at 0.995 of the volume; both divide the routed ordinates by their volume, one unit, here to T and at least to tc + 5 R: a shorter T cuts the hydrograph and does not raise it", "the unit hydrograph of D from the S-curve, S(t - D) read linearly between the grid points: D need not be a whole number of steps, and a D shorter than dt gives the hydrograph of D = dt", "R/tc outside 0.2 to 1.5 gives the notice outside_unverified_range of ClarkIUH (clark.r_tc_ratio): no source publishes that range, and the Polish calibrations of the Stobnica give 1.7 to 2.3 (Wałęga and Cupak 2013)"]
 assumptions = ["tc is the translation time from the farthest point of the watershed; the time-area curve is that of an elliptical watershed unless one is known", "excess rainfall uniform over the watershed and in time over D"]
 notices = []
 reference_cases = []
@@ -253,7 +253,7 @@ locator = "dt <= 2 K (1 - X), here X = 0 and K = R"
 [[constraints]]
 name = "length_bounded"
 class = "precondition"
-text = "the grid has at most a million ordinates"
+text = "the grid, to T and at least to tc + 5 R, has at most a million ordinates"
 
 [constraints.source]
 citation = "Hydrolog's bound of a hydrograph's length (hydrolog.routing.reach.MAX_ORDINATES)"

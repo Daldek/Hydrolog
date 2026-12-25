@@ -292,7 +292,7 @@ TR-55 (1986) tych równań nie zawiera
 >
 > | Symbol | Stała | Znaczenie | Wartość | Jednostka | Źródło |
 > |---|---|---|---|---|---|
-> | $1140$ | `tc_denominator` | Mianownik wzoru na opóźnienie zlewni | 1140 | $\mathrm{ft^{0{,}8}\,in^{0{,}7}\,h^{-1}\,\%^{0{,}5}}$ | (źr. 7) |
+> | $1140$ | `tc_denominator` | Mianownik wzoru na opóźnienie zlewni | 1140 | $\mathrm{ft^{0{,}8}\,in^{0{,}7}\,h^{-1}\,\%^{-0{,}5}}$ | (źr. 7) |
 > | $0{,}8$ | `length_exponent` | Wykładnik długości spływu | 0,8 | – | (źr. 8) |
 > | $0{,}7$ | `retention_exponent` | Wykładnik członu z retencją maksymalną | 0,7 | – | (źr. 8) |
 > | $1$ | `retention_shift` | Składnik dodawany do retencji maksymalnej | 1 | in | (źr. 9) |
@@ -630,9 +630,9 @@ o projektowaniu urządzeń odwadniających (Fang i in. 2005, s. 22).
 >
 > **Konwencje**
 >
-> - postać Kerby'ego w jednostkach źródła: L w stopach przez dokładny przelicznik 0,3048 m/ft z tabeli jednostek, tc w minutach; postaci K (L N)^0,467 S^-0,235 z TxDOT (K 0,828 dla ft, 1,44 dla m) zaokrąglają 0,67^0,467 i wykładnik 0,467/2 = 0,2335; stała Hydrologa 36,37 dla L w km do wersji 0.8.1 była zaokrągleniem 36,3699
+> - postać Kerby'ego w jednostkach źródła: L w stopach przez dokładny przelicznik 0,3048 m/ft z tabeli jednostek, tc w minutach; TxDOT drukuje K (L N)^0,467 S^-0,235 z K 0,828 dla ft i 1,44 dla m, a ta postać ma 0,67^0,467 = 0,8294 i wykładnik 0,467/2 = 0,2335: czas według TxDOT jest o 0,3-1 % dłuższy przy spadkach od 0,05 do 0,0005; stała Hydrologa 36,37 dla L w km do wersji 0.8.1 była zaokrągleniem 36,3699
 > - N to współczynnik oporu (retardacji) Kerby'ego dla powierzchni stoku (Roussel i in. 2005, suplement, s. 29), a nie współczynnik Manninga n; NEH 630-15, załącznik 15A, wzór 15A-2 drukuje (2,2 n l / S^0,5)^0,324, co jest błędnym zapisem tego wzoru
-> - poprawka małych spadków Clevelanda i in. (2012, wzory 1-2): spadek poniżej 0,002 przyjmuje się jako S + 0,0005; sam wzór rozstrzyga o niej według własnego spadku, podczas gdy Cleveland i in. rozstrzygają według spadku cieku głównego, którego sam spływ po stoku nie ma; przy 0,002 poprawka znika, więc tc rośnie o 5,35 %, gdy S dochodzi do 0,002 od dołu, i jest monotoniczny względem S tylko po każdej stronie 0,002
+> - poprawka małych spadków Clevelanda i in. (2012, wzory 1-2): spadek poniżej 0,002 przyjmuje się jako S + 0,0005; podają oni ten zmodyfikowany wzór Kerby'ego także osobno, dla małych zlewni, ze spadkiem terenu, po którym płynie woda; sam wzór rozstrzyga o poprawce według tego spadku, podczas gdy ich procedura rozstrzyga według spadku cieku głównego, którego sam spływ po stoku nie ma; przy 0,002 poprawka znika, więc tc rośnie o 5,35 %, gdy S dochodzi do 0,002 od dołu, i jest monotoniczny względem S tylko po każdej stronie 0,002
 >
 > **Założenia**
 >

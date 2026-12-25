@@ -40,7 +40,7 @@ obejmują jednostki i symbole tych wzorów i odsyłają do ramek.
 | d/rok | `d/yr` | doba na rok (liczba dni w roku) |
 | d | `day` | doba |
 | °C | `degC` | stopień Celsjusza |
-| $\mathrm{ft^{0{,}8}\,in^{0{,}7}\,h^{-1}\,\%^{0{,}5}}$ | `ft^0.8 in^0.7 h^-1 %^0.5` | jednostka stałej wzoru w stopach, calach, godzinach i procentach |
+| $\mathrm{ft^{0{,}8}\,in^{0{,}7}\,h^{-1}\,\%^{-0{,}5}}$ | `ft^0.8 in^0.7 h^-1 %^-0.5` | jednostka stałej wzoru w stopach, calach, godzinach i procentach |
 | h | `h` | godzina |
 | $\mathrm{h\,(ft^{3}\,s^{-1}\,mi^{-2}\,in^{-1})^{1{,}08}}$ | `h (ft3 s^-1 mi^-2 in^-1)^1.08` | jednostka stałej wzoru w jednostkach anglosaskich: godziny, stopy sześcienne na sekundę, mile kwadratowe i cale |
 | $\mathrm{h\,km^{-0{,}52}}$ | `h km^-0.52` | jednostka parametru empirycznego w godzinach i kilometrach |

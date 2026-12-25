@@ -580,3 +580,20 @@ class TestSoilSurveyManualClassLimits:
             if got != want
         ] == []
         assert scalar == array
+
+
+@pytest.mark.parametrize(
+    "clay, sand, silt, expected",
+    [
+        # Soil Survey Manual (2017), pp. 123-124: sandy loam has less than 20 % clay and
+        # more than 52 % sand, sandy clay loam less than 28 % silt and more than 45 %
+        (20.0 - 2.0**-16, 52.0 + 2.0**-15, 28.0 - 2.0**-16, "sandy_loam"),
+        (27.0 - 2.0**-16, 45.0 + 2.0**-15, 28.0 - 2.0**-16, "sandy_clay_loam"),
+    ],
+)
+def test_a_float32_composition_beside_a_corner_of_the_triangle_has_a_class(
+    clay, sand, silt, expected
+):
+    cells = [np.array([value], dtype=np.float32) for value in (clay, sand, silt)]
+    (code,) = classify_usda_texture_array(*cells)
+    assert TEXTURE_NAMES[int(code)] == expected

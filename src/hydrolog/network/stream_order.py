@@ -184,13 +184,22 @@ class StreamNetwork:
         Raises
         ------
         InvalidParameterError
-            If segments list is empty or area is non-positive.
+            If segments list is empty, area is non-positive, or a length is negative
+            or not finite (``details``: ``reason="out_of_range"``, ``segment_id``).
         """
         if not segments:
             raise InvalidParameterError("segments list cannot be empty")
 
         if area_km2 is not None and area_km2 <= 0:
             raise InvalidParameterError(f"area_km2 must be positive, got {area_km2}")
+
+        for seg in segments:
+            if not 0.0 <= seg.length_km < math.inf:
+                raise InvalidParameterError(
+                    f"length_km of segment {seg.segment_id} must be a finite number, "
+                    f"0 or more, got {seg.length_km}",
+                    details={"reason": "out_of_range", "segment_id": seg.segment_id},
+                )
 
         self.segments = {seg.segment_id: seg for seg in segments}
         self.area_km2 = area_km2
@@ -237,8 +246,10 @@ class StreamNetwork:
             segment being upstream of itself (``details``: ``reason="cycle"``,
             ``segments``: the segments of one cycle in flow order), or a segment
             flows into two or more segments, a braided channel (``details``:
-            ``reason="divides"``, ``segment_id``, ``downstream_ids``). Such a network
-            has no order; the segments are left unchanged.
+            ``reason="divides"``, ``segment_id``, ``downstream_ids``), or a segment
+            lists an upstream id twice, which would count its sources twice
+            (``details``: ``reason="duplicate_upstream"``, ``segment_id``). Such a
+            network has no order; the segments are left unchanged.
         """
         orders = self._orders(method)
         for seg_id, seg in self.segments.items():
@@ -297,7 +308,7 @@ class StreamNetwork:
         return orders
 
     def _refuse_divided(self) -> None:
-        """Raise for a segment that flows into two or more segments.
+        """Raise for a segment that flows into two or more segments, or into one twice.
 
         Strahler's orders and Shreve's magnitudes are defined on a channel network, in
         which one and only one path joins any two points (Shreve 1967, p. 178): below a
@@ -306,7 +317,13 @@ class StreamNetwork:
         """
         downstream: dict[int, list[int]] = {}
         for seg_id, seg in self.segments.items():
-            for up_id in dict.fromkeys(seg.upstream_ids):
+            if len(set(seg.upstream_ids)) != len(seg.upstream_ids):
+                raise InvalidParameterError(
+                    f"Segment {seg_id} lists an upstream segment twice",
+                    details={"reason": "duplicate_upstream", "segment_id": seg_id},
+                    hint="List each upstream segment once.",
+                )
+            for up_id in seg.upstream_ids:
                 downstream.setdefault(up_id, []).append(seg_id)
         for seg_id, arms in downstream.items():
             if len(arms) > 1:
