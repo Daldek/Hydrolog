@@ -16,6 +16,7 @@ from jsonschema import Draft202012Validator
 from szkarpawa import UnknownField
 
 from hydrolog._field_names import present_names
+from hydrolog.catalog.inputs import load_hydrograph, load_rating, read_table
 from hydrolog.exceptions import InputDataError, InvalidParameterError
 from hydrolog.morphometry import WatershedParameters
 from hydrolog.routing import RoutingNetwork
@@ -258,20 +259,22 @@ class TestTheNetwork:
 class TestTheTables:
     ROWS = "0,1\n10,9\n20,4\n30,1\n"
 
-    @pytest.mark.parametrize("column", ["discharge_m3s", "discharge_m3_per_s"])
-    def test_a_hydrograph_by_either_name_of_its_column(self, column, tmp_path):
+    @pytest.mark.parametrize("unit", ["", " [m3/s]"])
+    @pytest.mark.parametrize("name", ["discharge_m3s", "discharge_m3_per_s"])
+    def test_a_hydrograph_by_either_name_of_its_column(self, name, unit, tmp_path):
         path = tmp_path / "inflow.csv"
-        path.write_text(f"time_min,{column}\n{self.ROWS}", encoding="utf-8")
+        path.write_text(f"time_min,{name}{unit}\n{self.ROWS}", encoding="utf-8")
 
         envelope = TOOL.run_command("route lag", {"lag_min": 10, "input_file": path})
 
         assert envelope.result.inflow_peak_m3_per_s == 9.0
         assert "unit_assumed" not in [notice.code for notice in envelope.notices]
 
-    @pytest.mark.parametrize("column", ["outflow_m3s", "outflow_m3_per_s"])
-    def test_a_rating_file_by_either_name_of_its_column(self, column, tmp_path):
+    @pytest.mark.parametrize("unit", ["", " [m3/s]"])
+    @pytest.mark.parametrize("name", ["outflow_m3s", "outflow_m3_per_s"])
+    def test_a_rating_file_by_either_name_of_its_column(self, name, unit, tmp_path):
         path = tmp_path / "rating.csv"
-        path.write_text(f"storage_m3,{column}\n0,0\n6000,5\n20000,12\n", "utf-8")
+        path.write_text(f"storage_m3,{name}{unit}\n0,0\n6000,5\n20000,12\n", "utf-8")
         options = {"times_min": [0, 10, 20], "discharge_m3_per_s": [1, 9, 1]}
 
         envelope = TOOL.run_command(
@@ -279,6 +282,30 @@ class TestTheTables:
         )
 
         assert envelope.result.outflow_peak_m3_per_s > 1.0
+
+    @pytest.mark.parametrize("name", ["outflow_m3s", "outflow_m3_per_s"])
+    def test_the_unit_of_the_outflow_is_heeded(self, name, tmp_path):
+        path = tmp_path / "rating.csv"
+        path.write_text(f"storage_m3,{name} [l/s]\n0,0\n6000,5000\n", "utf-8")
+
+        assert load_rating(rating_file=path)[1].tolist() == [0.0, 5.0]
+
+    @pytest.mark.parametrize("name", ["Q_m3s", "Q_m3_per_s"])
+    def test_either_suffix_of_a_column_states_its_unit(self, name, tmp_path):
+        path = tmp_path / "gauging.csv"
+        path.write_text(f"{name}\n1\n", "utf-8")
+
+        _, unit = read_table(path).numbers_in(name, "m3/s", option="discharge_column")
+
+        assert unit == "m3/s"
+
+    def test_the_present_name_counts_where_both_stand(self, tmp_path):
+        path = tmp_path / "inflow.csv"
+        path.write_text(
+            "time_min,discharge_m3s,discharge_m3_per_s [m3/s]\n0,1,2\n10,3,4\n", "utf-8"
+        )
+
+        assert load_hydrograph(input_file=path).discharge_m3_per_s.tolist() == [2, 4]
 
 
 class TestTheWatershed:
