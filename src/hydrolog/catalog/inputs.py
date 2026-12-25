@@ -2091,7 +2091,7 @@ def table_hydrograph(
         Column of the times [min]; default ``time_min``.
     value_column : str, optional
         Column of the discharges [m3/s]; default ``discharge_m3_per_s``, or
-        ``discharge_m3_per_s`` in a table without it. A column that
+        ``discharge_m3s`` in a table without it. A column that
         declares another unit (``Q [l/s]``) is converted to m3/s, or refused when it
         does not convert (:meth:`Table.numbers_in`); a column without one is in m3/s,
         as the ``route`` commands declare it.
@@ -2177,7 +2177,7 @@ def load_hydrograph(
         Column of the times [min]; default ``time_min``.
     value_column : str, optional
         Column of the discharges [m3/s]; default ``discharge_m3_per_s``, or
-        ``discharge_m3_per_s`` in a file without it.
+        ``discharge_m3s`` in a file without it.
 
     Returns
     -------
