@@ -267,6 +267,34 @@ def _unit(text: str) -> Unit | None:
     return _UNITS_BY_TEXT.get(_UNIT_SPELLINGS.get(text, text)) or UNITS.get(text)
 
 
+def _unit_of_name(column: str, unit: str) -> str | None:
+    """Return the unit that the end of a column's name states (Nogat DEV-8.2).
+
+    ``discharge_l_per_s`` is in l/s and ``time_h`` in h. The end of a name counts when
+    it is a unit of the quantity of ``unit``, or a rate (``rain_mm_per_h``), which no
+    name has by chance. A single letter counts for a time alone, and ``_in`` never:
+    ``P_m`` and ``T_in`` may be a mean and an inlet.
+    """
+    name = column.strip().lower()
+    if name.endswith(_UNIT_NAME_SUFFIXES.get(unit, ())):
+        return unit
+    target = _unit(unit)
+    quantity = None if target is None else target.quantity
+    ends = {
+        item.suffix: item
+        for item in UNITS.values()
+        if item.suffix is not None
+        and name.endswith(f"_{item.suffix}")
+        and (len(item.suffix) > 1 or quantity == "time")
+    }
+    if not ends:
+        return None
+    end = max(ends, key=len)
+    if ends[end].quantity != quantity and "_per_" not in end:
+        return None
+    return ends[end].text
+
+
 def to_unit(
     values: NDArray[np.float64],
     declared: str,
@@ -895,9 +923,9 @@ class Table:
         """Read a column as numbers in the unit a command computes in.
 
         The numbers of a column that declares its unit (:meth:`unit_of`) are converted
-        to ``unit`` or refused (:func:`to_unit`); a column whose name ends in the
-        suffix of ``unit`` (``discharge_m3_per_s``, ``precipitation_mm``; Nogat DEV-8.2)
-        declares it too. The numbers of any other column are returned as they are.
+        to ``unit`` or refused (:func:`to_unit`); the end of a name declares it too
+        (``discharge_m3_per_s``, ``discharge_l_per_s``; Nogat DEV-8.2). The numbers of
+        any other column are returned as they are.
 
         Parameters
         ----------
@@ -926,10 +954,9 @@ class Table:
         """
         column = self.resolve_column(name, option=option)
         values = self.numbers(column, option=option)
-        declared = self.unit_of(column)
+        declared = self.unit_of(column) or _unit_of_name(column, unit)
         if declared is None:
-            named = column.endswith(_UNIT_NAME_SUFFIXES.get(unit, ()))
-            return values, unit if named else None
+            return values, None
         converted = to_unit(
             values, declared, unit, option=option, path=self.source, column=column
         )

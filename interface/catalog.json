@@ -7393,10 +7393,10 @@
           "i18n": {
             "pl": {
               "description": "Nachylenie skarp [m/m]: metry w poziomie na metr w pionie; >= 0 (0: prostokąt); domyślnie 0. Część przekroju, pomijane z `celerity_m_per_s`.",
-              "label": "Nachylenie skarp"
+              "label": "Nachylenie skarp m (1:m)"
             }
           },
-          "label": "Bank slope",
+          "label": "Bank slope m (1:m)",
           "min": 0,
           "name": "side_slope_m_per_m",
           "required": false,

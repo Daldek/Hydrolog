@@ -162,7 +162,7 @@ OPTION_LABELS: Final[dict[str, tuple[str, str]]] = {
     "segments": ("Segments", "Odcinki"),
     "segments_file": ("Segment file", "Plik odcinków"),
     "series_year": ("Year of the daily series", "Rok szeregu dobowego"),
-    "side_slope_m_per_m": ("Bank slope", "Nachylenie skarp"),
+    "side_slope_m_per_m": ("Bank slope m (1:m)", "Nachylenie skarp m (1:m)"),
     "silt": ("Silt", "Pył"),
     "silt_file": ("Silt raster", "Raster pyłu"),
     "slope_m_per_m": ("Slope", "Spadek"),

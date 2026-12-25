@@ -347,6 +347,36 @@ class TestTheTables:
 
         assert unit == "m3/s"
 
+    @pytest.mark.parametrize(
+        ("name", "unit", "read", "declared"),
+        [
+            ("Q_l_per_s", "m3/s", 0.5, "l/s"),
+            ("P_cm", "mm", 5000.0, "cm"),
+            ("time_h", "min", 30000.0, "h"),
+            ("time_min", "min", 500.0, "min"),
+            ("P_m", "mm", 500.0, None),  # may be a mean
+            ("Q_cm", "m3/s", 500.0, None),
+        ],
+    )
+    def test_the_end_of_a_name_states_another_unit(
+        self, name, unit, read, declared, tmp_path
+    ):
+        path = tmp_path / "a.csv"
+        path.write_text(f"{name}\n500\n", "utf-8")
+
+        values, found = read_table(path).numbers_in(name, unit, option="value_column")
+
+        assert (values.tolist(), found) == ([read], declared)
+
+    def test_a_rate_in_a_name_is_no_depth(self, tmp_path):
+        path = tmp_path / "a.csv"
+        path.write_text("P_mm_per_h\n500\n", "utf-8")
+
+        with pytest.raises(InvalidParameterError) as caught:
+            read_table(path).numbers_in("P_mm_per_h", "mm", option="value_column")
+
+        assert caught.value.details["reason"] == "unit_mismatch"
+
     def test_the_present_name_counts_where_both_stand(self, tmp_path):
         path = tmp_path / "inflow.csv"
         path.write_text(
