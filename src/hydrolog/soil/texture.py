@@ -30,9 +30,12 @@ Notes
   with their total and never divide them, so the classification does not depend on
   the unit (percent, g/kg, ...) as long as the three amounts share it. Every
   comparison is evaluated in ``float64`` after scaling the three amounts by one power
-  of two (exact); integer amounts (the g/kg of SoilGrids, lab percentages) are
-  therefore classified exactly, also on the limits of the classes, where a computed
-  share (``clay / total * 100``) would fall on either side by rounding.
+  of two (exact); integer amounts (the g/kg of SoilGrids) are therefore classified
+  exactly, also on the limits of the classes, where a computed share
+  (``clay / total * 100``) would fall on either side by rounding.
+- **A decimal on a limit is on it.** 5.4 has no exact binary value, so 5.4 % clay with
+  6.9 % silt, 15 % by the rule of the sands, compared as less. A share that differs from
+  a limit by no more than the rounding of its amounts is therefore taken as the limit.
 - **No ties.** The twelve definitions do not overlap and leave no gap: every
   composition belongs to exactly one class. "X to less than Y percent" includes X
   and excludes Y: clay 20 % with more than 52 % sand is ``sandy_clay_loam``
@@ -141,12 +144,22 @@ _TABLES: Final = Path(__file__).resolve().parents[1] / "_data" / "tables"
 
 _Amounts = NDArray[np.float64]
 
-_RELATIONS: Final = {
-    "<": np.less,
-    "<=": np.less_equal,
-    ">": np.greater,
-    ">=": np.greater_equal,
+_Holds = Callable[[_Amounts, _Amounts], NDArray[np.bool_]]
+
+_RELATIONS: Final[dict[str, _Holds]] = {
+    "<": lambda excess, margin: excess < -margin,
+    "<=": lambda excess, margin: excess <= margin,
+    ">": lambda excess, margin: excess > margin,
+    ">=": lambda excess, margin: excess >= -margin,
 }
+"""Whether the excess over a limit satisfies a relation; the margin counts as none."""
+
+_ON_LIMIT: Final = 2.0**-48
+"""How far a share may lie from a class limit and be on it: twice the largest rounding
+of three decimal amounts and of the comparison in ``float64``."""
+
+_ON_LIMIT_FLOAT32: Final = 2.0**-22
+"""The same where an amount is given in ``float32``."""
 
 
 @dataclass(frozen=True)
@@ -246,6 +259,12 @@ def _amounts(
     return arrays[0], arrays[1], arrays[2]
 
 
+def _on_limit(*amounts: ArrayLike) -> float:
+    """Return the tolerance of a class limit for amounts as they were given."""
+    single = any(getattr(x, "dtype", None) == np.float32 for x in amounts)
+    return _ON_LIMIT_FLOAT32 if single else _ON_LIMIT
+
+
 def _reject_negative(name: str, values: _Amounts) -> None:
     """Raise if ``values`` holds a negative amount (NaN is not negative)."""
     negative = values < 0
@@ -257,18 +276,23 @@ def _reject_negative(name: str, values: _Amounts) -> None:
         )
 
 
-def _texture_codes(clay: _Amounts, sand: _Amounts, silt: _Amounts) -> NDArray[np.uint8]:
+def _texture_codes(
+    clay: _Amounts, sand: _Amounts, silt: _Amounts, on_limit: float
+) -> NDArray[np.uint8]:
     """Class codes (1-12) of finite, non-negative amounts; 0 where no class holds.
 
     The amounts are first scaled by one power of two, so that the largest lies in
     [0.5, 1): exact in binary, and no product below can overflow. A row holds where
-    ``100 (a clay + b sand + c silt) <relation> k (clay + sand + silt)``: for integer
-    amounts (total below 10**13) every operand is an integer below 2**53 times that
-    power of two, so every comparison is exact. A zero total satisfies no class.
+    ``100 (a clay + b sand + c silt) <relation> k (clay + sand + silt)``; the two sides
+    are equal where they differ by no more than ``on_limit`` of the total. For integer
+    amounts every operand is an integer times that power of two and unequal sides
+    differ by half a unit or more, so every comparison is exact (total below 10**11).
+    The callers leave out the cells of a zero total.
     """
     _, exponent = np.frexp(np.maximum(np.maximum(clay, sand), silt))
     clay, sand, silt = (np.ldexp(x, -exponent) for x in (clay, sand, silt))
     total = clay + sand + silt
+    margin = 100 * on_limit * total
     holds = []
     for alternatives in _CLASSES.values():
         found = np.zeros(total.shape, dtype=np.bool_)
@@ -276,7 +300,8 @@ def _texture_codes(clay: _Amounts, sand: _Amounts, silt: _Amounts) -> NDArray[np
             every = np.ones(total.shape, dtype=np.bool_)
             for row in rows:
                 amount = 100 * (row.clay * clay + row.sand * sand + row.silt * silt)
-                every &= _RELATIONS[row.relation](amount, row.percent * total)
+                excess = amount - row.percent * total
+                every &= _RELATIONS[row.relation](excess, margin)
             found |= every
         holds.append(found)
     return np.select(holds, list(TEXTURE_CLASSES.values()), default=0).astype(np.uint8)
@@ -411,7 +436,7 @@ USDA_TEXTURE: Final = FormulaSpec(
     ),
     validation="none: the classes are defined by the Manual, not fitted to "
     "observations",
-    formula_version=1,
+    formula_version=2,
     status="referenced",
     conventions=(
         (
@@ -440,11 +465,17 @@ USDA_TEXTURE: Final = FormulaSpec(
             "90) and are not rows of the table"
         ),
         (
-            "float64 throughout, the amounts scaled by one power of two first; "
-            "exact for integer amounts (total below 10**13); other amounts within "
-            "a few units in the last place of a class limit may fall on either "
-            "side of it, and where rounding lets two classes hold the first in the "
-            "table's order is taken"
+            "float64 throughout, the amounts scaled by one power of two first; a "
+            "share within 2**-48 of a class limit, 2**-22 where an amount is float32, "
+            "is on the limit, so a decimal such as 5.4 % is classified as it is "
+            "written and not by the rounding of its binary value; exact for integer "
+            "amounts (total below 10**11, 10**4 in float32); where two classes hold "
+            "at a corner the first in the table's order is taken"
+        ),
+        (
+            "version 1 took no share as equal to a limit it "
+            "missed by rounding: of the compositions in tenths of a percent, 36 in "
+            "501,501 had the class of the other side"
         ),
         (
             "a zero total has no texture and is refused (precondition "
@@ -463,8 +494,8 @@ USDA_TEXTURE: Final = FormulaSpec(
         "class_limit": "tests/unit/test_formulas_texture.py::"
         "test_every_row_of_the_table_at_its_limit_and_just_beyond: each row's limit "
         "on the integer percent and g/kg grids and one g/kg beyond, against the "
-        "Manual's inclusive or exclusive wording; clay 20 and 27 % moved by "
-        "math.nextafter",
+        "Manual's inclusive or exclusive wording; the same grid in tenths of a "
+        "percent, whose limits are no binary numbers",
         "gap_propagation": "tests/unit/test_formulas_texture.py::"
         "test_a_gap_is_refused_or_kept_as_no_data: NaN is refused "
         "(outside_physical_range); a NaN or infinite amount of the array variant "
@@ -538,8 +569,11 @@ def classify_usda_texture(clay: float, sand: float, silt: float) -> str:
         zero (``details.reason`` of the spec).
     """
     x = checked_inputs(USDA_TEXTURE, clay=clay, sand=sand, silt=silt)
-    amounts = (np.array([x.real(name)]) for name in ("clay", "sand", "silt"))
-    code = int(_texture_codes(*amounts)[0])
+    clay_a, sand_a, silt_a = (
+        np.array([x.real(name)]) for name in ("clay", "sand", "silt")
+    )
+    on_limit = _on_limit(clay, sand, silt)
+    code = int(_texture_codes(clay_a, sand_a, silt_a, on_limit)[0])
     outputs = {"texture_class": TEXTURE_NAMES.get(code, "")}
     return checked_outputs(USDA_TEXTURE, outputs).choice("texture_class")
 
@@ -745,7 +779,8 @@ def classify_usda_texture_array(
     the amounts and their total: a share is never computed (``clay / total * 100``
     rounds, so a value exactly on a class limit - silt + 2 * clay = 300 g/kg,
     clay = 270 g/kg - would fall on either side by the rounding). Integers (the g/kg
-    of SoilGrids) are therefore classified exactly.
+    of SoilGrids) are therefore classified exactly, and decimals on a limit, also in
+    ``float32``, as they are written.
 
     Parameters
     ----------
@@ -785,7 +820,13 @@ def classify_usda_texture_array(
     >>> classify_usda_texture_array([0, 270], [0, 380], [0, 350]).tolist()  # g/kg
     [4, 8]
     """
-    clay_a, sand_a, silt_a = _amounts(clay, sand, silt)
+    return _classified(*_amounts(clay, sand, silt), _on_limit(clay, sand, silt))
+
+
+def _classified(
+    clay_a: _Amounts, sand_a: _Amounts, silt_a: _Amounts, on_limit: float
+) -> NDArray[np.uint8]:
+    """Return the class codes of :func:`classify_usda_texture_array`."""
     for name, values in (("clay", clay_a), ("sand", sand_a), ("silt", silt_a)):
         _reject_negative(name, values)
     with np.errstate(invalid="ignore", over="ignore"):
@@ -800,6 +841,7 @@ def classify_usda_texture_array(
             np.where(data, clay_a, empty),
             np.where(data, sand_a, empty),
             np.where(data, silt_a, empty),
+            on_limit,
         )
     lost = data & (codes == 0)
     if lost.any():
