@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.17.3] - 2026-12-25
 
 A patch for those who compute from their own files. 0.17.1 and 0.17.2 read some forms of a unit and of a time and passed over others without a word. This one was made from a table of the forms in which a file states them: each is now read, refused, or answered with a notice.
 
@@ -2030,3 +2030,4 @@ Requires optional dependencies: `pip install hydrolog[visualization]`
 | **0.17.0** | 2026-12-24 | BREAKING: loam, silt loam and silt in soil group C, a hydrological year from 300 days with a value, `precip pmaxtp` and the dependency on Obserwator removed, keys from files only; Szkarpawa 0.7.0 and Statystyk 0.4.0 pinned by tag |
 | **0.17.1** | 2026-12-25 | The unit in the header of a column heeded in every file with columns: results from files in other units are to be computed again |
 | **0.17.2** | 2026-12-25 | The time step and the order of a rain file, `1,234`, units in parentheses, a water level given for a discharge: results from such files are to be computed again |
+| **0.17.3** | 2026-12-25 | Every form in which a file states a time or a unit is read, refused or answered with a notice: results from such files are to be computed again |
