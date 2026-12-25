@@ -513,7 +513,7 @@ punkt $(t_{pR}, q_{pR})$ krzywą gamma o objętości 1 mm (Asquith i Roussel 20
 
 <a id="spec-snyder_shape"></a>
 
-> **Hydrogram jednostkowy Snydera jako krzywa gamma o objętości 1 mm przechodząca przez kulminację** · Hydrolog, specyfikacja [`snyder_shape`](../FORMULAS.md#snyder_shape) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
+> **Hydrogram jednostkowy Snydera jako krzywa gamma o objętości 1 mm przechodząca przez kulminację** · Hydrolog, specyfikacja [`snyder_shape`](../FORMULAS.md#snyder_shape) · wersja wzoru 2 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
 >
 > $$
 > q(t) = q_{pR}\left[\frac{t}{t_{pR}}\,e^{1 - t/t_{pR}}\right]^K,\quad q_{pR}\,t_{pR}\,\Gamma(K)\left(\frac{e}{K}\right)^K = A \cdot 1\,\mathrm{mm},\quad \sum_k q_k\,\Delta t = A \cdot 1\,\mathrm{mm}
@@ -542,12 +542,12 @@ punkt $(t_{pR}, q_{pR})$ krzywą gamma o objętości 1 mm (Asquith i Roussel 20
 > | Warunek | Nazwa | Gdy nie jest spełniony | Źródło |
 > |---|---|---|---|
 > | wykładnik K krzywej o objętości 1 mm leży między 1e-12 a 1e12: qpR tpR / (A x 1 mm) między około 1e-12 a 4e5 | `root_bracketed` | odmowa obliczeń: wzór jest nieokreślony | (źr. 8) |
-> | siatka ma najwyżej milion rzędnych, a float64 przedstawia (T + dt) / tpR oraz, jako liczbę znormalizowaną, rzędną odpowiadającą 1 mm w jednym kroku, A x 1 mm / dt | `grid_representable` | odmowa obliczeń: wzór jest nieokreślony | (źr. 9) |
+> | siatka, do T, a co najmniej do 99,99 % objętości krzywej, ma najwyżej milion rzędnych, a float64 przedstawia jej długość podzieloną przez tpR oraz, jako liczbę znormalizowaną, rzędną odpowiadającą 1 mm w jednym kroku, A x 1 mm / dt | `grid_representable` | odmowa obliczeń: wzór jest nieokreślony | (źr. 9) |
 >
 > **Konwencje**
 >
 > - czasy od początku opadu, w min; rzędne w m³/s na mm
-> - rzędne to wartości krzywej w chwilach kroków, przeskalowane tak, by zawierały dokładnie 1 mm: próbkowanie i część poza T zmieniałyby objętość
+> - rzędne to wartości krzywej w chwilach kroków, przeskalowane tak, by zawierały dokładnie 1 mm do T, a co najmniej do 99,99 % objętości krzywej: próbkowanie zmieniałoby objętość; krótsze T ucina hydrogram, a nie podnosi go
 > - `SnyderUH` przyjmuje tpR i qpR ze specyfikacji `snyder` dla danego czasu trwania, a T, jeśli nie zostało podane, w chwili, w której krzywa osiąga 99,99 % swojej objętości, T = tpR P^-1(K + 1; 0,9999) / K, gdzie P to regularyzowana dolna niekompletna funkcja gamma
 >
 > **Założenia**
@@ -1132,7 +1132,7 @@ kroku $\Delta t$ powstaje z krzywej S.
 
 <a id="spec-clark"></a>
 
-> **Hydrogram jednostkowy Clarka dla czasu trwania opadu: krzywa czas–powierzchnia i zbiornik liniowy** · Hydrolog, specyfikacja [`clark`](../FORMULAS.md#clark) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
+> **Hydrogram jednostkowy Clarka dla czasu trwania opadu: krzywa czas–powierzchnia i zbiornik liniowy** · Hydrolog, specyfikacja [`clark`](../FORMULAS.md#clark) · wersja wzoru 2 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
 >
 > $$
 > \frac{A_t}{A} = 1{,}414\left(\frac{t}{t_c}\right)^{1{,}5},\ t \le \frac{t_c}{2};\quad O_i = O_{i-1} + \frac{\Delta t}{2R + \Delta t}\,(I_i + I_{i-1} - 2\,O_{i-1});\quad U_D(t) = \frac{S(t) - S(t - D)}{D}
@@ -1163,7 +1163,7 @@ kroku $\Delta t$ powstaje z krzywej S.
 > | Warunek | Nazwa | Gdy nie jest spełniony | Źródło |
 > |---|---|---|---|
 > | krok czasowy wynosi najwyżej dwukrotność stałej retencji, dt <= 2 R (z tolerancją 1e-9 · 2 R na zaokrąglenia): powyżej tej granicy poprzedni odpływ ma ujemną wagę (2 R - dt) / (2 R + dt), a rzędne oscylują poniżej 0 | `step_stable` | odmowa obliczeń: wzór jest nieokreślony | (źr. 8) |
-> | siatka ma najwyżej milion rzędnych | `length_bounded` | odmowa obliczeń: wzór jest nieokreślony | (źr. 9) |
+> | siatka, do T, a co najmniej do tc + 5 R, ma najwyżej milion rzędnych | `length_bounded` | odmowa obliczeń: wzór jest nieokreślony | (źr. 9) |
 > | float64 przedstawia jako liczby znormalizowane pierwszy odpływ ze zbiornika, C A(dt) / A, oraz 1 mm nad zlewnią na sekundę czasu D, A x 1 mm / D | `representable` | odmowa obliczeń: wzór jest nieokreślony | (źr. 10) |
 >
 > **Stałe**
@@ -1178,7 +1178,7 @@ kroku $\Delta t$ powstaje z krzywej S.
 > - czasy w min od początku opadu; rzędne w m³/s na mm
 > - krzywa czas–powierzchnia zlewni eliptycznej z HEC-HMS, z 1,414 zamiast pierwiastka z 2 (połówki spotykają się w 0,49992 i 0,50008, uskok 1,6e-4)
 > - zbiornik liczony metodą trapezów, O_i = O_i-1 + C (I_i + I_i-1 - 2 O_i-1), gdzie C = dt / (2 R + dt): to równanie HEC-HMS O_t = CA I_t + CB O_t-1 wraz z jego średnią z dwóch odpływów, z uśrednianiem przeniesionym z odpływu na dopływ, co daje ten sam wynik dla zbiornika startującego ze stanu spoczynku
-> - siatka kończy się w T (`ClarkIUH`: tc + 5 R + D), podczas gdy HEC-HMS zatrzymuje się przy 0,995 objętości; oba dzielą rzędne po transformacji przez ich objętość, sprowadzając ją do jednej jednostki
+> - siatka kończy się w T (`ClarkIUH`: tc + 5 R + D), podczas gdy HEC-HMS zatrzymuje się przy 0,995 objętości; oba dzielą rzędne po transformacji przez ich objętość, sprowadzając ją do jednej jednostki, tutaj liczoną do T, a co najmniej do tc + 5 R: krótsze T ucina hydrogram, a nie podnosi go
 > - hydrogram jednostkowy dla D z krzywej S, z S(t - D) interpolowanym liniowo między węzłami siatki: D nie musi być całkowitą wielokrotnością kroku, a D krótsze niż dt daje hydrogram dla D = dt
 > - R/tc poza przedziałem od 0,2 do 1,5 daje uwagę `outside_unverified_range` klasy `ClarkIUH` (`clark.r_tc_ratio`): żadne źródło nie publikuje tego przedziału, a polskie kalibracje dla Stobnicy dają od 1,7 do 2,3 (Wałęga i Cupak 2013)
 >

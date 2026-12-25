@@ -29,10 +29,13 @@ from hydrolog._warnings import UhVolumeIncomplete
 from hydrolog.operations._common import option_names, select_group
 from hydrolog.runoff import (
     ClarkIUH,
+    ClarkUHResult,
     LutzCalculationResult,
     NashIUH,
+    NashUHResult,
     SCSUnitHydrograph,
     SnyderUH,
+    SnyderUHResult,
 )
 
 __all__ = [
@@ -125,12 +128,27 @@ class UhResult(JsonResultMixin):
 
 
 def _volume_mm(
-    ordinates_m3s: NDArray[np.float64], timestep_min: float, area_km2: float
+    shape: NashUHResult | ClarkUHResult | SnyderUHResult,
+    timestep_min: float,
+    area_km2: float,
 ) -> float:
-    """Return the depth over the catchment that the ordinates hold [mm]."""
+    """Return the depth over the catchment that the ordinates hold [mm].
+
+    Warns of ordinates that miss more of the unit rainfall than the tolerance.
+    """
     seconds = convert(timestep_min, "min", "s")
-    depth_m = math.fsum(ordinates_m3s) * seconds / convert(area_km2, "km2", "m2")
-    return convert(depth_m, "m", "mm")
+    held_m3 = math.fsum(shape.ordinates_m3s) * seconds
+    volume = convert(held_m3 / convert(area_km2, "km2", "m2"), "m", "mm")
+    if abs(1.0 - volume) > _VOLUME_TOLERANCE_MM:
+        warnings.warn(
+            UhVolumeIncomplete(
+                volume_mm=volume,
+                lost_volume_mm=1.0 - volume,
+                end_min=float(shape.times_min[-1]),
+            ),
+            stacklevel=3,
+        )
+    return volume
 
 
 def uh_scs(
@@ -229,7 +247,7 @@ def uh_nash(
     urban_duration_h : float, optional
         Effective rainfall duration [h], > 0.
     urban_fraction : float, optional
-        Urbanization index, 0 <= U < 1, default 0.
+        Fraction of impervious area, 0 <= U < 1, default 0.
     timestep_min : float, optional
         Time step [min], > 0, by default 5.
     rainfall_duration_min : float, optional
@@ -318,16 +336,7 @@ def uh_nash(
             timestep_min=timestep_min,
             total_duration_min=total_duration_min,
         )
-        volume = _volume_mm(shape.ordinates_m3s, timestep_min, area_km2)
-        if abs(1.0 - volume) > _VOLUME_TOLERANCE_MM:
-            warnings.warn(
-                UhVolumeIncomplete(
-                    volume_mm=volume,
-                    lost_volume_mm=1.0 - volume,
-                    end_min=float(shape.times_min[-1]),
-                ),
-                stacklevel=2,
-            )
+        volume = _volume_mm(shape, timestep_min, area_km2)
     result = UhResult(
         model="nash",
         estimation=chosen,
@@ -422,6 +431,7 @@ def uh_clark(
         warn_if_outside(
             "clark", "timestep_min", timestep_min, scale=shape.time_to_peak_min
         )
+        _volume_mm(shape, timestep_min, area_km2)
     parameters = {"tc_min": reservoir.tc_min, "r_min": reservoir.r_min}
     if r_tc_ratio is not None:
         parameters["r_tc_ratio"] = r_tc_ratio
@@ -508,6 +518,7 @@ def uh_snyder(
         warn_if_outside(
             "snyder", "timestep_min", timestep_min, scale=shape.time_to_peak_min
         )
+        _volume_mm(shape, timestep_min, area_km2)
     result = UhResult(
         model="snyder",
         estimation="direct",

@@ -314,6 +314,6 @@ COMMANDS: tuple[Command, ...] = (
                 "valid_area_m2": 1251751.8,
             },
         ),
-        computation_version=2,
+        computation_version=3,
     ),
 )

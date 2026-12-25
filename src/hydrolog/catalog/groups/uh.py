@@ -310,12 +310,12 @@ COMMANDS: tuple[Command, ...] = (
                 name="urban_fraction",
                 type="number",
                 description_pl=(
-                    "Regresja miejska: wskaźnik urbanizacji U [-] (udział "
-                    "powierzchni zabudowanej, 0 ≤ U < 1); domyślnie 0."
+                    "Regresja miejska: udział powierzchni nieprzepuszczalnych U [-], "
+                    "nie terenów zabudowanych; 0 ≤ U < 1; domyślnie 0."
                 ),
                 description=(
-                    "Urban regression: urbanization index U [-] (built-up share "
-                    "of the area, 0 <= U < 1); default 0."
+                    "Urban regression: fraction of impervious area U [-], not the "
+                    "share of built-up land; 0 <= U < 1; default 0."
                 ),
                 minimum=0,
                 maximum=1,
@@ -523,7 +523,7 @@ COMMANDS: tuple[Command, ...] = (
             {"area_km2": 45.3, "tc_min": 120.0, "r_min": 60.0, "timestep_min": 10.0},
             {"area_km2": 45.3, "tc_min": 120.0, "r_tc_ratio": 0.5},
         ),
-        computation_version=2,
+        computation_version=3,
     ),
     Command(
         name="uh snyder",
@@ -666,6 +666,6 @@ COMMANDS: tuple[Command, ...] = (
                 "timestep_min": 10.0,
             },
         ),
-        computation_version=2,
+        computation_version=3,
     ),
 )

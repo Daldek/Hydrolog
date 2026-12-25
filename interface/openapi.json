@@ -8108,7 +8108,7 @@
             }
           },
           {
-            "description": "Urban regression: urbanization index U [-] (built-up share of the area, 0 <= U < 1); default 0.",
+            "description": "Urban regression: fraction of impervious area U [-], not the share of built-up land; 0 <= U < 1; default 0.",
             "example": 0.05,
             "in": "query",
             "name": "urban_fraction",

@@ -645,12 +645,12 @@ width_exponent = "Wykładnik kulminacji na jednostkę powierzchni w zależności
 representable = "float64 przedstawia czas opóźnienia, kulminacje, czas podstawy i szerokości jako liczby znormalizowane"
 
 [formulas.snyder_shape]
-en_sha256 = "9f45775d530e71ddde3d8fb51c3bd4271334b793fe94f9efb0dbc5e226f4a8a5"
+en_sha256 = "3837616353808543d5421f38bd0cd2b43409378b5e72c64537438812a3c4d755"
 title = "Hydrogram jednostkowy Snydera jako krzywa gamma o objętości 1 mm przechodząca przez kulminację"
 validation = "brak: metoda Snydera daje kulminację, szerokości i czas podstawy, a nie krzywą (KZGW 2017, rys. 6.1; HEC-HMS dopasowuje zamiast tego hydrogram jednostkowy Clarka); Asquith i Roussel (2007) podają krzywą i jej objętość"
 conventions = [
     "czasy od początku opadu, w min; rzędne w m³/s na mm",
-    "rzędne to wartości krzywej w chwilach kroków, przeskalowane tak, by zawierały dokładnie 1 mm: próbkowanie i część poza T zmieniałyby objętość",
+    "rzędne to wartości krzywej w chwilach kroków, przeskalowane tak, by zawierały dokładnie 1 mm do T, a co najmniej do 99,99 % objętości krzywej: próbkowanie zmieniałoby objętość; krótsze T ucina hydrogram, a nie podnosi go",
     "`SnyderUH` przyjmuje tpR i qpR ze specyfikacji `snyder` dla danego czasu trwania, a T, jeśli nie zostało podane, w chwili, w której krzywa osiąga 99,99 % swojej objętości, T = tpR P^-1(K + 1; 0,9999) / K, gdzie P to regularyzowana dolna niekompletna funkcja gamma",
 ]
 assumptions = [
@@ -671,17 +671,17 @@ ordinates_m3s = "Rzędne hydrogramu jednostkowego"
 
 [formulas.snyder_shape.constraints]
 root_bracketed = "wykładnik K krzywej o objętości 1 mm leży między 1e-12 a 1e12: qpR tpR / (A x 1 mm) między około 1e-12 a 4e5"
-grid_representable = "siatka ma najwyżej milion rzędnych, a float64 przedstawia (T + dt) / tpR oraz, jako liczbę znormalizowaną, rzędną odpowiadającą 1 mm w jednym kroku, A x 1 mm / dt"
+grid_representable = "siatka, do T, a co najmniej do 99,99 % objętości krzywej, ma najwyżej milion rzędnych, a float64 przedstawia jej długość podzieloną przez tpR oraz, jako liczbę znormalizowaną, rzędną odpowiadającą 1 mm w jednym kroku, A x 1 mm / dt"
 
 [formulas.clark]
-en_sha256 = "b734f4743eaca1b25d4dcd97f002d8785037644afe70ac5a0cef9f70294f4a0c"
+en_sha256 = "f392a1dde8db384e181b89fdd59f049e41d300957d8b3ab5c522c07dec05713c"
 title = "Hydrogram jednostkowy Clarka dla czasu trwania opadu: krzywa czas–powierzchnia i zbiornik liniowy"
 validation = "brak: Clark (1945) i HEC-HMS podają model; jego parametry tc i R kalibruje się na wezbraniach obserwowanych (HEC-HMS), a źródła nie podają żadnej statystyki błędu"
 conventions = [
     "czasy w min od początku opadu; rzędne w m³/s na mm",
     "krzywa czas–powierzchnia zlewni eliptycznej z HEC-HMS, z 1,414 zamiast pierwiastka z 2 (połówki spotykają się w 0,49992 i 0,50008, uskok 1,6e-4)",
     "zbiornik liczony metodą trapezów, O_i = O_i-1 + C (I_i + I_i-1 - 2 O_i-1), gdzie C = dt / (2 R + dt): to równanie HEC-HMS O_t = CA I_t + CB O_t-1 wraz z jego średnią z dwóch odpływów, z uśrednianiem przeniesionym z odpływu na dopływ, co daje ten sam wynik dla zbiornika startującego ze stanu spoczynku",
-    "siatka kończy się w T (`ClarkIUH`: tc + 5 R + D), podczas gdy HEC-HMS zatrzymuje się przy 0,995 objętości; oba dzielą rzędne po transformacji przez ich objętość, sprowadzając ją do jednej jednostki",
+    "siatka kończy się w T (`ClarkIUH`: tc + 5 R + D), podczas gdy HEC-HMS zatrzymuje się przy 0,995 objętości; oba dzielą rzędne po transformacji przez ich objętość, sprowadzając ją do jednej jednostki, tutaj liczoną do T, a co najmniej do tc + 5 R: krótsze T ucina hydrogram, a nie podnosi go",
     "hydrogram jednostkowy dla D z krzywej S, z S(t - D) interpolowanym liniowo między węzłami siatki: D nie musi być całkowitą wielokrotnością kroku, a D krótsze niż dt daje hydrogram dla D = dt",
     "R/tc poza przedziałem od 0,2 do 1,5 daje uwagę `outside_unverified_range` klasy `ClarkIUH` (`clark.r_tc_ratio`): żadne źródło nie publikuje tego przedziału, a polskie kalibracje dla Stobnicy dają od 1,7 do 2,3 (Wałęga i Cupak 2013)",
 ]
@@ -710,7 +710,7 @@ time_area_exponent = "Wykładnik krzywej czas–powierzchnia zlewni eliptycznej"
 
 [formulas.clark.constraints]
 step_stable = "krok czasowy wynosi najwyżej dwukrotność stałej retencji, dt <= 2 R (z tolerancją 1e-9 · 2 R na zaokrąglenia): powyżej tej granicy poprzedni odpływ ma ujemną wagę (2 R - dt) / (2 R + dt), a rzędne oscylują poniżej 0"
-length_bounded = "siatka ma najwyżej milion rzędnych"
+length_bounded = "siatka, do T, a co najmniej do tc + 5 R, ma najwyżej milion rzędnych"
 representable = "float64 przedstawia jako liczby znormalizowane pierwszy odpływ ze zbiornika, C A(dt) / A, oraz 1 mm nad zlewnią na sekundę czasu D, A x 1 mm / D"
 
 [formulas.clark_lag]

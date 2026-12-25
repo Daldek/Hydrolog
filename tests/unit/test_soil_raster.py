@@ -752,11 +752,11 @@ class TestHsgStatisticsBbox:
             (449000, 558000, 452000, 561000),  # encloses the raster
             (450000, 558800, 451500, 560000),  # exactly the raster
             (450000, 559000, 450010, 559010),  # one tenth of a cell
+            (450004.9, 559004.9, 450195.1, 559195.1),  # 3.62 cells, not 4
         ],
     )
     def test_shares_match_the_exact_overlap_of_aligned_bboxes(self, tmp_path, bbox):
-        """Test the cut cells against the analytic overlap (bbox edges on the 1/10
-        grid)."""
+        """Test the cut cells against the analytic overlap."""
         rng = np.random.default_rng(5)
         codes = rng.integers(0, 5, size=(12, 15), dtype=np.uint8)
         path = _hsg_raster(
