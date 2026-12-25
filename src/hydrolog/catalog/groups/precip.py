@@ -276,7 +276,7 @@ COMMANDS: tuple[Command, ...] = (
                 },
             },
         ),
-        computation_version=4,
+        computation_version=5,
     ),
     Command(
         name="precip areal",

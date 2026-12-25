@@ -23,7 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The handbook no longer prints the numbers of design decisions and of the rules of the Nogat standard, nor the dates of audits. The lists
   of sources name each decision by what it decides, with a link; the frames keep the conditions and drop the numbers. Appendix D still
   explains the groups A and B of the formulas. The title of the rule for implausible rating curves in a notice's `details` loses its
-  number too, so `hydrometrics rating-curve` has `computation_version` 6; no number of a result changes.
+  number too, so `hydrometrics rating-curve` has `computation_version` 7; no number of a result changes.
 - One name of the baseflow, as in the glossary: „przepływ podstawowy” and „wskaźnik przepływu podstawowego (BFI)” in the handbook
   and `stats baseflow`, where it was also „przepływ podziemny”, „odpływ podstawowy” and „przepływ bazowy”.
 
@@ -40,7 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **BREAKING: the options replaced by the convention of the command line are gone** (the table below: `--first-year`, `--values`, `--x`…), in the command line, `run_command`, `hydrolog.operations`, MCP and REST. `--bbox` of `soil hsg-stats` needs `--crs`.
 - **BREAKING: a network with `hietogram_type` is refused** (`former_name`); rename the field to `hyetograph_type`.
 - The envelope of a run that read files has `provenance.inputs`, and `PROVENANCE.json` stands beside every CSV a `route` command writes (DAT-7.1). The lines of such a CSV end in CRLF (DAT-6.2).
-- `computation_version`: `route lag`, `muskingum`, `muskingum-cunge`, `cascade`, `level-pool` and `network` 8, `route schematic` 3; `uh scs` 2, `uh nash`, `uh clark` and `uh snyder` 3; `hydrograph generate` and `report generate` 7, `hydrometrics rating-curve` and `water-level-zones` 6; `soil hsg-stats` 3. No number of a result changed.
+- `computation_version`: `route lag`, `muskingum`, `muskingum-cunge`, `cascade`, `level-pool` and `network` 8, `route schematic` 3; `uh scs` and `uh nash` 3, `uh clark` and `uh snyder` 4; `hydrograph generate` and `report generate` 8, `hydrometrics rating-curve` and `water-level-zones` 7; `soil hsg-stats` 4. The new names change no number of a result; what does is under „Fixed”.
 
 ### Catalog
 
@@ -89,8 +89,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- **A pluvio-nival regime (type 5) needs a summer month of at least the mean flow.** A steady river of a spring of 1.04 and a summer of 0.99 was type 5 without any summer flood; it is type 1 now. The threshold of 100 % is Hydrolog's reading, as the 0.95 of "nearly equal" is: the sources ask it of type 4 only. It decides only for a spring below 1.053. `formula_version` 2 of `dynowska_regime_type`, `computation_version` 6 of `stats regime`.
-- **An Euler II storm of a curve whose later step holds more rain than its first is refused** (`peak_not_first`): 5, 12 and 15 mm in 5, 10 and 15 min gave the peak of 5 mm beside a block of 7 mm. No atlas has such a curve; correct the depths. `computation_version` 4 of `precip hyetograph` and 7 of `hydrograph generate`, `report generate` and `route network`.
+- **A pluvio-nival regime (type 5) needs a summer month of at least the mean flow.** A steady river of a spring of 1.04 and a summer of 0.99 was type 5 without any summer flood; it is type 1 now. The threshold of 100 % is Hydrolog's reading, as the 0.95 of "nearly equal" is: the sources ask it of type 4 only. It decides only for a spring below 1.053. `formula_version` 2 of `dynowska_regime_type`, `computation_version` 7 of `stats regime`.
+- **An Euler II storm of a curve whose later step holds more rain than its first is refused** (`peak_not_first`): 5, 12 and 15 mm in 5, 10 and 15 min gave the peak of 5 mm beside a block of 7 mm. No atlas has such a curve; correct the depths. `computation_version` 5 of `precip hyetograph`, 8 of `hydrograph generate`, `report generate` and `route network`.
 - `rating_curve_plausibility` refuses an H0 at or above every level, which it called plausible. The curves that `hydrometrics rating-curve` fits have none.
 - A `float32` clay, sand and silt within 0.00003 % of two corners of the texture triangle (clay 20, sand 52; clay 27, sand 45) no longer stops the classification of the raster.
 - `StreamNetwork` refuses a segment that lists an upstream segment twice (it doubled Shreve's magnitude) and a length below 0 or not finite, as `network stats` did.

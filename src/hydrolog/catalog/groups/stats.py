@@ -404,7 +404,7 @@ COMMANDS: tuple[Command, ...] = (
                 "date_column": "date",
             },
         ),
-        computation_version=6,
+        computation_version=7,
     ),
     Command(
         name="stats baseflow",
