@@ -1,8 +1,8 @@
 """Hydrolog's commands in a batch and IMGW-PIB's half-years in frequency commands.
 
 ``commands batch`` is the framework's (Szkarpawa's
-``tests/unit/test_batch.py``); here only the calls of Hydrolog's commands that a batch
-refuses: one that writes a file and Hydrolog's server (``gui serve``).
+``tests/unit/test_batch.py``); here only a call of Hydrolog's commands that a batch
+refuses: one that writes a file.
 """
 
 from __future__ import annotations
@@ -65,27 +65,19 @@ def batch(calls: Path, **options: object) -> tuple[dict, list[dict]]:
 
 
 class TestBatch:
-    def test_a_call_that_writes_a_file_or_serves_is_refused(self, station):
+    def test_a_call_that_writes_a_file_is_refused(self, station):
         hydrograph = {"times_min": [0, 10, 20, 30], "discharge_m3s": [0, 5, 2, 0]}
         path = write_calls(
             station,
             call("route lag", lag_min=10, output="routed.csv", **hydrograph),
-            call("gui serve"),
             call("route lag", lag_min=10, **hydrograph),
         )
         envelope, documents = batch(path)
 
-        assert [item["status"] for item in envelope["items"]] == [
-            "failed",
-            "failed",
-            "ok",
-        ]
-        assert [d["details"]["reason"] for d in documents[:2]] == [
-            "not_in_batch",
-            "not_in_batch",
-        ]
+        assert [item["status"] for item in envelope["items"]] == ["failed", "ok"]
+        assert documents[0]["details"]["reason"] == "not_in_batch"
         assert not (station / "routed.csv").exists()
-        assert documents[2]["result"]["outflow_peak_m3s"] > 0
+        assert documents[1]["result"]["outflow_peak_m3s"] > 0
 
 
 class TestHalfYearsInTheFrequencyCommands:
@@ -148,7 +140,7 @@ class TestHalfYearsInTheFrequencyCommands:
         envelope = run(
             "stats low-flow",
             half_year_file=str(station / HALF_YEARS_15Y),
-            return_periods=[2, 10],
+            return_periods_years=[2, 10],
         ).to_dict()
         result = envelope["result"]
         fitted = fit_fisher_tippett_minima(np.array(Q_MINIMA_15Y), np.array([2.0, 10]))
@@ -167,8 +159,7 @@ class TestHalfYearsInTheFrequencyCommands:
         half = run(
             "stats low-flow",
             half_year_file=str(station / HALF_YEARS_15Y),
-            first_year=2010,
-            last_year=2020,
+            years="2010-2020",
         ).to_dict()["result"]
         assert half["hydrological_years"] == list(range(2010, 2021))
 
@@ -176,7 +167,7 @@ class TestHalfYearsInTheFrequencyCommands:
         # 2022): from 2020 on four are left.
         options = {"input_file": str(station / DAILY), "value_column": "Q"}
         daily = run(
-            "stats characteristic", **options, date_column="date", first_year=2020
+            "stats characteristic", **options, date_column="date", years="2020-"
         ).to_dict()
         assert [row["year"] for row in daily["result"]["years"]] == [
             2020,
@@ -197,7 +188,7 @@ class TestHalfYearsInTheFrequencyCommands:
             run(
                 "stats characteristic",
                 half_year_file=str(station / HALF_YEARS),
-                first_year=2030,
+                years="2030-",
             )
         assert empty.value.details["reason"] == "no_values_in_period"
 

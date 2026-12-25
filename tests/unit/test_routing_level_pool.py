@@ -460,7 +460,7 @@ class TestInitialState:
 
     @pytest.mark.parametrize(
         ("initial", "reason", "bound"),
-        [(31.0, "maximum", "maximum"), (0.5, "minimum", "minimum")],
+        [(31.0, "out_of_range", "maximum"), (0.5, "out_of_range", "minimum")],
     )
     def test_an_initial_outflow_outside_the_table_is_a_validation_error(
         self, initial, reason, bound
@@ -713,9 +713,13 @@ class TestTable:
             (
                 {"storage_m3": [[0, 1], [2, 3]], "outflow_m3s": [[0, 1], [2, 3]]},
                 "storage_m3",
-                "type",
+                "wrong_type",
             ),
-            ({"storage_m3": ["a", "b"], "outflow_m3s": [0, 1]}, "storage_m3", "type"),
+            (
+                {"storage_m3": ["a", "b"], "outflow_m3s": [0, 1]},
+                "storage_m3",
+                "wrong_type",
+            ),
         ],
     )
     def test_a_bad_table_is_refused_with_its_option_and_reason(

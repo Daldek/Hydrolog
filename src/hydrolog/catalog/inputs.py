@@ -9,7 +9,7 @@ both into the objects the library works with:
   :class:`Series` (NumPy arrays; dates as ``datetime64[D]``, years as integers);
 * :func:`load_watershed` -- an inline ``watershed`` object *or* a ``watershed_file``
   (``WatershedParameters`` JSON) -> :class:`~hydrolog.morphometry.WatershedParameters`;
-* :func:`load_stations` -- inline records *or* a ``stations_file`` (columns ``name``,
+* :func:`load_stations` -- inline records *or* a ``gauges_file`` (columns ``name``,
   ``x``, ``y``, ``precipitation_mm``, optional ``elevation_m``) -> list of
   :class:`~hydrolog.precipitation.Station`;
 * :func:`load_hydrograph` -- inline ``times_min`` + ``discharge_m3s`` *or* an
@@ -40,7 +40,8 @@ written by Obserwator ``export_series``
 ``attribution_source,attribution_processed`` before them) loads without preprocessing.
 JSON may be a list of records, an object of equal-length columns, or a plain list of
 numbers (one column called ``values``); a missing JSON value is ``null`` (``NaN`` is
-not JSON and is rejected).
+not JSON and is rejected). Obserwator's JSON export (``obserwator-series-export/1``) is
+read as its CSV: the same columns, each variable with its unit in brackets.
 
 A station's series ``hydrolog-series/1`` (ADR-0020), alone or as the payload of
 Archiwista's hand-off ``nogat-handoff/1``, is read as two columns (ADR-0068): ``date``
@@ -238,24 +239,10 @@ def _listed(names: Sequence[str]) -> str:
 
 # --- units ----------------------------------------------------------------------------
 
-_UNIT_TEXTS: Final[Mapping[str, str]] = MappingProxyType(
-    {
-        "m3_per_s": "m3/s",
-        "l_per_s": "l/s",
-        "ft3_per_s": "ft3/s",
-    }
-)
-"""The texts of units, as headers write them, by their names in Nogat's units table
-(:data:`szkarpawa.nogat_formulas.UNITS`), where they are not the names themselves."""
 
-
-def _unit_texts(quantity: str) -> list[str]:
-    """Return the texts of the units of a quantity (``m3/s``, ``l/s``, ...)."""
-    return [
-        _UNIT_TEXTS.get(name, name)
-        for name, unit in UNITS.items()
-        if unit.quantity == quantity
-    ]
+def _text_of(name: str) -> str:
+    """Return the text of a unit by its key in Nogat's units table; another as it is."""
+    return UNITS[name].text if name in UNITS else name
 
 
 def to_unit(
@@ -317,6 +304,7 @@ def to_unit(
         located: dict[str, object] = (
             {} if path is None else {"path": str(path), "column": column}
         )
+        texts = [item.text for item in UNITS.values() if item.quantity == quantity]
         raise InvalidParameterError(
             f"{where} in {declared}, not in a unit of {quantity}; the command needs "
             f"{unit}",
@@ -329,7 +317,7 @@ def to_unit(
             },
             hint=(
                 f"Give values in {unit} or in a unit that converts to it "
-                f"({', '.join(_unit_texts(quantity))}); {declared} does not."
+                f"({', '.join(texts)}); {declared} does not."
             ),
         )
     if source == target:
@@ -592,7 +580,7 @@ def _read_text(path: Path) -> str:
     except FileNotFoundError as exc:
         raise NotFoundError(
             f"Input file not found: {path}",
-            details={"path": str(path)},
+            details={"path": str(path), "reason": "path_missing"},
             hint="Check the path; a relative path is resolved against the working "
             "directory.",
         ) from exc
@@ -852,7 +840,7 @@ class Table:
         if (declared := self.unit_of(column)) is not None:
             return declared
         if (stated := unit_at_the_end(column, unit)) is not None:
-            return _UNIT_TEXTS.get(stated, stated)
+            return _text_of(stated)
         return self._unit_of_the_rows(column, unit, option)
 
     def _unit_of_the_rows(
@@ -1063,6 +1051,8 @@ SERIES_SCHEMA = "hydrolog-series/1"
 """The ``schema`` of a station's series (ADR-0020), read as a table (ADR-0068)."""
 HANDOFF_SCHEMA = "nogat-handoff/1"
 """The ``schema`` of Nogat's hand-off, read when its payload is a series (ADR-0068)."""
+EXPORT_SCHEMA: Final = "obserwator-series-export/1"
+"""The ``schema`` of Obserwator's ``series export --format json``, read as its CSV."""
 _SERIES_FIELDS: Final[Mapping[str, tuple[str, ...]]] = {
     "day": ("schema", "name", "variable", "unit", "step", "dates", "values"),
     "year": (
@@ -1141,7 +1131,7 @@ def _series_field(payload: Mapping[str, Any], name: str, source: _Source) -> str
         source.fail(
             f"the series' {name!r} must be a{' non-empty' if name == 'name' else ''} "
             "text",
-            reason="type",
+            reason="wrong_type",
             field=name,
         )
     if name == "variable" and not _VARIABLE.fullmatch(value):
@@ -1162,13 +1152,15 @@ def _series_list(
     cells = payload[name]
     if not isinstance(cells, list) or not cells:
         source.fail(
-            f"the series' {name!r} must be a non-empty list", reason="type", field=name
+            f"the series' {name!r} must be a non-empty list",
+            reason="wrong_type",
+            field=name,
         )
     for index, cell in enumerate(cells):
         if isinstance(cell, bool) or not isinstance(cell, item):
             source.fail(
                 f"the series' {name!r}: item {index} is {_shown(cell)!r}",
-                reason="type",
+                reason="wrong_type",
                 field=name,
                 index=index,
                 value=_shown(cell),
@@ -1252,11 +1244,30 @@ def _table_from_series(path: Path, payload: object, attribution: Attribution) ->
     )
 
 
+def _export_columns(document: Mapping[str, Any], source: _Source) -> dict[str, Any]:
+    """Return the columns of an ``obserwator-series-export/1``, named as in its CSV.
+
+    A variable's column gets its unit in brackets (``Q`` with ``m3/s`` is ``Q [m3/s]``),
+    so the unit of the document is read like the one of a CSV header.
+    """
+    columns, variables = document.get("columns"), document.get("variables")
+    if not isinstance(columns, Mapping) or not isinstance(variables, Mapping):
+        source.fail(
+            f"the {EXPORT_SCHEMA} has no 'columns' or no 'variables'", reason="shape"
+        )
+    named: dict[str, Any] = {}
+    for name, values in columns.items():
+        about = variables.get(name)
+        unit = about.get("unit") if isinstance(about, Mapping) else None
+        named[f"{name} [{unit}]" if unit else str(name)] = values
+    return named
+
+
 def _table_from_json(path: Path, document: Any) -> Table:
     source = _Source(path=path)
     shapes = (
         "a list of records, an object of equal-length columns, a list of numbers or "
-        f"a {SERIES_SCHEMA} (alone or in a {HANDOFF_SCHEMA})"
+        f"a {SERIES_SCHEMA} (alone or in a {HANDOFF_SCHEMA}) or a {EXPORT_SCHEMA}"
     )
     if isinstance(document, list):
         if not document:
@@ -1277,6 +1288,8 @@ def _table_from_json(path: Path, document: Any) -> Table:
         payload = _series_payload(document, source)
         if payload is not None:
             return _table_from_series(path, payload, attribution)
+        if document.get("schema") == EXPORT_SCHEMA:
+            document = _export_columns(document, source)
         document = {
             key: value
             for key, value in document.items()
@@ -1511,7 +1524,7 @@ def _inline_years(
     """Return the inline years of ``count`` values (whole, strictly increasing)."""
     source = _Source(option="years")
     if isinstance(years, str) or not isinstance(years, Sequence | np.ndarray):
-        source.fail("must be a list of whole numbers", reason="type")
+        source.fail("must be a list of whole numbers", reason="wrong_type")
     cells = years.tolist() if isinstance(years, np.ndarray) else list(years)
     if len(cells) != count:
         source.fail(
@@ -1526,7 +1539,7 @@ def _inline_years(
         if year is None:
             source.fail(
                 f"item {index} is not a year (a whole number): {_shown(cell)!r}",
-                reason="type",
+                reason="wrong_type",
                 index=index,
                 value=_shown(cell),
             )
@@ -1610,10 +1623,10 @@ class Series:
 def _inline_numbers(values: Sequence[object] | NDArray[Any]) -> NDArray[np.float64]:
     source = _Source(option="values")
     if isinstance(values, str) or not isinstance(values, Sequence | np.ndarray):
-        source.fail("must be a list of numbers", reason="type")
+        source.fail("must be a list of numbers", reason="wrong_type")
     if isinstance(values, np.ndarray):
         if values.ndim != 1:
-            source.fail("must be a one-dimensional array", reason="type")
+            source.fail("must be a one-dimensional array", reason="wrong_type")
         values = values.tolist()
     out = np.empty(len(values), dtype=np.float64)
     for index, item in enumerate(values):
@@ -1622,7 +1635,7 @@ def _inline_numbers(values: Sequence[object] | NDArray[Any]) -> NDArray[np.float
         except ValueError:
             source.fail(
                 f"item {index} is not a number: {_shown(item)!r}",
-                reason="type",
+                reason="wrong_type",
                 index=index,
                 value=_shown(item),
             )
@@ -1661,7 +1674,7 @@ def _series_from_table(
                 "Option 'value_column' is required: the file has several columns",
                 details={
                     "option": "value_column",
-                    "reason": "required",
+                    "reason": "missing_option",
                     "available": list(table.columns),
                 },
                 hint=f"Available columns: {_listed(table.columns)}.",
@@ -1694,7 +1707,7 @@ def _series_from_table(
     elif require_dates:
         raise InvalidParameterError(
             "Option 'date_column' is required: this command needs dates",
-            details={"option": "date_column", "reason": "required"},
+            details={"option": "date_column", "reason": "missing_option"},
             hint=f"Available columns: {_listed(table.columns)}.",
         )
     years = None if year_column is None else _table_years(table, year_column)
@@ -1813,7 +1826,7 @@ def load_series(
             "'input_file'",
             details={
                 "option": "input_file" if input_file is not None else "values",
-                "reason": "one_of",
+                "reason": "one_of" if inline else "missing_option",
                 "groups": [["values", "dates"], ["input_file", "value_column"]],
             },
         )
@@ -1842,7 +1855,7 @@ def load_series(
         given_name = "dates" if dates is not None else "years"
         raise InvalidParameterError(
             f"Inline {given_name!r} need inline 'values'",
-            details={"option": "values", "reason": "required"},
+            details={"option": "values", "reason": "missing_option"},
         )
     if dates is not None and years is not None:
         raise InvalidParameterError(
@@ -1872,7 +1885,7 @@ def load_series(
     elif require_dates:
         raise InvalidParameterError(
             "Option 'dates' is required: this command needs dates",
-            details={"option": "dates", "reason": "required"},
+            details={"option": "dates", "reason": "missing_option"},
         )
     year_array = None if years is None else _inline_years(years, len(numbers_array))
     if variable is not None:
@@ -1945,7 +1958,7 @@ def _inline_table(records: object, option: str) -> Table:
         or not isinstance(records, Sequence)
         or not all(isinstance(record, Mapping) for record in records)
     ):
-        source.fail("expected a list of objects", reason="type")
+        source.fail("expected a list of objects", reason="wrong_type")
     if not records:
         source.fail("no records given", reason="empty")
     return _table_from_json(Path(option), list(records))
@@ -2020,7 +2033,7 @@ def load_half_years(
             "Give exactly one of 'half_year_file' or 'half_years'",
             details={
                 "option": "half_years" if records is not None else "half_year_file",
-                "reason": "one_of",
+                "reason": "one_of" if records is not None else "missing_option",
                 "groups": [["half_year_file"], ["half_years"]],
             },
         )
@@ -2193,7 +2206,7 @@ def parse_dates(
     """
     source = _Source(option=option)
     if isinstance(dates, str) or not isinstance(dates, Sequence | np.ndarray):
-        source.fail("must be a list of ISO dates", reason="type")
+        source.fail("must be a list of ISO dates", reason="wrong_type")
     cells = dates.tolist() if isinstance(dates, np.ndarray) else list(dates)
     return _to_dates(cells, source, None)
 
@@ -2329,7 +2342,7 @@ def load_hydrograph(
             "'input_file'",
             details={
                 "option": "input_file" if input_file is not None else "times_min",
-                "reason": "one_of",
+                "reason": "one_of" if inline else "missing_option",
                 "groups": [["times_min", "discharge_m3s"], ["input_file"]],
             },
         )
@@ -2353,7 +2366,7 @@ def load_hydrograph(
         )
         raise InvalidParameterError(
             f"Option {absent!r} is required: give it together with {other!r}",
-            details={"option": absent, "reason": "required"},
+            details={"option": absent, "reason": "missing_option"},
         )
     hydrograph = Hydrograph(times_min, discharge_m3s)
     refuse_gaps(
@@ -2570,7 +2583,7 @@ def _watershed_from_mapping(
         ):
             source.fail(
                 f"{name} must be a finite number, got {_shown(value)!r}",
-                reason="type",
+                reason="wrong_type",
                 field=name,
                 value=_shown(value),
             )
@@ -2579,7 +2592,7 @@ def _watershed_from_mapping(
         if value is not None and not isinstance(value, str):
             source.fail(
                 f"{name} must be a string, got {_shown(value)!r}",
-                reason="type",
+                reason="wrong_type",
                 field=name,
                 value=_shown(value),
             )
@@ -2636,7 +2649,7 @@ def load_watershed(
                 "option": (
                     "watershed_file" if watershed_file is not None else "watershed"
                 ),
-                "reason": "one_of",
+                "reason": "one_of" if watershed is not None else "missing_option",
                 "groups": [["watershed"], ["watershed_file"]],
             },
         )
@@ -2714,8 +2727,8 @@ def _station_from_record(record: object, row: int, source: _Source) -> Station:
 
 def load_stations(
     *,
-    stations: Sequence[Mapping[str, Any]] | None = None,
-    stations_file: str | os.PathLike[str] | None = None,
+    gauges: Sequence[Mapping[str, Any]] | None = None,
+    gauges_file: str | os.PathLike[str] | None = None,
 ) -> list[Station]:
     """Load precipitation stations from inline records or from a file.
 
@@ -2724,9 +2737,9 @@ def load_stations(
 
     Parameters
     ----------
-    stations : sequence of Mapping, optional
+    gauges : sequence of Mapping, optional
         Inline records.
-    stations_file : str or os.PathLike, optional
+    gauges_file : str or os.PathLike, optional
         CSV (header ``name,x,y,precipitation_mm[,elevation_m]``) or JSON list of
         records.
 
@@ -2739,25 +2752,25 @@ def load_stations(
     ------
     InvalidParameterError
         If both or neither source is given, or an inline record is invalid
-        (``details.option`` is ``"stations"``).
+        (``details.option`` is ``"gauges"``).
     NotFoundError
         If the file does not exist.
     InputDataError
         If the file is malformed, lacks a required column, has a bad or missing value
         in a row, or names a station twice.
     """
-    if (stations is None) == (stations_file is None):
+    if (gauges is None) == (gauges_file is None):
         raise InvalidParameterError(
-            "Give exactly one of 'stations' or 'stations_file'",
+            "Give exactly one of 'gauges' or 'gauges_file'",
             details={
-                "option": "stations_file" if stations_file is not None else "stations",
-                "reason": "one_of",
-                "groups": [["stations"], ["stations_file"]],
+                "option": "gauges_file" if gauges_file is not None else "gauges",
+                "reason": "one_of" if gauges is not None else "missing_option",
+                "groups": [["gauges"], ["gauges_file"]],
             },
         )
     records: Sequence[object]
-    if stations_file is not None:
-        table = read_table(stations_file)
+    if gauges_file is not None:
+        table = read_table(gauges_file)
         source = _Source(path=table.source)
         absent = [
             name for name in ("x", "y", "precipitation_mm") if name not in table.columns
@@ -2778,12 +2791,12 @@ def load_stations(
                 table.refuse_thousands(name)
         records = table.records()
     else:
-        source = _Source(option="stations")
-        if isinstance(stations, str) or not isinstance(stations, Sequence):
-            source.fail("expected a list of station objects", reason="type")
-        records = stations
+        source = _Source(option="gauges")
+        if isinstance(gauges, str) or not isinstance(gauges, Sequence):
+            source.fail("expected a list of gauge objects", reason="wrong_type")
+        records = gauges
     if not records:
-        source.fail("no stations given", reason="empty")
+        source.fail("no gauges given", reason="empty")
     result = [
         _station_from_record(record, row, source)
         for row, record in enumerate(records, start=1)
@@ -2929,7 +2942,7 @@ def load_depth_duration(
         raise InvalidParameterError(
             "Option 'depth_duration_mm' or 'depth_duration_file' is required: an "
             "Euler II storm is built from the depth-duration curve",
-            details={"option": "depth_duration_mm", "reason": "required"},
+            details={"option": "depth_duration_mm", "reason": "missing_option"},
             hint="Give the depths [mm] of one probability by duration [min].",
         )
     path = _file_path(depth_duration_file, "depth_duration_file")

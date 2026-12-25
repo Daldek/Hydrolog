@@ -356,7 +356,7 @@ def get_cn(
     ------
     InvalidParameterError
         If HSG or land cover is invalid, or the cover has no row in the condition
-        (``details.reason`` ``required`` without a condition, ``choice`` with
+        (``details.reason`` ``missing_option`` without a condition, ``not_allowed`` with
         another; ``details.allowed`` lists its conditions).
 
     Examples
@@ -405,7 +405,7 @@ def get_cn(
         return table_curve_number(hsg, land_cover.value, _NONE)
     wanted = condition.value if condition is not None else "fair"
     if wanted not in conditions:
-        reason = "choice" if condition is not None else "required"
+        reason = "not_allowed" if condition is not None else "missing_option"
         raise InvalidParameterError(
             f"TR-55 gives '{land_cover.value}' in the conditions {conditions} only: "
             + ("give one of them" if condition is None else f"not '{wanted}'"),

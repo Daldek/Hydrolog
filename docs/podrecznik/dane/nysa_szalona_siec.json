@@ -1,12 +1,12 @@
 {
  "schema": "hydrolog-network/1",
  "name": "Sieć do punktu A (51,15636° N, 16,07643° E): przykład 6.7 podręcznika",
- "description": "Sieć z przekazania Hydrografa z 11 listopada 2026 r. (tests/fixtures/handoff_hydrograf_network_nysa_szalona.json): 18 zlewni, 9 odcinków, 9 węzłów. Dodano do przykładu: opad projektowy (PMAXTP IMGW-PIB dla Kamiennika, p = 1 %, 720 min, 101,82 mm, hietogram Beta) jednakowy w całej sieci, krok 10 min, przekrój każdego odcinka (trapez, n = 0,035, dno 10 m, skarpy 1:1,5), współczynnik Kerby'ego N = 0,4 i czas koncentracji metodą Kerby'ego-Kirpicha w każdej zlewni.",
+ "description": "Sieć z przekazania Hydrografa z 11 listopada 2026 r. (tests/fixtures/handoff_hydrograf_network_nysa_szalona.json): 18 zlewni, 9 odcinków, 9 węzłów. Dodano do przykładu: umowny opad projektowy (100 mm w 720 min, hietogram Beta) jednakowy w całej sieci, krok 10 min, przekrój każdego odcinka (trapez, n = 0,035, dno 10 m, skarpy 1:1,5), współczynnik Kerby'ego N = 0,4 i czas koncentracji metodą Kerby'ego-Kirpicha w każdej zlewni.",
  "timestep_min": 10.0,
  "rainfall": {
   "kind": "design",
   "hyetograph_type": "beta",
-  "total_mm": 101.82,
+  "total_mm": 100.0,
   "duration_min": 720.0
  },
  "nodes": [

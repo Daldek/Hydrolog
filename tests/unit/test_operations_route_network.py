@@ -165,7 +165,9 @@ class TestTheSummary:
         assert reach_["parameters"]["n"] == 1
         warning = output.notices[0]
         assert (warning.level, warning.code) == ("warning", "diffusion_dominated")
-        assert warning.details == {"node_id": "R"}
+        assert warning.details["node_id"] == "R"
+        assert warning.details["length_m"] == 100.0
+        assert warning.details["reservoirs"] == 1
         assert warning.message.startswith("R: ")
 
     def test_each_reach_of_the_fixture_gives_its_own_notices(self):
@@ -308,7 +310,9 @@ class TestTheTables:
         single = tmp_path / "lag.csv"
 
         route_network(network=stream(), output_dir=out)
-        route_lag(lag_min=25.0, times_min=TIMES, discharge_m3s=FLOOD, output=single)
+        route_lag(
+            lag_min=25.0, times_min=TIMES, discharge_m3_per_s=FLOOD, output=single
+        )
 
         assert (
             out / "hydrolog_node-hydrograph_OUT.csv"
@@ -374,7 +378,7 @@ class TestTheTables:
         assert not out.exists()
 
     @pytest.mark.parametrize(
-        ("nodes", "reason"), [("OUT", "type"), ([], "empty"), ([1], "type")]
+        ("nodes", "reason"), [("OUT", "wrong_type"), ([], "empty"), ([1], "wrong_type")]
     )
     def test_nodes_must_be_a_list_of_ids(self, nodes, reason):
         with pytest.raises(InvalidParameterError) as caught:
@@ -383,7 +387,7 @@ class TestTheTables:
         assert caught.value.details == {
             "option": "nodes",
             "reason": reason,
-            **({"expected": "array of strings"} if reason == "type" else {}),
+            **({"expected": "array of strings"} if reason == "wrong_type" else {}),
         }
 
     def test_a_node_named_twice_is_a_conflict(self, tmp_path):
@@ -517,10 +521,10 @@ class TestTheTables:
         # extension keeps the cut of the settling tail out of the comparison
         single = route_muskingum(
             k_min=60.0,
-            x=0.2,
+            muskingum_x=0.2,
             subreaches=3,
             times_min=TIMES,
-            discharge_m3s=FLOOD,
+            discharge_m3_per_s=FLOOD,
             extend_min=600,
         ).result
 
@@ -828,7 +832,8 @@ class TestFailures:
         calls = []
 
         def flaky(source, target):
-            calls.append(target)
+            if Path(target).suffix == ".csv":  # the table itself, not its way there
+                calls.append(target)
             if len(calls) == 3:
                 raise OSError(errno.EIO, "disk error")
             replace(source, target)
@@ -850,6 +855,32 @@ class TestFailures:
             "hydrolog_node-hydrograph_A.csv",
             "hydrolog_node-hydrograph_R.csv",
         ], "staging is removed"
+
+    def test_a_table_that_windows_holds_for_a_moment_is_replaced(
+        self, tmp_path, monkeypatch
+    ):
+        """A program reading the old table delays the new one, it does not fail it."""
+        out = tmp_path / "out"
+        route_network(network=stream(), output_dir=out)
+        table = out / "hydrolog_node-hydrograph_A.csv"
+        whole = table.read_text(encoding="utf-8")
+        table.write_text("old", encoding="utf-8")
+        replace = os.replace
+        refused = []
+
+        def held(source, target):
+            if Path(target) == table and len(refused) < 2:
+                refused.append(target)
+                raise PermissionError(errno.EACCES, "Access is denied")
+            replace(source, target)
+
+        monkeypatch.setattr("szkarpawa._atomic._WINDOWS", True)
+        monkeypatch.setattr(os, "replace", held)
+
+        route_network(network=stream(), output_dir=out, force=True)
+
+        assert len(refused) == 2
+        assert table.read_text(encoding="utf-8") == whole
 
     def test_a_directory_that_cannot_be_made_is_an_output_error(self, tmp_path):
         blocker = tmp_path / "blocker"
@@ -907,10 +938,13 @@ class TestTheCommand:
         assert len(envelope["result"]["targets"]) == 3
 
     def test_both_sources_or_none_are_refused_by_the_catalog(self):
-        for options in ({}, {"network": stream(), "network_file": "x.json"}):
+        for options, reason in (
+            ({}, "missing_option"),
+            ({"network": stream(), "network_file": "x.json"}, "one_of"),
+        ):
             with pytest.raises(InvalidParameterError) as caught:
                 TOOL.run_command("route network", options)
-            assert caught.value.details["reason"] == "one_of"
+            assert caught.value.details["reason"] == reason
 
 
 def _json_run(capsys, *argv):

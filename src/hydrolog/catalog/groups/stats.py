@@ -20,7 +20,7 @@ from hydrolog.catalog.groups._series import (
     HALF_YEAR_ONE_OF,
     HALF_YEARS,
     MIN_YEAR_DAYS_OPTION,
-    PERIOD_OPTIONS,
+    YEARS,
 )
 
 _FIXTURES = "tests/fixtures"
@@ -42,8 +42,9 @@ _STATION_ERRORS = (
 )
 
 _RETURN_PERIODS = Option(
-    name="return_periods",
+    name="return_periods_years",
     type="number_list",
+    deprecated_names=("return_periods",),
     description_pl=(
         "Okresy powtarzalności T [lata], każdy większy od 1; domyślnie 2, 5, 10, 20, "
         "50, 100, 500, 1000."
@@ -52,6 +53,7 @@ _RETURN_PERIODS = Option(
         "Return periods T [years], each greater than 1; default 2, 5, 10, 20, 50, "
         "100, 500, 1000."
     ),
+    unit="a",
     default=(2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 500.0, 1000.0),
     exclusive_minimum=1,
 )
@@ -129,12 +131,12 @@ COMMANDS: tuple[Command, ...] = (
         rules=(
             "Give a daily series with dates, or `half_year_file` for IMGW-PIB's "
             "values.",
-            "The period is the whole record unless `first_year`/`last_year` are given.",
+            "The period is the whole record unless `years` are given.",
             "Read `notices` and `labels`; results are in the series' unit.",
         ),
         rules_pl=(
             "Podaj szereg dobowy z datami albo `half_year_file` dla wartości IMGW-PIB.",
-            "Okres to całe wielolecie, chyba że podasz `first_year`/`last_year`.",
+            "Okres to całe wielolecie, chyba że podasz `years`.",
             "Czytaj `notices` i `labels`; wyniki są w jednostce szeregu.",
         ),
         errors=_STATION_ERRORS,
@@ -224,7 +226,7 @@ COMMANDS: tuple[Command, ...] = (
                 },
                 default="Q",
             ),
-            *PERIOD_OPTIONS,
+            YEARS,
             MIN_YEAR_DAYS_OPTION,
             ATTRIBUTION,
         ),
@@ -246,8 +248,7 @@ COMMANDS: tuple[Command, ...] = (
                 "value_column": "H",
                 "date_column": "date",
                 "parameter": "H",
-                "first_year": 2020,
-                "last_year": 2023,
+                "years": "2020-2023",
             },
             {"half_year_file": _STATION_HALF_YEARS, "parameter": "Q"},
         ),
@@ -307,7 +308,7 @@ COMMANDS: tuple[Command, ...] = (
         function="hydrolog.operations.stats_runoff_volume",
         options=(
             *DATED_OPTIONS,
-            *PERIOD_OPTIONS,
+            YEARS,
             Option(
                 name="cumulative_year",
                 type="integer",
@@ -395,7 +396,7 @@ COMMANDS: tuple[Command, ...] = (
             },
         ),
         function="hydrolog.operations.stats_regime",
-        options=(*DATED_OPTIONS, *PERIOD_OPTIONS, MIN_YEAR_DAYS_OPTION, ATTRIBUTION),
+        options=(*DATED_OPTIONS, YEARS, MIN_YEAR_DAYS_OPTION, ATTRIBUTION),
         one_of=DATED_ONE_OF,
         examples=(
             {
@@ -460,7 +461,7 @@ COMMANDS: tuple[Command, ...] = (
         function="hydrolog.operations.stats_baseflow",
         options=(
             *DATED_OPTIONS,
-            *PERIOD_OPTIONS,
+            YEARS,
             Option(
                 name="alpha",
                 type="number",
@@ -587,7 +588,7 @@ COMMANDS: tuple[Command, ...] = (
             HALF_YEARS,
             _HALF_YEAR_PARAMETER,
             _RETURN_PERIODS,
-            *PERIOD_OPTIONS,
+            YEARS,
             MIN_YEAR_DAYS_OPTION,
             _CONFIDENCE_LEVEL,
             ATTRIBUTION,
@@ -598,11 +599,11 @@ COMMANDS: tuple[Command, ...] = (
                 "input_file": _DAILY_FLOWS_15Y,
                 "value_column": "Q",
                 "date_column": "date",
-                "return_periods": [2, 10, 50],
+                "return_periods_years": [2, 10, 50],
             },
             {
                 "half_year_file": _HALF_YEARS_15Y,
-                "return_periods": [2, 10],
+                "return_periods_years": [2, 10],
                 "confidence_level": [0.95, 0.68],
             },
         ),
@@ -768,7 +769,7 @@ COMMANDS: tuple[Command, ...] = (
                 minimum=0,
                 unit="d",
             ),
-            *PERIOD_OPTIONS,
+            YEARS,
             MIN_YEAR_DAYS_OPTION,
             ATTRIBUTION,
         ),

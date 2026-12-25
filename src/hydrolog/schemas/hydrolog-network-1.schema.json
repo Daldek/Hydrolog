@@ -259,7 +259,7 @@
                 "minLength": 1
               },
               "minItems": 1,
-              "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it."
+              "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it."
             },
             "description": {
               "$ref": "#/$defs/description"
@@ -334,7 +334,7 @@
                 "minLength": 1
               },
               "minItems": 1,
-              "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it."
+              "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it."
             },
             "description": {
               "$ref": "#/$defs/description"
@@ -433,7 +433,7 @@
                 "minLength": 1
               },
               "minItems": 1,
-              "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it."
+              "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it."
             },
             "description": {
               "$ref": "#/$defs/description"
@@ -511,7 +511,7 @@
                 "minLength": 1
               },
               "minItems": 1,
-              "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it."
+              "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it."
             },
             "description": {
               "$ref": "#/$defs/description"
@@ -605,7 +605,7 @@
                 "minLength": 1
               },
               "minItems": 1,
-              "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it."
+              "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it."
             },
             "description": {
               "$ref": "#/$defs/description"
@@ -695,7 +695,7 @@
                 "minLength": 1
               },
               "minItems": 1,
-              "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it."
+              "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it."
             },
             "description": {
               "$ref": "#/$defs/description"

@@ -232,7 +232,7 @@ def test_placed_nodes_validate_and_the_command_draws_them_where_they_are(
         "network",
         "--network-file",
         str(network_file),
-        "--schematic",
+        "--schematic-output",
         str(tmp_path / "placed.svg"),
         "--json",
     )
@@ -247,8 +247,8 @@ def test_placed_nodes_validate_and_the_command_draws_them_where_they_are(
 @pytest.mark.parametrize(
     ("fields", "reason"),
     [
-        ({"position": (1001, 0)}, "maximum"),
-        ({"position": (0, 0.5)}, "type"),
+        ({"position": (1001, 0)}, "out_of_range"),
+        ({"position": (0, 0.5)}, "wrong_type"),
         ({"description": ""}, "empty"),
         ({"description": "a\tb"}, "control_character"),
     ],

@@ -105,7 +105,7 @@
         "watershed_name": "Zlewnia testowa",
         "area_km2": 45.0,
         "cn": 72,
-        "values": [
+        "depths_mm": [
           5.0,
           10.0,
           15.0,
@@ -799,11 +799,11 @@
           "code": "validation_error",
           "details": {
             "option": "tc_min",
-            "reason": "required"
+            "reason": "missing_option"
           }
         }
       },
-      "sha256": "f730a2642720f737ccba7e102b44d942af77071e89c8213206021a33116742c8"
+      "sha256": "90689a341545cee6eb6433bb97a8227aa03b70d4db74b8a8f9c04c8b32370a7e"
     }
   ]
 }

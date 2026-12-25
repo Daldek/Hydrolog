@@ -107,8 +107,9 @@ COMMANDS: tuple[Command, ...] = (
         function="hydrolog.operations.soil_hsg",
         options=(
             Option(
-                name="clay_path",
+                name="clay_file",
                 type="path",
+                deprecated_names=("clay_path",),
                 path_role="input",
                 description_pl=(
                     "Raster zawartości iłu (pierwsze pasmo), np. z SoilGrids."
@@ -117,28 +118,30 @@ COMMANDS: tuple[Command, ...] = (
                 required=True,
             ),
             Option(
-                name="sand_path",
+                name="sand_file",
                 type="path",
+                deprecated_names=("sand_path",),
                 path_role="input",
                 description_pl=(
                     "Raster zawartości piasku (pierwsze pasmo), ta sama siatka co "
-                    "`clay_path`."
+                    "`clay_file`."
                 ),
                 description=(
-                    "Sand amount raster (first band), on the same grid as `clay_path`."
+                    "Sand amount raster (first band), on the same grid as `clay_file`."
                 ),
                 required=True,
             ),
             Option(
-                name="silt_path",
+                name="silt_file",
                 type="path",
+                deprecated_names=("silt_path",),
                 path_role="input",
                 description_pl=(
                     "Raster zawartości pyłu (pierwsze pasmo), ta sama siatka co "
-                    "`clay_path`."
+                    "`clay_file`."
                 ),
                 description=(
-                    "Silt amount raster (first band), on the same grid as `clay_path`."
+                    "Silt amount raster (first band), on the same grid as `clay_file`."
                 ),
                 required=True,
             ),
@@ -163,9 +166,9 @@ COMMANDS: tuple[Command, ...] = (
         ),
         examples=(
             {
-                "clay_path": f"{_FIXTURES}/hsg_clay.tif",
-                "sand_path": f"{_FIXTURES}/hsg_sand.tif",
-                "silt_path": f"{_FIXTURES}/hsg_silt.tif",
+                "clay_file": f"{_FIXTURES}/hsg_clay.tif",
+                "sand_file": f"{_FIXTURES}/hsg_sand.tif",
+                "silt_file": f"{_FIXTURES}/hsg_silt.tif",
                 "output": "hsg.tif",
             },
         ),
@@ -224,8 +227,9 @@ COMMANDS: tuple[Command, ...] = (
         function="hydrolog.operations.soil_hsg_stats",
         options=(
             Option(
-                name="hsg_path",
+                name="hsg_file",
                 type="path",
+                deprecated_names=("hsg_path",),
                 path_role="input",
                 description_pl=(
                     "Raster HSG (GeoTIFF): kody 1–4 = A–D, 0 = brak danych; np. wynik "
@@ -252,34 +256,37 @@ COMMANDS: tuple[Command, ...] = (
                 ),
             ),
             Option(
-                name="bbox_crs",
+                name="crs",
                 type="string",
+                deprecated_names=("bbox_crs",),
                 description_pl=(
-                    "Układ współrzędnych `bbox`, np. `EPSG:2180`; domyślnie układ "
-                    "rastra. Wymaga `bbox`."
+                    "Układ współrzędnych `bbox`, np. `EPSG:2180`; podawaj go zawsze "
+                    "z `bbox`. Bez niego `bbox` jest na razie w układzie rastra, z "
+                    "ostrzeżeniem."
                 ),
                 description=(
-                    "CRS of `bbox`, e.g. `EPSG:2180`; default: the CRS of the "
-                    "raster. Needs `bbox`."
+                    "CRS of `bbox`, e.g. `EPSG:2180`; give it whenever you give "
+                    "`bbox`. Without it `bbox` is for now in the CRS of the raster, "
+                    "with a warning."
                 ),
             ),
         ),
         examples=(
-            {"hsg_path": f"{_FIXTURES}/hsg_result.tif"},
+            {"hsg_file": f"{_FIXTURES}/hsg_result.tif"},
             {
-                "hsg_path": f"{_FIXTURES}/hsg_result.tif",
+                "hsg_file": f"{_FIXTURES}/hsg_result.tif",
                 "bbox": [500250.0, 598750.0, 501250.0, 600000.0],
-                "bbox_crs": "EPSG:2180",
+                "crs": "EPSG:2180",
             },
         ),
         result_schema="hydrolog-soil-hsg-stats/1",
         rules=(
-            "Give `bbox_crs` when `bbox` is not in the raster CRS.",
+            "Give `crs` with `bbox`.",
             "Read `notices` for a box outside the raster.",
             "Use `groups` areas as weights in `cn weighted`.",
         ),
         rules_pl=(
-            "Podaj `bbox_crs`, gdy `bbox` nie jest w układzie rastra.",
+            "Podaj `crs` razem z `bbox`.",
             "Sprawdź `notices` pod kątem prostokąta poza rastrem.",
             "Użyj powierzchni z `groups` jako wag w `cn weighted`.",
         ),
@@ -307,6 +314,6 @@ COMMANDS: tuple[Command, ...] = (
                 "valid_area_m2": 1251751.8,
             },
         ),
-        computation_version=2,
+        computation_version=3,
     ),
 )

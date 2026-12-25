@@ -19,7 +19,7 @@ from hypothesis import example, given
 from scipy.special import gammainc, gammaincc
 from scipy.stats import gamma
 from szkarpawa import OutsideUnverifiedRange, recording_formulas
-from szkarpawa.testing.formulas import ERRORS, as_standard
+from szkarpawa.testing.formulas import ERRORS, as_standard, strategies
 
 from hydrolog._warnings import UhSubsteps
 from hydrolog.exceptions import InvalidParameterError
@@ -35,7 +35,6 @@ from hydrolog.nogat_formulas import (
     load_cases,
     range_cases,
     run_case,
-    strategies,
     type_cases,
 )
 from hydrolog.runoff import (
@@ -299,12 +298,13 @@ def test_snyder_shape_refuses_an_exponent_outside_its_bracket(peak):
 
 
 def test_snyder_shape_a_million_ordinates_hold_their_volume():
-    """Trap many_small_terms: a million ordinates at a step of 2^-10 min.
+    """Trap many_small_terms: a million ordinates at a step of 2^-8 min.
 
-    999,999 steps of 2^-10 min end the grid at the million ordinates the precondition
-    grid_representable allows, one more step is refused.
+    999,999 steps of 2^-8 min, beyond 99.99 % of the volume at 2,591 min, end the grid
+    at the million ordinates the precondition grid_representable allows, one more step
+    is refused.
     """
-    step = 2.0**-10
+    step = 2.0**-8
     result = snyder_shape(45.3, 426.0, 1.0664561043776108, step, 999_999 * step)
 
     assert result.ordinates_m3s.size == 1_000_000

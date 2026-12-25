@@ -59,7 +59,7 @@ CASES: list[tuple[str, dict[str, Any], tuple[str, str], tuple[str, str]]] = [
         (name, {**TIMED, **options}, ROUTE, ROUTE_IN_OTHERS)
         for name, options in (
             ("route lag", {"lag_min": 60}),
-            ("route muskingum", {"k_min": 60, "x": 0.2}),
+            ("route muskingum", {"k_min": 60, "muskingum_x": 0.2}),
             ("route cascade", {"n": 2, "k_min": 60}),
             (
                 "route muskingum-cunge",
@@ -77,7 +77,7 @@ CASES: list[tuple[str, dict[str, Any], tuple[str, str], tuple[str, str]]] = [
         {
             "rating_file": None,
             "times_min": [0, 60, 120, 180],
-            "discharge_m3s": [1, 9, 4, 1],
+            "discharge_m3_per_s": [1, 9, 4, 1],
         },
         ("storage_m3,outflow_m3s,stage_m", "0,0,0\n60000,5,2\n180000,20,4\n"),
         (

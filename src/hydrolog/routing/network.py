@@ -92,6 +92,7 @@ import numpy as np
 from szkarpawa import JsonResultMixin, SzkarpawaWarning
 from szkarpawa.nogat_formulas import FormulaSpec, Source, TierBSpec
 
+from hydrolog._warnings import JunctionTailHeld
 from hydrolog.exceptions import CalculationError, InvalidParameterError
 from hydrolog.morphometry.watershed_params import WatershedParameters
 from hydrolog.precipitation.hyetograph import HyetographResult
@@ -248,9 +249,9 @@ def check_description(value: object, node_id: str | None = None) -> str:
     ------
     InvalidParameterError
         With ``details.field`` ``description``, the ``node_id`` of a node and
-        ``details.reason`` ``type`` (not a string), ``empty`` (blank), ``too_long``
-        (``details.max_length``, ``details.length``) or ``control_character``
-        (``details.character``, e.g. ``U+0009`` for a tab).
+        ``details.reason`` ``wrong_type`` (not a string), ``empty`` (blank),
+        ``too_long`` (``details.max_length``, ``details.length``) or
+        ``control_character`` (``details.character``, e.g. ``U+0009`` for a tab).
     """
     subject = (
         "The description of the network"
@@ -269,7 +270,7 @@ def check_description(value: object, node_id: str | None = None) -> str:
     if not isinstance(value, str):
         refuse(
             f"must be text, not {type(value).__name__}",
-            "type",
+            "wrong_type",
             "A description is plain text: a string.",
         )
     if not value.strip():
@@ -313,25 +314,25 @@ def _coordinate(value: object, axis: str, node_id: str) -> int:
             f"Node {node_id!r}: {field} must be a whole number of cells, got "
             f"{shown(value)}",
             details={
-                "reason": "type",
+                "reason": "wrong_type",
                 "node_id": node_id,
                 "field": field,
                 "value": shown(value),
             },
             hint=_POSITION_HINT,
         )
-    for reason, bound, beyond in (
+    for key, bound, beyond in (
         ("minimum", -MAX_POSITION, number < -MAX_POSITION),
         ("maximum", MAX_POSITION, number > MAX_POSITION),
     ):
         if beyond:
             raise InvalidParameterError(
-                f"Node {node_id!r}: {field} is {number}, beyond the {reason} {bound}",
+                f"Node {node_id!r}: {field} is {number}, beyond the {key} {bound}",
                 details={
-                    "reason": reason,
+                    "reason": "out_of_range",
                     "node_id": node_id,
                     "field": field,
-                    reason: bound,
+                    key: bound,
                     "value": number,
                 },
                 hint=_POSITION_HINT,
@@ -343,7 +344,7 @@ def _position_type(node_id: str, what: str) -> InvalidParameterError:
     """Return the error of a position that is not a pair of coordinates."""
     return InvalidParameterError(
         f"Node {node_id!r}: the position must be {what}",
-        details={"reason": "type", "node_id": node_id, "field": "position"},
+        details={"reason": "wrong_type", "node_id": node_id, "field": "position"},
         hint=_POSITION_HINT,
     )
 
@@ -368,8 +369,8 @@ def check_position(value: object, node_id: str) -> Position:
     ------
     InvalidParameterError
         With ``details.node_id``, ``details.field`` (``position`` or ``position.x``...)
-        and ``details.reason`` ``type`` (not a pair of whole numbers), ``minimum`` or
-        ``maximum``.
+        and ``details.reason`` ``wrong_type`` (not a pair of whole numbers)
+        or ``out_of_range``.
     """
     if not isinstance(value, tuple | list) or len(value) != 2:
         raise _position_type(node_id, "a pair (x, y)")
@@ -397,9 +398,9 @@ def position_from_document(value: object, node_id: str) -> Position:
     ------
     InvalidParameterError
         With ``details.node_id``, ``details.field`` (``position`` or
-        ``position.x``...) and ``details.reason`` ``type`` (not an object, or a
+        ``position.x``...) and ``details.reason`` ``wrong_type`` (not an object, or a
         coordinate that is not a whole number), ``unknown_field`` (a key but ``x`` and
-        ``y``), ``missing_field``, ``minimum`` or ``maximum`` (beyond
+        ``y``), ``missing_field`` or ``out_of_range`` (beyond
         :data:`MAX_POSITION`).
     """
     if not isinstance(value, Mapping):
@@ -554,9 +555,10 @@ def _observed() -> Iterator[list[RoutingNotice]]:
     :class:`szkarpawa.OutsideApplicability`, ``user_warning`` for a plain
     ``UserWarning``), once for the same text, of the level of a
     :class:`~szkarpawa.SzkarpawaWarning`, Hydrolog's own included (``uh_substeps`` is
-    ``"info"``), else
-    ``"warning"``; a warning of another category is issued again when the block ends.
-    The list is filled then.
+    ``"info"``), else ``"warning"``. A :class:`~szkarpawa.SzkarpawaWarning` keeps its
+    details, the method, the parameter, the value and the range of
+    ``outside_applicability`` included. A warning of another category is issued again
+    when the block ends. The list is filled then.
     """
     notices: list[RoutingNotice] = []
     with warnings.catch_warnings(record=True) as caught:
@@ -574,7 +576,12 @@ def _observed() -> Iterator[list[RoutingNotice]]:
                     if issubclass(item.category, SzkarpawaWarning)
                     else "warning"
                 )
-                notices.append(RoutingNotice(code, text, level))
+                details = (
+                    item.message.details or None
+                    if isinstance(item.message, SzkarpawaWarning)
+                    else None
+                )
+                notices.append(RoutingNotice(code, text, level, details))
         else:
             warnings.warn_explicit(
                 item.message, item.category, item.filename, item.lineno
@@ -711,7 +718,7 @@ class Node(ABC):
                     f"Node {self._id!r}: an inflow must be a node, not "
                     f"{type(item).__name__}",
                     details={
-                        "reason": "type",
+                        "reason": "wrong_type",
                         "node_id": self._id,
                         "field": "inflows",
                     },
@@ -793,7 +800,7 @@ class Node(ABC):
         ------
         InvalidParameterError
             With ``details.node_id``, ``details.field`` ``description`` and
-            ``details.reason`` ``type``, ``empty``, ``too_long`` or
+            ``details.reason`` ``wrong_type``, ``empty``, ``too_long`` or
             ``control_character``.
         """
         clone = copy.copy(self)
@@ -820,8 +827,8 @@ class Node(ABC):
         ------
         InvalidParameterError
             With ``details.node_id``, ``details.field`` (``position`` or
-            ``position.x``...) and ``details.reason`` ``type`` (not a pair of whole
-            numbers), ``minimum`` or ``maximum``.
+            ``position.x``...) and ``details.reason`` ``wrong_type`` (not a pair of
+            whole numbers) or ``out_of_range``.
         """
         clone = copy.copy(self)
         clone._position = (
@@ -914,8 +921,8 @@ class Node(ABC):
         Raises
         ------
         InvalidParameterError
-            With ``details.reason`` ``unknown_field``, ``missing_field``, ``type``...
-            and ``details.node_id`` and ``details.field``.
+            With ``details.reason`` ``unknown_field``, ``missing_field``,
+            ``wrong_type``... and ``details.node_id`` and ``details.field``.
         """
 
     @abstractmethod
@@ -987,7 +994,7 @@ class Node(ABC):
             If a field is not valid (:meth:`read_document`, and for ``description``
             and ``position`` the reasons of :func:`check_description` and
             :func:`position_from_document`), an id is not (``invalid_id``,
-            ``reserved_name``), ``from`` is not a list of ids (``type``), the kind
+            ``reserved_name``), ``from`` is not a list of ids (``wrong_type``), the kind
             takes another number of them (``upstream_count``) or an id is listed twice
             (``duplicate_upstream``).
         """
@@ -1075,8 +1082,8 @@ class Subcatchment(Node):
     InvalidParameterError
         If the id is not valid (see :class:`Node`), the source is not one of the two
         (``details.reason`` ``missing_field`` or ``conflict``, ``details.field``), an
-        argument is of the wrong class (``type``) or the model refuses the watershed
-        (``missing_field`` of ``cn``...).
+        argument is of the wrong class (``wrong_type``) or the model refuses the
+        watershed (``missing_field`` of ``cn``...).
 
     Examples
     --------
@@ -1131,7 +1138,7 @@ class Subcatchment(Node):
         if not isinstance(hydrograph, Hydrograph):
             self._fail(
                 f"the hydrograph must be a Hydrograph, not {type(hydrograph).__name__}",
-                "type",
+                "wrong_type",
                 "hydrograph",
             )
         for name, value in (
@@ -1174,7 +1181,7 @@ class Subcatchment(Node):
             elif not isinstance(value, expected):
                 self._fail(
                     f"{name} must be a {expected.__name__}, not {type(value).__name__}",
-                    "type",
+                    "wrong_type",
                     name,
                 )
         assert isinstance(watershed, WatershedParameters)
@@ -1421,7 +1428,7 @@ class Channel(Node):
         if not isinstance(reach, Reach):
             raise InvalidParameterError(
                 f"Node {self._id!r} routes with a Reach, not {type(reach).__name__}",
-                details={"reason": "type", "node_id": self._id, "field": "reach"},
+                details={"reason": "wrong_type", "node_id": self._id, "field": "reach"},
             )
 
     @property
@@ -1779,13 +1786,8 @@ def _held_tails(
         return None
     share = 100.0 * total / volume
     names = list(added)
-    return RoutingNotice(
-        "junction_tail_held",
-        f"The hydrographs of {', '.join(names)} end above zero before the "
-        f"longest inflow of the junction and are held at their last "
-        f"ordinates: {total:.4g} m³ added ({share:.2g} % of the volume of the inflows)",
-        "warning",
-        {"inflows": names, "added_volume_m3": total, "added_pct": share},
+    return RoutingNotice.of(
+        JunctionTailHeld(inflows=names, added_volume_m3=total, added_pct=share)
     )
 
 
@@ -1823,15 +1825,15 @@ def upstream_from_document(value: object, node_id: str) -> tuple[str, ...]:
     Raises
     ------
     InvalidParameterError
-        With ``details.reason`` ``type`` (``details.field`` ``from``) if the value is
-        not a list of strings.
+        With ``details.reason`` ``wrong_type`` (``details.field`` ``from``) if the value
+        is not a list of strings.
     """
     if value is None:
         return ()
     if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
         raise InvalidParameterError(
             f"Node {node_id!r}: 'from' must be a list of node ids",
-            details={"reason": "type", "node_id": node_id, "field": "from"},
+            details={"reason": "wrong_type", "node_id": node_id, "field": "from"},
             hint='Write the ids that flow into the node as a list: ["A", "B"].',
         )
     return tuple(value)
@@ -2126,13 +2128,13 @@ class RoutingNetwork:
             if not isinstance(root, Node):
                 raise InvalidParameterError(
                     f"A network is made of nodes, not {type(root).__name__}",
-                    details={"reason": "type", "value": type(root).__name__},
+                    details={"reason": "wrong_type", "value": type(root).__name__},
                 )
         if rainfall is not None and not isinstance(rainfall, RainfallSource):
             raise InvalidParameterError(
                 "The rainfall of a network must be a RainfallSource, not "
                 f"{type(rainfall).__name__}",
-                details={"reason": "type", "field": "rainfall"},
+                details={"reason": "wrong_type", "field": "rainfall"},
             )
         self.description = (
             None if description is None else check_description(description)
@@ -2180,7 +2182,7 @@ class RoutingNetwork:
         ------
         InvalidParameterError
             If the document is not valid: ``details.reason`` ``shape``,
-            ``unknown_field``, ``missing_field``, ``unknown_schema``, ``type``,
+            ``unknown_field``, ``missing_field``, ``unknown_schema``, ``wrong_type``,
             ``unknown_type``, ``invalid_id``, ``upstream_count`` and the reasons of
             the nodes and of the network (see :class:`RoutingNetwork`), with
             ``details.node_id`` and ``details.field``.

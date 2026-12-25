@@ -20,19 +20,29 @@ from szkarpawa import (
     Notice,
     OutsideApplicability,
     OutsideUnverifiedRange,
+    SzkarpawaWarning,
     UnreferencedFormula,
     capture_warnings,
 )
 
 from hydrolog._warnings import (
     LIBRARY_WARNINGS,
+    AccuracyLimit,
+    DiffusionDominated,
     HydrologWarning,
     IncompleteYears,
     IntervalNotComputed,
     IuhPeakUndefined,
+    JunctionTailHeld,
+    LagInterpolated,
     NegativeQuantiles,
     PositionsIgnored,
     SmallSample,
+    SubreachesAdjusted,
+    SubstepsAdded,
+    TailExtended,
+    TailTruncated,
+    TimestepRefined,
     UhDurationRaised,
     UhModelMismatch,
     UhSubsteps,
@@ -55,7 +65,7 @@ FRAMEWORK_WARNINGS = (
 )
 """The framework's warnings that Hydrolog's formulas and documents issue."""
 
-SAMPLES = {
+SAMPLES: dict[type[SzkarpawaWarning], dict[str, object]] = {
     OutsideApplicability: {
         "method": "kirpich",
         "parameter": "length_km",
@@ -115,6 +125,53 @@ SAMPLES = {
     },
     IuhPeakUndefined: {"n": 0.5, "k_min": 30.0},
     PositionsIgnored: {"reason": "partial", "node_id": "R3"},
+    JunctionTailHeld: {"inflows": ["A", "B"], "added_volume_m3": 2400, "added_pct": 5},
+    TailExtended: {"extension_min": 90.0},
+    TailTruncated: {"duration_min": 6480.0},
+    LagInterpolated: {"lag_min": 25.0, "lag_steps": 2.5, "timestep_min": 10.0},
+    TimestepRefined: {
+        "timestep_min": 60.0,
+        "substeps": 3,
+        "substep_min": 20.0,
+        "rise_steps": None,
+        "minimum_rise_steps": None,
+        "subreaches": 2,
+        "storage_constant_min": 11.0,
+        "maximum_timestep_min": 22.0,
+        "minimum_flow_m3_per_s": 7.0,
+        "maximum_flow_m3_per_s": 41.0,
+    },
+    SubstepsAdded: {
+        "timestep_min": 10.0,
+        "substeps": 4,
+        "substep_min": 2.5,
+        "k_min": 7.0,
+        "muskingum_x": 0.4,
+        "subreaches": 3,
+    },
+    SubreachesAdjusted: {
+        "length_m": 5000.0,
+        "preferred_step_m": 1200.0,
+        "preferred_subreaches": 4,
+        "subreaches": 3,
+        "step_m": 1666.0,
+    },
+    AccuracyLimit: {
+        "step_m": 850.0,
+        "grid_reynolds_number": 9.0,
+        "limit": 6.0,
+        "courant_number": 0.78,
+    },
+    DiffusionDominated: {
+        "length_m": 100.0,
+        "timestep_min": 10.0,
+        "maximum_substeps": 77,
+        "celerity_m_per_s": 1.5,
+        "diffusion_length_m": 3333.0,
+        "muskingum_x": -16.2,
+        "reservoirs": 2,
+        "k_min": 1.66,
+    },
     UnreferencedFormula: {
         "formula": "rating_curve_plausibility",
         "title": "Plausibility of a rating curve",
@@ -147,6 +204,15 @@ class TestLibraryWarnings:
             "uh_volume_incomplete",
             "iuh_peak_undefined",
             "positions_ignored",
+            "junction_tail_held",
+            "tail_extended",
+            "tail_truncated",
+            "lag_interpolated",
+            "timestep_refined",
+            "substeps_added",
+            "subreaches_adjusted",
+            "accuracy_limit",
+            "diffusion_dominated",
         ]
 
     def test_every_subclass_is_listed(self):
@@ -243,20 +309,60 @@ class TestRegistry:
         if spec.own_text:
             assert spec.details == () and _fields(spec.template) == set()
 
-    def test_the_captured_and_routing_codes_carry_their_own_text(self):
+    def test_only_the_captured_codes_carry_their_own_text(self):
         own = {code for code, spec in NOTICES.items() if spec.own_text}
-        assert own == {
-            "user_warning",
-            "runtime_warning",
-            "tail_extended",
-            "lag_interpolated",
-            "timestep_refined",
-            "substeps_added",
-            "subreaches_adjusted",
-            "accuracy_limit",
-            "diffusion_dominated",
-            "tail_truncated",
-        }
+        assert own == {"user_warning", "runtime_warning"}
+
+
+OTHER_FORMS: dict[type[HydrologWarning], dict[str, object]] = {
+    TimestepRefined: {
+        **dict.fromkeys(TimestepRefined.keys),
+        "timestep_min": 60.0,
+        "substeps": 4,
+        "substep_min": 15.0,
+        "rise_steps": 3,
+        "minimum_rise_steps": 11,
+    },
+    SubstepsAdded: {
+        **dict.fromkeys(SubstepsAdded.keys),
+        "timestep_min": 10.0,
+        "substeps": 4,
+        "substep_min": 2.5,
+    },
+    DiffusionDominated: {**SAMPLES[DiffusionDominated], "muskingum_x": None},
+}
+"""The details of the codes that word a second cause, whose own details are null."""
+
+ROUTING = [
+    JunctionTailHeld,
+    TailExtended,
+    TailTruncated,
+    LagInterpolated,
+    TimestepRefined,
+    SubstepsAdded,
+    SubreachesAdjusted,
+    AccuracyLimit,
+    DiffusionDominated,
+]
+
+
+class TestThePolishOfTheRoutingNotices:
+    @pytest.mark.parametrize(
+        ("kind", "details"),
+        [(kind, SAMPLES[kind]) for kind in ROUTING] + list(OTHER_FORMS.items()),
+        ids=lambda item: item.__name__ if isinstance(item, type) else "",
+    )
+    def test_it_has_every_number_of_the_english_text_and_the_node(self, kind, details):
+        english = str(kind(**details))
+        polish = NOTICES[kind.code()].message_pl({"node_id": "R1", **details})
+
+        assert polish.startswith("R1: ")
+        assert polish.removeprefix("R1: ") != english
+        for name, value in details.items():
+            if value is not None:
+                shown = ", ".join(value) if isinstance(value, list) else f"{value:g}"
+                assert shown in english and shown in polish, name
+        assert "None" not in english + polish
 
 
 class LooseParameters(UserWarning):
@@ -275,12 +381,15 @@ class _Noisy(Share):
 
 
 class TestRouting:
-    def test_the_notices_of_a_routing_model_keep_its_text_without_details(self):
+    def test_the_notices_of_a_routing_model_have_its_numbers_in_details(self):
         output = route_lag(
-            lag_min=12.0, times_min=[0, 10, 20, 30], discharge_m3s=[0, 5, 2, 0]
+            lag_min=12.0, times_min=[0, 10, 20, 30], discharge_m3_per_s=[0, 5, 2, 0]
         )
         assert [n.code for n in output.notices] == ["lag_interpolated", "tail_extended"]
-        assert all(n.details is None for n in output.notices)
+        assert [n.details for n in output.notices] == [
+            {"lag_min": 12.0, "lag_steps": 1.2, "timestep_min": 10.0},
+            {"extension_min": 20.0},
+        ]
 
     def test_a_code_outside_the_registry_becomes_user_warning_of_its_node(
         self, monkeypatch
@@ -312,6 +421,6 @@ class TestRouting:
             (
                 "small_sample",
                 f"A: {SmallSample(years=3, minimum=10)}",
-                {"node_id": "A"},
+                {"node_id": "A", "years": 3, "minimum": 10},
             ),
         ]

@@ -83,8 +83,7 @@ class TestCharacteristicValues:
                 "input_file": str(FIXTURES / "station_daily.csv"),
                 "value_column": "Q",
                 "date_column": "date",
-                "first_year": 2021,
-                "last_year": 2021,
+                "years": "2021",
             },
         ).to_dict()
         assert envelope["result"]["period_years"] == 1
@@ -97,8 +96,7 @@ class TestCharacteristicValues:
                     "input_file": str(FIXTURES / "station_daily.csv"),
                     "value_column": "Q",
                     "date_column": "date",
-                    "first_year": 1990,
-                    "last_year": 1991,
+                    "years": "1990-1991",
                 },
             )
         assert caught.value.details["reason"] == "no_values_in_period"
@@ -192,7 +190,7 @@ def test_an_exceedance_percentage_of_100_is_refused_by_the_catalog(
     details = caught.value.details
     assert (details["option"], details["reason"], details["exclusive_maximum"]) == (
         option,
-        "exclusive_maximum",
+        "out_of_range",
         100,
     )
     assert details.get("index") == index
@@ -276,7 +274,7 @@ class TestRatingCurvePeriods:
             "hydrometrics rating-curve",
             {
                 "water_levels": [*rising, *falling],
-                "discharges": [
+                "discharges_m3_per_s": [
                     *(0.01 * (rising - 20.0) ** 1.5),
                     *np.linspace(1.0, 0.5, 40),
                 ],
@@ -321,7 +319,10 @@ class TestRatingCurvePeriods:
             "hydrometrics rating-curve",
             {
                 "water_levels": [*levels, *before[:10]],
-                "discharges": [*discharges, *(0.01 * (before[:10] - 20.0) ** 1.6)],
+                "discharges_m3_per_s": [
+                    *discharges,
+                    *(0.01 * (before[:10] - 20.0) ** 1.6),
+                ],
                 "dates": [*dates, *(str(day) for day in days("2007-01-01", 10))],
                 "years_per_period": 2,
             },
@@ -392,7 +393,7 @@ class TestRatingCurvePeriods:
             "hydrometrics rating-curve",
             {
                 "water_levels": levels,
-                "discharges": discharges,
+                "discharges_m3_per_s": discharges,
                 "dates": dates,
                 "years_per_period": 1,
             },
@@ -414,8 +415,8 @@ class TestRatingCurvePeriods:
                 "hydrometrics rating-curve",
                 {
                     "water_levels": [60, 80, 100, 120],
-                    "discharges": [1.0, 3.0, 6.0, 10.0],
-                    "first_year": 2020,
+                    "discharges_m3_per_s": [1.0, 3.0, 6.0, 10.0],
+                    "years": "2020-",
                 },
             )
-        assert caught.value.details == {"option": "dates", "reason": "required"}
+        assert caught.value.details == {"option": "dates", "reason": "missing_option"}

@@ -1,6 +1,6 @@
 # 0027. Nogat's GUI kit: the app menu and the shared hand-off
 
-- Status: accepted
+- Status: superseded by [ADR-0089](0089-the-web-gui-leaves-hydrolog.md) (2026-12-24): the page is Latarnik's
 - Date: 2026-11-12
 - Builds on: Nogat ECO-058, DEV-15.4 to DEV-15.6 and DEV-18.1 of the Nogat standard
 - Amends: [ADR-0014](0014-web-gui-enters-the-scope.md) (the private API's `GET api/session` gains `gui`)

@@ -1,4 +1,4 @@
-"""A file that contradicts the use a command makes of it."""
+"""A file that contradicts the use a command makes of it (ADR-0092)."""
 
 from __future__ import annotations
 
@@ -62,6 +62,13 @@ def test_a_stage_keeps_its_unit(tmp_path, unit):
         parameter="H",
     )
     assert found["result"]["unit"] == unit
+
+
+def test_discharges_are_no_levels(tmp_path):
+    path = _file(tmp_path / "a.csv", "Q [m3/s]", ["1", "2", "3", "5"])
+    with pytest.raises(InvalidParameterError) as caught:
+        _run("hydrometrics water-level-zones", input_file=path, value_column="Q")
+    assert caught.value.details["reason"] == "unit_mismatch"
 
 
 def _columns(path: Path, columns: dict[str, list[object]]) -> str:
@@ -177,7 +184,7 @@ def test_the_step_of_a_rain_file(tmp_path, header, rows, given, used, told):
     assert [code for code in _codes(found) if code.startswith("step_")] == told
     storm = {name: value for name, value in STORM.items() if name != "value_column"}
     depths = [float(row.split(",")[1]) for row in rows]
-    inline = _run("hydrograph generate", values=depths, timestep_min=used, **storm)
+    inline = _run("hydrograph generate", depths_mm=depths, timestep_min=used, **storm)
     assert found["result"] == inline["result"]
 
 
@@ -212,7 +219,7 @@ def test_a_unit_in_parentheses(tmp_path):
         ),
         (
             "precip areal",
-            "stations_file",
+            "gauges_file",
             "name,x,y,precipitation_mm",
             ["A,0.5,0.5,20.5", 'B,"1,500",0.5,30.1'],
         ),

@@ -73,6 +73,7 @@ import numpy as np
 from numpy.typing import ArrayLike, NDArray
 from szkarpawa.nogat_formulas import FormulaSpec, TierBSpec
 
+from hydrolog._warnings import TimestepRefined
 from hydrolog.exceptions import CalculationError, InvalidParameterError
 from hydrolog.routing._checks import as_array, whole_number
 from hydrolog.routing.formulas._shared import SECONDS_PER_MINUTE, hec_hms, neh630_17
@@ -136,7 +137,7 @@ def check_rating(
     for name, values in columns:
         if values.ndim != 1:
             return TableProblem(
-                name, "type", f"{name} must be a flat list of numbers", {}
+                name, "wrong_type", f"{name} must be a flat list of numbers", {}
             )
     rows = len(storage_m3)
     for name, values in columns[1:]:
@@ -219,8 +220,8 @@ def rating_arrays(
     ------
     InvalidParameterError
         With ``details.option`` the column (``storage_m3``, ``outflow_m3s`` or
-        ``stage_m``) and ``details.reason`` ``type`` when it holds no numbers, or the
-        rule of :func:`check_rating` that the table breaks.
+        ``stage_m``) and ``details.reason`` ``wrong_type`` when it holds no numbers, or
+        the rule of :func:`check_rating` that the table breaks.
     """
     storage = as_array(storage_m3, "storage_m3")
     outflow = as_array(outflow_m3s, "outflow_m3s")
@@ -421,7 +422,7 @@ class LevelPoolReach(Reach):
                 f"the table ({lowest:g} m3/s)",
                 details={
                     "option": "initial_outflow_m3s",
-                    "reason": "minimum",
+                    "reason": "out_of_range",
                     "minimum": lowest,
                     "value": initial_outflow_m3s,
                 },
@@ -434,7 +435,7 @@ class LevelPoolReach(Reach):
                 f"the table ({highest:g} m3/s)",
                 details={
                     "option": "initial_outflow_m3s",
-                    "reason": "maximum",
+                    "reason": "out_of_range",
                     "maximum": highest,
                     "value": initial_outflow_m3s,
                 },
@@ -510,18 +511,19 @@ class LevelPoolReach(Reach):
                 hint="Use a shorter hydrograph or a time step of at most "
                 f"{limit:g} min.",
             )
-        notice = RoutingNotice(
-            "timestep_refined",
-            f"The storage constant dS/dO of {reaches} is as short as {limit / 2:g} min "
-            f"for flows from {floor:g} to {cap:g} m3/s, so a time step above "
-            f"{limit:g} min makes the working curve S/dt + O/2 lie left of the line of "
-            "equal values (NEH-630 chapter 17: negative or overshooting outflows). "
-            f"Each {step_min:g} min step was divided into {substeps} sub-steps of "
-            f"{step_min / substeps:g} min (the inflow is interpolated linearly, the "
-            "outflow is read at the original ordinates, so the volume balance has a "
-            "sampling error).",
+        observation = TimestepRefined(
+            timestep_min=step_min,
+            substeps=substeps,
+            substep_min=step_min / substeps,
+            rise_steps=None,
+            minimum_rise_steps=None,
+            subreaches=self.subreaches,
+            storage_constant_min=limit / 2.0,
+            maximum_timestep_min=limit,
+            minimum_flow_m3_per_s=floor,
+            maximum_flow_m3_per_s=cap,
         )
-        return _Plan(substeps, limit, (notice,))
+        return _Plan(substeps, limit, (RoutingNotice.of(observation),))
 
     def _exit_error(self, leave: TableExit, fine: Hydrograph) -> CalculationError:
         """Describe a run that left the table."""

@@ -2,7 +2,7 @@
 
 Podręcznik dla studentów, inżynierów i nauczycieli akademickich: zasady działania modeli i
 wzorów, znaczenie zmiennych, zakresy stosowalności, typowe zastosowania, interpretacja wyników i
-przykłady na rzeczywistych danych z Polski. Uczy wzorów trzech narzędzi rodziny Nogat:
+przykłady na otwartych danych z Polski i Czech oraz na danych umownych. Uczy wzorów trzech narzędzi rodziny Nogat:
 
 - **Hydrologa** (zlewnia, opad projektowy, odpływ, hydrogramy, przepływy charakterystyczne);
 - [**Statystyka**](https://github.com/Daldek/Statystyk) (częstość wezbrań, trend, jednorodność, krzywe czasu trwania, sezonowość);
@@ -61,9 +61,9 @@ Kod narzędzi pozostaje na licencji MIT.
 11. Wskaźniki meteorologiczne (Meteorolog): normy i braki danych według WMO, wskaźniki opadowe
     (ETCCDI, PCI, sezonowość), klasyfikacja Kaczorowskiej, ciągi dni suchych i mokrych, SPI, dni
     charakterystyczne i stopniodni, pokrywa śnieżna, współczynnik hydrotermiczny Sielianinowa.
-12. Studia przypadków na danych rzeczywistych: hydrogram projektowy zlewni Kamiennika z oceną, które
-    założenia najbardziej zmieniają wynik; charakterystyka hydrologiczna wodowskazu IMGW-PIB Kaczawa —
-    Świerzawa; zestawienie obu dróg.
+12. Studia przypadków: hydrogram projektowy zlewni Kamiennika z oceną, które
+    założenia najbardziej zmieniają wynik; charakterystyka hydrologiczna wodowskazu Vidnava na Vidnavce
+    (otwarte dane ČHMÚ); zestawienie obu dróg.
 
 Dodatki: A. Oznaczenia i jednostki · B. Słowniczek polsko-angielski · C. Bibliografia ·
 D. Jak Hydrolog sprawdza poprawność wzorów · E. Polecenia narzędzi a rozdziały podręcznika.

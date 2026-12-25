@@ -22,15 +22,19 @@ from numpy.typing import NDArray
 from szkarpawa import JsonResultMixin, OperationOutput, capture_warnings
 from szkarpawa.nogat_formulas import convert
 
+from hydrolog._former_names import takes_former_names
 from hydrolog._ranges import warn_if_outside
 from hydrolog._warnings import UhVolumeIncomplete
 from hydrolog.operations._common import option_names, select_group
 from hydrolog.runoff import (
     ClarkIUH,
+    ClarkUHResult,
     LutzCalculationResult,
     NashIUH,
+    NashUHResult,
     SCSUnitHydrograph,
     SnyderUH,
+    SnyderUHResult,
 )
 
 __all__ = [
@@ -46,8 +50,8 @@ _LUTZ_OPTIONS = {
     "Lc_km": "lutz_centroid_length_km",
     "slope": "lutz_slope_m_per_m",
     "manning_n": "lutz_manning_n",
-    "urban_pct": "lutz_urban_pct",
-    "forest_pct": "lutz_forest_pct",
+    "urban_pct": "lutz_urban_percent",
+    "forest_pct": "lutz_forest_percent",
 }
 """Arguments of ``NashIUH.from_lutz`` and the options of ``uh nash`` they come from."""
 
@@ -120,12 +124,27 @@ class UhResult(JsonResultMixin):
 
 
 def _volume_mm(
-    ordinates_m3s: NDArray[np.float64], timestep_min: float, area_km2: float
+    shape: NashUHResult | ClarkUHResult | SnyderUHResult,
+    timestep_min: float,
+    area_km2: float,
 ) -> float:
-    """Return the depth over the catchment that the ordinates hold [mm]."""
+    """Return the depth over the catchment that the ordinates hold [mm].
+
+    Warns of ordinates that miss more of the unit rainfall than the tolerance.
+    """
     seconds = convert(timestep_min, "min", "s")
-    depth_m = math.fsum(ordinates_m3s) * seconds / convert(area_km2, "km2", "m2")
-    return convert(depth_m, "m", "mm")
+    held_m3 = math.fsum(shape.ordinates_m3s) * seconds
+    volume = convert(held_m3 / convert(area_km2, "km2", "m2"), "m", "mm")
+    if abs(1.0 - volume) > _VOLUME_TOLERANCE_MM:
+        warnings.warn(
+            UhVolumeIncomplete(
+                volume_mm=volume,
+                lost_volume_mm=1.0 - volume,
+                end_min=float(shape.times_min[-1]),
+            ),
+            stacklevel=3,
+        )
+    return volume
 
 
 def uh_scs(
@@ -176,6 +195,7 @@ def uh_scs(
     return OperationOutput(result, notices)
 
 
+@takes_former_names("uh nash")
 def uh_nash(
     *,
     area_km2: float,
@@ -185,8 +205,8 @@ def uh_nash(
     lutz_centroid_length_km: float | None = None,
     lutz_slope_m_per_m: float | None = None,
     lutz_manning_n: float | None = None,
-    lutz_urban_pct: float | None = None,
-    lutz_forest_pct: float | None = None,
+    lutz_urban_percent: float | None = None,
+    lutz_forest_percent: float | None = None,
     urban_effective_precip_mm: float | None = None,
     urban_duration_h: float | None = None,
     urban_fraction: float | None = None,
@@ -198,8 +218,8 @@ def uh_nash(
 
     Give exactly one group of parameters: ``n`` with ``k_min`` (direct), the Lutz
     inputs (``lutz_length_km``, ``lutz_centroid_length_km``, ``lutz_slope_m_per_m``,
-    ``lutz_manning_n``; optionally ``lutz_urban_pct``, ``lutz_forest_pct``), or the
-    urban regression inputs (``urban_effective_precip_mm``, ``urban_duration_h``;
+    ``lutz_manning_n``; optionally ``lutz_urban_percent``, ``lutz_forest_percent``), or
+    the urban regression inputs (``urban_effective_precip_mm``, ``urban_duration_h``;
     optionally ``urban_fraction``).
 
     Parameters
@@ -216,14 +236,14 @@ def uh_nash(
         Mean slope of the main stream [m/m], > 0.
     lutz_manning_n : float, optional
         Manning roughness coefficient, > 0.
-    lutz_urban_pct, lutz_forest_pct : float, optional
+    lutz_urban_percent, lutz_forest_percent : float, optional
         Urbanized and forested share [%], 0-100, default 0.
     urban_effective_precip_mm : float, optional
         Total effective precipitation [mm], > 0.
     urban_duration_h : float, optional
         Effective rainfall duration [h], > 0.
     urban_fraction : float, optional
-        Urbanization index, 0 <= U < 1, default 0.
+        Fraction of impervious area, 0 <= U < 1, default 0.
     timestep_min : float, optional
         Time step [min], > 0, by default 5.
     rainfall_duration_min : float, optional
@@ -256,8 +276,8 @@ def uh_nash(
             "lutz_centroid_length_km": lutz_centroid_length_km,
             "lutz_slope_m_per_m": lutz_slope_m_per_m,
             "lutz_manning_n": lutz_manning_n,
-            "lutz_urban_pct": lutz_urban_pct,
-            "lutz_forest_pct": lutz_forest_pct,
+            "lutz_urban_percent": lutz_urban_percent,
+            "lutz_forest_percent": lutz_forest_percent,
             "urban_effective_precip_mm": urban_effective_precip_mm,
             "urban_duration_h": urban_duration_h,
             "urban_fraction": urban_fraction,
@@ -273,8 +293,8 @@ def uh_nash(
             "urban_regression": ("urban_effective_precip_mm", "urban_duration_h"),
         },
         extra={
-            "lutz_urban_pct": "lutz",
-            "lutz_forest_pct": "lutz",
+            "lutz_urban_percent": "lutz",
+            "lutz_forest_percent": "lutz",
             "urban_fraction": "urban_regression",
         },
     )
@@ -292,8 +312,8 @@ def uh_nash(
                 Lc_km=lutz_centroid_length_km,
                 slope=lutz_slope_m_per_m,
                 manning_n=lutz_manning_n,
-                urban_pct=lutz_urban_pct or 0.0,
-                forest_pct=lutz_forest_pct or 0.0,
+                urban_pct=lutz_urban_percent or 0.0,
+                forest_pct=lutz_forest_percent or 0.0,
                 area_km2=area_km2,
             )
         else:
@@ -312,16 +332,7 @@ def uh_nash(
             timestep_min=timestep_min,
             total_duration_min=total_duration_min,
         )
-        volume = _volume_mm(shape.ordinates_m3s, timestep_min, area_km2)
-        if abs(1.0 - volume) > _VOLUME_TOLERANCE_MM:
-            warnings.warn(
-                UhVolumeIncomplete(
-                    volume_mm=volume,
-                    lost_volume_mm=1.0 - volume,
-                    end_min=float(shape.times_min[-1]),
-                ),
-                stacklevel=2,
-            )
+        volume = _volume_mm(shape, timestep_min, area_km2)
     result = UhResult(
         model="nash",
         estimation=chosen,
@@ -416,6 +427,7 @@ def uh_clark(
         warn_if_outside(
             "clark", "timestep_min", timestep_min, scale=shape.time_to_peak_min
         )
+        _volume_mm(shape, timestep_min, area_km2)
     parameters = {"tc_min": reservoir.tc_min, "r_min": reservoir.r_min}
     if r_tc_ratio is not None:
         parameters["r_tc_ratio"] = r_tc_ratio
@@ -502,6 +514,7 @@ def uh_snyder(
         warn_if_outside(
             "snyder", "timestep_min", timestep_min, scale=shape.time_to_peak_min
         )
+        _volume_mm(shape, timestep_min, area_km2)
     result = UhResult(
         model="snyder",
         estimation="direct",

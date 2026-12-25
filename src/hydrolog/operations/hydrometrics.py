@@ -24,13 +24,16 @@ from szkarpawa import (
     OperationOutput,
     capture_warnings,
     cite,
+    year_bounds,
 )
 
+from hydrolog._former_names import takes_former_names
 from hydrolog.catalog.inputs import (
     HydroVariable,
     parse_dates,
     read_table,
     refuse_gaps,
+    refuse_other_quantity,
     unit_assumed_notice,
 )
 from hydrolog.catalog.notices import notice
@@ -43,7 +46,7 @@ from hydrolog.hydrometrics import (
     WaterLevelZones,
     rating_curve_plausibility,
 )
-from hydrolog.operations._analysis import check_years, load_valid_series, require_count
+from hydrolog.operations._analysis import load_valid_series, require_count
 from hydrolog.statistics._hydrological_year import hydrological_year
 
 __all__ = [
@@ -191,7 +194,7 @@ def _required_with_file(option: str) -> InvalidParameterError:
     """Error of a column option that is missing next to ``input_file``."""
     return InvalidParameterError(
         f"Option {option!r} is required with 'input_file'",
-        details={"option": option, "reason": "required"},
+        details={"option": option, "reason": "missing_option"},
     )
 
 
@@ -206,7 +209,7 @@ def _inline_numbers(
     if array.ndim != 1 or array.size == 0 or not np.all(np.isfinite(array)):
         raise InvalidParameterError(
             f"Option {option!r}: must be a non-empty list of finite numbers",
-            details={"option": option, "reason": "type"},
+            details={"option": option, "reason": "wrong_type"},
         )
     return array
 
@@ -237,13 +240,13 @@ def _rating_pairs(
     inline = water_levels is not None or discharges is not None or dates is not None
     if inline == (input_file is not None):
         raise InvalidParameterError(
-            "Give either inline 'water_levels' with 'discharges' or 'input_file' "
-            "with 'level_column' and 'discharge_column'",
+            "Give either inline 'water_levels' with 'discharges_m3_per_s' or "
+            "'input_file' with 'level_column' and 'discharge_column'",
             details={
                 "option": "input_file" if input_file is not None else "water_levels",
-                "reason": "one_of",
+                "reason": "one_of" if inline else "missing_option",
                 "groups": [
-                    ["water_levels", "discharges"],
+                    ["water_levels", "discharges_m3_per_s"],
                     ["input_file", "level_column", "discharge_column"],
                 ],
             },
@@ -261,6 +264,13 @@ def _rating_pairs(
         table = read_table(input_file)
         levels = table.numbers(level_column, option="level_column")
         level_unit = table.unit_for(level_column, "cm", option="level_column")
+        refuse_other_quantity(
+            level_unit,
+            "H",
+            option="level_column",
+            path=table.source,
+            column=table.resolve_column(level_column, option="level_column"),
+        )
         flows, declared = table.numbers_in(
             discharge_column, "m3/s", option="discharge_column"
         )
@@ -295,22 +305,23 @@ def _rating_pairs(
                     details={"option": option, "reason": "conflict"},
                 )
         if water_levels is None or discharges is None:
-            missing = "discharges" if discharges is None else "water_levels"
+            missing = "discharges_m3_per_s" if discharges is None else "water_levels"
             raise InvalidParameterError(
-                "Inline 'water_levels' and 'discharges' must be given together",
-                details={"option": missing, "reason": "required"},
+                "Inline 'water_levels' and 'discharges_m3_per_s' must be given "
+                "together",
+                details={"option": missing, "reason": "missing_option"},
             )
         levels = _inline_numbers("water_levels", water_levels)
-        flows = _inline_numbers("discharges", discharges)
+        flows = _inline_numbers("discharges_m3_per_s", discharges)
         if levels.shape != flows.shape:
             raise InvalidParameterError(
-                "water_levels and discharges must have the same length, got "
+                "water_levels and discharges_m3_per_s must have the same length, got "
                 f"{len(levels)} and {len(flows)}",
                 details={
-                    "option": "discharges",
+                    "option": "discharges_m3_per_s",
                     "reason": "length_mismatch",
                     "water_levels": len(levels),
-                    "discharges": len(flows),
+                    "discharges_m3_per_s": len(flows),
                 },
             )
         if dates is not None:
@@ -326,7 +337,7 @@ def _rating_pairs(
                     },
                 )
         refuse_gaps(levels, "H", option="water_levels", at=days)
-        refuse_gaps(flows, "Q", option="discharges", at=days)
+        refuse_gaps(flows, "Q", option="discharges_m3_per_s", at=days)
     keep = ~(np.isnan(levels) | np.isnan(flows))
     removed = int(keep.size - np.count_nonzero(keep))
     if removed:
@@ -434,10 +445,11 @@ def _rating_periods(
     return periods
 
 
+@takes_former_names("hydrometrics rating-curve")
 def hydrometrics_rating_curve(
     *,
     water_levels: Sequence[float] | None = None,
-    discharges: Sequence[float] | None = None,
+    discharges_m3_per_s: Sequence[float] | None = None,
     dates: Sequence[str] | None = None,
     input_file: str | os.PathLike[str] | None = None,
     level_column: str | None = None,
@@ -446,8 +458,7 @@ def hydrometrics_rating_curve(
     h0_initial: float | None = None,
     remove_outliers: bool = False,
     outlier_std: float = 2.0,
-    first_year: int | None = None,
-    last_year: int | None = None,
+    years: str | None = None,
     years_per_period: int | None = None,
     attribution: list[str] | None = None,
 ) -> OperationOutput:
@@ -467,8 +478,8 @@ def hydrometrics_rating_curve(
     pairs, the least of WMO-No. 1044 (sect. 1.5.1), give the notice
     ``outside_applicability`` of ``gaugings``.
 
-    Dated pairs (a daily series of H and Q) may be limited to the hydrological years
-    ``first_year`` to ``last_year``; with ``years_per_period`` the curve of each block
+    Dated pairs (a daily series of H and Q) may be limited to the hydrological
+    ``years``; with ``years_per_period`` the curve of each block
     of that many years is fitted too (a block with fewer than 30 pairs has no curve,
     nor one whose least squares have no minimum: ``reason``) and read at the median
     level and the median discharge of all the pairs, so that the shift of the curve
@@ -485,7 +496,7 @@ def hydrometrics_rating_curve(
     ----------
     water_levels : sequence of float, optional
         Inline water levels H (cm or m).
-    discharges : sequence of float, optional
+    discharges_m3_per_s : sequence of float, optional
         Inline discharges Q [m3/s], one per water level.
     dates : sequence of str, optional
         ISO dates of the inline pairs, one per pair.
@@ -507,8 +518,9 @@ def hydrometrics_rating_curve(
     outlier_std : float, optional
         Residual threshold of the outliers in standard deviations, positive, by
         default 2.0.
-    first_year, last_year : int, optional
-        First and last hydrological year of the pairs fitted; need dates.
+    years : str, optional
+        The hydrological years of the pairs fitted, ``"1991-2020"``, ``"1991-"``,
+        ``"-2020"`` or ``"2024"``; need dates.
     years_per_period : int, optional
         Also fit the curve of each block of this many hydrological years, at least 1;
         needs dates.
@@ -533,7 +545,7 @@ def hydrometrics_rating_curve(
     InvalidParameterError
         If the pairs are given inconsistently or differ in length, ``outlier_std`` is
         not positive, the years or periods are asked for without dates,
-        ``first_year`` is after ``last_year`` or ``years_per_period`` is below 1;
+        ``years`` are not one period or ``years_per_period`` is below 1;
         and the refusals of spec ``rating_curve_fit`` (``details.reason``
         ``precondition_failed``): a given ``h0_initial`` not below the lowest water
         level (``details.constraint`` ``start_below_levels``, ``details.option``
@@ -551,32 +563,35 @@ def hydrometrics_rating_curve(
             f"Option 'outlier_std': must be a positive number, got {outlier_std!r}",
             details={
                 "option": "outlier_std",
-                "reason": "exclusive_minimum",
+                "reason": "out_of_range",
                 "value": str(outlier_std),
             },
         )
-    check_years(first_year, last_year)
+    first_year, last_year = year_bounds(years)
     if years_per_period is not None and years_per_period < 1:
         raise InvalidParameterError(
             f"Option 'years_per_period': must be at least 1, got {years_per_period}",
-            details={"option": "years_per_period", "reason": "minimum", "minimum": 1},
+            details={
+                "option": "years_per_period",
+                "reason": "out_of_range",
+                "minimum": 1,
+            },
         )
     levels, flows, days, notices, level_unit = _rating_pairs(
         water_levels,
-        discharges,
+        discharges_m3_per_s,
         dates,
         input_file,
         level_column,
         discharge_column,
         date_column,
     )
-    years: NDArray[np.int_] | None = None
+    pair_years: NDArray[np.int_] | None = None
     if days is None:
         asked = [
             name
             for name, value in (
-                ("first_year", first_year),
-                ("last_year", last_year),
+                ("years", years),
                 ("years_per_period", years_per_period),
             )
             if value is not None
@@ -586,29 +601,29 @@ def hydrometrics_rating_curve(
                 f"Option {asked[0]!r} needs the dates of the pairs",
                 details={
                     "option": "dates" if input_file is None else "date_column",
-                    "reason": "required",
+                    "reason": "missing_option",
                 },
                 hint="Give the dates of the pairs (dates, or date_column of the file).",
             )
     else:
-        years = hydrological_year(days)
-        keep = np.ones(years.size, dtype=bool)
+        pair_years = hydrological_year(days)
+        keep = np.ones(pair_years.size, dtype=bool)
         if first_year is not None:
-            keep &= years >= first_year
+            keep &= pair_years >= first_year
         if last_year is not None:
-            keep &= years <= last_year
-        if years.size and not keep.any():
+            keep &= pair_years <= last_year
+        if pair_years.size and not keep.any():
             raise CalculationError(
                 f"No pair in the hydrological years {first_year} to {last_year}",
                 details={
                     "reason": "no_values_in_period",
                     "first_year": first_year,
                     "last_year": last_year,
-                    "available": [int(years.min()), int(years.max())],
+                    "available": [int(pair_years.min()), int(pair_years.max())],
                 },
                 hint="Choose hydrological years that the pairs cover.",
             )
-        levels, flows, years = levels[keep], flows[keep], years[keep]
+        levels, flows, pair_years = levels[keep], flows[keep], pair_years[keep]
     require_count(
         len(levels), _MIN_PAIRS, "Rating curve fitting", unit="measurement pairs"
     )
@@ -627,10 +642,10 @@ def hydrometrics_rating_curve(
         reasons = _implausibility(curve, levels)
         periods: list[RatingPeriod] | None = None
         reference: tuple[float, float] | None = None
-        if years_per_period is not None and years is not None:
+        if years_per_period is not None and pair_years is not None:
             reference = (float(np.median(levels)), float(np.median(flows)))
             periods = _rating_periods(
-                levels, flows, years, years_per_period, reference, fit
+                levels, flows, pair_years, years_per_period, reference, fit
             )
             unreached = [
                 f"{period.first_year}-{period.last_year}"
@@ -666,8 +681,8 @@ def hydrometrics_rating_curve(
             field.name: getattr(curve, field.name)
             for field in dataclasses.fields(curve)
         },
-        first_year=None if years is None else int(years.min()),
-        last_year=None if years is None else int(years.max()),
+        first_year=None if pair_years is None else int(pair_years.min()),
+        last_year=None if pair_years is None else int(pair_years.max()),
         periods=periods,
         reference_level=None if reference is None else reference[0],
         reference_discharge_m3s=None if reference is None else reference[1],
@@ -734,7 +749,7 @@ def hydrometrics_water_level_zones(
             f"Option 'bin_width': must be a positive number, got {bin_width!r}",
             details={
                 "option": "bin_width",
-                "reason": "exclusive_minimum",
+                "reason": "out_of_range",
                 "value": str(bin_width),
             },
         )
@@ -748,7 +763,7 @@ def hydrometrics_water_level_zones(
             f"{span:g} (more than {_MAX_BINS} classes)",
             details={
                 "option": "bin_width",
-                "reason": "minimum",
+                "reason": "out_of_range",
                 "minimum": span / _MAX_BINS,
                 "value": str(bin_width),
             },

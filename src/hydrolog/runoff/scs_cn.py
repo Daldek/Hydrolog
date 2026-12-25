@@ -118,7 +118,7 @@ _ATLAS_DEPTHS = Source(
 )
 _LAMBDA_USE = Source(
     citation="Hydrolog's command scs effective: the ratio 0.2 of the CN tables and "
-    "0.05 of Woodward et al. (2003), the two its catalog and GUI name",
+    "0.05 of Woodward et al. (2003), the two its catalog names",
     locator="catalog option ia_coefficient",
 )
 

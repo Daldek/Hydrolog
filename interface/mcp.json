@@ -45,8 +45,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -434,8 +434,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -797,8 +797,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -1203,8 +1203,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -1593,8 +1593,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -1962,8 +1962,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -2307,8 +2307,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -2659,8 +2659,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -2952,7 +2952,7 @@
         "readOnlyHint": true,
         "title": "Show the effective settings of the tool and the source of each."
       },
-      "description": "Show the effective settings of the tool and the source of each.\n\nReports each setting (`lang`, `log_level`, `data_dir`, `state_dir` and the server's) with its value and source (command line, environment, nogat.toml or default), the settings file, the key file each credential comes from (never its value) and the store root (none: the tool has no store). Use it to explain a setting; it changes nothing.\n\nRead `settings[].source` to see why a value applies. The tool has no store: `store` is null. A credential shows its `state` and `files`, the two places it is read from, never its value.",
+      "description": "Show the effective settings of the tool and the source of each.\n\nReports each setting (`lang`, `log_level`, `data_dir`, `state_dir` and the server's) with its value and source (command line, environment, nogat.toml or default), the settings file, the key file each credential comes from (never its value) and the store: its root, whether it exists and its size. Use it to explain a setting.\n\nRead `settings[].source` to see why a value applies. `store` is null for a tool without a store. A credential shows its `state` and `files`, the two places it is read from, never its value.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -2988,8 +2988,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -3327,18 +3327,18 @@
           {
             "area_km2": 45.0,
             "cn": 72,
-            "nash_k_min": 48.0,
-            "nash_n": 3.0,
-            "timestep_min": 10.0,
-            "uh_model": "nash",
-            "values": [
+            "depths_mm": [
               5.0,
               10.0,
               15.0,
               10.0,
               5.0,
               3.0
-            ]
+            ],
+            "nash_k_min": 48.0,
+            "nash_n": 3.0,
+            "timestep_min": 10.0,
+            "uh_model": "nash"
           },
           {
             "area_km2": 45.3,
@@ -3409,7 +3409,7 @@
             "type": "number"
           },
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -3448,6 +3448,15 @@
             "description": "Depth-duration curve of one probability for `euler_ii`: an object of duration [min] to depth [mm], e.g. `{\"5\": 8.48, \"10\": 12.16, ...}`; not decreasing, from the time step to `duration_min`. Durations between its points are interpolated linearly in ln D. The blocks are its increments in the order of the durations: the first in the peak interval, the next before it back to t = 0, the rest after it (as itwh does; for an IDF curve the increments sorted from the largest).",
             "type": "object"
           },
+          "depths_mm": {
+            "description": "A precipitation series instead of a design hyetograph: precipitation depths in consecutive steps of `timestep_min` [mm]; each >= 0.",
+            "items": {
+              "minimum": 0,
+              "type": "number"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
           "duration_min": {
             "description": "Rainfall duration [min]; > 0, not shorter than the time step and a whole number of steps: the hyetograph has `duration_min / timestep_min` steps and lasts the whole duration.",
             "exclusiveMinimum": 0,
@@ -3471,7 +3480,7 @@
             "type": "number"
           },
           "input_file": {
-            "description": "CSV or JSON file with the precipitation depths per step [mm] (instead of `values`).",
+            "description": "CSV or JSON file with the precipitation depths per step [mm] (instead of `depths_mm`).",
             "minLength": 1,
             "type": "string",
             "x-hydrolog-type": "path"
@@ -3562,15 +3571,6 @@
             "minLength": 1,
             "type": "string"
           },
-          "values": {
-            "description": "A precipitation series instead of a design hyetograph: precipitation depths in consecutive steps of `timestep_min` [mm]; each >= 0.",
-            "items": {
-              "minimum": 0,
-              "type": "number"
-            },
-            "minItems": 1,
-            "type": "array"
-          },
           "watershed": {
             "description": "Watershed parameters as a WatershedParameters object (only `area_km2` is required; `cn` and the fields of `tc_method`, e.g. `flow_path_length_km`, `flow_path_slope_m_per_m`, when tc is computed from the watershed; a missing one is `missing_field` naming the field in `details.option`). It supplies the area, the CN and the data for the time of concentration and for `nash_estimation`; the parameters of the Clark (R) and Snyder models and given Nash n and K are given explicitly. Give exactly one of these alternatives: `watershed` or `watershed_file` or `area_km2` + `cn`.",
             "type": "object"
@@ -3610,8 +3610,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -3916,7 +3916,7 @@
             "remove_outliers": true
           },
           {
-            "discharges": [
+            "discharges_m3_per_s": [
               1.05,
               3.4,
               6.32,
@@ -3939,7 +3939,7 @@
             ]
           },
           {
-            "discharges": [
+            "discharges_m3_per_s": [
               0.5,
               1.2,
               2.5,
@@ -3959,15 +3959,15 @@
           {
             "date_column": "date",
             "discharge_column": "Q",
-            "first_year": 2020,
             "input_file": "tests/fixtures/station_daily.csv",
             "level_column": "H",
+            "years": "2020-",
             "years_per_period": 2
           }
         ],
         "properties": {
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -3981,7 +3981,7 @@
             "type": "string"
           },
           "dates": {
-            "description": "Dates of the pairs in ISO format `YYYY-MM-DD`, as many as `water_levels`; needed by `first_year`, `last_year` and `years_per_period`.",
+            "description": "Dates of the pairs in ISO format `YYYY-MM-DD`, as many as `water_levels`; needed by `years` and `years_per_period`.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -3990,40 +3990,30 @@
             "type": "array"
           },
           "discharge_column": {
-            "description": "Name of the discharge column in `input_file` (e.g. `Q`; the name without the unit in square brackets is enough). The bracketed unit is converted to m³/s (`l/s`), one that does not convert refused; a column without one is taken as m³/s, with a warning. Give exactly one of these alternatives: `water_levels` + `discharges` or `input_file` + `level_column` + `discharge_column`.",
+            "description": "Name of the discharge column in `input_file` (e.g. `Q`; the name without the unit in square brackets is enough). The bracketed unit is converted to m³/s (`l/s`), one that does not convert refused; a column without one is taken as m³/s, with a warning. Give exactly one of these alternatives: `water_levels` + `discharges_m3_per_s` or `input_file` + `level_column` + `discharge_column`.",
             "minLength": 1,
             "type": "string"
           },
-          "discharges": {
-            "description": "Discharges Q measured at the levels `water_levels`. [m3/s] Give exactly one of these alternatives: `water_levels` + `discharges` or `input_file` + `level_column` + `discharge_column`.",
+          "discharges_m3_per_s": {
+            "description": "Discharges Q measured at the levels `water_levels`. [m3/s] Give exactly one of these alternatives: `water_levels` + `discharges_m3_per_s` or `input_file` + `level_column` + `discharge_column`.",
             "items": {
               "type": "number"
             },
             "minItems": 1,
             "type": "array"
           },
-          "first_year": {
-            "description": "First hydrological year of the period (Nov–Oct, named after the year in which it ends); by default the first year with a value. At least 30 years are recommended.",
-            "minimum": 1,
-            "type": "integer"
-          },
           "h0_initial": {
             "description": "Initial guess of H₀, the level of zero flow, in the unit of the levels; must be below the lowest observed level. Without this option it is chosen from the data (the lowest level minus 10 % of the range of the levels, at least one unit), also for negative levels.",
             "type": "number"
           },
           "input_file": {
-            "description": "CSV or JSON file with stage–discharge pairs (instead of the lists `water_levels` and `discharges`); the columns are named by `level_column` and `discharge_column`. Give exactly one of these alternatives: `water_levels` + `discharges` or `input_file` + `level_column` + `discharge_column`.",
+            "description": "CSV or JSON file with stage–discharge pairs (instead of the lists `water_levels` and `discharges_m3_per_s`); the columns are named by `level_column` and `discharge_column`. Give exactly one of these alternatives: `water_levels` + `discharges_m3_per_s` or `input_file` + `level_column` + `discharge_column`.",
             "minLength": 1,
             "type": "string",
             "x-hydrolog-type": "path"
           },
-          "last_year": {
-            "description": "Last hydrological year of the period; by default the last year with a value.",
-            "minimum": 1,
-            "type": "integer"
-          },
           "level_column": {
-            "description": "Name of the water level column in `input_file` (e.g. `H`; the name without the unit in square brackets is enough). Give exactly one of these alternatives: `water_levels` + `discharges` or `input_file` + `level_column` + `discharge_column`.",
+            "description": "Name of the water level column in `input_file` (e.g. `H`; the name without the unit in square brackets is enough). Give exactly one of these alternatives: `water_levels` + `discharges_m3_per_s` or `input_file` + `level_column` + `discharge_column`.",
             "minLength": 1,
             "type": "string"
           },
@@ -4039,12 +4029,17 @@
             "type": "boolean"
           },
           "water_levels": {
-            "description": "Water levels H of the successive discharge measurements (cm or m, as for `h0_initial`); as many as `discharges`. Give exactly one of these alternatives: `water_levels` + `discharges` or `input_file` + `level_column` + `discharge_column`.",
+            "description": "Water levels H of the successive discharge measurements (cm or m, as for `h0_initial`); as many as `discharges_m3_per_s`. Give exactly one of these alternatives: `water_levels` + `discharges_m3_per_s` or `input_file` + `level_column` + `discharge_column`.",
             "items": {
               "type": "number"
             },
             "minItems": 1,
             "type": "array"
+          },
+          "years": {
+            "description": "The hydrological years of the period (Nov–Oct, named after the year in which they end): `1991-2020`, `1991-`, `-2020` or `2024`; by default every year with a value. At least 30 years are recommended.",
+            "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
+            "type": "string"
           },
           "years_per_period": {
             "description": "Also fit the curve of each period of this many hydrological years (periods start at the years y with (y − 1) mod n = 0, e.g. 1951–1960); a period with fewer than 30 pairs has no curve. Needs dates.",
@@ -4080,8 +4075,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -4386,7 +4381,7 @@
         ],
         "properties": {
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -4448,8 +4443,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -4802,8 +4797,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -5188,8 +5183,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -5487,60 +5482,7 @@
         "additionalProperties": false,
         "examples": [
           {
-            "method": "arithmetic",
-            "stations": [
-              {
-                "name": "Balice",
-                "precipitation_mm": 31.2,
-                "x": 555500,
-                "y": 244300
-              },
-              {
-                "name": "Krzeszowice",
-                "precipitation_mm": 36.8,
-                "x": 545900,
-                "y": 249700
-              },
-              {
-                "name": "Skawina",
-                "precipitation_mm": 28.4,
-                "x": 562900,
-                "y": 229400
-              }
-            ]
-          },
-          {
-            "method": "thiessen",
-            "polygon_areas_km2": {
-              "Balice": 18.5,
-              "Krzeszowice": 14.2,
-              "Skawina": 12.6
-            },
-            "stations": [
-              {
-                "name": "Balice",
-                "precipitation_mm": 31.2,
-                "x": 555500,
-                "y": 244300
-              },
-              {
-                "name": "Krzeszowice",
-                "precipitation_mm": 36.8,
-                "x": 545900,
-                "y": 249700
-              },
-              {
-                "name": "Skawina",
-                "precipitation_mm": 28.4,
-                "x": 562900,
-                "y": 229400
-              }
-            ]
-          },
-          {
-            "method": "idw",
-            "power": 2.0,
-            "stations": [
+            "gauges": [
               {
                 "name": "Balice",
                 "precipitation_mm": 31.2,
@@ -5560,6 +5502,59 @@
                 "y": 229400
               }
             ],
+            "method": "arithmetic"
+          },
+          {
+            "gauges": [
+              {
+                "name": "Balice",
+                "precipitation_mm": 31.2,
+                "x": 555500,
+                "y": 244300
+              },
+              {
+                "name": "Krzeszowice",
+                "precipitation_mm": 36.8,
+                "x": 545900,
+                "y": 249700
+              },
+              {
+                "name": "Skawina",
+                "precipitation_mm": 28.4,
+                "x": 562900,
+                "y": 229400
+              }
+            ],
+            "method": "thiessen",
+            "polygon_areas_km2": {
+              "Balice": 18.5,
+              "Krzeszowice": 14.2,
+              "Skawina": 12.6
+            }
+          },
+          {
+            "gauges": [
+              {
+                "name": "Balice",
+                "precipitation_mm": 31.2,
+                "x": 555500,
+                "y": 244300
+              },
+              {
+                "name": "Krzeszowice",
+                "precipitation_mm": 36.8,
+                "x": 545900,
+                "y": 249700
+              },
+              {
+                "name": "Skawina",
+                "precipitation_mm": 28.4,
+                "x": 562900,
+                "y": 229400
+              }
+            ],
+            "method": "idw",
+            "power": 2.0,
             "target_x": 553000,
             "target_y": 240000
           },
@@ -5590,13 +5585,27 @@
             "type": "array"
           },
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
             },
             "minItems": 1,
             "type": "array"
+          },
+          "gauges": {
+            "description": "Precipitation gauges as objects `{\"name\": ..., \"x\": ..., \"y\": ..., \"precipitation_mm\": ...}` (optionally `elevation_m`); for arithmetic, thiessen and idw.",
+            "items": {
+              "type": "object"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "gauges_file": {
+            "description": "CSV file (header `name,x,y,precipitation_mm[,elevation_m]`) or JSON file with the gauges; alternative to `gauges`.",
+            "minLength": 1,
+            "type": "string",
+            "x-hydrolog-type": "path"
           },
           "grid_x": {
             "description": "For idw: X coordinates of grid points inside the watershed (the mean of the IDW values at the points); together with `grid_y` of the same length, instead of `target_x`/`target_y`.",
@@ -5647,20 +5656,6 @@
             "exclusiveMinimum": 0,
             "type": "number"
           },
-          "stations": {
-            "description": "Precipitation gauges as objects `{\"name\": ..., \"x\": ..., \"y\": ..., \"precipitation_mm\": ...}` (optionally `elevation_m`); for arithmetic, thiessen and idw.",
-            "items": {
-              "type": "object"
-            },
-            "minItems": 1,
-            "type": "array"
-          },
-          "stations_file": {
-            "description": "CSV file (header `name,x,y,precipitation_mm[,elevation_m]`) or JSON file with the gauges; alternative to `stations`.",
-            "minLength": 1,
-            "type": "string",
-            "x-hydrolog-type": "path"
-          },
           "target_x": {
             "description": "For idw: X coordinate of the target point (same unit as the gauge coordinates); together with `target_y`.",
             "type": "number"
@@ -5701,8 +5696,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -6027,7 +6022,7 @@
             "type": "number"
           },
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -6115,8 +6110,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -6426,13 +6421,7 @@
           {
             "area_km2": 45.0,
             "cn": 72,
-            "max_table_rows": 20,
-            "nash_k_min": 48.0,
-            "nash_n": 3.0,
-            "output": "raport.md",
-            "timestep_min": 10.0,
-            "uh_model": "nash",
-            "values": [
+            "depths_mm": [
               5.0,
               10.0,
               15.0,
@@ -6440,6 +6429,12 @@
               5.0,
               3.0
             ],
+            "max_table_rows": 20,
+            "nash_k_min": 48.0,
+            "nash_n": 3.0,
+            "output": "raport.md",
+            "timestep_min": 10.0,
+            "uh_model": "nash",
             "watershed_name": "Zlewnia testowa"
           },
           {
@@ -6473,7 +6468,7 @@
             "type": "number"
           },
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -6517,6 +6512,15 @@
             "description": "Depth-duration curve of one probability for `euler_ii`: an object of duration [min] to depth [mm], e.g. `{\"5\": 8.48, \"10\": 12.16, ...}`; not decreasing, from the time step to `duration_min`. Durations between its points are interpolated linearly in ln D. The blocks are its increments in the order of the durations: the first in the peak interval, the next before it back to t = 0, the rest after it (as itwh does; for an IDF curve the increments sorted from the largest).",
             "type": "object"
           },
+          "depths_mm": {
+            "description": "A precipitation series instead of a design hyetograph: precipitation depths in consecutive steps of `timestep_min` [mm]; each >= 0.",
+            "items": {
+              "minimum": 0,
+              "type": "number"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
           "duration_min": {
             "description": "Rainfall duration [min]; > 0, not shorter than the time step and a whole number of steps: the hyetograph has `duration_min / timestep_min` steps and lasts the whole duration.",
             "exclusiveMinimum": 0,
@@ -6555,7 +6559,7 @@
             "type": "boolean"
           },
           "input_file": {
-            "description": "CSV or JSON file with the precipitation depths per step [mm] (instead of `values`).",
+            "description": "CSV or JSON file with the precipitation depths per step [mm] (instead of `depths_mm`).",
             "minLength": 1,
             "type": "string",
             "x-hydrolog-type": "path"
@@ -6659,15 +6663,6 @@
             "minLength": 1,
             "type": "string"
           },
-          "values": {
-            "description": "A precipitation series instead of a design hyetograph: precipitation depths in consecutive steps of `timestep_min` [mm]; each >= 0.",
-            "items": {
-              "minimum": 0,
-              "type": "number"
-            },
-            "minItems": 1,
-            "type": "array"
-          },
           "watershed": {
             "description": "Watershed parameters as a WatershedParameters object (only `area_km2` is required; `cn` and the fields of `tc_method`, e.g. `flow_path_length_km`, `flow_path_slope_m_per_m`, when tc is computed from the watershed; a missing one is `missing_field` naming the field in `details.option`). It supplies the area, the CN and the data for the time of concentration and for `nash_estimation`; the parameters of the Clark (R) and Snyder models and given Nash n and K are given explicitly. Give exactly one of these alternatives: `watershed` or `watershed_file` or `area_km2` + `cn`.",
             "type": "object"
@@ -6712,8 +6707,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -7018,7 +7013,7 @@
           },
           {
             "celerity_m_per_s": 1.5,
-            "discharge_m3s": [
+            "discharge_m3_per_s": [
               5.0,
               20.0,
               60.0,
@@ -7042,7 +7037,7 @@
         ],
         "properties": {
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -7060,8 +7055,8 @@
             "description": "With `output`: plan without effects, return the target file and its action (`write`, `replace` or `conflict`) and write nothing. Without `output` there is nothing to plan and the result is computed as usual. Always true on this read-only server.",
             "type": "boolean"
           },
-          "discharge_m3s": {
-            "description": "Inflow discharge at each time [m3/s], not negative; as many values as `times_min`. Give exactly one of these alternatives: `times_min` + `discharge_m3s` or `input_file`.",
+          "discharge_m3_per_s": {
+            "description": "Inflow discharge at each time [m3/s], not negative; as many values as `times_min`. Give exactly one of these alternatives: `times_min` + `discharge_m3_per_s` or `input_file`.",
             "items": {
               "minimum": 0,
               "type": "number"
@@ -7079,13 +7074,13 @@
             "description": "Replace the `output` file if it exists; without it nothing is overwritten. Ignored on this read-only server.",
             "type": "boolean"
           },
-          "initial_outflow_m3s": {
+          "initial_outflow_m3_per_s": {
             "description": "Outflow at the first ordinate [m3/s], not negative; default the first inflow ordinate (steady state).",
             "minimum": 0,
             "type": "number"
           },
           "input_file": {
-            "description": "CSV file (comma or semicolon, header row) or JSON file with the inflow hydrograph: the `output` of a `route` command, or any table with a time and a discharge column. The columns are named by `time_column` and `value_column`. Give exactly one of these alternatives: `times_min` + `discharge_m3s` or `input_file`.",
+            "description": "CSV file (comma or semicolon, header row) or JSON file with the inflow hydrograph: the `output` of a `route` command, or any table with a time and a discharge column. The columns are named by `time_column` and `value_column`. Give exactly one of these alternatives: `times_min` + `discharge_m3_per_s` or `input_file`.",
             "minLength": 1,
             "type": "string",
             "x-hydrolog-type": "path"
@@ -7118,7 +7113,7 @@
             "type": "string"
           },
           "times_min": {
-            "description": "Times of the inflow ordinates [min], strictly increasing at a regular step (at least two). Give long hydrographs in `input_file`. Use with `discharge_m3s`. Give exactly one of these alternatives: `times_min` + `discharge_m3s` or `input_file`.",
+            "description": "Times of the inflow ordinates [min], strictly increasing at a regular step (at least two). Give long hydrographs in `input_file`. Use with `discharge_m3_per_s`. Give exactly one of these alternatives: `times_min` + `discharge_m3_per_s` or `input_file`.",
             "items": {
               "type": "number"
             },
@@ -7162,8 +7157,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -7466,7 +7461,7 @@
             "output": "outflow.csv"
           },
           {
-            "discharge_m3s": [
+            "discharge_m3_per_s": [
               0,
               10,
               40,
@@ -7491,7 +7486,7 @@
         ],
         "properties": {
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -7504,8 +7499,8 @@
             "description": "With `output`: plan without effects, return the target file and its action (`write`, `replace` or `conflict`) and write nothing. Without `output` there is nothing to plan and the result is computed as usual. Always true on this read-only server.",
             "type": "boolean"
           },
-          "discharge_m3s": {
-            "description": "Inflow discharge at each time [m3/s], not negative; as many values as `times_min`. Give exactly one of these alternatives: `times_min` + `discharge_m3s` or `input_file`.",
+          "discharge_m3_per_s": {
+            "description": "Inflow discharge at each time [m3/s], not negative; as many values as `times_min`. Give exactly one of these alternatives: `times_min` + `discharge_m3_per_s` or `input_file`.",
             "items": {
               "minimum": 0,
               "type": "number"
@@ -7523,13 +7518,13 @@
             "description": "Replace the `output` file if it exists; without it nothing is overwritten. Ignored on this read-only server.",
             "type": "boolean"
           },
-          "initial_outflow_m3s": {
+          "initial_outflow_m3_per_s": {
             "description": "Outflow at the first ordinate [m3/s], not negative; default the first inflow ordinate (steady state).",
             "minimum": 0,
             "type": "number"
           },
           "input_file": {
-            "description": "CSV file (comma or semicolon, header row) or JSON file with the inflow hydrograph: the `output` of a `route` command, or any table with a time and a discharge column. The columns are named by `time_column` and `value_column`. Give exactly one of these alternatives: `times_min` + `discharge_m3s` or `input_file`.",
+            "description": "CSV file (comma or semicolon, header row) or JSON file with the inflow hydrograph: the `output` of a `route` command, or any table with a time and a discharge column. The columns are named by `time_column` and `value_column`. Give exactly one of these alternatives: `times_min` + `discharge_m3_per_s` or `input_file`.",
             "minLength": 1,
             "type": "string",
             "x-hydrolog-type": "path"
@@ -7552,7 +7547,7 @@
             "type": "string"
           },
           "times_min": {
-            "description": "Times of the inflow ordinates [min], strictly increasing at a regular step (at least two). Give long hydrographs in `input_file`. Use with `discharge_m3s`. Give exactly one of these alternatives: `times_min` + `discharge_m3s` or `input_file`.",
+            "description": "Times of the inflow ordinates [min], strictly increasing at a regular step (at least two). Give long hydrographs in `input_file`. Use with `discharge_m3_per_s`. Give exactly one of these alternatives: `times_min` + `discharge_m3_per_s` or `input_file`.",
             "items": {
               "type": "number"
             },
@@ -7596,8 +7591,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -7889,7 +7884,7 @@
         "readOnlyHint": true,
         "title": "Route a hydrograph through a reservoir with a storage-outflow table (level pool)."
       },
-      "description": "Route a hydrograph through a reservoir with a storage-outflow table (level pool).\n\nLevel-pool routing (modified Puls, NEH-630 ch. 17) through a reservoir or reach given by a storage-outflow table, inline (`storage_m3`, `outflow_m3s`, `stage_m`) or `rating_file`; `subreaches` sets sub-reaches. A step above 2·min(dS/dO)/subreaches is divided. Returns peaks, volumes, balance and the series.\n\nGive the table inline or as `rating_file`, rows rising from the lowest state. A flood beyond the table is `table_exceeded`, never an extrapolation. Read `notices`: `timestep_refined` is a divided time step.",
+      "description": "Route a hydrograph through a reservoir with a storage-outflow table (level pool).\n\nLevel-pool routing (modified Puls, NEH-630 ch. 17) through a reservoir or reach given by a storage-outflow table, inline (`storage_m3`, `outflow_m3_per_s`, `stage_m`) or `rating_file`; `subreaches` sets sub-reaches. A step above 2·min(dS/dO)/subreaches is divided. Returns peaks, volumes, balance, series.\n\nGive the table inline or as `rating_file`, rows rising from the lowest state. A flood beyond the table is `table_exceeded`, never an extrapolation. Read `notices`: `timestep_refined` is a divided time step.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -7900,7 +7895,7 @@
             "rating_file": "tests/fixtures/pond_rating.csv"
           },
           {
-            "discharge_m3s": [
+            "discharge_m3_per_s": [
               0,
               10,
               40,
@@ -7910,7 +7905,7 @@
               10,
               0
             ],
-            "outflow_m3s": [
+            "outflow_m3_per_s": [
               0,
               10,
               40,
@@ -7942,7 +7937,7 @@
         ],
         "properties": {
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -7955,8 +7950,8 @@
             "description": "With `output`: plan without effects, return the target file and its action (`write`, `replace` or `conflict`) and write nothing. Without `output` there is nothing to plan and the result is computed as usual. Always true on this read-only server.",
             "type": "boolean"
           },
-          "discharge_m3s": {
-            "description": "Inflow discharge at each time [m3/s], not negative; as many values as `times_min`. Give exactly one of these alternatives: `times_min` + `discharge_m3s` or `input_file`.",
+          "discharge_m3_per_s": {
+            "description": "Inflow discharge at each time [m3/s], not negative; as many values as `times_min`. Give exactly one of these alternatives: `times_min` + `discharge_m3_per_s` or `input_file`.",
             "items": {
               "minimum": 0,
               "type": "number"
@@ -7974,18 +7969,18 @@
             "description": "Replace the `output` file if it exists; without it nothing is overwritten. Ignored on this read-only server.",
             "type": "boolean"
           },
-          "initial_outflow_m3s": {
+          "initial_outflow_m3_per_s": {
             "description": "Outflow at the first ordinate [m3/s], not negative; default the first inflow ordinate (steady state).",
             "minimum": 0,
             "type": "number"
           },
           "input_file": {
-            "description": "CSV file (comma or semicolon, header row) or JSON file with the inflow hydrograph: the `output` of a `route` command, or any table with a time and a discharge column. The columns are named by `time_column` and `value_column`. Give exactly one of these alternatives: `times_min` + `discharge_m3s` or `input_file`.",
+            "description": "CSV file (comma or semicolon, header row) or JSON file with the inflow hydrograph: the `output` of a `route` command, or any table with a time and a discharge column. The columns are named by `time_column` and `value_column`. Give exactly one of these alternatives: `times_min` + `discharge_m3_per_s` or `input_file`.",
             "minLength": 1,
             "type": "string",
             "x-hydrolog-type": "path"
           },
-          "outflow_m3s": {
+          "outflow_m3_per_s": {
             "description": "Outflow of each row of the table [m3/s], not decreasing, not negative; 0 below a crest. As many values as `storage_m3`.",
             "items": {
               "minimum": 0,
@@ -8016,7 +8011,7 @@
             "type": "array"
           },
           "storage_m3": {
-            "description": "Storage of each row of the table [m3], not decreasing, not negative; from the lowest state. With `outflow_m3s`, instead of `rating_file`.",
+            "description": "Storage of each row of the table [m3], not decreasing, not negative; from the lowest state. With `outflow_m3_per_s`, instead of `rating_file`.",
             "items": {
               "minimum": 0,
               "type": "number"
@@ -8036,7 +8031,7 @@
             "type": "string"
           },
           "times_min": {
-            "description": "Times of the inflow ordinates [min], strictly increasing at a regular step (at least two). Give long hydrographs in `input_file`. Use with `discharge_m3s`. Give exactly one of these alternatives: `times_min` + `discharge_m3s` or `input_file`.",
+            "description": "Times of the inflow ordinates [min], strictly increasing at a regular step (at least two). Give long hydrographs in `input_file`. Use with `discharge_m3_per_s`. Give exactly one of these alternatives: `times_min` + `discharge_m3_per_s` or `input_file`.",
             "items": {
               "type": "number"
             },
@@ -8077,8 +8072,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -8370,7 +8365,7 @@
         "readOnlyHint": true,
         "title": "Route a hydrograph by Muskingum: storage K[XI + (1-X)O] over sub-reaches."
       },
-      "description": "Route a hydrograph by Muskingum: storage K[XI + (1-X)O] over sub-reaches.\n\nMuskingum routing (as in HEC-HMS): S = K[X I + (1-X) O] over `subreaches` equal sub-reaches of K/N. Default N = K/step; the weights must stay non-negative, |2KX| <= step <= 2K(1-X), else the step is divided (`substeps_added`). Returns peaks, volumes, balance and the series.\n\nGive the hydrograph inline or as `input_file`, at a regular step. `x` is 0 (linear reservoir) to 0.5 (no attenuation); more `subreaches` attenuate less. A `subreaches` outside the window is `unstable_timestep`; the error gives the window.",
+      "description": "Route a hydrograph by Muskingum: storage K[XI + (1-X)O] over sub-reaches.\n\nMuskingum routing (as in HEC-HMS): S = K[X I + (1-X) O] over `subreaches` equal sub-reaches of K/N. Default N = K/step; the weights must stay non-negative, |2KX| <= step <= 2K(1-X), else the step is divided (`substeps_added`). Returns peaks, volumes, balance and the series.\n\nGive the hydrograph inline or as `input_file`, at a regular step. `muskingum_x` is 0 (linear reservoir) to 0.5 (no attenuation); more `subreaches` attenuate less. A `subreaches` outside the window is `unstable_timestep`; the error gives the window.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -8378,11 +8373,11 @@
           {
             "input_file": "tests/fixtures/flood_inflow.csv",
             "k_min": 40.0,
-            "output": "outflow.csv",
-            "x": 0.2
+            "muskingum_x": 0.2,
+            "output": "outflow.csv"
           },
           {
-            "discharge_m3s": [
+            "discharge_m3_per_s": [
               100,
               300,
               680,
@@ -8396,6 +8391,7 @@
             ],
             "extend_min": 0,
             "k_min": 1200.0,
+            "muskingum_x": 0.25,
             "subreaches": 1,
             "times_min": [
               720,
@@ -8408,13 +8404,12 @@
               5760,
               6480,
               7200
-            ],
-            "x": 0.25
+            ]
           }
         ],
         "properties": {
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -8427,8 +8422,8 @@
             "description": "With `output`: plan without effects, return the target file and its action (`write`, `replace` or `conflict`) and write nothing. Without `output` there is nothing to plan and the result is computed as usual. Always true on this read-only server.",
             "type": "boolean"
           },
-          "discharge_m3s": {
-            "description": "Inflow discharge at each time [m3/s], not negative; as many values as `times_min`. Give exactly one of these alternatives: `times_min` + `discharge_m3s` or `input_file`.",
+          "discharge_m3_per_s": {
+            "description": "Inflow discharge at each time [m3/s], not negative; as many values as `times_min`. Give exactly one of these alternatives: `times_min` + `discharge_m3_per_s` or `input_file`.",
             "items": {
               "minimum": 0,
               "type": "number"
@@ -8446,13 +8441,13 @@
             "description": "Replace the `output` file if it exists; without it nothing is overwritten. Ignored on this read-only server.",
             "type": "boolean"
           },
-          "initial_outflow_m3s": {
+          "initial_outflow_m3_per_s": {
             "description": "Outflow at the first ordinate [m3/s], not negative; default the first inflow ordinate (steady state).",
             "minimum": 0,
             "type": "number"
           },
           "input_file": {
-            "description": "CSV file (comma or semicolon, header row) or JSON file with the inflow hydrograph: the `output` of a `route` command, or any table with a time and a discharge column. The columns are named by `time_column` and `value_column`. Give exactly one of these alternatives: `times_min` + `discharge_m3s` or `input_file`.",
+            "description": "CSV file (comma or semicolon, header row) or JSON file with the inflow hydrograph: the `output` of a `route` command, or any table with a time and a discharge column. The columns are named by `time_column` and `value_column`. Give exactly one of these alternatives: `times_min` + `discharge_m3_per_s` or `input_file`.",
             "minLength": 1,
             "type": "string",
             "x-hydrolog-type": "path"
@@ -8460,6 +8455,12 @@
           "k_min": {
             "description": "Travel time K of the reach [min]; > 0 (about the reach length divided by the flood-wave celerity).",
             "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "muskingum_x": {
+            "description": "Weighting factor X, 0 to 0.5: 0 is a linear reservoir (maximum attenuation), 0.5 passes the wave on without attenuation.",
+            "maximum": 0.5,
+            "minimum": 0,
             "type": "number"
           },
           "output": {
@@ -8480,7 +8481,7 @@
             "type": "string"
           },
           "times_min": {
-            "description": "Times of the inflow ordinates [min], strictly increasing at a regular step (at least two). Give long hydrographs in `input_file`. Use with `discharge_m3s`. Give exactly one of these alternatives: `times_min` + `discharge_m3s` or `input_file`.",
+            "description": "Times of the inflow ordinates [min], strictly increasing at a regular step (at least two). Give long hydrographs in `input_file`. Use with `discharge_m3_per_s`. Give exactly one of these alternatives: `times_min` + `discharge_m3_per_s` or `input_file`.",
             "items": {
               "type": "number"
             },
@@ -8491,17 +8492,11 @@
             "description": "Name of the discharge column [m3/s] in `input_file`; default `discharge_m3s`.",
             "minLength": 1,
             "type": "string"
-          },
-          "x": {
-            "description": "Weighting factor X, 0 to 0.5: 0 is a linear reservoir (maximum attenuation), 0.5 passes the wave on without attenuation.",
-            "maximum": 0.5,
-            "minimum": 0,
-            "type": "number"
           }
         },
         "required": [
           "k_min",
-          "x"
+          "muskingum_x"
         ],
         "type": "object"
       },
@@ -8531,8 +8526,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -8824,7 +8819,7 @@
         "readOnlyHint": true,
         "title": "Route a hydrograph by Muskingum-Cunge: K and X from the celerity, width and slope of the reach."
       },
-      "description": "Route a hydrograph by Muskingum-Cunge: K and X from the celerity, width and slope of the reach.\n\nMuskingum-Cunge with constant coefficients (NRCS NEH-630 ch. 17): K = dx/c, X = (1 - Q/(T S0 c dx))/2 over ceil(L/dx_c) steps, X may be negative. Q is the inflow peak unless `reference_discharge_m3s` is given.\n\nGive one group: `manning_n` with `bottom_width_m`, or `celerity_m_per_s` with `top_width_m`. Read `notices`: `subreaches_adjusted`, `substeps_added`, `timestep_refined`, `accuracy_limit`; `diffusion_dominated` (a reach without a grid, routed as linear reservoirs: `parameters.scheme`).",
+      "description": "Route a hydrograph by Muskingum-Cunge: K and X from the celerity, width and slope of the reach.\n\nMuskingum-Cunge with constant coefficients (NRCS NEH-630 ch. 17): K = dx/c, X = (1 - Q/(T S0 c dx))/2 over ceil(L/dx_c) steps, X may be negative. Q is the inflow peak unless `reference_discharge_m3_per_s` is given.\n\nGive one group: `manning_n` with `bottom_width_m`, or `celerity_m_per_s` with `top_width_m`. Read `notices`: `subreaches_adjusted`, `substeps_added`, `timestep_refined`, `accuracy_limit`; `diffusion_dominated` (a reach without a grid, routed as linear reservoirs: `parameters.scheme`).",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -8840,7 +8835,7 @@
           },
           {
             "celerity_m_per_s": 1.0,
-            "discharge_m3s": [
+            "discharge_m3_per_s": [
               4.0,
               4.61,
               6.41,
@@ -8901,7 +8896,7 @@
         ],
         "properties": {
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -8924,8 +8919,8 @@
             "description": "With `output`: plan without effects, return the target file and its action (`write`, `replace` or `conflict`) and write nothing. Without `output` there is nothing to plan and the result is computed as usual. Always true on this read-only server.",
             "type": "boolean"
           },
-          "discharge_m3s": {
-            "description": "Inflow discharge at each time [m3/s], not negative; as many values as `times_min`. Give exactly one of these alternatives: `times_min` + `discharge_m3s` or `input_file`.",
+          "discharge_m3_per_s": {
+            "description": "Inflow discharge at each time [m3/s], not negative; as many values as `times_min`. Give exactly one of these alternatives: `times_min` + `discharge_m3_per_s` or `input_file`.",
             "items": {
               "minimum": 0,
               "type": "number"
@@ -8943,13 +8938,13 @@
             "description": "Replace the `output` file if it exists; without it nothing is overwritten. Ignored on this read-only server.",
             "type": "boolean"
           },
-          "initial_outflow_m3s": {
+          "initial_outflow_m3_per_s": {
             "description": "Outflow at the first ordinate [m3/s], not negative; default the first inflow ordinate (steady state).",
             "minimum": 0,
             "type": "number"
           },
           "input_file": {
-            "description": "CSV file (comma or semicolon, header row) or JSON file with the inflow hydrograph: the `output` of a `route` command, or any table with a time and a discharge column. The columns are named by `time_column` and `value_column`. Give exactly one of these alternatives: `times_min` + `discharge_m3s` or `input_file`.",
+            "description": "CSV file (comma or semicolon, header row) or JSON file with the inflow hydrograph: the `output` of a `route` command, or any table with a time and a discharge column. The columns are named by `time_column` and `value_column`. Give exactly one of these alternatives: `times_min` + `discharge_m3_per_s` or `input_file`.",
             "minLength": 1,
             "type": "string",
             "x-hydrolog-type": "path"
@@ -8971,7 +8966,7 @@
             "x-hydrolog-type": "path",
             "x-hydrolog-writes": true
           },
-          "reference_discharge_m3s": {
+          "reference_discharge_m3_per_s": {
             "description": "Reference discharge [m3/s] at which the celerity and the width are taken; > 0; default the inflow peak.",
             "exclusiveMinimum": 0,
             "type": "number"
@@ -8992,7 +8987,7 @@
             "type": "string"
           },
           "times_min": {
-            "description": "Times of the inflow ordinates [min], strictly increasing at a regular step (at least two). Give long hydrographs in `input_file`. Use with `discharge_m3s`. Give exactly one of these alternatives: `times_min` + `discharge_m3s` or `input_file`.",
+            "description": "Times of the inflow ordinates [min], strictly increasing at a regular step (at least two). Give long hydrographs in `input_file`. Use with `discharge_m3_per_s`. Give exactly one of these alternatives: `times_min` + `discharge_m3_per_s` or `input_file`.",
             "items": {
               "type": "number"
             },
@@ -9042,8 +9037,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -9335,7 +9330,7 @@
         "readOnlyHint": true,
         "title": "Route hydrographs down a river network: catchments, reaches, reservoirs, junctions."
       },
-      "description": "Route hydrographs down a river network: catchments, reaches, reservoirs, junctions.\n\nRoutes subcatchment discharges down reaches (lag, Muskingum, Muskingum-Cunge, cascade, level pool), reservoirs and junctions to one outlet. The network is a document `hydrolog-network/1`; discharges are inline, in `inflows_file` or made from rain. Gives peaks and volumes per node.\n\nGive `network` or `network_file`; a `rating_file` lies beside the file. `output_dir` writes `hydrolog_node-hydrograph_<id>.csv` per node (`nodes` selects), `schematic` an SVG map; `check` plans both. Notices begin with the node id.",
+      "description": "Route hydrographs down a river network: catchments, reaches, reservoirs, junctions.\n\nRoutes subcatchment discharges down reaches (lag, Muskingum, Muskingum-Cunge, cascade, level pool), reservoirs and junctions to one outlet. The network is `hydrolog-network/1`; discharges are inline, in `inflows_file` or made from rain. Gives peaks and volumes per node.\n\nGive `network` or `network_file`; a `rating_file` lies beside the file. `output_dir` writes `hydrolog_node-hydrograph_<id>.csv` per node (`nodes` selects), `schematic_output` an SVG map; `check` plans both. Notices begin with the node id.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -9597,7 +9592,7 @@
               ],
               "schema": "hydrolog-network/1"
             },
-            "schematic": "network.svg"
+            "schematic_output": "network.svg"
           },
           {
             "include_schematic": true,
@@ -9688,7 +9683,7 @@
         ],
         "properties": {
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -9698,17 +9693,17 @@
           },
           "check": {
             "default": true,
-            "description": "With `output_dir` or `schematic`: plan without effects, return each file with its action (`write`, `replace` or `conflict`) and write nothing. Without them there is nothing to plan and the result is computed as usual. Always true on this read-only server.",
+            "description": "With `output_dir` or `schematic_output`: plan without effects, return each file with its action (`write`, `replace` or `conflict`) and write nothing. Without them there is nothing to plan and the result is computed as usual. Always true on this read-only server.",
             "type": "boolean"
           },
           "force": {
             "default": false,
-            "description": "Replace the `hydrolog_node-hydrograph_<id>.csv` files that exist in `output_dir` and the `schematic` file if it exists; without it nothing is overwritten. Ignored on this read-only server.",
+            "description": "Replace the `hydrolog_node-hydrograph_<id>.csv` files that exist in `output_dir` and the `schematic_output` file if it exists; without it nothing is overwritten. Ignored on this read-only server.",
             "type": "boolean"
           },
           "include_schematic": {
             "default": false,
-            "description": "Return the schematic of the network in the result: `schematic` holds the document `hydrolog-network-schematic/1` and `schematic_svg` the SVG drawing, the one `schematic` writes (with the providers' lines under it), whether or not a file is written. It writes nothing itself, so a server, which takes no path, serves it too.",
+            "description": "Return the schematic of the network in the result: `schematic` holds the document `hydrolog-network-schematic/1` and `schematic_svg` the SVG drawing, the one `schematic_output` writes (with the providers' lines under it), whether or not a file is written. It writes nothing itself, so a server, which takes no path, serves it too.",
             "type": "boolean"
           },
           "inflows_file": {
@@ -9718,7 +9713,7 @@
             "x-hydrolog-type": "path"
           },
           "main_stem": {
-            "description": "Ids of the nodes that the main stem of the schematic must pass (the head of the main river, or points along it); they must lie on one path to the outlet. By default the stem follows, from the outlet, the branch that drains the larger area (without areas: that has more nodes). Only with `schematic` or `include_schematic`.",
+            "description": "Ids of the nodes that the main stem of the schematic must pass (the head of the main river, or points along it); they must lie on one path to the outlet. By default the stem follows, from the outlet, the branch that drains the larger area (without areas: that has more nodes). Only with `schematic_output` or `include_schematic`.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -9727,7 +9722,7 @@
             "type": "array"
           },
           "network": {
-            "description": "The network inline, as a JSON object `hydrolog-network/1`: `schema`, `name`, `timestep_min`, `rainfall` (the rain of the subcatchments that have none of their own) and `nodes`, a list of nodes with `id` (part of the file name `hydrolog_node-hydrograph_<id>.csv`; not con, prn, aux, nul, com1-9, lpt1-9), `type` (subcatchment, reach, reservoir, junction, outlet) and `from` (the ids of the nodes upstream). A subcatchment has `times_min` with `discharge_m3s`, or a `value_column` of `inflows_file` (default its `id`), or makes its own hydrograph: `watershed` (WatershedParameters as in `hydrograph generate`), `runoff` (`model` curve-number with the options of `hydrograph generate`: `tc_min` or `tc_method`, `uh_model`, `ia_coefficient`, `amc`...) and `rainfall` (`kind` design: `hyetograph_type`, `total_mm`, `duration_min` and the shape; or series: `depths_mm`, `timestep_min`); a reach has `method` (lag, muskingum, muskingum-cunge, cascade, level-pool) and the options of `route <method>`, a reservoir those of `route level-pool`, both also `initial_outflow_m3s` and `extend_min`; a junction adds the nodes that flow into it; there is exactly one outlet. An inline network names no files: a `rating_file` needs `network_file`. Give exactly one of these alternatives: `network` or `network_file`.",
+            "description": "The network inline, as a JSON object `hydrolog-network/1`: `schema`, `name`, `timestep_min`, `rainfall` (the rain of the subcatchments that have none of their own) and `nodes`, a list of nodes with `id` (part of the file name `hydrolog_node-hydrograph_<id>.csv`; not con, prn, aux, nul, com1-9, lpt1-9), `type` (subcatchment, reach, reservoir, junction, outlet) and `from` (the ids of the nodes upstream). A subcatchment has `times_min` with `discharge_m3s`, or a `value_column` of `inflows_file` (default its `id`), or makes its own hydrograph: `watershed` (WatershedParameters as in `hydrograph generate`), `runoff` (`model` curve-number with the options of `hydrograph generate`: `tc_min` or `tc_method`, `uh_model`, `ia_coefficient`, `amc`...) and `rainfall` (`kind` design: `hyetograph_type`, `total_mm`, `duration_min` and the shape; or series: `depths_mm`, `timestep_min`); a reach has `method` (lag, muskingum, muskingum-cunge, cascade, level-pool) and the options of `route <method>`, a reservoir those of `route level-pool` (here named `x`, `outflow_m3s` and `reference_discharge_m3s`), both also `initial_outflow_m3s` and `extend_min`; a junction adds the nodes that flow into it; there is exactly one outlet. An inline network names no files: a `rating_file` needs `network_file`. Give exactly one of these alternatives: `network` or `network_file`.",
             "type": "object"
           },
           "network_file": {
@@ -9752,7 +9747,7 @@
             "x-hydrolog-type": "path",
             "x-hydrolog-writes": true
           },
-          "schematic": {
+          "schematic_output": {
             "description": "SVG file to write with the schematic of the network in the style of a metro map: the main stem straight, the tributaries joining it at 45 degrees on alternating sides, each node with its id and, after the run, its peak (Qp), time to peak (tp) and volume (V). With it the result holds the document `hydrolog-network-schematic/1` as `schematic` (nodes on a grid, polylines of the edges, the parameters and values of each node), from which an application draws the same picture. It shows every node (`nodes` does not narrow it). An existing file is replaced only with `force`; it must not be an input file. The server is read-only (started without `--allow-writes`): nothing is written, the call only plans.",
             "minLength": 1,
             "type": "string",
@@ -9793,8 +9788,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -10086,7 +10081,7 @@
         "readOnlyHint": true,
         "title": "Lay a river network out as a schematic in the style of a metro map, without routing it."
       },
-      "description": "Lay a river network out as a schematic in the style of a metro map, without routing it.\n\nReads a network `hydrolog-network/1` as `route network` does and returns its schematic `hydrolog-network-schematic/1`: nodes on a grid, the lines, polylines of the edges and the given parameters of each node, without values. Routes nothing and writes no file.\n\nGive `network` or `network_file`; subcatchments that read a file need `inflows_file`. The layout is that of `route network` with `schematic`; run it for the values. `structure_only` lays out a draft by its ids, types and links alone.",
+      "description": "Lay a river network out as a schematic in the style of a metro map, without routing it.\n\nReads a network `hydrolog-network/1` as `route network` does and returns its schematic `hydrolog-network-schematic/1`: nodes on a grid, the lines, polylines of the edges and the given parameters of each node, without values. Routes nothing and writes no file.\n\nGive `network` or `network_file`; subcatchments that read a file need `inflows_file`. The layout is that of `route network` with `schematic_output`; run it for the values. `structure_only` lays out a draft by its ids, types and links alone.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -10233,7 +10228,7 @@
             "type": "array"
           },
           "network": {
-            "description": "The network inline, as a JSON object `hydrolog-network/1`: `schema`, `name`, `timestep_min`, `rainfall` (the rain of the subcatchments that have none of their own) and `nodes`, a list of nodes with `id` (part of the file name `hydrolog_node-hydrograph_<id>.csv`; not con, prn, aux, nul, com1-9, lpt1-9), `type` (subcatchment, reach, reservoir, junction, outlet) and `from` (the ids of the nodes upstream). A subcatchment has `times_min` with `discharge_m3s`, or a `value_column` of `inflows_file` (default its `id`), or makes its own hydrograph: `watershed` (WatershedParameters as in `hydrograph generate`), `runoff` (`model` curve-number with the options of `hydrograph generate`: `tc_min` or `tc_method`, `uh_model`, `ia_coefficient`, `amc`...) and `rainfall` (`kind` design: `hyetograph_type`, `total_mm`, `duration_min` and the shape; or series: `depths_mm`, `timestep_min`); a reach has `method` (lag, muskingum, muskingum-cunge, cascade, level-pool) and the options of `route <method>`, a reservoir those of `route level-pool`, both also `initial_outflow_m3s` and `extend_min`; a junction adds the nodes that flow into it; there is exactly one outlet. An inline network names no files: a `rating_file` needs `network_file`. Give exactly one of these alternatives: `network` or `network_file`.",
+            "description": "The network inline, as a JSON object `hydrolog-network/1`: `schema`, `name`, `timestep_min`, `rainfall` (the rain of the subcatchments that have none of their own) and `nodes`, a list of nodes with `id` (part of the file name `hydrolog_node-hydrograph_<id>.csv`; not con, prn, aux, nul, com1-9, lpt1-9), `type` (subcatchment, reach, reservoir, junction, outlet) and `from` (the ids of the nodes upstream). A subcatchment has `times_min` with `discharge_m3s`, or a `value_column` of `inflows_file` (default its `id`), or makes its own hydrograph: `watershed` (WatershedParameters as in `hydrograph generate`), `runoff` (`model` curve-number with the options of `hydrograph generate`: `tc_min` or `tc_method`, `uh_model`, `ia_coefficient`, `amc`...) and `rainfall` (`kind` design: `hyetograph_type`, `total_mm`, `duration_min` and the shape; or series: `depths_mm`, `timestep_min`); a reach has `method` (lag, muskingum, muskingum-cunge, cascade, level-pool) and the options of `route <method>`, a reservoir those of `route level-pool` (here named `x`, `outflow_m3s` and `reference_discharge_m3s`), both also `initial_outflow_m3s` and `extend_min`; a junction adds the nodes that flow into it; there is exactly one outlet. An inline network names no files: a `rating_file` needs `network_file`. Give exactly one of these alternatives: `network` or `network_file`.",
             "type": "object"
           },
           "network_file": {
@@ -10281,8 +10276,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -10574,7 +10569,7 @@
         "readOnlyHint": true,
         "title": "Compute effective precipitation by the SCS-CN method from a total or a hyetograph."
       },
-      "description": "Compute effective precipitation by the SCS-CN method from a total or a hyetograph.\n\nSCS-CN effective precipitation from `precipitation_mm` or a series (`values`, `input_file`); CN is for AMC II, `amc` adjusts it. Not for CN lookup or weighting (`cn lookup`, `cn weighted`) or the hydrograph (`hydrograph generate`). Standard Ia = 0.2·S.\n\nGive exactly one of precipitation_mm, values, input_file. Pass CN for AMC II; amc adjusts it. Check `notices` for a non-standard ia_coefficient.",
+      "description": "Compute effective precipitation by the SCS-CN method from a total or a hyetograph.\n\nSCS-CN effective precipitation from `precipitation_mm` or a series (`depths_mm`, `input_file`); CN is for AMC II, `amc` adjusts it. Not for CN lookup or weighting (`cn lookup`, `cn weighted`) or the hydrograph (`hydrograph generate`). Standard Ia = 0.2·S.\n\nGive exactly one of precipitation_mm, depths_mm, input_file. Pass CN for AMC II; amc adjusts it. Check `notices` for a non-standard ia_coefficient.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -10590,7 +10585,7 @@
           },
           {
             "cn": 72,
-            "values": [
+            "depths_mm": [
               2.5,
               5.0,
               12.5,
@@ -10613,7 +10608,7 @@
             "type": "string"
           },
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -10627,6 +10622,15 @@
             "minimum": 1,
             "type": "number"
           },
+          "depths_mm": {
+            "description": "Precipitation depths in consecutive time steps (hyetograph) [mm]; each >= 0. Give exactly one of these alternatives: `precipitation_mm` or `depths_mm` or `input_file`.",
+            "items": {
+              "minimum": 0,
+              "type": "number"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
           "ia_coefficient": {
             "default": 0.2,
             "description": "Initial abstraction ratio λ (Ia = λ·S), 0 < λ <= 1; default 0.2 (the standard value the CN tables are calibrated for).",
@@ -10635,13 +10639,13 @@
             "type": "number"
           },
           "input_file": {
-            "description": "CSV file (comma or semicolon, header row) or JSON file with precipitation depths per step [mm], also a `hydrolog-series/1` (its values). Give exactly one of these alternatives: `precipitation_mm` or `values` or `input_file`.",
+            "description": "CSV file (comma or semicolon, header row) or JSON file with precipitation depths per step [mm], also a `hydrolog-series/1` (its values). Give exactly one of these alternatives: `precipitation_mm` or `depths_mm` or `input_file`.",
             "minLength": 1,
             "type": "string",
             "x-hydrolog-type": "path"
           },
           "precipitation_mm": {
-            "description": "Total precipitation depth [mm]; >= 0. Give exactly one of these alternatives: `precipitation_mm` or `values` or `input_file`.",
+            "description": "Total precipitation depth [mm]; >= 0. Give exactly one of these alternatives: `precipitation_mm` or `depths_mm` or `input_file`.",
             "minimum": 0,
             "type": "number"
           },
@@ -10649,15 +10653,6 @@
             "description": "File column holding the precipitation depths; may be omitted for a one-column file (the name may omit the `[mm]` unit).",
             "minLength": 1,
             "type": "string"
-          },
-          "values": {
-            "description": "Precipitation depths in consecutive time steps (hyetograph) [mm]; each >= 0. Give exactly one of these alternatives: `precipitation_mm` or `values` or `input_file`.",
-            "items": {
-              "minimum": 0,
-              "type": "number"
-            },
-            "minItems": 1,
-            "type": "array"
           }
         },
         "required": [
@@ -10691,8 +10686,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -10990,10 +10985,10 @@
         "additionalProperties": false,
         "examples": [
           {
-            "clay_path": "tests/fixtures/hsg_clay.tif",
+            "clay_file": "tests/fixtures/hsg_clay.tif",
             "output": "hsg.tif",
-            "sand_path": "tests/fixtures/hsg_sand.tif",
-            "silt_path": "tests/fixtures/hsg_silt.tif"
+            "sand_file": "tests/fixtures/hsg_sand.tif",
+            "silt_file": "tests/fixtures/hsg_silt.tif"
           }
         ],
         "properties": {
@@ -11002,7 +10997,7 @@
             "description": "Plan without effects: return the target file and its action (`write`, `replace` or `conflict`) and write nothing. Always true on this read-only server.",
             "type": "boolean"
           },
-          "clay_path": {
+          "clay_file": {
             "description": "Clay amount raster (first band), e.g. from SoilGrids.",
             "minLength": 1,
             "type": "string",
@@ -11020,23 +11015,23 @@
             "x-hydrolog-type": "path",
             "x-hydrolog-writes": true
           },
-          "sand_path": {
-            "description": "Sand amount raster (first band), on the same grid as `clay_path`.",
+          "sand_file": {
+            "description": "Sand amount raster (first band), on the same grid as `clay_file`.",
             "minLength": 1,
             "type": "string",
             "x-hydrolog-type": "path"
           },
-          "silt_path": {
-            "description": "Silt amount raster (first band), on the same grid as `clay_path`.",
+          "silt_file": {
+            "description": "Silt amount raster (first band), on the same grid as `clay_file`.",
             "minLength": 1,
             "type": "string",
             "x-hydrolog-type": "path"
           }
         },
         "required": [
-          "clay_path",
-          "sand_path",
-          "silt_path",
+          "clay_file",
+          "sand_file",
+          "silt_file",
           "output"
         ],
         "type": "object"
@@ -11067,8 +11062,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -11360,13 +11355,13 @@
         "readOnlyHint": true,
         "title": "Compute areas and shares of the HSG groups A-D from an HSG raster."
       },
-      "description": "Compute areas and shares of the HSG groups A-D from an HSG raster.\n\nCount cells, area [m2, ha] and share [%] of each group in an HSG raster (`soil hsg` or Kartograf), optionally inside `bbox`. The areas are true areas (on the ellipsoid) in every projection, the weights of `cn weighted`. Needs [raster]; a box outside the raster adds a warning to `notices`.\n\nGive `bbox_crs` when `bbox` is not in the raster CRS. Read `notices` for a box outside the raster. Use `groups` areas as weights in `cn weighted`.",
+      "description": "Compute areas and shares of the HSG groups A-D from an HSG raster.\n\nCount cells, area [m2, ha] and share [%] of each group in an HSG raster (`soil hsg` or Kartograf), optionally inside `bbox`. The areas are true areas (on the ellipsoid) in every projection, the weights of `cn weighted`. Needs [raster]; a box outside the raster adds a warning to `notices`.\n\nGive `crs` with `bbox`. Read `notices` for a box outside the raster. Use `groups` areas as weights in `cn weighted`.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
         "examples": [
           {
-            "hsg_path": "tests/fixtures/hsg_result.tif"
+            "hsg_file": "tests/fixtures/hsg_result.tif"
           },
           {
             "bbox": [
@@ -11375,8 +11370,8 @@
               501250.0,
               600000.0
             ],
-            "bbox_crs": "EPSG:2180",
-            "hsg_path": "tests/fixtures/hsg_result.tif"
+            "crs": "EPSG:2180",
+            "hsg_file": "tests/fixtures/hsg_result.tif"
           }
         ],
         "properties": {
@@ -11388,12 +11383,12 @@
             "minItems": 1,
             "type": "array"
           },
-          "bbox_crs": {
-            "description": "CRS of `bbox`, e.g. `EPSG:2180`; default: the CRS of the raster. Needs `bbox`.",
+          "crs": {
+            "description": "CRS of `bbox`, e.g. `EPSG:2180`; give it whenever you give `bbox`. Without it `bbox` is for now in the CRS of the raster, with a warning.",
             "minLength": 1,
             "type": "string"
           },
-          "hsg_path": {
+          "hsg_file": {
             "description": "HSG raster (GeoTIFF): codes 1–4 = A–D, 0 = no data; e.g. the result of `soil hsg`.",
             "minLength": 1,
             "type": "string",
@@ -11401,7 +11396,7 @@
           }
         },
         "required": [
-          "hsg_path"
+          "hsg_file"
         ],
         "type": "object"
       },
@@ -11431,8 +11426,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -11790,8 +11785,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -12103,7 +12098,7 @@
             "type": "number"
           },
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -12125,21 +12120,11 @@
             "minItems": 1,
             "type": "array"
           },
-          "first_year": {
-            "description": "First hydrological year of the period (Nov–Oct, named after the year in which it ends); by default the first year with a value. At least 30 years are recommended.",
-            "minimum": 1,
-            "type": "integer"
-          },
           "input_file": {
             "description": "CSV file (comma or semicolon, header row) or JSON file with the series, e.g. an Obserwator series export. The columns are named by `value_column` and `date_column`. A station's series `hydrolog-series/1`, alone or in Archiwista's hand-off `nogat-handoff/1`, has the columns `date` (daily values) or `year` (annual values) and its variable (e.g. `Q`). Give exactly one of these alternatives: `values` + `dates` or `input_file` + `value_column` + `date_column`.",
             "minLength": 1,
             "type": "string",
             "x-hydrolog-type": "path"
-          },
-          "last_year": {
-            "description": "Last hydrological year of the period; by default the last year with a value.",
-            "minimum": 1,
-            "type": "integer"
           },
           "passes": {
             "default": 3,
@@ -12164,6 +12149,11 @@
             },
             "minItems": 1,
             "type": "array"
+          },
+          "years": {
+            "description": "The hydrological years of the period (Nov–Oct, named after the year in which they end): `1991-2020`, `1991-`, `-2020` or `2024`; by default every year with a value. At least 30 years are recommended.",
+            "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
+            "type": "string"
           }
         },
         "type": "object"
@@ -12194,8 +12184,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -12487,7 +12477,7 @@
         "readOnlyHint": true,
         "title": "Compute first- and second-degree characteristic values (WQ…NQ, WWQ…NNQ)"
       },
-      "description": "Compute first- and second-degree characteristic values (WQ…NQ, WWQ…NNQ)\n\nFirst degree: min, mean and max of each hydrological year (Nov–Oct) and half-year; second degree: their highest, mean, median and lowest over the period (WWQ…NNQ, WWW…NNW). A daily series gives extremes of daily values, milder than IMGW-PIB's, of years that count. Flood quantiles: `statystyk series frequency`.\n\nGive a daily series with dates, or `half_year_file` for IMGW-PIB's values. The period is the whole record unless `first_year`/`last_year` are given. Read `notices` and `labels`; results are in the series' unit.",
+      "description": "Compute first- and second-degree characteristic values (WQ…NQ, WWQ…NNQ)\n\nFirst degree: min, mean and max of each hydrological year (Nov–Oct) and half-year; second degree: their highest, mean, median and lowest over the period (WWQ…NNQ, WWW…NNW). A daily series gives extremes of daily values, milder than IMGW-PIB's, of years that count. Flood quantiles: `statystyk series frequency`.\n\nGive a daily series with dates, or `half_year_file` for IMGW-PIB's values. The period is the whole record unless `years` are given. Read `notices` and `labels`; results are in the series' unit.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -12505,11 +12495,10 @@
           },
           {
             "date_column": "date",
-            "first_year": 2020,
             "input_file": "tests/fixtures/station_daily.csv",
-            "last_year": 2023,
             "parameter": "H",
-            "value_column": "H"
+            "value_column": "H",
+            "years": "2020-2023"
           },
           {
             "half_year_file": "tests/fixtures/station_half_years.csv",
@@ -12518,7 +12507,7 @@
         ],
         "properties": {
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -12540,11 +12529,6 @@
             "minItems": 1,
             "type": "array"
           },
-          "first_year": {
-            "description": "First hydrological year of the period (Nov–Oct, named after the year in which it ends); by default the first year with a value. At least 30 years are recommended.",
-            "minimum": 1,
-            "type": "integer"
-          },
           "half_year_file": {
             "description": "Obserwator's export of IMGW-PIB's half-year and annual characteristics (`pl.imgw.hydro_semiannual`, CSV or JSON) instead of a daily series: the columns `year`, `period` (winter, summer, annual) and `<P>_min`, `<P>_mean`, `<P>_max` with the dates `<P>_min_start`, `<P>_max_start` of the variable `parameter`. Give exactly one of these alternatives: `values` + `dates` or `input_file` + `value_column` + `date_column` or `half_year_file` or `half_years`.",
             "minLength": 1,
@@ -12564,11 +12548,6 @@
             "minLength": 1,
             "type": "string",
             "x-hydrolog-type": "path"
-          },
-          "last_year": {
-            "description": "Last hydrological year of the period; by default the last year with a value.",
-            "minimum": 1,
-            "type": "integer"
           },
           "min_year_days": {
             "default": 300,
@@ -12599,6 +12578,11 @@
             },
             "minItems": 1,
             "type": "array"
+          },
+          "years": {
+            "description": "The hydrological years of the period (Nov–Oct, named after the year in which they end): `1991-2020`, `1991-`, `-2020` or `2024`; by default every year with a value. At least 30 years are recommended.",
+            "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
+            "type": "string"
           }
         },
         "type": "object"
@@ -12629,8 +12613,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -12930,7 +12914,7 @@
           {
             "date_column": "date",
             "input_file": "tests/fixtures/daily_flows_15y.csv",
-            "return_periods": [
+            "return_periods_years": [
               2,
               10,
               50
@@ -12943,7 +12927,7 @@
               0.68
             ],
             "half_year_file": "tests/fixtures/station_half_years_15y.csv",
-            "return_periods": [
+            "return_periods_years": [
               2,
               10
             ]
@@ -12951,7 +12935,7 @@
         ],
         "properties": {
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -12994,11 +12978,6 @@
             "minItems": 1,
             "type": "array"
           },
-          "first_year": {
-            "description": "First hydrological year of the period (Nov–Oct, named after the year in which it ends); by default the first year with a value. At least 30 years are recommended.",
-            "minimum": 1,
-            "type": "integer"
-          },
           "half_year_file": {
             "description": "Obserwator's export of IMGW-PIB's half-year and annual characteristics (`pl.imgw.hydro_semiannual`, CSV or JSON) instead of a daily series: the columns `year`, `period` (winter, summer, annual) and `<P>_min`, `<P>_mean`, `<P>_max` with the dates `<P>_min_start`, `<P>_max_start` of the variable `parameter`. Give exactly one of these alternatives: `values` + `dates` or `input_file` + `value_column` + `date_column` or `half_year_file` or `half_years`.",
             "minLength": 1,
@@ -13019,11 +12998,6 @@
             "type": "string",
             "x-hydrolog-type": "path"
           },
-          "last_year": {
-            "description": "Last hydrological year of the period; by default the last year with a value.",
-            "minimum": 1,
-            "type": "integer"
-          },
           "min_year_days": {
             "default": 300,
             "description": "The least number of days with a value of a hydrological year of a daily series that has annual values. The default 300 is Statystyk's own limit, wider than those in use (329 to 350). 366 asks for every day: when a maximum must be known to be the highest of its year (KZGW 2017), or as in IMGW-PIB's characteristics. A year that the record begins or ends inside never has them.",
@@ -13040,7 +13014,7 @@
             ],
             "type": "string"
           },
-          "return_periods": {
+          "return_periods_years": {
             "default": [
               2.0,
               5.0,
@@ -13051,7 +13025,7 @@
               500.0,
               1000.0
             ],
-            "description": "Return periods T [years], each greater than 1; default 2, 5, 10, 20, 50, 100, 500, 1000.",
+            "description": "Return periods T [years], each greater than 1; default 2, 5, 10, 20, 50, 100, 500, 1000. [a]",
             "items": {
               "exclusiveMinimum": 1,
               "type": "number"
@@ -13071,6 +13045,11 @@
             },
             "minItems": 1,
             "type": "array"
+          },
+          "years": {
+            "description": "The hydrological years of the period (Nov–Oct, named after the year in which they end): `1991-2020`, `1991-`, `-2020` or `2024`; by default every year with a value. At least 30 years are recommended.",
+            "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
+            "type": "string"
           }
         },
         "type": "object"
@@ -13101,8 +13080,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -13416,7 +13395,7 @@
         ],
         "properties": {
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -13444,21 +13423,11 @@
             "exclusiveMinimum": 0,
             "type": "number"
           },
-          "first_year": {
-            "description": "First hydrological year of the period (Nov–Oct, named after the year in which it ends); by default the first year with a value. At least 30 years are recommended.",
-            "minimum": 1,
-            "type": "integer"
-          },
           "input_file": {
             "description": "CSV file (comma or semicolon, header row) or JSON file with the series, e.g. an Obserwator series export. The columns are named by `value_column` and `date_column`. A station's series `hydrolog-series/1`, alone or in Archiwista's hand-off `nogat-handoff/1`, has the columns `date` (daily values) or `year` (annual values) and its variable (e.g. `Q`). Give exactly one of these alternatives: `values` + `dates` or `input_file` + `value_column` + `date_column`.",
             "minLength": 1,
             "type": "string",
             "x-hydrolog-type": "path"
-          },
-          "last_year": {
-            "description": "Last hydrological year of the period; by default the last year with a value.",
-            "minimum": 1,
-            "type": "integer"
           },
           "max_gap_days": {
             "default": 4,
@@ -13515,6 +13484,11 @@
             },
             "minItems": 1,
             "type": "array"
+          },
+          "years": {
+            "description": "The hydrological years of the period (Nov–Oct, named after the year in which they end): `1991-2020`, `1991-`, `-2020` or `2024`; by default every year with a value. At least 30 years are recommended.",
+            "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
+            "type": "string"
           }
         },
         "type": "object"
@@ -13545,8 +13519,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -13851,7 +13825,7 @@
         ],
         "properties": {
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -13873,21 +13847,11 @@
             "minItems": 1,
             "type": "array"
           },
-          "first_year": {
-            "description": "First hydrological year of the period (Nov–Oct, named after the year in which it ends); by default the first year with a value. At least 30 years are recommended.",
-            "minimum": 1,
-            "type": "integer"
-          },
           "input_file": {
             "description": "CSV file (comma or semicolon, header row) or JSON file with the series, e.g. an Obserwator series export. The columns are named by `value_column` and `date_column`. A station's series `hydrolog-series/1`, alone or in Archiwista's hand-off `nogat-handoff/1`, has the columns `date` (daily values) or `year` (annual values) and its variable (e.g. `Q`). Give exactly one of these alternatives: `values` + `dates` or `input_file` + `value_column` + `date_column`.",
             "minLength": 1,
             "type": "string",
             "x-hydrolog-type": "path"
-          },
-          "last_year": {
-            "description": "Last hydrological year of the period; by default the last year with a value.",
-            "minimum": 1,
-            "type": "integer"
           },
           "min_year_days": {
             "default": 300,
@@ -13908,6 +13872,11 @@
             },
             "minItems": 1,
             "type": "array"
+          },
+          "years": {
+            "description": "The hydrological years of the period (Nov–Oct, named after the year in which they end): `1991-2020`, `1991-`, `-2020` or `2024`; by default every year with a value. At least 30 years are recommended.",
+            "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
+            "type": "string"
           }
         },
         "type": "object"
@@ -13938,8 +13907,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -14245,7 +14214,7 @@
         ],
         "properties": {
           "attribution": {
-            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line a JSON array. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
+            "description": "Attribution lines of the providers of the data in the other options (Nogat DEV-20), e.g. the lines of the source of a design depth you type, or the `attribution` and `terms_notice` of the hand-off a series came from; on the command line one line per flag. The result's `attribution` and `terms_notice` and the files the command writes carry them, with the lines the providers' terms add once data are processed. An input file's lines are read without it.",
             "items": {
               "minLength": 1,
               "type": "string"
@@ -14272,21 +14241,11 @@
             "minItems": 1,
             "type": "array"
           },
-          "first_year": {
-            "description": "First hydrological year of the period (Nov–Oct, named after the year in which it ends); by default the first year with a value. At least 30 years are recommended.",
-            "minimum": 1,
-            "type": "integer"
-          },
           "input_file": {
             "description": "CSV file (comma or semicolon, header row) or JSON file with the series, e.g. an Obserwator series export. The columns are named by `value_column` and `date_column`. A station's series `hydrolog-series/1`, alone or in Archiwista's hand-off `nogat-handoff/1`, has the columns `date` (daily values) or `year` (annual values) and its variable (e.g. `Q`). Give exactly one of these alternatives: `values` + `dates` or `input_file` + `value_column` + `date_column`.",
             "minLength": 1,
             "type": "string",
             "x-hydrolog-type": "path"
-          },
-          "last_year": {
-            "description": "Last hydrological year of the period; by default the last year with a value.",
-            "minimum": 1,
-            "type": "integer"
           },
           "value_column": {
             "description": "Name of the value column in `input_file`; the name without the unit in square brackets is enough (`Q` finds `Q [m3/s]`). A command that computes in a unit of its own converts the bracketed unit (`l/s` to m³/s), refuses one that does not convert, and takes a column without one in its unit, with a warning. Give exactly one of these alternatives: `values` + `dates` or `input_file` + `value_column` + `date_column`.",
@@ -14300,6 +14259,11 @@
             },
             "minItems": 1,
             "type": "array"
+          },
+          "years": {
+            "description": "The hydrological years of the period (Nov–Oct, named after the year in which they end): `1991-2020`, `1991-`, `-2020` or `2024`; by default every year with a value. At least 30 years are recommended.",
+            "pattern": "^(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4})(?:,(?:[0-9]{1,4}(?:-[0-9]{0,4})?|-[0-9]{1,4}))*$",
+            "type": "string"
           }
         },
         "type": "object"
@@ -14330,8 +14294,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -14685,8 +14649,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -15039,8 +15003,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -15393,8 +15357,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -15761,8 +15725,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -16108,8 +16072,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -16463,8 +16427,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -16830,8 +16794,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -17210,8 +17174,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -17503,7 +17467,7 @@
         "readOnlyHint": true,
         "title": "Compute the Nash cascade unit hydrograph from n and K, the Lutz method or urban regression."
       },
-      "description": "Compute the Nash cascade unit hydrograph from n and K, the Lutz method or urban regression.\n\nNash (1957) cascade of linear reservoirs, unit hydrograph in m3/s per mm. Give exactly one parameter group: `n` + `k_min`, Lutz (ungauged catchments) or urban regression. Not for tc-based shapes (`uh scs`, `uh clark`).\n\nGive exactly one of the three parameter groups; other options are rejected. Lutz needs lutz_centroid_length_km <= lutz_length_km. Lutz needs lutz_urban_pct + lutz_forest_pct <= 100. Check `notices` in the result.",
+      "description": "Compute the Nash cascade unit hydrograph from n and K, the Lutz method or urban regression.\n\nNash (1957) cascade of linear reservoirs, unit hydrograph in m3/s per mm. Give exactly one parameter group: `n` + `k_min`, Lutz (ungauged catchments) or urban regression. Not for tc-based shapes (`uh scs`, `uh clark`).\n\nGive exactly one of the three parameter groups; other options are rejected. Lutz needs lutz_centroid_length_km <= lutz_length_km. Lutz needs lutz_urban_percent + lutz_forest_percent <= 100. Check `notices` in the result.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
@@ -17517,11 +17481,11 @@
           {
             "area_km2": 45.0,
             "lutz_centroid_length_km": 4.5,
-            "lutz_forest_pct": 30.0,
+            "lutz_forest_percent": 30.0,
             "lutz_length_km": 8.2,
             "lutz_manning_n": 0.035,
             "lutz_slope_m_per_m": 0.023,
-            "lutz_urban_pct": 5.0
+            "lutz_urban_percent": 5.0
           },
           {
             "area_km2": 1.3,
@@ -17547,7 +17511,7 @@
             "exclusiveMinimum": 0,
             "type": "number"
           },
-          "lutz_forest_pct": {
+          "lutz_forest_percent": {
             "description": "Lutz: share of forested area W [%]; 0-100; default 0.",
             "maximum": 100,
             "minimum": 0,
@@ -17568,7 +17532,7 @@
             "exclusiveMinimum": 0,
             "type": "number"
           },
-          "lutz_urban_pct": {
+          "lutz_urban_percent": {
             "description": "Lutz: share of urbanized area U [%]; 0-100; default 0.",
             "maximum": 100,
             "minimum": 0,
@@ -17606,7 +17570,7 @@
             "type": "number"
           },
           "urban_fraction": {
-            "description": "Urban regression: urbanization index U [-] (built-up share of the area, 0 <= U < 1); default 0.",
+            "description": "Urban regression: fraction of impervious area U [-], not the share of built-up land; 0 <= U < 1; default 0.",
             "maximum": 1,
             "minimum": 0,
             "type": "number"
@@ -17643,8 +17607,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -17997,8 +17961,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -18387,8 +18351,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {
@@ -18716,8 +18680,8 @@
             ]
           },
           "command_name": {
-            "description": "`<group> <verb>` as typed in the CLI; `server` and `jobs` are reserved and never a group (AGI-6.1)",
-            "pattern": "^(?!(server|jobs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
+            "description": "`<group> <verb>` as typed in the CLI; `server` and `docs` are reserved and never a group; `jobs` is one of an `app` alone, which the checker's NC-CLI holds, since a document does not name its project's profile (AGI-6.1)",
+            "pattern": "^(?!(server|docs) )[a-z][a-z0-9-]* [a-z][a-z0-9-]*$",
             "type": "string"
           },
           "computation_version": {

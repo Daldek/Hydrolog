@@ -97,8 +97,8 @@ _PRINCIPLES: Final[tuple[str, ...]] = (
 )
 # What each code of the error registry means for an agent.
 _ERROR_ADVICE: Final[Mapping[str, str]] = {
-    "validation_error": "wrong or missing option: fix `details.option` (`hint`)",
-    "not_found": "unknown command (`details.suggestions`) or input file",
+    "validation_error": "wrong or missing option, unknown command: see `hint`",
+    "not_found": "a missing input file (`path_missing`)",
     "conflict": "output file exists: another `output` or `force`",
     "missing_dependency": "optional extra missing: install it (`hint`)",
     "data_error": "malformed input file: see `details.path`, `details.reason`",
@@ -178,7 +178,7 @@ _FLOWS: Final[tuple[Flow, ...]] = (
                     "input_file": _SERIES,
                     "value_column": "Q",
                     "date_column": "date",
-                    "return_periods": [10, 50, 100],
+                    "return_periods_years": [10, 50, 100],
                 },
             ),
         ),
@@ -194,7 +194,7 @@ _FLOWS: Final[tuple[Flow, ...]] = (
                 external=(
                     "kartograf soil download --property clay --depth 0-5cm "
                     "--stat mean --bbox 626000,480000,628000,482000 "
-                    "--bbox-crs EPSG:2180 --output-dir /data/kartograf --json"
+                    "--crs EPSG:2180 --output-dir /data/kartograf --json"
                 ),
             ),
             Step(
@@ -202,9 +202,9 @@ _FLOWS: Final[tuple[Flow, ...]] = (
                 "of one grid (CRS, extent, size).",
                 "soil hsg",
                 {
-                    "clay_path": _SOILGRIDS.format("clay"),
-                    "sand_path": _SOILGRIDS.format("sand"),
-                    "silt_path": _SOILGRIDS.format("silt"),
+                    "clay_file": _SOILGRIDS.format("clay"),
+                    "sand_file": _SOILGRIDS.format("sand"),
+                    "silt_file": _SOILGRIDS.format("silt"),
                     "output": _HSG,
                 },
             ),
@@ -212,7 +212,7 @@ _FLOWS: Final[tuple[Flow, ...]] = (
                 "area (`area_ha`) and share of each group (`groups.A` ... `groups.D`) "
                 "and the `nodata` cells.",
                 "soil hsg-stats",
-                {"hsg_path": _HSG},
+                {"hsg_file": _HSG},
             ),
             Step(
                 "area-weighted CN (`result.cn`): a part is a CN (`cn list`, `cn "
@@ -243,7 +243,7 @@ _BLOCK_COMMANDS: Final[tuple[tuple[str, Mapping[str, object]], ...]] = (
         {"input_file": _SERIES, "value_column": "Q", "date_column": "date"},
     ),
     ("report generate", {**_HYDROGRAPH, "output": _REPORT, "check": True}),
-    ("soil hsg-stats", {"hsg_path": _HSG}),
+    ("soil hsg-stats", {"hsg_file": _HSG}),
 )
 
 GUIDE: Final = Guide(

@@ -48,7 +48,7 @@ class TestTheFileAndTheDocument:
     def test_the_drawing_is_the_svg_of_the_document_the_result_returns(self, tmp_path):
         target = tmp_path / "net.svg"
 
-        output = route_network(network=confluence(), schematic=target)
+        output = route_network(network=confluence(), schematic_output=target)
 
         drawn = output.result.schematic  # type: ignore[union-attr]
         text = target.read_text(encoding="utf-8")
@@ -60,7 +60,9 @@ class TestTheFileAndTheDocument:
         assert output.result.schematic_svg is None  # type: ignore[union-attr]
 
     def test_the_values_of_the_document_are_those_of_the_summary(self, tmp_path):
-        output = route_network(network=confluence(), schematic=tmp_path / "net.svg")
+        output = route_network(
+            network=confluence(), schematic_output=tmp_path / "net.svg"
+        )
 
         result = output.result
         nodes = {entry["id"]: entry for entry in result.nodes}  # type: ignore[union-attr]
@@ -70,7 +72,9 @@ class TestTheFileAndTheDocument:
             assert node["volume_m3"] == nodes[node["id"]]["volume_m3"]
 
     def test_the_document_is_that_of_the_network_that_was_routed(self, tmp_path):
-        output = route_network(network=confluence(), schematic=tmp_path / "net.svg")
+        output = route_network(
+            network=confluence(), schematic_output=tmp_path / "net.svg"
+        )
 
         network = RoutingNetwork.from_document(confluence())
         assert output.result.schematic == network.schematic(  # type: ignore[union-attr]
@@ -88,7 +92,7 @@ class TestTheFileAndTheDocument:
 
     def test_the_schematic_shows_every_node_whatever_nodes_says(self, tmp_path):
         output = route_network(
-            network=confluence(), nodes=["OUT"], schematic=tmp_path / "net.svg"
+            network=confluence(), nodes=["OUT"], schematic_output=tmp_path / "net.svg"
         )
 
         shown = [n["id"] for n in output.result.schematic["nodes"]]  # type: ignore[union-attr]
@@ -98,7 +102,7 @@ class TestTheFileAndTheDocument:
         out = tmp_path / "out"
 
         output = route_network(
-            network=confluence(), output_dir=out, schematic=tmp_path / "net.svg"
+            network=confluence(), output_dir=out, schematic_output=tmp_path / "net.svg"
         )
 
         tables = [
@@ -116,7 +120,9 @@ class TestTheFileAndTheDocument:
         target = tmp_path / "pond.svg"
 
         output = route_network(
-            network_file=FIXTURE_NETWORK, inflows_file=FIXTURE_INFLOWS, schematic=target
+            network_file=FIXTURE_NETWORK,
+            inflows_file=FIXTURE_INFLOWS,
+            schematic_output=target,
         )
 
         drawn = output.result.schematic  # type: ignore[union-attr]
@@ -131,7 +137,7 @@ class TestTheFileAndTheDocument:
         inline = network_of(root, inflows).to_document()
 
         output = route_network(
-            network=inline, nodes=["END"], schematic=tmp_path / "net.svg"
+            network=inline, nodes=["END"], schematic_output=tmp_path / "net.svg"
         )
 
         size = len(output.result.to_json())  # type: ignore[union-attr]
@@ -151,7 +157,7 @@ class TestTheSchematicInTheResult:
             "route network",
             {
                 "network": confluence(),
-                "schematic": str(target),
+                "schematic_output": str(target),
                 "attribution": self.LINES,
             },
         ).to_dict()
@@ -179,7 +185,7 @@ class TestTheSchematicInTheResult:
         target = tmp_path / "net.svg"
 
         output = route_network(
-            network=confluence(), schematic=target, include_schematic=True
+            network=confluence(), schematic_output=target, include_schematic=True
         )
 
         assert output.result.schematic_svg == target.read_text(encoding="utf-8")  # type: ignore[union-attr]
@@ -213,9 +219,11 @@ class TestTheSchematicInTheResult:
 
 class TestTheMainStem:
     def test_a_declared_main_stem_is_drawn(self, tmp_path):
-        default = route_network(network=confluence(), schematic=tmp_path / "a.svg")
+        default = route_network(
+            network=confluence(), schematic_output=tmp_path / "a.svg"
+        )
         declared = route_network(
-            network=confluence(), schematic=tmp_path / "b.svg", main_stem=["B"]
+            network=confluence(), schematic_output=tmp_path / "b.svg", main_stem=["B"]
         )
 
         assert default.result.schematic["lines"][0]["nodes"] == [  # type: ignore[union-attr]
@@ -248,7 +256,7 @@ class TestTheMainStem:
             route_network(
                 network=confluence(),
                 output_dir=out,
-                schematic=tmp_path / "net.svg",
+                schematic_output=tmp_path / "net.svg",
                 main_stem=main_stem,
             )
 
@@ -261,7 +269,7 @@ class TestTheMainStem:
         with pytest.raises(InvalidParameterError) as caught:
             route_network(
                 network=confluence(),
-                schematic=tmp_path / "net.svg",
+                schematic_output=tmp_path / "net.svg",
                 main_stem=["nothing"],
                 check=True,
             )
@@ -275,27 +283,29 @@ class TestThePlan:
         target.write_text("old", encoding="utf-8")
 
         with pytest.raises(ConflictError) as caught:
-            route_network(network=confluence(), schematic=target)
+            route_network(network=confluence(), schematic_output=target)
         assert caught.value.details == {
             "reason": "output_exists",
             "paths": [str(target)],
         }
         assert target.read_text(encoding="utf-8") == "old"
 
-        output = route_network(network=confluence(), schematic=target, force=True)
+        output = route_network(
+            network=confluence(), schematic_output=target, force=True
+        )
         assert output.replaced == (str(target),)
         assert target.read_text(encoding="utf-8").startswith("<svg")
 
     def test_a_check_plans_the_file_and_creates_nothing(self, tmp_path):
         target = tmp_path / "net.svg"
 
-        plan = route_network(network=confluence(), schematic=target, check=True)
+        plan = route_network(network=confluence(), schematic_output=target, check=True)
 
         assert plan.check is True
         assert plan.result == {
             "schema": "hydrolog-plan/1",
             "targets": [
-                {"option": "schematic", "path": str(target), "action": "write"}
+                {"option": "schematic_output", "path": str(target), "action": "write"}
             ],
         }
         assert not target.exists()
@@ -306,15 +316,15 @@ class TestThePlan:
         target.write_text("old", encoding="utf-8")
 
         plan = route_network(
-            network=confluence(), output_dir=out, schematic=target, check=True
+            network=confluence(), output_dir=out, schematic_output=target, check=True
         )
 
         targets = plan.result["targets"]  # type: ignore[index]
         assert [item["option"] for item in targets] == ["output_dir"] * 5 + [
-            "schematic"
+            "schematic_output"
         ]
         assert targets[-1] == {
-            "option": "schematic",
+            "option": "schematic_output",
             "path": str(target),
             "action": "conflict",
             "reason": "output_exists",
@@ -327,14 +337,14 @@ class TestThePlan:
         plan = route_network(
             network=confluence(),
             output_dir=out,
-            schematic=out / "hydrolog_node-hydrograph_A.csv",
+            schematic_output=out / "hydrolog_node-hydrograph_A.csv",
             check=True,
         )
         with pytest.raises(ConflictError) as caught:
             route_network(
                 network=confluence(),
                 output_dir=out,
-                schematic=out / "hydrolog_node-hydrograph_A.csv",
+                schematic_output=out / "hydrolog_node-hydrograph_A.csv",
             )
 
         targets = plan.result["targets"]  # type: ignore[index]
@@ -351,9 +361,11 @@ class TestThePlan:
         network_file = written(tmp_path, confluence())
 
         with pytest.raises(InvalidParameterError) as caught:
-            route_network(network_file=network_file, schematic=network_file, force=True)
+            route_network(
+                network_file=network_file, schematic_output=network_file, force=True
+            )
 
-        assert caught.value.details["option"] == "schematic"
+        assert caught.value.details["option"] == "schematic_output"
         assert json.loads(network_file.read_text(encoding="utf-8"))["schema"]
 
     def test_a_check_without_a_file_to_write_computes_as_before(self):
@@ -378,7 +390,7 @@ class TestThePlan:
         )
 
         with pytest.raises(CalculationError):
-            route_network(network=overflowing, output_dir=out, schematic=target)
+            route_network(network=overflowing, output_dir=out, schematic_output=target)
 
         assert not target.exists() and not out.exists()
 
@@ -389,7 +401,9 @@ class TestThePlan:
 
         with pytest.raises(OutputError) as caught:
             route_network(
-                network=confluence(), output_dir=out, schematic=blocker / "net.svg"
+                network=confluence(),
+                output_dir=out,
+                schematic_output=blocker / "net.svg",
             )
 
         details = caught.value.details
@@ -411,7 +425,7 @@ class TestThePlan:
         blocker.write_text("x", encoding="utf-8")
 
         with pytest.raises(OutputError) as caught:
-            route_network(network=confluence(), schematic=blocker / "net.svg")
+            route_network(network=confluence(), schematic_output=blocker / "net.svg")
 
         assert "written" not in caught.value.details
         assert caught.value.hint is None
@@ -435,7 +449,7 @@ class TestTheEnvelopeAndTheCommandLine:
             {
                 "network_file": str(FIXTURE_NETWORK),
                 "inflows_file": str(FIXTURE_INFLOWS),
-                "schematic": str(target),
+                "schematic_output": str(target),
             },
         ).to_dict()
 
@@ -443,7 +457,7 @@ class TestTheEnvelopeAndTheCommandLine:
         assert [Path(item["path"]) for item in result["files"]] == [target]
         assert result["files"][0]["status"] == "written"
         assert result["schematic"]["schema"] == "hydrolog-network-schematic/1"
-        assert envelope["inputs"]["schematic"] == str(target)
+        assert envelope["inputs"]["schematic_output"] == str(target)
 
     def test_check_command_plans_the_file(self, tmp_path):
         plan = TOOL.check_command(
@@ -451,11 +465,11 @@ class TestTheEnvelopeAndTheCommandLine:
             {
                 "network_file": str(FIXTURE_NETWORK),
                 "inflows_file": str(FIXTURE_INFLOWS),
-                "schematic": str(tmp_path / "net.svg"),
+                "schematic_output": str(tmp_path / "net.svg"),
             },
         ).to_dict()["result"]
 
-        assert [item["option"] for item in plan["targets"]] == ["schematic"]
+        assert [item["option"] for item in plan["targets"]] == ["schematic_output"]
 
     def test_the_flags_write_the_drawing_and_json_returns_the_document(
         self, capsys, tmp_path

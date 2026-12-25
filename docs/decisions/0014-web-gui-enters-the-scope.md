@@ -1,6 +1,6 @@
 # 0014. The web GUI enters the scope
 
-- Status: accepted
+- Status: superseded by [ADR-0089](0089-the-web-gui-leaves-hydrolog.md) (2026-12-24): the page is Latarnik's
 - Date: 2026-11-02
 - Amended by [ADR-0016](0016-gui-feedback-and-data-dir.md) (2026-11-04): the private API gains the report routes and
   an admin page; by [ADR-0018](0018-pmaxtp-through-obserwator.md) (2026-11-04): Hydrogram zlewni fetches the PMAXTP

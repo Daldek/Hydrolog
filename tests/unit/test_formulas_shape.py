@@ -12,7 +12,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 from szkarpawa import recording_formulas
-from szkarpawa.testing.formulas import ERRORS
+from szkarpawa.testing.formulas import ERRORS, strategies
 
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.morphometry import WatershedGeometry
@@ -33,7 +33,6 @@ from hydrolog.nogat_formulas import (
     assert_within,
     range_cases,
     run_case,
-    strategies,
     type_cases,
 )
 

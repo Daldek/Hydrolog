@@ -16,15 +16,15 @@ COMMANDS: tuple[Command, ...] = (
             "hyetograph."
         ),
         description_pl=(
-            "Opad efektywny SCS-CN z `precipitation_mm` lub szeregu (`values`, "
+            "Opad efektywny SCS-CN z `precipitation_mm` lub szeregu (`depths_mm`, "
             "`input_file`); CN dla AMC II, `amc` go koryguje. Nie do doboru i ważenia "
             "CN (`cn lookup`, `cn weighted`) ani hydrogramu (`hydrograph generate`). "
             "Standardowo Ia = 0,2·S."
         ),
         description=(
             "SCS-CN effective precipitation from `precipitation_mm` or a series "
-            "(`values`, `input_file`); CN is for AMC II, `amc` adjusts it. Not for CN "
-            "lookup or weighting (`cn lookup`, `cn weighted`) or the hydrograph "
+            "(`depths_mm`, `input_file`); CN is for AMC II, `amc` adjusts it. Not for "
+            "CN lookup or weighting (`cn lookup`, `cn weighted`) or the hydrograph "
             "(`hydrograph generate`). Standard Ia = 0.2·S."
         ),
         function="hydrolog.operations.scs_effective",
@@ -53,8 +53,9 @@ COMMANDS: tuple[Command, ...] = (
                 unit="mm",
             ),
             Option(
-                name="values",
+                name="depths_mm",
                 type="number_list",
+                deprecated_names=("values",),
                 description_pl=(
                     "Wysokości opadu w kolejnych krokach czasowych (hietogram) "
                     "[mm]; każda ≥ 0."
@@ -129,16 +130,16 @@ COMMANDS: tuple[Command, ...] = (
             ),
             ATTRIBUTION,
         ),
-        one_of=(("precipitation_mm",), ("values",), ("input_file",)),
+        one_of=(("precipitation_mm",), ("depths_mm",), ("input_file",)),
         result_schema="hydrolog-scs-effective/1",
         cardinality="bounded",
         rules=(
-            "Give exactly one of precipitation_mm, values, input_file.",
+            "Give exactly one of precipitation_mm, depths_mm, input_file.",
             "Pass CN for AMC II; amc adjusts it.",
             "Check `notices` for a non-standard ia_coefficient.",
         ),
         rules_pl=(
-            "Podaj dokładnie jedno z: precipitation_mm, values, input_file.",
+            "Podaj dokładnie jedno z: precipitation_mm, depths_mm, input_file.",
             "Podaj CN dla AMC II; amc je koryguje.",
             "Sprawdź `notices` przy niestandardowym ia_coefficient.",
         ),
@@ -174,7 +175,7 @@ COMMANDS: tuple[Command, ...] = (
         examples=(
             {"cn": 72, "precipitation_mm": 50.0},
             {"cn": 80, "precipitation_mm": 75.0, "amc": "III"},
-            {"cn": 72, "values": [2.5, 5.0, 12.5, 15.0, 8.0, 4.0, 3.0]},
+            {"cn": 72, "depths_mm": [2.5, 5.0, 12.5, 15.0, 8.0, 4.0, 3.0]},
         ),
         computation_version=4,
     ),

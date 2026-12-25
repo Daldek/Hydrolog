@@ -41,11 +41,11 @@ def fail(
 
 
 def as_object(value: object, subject: str) -> Mapping[str, Any]:
-    """Return ``value`` when it is a JSON object, else refuse it (``type``)."""
+    """Return ``value`` when it is a JSON object, else refuse it (``wrong_type``)."""
     if not isinstance(value, Mapping):
         fail(
             f"{subject} must be an object, not {type(value).__name__}",
-            reason="type",
+            reason="wrong_type",
             hint="Write it as a JSON object: {...}.",
         )
     return value

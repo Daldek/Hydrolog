@@ -11,7 +11,9 @@ import warnings
 
 import numpy as np
 import pytest
+from szkarpawa import OutsideApplicability
 
+from hydrolog.catalog.notices import NOTICES
 from hydrolog.exceptions import InputDataError, InvalidParameterError
 from hydrolog.operations import route_network
 from hydrolog.operations._network_input import load_network
@@ -147,7 +149,8 @@ class TestTheNotices:
 
         by_code = {notice.code: notice for notice in notices}
         assert by_code["tail_extended"].message.startswith("R: ")
-        assert by_code["tail_extended"].details == {"node_id": "R"}
+        extension = by_code["tail_extended"].details
+        assert extension["node_id"] == "R" and extension["extension_min"] > 0.0
 
     def test_a_storm_that_is_not_a_whole_number_of_steps_is_refused_naming_its_node(
         self,
@@ -185,7 +188,24 @@ class TestTheNotices:
             "A: kirpich: length_km=12.0",
             f"A: kirpich: slope_m_per_m={10.0 / 12000.0}",
         ]
-        assert [n.details for n in warned] == [{"node_id": "A"}] * 3
+        ranges = [
+            ("area_km2", "area_km2", 12.0),
+            ("length_km", "flow_path_length_km", 12.0),
+            ("slope_m_per_m", "flow_path_slope_m_per_m", 10.0 / 12000.0),
+        ]
+        assert [
+            tuple(n.details[key] for key in ("parameter", "field", "value"))
+            for n in warned
+        ] == ranges
+        for item in warned:
+            details = dict(item.details)
+            assert (details.pop("node_id"), details["method"]) == ("A", "kirpich")
+            assert details["minimum"] < details["maximum"]
+            # The same words as of the warning alone, in both languages, after the node
+            alone = OutsideApplicability(**details)
+            assert item.message == f"A: {alone}"
+            polish = NOTICES[item.code].message_pl(item.details)
+            assert polish == f"A: {OutsideApplicability.message_pl_of(details)}"
 
 
 class TestTheTables:
@@ -224,7 +244,7 @@ class TestBadDocuments:
             ),
             (
                 stream(rainfall={**RAIN, "total_mm": -5}),
-                "exclusive_minimum",
+                "out_of_range",
                 {"node_id": "A", "field": "rainfall.total_mm"},
             ),
             (
@@ -234,7 +254,7 @@ class TestBadDocuments:
             ),
             (
                 stream(runoff={"model": "curve-number", "uh_model": "nash"}),
-                "required",
+                "missing_option",
                 {"node_id": "A", "field": "runoff.nash_n"},
             ),
             (
@@ -261,7 +281,7 @@ class TestBadDocuments:
             ),
             (
                 {**stream(), "timestep_min": -1},
-                "exclusive_minimum",
+                "out_of_range",
                 {"field": "timestep_min"},
             ),
         ],

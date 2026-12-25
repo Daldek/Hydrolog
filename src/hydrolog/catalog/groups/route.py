@@ -1,12 +1,13 @@
 """Group ``route``: lumped hydrologic flood routing of a discharge hydrograph.
 
 Every command takes a hydrograph at a regular time step (``times_min`` with
-``discharge_m3s``, or ``input_file``), routes it through one element of
+``discharge_m3_per_s``, or ``input_file``), routes it through one element of
 :mod:`hydrolog.routing` and returns the outflow with its summary; ``output`` writes the
 outflow as a hydrograph table that every ``route`` command reads again (ADR-0007,
 ADR-0008). ``route network`` routes the hydrographs of many subcatchments down a river
 network, a document ``hydrolog-network/1`` whose reaches and reservoirs take the options
-of the other commands (:func:`model_options`), and writes one such table per node into
+of the other commands under the names of :data:`FIELD_NAMES` (:func:`model_options`),
+and writes one such table per node into
 ``output_dir`` (ADR-0010); ``route schematic`` lays such a network out as a schematic
 (ADR-0013) without routing it, or with ``structure_only`` the structure of a draft
 alone (ADR-0025). The operations are in :mod:`hydrolog.operations.route`.
@@ -17,6 +18,10 @@ declares its model parameters and adds them.
 """
 
 from __future__ import annotations
+
+from collections.abc import Mapping
+from dataclasses import replace
+from types import MappingProxyType
 
 from szkarpawa import FORCE, Command, Option
 
@@ -61,18 +66,20 @@ TIMES_MIN = Option(
     type="number_list",
     description_pl=(
         "Czasy rzędnych dopływu [min], ściśle rosnące w stałym kroku (co najmniej "
-        "dwie). Długie hydrogramy podawaj w `input_file`. Razem z `discharge_m3s`."
+        "dwie). Długie hydrogramy podawaj w `input_file`. Razem z "
+        "`discharge_m3_per_s`."
     ),
     description=(
         "Times of the inflow ordinates [min], strictly increasing at a regular step "
         "(at least two). Give long hydrographs in `input_file`. Use with "
-        "`discharge_m3s`."
+        "`discharge_m3_per_s`."
     ),
     unit="min",
 )
-DISCHARGE_M3S = Option(
-    name="discharge_m3s",
+DISCHARGE_M3_PER_S = Option(
+    name="discharge_m3_per_s",
     type="number_list",
+    deprecated_names=("discharge_m3s",),
     description_pl=(
         "Przepływ dopływający w każdej chwili [m3/s], nieujemny; tyle wartości co "
         "`times_min`."
@@ -115,9 +122,10 @@ VALUE_COLUMN = Option(
         "Name of the discharge column [m3/s] in `input_file`; default `discharge_m3s`."
     ),
 )
-INITIAL_OUTFLOW_M3S = Option(
-    name="initial_outflow_m3s",
+INITIAL_OUTFLOW_M3_PER_S = Option(
+    name="initial_outflow_m3_per_s",
     type="number",
+    deprecated_names=("initial_outflow_m3s",),
     description_pl=(
         "Odpływ w pierwszej rzędnej [m3/s], nieujemny; domyślnie pierwsza rzędna "
         "dopływu (stan ustalony)."
@@ -179,7 +187,7 @@ CHECK = Option(
 
 INFLOW_OPTIONS: tuple[Option, ...] = (
     TIMES_MIN,
-    DISCHARGE_M3S,
+    DISCHARGE_M3_PER_S,
     INPUT_FILE,
     TIME_COLUMN,
     VALUE_COLUMN,
@@ -187,12 +195,12 @@ INFLOW_OPTIONS: tuple[Option, ...] = (
 """The inflow hydrograph: inline lists, or a file with its two columns."""
 
 INFLOW_ONE_OF: tuple[tuple[str, ...], ...] = (
-    ("times_min", "discharge_m3s"),
+    ("times_min", "discharge_m3_per_s"),
     ("input_file",),
 )
 """Exactly one of: the two inline lists, or ``input_file``."""
 
-RUN_OPTIONS: tuple[Option, ...] = (INITIAL_OUTFLOW_M3S, EXTEND_MIN)
+RUN_OPTIONS: tuple[Option, ...] = (INITIAL_OUTFLOW_M3_PER_S, EXTEND_MIN)
 """The initial condition and the extension of the time axis (ADR-0008)."""
 
 OUTPUT_OPTIONS: tuple[Option, ...] = (OUTPUT, FORCE, CHECK)
@@ -215,7 +223,8 @@ NETWORK = Option(
         "i `rainfall` (`kind` design: `hyetograph_type`, `total_mm`, `duration_min` i "
         "kształt; albo series: `depths_mm`, `timestep_min`); odcinek (reach) ma "
         "`method` (lag, muskingum, muskingum-cunge, cascade, level-pool) i opcje "
-        "`route <method>`, zbiornik (reservoir) opcje `route level-pool`, oba także "
+        "`route <method>`, zbiornik (reservoir) opcje `route level-pool` (tu pod "
+        "nazwami `x`, `outflow_m3s` i `reference_discharge_m3s`), oba także "
         "`initial_outflow_m3s` i `extend_min`; złącze (junction) dodaje dopływające "
         "węzły; jest dokładnie jeden outlet. Sieć w treści nie wskazuje plików: "
         "`rating_file` wymaga `network_file`."
@@ -235,7 +244,8 @@ NETWORK = Option(
         "`rainfall` (`kind` design: `hyetograph_type`, `total_mm`, `duration_min` and "
         "the shape; or series: `depths_mm`, `timestep_min`); a reach has `method` "
         "(lag, muskingum, muskingum-cunge, cascade, level-pool) and the options of "
-        "`route <method>`, a reservoir those of `route level-pool`, both also "
+        "`route <method>`, a reservoir those of `route level-pool` (here "
+        "named `x`, `outflow_m3s` and `reference_discharge_m3s`), both also "
         "`initial_outflow_m3s` and `extend_min`; a junction adds the nodes that flow "
         "into it; there is exactly one outlet. An inline network names no files: a "
         "`rating_file` needs `network_file`."
@@ -313,10 +323,11 @@ OUTPUT_DIR = Option(
         "lie in the store of another Nogat tool."
     ),
 )
-SCHEMATIC = Option(
-    name="schematic",
+SCHEMATIC_OUTPUT = Option(
+    name="schematic_output",
     type="path",
     path_role="output",
+    deprecated_names=("schematic",),
     description_pl=(
         "Plik SVG ze schematem sieci w stylu mapy metra: linia główna prosto, "
         "dopływy pod kątem 45° na przemian z obu stron, każdy węzeł z id i, po "
@@ -345,16 +356,16 @@ INCLUDE_SCHEMATIC = Option(
     description_pl=(
         "Zwróć schemat sieci w wyniku: `schematic` z dokumentem "
         "`hydrolog-network-schematic/1` i `schematic_svg` z rysunkiem SVG, tym samym, "
-        "który zapisuje `schematic` (z wierszami dostawców pod nim), czy plik jest "
-        "zapisywany, czy nie. Sama niczego nie zapisuje, więc działa też na serwerze, "
-        "który nie przyjmuje ścieżek."
+        "który zapisuje `schematic_output` (z wierszami dostawców pod nim), czy plik "
+        "jest zapisywany, czy nie. Sama niczego nie zapisuje, więc działa też na "
+        "serwerze, który nie przyjmuje ścieżek."
     ),
     description=(
         "Return the schematic of the network in the result: `schematic` holds the "
         "document `hydrolog-network-schematic/1` and `schematic_svg` the SVG drawing, "
-        "the one `schematic` writes (with the providers' lines under it), whether or "
-        "not a file is written. It writes nothing itself, so a server, which takes no "
-        "path, serves it too."
+        "the one `schematic_output` writes (with the providers' lines under it), "
+        "whether or not a file is written. It writes nothing itself, so a server, "
+        "which takes no path, serves it too."
     ),
     default=False,
 )
@@ -366,14 +377,14 @@ MAIN_STEM = Option(
         "rzeki albo punkty wzdłuż niej); muszą leżeć na jednej ścieżce do wylotu. "
         "Domyślnie linia główna idzie od wylotu przez gałąź o największej "
         "odwadnianej powierzchni (bez powierzchni: o największej liczbie węzłów). "
-        "Tylko z `schematic` albo `include_schematic`."
+        "Tylko z `schematic_output` albo `include_schematic`."
     ),
     description=(
         "Ids of the nodes that the main stem of the schematic must pass (the head of "
         "the main river, or points along it); they must lie on one path to the "
         "outlet. By default the stem follows, from the outlet, the branch that "
         "drains the larger area (without areas: that has more nodes). Only with "
-        "`schematic` or `include_schematic`."
+        "`schematic_output` or `include_schematic`."
     ),
 )
 NETWORK_FORCE = Option(
@@ -381,13 +392,13 @@ NETWORK_FORCE = Option(
     type="boolean",
     description_pl=(
         "Zastąp pliki `hydrolog_node-hydrograph_<id>.csv`, które istnieją w "
-        "`output_dir`, i plik `schematic`, jeśli istnieje; bez tej opcji nic nie jest "
-        "nadpisywane."
+        "`output_dir`, i plik `schematic_output`, jeśli istnieje; bez tej opcji nic "
+        "nie jest nadpisywane."
     ),
     description=(
         "Replace the `hydrolog_node-hydrograph_<id>.csv` files that exist in "
-        "`output_dir` and the `schematic` file if it exists; without it nothing is "
-        "overwritten."
+        "`output_dir` and the `schematic_output` file if it exists; without it nothing "
+        "is overwritten."
     ),
     default=False,
 )
@@ -395,13 +406,13 @@ NETWORK_CHECK = Option(
     name="check",
     type="boolean",
     description_pl=(
-        "Z `output_dir` lub `schematic`: plan bez skutków, zwróć każdy plik z jego "
-        "działaniem (`write`, `replace` lub `conflict`), niczego nie zapisując. Bez "
-        "nich nie ma czego planować i wynik jest liczony jak zwykle."
+        "Z `output_dir` lub `schematic_output`: plan bez skutków, zwróć każdy plik z "
+        "jego działaniem (`write`, `replace` lub `conflict`), niczego nie zapisując. "
+        "Bez nich nie ma czego planować i wynik jest liczony jak zwykle."
     ),
     description=(
-        "With `output_dir` or `schematic`: plan without effects, return each file "
-        "with its action (`write`, `replace` or `conflict`) and write nothing. "
+        "With `output_dir` or `schematic_output`: plan without effects, return each "
+        "file with its action (`write`, `replace` or `conflict`) and write nothing. "
         "Without them there is nothing to plan and the result is computed as usual."
     ),
     default=False,
@@ -446,6 +457,19 @@ STRUCTURE_ONLY = Option(
     ),
     default=False,
 )
+
+FIELD_NAMES: Mapping[str, str] = MappingProxyType(
+    {
+        "discharge_m3_per_s": "discharge_m3s",
+        "initial_outflow_m3_per_s": "initial_outflow_m3s",
+        "outflow_m3_per_s": "outflow_m3s",
+        "reference_discharge_m3_per_s": "reference_discharge_m3s",
+        "muskingum_x": "x",
+    }
+)
+"""The options that a node of ``hydrolog-network/1`` and the classes of
+:mod:`hydrolog.routing` name otherwise: the option -> the field, which is also the
+argument of the class."""
 
 MODEL_METHODS: tuple[str, ...] = (
     "lag",
@@ -521,7 +545,7 @@ COMMANDS: tuple[Command, ...] = (
             {
                 "lag_min": 25.0,
                 "times_min": [0, 10, 20, 30, 40, 50, 60, 70],
-                "discharge_m3s": [0, 10, 40, 90, 60, 30, 10, 0],
+                "discharge_m3_per_s": [0, 10, 40, 90, 60, 30, 10, 0],
             },
         ),
         result_schema="hydrolog-route-lag/1",
@@ -560,7 +584,7 @@ COMMANDS: tuple[Command, ...] = (
                 "outflow_m3s": [0.0, 0.0, 0.0, 5.0, 25.0, 65.0, 75.0, 45.0, 20.0],
             },
         ),
-        computation_version=6,
+        computation_version=7,
     ),
     Command(
         name="route muskingum",
@@ -602,8 +626,9 @@ COMMANDS: tuple[Command, ...] = (
                 unit="min",
             ),
             Option(
-                name="x",
+                name="muskingum_x",
                 type="number",
+                deprecated_names=("x",),
                 description_pl=(
                     "Współczynnik wagowy X, od 0 do 0,5: 0 to zbiornik liniowy "
                     "(największe tłumienie), 0,5 przenosi falę bez tłumienia."
@@ -640,14 +665,14 @@ COMMANDS: tuple[Command, ...] = (
         examples=(
             {
                 "k_min": 40.0,
-                "x": 0.2,
+                "muskingum_x": 0.2,
                 "input_file": f"{_FIXTURES}/flood_inflow.csv",
                 "output": "outflow.csv",
             },
             {
                 # the University of Iowa example: K = 20 h, X = 0.25, step 12 h
                 "k_min": 1200.0,
-                "x": 0.25,
+                "muskingum_x": 0.25,
                 "subreaches": 1,
                 "times_min": [
                     720,
@@ -661,7 +686,7 @@ COMMANDS: tuple[Command, ...] = (
                     6480,
                     7200,
                 ],
-                "discharge_m3s": [100, 300, 680, 500, 400, 310, 230, 180, 100, 50],
+                "discharge_m3_per_s": [100, 300, 680, 500, 400, 310, 230, 180, 100, 50],
                 "extend_min": 0,
             },
         ),
@@ -669,15 +694,15 @@ COMMANDS: tuple[Command, ...] = (
         cardinality="bounded",
         rules=(
             "Give the hydrograph inline or as `input_file`, at a regular step.",
-            "`x` is 0 (linear reservoir) to 0.5 (no attenuation); more `subreaches` "
-            "attenuate less.",
+            "`muskingum_x` is 0 (linear reservoir) to 0.5 (no attenuation); more "
+            "`subreaches` attenuate less.",
             "A `subreaches` outside the window is `unstable_timestep`; the error gives "
             "the window.",
         ),
         rules_pl=(
             "Podaj hydrogram w treści albo jako `input_file`, w stałym kroku.",
-            "`x` od 0 (zbiornik liniowy) do 0,5 (bez tłumienia); więcej `subreaches` "
-            "tłumi mniej.",
+            "`muskingum_x` od 0 (zbiornik liniowy) do 0,5 (bez tłumienia); więcej "
+            "`subreaches` tłumi mniej.",
             "`subreaches` poza oknem to `unstable_timestep`; błąd podaje okno.",
         ),
         errors=_ERRORS,
@@ -718,7 +743,7 @@ COMMANDS: tuple[Command, ...] = (
                 ],
             },
         ),
-        computation_version=6,
+        computation_version=7,
     ),
     Command(
         name="route muskingum-cunge",
@@ -734,12 +759,14 @@ COMMANDS: tuple[Command, ...] = (
         description_pl=(
             "Muskingum-Cunge o stałych współczynnikach (NRCS NEH-630 rozdz. 17): "
             "K = dx/c, X = (1 - Q/(T S0 c dx))/2 na ceil(L/dx_c) krokach, X może być "
-            "ujemne. Q to szczyt dopływu, chyba że podano `reference_discharge_m3s`."
+            "ujemne. Q to szczyt dopływu, chyba że podano "
+            "`reference_discharge_m3_per_s`."
         ),
         description=(
             "Muskingum-Cunge with constant coefficients (NRCS NEH-630 ch. 17): "
             "K = dx/c, X = (1 - Q/(T S0 c dx))/2 over ceil(L/dx_c) steps, X may be "
-            "negative. Q is the inflow peak unless `reference_discharge_m3s` is given."
+            "negative. Q is the inflow peak unless `reference_discharge_m3_per_s` is "
+            "given."
         ),
         function="hydrolog.operations.route_muskingum_cunge",
         options=(
@@ -836,8 +863,9 @@ COMMANDS: tuple[Command, ...] = (
                 unit="m",
             ),
             Option(
-                name="reference_discharge_m3s",
+                name="reference_discharge_m3_per_s",
                 type="number",
+                deprecated_names=("reference_discharge_m3s",),
                 description_pl=(
                     "Przepływ odniesienia [m3/s], przy którym liczone są prędkość "
                     "fali i szerokość; > 0; domyślnie szczyt dopływu."
@@ -897,7 +925,7 @@ COMMANDS: tuple[Command, ...] = (
                     345,
                     360,
                 ],
-                "discharge_m3s": [
+                "discharge_m3_per_s": [
                     4.0,
                     4.61,
                     6.41,
@@ -987,7 +1015,7 @@ COMMANDS: tuple[Command, ...] = (
                 ],
             },
         ),
-        computation_version=6,
+        computation_version=7,
     ),
     Command(
         name="route cascade",
@@ -1091,7 +1119,7 @@ COMMANDS: tuple[Command, ...] = (
                 "length_km": 18.0,
                 "celerity_m_per_s": 1.5,
                 "times_min": [0, 60, 120, 180, 240, 300, 360],
-                "discharge_m3s": [5.0, 20.0, 60.0, 35.0, 15.0, 8.0, 5.0],
+                "discharge_m3_per_s": [5.0, 20.0, 60.0, 35.0, 15.0, 8.0, 5.0],
             },
         ),
         result_schema="hydrolog-route-cascade/1",
@@ -1151,7 +1179,7 @@ COMMANDS: tuple[Command, ...] = (
                 ],
             },
         ),
-        computation_version=6,
+        computation_version=7,
     ),
     Command(
         name="route level-pool",
@@ -1167,7 +1195,7 @@ COMMANDS: tuple[Command, ...] = (
         description_pl=(
             "Metoda zbiornika (zmodyfikowana metoda Pulsa, NEH-630 rozdz. 17) dla "
             "zbiornika lub odcinka z tabelą pojemność-odpływ: w treści (`storage_m3`, "
-            "`outflow_m3s`, `stage_m`) albo `rating_file`; `subreaches` to "
+            "`outflow_m3_per_s`, `stage_m`) albo `rating_file`; `subreaches` to "
             "pododcinki. "
             "Krok dłuższy niż 2·min(dS/dO)/subreaches jest dzielony. Zwraca "
             "szczyty, objętości, bilans i szereg."
@@ -1175,10 +1203,10 @@ COMMANDS: tuple[Command, ...] = (
         description=(
             "Level-pool routing (modified Puls, NEH-630 ch. 17) through a reservoir or "
             "reach given by a storage-outflow table, inline (`storage_m3`, "
-            "`outflow_m3s`, `stage_m`) or `rating_file`; `subreaches` sets "
+            "`outflow_m3_per_s`, `stage_m`) or `rating_file`; `subreaches` sets "
             "sub-reaches. "
             "A step above 2·min(dS/dO)/subreaches is divided. Returns peaks, volumes, "
-            "balance and the series."
+            "balance, series."
         ),
         function="hydrolog.operations.route_level_pool",
         options=(
@@ -1188,19 +1216,20 @@ COMMANDS: tuple[Command, ...] = (
                 description_pl=(
                     "Pojemność (woda w zbiorniku) w kolejnych wierszach tabeli [m3], "
                     "niemalejąca, nieujemna; od stanu najniższego. Razem z "
-                    "`outflow_m3s`, zamiast `rating_file`."
+                    "`outflow_m3_per_s`, zamiast `rating_file`."
                 ),
                 description=(
                     "Storage of each row of the table [m3], not decreasing, not "
-                    "negative; from the lowest state. With `outflow_m3s`, instead of "
-                    "`rating_file`."
+                    "negative; from the lowest state. With `outflow_m3_per_s`, "
+                    "instead of `rating_file`."
                 ),
                 minimum=0,
                 unit="m3",
             ),
             Option(
-                name="outflow_m3s",
+                name="outflow_m3_per_s",
                 type="number_list",
+                deprecated_names=("outflow_m3s",),
                 description_pl=(
                     "Odpływ w kolejnych wierszach tabeli [m3/s], niemalejący, "
                     "nieujemny; 0 poniżej korony. Tyle wartości co `storage_m3`."
@@ -1272,10 +1301,10 @@ COMMANDS: tuple[Command, ...] = (
             },
             {
                 "storage_m3": [0, 30000, 90000, 180000],
-                "outflow_m3s": [0, 10, 40, 100],
+                "outflow_m3_per_s": [0, 10, 40, 100],
                 "stage_m": [0, 0.8, 1.9, 3.4],
                 "times_min": [0, 10, 20, 30, 40, 50, 60, 70],
-                "discharge_m3s": [0, 10, 40, 90, 60, 30, 10, 0],
+                "discharge_m3_per_s": [0, 10, 40, 90, 60, 30, 10, 0],
             },
         ),
         result_schema="hydrolog-route-level-pool/1",
@@ -1350,7 +1379,7 @@ COMMANDS: tuple[Command, ...] = (
                 ],
             },
         ),
-        computation_version=6,
+        computation_version=7,
     ),
     Command(
         name="route network",
@@ -1374,9 +1403,8 @@ COMMANDS: tuple[Command, ...] = (
         description=(
             "Routes subcatchment discharges down reaches (lag, Muskingum, "
             "Muskingum-Cunge, cascade, level pool), reservoirs and junctions to one "
-            "outlet. The network is a document `hydrolog-network/1`; discharges are "
-            "inline, in `inflows_file` or made from rain. Gives peaks and volumes per "
-            "node."
+            "outlet. The network is `hydrolog-network/1`; discharges are inline, in "
+            "`inflows_file` or made from rain. Gives peaks and volumes per node."
         ),
         function="hydrolog.operations.route_network",
         options=(
@@ -1386,7 +1414,7 @@ COMMANDS: tuple[Command, ...] = (
             NETWORK_TIME_COLUMN,
             NODES,
             OUTPUT_DIR,
-            SCHEMATIC,
+            SCHEMATIC_OUTPUT,
             INCLUDE_SCHEMATIC,
             MAIN_STEM,
             NETWORK_FORCE,
@@ -1472,7 +1500,7 @@ COMMANDS: tuple[Command, ...] = (
             },
             {
                 "network": _TWO_SOURCES,
-                "schematic": "network.svg",
+                "schematic_output": "network.svg",
                 "main_stem": ["A"],
             },
             {
@@ -1487,13 +1515,13 @@ COMMANDS: tuple[Command, ...] = (
         rules=(
             "Give `network` or `network_file`; a `rating_file` lies beside the file.",
             "`output_dir` writes `hydrolog_node-hydrograph_<id>.csv` per node (`nodes` "
-            "selects), `schematic` an SVG map; `check` plans both.",
+            "selects), `schematic_output` an SVG map; `check` plans both.",
             "Notices begin with the node id.",
         ),
         rules_pl=(
             "Podaj `network` albo `network_file`; `rating_file` leży obok pliku.",
             "`output_dir` zapisuje `hydrolog_node-hydrograph_<id>.csv` każdego węzła "
-            "(`nodes` wybiera), `schematic` mapę w SVG; `check` planuje oba.",
+            "(`nodes` wybiera), `schematic_output` mapę w SVG; `check` planuje oba.",
             "Uwagi zaczynają się od id węzła.",
         ),
         errors=(
@@ -1643,7 +1671,7 @@ COMMANDS: tuple[Command, ...] = (
                 },
             },
         ),
-        computation_version=6,
+        computation_version=7,
     ),
     Command(
         name="route schematic",
@@ -1691,15 +1719,15 @@ COMMANDS: tuple[Command, ...] = (
         rules=(
             "Give `network` or `network_file`; subcatchments that read a file need "
             "`inflows_file`.",
-            "The layout is that of `route network` with `schematic`; run it for the "
-            "values.",
+            "The layout is that of `route network` with `schematic_output`; run it for "
+            "the values.",
             "`structure_only` lays out a draft by its ids, types and links alone.",
         ),
         rules_pl=(
             "Podaj `network` albo `network_file`; zlewnie czytające plik wymagają "
             "`inflows_file`.",
-            "Układ jest ten sam co w `route network` ze `schematic`; wartości daje "
-            "tamto polecenie.",
+            "Układ jest ten sam co w `route network` ze `schematic_output`; wartości "
+            "daje tamto polecenie.",
             "`structure_only` układa szkic z samych id, typów i połączeń węzłów.",
         ),
         errors=("validation_error", "not_found", "data_error", "forbidden"),
@@ -1796,13 +1824,42 @@ COMMANDS: tuple[Command, ...] = (
 )
 
 
-def model_options(method: str) -> tuple[Option, ...]:
-    """Return the options of ``route <method>`` that describe the element.
+def as_field(option: Option) -> Option:
+    """Return the option as the field of a node that holds its value.
 
-    These are the options a reach of a network takes next to ``method``
-    (``hydrolog-network/1``): the options of the command without the inflow, the run
-    (``initial_outflow_m3s`` and ``extend_min``, which every reach and reservoir of a
-    network takes) and the output, which the network supplies itself.
+    A node of ``hydrolog-network/1`` keeps the names of the document
+    (:data:`FIELD_NAMES`), and a former name of an option is no name of a field.
+
+    Parameters
+    ----------
+    option : Option
+        An option of a ``route`` command.
+
+    Returns
+    -------
+    Option
+        The option under the name of the field, its texts naming fields too.
+    """
+    texts = [option.description, option.description_pl]
+    for name, field in FIELD_NAMES.items():
+        texts = [text.replace(f"`{name}`", f"`{field}`") for text in texts]
+    return replace(
+        option,
+        name=FIELD_NAMES.get(option.name, option.name),
+        description=texts[0],
+        description_pl=texts[1],
+        deprecated_names=(),
+    )
+
+
+def model_options(method: str) -> tuple[Option, ...]:
+    """Return the options of ``route <method>`` that describe the element, as fields.
+
+    These are the fields a reach of a network takes next to ``method``
+    (``hydrolog-network/1``, :func:`as_field`): the options of the command
+    without the inflow, the run (``initial_outflow_m3s`` and ``extend_min``, which
+    every reach and reservoir of a network takes) and the output, which the network
+    supplies itself.
 
     Parameters
     ----------
@@ -1812,7 +1869,7 @@ def model_options(method: str) -> tuple[Option, ...]:
     Returns
     -------
     tuple of Option
-        The declarations, in catalog order.
+        The declarations under the names of the fields, in catalog order.
 
     Raises
     ------
@@ -1825,4 +1882,6 @@ def model_options(method: str) -> tuple[Option, ...]:
         option.name for option in (*INFLOW_OPTIONS, *RUN_OPTIONS, *OUTPUT_OPTIONS)
     }
     command = next(item for item in COMMANDS if item.name == f"route {method}")
-    return tuple(option for option in command.options if option.name not in shared)
+    return tuple(
+        as_field(option) for option in command.options if option.name not in shared
+    )

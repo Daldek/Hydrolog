@@ -5,6 +5,71 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Names of options: one convention (Nogat AGI §3, DEV-8.2)
+
+| Old | New | Commands |
+|---|---|---|
+| `--first-year`, `--last-year` | `--years`: `1991-2020`, `1991-`, `-2020`, `2024` | `stats` (every command), `hydrometrics rating-curve` |
+| `--values` | `--depths-mm` | `scs effective`, `hydrograph generate`, `report generate` |
+| `--discharge-m3s` | `--discharge-m3-per-s` | `route lag`, `muskingum`, `muskingum-cunge`, `cascade`, `level-pool` |
+| `--initial-outflow-m3s` | `--initial-outflow-m3-per-s` | the same five |
+| `--reference-discharge-m3s` | `--reference-discharge-m3-per-s` | `route muskingum-cunge` |
+| `--outflow-m3s` | `--outflow-m3-per-s` | `route level-pool` |
+| `--x` | `--muskingum-x` | `route muskingum` |
+| `--schematic` | `--schematic-output` | `route network` |
+| `--return-periods` | `--return-periods-years` | `stats low-flow` |
+| `--discharges` | `--discharges-m3-per-s` | `hydrometrics rating-curve` |
+| `--lutz-urban-pct`, `--lutz-forest-pct` | `--lutz-urban-percent`, `--lutz-forest-percent` | `uh nash` |
+| `--stations`, `--stations-file` | `--gauges`, `--gauges-file` | `precip areal` |
+| `--clay-path`, `--sand-path`, `--silt-path` | `--clay-file`, `--sand-file`, `--silt-file` | `soil hsg` |
+| `--hsg-path` | `--hsg-file` | `soil hsg-stats` |
+| `--bbox-crs` | `--crs` | `soil hsg-stats` |
+
+- The old names work until 0.20.0 in the command line, `run_command`, `hydrolog.operations`, MCP and REST; each use says so (`deprecated`; the functions warn with `szkarpawa.Deprecated`). `inputs` of a result, the `option` of a plan and `details.option` of an error have the new names. Names in files and results stay: the fields of `hydrolog-network/1`, the columns `time_min` and `discharge_m3s`, the fields of every result, the classes of the library.
+- **`details.reason` of a wrong option is one the tools share**: `missing_option` (was `required`, and `one_of` when no source was given), `wrong_type` (`type`), `out_of_range` (`minimum`, `maximum`, `exclusive_minimum`, `exclusive_maximum`, `range`) and `not_allowed` (`choice`); the same in the errors of a network document. `one_of` is left for two sources at once, and a missing file is `not_found` with `path_missing`. A part of `cn weighted --parts` without its CN is `missing_field`. **Migration:** a program that branches on the old words reads the new ones; `code` and the exit status stay.
+- **An unknown command is `validation_error`, `unknown_command`, exit 2** (was `not_found`, exit 3).
+- `--bbox` of `soil hsg-stats` without `--crs` is still read in the CRS of the raster, with the notice `crs_assumed`; 0.20.0 needs `--crs` with it.
+- `--attribution` takes a line per flag and never splits it at commas.
+- A person at the command line reads the errors and the notices in Polish or English (`--lang`). Notices go to stderr.
+- **The notices of the routing models have their numbers in `details`**: `tail_extended` (`extension_min`), `tail_truncated`, `lag_interpolated`, `timestep_refined`, `substeps_added`, `subreaches_adjusted`, `accuracy_limit` and `diffusion_dominated`. In `route network` a warning of Hydrolog of a node has its details beside `node_id`. A few messages are worded anew. `computation_version` 7 of `route lag`, `muskingum`, `muskingum-cunge`, `cascade`, `level-pool` and `network`; the hydrographs are the same. `--json` is one compact line.
+- **A range warning of a node in `route network` says in `details` what is out of range**: `method`, `parameter`, `field`, `value`, `minimum` and `maximum` beside `node_id`, for `outside_applicability` and `outside_unverified_range`. They were in the English `message` alone, so a page could not name the parameter and `--lang pl` showed English. `computation_version` 6 of `route network`; no value of a hydrograph changes.
+- `computation_version` of the six commands of `route` is 6: their notices changed, no value did.
+- No result changes: every value of the reference corpus is the one recorded before.
+
+### Fixed
+
+- **`uh clark` and `uh snyder` with a `--total-duration-min` shorter than the response cut the hydrograph instead of raising it.** The ordinates were rescaled to hold 1 mm within the given length, whatever it was: Clark's peak for tc 60 min and R 30 min rose from 11.6 to 19.7 m³/s per mm at 60 min (+70 %), Snyder's with a lag of 354 min from 1.37 to 37 (27 times). They now keep the ordinates of the whole hydrograph, as `uh nash` does, with its notice `uh_volume_incomplete`. The default length and every length beyond the response give the numbers they gave; `hydrograph generate` always took the whole response. Recompute a result stored with a shorter length. `formula_version` 2 of `clark` and `snyder_shape`, `computation_version` 3 of the two commands. Releases up to 0.17.3 are affected.
+- **`urban_fraction` of `uh nash` is the fraction of impervious area.** The help of the option called it the built-up share of the area, which is larger: with 0.64 built up where 0.32 is impervious the lag comes out 30 % and K 13 % too short. The equations and the formula reference had the right definition; the numbers for a given U do not change. The report says it too.
+- **`soil hsg-stats` with a `--bbox` along the cells of the raster gives the exact areas.** The share of a cell cut by an edge was counted in steps of 10 %, so a box of 10 by 10 cells was up to 2 % and one of 2 by 2 cells up to 11 % off. A box in another CRS is measured as before. `computation_version` 3.
+- The JSON of Obserwator's `series export --format json` (`obserwator-series-export/1`) loads
+  as its CSV does, with the units and the providers' lines. The options said „CSV or JSON” of
+  that export, but its JSON was refused (`data_error`, `shape`).
+- The command that installs a missing extra (`raster`, `viz`, …) is right in a development version too: it
+  names the commit that is installed, or `uv sync --all-extras` in a checkout; it named the
+  tag of a release that did not exist.
+- `route network --output-dir` waits up to a second for a program that holds an old table open on Windows, as every other output does, before it reports `output_unwritable`.
+
+### Documentation
+
+- **The handbook's examples hold only open and assumed data.** The files of IMGW-PIB (Kaczawa, Czarna Woda, Nysa Kłodzka, the rain of September 2024) and the depths of the PMAXTP atlas are gone from [`docs/podrecznik/dane/`](podrecznik/dane/README.md) and from chapters 2 to 6, 8, 9 and 12: their providers do not release them for every use, and the handbook is CC BY 4.0. The gauges are now ČHMÚ's Vidnava on the Vidnavka, a tributary of the Nysa Kłodzka, and Mírovka on the Šlapanka, the temperatures those of Šumperk (CC BY 4.0). The design rain is an assumed 100 mm in 12 h with an assumed depth-duration curve, marked as such: the design hydrograph of Kamiennik now peaks at 50.33 m³/s, not 52.36. Every number was computed again. To repeat an old example, fetch its data with Obserwator (`series export`, `pmaxtp fetch`) on the provider's terms; the commands read them as before.
+- The Euler type II examples of USAGE, INTEGRATION and the docstrings use an assumed depth-duration curve in place of the atlas's for Warsaw.
+- **Numbers of the documentation compared with the program's.** Corrected in the handbook: chapter 12, the retention at AMC I and III (310 and 60 mm; 326 and 59 were of the formulas of Chow et al., which Hydrolog does not use), chapter 3, by how much the CN of the soils moved to group C rises (7 to 15, not 8 to 15) and what `cn lookup` prints, chapter 6, when the peaks of the subcatchments come. In USAGE: the peaks of the network example, the parts of the example of `cn weighted` after `soil hsg-stats`. In INTEGRATION: `stats characteristic` on a hand-off needs `--date-column date`, and the schema of `WatershedParameters` has `flow_path_equal_area_slope_m_per_m`.
+- The handbook calls Statystyk and Meteorolog with the new names of their options (`--years 1991-2020`, `--value-years`, `--reference-years`, `--summer-tmax-degc`...).
+- The guide of the GUI describes the field „Lata” of the station analyses, and which years with missing days count.
+
+### Changed
+
+- The code between two releases carries the development version `0.18.0.dev0` (Nogat REL-1.1); it
+  called itself 0.17.2, a release it is not. The install commands of the documents name the
+  last release until the next one.
+
+### Removed
+
+- **BREAKING: the web GUI** ([ADR-0089](decisions/0089-the-web-gui-leaves-hydrolog.md)): the command `gui serve` with its operation `gui_serve` and `hydrolog-gui-serve/1`, the package `hydrolog.gui` with `create_app`, the page and its guide, its routes beside `/api/v1` (`api/terms`, `api/feedback`, `api/stats/…`, `api/admin/…`, `terms.html`, `statystyk/api/v1/…`), the reports, the daily totals, the admin panel, the regulamin and the credential `HYDROLOG_ADMIN_API_KEY`. The CLI, Python, MCP and `hydrolog server` with its routes are unchanged. **Migration:** the page is served by Latarnik, the front of a deployment, at the public address it had; it calls `hydrolog server` and `statystyk server` ([USAGE](USAGE.md#8-the-web-page)). A deployment runs `hydrolog server` in place of `hydrolog gui serve`, moves the reports and totals (`feedback.sqlite3`, `stats.jsonl` in `<data_dir>/hydrolog/`) to Latarnik before the upgrade and then deletes them with `keys/hydrolog-admin-api.key`; `[nogat] gui` and `[nogat.operator]` are no longer read. A program that mounted `hydrolog.gui.create_app` calls `hydrolog server`. On one computer, use the command line, Python or MCP.
+- **BREAKING: the extra `gui`**: install `hydrolog[server]` for `hydrolog server`.
+
 ## [0.17.3] - 2026-12-25
 
 A patch for those who compute from their own files. 0.17.1 and 0.17.2 read some forms of a unit and of a time and passed over others without a word. This one was made from a table of the forms in which a file states them: each is now read, refused, or answered with a notice.

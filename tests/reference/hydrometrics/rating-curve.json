@@ -59,7 +59,7 @@
           235,
           270
         ],
-        "discharges": [
+        "discharges_m3_per_s": [
           1.05,
           3.4,
           6.32,
@@ -132,7 +132,7 @@
           80,
           120
         ],
-        "discharges": [
+        "discharges_m3_per_s": [
           0.5,
           1.2,
           2.5,
@@ -198,7 +198,7 @@
         "level_column": "H",
         "discharge_column": "Q",
         "date_column": "date",
-        "first_year": 2020,
+        "years": "2020-",
         "years_per_period": 2
       },
       "canonical": {
@@ -311,7 +311,7 @@
           235,
           270
         ],
-        "discharges": [
+        "discharges_m3_per_s": [
           1.05,
           2.14,
           3.4,
@@ -400,7 +400,7 @@
           88,
           115
         ],
-        "discharges": [
+        "discharges_m3_per_s": [
           1.05,
           3.4
         ]
@@ -409,14 +409,14 @@
         "error": {
           "code": "validation_error",
           "details": {
-            "option": "discharges",
+            "option": "discharges_m3_per_s",
             "reason": "length_mismatch",
             "water_levels": 3,
-            "discharges": 2
+            "discharges_m3_per_s": 2
           }
         }
       },
-      "sha256": "8085519c31665620be5e949b1dfeb63ed87d2ad03bea453e2100167c372734dc"
+      "sha256": "1106199eab847daf611ae92fc96ea52384dd8b417934bc96fad70a9118a8f71d"
     },
     {
       "name": "error-too-few-pairs",
@@ -425,7 +425,7 @@
           62,
           88
         ],
-        "discharges": [
+        "discharges_m3_per_s": [
           1.05,
           3.4
         ]

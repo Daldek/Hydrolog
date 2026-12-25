@@ -21,11 +21,17 @@ from szkarpawa import (
     cite,
 )
 
+from hydrolog._former_names import takes_former_names
 from hydrolog.catalog._columns import Times
 from hydrolog.catalog.inputs import load_series
 from hydrolog.catalog.notices import notice
 from hydrolog.exceptions import InputDataError
-from hydrolog.operations._common import check_choice, option_error, select_group
+from hydrolog.operations._common import (
+    check_choice,
+    option_error,
+    option_names,
+    select_group,
+)
 from hydrolog.runoff import AMC, SCSCN
 from hydrolog.runoff.scs_cn import runoff_depths
 
@@ -132,7 +138,7 @@ def ia_coefficient_notices(ia_coefficient: float) -> list[Notice]:
 
 def load_precipitation_depths(
     *,
-    values: list[float] | None,
+    depths_mm: list[float] | None,
     input_file: str | None,
     value_column: str | None,
 ) -> tuple[NDArray[np.float64], Times | None, list[Notice]]:
@@ -145,7 +151,7 @@ def load_precipitation_depths(
 
     Parameters
     ----------
-    values : list of float, optional
+    depths_mm : list of float, optional
         Inline depths [mm].
     input_file : str, optional
         CSV or JSON file (see :func:`hydrolog.catalog.inputs.load_series`).
@@ -173,14 +179,15 @@ def load_precipitation_depths(
     NotFoundError
         If ``input_file`` does not exist.
     """
-    series = load_series(
-        values=values,
-        input_file=input_file,
-        value_column=value_column,
-        unit="mm",
-        inline_unit="mm",
-        with_times=True,
-    )
+    with option_names({"values": "depths_mm"}):
+        series = load_series(
+            values=depths_mm,
+            input_file=input_file,
+            value_column=value_column,
+            unit="mm",
+            inline_unit="mm",
+            with_times=True,
+        )
     depths = series.values
     for problem, mask in (
         ("missing_value", np.isnan(depths)),
@@ -192,7 +199,10 @@ def load_precipitation_depths(
             message = f"precipitation value in row {row} {what}"
             if series.source == "inline":
                 raise option_error(
-                    "values", problem, f"Option 'values': {message}", index=row - 1
+                    "depths_mm",
+                    problem,
+                    f"Option 'depths_mm': {message}",
+                    index=row - 1,
                 )
             raise InputDataError(
                 f"{series.source}: {message}",
@@ -273,11 +283,12 @@ def rain_step(
     return used, []
 
 
+@takes_former_names("scs effective")
 def scs_effective(
     *,
     cn: float,
     precipitation_mm: float | None = None,
-    values: list[float] | None = None,
+    depths_mm: list[float] | None = None,
     input_file: str | None = None,
     value_column: str | None = None,
     amc: Amc = "II",
@@ -286,7 +297,7 @@ def scs_effective(
 ) -> OperationOutput:
     """Effective precipitation by the SCS-CN method (``scs effective``).
 
-    Give exactly one of ``precipitation_mm``, ``values`` and ``input_file``.
+    Give exactly one of ``precipitation_mm``, ``depths_mm`` and ``input_file``.
 
     Parameters
     ----------
@@ -294,7 +305,7 @@ def scs_effective(
         Curve Number for AMC II, 1-100 (fractional values are accepted).
     precipitation_mm : float, optional
         Total precipitation [mm], >= 0.
-    values : list of float, optional
+    depths_mm : list of float, optional
         Precipitation depths per time step [mm], each >= 0.
     input_file : str, optional
         CSV or JSON file with the depths per step.
@@ -332,13 +343,13 @@ def scs_effective(
     select_group(
         {
             "precipitation_mm": precipitation_mm,
-            "values": values,
+            "depths_mm": depths_mm,
             "input_file": input_file,
             "value_column": value_column,
         },
         {
             "total": ("precipitation_mm",),
-            "values": ("values",),
+            "steps": ("depths_mm",),
             "file": ("input_file",),
         },
         extra={"value_column": "file"},
@@ -351,7 +362,7 @@ def scs_effective(
         total = float(precipitation_mm)
     else:
         storm, _, read = load_precipitation_depths(
-            values=values, input_file=input_file, value_column=value_column
+            depths_mm=depths_mm, input_file=input_file, value_column=value_column
         )
         total = float(np.sum(storm))
     with capture_warnings() as warned:

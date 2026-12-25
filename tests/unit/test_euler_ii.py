@@ -379,7 +379,7 @@ def test_the_step_may_not_exceed_the_duration() -> None:
 
     assert details(caught) == {
         "option": "timestep_min",
-        "reason": "maximum",
+        "reason": "out_of_range",
         "maximum": 5.0,
         "value": 10.0,
     }
@@ -387,7 +387,7 @@ def test_the_step_may_not_exceed_the_duration() -> None:
 
 @pytest.mark.parametrize(
     "depth, reason",
-    [(math.nan, "not_finite"), (math.inf, "not_finite"), (-1.0, "minimum")],
+    [(math.nan, "not_finite"), (math.inf, "not_finite"), (-1.0, "out_of_range")],
 )
 def test_depths_must_be_finite_and_not_negative(depth: float, reason: str) -> None:
     """NaN, infinity and a negative depth are not a curve."""
@@ -415,7 +415,7 @@ def test_a_duration_given_twice_is_refused() -> None:
     assert details(caught)["reason"] == "duplicate_duration"
 
 
-@pytest.mark.parametrize("curve, reason", [({}, "empty"), ([(5, 9.5)], "type")])
+@pytest.mark.parametrize("curve, reason", [({}, "empty"), ([(5, 9.5)], "wrong_type")])
 def test_a_curve_is_a_mapping_with_points(curve: object, reason: str) -> None:
     """An empty mapping or a list of pairs is not a curve."""
     with pytest.raises(InvalidParameterError) as caught:

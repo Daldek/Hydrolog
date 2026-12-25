@@ -484,8 +484,7 @@
         "date_column": "date",
         "parameter": "H",
         "threshold": 50.0,
-        "first_year": 2020,
-        "last_year": 2022
+        "years": "2020-2022"
       },
       "canonical": {
         "status": "ok",
@@ -905,11 +904,11 @@
           "code": "validation_error",
           "details": {
             "option": "threshold",
-            "reason": "required"
+            "reason": "missing_option"
           }
         }
       },
-      "sha256": "e52982574ff08a088811efe4a8b99abe43c49915b5dd5c05b227dac1c7294011"
+      "sha256": "f308fd1b8ce0a35378ad600f50113b8fe2bedc91f148aec107b21ab810a975ff"
     },
     {
       "name": "record-cuts-years",

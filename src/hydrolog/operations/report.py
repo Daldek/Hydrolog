@@ -28,6 +28,7 @@ from szkarpawa import (
     refuse_input_as_output,
 )
 
+from hydrolog._former_names import takes_former_names
 from hydrolog._warnings import UnknownHyetographType
 from hydrolog.exceptions import InvalidParameterError, OutputError
 from hydrolog.morphometry.watershed_params import WatershedParameters
@@ -234,6 +235,7 @@ def _write(content: str, output: Path) -> None:
 # --- operation ------------------------------------------------------------------------
 
 
+@takes_former_names("report generate")
 def report_generate(
     *,
     output: str | os.PathLike[str] | None = None,
@@ -254,7 +256,7 @@ def report_generate(
     peak_position: float | None = None,
     depth_duration_mm: dict[str, Any] | None = None,
     depth_duration_file: str | None = None,
-    values: list[float] | None = None,
+    depths_mm: list[float] | None = None,
     input_file: str | None = None,
     value_column: str | None = None,
     timestep_min: float | None = None,
@@ -324,7 +326,7 @@ def report_generate(
         parameters of the type.
     depth_duration_mm, depth_duration_file : optional
         The depth-duration curve of an ``euler_ii`` storm, inline or from a file.
-    values, input_file, value_column : optional
+    depths_mm, input_file, value_column : optional
         A precipitation series instead of the design hyetograph: depths [mm] per
         step, inline or from a file column.
     timestep_min : float, optional
@@ -385,7 +387,7 @@ def report_generate(
             f"Option 'max_table_rows': must be >= 1, got {max_table_rows!r}",
             details={
                 "option": "max_table_rows",
-                "reason": "minimum",
+                "reason": "out_of_range",
                 "minimum": 1,
                 "value": str(max_table_rows),
             },
@@ -425,7 +427,7 @@ def report_generate(
         peak_position=peak_position,
         depth_duration_mm=depth_duration_mm,
         depth_duration_file=depth_duration_file,
-        values=values,
+        depths_mm=depths_mm,
         input_file=input_file,
         value_column=value_column,
         timestep_min=timestep_min,

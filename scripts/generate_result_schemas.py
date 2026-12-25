@@ -12,14 +12,12 @@ whatever the examples hold: the documents of earlier releases lack it and keep t
 version, so they must still validate. :data:`_ADDED_FIELDS` lists those fields by
 document id; a new field of an existing document goes there. The plan document
 ``hydrolog-plan/1`` is the framework's (``szkarpawa.plan_json_schema``, as Szkarpawa
-writes the plan) with the fields of the plan of ``gui serve``; the command list is
-written by hand below, and so are the network ``hydrolog-network/1`` that ``route
-network`` reads (its fields come from the options of the catalog), the schematic of a
-network ``hydrolog-network-schematic/1``, which ``route network`` returns in its result
-and draws as SVG and ``route schematic`` returns as its result,
-and ``hydrolog-gui-serve/1``, whose only example is a plan (the server blocks until it
-is stopped); ``hydrolog-commands/1`` is the Nogat ``commands-1`` schema (its copy is
-Szkarpawa's, ``szkarpawa.schemas``).
+writes the plan); the command list is written by hand below, and so are the network
+``hydrolog-network/1`` that ``route network`` reads (its fields come from the options
+of the catalog) and the schematic of a network ``hydrolog-network-schematic/1``, which
+``route network`` returns in its result and draws as SVG and ``route schematic``
+returns as its result; ``hydrolog-commands/1`` is the Nogat ``commands-1`` schema (its
+copy is Szkarpawa's, ``szkarpawa.schemas``).
 
 Usage::
 
@@ -42,12 +40,13 @@ from szkarpawa import Command, Option, plan_json_schema
 from hydrolog.catalog.groups.hydrograph import GENERATE_OPTIONS
 from hydrolog.catalog.groups.precip import HYETOGRAPH_OPTIONS
 from hydrolog.catalog.groups.route import (
-    DISCHARGE_M3S,
+    DISCHARGE_M3_PER_S,
     EXTEND_MIN,
-    INITIAL_OUTFLOW_M3S,
+    INITIAL_OUTFLOW_M3_PER_S,
     MODEL_METHODS,
     TIMES_MIN,
     VALUE_COLUMN,
+    as_field,
     model_options,
 )
 from hydrolog.morphometry.watershed_params import WatershedParameters
@@ -403,13 +402,14 @@ def _network_document(schema_id: str) -> dict[str, Any]:
 
     A reach has a variant per method, with the options of ``route <method>``.
     """
-    run = _node_fields((INITIAL_OUTFLOW_M3S, EXTEND_MIN))
-    sources = _node_fields((TIMES_MIN, DISCHARGE_M3S, VALUE_COLUMN))
+    discharge = as_field(DISCHARGE_M3_PER_S)
+    run = _node_fields((as_field(INITIAL_OUTFLOW_M3_PER_S), EXTEND_MIN))
+    sources = _node_fields((TIMES_MIN, discharge, VALUE_COLUMN))
     sources[TIMES_MIN.name]["description"] = (
         "Times of the ordinates [min], strictly increasing at a regular step, the same "
         "step and first time for every subcatchment; with `discharge_m3s`."
     )
-    sources[DISCHARGE_M3S.name]["description"] = (
+    sources[discharge.name]["description"] = (
         "Discharge at each time [m3/s], not negative; as many values as `times_min`."
     )
     sources[VALUE_COLUMN.name]["description"] = (
@@ -454,8 +454,8 @@ def _network_document(schema_id: str) -> dict[str, Any]:
         [],
     )
     given["dependentRequired"] = {
-        TIMES_MIN.name: [DISCHARGE_M3S.name],
-        DISCHARGE_M3S.name: [TIMES_MIN.name],
+        TIMES_MIN.name: [discharge.name],
+        discharge.name: [TIMES_MIN.name],
     }
     given["not"] = {"required": [VALUE_COLUMN.name, TIMES_MIN.name]}
     made = variant(
@@ -891,34 +891,17 @@ def _series_document(schema_id: str) -> dict[str, Any]:
 
 
 def _plan_document(schema_id: str) -> dict[str, Any]:
-    """Return the schema of the plan of a ``check`` run: Szkarpawa's, with gui serve.
+    """Return the schema of the plan of a ``check`` run: Szkarpawa's, which writes it.
 
-    Szkarpawa writes the plan, so its schema is the framework's
-    (:func:`szkarpawa.plan_json_schema`); the plan of ``gui serve`` adds the address it
-    would serve on (``url``) and whether its port is free (``port_free``).
+    (:func:`szkarpawa.plan_json_schema`.)
     """
     framework = plan_json_schema(TOOL.name)
     if framework["title"] != schema_id:
         raise SystemExit(f"Szkarpawa's plan is {framework['title']}, not {schema_id}")
-    properties = dict(framework["properties"])
-    targets = properties.pop("targets")
     return {
         "$schema": framework["$schema"],
         "$id": f"{BASE}/{schema_id.replace('/', '-')}.schema.json",
-        "title": schema_id,
-        "description": (
-            f"{framework['description']} The plan of `gui serve` has no targets and "
-            "gives the address it would serve on (`url`) and whether its port is free "
-            "(`port_free`)."
-        ),
-        "type": framework["type"],
-        "required": framework["required"],
-        "properties": {
-            **properties,
-            "url": {"type": "string"},
-            "port_free": {"type": "boolean"},
-            "targets": targets,
-        },
+        **framework,
     }
 
 
@@ -928,29 +911,10 @@ def _hand_written() -> dict[str, dict[str, Any]]:
     network_id = "hydrolog-network/1"
     series_id = "hydrolog-series/1"
     schematic_id = SCHEMATIC_SCHEMA
-    serve_id = "hydrolog-gui-serve/1"
     return {
         network_id: _network_document(network_id),
         series_id: _series_document(series_id),
         schematic_id: _schematic_document(schematic_id),
-        serve_id: {
-            "$schema": "https://json-schema.org/draft/2020-12/schema",
-            "$id": f"{BASE}/hydrolog-gui-serve-1.schema.json",
-            "title": serve_id,
-            "description": (
-                "Where and when `gui serve` served once it has stopped: the address of "
-                "the page and the times it started and stopped (ISO 8601, UTC; "
-                "ADR-0014)."
-            ),
-            "type": "object",
-            "required": ["schema", "url", "started_at", "stopped_at"],
-            "properties": {
-                "schema": {"const": serve_id},
-                "url": {"type": "string"},
-                "started_at": {"type": "string"},
-                "stopped_at": {"type": "string"},
-            },
-        },
         plan_id: _plan_document(plan_id),
         list_id: {
             "$schema": "https://json-schema.org/draft/2020-12/schema",

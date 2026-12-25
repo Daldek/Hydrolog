@@ -15,6 +15,7 @@ import numpy as np
 from numpy.typing import NDArray
 from szkarpawa import JsonResultMixin, Notice, OperationOutput, cite
 
+from hydrolog._former_names import takes_former_names
 from hydrolog.catalog.inputs import load_depth_duration, load_stations
 from hydrolog.catalog.notices import notice
 from hydrolog.operations._common import (
@@ -362,7 +363,7 @@ def _areas_by_station(areas: dict[str, Any]) -> dict[str, float]:
         if area < 0:
             raise option_error(
                 "polygon_areas_km2",
-                "minimum",
+                "out_of_range",
                 f"Area of {name!r} must be non-negative, got {area}",
                 station=name,
                 value=area,
@@ -371,11 +372,12 @@ def _areas_by_station(areas: dict[str, Any]) -> dict[str, float]:
     return parsed
 
 
+@takes_former_names("precip areal")
 def precip_areal(
     *,
     method: ArealMethod,
-    stations: list[dict[str, Any]] | None = None,
-    stations_file: str | None = None,
+    gauges: list[dict[str, Any]] | None = None,
+    gauges_file: str | None = None,
     polygon_areas_km2: dict[str, Any] | None = None,
     target_x: float | None = None,
     target_y: float | None = None,
@@ -393,13 +395,13 @@ def precip_areal(
     ----------
     method : {"arithmetic", "thiessen", "idw", "isohyet"}
         Method. ``arithmetic``, ``thiessen`` and ``idw`` need gauges (exactly one
-        of ``stations`` and ``stations_file``); ``thiessen`` also needs
+        of ``gauges`` and ``gauges_file``); ``thiessen`` also needs
         ``polygon_areas_km2``; ``idw`` needs a target point (``target_x`` and
         ``target_y``) or a grid (``grid_x`` and ``grid_y``); ``isohyet`` needs
         ``isohyet_values_mm`` and ``area_fractions``.
-    stations : list of dict, optional
+    gauges : list of dict, optional
         Gauges ``{"name", "x", "y", "precipitation_mm"[, "elevation_m"]}``.
-    stations_file : str, optional
+    gauges_file : str, optional
         CSV or JSON file with the gauges.
     polygon_areas_km2 : dict, optional
         Thiessen polygon area [km2] by gauge name.
@@ -417,7 +419,7 @@ def precip_areal(
         Area fraction of each zone between isohyets, summing to 1.
     attribution : list of str, optional
         Lines of the providers of the gauges' precipitation (ADR-0028); the envelope
-        carries them, with those of ``stations_file``.
+        carries them, with those of ``gauges_file``.
 
     Returns
     -------
@@ -429,20 +431,20 @@ def precip_areal(
     ------
     InvalidParameterError
         If an option the method needs is missing or an option of another method is
-        given (``reason`` ``required`` or ``not_applicable``), or a value is
+        given (``reason`` ``missing_option`` or ``not_applicable``), or a value is
         invalid.
     NotFoundError
-        If ``stations_file`` does not exist.
+        If ``gauges_file`` does not exist.
     InputDataError
-        If ``stations_file`` is malformed.
+        If ``gauges_file`` is malformed.
     """
     cite(attribution)
     kind = check_choice("method", method, AREAL_METHODS)
-    station_options = {"stations": stations, "stations_file": stations_file}
+    gauge_options = {"gauges": gauges, "gauges_file": gauges_file}
     if kind == "isohyet":
         forbid_options(
             {
-                **station_options,
+                **gauge_options,
                 "polygon_areas_km2": polygon_areas_km2,
                 "target_x": target_x,
                 "target_y": target_y,
@@ -474,7 +476,7 @@ def precip_areal(
         context=f"method is {kind!r}",
         hint="isohyet_values_mm and area_fractions belong to method 'isohyet'.",
     )
-    gauges = load_stations(stations=stations, stations_file=stations_file)
+    points = load_stations(gauges=gauges, gauges_file=gauges_file)
     notices: list[Notice] = []
     if kind == "arithmetic":
         forbid_options(
@@ -492,8 +494,8 @@ def precip_areal(
         return OperationOutput(
             ArealPrecipitationResult(
                 method=kind,
-                areal_precipitation_mm=arithmetic_mean(gauges),
-                n_stations=len(gauges),
+                areal_precipitation_mm=arithmetic_mean(points),
+                n_stations=len(points),
             )
         )
     if kind == "thiessen":
@@ -513,9 +515,9 @@ def precip_areal(
                 "polygon_areas_km2", polygon_areas_km2, when="method is 'thiessen'"
             )
         )
-        polygons = thiessen_polygons(gauges, areas)
+        polygons = thiessen_polygons(points, areas)
         skipped = [
-            gauge.station_id for gauge in gauges if gauge.station_id not in areas
+            gauge.station_id for gauge in points if gauge.station_id not in areas
         ]
         if skipped:
             notices.append(notice("stations_without_polygon", stations=skipped))
@@ -523,7 +525,7 @@ def precip_areal(
             ArealPrecipitationResult(
                 method=kind,
                 areal_precipitation_mm=polygons.areal_precipitation_mm,
-                n_stations=len(gauges),
+                n_stations=len(points),
                 station_weights=polygons.station_weights,
                 station_contributions_mm=polygons.station_contributions_mm,
             ),
@@ -549,26 +551,26 @@ def precip_areal(
     if chosen == "grid":
         assert grid_x is not None and grid_y is not None
         mean = areal_precipitation_idw(
-            gauges, np.asarray(grid_x, dtype=np.float64), np.asarray(grid_y), exponent
+            points, np.asarray(grid_x, dtype=np.float64), np.asarray(grid_y), exponent
         )
         return OperationOutput(
             ArealPrecipitationResult(
                 method=kind,
                 areal_precipitation_mm=mean,
-                n_stations=len(gauges),
+                n_stations=len(points),
                 power=exponent,
                 n_grid_points=len(grid_x),
             )
         )
     assert target_x is not None and target_y is not None
     interpolated = inverse_distance_weighting(
-        gauges, target_x, target_y, power=exponent, max_distance=max_distance
+        points, target_x, target_y, power=exponent, max_distance=max_distance
     )
     return OperationOutput(
         ArealPrecipitationResult(
             method=kind,
             areal_precipitation_mm=interpolated.areal_precipitation_mm,
-            n_stations=len(gauges),
+            n_stations=len(points),
             station_weights=interpolated.station_weights,
             power=interpolated.power,
         )

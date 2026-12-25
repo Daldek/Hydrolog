@@ -92,10 +92,10 @@ def test_a_cover_without_a_fair_row_needs_its_condition(cover):
 
     assert missing.value.details == {
         "option": "condition",
-        "reason": "required",
+        "reason": "missing_option",
         "allowed": ["poor", "good"],
     }
-    assert fair.value.details["reason"] == "choice"
+    assert fair.value.details["reason"] == "not_allowed"
     assert fair.value.details["allowed"] == ["poor", "good"]
 
 
