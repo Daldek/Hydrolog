@@ -1056,7 +1056,12 @@ class TestConfidenceLevels:
 
     @pytest.mark.parametrize(
         ("value", "reason"),
-        [(1.5, "range"), ([0.9, 0.0], "range"), ([], "empty"), ("0.9", "type")],
+        [
+            (1.5, "out_of_range"),
+            ([0.9, 0.0], "out_of_range"),
+            ([], "empty"),
+            ("0.9", "wrong_type"),
+        ],
     )
     def test_the_operations_refuse_what_is_no_list_of_levels(self, value, reason):
         """A Python caller passes no catalog: Statystyk refuses, in its words."""
