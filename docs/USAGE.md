@@ -1466,7 +1466,7 @@ frequency = statystyk.run_command(
     input_file="tests/fixtures/annual_maxima.csv",
     value_column="Qmax",
     distribution="gev",
-    return_periods=[10, 100],
+    return_periods_years=[10, 100],
     confidence_level=[0.95, 0.68],
 ).to_dict()["result"]
 gev = frequency["distributions"][0]

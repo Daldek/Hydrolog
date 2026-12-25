@@ -18,7 +18,7 @@ Analizę liczy [Statystyk](https://github.com/Daldek/Statystyk), narzędzie rodz
 szeregów czasowych, poleceniem `statystyk series frequency`:
 
 ```sh
-statystyk series frequency --half-year-file polrocza.csv --return-periods 2,10,50,100,200,1000
+statystyk series frequency --half-year-file polrocza.csv --return-periods-years 2,10,50,100,200,1000
 statystyk series frequency --input-file przeplywy_dobowe.csv --value-column Q --date-column date --min-year-days 366
 statystyk series frequency --input-file maksima.csv --value-column Qmax --fit-method all --confidence-level 0.95,0.68
 ```

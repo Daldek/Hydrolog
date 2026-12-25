@@ -442,7 +442,7 @@ Hydrolog does not download IMGW series. Obserwator exports the daily series (`se
 hydrolog stats low-flow --input-file q_daily.csv --value-column Q --date-column date
 hydrolog stats characteristic --input-file q_daily.csv --value-column Q --date-column date
 statystyk series frequency --input-file q_daily.csv --value-column Q --date-column date \
-    --distribution all --return-periods 10,50,100
+    --distribution all --return-periods-years 10,50,100
 statystyk aggregate monthly --input-file q_daily.csv --value-column Q --date-column date
 ```
 
