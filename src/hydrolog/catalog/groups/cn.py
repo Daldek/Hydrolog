@@ -247,7 +247,7 @@ COMMANDS: tuple[Command, ...] = (
             },
             {"cn": 98, "hsg": "C", "land_cover": "paved", "condition_applied": None},
         ),
-        computation_version=1,
+        computation_version=2,
     ),
     Command(
         name="cn list",
@@ -326,7 +326,7 @@ COMMANDS: tuple[Command, ...] = (
                 },
             },
         ),
-        computation_version=1,
+        computation_version=2,
     ),
     Command(
         name="cn weighted",
