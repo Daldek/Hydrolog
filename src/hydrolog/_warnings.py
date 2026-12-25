@@ -54,6 +54,7 @@ __all__ = [
     "UhModelMismatch",
     "UhSubsteps",
     "UhVolumeIncomplete",
+    "UnitNotRead",
     "UnknownHyetographType",
 ]
 
@@ -281,6 +282,26 @@ class IncompleteYears(HydrologWarning):
         "wartością albo są ucięte na końcach zapisu: {years}"
     )
     keys = ("skipped", "total", "years", "days_with_data", "days_in_year")
+
+
+class UnitNotRead(HydrologWarning):
+    """A column says in square brackets what no unit of Nogat's table is.
+
+    ``stage_m [m a.s.l.]`` may be metres of a system of heights, so the values are read
+    as they are; the notice shows a unit that was not converted. Details: the ``path``
+    of the file, the ``column``, the ``declared`` text and the ``unit`` the values were
+    taken in.
+    """
+
+    template = (
+        "{path}: the column {column!r} declares {declared!r}, which is no known unit: "
+        "its values were taken in {unit}."
+    )
+    template_pl = (
+        "{path}: kolumna {column!r} podaje {declared!r}, a to nie jest znana "
+        "jednostka: jej wartości przyjęto w {unit}."
+    )
+    keys = ("path", "column", "declared", "unit")
 
 
 class UnknownHyetographType(HydrologWarning):
@@ -764,6 +785,7 @@ LIBRARY_WARNINGS: Final[tuple[type[HydrologWarning], ...]] = (
     NegativeQuantiles,
     IntervalNotComputed,
     IncompleteYears,
+    UnitNotRead,
     UnknownHyetographType,
     UhModelMismatch,
     UhSubsteps,

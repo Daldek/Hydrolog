@@ -294,6 +294,53 @@ class TestTheTables:
 
         assert envelope.result.outflow_peak_m3s > 1.0
 
+    @pytest.mark.parametrize(
+        ("header", "read"),
+        [
+            ("storage_m3 [dam3],outflow_m3s,stage_m [cm]", (6000.0, 5.0, 2.0)),
+            ("storage_m3 [hm³],outflow_m3s,stage_m", (6_000_000.0, 5.0, 200.0)),
+            ("storage_m3 [m3],outflow_m3s [m3/s],stage_m [m]", (6.0, 5.0, 200.0)),
+        ],
+    )
+    def test_the_units_of_a_rating_file_are_converted(self, header, read, tmp_path):
+        path = tmp_path / "rating.csv"
+        path.write_text(f"{header}\n0,0,0\n6,5,200\n", "utf-8")
+
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            rating = load_rating(rating_file=path)
+
+        assert tuple(column[1] for column in rating) == read
+
+    def test_a_text_that_is_no_unit_is_read_as_before_with_a_notice(self, tmp_path):
+        path = tmp_path / "rating.csv"
+        path.write_text(
+            "storage_m3,outflow_m3s,stage_m [m n.p.m.]\n0,0,101\n6000,5,103\n", "utf-8"
+        )
+        options = {"times_min": [0, 10, 20], "discharge_m3_per_s": [1, 4, 1]}
+
+        envelope = TOOL.run_command(
+            "route level-pool", {"rating_file": str(path), **options}
+        )
+
+        (notice,) = [n for n in envelope.notices if n.code == "unit_not_read"]
+        assert notice.details == {
+            "path": str(path),
+            "column": "stage_m [m n.p.m.]",
+            "declared": "m n.p.m.",
+            "unit": "m",
+        }
+        assert load_rating(rating_file=path)[2].tolist() == [101.0, 103.0]
+
+    def test_a_unit_of_another_quantity_is_refused(self, tmp_path):
+        path = tmp_path / "rating.csv"
+        path.write_text("storage_m3 [m],outflow_m3s\n0,0\n6,5\n", "utf-8")
+
+        with pytest.raises(InvalidParameterError) as caught:
+            load_rating(rating_file=path)
+
+        assert caught.value.details["reason"] == "unit_mismatch"
+
     @pytest.mark.parametrize("name", ["outflow_m3s", "outflow_m3_per_s"])
     def test_the_unit_of_the_outflow_is_heeded(self, name, tmp_path):
         path = tmp_path / "rating.csv"

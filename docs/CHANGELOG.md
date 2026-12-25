@@ -47,7 +47,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- **The unit of the outflow column of a rating file is heeded**: `outflow_m3s [l/s]` is converted to m3/s, as a hydrograph column is, and a unit that is no unit of discharge is refused (`unit_mismatch`). The numbers were taken as m3/s whatever the column said.
+- **The units in the header of a rating file are heeded**: `outflow_m3s [l/s]`, `storage_m3 [dam3]` and `stage_m [cm]` are converted, and a unit of another quantity is refused (`unit_mismatch`). A text of the storage or the stage that is no known unit (`stage_m [m a.s.l.]`) leaves the numbers as they are, with the new notice `unit_not_read`. The numbers were taken in m3, m3/s and m whatever the header said, since 0.8.0: **compute again what was routed with a rating file that has another unit in its header.**
 - **`soil texture`, `soil hsg` and the functions of `hydrolog.soil`: percent with decimals on a limit of the texture classes have the class of the Soil Survey Manual** (`usda_texture`, `formula_version` 1 → 2; `computation_version` of `soil texture` 3 → 4, of `soil hsg` 2 → 3). 5.4 % clay with 87.7 % sand and 6.9 % silt lies on the limit and is loamy sand („15 or more”); some such samples fell on the other side by the rounding of their binary values: of the 501,501 compositions in tenths of a percent 36 (30 in another soil group), and 794 (412) in a `float32` raster. **Whole amounts, the g/kg of SoilGrids among them, keep their class.** Compute again samples and rasters given in percent with decimals ([ADR-0066](decisions/0066-the-soil-texture-and-hsg-tables-as-data.md), erratum of 2026-12-25).
 
 ### Documentation

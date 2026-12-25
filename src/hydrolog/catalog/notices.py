@@ -57,6 +57,7 @@ from hydrolog._warnings import (
     UhModelMismatch,
     UhSubsteps,
     UhVolumeIncomplete,
+    UnitNotRead,
     UnknownHyetographType,
 )
 
@@ -280,6 +281,7 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
     warning_spec(SmallSample),
     warning_spec(NegativeQuantiles),
     warning_spec(IntervalNotComputed),
+    warning_spec(UnitNotRead),
     warning_spec(UnknownHyetographType),
     warning_spec(UhModelMismatch),
     warning_spec(UhSubsteps),

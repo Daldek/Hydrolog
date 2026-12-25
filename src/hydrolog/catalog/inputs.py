@@ -135,6 +135,7 @@ from hydrolog._attribution import (
     lines_of_document,
 )
 from hydrolog._field_names import present_names
+from hydrolog._warnings import UnitNotRead
 from hydrolog.catalog.notices import notice
 from hydrolog.exceptions import InputDataError, InvalidParameterError, NotFoundError
 from hydrolog.morphometry.watershed_params import WatershedParameters
@@ -223,7 +224,7 @@ def _listed(names: Sequence[str]) -> str:
 # --- units ----------------------------------------------------------------------------
 
 _UNIT_SPELLINGS: Final[Mapping[str, str]] = MappingProxyType(
-    {"m³/s": "m3/s", "L/s": "l/s"}
+    {"m³/s": "m3/s", "L/s": "l/s", "m³": "m3", "dam³": "dam3", "hm³": "hm3"}
 )
 """Other spellings of a unit in a header or a series document (UCUM writes ``L/s``)."""
 _UNITS_BY_TEXT: Final[Mapping[str, Unit]] = MappingProxyType(
@@ -2230,6 +2231,21 @@ def _stage_column(table: Table) -> str | None:
         return None
 
 
+def _numbers_or_as_read(table: Table, column: str, unit: str) -> NDArray[np.float64]:
+    """Return a column of a rating file in ``unit``, or as it is with a notice.
+
+    A text that is no unit of Nogat's table, such as the system of heights of a stage
+    (``stage_m [m a.s.l.]``), converts nothing.
+    """
+    declared = table.unit_of(column)
+    if declared is None or _unit(declared) is not None:
+        return table.numbers_in(column, unit, option="rating_file")[0]
+    notify(
+        UnitNotRead(path=str(table.source), column=column, declared=declared, unit=unit)
+    )
+    return table.numbers(column, option="rating_file")
+
+
 def _rating_from_table(table: Table) -> Rating:
     columns = {
         "storage_m3": table.resolve_column("storage_m3", option="rating_file"),
@@ -2241,12 +2257,13 @@ def _rating_from_table(table: Table) -> Rating:
     if stage_name is not None:
         columns["stage_m"] = stage_name
     values = {
-        name: table.numbers(column, option="rating_file")
-        for name, column in columns.items()
+        "storage_m3": _numbers_or_as_read(table, columns["storage_m3"], "m3"),
+        "outflow_m3s": table.numbers_in(
+            columns["outflow_m3s"], "m3/s", option="rating_file"
+        )[0],
     }
-    values["outflow_m3s"], _ = table.numbers_in(
-        columns["outflow_m3s"], "m3/s", option="rating_file"
-    )
+    if stage_name is not None:
+        values["stage_m"] = _numbers_or_as_read(table, stage_name, "m")
     problem = check_rating(
         values["storage_m3"], values["outflow_m3s"], values.get("stage_m")
     )
@@ -2302,8 +2319,8 @@ def load_rating(
         ``stage_m`` is given with ``rating_file`` (``details.reason`` ``conflict``),
         or the inline table breaks a rule (``details.option`` the column,
         ``details.reason`` as in :func:`~hydrolog.routing.level_pool.check_rating`),
-        or the outflow column of the file declares a unit that is not one of
-        discharge (``unit_mismatch``).
+        or a column of the file declares a unit of another quantity
+        (``unit_mismatch``).
     NotFoundError
         If ``rating_file`` does not exist.
     InputDataError
