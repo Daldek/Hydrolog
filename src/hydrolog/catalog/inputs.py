@@ -66,22 +66,26 @@ the same way.
 Numbers are read from ``12.5`` or ``12,5`` (decimal comma); an empty cell, ``NaN``,
 ``NA``, ``N/A``, ``null`` and ``none`` are missing values (``NaN``). A column name is
 matched exactly or, when unique, by its name without the ``[unit]`` suffix (``Q``
-finds ``Q [m3/s]``). Dates are ISO ``YYYY-MM-DD`` (a midnight time part is ignored)
-and must be strictly increasing in a series; so must the years of annual values
-without dates, whole numbers.
+finds ``Q [m3/s]``). A column of a file that has decimal points and a cell such as
+``1,234`` holds separators of thousands and is refused (``thousands_separator``), and so
+is one with decimal commas and ``1.234`` (:meth:`Table.refuse_thousands`). Dates are ISO
+``YYYY-MM-DD`` (a midnight time part is ignored) and must be strictly increasing in a
+series; so must the years of annual values without dates, whole numbers.
 
 Units
 -----
 The ``[unit]`` suffix declares the unit of a column (``Q [m3/s]``,
-``spring_yield [l/s]``), and the ``unit`` of a ``hydrolog-series/1`` that of its
-variable (:meth:`Table.unit_of`). A command that computes in a unit of its own reads
-it (:func:`load_series` ``unit``, :meth:`Table.numbers_in`): the values are converted
+``spring_yield [l/s]``), a unit of Nogat's table in parentheses too (``Q (l/s)``), and
+the ``unit`` of a ``hydrolog-series/1`` that of its variable (:meth:`Table.unit_of`). A
+command that computes in a unit of its own reads it (:func:`load_series` ``unit``,
+:meth:`Table.numbers_in`): the values are converted
 by Nogat's units table (:func:`to_unit`; ``l/s`` to m3/s, ``cm`` to mm), refused when
 the unit is not one of the same quantity (``details.reason`` ``unit_mismatch``), and
 taken as the command's unit when the column declares none (:attr:`Series.unit_assumed`,
 the warning ``unit_assumed`` of :func:`unit_assumed_notice`). Without a unit to
 compute in, a series keeps its values and the unit its input declares
-(:attr:`Series.unit`).
+(:attr:`Series.unit`), but a unit of another quantity than its variable is refused
+(``H [cm]`` read as a discharge; :func:`refuse_other_quantity`).
 
 Errors
 ------
@@ -163,6 +167,7 @@ __all__ = [
     "parse_dates",
     "read_json",
     "read_table",
+    "refuse_other_quantity",
     "refuse_gaps",
     "table_hydrograph",
     "to_unit",
@@ -173,6 +178,13 @@ _NUMBER = re.compile(r"[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:[eE][+-]?\d+)?")
 _DATE = re.compile(r"(\d{4})-(\d{2})-(\d{2})(?:[T ]00:00(?::00(?:\.0+)?)?)?")
 _UNIT_SUFFIX = re.compile(r"\s*\[[^\]]*\]\s*$")
 _DECLARED_UNIT = re.compile(r"\[([^\]]*)\]\s*$")
+_IN_PARENTHESES = re.compile(r"\(([^()]*)\)\s*$")
+_THOUSANDS: Final = tuple(
+    re.compile(rf"[+-]?[1-9]\d{{0,2}}[{mark}]\d{{3}}") for mark in ",."
+)
+"""A number whose mark may part its thousands (``1,234``, ``1.234``)."""
+_TIME_COLUMNS: Final = frozenset({"time_min", "time", "date", "datetime"})
+"""The names, without the unit, of a column that gives the time of a file's rows."""
 _MISSING_TOKENS = frozenset({"", "nan", "na", "n/a", "null", "none"})
 _MAX_LISTED = 20
 _SHOWN_CHARS = 60
@@ -317,6 +329,41 @@ def to_unit(
     if source is target:
         return values
     return convert(values, source.name, target.name)
+
+
+_VARIABLE_UNITS: Final[Mapping[str, str]] = MappingProxyType(
+    {"Q": "m3/s", "H": "cm", "T": "degC"}
+)
+"""A unit of the quantity of each variable."""
+
+
+def refuse_other_quantity(
+    declared: str | None,
+    variable: HydroVariable,
+    *,
+    option: str,
+    path: Path | None = None,
+    column: str | None = None,
+) -> None:
+    """Refuse values whose declared unit measures another quantity than the variable.
+
+    For a series that keeps its own unit: ``H [cm]`` is no discharge. A text that is no
+    unit of Nogat's table (``m a.s.l.``) says nothing.
+
+    Raises
+    ------
+    InvalidParameterError
+        ``details.reason`` ``unit_mismatch``, as :func:`to_unit`.
+    """
+    if declared is not None and _unit(declared) is not None:
+        to_unit(
+            np.empty(0),
+            declared,
+            _VARIABLE_UNITS[variable],
+            option=option,
+            path=path,
+            column=column,
+        )
 
 
 def unit_assumed_notice(unit: str, column: str | None) -> Notice:
@@ -714,6 +761,7 @@ class Table:
             (``details.row``, ``details.value``).
         """
         column = self.resolve_column(name, option=option)
+        self.refuse_thousands(column)
         values = np.empty(self.n_rows, dtype=np.float64)
         for row, cell in enumerate(self.data[column]):
             try:
@@ -732,12 +780,40 @@ class Table:
                 ) from None
         return values
 
+    def refuse_thousands(self, column: str) -> None:
+        """Refuse a column with one mark for its decimals and the other in thousands.
+
+        Raises
+        ------
+        InputDataError
+            ``details.reason`` ``thousands_separator`` (``column``, ``row``, ``value``).
+        """
+        cells = [cell for cell in self.data[column] if isinstance(cell, str)]
+        if not (any("," in cell for cell in cells) and any("." in c for c in cells)):
+            return
+        for row, cell in enumerate(self.data[column]):
+            text = cell.strip() if isinstance(cell, str) else ""
+            if any(mark.fullmatch(text) for mark in _THOUSANDS):
+                raise InputDataError(
+                    f"{self.source}: column {column!r} has both points and commas in "
+                    f"its numbers, so {text!r} of row {row + 1} may be thousands",
+                    details={
+                        "path": str(self.source),
+                        "reason": "thousands_separator",
+                        "column": column,
+                        "row": row + 1,
+                        "value": text,
+                    },
+                    hint="Write the numbers without a separator of thousands.",
+                )
+
     def unit_of(self, name: str, *, option: str | None = None) -> str | None:
         """Return the unit the file declares for a column, ``None`` when it has none.
 
         A column declares its unit in square brackets at the end of its name
-        (``Q [m3/s]``, ``spring_yield [l/s]``, as Obserwator writes them); the variable
-        of a ``hydrolog-series/1`` has the document's ``unit``.
+        (``Q [m3/s]``, ``spring_yield [l/s]``, as Obserwator writes them), or in
+        parentheses when they hold a unit of Nogat's table (``Q (l/s)``, not ``Q
+        (mean)``); the variable of a ``hydrolog-series/1`` has the document's ``unit``.
 
         Parameters
         ----------
@@ -749,8 +825,39 @@ class Table:
         column = self.resolve_column(name, option=option)
         if self.series is not None and column == self.series.value:
             return self.series.unit.strip() or None
-        match = _DECLARED_UNIT.search(column)
-        return (match.group(1).strip() or None) if match else None
+        if match := _DECLARED_UNIT.search(column):
+            return match.group(1).strip() or None
+        if (match := _IN_PARENTHESES.search(column)) and _unit(match.group(1).strip()):
+            return match.group(1).strip()
+        return None
+
+    def times_of_rows(self) -> tuple[str, NDArray[np.float64]] | None:
+        """Return the column that gives the time of the rows and the times [min].
+
+        It is one named ``time_min`` (numbers, in the unit it declares), ``time``,
+        ``date`` or ``datetime`` (ISO 8601; the first row is 0). ``None`` when no such
+        column has a time in every row.
+        """
+        for column in self.columns:
+            name = _UNIT_SUFFIX.sub("", column).strip().lower()
+            if name not in _TIME_COLUMNS or not self.n_rows:
+                continue
+            try:
+                if name == "time_min":
+                    times = self.numbers_or_as_read(column, "min", option=column)
+                else:
+                    instants = [
+                        dt.datetime.fromisoformat(str(cell).strip())
+                        for cell in self.data[column]
+                    ]
+                    times = np.array(
+                        [(at - instants[0]).total_seconds() / 60 for at in instants]
+                    )
+            except (InputDataError, InvalidParameterError, TypeError, ValueError):
+                continue  # no times, or some with a zone and some without
+            if np.isfinite(times).all():
+                return column, times
+        return None
 
     def numbers_in(
         self, name: str, unit: str, *, option: str
@@ -1412,6 +1519,9 @@ class Series:
         before the values were converted to ``unit``); ``None`` when it declares none.
     column : str or None
         The column of the file the values were read from; ``None`` inline.
+    unnamed_times : tuple of (str, numpy.ndarray) or None
+        The column with the time of the file's rows and the times [min], when neither
+        ``dates`` nor ``years`` were read (:meth:`Table.times_of_rows`).
     """
 
     values: NDArray[np.float64]
@@ -1421,6 +1531,7 @@ class Series:
     unit: str | None = None
     declared_unit: str | None = None
     column: str | None = None
+    unnamed_times: tuple[str, NDArray[np.float64]] | None = None
 
     def __len__(self) -> int:
         """Return the number of values."""
@@ -1516,6 +1627,10 @@ def _series_from_table(
     if unit is None:
         values = table.numbers(column, option="value_column")
         declared = table.unit_of(column)
+        if variable is not None:
+            refuse_other_quantity(
+                declared, variable, option=option, path=table.source, column=column
+            )
     else:
         values, declared = table.numbers_in(column, unit, option=option)
     dates: NDArray[np.datetime64] | None = None
@@ -1556,6 +1671,9 @@ def _series_from_table(
         unit=unit or declared,
         declared_unit=declared,
         column=column,
+        unnamed_times=table.times_of_rows()
+        if dates is None and years is None
+        else None,
     )
 
 
@@ -1629,9 +1747,10 @@ def load_series(
         If the source is ambiguous or missing, file options are mixed with inline
         values, years are given with dates, the lengths differ, inline years are not
         whole numbers or not strictly increasing, dates are required but absent, or
-        the declared unit does not convert to ``unit`` (``details.reason``
-        ``unit_mismatch``); or a value is no measurement of ``variable``
-        (``gap_code``, ``outside_physical_range``).
+        the declared unit does not convert to ``unit``, or without one measures
+        another quantity than ``variable`` (``details.reason`` ``unit_mismatch``);
+        or a value is no measurement of ``variable`` (``gap_code``,
+        ``outside_physical_range``).
     NotFoundError
         If ``input_file`` does not exist.
     InputDataError
@@ -1896,6 +2015,14 @@ def _half_years_of_table(
             },
             hint=f"Give {parameter}_min, {parameter}_mean and {parameter}_max in one "
             "unit.",
+        )
+    for name in declared:
+        refuse_other_quantity(
+            name,
+            parameter,
+            option=option,
+            path=table.source if option == "half_year_file" else None,
+            column=table.resolve_column(f"{parameter}_mean", option=option),
         )
     starts = {
         stat: _optional_column(table, f"{parameter}_{stat}_start", option)
@@ -2596,6 +2723,9 @@ def load_stations(
                 missing=absent,
                 available=list(table.columns),
             )
+        for name in ("x", "y", "precipitation_mm", "elevation_m"):
+            if name in table.columns:
+                table.refuse_thousands(name)
         records = table.records()
     else:
         source = _Source(option="gauges")

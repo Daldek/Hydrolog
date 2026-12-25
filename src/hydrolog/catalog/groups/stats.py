@@ -252,7 +252,7 @@ COMMANDS: tuple[Command, ...] = (
             },
             {"half_year_file": _STATION_HALF_YEARS, "parameter": "Q"},
         ),
-        computation_version=4,
+        computation_version=5,
     ),
     Command(
         name="stats runoff-volume",
@@ -333,7 +333,7 @@ COMMANDS: tuple[Command, ...] = (
                 "cumulative_year": 2022,
             },
         ),
-        computation_version=3,
+        computation_version=4,
     ),
     Command(
         name="stats regime",
@@ -405,7 +405,7 @@ COMMANDS: tuple[Command, ...] = (
                 "date_column": "date",
             },
         ),
-        computation_version=4,
+        computation_version=5,
     ),
     Command(
         name="stats baseflow",
@@ -514,7 +514,7 @@ COMMANDS: tuple[Command, ...] = (
                 "date_column": "date",
             },
         ),
-        computation_version=3,
+        computation_version=4,
     ),
     Command(
         name="stats low-flow",
@@ -607,7 +607,7 @@ COMMANDS: tuple[Command, ...] = (
                 "confidence_level": [0.95, 0.68],
             },
         ),
-        computation_version=5,
+        computation_version=6,
     ),
     Command(
         name="stats low-flow-sequences",
@@ -790,6 +790,6 @@ COMMANDS: tuple[Command, ...] = (
                 "threshold_method": "mean_annual_minimum",
             },
         ),
-        computation_version=4,
+        computation_version=5,
     ),
 )
