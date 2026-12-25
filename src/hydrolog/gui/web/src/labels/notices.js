@@ -124,6 +124,10 @@ export const notices = {
       text: "Miesiące z jedną wartością, bez przedziału ufności: {months}.",
       plain: "Niektóre miesiące mają jedną wartość: bez przedziału ufności.",
     },
+    short_months_left_out: {
+      text: "Przedział ufności średniej miesięcy {months} pomija miesiące pojedynczych lat ({left_out}), w których brakuje co najmniej 11 dni albo 5 kolejnych (WMO-No. 1203); gdy zostaje mniej niż dwa lata, przedziału nie ma. Pozostałe statystyki liczą każdą wartość.",
+      plain: "Przedział ufności średniej miesiąca pomija lata, w których temu miesiącowi brakuje zbyt wielu dni.",
+    },
     single_year_month: {
       text: "Miesiące z wartościami tylko jednego roku, bez przedziału ufności średniej (liczonego ze średnich miesiąca w kolejnych latach): {months}.",
       plain: "Niektóre miesiące mają wartości tylko z jednego roku: bez przedziału ufności.",

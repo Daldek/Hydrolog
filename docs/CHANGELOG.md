@@ -27,7 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - One name of the baseflow, as in the glossary: „przepływ podstawowy” and „wskaźnik przepływu podstawowego (BFI)” in the handbook,
   `stats baseflow` and the web GUI, where it was also „przepływ podziemny”, „odpływ podstawowy” and „przepływ bazowy”.
 - Web GUI: Polish labels of the options and result fields with their present names (`discharge_m3_per_s`, `depths_mm`, `gauges`, …) and
-  Polish texts of the notices `assumed_utc`, `settings_file_ignored`, `unit_not_read` and `unknown_field`.
+  Polish texts of the notices `assumed_utc`, `settings_file_ignored`, `short_months_left_out`, `unit_not_read` and `unknown_field`.
 
 ### Names of fields: the present ones are written ([ADR-0091](decisions/0091-the-present-field-names-are-written.md), Nogat DAT)
 
