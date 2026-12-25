@@ -29,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Catalog
 
 - **Every option has a `label`**, its name for a person, in `commands schema`: English in `label` and Polish in `i18n.pl.label` (Nogat AGI-2.3). `tc_min` is "Time of concentration tc" and „Czas koncentracji tc”. A form shows it in place of the name, which stays the key. Needs the Szkarpawa that has `Tool.option_labels`.
+- `side_slope_m_per_m` is labelled „Nachylenie skarp m (1:m)”, "Bank slope m (1:m)": it is the horizontal metres of one vertical metre, 2 for a bank of 1:2, not the 0.5 that a slope in m/m suggests.
 
 ### Names of options: one convention (Nogat AGI §3, DEV-8.2)
 
