@@ -710,7 +710,7 @@ powyżej 95. percentyla, a R95pTOT – jej udział w PRCPTOT; R99p i R99pTOT ana
 > **Konwencje**
 >
 > - dzień liczy się jako dzień powyżej progu, gdy P > Pt (ostra nierówność), a jako dzień z opadem, gdy P >= Pw; dzień z brakiem danych (NaN) jest pomijany
-> - R to R95p według ClimPACT i listy ETCCDI (suma w mm), a udział to R95pTOT według ClimPACT (100 R / PRCPTOT); R95pTOT według ECA&D dzieli przez opad wszystkich dni
+> - R to R95p według ClimPACT i R95pTOT według listy ETCCDI (suma w mm), a udział to R95pTOT według ClimPACT (100 R / PRCPTOT); R95pTOT według ECA&D dzieli przez opad wszystkich dni
 > - funkcja dla serii bierze dni pełnego roku i próg z `wet_day_percentile` oraz zaokrągla R i PRCPTOT do 1e-6 mm; rok bez dnia z opadem nie ma udziału
 >
 > **Zgodność z obserwacjami według źródeł:** brak: wskaźnik opadu dobowego

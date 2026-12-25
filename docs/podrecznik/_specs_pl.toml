@@ -2278,12 +2278,12 @@ cdf_clip = "Margines obcięcia dystrybuanty F od zera i od jedności"
 shape_of_the_distribution = "shape > 0 dla rozkładu logarytmiczno-normalnego (s) i Weibulla (k)"
 
 [formulas.akaike_information_criterion]
-en_sha256 = "d10f1ee439a477de4807deb9fa3890bb8e389ea53426e240caf593cdb7894dde"
+en_sha256 = "91c8ae69c7aeafc1c8f1aa0cbb9252dd498addc61a3990226dd020b58a2ad34f"
 title = "Kryterium informacyjne Akaikego dla rozkładu dopasowanego do próby"
 validation = "brak: kryterium do porównywania dopasowań; według WMO-No. 168 samo nie wystarcza do wyboru jednego z nich"
 conventions = [
     "wiarygodność przy parametrach z metody, która je wyznaczyła, maksymalna tylko w metodzie największej wiarygodności: ranking według AIC porównuje wiarygodność parametrów każdego dopasowania",
-    "k to liczba dopasowywanych parametrów: 2 dla rozkładu logarytmiczno-normalnego, którego parametr położenia jest ustalony na 0, 3 dla pozostałych",
+    "k to liczba dopasowywanych parametrów: 2 dla rozkładu logarytmiczno-normalnego o parametrze położenia 0, jaki dopasowuje Statystyk, 3 dla takiego rozkładu o innym położeniu i dla pozostałych",
     "dopasowanie, które pozostawia wartość poza swoim nośnikiem, nie ma skończonego AIC: FrequencyAnalysis nadaje mu nieskończone AIC bez użycia wzoru, z komunikatem `outside_support`, i umieszcza je na ostatnim miejscu",
     "ln f z scipy.stats przy parametrach jego rozkładów lognorm, genextreme, pearson3 lub weibull_min, sumowane z dokładnym zaokrągleniem (math.fsum)",
     "logarytm naturalny; AIC zależy od jednostki próby",
@@ -2347,7 +2347,7 @@ distinct_levels = "poziomy ufności są różne"
 enough_refits = "co najmniej K_min = 990 z B = 999 prób daje się dopasować ponownie metodą L-momentów"
 
 [formulas.quantile_interval_delta]
-en_sha256 = "d71fb5461495a1861a01b85200f5f0987016b5008c25c83b23885eae25d540e6"
+en_sha256 = "07841c89e90d7f7961623b54ea5d37aa5cd09b3117971b000e6ff8c7a7348991"
 title = "Przedział ufności kwantyli dopasowania metodą największej wiarygodności, wyznaczany metodą delta (KZGW 2017)"
 validation = "brak: przedział estymatora; jego pokrycie, symulowane z rozkładów, które dopasowuje, przy 30 i 60 wartościach, podaje się pod wzorem"
 conventions = [
@@ -2357,7 +2357,7 @@ conventions = [
     "u_beta = 0,994 KZGW przy beta = 84 % to z przy c = 0,68, bez zaokrąglenia 0,99446",
     "wzór 3.27 dla rozkładu Pearsona III przekształcony tak, by uniknąć skracania się wyrazów rzędu lambda przy G -> 0: dK/dG z różnic centralnych pearson3.isf biblioteki scipy względem G, z krokami 1e-3 i 5e-4 połączonymi ekstrapolacją Richardsona, dla |G| >= 0,01, a poniżej z rozwinięcia Cornisha–Fishera kwantyla rozkładu gamma do G**3; lambda (lambda psi'(lambda) - 1) z szeregu asymptotycznego powyżej lambda = 10; ujemne G przez rozkład lustrzany, tym samym wyrażeniem",
     "wzór 3.57 dla rozkładu Weibulla zastosowany do kwantyla powyżej granicy, Q_T - loc (kwantyla dwuparametrowego, dla którego go wyprowadzono); przykład 3.4 KZGW stosuje go do Q_T (5,24 wobec 4,88 m³/s przy p = 10 %), więc przykład 3.4 nie jest przypadkiem referencyjnym; praca Heo i in. (2001), źródło wzoru 3.57, nie jest dostępna publicznie i nie została przeczytana",
-    "informacja obserwowana rozkładu GEV z różnic centralnych logarytmu wiarygodności próby standaryzowanej (tej, na której szuka fit_maximum_likelihood), z krokami 1e-4 dla c i loc oraz 1e-4 razy scale dla parametru skali, 19 obliczeń; genextreme biblioteki scipy z c = -xi; regularna, gdy c < 0,5, a macierz informacji jest dodatnio określona (Smith 1985), w przeciwnym razie odmowa (regular_likelihood)",
+    "informacja obserwowana rozkładu GEV z różnic centralnych logarytmu wiarygodności próby standaryzowanej (tej, na której szuka fit_maximum_likelihood), z krokami 1e-4 dla c oraz 1e-4 razy scale dla loc i parametru skali, 19 obliczeń; genextreme biblioteki scipy z c = -xi; regularna, gdy c < 0,5, a macierz informacji jest dodatnio określona (Smith 1985), w przeciwnym razie odmowa (regular_likelihood)",
     "tam, gdzie KZGW odczytuje granicę z wykresu (przykłady 3.2, 3.4) albo ze swojego wzoru na kwantyl (wzór 3.36), Statystyk ustala własne oszacowanie; wzory 2.9 i 3.41 KZGW mnożą cały kwantyl jego trójparametrowego rozkładu logarytmiczno-normalnego (granica 19,6 mm w tabeli 2.3, 0,384 m³/s w przykładzie 3.3), a rozkład logarytmiczno-normalny Statystyka ma granicę 0, przy której oba się zgadzają (przypadki referencyjne przyjmują loc 0 i skalę drukowanego kwantyla)",
     "minima (`stats low-flow` Hydrologa): rozkład GEV zanegowanych minimów z parametrem położenia z fisher_tippett_minima, kwantyl minimów przy prawdopodobieństwie nieprzewyższenia 1/T",
     "gdy `variable` to `discharge` (przepływ albo inna wielkość nigdy poniżej 0, np. wysokość opadu), granica poniżej 0 jest luką, z komunikatem `interval_not_computed` (`below_physical_range`), który podaje jej okresy powtarzalności i poziomy; dla stanu wody (`stage`) tej reguły nie ma",
@@ -3039,12 +3039,12 @@ percentile_mm = "Percentyl opadu dni z opadem"
 a_wet_day = "co najmniej jeden dzień ma P >= P_w"
 
 [formulas.heavy_precipitation_share]
-en_sha256 = "d763e688a7d69511cf8d8aca29e23d01f4edff42b21d6e7c28cabde4b28a9a33"
+en_sha256 = "9d649a79aa44f82d72fc10a05454399f4aad6ca2c1a6527d16f51e2c87c0bce3"
 title = "Opad dni powyżej progu i jego udział w opadzie dni z opadem"
 validation = "brak: wskaźnik opadu dobowego"
 conventions = [
     "dzień liczy się jako dzień powyżej progu, gdy P > Pt (ostra nierówność), a jako dzień z opadem, gdy P >= Pw; dzień z brakiem danych (NaN) jest pomijany",
-    "R to R95p według ClimPACT i listy ETCCDI (suma w mm), a udział to R95pTOT według ClimPACT (100 R / PRCPTOT); R95pTOT według ECA&D dzieli przez opad wszystkich dni",
+    "R to R95p według ClimPACT i R95pTOT według listy ETCCDI (suma w mm), a udział to R95pTOT według ClimPACT (100 R / PRCPTOT); R95pTOT według ECA&D dzieli przez opad wszystkich dni",
     "funkcja dla serii bierze dni pełnego roku i próg z `wet_day_percentile` oraz zaokrągla R i PRCPTOT do 1e-6 mm; rok bez dnia z opadem nie ma udziału",
 ]
 

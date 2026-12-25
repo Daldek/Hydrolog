@@ -310,7 +310,7 @@ i Meteorologa ([`docs/FORMULAS.md`](https://github.com/Daldek/Meteorolog/blob/ma
 
 | Wzór | Narzędzie | Specyfikacja | Wersja | Status | Przypadki referencyjne | Wyrocznie | Ramka |
 |---|---|---|---|---|---|---|---|
-| Kryterium informacyjne Akaikego dla rozkładu dopasowanego do próby | Statystyk | [`akaike_information_criterion`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#akaike_information_criterion) | 1 | `referenced` | 1 | niezależny algorytm | [7](07-przeplywy-maksymalne.md#spec-akaike_information_criterion) |
+| Kryterium informacyjne Akaikego dla rozkładu dopasowanego do próby | Statystyk | [`akaike_information_criterion`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#akaike_information_criterion) | 2 | `referenced` | 1 | niezależny algorytm | [7](07-przeplywy-maksymalne.md#spec-akaike_information_criterion) |
 | Statystyka A² Andersona–Darlinga dla próby względem dopasowanego rozkładu | Statystyk | [`anderson_darling`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#anderson_darling) | 1 | `oracle only` | – | rozwiązanie dokładne, uznana implementacja | [7](07-przeplywy-maksymalne.md#spec-anderson_darling) |
 | Opad obszarowy jako średnia arytmetyczna z posterunków | Hydrolog | [`areal_mean_precipitation`](../FORMULAS.md#areal_mean_precipitation) | 1 | `referenced` | 1 | rozwiązanie dokładne | [2](02-opad.md#spec-areal_mean_precipitation) |
 | Wskaźnik przepływu podstawowego BFI: objętość przepływu podstawowego do objętości przepływu | Hydrolog | [`baseflow_index`](../FORMULAS.md#baseflow_index) | 1 | `referenced` | 2 | rozwiązanie dokładne, zamrożona wyrocznia | [8](08-przeplywy-charakterystyczne-nizowki.md#spec-baseflow_index) |
