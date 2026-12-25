@@ -42,7 +42,7 @@ classifiers = [
 # API the hydrological statistics run (ECO-108, ADR-0081): Git dependencies pinned by
 # their release tags (REL-5.1, REL-5.3); not on PyPI.
 # While their next releases are pending, and Meteorolog's of the `dev` group: their
-# commits in Nogat's release set candidate-33 (REL-5.3).
+# commits in Nogat's release set candidate-35 (REL-5.3).
 dependencies = [
     "numpy>=1.24",
     "scipy>=1.10",
