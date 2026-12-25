@@ -1,6 +1,6 @@
 # 0039. The regulamin linked from the rail, the welcome and the guide's contents; no footer
 
-- Status: accepted
+- Status: superseded by [ADR-0089](0089-the-web-gui-leaves-hydrolog.md) (2026-12-24): the regulamin is Latarnik's
 - Date: 2026-11-14
 - Builds on: the decision of 2026-11-14 for every public GUI of Nogat (the footer statement of DEV-15.8
   goes away; the statement stays as the opening of § 3 of the regulamin 1.0, unchanged)

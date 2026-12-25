@@ -25,9 +25,6 @@ the first):
 * the header of ``report generate``, which names the day and the version of Hydrolog,
   says :data:`REPORT_DATE` and :data:`REPORT_VERSION`.
 
-``gui serve`` has no corpus (:data:`EXCLUDED`): serving blocks until it is stopped, and
-its plan (``check``) says whether the port is free on the machine that runs it.
-
 The check runs on Linux only (:data:`RECORDING_PLATFORM`), where the corpus is recorded
 (the priority platform, Nogat ECO-097): elsewhere values that are not floats differ
 without any change of a computation, the separators of the paths and the bytes of the
@@ -64,8 +61,6 @@ from hydrolog.tool import TOOL
 
 REFERENCE: Final = Path(__file__).parents[1] / "reference"
 """The corpus: ``tests/reference``."""
-EXCLUDED: Final = (*corpus.DEFAULT_EXCLUDED, "gui serve")
-"""The commands without a corpus: the framework's and ``gui serve``."""
 REPORT_DATE: Final = datetime.date(2026, 12, 7)
 """The day the header of ``report generate`` names in the corpus."""
 REPORT_VERSION: Final = "0.13.0"
@@ -101,7 +96,7 @@ def recorded_conditions() -> Iterator[None]:
 )
 def test_reference_corpus() -> None:
     with recorded_conditions():
-        corpus.assert_corpus(TOOL, REFERENCE, exclude=EXCLUDED)
+        corpus.assert_corpus(TOOL, REFERENCE)
 
 
 def record(commands: Sequence[str] = ()) -> list[Path]:
@@ -125,12 +120,7 @@ def record(commands: Sequence[str] = ()) -> list[Path]:
     if sys.platform != RECORDING_PLATFORM:
         raise RuntimeError("Record the corpus on Linux, where the gate checks it")
     with recorded_conditions():
-        return corpus.record(
-            TOOL,
-            REFERENCE,
-            commands=list(commands) or None,
-            exclude=EXCLUDED,
-        )
+        return corpus.record(TOOL, REFERENCE, commands=list(commands) or None)
 
 
 if __name__ == "__main__":

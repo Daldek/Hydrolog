@@ -1359,119 +1359,6 @@
       "summary": "Show the effective settings of the tool and the source of each."
     },
     {
-      "check": "gui serve",
-      "computation_version": 1,
-      "description": "Starts the web server of the GUI (extra `gui`) on `host` and `port`, 127.0.0.1:8070 by default, opens the page in a browser and serves until Ctrl+C or SIGTERM. For a person: an agent runs the commands themselves. There is no sign-in: on an address beyond this computer anyone who reaches it can use it.",
-      "effects": {
-        "destructive": false,
-        "idempotent": true,
-        "network": false,
-        "read_only": true,
-        "writes": "none"
-      },
-      "errors": [
-        "validation_error",
-        "conflict",
-        "missing_dependency"
-      ],
-      "examples": [
-        {
-          "call": "hydrolog gui serve --check",
-          "result": {
-            "targets": [],
-            "url": "http://127.0.0.1:8070/"
-          }
-        }
-      ],
-      "families": [],
-      "function": "hydrolog.operations.gui_serve",
-      "i18n": {
-        "pl": {
-          "description": "Uruchamia serwer interfejsu (dodatek `gui`) pod adresem `host` i portem `port`, domyślnie 127.0.0.1:8070, otwiera stronę w przeglądarce i działa do Ctrl+C albo SIGTERM. Dla człowieka: agent wywołuje polecenia sam. Nie ma logowania: pod adresem dostępnym spoza tego komputera może z niego korzystać każdy, kto do niego dotrze.",
-          "rules": [
-            "Działa do zatrzymania; `check` podaje adres i `port_free`.",
-            "Poza 127.0.0.1 udostępniaj go tylko za pośrednikiem z uwierzytelnianiem."
-          ],
-          "summary": "Uruchom przeglądarkowy interfejs Hydrologa na tym komputerze."
-        }
-      },
-      "name": "gui serve",
-      "operation_id": "hydrolog_gui_serve",
-      "options": [
-        {
-          "default": "127.0.0.1",
-          "description": "Address to listen on; by default 127.0.0.1, this computer only. Another address (0.0.0.0, an address in a network) lets others in without a sign-in: put the server behind an authenticating proxy.",
-          "i18n": {
-            "pl": {
-              "description": "Adres, na którym serwer nasłuchuje; domyślnie 127.0.0.1, tylko ten komputer. Inny adres (0.0.0.0, adres w sieci) wpuszcza innych bez logowania: postaw serwer za pośrednikiem z uwierzytelnianiem.",
-              "label": "Adres serwera"
-            }
-          },
-          "label": "Server address",
-          "name": "host",
-          "required": false,
-          "type": "string"
-        },
-        {
-          "default": 8070,
-          "description": "TCP port to listen on.",
-          "i18n": {
-            "pl": {
-              "description": "Port TCP, na którym serwer nasłuchuje.",
-              "label": "Port"
-            }
-          },
-          "label": "Port",
-          "max": 65535,
-          "min": 1,
-          "name": "port",
-          "required": false,
-          "type": "integer"
-        },
-        {
-          "default": false,
-          "description": "Do not open the page in a web browser (a service, a remote computer); the address is printed on stderr.",
-          "i18n": {
-            "pl": {
-              "description": "Nie otwieraj strony w przeglądarce (usługa, zdalny komputer); adres jest wypisywany na stderr.",
-              "label": "Bez przeglądarki"
-            }
-          },
-          "label": "Without a browser",
-          "name": "no_browser",
-          "required": false,
-          "type": "boolean"
-        },
-        {
-          "default": false,
-          "description": "Plan without serving: return the address (`url`) and whether the port is free (`port_free`).",
-          "examples": [
-            true
-          ],
-          "i18n": {
-            "pl": {
-              "description": "Plan bez uruchamiania: zwróć adres (`url`) i to, czy port jest wolny (`port_free`).",
-              "label": "Tylko plan"
-            }
-          },
-          "label": "Plan only",
-          "name": "check",
-          "required": false,
-          "type": "boolean"
-        }
-      ],
-      "rest": null,
-      "result": {
-        "cardinality": "single",
-        "schema": "hydrolog-gui-serve/1"
-      },
-      "rules": [
-        "It blocks until stopped; `check` gives the address and `port_free`.",
-        "Beyond 127.0.0.1 expose it only behind an authenticating proxy."
-      ],
-      "summary": "Serve the web GUI of Hydrolog on this computer until it is stopped."
-    },
-    {
       "check": null,
       "computation_version": 7,
       "description": "Design hydrograph from a hyetograph or rainfall series, SCS-CN and a unit hydrograph (`uh_model`). Catchment: a watershed or `area_km2` + `cn`. Not for observed series (Obserwator) or losses only (`scs effective`). Returns peak, volume, balance, series.",
@@ -2020,8 +1907,7 @@
           "type": "string"
         },
         {
-          "default": 5.0,
-          "description": "Time step [min]; > 0; default 5. The step of the design hyetograph, the precipitation series, the unit hydrograph and the result.",
+          "description": "Time step [min]; > 0; default the step of the rows of `input_file` when the file has a column of times (`time_min`, `time`, `date`, `datetime`), else 5. The step of the design hyetograph, the precipitation series, the unit hydrograph and the result.",
           "examples": [
             5.0,
             10.0
@@ -2029,7 +1915,7 @@
           "exclusive_minimum": 0,
           "i18n": {
             "pl": {
-              "description": "Krok czasowy [min]; > 0; domyślnie 5. Krok hietogramu projektowego, szeregu opadu, hydrogramu jednostkowego i wyniku.",
+              "description": "Krok czasowy [min]; > 0; domyślnie krok wierszy `input_file`, gdy plik ma kolumnę czasu (`time_min`, `time`, `date`, `datetime`), a bez niej 5. Krok hietogramu projektowego, szeregu opadu, hydrogramu jednostkowego i wyniku.",
               "label": "Krok czasowy"
             }
           },
@@ -3223,7 +3109,7 @@
     },
     {
       "check": null,
-      "computation_version": 5,
+      "computation_version": 6,
       "description": "Limits of the low (NTW), medium (STW) and high (WTW) stages from classes of `bin_width`: NTW to the most frequent stage, STW to where a parallel to the chord of the duration curve touches it. For a stage–discharge relation use `hydrometrics rating-curve`. Limits are in the unit of the levels.",
       "effects": {
         "destructive": false,
@@ -3528,7 +3414,7 @@
     },
     {
       "check": null,
-      "computation_version": 4,
+      "computation_version": 5,
       "description": "Order river network segments (Strahler or Shreve) and give per order the number and lengths of streams, not segments (a stream ends at a junction with an equal or higher order), and Horton's bifurcation and length ratios (Strahler only); with `area_km2` drainage density and stream frequency (Strahler streams/km2). Cycles, unknown ids and braids are errors.",
       "effects": {
         "destructive": false,
@@ -3728,7 +3614,7 @@
     },
     {
       "check": null,
-      "computation_version": 2,
+      "computation_version": 3,
       "description": "Areal precipitation [mm] from point gauges by `method`: arithmetic, thiessen (needs polygon areas), idw (point or grid) or isohyet. Not for downloading gauge data (Obserwator) or design rainfall (`precip hyetograph`).",
       "effects": {
         "destructive": false,
@@ -4864,8 +4750,7 @@
           "type": "string"
         },
         {
-          "default": 5.0,
-          "description": "Time step [min]; > 0; default 5. The step of the design hyetograph, the precipitation series, the unit hydrograph and the result.",
+          "description": "Time step [min]; > 0; default the step of the rows of `input_file` when the file has a column of times (`time_min`, `time`, `date`, `datetime`), else 5. The step of the design hyetograph, the precipitation series, the unit hydrograph and the result.",
           "examples": [
             5.0,
             10.0
@@ -4873,7 +4758,7 @@
           "exclusive_minimum": 0,
           "i18n": {
             "pl": {
-              "description": "Krok czasowy [min]; > 0; domyślnie 5. Krok hietogramu projektowego, szeregu opadu, hydrogramu jednostkowego i wyniku.",
+              "description": "Krok czasowy [min]; > 0; domyślnie krok wierszy `input_file`, gdy plik ma kolumnę czasu (`time_min`, `time`, `date`, `datetime`), a bez niej 5. Krok hietogramu projektowego, szeregu opadu, hydrogramu jednostkowego i wyniku.",
               "label": "Krok czasowy"
             }
           },
@@ -5758,7 +5643,7 @@
     },
     {
       "check": "route cascade",
-      "computation_version": 6,
+      "computation_version": 8,
       "description": "Cascade of n equal linear reservoirs S = K O. The outflow is the exact response to the inflow, linear between ordinates, for any time step and without sub-steps; n need not be whole. Time scale: `k_min`, or `length_km` with `celerity_m_per_s` (K = L/(n c)). Returns peaks, volumes, balance and the series.",
       "effects": {
         "destructive": true,
@@ -6129,7 +6014,7 @@
     },
     {
       "check": "route lag",
-      "computation_version": 6,
+      "computation_version": 8,
       "description": "Lag routing (as in HEC-HMS): the outflow is the inflow `lag_min` later, without attenuation; for short reaches with a known travel time. The inflow is a regular-step hydrograph; the time axis is extended until the outflow has settled. Returns peaks, volumes, balance and the series.",
       "effects": {
         "destructive": true,
@@ -6444,7 +6329,7 @@
     },
     {
       "check": "route level-pool",
-      "computation_version": 6,
+      "computation_version": 8,
       "description": "Level-pool routing (modified Puls, NEH-630 ch. 17) through a reservoir or reach given by a storage-outflow table, inline (`storage_m3`, `outflow_m3_per_s`, `stage_m`) or `rating_file`; `subreaches` sets sub-reaches. A step above 2·min(dS/dO)/subreaches is divided. Returns peaks, volumes, balance, series.",
       "effects": {
         "destructive": true,
@@ -6856,7 +6741,7 @@
     },
     {
       "check": "route muskingum",
-      "computation_version": 6,
+      "computation_version": 8,
       "description": "Muskingum routing (as in HEC-HMS): S = K[X I + (1-X) O] over `subreaches` equal sub-reaches of K/N. Default N = K/step; the weights must stay non-negative, |2KX| <= step <= 2K(1-X), else the step is divided (`substeps_added`). Returns peaks, volumes, balance and the series.",
       "effects": {
         "destructive": true,
@@ -7218,7 +7103,7 @@
     },
     {
       "check": "route muskingum-cunge",
-      "computation_version": 6,
+      "computation_version": 8,
       "description": "Muskingum-Cunge with constant coefficients (NRCS NEH-630 ch. 17): K = dx/c, X = (1 - Q/(T S0 c dx))/2 over ceil(L/dx_c) steps, X may be negative. Q is the inflow peak unless `reference_discharge_m3_per_s` is given.",
       "effects": {
         "destructive": true,
@@ -7696,7 +7581,7 @@
     },
     {
       "check": "route network",
-      "computation_version": 7,
+      "computation_version": 8,
       "description": "Routes subcatchment discharges down reaches (lag, Muskingum, Muskingum-Cunge, cascade, level pool), reservoirs and junctions to one outlet. The network is `hydrolog-network/1`; discharges are inline, in `inflows_file` or made from rain. Gives peaks and volumes per node.",
       "effects": {
         "destructive": true,
@@ -8793,7 +8678,7 @@
     },
     {
       "check": null,
-      "computation_version": 3,
+      "computation_version": 4,
       "description": "SCS-CN effective precipitation from `precipitation_mm` or a series (`depths_mm`, `input_file`); CN is for AMC II, `amc` adjusts it. Not for CN lookup or weighting (`cn lookup`, `cn weighted`) or the hydrograph (`hydrograph generate`). Standard Ia = 0.2·S.",
       "effects": {
         "destructive": false,
@@ -9507,7 +9392,7 @@
     },
     {
       "check": null,
-      "computation_version": 4,
+      "computation_version": 5,
       "description": "Lyne and Hollick's digital filter (3 passes, 30 days reflected at each end; Nathan and McMahon 1990, Ladson et al. 2013) on each gapless span of 60 or more days of daily discharge: the baseflow index BFI = ΣQb/ΣQ of the period and of each year with 300 days, the recession constant k of the total flow (median Q(t+1)/Q(t) on 5+ day falls, quickflow included; not WMO's recession curve) and the daily baseflow of a year.",
       "effects": {
         "destructive": false,
@@ -9770,7 +9655,7 @@
     },
     {
       "check": null,
-      "computation_version": 5,
+      "computation_version": 6,
       "description": "First degree: min, mean and max of each hydrological year (Nov–Oct) and half-year; second degree: their highest, mean, median and lowest over the period (WWQ…NNQ, WWW…NNW). A daily series gives extremes of daily values, milder than IMGW-PIB's, of years that count. Flood quantiles: `statystyk series frequency`.",
       "effects": {
         "destructive": false,
@@ -10119,7 +10004,7 @@
     },
     {
       "check": null,
-      "computation_version": 6,
+      "computation_version": 7,
       "description": "Fits the Fisher–Tippett (GEV for minima) distribution to annual minima and gives low-flow quantiles (flow reached or undercut once in T years) with `intervals`. Use for low-flow frequency; floods: `statystyk series frequency`; drought events: `stats low-flow-sequences`.",
       "effects": {
         "destructive": false,
@@ -10498,7 +10383,7 @@
     },
     {
       "check": null,
-      "computation_version": 5,
+      "computation_version": 6,
       "description": "Threshold level method: runs of days below the threshold (given, SNQ of the period, or the flow exceeded on p % of days), merged across short gaps, with dates, duration, minimum, mean, deficit and a summary per hydrological year. Gaps in the record are allowed. For annual minima frequency use `stats low-flow`.",
       "effects": {
         "destructive": false,
@@ -11076,7 +10961,7 @@
     },
     {
       "check": null,
-      "computation_version": 4,
+      "computation_version": 5,
       "description": "Volumes V = ΣQ·86,400 s [m³] of each hydrological year (Nov–Oct) and its months, their means over the complete years and months of the period, and the cumulative volume of one year beside the mean one. Needs daily discharge in m³/s with dates; a day without a value adds nothing and makes its year incomplete.",
       "effects": {
         "destructive": false,
@@ -13959,5 +13844,5 @@
   ],
   "schema": "hydrolog-commands/1",
   "tool": "hydrolog",
-  "version": "0.17.1"
+  "version": "0.18.0.dev0"
 }

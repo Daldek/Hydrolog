@@ -14,6 +14,8 @@
   (`szkarpawa.server`, made from `hydrolog.tool.TOOL`), with `nogat_logging.py` and Nogat's schemas
 - Amended by [ADR-0083](0083-a-design-rainfall-takes-a-typed-depth.md) (2026-12-23): no command uses the network, so
   the cache of a day and PMAXTP's lines in `nogat-server/1` are gone, and the extra `server` brings no Obserwator
+- Amended by [ADR-0089](0089-the-web-gui-leaves-hydrolog.md) (2026-12-24): the page of its amendment is Latarnik's;
+  the server is unchanged
 
 ## Context
 

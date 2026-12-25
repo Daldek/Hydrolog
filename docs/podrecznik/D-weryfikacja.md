@@ -50,8 +50,8 @@ ręcznie:
 - katalog wzorów [`docs/FORMULAS.md`](../FORMULAS.md) i karta każdego wzoru `formulas/<nazwa>.toml` (po
   angielsku), generowane przez `scripts/generate_formulas.py`;
 - ramki tego podręcznika (D.7), generowane przez `scripts/generate_handbook.py`;
-- zakresy, które katalog poleceń pokazuje klientom (wiersz poleceń, serwer MCP, przeglądarkowy
-  interfejs).
+- zakresy, które katalog poleceń pokazuje klientom (wiersz poleceń, serwer MCP, strona
+  w przeglądarce).
 
 Opis funkcji w kodzie (docstring) podaje tylko jej cel i nazwę specyfikacji; test kontraktowy
 odrzuca w nim każdą cyfrę, więc opis nie może przeczyć kodowi. Testy kontraktowe

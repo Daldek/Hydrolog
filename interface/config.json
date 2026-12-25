@@ -1,12 +1,5 @@
 {
   "keys": {
-    "HYDROLOG_ADMIN_API_KEY": {
-      "files": [
-        "keys/hydrolog-admin-api.key",
-        "HYDROLOG_ADMIN_API_KEY_FILE"
-      ],
-      "secret": true
-    },
     "HYDROLOG_API_KEY": {
       "files": [
         "keys/hydrolog-api.key",

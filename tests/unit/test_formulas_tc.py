@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 from hypothesis import given
 from szkarpawa import OutsideApplicability, recording_formulas
-from szkarpawa.testing.formulas import ERRORS, as_standard
+from szkarpawa.testing.formulas import ERRORS, as_standard, strategies
 
 from hydrolog.morphometry import WatershedParameters
 from hydrolog.nogat_formulas import (
@@ -28,7 +28,6 @@ from hydrolog.nogat_formulas import (
     load_cases,
     range_cases,
     run_case,
-    strategies,
     type_cases,
 )
 from hydrolog.time import ConcentrationTime
@@ -165,7 +164,7 @@ def test_the_nrcs_constant_is_the_exact_metric_one(length_km, slope_m_per_m, cn)
 
 
 def test_a_notice_on_a_watershed_names_the_field_of_the_input():
-    """The GUI marks a field by ``details.field``: Kirpich's length is the flow path."""
+    """A form marks a field by ``details.field``: Kirpich's length is the flow path."""
     watershed = WatershedParameters(
         area_km2=37.22, flow_path_length_km=15.88, flow_path_slope_m_per_m=0.0114
     )

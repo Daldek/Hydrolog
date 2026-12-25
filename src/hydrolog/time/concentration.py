@@ -191,7 +191,7 @@ _HYDROGRAF_CATCHMENTS = Source(
     "0075-cn-of-soil-cover-complexes.md",
 )
 _KERBY_TABLE_USE = Source(
-    citation="Hydrolog's catalog and GUI: Kerby's table of N (Roussel et al. 2005, "
+    citation="Hydrolog's catalog: Kerby's table of N (Roussel et al. 2005, "
     "supplement, p. 29), from which their users take N",
     locator="option retardance of tc kerby and tc kerby-kirpich: 0.02 (pavement) to "
     "0.80 (dense grass, coniferous forest)",

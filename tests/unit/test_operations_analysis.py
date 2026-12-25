@@ -23,6 +23,7 @@ import pytest
 from szkarpawa import Command
 
 from hydrolog._attribution import CHMU_PROCESSED, CHMU_SOURCE, SOILGRIDS_SOURCE
+from hydrolog._install import install_command
 from hydrolog.catalog.groups.hydrograph import GENERATE_ONE_OF, GENERATE_OPTIONS
 from hydrolog.catalog.inputs import load_series, read_table
 from hydrolog.cli import main
@@ -1897,7 +1898,7 @@ class TestSoilHsg:
             run("soil hsg-stats", hsg_file=str(tmp_path / "hsg.tif"))
         assert caught.value.code == "missing_dependency"
         assert caught.value.exit_code == 6
-        assert "hydrolog[raster]" in caught.value.hint
+        assert install_command("raster") in caught.value.hint
         with pytest.raises(MissingDependencyError):
             run(
                 "soil hsg",

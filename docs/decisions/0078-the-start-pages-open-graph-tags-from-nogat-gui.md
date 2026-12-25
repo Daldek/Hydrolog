@@ -1,6 +1,6 @@
 # 0078. The start page's Open Graph tags, its address from `[nogat] gui`
 
-- Status: accepted
+- Status: superseded by [ADR-0089](0089-the-web-gui-leaves-hydrolog.md) (2026-12-24): the page is Latarnik's
 - Date: 2026-12-02
 - Amends: [ADR-0027](0027-nogats-gui-kit-the-app-menu-and-the-handoff.md) (the copy of Nogat's files holds the social
   preview image) and [ADR-0075](0075-hydrolog-server-rest-from-the-catalog-jobs-and-nogat-server.md) (the start page

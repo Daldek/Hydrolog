@@ -26,7 +26,7 @@ import pytest
 from hypothesis import given
 from scipy.stats import genextreme, kstest, uniform
 from szkarpawa import recording_formulas
-from szkarpawa.testing.formulas import ERRORS, as_standard
+from szkarpawa.testing.formulas import ERRORS, as_standard, strategies
 
 from hydrolog._warnings import NegativeQuantiles
 from hydrolog.nogat_formulas import (
@@ -40,7 +40,6 @@ from hydrolog.nogat_formulas import (
     load_cases,
     range_cases,
     run_case,
-    strategies,
     type_cases,
 )
 from hydrolog.operations import stats_low_flow_sequences

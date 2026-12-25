@@ -8,8 +8,8 @@ bounds of :data:`TYPICAL_RANGES`; the record length of a flood frequency analysi
 the notice ``short_record`` instead. The table is the ``ranges`` of Hydrolog's
 :class:`~szkarpawa.Tool` (:mod:`hydrolog.tool`): the catalog serves it in the
 ``typical_ranges`` of the commands that check it, in the document of one command
-(``commands schema --command``, ADR-0017), so a client, the GUI or an agent, shows the
-same numbers and sources instead of keeping its own.
+(``commands schema --command``, ADR-0017), so a client, a web page or an agent, shows
+the same numbers and sources instead of keeping its own.
 A range without a published source is not kept (decided 2026-11-04), except the given
 parameters of the Nash cascade: they are kept as
 to be verified (``verified`` false), and a value outside them gives the notice

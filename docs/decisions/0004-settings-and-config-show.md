@@ -8,6 +8,8 @@
 - Amended by [ADR-0037](0037-nogats-logs-in-gui-serve.md) (2026-11-13): the setting `state_dir`
 - Amended by [ADR-0080](0080-hydrolog-on-szkarpawa.md) (2026-12-07): the settings and `config show` are Szkarpawa's,
   read for the tool `hydrolog`; the server key is listed before the admin key
+- Amended by [ADR-0089](0089-the-web-gui-leaves-hydrolog.md) (2026-12-24): no admin key; nothing of Hydrolog's is
+  kept in `data_dir`
 
 ## Context
 

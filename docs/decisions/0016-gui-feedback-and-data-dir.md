@@ -1,6 +1,6 @@
 # 0016. Reports of the GUI's users: „Zgłoś uwagę”, `data_dir` and the admin key
 
-- Status: accepted
+- Status: superseded by [ADR-0089](0089-the-web-gui-leaves-hydrolog.md) (2026-12-24): reports are Latarnik's
 - Date: 2026-11-04
 - Amends: [ADR-0004](0004-settings-and-config-show.md) (`data_dir` is used; one credential),
   [ADR-0014](0014-web-gui-enters-the-scope.md) (the private API gains the report routes and an admin page)

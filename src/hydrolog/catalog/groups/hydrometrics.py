@@ -409,6 +409,6 @@ COMMANDS: tuple[Command, ...] = (
                 "bin_width": 10,
             },
         ),
-        computation_version=5,
+        computation_version=6,
     ),
 )
