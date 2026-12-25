@@ -312,24 +312,13 @@ class TestTheTables:
 
         assert tuple(column[1] for column in rating) == read
 
-    def test_a_text_that_is_no_unit_is_read_as_before_with_a_notice(self, tmp_path):
+    def test_the_unit_of_a_level_is_the_first_word_of_its_brackets(self, tmp_path):
         path = tmp_path / "rating.csv"
         path.write_text(
-            "storage_m3,outflow_m3s,stage_m [m n.p.m.]\n0,0,101\n6000,5,103\n", "utf-8"
-        )
-        options = {"times_min": [0, 10, 20], "discharge_m3_per_s": [1, 4, 1]}
-
-        envelope = TOOL.run_command(
-            "route level-pool", {"rating_file": str(path), **options}
+            "storage_m3,outflow_m3s,stage_m [cm n.p.m.]\n0,0,10100\n6000,5,10300\n",
+            "utf-8",
         )
 
-        (notice,) = [n for n in envelope.notices if n.code == "unit_not_read"]
-        assert notice.details == {
-            "path": str(path),
-            "column": "stage_m [m n.p.m.]",
-            "declared": "m n.p.m.",
-            "unit": "m",
-        }
         assert load_rating(rating_file=path)[2].tolist() == [101.0, 103.0]
 
     def test_a_unit_of_another_quantity_is_refused(self, tmp_path):

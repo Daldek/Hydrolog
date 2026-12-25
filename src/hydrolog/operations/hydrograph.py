@@ -38,6 +38,7 @@ from hydrolog.operations._common import (
 )
 from hydrolog.operations.precip import HyetographType, build_hyetograph
 from hydrolog.operations.scs import (
+    DEFAULT_STEP_MIN,
     Amc,
     ia_coefficient_notices,
     load_precipitation_depths,
@@ -610,7 +611,7 @@ def compute_hydrograph(
         )
         if chosen == "design":
             assert hyetograph_type is not None and duration_min is not None
-            step, _ = rain_step(timestep_min, None)
+            step = DEFAULT_STEP_MIN if timestep_min is None else timestep_min
             hyetograph, _ = build_hyetograph(
                 hyetograph_type,
                 total_mm,

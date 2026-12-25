@@ -59,7 +59,6 @@ from hydrolog._warnings import (
     UhModelMismatch,
     UhSubsteps,
     UhVolumeIncomplete,
-    UnitNotRead,
     UnknownHyetographType,
 )
 
@@ -140,6 +139,14 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
             "Opad przyjęto w krokach po {timestep_min:g} min: takie odstępy mają "
             "wiersze pliku według kolumny {column}"
         ),
+    ),
+    NoticeSpec(
+        "timestep_assumed",
+        "warning",
+        "The depths say nothing of their time step: they were taken as steps of "
+        "{timestep_min:g} min. Give `timestep_min`, or a file with the time of each "
+        "row (`time_min`, `t [h]`, or a date with its hour)",
+        ("timestep_min",),
     ),
     NoticeSpec(
         "reference_level_not_computed",
@@ -326,7 +333,6 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
     warning_spec(SmallSample),
     warning_spec(NegativeQuantiles),
     warning_spec(IntervalNotComputed),
-    warning_spec(UnitNotRead),
     warning_spec(UnknownHyetographType),
     warning_spec(UhModelMismatch),
     warning_spec(UhSubsteps),

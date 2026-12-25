@@ -33,7 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `--bbox` of `soil hsg-stats` without `--crs` is still read in the CRS of the raster, with the notice `crs_assumed`; 0.20.0 needs `--crs` with it.
 - `--attribution` takes a line per flag and never splits it at commas.
 - A person at the command line reads the errors and the notices in Polish or English (`--lang`). Notices go to stderr.
-- **The notices of the routing models have their numbers in `details`**: `tail_extended` (`extension_min`), `tail_truncated`, `lag_interpolated`, `timestep_refined`, `substeps_added`, `subreaches_adjusted`, `accuracy_limit` and `diffusion_dominated`. In `route network` a warning of Hydrolog of a node has its details beside `node_id`. A few messages are worded anew. `computation_version` 5 of `route lag`, `muskingum`, `muskingum-cunge`, `cascade`, `level-pool` and `network`; the hydrographs are the same. `--json` is one compact line.
+- **The notices of the routing models have their numbers in `details`**: `tail_extended` (`extension_min`), `tail_truncated`, `lag_interpolated`, `timestep_refined`, `substeps_added`, `subreaches_adjusted`, `accuracy_limit` and `diffusion_dominated`. In `route network` a warning of Hydrolog of a node has its details beside `node_id`. A few messages are worded anew. `computation_version` 7 of `route lag`, `muskingum`, `muskingum-cunge`, `cascade`, `level-pool` and `network`; the hydrographs are the same. `--json` is one compact line.
 - **A range warning of a node in `route network` says in `details` what is out of range**: `method`, `parameter`, `field`, `value`, `minimum` and `maximum` beside `node_id`, for `outside_applicability` and `outside_unverified_range`. They were in the English `message` alone, so a page could not name the parameter and `--lang pl` showed English. `computation_version` 6 of `route network`; no value of a hydrograph changes.
 - `computation_version` of the six commands of `route` is 6: their notices changed, no value did.
 - No result changes: every value of the reference corpus is the one recorded before.
@@ -49,7 +49,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- **A storage in another unit of volume is converted** (`storage_m3 [dam3]`, `[hm3]`; 0.17.1 and 0.17.2 refuse it). **A text beside a storage, a stage, a time or a duration that is no known unit** (`stage_m [m a.s.l.]`, `time_min [UTC]`) leaves the numbers as they are, with the new notice `unit_not_read`. The other units are heeded since 0.17.1, below.
+- **A storage in another unit of volume is converted** (`storage_m3 [dam3]`, `[hm3]`; 0.17.1 to 0.17.3 refuse it).
 - **`soil texture`, `soil hsg` and the functions of `hydrolog.soil`: percent with decimals on a limit of the texture classes have the class of the Soil Survey Manual** (`usda_texture`, `formula_version` 1 → 2; `computation_version` of `soil texture` 3 → 4, of `soil hsg` 2 → 3). 5.4 % clay with 87.7 % sand and 6.9 % silt lies on the limit and is loamy sand („15 or more”); some such samples fell on the other side by the rounding of their binary values: of the 501,501 compositions in tenths of a percent 36 (30 in another soil group), and 794 (412) in a `float32` raster. **Whole amounts, the g/kg of SoilGrids among them, keep their class.** Compute again samples and rasters given in percent with decimals ([ADR-0066](decisions/0066-the-soil-texture-and-hsg-tables-as-data.md), erratum of 2026-12-25).
 - The JSON of Obserwator's `series export --format json` (`obserwator-series-export/1`) loads
   as its CSV does, with the units and the providers' lines. The options said „CSV or JSON” of
@@ -77,6 +77,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **BREAKING: the web GUI** ([ADR-0089](decisions/0089-the-web-gui-leaves-hydrolog.md)): the command `gui serve` with its operation `gui_serve` and `hydrolog-gui-serve/1`, the package `hydrolog.gui` with `create_app`, the page and its guide, its routes beside `/api/v1` (`api/terms`, `api/feedback`, `api/stats/…`, `api/admin/…`, `terms.html`, `statystyk/api/v1/…`), the reports, the daily totals, the admin panel, the regulamin and the credential `HYDROLOG_ADMIN_API_KEY`. The CLI, Python, MCP and `hydrolog server` with its routes are unchanged. **Migration:** the page is served by Latarnik, the front of a deployment, at the public address it had; it calls `hydrolog server` and `statystyk server` ([USAGE](USAGE.md#8-the-web-page)). A deployment runs `hydrolog server` in place of `hydrolog gui serve`, moves the reports and totals (`feedback.sqlite3`, `stats.jsonl` in `<data_dir>/hydrolog/`) to Latarnik before the upgrade and then deletes them with `keys/hydrolog-admin-api.key`; `[nogat] gui` and `[nogat.operator]` are no longer read. A program that mounted `hydrolog.gui.create_app` calls `hydrolog server`. On one computer, use the command line, Python or MCP.
 - **BREAKING: the extra `gui`**: install `hydrolog[server]` for `hydrolog server`.
+
+## [0.17.3] - 2026-12-25
+
+A patch for those who compute from their own files. 0.17.1 and 0.17.2 read some forms of a unit and of a time and passed over others without a word. This one was made from a table of the forms in which a file states them: each is now read, refused, or answered with a notice.
+
+**After the upgrade, compute again** each result that came from:
+
+- a file of rain depths given to `hydrograph generate` or `report generate` without `--timestep-min`, when its rows are not 5 minutes apart and their time stands in a column other than `time_min`, `time`, `date` or `datetime`, or as `01.07.2024 6:00`, or as an hour (`6:00`): `t [h]`, `czas_h`, `Data`. The depths were taken as steps of 5 minutes: a storm of 46 mm in five hours gave a peak of 23.7 m³/s, with its own step it gives 9.3. The depths of a `hydrolog-series/1` of days too;
+- a file of depths whose times stand in such a column with the newest row first (`scs effective` too): the storm was computed backwards;
+- a `route` command from a file whose column ends in another unit, `Q_l_per_s`, `Q l/s`, `czas_h`, or has a rarer spelling in parentheses, `Q (dm3/s)`: the numbers were taken in m³/s and in minutes;
+- a time or a stage with a unit Hydrolog did not know, `t [godz.]`, `t [hours]`, `stage_m [cm a.s.l.]`: the numbers were taken in minutes and in metres;
+- a column `H_cm` given to `stats characteristic` or `stats low-flow` as a discharge;
+- a CSV without a header: its first row was lost;
+- one of these files opened in the web GUI, or one of the files that 0.17.2 names.
+
+Where another command said `unit_assumed`, look at the unit of its column: `P_cm` and `Q_l_per_s` are converted now.
+
+### Fixed
+
+- **The time step of a rain file is read from every column that gives the time of its rows**: one with a unit of time in brackets, in parentheses or at the end of its name, of dates (ISO, `01.07.2024`, `2024/07/01`, `13/07/2024`, `20240701`, with a zone or AM and PM) or of hours of the clock, which go on over midnight, alone or beside a column of days.
+- **The notice `timestep_assumed`** (warning) says when nothing gives the step and 5 minutes were taken: a file without a time of its rows, one whose dates may be read in two ways, and depths given inline.
+- **A unit at the end of a column's name counts** (`Q_l_per_s`, `Q l/s`, `P_cm`, `czas_h`), a rate among them (`P_mm_per_h` is refused as a depth), and so does the table's column `unit`. `P_m` and `P_in` state none: they may be a mean and an inlet.
+- **The usual spellings of a unit are read**: `dm3/s`, `m^3/s`, `m³ s⁻¹`, `cfs`, `L/S`, `godz.`, `hours`, `inch`.
+- **A remark beside a stage or a time no longer hides its unit** (`stage_m [cm a.s.l.]`, `t [h UTC]`), and a time in a unit that is not known is refused (`unit_mismatch`): `t [weeks]` was taken in minutes.
+- **A column that ends in cm or mm is refused as a discharge** (`H_cm`; `unit_mismatch`).
+- **A CSV whose first row holds values is refused** (`data_error`, `details.reason` `no_header`): its first row was taken for the names of the columns.
+- `stats characteristic`, `stats low-flow` and `hydrometrics rating-curve` state the unit at the end of a name in `unit` and `level_unit`.
+- **The web GUI reads a person's files by the same rules**, those of 0.17.2 too: the step of a rain file, the newest row first, `1,234`, an empty cell, which gave its place to the column beside it, and units in parentheses. It says which column was converted and which gave the step.
+- `hydrolog.testing.file_forms` gives the table of the forms, for a program that reads such files itself.
+- `computation_version` rises by one for every command that reads a table.
 
 ## [0.17.2] - 2026-12-25
 
@@ -2073,3 +2103,4 @@ Requires optional dependencies: `pip install hydrolog[visualization]`
 | **0.17.0** | 2026-12-24 | BREAKING: loam, silt loam and silt in soil group C, a hydrological year from 300 days with a value, `precip pmaxtp` and the dependency on Obserwator removed, keys from files only; Szkarpawa 0.7.0 and Statystyk 0.4.0 pinned by tag |
 | **0.17.1** | 2026-12-25 | The unit in the header of a column heeded in every file with columns: results from files in other units are to be computed again |
 | **0.17.2** | 2026-12-25 | The time step and the order of a rain file, `1,234`, units in parentheses, a water level given for a discharge: results from such files are to be computed again |
+| **0.17.3** | 2026-12-25 | Every form in which a file states a time or a unit is read, refused or answered with a notice: results from such files are to be computed again |

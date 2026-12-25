@@ -269,6 +269,10 @@
           "signature": "() -> dict[str, Any]"
         },
         {
+          "name": "file_forms",
+          "signature": "() -> dict[str, list[dict[str, Any]]]"
+        },
+        {
           "name": "hydrograph_table",
           "signature": "(times_min: collections.abc.Sequence[float], discharge_m3s: collections.abc.Sequence[float]) -> str"
         },
