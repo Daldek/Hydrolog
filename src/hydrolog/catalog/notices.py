@@ -97,6 +97,21 @@ _SPECS: Final[tuple[NoticeSpec, ...]] = (
         ),
     ),
     NoticeSpec(
+        "step_not_of_the_file",
+        "warning",
+        "By the column {column} the rows of the file are not all {timestep_min:g} min "
+        "apart (median step {file_step_min:g} min), but the depths were taken as "
+        "steps of {timestep_min:g} min: give the step of the file as `timestep_min`, "
+        "and a row for each step",
+        ("column", "file_step_min", "timestep_min"),
+        template_pl=(
+            "Według kolumny {column} wiersze pliku nie są co {timestep_min:g} min "
+            "(mediana kroku {file_step_min:g} min), a opad przyjęto w krokach po "
+            "{timestep_min:g} min: podaj krok pliku jako `timestep_min` i wiersz na "
+            "każdy krok"
+        ),
+    ),
+    NoticeSpec(
         "reference_level_not_computed",
         "warning",
         "The curve of period(s) {periods} gives no finite water level at the reference "

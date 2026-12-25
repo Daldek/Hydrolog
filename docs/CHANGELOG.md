@@ -20,7 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **BREAKING: the options replaced by the convention of the command line are gone** (the table below: `--first-year`, `--values`, `--x`…), in the command line, `run_command`, `hydrolog.operations`, MCP and REST. `--bbox` of `soil hsg-stats` needs `--crs`.
 - **BREAKING: a network with `hietogram_type` is refused** (`former_name`); rename the field to `hyetograph_type`.
 - The envelope of a run that read files has `provenance.inputs`, and `PROVENANCE.json` stands beside every CSV a `route` command writes (DAT-7.1). The lines of such a CSV end in CRLF (DAT-6.2).
-- `computation_version`: `route lag`, `muskingum`, `muskingum-cunge`, `cascade`, `level-pool` and `network` 6, `route schematic` 3; `uh scs` 2, `uh nash`, `uh clark` and `uh snyder` 3; `hydrograph generate` and `report generate` 5, `hydrometrics rating-curve` and `water-level-zones` 4; `soil hsg-stats` 3. No number of a result changed.
+- `computation_version`: `route lag`, `muskingum`, `muskingum-cunge`, `cascade`, `level-pool` and `network` 6, `route schematic` 3; `uh scs` 2, `uh nash`, `uh clark` and `uh snyder` 3; `hydrograph generate` and `report generate` 6, `hydrometrics rating-curve` and `water-level-zones` 5; `soil hsg-stats` 3. No number of a result changed.
 
 ### Names of options: one convention (Nogat AGI §3, DEV-8.2)
 
@@ -64,6 +64,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **A storage in another unit of volume is converted** (`storage_m3 [dam3]`, `[hm3]`; 0.17.1 refuses it), in the command line and in the web GUI. **A text beside a storage, a stage, a time or a duration that is no known unit** (`stage_m [m a.s.l.]`, `time_min [UTC]`) leaves the numbers as they are, with the new notice `unit_not_read`. The other units are heeded since 0.17.1, below.
 - **`soil texture`, `soil hsg` and the functions of `hydrolog.soil`: percent with decimals on a limit of the texture classes have the class of the Soil Survey Manual** (`usda_texture`, `formula_version` 1 → 2; `computation_version` of `soil texture` 3 → 4, of `soil hsg` 2 → 3). 5.4 % clay with 87.7 % sand and 6.9 % silt lies on the limit and is loamy sand („15 or more”); some such samples fell on the other side by the rounding of their binary values: of the 501,501 compositions in tenths of a percent 36 (30 in another soil group), and 794 (412) in a `float32` raster. **Whole amounts, the g/kg of SoilGrids among them, keep their class.** Compute again samples and rasters given in percent with decimals ([ADR-0066](decisions/0066-the-soil-texture-and-hsg-tables-as-data.md), erratum of 2026-12-25).
+
+What a file says against its use is no longer passed over ([ADR-0092](decisions/0092-what-a-file-says-against-its-use.md)). Every release so far did:
+
+- **A rain file whose rows are not `--timestep-min` apart** (`hydrograph generate`, `report generate`): the depths of an hourly file were taken as steps of 5 minutes, the default. The notice `step_not_of_the_file` tells it when the file has a column `time_min`, `time`, `date` or `datetime`, also for a gap in the rows. **Compute again what came from such a file without the step in the option.**
+- **A series in a unit of another quantity** is refused (`unit_mismatch`): `H [cm]` in `stats low-flow` and in `stats characteristic` without `--parameter H`, a discharge given as levels to `hydrometrics`.
+- A column with decimal points and a number such as `1,234` is refused (`thousands_separator`); it was read as 1.234.
+- A known unit in parentheses is read like one in brackets: `t (h)` was taken as minutes, `Q (l/s)` as m³/s.
+- `computation_version` rises by one for every other command that reads a table (`stats`, `hydrometrics`, `hydrograph generate`, `report generate`, `precip`, `scs effective`, `network stats`); no other result changes.
 
 ### Documentation
 
