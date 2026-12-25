@@ -41,7 +41,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The handbook's examples hold only open and assumed data.** The files of IMGW-PIB (Kaczawa, Czarna Woda, Nysa Kłodzka, the rain of September 2024) and the depths of the PMAXTP atlas are gone from [`docs/podrecznik/dane/`](podrecznik/dane/README.md) and from chapters 2 to 6, 8, 9 and 12: their providers do not release them for every use, and the handbook is CC BY 4.0. The gauges are now ČHMÚ's Vidnava on the Vidnavka, a tributary of the Nysa Kłodzka, and Mírovka on the Šlapanka, the temperatures those of Šumperk (CC BY 4.0). The design rain is an assumed 100 mm in 12 h with an assumed depth-duration curve, marked as such: the design hydrograph of Kamiennik now peaks at 50.33 m³/s, not 52.36. Every number was computed again. To repeat an old example, fetch its data with Obserwator (`series export`, `pmaxtp fetch`) on the provider's terms; the commands read them as before.
 - The Euler type II examples of USAGE, INTEGRATION and the docstrings use an assumed depth-duration curve in place of the atlas's for Warsaw.
 
-## [0.17.1] - Unreleased
+## [0.17.1] - 2026-12-25
+
+A patch for those who compute from files whose columns are in other units than Hydrolog's own, for example a rating file in l/s or a hydrograph with its times in hours. Hydrolog took such numbers as if they were in its own unit, most often without a word, and the result was wrong.
+
+**After the upgrade, compute again** each result that came from:
+
+- a rating file (`route level-pool`, a reservoir of `route network`) whose discharges are not in m³/s, whose stages are not in m or whose storages are not in m³;
+- a hydrograph or inflows file of a `route` command whose times are not in minutes, for example `t [h]`;
+- a depth-duration file whose durations are not in minutes or whose depths are not in mm;
+- a segments file of `network stats` whose lengths are not in km;
+- a file opened in the web GUI whose column names another unit than the field, for example `Q [l/s]`.
+
+A file without units in its header, or in Hydrolog's own units, gives the same result as before. Storages in another unit than m³ are refused now: convert them in the file. The table below gives the units and the commands.
 
 ### Fixed
 
@@ -1997,3 +2009,4 @@ Requires optional dependencies: `pip install hydrolog[visualization]`
 | **0.15.0** | 2026-12-19 | BREAKING: the fifteen `stats` and `meteo` aliases of 0.14.x and the dependency on Meteorolog removed (Nogat ECO-108, [ADR-0081](decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md)); a series read in the unit it declares, `health` of the GUI and the server; Szkarpawa 0.5.0, Statystyk 0.2.2 and Obserwator 3.11.1 pinned by tag, Obserwator's range `>=3.11.1,<4`; Nogat release set candidate-26 |
 | **0.16.0** | 2026-12-23 | The library as public API; the interface snapshot `interface/`; Szkarpawa 0.6.0, Statystyk 0.3.0 and Obserwator 3.12.0 pinned by tag, Obserwator's range `>=3.12.0,<4` |
 | **0.17.0** | 2026-12-24 | BREAKING: loam, silt loam and silt in soil group C, a hydrological year from 300 days with a value, `precip pmaxtp` and the dependency on Obserwator removed, keys from files only; Szkarpawa 0.7.0 and Statystyk 0.4.0 pinned by tag |
+| **0.17.1** | 2026-12-25 | The unit in the header of a column heeded in every file with columns: results from files in other units are to be computed again |
