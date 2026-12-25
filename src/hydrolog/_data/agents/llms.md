@@ -4,7 +4,7 @@
 
 Hydrolog is not for spatial data (DEM, land cover, SoilGrids rasters), which Kartograf provides, for IMGW/CHMU measurement series, which Obserwator exports to CSV, for general statistics of a series (flood frequency, trend) or climatology, which Statystyk and Meteorolog compute, or for hydraulic modelling (water levels, inundation), which Hydraulik and HEC-RAS do.
 
-Interfaces: Python (<!-- hydrolog:python_example -->), the CLI (`hydrolog <group> <verb> --option value --json`) and the MCP server (`hydrolog mcp --allow-dir DIR`; a tool is an `operation_id`). Install with `uv pip install "hydrolog @ git+https://github.com/Daldek/Hydrolog.git@v0.17.2"`; the extras are `raster`, `mcp`, `server` (the REST server), `viz` and `all`.
+Interfaces: Python (<!-- hydrolog:python_example -->), the CLI (`hydrolog <group> <verb> --option value --json`) and the MCP server (`hydrolog mcp --allow-dir DIR`; a tool is an `operation_id`). Install with `uv pip install "hydrolog @ git+https://github.com/Daldek/Hydrolog.git@v0.17.3"`; the extras are `raster`, `mcp`, `server` (the REST server), `viz` and `all`.
 
 Work in four steps: discover (`hydrolog commands list`, `hydrolog commands schema --command NAME`), check (`--check` for commands that write a file), run, read (`result`, `notices`, `result.files`). A result is a `hydrolog-result/1` envelope; an error is a `hydrolog-error/1` document whose `code` is one of: <!-- hydrolog:error_codes -->.
 

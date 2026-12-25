@@ -65,6 +65,7 @@ import json
 import os
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from importlib.resources import files
 from pathlib import Path
 from typing import Any, Final
 
@@ -90,6 +91,7 @@ __all__ = [
     "design_storm",
     "example_network",
     "example_network_document",
+    "file_forms",
     "hyetograph_envelope",
     "hydrograph_table",
     "junction",
@@ -115,6 +117,31 @@ EXAMPLE_INFLOWS: Final[Mapping[str, tuple[float, ...]]] = {
 }
 """Discharges [m3/s] of the two subcatchments of :func:`build_network_fixture`, by the
 column of the inflows table."""
+
+
+# --- the columns of a person's file -------------------------------------------------
+
+
+def file_forms() -> dict[str, list[dict[str, Any]]]:
+    """Return the forms in which a file states a time or a unit, and how each is read.
+
+    Hydrolog's own tests hold its reader of files to them, and a page that reads files
+    in the browser before it asks Hydrolog can be held to the same.
+
+    Returns
+    -------
+    dict
+        ``rain_times``: files of rain depths without a given time step. ``columns`` are
+        the columns beside the depths; ``step_min`` is the step the file gives, ``None``
+        when nothing tells it (5 min are assumed, notice ``timestep_assumed``), or
+        ``refused`` is the reason of the refusal. ``units``: a ``column`` read in the
+        unit ``needed``, with the table's other columns ``beside`` it; ``factor`` is
+        what its numbers are multiplied by, ``stated`` whether the file states a unit,
+        or ``refused`` the reason.
+    """
+    text = files("hydrolog").joinpath("_data/file-forms.json").read_text("utf-8")
+    forms: dict[str, list[dict[str, Any]]] = json.loads(text)
+    return forms
 
 
 # --- network documents --------------------------------------------------------------

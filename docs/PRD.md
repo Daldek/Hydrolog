@@ -2,9 +2,9 @@
 
 ## Hydrolog - Hydrological Toolkit Library
 
-**Version:** 0.17.2
+**Version:** 0.17.3
 **Date:** 2026-12-24
-**Status:** v0.17.2 released (2026-12-25)
+**Status:** v0.17.3 released (2026-12-25)
 
 ---
 
@@ -585,5 +585,5 @@ The requirements of Hydrolog's web page are Latarnik's, which serves it ([ADR-00
 
 ---
 
-**Document version:** 0.17.2
+**Document version:** 0.17.3
 **Last updated:** 2026-12-24

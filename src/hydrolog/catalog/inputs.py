@@ -67,17 +67,20 @@ the same way.
 Numbers are read from ``12.5`` or ``12,5`` (decimal comma); an empty cell, ``NaN``,
 ``NA``, ``N/A``, ``null`` and ``none`` are missing values (``NaN``). A column name is
 matched exactly or, when unique, by its name without the ``[unit]`` suffix (``Q``
-finds ``Q [m3/s]``). A column of a file that has decimal points and a cell such as
-``1,234`` holds separators of thousands and is refused (``thousands_separator``), and so
-is one with decimal commas and ``1.234`` (:meth:`Table.refuse_thousands`). Dates are ISO
-``YYYY-MM-DD`` (a midnight time part is ignored) and must be strictly increasing in a
-series; so must the years of annual values without dates, whole numbers.
+finds ``Q [m3/s]`` and ``Q (l/s)``). A column of a file that has decimal points and a
+cell such as ``1,234`` holds separators of thousands and is refused
+(``thousands_separator``), and so is one with decimal commas and ``1.234``
+(:meth:`Table.refuse_thousands`). Dates are ISO ``YYYY-MM-DD`` (a midnight time part is
+ignored) and must be strictly increasing in a series; so must the years of annual values
+without dates, whole numbers.
 
 Units
 -----
 The ``[unit]`` suffix declares the unit of a column (``Q [m3/s]``,
-``spring_yield [l/s]``), a unit of Nogat's table in parentheses too (``Q (l/s)``), and
-the ``unit`` of a ``hydrolog-series/1`` that of its variable (:meth:`Table.unit_of`). A
+``spring_yield [l/s]``), a unit in parentheses too (``Q (l/s)``) and one at the end of
+its name (``Q_l_per_s``), else the table's column ``unit``, and the ``unit`` of a
+``hydrolog-series/1`` that of its variable (:meth:`Table.unit_of`,
+:meth:`Table.unit_for`). A
 command that computes in a unit of its own reads it (:func:`load_series` ``unit``,
 :meth:`Table.numbers_in`): the values are converted
 by Nogat's units table (:func:`to_unit`; ``l/s`` to m3/s, ``cm`` to mm), refused when
@@ -127,13 +130,22 @@ from typing import (
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 from szkarpawa import Notice, cite
-from szkarpawa.nogat_formulas import UNITS, Unit, convert
+from szkarpawa.nogat_formulas import UNITS, convert
 
 from hydrolog._attribution import (
     CSV_COLUMNS,
     Attribution,
     lines_of_columns,
     lines_of_document,
+)
+from hydrolog.catalog._columns import (
+    Times,
+    bare_name,
+    declared_text,
+    is_time,
+    rows_in_time,
+    unit_at_the_end,
+    unit_key,
 )
 from hydrolog.catalog.notices import notice
 from hydrolog.exceptions import InputDataError, InvalidParameterError, NotFoundError
@@ -177,15 +189,12 @@ __all__ = [
 
 _NUMBER = re.compile(r"[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:[eE][+-]?\d+)?")
 _DATE = re.compile(r"(\d{4})-(\d{2})-(\d{2})(?:[T ]00:00(?::00(?:\.0+)?)?)?")
-_UNIT_SUFFIX = re.compile(r"\s*\[[^\]]*\]\s*$")
-_DECLARED_UNIT = re.compile(r"\[([^\]]*)\]\s*$")
-_IN_PARENTHESES = re.compile(r"\(([^()]*)\)\s*$")
 _THOUSANDS: Final = tuple(
     re.compile(rf"[+-]?[1-9]\d{{0,2}}[{mark}]\d{{3}}") for mark in ",."
 )
 """A number whose mark may part its thousands (``1,234``, ``1.234``)."""
-_TIME_COLUMNS: Final = frozenset({"time_min", "time", "date", "datetime"})
-"""The names, without the unit, of a column that gives the time of a file's rows."""
+_UNIT_COLUMNS: Final = frozenset({"unit", "units", "jednostka", "jednostki", "uom"})
+"""The names of a column with the unit of each row's value."""
 _MISSING_TOKENS = frozenset({"", "nan", "na", "n/a", "null", "none"})
 _MAX_LISTED = 20
 _SHOWN_CHARS = 60
@@ -230,26 +239,10 @@ def _listed(names: Sequence[str]) -> str:
 
 # --- units ----------------------------------------------------------------------------
 
-_UNIT_SPELLINGS: Final[Mapping[str, str]] = MappingProxyType(
-    {"m³/s": "m3/s", "L/s": "l/s"}
-)
-"""Other spellings of a unit in a header or a series document (UCUM writes ``L/s``)."""
-_UNITS_BY_TEXT: Final[Mapping[str, Unit]] = MappingProxyType(
-    {unit.text: unit for unit in UNITS.values()}
-)
-"""Nogat's units table by the texts of its units (``m3/s``, ``l/s``, ``mm``), which is
-how Obserwator declares them (``Q [m3/s]``, ``spring_yield [l/s]``)."""
-_UNIT_NAME_SUFFIXES: Final[Mapping[str, tuple[str, ...]]] = MappingProxyType(
-    {"m3/s": ("_m3_per_s", "_m3s"), "mm": ("_mm",)}
-)
-"""The ends of a column name that state the unit a command computes in (Nogat DEV-8.2:
-``discharge_m3_per_s``, ``precipitation_mm``; ``discharge_m3s`` as Hydrolog writes
-it)."""
 
-
-def _unit(text: str) -> Unit | None:
-    """Return the unit of a text, by its text or its key in Nogat's units table."""
-    return _UNITS_BY_TEXT.get(_UNIT_SPELLINGS.get(text, text)) or UNITS.get(text)
+def _text_of(name: str) -> str:
+    """Return the text of a unit by its key in Nogat's units table; another as it is."""
+    return UNITS[name].text if name in UNITS else name
 
 
 def to_unit(
@@ -263,11 +256,11 @@ def to_unit(
 ) -> NDArray[np.float64]:
     """Return values in the unit a command computes in, from the unit they declare.
 
-    Both units are read by Nogat's units table (:data:`szkarpawa.nogat_formulas.UNITS`:
-    ``m3/s``, ``l/s``, ``mm``, ``cm``, ``m``...) and the values are converted exactly,
-    correctly rounded (:func:`szkarpawa.nogat_formulas.convert`: 1 l/s is 0.001 m3/s).
-    Values that declare ``unit`` itself, or another text of it, are returned as they
-    are.
+    Both units are read by Nogat's units table (:data:`szkarpawa.nogat_formulas.UNITS`
+    in their spellings: ``m3/s``, ``l/s``, ``mm``, ``cm``, ``m``...) and the
+    values are converted exactly, correctly rounded
+    (:func:`szkarpawa.nogat_formulas.convert`: 1 l/s is 0.001 m3/s). Values that
+    declare ``unit`` itself, or another text of it, are returned as they are.
 
     Parameters
     ----------
@@ -298,11 +291,11 @@ def to_unit(
     """
     if declared == unit:
         return values
-    source, target = _unit(declared), _unit(unit)
+    source, target = unit_key(declared), unit_key(unit)
     if target is None:
         raise ValueError(f"{unit!r} is not a unit of Nogat's units table")
-    quantity = target.quantity
-    if source is None or source.quantity != quantity:
+    quantity = UNITS[target].quantity
+    if source is None or UNITS[source].quantity != quantity:
         where = (
             f"Option {option!r}: the values are"
             if path is None
@@ -327,9 +320,9 @@ def to_unit(
                 f"({', '.join(texts)}); {declared} does not."
             ),
         )
-    if source is target:
+    if source == target:
         return values
-    return convert(values, source.name, target.name)
+    return convert(values, source, target)
 
 
 _VARIABLE_UNITS: Final[Mapping[str, str]] = MappingProxyType(
@@ -356,7 +349,7 @@ def refuse_other_quantity(
     InvalidParameterError
         ``details.reason`` ``unit_mismatch``, as :func:`to_unit`.
     """
-    if declared is not None and _unit(declared) is not None:
+    if declared is not None and unit_key(declared) is not None:
         to_unit(
             np.empty(0),
             declared,
@@ -690,7 +683,8 @@ class Table:
         """Find a column by name.
 
         The name matches a column exactly or, when exactly one column matches, as the
-        column name without its ``[unit]`` suffix (``"Q"`` finds ``"Q [m3/s]"``).
+        column name without the unit in brackets or parentheses at its end (``"Q"``
+        finds ``"Q [m3/s]"`` and ``"Q (l/s)"``).
 
         Parameters
         ----------
@@ -716,7 +710,7 @@ class Table:
         matches = [
             column
             for column in self.columns
-            if column == wanted or _UNIT_SUFFIX.sub("", column) == wanted
+            if column == wanted or bare_name(column) == wanted
         ]
         if len(matches) == 1:
             return matches[0]
@@ -813,8 +807,8 @@ class Table:
 
         A column declares its unit in square brackets at the end of its name
         (``Q [m3/s]``, ``spring_yield [l/s]``, as Obserwator writes them), or in
-        parentheses when they hold a unit of Nogat's table (``Q (l/s)``, not ``Q
-        (mean)``); the variable of a ``hydrolog-series/1`` has the document's ``unit``.
+        parentheses when they hold a unit (``Q (l/s)``, not ``Q (mean)``); the variable
+        of a ``hydrolog-series/1`` has the document's ``unit``.
 
         Parameters
         ----------
@@ -826,49 +820,72 @@ class Table:
         column = self.resolve_column(name, option=option)
         if self.series is not None and column == self.series.value:
             return self.series.unit.strip() or None
-        if match := _DECLARED_UNIT.search(column):
-            return match.group(1).strip() or None
-        if (match := _IN_PARENTHESES.search(column)) and _unit(match.group(1).strip()):
-            return match.group(1).strip()
-        return None
+        return declared_text(column)
 
-    def times_of_rows(self) -> tuple[str, NDArray[np.float64]] | None:
-        """Return the column that gives the time of the rows and the times [min].
+    def unit_for(
+        self, name: str, unit: str, *, option: str | None = None
+    ) -> str | None:
+        """Return the unit a file states for a column that is read in ``unit``.
 
-        It is one named ``time_min`` (numbers, in the unit it declares), ``time``,
-        ``date`` or ``datetime`` (ISO 8601; the first row is 0). ``None`` when no such
-        column has a time in every row.
+        The one the column declares (:meth:`unit_of`), else the one at the end of its
+        name (``Q_l_per_s``; :func:`hydrolog.catalog._columns.unit_at_the_end`), else
+        that of the table's column ``unit`` when every row has the same.
+
+        Raises
+        ------
+        InvalidParameterError
+            ``details.reason`` ``unit_mismatch`` if the rows have different units.
         """
-        for column in self.columns:
-            name = _UNIT_SUFFIX.sub("", column).strip().lower()
-            if name not in _TIME_COLUMNS or not self.n_rows:
-                continue
-            try:
-                if name == "time_min":
-                    times = self.numbers_or_as_read(column, "min", option=column)
-                else:
-                    instants = [
-                        dt.datetime.fromisoformat(str(cell).strip())
-                        for cell in self.data[column]
-                    ]
-                    times = np.array(
-                        [(at - instants[0]).total_seconds() / 60 for at in instants]
-                    )
-            except (InputDataError, InvalidParameterError, TypeError, ValueError):
-                continue  # no times, or some with a zone and some without
-            if np.isfinite(times).all():
-                return column, times
-        return None
+        column = self.resolve_column(name, option=option)
+        if (declared := self.unit_of(column)) is not None:
+            return declared
+        if (stated := unit_at_the_end(column, unit)) is not None:
+            return _text_of(stated)
+        return self._unit_of_the_rows(column, unit, option)
+
+    def _unit_of_the_rows(
+        self, column: str, unit: str, option: str | None
+    ) -> str | None:
+        """Return the unit in the table's column ``unit``, of a value, not of a time."""
+        target = unit_key(unit)
+        if target is None or UNITS[target].quantity == "time":
+            return None
+        beside = next((c for c in self.columns if c.lower() in _UNIT_COLUMNS), None)
+        if beside is None or beside == column:
+            return None
+        texts = {str(cell).strip() for cell in self.data[beside] if cell is not None}
+        known = sorted(text for text in texts if unit_key(text) is not None)
+        if len({unit_key(text) for text in known}) > 1:
+            raise InvalidParameterError(
+                f"{self.source}: the rows of {column!r} are in different units by the "
+                f"column {beside!r}: {_listed(known)}",
+                details={
+                    "option": option,
+                    "reason": "unit_mismatch",
+                    "path": str(self.source),
+                    "column": column,
+                    "units": known,
+                },
+                hint="Give a file with the rows of one unit.",
+            )
+        return known[0] if known else None
+
+    def times_of_rows(self, values: str) -> Times | None:
+        """Return the times of the rows, by another column than that of the ``values``.
+
+        See :func:`hydrolog.catalog._columns.rows_in_time`.
+        """
+        others = {name: self.data[name] for name in self.columns if name != values}
+        return rows_in_time(others, self.numbers)
 
     def numbers_in(
         self, name: str, unit: str, *, option: str
     ) -> tuple[NDArray[np.float64], str | None]:
         """Read a column as numbers in the unit a command computes in.
 
-        The numbers of a column that declares its unit (:meth:`unit_of`) are converted
-        to ``unit`` or refused (:func:`to_unit`); a column whose name ends in the
-        suffix of ``unit`` (``discharge_m3s``, ``precipitation_mm``; Nogat DEV-8.2)
-        declares it too. The numbers of any other column are returned as they are.
+        The numbers of a column whose unit the file states (:meth:`unit_for`) are
+        converted to ``unit`` or refused (:func:`to_unit`). The numbers of any other
+        column are returned as they are.
 
         Parameters
         ----------
@@ -897,10 +914,9 @@ class Table:
         """
         column = self.resolve_column(name, option=option)
         values = self.numbers(column, option=option)
-        declared = self.unit_of(column)
+        declared = self.unit_for(column, unit, option=option)
         if declared is None:
-            named = column.endswith(_UNIT_NAME_SUFFIXES.get(unit, ()))
-            return values, unit if named else None
+            return values, None
         converted = to_unit(
             values, declared, unit, option=option, path=self.source, column=column
         )
@@ -909,15 +925,25 @@ class Table:
     def numbers_or_as_read(
         self, name: str, unit: str, *, option: str
     ) -> NDArray[np.float64]:
-        """Read a column as :meth:`numbers_in`, beside a text that is no unit as it is.
+        """Read a column as :meth:`numbers_in`, beside a remark that is no unit.
 
-        For a column whose brackets may hold another remark: the system of the levels
-        (``stage_m [m a.s.l.]``) or of the times (``time_min [UTC]``).
+        For a column whose brackets may hold more than a unit: the system of the levels
+        (``stage_m [m a.s.l.]``) or the zone of the times (``time_min [UTC]``). The unit
+        is the first word of them, or the end of the name.
         """
-        declared = self.unit_of(name, option=option)
-        if declared is None or _unit(declared) is not None:
-            return self.numbers_in(name, unit, option=option)[0]
-        return self.numbers(name, option=option)
+        column = self.resolve_column(name, option=option)
+        declared = self.unit_of(column)
+        if declared is None or unit_key(declared) is not None:
+            return self.numbers_in(column, unit, option=option)[0]
+        own, first = unit_key(unit), unit_key(declared.split()[0])
+        if first is None or own is None or UNITS[first].quantity != UNITS[own].quantity:
+            stem = bare_name(column)
+            stated = unit if stem.endswith(f"_{unit}") else unit_at_the_end(stem, unit)
+            first = declared if stated is None else stated
+        values = self.numbers(column, option=option)
+        return to_unit(
+            values, first, unit, option=option, path=self.source, column=column
+        )
 
     def dates(self, name: str, *, option: str | None = None) -> NDArray[np.datetime64]:
         """Read a column as ISO dates.
@@ -976,6 +1002,12 @@ def _table_from_csv(path: Path, text: str) -> Table:
         ) from exc
     header = [cell.strip() for cell in rows[0]]
     named = [name for name in header if name]
+    if named and all(_NUMBER.fullmatch(name) or is_time(name) for name in named):
+        raise InputDataError(
+            f"{path}: the first row holds values, not the names of the columns",
+            details={"path": str(path), "reason": "no_header", "values": named},
+            hint="Give the columns names in the first row; its values would be lost.",
+        )
     duplicates = sorted({name for name in named if named.count(name) > 1})
     if duplicates:
         raise InputDataError(
@@ -1543,9 +1575,9 @@ class Series:
         before the values were converted to ``unit``); ``None`` when it declares none.
     column : str or None
         The column of the file the values were read from; ``None`` inline.
-    unnamed_times : tuple of (str, numpy.ndarray) or None
-        The column with the time of the file's rows and the times [min], when neither
-        ``dates`` nor ``years`` were read (:meth:`Table.times_of_rows`).
+    times : Times or None
+        The time of the file's rows, when it was asked for (:func:`load_series`
+        ``with_times``) and a column gives it (:meth:`Table.times_of_rows`).
     """
 
     values: NDArray[np.float64]
@@ -1555,7 +1587,7 @@ class Series:
     unit: str | None = None
     declared_unit: str | None = None
     column: str | None = None
-    unnamed_times: tuple[str, NDArray[np.float64]] | None = None
+    times: Times | None = None
 
     def __len__(self) -> int:
         """Return the number of values."""
@@ -1618,6 +1650,7 @@ def _series_from_table(
     require_dates: bool,
     unit: str | None = None,
     variable: HydroVariable | None = None,
+    with_times: bool = False,
 ) -> Series:
     source = _Source(path=table.source)
     option = "input_file" if value_column is None else "value_column"
@@ -1650,7 +1683,11 @@ def _series_from_table(
     column = table.resolve_column(value_column, option="value_column")
     if unit is None:
         values = table.numbers(column, option="value_column")
-        declared = table.unit_of(column)
+        declared = (
+            table.unit_of(column)
+            if variable is None
+            else table.unit_for(column, _VARIABLE_UNITS[variable], option=option)
+        )
         if variable is not None:
             refuse_other_quantity(
                 declared, variable, option=option, path=table.source, column=column
@@ -1695,9 +1732,7 @@ def _series_from_table(
         unit=unit or declared,
         declared_unit=declared,
         column=column,
-        unnamed_times=table.times_of_rows()
-        if dates is None and years is None
-        else None,
+        times=table.times_of_rows(column) if with_times else None,
     )
 
 
@@ -1714,6 +1749,7 @@ def load_series(
     unit: str | None = None,
     inline_unit: str | None = None,
     variable: HydroVariable | None = None,
+    with_times: bool = False,
 ) -> Series:
     """Load a series from inline values or from a file.
 
@@ -1759,6 +1795,8 @@ def load_series(
     variable : {"Q", "H", "T"}, optional
         What the values are, when the command knows it: values that are no measurement
         of it are refused (:func:`refuse_gaps`).
+    with_times : bool, optional
+        Find the time of the file's rows too (``Series.times``), by default ``False``.
 
     Returns
     -------
@@ -1801,6 +1839,7 @@ def load_series(
             require_dates,
             unit,
             variable,
+            with_times,
         )
     for option, given in (
         ("value_column", value_column),
@@ -2377,7 +2416,7 @@ def _storage_numbers(table: Table, column: str) -> NDArray[np.float64]:
     Nogat's units table of this release has no unit of volume to convert from.
     """
     declared = table.unit_of(column)
-    if declared not in (None, "m3", "m³"):
+    if declared is not None and declared.replace("³", "3").strip().lower() != "m3":
         raise InvalidParameterError(
             f"{table.source}: the column {column!r} is in {declared}; the storage is "
             "read in m3",
