@@ -15,7 +15,7 @@ Use it on numbers or local CSV/JSON/GeoTIFF files, with no keys; no command goes
 
 ## Install
 
-Python >= 3.12: `uv pip install "hydrolog @ git+https://github.com/Daldek/Hydrolog.git@v0.17.3"`. Extras: `raster` (rasterio, pyproj; `soil hsg`, `soil hsg-stats`), `mcp` (the MCP server), `server` (the REST server `hydrolog server`), `viz` (plots in Python, outside the catalog), `all`.
+Python >= 3.12: `uv pip install "hydrolog @ git+https://github.com/Daldek/Hydrolog.git@v0.18.0"`. Extras: `raster` (rasterio, pyproj; `soil hsg`, `soil hsg-stats`), `mcp` (the MCP server), `server` (the REST server `hydrolog server`), `viz` (plots in Python, outside the catalog), `all`.
 
 ## Interfaces
 
