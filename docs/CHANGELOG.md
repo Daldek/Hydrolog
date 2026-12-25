@@ -39,6 +39,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The JSON of Obserwator's `series export --format json` (`obserwator-series-export/1`) loads
+  as its CSV does, with the units and the providers' lines. The options said „CSV or JSON” of
+  that export, but its JSON was refused (`data_error`, `shape`).
 What a file says against its use is no longer passed over ([ADR-0092](decisions/0092-what-a-file-says-against-its-use.md)). Every release so far did:
 
 - **The step of a rain file** (`hydrograph generate`, `report generate`): the depths of an hourly file were taken as steps of 5 minutes, the default. Without `--timestep-min` the step is now that of the rows, when the file has a column `time_min`, `time`, `date` or `datetime` (notice `step_of_the_file`); `timestep_min` in `inputs` is then `null`, and the result says which step was used. Rows with another step than the one used, or with a gap, give the notice `step_not_of_the_file`. A file of 5-minute steps, a file without times and a design storm give the same results. **Compute again what came from a file with another step without the step in the option.**
