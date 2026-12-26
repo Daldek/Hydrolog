@@ -47,7 +47,7 @@ from hydrolog.hydrometrics import (
     WaterLevelZones,
     rating_curve_plausibility,
 )
-from hydrolog.operations._analysis import load_valid_series, require_count
+from hydrolog.operations._analysis import in_years, load_valid_series, require_count
 
 __all__ = [
     "RatingCurveAnalysis",
@@ -619,7 +619,7 @@ def hydrometrics_rating_curve(
             keep &= pair_years <= last_year
         if pair_years.size and not keep.any():
             raise CalculationError(
-                f"No pair in the hydrological years {first_year} to {last_year}",
+                f"No pair{in_years(first_year, last_year)}",
                 details={
                     "reason": "no_values_in_period",
                     "first_year": first_year,
@@ -762,14 +762,15 @@ def hydrometrics_water_level_zones(
         values=values, input_file=input_file, value_column=value_column, variable="H"
     )
     span = float(np.max(series.values)) - float(np.min(series.values))
-    if span / bin_width > _MAX_BINS:
+    least = span / _MAX_BINS
+    if bin_width < least:
         raise InvalidParameterError(
             f"Option 'bin_width': {bin_width:g} is too small for water levels spanning "
             f"{span:g} (more than {_MAX_BINS} classes)",
             details={
                 "option": "bin_width",
                 "reason": "out_of_range",
-                "minimum": span / _MAX_BINS,
+                "minimum": least,
                 "value": str(bin_width),
             },
             hint="Use a larger bin_width.",

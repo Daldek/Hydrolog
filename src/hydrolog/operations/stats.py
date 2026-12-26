@@ -68,6 +68,7 @@ from hydrolog.operations._analysis import (
     cut_years_of,
     extremes_of_years,
     half_year_notices,
+    in_years,
     load_valid_series,
     reference_period_notices,
     require_count,
@@ -511,8 +512,8 @@ def _half_years_of_period(
     if not known(half).any():
         present = whole.years[known(whole)]
         raise CalculationError(
-            f"The half-years ({option}) have no value of {parameter} in the "
-            f"hydrological years {first_year} to {last_year}",
+            f"The half-years ({option}) have no value of {parameter}"
+            f"{in_years(first_year, last_year)}",
             details={
                 "reason": "no_values_in_period",
                 "first_year": first_year,
