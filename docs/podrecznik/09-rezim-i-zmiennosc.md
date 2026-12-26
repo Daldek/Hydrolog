@@ -538,7 +538,7 @@ i Reed 1999; Hall i Blöschl 2018).
 
 <a id="spec-circular_mean"></a>
 
-> **Średni kierunek i koncentracja terminów na okręgach ich lat (Bayliss i Jones)** · Statystyk, specyfikacja [`circular_mean`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#circular_mean) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
+> **Średni kierunek i koncentracja terminów na okręgach ich lat (Bayliss i Jones)** · Statystyk, specyfikacja [`circular_mean`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#circular_mean) · wersja wzoru 2 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
 >
 > $$
 > \theta_i = \frac{2\pi t_i}{L_i},\quad \bar{x} = \frac{1}{n}\sum_i \cos\theta_i,\quad \bar{y} = \frac{1}{n}\sum_i \sin\theta_i,\quad f = \frac{\operatorname{atan2}(\bar{y}, \bar{x}) \bmod 2\pi}{2\pi},\quad r = \sqrt{\bar{x}^2 + \bar{y}^2}
@@ -716,7 +716,7 @@ Współczynniki dopasowuje się metodą najmniejszych kwadratów do wartości do
 
 <a id="spec-harmonic_fit"></a>
 
-> **Dopasowanie średniej i harmonik cyklu rocznego metodą najmniejszych kwadratów** · Statystyk, specyfikacja [`harmonic_fit`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#harmonic_fit) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
+> **Dopasowanie średniej i harmonik cyklu rocznego metodą najmniejszych kwadratów** · Statystyk, specyfikacja [`harmonic_fit`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#harmonic_fit) · wersja wzoru 2 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
 >
 > $$
 > x(t) = A_0 + \sum_{k=1}^{K}\left(a_k \cos\frac{2\pi k t}{P} + b_k \sin\frac{2\pi k t}{P}\right),\quad C_k = \sqrt{a_k^2 + b_k^2},\quad d_k = \frac{(\operatorname{atan2}(b_k, a_k) \bmod 2\pi)\,P}{2\pi k} + 1
@@ -759,7 +759,7 @@ Współczynniki dopasowuje się metodą najmniejszych kwadratów do wartości do
 >
 > - t to dzień roku hydrologicznego minus jeden (1 listopada = 0), P = 365,25 dnia: od 31 października do 1 listopada kąt przesuwa się o 1,25 dnia po roku zwykłym (t = 364) i o 0,25 dnia po roku przestępnym (t = 365)
 > - dzień fazy to dzień roku hydrologicznego, w którym harmonika osiąga maksimum: wartość dnia leży w t = dzień - 1, a dzień fazy to t + 1
-> - udział harmoniki w wariancji to przyrost R² po dołączeniu jej do dopasowania metodą najmniejszych kwadratów harmonik poprzednich (dopasowania zagnieżdżone, dodatkowa suma kwadratów Drapera i Smitha); dla całkowitej liczby lat równo rozmieszczonych dni harmoniki są ortogonalne, a udział jest równy (n/2) C_k^2 / ((n - 1) s^2) Wilksa; Hydrolog 0.8 wycinał zamiast tego współczynniki z całego dopasowania, co w latach z lukami dawało ujemne udziały
+> - udział harmoniki w wariancji to przyrost R² po dołączeniu jej do dopasowania metodą najmniejszych kwadratów harmonik poprzednich (dopasowania zagnieżdżone, dodatkowa suma kwadratów Drapera i Smitha); dla pełnych lat z wartością w każdym dniu harmoniki są ortogonalne, jeśli pominąć to, że P ma 365,25 dnia, a udział jest równy (n/2) C_k^2 / ((n - 1) s^2) Wilksa z dokładnością do kilku tysięcznych; Hydrolog 0.8 wycinał zamiast tego współczynniki z całego dopasowania, co w latach z lukami dawało ujemne udziały
 > - R² = 1 - SSR / SST, gdzie SST to suma kwadratów odchyleń wartości od ich średniej
 > - wartości w dowolnej jednostce (°C w dokumentach): średnia i amplitudy są w tej jednostce
 >
@@ -773,7 +773,7 @@ Współczynniki dopasowuje się metodą najmniejszych kwadratów do wartości do
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
 > 1. Wilks, D.S. (2011). Statistical Methods in the Atmospheric Sciences, 3rd ed. Academic Press, Oxford, section 9.4: the harmonic functions of a periodic series, their amplitude, phase and share of the variance, fitted by regression; not opened — *źródło niedostępne publicznie (dostarczone przez autora)*
-> 2. Feichtinger, H.G., Gröchenig, K. and Strohmer, T. (1995). Efficient numerical methods in non-uniform sampling theory. Numerische Mathematik 69, 423-440, section 4, Propositions 1 and 2, pp. 429-430: a trigonometric polynomial of degree M on a period of 1 sampled with a largest gap delta < 1/(2M) (on the circle) is a stable sampling set, its condition number at most ((1 + 2 delta M) / (1 - 2 delta M))^2; for larger gaps no estimate is known (after Gröchenig 1992, Math. Comp. 59, 181-194) <http://www.math.ucdavis.edu/~strohmer/papers/1995/fgs0195.ps.gz>
+> 2. Feichtinger, H.G., Gröchenig, K. and Strohmer, T. (1995). Efficient numerical methods in non-uniform sampling theory. Numerische Mathematik 69, 423-440, section 4, Propositions 1 and 2, pp. 429-430: a trigonometric polynomial of degree M on a period of 1 sampled with a largest gap delta < 1/(2M) (on the circle) is determined by its samples; with each weighted by half the distance between its neighbours the condition number is at most ((1 + 2 delta M) / (1 - 2 delta M))^2; for larger gaps no estimate is known (after Gröchenig 1992, Math. Comp. 59, 181-194) <http://www.math.ucdavis.edu/~strohmer/papers/1995/fgs0195.ps.gz>
 > 3. Draper, N.R. and Smith, H. (1998). Applied Regression Analysis, 3rd ed. Wiley, New York, section 6.1: the extra sum of squares of terms added to a fitted model, which never increases the residual sum of squares; not opened — *źródło niedostępne publicznie (dostarczone przez autora)*
 > 4. IMGW-PIB, hydrologia_info_ogolne.txt of the public hydrological data, the hydrological year from 1 November to 31 October: days 1 to 365, or 366 when it ends in a leap year <https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/dane_hydrologiczne/>
 > 5. IMGW-PIB, synoptic station Warszawa-Okęcie (352200375), daily data 1991-2020 (a fixture of Hydrolog's tests, warszawa_okecie_1991_2020.csv.gz), the daily mean air temperature, -22.2 to 29.3 degC <https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/>

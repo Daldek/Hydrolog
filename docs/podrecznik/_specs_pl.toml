@@ -2711,13 +2711,13 @@ same_length = "jedna długość roku na każdy termin"
 within_its_year = "0 <= t_i < L_i: każdy termin leży w swoim roku"
 
 [formulas.harmonic_fit]
-en_sha256 = "3bd3757013f5eda8d97dd65ddd5cf244190cda280ca1e93e5751ab2b969c539d"
+en_sha256 = "5292566dd5b2f4b46e3db850334291eb919812536017220ca4f29916df1379f9"
 title = "Dopasowanie średniej i harmonik cyklu rocznego metodą najmniejszych kwadratów"
 validation = "brak: opis średniego cyklu rocznego; Wilks (2011) nie podaje miary jego zgodności z obserwacjami"
 conventions = [
     "t to dzień roku hydrologicznego minus jeden (1 listopada = 0), P = 365,25 dnia: od 31 października do 1 listopada kąt przesuwa się o 1,25 dnia po roku zwykłym (t = 364) i o 0,25 dnia po roku przestępnym (t = 365)",
     "dzień fazy to dzień roku hydrologicznego, w którym harmonika osiąga maksimum: wartość dnia leży w t = dzień - 1, a dzień fazy to t + 1",
-    "udział harmoniki w wariancji to przyrost R² po dołączeniu jej do dopasowania metodą najmniejszych kwadratów harmonik poprzednich (dopasowania zagnieżdżone, dodatkowa suma kwadratów Drapera i Smitha); dla całkowitej liczby lat równo rozmieszczonych dni harmoniki są ortogonalne, a udział jest równy (n/2) C_k^2 / ((n - 1) s^2) Wilksa; Hydrolog 0.8 wycinał zamiast tego współczynniki z całego dopasowania, co w latach z lukami dawało ujemne udziały",
+    "udział harmoniki w wariancji to przyrost R² po dołączeniu jej do dopasowania metodą najmniejszych kwadratów harmonik poprzednich (dopasowania zagnieżdżone, dodatkowa suma kwadratów Drapera i Smitha); dla pełnych lat z wartością w każdym dniu harmoniki są ortogonalne, jeśli pominąć to, że P ma 365,25 dnia, a udział jest równy (n/2) C_k^2 / ((n - 1) s^2) Wilksa z dokładnością do kilku tysięcznych; Hydrolog 0.8 wycinał zamiast tego współczynniki z całego dopasowania, co w latach z lukami dawało ujemne udziały",
     "R² = 1 - SSR / SST, gdzie SST to suma kwadratów odchyleń wartości od ich średniej",
     "wartości w dowolnej jednostce (°C w dokumentach): średnia i amplitudy są w tej jednostce",
 ]
@@ -2930,13 +2930,13 @@ wet_to = "Górna granica klasy wilgotnej (`wet`)"
 very_wet_to = "Górna granica klasy bardzo wilgotnej (`very_wet`)"
 
 [formulas.threshold_days]
-en_sha256 = "1f4a6feaa97c48525dc225fe1e85c86e8598495754b891901f98731ef85d7ae1"
+en_sha256 = "c793f95ce6cb9411ca081952b6ef0eaa2726f19d39cb356a18b5af3f2f34be9e"
 title = "Dzień z przymrozkiem (FD), przymrozkowy, mroźny, gorący i upalny oraz noc tropikalna dla jednej doby"
 validation = "brak: klasyfikacja doby"
 conventions = [
     "nierówności ostre jak w ETCCDI: dzień dokładnie na progu nie jest żadnym z tych dni; roczniki IMGW-PIB liczą Tmin <= 0 oraz Tmax >= 25 lub 30 °C",
     "dzień przymrozkowy (ang. freeze-thaw day) to „dzień przymrozkowy” w rozumieniu Słownika meteorologicznego i norm IMGW-PIB (PRZYMROZKI); dzień z ujemną temperaturą minimalną (ang. frost day) to dzień z przymrozkiem, FD",
-    "wskaźnik ma wartość brakującą (NaN) tam, gdzie brakuje potrzebnej mu temperatury; funkcja dla serii zwraca serię samych braków dla wskaźnika, którego temperatury nie ma",
+    "wskaźnik ma wartość brakującą (NaN) tam, gdzie brakuje potrzebnej mu temperatury; doba, której Tmin nie jest niższa od Tf albo Tmax nie jest wyższa od Ti, nie jest dniem przymrozkowym bez względu na drugą temperaturę, więc z powodu braku Tmax żaden miesiąc nie ma więcej dni przymrozkowych niż dni z przymrozkiem; funkcja dla serii zwraca serię samych braków dla wskaźnika, którego temperatury nie ma",
 ]
 
 [formulas.threshold_days.variables]
@@ -2950,7 +2950,7 @@ tropical_tmin_degc = "Próg: noc tropikalna ma Tmin powyżej tej wartości"
 
 [formulas.threshold_days.outputs]
 frost = "1 w dniu z przymrozkiem (FD)"
-freeze_thaw = "1 w dniu przymrozkowym; NaN, gdy brakuje którejkolwiek z obu temperatur"
+freeze_thaw = "1 w dniu przymrozkowym; 0, gdy wyklucza go jedna z temperatur, a NaN, gdy rozstrzyga ta, której brakuje"
 ice = "1 w dniu mroźnym"
 summer = "1 w dniu gorącym"
 hot = "1 w dniu upalnym"
@@ -3700,10 +3700,10 @@ definition = "suma `degree_days` wszystkich dni miesiąca, wymagająca każdego 
 convention = "nie wydziela się okresu wegetacyjnego ani sezonu grzewczego (Eurostat: liczone dla każdej doby i sumowane do roku)"
 
 [rules.daily_temperature_range]
-en_sha256 = "170e24b406168c15e48c2acf3494ea836871dfdefc8a48e29e72698e97364c71"
+en_sha256 = "7eb8a18cd9d825b7601e07c8629f35cae12897bffb917b081878766f9af33718"
 title = "Dobowa amplituda temperatury powietrza"
 definition = "DTR: Tmax - Tmin każdego dnia z obiema wartościami, jej średnia w miesiącu, w którym brakuje mniej niż 11 dni i mniej niż 5 dni z rzędu, a dla roku – średnia z jego dwunastu średnich miesięcznych"
-convention = "dzień z Tmax niższą od Tmin przyjmuje się bez zmian (bez kontroli)"
+convention = "dwanaście miesięcy waży tyle samo, jak w innych średnich rocznych (WMO-No. 1203, 4.3.3 a), a średnia roczna ETCCDI waży dni: w Polsce jest o około 0,01 °C większa; dzień z Tmax niższą od Tmin przyjmuje się bez zmian (bez kontroli)"
 
 [rules.spell_year]
 en_sha256 = "9bc96059662124b16fa4110a4332b7abb0a587819aae8f3d05734b3120e07d59"
