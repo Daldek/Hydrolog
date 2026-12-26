@@ -5,11 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.19.0] - 2026-12-26
 
 ### Names of options: one convention (Nogat AGI §3, DEV-8.2)
 
-- `computation_version` rises by one for the 20 commands whose errors have another `details.reason` than in 0.18.1 (`cn lookup`, `cn range`, `hydrograph generate`, `report generate`, `hydrometrics rating-curve`, `water-level-zones`, `precip areal`, `scs effective`, `stats characteristic`, `low-flow`, `low-flow-sequences`, `runoff-volume`, the seven of `tc` and `uh scs`).
+- `computation_version` rises by one for 20 commands without a change of a result or of a refusal: what they computed with 0.18.1 stays right. A program that compares the numbers computes them once more and gets the same values (`cn lookup`, `cn range`, `hydrograph generate`, `report generate`, `hydrometrics rating-curve`, `water-level-zones`, `precip areal`, `scs effective`, `stats characteristic`, `low-flow`, `low-flow-sequences`, `runoff-volume`, the seven of `tc` and `uh scs`).
 - No result changes: every value of the reference corpus is the one recorded before.
 
 ### Names of fields: read by the old and the new ones ([ADR-0090](decisions/0090-documents-are-open-and-read-by-both-names.md), Nogat DAT)
@@ -23,7 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- **A storage in another unit of volume is converted** (`storage_m3 [dam3]`, `[hm3]`; 0.17.1 to 0.17.3 refuse it).
+- **A storage in another unit of volume is converted** (`storage_m3 [dam3]`, `[hm3]`; the releases from 0.17.1 on refused it).
 - **`soil texture`, `soil hsg` and the functions of `hydrolog.soil`: percent with decimals on a limit of the texture classes have the class of the Soil Survey Manual** (`usda_texture`, `formula_version` 1 → 2; `computation_version` of `soil texture` 3 → 4, of `soil hsg` 2 → 3). 5.4 % clay with 87.7 % sand and 6.9 % silt lies on the limit and is loamy sand („15 or more”); some such samples fell on the other side by the rounding of their binary values: of the 501,501 compositions in tenths of a percent 36 (30 in another soil group), and 794 (412) in a `float32` raster. **Whole amounts, the g/kg of SoilGrids among them, keep their class.** Compute again samples and rasters given in percent with decimals ([ADR-0066](decisions/0066-the-soil-texture-and-hsg-tables-as-data.md), erratum of 2026-12-25).
 
 ## [0.18.1] - 2026-12-26
