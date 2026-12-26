@@ -397,7 +397,15 @@ class TestHsgStatisticsSerialization:
 
         data = stats.to_dict()
 
-        assert list(data) == ["groups", "nodata", "total_area_m2", "valid_area_m2"]
+        assert list(data) == [
+            "groups",
+            "nodata",
+            "total_area_m2",
+            "valid_area_m2",
+            "area_method",
+        ]
+        # the caller gave the areas of the cells
+        assert data["area_method"] is None
         assert list(data["groups"]) == ["A", "B", "C", "D"]
         assert list(data["groups"]["A"]) == ["count", "area_m2", "area_ha", "percent"]
         assert data["groups"]["A"] == {

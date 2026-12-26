@@ -1,6 +1,6 @@
 {
   "command": "soil hsg",
-  "computation_version": 3,
+  "computation_version": 4,
   "cases": [
     {
       "name": "example-1",
@@ -30,15 +30,15 @@
           "files": [
             {
               "path": "$CASE/hsg.tif",
-              "size_bytes": 984,
-              "sha256": "e9c66e322e28f92ba7df31ff41bcfec22e70fa502807a13ea9bae37793dade38",
+              "size_bytes": 1044,
+              "sha256": "a2e3acb140a37cde2d6e93eafabbbbabc5a6e46b11a7cd08158179d714960ddf",
               "status": "written"
             }
           ]
         },
         "notices": []
       },
-      "sha256": "3b22f2ed08b60acb03dd5237f6c08bf7223e25bbb97f13d63910ce4e120c646d"
+      "sha256": "b1e4a3568df701ffae84916d24fa2e6684dd489c16b0d8219780e196f2eed7ce"
     },
     {
       "name": "check",

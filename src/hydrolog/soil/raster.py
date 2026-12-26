@@ -66,6 +66,10 @@ _EARTH_TOLERANCE = 0.01
 _EDGE_POINTS = 64
 
 _NODATA_CODE = 0
+
+HSG_RASTER_SCHEMA = "hydrolog-hsg-raster/1"
+"""Schema of the HSG raster, in the tag ``hydrolog_schema`` of its dataset (Nogat
+DAT-6.4; the form is in docs/USAGE.md)."""
 _SAME_GRID_HINT = (
     "Resample the three rasters onto one grid (same CRS, extent and cell size), "
     "e.g. with gdalwarp."
@@ -254,6 +258,7 @@ def _write_hsg_geotiff(
             rasterio.open(temporary, "w", **profile) as dst,
         ):
             dst.write(hsg, 1)
+            dst.update_tags(hydrolog_schema=HSG_RASTER_SCHEMA)
             dst.update_tags(
                 1,
                 LAYER_NAME="Hydrologic Soil Group",
@@ -821,4 +826,6 @@ def hsg_statistics(
             counts += block_counts
             sums.append(block_m2)
     areas_m2 = [math.fsum(column) for column in zip(*sums, strict=True)]
-    return _statistics_of_sums(counts.tolist(), areas_m2 or [0.0] * len(counts))
+    return _statistics_of_sums(
+        counts.tolist(), areas_m2 or [0.0] * len(counts), area_method="ellipsoidal"
+    )

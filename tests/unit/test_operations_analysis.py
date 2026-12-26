@@ -1829,6 +1829,7 @@ class TestSoilHsg:
         direct = hsg_statistics(output)
         result = run("soil hsg-stats", hsg_file=str(output))
         assert result.result == direct
+        assert result.result.area_method == "ellipsoidal"
         assert result.notices == ()
         # the plane areas, 6 cells of 1 ha, by the areal scale of EPSG:2180 there
         assert result.result.total_area_m2 == pytest.approx(60_084.1, abs=0.1)

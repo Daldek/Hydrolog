@@ -196,7 +196,7 @@ COMMANDS: tuple[Command, ...] = (
                 "counts": {"A": 12, "B": 0, "C": 24, "D": 11, "nodata": 1},
             },
         ),
-        computation_version=3,
+        computation_version=4,
     ),
     Command(
         name="soil hsg-stats",
@@ -296,13 +296,15 @@ COMMANDS: tuple[Command, ...] = (
                 },
                 "total_area_m2": 3004204.3,
                 "valid_area_m2": 2941616.7,
+                "area_method": "ellipsoidal",
             },
             {
                 "nodata": {"count": 0, "area_m2": 0.0, "area_ha": 0.0, "percent": 0.0},
                 "total_area_m2": 1251751.8,
                 "valid_area_m2": 1251751.8,
+                "area_method": "ellipsoidal",
             },
         ),
-        computation_version=4,
+        computation_version=5,
     ),
 )

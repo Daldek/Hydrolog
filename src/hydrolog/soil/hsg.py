@@ -105,12 +105,17 @@ class HsgStatistics(JsonResultMixin):
         Area of all cells inside the area [m²].
     valid_area_m2 : float
         Area of the cells with data (groups A-D) [m²].
+    area_method : str or None
+        ``"ellipsoidal"``: the areas are measured on the ellipsoid
+        (:func:`hydrolog.soil.hsg_statistics`); None where the caller gave them
+        (:func:`hsg_statistics_array`).
     """
 
     groups: dict[str, HsgGroupStatistics]
     nodata: HsgGroupStatistics
     total_area_m2: float
     valid_area_m2: float
+    area_method: str | None = None
 
 
 def _nodata_mask(
@@ -384,7 +389,9 @@ def _class_sums(
 
 
 def _statistics_of_sums(
-    counts: Sequence[int], areas_m2: Sequence[float]
+    counts: Sequence[int],
+    areas_m2: Sequence[float],
+    area_method: str | None = None,
 ) -> HsgStatistics:
     """Return the statistics of the count and the area [m2] of each code 0-4."""
     valid_m2 = math.fsum(areas_m2[1:])
@@ -406,4 +413,5 @@ def _statistics_of_sums(
         nodata=statistics_of(_NODATA_CODE, total_m2),
         total_area_m2=total_m2,
         valid_area_m2=valid_m2,
+        area_method=area_method,
     )
