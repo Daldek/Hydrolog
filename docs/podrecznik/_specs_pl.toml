@@ -2926,13 +2926,13 @@ wet_to = "Górna granica klasy wilgotnej (`wet`)"
 very_wet_to = "Górna granica klasy bardzo wilgotnej (`very_wet`)"
 
 [formulas.threshold_days]
-en_sha256 = "78cf16a0a700b0f575a0c70af4e68d57f764a091508636b589007182878e9723"
+en_sha256 = "4ed958707df6aeeefee97e01edc0d041529a7d294812234e35476059fda4ef88"
 title = "Dzień FD, przymrozkowy, mroźny, gorący i upalny oraz noc tropikalna dla jednej doby"
 validation = "brak: klasyfikacja doby"
 conventions = [
     "nierówności ostre jak w ETCCDI: dzień dokładnie na progu nie jest żadnym z tych dni; roczniki IMGW-PIB liczą Tmin <= 0 oraz Tmax >= 25 lub 30 °C",
     "dzień przymrozkowy (ang. freeze-thaw day) to „dzień przymrozkowy” w rozumieniu Słownika meteorologicznego i norm IMGW-PIB (PRZYMROZKI); dzień z ujemną temperaturą minimalną (ang. frost day) to FD",
-    "wskaźnik ma wartość brakującą (NaN) tam, gdzie brakuje potrzebnej mu temperatury; funkcja dla serii zwraca serię samych braków dla wskaźnika, którego temperatury nie ma",
+    "wskaźnik ma wartość brakującą (NaN) tam, gdzie brakuje potrzebnej mu temperatury; doba, której Tmin nie jest niższa od Tf albo Tmax nie jest wyższa od Ti, nie jest dniem przymrozkowym bez względu na drugą temperaturę, więc z powodu braku Tmax żaden miesiąc nie ma więcej dni przymrozkowych niż dni FD; funkcja dla serii zwraca serię samych braków dla wskaźnika, którego temperatury nie ma",
 ]
 
 [formulas.threshold_days.variables]
@@ -2946,7 +2946,7 @@ tropical_tmin_c = "Próg: noc tropikalna ma Tmin powyżej tej wartości"
 
 [formulas.threshold_days.outputs]
 frost = "1 w dniu FD"
-freeze_thaw = "1 w dniu przymrozkowym; NaN, gdy brakuje którejkolwiek z obu temperatur"
+freeze_thaw = "1 w dniu przymrozkowym; 0, gdy wyklucza go jedna z temperatur, a NaN, gdy rozstrzyga ta, której brakuje"
 ice = "1 w dniu mroźnym"
 summer = "1 w dniu gorącym"
 hot = "1 w dniu upalnym"
@@ -3826,10 +3826,10 @@ definition = "suma wartości dobowych miesiąca z kompletem dni"
 convention = "miesiąc z brakującym dniem nie ma sumy"
 
 [rules.accumulated_totals]
-en_sha256 = "7198974dd8346d0c052d61c5d700ca13f0bee4363914f033a30a10c843036a43"
+en_sha256 = "d4616b3f8c54b91cceec81fbb6dbaaa73d3bc90f9c741648866b31841ca488e4"
 title = "Opady zbiorcze w sumach miesięcznych"
 definition = "suma oznaczona jako opad zbiorczy zastępuje brakujące dni bezpośrednio ją poprzedzające, gdy wraz z jej własnym dniem jest ich mniej niż 5; suma miesięczna uwzględnia takie opady zbiorcze, gdy obejmują mniej niż 11 dni miesiąca"
-convention = "blok obejmujący początek miesiąca ocenia się według całej jego długości; opad zbiorczy wlicza się do miesiąca swojego dnia"
+convention = "blok obejmujący początek miesiąca albo początek analizowanych lat ocenia się według całej jego długości, a opad zbiorczy na początku szeregu nie zastępuje żadnego dnia; opad zbiorczy wlicza się do miesiąca, w którym leży dzień jego zapisu"
 
 [rules.wmo_normal]
 en_sha256 = "ddf7e57230d56638159ad64807d33a89593f8373f268741b9234804b21e95ac4"

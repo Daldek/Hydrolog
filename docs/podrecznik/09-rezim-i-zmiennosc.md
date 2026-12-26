@@ -538,7 +538,7 @@ i Reed 1999; Hall i Blöschl 2018).
 
 <a id="spec-circular_mean"></a>
 
-> **Średni kierunek i koncentracja terminów na okręgach ich lat (Bayliss i Jones)** · Statystyk, specyfikacja [`circular_mean`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#circular_mean) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
+> **Średni kierunek i koncentracja terminów na okręgach ich lat (Bayliss i Jones)** · Statystyk, specyfikacja [`circular_mean`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#circular_mean) · wersja wzoru 2 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
 >
 > $$
 > \theta_i = \frac{2\pi t_i}{L_i},\quad \bar{x} = \frac{1}{n}\sum_i \cos\theta_i,\quad \bar{y} = \frac{1}{n}\sum_i \sin\theta_i,\quad f = \frac{\operatorname{atan2}(\bar{y}, \bar{x}) \bmod 2\pi}{2\pi},\quad r = \sqrt{\bar{x}^2 + \bar{y}^2}
@@ -716,7 +716,7 @@ Współczynniki dopasowuje się metodą najmniejszych kwadratów do wartości do
 
 <a id="spec-harmonic_fit"></a>
 
-> **Dopasowanie średniej i harmonik cyklu rocznego metodą najmniejszych kwadratów** · Statystyk, specyfikacja [`harmonic_fit`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#harmonic_fit) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
+> **Dopasowanie średniej i harmonik cyklu rocznego metodą najmniejszych kwadratów** · Statystyk, specyfikacja [`harmonic_fit`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#harmonic_fit) · wersja wzoru 2 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
 >
 > $$
 > x(t) = A_0 + \sum_{k=1}^{K}\left(a_k \cos\frac{2\pi k t}{P} + b_k \sin\frac{2\pi k t}{P}\right),\quad C_k = \sqrt{a_k^2 + b_k^2},\quad d_k = \frac{(\operatorname{atan2}(b_k, a_k) \bmod 2\pi)\,P}{2\pi k} + 1
