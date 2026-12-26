@@ -20,8 +20,8 @@ document has one, AGI-4.1). Every node has ``id``, ``type`` (the kinds of
 :data:`~hydrolog.routing.NODE_TYPES`) and ``from``, the list of the ids that flow into
 it, and may have a ``description`` and a ``position`` in the grid of the schematic,
 which the library reads for every type (ADR-0023); the document may have a
-``description`` at its top. The other fields depend on the type, and a field that the
-type does not take is an error:
+``description`` at its top. The other fields depend on the type; a field that the type
+does not take is passed over with the notice ``unknown_field``:
 
 ==============  =====================================================================
 type            fields
