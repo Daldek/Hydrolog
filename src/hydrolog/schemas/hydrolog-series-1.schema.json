@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/Daldek/Hydrolog/blob/main/src/hydrolog/schemas/hydrolog-series-1.schema.json",
   "title": "hydrolog-series/1",
-  "description": "A series of one variable handed to the statistics (ADR-0020), the payload of a `nogat-handoff/1` from Archiwista: the daily values of a station (`step` `day`, with `dates`), whose annual extremes the statistics find, or an annual extreme of each year (`step` `year`, with `years`, `statistic` and `year_type`). Unknown fields are refused.",
+  "description": "A series of one variable handed to the statistics (ADR-0020), the payload of a `nogat-handoff/1` from Archiwista: the daily values of a station (`step` `day`, with `dates`), whose annual extremes the statistics find, or an annual extreme of each year (`step` `year`, with `years`, `statistic` and `year_type`). A series may name its `provider`, `station_code`, `dataset` and `interval`; a reader passes over a field it does not know (DAT-6.1).",
   "oneOf": [
     {
       "title": "daily values",
@@ -45,6 +45,30 @@
             ]
           }
         },
+        "provider": {
+          "description": "The id of who publishes the data: `IMGW` (DAT-2.3).",
+          "type": "string"
+        },
+        "station_code": {
+          "description": "The code of the station as its provider writes it.",
+          "type": "string"
+        },
+        "station": {
+          "description": "The old name of `station_code`",
+          "type": "string",
+          "deprecated": true
+        },
+        "dataset": {
+          "description": "The key of the dataset: `pl.imgw.hydro_daily`.",
+          "type": "string"
+        },
+        "interval": {
+          "description": "The day of a daily value (DAT-3.3): `zone`, `start`, `length` and `label`, or `known` `false`.",
+          "type": "object"
+        },
+        "provider_year": {
+          "description": "The provider's own years, where it counts otherwise."
+        },
         "step": {
           "const": "day"
         },
@@ -57,8 +81,7 @@
             "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
           }
         }
-      },
-      "additionalProperties": false
+      }
     },
     {
       "title": "annual extremes",
@@ -103,6 +126,30 @@
             ]
           }
         },
+        "provider": {
+          "description": "The id of who publishes the data: `IMGW` (DAT-2.3).",
+          "type": "string"
+        },
+        "station_code": {
+          "description": "The code of the station as its provider writes it.",
+          "type": "string"
+        },
+        "station": {
+          "description": "The old name of `station_code`",
+          "type": "string",
+          "deprecated": true
+        },
+        "dataset": {
+          "description": "The key of the dataset: `pl.imgw.hydro_daily`.",
+          "type": "string"
+        },
+        "interval": {
+          "description": "The day of a daily value (DAT-3.3): `zone`, `start`, `length` and `label`, or `known` `false`.",
+          "type": "object"
+        },
+        "provider_year": {
+          "description": "The provider's own years, where it counts otherwise."
+        },
         "step": {
           "const": "year"
         },
@@ -128,8 +175,7 @@
             "type": "integer"
           }
         }
-      },
-      "additionalProperties": false
+      }
     }
   ]
 }

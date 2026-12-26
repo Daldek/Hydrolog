@@ -63,11 +63,19 @@
         "number"
       ]
     },
-    "reference_discharge_m3s": {
+    "reference_discharge_m3_per_s": {
       "type": [
         "null",
         "number"
       ]
+    },
+    "reference_discharge_m3s": {
+      "type": [
+        "null",
+        "number"
+      ],
+      "deprecated": true,
+      "description": "The old name of `reference_discharge_m3_per_s`"
     },
     "plausible": {
       "type": "boolean"

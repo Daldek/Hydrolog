@@ -18,6 +18,7 @@ from typing import Any
 
 import numpy as np
 from numpy.typing import NDArray
+from statystyk import hydrological_year
 from szkarpawa import (
     JsonResultMixin,
     Notice,
@@ -27,6 +28,7 @@ from szkarpawa import (
     year_bounds,
 )
 
+from hydrolog._field_names import PresentName
 from hydrolog._former_names import takes_former_names
 from hydrolog.catalog.inputs import (
     HydroVariable,
@@ -47,7 +49,6 @@ from hydrolog.hydrometrics import (
     rating_curve_plausibility,
 )
 from hydrolog.operations._analysis import load_valid_series, require_count
-from hydrolog.statistics._hydrological_year import hydrological_year
 
 __all__ = [
     "RatingCurveAnalysis",
@@ -119,6 +120,8 @@ class RatingPeriod(JsonResultMixin):
     plausible: bool | None = None
     implausibility_reasons: list[str] | None = None
 
+    discharge_at_reference_m3_per_s = PresentName("discharge_at_reference_m3s")
+
 
 @dataclass
 class RatingCurveAnalysis(RatingCurveResult):
@@ -159,6 +162,8 @@ class RatingCurveAnalysis(RatingCurveResult):
     plausible: bool | None = None
     implausibility_reasons: list[str] | None = None
     level_unit: str | None = None
+
+    reference_discharge_m3_per_s = PresentName("reference_discharge_m3s")
 
 
 @dataclass

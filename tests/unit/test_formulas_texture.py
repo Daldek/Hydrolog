@@ -185,6 +185,17 @@ def test_the_percent_grid_times_ten_is_a_subgrid_of_the_g_per_kg_grid():
         assert gkg[(10 * int(row["clay"]), 10 * int(row["sand"]))] == int(row["code"])
 
 
+@pytest.mark.parametrize("dtype", [np.float64, np.float32])
+@pytest.mark.parametrize("divisor", [10, 100, 1000], ids=["percent", "tens", "shares"])
+def test_decimals_have_the_class_of_the_same_composition_in_g_per_kg(divisor, dtype):
+    """Clay 5.4 % and silt 6.9 % are on the limit of the sands, as 54 and 69 g/kg."""
+    amounts = [axis.astype(dtype) / dtype(divisor) for axis in _grid(1000)]
+
+    codes = classify_usda_texture_array(*amounts)
+
+    assert codes.tolist() == [code for _, _, code in _expanded_gkg()]
+
+
 def test_the_table_in_rationals_agrees_on_the_percent_grid():
     clay, sand, silt = _grid(100)
 
@@ -296,12 +307,11 @@ def test_clay_twenty_and_twenty_seven_percent_belong_to_the_clayier_class(
 ):
     """'to less than 20' and 'to less than 27' exclude the bound.
 
-    A composition a resolvable distance below the bound is in the other class; one
-    unit in the last place of a non-integer amount may fall on either side (a
-    convention of the spec).
+    One unit in the last place below it is the rounding of a decimal and on the
+    bound; a resolvable distance below it is in the other class.
     """
     assert classify_usda_texture(clay, sand, silt) == on
-    assert classify_usda_texture(math.nextafter(clay, 0), sand, silt) == below
+    assert classify_usda_texture(math.nextafter(clay, 0), sand, silt) == on
     assert classify_usda_texture(clay, sand, silt + 1e-9) == below
 
 
@@ -354,5 +364,5 @@ def test_the_formulas_record_their_versions():
     with recording_formulas() as groups:
         classify_hsg([20], [40], [40])
 
-    assert scalar == array == {"usda_texture": 1}
-    assert groups == {"usda_texture": 1, "texture_hsg": 2}
+    assert scalar == array == {"usda_texture": 2}
+    assert groups == {"usda_texture": 2, "texture_hsg": 2}

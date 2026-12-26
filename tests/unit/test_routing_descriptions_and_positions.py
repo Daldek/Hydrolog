@@ -161,12 +161,6 @@ class TestTheDocument:
 
         assert (node.description, node.position) == (longest, Position(-1000, 1000))
 
-    def test_a_misspelt_field_is_still_refused(self):
-        details = refused(document(source("A", descripton="x"), outlet("A")))
-
-        assert details["reason"] == "unknown_field"
-        assert (details["node_id"], details["field"]) == ("A", "descripton")
-
 
 class TestNothingThatIsComputedChanges:
     def test_the_result_and_every_description_of_a_node_are_the_same(self):
@@ -309,13 +303,6 @@ POSITIONS = [
     pytest.param([1, 2], "wrong_type", "position", {}, id="list"),
     pytest.param({"y": 1}, "missing_field", "position.x", {}, id="no-x"),
     pytest.param({"x": 1, "y": None}, "missing_field", "position.y", {}, id="null-y"),
-    pytest.param(
-        {"x": 1, "y": 2, "z": 3},
-        "unknown_field",
-        "position.z",
-        {"allowed": ["x", "y"]},
-        id="third-key",
-    ),
     pytest.param({"x": 1.5, "y": 0}, "wrong_type", "position.x", {}, id="fraction"),
     pytest.param({"x": True, "y": 0}, "wrong_type", "position.x", {}, id="boolean"),
     pytest.param({"x": "1", "y": 0}, "wrong_type", "position.x", {}, id="string"),

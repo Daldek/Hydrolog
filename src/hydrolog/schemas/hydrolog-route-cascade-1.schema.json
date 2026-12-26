@@ -10,19 +10,15 @@
     "parameters",
     "timestep_min",
     "extension_min",
-    "inflow_peak_m3s",
     "inflow_time_to_peak_min",
-    "outflow_peak_m3s",
     "outflow_time_to_peak_min",
-    "peak_attenuation_pct",
     "peak_delay_min",
     "inflow_volume_m3",
     "outflow_volume_m3",
     "storage_start_m3",
     "storage_end_m3",
     "balance_error_m3",
-    "times_min",
-    "outflow_m3s"
+    "times_min"
   ],
   "properties": {
     "schema": {
@@ -40,20 +36,35 @@
     "extension_min": {
       "type": "number"
     },
-    "inflow_peak_m3s": {
+    "inflow_peak_m3_per_s": {
       "type": "number"
+    },
+    "inflow_peak_m3s": {
+      "type": "number",
+      "deprecated": true,
+      "description": "The old name of `inflow_peak_m3_per_s`"
     },
     "inflow_time_to_peak_min": {
       "type": "number"
     },
-    "outflow_peak_m3s": {
+    "outflow_peak_m3_per_s": {
       "type": "number"
+    },
+    "outflow_peak_m3s": {
+      "type": "number",
+      "deprecated": true,
+      "description": "The old name of `outflow_peak_m3_per_s`"
     },
     "outflow_time_to_peak_min": {
       "type": "number"
     },
-    "peak_attenuation_pct": {
+    "peak_attenuation_percent": {
       "type": "number"
+    },
+    "peak_attenuation_pct": {
+      "type": "number",
+      "deprecated": true,
+      "description": "The old name of `peak_attenuation_percent`"
     },
     "peak_delay_min": {
       "type": "number"
@@ -79,11 +90,77 @@
         "array"
       ]
     },
-    "outflow_m3s": {
+    "outflow_m3_per_s": {
       "type": [
         "null",
         "array"
       ]
+    },
+    "outflow_m3s": {
+      "type": [
+        "null",
+        "array"
+      ],
+      "deprecated": true,
+      "description": "The old name of `outflow_m3_per_s`"
     }
-  }
+  },
+  "allOf": [
+    {
+      "anyOf": [
+        {
+          "required": [
+            "inflow_peak_m3_per_s"
+          ]
+        },
+        {
+          "required": [
+            "inflow_peak_m3s"
+          ]
+        }
+      ]
+    },
+    {
+      "anyOf": [
+        {
+          "required": [
+            "outflow_peak_m3_per_s"
+          ]
+        },
+        {
+          "required": [
+            "outflow_peak_m3s"
+          ]
+        }
+      ]
+    },
+    {
+      "anyOf": [
+        {
+          "required": [
+            "peak_attenuation_percent"
+          ]
+        },
+        {
+          "required": [
+            "peak_attenuation_pct"
+          ]
+        }
+      ]
+    },
+    {
+      "anyOf": [
+        {
+          "required": [
+            "outflow_m3_per_s"
+          ]
+        },
+        {
+          "required": [
+            "outflow_m3s"
+          ]
+        }
+      ]
+    }
+  ]
 }

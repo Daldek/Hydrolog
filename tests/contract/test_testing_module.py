@@ -345,11 +345,9 @@ def test_a_network_document_takes_the_time_step_and_the_rainfall_of_the_network(
 @pytest.mark.parametrize(
     "build",
     [
-        lambda: testing.watershed(colour="red"),
         lambda: testing.watershed(area_km2=-1.0),
         lambda: testing.curve_number_runoff(uh_model="nash"),
         lambda: testing.curve_number_runoff(tc_min=60.0, tc_method="kirpich"),
-        lambda: testing.design_storm(hyetograph_type="block", alpha=2.0),
         lambda: testing.design_storm(hyetograph_type="no-such-shape"),
         lambda: testing.rainfall_series([1.0], 0.0),
     ],

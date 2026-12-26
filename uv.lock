@@ -706,8 +706,8 @@ requires-dist = [
     { name = "seaborn", marker = "extra == 'viz'", specifier = ">=0.12" },
     { name = "starlette", marker = "extra == 'all'", specifier = ">=1.10,<2" },
     { name = "starlette", marker = "extra == 'server'", specifier = ">=1.10,<2" },
-    { name = "statystyk", git = "https://github.com/Daldek/Statystyk?rev=v0.5.0" },
-    { name = "szkarpawa", git = "https://github.com/Daldek/Szkarpawa?rev=v0.8.0" },
+    { name = "statystyk", git = "https://github.com/Daldek/Statystyk?rev=0c07dcbe6783be5d1eabec8dfe28e23f2035f19d" },
+    { name = "szkarpawa", git = "https://github.com/Daldek/Szkarpawa?rev=a337ce103c8f8646e68803cb2b5cca0c9ce4eb56" },
     { name = "uvicorn", marker = "extra == 'all'", specifier = ">=0.54,<1" },
     { name = "uvicorn", marker = "extra == 'server'", specifier = ">=0.54,<1" },
 ]
@@ -719,7 +719,7 @@ dev = [
     { name = "httpx2", specifier = ">=2.16,<3" },
     { name = "hypothesis", specifier = ">=6.170.15" },
     { name = "jsonschema", specifier = ">=4.18" },
-    { name = "meteorolog", git = "https://github.com/Daldek/Meteorolog?rev=v0.4.0" },
+    { name = "meteorolog", git = "https://github.com/Daldek/Meteorolog?rev=16c80818d266556aea6b88ce7553edc36d94605e" },
     { name = "mutmut", specifier = ">=3.8.1" },
     { name = "mypy", specifier = ">=1.13" },
     { name = "openapi-spec-validator", specifier = ">=0.7" },
@@ -1344,8 +1344,8 @@ wheels = [
 
 [[package]]
 name = "meteorolog"
-version = "0.4.0"
-source = { git = "https://github.com/Daldek/Meteorolog?rev=v0.4.0#97a5f18626f91af40e32cfb1e2c658b35110a406" }
+version = "0.4.2.dev0"
+source = { git = "https://github.com/Daldek/Meteorolog?rev=16c80818d266556aea6b88ce7553edc36d94605e#16c80818d266556aea6b88ce7553edc36d94605e" }
 dependencies = [
     { name = "numpy" },
     { name = "scipy" },
@@ -2562,8 +2562,8 @@ wheels = [
 
 [[package]]
 name = "statystyk"
-version = "0.5.0"
-source = { git = "https://github.com/Daldek/Statystyk?rev=v0.5.0#f073f7cb941d901101d226176ffa2701043115ac" }
+version = "0.5.2.dev0"
+source = { git = "https://github.com/Daldek/Statystyk?rev=0c07dcbe6783be5d1eabec8dfe28e23f2035f19d#0c07dcbe6783be5d1eabec8dfe28e23f2035f19d" }
 dependencies = [
     { name = "numpy" },
     { name = "scipy" },
@@ -2572,8 +2572,8 @@ dependencies = [
 
 [[package]]
 name = "szkarpawa"
-version = "0.8.0"
-source = { git = "https://github.com/Daldek/Szkarpawa?rev=v0.8.0#a65507d511f56792e59848c5a89aee3cbfcdcec4" }
+version = "0.8.1.dev0"
+source = { git = "https://github.com/Daldek/Szkarpawa?rev=a337ce103c8f8646e68803cb2b5cca0c9ce4eb56#a337ce103c8f8646e68803cb2b5cca0c9ce4eb56" }
 dependencies = [
     { name = "numpy" },
     { name = "platformdirs" },
@@ -2609,7 +2609,7 @@ wheels = [
 [[package]]
 name = "tuga"
 version = "0.1.0"
-source = { git = "https://github.com/Daldek/Tuga.git?rev=v0.1.0#4700b11f5179b33f2e338448f2077a20f72fc1aa" }
+source = { git = "https://github.com/Daldek/Tuga.git?rev=f8d81baa920f53b2eea13e48db4d48c263012cc9#f8d81baa920f53b2eea13e48db4d48c263012cc9" }
 
 [[package]]
 name = "typing-extensions"

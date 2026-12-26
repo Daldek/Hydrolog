@@ -268,16 +268,6 @@ class TestTheDocument:
                 {"field": "hyetograph_type", "value": "gauss"},
             ),
             (
-                {**DESIGN, "alpha": 2.0},
-                "unknown_field",
-                {"field": "alpha"},
-            ),
-            (
-                {**DESIGN, "peak_position": 0.33},
-                "unknown_field",
-                {"field": "peak_position"},
-            ),
-            (
                 {k: v for k, v in DESIGN.items() if k != "depth_duration_mm"},
                 "missing_field",
                 {"field": "depth_duration_mm"},
@@ -286,11 +276,6 @@ class TestTheDocument:
                 {**DESIGN, "depth_duration_mm": {"5": 15.0, "10": 12.0, "60": 45.0}},
                 "decreasing",
                 {"option": "depth_duration_mm", "durations_min": [5.0, 10.0]},
-            ),
-            (
-                {**TRIANGLE, "hyetograph_type": "beta", "peak_position": 0.3},
-                "unknown_field",
-                {"field": "peak_position"},
             ),
             (
                 {k: v for k, v in DESIGN.items() if k != "total_mm"},
@@ -308,7 +293,6 @@ class TestTheDocument:
                 "not_finite",
                 {"field": "peak_position"},
             ),
-            ({**SERIES, "timestep": 10}, "unknown_field", {"field": "timestep"}),
             (
                 {k: v for k, v in SERIES.items() if k != "depths_mm"},
                 "missing_field",

@@ -27,6 +27,7 @@ from numpy.typing import NDArray
 from szkarpawa import JsonResultMixin, SzkarpawaWarning
 from szkarpawa.nogat_formulas import Constant, FormulaSpec, Source, TierBSpec
 
+from hydrolog._field_names import PresentName
 from hydrolog._warnings import TailExtended, TailTruncated
 from hydrolog.exceptions import CalculationError, InvalidParameterError
 from hydrolog.routing._reading import constructor_defaults
@@ -125,6 +126,8 @@ class ReachRun:
     parameters: dict[str, ParameterValue]
     notices: tuple[RoutingNotice, ...] = ()
 
+    outflow_m3_per_s = PresentName("outflow_m3s")
+
 
 @dataclass
 class RoutingResult(JsonResultMixin):
@@ -154,6 +157,8 @@ class RoutingResult(JsonResultMixin):
     storage_start_m3: float
     storage_end_m3: float
     notices: list[RoutingNotice] = field(default_factory=list)
+
+    peak_attenuation_percent = PresentName("peak_attenuation_pct")
 
     @property
     def extension_min(self) -> float:

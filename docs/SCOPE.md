@@ -480,7 +480,7 @@ hydrolog/
 │       └── water_balance.py # Water balance
 ├── statistics/              # Hydrological statistics (v0.7.0)
 │   ├── __init__.py
-│   ├── _hydrological_year.py # Hydrological year
+│   ├── _hydrological_year.py # Calendar of the hydrological years of a series
 │   ├── characteristic.py   # Characteristic values (NNQ-WWQ)
 │   ├── low_flows.py        # Fisher-Tippett, low flows, low-flow sequences (on Statystyk's fit)
 │   ├── volumes.py          # Runoff volumes

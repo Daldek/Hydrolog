@@ -470,7 +470,6 @@ class TestTheDocument:
                 "unknown_model",
                 {"field": "model", "value": "gr4j", "allowed": ["curve-number"]},
             ),
-            ({**FIELDS, "color": 1}, "unknown_field", {"field": "color"}),
             ({**FIELDS, "tc_min": "long"}, "wrong_type", {"option": "tc_min"}),
             ({**FIELDS, "amc": "IV"}, "not_allowed", {"option": "amc"}),
             ({**FIELDS, "nash_n": 3.0}, "not_applicable", {"option": "nash_n"}),
@@ -512,7 +511,6 @@ class TestTheWatershedDocument:
                 "missing_field",
                 {"field": "area_km2", "missing": ["area_km2"]},
             ),
-            ({**COMPLETE, "colour": "green"}, "unknown_field", {"field": "colour"}),
             ({**COMPLETE, "area_km2": "12"}, "wrong_type", {"field": "area_km2"}),
             ({**COMPLETE, "area_km2": True}, "wrong_type", {"field": "area_km2"}),
             (

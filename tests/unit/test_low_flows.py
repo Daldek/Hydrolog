@@ -164,7 +164,7 @@ def _series_with_annual_minima(minima):
     Hydrological year ``1901 + k`` (1 November 1900 + k - 31 October 1901 + k) holds
     ``minima[k] + 10`` every day except 15 March, the minimum ``minima[k]``.
     """
-    from hydrolog.statistics._hydrological_year import hydrological_year
+    from statystyk import hydrological_year
 
     first_year = 1901
     minima = np.asarray(minima, dtype=float)

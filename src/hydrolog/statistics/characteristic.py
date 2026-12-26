@@ -60,7 +60,13 @@ from typing import Any, Final, Literal, NamedTuple
 
 import numpy as np
 from numpy.typing import NDArray
-from statystyk import MIN_YEAR_DAYS, UsableYears, YearDays
+from statystyk import (
+    MIN_YEAR_DAYS,
+    UsableYears,
+    YearDays,
+    hydrological_year,
+    hydrological_year_start,
+)
 from szkarpawa import JsonResultMixin
 from szkarpawa.nogat_formulas import Constant, FormulaSpec, Source, TierBSpec
 
@@ -69,8 +75,6 @@ from hydrolog.statistics._hydrological_year import (
     FIRST_MONTH,
     SUMMER_FIRST_MONTH,
     days_of_usable_years,
-    hydrological_year,
-    hydrological_year_start,
 )
 
 CHARACTERISTIC_KEYS: tuple[str, ...] = (

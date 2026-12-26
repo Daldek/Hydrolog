@@ -104,3 +104,12 @@ give C. The table and the question are unchanged.
 
 Point 1 calls the arguments unit-free; since [ADR-0084](0084-true-areas-one-unit-of-a-sample-and-two-ranges-of-slopes.md)
 the command `soil texture` takes percent or g/kg, the library functions any one unit.
+
+## Erratum (2026-12-25)
+
+The comparison „in `float64`” was exact for whole amounts only. A decimal has no exact binary value, so a sample in percent
+on a class limit fell on either side of it: of the 501,501 compositions in tenths of a percent 36 had another class than
+the same composition in g/kg, 30 another group. A share that differs from a limit by no more than 2⁻⁴⁸ (2⁻²² where an
+amount is `float32`), above the rounding of three amounts and of the comparison, is now the limit itself (`usda_texture`,
+`formula_version` 2). Two amounts that differ in the tenth decimal of a percent are still told apart, and whole amounts
+are exact as before (total below 10¹¹, 10⁴ in `float32`), so nothing in g/kg changes. Kartograf has the same rule.

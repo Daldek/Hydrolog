@@ -147,7 +147,7 @@ COMMANDS: tuple[Command, ...] = (
                 "parameters": {"length_km": 8.2, "slope_m_per_m": 0.023},
             },
         ),
-        computation_version=1,
+        computation_version=2,
     ),
     Command(
         name="tc nrcs",
@@ -227,7 +227,7 @@ COMMANDS: tuple[Command, ...] = (
                 "parameters": {"length_km": 8.2, "slope_m_per_m": 0.023, "cn": 72.0},
             },
         ),
-        computation_version=1,
+        computation_version=2,
     ),
     Command(
         name="tc giandotti",
@@ -316,7 +316,7 @@ COMMANDS: tuple[Command, ...] = (
                 },
             },
         ),
-        computation_version=1,
+        computation_version=2,
     ),
     Command(
         name="tc faa",
@@ -411,7 +411,7 @@ COMMANDS: tuple[Command, ...] = (
                 },
             },
         ),
-        computation_version=2,
+        computation_version=3,
     ),
     Command(
         name="tc kerby",
@@ -493,7 +493,7 @@ COMMANDS: tuple[Command, ...] = (
                 },
             },
         ),
-        computation_version=1,
+        computation_version=2,
     ),
     Command(
         name="tc kerby-kirpich",
@@ -635,7 +635,7 @@ COMMANDS: tuple[Command, ...] = (
                 },
             },
         ),
-        computation_version=2,
+        computation_version=3,
     ),
     Command(
         name="tc watershed",
@@ -804,6 +804,6 @@ COMMANDS: tuple[Command, ...] = (
                 "parameters": {"length_km": 12.5, "slope_m_per_m": 0.025, "cn": 72.0},
             },
         ),
-        computation_version=2,
+        computation_version=3,
     ),
 )
