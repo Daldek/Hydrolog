@@ -13485,7 +13485,7 @@
     },
     {
       "check": null,
-      "computation_version": 5,
+      "computation_version": 6,
       "description": "Snyder (1938) synthetic unit hydrograph in m3/s per mm with its own lag equation. Use for ungauged catchments with known stream lengths. Does not use tc: do not feed it `tc` results; for tc-based shapes use `uh scs`.",
       "effects": {
         "destructive": false,
@@ -13749,6 +13749,25 @@
           "source": "KZGW (2017). Aktualizacja metodyki obliczania przepływów i opadów maksymalnych o określonym prawdopodobieństwie przewyższenia dla zlewni kontrolowanych i niekontrolowanych, załącznik 2 do OPZ (wersja ujednolicona); and USACE-HEC (2000). Hydrologic Modeling System HEC-HMS, Technical Reference Manual (CPD-74B, March 2000), KZGW 2017, annex 2, p. 91, eq. 6.7: Cp from 0.4 to 0.8; HEC-HMS 2000, Snyder's unit hydrograph model, p. 54: 0.4 to 0.8",
           "unit": "-",
           "verified": true
+        },
+        {
+          "i18n": {
+            "pl": {
+              "source": "Hydrolog: poprawka czasu opóźnienia Snydera, (D - tD) / 4, dotyczy czasów trwania bliskich tD = tL / 5,5, a żadne źródło nie podaje najdłuższego, do weryfikacji. Dla dłuższego opadu należy sumować hydrogramy opadów krótkich; przy Cp 0,8 podstawa kończy się przed kulminacją, gdy D przekracza około 12 czasów opóźnienia"
+            }
+          },
+          "inputs": [
+            "rainfall_duration_min"
+          ],
+          "maximum": 1.0,
+          "method": "snyder",
+          "minimum": 0.0,
+          "notice": "outside_unverified_range",
+          "parameter": "rainfall_duration_min",
+          "relative_to": "lag_time_min",
+          "source": "Hydrolog: Snyder's correction of the lag, (D - tD) / 4, is of durations near tD = tL / 5.5, and no source gives the longest, to be verified. For a longer rainfall add the hydrographs of short ones; at Cp 0.8 the time base ends before the peak from D of about 12 lags on",
+          "unit": "min",
+          "verified": false
         },
         {
           "i18n": {

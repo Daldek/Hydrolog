@@ -3655,10 +3655,10 @@ convention = "Rok pominięty jest podawany z liczbą swoich dni i z ekstremum ty
 # Meteorolog
 
 [rules.spi_k_month_sums]
-en_sha256 = "f436f706edeca4f8a046c5504e6fcb434086b5020d1058ddb533c06fc8f63a66"
+en_sha256 = "43727a92679f616c5ac891cf8ceaf4cbb6f39b2a913f40ff0ef57b799095b6e9"
 title = "SPI k-miesięcznych sum opadu"
 definition = "k-miesięczna suma danego miesiąca to suma sum miesięcznych k miesięcy, które się w nim kończą; nie ma jej, jeśli choć jedna z k sum jest nieznana; sumy każdego miesiąca kalendarzowego z okresu odniesienia są dopasowywane (`spi_gamma_fit`), gdy są znane w co najmniej 80 % jego lat, wliczając lata bez danych"
-convention = "k-miesięczne sumy okresu odniesienia pozostają w obrębie jego lat (climate_indices 3.2.0 pozwala sumom jego pierwszych k - 1 miesięcy sięgać przed ten okres); każdy analizowany miesiąc otrzymuje SPI własnej sumy według dopasowania dla swojego miesiąca kalendarzowego; miesiąc, którego sum dopasowanie nie przyjmuje, nie ma SPI (komunikat `spi_not_fitted`)"
+convention = "k-miesięczne sumy okresu odniesienia pozostają w obrębie jego lat (climate_indices 3.2.0 pozwala sumom jego pierwszych k - 1 miesięcy sięgać przed ten okres), więc ten sam okres daje w każdym szeregu te same dopasowania; suma analizowanego miesiąca obejmuje też miesiące szeregu sprzed pierwszego analizowanego roku, a miesiąc otrzymuje SPI tej sumy według dopasowania dla swojego miesiąca kalendarzowego; miesiąc, którego sum dopasowanie nie przyjmuje, nie ma SPI (komunikat `spi_not_fitted`)"
 
 [rules.spi_k_month_sums.constants]
 normal_share = "Najmniejszy udział lat okresu odniesienia z wartością"
@@ -3830,10 +3830,10 @@ definition = "suma wartości dobowych miesiąca z kompletem dni"
 convention = "miesiąc z brakującym dniem nie ma sumy"
 
 [rules.accumulated_totals]
-en_sha256 = "7198974dd8346d0c052d61c5d700ca13f0bee4363914f033a30a10c843036a43"
+en_sha256 = "d4616b3f8c54b91cceec81fbb6dbaaa73d3bc90f9c741648866b31841ca488e4"
 title = "Opady zbiorcze w sumach miesięcznych"
 definition = "suma oznaczona jako opad zbiorczy zastępuje brakujące dni bezpośrednio ją poprzedzające, gdy wraz z jej własnym dniem jest ich mniej niż 5; suma miesięczna uwzględnia takie opady zbiorcze, gdy obejmują mniej niż 11 dni miesiąca"
-convention = "blok obejmujący początek miesiąca ocenia się według całej jego długości; opad zbiorczy wlicza się do miesiąca, w którym leży dzień jego zapisu"
+convention = "blok obejmujący początek miesiąca albo początek analizowanych lat ocenia się według całej jego długości, a opad zbiorczy na początku szeregu nie zastępuje żadnego dnia; opad zbiorczy wlicza się do miesiąca, w którym leży dzień jego zapisu"
 
 [rules.wmo_normal]
 en_sha256 = "ddf7e57230d56638159ad64807d33a89593f8373f268741b9234804b21e95ac4"

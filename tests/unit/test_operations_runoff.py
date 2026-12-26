@@ -1939,6 +1939,31 @@ class TestUnitHydrographs:
             "centroid_within_length",
         )
 
+    @pytest.mark.parametrize(
+        ("duration_min", "noticed"), [(390.0, False), (410.0, True)]
+    )
+    def test_a_unit_rainfall_longer_than_the_lag_is_noticed(
+        self, duration_min, noticed
+    ):
+        """KZGW (2017), example 6.1: a lag of 6.65 h, 399 min."""
+        _, notices = unwrap(
+            ops.uh_snyder(
+                area_km2=45.3,
+                length_km=14.9,
+                centroid_length_km=7.0,
+                ct=1.65,
+                cp=0.565,
+                rainfall_duration_min=duration_min,
+            )
+        )
+        told = [
+            notice
+            for notice in notices
+            if notice.code == "outside_unverified_range"
+            and notice.details["parameter"] == "rainfall_duration_min"
+        ]
+        assert bool(told) is noticed
+
     def test_snyder_coefficients_outside_their_ranges_are_noticed(self):
         """Ct outside 1.35-1.65 and Cp outside 0.4-0.8 (SI)."""
         _, notices = unwrap(

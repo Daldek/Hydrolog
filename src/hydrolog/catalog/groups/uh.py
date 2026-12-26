@@ -635,7 +635,8 @@ COMMANDS: tuple[Command, ...] = (
         ),
         errors=("validation_error",),
         typical_ranges=formula_ranges(
-            "snyder", ("ct", "cp", "area_km2", "timestep_min")
+            "snyder",
+            ("ct", "cp", "area_km2", "timestep_min", "rainfall_duration_min"),
         ),
         example_results=(
             {
@@ -664,6 +665,6 @@ COMMANDS: tuple[Command, ...] = (
                 "timestep_min": 10.0,
             },
         ),
-        computation_version=5,
+        computation_version=6,
     ),
 )
