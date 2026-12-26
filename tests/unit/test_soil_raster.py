@@ -6,6 +6,7 @@ tests are skipped when ``rasterio`` or ``pyproj`` is not installed.
 
 import json
 import math
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -173,6 +174,15 @@ class TestHsgFromRasters:
                 "LAYER_NAME": "Hydrologic Soil Group",
                 "LAYER_DESCRIPTION": "HSG classification: 1=A, 2=B, 3=C, 4=D",
             }
+
+    def test_the_raster_holds_the_id_of_its_schema(self, tmp_path):
+        """Test the tag of the dataset that Nogat's DAT-6.4 asks for."""
+        out = tmp_path / "hsg.tif"
+
+        hsg_from_rasters(*_soil(tmp_path, 200, 400, 400), out)
+
+        with rasterio.open(out) as src:
+            assert src.tags()["hydrolog_schema"] == "hydrolog-hsg-raster/1"
 
     def test_every_group_and_no_data_in_one_raster(self, tmp_path):
         """Test the classes of a mixed raster and the counts per class."""
@@ -781,7 +791,9 @@ class TestHsgStatisticsBbox:
         # one areal scale over 1.5 km: 1.00138 at these cells, to 1e-5
         cell_m2 = _equal_area_m2("EPSG:2180", 450000, 558800, 451500, 560000) / 180
         expected = hsg_statistics_array(codes, cell_m2, share=shares)
-        _assert_close(stats.to_dict(), expected.to_dict(), rel=1e-5)
+        assert (stats.area_method, expected.area_method) == ("ellipsoidal", None)
+        found = replace(stats, area_method=None)
+        _assert_close(found.to_dict(), expected.to_dict(), rel=1e-5)
 
     def test_bbox_outside_the_raster_gives_zero_areas(self, tmp_path):
         """Test that a disjoint bbox, or one only touching the raster, counts

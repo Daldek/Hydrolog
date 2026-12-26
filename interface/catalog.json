@@ -8973,7 +8973,7 @@
     },
     {
       "check": "soil hsg",
-      "computation_version": 3,
+      "computation_version": 4,
       "description": "Classify each cell with the USDA texture triangle into HSG codes 1-4 = A-D, 0 = no data. Use for SoilGrids-like rasters; for one sample use `soil texture`. Inputs must share one grid (no resampling). Needs [raster]; data download is Kartograf.",
       "effects": {
         "destructive": true,
@@ -9139,7 +9139,7 @@
     },
     {
       "check": null,
-      "computation_version": 4,
+      "computation_version": 5,
       "description": "Count cells, area [m2, ha] and share [%] of each group in an HSG raster (`soil hsg` or Kartograf), optionally inside `bbox`. The areas are true areas (on the ellipsoid) in every projection, the weights of `cn weighted`. Needs [raster]; a box outside the raster adds a warning to `notices`.",
       "effects": {
         "destructive": false,
@@ -9159,6 +9159,7 @@
         {
           "call": "hydrolog soil hsg-stats --hsg-file tests/fixtures/hsg_result.tif",
           "result": {
+            "area_method": "ellipsoidal",
             "nodata": {
               "area_ha": 6.25876,
               "area_m2": 62587.6,
@@ -9172,6 +9173,7 @@
         {
           "call": "hydrolog soil hsg-stats --hsg-file tests/fixtures/hsg_result.tif --bbox 500250,598750,501250,600000 --crs EPSG:2180",
           "result": {
+            "area_method": "ellipsoidal",
             "nodata": {
               "area_ha": 0.0,
               "area_m2": 0.0,

@@ -82,6 +82,7 @@ _ADDED_FIELDS: dict[str, tuple[str, ...]] = {
         # hietogram_type before Hydrolog 0.11.1 (ADR-0077)
         "hyetograph_type",
     ),
+    "hydrolog-soil-hsg-stats/1": ("area_method",),
     "hydrolog-stats-low-flow/1": ("source", "unit", "years_with_missing_days"),
     "hydrolog-stats-characteristic/1": (
         "labels",

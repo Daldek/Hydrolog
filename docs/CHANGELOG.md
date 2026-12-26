@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Soil groups
+
+- **`soil hsg-stats` says how its areas are measured**: `"area_method": "ellipsoidal"` (Nogat DAT-5.3). No number changes; the command has
+  `computation_version` 5 for the new field. In Python `HsgStatistics.area_method` is `None` where the caller gave the areas of the cells
+  (`hsg_statistics_array`).
+- The raster of `soil hsg` holds the id of its form in the tag `hydrolog_schema`, `hydrolog-hsg-raster/1` (Nogat DAT-6.4). The classes are the
+  same; `computation_version` is 4, because the size and the SHA-256 of the file in the envelope change.
+
 ### Networks
 
 - An id in `from` that no node can have (`invalid_id`, `reserved_name`) is refused in the name of the node that lists it, with the id in
