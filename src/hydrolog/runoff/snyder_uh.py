@@ -398,7 +398,7 @@ def _decimal_oracle(run: Callable[..., Values]) -> None:
                 expected,
                 rel=1e-13,
                 reason="float64 against fifty decimal digits, the widths from "
-                "Snyder's 770 and 440 in foot-pound units: a few units in the last "
+                "the 770 and 440 of foot-pound units: a few units in the last "
                 "place of each product, quotient and power",
             )
 
@@ -714,6 +714,17 @@ SNYDER: Final = FormulaSpec(
             satisfied={"area_km2": 45.3},
             violated={"area_km2": 1.0e-310},
         ),
+        Constraint(
+            name="centroid_within_length",
+            cls="physical",
+            check=lambda x: x.real("centroid_length_km") <= x.real("length_km"),
+            text="Lc <= L: both run along the main stream from the outlet, Lc to its "
+            "point nearest the centroid, L to the divide",
+            source=kzgw("p. 90, the definitions of L and Lc under eq. 6.5"),
+            satisfied={"length_km": 14.9, "centroid_length_km": 7.0},
+            boundary={"length_km": 14.9, "centroid_length_km": 14.9},
+            violated={"length_km": 14.9, "centroid_length_km": 15.0},
+        ),
     ),
     properties=Properties(
         units="unit_specific",
@@ -777,8 +788,9 @@ SNYDER: Final = FormulaSpec(
         ),
         (
             "the widths are those of Chow et al. (1988), from qpR per unit area, with "
-            "Snyder's 770 and 440 converted exactly from ft3/s per mi2 and in (1 / "
-            "2323.2 m3/s per km2 and mm, the units table): 0.17829 and 0.10188; "
+            "the 770 and 440 of the US Army Corps of Engineers (1959) converted "
+            "exactly from ft3/s per mi2 and in (1 / 2323.2 m3/s per km2 and mm, the "
+            "units table): 0.17829 and 0.10188; "
             "Chow's SI 2.14 and 1.22 per cm round them (0.17800 and 0.10148 per mm, "
             "0.2 % and 0.4 % lower)"
         ),
@@ -809,7 +821,7 @@ SNYDER: Final = FormulaSpec(
         Oracle(
             kind="exact",
             description="every output in decimal arithmetic of fifty digits, the "
-            "widths from Snyder's 770 and 440 in foot-pound units and the exact "
+            "widths from the 770 and 440 of foot-pound units and the exact "
             "conversion of ft3/s per mi2 and in",
             test="tests/unit/test_formulas_unit_hydrographs.py (limit decimal_oracle)",
         ),
@@ -1348,9 +1360,9 @@ SNYDER_SHAPE: Final = FormulaSpec(
     ),
     assumptions=(
         (
-            "the shape of the unit hydrograph between its points of Snyder's method is "
-            "the gamma curve; KZGW 2017 example 6.1 draws straight lines (its table "
-            "6.1, a peak 6.9 % lower)"
+            "the shape of the unit hydrograph is the gamma curve through the peak: it "
+            "does not go through Snyder's tb nor the widths W50 and W75; KZGW 2017 "
+            "example 6.1 draws straight lines (its table 6.1, a peak 6.9 % lower)"
         ),
     ),
     traps={
@@ -1544,9 +1556,18 @@ class SnyderUH:
             if duration_min is None
             else duration_min
         )
-        return snyder_parameters(
-            self.area_km2, self.L_km, self.Lc_km, self.ct, self.cp, duration
-        )
+        try:
+            return snyder_parameters(
+                self.area_km2, self.L_km, self.Lc_km, self.ct, self.cp, duration
+            )
+        except InvalidParameterError as exc:
+            if exc.details.get("constraint") != "centroid_within_length":
+                raise
+            raise InvalidParameterError(
+                str(exc),
+                details={**exc.details, "option": "centroid_length_km"},
+                hint=exc.hint,
+            ) from exc
 
     @property
     def lag_time_hours(self) -> float:
@@ -1705,8 +1726,7 @@ class SnyderUH:
         output = _WIDTHS.get(percent)
         if output is None:
             raise InvalidParameterError(
-                f"percent must be 50 or 75 (Snyder's widths W50 and W75), "
-                f"got {percent}",
+                f"percent must be 50 or 75 (the widths W50 and W75), got {percent}",
                 details={
                     "option": "percent",
                     "reason": "not_allowed",

@@ -1317,7 +1317,7 @@ minimalnej doby, uśredniona w miesiącu (ETCCDI 2009).
 >
 > **Definicja:** DTR: Tmax - Tmin każdego dnia z obiema wartościami, jej średnia w miesiącu, w którym brakuje mniej niż 11 dni i mniej niż 5 dni z rzędu, a dla roku – średnia z jego dwunastu średnich miesięcznych (źr. 1)
 >
-> **Konwencja:** dzień z Tmax niższą od Tmin przyjmuje się bez zmian (bez kontroli)
+> **Konwencja:** dwanaście miesięcy waży tyle samo, jak w innych średnich rocznych (WMO-No. 1203, 4.3.3 a), a średnia roczna ETCCDI waży dni: w Polsce jest o około 0,01 °C większa; dzień z Tmax niższą od Tmin przyjmuje się bez zmian (bez kontroli)
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
@@ -1352,7 +1352,7 @@ opcją.
 
 <a id="spec-threshold_days"></a>
 
-> **Dzień z przymrozkiem (FD), przymrozkowy, mroźny, gorący i upalny oraz noc tropikalna dla jednej doby** · Meteorolog, specyfikacja [`threshold_days`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#threshold_days) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Dzień z przymrozkiem (FD), przymrozkowy, mroźny, gorący i upalny oraz noc tropikalna dla jednej doby** · Meteorolog, specyfikacja [`threshold_days`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#threshold_days) · wersja wzoru 2 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > \mathrm{FD} = [T_{n} < T_f],\ \mathrm{FT} = [T_{n} < T_f][T_{x} > T_i],\ \mathrm{ID} = [T_{x} < T_i],\ \mathrm{SU} = [T_{x} > T_s],\ \mathrm{HD} = [T_{x} > T_h],\ \mathrm{TR} = [T_{n} > T_t]
@@ -1375,7 +1375,7 @@ opcją.
 > | Symbol | Wynik | Znaczenie | Jednostka | Zakres fizyczny |
 > |---|---|---|---|---|
 > | – | `frost` (ciąg) | 1 w dniu z przymrozkiem (FD) | – | [0; 1] |
-> | – | `freeze_thaw` (ciąg) | 1 w dniu przymrozkowym; NaN, gdy brakuje którejkolwiek z obu temperatur | – | [0; 1] |
+> | – | `freeze_thaw` (ciąg) | 1 w dniu przymrozkowym; 0, gdy wyklucza go jedna z temperatur, a NaN, gdy rozstrzyga ta, której brakuje | – | [0; 1] |
 > | – | `ice` (ciąg) | 1 w dniu mroźnym | – | [0; 1] |
 > | – | `summer` (ciąg) | 1 w dniu gorącym | – | [0; 1] |
 > | – | `hot` (ciąg) | 1 w dniu upalnym | – | [0; 1] |
@@ -1391,7 +1391,7 @@ opcją.
 >
 > - nierówności ostre jak w ETCCDI: dzień dokładnie na progu nie jest żadnym z tych dni; roczniki IMGW-PIB liczą Tmin <= 0 oraz Tmax >= 25 lub 30 °C
 > - dzień przymrozkowy (ang. freeze-thaw day) to „dzień przymrozkowy” w rozumieniu Słownika meteorologicznego i norm IMGW-PIB (PRZYMROZKI); dzień z ujemną temperaturą minimalną (ang. frost day) to dzień z przymrozkiem, FD
-> - wskaźnik ma wartość brakującą (NaN) tam, gdzie brakuje potrzebnej mu temperatury; funkcja dla serii zwraca serię samych braków dla wskaźnika, którego temperatury nie ma
+> - wskaźnik ma wartość brakującą (NaN) tam, gdzie brakuje potrzebnej mu temperatury; doba, której Tmin nie jest niższa od Tf albo Tmax nie jest wyższa od Ti, nie jest dniem przymrozkowym bez względu na drugą temperaturę, więc z powodu braku Tmax żaden miesiąc nie ma więcej dni przymrozkowych niż dni z przymrozkiem; funkcja dla serii zwraca serię samych braków dla wskaźnika, którego temperatury nie ma
 >
 > **Zgodność z obserwacjami według źródeł:** brak: klasyfikacja doby
 >
