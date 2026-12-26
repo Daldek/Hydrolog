@@ -208,7 +208,7 @@ _RESERVED = re.compile(
 """Device names of Windows: a file so named, with any extension, is the device."""
 _POSITION_HINT: Final = (
     "A position is the cell of the node in the grid of the schematic: "
-    '{"x": ..., "y": ...}, whole numbers from '
+    '{"x": ..., "y": ...} in a document, (x, y) in Python, whole numbers from '
     f"{-MAX_POSITION} to {MAX_POSITION}, x downstream and y sideways."
 )
 
@@ -672,7 +672,7 @@ class Node(ABC):
     Raises
     ------
     InvalidParameterError
-        With ``details.reason`` ``invalid_id`` or ``reserved_name``; ``type``,
+        With ``details.reason`` ``invalid_id`` or ``reserved_name``; ``wrong_type``,
         ``upstream_count`` or ``duplicate_upstream`` for the inflows (and
         ``details.node_id``).
     """
@@ -1848,13 +1848,18 @@ def check_links(node_id: str, kind: type[Node], upstream: Sequence[str]) -> None
     ------
     InvalidParameterError
         With ``details.reason`` ``invalid_id`` or ``reserved_name`` (the node's id, or
-        an id it lists), ``upstream_count`` (``type``, ``found``: the kind takes
-        another number of inflows) or ``duplicate_upstream`` (an id listed twice);
+        an id it lists, ``upstream_id``), ``upstream_count`` (``type``, ``found``: the
+        kind takes another number of inflows) or ``duplicate_upstream`` (an id listed
+        twice);
         always ``details.node_id``.
     """
     _check_id(node_id)
     for item in upstream:
-        _check_id(item, role="upstream id")
+        try:
+            _check_id(item, role="upstream id")
+        except InvalidParameterError as exc:
+            exc.details["upstream_id"] = exc.details["node_id"]
+            raise _of_node(exc, node_id) from None
     fewest, most = kind.inflow_count
     if len(upstream) < fewest or (most is not None and len(upstream) > most):
         raise _count_error(node_id, kind.kind, len(upstream), _rule(fewest, most))

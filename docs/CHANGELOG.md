@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Networks
+
+- An id in `from` that no node can have (`invalid_id`, `reserved_name`) is refused in the name of the node that lists it, with the id in
+  `details.upstream_id`. The refusal named the wrong id as the node.
+
 ### Guide
 
 - Flow 1 of `AGENTS.md` says where a watershed file and its CN come from without Hydrograf's server.
