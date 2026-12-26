@@ -5,12 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.18.1] - 2026-12-26
 
 A patch for floods routed over a base flow. **After the upgrade, compute again** each result that came from:
 
 - `route muskingum-cunge`, or `route network` with a reach of that method, for an inflow that has a steady flow above 5 % of its peak, a recession or a smaller wave before the flood, when the flood rises in fewer than ten time steps. A result with the notice `timestep_refined`, and a flood of one storm that starts from zero, stay as they were.
 - a `route` command with `--initial-outflow-m3-per-s` above the peak of the inflow, if its length matters: the ordinates it has are right.
+- `uh snyder`, or Snyder's unit hydrograph in another command, with a centroid length above the length of the stream: such a call is refused now. Correct the two lengths first.
 
 ### Fixed
 
