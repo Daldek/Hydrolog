@@ -59,6 +59,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Every option has a `label`**, its name for a person, in `commands schema`: English in `label` and Polish in `i18n.pl.label` (Nogat AGI-2.3). `tc_min` is "Time of concentration tc" and „Czas koncentracji tc”. A form shows it in place of the name, which stays the key. Needs the Szkarpawa that has `Tool.option_labels`.
 - `side_slope_m_per_m` is labelled „Nachylenie skarp m (1:m)”, "Bank slope m (1:m)": it is the horizontal metres of one vertical metre, 2 for a bank of 1:2, not the 0.5 that a slope in m/m suggests.
 
+### Fixed
+
+- `stats low-flow-sequences` with `parameter` H takes a `threshold` of 0 or below: a stage may lie below the gauge zero. A discharge must
+  still be positive.
+- The refusal of open years without a value reads `from 2030`, not `2030 to None` (`stats`, `hydrometrics rating-curve`), and the least
+  `bin_width` that `hydrometrics water-level-zones` names in a refusal is accepted.
+- `uh snyder` gives the notice `outside_unverified_range` for a `--rainfall-duration-min` above the lag: Snyder's correction is of durations near tL / 5.5, and at a Cp of 0.8 the time base even ends before the peak from about 12 lags on. The numbers stay as they were. `computation_version` rises.
+- `calculate_weighted_cn` refuses an area that is not a finite number; it gave NaN.
+- A Muskingum reach with K next to half a time step more than whole steps is no longer refused by a rounding.
+- The widths W50 and W75 of Snyder's method are of the US Army Corps of Engineers (1959), and the gamma curve does not go through them; the weighted CN says when it departs from the weighted runoff (NEH 630-10).
+- **A pluvio-nival regime (type 5) needs a summer month of at least the mean flow.** A steady river of a spring of 1.04 and a summer of 0.99 was type 5 without any summer flood; it is type 1 now. The threshold of 100 % is Hydrolog's reading, as the 0.95 of "nearly equal" is: the sources ask it of type 4 only. It decides only for a spring below 1.053. `formula_version` 2 of `dynowska_regime_type`, `computation_version` 7 of `stats regime`.
+- **An Euler II storm of a curve whose later step holds more rain than its first is refused** (`peak_not_first`): 5, 12 and 15 mm in 5, 10 and 15 min gave the peak of 5 mm beside a block of 7 mm. No atlas has such a curve; correct the depths. `computation_version` 5 of `precip hyetograph`, 8 of `hydrograph generate`, `report generate` and `route network`.
+- `rating_curve_plausibility` refuses an H0 at or above every level, which it called plausible. The curves that `hydrometrics rating-curve` fits have none.
+- A `float32` clay, sand and silt within 0.00003 % of two corners of the texture triangle (clay 20, sand 52; clay 27, sand 45) no longer stops the classification of the raster.
+- `StreamNetwork` refuses a segment that lists an upstream segment twice (it doubled Shreve's magnitude) and a length below 0 or not finite, as `network stats` did.
+
+## [0.19.0] - 2026-12-26
+
 ### Names of options: one convention (Nogat AGI §3, DEV-8.2)
 
 - `computation_version` rises by one for 20 commands without a change of a result or of a refusal: what they computed with 0.18.1 stays right. A program that compares the numbers computes them once more and gets the same values (`cn lookup`, `cn range`, `hydrograph generate`, `report generate`, `hydrometrics rating-curve`, `water-level-zones`, `precip areal`, `scs effective`, `stats characteristic`, `low-flow`, `low-flow-sequences`, `runoff-volume`, the seven of `tc` and `uh scs`).
@@ -75,20 +93,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- `stats low-flow-sequences` with `parameter` H takes a `threshold` of 0 or below: a stage may lie below the gauge zero. A discharge must
-  still be positive.
-- The refusal of open years without a value reads `from 2030`, not `2030 to None` (`stats`, `hydrometrics rating-curve`), and the least
-  `bin_width` that `hydrometrics water-level-zones` names in a refusal is accepted.
-- `uh snyder` gives the notice `outside_unverified_range` for a `--rainfall-duration-min` above the lag: Snyder's correction is of durations near tL / 5.5, and at a Cp of 0.8 the time base even ends before the peak from about 12 lags on. The numbers stay as they were. `computation_version` rises.
-- `calculate_weighted_cn` refuses an area that is not a finite number; it gave NaN.
-- A Muskingum reach with K next to half a time step more than whole steps is no longer refused by a rounding.
-- The widths W50 and W75 of Snyder's method are of the US Army Corps of Engineers (1959), and the gamma curve does not go through them; the weighted CN says when it departs from the weighted runoff (NEH 630-10).
-- **A pluvio-nival regime (type 5) needs a summer month of at least the mean flow.** A steady river of a spring of 1.04 and a summer of 0.99 was type 5 without any summer flood; it is type 1 now. The threshold of 100 % is Hydrolog's reading, as the 0.95 of "nearly equal" is: the sources ask it of type 4 only. It decides only for a spring below 1.053. `formula_version` 2 of `dynowska_regime_type`, `computation_version` 7 of `stats regime`.
-- **An Euler II storm of a curve whose later step holds more rain than its first is refused** (`peak_not_first`): 5, 12 and 15 mm in 5, 10 and 15 min gave the peak of 5 mm beside a block of 7 mm. No atlas has such a curve; correct the depths. `computation_version` 5 of `precip hyetograph`, 8 of `hydrograph generate`, `report generate` and `route network`.
-- `rating_curve_plausibility` refuses an H0 at or above every level, which it called plausible. The curves that `hydrometrics rating-curve` fits have none.
-- A `float32` clay, sand and silt within 0.00003 % of two corners of the texture triangle (clay 20, sand 52; clay 27, sand 45) no longer stops the classification of the raster.
-- `StreamNetwork` refuses a segment that lists an upstream segment twice (it doubled Shreve's magnitude) and a length below 0 or not finite, as `network stats` did.
-- **A storage in another unit of volume is converted** (`storage_m3 [dam3]`, `[hm3]`; 0.17.1 to 0.17.3 refuse it).
+- **A storage in another unit of volume is converted** (`storage_m3 [dam3]`, `[hm3]`; the releases from 0.17.1 on refused it).
 - **`soil texture`, `soil hsg` and the functions of `hydrolog.soil`: percent with decimals on a limit of the texture classes have the class of the Soil Survey Manual** (`usda_texture`, `formula_version` 1 → 2; `computation_version` of `soil texture` 3 → 4, of `soil hsg` 2 → 3). 5.4 % clay with 87.7 % sand and 6.9 % silt lies on the limit and is loamy sand („15 or more”); some such samples fell on the other side by the rounding of their binary values: of the 501,501 compositions in tenths of a percent 36 (30 in another soil group), and 794 (412) in a `float32` raster. **Whole amounts, the g/kg of SoilGrids among them, keep their class.** Compute again samples and rasters given in percent with decimals ([ADR-0066](decisions/0066-the-soil-texture-and-hsg-tables-as-data.md), erratum of 2026-12-25).
 
 ## [0.18.1] - 2026-12-26

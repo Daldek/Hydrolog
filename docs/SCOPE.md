@@ -4,7 +4,7 @@
 
 **Version:** 1.12
 **Date:** 2026-12-24
-**Status:** v0.18.1 released (2026-12-26)
+**Status:** v0.19.0 released (2026-12-26)
 
 ---
 
@@ -591,6 +591,7 @@ print(f"Time to peak: {result.time_to_peak_min} min")
 | **v0.17.3** | Every form in which a file states a time or a unit: read, refused or answered with a notice, on the command line and in the web GUI | `catalog`, `operations`, `gui` | ✅ Released |
 | **v0.18.0** | One convention of option names, units of files, the checks of formulas; the web GUI leaves Hydrolog | `catalog`, `operations`, `server` | ✅ Released |
 | **v0.18.1** | The rise of a flood over its base flow in Muskingum-Cunge, the end of an emptying reservoir, Snyder's Lc within L | `routing`, `runoff.snyder_uh` | ✅ Released |
+| **v0.19.0** | Documents read under the former and the present names of their fields, unknown fields passed over with a notice, percent on the limits of the texture classes | `catalog`, `operations`, `soil` | ✅ Released |
 
 ---
 
@@ -660,4 +661,4 @@ print(f"Time to peak: {result.time_to_peak_min} min")
 
 **Document version:** 1.12
 **Last updated:** 2026-12-24
-**Status:** v0.18.1 released (2026-12-26)
+**Status:** v0.19.0 released (2026-12-26)
