@@ -705,6 +705,17 @@ SNYDER: Final = FormulaSpec(
             satisfied={"area_km2": 45.3},
             violated={"area_km2": 1.0e-310},
         ),
+        Constraint(
+            name="centroid_within_length",
+            cls="physical",
+            check=lambda x: x.real("centroid_length_km") <= x.real("length_km"),
+            text="Lc <= L: both run along the main stream from the outlet, Lc to its "
+            "point nearest the centroid, L to the divide",
+            source=kzgw("p. 90, the definitions of L and Lc under eq. 6.5"),
+            satisfied={"length_km": 14.9, "centroid_length_km": 7.0},
+            boundary={"length_km": 14.9, "centroid_length_km": 14.9},
+            violated={"length_km": 14.9, "centroid_length_km": 15.0},
+        ),
     ),
     properties=Properties(
         units="unit_specific",
@@ -1533,9 +1544,18 @@ class SnyderUH:
             if duration_min is None
             else duration_min
         )
-        return snyder_parameters(
-            self.area_km2, self.L_km, self.Lc_km, self.ct, self.cp, duration
-        )
+        try:
+            return snyder_parameters(
+                self.area_km2, self.L_km, self.Lc_km, self.ct, self.cp, duration
+            )
+        except InvalidParameterError as exc:
+            if exc.details.get("constraint") != "centroid_within_length":
+                raise
+            raise InvalidParameterError(
+                str(exc),
+                details={**exc.details, "option": "centroid_length_km"},
+                hint=exc.hint,
+            ) from exc
 
     @property
     def lag_time_hours(self) -> float:

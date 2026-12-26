@@ -760,3 +760,13 @@ class TestTable:
 
         for column in (pool.storage_m3, pool.outflow_m3s, pool.stage_m):
             assert not column.flags.writeable
+
+
+def test_a_pond_that_only_empties_ends_at_a_thousandth_of_its_first_outflow():
+    """S = 3600 O and steps of 60 min: each outflow is a third of the one before, below
+    0.01 m3/s after seven steps. No inflow has a peak of 0, which nothing reaches."""
+    pond = LevelPoolReach(storage_m3=[0, 360000], outflow_m3s=[0, 100])
+    result = pond.route(Hydrograph.from_step([0.0] * 3, 60.0), initial_outflow_m3s=10.0)
+    outflow = result.outflow.discharge_m3s
+    np.testing.assert_allclose(outflow, 10.0 / 3.0 ** np.arange(8), rtol=1e-12)
+    assert [notice.code for notice in result.notices] == ["tail_extended"]

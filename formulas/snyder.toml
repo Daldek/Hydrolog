@@ -272,6 +272,17 @@ citation = "IEEE 754 double precision (float64)"
 access = "open"
 locator = "normal numbers from 2.2e-308 to 1.8e308"
 
+[[constraints]]
+name = "centroid_within_length"
+class = "physical"
+text = "Lc <= L: both run along the main stream from the outlet, Lc to its point nearest the centroid, L to the divide"
+
+[constraints.source]
+citation = "KZGW (2017). Aktualizacja metodyki obliczania przepływów i opadów maksymalnych o określonym prawdopodobieństwie przewyższenia dla zlewni kontrolowanych i niekontrolowanych, załącznik 2 do OPZ (wersja ujednolicona)"
+access = "open"
+locator = "p. 90, the definitions of L and Lc under eq. 6.5"
+url = "https://kzgw.gov.pl/files/zam-pub/20170402-przeglad-i-aktualizacja-map/zal-2-do-OPZ-ujednolicony-1.pdf"
+
 [[constants]]
 name = "lag_exponent"
 value = 0.3
