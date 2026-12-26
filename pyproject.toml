@@ -47,8 +47,8 @@ dependencies = [
     "numpy>=1.24",
     "scipy>=1.10",
     "platformdirs>=4.0",
-    "szkarpawa @ git+https://github.com/Daldek/Szkarpawa@a337ce103c8f8646e68803cb2b5cca0c9ce4eb56",
-    "statystyk @ git+https://github.com/Daldek/Statystyk@0c07dcbe6783be5d1eabec8dfe28e23f2035f19d",
+    "szkarpawa @ git+https://github.com/Daldek/Szkarpawa@f51760df81902b0b04323cb828467aa0f0a1c38a",
+    "statystyk @ git+https://github.com/Daldek/Statystyk@8ae95fc46ae883aa16eea352344699c5bd6200e3",
 ]
 
 [project.optional-dependencies]
@@ -126,7 +126,7 @@ dev = [
     "mutmut>=3.8.1",
     # The handbook docs/podrecznik/ shows Meteorolog's formulas from their specs
     # (scripts/generate_handbook.py, Nogat DOC-1.2); nothing Hydrolog installs needs it.
-    "meteorolog @ git+https://github.com/Daldek/Meteorolog@16c80818d266556aea6b88ce7553edc36d94605e",
+    "meteorolog @ git+https://github.com/Daldek/Meteorolog@819cd894b3c534e8da522c787283c34d969aef87",
 ]
 
 [tool.uv]
