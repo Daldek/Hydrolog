@@ -31,6 +31,7 @@ from statystyk import (
     YearDays,
     YearLeftOut,
     annual_extremes,
+    hydrological_year,
     record_cut_years,
 )
 from szkarpawa import Notice
@@ -38,7 +39,6 @@ from szkarpawa import Notice
 from hydrolog.catalog.inputs import HydroVariable, Series, load_series
 from hydrolog.catalog.notices import notice
 from hydrolog.exceptions import CalculationError, InvalidParameterError
-from hydrolog.statistics._hydrological_year import hydrological_year
 from hydrolog.statistics.characteristic import HalfYearLeftOut
 
 __all__ = [

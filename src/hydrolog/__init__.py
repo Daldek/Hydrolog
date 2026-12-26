@@ -139,7 +139,7 @@ _SPEC_MODULES: dict[str, str] = {
     "unit_hydrograph": "hydrolog.runoff.unit_hydrograph",
 }
 
-__version__ = "0.18.1"
+__version__ = "0.19.0.dev0"
 __author__ = "Piotr de Bever"
 __all__ = [
     "AMC",

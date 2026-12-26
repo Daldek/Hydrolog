@@ -53,6 +53,7 @@ from szkarpawa.nogat_formulas import (
     convert,
 )
 
+from hydrolog._field_names import PresentName
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.runoff._uh_specs import (
     AREA,
@@ -130,6 +131,8 @@ class SnyderParameters(JsonResultMixin):
     width_50_min: float
     width_75_min: float
 
+    peak_discharge_m3_per_s = PresentName("peak_discharge_m3s")
+
 
 @dataclass(frozen=True)
 class SnyderShape(JsonResultMixin):
@@ -204,6 +207,8 @@ class SnyderUHResult(JsonResultMixin):
     standard_duration_min: float
     ct: float
     cp: float
+
+    peak_discharge_m3_per_s = PresentName("peak_discharge_m3s")
 
     @property
     def n_steps(self) -> int:

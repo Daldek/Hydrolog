@@ -50,7 +50,9 @@ Archiwista's hand-off ``nogat-handoff/1``, is read as two columns (ADR-0068): ``
 out, so daily values keep their dates and annual values their years; a hand-off's
 ``attribution`` and ``terms_notice`` are its lines. A hand-off with another payload is
 refused (``details.reason`` ``handoff_payload``), and so are annual values where a
-command needs dates (``annual_series``).
+command needs dates (``annual_series``). A series may name its ``provider``,
+``station_code`` (or ``station``), ``dataset`` and ``interval`` (Nogat DAT); a field the
+reader does not know is passed over.
 
 Attribution
 -----------
@@ -67,8 +69,10 @@ the same way.
 Numbers are read from ``12.5`` or ``12,5`` (decimal comma); an empty cell, ``NaN``,
 ``NA``, ``N/A``, ``null`` and ``none`` are missing values (``NaN``). A column name is
 matched exactly or, when unique, by its name without the ``[unit]`` suffix (``Q``
-finds ``Q [m3/s]`` and ``Q (l/s)``). A column of a file that has decimal points and a
-cell such as ``1,234`` holds separators of thousands and is refused
+finds ``Q [m3/s]`` and ``Q (l/s)``). A default column whose unit suffix changed is found
+by its present name (``discharge_m3_per_s``) or by the old one (``discharge_m3s``), with
+its unit or without it (``discharge_m3_per_s [m3/s]``). A column of a file that has
+decimal points and a cell such as ``1,234`` holds separators of thousands and is refused
 (``thousands_separator``), and so is one with decimal commas and ``1.234``
 (:meth:`Table.refuse_thousands`). Dates are ISO ``YYYY-MM-DD`` (a midnight time part is
 ignored) and must be strictly increasing in a series; so must the years of annual values
@@ -129,7 +133,7 @@ from typing import (
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
-from szkarpawa import Notice, cite
+from szkarpawa import Notice, UnknownField, cite, notify, unknown_fields
 from szkarpawa.nogat_formulas import UNITS, convert
 
 from hydrolog._attribution import (
@@ -138,6 +142,7 @@ from hydrolog._attribution import (
     lines_of_columns,
     lines_of_document,
 )
+from hydrolog._field_names import present_names
 from hydrolog.catalog._columns import (
     Times,
     bare_name,
@@ -733,6 +738,16 @@ class Table:
             hint=f"Available columns: {_listed(self.columns)}.",
         )
 
+    def given_name(self, name: str) -> str:
+        """Return the name a renamed column has here: the present one, else ``name``.
+
+        ``discharge_m3s`` is ``discharge_m3_per_s`` in a table that has that column,
+        with a ``[unit]`` suffix or without one (Nogat DAT-1.1).
+        """
+        present = present_names().get(name)
+        bare = {bare_name(column) for column in self.columns}
+        return present if present in bare else name
+
     def numbers(self, name: str, *, option: str | None = None) -> NDArray[np.float64]:
         """Read a column as numbers.
 
@@ -1051,6 +1066,12 @@ SERIES_SCHEMA = "hydrolog-series/1"
 """The ``schema`` of a station's series (ADR-0020), read as a table (ADR-0068)."""
 HANDOFF_SCHEMA = "nogat-handoff/1"
 """The ``schema`` of Nogat's hand-off, read when its payload is a series (ADR-0068)."""
+_SERIES_OPTIONAL: Final = frozenset(
+    {"provider", "station_code", "interval", "dataset", "provider_year"}
+)
+"""What a series may say beside its required fields (Nogat DAT-2.1, DAT-3.3): read by
+the present or the old names, kept out of the statistics, which take the dates as they
+are."""
 EXPORT_SCHEMA: Final = "obserwator-series-export/1"
 """The ``schema`` of Obserwator's ``series export --format json``, read as its CSV."""
 _SERIES_FIELDS: Final[Mapping[str, tuple[str, ...]]] = {
@@ -1168,11 +1189,15 @@ def _series_list(
     return cells
 
 
-def _table_from_series(path: Path, payload: object, attribution: Attribution) -> Table:
+def _table_from_series(
+    path: Path, payload: object, attribution: Attribution, *, handed_off: bool
+) -> Table:
     """Read a ``hydrolog-series/1`` as the column ``date`` or ``year`` and its variable.
 
     The document is checked as its schema (``hydrolog-series-1.schema.json``) checks
-    it, with the lengths of its lists, since the run needs it whole.
+    it, with the lengths of its lists, since the run needs it whole. A field the reader
+    does not know is passed over (Nogat DAT-6.1), with the notice ``unknown_field`` when
+    the series is a file of its own, which a person may have written, not a hand-off.
     """
     source = _Source(path=path)
     if not isinstance(payload, Mapping):
@@ -1186,13 +1211,9 @@ def _table_from_series(path: Path, payload: object, attribution: Attribution) ->
             value=_shown(step),
         )
     allowed = _SERIES_FIELDS[step]
-    unknown = [str(name) for name in payload if name not in allowed]
-    if unknown:
-        source.fail(
-            f"the series of step {step!r} has unknown fields: {_listed(unknown)}",
-            reason="unknown_field",
-            fields=unknown,
-        )
+    unknown = unknown_fields(payload, {*allowed, *_SERIES_OPTIONAL})
+    if unknown and not handed_off:
+        notify(UnknownField(fields=unknown))
     missing = [name for name in allowed if name not in payload]
     if missing:
         source.fail(
@@ -1287,7 +1308,9 @@ def _table_from_json(path: Path, document: Any) -> Table:
         attribution = lines_of_document(document)
         payload = _series_payload(document, source)
         if payload is not None:
-            return _table_from_series(path, payload, attribution)
+            return _table_from_series(
+                path, payload, attribution, handed_off=payload is not document
+            )
         if document.get("schema") == EXPORT_SCHEMA:
             document = _export_columns(document, source)
         document = {
@@ -2216,7 +2239,7 @@ def parse_dates(
 TIME_COLUMN = "time_min"
 """Default time column of a hydrograph file."""
 DISCHARGE_COLUMN = "discharge_m3s"
-"""Default discharge column of a hydrograph file."""
+"""Default discharge column of a hydrograph file, as Hydrolog writes it."""
 
 
 def table_hydrograph(
@@ -2233,7 +2256,8 @@ def table_hydrograph(
         Column of the times [min]; default ``time_min``. A column that declares another
         unit of time (``t [h]``) is converted.
     value_column : str, optional
-        Column of the discharges [m3/s]; default ``discharge_m3s``. A column that
+        Column of the discharges [m3/s]; default ``discharge_m3_per_s``, or
+        ``discharge_m3s`` in a table without it. A column that
         declares another unit (``Q [l/s]``) is converted to m3/s, or refused when it
         does not convert (:meth:`Table.numbers_in`); a column without one is in m3/s,
         as the ``route`` commands declare it.
@@ -2257,7 +2281,7 @@ def table_hydrograph(
     """
     times_name = table.resolve_column(time_column or TIME_COLUMN, option="time_column")
     values_name = table.resolve_column(
-        value_column or DISCHARGE_COLUMN, option="value_column"
+        value_column or table.given_name(DISCHARGE_COLUMN), option="value_column"
     )
     times = table.numbers_or_as_read(times_name, "min", option="time_column")
     values, _ = table.numbers_in(values_name, "m3/s", option="value_column")
@@ -2313,7 +2337,8 @@ def load_hydrograph(
         Column of the times [min]; default ``time_min``. A column that declares another
         unit of time (``t [h]``) is converted.
     value_column : str, optional
-        Column of the discharges [m3/s]; default ``discharge_m3s``.
+        Column of the discharges [m3/s]; default ``discharge_m3_per_s``, or
+        ``discharge_m3s`` in a file without it.
 
     Returns
     -------
@@ -2410,39 +2435,20 @@ def _stage_column(table: Table) -> str | None:
         return None
 
 
-def _storage_numbers(table: Table, column: str) -> NDArray[np.float64]:
-    """Return the storage of a rating file, refused in another unit than m3.
-
-    Nogat's units table of this release has no unit of volume to convert from.
-    """
-    declared = table.unit_of(column)
-    if declared is not None and declared.replace("³", "3").strip().lower() != "m3":
-        raise InvalidParameterError(
-            f"{table.source}: the column {column!r} is in {declared}; the storage is "
-            "read in m3",
-            details={
-                "option": "rating_file",
-                "reason": "unit_mismatch",
-                "unit": declared,
-                "expected": "m3",
-                "path": str(table.source),
-                "column": column,
-            },
-            hint="Give the storage in m3.",
-        )
-    return table.numbers(column, option="rating_file")
-
-
 def _rating_from_table(table: Table) -> Rating:
     columns = {
         "storage_m3": table.resolve_column("storage_m3", option="rating_file"),
-        "outflow_m3s": table.resolve_column("outflow_m3s", option="rating_file"),
+        "outflow_m3s": table.resolve_column(
+            table.given_name("outflow_m3s"), option="rating_file"
+        ),
     }
     stage_name = _stage_column(table)
     if stage_name is not None:
         columns["stage_m"] = stage_name
     values = {
-        "storage_m3": _storage_numbers(table, columns["storage_m3"]),
+        "storage_m3": table.numbers_or_as_read(
+            columns["storage_m3"], "m3", option="rating_file"
+        ),
         "outflow_m3s": table.numbers_in(
             columns["outflow_m3s"], "m3/s", option="rating_file"
         )[0],
@@ -2506,7 +2512,7 @@ def load_rating(
         ``stage_m`` is given with ``rating_file`` (``details.reason`` ``conflict``),
         or the inline table breaks a rule (``details.option`` the column,
         ``details.reason`` as in :func:`~hydrolog.routing.level_pool.check_rating`),
-        or a column of the file declares a unit that does not convert to m3, m3/s or m
+        or a column of the file declares a unit of another quantity
         (``unit_mismatch``).
     NotFoundError
         If ``rating_file`` does not exist.

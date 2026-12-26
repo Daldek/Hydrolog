@@ -69,10 +69,10 @@ from hydrolog.precipitation.hyetograph import (
 from hydrolog.routing._checks import as_array, positive
 from hydrolog.routing._reading import (
     as_object,
-    check_fields,
     constructor_arguments,
     constructor_defaults,
     fail,
+    note_unknown,
     required,
     without_defaults,
 )
@@ -271,7 +271,7 @@ def rainfall_from_document(document: object) -> RainfallSource:
     InvalidParameterError
         With ``details.reason`` ``wrong_type`` (not an object), ``missing_field`` (no
         ``kind``), ``unknown_kind`` (``value`` and ``allowed``), or the reason that
-        the class gives (``unknown_field``, ``missing_field``, ``out_of_range``...),
+        the class gives (``missing_field``, ``out_of_range``...),
         with ``details.field``.
     """
     fields = as_object(document, "The rainfall")
@@ -500,7 +500,7 @@ class DesignStorm:
         ------
         InvalidParameterError
             With ``details.reason`` ``missing_field``, ``unknown_hyetograph_type``,
-            ``unknown_field`` (a field that the shape does not take), ``conflict``
+            ``conflict``
             (``hietogram_type`` beside another ``hyetograph_type``) or the reason of
             the value, and ``details.field``.
         """
@@ -509,10 +509,8 @@ class DesignStorm:
         type_name = required(subject, document, "hyetograph_type")
         shape_cls = HYETOGRAPHS.resolve(type_name, subject, field="hyetograph_type")
         names, needed = constructor_arguments(shape_cls)
-        check_fields(
-            subject,
-            document,
-            ("kind", "hyetograph_type", "total_mm", "duration_min", *names),
+        note_unknown(
+            document, ("kind", "hyetograph_type", "total_mm", "duration_min", *names)
         )
         total = required(subject, document, "total_mm")
         duration = required(subject, document, "duration_min")
@@ -704,11 +702,11 @@ class RainfallSeries:
         Raises
         ------
         InvalidParameterError
-            With ``details.reason`` ``missing_field``, ``unknown_field`` or the reason
+            With ``details.reason`` ``missing_field`` or the reason
             of the value, and ``details.field``.
         """
         subject = "A rainfall series"
-        check_fields(subject, document, ("kind", "depths_mm", "timestep_min"))
+        note_unknown(document, ("kind", "depths_mm", "timestep_min"))
         return cls(
             required(subject, document, "depths_mm"),
             required(subject, document, "timestep_min"),

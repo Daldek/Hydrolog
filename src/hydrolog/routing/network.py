@@ -92,13 +92,21 @@ import numpy as np
 from szkarpawa import JsonResultMixin, SzkarpawaWarning
 from szkarpawa.nogat_formulas import FormulaSpec, Source, TierBSpec
 
+from hydrolog._field_names import PresentName, by_written_names
 from hydrolog._warnings import JunctionTailHeld
 from hydrolog.exceptions import CalculationError, InvalidParameterError
 from hydrolog.morphometry.watershed_params import WatershedParameters
 from hydrolog.precipitation.hyetograph import HyetographResult
 from hydrolog.routing._checks import in_range, positive, shown
 from hydrolog.routing._order import ordered
-from hydrolog.routing._reading import constructor_arguments, within, without_defaults
+from hydrolog.routing._reading import (
+    at,
+    constructor_arguments,
+    note_unknown,
+    unknown_noted,
+    within,
+    without_defaults,
+)
 from hydrolog.routing._registry import Registry
 from hydrolog.routing.hydrograph import STEP_TOLERANCE, Hydrograph
 from hydrolog.routing.level_pool import LevelPoolReach
@@ -399,24 +407,13 @@ def position_from_document(value: object, node_id: str) -> Position:
     InvalidParameterError
         With ``details.node_id``, ``details.field`` (``position`` or
         ``position.x``...) and ``details.reason`` ``wrong_type`` (not an object, or a
-        coordinate that is not a whole number), ``unknown_field`` (a key but ``x`` and
-        ``y``), ``missing_field`` or ``out_of_range`` (beyond
-        :data:`MAX_POSITION`).
+        coordinate that is not a whole number), ``missing_field`` or ``out_of_range``
+        (beyond :data:`MAX_POSITION`).
     """
     if not isinstance(value, Mapping):
         raise _position_type(node_id, f"an object, not {type(value).__name__}")
-    for key in value:
-        if key not in ("x", "y"):
-            raise InvalidParameterError(
-                f"Node {node_id!r}: a position takes no {shown(key)}",
-                details={
-                    "reason": "unknown_field",
-                    "node_id": node_id,
-                    "field": f"position.{shown(key)}",
-                    "allowed": ["x", "y"],
-                },
-                hint=_POSITION_HINT,
-            )
+    with at("position"):
+        note_unknown(value, ("x", "y"))
     for axis in ("x", "y"):
         if value.get(axis) is None:
             raise InvalidParameterError(
@@ -525,25 +522,6 @@ def _count_error(
         },
         hint=f"A {kind} takes {rule}.",
     )
-
-
-def _check_fields(
-    node_id: str, kind: str, fields: Mapping[str, Any], allowed: Sequence[str]
-) -> None:
-    """Refuse a field that the type of the node does not take."""
-    every = (*_COMMON, *allowed)
-    for key in fields:
-        if key not in every:
-            raise InvalidParameterError(
-                f"Node {node_id!r} is a {kind} and takes no {shown(key)}",
-                details={
-                    "reason": "unknown_field",
-                    "node_id": node_id,
-                    "field": shown(key),
-                    "allowed": list(every),
-                },
-                hint=f"A {kind} takes {', '.join(every)}.",
-            )
 
 
 @contextmanager
@@ -911,7 +889,8 @@ class Node(ABC):
             The node as the document has it: ``id``, ``type``, ``from``, the
             ``description`` and ``position`` that every node may have (the base class
             reads them: the kind takes no field of these names) and the fields of this
-            kind. A value of ``None`` is a field that is not given.
+            kind, a renamed one by the name Hydrolog writes (:meth:`read_entry` takes
+            both names). A value of ``None`` is a field that is not given.
 
         Returns
         -------
@@ -921,8 +900,8 @@ class Node(ABC):
         Raises
         ------
         InvalidParameterError
-            With ``details.reason`` ``unknown_field``, ``missing_field``,
-            ``wrong_type``... and ``details.node_id`` and ``details.field``.
+            With ``details.reason`` ``missing_field``, ``wrong_type``... and
+            ``details.node_id`` and ``details.field``.
         """
 
     @abstractmethod
@@ -999,15 +978,17 @@ class Node(ABC):
             (``duplicate_upstream``).
         """
         upstream = upstream_from_document(fields.get("from"), node_id)
-        arguments = cls.read_document(node_id, fields)
         description = fields.get("description")
         position = fields.get("position")
-        entry = NodeEntry(
-            upstream,
-            arguments,
-            None if description is None else check_description(description, node_id),
-            None if position is None else position_from_document(position, node_id),
-        )
+        with unknown_noted(), at(node_id):
+            entry = NodeEntry(
+                upstream,
+                cls.read_document(node_id, by_written_names(fields)),
+                None
+                if description is None
+                else check_description(description, node_id),
+                None if position is None else position_from_document(position, node_id),
+            )
         check_links(node_id, cls, upstream)
         return entry
 
@@ -1309,9 +1290,7 @@ class Subcatchment(Node):
         network has one for it, ``rainfall`` (see :class:`Subcatchment`); one that is
         given it has the hydrograph inline.
         """
-        _check_fields(
-            node_id, cls.kind, fields, ("times_min", "discharge_m3s", *cls._MADE)
-        )
+        note_unknown(fields, (*_COMMON, "times_min", "discharge_m3s", *cls._MADE))
         times, values = fields.get("times_min"), fields.get("discharge_m3s")
         made = [name for name in cls._MADE if fields.get(name) is not None]
         if made:
@@ -1395,6 +1374,8 @@ class Channel(Node):
 
     kind = "reach"
     _method_fields: ClassVar[tuple[str, ...]] = ("method",)
+
+    initial_outflow_m3_per_s = PresentName("initial_outflow_m3s")
 
     def __init__(
         self,
@@ -1524,9 +1505,7 @@ class Channel(Node):
         method = cls._method(node_id, fields)
         element = REACH_METHODS[method]
         names, required = constructor_arguments(element)
-        _check_fields(
-            node_id, cls.kind, fields, (*cls._method_fields, *_RUN_FIELDS, *names)
-        )
+        note_unknown(fields, (*_COMMON, *cls._method_fields, *_RUN_FIELDS, *names))
         options = {name: fields[name] for name in names if fields.get(name) is not None}
         for name in required:
             if name not in options:
@@ -1630,7 +1609,7 @@ class Junction(Node):
     @classmethod
     def read_document(cls, node_id: str, fields: Mapping[str, Any]) -> dict[str, Any]:
         """Read nothing: a junction has no field of its own."""
-        _check_fields(node_id, cls.kind, fields, ())
+        note_unknown(fields, _COMMON)
         return {}
 
 
@@ -1674,7 +1653,7 @@ class Outlet(Node):
     @classmethod
     def read_document(cls, node_id: str, fields: Mapping[str, Any]) -> dict[str, Any]:
         """Read nothing: the outlet has no field of its own."""
-        _check_fields(node_id, cls.kind, fields, ())
+        note_unknown(fields, _COMMON)
         return {}
 
 
@@ -1714,6 +1693,8 @@ class NodeSummary(JsonResultMixin):
     volume_m3: float
     parameters: list[Parameter]
     notices: list[RoutingNotice]
+
+    peak_m3_per_s = PresentName("peak_m3s")
 
 
 @dataclass
@@ -2182,7 +2163,7 @@ class RoutingNetwork:
         ------
         InvalidParameterError
             If the document is not valid: ``details.reason`` ``shape``,
-            ``unknown_field``, ``missing_field``, ``unknown_schema``, ``wrong_type``,
+            ``missing_field``, ``unknown_schema``, ``wrong_type``,
             ``unknown_type``, ``invalid_id``, ``upstream_count`` and the reasons of
             the nodes and of the network (see :class:`RoutingNetwork`), with
             ``details.node_id`` and ``details.field``.

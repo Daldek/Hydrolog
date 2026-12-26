@@ -55,6 +55,7 @@ from szkarpawa.nogat_formulas import (
     convert,
 )
 
+from hydrolog._field_names import PresentName
 from hydrolog._ranges import warn_if_outside
 from hydrolog._warnings import IuhPeakUndefined
 from hydrolog.exceptions import InvalidParameterError
@@ -128,6 +129,11 @@ class LutzCalculationResult(JsonResultMixin):
     n: float
     k_hours: float
     k_min: float
+
+    urban_percent = PresentName("urban_pct")
+    forest_percent = PresentName("forest_pct")
+    tp_h = PresentName("tp_hours")
+    k_h = PresentName("k_hours")
 
     @property
     def tp_min(self) -> float:
@@ -220,6 +226,8 @@ class NashUHResult(JsonResultMixin):
     k_min: float
     iuh_ordinates_per_min: NDArray[np.float64]
     lag_time_min: float
+
+    peak_discharge_m3_per_s = PresentName("peak_discharge_m3s")
 
     @property
     def n_steps(self) -> int:

@@ -47,6 +47,7 @@ from szkarpawa.nogat_formulas import (
     convert,
 )
 
+from hydrolog._field_names import PresentName
 from hydrolog._ranges import warn_if_outside
 from hydrolog._warnings import UhDurationRaised
 from hydrolog.routing._kernels import route_linear_reservoir
@@ -153,6 +154,8 @@ class ClarkUHResult(JsonResultMixin):
     r_min: float
     time_to_peak_min: float
     peak_discharge_m3s: float
+
+    peak_discharge_m3_per_s = PresentName("peak_discharge_m3s")
 
     @property
     def n_steps(self) -> int:

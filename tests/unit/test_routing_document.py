@@ -236,32 +236,6 @@ class TestTheFieldsOfAType:
     @pytest.mark.parametrize(
         ("node", "field"),
         [
-            (source("A", lag_min=5), "lag_min"),
-            ({**outlet("A"), "lag_min": 5}, "lag_min"),
-            ({**reach("R", "A"), "k_min": 5}, "k_min"),
-            ({**reach("R", "A"), "times_min": [0, 10]}, "times_min"),
-            (
-                {
-                    "id": "D",
-                    "type": "reservoir",
-                    "from": ["A"],
-                    "method": "lag",
-                    "lag_min": 5,
-                },
-                "method",
-            ),
-        ],
-    )
-    def test_a_field_that_the_type_does_not_take_is_refused(self, node, field):
-        with pytest.raises(InvalidParameterError) as caught:
-            RoutingNetwork.from_document(document(source("A"), node, outlet("A")))
-
-        assert caught.value.details["reason"] == "unknown_field"
-        assert caught.value.details["field"] == field
-
-    @pytest.mark.parametrize(
-        ("node", "field"),
-        [
             ({"id": "A", "type": "subcatchment"}, "discharge_m3s"),
             (
                 {"id": "A", "type": "subcatchment", "times_min": [0, 10]},
@@ -333,11 +307,6 @@ class TestTheFieldsOfAType:
                 {"schema": "hydrolog-network/1", "nodes": [5]},
                 "shape",
                 {"index": 0},
-            ),
-            (
-                {"schema": "hydrolog-network/1", "nodes": [], "color": "blue"},
-                "unknown_field",
-                {"field": "color"},
             ),
             ({"nodes": []}, "missing_field", {"field": "schema"}),
             (

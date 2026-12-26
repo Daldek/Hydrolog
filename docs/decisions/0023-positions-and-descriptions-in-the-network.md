@@ -2,6 +2,8 @@
 
 - Status: accepted
 - Date: 2026-11-10
+- Amended by [ADR-0090](0090-documents-are-open-and-read-by-both-names.md) (2026-12-25): the reader is no longer strict; an
+  unknown field is passed over with a notice.
 - Amended by [ADR-0025](0025-the-structure-alone-in-the-schematic.md) (2026-11-10): Sieć's „Uporządkuj” and the
   opening of a network without positions take the layout of the structure alone (`route schematic
   --structure-only`); the library still confirms every complete network.

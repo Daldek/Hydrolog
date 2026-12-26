@@ -41,12 +41,14 @@ classifiers = [
 # The framework of the computation tools (Nogat ECO-106) and Statystyk, on whose public
 # API the hydrological statistics run (ECO-108, ADR-0081): Git dependencies pinned by
 # their release tags (REL-5.1, REL-5.3); not on PyPI.
+# While their next releases are pending, and Meteorolog's of the `dev` group: their
+# commits in Nogat's release set candidate-35 (REL-5.3).
 dependencies = [
     "numpy>=1.24",
     "scipy>=1.10",
     "platformdirs>=4.0",
-    "szkarpawa @ git+https://github.com/Daldek/Szkarpawa@v0.8.0",
-    "statystyk @ git+https://github.com/Daldek/Statystyk@v0.5.0",
+    "szkarpawa @ git+https://github.com/Daldek/Szkarpawa@a337ce103c8f8646e68803cb2b5cca0c9ce4eb56",
+    "statystyk @ git+https://github.com/Daldek/Statystyk@0c07dcbe6783be5d1eabec8dfe28e23f2035f19d",
 ]
 
 [project.optional-dependencies]
@@ -124,7 +126,7 @@ dev = [
     "mutmut>=3.8.1",
     # The handbook docs/podrecznik/ shows Meteorolog's formulas from their specs
     # (scripts/generate_handbook.py, Nogat DOC-1.2); nothing Hydrolog installs needs it.
-    "meteorolog @ git+https://github.com/Daldek/Meteorolog@v0.4.0",
+    "meteorolog @ git+https://github.com/Daldek/Meteorolog@16c80818d266556aea6b88ce7553edc36d94605e",
 ]
 
 [tool.uv]

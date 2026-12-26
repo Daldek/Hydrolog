@@ -32,7 +32,7 @@ import numpy as np
 import pytest
 from hypothesis import given
 from numpy.typing import NDArray
-from statystyk import exceedance_values
+from statystyk import days_in_hydrological_year, exceedance_values, hydrological_year
 from szkarpawa import recording_formulas
 from szkarpawa.testing.formulas import ERRORS, realistic, strategies
 
@@ -48,10 +48,6 @@ from hydrolog.nogat_formulas import (
     range_cases,
     run_case,
     type_cases,
-)
-from hydrolog.statistics._hydrological_year import (
-    days_in_hydrological_year,
-    hydrological_year,
 )
 from hydrolog.statistics.baseflow import baseflow_index, lyne_hollick_filter
 from hydrolog.statistics.signatures import (

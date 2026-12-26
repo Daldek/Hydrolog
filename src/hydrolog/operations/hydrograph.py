@@ -23,6 +23,7 @@ from szkarpawa import (
     cite,
 )
 
+from hydrolog._field_names import PresentName
 from hydrolog._former_names import takes_former_names
 from hydrolog.catalog.inputs import load_watershed
 from hydrolog.catalog.notices import notice
@@ -285,6 +286,11 @@ class HydrographGenerateResult(JsonResultMixin):
     uh_discharge_m3s_per_mm: NDArray[np.float64] = field(
         default_factory=lambda: np.empty(0)
     )
+
+    peak_discharge_m3_per_s = PresentName("peak_discharge_m3s")
+    uh_peak_discharge_m3_per_s_per_mm = PresentName("uh_peak_discharge_m3s_per_mm")
+    discharge_m3_per_s = PresentName("discharge_m3s")
+    uh_discharge_m3_per_s_per_mm = PresentName("uh_discharge_m3s_per_mm")
 
 
 def _uh_parameters(

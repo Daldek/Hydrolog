@@ -1,12 +1,11 @@
-"""The hydrological year of IMGW-PIB (1 November - 31 October) and its calendar.
+"""The calendar of the hydrological year (1 November - 31 October) of a daily series.
 
-The hydrological year runs from 1 November to 31 October and is named after the
-calendar year in which it ends; its winter half-year is November to April (XI-IV)
-and its summer half-year May to October (V-X) (IMGW-PIB, ``hydrologia_info_ogolne.txt``
-of its public hydrological data; Rocznik Hydrologiczny 2022, p. 5; ČHMÚ's
-Hydrologická ročenka counts the year alike). These conventions are the Tier B
-formulas of :data:`TIER_B` (Nogat's computation standard, CMP-2.2), shown with their
-sources in ``docs/FORMULAS.md``.
+The year of a date, its first day and its length are Statystyk's
+(:func:`statystyk.hydrological_year`, Nogat DAT-3.4); its winter half-year is November
+to April (XI-IV) and its summer half-year May to October (V-X) (IMGW-PIB,
+``hydrologia_info_ogolne.txt`` of its public hydrological data). The conventions here
+are the Tier B formulas of :data:`TIER_B` (Nogat's computation standard, CMP-2.2), shown
+with their sources in ``docs/FORMULAS.md``.
 
 Which years have annual values is Statystyk's rule (:func:`statystyk.usable_years`,
 ADR-0087), one for every command: a year with a value on at least
@@ -24,14 +23,8 @@ Examples
 --------
 >>> import numpy as np
 >>> days = np.array(["2019-11-01", "2020-02-29", "2020-10-31"], dtype="datetime64[D]")
->>> hydrological_year(days).tolist()
-[2020, 2020, 2020]
 >>> hydrological_day_of_year(days).tolist()
 [1, 121, 366]
->>> days_in_hydrological_year(np.array([2020, 2021, 2100])).tolist()
-[366, 365, 365]
->>> str(hydrological_year_start(2020))
-'2019-11-01'
 """
 
 from __future__ import annotations
@@ -42,7 +35,7 @@ from typing import Final
 
 import numpy as np
 from numpy.typing import NDArray
-from statystyk import MIN_YEAR_DAYS, UsableYears, usable_years
+from statystyk import MIN_YEAR_DAYS, UsableYears, hydrological_year, usable_years
 from szkarpawa.nogat_formulas import Constant, FormulaSpec, Source, TierBSpec
 
 from hydrolog.exceptions import CalculationError
@@ -87,17 +80,6 @@ SPECS: Final[tuple[FormulaSpec, ...]] = ()
 
 TIER_B: Final[tuple[TierBSpec, ...]] = (
     TierBSpec(
-        name="hydrological_year",
-        function="hydrolog.statistics._hydrological_year.hydrological_year",
-        definition="The hydrological year of a date: its calendar year, one more for "
-        "November and December.",
-        convention="IMGW-PIB's year 1 November - 31 October, named after the calendar "
-        "year in which it ends (2016 = 1.11.2015 - 31.10.2016); ČHMÚ's the same "
-        "(Hydrologická ročenka České republiky 2010, introduction).",
-        source=_IMGW_INFO,
-        constants=(_FIRST_MONTH,),
-    ),
-    TierBSpec(
         name="hydrological_day_of_year",
         function="hydrolog.statistics._hydrological_year.hydrological_day_of_year",
         definition="The day of a date in its hydrological year: the days since 1 "
@@ -105,25 +87,6 @@ TIER_B: Final[tuple[TierBSpec, ...]] = (
         convention="1 November is day 1 and 29 February day 121; from 1 March a leap "
         "year's days are one higher than a common year's (1 March is day 122 or 121, "
         "31 October day 366 or 365): a day number names no calendar date.",
-        source=_IMGW_INFO,
-        constants=(_FIRST_MONTH,),
-    ),
-    TierBSpec(
-        name="days_in_hydrological_year",
-        function="hydrolog.statistics._hydrological_year.days_in_hydrological_year",
-        definition="The calendar days of a hydrological year: 366 when its name is a "
-        "leap year, else 365.",
-        convention="A year holds 29 February of the calendar year it is named after; "
-        "leap years of the Gregorian calendar, a multiple of 4 but not of 100 unless "
-        "of 400 (2000 leap, 2100 common).",
-        source=_IMGW_INFO,
-    ),
-    TierBSpec(
-        name="hydrological_year_start",
-        function="hydrolog.statistics._hydrological_year.hydrological_year_start",
-        definition="The first day of a hydrological year: 1 November of the calendar "
-        "year before its name.",
-        convention="The year named after the calendar year in which it ends.",
         source=_IMGW_INFO,
         constants=(_FIRST_MONTH,),
     ),
@@ -153,27 +116,7 @@ TIER_B: Final[tuple[TierBSpec, ...]] = (
         constants=(_MIN_YEAR_DAYS,),
     ),
 )
-"""The calendar of the hydrological year (CMP-2.2)."""
-
-
-def hydrological_year(dates: NDArray[np.datetime64]) -> NDArray[np.int_]:
-    """Assign hydrological year to each date.
-
-    Parameters
-    ----------
-    dates : NDArray
-        Array of dates (dtype datetime64[D] or similar).
-
-    Returns
-    -------
-    NDArray[np.int_]
-        Hydrological year for each date. Months XI–XII belong to the
-        next calendar year's hydrological year.
-    """
-    months = dates.astype("datetime64[M]").astype(int) % 12 + 1
-    years = dates.astype("datetime64[Y]").astype(int) + 1970
-    # November and December belong to the next calendar year's hydrological year
-    return np.where(months >= FIRST_MONTH, years + 1, years)
+"""The calendar of a daily series by hydrological years (CMP-2.2)."""
 
 
 def hydrological_day_of_year(dates: NDArray[np.datetime64]) -> NDArray[np.int_]:
@@ -199,43 +142,6 @@ def hydrological_day_of_year(dates: NDArray[np.datetime64]) -> NDArray[np.int_]:
     )
     days: NDArray[np.int64] = (dates - nov1).astype(np.int64) + 1
     return days
-
-
-def days_in_hydrological_year(years: NDArray[np.int_]) -> NDArray[np.int_]:
-    """Count calendar days of hydrological years.
-
-    Parameters
-    ----------
-    years : NDArray[np.int_]
-        Hydrological years, named after the calendar year in which they end.
-
-    Returns
-    -------
-    NDArray[np.int_]
-        365, or 366 for a hydrological year that contains 29 February, that is
-        when its name is a leap year (1 November 2019 - 31 October 2020 holds
-        29 February 2020 and has 366 days).
-    """
-    names: NDArray[np.int_] = np.asarray(years, dtype=np.int_)
-    leap = (names % 4 == 0) & ((names % 100 != 0) | (names % 400 == 0))
-    days: NDArray[np.int_] = (365 + leap).astype(np.int_)
-    return days
-
-
-def hydrological_year_start(year: int) -> np.datetime64:
-    """Return the first day of a hydrological year.
-
-    Parameters
-    ----------
-    year : int
-        Hydrological year, named after the calendar year in which it ends.
-
-    Returns
-    -------
-    numpy.datetime64
-        1 November of the calendar year before ``year`` (``datetime64[D]``).
-    """
-    return np.datetime64(f"{year - 1:04d}-{FIRST_MONTH:02d}-01", "D")
 
 
 def days_of_usable_years(

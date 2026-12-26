@@ -202,9 +202,15 @@
               }
             }
           },
-          "peak_m3s": {
+          "peak_m3_per_s": {
             "type": "number",
             "minimum": 0
+          },
+          "peak_m3s": {
+            "type": "number",
+            "minimum": 0,
+            "deprecated": true,
+            "description": "The old name of `peak_m3_per_s`"
           },
           "time_to_peak_min": {
             "type": "number"
@@ -240,26 +246,72 @@
           }
         },
         "dependentRequired": {
+          "peak_m3_per_s": [
+            "time_to_peak_min",
+            "volume_m3",
+            "notices"
+          ],
           "peak_m3s": [
             "time_to_peak_min",
             "volume_m3",
             "notices"
           ],
           "time_to_peak_min": [
-            "peak_m3s",
             "volume_m3",
             "notices"
           ],
           "volume_m3": [
-            "peak_m3s",
             "time_to_peak_min",
             "notices"
           ],
           "notices": [
-            "peak_m3s",
             "time_to_peak_min",
             "volume_m3"
           ]
+        },
+        "dependentSchemas": {
+          "time_to_peak_min": {
+            "anyOf": [
+              {
+                "required": [
+                  "peak_m3_per_s"
+                ]
+              },
+              {
+                "required": [
+                  "peak_m3s"
+                ]
+              }
+            ]
+          },
+          "volume_m3": {
+            "anyOf": [
+              {
+                "required": [
+                  "peak_m3_per_s"
+                ]
+              },
+              {
+                "required": [
+                  "peak_m3s"
+                ]
+              }
+            ]
+          },
+          "notices": {
+            "anyOf": [
+              {
+                "required": [
+                  "peak_m3_per_s"
+                ]
+              },
+              {
+                "required": [
+                  "peak_m3s"
+                ]
+              }
+            ]
+          }
         }
       }
     },

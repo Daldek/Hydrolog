@@ -19,6 +19,7 @@ from typing import Any
 
 import pytest
 from jsonschema import Draft202012Validator
+from szkarpawa import read_field
 from szkarpawa.schemas import load
 
 from hydrolog.exceptions import InvalidParameterError
@@ -66,9 +67,8 @@ def test_the_payload_gives_the_recorded_result(index: int) -> None:
     example = EXAMPLES[index]
     outlet = _outlet(example["payload"])
 
-    assert math.isclose(
-        outlet["peak_m3s"], example["result"]["peak_discharge_m3s"], abs_tol=5e-5
-    )
+    peak = read_field(example["result"], "peak_discharge_m3_per_s", project="Hydrolog")
+    assert math.isclose(outlet["peak_m3s"], peak, abs_tol=5e-5)
     assert outlet["time_to_peak_min"] == example["result"]["time_to_peak_min"]
     assert math.isclose(
         outlet["volume_m3"], example["result"]["total_volume_m3"], abs_tol=0.05

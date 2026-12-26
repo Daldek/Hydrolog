@@ -5,6 +5,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Names of options: one convention (Nogat AGI §3, DEV-8.2)
+
+- `computation_version` rises by one for the 20 commands whose errors have another `details.reason` than in 0.18.1 (`cn lookup`, `cn range`, `hydrograph generate`, `report generate`, `hydrometrics rating-curve`, `water-level-zones`, `precip areal`, `scs effective`, `stats characteristic`, `low-flow`, `low-flow-sequences`, `runoff-volume`, the seven of `tc` and `uh scs`).
+- No result changes: every value of the reference corpus is the one recorded before.
+
+### Names of fields: read by the old and the new ones ([ADR-0090](decisions/0090-documents-are-open-and-read-by-both-names.md), Nogat DAT)
+
+- **A field or column whose unit suffix changed is read by both names**: `discharge_m3_per_s` or `discharge_m3s`, `outflow_m3_per_s`, `initial_outflow_m3_per_s`, `reference_discharge_m3_per_s`, `forest_percent`, `urban_percent`, in a network, a watershed, a hydrograph table and a rating file. The new name counts where both stand, and a column may carry its unit (`outflow_m3_per_s [m3/s]`). Hydrolog writes the old ones still, and its schemas name both, the old one `deprecated`.
+- **BREAKING: an unknown field of `hydrolog-network/1` and `hydrolog-series/1` is passed over**, with the notice `unknown_field`, which names it with its node; it was an error. **Migration:** a program that looked for the error reads the notice.
+- `hydrolog-series/1` may name `provider`, `station_code` (or `station`), `dataset`, `interval` and `provider_year`; a watershed `vertical_crs` and `vertical_epoch` (`2000.0`, or the years `"1986-2005"`), the system of its elevations.
+- A field of a document under both names holds one value; two different ones are an error, `names_disagree`.
+- The objects of the library have the new names beside the old ones: `Hydrograph.discharge_m3_per_s`, `RouteResult.outflow_peak_m3_per_s`, `WatershedParameters.forest_percent`.
+- The hydrological year, its start and its length are Statystyk's functions; the results are the same.
+
+### Fixed
+
+- **A storage in another unit of volume is converted** (`storage_m3 [dam3]`, `[hm3]`; 0.17.1 to 0.17.3 refuse it).
+- **`soil texture`, `soil hsg` and the functions of `hydrolog.soil`: percent with decimals on a limit of the texture classes have the class of the Soil Survey Manual** (`usda_texture`, `formula_version` 1 → 2; `computation_version` of `soil texture` 3 → 4, of `soil hsg` 2 → 3). 5.4 % clay with 87.7 % sand and 6.9 % silt lies on the limit and is loamy sand („15 or more”); some such samples fell on the other side by the rounding of their binary values: of the 501,501 compositions in tenths of a percent 36 (30 in another soil group), and 794 (412) in a `float32` raster. **Whole amounts, the g/kg of SoilGrids among them, keep their class.** Compute again samples and rasters given in percent with decimals ([ADR-0066](decisions/0066-the-soil-texture-and-hsg-tables-as-data.md), erratum of 2026-12-25).
+
 ## [0.18.1] - 2026-12-26
 
 A patch for floods routed over a base flow. **After the upgrade, compute again** each result that came from:

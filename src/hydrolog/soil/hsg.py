@@ -34,8 +34,8 @@ from hydrolog.exceptions import InvalidParameterError
 from hydrolog.soil.texture import (
     HSG_CODES,
     _amounts,
-    _reject_negative,
-    classify_usda_texture_array,
+    _classified,
+    _on_limit,
     texture_to_hsg_array,
 )
 
@@ -203,11 +203,10 @@ def classify_hsg(
 
     # Cells without data never reach the classifier, so NaN/Inf and nodata fills
     # cannot raise warnings or a negative-amount error.
-    amounts = [np.where(no_data, 0.0, values) for values in (clay_a, sand_a, silt_a)]
-    for name, values in zip(("clay", "sand", "silt"), amounts, strict=True):
-        _reject_negative(name, values)
-
-    texture = classify_usda_texture_array(amounts[0], amounts[1], amounts[2])
+    clay_a, sand_a, silt_a = (
+        np.where(no_data, 0.0, values) for values in (clay_a, sand_a, silt_a)
+    )
+    texture = _classified(clay_a, sand_a, silt_a, _on_limit(clay, sand, silt))
     return np.where(no_data, _NODATA_CODE, texture_to_hsg_array(texture)).astype(
         np.uint8
     )
