@@ -9,6 +9,42 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Names of options: one convention (Nogat AGI §3, DEV-8.2)
 
+- `computation_version` rises by one for the 20 commands whose errors have another `details.reason` than in 0.18.1 (`cn lookup`, `cn range`, `hydrograph generate`, `report generate`, `hydrometrics rating-curve`, `water-level-zones`, `precip areal`, `scs effective`, `stats characteristic`, `low-flow`, `low-flow-sequences`, `runoff-volume`, the seven of `tc` and `uh scs`).
+- No result changes: every value of the reference corpus is the one recorded before.
+
+### Names of fields: read by the old and the new ones ([ADR-0090](decisions/0090-documents-are-open-and-read-by-both-names.md), Nogat DAT)
+
+- **A field or column whose unit suffix changed is read by both names**: `discharge_m3_per_s` or `discharge_m3s`, `outflow_m3_per_s`, `initial_outflow_m3_per_s`, `reference_discharge_m3_per_s`, `forest_percent`, `urban_percent`, in a network, a watershed, a hydrograph table and a rating file. The new name counts where both stand, and a column may carry its unit (`outflow_m3_per_s [m3/s]`). Hydrolog writes the old ones still, and its schemas name both, the old one `deprecated`.
+- **BREAKING: an unknown field of `hydrolog-network/1` and `hydrolog-series/1` is passed over**, with the notice `unknown_field`, which names it with its node; it was an error. **Migration:** a program that looked for the error reads the notice.
+- `hydrolog-series/1` may name `provider`, `station_code` (or `station`), `dataset`, `interval` and `provider_year`; a watershed `vertical_crs` and `vertical_epoch` (`2000.0`, or the years `"1986-2005"`), the system of its elevations.
+- A field of a document under both names holds one value; two different ones are an error, `names_disagree`.
+- The objects of the library have the new names beside the old ones: `Hydrograph.discharge_m3_per_s`, `RouteResult.outflow_peak_m3_per_s`, `WatershedParameters.forest_percent`.
+- The hydrological year, its start and its length are Statystyk's functions; the results are the same.
+
+### Fixed
+
+- **A storage in another unit of volume is converted** (`storage_m3 [dam3]`, `[hm3]`; 0.17.1 to 0.17.3 refuse it).
+- **`soil texture`, `soil hsg` and the functions of `hydrolog.soil`: percent with decimals on a limit of the texture classes have the class of the Soil Survey Manual** (`usda_texture`, `formula_version` 1 → 2; `computation_version` of `soil texture` 3 → 4, of `soil hsg` 2 → 3). 5.4 % clay with 87.7 % sand and 6.9 % silt lies on the limit and is loamy sand („15 or more”); some such samples fell on the other side by the rounding of their binary values: of the 501,501 compositions in tenths of a percent 36 (30 in another soil group), and 794 (412) in a `float32` raster. **Whole amounts, the g/kg of SoilGrids among them, keep their class.** Compute again samples and rasters given in percent with decimals ([ADR-0066](decisions/0066-the-soil-texture-and-hsg-tables-as-data.md), erratum of 2026-12-25).
+
+## [0.18.1] - 2026-12-26
+
+A patch for floods routed over a base flow. **After the upgrade, compute again** each result that came from:
+
+- `route muskingum-cunge`, or `route network` with a reach of that method, for an inflow that has a steady flow above 5 % of its peak, a recession or a smaller wave before the flood, when the flood rises in fewer than ten time steps. A result with the notice `timestep_refined`, and a flood of one storm that starts from zero, stay as they were.
+- a `route` command with `--initial-outflow-m3-per-s` above the peak of the inflow, if its length matters: the ordinates it has are right.
+- `uh snyder`, or Snyder's unit hydrograph in another command, with a centroid length above the length of the stream: such a call is refused now. Correct the two lengths first.
+
+### Fixed
+
+- **`route muskingum-cunge` counts the rise of a flood over its base flow.** NRCS asks for ten steps on the rise from 5 % of the peak; a steady flow above 5 % of the peak, or a recession before the flood, counted as a part of the rise, so a coarse step was not divided. A flood of 10 to 100 m³/s that rises in two steps of 60 min left a reach of 7.2 km with 94.2 instead of 87.1 m³/s (8 % too high) when ten hours of base flow stood before it. Releases from 0.8.0 to 0.18.0 are affected.
+- **An element that only empties ends when its outflow is 0.1 % of the first one**, not of the inflow: with an inflow of zero the result had 100 steps too many and the false warning `tail_truncated`.
+- **Snyder's unit hydrograph refuses a centroid length above the length of the stream** (`centroid_within_length`), as Lutz's does: both run along the same stream, so one of the two is wrong or they were exchanged. `uh snyder`, `hydrograph generate`, `report generate` and `route network`.
+- `computation_version` 8 of the six commands of `route` that move water, 4 of `uh snyder`, 7 of `hydrograph generate` and `report generate`.
+
+## [0.18.0] - 2026-12-26
+
+### Names of options: one convention (Nogat AGI §3, DEV-8.2)
+
 | Old | New | Commands |
 |---|---|---|
 | `--first-year`, `--last-year` | `--years`: `1991-2020`, `1991-`, `-2020`, `2024` | `stats` (every command), `hydrometrics rating-curve` |
@@ -35,22 +71,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A person at the command line reads the errors and the notices in Polish or English (`--lang`). Notices go to stderr.
 - **The notices of the routing models have their numbers in `details`**: `tail_extended` (`extension_min`), `tail_truncated`, `lag_interpolated`, `timestep_refined`, `substeps_added`, `subreaches_adjusted`, `accuracy_limit` and `diffusion_dominated`. In `route network` a warning of Hydrolog of a node has its details beside `node_id`. A few messages are worded anew. `computation_version` 7 of `route lag`, `muskingum`, `muskingum-cunge`, `cascade`, `level-pool` and `network`; the hydrographs are the same. `--json` is one compact line.
 - **A range warning of a node in `route network` says in `details` what is out of range**: `method`, `parameter`, `field`, `value`, `minimum` and `maximum` beside `node_id`, for `outside_applicability` and `outside_unverified_range`. They were in the English `message` alone, so a page could not name the parameter and `--lang pl` showed English. `computation_version` 6 of `route network`; no value of a hydrograph changes.
-- `computation_version` of the six commands of `route` is 7: their notices changed, no value did. It rises by one for the 20 commands whose errors have another `details.reason` than in 0.17.3 (`cn lookup`, `cn range`, `hydrograph generate`, `report generate`, `hydrometrics rating-curve`, `water-level-zones`, `precip areal`, `scs effective`, `stats characteristic`, `low-flow`, `low-flow-sequences`, `runoff-volume`, the seven of `tc` and `uh scs`).
-- No result changes: every value of the reference corpus is the one recorded before.
-
-### Names of fields: read by the old and the new ones ([ADR-0090](decisions/0090-documents-are-open-and-read-by-both-names.md), Nogat DAT)
-
-- **A field or column whose unit suffix changed is read by both names**: `discharge_m3_per_s` or `discharge_m3s`, `outflow_m3_per_s`, `initial_outflow_m3_per_s`, `reference_discharge_m3_per_s`, `forest_percent`, `urban_percent`, in a network, a watershed, a hydrograph table and a rating file. The new name counts where both stand, and a column may carry its unit (`outflow_m3_per_s [m3/s]`). Hydrolog writes the old ones still, and its schemas name both, the old one `deprecated`.
-- **BREAKING: an unknown field of `hydrolog-network/1` and `hydrolog-series/1` is passed over**, with the notice `unknown_field`, which names it with its node; it was an error. **Migration:** a program that looked for the error reads the notice.
-- `hydrolog-series/1` may name `provider`, `station_code` (or `station`), `dataset`, `interval` and `provider_year`; a watershed `vertical_crs` and `vertical_epoch` (`2000.0`, or the years `"1986-2005"`), the system of its elevations.
-- A field of a document under both names holds one value; two different ones are an error, `names_disagree`.
-- The objects of the library have the new names beside the old ones: `Hydrograph.discharge_m3_per_s`, `RouteResult.outflow_peak_m3_per_s`, `WatershedParameters.forest_percent`.
-- The hydrological year, its start and its length are Statystyk's functions; the results are the same.
+- `computation_version` of the six commands of `route` is 7: their notices changed, no value did.
+- The new names change no result.
+- **From the framework, Szkarpawa 0.8, in every interface:**
+  - an option of one value given twice is refused (`repeated_option`, exit 2); the last value won
+    without a word. Give it once;
+  - `config show --json`: a setting has `name` in place of `detail`, its source is `env` in place of
+    `environment`, and a credential has no `present`. Read `name` and the credential's `state`.
 
 ### Fixed
 
-- **A storage in another unit of volume is converted** (`storage_m3 [dam3]`, `[hm3]`; 0.17.1 to 0.17.3 refuse it).
-- **`soil texture`, `soil hsg` and the functions of `hydrolog.soil`: percent with decimals on a limit of the texture classes have the class of the Soil Survey Manual** (`usda_texture`, `formula_version` 1 → 2; `computation_version` of `soil texture` 3 → 4, of `soil hsg` 2 → 3). 5.4 % clay with 87.7 % sand and 6.9 % silt lies on the limit and is loamy sand („15 or more”); some such samples fell on the other side by the rounding of their binary values: of the 501,501 compositions in tenths of a percent 36 (30 in another soil group), and 794 (412) in a `float32` raster. **Whole amounts, the g/kg of SoilGrids among them, keep their class.** Compute again samples and rasters given in percent with decimals ([ADR-0066](decisions/0066-the-soil-texture-and-hsg-tables-as-data.md), erratum of 2026-12-25).
 - **`uh clark` and `uh snyder` with a `--total-duration-min` shorter than the response cut the hydrograph instead of raising it.** The ordinates were rescaled to hold 1 mm within the given length, whatever it was: Clark's peak for tc 60 min and R 30 min rose from 11.6 to 19.7 m³/s per mm at 60 min (+70 %), Snyder's with a lag of 354 min from 1.37 to 37 (27 times). They now keep the ordinates of the whole hydrograph, as `uh nash` does, with its notice `uh_volume_incomplete`. The default length and every length beyond the response give the numbers they gave; `hydrograph generate` always took the whole response. Recompute a result stored with a shorter length. `formula_version` 2 of `clark` and `snyder_shape`, `computation_version` 3 of the two commands. Releases up to 0.17.3 are affected.
 - **`urban_fraction` of `uh nash` is the fraction of impervious area.** The help of the option called it the built-up share of the area, which is larger: with 0.64 built up where 0.32 is impervious the lag comes out 30 % and K 13 % too short. The equations and the formula reference had the right definition; the numbers for a given U do not change. The report says it too.
 - **`soil hsg-stats` with a `--bbox` along the cells of the raster gives the exact areas.** The share of a cell cut by an edge was counted in steps of 10 %, so a box of 10 by 10 cells was up to 2 % and one of 2 by 2 cells up to 11 % off. A box in another CRS is measured as before. `computation_version` 3.
@@ -73,7 +103,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - The code between two releases carries the development version `0.18.0.dev0` (Nogat REL-1.1); it
-  called itself 0.17.2, a release it is not. The install commands of the documents name the
+  called itself 0.17.3, a release it is not. The install commands of the documents name the
   last release until the next one.
 
 ### Removed

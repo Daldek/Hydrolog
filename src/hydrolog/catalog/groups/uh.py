@@ -666,6 +666,6 @@ COMMANDS: tuple[Command, ...] = (
                 "timestep_min": 10.0,
             },
         ),
-        computation_version=3,
+        computation_version=4,
     ),
 )

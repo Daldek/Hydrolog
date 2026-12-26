@@ -101,11 +101,13 @@ _WAVE = ("celerity_m_per_s", "top_width_m")
 
 
 def rise_steps(discharge_m3s: NDArray[np.float64]) -> int:
-    """Return the number of time steps from 5 % of the peak to the peak.
+    """Return the number of time steps from 5 % of the rise to the peak.
 
-    NEH-630 chapter 17, step 1 of the Muskingum-Cunge method: the start is the ordinate
-    before the first one above 5 % of the peak discharge, the end the first peak that
-    reaches half of the highest peak (the time to peak of a single-peak hydrograph).
+    NEH-630 chapter 17, step 1 of the Muskingum-Cunge method, whose floods start at
+    zero: here a flood rises from the lowest discharge before it. The end is the first
+    peak whose rise is at least half of the highest one, the start the last ordinate
+    before it that is not above the base by more than 5 % of the way to the highest
+    discharge. A steady flow before the flood, or a recession, adds no steps.
 
     Parameters
     ----------
@@ -115,21 +117,25 @@ def rise_steps(discharge_m3s: NDArray[np.float64]) -> int:
     Returns
     -------
     int
-        The number of steps; 0 for a hydrograph without a positive ordinate or one that
-        starts at its peak.
+        The number of steps; 0 for a hydrograph whose discharge never rises by more
+        than 5 % of its peak.
     """
     values = np.asarray(discharge_m3s, dtype=np.float64)
     peak = float(values.max())
-    if peak <= 0.0:
+    lowest = np.minimum.accumulate(values)
+    rises = values - lowest
+    highest = float(rises.max())
+    if highest <= _RISE_THRESHOLD * peak:
         return 0
-    start = max(int(np.argmax(values > _RISE_THRESHOLD * peak)) - 1, 0)
-    # the highest ordinate is always such a peak, so the search ends
+    # the ordinate of the highest rise is always such a peak, so the search ends
     top = next(
         int(index)
-        for index in np.flatnonzero(values >= _MAIN_PEAK * peak)
+        for index in np.flatnonzero(rises >= _MAIN_PEAK * highest)
         if _is_peak(values, int(index))
     )
-    return top - start
+    base = float(lowest[top])
+    threshold = base + _RISE_THRESHOLD * (peak - base)
+    return top - int(np.flatnonzero(values[:top] <= threshold)[-1])
 
 
 def _is_peak(values: NDArray[np.float64], index: int) -> bool:
@@ -586,13 +592,18 @@ TIER_B: Final = (
     TierBSpec(
         name="muskingum_cunge_rise",
         function="hydrolog.routing.cunge.rise_steps",
-        definition="the steps from the ordinate before the first one above 5 % of the "
-        "inflow peak to the first peak of at least half of it; a rise of 1 to 9 steps "
+        definition="the steps from the last ordinate not above 5 % of the way from the "
+        "base, the lowest inflow before the flood, to the highest inflow, to the first "
+        "peak that rises at least half as much as the highest rise; a rise of 1 to 9 "
+        "steps "
         "divides each step of a grid into ceil(10 / rise) equal sub-steps (at most "
         "100), the inflow linear between the ordinates (notice timestep_refined)",
         convention="NEH 630 re-interpolates the hydrograph to exactly 10 intervals on "
         "the rise; Hydrolog divides into whole sub-steps, 10 intervals or more, and "
-        "keeps the original ordinates; the reservoirs of a reach without a grid are "
+        "keeps the original ordinates; its floods start at zero, where 5 % of the way "
+        "from the base is its 5 percent of the peak: over a base flow the flood alone "
+        "counts, and a rise within 5 % of the peak is none; the reservoirs of a reach "
+        "without a grid are "
         "exact at any step and are not refined",
         source=neh630_17(
             "Muskingum-Cunge method, step 1: at least 10 time intervals from the "

@@ -266,11 +266,12 @@ def _settled(inflow: Hydrograph, run: ReachRun) -> bool:
     """Whether the run has released the inflow: outflow and storage are at rest.
 
     The last outflow is within :data:`TAIL_TOLERANCE` of the final inflow, relative to
-    the inflow peak, and the water still stored above its steady-state amount is below
+    the inflow peak or the first outflow when that is larger, and the water still stored
+    above its steady-state amount is below
     :data:`TAIL_TOLERANCE` of what had to be released (the inflow volume, or the
     excess the element started with when that is larger).
     """
-    peak = inflow.peak_discharge_m3s
+    peak = max(inflow.peak_discharge_m3s, float(run.outflow_m3s[0]))
     if abs(run.outflow_m3s[-1] - inflow.discharge_m3s[-1]) > TAIL_TOLERANCE * peak:
         return False
     to_release = max(
@@ -509,7 +510,8 @@ TIER_B: Final = (
         function="hydrolog.routing.reach._settled",
         definition="the shortest extension of the time axis, the last inflow held, "
         "after which the outflow is within the tolerance of the final inflow "
-        "(relative to the inflow peak) and the water stored above its steady amount "
+        "(relative to the inflow peak, or to the first outflow when that is larger) "
+        "and the water stored above its steady amount "
         "is within the tolerance of the inflow volume (or of the excess the element "
         "started with, when larger); at most ten times the inflow duration and at "
         "least the minimum of steps",
