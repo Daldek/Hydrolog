@@ -6589,8 +6589,7 @@
                     "type": "string"
                   },
                   "threshold": {
-                    "description": "Low-flow threshold in the unit of the series (e.g. m³/s), positive; days with a value below it make up a low-flow event. Only with `threshold_method` value.",
-                    "exclusiveMinimum": 0,
+                    "description": "Low-flow threshold in the unit of the series (e.g. m³/s): positive for a discharge, any number for a stage; days with a value below it make up a low-flow event. Only with `threshold_method` value.",
                     "type": "number"
                   },
                   "threshold_method": {

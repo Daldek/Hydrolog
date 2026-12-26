@@ -1197,7 +1197,7 @@ class TestLowFlowSequences:
         ("options", "option"),
         [({"threshold": 0.0}, "threshold"), ({"threshold": -1.0}, "threshold")],
     )
-    def test_the_threshold_must_be_positive(self, options, option):
+    def test_the_threshold_of_a_discharge_must_be_positive(self, options, option):
         values, dates = _sequence_series()
         with pytest.raises(InvalidParameterError, match="threshold"):
             stats.stats_low_flow_sequences(values=values, dates=dates, **options)

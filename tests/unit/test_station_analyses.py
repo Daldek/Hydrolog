@@ -229,6 +229,21 @@ class TestLowFlowThresholdFromTheSeries:
         assert sequence.deficit_volume_m3 is None
         assert "zero_flow_threshold" not in [n.code for n in output.notices]
 
+    @pytest.mark.parametrize("threshold", [0, -10.0])
+    def test_a_stage_threshold_at_or_below_the_gauge_zero_may_be_given(self, threshold):
+        """The option refused what the threshold from the series may be."""
+        low = dict.fromkeys(range(100, 110), -12.0)
+        output = TOOL.run_command(
+            "stats low-flow-sequences",
+            {
+                **_two_hydrological_years(low, base=20.0),
+                "parameter": "H",
+                "threshold": threshold,
+            },
+        )
+        assert output.to_dict()["result"]["threshold"] == threshold
+        assert output.to_dict()["result"]["total_deficit"] == 10 * (threshold + 12)
+
     def test_a_river_that_runs_dry_every_year_has_a_discharge_threshold_of_0(self):
         """SNQ 0 (IMGW 152170160) was refused with threshold_not_positive: no day lies
         below it, which the notice says."""
