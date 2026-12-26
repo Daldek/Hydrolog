@@ -237,6 +237,17 @@ class TestBadDocuments:
                 "reserved_name",
                 {"node_id": "Nul"},
             ),
+            # An id in `from` is refused in the name of the node that lists it
+            (
+                document({"id": "R", "type": "outlet", "from": ["x y"]}),
+                "invalid_id",
+                {"node_id": "R", "upstream_id": "x y"},
+            ),
+            (
+                document({"id": "R", "type": "outlet", "from": ["con"]}),
+                "reserved_name",
+                {"node_id": "R", "upstream_id": "con"},
+            ),
             (document({"id": "A"}), "missing_field", {"node_id": "A", "field": "type"}),
             (
                 document({"id": "A", "type": "river"}),

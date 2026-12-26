@@ -428,8 +428,20 @@ ERROR_TEXTS_PL: Final[Mapping[str, Sequence[tuple[str, str]]]] = {
             "Umieść go w tym katalogu albo w jego podkatalogu",
         ),
     ),
-    "invalid_id": (("Id węzła {node_id} nie nadaje się na nazwę pliku", ""),),
-    "reserved_name": (("Id węzła {node_id} jest nazwą zastrzeżoną w Windows", ""),),
+    "invalid_id": (
+        (
+            "Id dopływu {upstream_id} węzła {node_id} nie nadaje się na nazwę pliku",
+            "",
+        ),
+        ("Id węzła {node_id} nie nadaje się na nazwę pliku", ""),
+    ),
+    "reserved_name": (
+        (
+            "Id dopływu {upstream_id} węzła {node_id} jest nazwą zastrzeżoną w Windows",
+            "",
+        ),
+        ("Id węzła {node_id} jest nazwą zastrzeżoną w Windows", ""),
+    ),
     "reservoir_model": (
         ("Zbiornik {node_id} nie przyjmuje metody {model}, tylko level-pool", ""),
     ),
