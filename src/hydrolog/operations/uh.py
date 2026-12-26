@@ -516,6 +516,12 @@ def uh_snyder(
         warn_if_outside(
             "snyder", "timestep_min", timestep_min, scale=shape.time_to_peak_min
         )
+        warn_if_outside(
+            "snyder",
+            "rainfall_duration_min",
+            shape.duration_min,
+            scale=shape.lag_time_min,
+        )
         _volume_mm(shape, timestep_min, area_km2)
     result = UhResult(
         model="snyder",

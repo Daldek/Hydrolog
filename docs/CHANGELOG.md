@@ -94,6 +94,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `uh snyder` gives the notice `outside_unverified_range` for a `--rainfall-duration-min` above the lag: Snyder's correction is of durations near tL / 5.5, and at a Cp of 0.8 the time base even ends before the peak from about 12 lags on. The numbers stay as they were. `computation_version` rises.
 - **`route muskingum-cunge` counts the rise of a flood over its base flow.** NRCS asks for ten steps on the rise from 5 % of the peak; a steady flow above 5 % of the peak, or a recession before the flood, counted as a part of the rise, so a coarse step was not divided (`timestep_refined`): a flood of 10 to 100 m³/s that rises in two steps of 60 min left a reach of 7.2 km with 94.2 instead of 87.1 m³/s (8 % too high) when ten hours of base flow stood before it. A hydrograph that starts from zero, as those of a storm do, keeps its result unless a smaller wave runs before its flood. `route network` with such reaches too. Releases up to 0.18.0 are affected.
 - **An element that only empties (`route`, `--initial-outflow-m3-per-s` above the inflow) ends when its outflow is 0.1 % of the first one**, not of the inflow: with an inflow of zero the result had 100 steps too many and the false warning `tail_truncated`.
 - **Snyder's unit hydrograph refuses a centroid length above the length of the stream** (`centroid_within_length`), as Lutz's does: both run along the same stream. `uh snyder`, `hydrograph generate`, `report generate` and `route network`.
