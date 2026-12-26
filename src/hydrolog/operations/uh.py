@@ -22,6 +22,7 @@ from numpy.typing import NDArray
 from szkarpawa import JsonResultMixin, OperationOutput, capture_warnings
 from szkarpawa.nogat_formulas import convert
 
+from hydrolog._field_names import PresentName
 from hydrolog._former_names import takes_former_names
 from hydrolog._ranges import warn_if_outside
 from hydrolog._warnings import UhVolumeIncomplete
@@ -121,6 +122,9 @@ class UhResult(JsonResultMixin):
     ordinates_m3s_per_mm: NDArray[np.float64] = field(
         default_factory=lambda: np.empty(0)
     )
+
+    peak_discharge_m3_per_s_per_mm = PresentName("peak_discharge_m3s_per_mm")
+    ordinates_m3_per_s_per_mm = PresentName("ordinates_m3s_per_mm")
 
 
 def _volume_mm(

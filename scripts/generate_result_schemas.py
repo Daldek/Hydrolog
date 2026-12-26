@@ -19,6 +19,10 @@ of the catalog) and the schematic of a network ``hydrolog-network-schematic/1``,
 returns as its result; ``hydrolog-commands/1`` is the Nogat ``commands-1`` schema (its
 copy is Szkarpawa's, ``szkarpawa.schemas``).
 
+A field that is being renamed (Nogat DAT-10) stands under its present name and, marked
+``deprecated``, under the old one it is still written with; a document has either. A
+document between tools is open (DAT-6.1): no schema closes its objects.
+
 Usage::
 
     uv run scripts/generate_result_schemas.py            # write the schemas
@@ -36,7 +40,9 @@ from pathlib import Path
 from typing import Any
 
 from szkarpawa import Command, Option, plan_json_schema
+from szkarpawa.testing.schemas import with_both_names
 
+from hydrolog._field_names import present_names
 from hydrolog.catalog.groups.hydrograph import GENERATE_OPTIONS
 from hydrolog.catalog.groups.precip import HYETOGRAPH_OPTIONS
 from hydrolog.catalog.groups.route import (
@@ -189,7 +195,7 @@ def infer(schema_id: str, documents: list[dict[str, Any]]) -> dict[str, Any]:
         else:
             properties[key] = {"type": _merge_types(found)}
     stem = schema_id.replace("/", "-")
-    return {
+    written = {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": f"{BASE}/{stem}.schema.json",
         "title": schema_id,
@@ -202,6 +208,7 @@ def infer(schema_id: str, documents: list[dict[str, Any]]) -> dict[str, Any]:
         "required": required,
         "properties": properties,
     }
+    return with_both_names(written, "Hydrolog")
 
 
 def _example_options(command: Command, number: int, scratch: Path) -> dict[str, Any]:
@@ -225,6 +232,17 @@ def _documents(command: Command, scratch: Path) -> list[dict[str, Any]]:
         document.pop("files", None)
         documents.append(document)
     return documents
+
+
+def _both_names(name: str) -> tuple[str, ...]:
+    """Return the present name and the old one of a field that is being renamed."""
+    present = present_names().get(name)
+    return (name,) if present is None else (present, name)
+
+
+def _either(name: str) -> dict[str, Any]:
+    """Return the schema of an object that has the field by one of its names."""
+    return {"anyOf": [{"required": [each]} for each in _both_names(name)]}
 
 
 def _node_fields(options: tuple[Option, ...]) -> dict[str, Any]:
@@ -274,14 +292,17 @@ def _watershed_schema() -> dict[str, Any]:
         kinds = [
             kind for kind in typing.get_args(hints[item.name]) if kind is not type(None)
         ]
-        text = (kinds[0] if kinds else hints[item.name]) is str
-        properties[item.name] = {"type": "string" if text else "number"}
+        types = {
+            "string" if kind is str else "number"
+            for kind in kinds or [hints[item.name]]
+        }
+        properties[item.name] = {"type": _merge_types(types)}
         if item.default is dataclasses.MISSING:
             required.append(item.name)
     for name in ("area_km2", "perimeter_km", "length_km"):
         properties[name]["exclusiveMinimum"] = 0
     properties["cn"].update(minimum=0, maximum=100)
-    return {
+    written = {
         "title": "watershed",
         "description": (
             "The area of a subcatchment: the fields of `WatershedParameters`, "
@@ -292,8 +313,8 @@ def _watershed_schema() -> dict[str, Any]:
         "type": "object",
         "required": required,
         "properties": properties,
-        "additionalProperties": False,
     }
+    return with_both_names(written, "Hydrolog")
 
 
 def _runoff_schema() -> dict[str, Any]:
@@ -312,7 +333,6 @@ def _runoff_schema() -> dict[str, Any]:
             "model": {"const": "curve-number"},
             **_node_fields(tuple(chosen[name] for name in _RUNOFF_FIELDS)),
         },
-        "additionalProperties": False,
     }
     return {"oneOf": [variant]}
 
@@ -368,7 +388,6 @@ def _rainfall_schema() -> dict[str, Any]:
             _FORMER_TYPE: former,
             **design_fields,
         },
-        "additionalProperties": False,
     }
     series = {
         "title": "rainfall series",
@@ -392,7 +411,6 @@ def _rainfall_schema() -> dict[str, Any]:
                 "description": "Time step of the series [min].",
             },
         },
-        "additionalProperties": False,
     }
     return {"oneOf": [design, series]}
 
@@ -433,7 +451,7 @@ def _network_document(schema_id: str) -> dict[str, Any]:
     def variant(
         title: str, kind: str, properties: dict[str, Any], required: list[str]
     ) -> dict[str, Any]:
-        return {
+        written = {
             "title": title,
             "type": "object",
             "required": ["id", "type", *required],
@@ -444,8 +462,8 @@ def _network_document(schema_id: str) -> dict[str, Any]:
                 "description": {"$ref": "#/$defs/description"},
                 "position": {"$ref": "#/$defs/position"},
             },
-            "additionalProperties": False,
         }
+        return with_both_names(written, "Hydrolog")
 
     given = variant(
         "subcatchment with discharges",
@@ -454,10 +472,16 @@ def _network_document(schema_id: str) -> dict[str, Any]:
         [],
     )
     given["dependentRequired"] = {
-        TIMES_MIN.name: [discharge.name],
-        discharge.name: [TIMES_MIN.name],
+        name: [TIMES_MIN.name] for name in _both_names(discharge.name)
     }
-    given["not"] = {"required": [VALUE_COLUMN.name, TIMES_MIN.name]}
+    given["dependentSchemas"] = {TIMES_MIN.name: _either(discharge.name)}
+    # an open object takes the fields of the other source: a subcatchment has one
+    given["not"] = {
+        "anyOf": [
+            {"required": [VALUE_COLUMN.name, TIMES_MIN.name]},
+            *({"required": [name]} for name in ("watershed", "runoff", "rainfall")),
+        ]
+    }
     made = variant(
         "subcatchment from rainfall",
         "subcatchment",
@@ -469,6 +493,16 @@ def _network_document(schema_id: str) -> dict[str, Any]:
         },
         ["watershed", "runoff"],
     )
+    made["not"] = {
+        "anyOf": [
+            {"required": [name]}
+            for name in (
+                TIMES_MIN.name,
+                *_both_names(discharge.name),
+                VALUE_COLUMN.name,
+            )
+        ]
+    }
     variants = [given, made]
     for method in MODEL_METHODS:
         options = model_options(method)
@@ -549,7 +583,6 @@ def _network_document(schema_id: str) -> dict[str, Any]:
                 "items": {"$ref": "#/$defs/node"},
             },
         },
-        "additionalProperties": False,
         "$defs": {
             "lines": {
                 "type": "array",
@@ -592,7 +625,6 @@ def _network_document(schema_id: str) -> dict[str, Any]:
                     }
                     for axis in ("x", "y")
                 },
-                "additionalProperties": False,
                 "description": (
                     "The cell of the node in the grid of the schematic (ADR-0013): `x` "
                     "grows downstream, `y` sideways. A network whose every node has a "
@@ -635,7 +667,8 @@ def _schematic_document(schema_id: str) -> dict[str, Any]:
             "source": {"enum": ["given", "computed", "default"]},
         },
     }
-    values = ["peak_m3s", "time_to_peak_min", "volume_m3", "notices"]
+    peak = _both_names("peak_m3s")
+    rest = ["time_to_peak_min", "volume_m3", "notices"]
     node = {
         "type": "object",
         "required": ["id", "type", "x", "y", "line", "label", "parameters"],
@@ -668,9 +701,11 @@ def _schematic_document(schema_id: str) -> dict[str, Any]:
             "notices": {"type": "array", "items": notice},
         },
         "dependentRequired": {
-            name: [o for o in values if o != name] for name in values
+            name: [o for o in rest if o != name] for name in (*peak, *rest)
         },
+        "dependentSchemas": {name: _either("peak_m3s") for name in rest},
     }
+    node = with_both_names(node, "Hydrolog")
     line = {
         "type": "object",
         "required": ["index", "role", "nodes"],
@@ -809,7 +844,93 @@ def _series_document(schema_id: str) -> dict[str, Any]:
         },
         "unit": {"description": "Its unit (`m3/s`, `cm`).", "type": "string"},
         "values": values,
+        "provider": {
+            "description": "The id of who publishes the data: `IMGW` (DAT-2.3).",
+            "type": "string",
+        },
+        "station": {
+            "description": "The code of the station as its provider writes it.",
+            "type": "string",
+        },
+        "dataset": {
+            "description": "The key of the dataset: `pl.imgw.hydro_daily`.",
+            "type": "string",
+        },
+        "interval": {
+            "description": (
+                "The day of a daily value (DAT-3.3): `zone`, `start`, `length` and "
+                "`label`, or `known` `false`."
+            ),
+            "type": "object",
+        },
+        "provider_year": {
+            "description": "The provider's own years, where it counts otherwise.",
+        },
     }
+    variants: tuple[dict[str, Any], ...] = (
+        {
+            "title": "daily values",
+            "type": "object",
+            "required": [
+                "schema",
+                "name",
+                "variable",
+                "unit",
+                "step",
+                "dates",
+                "values",
+            ],
+            "properties": {
+                **common,
+                "step": {"const": "day"},
+                "dates": {
+                    "description": "The days, ISO 8601 (`2024-03-02`), increasing.",
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "type": "string",
+                        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                    },
+                },
+            },
+        },
+        {
+            "title": "annual extremes",
+            "type": "object",
+            "required": [
+                "schema",
+                "name",
+                "variable",
+                "unit",
+                "step",
+                "statistic",
+                "year_type",
+                "years",
+                "values",
+            ],
+            "properties": {
+                **common,
+                "step": {"const": "year"},
+                "statistic": {
+                    "description": "Which extreme of the year: `max` or `min`.",
+                    "enum": ["max", "min"],
+                },
+                "year_type": {
+                    "description": (
+                        "How the years are numbered: `hydrological` (1 Nov to "
+                        "31 Oct, named after the year it ends in) or `calendar`."
+                    ),
+                    "enum": ["hydrological", "calendar"],
+                },
+                "years": {
+                    "description": "The years, increasing.",
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {"type": "integer"},
+                },
+            },
+        },
+    )
     return {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$id": f"{BASE}/hydrolog-series-1.schema.json",
@@ -819,74 +940,11 @@ def _series_document(schema_id: str) -> dict[str, Any]:
             "of a `nogat-handoff/1` from Archiwista: the daily values of a station "
             "(`step` `day`, with `dates`), whose annual extremes the statistics find, "
             "or an annual extreme of each year (`step` `year`, with `years`, "
-            "`statistic` and `year_type`). Unknown fields are refused."
+            "`statistic` and `year_type`). A series may name its `provider`, "
+            "`station_code`, `dataset` and `interval`; a reader passes over a field it "
+            "does not know (DAT-6.1)."
         ),
-        "oneOf": [
-            {
-                "title": "daily values",
-                "type": "object",
-                "required": [
-                    "schema",
-                    "name",
-                    "variable",
-                    "unit",
-                    "step",
-                    "dates",
-                    "values",
-                ],
-                "properties": {
-                    **common,
-                    "step": {"const": "day"},
-                    "dates": {
-                        "description": "The days, ISO 8601 (`2024-03-02`), increasing.",
-                        "type": "array",
-                        "minItems": 1,
-                        "items": {
-                            "type": "string",
-                            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
-                        },
-                    },
-                },
-                "additionalProperties": False,
-            },
-            {
-                "title": "annual extremes",
-                "type": "object",
-                "required": [
-                    "schema",
-                    "name",
-                    "variable",
-                    "unit",
-                    "step",
-                    "statistic",
-                    "year_type",
-                    "years",
-                    "values",
-                ],
-                "properties": {
-                    **common,
-                    "step": {"const": "year"},
-                    "statistic": {
-                        "description": "Which extreme of the year: `max` or `min`.",
-                        "enum": ["max", "min"],
-                    },
-                    "year_type": {
-                        "description": (
-                            "How the years are numbered: `hydrological` (1 Nov to "
-                            "31 Oct, named after the year it ends in) or `calendar`."
-                        ),
-                        "enum": ["hydrological", "calendar"],
-                    },
-                    "years": {
-                        "description": "The years, increasing.",
-                        "type": "array",
-                        "minItems": 1,
-                        "items": {"type": "integer"},
-                    },
-                },
-                "additionalProperties": False,
-            },
-        ],
+        "oneOf": [with_both_names(variant, "Hydrolog") for variant in variants],
     }
 
 

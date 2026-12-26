@@ -68,6 +68,7 @@ from hydrolog._attribution import (
     attribution_text,
     csv_with_attribution,
 )
+from hydrolog._field_names import PresentName
 from hydrolog._former_names import takes_former_names
 from hydrolog.catalog.groups.route import FIELD_NAMES
 from hydrolog.catalog.inputs import load_hydrograph, load_rating
@@ -168,6 +169,11 @@ class RouteResult(JsonResultMixin):
     balance_error_m3: float
     times_min: NDArray[np.float64] | None = None
     outflow_m3s: NDArray[np.float64] | None = None
+
+    inflow_peak_m3_per_s = PresentName("inflow_peak_m3s")
+    outflow_peak_m3_per_s = PresentName("outflow_peak_m3s")
+    peak_attenuation_percent = PresentName("peak_attenuation_pct")
+    outflow_m3_per_s = PresentName("outflow_m3s")
 
     @classmethod
     def from_routing(cls, run: RoutingResult, *, with_series: bool) -> RouteResult:

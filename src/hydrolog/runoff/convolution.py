@@ -41,6 +41,7 @@ from szkarpawa.nogat_formulas import (
     convert,
 )
 
+from hydrolog._field_names import PresentName
 from hydrolog.runoff._uh_specs import (
     MAX_ORDINATES,
     ORDINATES_SOURCE,
@@ -80,6 +81,9 @@ class HydrographResult(JsonResultMixin):
     time_to_peak_min: float
     total_volume_m3: float
     timestep_min: float
+
+    discharge_m3_per_s = PresentName("discharge_m3s")
+    peak_discharge_m3_per_s = PresentName("peak_discharge_m3s")
 
     @property
     def n_steps(self) -> int:

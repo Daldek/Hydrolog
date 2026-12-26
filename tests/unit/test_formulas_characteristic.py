@@ -18,14 +18,14 @@ from pathlib import Path
 import numpy as np
 import pytest
 from numpy.typing import NDArray
-
-from hydrolog.nogat_formulas import ReferenceCase, assert_within, load_cases
-from hydrolog.statistics._hydrological_year import (
+from statystyk import (
     days_in_hydrological_year,
-    hydrological_day_of_year,
     hydrological_year,
     hydrological_year_start,
 )
+
+from hydrolog.nogat_formulas import ReferenceCase, assert_within, load_cases
+from hydrolog.statistics._hydrological_year import hydrological_day_of_year
 from hydrolog.statistics.characteristic import (
     HalfYearPart,
     HalfYearValues,

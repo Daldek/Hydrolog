@@ -8,6 +8,8 @@
   first version had one generic `NetworkNode`. The document and its errors are unchanged, and it gained fields.
 - Amended by [ADR-0023](0023-positions-and-descriptions-in-the-network.md) (2026-11-10): a node may have `description`
   and `position`, and the document a `description` at its top; the reader stays strict.
+- Amended by [ADR-0090](0090-documents-are-open-and-read-by-both-names.md) (2026-12-25): an unknown field is passed over
+  with a notice, and renamed fields are read by both names.
 
 ## Context
 

@@ -340,9 +340,9 @@ without attenuating it; a lag that is not a whole number of time steps is interp
 
 - **The hydrograph** is given inline (`--times-min`, `--discharge-m3-per-s`) or from a CSV or JSON file
   (`--input-file`, with `--time-column` and `--value-column`, by default `time_min` and
-  `discharge_m3s`). Times are minutes, discharges m3/s and not negative, and the time step is
-  regular: an irregular table is an error (`details.reason` `irregular_step`), nothing is
-  resampled.
+  `discharge_m3s` or `discharge_m3_per_s`). Times are minutes, discharges m3/s and not negative,
+  and the time step is regular: an irregular table is an error (`details.reason`
+  `irregular_step`), nothing is resampled.
 - **The start** of the outflow is the first inflow ordinate (a steady state) unless
   `--initial-outflow-m3-per-s` is given.
 - **The tail**: the outflow outlasts the inflow, so the time axis is extended after the last inflow
@@ -461,8 +461,8 @@ storage-outflow table, by storage indication (the modified Puls method of NEH-63
 each row of the table is a state of the pool, the storage `S` [m3] it holds while it releases the
 outflow `O` [m3/s], both not decreasing from the lowest state (only differences of storage count). Give the table inline
 (`--storage-m3` with `--outflow-m3-per-s`, and `--stage-m` for the water level of each row) or as a CSV
-or JSON `--rating-file` with the columns `storage_m3` in m3, `outflow_m3s` (a unit in its header, as
-`outflow_m3s [l/s]`, is converted) and, if the table has one,
+or JSON `--rating-file` with the columns `storage_m3`, `outflow_m3s` (or `outflow_m3_per_s`; a unit in the
+header, `outflow_m3s [l/s]` or `storage_m3 [dam3]`, is converted) and, if the table has one,
 `stage_m` (the file brings its own stage, so `--stage-m` next to it is an error); both sources
 (`details.reason` `one_of`) or neither (`missing_option`) is an error, and so is a table that decreases or repeats a row (a
 file names the row and the column). The table has to cover the flood: one that fills the reservoir
@@ -524,18 +524,24 @@ Every node, of any type, may also have a `description` and a `position`, and the
 for people, never read as HTML or Markdown: 1 to 500 characters, not blank, with no control
 character but the line feed `\n` (`details.reason` `wrong_type`, `empty`, `too_long`,
 `control_character`). A position is the cell of the node in the grid of the schematic,
-`{"x": ..., "y": ...}` with whole numbers from −1000 to 1000 and no other key: `x` grows downstream
-and `y` sideways (`wrong_type`, `unknown_field`, `missing_field`, `out_of_range`, with
+`{"x": ..., "y": ...}` with whole numbers from −1000 to 1000: `x` grows downstream
+and `y` sideways (`wrong_type`, `missing_field`, `out_of_range`, with
 `details.field` `position.x` or `position.y`). Neither changes a computation: the result and the
-tables are the same with and without them. The document stays `hydrolog-network/1` and the reader
-stays strict (a misspelt field is `unknown_field`); a Hydrolog from before these fields refuses a
-document that has them. A node with both:
+tables are the same with and without them. A node with both:
 
 ```json
 {"id": "ZB1", "type": "reservoir", "from": ["R1"],
  "storage_m3": [0, 50000, 120000], "outflow_m3s": [0, 2.5, 8.0],
  "description": "Suchy zbiornik powyżej Świerzawy", "position": {"x": 2, "y": 0}}
 ```
+
+**Names of fields** ([ADR-0090](decisions/0090-documents-are-open-and-read-by-both-names.md)). A
+field that Hydrolog does not know is passed over, and the notice `unknown_field` names it with its
+node (`R1.lenght_km`): read it, since a misspelt field has no effect. The fields and columns that
+end in `_m3s` or `_pct` are also read as `_m3_per_s` and `_percent` (`discharge_m3_per_s`,
+`outflow_m3_per_s`, `forest_percent`); the new name counts where both stand. Hydrolog writes the old
+ones for now, and the schemas of the package name both. Objects of the library have both too:
+`hydrograph.discharge_m3_per_s` is `hydrograph.discharge_m3s`.
 
 `--output-dir DIR` (`-o`) writes the hydrograph that leaves each node as
 `hydrolog_node-hydrograph_<id>.csv` (the id as it is, e.g. `hydrolog_node-hydrograph_OUT.csv`;
@@ -1547,7 +1553,7 @@ functions include `plot_hyetograph`, `plot_hydrograph`, `plot_rainfall_runoff`,
 `plot_uh_comparison` and `plot_hypsometric_curve`.
 
 ```sh
-pip install "hydrolog[viz] @ git+https://github.com/Daldek/Hydrolog.git@v0.18.1"
+pip install "hydrolog[viz] @ git+https://github.com/Daldek/Hydrolog.git@v0.19.0"
 ```
 
 ```python
@@ -1612,7 +1618,7 @@ returns it (`run_stdio` with the same arguments serves it).
 hydrolog mcp --allow-dir ~/hydrolog-data
 hydrolog mcp --allow-dir ~/hydrolog-data --allow-writes
 hydrolog mcp --tools tc,cn,core
-uvx --from "hydrolog[mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.18.1" hydrolog-mcp --allow-dir ~/hydrolog-data
+uvx --from "hydrolog[mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.19.0" hydrolog-mcp --allow-dir ~/hydrolog-data
 ```
 
 - **`--allow-dir DIR`** (repeatable) is the only place tools may read files from and, with
@@ -1683,7 +1689,7 @@ Client configuration for Claude Code, Cursor, Codex and VS Code (replace `/path/
 Claude Code:
 
 ```sh
-claude mcp add hydrolog -- uvx --from "hydrolog[mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.18.1" hydrolog-mcp --allow-dir /path/to/data
+claude mcp add hydrolog -- uvx --from "hydrolog[mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.19.0" hydrolog-mcp --allow-dir /path/to/data
 ```
 
 Cursor, `.cursor/mcp.json`:
@@ -1694,7 +1700,7 @@ Cursor, `.cursor/mcp.json`:
     "hydrolog": {
       "command": "uvx",
       "args": [
-        "--from", "hydrolog[mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.18.1",
+        "--from", "hydrolog[mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.19.0",
         "hydrolog-mcp", "--allow-dir", "/path/to/data"
       ]
     }
@@ -1705,7 +1711,7 @@ Cursor, `.cursor/mcp.json`:
 Codex:
 
 ```sh
-codex mcp add hydrolog -- uvx --from "hydrolog[mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.18.1" hydrolog-mcp --allow-dir /path/to/data
+codex mcp add hydrolog -- uvx --from "hydrolog[mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.19.0" hydrolog-mcp --allow-dir /path/to/data
 ```
 
 VS Code, `.vscode/mcp.json` (key `servers`):
@@ -1717,7 +1723,7 @@ VS Code, `.vscode/mcp.json` (key `servers`):
       "type": "stdio",
       "command": "uvx",
       "args": [
-        "--from", "hydrolog[mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.18.1",
+        "--from", "hydrolog[mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.19.0",
         "hydrolog-mcp", "--allow-dir", "/path/to/data"
       ]
     }
@@ -1854,7 +1860,7 @@ Latarnik, of Obserwator's analyses on request and of other programs; agents may 
 MCP or Python alike.
 
 ```sh
-uv tool install "hydrolog[server] @ git+https://github.com/Daldek/Hydrolog.git@v0.18.1"
+uv tool install "hydrolog[server] @ git+https://github.com/Daldek/Hydrolog.git@v0.19.0"
 hydrolog server                     # http://127.0.0.1:8070/, until Ctrl+C or SIGTERM
 hydrolog server --port 8071         # another port; --host 0.0.0.0 listens on every address
 ```
@@ -2115,9 +2121,9 @@ hydrolog commands guide --format llms --output guide.txt --check --json
 
 ## Installation details
 
-Hydrolog needs Python 3.12 or newer, Git and [uv](https://docs.astral.sh/uv/getting-started/installation/); it is not on PyPI and is installed from a release tag of its Git repository. `uv tool install "git+https://github.com/Daldek/Hydrolog.git@v0.18.1"` installs the CLI, `uv tool install "hydrolog[server] @ git+https://github.com/Daldek/Hydrolog.git@v0.18.1"` the CLI with the REST server, and `uv add "hydrolog @ git+https://github.com/Daldek/Hydrolog.git@v0.18.1"` adds the Python library to a uv project. `hydrolog --version` prints the installed version. MCP client setup: [5. The MCP server](#5-the-mcp-server).
+Hydrolog needs Python 3.12 or newer, Git and [uv](https://docs.astral.sh/uv/getting-started/installation/); it is not on PyPI and is installed from a release tag of its Git repository. `uv tool install "git+https://github.com/Daldek/Hydrolog.git@v0.19.0"` installs the CLI, `uv tool install "hydrolog[server] @ git+https://github.com/Daldek/Hydrolog.git@v0.19.0"` the CLI with the REST server, and `uv add "hydrolog @ git+https://github.com/Daldek/Hydrolog.git@v0.19.0"` adds the Python library to a uv project. `hydrolog --version` prints the installed version. MCP client setup: [5. The MCP server](#5-the-mcp-server).
 
-Optional dependencies are extras; add them in brackets, for example `"hydrolog[raster,mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.18.1"`. Without extras, the library, the CLI and every command except the two raster commands and `hydrolog server` run on NumPy, SciPy, platformdirs and [Szkarpawa](https://github.com/Daldek/Szkarpawa) (`szkarpawa`, the framework of the Nogat computation tools that makes Hydrolog's CLI, MCP and REST interfaces from its catalog, installed from its Git tag).
+Optional dependencies are extras; add them in brackets, for example `"hydrolog[raster,mcp] @ git+https://github.com/Daldek/Hydrolog.git@v0.19.0"`. Without extras, the library, the CLI and every command except the two raster commands and `hydrolog server` run on NumPy, SciPy, platformdirs and [Szkarpawa](https://github.com/Daldek/Szkarpawa) (`szkarpawa`, the framework of the Nogat computation tools that makes Hydrolog's CLI, MCP and REST interfaces from its catalog, installed from its Git tag).
 
 | Extra | Brings | Needed for |
 |---|---|---|

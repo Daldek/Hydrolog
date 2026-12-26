@@ -5,6 +5,10 @@ reads and writes itself. The helpers here are what those classes share: the erro
 an object that is not what the class takes, and the arguments of a constructor, which
 name the fields of the object and give the defaults that a document leaves out.
 
+A field that the class does not know is passed over (Nogat DAT-6.1): a document of a
+later version still opens. The names are said once for the document, in the notice
+``unknown_field`` (:func:`unknown_noted`), so that a misspelt one is seen.
+
 An error of a nested object names the object in its message and in ``details.field``
 (``rainfall.total_mm``), so that the document can be corrected without a search.
 """
@@ -12,20 +16,25 @@ An error of a nested object names the object in its message and in ``details.fie
 from __future__ import annotations
 
 import inspect
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Collection, Iterator, Mapping
 from contextlib import contextmanager
+from contextvars import ContextVar
 from typing import Any, NoReturn
+
+from szkarpawa import UnknownField, notify
 
 from hydrolog.exceptions import InvalidParameterError
 from hydrolog.routing._checks import shown
 
 __all__ = [
     "as_object",
-    "check_fields",
+    "at",
     "constructor_arguments",
     "constructor_defaults",
     "fail",
+    "note_unknown",
     "required",
+    "unknown_noted",
     "within",
     "without_defaults",
 ]
@@ -51,29 +60,49 @@ def as_object(value: object, subject: str) -> Mapping[str, Any]:
     return value
 
 
-def check_fields(
-    subject: str, fields: Mapping[str, Any], allowed: Sequence[str]
-) -> None:
-    """Refuse a field that the object does not take (``reason`` ``unknown_field``).
+_PATH: ContextVar[tuple[str, ...]] = ContextVar("hydrolog_reading_path", default=())
+_UNKNOWN: ContextVar[list[str] | None] = ContextVar("hydrolog_unknown", default=None)
 
-    Parameters
-    ----------
-    subject : str
-        What the object is, for the message (``"A design rainfall"``).
-    fields : mapping
-        The object as the document has it.
-    allowed : sequence of str
-        The names of the fields that it takes.
+
+@contextmanager
+def at(name: str) -> Iterator[None]:
+    """Name the object that is read inside the block in the notice of its fields."""
+    token = _PATH.set((*_PATH.get(), name))
+    try:
+        yield
+    finally:
+        _PATH.reset(token)
+
+
+@contextmanager
+def unknown_noted() -> Iterator[None]:
+    """Say once, after the block, which fields of a document were passed over.
+
+    A reader inside the reader of the whole document leaves it to that one.
     """
-    for key in fields:
-        if key not in allowed:
-            fail(
-                f"{subject} takes no {shown(key)}",
-                reason="unknown_field",
-                hint=f"{subject} takes {', '.join(allowed)}.",
-                field=shown(key),
-                allowed=list(allowed),
-            )
+    if _UNKNOWN.get() is not None:
+        yield
+        return
+    found: list[str] = []
+    token = _UNKNOWN.set(found)
+    try:
+        yield
+    finally:
+        _UNKNOWN.reset(token)
+    if found:
+        notify(UnknownField(fields=found))
+
+
+def note_unknown(fields: Mapping[str, Any], known: Collection[str]) -> None:
+    """Note the fields of an object that its reader does not know."""
+    path = _PATH.get()
+    names = [".".join((*path, shown(name))) for name in fields if name not in known]
+    if not names:
+        return
+    with unknown_noted():
+        found = _UNKNOWN.get()
+        assert found is not None  # unknown_noted has opened the list
+        found.extend(names)
 
 
 def required(
@@ -110,7 +139,8 @@ def within(path: str) -> Iterator[None]:
         Where the object is in its node or document (``"rainfall"``, ``"runoff"``).
     """
     try:
-        yield
+        with at(path):
+            yield
     except InvalidParameterError as exc:
         details = dict(exc.details)
         named = False

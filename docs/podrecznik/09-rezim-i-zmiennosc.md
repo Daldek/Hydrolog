@@ -40,7 +40,7 @@ podobne z roku na rok. Dzięki temu opady zimy i wywołany nimi odpływ roztopow
 
 <a id="spec-hydrological_year"></a>
 
-> **Rok hydrologiczny daty** · Hydrolog, wzór grupy B [`hydrological_year`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Rok hydrologiczny daty** · Statystyk, wzór grupy B [`hydrological_year`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
 > **Definicja:** Rok hydrologiczny daty: jej rok kalendarzowy, a dla listopada i grudnia rok następny. (źr. 1)
 >
@@ -56,7 +56,7 @@ podobne z roku na rok. Dzięki temu opady zimy i wywołany nimi odpływ roztopow
 >
 > 1. IMGW-PIB, public hydrological data: hydrologia_info_ogolne.txt (file of 2020-06-23), 'rok hydrologiczny 2016 to okres od 1.11.2015 r. do 31.10.2016 r.'; 'półrocze zimowe odpowiada okresowi 1.11.2015-30.04.2016, natomiast półrocze letnie - okresowi 1.05.2016-31.10.2016' <https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/dane_hydrologiczne/hydrologia_info_ogolne.txt>
 >
-> Funkcja `hydrolog.statistics._hydrological_year.hydrological_year`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
+> Funkcja `statystyk._hydrological_year.hydrological_year`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
 <!-- /spec:hydrological_year -->
 
@@ -70,7 +70,7 @@ kalendarzowego poprzedzającego jego nazwę:
 
 <a id="spec-hydrological_year_start"></a>
 
-> **Początek roku hydrologicznego** · Hydrolog, wzór grupy B [`hydrological_year_start`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Początek roku hydrologicznego** · Statystyk, wzór grupy B [`hydrological_year_start`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
 > **Definicja:** Pierwszy dzień roku hydrologicznego: 1 listopada roku kalendarzowego poprzedzającego rok jego nazwy. (źr. 1)
 >
@@ -86,7 +86,7 @@ kalendarzowego poprzedzającego jego nazwę:
 >
 > 1. IMGW-PIB, public hydrological data: hydrologia_info_ogolne.txt (file of 2020-06-23), 'rok hydrologiczny 2016 to okres od 1.11.2015 r. do 31.10.2016 r.'; 'półrocze zimowe odpowiada okresowi 1.11.2015-30.04.2016, natomiast półrocze letnie - okresowi 1.05.2016-31.10.2016' <https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/dane_hydrologiczne/hydrologia_info_ogolne.txt>
 >
-> Funkcja `hydrolog.statistics._hydrological_year.hydrological_year_start`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
+> Funkcja `statystyk._hydrological_year.hydrological_year_start`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
 <!-- /spec:hydrological_year_start -->
 
@@ -97,7 +97,7 @@ hydrologiczny 2016 ma 366 dni, choć zaczyna się w 2015 r.):
 
 <a id="spec-days_in_hydrological_year"></a>
 
-> **Liczba dni roku hydrologicznego** · Hydrolog, wzór grupy B [`days_in_hydrological_year`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Liczba dni roku hydrologicznego** · Statystyk, wzór grupy B [`days_in_hydrological_year`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
 > **Definicja:** Liczba dni kalendarzowych roku hydrologicznego: 366, gdy jego nazwa jest rokiem przestępnym, w przeciwnym razie 365. (źr. 1)
 >
@@ -107,7 +107,7 @@ hydrologiczny 2016 ma 366 dni, choć zaczyna się w 2015 r.):
 >
 > 1. IMGW-PIB, public hydrological data: hydrologia_info_ogolne.txt (file of 2020-06-23), 'rok hydrologiczny 2016 to okres od 1.11.2015 r. do 31.10.2016 r.'; 'półrocze zimowe odpowiada okresowi 1.11.2015-30.04.2016, natomiast półrocze letnie - okresowi 1.05.2016-31.10.2016' <https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/dane_hydrologiczne/hydrologia_info_ogolne.txt>
 >
-> Funkcja `hydrolog.statistics._hydrological_year.days_in_hydrological_year`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
+> Funkcja `statystyk._hydrological_year.days_in_hydrological_year`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
 <!-- /spec:days_in_hydrological_year -->
 
@@ -538,7 +538,7 @@ i Reed 1999; Hall i Blöschl 2018).
 
 <a id="spec-circular_mean"></a>
 
-> **Średni kierunek i koncentracja terminów na okręgach ich lat (Bayliss i Jones)** · Statystyk, specyfikacja [`circular_mean`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#circular_mean) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
+> **Średni kierunek i koncentracja terminów na okręgach ich lat (Bayliss i Jones)** · Statystyk, specyfikacja [`circular_mean`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#circular_mean) · wersja wzoru 2 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
 >
 > $$
 > \theta_i = \frac{2\pi t_i}{L_i},\quad \bar{x} = \frac{1}{n}\sum_i \cos\theta_i,\quad \bar{y} = \frac{1}{n}\sum_i \sin\theta_i,\quad f = \frac{\operatorname{atan2}(\bar{y}, \bar{x}) \bmod 2\pi}{2\pi},\quad r = \sqrt{\bar{x}^2 + \bar{y}^2}
@@ -716,7 +716,7 @@ Współczynniki dopasowuje się metodą najmniejszych kwadratów do wartości do
 
 <a id="spec-harmonic_fit"></a>
 
-> **Dopasowanie średniej i harmonik cyklu rocznego metodą najmniejszych kwadratów** · Statystyk, specyfikacja [`harmonic_fit`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#harmonic_fit) · wersja wzoru 1 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
+> **Dopasowanie średniej i harmonik cyklu rocznego metodą najmniejszych kwadratów** · Statystyk, specyfikacja [`harmonic_fit`](https://github.com/Daldek/Statystyk/blob/main/docs/FORMULAS.md#harmonic_fit) · wersja wzoru 2 · status: **sprawdzony tylko wyroczniami** (`oracle only`)
 >
 > $$
 > x(t) = A_0 + \sum_{k=1}^{K}\left(a_k \cos\frac{2\pi k t}{P} + b_k \sin\frac{2\pi k t}{P}\right),\quad C_k = \sqrt{a_k^2 + b_k^2},\quad d_k = \frac{(\operatorname{atan2}(b_k, a_k) \bmod 2\pi)\,P}{2\pi k} + 1

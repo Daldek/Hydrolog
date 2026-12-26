@@ -947,7 +947,6 @@ class TestSeriesDocuments:
         ("change", "reason"),
         [
             ({"step": "month"}, "invalid_value"),
-            ({"years": [2001]}, "unknown_field"),
             ({"dates": None}, "wrong_type"),
             ({"values": [1.0, "2", 3.0]}, "wrong_type"),
             ({"values": [1.0, True, 3.0]}, "wrong_type"),
@@ -1510,7 +1509,7 @@ class TestLoadRating:
     @pytest.mark.parametrize(
         ("header", "unit", "expected"),
         [
-            ("storage_m3 [dam3],outflow_m3s,stage_m", "dam3", "m3"),
+            ("storage_m3 [ha],outflow_m3s,stage_m", "ha", "m3"),
             ("storage_m3,outflow_m3s [m3/h],stage_m", "m3/h", "m3/s"),
             ("storage_m3,outflow_m3s,stage_m [l/s]", "l/s", "m"),
         ],

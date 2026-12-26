@@ -238,10 +238,10 @@ def test_the_series_document_takes_days_or_years_and_nothing_between():
     }
     assert list(check.iter_errors(days)) == []
     assert list(check.iter_errors(years)) == []
-    # Days need dates, years need their statistic, and a day's series has no years
+    # Days need dates and years their statistic; a field too many is passed over
     assert list(check.iter_errors({**days, "step": "year"}))
     assert list(check.iter_errors({k: v for k, v in years.items() if k != "statistic"}))
-    assert list(check.iter_errors({**days, "years": [2024]}))
+    assert list(check.iter_errors({**days, "years": [2024]})) == []
 
 
 def test_the_fixture_network_and_the_inline_example_obey_the_network_schema():
@@ -311,7 +311,6 @@ STORM = {"kind": "design", "total_mm": 30.0, "duration_min": 60.0}
 
 # documents that the schema and the loader both refuse: field names, types and counts
 REFUSED = {
-    "unknown top-level field": _stream(color="blue"),
     "no schema": _without_schema(_stream()),
     "null schema": _stream(schema=None),
     "other schema": _stream(schema="hydrolog-network/2"),
@@ -324,7 +323,6 @@ REFUSED = {
     "unknown type": _edited(0, type="river"),
     "bad id": _edited(0, id="a b"),
     "id too long": _edited(0, id="x" * 65),
-    "unknown field of a source": _edited(0, lag_min=10),
     "times without discharges": _edited(0, discharge_m3s=None),
     "column with inline discharges": _edited(0, value_column="A"),
     "a source with an upstream node": _edited(0, **{"from": ["R"]}),
@@ -332,18 +330,15 @@ REFUSED = {
     "a reach without a method": _edited(1, method=None),
     "an unknown method": _edited(1, method="kinematic"),
     "a reach without its parameter": _edited(1, lag_min=None),
-    "a parameter of another method": _edited(1, k_min=20),
     "a lag that is not positive": _edited(1, lag_min=0),
     "a reach with two upstream nodes": _edited(1, **{"from": ["A", "OUT"]}),
     "a reach without upstream nodes": _edited(1, **{"from": None}),
     "an upstream id twice": _edited(1, **{"from": ["A", "A"]}),
     "an upstream list that is a string": _edited(1, **{"from": "A"}),
-    "an outlet with a parameter": _edited(2, lag_min=10),
     "an outlet with two upstream nodes": _edited(2, **{"from": ["R", "A"]}),
     # the description and the position of a node, and of the network (ADR-0023)
     "a position beyond the grid": _edited(0, position={"x": 1001, "y": 0}),
     "a position without y": _edited(0, position={"x": 1}),
-    "a position with another key": _edited(0, position={"x": 0, "y": 0, "z": 0}),
     "a position with a fraction": _edited(0, position={"x": 0.5, "y": 0}),
     "a position that is a list": _edited(0, position=[0, 0]),
     "an empty description": _edited(0, description=""),
@@ -434,6 +429,12 @@ def test_the_network_schema_and_the_loader_accept_the_same_documents():
         _stream(
             rainfall={**STORM, "hietogram_type": "beta", "hyetograph_type": "beta"}
         ),
+        # a field the reader does not know is passed over (ADR-0090)
+        _stream(color="blue"),
+        _edited(0, lag_min=10),
+        _edited(1, k_min=20),
+        _edited(2, lag_min=10),
+        _edited(0, position={"x": 0, "y": 0, "z": 0}),
     ]
     for document in accepted:
         assert _violations(NETWORK_DOCUMENT, document) == []

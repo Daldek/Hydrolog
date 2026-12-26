@@ -125,7 +125,7 @@ liczy się z tylu dni, ile jest. Progi tych reguł podają ramki:
 >
 > **Definicja:** suma oznaczona jako opad zbiorczy zastępuje brakujące dni bezpośrednio ją poprzedzające, gdy wraz z jej własnym dniem jest ich mniej niż 5; suma miesięczna uwzględnia takie opady zbiorcze, gdy obejmują mniej niż 11 dni miesiąca (źr. 1)
 >
-> **Konwencja:** blok obejmujący początek miesiąca ocenia się według całej jego długości; opad zbiorczy wlicza się do miesiąca swojego dnia
+> **Konwencja:** blok obejmujący początek miesiąca albo początek analizowanych lat ocenia się według całej jego długości, a opad zbiorczy na początku szeregu nie zastępuje żadnego dnia; opad zbiorczy wlicza się do miesiąca, w którym leży dzień jego zapisu
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
@@ -1354,7 +1354,7 @@ opcją.
 
 <a id="spec-threshold_days"></a>
 
-> **Dzień FD, przymrozkowy, mroźny, gorący i upalny oraz noc tropikalna dla jednej doby** · Meteorolog, specyfikacja [`threshold_days`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#threshold_days) · wersja wzoru 1 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Dzień FD, przymrozkowy, mroźny, gorący i upalny oraz noc tropikalna dla jednej doby** · Meteorolog, specyfikacja [`threshold_days`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#threshold_days) · wersja wzoru 2 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > \mathrm{FD} = [T_{n} < T_f],\ \mathrm{FT} = [T_{n} < T_f][T_{x} > T_i],\ \mathrm{ID} = [T_{x} < T_i],\ \mathrm{SU} = [T_{x} > T_s],\ \mathrm{HD} = [T_{x} > T_h],\ \mathrm{TR} = [T_{n} > T_t]
@@ -1377,7 +1377,7 @@ opcją.
 > | Symbol | Wynik | Znaczenie | Jednostka | Zakres fizyczny |
 > |---|---|---|---|---|
 > | – | `frost` (ciąg) | 1 w dniu FD | – | [0; 1] |
-> | – | `freeze_thaw` (ciąg) | 1 w dniu przymrozkowym; NaN, gdy brakuje którejkolwiek z obu temperatur | – | [0; 1] |
+> | – | `freeze_thaw` (ciąg) | 1 w dniu przymrozkowym; 0, gdy wyklucza go jedna z temperatur, a NaN, gdy rozstrzyga ta, której brakuje | – | [0; 1] |
 > | – | `ice` (ciąg) | 1 w dniu mroźnym | – | [0; 1] |
 > | – | `summer` (ciąg) | 1 w dniu gorącym | – | [0; 1] |
 > | – | `hot` (ciąg) | 1 w dniu upalnym | – | [0; 1] |
@@ -1393,7 +1393,7 @@ opcją.
 >
 > - nierówności ostre jak w ETCCDI: dzień dokładnie na progu nie jest żadnym z tych dni; roczniki IMGW-PIB liczą Tmin <= 0 oraz Tmax >= 25 lub 30 °C
 > - dzień przymrozkowy (ang. freeze-thaw day) to „dzień przymrozkowy” w rozumieniu Słownika meteorologicznego i norm IMGW-PIB (PRZYMROZKI); dzień z ujemną temperaturą minimalną (ang. frost day) to FD
-> - wskaźnik ma wartość brakującą (NaN) tam, gdzie brakuje potrzebnej mu temperatury; funkcja dla serii zwraca serię samych braków dla wskaźnika, którego temperatury nie ma
+> - wskaźnik ma wartość brakującą (NaN) tam, gdzie brakuje potrzebnej mu temperatury; doba, której Tmin nie jest niższa od Tf albo Tmax nie jest wyższa od Ti, nie jest dniem przymrozkowym bez względu na drugą temperaturę, więc z powodu braku Tmax żaden miesiąc nie ma więcej dni przymrozkowych niż dni FD; funkcja dla serii zwraca serię samych braków dla wskaźnika, którego temperatury nie ma
 >
 > **Zgodność z obserwacjami według źródeł:** brak: klasyfikacja doby
 >

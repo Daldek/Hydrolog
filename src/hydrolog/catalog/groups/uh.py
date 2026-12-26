@@ -137,7 +137,7 @@ COMMANDS: tuple[Command, ...] = (
             },
         ),
         examples=({"area_km2": 45.3, "tc_min": 90.0, "timestep_min": 5.0},),
-        computation_version=1,
+        computation_version=2,
     ),
     Command(
         name="uh nash",

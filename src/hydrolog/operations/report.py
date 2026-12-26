@@ -28,6 +28,7 @@ from szkarpawa import (
     refuse_input_as_output,
 )
 
+from hydrolog._field_names import PresentName
 from hydrolog._former_names import takes_former_names
 from hydrolog._warnings import UnknownHyetographType
 from hydrolog.exceptions import InvalidParameterError, OutputError
@@ -97,6 +98,8 @@ class ReportResult(JsonResultMixin):
     runoff_coefficient: float
     cn_used: float
     markdown: str | None = None
+
+    peak_discharge_m3_per_s = PresentName("peak_discharge_m3s")
 
 
 # --- inputs of the report generator ---------------------------------------------------

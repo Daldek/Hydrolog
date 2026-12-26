@@ -53,6 +53,7 @@ import numpy as np
 from numpy.typing import NDArray
 from szkarpawa.nogat_formulas import FormulaSpec, Source, TierBSpec, convert
 
+from hydrolog._field_names import PresentName
 from hydrolog._warnings import (
     AccuracyLimit,
     DiffusionDominated,
@@ -286,6 +287,8 @@ class MuskingumCungeReach(Reach):
     """
 
     model = "muskingum-cunge"
+
+    reference_discharge_m3_per_s = PresentName("reference_discharge_m3s")
 
     def __init__(
         self,
