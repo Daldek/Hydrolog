@@ -1926,6 +1926,16 @@ class TestUnitHydrographs:
         with pytest.raises(InvalidParameterError):
             ops.uh_snyder(area_km2=45.3, length_km=0.0, centroid_length_km=1.0)
 
+    def test_snyder_a_centroid_beyond_the_stream_is_refused_on_its_option(self):
+        """Lc runs along L (KZGW 2017, p. 90), as for the method of Lutz."""
+        with pytest.raises(InvalidParameterError) as caught:
+            ops.uh_snyder(area_km2=50.0, length_km=5.0, centroid_length_km=15.0)
+        details = caught.value.details
+        assert (details["option"], details["constraint"]) == (
+            "centroid_length_km",
+            "centroid_within_length",
+        )
+
     def test_snyder_coefficients_outside_their_ranges_are_noticed(self):
         """Ct outside 1.35-1.65 and Cp outside 0.4-0.8 (SI)."""
         _, notices = unwrap(

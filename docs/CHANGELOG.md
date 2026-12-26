@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+A patch for floods routed over a base flow. **After the upgrade, compute again** each result that came from:
+
+- `route muskingum-cunge`, or `route network` with a reach of that method, for an inflow that has a steady flow above 5 % of its peak, a recession or a smaller wave before the flood, when the flood rises in fewer than ten time steps. A result with the notice `timestep_refined`, and a flood of one storm that starts from zero, stay as they were.
+- a `route` command with `--initial-outflow-m3-per-s` above the peak of the inflow, if its length matters: the ordinates it has are right.
+
+### Fixed
+
+- **`route muskingum-cunge` counts the rise of a flood over its base flow.** NRCS asks for ten steps on the rise from 5 % of the peak; a steady flow above 5 % of the peak, or a recession before the flood, counted as a part of the rise, so a coarse step was not divided. A flood of 10 to 100 m³/s that rises in two steps of 60 min left a reach of 7.2 km with 94.2 instead of 87.1 m³/s (8 % too high) when ten hours of base flow stood before it. Releases from 0.8.0 to 0.18.0 are affected.
+- **An element that only empties ends when its outflow is 0.1 % of the first one**, not of the inflow: with an inflow of zero the result had 100 steps too many and the false warning `tail_truncated`.
+- **Snyder's unit hydrograph refuses a centroid length above the length of the stream** (`centroid_within_length`), as Lutz's does: both run along the same stream, so one of the two is wrong or they were exchanged. `uh snyder`, `hydrograph generate`, `report generate` and `route network`.
+- `computation_version` 8 of the six commands of `route` that move water, 4 of `uh snyder`, 7 of `hydrograph generate` and `report generate`.
+
 ## [0.18.0] - 2026-12-26
 
 ### Names of options: one convention (Nogat AGI §3, DEV-8.2)

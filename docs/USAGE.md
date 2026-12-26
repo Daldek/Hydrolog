@@ -400,9 +400,10 @@ of two groups: a channel section (`--manning-n` with `--bottom-width-m` and `--s
 (`--celerity-m-per-s` with `--top-width-m`, for example from a hydraulic model); both groups
 (`details.reason` `one_of`) or neither (`missing_option`) is an error. The steps are those of NRCS,
 `dx_c = (c dt + Q / (T S0 c)) / 2`, changed so that every weight stays non-negative (notice
-`subreaches_adjusted`; `substeps_added` when the time step has to be divided). A hydrograph that
-rises from 5 % of its peak to the peak in fewer than 10 steps is interpolated to a shorter step
-(`timestep_refined`). Every step inside the non-negative window meets the accuracy limit of
+`subreaches_adjusted`; `substeps_added` when the time step has to be divided). A flood that
+rises to its peak in fewer than 10 steps, counted from 5 % of the way up from the discharge
+before it, is interpolated to a shorter step (`timestep_refined`). Every step inside the
+non-negative window meets the accuracy limit of
 NEH-630, so `accuracy_limit` only reports that the NRCS step was beyond it and was replaced. A
 reach for which no division of the reach or of the step gives non-negative weights (typically
 its diffusion length `D = Q / (T S0 c)` is long against `c dt`: a flat, short or narrow reach)

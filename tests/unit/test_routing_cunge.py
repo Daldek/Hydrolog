@@ -336,6 +336,10 @@ class TestRiseTime:
             ([10, 8, 5], 0),  # a hydrograph that starts at its peak has no rise
             ([0, 1, 2, 3, 4, 5], 5),  # still rising at the last ordinate
             ([0, 0, 0], 0),  # no flow at all
+            ([10] * 10 + [55, 100, 55, 10], 2),  # a base flow adds no steps
+            ([60, 40, 20, 10, 55, 100, 55], 2),  # nor does a recession
+            ([100, 99, 99.5, 50], 0),  # a rise within 5 % of the peak is no flood
+            ([10, 10, 10], 0),  # a steady flow
         ],
     )
     def test_the_steps_from_five_percent_of_the_peak_to_the_peak(self, values, steps):
@@ -761,3 +765,20 @@ class TestParameters:
             result.parameters["grid_reynolds_number"]
             < result.parameters["grid_reynolds_limit"]
         )
+
+
+def test_a_base_flow_before_the_flood_leaves_the_routed_peak():
+    """Ten hours of steady flow before a flood are no part of its rise of two steps."""
+    reach = MuskingumCungeReach(
+        length_km=7.2,
+        slope_m_per_m=0.001,
+        celerity_m_per_s=2.0,
+        top_width_m=50.0,
+        reference_discharge_m3s=100.0,
+    )
+    flood = [10.0, 55.0, 100.0, 55.0, 10.0]
+    alone = reach.route(Hydrograph.from_step(flood, 60.0))
+    after_base_flow = reach.route(Hydrograph.from_step([10.0] * 10 + flood, 60.0))
+    assert after_base_flow.outflow.peak_discharge_m3s == pytest.approx(
+        alone.outflow.peak_discharge_m3s, rel=1e-12
+    )

@@ -59,7 +59,7 @@ dopóki odpływ się nie ustali (uwaga `tail_extended`; gdy to się nie udaje �
 
 > **Wydłużenie osi czasu transformacji fali po końcu dopływu** · Hydrolog, wzór grupy B [`routing_tail`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
-> **Definicja:** najkrótsze wydłużenie osi czasu, przy utrzymanym ostatnim dopływie, po którym odpływ różni się od końcowego dopływu najwyżej o tolerancję (względem kulminacji dopływu), a woda zmagazynowana ponad ilość w stanie ustalonym nie przekracza tolerancji objętości dopływu (albo nadwyżki, z którą element startował, gdy jest ona większa); wydłużenie wynosi najwyżej dziesięciokrotność czasu trwania dopływu i co najmniej minimalną liczbę kroków (źr. 1)
+> **Definicja:** najkrótsze wydłużenie osi czasu, przy utrzymanym ostatnim dopływie, po którym odpływ różni się od końcowego dopływu najwyżej o tolerancję (względem kulminacji dopływu albo pierwszego odpływu, gdy jest on większy), a woda zmagazynowana ponad ilość w stanie ustalonym nie przekracza tolerancji objętości dopływu (albo nadwyżki, z którą element startował, gdy jest ona większa); wydłużenie wynosi najwyżej dziesięciokrotność czasu trwania dopływu i co najmniej minimalną liczbę kroków (źr. 1)
 >
 > **Konwencja:** dopływ po jego ostatniej rzędnej jest równy ostatniej wartości; odpływ, który nie ustalił się do osiągnięcia limitu, daje ostrzeżenie `tail_truncated`
 >
@@ -660,9 +660,9 @@ gałąź Hydrolog zagęszcza krokami pośrednimi (uwaga `timestep_refined`):
 
 > **Czas wznoszenia fali w metodzie Muskingum-Cunge** · Hydrolog, wzór grupy B [`muskingum_cunge_rise`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
 >
-> **Definicja:** liczba kroków od rzędnej poprzedzającej pierwszą rzędną powyżej 5 % kulminacji dopływu do pierwszej kulminacji wynoszącej co najmniej połowę kulminacji dopływu; wznoszenie trwające od 1 do 9 kroków powoduje podział każdego kroku siatki na ceil(10 / wznoszenie) jednakowych podkroków (co najwyżej 100), przy dopływie liniowym między rzędnymi (uwaga `timestep_refined`) (źr. 1)
+> **Definicja:** liczba kroków od ostatniej rzędnej leżącej nie wyżej niż 5 % drogi od podstawy, czyli najmniejszego dopływu przed falą, do największego dopływu, do pierwszego lokalnego maksimum, które wznosi się co najmniej o połowę największego wzniesienia; wznoszenie trwające od 1 do 9 kroków powoduje podział każdego kroku siatki na ceil(10 / wznoszenie) jednakowych podkroków (co najwyżej 100), przy dopływie liniowym między rzędnymi (uwaga `timestep_refined`) (źr. 1)
 >
-> **Konwencja:** NEH 630 ponownie interpoluje hydrogram do dokładnie 10 przedziałów na wznoszeniu; Hydrolog dzieli krok na całkowitą liczbę podkroków, dając 10 przedziałów lub więcej, i zachowuje oryginalne rzędne; zbiorniki odcinka bez siatki są ścisłe przy każdym kroku i nie są zagęszczane
+> **Konwencja:** NEH 630 ponownie interpoluje hydrogram do dokładnie 10 przedziałów na wznoszeniu; Hydrolog dzieli krok na całkowitą liczbę podkroków, dając 10 przedziałów lub więcej, i zachowuje oryginalne rzędne; fale NEH zaczynają się od zera i wtedy 5 % drogi od podstawy to 5 % kulminacji: przy przepływie bazowym liczy się sama fala, a wzniesienie w granicach 5 % kulminacji falą nie jest; zbiorniki odcinka bez siatki są ścisłe przy każdym kroku i nie są zagęszczane
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
