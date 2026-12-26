@@ -53,7 +53,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Names of options: one convention (Nogat AGI §3, DEV-8.2)
 
-- `computation_version` rises by one for the 20 commands whose errors have another `details.reason` than in 0.18.1 (`cn lookup`, `cn range`, `hydrograph generate`, `report generate`, `hydrometrics rating-curve`, `water-level-zones`, `precip areal`, `scs effective`, `stats characteristic`, `low-flow`, `low-flow-sequences`, `runoff-volume`, the seven of `tc` and `uh scs`).
+- `computation_version` rises by one for 20 commands without a change of a result or of a refusal: what they computed with 0.18.1 stays right. A program that compares the numbers computes them once more and gets the same values (`cn lookup`, `cn range`, `hydrograph generate`, `report generate`, `hydrometrics rating-curve`, `water-level-zones`, `precip areal`, `scs effective`, `stats characteristic`, `low-flow`, `low-flow-sequences`, `runoff-volume`, the seven of `tc` and `uh scs`).
 - No result changes: every value of the reference corpus is the one recorded before.
 
 ### Names of fields: read by the old and the new ones ([ADR-0090](decisions/0090-documents-are-open-and-read-by-both-names.md), Nogat DAT)
