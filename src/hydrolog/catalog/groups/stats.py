@@ -675,16 +675,16 @@ COMMANDS: tuple[Command, ...] = (
                 name="threshold",
                 type="number",
                 description_pl=(
-                    "Próg niżówkowy w jednostce szeregu (np. m³/s), dodatni; dni z "
-                    "wartością poniżej progu tworzą niżówkę. Tylko z "
-                    "`threshold_method` value."
+                    "Próg niżówkowy w jednostce szeregu (np. m³/s): dla przepływu "
+                    "dodatni, dla stanu wody dowolny; dni z wartością poniżej progu "
+                    "tworzą niżówkę. Tylko z `threshold_method` value."
                 ),
                 description=(
-                    "Low-flow threshold in the unit of the series (e.g. m³/s), "
-                    "positive; days with a value below it make up a low-flow event. "
-                    "Only with `threshold_method` value."
+                    "Low-flow threshold in the unit of the series (e.g. m³/s): "
+                    "positive for a discharge, any number for a stage; days with a "
+                    "value below it make up a low-flow event. Only with "
+                    "`threshold_method` value."
                 ),
-                exclusive_minimum=0,
             ),
             Option(
                 name="threshold_method",

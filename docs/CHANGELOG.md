@@ -94,6 +94,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `stats low-flow-sequences` with `parameter` H takes a `threshold` of 0 or below: a stage may lie below the gauge zero. A discharge must
+  still be positive.
 - The refusal of open years without a value reads `from 2030`, not `2030 to None` (`stats`, `hydrometrics rating-curve`), and the least
   `bin_width` that `hydrometrics water-level-zones` names in a refusal is accepted.
 - `uh snyder` gives the notice `outside_unverified_range` for a `--rainfall-duration-min` above the lag: Snyder's correction is of durations near tL / 5.5, and at a Cp of 0.8 the time base even ends before the peak from about 12 lags on. The numbers stay as they were. `computation_version` rises.

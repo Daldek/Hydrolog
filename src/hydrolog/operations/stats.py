@@ -884,6 +884,7 @@ def _low_flow_threshold(
     series: Series,
     threshold: float | None,
     threshold_method: str,
+    parameter: str,
     exceedance_percent: float,
     min_year_days: int,
 ) -> tuple[float, list[int] | None, list[Notice]]:
@@ -903,9 +904,11 @@ def _low_flow_threshold(
                     "exceedance to take it from the series."
                 ),
             )
-        if not (math.isfinite(threshold) and threshold > 0):
+        # a stage may lie at or below the gauge zero
+        if not math.isfinite(threshold) or (parameter == "Q" and threshold <= 0):
+            wanted = "a positive" if parameter == "Q" else "a finite"
             raise InvalidParameterError(
-                f"Option 'threshold': must be a positive number, got {threshold!r}",
+                f"Option 'threshold': must be {wanted} number, got {threshold!r}",
                 details={
                     "option": "threshold",
                     "reason": "out_of_range",
@@ -972,8 +975,8 @@ def stats_low_flow_sequences(
     date_column : str, optional
         Column of ``input_file`` with the dates.
     threshold : float, optional
-        Threshold, positive, in the unit of the series; required with
-        ``threshold_method="value"`` and only with it.
+        Threshold in the unit of the series, positive for a discharge, any number for
+        a stage; required with ``threshold_method="value"`` and only with it.
     threshold_method : {"value", "mean_annual_minimum", "exceedance"}, optional
         Where the threshold comes from, by default ``"value"``.
     exceedance_percent : float, optional
@@ -1013,8 +1016,8 @@ def stats_low_flow_sequences(
     Raises
     ------
     InvalidParameterError
-        If the series options are inconsistent, ``threshold`` is missing or not
-        positive, a choice is not allowed, ``threshold`` or ``exceedance_percent`` is
+        If the series options are inconsistent, ``threshold`` is missing or no positive
+        discharge, a choice is not allowed, ``threshold`` or ``exceedance_percent`` is
         given with another method (``details.reason`` ``not_applicable``),
         ``exceedance_percent`` is not in (0, 100), ``min_duration_days`` is below 1,
         ``max_gap_days`` below 0, ``years`` not one period or a value is no
@@ -1066,6 +1069,7 @@ def stats_low_flow_sequences(
         series,
         threshold,
         threshold_method,
+        parameter,
         exceedance_percent,
         min_year_days,
     )
@@ -1076,8 +1080,7 @@ def stats_low_flow_sequences(
                 np.array([level]), series.declared_unit, series.unit, option="threshold"
             )[0]
         )
-    # A threshold from the series is a value of it: a stage may lie at or below the
-    # gauge zero and a discharge be 0 where the river runs dry.
+    # A threshold from the series may be a discharge of 0 where the river runs dry.
     found = LowFlowAnalysis(series.values, dates_array).detect_sequences(
         threshold=level,
         min_duration_days=min_duration_days,
