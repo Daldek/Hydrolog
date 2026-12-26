@@ -125,7 +125,7 @@ liczy się z tylu dni, ile jest. Progi tych reguł podają ramki:
 >
 > **Definicja:** suma oznaczona jako opad zbiorczy zastępuje brakujące dni bezpośrednio ją poprzedzające, gdy wraz z jej własnym dniem jest ich mniej niż 5; suma miesięczna uwzględnia takie opady zbiorcze, gdy obejmują mniej niż 11 dni miesiąca (źr. 1)
 >
-> **Konwencja:** blok obejmujący początek miesiąca ocenia się według całej jego długości; opad zbiorczy wlicza się do miesiąca, w którym leży dzień jego zapisu
+> **Konwencja:** blok obejmujący początek miesiąca albo początek analizowanych lat ocenia się według całej jego długości, a opad zbiorczy na początku szeregu nie zastępuje żadnego dnia; opad zbiorczy wlicza się do miesiąca, w którym leży dzień jego zapisu
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
@@ -1102,7 +1102,7 @@ McKee 1997; Naresh Kumar i in. 2009).
 >
 > **Definicja:** k-miesięczna suma danego miesiąca to suma sum miesięcznych k miesięcy, które się w nim kończą; nie ma jej, jeśli choć jedna z k sum jest nieznana; sumy każdego miesiąca kalendarzowego z okresu odniesienia są dopasowywane (`spi_gamma_fit`), gdy są znane w co najmniej 80 % jego lat, wliczając lata bez danych (źr. 1)
 >
-> **Konwencja:** k-miesięczne sumy okresu odniesienia pozostają w obrębie jego lat (climate_indices 3.2.0 pozwala sumom jego pierwszych k - 1 miesięcy sięgać przed ten okres); każdy analizowany miesiąc otrzymuje SPI własnej sumy według dopasowania dla swojego miesiąca kalendarzowego; miesiąc, którego sum dopasowanie nie przyjmuje, nie ma SPI (komunikat `spi_not_fitted`)
+> **Konwencja:** k-miesięczne sumy okresu odniesienia pozostają w obrębie jego lat (climate_indices 3.2.0 pozwala sumom jego pierwszych k - 1 miesięcy sięgać przed ten okres), więc ten sam okres daje w każdym szeregu te same dopasowania; suma analizowanego miesiąca obejmuje też miesiące szeregu sprzed pierwszego analizowanego roku, a miesiąc otrzymuje SPI tej sumy według dopasowania dla swojego miesiąca kalendarzowego; miesiąc, którego sum dopasowanie nie przyjmuje, nie ma SPI (komunikat `spi_not_fitted`)
 >
 > **Stałe**
 >
