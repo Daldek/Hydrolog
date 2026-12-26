@@ -1,6 +1,6 @@
 {
   "command": "route lag",
-  "computation_version": 8,
+  "computation_version": 9,
   "cases": [
     {
       "name": "example-1",

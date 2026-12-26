@@ -89,6 +89,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`route muskingum-cunge` counts the rise of a flood over its base flow.** NRCS asks for ten steps on the rise from 5 % of the peak; a steady flow above 5 % of the peak, or a recession before the flood, counted as a part of the rise, so a coarse step was not divided (`timestep_refined`): a flood of 10 to 100 m³/s that rises in two steps of 60 min left a reach of 7.2 km with 94.2 instead of 87.1 m³/s (8 % too high) when ten hours of base flow stood before it. A hydrograph that starts from zero, as those of a storm do, keeps its result unless a smaller wave runs before its flood. `route network` with such reaches too. Releases up to 0.18.0 are affected.
+- **An element that only empties (`route`, `--initial-outflow-m3-per-s` above the inflow) ends when its outflow is 0.1 % of the first one**, not of the inflow: with an inflow of zero the result had 100 steps too many and the false warning `tail_truncated`.
+- **Snyder's unit hydrograph refuses a centroid length above the length of the stream** (`centroid_within_length`), as Lutz's does: both run along the same stream. `uh snyder`, `hydrograph generate`, `report generate` and `route network`.
+- `calculate_weighted_cn` refuses an area that is not a finite number; it gave NaN.
+- A Muskingum reach with K next to half a time step more than whole steps is no longer refused by a rounding.
+- The widths W50 and W75 of Snyder's method are of the US Army Corps of Engineers (1959), and the gamma curve does not go through them; the weighted CN says when it departs from the weighted runoff (NEH 630-10).
+- `computation_version` rises for the six commands of `route` that move water, `uh snyder`, `hydrograph generate` and `report generate`.
 - **A pluvio-nival regime (type 5) needs a summer month of at least the mean flow.** A steady river of a spring of 1.04 and a summer of 0.99 was type 5 without any summer flood; it is type 1 now. The threshold of 100 % is Hydrolog's reading, as the 0.95 of "nearly equal" is: the sources ask it of type 4 only. It decides only for a spring below 1.053. `formula_version` 2 of `dynowska_regime_type`, `computation_version` 7 of `stats regime`.
 - **An Euler II storm of a curve whose later step holds more rain than its first is refused** (`peak_not_first`): 5, 12 and 15 mm in 5, 10 and 15 min gave the peak of 5 mm beside a block of 7 mm. No atlas has such a curve; correct the depths. `computation_version` 5 of `precip hyetograph`, 8 of `hydrograph generate`, `report generate` and `route network`.
 - `rating_curve_plausibility` refuses an H0 at or above every level, which it called plausible. The curves that `hydrometrics rating-curve` fits have none.

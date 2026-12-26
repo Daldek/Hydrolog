@@ -571,3 +571,11 @@ class TestParameters:
 
     def test_numpy_integers_are_whole_numbers(self):
         assert MuskingumReach(60.0, 0.2, subreaches=np.int64(6)).subreaches == 6
+
+
+def test_a_window_open_by_its_rounding_alone_gives_the_sub_reaches_inside_it():
+    """K / dt a hair below 1.5 rounds down to 1, where the window holds only 2."""
+    reach = MuskingumReach(k_min=90.0 - 1e-9, x=1.0 / 3.0 + 5.04e-10)
+    assert subreach_window(reach.k_min, reach.x, 60.0) == (2, 2)
+    result = reach.route(Hydrograph.from_step([1.0, 5.0, 2.0], 60.0))
+    assert result.parameters["subreaches"] == 2

@@ -596,7 +596,7 @@ step_share = "Największy zalecany stosunek kroku czasowego do czasu do kulminac
 steps_representable = "float64 przedstawia tlag, Tp, podkrok i kulminacje jako liczby znormalizowane, podkroków jest najwyżej 2**53, a siatki kroku i podkroku mają każda najwyżej milion rzędnych"
 
 [formulas.snyder]
-en_sha256 = "1c7930cb8032f513f102e5df07cdee1eb696ab063ce33633bd7dd7982f022ef2"
+en_sha256 = "c6239fd999aa87360725eba29a5e02e31e9eb78de091575cee8c45156c02c7f5"
 title = "Syntetyczny hydrogram jednostkowy Snydera: czas opóźnienia, kulminacja, czas podstawy i szerokości"
 validation = "Snyder (1938) wyprowadził zależności dla zlewni w Appalachach o powierzchni od 10 do 10 000 mil kwadratowych (Chow i in. 1988 za notatkami Rajagopalana, s. 76); Ct i Cp są regionalne i najlepiej wyznaczać je przez kalibrację (HEC-HMS); źródła nie podają żadnej statystyki błędu"
 conventions = [
@@ -604,7 +604,7 @@ conventions = [
     "kulminacje w m³/s na mm odpływu: 0,275 i 0,556 na mm to wartości 2,75 i 5,56 na cm u Chowa (KZGW 2017, wzory 6.7 i 6.11)",
     "czasy liczone od początku opadu jednostkowego, podawane w min: czas opóźnienia tL to tp Snydera w HEC-HMS i u Chowa, czas do kulminacji to tp według KZGW, tp = tL + tD / 2 dla D = tD oraz tpR = tLR + D / 2 dla innego D",
     "tb to podstawa trójkąta o wierzchołku qpR i objętości 1 mm (KZGW 2017, wzór 6.11; C3 / qpR u Chowa), a nie koniec krzywej z `snyder_shape`",
-    "szerokości według Chowa i in. (1988), z qpR na jednostkę powierzchni, ze współczynnikami Snydera 770 i 440 przeliczonymi dokładnie z ft³/s na mi² i cal (1 / 2323,2 m³/s na km² i mm, tabela jednostek): 0,17829 i 0,10188; wartości SI Chowa 2,14 i 1,22 na cm są ich zaokrągleniami (0,17800 i 0,10148 na mm, mniejsze o 0,2 % i 0,4 %)",
+    "szerokości według Chowa i in. (1988), z qpR na jednostkę powierzchni, ze współczynnikami 770 i 440 Korpusu Inżynieryjnego armii USA (1959) przeliczonymi dokładnie z ft³/s na mi² i cal (1 / 2323,2 m³/s na km² i mm, tabela jednostek): 0,17829 i 0,10188; wartości SI Chowa 2,14 i 1,22 na cm są ich zaokrągleniami (0,17800 i 0,10148 na mm, mniejsze o 0,2 % i 0,4 %)",
     "L to długość cieku głównego od przekroju zamykającego do działu wodnego, Lc — długość wzdłuż niego do punktu najbliższego środkowi ciężkości zlewni (KZGW 2017, s. 90)",
 ]
 assumptions = [
@@ -642,10 +642,11 @@ width_75 = "Współczynnik szerokości hydrogramu na wysokości trzech czwartych
 width_exponent = "Wykładnik kulminacji na jednostkę powierzchni w zależności na szerokości"
 
 [formulas.snyder.constraints]
+centroid_within_length = "Lc <= L: obie długości mierzy się wzdłuż cieku głównego od przekroju zamykającego, Lc do jego punktu najbliższego środkowi ciężkości zlewni, L do działu wodnego"
 representable = "float64 przedstawia czas opóźnienia, kulminacje, czas podstawy i szerokości jako liczby znormalizowane"
 
 [formulas.snyder_shape]
-en_sha256 = "d76adc8881fbe87e3719862249e952ae5d718b28ae9476f95c6d98dd788e3fc5"
+en_sha256 = "c9bbce5e4e3a8ab4a7ed8e47820513f96dd030803188e727f7ae3aea2ec1ea2c"
 title = "Hydrogram jednostkowy Snydera jako krzywa gamma o objętości 1 mm przechodząca przez kulminację"
 validation = "brak: metoda Snydera daje kulminację, szerokości i czas podstawy, a nie krzywą (KZGW 2017, rys. 6.1; HEC-HMS dopasowuje zamiast tego hydrogram jednostkowy Clarka); Asquith i Roussel (2007) podają krzywą i jej objętość"
 conventions = [
@@ -654,7 +655,7 @@ conventions = [
     "`SnyderUH` przyjmuje tpR i qpR ze specyfikacji `snyder` dla danego czasu trwania, a T, jeśli nie zostało podane, w chwili, w której krzywa osiąga 99,99 % swojej objętości, T = tpR P^-1(K + 1; 0,9999) / K, gdzie P to regularyzowana dolna niekompletna funkcja gamma",
 ]
 assumptions = [
-    "kształt hydrogramu jednostkowego między punktami wyznaczonymi metodą Snydera to krzywa gamma; KZGW 2017, przykład 6.1, łączy je odcinkami prostymi (jego tab. 6.1, kulminacja niższa o 6,9 %)",
+    "kształt hydrogramu jednostkowego to krzywa gamma przechodząca przez kulminację; nie przechodzi ona przez tb ani przez szerokości W50 i W75 z metody Snydera; KZGW 2017, przykład 6.1, łączy je odcinkami prostymi (jego tab. 6.1, kulminacja niższa o 6,9 %)",
 ]
 
 [formulas.snyder_shape.variables]
@@ -3193,10 +3194,10 @@ si = "Wskaźnik: 0 dla równych miesięcy, 11/6 dla jednego miesiąca z opadem"
 a_positive_total = "suma dwunastu miesięcy jest dodatnia"
 
 [rules.weighted_cn]
-en_sha256 = "68175470053f85d97a7c34ee622ff14945e2367d5cbaaddaea588e96c679ddf0"
+en_sha256 = "7e6ff32b3ca50e88776b294278ea87049bf32206b4a3e22563a3a21d4d4ad9b4"
 title = "Liczba CN ważona powierzchnią"
 definition = "CN_w = sum(A_j CN_j) / sum(A_j), średnia ważona powierzchnią liczb CN części zlewni"
-convention = "powierzchnie lub udziały w dowolnej, ale jednej jednostce; część o zerowej powierzchni nie wnosi nic"
+convention = "powierzchnie lub udziały w dowolnej, ale jednej jednostce; część o zerowej powierzchni nie wnosi nic; gdy CN części bardzo się różnią, odpływ ze średniego CN jest mniejszy albo większy od średniej ich odpływów, zależnie od wielkości opadu (NEH 630-10, s. 10-11 i przykład 10-5), a poprawna jest ta średnia: takie części należy liczyć osobno"
 
 [rules.hydrograph_volume]
 en_sha256 = "902748c6ef83042920db2aa1f919ceb4ea3de89d22253a104c98aa152b43a1e7"
@@ -3223,9 +3224,9 @@ definition = "odpływ w chwili pierwszej rzędnej: podany odpływ początkowy, a
 convention = "stan ustalony na początku (tak samo HEC-HMS: stan początkowy odcinka wyznacza jego dopływ); podany odpływ początkowy jest skończony i nieujemny"
 
 [rules.routing_tail]
-en_sha256 = "dcae128c1aad4a9ec7e4af206d78ba1261b11b12755cb0a9f4d5640550a9282b"
+en_sha256 = "9197c050d99e64a5d8656a2c27e3761a08ae82cb43649bb32f72dec0ddaf9e2b"
 title = "Wydłużenie osi czasu transformacji fali po końcu dopływu"
-definition = "najkrótsze wydłużenie osi czasu, przy utrzymanym ostatnim dopływie, po którym odpływ różni się od końcowego dopływu najwyżej o tolerancję (względem kulminacji dopływu), a woda zmagazynowana ponad ilość w stanie ustalonym nie przekracza tolerancji objętości dopływu (albo nadwyżki, z którą element startował, gdy jest ona większa); wydłużenie wynosi najwyżej dziesięciokrotność czasu trwania dopływu i co najmniej minimalną liczbę kroków"
+definition = "najkrótsze wydłużenie osi czasu, przy utrzymanym ostatnim dopływie, po którym odpływ różni się od końcowego dopływu najwyżej o tolerancję (względem kulminacji dopływu albo pierwszego odpływu, gdy jest on większy), a woda zmagazynowana ponad ilość w stanie ustalonym nie przekracza tolerancji objętości dopływu (albo nadwyżki, z którą element startował, gdy jest ona większa); wydłużenie wynosi najwyżej dziesięciokrotność czasu trwania dopływu i co najmniej minimalną liczbę kroków"
 convention = "dopływ po jego ostatniej rzędnej jest równy ostatniej wartości; odpływ, który nie ustalił się do osiągnięcia limitu, daje ostrzeżenie `tail_truncated`"
 
 [rules.routing_tail.constants]
@@ -3251,10 +3252,10 @@ definition = "stała retencji jednego zbiornika wyznaczona z długości L odcink
 convention = "K podaje się wprost albo wyznacza z L i c, nigdy oba naraz (`details.reason` `one_of`); Kalinin i Milukow przyjmują n jako L podzielone przez długość charakterystyczną Q / (T S0 c)"
 
 [rules.muskingum_cunge_rise]
-en_sha256 = "b15858da0ecf54e6da325b3f95b1e04e6acb144ea99250b52680974855bbb138"
+en_sha256 = "a7008480b9dac2121d5989477a70609cbb38c1230f4ec68f633fa43d9dbca230"
 title = "Czas wznoszenia fali w metodzie Muskingum-Cunge"
-definition = "liczba kroków od rzędnej poprzedzającej pierwszą rzędną powyżej 5 % kulminacji dopływu do pierwszego lokalnego maksimum, które sięga co najmniej połowy tej kulminacji; wznoszenie trwające od 1 do 9 kroków powoduje podział każdego kroku siatki na ceil(10 / wznoszenie) jednakowych podkroków (co najwyżej 100), przy dopływie liniowym między rzędnymi (uwaga `timestep_refined`)"
-convention = "NEH 630 ponownie interpoluje hydrogram do dokładnie 10 przedziałów na wznoszeniu; Hydrolog dzieli krok na całkowitą liczbę podkroków, dając 10 przedziałów lub więcej, i zachowuje oryginalne rzędne; zbiorniki odcinka bez siatki są ścisłe przy każdym kroku i nie są zagęszczane"
+definition = "liczba kroków od ostatniej rzędnej leżącej nie wyżej niż 5 % drogi od podstawy, czyli najmniejszego dopływu przed falą, do największego dopływu, do pierwszego lokalnego maksimum, które wznosi się co najmniej o połowę największego wzniesienia; wznoszenie trwające od 1 do 9 kroków powoduje podział każdego kroku siatki na ceil(10 / wznoszenie) jednakowych podkroków (co najwyżej 100), przy dopływie liniowym między rzędnymi (uwaga `timestep_refined`)"
+convention = "NEH 630 ponownie interpoluje hydrogram do dokładnie 10 przedziałów na wznoszeniu; Hydrolog dzieli krok na całkowitą liczbę podkroków, dając 10 przedziałów lub więcej, i zachowuje oryginalne rzędne; fale NEH zaczynają się od zera i wtedy 5 % drogi od podstawy to 5 % kulminacji: przy przepływie bazowym liczy się sama fala, a wzniesienie w granicach 5 % kulminacji falą nie jest; zbiorniki odcinka bez siatki są ścisłe przy każdym kroku i nie są zagęszczane"
 
 [rules.muskingum_cunge_grid]
 en_sha256 = "3fc0345762e66946f915bb615af0290ec84e105a5b0a78d0c88669edd5114121"

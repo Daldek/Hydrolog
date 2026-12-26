@@ -74,9 +74,12 @@ def subreach_window(k_min: float, x: float, step_min: float) -> tuple[int, int]:
     return lowest, highest
 
 
-def _rule_of_thumb(k_min: float, step_min: float) -> int:
-    """Return the number of sub-reaches whose travel time is nearest to one step."""
-    return max(1, math.floor(k_min / step_min + 0.5))
+def _rule_of_thumb(k_min: float, step_min: float, lowest: int, highest: int) -> int:
+    """Return the number of sub-reaches whose travel time is nearest to one step.
+
+    It lies in the window, but for the rounding of the window's ends.
+    """
+    return min(max(math.floor(k_min / step_min + 0.5), lowest), highest)
 
 
 def _reaches(lowest: int, highest: int | None = None) -> str:
@@ -209,7 +212,7 @@ class MuskingumReach(Reach):
             return self._explicit_plan(self.subreaches, step_min)
         lowest, highest = subreach_window(self.k_min, self.x, step_min)
         if lowest <= highest:
-            return _Plan(_rule_of_thumb(self.k_min, step_min), 1)
+            return _Plan(_rule_of_thumb(self.k_min, step_min, lowest, highest), 1)
         for substeps in range(2, MAX_SUBSTEPS + 1):
             lowest, highest = subreach_window(self.k_min, self.x, step_min / substeps)
             if lowest <= highest:
@@ -247,7 +250,7 @@ class MuskingumReach(Reach):
                 },
                 hint="Use a shorter hydrograph, a shorter time step or a longer K.",
             )
-        count = _rule_of_thumb(self.k_min, step_min / substeps)
+        count = _rule_of_thumb(self.k_min, step_min / substeps, lowest, highest)
         observation = SubstepsAdded(
             timestep_min=step_min,
             substeps=substeps,

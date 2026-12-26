@@ -501,7 +501,7 @@ ułamkowy i tak przekazuje się go dalej, bez zaokrąglania.
 >
 > **Definicja:** CN_w = sum(A_j CN_j) / sum(A_j), średnia ważona powierzchnią liczb CN części zlewni (źr. 1)
 >
-> **Konwencja:** powierzchnie lub udziały w dowolnej, ale jednej jednostce; część o zerowej powierzchni nie wnosi nic
+> **Konwencja:** powierzchnie lub udziały w dowolnej, ale jednej jednostce; część o zerowej powierzchni nie wnosi nic; gdy CN części bardzo się różnią, odpływ ze średniego CN jest mniejszy albo większy od średniej ich odpływów, zależnie od wielkości opadu (NEH 630-10, s. 10-11 i przykład 10-5), a poprawna jest ta średnia: takie części należy liczyć osobno
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
