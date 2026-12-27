@@ -9,7 +9,7 @@ Hydrolog computes design rainfall, effective rainfall, unit and runoff hydrograp
 Prerequisites: Git and [uv](https://docs.astral.sh/uv/getting-started/installation/).
 
 ```sh
-uv tool install "git+https://github.com/Daldek/Hydrolog.git@v0.19.0"
+uv tool install "git+https://github.com/Daldek/Hydrolog.git@v0.20.0"
 ```
 
 Check: `hydrolog --version`.
