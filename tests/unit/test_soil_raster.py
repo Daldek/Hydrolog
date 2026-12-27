@@ -132,8 +132,10 @@ def _assert_close(actual, expected, rel=1e-6):
     for key, value in expected.items():
         if isinstance(value, dict):
             _assert_close(actual[key], value, rel)
-        else:
+        elif isinstance(value, int | float):
             assert actual[key] == pytest.approx(value, rel=rel), key
+        else:
+            assert actual[key] == value, key
 
 
 class TestHsgFromRasters:
