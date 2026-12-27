@@ -16,7 +16,9 @@ Attribution lines, in the order of DEV-20.4:
   4.0, whose §3(a)(1) asks for the creator, the address, the licence with its link and
   the fact of a modification, stated once and never how (ECO-071);
 * :data:`SOILGRIDS_SOURCE` (SG): ISRIC SoilGrids under CC BY 4.0 (DEV-20.10); a line of
-  GUGiK (G), which Hydrolog does not write, keeps its place before it.
+  GUGiK (G), which Hydrolog does not write, keeps its place before it. The line of a
+  file as GUGiK or ČÚZK publishes it (GO, ZO: „… bez zmian”) is read as the one of
+  processed data (G, Z; DEV-20.18), since Hydrolog's product is not that file.
 
 The terms lines (DEV-20.7), a link to each terms that apply, in their order:
 :data:`TERMS_DANEPUBLICZNE` (RD) and :data:`TERMS_HYDRO` (RH); none for ČHMÚ and ISRIC,
@@ -154,6 +156,15 @@ _OLD_CHMU_PROCESSED: Final = re.compile(r"Dane ČHMÚ zostały przetworzone \(.*
 """CP before ECO-071, which said in parentheses how the data were processed."""
 _GUGIK_CREDIT: Final = "Źródło: Główny Urząd Geodezji i Kartografii – GUGiK"
 """How every GUGiK credit (G) begins; Hydrolog carries it, before SG (DEV-20.4)."""
+_AS_PUBLISHED: Final = re.compile(
+    r"(Źródło: (?:Główny Urząd Geodezji i Kartografii – GUGiK|"
+    r"Český úřad zeměměřický a katastrální \(ČÚZK\)), .+; )"
+    r"pliki w postaci opublikowanej przez (?:GUGiK|ČÚZK), bez zmian"
+)
+"""GO and ZO, the lines of a file as its provider publishes it (DEV-20.18), split
+before the clause that G and Z have in its place."""
+_PROCESSED_CLAUSE: Final = "dane przetworzone"
+"""How G and Z end: their data were processed."""
 _TERMS_LINE: Final = re.compile(r"Regulamin [^:]+: \S")
 """The form of every terms line, „Regulamin <whose terms>: <address>” (DEV §20)."""
 _RETIRED_TERMS_PREFIX: Final = "Regulamin: "
@@ -224,6 +235,12 @@ _KNOWN_TERMS: Final[Mapping[str, str]] = {
 """The current terms line each known terms line stands for, by its recognised form."""
 
 
+def _processed(line: str) -> str:
+    """Return the line of processed data (G, Z) in place of GO or ZO (DEV-20.18)."""
+    found = _AS_PUBLISHED.fullmatch(_key(line))
+    return line if found is None else f"{found[1]}{_PROCESSED_CLAUSE}"
+
+
 def _split(lines: Iterable[object]) -> Iterator[str]:
     """Yield every non-empty line of ``lines``; a cell may hold several, one per row."""
     for item in lines:
@@ -291,7 +308,11 @@ class Attribution:
 
     @classmethod
     def from_lines(
-        cls, lines: Iterable[object] = (), terms: Iterable[object] = ()
+        cls,
+        lines: Iterable[object] = (),
+        terms: Iterable[object] = (),
+        *,
+        as_written: bool = False,
     ) -> Attribution:
         """Recognise the lines of an input.
 
@@ -302,7 +323,8 @@ class Attribution:
         a terms line wherever it is given; any other line is kept verbatim, as a terms
         line when it is given in ``terms`` or has the form „Regulamin <whose terms>:
         <address>”. A line retired by ECO-065 is read as what it stood for (see the
-        module).
+        module), and the line of a file as published (GO, ZO) as the one of processed
+        data (G, Z), which Hydrolog's product is.
 
         Parameters
         ----------
@@ -311,6 +333,9 @@ class Attribution:
             are not strings are skipped.
         terms : iterable of str
             Lines of a terms notice, the same way.
+        as_written : bool, optional
+            Keep GO and ZO: the lines are those of an ``ATTRIBUTION.txt`` that Hydrolog
+            adds to, whose files stay as they are.
 
         Returns
         -------
@@ -336,7 +361,7 @@ class Attribution:
             elif is_terms or _TERMS_LINE.match(line):
                 other_terms.append(line)
             else:
-                others.append(line)
+                others.append(line if as_written else _processed(line))
         return cls(
             providers=frozenset(providers),
             other_lines=_union(others),
@@ -367,7 +392,10 @@ class Attribution:
     def lines(self) -> tuple[str, ...]:
         """Tuple of str: the attribution lines, in the order of DEV-20.4."""
         known = {line for name in self.providers for line in _LINES[name]}
-        gugik = [line for line in self.other_lines if line.startswith(_GUGIK_CREDIT)]
+        gugik = sorted(
+            (line for line in self.other_lines if line.startswith(_GUGIK_CREDIT)),
+            key=lambda line: line.endswith(_PROCESSED_CLAUSE),  # GO before G
+        )
         rest = [line for line in self.other_lines if line not in gugik]
         soil = (SOILGRIDS_SOURCE,) if "soilgrids" in self.providers else ()
         before = (line for line in _ORDER if line in known)
@@ -468,7 +496,8 @@ def attribution_text(attribution: AttributionLike, existing: str = "") -> str:
     str
         UTF-8 text with LF line ends and a final one.
     """
-    merged = Attribution.from_lines(existing.splitlines()) | attribution
+    there = Attribution.from_lines(existing.splitlines(), as_written=True)
+    merged = there | attribution
     return "".join(f"{line}\n" for line in (*merged.lines, *merged.terms_notice))
 
 

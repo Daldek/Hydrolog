@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Attribution
+
+- A result made from files that Kartograf only downloaded says „dane przetworzone”. Kartograf 0.18 marks such files with „pliki w
+  postaci opublikowanej przez GUGiK, bez zmian” (or „przez ČÚZK”), which is true of the files and not of what is computed from them;
+  every other line of an input is carried as before.
+
 ### Soil groups
 
 - **`soil hsg-stats` says how its areas are measured**: `"area_method": "ellipsoidal"` (Nogat DAT-5.3). No number changes; the command has
