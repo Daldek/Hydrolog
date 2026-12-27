@@ -58,7 +58,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **BREAKING: the options replaced by the convention of the command line are gone** (the table below: `--first-year`, `--values`, `--x`…), in the command line, `run_command`, `hydrolog.operations`, MCP and REST. `--bbox` of `soil hsg-stats` needs `--crs`.
 - **BREAKING: a network with `hietogram_type` is refused** (`former_name`); rename the field to `hyetograph_type`.
 - The envelope of a run that read files has `provenance.inputs`, and `PROVENANCE.json` stands beside every CSV a `route` command writes (DAT-7.1). The lines of such a CSV end in CRLF (DAT-6.2).
-- `computation_version`: `route lag`, `muskingum`, `muskingum-cunge`, `cascade`, `level-pool` and `network` 9, `route schematic` 3; `uh scs` and `uh nash` 3, `uh clark` 4, `uh snyder` 6; `hydrograph generate` and `report generate` 9, `hydrometrics rating-curve` and `water-level-zones` 7; `soil hsg-stats` 4. The new names change no number of a result; what does is under „Fixed”.
+- `computation_version`: `route lag`, `muskingum`, `muskingum-cunge`, `cascade`, `level-pool` and `network` 9, `route schematic` 3; `uh scs` and `uh nash` 3, `uh clark` 4, `uh snyder` 6; `hydrograph generate` and `report generate` 9, `hydrometrics rating-curve` and `water-level-zones` 7. The new names change no number of a result; what does is under „Fixed”.
 
 ### Catalog
 
