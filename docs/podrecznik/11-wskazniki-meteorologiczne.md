@@ -36,7 +36,7 @@ kalendarzowe albo – z opcją `--year-type hydrological` – lata hydrologiczne
 
 <a id="spec-years_of_a_series"></a>
 
-> **Rok kalendarzowy, rok hydrologiczny i sezon śnieżny serii** · Meteorolog, wzór grupy B [`years_of_a_series`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Rok kalendarzowy, rok hydrologiczny i sezon śnieżny serii** · Meteorolog, wzór grupy B [`years_of_a_series`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** rok kalendarzowy (styczeń–grudzień), polski rok hydrologiczny (listopad–październik) nazwany od roku, w którym się kończy, albo sezon śnieżny (sierpień–lipiec) nazwany od roku, w którym się kończy (źr. 1)
 >
@@ -60,11 +60,11 @@ liczy się z tylu dni, ile jest. Progi tych reguł podają ramki:
 
 <a id="spec-wmo_monthly_mean"></a>
 
-> **Średnia miesięczna według reguły WMO** · Meteorolog, wzór grupy B [`wmo_monthly_mean`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Średnia miesięczna według reguły WMO** · Meteorolog, wzór grupy B [`wmo_monthly_mean`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** średnia wartości dobowych miesiąca, w którym brakuje mniej niż 11 dni i mniej niż 5 kolejnych, a co najmniej jedna wartość istnieje (źr. 1)
 >
-> **Konwencja:** dzień siatki dat bez rekordu z tą datą liczy się jako brakujący
+> **Konwencja:** dzień kalendarza, którego nie ma w danych, liczy się jako brakujący
 >
 > **Stałe**
 >
@@ -85,7 +85,7 @@ liczy się z tylu dni, ile jest. Progi tych reguł podają ramki:
 
 <a id="spec-wmo_monthly_count"></a>
 
-> **Liczba dni ze zjawiskiem w miesiącu według WMO** · Meteorolog, wzór grupy B [`wmo_monthly_count`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Liczba dni ze zjawiskiem w miesiącu według WMO** · Meteorolog, wzór grupy B [`wmo_monthly_count`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** liczba dni ze zjawiskiem w miesiącu, dla którego można było obliczyć średnią, przeliczona na liczbę dni miesiąca: liczba dni ze zjawiskiem podzielona przez liczbę dni z wartością i pomnożona przez liczbę dni miesiąca (źr. 1)
 >
@@ -103,7 +103,7 @@ liczy się z tylu dni, ile jest. Progi tych reguł podają ramki:
 
 <a id="spec-wmo_monthly_sum"></a>
 
-> **Suma miesięczna z kompletu dni** · Meteorolog, wzór grupy B [`wmo_monthly_sum`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Suma miesięczna z kompletu dni** · Meteorolog, wzór grupy B [`wmo_monthly_sum`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** suma wartości dobowych miesiąca z kompletem dni (źr. 1)
 >
@@ -121,7 +121,7 @@ liczy się z tylu dni, ile jest. Progi tych reguł podają ramki:
 
 <a id="spec-accumulated_totals"></a>
 
-> **Opady zbiorcze w sumach miesięcznych** · Meteorolog, wzór grupy B [`accumulated_totals`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Opady zbiorcze w sumach miesięcznych** · Meteorolog, wzór grupy B [`accumulated_totals`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** suma oznaczona jako opad zbiorczy zastępuje brakujące dni bezpośrednio ją poprzedzające, gdy wraz z jej własnym dniem jest ich mniej niż 5; suma miesięczna uwzględnia takie opady zbiorcze, gdy obejmują mniej niż 11 dni miesiąca (źr. 1)
 >
@@ -139,7 +139,7 @@ liczy się z tylu dni, ile jest. Progi tych reguł podają ramki:
 
 <a id="spec-block_extreme"></a>
 
-> **Ekstremum miesięczne i data jego wystąpienia** · Meteorolog, wzór grupy B [`block_extreme`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Ekstremum miesięczne i data jego wystąpienia** · Meteorolog, wzór grupy B [`block_extreme`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** ekstremum miesiąca z dni, które mają wartość, wraz z pierwszą datą jego wystąpienia (źr. 1)
 >
@@ -164,7 +164,7 @@ równymi liczbami (ważne dla wartości równych w teście Manna–Kendalla, roz
 
 <a id="spec-rounded_sums"></a>
 
-> **Zaokrąglanie sum opadu dobowego** · Meteorolog, wzór grupy B [`rounded_sums`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Zaokrąglanie sum opadu dobowego** · Meteorolog, wzór grupy B [`rounded_sums`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** każda suma opadu dobowego zaokrąglona do 1e-6 mm (źr. 1)
 >
@@ -172,7 +172,7 @@ równymi liczbami (ważne dla wartości równych w teście Manna–Kendalla, roz
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
-> 1. Hydrolog ADR-0032 (2026-11-13): meteorological statistics of a station, the group meteo, the sums of daily precipitation <https://github.com/Daldek/Hydrolog/blob/develop/docs/decisions/0032-meteorological-statistics-of-a-station-the-group-meteo.md>
+> 1. Hydrolog (2026): meteorological statistics of a station, the group meteo, the sums of daily precipitation <https://github.com/Daldek/Hydrolog/blob/develop/docs/decisions/0032-meteorological-statistics-of-a-station-the-group-meteo.md>
 >
 > Funkcja `meteorolog._climate.round_sums`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
@@ -196,7 +196,7 @@ Normę miesiąca liczy się tylko wtedy, gdy wystarczająco wiele lat okresu ma 
 
 <a id="spec-wmo_normal"></a>
 
-> **Norma miesięczna według WMO** · Meteorolog, wzór grupy B [`wmo_normal`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Norma miesięczna według WMO** · Meteorolog, wzór grupy B [`wmo_normal`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** norma miesiąca kalendarzowego: średnia jego wartości z lat okresu odniesienia, w których wartość istnieje, o ile stanowią one co najmniej 80 % lat okresu (źr. 1)
 >
@@ -220,13 +220,13 @@ Normę miesiąca liczy się tylko wtedy, gdy wystarczająco wiele lat okresu ma 
 Normę roczną, półroczną i sezonową WMO każe liczyć z norm miesięcznych – jako sumę norm miesięcznych dla sum i liczb
 dni, jako ich średnią dla średnich – a nie z wartości rocznych (WMO 2017, rozdz. 4.3.3). Przy kompletnych danych oba
 sposoby dają to samo, ale gdy w różnych latach brakuje pojedynczych miesięcy, tylko reguła WMO daje normę roczną.
-Tę regułę stosuje Meteorolog ([ADR-0044](../decisions/0044-normals-spells-frost-days-and-the-hydrothermal-season.md)).
+Tę regułę stosuje Meteorolog.
 
 <!-- spec:multimonth_normal -->
 
 <a id="spec-multimonth_normal"></a>
 
-> **Norma roczna, półroczna i sezonowa z norm miesięcznych** · Meteorolog, wzór grupy B [`multimonth_normal`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Norma roczna, półroczna i sezonowa z norm miesięcznych** · Meteorolog, wzór grupy B [`multimonth_normal`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** norma roku, półrocza lub pory roku: suma norm miesięcy, które obejmuje, dla sumy lub liczby dni, a ich średnia dla średniej (źr. 1)
 >
@@ -242,17 +242,17 @@ Tę regułę stosuje Meteorolog ([ADR-0044](../decisions/0044-normals-spells-fro
 
 Okres normy wybiera opcja `--reference-years` (np. `1991-2020`); domyślnie jest nim analizowany okres.
 Lata analizy zachowują własne wartości, a z okresu normy pochodzą tylko punkty odniesienia: normy, opad względny,
-anomalie i klasy ([ADR-0033](../decisions/0033-review-of-the-station-analyses.md)).
+anomalie i klasy.
 
 <!-- spec:precipitation_normals -->
 
 <a id="spec-precipitation_normals"></a>
 
-> **Normy opadu miesięczne, półroczne, sezonowe i roczne** · Meteorolog, wzór grupy B [`precipitation_normals`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Normy opadu miesięczne, półroczne, sezonowe i roczne** · Meteorolog, wzór grupy B [`precipitation_normals`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** norma miesiąca kalendarzowego: średnia jego sum z lat okresu odniesienia, w których suma istnieje, o ile stanowią one co najmniej 80 % lat okresu; norma półrocza, pory roku lub roku: suma norm miesięcy, które obejmuje (źr. 1)
 >
-> **Konwencja:** okresem odniesienia są domyślnie lata analizy; jego lata bez danych liczą się do jego lat
+> **Konwencja:** okresem odniesienia są domyślnie analizowane lata; do liczby jego lat wliczają się także lata bez danych
 >
 > **Stałe**
 >
@@ -273,11 +273,11 @@ anomalie i klasy ([ADR-0033](../decisions/0033-review-of-the-station-analyses.md
 
 <a id="spec-temperature_normals_and_anomalies"></a>
 
-> **Normy i anomalie temperatury powietrza** · Meteorolog, wzór grupy B [`temperature_normals_and_anomalies`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Normy i anomalie temperatury powietrza** · Meteorolog, wzór grupy B [`temperature_normals_and_anomalies`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** norma Tmean miesiąca kalendarzowego: średnia z jego średnich miesięcznych w tych latach okresu odniesienia, w których one istnieją, o ile stanowią co najmniej 80 % jego lat; norma roczna – średnia z dwunastu norm miesięcznych; anomalia – średnia pomniejszona o swoją normę (źr. 1)
 >
-> **Konwencja:** okresem odniesienia są domyślnie analizowane lata; jego lata bez danych wliczają się do jego lat
+> **Konwencja:** okresem odniesienia są domyślnie analizowane lata; do liczby jego lat wliczają się także lata bez danych
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
@@ -310,9 +310,9 @@ procentach normy (opad względny, wskaźnik względnego opadu, *relative precipi
 
 <a id="spec-precipitation_sums"></a>
 
-> **Sumy opadu miesięczne, półroczne, sezonowe i roczne** · Meteorolog, wzór grupy B [`precipitation_sums`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Sumy opadu miesięczne, półroczne, sezonowe i roczne** · Meteorolog, wzór grupy B [`precipitation_sums`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b)
 >
-> **Definicja:** suma opadu dobowego miesiąca, wymagająca kompletu dni albo opadów zbiorczych obejmujących brakujące dni; suma półrocza (XI–IV, V–X), pory roku (DJF z poprzedzającym grudniem, MAM, JJA, SON) i roku jako suma sum miesięcznych wchodzących w ich skład, wymagająca każdej z nich; suma w % swojej normy, 100 P / N (źr. 1)
+> **Definicja:** suma opadu dobowego miesiąca, wymagająca kompletu dni albo opadów zbiorczych obejmujących brakujące dni; suma półrocza (XI–IV, V–X), pory roku (zima DJF z poprzedzającym grudniem, wiosna MAM, lato JJA, jesień SON) i roku jako suma sum miesięcznych wchodzących w ich skład, wymagająca każdej z nich; suma w % swojej normy, 100 P / N (źr. 1)
 >
 > **Konwencja:** każda suma opadu dobowego zaokrąglona do 1e-6 mm (`round_sums`); brak odsetka, gdy brak normy lub norma wynosi 0
 >
@@ -328,7 +328,7 @@ procentach normy (opad względny, wskaźnik względnego opadu, *relative precipi
 
 <a id="spec-relative_precipitation"></a>
 
-> **Opad względny w procentach normy** · Meteorolog, wzór grupy B [`relative_precipitation`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Opad względny w procentach normy** · Meteorolog, wzór grupy B [`relative_precipitation`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** 100 P / N: suma miesięczna w % normy swojego miesiąca kalendarzowego, suma roczna w % sumy dwunastu norm miesięcznych (klasyfikowane przez `month_precipitation_class` i `kaczorowska_class`) (źr. 1)
 >
@@ -344,7 +344,7 @@ procentach normy (opad względny, wskaźnik względnego opadu, *relative precipi
 
 **Klasy roczne Kaczorowskiej.** Kaczorowska (1962, s. 72) zdefiniowała siedem klas dla lat i pór roku, nie dla
 miesięcy. Granice klas to pełne procenty, a źródło nie mówi, jak zaokrąglać. Meteorolog zaokrągla procent normy do
-pełnego procentu, połówkę w górę ([ADR-0059](../decisions/0059-the-meteorological-indices-by-specs.md)), tak jak
+pełnego procentu, połówkę w górę, tak jak
 roczniki IMGW-PIB drukują pełne procenty. Łabędzki i Bąk (2004) czytają te same klasy z granicami dziesiętnymi, więc
 rok bliski granicy klasy bywa u nich w innej klasie; przy granicy podawaj zawsze procent z jednym miejscem po
 przecinku.
@@ -402,7 +402,7 @@ przecinku.
 > 7. Kaczorowska, Z. (1962). Opady w Polsce w przekroju wieloletnim. Prace Geograficzne IG PAN 33, p. 72: the least whole percent of the class wet <https://rcin.org.pl/Content/16869/PDF/WA51_22011_r1962_nr33_Prace-Geogr.pdf>
 > 8. Kaczorowska, Z. (1962). Opady w Polsce w przekroju wieloletnim. Prace Geograficzne IG PAN 33, p. 72: the least whole percent of the class very_wet <https://rcin.org.pl/Content/16869/PDF/WA51_22011_r1962_nr33_Prace-Geogr.pdf>
 > 9. Kaczorowska, Z. (1962). Opady w Polsce w przekroju wieloletnim. Prace Geograficzne IG PAN 33, p. 72: the least whole percent of the class extremely_wet <https://rcin.org.pl/Content/16869/PDF/WA51_22011_r1962_nr33_Prace-Geogr.pdf>
-> 10. Hydrolog ADR-0059 (2026-11-19): the meteorological indices declared by specs, the classes are ranges of whole percents: a percentage counts in the class of its rounding, a half up <https://github.com/Daldek/Hydrolog/blob/develop/docs/decisions/0059-the-meteorological-indices-by-specs.md>
+> 10. Hydrolog (2026): the meteorological indices declared by specs, the classes are ranges of whole percents: a percentage counts in the class of its rounding, a half up <https://github.com/Daldek/Hydrolog/blob/develop/docs/decisions/0059-the-meteorological-indices-by-specs.md>
 >
 > Funkcja `meteorolog.spi.year_precipitation_class`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
@@ -488,7 +488,7 @@ to wskaźniki ETCCDI opisujące opady ekstremalne (ETCCDI 2009). Ich maksima roc
 
 <a id="spec-precipitation_maxima"></a>
 
-> **Największe sumy opadu dobowe i wielodniowe** · Meteorolog, wzór grupy B [`precipitation_maxima`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Największe sumy opadu dobowe i wielodniowe** · Meteorolog, wzór grupy B [`precipitation_maxima`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** Rx1day i największe sumy n-dniowe (Rx5day dla 5): suma n-dniowa danego dnia to suma n dni kończących się tym dniem, przypisana do roku jej ostatniego dnia i brakująca, jeśli nie są znane wszystkie n dni; maksimum miesiąca liczy się z dni, które ma, a maksimum roku wymaga kompletu dni roku (źr. 1)
 >
@@ -528,7 +528,7 @@ dnia mokrego (ETCCDI 2009).
 
 <a id="spec-precipitation_days"></a>
 
-> **Liczba dni z opadem nie mniejszym od progu** · Meteorolog, wzór grupy B [`precipitation_days`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Liczba dni z opadem nie mniejszym od progu** · Meteorolog, wzór grupy B [`precipitation_days`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** dni z P równym progowi lub większym, dla każdego progu (R10mm i R20mm dla 10 i 20 mm); liczba w miesiącu przeliczona na wszystkie jego dni, gdy brakuje mniej niż 11 dni i mniej niż 5 kolejnych; liczba w roku jako suma jego dwunastu miesięcy (źr. 1)
 >
@@ -593,7 +593,7 @@ dnia mokrego (ETCCDI 2009).
 
 <a id="spec-precipitation_intensity"></a>
 
-> **Intensywność opadu dni z opadem (SDII) miesięcy i lat** · Meteorolog, wzór grupy B [`precipitation_intensity`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Intensywność opadu dni z opadem (SDII) miesięcy i lat** · Meteorolog, wzór grupy B [`precipitation_intensity`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** `sdii` każdego miesiąca i roku z kompletem dni oraz każdego miesiąca kalendarzowego z tych miesięcy okresu łącznie; średnia suma roczna i średni SDII lat, które go mają (źr. 1)
 >
@@ -657,7 +657,7 @@ powyżej 95. percentyla, a R95pTOT – jej udział w PRCPTOT; R99p i R99pTOT ana
 > - kwantyl typu 8 według Hyndmana i Fana (1996), nieobciążony względem mediany, jak w climdex.pcic 1.1-11 (kwantyl typu 8) i w metodzie `median_unbiased` biblioteki NumPy
 > - liczony na ułamkach z zapisu dziesiętnego wartości i zaokrąglany raz, więc percentyl równy wartości z danego dnia jest dokładnie tą wartością: wynik NumPy może się od niej różnić o zaokrąglenie, a dzień równy percentylowi liczył się wtedy jako dzień powyżej niego (`formula_version` 1)
 > - dni z opadem (P >= Pw) podanego okresu; dzień z brakiem danych (NaN) jest pomijany
-> - funkcja dla serii podaje dni z opadem okresu odniesienia i wymaga co najmniej 100 takich dni (`too_few_wet_days`, minimum przyjęte w Hydrologu, ADR-0032)
+> - funkcja dla serii podaje dni z opadem okresu odniesienia i wymaga co najmniej 100 takich dni (`too_few_wet_days`, minimum przyjęte w Hydrologu)
 >
 > **Zgodność z obserwacjami według źródeł:** brak: kwantyl z próby
 >
@@ -710,7 +710,7 @@ powyżej 95. percentyla, a R95pTOT – jej udział w PRCPTOT; R99p i R99pTOT ana
 > **Konwencje**
 >
 > - dzień liczy się jako dzień powyżej progu, gdy P > Pt (ostra nierówność), a jako dzień z opadem, gdy P >= Pw; dzień z brakiem danych (NaN) jest pomijany
-> - R to R95p według ClimPACT i listy ETCCDI (suma w mm), a udział to R95pTOT według ClimPACT (100 R / PRCPTOT); R95pTOT według ECA&D dzieli przez opad wszystkich dni
+> - R to R95p według ClimPACT i R95pTOT według listy ETCCDI (suma w mm), a udział to R95pTOT według ClimPACT (100 R / PRCPTOT); R95pTOT według ECA&D dzieli przez opad wszystkich dni
 > - funkcja dla serii bierze dni pełnego roku i próg z `wet_day_percentile` oraz zaokrągla R i PRCPTOT do 1e-6 mm; rok bez dnia z opadem nie ma udziału
 >
 > **Zgodność z obserwacjami według źródeł:** brak: wskaźnik opadu dobowego
@@ -730,11 +730,11 @@ powyżej 95. percentyla, a R95pTOT – jej udział w PRCPTOT; R99p i R99pTOT ana
 
 <a id="spec-heavy_precipitation_thresholds"></a>
 
-> **Progi opadu bardzo dużego i udział opadu powyżej progu** · Meteorolog, wzór grupy B [`heavy_precipitation_thresholds`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Progi opadu bardzo dużego i udział opadu powyżej progu** · Meteorolog, wzór grupy B [`heavy_precipitation_thresholds`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** progi: `wet_day_percentile` dni z opadem okresu odniesienia dla każdego percentyla, z co najmniej 100 dni z opadem; dla każdego roku z kompletem dni: `heavy_precipitation_share` dla każdego progu oraz średni udział z tych lat (źr. 1)
 >
-> **Konwencja:** okresem odniesienia są domyślnie lata analizy (okres bazowy ETCCDI to 1961-1990); minimum 100 dni z opadem przyjął Hydrolog (ADR-0032), żadne źródło go nie podaje
+> **Konwencja:** okresem odniesienia są domyślnie lata analizy (okres bazowy ETCCDI to 1961-1990); minimum 100 dni z opadem przyjął Hydrolog, żadne źródło go nie podaje
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
@@ -954,14 +954,13 @@ największe, gdy cały opad przypada na jeden miesiąc (zakresy w ramkach).
 <!-- /spec:si_class -->
 
 Klasy źródeł mają przerwy między granicami (Oliver – pełne liczby, Walsh i Lawler – dwa miejsca po przecinku);
-Meteorolog przydziela wartość z przerwy do klasy wyższej
-([ADR-0059](../decisions/0059-the-meteorological-indices-by-specs.md)).
+Meteorolog przydziela wartość z przerwy do klasy wyższej.
 
 <!-- spec:precipitation_regime -->
 
 <a id="spec-precipitation_regime"></a>
 
-> **Reżim opadowy: udziały miesięcy, koncentracja i sezonowość opadu** · Meteorolog, wzór grupy B [`precipitation_regime`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Reżim opadowy: udziały miesięcy, koncentracja i sezonowość opadu** · Meteorolog, wzór grupy B [`precipitation_regime`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** każda norma miesięczna okresu odniesienia w % ich sumy i w stosunku do ich średniej; `precipitation_concentration_index` i `seasonality_index` wraz z klasami dla dwunastu norm i dla każdego roku z kompletem dwunastu sum miesięcznych oraz średnie wskaźników rocznych (źr. 1)
 >
@@ -1019,7 +1018,7 @@ oznacza taki ciąg jako otwarty (mógł być dłuższy).
 >
 > - dzień suchy (bezopadowy) ma P < P0, a dzień z opadem P >= P0 (RR < 1 mm i RR >= 1 mm w ETCCDI): dzień na progu jest dniem z opadem
 > - dzień z brakiem danych (NaN) nie jest ani suchy, ani z opadem: kończy ciąg i ma L = 0; funkcja dla serii oznacza taki ciąg jako otwarty
-> - długość ciągu zapisuje się w jego ostatnim dniu, aby funkcja dla serii przypisywała każdy ciąg w całości do roku jego zakończenia (Tier B `spell_year`)
+> - długość ciągu zapisuje się w jego ostatnim dniu, aby funkcja dla serii przypisywała każdy ciąg w całości do roku jego zakończenia (`spell_year`)
 >
 > **Zgodność z obserwacjami według źródeł:** brak: liczba dni
 >
@@ -1035,19 +1034,18 @@ oznacza taki ciąg jako otwarty (mógł być dłuższy).
 
 **Do którego roku należy ciąg?** Ciąg przechodzący przez 1 stycznia można przypisać na trzy sposoby: przeciąć granicą
 roku (dosłowne brzmienie definicji ETCCDI), przypisać w całości rokowi, w którym się kończy (programy ETCCDI i ECA&D;
-ECA&D 2021, s. 20), albo rokowi, w którym się zaczyna. Meteorolog przypisuje go rokowi końca, jak ECA&D
-([ADR-0044](../decisions/0044-normals-spells-frost-days-and-the-hydrothermal-season.md)). Porównując wyniki z
+ECA&D 2021, s. 20), albo rokowi, w którym się zaczyna. Meteorolog przypisuje go rokowi końca, jak ECA&D. Porównując wyniki z
 literaturą, sprawdzaj tę konwencję.
 
 <!-- spec:spell_year -->
 
 <a id="spec-spell_year"></a>
 
-> **Przypisanie ciągu dni do roku** · Meteorolog, wzór grupy B [`spell_year`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Przypisanie ciągu dni do roku** · Meteorolog, wzór grupy B [`spell_year`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** ciąg (`spell_lengths`) liczy się w całości w roku swojego ostatniego dnia: ciąg obejmujący początek roku nie jest dzielony, a rok leżący w całości wewnątrz ciągu, który kończy się później, nie ma najdłuższego ciągu (źr. 1)
 >
-> **Konwencja:** rok zakończenia ciągu, jak w climdex.pcic 1.1-11 (domyślnie spells.can.span.years = TRUE) i ECA&D; definicja ETCCDI czytana dosłownie dzieli ciąg na początku roku (ADR-0044)
+> **Konwencja:** rok zakończenia ciągu, jak w climdex.pcic 1.1-11 (domyślnie spells.can.span.years = TRUE) i ECA&D; definicja ETCCDI czytana dosłownie dzieli ciąg na początku roku
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
@@ -1061,7 +1059,7 @@ literaturą, sprawdzaj tę konwencję.
 
 <a id="spec-spell_summaries"></a>
 
-> **Podsumowania ciągów dni bezopadowych i z opadem** · Meteorolog, wzór grupy B [`spell_summaries`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Podsumowania ciągów dni bezopadowych i z opadem** · Meteorolog, wzór grupy B [`spell_summaries`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** dla każdego roku z wartością w każdym dniu: ciągi, które się w nim kończą, najdłuższy z nich (CDD, CWD) z jego dniami oraz ciągi trwające co najmniej 10, 15 i 20 dni; dla okresu: ich średnie z tych lat oraz rozkład długości tych ich ciągów, które nie są otwarte, w przeliczeniu na rok (źr. 1)
 >
@@ -1100,11 +1098,11 @@ McKee 1997; Naresh Kumar i in. 2009).
 
 <a id="spec-spi_k_month_sums"></a>
 
-> **SPI k-miesięcznych sum opadu** · Meteorolog, wzór grupy B [`spi_k_month_sums`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **SPI k-miesięcznych sum opadu** · Meteorolog, wzór grupy B [`spi_k_month_sums`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b)
 >
-> **Definicja:** k-miesięczna suma danego miesiąca to suma sum miesięcznych k miesięcy, które się w nim kończą; jest brakiem, jeśli nie wszystkie k sum są znane; sumy każdego miesiąca kalendarzowego z okresu odniesienia są dopasowywane (`spi_gamma_fit`), gdy są znane w co najmniej 80 % jego lat, wliczając lata bez danych (źr. 1)
+> **Definicja:** k-miesięczna suma danego miesiąca to suma sum miesięcznych k miesięcy, które się w nim kończą; nie ma jej, jeśli choć jedna z k sum jest nieznana; sumy każdego miesiąca kalendarzowego z okresu odniesienia są dopasowywane (`spi_gamma_fit`), gdy są znane w co najmniej 80 % jego lat, wliczając lata bez danych (źr. 1)
 >
-> **Konwencja:** k-miesięczne sumy okresu odniesienia pozostają w obrębie jego lat (climate_indices 3.2.0 pozwala sumom jego pierwszych k - 1 miesięcy sięgać przed ten okres); każdy analizowany miesiąc otrzymuje SPI własnej sumy według dopasowania dla swojego miesiąca kalendarzowego; miesiąc, którego sum dopasowanie nie przyjmuje, nie ma SPI (komunikat `spi_not_fitted`)
+> **Konwencja:** k-miesięczne sumy okresu odniesienia pozostają w obrębie jego lat (climate_indices 3.2.0 pozwala sumom jego pierwszych k - 1 miesięcy sięgać przed ten okres), więc ten sam okres daje w każdym szeregu te same dopasowania; suma analizowanego miesiąca obejmuje też miesiące szeregu sprzed pierwszego analizowanego roku, a miesiąc otrzymuje SPI tej sumy według dopasowania dla swojego miesiąca kalendarzowego; miesiąc, którego sum dopasowanie nie przyjmuje, nie ma SPI (komunikat `spi_not_fitted`)
 >
 > **Stałe**
 >
@@ -1166,7 +1164,7 @@ McKee 1997; Naresh Kumar i in. 2009).
 > - przybliżenie Thoma, a nie dokładny estymator największej wiarygodności, jak w climate_indices 3.2.0 i xclim 1.0.0 (metoda APP)
 > - A liczone jako średnia z d - ln(1 + d), gdzie d = x / (średnia x) - 1, co jest równe ln(średnia x) - średnia(ln x), lecz bez utraty dokładności przy odejmowaniu (ln x - ln(średnia x) dla sumy mniejszej od połowy średniej)
 >
-> **Zgodność z obserwacjami według źródeł:** Estymator Thoma przybliża estymator największej wiarygodności parametru kształtu: jego błąd względny wynosi 1e-4 przy A = 0,1 (alpha bliskie 5), 2e-3 przy A = 0,3 i 2,7 % przy A = 1 (alpha 0,62) w porównaniu z dokładnym rozwiązaniem równania ln(alpha) - digamma(alpha) = A (audyt z 2026-11-18); źródła nie podają testu dopasowania do obserwacji
+> **Zgodność z obserwacjami według źródeł:** Estymator Thoma przybliża estymator największej wiarygodności parametru kształtu: jego błąd względny wynosi 1e-4 przy A = 0,1 (alpha bliskie 5), 2e-3 przy A = 0,3 i 2,7 % przy A = 1 (alpha 0,62) w porównaniu z dokładnym rozwiązaniem równania ln(alpha) - digamma(alpha) = A; źródła nie podają testu dopasowania do obserwacji
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
@@ -1175,7 +1173,7 @@ McKee 1997; Naresh Kumar i in. 2009).
 > 3. Naresh Kumar, M., Murthy, C. S., Sesha Sai, M. V. R. and Roy, P. S. (2009). On the use of Standardized Precipitation Index (SPI) for drought intensity assessment. Meteorological Applications 16(3), 381-389; open preprint arXiv:1509.04808, appendix, eqs. A4-A8 (Thom's estimates) and A9 (q = m / n) <https://arxiv.org/pdf/1509.04808>
 > 4. WMO (2012). Standardized Precipitation Index User Guide. WMO-No. 1090, Geneva, chapter 2 and section 6.1: the gamma distribution of the sums of each calendar month transformed to the standard normal (McKee et al. 1993) <https://library.wmo.int/idurl/4/39629>
 > 5. Meteorolog's test fixture tests/fixtures/warszawa_okecie_1991_2020.csv.gz: the daily data of IMGW-PIB's synop station Warszawa-Okęcie (352200375), 1991-2020, the k-month sums of the default scales 1, 3, 6 and 12: 0.4 to 872.3 mm (a month without precipitation gives 0)
-> 6. Hydrolog ADR-0032 (2026-11-13): meteorological statistics of a station, the group meteo, point 5: a calendar month is fitted when 3 of its sums are positive <https://github.com/Daldek/Hydrolog/blob/develop/docs/decisions/0032-meteorological-statistics-of-a-station-the-group-meteo.md>
+> 6. Hydrolog (2026): meteorological statistics of a station, the group meteo, point 5: a calendar month is fitted when 3 of its sums are positive <https://github.com/Daldek/Hydrolog/blob/develop/docs/decisions/0032-meteorological-statistics-of-a-station-the-group-meteo.md>
 >
 > Funkcja `meteorolog.spi.fit_gamma`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
@@ -1279,7 +1277,7 @@ minimalnej doby, uśredniona w miesiącu (ETCCDI 2009).
 
 <a id="spec-temperature_monthly_means"></a>
 
-> **Średnie miesięczne i roczne temperatury powietrza** · Meteorolog, wzór grupy B [`temperature_monthly_means`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Średnie miesięczne i roczne temperatury powietrza** · Meteorolog, wzór grupy B [`temperature_monthly_means`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** średnia z dobowych Tmean, Tmax i Tmin miesiąca, w którym brakuje mniej niż 11 dni i mniej niż 5 dni z rzędu; dla roku – średnia z jego dwunastu średnich miesięcznych, wymagająca każdej z nich (źr. 1)
 >
@@ -1297,7 +1295,7 @@ minimalnej doby, uśredniona w miesiącu (ETCCDI 2009).
 
 <a id="spec-temperature_extremes"></a>
 
-> **Ekstremalne temperatury powietrza z datami wystąpienia** · Meteorolog, wzór grupy B [`temperature_extremes`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Ekstremalne temperatury powietrza z datami wystąpienia** · Meteorolog, wzór grupy B [`temperature_extremes`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** najwyższa Tmax i najniższa Tmin miesiąca, roku i całego okresu wraz z datami, z dni, które mają wartość (źr. 1)
 >
@@ -1315,11 +1313,11 @@ minimalnej doby, uśredniona w miesiącu (ETCCDI 2009).
 
 <a id="spec-daily_temperature_range"></a>
 
-> **Dobowa amplituda temperatury powietrza** · Meteorolog, wzór grupy B [`daily_temperature_range`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Dobowa amplituda temperatury powietrza** · Meteorolog, wzór grupy B [`daily_temperature_range`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** DTR: Tmax - Tmin każdego dnia z obiema wartościami, jej średnia w miesiącu, w którym brakuje mniej niż 11 dni i mniej niż 5 dni z rzędu, a dla roku – średnia z jego dwunastu średnich miesięcznych (źr. 1)
 >
-> **Konwencja:** dzień z Tmax niższą od Tmin przyjmuje się bez zmian (bez kontroli; kwestia otwarta audytu z 2026-11-18)
+> **Konwencja:** dwanaście miesięcy waży tyle samo, jak w innych średnich rocznych (WMO-No. 1203, 4.3.3 a), a średnia roczna ETCCDI waży dni: w Polsce jest o około 0,01 °C większa; dzień z Tmax niższą od Tmin przyjmuje się bez zmian (bez kontroli)
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
@@ -1354,7 +1352,7 @@ opcją.
 
 <a id="spec-threshold_days"></a>
 
-> **Dzień FD, przymrozkowy, mroźny, gorący i upalny oraz noc tropikalna dla jednej doby** · Meteorolog, specyfikacja [`threshold_days`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#threshold_days) · wersja wzoru 2 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
+> **Dzień z przymrozkiem (FD), przymrozkowy, mroźny, gorący i upalny oraz noc tropikalna dla jednej doby** · Meteorolog, specyfikacja [`threshold_days`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#threshold_days) · wersja wzoru 2 · status: **sprawdzony na przypadkach referencyjnych** (`referenced`)
 >
 > $$
 > \mathrm{FD} = [T_{n} < T_f],\ \mathrm{FT} = [T_{n} < T_f][T_{x} > T_i],\ \mathrm{ID} = [T_{x} < T_i],\ \mathrm{SU} = [T_{x} > T_s],\ \mathrm{HD} = [T_{x} > T_h],\ \mathrm{TR} = [T_{n} > T_t]
@@ -1364,19 +1362,19 @@ opcją.
 >
 > | Symbol | Argument | Znaczenie | Jednostka | Zakres fizyczny | Zakres stosowalności | Zakres typowy |
 > |---|---|---|---|---|---|---|
-> | $T_x$ | `tmax_c` (ciąg) | Maksymalna dobowa temperatura powietrza; NaN w dniu z brakiem danych | °C | [−273,15; ∞) | nie podano w źródłach | [−16,7; 37] (źr. 4) |
-> | $T_n$ | `tmin_c` (ciąg) | Minimalna dobowa temperatura powietrza z tych samych dni; NaN w dniu z brakiem danych | °C | [−273,15; ∞) | nie podano w źródłach | [−27,1; 22,8] (źr. 5) |
-> | $T_f$ | `frost_tmin_c` | Próg: dzień FD ma Tmin poniżej tej wartości | °C | [−273,15; ∞) | nie podano w źródłach | [0; 0] (źr. 1) |
-> | $T_i$ | `ice_tmax_c` | Próg: dzień mroźny ma Tmax poniżej tej wartości, a dzień przymrozkowy powyżej niej | °C | [−273,15; ∞) | nie podano w źródłach | [0; 0] (źr. 1) |
-> | $T_s$ | `summer_tmax_c` | Próg: dzień gorący ma Tmax powyżej tej wartości | °C | [−273,15; ∞) | nie podano w źródłach | [25; 25] (źr. 1) |
-> | $T_h$ | `hot_tmax_c` | Próg: dzień upalny ma Tmax powyżej tej wartości | °C | [−273,15; ∞) | nie podano w źródłach | [30; 30] (źr. 2) |
-> | $T_t$ | `tropical_tmin_c` | Próg: noc tropikalna ma Tmin powyżej tej wartości | °C | [−273,15; ∞) | nie podano w źródłach | [20; 20] (źr. 1) |
+> | $T_x$ | `tmax_degc` (ciąg) | Maksymalna dobowa temperatura powietrza; NaN w dniu z brakiem danych | °C | [−273,15; ∞) | nie podano w źródłach | [−16,7; 37] (źr. 4) |
+> | $T_n$ | `tmin_degc` (ciąg) | Minimalna dobowa temperatura powietrza z tych samych dni; NaN w dniu z brakiem danych | °C | [−273,15; ∞) | nie podano w źródłach | [−27,1; 22,8] (źr. 5) |
+> | $T_f$ | `frost_tmin_degc` | Próg: dzień z przymrozkiem (FD) ma Tmin poniżej tej wartości | °C | [−273,15; ∞) | nie podano w źródłach | [0; 0] (źr. 1) |
+> | $T_i$ | `ice_tmax_degc` | Próg: dzień mroźny ma Tmax poniżej tej wartości, a dzień przymrozkowy powyżej niej | °C | [−273,15; ∞) | nie podano w źródłach | [0; 0] (źr. 1) |
+> | $T_s$ | `summer_tmax_degc` | Próg: dzień gorący ma Tmax powyżej tej wartości | °C | [−273,15; ∞) | nie podano w źródłach | [25; 25] (źr. 1) |
+> | $T_h$ | `hot_tmax_degc` | Próg: dzień upalny ma Tmax powyżej tej wartości | °C | [−273,15; ∞) | nie podano w źródłach | [30; 30] (źr. 2) |
+> | $T_t$ | `tropical_tmin_degc` | Próg: noc tropikalna ma Tmin powyżej tej wartości | °C | [−273,15; ∞) | nie podano w źródłach | [20; 20] (źr. 1) |
 >
 > **Wyniki**
 >
 > | Symbol | Wynik | Znaczenie | Jednostka | Zakres fizyczny |
 > |---|---|---|---|---|
-> | – | `frost` (ciąg) | 1 w dniu FD | – | [0; 1] |
+> | – | `frost` (ciąg) | 1 w dniu z przymrozkiem (FD) | – | [0; 1] |
 > | – | `freeze_thaw` (ciąg) | 1 w dniu przymrozkowym; 0, gdy wyklucza go jedna z temperatur, a NaN, gdy rozstrzyga ta, której brakuje | – | [0; 1] |
 > | – | `ice` (ciąg) | 1 w dniu mroźnym | – | [0; 1] |
 > | – | `summer` (ciąg) | 1 w dniu gorącym | – | [0; 1] |
@@ -1387,13 +1385,13 @@ opcją.
 >
 > | Warunek | Nazwa | Gdy nie jest spełniony | Źródło |
 > |---|---|---|---|
-> | `tmax_c` i `tmin_c` obejmują te same dni, po jednej wartości każdej z nich na dzień | `the_same_days` | odmowa obliczeń: wzór jest nieokreślony | (źr. 1) |
+> | `tmax_degc` i `tmin_degc` obejmują te same dni, po jednej wartości każdej z nich na dzień | `the_same_days` | odmowa obliczeń: wzór jest nieokreślony | (źr. 1) |
 >
 > **Konwencje**
 >
 > - nierówności ostre jak w ETCCDI: dzień dokładnie na progu nie jest żadnym z tych dni; roczniki IMGW-PIB liczą Tmin <= 0 oraz Tmax >= 25 lub 30 °C
-> - dzień przymrozkowy (ang. freeze-thaw day) to „dzień przymrozkowy” w rozumieniu Słownika meteorologicznego i norm IMGW-PIB (PRZYMROZKI); dzień z ujemną temperaturą minimalną (ang. frost day) to FD
-> - wskaźnik ma wartość brakującą (NaN) tam, gdzie brakuje potrzebnej mu temperatury; doba, której Tmin nie jest niższa od Tf albo Tmax nie jest wyższa od Ti, nie jest dniem przymrozkowym bez względu na drugą temperaturę, więc z powodu braku Tmax żaden miesiąc nie ma więcej dni przymrozkowych niż dni FD; funkcja dla serii zwraca serię samych braków dla wskaźnika, którego temperatury nie ma
+> - dzień przymrozkowy (ang. freeze-thaw day) to „dzień przymrozkowy” w rozumieniu Słownika meteorologicznego i norm IMGW-PIB (PRZYMROZKI); dzień z ujemną temperaturą minimalną (ang. frost day) to dzień z przymrozkiem, FD
+> - wskaźnik ma wartość brakującą (NaN) tam, gdzie brakuje potrzebnej mu temperatury; doba, której Tmin nie jest niższa od Tf albo Tmax nie jest wyższa od Ti, nie jest dniem przymrozkowym bez względu na drugą temperaturę, więc z powodu braku Tmax żaden miesiąc nie ma więcej dni przymrozkowych niż dni z przymrozkiem; funkcja dla serii zwraca serię samych braków dla wskaźnika, którego temperatury nie ma
 >
 > **Zgodność z obserwacjami według źródeł:** brak: klasyfikacja doby
 >
@@ -1413,7 +1411,7 @@ opcją.
 
 <a id="spec-temperature_day_counts"></a>
 
-> **Liczby dni charakterystycznych temperatury** · Meteorolog, wzór grupy B [`temperature_day_counts`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Liczby dni charakterystycznych temperatury** · Meteorolog, wzór grupy B [`temperature_day_counts`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** liczba dni każdego rodzaju z `threshold_days` w miesiącu, w którym brakuje mniej niż 11 dni i mniej niż 5 dni z rzędu, przeskalowana do liczby dni miesiąca; dla roku – suma jego dwunastu miesięcy, wymagająca każdego z nich (źr. 1)
 >
@@ -1434,8 +1432,7 @@ samej nazwie” – Kossowska-Cezak 2014). Najważniejsza różnica dotyczy dni 
   dzień z przymrozkiem, w którym temperatura maksymalna przekracza próg dnia mroźnego, czyli dzień z odwilżą w ciągu
   doby. Dni przymrozkowe i mroźne są wtedy rozłączne. W Meteorologu to pole `freeze_thaw_days`.
 - *Atlas klimatu Polski* (2005) i KLIMADA 2.0 (Strużewska i in. 2020): dniem przymrozkowym nazywa się każdy dzień z
-  przymrozkiem (FD ETCCDI). W Meteorologu to pole `frost_days`, w polskich etykietach „dni z przymrozkiem”
-  ([ADR-0044](../decisions/0044-normals-spells-frost-days-and-the-hydrothermal-season.md)).
+  przymrozkiem (FD ETCCDI). W Meteorologu to pole `frost_days`, w polskich etykietach „dni z przymrozkiem”.
 
 Roczniki IMGW-PIB liczą dni z nierównościami nieostrymi (temperatura „nie wyższa niż” albo „nie niższa niż” próg).
 Temperatury podaje się z dokładnością 0,1 °C, więc dni dokładnie na progu nie są rzadkie. Żeby odtworzyć liczby
@@ -1470,10 +1467,10 @@ temperatury granicznej i opisują zapotrzebowanie na ogrzewanie (Eurostat 2024; 
 >
 > | Symbol | Argument | Znaczenie | Jednostka | Zakres fizyczny | Zakres stosowalności | Zakres typowy |
 > |---|---|---|---|---|---|---|
-> | $T_m$ | `tmean_c` (ciąg) | Średnia dobowa temperatura powietrza; NaN w dniu z brakiem danych | °C | [−273,15; ∞) | nie podano w źródłach | [−22,2; 29,3] (źr. 3) |
-> | $T_b$ | `growing_base_c` | Temperatura bazowa stopniodni wzrostu | °C | [−273,15; ∞) | nie podano w źródłach | [0; 10] (źr. 2) |
-> | $T_r$ | `heating_base_c` | Temperatura odniesienia stopniodni grzania (polska „temperatura bazowa”) | °C | [−273,15; ∞) | nie podano w źródłach | [18; 18] (źr. 1) |
-> | $T_l$ | `heating_limit_c` | Próg grzania: doba jest dniem grzewczym, gdy Tm nie przekracza tej wartości (angielska „base temperature” Eurostatu, polska „temperatura graniczna”) | °C | [−273,15; ∞) | nie podano w źródłach | [15; 15] (źr. 1) |
+> | $T_m$ | `tmean_degc` (ciąg) | Średnia dobowa temperatura powietrza; NaN w dniu z brakiem danych | °C | [−273,15; ∞) | nie podano w źródłach | [−22,2; 29,3] (źr. 3) |
+> | $T_b$ | `growing_base_degc` | Temperatura bazowa stopniodni wzrostu | °C | [−273,15; ∞) | nie podano w źródłach | [0; 10] (źr. 2) |
+> | $T_r$ | `heating_base_degc` | Temperatura odniesienia stopniodni grzania (polska „temperatura bazowa”) | °C | [−273,15; ∞) | nie podano w źródłach | [18; 18] (źr. 1) |
+> | $T_l$ | `heating_limit_degc` | Próg grzania: doba jest dniem grzewczym, gdy Tm nie przekracza tej wartości (angielska „base temperature” Eurostatu, polska „temperatura graniczna”) | °C | [−273,15; ∞) | nie podano w źródłach | [15; 15] (źr. 1) |
 >
 > **Wyniki**
 >
@@ -1486,7 +1483,7 @@ temperatury granicznej i opisują zapotrzebowanie na ogrzewanie (Eurostat 2024; 
 >
 > | Warunek | Nazwa | Gdy nie jest spełniony | Źródło |
 > |---|---|---|---|
-> | `heating_limit_c <= heating_base_c`: dzień grzewczy leży poniżej temperatury odniesienia, więc jego stopniodni nie są ujemne | `heating_limit_not_above_base` | odmowa obliczeń: wzór jest nieokreślony | (źr. 1) |
+> | `heating_limit_degc <= heating_base_degc`: dzień grzewczy leży poniżej temperatury odniesienia, więc jego stopniodni nie są ujemne | `heating_limit_not_above_base` | odmowa obliczeń: wzór jest nieokreślony | (źr. 1) |
 >
 > **Konwencje**
 >
@@ -1510,7 +1507,7 @@ temperatury granicznej i opisują zapotrzebowanie na ogrzewanie (Eurostat 2024; 
 
 <a id="spec-degree_day_sums"></a>
 
-> **Miesięczne i roczne sumy stopniodni** · Meteorolog, wzór grupy B [`degree_day_sums`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Miesięczne i roczne sumy stopniodni** · Meteorolog, wzór grupy B [`degree_day_sums`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** suma `degree_days` wszystkich dni miesiąca, wymagająca każdego dnia; dla roku – suma jego dwunastu miesięcy, wymagająca każdego z nich (źr. 1)
 >
@@ -1531,8 +1528,7 @@ ramce.
 
 **Średnia dobowa.** Dyrektywa liczy średnią dobową jako średnią temperatury minimalnej i maksymalnej, a Meteorolog
 bierze średnią dobową podaną w danych (dla stacji synoptycznych IMGW-PIB: średnią z ośmiu terminów). Suma roczna różni
-się więc trochę od liczonej ściśle według dyrektywy
-([ADR-0044](../decisions/0044-normals-spells-frost-days-and-the-hydrothermal-season.md)).
+się więc trochę od liczonej ściśle według dyrektywy.
 
 **Typowy błąd.** Liczenie HDD jako sumy różnic temperatury odniesienia i temperatury dnia po wszystkich dniach roku:
 latem różnice są ujemne i wynik nie odpowiada statystyce Eurostatu.
@@ -1556,7 +1552,7 @@ roztopowych.
 
 <a id="spec-snow_cover_day"></a>
 
-> **Dzień z pokrywą śnieżną** · Meteorolog, wzór grupy B [`snow_cover_day`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Dzień z pokrywą śnieżną** · Meteorolog, wzór grupy B [`snow_cover_day`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** dzień z pokrywą śnieżną to dzień, w którym jej grubość wynosi co najmniej 1 cm; liczbę takich dni w miesiącu przeskalowuje się do liczby jego dni, gdy brakuje mniej niż 11 dni i mniej niż 5 dni z rzędu; liczba dni w zimie to suma z jej miesięcy (źr. 1)
 >
@@ -1586,7 +1582,7 @@ przyjęto. Normy IMGW-PIB liczą dni z pokrywą w latach kalendarzowych.
 
 <a id="spec-snow_season"></a>
 
-> **Sezon pokrywy śnieżnej (zima)** · Meteorolog, wzór grupy B [`snow_season`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Sezon pokrywy śnieżnej (zima)** · Meteorolog, wzór grupy B [`snow_season`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** zima to sezon pokrywy śnieżnej od 1 sierpnia do 31 lipca, nazwany rokiem, w którym się kończy; jest kompletna, gdy każdy miesiąc od października do maja ma dostatecznie wiele dni z danymi (źr. 1)
 >
@@ -1604,7 +1600,7 @@ przyjęto. Normy IMGW-PIB liczą dni z pokrywą w latach kalendarzowych.
 
 <a id="spec-snow_season_extremes"></a>
 
-> **Charakterystyki skrajne pokrywy śnieżnej zimy** · Meteorolog, wzór grupy B [`snow_season_extremes`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Charakterystyki skrajne pokrywy śnieżnej zimy** · Meteorolog, wzór grupy B [`snow_season_extremes`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** największa grubość pokrywy z dniem jej wystąpienia, pierwszy i ostatni dzień z pokrywą śnieżną oraz suma grubości śniegu świeżego w zimie, z tych dni, które są dostępne (źr. 1)
 >
@@ -1622,7 +1618,7 @@ przyjęto. Normy IMGW-PIB liczą dni z pokrywą w latach kalendarzowych.
 
 <a id="spec-snow_season_medians"></a>
 
-> **Mediany dat pierwszego i ostatniego dnia z pokrywą śnieżną** · Meteorolog, wzór grupy B [`snow_season_medians`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Mediany dat pierwszego i ostatniego dnia z pokrywą śnieżną** · Meteorolog, wzór grupy B [`snow_season_medians`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** mediana pierwszego i ostatniego dnia z pokrywą śnieżną z kompletnych zim: każda data jako numer dnia sezonu w kalendarzu bez 29 lutego, a mediana tych numerów z powrotem zamieniona na datę (źr. 1)
 >
@@ -1695,7 +1691,7 @@ Skowery i Puły podają ramki:
 > **Konwencje**
 >
 > - liczony jako 10 P / sum t, z dokładnym czynnikiem 1 / 0,1
-> - funkcja dla serii podaje sumę opadu miesiąca i średnią temperaturę pomnożoną przez liczbę jego dni (od kwietnia do września, średnia powyżej 0 °C) albo sumy z dni od kwietnia do września ze średnią powyżej 10 °C (Miś 2026; Tier B `hydrothermal_season`)
+> - funkcja dla serii podaje sumę opadu miesiąca i średnią temperaturę pomnożoną przez liczbę jego dni (od kwietnia do września, średnia powyżej 0 °C) albo sumy z dni od kwietnia do września ze średnią powyżej 10 °C (Miś 2026; `hydrothermal_season`)
 >
 > **Zgodność z obserwacjami według źródeł:** brak: wskaźnik opadu i temperatury
 >
@@ -1765,8 +1761,7 @@ Skowery i Puły podają ramki:
 **Miesiące i sezon w Meteorologu.** Meteorolog liczy współczynnik każdego miesiąca od kwietnia do września oraz
 współczynnik sezonu: dni tych miesięcy ze średnią temperaturą powyżej progu, jak Miś (2026) i Chmist-Sikorska i in.
 (2022). Klasycznego okresu Sielianinowa, między wiosennym a jesiennym trwałym przejściem temperatury przez próg,
-Meteorolog nie liczy, bo żadne otwarte polskie źródło nie ustala reguły wyznaczania tych przejść
-([ADR-0044](../decisions/0044-normals-spells-frost-days-and-the-hydrothermal-season.md)). Inni autorzy
+Meteorolog nie liczy, bo żadne otwarte polskie źródło nie ustala reguły wyznaczania tych przejść. Inni autorzy
 (Chmist-Sikorska i in. 2022; Miś 2026) stosują też inne granice klas niż Skowera i Puła; podawaj, czyją klasyfikację
 stosujesz.
 
@@ -1774,7 +1769,7 @@ stosujesz.
 
 <a id="spec-hydrothermal_months"></a>
 
-> **Miesięczne współczynniki hydrotermiczne Sielianinowa** · Meteorolog, wzór grupy B [`hydrothermal_months`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Miesięczne współczynniki hydrotermiczne Sielianinowa** · Meteorolog, wzór grupy B [`hydrothermal_months`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** `sielianinov_coefficient` każdego miesiąca od kwietnia do września: P – jego suma opadu, sum t – jego średnia dobowa temperatura pomnożona przez liczbę jego dni, dla miesiąca z obiema wartościami i średnią powyżej 0 °C (źr. 1)
 >
@@ -1792,7 +1787,7 @@ stosujesz.
 
 <a id="spec-hydrothermal_season"></a>
 
-> **Sezonowy współczynnik hydrotermiczny Sielianinowa** · Meteorolog, wzór grupy B [`hydrothermal_season`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Sezonowy współczynnik hydrotermiczny Sielianinowa** · Meteorolog, wzór grupy B [`hydrothermal_season`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** `sielianinov_coefficient` z dni od kwietnia do września ze średnią temperaturą powyżej 10 °C: P i sum t sumowane po tych dniach, w roku, w którym każdy dzień od kwietnia do września ma obie wartości (źr. 1)
 >
@@ -1810,7 +1805,7 @@ stosujesz.
 
 <a id="spec-hydrothermal_period"></a>
 
-> **Współczynniki hydrotermiczne Sielianinowa z wielolecia** · Meteorolog, wzór grupy B [`hydrothermal_period`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Współczynniki hydrotermiczne Sielianinowa z wielolecia** · Meteorolog, wzór grupy B [`hydrothermal_period`](https://github.com/Daldek/Meteorolog/blob/main/docs/FORMULAS.md#tier-b)
 >
 > **Definicja:** dla każdego miesiąca od kwietnia do września: średni współczynnik z lat, w których on istnieje, i liczba przypadków każdej klasy; średni współczynnik sezonowy i jego klasa (źr. 1)
 >
@@ -1838,7 +1833,7 @@ meteorolog climate hydrothermal --input-file meteo_dobowe.csv
 Źródła oznaczone „niedostępne” nie są w otwartym dostępie; ich treść znamy z cytowań w źródłach otwartych.
 
 - Atlas klimatu Polski (2005), red. H. Lorenc. IMGW, Warszawa. Nie otwierano; definicję dnia przymrozkowego podaje
-  [ADR-0044](../decisions/0044-normals-spells-frost-days-and-the-hydrothermal-season.md).
+  [decyzja projektowa Hydrologa o normach i dniach przymrozkowych](../decisions/0044-normals-spells-frost-days-and-the-hydrothermal-season.md).
 - Bronaugh D. (2020) climdex.pcic 1.1-11: PCIC implementation of Climdex routines, pakiet R.
   https://cran.r-project.org/package=climdex.pcic
 - Chmist-Sikorska J., Kępińska-Kasprzak M., Struzik P. (2022) Agricultural drought assessment on the base of
@@ -1878,12 +1873,11 @@ meteorolog climate hydrothermal --input-file meteo_dobowe.csv
 - McKee T.B., Doesken N.J., Kleist J. (1993) The relationship of drought frequency and duration to time scales. 8th
   Conference on Applied Climatology, Anaheim, 179–184.
 - Meteorolog, decyzje architektoniczne z Hydrologa, z którego te wskaźniki pochodzą:
-  [ADR-0032](../decisions/0032-meteorological-statistics-of-a-station-the-group-meteo.md) (wskaźniki stacji),
-  [ADR-0033](../decisions/0033-review-of-the-station-analyses.md) (okres odniesienia norm),
-  [ADR-0044](../decisions/0044-normals-spells-frost-days-and-the-hydrothermal-season.md) (normy wielomiesięczne,
-  ciągi, dni przymrozkowe, sezon hydrotermiczny), [ADR-0059](../decisions/0059-the-meteorological-indices-by-specs.md)
-  (wskaźniki meteorologiczne według specyfikacji), katalog `docs/decisions/`; dokładny percentyl dni mokrych:
-  [ADR-002 Meteorologa](https://github.com/Daldek/Meteorolog/blob/main/docs/decisions/002-gusts-tens-of-degrees-and-the-exact-percentile.md).
+  [wskaźniki stacji](../decisions/0032-meteorological-statistics-of-a-station-the-group-meteo.md),
+  [okres odniesienia norm](../decisions/0033-review-of-the-station-analyses.md),
+  [normy wielomiesięczne,
+  ciągi, dni przymrozkowe, sezon hydrotermiczny](../decisions/0044-normals-spells-frost-days-and-the-hydrothermal-season.md), [wskaźniki meteorologiczne według specyfikacji](../decisions/0059-the-meteorological-indices-by-specs.md), katalog `docs/decisions/`;
+  [dokładny percentyl dni mokrych](https://github.com/Daldek/Meteorolog/blob/main/docs/decisions/002-gusts-tens-of-degrees-and-the-exact-percentile.md).
 - Miś F. (2026) Spatiotemporal variability of atmospheric drought during the growing season in Poland: a multi-index
   analysis based on SPEI, VPD, and HTC (1980–2024). Theoretical and Applied Climatology 157(12), 790.
 - Naresh Kumar M., Murthy C.S., Sesha Sai M.V.R., Roy P.S. (2009) On the use of Standardized Precipitation Index (SPI)

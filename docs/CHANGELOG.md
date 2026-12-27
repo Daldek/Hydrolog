@@ -5,6 +5,82 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Attribution
+
+- A result made from files that Kartograf only downloaded says „dane przetworzone”. Kartograf 0.18 marks such files with „pliki w
+  postaci opublikowanej przez GUGiK, bez zmian” (or „przez ČÚZK”), which is true of the files and not of what is computed from them;
+  every other line of an input is carried as before.
+
+### Soil groups
+
+- **`soil hsg-stats` says how its areas are measured**: `"area_method": "ellipsoidal"` (Nogat DAT-5.3). No number changes; the command has
+  `computation_version` 5 for the new field. In Python `HsgStatistics.area_method` is `None` where the caller gave the areas of the cells
+  (`hsg_statistics_array`).
+- The raster of `soil hsg` holds the id of its form in the tag `hydrolog_schema`, `hydrolog-hsg-raster/1` (Nogat DAT-6.4). The classes are the
+  same; `computation_version` is 4, because the size and the SHA-256 of the file in the envelope change.
+
+### Networks
+
+- An id in `from` that no node can have (`invalid_id`, `reserved_name`) is refused in the name of the node that lists it, with the id in
+  `details.upstream_id`. The refusal named the wrong id as the node.
+
+### Guide
+
+- Flow 1 of `AGENTS.md` says where a watershed file and its CN come from without Hydrograf's server.
+
+### Polish texts
+
+- The frames of the handbook read more plainly: the conditions of the formulas in words, no English quotations, the present field names
+  (`tmax_degc`, `heating_limit_degc`), decimal commas and m³. Appendix A.3 explains `D8`, `NMT`, `BDOT10k`, `ČHMÚ`, `PRCPTOT`, `R95p`
+  and the seasons `DJF` to `SON`.
+- The card of the form factor said what the longest flow path does to the elongation ratio; it names all three indices. The card of the
+  low flows quoted Addor et al.'s code for high flows without saying so.
+- Errors in Polish: „polecenie” everywhere (it was „komenda” in half of them), a node's „dopływ” instead of „węzeł powyżej”. A step that
+  gives over a million ordinates asked for a shorter step; it asks for a shorter hydrograph, which is what helps.
+- The handbook no longer prints the numbers of design decisions and of the rules of the Nogat standard, nor the dates of audits. The lists
+  of sources name each decision by what it decides, with a link; the frames keep the conditions and drop the numbers. Appendix D still
+  explains the groups A and B of the formulas. The title of the rule for implausible rating curves in a notice's `details` loses its
+  number too, so `hydrometrics rating-curve` has `computation_version` 7; no number of a result changes.
+- One name of the baseflow, as in the glossary: „przepływ podstawowy” and „wskaźnik przepływu podstawowego (BFI)” in the handbook
+  and `stats baseflow`, where it was also „przepływ podziemny”, „odpływ podstawowy” and „przepływ bazowy”.
+
+### Names of fields: the present ones are written ([ADR-0091](decisions/0091-the-present-field-names-are-written.md), Nogat DAT)
+
+| Before | Now | Where |
+|---|---|---|
+| `…_m3s` (`discharge_m3s`, `outflow_m3s`, `peak_m3s`, `inflow_peak_m3s`, `peak_discharge_m3s`…) | `…_m3_per_s` | results of `hydrograph`, `report`, `route`, `hydrometrics rating-curve`; `hydrolog-network/1`; the tables of `route` |
+| `ordinates_m3s_per_mm`, `peak_discharge_m3s_per_mm`, `uh_discharge_m3s_per_mm`, `uh_peak_discharge_m3s_per_mm` | `…_m3_per_s_per_mm` | results of `uh`, `hydrograph generate` |
+| `peak_attenuation_pct`, `frequency_pct`, `cumulative_frequency_pct`, `forest_pct`, `urban_pct`, `added_pct` | `…_percent` | results and notices of `route`; `hydrometrics water-level-zones`; a watershed |
+| `tp_hours`, `k_hours` | `tp_h`, `k_h` | `LutzCalculationResult` |
+- **Migration:** read the new field first and the old one of a stored result after it. Hydrolog reads the old names of networks, watersheds, hydrograph tables and rating files for good. In Python the old attributes and arguments work until 0.23.0, with the warning `Deprecated`.
+- **BREAKING: the options replaced by the convention of the command line are gone** (the table below: `--first-year`, `--values`, `--x`…), in the command line, `run_command`, `hydrolog.operations`, MCP and REST. `--bbox` of `soil hsg-stats` needs `--crs`.
+- **BREAKING: a network with `hietogram_type` is refused** (`former_name`); rename the field to `hyetograph_type`.
+- The envelope of a run that read files has `provenance.inputs`, and `PROVENANCE.json` stands beside every CSV a `route` command writes (DAT-7.1). The lines of such a CSV end in CRLF (DAT-6.2).
+- `computation_version`: `route lag`, `muskingum`, `muskingum-cunge`, `cascade`, `level-pool` and `network` 9, `route schematic` 3; `uh scs` and `uh nash` 3, `uh clark` 4, `uh snyder` 6; `hydrograph generate` and `report generate` 9, `hydrometrics rating-curve` and `water-level-zones` 7. The new names change no number of a result; what does is under „Fixed”.
+
+### Catalog
+
+- **Every option has a `label`**, its name for a person, in `commands schema`: English in `label` and Polish in `i18n.pl.label` (Nogat AGI-2.3). `tc_min` is "Time of concentration tc" and „Czas koncentracji tc”. A form shows it in place of the name, which stays the key. Needs the Szkarpawa that has `Tool.option_labels`.
+- `side_slope_m_per_m` is labelled „Nachylenie skarp m (1:m)”, "Bank slope m (1:m)": it is the horizontal metres of one vertical metre, 2 for a bank of 1:2, not the 0.5 that a slope in m/m suggests.
+
+### Fixed
+
+- `stats low-flow-sequences` with `parameter` H takes a `threshold` of 0 or below: a stage may lie below the gauge zero. A discharge must
+  still be positive.
+- The refusal of open years without a value reads `from 2030`, not `2030 to None` (`stats`, `hydrometrics rating-curve`), and the least
+  `bin_width` that `hydrometrics water-level-zones` names in a refusal is accepted.
+- `uh snyder` gives the notice `outside_unverified_range` for a `--rainfall-duration-min` above the lag: Snyder's correction is of durations near tL / 5.5, and at a Cp of 0.8 the time base even ends before the peak from about 12 lags on. The numbers stay as they were. `computation_version` rises.
+- `calculate_weighted_cn` refuses an area that is not a finite number; it gave NaN.
+- A Muskingum reach with K next to half a time step more than whole steps is no longer refused by a rounding.
+- The widths W50 and W75 of Snyder's method are of the US Army Corps of Engineers (1959), and the gamma curve does not go through them; the weighted CN says when it departs from the weighted runoff (NEH 630-10).
+- **A pluvio-nival regime (type 5) needs a summer month of at least the mean flow.** A steady river of a spring of 1.04 and a summer of 0.99 was type 5 without any summer flood; it is type 1 now. The threshold of 100 % is Hydrolog's reading, as the 0.95 of "nearly equal" is: the sources ask it of type 4 only. It decides only for a spring below 1.053. `formula_version` 2 of `dynowska_regime_type`, `computation_version` 7 of `stats regime`.
+- **An Euler II storm of a curve whose later step holds more rain than its first is refused** (`peak_not_first`): 5, 12 and 15 mm in 5, 10 and 15 min gave the peak of 5 mm beside a block of 7 mm. No atlas has such a curve; correct the depths. `computation_version` 5 of `precip hyetograph`, 8 of `hydrograph generate`, `report generate` and `route network`.
+- `rating_curve_plausibility` refuses an H0 at or above every level, which it called plausible. The curves that `hydrometrics rating-curve` fits have none.
+- A `float32` clay, sand and silt within 0.00003 % of two corners of the texture triangle (clay 20, sand 52; clay 27, sand 45) no longer stops the classification of the raster.
+- `StreamNetwork` refuses a segment that lists an upstream segment twice (it doubled Shreve's magnitude) and a length below 0 or not finite, as `network stats` did.
+
 ## [0.19.0] - 2026-12-26
 
 ### Names of options: one convention (Nogat AGI §3, DEV-8.2)

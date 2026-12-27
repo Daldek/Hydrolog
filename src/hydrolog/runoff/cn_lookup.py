@@ -12,6 +12,7 @@ area-weighted CN by the Tier B row :data:`WEIGHTED_CN`.
 """
 
 import csv
+import math
 from collections.abc import Callable
 from dataclasses import dataclass
 from enum import Enum
@@ -292,7 +293,10 @@ WEIGHTED_CN: Final = TierBSpec(
     function="hydrolog.runoff.cn_lookup.calculate_weighted_cn",
     definition="CN_w = sum(A_j CN_j) / sum(A_j), the area-weighted mean CN of the "
     "parts",
-    convention="areas or shares in any one unit; a part of zero area counts nothing",
+    convention="areas or shares in any one unit; a part of zero area counts nothing; "
+    "where the CN of the parts differ much the runoff of the mean CN is under or over "
+    "the mean of their runoffs, by the size of the storm (NEH 630-10, p. 10-11 and "
+    "example 10-5), which is the right one: compute such parts apart",
     source=Source(
         citation="USDA-NRCS (2004). National Engineering Handbook, Part 630 Hydrology, "
         "Chapter 10",
@@ -557,8 +561,10 @@ def calculate_weighted_cn(
     for cn, area in cn_area_pairs:
         if not 1 <= cn <= 100:
             raise InvalidParameterError(f"CN must be 1-100, got {cn}")
-        if area < 0:
-            raise InvalidParameterError(f"Area cannot be negative, got {area}")
+        if not 0 <= area < math.inf:
+            raise InvalidParameterError(
+                f"Area must be a finite number of at least 0, got {area}"
+            )
 
         total_area += area
         weighted_sum += cn * area

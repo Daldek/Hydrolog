@@ -1,6 +1,6 @@
 {
   "command": "route lag",
-  "computation_version": 8,
+  "computation_version": 9,
   "cases": [
     {
       "name": "example-1",
@@ -20,11 +20,11 @@
           },
           "timestep_min": 10.0,
           "extension_min": 10.0,
-          "inflow_peak_m3s": 40.0,
+          "inflow_peak_m3_per_s": 40.0,
           "inflow_time_to_peak_min": 60.0,
-          "outflow_peak_m3s": 40.0,
+          "outflow_peak_m3_per_s": 40.0,
           "outflow_time_to_peak_min": 90.0,
-          "peak_attenuation_pct": 0.0,
+          "peak_attenuation_percent": 0.0,
           "peak_delay_min": 30.0,
           "inflow_volume_m3": 239517.0,
           "outflow_volume_m3": 240665.99999999997,
@@ -32,12 +32,12 @@
           "storage_end_m3": 3669.0,
           "balance_error_m3": 0.0,
           "times_min": null,
-          "outflow_m3s": null,
+          "outflow_m3_per_s": null,
           "files": [
             {
               "path": "$CASE/outflow.csv",
-              "size_bytes": 366,
-              "sha256": "e6333ec55caeaf68ff7f1950629a69ace995b8796a18b6f1c5d426090965b362",
+              "size_bytes": 404,
+              "sha256": "4c062319cd3d4ad8ad5b31419c543ae52b4276bf4d3b029b586040579d296b1d",
               "status": "written"
             }
           ]
@@ -52,7 +52,7 @@
           }
         ]
       },
-      "sha256": "c3ea0bf96283700f9b2cf958fa6bdb11c83d7f87db3e2f274fb42bd37a7a6040"
+      "sha256": "9cbb25e9e5009d5988449a4be0f92b1c08255c6ce8645ea2b2de01d93e58d180"
     },
     {
       "name": "example-2",
@@ -90,11 +90,11 @@
           },
           "timestep_min": 10.0,
           "extension_min": 30.0,
-          "inflow_peak_m3s": 90.0,
+          "inflow_peak_m3_per_s": 90.0,
           "inflow_time_to_peak_min": 30.0,
-          "outflow_peak_m3s": 75.0,
+          "outflow_peak_m3_per_s": 75.0,
           "outflow_time_to_peak_min": 60.0,
-          "peak_attenuation_pct": 16.666666666666664,
+          "peak_attenuation_percent": 16.666666666666664,
           "peak_delay_min": 30.0,
           "inflow_volume_m3": 144000.0,
           "outflow_volume_m3": 144000.0,
@@ -114,7 +114,7 @@
             90.0,
             100.0
           ],
-          "outflow_m3s": [
+          "outflow_m3_per_s": [
             0.0,
             0.0,
             0.0,
@@ -147,7 +147,7 @@
           }
         ]
       },
-      "sha256": "2ba9b5d5bb9d9c2579d72555d42e5939e6b7135e41c04ec5b8f8c9e19dbc8fd8"
+      "sha256": "8f95adb1800cf5dcbe83dae7c70abdf650b55e5f10a6f68307f731f2a577d9f5"
     },
     {
       "name": "check",
@@ -185,12 +185,17 @@
               "option": "output",
               "path": "$CASE/outflow.csv",
               "action": "write"
+            },
+            {
+              "option": "output",
+              "path": "$CASE/PROVENANCE.json",
+              "action": "write"
             }
           ]
         },
         "notices": []
       },
-      "sha256": "502b99b01a4a6684bfd3e8c5b3b2eb578e4e14b7df63584cb9ee4240adcfd9cc"
+      "sha256": "f70dc1a374d1e0cee0e0acb685f5516ac21de620cd3d12d42acb2ee2f458af95"
     },
     {
       "name": "no-extension",
@@ -230,11 +235,11 @@
           },
           "timestep_min": 10.0,
           "extension_min": 0.0,
-          "inflow_peak_m3s": 90.0,
+          "inflow_peak_m3_per_s": 90.0,
           "inflow_time_to_peak_min": 30.0,
-          "outflow_peak_m3s": 90.0,
+          "outflow_peak_m3_per_s": 90.0,
           "outflow_time_to_peak_min": 50.0,
-          "peak_attenuation_pct": 0.0,
+          "peak_attenuation_percent": 0.0,
           "peak_delay_min": 20.0,
           "inflow_volume_m3": 144000.0,
           "outflow_volume_m3": 133500.0,
@@ -251,7 +256,7 @@
             60.0,
             70.0
           ],
-          "outflow_m3s": [
+          "outflow_m3_per_s": [
             5.0,
             5.0,
             0.0,
@@ -272,7 +277,7 @@
           }
         ]
       },
-      "sha256": "001abbefc5b7d266e183c2bddfbf82c7a42642b1df2f38792690afdf7aff0d92"
+      "sha256": "30d615f32c19bd325d4d912afa90974239fd8c1d4fd0bb88b2f3ac45d8d23068"
     },
     {
       "name": "error-negative-lag",

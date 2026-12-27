@@ -87,8 +87,8 @@ def assert_same_network(points, network):
     assert one.order == other.order
     for node_id in one.order:
         np.testing.assert_array_equal(
-            one.hydrographs[node_id].discharge_m3s,
-            other.hydrographs[node_id].discharge_m3s,
+            one.hydrographs[node_id].discharge_m3_per_s,
+            other.hydrographs[node_id].discharge_m3_per_s,
         )
 
 
@@ -106,7 +106,7 @@ class TestTheOutletAlone:
 
         assert result.outlet == "OUT" == points.outlet
         assert result.order == ("OUT_area", "OUT_junction", "OUT")
-        np.testing.assert_array_equal(result.hydrographs["OUT"].discharge_m3s, OWN)
+        np.testing.assert_array_equal(result.hydrographs["OUT"].discharge_m3_per_s, OWN)
         assert points.ids == ("OUT",)
         assert points.kind("OUT") == "outlet"
         assert points.downstream("OUT") is None
@@ -140,7 +140,7 @@ class TestTheOutletAlone:
 
         result = points.route()
         assert result.rainfall["OUT_area"].total_mm == 45.0
-        assert result.hydrographs["OUT"].peak_discharge_m3s > 0.0
+        assert result.hydrographs["OUT"].peak_discharge_m3_per_s > 0.0
 
 
 class TestPointsOnAStream:
@@ -152,19 +152,21 @@ class TestPointsOnAStream:
 
         result = points.route()
 
-        np.testing.assert_array_equal(result.hydrographs["P2"].discharge_m3s, UPPER)
+        np.testing.assert_array_equal(
+            result.hydrographs["P2"].discharge_m3_per_s, UPPER
+        )
         routed = Channel(
             "c", MuskingumReach(k_min=30.0, x=0.2), inflow=area("a", UPPER)
         )
         at_p1 = (
-            result.hydrographs["P1_area"].discharge_m3s
+            result.hydrographs["P1_area"].discharge_m3_per_s
             + RoutingNetwork(Outlet("OUT", inflow=routed))
             .route()
             .hydrographs["c"]
-            .discharge_m3s[: len(LOW)]
+            .discharge_m3_per_s[: len(LOW)]
         )
         np.testing.assert_allclose(
-            result.hydrographs["P1"].discharge_m3s[: len(LOW)], at_p1, rtol=1e-12
+            result.hydrographs["P1"].discharge_m3_per_s[: len(LOW)], at_p1, rtol=1e-12
         )
 
     def test_what_the_network_knows_of_its_points(self):
@@ -201,7 +203,7 @@ class TestPointsOnAStream:
             "pond",
             LevelPoolReach(
                 storage_m3=[0.0, 30000.0, 90000.0, 180000.0],
-                outflow_m3s=[0.0, 5.0, 20.0, 60.0],
+                outflow_m3_per_s=[0.0, 5.0, 20.0, 60.0],
             ),
         )
         points = ControlPointNetwork(OutletPoint("OUT", area("OUT_area", OWN)))
@@ -343,7 +345,7 @@ class TestWhatAnEditChanges:
         points.update_subcatchment("P1", area("P1_area", [v / 2 for v in LOW]))
 
         after = points.route().hydrographs["OUT"].volume_m3
-        assert points.subcatchment("P1").hydrograph.discharge_m3s[2] == 4.0
+        assert points.subcatchment("P1").hydrograph.discharge_m3_per_s[2] == 4.0
         assert after < before
 
     def test_a_point_that_has_points_above_it_may_have_no_area(self):
@@ -373,10 +375,10 @@ class TestWhatAnEditChanges:
         points.update_subcatchment("P2", area("P2_area", TRIB))
 
         assert points.network() is not first
-        assert first.route().hydrographs["P2"].peak_discharge_m3s == max(UPPER)
-        assert points.network().route().hydrographs["P2"].peak_discharge_m3s == max(
-            TRIB
-        )
+        assert first.route().hydrographs["P2"].peak_discharge_m3_per_s == max(UPPER)
+        assert points.network().route().hydrographs[
+            "P2"
+        ].peak_discharge_m3_per_s == max(TRIB)
 
     def test_an_id_that_is_used_is_refused_with_any_case(self):
         points = stream()
@@ -520,7 +522,7 @@ def routed_together(*hydrographs):
     """The discharge of hydrographs that meet: the sum, shorter ones held at the end."""
     size = max(len(hydrograph) for hydrograph in hydrographs)
     return sum(
-        np.pad(hydrograph.discharge_m3s, (0, size - len(hydrograph)), mode="edge")
+        np.pad(hydrograph.discharge_m3_per_s, (0, size - len(hydrograph)), mode="edge")
         for hydrograph in hydrographs
     )
 
@@ -546,10 +548,10 @@ class TestAConfluence:
         result = points.route()
 
         np.testing.assert_allclose(
-            result.hydrographs["C1"].discharge_m3s,
+            result.hydrographs["C1"].discharge_m3_per_s,
             (
-                result.hydrographs["P2_channel"].discharge_m3s
-                + result.hydrographs["T_channel"].discharge_m3s
+                result.hydrographs["P2_channel"].discharge_m3_per_s
+                + result.hydrographs["T_channel"].discharge_m3_per_s
             ),
             rtol=1e-12,
         )
@@ -565,7 +567,7 @@ class TestAConfluence:
 
         size = min(len(with_it), len(without))
         np.testing.assert_allclose(
-            with_it.discharge_m3s[:size], without[:size], rtol=1e-9, atol=1e-9
+            with_it.discharge_m3_per_s[:size], without[:size], rtol=1e-9, atol=1e-9
         )
 
     @pytest.mark.parametrize(
@@ -579,7 +581,7 @@ class TestAConfluence:
             ),
             LevelPoolReach(
                 storage_m3=[0.0, 3000.0, 12000.0, 40000.0, 100000.0],
-                outflow_m3s=[0.0, 0.5, 3.0, 9.0, 20.0],
+                outflow_m3_per_s=[0.0, 0.5, 3.0, 9.0, 20.0],
             ),
         ],
         ids=["muskingum-cunge", "level-pool"],
@@ -591,7 +593,9 @@ class TestAConfluence:
 
         # the stream below the confluence is one reach that routes the sum of the two;
         # without the confluence each stream is routed through a copy of it
-        assert abs(with_it.peak_discharge_m3s - without.max()) > 0.02 * without.max()
+        assert (
+            abs(with_it.peak_discharge_m3_per_s - without.max()) > 0.02 * without.max()
+        )
 
     def test_it_is_a_place_on_a_channel_and_not_on_the_outlet(self):
         error = refused(
@@ -695,14 +699,14 @@ class TestRemovingAPoint:
                 downstream="P1",
                 channel=LagReach(lag_min=10.0),
             )
-        full = points.route().hydrographs["P1"].discharge_m3s
+        full = points.route().hydrographs["P1"].discharge_m3_per_s
 
         points.remove_point("P1")
 
         assert points.ids == ("OUT", "P1", "P2", "T")
         assert points.kind("P1") == "confluence" and points.subcatchment("P1") is None
         assert points.upstream("P1") == ("P2", "T")
-        left = points.route().hydrographs["P1"].discharge_m3s
+        left = points.route().hydrographs["P1"].discharge_m3_per_s
         # the area of the point went with it; the streams that met there still do
         assert len(left) == len(full)
         own = np.zeros(len(full))
@@ -739,7 +743,7 @@ class TestRemovingAPoint:
         assert points.ids == ("OUT", "P1", "P2")
         assert points.downstream("P2") == "P1"
         assert [c.id for c in points.channels("P2")] == ["P2_channel", "C1_channel"]
-        assert points.route().hydrographs["P1"].peak_discharge_m3s > 0.0
+        assert points.route().hydrographs["P1"].peak_discharge_m3_per_s > 0.0
 
     def test_the_channel_may_replace_the_two_of_a_confluence_that_goes(self):
         points = with_confluence(MuskingumReach(k_min=30.0, x=0.2))
@@ -838,8 +842,8 @@ class TestEveryStateIsANetwork:
             assert result.name == "W" and result.outlet == "OUT"
             for node_id in result.order:
                 np.testing.assert_array_equal(
-                    result.hydrographs[node_id].discharge_m3s,
-                    again.hydrographs[node_id].discharge_m3s,
+                    result.hydrographs[node_id].discharge_m3_per_s,
+                    again.hydrographs[node_id].discharge_m3_per_s,
                 )
         assert [len(network.order) for network in states] == [3, 6, 9, 14, 10]
 

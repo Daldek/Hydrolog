@@ -48,10 +48,10 @@ def test_limits_and_oracles():
 @given(inputs=strategies(LAG))
 @example(
     inputs={
-        "inflow_m3s": np.array([150120.0, 0.0]),
+        "inflow_m3_per_s": np.array([150120.0, 0.0]),
         "timestep_min": 5e-324,
         "lag_min": 5e-324,
-        "initial_outflow_m3s": 0.0,
+        "initial_outflow_m3_per_s": 0.0,
     }
 )
 def test_properties(inputs):
@@ -72,7 +72,7 @@ def test_a_lag_a_rounding_away_from_whole_steps_is_a_whole_shift():
     run = lag_route([1.0, 2.0, 4.0, 8.0, 16.0], 0.1, 0.3, 1.0)
 
     assert run.lag_fraction == 0.0
-    assert run.outflow_m3s.tolist() == [1.0, 1.0, 1.0, 1.0, 2.0]
+    assert run.outflow_m3_per_s.tolist() == [1.0, 1.0, 1.0, 1.0, 2.0]
 
 
 def test_a_long_transit_volume_sums_exactly():
@@ -105,9 +105,9 @@ def test_the_reach_routes_through_the_formula():
 
     with recording_formulas() as used:
         result = LagReach(lag_min=25.0).route(inflow, extend_min=0.0)
-    run = lag_route(inflow.discharge_m3s, 10.0, 25.0, 0.0)
+    run = lag_route(inflow.discharge_m3_per_s, 10.0, 25.0, 0.0)
 
     assert used == {"lag": LAG.formula_version}
-    assert result.outflow.discharge_m3s.tolist() == run.outflow_m3s.tolist()
+    assert result.outflow.discharge_m3_per_s.tolist() == run.outflow_m3_per_s.tolist()
     assert result.storage_end_m3 == run.storage_end_m3
     assert "lag_interpolated" in [notice.code for notice in result.notices]

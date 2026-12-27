@@ -9,7 +9,7 @@
       "access": "open"
     },
     "inputs": {
-      "inflow_m3s": [
+      "inflow_m3_per_s": [
         0.0,
         0.02095446647808,
         0.03199803664896,
@@ -53,12 +53,12 @@
       "slope_m_per_m": 0.00091,
       "celerity_m_per_s": 1.3097256,
       "top_width_m": 13.59408,
-      "reference_discharge_m3s": 19.37382010131456,
+      "reference_discharge_m3_per_s": 19.37382010131456,
       "subreaches": 1,
-      "initial_outflow_m3s": 0.0
+      "initial_outflow_m3_per_s": 0.0
     },
     "expected": {
-      "outflow_m3s": [
+      "outflow_m3_per_s": [
         0.0,
         0.00736238011392,
         0.01642377102336,
@@ -107,8 +107,8 @@
       "grid_reynolds_limit": 3.93
     },
     "printed_precision": {
-      "inflow_m3s": 0.00028316846592,
-      "outflow_m3s": 0.00028316846592,
+      "inflow_m3_per_s": 0.00028316846592,
+      "outflow_m3_per_s": 0.00028316846592,
       "k_min": 0.00016666666666666666,
       "x": 0.001,
       "c_current": 0.001,
@@ -131,7 +131,7 @@
       {
         "step": "Table 17-18 is routed with the weights printed to three decimals, 0.028, 0.355 and 0.617 (replayed in exact arithmetic it gives the printed table to 0.0049 ft3/s): against the unrounded weights at most 0.2447 ft3/s",
         "effect": {
-          "outflow_m3s": 0.006928812500953423
+          "outflow_m3_per_s": 0.006928812500953423
         }
       }
     ],
@@ -160,7 +160,7 @@
       "access": "open"
     },
     "inputs": {
-      "inflow_m3s": [
+      "inflow_m3_per_s": [
         0.0,
         0.0226534772736,
         0.03596239517184,
@@ -251,12 +251,12 @@
       "slope_m_per_m": 0.00091,
       "celerity_m_per_s": 0.5422392,
       "top_width_m": 225.03384,
-      "reference_discharge_m3s": 95.8638524525568,
+      "reference_discharge_m3_per_s": 95.8638524525568,
       "subreaches": 1,
-      "initial_outflow_m3s": 0.0
+      "initial_outflow_m3_per_s": 0.0
     },
     "expected": {
-      "outflow_m3s": [
+      "outflow_m3_per_s": [
         0.0,
         0.00453069545472,
         0.01019406477312,
@@ -344,7 +344,7 @@
       ]
     },
     "printed_precision": {
-      "outflow_m3s": 0.00028316846592
+      "outflow_m3_per_s": 0.00028316846592
     },
     "conventions": [
       "US units converted exactly with the units table (ft = 0.3048 m, ft3/s = 0.3048^3 m3/s)",
@@ -369,7 +369,7 @@
       "access": "open"
     },
     "inputs": {
-      "discharge_m3s": 19.37382010131456,
+      "discharge_m3_per_s": 19.37382010131456,
       "slope_m_per_m": 0.00091,
       "bottom_width_m": 4.572,
       "side_slope_m_per_m": 2.0,
@@ -408,7 +408,7 @@
       "access": "open"
     },
     "inputs": {
-      "discharge_m3s": 2.26534772736,
+      "discharge_m3_per_s": 2.26534772736,
       "slope_m_per_m": 0.00091,
       "bottom_width_m": 4.572,
       "side_slope_m_per_m": 2.0,
@@ -464,7 +464,7 @@
       "access": "open"
     },
     "inputs": {
-      "discharge_m3s": 4.53069545472,
+      "discharge_m3_per_s": 4.53069545472,
       "slope_m_per_m": 0.00091,
       "bottom_width_m": 4.572,
       "side_slope_m_per_m": 2.0,
@@ -520,7 +520,7 @@
       "access": "open"
     },
     "inputs": {
-      "discharge_m3s": 6.79604318208,
+      "discharge_m3_per_s": 6.79604318208,
       "slope_m_per_m": 0.00091,
       "bottom_width_m": 4.572,
       "side_slope_m_per_m": 2.0,
@@ -576,7 +576,7 @@
       "access": "open"
     },
     "inputs": {
-      "discharge_m3s": 9.06139090944,
+      "discharge_m3_per_s": 9.06139090944,
       "slope_m_per_m": 0.00091,
       "bottom_width_m": 4.572,
       "side_slope_m_per_m": 2.0,
@@ -632,7 +632,7 @@
       "access": "open"
     },
     "inputs": {
-      "discharge_m3s": 11.3267386368,
+      "discharge_m3_per_s": 11.3267386368,
       "slope_m_per_m": 0.00091,
       "bottom_width_m": 4.572,
       "side_slope_m_per_m": 2.0,
@@ -688,7 +688,7 @@
       "access": "open"
     },
     "inputs": {
-      "discharge_m3s": 13.59208636416,
+      "discharge_m3_per_s": 13.59208636416,
       "slope_m_per_m": 0.00091,
       "bottom_width_m": 4.572,
       "side_slope_m_per_m": 2.0,
@@ -744,7 +744,7 @@
       "access": "open"
     },
     "inputs": {
-      "discharge_m3s": 15.85743409152,
+      "discharge_m3_per_s": 15.85743409152,
       "slope_m_per_m": 0.00091,
       "bottom_width_m": 4.572,
       "side_slope_m_per_m": 2.0,
@@ -800,7 +800,7 @@
       "access": "open"
     },
     "inputs": {
-      "discharge_m3s": 18.12278181888,
+      "discharge_m3_per_s": 18.12278181888,
       "slope_m_per_m": 0.00091,
       "bottom_width_m": 4.572,
       "side_slope_m_per_m": 2.0,
@@ -856,7 +856,7 @@
       "access": "open"
     },
     "inputs": {
-      "discharge_m3s": 20.38812954624,
+      "discharge_m3_per_s": 20.38812954624,
       "slope_m_per_m": 0.00091,
       "bottom_width_m": 4.572,
       "side_slope_m_per_m": 2.0,
@@ -912,7 +912,7 @@
       "access": "open"
     },
     "inputs": {
-      "discharge_m3s": 22.6534772736,
+      "discharge_m3_per_s": 22.6534772736,
       "slope_m_per_m": 0.00091,
       "bottom_width_m": 4.572,
       "side_slope_m_per_m": 2.0,

@@ -28,7 +28,7 @@ Przejście przez odcinek lub zbiornik zmienia falę na dwa sposoby:
 Objętość fali się nie zmienia: metody nie uwzględniają strat (parowania, infiltracji w korycie) ani
 dopływu bocznego, który dodaje się osobno jako zlewnię cząstkową (p. 6.8).
 
-**Wspólne zasady Hydrologa** ([ADR-0008](../decisions/0008-routing-conventions.md)). Hydrogram to tabela `time_min`, `discharge_m3s` o stałym
+**Wspólne zasady Hydrologa**. Hydrogram to tabela `time_min`, `discharge_m3_per_s` o stałym
 kroku, bez braków; Hydrolog niczego nie przepróbkowuje, a tabelę nieregularną odrzuca. Jednostki:
 minuty, m³/s, m³ i km. Na początku odcinek jest w stanie ustalonym:
 
@@ -36,15 +36,15 @@ minuty, m³/s, m³ i km. Na początku odcinek jest w stanie ustalonym:
 
 <a id="spec-routing_initial_state"></a>
 
-> **Stan początkowy transformacji fali** · Hydrolog, wzór grupy B [`routing_initial_state`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Stan początkowy transformacji fali** · Hydrolog, wzór grupy B [`routing_initial_state`](../FORMULAS.md#tier-b)
 >
 > **Definicja:** odpływ w chwili pierwszej rzędnej: podany odpływ początkowy, a w przeciwnym razie pierwsza rzędna dopływu; każdy pododcinek, zbiornik lub zbiornik liniowy elementu startuje z tym odpływem w stanie ustalonym (spoczynku) (źr. 1)
 >
-> **Konwencja:** stan ustalony na początku (HEC-HMS inicjalizuje odcinek jego dopływem); podany odpływ początkowy jest skończony i nieujemny
+> **Konwencja:** stan ustalony na początku (tak samo HEC-HMS: stan początkowy odcinka wyznacza jego dopływ); podany odpływ początkowy jest skończony i nieujemny
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
-> 1. Hydrolog ADR-0008: routing conventions, docs/decisions/0008-routing-conventions.md, Initial condition
+> 1. Hydrolog (2026): routing conventions, docs/decisions/0008-routing-conventions.md, Initial condition
 >
 > Funkcja `hydrolog.routing.reach._initial_outflow`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
@@ -57,7 +57,7 @@ dopóki odpływ się nie ustali (uwaga `tail_extended`; gdy to się nie udaje �
 
 <a id="spec-routing_tail"></a>
 
-> **Wydłużenie osi czasu transformacji fali po końcu dopływu** · Hydrolog, wzór grupy B [`routing_tail`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Wydłużenie osi czasu transformacji fali po końcu dopływu** · Hydrolog, wzór grupy B [`routing_tail`](../FORMULAS.md#tier-b)
 >
 > **Definicja:** najkrótsze wydłużenie osi czasu, przy utrzymanym ostatnim dopływie, po którym odpływ różni się od końcowego dopływu najwyżej o tolerancję (względem kulminacji dopływu albo pierwszego odpływu, gdy jest on większy), a woda zmagazynowana ponad ilość w stanie ustalonym nie przekracza tolerancji objętości dopływu (albo nadwyżki, z którą element startował, gdy jest ona większa); wydłużenie wynosi najwyżej dziesięciokrotność czasu trwania dopływu i co najmniej minimalną liczbę kroków (źr. 1)
 >
@@ -72,9 +72,9 @@ dopóki odpływ się nie ustali (uwaga `tail_extended`; gdy to się nie udaje �
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
-> 1. Hydrolog ADR-0008: routing conventions, docs/decisions/0008-routing-conventions.md, Tail
-> 2. Hydrolog ADR-0008: routing conventions, 0.1 % of the peak
-> 3. Hydrolog ADR-0008: routing conventions, at least 100 steps
+> 1. Hydrolog (2026): routing conventions, docs/decisions/0008-routing-conventions.md, Tail
+> 2. Hydrolog (2026): routing conventions, 0.1 % of the peak
+> 3. Hydrolog (2026): routing conventions, at least 100 steps
 >
 > Funkcja `hydrolog.routing.reach._settled`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
@@ -86,7 +86,7 @@ Każdy wynik podaje objętość dopływu i odpływu, retencję na początku i na
 
 <a id="spec-routing_volume_balance"></a>
 
-> **Błąd bilansu objętości transformacji fali** · Hydrolog, wzór grupy B [`routing_volume_balance`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Błąd bilansu objętości transformacji fali** · Hydrolog, wzór grupy B [`routing_volume_balance`](../FORMULAS.md#tier-b)
 >
 > **Definicja:** objętość dopływu na wydłużonej osi czasu (z utrzymanym ostatnim dopływem) minus objętość odpływu minus retencja na końcu plus retencja na początku, każda objętość obliczona metodą trapezów (źr. 1)
 >
@@ -94,7 +94,7 @@ Każdy wynik podaje objętość dopływu i odpływu, retencję na początku i na
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
-> 1. Hydrolog ADR-0008: routing conventions, docs/decisions/0008-routing-conventions.md, Balance
+> 1. Hydrolog (2026): routing conventions, docs/decisions/0008-routing-conventions.md, Balance
 >
 > Funkcja `hydrolog.routing.reach.RoutingResult.balance_error_m3`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
@@ -113,7 +113,7 @@ trapezów, przy przepływie zmieniającym się liniowo między rzędnymi; tak po
 
 <a id="spec-hydrograph_volume"></a>
 
-> **Objętość hydrogramu** · Hydrolog, wzór grupy B [`hydrograph_volume`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Objętość hydrogramu** · Hydrolog, wzór grupy B [`hydrograph_volume`](../FORMULAS.md#tier-b)
 >
 > **Definicja:** objętość pod rzędnymi obliczona metodą trapezów: krok czasowy razy suma rzędnych, w której pierwszą i ostatnią bierze się z połową wagi, w m³ (źr. 1)
 >
@@ -121,7 +121,7 @@ trapezów, przy przepływie zmieniającym się liniowo między rzędnymi; tak po
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
-> 1. Hydrolog ADR-0008: routing conventions, docs/decisions/0008-routing-conventions.md, Hydrograph table, Balance and Stability
+> 1. Hydrolog (2026): routing conventions, docs/decisions/0008-routing-conventions.md, Hydrograph table, Balance and Stability
 >
 > Funkcja `hydrolog.routing.hydrograph.Hydrograph.volume_m3`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
@@ -136,7 +136,7 @@ objętość dopływu się nie zmienia, a odpływ podaje się z powrotem tylko w 
 
 <a id="spec-hydrograph_refinement"></a>
 
-> **Zagęszczenie kroku czasowego hydrogramu** · Hydrolog, wzór grupy B [`hydrograph_refinement`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Zagęszczenie kroku czasowego hydrogramu** · Hydrolog, wzór grupy B [`hydrograph_refinement`](../FORMULAS.md#tier-b)
 >
 > **Definicja:** hydrogram na kroku podzielonym na równe podkroki, z nowymi rzędnymi na odcinkach prostych między dotychczasowymi (źr. 1)
 >
@@ -144,7 +144,7 @@ objętość dopływu się nie zmienia, a odpływ podaje się z powrotem tylko w 
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
-> 1. Hydrolog ADR-0008: routing conventions, docs/decisions/0008-routing-conventions.md, Hydrograph table, Balance and Stability
+> 1. Hydrolog (2026): routing conventions, docs/decisions/0008-routing-conventions.md, Hydrograph table, Balance and Stability
 >
 > Funkcja `hydrolog.routing.hydrograph.Hydrograph.refined`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
@@ -158,7 +158,7 @@ przepływie niezerowym, zakłada, że ten przepływ trwa dalej:
 
 <a id="spec-hydrograph_extension"></a>
 
-> **Wydłużenie hydrogramu** · Hydrolog, wzór grupy B [`hydrograph_extension`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Wydłużenie hydrogramu** · Hydrolog, wzór grupy B [`hydrograph_extension`](../FORMULAS.md#tier-b)
 >
 > **Definicja:** hydrogram z krokami dodanymi po ostatniej rzędnej, każdy z ostatnią wartością (albo z wartością podaną) (źr. 1)
 >
@@ -166,7 +166,7 @@ przepływie niezerowym, zakłada, że ten przepływ trwa dalej:
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
-> 1. Hydrolog ADR-0008: routing conventions, docs/decisions/0008-routing-conventions.md, Hydrograph table, Balance and Stability
+> 1. Hydrolog (2026): routing conventions, docs/decisions/0008-routing-conventions.md, Hydrograph table, Balance and Stability
 >
 > Funkcja `hydrolog.routing.hydrograph.Hydrograph.extended`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
@@ -185,7 +185,7 @@ polecenia `route`:
 hydrolog route network --network '{"schema":"hydrolog-network/1","name":"Kamiennik — Świerzawa, p = 1 %","timestep_min":10,"rainfall":{"kind":"design","hyetograph_type":"beta","total_mm":100,"duration_min":720},"nodes":[{"id":"KAMIENNIK","type":"subcatchment","watershed":{"name":"Kamiennik — Świerzawa","area_km2":37.22,"cn":65,"flow_path_length_km":15.88,"flow_path_slope_m_per_m":0.0114,"overland_length_km":0.3,"overland_slope_m_per_m":0.082,"retardance":0.4},"runoff":{"model":"curve-number","tc_method":"kerby_kirpich","uh_model":"scs"}},{"id":"OUT","type":"outlet","from":["KAMIENNIK"]}]}' --nodes KAMIENNIK --output-dir kamiennik
 ```
 
-Zlewnia sieci liczy hydrogram tą samą drogą co `hydrograph generate` ([ADR-0012](../decisions/0012-network-objects-rainfall-and-runoff.md)): kulminacja
+Zlewnia sieci liczy hydrogram tą samą drogą co `hydrograph generate`: kulminacja
 50,33 m³/s po 410 min, objętość 938 166 m³, 138 rzędnych od 0 do 1370 min. Hydrogram zaczyna się od
 zera, więc stan początkowy każdego odcinka to brak przepływu.
 
@@ -208,16 +208,16 @@ czas $\tau$ (ang. *lag*). Retencja odcinka to woda „w drodze”.
 >
 > | Symbol | Argument | Znaczenie | Jednostka | Zakres fizyczny | Zakres stosowalności | Zakres typowy |
 > |---|---|---|---|---|---|---|
-> | $I_t$ | `inflow_m3s` (ciąg) | Dopływ w chwilach t = 0, dt, 2 dt, ...: hydrogram wpływający do odcinka, liniowy między rzędnymi | m³/s | [0; ∞) | nie podano w źródłach | [0; 100] (źr. 2) |
+> | $I_t$ | `inflow_m3_per_s` (ciąg) | Dopływ w chwilach t = 0, dt, 2 dt, ...: hydrogram wpływający do odcinka, liniowy między rzędnymi | m³/s | [0; ∞) | nie podano w źródłach | [0; 100] (źr. 2) |
 > | $\Delta t$ | `timestep_min` | Krok czasowy dopływu i odpływu | min | (0; ∞) | nie podano w źródłach | [5; 720] (źr. 3) |
 > | $\tau$ | `lag_min` | Przesunięcie, czas przepływu przez odcinek | min | (0; ∞) | nie podano w źródłach | [5; 60] (źr. 4) |
-> | $O_0$ | `initial_outflow_m3s` | Odpływ w pierwszej rzędnej; odcinek startuje z nim w stanie ustalonym | m³/s | [0; ∞) | nie podano w źródłach | [0; 100] (źr. 2) |
+> | $O_0$ | `initial_outflow_m3_per_s` | Odpływ w pierwszej rzędnej; odcinek startuje z nim w stanie ustalonym | m³/s | [0; ∞) | nie podano w źródłach | [0; 100] (źr. 2) |
 >
 > **Wyniki**
 >
 > | Symbol | Wynik | Znaczenie | Jednostka | Zakres fizyczny |
 > |---|---|---|---|---|
-> | $O_t$ | `outflow_m3s` (ciąg) | Odpływ w rzędnych dopływu | m³/s | [0; ∞) |
+> | $O_t$ | `outflow_m3_per_s` (ciąg) | Odpływ w rzędnych dopływu | m³/s | [0; ∞) |
 > | $S$ | `storage_start_m3` | Objętość wody w drodze przez odcinek w pierwszej rzędnej, lag O0 | m³ | [0; ∞) |
 > | $S$ | `storage_end_m3` | Objętość wody w drodze przez odcinek w ostatniej rzędnej, dopływ z ostatnich lag minut | m³ | [0; ∞) |
 > | $S$ | `storage_steady_m3` | Objętość wody w drodze przez odcinek w stanie ustalonym przy ostatnim dopływie, lag I[-1] | m³ | [0; ∞) |
@@ -232,11 +232,11 @@ czas $\tau$ (ang. *lag*). Retencja odcinka to woda „w drodze”.
 >
 > **Konwencje**
 >
-> - jednostki SI: przepływ w m³/s, czas w min, retencja w m³ (przesunięcie w min razy przepływ w m³/s razy 60 s minuty z tabeli jednostek)
-> - przed pierwszą rzędną dopływ jest równy odpływowi początkowemu (odcinek w stanie ustalonym, ADR-0008); HEC-HMS TRM, model Lag, wzór 1 przyjmuje zamiast tego O_t = I_t dla t < lag
+> - jednostki SI: przepływ w m³/s, czas w min, retencja w m³ (przesunięcie w min razy przepływ w m³/s razy przelicznik 60 s/min z tabeli jednostek)
+> - przed pierwszą rzędną dopływ jest równy odpływowi początkowemu (odcinek w stanie ustalonym); HEC-HMS TRM, model Lag, wzór 1 przyjmuje zamiast tego O_t = I_t dla t < lag
 > - przesunięcie niebędące całkowitą liczbą kroków interpoluje dopływ liniowo między dwiema rzędnymi otaczającymi t - lag, co spłaszcza ostre kulminacje; jeden krok przed pierwszą rzędną dopływ wynosi O0, więc rzędne odpływu odpowiadają dopływowi rosnącemu liniowo od O0 do I[0] w tym kroku, podczas gdy objętości retencji przyjmują O0 aż do pierwszej rzędnej
 > - przesunięcie różniące się od całkowitej liczby kroków o nie więcej niż 1e-9 kroku liczy się jako całkowite (`LAG_ROUNDING`); objętości retencji zachowują przesunięcie w podanej postaci
-> - transformowane są tylko podane rzędne: `LagReach` wydłuża oś czasu o przesunięcie (Tier B, ADR-0008) i dodaje uwagę `lag_interpolated` dla przesunięcia niebędącego całkowitą liczbą kroków
+> - transformowane są tylko podane rzędne: `LagReach` wydłuża oś czasu o przesunięcie i dodaje uwagę `lag_interpolated` dla przesunięcia niebędącego całkowitą liczbą kroków
 >
 > **Założenia**
 >
@@ -260,7 +260,7 @@ czas $\tau$ (ang. *lag*). Retencja odcinka to woda „w drodze”.
 **Zastosowanie.** Krótkie odcinki o znanym czasie przepływu, na których spłaszczenie jest pomijalne
 (HEC-HMS, model *Lag*). Gdy $\tau$ nie jest całkowitą wielokrotnością kroku, Hydrolog interpoluje
 rzędne liniowo, co lekko ścina ostre kulminacje (uwaga `lag_interpolated`) — to spłaszczenie
-numeryczne, nie fizyczne. **Odstępstwo od HEC-HMS** ([ADR-0062](../decisions/0062-the-deviations-of-the-routing-from-neh-630-declared.md)): przed pierwszą rzędną Hydrolog
+numeryczne, nie fizyczne. **Odstępstwo od HEC-HMS**: przed pierwszą rzędną Hydrolog
 przyjmuje dopływ równy odpływowi początkowemu (stan ustalony), a HEC-HMS — bieżący dopływ.
 
 ### Przykład 6.2. Kamiennik na odcinku Kaczawy
@@ -300,18 +300,18 @@ wzorem trapezów daje rekurencję o trzech wagach:
 >
 > | Symbol | Argument | Znaczenie | Jednostka | Zakres fizyczny | Zakres stosowalności | Zakres typowy |
 > |---|---|---|---|---|---|---|
-> | $I_t$ | `inflow_m3s` (ciąg) | Dopływ w chwilach t = 0, dt, 2 dt, ...: hydrogram wpływający do odcinka, liniowy między rzędnymi | m³/s | [0; ∞) | nie podano w źródłach | [0; 100] (źr. 5) |
+> | $I_t$ | `inflow_m3_per_s` (ciąg) | Dopływ w chwilach t = 0, dt, 2 dt, ...: hydrogram wpływający do odcinka, liniowy między rzędnymi | m³/s | [0; ∞) | nie podano w źródłach | [0; 100] (źr. 5) |
 > | $\Delta t$ | `timestep_min` | Krok czasowy dopływu i odpływu | min | (0; ∞) | nie podano w źródłach | [5; 720] (źr. 6) |
 > | $K$ | `k_min` | Czas przepływu przez cały odcinek, stała retencji K | min | (0; ∞) | nie podano w źródłach | [10; 1200] (źr. 7) |
 > | $X$ | `x` | Waga dopływu w retencji: 0 — zbiornik liniowy, 0,5 — fala nietłumiona | – | [0; 0,5] | [0; 0,5] (źr. 1) | [0,1; 0,3] (źr. 8) |
 > | $N$ | `subreaches` (liczba całkowita) | Liczba jednakowych pododcinków o stałej K / N połączonych szeregowo | – | [1; ∞) | nie podano w źródłach | [1; 10] (źr. 9) |
-> | $O_0$ | `initial_outflow_m3s` | Odpływ w pierwszej rzędnej; odcinek startuje z nim w stanie ustalonym | m³/s | [0; ∞) | nie podano w źródłach | [0; 100] (źr. 5) |
+> | $O_0$ | `initial_outflow_m3_per_s` | Odpływ w pierwszej rzędnej; odcinek startuje z nim w stanie ustalonym | m³/s | [0; ∞) | nie podano w źródłach | [0; 100] (źr. 5) |
 >
 > **Wyniki**
 >
 > | Symbol | Wynik | Znaczenie | Jednostka | Zakres fizyczny |
 > |---|---|---|---|---|
-> | $O_t$ | `outflow_m3s` (ciąg) | Odpływ w rzędnych dopływu | m³/s | [0; ∞) |
+> | $O_t$ | `outflow_m3_per_s` (ciąg) | Odpływ w rzędnych dopływu | m³/s | [0; ∞) |
 > | $c_0$ | `c_current` | Waga I[t] w jednym pododcinku | – | [0; 1] |
 > | $c_1$ | `c_previous` | Waga I[t-1] w jednym pododcinku | – | [0; 1] |
 > | $c_2$ | `c_outflow` | Waga O[t-1] w jednym pododcinku | – | [0; 1] |
@@ -328,12 +328,12 @@ wzorem trapezów daje rekurencję o trzech wagach:
 >
 > **Konwencje**
 >
-> - jednostki SI: przepływ w m³/s, czas w min, retencja w m³ (K w min razy przepływ w m³/s razy 60 s minuty z tabeli jednostek)
+> - jednostki SI: przepływ w m³/s, czas w min, retencja w m³ (K w min razy przepływ w m³/s razy przelicznik 60 s/min z tabeli jednostek)
 > - wagi nazwano według tego, co mnożą: `c_current` — I[t], `c_previous` — I[t-1], `c_outflow` — O[t-1]; NEH 630 i HEC-HMS nazywają je C2, C1 i C3, przykłady z Iowa i NPTEL — C1, C2 i C3
 > - ciągłość wzorem trapezów, (S[t] - S[t-1]) / dt = (I[t] + I[t-1]) / 2 - (O[t] + O[t-1]) / 2, przy S = k [X I + (1 - X) O] w każdym pododcinku
 > - N jednakowych pododcinków o stałej K / N połączonych szeregowo, z tym samym X (HEC-HMS); każdy pododcinek startuje w stanie ustalonym z odpływem O0, więc w pierwszej rzędnej wszystkie poza pierwszym są zasilane przez O0
 > - w granicach tolerancji okna waga, którą zaokrąglenie sprowadza poniżej zera, jest zerowana, a pozostałe dzieli się przez ich sumę (`hydrolog.routing._kernels.nonnegative_coefficients`)
-> - transformowane są tylko podane rzędne: `MuskingumReach` dobiera N (zaokrąglone K / dt) oraz podkroki kroku, dla którego nie ma okna, interpoluje między nimi dopływ liniowo i wydłuża oś czasu (Tier B, ADR-0008)
+> - transformowane są tylko podane rzędne: `MuskingumReach` dobiera N (zaokrąglone K / dt) oraz podkroki kroku, dla którego nie ma okna, interpoluje między nimi dopływ liniowo i wydłuża oś czasu
 >
 > **Założenia**
 >
@@ -354,7 +354,7 @@ wzorem trapezów daje rekurencję o trzech wagach:
 > 8. Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), X of 0.2 in most tests of the reach, 0.15 (NPTEL) and 0.25 (Iowa) in the published examples; 0.1 to 0.3 for natural streams after Fread (1993), as Balaz, Danacova and Szolgay (2010, Slovak Journal of Civil Engineering 18(3)) cite it
 > 9. Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), 1 to 3 sub-reaches in the tests of the reach and in the published examples; K / dt rounded up to 10 in the network tests
 > 10. IEEE 754 binary64, the float64 of NumPy: largest finite number 1.8e308, smallest normal 2.2e-308, the ratio of the step to K / N in the weights, K in seconds in their denominator and the storage K max(I, O0)
-> 11. the signs of the numerators of the weights (Hydrolog ADR-0008); Ponce's form \|C - D\| <= 1 <= C + D, c_current >= 0 iff dt >= 2KX/N, c_previous >= 0 iff dt >= -2KX/N, c_outflow >= 0 iff dt <= 2K(1 - X)/N
+> 11. the signs of the numerators of the weights (Hydrolog's conventions of routing); Ponce's form \|C - D\| <= 1 <= C + D, c_current >= 0 iff dt >= 2KX/N, c_previous >= 0 iff dt >= -2KX/N, c_outflow >= 0 iff dt <= 2K(1 - X)/N
 >
 > Funkcja `hydrolog.routing.formulas.muskingum.muskingum_route`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
@@ -374,11 +374,11 @@ z $N$: więcej pododcinków — mniejsze spłaszczenie. Hydrolog dobiera $N$ tak
 
 <a id="spec-muskingum_subreaches"></a>
 
-> **Liczba pododcinków w metodzie Muskingum** · Hydrolog, wzór grupy B [`muskingum_subreaches`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Liczba pododcinków w metodzie Muskingum** · Hydrolog, wzór grupy B [`muskingum_subreaches`](../FORMULAS.md#tier-b)
 >
 > **Definicja:** liczby całkowite N jednakowych pododcinków, przy których wagi są nieujemne dla kroku dt, ceil(2KX/dt) <= N <= floor(2K(1 - X)/dt), każdy koniec z dokładnością do 1e-9 swojej wartości; `MuskingumReach` transformuje z N = K/dt zaokrąglonym (połowa w górę, co najmniej 1), które leży w oknie zawsze, gdy leży w nim jakakolwiek liczba całkowita, a krok, dla którego nie ma okna, dzieli na najmniejszą liczbę od 2 do 100 jednakowych podkroków, dla której okno istnieje, przy dopływie liniowym między rzędnymi (źr. 1)
 >
-> **Konwencja:** czas przepływu przez pododcinek wynosi około jednego kroku czasowego (HEC-HMS); liczby pododcinków podanej przez wywołującego nigdy się nie zmienia: poza oknem jest odrzucana (`unstable_timestep`, ADR-0008)
+> **Konwencja:** czas przepływu przez pododcinek wynosi około jednego kroku czasowego (HEC-HMS); liczby pododcinków podanej przez wywołującego nigdy się nie zmienia: poza oknem jest odrzucana (`unstable_timestep`)
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
@@ -432,7 +432,7 @@ zwierciadła** $T$ (ang. *top width*) przy przepływie odniesienia. Dla koryta p
 >
 > | Symbol | Argument | Znaczenie | Jednostka | Zakres fizyczny | Zakres stosowalności | Zakres typowy |
 > |---|---|---|---|---|---|---|
-> | $Q$ | `discharge_m3s` | Przepływ, dla którego wyznacza się przepływ normalny | m³/s | (0; ∞) | nie podano w źródłach | [1; 300] (źr. 6) |
+> | $Q$ | `discharge_m3_per_s` | Przepływ, dla którego wyznacza się głębokość normalną i pozostałe parametry ruchu jednostajnego | m³/s | (0; ∞) | nie podano w źródłach | [1; 300] (źr. 6) |
 > | $S$ | `slope_m_per_m` | Spadek dna, równy spadkowi linii energii przy przepływie jednostajnym | m/m | (0; ∞) | nie podano w źródłach | [0,0002; 0,02] (źr. 7) |
 > | $b$ | `bottom_width_m` | Szerokość dna przekroju; zero dla trójkąta | m | [0; ∞) | nie podano w źródłach | [0; 30] (źr. 8) |
 > | $z$ | `side_slope_m_per_m` | Odległość pozioma w metrach na metr wysokości obu skarp; zero dla prostokąta | m/m | [0; ∞) | nie podano w źródłach | [0; 2] (źr. 9) |
@@ -468,7 +468,7 @@ zwierciadła** $T$ (ang. *top width*) przy przepływie odniesienia. Dla koryta p
 > - spadek dna jest spadkiem linii energii (spadkiem tarcia): przepływ jest jednostajny
 > - prędkość fali to lokalna kinematyczna prędkość fali dQ/dA przy danej głębokości (HEC-HMS, wzór 4; NEH, wzór 17-25 z m = d ln Q / d ln A); przykład 17-4 z NEH przyjmuje m krzywej natężenia przepływu ważone przepływem od zera do Q (wzory 17-29, 17-30a), o 2 % większe od lokalnego (przypadek `mc_neh17_example17_4_from_section`)
 > - jedna szorstkość dla całego obwodu zwilżonego; trapez z obiema skarpami o nachyleniu z:1, prostokąt przy z = 0 i trójkąt przy b = 0; bez terenów zalewowych
-> - głębokość normalną wyznacza się metodą Brenta względem ln y (`scipy.optimize.brentq`, delegowane, CMP-1.2) w przedziale wyznaczonym z nachylenia ln K względem ln y, mieszczącego się między 1 a 10/3, z dokładnością do czterech jednostek 1e-16 wartości max(1, \|ln y\|)
+> - głębokość normalną wyznacza się metodą Brenta względem ln y (`scipy.optimize.brentq`) w przedziale wyznaczonym z nachylenia ln K względem ln y, mieszczącego się między 1 a 10/3, z dokładnością do czterech jednostek 1e-16 wartości max(1, \|ln y\|)
 >
 > **Założenia**
 >
@@ -497,7 +497,7 @@ zwierciadła** $T$ (ang. *top width*) przy przepływie odniesienia. Dla koryta p
 <!-- /spec:manning_normal_flow -->
 
 Prędkość fali to prędkość, z jaką wzdłuż koryta przesuwa się dany przepływ; jest większa od średniej
-prędkości wody $V = Q/A$. **Odstępstwo od NEH 630** ([ADR-0062](../decisions/0062-the-deviations-of-the-routing-from-neh-630-declared.md)): Hydrolog liczy lokalną pochodną
+prędkości wody $V = Q/A$. **Odstępstwo od NEH 630**: Hydrolog liczy lokalną pochodną
 $dQ/dA$ przekroju (HEC-HMS), a NEH dla tabeli z HEC-RAS — wykładnik krzywej natężenia uśredniony
 z wagą przepływu; w przykładzie 17-4 NEH różnica wynosi 2 %. Współczynnik szorstkości $n$ dobiera
 się z tablic i fotografii koryt wzorcowych (Arcement i Schneider 1989).
@@ -547,26 +547,26 @@ dopasowania dyfuzji.
 >
 > | Symbol | Argument | Znaczenie | Jednostka | Zakres fizyczny | Zakres stosowalności | Zakres typowy |
 > |---|---|---|---|---|---|---|
-> | $I_t$ | `inflow_m3s` (ciąg) | Dopływ w chwilach t = 0, dt, 2 dt, ...: hydrogram wpływający do odcinka, liniowy między rzędnymi | m³/s | [0; ∞) | nie podano w źródłach | [0; 100] (źr. 5) |
+> | $I_t$ | `inflow_m3_per_s` (ciąg) | Dopływ w chwilach t = 0, dt, 2 dt, ...: hydrogram wpływający do odcinka, liniowy między rzędnymi | m³/s | [0; ∞) | nie podano w źródłach | [0; 100] (źr. 5) |
 > | $\Delta t$ | `timestep_min` | Krok czasowy dopływu i odpływu | min | (0; ∞) | nie podano w źródłach | [5; 720] (źr. 6) |
 > | $L$ | `length_km` | Długość odcinka | km | (0; ∞) | nie podano w źródłach | [0,1; 23,4] (źr. 7) |
 > | $S_0$ | `slope_m_per_m` | Spadek dna odcinka | m/m | (0; ∞) | nie podano w źródłach | [0,0002; 0,02] (źr. 8) |
 > | $c$ | `celerity_m_per_s` | Prędkość fali wezbraniowej przy przepływie odniesienia | m/s | (0; ∞) | nie podano w źródłach | [0,2; 5] (źr. 9) |
 > | $T$ | `top_width_m` | Szerokość zwierciadła wody przy przepływie odniesienia | m | (0; ∞) | nie podano w źródłach | [10; 225] (źr. 10) |
-> | $Q$ | `reference_discharge_m3s` | Przepływ odniesienia, przy którym przyjmuje się prędkość fali i szerokość zwierciadła, wspólny dla całego obliczenia | m³/s | (0; ∞) | nie podano w źródłach | [1; 300] (źr. 11) |
+> | $Q$ | `reference_discharge_m3_per_s` | Przepływ odniesienia, przy którym przyjmuje się prędkość fali i szerokość zwierciadła, wspólny dla całego obliczenia | m³/s | (0; ∞) | nie podano w źródłach | [1; 300] (źr. 11) |
 > | $N$ | `subreaches` (liczba całkowita) | Liczba jednakowych kroków przestrzennych dx = L / N | – | [1; ∞) | nie podano w źródłach | [1; 4] (źr. 12) |
-> | $O_0$ | `initial_outflow_m3s` | Odpływ w pierwszej rzędnej; odcinek startuje z nim w stanie ustalonym | m³/s | [0; ∞) | nie podano w źródłach | [0; 100] (źr. 5) |
+> | $O_0$ | `initial_outflow_m3_per_s` | Odpływ w pierwszej rzędnej; odcinek startuje z nim w stanie ustalonym | m³/s | [0; ∞) | nie podano w źródłach | [0; 100] (źr. 5) |
 >
 > **Wyniki**
 >
 > | Symbol | Wynik | Znaczenie | Jednostka | Zakres fizyczny |
 > |---|---|---|---|---|
-> | $O_t$ | `outflow_m3s` (ciąg) | Odpływ w rzędnych dopływu | m³/s | [0; ∞) |
+> | $O_t$ | `outflow_m3_per_s` (ciąg) | Odpływ w rzędnych dopływu | m³/s | [0; ∞) |
 > | $K$ | `k_min` | Czas przepływu L / c przez cały odcinek | min | (0; ∞) |
 > | $X$ | `x` | Współczynnik wagowy każdego kroku przestrzennego, (1 - Dg) / 2 | – | (−∞; 0,5] |
-> | $c_0$ | `c_current` | Waga I[t] w jednym kroku przestrzennego | – | [0; 1] |
-> | $c_1$ | `c_previous` | Waga I[t-1] w jednym kroku przestrzennego | – | [0; 1] |
-> | $c_2$ | `c_outflow` | Waga O[t-1] w jednym kroku przestrzennego | – | [0; 1] |
+> | $c_0$ | `c_current` | Waga I[t] w jednym kroku przestrzennym | – | [0; 1] |
+> | $c_1$ | `c_previous` | Waga I[t-1] w jednym kroku przestrzennym | – | [0; 1] |
+> | $c_2$ | `c_outflow` | Waga O[t-1] w jednym kroku przestrzennym | – | [0; 1] |
 > | $\Delta x$ | `dx_m` | Krok przestrzenny L / N | m | (0; ∞) |
 > | $C_g$ | `courant_number` | Liczba Couranta siatki, c dt / dx | – | (0; ∞) |
 > | $D_g$ | `grid_reynolds_number` | Siatkowa liczba Reynoldsa D / dx = 1 - 2X | – | (0; ∞) |
@@ -594,11 +594,11 @@ dopasowania dyfuzji.
 > - jednostki SI: przepływ w m³/s, czas w min, odcinek w km, krok przestrzenny i długość dyfuzji w m, prędkość fali w m/s, retencja w m³
 > - wagi nazwano według tego, co mnożą: `c_current` — I[t], `c_previous` — I[t-1], `c_outflow` — O[t-1]; NEH 630 i HEC-HMS nazywają je C2, C1 i C3
 > - jeden przepływ odniesienia, jedna prędkość fali i jedna szerokość zwierciadła dla wszystkich kroków przestrzennych i czasowych, więc współczynniki są stałe: WinTR-20 z NRCS przyjmuje kulminację na górnym końcu każdego kroku przestrzennego (NEH 630 przykład 17-5), a HEC-HMS przelicza współczynniki w każdym kroku czasu i drogi (metoda o zmiennych współczynnikach, Ponce 1986): przypadek `mc_neh17_example17_5_reach`
-> - X może być ujemne (NEH 630 przykład 17-4, X = -0,254); siatkę z ujemną wagą, którą NEH dopuszcza (przykład 17-5, C1 = -0,187), odrzuca warunek wstępny `nonnegative_weights` (Hydrolog ADR-0008)
+> - X może być ujemne (NEH 630 przykład 17-4, X = -0,254); siatkę z ujemną wagą, którą NEH dopuszcza (przykład 17-5, C1 = -0,187), odrzuca warunek wstępny `nonnegative_weights`
 > - w granicach tolerancji okna waga, którą zaokrąglenie sprowadza poniżej zera, jest zerowana, a pozostałe dzieli się przez ich sumę (`hydrolog.routing._kernels.nonnegative_coefficients`)
 > - Dg oblicza się jako D / dx (NEH wzór 17-34), co z dokładnością do zaokrągleń równa się 1 - 2X (wzór 17-35); granicę dokładności exp(2,3 Cg) ogranicza się do exp(700), co przewyższa każde Dg <= 1 + Cg z okna
 > - brak dopływu bocznego: człon C4 q dx we wzorze 7 HEC-HMS jest równy zeru
-> - transformowana jest tylko podana siatka: `MuskingumCungeReach` przyjmuje kulminację dopływu jako przepływ odniesienia, o ile nie podano innego, dobiera N i podkroki kroku według reguł NEH 630 w obrębie okna, interpoluje między nimi dopływ liniowo, a tam, gdzie siatka nie istnieje, przechodzi na zbiorniki liniowe (Tier B, ADR-0008, ADR-0026)
+> - transformowana jest tylko podana siatka: `MuskingumCungeReach` przyjmuje kulminację dopływu jako przepływ odniesienia, o ile nie podano innego, dobiera N i podkroki kroku według reguł NEH 630 w obrębie okna, interpoluje między nimi dopływ liniowo, a tam, gdzie siatka nie istnieje, przechodzi na zbiorniki liniowe
 >
 > **Założenia**
 >
@@ -621,7 +621,7 @@ dopasowania dyfuzji.
 > 10. Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), 10 to 200 m in the tests of the reach and of the networks (tests/unit/test_routing_cunge.py, tests/unit/test_operations_route_network.py); NEH 630 examples 17-4 and 17-5, 44.6 and 738.3 ft (13.6 and 225 m)
 > 11. Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), reference discharges of 0.95 to 300.05 m3/s in the tests of the reach (tests/unit/test_routing_cunge.py), 12 m3/s in tests/fixtures/network_flood.json; NEH 630 examples 17-4 and 17-5, 684.18 and 3,385.4 ft3/s (19.4 and 95.9 m3/s)
 > 12. Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), 1 to 4 distance steps in the tests of the reach (tests/unit/test_routing_cunge.py); 1 and 2 in NEH 630 examples 17-4 and 17-5
-> 13. the signs of the numerators of the weights (Hydrolog ADR-0008); Ponce's form \|C - D\| <= 1 <= C + D, c_current >= 0 iff dx <= c dt + D, c_previous >= 0 iff dx >= D - c dt, c_outflow >= 0 iff dx >= c dt - D
+> 13. the signs of the numerators of the weights (Hydrolog's conventions of routing); Ponce's form \|C - D\| <= 1 <= C + D, c_current >= 0 iff dx <= c dt + D, c_previous >= 0 iff dx >= D - c dt, c_outflow >= 0 iff dx >= c dt - D
 > 14. IEEE 754-2019, binary64: finite numbers of magnitude about 4.9e-324 to 1.8e308, the grid's scalars and the water it holds must be among them; exp(700), about 1.0e304, is one
 >
 > Funkcja `hydrolog.routing.formulas.cunge.muskingum_cunge_route`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
@@ -637,11 +637,11 @@ liczbę kroków NRCS albo najbliższą, przy której wszystkie wagi są nieujemn
 
 <a id="spec-muskingum_cunge_grid"></a>
 
-> **Siatka obliczeniowa metody Muskingum-Cunge** · Hydrolog, wzór grupy B [`muskingum_cunge_grid`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Siatka obliczeniowa metody Muskingum-Cunge** · Hydrolog, wzór grupy B [`muskingum_cunge_grid`](../FORMULAS.md#tier-b)
 >
 > **Definicja:** przepływem odniesienia jest kulminacja dopływu, o ile nie podano innego; krok przestrzenny NRCS dx_c = (c dt + D) / 2 przy D = Q / (T S0 c) daje ceil(L / dx_c) kroków, a liczbę tę zmienia się na najbliższą liczbę w oknie nieujemnych wag \|c dt - D\| <= L / N <= c dt + D, każdy koniec z dokładnością do 1e-9 swojej wartości (`hydrolog.routing.formulas.cunge.distance_step_window`); krok, dla którego w oknie nie ma liczby całkowitej, dzieli się na najmniejszą liczbę od 2 do 100 jednakowych podkroków, dla której taka liczba istnieje, przy dopływie liniowym między rzędnymi (uwagi `subreaches_adjusted`, `substeps_added`); uwaga `accuracy_limit` sygnalizuje siatkę NRCS, której Dg = D / dx przekracza exp(2,3 Cg) (źr. 1)
 >
-> **Konwencja:** jeden przepływ odniesienia dla wszystkich kroków przestrzennych, podczas gdy WinTR-20 przyjmuje kulminację na górnym końcu każdego z nich; siatka z ujemną wagą, którą NEH dopuszcza (przykład 17-5), jest zastępowana (ADR-0008); siatka wymagająca ponad miliona rzędnych jest odrzucana (`unstable_timestep`)
+> **Konwencja:** jeden przepływ odniesienia dla wszystkich kroków przestrzennych, podczas gdy WinTR-20 przyjmuje kulminację na górnym końcu każdego z nich; siatka z ujemną wagą, którą NEH dopuszcza (przykład 17-5), jest zastępowana; siatka wymagająca ponad miliona rzędnych jest odrzucana (`unstable_timestep`)
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
@@ -658,7 +658,7 @@ gałąź Hydrolog zagęszcza krokami pośrednimi (uwaga `timestep_refined`):
 
 <a id="spec-muskingum_cunge_rise"></a>
 
-> **Czas wznoszenia fali w metodzie Muskingum-Cunge** · Hydrolog, wzór grupy B [`muskingum_cunge_rise`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Czas wznoszenia fali w metodzie Muskingum-Cunge** · Hydrolog, wzór grupy B [`muskingum_cunge_rise`](../FORMULAS.md#tier-b)
 >
 > **Definicja:** liczba kroków od ostatniej rzędnej leżącej nie wyżej niż 5 % drogi od podstawy, czyli najmniejszego dopływu przed falą, do największego dopływu, do pierwszego lokalnego maksimum, które wznosi się co najmniej o połowę największego wzniesienia; wznoszenie trwające od 1 do 9 kroków powoduje podział każdego kroku siatki na ceil(10 / wznoszenie) jednakowych podkroków (co najwyżej 100), przy dopływie liniowym między rzędnymi (uwaga `timestep_refined`) (źr. 1)
 >
@@ -675,15 +675,15 @@ gałąź Hydrolog zagęszcza krokami pośrednimi (uwaga `timestep_refined`):
 **Liczby bezwymiarowe.** Wynik podaje **liczbę Couranta** $C_g$ (ang. *Courant number*) i
 **siatkową liczbę Reynoldsa** $D_g$ (ang. *grid Reynolds number*) oraz granicę dokładności NRCS,
 wyznaczoną empirycznie na 140 testowych obliczeniach (USDA-NRCS 2014, dodatek 17B). Każda siatka o
-nieujemnych wagach mieści się w tej granicy ([ADR-0008](../decisions/0008-routing-conventions.md)), więc uwaga `accuracy_limit` oznacza tylko,
+nieujemnych wagach mieści się w tej granicy, więc uwaga `accuracy_limit` oznacza tylko,
 że Hydrolog zastąpił siatkę NRCS inną.
 
 **Przepływ odniesienia** to domyślnie kulminacja dopływu (NRCS); USACE (1994) zaleca przepływ
-bazowy plus połowę przyrostu do kulminacji, bo kulminacja zawyża prędkość fali, a przepływ bazowy ją
+podstawowy plus połowę przyrostu do kulminacji, bo kulminacja zawyża prędkość fali, a przepływ podstawowy ją
 zaniża. Można go podać opcją `--reference-discharge-m3-per-s`.
 
-**Odstępstwa od NEH 630** ([ADR-0062](../decisions/0062-the-deviations-of-the-routing-from-neh-630-declared.md), konwencje ramki): Hydrolog liczy tylko na siatkach o
-nieujemnych wagach, choć NEH dopuszcza ujemną wagę (przykład 17-5; tam wynik Hydrologu leży między
+**Odstępstwa od NEH 630** (konwencje ramki): Hydrolog liczy tylko na siatkach o
+nieujemnych wagach, choć NEH dopuszcza ujemną wagę (przykład 17-5; tam wynik Hydrologa leży między
 wynikiem NEH a rozwiązaniem nieustalonym HEC-RAS), przyjmuje jeden przepływ odniesienia dla
 wszystkich kroków drogi, a współczynniki są stałe przez całą falę.
 
@@ -691,7 +691,7 @@ wszystkich kroków drogi, a współczynniki są stałe przez całą falę.
 ramki). Według USACE (1994) metoda odbiega od rozwiązania pełnego dla fal bardzo szybko
 narastających na odcinkach o bardzo małym spadku; Ponce (online, wykłady CIVE 445) podaje
 kryterium fali dyfuzyjnej zależne od czasu wznoszenia, spadku i głębokości. Hydrolog nie wydaje
-dziś uwagi o tym kryterium — to pytanie otwarte ([ADR-0062](../decisions/0062-the-deviations-of-the-routing-from-neh-630-declared.md)).
+dziś uwagi o tym kryterium — to pytanie otwarte.
 
 ### Przykład 6.5. Muskingum–Cunge na odcinku R8
 
@@ -752,17 +752,17 @@ przesunięcie.
 >
 > | Symbol | Argument | Znaczenie | Jednostka | Zakres fizyczny | Zakres stosowalności | Zakres typowy |
 > |---|---|---|---|---|---|---|
-> | $I_t$ | `inflow_m3s` (ciąg) | Dopływ w chwilach t = 0, dt, 2 dt, ...: hydrogram wpływający do odcinka, liniowy między rzędnymi | m³/s | [0; ∞) | nie podano w źródłach | [0; 100] (źr. 3) |
+> | $I_t$ | `inflow_m3_per_s` (ciąg) | Dopływ w chwilach t = 0, dt, 2 dt, ...: hydrogram wpływający do odcinka, liniowy między rzędnymi | m³/s | [0; ∞) | nie podano w źródłach | [0; 100] (źr. 3) |
 > | $\Delta t$ | `timestep_min` | Krok czasowy dopływu i odpływu | min | (0; ∞) | nie podano w źródłach | [5; 720] (źr. 4) |
 > | $n$ | `n` | Liczba jednakowych zbiorników połączonych szeregowo; nie musi być całkowita | – | (0; ∞) | nie podano w źródłach | [1; 8] (źr. 5) |
 > | $K$ | `k_min` | Stała retencji jednego zbiornika | min | (0; ∞) | nie podano w źródłach | [5; 80] (źr. 6) |
-> | $O_0$ | `initial_outflow_m3s` | Odpływ w pierwszej rzędnej; odcinek startuje z nim w stanie ustalonym | m³/s | [0; ∞) | nie podano w źródłach | [0; 100] (źr. 3) |
+> | $O_0$ | `initial_outflow_m3_per_s` | Odpływ w pierwszej rzędnej; odcinek startuje z nim w stanie ustalonym | m³/s | [0; ∞) | nie podano w źródłach | [0; 100] (źr. 3) |
 >
 > **Wyniki**
 >
 > | Symbol | Wynik | Znaczenie | Jednostka | Zakres fizyczny |
 > |---|---|---|---|---|
-> | $O_t$ | `outflow_m3s` (ciąg) | Odpływ w rzędnych dopływu | m³/s | [0; ∞) |
+> | $O_t$ | `outflow_m3_per_s` (ciąg) | Odpływ w rzędnych dopływu | m³/s | [0; ∞) |
 > | $S$ | `storage_start_m3` | Objętość wody w zbiornikach w pierwszej rzędnej | m³ | [0; ∞) |
 > | $S$ | `storage_end_m3` | Objętość wody w zbiornikach w ostatniej rzędnej | m³ | [0; ∞) |
 > | $S$ | `storage_steady_m3` | Objętość wody w zbiornikach w stanie ustalonym przy ostatnim dopływie, n K I[-1] | m³ | [0; ∞) |
@@ -775,12 +775,12 @@ przesunięcie.
 >
 > **Konwencje**
 >
-> - jednostki SI: przepływ w m³/s, czas w min, retencja w m³ (K w min razy przepływ w m³/s razy 60 s minuty z tabeli jednostek)
+> - jednostki SI: przepływ w m³/s, czas w min, retencja w m³ (K w min razy przepływ w m³/s razy przelicznik 60 s/min z tabeli jednostek)
 > - dopływ jest liniowy między rzędnymi, a przed pierwszą z nich równy odpływowi początkowemu: każdy zbiornik startuje w stanie ustalonym z odpływem O0, a w pierwszej rzędnej dopływ skacze do I[0]
 > - odpływ w rzędnej jest ścisłą odpowiedzią na taki dopływ, a nie krokiem metody trapezów czy Eulera; między rzędnymi nie jest liniowy, więc objętość odpływu liczona wzorem trapezów różni się od jego całki
 > - waga, którą zaokrąglenie sprowadza poniżej zera, jest zerowana; tak samo reszta n - V i odpływ, które zaokrąglenie sprowadza poniżej zera
 > - n nie musi być całkowite: Gamma(n) i P(n, x) z funkcji `gammainc` i `gammaincc` biblioteki SciPy
-> - transformowane są tylko podane rzędne: `CascadeReach` przyjmuje K albo K = L / (n c) z długości odcinka i prędkości fali oraz wydłuża oś czasu (Tier B, ADR-0008)
+> - transformowane są tylko podane rzędne: `CascadeReach` przyjmuje K albo K = L / (n c) z długości odcinka i prędkości fali oraz wydłuża oś czasu
 >
 > **Założenia**
 >
@@ -809,7 +809,7 @@ Stałą $K$ podaje się wprost albo z długości odcinka i prędkości fali:
 
 <a id="spec-cascade_time_scale"></a>
 
-> **Stała retencji kaskady z długości odcinka i prędkości fali** · Hydrolog, wzór grupy B [`cascade_time_scale`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Stała retencji kaskady z długości odcinka i prędkości fali** · Hydrolog, wzór grupy B [`cascade_time_scale`](../FORMULAS.md#tier-b)
 >
 > **Definicja:** stała retencji jednego zbiornika wyznaczona z długości L odcinka i prędkości c fali wezbraniowej, K = L / (n c): czas przepływu L / c jest średnim opóźnieniem n K kaskady; L w km i c w m/s przeliczane według tabeli jednostek (1 km = 1000 m, 1 min = 60 s) (źr. 1)
 >
@@ -875,18 +875,18 @@ się z **krzywej roboczej** zbudowanej z tabeli: to **metoda Pulsa** w odmianie 
 >
 > | Symbol | Argument | Znaczenie | Jednostka | Zakres fizyczny | Zakres stosowalności | Zakres typowy |
 > |---|---|---|---|---|---|---|
-> | $I_t$ | `inflow_m3s` (ciąg) | Dopływ w chwilach t = 0, dt, 2 dt, ...: hydrogram wpływający do odcinka, liniowy między rzędnymi | m³/s | [0; ∞) | nie podano w źródłach | [0; 100] (źr. 4) |
+> | $I_t$ | `inflow_m3_per_s` (ciąg) | Dopływ w chwilach t = 0, dt, 2 dt, ...: hydrogram wpływający do odcinka, liniowy między rzędnymi | m³/s | [0; ∞) | nie podano w źródłach | [0; 100] (źr. 4) |
 > | $\Delta t$ | `timestep_min` | Krok czasowy dopływu i odpływu | min | (0; ∞) | nie podano w źródłach | [5; 720] (źr. 5) |
 > | $S_i$ | `table_storage_m3` (ciąg) | Retencja w każdym wierszu tabeli retencja–odpływ, niemalejąca; do odpływu wchodzą tylko jej różnice, więc jej poziom odniesienia jest dowolny | m³ | [0; ∞) | nie podano w źródłach | [0; 3 000 000] (źr. 6) |
-> | $O_i$ | `table_outflow_m3s` (ciąg) | Odpływ w każdym wierszu tabeli, niemalejący; zero poniżej korony przelewu | m³/s | [0; ∞) | nie podano w źródłach | [0; 300] (źr. 7) |
+> | $O_i$ | `table_outflow_m3_per_s` (ciąg) | Odpływ w każdym wierszu tabeli, niemalejący; zero poniżej korony przelewu | m³/s | [0; ∞) | nie podano w źródłach | [0; 300] (źr. 7) |
 > | $N$ | `subreaches` (liczba całkowita) | Liczba zbiorników połączonych szeregowo, z których każdy mieści S / N z tabeli przy tym samym odpływie | – | [1; ∞) | nie podano w źródłach | [1; 6] (źr. 8) |
-> | $O_0$ | `initial_outflow_m3s` | Odpływ w pierwszej rzędnej; odcinek startuje z nim w stanie ustalonym | m³/s | [0; ∞) | nie podano w źródłach | [0; 100] (źr. 4) |
+> | $O_0$ | `initial_outflow_m3_per_s` | Odpływ w pierwszej rzędnej; odcinek startuje z nim w stanie ustalonym | m³/s | [0; ∞) | nie podano w źródłach | [0; 100] (źr. 4) |
 >
 > **Wyniki**
 >
 > | Symbol | Wynik | Znaczenie | Jednostka | Zakres fizyczny |
 > |---|---|---|---|---|
-> | $O_t$ | `outflow_m3s` (ciąg) | Odpływ w rzędnych dopływu | m³/s | [0; ∞) |
+> | $O_t$ | `outflow_m3_per_s` (ciąg) | Odpływ w rzędnych dopływu | m³/s | [0; ∞) |
 > | $S_t$ | `storage_m3` (ciąg) | Objętość wody we wszystkich zbiornikach w każdej rzędnej | m³ | [0; ∞) |
 > | $s_t$ | `last_pool_storage_m3` (ciąg) | Objętość wody w ostatnim zbiorniku w każdej rzędnej, cała objętość przy N = 1 | m³ | [0; ∞) |
 > | $S$ | `storage_peak_m3` | Największa objętość wody we wszystkich zbiornikach | m³ | [0; ∞) |
@@ -908,13 +908,13 @@ się z **krzywej roboczej** zbudowanej z tabeli: to **metoda Pulsa** w odmianie 
 >
 > **Konwencje**
 >
-> - jednostki SI: przepływ w m³/s, retencja w m³, krok w min (S / dt z 60 s minuty z tabeli jednostek)
+> - jednostki SI: przepływ w m³/s, retencja w m³, krok w min (S / dt z przelicznikiem 60 s/min z tabeli jednostek)
 > - odpływ odczytuje się z krzywej roboczej S / (N dt) + O / 2 interpolacją liniową między wierszami tabeli, bo tabela jest między nimi liniowa (NEH 630 interpoluje swoją tabelę roboczą, HEC-HMS rozwiązuje to samo równanie metodą prób i błędów)
 > - każdy z N zbiorników połączonych szeregowo mieści S / N przy tym samym odpływie (pododcinki HEC-HMS); każdy zbiornik startuje w stanie ustalonym z odpływem O0, przy największej retencji, dla której tabela daje ten odpływ, więc zbiornik ze strefą martwą poniżej korony przelewu startuje napełniony do korony
 > - poziom odniesienia kolumny retencji jest dowolny: do odpływu wchodzą tylko różnice retencji, a podawane retencje mierzy się od tego poziomu
 > - stan, który zaokrąglenie wyprowadza poza koniec tabeli o co najwyżej 1e-9 górnej wartości krzywej roboczej, utrzymuje się na tym końcu; przy większym przekroczeniu zbiornik wychodzi poza tabelę, co odrzucają warunki wstępne `flood_below_table_top` i `flood_above_table_bottom`
 > - retencję w stanie ustalonym przy ostatniej rzędnej dopływu odczytuje się w skrajnym wierszu tabeli, gdy przepływ wykracza poza ten wiersz
-> - transformowane są tylko podane rzędne: `LevelPoolReach` dzieli dłuższy krok na podkroki przy dopływie liniowym między rzędnymi, wydłuża oś czasu i odczytuje stan wody w ostatnim zbiorniku (Tier B, ADR-0008)
+> - transformowane są tylko podane rzędne: `LevelPoolReach` dzieli dłuższy krok na podkroki przy dopływie liniowym między rzędnymi, wydłuża oś czasu i odczytuje stan wody w ostatnim zbiorniku
 >
 > **Założenia**
 >
@@ -937,7 +937,7 @@ się z **krzywej roboczej** zbudowanej z tabeli: to **metoda Pulsa** w odmianie 
 > 9. US Army Corps of Engineers, Hydrologic Engineering Center. HEC-HMS Technical Reference Manual, Channel Flow: Modified Puls Model, Required Parameters: the storage vs. discharge relationship is a paired data object whose storages cover the entire range met in a simulation; the initial storage is computed from the initial outflow and that relationship <https://www.hec.usace.army.mil/confluence/hmsdocs/hmstrm/channel-flow/modified-puls-model>
 > 10. USDA-NRCS (2014). National Engineering Handbook, Part 630 Hydrology, Chapter 17: Flood Routing (210-VI-NEH, Amendment 69, April 2014), tables 17-4 and 17-9 to 17-11: storage and discharge accumulated with the elevation, both rising with it <https://directives.nrcs.usda.gov/sites/default/files2/1712930634/Part%20630%20-%20Hydrology.pdf>
 > 11. USDA-NRCS (2014). National Engineering Handbook, Part 630 Hydrology, Chapter 17: Flood Routing (210-VI-NEH, Amendment 69, April 2014), pp. 17-10 to 17-11: negative outflows whenever dt > 2 S2/O2 (O2/2 > S2/dt); a working curve with any part left of the line of equal values is discarded and computed again with a smaller dt, as WinTR-20 does internally <https://directives.nrcs.usda.gov/sites/default/files2/1712930634/Part%20630%20-%20Hydrology.pdf>
-> 12. Hydrolog ADR-0008: routing conventions, docs/decisions/0008-routing-conventions.md, Stability: a level-pool step of at most twice the shortest dS/dO of the segments between the lowest and the highest flow of the run, over the number of sub-reaches; NEH's rule for the whole curve let the outflow exceed the inflow peak on 201 of 1,499 random tables
+> 12. Hydrolog (2026): routing conventions, docs/decisions/0008-routing-conventions.md, Stability: a level-pool step of at most twice the shortest dS/dO of the segments between the lowest and the highest flow of the run, over the number of sub-reaches; NEH's rule for the whole curve let the outflow exceed the inflow peak on 201 of 1,499 random tables
 >
 > Funkcja `hydrolog.routing.formulas.level_pool.level_pool_route`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
@@ -945,7 +945,7 @@ się z **krzywej roboczej** zbudowanej z tabeli: to **metoda Pulsa** w odmianie 
 
 **Krok obliczeń.** NRCS wymaga, by krzywa robocza leżała po właściwej stronie linii równych wartości
 dla całej tabeli (USDA-NRCS 2014, s. 17-11). Hydrolog stosuje warunek ostrzejszy, na każdym odcinku
-tabeli osiąganym przez falę ([ADR-0008](../decisions/0008-routing-conventions.md), [ADR-0062](../decisions/0062-the-deviations-of-the-routing-from-neh-630-declared.md)): przy załamaniu krzywej odpływu, np. tuż po
+tabeli osiąganym przez falę: przy załamaniu krzywej odpływu, np. tuż po
 przelaniu się wody przez próg przelewu, warunek NRCS przepuszcza krok, przy którym odpływ przekracza
 kulminację dopływu. Dłuższy krok Hydrolog dzieli na części (uwaga `timestep_refined`):
 
@@ -953,11 +953,11 @@ kulminację dopływu. Dłuższy krok Hydrolog dzieli na części (uwaga `timeste
 
 <a id="spec-level_pool_substeps"></a>
 
-> **Podział kroku czasowego w metodzie zbiornikowej** · Hydrolog, wzór grupy B [`level_pool_substeps`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Podział kroku czasowego w metodzie zbiornikowej** · Hydrolog, wzór grupy B [`level_pool_substeps`](../FORMULAS.md#tier-b)
 >
 > **Definicja:** najdłuższy krok, na jaki tabela retencja–odpływ pozwala w danym obliczeniu, 2 min(dS/dO) / N po odcinkach od stanu ustalonego przy najmniejszym przepływie obliczenia do pierwszego wiersza, który osiąga przepływ największy, w min (warunek wstępny `timestep_within_limit` specyfikacji `level_pool`); `LevelPoolReach` dzieli dłuższy krok na najmniejszą liczbę jednakowych podkroków, które go spełniają, każdy koniec z dokładnością do 1e-9 swojej wartości, przy dopływie liniowym między rzędnymi, i odczytuje odpływ z powrotem w oryginalnych rzędnych (uwaga `timestep_refined`) (źr. 1)
 >
-> **Konwencja:** warunek dla każdego odcinka tabeli jest ostrzejszy niż warunek NEH 630 dla całej krzywej, dt <= 2 S/O w każdym wierszu (krzywa robocza na prawo od linii równych wartości), który pozwala odpływowi przekroczyć kulminację dopływu przy tabeli o gwałtownie zmieniającym się nachyleniu (ADR-0008); ponad 100 podkroków lub więcej rzędnych niż limit jest odrzucane (`unstable_timestep`), podobnie jak odcinek bez retencji, do którego dochodzi obliczenie (`working_curve`)
+> **Konwencja:** warunek dla każdego odcinka tabeli jest ostrzejszy niż warunek NEH 630 dla całej krzywej, dt <= 2 S/O w każdym wierszu (krzywa robocza na prawo od linii równych wartości), który pozwala odpływowi przekroczyć kulminację dopływu przy tabeli o gwałtownie zmieniającym się nachyleniu; ponad 100 podkroków lub więcej rzędnych niż limit jest odrzucane (`unstable_timestep`), podobnie jak odcinek bez retencji, do którego dochodzi obliczenie (`working_curve`)
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
@@ -982,9 +982,9 @@ zaokrągleń:
 
 <a id="spec-level_pool_initial_outflow"></a>
 
-> **Odpływ początkowy w metodzie zbiornikowej** · Hydrolog, wzór grupy B [`level_pool_initial_outflow`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Odpływ początkowy w metodzie zbiornikowej** · Hydrolog, wzór grupy B [`level_pool_initial_outflow`](../FORMULAS.md#tier-b)
 >
-> **Definicja:** odpływ, z którym zbiorniki startują w stanie ustalonym: odpływ początkowy obliczenia (`routing_initial_state`), przyjmowany na końcu tabeli, gdy leży poza nią o co najwyżej 1e-9 największego odpływu z tabeli (co najmniej 1e-9 m³/s); dalej poza tabelą jest odrzucany (`initial_outflow_m3s`, minimum lub maksimum) (źr. 1)
+> **Definicja:** odpływ, z którym zbiorniki startują w stanie ustalonym: odpływ początkowy obliczenia (`routing_initial_state`), przyjmowany na końcu tabeli, gdy leży poza nią o co najwyżej 1e-9 największego odpływu z tabeli (co najmniej 1e-9 m³/s); dalej poza tabelą jest odrzucany (`initial_outflow_m3_per_s`, minimum lub maksimum) (źr. 1)
 >
 > **Konwencja:** tabela obejmuje obliczenie, nigdy nie stosuje się ekstrapolacji; wyjście poza tabelę wynika z zaokrągleń, a nie z danych
 >
@@ -1006,7 +1006,7 @@ pododcinkach — poziom w ostatnim z nich:
 
 <a id="spec-level_pool_stage"></a>
 
-> **Stan wody w metodzie zbiornikowej** · Hydrolog, wzór grupy B [`level_pool_stage`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Stan wody w metodzie zbiornikowej** · Hydrolog, wzór grupy B [`level_pool_stage`](../FORMULAS.md#tier-b)
 >
 > **Definicja:** stan wody w ostatnim zbiorniku w każdej rzędnej: wartość z kolumny stanów wody tabeli przy retencji zbiornika, liniowo między wierszami; stan kulminacyjny i jego czas to największa wartość i pierwsza rzędna, w której wystąpiła, tak jak retencja kulminacyjna i jej czas dla retencji wszystkich zbiorników (źr. 1)
 >
@@ -1047,7 +1047,7 @@ Zbiornik opróżnia się długo: oś czasu wydłużono o 1210 min po końcu dop
 
 ## 6.8. Sieć rzeczna
 
-Hydrolog składa obliczenia zlewni (rozdz. 5) i transformacji w **sieć** ([ADR-0010](../decisions/0010-route-network-document-and-output-directory.md), [ADR-0012](../decisions/0012-network-objects-rainfall-and-runoff.md)):
+Hydrolog składa obliczenia zlewni (rozdz. 5) i transformacji w **sieć**:
 dokument `hydrolog-network/1` z węzłami pięciu typów. **Zlewnia cząstkowa** (`subcatchment`) ma
 gotowy hydrogram albo liczy go z opadu metodą SCS-CN i hydrogramem jednostkowym, **odcinek**
 (`reach`) przeprowadza hydrogram węzła powyżej jedną z metod tego rozdziału, **zbiornik**
@@ -1058,15 +1058,15 @@ gotowy hydrogram albo liczy go z opadu metodą SCS-CN i hydrogramem jednostkowym
 
 <a id="spec-junction_sum"></a>
 
-> **Sumowanie hydrogramów w węźle sieci** · Hydrolog, wzór grupy B [`junction_sum`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Sumowanie hydrogramów w węźle sieci** · Hydrolog, wzór grupy B [`junction_sum`](../FORMULAS.md#tier-b)
 >
 > **Definicja:** hydrogram węzła: suma jego dopływów rzędna po rzędnej na najdłuższej z ich osi czasu, przy czym krótszy hydrogram przedłuża się jego ostatnią wartością (źr. 1)
 >
-> **Konwencja:** jeden krok czasowy i jeden początek dla wszystkich źródeł sieci, bez przepróbkowania; hydrogram, który kończy się przepływem większym od zera (obcięty odpływ, odpływ bezpośredni z hydrogramu jednostkowego Nasha albo Clarka, podany szereg z przepływem podstawowym), przedłużony dodaje objętość; uwaga `junction_tail_held` podaje ją w m3 i w procentach objętości dopływów, gdy przekracza 0,1 % tej objętości
+> **Konwencja:** jeden krok czasowy i jeden początek dla wszystkich źródeł sieci, bez przepróbkowania; hydrogram, który kończy się przepływem większym od zera (obcięty odpływ, odpływ bezpośredni z hydrogramu jednostkowego Nasha albo Clarka, podany szereg z przepływem podstawowym), przedłużony dodaje objętość; uwaga `junction_tail_held` podaje ją w m³ i w procentach objętości dopływów, gdy przekracza 0,1 % tej objętości
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
-> 1. Hydrolog's computation paths, section 3.9.7, and ADR-0008, docs/COMPUTATION_PATHS.md, Time axes: a junction holds a shorter hydrograph at its last value; one step, nothing resampled
+> 1. Hydrolog's computation paths, section 3.9.7, docs/COMPUTATION_PATHS.md, Time axes: a junction holds a shorter hydrograph at its last value; one step, nothing resampled
 >
 > Funkcja `hydrolog.routing.network._sum`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
@@ -1127,7 +1127,7 @@ krytycznego (rozdz. 5). Przykład pokazuje mechanikę sieci, nie hydrogram proje
 Metody rekurencyjne (Muskingum, Muskingum–Cunge, metoda Pulsa, zbiornik liniowy modelu Clarka)
 dają przy zbyt długim lub zbyt krótkim kroku **ujemne wagi**: odpływ może wtedy oscylować albo
 spaść poniżej zera, a pierwsza rzędna wznoszącej fali „zabiera” wodę z odpływu. Hydrolog nie liczy na
-takich siatkach — warunki są **warunkami wstępnymi** specyfikacji ([ADR-0061](../decisions/0061-the-routing-formulas-by-specs.md)), a nie ostrzeżeniami.
+takich siatkach — warunki są **warunkami wstępnymi** specyfikacji, a nie ostrzeżeniami.
 
 | Metoda | Warunek | Co robi Hydrolog |
 |---|---|---|
@@ -1167,7 +1167,7 @@ hydrolog route muskingum-cunge --length-km 1 --slope-m-per-m 0.0003 --manning-n 
 ```
 
 Prędkość fali wynosi 1,07 m/s, a długość dyfuzji 3459 m, więcej niż długość odcinka ($X$ wyniosłoby
-−1,23). Hydrolog nie odmawia, lecz liczy odcinek jako kaskadę zbiorników liniowych ([ADR-0026](../decisions/0026-a-reach-without-a-muskingum-cunge-grid.md)):
+−1,23). Hydrolog nie odmawia, lecz liczy odcinek jako kaskadę zbiorników liniowych:
 tutaj jeden zbiornik o $K$ = 15,54 min, kulminacja 49,94 m³/s po 430 min (−0,78 %), z ostrzeżeniem
 `diffusion_dominated`, że spłaszczenie jest przybliżone:
 
@@ -1175,7 +1175,7 @@ tutaj jeden zbiornik o $K$ = 15,54 min, kulminacja 49,94 m³/s po 430 min (�
 
 <a id="spec-muskingum_cunge_fallback"></a>
 
-> **Zastąpienie metody Muskingum-Cunge kaskadą zbiorników liniowych** · Hydrolog, wzór grupy B [`muskingum_cunge_fallback`](../FORMULAS.md#tier-b) (Tier B, CMP-2.2)
+> **Zastąpienie metody Muskingum-Cunge kaskadą zbiorników liniowych** · Hydrolog, wzór grupy B [`muskingum_cunge_fallback`](../FORMULAS.md#tier-b)
 >
 > **Definicja:** odcinek, dla którego nie ma siatki w granicach 100 podkroków, transformuje się jako n = L / D zbiorników liniowych (zaokrąglone, połowa w górę, co najmniej 1) o K = L / (n c) kaskadą `CascadeReach` (uwaga `diffusion_dominated`) (źr. 1)
 >
@@ -1183,7 +1183,7 @@ tutaj jeden zbiornik o $K$ = 15,54 min, kulminacja 49,94 m³/s po 430 min (�
 >
 > **Źródła** (opisy w brzmieniu specyfikacji)
 >
-> 1. Hydrolog ADR-0026: a reach without a Muskingum-Cunge grid, linear reservoirs with a warning, not a refusal, Decision, points 1 and 2 (docs/decisions/0026-a-reach-without-a-muskingum-cunge-grid.md)
+> 1. Hydrolog (2026): a reach without a Muskingum-Cunge grid, linear reservoirs with a warning, not a refusal, Decision, points 1 and 2 (docs/decisions/0026-a-reach-without-a-muskingum-cunge-grid.md)
 >
 > Funkcja `hydrolog.routing.cunge._reservoirs`. Ramka wygenerowana ze specyfikacji przez `scripts/generate_handbook.py`; nie edytuj jej ręcznie.
 
@@ -1229,7 +1229,7 @@ przykłady 6.3, 6.5 i 6.7 dają na tym samym odcinku spłaszczenie od 0,2 % do 
 - USDA-NRCS (2014). *National Engineering Handbook, Part 630 Hydrology, Chapter 17: Flood Routing*
   (210-VI-NEH, Amend. 69): przykłady 17-1, 17-2, 17-4 i 17-5, dodatki 17B i 17C.
 
-Decyzje projektowe Hydrologa przywołane w rozdziale: [ADR-0008](../decisions/0008-routing-conventions.md) (zasady transformacji), [ADR-0010](../decisions/0010-route-network-document-and-output-directory.md) i
-[ADR-0012](../decisions/0012-network-objects-rainfall-and-runoff.md) (dokument sieci, zlewnie liczące opad), [ADR-0026](../decisions/0026-a-reach-without-a-muskingum-cunge-grid.md) (odcinek bez siatki Muskingum–Cunge),
-[ADR-0061](../decisions/0061-the-routing-formulas-by-specs.md) (wzory transformacji w specyfikacjach) i [ADR-0062](../decisions/0062-the-deviations-of-the-routing-from-neh-630-declared.md) (odstępstwa od NEH 630 i HEC-HMS) w
+Decyzje projektowe Hydrologa przywołane w rozdziale: [zasady transformacji](../decisions/0008-routing-conventions.md), [dokument sieci](../decisions/0010-route-network-document-and-output-directory.md),
+[zlewnie liczące opad](../decisions/0012-network-objects-rainfall-and-runoff.md), [odcinek bez siatki Muskingum–Cunge](../decisions/0026-a-reach-without-a-muskingum-cunge-grid.md),
+[wzory transformacji w specyfikacjach](../decisions/0061-the-routing-formulas-by-specs.md) i [odstępstwa od NEH 630 i HEC-HMS](../decisions/0062-the-deviations-of-the-routing-from-neh-630-declared.md) w
 katalogu `docs/decisions/`.

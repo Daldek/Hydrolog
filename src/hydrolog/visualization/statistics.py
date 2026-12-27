@@ -73,12 +73,12 @@ def plot_non_exceedance_curve(
         assert fig is not None
 
     # Non-exceedance probabilities as percent
-    non_exc_pct = result.non_exceedance_probabilities * 100.0
+    non_exc_percent = result.non_exceedance_probabilities * 100.0
     dist_label = _DIST_NAMES.get(result.distribution_name, result.distribution_name)
     color = PALETTE[4]  # purple
 
     ax.plot(
-        non_exc_pct,
+        non_exc_percent,
         result.quantiles,
         color=color,
         linewidth=2,
@@ -87,14 +87,14 @@ def plot_non_exceedance_curve(
 
     if empirical is not None:
         if isinstance(empirical, LowFlowEmpiricalFrequency):
-            non_exc_emp_pct = empirical.non_exceedance_probabilities * 100.0
+            non_exc_emp_percent = empirical.non_exceedance_probabilities * 100.0
             emp_values = empirical.values_ascending
         else:
             # Exceedance positions: non-exceedance = 1 - exceedance
-            non_exc_emp_pct = (1.0 - empirical.exceedance_prob) * 100.0
+            non_exc_emp_percent = (1.0 - empirical.exceedance_prob) * 100.0
             emp_values = empirical.values_sorted
         ax.scatter(
-            non_exc_emp_pct,
+            non_exc_emp_percent,
             emp_values,
             color=color,
             edgecolors="white",
@@ -550,7 +550,7 @@ def plot_water_level_frequency(
     # Bar chart of frequency [%]
     ax.bar(
         centers,
-        freq.frequency_pct,
+        freq.frequency_percent,
         width=bin_width * 0.9,
         color=PALETTE[0],
         alpha=0.75,
@@ -561,7 +561,7 @@ def plot_water_level_frequency(
     ax2 = ax.twinx()
     ax2.plot(
         centers,
-        freq.duration_pct,
+        freq.duration_percent,
         color=PALETTE[3],
         linewidth=2,
         label="Czas trwania [%]",

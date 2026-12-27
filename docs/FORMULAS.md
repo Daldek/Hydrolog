@@ -68,11 +68,11 @@
 | [Half-flow date: the day on which half of a year's flow has passed](#half_flow_date) | `hydrolog.statistics.signatures.half_flow_date` | referenced | 1 | not measured |
 | [Pardé's coefficients: the mean discharge of each month over the mean annual discharge](#parde_coefficients) | `hydrolog.statistics.regime.parde_coefficients` | referenced | 1 | not measured |
 | [The March-April share of the annual volume of the mean monthly flows](#spring_share) | `hydrolog.statistics.regime.spring_share` | oracle only | 1 | not measured |
-| [Dynowska's type of a Polish river regime from Pardé's coefficients](#dynowska_regime_type) | `hydrolog.statistics.regime.dynowska_regime_type` | referenced | 1 | not measured |
+| [Dynowska's type of a Polish river regime from Pardé's coefficients](#dynowska_regime_type) | `hydrolog.statistics.regime.dynowska_regime_type` | referenced | 2 | not measured |
 | [Walsh and Lawler's seasonality index of twelve monthly totals](#seasonality_index) | `hydrolog.statistics.regime.seasonality_index` | referenced | 1 | not measured |
 | [Discharge at a water level by the power-law rating curve](#rating_curve) | `hydrolog.hydrometrics.rating_curve.rating_discharge` | oracle only | 1 | not measured |
 | [Rating curve Q = a (H - H0)^b fitted to stage-discharge pairs by least squares on Q](#rating_curve_fit) | `hydrolog.hydrometrics.rating_curve.fit_rating_curve` | oracle only | 2 | not measured |
-| [Plausibility of a rating curve as the curve of one stage-discharge relation (Hydrolog's rule of ADR-0041)](#rating_curve_plausibility) | `hydrolog.hydrometrics.rating_curve.rating_curve_plausibility` | unreferenced | 1 | not measured |
+| [Plausibility of a rating curve as the curve of one stage-discharge relation (Hydrolog's own rule)](#rating_curve_plausibility) | `hydrolog.hydrometrics.rating_curve.rating_curve_plausibility` | unreferenced | 1 | not measured |
 | [Rybczyński's zones of low, medium and high stages (NTW, STW, WTW)](#rybczynski_zones) | `hydrolog.hydrometrics.rating_curve.rybczynski_zones` | referenced | 2 | not measured |
 
 <a id="block_hyetograph"></a>
@@ -104,7 +104,7 @@ Plain text: `P_j = P / n for j = 1..n, n = Td / dt; t_j = j dt`
 | Constraint | Class | Condition | Source |
 |---|---|---|---|
 | `step_within_duration` | precondition | dt <= Td: the storm holds at least one step | Chow, V.T., Maidment, D.R. and Mays, L.W. (1988). Applied Hydrology. McGraw-Hill, New York, sec. 14.4, p. 466: a design hyetograph gives the depth of n successive intervals of duration dt over the total duration Td = n dt |
-| `steps_representable` | precondition | Td / dt <= 1,000,000: at most a million steps | Hydrolog, ADR-0067: the precipitation formulas by specs, docs/decisions/0067-the-precipitation-formulas-by-specs.md, point 3 |
+| `steps_representable` | precondition | Td / dt <= 1,000,000: at most a million steps | Hydrolog (2026): the precipitation formulas by specs, docs/decisions/0067-the-precipitation-formulas-by-specs.md, point 3 |
 | `whole_steps` | precondition | Td = n dt for a whole n, to 1e-9 of Td: the storm is made of whole steps | Chow, V.T., Maidment, D.R. and Mays, L.W. (1988). Applied Hydrology. McGraw-Hill, New York, sec. 14.4, p. 466: a design hyetograph gives the depth of n successive intervals of duration dt over the total duration Td = n dt |
 
 **Outputs**
@@ -117,7 +117,7 @@ Plain text: `P_j = P / n for j = 1..n, n = Td / dt; t_j = j dt`
 **Conventions (CMP-2.3)**
 
 - depths in mm per step; t_j the end of step j, step j covers ((j - 1) dt, j dt]
-- the storm is made of whole steps: Td = n dt (ADR-0046)
+- the storm is made of whole steps: Td = n dt
 
 **Assumptions**
 
@@ -180,9 +180,9 @@ Plain text: `h = 2 P / Td, ta = r Td; cumulative share F(u) = u**2 / r for u <= 
 | Constraint | Class | Condition | Source |
 |---|---|---|---|
 | `step_within_duration` | precondition | dt <= Td: the storm holds at least one step | Chow, V.T., Maidment, D.R. and Mays, L.W. (1988). Applied Hydrology. McGraw-Hill, New York, sec. 14.4, p. 466: a design hyetograph gives the depth of n successive intervals of duration dt over the total duration Td = n dt |
-| `steps_representable` | precondition | Td / dt <= 1,000,000: at most a million steps | Hydrolog, ADR-0067: the precipitation formulas by specs, docs/decisions/0067-the-precipitation-formulas-by-specs.md, point 3 |
+| `steps_representable` | precondition | Td / dt <= 1,000,000: at most a million steps | Hydrolog (2026): the precipitation formulas by specs, docs/decisions/0067-the-precipitation-formulas-by-specs.md, point 3 |
 | `whole_steps` | precondition | Td = n dt for a whole n, to 1e-9 of Td: the storm is made of whole steps | Chow, V.T., Maidment, D.R. and Mays, L.W. (1988). Applied Hydrology. McGraw-Hill, New York, sec. 14.4, p. 466: a design hyetograph gives the depth of n successive intervals of duration dt over the total duration Td = n dt |
-| `peak_intensity_finite` | precondition | 2 P / Td is a finite intensity in float64 (a storm of a fraction of a second of 1e-300 mm or more is beyond it) | Hydrolog, ADR-0067: the precipitation formulas by specs, docs/decisions/0067-the-precipitation-formulas-by-specs.md, point 3 |
+| `peak_intensity_finite` | precondition | 2 P / Td is a finite intensity in float64 (a storm of a fraction of a second of 1e-300 mm or more is beyond it) | Hydrolog (2026): the precipitation formulas by specs, docs/decisions/0067-the-precipitation-formulas-by-specs.md, point 3 |
 
 **Outputs**
 
@@ -196,8 +196,8 @@ Plain text: `h = 2 P / Td, ta = r Td; cumulative share F(u) = u**2 / r for u <= 
 **Conventions (CMP-2.3)**
 
 - depths in mm per step; t_j the end of step j; h in mm/h through the units table
-- each step holds the depth the continuous triangle gives it, the difference of the cumulative share at its ends (ADR-0046); the triangle is not sampled
-- the storm is made of whole steps: Td = n dt (ADR-0046)
+- each step holds the depth the continuous triangle gives it, the difference of the cumulative share at its ends; the triangle is not sampled
+- the storm is made of whole steps: Td = n dt
 
 **Assumptions**
 
@@ -263,7 +263,7 @@ Plain text: `P_j = P (I_(j / n)(alpha, beta) - I_((j - 1) / n)(alpha, beta)), n 
 | Constraint | Class | Condition | Source |
 |---|---|---|---|
 | `step_within_duration` | precondition | dt <= Td: the storm holds at least one step | Chow, V.T., Maidment, D.R. and Mays, L.W. (1988). Applied Hydrology. McGraw-Hill, New York, sec. 14.4, p. 466: a design hyetograph gives the depth of n successive intervals of duration dt over the total duration Td = n dt |
-| `steps_representable` | precondition | Td / dt <= 1,000,000: at most a million steps | Hydrolog, ADR-0067: the precipitation formulas by specs, docs/decisions/0067-the-precipitation-formulas-by-specs.md, point 3 |
+| `steps_representable` | precondition | Td / dt <= 1,000,000: at most a million steps | Hydrolog (2026): the precipitation formulas by specs, docs/decisions/0067-the-precipitation-formulas-by-specs.md, point 3 |
 | `whole_steps` | precondition | Td = n dt for a whole n, to 1e-9 of Td: the storm is made of whole steps | Chow, V.T., Maidment, D.R. and Mays, L.W. (1988). Applied Hydrology. McGraw-Hill, New York, sec. 14.4, p. 466: a design hyetograph gives the depth of n successive intervals of duration dt over the total duration Td = n dt |
 
 **Outputs**
@@ -276,8 +276,8 @@ Plain text: `P_j = P (I_(j / n)(alpha, beta) - I_((j - 1) / n)(alpha, beta)), n 
 **Conventions (CMP-2.3)**
 
 - depths in mm per step; t_j the end of step j
-- each step holds the integral of the density over it (ADR-0046); KZGW (2017, eq. 2.20) evaluates the density at the ends of the steps, which shifts the storm by half a step and is not followed
-- the storm is made of whole steps: Td = n dt (ADR-0046)
+- each step holds the integral of the density over it; KZGW (2017, eq. 2.20) evaluates the density at the ends of the steps, which shifts the storm by half a step and is not followed
+- the storm is made of whole steps: Td = n dt
 
 **Assumptions**
 
@@ -346,9 +346,10 @@ Plain text: `h(t) of the curve at t = j dt (depth_duration_interpolation); incre
 | `curve_lengths` | precondition | one depth for each duration of the curve | ATV-DVWK (2001). Arbeitsblatt ATV-DVWK-A 118, Kap. 5.2.2.1, as quoted by Thewes, K. (2005). Diplomarbeit, Fachhochschule Trier, p. 10: the interval of the highest intensity begins at 0.3 of the duration rounded down to a multiple of 5 min; the next lower intervals follow to the left back to t = 0, the others to the right |
 | `durations_increasing` | precondition | D_(i+1) > D_i: each duration of the curve once, in order | ATV-DVWK (2001). Arbeitsblatt ATV-DVWK-A 118, Kap. 5.2.2.1, as quoted by Thewes, K. (2005). Diplomarbeit, Fachhochschule Trier, p. 10: the interval of the highest intensity begins at 0.3 of the duration rounded down to a multiple of 5 min; the next lower intervals follow to the left back to t = 0, the others to the right |
 | `step_within_duration` | precondition | dt <= Td: the storm holds at least one step | Chow, V.T., Maidment, D.R. and Mays, L.W. (1988). Applied Hydrology. McGraw-Hill, New York, sec. 14.4, p. 466: a design hyetograph gives the depth of n successive intervals of duration dt over the total duration Td = n dt |
-| `steps_representable` | precondition | Td / dt <= 1,000,000: at most a million steps | Hydrolog, ADR-0067: the precipitation formulas by specs, docs/decisions/0067-the-precipitation-formulas-by-specs.md, point 3 |
+| `steps_representable` | precondition | Td / dt <= 1,000,000: at most a million steps | Hydrolog (2026): the precipitation formulas by specs, docs/decisions/0067-the-precipitation-formulas-by-specs.md, point 3 |
 | `whole_steps` | precondition | Td = n dt for a whole n, to 1e-9 of Td: the storm is made of whole steps | Chow, V.T., Maidment, D.R. and Mays, L.W. (1988). Applied Hydrology. McGraw-Hill, New York, sec. 14.4, p. 466: a design hyetograph gives the depth of n successive intervals of duration dt over the total duration Td = n dt |
-| `curve_covers` | precondition | D_1 <= dt and D_m >= Td: the curve reaches from the step to the duration, nothing is extrapolated | Hydrolog, ADR-0067: the precipitation formulas by specs, docs/decisions/0067-the-precipitation-formulas-by-specs.md, point 3 |
+| `curve_covers` | precondition | D_1 <= dt and D_m >= Td: the curve reaches from the step to the duration, nothing is extrapolated | Hydrolog (2026): the precipitation formulas by specs, docs/decisions/0067-the-precipitation-formulas-by-specs.md, point 3 |
+| `peak_is_first` | precondition | dh_j <= dh_1: no later step of the curve holds more than its first, which is the interval of the highest intensity | ATV-DVWK (2001). Arbeitsblatt ATV-DVWK-A 118, Kap. 5.2.2.1, as quoted by Thewes, K. (2005). Diplomarbeit, Fachhochschule Trier, p. 10: the interval of the highest intensity begins at 0.3 of the duration rounded down to a multiple of 5 min; the next lower intervals follow to the left back to t = 0, the others to the right |
 
 **Constants**
 
@@ -368,10 +369,10 @@ Plain text: `h(t) of the curve at t = j dt (depth_duration_interpolation); incre
 **Conventions (CMP-2.3)**
 
 - depths in mm per step; t_j the end of step j
-- the increments keep the order of their durations and are not sorted, so the m steps that end with the peak hold h(m dt) also where interpolation makes an increment grow (ADR-0042, as the itwh software); for a curve whose increments decrease this is the sorted arrangement of A 118 and DWD
+- the increments keep the order of their durations and are not sorted, so the m steps that end with the peak hold h(m dt) also where interpolation makes an increment grow (as the itwh software does); for a curve whose increments decrease this is the sorted arrangement of A 118 and DWD
 - since 0.9.0 the peak starts at 0.3 Td rounded down to a whole step (A 118 as quoted: to a multiple of 5 min); Kaźmierczak and Kotowski (2012, p. 31) round 0.3 Td to 5 min, which starts the peak a step later for Td of 165 and 180 min (their Tab. 4.6), and the itwh software puts the peak of 15 min in the second step
 - the total is h(Td) of the curve; the curve is of one probability
-- the storm is made of whole steps: Td = n dt (ADR-0046)
+- the storm is made of whole steps: Td = n dt
 
 **Assumptions**
 
@@ -875,7 +876,7 @@ Plain text: `CN_x = CN / (k_x + (1 - k_x) * CN / 100), k_I = 2.281, k_III = 0.42
 
 | Variable | Symbol | Unit | Kind | Physical range | Applicability | Typical range |
 |---|---|---|---|---|---|---|
-| `cn` | $CN$ | - | real | [1.0, 100.0] | [55.0, 95.0]: Ponce, V.M. and Hawkins, R.H. (1996). Runoff curve number: has it reached maturity? Journal of Hydrologic Engineering 1(1), 11-19, reporting Hawkins, R.H., Hjelmfelt, A.T. and Zevenbergen, A.W. (1985), Journal of Irrigation and Drainage Engineering 111(4), 330-340, p. 15: eqs. 15-16 applicable in the range 55 <= CN <= 95 | [51.8, 81.4]: Hydrograf ADR-0075 (2026-11-08), the CN of soil-cover complexes of the 223 catchments of the Hydroni run h07 (2,941 km2), Consequences: CN of AMC II 51.8 to 81.4, median 70.8 |
+| `cn` | $CN$ | - | real | [1.0, 100.0] | [55.0, 95.0]: Ponce, V.M. and Hawkins, R.H. (1996). Runoff curve number: has it reached maturity? Journal of Hydrologic Engineering 1(1), 11-19, reporting Hawkins, R.H., Hjelmfelt, A.T. and Zevenbergen, A.W. (1985), Journal of Irrigation and Drainage Engineering 111(4), 330-340, p. 15: eqs. 15-16 applicable in the range 55 <= CN <= 95 | [51.8, 81.4]: Hydrograf (2026), the CN of soil-cover complexes of the 223 catchments of the Hydroni run h07 (2,941 km2), Consequences: CN of AMC II 51.8 to 81.4, median 70.8 |
 | `amc` | $ARC$ | - | choice of I, III | – | – | – |
 
 **Constants**
@@ -1014,7 +1015,7 @@ Plain text: `CN = T(K(layer, value), hydrologic soil group), K the table cover_c
 
 **Sources**
 
-- Hydrograf (2026). ADR-0074, ADR-0075 and ADR-0078: the land cover from the BDOT10k partition, the CN of the soil-cover complexes, lawns as open space, docs/decisions, the sections 'Decision' of the three records (open) <https://github.com/Daldek/Hydrograf/tree/develop/docs/decisions>
+- Hydrograf (2026). The land cover from the BDOT10k partition, the CN of the soil-cover complexes, lawns as open space, docs/decisions, the sections 'Decision' of the three records (open) <https://github.com/Daldek/Hydrograf/tree/develop/docs/decisions>
 - Rozporządzenie Ministra Rozwoju, Pracy i Technologii z dnia 27 lipca 2021 r. w sprawie bazy danych obiektów topograficznych oraz bazy danych obiektów ogólnogeograficznych (Dz.U. 2021 poz. 1412), annex 3, ch. 5 (the land cover, layers OT_PT) and ch. 7 (the land use complexes, layers OT_KU) (open) <https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU20210001412>
 - USDA-SCS (1986). Urban Hydrology for Small Watersheds, Technical Release 55, 2nd ed. (210-VI-TR-55, June 1986), tables 2-2a, 2-2b and 2-2c, pp. 2-5 to 2-7 (spec tr55_cn) (open) <https://www.hydrocad.net/pdf/TR-55%20Manual.pdf>
 
@@ -1030,7 +1031,7 @@ Plain text: `CN = T(K(layer, value), hydrologic soil group), K the table cover_c
 
 | Constraint | Class | Condition | Source |
 |---|---|---|---|
-| `class_in_table` | precondition | the table has the value in the layer | Hydrograf (2026). ADR-0074, ADR-0075 and ADR-0078: the land cover from the BDOT10k partition, the CN of the soil-cover complexes, lawns as open space, docs/decisions, the sections 'Decision' of the three records |
+| `class_in_table` | precondition | the table has the value in the layer | Hydrograf (2026). The land cover from the BDOT10k partition, the CN of the soil-cover complexes, lawns as open space, docs/decisions, the sections 'Decision' of the three records |
 
 **Outputs**
 
@@ -1072,7 +1073,7 @@ None applies: a lookup of categorical keys: no numeric class limit and no series
 
 **Tables (CMP-2.5)**
 
-- `src/hydrolog/_data/tables/cover_cn.csv` sha256 `2638f74fe0c4c190455bb2e9c0db307aba8d652def34871312dc52e6c3c06ebc`: Hydrograf (2026). ADR-0074, ADR-0075 and ADR-0078: the land cover from the BDOT10k partition, the CN of the soil-cover complexes, lawns as open space, docs/decisions, the sections 'Decision' of the three records; transcriptions compared in `tests/oracles/hydrograf_56ac012b_cover_cn.csv (Hydrograf's code run on every class), compared with the data file by tests/unit/test_formulas_cover_cn.py`
+- `src/hydrolog/_data/tables/cover_cn.csv` sha256 `2638f74fe0c4c190455bb2e9c0db307aba8d652def34871312dc52e6c3c06ebc`: Hydrograf (2026). The land cover from the BDOT10k partition, the CN of the soil-cover complexes, lawns as open space, docs/decisions, the sections 'Decision' of the three records; transcriptions compared in `tests/oracles/hydrograf_56ac012b_cover_cn.csv (Hydrograf's code run on every class), compared with the data file by tests/unit/test_formulas_cover_cn.py`
 
 **Tests by class (CMP §6):** reference cases (CMP-6.1); frozen oracles (CMP-6.4); generated ranges and types (CMP-6.5); properties (CMP-6.5).
 
@@ -1174,13 +1175,13 @@ Plain text: `tc = l**0.8 * (S + 1)**0.7 / (1140 * Y**0.5) [h], l in ft, S = 1000
 |---|---|---|---|---|---|---|
 | `length_km` | $\ell$ | km | real | (0.0, inf), test bound high 1000.0 (1,000 km, about the length of the Vistula, the longest river of Poland: no flow path of a Polish watershed is longer) | unstated | [0.05, 30.0]: Hydrograf's watersheds handed to Hydrolog (Hydrograf 0.5.0.dev0, November 2026): the hand-offs recorded in Hydrolog's tests, Kamiennik to Świerzawa (134.97 km2), a network of 8 subcatchments and the Nysa Szalona network of 18, and the guide's Kamiennik to Świerzawa (37.22 km2), tests/fixtures/handoff_hydrograf*.json and tests/fixtures/kamiennik.json: flow paths of 0.0566 to 28.88 km |
 | `slope_m_per_m` | $Y$ | m/m | real | (0.0, inf), test bound high 1.0 (a mean slope of 1 m/m (45 degrees), steeper than any flow path or land surface of a watershed on average) | unstated | [0.04, 0.19]: Hydrograf's watersheds handed to Hydrolog (Hydrograf 0.5.0.dev0, November 2026): the hand-offs recorded in Hydrolog's tests, Kamiennik to Świerzawa (134.97 km2), a network of 8 subcatchments and the Nysa Szalona network of 18, and the guide's Kamiennik to Świerzawa (37.22 km2), tests/fixtures/handoff_hydrograf*.json and tests/fixtures/kamiennik.json: mean land slopes of 0.0500 to 0.1831 m/m |
-| `cn` | $CN$ | - | real | [1.0, 100.0] | [50.0, 95.0]: USDA-NRCS (2010). National Engineering Handbook, Part 630 Hydrology, Chapter 15: Time of Concentration (210-VI-NEH, May 2010), p. 15-6: a CN of less than 50, or greater than 95 should not be used in the solution of equations 15-4a and 15-4b (Mockus 1961) | [51.8, 81.4]: Hydrograf ADR-0075 (2026-11-08), the CN of soil-cover complexes of the 223 catchments of the Hydroni run h07 (2,941 km2), Consequences: CN of AMC II 51.8 to 81.4, median 70.8 |
+| `cn` | $CN$ | - | real | [1.0, 100.0] | [50.0, 95.0]: USDA-NRCS (2010). National Engineering Handbook, Part 630 Hydrology, Chapter 15: Time of Concentration (210-VI-NEH, May 2010), p. 15-6: a CN of less than 50, or greater than 95 should not be used in the solution of equations 15-4a and 15-4b (Mockus 1961) | [51.8, 81.4]: Hydrograf (2026), the CN of soil-cover complexes of the 223 catchments of the Hydroni run h07 (2,941 km2), Consequences: CN of AMC II 51.8 to 81.4, median 70.8 |
 
 **Constants**
 
 | Constant | Symbol | Value | Unit | Source |
 |---|---|---|---|---|
-| `tc_denominator` | $1140$ | 1140.0 | ft^0.8 in^0.7 h^-1 %^0.5 | USDA-NRCS (2010). National Engineering Handbook, Part 630 Hydrology, Chapter 15: Time of Concentration (210-VI-NEH, May 2010), eq. 15-4b, p. 15-5: eq. 15-4a (1,900) with L = 0.6 Tc |
+| `tc_denominator` | $1140$ | 1140.0 | ft^0.8 in^0.7 h^-1 %^-0.5 | USDA-NRCS (2010). National Engineering Handbook, Part 630 Hydrology, Chapter 15: Time of Concentration (210-VI-NEH, May 2010), eq. 15-4b, p. 15-5: eq. 15-4a (1,900) with L = 0.6 Tc |
 | `length_exponent` | $0.8$ | 0.8 | - | USDA-NRCS (2010). National Engineering Handbook, Part 630 Hydrology, Chapter 15: Time of Concentration (210-VI-NEH, May 2010), eqs. 15-4a and 15-4b, p. 15-5 |
 | `retention_exponent` | $0.7$ | 0.7 | - | USDA-NRCS (2010). National Engineering Handbook, Part 630 Hydrology, Chapter 15: Time of Concentration (210-VI-NEH, May 2010), eqs. 15-4a and 15-4b, p. 15-5 |
 | `retention_shift` | $1$ | 1.0 | in | USDA-NRCS (2010). National Engineering Handbook, Part 630 Hydrology, Chapter 15: Time of Concentration (210-VI-NEH, May 2010), eqs. 15-4a and 15-4b, p. 15-5: S + 1 |
@@ -1421,9 +1422,9 @@ Plain text: `tc = (0.67 * N * L / S**0.5)**0.467 [min], L in ft; S + 0.0005 for 
 
 **Conventions (CMP-2.3)**
 
-- Kerby's form in its source units: L in feet by the exact 0.3048 m/ft of the units table, tc in minutes; the forms K (L N)^0.467 S^-0.235 of TxDOT (K 0.828 for ft, 1.44 for m) round 0.67^0.467 and the exponent 0.467/2 = 0.2335; Hydrolog's 36.37 for L in km up to 0.8.1 rounded 36.3699
+- Kerby's form in its source units: L in feet by the exact 0.3048 m/ft of the units table, tc in minutes; TxDOT prints K (L N)^0.467 S^-0.235 with K 0.828 for ft and 1.44 for m, where this form has 0.67^0.467 = 0.8294 and the exponent 0.467/2 = 0.2335: TxDOT's time is 0.3 to 1 % longer for slopes of 0.05 to 0.0005; Hydrolog's 36.37 for L in km up to 0.8.1 rounded 36.3699
 - N Kerby's retardance of the overland surface (Roussel et al. 2005, supplement, p. 29), not Manning's n; NEH 630-15 appendix 15A eq. 15A-2 prints (2.2 n l / S^0.5)^0.324, a misprint of this formula
-- the low-slope offset of Cleveland et al. (2012, eqs. 1-2): a slope below 0.002 is taken as S + 0.0005; the formula alone decides it by its own slope, where Cleveland et al. decide by the main-channel slope, which overland flow alone does not have; at 0.002 the offset is dropped, so tc rises by 5.35 % as S reaches 0.002 from below and is monotonic in S only on each side of 0.002
+- the low-slope offset of Cleveland et al. (2012, eqs. 1-2): a slope below 0.002 is taken as S + 0.0005; they give this modified Kerby equation on its own, for small watersheds, with the slope of the terrain of the overland flow; the formula alone decides the offset by that slope, where their procedure decides by the main-channel slope, which overland flow alone does not have; at 0.002 the offset is dropped, so tc rises by 5.35 % as S reaches 0.002 from below and is monotonic in S only on each side of 0.002
 
 **Assumptions**
 
@@ -1670,10 +1671,10 @@ Plain text: `u(t) = (t / K)^(n - 1) e^(-t / K) / (K Gamma(n)) for t > 0, u(0) = 
 |---|---|---|---|---|
 | `times_min` | min | real_array | [0.0, inf) | 4 ulp of the bound |
 | `iuh_ordinates_per_min` | 1/min | real_array | [0.0, inf) | 4 ulp of the bound |
-| `ordinates_m3s` | m3/s per mm | real_array | [0.0, inf) | 4 ulp of the bound |
+| `ordinates_m3_per_s` | m3/s per mm | real_array | [0.0, inf) | 4 ulp of the bound |
 | `lag_time_min` | min | real | (0.0, inf) | 4 ulp of the bound |
 | `time_to_peak_min` | min | real | [0.0, inf) | 4 ulp of the bound |
-| `peak_discharge_m3s` | m3/s per mm | real | [0.0, inf) | 4 ulp of the bound |
+| `peak_discharge_m3_per_s` | m3/s per mm | real | [0.0, inf) | 4 ulp of the bound |
 
 **Conventions (CMP-2.3)**
 
@@ -1700,8 +1701,8 @@ Plain text: `u(t) = (t / K)^(n - 1) e^(-t / K) / (K Gamma(n)) for t > 0, u(0) = 
 **Properties (CMP-6.5)**
 
 - units: homogeneous
-- scaling `time`: inputs times 2^e (`k_min` e = 1.0, `timestep_min` e = 1.0, `duration_min` e = 1.0, `total_duration_min` e = 1.0) give outputs times 2^e (`times_min` e = 1.0, `iuh_ordinates_per_min` e = -1.0, `ordinates_m3s` e = -1.0, `lag_time_min` e = 1.0, `time_to_peak_min` e = 1.0, `peak_discharge_m3s` e = -1.0)
-- scaling `area`: inputs times 2^e (`area_km2` e = 1.0) give outputs times 2^e (`ordinates_m3s` e = 1.0, `peak_discharge_m3s` e = 1.0)
+- scaling `time`: inputs times 2^e (`k_min` e = 1.0, `timestep_min` e = 1.0, `duration_min` e = 1.0, `total_duration_min` e = 1.0) give outputs times 2^e (`times_min` e = 1.0, `iuh_ordinates_per_min` e = -1.0, `ordinates_m3_per_s` e = -1.0, `lag_time_min` e = 1.0, `time_to_peak_min` e = 1.0, `peak_discharge_m3_per_s` e = -1.0)
+- scaling `area`: inputs times 2^e (`area_km2` e = 1.0) give outputs times 2^e (`ordinates_m3_per_s` e = 1.0, `peak_discharge_m3_per_s` e = 1.0)
 - limit `erlang`: for a whole n the S-curve is the Erlang distribution function 1 - e^-x sum_j<n x^j / j! and the IUH x^(n-1) e^-x / (K (n-1)!), x = t / K: the ordinates of D = 15, 60 and 90 min agree
 - limit `quadrature`: for a fractional n the S-curve is the integral of the IUH from 0 to t, by adaptive quadrature
 - limit `telescoping_volume`: the ordinates of D = dt hold S at the end of the grid in mm over the watershed
@@ -1813,8 +1814,8 @@ Plain text: `tp = P1 * (L * Lc / Jg**1.5)**0.26 * exp(-0.016 * U) * exp(0.004 * 
 | `centroid_length_km` | $Lc$ | km | real | (0.0, inf), test bound high 1000.0 (1,000 km, about the length of the Vistula, the longest river of Poland: no main stream of a Polish watershed is longer) | unstated | [0.004, 15.0]: Hydrograf's watersheds handed to Hydrolog (Hydrograf 0.5.0.dev0, November 2026): the hand-offs recorded in Hydrolog's tests, Kamiennik to Świerzawa (134.97 km2), a network of 8 subcatchments and the Nysa Szalona network of 18, and the guide's Kamiennik to Świerzawa (37.22 km2), tests/fixtures/handoff_hydrograf*.json and tests/fixtures/kamiennik.json: Lc of 0.0042 to 14.49 km |
 | `slope_m_per_m` | $Jg$ | m/m | real | (0.0, inf), test bound high 1.0 (a mean slope of 1 m/m (45 degrees), steeper than any main stream on average) | unstated | [0.002, 0.11]: Hydrograf's watersheds handed to Hydrolog (Hydrograf 0.5.0.dev0, November 2026): the hand-offs recorded in Hydrolog's tests, Kamiennik to Świerzawa (134.97 km2), a network of 8 subcatchments and the Nysa Szalona network of 18, and the guide's Kamiennik to Świerzawa (37.22 km2), tests/fixtures/handoff_hydrograf*.json and tests/fixtures/kamiennik.json: slopes between the ends of the flow paths, 0.00244 to 0.1055 m/m, which bound their equal-area slopes on concave profiles (Kamiennik: 0.00848 against 0.0114) |
 | `manning_n` | $nM$ | s m^-1/3 | real | (0.0, inf), test bound high 0.8 (0.80, the roughness of overland flow through woods with dense underbrush, rougher than any channel (USDA-NRCS 1986, TR-55, table 3-1)) | unstated | [0.025, 0.035]: KZGW (2017). Aktualizacja metodyki obliczania przepływów i opadów maksymalnych o określonym prawdopodobieństwie przewyższenia dla zlewni kontrolowanych i niekontrolowanych, załącznik 2 do OPZ (wersja ujednolicona); and Hydrograf's watersheds handed to Hydrolog (Hydrograf 0.5.0.dev0, November 2026): the hand-offs recorded in Hydrolog's tests, Kamiennik to Świerzawa (134.97 km2), a network of 8 subcatchments and the Nysa Szalona network of 18, and the guide's Kamiennik to Świerzawa (37.22 km2), KZGW Ex. 6.2, p. 99: n = 0.025 for the Niedźwiadka; tests/fixtures/kamiennik.json: n = 0.035 |
-| `urban_pct` | $U$ | % | real | [0.0, 100.0] | unstated | [0.0, 10.0]: Hydrograf's watersheds handed to Hydrolog (Hydrograf 0.5.0.dev0, November 2026): the hand-offs recorded in Hydrolog's tests, Kamiennik to Świerzawa (134.97 km2), a network of 8 subcatchments and the Nysa Szalona network of 18, and the guide's Kamiennik to Świerzawa (37.22 km2), tests/fixtures/handoff_hydrograf*.json and tests/fixtures/kamiennik.json: urbanized shares of 0 to 9 % |
-| `forest_pct` | $W$ | % | real | [0.0, 100.0] | unstated | [0.0, 100.0]: Hydrograf's watersheds handed to Hydrolog (Hydrograf 0.5.0.dev0, November 2026): the hand-offs recorded in Hydrolog's tests, Kamiennik to Świerzawa (134.97 km2), a network of 8 subcatchments and the Nysa Szalona network of 18, and the guide's Kamiennik to Świerzawa (37.22 km2), tests/fixtures/handoff_hydrograf*.json and tests/fixtures/kamiennik.json: forest shares of 0 to 100 % |
+| `urban_percent` | $U$ | % | real | [0.0, 100.0] | unstated | [0.0, 10.0]: Hydrograf's watersheds handed to Hydrolog (Hydrograf 0.5.0.dev0, November 2026): the hand-offs recorded in Hydrolog's tests, Kamiennik to Świerzawa (134.97 km2), a network of 8 subcatchments and the Nysa Szalona network of 18, and the guide's Kamiennik to Świerzawa (37.22 km2), tests/fixtures/handoff_hydrograf*.json and tests/fixtures/kamiennik.json: urbanized shares of 0 to 9 % |
+| `forest_percent` | $W$ | % | real | [0.0, 100.0] | unstated | [0.0, 100.0]: Hydrograf's watersheds handed to Hydrolog (Hydrograf 0.5.0.dev0, November 2026): the hand-offs recorded in Hydrolog's tests, Kamiennik to Świerzawa (134.97 km2), a network of 8 subcatchments and the Nysa Szalona network of 18, and the guide's Kamiennik to Świerzawa (37.22 km2), tests/fixtures/handoff_hydrograf*.json and tests/fixtures/kamiennik.json: forest shares of 0 to 100 % |
 
 **Constraints**
 
@@ -1867,12 +1868,12 @@ Plain text: `tp = P1 * (L * Lc / Jg**1.5)**0.26 * exp(-0.016 * U) * exp(0.004 * 
 **Numerical traps (CMP-6.6)**
 
 - `singular_at_bound`: range cases slope_m_per_m-physical_low_*: tp grows without bound as Jg tends to 0 (Jg^-0.39), and as tp tends to 0 the target tp up = 0.66 tp^-0.04 grows; beyond the bracket of N the precondition root_in_bracket refuses, as for the smallest positive Jg, whose Jg^1.5 underflows
-- `exp_overflow`: range cases urban_pct-physical_high and forest_pct-physical_high: exp(-0.016 U) and exp(0.004 W) at 100 % are 0.2019 and 1.4918
+- `exp_overflow`: range cases urban_percent-physical_high and forest_percent-physical_high: exp(-0.016 U) and exp(0.004 W) at 100 % are 0.2019 and 1.4918
 
 **Properties (CMP-6.5)**
 
 - units: unit_specific
-- monotonic: `length_km` increasing, `centroid_length_km` increasing, `slope_m_per_m` decreasing, `manning_n` increasing, `urban_pct` decreasing, `forest_pct` increasing
+- monotonic: `length_km` increasing, `centroid_length_km` increasing, `slope_m_per_m` decreasing, `manning_n` increasing, `urban_percent` decreasing, `forest_percent` increasing
 - limit `decimal_steps`: tp and up equal eqs. 6.17-6.19 evaluated in decimal arithmetic at 50 digits
 - limit `cascade_peak`: the gamma density of shape N and scale K, Nash's IUH, peaks at (N - 1) K = tp with the ordinate up (scipy.stats.gamma)
 - limit `power_law`: doubling L or Lc multiplies tp by 2^0.26, doubling Jg by 2^-0.39; adding 10 to U or W multiplies it by exp(-0.16) or exp(0.04)
@@ -2017,12 +2018,12 @@ Plain text: `tlag = 0.6 * tc; Tp = D / 2 + tlag; qp = C * A / Tp [m3/s per cm of
 
 | Output | Unit | Kind | Physical range | Boundary tolerance |
 |---|---|---|---|---|
-| `peak_discharge_m3s` | m3/s per mm | real | [0.0, inf) | 4 ulp of the bound |
+| `peak_discharge_m3_per_s` | m3/s per mm | real | [0.0, inf) | 4 ulp of the bound |
 | `time_to_peak_min` | min | real | (0.0, inf) | 4 ulp of the bound |
 | `lag_time_min` | min | real | (0.0, inf) | 4 ulp of the bound |
 | `time_base_min` | min | real | (0.0, inf) | 4 ulp of the bound |
 | `times_min` | min | real_array | [0.0, inf) | 4 ulp of the bound |
-| `ordinates_m3s` | m3/s per mm | real_array | [0.0, inf) | 4 ulp of the bound |
+| `ordinates_m3_per_s` | m3/s per mm | real_array | [0.0, inf) | 4 ulp of the bound |
 
 **Conventions (CMP-2.3)**
 
@@ -2053,8 +2054,8 @@ Plain text: `tlag = 0.6 * tc; Tp = D / 2 + tlag; qp = C * A / Tp [m3/s per cm of
 
 - units: homogeneous
 - monotonic: `area_km2` increasing, `tc_min` decreasing, `timestep_min` decreasing
-- scaling `area`: inputs times 2^e (`area_km2` e = 1.0) give outputs times 2^e (`peak_discharge_m3s` e = 1.0, `ordinates_m3s` e = 1.0)
-- scaling `time`: inputs times 2^e (`tc_min` e = 1.0, `timestep_min` e = 1.0) give outputs times 2^e (`peak_discharge_m3s` e = -1.0, `time_to_peak_min` e = 1.0, `lag_time_min` e = 1.0, `time_base_min` e = 1.0, `times_min` e = 1.0, `ordinates_m3s` e = -1.0)
+- scaling `area`: inputs times 2^e (`area_km2` e = 1.0) give outputs times 2^e (`peak_discharge_m3_per_s` e = 1.0, `ordinates_m3_per_s` e = 1.0)
+- scaling `time`: inputs times 2^e (`tc_min` e = 1.0, `timestep_min` e = 1.0) give outputs times 2^e (`peak_discharge_m3_per_s` e = -1.0, `time_to_peak_min` e = 1.0, `lag_time_min` e = 1.0, `time_base_min` e = 1.0, `times_min` e = 1.0, `ordinates_m3_per_s` e = -1.0)
 - limit `exact_table`: the ordinates equal the equation in exact rational arithmetic, with and without sub-steps
 - limit `recommended_duration`: D = 2 tc / 15 gives D = 0.2 Tp and the peak ordinate qp at Tp (NEH 630 eqs. 16A-10 to 16A-13)
 - conservation `unit_volume`: the ordinates hold 1 mm over the watershed, sum(q_k) D = A * 1 mm, within the sampling of the table
@@ -2131,8 +2132,8 @@ Plain text: `tL = Ct (L Lc)^0.3 [h, L and Lc in km, Ct in SI units]; tD = tL / 5
 | `standard_duration_min` | min | real | (0.0, inf) | 4 ulp of the bound |
 | `adjusted_lag_time_min` | min | real | (0.0, inf) | 4 ulp of the bound |
 | `time_to_peak_min` | min | real | (0.0, inf) | 4 ulp of the bound |
-| `standard_peak_discharge_m3s` | m3/s per mm | real | (0.0, inf) | 4 ulp of the bound |
-| `peak_discharge_m3s` | m3/s per mm | real | (0.0, inf) | 4 ulp of the bound |
+| `standard_peak_discharge_m3_per_s` | m3/s per mm | real | (0.0, inf) | 4 ulp of the bound |
+| `peak_discharge_m3_per_s` | m3/s per mm | real | (0.0, inf) | 4 ulp of the bound |
 | `time_base_min` | min | real | (0.0, inf) | 4 ulp of the bound |
 | `width_50_min` | min | real | (0.0, inf) | 4 ulp of the bound |
 | `width_75_min` | min | real | (0.0, inf) | 4 ulp of the bound |
@@ -2143,7 +2144,7 @@ Plain text: `tL = Ct (L Lc)^0.3 [h, L and Lc in km, Ct in SI units]; tD = tL / 5
 - peaks in m3/s per mm of runoff: 0.275 and 0.556 per mm are Chow's 2.75 and 5.56 per cm (KZGW 2017 eqs. 6.7 and 6.11)
 - times from the beginning of the unit rainfall, given in min: the lag tL is Snyder's tp of HEC-HMS and Chow, the time to peak is KZGW's tp = tL + tD / 2 for D = tD and tpR = tLR + D / 2 for another D
 - tb is the base of the triangle of the peak qpR that holds 1 mm (KZGW 2017 eq. 6.11, Chow's C3 / qpR), not the end of the curve of snyder_shape
-- the widths are those of Chow et al. (1988), from qpR per unit area, with Snyder's 770 and 440 converted exactly from ft3/s per mi2 and in (1 / 2323.2 m3/s per km2 and mm, the units table): 0.17829 and 0.10188; Chow's SI 2.14 and 1.22 per cm round them (0.17800 and 0.10148 per mm, 0.2 % and 0.4 % lower)
+- the widths are those of Chow et al. (1988), from qpR per unit area, with the 770 and 440 of the US Army Corps of Engineers (1959) converted exactly from ft3/s per mi2 and in (1 / 2323.2 m3/s per km2 and mm, the units table): 0.17829 and 0.10188; Chow's SI 2.14 and 1.22 per cm round them (0.17800 and 0.10148 per mm, 0.2 % and 0.4 % lower)
 - L is the length of the main stream from the outlet to the divide, Lc the length along it to the point nearest the centroid (KZGW 2017 p. 90)
 
 **Assumptions**
@@ -2173,7 +2174,7 @@ Plain text: `tL = Ct (L Lc)^0.3 [h, L and Lc in km, Ct in SI units]; tD = tL / 5
 
 **Oracles (CMP-6.2 to CMP-6.4)**
 
-- exact: every output in decimal arithmetic of fifty digits, the widths from Snyder's 770 and 440 in foot-pound units and the exact conversion of ft3/s per mi2 and in (`tests/unit/test_formulas_unit_hydrographs.py (limit decimal_oracle)`)
+- exact: every output in decimal arithmetic of fifty digits, the widths from the 770 and 440 of foot-pound units and the exact conversion of ft3/s per mi2 and in (`tests/unit/test_formulas_unit_hydrographs.py (limit decimal_oracle)`)
 
 **Tests by class (CMP §6):** reference cases (CMP-6.1); oracles (CMP-6.2); generated ranges and types (CMP-6.5); properties (CMP-6.5); numerical traps (CMP-6.6).
 
@@ -2199,7 +2200,7 @@ Plain text: `q(t) = qpR [(t / tpR) exp(1 - t / tpR)]^K with K > 0 the root of qp
 |---|---|---|---|---|---|---|
 | `area_km2` | $A$ | km2 | real | (0.0, inf), test bound high 1000000.0 (a million km2, five times the basin of the Vistula (194,000 km2) and four thousand times the largest watershed Hydrograf hands over) | unstated | [0.0003, 250.0]: Hydrograf's watersheds handed to Hydrolog (Hydrograf 0.5.0.dev0, November 2026): the hand-offs recorded in Hydrolog's tests, Kamiennik to Świerzawa (134.97 km2), a network of 8 subcatchments and the Nysa Szalona network of 18, and the guide's Kamiennik to Świerzawa (37.22 km2), tests/fixtures/handoff_hydrograf*.json and tests/fixtures/kamiennik.json: areas of 0.00035 to 135 km2; Hydrograf computes hydrographs of watersheds up to 250 km2 (backend/api/endpoints/hydrograph.py) |
 | `time_to_peak_min` | $t_{pR}$ | min | real | (0.0, inf), test bound high 7600.0 (ten times the longest of the typical range) | unstated | [16.0, 760.0]: Hydrolog: the spec snyder over the typical ranges of its inputs, the corners of the typical ranges of the spec snyder: areas of 0.0003 to 250 km2, L and Lc of 0.05 to 29 km (Lc <= L), Ct 1.35 to 1.65, Cp 0.4 to 0.8 and D of 5 to 60 min give tpR of 16.6 to 758 min |
-| `peak_discharge_m3s` | $q_{pR}$ | m3/s per mm | real | (0.0, inf), test bound high 2350.0 (ten times the largest of the typical range) | unstated | [2.7e-06, 235.0]: Hydrolog: the spec snyder over the typical ranges of its inputs, the corners of the typical ranges of the spec snyder: areas of 0.0003 to 250 km2, L and Lc of 0.05 to 29 km (Lc <= L), Ct 1.35 to 1.65, Cp 0.4 to 0.8 and D of 5 to 60 min give qpR of 2.7e-6 to 235 m3/s per mm |
+| `peak_discharge_m3_per_s` | $q_{pR}$ | m3/s per mm | real | (0.0, inf), test bound high 2350.0 (ten times the largest of the typical range) | unstated | [2.7e-06, 235.0]: Hydrolog: the spec snyder over the typical ranges of its inputs, the corners of the typical ranges of the spec snyder: areas of 0.0003 to 250 km2, L and Lc of 0.05 to 29 km (Lc <= L), Ct 1.35 to 1.65, Cp 0.4 to 0.8 and D of 5 to 60 min give qpR of 2.7e-6 to 235 m3/s per mm |
 | `timestep_min` | $\Delta t$ | min | real | (0.0, inf), test bound high 1440.0 (a day, the step of a daily rainfall series (E5b-07: tc 90.7 min at a step of 1440 min)) | unstated | [5.0, 60.0]: Hydrograf's watersheds handed to Hydrolog (Hydrograf 0.5.0.dev0, November 2026): the hand-offs recorded in Hydrolog's tests, Kamiennik to Świerzawa (134.97 km2), a network of 8 subcatchments and the Nysa Szalona network of 18, and the guide's Kamiennik to Świerzawa (37.22 km2); and KZGW (2017). Aktualizacja metodyki obliczania przepływów i opadów maksymalnych o określonym prawdopodobieństwie przewyższenia dla zlewni kontrolowanych i niekontrolowanych, załącznik 2 do OPZ (wersja ujednolicona), tests/fixtures/handoff_hydrograf*.json and tests/fixtures/kamiennik.json: 5 min; KZGW 2017, annex 2, ex. 6.1 and 6.2 (1 h) and 6.4 (0.5 h), pp. 92-110 |
 | `total_duration_min` | $T$ | min | real | (0.0, inf), test bound high 76000.0 (ten times the longest of the typical range) | unstated | [60.0, 7610.0]: Hydrolog: the spec snyder over the typical ranges of its inputs, the corners of the typical ranges of the spec snyder: areas of 0.0003 to 250 km2, L and Lc of 0.05 to 29 km (Lc <= L), Ct 1.35 to 1.65, Cp 0.4 to 0.8 and D of 5 to 60 min give the ends of the curves at 99.99 % of their volume, the default of SnyderUH, of 61 to 7,605 min (K of 1.14 to 17.2) |
 
@@ -2216,7 +2217,7 @@ Plain text: `q(t) = qpR [(t / tpR) exp(1 - t / tpR)]^K with K > 0 the root of qp
 |---|---|---|---|---|
 | `shape_exponent` | - | real | (0.0, inf) | 4 ulp of the bound |
 | `times_min` | min | real_array | [0.0, inf) | 4 ulp of the bound |
-| `ordinates_m3s` | m3/s per mm | real_array | [0.0, inf) | 4 ulp of the bound |
+| `ordinates_m3_per_s` | m3/s per mm | real_array | [0.0, inf) | 4 ulp of the bound |
 
 **Conventions (CMP-2.3)**
 
@@ -2226,7 +2227,7 @@ Plain text: `q(t) = qpR [(t / tpR) exp(1 - t / tpR)]^K with K > 0 the root of qp
 
 **Assumptions**
 
-- the shape of the unit hydrograph between its points of Snyder's method is the gamma curve; KZGW 2017 example 6.1 draws straight lines (its table 6.1, a peak 6.9 % lower)
+- the shape of the unit hydrograph is the gamma curve through the peak: it does not go through Snyder's tb nor the widths W50 and W75; KZGW 2017 example 6.1 draws straight lines (its table 6.1, a peak 6.9 % lower)
 
 **Validation:** none: Snyder's method gives the peak, the widths and the time base, not a curve (KZGW 2017 fig. 6.1; HEC-HMS fits a Clark unit hydrograph instead); Asquith and Roussel (2007) give the curve and its volume
 
@@ -2240,8 +2241,8 @@ Plain text: `q(t) = qpR [(t / tpR) exp(1 - t / tpR)]^K with K > 0 the root of qp
 **Properties (CMP-6.5)**
 
 - units: homogeneous
-- scaling `time`: inputs times 2^e (`time_to_peak_min` e = 1.0, `peak_discharge_m3s` e = -1.0, `timestep_min` e = 1.0, `total_duration_min` e = 1.0) give outputs times 2^e (`times_min` e = 1.0, `ordinates_m3s` e = -1.0)
-- scaling `area`: inputs times 2^e (`area_km2` e = 1.0, `peak_discharge_m3s` e = 1.0) give outputs times 2^e (`ordinates_m3s` e = 1.0)
+- scaling `time`: inputs times 2^e (`time_to_peak_min` e = 1.0, `peak_discharge_m3_per_s` e = -1.0, `timestep_min` e = 1.0, `total_duration_min` e = 1.0) give outputs times 2^e (`times_min` e = 1.0, `ordinates_m3_per_s` e = -1.0)
+- scaling `area`: inputs times 2^e (`area_km2` e = 1.0, `peak_discharge_m3_per_s` e = 1.0) give outputs times 2^e (`ordinates_m3_per_s` e = 1.0)
 - limit `volume_identity`: K solves qpR tpR Gamma(K) (e / K)^K = A x 1 mm (Asquith and Roussel 2007 eq. 4)
 - limit `gamma_density`: the ordinates are proportional to SciPy's gamma density of the shape K + 1 and the scale tpR / K
 - limit `peak_at_its_time`: a step that divides tpR puts the largest ordinate at tpR
@@ -2289,7 +2290,7 @@ Plain text: `A(t) / A = 1.414 (t / tc)^1.5 for t <= tc / 2 and 1 - 1.414 (1 - t 
 
 | Constraint | Class | Condition | Source |
 |---|---|---|---|
-| `step_stable` | precondition | the time step is at most twice the storage constant, dt <= 2 R (to 1e-9 of 2 R for its rounding): beyond it the previous outflow has the negative weight (2 R - dt) / (2 R + dt) and the ordinates oscillate below 0 | Hydrolog ADR-0008, the conventions of routing: the window of non-negative weights of the Muskingum scheme, dt <= 2 K (1 - X), here X = 0 and K = R |
+| `step_stable` | precondition | the time step is at most twice the storage constant, dt <= 2 R (to 1e-9 of 2 R for its rounding): beyond it the previous outflow has the negative weight (2 R - dt) / (2 R + dt) and the ordinates oscillate below 0 | Hydrolog (2026), the conventions of routing: the window of non-negative weights of the Muskingum scheme, dt <= 2 K (1 - X), here X = 0 and K = R |
 | `length_bounded` | precondition | the grid, to T and at least to tc + 5 R, has at most a million ordinates | Hydrolog's bound of a hydrograph's length (hydrolog.routing.reach.MAX_ORDINATES), a million ordinates: the routing of a hydrograph refuses a longer one |
 | `representable` | precondition | float64 holds the first outflow of the reservoir, C A(dt) / A, as a normal number and 1 mm over the watershed per second of D, A x 1 mm / D | IEEE 754 double precision (float64), normal numbers from 2.2e-308 to 1.8e308 |
 
@@ -2305,9 +2306,9 @@ Plain text: `A(t) / A = 1.414 (t / tc)^1.5 for t <= tc / 2 and 1 - 1.414 (1 - t 
 | Output | Unit | Kind | Physical range | Boundary tolerance |
 |---|---|---|---|---|
 | `times_min` | min | real_array | [0.0, inf) | 4 ulp of the bound |
-| `ordinates_m3s` | m3/s per mm | real_array | [0.0, inf) | 4 ulp of the bound |
+| `ordinates_m3_per_s` | m3/s per mm | real_array | [0.0, inf) | 4 ulp of the bound |
 | `time_to_peak_min` | min | real | [0.0, inf) | 4 ulp of the bound |
-| `peak_discharge_m3s` | m3/s per mm | real | [0.0, inf) | 4 ulp of the bound |
+| `peak_discharge_m3_per_s` | m3/s per mm | real | [0.0, inf) | 4 ulp of the bound |
 
 **Conventions (CMP-2.3)**
 
@@ -2335,8 +2336,8 @@ Plain text: `A(t) / A = 1.414 (t / tc)^1.5 for t <= tc / 2 and 1 - 1.414 (1 - t 
 **Properties (CMP-6.5)**
 
 - units: homogeneous
-- scaling `time`: inputs times 2^e (`tc_min` e = 1.0, `r_min` e = 1.0, `duration_min` e = 1.0, `timestep_min` e = 1.0, `total_duration_min` e = 1.0) give outputs times 2^e (`times_min` e = 1.0, `ordinates_m3s` e = -1.0, `time_to_peak_min` e = 1.0, `peak_discharge_m3s` e = -1.0)
-- scaling `area`: inputs times 2^e (`area_km2` e = 1.0) give outputs times 2^e (`ordinates_m3s` e = 1.0, `peak_discharge_m3s` e = 1.0)
+- scaling `time`: inputs times 2^e (`tc_min` e = 1.0, `r_min` e = 1.0, `duration_min` e = 1.0, `timestep_min` e = 1.0, `total_duration_min` e = 1.0) give outputs times 2^e (`times_min` e = 1.0, `ordinates_m3_per_s` e = -1.0, `time_to_peak_min` e = 1.0, `peak_discharge_m3_per_s` e = -1.0)
+- scaling `area`: inputs times 2^e (`area_km2` e = 1.0) give outputs times 2^e (`ordinates_m3_per_s` e = 1.0, `peak_discharge_m3_per_s` e = 1.0)
 - limit `hec_form`: the ordinates of D = dt are HEC-HMS's recursion of the reservoir with the mean of two outflows, on the same grid
 - limit `hec_truncation`: HEC-HMS's end of the hydrograph at 0.995 of its volume gives the same time to peak and the peak within 0.5 %
 - limit `unit_volume`: to the default length tc + 5 R + D the ordinates hold 1 mm over the watershed
@@ -2444,7 +2445,7 @@ Plain text: `Q_n = sum over m of Pe_m * U_(n - m), n = 0 .. M + K - 2, Pe_m the 
 | Variable | Symbol | Unit | Kind | Physical range | Applicability | Typical range |
 |---|---|---|---|---|---|---|
 | `effective_precip_mm` | $P_{e,m}$ | mm | real_array | [0.0, inf), test bound high 1825.0 (the world's largest daily rainfall, 1,825 mm at Foc-Foc, La Réunion, 7-8 January 1966 (WMO)) | unstated | [0.0, 20.0]: KZGW (2017). Aktualizacja metodyki obliczania przepływów i opadów maksymalnych o określonym prawdopodobieństwie przewyższenia dla zlewni kontrolowanych i niekontrolowanych, załącznik 2 do OPZ (wersja ujednolicona), examples 6.1, 6.2 and 6.4, tables 6.1, 6.3 and 6.4, pp. 94-110: effective rainfall of 0 to 15.3 mm per step |
-| `unit_hydrograph_m3s` | $U_k$ | m3/s per mm | real_array | [0.0, inf), test bound high 100000.0 (the SCS peak of a million km2 at a time to peak of 2 h (1.04e5 m3/s per mm)) | unstated | [0.0, 15.0]: KZGW (2017). Aktualizacja metodyki obliczania przepływów i opadów maksymalnych o określonym prawdopodobieństwie przewyższenia dla zlewni kontrolowanych i niekontrolowanych, załącznik 2 do OPZ (wersja ujednolicona), examples 6.2 and 6.4, tables 6.2 and 6.3, pp. 100-110: ordinates up to 1.911 m3/s per mm; NEH 630 example 16-1 (11.9 km2): 1.62 |
+| `unit_hydrograph_m3_per_s` | $U_k$ | m3/s per mm | real_array | [0.0, inf), test bound high 100000.0 (the SCS peak of a million km2 at a time to peak of 2 h (1.04e5 m3/s per mm)) | unstated | [0.0, 15.0]: KZGW (2017). Aktualizacja metodyki obliczania przepływów i opadów maksymalnych o określonym prawdopodobieństwie przewyższenia dla zlewni kontrolowanych i niekontrolowanych, załącznik 2 do OPZ (wersja ujednolicona), examples 6.2 and 6.4, tables 6.2 and 6.3, pp. 100-110: ordinates up to 1.911 m3/s per mm; NEH 630 example 16-1 (11.9 km2): 1.62 |
 | `timestep_min` | $\Delta t$ | min | real | (0.0, inf), test bound high 1440.0 (a day, the step of a daily rainfall series (E5b-07: tc 90.7 min at a step of 1440 min)) | unstated | [5.0, 60.0]: Hydrograf's watersheds handed to Hydrolog (Hydrograf 0.5.0.dev0, November 2026): the hand-offs recorded in Hydrolog's tests, Kamiennik to Świerzawa (134.97 km2), a network of 8 subcatchments and the Nysa Szalona network of 18, and the guide's Kamiennik to Świerzawa (37.22 km2); and KZGW (2017). Aktualizacja metodyki obliczania przepływów i opadów maksymalnych o określonym prawdopodobieństwie przewyższenia dla zlewni kontrolowanych i niekontrolowanych, załącznik 2 do OPZ (wersja ujednolicona), tests/fixtures/handoff_hydrograf*.json and tests/fixtures/kamiennik.json: 5 min; KZGW 2017, annex 2, ex. 6.1 and 6.2 (1 h) and 6.4 (0.5 h), pp. 92-110 |
 
 **Constraints**
@@ -2457,10 +2458,10 @@ Plain text: `Q_n = sum over m of Pe_m * U_(n - m), n = 0 .. M + K - 2, Pe_m the 
 
 | Output | Unit | Kind | Physical range | Boundary tolerance |
 |---|---|---|---|---|
-| `peak_discharge_m3s` | m3/s | real | [0.0, inf) | 4 ulp of the bound |
+| `peak_discharge_m3_per_s` | m3/s | real | [0.0, inf) | 4 ulp of the bound |
 | `time_to_peak_min` | min | real | [0.0, inf) | 4 ulp of the bound |
 | `total_volume_m3` | m3 | real | [0.0, inf) | 4 ulp of the bound |
-| `discharge_m3s` | m3/s | real_array | [0.0, inf) | 4 ulp of the bound |
+| `discharge_m3_per_s` | m3/s | real_array | [0.0, inf) | 4 ulp of the bound |
 | `times_min` | min | real_array | [0.0, inf) | 4 ulp of the bound |
 
 **Conventions (CMP-2.3)**
@@ -2481,14 +2482,14 @@ Plain text: `Q_n = sum over m of Pe_m * U_(n - m), n = 0 .. M + K - 2, Pe_m the 
 **Numerical traps (CMP-6.6)**
 
 - `many_small_terms`: limit exact_sums: 200 steps of 0.001 mm against the sums in exact rational arithmetic
-- `gap_propagation`: type cases effective_precip_mm-nan_element and unit_hydrograph_m3s-nan_element: a gap is refused before it spreads
+- `gap_propagation`: type cases effective_precip_mm-nan_element and unit_hydrograph_m3_per_s-nan_element: a gap is refused before it spreads
 
 **Properties (CMP-6.5)**
 
 - units: homogeneous
-- monotonic: `effective_precip_mm` increasing, `unit_hydrograph_m3s` increasing
-- scaling `rainfall`: inputs times 2^e (`effective_precip_mm` e = 1.0) give outputs times 2^e (`peak_discharge_m3s` e = 1.0, `total_volume_m3` e = 1.0, `discharge_m3s` e = 1.0)
-- scaling `unit_hydrograph`: inputs times 2^e (`unit_hydrograph_m3s` e = 1.0) give outputs times 2^e (`peak_discharge_m3s` e = 1.0, `total_volume_m3` e = 1.0, `discharge_m3s` e = 1.0)
+- monotonic: `effective_precip_mm` increasing, `unit_hydrograph_m3_per_s` increasing
+- scaling `rainfall`: inputs times 2^e (`effective_precip_mm` e = 1.0) give outputs times 2^e (`peak_discharge_m3_per_s` e = 1.0, `total_volume_m3` e = 1.0, `discharge_m3_per_s` e = 1.0)
+- scaling `unit_hydrograph`: inputs times 2^e (`unit_hydrograph_m3_per_s` e = 1.0) give outputs times 2^e (`peak_discharge_m3_per_s` e = 1.0, `total_volume_m3` e = 1.0, `discharge_m3_per_s` e = 1.0)
 - scaling `time`: inputs times 2^e (`timestep_min` e = 1.0) give outputs times 2^e (`time_to_peak_min` e = 1.0, `total_volume_m3` e = 1.0, `times_min` e = 1.0)
 - limit `exact_sums`: every ordinate equals its sum of products in exact rational arithmetic
 - conservation `volume`: the volume is the excess times the unit hydrograph's volume, sum(Q) dt = sum(Pe) sum(U) dt, but for the rounding of the products Pe_m U_k below the smallest normal float, half the subnormal step of 5e-324 each
@@ -2525,25 +2526,25 @@ Plain text: `in each of N sub-reaches of k = K / N in series: O[t] = c0 I[t] + c
 
 | Variable | Symbol | Unit | Kind | Physical range | Applicability | Typical range |
 |---|---|---|---|---|---|---|
-| `inflow_m3s` | $I_t$ | m3/s | real_array | [0.0, inf), test bound high 1000000.0 (a million m3/s exceeds the discharge of every river, the Amazon's included; the routing formulas are linear in the discharge (their scaling), so any bound tests their arithmetic) | unstated | [0.0, 100.0]: Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), floods of 0 to 95.9 m3/s: NEH 630 ch. 17 example 17-5, 3,385.4 cfs; the guide's Kamiennik, 54.2 m3/s |
+| `inflow_m3_per_s` | $I_t$ | m3/s | real_array | [0.0, inf), test bound high 1000000.0 (a million m3/s exceeds the discharge of every river, the Amazon's included; the routing formulas are linear in the discharge (their scaling), so any bound tests their arithmetic) | unstated | [0.0, 100.0]: Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), floods of 0 to 95.9 m3/s: NEH 630 ch. 17 example 17-5, 3,385.4 cfs; the guide's Kamiennik, 54.2 m3/s |
 | `timestep_min` | $\Delta t$ | min | real | (0.0, inf), test bound high 1440.0 (a day, the step of a series of daily discharges (IMGW-PIB)) | unstated | [5.0, 720.0]: Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), steps of 5 min (Hydrograf's networks, tests/fixtures/handoff_hydrograf_network*.json) to 12 h (the Iowa example and NEH 630 ch. 17 example 17-2, 0.5 d) |
 | `k_min` | $K$ | min | real | (0.0, inf), test bound high 12000.0 (ten times the longest K of Hydrolog's routing tests, the Iowa example's 20 h (1,200 min)) | unstated | [10.0, 1200.0]: Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), K of 10 to 60 min in the tests of the reach, 2.3 h (NPTEL) and 20 h (Iowa) in the published examples |
 | `x` | $X$ | - | real | [0.0, 0.5]: US Army Corps of Engineers, Hydrologic Engineering Center. HEC-HMS Technical Reference Manual, Channel Flow: Muskingum Model, equations of the storage and of the weights; X from 0 to 0.5; sub-reaches whose travel time is about the time step | [0.0, 0.5]: US Army Corps of Engineers, Hydrologic Engineering Center. HEC-HMS Technical Reference Manual, Channel Flow: Muskingum Model, equations of the storage and of the weights; X from 0 to 0.5; sub-reaches whose travel time is about the time step | [0.1, 0.3]: Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), X of 0.2 in most tests of the reach, 0.15 (NPTEL) and 0.25 (Iowa) in the published examples; 0.1 to 0.3 for natural streams after Fread (1993), as Balaz, Danacova and Szolgay (2010, Slovak Journal of Civil Engineering 18(3)) cite it |
 | `subreaches` | $N$ | - | integer | [1.0, inf), test bound high 1000.0 (K / dt of the test bound of K (12,000 min) on a step of 12 min, the rule of thumb of the sub-reaches) | unstated | [1.0, 10.0]: Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), 1 to 3 sub-reaches in the tests of the reach and in the published examples; K / dt rounded up to 10 in the network tests |
-| `initial_outflow_m3s` | $O_0$ | m3/s | real | [0.0, inf), test bound high 1000000.0 (a million m3/s exceeds the discharge of every river, the Amazon's included; the routing formulas are linear in the discharge (their scaling), so any bound tests their arithmetic) | unstated | [0.0, 100.0]: Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), floods of 0 to 95.9 m3/s: NEH 630 ch. 17 example 17-5, 3,385.4 cfs; the guide's Kamiennik, 54.2 m3/s |
+| `initial_outflow_m3_per_s` | $O_0$ | m3/s | real | [0.0, inf), test bound high 1000000.0 (a million m3/s exceeds the discharge of every river, the Amazon's included; the routing formulas are linear in the discharge (their scaling), so any bound tests their arithmetic) | unstated | [0.0, 100.0]: Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), floods of 0 to 95.9 m3/s: NEH 630 ch. 17 example 17-5, 3,385.4 cfs; the guide's Kamiennik, 54.2 m3/s |
 
 **Constraints**
 
 | Constraint | Class | Condition | Source |
 |---|---|---|---|
 | `representable` | precondition | dt, K / N and dt / (K / N) >= 2.2e-308, the smallest normal float64, and 2 K [s] and the water K max(I, O0) [m3] are finite: below, the weights round to fewer digits or those of the inflow underflow and the water that enters is lost; above, the weights are NaN | IEEE 754 binary64, the float64 of NumPy: largest finite number 1.8e308, smallest normal 2.2e-308, the ratio of the step to K / N in the weights, K in seconds in their denominator and the storage K max(I, O0) |
-| `nonnegative_weights` | precondition | 2 K X / N <= dt <= 2 K (1 - X) / N, each end to 1e-9 of itself: every weight is non-negative, so a non-negative inflow gives a non-negative outflow | the signs of the numerators of the weights (Hydrolog ADR-0008); Ponce's form \|C - D\| <= 1 <= C + D, c_current >= 0 iff dt >= 2KX/N, c_previous >= 0 iff dt >= -2KX/N, c_outflow >= 0 iff dt <= 2K(1 - X)/N |
+| `nonnegative_weights` | precondition | 2 K X / N <= dt <= 2 K (1 - X) / N, each end to 1e-9 of itself: every weight is non-negative, so a non-negative inflow gives a non-negative outflow | the signs of the numerators of the weights (Hydrolog's conventions of routing); Ponce's form \|C - D\| <= 1 <= C + D, c_current >= 0 iff dt >= 2KX/N, c_previous >= 0 iff dt >= -2KX/N, c_outflow >= 0 iff dt <= 2K(1 - X)/N |
 
 **Outputs**
 
 | Output | Unit | Kind | Physical range | Boundary tolerance |
 |---|---|---|---|---|
-| `outflow_m3s` | m3/s | real_array | [0.0, inf), test bound high 1000000.0 (a million m3/s exceeds the discharge of every river, the Amazon's included; the routing formulas are linear in the discharge (their scaling), so any bound tests their arithmetic) | 4 ulp of the bound |
+| `outflow_m3_per_s` | m3/s | real_array | [0.0, inf), test bound high 1000000.0 (a million m3/s exceeds the discharge of every river, the Amazon's included; the routing formulas are linear in the discharge (their scaling), so any bound tests their arithmetic) | 4 ulp of the bound |
 | `c_current` | - | real | [0.0, 1.0] | 4 ulp of the bound |
 | `c_previous` | - | real | [0.0, 1.0] | 4 ulp of the bound |
 | `c_outflow` | - | real | [0.0, 1.0] | 4 ulp of the bound |
@@ -2558,7 +2559,7 @@ Plain text: `in each of N sub-reaches of k = K / N in series: O[t] = c0 I[t] + c
 - continuity by the trapezoid rule, (S[t] - S[t-1]) / dt = (I[t] + I[t-1]) / 2 - (O[t] + O[t-1]) / 2, with S = k [X I + (1 - X) O] in each sub-reach
 - N equal sub-reaches of K / N in series with the same X (HEC-HMS); every sub-reach starts at rest with O0, so at the first ordinate all but the first are fed by O0
 - within the window's slack a weight that rounding puts below zero is set to zero and the others are divided by their sum (hydrolog.routing._kernels.nonnegative_coefficients)
-- only the given ordinates are routed: MuskingumReach chooses N (K / dt rounded) and the sub-steps of a step without a window, interpolates the inflow linearly between them, and extends the time axis (Tier B, ADR-0008)
+- only the given ordinates are routed: MuskingumReach chooses N (K / dt rounded) and the sub-steps of a step without a window, interpolates the inflow linearly between them, and extends the time axis
 
 **Assumptions**
 
@@ -2573,14 +2574,14 @@ Plain text: `in each of N sub-reaches of k = K / N in series: O[t] = c0 I[t] + c
 
 - `difference_denominator`: c_current = (dt - 2KX/N) / D vanishes on the window's lower end: limit lag_of_one_step gives it exactly 0; D = 2K(1 - X)/N + dt >= dt > 0 never vanishes
 - `stability_bound`: the window 2KX/N <= dt <= 2K(1 - X)/N: constraint nonnegative_weights with its satisfied, boundary and violated points, and test_a_border_of_the_window_rounds_to_zero_weights
-- `gap_propagation`: type cases inflow_m3s-nan_element and inflow_m3s-inf_element: a gap is refused, the recurrence would carry it to every later ordinate
+- `gap_propagation`: type cases inflow_m3_per_s-nan_element and inflow_m3_per_s-inf_element: a gap is refused, the recurrence would carry it to every later ordinate
 - `many_small_terms`: test_a_long_steady_inflow_stays_steady: 200,000 ordinates of a constant inflow stay constant to 1e-14
 
 **Properties (CMP-6.5)**
 
 - units: homogeneous
-- monotonic: `inflow_m3s` increasing, `initial_outflow_m3s` increasing
-- scaling `discharge`: inputs times 2^e (`inflow_m3s` e = 1.0, `initial_outflow_m3s` e = 1.0) give outputs times 2^e (`outflow_m3s` e = 1.0, `storage_start_m3` e = 1.0, `storage_end_m3` e = 1.0, `storage_steady_m3` e = 1.0)
+- monotonic: `inflow_m3_per_s` increasing, `initial_outflow_m3_per_s` increasing
+- scaling `discharge`: inputs times 2^e (`inflow_m3_per_s` e = 1.0, `initial_outflow_m3_per_s` e = 1.0) give outputs times 2^e (`outflow_m3_per_s` e = 1.0, `storage_start_m3` e = 1.0, `storage_end_m3` e = 1.0, `storage_steady_m3` e = 1.0)
 - scaling `time`: inputs times 2^e (`timestep_min` e = 1.0, `k_min` e = 1.0) give outputs times 2^e (`storage_start_m3` e = 1.0, `storage_end_m3` e = 1.0, `storage_steady_m3` e = 1.0)
 - limit `lag_of_one_step`: X = 0.5 and K = N dt with N = 1: c0 = c2 = 0 and c1 = 1, the outflow is the inflow one step later (HEC-HMS: Muskingum with X = 0.5 and K = dt is the lag of one step)
 - limit `steady_state`: an inflow equal to the initial outflow passes unchanged: the weights sum to 1
@@ -2620,11 +2621,11 @@ Plain text: `O(t) = O0 Q(n, t/K) + integral from 0 to t of u(t - s) I(s) ds, u(t
 
 | Variable | Symbol | Unit | Kind | Physical range | Applicability | Typical range |
 |---|---|---|---|---|---|---|
-| `inflow_m3s` | $I_t$ | m3/s | real_array | [0.0, inf), test bound high 1000000.0 (a million m3/s exceeds the discharge of every river, the Amazon's included; the routing formulas are linear in the discharge (their scaling), so any bound tests their arithmetic) | unstated | [0.0, 100.0]: Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), floods of 0 to 95.9 m3/s: NEH 630 ch. 17 example 17-5, 3,385.4 cfs; the guide's Kamiennik, 54.2 m3/s |
+| `inflow_m3_per_s` | $I_t$ | m3/s | real_array | [0.0, inf), test bound high 1000000.0 (a million m3/s exceeds the discharge of every river, the Amazon's included; the routing formulas are linear in the discharge (their scaling), so any bound tests their arithmetic) | unstated | [0.0, 100.0]: Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), floods of 0 to 95.9 m3/s: NEH 630 ch. 17 example 17-5, 3,385.4 cfs; the guide's Kamiennik, 54.2 m3/s |
 | `timestep_min` | $\Delta t$ | min | real | (0.0, inf), test bound high 1440.0 (a day, the step of a series of daily discharges (IMGW-PIB)) | unstated | [5.0, 720.0]: Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), steps of 5 min (Hydrograf's networks, tests/fixtures/handoff_hydrograf_network*.json) to 12 h (the Iowa example and NEH 630 ch. 17 example 17-2, 0.5 d) |
 | `n` | $n$ | - | real | (0.0, inf), test bound high 1000000.0 (the cascade of a million reservoirs of the tests of the reach, whose delay outlasts the series (test_a_reach_that_holds_the_water_longer_than_the_series_keeps_the_start)) | unstated | [1.0, 8.0]: Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), n of 1 to 8 in tests/unit/test_routing_cascade.py and 2.5 in docs/USAGE.md (route cascade) |
 | `k_min` | $K$ | min | real | (0.0, inf), test bound high 12000.0 (ten times the longest storage constant of Hydrolog's routing tests, the Iowa example's 20 h (1,200 min)) | unstated | [5.0, 80.0]: Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), K of 5 to 40 min in tests/unit/test_routing_cascade.py and 80 min in docs/USAGE.md (route cascade) |
-| `initial_outflow_m3s` | $O_0$ | m3/s | real | [0.0, inf), test bound high 1000000.0 (a million m3/s exceeds the discharge of every river, the Amazon's included; the routing formulas are linear in the discharge (their scaling), so any bound tests their arithmetic) | unstated | [0.0, 100.0]: Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), floods of 0 to 95.9 m3/s: NEH 630 ch. 17 example 17-5, 3,385.4 cfs; the guide's Kamiennik, 54.2 m3/s |
+| `initial_outflow_m3_per_s` | $O_0$ | m3/s | real | [0.0, inf), test bound high 1000000.0 (a million m3/s exceeds the discharge of every river, the Amazon's included; the routing formulas are linear in the discharge (their scaling), so any bound tests their arithmetic) | unstated | [0.0, 100.0]: Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), floods of 0 to 95.9 m3/s: NEH 630 ch. 17 example 17-5, 3,385.4 cfs; the guide's Kamiennik, 54.2 m3/s |
 
 **Constraints**
 
@@ -2636,7 +2637,7 @@ Plain text: `O(t) = O0 Q(n, t/K) + integral from 0 to t of u(t - s) I(s) ds, u(t
 
 | Output | Unit | Kind | Physical range | Boundary tolerance |
 |---|---|---|---|---|
-| `outflow_m3s` | m3/s | real_array | [0.0, inf), test bound high 1000000.0 (a million m3/s exceeds the discharge of every river, the Amazon's included; the routing formulas are linear in the discharge (their scaling), so any bound tests their arithmetic) | 4 ulp of the bound |
+| `outflow_m3_per_s` | m3/s | real_array | [0.0, inf), test bound high 1000000.0 (a million m3/s exceeds the discharge of every river, the Amazon's included; the routing formulas are linear in the discharge (their scaling), so any bound tests their arithmetic) | 4 ulp of the bound |
 | `storage_start_m3` | m3 | real | [0.0, inf) | 4 ulp of the bound |
 | `storage_end_m3` | m3 | real | [0.0, inf) | 4 ulp of the bound |
 | `storage_steady_m3` | m3 | real | [0.0, inf) | 4 ulp of the bound |
@@ -2648,7 +2649,7 @@ Plain text: `O(t) = O0 Q(n, t/K) + integral from 0 to t of u(t - s) I(s) ds, u(t
 - the outflow at an ordinate is the exact response to that inflow, not a trapezoid or Euler step; between the ordinates it is not linear, so the trapezoid volume of the outflow differs from its integral
 - a weight that rounding puts below zero is set to zero, and so are a remainder n - V and an outflow that rounding puts below zero
 - n need not be whole: Gamma(n) and P(n, x) of SciPy's gammainc and gammaincc
-- only the given ordinates are routed: CascadeReach takes K or K = L / (n c) from the length and the celerity of a reach, and extends the time axis (Tier B, ADR-0008)
+- only the given ordinates are routed: CascadeReach takes K or K = L / (n c) from the length and the celerity of a reach, and extends the time axis
 
 **Assumptions**
 
@@ -2662,14 +2663,14 @@ Plain text: `O(t) = O0 Q(n, t/K) + integral from 0 to t of u(t - s) I(s) ds, u(t
 **Numerical traps (CMP-6.6)**
 
 - `difference_denominator`: the weights divide second differences of V by dt / K, which underflows for a step far shorter than K: precondition representable refuses dt / K = 0, an inflow over it that overflows and a subnormal n, for which SciPy's P and Q fail (test_a_step_ratio_beyond_float64_is_refused, test_a_subnormal_number_of_reservoirs_is_refused)
-- `gap_propagation`: type cases inflow_m3s-nan_element and inflow_m3s-inf_element: a gap is refused, the convolution would carry it to every later ordinate
+- `gap_propagation`: type cases inflow_m3_per_s-nan_element and inflow_m3_per_s-inf_element: a gap is refused, the convolution would carry it to every later ordinate
 - `many_small_terms`: test_a_long_steady_inflow_stays_steady: 200,000 ordinates of a steady inflow, convolved by the FFT, stay steady to 1e-12
 
 **Properties (CMP-6.5)**
 
 - units: homogeneous
-- monotonic: `inflow_m3s` increasing, `initial_outflow_m3s` increasing
-- scaling `discharge`: inputs times 2^e (`inflow_m3s` e = 1.0, `initial_outflow_m3s` e = 1.0) give outputs times 2^e (`outflow_m3s` e = 1.0, `storage_start_m3` e = 1.0, `storage_end_m3` e = 1.0, `storage_steady_m3` e = 1.0)
+- monotonic: `inflow_m3_per_s` increasing, `initial_outflow_m3_per_s` increasing
+- scaling `discharge`: inputs times 2^e (`inflow_m3_per_s` e = 1.0, `initial_outflow_m3_per_s` e = 1.0) give outputs times 2^e (`outflow_m3_per_s` e = 1.0, `storage_start_m3` e = 1.0, `storage_end_m3` e = 1.0, `storage_steady_m3` e = 1.0)
 - scaling `time`: inputs times 2^e (`timestep_min` e = 1.0, `k_min` e = 1.0) give outputs times 2^e (`storage_start_m3` e = 1.0, `storage_end_m3` e = 1.0, `storage_steady_m3` e = 1.0)
 - limit `steady_state`: an inflow equal to the initial outflow passes unchanged: the weights add up to one
 - limit `step_response`: a steady inflow into a cascade at rest at another outflow gives O0 + (I - O0) P(n, t / K), the gamma distribution function
@@ -2709,10 +2710,10 @@ Plain text: `O(t) = I(t - lag), I = O0 before the first ordinate; with lag / dt 
 
 | Variable | Symbol | Unit | Kind | Physical range | Applicability | Typical range |
 |---|---|---|---|---|---|---|
-| `inflow_m3s` | $I_t$ | m3/s | real_array | [0.0, inf), test bound high 1000000.0 (a million m3/s exceeds the discharge of every river, the Amazon's included; the routing formulas are linear in the discharge (their scaling), so any bound tests their arithmetic) | unstated | [0.0, 100.0]: Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), floods of 0 to 95.9 m3/s: NEH 630 ch. 17 example 17-5, 3,385.4 cfs; the guide's Kamiennik, 54.2 m3/s |
+| `inflow_m3_per_s` | $I_t$ | m3/s | real_array | [0.0, inf), test bound high 1000000.0 (a million m3/s exceeds the discharge of every river, the Amazon's included; the routing formulas are linear in the discharge (their scaling), so any bound tests their arithmetic) | unstated | [0.0, 100.0]: Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), floods of 0 to 95.9 m3/s: NEH 630 ch. 17 example 17-5, 3,385.4 cfs; the guide's Kamiennik, 54.2 m3/s |
 | `timestep_min` | $\Delta t$ | min | real | (0.0, inf), test bound high 1440.0 (a day, the step of a series of daily discharges (IMGW-PIB)) | unstated | [5.0, 720.0]: Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), steps of 5 min (Hydrograf's networks, tests/fixtures/handoff_hydrograf_network*.json) to 12 h (the Iowa example and NEH 630 ch. 17 example 17-2, 0.5 d) |
 | `lag_min` | $\tau$ | min | real | (0.0, inf), test bound high 50000.0 (ten times the longest lag of the tests of the lag, 5,000 min, a lag beyond the cap of the extension) | unstated | [5.0, 60.0]: Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), lags of 5 to 30 min in tests/unit/test_routing_core.py and of 10 to 60 min in docs/USAGE.md (route lag, networks) |
-| `initial_outflow_m3s` | $O_0$ | m3/s | real | [0.0, inf), test bound high 1000000.0 (a million m3/s exceeds the discharge of every river, the Amazon's included; the routing formulas are linear in the discharge (their scaling), so any bound tests their arithmetic) | unstated | [0.0, 100.0]: Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), floods of 0 to 95.9 m3/s: NEH 630 ch. 17 example 17-5, 3,385.4 cfs; the guide's Kamiennik, 54.2 m3/s |
+| `initial_outflow_m3_per_s` | $O_0$ | m3/s | real | [0.0, inf), test bound high 1000000.0 (a million m3/s exceeds the discharge of every river, the Amazon's included; the routing formulas are linear in the discharge (their scaling), so any bound tests their arithmetic) | unstated | [0.0, 100.0]: Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), floods of 0 to 95.9 m3/s: NEH 630 ch. 17 example 17-5, 3,385.4 cfs; the guide's Kamiennik, 54.2 m3/s |
 
 **Constraints**
 
@@ -2724,7 +2725,7 @@ Plain text: `O(t) = I(t - lag), I = O0 before the first ordinate; with lag / dt 
 
 | Output | Unit | Kind | Physical range | Boundary tolerance |
 |---|---|---|---|---|
-| `outflow_m3s` | m3/s | real_array | [0.0, inf), test bound high 1000000.0 (a million m3/s exceeds the discharge of every river, the Amazon's included; the routing formulas are linear in the discharge (their scaling), so any bound tests their arithmetic) | 4 ulp of the bound |
+| `outflow_m3_per_s` | m3/s | real_array | [0.0, inf), test bound high 1000000.0 (a million m3/s exceeds the discharge of every river, the Amazon's included; the routing formulas are linear in the discharge (their scaling), so any bound tests their arithmetic) | 4 ulp of the bound |
 | `storage_start_m3` | m3 | real | [0.0, inf) | 4 ulp of the bound |
 | `storage_end_m3` | m3 | real | [0.0, inf) | 4 ulp of the bound |
 | `storage_steady_m3` | m3 | real | [0.0, inf) | 4 ulp of the bound |
@@ -2734,10 +2735,10 @@ Plain text: `O(t) = I(t - lag), I = O0 before the first ordinate; with lag / dt 
 **Conventions (CMP-2.3)**
 
 - SI units: discharge in m3/s, time in min, storage in m3 (a lag in min times a discharge in m3/s times the 60 s of a minute of the units table)
-- before the first ordinate the inflow is the initial outflow (the reach at rest, ADR-0008); HEC-HMS TRM Lag model eq. 1 writes O_t = I_t for t < lag instead
+- before the first ordinate the inflow is the initial outflow (the reach at rest); HEC-HMS TRM Lag model eq. 1 writes O_t = I_t for t < lag instead
 - a lag that is not a whole number of steps interpolates the inflow linearly between the two ordinates around t - lag, which flattens sharp peaks; one step before the first ordinate the inflow is O0, so the outflow ordinates follow an inflow that rises linearly from O0 to I[0] over that step, while the storages hold O0 up to the first ordinate
 - a lag within 1e-9 steps of a whole number counts as whole (LAG_ROUNDING); the storages keep the lag as given
-- only the given ordinates are routed: LagReach extends the time axis by the lag (Tier B, ADR-0008) and adds the notice lag_interpolated for a lag that is not a whole number of steps
+- only the given ordinates are routed: LagReach extends the time axis by the lag and adds the notice lag_interpolated for a lag that is not a whole number of steps
 
 **Assumptions**
 
@@ -2750,14 +2751,14 @@ Plain text: `O(t) = I(t - lag), I = O0 before the first ordinate; with lag / dt 
 
 **Numerical traps (CMP-6.6)**
 
-- `gap_propagation`: type cases inflow_m3s-nan_element and inflow_m3s-inf_element: a gap is refused, the shift would carry it lag minutes later
+- `gap_propagation`: type cases inflow_m3_per_s-nan_element and inflow_m3_per_s-inf_element: a gap is refused, the shift would carry it lag minutes later
 - `many_small_terms`: test_a_long_transit_volume_sums_exactly: the transit volume of a lag of 100,000 steps against math.fsum of the same trapezoids
 
 **Properties (CMP-6.5)**
 
 - units: homogeneous
-- monotonic: `inflow_m3s` increasing, `initial_outflow_m3s` increasing
-- scaling `discharge`: inputs times 2^e (`inflow_m3s` e = 1.0, `initial_outflow_m3s` e = 1.0) give outputs times 2^e (`outflow_m3s` e = 1.0, `storage_start_m3` e = 1.0, `storage_end_m3` e = 1.0, `storage_steady_m3` e = 1.0)
+- monotonic: `inflow_m3_per_s` increasing, `initial_outflow_m3_per_s` increasing
+- scaling `discharge`: inputs times 2^e (`inflow_m3_per_s` e = 1.0, `initial_outflow_m3_per_s` e = 1.0) give outputs times 2^e (`outflow_m3_per_s` e = 1.0, `storage_start_m3` e = 1.0, `storage_end_m3` e = 1.0, `storage_steady_m3` e = 1.0)
 - scaling `time`: inputs times 2^e (`timestep_min` e = 1.0, `lag_min` e = 1.0) give outputs times 2^e (`storage_start_m3` e = 1.0, `storage_end_m3` e = 1.0, `storage_steady_m3` e = 1.0)
 - limit `whole_step_shift`: a lag of two steps copies each inflow ordinate two ordinates later, the initial outflow before
 - limit `half_step_interpolation`: a lag of two and a half steps averages the inflow two and three steps earlier (Hydrolog's catalog example of route lag)
@@ -2800,7 +2801,7 @@ Plain text: `Q = A R^(2/3) S^(1/2) / n, A = (b + z y) y, P = b + 2 y (1 + z^2)^(
 
 | Variable | Symbol | Unit | Kind | Physical range | Applicability | Typical range |
 |---|---|---|---|---|---|---|
-| `discharge_m3s` | $Q$ | m3/s | real | (0.0, inf), test bound high 1000000.0 (a million m3/s exceeds the discharge of every river, the Amazon's included) | unstated | [1.0, 300.0]: Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), reference discharges of 0.95 to 300.05 m3/s in the tests of the reach (tests/unit/test_routing_cunge.py), 12 m3/s in tests/fixtures/network_flood.json; NEH 630 examples 17-4 and 17-5, 684.18 and 3,385.4 ft3/s (19.4 and 95.9 m3/s) |
+| `discharge_m3_per_s` | $Q$ | m3/s | real | (0.0, inf), test bound high 1000000.0 (a million m3/s exceeds the discharge of every river, the Amazon's included) | unstated | [1.0, 300.0]: Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), reference discharges of 0.95 to 300.05 m3/s in the tests of the reach (tests/unit/test_routing_cunge.py), 12 m3/s in tests/fixtures/network_flood.json; NEH 630 examples 17-4 and 17-5, 684.18 and 3,385.4 ft3/s (19.4 and 95.9 m3/s) |
 | `slope_m_per_m` | $S$ | m/m | real | (0.0, inf), test bound high 0.2 (ten times the steepest reach of the project's data, 0.02 in Hydrograf's network tests/fixtures/handoff_hydrograf_network.json) | unstated | [0.0002, 0.02]: Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), 0.0002 to 0.002778 in the tests of the reach (tests/unit/test_routing_cunge.py), 0.00208 to 0.009859 on the reaches of Hydrograf's Nysa Szalona network from the DEM (tests/fixtures/handoff_hydrograf_network_nysa_szalona.json), 0.02 in tests/fixtures/handoff_hydrograf_network.json; 0.00091 in NEH 630 examples 17-4 and 17-5 |
 | `bottom_width_m` | $b$ | m | real | [0.0, inf), test bound high 50000.0 (ten times the widest section of the tests, the 5,000 m rectangle of tests/unit/test_routing_sections.py) | unstated | [0.0, 30.0]: Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), 0 (a triangle) to 30 m in the tests of the section (tests/unit/test_routing_sections.py), 5 to 15 m in the tests of the reach, 8 m in tests/fixtures/network_flood.json; NEH 630 example 17-4, 15 ft (4.57 m) |
 | `side_slope_m_per_m` | $z$ | m/m | real | [0.0, inf), test bound high 20.0 (ten times the gentlest banks of the tests, NEH's 2:1) | unstated | [0.0, 2.0]: Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), 0 (a rectangle) to 2 (2:1 banks) in the tests of the section and of the reach, 2 in tests/fixtures/network_flood.json and NEH 630 example 17-4 |
@@ -2836,7 +2837,7 @@ Plain text: `Q = A R^(2/3) S^(1/2) / n, A = (b + z y) y, P = b + 2 y (1 + z^2)^(
 - the bed slope is the friction slope: the flow is uniform
 - the celerity is the local kinematic celerity dQ/dA at the depth (HEC-HMS eq. 4; NEH eq. 17-25 with m = d ln Q / d ln A); NEH's example 17-4 takes a discharge-weighted m of the rating from zero to Q (eqs. 17-29, 17-30a), 2 % above the local one (case mc_neh17_example17_4_from_section)
 - one roughness for the whole wetted perimeter; a trapezoid with both banks at z:1, a rectangle at z = 0 and a triangle at b = 0; no floodplain
-- the normal depth is found by Brent's method in ln y (scipy.optimize.brentq, delegated, CMP-1.2) in a bracket from the slope of ln K in ln y, between 1 and 10/3, to four units of 1e-16 of max(1, |ln y|)
+- the normal depth is found by Brent's method in ln y (scipy.optimize.brentq) in a bracket from the slope of ln K in ln y, between 1 and 10/3, to four units of 1e-16 of max(1, |ln y|)
 
 **Assumptions**
 
@@ -2850,16 +2851,16 @@ Plain text: `Q = A R^(2/3) S^(1/2) / n, A = (b + z y) y, P = b + 2 y (1 + z^2)^(
 
 **Numerical traps (CMP-6.6)**
 
-- `singular_at_bound`: ln b and ln z of a triangle (b = 0) and of a rectangle (z = 0) are minus infinity, which logaddexp takes: range cases bottom_width_m-physical_low and side_slope_m_per_m-physical_low give finite flows; ln Q and S^(1/2) at their open lower ends: range cases discharge_m3s-physical_low_inside and slope_m_per_m-physical_low_inside, a finite flow or the precondition representable_flow
+- `singular_at_bound`: ln b and ln z of a triangle (b = 0) and of a rectangle (z = 0) are minus infinity, which logaddexp takes: range cases bottom_width_m-physical_low and side_slope_m_per_m-physical_low give finite flows; ln Q and S^(1/2) at their open lower ends: range cases discharge_m3_per_s-physical_low_inside and slope_m_per_m-physical_low_inside, a finite flow or the precondition representable_flow
 - `exp_overflow`: y = e^u beyond the largest float: the violated point of representable_flow and test_a_depth_beyond_a_float_is_refused; the range cases at the test bounds give finite flows
 
 **Properties (CMP-6.5)**
 
 - units: homogeneous
-- monotonic: `discharge_m3s` increasing, `slope_m_per_m` decreasing, `manning_n` increasing
-- scaling `length`: inputs times 2^e (`discharge_m3s` e = 9.0, `bottom_width_m` e = 3.0, `manning_n` e = -1.0) give outputs times 2^e (`depth_m` e = 3.0, `area_m2` e = 6.0, `top_width_m` e = 3.0, `velocity_m_per_s` e = 3.0, `celerity_m_per_s` e = 3.0)
-- scaling `time`: inputs times 2^e (`discharge_m3s` e = -1.0, `manning_n` e = 1.0) give outputs times 2^e (`velocity_m_per_s` e = -1.0, `celerity_m_per_s` e = -1.0)
-- scaling `slope`: inputs times 2^e (`discharge_m3s` e = 1.0, `slope_m_per_m` e = 2.0) give outputs times 2^e (`velocity_m_per_s` e = 1.0, `celerity_m_per_s` e = 1.0)
+- monotonic: `discharge_m3_per_s` increasing, `slope_m_per_m` decreasing, `manning_n` increasing
+- scaling `length`: inputs times 2^e (`discharge_m3_per_s` e = 9.0, `bottom_width_m` e = 3.0, `manning_n` e = -1.0) give outputs times 2^e (`depth_m` e = 3.0, `area_m2` e = 6.0, `top_width_m` e = 3.0, `velocity_m_per_s` e = 3.0, `celerity_m_per_s` e = 3.0)
+- scaling `time`: inputs times 2^e (`discharge_m3_per_s` e = -1.0, `manning_n` e = 1.0) give outputs times 2^e (`velocity_m_per_s` e = -1.0, `celerity_m_per_s` e = -1.0)
+- scaling `slope`: inputs times 2^e (`discharge_m3_per_s` e = 1.0, `slope_m_per_m` e = 2.0) give outputs times 2^e (`velocity_m_per_s` e = 1.0, `celerity_m_per_s` e = 1.0)
 - limit `rectangle_by_hand`: b = 2 m, z = 0, n = 0.03, S = 0.001 and Q = 2 (1/2)^(2/3) 0.001^(1/2) / 0.03: A = 2, P = 4, R = 1/2, so y = 1 m
 - limit `triangle_closed_form`: a triangle (b = 0) has the closed form y = (Q n P'^(2/3) / (S^(1/2) z^(5/3)))^(3/8) and c = 4/3 V
 - limit `kinematic_celerity_bounds`: V <= c <= 5/3 V: the celerity of a trapezoid lies between that of a deep narrow rectangle and that of a wide one
@@ -2898,21 +2899,21 @@ Plain text: `D = Q / (T S0 c), dx = L / N, K = dx / c, X = (1 - D / dx) / 2; in 
 
 | Variable | Symbol | Unit | Kind | Physical range | Applicability | Typical range |
 |---|---|---|---|---|---|---|
-| `inflow_m3s` | $I_t$ | m3/s | real_array | [0.0, inf), test bound high 1000000.0 (a million m3/s exceeds the discharge of every river, the Amazon's included; the routing formulas are linear in the discharge (their scaling), so any bound tests their arithmetic) | unstated | [0.0, 100.0]: Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), floods of 0 to 95.9 m3/s: NEH 630 ch. 17 example 17-5, 3,385.4 cfs; the guide's Kamiennik, 54.2 m3/s |
+| `inflow_m3_per_s` | $I_t$ | m3/s | real_array | [0.0, inf), test bound high 1000000.0 (a million m3/s exceeds the discharge of every river, the Amazon's included; the routing formulas are linear in the discharge (their scaling), so any bound tests their arithmetic) | unstated | [0.0, 100.0]: Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), floods of 0 to 95.9 m3/s: NEH 630 ch. 17 example 17-5, 3,385.4 cfs; the guide's Kamiennik, 54.2 m3/s |
 | `timestep_min` | $\Delta t$ | min | real | (0.0, inf), test bound high 1440.0 (a day, the step of a series of daily discharges (IMGW-PIB)) | unstated | [5.0, 720.0]: Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), steps of 5 min (Hydrograf's networks, tests/fixtures/handoff_hydrograf_network*.json) to 12 h (the Iowa example and NEH 630 ch. 17 example 17-2, 0.5 d) |
 | `length_km` | $L$ | km | real | (0.0, inf), test bound high 234.0 (ten times the longest reach of the project's data, 23.36 km on Hydrograf's Nysa Szalona network) | unstated | [0.1, 23.4]: Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), 0.1 to 20 km in the tests of the reach (tests/unit/test_routing_cunge.py), 1.3 to 23.4 km on Hydrograf's Nysa Szalona network besides a 7 m connector (tests/fixtures/handoff_hydrograf_network_nysa_szalona.json); NEH 630 examples 17-4 and 17-5, 2,600 ft (0.79 km) |
 | `slope_m_per_m` | $S_0$ | m/m | real | (0.0, inf), test bound high 0.2 (ten times the steepest reach of the project's data, 0.02 in Hydrograf's network tests/fixtures/handoff_hydrograf_network.json) | unstated | [0.0002, 0.02]: Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), 0.0002 to 0.002778 in the tests of the reach (tests/unit/test_routing_cunge.py), 0.00208 to 0.009859 on the reaches of Hydrograf's Nysa Szalona network from the DEM (tests/fixtures/handoff_hydrograf_network_nysa_szalona.json), 0.02 in tests/fixtures/handoff_hydrograf_network.json; 0.00091 in NEH 630 examples 17-4 and 17-5 |
 | `celerity_m_per_s` | $c$ | m/s | real | (0.0, inf), test bound high 50.0 (ten times the fastest wave of the tests, 5 m/s) | unstated | [0.2, 5.0]: Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), 0.2 to 5 m/s in the tests of the reach (tests/unit/test_routing_cunge.py); NEH 630 examples 17-4 and 17-5, 4.297 and 1.779 ft/s (1.31 and 0.54 m/s) |
 | `top_width_m` | $T$ | m | real | (0.0, inf), test bound high 2250.0 (ten times the widest water surface of the tests and examples, 738.3 ft (225 m) in NEH 630 example 17-5) | unstated | [10.0, 225.0]: Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), 10 to 200 m in the tests of the reach and of the networks (tests/unit/test_routing_cunge.py, tests/unit/test_operations_route_network.py); NEH 630 examples 17-4 and 17-5, 44.6 and 738.3 ft (13.6 and 225 m) |
-| `reference_discharge_m3s` | $Q$ | m3/s | real | (0.0, inf), test bound high 1000000.0 (a million m3/s exceeds the discharge of every river, the Amazon's included) | unstated | [1.0, 300.0]: Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), reference discharges of 0.95 to 300.05 m3/s in the tests of the reach (tests/unit/test_routing_cunge.py), 12 m3/s in tests/fixtures/network_flood.json; NEH 630 examples 17-4 and 17-5, 684.18 and 3,385.4 ft3/s (19.4 and 95.9 m3/s) |
+| `reference_discharge_m3_per_s` | $Q$ | m3/s | real | (0.0, inf), test bound high 1000000.0 (a million m3/s exceeds the discharge of every river, the Amazon's included) | unstated | [1.0, 300.0]: Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), reference discharges of 0.95 to 300.05 m3/s in the tests of the reach (tests/unit/test_routing_cunge.py), 12 m3/s in tests/fixtures/network_flood.json; NEH 630 examples 17-4 and 17-5, 684.18 and 3,385.4 ft3/s (19.4 and 95.9 m3/s) |
 | `subreaches` | $N$ | - | integer | [1.0, inf), test bound high 1000.0 (the test bound of the length, 234 km, in steps of 234 m, half of what the wave of NEH 630 example 17-4 (4.297 ft/s) travels in its step of 0.1 h) | unstated | [1.0, 4.0]: Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), 1 to 4 distance steps in the tests of the reach (tests/unit/test_routing_cunge.py); 1 and 2 in NEH 630 examples 17-4 and 17-5 |
-| `initial_outflow_m3s` | $O_0$ | m3/s | real | [0.0, inf), test bound high 1000000.0 (a million m3/s exceeds the discharge of every river, the Amazon's included; the routing formulas are linear in the discharge (their scaling), so any bound tests their arithmetic) | unstated | [0.0, 100.0]: Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), floods of 0 to 95.9 m3/s: NEH 630 ch. 17 example 17-5, 3,385.4 cfs; the guide's Kamiennik, 54.2 m3/s |
+| `initial_outflow_m3_per_s` | $O_0$ | m3/s | real | [0.0, inf), test bound high 1000000.0 (a million m3/s exceeds the discharge of every river, the Amazon's included; the routing formulas are linear in the discharge (their scaling), so any bound tests their arithmetic) | unstated | [0.0, 100.0]: Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), floods of 0 to 95.9 m3/s: NEH 630 ch. 17 example 17-5, 3,385.4 cfs; the guide's Kamiennik, 54.2 m3/s |
 
 **Constraints**
 
 | Constraint | Class | Condition | Source |
 |---|---|---|---|
-| `nonnegative_weights` | precondition | \|c dt - D\| <= L / N <= c dt + D with D = Q / (T S0 c), each end to 1e-9 of itself: every weight is non-negative, so a non-negative inflow gives a non-negative outflow | the signs of the numerators of the weights (Hydrolog ADR-0008); Ponce's form \|C - D\| <= 1 <= C + D, c_current >= 0 iff dx <= c dt + D, c_previous >= 0 iff dx >= D - c dt, c_outflow >= 0 iff dx >= c dt - D |
+| `nonnegative_weights` | precondition | \|c dt - D\| <= L / N <= c dt + D with D = Q / (T S0 c), each end to 1e-9 of itself: every weight is non-negative, so a non-negative inflow gives a non-negative outflow | the signs of the numerators of the weights (Hydrolog's conventions of routing); Ponce's form \|C - D\| <= 1 <= C + D, c_current >= 0 iff dx <= c dt + D, c_previous >= 0 iff dx >= D - c dt, c_outflow >= 0 iff dx >= c dt - D |
 | `finite_grid` | precondition | L / c, c dt / dx, D / dx and N K (1 + 2\|X\|) max(I, O0) are finite: float64 holds the grid and the water it can hold; a wave so slow, a step so short or a flood so large that one overflows has none | IEEE 754-2019, binary64: finite numbers of magnitude about 4.9e-324 to 1.8e308, the grid's scalars and the water it holds must be among them; exp(700), about 1.0e304, is one |
 
 **Constants**
@@ -2926,7 +2927,7 @@ Plain text: `D = Q / (T S0 c), dx = L / N, K = dx / c, X = (1 - D / dx) / 2; in 
 
 | Output | Unit | Kind | Physical range | Boundary tolerance |
 |---|---|---|---|---|
-| `outflow_m3s` | m3/s | real_array | [0.0, inf), test bound high 1000000.0 (a million m3/s exceeds the discharge of every river, the Amazon's included; the routing formulas are linear in the discharge (their scaling), so any bound tests their arithmetic) | 4 ulp of the bound |
+| `outflow_m3_per_s` | m3/s | real_array | [0.0, inf), test bound high 1000000.0 (a million m3/s exceeds the discharge of every river, the Amazon's included; the routing formulas are linear in the discharge (their scaling), so any bound tests their arithmetic) | 4 ulp of the bound |
 | `k_min` | min | real | (0.0, inf) | 4 ulp of the bound |
 | `x` | - | real | (-inf, 0.5] | 4 ulp of the bound |
 | `c_current` | - | real | [0.0, 1.0] | 4 ulp of the bound |
@@ -2945,11 +2946,11 @@ Plain text: `D = Q / (T S0 c), dx = L / N, K = dx / c, X = (1 - D / dx) / 2; in 
 - SI units: discharge in m3/s, time in min, the reach in km, the distance step and the diffusion length in m, the celerity in m/s, storage in m3
 - the weights are named by what they multiply: c_current I[t], c_previous I[t-1], c_outflow O[t-1]; NEH 630 and HEC-HMS call them C2, C1 and C3
 - one reference discharge, celerity and top width for every distance and time step, so the coefficients are constant: NRCS's WinTR-20 takes the peak at the upstream end of each distance step (NEH 630 example 17-5) and HEC-HMS recomputes the coefficients at every time and distance step (a variable-coefficient method, Ponce 1986): case mc_neh17_example17_5_reach
-- X may be negative (NEH 630 example 17-4, X = -0.254); a grid with a negative weight, which NEH accepts (example 17-5, C1 = -0.187), is refused by the precondition nonnegative_weights (Hydrolog ADR-0008)
+- X may be negative (NEH 630 example 17-4, X = -0.254); a grid with a negative weight, which NEH accepts (example 17-5, C1 = -0.187), is refused by the precondition nonnegative_weights
 - within the window's slack a weight that rounding puts below zero is set to zero and the others are divided by their sum (hydrolog.routing._kernels.nonnegative_coefficients)
 - Dg is computed as D / dx (NEH eq. 17-34), equal to 1 - 2X (eq. 17-35) to rounding; the accuracy limit exp(2.3 Cg) is capped at exp(700), above every Dg <= 1 + Cg of the window
 - no lateral inflow: the term C4 q dx of HEC-HMS eq. 7 is zero
-- only the given grid is routed: MuskingumCungeReach takes the inflow peak as the reference unless one is given, chooses N and the sub-steps of a step by NEH 630's rules inside the window, interpolates the inflow linearly between them and falls back to linear reservoirs where no grid exists (Tier B, ADR-0008, ADR-0026)
+- only the given grid is routed: MuskingumCungeReach takes the inflow peak as the reference unless one is given, chooses N and the sub-steps of a step by NEH 630's rules inside the window, interpolates the inflow linearly between them and falls back to linear reservoirs where no grid exists
 
 **Assumptions**
 
@@ -2964,17 +2965,17 @@ Plain text: `D = Q / (T S0 c), dx = L / N, K = dx / c, X = (1 - D / dx) / 2; in 
 
 - `difference_denominator`: the window's top L / |c dt - D| divides by a difference: when the wave travels exactly its diffusion length in a step it has no top (test_a_wave_as_long_as_its_diffusion_length_has_no_top); the weights' 1 + Cg + Dg never vanishes
 - `stability_bound`: the window |c dt - D| <= dx <= c dt + D: constraint nonnegative_weights with its satisfied, boundary and violated points, and test_a_border_of_the_window_rounds_to_zero_weights
-- `gap_propagation`: type cases inflow_m3s-nan_element and inflow_m3s-inf_element: a gap is refused, the recurrence would carry it to every later ordinate
+- `gap_propagation`: type cases inflow_m3_per_s-nan_element and inflow_m3_per_s-inf_element: a gap is refused, the recurrence would carry it to every later ordinate
 - `many_small_terms`: test_a_long_steady_inflow_stays_steady: 200,000 ordinates of a constant inflow stay constant to 1e-14
 
 **Properties (CMP-6.5)**
 
 - units: homogeneous
-- monotonic: `inflow_m3s` increasing, `initial_outflow_m3s` increasing
-- scaling `discharge`: inputs times 2^e (`inflow_m3s` e = 1.0, `initial_outflow_m3s` e = 1.0) give outputs times 2^e (`outflow_m3s` e = 1.0, `storage_start_m3` e = 1.0, `storage_end_m3` e = 1.0, `storage_steady_m3` e = 1.0)
-- scaling `time`: inputs times 2^e (`inflow_m3s` e = -1.0, `timestep_min` e = 1.0, `celerity_m_per_s` e = -1.0, `reference_discharge_m3s` e = -1.0, `initial_outflow_m3s` e = -1.0) give outputs times 2^e (`outflow_m3s` e = -1.0, `k_min` e = 1.0)
-- scaling `length`: inputs times 2^e (`inflow_m3s` e = 3.0, `length_km` e = 1.0, `celerity_m_per_s` e = 1.0, `top_width_m` e = 1.0, `reference_discharge_m3s` e = 3.0, `initial_outflow_m3s` e = 3.0) give outputs times 2^e (`outflow_m3s` e = 3.0, `dx_m` e = 1.0, `storage_start_m3` e = 3.0, `storage_end_m3` e = 3.0, `storage_steady_m3` e = 3.0)
-- scaling `discharge_per_width`: inputs times 2^e (`top_width_m` e = 1.0, `reference_discharge_m3s` e = 1.0) give outputs times 2^e (none)
+- monotonic: `inflow_m3_per_s` increasing, `initial_outflow_m3_per_s` increasing
+- scaling `discharge`: inputs times 2^e (`inflow_m3_per_s` e = 1.0, `initial_outflow_m3_per_s` e = 1.0) give outputs times 2^e (`outflow_m3_per_s` e = 1.0, `storage_start_m3` e = 1.0, `storage_end_m3` e = 1.0, `storage_steady_m3` e = 1.0)
+- scaling `time`: inputs times 2^e (`inflow_m3_per_s` e = -1.0, `timestep_min` e = 1.0, `celerity_m_per_s` e = -1.0, `reference_discharge_m3_per_s` e = -1.0, `initial_outflow_m3_per_s` e = -1.0) give outputs times 2^e (`outflow_m3_per_s` e = -1.0, `k_min` e = 1.0)
+- scaling `length`: inputs times 2^e (`inflow_m3_per_s` e = 3.0, `length_km` e = 1.0, `celerity_m_per_s` e = 1.0, `top_width_m` e = 1.0, `reference_discharge_m3_per_s` e = 3.0, `initial_outflow_m3_per_s` e = 3.0) give outputs times 2^e (`outflow_m3_per_s` e = 3.0, `dx_m` e = 1.0, `storage_start_m3` e = 3.0, `storage_end_m3` e = 3.0, `storage_steady_m3` e = 3.0)
+- scaling `discharge_per_width`: inputs times 2^e (`top_width_m` e = 1.0, `reference_discharge_m3_per_s` e = 1.0) give outputs times 2^e (none)
 - limit `steady_state`: an inflow equal to the initial outflow passes unchanged: the weights sum to 1
 - limit `exact_recurrence`: the grid and every outflow equal Ponce's form of the weights, (C + D - 1, 1 + C - D, 1 - C + D) / (1 + C + D), and the recurrence in exact rational arithmetic
 - limit `moments`: the impulse response has the moments of the diffusion wave, the mean L / c and the variance 2 mu L / c^3 = D L / c^2, whatever dt and N
@@ -3014,12 +3015,12 @@ Plain text: `in each of N pools in series, holding s = S(O) / N of the table for
 
 | Variable | Symbol | Unit | Kind | Physical range | Applicability | Typical range |
 |---|---|---|---|---|---|---|
-| `inflow_m3s` | $I_t$ | m3/s | real_array | [0.0, inf), test bound high 1000000.0 (a million m3/s exceeds the discharge of every river, the Amazon's included; the routing formulas are linear in the discharge (their scaling), so any bound tests their arithmetic) | unstated | [0.0, 100.0]: Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), floods of 0 to 95.9 m3/s: NEH 630 ch. 17 example 17-5, 3,385.4 cfs; the guide's Kamiennik, 54.2 m3/s |
+| `inflow_m3_per_s` | $I_t$ | m3/s | real_array | [0.0, inf), test bound high 1000000.0 (a million m3/s exceeds the discharge of every river, the Amazon's included; the routing formulas are linear in the discharge (their scaling), so any bound tests their arithmetic) | unstated | [0.0, 100.0]: Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), floods of 0 to 95.9 m3/s: NEH 630 ch. 17 example 17-5, 3,385.4 cfs; the guide's Kamiennik, 54.2 m3/s |
 | `timestep_min` | $\Delta t$ | min | real | (0.0, inf), test bound high 1440.0 (a day, the step of a series of daily discharges (IMGW-PIB)) | unstated | [5.0, 720.0]: Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), steps of 5 min (Hydrograf's networks, tests/fixtures/handoff_hydrograf_network*.json) to 12 h (the Iowa example and NEH 630 ch. 17 example 17-2, 0.5 d) |
 | `table_storage_m3` | $S_i$ | m3 | real_array | [0.0, inf), test bound high 30000000.0 (ten times the largest table of Hydrolog's routing tests (NEH 630 ch. 17 example 17-2, 2.87e6 m3); the scheme is homogeneous in the storage and the discharge (scaling discharge), so any bound tests its arithmetic) | unstated | [0.0, 3000000.0]: Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), tables up to 2.87e6 m3: NEH 630 ch. 17 example 17-2, 1,174.5 ft3/s-d; the catalog's pond, 255,000 m3 (tests/fixtures/pond_rating.csv) |
-| `table_outflow_m3s` | $O_i$ | m3/s | real_array | [0.0, inf), test bound high 1000000.0 (a million m3/s exceeds the discharge of every river, the Amazon's included; the routing formulas are linear in the discharge (their scaling), so any bound tests their arithmetic) | unstated | [0.0, 300.0]: Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), tables up to 283.2 m3/s: NEH 630 ch. 17 example 17-1, 10,000 ft3/s; the catalog's pond, 27.17 m3/s |
+| `table_outflow_m3_per_s` | $O_i$ | m3/s | real_array | [0.0, inf), test bound high 1000000.0 (a million m3/s exceeds the discharge of every river, the Amazon's included; the routing formulas are linear in the discharge (their scaling), so any bound tests their arithmetic) | unstated | [0.0, 300.0]: Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), tables up to 283.2 m3/s: NEH 630 ch. 17 example 17-1, 10,000 ft3/s; the catalog's pond, 27.17 m3/s |
 | `subreaches` | $N$ | - | integer | [1.0, inf), test bound high 1000.0 (HEC-HMS's estimate L / (c dt) for a reach of 100 km, a celerity of 1 m/s and a step of 100 s) | unstated | [1.0, 6.0]: Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), 1 (a pond or a reservoir, the default of LevelPoolReach) to 6 pools in the tests of the reach |
-| `initial_outflow_m3s` | $O_0$ | m3/s | real | [0.0, inf), test bound high 1000000.0 (a million m3/s exceeds the discharge of every river, the Amazon's included; the routing formulas are linear in the discharge (their scaling), so any bound tests their arithmetic) | unstated | [0.0, 100.0]: Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), floods of 0 to 95.9 m3/s: NEH 630 ch. 17 example 17-5, 3,385.4 cfs; the guide's Kamiennik, 54.2 m3/s |
+| `initial_outflow_m3_per_s` | $O_0$ | m3/s | real | [0.0, inf), test bound high 1000000.0 (a million m3/s exceeds the discharge of every river, the Amazon's included; the routing formulas are linear in the discharge (their scaling), so any bound tests their arithmetic) | unstated | [0.0, 100.0]: Hydrolog's routing tests and examples (tests/unit/test_routing_*.py, tests/unit/_routing_reference.py, docs/USAGE.md section route), floods of 0 to 95.9 m3/s: NEH 630 ch. 17 example 17-5, 3,385.4 cfs; the guide's Kamiennik, 54.2 m3/s |
 
 **Constraints**
 
@@ -3030,7 +3031,7 @@ Plain text: `in each of N pools in series, holding s = S(O) / N of the table for
 | `table_rows_distinct` | physical | no row repeats the one before it: the working curve rises from row to row | USDA-NRCS (2014). National Engineering Handbook, Part 630 Hydrology, Chapter 17: Flood Routing (210-VI-NEH, Amendment 69, April 2014), eqs. 17-1 to 17-3, pp. 17-9 to 17-10 (a working curve of O2 against S2/dt + O2/2 is necessary); examples 17-1 and 17-2, tables 17-5 to 17-12, pp. 17-11 to 17-25 |
 | `initial_outflow_in_table` | precondition | O[0] <= O0 <= O[-1]: the pools start at rest at a state of the table | US Army Corps of Engineers, Hydrologic Engineering Center. HEC-HMS Technical Reference Manual, Channel Flow: Modified Puls Model, Required Parameters: the storage vs. discharge relationship is a paired data object whose storages cover the entire range met in a simulation; the initial storage is computed from the initial outflow and that relationship |
 | `storage_where_outflow_rises` | precondition | dS > 0 on every segment where the outflow rises, from the state at rest under the lowest flow of the run to the first row that reaches its largest: no step meets the step rule on a segment without storage | USDA-NRCS (2014). National Engineering Handbook, Part 630 Hydrology, Chapter 17: Flood Routing (210-VI-NEH, Amendment 69, April 2014), pp. 17-10 to 17-11: negative outflows whenever dt > 2 S2/O2 (O2/2 > S2/dt); a working curve with any part left of the line of equal values is discarded and computed again with a smaller dt, as WinTR-20 does internally |
-| `timestep_within_limit` | precondition | dt <= 2 min(dS/dO) / N over the segments the run can reach (from the state at rest under its lowest flow to the first row that reaches its largest), to 1e-9 of itself: the weight (2K - dt) / (2K + dt) of the previous state is not negative on any of them, so the outflow stays between the lowest and the highest flow of the run | Hydrolog ADR-0008: routing conventions, docs/decisions/0008-routing-conventions.md, Stability: a level-pool step of at most twice the shortest dS/dO of the segments between the lowest and the highest flow of the run, over the number of sub-reaches; NEH's rule for the whole curve let the outflow exceed the inflow peak on 201 of 1,499 random tables |
+| `timestep_within_limit` | precondition | dt <= 2 min(dS/dO) / N over the segments the run can reach (from the state at rest under its lowest flow to the first row that reaches its largest), to 1e-9 of itself: the weight (2K - dt) / (2K + dt) of the previous state is not negative on any of them, so the outflow stays between the lowest and the highest flow of the run | Hydrolog (2026): routing conventions, docs/decisions/0008-routing-conventions.md, Stability: a level-pool step of at most twice the shortest dS/dO of the segments between the lowest and the highest flow of the run, over the number of sub-reaches; NEH's rule for the whole curve let the outflow exceed the inflow peak on 201 of 1,499 random tables |
 | `working_curve_rises` | precondition | S / (N dt) + O / 2 is finite and rises from row to row in float64: the outflow is read from it | USDA-NRCS (2014). National Engineering Handbook, Part 630 Hydrology, Chapter 17: Flood Routing (210-VI-NEH, Amendment 69, April 2014), eqs. 17-1 to 17-3, pp. 17-9 to 17-10 (a working curve of O2 against S2/dt + O2/2 is necessary); examples 17-1 and 17-2, tables 17-5 to 17-12, pp. 17-11 to 17-25 |
 | `flood_below_table_top` | precondition | no pool fills beyond the last row (its working curve above the last row's by more than 1e-9 of it): the table covers the flood, never an extrapolation | US Army Corps of Engineers, Hydrologic Engineering Center. HEC-HMS Technical Reference Manual, Channel Flow: Modified Puls Model, Required Parameters: the storage vs. discharge relationship is a paired data object whose storages cover the entire range met in a simulation; the initial storage is computed from the initial outflow and that relationship |
 | `flood_above_table_bottom` | precondition | no pool empties below the first row (its working curve below the first row's by more than 1e-9 of the last row's): an inflow below the first outflow of the table must not drain it | US Army Corps of Engineers, Hydrologic Engineering Center. HEC-HMS Technical Reference Manual, Channel Flow: Modified Puls Model, Required Parameters: the storage vs. discharge relationship is a paired data object whose storages cover the entire range met in a simulation; the initial storage is computed from the initial outflow and that relationship |
@@ -3039,7 +3040,7 @@ Plain text: `in each of N pools in series, holding s = S(O) / N of the table for
 
 | Output | Unit | Kind | Physical range | Boundary tolerance |
 |---|---|---|---|---|
-| `outflow_m3s` | m3/s | real_array | [0.0, inf), test bound high 1000000.0 (a million m3/s exceeds the discharge of every river, the Amazon's included; the routing formulas are linear in the discharge (their scaling), so any bound tests their arithmetic) | 4 ulp of the bound |
+| `outflow_m3_per_s` | m3/s | real_array | [0.0, inf), test bound high 1000000.0 (a million m3/s exceeds the discharge of every river, the Amazon's included; the routing formulas are linear in the discharge (their scaling), so any bound tests their arithmetic) | 4 ulp of the bound |
 | `storage_m3` | m3 | real_array | [0.0, inf) | 4 ulp of the bound |
 | `last_pool_storage_m3` | m3 | real_array | [0.0, inf) | 4 ulp of the bound |
 | `storage_peak_m3` | m3 | real | [0.0, inf) | 4 ulp of the bound |
@@ -3053,7 +3054,7 @@ Plain text: `in each of N pools in series, holding s = S(O) / N of the table for
 - the datum of the storage column is free: only differences of storage enter the outflow, and the storages reported are measured from it
 - a state that rounding puts beyond an end of the table by at most 1e-9 of the working curve's top is held at that end; further beyond, the pool has left the table, which the preconditions flood_below_table_top and flood_above_table_bottom refuse
 - the storage at rest under the last inflow ordinate is read at the end row of the table for a flow beyond it
-- only the given ordinates are routed: LevelPoolReach divides a longer step into sub-steps, the inflow linear between the ordinates, extends the time axis and reads the stage of the last pool (Tier B, ADR-0008)
+- only the given ordinates are routed: LevelPoolReach divides a longer step into sub-steps, the inflow linear between the ordinates, extends the time axis and reads the stage of the last pool
 
 **Assumptions**
 
@@ -3069,13 +3070,13 @@ Plain text: `in each of N pools in series, holding s = S(O) / N of the table for
 
 - `difference_denominator`: the fraction (Y - W[r]) / (W[r+1] - W[r]) of a segment of the working curve: rows whose working curve is equal in float64 are refused by the precondition working_curve_rises (test_rows_the_working_curve_cannot_tell_apart_are_refused); K = dS/dO of the step rule is taken only where the outflow rises
 - `stability_bound`: dt <= 2 min(dS/dO) / N on the segments the run reaches: precondition timestep_within_limit with its satisfied, boundary and violated points, limit bounded_by_its_flows (a kinked table on the step of its steep segment) and test_a_step_that_the_rule_for_the_whole_curve_allows_is_refused
-- `gap_propagation`: type cases inflow_m3s-nan_element, table_storage_m3-nan_element and table_outflow_m3s-nan_element: a gap is refused, the recurrence would carry it to every later ordinate
+- `gap_propagation`: type cases inflow_m3_per_s-nan_element, table_storage_m3-nan_element and table_outflow_m3_per_s-nan_element: a gap is refused, the recurrence would carry it to every later ordinate
 - `many_small_terms`: test_a_long_steady_inflow_stays_steady: 200,000 ordinates of a steady inflow stay steady to 1e-12
 
 **Properties (CMP-6.5)**
 
 - units: homogeneous
-- scaling `discharge`: inputs times 2^e (`inflow_m3s` e = 1.0, `table_storage_m3` e = 1.0, `table_outflow_m3s` e = 1.0, `initial_outflow_m3s` e = 1.0) give outputs times 2^e (`outflow_m3s` e = 1.0, `storage_m3` e = 1.0, `last_pool_storage_m3` e = 1.0, `storage_peak_m3` e = 1.0, `storage_steady_m3` e = 1.0)
+- scaling `discharge`: inputs times 2^e (`inflow_m3_per_s` e = 1.0, `table_storage_m3` e = 1.0, `table_outflow_m3_per_s` e = 1.0, `initial_outflow_m3_per_s` e = 1.0) give outputs times 2^e (`outflow_m3_per_s` e = 1.0, `storage_m3` e = 1.0, `last_pool_storage_m3` e = 1.0, `storage_peak_m3` e = 1.0, `storage_steady_m3` e = 1.0)
 - scaling `time`: inputs times 2^e (`timestep_min` e = 1.0, `table_storage_m3` e = 1.0) give outputs times 2^e (`storage_m3` e = 1.0, `last_pool_storage_m3` e = 1.0, `storage_peak_m3` e = 1.0, `storage_steady_m3` e = 1.0)
 - limit `steady_state`: an inflow equal to the initial outflow passes unchanged, and the pools hold what the table gives it at rest
 - limit `exact_recurrence`: every outflow equals the recurrence of the pools in exact rational arithmetic
@@ -3133,7 +3134,7 @@ Plain text: `Cf = A / L**2`
 
 **Conventions (CMP-2.3)**
 
-- L the straight line from the outlet to the farthest point of the divide (Baścik 2006, p. 21), as WatershedGeometry describes length_km; Hydrograf hands over the longest flow path, which is not shorter, so with it the index of elongation is smaller (k larger) than with the straight line; Schumm's (1956) L, the longest dimension parallel to the main drainage line, and Baścik's Lm, the valley length, are other conventions
+- L the straight line from the outlet to the farthest point of the divide (Baścik 2006, p. 21), as WatershedGeometry describes length_km; Hydrograf hands over the longest flow path, which is not shorter, so with it the form factor and the elongation ratio are smaller, and the lemniscate ratio larger, than with the straight line; Schumm's (1956) L, the longest dimension parallel to the main drainage line, and Baścik's Lm, the valley length, are other conventions
 - A within the circle of radius L about the outlet bounds Cf by pi; with L the longest dimension of the watershed (the isodiametric inequality) by pi/4, the circle's value
 
 **Assumptions**
@@ -3349,7 +3350,7 @@ Plain text: `Ce = (2 / L) * sqrt(A / pi)`
 
 **Conventions (CMP-2.3)**
 
-- L the straight line from the outlet to the farthest point of the divide (Baścik 2006, p. 21), as WatershedGeometry describes length_km; Hydrograf hands over the longest flow path, which is not shorter, so with it the index of elongation is smaller (k larger) than with the straight line; Schumm's (1956) L, the longest dimension parallel to the main drainage line, and Baścik's Lm, the valley length, are other conventions
+- L the straight line from the outlet to the farthest point of the divide (Baścik 2006, p. 21), as WatershedGeometry describes length_km; Hydrograf hands over the longest flow path, which is not shorter, so with it the form factor and the elongation ratio are smaller, and the lemniscate ratio larger, than with the straight line; Schumm's (1956) L, the longest dimension parallel to the main drainage line, and Baścik's Lm, the valley length, are other conventions
 - A within the circle of radius L about the outlet bounds Ce by 2; with L the longest dimension of the watershed by 1, the circle's value
 
 **Assumptions**
@@ -3422,7 +3423,7 @@ Plain text: `k = pi * L**2 / (4 * A)`
 
 **Conventions (CMP-2.3)**
 
-- L the straight line from the outlet to the farthest point of the divide (Baścik 2006, p. 21), as WatershedGeometry describes length_km; Hydrograf hands over the longest flow path, which is not shorter, so with it the index of elongation is smaller (k larger) than with the straight line; Schumm's (1956) L, the longest dimension parallel to the main drainage line, and Baścik's Lm, the valley length, are other conventions
+- L the straight line from the outlet to the farthest point of the divide (Baścik 2006, p. 21), as WatershedGeometry describes length_km; Hydrograf hands over the longest flow path, which is not shorter, so with it the form factor and the elongation ratio are smaller, and the lemniscate ratio larger, than with the straight line; Schumm's (1956) L, the longest dimension parallel to the main drainage line, and Baścik's Lm, the valley length, are other conventions
 - Chorley's k with pi (the loop of the lemniscate), not the variant L^2 / (4A) of some secondary texts, which Hydrolog computed up to 0.8.1
 - A within the circle of radius L about the outlet bounds k below by 1/4; with L the longest dimension of the watershed by 1, the circle's value
 
@@ -4084,7 +4085,7 @@ Plain text: `class = the class C of the table usda_texture_classes.csv for which
 - the sand ranges the Manual also gives in words, sands 'more than 85 percent sand' and loamy sands 'between 70 and 90 percent sand', are implied by their other inequalities (silt + 1.5 clay < 15 gives sand > 85; silt + 1.5 clay >= 15 and silt + 2 clay < 30 give 70 < sand <= 90) and are not rows of the table
 - float64 throughout, the amounts scaled by one power of two first; a share within 2**-48 of a class limit, 2**-22 where an amount is float32, is on the limit, so a decimal such as 5.4 % is classified as it is written and not by the rounding of its binary value; exact for integer amounts (total below 10**11, 10**4 in float32); where two classes hold at a corner the first in the table's order is taken
 - version 1 took no share as equal to a limit it missed by rounding: of the compositions in tenths of a percent, 36 in 501,501 had the class of the other side
-- a zero total has no texture and is refused (precondition positive_total); the array variant pins it to loam as no data (Tier B usda_texture_codes)
+- a zero total has no texture and is refused (precondition positive_total); the array variant pins it to loam as no data (usda_texture_codes)
 
 **Assumptions**
 
@@ -4155,7 +4156,7 @@ Plain text: `HSG = G(texture class), G the table texture_hsg.csv: the group that
 - silt, which has no Ksat in Rawls et al. (1982) and no group in TR-55, takes the group of silt loam
 - TR-55 appendix A, for disturbed profiles, has the same group for six classes; it differs for sandy loam (A, here B), loam and silt loam (B, here C), a stricter group here, and for clay loam and silty clay loam (D, here C), a milder one
 - loamy sand is A, as in TR-55: NEH 630 ch. 7 p. 7-2 names it as typical of group B, but by its table 7-1 the Ksat of loamy sand is A in a soil deeper than 100 cm to rock and water, and B only with a layer or a water table above that depth
-- version 1 (Hydrolog up to 0.16.0) had loam and silt loam in B, as TR-55, and silt with them (ADR-0088)
+- version 1 (Hydrolog up to 0.16.0) had loam and silt loam in B, as TR-55, and silt with them
 
 **Assumptions**
 
@@ -4321,7 +4322,7 @@ Plain text: `q_t = alpha q_(t-1) + (1 + alpha)/2 (Q_t - Q_(t-1)); b_t = Q_t - q_
 - an odd number of passes, alternately forward and backward, so that the last runs forward (sect. 2.3: three for daily data, nine for hourly)
 - the baseflow below 0 is set to 0 after the last pass, and the reflected values are dropped (BFI.R, BFI.calc)
 - the series in any unit, the baseflow in the same (sect. 2: 'In general the units of flow are not important')
-- daily data without a gap: a gap is refused; baseflow_separation filters each gapless span of a series with gaps (Tier B baseflow_spans)
+- daily data without a gap: a gap is refused; baseflow_separation filters each gapless span of a series with gaps (baseflow_spans)
 
 **Assumptions**
 
@@ -4636,7 +4637,7 @@ Plain text: `a high-flow day has Q_t > 9 median(Q); F = 365.25 N_h / n, n the da
 
 - a high-flow day has a flow strictly above 9 times the median of the days with a value (Addor et al. 2017, Table 3; Westerberg and McMillan 2015, Table 2); the median of an even count is the mean of the two middle values
 - where the median is 0, every day with flow is a high-flow day (the code of CAMELS-US notes it)
-- the frequency counts per day with a value, times 365.25 days: Addor et al.'s code (sum(hf) / sum(avail_data) * 365.25); the codes of CAMELS-DE and CAMELS-PL divide by every day of their frame, the days without a value too
+- the frequency counts per day with a value, times 365.25 days: Addor et al.'s code (sum(hf) / sum(avail_data) * 365.25, with lf for the low flows); the codes of CAMELS-DE and CAMELS-PL divide by every day of their frame, the days without a value too
 - an event is a run of consecutive days beyond the threshold, and a day without a value ends it, as in the code of CAMELS-DE; Addor et al.'s code drops such days and joins the runs around them
 - the mean duration is the days beyond the threshold over the events; a series without such a day has the frequency 0 and the duration 0, as the codes of CAMELS-US, CAMELS-DE and CAMELS-PL give them
 - the comparisons run on the values divided by the power of two that brings the largest into [1/2, 1): the same numbers for a series in any unit
@@ -4720,7 +4721,7 @@ Plain text: `a low-flow day has Q_t < 0.2 mean(Q); F = 365.25 N_l / n, n the day
 
 - a low-flow day has a flow strictly below 0.2 times the mean of the days with a value (Addor et al. 2017, Table 3, and the codes of CAMELS-DE and CAMELS-PL; Westerberg and McMillan 2015, Table 2: 'lower than'); the code of CAMELS-US takes <=
 - the mean is the sum of the days with a value, exactly rounded once (math.fsum), over their number
-- the frequency counts per day with a value, times 365.25 days: Addor et al.'s code (sum(hf) / sum(avail_data) * 365.25); the codes of CAMELS-DE and CAMELS-PL divide by every day of their frame, the days without a value too
+- the frequency counts per day with a value, times 365.25 days: Addor et al.'s code (sum(hf) / sum(avail_data) * 365.25, with lf for the low flows); the codes of CAMELS-DE and CAMELS-PL divide by every day of their frame, the days without a value too
 - an event is a run of consecutive days beyond the threshold, and a day without a value ends it, as in the code of CAMELS-DE; Addor et al.'s code drops such days and joins the runs around them
 - the mean duration is the days beyond the threshold over the events; a series without such a day has the frequency 0 and the duration 0, as the codes of CAMELS-US, CAMELS-DE and CAMELS-PL give them
 - the comparisons run on the values divided by the power of two that brings the largest into [1/2, 1): the same numbers for a series in any unit
@@ -4996,7 +4997,7 @@ Plain text: `s = (V_III + V_IV) / sum(V_m) with V_m = Qbar_m * d_m, d_m the days
 
 **Sources**
 
-- Hydrolog, ADR-0031 (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/), restated in ADR-0063, point 1: spring_share, the March-April share of the annual volume, the monthly means times the days of the month (open)
+- Hydrolog (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/), point 1: spring_share, the March-April share of the annual volume, the monthly means times the days of the month (open)
 
 **Variables**
 
@@ -5008,13 +5009,13 @@ Plain text: `s = (V_III + V_IV) / sum(V_m) with V_m = Qbar_m * d_m, d_m the days
 
 | Constraint | Class | Condition | Source |
 |---|---|---|---|
-| `positive_volume` | precondition | 0 < sum(V_m) < inf: some month has a positive mean, and float64 holds the volumes | Hydrolog, ADR-0031 (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/), restated in ADR-0063, point 1: spring_share, the March-April share of the annual volume, the monthly means times the days of the month |
+| `positive_volume` | precondition | 0 < sum(V_m) < inf: some month has a positive mean, and float64 holds the volumes | Hydrolog (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/), point 1: spring_share, the March-April share of the annual volume, the monthly means times the days of the month |
 
 **Constants**
 
 | Constant | Symbol | Value | Unit | Source |
 |---|---|---|---|---|
-| `february_days` | $d_{II}$ | 113/4 | day | Hydrolog, ADR-0031 (2026), restated in ADR-0063, February of the mean year of 1901-2099, in which every fourth year is a leap year: 28 + 1/4 days, so the twelve months make 365.25 days; the other months have their days of a common year |
+| `february_days` | $d_{II}$ | 113/4 | day | Hydrolog (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/), February of the mean year of 1901-2099, in which every fourth year is a leap year: 28 + 1/4 days, so the twelve months make 365.25 days; the other months have their days of a common year |
 
 **Outputs**
 
@@ -5032,7 +5033,7 @@ Plain text: `s = (V_III + V_IV) / sum(V_m) with V_m = Qbar_m * d_m, d_m the days
 
 None stated.
 
-**Validation:** none: Hydrolog's descriptive index of the regime (ADR-0031)
+**Validation:** none: Hydrolog's descriptive index of the regime
 
 **Notices:** none
 
@@ -5062,13 +5063,13 @@ None.
 <a id="dynowska_regime_type"></a>
 ### Dynowska's type of a Polish river regime from Pardé's coefficients
 
-`hydrolog.statistics.regime.dynowska_regime_type` · family `classification` · formula_version 1 · status **referenced** · mutation score not measured
+`hydrolog.statistics.regime.dynowska_regime_type` · family `classification` · formula_version 2 · status **referenced** · mutation score not measured
 
 $$
-S = \max(K_{III}, K_{IV}),\ L = \max(K_{VI}, K_{VII}, K_{VIII});\ \text{type} = \begin{cases} 5 & L \ge 0.95\,S \\ 4 & L \ge 1.00 \\ 1 & S \le 1.30 \\ 2 & S \le 1.80 \\ 3 & \text{otherwise} \end{cases}
+S = \max(K_{III}, K_{IV}),\ L = \max(K_{VI}, K_{VII}, K_{VIII});\ \text{type} = \begin{cases} 5 & L \ge \max(1.00,\ 0.95\,S) \\ 4 & L \ge 1.00 \\ 1 & S \le 1.30 \\ 2 & S \le 1.80 \\ 3 & \text{otherwise} \end{cases}
 $$
 
-Plain text: `S = max(K_III, K_IV), L = max(K_VI, K_VII, K_VIII); type 5 if L >= 0.95 S, else 4 if L >= 1.00, else 1 if S <= 1.30, 2 if S <= 1.80, 3 otherwise`
+Plain text: `S = max(K_III, K_IV), L = max(K_VI, K_VII, K_VIII); type 5 if L >= max(1.00, 0.95 S), else 4 if L >= 1.00, else 1 if S <= 1.30, 2 if S <= 1.80, 3 otherwise`
 
 **Sources**
 
@@ -5076,7 +5077,7 @@ Plain text: `S = max(K_III, K_IV), L = max(K_VI, K_VII, K_VIII); type 5 if L >= 
 - Wrzesiński, D. (2018). Typologia reżimu odpływu rzek w Polsce w różnych fazach oscylacji północnoatlantyckiej. Badania Fizjograficzne, Seria A, 9 (A69), 249-261. doi:10.14746/bfg.2018.9.19, p. 250: the five types in the words of Wrzesiński (2017, p. 255); Table 1, pp. 253-254: the mean coefficients of each type, 516 gauges, 1971-2010 (open) <https://pressto.amu.edu.pl/index.php/bfg/article/download/24472/22684/50308>
 - Perz, A. (2019). Cechy reżimu odpływu rzek Kotliny Kłodzkiej. Badania Fizjograficzne, Seria A, 10 (A70), 65-83. doi:10.14746/bfg.2019.10.6, p. 79: Dynowska's criteria, 130-180 % and at least 100 % of the mean annual flow, the spring month March or April (marzec-kwiecień) (open) <https://pressto.amu.edu.pl/index.php/bfg/article/download/23873/22299/>
 - Dynowska, I. (1997). Reżim odpływu rzecznego. In: Atlas Rzeczypospolitej Polskiej. Główny Geodeta Kraju, Warszawa, the five types of the river regime; not opened: as Wrzesiński (2017, 2018) and Perz (2019) quote them (author-provided)
-- Hydrolog, ADR-0031 (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/), restated in ADR-0063, point 1: where the sources name no month and no number, the spring month is the larger of March and April, the summer month the largest of June to August and 'nearly equal' at least 0.95 of the spring coefficient (the mockup's REGIME_RULE) (open)
+- Hydrolog (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/), point 1: where the sources name no month and no number, the spring month is the larger of March and April, the summer month the largest of June to August and 'nearly equal' at least 0.95 of the spring coefficient (open)
 
 **Variables**
 
@@ -5091,7 +5092,7 @@ Plain text: `S = max(K_III, K_IV), L = max(K_VI, K_VII, K_VIII); type 5 if L >= 
 | `weakly_nival` | $S_1$ | 13/10 | - | Wrzesiński, D. (2017). Typologia reżimu odpływu rzek w Polsce w podejściu nadzorowanym i nienadzorowanym. Badania Fizjograficzne, Seria A, R. VIII (A68), 253-264. doi:10.14746/bfg.2017.8.19, p. 255: Dynowska's (1997) five types: the spring month's mean flow at most 130 % of the mean annual flow (1), 130-180 % (2), above 180 % (3); as a rule 130-180 % with a summer rise of at least 100 % (4); the summer month's mean flow higher than or nearly equal to the spring month's (5) |
 | `moderately_nival` | $S_2$ | 9/5 | - | Wrzesiński, D. (2017). Typologia reżimu odpływu rzek w Polsce w podejściu nadzorowanym i nienadzorowanym. Badania Fizjograficzne, Seria A, R. VIII (A68), 253-264. doi:10.14746/bfg.2017.8.19, p. 255: Dynowska's (1997) five types: the spring month's mean flow at most 130 % of the mean annual flow (1), 130-180 % (2), above 180 % (3); as a rule 130-180 % with a summer rise of at least 100 % (4); the summer month's mean flow higher than or nearly equal to the spring month's (5) |
 | `summer_rise` | $L_1$ | 1 | - | Wrzesiński, D. (2017). Typologia reżimu odpływu rzek w Polsce w podejściu nadzorowanym i nienadzorowanym. Badania Fizjograficzne, Seria A, R. VIII (A68), 253-264. doi:10.14746/bfg.2017.8.19, p. 255: Dynowska's (1997) five types: the spring month's mean flow at most 130 % of the mean annual flow (1), 130-180 % (2), above 180 % (3); as a rule 130-180 % with a summer rise of at least 100 % (4); the summer month's mean flow higher than or nearly equal to the spring month's (5) |
-| `nearly_equal` | $r$ | 19/20 | - | Hydrolog, ADR-0031 (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/), restated in ADR-0063, point 1: where the sources name no month and no number, the spring month is the larger of March and April, the summer month the largest of June to August and 'nearly equal' at least 0.95 of the spring coefficient (the mockup's REGIME_RULE) |
+| `nearly_equal` | $r$ | 19/20 | - | Hydrolog (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/), point 1: where the sources name no month and no number, the spring month is the larger of March and April, the summer month the largest of June to August and 'nearly equal' at least 0.95 of the spring coefficient |
 
 **Outputs**
 
@@ -5103,7 +5104,7 @@ Plain text: `S = max(K_III, K_IV), L = max(K_VI, K_VII, K_VIII); type 5 if L >= 
 
 - the coefficients are Pardé's of the months November to October, as 1.30 for 130 % of the mean annual flow
 - the spring month is the larger of March and April (Perz 2019, p. 79), the summer month the largest of June to August (Hydrolog's reading); of equal coefficients the earlier month
-- the types are tested in the order 5, 4, then 1 to 3: 'higher than or nearly equal' reads as at least 0.95 of the spring coefficient (Hydrolog's reading, no source gives a number); the sources' 'as a rule 130-180 %' of types 4 and 5 is not tested
+- the types are tested in the order 5, 4, then 1 to 3: 'higher than or nearly equal' reads as at least 0.95 of the spring coefficient (Hydrolog's reading, no source gives a number), and at least 100 % like the summer rise of type 4 (Hydrolog's reading, no source asks it of type 5): without a month above the mean flow there is no summer flood; it decides only for a spring below 1.053; the sources' 'as a rule 130-180 %' of types 4 and 5 is not tested
 - inclusive limits as the sources word them: 'at most 130 %' is type 1, 'above 180 %' type 3, so 180 % is type 2, 'at least 100 %' type 4; the limits are compared as the floats 1.3, 1.8 and 1.0, and summer with the float 0.95 times spring, which keeps every printed three-decimal tie inside its class
 
 **Assumptions**
@@ -5228,10 +5229,10 @@ Plain text: `Q = a * (H - H0)**b for H > H0; Q = 0 for H <= H0`
 
 | Variable | Symbol | Unit | Kind | Physical range | Applicability | Typical range |
 |---|---|---|---|---|---|---|
-| `water_levels` | $H$ | cm | real_array | (-inf, inf), test bound low -10000.0 and high 10000.0 (100 m above or below a gauge's zero in cm: the stages of the largest rivers in flood range over a few tens of metres, so every stage of a gauge lies within) | unstated | [-10.0, 330.0]: Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics rating-curve and IMGW-PIB 150170070 in ADR-0041, stages of -10 cm (below the gauge zero, the catalog's example) to 329 cm (station_daily.csv); 6 to 161 cm at 150170070 |
-| `a` | $a$ | m3/s per cm^b | real | [0.0, inf), test bound high 1000000.0 (the discharge at a head of one cm cannot exceed the largest discharge of any river, below a million m3/s) | unstated | [0.003, 0.04]: Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics rating-curve and IMGW-PIB 150170070 in ADR-0041, the curves fitted to them with levels in cm: a 0.0049 to 0.035, b 1.28 to 3.02 (all the pairs of 150170070), H0 -25.2 to 52.6 cm |
-| `b` | $b$ | - | real | [0.0, inf), test bound high 20.0 (five times the largest exponent of a plausible curve (4, ADR-0041), three times the exponent of the curve of two relations at IMGW-PIB 150170070 (6.6)) | unstated | [1.2, 3.1]: Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics rating-curve and IMGW-PIB 150170070 in ADR-0041, the curves fitted to them with levels in cm: a 0.0049 to 0.035, b 1.28 to 3.02 (all the pairs of 150170070), H0 -25.2 to 52.6 cm |
-| `h0` | $H_0$ | cm | real | (-inf, inf), test bound low -10000.0 and high 10000.0 (100 m above or below a gauge's zero in cm: the stages of the largest rivers in flood range over a few tens of metres, so every stage of a gauge lies within) | unstated | [-30.0, 55.0]: Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics rating-curve and IMGW-PIB 150170070 in ADR-0041, the curves fitted to them with levels in cm: a 0.0049 to 0.035, b 1.28 to 3.02 (all the pairs of 150170070), H0 -25.2 to 52.6 cm |
+| `water_levels` | $H$ | cm | real_array | (-inf, inf), test bound low -10000.0 and high 10000.0 (100 m above or below a gauge's zero in cm: the stages of the largest rivers in flood range over a few tens of metres, so every stage of a gauge lies within) | unstated | [-10.0, 330.0]: Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics rating-curve and the gauge IMGW-PIB 150170070, stages of -10 cm (below the gauge zero, the catalog's example) to 329 cm (station_daily.csv); 6 to 161 cm at 150170070 |
+| `a` | $a$ | m3/s per cm^b | real | [0.0, inf), test bound high 1000000.0 (the discharge at a head of one cm cannot exceed the largest discharge of any river, below a million m3/s) | unstated | [0.003, 0.04]: Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics rating-curve and the gauge IMGW-PIB 150170070, the curves fitted to them with levels in cm: a 0.0049 to 0.035, b 1.28 to 3.02 (all the pairs of 150170070), H0 -25.2 to 52.6 cm |
+| `b` | $b$ | - | real | [0.0, inf), test bound high 20.0 (five times the largest exponent of a plausible curve (4), three times the exponent of the curve of two relations at IMGW-PIB 150170070 (6.6)) | unstated | [1.2, 3.1]: Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics rating-curve and the gauge IMGW-PIB 150170070, the curves fitted to them with levels in cm: a 0.0049 to 0.035, b 1.28 to 3.02 (all the pairs of 150170070), H0 -25.2 to 52.6 cm |
+| `h0` | $H_0$ | cm | real | (-inf, inf), test bound low -10000.0 and high 10000.0 (100 m above or below a gauge's zero in cm: the stages of the largest rivers in flood range over a few tens of metres, so every stage of a gauge lies within) | unstated | [-30.0, 55.0]: Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics rating-curve and the gauge IMGW-PIB 150170070, the curves fitted to them with levels in cm: a 0.0049 to 0.035, b 1.28 to 3.02 (all the pairs of 150170070), H0 -25.2 to 52.6 cm |
 
 **Constraints**
 
@@ -5243,7 +5244,7 @@ Plain text: `Q = a * (H - H0)**b for H > H0; Q = 0 for H <= H0`
 
 | Output | Unit | Kind | Physical range | Boundary tolerance |
 |---|---|---|---|---|
-| `discharge_m3s` | m3/s | real_array | [0.0, inf) | 4 ulp of the bound |
+| `discharge_m3_per_s` | m3/s | real_array | [0.0, inf) | 4 ulp of the bound |
 
 **Conventions (CMP-2.3)**
 
@@ -5268,7 +5269,7 @@ Plain text: `Q = a * (H - H0)**b for H > H0; Q = 0 for H <= H0`
 
 - units: homogeneous
 - monotonic: `water_levels` increasing, `a` increasing, `h0` decreasing
-- scaling `discharge`: inputs times 2^e (`a` e = 1.0) give outputs times 2^e (`discharge_m3s` e = 1.0)
+- scaling `discharge`: inputs times 2^e (`a` e = 1.0) give outputs times 2^e (`discharge_m3_per_s` e = 1.0)
 - limit `unit_head`: the discharge at a head of one unit is a (WMO's C)
 - limit `no_flow_at_or_below_zero_flow`: no discharge at and below H0, also for b = 0
 - limit `exact_decimal`: Q equals the curve evaluated at 50 decimal digits
@@ -5306,9 +5307,9 @@ Plain text: `(a, b, H0) minimise sum((Q_i - a * (H_i - H0)**b)**2) over a >= 0, 
 
 | Variable | Symbol | Unit | Kind | Physical range | Applicability | Typical range |
 |---|---|---|---|---|---|---|
-| `water_levels` | $H$ | cm | real_array | (-inf, inf), test bound low -10000.0 and high 10000.0 (100 m above or below a gauge's zero in cm: the stages of the largest rivers in flood range over a few tens of metres, so every stage of a gauge lies within) | unstated | [-10.0, 330.0]: Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics rating-curve and IMGW-PIB 150170070 in ADR-0041, stages of -10 cm (below the gauge zero, the catalog's example) to 329 cm (station_daily.csv); 6 to 161 cm at 150170070 |
-| `discharges_m3s` | $Q$ | m3/s | real_array | [0.0, inf), test bound high 1000000.0 (a million m3/s, above the largest flood discharge of any river (the Amazon's, a few hundred thousand m3/s)) | unstated | [0.5, 125.0]: Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics rating-curve and IMGW-PIB 150170070 in ADR-0041, discharges of 0.5 (the catalog's example) to 122.3 m3/s (station_daily.csv) |
-| `h0_initial` | $H_{0,start}$ | cm | real | (-inf, inf), test bound low -10000.0 and high 10000.0 (100 m above or below a gauge's zero in cm: the stages of the largest rivers in flood range over a few tens of metres, so every stage of a gauge lies within) | unstated | [-30.0, 60.0]: Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics rating-curve and IMGW-PIB 150170070 in ADR-0041, the starts of their fits: -23 (the catalog's example of stages below the gauge zero), 40 and 41.2 cm |
+| `water_levels` | $H$ | cm | real_array | (-inf, inf), test bound low -10000.0 and high 10000.0 (100 m above or below a gauge's zero in cm: the stages of the largest rivers in flood range over a few tens of metres, so every stage of a gauge lies within) | unstated | [-10.0, 330.0]: Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics rating-curve and the gauge IMGW-PIB 150170070, stages of -10 cm (below the gauge zero, the catalog's example) to 329 cm (station_daily.csv); 6 to 161 cm at 150170070 |
+| `discharges_m3_per_s` | $Q$ | m3/s | real_array | [0.0, inf), test bound high 1000000.0 (a million m3/s, above the largest flood discharge of any river (the Amazon's, a few hundred thousand m3/s)) | unstated | [0.5, 125.0]: Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics rating-curve and the gauge IMGW-PIB 150170070, discharges of 0.5 (the catalog's example) to 122.3 m3/s (station_daily.csv) |
+| `h0_initial` | $H_{0,start}$ | cm | real | (-inf, inf), test bound low -10000.0 and high 10000.0 (100 m above or below a gauge's zero in cm: the stages of the largest rivers in flood range over a few tens of metres, so every stage of a gauge lies within) | unstated | [-30.0, 60.0]: Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics rating-curve and the gauge IMGW-PIB 150170070, the starts of their fits: -23 (the catalog's example of stages below the gauge zero), 40 and 41.2 cm |
 
 **Constraints**
 
@@ -5341,7 +5342,7 @@ Plain text: `(a, b, H0) minimise sum((Q_i - a * (H_i - H0)**b)**2) over a >= 0, 
 **Conventions (CMP-2.3)**
 
 - least squares on Q, the arithmetic residuals of every pair weighted equally; WMO-No. 1044 (sect. 1.12.2) fits the straight line on logarithmic paper, log Q on log(H - H0), which gives another curve (the catalog's six gaugings: b = 1.640 on Q, 1.820 in logarithms)
-- bounds a >= 0, b from 0 to 100 (25 times the largest exponent of a plausible curve, ADR-0041) and H0 from 1024 ranges of the levels below the lowest level to 2^-30 of the levels' scale below it (the power of two that brings the largest |H| into [1/2, 1)), about 5e-7 cm for stages of a few metres; an end within 10^-3 of b's bound or within 10^-3 relative of H0's deepest bound is no minimum: the least squares of pairs whose discharge rises like an exponential of H (pairs of two ratings, a compound control) fall toward Q = C exp(k H), the limit of the curve as H0 goes to minus infinity and b to plus infinity, and reach the bounds
+- bounds a >= 0, b from 0 to 100 (25 times the largest exponent of a plausible curve) and H0 from 1024 ranges of the levels below the lowest level to 2^-30 of the levels' scale below it (the power of two that brings the largest |H| into [1/2, 1)), about 5e-7 cm for stages of a few metres; an end within 10^-3 of b's bound or within 10^-3 relative of H0's deepest bound is no minimum: the least squares of pairs whose discharge rises like an exponential of H (pairs of two ratings, a compound control) fall toward Q = C exp(k H), the limit of the curve as H0 goes to minus infinity and b to plus infinity, and reach the bounds
 - the search, on the levels and discharges divided exactly by the powers of two that bring their largest magnitudes into [1/2, 1) (the curve is scaled back, so levels in cm or m and discharges scaled by a power of two give the same curve): the trial values of H0 of WMO-No. 1044 (sect. 1.5.4), the bound, h0_initial and the range of the levels times 2^j below the lowest level for j = -20 to 10; at each the best b, a in closed form, on a grid of 0 to 8 by 0.25 and on by factors of 1.13 to 100, refined between the neighbours of its best point by SciPy's minimize_scalar (Brent's bounded method, xatol 1e-12); ln of the depth of H0 refined so between the neighbours of the best trial; then SciPy's curve_fit from that end, the trust region reflective method within the bounds with ftol, xtol and gtol of 1e-12 and at most 10,000 evaluations, whose end is kept where it is not higher
 - R2 = 1 - SS_res / SS_tot on Q; s the standard deviation of the residuals with n - 1 (numpy.std, ddof 1)
 - H, H0 and h0_initial in one unit of the levels (cm or m); a in m3/s per (unit of H)^b; Q in m3/s
@@ -5360,14 +5361,14 @@ Plain text: `(a, b, H0) minimise sum((Q_i - a * (H_i - H0)**b)**2) over a >= 0, 
 - `singular_at_bound`: the fractional power of a head at H0's bound below the lowest level: test_a_curve_at_its_bound_is_finite
 - `exp_overflow`: the power of the head at the levels' test bounds: test_levels_at_their_test_bounds_fit_or_are_refused
 - `unbounded_iteration`: the trial values of H0, the bounded grid of b and at most 10,000 evaluations of the trust region search: test_a_search_that_does_not_settle_is_refused (precondition least_squares_minimum)
-- `gap_propagation`: type cases water_levels-nan_element and discharges_m3s-nan_element: a gap is refused
+- `gap_propagation`: type cases water_levels-nan_element and discharges_m3_per_s-nan_element: a gap is refused
 - `many_small_terms`: test_many_pairs_keep_their_sums: 20,000 pairs against math.fsum
 - `moment_cancellation`: test_a_large_mean_discharge_keeps_r_squared: SS_tot of discharges near 1e6 against exact fractions
 
 **Properties (CMP-6.5)**
 
 - units: homogeneous
-- scaling `discharges`: inputs times 2^e (`discharges_m3s` e = 1.0) give outputs times 2^e (`a` e = 1.0, `std_residuals` e = 1.0)
+- scaling `discharges`: inputs times 2^e (`discharges_m3_per_s` e = 1.0) give outputs times 2^e (`a` e = 1.0, `std_residuals` e = 1.0)
 - limit `noise_free_power_law`: pairs of an exact power law give back its a, b and H0, with levels in cm and in m
 - limit `local_minimum`: no point a step of 1e-4 from the estimate has a smaller sum of squares
 - limit `zero_flow_below_the_levels`: H0 lies below every level of the pairs
@@ -5386,7 +5387,7 @@ None.
 **Tests by class (CMP §6):** oracles (CMP-6.2); frozen oracles (CMP-6.4); generated ranges and types (CMP-6.5); properties (CMP-6.5); numerical traps (CMP-6.6); statistical procedures (CMP-6.7).
 
 <a id="rating_curve_plausibility"></a>
-### Plausibility of a rating curve as the curve of one stage-discharge relation (Hydrolog's rule of ADR-0041)
+### Plausibility of a rating curve as the curve of one stage-discharge relation (Hydrolog's own rule)
 
 `hydrolog.hydrometrics.rating_curve.rating_curve_plausibility` · family `classification` · formula_version 1 · status **unreferenced** · mutation score not measured
 
@@ -5398,7 +5399,7 @@ Plain text: `b_out_of_range unless 1 <= b <= 4; h0_too_low if min(H) - H0 > max(
 
 **Sources**
 
-- Hydrolog ADR-0041 (2026). Implausible rating curves: flagged, not refused, docs/decisions/0041-implausible-rating-curves-flagged-not-refused.md, decision 1: b from 1 to 4, H0 below the lowest stage by at most the range of the stages; Hydrolog's own rule, published by no source (open)
+- Hydrolog (2026). Implausible rating curves: flagged, not refused, docs/decisions/0041-implausible-rating-curves-flagged-not-refused.md, decision 1: b from 1 to 4, H0 below the lowest stage by at most the range of the stages; Hydrolog's own rule, published by no source (open)
 - WMO (2010). Manual on Stream Gauging, Volume II: Computation of Discharge, WMO-No. 1044, Geneva, sect. 1.3, eq. 1.1, p. II.1-2: beta = 1.5 for a rectangular and 2.5 for a V-shaped section control; sect. 1.5.6, p. II.1-8: logarithmic ratings of section controls in natural channels almost always have a slope of 2 or greater, those of channel controls usually less than 2 (open) <https://library.wmo.int/idurl/4/32726>
 - WMO (2010). Manual on Stream Gauging, Volume II: Computation of Discharge, WMO-No. 1044, Geneva, sect. 1.5.6, fig. II.1.5, p. II.1-9: the rating of a real stream with section control throughout, e = 0.6 m, has a slope of about 4.3 below 1.4 m and 2.8 above 1.5 m (open) <https://library.wmo.int/idurl/4/32726>
 
@@ -5406,16 +5407,22 @@ Plain text: `b_out_of_range unless 1 <= b <= 4; h0_too_low if min(H) - H0 > max(
 
 | Variable | Symbol | Unit | Kind | Physical range | Applicability | Typical range |
 |---|---|---|---|---|---|---|
-| `water_levels` | $H$ | cm | real_array | (-inf, inf), test bound low -10000.0 and high 10000.0 (100 m above or below a gauge's zero in cm: the stages of the largest rivers in flood range over a few tens of metres, so every stage of a gauge lies within) | unstated | [-10.0, 330.0]: Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics rating-curve and IMGW-PIB 150170070 in ADR-0041, stages of -10 cm (below the gauge zero, the catalog's example) to 329 cm (station_daily.csv); 6 to 161 cm at 150170070 |
-| `b` | $b$ | - | real | [0.0, inf), test bound high 20.0 (five times the largest exponent of a plausible curve (4, ADR-0041), three times the exponent of the curve of two relations at IMGW-PIB 150170070 (6.6)) | unstated | [1.2, 3.1]: Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics rating-curve and IMGW-PIB 150170070 in ADR-0041, the curves fitted to them with levels in cm: a 0.0049 to 0.035, b 1.28 to 3.02 (all the pairs of 150170070), H0 -25.2 to 52.6 cm |
-| `h0` | $H_0$ | cm | real | (-inf, inf), test bound low -10000.0 and high 10000.0 (100 m above or below a gauge's zero in cm: the stages of the largest rivers in flood range over a few tens of metres, so every stage of a gauge lies within) | unstated | [-30.0, 55.0]: Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics rating-curve and IMGW-PIB 150170070 in ADR-0041, the curves fitted to them with levels in cm: a 0.0049 to 0.035, b 1.28 to 3.02 (all the pairs of 150170070), H0 -25.2 to 52.6 cm |
+| `water_levels` | $H$ | cm | real_array | (-inf, inf), test bound low -10000.0 and high 10000.0 (100 m above or below a gauge's zero in cm: the stages of the largest rivers in flood range over a few tens of metres, so every stage of a gauge lies within) | unstated | [-10.0, 330.0]: Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics rating-curve and the gauge IMGW-PIB 150170070, stages of -10 cm (below the gauge zero, the catalog's example) to 329 cm (station_daily.csv); 6 to 161 cm at 150170070 |
+| `b` | $b$ | - | real | [0.0, inf), test bound high 20.0 (five times the largest exponent of a plausible curve (4), three times the exponent of the curve of two relations at IMGW-PIB 150170070 (6.6)) | unstated | [1.2, 3.1]: Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics rating-curve and the gauge IMGW-PIB 150170070, the curves fitted to them with levels in cm: a 0.0049 to 0.035, b 1.28 to 3.02 (all the pairs of 150170070), H0 -25.2 to 52.6 cm |
+| `h0` | $H_0$ | cm | real | (-inf, inf), test bound low -10000.0 and high 10000.0 (100 m above or below a gauge's zero in cm: the stages of the largest rivers in flood range over a few tens of metres, so every stage of a gauge lies within) | unstated | [-30.0, 55.0]: Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics rating-curve and the gauge IMGW-PIB 150170070, the curves fitted to them with levels in cm: a 0.0049 to 0.035, b 1.28 to 3.02 (all the pairs of 150170070), H0 -25.2 to 52.6 cm |
+
+**Constraints**
+
+| Constraint | Class | Condition | Source |
+|---|---|---|---|
+| `zero_flow_below_a_level` | precondition | H0 < max(H): a curve that gives no discharge at any of the levels is not one of these pairs; a level at or below H0 may be an outlier | Hydrolog (2026). Implausible rating curves: flagged, not refused, docs/decisions/0041-implausible-rating-curves-flagged-not-refused.md, decision 1: b from 1 to 4, H0 below the lowest stage by at most the range of the stages; Hydrolog's own rule, published by no source |
 
 **Constants**
 
 | Constant | Symbol | Value | Unit | Source |
 |---|---|---|---|---|
-| `lowest_exponent` |  | 1.0 | - | Hydrolog ADR-0041 (2026). Implausible rating curves: flagged, not refused, docs/decisions/0041-implausible-rating-curves-flagged-not-refused.md, decision 1: b from 1 to 4, H0 below the lowest stage by at most the range of the stages; Hydrolog's own rule, published by no source |
-| `highest_exponent` |  | 4.0 | - | Hydrolog ADR-0041 (2026). Implausible rating curves: flagged, not refused, docs/decisions/0041-implausible-rating-curves-flagged-not-refused.md, decision 1: b from 1 to 4, H0 below the lowest stage by at most the range of the stages; Hydrolog's own rule, published by no source |
+| `lowest_exponent` |  | 1.0 | - | Hydrolog (2026). Implausible rating curves: flagged, not refused, docs/decisions/0041-implausible-rating-curves-flagged-not-refused.md, decision 1: b from 1 to 4, H0 below the lowest stage by at most the range of the stages; Hydrolog's own rule, published by no source |
+| `highest_exponent` |  | 4.0 | - | Hydrolog (2026). Implausible rating curves: flagged, not refused, docs/decisions/0041-implausible-rating-curves-flagged-not-refused.md, decision 1: b from 1 to 4, H0 below the lowest stage by at most the range of the stages; Hydrolog's own rule, published by no source |
 
 **Outputs**
 
@@ -5428,13 +5435,13 @@ Plain text: `b_out_of_range unless 1 <= b <= 4; h0_too_low if min(H) - H0 > max(
 
 - b from 1 to 4, bounds included: section controls 1.5 to 2.5 and 2 or more in natural channels, channel controls usually below 2 (WMO-No. 1044, pp. II.1-2 and II.1-8), compound sections and overbank flow left in; a real section control of slope 4.3 (fig. II.1.5) is flagged
 - H0 at most the range of the levels below the lowest level, bound included: Hydrolog's own bound; the levels are those of the pairs given to the fit, before outliers are removed
-- a verdict, not a refusal: the curve is still given (ADR-0041)
+- a verdict, not a refusal: the curve is still given
 
 **Assumptions**
 
 - a curve fitted to the pairs of two relations (a gauge zero moved, a channel changed within the period) has a steep b and an H0 far below every level
 
-**Validation:** none: a heuristic of Hydrolog (ADR-0041), checked against no observations; WMO-No. 1044 shows a real section control whose rating has a slope of about 4.3 below 1.4 m (fig. II.1.5, p. II.1-9), which the rule flags b_out_of_range
+**Validation:** none: a heuristic of Hydrolog, checked against no observations; WMO-No. 1044 shows a real section control whose rating has a slope of about 4.3 below 1.4 m (fig. II.1.5, p. II.1-9), which the rule flags b_out_of_range
 
 **Notices:** `unreferenced_formula`
 
@@ -5482,7 +5489,7 @@ Plain text: `D_i = 1 - sum(n_j, j < i) / sum(n), the share of the time at or abo
 
 | Variable | Symbol | Unit | Kind | Physical range | Applicability | Typical range |
 |---|---|---|---|---|---|---|
-| `bin_edges` | $e$ | cm | real_array | (-inf, inf), test bound low -10000.0 and high 10000.0 (100 m above or below a gauge's zero in cm: the stages of the largest rivers in flood range over a few tens of metres, so every stage of a gauge lies within) | unstated | [-10.0, 340.0]: Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics rating-curve and IMGW-PIB 150170070 in ADR-0041, stages of -10 cm (below the gauge zero, the catalog's example) to 329 cm (station_daily.csv); 6 to 161 cm at 150170070 |
+| `bin_edges` | $e$ | cm | real_array | (-inf, inf), test bound low -10000.0 and high 10000.0 (100 m above or below a gauge's zero in cm: the stages of the largest rivers in flood range over a few tens of metres, so every stage of a gauge lies within) | unstated | [-10.0, 340.0]: Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics rating-curve and the gauge IMGW-PIB 150170070, stages of -10 cm (below the gauge zero, the catalog's example) to 329 cm (station_daily.csv); 6 to 161 cm at 150170070 |
 | `counts` | $n$ | - | real_array | [0.0, inf), test bound high 1000000.0 (a million levels in a class, the hourly stages of more than a century) | unstated | [0.0, 820.0]: Hydrolog's water level data: tests/fixtures/station_daily.csv and the classes of 5 to 20 cm of the catalog's and the tests' examples, 1,811 daily stages of 45 to 329 cm: classes of 10 cm hold up to 483 levels, of 20 cm up to 815 |
 
 **Constraints**
@@ -5517,7 +5524,7 @@ Plain text: `D_i = 1 - sum(n_j, j < i) / sum(n), the share of the time at or abo
 - the upper limit is a class limit, so it is known to one class; classes of 10 cm are the source's, and 25 cm already change the curve (p. 81)
 - the chord ends at the highest stage of the record, so one extraordinary flood raises the upper limit; the source took 20 to 25 years (p. 96) and gives no least length
 - the source says low, medium and high stages (stany niskie, średnie, wysokie); the names NTW, STW and WTW are Hydrolog's
-- the classes and counts of spec water_level_frequency (Tier B), levels in cm or m
+- the classes and counts of the formula water_level_frequency, levels in cm or m
 
 **Assumptions**
 
@@ -5558,24 +5565,24 @@ None.
 
 | Formula | Function | Definition | Constants | Convention | Source |
 |---|---|---|---|---|---|
-| `depth_duration_interpolation` | `hydrolog.precipitation.hyetograph.EulerIIHyetograph.depth_mm` | the depth of a depth-duration curve at a duration between two of its points D_i <= D <= D_(i+1): h = h_i + (h_(i+1) - h_i) ln(D / D_i) / ln(D_(i+1) / D_i); a duration within 1e-9 of a point takes its depth; none outside the curve | – | linear in ln D (ADR-0042): it reproduces the itwh KOSTRA-DWD 2010R printouts of Göllheim to 0.07 mm from their depths printed to 0.1 mm, where linear in D misses by 0.16 mm; the DWA MDMS tool interpolates linearly in D and HEC-HMS in log-log; nothing is extrapolated | itwh KOSTRA-DWD 2010R 3.2.3, model rains of Göllheim (T = 5 a), Anhang III of a planning procedure of Rhineland-Palatinate, pp. 2-5 (storms of 15 to 90 min) against p. 6 (depths hN) |
+| `depth_duration_interpolation` | `hydrolog.precipitation.hyetograph.EulerIIHyetograph.depth_mm` | the depth of a depth-duration curve at a duration between two of its points D_i <= D <= D_(i+1): h = h_i + (h_(i+1) - h_i) ln(D / D_i) / ln(D_(i+1) / D_i); a duration within 1e-9 of a point takes its depth; none outside the curve | – | linear in ln D: it reproduces the itwh KOSTRA-DWD 2010R printouts of Göllheim to 0.07 mm from their depths printed to 0.1 mm, where linear in D misses by 0.16 mm; the DWA MDMS tool interpolates linearly in D and HEC-HMS in log-log; nothing is extrapolated | itwh KOSTRA-DWD 2010R 3.2.3, model rains of Göllheim (T = 5 a), Anhang III of a planning procedure of Rhineland-Palatinate, pp. 2-5 (storms of 15 to 90 min) against p. 6 (depths hN) |
 | `idw_grid_mean` | `hydrolog.precipitation.interpolation.areal_precipitation_idw` | the areal precipitation of a watershed as the arithmetic mean of the IDW estimates (idw_precipitation) at the points of a grid | – | the mean of the points is the mean over the watershed only for a regular grid of points inside it; every gauge is used at every point | Chow, V.T., Maidment, D.R. and Mays, L.W. (1988). Applied Hydrology. McGraw-Hill, New York, sec. 3.4, p. 79: an areal mean from values interpolated at grid points by the reciprocal-distance-squared method |
-| `weighted_cn` | `hydrolog.runoff.cn_lookup.calculate_weighted_cn` | CN_w = sum(A_j CN_j) / sum(A_j), the area-weighted mean CN of the parts | – | areas or shares in any one unit; a part of zero area counts nothing | USDA-NRCS (2004). National Engineering Handbook, Part 630 Hydrology, Chapter 10, example 10-4, p. 10-12 (also KZGW 2017 eq. 6.3) |
-| `hydrograph_volume` | `hydrolog.routing.hydrograph.Hydrograph.volume_m3` | the volume under the ordinates by the trapezoid rule: the step times the sum of the ordinates with the first and the last halved, in m3 | – | the discharge is linear between the ordinates; minutes to seconds by the units table | Hydrolog ADR-0008: routing conventions, docs/decisions/0008-routing-conventions.md, Hydrograph table, Balance and Stability |
-| `hydrograph_refinement` | `hydrolog.routing.hydrograph.Hydrograph.refined` | the hydrograph on a step divided into equal sub-steps, the new ordinates on the straight lines between the old ones | – | the old ordinates are kept exactly and the volume is unchanged; a scheme run on the sub-steps is read back at the original ordinates | Hydrolog ADR-0008: routing conventions, docs/decisions/0008-routing-conventions.md, Hydrograph table, Balance and Stability |
-| `hydrograph_extension` | `hydrolog.routing.hydrograph.Hydrograph.extended` | the hydrograph with steps added after its last ordinate, each holding the last value (or a given one) | – | the inflow after the record is its last value, as the tail of the routing assumes | Hydrolog ADR-0008: routing conventions, docs/decisions/0008-routing-conventions.md, Hydrograph table, Balance and Stability |
-| `routing_initial_state` | `hydrolog.routing.reach._initial_outflow` | the outflow at the first ordinate: the given initial outflow, else the first inflow ordinate; every sub-reach, pool or reservoir of the element starts at rest with it | – | a steady state at the start (HEC-HMS initialises a reach by its inflow); a given initial outflow is finite and not negative | Hydrolog ADR-0008: routing conventions, docs/decisions/0008-routing-conventions.md, Initial condition |
-| `routing_tail` | `hydrolog.routing.reach._settled` | the shortest extension of the time axis, the last inflow held, after which the outflow is within the tolerance of the final inflow (relative to the inflow peak, or to the first outflow when that is larger) and the water stored above its steady amount is within the tolerance of the inflow volume (or of the excess the element started with, when larger); at most ten times the inflow duration and at least the minimum of steps | tail_tolerance = 0.001 - (Hydrolog ADR-0008: routing conventions, 0.1 % of the peak); min_extension_steps = 100.0 - (Hydrolog ADR-0008: routing conventions, at least 100 steps) | the inflow after its last ordinate is its last value; an outflow that has not settled at the cap gives the warning tail_truncated | Hydrolog ADR-0008: routing conventions, docs/decisions/0008-routing-conventions.md, Tail |
-| `routing_volume_balance` | `hydrolog.routing.reach.RoutingResult.balance_error_m3` | the inflow volume over the extended axis (the last inflow held) minus the outflow volume minus the storage at the end plus the storage at the start, each volume by the trapezoid rule | – | zero to rounding for a recurrence on the original step; the sampling error of the trapezoid rule after sub-steps, the quadrature error of an exact kernel (cascade) or of an interpolated lag otherwise | Hydrolog ADR-0008: routing conventions, docs/decisions/0008-routing-conventions.md, Balance |
-| `muskingum_subreaches` | `hydrolog.routing.muskingum.subreach_window` | the whole numbers N of equal sub-reaches whose weights are non-negative on a step dt, ceil(2KX/dt) <= N <= floor(2K(1 - X)/dt), each end to 1e-9 of itself; MuskingumReach routes with N = K/dt rounded (a half up, at least 1), which lies in the window whenever a whole number does, and divides a step without a window into the fewest of 2 to 100 equal sub-steps that have one, the inflow linear between the ordinates | – | the travel time of a sub-reach is about one time step (HEC-HMS); a number of sub-reaches the caller gives is never changed: outside the window it is refused (unstable_timestep, ADR-0008) | US Army Corps of Engineers, Hydrologic Engineering Center. HEC-HMS Technical Reference Manual, Channel Flow: Muskingum Model, the number of subreaches: the travel time through a subreach approximately equal to the simulation time step |
+| `weighted_cn` | `hydrolog.runoff.cn_lookup.calculate_weighted_cn` | CN_w = sum(A_j CN_j) / sum(A_j), the area-weighted mean CN of the parts | – | areas or shares in any one unit; a part of zero area counts nothing; where the CN of the parts differ much the runoff of the mean CN is under or over the mean of their runoffs, by the size of the storm (NEH 630-10, p. 10-11 and example 10-5), which is the right one: compute such parts apart | USDA-NRCS (2004). National Engineering Handbook, Part 630 Hydrology, Chapter 10, example 10-4, p. 10-12 (also KZGW 2017 eq. 6.3) |
+| `hydrograph_volume` | `hydrolog.routing.hydrograph.Hydrograph.volume_m3` | the volume under the ordinates by the trapezoid rule: the step times the sum of the ordinates with the first and the last halved, in m3 | – | the discharge is linear between the ordinates; minutes to seconds by the units table | Hydrolog (2026): routing conventions, docs/decisions/0008-routing-conventions.md, Hydrograph table, Balance and Stability |
+| `hydrograph_refinement` | `hydrolog.routing.hydrograph.Hydrograph.refined` | the hydrograph on a step divided into equal sub-steps, the new ordinates on the straight lines between the old ones | – | the old ordinates are kept exactly and the volume is unchanged; a scheme run on the sub-steps is read back at the original ordinates | Hydrolog (2026): routing conventions, docs/decisions/0008-routing-conventions.md, Hydrograph table, Balance and Stability |
+| `hydrograph_extension` | `hydrolog.routing.hydrograph.Hydrograph.extended` | the hydrograph with steps added after its last ordinate, each holding the last value (or a given one) | – | the inflow after the record is its last value, as the tail of the routing assumes | Hydrolog (2026): routing conventions, docs/decisions/0008-routing-conventions.md, Hydrograph table, Balance and Stability |
+| `routing_initial_state` | `hydrolog.routing.reach._initial_outflow` | the outflow at the first ordinate: the given initial outflow, else the first inflow ordinate; every sub-reach, pool or reservoir of the element starts at rest with it | – | a steady state at the start (HEC-HMS initialises a reach by its inflow); a given initial outflow is finite and not negative | Hydrolog (2026): routing conventions, docs/decisions/0008-routing-conventions.md, Initial condition |
+| `routing_tail` | `hydrolog.routing.reach._settled` | the shortest extension of the time axis, the last inflow held, after which the outflow is within the tolerance of the final inflow (relative to the inflow peak, or to the first outflow when that is larger) and the water stored above its steady amount is within the tolerance of the inflow volume (or of the excess the element started with, when larger); at most ten times the inflow duration and at least the minimum of steps | tail_tolerance = 0.001 - (Hydrolog (2026): routing conventions, 0.1 % of the peak); min_extension_steps = 100.0 - (Hydrolog (2026): routing conventions, at least 100 steps) | the inflow after its last ordinate is its last value; an outflow that has not settled at the cap gives the warning tail_truncated | Hydrolog (2026): routing conventions, docs/decisions/0008-routing-conventions.md, Tail |
+| `routing_volume_balance` | `hydrolog.routing.reach.RoutingResult.balance_error_m3` | the inflow volume over the extended axis (the last inflow held) minus the outflow volume minus the storage at the end plus the storage at the start, each volume by the trapezoid rule | – | zero to rounding for a recurrence on the original step; the sampling error of the trapezoid rule after sub-steps, the quadrature error of an exact kernel (cascade) or of an interpolated lag otherwise | Hydrolog (2026): routing conventions, docs/decisions/0008-routing-conventions.md, Balance |
+| `muskingum_subreaches` | `hydrolog.routing.muskingum.subreach_window` | the whole numbers N of equal sub-reaches whose weights are non-negative on a step dt, ceil(2KX/dt) <= N <= floor(2K(1 - X)/dt), each end to 1e-9 of itself; MuskingumReach routes with N = K/dt rounded (a half up, at least 1), which lies in the window whenever a whole number does, and divides a step without a window into the fewest of 2 to 100 equal sub-steps that have one, the inflow linear between the ordinates | – | the travel time of a sub-reach is about one time step (HEC-HMS); a number of sub-reaches the caller gives is never changed: outside the window it is refused (unstable_timestep) | US Army Corps of Engineers, Hydrologic Engineering Center. HEC-HMS Technical Reference Manual, Channel Flow: Muskingum Model, the number of subreaches: the travel time through a subreach approximately equal to the simulation time step |
 | `cascade_time_scale` | `hydrolog.routing.cascade.CascadeReach` | the storage constant of one reservoir from the length L and the flood-wave celerity c of the reach, K = L / (n c): the travel time L / c is the mean delay n K of the cascade; L in km and c in m/s through the units table (1 km = 1000 m, 1 min = 60 s) | – | K is given directly or follows from L and c, never both (details.reason one_of); Kalinin and Milyukov take n as L over the characteristic length Q / (T S0 c) | Ponce, V.M. (online). Linear reservoirs and numerical diffusion, San Diego State University, the Kalinin-Milyukov method: n = L / L_c reservoirs of K = L_c / c in series |
 | `muskingum_cunge_rise` | `hydrolog.routing.cunge.rise_steps` | the steps from the last ordinate not above 5 % of the way from the base, the lowest inflow before the flood, to the highest inflow, to the first peak that rises at least half as much as the highest rise; a rise of 1 to 9 steps divides each step of a grid into ceil(10 / rise) equal sub-steps (at most 100), the inflow linear between the ordinates (notice timestep_refined) | – | NEH 630 re-interpolates the hydrograph to exactly 10 intervals on the rise; Hydrolog divides into whole sub-steps, 10 intervals or more, and keeps the original ordinates; its floods start at zero, where 5 % of the way from the base is its 5 percent of the peak: over a base flow the flood alone counts, and a rise within 5 % of the peak is none; the reservoirs of a reach without a grid are exact at any step and are not refined | USDA-NRCS (2014). National Engineering Handbook, Part 630 Hydrology, Chapter 17: Flood Routing (210-VI-NEH, Amendment 69, April 2014), Muskingum-Cunge method, step 1: at least 10 time intervals from the point of 5 percent of the peak on the rise to the peak, p. 17-32 |
-| `muskingum_cunge_grid` | `hydrolog.routing.cunge.MuskingumCungeReach._grid` | the reference discharge is the inflow peak unless one is given; the NRCS distance step dx_c = (c dt + D) / 2 with D = Q / (T S0 c) gives ceil(L / dx_c) steps, changed to the nearest number inside the window of non-negative weights \|c dt - D\| <= L / N <= c dt + D, each end to 1e-9 of itself (hydrolog.routing.formulas.cunge.distance_step_window); a step without a whole number in the window is divided into the fewest of 2 to 100 equal sub-steps that have one, the inflow linear between the ordinates (notices subreaches_adjusted, substeps_added); the notice accuracy_limit reports an NRCS grid whose Dg = D / dx exceeds exp(2.3 Cg) | – | one reference for every distance step, where WinTR-20 takes the peak at the upstream end of each; a grid with a negative weight, which NEH accepts (example 17-5), is replaced (ADR-0008); a grid that needs more than a million ordinates is refused (unstable_timestep) | USDA-NRCS (2014). National Engineering Handbook, Part 630 Hydrology, Chapter 17: Flood Routing (210-VI-NEH, Amendment 69, April 2014), steps 2 to 4 of the Muskingum-Cunge method and eqs. 17-21 and 17-36, pp. 17-32 to 17-33 |
-| `muskingum_cunge_fallback` | `hydrolog.routing.cunge._reservoirs` | a reach without a grid within 100 sub-steps is routed as n = L / D linear reservoirs (rounded a half up, at least 1) of K = L / (n c) through the cascade of CascadeReach (notice diffusion_dominated) | – | the n reservoirs, of mean n K and variance n K^2, keep the mean travel time L / c of the diffusion wave and, as nearly as a whole n can, its variance D L / c^2 = 2 mu L / c^3 with mu = Q / (2 T S0) (HEC-HMS TRM, Muskingum-Cunge model, eq. 5) | Hydrolog ADR-0026: a reach without a Muskingum-Cunge grid, linear reservoirs with a warning, not a refusal, Decision, points 1 and 2 (docs/decisions/0026-a-reach-without-a-muskingum-cunge-grid.md) |
-| `level_pool_substeps` | `hydrolog.routing.level_pool.timestep_limit_min` | the longest step a storage-outflow table allows a run, 2 min(dS/dO) / N over the segments from the state at rest under the lowest flow of the run to the first row that reaches its largest, in min (the precondition timestep_within_limit of the spec level_pool); LevelPoolReach divides a longer step into the fewest equal sub-steps that meet it, each end to 1e-9 of itself, the inflow linear between the ordinates, and reads the outflow back at the original ordinates (notice timestep_refined) | – | the rule per segment is stricter than NEH 630's for the whole curve, dt <= 2 S/O at every row (the working curve right of the line of equal values), which lets the outflow overshoot the inflow peak on a table whose slope changes sharply (ADR-0008); more than 100 sub-steps or more ordinates than the limit are refused (unstable_timestep), and so is a segment the run reaches without storage (working_curve) | USDA-NRCS (2014). National Engineering Handbook, Part 630 Hydrology, Chapter 17: Flood Routing (210-VI-NEH, Amendment 69, April 2014), pp. 17-10 to 17-11: negative outflows whenever dt > 2 S2/O2; a working curve left of the line of equal values is discarded and computed again with a smaller dt, which WinTR-20 adjusts internally |
-| `level_pool_initial_outflow` | `hydrolog.routing.level_pool.LevelPoolReach._initial` | the outflow the pools start at rest with: the run's initial outflow (routing_initial_state), taken at the end of the table when it lies beyond it by at most 1e-9 of the table's largest outflow (at least 1e-9 m3/s); further beyond, it is refused (initial_outflow_m3s, minimum or maximum) | – | the table covers the run, never an extrapolation; the beyond is rounding, not data | US Army Corps of Engineers, Hydrologic Engineering Center. HEC-HMS Technical Reference Manual, Channel Flow: Modified Puls Model, Required Parameters: the initial storage is computed from the initial outflow and the storage vs. discharge relationship |
+| `muskingum_cunge_grid` | `hydrolog.routing.cunge.MuskingumCungeReach._grid` | the reference discharge is the inflow peak unless one is given; the NRCS distance step dx_c = (c dt + D) / 2 with D = Q / (T S0 c) gives ceil(L / dx_c) steps, changed to the nearest number inside the window of non-negative weights \|c dt - D\| <= L / N <= c dt + D, each end to 1e-9 of itself (hydrolog.routing.formulas.cunge.distance_step_window); a step without a whole number in the window is divided into the fewest of 2 to 100 equal sub-steps that have one, the inflow linear between the ordinates (notices subreaches_adjusted, substeps_added); the notice accuracy_limit reports an NRCS grid whose Dg = D / dx exceeds exp(2.3 Cg) | – | one reference for every distance step, where WinTR-20 takes the peak at the upstream end of each; a grid with a negative weight, which NEH accepts (example 17-5), is replaced; a grid that needs more than a million ordinates is refused (unstable_timestep) | USDA-NRCS (2014). National Engineering Handbook, Part 630 Hydrology, Chapter 17: Flood Routing (210-VI-NEH, Amendment 69, April 2014), steps 2 to 4 of the Muskingum-Cunge method and eqs. 17-21 and 17-36, pp. 17-32 to 17-33 |
+| `muskingum_cunge_fallback` | `hydrolog.routing.cunge._reservoirs` | a reach without a grid within 100 sub-steps is routed as n = L / D linear reservoirs (rounded a half up, at least 1) of K = L / (n c) through the cascade of CascadeReach (notice diffusion_dominated) | – | the n reservoirs, of mean n K and variance n K^2, keep the mean travel time L / c of the diffusion wave and, as nearly as a whole n can, its variance D L / c^2 = 2 mu L / c^3 with mu = Q / (2 T S0) (HEC-HMS TRM, Muskingum-Cunge model, eq. 5) | Hydrolog (2026): a reach without a Muskingum-Cunge grid, linear reservoirs with a warning, not a refusal, Decision, points 1 and 2 (docs/decisions/0026-a-reach-without-a-muskingum-cunge-grid.md) |
+| `level_pool_substeps` | `hydrolog.routing.level_pool.timestep_limit_min` | the longest step a storage-outflow table allows a run, 2 min(dS/dO) / N over the segments from the state at rest under the lowest flow of the run to the first row that reaches its largest, in min (the precondition timestep_within_limit of the spec level_pool); LevelPoolReach divides a longer step into the fewest equal sub-steps that meet it, each end to 1e-9 of itself, the inflow linear between the ordinates, and reads the outflow back at the original ordinates (notice timestep_refined) | – | the rule per segment is stricter than NEH 630's for the whole curve, dt <= 2 S/O at every row (the working curve right of the line of equal values), which lets the outflow overshoot the inflow peak on a table whose slope changes sharply; more than 100 sub-steps or more ordinates than the limit are refused (unstable_timestep), and so is a segment the run reaches without storage (working_curve) | USDA-NRCS (2014). National Engineering Handbook, Part 630 Hydrology, Chapter 17: Flood Routing (210-VI-NEH, Amendment 69, April 2014), pp. 17-10 to 17-11: negative outflows whenever dt > 2 S2/O2; a working curve left of the line of equal values is discarded and computed again with a smaller dt, which WinTR-20 adjusts internally |
+| `level_pool_initial_outflow` | `hydrolog.routing.level_pool.LevelPoolReach._initial` | the outflow the pools start at rest with: the run's initial outflow (routing_initial_state), taken at the end of the table when it lies beyond it by at most 1e-9 of the table's largest outflow (at least 1e-9 m3/s); further beyond, it is refused (initial_outflow_m3_per_s, minimum or maximum) | – | the table covers the run, never an extrapolation; the beyond is rounding, not data | US Army Corps of Engineers, Hydrologic Engineering Center. HEC-HMS Technical Reference Manual, Channel Flow: Modified Puls Model, Required Parameters: the initial storage is computed from the initial outflow and the storage vs. discharge relationship |
 | `level_pool_stage` | `hydrolog.routing.level_pool._levels` | the stage of the last pool at every ordinate: the table's stage column at the pool's storage, linear between the rows; the peak stage and its time are its largest value and the first ordinate that has it, as the peak storage and its time are of the storage of all pools | – | the stage only reports, it does not enter the routing: for a reservoir (one pool) the level of the pool, for sub-reaches the level of the last | USDA-NRCS (2014). National Engineering Handbook, Part 630 Hydrology, Chapter 17: Flood Routing (210-VI-NEH, Amendment 69, April 2014), example 17-2, p. 17-25: the peak elevation and storage interpolated from the elevation-discharge and elevation-storage data of table 17-11 |
-| `junction_sum` | `hydrolog.routing.network._sum` | the hydrograph of a junction: the sum of its inflows ordinate by ordinate on the longest of their axes, a shorter one held at its last value | – | one time step and one start for every source of a network, no resampling; a hydrograph that ends above zero (a truncated outflow, the direct runoff of Nash's or Clark's unit hydrograph, a given series with a base flow) adds volume when it is held, which the notice junction_tail_held gives in m3 and in percent of the volume of the inflows above 0.1 % of it | Hydrolog's computation paths, section 3.9.7, and ADR-0008, docs/COMPUTATION_PATHS.md, Time axes: a junction holds a shorter hydrograph at its last value; one step, nothing resampled |
+| `junction_sum` | `hydrolog.routing.network._sum` | the hydrograph of a junction: the sum of its inflows ordinate by ordinate on the longest of their axes, a shorter one held at its last value | – | one time step and one start for every source of a network, no resampling; a hydrograph that ends above zero (a truncated outflow, the direct runoff of Nash's or Clark's unit hydrograph, a given series with a base flow) adds volume when it is held, which the notice junction_tail_held gives in m3 and in percent of the volume of the inflows above 0.1 % of it | Hydrolog's computation paths, section 3.9.7, docs/COMPUTATION_PATHS.md, Time axes: a junction holds a shorter hydrograph at its last value; one step, nothing resampled |
 | `mean_width` | `hydrolog.morphometry.geometric.WatershedGeometry.width_km` | W = A / L, the mean width of the watershed [km] | – | L as length_km of WatershedGeometry (the straight line or the longest flow path); Baścik's B divides by the valley length Lm | Baścik, M. (2006). Parametry fizjograficzne. In: Pociask-Karteczka, J. (ed.), Zlewnia. Właściwości i procesy. Wydawnictwo Uniwersytetu Jagiellońskiego, Kraków, pp. 21-34, p. 21: średnia szerokość zlewni B = A / Lm |
 | `midpoint_elevation` | `hydrolog.morphometry.terrain.TerrainAnalysis` | H_mean = (Hmin + Hmax) / 2, the mean elevation TerrainAnalysis assumes when none is given [m a.s.l.] | – | an approximation, with the notice mean_elevation_approximated where Hydrolog reports it; the area-weighted mean of the DEM (Baścik 2006, eq. 1.2.8, HypsometricCurve.mean_elevation) is to be preferred | Baścik, M. (2006). Parametry fizjograficzne. In: Pociask-Karteczka, J. (ed.), Zlewnia. Właściwości i procesy. Wydawnictwo Uniwersytetu Jagiellońskiego, Kraków, pp. 21-34, eq. (1.2.5): the mean elevation approximated by the mean of the highest and the lowest |
 | `hypsometric_curve` | `hydrolog.morphometry.hypsometry.HypsometricCurve.generate_curve` | relative heights h/H = (t - min) / (max - min) at n equally spaced thresholds t and the relative areas a/A of the cells at or above each | – | exceedance (area above), Strahler's percentage hypsometric curve; the first relative area is 1 | Strahler, A.N. (1952). Hypsometric (area-altitude) analysis of erosional topography. Geological Society of America Bulletin 63: 1117-1142, Fig. 3 and 'Integration of the hypsometric function': the integral is the area under the percentage hypsometric curve, relative area a/A above relative height h/H, over the unit square; the stages in the text with Fig. 7 (a copy of the article) |
@@ -5584,21 +5591,21 @@ None.
 | `streams_of_each_order` | `hydrolog.network.stream_order.StreamNetwork.get_statistics` | the number of Strahler streams of each order, their total and mean lengths [km] and the total length of the network [km] | – | a segment continues the stream of an upstream segment of its own order and begins one otherwise; the mean length is the total length of the order's segments over the number of its streams | Baścik, M. (2006). Parametry fizjograficzne. In: Pociask-Karteczka, J. (ed.), Zlewnia. Właściwości i procesy. Wydawnictwo Uniwersytetu Jagiellońskiego, Kraków, pp. 21-34, p. 28: Strahler's orders: a source stream is of order 1, two streams of order u form one of order u + 1, and where streams of different orders join, the stream below keeps the higher order |
 | `usda_texture_codes` | `hydrolog.soil.texture.classify_usda_texture_array` | the class of spec usda_texture, cell by cell, as its code 1-12 (TEXTURE_CLASSES) | – | a cell without soil data - zero total, a NaN or an infinite amount - gets the code of loam (4) as a placeholder, which classify_hsg masks as no data; a negative amount is refused | Soil Science Division Staff (2017). Soil Survey Manual. USDA Agriculture Handbook No. 18 (minor amendments February 2018). USDA-NRCS, Washington, DC, ch. 3, 'Definitions of Soil Texture Classes and Subclasses', pp. 122-124 (sands and loamy sands p. 122, sandy loams p. 123, loam to clay p. 124); the textural triangle, Fig. 3-7, p. 125 |
 | `texture_hsg_codes` | `hydrolog.soil.texture.texture_to_hsg_array` | the group of spec texture_hsg of each texture code, as the raster code 1-4 for A-D | – | texture code 0 (no data) gives 0; a code outside 0-12 is refused | USDA-NRCS (2009). National Engineering Handbook, Part 630 Hydrology, Chapter 7: Hydrologic Soil Groups (210-VI-NEH, January 2009), table 7-1, p. 7-4: the groups by the saturated hydraulic conductivity of the least transmissive layer; p. 7-2: the textures groups A to D 'typically' have, group B 'loamy sand or sandy loam', group C 'loam, silt loam, sandy clay loam, clay loam, and silty clay loam'; loam, silt loam or silt may be B 'if they are well aggregated, of low bulk density, or contain greater than 35 percent rock fragments' |
-| `hsg_of_amounts` | `hydrolog.soil.hsg.classify_hsg` | the group of spec texture_hsg of the class of spec usda_texture, cell by cell, as the raster code 1-4 for A-D | – | 0 (no data) for a cell with a NaN or infinite amount, an amount equal to its input's nodata tag, or all three amounts zero (the SoilGrids gap); a negative amount in a cell with data is refused | Kartograf ADR-025 (HSG from SoilGrids clay, sand and silt), ported to Hydrolog 0.8.0, raster codes uint8, 0 no data, 1-4 the groups A-D |
+| `hsg_of_amounts` | `hydrolog.soil.hsg.classify_hsg` | the group of spec texture_hsg of the class of spec usda_texture, cell by cell, as the raster code 1-4 for A-D | – | 0 (no data) for a cell with a NaN or infinite amount, an amount equal to its input's nodata tag, or all three amounts zero (the SoilGrids gap); a negative amount in a cell with data is refused | Kartograf (HSG from SoilGrids clay, sand and silt), ported to Hydrolog 0.8.0, raster codes uint8, 0 no data, 1-4 the groups A-D |
 | `low_flow_sequences` | `hydrolog.statistics.low_flows.LowFlowAnalysis.detect_sequences` | the flows laid on the calendar of their dates; the runs of days with a value below the threshold T, Q < T (threshold_runs, by default min_duration_days 5 and max_gap_days 4); per sequence its duration in calendar days (gap days included), the minimum and the mean of its days with a value, the deficit sum(max(T - Q, 0)) over its days with a value in the unit of the series times a day, its days without a value and whether the day before (after) it has no value; the sum of the deficits, the longest duration and the number of sequences | – | below is Q < T, as WMO-No. 1029 (p. 71) and the IMGW-PIB glossary (29, 'niższe od') say, not Q <= T of Yevjevich in Tokarczyk (2010, p. 33) or of lfstat; the deficit of a pooled sequence is the sum of the deficits of its runs, the excess of the days between them not subtracted (Fleig et al. 2006, eq. 2; WMO-No. 1029, eq. 8.1(b); lfstat's vbt, while lfstat's volume subtracts it); a day without a value adds no deficit and is a gap day; the defaults are NIŻÓWKA's minimum of 5 days and pooling across 3 days (Tokarczyk 2010, p. 34); any finite threshold, so a stage below its gauge's zero too | Fleig, A.K., Tallaksen, L.M., Hisdal, H. and Demuth, S. (2006). A global evaluation of streamflow drought characteristics. Hydrology and Earth System Sciences 10, 535-552, sect. 2.1, p. 539, eqs. (1) and (2): the full duration of a pooled drought runs from the first day of the first event to the last day of the last, the excess periods included, and its deficit volume is the sum of the pooled deficits |
 | `low_flow_deficit_volumes` | `hydrolog.operations.stats.stats_low_flow_sequences` | the deficit of a discharge series in m3/s as a volume, deficit_volume_m3 = deficit x 86,400 s/d [m3], of each sequence, of each hydrological year and of the period; None for a stage (parameter H); a sequence counts in the hydrological year of its first day, with its whole duration and deficit | day = 86400 s/d (BIPM (2019), The International System of Units (SI), 9th edition, version 4.01, Table 8, non-SI units accepted for use with the SI) | the day of 86,400 s (the SI's non-SI day, BIPM 2019, table 8, from the units table of nogat_formulas): the daily deficits [m3/s] times the days give m3, the deficit volume of WMO-No. 1029 (sect. 8.3 (c)(iii), 'the sum of the daily deficit flows multiplied by the duration in days'); Tokarczyk (2010, p. 34, eq. 1) sums (Q0 - Q_t) Δt with Δt a day | WMO (2008). Manual on Low-flow Estimation and Prediction, WMO-No. 1029, Operational Hydrology Report No. 50 (Gustard, A. and Demuth, S., eds.), sect. 8.2, pp. 71-72: a deficit starts when the flow goes below the threshold and ends as soon as it returns above it, with its duration, volume, minimum flow and time of occurrence; the IT method pools deficits that occur less than t_min days apart, d_pool = d_i + d_i+1 and v_pool = v_i + v_i+1 (eqs. 8.1) |
 | `runoff_volumes` | `hydrolog.statistics.volumes.runoff_volumes` | the volume of a day V = Q x 86,400 s [m3] for its mean discharge Q [m3/s]; the volume of a month and of a hydrological year: the sum of the volumes of its days with a value; complete: every day of it has a value; the mean annual volume over the complete years and the mean volume of each month (November to October) over its complete months; the cumulative volume of a year at the end of each of its days, and the mean of the cumulative volumes of the complete years over their first 365 days | day = 86400 s/d (BIPM (2019), The International System of Units (SI), 9th edition, version 4.01, Table 8, non-SI units accepted for use with the SI) | the day of 86,400 s (BIPM 2019, table 8, from the units table of nogat_formulas); the hydrological year 1 November - 31 October, named after the year of its end, 366 days when it holds 29 February; a day whose value is NaN or not finite, or whose date is absent, adds nothing and makes its month and year incomplete; the 366th day of a leap year is not in the mean cumulative volume; the dates increase strictly | IMGW-PIB, Słownik hydrologiczny (glossary of terms used in hydrological forecasts), entry 54 (rok hydrologiczny); BIPM (2019), The International System of Units (SI), 9th edition, table 8 (the day, d = 86 400 s), the hydrological year in Poland from 1 November (00:00 UTC) to 31 October (23:59 UTC); 1 d = 24 h = 86 400 s |
-| `baseflow_spans` | `hydrolog.statistics.baseflow.baseflow_separation` | the daily series is laid on a calendar of consecutive days (an absent date is a day without a value); each gapless span of at least 60 days is filtered on its own (spec lyne_hollick), reflected at both of its ends; a day of a shorter span has no baseflow; series_baseflow is the baseflow of each day of series_year, by default the last complete hydrological year | min_span_days = 60.0 d (Hydrolog's own rules, ADR-0031: Regime, seasonality, harmonics, Sen's slope and baseflow of a station, point 5: the filter on each gapless span of at least 60 days, a year's index from 300 days with a baseflow (no published source; Ladson et al. 2013 filter every segment longer than the 30 reflected values, sect. 2.1 and 2.4)) | spans of at least 60 days are Hydrolog's own rule; Ladson et al. (2013, sect. 2.4) filter every segment of non-missing values and their BFI.R every one longer than the 30 reflected values | Ladson, A.R., Brown, R., Neal, B. and Nathan, R. (2013). A standard approach to baseflow separation using the Lyne and Hollick filter. Australasian Journal of Water Resources 17(1), 25-34 (the authors' accepted manuscript), sect. 2.4, p. 9: 'Flow data should be divided into segments of non-missing values ... data should be reflected at each end of each segment' |
-| `baseflow_index_by_year` | `hydrolog.statistics.baseflow.baseflow_separation` | the baseflow index of the period and of each hydrological year (1 November - 31 October, named after its end) is the index (spec baseflow_index) of their days with a baseflow; a year needs 300 such days for an index of its own, and a year without flow on them has none (null); a period without flow on them is refused | min_year_days = 300.0 d (Hydrolog's own rules, ADR-0031: Regime, seasonality, harmonics, Sen's slope and baseflow of a station, point 5: the filter on each gapless span of at least 60 days, a year's index from 300 days with a baseflow (no published source; Ladson et al. 2013 filter every segment longer than the 30 reflected values, sect. 2.1 and 2.4)) | the ratio of the volumes over the days with a baseflow (Ladson et al., sect. 2.4; WMO-No. 1029, sect. 5.2), not BFI.R's mean of the spans' indices weighted by their lengths; 300 days a year is Hydrolog's own rule | WMO (2008). Manual on Low-flow Estimation and Prediction, Operational Hydrology Report No. 50, WMO-No. 1029, sect. 5.2, p. 44: 'Annual BFI values can be determined by summing up the base-flow and total-flow volume separately for each year' |
+| `baseflow_spans` | `hydrolog.statistics.baseflow.baseflow_separation` | the daily series is laid on a calendar of consecutive days (an absent date is a day without a value); each gapless span of at least 60 days is filtered on its own (spec lyne_hollick), reflected at both of its ends; a day of a shorter span has no baseflow; series_baseflow is the baseflow of each day of series_year, by default the last complete hydrological year | min_span_days = 60.0 d (Hydrolog's own rules (2026): regime, seasonality, harmonics, Sen's slope and baseflow of a station, point 5: the filter on each gapless span of at least 60 days, a year's index from 300 days with a baseflow (no published source; Ladson et al. 2013 filter every segment longer than the 30 reflected values, sect. 2.1 and 2.4)) | spans of at least 60 days are Hydrolog's own rule; Ladson et al. (2013, sect. 2.4) filter every segment of non-missing values and their BFI.R every one longer than the 30 reflected values | Ladson, A.R., Brown, R., Neal, B. and Nathan, R. (2013). A standard approach to baseflow separation using the Lyne and Hollick filter. Australasian Journal of Water Resources 17(1), 25-34 (the authors' accepted manuscript), sect. 2.4, p. 9: 'Flow data should be divided into segments of non-missing values ... data should be reflected at each end of each segment' |
+| `baseflow_index_by_year` | `hydrolog.statistics.baseflow.baseflow_separation` | the baseflow index of the period and of each hydrological year (1 November - 31 October, named after its end) is the index (spec baseflow_index) of their days with a baseflow; a year needs 300 such days for an index of its own, and a year without flow on them has none (null); a period without flow on them is refused | min_year_days = 300.0 d (Hydrolog's own rules (2026): regime, seasonality, harmonics, Sen's slope and baseflow of a station, point 5: the filter on each gapless span of at least 60 days, a year's index from 300 days with a baseflow (no published source; Ladson et al. 2013 filter every segment longer than the 30 reflected values, sect. 2.1 and 2.4)) | the ratio of the volumes over the days with a baseflow (Ladson et al., sect. 2.4; WMO-No. 1029, sect. 5.2), not BFI.R's mean of the spans' indices weighted by their lengths; 300 days a year is Hydrolog's own rule | WMO (2008). Manual on Low-flow Estimation and Prediction, Operational Hydrology Report No. 50, WMO-No. 1029, sect. 5.2, p. 44: 'Annual BFI values can be determined by summing up the base-flow and total-flow volume separately for each year' |
 | `recession_without_segment` | `hydrolog.statistics.baseflow.recession_constant` | the recession constant of a series (spec recession_constant) with k and the half-life null and no segments when the series has no recession segment | – | the recession of baseflow_separation is that of the whole daily calendar of the series, gaps included as ends of segments | WMO (2008). Manual on Low-flow Estimation and Prediction, Operational Hydrology Report No. 50, WMO-No. 1029, sect. 5.3, p. 45 |
-| `flow_regime_of_a_daily_series` | `hydrolog.statistics.regime.flow_regime` | The calendar month of each date; Pardé's coefficients, the spring share and Dynowska's type of the series (the specs parde_coefficients, spring_share, dynowska_regime_type), Walsh and Lawler's index of the monthly volumes (the means times the days of the month, February 28.25 days) and the first, last and number of the hydrological years with a value | february_days = 113/4 day (Hydrolog, ADR-0031 (2026), restated in ADR-0063, February of the mean year of 1901-2099, in which every fourth year is a leap year: 28 + 1/4 days, so the twelve months make 365.25 days; the other months have their days of a common year) | months of the Gregorian calendar; the lists from November to October; a day without a value (NaN) is left out; a hydrological year runs from November to October and is named after the year of its end (IMGW-PIB); the means are those of a period of whole years, in which every month counts as often, so a year without annual values (days_of_usable_years) is left out | Hydrolog, ADR-0031 (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/), point 1: the result of stats regime |
+| `flow_regime_of_a_daily_series` | `hydrolog.statistics.regime.flow_regime` | The calendar month of each date; Pardé's coefficients, the spring share and Dynowska's type of the series (the specs parde_coefficients, spring_share, dynowska_regime_type), Walsh and Lawler's index of the monthly volumes (the means times the days of the month, February 28.25 days) and the first, last and number of the hydrological years with a value | february_days = 113/4 day (Hydrolog (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/), February of the mean year of 1901-2099, in which every fourth year is a leap year: 28 + 1/4 days, so the twelve months make 365.25 days; the other months have their days of a common year) | months of the Gregorian calendar; the lists from November to October; a day without a value (NaN) is left out; a hydrological year runs from November to October and is named after the year of its end (IMGW-PIB); the means are those of a period of whole years, in which every month counts as often, so a year without annual values (days_of_usable_years) is left out | Hydrolog (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/), point 1: the result of stats regime |
 | `characteristic_first_degree` | `hydrolog.statistics.characteristic.calculate_characteristic_values` | The first degree of each hydrological year and of its half-years from a daily series: the minimum, mean and maximum of the days with a value, each extreme dated by the first day it occurs. | summer_first_month = 5 month (IMGW-PIB (2023). Rocznik Hydrologiczny 2022, pp. 5-8: WQ, SQ, NQ the largest, mean and smallest value of a month, of the half-years Zima XI-IV and Lato V-X and of the year Rok XI-X; WWQ, SWQ, SSQ, SNQ, NNQ of a period; 'Wartości ekstremalne opracowane zostały na podstawie wszystkich dostępnych pomiarów i obserwacji' (p. 7)) | Winter XI-IV, summer V-X, year XI-X. The extremes are those of the daily values, as a rule milder than IMGW-PIB's extremes of all observations (Kłodzko 2010: WQ 96.0 against 145 m3/s). A year without annual values (days_of_usable_years) is left out with its half-years: cut by the record (cut_years) or with too few days (short_years). A year with some days missing stays with the days it has, given in years_with_missing_days. IMGW-PIB publishes no characteristic of any of them. | IMGW-PIB (2023). Rocznik Hydrologiczny 2022, pp. 5-8: WQ, SQ, NQ the largest, mean and smallest value of a month, of the half-years Zima XI-IV and Lato V-X and of the year Rok XI-X; WWQ, SWQ, SSQ, SNQ, NNQ of a period; 'Wartości ekstremalne opracowane zostały na podstawie wszystkich dostępnych pomiarów i obserwacji' (p. 7) |
 | `characteristic_second_degree` | `hydrolog.statistics.characteristic.calculate_characteristic_values` | The second degree of the year and of each half-year: the highest (W), mean (S), median (Z) and lowest (N) over the years of the first-degree maxima, means and minima, each of the years that have it. WWQ and NNQ are the highest and the lowest value of the whole period, of all its days. | – | The yearbook (p. 6) calls WWW and NNW the largest and the smallest value in the period, and SWW, SSW and SNW means of the annual ones: a flood of a year left out happened and counts in WWQ, but that year has no annual maximum for SWQ. An extreme that lies in a year without the annual value (a cut or a short year, or one with one published half-year) is listed in partial_year_extremes. SWQ is the mean of the annual maxima, never of the pooled half-year maxima; the medians (ZWQ, ZSQ, ZNQ) and WSQ, NSQ, WNQ, NWQ follow the pattern of Byczkowski (1996, author-provided); W, S, N of a stage are WWW ... NNW and of water temperature WWT ... NNT. | IMGW-PIB (2023). Rocznik Hydrologiczny 2022, pp. 5-8: WQ, SQ, NQ the largest, mean and smallest value of a month, of the half-years Zima XI-IV and Lato V-X and of the year Rok XI-X; WWQ, SWQ, SSQ, SNQ, NNQ of a period; 'Wartości ekstremalne opracowane zostały na podstawie wszystkich dostępnych pomiarów i obserwacji' (p. 7) |
 | `characteristic_from_half_years` | `hydrolog.statistics.characteristic.characteristic_values_from_half_years` | The first degree from IMGW-PIB's published half-year characteristics: the half-years keep their minimum, mean and maximum with dates; the annual maximum is the larger of the half-year maxima and the annual minimum the smaller of the minima, with that half-year's date; the annual mean is the published one. | – | The winter value on a tie; an annual extreme with a half-year missing (a break in observations) is unknown; a year without any value is left out; the second degree as from a daily series, WWQ and NNQ from every half-year. | IMGW-PIB, public hydrological data: POLR_publiczne_format.txt (file of 2026-04-29), PLWSKP 13 winter half-year XI-IV, 14 summer half-year V-X, 15 year; PLWSKEX 1 minimum, 2 mean, 3 maximum; a value 99999.999 or NULL is a break in observations |
 | `half_year_annual_extremes` | `hydrolog.statistics.characteristic.annual_extremes_from_half_years` | The annual maxima (minima) of IMGW-PIB's half-year characteristics: the larger (smaller) of the winter and the summer value of each year that has both. | – | The winter value on a tie, dated from its half-year; a year with one half-year only is left out and named in incomplete_years. | IMGW-PIB, public hydrological data: POLR_publiczne_format.txt (file of 2026-04-29), PLWSKP 13 winter half-year XI-IV, 14 summer half-year V-X, 15 year; PLWSKEX 1 minimum, 2 mean, 3 maximum; a value 99999.999 or NULL is a break in observations |
 | `hydrological_day_of_year` | `hydrolog.statistics._hydrological_year.hydrological_day_of_year` | The day of a date in its hydrological year: the days since 1 November, plus one. | first_month = 11 month (IMGW-PIB, public hydrological data: hydrologia_info_ogolne.txt (file of 2020-06-23), 'rok hydrologiczny 2016 to okres od 1.11.2015 r. do 31.10.2016 r.'; 'półrocze zimowe odpowiada okresowi 1.11.2015-30.04.2016, natomiast półrocze letnie - okresowi 1.05.2016-31.10.2016') | 1 November is day 1 and 29 February day 121; from 1 March a leap year's days are one higher than a common year's (1 March is day 122 or 121, 31 October day 366 or 365): a day number names no calendar date. | IMGW-PIB, public hydrological data: hydrologia_info_ogolne.txt (file of 2020-06-23), 'rok hydrologiczny 2016 to okres od 1.11.2015 r. do 31.10.2016 r.'; 'półrocze zimowe odpowiada okresowi 1.11.2015-30.04.2016, natomiast półrocze letnie - okresowi 1.05.2016-31.10.2016' |
-| `daily_calendar` | `hydrolog.statistics._hydrological_year.on_daily_calendar` | Every day from the first to the last date of a series, with its value. | – | A day whose date is absent or whose value is NaN has no value (NaN); no value is filled in. | Hydrolog, ADR-0029: station analyses for Obserwator, docs/decisions/0029-station-analyses-for-obserwator.md: a day whose date is absent or whose value is empty has no value |
-| `days_of_usable_years` | `hydrolog.statistics._hydrological_year.days_of_usable_years` | The hydrological years of a daily series that have an annual minimum, mean and maximum: a value on at least min_year_days of their days, and not the year the record begins or ends inside (unless its first day is 1 November, its last 31 October). | min_year_days = 300 day (Hydrolog, ADR-0087: how complete a year must be to count, docs/decisions/0087-how-complete-a-year-must-be-to-count.md, points 1 and 2, after Statystyk's ADR-005 with the test on 40 complete records) | Statystyk's rule (usable_years). The record is the whole input, whatever years of it are asked for: the days a cut year lacks are a season, not a chance gap. The limit counts days, wherever in the year the missing ones lie. It is wider than those in use: 5 or 10 % of missing days (WMO-No. 1029, p. 27), no gap at all in IMGW-PIB's characteristics; KZGW (2017, pp. 6-9) has no rule for a year with missing days. 366 asks for every day. | Hydrolog, ADR-0087: how complete a year must be to count, docs/decisions/0087-how-complete-a-year-must-be-to-count.md, points 1 and 2, after Statystyk's ADR-005 with the test on 40 complete records |
+| `daily_calendar` | `hydrolog.statistics._hydrological_year.on_daily_calendar` | Every day from the first to the last date of a series, with its value. | – | A day whose date is absent or whose value is NaN has no value (NaN); no value is filled in. | Hydrolog (2026): station analyses for Obserwator, docs/decisions/0029-station-analyses-for-obserwator.md: a day whose date is absent or whose value is empty has no value |
+| `days_of_usable_years` | `hydrolog.statistics._hydrological_year.days_of_usable_years` | The hydrological years of a daily series that have an annual minimum, mean and maximum: a value on at least min_year_days of their days, and not the year the record begins or ends inside (unless its first day is 1 November, its last 31 October). | min_year_days = 300 day (Hydrolog (2026): how complete a year must be to count, docs/decisions/0087-how-complete-a-year-must-be-to-count.md, points 1 and 2, after Statystyk's rule with the test on 40 complete records) | Statystyk's rule (usable_years). The record is the whole input, whatever years of it are asked for: the days a cut year lacks are a season, not a chance gap. The limit counts days, wherever in the year the missing ones lie. It is wider than those in use: 5 or 10 % of missing days (WMO-No. 1029, p. 27), no gap at all in IMGW-PIB's characteristics; KZGW (2017, pp. 6-9) has no rule for a year with missing days. 366 asks for every day. | Hydrolog (2026): how complete a year must be to count, docs/decisions/0087-how-complete-a-year-must-be-to-count.md, points 1 and 2, after Statystyk's rule with the test on 40 complete records |
 | `water_level_frequency` | `hydrolog.hydrometrics.rating_curve.WaterLevelFrequency.frequency_distribution` | classes of bin_width whose limits are whole multiples of the width, from the multiple at or below the lowest level to the first one above the highest; the count of each class, its frequency 100 n_i / n %, the cumulative frequency from the lowest class and the duration D_i = 100 - the cumulative frequency below class i, the share of levels at or above its lower edge | – | classes [lower, upper); a level on a limit belongs to the class above it; whole multiples, as the whole decimetres of Pomianowski, Rybczyński and Wóycicki (1939, pp. 77-81), so the classes of levels in cm and in m are the same ones (widths 10 and 0.1); duration as the share equalled or exceeded | Searcy, J.K. (1959). Flow-duration curves. Manual of Hydrology: Part 2, Low-flow techniques. U.S. Geological Survey Water-Supply Paper 1542-A, p. 2: the percent of time a value was equalled or exceeded; p. 6: class intervals barely including the extremes of the record |
 | `rating_curve_start` | `hydrolog.hydrometrics.rating_curve.RatingCurve.fit` | without h0_initial the search starts at H0 = min(H) - max(1, 0.1 (max(H) - min(H))), below every level whatever their sign | start_fraction = 0.1 - (Hydrolog, docs/COMPUTATION_PATHS.md, sect. 3.8, the H0 starting point) | one unit of the levels at least (1 cm or 1 m), so the start depends on the unit; starts 0.1 to 1 range below the lowest level reached the same least squares in Hydrolog's benchmark of synthetic curves | Hydrolog, docs/COMPUTATION_PATHS.md, sect. 3.8, the H0 starting point (0.8.0); the R oracle (tests/oracles/rating_curve/r_rating_oracle.R) starts there too |
 | `rating_curve_outlier_screening` | `hydrolog.hydrometrics.rating_curve.RatingCurve.fit` | with remove_outliers, the pairs whose residual from the first fit exceeds outlier_std standard deviations of the residuals (n - 1) are left out and the curve is fitted again to the rest, once, when at least 3 remain | – | one pass, \|r\| > k s left out and \|r\| = k s kept; the start of the second fit is that of the first; Hydrolog's own rule, while WMO-No. 1044 (sect. 1.12.1) checks a gauging that departs from the curve by more than 5 per cent by a check measurement | WMO (2010). Manual on Stream Gauging, Volume II: Computation of Discharge, WMO-No. 1044, Geneva, sect. 1.12.1, pp. II.1-19 to II.1-20: a measurement that does not check the rating by 5 per cent is repeated |

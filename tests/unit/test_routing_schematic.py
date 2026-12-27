@@ -292,7 +292,7 @@ def test_the_values_of_a_node_are_those_of_the_result():
     for node in document["nodes"]:
         summary = result.nodes[node["id"]]
         assert node["type"] == summary.type
-        assert node["peak_m3s"] == summary.peak_m3s
+        assert node["peak_m3_per_s"] == summary.peak_m3_per_s
         assert node["time_to_peak_min"] == summary.time_to_peak_min
         assert node["volume_m3"] == summary.volume_m3
         assert node["parameters"] == [item.to_dict() for item in summary.parameters]
@@ -314,7 +314,7 @@ def test_without_a_result_a_node_carries_what_describe_says_and_no_values():
 
     assert document["has_result"] is False
     for node in document["nodes"]:
-        assert "peak_m3s" not in node
+        assert "peak_m3_per_s" not in node
         assert "notices" not in node
         described = network.node(node["id"]).describe()
         assert node["parameters"] == [item.to_dict() for item in described]
@@ -328,7 +328,7 @@ def test_without_a_result_a_node_carries_what_describe_says_and_no_values():
         for label in run["nodes"]
     }
     assert names["R_A"] < used["R_A"]
-    assert {"initial_outflow_m3s", "extend_min"} <= used["R_A"] - names["R_A"]
+    assert {"initial_outflow_m3_per_s", "extend_min"} <= used["R_A"] - names["R_A"]
 
 
 def test_the_picture_is_the_same_with_and_without_a_result():

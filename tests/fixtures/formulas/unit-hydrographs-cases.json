@@ -15,11 +15,11 @@
   },
   "expected": {
    "time_to_peak_min": 91.8,
-   "peak_discharge_m3s": 1.6220870784
+   "peak_discharge_m3_per_s": 1.6220870784
   },
   "printed_precision": {
    "time_to_peak_min": 0.6,
-   "peak_discharge_m3s": 0.00111483648
+   "peak_discharge_m3_per_s": 0.00111483648
   },
   "tolerance": {
    "rel": 0.0016,
@@ -53,11 +53,11 @@
   },
   "expected": {
    "time_to_peak_min": 240.0,
-   "peak_discharge_m3s": 0.62096391936
+   "peak_discharge_m3_per_s": 0.62096391936
   },
   "printed_precision": {
    "time_to_peak_min": 6.0,
-   "peak_discharge_m3s": 0.00111483648
+   "peak_discharge_m3_per_s": 0.00111483648
   },
   "tolerance": {
    "rel": 0.0016,
@@ -84,11 +84,11 @@
   },
   "expected": {
    "time_to_peak_min": 240.0,
-   "peak_discharge_m3s": 0.3511734912
+   "peak_discharge_m3_per_s": 0.3511734912
   },
   "printed_precision": {
    "time_to_peak_min": 6.0,
-   "peak_discharge_m3s": 0.00111483648
+   "peak_discharge_m3_per_s": 0.00111483648
   },
   "tolerance": {
    "rel": 0.0016,
@@ -115,11 +115,11 @@
   },
   "expected": {
    "time_to_peak_min": 60.0,
-   "peak_discharge_m3s": 1.10145844224
+   "peak_discharge_m3_per_s": 1.10145844224
   },
   "printed_precision": {
    "time_to_peak_min": 6.0,
-   "peak_discharge_m3s": 0.00111483648
+   "peak_discharge_m3_per_s": 0.00111483648
   },
   "tolerance": {
    "rel": 0.0016,
@@ -152,10 +152,10 @@
    "timestep_min": 12.0
   },
   "expected": {
-   "peak_discharge_m3s": 1.07916171264
+   "peak_discharge_m3_per_s": 1.07916171264
   },
   "printed_precision": {
-   "peak_discharge_m3s": 0.00111483648
+   "peak_discharge_m3_per_s": 0.00111483648
   },
   "tolerance": {
    "rel": 0.0016,
@@ -182,10 +182,10 @@
    "timestep_min": 48.0
   },
   "expected": {
-   "peak_discharge_m3s": 2.6979042816
+   "peak_discharge_m3_per_s": 2.6979042816
   },
   "printed_precision": {
-   "peak_discharge_m3s": 0.00111483648
+   "peak_discharge_m3_per_s": 0.00111483648
   },
   "tolerance": {
    "rel": 0.0016,
@@ -212,7 +212,7 @@
    "timestep_min": 18.0
   },
   "expected": {
-   "ordinates_m3s": [
+   "ordinates_m3_per_s": [
     0.0,
     0.1560771072,
     0.48941321472,
@@ -243,7 +243,7 @@
    ]
   },
   "printed_precision": {
-   "ordinates_m3s": 0.00111483648
+   "ordinates_m3_per_s": 0.00111483648
   },
   "tolerance": {
    "abs": 0.00891869184,
@@ -288,7 +288,7 @@
     4.826,
     2.286
    ],
-   "unit_hydrograph_m3s": [
+   "unit_hydrograph_m3_per_s": [
     0.0,
     0.1560771072,
     0.48941321472,
@@ -320,7 +320,7 @@
    "timestep_min": 18.0
   },
   "expected": {
-   "discharge_m3s": [
+   "discharge_m3_per_s": [
     0.0,
     0.0,
     0.481386392064,
@@ -368,12 +368,12 @@
     0.0,
     0.0
    ],
-   "peak_discharge_m3s": 66.7144905708,
+   "peak_discharge_m3_per_s": 66.7144905708,
    "time_to_peak_min": 378.0
   },
   "printed_precision": {
-   "discharge_m3s": 0.028316846592,
-   "peak_discharge_m3s": 0.028316846592
+   "discharge_m3_per_s": 0.028316846592,
+   "peak_discharge_m3_per_s": 0.028316846592
   },
   "tolerance": {
    "abs": 0.028316846592,
@@ -421,7 +421,7 @@
     4.79,
     1.89
    ],
-   "unit_hydrograph_m3s": [
+   "unit_hydrograph_m3_per_s": [
     0.0,
     0.528,
     0.771,
@@ -437,13 +437,13 @@
    "timestep_min": 60.0
   },
   "expected": {
-   "peak_discharge_m3s": 13.66,
+   "peak_discharge_m3_per_s": 13.66,
    "time_to_peak_min": 1320.0
   },
   "printed_precision": {
-   "peak_discharge_m3s": 0.01,
+   "peak_discharge_m3_per_s": 0.01,
    "effective_precip_mm": 0.01,
-   "unit_hydrograph_m3s": 0.001
+   "unit_hydrograph_m3_per_s": 0.001
   },
   "conventions": [
    "Q_t = sum_i h_i H_(t-i+1) (KZGW 2017 eq. 6.12), h_i the ordinate at the end of interval i, H_t the excess of interval t"
@@ -466,7 +466,7 @@
     1.6,
     2.1
    ],
-   "unit_hydrograph_m3s": [
+   "unit_hydrograph_m3_per_s": [
     0,
     0.57,
     1.371,
@@ -500,11 +500,11 @@
    "timestep_min": 30.0
   },
   "expected": {
-   "peak_discharge_m3s": 9.51,
+   "peak_discharge_m3_per_s": 9.51,
    "time_to_peak_min": 210.0
   },
   "printed_precision": {
-   "peak_discharge_m3s": 0.01
+   "peak_discharge_m3_per_s": 0.01
   },
   "conventions": [
    "Q_t = sum_i h_i H_(t-i+1) (KZGW 2017 eq. 6.12), h_i the ordinate at the end of interval i, H_t the excess of interval t"
@@ -532,8 +532,8 @@
    "lag_time_min": 399.0,
    "standard_duration_min": 72.6,
    "adjusted_lag_time_min": 396.0,
-   "standard_peak_discharge_m3s": 1.06,
-   "peak_discharge_m3s": 1.07
+   "standard_peak_discharge_m3_per_s": 1.06,
+   "peak_discharge_m3_per_s": 1.07
   },
   "printed_precision": {
    "area_km2": 0.1,
@@ -544,8 +544,8 @@
    "lag_time_min": 0.6,
    "standard_duration_min": 0.6,
    "adjusted_lag_time_min": 0.6,
-   "standard_peak_discharge_m3s": 0.01,
-   "peak_discharge_m3s": 0.01
+   "standard_peak_discharge_m3_per_s": 0.01,
+   "peak_discharge_m3_per_s": 0.01
   },
   "intermediate_rounding": [
    {
@@ -557,7 +557,7 @@
    {
     "step": "qp = 0.275 x 0.565 x 45.3 / 6.65 from tL rounded",
     "effect": {
-     "standard_peak_discharge_m3s": 0.0008
+     "standard_peak_discharge_m3_per_s": 0.0008
     }
    },
    {
@@ -569,7 +569,7 @@
    {
     "step": "qpR = 1.06 x 6.65 / 6.60 from qp, tL and tLR rounded",
     "effect": {
-     "peak_discharge_m3s": 0.0067
+     "peak_discharge_m3_per_s": 0.0067
     }
    }
   ],
@@ -628,16 +628,16 @@
   "inputs": {
    "area_km2": 45.3,
    "time_to_peak_min": 426.0,
-   "peak_discharge_m3s": 1.07,
+   "peak_discharge_m3_per_s": 1.07,
    "timestep_min": 60.0,
    "total_duration_min": 2640.0
   },
   "expected": {
-   "design_peak_m3s": 73.24,
+   "design_peak_m3_per_s": 73.24,
    "design_peak_time_min": 1560.0
   },
   "printed_precision": {
-   "design_peak_m3s": 0.01
+   "design_peak_m3_per_s": 0.01
   },
   "conventions": [
    "the design hydrograph is the convolution of the excess rainfall with the unit hydrograph (eq. 6.12); the peak tpR and qpR of the spec snyder for a rainfall of 1 h"
@@ -670,13 +670,13 @@
   },
   "expected": {
    "iuh_ordinates_per_min": [0.0, 0.00718333333333, 0.00505, 0.00228333333333, 0.00085, 0.000283333333333, 0.0001, 0.0000333333333333, 0.0000166666666667, 0.0, 0.0],
-   "ordinates_m3s": [0.0, 0.528, 0.771, 0.425, 0.175, 0.063, 0.021, 0.007, 0.002, 0.001, 0.0]
+   "ordinates_m3_per_s": [0.0, 0.528, 0.771, 0.425, 0.175, 0.063, 0.021, 0.007, 0.002, 0.001, 0.0]
   },
   "printed_precision": {
    "n": 0.01,
    "k_min": 0.6,
    "iuh_ordinates_per_min": 0.0000166666666667,
-   "ordinates_m3s": 0.001
+   "ordinates_m3_per_s": 0.001
   },
   "conventions": [
    "u_t in 1/h in the source, divided by 60 here; h_t = A / 3.6 x (1 / dt) int u over the step, in m3/s per mm (eq. 6.22), the ordinates of D = dt = 1 h",

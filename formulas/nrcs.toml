@@ -128,7 +128,7 @@ high = 81.4
 high_inclusive = true
 
 [variables.typical.source]
-citation = "Hydrograf ADR-0075 (2026-11-08), the CN of soil-cover complexes of the 223 catchments of the Hydroni run h07 (2,941 km2)"
+citation = "Hydrograf (2026), the CN of soil-cover complexes of the 223 catchments of the Hydroni run h07 (2,941 km2)"
 access = "open"
 locator = "Consequences: CN of AMC II 51.8 to 81.4, median 70.8"
 url = "https://github.com/Daldek/Hydrograf/blob/develop/docs/decisions/0075-cn-of-soil-cover-complexes.md"
@@ -136,7 +136,7 @@ url = "https://github.com/Daldek/Hydrograf/blob/develop/docs/decisions/0075-cn-o
 [[constants]]
 name = "tc_denominator"
 value = 1140.0
-unit = "ft^0.8 in^0.7 h^-1 %^0.5"
+unit = "ft^0.8 in^0.7 h^-1 %^-0.5"
 symbol = "1140"
 
 [constants.source]

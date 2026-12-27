@@ -23,8 +23,7 @@ from szkarpawa import (
     cite,
 )
 
-from hydrolog._field_names import PresentName
-from hydrolog._former_names import takes_former_names
+from hydrolog._field_names import FormerName
 from hydrolog.catalog.inputs import load_watershed
 from hydrolog.catalog.notices import notice
 from hydrolog.morphometry.watershed_params import WatershedParameters
@@ -82,7 +81,7 @@ _MODEL_OPTIONS: dict[str, dict[str, str]] = {
         "ct": "snyder_ct",
         "cp": "snyder_cp",
         "duration_min": "timestep_min",
-        "peak_discharge_m3s": "snyder_cp",
+        "peak_discharge_m3_per_s": "snyder_cp",
     },
 }
 
@@ -175,7 +174,7 @@ class HydrographGenerateResult(JsonResultMixin):
 
     Attributes
     ----------
-    peak_discharge_m3s : float
+    peak_discharge_m3_per_s : float
         Peak discharge [m3/s].
     time_to_peak_min : float
         Time of the peak from the start of the precipitation [min].
@@ -220,7 +219,7 @@ class HydrographGenerateResult(JsonResultMixin):
     uh_time_to_peak_min : float
         Time to peak of the unit hydrograph [min]. For the ``snyder`` model it is
         tpR of the unit hydrograph for the duration of the time step.
-    uh_peak_discharge_m3s_per_mm : float
+    uh_peak_discharge_m3_per_s_per_mm : float
         Peak of the unit hydrograph [m3/s per mm]: its largest ordinate for
         ``nash``, ``clark`` and ``snyder`` (for ``snyder`` the unit hydrograph is the
         one for the duration of the time step), and for ``scs`` the formula's qp of
@@ -231,7 +230,7 @@ class HydrographGenerateResult(JsonResultMixin):
         Time of the last ordinate of the hydrograph [min].
     times_min : numpy.ndarray
         Time of each discharge ordinate [min].
-    discharge_m3s : numpy.ndarray
+    discharge_m3_per_s : numpy.ndarray
         Direct runoff discharge [m3/s].
     precipitation_mm : numpy.ndarray
         Precipitation depth of each input step [mm].
@@ -241,10 +240,10 @@ class HydrographGenerateResult(JsonResultMixin):
         Time of each ordinate of the unit hydrograph [min]: 0, ``timestep_min``,
         2 ``timestep_min``... It is the unit hydrograph that the convolution used
         (for ``snyder`` the one for the duration of the time step).
-    uh_discharge_m3s_per_mm : numpy.ndarray
-        Ordinates of that unit hydrograph [m3/s per mm]: ``discharge_m3s`` is the
+    uh_discharge_m3_per_s_per_mm : numpy.ndarray
+        Ordinates of that unit hydrograph [m3/s per mm]: ``discharge_m3_per_s`` is the
         discrete convolution of ``effective_precipitation_mm`` with them. Their
-        largest value is ``uh_peak_discharge_m3s_per_mm`` for ``nash``, ``clark``
+        largest value is ``uh_peak_discharge_m3_per_s_per_mm`` for ``nash``, ``clark``
         and ``snyder``, at ``uh_time_to_peak_min`` for ``nash`` and ``clark``; the
         ``snyder`` time to peak tpR and the ``scs`` time to peak and peak are the
         formulas' values, which may fall between two ordinates (the ``scs`` qp then
@@ -252,7 +251,7 @@ class HydrographGenerateResult(JsonResultMixin):
         step was computed on sub-steps, notice ``uh_substeps``).
     """
 
-    peak_discharge_m3s: float
+    peak_discharge_m3_per_s: float
     time_to_peak_min: float
     total_volume_m3: float
     runoff_coefficient: float
@@ -273,24 +272,24 @@ class HydrographGenerateResult(JsonResultMixin):
     nash_estimation: str | None
     uh_parameters: dict[str, float]
     uh_time_to_peak_min: float
-    uh_peak_discharge_m3s_per_mm: float
+    uh_peak_discharge_m3_per_s_per_mm: float
     timestep_min: float
     duration_min: float
     times_min: NDArray[np.float64] = field(default_factory=lambda: np.empty(0))
-    discharge_m3s: NDArray[np.float64] = field(default_factory=lambda: np.empty(0))
+    discharge_m3_per_s: NDArray[np.float64] = field(default_factory=lambda: np.empty(0))
     precipitation_mm: NDArray[np.float64] = field(default_factory=lambda: np.empty(0))
     effective_precipitation_mm: NDArray[np.float64] = field(
         default_factory=lambda: np.empty(0)
     )
     uh_times_min: NDArray[np.float64] = field(default_factory=lambda: np.empty(0))
-    uh_discharge_m3s_per_mm: NDArray[np.float64] = field(
+    uh_discharge_m3_per_s_per_mm: NDArray[np.float64] = field(
         default_factory=lambda: np.empty(0)
     )
 
-    peak_discharge_m3_per_s = PresentName("peak_discharge_m3s")
-    uh_peak_discharge_m3_per_s_per_mm = PresentName("uh_peak_discharge_m3s_per_mm")
-    discharge_m3_per_s = PresentName("discharge_m3s")
-    uh_discharge_m3_per_s_per_mm = PresentName("uh_discharge_m3s_per_mm")
+    peak_discharge_m3s = FormerName("peak_discharge_m3_per_s")
+    uh_peak_discharge_m3s_per_mm = FormerName("uh_peak_discharge_m3_per_s_per_mm")
+    discharge_m3s = FormerName("discharge_m3_per_s")
+    uh_discharge_m3s_per_mm = FormerName("uh_discharge_m3_per_s_per_mm")
 
 
 def _uh_parameters(
@@ -397,7 +396,6 @@ def _public_uh_parameters(
     return {"tc_min": tc_min}
 
 
-@takes_former_names("hydrograph generate")
 def compute_hydrograph(
     *,
     watershed: dict[str, Any] | None = None,
@@ -670,7 +668,6 @@ def compute_hydrograph(
     )
 
 
-@takes_former_names("hydrograph generate")
 def hydrograph_generate(
     *,
     watershed: dict[str, Any] | None = None,
@@ -776,7 +773,7 @@ def hydrograph_generate(
         :meth:`~hydrolog.morphometry.WatershedParameters.nash_parameters` takes:
         the length L of the longest flow path (``flow_path_length_km``), the
         equal-area slope Jg of its profile (``flow_path_equal_area_slope_m_per_m``),
-        ``Lc_km``, ``manning_n``, ``urban_pct`` and ``forest_pct`` (0 when not
+        ``Lc_km``, ``manning_n``, ``urban_percent`` and ``forest_percent`` (0 when not
         set). The estimate is not checked against the
         typical ranges of given n and K; the area is checked against Lutz's.
     clark_r_min : float, optional
@@ -804,7 +801,7 @@ def hydrograph_generate(
         ``snyder_ct``), a non-standard ``ia_coefficient``, a duration that is not
         a multiple of the step, an unused tc. The result holds the ordinates of the
         unit hydrograph that was convolved (``uh_times_min``,
-        ``uh_discharge_m3s_per_mm``) next to the hydrograph, and with
+        ``uh_discharge_m3_per_s_per_mm``) next to the hydrograph, and with
         ``nash_estimation`` the estimated n and K in ``uh_parameters``.
 
     Raises
@@ -867,7 +864,7 @@ def hydrograph_generate(
     unit = generated.unit_hydrograph_result
     assert unit is not None  # HydrographGenerator.generate always sets it
     summary = HydrographGenerateResult(
-        peak_discharge_m3s=hydrograph.peak_discharge_m3s,
+        peak_discharge_m3_per_s=hydrograph.peak_discharge_m3_per_s,
         time_to_peak_min=hydrograph.time_to_peak_min,
         total_volume_m3=hydrograph.total_volume_m3,
         runoff_coefficient=generated.runoff_coefficient,
@@ -888,14 +885,16 @@ def hydrograph_generate(
         nash_estimation=run.nash_estimation,
         uh_parameters=_public_uh_parameters(run.uh_model, run.uh_params, run.tc_min),
         uh_time_to_peak_min=unit.time_to_peak_min,
-        uh_peak_discharge_m3s_per_mm=unit.peak_discharge_m3s,
+        uh_peak_discharge_m3_per_s_per_mm=unit.peak_discharge_m3_per_s,
         timestep_min=hydrograph.timestep_min,
         duration_min=hydrograph.duration_min,
         times_min=hydrograph.times_min,
-        discharge_m3s=hydrograph.discharge_m3s,
+        discharge_m3_per_s=hydrograph.discharge_m3_per_s,
         precipitation_mm=run.hyetograph.intensities_mm,
         effective_precipitation_mm=generated.effective_precip_mm,
         uh_times_min=np.asarray(unit.times_min, dtype=np.float64),
-        uh_discharge_m3s_per_mm=np.asarray(unit.ordinates_m3s, dtype=np.float64),
+        uh_discharge_m3_per_s_per_mm=np.asarray(
+            unit.ordinates_m3_per_s, dtype=np.float64
+        ),
     )
     return OperationOutput(summary, run.notices)

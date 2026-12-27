@@ -153,9 +153,9 @@ def _wrap(text: str) -> list[str]:
 def _label_lines(node: Mapping[str, Any]) -> list[tuple[str, float, bool]]:
     """Return the lines of the label of a node: its text and, with a result, values."""
     lines = [(part, _ID_SIZE, True) for part in _wrap(str(node["label"]["text"]))]
-    if "peak_m3s" in node:
+    if "peak_m3_per_s" in node:
         lines.append(
-            (f"Qp {_discharge(node['peak_m3s'])} m\u00b3/s", _VALUE_SIZE, False)
+            (f"Qp {_discharge(node['peak_m3_per_s'])} m\u00b3/s", _VALUE_SIZE, False)
         )
         lines.append((f"tp {node['time_to_peak_min']:g} min", _VALUE_SIZE, False))
         lines.append((f"V {_volume(node['volume_m3'])} m\u00b3", _VALUE_SIZE, False))
@@ -168,8 +168,8 @@ def _tooltip(node: Mapping[str, Any]) -> str:
     description = node.get("description")
     if description is not None:
         lines.append(str(description))
-    if "peak_m3s" in node:
-        peak = _discharge(node["peak_m3s"])
+    if "peak_m3_per_s" in node:
+        peak = _discharge(node["peak_m3_per_s"])
         lines.append(f"Qp {peak} m3/s at {node['time_to_peak_min']:g} min")
         lines.append(f"V {_volume(node['volume_m3'])} m3")
     for item in node["parameters"]:

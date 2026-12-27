@@ -66,7 +66,7 @@ def batch(calls: Path, **options: object) -> tuple[dict, list[dict]]:
 
 class TestBatch:
     def test_a_call_that_writes_a_file_is_refused(self, station):
-        hydrograph = {"times_min": [0, 10, 20, 30], "discharge_m3s": [0, 5, 2, 0]}
+        hydrograph = {"times_min": [0, 10, 20, 30], "discharge_m3_per_s": [0, 5, 2, 0]}
         path = write_calls(
             station,
             call("route lag", lag_min=10, output="routed.csv", **hydrograph),
@@ -77,7 +77,7 @@ class TestBatch:
         assert [item["status"] for item in envelope["items"]] == ["failed", "ok"]
         assert documents[0]["details"]["reason"] == "not_in_batch"
         assert not (station / "routed.csv").exists()
-        assert documents[1]["result"]["outflow_peak_m3s"] > 0
+        assert documents[1]["result"]["outflow_peak_m3_per_s"] > 0
 
 
 class TestHalfYearsInTheFrequencyCommands:
@@ -212,7 +212,7 @@ class TestHalfYearsInTheFrequencyCommands:
         assert from_file["status"] == "ok"
         assert from_file["inputs"]["half_year_file"] == str(path)
         assert inline["inputs"]["half_years"] == records
-        del from_file["inputs"], inline["inputs"]
+        del from_file["inputs"], from_file["provenance"], inline["inputs"]
         assert inline == from_file
 
     def test_a_flaw_of_inline_half_years_is_their_validation_error(self):

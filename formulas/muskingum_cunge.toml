@@ -8,7 +8,7 @@ status = "referenced"
 equation = "D = Q / (T S0 c), dx = L / N, K = dx / c, X = (1 - D / dx) / 2; in each of N distance steps in series O[t] = c0 I[t] + c1 I[t-1] + c2 O[t-1] with the Muskingum weights of K, X and dt; Cg = c dt / dx, Dg = D / dx = 1 - 2X and NEH's accuracy limit exp(2.3 Cg)"
 latex = "D = \\frac{Q}{T S_0 c},\\ \\Delta x = \\frac{L}{N},\\ K = \\frac{\\Delta x}{c},\\ X = \\frac{1}{2}\\left(1 - \\frac{D}{\\Delta x}\\right);\\quad O_t = c_0 I_t + c_1 I_{t-1} + c_2 O_{t-1};\\quad C_g = \\frac{c \\Delta t}{\\Delta x},\\ D_g = \\frac{D}{\\Delta x} = 1 - 2X"
 validation = "none: the sources compare the scheme with unsteady flow models, not with observations (NEH 630 examples 17-4 and 17-5 against HEC-RAS: peaks within 0.2 and 2.5 %); NRCS fitted its accuracy limit to 140 test routings (NEH 630 appendix 17B)"
-conventions = ["SI units: discharge in m3/s, time in min, the reach in km, the distance step and the diffusion length in m, the celerity in m/s, storage in m3", "the weights are named by what they multiply: c_current I[t], c_previous I[t-1], c_outflow O[t-1]; NEH 630 and HEC-HMS call them C2, C1 and C3", "one reference discharge, celerity and top width for every distance and time step, so the coefficients are constant: NRCS's WinTR-20 takes the peak at the upstream end of each distance step (NEH 630 example 17-5) and HEC-HMS recomputes the coefficients at every time and distance step (a variable-coefficient method, Ponce 1986): case mc_neh17_example17_5_reach", "X may be negative (NEH 630 example 17-4, X = -0.254); a grid with a negative weight, which NEH accepts (example 17-5, C1 = -0.187), is refused by the precondition nonnegative_weights (Hydrolog ADR-0008)", "within the window's slack a weight that rounding puts below zero is set to zero and the others are divided by their sum (hydrolog.routing._kernels.nonnegative_coefficients)", "Dg is computed as D / dx (NEH eq. 17-34), equal to 1 - 2X (eq. 17-35) to rounding; the accuracy limit exp(2.3 Cg) is capped at exp(700), above every Dg <= 1 + Cg of the window", "no lateral inflow: the term C4 q dx of HEC-HMS eq. 7 is zero", "only the given grid is routed: MuskingumCungeReach takes the inflow peak as the reference unless one is given, chooses N and the sub-steps of a step by NEH 630's rules inside the window, interpolates the inflow linearly between them and falls back to linear reservoirs where no grid exists (Tier B, ADR-0008, ADR-0026)"]
+conventions = ["SI units: discharge in m3/s, time in min, the reach in km, the distance step and the diffusion length in m, the celerity in m/s, storage in m3", "the weights are named by what they multiply: c_current I[t], c_previous I[t-1], c_outflow O[t-1]; NEH 630 and HEC-HMS call them C2, C1 and C3", "one reference discharge, celerity and top width for every distance and time step, so the coefficients are constant: NRCS's WinTR-20 takes the peak at the upstream end of each distance step (NEH 630 example 17-5) and HEC-HMS recomputes the coefficients at every time and distance step (a variable-coefficient method, Ponce 1986): case mc_neh17_example17_5_reach", "X may be negative (NEH 630 example 17-4, X = -0.254); a grid with a negative weight, which NEH accepts (example 17-5, C1 = -0.187), is refused by the precondition nonnegative_weights", "within the window's slack a weight that rounding puts below zero is set to zero and the others are divided by their sum (hydrolog.routing._kernels.nonnegative_coefficients)", "Dg is computed as D / dx (NEH eq. 17-34), equal to 1 - 2X (eq. 17-35) to rounding; the accuracy limit exp(2.3 Cg) is capped at exp(700), above every Dg <= 1 + Cg of the window", "no lateral inflow: the term C4 q dx of HEC-HMS eq. 7 is zero", "only the given grid is routed: MuskingumCungeReach takes the inflow peak as the reference unless one is given, chooses N and the sub-steps of a step by NEH 630's rules inside the window, interpolates the inflow linearly between them and falls back to linear reservoirs where no grid exists"]
 assumptions = ["the diffusion wave: the inertia terms of the momentum equation are neglected, and the convective diffusion equation is linearised at the reference discharge with c and mu = Q / (2 T S0) constant (HEC-HMS eqs. 1 to 5)", "a prismatic reach of one slope; no backwater"]
 notices = []
 reference_cases = ["tests/fixtures/formulas/muskingum-cunge-cases.json"]
@@ -19,18 +19,18 @@ units = "homogeneous"
 symmetries = []
 
 [properties.monotonic]
-inflow_m3s = 1
-initial_outflow_m3s = 1
+inflow_m3_per_s = 1
+initial_outflow_m3_per_s = 1
 
 [[properties.scalings]]
 name = "discharge"
 
 [properties.scalings.inputs]
-inflow_m3s = 1.0
-initial_outflow_m3s = 1.0
+inflow_m3_per_s = 1.0
+initial_outflow_m3_per_s = 1.0
 
 [properties.scalings.outputs]
-outflow_m3s = 1.0
+outflow_m3_per_s = 1.0
 storage_start_m3 = 1.0
 storage_end_m3 = 1.0
 storage_steady_m3 = 1.0
@@ -44,14 +44,14 @@ rel = 0.0
 name = "time"
 
 [properties.scalings.inputs]
-inflow_m3s = -1.0
+inflow_m3_per_s = -1.0
 timestep_min = 1.0
 celerity_m_per_s = -1.0
-reference_discharge_m3s = -1.0
-initial_outflow_m3s = -1.0
+reference_discharge_m3_per_s = -1.0
+initial_outflow_m3_per_s = -1.0
 
 [properties.scalings.outputs]
-outflow_m3s = -1.0
+outflow_m3_per_s = -1.0
 k_min = 1.0
 
 [properties.scalings.tolerance]
@@ -63,15 +63,15 @@ rel = 0.0
 name = "length"
 
 [properties.scalings.inputs]
-inflow_m3s = 3.0
+inflow_m3_per_s = 3.0
 length_km = 1.0
 celerity_m_per_s = 1.0
 top_width_m = 1.0
-reference_discharge_m3s = 3.0
-initial_outflow_m3s = 3.0
+reference_discharge_m3_per_s = 3.0
+initial_outflow_m3_per_s = 3.0
 
 [properties.scalings.outputs]
-outflow_m3s = 3.0
+outflow_m3_per_s = 3.0
 dx_m = 1.0
 storage_start_m3 = 3.0
 storage_end_m3 = 3.0
@@ -87,7 +87,7 @@ name = "discharge_per_width"
 
 [properties.scalings.inputs]
 top_width_m = 1.0
-reference_discharge_m3s = 1.0
+reference_discharge_m3_per_s = 1.0
 
 [properties.scalings.outputs]
 
@@ -147,7 +147,7 @@ citation = "Cunge, J.A. (1969). On the subject of a flood propagation computatio
 access = "author-provided"
 
 [[variables]]
-name = "inflow_m3s"
+name = "inflow_m3_per_s"
 symbol = "I_t"
 unit = "m3/s"
 kind = "real_array"
@@ -301,7 +301,7 @@ access = "open"
 locator = "10 to 200 m in the tests of the reach and of the networks (tests/unit/test_routing_cunge.py, tests/unit/test_operations_route_network.py); NEH 630 examples 17-4 and 17-5, 44.6 and 738.3 ft (13.6 and 225 m)"
 
 [[variables]]
-name = "reference_discharge_m3s"
+name = "reference_discharge_m3_per_s"
 symbol = "Q"
 unit = "m3/s"
 kind = "real"
@@ -351,7 +351,7 @@ access = "open"
 locator = "1 to 4 distance steps in the tests of the reach (tests/unit/test_routing_cunge.py); 1 and 2 in NEH 630 examples 17-4 and 17-5"
 
 [[variables]]
-name = "initial_outflow_m3s"
+name = "initial_outflow_m3_per_s"
 symbol = "O_0"
 unit = "m3/s"
 kind = "real"
@@ -381,7 +381,7 @@ class = "precondition"
 text = "|c dt - D| <= L / N <= c dt + D with D = Q / (T S0 c), each end to 1e-9 of itself: every weight is non-negative, so a non-negative inflow gives a non-negative outflow"
 
 [constraints.source]
-citation = "the signs of the numerators of the weights (Hydrolog ADR-0008); Ponce's form |C - D| <= 1 <= C + D"
+citation = "the signs of the numerators of the weights (Hydrolog's conventions of routing); Ponce's form |C - D| <= 1 <= C + D"
 access = "open"
 locator = "c_current >= 0 iff dx <= c dt + D, c_previous >= 0 iff dx >= D - c dt, c_outflow >= 0 iff dx >= c dt - D"
 
@@ -418,7 +418,7 @@ access = "open"
 locator = "the grid's scalars and the water it holds must be among them; exp(700), about 1.0e304, is one"
 
 [[outputs]]
-name = "outflow_m3s"
+name = "outflow_m3_per_s"
 unit = "m3/s"
 kind = "real_array"
 symbol = "O_t"
@@ -578,7 +578,7 @@ test = "the window |c dt - D| <= dx <= c dt + D: constraint nonnegative_weights 
 [[traps]]
 name = "gap_propagation"
 description = "A gap (NaN) that propagates through a sum, a convolution or a moving window."
-test = "type cases inflow_m3s-nan_element and inflow_m3s-inf_element: a gap is refused, the recurrence would carry it to every later ordinate"
+test = "type cases inflow_m3_per_s-nan_element and inflow_m3_per_s-inf_element: a gap is refused, the recurrence would carry it to every later ordinate"
 
 [[traps]]
 name = "many_small_terms"

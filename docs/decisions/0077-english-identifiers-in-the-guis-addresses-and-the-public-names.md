@@ -2,6 +2,8 @@
 
 - Status: accepted
 - Date: 2026-12-02
+- Amended by [ADR-0091](0091-the-present-field-names-are-written.md) (2026-12-24): `hietogram_type` of a network is refused,
+  with the present name.
 - Amended by [ADR-0089](0089-the-web-gui-leaves-hydrolog.md) (2026-12-24): the addresses and their aliases are
   Latarnik's to keep; the public names stay as decided
 - Amends: [ADR-0011](0011-public-testing-module.md) (the builders' names and keyword),

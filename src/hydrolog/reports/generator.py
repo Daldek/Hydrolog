@@ -335,7 +335,7 @@ class HydrologyReportGenerator:
         # 6. Convolution
         sections.append(
             self._build_convolution_section(
-                result, hyetograph, n_uh_steps=len(unit.ordinates_m3s)
+                result, hyetograph, n_uh_steps=len(unit.ordinates_m3_per_s)
             )
         )
 
@@ -460,7 +460,7 @@ class HydrologyReportGenerator:
         params: dict[str, Any] = dict(uh_params or {})
         section_tc_min = tc_min
         tp_min = unit.time_to_peak_min
-        qp_m3s = unit.peak_discharge_m3s
+        qp_m3_per_s = unit.peak_discharge_m3_per_s
         duration_min = getattr(unit, "duration_min", timestep_min)
 
         if isinstance(unit, UnitHydrographResult):
@@ -501,18 +501,18 @@ class HydrologyReportGenerator:
                 duration_min=unit.duration_min,
                 adjusted_lag_time_min=adjusted.adjusted_lag_time_min,
                 adjusted_tp_min=adjusted.time_to_peak_min,
-                adjusted_qp_m3s=adjusted.peak_discharge_m3s,
+                adjusted_qp_m3_per_s=adjusted.peak_discharge_m3_per_s,
             )
             tp_min = standard.time_to_peak_min
-            qp_m3s = standard.peak_discharge_m3s
+            qp_m3_per_s = standard.peak_discharge_m3_per_s
 
         return generate_uh_section(
             model=model,
             area_km2=area_km2,
             times_min=unit.times_min,
-            ordinates_m3s=unit.ordinates_m3s,
+            ordinates_m3_per_s=unit.ordinates_m3_per_s,
             time_to_peak_min=tp_min,
-            peak_discharge_m3s=qp_m3s,
+            peak_discharge_m3_per_s=qp_m3_per_s,
             model_params=params,
             tc_min=section_tc_min,
             duration_min=duration_min,
@@ -601,7 +601,7 @@ class HydrologyReportGenerator:
             "### 7.1 Charakterystyki",
             "",
             TableGenerator.hydrograph_results_table(
-                peak_discharge=hydrograph.peak_discharge_m3s,
+                peak_discharge=hydrograph.peak_discharge_m3_per_s,
                 time_to_peak=hydrograph.time_to_peak_min,
                 volume=hydrograph.total_volume_m3,
             ),
@@ -615,7 +615,7 @@ class HydrologyReportGenerator:
                     "",
                     TableGenerator.time_series_table(
                         times=hydrograph.times_min,
-                        values=hydrograph.discharge_m3s,
+                        values=hydrograph.discharge_m3_per_s,
                         time_header="Czas [min]",
                         value_header="Q [m³/s]",
                         max_rows=self.config.max_table_rows,

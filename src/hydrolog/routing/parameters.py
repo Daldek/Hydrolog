@@ -38,13 +38,13 @@ ParameterValue = float | int | str | bool
 _SUFFIXES: Final[tuple[tuple[str, str], ...]] = (
     ("_m_per_m", "m/m"),
     ("_m_per_s", "m/s"),
-    ("_m3s", "m3/s"),
+    ("_m3_per_s", "m3/s"),
     ("_km2", "km2"),
     ("_m3", "m3"),
     ("_mm", "mm"),
     ("_km", "km"),
     ("_min", "min"),
-    ("_pct", "%"),
+    ("_percent", "%"),
     ("_m", "m"),
 )
 """Ends of a name that give its unit, the longest first."""
@@ -66,7 +66,7 @@ def unit_of(name: str) -> str | None:
 
     Examples
     --------
-    >>> unit_of("reference_discharge_m3s"), unit_of("x")
+    >>> unit_of("reference_discharge_m3_per_s"), unit_of("x")
     ('m3/s', None)
     """
     for suffix, unit in _SUFFIXES:

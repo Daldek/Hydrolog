@@ -1,5 +1,7 @@
 """Tests for CN lookup module (TR-55 tables)."""
 
+import math
+
 import pytest
 
 from hydrolog.exceptions import InvalidParameterError
@@ -271,12 +273,6 @@ class TestCalculateWeightedCN:
             calculate_weighted_cn([(150, 100.0)])
         assert "CN must be 1-100" in str(exc_info.value)
 
-    def test_negative_area_raises(self):
-        """Test that negative area raises error."""
-        with pytest.raises(InvalidParameterError) as exc_info:
-            calculate_weighted_cn([(55, -10.0)])
-        assert "negative" in str(exc_info.value).lower()
-
     def test_zero_total_area_raises(self):
         """Test that zero total area raises error."""
         with pytest.raises(InvalidParameterError) as exc_info:
@@ -376,3 +372,9 @@ class TestCNTableConsistency:
                     except InvalidParameterError:
                         # Expected for invalid combinations
                         pass
+
+
+@pytest.mark.parametrize("area", [math.nan, math.inf, -1.0])
+def test_a_weighted_cn_refuses_an_area_that_is_no_amount(area):
+    with pytest.raises(InvalidParameterError):
+        calculate_weighted_cn([(70, 10.0), (80, area)])

@@ -20,12 +20,12 @@ from szkarpawa import Tool
 
 from hydrolog import __version__
 from hydrolog._attribution import Attribution
-from hydrolog._former_names import REMOVED_IN
 from hydrolog._guide import GUIDE
 from hydrolog._polish import ERROR_TEXTS_PL
 from hydrolog._ranges import TYPICAL_RANGES
 from hydrolog._render import RENDERERS, result_view
 from hydrolog.catalog.groups import GROUP_MODULES
+from hydrolog.catalog.labels import OPTION_LABELS
 from hydrolog.catalog.notices import NOTICES
 
 __all__ = ["TOOL"]
@@ -101,6 +101,7 @@ TOOL: Final = Tool(
     ),
     groups=GROUP_MODULES,
     notices=NOTICES,
+    option_labels=OPTION_LABELS,
     ranges=TYPICAL_RANGES,
     formula_modules=FORMULA_MODULES,
     attribution=Attribution.from_lines,
@@ -111,7 +112,6 @@ TOOL: Final = Tool(
     result_view=result_view,
     mcp_instructions=_PROVENANCE,
     public_modules=("hydrolog.testing",),
-    removed_in=REMOVED_IN,
     error_texts_pl=ERROR_TEXTS_PL,
 )
 """Hydrolog as a tool of Szkarpawa."""

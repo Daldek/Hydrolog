@@ -9,7 +9,7 @@
       "url": "https://user.engineering.uiowa.edu/~flood/handouts/EX-L27-Muskingum-soln.pdf"
     },
     "inputs": {
-      "inflow_m3s": [
+      "inflow_m3_per_s": [
         100.0,
         300.0,
         680.0,
@@ -25,10 +25,10 @@
       "k_min": 1200.0,
       "x": 0.25,
       "subreaches": 1,
-      "initial_outflow_m3s": 100.0
+      "initial_outflow_m3_per_s": 100.0
     },
     "expected": {
-      "outflow_m3s": [
+      "outflow_m3_per_s": [
         100.0,
         109.5,
         236.5,
@@ -45,7 +45,7 @@
       "c_outflow": 0.4286
     },
     "printed_precision": {
-      "outflow_m3s": 0.1,
+      "outflow_m3_per_s": 0.1,
       "c_current": 0.0001,
       "c_previous": 0.0001,
       "c_outflow": 0.0001
@@ -75,7 +75,7 @@
       "url": "https://archive.nptel.ac.in/content/storage2/courses/105101002/downloads/module5/p&b-lec4.pdf"
     },
     "inputs": {
-      "inflow_m3s": [
+      "inflow_m3_per_s": [
         93.0,
         137.0,
         208.0,
@@ -101,10 +101,10 @@
       "k_min": 138.0,
       "x": 0.15,
       "subreaches": 1,
-      "initial_outflow_m3s": 90.0
+      "initial_outflow_m3_per_s": 90.0
     },
     "expected": {
-      "outflow_m3s": [
+      "outflow_m3_per_s": [
         90.0,
         94.343,
         115.9171,
@@ -131,7 +131,7 @@
       "c_outflow": 0.5927
     },
     "printed_precision": {
-      "outflow_m3s": 0.0001,
+      "outflow_m3_per_s": 0.0001,
       "c_current": 0.0001,
       "c_previous": 0.0001,
       "c_outflow": 0.0001
@@ -140,13 +140,13 @@
       {
         "step": "C1 I[j+1] and C2 I[j] rounded to whole cfs before they are summed (0.0631 x 137 = 8.64 printed 9): at most 1 cfs per step, carried by C3 = 0.5927 with the gain 1 / (1 - 0.5927)",
         "effect": {
-          "outflow_m3s": 2.455
+          "outflow_m3_per_s": 2.455
         }
       },
       {
         "step": "the recurrence with the coefficients rounded to four decimals: at most 5e-5 times (2 x 691 + 642) cfs per step, with the same gain",
         "effect": {
-          "outflow_m3s": 0.248
+          "outflow_m3_per_s": 0.248
         }
       }
     ],

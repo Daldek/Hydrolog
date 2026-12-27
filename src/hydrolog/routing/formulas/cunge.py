@@ -126,7 +126,7 @@ class MuskingumCungeRoute:
 
     Attributes
     ----------
-    outflow_m3s : numpy.ndarray
+    outflow_m3_per_s : numpy.ndarray
         Outflow at the end of the reach at every inflow ordinate [m3/s].
     k_min : float
         Travel time ``K = L / c`` of the whole reach [min].
@@ -148,7 +148,7 @@ class MuskingumCungeRoute:
         What it would hold at rest under the last inflow ordinate, ``K I`` [m3].
     """
 
-    outflow_m3s: NDArray[np.float64]
+    outflow_m3_per_s: NDArray[np.float64]
     k_min: float
     x: float
     c_current: float
@@ -180,7 +180,7 @@ def distance_step_window(
     slope_m_per_m: float,
     celerity_m_per_s: float,
     top_width_m: float,
-    reference_discharge_m3s: float,
+    reference_discharge_m3_per_s: float,
 ) -> tuple[float, float]:
     """Return the least and the most distance steps whose weights are not negative.
 
@@ -204,7 +204,7 @@ def distance_step_window(
         Celerity of the flood wave at the reference discharge [m/s].
     top_width_m : float
         Width of the water surface at the reference discharge [m].
-    reference_discharge_m3s : float
+    reference_discharge_m3_per_s : float
         Reference discharge, in cubic metres per second.
 
     Returns
@@ -217,7 +217,7 @@ def distance_step_window(
     length = convert(length_km, "km", "m")
     wave = celerity_m_per_s * convert(timestep_min, "min", "s")
     diffusion = _diffusion_length(
-        slope_m_per_m, celerity_m_per_s, top_width_m, reference_discharge_m3s
+        slope_m_per_m, celerity_m_per_s, top_width_m, reference_discharge_m3_per_s
     )
     total, gap = wave + diffusion, abs(wave - diffusion)
     lowest = length / total * (1.0 - WINDOW_ROUNDING) if total > 0.0 else math.inf
@@ -254,7 +254,7 @@ def _grid(x: Values) -> _Grid:
         x.real("slope_m_per_m"),
         celerity,
         x.real("top_width_m"),
-        x.real("reference_discharge_m3s"),
+        x.real("reference_discharge_m3_per_s"),
     )
     with np.errstate(all="ignore"):
         dx = np.float64(convert(x.real("length_km"), "km", "m")) / count
@@ -278,7 +278,7 @@ def _in_window(x: Values) -> bool:
         x.real("slope_m_per_m"),
         x.real("celerity_m_per_s"),
         x.real("top_width_m"),
-        x.real("reference_discharge_m3s"),
+        x.real("reference_discharge_m3_per_s"),
     )
     return lowest <= x.integer("subreaches") <= highest
 
@@ -291,7 +291,9 @@ def _finite_grid(x: Values) -> bool:
     """
     grid = _grid(x)
     count = x.integer("subreaches")
-    peak = max(float(np.max(x.array("inflow_m3s"))), x.real("initial_outflow_m3s"))
+    peak = max(
+        float(np.max(x.array("inflow_m3_per_s"))), x.real("initial_outflow_m3_per_s")
+    )
     spread = count * (1.0 + 2.0 * abs(grid.x)) * peak
     held = convert(grid.k_step_min, "min", "s") * spread
     return all(
@@ -304,15 +306,15 @@ def _route(x: Values) -> dict[str, object]:
     grid = _grid(x)
     count = x.integer("subreaches")
     run = route_muskingum_cascade(
-        x.array("inflow_m3s"),
+        x.array("inflow_m3_per_s"),
         grid.k_step_min,
         grid.x,
         x.real("timestep_min"),
         count,
-        x.real("initial_outflow_m3s"),
+        x.real("initial_outflow_m3_per_s"),
     )
     return {
-        "outflow_m3s": run.outflow,
+        "outflow_m3_per_s": run.outflow,
         "k_min": grid.k_step_min * count,
         "x": grid.x,
         "c_current": run.weights[0],
@@ -335,8 +337,8 @@ def _volume_kept(x: Values, out: Values) -> float:
     and round to an absolute unit of 5e-324, not to a relative one.
     """
     step = x.real("timestep_min")
-    entered = volume_m3(x.array("inflow_m3s"), step)
-    left = volume_m3(out.array("outflow_m3s"), step)
+    entered = volume_m3(x.array("inflow_m3_per_s"), step)
+    left = volume_m3(out.array("outflow_m3_per_s"), step)
     start, end = out.real("storage_start_m3"), out.real("storage_end_m3")
     scale = max(entered, left, abs(start), abs(end), sys.float_info.min)
     return (entered - left - (end - start)) / scale
@@ -354,7 +356,7 @@ class _Reach:
     slope_m_per_m: float
     celerity_m_per_s: float
     top_width_m: float
-    reference_discharge_m3s: float
+    reference_discharge_m3_per_s: float
     subreaches: int
 
     def inputs(self) -> dict[str, object]:
@@ -367,7 +369,7 @@ class _Reach:
             self.slope_m_per_m,
             self.celerity_m_per_s,
             self.top_width_m,
-            self.reference_discharge_m3s,
+            self.reference_discharge_m3_per_s,
         )
 
 
@@ -420,7 +422,9 @@ def _exact(
     dx = Fraction(reach.length_km) * metres / count
     courant = celerity * Fraction(reach.timestep_min) * seconds / dx
     width_slope = Fraction(reach.top_width_m) * Fraction(reach.slope_m_per_m)
-    reynolds = Fraction(reach.reference_discharge_m3s) / (width_slope * celerity * dx)
+    reynolds = Fraction(reach.reference_discharge_m3_per_s) / (
+        width_slope * celerity * dx
+    )
     total = 1 + courant + reynolds
     current = (courant + reynolds - 1) / total
     previous = (1 + courant - reynolds) / total
@@ -446,11 +450,13 @@ def _exact(
 def _exact_recurrence(run: Callable[..., Values]) -> None:
     for values, initial, reach in _EXACT_POINTS:
         out = run(
-            inflow_m3s=list(values), initial_outflow_m3s=initial, **reach.inputs()
+            inflow_m3_per_s=list(values),
+            initial_outflow_m3_per_s=initial,
+            **reach.inputs(),
         )
         series, grid = _exact(values, initial, reach)
         assert_within(
-            out.array("outflow_m3s"),
+            out.array("outflow_m3_per_s"),
             [float(value) for value in series],
             rel=1e-13,
             abs=1e-12,
@@ -480,8 +486,10 @@ def _moments(run: Callable[..., Values]) -> None:
     for reach in _MOMENT_POINTS:
         impulse = np.zeros(600)
         impulse[1] = 1.0
-        out = run(inflow_m3s=impulse, initial_outflow_m3s=0.0, **reach.inputs())
-        series = out.array("outflow_m3s")
+        out = run(
+            inflow_m3_per_s=impulse, initial_outflow_m3_per_s=0.0, **reach.inputs()
+        )
+        series = out.array("outflow_m3_per_s")
         step = reach.timestep_min
         times = step * np.arange(series.size, dtype=np.float64)
         mass = float(np.sum(series))
@@ -504,9 +512,11 @@ def _moments(run: Callable[..., Values]) -> None:
 def _bounded(run: Callable[..., Values]) -> None:
     for values, initial, reach in _EXACT_POINTS:
         out = run(
-            inflow_m3s=list(values), initial_outflow_m3s=initial, **reach.inputs()
+            inflow_m3_per_s=list(values),
+            initial_outflow_m3_per_s=initial,
+            **reach.inputs(),
         )
-        series = out.array("outflow_m3s")
+        series = out.array("outflow_m3_per_s")
         low, high = min(*values, initial), max(*values, initial)
         slack = 4 * np.spacing(high)
         if not ((series >= low - slack).all() and (series <= high + slack).all()):
@@ -534,7 +544,11 @@ whose limit is capped."""
 
 def _inside_the_limit(run: Callable[..., Values]) -> None:
     for reach in _LIMIT_POINTS:
-        out = run(inflow_m3s=[0.0, 1.0, 0.0], initial_outflow_m3s=0.0, **reach.inputs())
+        out = run(
+            inflow_m3_per_s=[0.0, 1.0, 0.0],
+            initial_outflow_m3_per_s=0.0,
+            **reach.inputs(),
+        )
         reynolds = out.real("grid_reynolds_number")
         limit = out.real("grid_reynolds_limit")
         if not reynolds <= limit + 2.0 * WINDOW_ROUNDING:
@@ -563,8 +577,8 @@ _CUNGE = Source(
     access="author-provided",
 )
 _POSITIVITY = Source(
-    citation="the signs of the numerators of the weights (Hydrolog ADR-0008); "
-    "Ponce's form |C - D| <= 1 <= C + D",
+    citation="the signs of the numerators of the weights (Hydrolog's conventions of "
+    "routing); Ponce's form |C - D| <= 1 <= C + D",
     locator="c_current >= 0 iff dx <= c dt + D, c_previous >= 0 iff dx >= D - c dt, "
     "c_outflow >= 0 iff dx >= c dt - D",
 )
@@ -695,7 +709,7 @@ MUSKINGUM_CUNGE: Final = FormulaSpec(
             ),
         ),
         Variable(
-            name="reference_discharge_m3s",
+            name="reference_discharge_m3_per_s",
             symbol="Q",
             unit="m3/s",
             description="Reference discharge, at which the celerity and the top width "
@@ -851,19 +865,19 @@ MUSKINGUM_CUNGE: Final = FormulaSpec(
             satisfied={"subreaches": 2},
             violated={
                 "celerity_m_per_s": 1.0e-305,
-                "reference_discharge_m3s": 2.6e-304,
+                "reference_discharge_m3_per_s": 2.6e-304,
             },
         ),
     ),
     properties=Properties(
         units="homogeneous",
-        monotonic={"inflow_m3s": 1, "initial_outflow_m3s": 1},
+        monotonic={"inflow_m3_per_s": 1, "initial_outflow_m3_per_s": 1},
         scalings=(
             Scaling(
                 name="discharge",
-                inputs={"inflow_m3s": 1, "initial_outflow_m3s": 1},
+                inputs={"inflow_m3_per_s": 1, "initial_outflow_m3_per_s": 1},
                 outputs={
-                    "outflow_m3s": 1,
+                    "outflow_m3_per_s": 1,
                     "storage_start_m3": 1,
                     "storage_end_m3": 1,
                     "storage_steady_m3": 1,
@@ -873,27 +887,27 @@ MUSKINGUM_CUNGE: Final = FormulaSpec(
             Scaling(
                 name="time",
                 inputs={
-                    "inflow_m3s": -1,
+                    "inflow_m3_per_s": -1,
                     "timestep_min": 1,
                     "celerity_m_per_s": -1,
-                    "reference_discharge_m3s": -1,
-                    "initial_outflow_m3s": -1,
+                    "reference_discharge_m3_per_s": -1,
+                    "initial_outflow_m3_per_s": -1,
                 },
-                outputs={"outflow_m3s": -1, "k_min": 1},
+                outputs={"outflow_m3_per_s": -1, "k_min": 1},
                 tolerance=_EXACT_SCALING,
             ),
             Scaling(
                 name="length",
                 inputs={
-                    "inflow_m3s": 3,
+                    "inflow_m3_per_s": 3,
                     "length_km": 1,
                     "celerity_m_per_s": 1,
                     "top_width_m": 1,
-                    "reference_discharge_m3s": 3,
-                    "initial_outflow_m3s": 3,
+                    "reference_discharge_m3_per_s": 3,
+                    "initial_outflow_m3_per_s": 3,
                 },
                 outputs={
-                    "outflow_m3s": 3,
+                    "outflow_m3_per_s": 3,
                     "dx_m": 1,
                     "storage_start_m3": 3,
                     "storage_end_m3": 3,
@@ -903,7 +917,7 @@ MUSKINGUM_CUNGE: Final = FormulaSpec(
             ),
             Scaling(
                 name="discharge_per_width",
-                inputs={"top_width_m": 1, "reference_discharge_m3s": 1},
+                inputs={"top_width_m": 1, "reference_discharge_m3_per_s": 1},
                 outputs={},
                 tolerance=_EXACT_SCALING,
             ),
@@ -929,8 +943,8 @@ MUSKINGUM_CUNGE: Final = FormulaSpec(
                 name="steady_state",
                 text="an inflow equal to the initial outflow passes unchanged: the "
                 "weights sum to 1",
-                inputs={"inflow_m3s": [7.5] * 12, "initial_outflow_m3s": 7.5},
-                expected={"outflow_m3s": [7.5] * 12},
+                inputs={"inflow_m3_per_s": [7.5] * 12, "initial_outflow_m3_per_s": 7.5},
+                expected={"outflow_m3_per_s": [7.5] * 12},
                 tolerance=Tolerance(
                     rel=1e-15,
                     reason="the weights sum to 1 to rounding; each step rounds a "
@@ -993,7 +1007,7 @@ MUSKINGUM_CUNGE: Final = FormulaSpec(
         (
             "X may be negative (NEH 630 example 17-4, X = -0.254); a grid with a "
             "negative weight, which NEH accepts (example 17-5, C1 = -0.187), is "
-            "refused by the precondition nonnegative_weights (Hydrolog ADR-0008)"
+            "refused by the precondition nonnegative_weights"
         ),
         (
             "within the window's slack a weight that rounding puts below zero is set "
@@ -1011,7 +1025,7 @@ MUSKINGUM_CUNGE: Final = FormulaSpec(
             "as the reference unless one is given, chooses N and the sub-steps of a "
             "step by NEH 630's rules inside the window, interpolates the inflow "
             "linearly between them and falls back to linear reservoirs where no grid "
-            "exists (Tier B, ADR-0008, ADR-0026)"
+            "exists"
         ),
     ),
     assumptions=(
@@ -1031,9 +1045,9 @@ MUSKINGUM_CUNGE: Final = FormulaSpec(
         "stability_bound": "the window |c dt - D| <= dx <= c dt + D: constraint "
         "nonnegative_weights with its satisfied, boundary and violated points, and "
         "test_a_border_of_the_window_rounds_to_zero_weights",
-        "gap_propagation": "type cases inflow_m3s-nan_element and "
-        "inflow_m3s-inf_element: a gap is refused, the recurrence would carry it to "
-        "every later ordinate",
+        "gap_propagation": "type cases inflow_m3_per_s-nan_element and "
+        "inflow_m3_per_s-inf_element: a gap is refused, the recurrence would carry it "
+        "to every later ordinate",
         "many_small_terms": "test_a_long_steady_inflow_stays_steady: 200,000 "
         "ordinates of a constant inflow stay constant to 1e-14",
     },
@@ -1060,7 +1074,7 @@ MUSKINGUM_CUNGE: Final = FormulaSpec(
         "slope_m_per_m": 0.001,
         "celerity_m_per_s": 1.0,
         "top_width_m": 20.0,
-        "reference_discharge_m3s": 20.0,
+        "reference_discharge_m3_per_s": 20.0,
         "subreaches": 2,
     },
 )
@@ -1070,15 +1084,15 @@ SPECS: Final[tuple[FormulaSpec, ...]] = (MUSKINGUM_CUNGE,)
 
 
 def muskingum_cunge_route(
-    inflow_m3s: NDArray[np.float64] | Sequence[float],
+    inflow_m3_per_s: NDArray[np.float64] | Sequence[float],
     timestep_min: float,
     length_km: float,
     slope_m_per_m: float,
     celerity_m_per_s: float,
     top_width_m: float,
-    reference_discharge_m3s: float,
+    reference_discharge_m3_per_s: float,
     subreaches: int,
-    initial_outflow_m3s: float,
+    initial_outflow_m3_per_s: float,
 ) -> MuskingumCungeRoute:
     """Route a hydrograph by Muskingum-Cunge on a given grid, spec muskingum_cunge.
 
@@ -1119,19 +1133,19 @@ def muskingum_cunge_route(
     """
     values = checked_inputs(
         MUSKINGUM_CUNGE,
-        inflow_m3s=inflow_m3s,
+        inflow_m3_per_s=inflow_m3_per_s,
         timestep_min=timestep_min,
         length_km=length_km,
         slope_m_per_m=slope_m_per_m,
         celerity_m_per_s=celerity_m_per_s,
         top_width_m=top_width_m,
-        reference_discharge_m3s=reference_discharge_m3s,
+        reference_discharge_m3_per_s=reference_discharge_m3_per_s,
         subreaches=subreaches,
-        initial_outflow_m3s=initial_outflow_m3s,
+        initial_outflow_m3_per_s=initial_outflow_m3_per_s,
     )
     out = checked_outputs(MUSKINGUM_CUNGE, _route(values))
     return MuskingumCungeRoute(
-        outflow_m3s=out.array("outflow_m3s"),
+        outflow_m3_per_s=out.array("outflow_m3_per_s"),
         k_min=out.real("k_min"),
         x=out.real("x"),
         c_current=out.real("c_current"),

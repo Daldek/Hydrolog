@@ -96,7 +96,7 @@ class TestResult:
         assert isinstance(result, RouteResult)
         assert result.times_min.tolist() == [i * 10.0 for i in range(11)]
         np.testing.assert_allclose(
-            result.outflow_m3s,
+            result.outflow_m3_per_s,
             [0.0, 0.0, 0.0, 5.0, 25.0, 65.0, 75.0, 45.0, 20.0, 5.0, 0.0],
             atol=1e-12,
         )
@@ -110,12 +110,15 @@ class TestResult:
         assert result.parameters == {"lag_min": 25.0, "lag_steps": 2.5}
         assert result.timestep_min == 10.0
         assert result.extension_min == 30.0
-        assert (result.inflow_peak_m3s, result.inflow_time_to_peak_min) == (90.0, 30.0)
-        assert (result.outflow_peak_m3s, result.outflow_time_to_peak_min) == (
+        assert (result.inflow_peak_m3_per_s, result.inflow_time_to_peak_min) == (
+            90.0,
+            30.0,
+        )
+        assert (result.outflow_peak_m3_per_s, result.outflow_time_to_peak_min) == (
             75.0,
             60.0,
         )
-        assert result.peak_attenuation_pct == pytest.approx(100.0 * 15.0 / 90.0)
+        assert result.peak_attenuation_percent == pytest.approx(100.0 * 15.0 / 90.0)
         assert result.peak_delay_min == 30.0
         assert result.inflow_volume_m3 == pytest.approx(144000.0)
         assert result.outflow_volume_m3 == pytest.approx(144000.0)
@@ -134,8 +137,8 @@ class TestResult:
         result = run(initial_outflow_m3_per_s=5.0, extend_min=0.0).result
 
         assert result.extension_min == 0.0
-        assert result.outflow_m3s[0] == 5.0
-        assert len(result.outflow_m3s) == len(FLOOD)
+        assert result.outflow_m3_per_s[0] == 5.0
+        assert len(result.outflow_m3_per_s) == len(FLOOD)
 
     def test_a_file_input_gives_the_same_result_as_the_inline_lists(self):
         from_file = route_lag(lag_min=30.0, input_file=FLOOD_INFLOW).result
@@ -143,7 +146,7 @@ class TestResult:
         inline_lists = route_lag(
             lag_min=30.0,
             times_min=hydrograph.times_min.tolist(),
-            discharge_m3_per_s=hydrograph.discharge_m3s.tolist(),
+            discharge_m3_per_s=hydrograph.discharge_m3_per_s.tolist(),
         ).result
 
         assert from_file.to_dict() == inline_lists.to_dict()
@@ -159,7 +162,9 @@ class TestResult:
 
     def test_a_bad_file_is_a_data_error(self, tmp_path):
         path = tmp_path / "bad.csv"
-        path.write_text("time_min,discharge_m3s\n0,1\n10,2\n25,3\n", encoding="utf-8")
+        path.write_text(
+            "time_min,discharge_m3_per_s\n0,1\n10,2\n25,3\n", encoding="utf-8"
+        )
 
         with pytest.raises(InputDataError) as caught:
             route_lag(lag_min=10.0, input_file=path)
@@ -174,13 +179,12 @@ class TestOutputFile:
         output = run(output=target)
 
         expected = LagReach(25.0).route(Hydrograph(TIMES, FLOOD)).outflow
-        assert target.read_text(encoding="utf-8") == expected.to_table()
-        assert b"\r" not in target.read_bytes()
+        assert target.read_bytes() == expected.to_table().encode()
         assert output.files == (target,)
         assert output.replaced == ()
         assert output.result.times_min is None
-        assert output.result.outflow_m3s is None
-        assert output.result.outflow_peak_m3s == 75.0
+        assert output.result.outflow_m3_per_s is None
+        assert output.result.outflow_peak_m3_per_s == 75.0
 
     def test_the_file_is_a_valid_input_of_the_next_command(self, tmp_path):
         target = tmp_path / "outflow.csv"
@@ -188,8 +192,8 @@ class TestOutputFile:
 
         again = route_lag(lag_min=20.0, input_file=target).result
 
-        assert again.inflow_peak_m3s == 75.0
-        assert again.outflow_peak_m3s == 75.0
+        assert again.inflow_peak_m3_per_s == 75.0
+        assert again.outflow_peak_m3_per_s == 75.0
         assert again.peak_delay_min == 20.0
 
     def test_an_existing_file_is_a_conflict_that_leaves_it_alone(self, tmp_path):
@@ -210,7 +214,9 @@ class TestOutputFile:
         output = run(output=target, force=True)
 
         assert output.replaced == (str(target),)
-        assert target.read_text(encoding="utf-8").startswith("time_min,discharge_m3s\n")
+        assert target.read_text(encoding="utf-8").startswith(
+            "time_min,discharge_m3_per_s\n"
+        )
 
     def test_the_output_must_not_be_the_input_file(self, tmp_path):
         source = tmp_path / "inflow.csv"
@@ -258,9 +264,10 @@ class TestCheck:
 
         assert output.check is True
         assert output.result["targets"] == [
-            {"option": "output", "path": str(target), "action": "write"}
+            {"option": "output", "path": str(path), "action": "write"}
+            for path in (target, tmp_path / "PROVENANCE.json")
         ]
-        assert not target.exists()
+        assert list(tmp_path.iterdir()) == []
 
     def test_the_plan_of_an_existing_file_shows_the_conflict_or_the_replacement(
         self, tmp_path
@@ -280,7 +287,7 @@ class TestCheck:
 
         assert output.check is False
         assert isinstance(output.result, RouteResult)
-        assert output.result.outflow_peak_m3s == 75.0
+        assert output.result.outflow_peak_m3_per_s == 75.0
 
 
 class TestThroughTheCatalog:
@@ -298,7 +305,7 @@ class TestThroughTheCatalog:
         assert [record["status"] for record in envelope["result"]["files"]] == [
             "written"
         ]
-        assert envelope["result"]["outflow_m3s"] is None
+        assert envelope["result"]["outflow_m3_per_s"] is None
 
     def test_the_inline_and_the_file_alternative_exclude_each_other(self):
         with pytest.raises(InvalidParameterError) as caught:
@@ -324,7 +331,7 @@ class TestRouteMuskingum:
 
         assert isinstance(result, RouteResult)
         np.testing.assert_allclose(
-            result.outflow_m3s, IOWA_OUTFLOW, rtol=0, atol=IOWA_TOLERANCE
+            result.outflow_m3_per_s, IOWA_OUTFLOW, rtol=0, atol=IOWA_TOLERANCE
         )
         assert result.times_min.tolist() == IOWA_TIMES_MIN
 
@@ -335,14 +342,14 @@ class TestRouteMuskingum:
         assert result.timestep_min == IOWA_STEP_MIN
         assert result.parameters["subreaches"] == 1
         assert result.parameters["substeps"] == 1
-        assert (result.inflow_peak_m3s, result.inflow_time_to_peak_min) == (
+        assert (result.inflow_peak_m3_per_s, result.inflow_time_to_peak_min) == (
             680.0,
             3 * IOWA_STEP_MIN,
         )
         assert result.outflow_time_to_peak_min == pytest.approx(5 * IOWA_STEP_MIN)
-        assert result.outflow_peak_m3s == pytest.approx(487.2, abs=IOWA_TOLERANCE)
+        assert result.outflow_peak_m3_per_s == pytest.approx(487.2, abs=IOWA_TOLERANCE)
         assert result.peak_delay_min == pytest.approx(2 * IOWA_STEP_MIN)
-        assert result.peak_attenuation_pct == pytest.approx(
+        assert result.peak_attenuation_percent == pytest.approx(
             100.0 * (1.0 - 487.2 / 680.0), abs=0.01
         )
         # the water the reach holds: K [X I + (1 - X) O] at the first and last ordinate
@@ -394,12 +401,12 @@ class TestRouteMuskingum:
             k_min=30.0,
             muskingum_x=0.1,
             times_min=series.times_min.tolist(),
-            discharge_m3_per_s=series.discharge_m3s.tolist(),
+            discharge_m3_per_s=series.discharge_m3_per_s.tolist(),
         ).result
 
-        assert first.result.outflow_m3s is None
+        assert first.result.outflow_m3_per_s is None
         assert from_file.to_dict() == from_memory.to_dict()
-        assert from_file.inflow_peak_m3s == first.result.outflow_peak_m3s
+        assert from_file.inflow_peak_m3_per_s == first.result.outflow_peak_m3_per_s
 
     @pytest.mark.parametrize(
         ("name", "value"),
@@ -443,7 +450,7 @@ class TestRouteMuskingum:
             "written"
         ]
         assert envelope["result"]["parameters"]["subreaches"] == 4
-        assert envelope["result"]["outflow_m3s"] is None
+        assert envelope["result"]["outflow_m3_per_s"] is None
 
 
 class TestRouteMuskingumCunge:
@@ -486,7 +493,7 @@ class TestRouteMuskingumCunge:
         # the exact weights differ from the three printed decimals, which moves the
         # outflow by up to 0.24 ft3/s (0.04 % of the peak): 0.25 is the bound
         np.testing.assert_allclose(
-            result.outflow_m3s / CFS_M3S, NEH17_4_OUTFLOW_CFS, rtol=0, atol=0.25
+            result.outflow_m3_per_s / CFS_M3S, NEH17_4_OUTFLOW_CFS, rtol=0, atol=0.25
         )
         assert result.outflow_time_to_peak_min == pytest.approx(13.1 * 60.0)
         assert result.parameters["subreaches"] == 1
@@ -513,7 +520,10 @@ class TestRouteMuskingumCunge:
         )
 
         np.testing.assert_allclose(
-            output.result.outflow_m3s / CFS_M3S, NEH17_4_OUTFLOW_CFS, rtol=0, atol=2.5
+            output.result.outflow_m3_per_s / CFS_M3S,
+            NEH17_4_OUTFLOW_CFS,
+            rtol=0,
+            atol=2.5,
         )
 
     @pytest.mark.parametrize(
@@ -599,7 +609,7 @@ class TestRouteMuskingumCunge:
         warning = envelope["notices"][0]
         assert (warning["level"], warning["code"]) == ("warning", "diffusion_dominated")
         assert warning["details"]["length_m"] == pytest.approx(100.0)
-        assert min(envelope["result"]["outflow_m3s"]) >= 0.0
+        assert min(envelope["result"]["outflow_m3_per_s"]) >= 0.0
 
     def test_an_example_option_set_gives_a_valid_envelope(self, tmp_path):
         envelope = TOOL.run_command(
@@ -615,7 +625,7 @@ class TestRouteMuskingumCunge:
         assert [record["status"] for record in envelope["result"]["files"]] == [
             "written"
         ]
-        assert envelope["result"]["outflow_m3s"] is None
+        assert envelope["result"]["outflow_m3_per_s"] is None
         assert [notice["code"] for notice in envelope["notices"]] == [
             "timestep_refined",
             "tail_extended",
@@ -637,7 +647,7 @@ class TestRouteCascade:
         e = math.exp(-1.0)
         square = (1.0 - e) ** 2
         np.testing.assert_allclose(
-            output.result.outflow_m3s,
+            output.result.outflow_m3_per_s,
             [0.0, e] + [square * e**m for m in range(4)],
             rtol=0,
             atol=1e-13,
@@ -661,8 +671,10 @@ class TestRouteCascade:
         assert result.parameters["timestep_over_k"] == 10.0
         assert [notice.code for notice in output.notices] == ["tail_extended"]
         assert result.timestep_min == 10.0
-        assert result.outflow_m3s.min() >= 0.0
-        assert result.outflow_peak_m3s == pytest.approx(result.inflow_peak_m3s, rel=0.2)
+        assert result.outflow_m3_per_s.min() >= 0.0
+        assert result.outflow_peak_m3_per_s == pytest.approx(
+            result.inflow_peak_m3_per_s, rel=0.2
+        )
 
     def test_the_travel_time_of_the_reach_fixes_the_storage_constant(self):
         # 12 km at 2 m/s is 100 min: four reservoirs of 25 min
@@ -678,7 +690,10 @@ class TestRouteCascade:
         ).result
 
         np.testing.assert_allclose(
-            by_reach.outflow_m3s, by_storage.outflow_m3s, rtol=1e-12, atol=1e-12
+            by_reach.outflow_m3_per_s,
+            by_storage.outflow_m3_per_s,
+            rtol=1e-12,
+            atol=1e-12,
         )
         assert by_reach.parameters["k_min"] == pytest.approx(25.0, rel=1e-12)
         assert by_reach.parameters["lag_min"] == pytest.approx(100.0, rel=1e-12)
@@ -762,7 +777,7 @@ class TestRouteCascade:
             "written"
         ]
         assert envelope["result"]["parameters"]["lag_min"] == 60.0
-        assert envelope["result"]["outflow_m3s"] is None
+        assert envelope["result"]["outflow_m3_per_s"] is None
         assert [notice["code"] for notice in envelope["notices"]] == ["tail_extended"]
 
 
@@ -783,7 +798,7 @@ class TestRouteLevelPool:
 
         result = output.result
         np.testing.assert_allclose(
-            result.outflow_m3s / CFS_M3S,
+            result.outflow_m3_per_s / CFS_M3S,
             NEH17_1_OUTFLOW_CFS,
             rtol=0,
             atol=NEH17_1_TOLERANCE_CFS,
@@ -803,14 +818,14 @@ class TestRouteLevelPool:
 
         result = route_level_pool(
             storage_m3=table["storage_m3"],
-            outflow_m3_per_s=table["outflow_m3s"],
+            outflow_m3_per_s=table["outflow_m3_per_s"],
             times_min=[30.0 * i for i in range(len(ordinates))],
             discharge_m3_per_s=[cfs * CFS_M3S for cfs in ordinates],
             extend_min=0.0,
         ).result
 
         np.testing.assert_allclose(
-            result.outflow_m3s / CFS_M3S,
+            result.outflow_m3_per_s / CFS_M3S,
             NEH17_1_OUTFLOW_CFS,
             rtol=0,
             atol=NEH17_1_ROUNDING_CFS,
@@ -823,9 +838,9 @@ class TestRouteLevelPool:
         from_file = route_level_pool(rating_file=NEH_RATING, input_file=NEH_INFLOW)
         inline_lists = route_level_pool(
             storage_m3=table["storage_m3"],
-            outflow_m3_per_s=table["outflow_m3s"],
+            outflow_m3_per_s=table["outflow_m3_per_s"],
             times_min=inflow["time_min"],
-            discharge_m3_per_s=inflow["discharge_m3s"],
+            discharge_m3_per_s=inflow["discharge_m3_per_s"],
         )
 
         assert from_file.result.to_dict() == inline_lists.result.to_dict()
@@ -944,7 +959,7 @@ class TestRouteLevelPool:
     def test_a_bad_rating_file_is_a_data_error_that_names_the_row(self, tmp_path):
         path = tmp_path / "rating.csv"
         path.write_text(
-            "storage_m3,outflow_m3s\n0,0\n100,10\n90,20\n", encoding="utf-8"
+            "storage_m3,outflow_m3_per_s\n0,0\n100,10\n90,20\n", encoding="utf-8"
         )
 
         with pytest.raises(InputDataError) as caught:
@@ -964,7 +979,7 @@ class TestRouteLevelPool:
 
         details = caught.value.details
         assert details["reason"] == "missing_column"
-        assert details["column"] == "outflow_m3s"
+        assert details["column"] == "outflow_m3_per_s"
         assert details["available"] == ["storage_m3", "flow"]
 
     def test_the_output_must_not_be_the_rating_file(self, tmp_path):
@@ -1016,6 +1031,6 @@ class TestRouteLevelPool:
             "written"
         ]
         assert envelope["result"]["parameters"]["subreaches"] == 1
-        assert envelope["result"]["outflow_m3s"] is None
+        assert envelope["result"]["outflow_m3_per_s"] is None
         assert envelope["inputs"]["subreaches"] == 1
         assert [notice["code"] for notice in envelope["notices"]] == ["tail_extended"]

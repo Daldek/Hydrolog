@@ -85,7 +85,7 @@ Qp 15.8 m3/s at 105 min
 V 67 630 m3
 lag_min = 25 min (given)
 lag_steps = 5 (computed)
-initial_outflow_m3s = 0 m3/s (default)
+initial_outflow_m3_per_s = 0 m3/s (default)
 extend_min = 5 min (default)
 [info] tail_extended: The time axis was extended by 5 min after the last inflow ordinate, which is held, for the outflow to settle.</title>
 <circle cx="225.6" cy="258.92" r="7.2" fill="#ffffff" stroke="#1f5fa8" stroke-width="3.5"/>
@@ -107,7 +107,7 @@ c_previous = 0.538462 (computed)
 c_outflow = 0.230769 (computed)
 subreaches_min = 4 (computed)
 subreaches_max = 12 (computed)
-initial_outflow_m3s = 0 m3/s (default)
+initial_outflow_m3_per_s = 0 m3/s (default)
 extend_min = 35 min (default)
 [info] tail_extended: The time axis was extended by 35 min after the last inflow ordinate, which is held, for the outflow to settle.</title>
 <circle cx="529.6" cy="258.92" r="7.2" fill="#ffffff" stroke="#1f5fa8" stroke-width="3.5"/>

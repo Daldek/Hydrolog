@@ -7,7 +7,7 @@ A network is a JSON object, inline (``network``) or in a file (``network_file``)
       "name": "Upper catchment",
       "nodes": [
         {"id": "A", "type": "subcatchment"},
-        {"id": "B", "type": "subcatchment", "value_column": "B_m3s"},
+        {"id": "B", "type": "subcatchment", "value_column": "B_m3_per_s"},
         {"id": "R1", "type": "reach", "from": ["A"], "method": "lag", "lag_min": 25},
         {"id": "J1", "type": "junction", "from": ["R1", "B"]},
         {"id": "D", "type": "reservoir", "from": ["J1"], "rating_file": "pond.csv"},
@@ -20,13 +20,13 @@ document has one, AGI-4.1). Every node has ``id``, ``type`` (the kinds of
 :data:`~hydrolog.routing.NODE_TYPES`) and ``from``, the list of the ids that flow into
 it, and may have a ``description`` and a ``position`` in the grid of the schematic,
 which the library reads for every type (ADR-0023); the document may have a
-``description`` at its top. The other fields depend on the type, and a field that the
-type does not take is an error:
+``description`` at its top. The other fields depend on the type; a field that the type
+does not take is passed over with the notice ``unknown_field``:
 
 ==============  =====================================================================
 type            fields
 ==============  =====================================================================
-subcatchment    ``times_min`` with ``discharge_m3s`` (inline), or ``value_column``
+subcatchment    ``times_min`` with ``discharge_m3_per_s`` (inline), or ``value_column``
                 (the column of ``inflows_file``, by default the ``id``), or the
                 ``watershed``, ``runoff`` and ``rainfall`` that make the hydrograph
                 (:class:`~hydrolog.routing.Subcatchment`; the objects are read and
@@ -35,8 +35,9 @@ reach           ``method`` (``lag``, ``muskingum``, ``muskingum-cunge``, ``casca
                 ``level-pool``), the options of ``route <method>`` that describe the
                 element under the names of the document
                 (:func:`hydrolog.catalog.groups.route.model_options`, validated
-                by their catalog declaration), ``initial_outflow_m3s``, ``extend_min``
-reservoir       the options of ``route level-pool``, ``initial_outflow_m3s``,
+                by their catalog declaration), ``initial_outflow_m3_per_s``,
+                ``extend_min``
+reservoir       the options of ``route level-pool``, ``initial_outflow_m3_per_s``,
                 ``extend_min``
 junction        nothing more: it adds the hydrographs of its ``from``
 outlet          nothing more: the end of the network
@@ -85,7 +86,7 @@ import numpy as np
 from szkarpawa import Option, cite
 
 from hydrolog._attribution import lines_of_document
-from hydrolog._field_names import by_written_names
+from hydrolog._field_names import by_present_names
 from hydrolog.catalog.groups.route import (
     DISCHARGE_M3_PER_S,
     EXTEND_MIN,
@@ -217,7 +218,7 @@ class _Reader:
         :meth:`~hydrolog.routing.RoutingNetwork.from_document`: it is called for every
         node, in the order of the document, with the node as the document has it.
         """
-        entry = by_written_names(entry)
+        entry = by_present_names(entry)
         method = self._method(node_id, kind, entry)
         with at(node_id):
             note_unknown(entry, self._known_fields(kind, method))
@@ -287,8 +288,8 @@ class _Reader:
                 f"Node {node_id!r} is a subcatchment without discharges",
                 reason="missing_field",
                 node_id=node_id,
-                field="discharge_m3s",
-                hint="Give 'times_min' with 'discharge_m3s' in the node, or give the "
+                field="discharge_m3_per_s",
+                hint="Give 'times_min' with 'discharge_m3_per_s' in the node, or the "
                 "option inflows_file with a column for the node.",
             )
         if self._table is None:
@@ -317,8 +318,8 @@ class _Reader:
                     reason="conflict",
                     node_id=node_id,
                     field=name,
-                    hint="Give discharges (times_min with discharge_m3s, or a column "
-                    "of inflows_file), or a watershed with a runoff model.",
+                    hint="Give discharges (times_min with discharge_m3_per_s, or a "
+                    "column of inflows_file), or a watershed with a runoff model.",
                 )
         return made
 
@@ -374,7 +375,7 @@ class _Reader:
             ) from exc
         return {
             TIMES_MIN.name: hydrograph.times_min.tolist(),
-            _DISCHARGE.name: hydrograph.discharge_m3s.tolist(),
+            _DISCHARGE.name: hydrograph.discharge_m3_per_s.tolist(),
         }
 
     def _element(
@@ -406,7 +407,7 @@ class _Reader:
         try:
             rating = load_rating(
                 storage_m3=given.get("storage_m3"),
-                outflow_m3s=given.get("outflow_m3s"),
+                outflow_m3_per_s=given.get("outflow_m3_per_s"),
                 stage_m=given.get("stage_m"),
                 rating_file=path,
             )
@@ -420,7 +421,7 @@ class _Reader:
             ) from exc
         fields: dict[str, Any] = {
             "storage_m3": rating.storage_m3,
-            "outflow_m3s": rating.outflow_m3s,
+            "outflow_m3_per_s": rating.outflow_m3_per_s,
         }
         if rating.stage_m is not None:
             fields["stage_m"] = rating.stage_m
@@ -438,7 +439,7 @@ class _Reader:
                 node_id=node_id,
                 field="rating_file",
                 hint="Give the network as network_file with the rating file beside it, "
-                "or give the table inline (storage_m3 and outflow_m3s).",
+                "or give the table inline (storage_m3 and outflow_m3_per_s).",
             )
         resolved = Path(os.path.realpath(self.base / name))
         if not resolved.is_relative_to(self.base):

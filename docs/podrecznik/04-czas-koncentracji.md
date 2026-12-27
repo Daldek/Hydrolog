@@ -65,7 +65,7 @@ Trzy rzeczy warto mieć w pamięci od początku:
 
 Najczęstszym błędem w obliczeniach $t_c$ nie jest zły wybór wzoru, tylko podanie mu niewłaściwej długości
 albo niewłaściwego spadku. Każde źródło definiuje swoje wielkości, a Hydrolog bierze dla każdej metody
-wyłącznie pola, które definiuje jej źródło, bez zastępników ([ADR-0019](../decisions/0019-tc-from-the-inputs-its-source-defines.md)):
+wyłącznie pola, które definiuje jej źródło, bez zastępników:
 zlewnia bez najdłuższej drogi spływu nie zostanie policzona wzorem Kirpicha z długością cieku, tylko
 `tc watershed` zakończy się błędem `validation_error` z powodem `missing_field` i nazwą brakującego pola.
 
@@ -82,7 +82,7 @@ zlewnia bez najdłuższej drogi spływu nie zostanie policzona wzorem Kirpicha z
 
 **Spadki podaje się w m/m, nie w procentach**, a długości w kilometrach. Źródła używają stóp, cali i
 procentów; Hydrolog przelicza dane do jednostek źródła dokładnymi przelicznikami i liczy wzór w tej postaci,
-w której go opublikowano ([ADR-0052](../decisions/0052-the-time-of-concentration-formulas-by-specs.md)).
+w której go opublikowano.
 
 Hydrograf wyznacza te wielkości z numerycznego modelu terenu: najdłuższą drogę spływu jako największą
 odległość spływu po kierunkach D8 od przekroju, jej spadek z wysokości jej początku i przekroju, średni
@@ -112,7 +112,7 @@ Hydrolog bierze we wzorze Giandottiego za wysokość przekroju.
 
 ## 4.3 Trzy zakresy i uwagi Hydrologa
 
-Każda zmienna w ramce ma trzy zakresy (standard obliczeń Nogat, CMP-1.3–1.5):
+Każda zmienna w ramce ma trzy zakresy (więcej w [dodatku D](D-weryfikacja.md)):
 
 - **Zakres fizyczny** (ang. *physical range*): wartości, które mogą istnieć, np. dodatnia długość i dodatni
   spadek. Poza nim Hydrolog odmawia obliczenia: spadek 0 kończy się błędem `validation_error` z powodem
@@ -121,8 +121,7 @@ Każda zmienna w ramce ma trzy zakresy (standard obliczeń Nogat, CMP-1.3–1.5)
 - **Zakres stosowania** (ang. *applicability range*): wartości z danych, na których wzór wyprowadzono lub
   sprawdzono, wraz ze źródłem, które je podaje. Poza nim Hydrolog liczy, ale dodaje ostrzeżenie o kodzie
   `outside_applicability`, nazwanym tak jak w standardzie od wersji 0.9.0; do wersji 0.8.1 nazywało się
-  `outside_typical_range`
-  ([ADR-0070](../decisions/0070-the-notice-outside-applicability.md)).
+  `outside_typical_range`.
   Również pomoc poleceń (`hydrolog tc kirpich --help`) opisuje te przedziały słowem „typowo”; należy je
   czytać jako „w danych źródła”.
 - **Zakres typowy** (ang. *typical range*): wartości spotykane w praktyce, tu — w zlewniach, które Hydrograf
@@ -180,7 +179,7 @@ ramki.
 >
 > **Konwencje**
 >
-> - postać z Tennessee w jednostkach źródła: L w stopach przez dokładny przelicznik 0,3048 m/ft z tabeli jednostek, tc w minutach; stałe SI 0,0195 (L w m; Roussel i in. 2005, TxDOT 2019) i 0,01947 (WR-D-71-1, 2023) są zaokrągleniami 0,0078 (1/0,3048)^0,77 = 0,019472, a stała Hydrologu 3,981 (L w km) do wersji 0.8.1 była o 0,136 % większa od dokładnej 3,97560
+> - postać z Tennessee w jednostkach źródła: L w stopach przez dokładny przelicznik 0,3048 m/ft z tabeli jednostek, tc w minutach; stałe SI 0,0195 (L w m; Roussel i in. 2005, TxDOT 2019) i 0,01947 (WR-D-71-1, 2023) są zaokrągleniami 0,0078 (1/0,3048)^0,77 = 0,019472, a stała Hydrologa 3,981 (L w km) do wersji 0.8.1 była o 0,136 % większa od dokładnej 3,97560
 > - L wzdłuż cieku od przekroju do najdalszego punktu zlewni, czyli najdłuższa droga spływu, a S to różnica wysokości jej końców podzielona przez L (Fang i in. 2005, wzór 3.14) — ani koryto do jego początku, ani średni spadek zlewni; Kirpich (1940) mierzył L do najwyższego punktu zlewni (Mota i Kobiyama 2015, s. 56)
 > - S w m/m (ft/ft), nie w procentach
 > - sam wzór nie ma poprawki małych spadków; Kerby–Kirpich stosuje ją w swojej części korytowej (Cleveland i in. 2012)
@@ -188,7 +187,7 @@ ramki.
 > **Założenia**
 >
 > - małe zlewnie wiejskie z wyraźnymi korytami, 1,25-112 akrów (0,005-0,45 km², sprawdzane przez `WatershedParameters.calculate_tc`), a więc głównie przepływ korytem; Kirpich stosował wzór do ok. 200 akrów (Roussel i in. 2005, s. 5); mnożniki 0,4 dla spływu po stoku po betonie lub asfalcie i 0,2 dla koryt betonowych z praktyki amerykańskiej (Fang i in. 2005, s. 22) nie są stosowane
-> - zlewnie Hydrografu (drogi spływu 0,05-30 km) leżą w większości poza zakresem danych Kirpicha (0,107-1,22 km): ich wyniki są ekstrapolacją, z uwagą
+> - zlewnie Hydrografa (drogi spływu 0,05-30 km) leżą w większości poza zakresem danych Kirpicha (0,107-1,22 km): ich wyniki są ekstrapolacją, z uwagą
 >
 > **Zgodność z obserwacjami według źródeł:** Kirpich (1940) opublikował krzywe dla sześciu zlewni Ramsera (1927) koło Jackson w stanie Tennessee (z siedmiu pominięto zlewnię 2), a nie wzór; Mota i Kobiyama (2015, s. 57-58) otrzymują z własnego dopasowania do tych danych wyniki odbiegające od wzoru o 2 do 9 % w zakresie L 350-4 000 ft i S 0,025-0,1, a poza nim do 30 %
 >
@@ -213,8 +212,7 @@ ramki.
 podaje wynik w minutach (`tc_min`) i godzinach (`tc_h`). W literaturze krążą postacie metryczne ze stałą
 zaokrągloną na różne sposoby: teksańska (TxDOT) i polska (WR-D-71-1 2023) różnią się ostatnią cyfrą. Wyniki
 różnią się wtedy o ułamki procenta, ale stała zawsze musi pasować do jednostki długości (ramka, konwencje).
-Do wersji 0.8 Hydrolog używał własnej stałej dla kilometrów; od wersji 0.9 jego wyniki są nieco krótsze
-([ADR-0052](../decisions/0052-the-time-of-concentration-formulas-by-specs.md)).
+Do wersji 0.8 Hydrolog używał własnej stałej dla kilometrów; od wersji 0.9 jego wyniki są nieco krótsze.
 
 **Zakres stosowania.** Dane Kirpicha to bardzo małe zlewnie z czasami koncentracji rzędu minut (ramka).
 Zlewnie, dla których w Polsce liczy się hydrogramy projektowe, są o rzędy wielkości większe; wynik jest dla
@@ -247,7 +245,7 @@ Kamienniku podwojenie drogi (31,76 km zamiast 15,88 km przy tym samym spadku) wy
   ostrzeżenia nie będzie.
 - **Ciek główny do początku koryta zamiast drogi do działu wodnego.** 14,78 km przy spadku cieku 0,0142
   daje 162,71 min, o 13 % mniej. Tak liczył Hydrolog przed wersją 0.8.0, która dodała pole najdłuższej
-  drogi spływu ([ADR-0019](../decisions/0019-tc-from-the-inputs-its-source-defines.md)).
+  drogi spływu.
 - **Średni spadek terenu zamiast spadku drogi.** 0,082 daje 87,55 min, o 53 % mniej.
 - **Stała z błędnego wydruku.** NEH 630 (2010, zał. 15A; wydanie z 2025 r.) drukuje stałą Kirpicha o ok.
   10 % za małą, a podręcznik INDOT (rozdz. 29) — postać ze stałą po złej stronie potęgi, zawyżającą wynik o
@@ -261,8 +259,7 @@ Kamienniku podwojenie drogi (31,76 km zamiast 15,88 km przy tym samym spadku) wy
 retencją potencjalną $S$ wyznaczoną z liczby CN, która w tym równaniu zastępuje współczynnik oporu
 powierzchni dla spływu (ang. *retardance factor*). Czas koncentracji wynika z opóźnienia (USDA-NRCS 2010,
 wzory 15-3, 15-4a i 15-4b; tak samo w wydaniu zmienionym 210 H 630, 2025). Wbrew częstym odwołaniom
-TR-55 (1986) tych równań nie zawiera
-([ADR-0019](../decisions/0019-tc-from-the-inputs-its-source-defines.md)).
+TR-55 (1986) tych równań nie zawiera.
 
 <!-- spec:nrcs -->
 
@@ -292,7 +289,7 @@ TR-55 (1986) tych równań nie zawiera
 >
 > | Symbol | Stała | Znaczenie | Wartość | Jednostka | Źródło |
 > |---|---|---|---|---|---|
-> | $1140$ | `tc_denominator` | Mianownik wzoru na opóźnienie zlewni | 1140 | $\mathrm{ft^{0{,}8}\,in^{0{,}7}\,h^{-1}\,\%^{0{,}5}}$ | (źr. 7) |
+> | $1140$ | `tc_denominator` | Mianownik wzoru na opóźnienie zlewni | 1140 | $\mathrm{ft^{0{,}8}\,in^{0{,}7}\,h^{-1}\,\%^{-0{,}5}}$ | (źr. 7) |
 > | $0{,}8$ | `length_exponent` | Wykładnik długości spływu | 0,8 | – | (źr. 8) |
 > | $0{,}7$ | `retention_exponent` | Wykładnik członu z retencją maksymalną | 0,7 | – | (źr. 8) |
 > | $1$ | `retention_shift` | Składnik dodawany do retencji maksymalnej | 1 | in | (źr. 9) |
@@ -303,14 +300,14 @@ TR-55 (1986) tych równań nie zawiera
 > **Konwencje**
 >
 > - wzór 15-4b w jednostkach źródła: l w stopach i S w calach przez dokładne przeliczniki 0,3048 m/ft i 25,4 mm/cal z tabeli jednostek, Y w procentach (100 na m/m), Tc w godzinach, przeliczany na minuty; w SI ma postać 100 l[m]^0,8 (S[mm] + 25,4)^0,7 / (7068,86 Y^0,5), gdzie 100/7068,86 = 0,0141466, podczas gdy Hydrolog do wersji 0.8.1 stosował 0,01416 (+0,095 %)
-> - Tc = lag / 0,6 (wzór 15-3, Mockus 1957; Simas 1996); hydrogram jednostkowy przyjmuje tp = D/2 + 0,6 Tc (USACE HEC-HMS Technical Reference Manual, hydrogram jednostkowy SCS, wzory 1 i 3); TR-55 (1986) nie podaje zależności dla opóźnienia
+> - Tc = czas opóźnienia / 0,6 (wzór 15-3, Mockus 1957; Simas 1996); hydrogram jednostkowy przyjmuje tp = D/2 + 0,6 Tc (USACE HEC-HMS Technical Reference Manual, hydrogram jednostkowy SCS, wzory 1 i 3); TR-55 (1986) nie podaje zależności dla czasu opóźnienia
 > - l to najdłuższa droga spływu od działu wodnego do przekroju (s. 15-5); Y to średni spadek terenu zlewni, „nie mylić ze spadkiem drogi spływu” (s. 15-5)
 > - współczynnik oporu cn' to CN dla AMC II (s. 15-6: CN służy jako zamiennik cn'); S = 0 przy CN 100; ułamkowa CN, będąca średnią ważoną, jest używana bez zmian
 >
 > **Założenia**
 >
 > - przeciętne naturalne warunki zlewni z w przybliżeniu równomiernym rozkładem odpływu (wzór 15-3); powierzchnię 24 zlewni, 0,005-24 km², sprawdza `WatershedParameters.calculate_tc`
-> - drogi spływu Hydrografu (0,05-30 km) i CN jego zlewni (51,8-81,4) leżą w zakresie CN równania; CN poniżej 50 lub powyżej 95 daje uwagę
+> - drogi spływu Hydrografa (0,05-30 km) i CN jego zlewni (51,8-81,4) leżą w zakresie CN równania; CN poniżej 50 lub powyżej 95 daje uwagę
 >
 > **Zgodność z obserwacjami według źródeł:** NEH 630-15 (s. 15-6) podaje dane równania: 24 zlewnie od 1,3 akra do 9,2 mili kwadratowej, w większości poniżej 2 000 akrów (Mockus 1961), oraz to, że Folmar i Miller (2000) uznali za rozsądną górną granicę do 19 mil kwadratowych; tab. 15-4 pokazuje, że opóźnienie jednej zlewni zmienia się od opadu do opadu (Jones Falls, Maryland: od 4,16 do 6,91 h)
 >
@@ -321,7 +318,7 @@ TR-55 (1986) tych równań nie zawiera
 > 3. Hydrograf's watersheds handed to Hydrolog (Hydrograf 0.5.0.dev0, November 2026): the hand-offs recorded in Hydrolog's tests, Kamiennik to Świerzawa (134.97 km2), a network of 8 subcatchments and the Nysa Szalona network of 18, and the guide's Kamiennik to Świerzawa (37.22 km2), tests/fixtures/handoff_hydrograf*.json and tests/fixtures/kamiennik.json: flow paths of 0.0566 to 28.88 km
 > 4. Hydrograf's watersheds handed to Hydrolog (Hydrograf 0.5.0.dev0, November 2026): the hand-offs recorded in Hydrolog's tests, Kamiennik to Świerzawa (134.97 km2), a network of 8 subcatchments and the Nysa Szalona network of 18, and the guide's Kamiennik to Świerzawa (37.22 km2), tests/fixtures/handoff_hydrograf*.json and tests/fixtures/kamiennik.json: mean land slopes of 0.0500 to 0.1831 m/m
 > 5. USDA-NRCS (2010). National Engineering Handbook, Part 630 Hydrology, Chapter 15: Time of Concentration (210-VI-NEH, May 2010), p. 15-6: a CN of less than 50, or greater than 95 should not be used in the solution of equations 15-4a and 15-4b (Mockus 1961) <https://directives.nrcs.usda.gov/sites/default/files2/1712930617/14081.pdf>
-> 6. Hydrograf ADR-0075 (2026-11-08), the CN of soil-cover complexes of the 223 catchments of the Hydroni run h07 (2,941 km2), Consequences: CN of AMC II 51.8 to 81.4, median 70.8 <https://github.com/Daldek/Hydrograf/blob/develop/docs/decisions/0075-cn-of-soil-cover-complexes.md>
+> 6. Hydrograf (2026), the CN of soil-cover complexes of the 223 catchments of the Hydroni run h07 (2,941 km2), Consequences: CN of AMC II 51.8 to 81.4, median 70.8 <https://github.com/Daldek/Hydrograf/blob/develop/docs/decisions/0075-cn-of-soil-cover-complexes.md>
 > 7. USDA-NRCS (2010). National Engineering Handbook, Part 630 Hydrology, Chapter 15: Time of Concentration (210-VI-NEH, May 2010), eq. 15-4b, p. 15-5: eq. 15-4a (1,900) with L = 0.6 Tc <https://directives.nrcs.usda.gov/sites/default/files2/1712930617/14081.pdf>
 > 8. USDA-NRCS (2010). National Engineering Handbook, Part 630 Hydrology, Chapter 15: Time of Concentration (210-VI-NEH, May 2010), eqs. 15-4a and 15-4b, p. 15-5 <https://directives.nrcs.usda.gov/sites/default/files2/1712930617/14081.pdf>
 > 9. USDA-NRCS (2010). National Engineering Handbook, Part 630 Hydrology, Chapter 15: Time of Concentration (210-VI-NEH, May 2010), eqs. 15-4a and 15-4b, p. 15-5: S + 1 <https://directives.nrcs.usda.gov/sites/default/files2/1712930617/14081.pdf>
@@ -437,7 +434,7 @@ Padu o wezbraniu projektowym (Autorità di bacino del fiume Po 2001, §6.1).
 >
 > **Założenia**
 >
-> - zlewnie środkowych i północnych Włoch o powierzchni 170-70 000 km² (Almeida i in. 2014, tab. 1); zlewnie Hydrografu, do 250 km², leżą w większości poniżej tego zakresu: ich wyniki są ekstrapolacją, z uwagą
+> - zlewnie środkowych i północnych Włoch o powierzchni 170-70 000 km² (Almeida i in. 2014, tab. 1); zlewnie Hydrografa, do 250 km², leżą w większości poniżej tego zakresu: ich wyniki są ekstrapolacją, z uwagą
 >
 > **Zgodność z obserwacjami według źródeł:** brak w otwartych źródłach (Giandotti 1934 nie jest dostępny otwarcie)
 >
@@ -534,14 +531,14 @@ NRCS (ramka, założenia).
 >
 > **Konwencje**
 >
-> - rys. 7 w jednostkach źródła: D w stopach przez dokładny przelicznik 0,3048 m/ft z tabeli jednostek, S w procentach (100 na m/m; krzywe opisano w procentach), T w minutach; stała Hydrologu 22,213 dla L w km i S w m/m do wersji 0.8.1 była zaokrągleniem 22,2125
+> - rys. 7 w jednostkach źródła: D w stopach przez dokładny przelicznik 0,3048 m/ft z tabeli jednostek, S w procentach (100 na m/m; krzywe opisano w procentach), T w minutach; stała Hydrologa 22,213 dla L w km i S w m/m do wersji 0.8.1 była zaokrągleniem 22,2125
 > - czas dopływu do wpustu: spływ po stoku „od najdalszego punktu zlewni cząstkowej do wpustu” (§6b), a nie czas koncentracji zlewni z korytem
 > - C z tab. I w przedziale (0, 1]: C = 0, które tablica podaje dla umiarkowanie przepuszczalnych gleb z darnią (0,00-0,10), jest odrzucane
 >
 > **Założenia**
 >
 > - „Wzoru należy używać dla odległości większych niż 800 stóp” (rys. 7): krzywe kończą się na 800 ft, a wzór służy dłuższym drogom; późniejsze okólniki AC 150/5320-5C (2006) i 5D (2013) liczą zamiast tego czas spływu metodą odcinków NRCS
-> - spadki od 0,5 do 2,5 procent, takie jak krzywych rys. 7; współczynnik C gruntów w tab. I (s. 10) podano dla spadków od 1 do 2 procent
+> - spadki od 0,5 do 2,5 procent, takie jak na krzywych rys. 7; współczynnik C gruntów w tab. I (s. 10) podano dla spadków od 1 do 2 procent
 >
 > **Zgodność z obserwacjami według źródeł:** brak w źródle
 >
@@ -630,9 +627,9 @@ o projektowaniu urządzeń odwadniających (Fang i in. 2005, s. 22).
 >
 > **Konwencje**
 >
-> - postać Kerby'ego w jednostkach źródła: L w stopach przez dokładny przelicznik 0,3048 m/ft z tabeli jednostek, tc w minutach; postaci K (L N)^0,467 S^-0,235 z TxDOT (K 0,828 dla ft, 1,44 dla m) zaokrąglają 0,67^0,467 i wykładnik 0,467/2 = 0,2335; stała Hydrologu 36,37 dla L w km do wersji 0.8.1 była zaokrągleniem 36,3699
+> - postać Kerby'ego w jednostkach źródła: L w stopach przez dokładny przelicznik 0,3048 m/ft z tabeli jednostek, tc w minutach; TxDOT drukuje K (L N)^0,467 S^-0,235 z K 0,828 dla ft i 1,44 dla m, a ta postać ma 0,67^0,467 = 0,8294 i wykładnik 0,467/2 = 0,2335: czas według TxDOT jest o 0,3-1 % dłuższy przy spadkach od 0,05 do 0,0005; stała Hydrologa 36,37 dla L w km do wersji 0.8.1 była zaokrągleniem 36,3699
 > - N to współczynnik oporu (retardacji) Kerby'ego dla powierzchni stoku (Roussel i in. 2005, suplement, s. 29), a nie współczynnik Manninga n; NEH 630-15, załącznik 15A, wzór 15A-2 drukuje (2,2 n l / S^0,5)^0,324, co jest błędnym zapisem tego wzoru
-> - poprawka małych spadków Clevelanda i in. (2012, wzory 1-2): spadek poniżej 0,002 przyjmuje się jako S + 0,0005; sam wzór rozstrzyga o niej według własnego spadku, podczas gdy Cleveland i in. rozstrzygają według spadku cieku głównego, którego sam spływ po stoku nie ma; przy 0,002 poprawka znika, więc tc rośnie o 5,35 %, gdy S dochodzi do 0,002 od dołu, i jest monotoniczny względem S tylko po każdej stronie 0,002
+> - poprawka małych spadków Clevelanda i in. (2012, wzory 1-2): spadek poniżej 0,002 przyjmuje się jako S + 0,0005; podają oni ten zmodyfikowany wzór Kerby'ego także osobno, dla małych zlewni, ze spadkiem terenu, po którym płynie woda; sam wzór rozstrzyga o poprawce według tego spadku, podczas gdy ich procedura rozstrzyga według spadku cieku głównego, którego sam spływ po stoku nie ma; przy 0,002 poprawka znika, więc tc rośnie o 5,35 %, gdy S dochodzi do 0,002 od dołu, i jest monotoniczny względem S tylko po każdej stronie 0,002
 >
 > **Założenia**
 >
@@ -734,7 +731,7 @@ sprawdzili metodę na zlewniach Teksasu, z dobrą zgodnością z czasami wyznacz
 >
 > | Warunek | Nazwa | Gdy nie jest spełniony | Źródło |
 > |---|---|---|---|
-> | flow_path_length_km > overland_length_km | `flow_path_longer_than_overland` | odmowa obliczeń: wartości niemożliwe fizycznie | (źr. 14) |
+> | droga spływu dłuższa od odcinka spływu po stoku (`flow_path_length_km > overland_length_km`) | `flow_path_longer_than_overland` | odmowa obliczeń: wartości niemożliwe fizycznie | (źr. 14) |
 >
 > **Stałe**
 >
@@ -800,12 +797,11 @@ czas we wzorach ze spadkiem w mianowniku rośnie bez końca. Cleveland i in. roz
 głównego: przy dostatecznie dużym spadku stosuje się zwykłe wzory, poniżej progu do obu spadków dodaje się
 stałą wartość, a pas pośredni zostawiają decyzji inżyniera („przy niejednoznacznym kierunku spływu
 traktować jak mały spadek”). Hydrolog rozstrzyga osobno dla każdego odcinka według jego własnego spadku i nie
-ma pasa pośredniego — to odstępstwo od źródła zadeklarowane w specyfikacji (ramka, konwencje;
-[ADR-0052](../decisions/0052-the-time-of-concentration-formulas-by-specs.md)). Oba sposoby dają ten sam wynik,
+ma pasa pośredniego — to odstępstwo od źródła zadeklarowane w specyfikacji (ramka, konwencje). Oba sposoby dają ten sam wynik,
 gdy spadek stoku i spadek drogi leżą po tej samej stronie progu; różnią się dla płaskiego koryta pod
 stromszym stokiem, stromego koryta pod płaskim stokiem i w pasie pośrednim. Na samym progu wynik skacze:
 spadek nieco mniejszy od progowego daje krótszy czas niż progowy (wielkość skoku w ramce). Czy rozstrzygać
-według spadku cieku, jak Cleveland i in., jest pytaniem otwartym (ADR-0052).
+według spadku cieku, jak Cleveland i in., jest pytaniem otwartym.
 
 **Przykład 4.6. Zlewnia 0,5 mi² (Roussel i in. 2005, suplement).** Droga od działu do przekroju 5280 ft
 (1,609344 km), spadek (750 − 700)/5280 = 0,0095; spływ po stoku 500 ft (0,1524 km) po przeciętnej trawie
@@ -981,11 +977,11 @@ dłuższy; jak sprawdzić, który czas trwania daje największą kulminację, po
   transportu, §5.4.2, wzór 5.4.2.2 i przykład zbiornika retencyjnego.
   https://www.gov.pl/attachment/9361c405-b42a-436d-a5b6-037e87d88695
 
-Dokumenty Hydrologa: [ADR-0019](../decisions/0019-tc-from-the-inputs-its-source-defines.md) (dane każdej
-metody), [ADR-0052](../decisions/0052-the-time-of-concentration-formulas-by-specs.md) (specyfikacje, stałe
-w jednostkach źródła, odstępstwo poprawki małych spadków),
-[ADR-0064](../decisions/0064-notices-of-applicability-constraints-and-unreferenced-formulas.md) (kod
-ostrzeżenia), [COMPUTATION_PATHS](../COMPUTATION_PATHS.md), p. 3.7; przypadki odniesienia
+Dokumenty Hydrologa: [dane każdej
+metody](../decisions/0019-tc-from-the-inputs-its-source-defines.md), [specyfikacje, stałe
+w jednostkach źródła, odstępstwo poprawki małych spadków](../decisions/0052-the-time-of-concentration-formulas-by-specs.md),
+[kod
+ostrzeżenia](../decisions/0064-notices-of-applicability-constraints-and-unreferenced-formulas.md), [COMPUTATION_PATHS](../COMPUTATION_PATHS.md), p. 3.7; przypadki odniesienia
 `tests/fixtures/formulas/tc-cases.json`.
 
 Źródła niedostępne w otwartym dostępie, cytowane za źródłami powyżej: Kirpich Z.P. (1940) *Civil Engineering*

@@ -258,8 +258,8 @@ class TestWaterLevelFrequency:
         levels = rng.uniform(100, 300, size=1000)
         wlf = WaterLevelFrequency(levels, bin_width=20.0)
         result = wlf.frequency_distribution()
-        assert abs(result.frequency_pct.sum() - 100.0) < 0.1
-        assert result.cumulative_frequency_pct[-1] == pytest.approx(100.0, abs=0.1)
+        assert abs(result.frequency_percent.sum() - 100.0) < 0.1
+        assert result.cumulative_frequency_percent[-1] == pytest.approx(100.0, abs=0.1)
 
     def test_rybczynski_zones(self):
         from hydrolog.hydrometrics.rating_curve import WaterLevelFrequency

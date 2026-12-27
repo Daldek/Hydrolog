@@ -47,56 +47,56 @@ def test_limits_and_oracles():
 @given(inputs=strategies(SPEC))
 @example(
     inputs={
-        "inflow_m3s": np.zeros(4),
+        "inflow_m3_per_s": np.zeros(4),
         "timestep_min": 6.0,
         "n": 30.0,
         "k_min": 5.0,
-        "initial_outflow_m3s": 0.0,
+        "initial_outflow_m3_per_s": 0.0,
     }
 )
 @example(
     inputs={
-        "inflow_m3s": np.zeros(2),
+        "inflow_m3_per_s": np.zeros(2),
         "timestep_min": 5.0,
         "n": 1.0,
         "k_min": 5.0,
-        "initial_outflow_m3s": 5e-324,
+        "initial_outflow_m3_per_s": 5e-324,
     }
 )
 @example(
     inputs={
-        "inflow_m3s": np.array([1.0, 0.0, 0.0]),
+        "inflow_m3_per_s": np.array([1.0, 0.0, 0.0]),
         "timestep_min": 5.0,
         "n": 1.2477902272600502e-23,
         "k_min": 13.0,
-        "initial_outflow_m3s": 0.0,
+        "initial_outflow_m3_per_s": 0.0,
     }
 )
 @example(
     inputs={
-        "inflow_m3s": np.zeros(4),
+        "inflow_m3_per_s": np.zeros(4),
         "timestep_min": 5.0,
         "n": 18.0,
         "k_min": 17.0,
-        "initial_outflow_m3s": 0.001953125,
+        "initial_outflow_m3_per_s": 0.001953125,
     }
 )
 @example(
     inputs={
-        "inflow_m3s": np.ones(4),
+        "inflow_m3_per_s": np.ones(4),
         "timestep_min": 5.0,
         "n": 29.0,
         "k_min": 5.0,
-        "initial_outflow_m3s": 0.0,
+        "initial_outflow_m3_per_s": 0.0,
     }
 )
 @example(
     inputs={
-        "inflow_m3s": np.r_[1.0, np.zeros(30)],
+        "inflow_m3_per_s": np.r_[1.0, np.zeros(30)],
         "timestep_min": 5.0,
         "n": 1.0,
         "k_min": 5.0,
-        "initial_outflow_m3s": 0.0,
+        "initial_outflow_m3_per_s": 0.0,
     }
 )
 def test_properties(inputs):
@@ -139,7 +139,7 @@ def test_the_smallest_normal_number_of_reservoirs_passes_the_inflow():
     run = cascade_route([1.0, 3.0, 2.0], 5.0, 2.2250738585072014e-308, 5.0, 0.0)
 
     assert_within(
-        run.outflow_m3s,
+        run.outflow_m3_per_s,
         [0.0, 3.0, 2.0],
         abs=1e-13,
         reason="P(n, x) is 1 and the kernel a unit impulse to rounding; the first "
@@ -154,9 +154,9 @@ def test_an_outflow_that_rounds_below_zero_is_zero():
     term is a discharge times a non-negative share, so it is set to zero."""
     run = cascade_route([100.0 / 1024.0] * 4, 6.0, 30.0, 5.0, 0.0)
 
-    assert run.outflow_m3s.min() >= 0.0
+    assert run.outflow_m3_per_s.min() >= 0.0
     assert_within(
-        run.outflow_m3s,
+        run.outflow_m3_per_s,
         [0.0, 0.0, 0.0, 0.0],
         abs=1e-16,
         reason="P(30, 3.6) is 1e-20; the share of the first ordinate cancels to its "
@@ -186,7 +186,7 @@ def test_a_tiny_step_ratio_keeps_the_initial_state():
     run = cascade_route([3.0, 5.0, 9.0, 2.0], 1.0e-300, 2.0, 1.0, 4.0)
 
     assert_within(
-        run.outflow_m3s,
+        run.outflow_m3_per_s,
         [4.0] * 4,
         rel=1e-15,
         reason="after three steps of 1e-300 K the released share P(n, x) is about "
@@ -201,7 +201,7 @@ def test_a_long_steady_inflow_stays_steady():
     run = cascade_route(inflow, 5.0, 4.0, 15.0, 0.001)
 
     assert_within(
-        run.outflow_m3s,
+        run.outflow_m3_per_s,
         inflow,
         rel=1e-12,
         reason="the coefficients of every ordinate add up to one; the FFT of "
@@ -223,8 +223,8 @@ def test_the_reach_routes_through_the_formula():
         result = CascadeReach(2.5, length_km=18.0, celerity_m_per_s=1.5).route(
             inflow, extend_min=0.0
         )
-    run = cascade_route(inflow.discharge_m3s, 60.0, 2.5, 80.0, 5.0)
+    run = cascade_route(inflow.discharge_m3_per_s, 60.0, 2.5, 80.0, 5.0)
 
     assert used == {"linear_reservoir_cascade": SPEC.formula_version}
-    assert result.outflow.discharge_m3s.tolist() == run.outflow_m3s.tolist()
+    assert result.outflow.discharge_m3_per_s.tolist() == run.outflow_m3_per_s.tolist()
     assert result.storage_end_m3 == run.storage_end_m3

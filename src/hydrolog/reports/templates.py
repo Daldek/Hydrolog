@@ -207,7 +207,7 @@ PARAMETER_LABELS: dict[str, str] = {
     "tlag_min": "Czas opóźnienia tlag",
     "tp_min": "Czas do szczytu tp",
     # Unit hydrograph
-    "qp_m3s_mm": "Przepływ szczytowy qp",
+    "qp_m3_per_s_per_mm": "Przepływ szczytowy qp",
     "tb_min": "Czas bazowy tb",
     # Nash
     "nash_n": "Liczba zbiorników n",
@@ -221,7 +221,7 @@ PARAMETER_LABELS: dict[str, str] = {
     "snyder_ct": "Współczynnik czasowy Ct",
     "snyder_cp": "Współczynnik szczytowy Cp",
     # Results
-    "peak_discharge_m3s": "Przepływ szczytowy Qmax",
+    "peak_discharge_m3_per_s": "Przepływ szczytowy Qmax",
     "time_to_peak_min": "Czas do szczytu",
     "total_volume_m3": "Objętość odpływu V",
     "runoff_coefficient": "Współczynnik odpływu C",
@@ -246,8 +246,8 @@ UNITS: dict[str, str] = {
     "intensity_mm_h": "mm/h",
     "time_min": "min",
     "time_h": "h",
-    "discharge_m3s": "m³/s",
-    "discharge_m3s_mm": "m³/s/mm",
+    "discharge_m3_per_s": "m³/s",
+    "discharge_m3_per_s_per_mm": "m³/s/mm",
     "volume_m3": "m³",
     "coefficient": "-",
     "n_reservoirs": "-",

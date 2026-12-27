@@ -52,10 +52,10 @@ The outlet alone, then a point above it and a second one above that:
 ...     ControlPoint, ControlPointNetwork, Hydrograph, LagReach, OutletPoint,
 ...     Subcatchment,
 ... )
->>> def basin(node_id, peak_m3s):
-...     return Subcatchment(node_id, Hydrograph.from_step([0, peak_m3s, 0, 0, 0], 10.0))
+>>> def basin(node_id, peak):
+...     return Subcatchment(node_id, Hydrograph.from_step([0, peak, 0, 0, 0], 10.0))
 >>> points = ControlPointNetwork(OutletPoint("OUT", basin("OUT_area", 1.0)))
->>> points.route().hydrographs["OUT"].peak_discharge_m3s
+>>> points.route().hydrographs["OUT"].peak_discharge_m3_per_s
 1.0
 >>> points.add_point(
 ...     ControlPoint("P1", basin("P1_area", 4.0)),
@@ -70,7 +70,7 @@ The outlet alone, then a point above it and a second one above that:
 >>> points.ids
 ('OUT', 'P1', 'P2')
 >>> result = points.route()
->>> [result.hydrographs[point].peak_discharge_m3s for point in points.ids]
+>>> [result.hydrographs[point].peak_discharge_m3_per_s for point in points.ids]
 [4.0, 4.0, 2.0]
 """
 

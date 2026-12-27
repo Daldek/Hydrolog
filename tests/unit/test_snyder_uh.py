@@ -230,7 +230,7 @@ class TestSnyderUHGenerate:
         assert result.area_km2 == 100.0
         assert result.ct == 1.5
         assert result.cp == 0.6
-        assert len(result.times_min) == len(result.ordinates_m3s)
+        assert len(result.times_min) == len(result.ordinates_m3_per_s)
 
     def test_generate_water_balance(self):
         """Test unit hydrograph conserves water volume."""
@@ -238,7 +238,7 @@ class TestSnyderUHGenerate:
         result = uh.generate(timestep_min=30.0)
 
         # Volume = sum of ordinates * timestep in seconds
-        volume_m3 = np.sum(result.ordinates_m3s) * 30.0 * 60.0
+        volume_m3 = np.sum(result.ordinates_m3_per_s) * 30.0 * 60.0
 
         # Expected volume for 1 mm over 100 km²
         expected_volume_m3 = 100.0 * 1e6 * 0.001  # 100000 m³
@@ -251,7 +251,7 @@ class TestSnyderUHGenerate:
         uh = SnyderUH(area_km2=100.0, L_km=15.0, Lc_km=8.0)
         result = uh.generate(timestep_min=30.0)
 
-        assert np.all(result.ordinates_m3s >= 0)
+        assert np.all(result.ordinates_m3_per_s >= 0)
 
     def test_generate_times_start_at_zero(self):
         """Test times start at zero."""
@@ -313,7 +313,7 @@ class TestSnyderUHGenerate:
         result = uh.generate(timestep_min=30.0)
 
         # Peak should be near calculated time to peak
-        peak_idx = np.argmax(result.ordinates_m3s)
+        peak_idx = np.argmax(result.ordinates_m3_per_s)
         actual_peak_time = result.times_min[peak_idx]
 
         # Allow some discretization error
@@ -350,7 +350,7 @@ class TestSnyderUHBehavior:
         result = uh.generate(timestep_min=30.0)
 
         # Find peaks (local maxima)
-        ordinates = result.ordinates_m3s
+        ordinates = result.ordinates_m3_per_s
         peaks = []
         for i in range(1, len(ordinates) - 1):
             if ordinates[i] > ordinates[i - 1] and ordinates[i] > ordinates[i + 1]:
@@ -358,7 +358,7 @@ class TestSnyderUHBehavior:
 
         # Should have exactly one significant peak
         significant_peaks = [
-            p for p in peaks if ordinates[p] > 0.1 * result.peak_discharge_m3s
+            p for p in peaks if ordinates[p] > 0.1 * result.peak_discharge_m3_per_s
         ]
         assert len(significant_peaks) == 1
 
@@ -401,7 +401,7 @@ class TestSnyderUHRecession:
     def test_the_recession_falls_to_zero(self, cp):
         """After the peak every ordinate is lower, the last below 0.1 % of the peak."""
         _, result = self.unit(cp)
-        recession = result.ordinates_m3s[np.argmax(result.ordinates_m3s) :]
+        recession = result.ordinates_m3_per_s[np.argmax(result.ordinates_m3_per_s) :]
 
         assert np.all(np.diff(recession) < 0)
         assert recession[-1] < 1e-3 * recession[0]
@@ -410,9 +410,9 @@ class TestSnyderUHRecession:
     def test_the_peak_is_qpr_at_tpr(self, cp):
         """Cp sets the peak of the ordinates: qpR = 0.275 Cp A / tLR."""
         model, result = self.unit(cp)
-        peak = int(np.argmax(result.ordinates_m3s))
+        peak = int(np.argmax(result.ordinates_m3_per_s))
 
-        assert result.peak_discharge_m3s == pytest.approx(
+        assert result.peak_discharge_m3_per_s == pytest.approx(
             model.peak_discharge(self.STEP), rel=1e-3
         )
         assert abs(result.times_min[peak] - result.time_to_peak_min) <= self.STEP / 2
@@ -424,7 +424,7 @@ class TestSnyderUHRecession:
         step; the cut-off fell by 5.7 % of the peak in one step.
         """
         _, result = self.unit(0.8)
-        runoff = np.convolve(self.EFFECTIVE_MM, result.ordinates_m3s)
+        runoff = np.convolve(self.EFFECTIVE_MM, result.ordinates_m3_per_s)
         falls = -np.diff(runoff[np.argmax(runoff) :])
 
         assert falls.max() < 0.02 * runoff.max()
@@ -439,4 +439,4 @@ class TestSnyderUHRecession:
 
         assert caught.value.details["reason"] == "precondition_failed"
         assert caught.value.details["constraint"] == "root_bracketed"
-        assert caught.value.details["option"] == "peak_discharge_m3s"
+        assert caught.value.details["option"] == "peak_discharge_m3_per_s"

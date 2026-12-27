@@ -6,6 +6,7 @@ tests are skipped when ``rasterio`` or ``pyproj`` is not installed.
 
 import json
 import math
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -131,8 +132,10 @@ def _assert_close(actual, expected, rel=1e-6):
     for key, value in expected.items():
         if isinstance(value, dict):
             _assert_close(actual[key], value, rel)
-        else:
+        elif isinstance(value, int | float):
             assert actual[key] == pytest.approx(value, rel=rel), key
+        else:
+            assert actual[key] == value, key
 
 
 class TestHsgFromRasters:
@@ -174,6 +177,15 @@ class TestHsgFromRasters:
                 "LAYER_DESCRIPTION": "HSG classification: 1=A, 2=B, 3=C, 4=D",
             }
 
+    def test_the_raster_holds_the_id_of_its_schema(self, tmp_path):
+        """Test the tag of the dataset that Nogat's DAT-6.4 asks for."""
+        out = tmp_path / "hsg.tif"
+
+        hsg_from_rasters(*_soil(tmp_path, 200, 400, 400), out)
+
+        with rasterio.open(out) as src:
+            assert src.tags()["hydrolog_schema"] == "hydrolog-hsg-raster/1"
+
     def test_every_group_and_no_data_in_one_raster(self, tmp_path):
         """Test the classes of a mixed raster and the counts per class."""
         clay = np.array([[50, 100, 300], [450, 0, 100]], dtype=np.int16)
@@ -197,7 +209,7 @@ class TestHsgFromRasters:
         grams = _soil(tmp_path, 450, 200, 350)
         percent = [
             _write_raster(
-                tmp_path / f"{n}_pct.tif", np.full((4, 5), v, dtype=np.float32)
+                tmp_path / f"{n}_percent.tif", np.full((4, 5), v, dtype=np.float32)
             )
             for n, v in (("clay", 45.0), ("sand", 20.0), ("silt", 35.0))
         ]
@@ -781,7 +793,9 @@ class TestHsgStatisticsBbox:
         # one areal scale over 1.5 km: 1.00138 at these cells, to 1e-5
         cell_m2 = _equal_area_m2("EPSG:2180", 450000, 558800, 451500, 560000) / 180
         expected = hsg_statistics_array(codes, cell_m2, share=shares)
-        _assert_close(stats.to_dict(), expected.to_dict(), rel=1e-5)
+        assert (stats.area_method, expected.area_method) == ("ellipsoidal", None)
+        found = replace(stats, area_method=None)
+        _assert_close(found.to_dict(), expected.to_dict(), rel=1e-5)
 
     def test_bbox_outside_the_raster_gives_zero_areas(self, tmp_path):
         """Test that a disjoint bbox, or one only touching the raster, counts
@@ -897,9 +911,9 @@ class TestConcurrentWriters:
     def test_soil_hsg(self, tmp_path):
         def options(target):
             return {
-                "clay_path": str(FIXTURES / "hsg_clay.tif"),
-                "sand_path": str(FIXTURES / "hsg_sand.tif"),
-                "silt_path": str(FIXTURES / "hsg_silt.tif"),
+                "clay_file": str(FIXTURES / "hsg_clay.tif"),
+                "sand_file": str(FIXTURES / "hsg_sand.tif"),
+                "silt_file": str(FIXTURES / "hsg_silt.tif"),
                 "output": str(target.with_suffix(".tif")),
                 "force": True,
             }

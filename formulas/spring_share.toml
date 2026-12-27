@@ -7,7 +7,7 @@ formula_version = 1
 status = "oracle only"
 equation = "s = (V_III + V_IV) / sum(V_m) with V_m = Qbar_m * d_m, d_m the days of month m, February 28.25"
 latex = "s = \\frac{V_{III} + V_{IV}}{\\sum_{m} V_m},\\quad V_m = \\bar{Q}_m\\,d_m"
-validation = "none: Hydrolog's descriptive index of the regime (ADR-0031)"
+validation = "none: Hydrolog's descriptive index of the regime"
 conventions = ["the volumes are the long-term monthly means times the days of the month, February 28.25 days (the mean year of 365.25 days), not the days of the period's years", "the inputs run from November to October, as the outputs of parde_coefficients; March and April are the fifth and sixth", "the volumes in m3/s times days, a unit that cancels in the share"]
 assumptions = []
 notices = []
@@ -47,7 +47,7 @@ name = "exact_rational"
 text = "the share of the float inputs in exact rational arithmetic"
 
 [[sources]]
-citation = "Hydrolog, ADR-0031 (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/), restated in ADR-0063"
+citation = "Hydrolog (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/)"
 access = "open"
 locator = "point 1: spring_share, the March-April share of the annual volume, the monthly means times the days of the month"
 
@@ -87,7 +87,7 @@ class = "precondition"
 text = "0 < sum(V_m) < inf: some month has a positive mean, and float64 holds the volumes"
 
 [constraints.source]
-citation = "Hydrolog, ADR-0031 (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/), restated in ADR-0063"
+citation = "Hydrolog (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/)"
 access = "open"
 locator = "point 1: spring_share, the March-April share of the annual volume, the monthly means times the days of the month"
 
@@ -99,7 +99,7 @@ symbol = "d_{II}"
 exact = "113/4"
 
 [constants.source]
-citation = "Hydrolog, ADR-0031 (2026), restated in ADR-0063"
+citation = "Hydrolog (2026): regime, seasonality, harmonics, Sen's slope and baseflow (docs/decisions/)"
 access = "open"
 locator = "February of the mean year of 1901-2099, in which every fourth year is a leap year: 28 + 1/4 days, so the twelve months make 365.25 days; the other months have their days of a common year"
 

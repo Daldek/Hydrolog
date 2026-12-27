@@ -27,7 +27,7 @@ from numpy.typing import NDArray
 from szkarpawa import JsonResultMixin, SzkarpawaWarning
 from szkarpawa.nogat_formulas import Constant, FormulaSpec, Source, TierBSpec
 
-from hydrolog._field_names import PresentName
+from hydrolog._field_names import FormerName, takes_former_fields
 from hydrolog._warnings import TailExtended, TailTruncated
 from hydrolog.exceptions import CalculationError, InvalidParameterError
 from hydrolog.routing._reading import constructor_defaults
@@ -104,7 +104,7 @@ class ReachRun:
 
     Attributes
     ----------
-    outflow_m3s : numpy.ndarray
+    outflow_m3_per_s : numpy.ndarray
         Outflow ordinates [m3/s], one per ordinate of the inflow it was given.
     storage_start_m3, storage_end_m3 : float
         Water stored in the element at the first and at the last ordinate [m3].
@@ -119,14 +119,14 @@ class ReachRun:
         Observations of the model (an interpolated lag, added sub-reaches...).
     """
 
-    outflow_m3s: NDArray[np.float64]
+    outflow_m3_per_s: NDArray[np.float64]
     storage_start_m3: float
     storage_end_m3: float
     storage_steady_m3: float
     parameters: dict[str, ParameterValue]
     notices: tuple[RoutingNotice, ...] = ()
 
-    outflow_m3_per_s = PresentName("outflow_m3s")
+    outflow_m3s = FormerName("outflow_m3_per_s")
 
 
 @dataclass
@@ -158,7 +158,7 @@ class RoutingResult(JsonResultMixin):
     storage_end_m3: float
     notices: list[RoutingNotice] = field(default_factory=list)
 
-    peak_attenuation_percent = PresentName("peak_attenuation_pct")
+    peak_attenuation_pct = FormerName("peak_attenuation_percent")
 
     @property
     def extension_min(self) -> float:
@@ -193,12 +193,12 @@ class RoutingResult(JsonResultMixin):
         return held.volume_m3 - self.outflow.volume_m3 - self.storage_change_m3
 
     @property
-    def peak_attenuation_pct(self) -> float:
+    def peak_attenuation_percent(self) -> float:
         """float: reduction of the peak, in percent of the inflow peak."""
-        peak = self.inflow.peak_discharge_m3s
+        peak = self.inflow.peak_discharge_m3_per_s
         if peak <= 0.0:
             return 0.0
-        return 100.0 * (1.0 - self.outflow.peak_discharge_m3s / peak)
+        return 100.0 * (1.0 - self.outflow.peak_discharge_m3_per_s / peak)
 
     @property
     def peak_delay_min(self) -> float:
@@ -209,21 +209,21 @@ class RoutingResult(JsonResultMixin):
 def _initial_outflow(inflow: Hydrograph, given: float | None) -> float:
     """Return the given outflow at the first ordinate, else the inflow there."""
     if given is None:
-        return float(inflow.discharge_m3s[0])
+        return float(inflow.discharge_m3_per_s[0])
     if not math.isfinite(given):
         raise InvalidParameterError(
-            f"Option 'initial_outflow_m3s': must be a finite number, got {given}",
+            f"Option 'initial_outflow_m3_per_s': must be a finite number, got {given}",
             details={
-                "option": "initial_outflow_m3s",
+                "option": "initial_outflow_m3_per_s",
                 "reason": "not_finite",
                 "value": str(given),
             },
         )
     if given < 0.0:
         raise InvalidParameterError(
-            f"Option 'initial_outflow_m3s': must be >= 0, got {given}",
+            f"Option 'initial_outflow_m3_per_s': must be >= 0, got {given}",
             details={
-                "option": "initial_outflow_m3s",
+                "option": "initial_outflow_m3_per_s",
                 "reason": "out_of_range",
                 "minimum": 0.0,
                 "value": given,
@@ -271,8 +271,11 @@ def _settled(inflow: Hydrograph, run: ReachRun) -> bool:
     :data:`TAIL_TOLERANCE` of what had to be released (the inflow volume, or the
     excess the element started with when that is larger).
     """
-    peak = max(inflow.peak_discharge_m3s, float(run.outflow_m3s[0]))
-    if abs(run.outflow_m3s[-1] - inflow.discharge_m3s[-1]) > TAIL_TOLERANCE * peak:
+    peak = max(inflow.peak_discharge_m3_per_s, float(run.outflow_m3_per_s[0]))
+    if (
+        abs(run.outflow_m3_per_s[-1] - inflow.discharge_m3_per_s[-1])
+        > TAIL_TOLERANCE * peak
+    ):
         return False
     to_release = max(
         inflow.volume_m3, abs(run.storage_start_m3 - run.storage_steady_m3)
@@ -303,7 +306,7 @@ class Reach(ABC):
     UNITS: ClassVar[Mapping[str, str | None]] = {}
 
     @abstractmethod
-    def _run(self, inflow: Hydrograph, initial_outflow_m3s: float) -> ReachRun:
+    def _run(self, inflow: Hydrograph, initial_outflow_m3_per_s: float) -> ReachRun:
         """Route ``inflow`` on its own time axis.
 
         Parameters
@@ -312,7 +315,7 @@ class Reach(ABC):
             The inflow, already extended by the caller when needed; the outflow of
             ordinate ``t`` must depend only on ordinates up to ``t`` (causality), so
             that a longer run extends a shorter one.
-        initial_outflow_m3s : float
+        initial_outflow_m3_per_s : float
             Outflow at the first ordinate [m3/s].
 
         Returns
@@ -368,11 +371,12 @@ class Reach(ABC):
             for name, (value, source) in used.items()
         ]
 
+    @takes_former_fields
     def route(
         self,
         inflow: Hydrograph,
         *,
-        initial_outflow_m3s: float | None = None,
+        initial_outflow_m3_per_s: float | None = None,
         extend_min: float | None = None,
     ) -> RoutingResult:
         """Route a hydrograph through the element.
@@ -381,7 +385,7 @@ class Reach(ABC):
         ----------
         inflow : Hydrograph
             The inflow.
-        initial_outflow_m3s : float, optional
+        initial_outflow_m3_per_s : float, optional
             Outflow at the first ordinate [m3/s], >= 0; default the first inflow
             ordinate (steady state).
         extend_min : float, optional
@@ -402,11 +406,11 @@ class Reach(ABC):
         Raises
         ------
         InvalidParameterError
-            If ``initial_outflow_m3s`` or ``extend_min`` is not valid.
+            If ``initial_outflow_m3_per_s`` or ``extend_min`` is not valid.
         CalculationError
             If the scheme gave a negative outflow (a model bug, not a user input).
         """
-        initial = _initial_outflow(inflow, initial_outflow_m3s)
+        initial = _initial_outflow(inflow, initial_outflow_m3_per_s)
         if extend_min is None:
             steps, run, truncated = self._settle(inflow, initial)
         else:
@@ -468,8 +472,8 @@ class Reach(ABC):
     @staticmethod
     def _outflow(extended: Hydrograph, run: ReachRun) -> Hydrograph:
         """Return the outflow as a hydrograph; rounding below zero is removed."""
-        values = run.outflow_m3s
-        floor = -_ROUNDING * max(extended.peak_discharge_m3s, 1.0)
+        values = run.outflow_m3_per_s
+        floor = -_ROUNDING * max(extended.peak_discharge_m3_per_s, 1.0)
         if values.min() < floor:
             raise CalculationError(
                 f"The scheme gave a negative outflow ({values.min():g} m3/s)",
@@ -486,7 +490,7 @@ REACH_METHODS: Registry[Reach] = Registry(
 is a new :class:`Reach` that is registered here (``@REACH_METHODS.register``)."""
 
 
-_CONVENTIONS = "Hydrolog ADR-0008: routing conventions"
+_CONVENTIONS = "Hydrolog (2026): routing conventions"
 
 SPECS: Final[tuple[FormulaSpec, ...]] = ()
 """The routing formulas are declared in :mod:`hydrolog.routing.formulas`."""

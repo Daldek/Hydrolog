@@ -22,8 +22,7 @@ from numpy.typing import NDArray
 from szkarpawa import JsonResultMixin, OperationOutput, capture_warnings
 from szkarpawa.nogat_formulas import convert
 
-from hydrolog._field_names import PresentName
-from hydrolog._former_names import takes_former_names
+from hydrolog._field_names import FormerName
 from hydrolog._ranges import warn_if_outside
 from hydrolog._warnings import UhVolumeIncomplete
 from hydrolog.operations._common import option_names, select_group
@@ -51,8 +50,8 @@ _LUTZ_OPTIONS = {
     "Lc_km": "lutz_centroid_length_km",
     "slope": "lutz_slope_m_per_m",
     "manning_n": "lutz_manning_n",
-    "urban_pct": "lutz_urban_percent",
-    "forest_pct": "lutz_forest_percent",
+    "urban_percent": "lutz_urban_percent",
+    "forest_percent": "lutz_forest_percent",
 }
 """Arguments of ``NashIUH.from_lutz`` and the options of ``uh nash`` they come from."""
 
@@ -83,7 +82,7 @@ class UhResult(JsonResultMixin):
         ``tc / 2 + R`` (Clark), the basin lag ``tL`` (Snyder).
     time_to_peak_min : float
         Time to peak [min].
-    peak_discharge_m3s_per_mm : float
+    peak_discharge_m3_per_s_per_mm : float
         Peak [m3/s per mm of effective precipitation]: the largest ordinate (Nash,
         Clark, Snyder) or, for SCS, the formula's qp of the duration D (spec
         ``scs``), a little above the largest ordinate when tp falls between two
@@ -102,7 +101,7 @@ class UhResult(JsonResultMixin):
         Intermediate results of the Lutz method (Nash, ``lutz`` estimation).
     times_min : numpy.ndarray
         Time of each ordinate [min].
-    ordinates_m3s_per_mm : numpy.ndarray
+    ordinates_m3_per_s_per_mm : numpy.ndarray
         Unit hydrograph ordinates [m3/s per mm].
     """
 
@@ -113,18 +112,18 @@ class UhResult(JsonResultMixin):
     duration_min: float
     lag_time_min: float
     time_to_peak_min: float
-    peak_discharge_m3s_per_mm: float
+    peak_discharge_m3_per_s_per_mm: float
     time_base_min: float | None
     parameters: dict[str, float]
     derived: dict[str, float] = field(default_factory=dict)
     lutz: LutzCalculationResult | None = None
     times_min: NDArray[np.float64] = field(default_factory=lambda: np.empty(0))
-    ordinates_m3s_per_mm: NDArray[np.float64] = field(
+    ordinates_m3_per_s_per_mm: NDArray[np.float64] = field(
         default_factory=lambda: np.empty(0)
     )
 
-    peak_discharge_m3_per_s_per_mm = PresentName("peak_discharge_m3s_per_mm")
-    ordinates_m3_per_s_per_mm = PresentName("ordinates_m3s_per_mm")
+    peak_discharge_m3s_per_mm = FormerName("peak_discharge_m3_per_s_per_mm")
+    ordinates_m3s_per_mm = FormerName("ordinates_m3_per_s_per_mm")
 
 
 def _volume_mm(
@@ -137,7 +136,7 @@ def _volume_mm(
     Warns of ordinates that miss more of the unit rainfall than the tolerance.
     """
     seconds = convert(timestep_min, "min", "s")
-    held_m3 = math.fsum(shape.ordinates_m3s) * seconds
+    held_m3 = math.fsum(shape.ordinates_m3_per_s) * seconds
     volume = convert(held_m3 / convert(area_km2, "km2", "m2"), "m", "mm")
     if abs(1.0 - volume) > _VOLUME_TOLERANCE_MM:
         warnings.warn(
@@ -190,16 +189,15 @@ def uh_scs(
         duration_min=timestep_min,
         lag_time_min=shape.lag_time_min,
         time_to_peak_min=shape.time_to_peak_min,
-        peak_discharge_m3s_per_mm=shape.peak_discharge_m3s,
+        peak_discharge_m3_per_s_per_mm=shape.peak_discharge_m3_per_s,
         time_base_min=shape.time_base_min,
         parameters={"tc_min": tc_min},
         times_min=shape.times_min,
-        ordinates_m3s_per_mm=shape.ordinates_m3s,
+        ordinates_m3_per_s_per_mm=shape.ordinates_m3_per_s,
     )
     return OperationOutput(result, notices)
 
 
-@takes_former_names("uh nash")
 def uh_nash(
     *,
     area_km2: float,
@@ -316,8 +314,8 @@ def uh_nash(
                 Lc_km=lutz_centroid_length_km,
                 slope=lutz_slope_m_per_m,
                 manning_n=lutz_manning_n,
-                urban_pct=lutz_urban_percent or 0.0,
-                forest_pct=lutz_forest_percent or 0.0,
+                urban_percent=lutz_urban_percent or 0.0,
+                forest_percent=lutz_forest_percent or 0.0,
                 area_km2=area_km2,
             )
         else:
@@ -345,13 +343,13 @@ def uh_nash(
         duration_min=shape.duration_min,
         lag_time_min=shape.lag_time_min,
         time_to_peak_min=shape.time_to_peak_min,
-        peak_discharge_m3s_per_mm=shape.peak_discharge_m3s,
+        peak_discharge_m3_per_s_per_mm=shape.peak_discharge_m3_per_s,
         time_base_min=None,
         parameters={"n": shape.n, "k_min": shape.k_min},
         derived={"volume_mm": volume, "lost_volume_mm": 1.0 - volume},
         lutz=cascade.lutz_params,
         times_min=shape.times_min,
-        ordinates_m3s_per_mm=shape.ordinates_m3s,
+        ordinates_m3_per_s_per_mm=shape.ordinates_m3_per_s,
     )
     return OperationOutput(result, notices)
 
@@ -443,11 +441,11 @@ def uh_clark(
         duration_min=shape.duration_min,
         lag_time_min=reservoir.lag_time_min,
         time_to_peak_min=shape.time_to_peak_min,
-        peak_discharge_m3s_per_mm=shape.peak_discharge_m3s,
+        peak_discharge_m3_per_s_per_mm=shape.peak_discharge_m3_per_s,
         time_base_min=None,
         parameters=parameters,
         times_min=shape.times_min,
-        ordinates_m3s_per_mm=shape.ordinates_m3s,
+        ordinates_m3_per_s_per_mm=shape.ordinates_m3_per_s,
     )
     return OperationOutput(result, notices)
 
@@ -501,7 +499,7 @@ def uh_snyder(
         (``details.reason``), or no unit hydrograph of 1 mm has the peak of ``cp``
         (``precondition_failed``, ``details.option`` ``cp``).
     """
-    names = {"duration_min": "rainfall_duration_min", "peak_discharge_m3s": "cp"}
+    names = {"duration_min": "rainfall_duration_min", "peak_discharge_m3_per_s": "cp"}
     with capture_warnings() as notices, option_names(names):
         model = SnyderUH(
             area_km2=area_km2,
@@ -518,6 +516,12 @@ def uh_snyder(
         warn_if_outside(
             "snyder", "timestep_min", timestep_min, scale=shape.time_to_peak_min
         )
+        warn_if_outside(
+            "snyder",
+            "rainfall_duration_min",
+            shape.duration_min,
+            scale=shape.lag_time_min,
+        )
         _volume_mm(shape, timestep_min, area_km2)
     result = UhResult(
         model="snyder",
@@ -527,7 +531,7 @@ def uh_snyder(
         duration_min=shape.duration_min,
         lag_time_min=shape.lag_time_min,
         time_to_peak_min=shape.time_to_peak_min,
-        peak_discharge_m3s_per_mm=shape.peak_discharge_m3s,
+        peak_discharge_m3_per_s_per_mm=shape.peak_discharge_m3_per_s,
         time_base_min=shape.time_base_min,
         parameters={
             "length_km": length_km,
@@ -540,6 +544,6 @@ def uh_snyder(
             "adjusted_lag_time_min": shape.adjusted_lag_time_min,
         },
         times_min=shape.times_min,
-        ordinates_m3s_per_mm=shape.ordinates_m3s,
+        ordinates_m3_per_s_per_mm=shape.ordinates_m3_per_s,
     )
     return OperationOutput(result, notices)

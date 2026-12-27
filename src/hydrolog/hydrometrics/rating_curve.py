@@ -83,7 +83,7 @@ from szkarpawa.nogat_formulas import (
     assert_within,
 )
 
-from hydrolog._field_names import PresentName
+from hydrolog._field_names import FormerName, takes_former_fields
 from hydrolog.exceptions import InvalidParameterError
 
 __all__ = [
@@ -199,25 +199,25 @@ class FrequencyDistributionResult(JsonResultMixin):
         Centre of each bin, length = n_bins.
     counts : NDArray[np.float64]
         Observation count per bin.
-    frequency_pct : NDArray[np.float64]
+    frequency_percent : NDArray[np.float64]
         Relative frequency [%], sums to 100.
-    cumulative_frequency_pct : NDArray[np.float64]
+    cumulative_frequency_percent : NDArray[np.float64]
         Cumulative frequency from lowest to highest bin [%].
-    duration_pct : NDArray[np.float64]
+    duration_percent : NDArray[np.float64]
         Exceedance probability (duration curve) [%]:
-        ``duration_pct[i]`` is the percentage of time H >= bin_edges[i].
+        ``duration_percent[i]`` is the percentage of time H >= bin_edges[i].
     """
 
     bin_edges: NDArray[np.float64]
     bin_centers: NDArray[np.float64]
     counts: NDArray[np.float64]
-    frequency_pct: NDArray[np.float64]
-    cumulative_frequency_pct: NDArray[np.float64]
-    duration_pct: NDArray[np.float64]
+    frequency_percent: NDArray[np.float64]
+    cumulative_frequency_percent: NDArray[np.float64]
+    duration_percent: NDArray[np.float64]
 
-    frequency_percent = PresentName("frequency_pct")
-    cumulative_frequency_percent = PresentName("cumulative_frequency_pct")
-    duration_percent = PresentName("duration_pct")
+    frequency_pct = FormerName("frequency_percent")
+    cumulative_frequency_pct = FormerName("cumulative_frequency_percent")
+    duration_pct = FormerName("duration_percent")
 
 
 class RatingPlausibility(NamedTuple):
@@ -310,7 +310,7 @@ _REAL_SECTION_CONTROL = Source(
     url=_WMO_URL,
 )
 _ADR_0041 = Source(
-    citation="Hydrolog ADR-0041 (2026). Implausible rating curves: flagged, not "
+    citation="Hydrolog (2026). Implausible rating curves: flagged, not "
     "refused, docs/decisions/0041-implausible-rating-curves-flagged-not-refused.md",
     locator="decision 1: b from 1 to 4, H0 below the lowest stage by at most the range "
     "of the stages; Hydrolog's own rule, published by no source",
@@ -323,7 +323,7 @@ _FLOAT64 = Source(
 _PROJECT = (
     "Hydrolog's stage-discharge data: tests/fixtures/rating_curve_pairs.csv, "
     "tests/fixtures/station_daily.csv, the catalog's examples of hydrometrics "
-    "rating-curve and IMGW-PIB 150170070 in ADR-0041"
+    "rating-curve and the gauge IMGW-PIB 150170070"
 )
 _LEVELS_SOURCE = Source(
     citation=_PROJECT,
@@ -356,7 +356,7 @@ _COEFFICIENT_REASON = (
 )
 _EXPONENT_TEST = 20.0
 _EXPONENT_REASON = (
-    "five times the largest exponent of a plausible curve (4, ADR-0041), three times "
+    "five times the largest exponent of a plausible curve (4), three times "
     "the exponent of the curve of two relations at IMGW-PIB 150170070 (6.6)"
 )
 _PLAUSIBLE: Final = "plausible"
@@ -449,7 +449,7 @@ def _exact_discharge(level: float, a: float, b: float, h0: float) -> float:
 def _exact_decimal(run: Callable[..., Values]) -> None:
     for levels, a, b, h0 in _EXACT_CURVES:
         assert_within(
-            run(water_levels=list(levels), a=a, b=b, h0=h0).array("discharge_m3s"),
+            run(water_levels=list(levels), a=a, b=b, h0=h0).array("discharge_m3_per_s"),
             [_exact_discharge(level, a, b, h0) for level in levels],
             rel=4e-15,
             reason="the power of the head and the product round a few times each, "
@@ -461,7 +461,7 @@ def _no_flow_below(run: Callable[..., Values]) -> None:
     for b in (0.0, 0.5, 1.62):
         assert_within(
             run(water_levels=[-5.0, 31.0, 32.0], a=0.012, b=b, h0=32.0).array(
-                "discharge_m3s"
+                "discharge_m3_per_s"
             ),
             [0.0, 0.0, 0.0],
             abs=0.0,
@@ -513,7 +513,7 @@ RATING_CURVE: Final = FormulaSpec(
     ),
     outputs=(
         Output(
-            name="discharge_m3s",
+            name="discharge_m3_per_s",
             unit="m3/s",
             kind="real_array",
             symbol="Q",
@@ -541,7 +541,7 @@ RATING_CURVE: Final = FormulaSpec(
             Scaling(
                 name="discharge",
                 inputs={"a": 1},
-                outputs={"discharge_m3s": 1},
+                outputs={"discharge_m3_per_s": 1},
                 tolerance=Tolerance(
                     abs=_SMALLEST_NORMAL,
                     reason="a doubled doubles every product exactly, but one below "
@@ -555,7 +555,9 @@ RATING_CURVE: Final = FormulaSpec(
                 text="levels and H0 in a unit twice as small with a times 2^-b give "
                 "the same discharges: the curve in cm and in m is one curve",
                 inputs=_rating_unit,
-                outputs=lambda out: {"discharge_m3s": out.array("discharge_m3s")},
+                outputs=lambda out: {
+                    "discharge_m3_per_s": out.array("discharge_m3_per_s")
+                },
                 tolerance=Tolerance(
                     rel=1e-13,
                     abs=1e-200,
@@ -570,7 +572,7 @@ RATING_CURVE: Final = FormulaSpec(
                 name="unit_head",
                 text="the discharge at a head of one unit is a (WMO's C)",
                 inputs={"water_levels": [33.0], "a": 0.012, "b": 1.62, "h0": 32.0},
-                expected={"discharge_m3s": [0.012]},
+                expected={"discharge_m3_per_s": [0.012]},
                 tolerance=Tolerance(
                     abs=0.0, reason="1 to any power is 1 exactly: Q is a itself"
                 ),
@@ -670,8 +672,8 @@ def rating_discharge(
     """
     x = checked_inputs(RATING_CURVE, water_levels=water_levels, a=a, b=b, h0=h0)
     curve = _discharges(x.array("water_levels"), x.real("a"), x.real("b"), x.real("h0"))
-    return checked_outputs(RATING_CURVE, {"discharge_m3s": curve}).array(
-        "discharge_m3s"
+    return checked_outputs(RATING_CURVE, {"discharge_m3_per_s": curve}).array(
+        "discharge_m3_per_s"
     )
 
 
@@ -922,7 +924,7 @@ def _fit(x: Values) -> _Fit | None:
     The curve must be a float64 number in the units of the inputs, at every level.
     """
     levels = x.array("water_levels")
-    discharges = x.array("discharges_m3s")
+    discharges = x.array("discharges_m3_per_s")
     eh, eq = _scale(levels), _scale(discharges)
     search = _normalised_search(
         np.ldexp(levels, -eh).tobytes(),
@@ -950,7 +952,7 @@ def _settles(x: Values) -> bool:
 
 
 def _same_length(x: Values) -> bool:
-    return x.array("water_levels").shape == x.array("discharges_m3s").shape
+    return x.array("water_levels").shape == x.array("discharges_m3_per_s").shape
 
 
 _PAIRS_H: Final = (
@@ -979,7 +981,7 @@ def _noise_free(run: Callable[..., Values]) -> None:
     for scale, a in ((1.0, 0.012), (0.01, 0.012 * 100.0**1.62)):
         out = run(
             water_levels=levels * scale,
-            discharges_m3s=discharges,
+            discharges_m3_per_s=discharges,
             h0_initial=float(levels[0] * scale - max(scale * 23.0, 1.0)),
         )
         assert_within(
@@ -1005,7 +1007,7 @@ def _local_minimum(run: Callable[..., Values]) -> None:
     ):
         levels = np.array(levels_in)
         discharges = np.array(discharges_in)
-        out = run(water_levels=levels, discharges_m3s=discharges, h0_initial=start)
+        out = run(water_levels=levels, discharges_m3_per_s=discharges, h0_initial=start)
         point = [out.real("a"), out.real("b"), out.real("h0")]
         least = _squares(levels, discharges, point)
         for index in range(3):
@@ -1029,7 +1031,9 @@ def _below_the_levels(run: Callable[..., Values]) -> None:
         (_BELOW_ZERO_H, _BELOW_ZERO_Q, -23.0),
     ):
         out = run(
-            water_levels=list(levels), discharges_m3s=list(discharges), h0_initial=start
+            water_levels=list(levels),
+            discharges_m3_per_s=list(discharges),
+            h0_initial=start,
         )
         assert out.real("h0") < min(levels), "H0 lies below every level of the fit"
 
@@ -1038,7 +1042,7 @@ def _fit_unit(x: Values) -> dict[str, object]:
     """Return the inputs with the levels and the start of H0 doubled."""
     return {
         "water_levels": 2.0 * x.array("water_levels"),
-        "discharges_m3s": x.array("discharges_m3s"),
+        "discharges_m3_per_s": x.array("discharges_m3_per_s"),
         "h0_initial": 2.0 * x.real("h0_initial"),
     }
 
@@ -1077,7 +1081,7 @@ RATING_CURVE_FIT: Final = FormulaSpec(
             "The water level H of each gauging, in one unit of the levels.", 1
         ),
         Variable(
-            name="discharges_m3s",
+            name="discharges_m3_per_s",
             symbol="Q",
             unit="m3/s",
             kind="real_array",
@@ -1164,13 +1168,16 @@ RATING_CURVE_FIT: Final = FormulaSpec(
             source=_EQUATION,
             satisfied={
                 "water_levels": [62.0, 128.0, 200.0, 270.0],
-                "discharges_m3s": [1.05, 8.27, 20.5, 34.92],
+                "discharges_m3_per_s": [1.05, 8.27, 20.5, 34.92],
             },
             boundary={
                 "water_levels": [62.0, 128.0, 270.0],
-                "discharges_m3s": [1.05, 8.27, 34.92],
+                "discharges_m3_per_s": [1.05, 8.27, 34.92],
             },
-            violated={"water_levels": [62.0, 270.0], "discharges_m3s": [1.05, 34.92]},
+            violated={
+                "water_levels": [62.0, 270.0],
+                "discharges_m3_per_s": [1.05, 34.92],
+            },
         ),
         Constraint(
             name="levels_not_all_equal",
@@ -1184,12 +1191,12 @@ RATING_CURVE_FIT: Final = FormulaSpec(
         Constraint(
             name="discharges_not_all_equal",
             cls="precondition",
-            check=lambda x: bool(np.ptp(x.array("discharges_m3s")) > 0.0),
+            check=lambda x: bool(np.ptp(x.array("discharges_m3_per_s")) > 0.0),
             text="min(Q) < max(Q): a discharge that does not change with the level "
             "fits b = 0 at any H0",
             source=_EQUATION,
-            satisfied={"discharges_m3s": list(_PAIRS_Q)},
-            violated={"discharges_m3s": [5.0] * len(_PAIRS_Q)},
+            satisfied={"discharges_m3_per_s": list(_PAIRS_Q)},
+            violated={"discharges_m3_per_s": [5.0] * len(_PAIRS_Q)},
         ),
         Constraint(
             name="start_below_levels",
@@ -1218,7 +1225,7 @@ RATING_CURVE_FIT: Final = FormulaSpec(
             satisfied={"h0_initial": 41.2},
             violated={
                 "water_levels": list(_UNSETTLED_H),
-                "discharges_m3s": list(_UNSETTLED_Q),
+                "discharges_m3_per_s": list(_UNSETTLED_Q),
                 "h0_initial": 9.0,
             },
         ),
@@ -1231,11 +1238,11 @@ RATING_CURVE_FIT: Final = FormulaSpec(
             satisfied={"h0_initial": 41.2},
             boundary={
                 "water_levels": list(_PAIRS_H[:12]),
-                "discharges_m3s": list(_PAIRS_Q[:12]),
+                "discharges_m3_per_s": list(_PAIRS_Q[:12]),
             },
             violated={
                 "water_levels": list(_BELOW_ZERO_H),
-                "discharges_m3s": list(_BELOW_ZERO_Q),
+                "discharges_m3_per_s": list(_BELOW_ZERO_Q),
                 "h0_initial": -23.0,
             },
         ),
@@ -1248,7 +1255,7 @@ RATING_CURVE_FIT: Final = FormulaSpec(
         scalings=(
             Scaling(
                 name="discharges",
-                inputs={"discharges_m3s": 1},
+                inputs={"discharges_m3_per_s": 1},
                 outputs={"a": 1, "std_residuals": 1},
                 tolerance=Tolerance(
                     abs=_SMALLEST_NORMAL,
@@ -1312,7 +1319,7 @@ RATING_CURVE_FIT: Final = FormulaSpec(
         ),
         (
             "bounds a >= 0, b from 0 to 100 (25 times the largest exponent of a "
-            "plausible curve, ADR-0041) and H0 from 1024 ranges of the levels below "
+            "plausible curve) and H0 from 1024 ranges of the levels below "
             "the lowest level to 2^-30 of the levels' scale below it (the power of two "
             "that brings the largest |H| into [1/2, 1)), about 5e-7 cm for stages of a "
             "few metres; an end within 10^-3 of b's bound or within 10^-3 relative of "
@@ -1363,7 +1370,7 @@ RATING_CURVE_FIT: Final = FormulaSpec(
         "test_a_search_that_does_not_settle_is_refused (precondition "
         "least_squares_minimum)",
         "gap_propagation": "type cases water_levels-nan_element and "
-        "discharges_m3s-nan_element: a gap is refused",
+        "discharges_m3_per_s-nan_element: a gap is refused",
         "many_small_terms": "test_many_pairs_keep_their_sums: 20,000 pairs against "
         "math.fsum",
         "moment_cancellation": "test_a_large_mean_discharge_keeps_r_squared: SS_tot "
@@ -1401,7 +1408,7 @@ RATING_CURVE_FIT: Final = FormulaSpec(
     ),
     base={
         "water_levels": list(_PAIRS_H),
-        "discharges_m3s": list(_PAIRS_Q),
+        "discharges_m3_per_s": list(_PAIRS_Q),
         "h0_initial": 41.2,
     },
 )
@@ -1417,9 +1424,10 @@ GAUGINGS: Final = constraint_range(
 bounds: fewer than 12 give the notice ``outside_applicability`` of ``gaugings``."""
 
 
+@takes_former_fields
 def fit_rating_curve(
     water_levels: Levels,
-    discharges_m3s: Levels,
+    discharges_m3_per_s: Levels,
     h0_initial: float,
 ) -> RatingCurveResult:
     """Return the rating curve fitted to stage-discharge pairs, spec rating_curve_fit.
@@ -1457,7 +1465,7 @@ def fit_rating_curve(
     x = checked_inputs(
         RATING_CURVE_FIT,
         water_levels=water_levels,
-        discharges_m3s=discharges_m3s,
+        discharges_m3_per_s=discharges_m3_per_s,
         h0_initial=h0_initial,
     )
     fit = cast("_Fit", _fit(x))  # the precondition least_squares_minimum holds
@@ -1503,6 +1511,10 @@ def _plausibility(x: Values) -> RatingPlausibility:
     return RatingPlausibility(exponent, "h0_too_low" if deep else _PLAUSIBLE)
 
 
+def _zero_flow_below_a_level(x: Values) -> bool:
+    return x.real("h0") < float(x.array("water_levels").max())
+
+
 def _class_limits(run: Callable[..., Values]) -> None:
     levels = [100.0, 150.0, 200.0]
     for b, verdict in (
@@ -1538,7 +1550,7 @@ def _levels_in_metres(run: Callable[..., Values]) -> None:
 RATING_CURVE_PLAUSIBILITY: Final = FormulaSpec(
     name="rating_curve_plausibility",
     title="Plausibility of a rating curve as the curve of one stage-discharge relation "
-    "(Hydrolog's rule of ADR-0041)",
+    "(Hydrolog's own rule)",
     function="hydrolog.hydrometrics.rating_curve.rating_curve_plausibility",
     family="classification",
     equation=(
@@ -1585,6 +1597,18 @@ RATING_CURVE_PLAUSIBILITY: Final = FormulaSpec(
             source=_ADR_0041,
         ),
     ),
+    constraints=(
+        Constraint(
+            name="zero_flow_below_a_level",
+            cls="precondition",
+            check=_zero_flow_below_a_level,
+            text="H0 < max(H): a curve that gives no discharge at any of the levels is "
+            "not one of these pairs; a level at or below H0 may be an outlier",
+            source=_ADR_0041,
+            satisfied={"h0": 32.0},
+            violated={"h0": 1000.0},
+        ),
+    ),
     properties=Properties(
         units="homogeneous",
         scalings=(
@@ -1624,7 +1648,7 @@ RATING_CURVE_PLAUSIBILITY: Final = FormulaSpec(
         ),
     ),
     validation=(
-        "none: a heuristic of Hydrolog (ADR-0041), checked against no observations; "
+        "none: a heuristic of Hydrolog, checked against no observations; "
         "WMO-No. 1044 shows a real section control whose rating has a slope of about "
         "4.3 below 1.4 m (fig. II.1.5, p. II.1-9), which the rule flags b_out_of_range"
     ),
@@ -1643,7 +1667,7 @@ RATING_CURVE_PLAUSIBILITY: Final = FormulaSpec(
             "included: Hydrolog's own bound; the levels are those of the pairs given "
             "to the fit, before outliers are removed"
         ),
-        "a verdict, not a refusal: the curve is still given (ADR-0041)",
+        "a verdict, not a refusal: the curve is still given",
     ),
     assumptions=(
         "a curve fitted to the pairs of two relations (a gauge zero moved, a channel "
@@ -2046,7 +2070,7 @@ RYBCZYNSKI_ZONES: Final = FormulaSpec(
             "wysokie); the names NTW, STW and WTW are Hydrolog's"
         ),
         (
-            "the classes and counts of spec water_level_frequency (Tier B), levels in "
+            "the classes and counts of the formula water_level_frequency, levels in "
             "cm or m"
         ),
     ),
@@ -2202,7 +2226,7 @@ TIER_B: Final = (
 # ---------------------------------------------------------------------------
 
 _FIT_ARGUMENTS: Final = {
-    "discharges_m3s": "discharges",
+    "discharges_m3_per_s": "discharges",
     "same_length": "discharges",
     "start_below_levels": "h0_initial",
 }
@@ -2469,7 +2493,7 @@ class WaterLevelFrequency:
     >>> levels = rng.uniform(100, 300, size=500)
     >>> wlf = WaterLevelFrequency(levels, bin_width=20.0)
     >>> result = wlf.frequency_distribution()
-    >>> round(float(result.frequency_pct.sum()), 1)
+    >>> round(float(result.frequency_percent.sum()), 1)
     100.0
     >>> levels = [150.0, 152.0, 155.0, 161.0, 158.0, 183.0]
     >>> zones = WaterLevelFrequency(levels, bin_width=10.0).rybczynski_zones()
@@ -2518,20 +2542,22 @@ class WaterLevelFrequency:
         bin_centers = 0.5 * (bin_edges[:-1] + bin_edges[1:])
 
         total = float(counts.sum())
-        frequency_pct = counts / total * 100.0 if total > 0.0 else counts.copy()
-        cumulative_frequency_pct = np.cumsum(frequency_pct)
+        frequency_percent = counts / total * 100.0 if total > 0.0 else counts.copy()
+        cumulative_frequency_percent = np.cumsum(frequency_percent)
 
         # Duration (exceedance): share of the levels at or above the lower edge of
         # class i = 100 - cumulative up to (but not including) class i
-        duration_pct = 100.0 - np.concatenate([[0.0], cumulative_frequency_pct[:-1]])
+        duration_percent = 100.0 - np.concatenate(
+            [[0.0], cumulative_frequency_percent[:-1]]
+        )
 
         result = FrequencyDistributionResult(
             bin_edges=bin_edges,
             bin_centers=bin_centers,
             counts=counts,
-            frequency_pct=frequency_pct,
-            cumulative_frequency_pct=cumulative_frequency_pct,
-            duration_pct=duration_pct,
+            frequency_percent=frequency_percent,
+            cumulative_frequency_percent=cumulative_frequency_percent,
+            duration_percent=duration_percent,
         )
         self._freq_result = result
         return result

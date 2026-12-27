@@ -46,11 +46,11 @@ class TestTheUnit:
             ("length_km", "km"),
             ("slope_m_per_m", "m/m"),
             ("celerity_m_per_s", "m/s"),
-            ("reference_discharge_m3s", "m3/s"),
+            ("reference_discharge_m3_per_s", "m3/s"),
             ("storage_peak_m3", "m3"),
             ("total_mm", "mm"),
             ("top_width_m", "m"),
-            ("urban_pct", "%"),
+            ("urban_percent", "%"),
             ("x", None),
             ("cn", None),
             ("subreaches", None),
@@ -130,8 +130,11 @@ class TestAReach:
         assert from_section["manning_n"].source == "given"
         assert from_section["top_width_m"].source == "computed"
         # the reference discharge is the peak of the inflow unless it is given
-        assert from_wave["reference_discharge_m3s"].source == "computed"
-        assert from_wave["reference_discharge_m3s"].value == FLOOD.peak_discharge_m3s
+        assert from_wave["reference_discharge_m3_per_s"].source == "computed"
+        assert (
+            from_wave["reference_discharge_m3_per_s"].value
+            == FLOOD.peak_discharge_m3_per_s
+        )
 
     def test_a_default_of_the_constructor_is_a_default(self):
         section = MuskingumCungeReach(
@@ -140,7 +143,9 @@ class TestAReach:
             manning_n=0.035,
             bottom_width_m=6.0,
         )
-        pool = LevelPoolReach(storage_m3=[0.0, 3e4, 9e4], outflow_m3s=[0.0, 10.0, 40.0])
+        pool = LevelPoolReach(
+            storage_m3=[0.0, 3e4, 9e4], outflow_m3_per_s=[0.0, 10.0, 40.0]
+        )
 
         assert listed(section.describe())["side_slope_m_per_m"].source == "default"
         assert listed(pool.describe())["subreaches"].source == "default"
@@ -158,13 +163,15 @@ class TestAReach:
         assert from_storage["k_min"].source == "given"
 
     def test_a_table_is_not_a_parameter_but_its_range_is_listed(self):
-        pool = LevelPoolReach(storage_m3=[0.0, 3e4, 9e4], outflow_m3s=[0.0, 10.0, 40.0])
+        pool = LevelPoolReach(
+            storage_m3=[0.0, 3e4, 9e4], outflow_m3_per_s=[0.0, 10.0, 40.0]
+        )
 
         listing = listed(pool.describe(pool.route(FLOOD)))
 
-        assert "storage_m3" not in listing and "outflow_m3s" not in listing
+        assert "storage_m3" not in listing and "outflow_m3_per_s" not in listing
         assert listing["storage_max_m3"].value == 9e4
-        assert listing["outflow_max_m3s"].value == 40.0
+        assert listing["outflow_max_m3_per_s"].value == 40.0
         assert listing["storage_peak_m3"].source == "computed"
 
 
@@ -184,16 +191,16 @@ class TestANode:
         added = (len(output.hydrograph) - len(FLOOD)) * FLOOD.timestep_min
         assert implicit["extend_min"].value == added > 0.0
         # the first inflow ordinate is the outflow at rest that the run started from
-        assert implicit["initial_outflow_m3s"].source == "default"
-        assert implicit["initial_outflow_m3s"].value == FLOOD.discharge_m3s[0]
+        assert implicit["initial_outflow_m3_per_s"].source == "default"
+        assert implicit["initial_outflow_m3_per_s"].value == FLOOD.discharge_m3_per_s[0]
 
     def test_without_a_run_only_what_was_given_is_listed(self):
-        channel = Channel("R", LagReach(lag_min=25.0), initial_outflow_m3s=3.0)
+        channel = Channel("R", LagReach(lag_min=25.0), initial_outflow_m3_per_s=3.0)
 
         listing = listed(channel.describe())
 
-        assert set(listing) == {"lag_min", "initial_outflow_m3s"}
-        assert listing["initial_outflow_m3s"].value == 3.0
+        assert set(listing) == {"lag_min", "initial_outflow_m3_per_s"}
+        assert listing["initial_outflow_m3_per_s"].value == 3.0
 
     def test_a_junction_an_outlet_and_a_given_hydrograph_have_nothing_to_list(self):
         assert Junction("J").describe() == []
@@ -209,7 +216,7 @@ class TestTheSummaryOfAResult:
             "D",
             LevelPoolReach(
                 storage_m3=[0.0, 30000.0, 90000.0, 180000.0, 400000.0],
-                outflow_m3s=[0.0, 10.0, 40.0, 100.0, 300.0],
+                outflow_m3_per_s=[0.0, 10.0, 40.0, 100.0, 300.0],
             ),
             inflow=r,
         )
@@ -222,7 +229,7 @@ class TestTheSummaryOfAResult:
         for node_id, summary in result.nodes.items():
             hydrograph = result.hydrographs[node_id]
             assert summary.id == node_id
-            assert summary.peak_m3s == hydrograph.peak_discharge_m3s
+            assert summary.peak_m3_per_s == hydrograph.peak_discharge_m3_per_s
             assert summary.time_to_peak_min == hydrograph.time_to_peak_min
             assert summary.volume_m3 == hydrograph.volume_m3
         assert result.nodes["D"].type == "reservoir"
@@ -248,4 +255,6 @@ class TestTheSummaryOfAResult:
         assert {"name": "k_min", "value": 40.0, "unit": "min", "source": "given"} in (
             parameters
         )
-        assert document["nodes"]["R"]["peak_m3s"] == result.nodes["R"].peak_m3s
+        assert (
+            document["nodes"]["R"]["peak_m3_per_s"] == result.nodes["R"].peak_m3_per_s
+        )

@@ -51,6 +51,27 @@ ATLAS = Attribution.from_lines([ATLAS_SOURCE, ATLAS_BOOK, ATLAS_TERMS])
 """The lines that come with a depth of a source Hydrolog does not know (ADR-0083)."""
 
 
+GO = (
+    "Źródło: Główny Urząd Geodezji i Kartografii – GUGiK, NMT (wytworzono 2025, "
+    "pozyskano 2026-12-27); pliki w postaci opublikowanej przez GUGiK, bez zmian"
+)
+ZO = (
+    "Źródło: Český úřad zeměměřický a katastrální (ČÚZK), DMR 5G (pozyskano "
+    "2026-12-27), licencja CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); "
+    "pliki w postaci opublikowanej przez ČÚZK, bez zmian"
+)
+"""The lines of files as GUGiK and ČÚZK publish them (Nogat DEV-20.18)."""
+G_BDOT = (
+    "Źródło: Główny Urząd Geodezji i Kartografii – GUGiK, BDOT10k (wytworzono 2024, "
+    "pozyskano 2026-12-20); dane przetworzone"
+)
+
+
+def _processed(line: str) -> str:
+    """The line of the same data once they were processed (G of GO, Z of ZO)."""
+    return f"{line.split('; pliki')[0]}; dane przetworzone"
+
+
 class TestTheLines:
     """The lines are those of DEV §20, byte for byte."""
 
@@ -155,6 +176,19 @@ class TestRecognition:
         )
         assert attribution.terms_notice == (TERMS_DANEPUBLICZNE,)
 
+    def test_a_file_as_published_is_processed_data_in_hydrologs_product(self):
+        """GO and ZO say that nothing was changed, which is false of a result."""
+        read = Attribution.from_lines([ZO, G_BDOT, f"{GO}.", CHMU_SOURCE])
+
+        assert read.lines == (
+            CHMU_SOURCE,
+            CHMU_PROCESSED,
+            G_BDOT,
+            _processed(GO),
+            _processed(ZO),
+        )
+        assert "bez zmian" not in " ".join(read.lines)
+
     def test_terms_lines_given_with_the_lines_are_sorted_out(self):
         """The option takes both kinds mixed; an unknown terms link stays one."""
         other = "Regulamin serwisu Przykład: https://example.org/terms"
@@ -214,20 +248,20 @@ class TestRecognition:
 class TestFiles:
     """The CSV columns and ``ATTRIBUTION.txt`` of DEV-20.5."""
 
-    TABLE = "time_min,discharge_m3s\n0,0.5\n10,2.5\n20,1.0\n"
+    TABLE = "time_min,discharge_m3_per_s\n0,0.5\n10,2.5\n20,1.0\n"
 
     def test_a_line_per_cell_from_the_first_data_row_down(self):
         text = csv_with_attribution(self.TABLE, Attribution.of("imgw"))
 
         assert text.splitlines() == [
-            "time_min,discharge_m3s,attribution,terms_notice",
+            "time_min,discharge_m3_per_s,attribution,terms_notice",
             f"0,0.5,{IMGW_SOURCE},{TERMS_DANEPUBLICZNE}",
             f"10,2.5,{IMGW_PROCESSED},",
             "20,1.0,,",
         ]
 
     def test_a_short_table_joins_the_rest_into_its_last_cell(self, tmp_path):
-        two_rows = "time_min,discharge_m3s\n0,0.5\n10,2.5\n"
+        two_rows = "time_min,discharge_m3_per_s\n0,0.5\n10,2.5\n"
         path = tmp_path / "short.csv"
         path.write_text(
             csv_with_attribution(two_rows, Attribution.of("imgw") | ATLAS),
@@ -236,7 +270,7 @@ class TestFiles:
 
         table = read_table(path)
 
-        assert table.data["discharge_m3s"] == ["0.5", "2.5"]
+        assert table.data["discharge_m3_per_s"] == ["0.5", "2.5"]
         merged = Attribution.of("imgw") | ATLAS
         assert table.attribution.to_dict() == merged.to_dict()
 
@@ -251,7 +285,7 @@ class TestFiles:
 
         table = read_table(path)
 
-        assert table.columns == ("time_min", "discharge_m3s")
+        assert table.columns == ("time_min", "discharge_m3_per_s")
         assert table.attribution.lines == (IMGW_SOURCE, IMGW_PROCESSED)
 
     def test_attribution_txt_merges_with_the_file_already_there(self):
@@ -268,6 +302,15 @@ class TestFiles:
             ATLAS_TERMS,
         ]
         assert attribution_text(Attribution.of("imgw"), merged) == merged
+
+    def test_attribution_txt_keeps_what_it_says_of_the_files_already_there(self):
+        """A sheet Kartograf placed there stays as published beside Hydrolog's file."""
+        run = Attribution.from_lines([GO])
+
+        merged = attribution_text(run, f"{GO}\n")
+
+        assert merged.splitlines() == [GO, _processed(GO)]
+        assert attribution_text(run, merged) == merged
 
     def test_attribution_txt_written_before_eco_065_merges_into_the_current_lines(self):
         """A run directory's file keeps no retired line once Hydrolog writes to it."""
@@ -571,7 +614,7 @@ class TestFilesOfCommands:
         inflow = tmp_path / "inflow.csv"
         inflow.write_text(
             csv_with_attribution(
-                "time_min,discharge_m3s\n0,0\n10,5\n20,12\n30,6\n40,2\n50,0\n",
+                "time_min,discharge_m3_per_s\n0,0\n10,5\n20,12\n30,6\n40,2\n50,0\n",
                 ATLAS,
             ),
             encoding="utf-8",

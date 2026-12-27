@@ -248,8 +248,7 @@ Bibliografia łączy listy „Źródła” rozdziałów 1–12 oraz dodatków A 
 - NIST/SEMATECH (2012). *e-Handbook of Statistical Methods*, rozdz. 1.3.5.14 (test Andersona–Darlinga).
   https://www.itl.nist.gov/div898/handbook/eda/section3/eda35e.htm. Rozdz. 7.
 - Nogat (2026). Standard 1.9, *Computations: formulas, their limits and their verification*
-  (`standards/COMPUTATIONS.md`). <https://github.com/Daldek/Nogat>. Dod. A (wymaganie CMP-4.3), D
-  (wymagania CMP-1.1 do CMP-9.3).
+  (`standards/COMPUTATIONS.md`). <https://github.com/Daldek/Nogat>. Dod. A, D.
 - Oliver J.E. (1980). Monthly precipitation distribution: a comparative index. Professional Geographer
   32(3), 300–309 (*). Rozdz. 11.
 - Ozga-Zieliński B. (red.) (2022). *Modele probabilistyczne opadów maksymalnych o określonym czasie trwania i
@@ -469,7 +468,7 @@ rozdział podaje, za którym źródłem z C.1 cytuje pracę, podano je w nawiasi
 
 - Atlas klimatu Polski (2005), red. H. Lorenc. IMGW, Warszawa. Nie otwierano; definicję dnia
   przymrozkowego podaje
-  [ADR-0044](../decisions/0044-normals-spells-frost-days-and-the-hydrothermal-season.md). Rozdz. 11.
+  [decyzja projektowa Hydrologa](../decisions/0044-normals-spells-frost-days-and-the-hydrothermal-season.md). Rozdz. 11.
 - ATV-DVWK-A 118 (DWA-A 118) (za Thewes 2005 i Kaźmierczak i Kotowski 2012). Rozdz. 2.
 - Bogdanowicz E., Stachý J. (1998). *Maksymalne opady deszczu w Polsce. Charakterystyki projektowe*
   (za KZGW 2017). Rozdz. 2.
@@ -542,90 +541,83 @@ rozdział podaje, za którym źródłem z C.1 cytuje pracę, podano je w nawiasi
 
 ## C.4. Decyzje projektowe Hydrologa
 
-Decyzje projektowe (ADR) z katalogu `docs/decisions/` repozytorium Hydrologa, przywołane na listach
+Decyzje projektowe z katalogu `docs/decisions/` repozytorium Hydrologa, przywołane na listach
 źródeł albo w tekście rozdziałów; opis streszcza tytuł decyzji.
 
-- [ADR-0008](../decisions/0008-routing-conventions.md): zasady transformacji fali (tablica hydrogramu,
-  warunek początkowy, ogon, stabilność). Rozdz. 6.
-- [ADR-0010](../decisions/0010-route-network-document-and-output-directory.md): dokument sieci
-  `route network`, tabela dla każdego węzła, `--output-dir`. Rozdz. 6.
-- [ADR-0012](../decisions/0012-network-objects-rainfall-and-runoff.md): obiekty sieci, opad i odpływ
-  zlewni cząstkowych (zlewnie liczące opad), punkty kontrolne. Rozdz. 6.
-- [ADR-0019](../decisions/0019-tc-from-the-inputs-its-source-defines.md): czas koncentracji z danych,
-  które definiuje jego źródło (dane każdej metody). Rozdz. 4.
-- [ADR-0022](../decisions/0022-homogeneity-tests.md): testy jednorodności. Rozdz. 10.
-- [ADR-0024](../decisions/0024-nash-by-lutz-from-the-watershed.md): parametry $n$ i $K$ Nasha ze
-  zlewni metodą Lutza. Rozdz. 5.
-- [ADR-0026](../decisions/0026-a-reach-without-a-muskingum-cunge-grid.md): odcinek bez siatki
-  Muskingum–Cunge (zbiorniki liniowe z ostrzeżeniem zamiast odmowy). Rozdz. 6.
-- [ADR-0029](../decisions/0029-station-analyses-for-obserwator.md): analizy stacji dla Obserwatora
-  (dzień bez wartości). Rozdz. 9.
-- [ADR-0031](../decisions/0031-regime-seasonality-harmonics-sens-slope-and-baseflow.md): reżim,
-  sezonowość, harmoniki, nachylenie Sena i przepływ podstawowy stacji. Rozdz. 8, 9.
-- [ADR-0032](../decisions/0032-meteorological-statistics-of-a-station-the-group-meteo.md):
-  statystyki meteorologiczne stacji. Rozdz. 11.
-- [ADR-0033](../decisions/0033-review-of-the-station-analyses.md): przegląd analiz stacji (wartości
-  równe w teście Manna–Kendalla, okres odniesienia norm). Rozdz. 10, 11.
-- [ADR-0041](../decisions/0041-implausible-rating-curves-flagged-not-refused.md): mało wiarygodne
-  krzywe przepływu są oznaczane, nie odrzucane. Rozdz. 9.
-- [ADR-0042](../decisions/0042-the-euler-type-ii-storm-from-a-depth-duration-curve.md): deszcz Eulera
-  typu II z krzywej wysokość–czas trwania. Rozdz. 2.
-- [ADR-0043](../decisions/0043-snyder-l-from-the-longest-flow-path.md): długość $L$ Snydera jako
-  najdłuższa droga spływu. Rozdz. 5.
-- [ADR-0044](../decisions/0044-normals-spells-frost-days-and-the-hydrothermal-season.md): normy
-  wielomiesięczne, ciągi, dni przymrozkowe, sezon hydrotermiczny. Rozdz. 11.
-- [ADR-0046](../decisions/0046-design-hyetographs-of-whole-steps-and-exact-blocks.md): hietogramy
-  projektowe z całych kroków (dokładne bloki trójkąta i rozkładu beta, izohiety). Rozdz. 2.
-- [ADR-0049](../decisions/0049-exact-small-sample-p-values-and-intervals-of-independent-values.md):
-  dokładne $p$ małych prób i przedziały wartości niezależnych. Rozdz. 10.
-- [ADR-0050](../decisions/0050-formulas-declared-by-specs.md): wzory deklarowane specyfikacjami (moduł
-  referencyjny Nogat, `formula_versions` w kopercie wyniku). Rozdz. 3; dod. D.
-- [ADR-0051](../decisions/0051-the-tr55-table-as-data-no-invented-fair-rows.md): tablica liczb CN
-  TR-55 jako dane, bez dopisanych wierszy. Rozdz. 3.
-- [ADR-0052](../decisions/0052-the-time-of-concentration-formulas-by-specs.md): wzory czasu
-  koncentracji w specyfikacjach (stałe w jednostkach źródła, odstępstwo poprawki małych spadków).
+- [zasady transformacji fali (tablica hydrogramu,
+  warunek początkowy, ogon, stabilność)](../decisions/0008-routing-conventions.md). Rozdz. 6.
+- [dokument sieci
+  `route network`, tabela dla każdego węzła, `--output-dir`](../decisions/0010-route-network-document-and-output-directory.md). Rozdz. 6.
+- [obiekty sieci, opad i odpływ
+  zlewni cząstkowych (zlewnie liczące opad), punkty kontrolne](../decisions/0012-network-objects-rainfall-and-runoff.md). Rozdz. 6.
+- [czas koncentracji z danych,
+  które definiuje jego źródło (dane każdej metody)](../decisions/0019-tc-from-the-inputs-its-source-defines.md). Rozdz. 4.
+- [testy jednorodności](../decisions/0022-homogeneity-tests.md). Rozdz. 10.
+- [parametry $n$ i $K$ Nasha ze
+  zlewni metodą Lutza](../decisions/0024-nash-by-lutz-from-the-watershed.md). Rozdz. 5.
+- [odcinek bez siatki
+  Muskingum–Cunge (zbiorniki liniowe z ostrzeżeniem zamiast odmowy)](../decisions/0026-a-reach-without-a-muskingum-cunge-grid.md). Rozdz. 6.
+- [analizy stacji dla Obserwatora
+  (dzień bez wartości)](../decisions/0029-station-analyses-for-obserwator.md). Rozdz. 9.
+- [reżim,
+  sezonowość, harmoniki, nachylenie Sena i przepływ podstawowy stacji](../decisions/0031-regime-seasonality-harmonics-sens-slope-and-baseflow.md). Rozdz. 8, 9.
+- [statystyki meteorologiczne stacji](../decisions/0032-meteorological-statistics-of-a-station-the-group-meteo.md). Rozdz. 11.
+- [przegląd analiz stacji (wartości
+  równe w teście Manna–Kendalla, okres odniesienia norm)](../decisions/0033-review-of-the-station-analyses.md). Rozdz. 10, 11.
+- [mało wiarygodne
+  krzywe przepływu są oznaczane, nie odrzucane](../decisions/0041-implausible-rating-curves-flagged-not-refused.md). Rozdz. 9.
+- [deszcz Eulera
+  typu II z krzywej wysokość–czas trwania](../decisions/0042-the-euler-type-ii-storm-from-a-depth-duration-curve.md). Rozdz. 2.
+- [długość $L$ Snydera jako
+  najdłuższa droga spływu](../decisions/0043-snyder-l-from-the-longest-flow-path.md). Rozdz. 5.
+- [normy
+  wielomiesięczne, ciągi, dni przymrozkowe, sezon hydrotermiczny](../decisions/0044-normals-spells-frost-days-and-the-hydrothermal-season.md). Rozdz. 11.
+- [hietogramy
+  projektowe z całych kroków (dokładne bloki trójkąta i rozkładu beta, izohiety)](../decisions/0046-design-hyetographs-of-whole-steps-and-exact-blocks.md). Rozdz. 2.
+- [dokładne $p$ małych prób i przedziały wartości niezależnych](../decisions/0049-exact-small-sample-p-values-and-intervals-of-independent-values.md). Rozdz. 10.
+- [wzory deklarowane specyfikacjami (moduł
+  referencyjny Nogat, `formula_versions` w kopercie wyniku)](../decisions/0050-formulas-declared-by-specs.md). Rozdz. 3; dod. D.
+- [tablica liczb CN
+  TR-55 jako dane, bez dopisanych wierszy](../decisions/0051-the-tr55-table-as-data-no-invented-fair-rows.md). Rozdz. 3.
+- [wzory czasu
+  koncentracji w specyfikacjach (stałe w jednostkach źródła, odstępstwo poprawki małych spadków)](../decisions/0052-the-time-of-concentration-formulas-by-specs.md).
   Rozdz. 4.
-- [ADR-0053](../decisions/0053-lutz-jg-is-the-equal-area-slope.md): spadek wyrównany jako $J_g$
-  metody Lutza. Rozdz. 1, 5.
-- [ADR-0057](../decisions/0057-the-unit-hydrographs-declared-by-specs.md): hydrogram SCS i splot w
-  specyfikacjach. Rozdz. 5.
-- [ADR-0058](../decisions/0058-snyder-and-clark-declared-by-specs.md): hydrogramy Snydera i Clarka w
-  specyfikacjach. Rozdz. 5.
-- [ADR-0059](../decisions/0059-the-meteorological-indices-by-specs.md): wskaźniki meteorologiczne
-  według specyfikacji. Rozdz. 11.
-- [ADR-0061](../decisions/0061-the-routing-formulas-by-specs.md): wzory transformacji fali w
-  specyfikacjach. Rozdz. 6.
-- [ADR-0062](../decisions/0062-the-deviations-of-the-routing-from-neh-630-declared.md): odstępstwa
-  transformacji od NEH 630 i HEC-HMS. Rozdz. 6.
-- [ADR-0063](../decisions/0063-the-station-statistics-by-specs.md): statystyki stacji według
-  specyfikacji. Rozdz. 9, 10.
-- [ADR-0064](../decisions/0064-notices-of-applicability-constraints-and-unreferenced-formulas.md):
-  ostrzeżenia o ograniczeniach stosowalności i o wzorach bez źródła. Rozdz. 4; dod. D.
-- [ADR-0065](../decisions/0065-morphometry-and-network-indices-by-specs.md): wskaźniki morfometryczne
-  i sieci rzecznej w specyfikacjach. Rozdz. 1.
-- [ADR-0066](../decisions/0066-the-soil-texture-and-hsg-tables-as-data.md): tablice uziarnienia i
-  grup HSG jako dane. Rozdz. 3.
-- [ADR-0070](../decisions/0070-the-notice-outside-applicability.md): ostrzeżenie
-  `outside_applicability` (dawniej `outside_typical_range`). Rozdz. 4; dod. D.
-- [ADR-0073](../decisions/0073-the-signatures-of-camels-pl-as-reference-cases.md): sygnatury
-  CAMELS-PL 2.1.0 jako przypadki referencyjne. Rozdz. 8.
-- [ADR-0079](../decisions/0079-the-parts-of-the-homogeneity-tests-and-the-short-months-of-a-winter.md):
-  opis części szeregu w testach jednorodności. Rozdz. 10.
-- [ADR-0081](../decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md):
-  przeniesienie analiz częstości, trendu i jednorodności do Statystyka (przestarzałe nazwy poleceń
-  przeniesionych do Statystyka i Meteorologa). Rozdz. 12.
-- [ADR-0083](../decisions/0083-a-design-rainfall-takes-a-typed-depth.md): wysokość opadu projektowego
-  podaje użytkownik. Rozdz. 2.
-- [ADR-0088](../decisions/0088-loam-silt-loam-and-silt-are-soil-group-c.md): glina, pył gliniasty i pył
-  w grupie C. Rozdz. 3.
+- [spadek wyrównany jako $J_g$
+  metody Lutza](../decisions/0053-lutz-jg-is-the-equal-area-slope.md). Rozdz. 1, 5.
+- [hydrogram SCS i splot w
+  specyfikacjach](../decisions/0057-the-unit-hydrographs-declared-by-specs.md). Rozdz. 5.
+- [hydrogramy Snydera i Clarka w
+  specyfikacjach](../decisions/0058-snyder-and-clark-declared-by-specs.md). Rozdz. 5.
+- [wskaźniki meteorologiczne
+  według specyfikacji](../decisions/0059-the-meteorological-indices-by-specs.md). Rozdz. 11.
+- [wzory transformacji fali w
+  specyfikacjach](../decisions/0061-the-routing-formulas-by-specs.md). Rozdz. 6.
+- [odstępstwa
+  transformacji od NEH 630 i HEC-HMS](../decisions/0062-the-deviations-of-the-routing-from-neh-630-declared.md). Rozdz. 6.
+- [statystyki stacji według
+  specyfikacji](../decisions/0063-the-station-statistics-by-specs.md). Rozdz. 9, 10.
+- [ostrzeżenia o ograniczeniach stosowalności i o wzorach bez źródła](../decisions/0064-notices-of-applicability-constraints-and-unreferenced-formulas.md). Rozdz. 4; dod. D.
+- [wskaźniki morfometryczne
+  i sieci rzecznej w specyfikacjach](../decisions/0065-morphometry-and-network-indices-by-specs.md). Rozdz. 1.
+- [tablice uziarnienia i
+  grup HSG jako dane](../decisions/0066-the-soil-texture-and-hsg-tables-as-data.md). Rozdz. 3.
+- [ostrzeżenie
+  `outside_applicability` (dawniej `outside_typical_range`)](../decisions/0070-the-notice-outside-applicability.md). Rozdz. 4; dod. D.
+- [sygnatury
+  CAMELS-PL 2.1.0 jako przypadki referencyjne](../decisions/0073-the-signatures-of-camels-pl-as-reference-cases.md). Rozdz. 8.
+- [opis części szeregu w testach jednorodności](../decisions/0079-the-parts-of-the-homogeneity-tests-and-the-short-months-of-a-winter.md). Rozdz. 10.
+- [przeniesienie analiz częstości, trendu i jednorodności do Statystyka (przestarzałe nazwy poleceń
+  przeniesionych do Statystyka i Meteorologa)](../decisions/0081-the-aliases-of-the-commands-moved-to-statystyk-and-meteorolog.md). Rozdz. 12.
+- [wysokość opadu projektowego
+  podaje użytkownik](../decisions/0083-a-design-rainfall-takes-a-typed-depth.md). Rozdz. 2.
+- [glina, pył gliniasty i pył
+  w grupie C](../decisions/0088-loam-silt-loam-and-silt-are-soil-group-c.md). Rozdz. 3.
 
 Inne dokumenty przywołane na listach źródeł:
 
 - [COMPUTATION_PATHS](../COMPUTATION_PATHS.md): p. 3.15–3.16 (rozdz. 2), p. 3.7 (rozdz. 4), p. 3.8
   (rozdz. 9: punkt startowy krzywej natężenia przepływu).
 - Decyzje innych narzędzi:
-  [ADR-003 Statystyka](https://github.com/Daldek/Statystyk/blob/main/docs/decisions/003-calms-in-the-mean-vector-and-notices-of-a-tests-assumptions.md)
-  (uwagi o założeniach testów, rozdz. 10),
-  [ADR-002 Meteorologa](https://github.com/Daldek/Meteorolog/blob/main/docs/decisions/002-gusts-tens-of-degrees-and-the-exact-percentile.md)
-  (dokładny percentyl dni mokrych, rozdz. 11).
+  [uwagi o założeniach testów, rozdz. 10](https://github.com/Daldek/Statystyk/blob/main/docs/decisions/003-calms-in-the-mean-vector-and-notices-of-a-tests-assumptions.md),
+  [dokładny percentyl dni mokrych, rozdz. 11](https://github.com/Daldek/Meteorolog/blob/main/docs/decisions/002-gusts-tens-of-degrees-and-the-exact-percentile.md).
 - Przypadki odniesienia czasu koncentracji `tests/fixtures/formulas/tc-cases.json`. Rozdz. 4.

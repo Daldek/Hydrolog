@@ -8,7 +8,7 @@ status = "oracle only"
 equation = "P_j = P / n for j = 1..n, n = Td / dt; t_j = j dt"
 latex = "P_j = \\frac{P}{n},\\quad n = \\frac{T_d}{\\Delta t},\\quad t_j = j\\,\\Delta t"
 validation = "none: the block storm is a design convention, not a model of observed storms"
-conventions = ["depths in mm per step; t_j the end of step j, step j covers ((j - 1) dt, j dt]", "the storm is made of whole steps: Td = n dt (ADR-0046)"]
+conventions = ["depths in mm per step; t_j the end of step j, step j covers ((j - 1) dt, j dt]", "the storm is made of whole steps: Td = n dt"]
 assumptions = []
 notices = []
 reference_cases = []
@@ -168,7 +168,7 @@ class = "precondition"
 text = "Td / dt <= 1,000,000: at most a million steps"
 
 [constraints.source]
-citation = "Hydrolog, ADR-0067: the precipitation formulas by specs"
+citation = "Hydrolog (2026): the precipitation formulas by specs"
 access = "open"
 locator = "docs/decisions/0067-the-precipitation-formulas-by-specs.md, point 3"
 

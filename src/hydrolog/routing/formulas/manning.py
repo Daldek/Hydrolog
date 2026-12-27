@@ -237,7 +237,7 @@ def _log_depth(section: _Section) -> float:
 
 def _flow(x: Values) -> dict[str, float]:
     """Return the normal flow; a value a float cannot hold is NaN or infinite."""
-    discharge, slope = x.real("discharge_m3s"), x.real("slope_m_per_m")
+    discharge, slope = x.real("discharge_m3_per_s"), x.real("slope_m_per_m")
     width, side = x.real("bottom_width_m"), x.real("side_slope_m_per_m")
     roughness = x.real("manning_n")
     wall = 2.0 * math.hypot(1.0, side)
@@ -327,7 +327,7 @@ def _decimal_flow(
 def _decimal_oracle(run: Callable[..., Values]) -> None:
     for discharge, slope, width, side, roughness in _DECIMAL_POINTS:
         out = run(
-            discharge_m3s=discharge,
+            discharge_m3_per_s=discharge,
             slope_m_per_m=slope,
             bottom_width_m=width,
             side_slope_m_per_m=side,
@@ -362,7 +362,7 @@ _TRIANGLES: Final = (
 def _triangle(run: Callable[..., Values]) -> None:
     for discharge, slope, side, roughness in _TRIANGLES:
         out = run(
-            discharge_m3s=discharge,
+            discharge_m3_per_s=discharge,
             slope_m_per_m=slope,
             bottom_width_m=0.0,
             side_slope_m_per_m=side,
@@ -405,7 +405,7 @@ _KINEMATIC_POINTS: Final = (
 def _kinematic(run: Callable[..., Values]) -> None:
     for discharge, slope, width, side, roughness in _KINEMATIC_POINTS:
         out = run(
-            discharge_m3s=discharge,
+            discharge_m3_per_s=discharge,
             slope_m_per_m=slope,
             bottom_width_m=width,
             side_slope_m_per_m=side,
@@ -485,7 +485,7 @@ MANNING_NORMAL_FLOW: Final = FormulaSpec(
     ),
     variables=(
         Variable(
-            name="discharge_m3s",
+            name="discharge_m3_per_s",
             symbol="Q",
             unit="m3/s",
             description="Discharge whose normal flow is sought.",
@@ -647,9 +647,9 @@ MANNING_NORMAL_FLOW: Final = FormulaSpec(
             "large or small, that one of them overflows or falls among the subnormal "
             "floats has none",
             source=_FLOAT64,
-            satisfied={"discharge_m3s": 1.0e6},
+            satisfied={"discharge_m3_per_s": 1.0e6},
             violated={
-                "discharge_m3s": 1.0e6,
+                "discharge_m3_per_s": 1.0e6,
                 "bottom_width_m": 1.0e-300,
                 "side_slope_m_per_m": 0.0,
             },
@@ -657,11 +657,11 @@ MANNING_NORMAL_FLOW: Final = FormulaSpec(
     ),
     properties=Properties(
         units="homogeneous",
-        monotonic={"discharge_m3s": 1, "slope_m_per_m": -1, "manning_n": 1},
+        monotonic={"discharge_m3_per_s": 1, "slope_m_per_m": -1, "manning_n": 1},
         scalings=(
             Scaling(
                 name="length",
-                inputs={"discharge_m3s": 9, "bottom_width_m": 3, "manning_n": -1},
+                inputs={"discharge_m3_per_s": 9, "bottom_width_m": 3, "manning_n": -1},
                 outputs={
                     "depth_m": 3,
                     "area_m2": 6,
@@ -673,13 +673,13 @@ MANNING_NORMAL_FLOW: Final = FormulaSpec(
             ),
             Scaling(
                 name="time",
-                inputs={"discharge_m3s": -1, "manning_n": 1},
+                inputs={"discharge_m3_per_s": -1, "manning_n": 1},
                 outputs={"velocity_m_per_s": -1, "celerity_m_per_s": -1},
                 tolerance=_MANNING_SCALING,
             ),
             Scaling(
                 name="slope",
-                inputs={"discharge_m3s": 1, "slope_m_per_m": 2},
+                inputs={"discharge_m3_per_s": 1, "slope_m_per_m": 2},
                 outputs={"velocity_m_per_s": 1, "celerity_m_per_s": 1},
                 tolerance=_MANNING_SCALING,
             ),
@@ -690,7 +690,10 @@ MANNING_NORMAL_FLOW: Final = FormulaSpec(
                 text="b = 2 m, z = 0, n = 0.03, S = 0.001 and Q = 2 (1/2)^(2/3) "
                 "0.001^(1/2) / 0.03: A = 2, P = 4, R = 1/2, so y = 1 m",
                 inputs={
-                    "discharge_m3s": 2.0 * 0.5 ** (2.0 / 3.0) * math.sqrt(0.001) / 0.03,
+                    "discharge_m3_per_s": 2.0
+                    * 0.5 ** (2.0 / 3.0)
+                    * math.sqrt(0.001)
+                    / 0.03,
                     "slope_m_per_m": 0.001,
                     "bottom_width_m": 2.0,
                     "side_slope_m_per_m": 0.0,
@@ -751,7 +754,7 @@ MANNING_NORMAL_FLOW: Final = FormulaSpec(
         ),
         (
             "the normal depth is found by Brent's method in ln y (scipy.optimize."
-            "brentq, delegated, CMP-1.2) in a bracket from the slope of ln K in ln y, "
+            "brentq) in a bracket from the slope of ln K in ln y, "
             "between 1 and 10/3, to four units of 1e-16 of max(1, |ln y|)"
         ),
     ),
@@ -765,8 +768,9 @@ MANNING_NORMAL_FLOW: Final = FormulaSpec(
         "(z = 0) are minus infinity, which logaddexp takes: range cases "
         "bottom_width_m-physical_low and side_slope_m_per_m-physical_low give finite "
         "flows; ln Q and S^(1/2) at their open lower ends: range cases "
-        "discharge_m3s-physical_low_inside and slope_m_per_m-physical_low_inside, a "
-        "finite flow or the precondition representable_flow",
+        "discharge_m3_per_s-physical_low_inside and "
+        "slope_m_per_m-physical_low_inside, a finite flow or the precondition "
+        "representable_flow",
         "exp_overflow": "y = e^u beyond the largest float: the violated point of "
         "representable_flow and test_a_depth_beyond_a_float_is_refused; the range "
         "cases at the test bounds give finite flows",
@@ -789,7 +793,7 @@ MANNING_NORMAL_FLOW: Final = FormulaSpec(
         ),
     ),
     base={
-        "discharge_m3s": 10.0,
+        "discharge_m3_per_s": 10.0,
         "slope_m_per_m": 0.001,
         "bottom_width_m": 4.0,
         "side_slope_m_per_m": 2.0,
@@ -802,7 +806,7 @@ SPECS: Final[tuple[FormulaSpec, ...]] = (MANNING_NORMAL_FLOW,)
 
 
 def normal_flow(
-    discharge_m3s: float,
+    discharge_m3_per_s: float,
     slope_m_per_m: float,
     bottom_width_m: float,
     side_slope_m_per_m: float,
@@ -839,7 +843,7 @@ def normal_flow(
     """
     values = checked_inputs(
         MANNING_NORMAL_FLOW,
-        discharge_m3s=discharge_m3s,
+        discharge_m3_per_s=discharge_m3_per_s,
         slope_m_per_m=slope_m_per_m,
         bottom_width_m=bottom_width_m,
         side_slope_m_per_m=side_slope_m_per_m,

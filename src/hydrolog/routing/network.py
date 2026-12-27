@@ -71,7 +71,7 @@ Two tributaries joining above a reach:
 >>> network = RoutingNetwork(Outlet("OUT", inflow=reach))
 >>> network.order
 ('A', 'B', 'J', 'R', 'OUT')
->>> network.route().hydrographs["OUT"].peak_discharge_m3s
+>>> network.route().hydrographs["OUT"].peak_discharge_m3_per_s
 12.0
 """
 
@@ -92,7 +92,7 @@ import numpy as np
 from szkarpawa import JsonResultMixin, SzkarpawaWarning
 from szkarpawa.nogat_formulas import FormulaSpec, Source, TierBSpec
 
-from hydrolog._field_names import PresentName, by_written_names
+from hydrolog._field_names import FormerName, by_present_names, takes_former_fields
 from hydrolog._warnings import JunctionTailHeld
 from hydrolog.exceptions import CalculationError, InvalidParameterError
 from hydrolog.morphometry.watershed_params import WatershedParameters
@@ -200,7 +200,7 @@ MAX_POSITION: Final = 1000
 _ID = re.compile(r"\w[\w.-]*")
 _COMMON: Final = ("id", "type", "from", "description", "position")
 """The fields of every node, read and written by :class:`Node` whatever its kind."""
-_RUN_FIELDS: Final = ("initial_outflow_m3s", "extend_min")
+_RUN_FIELDS: Final = ("initial_outflow_m3_per_s", "extend_min")
 _RESERVED = re.compile(
     r"(?:con|prn|aux|nul|(?:com|lpt)[1-9\u00b9\u00b2\u00b3])(?:\..*)?",
     re.IGNORECASE | re.DOTALL,
@@ -208,7 +208,7 @@ _RESERVED = re.compile(
 """Device names of Windows: a file so named, with any extension, is the device."""
 _POSITION_HINT: Final = (
     "A position is the cell of the node in the grid of the schematic: "
-    '{"x": ..., "y": ...}, whole numbers from '
+    '{"x": ..., "y": ...} in a document, (x, y) in Python, whole numbers from '
     f"{-MAX_POSITION} to {MAX_POSITION}, x downstream and y sideways."
 )
 
@@ -672,7 +672,7 @@ class Node(ABC):
     Raises
     ------
     InvalidParameterError
-        With ``details.reason`` ``invalid_id`` or ``reserved_name``; ``type``,
+        With ``details.reason`` ``invalid_id`` or ``reserved_name``; ``wrong_type``,
         ``upstream_count`` or ``duplicate_upstream`` for the inflows (and
         ``details.node_id``).
     """
@@ -983,7 +983,7 @@ class Node(ABC):
         with unknown_noted(), at(node_id):
             entry = NodeEntry(
                 upstream,
-                cls.read_document(node_id, by_written_names(fields)),
+                cls.read_document(node_id, by_present_names(fields)),
                 None
                 if description is None
                 else check_description(description, node_id),
@@ -1070,7 +1070,7 @@ class Subcatchment(Node):
     --------
     >>> from hydrolog.routing import Hydrograph, Subcatchment
     >>> source = Subcatchment("A", Hydrograph.from_step([0.0, 2.0, 1.0], 10.0))
-    >>> source.hydrograph.peak_discharge_m3s
+    >>> source.hydrograph.peak_discharge_m3_per_s
     2.0
     """
 
@@ -1265,13 +1265,13 @@ class Subcatchment(Node):
         """Return the hydrograph, or the ``watershed``, ``runoff`` and ``rainfall``.
 
         A node that was given its hydrograph writes it as ``times_min`` with
-        ``discharge_m3s``; one that makes it writes the objects that make it, the
+        ``discharge_m3_per_s``; one that makes it writes the objects that make it, the
         rainfall only when the node has its own.
         """
         if self._hydrograph is not None:
             return {
                 "times_min": self._hydrograph.times_min.tolist(),
-                "discharge_m3s": self._hydrograph.discharge_m3s.tolist(),
+                "discharge_m3_per_s": self._hydrograph.discharge_m3_per_s.tolist(),
             }
         assert self._watershed is not None and self._runoff is not None
         fields: dict[str, Any] = {
@@ -1284,17 +1284,17 @@ class Subcatchment(Node):
 
     @classmethod
     def read_document(cls, node_id: str, fields: Mapping[str, Any]) -> dict[str, Any]:
-        """Read ``times_min`` with ``discharge_m3s``, or ``watershed`` with ``runoff``.
+        """Read the hydrograph, or the ``watershed`` and ``runoff`` that make it.
 
         A node that makes its hydrograph has ``watershed``, ``runoff`` and, unless the
         network has one for it, ``rainfall`` (see :class:`Subcatchment`); one that is
         given it has the hydrograph inline.
         """
-        note_unknown(fields, (*_COMMON, "times_min", "discharge_m3s", *cls._MADE))
-        times, values = fields.get("times_min"), fields.get("discharge_m3s")
+        note_unknown(fields, (*_COMMON, "times_min", "discharge_m3_per_s", *cls._MADE))
+        times, values = fields.get("times_min"), fields.get("discharge_m3_per_s")
         made = [name for name in cls._MADE if fields.get(name) is not None]
         if made:
-            for name, value in (("times_min", times), ("discharge_m3s", values)):
+            for name, value in (("times_min", times), ("discharge_m3_per_s", values)):
                 if value is not None:
                     raise InvalidParameterError(
                         f"Node {node_id!r} has {name!r} and {made[0]!r}: a "
@@ -1320,7 +1320,7 @@ class Subcatchment(Node):
                 raise _of_node(exc, node_id) from exc
             return arguments
         if times is None or values is None:
-            absent = "discharge_m3s" if values is None else "times_min"
+            absent = "discharge_m3_per_s" if values is None else "times_min"
             raise InvalidParameterError(
                 f"Node {node_id!r} is a subcatchment and needs {absent!r}",
                 details={
@@ -1328,8 +1328,8 @@ class Subcatchment(Node):
                     "node_id": node_id,
                     "field": absent,
                 },
-                hint="Give 'times_min' with 'discharge_m3s', or a 'watershed' with a "
-                "'runoff' model.",
+                hint="Give 'times_min' with 'discharge_m3_per_s', or a 'watershed' "
+                "with a 'runoff' model.",
             )
         try:
             return {"hydrograph": Hydrograph(times, values)}
@@ -1351,7 +1351,7 @@ class Channel(Node):
     inflow : Node, optional
         The node that flows into the channel; it can be given later
         (:meth:`Node.with_inflows`).
-    initial_outflow_m3s : float, optional
+    initial_outflow_m3_per_s : float, optional
         Outflow at the first ordinate [m3/s], >= 0; default the first inflow ordinate
         (:meth:`Reach.route`).
     extend_min : float, optional
@@ -1375,15 +1375,16 @@ class Channel(Node):
     kind = "reach"
     _method_fields: ClassVar[tuple[str, ...]] = ("method",)
 
-    initial_outflow_m3_per_s = PresentName("initial_outflow_m3s")
+    initial_outflow_m3s = FormerName("initial_outflow_m3_per_s")
 
+    @takes_former_fields
     def __init__(
         self,
         id: str,
         reach: Reach,
         *,
         inflow: Node | None = None,
-        initial_outflow_m3s: float | None = None,
+        initial_outflow_m3_per_s: float | None = None,
         extend_min: float | None = None,
     ) -> None:
         """Create the node."""
@@ -1391,10 +1392,12 @@ class Channel(Node):
         self._check_reach(reach)
         self._reach = reach
         try:
-            self._initial_outflow_m3s = (
+            self._initial_outflow_m3_per_s = (
                 None
-                if initial_outflow_m3s is None
-                else in_range(initial_outflow_m3s, "initial_outflow_m3s", minimum=0.0)
+                if initial_outflow_m3_per_s is None
+                else in_range(
+                    initial_outflow_m3_per_s, "initial_outflow_m3_per_s", minimum=0.0
+                )
             )
             self._extend_min = (
                 None
@@ -1418,9 +1421,9 @@ class Channel(Node):
         return self._reach
 
     @property
-    def initial_outflow_m3s(self) -> float | None:
+    def initial_outflow_m3_per_s(self) -> float | None:
         """Float or None: the outflow at the first ordinate [m3/s], if it was given."""
-        return self._initial_outflow_m3s
+        return self._initial_outflow_m3_per_s
 
     @property
     def extend_min(self) -> float | None:
@@ -1431,7 +1434,7 @@ class Channel(Node):
         """Route the inflow through the element."""
         run = self._reach.route(
             inflows[0],
-            initial_outflow_m3s=self._initial_outflow_m3s,
+            initial_outflow_m3_per_s=self._initial_outflow_m3_per_s,
             extend_min=self._extend_min,
         )
         return NodeOutput(run.outflow, run=run, notices=tuple(run.notices))
@@ -1444,14 +1447,18 @@ class Channel(Node):
         """
         run = None if output is None else output.run
         listed = self._reach.describe(run)
-        if self._initial_outflow_m3s is not None:
+        if self._initial_outflow_m3_per_s is not None:
             listed.append(
-                parameter("initial_outflow_m3s", self._initial_outflow_m3s, "given")
+                parameter(
+                    "initial_outflow_m3_per_s", self._initial_outflow_m3_per_s, "given"
+                )
             )
         elif run is not None:
             listed.append(
                 parameter(
-                    "initial_outflow_m3s", float(run.inflow.discharge_m3s[0]), "default"
+                    "initial_outflow_m3_per_s",
+                    float(run.inflow.discharge_m3_per_s[0]),
+                    "default",
                 )
             )
         if self._extend_min is not None:
@@ -1476,8 +1483,8 @@ class Channel(Node):
         name = REACH_METHODS.name_of(self._reach)
         fields: dict[str, Any] = {"method": name} if self._method_fields else {}
         fields.update(without_defaults(type(self._reach), self._reach.options()))
-        if self._initial_outflow_m3s is not None:
-            fields["initial_outflow_m3s"] = self._initial_outflow_m3s
+        if self._initial_outflow_m3_per_s is not None:
+            fields["initial_outflow_m3_per_s"] = self._initial_outflow_m3_per_s
         if self._extend_min is not None:
             fields["extend_min"] = self._extend_min
         return fields
@@ -1523,7 +1530,7 @@ class Channel(Node):
             raise _of_node(exc, node_id) from exc
         return {
             "reach": reach,
-            "initial_outflow_m3s": fields.get("initial_outflow_m3s"),
+            "initial_outflow_m3_per_s": fields.get("initial_outflow_m3_per_s"),
             "extend_min": fields.get("extend_min"),
         }
 
@@ -1538,7 +1545,7 @@ class Reservoir(Channel):
         The id of the node (see :class:`Node`).
     reach : LevelPoolReach
         The storage-outflow table of the reservoir.
-    inflow, initial_outflow_m3s, extend_min
+    inflow, initial_outflow_m3_per_s, extend_min
         As in :class:`Channel`.
 
     Raises
@@ -1671,7 +1678,7 @@ class NodeSummary(JsonResultMixin):
         :data:`NODE_TYPES`).
     inflows : tuple of str
         The ids of the nodes that flow into it.
-    peak_m3s : float
+    peak_m3_per_s : float
         Peak of the hydrograph that leaves the node [m3/s].
     time_to_peak_min : float
         Time of the peak [min].
@@ -1688,13 +1695,13 @@ class NodeSummary(JsonResultMixin):
     id: str
     type: str
     inflows: tuple[str, ...]
-    peak_m3s: float
+    peak_m3_per_s: float
     time_to_peak_min: float
     volume_m3: float
     parameters: list[Parameter]
     notices: list[RoutingNotice]
 
-    peak_m3_per_s = PresentName("peak_m3s")
+    peak_m3s = FormerName("peak_m3_per_s")
 
 
 @dataclass
@@ -1741,7 +1748,7 @@ def _sum(hydrographs: Sequence[Hydrograph]) -> Hydrograph:
     longest = max(hydrographs, key=len)
     total = np.zeros(len(longest))
     for hydrograph in hydrographs:
-        total += hydrograph.extended(len(longest) - len(hydrograph)).discharge_m3s
+        total += hydrograph.extended(len(longest) - len(hydrograph)).discharge_m3_per_s
     return Hydrograph(longest.times_min, total)
 
 
@@ -1759,7 +1766,7 @@ def _held_tails(
         name: hydrograph.extended(longest - len(hydrograph)).volume_m3
         - hydrograph.volume_m3
         for name, hydrograph in zip(ids, hydrographs, strict=True)
-        if len(hydrograph) < longest and hydrograph.discharge_m3s[-1] > 0.0
+        if len(hydrograph) < longest and hydrograph.discharge_m3_per_s[-1] > 0.0
     }
     total = sum(added.values())
     volume = sum(hydrograph.volume_m3 for hydrograph in hydrographs)
@@ -1768,7 +1775,7 @@ def _held_tails(
     share = 100.0 * total / volume
     names = list(added)
     return RoutingNotice.of(
-        JunctionTailHeld(inflows=names, added_volume_m3=total, added_pct=share)
+        JunctionTailHeld(inflows=names, added_volume_m3=total, added_percent=share)
     )
 
 
@@ -1841,13 +1848,18 @@ def check_links(node_id: str, kind: type[Node], upstream: Sequence[str]) -> None
     ------
     InvalidParameterError
         With ``details.reason`` ``invalid_id`` or ``reserved_name`` (the node's id, or
-        an id it lists), ``upstream_count`` (``type``, ``found``: the kind takes
-        another number of inflows) or ``duplicate_upstream`` (an id listed twice);
+        an id it lists, ``upstream_id``), ``upstream_count`` (``type``, ``found``: the
+        kind takes another number of inflows) or ``duplicate_upstream`` (an id listed
+        twice);
         always ``details.node_id``.
     """
     _check_id(node_id)
     for item in upstream:
-        _check_id(item, role="upstream id")
+        try:
+            _check_id(item, role="upstream id")
+        except InvalidParameterError as exc:
+            exc.details["upstream_id"] = exc.details["node_id"]
+            raise _of_node(exc, node_id) from None
     fewest, most = kind.inflow_count
     if len(upstream) < fewest or (most is not None and len(upstream) > most):
         raise _count_error(node_id, kind.kind, len(upstream), _rule(fewest, most))
@@ -2391,7 +2403,7 @@ class RoutingNetwork:
                 id=node.id,
                 type=node.kind,
                 inflows=node.upstream,
-                peak_m3s=hydrograph.peak_discharge_m3s,
+                peak_m3_per_s=hydrograph.peak_discharge_m3_per_s,
                 time_to_peak_min=hydrograph.time_to_peak_min,
                 volume_m3=hydrograph.volume_m3,
                 parameters=node.describe(output),
@@ -2424,7 +2436,7 @@ TIER_B: Final = (
         "base flow) adds volume when it is held, which the notice junction_tail_held "
         "gives in m3 and in percent of the volume of the inflows above 0.1 % of it",
         source=Source(
-            citation="Hydrolog's computation paths, section 3.9.7, and ADR-0008",
+            citation="Hydrolog's computation paths, section 3.9.7",
             locator="docs/COMPUTATION_PATHS.md, Time axes: a junction holds a shorter "
             "hydrograph at its last value; one step, nothing resampled",
         ),

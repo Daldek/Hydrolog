@@ -26,6 +26,9 @@
     },
     "valid_area_m2": {
       "type": "number"
+    },
+    "area_method": {
+      "type": "string"
     }
   }
 }

@@ -80,7 +80,7 @@ def plot_hydrograph(
         assert fig is not None
 
     times = result.times_min
-    discharge = result.discharge_m3s
+    discharge = result.discharge_m3_per_s
 
     # Plot line
     line_color = get_color("discharge")
@@ -106,7 +106,7 @@ def plot_hydrograph(
     # Stats box
     if show_volume:
         stats = {
-            "Qmax": f"{result.peak_discharge_m3s:.2f} m³/s",
+            "Qmax": f"{result.peak_discharge_m3_per_s:.2f} m³/s",
             "tp": f"{result.time_to_peak_min:.0f} min",
             "V": f"{result.total_volume_m3:,.0f} m³",
         }
@@ -122,7 +122,7 @@ def plot_hydrograph(
 
     # Format
     ax.set_xlim(0, result.duration_min)
-    ax.set_ylim(0, result.peak_discharge_m3s * 1.2)
+    ax.set_ylim(0, result.peak_discharge_m3_per_s * 1.2)
     format_time_axis(ax, "min", result.duration_min)
 
     fig.tight_layout()
@@ -191,9 +191,9 @@ def plot_unit_hydrograph(
         ylabel = "Rzędne IUH [1/min]"
         peak_value = result.peak_ordinate_per_min
     else:
-        ordinates = result.ordinates_m3s
+        ordinates = result.ordinates_m3_per_s
         ylabel = get_label("discharge_unit")
-        peak_value = result.peak_discharge_m3s
+        peak_value = result.peak_discharge_m3_per_s
     if peak_value is None:  # Nash's IUH of n <= 1 has no peak after t = 0
         peak_value = float(np.max(ordinates))
 
@@ -252,7 +252,7 @@ def _get_uh_stats(result: UHResultType) -> dict[str, Any]:
         up = result.peak_ordinate_per_min
         stats["up"] = "brak (n ≤ 1)" if up is None else f"{up:.4f} 1/min"
     else:
-        stats["Qp"] = f"{result.peak_discharge_m3s:.3f} m³/s/mm"
+        stats["Qp"] = f"{result.peak_discharge_m3_per_s:.3f} m³/s/mm"
 
     tp = result.time_to_peak_min
     stats["tp"] = "brak (n ≤ 1)" if tp is None else f"{tp:.1f} min"

@@ -160,7 +160,11 @@ def rating_pairs(draw) -> dict[str, object]:
     noise = draw(st.lists(st.floats(-0.1, 0.1), min_size=count, max_size=count))
     discharges = a * (levels - lowest + depth) ** b * np.exp(noise)
     start = float(lowest - max(1.0, 0.1 * float(levels[-1] - lowest)))
-    return {"water_levels": levels, "discharges_m3s": discharges, "h0_initial": start}
+    return {
+        "water_levels": levels,
+        "discharges_m3_per_s": discharges,
+        "h0_initial": start,
+    }
 
 
 @given(inputs=rating_pairs())

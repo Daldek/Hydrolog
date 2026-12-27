@@ -61,7 +61,7 @@ hyetograph = BetaHyetograph(alpha=2.0, beta=5.0).generate(
 generator = HydrographGenerator(area_km2=45.3, cn=72, tc_min=68.5)
 result = generator.generate(hyetograph)
 
-print(f"Qmax: {result.peak_discharge_m3s:.2f} m³/s")
+print(f"Qmax: {result.peak_discharge_m3_per_s:.2f} m³/s")
 print(f"Time to peak: {result.time_to_peak_min} min")
 print(f"Volume: {result.total_volume_m3:.0f} m³")
 ```
@@ -367,7 +367,7 @@ print(f"tc = {tc:.1f} min")
 
 **Acceptance criteria:**
 - [x] `hydrolog.routing`: `Hydrograph` (regular-step discharge table) and `Reach`, the template of a routing element (steady-state or given initial outflow, extension of the time axis until the outflow has settled, volume balance with the storage of the reach)
-- [x] Hydrograph in and out as a table `time_min`, `discharge_m3s` (inline lists or a file; `--output` writes the outflow, with `--check` and `--force`)
+- [x] Hydrograph in and out as a table `time_min`, `discharge_m3_per_s` (inline lists or a file; `--output` writes the outflow, with `--check` and `--force`)
 - [x] Lag: `LagReach`, command `route lag`
 - [x] Muskingum with sub-reaches inside the positivity window: `MuskingumReach`, command `route muskingum`
 - [x] Muskingum-Cunge with constant coefficients (the NRCS form, section or celerity, accuracy and rise-time rules): `MuskingumCungeReach`, command `route muskingum-cunge`
@@ -391,7 +391,7 @@ The requirements of Hydrolog's web page are Latarnik's, which serves it ([ADR-00
 - [x] `format_command` and `parse_command` (in `hydrolog`; Szkarpawa's since 0.13.0, [ADR-0080](decisions/0080-hydrolog-on-szkarpawa.md)): every catalog example survives `format_command(parse_command(call))` and runs
 - [x] Every notice code in the registry `NOTICES` with its level, English template and `details` keys; no notice of any catalog example is `user_warning`
 - [x] `route schematic` returns `hydrolog-network-schematic/1` without values, equal to `RoutingNetwork.schematic()`
-- [x] `hydrograph generate` returns `uh_times_min` and `uh_discharge_m3s_per_mm`; the UH ordinates convolved with Pe give Q
+- [x] `hydrograph generate` returns `uh_times_min` and `uh_discharge_m3_per_s_per_mm`; the UH ordinates convolved with Pe give Q
 
 ---
 

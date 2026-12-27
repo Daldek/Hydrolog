@@ -175,7 +175,7 @@ COMMANDS: tuple[Command, ...] = (
                 type="choice",
                 description_pl=(
                     "Hydrologiczna grupa gleby (HSG) wg USDA; HSG z danych "
-                    "glebowych liczą komendy grupy `soil`."
+                    "glebowych liczą polecenia grupy `soil`."
                 ),
                 description=(
                     "USDA hydrologic soil group (HSG); the `soil` commands derive "

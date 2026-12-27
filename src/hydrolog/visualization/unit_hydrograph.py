@@ -124,7 +124,7 @@ def plot_uh_comparison(
         if isinstance(result, (IUHResult, ClarkIUHResult)):
             ordinates = result.ordinates_per_min
         else:
-            ordinates = result.ordinates_m3s
+            ordinates = result.ordinates_m3_per_s
 
         color = model_colors[name]
         ax_plot.plot(times, ordinates, color=color, linewidth=2, label=name)
@@ -172,7 +172,7 @@ def plot_uh_comparison(
                 qp = result.peak_ordinate_per_min
                 qp_str = "-" if qp is None else f"{qp:.4f} [1/min]"
             else:
-                qp = result.peak_discharge_m3s
+                qp = result.peak_discharge_m3_per_s
                 qp_str = f"{qp:.3f}"
 
             # Time base - varies by model
@@ -184,7 +184,7 @@ def plot_uh_comparison(
                 ordinates = (
                     result.ordinates_per_min
                     if isinstance(result, (IUHResult, ClarkIUHResult))
-                    else result.ordinates_m3s
+                    else result.ordinates_m3_per_s
                 )
                 peak = np.max(ordinates)
                 idx = np.where(ordinates > 0.01 * peak)[0]

@@ -42,7 +42,7 @@ from szkarpawa.nogat_formulas import (
     convert,
 )
 
-from hydrolog._field_names import PresentName
+from hydrolog._field_names import FormerName
 from hydrolog._ranges import typical_range
 from hydrolog._warnings import UhSubsteps
 from hydrolog.runoff._uh_specs import (
@@ -107,11 +107,11 @@ class UnitHydrographResult(JsonResultMixin):
     ----------
     times_min : NDArray[np.float64]
         Time values [min].
-    ordinates_m3s : NDArray[np.float64]
+    ordinates_m3_per_s : NDArray[np.float64]
         Unit hydrograph ordinates [m³/s per mm].
     time_to_peak_min : float
         Time to peak discharge tp [min].
-    peak_discharge_m3s : float
+    peak_discharge_m3_per_s : float
         Peak discharge qp of the formula for the duration of the step [m³/s per
         mm]: the largest ordinate when the step is a whole fraction of tp, else a
         little above it, and well above it when the step was computed on sub-steps.
@@ -124,14 +124,15 @@ class UnitHydrographResult(JsonResultMixin):
     """
 
     times_min: NDArray[np.float64]
-    ordinates_m3s: NDArray[np.float64]
+    ordinates_m3_per_s: NDArray[np.float64]
     time_to_peak_min: float
-    peak_discharge_m3s: float
+    peak_discharge_m3_per_s: float
     time_base_min: float
     lag_time_min: float
     timestep_min: float
 
-    peak_discharge_m3_per_s = PresentName("peak_discharge_m3s")
+    ordinates_m3s = FormerName("ordinates_m3_per_s")
+    peak_discharge_m3s = FormerName("peak_discharge_m3_per_s")
 
     @property
     def n_steps(self) -> int:
@@ -263,12 +264,12 @@ def _hydrograph(x: Values) -> tuple[dict[str, object], _Plan]:
     else:
         times, ordinates = _spread(area, plan.lag_min, step, plan.substeps)
     outputs: dict[str, object] = {
-        "peak_discharge_m3s": plan.peak,
+        "peak_discharge_m3_per_s": plan.peak,
         "time_to_peak_min": plan.time_to_peak_min,
         "lag_time_min": plan.lag_min,
         "time_base_min": plan.time_base_min,
         "times_min": times,
-        "ordinates_m3s": ordinates,
+        "ordinates_m3_per_s": ordinates,
     }
     return outputs, plan
 
@@ -280,7 +281,7 @@ def _volume_mm(x: Values, out: Values) -> float:
     """Return the depth the ordinates hold over the watershed [mm]."""
     seconds = convert(x.real("timestep_min"), "min", "s")
     depth_m = (
-        math.fsum(out.array("ordinates_m3s"))
+        math.fsum(out.array("ordinates_m3_per_s"))
         * seconds
         / convert(x.real("area_km2"), "km2", "m2")
     )
@@ -340,7 +341,7 @@ _EXACT_POINTS: Final = (
 def _exact_table(run: Callable[..., Values]) -> None:
     for area, tc, step, substeps in _EXACT_POINTS:
         out = run(area_km2=area, tc_min=tc, timestep_min=step)
-        ordinates = out.array("ordinates_m3s")
+        ordinates = out.array("ordinates_m3_per_s")
         assert ordinates[-1] == 0.0
         assert_within(
             ordinates,
@@ -365,8 +366,8 @@ def _recommended_duration(run: Callable[..., Values]) -> None:
             "exactly; float64 rounds D / 2 + 0.6 tc and the quotient",
         )
         assert_within(
-            float(out.array("ordinates_m3s")[5]),
-            out.real("peak_discharge_m3s"),
+            float(out.array("ordinates_m3_per_s")[5]),
+            out.real("peak_discharge_m3_per_s"),
             rel=1e-14,
             reason="at D = 0.2 Tp the fifth ordinate falls at Tp, where table 16-1 "
             "gives q / qp = 1: the rounding of 5 D / Tp moves it by a few units in "
@@ -438,7 +439,7 @@ SCS: Final = FormulaSpec(
     ),
     outputs=(
         Output(
-            name="peak_discharge_m3s",
+            name="peak_discharge_m3_per_s",
             unit="m3/s per mm",
             symbol="q_p",
             description="Peak discharge of the formula for the duration D.",
@@ -474,7 +475,7 @@ SCS: Final = FormulaSpec(
             physical=Range(low=0.0),
         ),
         Output(
-            name="ordinates_m3s",
+            name="ordinates_m3_per_s",
             unit="m3/s per mm",
             kind="real_array",
             symbol="q_k",
@@ -543,7 +544,7 @@ SCS: Final = FormulaSpec(
             Scaling(
                 name="area",
                 inputs={"area_km2": 1},
-                outputs={"peak_discharge_m3s": 1, "ordinates_m3s": 1},
+                outputs={"peak_discharge_m3_per_s": 1, "ordinates_m3_per_s": 1},
                 tolerance=Tolerance(
                     rel=1e-14,
                     abs=1e-300,
@@ -556,12 +557,12 @@ SCS: Final = FormulaSpec(
                 name="time",
                 inputs={"tc_min": 1, "timestep_min": 1},
                 outputs={
-                    "peak_discharge_m3s": -1,
+                    "peak_discharge_m3_per_s": -1,
                     "time_to_peak_min": 1,
                     "lag_time_min": 1,
                     "time_base_min": 1,
                     "times_min": 1,
-                    "ordinates_m3s": -1,
+                    "ordinates_m3_per_s": -1,
                 },
                 tolerance=Tolerance(
                     rel=1e-14,
@@ -741,9 +742,9 @@ def scs_unit_hydrograph(
         )
     return UnitHydrographResult(
         times_min=out.array("times_min"),
-        ordinates_m3s=out.array("ordinates_m3s"),
+        ordinates_m3_per_s=out.array("ordinates_m3_per_s"),
         time_to_peak_min=out.real("time_to_peak_min"),
-        peak_discharge_m3s=out.real("peak_discharge_m3s"),
+        peak_discharge_m3_per_s=out.real("peak_discharge_m3_per_s"),
         time_base_min=out.real("time_base_min"),
         lag_time_min=out.real("lag_time_min"),
         timestep_min=x.real("timestep_min"),
@@ -789,7 +790,7 @@ class SCSUnitHydrograph:
     --------
     >>> uh = SCSUnitHydrograph(area_km2=45.0, tc_min=90.0)
     >>> result = uh.generate(timestep_min=5.0)
-    >>> print(f"Peak: {result.peak_discharge_m3s:.2f} m³/s per mm")
+    >>> print(f"Peak: {result.peak_discharge_m3_per_s:.2f} m³/s per mm")
     Peak: 9.94 m³/s per mm
     >>> print(f"Steps: {result.n_steps}, tp = {result.time_to_peak_min:.1f} min")
     Steps: 58, tp = 56.5 min
@@ -849,7 +850,7 @@ class SCSUnitHydrograph:
         float
             Peak discharge qp [m³/s per mm of effective rainfall].
         """
-        return self.generate(timestep_min).peak_discharge_m3s
+        return self.generate(timestep_min).peak_discharge_m3_per_s
 
     def time_base(self, timestep_min: float) -> float:
         """
